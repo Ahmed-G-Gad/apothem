@@ -27,13 +27,19 @@
       },
       {
         "drift": "absent",
+        "harness": "cline",
+        "installed": false,
+        "verified": false
+      },
+      {
+        "drift": "absent",
         "harness": "codex",
         "installed": false,
         "verified": false
       },
       {
-        "drift": "needs-project",
-        "harness": "cursor",
+        "drift": "absent",
+        "harness": "deepseek-harness",
         "installed": false,
         "verified": false
       },
@@ -50,6 +56,12 @@
         "verified": false
       },
       {
+        "drift": "needs-project",
+        "harness": "grok-build",
+        "installed": false,
+        "verified": false
+      },
+      {
         "drift": "absent",
         "harness": "hermes",
         "installed": false,
@@ -58,6 +70,12 @@
       {
         "drift": "needs-project",
         "harness": "kimi-code",
+        "installed": false,
+        "verified": false
+      },
+      {
+        "drift": "needs-project",
+        "harness": "muse-code",
         "installed": false,
         "verified": false
       },
@@ -120,5 +138,5 @@
     "status": "success",
     "warnings": []
   },
-  "stdout": "{\"schema_version\": 1, \"status\": \"success\", \"command\": \"status\", \"action\": \"status\", \"harness\": \"all\", \"profile_path\": \"<HOME>/.config/apothem/profile.yaml\", \"project\": null, \"files_written\": [], \"results\": [{\"harness\": \"antigravity\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"claude-code\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"codex\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"cursor\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"gemini-cli\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"github-copilot\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"hermes\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"kimi-code\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"open-claw\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"opencode\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"qwen-code\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"windsurf\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"codebuddy\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"kiro\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"trae\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"zed\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"glm\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}], \"warnings\": [], \"error\": null}\n"
+  "stdout": "{\"schema_version\": 1, \"status\": \"success\", \"command\": \"status\", \"action\": \"status\", \"harness\": \"all\", \"profile_path\": \"<HOME>/.config/apothem/profile.yaml\", \"project\": null, \"files_written\": [], \"results\": [{\"harness\": \"antigravity\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"claude-code\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"cline\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"codex\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"deepseek-harness\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"gemini-cli\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"github-copilot\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"grok-build\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"hermes\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"kimi-code\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"muse-code\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"open-claw\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"opencode\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"qwen-code\", \"installed\": false, \"verified\": false, \"drift\": \"absent\"}, {\"harness\": \"windsurf\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"codebuddy\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"kiro\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"trae\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"zed\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}, {\"harness\": \"glm\", \"installed\": false, \"verified\": false, \"drift\": \"needs-project\"}], \"warnings\": [], \"error\": null}\n"
 }

@@ -32,12 +32,12 @@
     },
     "model": {
       "type": "string",
-      "description": "Model selection: `sonnet`, `opus`, `haiku`, a full model ID (e.g. `claude-opus-4-7`), or `inherit`. Defaults to `inherit`."
+      "description": "Model selection: `sonnet`, `opus`, `haiku`, `fable`, a full model ID, or `inherit`. Defaults to `inherit`."
     },
     "permissionMode": {
       "type": "string",
-      "enum": ["default", "acceptEdits", "auto", "dontAsk", "bypassPermissions", "plan"],
-      "description": "How the subagent handles permission prompts."
+      "enum": ["default", "manual", "acceptEdits", "auto", "dontAsk", "bypassPermissions", "plan"],
+      "description": "How the subagent handles permission prompts. `manual` is an alias for `default`. Claude Code ignores this field on a plugin's agent."
     },
     "maxTurns": {
       "type": "integer",
@@ -51,11 +51,11 @@
     },
     "mcpServers": {
       "type": "array",
-      "description": "MCP servers available to this subagent. Each entry is either a server name (string) or an inline definition (object)."
+      "description": "MCP servers available to this subagent. Each entry is either a server name (string) or an inline definition (object). Claude Code ignores this field on a plugin's agent."
     },
     "hooks": {
       "type": "object",
-      "description": "Lifecycle hooks scoped to this subagent (PreToolUse, PostToolUse, Stop, etc.)."
+      "description": "Lifecycle hooks scoped to this subagent (PreToolUse, PostToolUse, Stop, etc.). Claude Code ignores this field on a plugin's agent."
     },
     "memory": {
       "type": "string",
@@ -83,7 +83,7 @@
     },
     "initialPrompt": {
       "type": "string",
-      "description": "Auto-submitted as the first user turn when this agent runs as the main session agent."
+      "description": "Auto-submitted as the first user turn when this agent runs as the main session agent. Claude Code ignores this field on a plugin's agent."
     },
     "version": {
       "type": "string",

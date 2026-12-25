@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem diff`` — preview pending configuration changes for a harness."""
 
 from __future__ import annotations
@@ -32,6 +30,7 @@ from apothem.cli._helpers import (
     _result_dicts,
     _unknown_harness_error,
     _warning_dicts,
+    _with_commands,
 )
 from apothem.cli._json_formatter import emit_json
 from apothem.harnesses._shared.install_driver import (
@@ -48,7 +47,7 @@ from apothem.lib.profile import ProfileValidationError
     "--harness",
     required=True,
     metavar="NAME",
-    help="Harness adapter name to preview pending changes for.",
+    help="Harness to preview.",
     shell_complete=_complete_harness,
 )
 @_profile_option
@@ -64,7 +63,7 @@ def diff(
     no_color: bool,
     json_flag: bool,
 ) -> None:
-    """Preview the pending configuration changes for a single harness."""
+    """Preview what an install would change for one harness."""
     fmt = resolve_format(output_format, json_flag)
     con = get_console(no_color=no_color, quiet=quiet)
     profile_path = _resolve_profile_path(profile)
@@ -100,7 +99,12 @@ def diff(
         return
 
     try:
-        run = _dry_run_plan(entry, adapter, project_root, shared_profile)
+        run = _with_commands(
+            _dry_run_plan(entry, adapter, project_root, shared_profile),
+            harness_id,
+            project_root if entry.scope == "project" else None,
+            None if profile is None else profile_path,
+        )
     except MaterializationError as exc:
         _emit_expected_error(
             command="diff",

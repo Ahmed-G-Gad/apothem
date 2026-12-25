@@ -1,39 +1,47 @@
 ---
-title: "\u200FApothem مقابل تهيئة Gemini CLI اليدوية"
-description: "صيانة ملف القواعد GEMINI.md الخاص بـ Gemini CLI يدويًّا، مقابل تحويله من الملف التعريفي المشترك لـ Apothem."
+title: "Apothem مقارنةً بتهيئة Gemini CLI الخام"
+description: "ما تكتبه يدويًا لملف GEMINI.md ومجلد .gemini الخاصين بأداة Gemini CLI، وما يكتبه Apothem لك، وكيف تنتقل."
 machineTranslated: true
-sourceHash: "a2487246549d660a"
+sourceHash: "b08351b3a7d0b737"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يقرأ <bdi>Gemini CLI</bdi> ملف قواعد <bdi>`GEMINI.md`</bdi> واحدًا. يُحوِّل محوِّل
-<bdi>gemini-cli</bdi> في <bdi>Apothem</bdi> ذلك الملف من الملف التعريفي المشترك.
-تقابل هذه الصفحة بين صيانة تلك التهيئة يدويًّا وإدارتها بـ <bdi>Apothem</bdi>.
+يقرأ <bdi>Gemini CLI</bdi> تعليمات المشروع من `GEMINI.md`
+([GEMINI.md](https://raw.githubusercontent.com/google-gemini/gemini-cli/fb972b2f87fe7d5b06d37eac711490162d98de2c/docs/cli/gemini-md.md)).
 
-> **قديم:** يتلقّى <bdi>Gemini CLI</bdi> إصلاحات من <bdi>Apothem</bdi> لا ميزات جديدة. نقلت <bdi>Google</bdi> الحسابات المجانية واشتراكات <bdi>Pro</bdi> و<bdi>Ultra</bdi> الفردية إلى <bdi>Antigravity CLI</bdi> في 2026-06-18؛ وتحتفظ حسابات <bdi>Gemini Code Assist Standard</bdi> أو <bdi>Enterprise</bdi> ومفاتيح <bdi>Gemini API</bdi> المدفوعة بـ <bdi>Gemini CLI</bdi>. يختار المستخدمون الجدد [محوّل <bdi>Antigravity</bdi>](/docs/harnesses/antigravity) بدلًا منه.
+> **قديم:** يصلح Apothem دعم <bdi>Gemini CLI</bdi> ولا يضيف إليه شيئًا جديدًا. فقد نقلت <bdi>Google</bdi>
+> الحسابات المجانية واشتراكَي <bdi>Pro</bdi> و<bdi>Ultra</bdi> الفرديين إلى <bdi>Antigravity CLI</bdi>
+> في 2026-06-18
+> ([الإعلان](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
+> وتحتفظ حسابات <bdi>Gemini Code Assist Standard</bdi> أو <bdi>Enterprise</bdi> ومفاتيح <bdi>Gemini API</bdi> المدفوعة
+> بالوصول إلى <bdi>Gemini CLI</bdi>. وإن كنت جديدًا، فاستعمل [Antigravity](/docs/harnesses/antigravity).
 
-## مقارنة الجهد
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | `GEMINI.md` في كل مشروع | كتلة واحدة بين علامتين في ذلك الملف. ويبقى نصك خارج الكتلة |
+| القواعد | نص في `GEMINI.md` | ملفات في `.gemini/.apothem/support/rules/` تشير إليها الكتلة |
+| المهارات والأوامر | ملفات في `.gemini/skills/` و`.gemini/commands/` | تُكتَب في المجلدين نفسيهما |
+| المساعِدون المفوَّضون | ملفات في `.gemini/agents/` | اثنا عشر ملفًا في ذلك المجلد، محوَّلة |
+| الخطّافات | الكائن `hooks` في `settings.json` | لا تُسجَّل. وتُحفَظ السكربتات ملفاتٍ مرجعية |
 
-| المهمة | تهيئة يدوية | يديرها <bdi>Apothem</bdi> |
-| ---- | --------------- | --------------- |
-| كتابة القواعد | تحرير ملف <bdi>`GEMINI.md`</bdi> واحد يدويًّا | مُصيَّرة: إرشادات على مستوى المشروع في <bdi>`GEMINI.md`</bdi>، والقواعد في <bdi>`.gemini/.apothem/support/`</bdi> |
-| إبقاء القواعد متوائمة مع أُطُر العمل الأخرى | يدويًّا، لكل أداة | تلقائيًّا عند <bdi>`apothem update`</bdi> |
-| تثبيت التهيئة / إزالتها | كتابة <bdi>`GEMINI.md`</bdi> وحذفه يدويًّا | <bdi>`apothem install`</bdi> / <bdi>`apothem uninstall`</bdi> |
-| التحقّق من صحّة التهيئة | فحص يدوي | <bdi>`apothem verify --harness gemini-cli --project <path>`</bdi> |
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
 
-## ما الذي يديره <bdi>Apothem</bdi>
+## ما يبقى لك
 
-يكتب محوِّل <bdi>gemini-cli</bdi> كتلة <bdi>Apothem</bdi> مُدارة محدَّدة بعلامات داخل <bdi>`<project>/GEMINI.md`</bdi>، تحمل الإرشادات على مستوى المشروع وتُشير إلى مواد <bdi>Apothem</bdi>. وتُوضع القواعد والقوالب والخطّافات ملفات دعم تحت <bdi>`<project>/.gemini/.apothem/support/`</bdi>، وتُوضع الأوامر والمهارات والوكلاء تحت <bdi>`<project>/.gemini/`</bdi>. يوثّق <bdi>Gemini CLI</bdi> كائن <bdi>`hooks`</bdi> في <bdi>`settings.json`</bdi>، ويبقى مملوكًا للمشغِّل، ولذلك لا يسجّل المحوِّل أيّ خطّاف وتُعبَّر نيّة الحواجز الواقية في نص القواعد بدلًا من نقطة اعتراض لاستدعاء الأداة. وكلّ تغيير في القواعد المشتركة يُعيد تصيير <bdi>`GEMINI.md`</bdi> عند <bdi>`apothem update`</bdi> التالي.
+- `settings.json`، بما فيه خطّافاتك وخوادم MCP لديك.
 
-## مسار الترحيل
+## الانتقال من إعدادك الحالي
 
-1. شغّل <bdi>`apothem profile init`</bdi> لإنشاء الملف التعريفي المشترك إن لم تكن قد فعلت بعد.
-2. انقل القواعد من <bdi>`GEMINI.md`</bdi> الموجود لديك إلى الذخيرة المشتركة.
-3. شغّل <bdi>`apothem install --harness gemini-cli --project <path>`</bdi> لتصيير <bdi>`GEMINI.md`</bdi> وكتابته.
-4. شغّل <bdi>`apothem verify --harness gemini-cli --project <path>`</bdi> للتأكّد من وصول التهيئة.
-5. استخدم <bdi>`apothem update --harness gemini-cli --project <path>`</bdi> مع كل تغيير لاحق.
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
 
-## اقرأ تاليًا
+```bash
+apothem install --harness gemini-cli --project <path>
+apothem verify --harness gemini-cli --project <path>
+```
 
-- [مرجع محوِّل <bdi>Gemini CLI</bdi>](/docs/harnesses/gemini-cli)
-- [نظرة عامة على المقارنة](/docs/comparison)
+شغِّل `apothem update --harness gemini-cli --project <path>` بعد أن تغيّر
+الملف التعريفي أو تحدِّث Apothem.
+
+تجد في [صفحة Gemini CLI](/docs/harnesses/gemini-cli) كل ملف وكل قيد وكل مشكلة معروفة.

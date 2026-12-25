@@ -1,25 +1,15 @@
 ---
 title: "核心工作流"
-description: "Apothem 的四个核心工作流——配置档案、规则、计划与合规闸门。"
+description: "Apothem 的四个核心工作流：配置档案、规则、计划和合规闸门。"
 machineTranslated: true
-sourceHash: "2c2b69afe24907e5"
+sourceHash: "4ecc3d79e2b32fd3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 提供四项核心能力：一份共享的治理配置档案、一套规则语料、一条结构化的
-计划流水线，以及一道实时的合规闸门。
-
-<Callout title="初来乍到？">
-  若需要一份从零到首次运行的引导式演练，请先阅读
-  [入门教程](/docs/tutorials/getting-started)。本页是你完成配置后对四个核心
-  工作流的快速参考。
-</Callout>
+Apothem 安装配置好之后，你会用它做这四件事。如果你是新用户，先看[入门教程](/docs/tutorials/getting-started)。
 
 ## 共享配置档案
 
-除非你传入 `--profile PATH`，你的 Apothem 配置档案位于
-`~/.config/apothem/profile.yaml`。它是唯一的真相来源，每个工具适配器都从中
-派生出原生配置：
+除非传入 `--profile PATH`，你的配置档案就是 `~/.config/apothem/profile.yaml`。每个工具的配置都由它生成。
 
 ```yaml
 identity:
@@ -30,9 +20,7 @@ rules:
   - "Validate external input before writing files."
 ```
 
-如果配置档案尚不存在，则先创建它，然后查看它。一键安装器和 `apothem install`
-在首次运行时已经会写入一份起始配置档案；而除非你传入 `--force`，否则
-`profile init` 会以错误停止，并保持已有文件不变。
+安装脚本和 `apothem install` 在首次运行时写入一份起始配置档案。否则就自己创建。`profile init` 会保留已存在的文件并报错停止，除非传入 `--force`。
 
 ```bash
 apothem profile init
@@ -41,9 +29,7 @@ apothem profile show --json
 
 ## 第一条规则
 
-将共享规则添加到配置档案 YAML 中，然后重新物化所选工具。当这些规则包含示例
-数据时，请使用虚构的占位值，以免任何真实身份或凭据落入共享配置档案或 CI
-运行中。
+添加一条规则，然后重新写入工具的文件：
 
 ```bash
 apothem profile set rules '["Always include a brief summary at the end of every response."]'
@@ -51,31 +37,28 @@ apothem update --harness claude-code
 apothem verify --harness claude-code
 ```
 
-## 第一个计划
+这条命令替换整个列表；如果要追加，使用 `apothem profile edit`。示例中使用虚构数据，避免真实的姓名或密码进入工具的文件。
 
-`/plan` 流水线作为斜杠命令在你的工具内运行，而不是通过 `apothem`
-二进制文件。一旦某个工具安装完成，便可从该工具的对话中启动一个计划：
+## 第一份计划
+
+`/plan` 系列命令在工具的聊天界面中运行，不是在终端里：
 
 ```text
 /plan-spec
 ```
 
-`/plan-spec` 将你的散文精炼为一份规格，而 `/plan-generate` 会在
-`<project-root>/.apothem/plans/{suite}/` 下物化一个计划套件。完整流程参见
-[流水线命令参考](/docs/pipeline)。
+它把你的笔记变成规格说明。随后 `/plan-generate` 在 `<project-root>/.apothem/plans/{suite}/` 下编写计划。每个环节见[流水线参考](/docs/pipeline)。
 
 ## 合规闸门
 
-在 Apothem 检出目录中，请从检出根目录运行它（`python -m` 会先从当前文件夹读取模块，因此请使用你信任的文件夹）：
+闸门对照 Apothem 的约定检查项目。用脚本安装后，在要检查的项目中运行它：
 
-```bash
-PYTHONPATH=src python -m apothem.conformity.gate --all .
-```
-
-脚本安装之后，请在你要检查的项目中，以 `-E -s` 按脚本路径运行闸门。在 Windows 上，请用 `python` 代替 `python3`，并在 PowerShell 中用 `$HOME\.apothem\...`、在 cmd 中用 `%USERPROFILE%\.apothem\...` 代替 `~/.apothem/...`，因为 Windows PowerShell 和 cmd 不会展开 `~`；[合规闸门](/docs/conformity-gate)解释了这些标志：
-
-```bash
+```bash title="macOS, Linux"
 python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
 ```
 
-运行所有机械化合规检查，并按关卡逐项报告通过/失败。
+```powershell title="Windows PowerShell"
+python -E -s "$HOME\.apothem\src\apothem\conformity\gate.py" --all .
+```
+
+在 `cmd` 中，路径以 `%USERPROFILE%\.apothem\` 开头。闸门打印每项检查的发现。[运行合规闸门](/docs/usage/conformity-gate)介绍了检出目录用法、单项检查和退出码。

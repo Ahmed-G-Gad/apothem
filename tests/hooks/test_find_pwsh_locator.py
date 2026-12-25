@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the find-pwsh paired locator.
 
 The bash locator at ``src/apothem/hooks/lib/find-pwsh.sh`` is exercised here via

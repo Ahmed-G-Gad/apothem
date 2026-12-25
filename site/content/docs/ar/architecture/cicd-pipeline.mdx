@@ -1,86 +1,72 @@
 ---
-title: "مخطّط خط أنابيب CI/CD"
-description: "خريطة بصرية وتفصيل بالمراحل لمراحل سير عمل البناء والاختبار وفحص الأسلوب والأمن والنشر التي يُشترَط اجتيازها لكلّ تغيير في الشيفرة وكلّ إصدار."
+title: "مخطط خط معالجة CI/CD"
+description: "خريطة بصرية وتفصيل لمراحل سير عمل البناء والاختبار والفحص البرمجي والأمان والنشر التي يمرّ بها كل تغيير في الشيفرة وكل إصدار."
 machineTranslated: true
-sourceHash: "1ef9396ab8be8f83"
+sourceHash: "c28aba59c4967ab4"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**الخريطة البنيوية لسير عمل البناء · التحقّق · النشر الذي يُشترَط اجتيازه لكلّ تغيير في منظومة <bdi>Apothem</bdi>.** يُثبِّت هذا المستند سطح التصوير البصري. وتعيش ملفات سير عمل <bdi>GitHub Actions</bdi> التي يصفها في <bdi>`.github/workflows/`</bdi> (مثل <bdi>`ci.yml`</bdi> و<bdi>`release.yml`</bdi>)، أمّا أدوات الإصدار فتعيش في <bdi>`scripts/release/`</bdi>.
-
-## شكل خط الأنابيب
+يشغّل طلب السحب والدفع إلى `main` الفحوص. ويشغّل وسم `vX.Y.Z`
+الإصدار. ويسرد
+[فهرس سير العمل](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md)
+كل سير عمل مع مشغِّلاته.
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-04-27 %%
-%% provenance: pyproject.toml + scripts/dev/validate_ecosystem.py + scripts/dev/validate_hooks.py %%
-%% cross-reference: site/content/docs/developer-guide.mdx (contributor workflow) %%
+%% verified: 2026-12-22 %%
+%% provenance: .github/workflows/ (ci.yml, license-audit.yml, reuse.yml, release.yml, publish-npm.yml, publish-vscode.yml, publish-static-site.yml) %%
+%% cross-reference: .github/workflows/README.md (workflow index) %%
 flowchart LR
     accTitle: CI/CD pipeline shape
-    accDescr: Left-to-right flowchart of the apothem CI CD pipeline showing build, test, lint, type-check, security scan, docs build, package, sign, and publish stages with branch protection gates between them.
-    subgraph Trigger["Trigger surface"]
-        PR["Pull request opened or updated"]
-        PUSH["Push to main"]
-        TAG["Tag release vX.Y.Z"]
+    accDescr: Left-to-right flowchart. A pull request or a push to main runs the code checks, the tests and the security checks. When the required checks pass, the pull request can merge. A push to main that touches the site also publishes the website. A version tag builds and signs the release, then publishes the GitHub Release, the npm package and the VS Code extension.
+    PR["Pull request to main"]
+    PUSH["Push to main"]
+    TAG["Tag vX.Y.Z"]
+    subgraph Checks["Checks"]
+        LINT["Code checks<br/>Ruff · mypy"]
+        TEST["Tests<br/>pytest · coverage floors · ecosystem validator<br/>conformity gate · chaos sweep"]
+        SEC["Security<br/>secrets · code · dependencies · licenses"]
     end
-    subgraph Static["Static analysis stage"]
-        LINT["Ruff lint + format check"]
-        TYPE["Mypy strict"]
-        FRONT["Frontmatter validator"]
+    subgraph Release["Release"]
+        BUILD["Build<br/>sdist · wheel · VS Code extension · SBOM<br/>platform archives"]
+        SIGN["cosign signatures<br/>SLSA provenance"]
+        GH["GitHub Release"]
     end
-    subgraph Test["Test stage"]
-        PYTEST["pytest tests/hooks"]
-        ECO["validate_ecosystem.py"]
-        CHAOS["chaos_pass.py (CI quality job)"]
-        BENCH["src/apothem/benchmarks/ (unit tests in CI, bench_hooks in metrics job)"]
-    end
-    subgraph Security["Security stage"]
-        SECRETS["Secret scan"]
-        SBOM["SBOM generation (tags only)"]
-        LICENSE["License audit"]
-    end
-    subgraph Publish["Publish stage (tags only)"]
-        SIGN["Signed-tag verification"]
-        ATTEST["Provenance attestation"]
-        RELEASE["Release notes from CHANGELOG.md"]
-    end
-    DOCS["Project website publish"]
-    PR --> Static
-    PR --> Test
-    PR --> Security
-    PUSH --> Static
-    PUSH --> Test
-    PUSH --> Security
-    PUSH --> DOCS
-    TAG --> Static
-    TAG --> Test
-    TAG --> Security
-    TAG --> Publish
-    Static --> GATE{All stages green?}
-    Test --> GATE
-    Security --> GATE
-    GATE -->|yes| MERGE[Merge / publish]
-    GATE -->|no| BLOCK[Block · surface failures · request fix]
-    Publish --> MERGE
+    PR --> Checks
+    PUSH --> Checks
+    Checks --> GATE{"Required checks pass?"}
+    GATE -->|yes| MERGE["Ready to merge"]
+    GATE -->|no| BLOCK["Merge blocked"]
+    PUSH --> SITE["Website publish"]
+    TAG --> BUILD --> SIGN --> GH
+    TAG --> NPM["npm package"]
+    TAG --> VSC["VS Code Marketplace"]
 ```
 
-## أدوار المراحل
+## ما تفحصه كل مرحلة
 
-- **مرحلة التحليل الساكن** — تغذية راجعة سريعة. يغطّي <bdi>Ruff</bdi> أسلوب <bdi>Python</bdi> ومجموعةً منتقاةً من القواعد؛ ويفرض <bdi>mypy</bdi> انضباط الأنواع عند <bdi>strict</bdi>؛ ويعمل مُتحقِّق <bdi>frontmatter</bdi> بوصفه بوّابة لامتثال مخطّط القِطَع للقواعد والمهارات والعمّال المُفوَّضين والأوامر. لا يقع <bdi>markdownlint</bdi> في هذه المرحلة: فخطّاف <bdi>pre-commit</bdi> الخاص به يعمل في <bdi>CI</bdi> ضمن سير عمل <bdi>Markdown Lint</bdi> عند تغيّر ملفات <bdi>Markdown</bdi> (راجع [اصطلاحات <bdi>Markdown</bdi>](/docs/reference/markdown-conventions)).
-- **مرحلة الاختبار** — يختبر <bdi>`pytest tests/hooks`</bdi> بيئة تشغيل الخطّافات عبر مصفوفة الأحداث الكاملة؛ و<bdi>`validate_ecosystem.py`</bdi> هو البوّابة البنيوية الأساسية لاتّساق القِطَع المتقاطعة؛ ويعمل <bdi>`chaos_pass.py`</bdi> في مهمّة الجودة في <bdi>CI</bdi> عند عمليات الدفع وطلبات السحب إلى <bdi>`main`</bdi> (مُصفّاة بحسب المسارات) لرصد التدهور تحت مدخلات متدهورة. ويعمل مُشغِّلو قياس الأداء لكل صنف تحت <bdi>`src/apothem/benchmarks/`</bdi> في <bdi>CI</bdi> عبر مجموعة <bdi>pytest</bdi> وعبر مهمّة <bdi>`metrics`</bdi>. ويجمع كل تشغيل كامل لـ <bdi>pytest</bdi> في <bdi>CI</bdi> الملفَّ <bdi>`tests/unit/test_benchmarks.py`</bdi>، الذي يستدعي كل مُشغِّل ما عدا <bdi>`bench_install.py`</bdi>. وتُشغِّل مهمّة <bdi>`metrics`</bdi> الملفَّ <bdi>`scripts/dev/collect_metrics.py`</bdi>، الذي يُشغِّل <bdi>`bench_hooks.py --json`</bdi> ويسجّل النتيجة بوصفها <bdi>`hook_e2e_ms`</bdi>. ولا يقيس <bdi>`bench_tests.py`</bdi> و<bdi>`bench_install.py`</bdi> التشغيلات الفعلية إلا عبر <bdi>`make benchmarks`</bdi>. ولا يوجد أي سير عمل يُشغِّل <bdi>`make benchmarks`</bdi>.
-- **مرحلة الأمن** — يلتقط <bdi>gitleaks</bdi> في <bdi>`ci.yml`</bdi> بيانات الاعتماد المُودَعة عن طريق الخطأ. ويفشل تدقيق التراخيص (<bdi>`license-audit.yml`</bdi>) عند وجود ترخيص اعتمادية خارج قائمة السماح الخاصة به، ويعمل أسبوعيًا وعند تغيّر ملفات الاعتماديات أو التراخيص. وتعمل بوابة <bdi>REUSE</bdi> (<bdi>`reuse.yml`</bdi>) عند كل تغيير وتفشل عندما يخلو ملف من سطر الترخيص أو يتعذّر تحليل تعبير <bdi>SPDX</bdi>. ويولّد <bdi>`release.yml`</bdi> <bdi>SBOM</bdi> لكل إصدار موسوم.
-- **مرحلة النشر** — تُشغَّل سير عمل الإصدار عند دفع الوسوم، ويمكن أيضًا إعادة تشغيل ناشِري <bdi>npm</bdi> و<bdi>VS Code</bdi> يدويًا عبر الإرسال اليدوي لوسم موجود. ويؤكّد التحقّق من الوسم الموقَّع منشأ فرع الإصدار، وتُشتقّ ملاحظات الإصدار من تنسيق <bdi>Keep-A-Changelog</bdi> في <bdi>`CHANGELOG.md`</bdi>. وينشر موقع المشروع من <bdi>`site/dist/`</bdi> إلى هدف <bdi>GitHub Pages</bdi> عند الدفع إلى <bdi>`main`</bdi> الذي يمسّ مدخلات بنائه، أو عند الإرسال اليدوي.
+- **فحوص الشيفرة واختباراتها** تعمل في `ci.yml` على <bdi>Linux</bdi> و<bdi>Windows</bdi>، لكل
+  نسخة مدعومة من <bdi>Python</bdi>؛ ويضيف `ci-matrix.yml` نظام <bdi>macOS</bdi>. تشغّل المهمة `quality`
+  كلًّا من <bdi>Ruff</bdi> و<bdi>mypy</bdi> ومجموعة pytest كاملة و`scripts/dev/validate_ecosystem.py` (الذي
+  يشمل مخططات الترويسة) وبوابة المطابقة
+  و`scripts/dev/chaos_pass.py`، الذي يمرّر إلى كل خطّاف مُدخلات فاسدة. وتفحص مهام أخرى
+  الحدود الدنيا للتغطية، وتبني التوثيق، وتجرّب الأمثلة. ولا يعمل `ci.yml` إلا
+  عند تغيّر مسار للشيفرة أو الاختبارات أو الموقع أو السكربتات أو سير العمل؛ ويغطّي `markdown-lint.yml`
+  ملفات <bdi>Markdown</bdi>.
+- **الأمان.** يمسح `ci.yml` بحثًا عن أسرار مُودَعة (gitleaks)، وشيفرة غير آمنة
+  (Bandit)، واعتماديات فيها ثغرات (Trivy وpip-audit). ويفشل `license-audit.yml`
+  إذا وجد ترخيص اعتمادية خارج قائمة السماح الخاصة به؛ وهو يعمل أسبوعيًا وعند
+  تغيّر ملف اعتماديات أو ترخيص. ويعمل `reuse.yml` عند كل تغيير ويفشل
+  إذا لم يغطِّ `REUSE.toml` ملفًا ما.
+- **الإصدار.** يشغّل الوسم `release.yml` و`publish-npm.yml`
+  و`publish-vscode.yml`. وهي لا تعيد الفحوص أعلاه، لذا لا تدفع وسمًا
+  إلا حين تكون فحوص الإيداع الذي يشير إليه ناجحة. وتأتي ملاحظات الإصدار من
+  القسم المطابق في `CHANGELOG.md`. ويمكنك أن تعيد يدويًا تشغيل سيرَي عمل npm و<bdi>VS Code</bdi>
+  لوسم موجود.
+- **الموقع.** يعمل `publish-static-site.yml` حين يغيّر دفع إلى `main`
+  مجلد `site/` أو المثبِّتات أو المخططات، أو حين تشغّله يدويًا.
 
-## التهيئة الملموسة
+تسرد [حماية الفروع](/docs/security/branch-protection-ruleset) الفحوص التي يجب أن
+يجتازها طلب السحب كي يُدمَج.
 
-توجد ملفات سير العمل الفعلية (<bdi>`.github/workflows/ci.yml`</bdi>، <bdi>`.github/workflows/release.yml`</bdi>، وغيرها) في المستودع. يُعرِّف هذا المخطّط الشكل المعياري الذي تعكسه كلّ تهيئة مستقبلية.
-
-## مراجع متقاطعة موثوقة
-
-- <bdi>`pyproject.toml`</bdi> — مصدر الحقيقة لتهيئة <bdi>Ruff / mypy / pytest</bdi>.
-- <bdi>`scripts/dev/validate_ecosystem.py`</bdi> — البوّابة الرئيسية لما بين القِطَع.
-- <bdi>`scripts/dev/validate_hooks.py`</bdi> — التحقّق البنيوي الخاصّ بالخطّافات.
-- <bdi>`scripts/dev/chaos_pass.py`</bdi> — مسح خصومي لكلّ خطّاف مُهيَّأ.
-- <bdi>`src/apothem/benchmarks/`</bdi> — مُتحقِّقو ميزانية وقت التشغيل حسب الصنف.
-- <bdi>`site/content/docs/developer-guide.mdx`</bdi> — سير عمل المُساهِم الموجَّه للمُشغِّل.
-- <bdi>`CHANGELOG.md`</bdi> — مصدر ملاحظات الإصدار.
+لا يوجد سير عمل يشغّل `make benchmarks`؛ شغِّله بنفسك لفحص كل ميزانية زمنية. ولا تفعل CI
+سوى تسجيل توقيتات الخطّافات في `metrics.json`.

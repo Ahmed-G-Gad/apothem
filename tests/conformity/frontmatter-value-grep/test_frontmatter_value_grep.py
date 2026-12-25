@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """Unit tests for the frontmatter-value matcher.
 
@@ -36,8 +34,6 @@ permissionMode: "{permission_mode}"
 memory: {memory}
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 System prompt body.
 """
 
@@ -53,8 +49,6 @@ disable-model-invocation: true
 allowed-tools: "Read, Grep"
 effort: "{effort}"
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 Skill body.
 """
@@ -302,7 +296,7 @@ def test_file_without_frontmatter_is_skipped(tmp_path: Path) -> None:
     """
     _write(
         tmp_path / "src" / "apothem" / "agents" / "README.md",
-        "<!-- SPDX-License-Identifier: MIT -->\n\n# Agents\n\nProse, no frontmatter.\n",
+        "# Agents\n\nProse, no frontmatter.\n",
     )
 
     result = fvg.check(tmp_path)

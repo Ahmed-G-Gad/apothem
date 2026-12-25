@@ -1,0 +1,154 @@
+---
+title: "Grok Build"
+description: "Yang disiapkan Apothem untuk aplikasi desktop dan terminal Grok Build di sebuah proyek, aplikasi mana yang membaca tiap berkas, cara memercayai hook, dan alat lain mana yang memuat aturannya."
+machineTranslated: true
+sourceHash: "55760db2d9c4b0a7"
+---
+
+Grok Build, dari SpaceX Super Intelligence LLC, punya aplikasi desktop dan aplikasi terminal, `grok`,
+yang bekerja pada proyek yang sama. Satu instalasi menyiapkan keduanya: berkas aturan, subagen, dan satu hook
+di proyek, ditambah skill Apothem di home Anda. Adapter-nya sudah tersedia umum (GA).
+
+## Instalasi
+
+```bash
+apothem install --harness grok-build --project /path/to/project
+```
+
+**Lalu di aplikasi terminal, percayai proyeknya:** ketik `/hooks-trust`, atau mulai dengan
+`grok --trust`. Sebelum itu ia tidak menjalankan hook proyek. Jawaban Anda disimpan di
+`~/.grok/trusted_folders.toml`. Aplikasi desktop tidak memerlukan langkah atau mulai ulang.
+
+## Yang ditulis
+
+| Path | Apa isinya | Aplikasi desktop | Aplikasi terminal |
+| --- | --- | --- | --- |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Satu blok Apothem berisi profil Anda dan aturan secara ringkas. Teks Anda sesudahnya tetap | Ya | Ya |
+| `<project>/.cursor/agents/` | [Subagen](#subagen), satu berkas per agen pembantu | Ya | Tidak |
+| `<project>/.grok/agents/` | Subagen yang sama | Hanya jika impor pihak ketiga aktif | Ya |
+| `<project>/.cursor/hooks.json` | Satu [hook](#hook), ditambahkan ke milik Anda | Ya | Setelah dipercaya |
+| `<project>/.apothem/` | Skrip hook, di `support/grok-build/hooks/`, dan data proyek | Lewat hook | Lewat hook |
+| `~/.agents/skills/` | [Skill, dan perintah dalam bentuk skill](/docs/harnesses#skills-in-your-user-home) | Ya | Ya |
+| `~/.config/apothem/rules/`, `templates/` | Aturan dan templat lengkap | Lewat berkas aturan | Lewat berkas aturan |
+
+**Impor pihak ketiga** adalah pengaturan desktop "Include Third-Party Plugins, Skills, and Other
+Configs", di Settings pada bagian Third-Party Imports. Secara bawaan aktif.
+
+- **Berkas aturan dimuat di setiap sesi** (`alwaysApply: true`), di kedua aplikasi
+  ([aturan desktop](https://docs.grok.com/build/agents-window/rules),
+  [aturan terminal](https://docs.grok.com/build/features/project-rules)). Biarkan header-nya di
+  bagian atas: Grok Build membaca jenis aturan dari sana.
+- **Skill tetap di mesin ini.** Grok Build tidak menyalin `~/.agents/skills/` ke sesi cloud atau
+  SSH jarak jauh ([skill](https://docs.grok.com/build/agents-window/skills)).
+- **Kunci skill.** Skill dengan `disable-model-invocation: true` hanya berjalan saat Anda mengetik namanya.
+  Grok Build tidak mendokumentasikan `allowed-tools`, jadi daftar alat sebuah skill tidak membuat apa pun berjalan tanpa
+  bertanya. Apothem belum memastikan cara ia memperlakukan `user-invocable`, `allowed-tools`, dan
+  `argument-hint`, yang tidak dicantumkannya.
+- **Nama yang tidak disertakan:** `goal`, `plan`, dan `research`. Aplikasi terminal punya `/plan` dan
+  `/goal` sendiri ([perintah](https://docs.grok.com/build/modes-and-commands)), dan alat lain yang
+  membaca folder itu punya `/research`.
+- **Server MCP tetap milik Anda:** `.cursor/mcp.json` untuk kedua aplikasi, `~/.cursor/mcp.json` untuk
+  aplikasi desktop, dan `[mcp_servers]` di `config.toml` milik aplikasi terminal.
+- **Aturan pengguna Anda tetap milik Anda,** di halaman Customize aplikasi desktop.
+
+**Browser dan desktop:** kontrol browser sudah bawaan di aplikasi desktop (alat Browser-nya); aplikasi terminal tidak punya. Kontrol desktop berasal dari server MCP yang Anda tambahkan.
+
+### Dua alat lain memuat berkas aturan
+
+Instalasi mencetak catatan yang menyebut keduanya. Apa yang dikatakan blok tentang subagen dan hook tidak
+berlaku bagi mereka.
+
+- **[Devin Desktop](/docs/harnesses/windsurf)** secara bawaan mengimpor `.cursor/rules/*.mdc` dan
+  menjaga aturan ini aktif di setiap sesi. Untuk menghentikannya, atur `"cursor": false` di bawah
+  `"read_config_from"` dalam `.devin/config.json` milik proyek atau dalam `~/.config/devin/config.json`
+  (`%APPDATA%\devin\config.json` di Windows). Itu juga menghentikan impor server MCP di
+  `.cursor/mcp.json`.
+- **[Satu alat lagi](/docs/harnesses/hermes)** memuatnya hanya bila proyek tidak punya berkas
+  instruksi milik alat itu sendiri dan tidak punya `AGENTS.override.md`, `AGENTS.md`, atau `CLAUDE.md`.
+
+## Subagen
+
+[Berkas agen pembantu di proyek](/docs/harnesses#helper-files-in-a-project) mencakup git dan berkas dengan
+nama yang sama. Instalasi tidak menulis apa pun ke `~/.cursor/agents/` atau `~/.grok/agents/`.
+
+**Grok Build tidak bisa membatasi alat subagen.** Setiap subagen mendapat semua alat yang dimiliki induknya. Satu-satunya
+batasan adalah `readonly: true`: tanpa suntingan berkas dan tanpa perintah shell yang mengubah sesuatu
+([subagen](https://docs.grok.com/build/agents-window/subagents)).
+
+| Agen pembantu | Yang terjadi |
+| --- | --- |
+| `citation-auditor`, `convention-auditor`, `fact-checker`, `memory-auditor`, `research-scout` | Hanya-baca, dan Grok Build menegakkannya |
+| `dependency-auditor`, `design-critic`, `prompt-evaluator`, `quality-gate`, `security-scanner` | **Hanya-baca lewat instruksi saja.** `readonly` juga akan menghentikan pengujian dan linter mereka, jadi tidak diatur. Deskripsinya tidak lagi menyebut hanya-baca, tetapi instruksinya masih, dan menyebut batasan alat yang tidak dimiliki berkas ini |
+| `mcp-builder`, `refactor-surgeon` | Tugas mereka memang menulis berkas |
+
+- **Tidak ada model atau batas giliran yang ditulis,** jadi agen pembantu memakai model induknya.
+- **Jika kedua folder punya nama yang sama,** aplikasi desktop memakai salinan `.cursor/agents/`. Dokumentasinya
+  tidak menyatakan apakah ia juga memuat yang lain.
+- **Aplikasi desktop juga memuat `.claude/agents/` dan `~/.claude/agents/`.** Instalasi Claude Code dari
+  Apothem tidak menulis keduanya, jadi hanya berkas milik Anda yang berasal dari sana.
+- **Dokumentasi aplikasi terminal tidak memberi format berkas.** Apothem memakai format yang dijelaskan
+  dokumentasi desktop.
+
+## Hook
+
+[Hook di proyek](/docs/harnesses#hooks-in-a-project) mencakup path mesin, path yang ditolak, dan
+hook milik Anda sendiri. Kedua aplikasi membaca `.cursor/hooks.json`
+([desktop](https://docs.grok.com/build/agents-window/hooks),
+[terminal](https://docs.grok.com/build/features/hooks)).
+
+Ada satu hook, `sessionStart`. Hook itu memberi model detail sesi, indeks skill, ringkasan
+memori dan rencana, serta aturan tetap. Ia tidak memblokir apa pun, dan aplikasi desktop tidak
+menunggunya.
+
+- **Di aplikasi terminal mungkin tidak berefek.** Dokumentasi tidak menyatakan apakah keluaran hook
+  sampai ke model di sana.
+- **Di sesi cloud tidak berjalan** saat sesi dimulai.
+- **Tidak ada lagi yang didaftarkan.** Penghitung ukuran konteks menunggu sampai sebuah pengujian menunjukkan bahwa teksnya
+  sampai ke model. Pemeriksaan pada penulisan, suntingan, perintah shell, dan pertanyaan, serta protokol
+  akhir sesi, tidak berjalan di sini.
+- **Tim meng-commit `hooks.json`,** dan entri Apothem menyebut path di mesin Anda. Commit hanya jika
+  tim Anda memakai path yang sama. Di tempat lain hook gagal dan sesi tetap berjalan.
+- **Di Windows perintahnya diawali `& `,** karena aplikasi desktop memakai PowerShell. Dokumentasi
+  aplikasi terminal tidak menyebut shell-nya.
+- **Berkasnya harus JSON polos.** Dengan komentar, koma di akhir, atau nilai `hooks` yang salah,
+  instalasi berhenti dengan `config.unparseable`, membiarkan berkas apa adanya, dan membuang berkas proyek yang
+  sudah mulai ditulisnya.
+
+### Bersama Claude Code
+
+Selama impor pihak ketiga aktif, aplikasi desktop juga menjalankan hook di `~/.claude/settings.json`
+serta `.claude/settings.json` dan `.claude/settings.local.json` milik proyek. Jika Anda juga memasang
+Apothem untuk Claude Code, kedua set berjalan. Teks sesi tetap tiba sekali: kedua salinan
+saling memeriksa dalam sepuluh detik, dan sesi yang dimulai sesudahnya, misalnya setelah pemadatan, mengirimkannya
+lagi. Penghitung ukuran konteks milik Claude Code juga berjalan.
+
+Agar hanya hook di sini yang berjalan, matikan impor pihak ketiga. Itu juga menghentikan impor plugin,
+skill, dan konfigurasi lain.
+
+{/* TODO(clarify): batas waktu hook bawaan aplikasi desktop (entri ini mengatur 30
+detik), shell yang dipakai aplikasi terminal untuk menjalankan perintah hook, dan apakah
+keluaran hook session-start sampai ke model di aplikasi terminal; lihat bagian Hooks
+pada src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md. */}
+
+## Periksa, perbarui, dan copot
+
+[Bagian bersama](/docs/harnesses#check-update-and-uninstall) mencakup ketiganya. Untuk Grok Build:
+
+- **Update** juga membuang skrip hook yang disimpan rilis sebelumnya di folder lain di bawah
+  `.apothem/support/`.
+- **Uninstall** juga membuang header yang ditulis Apothem di berkas aturan. Ia menghapus `hooks.json`
+  bila tidak ada isi lain di dalamnya, meski Anda yang membuat berkasnya. Cadangan disimpan lebih dulu.
+
+## Masalah dan perbaikan
+
+| Yang Anda lihat | Yang harus dilakukan |
+| --- | --- |
+| Grok Build tidak mencantumkan agen pembantu Apothem | `verify` tetap lulus meski berkasnya tidak ada, jadi jalankan `apothem diff --harness grok-build --project /path/to/project`. Jika folder subagen tercantum, jalankan `apothem update` dengan opsi yang sama. Jika tidak, periksa bahwa proyek terbuka di aplikasi dan mulai chat baru |
+| Hook tidak berjalan di aplikasi terminal | Percayai proyeknya: `/hooks-trust`, atau `grok --trust` |
+| Hook tidak berjalan di aplikasi desktop | Lihat tab Hooks di Customize, atau kanal keluaran Hooks. Berkas dari mesin lain menyebut Python mesin itu: jalankan `apothem update --harness grok-build --project /path/to/project` di sini |
+| `config.unparseable` untuk `hooks.json` | Perbaiki komentar, koma di akhir, atau nilai `hooks` lalu pasang lagi, atau tambahkan sendiri entri `sessionStart` |
+| Teks Apothem muncul dua kali di aplikasi desktop | Ia juga menjalankan hook Claude Code. [Matikan impor pihak ketiga](#bersama-claude-code) |
+
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

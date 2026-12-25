@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """The always-on matcher holds the loaded always-on set to a byte ceiling.
 

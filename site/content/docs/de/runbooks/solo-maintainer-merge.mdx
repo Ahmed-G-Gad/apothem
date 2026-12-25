@@ -1,92 +1,57 @@
 ---
-title: "PR-Merge-Zeremonie für Solo-Maintainer"
-description: "Wann der Maintainer seinen eigenen Pull Request direkt mergen kann, und die Zeremonie für einen Branch-Schutz, der eine Genehmigung verlangt und sie für Administratoren durchsetzt."
+title: "Merge-Zeremonie für Einzel-Maintainer"
+description: "Wann der Maintainer den eigenen Pull Request direkt mergen kann, und die Zeremonie für einen Branch-Schutz, der eine Genehmigung verlangt und sie auch für Administratoren erzwingt."
 machineTranslated: true
-sourceHash: "514a1a7cdead89dc"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Kanonische Referenz für das Selbst-Mergen von PRs unter dem Branch-Schutz des Projekts.** Der aktuell geltende Schutz auf `main` verlangt 0 genehmigende Reviews und lässt `enforce_admins` ausgeschaltet, wie auf der Seite [Branch-Schutz](/docs/security/branch-protection-ruleset) festgehalten. Der Maintainer mergt seinen eigenen Pull Request daher direkt. Die temporäre Umschalt-Zeremonie auf dieser Seite gilt nur, wenn der Schutz eine Genehmigung verlangt und sie für Administratoren durchsetzt.
-
+sourceHash: "0f69f98a9395189e"
 ---
 
-## 1. Die Sperre
-
-Der aktuell geltende Schutz von `main` enthält:
-
-- `required_pull_request_reviews.required_approving_review_count: 0`
-- `enforce_admins: false`
-
-Unter diesen Einstellungen gibt es keine Sperre. Ein Pull Request des Maintainers wird mit `gh pr merge <pr-number> --squash --delete-branch` gemergt, sobald seine erforderlichen Statusprüfungen grün und seine Review-Konversationen aufgelöst sind.
-
-Eine Sperre besteht nur, wenn der Schutz beide dieser strengeren Einstellungen enthält:
-
-- `required_pull_request_reviews.required_approving_review_count: 1`
-- `enforce_admins: true`
-
-Diese Regeln sind für Szenarien mit mehreren Maintainern korrekt (jede Änderung erreicht `main` über einen von Kollegen geprüften PR; Administratoren sind nicht ausgenommen). Für Solo-Maintainer erzeugen sie eine Sperre: GitHubs Richtlinie verbietet die Selbstgenehmigung eines PR, den Sie selbst erstellt haben, und `enforce_admins=true` blockiert die `gh pr merge --admin`-Überschreibung der Anforderung einer Review-Genehmigung. Mit `enforce_admins: false` umgeht `--admin` die Genehmigungsanforderung, und es ist kein Umschalten nötig, aber es umgeht auch rote erforderliche Prüfungen; bestätigen Sie daher, dass sie grün sind, bevor Sie es verwenden.
-
-Es gibt drei Auflösungspfade:
-
-| Pfad | Wann zu verwenden |
-|------|-------------|
-| `required_approving_review_count: 0` dauerhaft setzen (**aktuelle Einstellung**) | Nur übernehmen, wenn das Repository auf unbestimmte Zeit ein Solo-Maintainer-Repository bleiben wird; kehrt die Review-Absicht des Schutzes um |
-| **Temporäre Umschalt-Zeremonie** | Selbst-Merges eines Solo-Maintainers, während der Schutz eine Genehmigung mit `enforce_admins=true` verlangt; bewahrt die Schutzinvariante außerhalb des Merge-Fensters |
-| Eine CI-Bot-Identität mit Schreibzugriff bereitstellen | Nur übernehmen, wenn das Onboarding mehrerer Maintainer unmittelbar bevorsteht; eine Bot-Genehmigung untergräbt die Absicht der menschlichen Überprüfung, die der Schutz verfolgt |
-
-Dieses Repository verwendet derzeit den Pfad der **dauerhaften Null-Genehmigung**. Die **temporäre Umschalt-Zeremonie** ist der kanonische Pfad, wann immer der Schutz eine Genehmigung verlangt und sie für Administratoren durchsetzt.
-
-## 2. Die temporäre Umschalt-Zeremonie
-
-Die Invariante der Zeremonie: Der Schutzzustand zu Beginn der Zeremonie ist gleich dem Schutzzustand am Ende. Die Lockerung existiert nur innerhalb des Merge-Fensters.
-
-Manuelle Form:
+**Mit den aktiven Einstellungen mergen Sie direkt.** Der [Branch-Schutz](/docs/security/branch-protection-ruleset) auf `main` verlangt kein genehmigendes Review. Sobald die Pflichtprüfungen grün sind und jede Review-Unterhaltung aufgelöst ist:
 
 ```bash
-# 1. Open the PR, push branch, wait for CI green.
-gh pr create --base main --head <feature-branch> --title "..." --body "..."
-gh pr checks <pr-number>            # poll until all green
+gh pr merge <pr-number> --squash --delete-branch
+```
 
-# 2. Relax approver-count to 0.
+Der Rest dieser Seite gilt nur für strengere Einstellungen.
+
+## 1. Welcher Fall vorliegt
+
+GitHub erlaubt nicht, den eigenen Pull Request zu genehmigen. Was Sie tun können, hängt also von zwei Einstellungen ab:
+
+| `required_approving_review_count` | `enforce_admins` | Was zu tun ist |
+|---|---|---|
+| `0` (aktiv) | Beliebig | Direkt mergen |
+| `1` oder mehr | `false` | Bestätigen Sie, dass die Pflichtprüfungen grün sind, und fügen Sie dann `--admin` hinzu. **`--admin` überspringt auch rote Prüfungen.** |
+| `1` oder mehr | `true` | Die Zeremonie unten verwenden |
+| Beliebig | Beliebig, mit verfügbarem weiteren Reviewer | `gh pr review --approve` durch den Reviewer, dann direkt mergen |
+
+Kommt ein zweiter Maintainer hinzu, stellen Sie die Zeremonie ein und nutzen das normale Review.
+
+## 2. Die Zeremonie
+
+Sie setzt die Zahl der Genehmigungen auf 0, mergt und stellt die Zahl wieder her. Führen Sie das Skript aus, nicht die Schritte von Hand: Es stellt die Zahl auch dann wieder her, wenn der Merge fehlschlägt.
+
+```bash
+gh pr checks <pr-number>                              # wait until every check is green
+python scripts/dev/admin_merge.py <pr-number> [<owner>/<repo>]
+```
+
+**Führen Sie es nie aus, solange `enforce_admins` auf `false` steht.** Sein Merge mit `--admin` würde dann auch rote Prüfungen überspringen. Mit `enforce_admins: true` gelten die Pflichtprüfungen weiterhin.
+
+Gibt es `WARNING: restore failed` aus, ist der Schutz noch gelockert. Stellen Sie ihn sofort mit dem letzten Befehl unten wieder her.
+
+Von Hand sind die Schritte dieselben:
+
+```bash
 gh api repos/<owner>/<repo>/branches/main/protection/required_pull_request_reviews \
     -X PATCH -F required_approving_review_count=0
-
-# 3. Squash-merge with admin override (admin override now succeeds because the
-#    review-approval requirement is the only block enforce_admins refuses).
 gh pr merge <pr-number> --squash --delete-branch --admin
-
-# 4. Restore approver-count to 1.
 gh api repos/<owner>/<repo>/branches/main/protection/required_pull_request_reviews \
-    -X PATCH -F required_approving_review_count=1
+    -X PATCH -F required_approving_review_count=1     # the count you started with, even if the merge failed
 ```
 
-Gekapselte Form: Siehe [`scripts/dev/admin_merge.py`](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/dev/admin_merge.py) für den atomaren Python-Wrapper, der die Schritte 2 → 3 → 4 in einer einzigen nicht-interaktiven Sequenz ausführt, mit `try` / `finally`-Rollback-Sicherheit bei einem Fehlschlag von Schritt 3.
+## 3. Einen früheren Lauf prüfen
 
-```bash
-python scripts/dev/admin_merge.py <pr-number>
-```
-
-## 3. Invarianten
-
-- **Umschaltfenster minimiert.** Die Schritte 2 → 3 → 4 werden in einer einzigen nicht-interaktiven Sequenz ausgeführt. Der Schutz befindet sich nur für die Dauer des Merge-API-Aufrufs im gelockerten Zustand — bei jedem beobachteten Lauf unter einer Sekunde.
-- **Die Wiederherstellung ist bedingungslos.** Schritt 4 läuft auch dann, wenn Schritt 3 fehlschlägt (die `try` / `finally`-Klausel des Wrappers stellt die Wiederherstellung auf jedem Ausstiegspfad sicher). Ein fehlgeschlagener Merge-Versuch hinterlässt den Schutz nicht im gelockerten Zustand.
-- **CI-Gating bleibt durchgehend erhalten, solange `enforce_admins` eingeschaltet ist.** `required_status_checks` ist vom Umschalten nicht betroffen; mit `enforce_admins: true` erfordert der Merge weiterhin, dass die konfigurierten Statusprüfungs-Kontexte grün sind. Mit `enforce_admins: false` umgeht der `--admin`-Merge in Schritt 3 auch rote erforderliche Prüfungen; führen Sie die Zeremonie in diesem Zustand daher nicht aus.
-- **Audit-Spur sichtbar.** Die `gh pr merge --admin`-Anmerkung erscheint in den Merge-Metadaten des PR; die Umschaltungen über die Schutz-API erscheinen im Audit-Log des Repositorys unter der Identität des Maintainers.
-
-## 4. Wann die Zeremonie NICHT zu verwenden ist
-
-Solange der Schutz 0 genehmigende Reviews verlangt oder `enforce_admins` ausgeschaltet lässt, ist die Zeremonie unnötig: Mergen Sie direkt, wie Abschnitt 1 beschreibt.
-
-Die Zeremonie dient dem **Selbst-Merge** der eigenen PRs des Maintainers. Wenn ein Peer-Reviewer verfügbar ist (ein Mitwirkender mit Schreibzugriff), ist der Standardpfad `gh pr review --approve` + `gh pr merge --squash --delete-branch` korrekt und die Zeremonie unnötig.
-
-Wenn das Repository einen zweiten Maintainer aufnimmt, stellen Sie die Zeremonie ein: Der Standard-PR-Review-Ablauf stellt die Absicht der menschlichen Überprüfung, die der Schutz verfolgt, ohne jegliches Umschalten wieder her.
-
-## 5. Einen vergangenen Lauf prüfen
-
-Jeder Aufruf der Zeremonie hinterlässt Spuren auf drei dauerhaften Oberflächen, die ein Operator im Nachhinein inspizieren kann:
-
-- **Die Merge-Metadaten des PR.** `gh pr view <pr-number> --json mergedBy,mergedAt,mergeCommit` liefert den Merge-Akteur, den Merge-Zeitstempel und den SHA des Squash-Commits. Der Akteur `mergedBy` stimmt mit der Maintainer-Identität überein, die Schritt 3 ausgeführt hat.
-- **Das Audit-Log des Repositorys.** `gh api /repos/<owner>/<repo>/actions/runs --jq '.workflow_runs[] | select(.event=="push")'` ordnet den CI-Lauf nach dem Merge dem Merge-Commit zu; das Audit-Log der Schutzregeln des Repositorys (der Verlauf von `gh api /repos/<owner>/<repo>/branches/main/protection` über die Oberfläche Settings → Branches) zeigt die Umschaltungen aus Schritt 2 und Schritt 4, die das Merge-Fenster einrahmen.
-- **Die Git-Historie des Maintainers.** `git log main --first-parent --oneline` listet jeden Squash-Merge-Commit auf `main` mit der zugehörigen PR-Nummer im Commit-Betreff auf (Suffix `(#<pr-number>)` gemäß der Voreinstellung von `gh pr merge --squash`), sodass der Operator jede frühere Übernahme bis zu ihrem PR und dem Aufruf des Zeremoniells zurückverfolgen kann.
-
-Wenn `scripts/dev/admin_merge.py` der Einstiegspunkt ist, nennt sein nicht-interaktives Log (stderr) die drei Aufrufe der Schutz-API und den Aufruf der Merge-API in dieser Reihenfolge. Leitet man seinen stderr per Pipe an `tee` (`2>&1 | tee`), entsteht pro Lauf ein Audit-Fragment, ohne von der Log-Aufbewahrung auf Seiten von GitHub abzuhängen.
+- **Wer was gemergt hat:** `gh pr view <pr-number> --json mergedBy,mergedAt,mergeCommit`
+- **Die Prüfungen auf dem Merge-Commit:** `gh run list --branch main --event push`
+- **Die aktuelle Einstellung:** `gh api repos/<owner>/<repo>/branches/main/protection/required_pull_request_reviews --jq .required_approving_review_count`
+- **Das eigene Protokoll des Skripts** geht nach stderr. Behalten Sie es mit `2>&1 | tee merge.log`.

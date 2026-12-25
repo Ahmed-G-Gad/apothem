@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # minimal-agent
 
 The smallest viable persistent agent definition.
@@ -12,7 +10,7 @@ The smallest viable persistent agent definition.
 
 ## How to use it
 
-1. Copy `sample-agent.md` to `src/apothem/agents/<your-agent-name>.md` in your apothem checkout (the active harness adapter then materializes it into the harness's native config location on install / sync).
+1. Copy `sample-agent.md` to `src/apothem/agents/<your-agent-name>.md` in your Apothem checkout (the active harness adapter then materializes it into the harness's native config location on install / sync).
 2. Update the `name` and `description` frontmatter fields.
 3. Replace the Mission, Deliverable, Constraints, Context, and Return contract sections with your agent's actual specification.
 4. The agent becomes available for orchestrator dispatch via the Agent tool.

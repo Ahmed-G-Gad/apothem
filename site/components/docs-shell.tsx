@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The frame around every docs page: sidebar, header and page tree.
 
 import type { ReactNode } from 'react';
 import { source } from '@/lib/source';

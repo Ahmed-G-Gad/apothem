@@ -3,8 +3,6 @@ name: hello-agent
 description: Minimal agent demonstration — replies with a one-line acknowledgement and shows the canonical agent definition shape.
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # Hello Agent
 
 ## Mission

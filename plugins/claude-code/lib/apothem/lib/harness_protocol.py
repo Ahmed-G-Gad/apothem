@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter protocol — the foundation contract.
 
 Defines :class:`HarnessAdapter`, the structural contract every concrete
@@ -21,7 +19,7 @@ if TYPE_CHECKING:
 
 @runtime_checkable
 class HarnessAdapter(Protocol):
-    """Protocol every apothem harness adapter must satisfy.
+    """Protocol every Apothem harness adapter must satisfy.
 
     Adapters translate a shared :class:`dict` profile into a
     harness-native configuration on disk.  The lifecycle contract is small:
@@ -42,11 +40,20 @@ class HarnessAdapter(Protocol):
         ...
 
     def install(self, profile: dict[str, Any]) -> object:
-        """Materialize the harness configuration from the shared profile dict."""
+        """Materialize the harness configuration from the shared profile dict.
+
+        Returns:
+            The run's result. Shipped adapters return a ``MaterializationRun``; the
+            protocol leaves the type open.
+        """
         ...
 
     def update(self, profile: dict[str, Any]) -> object:
-        """Re-materialize the harness configuration from the updated profile."""
+        """Re-materialize the harness configuration from the updated profile.
+
+        Returns:
+            The run's result, of the same type :meth:`install` returns.
+        """
         ...
 
     def uninstall(self) -> MaterializationRun | None:
@@ -55,13 +62,24 @@ class HarnessAdapter(Protocol):
         Shipped adapters return a ``MaterializationRun`` whose warnings and
         errors the CLI reports; ``None`` is accepted from an adapter that
         reports nothing.
+
+        Returns:
+            The run's result, or ``None``.
         """
         ...
 
     def is_installed(self) -> bool:
-        """Return ``True`` if the harness configuration file exists on disk."""
+        """Return ``True`` if the harness configuration file exists on disk.
+
+        Returns:
+            Whether the file is there; says nothing about its content.
+        """
         ...
 
     def verify(self) -> bool:
-        """Return ``True`` if the installed harness configuration is valid."""
+        """Return ``True`` if the installed harness configuration is valid.
+
+        Returns:
+            False when the configuration is missing or fails the adapter's check.
+        """
         ...

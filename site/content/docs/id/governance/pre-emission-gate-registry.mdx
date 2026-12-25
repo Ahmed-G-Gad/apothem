@@ -1,41 +1,40 @@
 ---
-title: "Registri Gerbang Pra-Emisi — Pemeriksaan Wajib Lima Belas Bilah"
-description: "Pemeriksaan konformitas lima-belas-bar yang wajib, dijalankan sebelum emisi berlingkup berarti, dengan pemetaan aksi-saat-gagal dan skema hasil gerbang."
+title: "Registri gerbang pra-emisi"
+description: "Lima belas pemeriksaan yang dilalui perubahan tidak sepele sebelum ditulis, apa yang dilakukan saat salah satunya gagal, dan format hasil yang dicatat."
 machineTranslated: true
-sourceHash: "a481dacc5ea669f1"
+sourceHash: "4b711c27d3205b32"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Registri kanonis gerbang pra-emisi lima-belas-bar.** Dokumen ini memuat tabel gerbang lima-belas-bar lengkap dan blok YAML skema hasil gerbang; tabel dan skema substantif berada di sini, dioperasionalkan oleh `src/apothem/rules/pre-emission-gate.md`.
+Sebelum menulis perubahan [tidak sepele](/docs/governance/outward-conformity-registry#1-trivial-vs-non-trivial-threshold) apa pun, jalankan lima belas pemeriksaan ini. **Satu kegagalan memblokir perubahan: revisi sampai setiap pemeriksaan lulus, lalu catat hasilnya.** Setelah `review.round_cap` putaran (bawaan 3), berhenti dan laporkan `BLOCKED` beserta setiap pemeriksaan yang gagal, agar pengguna yang memutuskan. Aturannya adalah `src/apothem/rules/pre-emission-gate.md`.
 
-Sebelum emisi artefak berlingkup berarti apa pun (sesuai ambang sepele-vs-tak-sepele di `site/content/docs/governance/outward-conformity-registry.mdx` §1), jalankan gerbang pra-emisi lima-belas-bar. Mekanisasi melalui hook PreToolUse jika memungkinkan (grep mekanis di `src/apothem/conformity/*_grep.py` yang diorkestrasi oleh `src/apothem/conformity/gate.py`); bernalar di tempat mekanisasi tidak mungkin. **Kegagalan satu bar mana pun memblokir emisi; revisi hingga setiap bar lulus; emisikan dengan hasil gerbang tercatat.**
+Pemeriksaan *mekanis* adalah program di `src/apothem/conformity/`, dijalankan oleh [gerbang konformitas](/docs/usage/conformity-gate). Pemeriksaan *bernalar* dinilai oleh asisten atau peninjau. Pemeriksaan *campuran* sebagian program, sebagian penilaian.
 
-| # | Bar | Jenis pemeriksaan | Gagal → aksi |
+| # | Standar | Jenis | Jika gagal |
 | - | --- | ---------- | ---------------- |
-| 1 | M1 keagnostikan inang | bernalar | revisi agar cocok dengan konvensi inang |
-| 2 | M2 pengungkapan editorial | bernalar | tambahkan buku-besar pengungkapan |
-| 3 | M3 sepuluh dimensi | campuran (mekanis + bernalar) | revisi pada dimensi yang gagal |
-| 4 | M4 penerapan-diri | bernalar (blok verifikasi hadir) | catat blok verifikasi |
-| 5 | M5 otoritas | mekanis (grep placeholder `<USER-CONFIRM:…>`) | rutekan-ulang ke permukaan pertanyaan |
-| 6 | M6 keahlian | bernalar (bagian celah yang dimunculkan hadir) | munculkan celah; kutip |
-| 7 | M7 anotasi opsi | mekanis (himpunan opsi membawa penanda rekomendasi) | anotasi |
-| 8 | M8 ketegasan | mekanis (grep kosakata mengelak) | ubah pengelakan menjadi kondisional |
-| 9 | M9 daya-ungkit visual | campuran (mekanis: tanggal verifikasi diagram; bernalar: diagram ada di tempat yang struktural) | buat / segarkan diagram |
-| 10 | M10 ikatan dua-arah | mekanis (grep timbal-balik ikatan) | tutup separuh-tepi |
-| 11 | M11 sprint agile | bernalar (aparat sprint diinstansiasi) | strukturkan-ulang sebagai sprint |
-| 12 | M12 pelaporan fase & tata-letak | mekanis (grep keluaran-yatim) + bernalar | buat rekapitulasi; relokasi |
-| 13 | M13 kriya kode | mekanis (lint / format / cek-tipe; grep bare-except, angka-ajaib, kode-terkomentari) | revisi |
-| 14 | M14 sistemisitas | campuran (mekanis: provenans produsen; bernalar: mendeklarasikan hulu / hilir / sejawat / penegak) | deklarasikan; indeks |
-| 15 | M15 siap-produksi | mekanis (grep production-ready-pr) + bernalar | tambahkan tes / dokumen / CHANGELOG |
+| 1 | M1 agnostisisme host | bernalar | cocokkan dengan konvensi proyek |
+| 2 | M2 pengungkapan editorial | bernalar | tambahkan ledger pengungkapan |
+| 3 | M3 sepuluh dimensi | campuran: tanda merek dan tautan diperiksa program | revisi dimensi yang gagal |
+| 4 | M4 penerapan pada diri sendiri | bernalar: blok hasil ada | catat blok hasil |
+| 5 | M5 otoritas | mekanis: tidak ada placeholder `<USER-CONFIRM:…>` tersisa | [tanyakan kepada pengguna](/docs/governance/authoritative-inquiry-registry) |
+| 6 | M6 keahlian | bernalar: celah yang berdekatan disebut | sebut celahnya; kutip sumber |
+| 7 | M7 anotasi opsi | mekanis: setiap set opsi menandai rekomendasi | beri anotasi |
+| 8 | M8 ketegasan | mekanis: tidak ada kata mengelak | ubah ungkapan mengelak menjadi syarat |
+| 9 | M9 daya ungkit visual | campuran: tanggal verifikasi diagram diperiksa program | gambar atau segarkan diagram |
+| 10 | M10 pengikatan dua arah | mekanis: setiap pengikatan dinyatakan di kedua sisi | tambahkan sisi yang hilang |
+| 11 | M11 sprint agile | bernalar | susun ulang sebagai sprint |
+| 12 | M12 pelaporan fase dan tata letak | campuran: keluaran yang salah tempat ditemukan program | tulis rekap; pindahkan berkas |
+| 13 | M13 kecakapan kode | mekanis: `except` polos, angka ajaib, kode yang dikomentari, rahasia bocor; pemeriksaan lint, format, dan tipe berjalan di pre-commit | revisi |
+| 14 | M14 sistemisitas | campuran: produsen yang disebut diperiksa program | nyatakan dan indeks komponennya |
+| 15 | M15 siap produksi | campuran: bentuk pull request, kestabilan versi, action tanpa pin, dan rahasia bocor diperiksa program | tambahkan pengujian, dokumentasi, CHANGELOG |
 
-## 1. Skema Hasil Gerbang
+## 1. Skema hasil gerbang
 
-Setiap jalannya gerbang mencatat hasil dalam jejak-kerja artefak (komentar tersembunyi, blok metadata, berkas log-emisi terpisah — apa pun yang diizinkan konvensi inang):
+Catat hasilnya bersama pekerjaan: di badan commit, deskripsi pull request, ledger perubahan, atau berkas terpisah.
 
 ```yaml
 conformity-attestation:
   artifact: <path-or-identifier>
-  ecosystem-version: <git-commit-sha-or-equivalent ratifying the rule set in force>
+  ecosystem-version: <git-commit-sha-or-equivalent approving the rule set in force>
   bars:
     M1-host-agnosticism:        pass | n/a (with reason)
     M2-editorial-disclosure:    pass | n/a
@@ -46,9 +45,9 @@ conformity-attestation:
     M7-option-annotation:       pass | n/a (no option set)
     M8-definitiveness:          pass
     M9-visual-leverage:         pass | n/a (subject not structural)
-    M10-bidirectional-binding:  pass
+    M10-bidirectional-binding:  pass | n/a (subject not structural-multi-element)
     M11-agile-sprints:          pass | n/a (trivial work)
-    M12-phase-layout:           pass | n/a
+    M12-phase-layout:           pass | n/a (single-artifact emission)
     M13-code-craft:             pass | n/a (not code)
     M14-systemicity:            pass
     M15-production-ready:       pass | n/a (no host-public-surface change)
@@ -58,4 +57,4 @@ conformity-attestation:
   date: <ISO-8601>
 ```
 
-Penanda `n/a` bersifat eksplisit dan bernalar — tidak pernah lewatan-sunyi. Bidang `ecosystem-version` menjangkar hasil gerbang ke keadaan ekosistem berlingkup-pengguna yang dapat direproduksi (commit git pohon-sumber Apothem yang aktif saat gerbang dijalankan — mis. checkout `~/.claude/` untuk adapter Claude Code), sehingga audit mendatang dapat memutar-ulang gerbang terhadap badan rule yang sama.
+Beri alasan untuk setiap `n/a`. Isi `ecosystem-version` dengan commit Apothem yang aturannya Anda pakai untuk memeriksa, agar pemeriksaan bisa diulang kelak.

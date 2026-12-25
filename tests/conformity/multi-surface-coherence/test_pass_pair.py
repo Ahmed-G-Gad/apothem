@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validator passes when every required surface affirms the same claim."""
 
 from __future__ import annotations

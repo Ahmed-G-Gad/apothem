@@ -1,11 +1,9 @@
-# SPDX-License-Identifier: MIT
-
 """Move every version anchor in the repository to one new release version.
 
 Why this script exists. The release version lives in more than a dozen
 hand-maintained places: the Python packaging manifest, the npm, site and VS
-Code package manifests, the Gemini, Qwen and Codex extension manifests, the
-Claude Code marketplace, the citation file, the security support table and
+Code package manifests, the Gemini, Qwen, Codex, Grok Build and Antigravity
+manifests, the Claude Code marketplace, the citation file, the security support table and
 the CHANGELOG. The parity tests catch a missed file, but
 nothing performed the bump, so every release was a manual multi-file edit and
 a runbook-faithful maintainer hit red CI.
@@ -65,6 +63,9 @@ JSON_ANCHORS: list[tuple[str, tuple[str, ...]]] = [
     ("qwen-extension.json", ()),
     ("plugins/apothem/plugin.json", ()),
     ("plugins/apothem/.codex-plugin/plugin.json", ()),
+    (".cursor-plugin/marketplace.json", ("metadata",)),
+    ("plugins/apothem/.cursor-plugin/plugin.json", ()),
+    ("src/apothem/harnesses/antigravity/templates/plugin.json", ()),
     ("package.json", ()),
     ("vscode-extension/package.json", ()),
     ("site/package.json", ()),
@@ -113,7 +114,14 @@ class BumpError(RuntimeError):
 
 
 def check_regen_ready(root: Path) -> None:
-    """Raise BumpError when the docs generator's packages are not installed."""
+    """Raise BumpError when the docs generator's packages are not installed.
+
+    Args:
+        root: The repository root.
+
+    Raises:
+        BumpError: ``site/node_modules`` is missing.
+    """
     if not (root / "site" / "node_modules").is_dir():
         raise BumpError(
             "site/node_modules is missing, and the docs reference generator "
@@ -122,7 +130,11 @@ def check_regen_ready(root: Path) -> None:
 
 
 def anchor_files() -> list[str]:
-    """Return every repository-relative file the bumper may rewrite."""
+    """Return every repository-relative file the bumper may rewrite.
+
+    Returns:
+        The paths, without repeats.
+    """
     seen: dict[str, None] = {rel: None for rel, _ in JSON_ANCHORS}
     for rel in (PYPROJECT, CITATION, CHANGELOG, SECURITY, *NPX_PIN_ANCHORS):
         seen[rel] = None
@@ -143,7 +155,17 @@ def _parse(version: str) -> tuple[int, int, int]:
 
 
 def current_version(root: Path) -> str:
-    """Return the ``[project].version`` declared in ``pyproject.toml``."""
+    """Return the ``[project].version`` declared in ``pyproject.toml``.
+
+    Args:
+        root: The repository root.
+
+    Returns:
+        The version, without a leading ``v``.
+
+    Raises:
+        BumpError: The file has no such line.
+    """
     text = (root / PYPROJECT).read_text(encoding="utf-8")
     match = _PYPROJECT_VERSION.search(text)
     if match is None:
@@ -297,7 +319,17 @@ def _text_step(
 def plan(
     root: Path, new: str, date: str
 ) -> tuple[dict[str, tuple[str, str]], list[str]]:
-    """Compute every rewrite without touching the disk."""
+    """Compute every rewrite without touching the disk.
+
+    Args:
+        root: The repository root.
+        new: The new version, ``MAJOR.MINOR.PATCH``.
+        date: The release date, ``YYYY-MM-DD``.
+
+    Returns:
+        ``(changes, notes)``: relative path -> (text before, text after), and one note
+        per step that needs a person's attention.
+    """
     old = current_version(root)
     notes: list[str] = []
     changes = _bump_json(root, new)
@@ -370,7 +402,15 @@ def _regenerate(root: Path) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point. Returns the process exit code."""
+    """CLI entry point. Returns the process exit code.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 on success, 1 when a step failed, 2 for a malformed
+        version or date, or a version lower than the current one.
+    """
     parser = argparse.ArgumentParser(
         description="Move every version anchor to one new release version."
     )

@@ -1,15 +1,12 @@
 ---
 title: "Qwen Code"
-description: "Adapter harness Apothem untuk Qwen Code (Beta)."
+description: "Yang disiapkan Apothem untuk Qwen Code: pengaturan, hook, instruksi, perintah, skill, dan subagen di ~/.qwen, saklar co-author, dan yang dihapus saat pembaruan."
 machineTranslated: true
-sourceHash: "3816f40769260b37"
+sourceHash: "6ed37607646c6cac"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** Alibaba Cloud
-- **Nama instalasi:** `qwen-code`
-- **Status:** Beta
-- **Konfigurasi native:** `~/.qwen/`
+Qwen Code dari Alibaba Cloud mendapat pengaturan dengan hook, satu berkas instruksi, perintah,
+skill, dan subagen, semuanya di direktori home Anda. Adapternya berstatus Beta.
 
 ## Instalasi
 
@@ -17,145 +14,61 @@ sourceHash: "3816f40769260b37"
 apothem install --harness qwen-code
 ```
 
-Adapter menulis pengaturan Qwen Code, memasang jangkar konteks `QWEN.md`,
-mendaftarkan dispatcher hook Apothem, mengonversi command Apothem menjadi berkas
-command Markdown Qwen, memasang skill sebagai direktori SKILL.md, dan
-mengadaptasi definisi helper sebagai subagen Qwen.
+## Yang ditulis
 
-**Berkas yang ditulis:**
+| Di bawah `~/.qwen/` | Isinya |
+| --- | --- |
+| `settings.json` | Hook, saklar co-author, dan [server MCP](/docs/reference/mcp) dari profil Anda, digabungkan ke milik Anda |
+| `QWEN.md` | Satu blok Apothem. Blok itu diakhiri path lengkap berkas pendukung. Teks Anda di sekitarnya tetap ada |
+| `apothem/rules/00-apothem-profile.md` | Identitas dan preferensi Anda, dari profil Anda |
+| `commands/`, `skills/`, `agents/` | Perintah, skill, dan agen pembantu Apothem. Berkas Anda dengan nama lain tetap ada |
+| `.apothem/support/` | Aturan, templat, dan skrip hook yang dipakai `QWEN.md` dan hook |
+| `.apothem/contexts/`, `learning/`, `memory/` | Data Anda. [Rencana](/docs/reference/plans-discipline) tetap berada di tiap proyek, di bawah `.apothem/plans/` |
 
-```text
-~/.qwen/settings.json
-~/.qwen/QWEN.md
-~/.qwen/apothem/rules/00-apothem-profile.md
-~/.qwen/commands/
-~/.qwen/skills/
-~/.qwen/agents/
-~/.qwen/.apothem/support/{rules,templates,hooks}/
-```
+- **Jangan menyimpan apa pun milik Anda di `~/.qwen/apothem/rules/`.** Setiap instalasi dan pembaruan
+  menghapus setiap berkas di sana yang tidak ditulis Apothem. Berkas itu lebih dulu disimpan di
+  `~/.apothem/backups/`, tetapi salinan itu hilang setelah ada 10 set cadangan yang lebih baru.
+- **`QWEN_HOME` tidak diikuti.** Apothem selalu menulis ke `~/.qwen/`. Jika Anda mengatur
+  `QWEN_HOME` ke folder lain, Qwen Code membaca folder itu dan bukan instalasi ini.
+- **Jangan memakai ulang nama Apothem** untuk perintah, skill, atau agen pembantu Anda di folder-folder ini.
+  Instalasi dan pembaruan menggantinya, dengan salinan di `~/.apothem/backups/` tetapi tanpa pesan.
+- **Baris co-author dimatikan.** Instalasi mengatur `general.gitCoAuthor.commit` dan
+  `general.gitCoAuthor.pr` ke `false`, sehingga Qwen Code tidak menambahkan baris atau catatan tentang dirinya ke
+  commit dan pull request. Atur salah satunya ke `true` untuk mengaktifkannya kembali. Nilai yang Anda atur
+  tetap, juga setelah pencopotan.
 
-Instalasi juga membuat folder data Apothem, `~/.qwen/.apothem/` secara
-default, yang berisi `contexts/`, `learning/`, dan `memory/`. Rencana hanya ada di dalam proyek, di bawah `.apothem/plans/`.
+- **`AGENTS.md` proyek Anda juga dimuat.** Qwen Code membaca `QWEN.md` dan `AGENTS.md` secara bawaan, dan
+  instalasi membiarkan daftar itu. Jika Anda mengatur `context.fileName`, nilai Anda menggantikan daftar
+  itu; instalasi dan pencopotan mempertahankannya.
+- **Jika `context.fileName` bernilai `QWEN.md`,** Qwen Code tidak membaca `AGENTS.md`. Instalasi lama menulis
+  nilai itu. Pembaruan membuangnya, atau mengembalikan nilai yang digantikannya. Jika tidak ada yang
+  menunjukkan siapa yang mengaturnya, pembaruan membiarkannya dan mencetak catatan: hapus kunci itu untuk
+  mendapatkan perilaku bawaan Qwen Code.
 
-Berkas `~/.qwen/apothem/rules/00-apothem-profile.md` adalah dokumen profil.
-Berkas ini membawa identitas dan preferensi Anda dari profil bersama.
+**Browser dan desktop:** kontrol browser dan desktop berasal dari server MCP vendor untuk Computer Use, yang Anda daftarkan di pengaturan (Node.js 22 atau yang lebih baru).
 
-Setiap instalasi dan pembaruan menghapus setiap berkas di `~/.qwen/apothem/rules/`
-yang tidak ditaruh di sana oleh Apothem, setelah menyimpannya dalam satu set cadangan
-di bawah `~/.apothem/backups/`. Cadangan itu dihapus begitu ada 10 set cadangan yang
-lebih baru untuk harness tersebut, jadi simpan berkas Anda sendiri di tempat lain.
+## Hook
 
-## Pemetaan profil ke konfigurasi native
+[Hook Apothem](/docs/reference/hooks) berjalan pada tiga dari 23 peristiwa Qwen Code:
+`SessionStart`, `PreToolUse`, dan `Stop`.
 
-Adapter merender kunci `settings.json` yang terdokumentasi untuk konteks dan
-hook, menulis `QWEN.md`, serta menjalin command, skill, dan definisi helper
-Apothem melalui direktori penemuan native Qwen Code. Aturan, templat, dan materi
-sumber hook tetap menjadi materi pendukung di bawah `~/.qwen/.apothem/support/`.
+## Skill dan perintah
 
-## Catatan kompatibilitas
+- **Daftar alat.** Qwen Code membaca alat yang diizinkan untuk skill dari `allowedTools`, sebagai daftar
+  YAML, dan mengabaikan `allowed-tools`. Instalasi menulis ulang kunci itu dan mempertahankan tiap entri
+  apa adanya, termasuk pola seperti `Bash(git status *)`. Apothem belum memastikan bagaimana
+  Qwen Code membaca pola. Semua kunci lain tetap sama.
+- **Dua entri tambahan di menu `/`.** `plan-suite` dan `research-suite` adalah folder
+  templat, bukan skill untuk dijalankan. Qwen Code tidak membaca kunci yang menyembunyikannya.
+- **Nama sama di dua folder.** Qwen Code juga membaca `~/.agents/skills/` dan, di sebuah
+  proyek, `.qwen/skills/` dan `.agents/skills/`. Skill di bawah `.qwen` mengalahkan skill
+  di bawah `.agents`, sehingga skill Apothem di `~/.qwen/skills/` mengalahkan salinan yang ditulis
+  instalasi lain ke `~/.agents/skills/`.
+- **Nama.** Qwen Code punya `/plan` dan `/goal` sendiri, dan perintah atau skill dengan
+  nama yang sama akan menggantikannya. Instalasi tidak menyertakan keduanya.
+  [Ekstensi Qwen Code](/docs/reference/harness-registry#command-names-on-each-install-path)
+  hanya menambahkan `/apothem`, yang menjalankan instalasi ini.
 
-`~/.qwen/.apothem/support/` adalah materi pendukung yang dirujuk oleh `QWEN.md`
-dan command hook pada pengaturan; ini bukan namespace penemuan milik vendor.
-Blok Apothem di `QWEN.md` diakhiri dengan bagian berkas pendukung Apothem yang
-menyebutkan direktori absolut di bawah `~/.qwen/.apothem/support/` yang menjadi
-acuan resolusi setiap sitasi bergaya repositori (`rules/<name>.md`,
-`templates/...`, `hooks/...`).
-
-**Daftar alat skill.** `Qwen Code` membaca daftar-izin alat sebuah skill dari
-kunci frontmatter camelCase `allowedTools`, dan nilainya harus berupa list YAML.
-Alat ini mengabaikan kunci `allowed-tools` bertanda hubung yang ditulis untuk
-agen lain. Karena itu, skill yang terpasang membawa `allowedTools` sebagai list,
-satu entri per baris, menggantikan string `allowed-tools` yang dipisahkan koma
-dari korpus sumber. Setiap entri mempertahankan ejaan sumbernya, termasuk pola
-seperti `Bash(git status *)`. Setiap kunci skill lainnya, dan isi skill,
-terpasang tanpa perubahan.
-
-**Folder skill.** Adapter menulis skill ke `~/.qwen/skills/`. `Qwen Code` juga
-membaca `~/.agents/skills/` dan, di dalam proyek, `.qwen/skills/` dan
-`.agents/skills/`. Ketika dua folder memuat skill dengan nama yang sama, yang
-berada di bawah `.qwen` yang menang, sehingga skill Apothem di `~/.qwen/skills/`
-lebih diutamakan daripada skill bernama sama yang ditulis adapter lain ke
-`~/.agents/skills/`.
-
-**Event hook.** Adapter menyambungkan `SessionStart`, `PreToolUse`, `PreCompact`,
-`PostCompact`, dan `Stop`. `Qwen Code` mendefinisikan 22 event hook dan
-masing-masing dari kelima event ini termasuk di antaranya. Tiga dari 22 event
-tersebut (`SessionDelete`, `TodoCreated`, dan `TodoCompleted`) tidak memiliki
-event `Claude Code` dengan nama yang sama (`Claude Code` menamai event todo
-`TaskCreated` dan `TaskCompleted`); adapter tidak menyambungkan satu pun dari
-ketiganya.
-
-## Verifikasi
-
-```bash
-apothem verify --harness qwen-code
-```
-
-Perintah verify memastikan bahwa:
-
-1. Konfigurasi native ada di jalur yang diharapkan.
-2. Setiap target terkelola ada; berkas terkelola tidak kosong, dan konfigurasi
-   JSON atau YAML dapat diurai. Tambahkan `--profile PATH` untuk juga
-   memastikan bahwa berkas yang terpasang cocok dengan profil tersebut.
-3. Rutin verifikasi khusus adapter melaporkan keberhasilan.
-
-## Pembaruan
-
-```bash
-apothem update --harness qwen-code
-```
-
-Menyegarkan `settings.json`, `QWEN.md`, command native, skill, subagen, dan
-pohon pendukung Apothem.
-
-## Pencopotan
-
-```bash
-apothem uninstall --harness qwen-code
-```
-
-Menghapus entri yang ditambahkan adapter ke `~/.qwen/settings.json` (kunci Anda
-sendiri, server MCP, dan handler hook tetap ada, dan berkas itu dihapus hanya
-ketika Apothem yang membuatnya dan tidak ada lagi yang tersisa milik Anda).
-Menghapus blok Apothem dari `~/.qwen/QWEN.md` dan dari dokumen profil
-`~/.qwen/apothem/rules/00-apothem-profile.md` dan mempertahankan teks lain di
-dalamnya; setiap berkas dihapus hanya ketika tidak ada lagi yang tersisa di
-dalamnya. Juga menghapus berkas Apothem di `~/.qwen/commands/`,
-`~/.qwen/skills/`, `~/.qwen/agents/`, dan `~/.qwen/.apothem/support/`; berkas
-lain di folder-folder tersebut tetap ada. Setiap berkas dicadangkan di bawah
-`~/.apothem/backups/` sebelum diubah atau dihapus. YAML profil bersama dan mesin
-Apothem tidak terpengaruh.
-
-## Gerbang konformitas
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Jalankan dari folder proyek Anda. Di Windows, gunakan `python` sebagai pengganti
-`python3` dan jalur lengkapnya, karena Windows PowerShell dan cmd tidak mengekspansi
-`~`: `$HOME\.apothem\src\apothem\conformity\gate.py` di PowerShell, atau
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` di cmd. Jalur itu adalah
-tempat installer menaruh engine, dan `-E -s` menjauhkan `PYTHONPATH` serta
-site-packages pengguna Anda dari gerbang; [Gerbang konformitas](/docs/conformity-gate)
-menjelaskan keduanya dan instalasi lainnya.
-
-## Pemecahan masalah
-
-| Gejala | Perbaikan |
-|---------|-----|
-| Berkas konfigurasi tidak ditemukan | Jalankan ulang `apothem install --harness qwen-code` |
-| Verifikasi gagal | Jalankan `apothem update --harness qwen-code`, lalu verifikasi lagi |
-| Konten konfigurasi tidak terduga | Periksa `~/.config/apothem/profile.yaml` atau `--profile PATH`, lalu jalankan ulang `apothem update --harness qwen-code` |
-
-## Tombol konfigurasi
-
-| Flag | Default | Deskripsi |
-|------|---------|-------------|
-| `--dry-run` | `false` | Pratinjau instalasi tanpa menulis berkas. |
-
-## Lihat juga
-
-- [Semua harness](/docs/harnesses) — katalog lengkap alat yang didukung
-- [Panduan instalasi](/docs/install) — pasang Apothem ke dalam harness ini
-- [Referensi `apothem harnesses`](/docs/cli-reference/harnesses) — mencantumkan dan memeriksa adapter dari CLI
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

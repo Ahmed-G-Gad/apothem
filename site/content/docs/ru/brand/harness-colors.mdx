@@ -1,78 +1,65 @@
 ---
-title: "Фирменные цвета окружений"
-description: "Палитра цветов по окружениям, используемая на всём сайте проекта Apothem и в каждой архитектурной диаграмме. Единый источник истины: один цвет на окружение, один концентратор apothem."
+title: "Фирменные цвета харнессов"
+description: "Цвет каждого харнесса на схемах Apothem, цвет подписи, который на нём остаётся читаемым, и пример Mermaid для копирования."
 machineTranslated: true
-sourceHash: "1bade22f201192d7"
+sourceHash: "3d12a88568d9681c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Канонические перечисления «название бренда × код цвета» ниже заключены в блок кода `text`, чтобы сохранить дословные идентификаторы окружений, которых требует назначение палитры как каталога.
+Используйте эти цвета, чтобы различать харнессы на схеме. В самом знаке Apothem
+используются только цвета со страницы [палитры](/docs/brand/palette).
 
-## Ядро Apothem
+## Apothem
 
-| Токен | Светлый | Тёмный | Назначение |
-|---|---|---|---|
-| `apothem-hub` | `#0F172A` | `#F1F5F9` | Центральный узел распределения («apothem») в каждой архитектурной диаграмме. |
-| `shared-profile` | `#10B981` | `#34D399` | Профиль — источник истины, питающий ядро apothem. |
+| Токен | Светлый | Тёмный | Подпись на светлом | Назначение |
+|---|---|---|---|---|
+| `apothem-hub` | `#0F172A` | `#F1F5F9` | Белая | Узел Apothem |
+| `shared-profile` | `#10B981` | `#34D399` | Тёмная | Профиль, который его питает |
 
-## Палитра окружений
+## Харнессы
 
-Пятнадцать из семнадцати окружений окрашены в соответствии с их основной
-фирменной идентичностью, чтобы читатель мог различать инструменты на диаграмме.
-Сам знак Apothem использует только цвета slate и emerald со страницы
-[палитры](/docs/brand/palette); цвета окружений в нём нет. Оставшиеся два —
-`glm` и `kimi-code` — пока не имеют определённого фирменного цвета; их строки
-добавляются, как только фирменный цвет задан в вышестоящем источнике, согласно
-шагу распространения в разделе [Обновления](#обновления).
+Каждый токен — это имя, которое вы передаёте в `--harness`. «White text» — контраст
+белого текста на светлом цвете; WCAG 2.2 AA требует 4.5 : 1. «Label» — цвет текста,
+который следует использовать: белый или тёмный (`#0F172A`); везде, где назван тёмный,
+он даёт не менее 4.63 : 1.
 
 ```text
-| Token             | Light     | Dark      | Source                                                                                                                                              |
-|-------------------|-----------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
-| `antigravity`     | `#7C3AED` | `#9F67FF` | Google Antigravity deep-purple.                                                                                                                     |
-| `claude-code`     | `#CC785C` | `#E89378` | Anthropic terracotta-orange.                                                                                                                        |
-| `codebuddy`       | `#0052D9` | `#5E8EF7` | Tencent CodeBuddy blue.                                                                                                                             |
-| `codex`           | `#10A37F` | `#19C796` | OpenAI signature teal.                                                                                                                              |
-| `cursor`          | `#6E56CF` | `#9B85E3` | Cursor brand purple.                                                                                                                                |
-| `gemini-cli`      | `#4285F4` | `#6BA4F7` | Google blue.                                                                                                                                        |
-| `github-copilot`  | `#0A3069` | `#5B8FE3` | GitHub Mona deep-blue.                                                                                                                              |
-| `hermes`          | `#71717A` | `#A1A1AA` | Community silver-grey.                                                                                                                              |
-| `kiro`            | `#790ECB` | `#A862DD` | Kiro violet.                                                                                                                                        |
-| `open-claw`       | `#DC2626` | `#F87171` | Community red-orange.                                                                                                                               |
-| `opencode`        | `#F59E0B` | `#FBBF24` | Community amber.                                                                                                                                    |
-| `qwen-code`       | `#FF6A00` | `#FF8C40` | Alibaba Qwen orange.                                                                                                                                |
-| `trae`            | `#FF0066` | `#FF599C` | ByteDance Trae magenta.                                                                                                                             |
-| `windsurf`        | `#0EA5E9` | `#38BDF8` | Windsurf sky-blue.                                                                                                                                  |
-| `zed`             | `#084CCF` | `#5E8BE0` | Zed Industries blue.                                                                                                                                |
+Token           Light    Dark     White text  Label  Source
+--------------  -------  -------  ----------  -----  ------
+antigravity     #7C3AED  #9F67FF  5.70 : 1    white  Google Antigravity deep-purple.
+claude-code     #CC785C  #E89378  3.28 : 1    dark   Anthropic terracotta-orange.
+codebuddy       #0052D9  #5E8EF7  6.54 : 1    white  Tencent CodeBuddy blue.
+codex           #10A37F  #19C796  3.20 : 1    dark   OpenAI signature teal.
+gemini-cli      #4285F4  #6BA4F7  3.56 : 1    dark   Google blue.
+github-copilot  #0A3069  #5B8FE3  12.81 : 1   white  GitHub Mona deep-blue.
+grok-build      #6E56CF  #9B85E3  5.39 : 1    white  Apothem palette purple. TODO(clarify): Apothem has not confirmed a published Grok Build brand color.
+hermes          #71717A  #A1A1AA  4.83 : 1    white  Community silver-grey.
+kiro            #790ECB  #A862DD  7.67 : 1    white  Kiro violet.
+open-claw       #DC2626  #F87171  4.83 : 1    white  Community red-orange.
+opencode        #F59E0B  #FBBF24  2.15 : 1    dark   Community amber.
+qwen-code       #FF6A00  #FF8C40  2.87 : 1    dark   Alibaba Qwen orange.
+trae            #FF0066  #FF599C  3.86 : 1    dark   ByteDance Trae magenta.
+windsurf        #0EA5E9  #38BDF8  2.77 : 1    dark   Windsurf sky-blue.
+zed             #084CCF  #5E8BE0  7.13 : 1    white  Zed Industries blue.
 ```
 
-## Товарные знаки
+Тёмный столбец предназначен для тёмного фона; белый текст ни на одном из этих цветов не
+достигает 4.5 : 1.
 
-Названия окружений, названия продуктов и фирменные цвета на этой странице и по
-всему сайту принадлежат их владельцам и являются товарными знаками
-соответствующих владельцев. Apothem называет инструмент только для того, чтобы
-указать, какой из них он настраивает, и использует цвет инструмента только для
-того, чтобы отличить его на диаграмме. Apothem — независимый проект; он не
-аффилирован ни с одной из этих компаний или проектов, не спонсируется и не
-одобряется ими и не поставляет ни одного из их логотипов.
+У пяти харнессов цвета пока нет: Cline, DeepSeek Harness, GLM, Kimi Code и
+Muse Code.
 
-## Обоснование именования
-
-- **`apothem-hub`** — геометрический центр, о котором напоминает название (апофема правильного многоугольника направлена внутрь, к его ядру).
-- **`shared-profile`** — вышестоящий источник, отличающийся от цвета любого отдельного окружения, чтобы на каждой диаграмме он читался как стрелка «входа».
-- **Токены по окружениям** повторяют slug окружения, используемый по всей кодовой базе (`harnesses/<slug>/`, ключ точки входа, аргумент CLI `--harness <slug>`). Одно слово на понятие; одна и та же строка везде.
-
-## Использование в Mermaid
+## Пример Mermaid
 
 ```mermaid
 graph LR
-    P["shared profile"]:::shared-profile --> A["apothem"]:::apothem-hub
+    P["shared profile"]:::shared-profile --> A["Apothem"]:::apothem-hub
     A --> AG["Antigravity"]:::antigravity
     A --> CC["Claude Code"]:::claude-code
     A --> CB["CodeBuddy"]:::codebuddy
     A --> CO["Codex"]:::codex
-    A --> CU["Cursor"]:::cursor
     A --> GE["Gemini CLI"]:::gemini-cli
     A --> GC["GitHub Copilot"]:::github-copilot
+    A --> GB["Grok Build"]:::grok-build
     A --> HE["Hermes"]:::hermes
     A --> KI["Kiro"]:::kiro
     A --> OW["Open-Claw"]:::open-claw
@@ -83,41 +70,35 @@ graph LR
     A --> ZE["Zed"]:::zed
 
     classDef apothem-hub fill:#0F172A,stroke:#0F172A,color:#FFFFFF
-    classDef shared-profile fill:#10B981,stroke:#10B981,color:#FFFFFF
+    classDef shared-profile fill:#10B981,stroke:#10B981,color:#0F172A
     classDef antigravity fill:#7C3AED,stroke:#7C3AED,color:#FFFFFF
-    classDef claude-code fill:#CC785C,stroke:#CC785C,color:#FFFFFF
+    classDef claude-code fill:#CC785C,stroke:#CC785C,color:#0F172A
     classDef codebuddy fill:#0052D9,stroke:#0052D9,color:#FFFFFF
-    classDef codex fill:#10A37F,stroke:#10A37F,color:#FFFFFF
-    classDef cursor fill:#6E56CF,stroke:#6E56CF,color:#FFFFFF
-    classDef gemini-cli fill:#4285F4,stroke:#4285F4,color:#FFFFFF
+    classDef codex fill:#10A37F,stroke:#10A37F,color:#0F172A
+    classDef gemini-cli fill:#4285F4,stroke:#4285F4,color:#0F172A
     classDef github-copilot fill:#0A3069,stroke:#0A3069,color:#FFFFFF
+    classDef grok-build fill:#6E56CF,stroke:#6E56CF,color:#FFFFFF
     classDef hermes fill:#71717A,stroke:#71717A,color:#FFFFFF
     classDef kiro fill:#790ECB,stroke:#790ECB,color:#FFFFFF
     classDef open-claw fill:#DC2626,stroke:#DC2626,color:#FFFFFF
-    classDef opencode fill:#F59E0B,stroke:#F59E0B,color:#FFFFFF
-    classDef qwen-code fill:#FF6A00,stroke:#FF6A00,color:#FFFFFF
-    classDef trae fill:#FF0066,stroke:#FF0066,color:#FFFFFF
-    classDef windsurf fill:#0EA5E9,stroke:#0EA5E9,color:#FFFFFF
+    classDef opencode fill:#F59E0B,stroke:#F59E0B,color:#0F172A
+    classDef qwen-code fill:#FF6A00,stroke:#FF6A00,color:#0F172A
+    classDef trae fill:#FF0066,stroke:#FF0066,color:#0F172A
+    classDef windsurf fill:#0EA5E9,stroke:#0EA5E9,color:#0F172A
     classDef zed fill:#084CCF,stroke:#084CCF,color:#FFFFFF
 ```
 
-## Доступность
+## Товарные знаки
 
-Каждый токен светлого режима на этой странице, как ядра, так и окружений, сохраняет свой фирменный цвет без искажений, поэтому восемь из них не достигают контраста WCAG 2.2 AA с белым текстом (≥4.5 : 1). Остальные токены светлого режима его обеспечивают. Эти восемь с их контрастом относительно белого:
-
-```text
-shared-profile   2.54 : 1
-claude-code      3.28 : 1
-codex            3.20 : 1
-gemini-cli       3.56 : 1
-opencode         2.15 : 1
-qwen-code        2.87 : 1
-trae             3.86 : 1
-windsurf         2.77 : 1
-```
-
-Столбец тёмного режима предназначен для использования на тёмных фонах, и ни один из его токенов не достигает 4.5 : 1 с белым текстом. В приведённом выше примере Mermaid на каждой заливке задан белый текст, поэтому его подписи на этих восьми заливках не достигают 4.5 : 1. Диаграмма, которой нужен контраст текста на цвете уровня WCAG AA на одной из этих восьми заливок, ДОЛЖНА использовать вместо белого тёмный текст (`#0F172A`, контраст которого с ними составляет от 4.63 : 1 до 8.31 : 1).
+Названия харнессов, названия продуктов и фирменные цвета на этой странице и по всему
+сайту принадлежат их владельцам и являются товарными знаками соответствующих
+владельцев. Apothem называет инструмент только затем, чтобы указать, какой из них он
+настраивает, а цвет инструмента использует только для того, чтобы отличать его на
+схеме. Apothem — независимый проект; он не связан ни с одной из этих компаний или
+проектов, не спонсируется и не одобрен ими и не поставляет их логотипы.
 
 ## Обновления
 
-Палитра обновляется только тогда, когда окружение утверждает изменение бренда в вышестоящем источнике. Цвета окружений определены на этой странице, а не в `assets/design-tokens.css` или `site/app/global.css`. Изменения бренда отдельного окружения распространяются атомарно на эту страницу и каждый затронутый мастер-файл SVG под `assets/src/`.
+Цвета харнессов определены только на этой странице; в `assets/design-tokens.css` и
+`site/app/global.css` их нет. Меняйте цвет, когда харнесс меняет свой бренд, и тем же
+изменением обновляйте схемы, где он используется.

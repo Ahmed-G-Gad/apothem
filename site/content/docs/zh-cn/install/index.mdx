@@ -1,341 +1,287 @@
 ---
 title: "安装"
-description: "Apothem 安装概览——八条安装渠道，每条都附有其前置条件、一条可直接复制的命令和一个验证步骤：Claude Code 插件、npm 垫片、一键安装器、VS Code 系扩展、三个命令行引导扩展，以及直接引擎。"
+description: "选择安装方式、运行对应命令并检查结果：Claude Code 插件、npx、安装脚本、VS Code 扩展、三个工具扩展，或源码检出目录。"
 machineTranslated: true
-sourceHash: "a8ec36ecf71fdf64"
+sourceHash: "9c99febe326011dd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 的安装用时不到两分钟，并可与你现有的工具配置并存。每条路径运行的都是同一个自包含引擎——源代码树携带其 vendored 依赖，可在系统 Python 3.10 或更新版本上从检出目录运行（参见[自包含运行时](/docs/architecture/self-contained-runtime)）。
+每种方式都需要 `PATH` 上有 **Python 3.10 或更高版本**；有些还需要 Node.js 或 git（见[前置条件](#前置条件一览)）。你现有的设置保持不变：Apothem 把内容合并到它与你共用的文件中，替换文件前会先备份。任何方式都可以安全地重复运行。
 
-**每条路径共有两个前置条件：** `PATH` 上的系统 **Python 3.10 或更新版本**，且 `click` 和 `rich` 包可在该解释器下导入。npm 垫片（渠道 2）、VS Code 系扩展（渠道 4）以及命令行引导（渠道 5–7）还需要 **Node.js 18 或更新版本** 来运行 `npx`。Python 3.10 以及 Node.js 18 和 20 已过上游生命周期终止时间；它们仍受支持并经过测试，但更推荐使用更新的版本（参见[前置条件一览](#前置条件一览)）。下面每条渠道各自的小节会重复列出其确切的前置条件、一条可直接复制的命令和一个验证步骤。
+## 选择安装方式 [#choose-a-channel]
 
-## 选择一条渠道
+| # | 方式 | 适用情况 | 还需要 |
+|---|--------|----------------|------------|
+| 1 | [Claude Code 插件](#1-claude-code-插件) | 你只用 Claude Code，并希望由它的插件管理器安装 | Claude Code |
+| 2 | [npx](#2-npx) | 你想配置任意工具，且无需维护任何需要更新的东西 | Node.js 18+ |
+| 3 | [一键安装脚本](#3-一键安装脚本) | 你想要一个 `apothem` 命令，且来自经过签名检查的发布版本 | `git` 和 `gpg` |
+| 4 | [VS Code 扩展](#4-vs-code-扩展) | 你想从编辑器中运行 Apothem | VS Code、Node.js 18+ |
+| 5–7 | [其他工具的扩展](#tool-extensions) | 你希望 Apothem 出现在你的工具自带的扩展或插件管理器中 | 该工具、Node.js 18+ |
+| 8 | [从源码检出目录](#8-从源码检出目录) | 你想阅读或修改源码，或没有 Node.js | `git` |
 
-共有八条安装渠道可用。按你现有的工作方式来选择。
+**工具**（harness）是你要配置的对象，例如 Claude Code。方式 1 是插件管理器安装；其余方式运行
+`apothem install`，它为任意[受支持的工具](/docs/harnesses)写入完整配置。下面的命令以一个工具为例。换成你的工具的安装名称；对按项目配置的工具，添加 `--project .`。
 
-| # | 渠道 | 交付内容 | 前置条件 |
-|---|---------|----------|---------------|
-| 1 | [Claude Code 插件](#1-claude-code-插件) | Claude Code 中的完整工具配置 | Claude Code · Python 3.10+ |
-| 2 | [npm 垫片（`npx`）](#2-npm-垫片npx) | 完整工具配置，适用于任何工具 | Node 18+ · Python 3.10+ |
-| 3 | [一键安装器](#3-一键安装器) | 完整工具配置 + 一个 `apothem` 命令 | Python 3.10+（网络安装需要 `git` 和 `gpg`） |
-| 4 | [VS Code 系扩展](#4-vs-code-系扩展) | 从编辑器获得完整工具配置 | VS Code · Node 18+ · Python 3.10+ |
-| 5 | [命令行引导（扩展宿主）](#5-命令行引导扩展宿主) | 运行引擎的引导入口 | 其宿主工具 · Node 18+ · Python 3.10+ |
-| 6 | [命令行引导（`qwen-code` 宿主）](#6-命令行引导qwen-code-宿主) | 运行引擎的引导入口 | 其宿主工具 · Node 18+ · Python 3.10+ |
-| 7 | [命令行引导（插件宿主）](#7-命令行引导插件宿主) | 运行引擎的引导入口 | 其宿主工具 · Node 18+ · Python 3.10+ |
-| 8 | [直接引擎（`python -m apothem`）](#8-直接引擎python--m-apothem) | 从检出目录获得完整工具配置 | Python 3.10+（`click`、`rich`） |
-
-<Callout title="哪些渠道交付完整工具配置">
-  npm 垫片（2）、一键安装器（3）和直接引擎（8）可自行为任何工具物化整个同步单元。三个命令行扩展（5–7）安装一个小型**引导入口**，它通过 shell 调用引擎（`npx @ahmed-g-gad/apothem install`）来物化完整工具配置——它们是入口，本身并不构成完整交付。Claude Code 插件（1）携带引擎并直接运行它。VS Code 系扩展（4）自身不携带引擎：其命令默认通过 npm 垫片运行引擎。
-</Callout>
-
-每条路径都是幂等的：重新运行是安全的，并会收敛到同一状态。
+`apothem install` 只有在本机找到该工具时才写入它；见[工具检测](/docs/cli-reference/install#tool-detection)。各安装方式中的命令和技能名称相同，但
+Apothem 命令绝不占用工具自身命令的名称；[工具注册表](/docs/reference/harness-registry#command-names-on-each-install-path)列出了省略的名称。
 
 ## 1. Claude Code 插件
-
-**前置条件：** Claude Code，以及 `PATH` 上的系统 Python 3.10+。
-
-插件路径完全在 Claude Code 内部运行。它将 Apothem 引擎与其斜杠命令、委派工作者、技能、规则和钩子打包在一起，全部可从自包含的插件目录树中运行：
 
 ```text title="Inside Claude Code"
 /plugin marketplace add ahmed-g-gad/apothem
 /plugin install apothem@apothem
 ```
 
-安装之后，Apothem 命令集、随附的委派工作者、技能以及四种[输出样式](/docs/reference/output-styles)（用 `/output-style` 或从 `/config` 中选择一种）在每个 Claude Code 会话中都可用。插件将每条命令作为一个技能发布：一个 `SKILL.md`，其按需加载的详细内容放在旁边的 `references/` 文件夹中，因此 Claude Code 以插件的前缀调用它：`/apothem:plan-spec`、`/apothem:security-audit` 等。有两个名称已被 Claude Code 自身占用：`/plan` 进入计划模式，`/code-review` 运行内置的评审，因此要使用 Apothem 的命令，请输入 `/apothem:plan` 和 `/apothem:code-review`。当由 Apothem 引擎而非插件安装到 Claude Code 中时，同样的技能会被写入 `~/.claude/skills/`，不带前缀，并且一个个人 `code-review` 技能会取代内置的 `/code-review`（其 `/review` 别名仍运行内置的那个）。有两个名称——`projectify` 和 `workflow`——也是原生技能；插件和引擎安装所发布的是原生技能，而不是由命令派生出的技能。命令如何拆分见 [Claude Code](/docs/harnesses/claude-code#command-skills-and-reference-files)，完整的命令目录见[斜杠命令](/docs/reference/commands)。
+你会得到命令、技能、子代理、钩子和[输出样式](/docs/reference/output-styles)（用
+`/output-style` 或在 `/config` 中选择）。每个命令都带插件名，例如 `/apothem:plan-spec`。Claude Code 自带 `/plan` 和 `/goal`，因此要用 Apothem 的版本，输入 `/apothem:plan` 和
+`/apothem:goal`。
 
-**验证：** 在 Claude Code 内运行 `/plugin` 并确认 **apothem** 显示为已安装。引擎自身的 `verify` 命令只检查引擎安装写入 `~/.claude/` 下的文件，因此如果你只安装了插件，它会报告失败。
+使用插件时，Claude Code 启动时不加载任何 Apothem 规则，插件也不写入权限或 `CLAUDE.md` 区块；`apothem install` 两者都做。见[各安装方式写入什么](/docs/harnesses/claude-code#what-each-install-path-writes)。二者择一：两个都开启时，一个钩子可能运行两次。
 
-## 2. npm 垫片（`npx`）
+**检查：** 运行 `/plugin`，确认 **apothem** 列为已安装。`apothem verify` 只检查
+`apothem install` 写入的内容，因此只装插件时它会失败。
 
-**前置条件：** Node.js 18+（用于 `npx`）以及 `PATH` 上的系统 Python 3.10+。垫片会定位解释器，并将每条 CLI 命令转发给随附的引擎——不会在你的系统上永久放置任何内容。它依次尝试 `python3`、`python`，然后是 `py -3`；将 **`APOTHEM_PYTHON`** 设置为某个解释器路径，即可让垫片优先尝试该解释器——当 Python 已安装但不在 `PATH` 上，或者装有多个版本而你想使用特定的一个时，就需要这样做。你所指定的解释器仍须通过 Python 3.10+ 检查；未通过时，垫片会回退到依次尝试 `python3`、`python`，然后是 `py -3`。
+## 2. npx
 
-该垫片只在 `PATH` 中的完整路径条目里查找 `python3`、`python` 和 `py`，
-从不在当前文件夹中查找，并按完整路径启动找到的程序，因此你运行它所在的项目中
-同名的程序永远不会启动。`APOTHEM_PYTHON` 必须是完整路径，或是按同样方式找到的
-名称。
-
-```bash title="npx"
+```bash title="Install, then check"
 npx @ahmed-g-gad/apothem install --harness claude-code
-```
-
-在没有配置档案的机器上，这第一次 `install` 会在 `~/.config/apothem/profile.yaml` 创建起始配置档案，并告知这一点。它的身份字段是占位符：先将它们个性化（`npx @ahmed-g-gad/apothem profile edit`），再用 `update` 代替 `install` 重新运行该命令以应用它们。
-
-它也可以直接从仓库运行：
-
-```bash title="npx from the repository"
-npx github:ahmed-g-gad/apothem install --harness claude-code
-```
-
-[CLI 参考](/docs/cli-reference)中的每条命令都能以这种形式运行；用 `npx @ahmed-g-gad/apothem` 替换 `apothem` 即可。这也是 OpenCode 以及其他所有不提供独立插件或扩展注册表的工具的安装路径——Apothem 会将它们直接同步到其原生配置目录（`npx @ahmed-g-gad/apothem install --harness opencode`）。
-
-**验证：**
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem --version
 npx @ahmed-g-gad/apothem verify --harness claude-code
 ```
 
-## 3. 一键安装器
+如果你没有配置档案，首次安装会在 `~/.config/apothem/profile.yaml` 创建一个，其中的姓名和邮箱是占位符。用 `npx @ahmed-g-gad/apothem profile edit` 填写它们，然后把安装命令中的 `install`
+换成 `update` 再运行一次。
 
-**前置条件：** `PATH` 上的系统 Python 3.10+（安装器会提出为你添加 `click` / `rich` 前置依赖）。网络安装需要：`git`，用于查找最新的发布；以及 `gpg`，用于检查已签名的发布标签（Git for Windows 同时提供这两者）。[cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 是可选的：有了它，安装器还会检查已签名的发布归档。
+[CLI 参考](/docs/cli-reference)中的每条命令都可以这样用：用 `npx @ahmed-g-gad/apothem` 代替
+`apothem`。添加 `--version` 查看你运行的是哪个发布版本。要运行仓库的当前代码而不是已发布的版本：
 
-安装脚本会在一次运行中完成以下全部步骤：解析最新的发布，检查它（参见[信任模型](#信任模型)），将 Apothem 源代码树放置到 `~/.apothem`，在不存在配置档案时创建起始配置档案，物化你的第一个工具，并验证结果。起始配置档案带有占位的身份字段：编辑它，然后运行 `apothem update --harness <name>` 以应用你自己的身份字段。重新运行是幂等的：git 克隆会先被拉取，其新标签会先接受检查，之后克隆才会被检出到解析出的标签；发布归档安装会被原地更新；工具也会被重新物化。当引擎以部分完成结束（退出码 `2`）时，安装器会打印一行警告，仍然执行验证、放置 `apothem` 命令并打印其横幅，然后以退出码 `2` 结束。当引擎因某个文件带有 Apothem 标记行而保持该文件原样，或在已经写入某些内容之后停止时，引擎即以部分完成结束（参见[引擎保持文件原样时](/docs/install/updating#when-the-engine-leaves-a-file-as-it-is)）。经过验证的安装是默认且推荐的路径。
+```bash title="From the repository"
+npx github:ahmed-g-gad/apothem install --harness claude-code
+```
 
-请先导入一次维护者签名密钥。每次网络安装都会据此检查发布标签（无论是否有 cosign），并在该密钥不在你的密钥环中时停止。请核对指纹是否为 `5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163`，即 [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) 中公布的值。在 Windows 上，`git verify-tag` 读取的是随 Git for Windows 一同提供的 `gpg` 的密钥环，因此导入需通过 Git 自带的 `bash` 执行：
+**它使用哪个 Python。** 它依次尝试 `python3`、`python` 和 `py -3`，取第一个版本为 3.10 或更高的。把 `APOTHEM_PYTHON` 设为完整路径或 `PATH` 上的名称，可让它先尝试该项。它只在 `PATH` 中的完整路径条目里查找，绝不在当前文件夹中查找。
 
-```bash title="macOS · Linux · WSL2 · BSD — import the key once"
+## 3. 一键安装脚本
+
+**导入维护者的签名密钥，只需一次。** 安装脚本用它检查发布版本，密钥不在你的密钥环中时会停止。在 Windows 上，git 读取随 Git for Windows 提供的 `gpg` 的密钥环，因此导入要通过 Git 自带的
+`bash` 运行。
+
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
 gpg --fingerprint 70396FED9C634163
 ```
 
-```powershell title="Windows · PowerShell — import the key once"
+```powershell title="Windows · PowerShell"
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import && gpg --fingerprint 70396FED9C634163'
 ```
 
-```bash title="macOS · Linux · WSL2 · BSD — latest signed tag, verified"
-curl -fsSL https://apothem.ahmedgad.com/install.sh | bash
+指纹必须是 `5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163`，即
+[SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key)
+公布的值。
+
+**运行安装脚本。**
+
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 ```
 
-```powershell title="Windows · PowerShell — latest signed tag, verified"
+```powershell title="Windows · PowerShell 5.1 or later"
 irm https://apothem.ahmedgad.com/install.ps1 | iex
 ```
 
-同样的脚本也随检出目录附带在 `scripts/installer/` 下——`install`、`uninstall` 和 `update`，各有 `.sh`、`.ps1` 和 `.bat` 形式——因此你可以在克隆后直接运行它们：
+它查找最新的发布版本并检查，把 Apothem 放入 `~/.apothem`，安装并验证一个工具，并添加
+`apothem` 命令。
 
-```bash title="From a checkout"
-APOTHEM_HARNESS=claude-code sh scripts/installer/install.sh                                 # POSIX
-$env:APOTHEM_HARNESS = 'claude-code'; pwsh -NoProfile -File scripts/installer/install.ps1   # Windows
+- **工具。** 默认是 Claude Code。要安装配置在用户主目录中的其他工具，设置 `APOTHEM_HARNESS`；对按项目配置的工具，之后运行 `apothem install --harness NAME --project PATH`。当该工具不在本机上时，安装脚本给出警告并跳过它，但仍添加 `apothem` 命令：安装该工具，然后运行
+  `apothem quickstart`。
+- **配置档案。** 没有配置档案时，它把一个示例复制到 `~/.config/apothem/profile.yaml`。示例含有占位姓名、示例规则和示例 MCP 服务器，因此要[改成你自己的](/docs/install/quickstart#2-make-the-profile-yours)。
+- **`apothem` 命令**放入 `~/.local/bin`，Windows 上是 `%LOCALAPPDATA%\Microsoft\WindowsApps`。安装脚本绝不编辑你的 `PATH`：当该文件夹不在其中时，结束消息会打印把它加进去的那一行，以及在此之前应使用的完整路径。如果那里已有一个不是 Apothem 写入的 `apothem` 文件，它会[保持原样](/docs/install/troubleshooting#apothem-not-found-after-running-the-installer)。
+- **退出码 `2`** 表示它已完成但[保持某个文件原样](/docs/install/updating#when-the-engine-leaves-a-file-as-it-is)，或已停止而它写入的部分文件仍然留在那里。
+
+**检查：**
+
+```bash
+apothem verify --harness claude-code
 ```
 
-通过管道运行的单行命令绝不会使用本地目录树：`curl ... | sh` 和 `irm ... | iex` 会忽略你运行它们时所在的文件夹及其上级文件夹，并拉取和验证发布。只有当你按路径运行检出目录自带的 `scripts/installer/install.sh`（或 `install.ps1`）时（可从任意文件夹运行，例如 `sh ~/src/apothem/scripts/installer/install.sh`），或当 `APOTHEM_SOURCE` 指向该目录树时，安装器才会使用本地目录树。安装器、更新器和卸载器、`apothem` 垫片、npm 启动器、钩子以及合规闸门的验证器进程，都会把当前文件夹排除在 Python 的模块搜索路径之外。你自己输入的 `python -m apothem` 命令则不会：`-m` 会首先从当前文件夹读取模块。
+要选择工具或发布版本，设置变量。标签取自[发布页面](https://github.com/ahmed-g-gad/apothem/releases)。
 
-任何启动器（安装器、更新器、卸载器、POSIX 和 Windows 的 `apothem` 垫片，以及 npm 启动器）都不会把你自己 `PYTHONPATH` 中的空条目和相对条目传递给引擎。保留的条目必须是完整路径：在 Windows 上是诸如 `C:\lib` 的驱动器路径或网络路径，在其他系统上是以 `/` 开头的路径。根相对的 `\lib` 或驱动器相对的 `C:lib` 会被丢弃。sh 脚本会询问它们所运行的 Python 读取哪种形式，它们写入的 `apothem` 垫片也会保留该形式。Windows Python（Git Bash 下常见的那种）以 Windows 形式获得引擎路径，以 `;` 连接，并且只保留你 `PYTHONPATH` 中的驱动器路径和网络路径。POSIX Python（包括 Cygwin 和 MSYS2 自带的 `python3`）获得以 `:` 连接的 POSIX 路径，并且只保留以 `/` 开头的条目。安装器中不作用于克隆的 `git` 命令不会读取当前文件夹中的仓库。
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_HARNESS=opencode sh
+curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_REF=vMAJOR.MINOR.PATCH sh
+```
 
-### 安装器参数
+```powershell title="Windows · PowerShell"
+$env:APOTHEM_HARNESS = 'opencode'; irm https://apothem.ahmedgad.com/install.ps1 | iex
+$env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; irm https://apothem.ahmedgad.com/install.ps1 | iex
+```
 
-`install.sh` 接受下面的标志，`install.ps1` 以 PowerShell 参数的形式接受相同
-的开关。`install.bat` 接受前四行的 `install.sh` 写法，并把每一个传给它旁边的
-`install.ps1`；它用于检出的代码或解压后的发布归档，所以那里没有 `install.ps1`
-时会停止，并按完整路径启动 PowerShell。通过管道运行的单行命令无法传递
-PowerShell 参数，因此要使用参数，请先下载 `install.ps1`：
+[安装脚本的环境变量](/docs/how-to/installer-environment-variables)列出其余变量。
 
-```bash title="Pass a flag (POSIX)"
+### 安装脚本标志
+
+用以下形式传递标志，或在运行前先阅读脚本：
+
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
+
+curl -fsSL -o install.sh https://apothem.ahmedgad.com/install.sh    # download and read it, then:
+sh install.sh
 ```
 
-```powershell title="Pass a flag (Windows PowerShell 5.1 or later)"
-irm https://apothem.ahmedgad.com/install.ps1 -OutFile install.ps1
+```powershell title="Windows · PowerShell 5.1 or later"
+irm https://apothem.ahmedgad.com/install.ps1 -OutFile install.ps1   # download and read it, then:
 powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 ```
 
-| `install.sh` | `install.ps1` | 作用 |
+| `install.sh` | `install.ps1` | 效果 |
 |---|---|---|
-| `--clean`, `--fresh` | `-Clean`, `-Fresh` | 安装之前，无论你安装哪个工具，都会备份并移除 [`apothem install`](/docs/cli-reference/install#blast-radius-preview) 列出的你主目录中的四个文件夹（其中包括 `~/.claude` 和 `~/.agents`），然后全新安装。安装器把它作为 `apothem install --clean` 传给引擎；引擎在每次移除前询问，把备份保存在 `~/.apothem/backups` 下，并写回你的配置档案。 |
-| `--dry-run` | `-DryRun` | 在临时文件夹中获取并检查发布，显示安装会改变什么，而不做任何改变（参见[信任模型](#信任模型)）。 |
-| `--yes` | `-Yes` | 在 `--clean` 的每次移除之前不再询问。还允许替换 `APOTHEM_HOME` 中[信任模型](#信任模型)列为需要 `--yes` 的内容。还会像 `APOTHEM_AUTO_INSTALL_DEPS=1` 一样，不经询问就用 pip 安装缺少的 Python 前置依赖（`click`、`rich`）。 |
-| `--allow-downgrade` | `-AllowDowngrade` | 安装比 `APOTHEM_HOME` 中更旧的发行版，否则会被拒绝；`APOTHEM_ALLOW_DOWNGRADE=1` 效果相同。参见[换到更旧的发行版](/docs/how-to/installer-environment-variables#moving-to-an-older-release)。 |
-| `-h`, `--help` | 无 | 打印参数和信任模型，然后退出。 |
+| `--dry-run` | `-DryRun` | 在临时文件夹中获取并检查发布版本，显示将会改变什么。不改动任何内容。 |
+| `--yes` | `-Yes` | 什么都不问：用 pip 安装缺少的 `click` 和 `rich`，跳过 `--clean` 的确认提问，并允许安装脚本[替换或移到一旁](/docs/how-to/installer-environment-variables#what-happens-to-the-folder-at-apothem_home)它在 `~/.apothem` 中发现的内容。 |
+| `--clean`, `--fresh` | `-Clean`, `-Fresh` | 备份到 `~/.apothem/backups`，然后**移除下面的四个文件夹**，[无论你安装哪个工具](/docs/cli-reference/install#blast-radius-preview)；之后全新安装。每次移除前询问，并放回你的配置档案。 |
+| `--allow-downgrade` | `-AllowDowngrade` | 安装[比现有版本更旧](/docs/how-to/installer-environment-variables#moving-to-an-older-release)的发布版本，否则会被拒绝。 |
+| `-h`, `--help` | 无 | 打印标志和信任模型。 |
+
+```text title="Folders that --clean removes"
+~/.claude
+~/.codex
+~/.agents
+~/.config/apothem
+```
+
+源码检出目录在 `scripts/installer/` 中含有同样的脚本：`install`、`update` 和 `uninstall`，各有 `.sh`、`.ps1` 和 `.bat` 三种形式（批处理版本接受 `.sh` 写法的标志，且只有与对应的 `.ps1`
+放在一起时才能工作）。按路径运行时，检出目录自带的脚本从该检出目录安装，不下载，也不检查发布版本；`APOTHEM_SOURCE=<folder>` 也一样。通过管道运行的单行命令绝不使用检出目录，即使它就在当前文件夹中。
+
+```bash title="From a checkout"
+sh scripts/installer/install.sh                          # POSIX
+pwsh -NoProfile -File scripts/installer/install.ps1      # Windows
+```
 
 ### 信任模型
 
-未设置 `APOTHEM_REF` 时，安装器会解析最高的 `vMAJOR.MINOR.PATCH` 发布并安装<em>该发布</em>——绝不会安装会持续变动的 `main` 分支。它会在物化任何配置之前检查该发布，检查方式取决于 `cosign` 是否在你的 `PATH` 上：
+安装脚本选择最高的 `vMAJOR.MINOR.PATCH` 发布版本，绝不使用移动的 `main` 分支。它在写入任何配置或改动 `~/.apothem` 之前检查发布版本，并安装它检查过的那个确切提交。`APOTHEM_VERIFY` 选择检查方式：
 
-- <strong>有 cosign 时</strong>，两项检查都必须通过。首先，发布标签必须带有来自维护者密钥的有效签名（检查方式同下一项），并且已签名的标签必须是以该发布命名的那个标签：为其他发布签名、却被重新指向此名称的标签会被拒绝。然后，安装器下载该发布的平台归档、其 `SHA256SUMS` 文件以及 `SHA256SUMS.cosign.bundle`。cosign 必须确认是 Apothem 的发布工作流为该确切标签签署了 `SHA256SUMS`，并通过其 `--certificate-github-workflow-sha` 检查确认：它所验证的证书，是颁发给在已签名标签所指向的提交上进行的一次运行的。安装器本身不读取该证书。随后，归档的 SHA-256 必须与所列出的摘要一致。该工作流会为任何被推送的标签运行，因此仅凭它的签名并不足够；标签签名表明是维护者发布了该提交。
-- <strong>没有 cosign 时</strong>，或当 `APOTHEM_HOME` 已经是一个 git 克隆时，安装器会克隆或更新仓库，并仅用 `git verify-tag` 检查标签。签名必须有效，<em>并且</em>由 [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) 中公布的维护者密钥签署，且已签名的标签必须是以该发布命名的那个标签。由任何其他密钥签名的标签都会被拒绝，即使你的密钥环信任该密钥。已签名的 git 标签通过 SHA-1 ID 指明其提交；有 cosign 时，安装器还会检查归档的 SHA-256。已有克隆会先被拉取，其新标签会在克隆被检出<em>之前</em>接受检查。检查失败会让克隆保持原样；若克隆中已跟踪的文件有改动，更新会停止，并提示你提交或贮藏（stash）这些改动，而不会丢失它们。对于诸如 `main` 的非发布引用，已有克隆会跟随 origin 上该分支的副本。
-
-安装器会忽略重定向 git 的 git 环境变量（`GIT_DIR`、`GIT_WORK_TREE` 及类似变量），以及将 git 指向另一个配置文件的变量（`GIT_CONFIG`、`GIT_CONFIG_GLOBAL` 和 `GIT_CONFIG_SYSTEM`）或让它从另一个目录树读取属性的变量（`GIT_ATTR_SOURCE`；你自己配置中的 `attr.tree` 会在每条作用于克隆的 git 命令上被清空），并在 `APOTHEM_REPO` 以 `-` 开头时停止。`GIT_CONFIG_NOSYSTEM` 保持你的设置；它只会阻止 git 读取系统配置。git 仍会读取你自己的全局配置，并且除非你设置了 `GIT_CONFIG_NOSYSTEM`，还会从它一贯查找的位置读取系统配置；`git`、`gpg` 和 `cosign` 是你的 `PATH` 所找到的那些程序：安装器按找到的样子信任它们。在整个运行期间，安装器会设置 `GIT_NO_REPLACE_OBJECTS=1`，使 git 绝不通过 replace 引用替换对象；设置 `GIT_NO_LAZY_FETCH=1`，使 git 绝不自行从远程拉取缺失的对象；将 `GIT_ALLOW_PROTOCOL` 设为 file、git、http、https 和 ssh 传输方式，使你环境中的值无法扩大该列表；并设置 `GIT_ATTR_NOSYSTEM=1`。由于 `core.attributesFile` 在每条作用于克隆的 git 命令上都被清空，git 便不会读取克隆之外的任何属性文件，因此你的属性文件中定义的宏无法在克隆中指定过滤器。PowerShell 脚本会在运行结束时恢复这四个变量。安装器只读取一次发布标签，记录它所指向的提交，验证该标签，按 ID 检出该提交，并要求 `HEAD` 正是该提交，因此检查之后被移动的标签不会改变任何东西。在 Windows PowerShell 5.1 和 7 上，重定向到非 https 地址的下载会被拒绝，与 POSIX 安装器的 `curl` 行为一致。
-
-`APOTHEM_HOME` 必须是只有你能写入的文件夹，因为任何能写入它的人都能更改 `apothem` 命令所运行的代码。在 Windows 上，按 Windows 的默认权限，在驱动器根目录创建的文件夹（例如 `C:\apothem`）可被登录该计算机的每个用户更改。默认的 `~/.apothem` 位于你自己的用户文件夹中。在情况并非如此时，或在该文件夹或容纳它的文件夹属于他人时，每次拉取式的安装、更新和试运行都会发出警告但不停止，警告会指明该文件夹、谁能写入或拥有它，以及修复方法；从本地检出安装，以及设置了 `APOTHEM_SOURCE` 的更新，会跳过此检查。在 Windows 上，该警告来自 `install.ps1` 和 `update.ps1`：`install.sh` 和 `update.sh` 在 Git Bash、MSYS2 或 Cygwin 下不做此检查（参见[故障排查](/docs/install/troubleshooting#the-installer-warns-other-users-can-change-apothem_home)）。
-
-检查失败会在写入任何配置之前、在安装器替换 `APOTHEM_HOME` 之前中止安装。若某个已签名标签的维护者公钥尚不在本地密钥环中，安装器会中止并改为给出密钥导入指引：按上文所示导入该密钥，将其指纹与 [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) 中公布的值进行核对，然后重新运行。
-
-有 cosign 时重新运行，会更新先前的发布归档安装。新的源码会先在 `~/.apothem` 旁边的一个文件夹中接受检查并解包，然后再换入。`~/.apothem` 中不属于源代码树的一切都会延续到新安装中：引擎的回滚备份（`backups/`）、安装台账（`state/`）、计划、记忆及其其他数据。如果某一步失败，或你用 Ctrl+C 或终止信号停止运行，先前的安装会被原样放回；如果连这一步也失败，消息会指明先前的文件所在位置。交换期间的强制终止或断电无法被捕获：它可能会在 `~/.apothem` 旁边留下文件夹，下一次拉取式安装会报告它们（见下文）。当安装器替换 `~/.apothem` 时，适用以下规则：
-
-- 没有 `--yes` 时，git 克隆不会被发布归档替换。克隆未跟踪的文件会移入新安装，而克隆自身的目录树（其历史和源码）会以其原名（`.apothem`）移入一个新文件夹 `~/.apothem.before-apothem-<time>`；安装器会告诉你位置，当你不再需要它时将其删除。即使带有 `--yes`，只要克隆中还有它会丢失的本地工作，安装器也会拒绝：改动、贮藏（stash）、未推送的提交，或其源代码树中未跟踪的文件。请提交并推送这些工作，或将其移到别处，然后重新运行。此检查在 `--dry-run` 时也会运行。`.git` 文件（链接的工作树）算作克隆，`.git` 文件夹也一样。
-- 任何非 Apothem 的 git 克隆，都会像任何不含 Apothem 安装的文件夹一样处理（见下文），绝不会作为克隆被更新或替换。
-- 只有当 git 能看到已有克隆中的每一处改动、并且克隆自身的设置在更新期间不会运行任何代码时，该克隆才会被原地更新。在拉取之前，出现以下情况时安装器会停止：有文件被标记为 assume-unchanged 或 skip-worktree；git 在 `APOTHEM_HOME` 中找不到工作树（例如克隆的配置将 `core.bare` 设为 `true` 时）；克隆包含子模块（记录在其索引中，或保存在 `.git/modules` 中）；`.git/info/attributes` 指定了过滤器或 diff 驱动（`filter=` 或 `diff=`）；它或某个配置文件不是普通文件；或者克隆从另一个仓库借用对象（`objects/info/alternates`）。克隆自身的 `.git/config` 或 `.git/config.worktree` 中，凡不属于以下各项的设置也会使它停止：`git clone` 和 `git init` 为完整克隆写入其中的设置、分支设置（分支的 `remote` 和 `pushremote` 必须为 `origin`）、`user.name`、`user.email`、`maintenance.auto`、`maintenance.strategy`、`pull.rebase` 和 `pull.ff`；因此用 `--filter` 创建的部分克隆也会停止；[故障排查](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)列出了这些设置。消息会指明该设置及其所在文件。设置、属性和对象检查会在任何读取克隆索引或对象的 git 命令之前运行，并且在 `--yes` 即将替换该克隆时，也会连同子模块检查一起运行。在任何应用工作树中 `.gitattributes` 文件的 git 命令之前，若某个这样的文件未被 git 跟踪、与已提交的副本不同，或其已提交副本 git 无法读取或指定了过滤器或 diff 驱动（工作树中的副本也会被读取），安装器会停止；若克隆中有 git 未跟踪的 git 仓库（git 也会读取其中的 `.gitattributes` 文件），安装器同样会停止。引擎自身的数据文件夹（例如 `backups`，任何发布都不会写入其中）不会因此被读取。在拉取之前，若 `src`（任意大小写拼写）下有 git 未跟踪的文件，它会停止，因为引擎可能会加载它们。检出之后，它会在引擎从克隆运行之前删除 `src` 下的 Python 缓存文件夹（`__pycache__`）。更新期间绝不会运行克隆的 git 钩子，并且每条作用于克隆的 git 命令运行时都无分页器、无自动维护、关闭其文件系统监视器、只允许 file、git、http、https 和 ssh 传输方式（因此克隆配置中的地址无法让 git 运行诸如 `ext::` 的辅助程序），且不递归子模块；`git diff` 和 `git status` 会跳过子模块。由其他用户拥有的克隆会使运行停止并附上说明（参见故障排查）。
-- 只包含引擎自身数据（`backups`、`state`、`plans`、`memory`、`contexts`、`learning`、`providers`）的文件夹，无需 `--yes` 即会被更新，且这些数据会被保留。
-- 不包含 Apothem 安装的文件夹，没有 `--yes` 时不会被触碰。带有 `--yes` 时，安装器会把整个文件夹原样移入一个新文件夹 `~/.apothem.before-apothem-<time>`（其内部保留原名），告诉你位置，然后全新安装。
-- 位于 `APOTHEM_HOME` 的符号链接（在 Windows 上为符号链接或联接点）会被拒绝，因为替换它只会替换链接本身，而不是它所指向的文件夹。请将 `APOTHEM_HOME` 指向该文件夹并重新运行。例外是已有的 git 克隆，它会被原地更新。
-- 在 Linux 和 macOS 上，需要延续的文件或文件夹若名称中含有空格或其他特殊字符，安装会停止。请先将其移出 `APOTHEM_HOME`。
-
-<strong>一次只允许一个运行，以及被中止的运行。</strong>安装、更新和卸载脚本的每次运行，都会在整个运行期间于 `APOTHEM_HOME` 旁边持有一把锁（默认为 `~/.apothem.lock`），并在运行以成功、失败、Ctrl+C 或终止信号结束时释放它。`apothem` 命令本身不会获取这把锁。第二个运行会停止，并显示 "Another Apothem install, update or uninstall is running"。在 POSIX 上，这把锁是一个保存该运行进程 ID 的文件夹。被终止的运行留下的锁会被报告，并附上删除方法，且绝不会被接管；在另一环境中创建的锁（例如同一台机器上的 WSL 和 Git Bash）会被报告为一把无法从当前环境检查其进程的锁。在 Windows PowerShell 上，这把锁是一个文件，Windows 会在进程结束时关闭并删除它。当 `APOTHEM_HOME` 是一个链接时，每个脚本都会在它所指向的文件夹旁边获取锁。试运行也会获取锁，除非容纳 `APOTHEM_HOME` 的文件夹尚不存在。因此，每次运行（包括原地更新、卸载和试运行）都需要对容纳 `APOTHEM_HOME` 的文件夹有写权限；没有写权限时，运行会在做出任何更改之前停止。
-
-交换期间的强制终止或断电，可能会把先前的安装或 `APOTHEM_HOME` 的其他条目留在其旁边的 `.apothem-old.<name>.*`、`.apothem-extract.<name>.*` 或 `.apothem-clone.<name>.*` 中（其中 `<name>` 是 `APOTHEM_HOME` 的最后一段），或留在 `APOTHEM_HOME.before-apothem-<time>` 文件夹中。针对该 `APOTHEM_HOME` 的下一次拉取式安装（包括试运行）会在做出任何更改之前停止，指明每个文件夹以及移入其中的条目，并说明如何将它们移回。对于较早的安装器创建的文件夹（它不会说明自己属于哪个主目录），该行可能只会指明引擎数据：请查看其内部。它不会删除任何内容。参见[故障排查](/docs/install/troubleshooting#the-installer-stops-an-earlier-run-left-folders-beside-apothem_home)。
-
-`--dry-run`（在 Windows 上为 `-DryRun`）会在一个临时文件夹中拉取并检查发布，并保持 `~/.apothem` 不变。它执行与真实运行相同的检查，但对已有克隆有一个例外：它会检查克隆自身的设置（如上所列），但不会向克隆中拉取，因此不会检查其已跟踪文件的改动，而真实更新会在拉取之后进行这项检查。用 `APOTHEM_REF` 锁定某个特定的发布：
-
-```bash title="Pinned, verified install"
-APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/install.sh)"
-```
-
-将 `vMAJOR.MINOR.PATCH` 替换为[发布页面](https://github.com/ahmed-g-gad/apothem/releases)上的某个标签。最早的发布标签是一个轻量标签，本身没有签名，因此即使其提交已签名，标签检查也会在它上面中止；此后的每个发布标签都是经过签名的附注标签。[SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) 的发布签名部分列出了每个标签及其验证方法。
-
-显式覆盖项会放宽默认行为。`APOTHEM_ALLOW_UNVERIFIED=1` 会把克隆路径上失败的标签检查降级为警告并继续，适用于物理隔离网络或本地使用场景，或用于安装早于标签签名的发布版本。它绝不会放宽 cosign 路径，因此在装有 cosign 的主机上，请同时设置 `APOTHEM_VERIFY=signature`。它也绝不会放宽“已签名的标签必须是以该发布命名的那个标签”这项检查。由于该覆盖项会放行未签名的标签或由其他密钥签名的标签，这项检查只保护带有维护者密钥签名的标签。`APOTHEM_REF=main` 只有在同时设置 `APOTHEM_ALLOW_UNVERIFIED=1` 时，才会在不验证的情况下检出会持续变动的分支。仅设置 `APOTHEM_REF=main` 时，安装器会把 `main` 拉取到一个暂存文件夹中（当 `APOTHEM_HOME` 是已有克隆时，则拉取到该克隆中），然后在检出任何内容、替换 `APOTHEM_HOME` 或物化任何配置之前中止，因为分支不是已签名的发布标签。通过 `APOTHEM_SOURCE` 使用本地检出时不会拉取任何内容，并会跳过验证。
-
-设置 `APOTHEM_VERIFY` 可以自行选择检查方式。默认值为 `auto`：
-
-| 值 | 安装器检查的内容 |
+| 值 | 必须通过的检查 |
 | --- | --- |
-| `auto`（默认） | 当 `cosign` 在 `PATH` 上且 `APOTHEM_HOME` 不是 git 克隆时为 `release`，否则为 `signature` |
-| `release` | 发布标签来自维护者密钥的签名，以及已签名的标签是以该发布命名的那个标签；然后是 cosign 的检查，确认发布工作流在标签所指提交上的一次运行中签署了 `SHA256SUMS`；最后是归档的 SHA-256。缺少 cosign 或 `gpg` 时停止 |
-| `signature` | 发布标签的 GPG 签名（必须来自维护者密钥），以及已签名的标签是以该发布命名的那个标签 |
-| `checksum` | 仅对照 `SHA256SUMS` 检查归档的 SHA-256。需要 `APOTHEM_ALLOW_UNVERIFIED=1`，并会在下载前发出警告。校验和模式不会验证发布。SHA256SUMS 与归档来自同一个发布，因此匹配只能表明下载未损坏；任何能够更改该发布文件的人都能同时更改两者。仅在既没有 cosign 也没有 `gpg` 的主机上、并且只有在你接受这一点时才使用它 |
+| `signature` | 发布版本标签由 [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) 中的维护者密钥签名，且正是为该发布版本签名的标签。由任何其他密钥签名的标签都会被拒绝，即使你的密钥环信任该密钥。 |
+| `release` | 先做 `signature` 检查；然后 [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 确认 Apothem 的发布工作流在针对该标签提交的运行中签署了 `SHA256SUMS`；然后归档的 SHA-256 匹配。需要 `gpg` 和 `cosign`。 |
+| `auto`（默认） | 当 `cosign` 在你的 `PATH` 上且 `~/.apothem` 不是 git 克隆时用 `release`，否则用 `signature`。 |
+| `checksum` | 仅检查归档与旁边公布的 `SHA256SUMS` 匹配。**这不验证发布版本**：能修改发布版本文件的人可以同时修改两者。它用于既没有 `gpg` 也没有 `cosign` 的机器，需要 `APOTHEM_ALLOW_UNVERIFIED=1`。 |
 
-除非你明确要求，安装程序和更新脚本不会把 `APOTHEM_HOME` 换到比其中现有版本更旧的发行版；参见[换到更旧的发行版](/docs/how-to/installer-environment-variables#moving-to-an-older-release)。
+`APOTHEM_ALLOW_UNVERIFIED=1` 把标签签名检查失败降为警告。安装 `APOTHEM_REF=main` 以及没有自身签名的最早发布版本标签时需要它。它绝不放宽 `release` 模式，因此如果你有 cosign，要添加
+`APOTHEM_VERIFY=signature`；它也绝不接受维护者为另一个发布版本签名的标签。
 
-每种归档模式都会在摘要不匹配时、在解压任何内容之前中止。早期发布将该捆绑文件命名为 `SHA256SUMS.sig`，当 `SHA256SUMS.cosign.bundle` 不存在时，安装器会读取该名称。
+安装脚本信任你 `PATH` 上的 `git`、`gpg` 和 `cosign` 以及你自己的 git 配置。它忽略把 git 重定向或指向另一个配置文件的环境变量（`GIT_CONFIG`、`GIT_CONFIG_GLOBAL` 和 `GIT_CONFIG_SYSTEM`），并拒绝重定向到非 https 地址的下载。
 
-随后引擎直接从放置好的目录树中运行。除 `click` 和 `rich` 之外的每个第三方依赖都 vendored 在源代码树内，并且入口点会自行将该 vendor 目录放到 `sys.path` 上。安装器会打印它所写入的 `apothem` 垫片的完整路径。当它没有写入垫片时，它会打印一条启动引擎并将当前文件夹排除在 `sys.path` 之外的命令；请从横幅中复制该命令。
+**你在 `~/.apothem` 中的文件。** 新发布版本替换那里的旧版本，并保留你的备份、安装记录、计划和记忆；如果某一步失败，旧版本会被放回。当该文件夹中含有不应被替换的内容时，例如带你自己修改的克隆，安装脚本会停止，不改动任何内容。[该文件夹会怎样](/docs/how-to/installer-environment-variables#what-happens-to-the-folder-at-apothem_home)列出每种情况以及何时需要 `--yes`。
 
-两个脚本读取相同的配置环境变量（`APOTHEM_HOME`、`APOTHEM_REPO`、`APOTHEM_REF`、`APOTHEM_ALLOW_UNVERIFIED`、`APOTHEM_ALLOW_DOWNGRADE`、`APOTHEM_VERIFY`、`APOTHEM_RELEASE_BASE`、`APOTHEM_SOURCE`、`APOTHEM_HARNESS`、`APOTHEM_PROFILE`、`APOTHEM_SKIP_VERIFY`、`APOTHEM_AUTO_INSTALL_DEPS`、`APOTHEM_BIN_DIR`）；完整表格见[安装器环境变量](/docs/how-to/installer-environment-variables)，`python -m` 调用模型的工作方式见[自包含运行时](/docs/architecture/self-contained-runtime)。
+把该文件夹放在只有你能写入的位置，因为任何能写入那里的人都能修改 `apothem` 运行的代码（[原因以及如何处理警告](/docs/how-to/installer-environment-variables#keep-apothem_home-private)）。同一时间只能运行一个安装、更新或卸载脚本；见[锁](/docs/install/troubleshooting#the-installer-stops-another-run-holds-the-lock)。
 
-**`apothem` 命令。** 安装成功后，安装器会写入一个转发给随附引擎的 `apothem` 垫片——在 POSIX 上写入 `$HOME/.local/bin`，在 Windows 上写入 `%LOCALAPPDATA%\Microsoft\WindowsApps`（一个默认已在 Windows `PATH` 上的用户目录）。安装器绝不编辑你的 `PATH`。一旦该目录位于 `PATH` 上，你就可以直接运行 `apothem <command>`，无需手动设置 `PYTHONPATH`。
+## 4. VS Code 扩展
 
-**验证：**
+一个扩展覆盖 VS Code 系列编辑器。从 Extensions 视图或
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode)
+安装 **Apothem for VS Code**，或运行：
 
-```bash title="Verify"
-apothem verify --harness claude-code
-
-# or, before the shim is on PATH, by the shim's full path:
-~/.local/bin/apothem verify --harness claude-code
+```bash
+code --install-extension ahmed-g-gad.apothem-vscode
 ```
 
-## 4. VS Code 系扩展
+要改为从文件安装，从最新的 [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases)
+下载已签名的 `apothem.vsix`，然后运行 `code --install-extension apothem.vsix`，或使用编辑器的
+*Install from VSIX…* 命令。如果你装有旧扩展 `ahmed-g-gad.apothem`，卸载它，以免两者注册相同的命令。
 
-**前置条件：** VS Code、Node.js 18+，以及 `PATH` 上的系统 Python 3.10+。
+然后打开命令面板，运行 **Apothem: Install in this workspace**。那里还有 **Verify**、**Update**、**Uninstall** 和 **Doctor**。除 Doctor 外，它们都会询问要操作哪个工具，你的编辑器自身对应的工具排在首位。该扩展只在你信任的工作区中运行，并通过 npx 调用它随附的那个 Apothem
+发布版本。`apothem.runner` 用户设置项可改变该命令，例如运行某个检出目录；工作区无法改变它。
 
-**Apothem for VS Code** 扩展已上架于 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode)，标识符为 `ahmed-g-gad.apothem-vscode`：可从扩展视图安装，或运行 `code --install-extension ahmed-g-gad.apothem-vscode`。它也可以通过 `apothem.vsix` 包安装：运行 `code --install-extension apothem.vsix`，或使用编辑器的 *Install from VSIX…* 命令。发布工作流会为该包签名，并将其附加到每个 GitHub Release。在该工作流开始打包扩展之前就已发布的各个版本不含 `.vsix`；当最新的发布版本缺少它时，请使用锁定在 `tools/vsce/` 中的 vsce 版本从检出目录构建该包（该 vsce 版本需要 Node.js 22 或更高版本）：先运行 `npm ci --prefix tools/vsce --ignore-scripts`，然后运行 `cd vscode-extension && ../tools/vsce/node_modules/.bin/vsce package --no-dependencies --out apothem.vsix`。通过较早的 `apothem.vsix` 安装的副本，标识符为 `ahmed-g-gad.apothem`；请将其卸载（`code --uninstall-extension ahmed-g-gad.apothem`），以免两个副本同时注册相同的命令。一个扩展即可覆盖 VS Code 系的各个编辑器。它的命令面板命令（`Apothem: Install in this workspace`、`Verify`、`Update`、`Uninstall`、`Doctor`）通过所配置的运行器运行同一个引擎（默认为 `npx @ahmed-g-gad/apothem@<extension version>`，因此扩展运行的是它随附发布的引擎版本；将用户设置 `apothem.runner` 指向本地检出即可从源码运行）。Install、Verify、Update 和 Uninstall 会询问要作用于哪个工具，并优先提供编辑器自身对应的工具；`all` 是一个选项，但绝不是默认值。`apothem.runner` 设置的作用域为机器级，因此工作区无法更改它，并且该扩展只在受信任的工作区中运行。
+**检查：** 运行 **Apothem: Verify**，或在工作区文件夹的终端中运行与你的编辑器对应的那一行：
 
-**验证：** 从编辑器的命令面板运行 **Apothem: Verify** 命令，或在工作区文件夹中从终端运行。在其他编辑器中，请在 `--harness` 后填写该编辑器的工具名称（见其适配器页面）：
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
+```bash
+npx @ahmed-g-gad/apothem verify --harness github-copilot --project .  # VS Code
+npx @ahmed-g-gad/apothem verify --harness grok-build --project .      # Grok Build
+npx @ahmed-g-gad/apothem verify --harness windsurf --project .        # Windsurf
 ```
 
-## 5. 命令行引导（扩展宿主）
+## 5–7. 其他工具的扩展 [#tool-extensions]
 
-**前置条件：** 其宿主命令行工具、Node.js 18+，以及 `PATH` 上的系统 Python 3.10+。
+它们给你的工具添加一个小入口：一个上下文文件、一条命令或一个调用 Apothem 的技能。完整配置由
+`apothem install` 那一行写入，因此两者都要运行。
 
-> **旧版：** 这个宿主工具只从 Apothem 获得修复，不再获得新功能。其厂商已于 2026-06-18 将免费账号和个人订阅迁移到后继工具。如果你刚开始使用 Apothem，请改为安装 [Antigravity 适配器](/docs/harnesses/antigravity)；[该适配器的页面](/docs/harnesses/gemini-cli) 列出了仍保留旧工具的账号。
-
-直接从仓库将 Apothem 作为扩展安装——该命令带有确切的宿主和工具 slug：
-
-```bash title="Install the extension"
+```bash title="5. Gemini CLI"
 gemini extensions install https://github.com/ahmed-g-gad/apothem
-```
-
-该扩展是一个**引导入口**，其本身并不是完整安装：它加载一个 Apothem 上下文文件，并添加一个通过 shell 调用引擎（`npx @ahmed-g-gad/apothem`）的 `/apothem` 命令。通过它运行安装来物化完整工具配置：
-
-```bash title="Materialize the full harness"
 npx @ahmed-g-gad/apothem install --harness gemini-cli --project .
-```
-
-**验证：**
-
-```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness gemini-cli --project .
 ```
 
-## 6. 命令行引导（`qwen-code` 宿主）
+方式 5 是**旧版**：它的适配器只修复问题，不增加新功能，因为该工具的厂商在 2026-06-18 把免费账户和个人订阅迁移到了后继产品。如果你是新用户，改为安装
+[Antigravity](/docs/harnesses/antigravity)；[适配器页面](/docs/harnesses/gemini-cli)列出了哪些账户保留旧工具。
 
-**前置条件：** 其宿主命令行工具、Node.js 18+，以及 `PATH` 上的系统 Python 3.10+。
-
-直接从仓库将 Apothem 作为 `--harness qwen-code` 扩展安装：
-
-```bash title="Install the extension"
+```bash title="6. Qwen Code"
 qwen extensions install ahmed-g-gad/apothem
-```
-
-与渠道 5 的扩展一样，这是一个**引导入口**：它加载一个 Apothem 上下文文件，并通过 shell 调用引擎。通过它运行安装来物化完整工具配置：
-
-```bash title="Materialize the full harness"
 npx @ahmed-g-gad/apothem install --harness qwen-code
-```
-
-**验证：**
-
-```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness qwen-code
 ```
 
-## 7. 命令行引导（插件宿主）
+当 Qwen Code 询问要安装哪个插件时，选择 `apothem`。在脚本中使用
+`qwen extensions install ahmed-g-gad/apothem:apothem --consent`，它什么都不问。
 
-**前置条件：** 其宿主命令行工具、Node.js 18+，以及 `PATH` 上的系统 Python 3.10+。
-
-将仓库添加为插件市场，然后安装插件——该命令带有确切的宿主和工具 slug：
-
-```bash title="Install the plugin"
+```bash title="7. Codex"
 codex plugin marketplace add ahmed-g-gad/apothem --sparse .agents/plugins --sparse plugins/apothem
 codex plugin add apothem@apothem
-```
-
-这两个 `--sparse` 路径只获取插件市场清单和插件本身，而不是整个仓库；在较慢的磁盘上（例如 WSL 下的 Windows 驱动器），完整克隆可能超出宿主 30 秒的克隆时限。
-
-与渠道 5 和渠道 6 的扩展一样，这是一个通过 shell 调用引擎的**引导入口**。该插件随附一个入口技能；其清单是根目录下的 `plugin.json`，[插件宿主的工具页面](/docs/harnesses/codex#codex-plugin)介绍了其布局以及插件留给引擎处理的部分。通过它运行安装来物化完整工具配置：
-
-```bash title="Materialize the full harness"
 npx @ahmed-g-gad/apothem install --harness codex
-```
-
-**验证：**
-
-```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness codex
 ```
 
-## 8. 直接引擎（`python -m apothem`）
+`--sparse` 路径只获取插件：完整克隆在慢速磁盘上（例如 WSL 下的 Windows 驱动器）可能超过该工具的
+30 秒限制。见[插件的布局](/docs/harnesses/codex#codex-plugin)。
 
-**前置条件：** 系统 Python 3.10+，且 `click` 和 `rich` 包可导入，外加该仓库的一份检出。不需要 Node.js。
+## 8. 从源码检出目录
 
-直接从克隆中运行引擎。入口点会将 vendored 依赖（`src/apothem/_vendor`）放到 `sys.path` 上，因此只要 `click` 和 `rich` 可导入，`PYTHONPATH=src` 就是全部的设置：
-
-```bash title="Direct engine"
+```bash
 git clone https://github.com/ahmed-g-gad/apothem
 cd apothem
 PYTHONPATH=src python -m apothem install --harness claude-code
-```
-
-`python -m` 会把当前文件夹放在 Python 模块搜索路径的最前面，因此那里的某个文件（例如 `click.py`）或名为 `apothem` 的文件夹，会代替真正的模块运行。请从检出目录的根目录，或从你信任的其他文件夹运行这些命令。已安装的 `apothem` 命令不会读取当前文件夹。
-
-与 npm 垫片一样，在没有配置档案的机器上，第一次 `install` 会在 `~/.config/apothem/profile.yaml` 创建起始配置档案并继续执行。
-
-**验证：**
-
-```bash title="Verify"
 PYTHONPATH=src python -m apothem verify --harness claude-code
 ```
 
-## 验证任何安装
+在 PowerShell 中，先运行 `$env:PYTHONPATH = 'src'`，并去掉前缀。在检出目录或其他你信任的文件夹中运行这些命令：`python -m` 会先从当前文件夹加载模块，因此那里的 `click.py` 会代替真正的模块运行。已安装的 `apothem` 命令不会这样。与 npx 一样，没有配置档案时首次安装会创建一个。
 
-上面每条渠道都指明了自己的验证命令。两种通用形式是：
+## 检查任意安装
 
-```bash title="Installer path"
-apothem verify --harness claude-code
-```
+| 要检查 | 运行 |
+|---|---|
+| 单个工具 | `apothem verify --harness NAME`，按项目配置的工具加 `--project PATH` |
+| 每个已安装的工具，以及其钩子能否启动 | `apothem doctor` |
+| Claude Code 插件 | 在 Claude Code 中运行 `/plugin` |
 
-```bash title="npx path"
-npx @ahmed-g-gad/apothem verify --harness claude-code
-```
+一切正常时 `verify` 和 `doctor` 以 `0` 退出。如果没有 `apothem` 命令，用
+`npx @ahmed-g-gad/apothem` 代替 `apothem`，在检出目录中则用
+`PYTHONPATH=src python -m apothem`。
 
-将工具名称替换为你所安装的适配器；所有受支持的名称见[工具列表](/docs/harnesses)。要一次检查每个已安装的适配器（其验证及其钩子命令），请在你上面所用的同一种形式中，将 `verify --harness NAME` 换成 `doctor` 来运行：`apothem doctor`（当其所在文件夹不在 `PATH` 上时，改用垫片的完整路径或安装器打印的命令）或 `npx @ahmed-g-gad/apothem doctor`。对于插件路径，在 Claude Code 内运行 `/plugin` 并确认 **apothem** 显示为已安装。
+## 如果失败
+
+在[故障排查](/docs/install/troubleshooting)中搜索消息里的文字。常见原因：
+
+| 消息或现象 | 解决办法 |
+|---|---|
+| 找不到 Python 3.10 或更高版本 | [安装 Python](/docs/install/troubleshooting#no-python-310-found) |
+| 缺少 `click` 或 `rich` | [安装它们](/docs/install/troubleshooting#missing-runtime-dependencies-click-rich) |
+| 维护者密钥不在密钥环中 | [导入密钥](/docs/install/troubleshooting#the-installer-stops-the-maintainer-public-key-is-not-in-the-local-keyring) |
+| shell 找不到 `apothem` | [把它的文件夹加入 `PATH`](/docs/install/troubleshooting#apothem-not-found-after-running-the-installer) |
+| `harness.tool_absent` | 安装该工具，或添加 [`--include-absent`](/docs/cli-reference/install#tool-detection) |
 
 ## 前置条件一览
 
-- **Python 3.10 或更高版本**——负责查找它的各条路径都是按名称查找的，而且名称因路径而异。npm 垫片依次尝试 `python3`、`python`，然后是 `py -3`。安装器会尝试 `python3`、`python`，以及带版本号的名称，从 `python3.14` 一直到 `python3.10`。
-- **`click` 和 `rich` 可导入**（在该解释器下）——这是引擎没有 vendor 的两个面向终端的依赖。安装器会检查这两者，指出任何缺失项，并提出为你安装——经你确认后安装，或通过 `--yes`（在 PowerShell 上为 `-Yes`）或 `APOTHEM_AUTO_INSTALL_DEPS=1` 自动安装。在其他每条渠道上，缺失的包会使引擎以一个错误停止（退出码 1），该错误会针对它找到的解释器给出确切的命令，并附带 Apothem 经过测试的版本约束（`<interpreter> -m pip install "click==…" "rich>=…"`）；使用 `--json` 时，同一错误会以代码为 `runtime.dependency_missing` 的 JSON 信封形式返回。
-- **Node.js 18 或更高版本**——仅限运行 `npx` 的路径：npm 垫片（2）、VS Code 系扩展（4）以及命令行引导（5–7）。
-- **生命周期已终止的运行时。** Python 3.10 于 2026-10-01 到达上游生命周期终止，Node.js 18 和 20 分别于 2025-04-30 和 2026-04-30 到达。Apothem 仍将它们作为其声明的下限予以支持，并在 CI 中逐一测试，但它们不再获得上游安全修复，因此请优先选用 Python 3.11 或更新版本以及 Node.js 22 或更新版本。[运行时下限策略](/docs/governance/release-engineering-policy#runtime-floors)说明了下限如何提高。
-- **Git 和 GnuPG**——仅安装器路径需要，且仅用于网络形式（脚本用它们查找最新的发布并检查其已签名的标签，在没有 cosign 时还会克隆源码；本地检出两者都不需要）。
-- **Claude Code**——仅插件路径需要。**VS Code** 以及每个命令行引导各自的宿主工具，仅在其各自的渠道（4–7）中需要。
+| 你需要 | 用于 | 说明 |
+|---|---|---|
+| Python 3.10+ | 所有方式 | 建议 3.11 或更高版本 |
+| 该 Python 中的 `click` 和 `rich` 包 | 方式 2–8 | 安装脚本会提议添加它们。其他方式以退出码 `1` 停止，并给出确切的 `pip` 命令（使用 `--json` 时为 `runtime.dependency_missing`）。Apothem 自带其他依赖包。 |
+| Node.js 18+ | 方式 2 和 4–7 | 建议 22 或更高版本 |
+| `git` 和 `gpg` | 方式 3 | Git for Windows 两者都有。从检出目录运行的安装脚本两者都不需要；方式 8 需要 `git` 来克隆。 |
+| `cosign` | 方式 3，可选 | 增加一项对发布归档的检查。使用[最低版本](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#minimum-cosign-version)或更高版本：更旧的版本可能接受伪造的签名包，而安装脚本不检查版本。 |
 
-## 后续指南
+Python 3.10 以及 Node.js 18 和 20 经过测试并受支持，但其开发方已不再为它们提供安全修复；见[运行时最低版本政策](/docs/governance/release-engineering-policy#runtime-floors)。
 
-| 目标 | 指南 |
-|------|-------|
-| 最短的设置流程 | [快速开始](/docs/install/quickstart) |
-| 添加一个工具 | [工具设置](/docs/install/harness-setup) |
-| 更新 | [更新](/docs/install/updating) |
-| 卸载 | [卸载](/docs/install/uninstalling) |
-| 出现故障 | [故障排查](/docs/install/troubleshooting) |
+## 下一步
+
+- [快速开始](/docs/install/quickstart)：从零到经过检查的配置。
+- [工具配置](/docs/install/harness-setup)：添加另一个工具。
+- [更新](/docs/install/updating)和[卸载](/docs/install/uninstalling)。

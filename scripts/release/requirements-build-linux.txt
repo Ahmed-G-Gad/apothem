@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Hash-locked Linux x86_64 build tooling used by the release workflow.
 # Refresh this file with `pip download --only-binary=:all:` when build tooling changes.
 build==1.5.0 \

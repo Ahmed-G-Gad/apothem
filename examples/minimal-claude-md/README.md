@@ -1,12 +1,10 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # minimal-claude-md
 
 The smallest useful project-level `CLAUDE.md`.
 
 > **Scope.** `CLAUDE.md` is the Claude Code harness's project-config format. Each
 > harness has its own — `AGENTS.md` for Codex, `GEMINI.md` for Gemini CLI,
-> `.cursor/rules/*.mdc` for Cursor, `.github/copilot-instructions.md` for GitHub
+> `.cursor/rules/*.mdc` for Grok Build, `.github/copilot-instructions.md` for GitHub
 > Copilot, and so on. This example demonstrates the Claude Code form specifically; see
 > [`site/content/docs/harnesses/`](../../site/content/docs/harnesses/) for each adapter's equivalent.
 

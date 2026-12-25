@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 """A write that a link leads out of the allowed folder names that link.
 
 The write guard refuses a target that resolves outside the allowed folder
-with ``target escapes the allowed materialization root``. When a link inside
+with ``target escapes the folders Apothem may write to``. When a link inside
 that folder is what leads the target out, the refusal also records the link
 and where it leads (``detail["symlink"]`` and ``detail["leads_to"]``), so the
 CLI names the link and gives the fix. An escape spelled with ``..`` names no
@@ -33,7 +31,7 @@ from apothem.harnesses._shared.install_driver_sweep import stale_blocker
 from apothem.harnesses._shared.install_driver_written import remove_written
 from tests._shared.case_sensitive import case_sensitive_folder
 
-ESCAPE = "target escapes the allowed materialization root"
+ESCAPE = "target escapes the folders Apothem may write to"
 
 
 def _link(link: Path, target: Path) -> None:
@@ -184,7 +182,7 @@ def test_uninstall_names_a_user_level_link_that_leads_out_of_the_home(
         [
             "install",
             "--harness",
-            "cursor",
+            "grok-build",
             "--project",
             str(project),
             "--profile",
@@ -201,14 +199,15 @@ def test_uninstall_names_a_user_level_link_that_leads_out_of_the_home(
     before = sorted(path for path in outside.rglob("*") if path.is_file())
 
     plain = CliRunner().invoke(
-        main, ["uninstall", "--harness", "cursor", "--project", str(project), "--yes"]
+        main,
+        ["uninstall", "--harness", "grok-build", "--project", str(project), "--yes"],
     )
     as_json = CliRunner().invoke(
         main,
         [
             "uninstall",
             "--harness",
-            "cursor",
+            "grok-build",
             "--project",
             str(project),
             "--yes",
@@ -260,7 +259,7 @@ def test_uninstall_names_a_link_that_keeps_installed_files(tmp_path: Path) -> No
         [
             "install",
             "--harness",
-            "cursor",
+            "grok-build",
             "--project",
             str(project),
             "--profile",
@@ -280,7 +279,7 @@ def test_uninstall_names_a_link_that_keeps_installed_files(tmp_path: Path) -> No
         [
             "uninstall",
             "--harness",
-            "cursor",
+            "grok-build",
             "--project",
             str(project),
             "--yes",

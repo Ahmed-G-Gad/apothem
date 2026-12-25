@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — All Authority Data Resolved
 
 This fixture is the PASS case for `user-confirm-grep`. The artifact carries

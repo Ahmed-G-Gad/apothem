@@ -1,63 +1,36 @@
 ---
 title: "/supply-chain-audit"
-description: "/supply-chain-audit — Auditoria da cadeia de suprimentos frente aos padrões SLSA + Sigstore + SBOM."
+description: "Audita um processo de publicação: proveniência, assinatura, SBOM, actions fixadas e permissões."
 machineTranslated: true
-sourceHash: "ead7430551f8a6af"
+sourceHash: "38cdaf3009ea45a5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Papel:** Auditor da cadeia de suprimentos
-- **Posição no pipeline:** fortaleza
+Verifica como um projeto compila e publica, em relação à trilha Build do SLSA, ao
+Sigstore e ao OpenSSF Scorecard. Para os pacotes que o projeto usa, execute
+[`/dependency-audit`](/docs/pipeline/dependency-audit); esta auditoria lê os achados
+dele quando existem.
 
-Auditoria da cadeia de suprimentos frente aos padrões SLSA + Sigstore + SBOM.
+## Uso
 
-## Invocação canônica
-
-```bash
-/supply-chain-audit
+```text
+/supply-chain-audit path/to/repo/ [--focus AXIS] [--dry-run]
 ```
 
-Com argumentos:
+| Argumento | O que faz |
+| --- | --- |
+| `path/to/repo/` | Obrigatório. O repositório. |
+| `--focus AXIS` | Verifica uma área: `slsa`, `sigstore`, `sbom`, `scorecard`, `reuse`, `action-pinning` ou `permissions`. |
+| `--dry-run` | Informa o que verificaria e não grava nada. |
 
-```bash
-/supply-chain-audit [path/to/repo/] [--focus AXIS] [--dry-run]
-```
+## O que é necessário
 
-## Entradas
+Pelo menos um destes: uma configuração de CI, um script de publicação ou um
+manifesto de compilação; ele se recusa quando não há nenhum. Sem CI, ele pergunta
+antes de prosseguir.
 
-Pipeline de publicação do repositório anfitrião
+Um projeto que assina com um esquema diferente do Sigstore é avaliado pelo próprio esquema.
 
-## Saídas
+## O que ele grava
 
-Achados da cadeia de suprimentos em `_inputs/supply-chain-audit-findings.md`
-
-## Downstream
-
-A etapa supply-chain-audit da Sequência de Revisão de Auditoria
-
-## Fases do fluxo de trabalho
-
-O comando executa cinco fases de auditoria: ingestão de entrada, percurso por eixo, triagem por achado, emissão de achados e o portão de validação.
-
-## Modos de falha
-
-| Sintoma | Causa | Recuperação |
-|---------|-------|----------|
-| Pré-requisito incompleto | Fase dependente não finalizada | Conclua primeiro a fase a montante |
-| Portão de qualidade FAIL | A saída não atende aos padrões | Corrija a saída e execute novamente |
-| Alvo recusado | O alvo não tem uma superfície de lançamento | Informe uma raiz de repositório com .github/workflows/, um script de lançamento ou um manifesto de build |
-
-## Exemplos
-
-```bash
-# Dry-run to preview what would happen
-/supply-chain-audit --dry-run
-
-# Execute against a host repository
-/supply-chain-audit path/to/repo/
-```
-
-## Referências cruzadas
-
-- [Visão geral do pipeline](/docs/pipeline)
-- [Modelo de Suíte de Planejamento Mestra](/docs/reference/commands)
+`_inputs/supply-chain-audit-findings.md`. Veja as
+[regras comuns às auditorias](/docs/pipeline#rules-the-audits-share).

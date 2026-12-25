@@ -11,6 +11,16 @@
       "target": "<ROOT>/config/plugins/apothem/plugin.json"
     },
     {
+      "mode": "write_text",
+      "source": "harnesses/antigravity/templates/plugin-readme.md",
+      "target": "<ROOT>/config/plugins/apothem/README.md"
+    },
+    {
+      "mode": "write_text",
+      "source": "harnesses/antigravity/templates/logo.svg",
+      "target": "<ROOT>/config/plugins/apothem/assets/logo.svg"
+    },
+    {
       "mode": "command_skills",
       "source": "commands",
       "target": "<ROOT>/config/plugins/apothem/skills"
@@ -48,24 +58,9 @@
       "target": "<ROOT>/settings.json"
     },
     {
-      "mode": "claude_agents",
-      "source": "agents",
-      "target": "<ROOT>/agents"
-    },
-    {
-      "mode": "command_skills",
-      "source": "commands",
-      "target": "<ROOT>/skills"
-    },
-    {
       "mode": "claude_rules",
       "source": "rules",
       "target": "<ROOT>/rules"
-    },
-    {
-      "mode": "native_skills",
-      "source": "skills",
-      "target": "<ROOT>/skills"
     },
     {
       "mode": "merge_tree_entries",
@@ -91,11 +86,38 @@
       "mode": "merge_tree_entries",
       "source": "statuslines",
       "target": "<ROOT>/.apothem/support/statuslines"
+    }
+  ],
+  "cline": [
+    {
+      "mode": "merge_tree_entries",
+      "source": "rules",
+      "target": "<HOME>/.config/apothem/rules"
+    },
+    {
+      "mode": "native_skills",
+      "source": "skills",
+      "target": "<HOME>/.agents/skills"
+    },
+    {
+      "mode": "command_skills",
+      "source": "commands",
+      "target": "<HOME>/.agents/skills"
     },
     {
       "mode": "merge_tree_entries",
-      "source": "output-styles",
-      "target": "<ROOT>/output-styles"
+      "source": "templates",
+      "target": "<HOME>/.config/apothem/templates"
+    },
+    {
+      "mode": "merge_tree_entries",
+      "source": "agents",
+      "target": "<HOME>/.config/apothem/agents"
+    },
+    {
+      "mode": "sentinel_merge",
+      "source": "harnesses/cline/templates/apothem-rules.md",
+      "target": "<ROOT>/rules/apothem-rules.md"
     }
   ],
   "codex": [
@@ -140,7 +162,7 @@
       "target": "<ROOT>/agents"
     }
   ],
-  "cursor": [
+  "deepseek-harness": [
     {
       "mode": "merge_tree_entries",
       "source": "rules",
@@ -163,23 +185,18 @@
     },
     {
       "mode": "sentinel_merge",
-      "source": "harnesses/cursor/templates/apothem-rules.mdc",
-      "target": "<ROOT>/.cursor/rules/apothem-rules.mdc"
+      "source": "harnesses/deepseek_harness/templates/AGENTS.md",
+      "target": "<ROOT>/AGENTS.md"
     },
     {
-      "mode": "cursor_agents",
+      "mode": "merge_tree_entries",
       "source": "agents",
-      "target": "<ROOT>/.cursor/agents"
+      "target": "<ROOT>/.apothem/support/agents"
     },
     {
       "mode": "merge_tree_entries",
       "source": "hooks",
-      "target": "<ROOT>/.apothem/support/cursor/hooks"
-    },
-    {
-      "mode": "native_hooks",
-      "source": "harnesses/cursor/templates/apothem-hooks.json",
-      "target": "<ROOT>/.cursor/hooks.json"
+      "target": "<ROOT>/.apothem/support/hooks"
     }
   ],
   "gemini-cli": [
@@ -261,7 +278,59 @@
       "target": "<ROOT>/.github/hooks/apothem.json"
     }
   ],
+  "grok-build": [
+    {
+      "mode": "merge_tree_entries",
+      "source": "rules",
+      "target": "<HOME>/.config/apothem/rules"
+    },
+    {
+      "mode": "native_skills",
+      "source": "skills",
+      "target": "<HOME>/.agents/skills"
+    },
+    {
+      "mode": "command_skills",
+      "source": "commands",
+      "target": "<HOME>/.agents/skills"
+    },
+    {
+      "mode": "merge_tree_entries",
+      "source": "templates",
+      "target": "<HOME>/.config/apothem/templates"
+    },
+    {
+      "mode": "sentinel_merge",
+      "source": "harnesses/grok_build/templates/apothem-rules.mdc",
+      "target": "<ROOT>/.cursor/rules/apothem-rules.mdc"
+    },
+    {
+      "mode": "grok_build_agents",
+      "source": "agents",
+      "target": "<ROOT>/.cursor/agents"
+    },
+    {
+      "mode": "grok_build_agents",
+      "source": "agents",
+      "target": "<ROOT>/.grok/agents"
+    },
+    {
+      "mode": "merge_tree_entries",
+      "source": "hooks",
+      "target": "<ROOT>/.apothem/support/grok-build/hooks"
+    },
+    {
+      "mode": "native_hooks",
+      "source": "harnesses/grok_build/templates/apothem-hooks.json",
+      "target": "<ROOT>/.cursor/hooks.json"
+    }
+  ],
   "hermes": [
+    {
+      "mode": "merge_tree_entries",
+      "source": "harnesses/hermes/templates/skills",
+      "target": "<ROOT>/.apothem/support/skills"
+    },
     {
       "mode": "command_skills",
       "source": "commands",
@@ -328,6 +397,33 @@
       "mode": "merge_tree_entries",
       "source": "templates",
       "target": "<ROOT>/.kimi-code/.apothem/support/templates"
+    }
+  ],
+  "muse-code": [
+    {
+      "mode": "merge_tree_entries",
+      "source": "rules",
+      "target": "<HOME>/.config/apothem/rules"
+    },
+    {
+      "mode": "native_skills",
+      "source": "skills",
+      "target": "<HOME>/.agents/skills"
+    },
+    {
+      "mode": "command_skills",
+      "source": "commands",
+      "target": "<HOME>/.agents/skills"
+    },
+    {
+      "mode": "merge_tree_entries",
+      "source": "templates",
+      "target": "<HOME>/.config/apothem/templates"
+    },
+    {
+      "mode": "sentinel_merge",
+      "source": "harnesses/muse_code/templates/AGENTS.md",
+      "target": "<ROOT>/.agents/AGENTS.md"
     }
   ],
   "open-claw": [

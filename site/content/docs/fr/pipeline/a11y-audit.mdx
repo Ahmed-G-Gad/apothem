@@ -1,62 +1,41 @@
 ---
 title: "/a11y-audit"
-description: "/a11y-audit — Audit d'accessibilité par rapport à WCAG 2.2 AA pour chaque page rendue."
+description: "Audite les pages web rendues au regard de WCAG 2.2 AA."
 machineTranslated: true
-sourceHash: "541c5f5146eea5d5"
+sourceHash: "e7275f6e180e3bfa"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Auditeur d'accessibilité
-- **Position dans le pipeline :** forteresse
+Vérifie chaque page d'un site au regard de WCAG 2.2 niveau AA et classe ses constats
+page par page. Pour une critique de la conception visuelle, demandez plutôt
+`design-critic`.
 
-Audit d'accessibilité par rapport à WCAG 2.2 AA pour chaque page rendue.
+## Utilisation
 
-## Invocation canonique
-
-```bash
-/a11y-audit
+```text
+/a11y-audit path/to/site/ or URL [--focus PAGE_OR_DIR] [--dry-run]
 ```
 
-Avec des arguments :
+| Argument | Effet |
+| --- | --- |
+| `path/to/site/ or URL` | Obligatoire. Le dossier d'un site généré, ou l'adresse d'un site de préproduction ou de production accessible. |
+| `--focus PAGE_OR_DIR` | Vérifie seulement cette page ou ce dossier. |
+| `--dry-run` | Indique ce qui serait vérifié, sans rien écrire. |
 
-```bash
-/a11y-audit [path/to/site/ or URL] [--focus PAGE_OR_DIR] [--dry-run]
-```
+## À quoi s'attendre
 
-## Entrées
+- La commande exécute les outils d'accessibilité du projet ou, s'il n'en a pas, des
+  outils comme axe-core, Pa11y et Lighthouse, et vérifie l'usage du clavier sur la
+  page rendue quand un navigateur est disponible.
+- Ce qu'aucun outil ne peut tester est vérifié à la main ou noté « not checked ».
+- Le niveau AAA n'est vérifié que si vous l'approuvez.
 
-Site web du projet déployé ou servi localement
+## Ce qui peut mal tourner
 
-## Sorties
+- **La commande ne démarre pas quand le site n'a pas de fin nette à ses pages.**
+  Passez `--focus`.
+- **Le site exige une connexion.** Elle demande comment continuer.
 
-Constats d'accessibilité (A11y) dans `_inputs/a11y-audit-findings.md`
+## Ce qui est écrit
 
-## En aval
-
-L'étape d'audit d'accessibilité de la Séquence de Revue d'Audit
-
-## Phases du flux de travail
-
-La commande exécute cinq phases d'audit : ingestion des entrées, audit page par page, tri constat par constat, émission des constats, et le portail de validation.
-
-## Modes d'échec
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Portail de qualité FAIL | La sortie ne respecte pas les normes | Corrigez la sortie et relancez |
-| Fichier d'entrée manquant | Le chemin du site ou l'URL ne se résout pas | Passez un répertoire de site compilé ou une URL accessible |
-
-## Exemples
-
-```bash
-# Dry-run to preview what would happen
-/a11y-audit --dry-run
-
-# Execute against a built site directory
-/a11y-audit path/to/site/
-```
-
-## Renvois
-
-- [Aperçu du pipeline](/docs/pipeline)
-- [Modèle de Suite de Plan Maître](/docs/reference/commands)
+`_inputs/a11y-audit-findings.md`. Voir les
+[règles communes aux audits](/docs/pipeline#rules-the-audits-share).

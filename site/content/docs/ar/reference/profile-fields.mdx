@@ -1,421 +1,286 @@
 ---
 title: "حقول الملف التعريفي"
-description: "مرجع مُولَّد من المصدر لكل حقل في مخطّط الملف التعريفي المشترك في Apothem."
+description: "كل مفتاح في الملف التعريفي المشترك، مع نوعه وقيمته الافتراضية ومعناه."
 machineTranslated: true
-sourceHash: "ffa08e0c1cdeec3a"
+sourceHash: "0e76df7042cc053f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-كل حقل أدناه مُولَّد من <bdi>JSON Schema</bdi> الكنسي للملف التعريفي عند
-<bdi>`src/apothem/schemas/profile.schema.json`</bdi>. الجدول هو مصدر الحقيقة
-لما يمكن للملف التعريفي المشترك أن يُصرّح به؛ حرِّر المخطّط، ثم أعِد التوليد.
+كل مفتاح يمكنك ضبطه في ملفك التعريفي، `~/.config/apothem/profile.yaml`. المطلوب
+`identity.name` وحده. غيِّر مفتاحًا، ثم اكتبه إلى أدواتك:
 
-## مرجع حقول الملف التعريفي المُولَّد
+```bash
+apothem profile set review.round_cap 4
+apothem update --harness claude-code
+```
+
+- **القيمة الافتراضية.** تعني `—` أنه لا قيمة افتراضية. ويظهر الكائن بعلامة `—` لأن لكل مفتاح من
+  مفاتيحه قيمته الخاصة.
+- **مساعد برمجي واحد.** يقبل كل مساعد برمجي التجاوزات نفسها، وهي مسرودة مرة واحدة بصيغة
+  `harnesses.<name>.<field>`. التجاوز الذي تتركه يُبقي القيمة المشتركة. والقائمة التي تضبطها
+  تُضاف إلى القائمة المشتركة، وخادم MCP الذي تضبطه يستبدل الخادم المشترك الذي يحمل الاسم
+  نفسه.
+- **خوادم MCP.** تسرد [خوادم MCP](/docs/reference/mcp) مفاتيح المُدخَلة الواحدة في
+  `mcp_servers`.
+
+الجدول مولَّد من `src/apothem/schemas/profile.schema.json`.
+
+## مرجع حقول الملف التعريفي المولَّد
 
 {/* apothem:generated-reference:start */}
 
-| Field | Type | Required | Description |
+| Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `exclude_harnesses` | array | no | Supported public harness ids skipped by batch lifecycle commands. |
-| `harnesses` | object | no | Per-harness overrides keyed by supported public harness id. |
-| `harnesses.antigravity` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.antigravity.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.antigravity.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.antigravity.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.antigravity.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.antigravity.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.antigravity.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.antigravity.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.antigravity.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.antigravity.identity.email` | string | no | — |
-| `harnesses.antigravity.identity.github` | string | no | — |
-| `harnesses.antigravity.identity.name` | string | no | — |
-| `harnesses.antigravity.identity.role` | string | no | — |
-| `harnesses.antigravity.identity.website` | string | no | — |
-| `harnesses.antigravity.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.antigravity.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.antigravity.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.antigravity.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.antigravity.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.antigravity.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.antigravity.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.antigravity.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.claude-code` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.claude-code.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.claude-code.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.claude-code.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.claude-code.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.claude-code.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.claude-code.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.claude-code.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.claude-code.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.claude-code.identity.email` | string | no | — |
-| `harnesses.claude-code.identity.github` | string | no | — |
-| `harnesses.claude-code.identity.name` | string | no | — |
-| `harnesses.claude-code.identity.role` | string | no | — |
-| `harnesses.claude-code.identity.website` | string | no | — |
-| `harnesses.claude-code.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.claude-code.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.claude-code.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.claude-code.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.claude-code.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.claude-code.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.claude-code.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.claude-code.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.codebuddy` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.codebuddy.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.codebuddy.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.codebuddy.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.codebuddy.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.codebuddy.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.codebuddy.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.codebuddy.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.codebuddy.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.codebuddy.identity.email` | string | no | — |
-| `harnesses.codebuddy.identity.github` | string | no | — |
-| `harnesses.codebuddy.identity.name` | string | no | — |
-| `harnesses.codebuddy.identity.role` | string | no | — |
-| `harnesses.codebuddy.identity.website` | string | no | — |
-| `harnesses.codebuddy.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.codebuddy.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.codebuddy.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.codebuddy.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.codebuddy.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.codebuddy.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.codebuddy.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.codebuddy.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.codex` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.codex.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.codex.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.codex.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.codex.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.codex.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.codex.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.codex.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.codex.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.codex.identity.email` | string | no | — |
-| `harnesses.codex.identity.github` | string | no | — |
-| `harnesses.codex.identity.name` | string | no | — |
-| `harnesses.codex.identity.role` | string | no | — |
-| `harnesses.codex.identity.website` | string | no | — |
-| `harnesses.codex.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.codex.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.codex.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.codex.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.codex.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.codex.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.codex.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.codex.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.cursor` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.cursor.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.cursor.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.cursor.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.cursor.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.cursor.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.cursor.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.cursor.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.cursor.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.cursor.identity.email` | string | no | — |
-| `harnesses.cursor.identity.github` | string | no | — |
-| `harnesses.cursor.identity.name` | string | no | — |
-| `harnesses.cursor.identity.role` | string | no | — |
-| `harnesses.cursor.identity.website` | string | no | — |
-| `harnesses.cursor.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.cursor.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.cursor.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.cursor.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.cursor.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.cursor.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.cursor.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.cursor.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.gemini-cli` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.gemini-cli.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.gemini-cli.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.gemini-cli.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.gemini-cli.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.gemini-cli.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.gemini-cli.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.gemini-cli.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.gemini-cli.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.gemini-cli.identity.email` | string | no | — |
-| `harnesses.gemini-cli.identity.github` | string | no | — |
-| `harnesses.gemini-cli.identity.name` | string | no | — |
-| `harnesses.gemini-cli.identity.role` | string | no | — |
-| `harnesses.gemini-cli.identity.website` | string | no | — |
-| `harnesses.gemini-cli.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.gemini-cli.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.gemini-cli.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.gemini-cli.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.gemini-cli.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.gemini-cli.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.gemini-cli.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.gemini-cli.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.github-copilot` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.github-copilot.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.github-copilot.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.github-copilot.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.github-copilot.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.github-copilot.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.github-copilot.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.github-copilot.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.github-copilot.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.github-copilot.identity.email` | string | no | — |
-| `harnesses.github-copilot.identity.github` | string | no | — |
-| `harnesses.github-copilot.identity.name` | string | no | — |
-| `harnesses.github-copilot.identity.role` | string | no | — |
-| `harnesses.github-copilot.identity.website` | string | no | — |
-| `harnesses.github-copilot.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.github-copilot.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.github-copilot.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.github-copilot.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.github-copilot.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.github-copilot.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.github-copilot.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.github-copilot.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.glm` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.glm.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.glm.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.glm.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.glm.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.glm.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.glm.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.glm.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.glm.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.glm.identity.email` | string | no | — |
-| `harnesses.glm.identity.github` | string | no | — |
-| `harnesses.glm.identity.name` | string | no | — |
-| `harnesses.glm.identity.role` | string | no | — |
-| `harnesses.glm.identity.website` | string | no | — |
-| `harnesses.glm.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.glm.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.glm.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.glm.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.glm.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.glm.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.glm.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.glm.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.hermes` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.hermes.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.hermes.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.hermes.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.hermes.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.hermes.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.hermes.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.hermes.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.hermes.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.hermes.identity.email` | string | no | — |
-| `harnesses.hermes.identity.github` | string | no | — |
-| `harnesses.hermes.identity.name` | string | no | — |
-| `harnesses.hermes.identity.role` | string | no | — |
-| `harnesses.hermes.identity.website` | string | no | — |
-| `harnesses.hermes.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.hermes.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.hermes.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.hermes.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.hermes.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.hermes.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.hermes.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.hermes.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.kimi-code` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.kimi-code.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.kimi-code.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.kimi-code.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.kimi-code.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.kimi-code.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.kimi-code.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.kimi-code.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.kimi-code.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.kimi-code.identity.email` | string | no | — |
-| `harnesses.kimi-code.identity.github` | string | no | — |
-| `harnesses.kimi-code.identity.name` | string | no | — |
-| `harnesses.kimi-code.identity.role` | string | no | — |
-| `harnesses.kimi-code.identity.website` | string | no | — |
-| `harnesses.kimi-code.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.kimi-code.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.kimi-code.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.kimi-code.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.kimi-code.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.kimi-code.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.kimi-code.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.kimi-code.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.kiro` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.kiro.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.kiro.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.kiro.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.kiro.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.kiro.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.kiro.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.kiro.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.kiro.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.kiro.identity.email` | string | no | — |
-| `harnesses.kiro.identity.github` | string | no | — |
-| `harnesses.kiro.identity.name` | string | no | — |
-| `harnesses.kiro.identity.role` | string | no | — |
-| `harnesses.kiro.identity.website` | string | no | — |
-| `harnesses.kiro.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.kiro.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.kiro.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.kiro.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.kiro.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.kiro.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.kiro.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.kiro.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.open-claw` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.open-claw.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.open-claw.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.open-claw.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.open-claw.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.open-claw.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.open-claw.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.open-claw.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.open-claw.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.open-claw.identity.email` | string | no | — |
-| `harnesses.open-claw.identity.github` | string | no | — |
-| `harnesses.open-claw.identity.name` | string | no | — |
-| `harnesses.open-claw.identity.role` | string | no | — |
-| `harnesses.open-claw.identity.website` | string | no | — |
-| `harnesses.open-claw.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.open-claw.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.open-claw.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.open-claw.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.open-claw.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.open-claw.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.open-claw.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.open-claw.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.opencode` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.opencode.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.opencode.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.opencode.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.opencode.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.opencode.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.opencode.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.opencode.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.opencode.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.opencode.identity.email` | string | no | — |
-| `harnesses.opencode.identity.github` | string | no | — |
-| `harnesses.opencode.identity.name` | string | no | — |
-| `harnesses.opencode.identity.role` | string | no | — |
-| `harnesses.opencode.identity.website` | string | no | — |
-| `harnesses.opencode.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.opencode.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.opencode.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.opencode.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.opencode.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.opencode.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.opencode.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.opencode.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.qwen-code` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.qwen-code.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.qwen-code.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.qwen-code.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.qwen-code.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.qwen-code.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.qwen-code.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.qwen-code.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.qwen-code.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.qwen-code.identity.email` | string | no | — |
-| `harnesses.qwen-code.identity.github` | string | no | — |
-| `harnesses.qwen-code.identity.name` | string | no | — |
-| `harnesses.qwen-code.identity.role` | string | no | — |
-| `harnesses.qwen-code.identity.website` | string | no | — |
-| `harnesses.qwen-code.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.qwen-code.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.qwen-code.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.qwen-code.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.qwen-code.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.qwen-code.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.qwen-code.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.qwen-code.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.trae` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.trae.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.trae.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.trae.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.trae.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.trae.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.trae.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.trae.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.trae.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.trae.identity.email` | string | no | — |
-| `harnesses.trae.identity.github` | string | no | — |
-| `harnesses.trae.identity.name` | string | no | — |
-| `harnesses.trae.identity.role` | string | no | — |
-| `harnesses.trae.identity.website` | string | no | — |
-| `harnesses.trae.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.trae.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.trae.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.trae.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.trae.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.trae.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.trae.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.trae.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.windsurf` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.windsurf.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.windsurf.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.windsurf.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.windsurf.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.windsurf.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.windsurf.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.windsurf.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.windsurf.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.windsurf.identity.email` | string | no | — |
-| `harnesses.windsurf.identity.github` | string | no | — |
-| `harnesses.windsurf.identity.name` | string | no | — |
-| `harnesses.windsurf.identity.role` | string | no | — |
-| `harnesses.windsurf.identity.website` | string | no | — |
-| `harnesses.windsurf.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.windsurf.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.windsurf.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.windsurf.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.windsurf.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.windsurf.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.windsurf.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.windsurf.seriousness` | string | no | Governance seriousness tier. |
-| `harnesses.zed` | object | no | Canonical profile fields overridden for one harness. |
-| `harnesses.zed.agent_mcp_servers` | object | no | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
-| `harnesses.zed.enforcement` | object | no | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
-| `harnesses.zed.enforcement.agent_teams` | boolean | no | Opt in to parallel agent-team dispatch for parallelizable work. |
-| `harnesses.zed.enforcement.continuous_execution` | boolean | no | Opt in to continuous multi-step advancement across natural boundaries. |
-| `harnesses.zed.enforcement.learning_loop` | boolean | no | Opt in to continuous-learning capture and pattern promotion. |
-| `harnesses.zed.enforcement.multitasking` | boolean | no | Opt in to parallel multi-task execution. |
-| `harnesses.zed.enforcement.sprints` | boolean | no | Opt in to the sprint apparatus for non-trivial multi-step work. |
-| `harnesses.zed.identity` | object | no | Optional identity fields overridden for one harness. |
-| `harnesses.zed.identity.email` | string | no | — |
-| `harnesses.zed.identity.github` | string | no | — |
-| `harnesses.zed.identity.name` | string | no | — |
-| `harnesses.zed.identity.role` | string | no | — |
-| `harnesses.zed.identity.website` | string | no | — |
-| `harnesses.zed.mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `harnesses.zed.preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `harnesses.zed.preferences.formatter` | string | no | Preferred code formatter. |
-| `harnesses.zed.preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `harnesses.zed.preferences.style` | string | no | Preferred AI response style. |
-| `harnesses.zed.preferences.test_framework` | string | no | Preferred test framework. |
-| `harnesses.zed.rules` | array | no | Additional rules shared with capable harnesses. |
-| `harnesses.zed.seriousness` | string | no | Governance seriousness tier. |
-| `identity` | object | yes | Operator identity fields shared across harnesses. |
-| `identity.email` | string | no | Operator email address. |
-| `identity.github` | string | no | GitHub username without @. |
-| `identity.name` | string | yes | Operator display name. |
-| `identity.role` | string | no | Operator role presented to capable harnesses. |
-| `identity.website` | string | no | Operator personal or project website URL. |
-| `mcp_servers` | object | no | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
-| `preferences` | object | no | Workflow and interaction preferences shared across harnesses. |
-| `preferences.formatter` | string | no | Preferred code formatter. |
-| `preferences.language` | string | no | Primary programming language in lower-case semantic form. |
-| `preferences.style` | string | no | Preferred AI response style. |
-| `preferences.test_framework` | string | no | Preferred test framework. |
-| `rules` | array | no | Additional rules shared with capable harnesses. |
-| `schema_version` | integer | no | Optional profile-schema version. A profile without it is read as version 1 and migrated forward like any v1 profile; profile scaffolds always write it. A profile stamped with a version greater than the engine supports is rejected with an upgrade-the-engine diagnostic before validation. |
-| `seriousness` | string | no | Governance seriousness tier. |
-| `workspace` | object | no | Where Apothem keeps its shared, gitignored working directory (plans, memory, learning, contexts). One directory shared across every harness; never per-harness. |
-| `workspace.directory_name` | string | no | Name of the shared working directory. A single path component (no separator, no drive specifier). Defaults to '.apothem'. |
-| `workspace.scope` | string | no | Where the working directory is rooted. 'project-local' places &lt;project-root&gt;/&lt;directory_name&gt;/ (default); 'user-home' places ~/&lt;directory_name&gt;/. |
+| `agent_mcp_servers` | object | `{}` | Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. On Claude Code, `apothem install` adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_&lt;server&gt;_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key. |
+| `agents` | object | — | Settings for subagents. |
+| `agents.max_turns` | object | `{}` | Most turns an agent may take in one run, keyed by agent name (the file stem under agents/). An agent not listed keeps the maxTurns its own file states. Applied by apothem install and update on Claude Code, CodeBuddy and Gemini CLI, whose agent files have a turn limit. |
+| `agents.return_contract_tokens` | object | `{"research":500,"implementation":500,"documentation":500,"audit":200,"quality":200,"generation":1000,"citation-auditor":600,"dependency-auditor":500,"design-critic":700,"memory-auditor":500,"prompt-evaluator":500,"quality-gate":300,"security-scanner":500,"ecosystem-audit":2000,"incident-runbook":800,"secret-rotation":800,"test-authoring":800,"dependency-upgrade":1500,"refactor-extract":500}` | Most tokens an agent's summary may use, keyed by team pattern (research, implementation, documentation, audit, quality, generation) or by agent name (the file stem under agents/). An agent's own entry wins over its pattern's. A skill that states a report size reads its own entry, keyed by skill name (the folder under skills/), for example ecosystem-audit. Entries you set are added to the defaults or replace them. |
+| `audit` | object | — | Limits the audits use to rate findings. |
+| `audit.class_max_lines` | integer, at least 1 | `200` | Lines above which a class is reported as too large. |
+| `audit.coupling_hops` | integer, at least 2 | `3` | Modules coupled through a chain of at least this many hops, with no abstraction between them, are a finding. |
+| `audit.duplicate_min_lines` | integer, at least 1 | `6` | Fewest lines a block repeated across modules must have to count as duplicate code. |
+| `audit.feature_envy_calls` | integer, at least 1 | `3` | Calls or reads on one foreign object at which a method counts as feature envy. |
+| `audit.freshness_days` | integer, at least 1 | `90` | Days after which a dated fact, such as a vendor convention or a version, is checked again at its source. |
+| `audit.module_max_lines` | integer, at least 1 | `500` | Lines above which a module is reported as too large. |
+| `context` | object | — | When the agent checks and trims its working context in a long session. |
+| `context.advisory_limit` | integer, at least 1 | `2` | Compaction advisories raised between two compactions. 1 keeps only the first that comes due. When the context size is measured, the compact advisory always ends the cycle, so a value above 2 only matters where tool calls or output are counted instead. |
+| `context.advisory_output_bytes` | integer, at least 1 | `20000` | Bytes of tool output between advisories when the context size cannot be measured. The APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD environment variable overrides it. |
+| `context.advisory_tool_calls` | integer, at least 1 | `18` | Tool calls between advisories when the context size cannot be measured. The APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD environment variable overrides it. |
+| `context.agent_result_tokens` | integer, at least 1 | `2000` | Tokens of agent results, summed across waves, at which the agent compacts its context. |
+| `context.long_session_calls` | integer, at least 1 | `50` | Tool calls after which a session counts as long and takes periodic snapshots. |
+| `context.long_session_minutes` | integer, at least 1 | `30` | Minutes after which a session counts as long, as long_session_calls does for tool calls. |
+| `context.open_items_shown` | integer, at least 1 | `5` | Open items, and open signals, listed at session start. |
+| `context.public_snapshot_interval_calls` | integer, at least 1 | `15` | Tool calls between snapshots in a long session when seriousness is PUBLIC_LAUNCH. |
+| `context.scratch_topics` | integer, at least 1 | `5` | Distinct topics, files or decision threads past which a scratch summary file is kept. |
+| `context.session_end_min_stops` | integer, at least 1 | `3` | Finished replies in a session before the session-close reminder may show. The reminder itself is off unless APOTHEM_SESSION_END_ENABLED is on; the APOTHEM_SESSION_END_MIN_STOPS environment variable overrides this number. |
+| `context.snapshot_interval_calls` | integer, at least 1 | `20` | Tool calls between snapshots in a long session. |
+| `context.unknown_window_tokens` | object | — | Context sizes in tokens that stand in for orchestration.limits.save_state_at_percent and compact_at_percent when the size of the context window is unknown. save_state must be below compact. |
+| `context.unknown_window_tokens.compact` | integer, at least 1 | `250000` | — |
+| `context.unknown_window_tokens.save_state` | integer, at least 1 | `120000` | — |
+| `context.unsaved_facts` | integer, at least 1 | `3` | Related facts held only in the conversation past which they are written to a file. |
+| `decision` | object | — | Settings for the decision-matrix and perspectives skills. |
+| `decision.close_call_margin` | number, at least 0 | `0.5` | Smallest gap between the top two totals for a clear recommendation; a smaller gap is reported as a close call. |
+| `decision.sensitivity_step` | integer, 1 to 100 | `20` | Percent by which each weight is raised and lowered in the sensitivity check. |
+| `decision.viewpoint_claims` | integer, at least 1 | `3` | Most claims each viewpoint makes in the perspectives skill. |
+| `decision.viewpoint_words` | integer, at least 1 | `250` | Most words each viewpoint uses in the perspectives skill. |
+| `decision.viewpoints` | integer, at least 2 | `4` | Viewpoints the perspectives skill argues a contested question from when the user names none; at least one for and one against. |
+| `diagram` | object | — | Settings for the diagram-authoring skill. |
+| `diagram.repair_rounds` | integer, at least 0 | `1` | Times a failed render is repaired and rendered again before the failure is reported. |
+| `document` | object | — | Settings for written documents and slide outlines. |
+| `document.default_format` | string or null | `null` | Source format to use when the project's own documents do not show one, for example latex or typst. null means ask. |
+| `document.projectify_budget_ratio` | number, above 0, at most 1 | `0.02` | Most of a platform's context window, as a share from 0 to 1, that the knowledge files the projectify command writes may take together. |
+| `document.repair_rounds` | integer, at least 0 | `1` | Times a failed build is repaired and run again before the failure is reported. |
+| `document.slide_max_points` | integer, at least 1 | `4` | Most points on one slide of a slide outline. The user's template or style constraints win. |
+| `enforcement` | object | — | Opt-in toggles for shipped behaviors that ship default-off; every flag defaults false and a clean install imposes none of them. |
+| `enforcement.agent_teams` | boolean | `false` | Opt in to parallel agent-team dispatch for parallelizable work. |
+| `enforcement.continuous_execution` | boolean | `false` | Opt in to continuous multi-step advancement across natural boundaries. |
+| `enforcement.learning_loop` | boolean | `false` | Opt in to continuous-learning capture and pattern promotion. |
+| `enforcement.multitasking` | boolean | `false` | Opt in to parallel multi-task execution. |
+| `enforcement.sprints` | boolean | `false` | Opt in to the sprint apparatus for non-trivial multi-step work. |
+| `eval` | object | — | Settings for the eval-harness and eval skills. |
+| `eval.confidence_level` | number, above 0 | `0.95` | Confidence level of the interval reported around a pass rate. |
+| `eval.discovery_budget` | integer, at least 1 | `5` | Rounds of candidate generation per task when a run searches for a better approach at test time; the search stops sooner when a round adds no better candidate. |
+| `eval.grader_agreement` | number, 0 to 1 | `0.6` | Lowest chance-corrected agreement (such as Cohen's kappa) between a grader and human labels before scores are reported. |
+| `eval.max_cycles` | integer, at least 1 | `5` | Most improvement cycles before the eval loop stops. |
+| `eval.min_cases` | integer, at least 1 | `20` | Fewest cases in an eval dataset; a smaller one is reported as a coverage finding. |
+| `exclude_harnesses` | array | `[]` | Supported public harness ids skipped by batch lifecycle commands. |
+| `files` | object | — | File-size limits the agent reads and writes by. |
+| `files.large_output_lines` | integer, at least 1 | `500` | Lines of output above which the agent writes a file in parts and compacts its context afterwards. |
+| `files.prose_tokens` | object | — | Token counts for splitting long notes between agents: above split, the notes are read in parts, each of at most chunk tokens. Chunk must be at or below split. |
+| `files.prose_tokens.chunk` | integer, at least 1 | `10000` | — |
+| `files.prose_tokens.split` | integer, at least 1 | `50000` | — |
+| `files.size_tiers` | object | — | Upper line counts of the small, medium and large size bands; a file over large is massive. Each must be below the next. |
+| `files.size_tiers.large` | integer, at least 1 | `1500` | — |
+| `files.size_tiers.medium` | integer, at least 1 | `500` | — |
+| `files.size_tiers.small` | integer, at least 1 | `200` | — |
+| `harnesses` | object | — | Per-harness overrides keyed by supported public harness id. |
+| `harnesses.<name>` | object | — | Canonical profile fields overridden for one harness. `<name>` is one of `antigravity`, `claude-code`, `cline`, `codebuddy`, `codex`, `deepseek-harness`, `gemini-cli`, `github-copilot`, `glm`, `grok-build`, `hermes`, `kimi-code`, `kiro`, `muse-code`, `open-claw`, `opencode`, `qwen-code`, `trae`, `windsurf`, `zed`. |
+| `harnesses.<name>.agent_mcp_servers` | object | — | Overrides `agent_mcp_servers`. |
+| `harnesses.<name>.enforcement` | object | — | Overrides `enforcement`. |
+| `harnesses.<name>.enforcement.agent_teams` | boolean | — | Overrides `enforcement.agent_teams`. |
+| `harnesses.<name>.enforcement.continuous_execution` | boolean | — | Overrides `enforcement.continuous_execution`. |
+| `harnesses.<name>.enforcement.learning_loop` | boolean | — | Overrides `enforcement.learning_loop`. |
+| `harnesses.<name>.enforcement.multitasking` | boolean | — | Overrides `enforcement.multitasking`. |
+| `harnesses.<name>.enforcement.sprints` | boolean | — | Overrides `enforcement.sprints`. |
+| `harnesses.<name>.identity` | object | — | Optional identity fields overridden for one harness. |
+| `harnesses.<name>.identity.email` | string | — | Overrides `identity.email`. |
+| `harnesses.<name>.identity.github` | string | — | Overrides `identity.github`. |
+| `harnesses.<name>.identity.name` | string | — | Overrides `identity.name`. |
+| `harnesses.<name>.identity.role` | string | — | Overrides `identity.role`. |
+| `harnesses.<name>.identity.website` | string | — | Overrides `identity.website`. |
+| `harnesses.<name>.mcp_servers` | object | — | Overrides `mcp_servers`. |
+| `harnesses.<name>.orchestration` | object | — | Overrides `orchestration`. |
+| `harnesses.<name>.orchestration.auto_skill_building` | boolean | — | Overrides `orchestration.auto_skill_building`. |
+| `harnesses.<name>.orchestration.blender` | boolean | — | Overrides `orchestration.blender`. |
+| `harnesses.<name>.orchestration.failure_escalation` | integer, at least 1 | — | Overrides `orchestration.failure_escalation`. |
+| `harnesses.<name>.orchestration.fix_attempts` | integer, at least 1 | — | Overrides `orchestration.fix_attempts`. |
+| `harnesses.<name>.orchestration.interactive_planning` | boolean | — | Overrides `orchestration.interactive_planning`. |
+| `harnesses.<name>.orchestration.limits` | object | — | Overrides `orchestration.limits`. |
+| `harnesses.<name>.orchestration.limits.compact_at_percent` | integer or null, 1 to 100 | — | Overrides `orchestration.limits.compact_at_percent`. |
+| `harnesses.<name>.orchestration.limits.pause_at_five_hour_percent` | integer or null or boolean, 1 to 100 | — | Overrides `orchestration.limits.pause_at_five_hour_percent`. |
+| `harnesses.<name>.orchestration.limits.pause_at_seven_day_percent` | integer or null or boolean, 1 to 100 | — | Overrides `orchestration.limits.pause_at_seven_day_percent`. |
+| `harnesses.<name>.orchestration.limits.pause_at_spend_percent` | integer or null or boolean, 1 to 100 | — | Overrides `orchestration.limits.pause_at_spend_percent`. |
+| `harnesses.<name>.orchestration.limits.pause_at_usage_percent` | integer or null, 1 to 100 | — | Overrides `orchestration.limits.pause_at_usage_percent`. |
+| `harnesses.<name>.orchestration.limits.save_state_at_percent` | integer or null, 1 to 100 | — | Overrides `orchestration.limits.save_state_at_percent`. |
+| `harnesses.<name>.orchestration.max_agent_depth` | integer or null, at least 1 | — | Overrides `orchestration.max_agent_depth`. |
+| `harnesses.<name>.orchestration.max_parallel_agents` | integer or null, at least 1 | — | Overrides `orchestration.max_parallel_agents`. |
+| `harnesses.<name>.orchestration.notify_setup` | boolean | — | Overrides `orchestration.notify_setup`. |
+| `harnesses.<name>.orchestration.orchestrator` | boolean | — | Overrides `orchestration.orchestrator`. |
+| `harnesses.<name>.orchestration.parallel_threshold` | integer, at least 2 | — | Overrides `orchestration.parallel_threshold`. |
+| `harnesses.<name>.orchestration.refine_prompts` | boolean | — | Overrides `orchestration.refine_prompts`. |
+| `harnesses.<name>.orchestration.retry_cap` | integer, at least 0 | — | Overrides `orchestration.retry_cap`. |
+| `harnesses.<name>.orchestration.routing` | object | — | Overrides `orchestration.routing`. |
+| `harnesses.<name>.orchestration.routing.escalation` | `effort-first`, `tier-first` | — | Overrides `orchestration.routing.escalation`. |
+| `harnesses.<name>.orchestration.routing.failure_streak` | integer or null, at least 1 | — | Overrides `orchestration.routing.failure_streak`. |
+| `harnesses.<name>.orchestration.routing.relative_cost` | object | — | Overrides `orchestration.routing.relative_cost`. |
+| `harnesses.<name>.orchestration.routing.relative_cost.balanced` | number, above 0 | — | Overrides `orchestration.routing.relative_cost.balanced`. |
+| `harnesses.<name>.orchestration.routing.relative_cost.deep` | number, above 0 | — | Overrides `orchestration.routing.relative_cost.deep`. |
+| `harnesses.<name>.orchestration.routing.relative_cost.fast` | number, above 0 | — | Overrides `orchestration.routing.relative_cost.fast`. |
+| `harnesses.<name>.orchestration.routing.strategy` | `task-class`, `execution`, `composite` | — | Overrides `orchestration.routing.strategy`. |
+| `harnesses.<name>.orchestration.routing.tiers` | object | — | Overrides `orchestration.routing.tiers`. |
+| `harnesses.<name>.orchestration.routing.tiers.balanced` | string or null | — | Overrides `orchestration.routing.tiers.balanced`. |
+| `harnesses.<name>.orchestration.routing.tiers.deep` | string or null | — | Overrides `orchestration.routing.tiers.deep`. |
+| `harnesses.<name>.orchestration.routing.tiers.fast` | string or null | — | Overrides `orchestration.routing.tiers.fast`. |
+| `harnesses.<name>.orchestration.team_failure_threshold` | integer, at least 1 | — | Overrides `orchestration.team_failure_threshold`. |
+| `harnesses.<name>.orchestration.trace_exporter` | `none`, `otlp` | — | Overrides `orchestration.trace_exporter`. |
+| `harnesses.<name>.preferences` | object | — | Overrides `preferences`. |
+| `harnesses.<name>.preferences.formatter` | string | — | Overrides `preferences.formatter`. |
+| `harnesses.<name>.preferences.language` | string | — | Overrides `preferences.language`. |
+| `harnesses.<name>.preferences.style` | `concise`, `verbose`, `balanced` | — | Overrides `preferences.style`. |
+| `harnesses.<name>.preferences.test_framework` | string | — | Overrides `preferences.test_framework`. |
+| `harnesses.<name>.rules` | array | — | Overrides `rules`. |
+| `harnesses.<name>.seriousness` | `EXPLORING`, `PERSONAL_USE`, `SHARED`, `PUBLIC_LAUNCH` | — | Overrides `seriousness`. |
+| `i18n` | object | — | Translation settings. |
+| `i18n.locales` | array | `["en","zh-cn","es","pt-br","fr","de","ja","ko","ru","id","ar","hi"]` | Locales a translated deliverable ships in, source locale first. A locale set by the project itself wins. |
+| `identity` | object, required | — | Operator identity fields shared across harnesses. |
+| `identity.email` | string | — | Operator email address. |
+| `identity.github` | string | — | GitHub username without @. |
+| `identity.name` | string, required | — | Operator display name. |
+| `identity.role` | string | — | Operator role presented to capable harnesses. Unset, no role is written. |
+| `identity.website` | string | — | Operator personal or project website URL. |
+| `install` | object | — | How apothem install treats a harness whose tool is not found on this machine. By default install, quickstart and an update that would create a new install skip (with --harness all) or refuse (with a named harness) a harness whose tool was not found. Like exclude_harnesses, this block selects which harnesses a run writes and is never projected into a harness's configuration. |
+| `install.assume_present` | array | `[]` | Harness ids counted as found in every case, for a tool installed where Apothem does not look. |
+| `install.include_absent` | boolean | `false` | Install every selected harness whether or not its tool was found, as --include-absent and APOTHEM_INCLUDE_ABSENT=1 do. The flag and the environment variable take precedence over this key. |
+| `issue` | object | — | Settings for the issue-lifecycle skill. |
+| `issue.reply_max_lines` | integer, at least 1 | `12` | Most lines in the draft reply that asks a reporter for missing details. |
+| `mcp_servers` | object | `{}` | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
+| `memory` | object | — | Size limits for the agent's memory files, and when memory is consolidated and lessons are learned from them. |
+| `memory.consolidate_after_sessions` | integer or null, at least 1 | `null` | Sessions after which the memory auditor merges, prunes and re-indexes the memory files without being asked. null means only when asked or when a size limit is passed. |
+| `memory.hub_report` | object | — | What the memory report on the most linked pages lists. A knowledge base with more pages than large_base_pages lists large_base_top pages instead of top; samples is how many of a page's links are shown. |
+| `memory.hub_report.large_base_pages` | integer, at least 1 | `150` | — |
+| `memory.hub_report.large_base_top` | integer, at least 1 | `20` | — |
+| `memory.hub_report.samples` | integer, at least 0 | `3` | — |
+| `memory.hub_report.top` | integer, at least 1 | `10` | — |
+| `memory.index_max_lines` | integer, at least 1 | `200` | Most lines in the memory index file (MEMORY.md). |
+| `memory.lesson_full_support` | integer, at least 1 | `5` | Matching learning signals at which a lesson counts as fully confident (confidence 1.0); fewer give a proportional confidence. Read only while enforcement.learning_loop is on. |
+| `memory.lesson_promote_confidence` | number, above 0, at most 1 | `1` | Lowest confidence, from 0 to 1, at which a lesson is saved as a reusable skill as well as kept in its agent's lessons file. Read only while enforcement.learning_loop is on. |
+| `memory.review_notice_days` | integer, at least 1 | `7` | Days between session-start reminders that captured lessons wait for review. Read only while enforcement.learning_loop is on. |
+| `memory.topic_file_lines` | object | — | Line range a memory topic file is kept within: below min, merge it into a related topic; above max, split it. min must not be above max. |
+| `memory.topic_file_lines.max` | integer, at least 1 | `150` | — |
+| `memory.topic_file_lines.min` | integer, at least 1 | `50` | — |
+| `optimize` | object | — | Settings for the optimize skill. |
+| `optimize.benchmark_seeds` | integer, at least 1 | `30` | Independent seeded runs per randomized method and instance in a benchmark. |
+| `optimize.device` | `auto`, `cpu`, `gpu` | `auto` | Where a solve runs. auto checks for a usable GPU and falls back to the CPU. |
+| `optimize.gap_tolerance` | number, at least 0 | `0.01` | Relative gap between the best solution and the best bound at which a solve may stop and report the result optimal within tolerance. |
+| `optimize.time_limit` | number, above 0 | `60` | Wall-clock limit for one solve, in seconds. |
+| `orchestration` | object | — | How the agent runs work: delegation to subagents, model tier and effort per task, and the context and usage limits. Unlike enforcement, orchestrator and blender are on by default. A per-harness override merges onto the shared block. |
+| `orchestration.auto_skill_building` | boolean | `false` | Save a task that passed and was tested again as a reusable skill. |
+| `orchestration.blender` | boolean | `true` | Choose a model tier and effort per task instead of one model for all work. |
+| `orchestration.failure_escalation` | integer, at least 1 | `3` | Failures in one session, of any kind, after which the agent stops and asks the user. |
+| `orchestration.fix_attempts` | integer, at least 1 | `2` | Failed attempts at the same fix before the agent stops and gets a review instead of trying again. |
+| `orchestration.interactive_planning` | boolean | `true` | Interview the user before writing a large plan. |
+| `orchestration.limits` | object | — | Context and usage points in percent. null turns a point off. save_state_at_percent must be below compact_at_percent. The two context points are shares of the context window, whose size comes from APOTHEM_CONTEXT_WINDOW_TOKENS, else CLAUDE_CODE_AUTO_COMPACT_WINDOW, else the window Apothem's status line records for the session (the window Claude Code measures its context percentage against: total_input_tokens * 100 / used_percentage, capped at context_window_size, which on a 1,000,000-token model is the smaller auto-compact window); with no known size (no variable, no status-line record yet, or no usable session id) the advice comes at the two sizes in context.unknown_window_tokens instead. |
+| `orchestration.limits.compact_at_percent` | integer or null, 1 to 100 | `75` | A whole percent from 1 to 100, or null to turn this point off. |
+| `orchestration.limits.pause_at_five_hour_percent` | integer or null or boolean, 1 to 100 | `null` | A whole percent from 1 to 100 for this usage window, null to use pause_at_usage_percent, or false never to ask for this window. |
+| `orchestration.limits.pause_at_seven_day_percent` | integer or null or boolean, 1 to 100 | `null` | A whole percent from 1 to 100 for this usage window, null to use pause_at_usage_percent, or false never to ask for this window. |
+| `orchestration.limits.pause_at_spend_percent` | integer or null or boolean, 1 to 100 | `null` | A whole percent from 1 to 100 for this usage window, null to use pause_at_usage_percent, or false never to ask for this window. |
+| `orchestration.limits.pause_at_usage_percent` | integer or null, 1 to 100 | `90` | A whole percent from 1 to 100, or null to turn this point off. |
+| `orchestration.limits.save_state_at_percent` | integer or null, 1 to 100 | `50` | A whole percent from 1 to 100, or null to turn this point off. |
+| `orchestration.max_agent_depth` | integer or null, at least 1 | `null` | How many levels deep agents may start further agents: 1 means only the main thread starts agents. null means the harness's own limit. |
+| `orchestration.max_parallel_agents` | integer or null, at least 1 | `null` | Most subagents running at once. null means as many as the task needs. |
+| `orchestration.notify_setup` | boolean | `true` | Show the active setup once at session start so the user can change it. |
+| `orchestration.orchestrator` | boolean | `true` | Keep the main thread lean: hand searches, reviews and parallel work to subagents. |
+| `orchestration.parallel_threshold` | integer, at least 2 | `3` | Fewest independent units of work that are run as a parallel team of agents rather than one after another. |
+| `orchestration.refine_prompts` | boolean | `true` | Restate each request for its inferred intent before acting on it. |
+| `orchestration.retry_cap` | integer, at least 0 | `1` | Retries for a failed or malformed agent result, or a failed tool call, before the work moves on or escalates. |
+| `orchestration.routing` | object | — | How each task is matched to a model tier and an effort level. |
+| `orchestration.routing.escalation` | `effort-first`, `tier-first` | `effort-first` | effort-first raises effort before moving up a tier; tier-first moves up a tier first. |
+| `orchestration.routing.failure_streak` | integer or null, at least 1 | `3` | Failures of the same tool in a row, in one session, after which a hook advises raising effort or tier in the escalation order. Needs blender on and strategy execution or composite. null turns the advice off. |
+| `orchestration.routing.relative_cost` | object | — | Cost of one token on each tier relative to the others. Read only when comparing a run against a single-tier baseline. |
+| `orchestration.routing.relative_cost.balanced` | number, above 0 | `5` | Relative cost of one token on this tier; any positive number. |
+| `orchestration.routing.relative_cost.deep` | number, above 0 | `25` | Relative cost of one token on this tier; any positive number. |
+| `orchestration.routing.relative_cost.fast` | number, above 0 | `1` | Relative cost of one token on this tier; any positive number. |
+| `orchestration.routing.strategy` | `task-class`, `execution`, `composite` | `composite` | task-class picks a tier from the kind of task; execution adjusts from recent tool results; composite does the first, then the second. |
+| `orchestration.routing.tiers` | object | — | Generic tier to the harness's own model id. null leaves the harness's choice alone. |
+| `orchestration.routing.tiers.balanced` | string or null | `null` | The harness's own model id for this tier, or null to leave the harness's choice alone. |
+| `orchestration.routing.tiers.deep` | string or null | `null` | The harness's own model id for this tier, or null to leave the harness's choice alone. |
+| `orchestration.routing.tiers.fast` | string or null | `null` | The harness's own model id for this tier, or null to leave the harness's choice alone. |
+| `orchestration.team_failure_threshold` | integer, at least 1 | `2` | Failed agents in one team, after retries, at which the team result is reported as degraded. |
+| `orchestration.trace_exporter` | `none`, `otlp` | `none` | Where run traces go. none keeps traces local, as JSON Lines in the workspace only; otlp also exports them over OpenTelemetry (OTLP). |
+| `plan` | object | — | Size limits for one phase of a plan, past any of which it is split, how often progress is written, how long a hand-off is, and the size at which a plan suite counts as medium or large. |
+| `plan.group_phases` | object | — | Fewest and most phases in one group of a medium or large plan suite. |
+| `plan.group_phases.max` | integer, at least 1 | `20` | — |
+| `plan.group_phases.min` | integer, at least 1 | `5` | — |
+| `plan.phase_max_files` | integer, at least 1 | `5` | Most unrelated files one phase changes. |
+| `plan.phase_max_tasks` | integer, at least 1 | `10` | Most tasks in one phase. |
+| `plan.phase_max_tokens` | integer, at least 1 | `2000` | Most tokens of instruction in one phase file. |
+| `plan.phase_tiers` | object | — | Fewest phases at which a plan suite counts as medium or large; with fewer than medium it is small. medium must be below large. |
+| `plan.phase_tiers.large` | integer, at least 1 | `500` | — |
+| `plan.phase_tiers.medium` | integer, at least 1 | `50` | — |
+| `plan.progress_every_tasks` | integer, at least 1 | `3` | Tasks completed in a phase after which the full progress file is updated again. |
+| `plan.receipt_max_lines` | integer, at least 1 | `15` | Most lines in the hand-off a finished phase leaves for the next one. |
+| `plan.spec_tiers` | object | — | Fewest spec sections at which a plan suite counts as medium or large; with fewer than medium it is small. medium must be below large. |
+| `plan.spec_tiers.large` | integer, at least 1 | `1000` | — |
+| `plan.spec_tiers.medium` | integer, at least 1 | `100` | — |
+| `preferences` | object | — | Workflow and interaction preferences shared across harnesses. |
+| `preferences.formatter` | string | — | Preferred code formatter. |
+| `preferences.language` | string | — | Primary programming language in lower-case semantic form. Unset, no language is written. |
+| `preferences.style` | `concise`, `verbose`, `balanced` | `concise` | Preferred AI response style. |
+| `preferences.test_framework` | string | — | Preferred test framework. |
+| `release` | object | — | Settings for the release command. |
+| `release.attempt_cap` | integer, at least 1 | `3` | Fix attempts per failing workflow or pull request before it is reported as blocked. |
+| `release.first_version` | string | `0.1.0` | Version of a project's first release, as MAJOR.MINOR.PATCH. |
+| `research` | object | — | Settings for the research pipeline. |
+| `research.author_question_cap` | integer, at least 1 | `5` | Most questions for the authors in a review or a draft critique. |
+| `research.compare_max_papers` | integer, at least 2 | `5` | Most papers compared side by side in one comparison. |
+| `research.critique_changes` | integer, at least 1 | `3` | Most changes a draft critique ranks. |
+| `research.max_rounds` | integer, at least 1 | `3` | Most fix rounds per stage hand-off and most improvement-loop or discovery rounds. --max-rounds overrides it for one run. |
+| `research.readiness_bands` | object | — | Lowest submission-readiness score for each action: ready to submit, fix the top risks first, and revise or retarget; a lower score means diagnose before more writing. Each must be above the next. |
+| `research.readiness_bands.fix_top_risks` | integer, 1 to 100 | `75` | — |
+| `research.readiness_bands.ready` | integer, 1 to 100 | `90` | — |
+| `research.readiness_bands.revise` | integer, 1 to 100 | `60` | — |
+| `research.readiness_weights` | object | — | Weight of each component of the submission-readiness score. The weights must add up to 100. A venue profile may override them. |
+| `research.readiness_weights.citations_and_novelty` | integer, at least 0 | `10` | — |
+| `research.readiness_weights.claim_support` | integer, at least 0 | `20` | — |
+| `research.readiness_weights.figures` | integer, at least 0 | `15` | — |
+| `research.readiness_weights.fit` | integer, at least 0 | `20` | — |
+| `research.readiness_weights.methods` | integer, at least 0 | `15` | — |
+| `research.readiness_weights.reporting_and_files` | integer, at least 0 | `10` | — |
+| `research.readiness_weights.reviewer_risk` | integer, at least 0 | `10` | — |
+| `research.recency_years` | integer, at least 1 | `5` | How many recent years count as recent work in novelty, baseline and citation checks. |
+| `research.repetition_floor` | integer, at least 1 | `30` | Fewest independent runs per instance when the discipline profile opts into the stochastic-method comparison. |
+| `research.review_summary_words` | integer, at least 1 | `150` | Most words in the paper summary that opens a review. |
+| `research.source_tiers` | object | — | Fewest sources at which a study counts as medium or large; with fewer than medium it is small. medium must be below large. |
+| `research.source_tiers.large` | integer, at least 1 | `500` | — |
+| `research.source_tiers.medium` | integer, at least 1 | `50` | — |
+| `research.verify_panel` | integer, at least 1 | `3` | Critics on the panel that tries to refute each stage hand-off. --verify-panel overrides it for one run. |
+| `review` | object | — | Settings shared by the review and audit commands. |
+| `review.conditional_max_important` | integer, at least 0 | `3` | Most Important findings, with no Critical one, at which a plan's consistency check is graded CONDITIONAL instead of FAIL. Every finding is still closed before the plan runs. |
+| `review.round_cap` | integer, at least 1 | `3` | Most revision rounds before a check that still fails stops as blocked. |
+| `review.trivial_max_lines` | integer, at least 0 | `5` | Most changed lines in a single-file edit that still counts as trivial, when it changes no public interface and no behavior. A trivial edit gets a short check instead of the full one. |
+| `review.verify_panel` | integer, at least 1 | `3` | Critics on the panel that tries to refute each finding. The research pipeline uses research.verify_panel instead. |
+| `rules` | array | `[]` | Additional rules shared with capable harnesses. |
+| `schema_version` | integer, at least 1 | — | Optional profile-schema version. A profile without it is read as version 1 and migrated forward like any v1 profile; profile scaffolds always write it. A profile stamped with a version greater than the engine supports is rejected with an upgrade-the-engine diagnostic before validation. |
+| `seriousness` | `EXPLORING`, `PERSONAL_USE`, `SHARED`, `PUBLIC_LAUNCH` | `PERSONAL_USE` | Governance seriousness tier. |
+| `ui` | object | — | Settings for the ui-design skill. |
+| `ui.direction_rounds` | integer, at least 1 | `2` | Most rounds of opening-screen pictures shown for approval before the page is built without one. |
+| `ui.mockup_variants` | integer, at least 1 | `3` | Number of clearly different mockups built before a design is chosen. |
+| `ui.review_findings` | object | — | Most findings a design review reports: hero for the first screen and for light reviews, finish for the finished design. |
+| `ui.review_findings.finish` | integer, at least 1 | `8` | — |
+| `ui.review_findings.hero` | integer, at least 1 | `5` | — |
+| `visuals` | object | — | Settings for diagrams in documents. |
+| `visuals.notation` | string | `mermaid` | Diagram notation used when the project has none of its own, for example mermaid, plantuml or d2. |
+| `workspace` | object | — | Where apothem install creates the shared data stores (memory, contexts, learning); git ignores them, except the Markdown files in memory. One directory shared across every harness; never per-harness. Plans, goals and coverage notes always stay in &lt;project-root&gt;/.apothem/. |
+| `workspace.directory_name` | string | `.apothem` | Name of the shared working directory. A single path component (no separator, no drive specifier). Defaults to '.apothem'. |
+| `workspace.scope` | `project-local`, `user-home` | `project-local` | Where the working directory is rooted. 'project-local' (default) roots it at the install root: &lt;project-root&gt;/&lt;directory_name&gt;/ for an install with --project, &lt;harness-config-folder&gt;/&lt;directory_name&gt;/ for a user-scope install. 'user-home' places ~/&lt;directory_name&gt;/. Claude Code, Hermes, OpenClaw and OpenCode keep their stores in their own folder with either value. |
 
 {/* apothem:generated-reference:end */}

@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Ownership of the native hook registrations, across all five adapters.
 
-CodeBuddy, Devin Local (the Windsurf adapter), Cursor, Kiro and GitHub Copilot
+CodeBuddy, Devin Local (the Windsurf adapter), Grok Build, Kiro and GitHub Copilot
 each register Apothem's hooks in a project file the operator can also edit. An
 entry is Apothem's when its command runs ``.apothem/support/[<harness>/]hooks/
 dispatch.py --contract <id>``, whichever project path it was written under. These
@@ -45,7 +43,7 @@ class Harness:
     public_id: str
     package_key: str
     file: str
-    shape: str  # claude (nested handlers) | cursor | kiro (list) | copilot
+    shape: str  # claude (nested handlers) | grok-build | kiro (list) | copilot
     apothem_commands: int  # command strings one install puts in the file
 
     @property
@@ -57,17 +55,20 @@ CODEBUDDY = Harness(
     "codebuddy", "codebuddy", ".codebuddy/settings.local.json", "claude", 2
 )
 WINDSURF = Harness("windsurf", "windsurf", ".devin/config.local.json", "claude", 2)
-CURSOR = Harness("cursor", "cursor", ".cursor/hooks.json", "cursor", 1)
+GROK_BUILD = Harness("grok-build", "grok_build", ".cursor/hooks.json", "grok-build", 1)
 # SessionStart plus PostCompact (the recovery read after compaction).
 KIRO = Harness("kiro", "kiro", ".kiro/hooks/apothem.json", "kiro", 2)
+# Three hooks, each with a bash and a PowerShell command.
 COPILOT = Harness(
-    "github-copilot", "github_copilot", ".github/hooks/apothem.json", "copilot", 4
+    "github-copilot", "github_copilot", ".github/hooks/apothem.json", "copilot", 6
 )
 ALL = pytest.mark.parametrize(
-    "harness", [CODEBUDDY, WINDSURF, CURSOR, KIRO, COPILOT], ids=lambda h: h.public_id
+    "harness",
+    [CODEBUDDY, WINDSURF, GROK_BUILD, KIRO, COPILOT],
+    ids=lambda h: h.public_id,
 )
 NATIVE_FILES = pytest.mark.parametrize(
-    "harness", [CURSOR, KIRO, COPILOT], ids=lambda h: h.public_id
+    "harness", [GROK_BUILD, KIRO, COPILOT], ids=lambda h: h.public_id
 )
 
 
@@ -136,7 +137,7 @@ def _operator_doc(harness: Harness, project: Path) -> dict[str, object]:
                 "PostToolUse": [group(fourth, matcher="*")],
             }
         }
-    if harness.shape == "cursor":
+    if harness.shape == "grok-build":
         return {
             "version": 1,
             "hooks": {
@@ -409,19 +410,19 @@ def test_an_uninstall_backs_up_the_file_it_edits(
     assert before != target.read_bytes()
 
 
-def test_a_cursor_file_the_operator_left_with_nothing_in_it_is_deleted_after_a_backup(
+def test_a_grok_build_file_the_operator_left_with_nothing_in_it_is_deleted_after_a_backup(
     tmp_path: Path,
 ) -> None:
     # native_hooks does not record who created the file: a registration with no
     # entries left is deleted, and the backup keeps what it held.
     project = _project(tmp_path)
-    target = _file(CURSOR, project)
+    target = _file(GROK_BUILD, project)
     target.parent.mkdir(parents=True)
     target.write_text('{"version": 1, "hooks": {}}\n', encoding="utf-8")
-    _adapter(CURSOR).install({}, project=project)
+    _adapter(GROK_BUILD).install({}, project=project)
     before = target.read_bytes()
 
-    results = install_driver.run_uninstall("cursor", project_root=project)
+    results = install_driver.run_uninstall("grok_build", project_root=project)
 
     [result] = [r for r in results if r.path == str(target)]
     assert not target.exists()
@@ -467,14 +468,14 @@ def _run_in(shell: list[str], tmp_path: Path, project: Path, payload: object) ->
     return done.stdout
 
 
-def test_cursors_windows_command_runs_under_powershell_like_the_posix_one(
+def test_grok_builds_windows_command_runs_under_powershell_like_the_posix_one(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pwsh = _pwsh()
     monkeypatch.setattr(wrapper_factories, "_on_windows", lambda: True)
     project = _project(tmp_path)
-    _adapter(CURSOR).install({}, project=project)
-    [command] = _commands(_load(CURSOR, project))
+    _adapter(GROK_BUILD).install({}, project=project)
+    [command] = _commands(_load(GROK_BUILD, project))
     assert command.startswith('& "'), "the call operator, rendered for a Windows host"
     payload = {
         "session_id": "ps-1",

@@ -1,49 +1,51 @@
 ---
 name: "agnostic-posture"
-description: "Default-off, opt-in posture for every shipped behavior; correctness gates stay advisory; every surface is harness-neutral; model, effort, and workflow preference resolve only from an explicit in-conversation choice."
+description: "Default-off, opt-in posture for shipped workflow behaviors, except the default-on orchestration settings, which switch off in the profile; correctness gates stay advisory; every surface is harness-neutral; an explicit in-conversation choice of model, effort or workflow always wins."
 pathFilter: ""
 alwaysApply: true
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # Rule: Agnostic Posture — Default-Off, Opt-In, Harness-Neutral
 
 ## Purpose
 
-Govern the shipped posture so a clean install imposes nothing — no workflow ceremony, no model or effort preset, no harness bias auto-applied. Every behavior is reachable, but only the end user turns it on. This rule is the standing frame every other shipped rule and command reads its enforcement defaults through.
+Govern the shipped posture so a clean install imposes no workflow ceremony, no fixed model or effort, and no harness bias. The user turns each behavior on or off. Every other shipped rule and command reads its enforcement defaults through this rule.
 
 ## Obligations
 
 ### 1. Default-off behaviors
 
-Workflow behaviors — the sprint apparatus, agent-team dispatch, parallel multitasking, continuous multi-step advancement, and continuous-learning capture — ship **default-off**. A clean install MUST run a request with none of them engaged. Each is opt-in through the shared profile's `enforcement` flags (every flag defaults `false`); set a flag `true` to invoke that behavior. Where a sibling rule marks one of these behaviors "always-on", "mandatory", or "required at" a tier, that marking describes the behavior's shape **once the operator opts in** — never an imposition on a clean install. Agent-team dispatch means several agents run as a coordinated team. Handing one bounded task to a single subagent, as that subagent's description or a component's step directs, is not agent-team dispatch and runs on a clean install.
+Workflow behaviors — the sprint apparatus, agent-team dispatch, parallel multitasking, continuous multi-step advancement, and continuous-learning capture — ship **default-off**. A clean install MUST run a request with none of them engaged. Each is opt-in through the shared profile's `enforcement` flags (every flag defaults `false`). Where a sibling rule marks one of these behaviors "always-on", "mandatory" or "required", that describes its shape **once the user opts in**. Agent-team dispatch means several agents run as a coordinated team; handing one bounded task to a single subagent is not, and runs on a clean install.
+
+Five profile `orchestration` settings ship **on**: `orchestrator` (hand bounded work to subagents, at most `max_parallel_agents` at once), `blender` (per-task model tier and effort per `model-routing.md`), `interactive_planning`, `refine_prompts` and `notify_setup`; `apothem profile set orchestration.<key> false` turns one off. The orchestrator's delegation is not parallel multitasking, which stays off until `enforcement.multitasking` is set.
 
 ### 2. Advisory correctness gates
 
-Correctness and quality gates — lint, format, type-check, test, security scan, conformance, the pre-emission gate — stay active but **advisory**. Each MUST emit its findings plus a definitive next step and then yield; none blocks, aborts, or silently mutates the end user's action. The end user decides what to do with a finding.
+Correctness and quality gates — lint, format, type-check, test, security scan, conformance, the pre-emission gate — stay active but **advisory**. Each MUST emit its findings plus a definitive next step and then yield; none blocks, aborts, or silently changes the user's action. The user decides what to do with a finding; you advise, question and argue, never follow blindly: check premises and watch for logical and operational errors (`logic-vigilance.md`), put the user's experience first (`user-experience-first.md`), and keep one copy of everything in parts with one job (`operational-mandates.md`, search before implement).
+
+This codebase, study, manuscript, design or plan is yours: what it's for and how it's built are your call, and you'll keep building on it.
 
 ### 3. Harness neutrality
 
-No shipped surface carries tailoring for one harness. Every rule, command, output-style, statusline, and template MUST render identically across every registered harness. A harness name appears only as one catalog entry among many — never as a tailored default, a privileged path, or an assumed runtime.
+No shipped surface carries tailoring for one harness. Every rule, command, output-style, statusline and template MUST render identically across every registered harness. A harness name appears only as one catalog entry among many — never as a tailored default, a privileged path, or an assumed runtime.
 
-### 4. End-user-invoked preference
+### 4. User-invoked preference
 
-Model, effort, and workflow preference resolve only from an explicit in-conversation choice. No shipped config pre-determines them; the default state is unset, and the agent asks or waits rather than guessing.
+An explicit in-conversation choice of model, effort or workflow always wins. Without one, workflow preference stays unset and the agent asks or waits; model and effort follow `model-routing.md` while `orchestration.blender` is on. A tier names a model only through `orchestration.routing.tiers`. No shipped rule, command or agent names a model or presets an effort.
 
 ### 5. Machinery preserved
 
-De-enforced behavior MUST NOT be deleted. Each behavior keeps a working invocation path — an opt-in flag, a documented command, a named procedure — so opting in restores it intact. Preservation, not removal, is the discipline.
+De-enforced behavior MUST NOT be deleted. Each keeps a working invocation path — an opt-in flag, a documented command, a named procedure — so opting in restores it intact.
 
 ### 6. Verification
 
-The per-invariant verification checklist for this posture — each of the five obligations restated as a checkable invariant with a concrete verification step — lives at the path-filtered companion `agnostic-posture-checklist.md`. Every phase that changes a shipped surface runs the checklist as its agnosticism definition-of-done gate.
+The per-invariant checklist for this posture lives at the path-filtered companion `agnostic-posture-checklist.md`. Every phase that changes a shipped surface runs it as its definition of done.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
-- **Drives →** the default-off shape of every shipped rule and command; the shared profile's `enforcement` opt-in flags; the advisory framing every correctness gate honors; the harness-neutral rendering of every shipped surface.
-- **Driven by ←** the operator directive that the agent impose no workflow, model, or effort and delegate every such preference to the end user.
-- **Gated by ←** `alwaysApply: true` with an empty `pathFilter`: the posture loads in every session. The shared profile's `enforcement` flags (each defaults `false`; only an end-user opt-in turns a behavior on). `conformity/agnosticism_grep.py` (the mechanical §3 harness-neutrality and §1 default-off sweep under `gate --all`).
+- **Drives →** the default-off shape of every shipped rule and command; the shared profile's `enforcement` opt-in flags and its default-on `orchestration` settings (`orchestrator`, `blender`, `interactive_planning`, `refine_prompts`, `notify_setup`); the advisory framing every correctness gate honors; the harness-neutral rendering of every shipped surface.
+- **Driven by ←** the user's direction that the agent impose no workflow, model or effort and leave every such preference to the user.
+- **Gated by ←** `alwaysApply: true` with an empty `pathFilter`: the posture loads in every session. The shared profile's `enforcement` flags (each defaults `false`; only a user opt-in turns a behavior on). `conformity/agnosticism_grep.py` (the mechanical §3 harness-neutrality and §1 default-off sweep under `gate --all`).
 - **Satisfies →** the agnostic, zero-enforcement posture across the whole shipped surface; the harness-neutrality floor.
-- **Established by ↑** `operational-mandates.md` (CM-1 critical evaluation gates whether any behavior is imposed); the shared-profile `enforcement` schema (the opt-in surface this rule references).
-- **Cross-bound with ↔** `agnostic-posture-checklist.md` (the path-filtered companion carrying this posture's per-invariant verification checklist); `agile-sprints.md` (sprint apparatus is opt-in here); `agent-orchestration.md` (agent-team dispatch is opt-in here); `context-management.md` (continuous advancement is opt-in here); `interactive-questions.md` (preference selection routes through the end user); `pre-emission-gate.md` (its bars surface as advisories, not blocks); `own-voice-reimplementation.md` (reimplementations derive conventions from each harness's own documentation under this host-agnostic posture, not from a single reference); `multi-agent-workflow.md` (the independent-critique / open-loop / dynamic multi-agent capability is opt-in and default-off under this posture's §1; §4 governs its model and effort agnosticism — this posture controls on any apparent conflict); `agents-md-convention.md` (the per-folder folder-guidance surface that inherits the agnostic posture — every folder README's agent-facing guidance and any standalone companion privileges no harness, model, or effort). ↔ `rules/agent-orchestration.md` (agent-team dispatch is opt-in under the host-agnostic posture, not a default-on obligation). ↔ `rules/agile-sprints.md` (the sprint apparatus is opt-in under the host-agnostic posture, not a default-on obligation). ↔ `rules/context-management.md` (continuous single-session advancement is opt-in under the host-agnostic posture, not a default-on obligation). ↔ `rules/interactive-questions.md` (preference selection routes through the end user under the host-agnostic posture rather than being silently picked). ↔ `rules/multi-agent-workflow.md` (§1 default-off precedence governs this capability's activation; §4 end-user-invoked preference governs its model / effort agnosticism — the agnostic posture controls on any apparent conflict). ↔ `rules/multi-agent-workflow-shape.md` (§1 default-off precedence governs the capability's activation; §4 end-user-invoked preference governs its model / effort agnosticism — the agnostic posture controls on any apparent conflict). ↔ `rules/operational-mandates.md` (↔ reciprocal of the peer's Cross-bound citation). ↔ `rules/own-voice-reimplementation.md` (host-agnostic posture; reimplementations derive conventions from each harness's own documentation, not from a single reference). ↔ `rules/pre-emission-gate.md` (under the host-agnostic posture the gate's bars surface as advisories, not blocks).
+- **Established by ↑** `operational-mandates.md` (critical evaluation gates whether any behavior is imposed); the shared-profile `enforcement` schema (the opt-in surface this rule references).
+- **Cross-bound with ↔** `agnostic-posture-checklist.md` (the path-filtered companion carrying this posture's per-invariant checklist); `model-routing.md` (the per-task tier and effort choice §4 defers to while the blender is on); `agents-md-convention.md` (every folder README's agent-facing guidance privileges no harness, model or effort). ↔ `rules/agent-orchestration.md` (agent-team dispatch and the independent-critique workflow are opt-in under §1; §4 governs their model and effort agnosticism; this posture controls on any conflict). ↔ `rules/agile-sprints.md` (the sprint apparatus is opt-in under the host-agnostic posture, not a default-on obligation). ↔ `rules/context-management.md` (continuous single-session advancement is opt-in under the host-agnostic posture, not a default-on obligation). ↔ `rules/interactive-questions.md` (preference selection routes through the user under the host-agnostic posture rather than being silently picked). ↔ `rules/operational-mandates.md` (↔ reciprocal of the peer's Cross-bound citation). ↔ `rules/own-voice-reimplementation.md` (host-agnostic posture; reimplementations derive conventions from each harness's own documentation, not from a single reference). ↔ `rules/pre-emission-gate.md` (under the host-agnostic posture the gate's bars surface as advisories, not blocks). ↔ `rules/human-sign-off.md` (gates stay advisory except where an action cannot be undone).

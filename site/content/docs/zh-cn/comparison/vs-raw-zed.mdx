@@ -1,42 +1,37 @@
 ---
-title: "Apothem 对比原生 Zed 配置"
-description: "手工维护 Zed 扁平的 .rules 指令文件，对比通过 Apothem 的共享配置档案来渲染它。"
+title: "Apothem 与手工配置 Zed 的对比"
+description: "为 Zed 的项目指令和技能手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "693a56d0ed665ef9"
+sourceHash: "92d94b0e66c79dbe"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Zed 从项目根目录下一个扁平的 `.rules` 文件读取代理指令（与 `AGENTS.md` /
-`CLAUDE.md` 家族并列）。Apothem 的 zed 适配器从共享配置档案渲染该文件。本页将手工
-维护那套配置与用 Apothem 管理它作对比。
+Zed 读取一个项目指令文件，`.rules` 在其列表中排第一（[指令](https://zed.dev/docs/ai/instructions)）。
 
-## 工作量对比
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | `.rules`，或列表中的另一个文件 | `.rules` 中的一个带标记的区块。区块外你的文本保持不变 |
+| 技能和命令 | `~/.agents/skills/` 中每个一个文件夹 | 写入 `~/.agents/skills/`，所有项目和所有读取它的工具共用一份 |
+| 子代理和钩子 | 在 Zed 中设置 | 不安装 |
 
-| 任务 | 手工配置 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| 编写指令 | 手工编写 `.rules` 文件 | 从共享语料库渲染 |
-| 保留先前的 `.rules` | 记得自己把它复制到一旁 | 适配器在替换前备份现有文件 |
-| 让规则与其他工具保持对齐 | 手工，逐工具 | 在 `apothem update` 时自动完成 |
-| 共享可复用的技能和命令 | 把每个技能文件夹手工复制到 `~/.agents/skills/` 并保持这些副本最新 | 由适配器写入 `~/.agents/skills/`，所有项目共用一份副本，并在 `apothem update` 时刷新 |
-| 验证配置是否正确 | 手工检查 | `apothem verify --harness zed --project <path>` |
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## Apothem 管理什么
+## 仍归你管理的内容
 
-zed 适配器把共享规则渲染进项目根目录的扁平 `.rules` 文件。Zed 没有 PreToolUse
-钩子，因此护栏意图存活于规则正文中，而非工具调用拦截点。全局的
-`~/.config/zed/AGENTS.md` 指令文件以及 `.zed/settings.json` 的 MCP 上下文服务器块
-归操作者所有，不会被改动。每次对共享规则的更改都会在下一次 `apothem update` 时
-重新渲染该文件。
+- `~/.config/zed/AGENTS.md`，以及带有你的 MCP 服务器的 `.zed/settings.json`。
 
-## 迁移路径
+## 迁移过来
 
-1. 如果你还没有创建共享配置档案，运行 `apothem profile init`。
-2. 把现有 `.rules` 中的指令（以及你想共享的任何项目专属 `AGENTS.md` 内容）移入共享语料库。
-3. 运行 `apothem install --harness zed --project <path>`，以渲染 `.rules` 文件。你先前的 `.rules` 会先被备份。
-4. 运行 `apothem verify --harness zed --project <path>` 来确认配置已落地。
-5. 之后的每次更改都使用 `apothem update --harness zed --project <path>`。
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-## 接下来阅读
+```bash
+apothem install --harness zed --project <path>
+apothem verify --harness zed --project <path>
+```
 
-- [Zed 适配器参考](/docs/harnesses/zed)
-- [对比概览](/docs/comparison)
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness zed --project <path>`。
+
+新建的 `.rules` 会遮蔽 Zed 之前读取的 `AGENTS.md`、`CLAUDE.md`
+或其他文件。安装不会改动这些文件，并在遮蔽某个文件时给出警告。把你需要的文本复制到
+`.rules` 中区块之外的位置。
+
+[Zed 页面](/docs/harnesses/zed)列出了所有文件、限制和已知问题。

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """Unit tests for the hook runtime pieces added for the hook contract.
 
@@ -35,10 +33,7 @@ _MESSAGES = _HOOKS_DIR / "messages"
 
 class TestStripMaintainerText:
     def test_drops_spdx_comment_and_bindings(self) -> None:
-        body = (
-            "<!-- SPDX-License-Identifier: MIT -->\n\nGuidance line.\n\n"
-            "## Bindings (§0.j five-direction)\n\n- **Drives →** x\n"
-        )
+        body = "Guidance line.\n\n## Bindings\n\n- **Drives →** x\n"
         assert message_text.strip_maintainer_text(body) == "Guidance line."
 
     def test_keeps_text_without_maintainer_blocks(self) -> None:
@@ -62,17 +57,16 @@ class TestStripMaintainerText:
         assert message_text.strip_maintainer_text(f"A\n{line}\nB\n") == f"A\n{line}\nB"
 
     def test_keeps_a_comment_that_spans_lines(self) -> None:
-        # The stripper works a line at a time: the comment it removes is the
-        # one-line SPDX header every message file opens with.
+        # The stripper works a line at a time: it removes only a comment that
+        # sits on a single line.
         body = "A\n<!-- first\nsecond -->\nB"
         assert message_text.strip_maintainer_text(body) == body
 
-    def test_every_shipped_message_loses_its_spdx_line(self) -> None:
+    def test_every_shipped_message_loses_its_bindings(self) -> None:
         for path in _MESSAGES.glob("*.md"):
             stripped = message_text.strip_maintainer_text(
                 path.read_text(encoding="utf-8")
             )
-            assert "<!-- SPDX-License-Identifier" not in stripped, path.name
             assert "## Bindings" not in stripped, path.name
 
 
@@ -102,7 +96,59 @@ class TestDependencyGuardPredicate:
         assert ehc._touches_dependency_manifest(path, "")
 
     @pytest.mark.parametrize(
-        "path", ["/p/app.py", "/p/README.md", "/p/package.json.bak"]
+        "path",
+        [
+            "/p/pom.xml",
+            "/p/build.gradle",
+            "/p/app/build.gradle.kts",
+            "/p/gradle/libs.versions.toml",
+            "/p/gradle.lockfile",
+            "/p/buildscript-gradle.lockfile",
+            "/p/App.csproj",
+            "/p/Directory.Packages.props",
+            "/p/packages.lock.json",
+            "/p/packages.App.lock.json",
+            "/p/composer.json",
+            "/p/composer.lock",
+            "/p/pubspec.yaml",
+            "/p/pubspec.lock",
+            "/p/Package.swift",
+            "/p/Package@swift-6.0.swift",
+            "/p/Package.resolved",
+            "/p/npm-shrinkwrap.json",
+            "/p/bun.lock",
+            "/p/go.work",
+            "/p/gems.locked",
+            "/p/tool.gemspec",
+            "/p/requirements.in",
+            "/p/Pipfile.lock",
+            "/p/pylock.dev.toml",
+            "/p/mix.lock",
+            "/p/.terraform.lock.hcl",
+        ],
+    )
+    def test_other_ecosystems_match(self, path: str) -> None:
+        assert ehc._touches_dependency_manifest(path, "")
+
+    def test_every_table_entry_matches_and_is_listed_once(self) -> None:
+        names = [n for group in ehc._DEPENDENCY_FILES.values() for n in group]
+        assert len(names) == len(set(names))
+        for name in names:
+            assert ehc._touches_dependency_manifest(f"/p/{name.replace('*', 'x')}", "")
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/p/app.py",
+            "/p/README.md",
+            "/p/package.json.bak",
+            "/p/old-package.json",
+            "/p/pom.xml.md",
+            "/p/composer.lock/readme.txt",
+            "/p/Main.swift",
+            "/p/app.gradle.md",
+            "/p/tsconfig.json",
+        ],
     )
     def test_other_paths_do_not_match(self, path: str) -> None:
         assert not ehc._touches_dependency_manifest(path, "")
@@ -360,7 +406,7 @@ class TestEvalGuardPredicate:
         message = str(_MESSAGES / "pretooluse-eval-guard.md")
         ehc.run_hook_mode_multi("PreToolUse", [message], False, _HOOKS_DIR)
         envelope = json.loads(capsys.readouterr().out)
-        context = envelope["hookSpecificOutput"]["additionalContext"]
+        context = envelope.get("hookSpecificOutput", {}).get("additionalContext", "")
         assert bool(context) is fires
         if fires:
             assert "Dynamic evaluation" in context

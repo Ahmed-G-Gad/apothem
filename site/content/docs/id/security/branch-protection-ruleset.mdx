@@ -1,45 +1,49 @@
 ---
 title: "Proteksi branch"
-description: "Proteksi branch Apothem pada main: aturan proteksi yang aktif, pemeriksaan status wajibnya, dan pemeriksaan yang menunggu untuk ditambahkan."
+description: "Proteksi branch Apothem pada main: pengaturan yang aktif, pemeriksaan status wajib, dan pemeriksaan yang masih akan ditambahkan."
 machineTranslated: true
-sourceHash: "ba617c87452fda60"
+sourceHash: "ca05f9ce8f0c39cf"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Branch `main` Apothem dilindungi oleh aturan proteksi branch GitHub klasik. Repositori tidak memiliki ruleset. Proteksi ini menegakkan disiplin set-perubahan yang dideklarasikan di `rules/production-ready-prs.md` dan memasok pemeriksaan **Branch-Protection** dan **Code-Review** OpenSSF Scorecard.
+`main` dilindungi oleh aturan proteksi branch klasik GitHub; repositori ini tidak memiliki ruleset. Pengaturan di bawah adalah yang aktif, dibaca dari GitHub API pada 2026-12-22. Pengaturan yang direncanakan tetapi belum diterapkan hanya muncul di bawah [Perubahan pemelihara yang tertunda](#perubahan-pemelihara-yang-tertunda).
 
-Halaman ini mencatat pengaturan yang aktif secara persis, sebagaimana terakhir dibaca dari API GitHub pada 2026-10-07. Pengaturan yang dimaksudkan pemelihara tetapi belum diterapkan hanya muncul di bawah [Perubahan pemelihara yang tertunda](#perubahan-pemelihara-yang-tertunda).
+Baca sendiri dengan:
+
+```bash
+gh api repos/ahmed-g-gad/apothem/branches/main/protection
+gh api repos/ahmed-g-gad/apothem/rulesets
+```
 
 ## Pengaturan proteksi
 
-| Pengaturan | Field API | Nilai aktif | Efek |
+GitHub menjelaskan tiap pengaturan di [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
+
+| Pengaturan | Bidang API | Nilai aktif | Efek |
 |---|---|---|---|
-| **Wajibkan pull request sebelum merge** | `required_pull_request_reviews` (ada) | ✅ | Perubahan mencapai `main` melalui pull request. |
-| **Tinjauan persetujuan yang diwajibkan** | `required_approving_review_count` | **0** | Pull request di-merge tanpa tinjauan yang menyetujui. Lihat [Model pemelihara tunggal](#model-pemelihara-tunggal). |
-| **Buang persetujuan usang pada commit baru** | `dismiss_stale_reviews` | ✅ | Persetujuan yang diberikan sebelum push baru tidak lagi dihitung. |
-| **Wajibkan tinjauan dari Code Owners** | `require_code_owner_reviews` | ❌ | Mengaktifkan ini sebelum pemelihara kedua bergabung membuat pull request pemelihara tunggal menemui jalan buntu. |
-| **Wajibkan persetujuan atas push terbaru yang dapat ditinjau** | `require_last_push_approval` | ❌ | GitHub mewajibkan persetujuan itu datang dari orang selain pelaku push, yang tidak dapat disediakan oleh pemelihara tunggal. |
-| **Wajibkan pemeriksaan status lulus** | `required_status_checks` | ✅ | 12 konteks yang tercantum di bawah [Pemeriksaan status wajib](#pemeriksaan-status-wajib) harus lulus. |
-| **Wajibkan branch dalam keadaan terkini sebelum merge** | `required_status_checks.strict` | ❌ | Pull request dapat di-merge ketika pemeriksaan wajibnya lulus terhadap `main` yang lebih lama. Alur kerja yang berjalan pada push ke `main` kemudian menguji hasil merge tersebut. |
-| **Wajibkan resolusi percakapan sebelum merge** | `required_conversation_resolution` | ✅ | Thread tinjauan yang terbuka memblokir merge. |
-| **Wajibkan commit yang ditandatangani** | `required_signatures` | ❌ | Commit rilis masuk ke `main` sebagai squash merge yang ditandatangani GitHub dengan kuncinya sendiri; tanda tangan pemelihara ada pada tag rilis. Penegakan menunggu hingga dokumentasi onboarding kontributor menjelaskan penyiapan penandatanganan SSH atau GPG. |
-| **Wajibkan riwayat linear** | `required_linear_history` | ✅ | Menjaga riwayat publik `main` tetap satu garis. |
-| **Kunci branch** | `lock_branch` | ❌ | `main` menerima merge. |
-| **Jangan izinkan melewati pengaturan di atas** | `enforce_admins` | ❌ | Pengaturan di atas tidak mengikat admin repositori. Admin dapat melakukan merge tanpa pemeriksaan wajib atau push langsung ke `main`. |
-| **Izinkan force push** | `allow_force_pushes` | ❌ | Force push ke `main` diblokir untuk semua orang, termasuk admin. |
-| **Izinkan penghapusan** | `allow_deletions` | ❌ | Tidak ada yang dapat menghapus `main`, termasuk admin. |
+| **Require a pull request before merging** | `required_pull_request_reviews` (ada) | ✅ | Perubahan mencapai `main` lewat pull request. |
+| **Required approving reviews** | `required_approving_review_count` | **0** | Pull request di-merge tanpa persetujuan. Lihat [Model pemelihara tunggal](#model-pemelihara-tunggal). |
+| **Dismiss stale approvals on new commits** | `dismiss_stale_reviews` | ✅ | Persetujuan yang diberikan sebelum push baru tidak lagi dihitung. |
+| **Require review from Code Owners** | `require_code_owner_reviews` | ❌ | Dengan satu pemelihara, ini akan memblokir setiap pull request pemelihara. |
+| **Require approval of the most recent reviewable push** | `require_last_push_approval` | ❌ | Persetujuan harus datang dari orang selain yang melakukan push. |
+| **Require status checks to pass** | `required_status_checks` | ✅ | Ke-12 [pemeriksaan status wajib](#pemeriksaan-status-wajib) harus lulus. |
+| **Require branches to be up to date before merging** | `required_status_checks.strict` | ❌ | Pemeriksaan bisa saja lulus terhadap `main` yang lebih lama. Workflow yang berjalan saat push ke `main` menguji hasil merge. |
+| **Require conversation resolution before merging** | `required_conversation_resolution` | ✅ | Utas tinjauan yang terbuka memblokir merge. |
+| **Require signed commits** | `required_signatures` | ❌ | Squash merge ditandatangani GitHub; tanda tangan pemelihara ada pada tag rilis. Penegakan menunggu sampai panduan kontributor mencakup penandatanganan SSH atau GPG. |
+| **Require linear history** | `required_linear_history` | ✅ | `main` tetap satu garis. |
+| **Lock branch** | `lock_branch` | ❌ | `main` menerima merge. |
+| **Do not allow bypassing the above settings** | `enforce_admins` | ❌ | Admin repositori bisa me-merge tanpa pemeriksaan wajib atau push langsung ke `main`. |
+| **Allow force pushes** | `allow_force_pushes` | ❌ | Diblokir untuk semua orang, termasuk admin. |
+| **Allow deletions** | `allow_deletions` | ❌ | Diblokir untuk semua orang, termasuk admin. |
 
 ## Model pemelihara tunggal
 
-Repositori memiliki satu pemelihara. GitHub menyatakan: "Penulis pull request tidak dapat menyetujui pull request mereka sendiri." Karena itu, jumlah persetujuan wajib di atas 0 akan memblokir setiap pull request pemelihara. Aturan aktif mewajibkan pull request dengan 0 persetujuan dan membiarkan `enforce_admins` nonaktif.
+Repositori ini memiliki satu pemelihara, dan GitHub tidak mengizinkan penulis [menyetujui pull request mereka sendiri](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). Persetujuan wajib apa pun akan memblokir setiap pull request pemelihara, sehingga aturan meminta 0 dan membiarkan `enforce_admins` nonaktif.
 
-Bagi siapa pun tanpa izin admin, merge tetap memerlukan pemeriksaan status wajib yang hijau, percakapan tinjauan yang terselesaikan, dan riwayat linear. Force push dan penghapusan `main` tetap diblokir untuk setiap akun.
-
-Ketika pemelihara kedua bergabung, pengaturan yang lebih kuat adalah setidaknya satu persetujuan wajib, persetujuan push terbaru, tinjauan CODEOWNERS, dan `enforce_admins` aktif. [Seremoni merge pemelihara tunggal](/docs/runbooks/solo-maintainer-merge) hanya berlaku untuk proteksi yang mensyaratkan persetujuan dan memberlakukannya bagi admin.
+Saat pemelihara kedua bergabung, pengaturannya menjadi minimal satu persetujuan, persetujuan atas push terbaru, tinjauan CODEOWNERS, dan `enforce_admins` aktif. [Seremoni merge pemelihara tunggal](/docs/runbooks/solo-maintainer-merge) hanya untuk aturan yang mewajibkan persetujuan dan menerapkannya juga pada admin.
 
 ## Pemeriksaan status wajib
 
-Masing-masing dari 12 konteks ini diwajibkan, dengan GitHub Actions (app ID `15368`) sebagai sumbernya:
+Masing-masing dari 12 konteks berikut wajib, dengan GitHub Actions (app ID `15368`) sebagai sumbernya:
 
 ```text
 quality / ubuntu-latest / py3.10
@@ -56,77 +60,29 @@ coverage
 Require Signed-off-by
 ```
 
-| Konteks | Alur kerja dan job | Cara konteks melapor pada setiap pull request |
+| Konteks | Workflow dan job | Mengapa setiap pull request melaporkannya |
 |---|---|---|
-| `quality / <os> / py<ver>` (10) | `ci.yml`, job `quality` untuk `ubuntu-latest`; job `quality-windows` untuk `windows-latest` | `ci.yml` berjalan ketika pull request menyentuh jalur kode atau konfigurasi. `ci-docs-stub.yml` melaporkan konteks yang sama pada pull request yang hanya berisi dokumentasi. |
+| `quality / <os> / py<ver>` (10) | `ci.yml`, job `quality` untuk `ubuntu-latest` dan job `quality-windows` untuk `windows-latest` | `ci.yml` berjalan saat path kode atau konfigurasi berubah. `ci-docs-stub.yml` melaporkan konteks yang sama pada pull request yang hanya dokumentasi. |
 | `coverage` | `ci.yml`, job `coverage` | Sama seperti `quality`. |
-| `Require Signed-off-by` | `dco.yml`, job `dco` | Pemicu pull request-nya tidak memiliki filter `paths`, sehingga berjalan pada setiap pull request ke `main`. |
+| `Require Signed-off-by` | `dco.yml`, job `dco` | Tanpa filter `paths`. |
 
-Di Windows, job `quality` menjalankan pengujian untuk setiap versi Python dalam dua bagian, sebagai sel `quality / windows-latest / py<ver> / shard 1 of 2` dan `shard 2 of 2`. Sel-sel tersebut tidak diwajibkan. Job `quality-windows` melaporkan konteks wajib `quality / windows-latest / py<ver>`, dan masing-masing hanya lulus ketika setiap sel `quality` lulus, sehingga kegagalan di sel mana pun membuat kelima konteks Windows menjadi merah.
+Di Windows, `quality` menjalankan pengujian tiap versi Python dalam dua paruh, `quality / windows-latest / py<ver> / shard 1 of 2` dan `shard 2 of 2`. Kedua paruh itu sendiri tidak wajib: `quality-windows` melaporkan konteks wajib dan lulus hanya jika setiap sel `quality` lulus, sehingga satu sel yang gagal membuat keenam konteks Windows merah.
 
-Sel prarilis `quality / ubuntu-latest / py3.15` berjalan di `ci.yml` dengan `continue-on-error` dan tidak diwajibkan. Alur kerja lain mana pun, termasuk CodeQL, Scorecard, dan pip-audit, boleh melaporkan status, tetapi hasilnya tidak menggerbang merge kecuali konteksnya ditambahkan ke daftar ini.
+Tidak ada hal lain yang menjadi gerbang merge. Itu termasuk CodeQL, Scorecard, dan pip-audit.
 
 ## Perubahan pemelihara yang tertunda
 
-Pemelihara bermaksud menambahkan 25 konteks ini ke daftar wajib. Header setiap alur kerja mendeklarasikan job tersebut sebagai pemeriksaan wajib, dan pemicu pull request-nya tidak memiliki filter `paths`, sehingga berjalan pada setiap pull request ke `main`. Sampai sebuah konteks ditambahkan, kegagalan di dalamnya tidak memblokir merge.
+Pemelihara bermaksud mewajibkan 30 konteks tambahan. Konteks itu sudah melapor pada setiap pull request ke `main`: milik `ci.yml` dengan cara yang sama seperti konteks wajibnya, dan yang lain karena workflow-nya tidak memiliki filter `paths`. Sampai sebuah konteks ditambahkan, kegagalannya tidak dengan sendirinya memblokir merge. Sel Python 3.15 yang gagal sudah memblokir, karena membuat konteks wajib Windows merah.
 
-`clean-install-gate.yml`, 7 konteks:
+| Workflow | Konteks |
+|---|---|
+| `ci.yml` (2) | `quality / ubuntu-latest / py3.15` dan `quality / windows-latest / py3.15` |
+| `clean-install-gate.yml` (7) | `installer-shell-compat / <os>` untuk `ubuntu-latest`, `macos-latest`, `windows-latest`; `clean-install-gate / <os>` dan `wheel-smoke / <os>` untuk `ubuntu-latest`, `windows-latest` |
+| `harness-matrix.yml` (20) | `matrix (<adapter>)`, satu untuk tiap adapter dalam matriks job |
+| `installer-lint.yml` (1) | `installer-lint` |
 
-```text
-installer-shell-compat / ubuntu-latest
-installer-shell-compat / macos-latest
-installer-shell-compat / windows-latest
-clean-install-gate / ubuntu-latest
-clean-install-gate / windows-latest
-wheel-smoke / ubuntu-latest
-wheel-smoke / windows-latest
-```
-
-`harness-matrix.yml`, 17 konteks, satu `matrix (<adapter>)` per adapter dalam matriks job:
-
-```text
-matrix (antigravity)
-matrix (claude-code)
-matrix (codebuddy)
-matrix (codex)
-matrix (cursor)
-matrix (gemini-cli)
-matrix (github-copilot)
-matrix (glm)
-matrix (hermes)
-matrix (kimi-code)
-matrix (kiro)
-matrix (open-claw)
-matrix (opencode)
-matrix (qwen-code)
-matrix (trae)
-matrix (windsurf)
-matrix (zed)
-```
-
-`installer-lint.yml`, 1 konteks:
-
-```text
-installer-lint
-```
-
-Setelah konteks `harness-matrix.yml` diwajibkan, mendaftarkan adapter baru menambahkan konteks `matrix (<adapter>)`, dan daftar wajib menerimanya dalam perubahan yang sama. "Wajibkan branch dalam keadaan terkini sebelum merge" tetap nonaktif. Ketika perubahan yang tertunda diterapkan, pindahkan perubahan itu ke bagian aktif di atas dalam perubahan yang sama.
+Setelah konteks `harness-matrix.yml` menjadi wajib, perubahan yang mendaftarkan adapter juga menambahkan konteksnya ke daftar wajib. "Require branches to be up to date before merging" tetap nonaktif. Saat sebuah perubahan tertunda diterapkan, pindahkan ke bagian aktif di atas dalam perubahan yang sama.
 
 ## Irama audit
 
-Berkas ini ditinjau pada setiap audit keamanan dan pada setiap checkpoint rekayasa rilis. Penyimpangan antara berkas ini dan konfigurasi proteksi branch yang sebenarnya merupakan temuan dengan keparahan tinggi. Baca konfigurasi aktif dengan:
-
-```bash
-gh api repos/ahmed-g-gad/apothem/branches/main/protection
-gh api repos/ahmed-g-gad/apothem/rulesets
-```
-
-## Referensi
-
-- [OpenSSF Scorecard — pemeriksaan Branch-Protection](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection)
-- [GitHub — Tentang branch yang dilindungi](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-- [GitHub — Mengelola aturan proteksi branch](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
-- [GitHub — Menyetujui pull request dengan tinjauan wajib](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)
-- [Apothem CODEOWNERS](https://github.com/ahmed-g-gad/apothem/blob/main/.github/CODEOWNERS) — kepemilikan tinjauan dengan cakupan per-jalur
-- [Alur kerja CI Apothem](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md) — alur kerja yang menjadi asal setiap konteks wajib
-- `rules/production-ready-prs.md` §1 — disiplin set-perubahan-yang-sama yang ditegakkan oleh proteksi ini
+Bandingkan halaman ini dengan aturan yang aktif pada setiap audit keamanan dan sebelum setiap rilis. Perbedaan adalah temuan berkeparahan tinggi.

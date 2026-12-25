@@ -1,24 +1,22 @@
 ---
 title: "Skills"
-description: "Wiederverwendbare erkennbare Techniken in SKILL.md-Dateien mit Erkennungssignalen, Verfahren und Durchsetzungs-Hooks für Plan-Suiten und Ökosystem-Audits."
+description: "Die Skills, die Apothem installiert, wie sie sich von Befehlen unterscheiden, das Frontmatter einer SKILL.md-Datei und was die Installation je Harness daran ändert."
 machineTranslated: true
-sourceHash: "63f7052645103f46"
+sourceHash: "926059ac7c7fa369"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Skills liegen als Ordner unter `src/apothem/skills/`, jeder mit einem
-`SKILL.md`-Einstiegspunkt. Skills erfassen wiederverwendbare erkennbare
-Techniken — sie haben ein Erkennungssignal, ein Verfahren und einen
-Durchsetzungs-Hook.
+Ein Skill ist wiederverwendbares Wissen, das der Assistent lädt, wenn eine Aufgabe zu seiner
+Beschreibung passt. Jeder ist ein Ordner unter `src/apothem/skills/` mit einer Einstiegsdatei
+`SKILL.md`. Das [Verzeichnis](#generiertes-skill-verzeichnis) unten führt alle auf.
 
-Der vollständige Skill-Katalog wird unten im Abschnitt [Generiertes
-Skill-Inventar](#generiertes-skill-inventar) generiert.
+Eine Arbeit, die Sie absichtlich und mit Argumenten starten, ist stattdessen ein
+[Befehl](/docs/reference/commands). Ein Name ist nie beides;
+[ADR 0007](/docs/adr/0007-skill-command-pillars) nennt den Test und erklärt, warum die Vorlagen
+`plan-suite` und `research-suite` Skills sind, die nur ihre eigenen Befehle lesen.
 
 ## Frontmatter-Vertrag
 
-`SKILL.md` trägt das kanonische Frontmatter mit acht Schlüsseln. Der
-maschinenlesbare Vertrag ist [`skill.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/skill.schema.json)
-(`additionalProperties: false`); dieser Block spiegelt ihn wider:
+`SKILL.md` enthält diese Schlüssel:
 
 ```yaml
 ---
@@ -33,38 +31,44 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 ---
 ```
 
+[`skill.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/skill.schema.json)
+definiert sie und erlaubt keine weiteren. Es akzeptiert `userInvocable` oder `user-invocable` und
+verlangt genau einen davon.
+
+`description` hat höchstens 1.024 Zeichen, das Limit von
+[Agent Skills](https://agentskills.io/specification); strengere Werkzeuge lehnen eine längere ab oder
+schneiden sie ab. Apothem hält seine eigenen Skills, Befehle und Agenten bei 250, weil ein Werkzeug
+jede Beschreibung in jede Sitzung lädt. Eine Repository-Prüfung setzt beides durch.
+
 ## Ausgabe je Harness
 
-Quell-Skills verwenden die obigen Schlüssel. Manche Harnesses lesen andere
-Schlüssel, daher übersetzt die Installation sie nur für den jeweiligen Harness:
+Manche Harnesses lesen andere Schlüssel, daher übersetzt die Installation sie:
 
 | Harness | Was die Installation ändert |
 | --- | --- |
-| Claude Code (Installation und Plugin) | Benennt `userInvocable` in `user-invocable` um, den Schlüssel, den Claude Code liest. Claude Code ignoriert den camelCase-Schlüssel, sodass ein mit `userInvocable: false` markierter Skill ohne die Umbenennung weiterhin im `/`-Menü erscheinen würde. |
-| Gemeinsam genutzte Skill-Ordner auf Benutzerebene: `~/.agents/skills/` (geschrieben von Codex, Cursor, GitHub Copilot, Windsurf und Zed) sowie `~/.codebuddy/skills/`, `~/.kiro/skills/` und `~/.trae/skills/` | Eine einheitliche Form für jede Installation, die einen dieser Ordner schreibt, sodass Installationen niemals die Dateien der jeweils anderen neu schreiben. Sie benennt `userInvocable` in `user-invocable` um, verschiebt `version`, `updated`, `archetype` und `portability` unter eine abschließende `metadata:`-Map aus Zeichenketten in Anführungszeichen und schreibt `agents/openai.yaml` mit `policy.allow_implicit_invocation: false` neben jeden Skill, dessen Quelle `disable-model-invocation: true` setzt, weil Codex diesen Schlüssel ignoriert und `~/.agents/skills/` liest, unabhängig davon, ob ein Codex-Adapter ihn geschrieben hat. Ein als Skill verpackter Befehl behält seinen Body vollständig und beginnt mit einem festen Hinweis, der die Ordner für Regeln und Vorlagen nennt, `~/.config/apothem/rules/` und `~/.config/apothem/templates/`. Die verbleibenden Schlüssel auf oberster Ebene sind `name`, `description`, `user-invocable`, `disable-model-invocation`, `allowed-tools`, `argument-hint` und `metadata`. |
-| Qwen Code | Schreibt die kommagetrennte `allowed-tools`-Zeichenkette als `allowedTools`-Liste um, ein YAML-Eintrag pro Zeile, weil `Qwen Code` nur den camelCase-Schlüssel liest und eine Liste verlangt. Jeder Eintrag behält die Schreibweise der Quelle bei, einschließlich Mustern wie `Bash(git status *)`. Jeder andere Schlüssel und der Skill-Body werden unverändert installiert. |
-| Andere Harnesses | Keine Änderung. |
+| Claude Code (Installation und Plugin) | Benennt `userInvocable` in `user-invocable` um, den Schlüssel, den Claude Code liest. Ohne ihn erschiene ein mit `false` markierter Skill trotzdem im `/`-Menü. Lässt `version`, `updated`, `archetype` und `portability` weg, die nur Apothem liest |
+| Gemeinsame Ordner: `~/.agents/skills/` (Codex, GitHub Copilot, Grok Build, Windsurf, Zed), `~/.codebuddy/skills/`, `~/.kiro/skills/`, `~/.trae/skills/` | Eine Form für alle, unten beschrieben, sodass Installationen nie gegenseitig ihre Dateien überschreiben |
+| Qwen Code | Schreibt die Zeichenkette `allowed-tools` als YAML-Liste `allowedTools` um, die einzige Form, die Qwen Code liest. Jeder Eintrag behält seine Schreibweise, auch Muster wie `Bash(git status *)` |
+| Andere Harnesses | Nichts |
 
-`skill.schema.json` akzeptiert beide Schreibweisen des Flags für die
-Aufrufbarkeit durch den Benutzer und verlangt genau eine davon.
+In den gemeinsamen Ordnern:
 
-## Autorendisziplin
+- Aus `userInvocable` wird `user-invocable`, und `version`, `updated`, `archetype` und `portability`
+  wandern unter eine Zuordnung `metadata:` mit Zeichenketten in Anführungszeichen. Als Schlüssel der
+  obersten Ebene bleiben `name`, `description`, `user-invocable`, `disable-model-invocation`,
+  `allowed-tools`, `argument-hint` und `metadata`.
+- Ein Skill mit `disable-model-invocation: true` erhält zusätzlich `agents/openai.yaml` mit
+  `policy.allow_implicit_invocation: false`. Codex ignoriert den ersten Schlüssel und liest
+  `~/.agents/skills/`, gleich welcher Adapter ihn geschrieben hat.
+- Ein als Skill installierter Befehl behält seinen ganzen Rumpf und beginnt mit einem Hinweis, der die
+  Ordner für Regeln und Vorlagen nennt, `~/.config/apothem/rules/` und `~/.config/apothem/templates/`.
 
-- **Ein Ordner pro Skill.** Jeder Skill ist sein eigener Ordner mit dem
-  Einstiegspunkt `SKILL.md`.
-- **Erkennungssignal.** Skill-Bodys beginnen mit dem Erkennungssignal, das die
-  Technik auslöst.
-- **Verfahren + Durchsetzung.** Skills tragen sowohl das anzuwendende Verfahren
-  als auch das Durchsetzungssignal, das die Schleife schließt.
-- **Länge der Beschreibung.** `description` umfasst höchstens 1.024 Zeichen, das
-  Limit von [Agent Skills](https://agentskills.io/specification). Strengere
-  Tools lehnen eine längere Beschreibung ab oder schneiden sie ab, und das Schema
-  erzwingt das Limit.
-- **Apothems eigene Grenze.** Apothems eigene Skills, Befehle und Agenten
-  halten `description` bei höchstens 250 Zeichen, weil jedes Tool jede
-  Beschreibung in jede Sitzung lädt. Eine Prüfung im Repository erzwingt das.
+## Disziplin beim Schreiben
 
-## Generiertes Skill-Inventar
+Der Rumpf beginnt mit dem Signal, das sagt, wann der Skill gilt, gibt dann das Vorgehen an und dann,
+wie das Ergebnis zu prüfen ist.
+
+## Generiertes Skill-Verzeichnis
 
 {/* apothem:generated-reference:start */}
 
@@ -72,29 +76,26 @@ Aufrufbarkeit durch den Benutzer und verlangt genau eine davon.
 | --- | --- | --- |
 | `decision-matrix` | Picks between options with a weighted, evidence-cited matrix. Use for 'help me choose between' or 'weigh the trade-offs'. | [`src/apothem/skills/decision-matrix/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/decision-matrix/SKILL.md) |
 | `dependency-upgrade` | Upgrades third-party dependencies with changelog review, pinned versions and the host's lint, test and type-check gates. Manual only ('bump deps', 'refresh the lockfile'). Major bumps stop for a question; --dry-run classifies only. | [`src/apothem/skills/dependency-upgrade/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/dependency-upgrade/SKILL.md) |
-| `dev-toolkit` | Runs engineering loops: reproduce-first debugging, red-green TDD, vertical slices, issue breakdown. Use for 'diagnose a bug', 'do TDD' or 'turn this into issues'. | [`src/apothem/skills/dev-toolkit/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/dev-toolkit/SKILL.md) |
-| `diagram-authoring` | Draws and renders diagrams and charts to SVG, PNG or PDF. Use for 'draw a diagram' or 'render this Mermaid'. Research models: research-theory; UI: ui-design. | [`src/apothem/skills/diagram-authoring/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/diagram-authoring/SKILL.md) |
+| `dev-toolkit` | Runs build loops: reproduce-first debugging, check-first changes, slices into issues, spec interviews. Use for 'debug this' or 'finish this spec'. | [`src/apothem/skills/dev-toolkit/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/dev-toolkit/SKILL.md) |
+| `diagram-authoring` | Draws and renders diagrams and charts. Use for 'draw a diagram' or 'chart this'. Research models: research-theory; UI: ui-design. | [`src/apothem/skills/diagram-authoring/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/diagram-authoring/SKILL.md) |
 | `document-authoring` | Writes a long cited document (thesis, report, LaTeX) and compiles the PDF. Use for 'write a thesis' or 'compile to PDF'. | [`src/apothem/skills/document-authoring/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/document-authoring/SKILL.md) |
-| `ecosystem-audit` | Audits the Apothem configuration tree for drift, orphans and dangling references. Use for 'audit the ecosystem'. | [`src/apothem/skills/ecosystem-audit/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/ecosystem-audit/SKILL.md) |
-| `eval-harness` | Builds a reproducible eval harness: labeled dataset, scorer, runner, report. Use for 'build an eval'. | [`src/apothem/skills/eval-harness/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/eval-harness/SKILL.md) |
+| `ecosystem-audit` | Audits your agent setup: stale, conflicting or dangling rules, unused tools. Use for 'audit my agent config'. | [`src/apothem/skills/ecosystem-audit/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/ecosystem-audit/SKILL.md) |
+| `eval-harness` | Builds a reproducible model, prompt or skill eval: dataset, scorer, report. Use for 'build an eval'. | [`src/apothem/skills/eval-harness/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/eval-harness/SKILL.md) |
 | `incident-runbook` | Writes or runs an incident runbook with a rollback per action. Use for 'write a runbook'. Not post-mortems. | [`src/apothem/skills/incident-runbook/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/incident-runbook/SKILL.md) |
 | `issue-lifecycle` | Takes a reported defect from issue to fix, one stage per run: create, size, reproduce, fix, ask the reporter, open a draft PR. Manual only; posts nothing unasked. Debug loops or splitting a requirement: dev-toolkit; advisories: vuln-triage. | [`src/apothem/skills/issue-lifecycle/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/issue-lifecycle/SKILL.md) |
-| `knowledge-wiki` | Ingests sources into and lints a Markdown knowledge base. Use for 'add this paper to the wiki' or 'lint the wiki'. | [`src/apothem/skills/knowledge-wiki/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/knowledge-wiki/SKILL.md) |
-| `multi-source-research` | Finds new sources and writes a cited, cross-verified research report. Use for 'research X deeply' or 'find sources on X'. | [`src/apothem/skills/multi-source-research/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/multi-source-research/SKILL.md) |
-| `paper-toolkit` | Paper tasks: reading notes, related work, likely reviewer questions, DOIs to BibTeX. Referee review: research-review. | [`src/apothem/skills/paper-toolkit/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/paper-toolkit/SKILL.md) |
+| `knowledge-wiki` | Builds a Markdown knowledge base and cited syntheses of given documents. Use for 'add this to the wiki' or 'synthesize these'. | [`src/apothem/skills/knowledge-wiki/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/knowledge-wiki/SKILL.md) |
+| `optimize` | Models and solves optimization: schedules, routes, budgets, mixes. Use for 'find the best schedule'. Few options: decision-matrix. | [`src/apothem/skills/optimize/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/optimize/SKILL.md) |
+| `paper-toolkit` | Paper tasks: notes, related work, reviewer questions, novelty, DOIs to BibTeX. Referee review: research-review. | [`src/apothem/skills/paper-toolkit/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/paper-toolkit/SKILL.md) |
 | `perspectives` | Argues a contested question from several viewpoints, then reconciles them. Use for 'argue both sides'. | [`src/apothem/skills/perspectives/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/perspectives/SKILL.md) |
-| `plan-suite` | Master Plan Suite template that the /plan stages read by path; holds master-template.md, the plan-suite specification. Not invoked directly and not listed; use the /plan commands. | [`src/apothem/skills/plan-suite/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/plan-suite/SKILL.md) |
-| `projectify` | Writes instructions and knowledge files for a chat-app Project or custom assistant. Use for 'projectify this'. | [`src/apothem/skills/projectify/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/projectify/SKILL.md) |
+| `plan-suite` | Master Plan Suite template that the /plan stages read by path; master-template.md indexes its linked parts. Not invoked directly and not listed; use the /plan commands. | [`src/apothem/skills/plan-suite/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/plan-suite/SKILL.md) |
 | `prompt-engineering` | Designs a prompt and tests it on edge and adversarial cases. Use for 'write a system prompt' or 'improve this prompt'. | [`src/apothem/skills/prompt-engineering/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/prompt-engineering/SKILL.md) |
 | `refactor-extract` | Extracts a function or file without changing behavior, then checks nothing regressed. Use for 'extract this function'. | [`src/apothem/skills/refactor-extract/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/refactor-extract/SKILL.md) |
-| `research-suite` | Research Suite template that the /research stages read by path: the ten rigor mandates and the thirteen-stage lifecycle. Not invoked directly and not listed; use the /research commands. | [`src/apothem/skills/research-suite/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/research-suite/SKILL.md) |
+| `research-suite` | Research Suite template that the /research stages read by path: the rigor mandates, the stage lifecycle and the discipline profile. Not invoked directly and not listed; use the /research commands. | [`src/apothem/skills/research-suite/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/research-suite/SKILL.md) |
 | `secret-rotation` | Use when a credential has leaked or been committed ('rotate a secret', 'a key leaked'): revokes it at the issuer first, issues a least-privilege replacement, moves config to env vars or a secret manager, checks no plaintext remains. Manual only. | [`src/apothem/skills/secret-rotation/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/secret-rotation/SKILL.md) |
-| `source-synthesis` | Combines given documents into one cited synthesis of consensus and disputes. Use for 'synthesize these sources'. | [`src/apothem/skills/source-synthesis/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/source-synthesis/SKILL.md) |
 | `surgical-guard` | Makes a minimal, anchored edit, then reviews only its diff. Use for 'edit surgically' or 'make a minimal diff'. | [`src/apothem/skills/surgical-guard/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/surgical-guard/SKILL.md) |
-| `teaching-pack` | Turns one paper or document into a teaching pack: curriculum, worked examples, quiz. Use for 'teach me this paper'. | [`src/apothem/skills/teaching-pack/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/teaching-pack/SKILL.md) |
+| `teaching-pack` | Turns one paper or any source into a teaching pack: curriculum, examples, quiz. Use for 'teach me this paper'. | [`src/apothem/skills/teaching-pack/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/teaching-pack/SKILL.md) |
 | `test-authoring` | Writes behavior-first tests for one unit: happy path, edges, failures. Use for 'write tests for this function'. | [`src/apothem/skills/test-authoring/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/test-authoring/SKILL.md) |
-| `ui-design` | Designs, redesigns or audits a UI to a quality floor. Use for 'design a landing page' or 'redesign this page'. Critique: design-critic. | [`src/apothem/skills/ui-design/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/ui-design/SKILL.md) |
+| `ui-design` | Designs, mocks up or audits a UI to a quality floor. Use for 'design a landing page' or 'redesign this page'. Critique: design-critic. | [`src/apothem/skills/ui-design/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/ui-design/SKILL.md) |
 | `vuln-triage` | Triages one named CVE or advisory: severity, reachability, fix route. Use for 'does this advisory affect us'. | [`src/apothem/skills/vuln-triage/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/vuln-triage/SKILL.md) |
-| `workflow` | Runs a non-trivial mission as independent parallel subagents under named return contracts, critiques every finding refute-by-default, and discloses any beyond-mission fixes. Manual only, as in 'fan out and verify'. | [`src/apothem/skills/workflow/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/workflow/SKILL.md) |
 
 {/* apothem:generated-reference:end */}

@@ -7,8 +7,6 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Write, Edit, Skill, Agent, TodoWrite]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 /apothem:research-experiment --suite-name typed-python --data-dir data --seed 7
 
 The observations were collected offline; their raw export is incoming/bug-rates.csv. Log and package them per the protocol.

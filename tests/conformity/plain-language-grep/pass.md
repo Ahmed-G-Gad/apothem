@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Apothem — Configuration Manager
 
 Apothem reads a single shared profile and writes the native configuration

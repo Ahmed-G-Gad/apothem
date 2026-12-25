@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Interaction and Motion
 
 Reference for the [`ui-design`](../SKILL.md) skill. All scopes; component scope loads this file on its own (see [surface classes](surface-classes.md)). It covers control states, forms, overlays, feedback, and motion. Rule ids and grades live in the [rule catalog](rule-catalog.md). A flag in this file that cites no id grades under the catch-all `mot-00.<section>`. Color values for states come from [color and surfaces](color-and-surfaces.md). State copy follows [copy and honesty](copy-and-honesty.md).

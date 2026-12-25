@@ -1,59 +1,38 @@
 ---
 title: "Audit review sequence"
-description: "The eleven-command audit sequence that checks Apothem before release."
+description: "The nine-command audit sequence that checks a project before release."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-The audit review sequence is the eleven-command quality-assurance sweep
-that checks a project before release. Each command audits one quality area and
-emits findings that must be fixed or explicitly dispositioned.
+Nine commands each check one side of a project and report what they find. None of them
+changes your code. `/audit` runs all nine, has independent reviewers check each finding, and
+writes one report without duplicates, ranked by severity. You can also run any one alone.
 
-Two canonical orchestrators drive these eleven dimensions. `/audit` runs them
-in parallel as a single report-only pass — it surfaces a deduplicated,
-severity-triaged findings report and never edits source. `/fortress` is the
-closed remediation loop (detect → verify → remediate → re-audit → gate) that
-hardens a project to a release-gated state. Each dimension also stays
-individually invocable.
-
-## The eleven audit areas
-
-| Command | Axis | Standard |
+| Command | Checks | Against |
 |---------|------|----------|
-| /code-review | Code quality | Per-file craft review |
-| /code-audit | Code corpus | Cross-file forensics |
-| /security-audit | Security | OWASP ASVS v4 + Top 10 |
-| /perf-audit | Performance | Core Web Vitals + USE method |
-| /architecture-review | Architecture | Design artifact conformance |
-| /ux-review | Dev experience | CLI ergonomics + onboarding |
-| /a11y-audit | Accessibility | WCAG 2.2 AA |
-| /docs-review | Documentation | Ten-dimension quality |
-| /dependency-audit | Dependencies | License + CVE + freshness |
-| /supply-chain-audit | Supply chain | SLSA + Sigstore + SBOM |
-| /threat-model-audit | Threat model | STRIDE + PASTA |
+| `/code-audit` | Code | Problems that span files; one file at a time with `--lens craft` |
+| `/security-audit` | Security | OWASP ASVS 5.0, OWASP Top 10 and CWE Top 25 |
+| `/architecture-review` | Architecture | The project's own design document |
+| `/ux-review` | Developer experience | Command-line ergonomics and onboarding |
+| `/a11y-audit` | Accessibility | WCAG 2.2 AA |
+| `/docs-review` | Documentation | The ten quality dimensions |
+| `/dependency-audit` | Dependencies | Licenses, known vulnerabilities and age |
+| `/supply-chain-audit` | Supply chain | SLSA, Sigstore and SBOM |
+| `/threat-model-audit` | Threat model | STRIDE and PASTA |
 
-## Release-readiness gates
+They are separate because one review tends to miss what falls between two areas. Before a
+release, fix each finding or write down why you accept it.
 
-The sequence contributes to the release-readiness gates:
+## Fix what they find
 
-- **Local gate:** Local conformity checks pass.
-- **GitHub gate** (pre-cutover): GitHub-side verification — CI workflows green on every
-  commit, every check.
-- **Audit gate:** Full review sequence complete — all eleven areas
-  audited, findings dispositioned, watch items documented.
+- `/elevate` runs the audits, fixes the findings, and runs them again. It asks before it
+  deletes anything.
+- `/elevate --scope security` does this for the security, dependency, supply-chain and
+  threat-model audits. It repeats until no high-severity finding is left, every medium one
+  is fixed or accepted with an owner, and `/release check` says READY. It stops after
+  `review.round_cap` rounds (default 3, or set `--max-passes N`) and lists what remains.
 
-## Remediation loop
+## Check that you can release
 
-The audit commands are report-only: they surface findings, never apply fixes.
-Remediation runs through `/fortress`, the closed loop that follows the
-iterate-until-green pattern — findings are triaged and verified, fixes are
-applied at each finding's owning surface, the audit is re-run, and the loop
-continues until the findings clear and the release gate passes. Whole-repo
-elevation to current best-practice runs through `/elevate`.
-
-## Why the sequence exists
-
-Software quality degrades across several dimensions at once. A single review
-can miss defects that sit between code quality, security, performance,
-architecture, accessibility, documentation, dependency posture, and supply
-chain posture. The audit sequence applies those lenses separately so the
-release gate sees the full risk profile.
+`/release check` runs the project's own linters, type checks and tests, looks at dependency
+and supply-chain risk, and compares the changelog, the version and the tags. It answers READY
+or BLOCKED, with a list of what blocks the release.

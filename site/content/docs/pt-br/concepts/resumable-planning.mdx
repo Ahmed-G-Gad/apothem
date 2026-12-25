@@ -1,104 +1,55 @@
 ---
 title: "Planejamento retomável"
-description: "Como o Apothem externaliza o estado de trabalho para um conjunto .apothem/plans/ local do projeto, de modo que o trabalho de longa duração sobreviva aos limites de sessão, conta e máquina."
+description: "Como o Apothem externaliza o estado do trabalho em uma suíte .apothem/plans/ local ao projeto, para que trabalhos longos sobrevivam a mudanças de sessão, conta e máquina."
 machineTranslated: true
-sourceHash: "2ba199d059369377"
+sourceHash: "5996ae3e638faff8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-A maior parte do trabalho de programação assistida vive e morre dentro de uma
-única conversa. Você fecha o chat, troca de máquina ou faz login em outra conta,
-e o fio do que estava fazendo se perde — a próxima sessão começa do zero, sem
-memória das decisões que você já tomou.
+Um trabalho longo dura mais que uma conversa: o contexto se enche, a sessão termina
+ou você troca de máquina. Uma suíte `/plan` mantém o estado do trabalho nos arquivos
+do seu projeto, para que uma nova sessão possa continuar a partir deles sem a
+conversa antiga.
 
-O Apothem inverte isso. Para o trabalho de longa duração e em várias etapas, ele
-externaliza seu **estado de trabalho completo** para um conjunto `.apothem/plans/`
-local do projeto — arquivos que ficam no seu repositório, não dentro do histórico
-de nenhum chat na nuvem. O estado é o artefato durável; a sessão é descartável.
+## Onde o estado fica
 
-## A ideia central
+Cada trabalho tem a própria pasta, `<project-root>/.apothem/plans/{suite}/`:
 
-Uma suíte de planejamento em `<project-root>/.apothem/plans/{suite}/` carrega duas coisas que
-tornam uma sessão substituível:
-
-- **Um contrato de retomada.** O `PROGRESS.md` registra a fase e o estado das
-  tarefas atuais, a ação seguinte precisa, as convenções vigentes, as decisões já
-  resolvidas e os arquivos exatos que a próxima sessão deve ler.
-- **Um protocolo de partida a frio.** Uma sessão nova lê esses arquivos em uma
-  ordem fixa e reconstrói o panorama completo antes de fazer qualquer trabalho —
-  sem precisar de histórico de conversa.
-
-Como esse estado está nos arquivos do seu projeto, uma sessão nova em **qualquer
-conta ou máquina** apontada para o mesmo projeto retoma o trabalho no lugar. Nada
-fica trancado dentro de uma única transcrição de chat. Essa é a propriedade que
-faz o trabalho estruturado, em larga escala e de vários dias — grandes corpora,
-migrações longas, grandes passagens de revisão — sobreviver a limites que de
-outro modo o encerrariam.
+| Arquivo | O que contém |
+|----------|-------|
+| `PROGRESS.md` | A fase e a tarefa atuais, a próxima ação, as convenções em vigor e os arquivos que a próxima sessão precisa ler |
+| `PLAN-NOTES.md` | As decisões já tomadas, para que não sejam perguntadas de novo |
+| `phases/NN-topic/` | As tarefas de uma fase e o relatório dela |
 
 ```mermaid
-%% verified: 2026-06-21 %%
-%% provenance: concepts/resumable-planning.mdx — CLAUDE.md "Operating Loop & Synthesis Posture" + the .apothem/plans/ resumption-contract / blind-bootstrap discipline %%
+%% verified: 2026-12-22 %%
+%% provenance: src/apothem/rules/context-management-protocol.md (what each file holds and the order a new session reads them) %%
 flowchart TD
-    accTitle: Externalização de estado do planejamento retomável do Apothem e retomada na partida a frio
-    accDescr: O estado de trabalho é externalizado para um conjunto .apothem/plans local do projeto, que qualquer sessão posterior em qualquer conta ou máquina lê para retomar o trabalho no lugar.
-    W["Trabalho de longa duração em uma sessão"] --> EX["Externalizar o estado<br/>para um conjunto .apothem/plans/ local do projeto"]
-    EX --> PR["PROGRESS.md<br/>contrato de retomada + ação seguinte"]
-    EX --> NT["PLAN-NOTES.md<br/>decisões resolvidas"]
-    EX --> PH["phases/NN-topic/<br/>trabalho e relatórios por fase"]
-    PR --> CS{A sessão termina<br/>ou se desloca}
+    accTitle: Apothem resumable-planning state externalization and cold-start resumption
+    accDescr: A session writes its state to three places in the plan folder. When the session ends or moves, a new session reads those files in a fixed order and continues the work.
+    W["Work in a session"] --> PR["PROGRESS.md<br/>status and next action"]
+    W --> NT["PLAN-NOTES.md<br/>decisions"]
+    W --> PH["phases/NN-topic/<br/>tasks and reports"]
+    PR --> CS{"Session ends<br/>or moves"}
     NT --> CS
     PH --> CS
-    CS -->|sessão nova · qualquer conta · qualquer máquina| BB["Protocolo de partida a frio<br/>ler o estado em ordem fixa"]
-    BB --> RE["Retomar o trabalho no lugar"]
+    CS -->|new session| BB["Read the files<br/>in a fixed order"]
+    BB --> RE["Continue the work"]
 ```
 
-## O que é, com precisão
+Uma nova sessão lê primeiro o `PROGRESS.md`, depois as decisões e a fase atual, e só
+então começa a trabalhar.
 
-Dito com exatidão para que a garantia fique clara:
+## Mudar para outra máquina ou conta
 
-- **É** estado externalizado para arquivos mais um protocolo de retomada a frio.
-  O trabalho é retomado porque o estado vive nos arquivos do seu projeto,
-  independente de qualquer sessão, conta ou máquina.
-- **Não é** um serviço automático de sincronização entre contas. O Apothem não
-  empurra por conta própria o estado dos seus planos entre contas — os arquivos
-  viajam do jeito que os arquivos do seu projeto já viajam (controle de versão,
-  um checkout compartilhado, um diretório sincronizado). O que o Apothem garante
-  é que, onde quer que os arquivos do projeto cheguem, uma sessão nova pode
-  retomar a partir deles.
+O Apothem não sincroniza nada por conta própria. A pasta do plano pode entrar em commits: adicione as
+[linhas do `.gitignore`](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+ao seu projeto, faça commit da pasta e push, e uma sessão em qualquer outro checkout, inclusive na nuvem,
+prossegue a partir dela. Sem git, copie você mesmo a pasta `.apothem/plans/` para lá.
 
-## Por que isso importa
+Tudo o que está em uma pasta `private/`, e os achados de uma auditoria de segurança, ficam na máquina
+que os gravou. Em um repositório público, todos podem ler o que você inclui em um commit, portanto
+confira antes.
 
-Quanto mais longo e maior o trabalho, mais uma única conversa se torna um
-fardo. Uma reforma de vários dias ou uma varredura por uma base de código grande
-sobreviverá a qualquer sessão: as janelas de contexto são compactadas, as sessões
-expiram, as máquinas mudam. Ao tratar os próprios arquivos do projeto como a
-fonte de verdade para o trabalho em andamento, o Apothem torna o trabalho
-resistente aos três limites: sessão, conta e máquina.
-
-## Onde o estado vive
-
-| Artefato | Local | Contém |
-|----------|----------|-------|
-| Suíte de planejamento | `<project-root>/.apothem/plans/{suite}/` | Uma unidade autônoma de trabalho em andamento |
-| Contrato de retomada | `<suite>/PROGRESS.md` | Estado de fase/tarefa, ação seguinte, convenções, manifesto de arquivos críticos |
-| Registro de decisões | `<suite>/PLAN-NOTES.md` | Decisões resolvidas, nunca perguntadas de novo |
-| Trabalho por fase | `<suite>/phases/NN-topic/` | As tarefas da fase e seu relatório |
-
-A árvore de planos é ignorada pelo controle de versão por meio do trecho canônico
-de `.gitignore` do Apothem, de modo que o estado dos planos permanece local por
-padrão. Para levar o trabalho em andamento entre máquinas ou contas de forma
-deliberada, mova o conjunto `.apothem/plans/` do mesmo jeito que move qualquer
-outro arquivo do projeto.
-
-## Relacionado
-
-- **[Níveis de seriedade](/docs/concepts/seriousness-tiers)** — como a governança
-  e a disciplina de externalização de estado escalam conforme o engajamento.
-- **[A canalização de comandos](/docs/pipeline)** — as etapas de `/plan` que criam
-  e fazem avançar uma suíte de planejamento.
-
-## Recommended Next Step
-
-**Leia [Níveis de seriedade](/docs/concepts/seriousness-tiers)** para ver como a
-disciplina de externalização escala de um experimento rápido até um esforço de
-vários dias que cruza limites.
+Próximos passos: o [fluxo de comandos](/docs/pipeline) lista as etapas do `/plan`
+que gravam e avançam uma suíte, e [Níveis de rigor](/docs/concepts/seriousness-tiers)
+diz quanto elas registram.

@@ -37,6 +37,11 @@
       "additionalProperties": true,
       "default": {}
     },
+    "agent": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Name of the agent the signal is about (the file stem under agents/). Absent for the main conversation. Each agent's lessons are written to its own lessons file."
+    },
     "captured": {
       "type": "string",
       "format": "date-time",

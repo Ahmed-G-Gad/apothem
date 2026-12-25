@@ -1,53 +1,59 @@
 ---
 title: "コンフォーミティゲート"
-description: "Apothem のコンフォーミティゲート — 出力されるすべてのアーティファクトが合格しなければならない、15 バーの事前出力ゲート（M1-M15）のうち機械的に判定される部分。"
+description: "Apothem のコンフォーミティゲートが確認する内容。プログラムで判定できる品質基準、すべてのバリデーター、strict 実行が失敗する条件。"
 machineTranslated: true
-sourceHash: "828b0fa782853525"
+sourceHash: "49df6b61d089c5b4"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## 15 のバー
+コンフォーミティゲートはバリデーターの集まりです。バリデーターは、Apothem の 15 の品質基準のうちプログラムで判定できる部分について、ファイルを確認する小さなプログラムです。このページでは、ゲートが何を確認し、どんな場合に失敗するかを説明します。コマンド、終了コード、フックの設定、制限、レポートの項目は[コンフォーミティゲートの実行](/docs/usage/conformity-gate)にあります。
 
-| バー | ID | マンデート | チェックの種類 | 不合格 → 対処 |
-|---|---|---|---|---|
-| 1 | M1 | ホストプロジェクト非依存 | 推論型 | ホストの規約に合わせて修正する |
-| 2 | M2 | 編集の規律（開示台帳） | 推論型 | 開示マーカーを追加する |
-| 3 | M3 | 10 の品質次元 | 機械型 + 推論型 | 不合格の次元について修正する |
-| 4 | M4 | 自己適用（検証ブロックが存在する） | 推論型 | 検証ブロックを記録する |
-| 5 | M5 | 権威の原則（捏造されたアイデンティティ / エンドポイント / シークレットがない） | 機械型 | 問い合わせに回す |
-| 6 | M6 | 専門知識の取り込み（表面化したギャップ） | 推論型 | ギャップを表面化させ、改良を引用する |
-| 7 | M7 | 選択肢の注釈（推奨マーカー + 決め手となる根拠） | 機械型 | 選択肢セットに注釈を付ける |
-| 8 | M8 | 確定性（規範的な文章でぼかし表現を使わない） | 機械型 | ぼかし表現を条件文に格上げする |
-| 9 | M9 | 視覚的レバレッジ（構造的な主題には図を付ける） | 機械型 + 推論型 | 図を作成または更新する |
-| 10 | M10 | 双方向バインディング（相互の後方ポインターが閉じている） | 機械型 | ハーフエッジを閉じる |
-| 11 | M11 | アジャイルスプリント（ゴール / バックログ / DoR / DoD / レビュー / レトロスペクティブ） | 推論型 | スプリントとして再構成する |
-| 12 | M12 | フェーズ報告と正規レイアウト | 機械型 + 推論型 | ロールアップを作成し、正規レイアウトに再配置する |
-| 13 | M13 | コードクラフト（lint / format / 型チェック、マジックナンバー、bare-except） | 機械型 | 言語ごとのコードクラフトのルールを適用する |
-| 14 | M14 | システム性（上流 / 下流 / ピア / 強制者を宣言する） | 機械型 + 推論型 | 宣言し、レジストリに索引付けする |
-| 15 | M15 | 本番対応（テスト + ドキュメント + CHANGELOG + 準拠したコミット + CI グリーン + semver の安定性） | 機械型 + 推論型 | 欠けている面を追加する |
+## 15 の品質基準
 
-ゲートが実行するのは、機械で判定できるバリデーターだけです。推論型のバーが求める推論による判断と、機械型 + 推論型の各バーの推論型の半分は、レビューで評価されます。
+M1 から M15 の各基準が求める内容は[成果物適合要件レジストリ](/docs/governance/outward-conformity-registry)にあります。基準を満たさない場合の対処と結果の記録方法は[ゲートレジストリ](/docs/governance/pre-emission-gate-registry)にあります。
 
-## 重大度の段階
+- **プログラムで確認:** M5、M7、M8、M10、M13。
+- **一部はプログラム、一部はレビューで確認:** M3、M9、M12、M14、M15。
+- **レビューのみで判定:** M1、M2、M4、M6、M11。
 
-ゲートには、クリティカル・重要・助言という重大度の段階も、2 件の検出事項というしきい値もありません。`--strict`（または `APOTHEM_CONFORMITY_STRICT=1`）を付けない場合、ゲートは検出事項を報告し、`0` で終了します。`--strict` を付けると、単一ファイルまたはフックのチェックは、いずれかのマッチャーが不合格のとき `2` で終了し、コーパス実行（`--all` または `--all-perwrite`）は、ブロッキングのバリデーターまたはマッチャーが不合格のとき `2` で終了します。助言的な検出事項は報告されるだけです。ファイルを 1 つも読み取らなかった、プロジェクトの外を指すインデックスのエントリーに出会った、または読み取れないファイルやサイズ上限を超えるテキストファイルに出会った `--all-perwrite` 実行は、`passed: false` を報告します。追跡対象ファイルの一覧を読み取れない場合（たとえば git の作業ツリーの外にあるフォルダーで）は `check_error` も付きます。そのため `--strict` を付けると、これも `2` で終了します。インストールされた Write/Edit フックは `--strict` を渡さないため、検出事項を報告し、書き込みは続行されます。ただし、そのフックの環境で `APOTHEM_CONFORMITY_STRICT=1` が設定されている場合は除きます。
+## 実行が失敗する条件
 
-`--all` および `--check` の実行では、完了できなかった standalone バリデーターも合格しません。10 分経っても実行中のものは停止され、自身の `git` コマンドが制限時間を超えて実行されたもの、または見つけたチェックアウトで失敗したものは、そのことを報告します。どちらの結果も `passed: false` と、理由を示す `check_error` を持つため、`--strict` を付けると、これも `2` で終了します。上限は[コンフォーミティゲートの実行](/docs/usage/conformity-gate)に一覧があります。
+ゲートは既定では助言のみです。指摘事項を報告して終了コード `0` で終了します。`--strict` を指定するか、環境変数で `APOTHEM_CONFORMITY_STRICT=1` を設定すると、実行が合格しない場合に終了コード `2` で終了します。
+
+| 実行 | 合格しない場合 |
+|---|---|
+| 1 つのファイル、またはフックの呼び出し（`--hook`） | 書き込みごとのバリデーターのいずれかに指摘事項がある。 |
+| 1 つのバリデーター（`--check <name>`） | そのバリデーターが失敗した（助言のバリデーターを除く）。 |
+| `--all-perwrite` | `binding-reciprocity-grep`、`completion-claim-grep`、`option-annotation-grep`、`unpinned-action-grep` のいずれかに指摘事項がある。ほかの書き込みごとのバリデーターは報告のみ。 |
+| `--all` | プロジェクトに適用される単独実行のバリデーターが失敗した（助言のバリデーターを除く）。[どれが適用されるか](/docs/usage/conformity-gate#check-a-project-other-than-apothem)はプロジェクトによって異なります。 |
+
+次の単独実行のバリデーターは助言のため、指摘事項は報告されるだけです。
+
+```text
+agents-md-coverage-grep
+docstring-sections-grep
+field-convention-grep
+freshness-token-grep
+gate-evidence-grep
+plan-next-step-consistency-grep
+reference-token-grep
+workspace-tree-grep
+```
+
+本来の作業ができなかったチェックは、助言かどうかにかかわらず合格しません。時間切れになったバリデーター、何かがあるはずの場所に確認対象がなかったバリデーター、リポジトリを読めなかったバリデーター、1 つもファイルを読まなかった、または読めないファイルがあった `--all-perwrite` 実行が該当します。例外は、クラッシュした書き込みごとのバリデーターで、これは合格とみなします。1 ファイルの JSON レポートでは `error` にエラーが入ります。`--all-perwrite` と通常の `--hook` 呼び出しはエラーを表示しません。重大度のレベルも、指摘事項の件数のしきい値もありません。
 
 ## バリデーター
 
-機械的に判定される部分は [`src/apothem/conformity/`](https://github.com/ahmed-g-gad/apothem/tree/main/src/apothem/conformity) にあり、[`src/apothem/conformity/gate.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/gate.py) によってオーケストレーションされます。
-各バリデーターは、次の 3 つの方法のいずれかで実行されます。
+コードは [`src/apothem/conformity/`](https://github.com/ahmed-g-gad/apothem/tree/main/src/apothem/conformity) にあり、[`gate.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/gate.py) が実行します。各バリデーターは、次の 3 つの方法のいずれかで実行されます。
 
-- **per-write**: 保留中のすべての書き込みに対して（`--hook`）、または `--all-perwrite` を指定した場合は追跡対象のすべてのファイルに対して実行されます。後者はプロジェクト内の通常のファイルだけを読み取り、スキップしたパス（リンク、名前付きパイプ、デバイス、プロジェクトの外を指すエントリー）を数えます。
-- **standalone**: `--all` でリポジトリ全体に対して、または `--check <name>` で 1 つずつ実行されます。
-- **change-set**: ステージされた差分に対して、ゲートを経由せず、チェックアウトのルートから `PYTHONPATH=src python -m apothem.conformity.semver_stability_grep --staged` として直接実行されます。
+- **per-write**（書き込みごと）: 1 つのファイル、保留中の各書き込み（`--hook`）、または追跡対象のすべてのファイル（`--all-perwrite`）を対象にします。
+- **standalone**（単独実行）: プロジェクト全体（`--all`）、または 1 つずつ（`--check <name>`）実行します。
+- **change-set**（変更セット）: ステージされた diff を対象に、ゲートではなく[専用のコマンド](/docs/usage/conformity-gate#check-a-staged-change)で実行します。
 
-以下の表は、バリデーターモジュールから生成されます。
+次の表はバリデーターのモジュールから生成しています。
 
 {/* apothem:generated-reference:start */}
 
-The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 change-set. The gate registers the per-write and standalone ones.
+The conformity package ships 57 validators: 21 per-write, 35 standalone and 1 change-set. The gate registers the per-write and standalone ones.
 
 | Validator | Runs | Rule anchor | What it checks |
 | --- | --- | --- | --- |
@@ -60,16 +66,18 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `binding-reciprocity-corpus-grep` | standalone | M10 bidirectional-binding §2 (↔ self-reciprocal) | Cross-file binding-reciprocity corpus walk — the ↔-symmetric half-edge check. |
 | `binding-reciprocity-grep` | per-write | M10 bidirectional-binding §Notation | Flag binding declarations using non-canonical arrow notation. |
 | `brand-mark-grep` | per-write | rules/plain-language.md (brand-mark display/identifier casing) | Flag brand-mark display/identifier form drift on brand-touched surfaces. |
+| `cited-path-grep` | standalone | rules/code-craft-markdown.md §6 Link Discipline | Flag a cited rule, command, agent or skill path or section that is absent. |
 | `commented-out-code-grep` | per-write | M13.1 why-not-what comments | Flag substantial commented-out code blocks left in source. |
 | `completion-claim-grep` | per-write | rules/session-closure.md (verifiable-close output honesty) | Flag unsupported completion / guarantee claims in cohort prose. |
 | `conventional-commit-grep` | standalone | CLAUDE.md Coding Conventions — Conventional Commits | Flag HEAD commit messages that drift from the Conventional-Commits grammar. |
 | `copilot-instructions-presence-grep` | per-write | — | GitHub Copilot surface presence check. |
 | `cross-platform-matrix-grep` | standalone | cross-platform OS x Python CI matrix | Verify CI declares a cross-platform OS x Python matrix. |
-| `determinism-grep` | standalone | rules/determinism.md | Prove every command and skill surface has a deterministic output shape. |
+| `determinism-grep` | standalone | rules/dynamism.md §4 | Prove every command and skill surface has a deterministic output shape. |
 | `diagram-staleness-grep` | per-write | M9 visual-leverage §Fidelity | Flag diagrams whose verification date is missing or stale. |
+| `docstring-sections-grep` | standalone | rules/code-craft-comments.md §2 (the documentation block) | Report public Python units whose docstring lacks the required sections. |
 | `dynamism-grep` | standalone | rules/dynamism.md (static-version embeds) | Flag static-string version embeds in dynamism-required surfaces. |
 | `editorconfig-presence-grep` | standalone | supply-chain SOTA-rigor §editorconfig | Verify a canonical .editorconfig is present at the project root. |
-| `file-header-grep` | per-write | — | Authorship-header presence and canonical-form check. |
+| `field-convention-grep` | standalone | rules/host-discovery.md (the project's convention first) | Report writing, style and format bans that state no default and no reason. |
 | `freshness-token-grep` | standalone | rules/freshness-facade.md | Flag freshness-narrative phrases on shipped public surfaces. |
 | `frontmatter-grep` | per-write | the per-class frontmatter JSON Schemas (src/apothem/schemas/) | Validate per-artifact-class YAML frontmatter against required-key sets. |
 | `frontmatter-value-grep` | standalone | per-class JSON Schema enum/pattern value constraints | Validate frontmatter VALUES against the per-class JSON Schema enum/pattern constraints. |
@@ -82,10 +90,10 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `magic-number-grep` | per-write | M13.10 magic numbers | Flag magic numbers in source code. |
 | `multi-surface-coherence-grep` | per-write | — | Shared-claim coherence across AI-conventions surfaces. |
 | `naming-grep` | standalone | CLAUDE.md Coding Conventions (kebab-case naming) | Validate filesystem paths against the canonical naming convention. |
-| `no-global-plans-grep` | standalone | CLAUDE.md Plans Discipline (no global plans) | Walk the git index for tracked plans paths; fail when found. |
+| `no-global-plans-grep` | standalone | CLAUDE.md Plans Discipline (no global plans) | Check the git index and the disk for misplaced plans and private state. |
 | `no-toplevel-docs-grep` | standalone | single-source-of-truth (docs live in site/, not root docs/) | Fail when a top-level ``docs/`` directory exists at the repository root. |
 | `oidc-trusted-publishing-grep` | standalone | OIDC trusted publishing | Verify release workflows use OIDC trusted publishing. |
-| `option-annotation-grep` | per-write | M7 option-annotation (H6 per-option bind) | Enforce the per-option Recommended label-to-body bind (H6). |
+| `option-annotation-grep` | per-write | rules/interactive-questions-detail.md §Option annotation (H6 per-option bind) | Enforce the per-option Recommended label-to-body bind (H6). |
 | `orphan-output-grep` | per-write | M12 canonical-layout + M14 systemicity | Flag artifacts emitted to non-canonical locations or without provenance. |
 | `permissions-minimum-scope-grep` | standalone | minimum-scope workflow permissions | Verify every GitHub Actions workflow declares a minimum-scope ``permissions:`` block. |
 | `plain-language-grep` | standalone | rules/plain-language.md — user-facing prose | Flag mechanistic / harness-internal vocabulary in user-facing prose. |
@@ -94,7 +102,7 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `plans-discipline-language-grep` | standalone | CLAUDE.md Plans Discipline (multi-surface language) | Verify the canonical Plans Discipline language reaches every required surface. |
 | `production-ready-pr-grep` | per-write | M15 production-ready §Same-change-set | Flag commits whose change-set lacks the production-ready four-class shape. |
 | `recommend-next-step-grep` | standalone | rules/recommend-next-step.md | Verify every command file carries a `## Recommended Next Step` block. |
-| `redundancy-grep` | standalone | rules/operational-mandates.md §CM-7 coherent-product non-redundancy | Flag substantively-duplicated paragraphs across the governed corpus. |
+| `redundancy-grep` | standalone | rules/operational-mandates.md §CM-4 one copy of everything | Flag substantively-duplicated paragraphs across the governed corpus. |
 | `reference-token-grep` | standalone | rules/own-voice-reimplementation.md | Flag leaked reference-platform branding tokens on authored surfaces. |
 | `registry-capability-consistency-grep` | standalone | rules/agent-capability-discipline.md — registry capability cells backed by evidence | Flag registry capability cells not backed by install / materializer / projection evidence. |
 | `secret-leak-grep` | per-write | M13.8 security + M15 production-ready | Block emission of artifacts containing hardcoded credentials. |
@@ -105,61 +113,25 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `unpinned-action-grep` | per-write | M15 production-ready §Supply-chain | Flag GitHub Actions workflows that pin actions to mutable refs. |
 | `user-confirm-grep` | per-write | M5 authority-inquiry §10 | Block emission of artifacts containing unresolved authority placeholders. |
 | `workflow-concurrency-grep` | standalone | workflow concurrency + per-job timeouts | Enforce concurrency + per-job timeout discipline on GitHub workflows. |
+| `workspace-tree-grep` | standalone | rules/canonical-layout.md §8 (sole structured workspace) | Check the whole ``.apothem/`` workspace tree against the canonical layout. |
 
 {/* apothem:generated-reference:end */}
 
-## ゲートの実行
+## スクリプトのパスとフラグを使う理由
 
-インストール済みのハーネスでは、ゲートは自動的に実行されます。Claude Code の
-`settings.json` がゲートを `PreToolUse` フックとして配線し、すべての Write/Edit の前に、
-`~/.claude/.apothem/support/conformity/gate.py` にあるマテリアライズされたコピーを呼び出します。
-ゲートがチェックするのは、フックのスコープ内の書き込みだけであり、スコープ外の書き込みは無言で合格します。
-そのスコープは、[コンフォーミティゲートの実行](/docs/usage/conformity-gate)に一覧があります。
+スクリプトでインストールした場合、ゲートは `~/.apothem/src/apothem/conformity/gate.py`（Windows では `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`）にあります。チェックアウトでは `src/apothem/conformity/gate.py` です。信頼できないファイルを確認するときは、`python -m apothem.conformity.gate` ではなく、必ずこのファイルを `-E -s` を付けて実行してください。
 
-ゲートは、以下の例のように、スクリプトのパスを指定して `-E -s` 付きで実行してください。`python -m apothem.conformity.gate` としては実行しないでください。
-チェックするプロジェクトには、ゲートのモジュールのいずれかと同じ名前のファイルが含まれている可能性があり、Python がそれを読み込んではなりません。
-`-m` は現在のフォルダーを Python のモジュール検索パスの先頭に置きます。スクリプトとして起動すると、代わりにスクリプト自身のフォルダーがそこに置かれます。
-それだけでは十分ではありません。`PYTHONPATH` 内の空のエントリーや相対パスのエントリーも、現在のフォルダーを指すからです。
-`-E` は Python に `PYTHONPATH` とその他の `PYTHON*` 変数を無視させ、`-s` はユーザーの site-packages を除外します。ゲートはどちらからも何も必要としません。
-これらのフラグがプロジェクトのファイルを締め出すのは、ゲート自身の Python コードからだけです。ゲートが実行する `git` については後述します。
-スクリプトによるインストールの後、スクリプトは `~/.apothem/src/apothem/conformity/gate.py` にあります（Windows では `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` で、`python3` の代わりに `python` で実行します）。チェックアウトでは `src/apothem/conformity/gate.py` です。
-ゲートは各 standalone バリデーターを独自のプロセスで起動し、そこでも `-E -s` を付け、現在のフォルダーを検索パスから外します。
-ゲートはデフォルトでは助言的です。検出事項を報告し、`0` で終了します。
-ブロッキングの検出事項があった場合に `2` で終了させるには、`--strict` を追加します。不明なバリデーター名を指定すると `3` で終了します。
+プロジェクトには、ゲートのモジュールと同じ名前のファイルがあるかもしれません。Python にそれを読み込ませてはいけません。
 
-`--all`、`--all-perwrite`、3 つの standalone バリデーター、および `--staged` の change-set チェックは、チェック対象のプロジェクトで `git` を実行します。
-それぞれは、`PATH` のフルパスのエントリーからのみ git を起動し、そのリポジトリの `.git/config` のうちプログラムを起動することが知られているすべての設定を無効にし、欠落したオブジェクトの取得をブロックします。そのため、他人から `.git` フォルダーごと受け取ったプロジェクトが、それらの設定を通じてプログラムを起動させることはできません。
-[コンフォーミティゲートの実行](/docs/usage/conformity-gate)には、それらの設定と、残る 2 つの制約が一覧されています。git は、リポジトリが任意の設定やファイルで指定するパス（`include.path`、`core.worktree`、`.git` ファイルの `gitdir:` 行など）を引き続き読み取れること、そして今後の git のリリースが新しい設定を追加しうることです。
+- `-m` は、現在のフォルダーを Python のモジュール検索パスの先頭に置きます。スクリプトとして起動すると、代わりにスクリプト自身のフォルダーが先頭になります。
+- `-E` は `PYTHONPATH`（空または相対のエントリーも現在のフォルダーを指します）と、ほかの `PYTHON*` 変数を無視します。
+- `-s` は、ユーザーの site-packages を除外します。
 
-```shell
-gate=~/.apothem/src/apothem/conformity/gate.py   # or src/apothem/conformity/gate.py
+ゲートは、各単独実行のバリデーターも同じ方法で起動します。
 
-# Every standalone validator across the repository:
-python3 -E -s "$gate" --all .
+これらのフラグが保護するのは Python だけです。`--all-perwrite` など一部のチェックは、プロジェクトで `git` も実行します。ゲートは、プロジェクトの `.git/config` の設定のうち、プログラムを起動することが知られているものを無効にします。詳しい内容と残る制限は[他人から受け取ったプロジェクトを確認する](/docs/usage/conformity-gate#check-a-project-that-came-from-someone-else)にあります。
 
-# The same sweep, failing on a blocking finding (the CI form):
-python3 -E -s "$gate" --all --strict .
+## 関連項目
 
-# Every per-write validator against every tracked file:
-python3 -E -s "$gate" --all-perwrite .
-
-# One validator by name (names come from --list):
-python3 -E -s "$gate" --check naming-grep .
-
-# List every registered validator as JSON:
-python3 -E -s "$gate" --list
-
-# Single-file dispatch (mimics the PreToolUse hook; add --json for the full report):
-echo '{"tool_input": {"file_path": "path/to/file", "content": "..."}}' \
-    | python3 -E -s "$gate" --hook
-```
-
-`python3 -E -s "$gate" --help` は使用方法の概要を表示します。
-完全な手順については、[コンフォーミティゲートの実行](/docs/usage/conformity-gate)を参照してください。
-
-## リファレンス
-
-- [事前出力ゲートレジストリ](/docs/governance/pre-emission-gate-registry) — 正規のバーの定義
-- [対外コンフォーミティレジストリ](/docs/governance/outward-conformity-registry) — M1-M15 の詳細なセマンティクス
-- [横断的マンデート](/docs/governance/cross-cutting-mandates) — マンデートの信頼できる情報源
-- [パフォーマンスの規律](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/performance-discipline.md) — クラスごとのランタイム予算
+- [横断的な必須事項](/docs/governance/cross-cutting-mandates): 品質基準の根拠となる必須事項
+- [Performance discipline](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/performance-discipline.md): 実行時間の上限

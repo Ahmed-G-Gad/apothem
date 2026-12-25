@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Draft critique template
 
 Detail for `critique` mode. It applies to any draft that makes a claim and offers support: a paper, a proposal, a report, a design note, a thesis chapter. It reads the draft, says what works, says what a careful outside reader would ask, and ranks the changes. It does not rewrite the draft.
@@ -14,11 +12,11 @@ Read the whole draft first. List what the input lacks: appendices, supplementary
 
 ## 1. What is strong
 
-Two to four items. Each names a place in the draft and says specifically why it works: a claim stated with its limits, a comparison that includes the strongest alternative, a table that lets the reader check the number. "Well written" with no place and no reason is not an item. If nothing is strong enough to list, write `none identified` and go on.
+Two to four items by default. Each names a place in the draft and says specifically why it works: a claim stated with its limits, a comparison that includes the strongest alternative, a table that lets the reader check the number. "Well written" with no place and no reason is not an item. If nothing is strong enough to list, write `none identified` and go on.
 
-## 2. Five questions a reviewer would ask
+## 2. Questions a reviewer would ask
 
-Five slots, filled with questions specific to this draft.
+One question per slot, specific to this draft, up to the `research.author_question_cap` setting (default 5). With a lower cap, keep the slots whose answers would change a reader's belief most; with a higher one, add questions the draft raises beyond the slots.
 
 | Slot | Empirical draft | Non-empirical draft |
 |------|-----------------|---------------------|
@@ -34,18 +32,18 @@ Each question is written as the reviewer would put it, then followed by three sh
 - **What an answer takes:** a sentence, a number, a control, an added citation, or a new experiment.
 - **Weight:** `substantive` (a reader would doubt the claim without an answer) or `minor` (a reader would be satisfied by a clarification).
 
-Do not invent a weakness to make a slot `substantive`. When the draft is sound on a slot, write the best remaining question and tag it `minor`. When all five come out minor, say at the top of the section that the draft holds up on these questions.
+Do not invent a weakness to make a slot `substantive`. When the draft is sound on a slot, write the best remaining question and tag it `minor`. When all of them come out minor, say at the top of the section that the draft holds up on these questions.
 
-## 3. The three changes that matter most
+## 3. The changes that matter most
 
-Ranked by how much each would change a reader's belief in, or ability to use, the draft. Each change has:
+At most the `research.critique_changes` setting (default 3), ranked by how much each would change a reader's belief in, or ability to use, the draft. Each change has:
 
 - **Where:** section, paragraph, or table.
 - **Change:** one or two sentences saying what to do, as an instruction, not a rewrite.
 - **Why it ranks here:** the question or strength it relates to.
 - **Effort:** small (wording), medium (new analysis or section), large (new data or experiment).
 
-Fewer than three is allowed when fewer matter; say that and stop. Do not pad the list to reach three.
+List fewer when fewer matter; say that and stop. Do not pad the list to reach the cap.
 
 ## Criteria table (only when criteria text is supplied)
 
@@ -58,7 +56,7 @@ When the user supplies the review criteria for a proposal or another non-paper d
 - **The weakness that remains:** what a reader applying that criterion would still doubt; `none identified` when nothing remains.
 - **Proposed revision:** an instruction, not a rewrite.
 
-Assign no weight to a criterion and no score to the draft, and make no claim about the chance of funding or acceptance. The table sits beside the three changes; it does not replace them.
+Assign no weight to a criterion and no score to the draft, and make no claim about the chance of funding or acceptance. The table sits beside the ranked changes; it does not replace them.
 
 ## 4. What was not judged
 

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """CLI-surface smoke tests.
 
 Covers the published-CLI verification floor:
@@ -14,14 +12,21 @@ Covers the published-CLI verification floor:
 from __future__ import annotations
 
 import json
+import os
+import shlex
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import click
 import pytest
 import yaml
 from click.testing import CliRunner
+from rich.text import Text
 
 from apothem.cli import main
+from apothem.cli._cmd_status import _status_line
+from apothem.cli._cmd_verify import _repair_step
+from apothem.cli._helpers import _run_step
 
 
 def _write_valid_profile(path) -> None:
@@ -94,17 +99,186 @@ def test_uninstalling_alias_hidden_from_top_level_help(runner: CliRunner) -> Non
 
 def test_installing_help_has_alias_note(runner: CliRunner) -> None:
     result = runner.invoke(main, ["Installing", "--help"])
-    assert "Alias for install" in result.output
+    assert "Same as install." in result.output
 
 
 def test_updating_help_has_alias_note(runner: CliRunner) -> None:
     result = runner.invoke(main, ["Updating", "--help"])
-    assert "Alias for update" in result.output
+    assert "Same as update." in result.output
 
 
 def test_uninstalling_help_has_alias_note(runner: CliRunner) -> None:
     result = runner.invoke(main, ["Uninstalling", "--help"])
-    assert "Alias for uninstall" in result.output
+    assert "Same as uninstall." in result.output
+
+
+def test_top_level_help_shows_whole_summaries(runner: CliRunner) -> None:
+    """No command summary is cut off in the 80-column command list."""
+    result = runner.invoke(main, ["--help"], terminal_width=80)
+    commands = result.output.partition("Commands:")[2]
+    assert "install" in commands
+    assert "..." not in commands
+
+
+def _parsed_command(text: str) -> tuple[str, dict[str, object]]:
+    """Return the command *text* ends with and the options the CLI reads from it.
+
+    The CLI's own parser reads the words, so a missing or unknown option fails.
+    """
+    words = shlex.split(text.rpartition("run: ")[2])
+    assert words[0] == "apothem"
+    command = main.get_command(click.Context(main), words[1])
+    assert command is not None
+    return words[1], command.make_context(words[1], words[2:]).params
+
+
+@pytest.mark.parametrize(
+    ("installed", "verified", "drift", "expected"),
+    [
+        (False, False, "absent", "not installed"),
+        (True, True, "in-sync", "installed, verified, "),
+        (
+            True,
+            True,
+            "drift",
+            "; to apply the profile, run: apothem update --harness codex",
+        ),
+        (
+            True,
+            False,
+            "drift",
+            "; for the cause, run: apothem verify --harness codex",
+        ),
+    ],
+)
+def test_status_line_says_the_state_and_the_next_step(
+    installed: bool, verified: bool, drift: str, expected: str
+) -> None:
+    assert expected in _status_line("codex", installed, verified, drift)
+
+
+@pytest.mark.parametrize("verified", [True, False])
+@pytest.mark.parametrize("harness", ["codex", "windsurf"])
+def test_status_line_prints_a_command_the_cli_accepts(
+    tmp_path: Path, harness: str, verified: bool
+) -> None:
+    """The command names the harness, its project folder and the given profile."""
+    project = tmp_path / "my app" if harness == "windsurf" else None
+    profile = tmp_path / "my profile.yaml"
+    line = _status_line(
+        harness, True, verified, "drift", project=project, profile=profile
+    )
+    name, options = _parsed_command(Text.from_markup(line).plain)
+    assert name == ("update" if verified else "verify")
+    assert options["harness"] == harness
+    assert options["project"] == (str(project) if project else None)
+    # Verify looks for damage, so it needs no profile.
+    assert options["profile"] == (str(profile) if verified else None)
+
+
+@pytest.mark.parametrize(
+    ("installed", "notes", "expected"),
+    [
+        (False, [], "; it is not installed"),
+        (True, [], "; to repair it, run: apothem update --harness codex"),
+        (True, ["a note with the steps"], ""),
+    ],
+)
+def test_verify_names_a_repair_only_for_an_installed_harness(
+    installed: bool, notes: list[str], expected: str
+) -> None:
+    step = _repair_step("codex", None, None, installed=installed, notes=notes)
+    assert step == expected
+
+
+@pytest.mark.parametrize("drifted", [True, False])
+@pytest.mark.parametrize("harness", ["codex", "windsurf"])
+def test_verify_prints_a_repair_the_cli_accepts(
+    tmp_path: Path, harness: str, drifted: bool
+) -> None:
+    project = tmp_path / "my app" if harness == "windsurf" else None
+    profile = tmp_path / "my profile.yaml"
+    step = _repair_step(
+        harness, project, profile, installed=True, notes=[], drifted=drifted
+    )
+    assert ("to apply the profile" in step) is drifted
+    name, options = _parsed_command(step)
+    assert name == "update"
+    assert options["harness"] == harness
+    assert options["project"] == (str(project) if project else None)
+    assert options["profile"] == str(profile)
+
+
+def test_a_folder_the_quotes_cannot_carry_is_named_in_words(tmp_path: Path) -> None:
+    folder = tmp_path / ("a$b" if os.name == "nt" else "a'b")
+    step = _run_step("to repair it", "update", harness="windsurf", project=folder)
+    command, _, words = step.partition(" with ")
+    assert command == "; to repair it, run apothem update --harness windsurf"
+    assert words == f"--project set to {folder}"
+
+
+def test_a_drifted_verify_line_ends_with_the_update_to_run(
+    runner: CliRunner, mock_adapter: MagicMock, tmp_path: Path
+) -> None:
+    """Project scope and ``--profile`` both reach the printed command."""
+    profile = tmp_path / "my profile.yaml"
+    _write_valid_profile(profile)
+    project = tmp_path / "my app"
+    project.mkdir()
+    with (
+        patch("apothem.cli._load_adapter_for_entry", return_value=mock_adapter),
+        patch("apothem.cli._cmd_verify._drift_state", return_value="drift"),
+    ):
+        result = runner.invoke(
+            main,
+            [
+                "verify",
+                "--harness",
+                "windsurf",
+                "--project",
+                str(project),
+                "--profile",
+                str(profile),
+                "--no-color",
+            ],
+        )
+    line = next(row for row in result.output.splitlines() if "drifted" in row)
+    name, options = _parsed_command(line)
+    assert name == "update"
+    assert options["harness"] == "windsurf"
+    assert options["project"] == str(project.resolve())
+    assert options["profile"] == str(profile.resolve())
+
+
+@pytest.mark.parametrize(
+    ("args", "fails_on_load"),
+    [
+        (["status"], True),
+        (["status"], False),
+        (["verify", "--harness", "windsurf"], False),
+    ],
+)
+def test_a_failed_check_names_doctor_with_the_project(
+    runner: CliRunner,
+    mock_adapter: MagicMock,
+    tmp_path: Path,
+    args: list[str],
+    fails_on_load: bool,
+) -> None:
+    fault = OSError("disk [gone]")
+    mock_adapter.is_installed.side_effect = fault
+    with patch(
+        "apothem.cli._load_adapter_for_entry",
+        return_value=mock_adapter,
+        side_effect=fault if fails_on_load else None,
+    ):
+        result = runner.invoke(main, [*args, "--project", str(tmp_path), "--no-color"])
+    lines = [row for row in result.output.splitlines() if "disk [gone]" in row]
+    assert lines
+    for line in lines:
+        name, options = _parsed_command(line)
+        assert name == "doctor"
+        assert options["project"] == str(tmp_path.resolve())
 
 
 def test_install_dry_run(runner: CliRunner, mock_adapter: MagicMock) -> None:
@@ -169,7 +343,7 @@ def test_install_invalid_profile_fails_before_adapter_write(
         )
 
     assert result.exit_code != 0
-    assert "Apothem validation failed." in result.output
+    assert "The profile is not valid." in result.output
     assert "Files written: none." in result.output
     mock_adapter.install.assert_not_called()
     assert not mock_adapter.output_path.exists()
@@ -208,11 +382,12 @@ def test_install_all_applies_profile_exclusions(
         "identity:\n"
         "  name: Example User\n"
         "exclude_harnesses:\n"
-        "  - cursor\n"
+        "  - grok-build\n"
         "  - gemini-cli\n"
         "  - github-copilot\n"
         "  - windsurf\n"
         "  - kimi-code\n"
+        "  - muse-code\n"
         "  - codebuddy\n"
         "  - kiro\n"
         "  - trae\n"
@@ -238,7 +413,7 @@ def test_install_all_applies_profile_exclusions(
     data = json.loads(result.output)
     assert data["status"] == "success"
     assert data["harness"] == "all"
-    assert mock_adapter.install.call_count == 7
+    assert mock_adapter.install.call_count == 9
 
 
 def test_verify_all_applies_profile_exclusions(
@@ -254,11 +429,12 @@ def test_verify_all_applies_profile_exclusions(
         "identity:\n"
         "  name: Example User\n"
         "exclude_harnesses:\n"
-        "  - cursor\n"
+        "  - grok-build\n"
         "  - gemini-cli\n"
         "  - github-copilot\n"
         "  - windsurf\n"
         "  - kimi-code\n"
+        "  - muse-code\n"
         "  - codebuddy\n"
         "  - kiro\n"
         "  - trae\n"
@@ -273,9 +449,9 @@ def test_verify_all_applies_profile_exclusions(
         )
     data = json.loads(result.output.strip())
     names = {row["harness"] for row in data["results"]}
-    assert "cursor" not in names
+    assert "grok-build" not in names
     assert "claude-code" in names
-    assert len(names) == 7
+    assert len(names) == 9
 
 
 def test_install_all_requires_project_when_project_harnesses_selected(

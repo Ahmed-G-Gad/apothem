@@ -1,12 +1,9 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-06-15 %%
-%% provenance: commands/research-spec.md §Workflow %%
-%% cross-reference: rules/interactive-questions.md (canonical channel) %%
+%% cross-reference: rules/interactive-questions.md (channel) %%
 flowchart TD
     Start[/research-spec invoked/] --> Quick{--quick flag set?}
     Quick -->|yes| Brief[Resolve project root · write lightweight brief · exit]
@@ -28,7 +25,7 @@ flowchart TD
     Open -->|yes| AskOpen[structured inquiry: surface each unresolved boundary or threshold]
     AskOpen --> P5
     Open -->|no| Gate{Fifteen-bar pre-emission gate PASS?}
-    Gate -->|no| Revise[Revise the failing bar · re-run the gate]
+    Gate -->|no| Revise[Revise the failing bar · recheck it and any bar touched]
     Revise --> Gate
     Gate -->|yes| Emit[Promote to _spec/research-spec.md · emit Handoff Manifest]
 ```

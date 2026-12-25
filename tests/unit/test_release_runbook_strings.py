@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The release-cycle runbook's expected outputs match what the tools print.
 
 The runbook told the maintainer to expect ``apothem X.Y.Z`` from

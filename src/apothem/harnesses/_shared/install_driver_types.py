@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared dataclasses, type aliases, constants, and leaf helpers for the install driver."""
 
 from __future__ import annotations
@@ -14,6 +12,7 @@ from pathlib import Path
 from typing import Any, Final, Literal
 
 import apothem
+from apothem.lib.harness_builtin_names import reserved_names
 from apothem.lib.install_ledger import OwnedEntry
 from apothem.lib.propagation import HarnessRules, InstallEntry
 
@@ -62,7 +61,7 @@ _INSTALL_ENTRY_MODES: tuple[str, ...] = (
     "codebuddy_agents",
     "trae_agents",
     "copilot_agents",
-    "cursor_agents",
+    "grok_build_agents",
     "kimi_agents",
     "devin_agents",
     "kiro_agents",
@@ -73,6 +72,20 @@ _INSTALL_ENTRY_MODES: tuple[str, ...] = (
 #: is renamed into place. A hidden name with no ``SKILL.md`` inside: no tool
 #: reads it as a skill, and the next write of the same skill replaces it.
 STAGING_SUFFIX: Final[str] = ".apothem-staging"
+
+#: Result ``detail`` key for a line the operator needs on a normal run (the
+#: Claude Code plugin turning on at the next start, say). The CLI prints it as
+#: a ``Note:`` in plain output; the result keeps its normal outcome, so it is
+#: not one of the run's warnings.
+NOTICE: Final[str] = "notice"
+
+#: Result ``detail`` key (value ``"1"``) that marks an adapter's warning as an
+#: advisory: the install is complete, but the operator may need to act (a file
+#: the tool reads in place of the Apothem one, say). The CLI reports it as the
+#: install advisories are reported: a ``Note:`` line in plain output, with or
+#: without --verbose, and an ``outcome: "advisory"`` entry in the JSON
+#: ``warnings``.
+ADVISORY: Final[str] = "advisory"
 
 #: Plain-language verb phrase for each operation kind. Preview surfaces (the
 #: ``diff`` command, any future dry-run preview) render these instead of the
@@ -101,13 +114,13 @@ OPERATION_LABELS: Final[dict[str, str]] = {
     "codebuddy_agents": "Install agents",
     "trae_agents": "Install agents",
     "copilot_agents": "Install agents",
-    "cursor_agents": "Install agents",
+    "grok_build_agents": "Install agents",
     "kimi_agents": "Install agents",
     "devin_agents": "Install agents",
     "kiro_agents": "Install agents",
     "native_hooks": "Register hooks",
     "sweep_stale": "Prune stale files",
-    "capability_projection": "Project capability",
+    "capability_projection": "Not supported",
     "data_surface": "Write data file",
     "surgical_uninstall": "Remove file",
     "remove_existing": "Replace existing target",
@@ -115,6 +128,10 @@ OPERATION_LABELS: Final[dict[str, str]] = {
     "remove_created": "Remove created file",
     "remove_directory": "Remove empty directory",
     "remove_data_home": "Remove data directory",
+    "claude_plugin": "Install Claude Code plugin",
+    "retire_builtin_name": "Remove earlier copy",
+    "retire_entry": "Remove earlier copy",
+    "retire_unshipped_name": "Remove earlier copy",
 }
 
 
@@ -124,6 +141,9 @@ def operation_label(operation: str) -> str:
     Falls back to a humanized form of the raw identifier (``snake_case`` to
     sentence case) for any kind absent from :data:`OPERATION_LABELS`, so a
     newly-added operation never surfaces its internal token to an operator.
+
+    Returns:
+        The phrase, capitalized.
     """
     label = OPERATION_LABELS.get(operation)
     if label is not None:
@@ -148,6 +168,9 @@ def preview_status(operation: str, outcome: str, *, dry_run: bool) -> str:
 
     Outside a dry run the raw outcome is already coherent (``created`` /
     ``updated`` / ``unchanged`` / ``error``) and is returned unchanged.
+
+    Returns:
+        The status words.
     """
     if not dry_run:
         return outcome
@@ -164,7 +187,7 @@ def preview_status(operation: str, outcome: str, *, dry_run: bool) -> str:
 
 # Ownership classes whose write targets are refused outright: a manifest
 # entry pointing at a vendor-managed or append-only-record path is a defect,
-# not a gated operation (model §5.F hard refusal).
+# not an operation the operator can authorize.
 _REFUSED_OWNERSHIP_CLASSES: frozenset[str] = frozenset({"vendor-reserved", "immutable"})
 
 
@@ -175,7 +198,7 @@ class AuthorizationRequest:
     Passed to an :data:`AuthorizeFn` before the propagation driver overwrites
     bytes in an operator-owned target. The ``diff`` is the unified diff the
     operator reviews; returning ``False`` skips the write and leaves the
-    operator's file untouched (model §5 destructive-authorization gate).
+    operator's file untouched.
     """
 
     harness: str
@@ -188,7 +211,7 @@ class AuthorizationRequest:
 # An operator-supplied authorization gate. Returns ``True`` to proceed with
 # the backed-up overwrite, ``False`` to skip it. ``None`` (no callback) is the
 # non-interactive default: proceed with a backup, never silently lose operator
-# content without one (model §6 item 4).
+# content without one.
 AuthorizeFn = Callable[[AuthorizationRequest], bool]
 
 
@@ -214,7 +237,12 @@ class MaterializationResult:
         return self.outcome in {"created", "updated"}
 
     def to_dict(self) -> dict[str, object]:
-        """Return a JSON-serializable representation."""
+        """Return a JSON-serializable representation.
+
+        Returns:
+            The four required fields, then ``source``, ``backup_path`` and ``detail``
+            when they hold something.
+        """
         payload: dict[str, object] = {
             "outcome": self.outcome,
             "operation": self.operation,
@@ -298,13 +326,15 @@ class MaterializationRun:
 
 
 class MaterializationError(ValueError):
-    """Raised when validation prevents a write pass from starting."""
+    """Raised when validation or a failed write stops a pass."""
 
     def __init__(self, message: str, run: MaterializationRun) -> None:
         """Attach the aborted run to the raised validation failure.
 
         Pre-conditions: ``run`` is the :class:`MaterializationRun` assembled up
-        to the point validation rejected the pass — no file has been written.
+        to the point the pass stopped. When validation rejected it, no file has
+        been written. When a write failed, the install undoes what it wrote and
+        then leaves in ``run`` only the writes still on disk.
         Post-conditions: ``message`` reaches ``ValueError`` for the traceback,
         and ``run`` stays reachable so a caller can report exactly which
         planned writes were abandoned instead of only that something failed.
@@ -314,7 +344,11 @@ class MaterializationError(ValueError):
 
 
 def resolve_source(source: str) -> Path:
-    """Resolve a manifest source-path (package-relative) to an on-disk path."""
+    """Resolve a manifest source-path (package-relative) to an on-disk path.
+
+    Returns:
+        The path, which is not checked to exist.
+    """
     from apothem.harnesses._shared import install_driver
 
     return install_driver.APOTHEM_SRC / source.rstrip("/")
@@ -390,6 +424,9 @@ def backup_session() -> Iterator[str]:
     second writes a set per second, and on a slow disk the retention pass at
     its end could delete that operation's own earliest backups. A nested
     session keeps the outer session's slug. Also usable as a decorator.
+
+    Returns:
+        A context manager that yields the timestamp in use.
     """
     pinned = _SESSION_SLUG.get()
     if pinned is not None:
@@ -400,6 +437,45 @@ def backup_session() -> Iterator[str]:
         yield _SESSION_SLUG.get() or ""
     finally:
         _SESSION_SLUG.reset(token)
+
+
+#: What the running install pass has written, see :func:`recording_writes`.
+_PASS_WRITES: ContextVar[list[MaterializationResult] | None] = ContextVar(
+    "apothem_pass_writes", default=None
+)
+
+
+@contextmanager
+def recording_writes() -> Iterator[list[MaterializationResult]]:
+    """Collect every write made inside, as it happens.
+
+    A step returns its results only when it ends. When it raises partway, or
+    returns an error for a folder it had already emptied, this list is what
+    shows the writes to undo.
+
+    Returns:
+        A context manager that yields the list, oldest write first.
+    """
+    writes: list[MaterializationResult] = []
+    token = _PASS_WRITES.set(writes)
+    try:
+        yield writes
+    finally:
+        _PASS_WRITES.reset(token)
+
+
+def note_write(target: Path, *, backup: Path | None = None) -> None:
+    """Record a change to *target* for :func:`recording_writes`, if it is active.
+
+    With *backup*, *target* existed and *backup* holds a full copy of it.
+    Without, *target* was absent and the caller creates it.
+    """
+    writes = _PASS_WRITES.get()
+    if writes is not None:
+        outcome: MaterializationOutcome = "created" if backup is None else "updated"
+        writes.append(
+            _result(outcome, "install_write", target, "wrote", backup_path=backup)
+        )
 
 
 def _is_excluded_path(path: Path, exclude: list[str]) -> bool:
@@ -419,8 +495,11 @@ def skills_sharing_command_target(
     name to the skill
     (https://code.claude.com/docs/en/skills.md#resolve-skills-that-share-a-name,
     retrieved 2026-10-03); the plugin ships both and so loads the skill, and
-    the engine install then carries the same body. A skill the manifest
+    the CLI install then carries the same body. A skill the manifest
     filters out of the tree does not shadow its command.
+
+    Returns:
+        The skill names; empty for an entry of another mode or when no name is shared.
     """
     if entry.mode != "command_skills":
         return frozenset()
@@ -441,6 +520,48 @@ def skills_sharing_command_target(
             and not _is_excluded_path(child, rules.exclude)
         )
     return frozenset(names)
+
+
+def names_left_out(
+    entry: InstallEntry, rules: HarnessRules, harness_name: str
+) -> frozenset[str]:
+    """Return the command or skill names *entry* does not write for *harness_name*.
+
+    Two kinds: a command whose name a skill in the same folder takes (see
+    :func:`skills_sharing_command_target`), and a name the harness uses for
+    one of its own commands or skills (see
+    :func:`apothem.lib.harness_builtin_names.reserved_names`), so the
+    harness's own feature stays reachable under its name.
+    """
+    return skills_sharing_command_target(entry, rules) | reserved_names(
+        harness_name, entry
+    )
+
+
+def entry_exclude(
+    entry: InstallEntry, rules: HarnessRules, harness_name: str
+) -> list[str]:
+    """Return the basename globs a copy of *entry*'s source leaves out.
+
+    The manifest's ``exclude`` globs, plus each name *harness_name* uses for
+    its own commands or skills when *entry* writes skill folders. A name is
+    added as a pattern that matches only itself (see :func:`literal_glob`):
+    the Gemini CLI built-in ``?``, taken as a glob, would leave out every
+    one-character name.
+    """
+    return [
+        *rules.exclude,
+        *(literal_glob(name) for name in sorted(reserved_names(harness_name, entry))),
+    ]
+
+
+def literal_glob(name: str) -> str:
+    """Return an :mod:`fnmatch` pattern that matches *name* and nothing else.
+
+    Each pattern character (``*``, ``?``, ``[``) is put in a one-character
+    class, the escape :mod:`fnmatch` documents for a literal match.
+    """
+    return "".join(f"[{char}]" if char in "*?[" else char for char in name)
 
 
 # Sentinel marking a key that the Apothem-removal recursion has emptied out

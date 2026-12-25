@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The POSIX installers never take code from the folder they run in.
 
 Two classes of fault are covered, each on ``scripts/installer/install.sh``
@@ -111,7 +109,6 @@ find_real_python() {{ touch '{marker}'; return 1; }}
 
 # A Python module that records that it ran.
 _MARKER_MODULE = """\
-# SPDX-License-Identifier: MIT
 from pathlib import Path
 Path({marker!r}).write_text("ran", encoding="utf-8")
 """
@@ -119,7 +116,6 @@ Path({marker!r}).write_text("ran", encoding="utf-8")
 # The fake engine: records sys.argv and the working directory. It imports
 # click and json, two of the names the current folder plants.
 _FAKE_ENGINE = """\
-# SPDX-License-Identifier: MIT
 import json
 import os
 import sys
@@ -222,12 +218,15 @@ def _env(
 
 
 def _engine_calls(tmp_path: Path) -> list[dict[str, object]]:
+    """Each engine run, without the ``harnesses detect`` tool check the
+    installer makes before an install."""
     record = tmp_path / "engine-record.jsonl"
     if not record.exists():
         return []
-    return [
+    calls = [
         json.loads(line) for line in record.read_text(encoding="utf-8").splitlines()
     ]
+    return [call for call in calls if call["argv"][:2] != ["harnesses", "detect"]]
 
 
 def _run(
@@ -1113,7 +1112,6 @@ _FAKE_CYGPATH = "#!/bin/sh\nfor last; do :; done\nprintf 'C:%s\\n' \"$last\"\n"
 
 # A fake engine that records the arguments and its sys.path.
 _PATH_ENGINE = """\
-# SPDX-License-Identifier: MIT
 import json
 import os
 import sys

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # CodeQL static-analysis (SAST) workflow. Runs GitHub's CodeQL query packs over
 # the Python source and the Actions workflows and uploads results to the Security tab.
 #
@@ -69,7 +67,7 @@ jobs:
 
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
 
@@ -80,7 +78,7 @@ jobs:
           fetch-depth: 0  # CodeQL incremental analysis benefits from history.
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea  # v4.39.4
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
         with:
           languages: ${{ matrix.language }}
           # Query suite (security-extended) and path scoping (vendored trees
@@ -94,9 +92,9 @@ jobs:
         # Python is non-compiled; Actions is YAML — Autobuild is a no-op for
         # both, but invoking it keeps the workflow shape canonical and
         # forward-compatible if a compiled component is later introduced.
-        uses: github/codeql-action/autobuild@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea  # v4.39.4
+        uses: github/codeql-action/autobuild@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
 
       - name: Perform analysis
-        uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea  # v4.39.4
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
         with:
           category: /language:${{ matrix.language }}

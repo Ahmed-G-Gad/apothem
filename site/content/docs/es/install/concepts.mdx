@@ -1,68 +1,47 @@
 ---
 title: "Conceptos"
-description: "Glosario que define los perfiles compartidos, los adaptadores de entorno, las reglas, los hooks, las puertas de conformidad, las skills y los trabajadores delegados en Apothem."
+description: "Glosario que define los perfiles compartidos, los adaptadores de harness, las reglas, los hooks, los controles de conformidad, las skills y los ayudantes en Apothem."
 machineTranslated: true
-sourceHash: "193a5b7bebde1a9c"
+sourceHash: "d4b1e5246f5b8eb2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Una referencia rápida de los términos que encontrarás a lo largo de la documentación de Apothem.
+Escribes un solo **perfil compartido**. Para cada **harness** (una herramienta de asistente
+de programación, como Claude Code), un **adaptador** convierte el perfil y los archivos que
+incluye Apothem en la configuración propia de esa herramienta. El
+[glosario](/docs/glossary) cubre los demás términos.
 
-## Perfil compartido
+## Las piezas con las que trabajas
 
-Un archivo YAML validado por esquema en `~/.config/apothem/profile.yaml` (sustitúyelo con `--profile PATH`).
-Es la única fuente de verdad de tu identidad, preferencias y configuración; cada adaptador
-de entorno lo lee durante la instalación y deriva de él la configuración nativa de ese entorno.
+| Término | Qué es |
+| --- | --- |
+| Perfil compartido | Un archivo YAML en `~/.config/apothem/profile.yaml` (o `--profile PATH`) con tu identidad, preferencias, reglas y ajustes de herramientas. Consulta [Editar el perfil](/docs/how-to/editing-the-profile). |
+| Adaptador de harness | La parte de Apothem que escribe los archivos de una herramienta. Hay [veinte](/docs/harnesses). |
+| Ámbito de usuario, ámbito de proyecto | Un harness de ámbito de usuario se configura en tu carpeta personal; uno de ámbito de proyecto, dentro de un proyecto que nombras con `--project`. |
 
-## Adaptador de entorno
+## Qué escribe una instalación
 
-Un adaptador específico de cada plataforma que traduce el perfil compartido al formato de configuración nativo de un
-entorno concreto. Los entornos de ejecución admitidos se enumeran en:
+| Elemento | Qué hace |
+| --- | --- |
+| Regla | Un archivo Markdown que le dice al asistente cómo comportarse. Cinco se cargan en cada sesión; las demás, solo para ciertos archivos. Consulta [Escribir reglas](/docs/usage/writing-rules). |
+| Comando de barra | Una tarea con nombre que inicias al escribirlo, como `/plan-spec`. Consulta [Comandos de barra](/docs/reference/commands). |
+| Skill | Un archivo `SKILL.md` con instrucciones para un tipo de tarea, que se carga cuando la tarea lo requiere. Consulta [Skills](/docs/reference/skills). |
+| Ayudante | Un asistente delegado con sus propias instrucciones y límites de herramientas, como un verificador de datos o un escáner de seguridad. Consulta [Ayudantes](/docs/reference/agents). |
+| Hook | Un script que el harness ejecuta ante un evento, como el inicio de una sesión o justo antes de escribir un archivo. De forma predeterminada, los hooks recuerdan y advierten. Consulta [Hooks](/docs/reference/hooks). |
+| Estilo de salida | Una elección de voz y formato de respuesta. Consulta [Estilos de salida](/docs/reference/output-styles). |
 
-```text
-Claude Code, Cursor, Gemini CLI, etc.
-```
+Lo que una herramienta no puede cargar en su propio formato se guarda en una carpeta de
+Apothem y se nombra en el archivo de instrucciones de la herramienta. Cada
+[página de harness](/docs/harnesses) enumera qué va dónde.
 
-Instalar Apothem siempre significa: instalar el perfil compartido y, a continuación, materializar uno o más
-adaptadores.
+## Control de conformidad
 
-## Regla de comportamiento
+Comprobaciones automáticas de archivos antes de que se escriban o se incluyan en un commit,
+como un campo que falta en un archivo de reglas. Informa lo que encuentra y bloquea solo
+cuando agregas `--strict`. Consulta [Control de conformidad](/docs/usage/conformity-gate).
 
-Un archivo Markdown bajo src/apothem/rules/ que se carga en cada interacción (siempre activa) o
-solo al editar archivos bajo una ruta específica (filtrada por ruta). Las reglas codifican cómo debe
-comportarse el entorno. Cuatro reglas están siempre activas: `agnostic-posture`, `authority-inquiry`,
-`session-closure` y `context-management`. El índice de reglas, `apothem-rule-index`, se carga con
-ellas y nombra cada una de las demás reglas y cuándo leerla. Un entorno que no delimita las reglas por
-ruta no carga ninguna de las demás, así que el índice es la forma en que una sesión las encuentra.
+## Suite de planificación
 
-## Hook
-
-Un script de Python registrado en la configuración de hooks de un entorno (settings.json en Claude Code) que se dispara ante eventos del ciclo de vida, como PreToolUse, PostToolUse, SessionStart y Stop; algunos adaptadores también registran PreCompact y PostCompact. Los hooks aplican los mandatos de conformidad en tiempo real, antes de que la salida llegue al disco. Los adaptadores de entornos sin mecanismo de hooks lo omiten.
-
-## Puerta de conformidad
-
-La fracción mecánica de la puerta de pre-emisión de quince barras (M1-M15): los validadores verificables por máquina
-que se ejecutan antes de emitir un artefacto; consultivos de forma predeterminada, bloqueantes
-con `--strict`. La puerta de pre-emisión es el piso de calidad; la
-puerta de conformidad ejecuta sus barras verificables por máquina, y los hooks aplican barras individuales en tiempo real.
-
-## Suite de plan
-
-Un directorio estructurado en &lt;project-root&gt;/.apothem/plans/&lt;suite-name&gt;/ que contiene una especificación, un plan maestro, archivos
-PHASE.md por fase y artefactos de salida. La canalización /plan gestiona las suites de plan.
-
-## Skill
-
-Una técnica reutilizable e invocable mediante comando de barra, empaquetada como un archivo SKILL.md bajo
-src/apothem/skills/&lt;name&gt;/. Las skills amplían la superficie de comandos de barra más allá de la canalización
-/plan integrada.
-
-## Trabajador delegado
-
-Un asistente persistente y con alcance específico definido en la ruta canónica:
-
-```text
-src/apothem/agents/<name>.md
-```
-
-Los trabajadores delegados se encargan de la investigación, la auditoría, la verificación de calidad y la gestión de memoria.
+Una carpeta fechada de archivos de planificación enlazados en
+`<project>/.apothem/plans/`, que los comandos `/plan` crean y van completando. Una sesión
+nueva puede retomarla donde se detuvo la anterior. Consulta
+[Crear planes](/docs/usage/authoring-plans).

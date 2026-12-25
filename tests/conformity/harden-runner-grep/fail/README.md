@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # harden-runner-grep — FAIL fixtures
 
 Non-conformant workflow fixtures exercising each drift class:

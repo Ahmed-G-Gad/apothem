@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Imagery and Data
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file covers pictures, product captures, icons, logos, video, and charts: where each one comes from, how large it is, how it is framed, and what it MUST NOT pretend to be. Rule ids and grading live in the [rule catalog](rule-catalog.md). A flag in this file that cites no id grades under the catch-all `img-00.<section>`. What the page needs comes from the material inventory in [page anatomy](page-anatomy.md). The hero visual's size is set in [hero](hero.md).
@@ -277,6 +275,7 @@ Real geometry stays allowed: diagrams, charts, an animated line.
 ### Video
 
 - Use footage the user owns.
+- A video that explains or introduces something is made to be watched once: two or three ideas, plain spoken words, few big lines (`rules/visual-leverage.md` §1A).
 - A background loop is `muted loop playsinline` with a `poster`, and it carries no `autoplay` attribute. The poster shows by default. Script calls `play()` only when `prefers-reduced-motion` is `no-preference` and the video is in the viewport, and it shows the play and pause button at the same moment. Without script, the poster shows, or the video offers native `controls` (`acc-11`).
 - Video that plays on its own meets the baseline rule `acc-11`, and video that carries information meets `acc-23`. The [rule catalog](rule-catalog.md) rows state what each requires.
 - Serve AV1 or VP9 in WebM first, then H.264 in MP4. Keep under 2MB per 10 seconds.
@@ -304,7 +303,7 @@ No pie, donut, or gauge charts. No chart with a single bar.
 
 ### Construction
 
-Hand-write each chart as inline SVG for its data. No chart library.
+When the project already has a chart library or a chart style guide, build with it and apply the marks, color and honesty rules below wherever it is silent. Otherwise hand-write each chart as inline SVG for its data and add no chart library, because a page with a few charts does not need the dependency.
 
 - **Bars:** 24px thick at most, gaps of 2 to 4px, the axis start set by `dat-01`, only the data end rounded, at 2px radius or less.
 - **Lines:** 2px. Markers, 6px or larger, only where an annotation sits or where a marker shape is a series' second cue (below).

@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 How far along is the plan suite in .apothem/plans/search-revamp? Which phases are done and what is next?

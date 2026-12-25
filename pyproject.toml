@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 [build-system]
 # Modern setuptools builds wheels natively; a separate "wheel" requirement is
 # no longer part of the recommended configuration on packaging.python.org.
@@ -15,7 +13,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "apothem"
 version = "1.6.0"
-description = "Host-agnostic AI-harness configuration manager: one shared profile of rules, slash-commands, skills, hooks, settings and MCP servers, materialized into native configs for seventeen AI assistant harnesses, behind a conformity gate and signed releases."
+description = "Host-agnostic AI-harness configuration manager: one profile of rules, commands, skills, hooks and settings for software, research, writing and teaching, written into the native configs of twenty AI harnesses, with a conformity gate and signed releases."
 requires-python = ">=3.10"
 readme = "README.md"
 # The project is MIT; the distribution also ships the vendored
@@ -32,7 +30,7 @@ dependencies = [
     # Click-generated completion blocks.
     "click==8.4.2",
     "rich>=15.0.0",
-    "pyyaml>=6.0.3",
+    "pyyaml>=6.0.5",
     "jsonschema>=4.26.0",
 ]
 authors = [
@@ -41,7 +39,7 @@ authors = [
 maintainers = [
     { name = "Ahmed G. Gad", email = "me@ahmedgad.com" },
 ]
-keywords = ["agent", "agnostic", "ai", "ai-assistant", "ai-harness", "antigravity", "apothem", "automation", "claude-code", "code-assistant", "codebuddy", "codex", "config-manager", "configuration-management", "conformity", "cursor", "developer-tools", "dotfiles", "ecosystem", "gemini-cli", "github-copilot", "glm", "governance", "harness", "hermes", "hooks", "host-agnostic", "kimi-code", "kiro", "llm", "mcp", "open-claw", "opencode", "orchestration", "qwen-code", "skills", "slash-commands", "trae", "windsurf", "zed"]
+keywords = ["agent", "agnostic", "ai", "ai-assistant", "ai-harness", "antigravity", "apothem", "automation", "claude-code", "cline", "code-assistant", "codebuddy", "codex", "config-manager", "configuration-management", "conformity", "developer-tools", "dotfiles", "ecosystem", "gemini-cli", "github-copilot", "glm", "governance", "grok-build", "harness", "hermes", "hooks", "host-agnostic", "kimi-code", "kiro", "llm", "mcp", "muse-code", "open-claw", "opencode", "orchestration", "qwen-code", "skills", "slash-commands", "trae", "windsurf", "zed"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
@@ -55,6 +53,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Software Development",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Software Development :: Quality Assurance",
@@ -78,7 +77,7 @@ Changelog     = "https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md"
 Security      = "https://github.com/ahmed-g-gad/apothem/security"
 Brand         = "https://apothem.ahmedgad.com/docs/brand/"
 
-# Console scripts are intentionally absent: apothem installs as a per-harness
+# Console scripts are intentionally absent: Apothem installs as a per-harness
 # plugin and runs directly on the system Python interpreter. The engine CLI
 # is invoked through the module surface (`python -m apothem`), and harness
 # hook entries invoke the materialized dispatcher and conformity gate by
@@ -87,9 +86,11 @@ Brand         = "https://apothem.ahmedgad.com/docs/brand/"
 
 [project.entry-points."apothem.harnesses"]
 claude-code    = "apothem.harnesses.claude_code:ClaudeCodeAdapter"
-cursor         = "apothem.harnesses.cursor:CursorAdapter"
+cline          = "apothem.harnesses.cline:ClineAdapter"
+deepseek-harness = "apothem.harnesses.deepseek_harness:DeepSeekHarnessAdapter"
 gemini-cli     = "apothem.harnesses.gemini_cli:GeminiCliAdapter"
 github-copilot = "apothem.harnesses.github_copilot:GitHubCopilotAdapter"
+grok-build     = "apothem.harnesses.grok_build:GrokBuildAdapter"
 codex          = "apothem.harnesses.codex:CodexAdapter"
 windsurf       = "apothem.harnesses.windsurf:WindsurfAdapter"
 opencode       = "apothem.harnesses.opencode:OpenCodeAdapter"
@@ -98,6 +99,7 @@ open-claw      = "apothem.harnesses.open_claw:OpenClawAdapter"
 hermes         = "apothem.harnesses.hermes:HermesAdapter"
 qwen-code      = "apothem.harnesses.qwen_code:QwenCodeAdapter"
 kimi-code      = "apothem.harnesses.kimi_code:KimiCodeAdapter"
+muse-code      = "apothem.harnesses.muse_code:MuseCodeAdapter"
 codebuddy      = "apothem.harnesses.codebuddy:CodeBuddyAdapter"
 kiro           = "apothem.harnesses.kiro:KiroAdapter"
 trae           = "apothem.harnesses.trae:TraeAdapter"
@@ -156,17 +158,22 @@ where = ["src"]
 # matrix, and STANDARD-CONVENTION-PIN.md for convention evidence. These MUST
 # bundle in both wheel and sdist artifacts so install, verify, docs, and
 # release-readiness checks operate from the same registry-backed payload set.
+# The open_claw install reads the shared disciplines section at run time.
+"apothem.harnesses._shared"        = ["disciplines.md"]
 "apothem.harnesses.antigravity"    = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
 "apothem.harnesses.claude_code"    = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
+"apothem.harnesses.cline"          = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
 "apothem.harnesses.codex"          = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
-"apothem.harnesses.cursor"         = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
+"apothem.harnesses.deepseek_harness" = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
 "apothem.harnesses.gemini_cli"     = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
 "apothem.harnesses.github_copilot" = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
-"apothem.harnesses.hermes"         = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md"]
+"apothem.harnesses.grok_build"     = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
+"apothem.harnesses.hermes"         = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/skills/*/SKILL.md"]
 "apothem.harnesses.open_claw"      = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md"]
 "apothem.harnesses.opencode"       = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md"]
 "apothem.harnesses.qwen_code"      = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
 "apothem.harnesses.kimi_code"      = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
+"apothem.harnesses.muse_code"      = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
 "apothem.harnesses.windsurf"       = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
 "apothem.harnesses.codebuddy"      = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
 "apothem.harnesses.kiro"           = ["capabilities.yml", "STANDARD-CONVENTION-PIN.md", "templates/*"]
@@ -178,7 +185,7 @@ where = ["src"]
 # payloads with no __init__.py, so they bundle under the `apothem`
 # package key with directory-relative globs rather than as sub-packages.
 "apothem"             = [
-    # PEP 561 inline-type marker: apothem is type-checked under mypy --strict,
+    # PEP 561 inline-type marker: Apothem is type-checked under mypy --strict,
     # so the wheel/sdist ships py.typed to surface its types to importers.
     "py.typed",
     "agents/*.md",
@@ -342,13 +349,21 @@ quote-style = "double"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 # import-mode = importlib + consider_namespace_packages lets sibling test
-# directories reuse the same test_NAME.py basenames (e.g., the validator
-# self-tests at tests/conformity/file-header/ and the injector self-tests
-# at tests/scripts/inject-header/ both ship a test_exempt_*.py). Without
+# directories reuse the same test_NAME.py basenames. Without
 # consider_namespace_packages the duplicate basenames collide under
 # parallel (-n auto) collection and crash an xdist worker.
-addopts = "-ra --strict-markers --import-mode=importlib -n auto"
+# --dist worksteal: each worker starts with an equal, contiguous part of the
+# tests, so the tests of a module stay together and share its fixtures, and a
+# worker that runs out takes tests from the one with the most left. It changes
+# which worker runs a test, not which tests run.
+addopts = "-ra --strict-markers --import-mode=importlib -n auto --dist worksteal"
 consider_namespace_packages = true
+# tests/conftest.py sets the slow mark from tests/_shared/slow-tests.txt; no
+# test file carries it. `pytest --fast` leaves those tests out for a quick local
+# pass. No CI job passes --fast (tests/README.md names the jobs that run them).
+markers = [
+    "slow: named in tests/_shared/slow-tests.txt; left out by --fast",
+]
 
 [tool.mypy]
 python_version = "3.10"
@@ -370,7 +385,7 @@ warn_return_any = false
 
 [tool.coverage.run]
 # Engine-scoped: the runtime surface the tool actually executes (CLI + the
-# seventeen harness adapters + the lib core + the hook/statusline runtime). Conformity
+# twenty harness adapters + the lib core + the hook/statusline runtime). Conformity
 # matchers and the audit/reference dev-tools are deliberately out of scope so the
 # coverage figure is the honest engine signal, not one inflated by the
 # heavily-fixtured conformity self-test corpora.

@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the zed harness adapter.
 
-Materializes the apothem Zed rules surface into the operator-supplied
+Materializes the Apothem Zed rules surface into the operator-supplied
 project root. Zed reads project instructions from the first file it finds
 in a fixed priority list, and ``.rules`` is first in that list (per
 https://zed.dev/docs/ai/instructions, retrieved 2026-10-02). Zed now names
@@ -155,6 +153,9 @@ def install(
     added. With *dry_run* nothing is written and the same warning previews
     what the install would hide. Raises ``ValueError`` when *project* is
     ``None``.
+
+    Returns:
+        The run of the shared install, with that warning last.
     """
     operator_rules = project is not None and _has_operator_text(project / ".rules")
     # Zed reads the first file that exists, so a .rules the project already had,

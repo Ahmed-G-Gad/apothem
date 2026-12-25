@@ -1,31 +1,20 @@
 ---
 title: "Gemini CLI"
-description: "Adaptor harness Apothem untuk Gemini CLI (lama; pengguna baru memilih Antigravity)."
+description: "Yang disiapkan Apothem untuk Gemini CLI di sebuah proyek, siapa yang masih bisa memakai alat itu, cara kerja batas alat agen pembantu dan pemberian akses MCP, serta apa yang ditanyakan saat ekstensi diperbarui."
 machineTranslated: true
-sourceHash: "d7d509c46fab4a3f"
+sourceHash: "8edb04122641fb4d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** Google
-- **Nama instalasi:** `gemini-cli`
-- **Status:** Lama (hanya pemeliharaan)
-- **Konfigurasi native:** `GEMINI.md` dan `.gemini/` lokal-proyek
+Gemini CLI milik Google mendapat blok instruksi, perintah, skill, dan agen pembantu di
+proyek Anda. Adapter ini legasi: ia mendapat perbaikan, bukan fitur baru.
 
-**Adaptor lama.** Google berhenti melayani Gemini CLI untuk akun gratis dan
-langganan perorangan Pro dan Ultra pada 2026-06-18 dan memindahkan pengguna
-tersebut ke Antigravity CLI
+**Sebagian besar pengguna perorangan sebaiknya memasang [Antigravity](/docs/harnesses/antigravity)
+saja.** Pada 2026-06-18 Google berhenti melayani Gemini CLI untuk akun gratis serta langganan
+perorangan Pro dan Ultra, dan memindahkan pengguna itu ke Antigravity CLI
 ([Google Developers Blog, 2026-05-19](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
-Akun Gemini Code Assist Standard atau Enterprise dan kunci API Gemini berbayar
-tetap mendapatkan Gemini CLI, dan Google masih menerbitkan rilisnya
-([rilis](https://github.com/google-gemini/gemini-cli/releases), dibaca 2026-11-28). Apothem menjaga adaptor ini tetap bisa
-dipasang dan memperbaiki cacatnya untuk akun-akun tersebut, tetapi tidak
-menambahkan fitur baru. Jika Anda baru memakai Apothem, atau memakai akun
-gratis atau langganan perorangan Pro atau Ultra, pasang
-[adaptor Antigravity](/docs/harnesses/antigravity) sebagai gantinya:
-
-```bash
-apothem install --harness antigravity
-```
+Akun Gemini Code Assist Standard dan Enterprise serta kunci Gemini API berbayar tetap bisa memakainya, dan
+Google masih menerbitkan [rilis](https://github.com/google-gemini/gemini-cli/releases)
+(dibaca 2026-12-22).
 
 ## Instalasi
 
@@ -33,155 +22,73 @@ apothem install --harness antigravity
 apothem install --harness gemini-cli --project /path/to/project
 ```
 
-Adapter ini berlingkup proyek. Adapter memasang `GEMINI.md` proyek, mengonversi
-command Apothem menjadi slash command TOML Gemini, menormalkan definisi helper
-lokal, dan menempatkan kohor pendukung non-native di bawah `.gemini/.apothem/support/`.
-Alat koding lain juga membaca `GEMINI.md` proyek, sehingga blok Apothem di
-dalamnya ditulis sebagai panduan untuk seluruh proyek yang tidak menyebut satu
-alat pun sebagai pembacanya.
+## Yang ditulis
 
-**Berkas yang ditulis:**
+Semuanya masuk ke proyek. Tidak ada yang ditulis ke `~/.gemini/`.
 
-```text
-GEMINI.md
-.gemini/commands/*.toml
-.gemini/agents/*.md
-.gemini/skills/
-.gemini/.apothem/support/
-```
+| Di proyek | Apa isinya |
+| --- | --- |
+| `GEMINI.md` | Satu blok Apothem berisi profil Anda dan aturan secara ringkas. Teks Anda di sekitarnya tetap |
+| `.gemini/commands/*.toml` | Perintah. Gemini CLI hanya menjalankannya saat Anda mengetiknya |
+| `.gemini/skills/` | Skill |
+| `.gemini/agents/*.md` | [Agen pembantu](#agen-pembantu) |
+| `.gemini/.apothem/support/` | Aturan, templat, dan berkas hook, untuk rujukan |
+| `.apothem/` | Data proyek: `contexts/`, `learning/`, `memory/`, dan `plans/` |
 
-Proyek juga mendapatkan folder data yang dibuat setiap instalasi proyek,
-`.apothem/` secara default, yang berisi `contexts/`, `learning/`, `memory/`, dan
-`plans/`.
+- **`GEMINI.md` aman di-commit.** Ia tidak memuat path dari mesin Anda. Alat lain juga
+  membacanya, jadi blok itu tidak menyebut satu alat pun sebagai pembacanya.
+- **Perintah kehilangan bidang header-nya,** seperti daftar alat dan petunjuk argumen. Hanya
+  deskripsi dan instruksi yang terbawa.
+- **Hook tidak didaftarkan.** `settings.json` Anda tidak disentuh.
+- **Nama yang tidak disertakan:** `plan`. Gemini CLI memakai `/plan` dan mengganti nama perintah
+  proyek yang memakai nama bawaan.
 
-## Pemetaan profil ke konfigurasi native
+**Browser dan desktop:** kontrol browser sudah bawaan lewat agen pembantu browsernya, yang membutuhkan Chrome 144 atau lebih baru dan meminta persetujuan Anda pada kali pertama. Kontrol desktop berasal dari server MCP yang Anda tambahkan.
 
-Adapter membaca kohor bersama Apothem dan merutekan masing-masing melalui
-permukaan yang kompatibel dengan Gemini. Aturan Markdown, templat, dan materi
-hook tetap berada di bawah `.gemini/.apothem/support/` karena semuanya adalah materi pendukung,
-bukan direktori aturan native Gemini.
-Blok Apothem di `GEMINI.md` diakhiri dengan bagian berkas pendukung Apothem
-yang menyebutkan, relatif terhadap akar proyek, direktori di bawah
-`.gemini/.apothem/support/` tempat setiap kutipan bergaya repositori
-(`rules/<name>.md`, `templates/...`, `hooks/...`) di-resolve. Jalur-jalur
-tersebut relatif sehingga `GEMINI.md` yang di-commit tidak membawa jalur khusus
-mesin.
+### Ia juga membaca dua tempat di home Anda [#it-also-reads-two-folders-in-your-home]
 
-Setiap command yang dikonversi di `.gemini/commands/` memuat sebuah
-`description` dan sebuah `prompt`. Prompt tersebut hanya berisi instruksi
-command; metadata Apothem di bagian atas berkas sumber (versi, daftar alat, dan
-bidang serupa) dihilangkan, sehingga model tidak pernah membacanya sebagai
-instruksi. Gemini menjalankan command kustom hanya ketika Anda mengetikkannya.
+Gemini CLI memuat `~/.agents/skills/` dan `~/.gemini/GEMINI.md`, tempat
+[instalasi Apothem lain menulis](/docs/reference/harness-registry#shared-roots). Jika salah satunya
+sudah berisi konten Apothem, instalasi mencetak catatan yang menyebut tempat itu dan
+instalasi yang menulisnya.
 
-Definisi helper di `.gemini/agents/` mempertahankan batas alat dan batas
-gilirannya: izin `tools` dari sumber, dikurangi `disallowedTools`, menjadi
-daftar-izin `tools` Gemini yang berisi nama-nama alat Gemini, dan `maxTurns`
-menjadi `max_turns`. Karena itu, helper read-only tidak mendapat alat
-`write_file` maupun `replace`. Tidak ada model yang disetel, sehingga setiap
-helper mewarisi model sesi.
+### Agen pembantu
 
-Helper yang dicantumkan oleh kunci `agent_mcp_servers` milik profil juga
-mendapat satu entri `mcp_<server>_*` per server yang disebutkan di daftar-izin
-`tools`-nya, sehingga helper itu dapat memanggil alat server tersebut dan tidak
-ada server lain; tanpa kunci itu setiap helper mempertahankan daftar-izin biasa
-(lihat
-[Server MCP](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)). Apothem
-menulis izin di sini hanya untuk nama server yang terdiri dari huruf, angka, dan
-`-`, karena `Gemini CLI` tidak dapat merujuk nama yang mengandung garis bawah;
-nama lain apa pun dilewati dan dilaporkan, demikian pula izin untuk helper yang
-sudah menjangkau setiap server MCP.
+Agen pembantu mempertahankan batasannya. Alat yang diizinkan, dikurangi yang ditolak, menjadi daftar
+nama alat Gemini, sehingga agen pembantu hanya-baca tidak punya `write_file` atau `replace`. Batas gilirannya
+menjadi `max_turns`, dan `agents.max_turns` di profil mengubahnya. Tidak ada model yang diatur, jadi ia memakai model sesi.
 
-## Catatan kompatibilitas
+Agar agen pembantu bisa memakai server MCP, sebut keduanya di
+[`agent_mcp_servers`](/docs/reference/mcp#give-a-helper-access-to-mcp-servers) pada profil. Agen itu lalu mendapat
+alat server tersebut dan tidak dari server lain. Nama server hanya boleh berisi huruf, angka, dan
+`-`, karena Gemini CLI tidak bisa merujuk server yang namanya mengandung garis bawah. Instalasi melewati dan melaporkan
+nama lain, serta pemberian akses untuk agen pembantu yang sudah menjangkau semua server.
 
-`~/.gemini/` tetap menjadi wilayah lingkup pengguna bagi alat yang menggunakan
-profil Gemini global. Adapter Gemini CLI hanya menulis ke proyek yang
-diteruskan melalui `--project`.
+## Ekstensi
 
-Gemini CLI juga memuat dua tempat di direktori home Anda yang ditulis oleh instalasi
-Apothem lain: `~/.agents/skills/`, bagian dari tingkat skill penggunanya, tempat
-beberapa instalasi menulis skill Apothem ([registri harness](/docs/reference/harness-registry#shared-roots)
-mencantumkannya), dan `~/.gemini/GEMINI.md`, tempat instalasi
-[Antigravity](/docs/harnesses/antigravity) menulis blok Apothem. Bila salah satu tempat
-itu sudah memuat konten Apothem, memasang `gemini-cli` mencetak catatan yang menyebut
-tempat itu dan instalasi yang menulisnya.
+[Ekstensi Gemini CLI](/docs/install) menambahkan satu perintah, `/apothem`, yang menjalankan
+instalasi ini.
 
-## Verifikasi
+- **Di sandbox kontainer, `/apothem` bisa gagal.** Perintah itu memerlukan `npx`, yang tidak ada di image sandbox
+  bawaan pada rilis mulai 15 Desember 2026. Jalankan di luar sandbox, atau pakai
+  image yang punya `npx` ([sandboxing](https://geminicli.com/docs/cli/sandbox/)).
+- **Setiap pembaruan meminta persetujuan Anda.** Rilis mulai 8 Desember 2026 bertanya lagi saat
+  isi ekstensi berubah, dan setiap rilis Apothem mengubah `/apothem`. Jika Anda menolak,
+  Anda tetap memakai versi yang Anda miliki
+  ([referensi ekstensi](https://geminicli.com/docs/extensions/reference/)).
 
-```bash
-apothem verify --harness gemini-cli --project /path/to/project
-```
+## Jika `skills/AGENTS.md` Anda hilang
 
-Perintah verify memastikan bahwa:
+Rilis sebelumnya membuang `skills/AGENTS.md` milik proyek (di akar proyek, bukan di bawah
+`.gemini/`) pada setiap instalasi dan pembaruan. Rilis ini membiarkannya apa adanya. Salinannya lebih dulu disimpan
+di bawah `~/.apothem/backups/<timestamp>/gemini_cli/`.
 
-1. Konfigurasi native ada di jalur yang diharapkan.
-2. Setiap target terkelola ada; berkas terkelola tidak kosong, dan konfigurasi
-   JSON atau YAML dapat diurai. Tambahkan `--profile PATH` untuk juga
-   memastikan bahwa berkas yang terpasang cocok dengan profil tersebut.
-3. Rutin verifikasi khusus adapter melaporkan keberhasilan.
+1. Salin `~/.apothem/backups/` ke tempat lain sebelum menjalankan Apothem lagi.
+2. Salin berkas itu dari sana kembali ke proyek secara manual.
 
-## Pembaruan
+[Catatan perubahan](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) menyebut
+rilis-rilis itu.
 
-```bash
-apothem update --harness gemini-cli --project /path/to/project
-```
-
-Menyegarkan `GEMINI.md`, command yang dikonversi, definisi helper lokal, skill
-yang terpasang, dan pohon pendukung `.gemini/.apothem/support/`.
-
-## Pencopotan
-
-```bash
-apothem uninstall --harness gemini-cli --project /path/to/project
-```
-
-Menghapus blok Apothem dari `<project>/GEMINI.md` dan mempertahankan teks lain
-di dalamnya. Berkas itu dihapus hanya jika tidak ada lagi isi lain di dalamnya.
-Juga menghapus berkas Apothem di `<project>/.gemini/commands/`,
-`<project>/.gemini/skills/`, `<project>/.gemini/agents/`, dan
-`<project>/.gemini/.apothem/support/`; berkas lain di folder-folder tersebut
-tetap ada. Sebelum perubahan dilakukan, salinan setiap berkas dengan cap waktu
-disimpan di bawah `~/.apothem/backups/`; tidak ada berkas cadangan yang
-tertinggal di proyek. YAML profil bersama dan mesin Apothem tidak terpengaruh.
-
-Rilis sebelumnya ([changelog](/docs/changelog) menyebutkannya) juga menghapus
-`skills/AGENTS.md` milik proyek (di root proyek, bukan di bawah `.gemini/`) pada setiap
-instalasi dan pembaruan, setelah menyalinnya ke satu set cadangan di bawah
-`~/.apothem/backups/<timestamp>/gemini_cli/`. Rilis saat ini membiarkan berkas itu.
-Untuk mendapatkannya kembali, salin `~/.apothem/backups/` ke tempat lain sebelum Anda
-menjalankan Apothem lagi, lalu salin berkas itu dari salinan tersebut kembali ke proyek
-secara manual. [Changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-memuat langkah pemulihan lengkapnya.
-
-## Gerbang konformitas
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Jalankan dari folder proyek Anda. Di Windows, gunakan `python` sebagai pengganti
-`python3` dan jalur lengkapnya, karena Windows PowerShell dan cmd tidak mengekspansi
-`~`: `$HOME\.apothem\src\apothem\conformity\gate.py` di PowerShell, atau
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` di cmd. Jalur itu adalah
-tempat installer menaruh engine, dan `-E -s` menjauhkan `PYTHONPATH` serta
-site-packages pengguna Anda dari gerbang; [Gerbang konformitas](/docs/conformity-gate)
-menjelaskan keduanya dan instalasi lainnya.
-
-## Pemecahan masalah
-
-| Gejala | Perbaikan |
-|---------|-----|
-| Berkas konfigurasi tidak ditemukan | Jalankan ulang `apothem install --harness gemini-cli --project /path/to/project` |
-| Verifikasi gagal | Jalankan `apothem update --harness gemini-cli --project /path/to/project`, lalu verifikasi lagi |
-| Konten konfigurasi tidak terduga | Periksa `~/.config/apothem/profile.yaml` atau `--profile PATH`, lalu jalankan ulang `apothem update --harness gemini-cli --project /path/to/project` |
-
-## Tombol konfigurasi
-
-| Flag | Default | Deskripsi |
-|------|---------|-------------|
-| `--dry-run` | `false` | Pratinjau instalasi tanpa menulis berkas. |
-
-## Lihat juga
-
-- [Semua harness](/docs/harnesses) — katalog lengkap alat yang didukung
-- [Panduan instalasi](/docs/install) — pasang Apothem ke dalam harness ini
-- [Referensi `apothem harnesses`](/docs/cli-reference/harnesses) — tampilkan daftar dan periksa adapter dari CLI
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

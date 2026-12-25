@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """FAIL fixture: bare except plus broad except without re-raise."""
 
 from __future__ import annotations

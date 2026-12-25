@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the completion-claim-grep validator (spec §4.2 honesty)."""
 
 from __future__ import annotations

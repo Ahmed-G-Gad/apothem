@@ -1,59 +1,49 @@
 ---
 title: "Schnellstart"
-description: "Apothem installieren, ein Profil verfassen, den ersten Harness materialisieren und verifizieren — eine Tour zum Kopieren und Einfügen mit erwarteter Ausgabe."
+description: "Installieren Sie Apothem, passen Sie das Profil an, wenden Sie es auf Ihr erstes Werkzeug an und prüfen Sie das Ergebnis: ein Rundgang zum Kopieren und Einfügen mit erwarteter Ausgabe."
 machineTranslated: true
-sourceHash: "549fab5f56f4cf9e"
+sourceHash: "b3443fffc405529f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Dies ist der schnelle Weg von null zu einer verifizierten Harness-Konfiguration:
-installieren, das gemeinsame Profil verfassen, die native Konfiguration eines
-Werkzeugs materialisieren, sie bestätigen und Ihre erste Bearbeitung vornehmen.
-Jeder Befehl ist echt und lässt sich per Kopieren und Einfügen ausführen, und
-jeder Schritt zeigt, was ein sauberer Lauf ausgibt. Die Installation selbst ist
-in weniger als zwei Minuten erledigt; das Bearbeiten des Profils ist der einzige
-Teil, der so lange dauert, wie Sie möchten.
+Fünf Schritte führen Sie von null zu einem Werkzeug, das aus Ihrem eigenen Profil eingerichtet
+und geprüft ist. Das Beispiel ist **Claude Code**, der Standard des Installationsskripts;
+setzen Sie jeden beliebigen Namen aus der [Harness-Liste](/docs/harnesses) an seine Stelle.
+Mehr Erklärung zu jedem Schritt bietet stattdessen das
+[Tutorial](/docs/tutorials/getting-started).
 
-Am Ende haben Sie eine funktionierende Harness-Konfiguration, die aus einem von
-Ihnen geschriebenen Profil erzeugt wurde — und Sie kennen den einen Befehl, der
-eine Profiländerung wieder an ein einzelnes Werkzeug oder an alle Werkzeuge
-ausspielt.
-
-<Callout title="Lieber die langsame, kommentierte Version?">
-  Das [Einstiegs-Tutorial](/docs/tutorials/getting-started) geht denselben Weg
-  mit ausführlicheren Erklärungen zu jedem Schritt und dazu, warum er wichtig
-  ist. Diese Seite ist die knappe, ausgabeorientierte Tour.
-</Callout>
-
-Sie verwenden **Claude Code** als Beispiel-Harness — es ist die Voreinstellung
-des Installers. Tauschen Sie bei jedem Schritt den Adapternamen aus, um ein
-anderes Werkzeug anzusprechen; die [Harness-Liste](/docs/harnesses) enthält
-jeden unterstützten Namen.
+Sie brauchen Python 3.10 oder neuer, `git` und `gpg`. Wenn Sie lieber npx, das
+Claude-Code-Plugin oder eine Editor-Erweiterung verwenden möchten, siehe
+[Installation](/docs/install#choose-a-channel).
 
 ## 1. Apothem installieren
 
-Apothem wird als eigenständige Laufzeit ausgeliefert — die Engine läuft direkt aus ihrem Quellbaum mit vendorten Abhängigkeiten. Ein einziger Befehl holt den Quellcode, legt die Engine ab und materialisiert Ihren ersten Harness. Er prüft zuerst das signierte Release: Er prüft den signierten Release-Tag gegen den Maintainer-Schlüssel, und wenn [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) installiert ist, prüft er zusätzlich das signierte Release-Archiv. Eine fehlgeschlagene Prüfung stoppt die Installation, bevor sich `~/.apothem` ändert, und ein dortiger Git-Klon mit Änderungen an versionierten Dateien stoppt das Update, bis Sie diese committen oder per Stash zurücklegen. Importieren Sie den Maintainer-Signaturschlüssel vor der ersten Installation einmalig und prüfen Sie, dass der Fingerabdruck `5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163` lautet:
+Importieren Sie einmal den Signaturschlüssel des Maintainers. Das Installationsskript prüft
+das Release damit.
 
-```bash title="macOS · Linux · WSL2 · BSD — import the key once"
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
 gpg --fingerprint 70396FED9C634163
 ```
 
-```powershell title="Windows · PowerShell — import the key once"
+```powershell title="Windows · PowerShell"
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import && gpg --fingerprint 70396FED9C634163'
 ```
 
-Führen Sie anschließend den Installer aus:
+Prüfen Sie, dass der Fingerabdruck
+`5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163` lautet, und führen Sie dann das
+Installationsskript aus:
 
-```bash title="macOS · Linux · WSL2"
-curl -fsSL https://apothem.ahmedgad.com/install.sh | bash
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 ```
 
-```powershell title="Windows · PowerShell 5.1+"
+```powershell title="Windows · PowerShell 5.1 or later"
 irm https://apothem.ahmedgad.com/install.ps1 | iex
 ```
 
-Der Installer setzt ein System-Python 3.10+ voraus, dazu `git` und `gpg` (und optional cosign) für die Netzwerkform. Er prüft die Voraussetzungen und legt die Engine unter `~/.apothem` ab. Fehlt `click` oder `rich`, installiert er das Paket nach Ihrer Bestätigung, bei Angabe von `--yes` (`-Yes` unter PowerShell) oder bei gesetztem `APOTHEM_AUTO_INSTALL_DEPS=1`; andernfalls bricht er mit dem auszuführenden pip-Befehl ab (siehe [Voraussetzungen auf einen Blick](/docs/install#prerequisites-at-a-glance)). Nach Abschluss gibt er ein Banner mit den nächsten Schritten aus; unter POSIX sieht das Banner, wenn das Verzeichnis des Shims bereits im `PATH` liegt, so aus:
+Es legt Apothem in `~/.apothem` ab, erstellt ein Profil, installiert und verifiziert die
+Claude-Code-Konfiguration und fügt den `apothem`-Befehl hinzu. Die Abschlussmeldung beginnt so
+(die unter Windows weicht um ein oder zwei Wörter ab):
 
 ```text
 Installation complete.
@@ -61,215 +51,102 @@ Installation complete.
 The 'apothem' command is on your PATH.
 
 Recommended first step — the guided setup (profile -> preview -> install):
-
   apothem quickstart
 ```
 
-<Callout title="Erster Lauf ohne Profil">
-  Wenn Sie noch kein Profil haben, kopiert der Installer das Beispielprofil
-  (`src/apothem/schemas/profile.example.yaml` im Quellbaum) nach
-  `~/.config/apothem/profile.yaml` und macht weiter: Er materialisiert Ihren
-  ersten Harness und verifiziert ihn im selben Lauf. Das Beispiel ist ein
-  Muster, kein leeres Profil. Seine Identitätsfelder sind Platzhalter, daher
-  gibt die Installation einen Hinweis aus, und es enthält außerdem drei
-  Beispielregeln, zwei Beispiel-MCP-Server (`docs` unter
-  `https://mcp.example.invalid/docs` und einen `filesystem`-Server, der mit
-  `npx` gestartet wird), harness-spezifische Überschreibungen unter
-  `harnesses:` sowie eine Liste, die `antigravity` und `open-claw` von
-  `--harness all` ausnimmt. Ein Harness, der MCP-Server aus dem Profil
-  übernimmt, etwa OpenCode oder Qwen Code, erhält beide Beispielserver in seiner
-  eigenen Konfiguration. Machen Sie das Profil in Schritt 2 zu Ihrem eigenen,
-  entfernen Sie dabei, was Sie nicht möchten, und wenden Sie es dann wie in
-  Schritt 5 mit `apothem update --harness <name>` an.
-</Callout>
+Diesen Vorschlag können Sie überspringen: Die Schritte unten tun dasselbe von Hand. Sagt die
+Meldung stattdessen, Sie sollen einen Ordner zu Ihrem `PATH` hinzufügen, tun Sie das, oder
+verwenden Sie den ausgegebenen vollständigen Pfad anstelle von `apothem`. Hat das
+Installationsskript abgebrochen, etwa weil `click` oder `rich` fehlt, siehe
+[Wenn es fehlschlägt](/docs/install#if-it-fails).
 
-<Callout title="Der Befehl apothem">
-  Der Installer schreibt einen `apothem`-Shim nach `$HOME/.local/bin` (POSIX)
-  bzw. `%LOCALAPPDATA%\Microsoft\WindowsApps` (Windows) und ändert Ihren `PATH`
-  niemals. Sobald dieses Verzeichnis im `PATH` liegt, führen Sie die Engine
-  direkt als `apothem <command>` aus. Liegt es noch nicht im `PATH`, gibt das
-  Banner den vollständigen Pfad des Shims aus (standardmäßig
-  `~/.local/bin/apothem`) oder, wenn kein Shim abgelegt wurde, einen Befehl, der
-  die Engine startet und dabei den aktuellen Ordner aus `sys.path` heraushält;
-  verwenden Sie in jedem Befehl das, was das Banner ausgegeben hat, anstelle von
-  `apothem`.
-</Callout>
+## 2. Das Profil anpassen
 
-Die [Installationsanleitung](/docs/install) behandelt die anderen
-Installationswege — das Claude Code-Plugin
-(`/plugin marketplace add ahmed-g-gad/apothem`, dann
-`/plugin install apothem@apothem`); die Erweiterung für die VS Code-Familie und
-weitere werkzeugeigene Erweiterungen; und die npx-Form auf Abruf
-(`npx @ahmed-g-gad/apothem <command>`) — zusammen mit den Optionen über
-Umgebungsvariablen.
-
-## 2. Das gemeinsame Profil erstellen
-
-`apothem profile init` schreibt das kleinste schemagültige Profil nach
-`~/.config/apothem/profile.yaml`. Liegt dort bereits ein Profil, etwa weil der
-Installer in Schritt 1 das Beispielprofil kopiert hat, bricht `init` mit einem
-Fehler ab und lässt die Datei unverändert; übergeben Sie `--force`, um sie zu
-überschreiben, oder behalten Sie die Datei und bearbeiten Sie sie wie unten
-gezeigt. Übergeben Sie `--profile PATH`, wenn Sie ein projekt- oder
-CI-spezifisches Profil an anderer Stelle führen.
+Das Profil ist eine einzige Datei, `~/.config/apothem/profile.yaml`, die enthält, was jedes
+Werkzeug bekommt. Das Installationsskript hat Ihnen ein Muster angelegt. Öffnen Sie es in
+Ihrem Editor:
 
 ```bash
-apothem profile init
-apothem profile show --json
+apothem profile edit
 ```
 
-Das Gerüst verwendet fiktive Platzhalter-Identitätsdaten und kann gefahrlos
-bearbeitet werden, bevor Sie irgendeine Harness-Ausgabe installieren.
-`show --json` liest es zurück und meldet das validierte Profil mit allen
-ausgefüllten Standardwerten, beginnend mit `schema_version`. Für das Gerüst,
-das `profile init` schreibt, gibt er das folgende Dokument in einer Zeile aus;
-hier ist es aufgeklappt. Wenn Sie das Beispielprofil behalten haben, das der
-Installer in Schritt 1 kopiert hat, zeigt die Ausgabe stattdessen die Werte des
-Beispiels, einschließlich seiner Beispielregeln, MCP-Server und
-harness-spezifischen Überschreibungen.
+Ersetzen Sie die Platzhalter für Name, E-Mail, Website und GitHub-Name unter `identity:` und
+entfernen Sie, was Sie nicht wollen:
 
-```json
-{
-  "schema_version": 1,
-  "identity": {
-    "name": "Example User",
-    "role": "senior software engineer",
-    "email": "dev@example.invalid",
-    "github": "example-user"
-  },
-  "preferences": {
-    "language": "python",
-    "style": "concise"
-  },
-  "rules": [],
-  "seriousness": "PERSONAL_USE",
-  "enforcement": {
-    "sprints": false,
-    "agent_teams": false,
-    "multitasking": false,
-    "continuous_execution": false,
-    "learning_loop": false
-  },
-  "mcp_servers": {},
-  "agent_mcp_servers": {},
-  "harnesses": {},
-  "exclude_harnesses": [],
-  "workspace": {
-    "directory_name": ".apothem",
-    "scope": "project-local"
-  }
-}
-```
+- drei Beispiel-`rules:`;
+- zwei Beispielserver unter `mcp_servers:`, `filesystem` und `docs`, die ein Werkzeug erhielte,
+  das seine Server aus dem Profil bezieht, etwa OpenCode oder Qwen Code;
+- Beispieleinstellungen für einzelne Werkzeuge unter `harnesses:`;
+- `antigravity` und `open-claw` unter `exclude_harnesses:`, die `--harness all` auslässt;
+- `zed` unter `install:`, `assume_present:`, wodurch Zed als auf Ihrem Rechner gefunden gilt.
 
-Hier zeigt sich auch eine fehlerhafte Bearbeitung — ist das YAML ungültig,
-meldet `show` dies an dieser Stelle, bevor irgendeine Harness-Konfiguration
-geschrieben wird. Machen Sie das Profil mit `apothem profile edit` (öffnet es in
-Ihrem Editor) zu Ihrem eigenen, oder setzen Sie einen einzelnen Schlüssel direkt:
+Um einen Wert zu ändern, ohne die Datei zu öffnen:
 
 ```bash
 apothem profile set identity.name "Your Name"
 ```
 
-## 3. Harness-Adapter installieren
+```text
+✓ Set identity.name = 'Your Name'
+```
 
-Materialisieren Sie den Adapter für Ihren primären Harness. Dies liest Ihr
-Profil und schreibt die native Konfiguration dieses Werkzeugs:
+`apothem profile show --json` gibt jede Einstellung mit eingesetztem Standard aus oder nennt
+den Fehler, wenn die Datei nicht gültig ist. Um stattdessen mit dem kleinsten gültigen Profil
+zu beginnen, führen Sie `apothem profile init --force` aus, was die Datei überschreibt.
+[Profilfelder](/docs/reference/profile-fields) erklärt jeden Schlüssel.
+
+## 3. Anwenden und prüfen
 
 ```bash
-apothem install --harness claude-code
+apothem update --harness claude-code
+apothem verify --harness claude-code
 ```
 
 ```text
-✓ Installed claude-code -> /home/you/.claude/settings.json
+✓ Updated claude-code -> /home/you/.claude/settings.json
+✓ claude-code is verified at /home/you/.claude/settings.json
 ```
 
-Adapter mit Projektbereich schreiben ihre Regeldatei innerhalb eines Projekts
-und benötigen daher ein `--project PATH`; sieben von ihnen schreiben außerdem
-Skills und gemeinsame Regeln in Ordner in Ihrem Home-Verzeichnis, und
-`--project` ändert nicht, wohin diese geschrieben werden. Mit `--dry-run` sehen
-Sie jede Installation in einer Vorschau, ohne Dateien zu schreiben:
+Über diesen Zeilen können Hinweise erscheinen. `verify` endet mit einem Exit-Code ungleich
+null, wenn eine Datei fehlt, leer oder ungültig ist, sodass sich ein Skript darauf verlassen
+kann. Ergänzen Sie `--profile PATH`, damit der Befehl auch fehlschlägt, wenn eine installierte
+Datei nicht mehr zu diesem Profil passt. `apothem doctor` prüft alle installierten Werkzeuge
+auf einmal, Hooks eingeschlossen.
+
+Führen Sie `apothem update` erneut aus, sooft Sie das Profil ändern.
+
+## 4. Ein weiteres Werkzeug hinzufügen
+
+Manche Werkzeuge werden je Projekt konfiguriert und brauchen `--project`. Ergänzen Sie
+`--dry-run` bei jeder Installation, um zu sehen, was sie schreiben würde:
 
 ```bash
-apothem install --harness cursor --project . --dry-run
-apothem install --harness cursor --project .
+apothem install --harness grok-build --project . --dry-run
+apothem install --harness grok-build --project .
 ```
 
-Installieren Sie den gesamten durch die Harness-Registry gestützten Satz auf
-einmal mit `--harness all`. Da diese Auswahl sowohl Dateien im Projektbereich
-als auch Dateien im Benutzerbereich schreibt, gibt der Befehl die konkreten
-Ziele nach Ort gruppiert aus. In einem interaktiven Terminal fragt er nach,
-bevor er außerhalb der Projektwurzel schreibt. Ein Lauf ohne Terminal, ein Lauf
-mit `--yes` oder ein Lauf mit `--format json` schreibt ohne Nachfrage;
-`--dry-run` schreibt nichts. Führen Sie den vollständigen Satz so aus:
+Acht der projektbezogenen Werkzeuge schreiben außerdem Skills und gemeinsame Regeln in Ordner
+in Ihrem Home-Verzeichnis, egal was `--project` angibt;
+[die Installationsreferenz](/docs/cli-reference/install#folders-in-your-home-directory) führt
+sie auf.
+
+Um jedes unterstützte Werkzeug einzurichten, das auf diesem Rechner gefunden wird:
 
 ```bash
 apothem install --harness all --project .
 ```
 
-Jeden unterstützten Namen finden Sie in der
-[vollständigen Harness-Liste](/docs/harnesses), den vollständigen Optionssatz in
-der [install-Referenz](/docs/cli-reference/install).
+Der Befehl nennt jedes Werkzeug, das er überspringt, führt die Dateien auf, die er schreiben
+wird, und fragt nach, bevor er außerhalb des Projekts schreibt. Mit `--yes` oder
+`--format json` oder ohne Terminal schreibt er ohne Rückfrage. Für GLM gibt es kein Programm zu
+finden, deshalb wird es nur namentlich installiert (`--harness glm`).
 
-## 4. Verifizieren
+## 5. Verwenden
 
-Das Materialisieren ist nur die halbe Arbeit: `verify` bestätigt, dass die
-erwarteten Konfigurationsdateien des Harness angekommen und gültig sind:
+Öffnen Sie Claude Code in einem beliebigen Projekt und starten Sie eine Sitzung: Ihr Profil
+prägt sie nun.
 
-```bash
-apothem verify --harness claude-code
-```
-
-```text
-✓ claude-code is verified at /home/you/.claude/settings.json
-```
-
-`verify` endet mit einem Code ungleich null, wenn ein verwaltetes Ziel fehlt,
-eine verwaltete Datei leer ist oder eine JSON- oder YAML-Konfiguration nicht
-geparst werden kann. Fügen Sie `--profile PATH` hinzu, damit die Prüfung
-außerdem fehlschlägt, wenn sich eine installierte Datei von diesem Profil
-unterscheidet; damit wird `verify` zu einer Drift-Prüfung. Ohne diese Angabe
-besteht eine veraltete Konfiguration die Prüfung weiterhin. Der Exit-Code
-ungleich null erlaubt es, `verify` als Gate in einem Einrichtungsskript
-einzusetzen. Für eine Zustandsprüfung der gesamten Maschine über jeden
-registrierten Adapter führen Sie Folgendes aus:
-
-```bash
-apothem doctor
-```
-
-`doctor` prüft jeden installierten Harness: Er muss die Verifizierung bestehen,
-und jeder Hook-Befehl, den seine Installation registriert hat, muss starten. Ein
-Harness, den Sie nicht installiert haben, wird aufgeführt, gilt aber nicht als
-Fehlschlag, sodass `doctor` mit Exit-Code 0 endet, wenn keine Prüfung
-fehlschlägt, auch wenn nur ein einziger Harness installiert ist.
-
-## 5. Ihr erster Lauf
-
-Öffnen Sie den Harness, den Sie gerade konfiguriert haben — in diesem Beispiel
-Claude Code —, und starten Sie eine Sitzung in einem beliebigen Projekt. Das
-Profil, das Sie in Schritt 2 eingerichtet haben, ist nun Teil des Verhaltens
-dieses Werkzeugs. Das ist der funktionierende erste Lauf: ein Profil, das eine
-echte Sitzung prägt.
-
-Wenn Sie das Profil später ändern, wenden Sie es erneut an, ohne neu zu
-installieren:
-
-```bash
-apothem update --harness claude-code
-```
-
-Nennen Sie einen anderen Adapter, um das Profil erneut auf dieses Werkzeug
-anzuwenden (fügen Sie bei einem Adapter mit Projektbereich `--project PATH`
-hinzu), oder übergeben Sie `--harness all --project .`, um es erneut auf jeden
-unterstützten Harness anzuwenden.
-
-## Nächste Schritte
-
-- [Weitere Harnesses hinzufügen](/docs/install/harness-setup) — wiederholen Sie
-  Schritt 3 für jedes Werkzeug.
-- [Ihre erste Regel schreiben](/docs/usage/writing-rules) — die Einheit, die
-  jeder Harness erbt.
-- [Einen Plan verfassen](/docs/usage/authoring-plans) — führen Sie eine ganze
-  Mission durch die deterministische Plan-Pipeline.
-- [CLI-Referenz](/docs/cli-reference) — jeder Befehl, jedes Flag und jeder
-  Exit-Code.
+- [Schreiben Sie Ihre erste Regel](/docs/usage/writing-rules), und jedes Werkzeug erhält sie.
+- [Erstellen Sie einen Plan](/docs/usage/authoring-plans), um eine größere Aufgabe von der Idee
+  zum geprüften Ergebnis zu führen.
+- [CLI-Referenz](/docs/cli-reference): jeder Befehl, jede Option und jeder Exit-Code.

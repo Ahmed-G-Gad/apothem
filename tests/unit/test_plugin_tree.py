@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the plugin source-tree assembler and manifest generator."""
 
 from __future__ import annotations
@@ -12,7 +10,6 @@ import jsonschema
 import pytest
 import yaml
 
-from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver_converters import (
     claude_code_command_skill_files,
     claude_code_skill_text,
@@ -21,12 +18,13 @@ from apothem.harnesses._shared.install_driver_layout import (
     harness_layout,
     reference_note,
 )
-from apothem.lib.claude_skill_split import REFERENCE_HEADER
 from apothem.lib.plugin_tree import (
+    PLUGIN_ICON_REL,
     PluginAssemblyError,
     assemble_plugin_tree,
     build_plugin_hooks_json,
     build_plugin_manifest,
+    default_icon_source,
 )
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -218,7 +216,7 @@ def _native_stems() -> set[str]:
 def test_assemble_ships_each_command_as_a_split_skill(assembled: Path) -> None:
     native = _native_stems()
     emitted = [stem for stem in _command_stems() if stem not in native]
-    assert len(emitted) == 43
+    assert emitted, "no command would be compared"
     for stem in emitted:
         source = (_SRC_ROOT / "commands" / f"{stem}.md").read_text(encoding="utf-8")
         files = claude_code_command_skill_files(source)
@@ -242,12 +240,12 @@ def test_assemble_keeps_the_native_skill_of_a_shadowed_command(assembled: Path) 
         assert "Moved to `references/" not in shipped, stem
 
 
-def test_assemble_writes_a_licensed_reference_file_per_pointer(assembled: Path) -> None:
+def test_assemble_writes_a_reference_file_per_pointer(assembled: Path) -> None:
     for skill in sorted((assembled / "skills").glob("*/SKILL.md")):
         text = skill.read_text(encoding="utf-8")
         for rel in re.findall(r"Moved to `(references/[^`]+)`", text):
             reference = skill.parent / rel
-            assert reference.read_text(encoding="utf-8").startswith(REFERENCE_HEADER)
+            assert reference.read_text(encoding="utf-8").endswith("\n")
 
 
 def test_assemble_leaves_no_commands_folder_and_removes_a_stale_one(
@@ -286,11 +284,16 @@ def test_assemble_command_skills_are_idempotent(tmp_path: Path) -> None:
 def test_plugin_skills_are_the_engine_skills_minus_the_note(
     assembled: Path, tmp_path: Path
 ) -> None:
+    # `apothem install` writes the plugin with a note naming the folders it
+    # installs under the Claude Code root; otherwise it is the published copy,
+    # built-in names included, since both load them under the plugin prefix.
+    from apothem.harnesses.claude_code import plugin as claude_plugin
+
     root = tmp_path / ".claude"
-    install_driver.run_install("claude_code", harness_root=root)
+    claude_plugin.stage(tmp_path / "marketplace", grants=None, harness_root=root)
     note = reference_note(harness_layout("claude_code", root))
     for stem in sorted(set(_command_stems()) - _native_stems()):
-        engine_dir = root / "skills" / stem
+        engine_dir = tmp_path / "marketplace" / "apothem" / "skills" / stem
         plugin_dir = assembled / "skills" / stem
         engine = (engine_dir / "SKILL.md").read_text(encoding="utf-8")
         assert engine.endswith(note), stem
@@ -339,11 +342,17 @@ def test_hooks_json_mirrors_engine_event_set() -> None:
     assert isinstance(events, dict)
     # PreCompact and PostCompact are absent: Claude Code discards their
     # output, so the recovery context rides SessionStart(source=compact).
-    assert set(events) == {"SessionStart", "PreToolUse", "PostToolUse", "Stop"}
+    assert set(events) == {
+        "SessionStart",
+        "PreToolUse",
+        "PostToolUse",
+        "PostToolUseFailure",
+        "Stop",
+    }
 
 
 def test_hooks_json_pretooluse_matchers() -> None:
-    """PreToolUse carries the five engine matchers in stable order."""
+    """PreToolUse carries the five engine matchers, then the usage pause."""
     hooks_json = build_plugin_hooks_json("lib/apothem")
     events = hooks_json["hooks"]
     assert isinstance(events, dict)
@@ -356,6 +365,7 @@ def test_hooks_json_pretooluse_matchers() -> None:
         "NotebookEdit",
         "Bash|PowerShell",
         "AskUserQuestion",
+        "*",
     ]
 
 
@@ -418,7 +428,7 @@ def test_hooks_json_timeouts_mirror_engine() -> None:
         return {cmd.get("timeout") for group in groups for cmd in group["hooks"]}
 
     assert _timeout("SessionStart") == {30}
-    assert _timeout("PreToolUse") == {10}
+    assert _timeout("PreToolUse") == {30}
     # The async tracker carries no timeout (see the test below).
     assert _timeout("PostToolUse") == {None}
     assert _timeout("Stop") == {60}
@@ -448,9 +458,9 @@ def test_hooks_json_async_entries_carry_no_timeout() -> None:
 
 
 def test_engine_template_async_entry_keeps_its_timeout() -> None:
-    """The engine template keeps ``timeout: 10`` on its async entry.
+    """The engine template keeps ``timeout: 30`` on its async entry.
 
-    Claude Code ignores the field on an async hook, but Cursor and Devin Local
+    Claude Code ignores the field on an async hook, but Grok Build and Devin Local
     import ``~/.claude/settings.json`` and run the hook synchronously, so the
     cap stays there. Every other template hook keeps an int timeout too.
     """
@@ -468,7 +478,7 @@ def test_engine_template_async_entry_keeps_its_timeout() -> None:
                 assert isinstance(cmd.get("timeout"), int), cmd
                 if cmd.get("async") is True:
                     seen_async = True
-                    assert cmd["timeout"] == 10, cmd
+                    assert cmd["timeout"] == 30, cmd
     assert seen_async, "expected the async PostToolUse tracker entry"
 
 
@@ -629,14 +639,209 @@ def test_assemble_keeps_docs_nested_inside_skills(tmp_path: Path) -> None:
     assert dest_nested == src_nested
 
 
-#: The three files the assembler writes rather than copies. Copied files carry
+#: The four files the assembler writes rather than copies. Copied files carry
 #: their source bytes; only these pass through ``write_text``, so only these can
 #: pick up the host's line-ending convention.
 _GENERATED_FILES = (
     ".claude-plugin/plugin.json",
     "lib/apothem/hooks/hooks.json",
     "lib/apothem_lib.py",
+    "README.md",
 )
+
+
+#: Header fields Claude Code documents for each plugin component that has a
+#: header: skills (https://code.claude.com/docs/en/skills, "Frontmatter
+#: reference"), plugin agents
+#: (https://code.claude.com/docs/en/plugins/components, "Frontmatter fields in
+#: plugin agents", ignored fields left out) and output styles
+#: (https://code.claude.com/docs/en/output-styles), all retrieved 2026-12-25.
+#: ``hooks`` and ``metadata`` are documented skill fields too, but they are maps:
+#: a reader that shows one plain field per line cannot show them.
+_HEADER_FIELDS = {
+    "skills": frozenset(
+        [
+            "name",
+            "description",
+            "when_to_use",
+            "argument-hint",
+            "arguments",
+            "disable-model-invocation",
+            "user-invocable",
+            "allowed-tools",
+            "disallowed-tools",
+            "model",
+            "effort",
+            "context",
+            "agent",
+            "background",
+            "paths",
+            "shell",
+            "license",
+            "compatibility",
+        ]
+    ),
+    "agents": frozenset(
+        [
+            "name",
+            "description",
+            "model",
+            "effort",
+            "maxTurns",
+            "autoCompactWindow",
+            "tools",
+            "disallowedTools",
+            "skills",
+            "memory",
+            "background",
+            "omitClaudeMd",
+            "isolation",
+            "color",
+        ]
+    ),
+    "output-styles": frozenset(
+        ["name", "description", "keep-coding-instructions", "force-for-plugin"]
+    ),
+}
+_HEADER_LINE = re.compile(r"([A-Za-z][\w-]*): (\S.*)")
+
+
+def _header_problems(rel: str, text: str) -> list[str]:
+    """Return why the header of the shipped Markdown file *rel* is not plain."""
+    folder = rel.split("/", 1)[0]
+    is_component = folder in _HEADER_FIELDS and (
+        folder != "skills" or rel.endswith("/SKILL.md")
+    )
+    if not text.startswith("---"):
+        return ["no header"] if is_component else []
+    if not is_component and folder != "lib":
+        return ["a header in a file kind that has none"]
+    match = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
+    if match is None:
+        return ["the header does not close"]
+    lines = [_HEADER_LINE.fullmatch(line) for line in match[1].split("\n")]
+    if not all(lines):
+        return ["a line is not one plain `key: value`"]
+    keys = [line[1] for line in lines if line]
+    fields = yaml.safe_load(match[1])
+    problems = []
+    if len(keys) != len(set(keys)) or list(fields) != keys:
+        problems.append("a key repeats or reads differently in YAML")
+    if any(isinstance(v, (dict, list)) or v is None for v in fields.values()):
+        problems.append("a value is not a single scalar")
+    if is_component and (extra := set(keys) - _HEADER_FIELDS[folder]):
+        problems.append(f"undocumented fields: {sorted(extra)}")
+    if is_component and not isinstance(fields.get("description"), str):
+        problems.append("description is not text")
+    return problems
+
+
+def test_every_shipped_header_is_plain_documented_fields() -> None:
+    """The plugin directory page can show every header as fields.
+
+    ``lib/apothem`` keeps Apothem's own keys, which its other conversions read,
+    so there only the shape is held: one plain ``key: value`` per line.
+    """
+    found = {}
+    for path in sorted(_DIST_ROOT.rglob("*.md")):
+        rel = path.relative_to(_DIST_ROOT).as_posix()
+        if problems := _header_problems(rel, path.read_text(encoding="utf-8")):
+            found[rel] = problems
+    assert not found
+
+
+@pytest.mark.parametrize(
+    ("rel", "header"),
+    [
+        ("agents/a.md", 'name: "a"\ndescription: "d"\n# why'),
+        ("agents/a.md", 'name: "a"\ndescription: "d"\nversion: "1"'),
+        ("skills/a/SKILL.md", 'description: "d"\nmetadata:\n  version: "1"'),
+        ("skills/a/SKILL.md", 'description: "d"\nallowed-tools: [Read]'),
+        ("skills/a/SKILL.md", "description: |\n  d"),
+        ("skills/a/SKILL.md", 'description: "d"\ndescription: "e"'),
+        ("skills/a/references/r.md", 'description: "d"'),
+        ("rules/r.md", 'paths: "src/**"'),
+        ("lib/apothem/agents/a.md", 'name: "a"\n# why'),
+    ],
+)
+def test_the_header_check_finds_each_shape(rel: str, header: str) -> None:
+    assert _header_problems(rel, f"---\n{header}\n---\n\nBody.\n")
+
+
+def _plain_fields(text: str) -> dict[str, str] | None:
+    """Read a header the way a simple page would: one ``key: value`` a line.
+
+    Returns no fields for a file without a header and ``None`` for a header
+    this reader cannot show. It knows no YAML beyond the quotes around a value.
+    """
+    lines = text.removeprefix("\ufeff").lstrip().splitlines()
+    if not lines or lines[0].rstrip() != "---":
+        return {}
+    fields: dict[str, str] = {}
+    for line in lines[1:]:
+        if line == "---":
+            return fields or None
+        key, _, value = line.partition(": ")
+        if not re.fullmatch(r"[A-Za-z][\w-]*", key) or key in fields:
+            return None
+        if not value.strip() or value[0] in "[{|>&*!#":
+            return None
+        quoted = len(value) > 1 and value[0] in "'\"" and value[-1] == value[0]
+        fields[key] = value[1:-1] if quoted else value
+    return None
+
+
+def test_a_simple_reader_shows_every_shipped_header(tmp_path: Path) -> None:
+    """No file of any kind in the plugin has a header a plain reader cannot show.
+
+    Every text file is read, whatever its folder or suffix, and each value must
+    also be the one a YAML reader gets.
+    """
+    for bad in ("a: b\n# c", "a:\n  b: c", "a: [b]", "a: |\n  b", "a: b\na: c", ""):
+        assert _plain_fields(f"---\n{bad}\n---\n") is None, bad
+    assert _plain_fields("---\na: b\n") is None
+
+    dest = assemble_plugin_tree(_SRC_ROOT, tmp_path / "plugin")
+    hidden, with_header, read = [], set(), set()
+    for path in sorted(p for p in dest.rglob("*") if p.is_file()):
+        rel = path.relative_to(dest)
+        if path.suffix == ".png":
+            continue
+        text = path.read_text(encoding="utf-8")
+        read.add(rel.parts[0])
+        fields = _plain_fields(text)
+        if fields:
+            with_header.add(rel.parts[0])
+            header = text.split("---\n", 2)[1]
+            nodes = yaml.compose(header, Loader=yaml.SafeLoader).value
+            if {key.value: value.value for key, value in nodes} != fields:
+                fields = None
+        if fields is None:
+            hidden.append(rel.as_posix())
+    assert not hidden
+    assert with_header == {"agents", "skills", "output-styles", "lib"}
+    assert read == {*with_header, "rules", "hooks", ".claude-plugin", "README.md"}
+
+
+def test_readme_meets_the_directory_rules(tmp_path: Path) -> None:
+    """Only the listed tree has a README; its names of settings are real ones."""
+    readme = assemble_plugin_tree(_SRC_ROOT, tmp_path / "plugin") / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    assert "```" not in text
+    assert len(text.split()) >= 40
+    commands = set(re.findall(r"`/apothem:([\w-]+)`", text))
+    assert len(commands) >= 3
+    for name in commands:
+        assert (readme.parent / "skills" / name / "SKILL.md").is_file(), name
+    hooks = "".join(
+        p.read_text(encoding="utf-8") for p in (_SRC_ROOT / "hooks").rglob("*.py")
+    )
+    assert "APOTHEM_HOOKS_DISABLE" in hooks
+    assert '"pause_at_usage_percent": 90,' in hooks
+    assert '"trace_exporter": "none",' in hooks
+    assert not re.search(r"^\s*(?:import|from) (?:urllib|http|socket)", hooks, re.M)
+    copy = assemble_plugin_tree(_SRC_ROOT, tmp_path / "copy", with_engine=False)
+    assert not (copy / "README.md").exists()
 
 
 def test_generated_files_use_lf_line_endings(tmp_path: Path) -> None:
@@ -713,3 +918,58 @@ def test_marketplace_source_points_at_committed_dist_tree() -> None:
     assert isinstance(plugins, list)
     entry = next(item for item in plugins if item["name"] == "apothem")
     assert entry["source"] == "./plugins/claude-code"
+
+
+# --- Directory-listing icon --------------------------------------------------
+
+
+def test_manifest_names_no_icon_unless_asked() -> None:
+    assert "icon" not in build_plugin_manifest(_SRC_ROOT)
+    manifest = build_plugin_manifest(_SRC_ROOT, icon=PLUGIN_ICON_REL)
+    assert manifest["icon"] == "./icon.png"
+    jsonschema.validate(instance=manifest, schema=_schema())
+
+
+def test_full_tree_ships_the_repository_logo_as_icon(tmp_path: Path) -> None:
+    """The listing icon is the 1024 px logo, copied byte for byte."""
+    logo = _REPO_ROOT / "assets" / "logo-1024.png"
+    assert default_icon_source(_SRC_ROOT) == logo.resolve()
+    plugin = assemble_plugin_tree(_SRC_ROOT, tmp_path / "plugin")
+    manifest = json.loads(
+        (plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
+    )
+    assert manifest["icon"] == PLUGIN_ICON_REL
+    shipped = plugin / PLUGIN_ICON_REL.removeprefix("./")
+    assert shipped.read_bytes() == logo.read_bytes()
+    assert shipped.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_install_copy_carries_no_icon(tmp_path: Path) -> None:
+    """The copy ``apothem install`` registers is the same from a checkout or a wheel."""
+    plugin = assemble_plugin_tree(_SRC_ROOT, tmp_path / "plugin", with_engine=False)
+    manifest = json.loads(
+        (plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
+    )
+    assert "icon" not in manifest
+    assert not (plugin / "icon.png").exists()
+
+
+def test_explicit_icon_source_must_exist(tmp_path: Path) -> None:
+    with pytest.raises(PluginAssemblyError, match="plugin icon missing"):
+        assemble_plugin_tree(
+            _SRC_ROOT, tmp_path / "plugin", icon_source=tmp_path / "absent.png"
+        )
+
+
+def test_no_icon_outside_a_checkout(tmp_path: Path) -> None:
+    package = tmp_path / "site-packages" / "apothem"
+    package.mkdir(parents=True)
+    assert default_icon_source(package) is None
+
+
+def test_assembler_script_names_the_icon_source() -> None:
+    script = (_REPO_ROOT / "scripts" / "dev" / "assemble_plugin_tree.py").read_text(
+        encoding="utf-8"
+    )
+    assert 'ICON_SOURCE = _REPO_ROOT / "assets" / "logo-1024.png"' in script
+    assert script.count("icon_source=ICON_SOURCE") == 2

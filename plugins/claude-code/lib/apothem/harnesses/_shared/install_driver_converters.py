@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Harness-native agent/command/skill text converters (pure render helpers)."""
 
 from __future__ import annotations
@@ -9,7 +7,11 @@ import re
 from pathlib import Path
 from typing import Final
 
-from apothem.lib.claude_skill_frontmatter import fold_apothem_metadata
+from apothem.lib.agent_turns import turn_limit
+from apothem.lib.claude_skill_frontmatter import (
+    drop_apothem_keys,
+    fold_apothem_metadata,
+)
 from apothem.lib.claude_skill_split import split_command_skill, without_bindings
 from apothem.lib.frontmatter import (
     field_value,
@@ -103,7 +105,7 @@ def _generated_skill_text(
 #: ignores ``disable-model-invocation``; it reads
 #: ``policy.allow_implicit_invocation`` (default ``true``) from
 #: ``agents/openai.yaml``, and ``false`` still allows explicit ``$skill``
-#: invocation (https://developers.openai.com/codex/skills, retrieved 2026-10-02).
+#: invocation (https://learn.chatgpt.com/docs/build-skills, retrieved 2026-10-02).
 _CODEX_POLICY_PATH: Final[str] = "agents/openai.yaml"
 _CODEX_USER_ONLY_POLICY: Final[str] = (
     "# Written by Apothem: the skill sets disable-model-invocation: true.\n"
@@ -155,13 +157,14 @@ def _native_skill_emission(
 
     - ``claude_code``: source key names renamed to Claude Code's spelling
       (:data:`CLAUDE_CODE_SKILL_KEY_RENAMES`), then the Apothem-only keys
-      folded under ``metadata`` (:func:`fold_apothem_metadata`).
+      left out (:func:`drop_apothem_keys`), so each header is plain fields.
     - ``codex``: ``agents/openai.yaml`` disabling implicit invocation for a
       skill whose source sets ``disable-model-invocation: true``.
     - ``qwen_code``: the ``allowed-tools`` string as Qwen Code's ``allowedTools``
       list (:func:`translate_allowed_tools`).
     - :data:`SHARED_EMISSION`, for the skill folders in the user home that
-      several installs write: the Claude Code key names and metadata fold (the
+      several installs write: the Claude Code key names, then the Apothem-only
+      keys folded under ``metadata`` (:func:`fold_apothem_metadata`; the
       standard ``metadata`` map keeps the Apothem-only keys), and the Codex
       policy sidecar for a skill that disables model invocation, because Codex
       reads the folder whether or not the Codex adapter is installed. The
@@ -178,7 +181,7 @@ def _native_skill_emission(
         return fold_apothem_metadata(renamed), sidecars
     if harness_name == "claude_code":
         renamed = _rename_frontmatter_keys(skill_text, CLAUDE_CODE_SKILL_KEY_RENAMES)
-        return fold_apothem_metadata(renamed), {}
+        return drop_apothem_keys(renamed), {}
     if harness_name == "codex" and _source_disables_model_invocation(skill_text):
         return skill_text, {_CODEX_POLICY_PATH: _CODEX_USER_ONLY_POLICY}
     if harness_name == "qwen_code":
@@ -201,6 +204,10 @@ def claude_code_command_skill_files(
     is the install root's ``## Installed Reference Paths`` note, appended last;
     the plugin tree ships no note. A command with nothing to move yields a
     ``SKILL.md`` that differs from the source only by the frontmatter fold.
+
+    Returns:
+        Each file's path below the skill folder mapped to its text; ``SKILL.md`` is
+        always there.
     """
     split = split_command_skill(claude_code_skill_text(source_text))
     return {"SKILL.md": split.skill.rstrip() + "\n" + note, **split.references}
@@ -417,9 +424,9 @@ def _gemini_agent_text(source_path: Path) -> str:
         denied = denied_servers(_agent_scalar_list(source_path, "disallowedTools"))
         tools = with_mcp_entries(source_path.stem, tools, denied)
         frontmatter += _yaml_list("tools", tools) if tools else "tools: []\n"
-    max_turns = (field_value(source_path, "maxTurns") or "").strip()
-    if max_turns.isdigit():
-        frontmatter += f"max_turns: {int(max_turns)}\n"
+    max_turns = turn_limit(source_path)
+    if max_turns is not None:
+        frontmatter += f"max_turns: {max_turns}\n"
     return f"{frontmatter}---\n\n{body}\n"
 
 

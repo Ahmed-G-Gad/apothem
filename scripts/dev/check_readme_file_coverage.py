@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Report files a folder ships that its own README never names.
 
 Why this check exists. The per-folder README is the folder's operating
@@ -162,6 +160,9 @@ def is_excluded(path: Path) -> bool:
     ``tests/conformity/*/pass|fail/`` folders, whose READMEs describe what the
     corpus proves rather than indexing each fixture file, and the single-file
     ``pass.py`` / ``fail.py`` fixtures a validator's test folder carries.
+
+    Returns:
+        True for a path the check skips.
     """
     parts = path.parts
     if any(part in EXCLUDED_PARTS for part in parts):
@@ -180,6 +181,12 @@ def tracked_files(root: Path) -> set[Path]:
     else the repo deliberately ignores — an earlier draft of this check
     reported a gitignored ``tsconfig.tsbuildinfo`` as an undocumented file.
     The tracked set is the honest definition of what the repo ships.
+
+    Returns:
+        The paths, relative to *root*.
+
+    Raises:
+        SystemExit: git is not installed, or it cannot list the files.
     """
     git = shutil.which("git")
     if git is None:
@@ -224,6 +231,9 @@ def nearest_ancestor_readme(folder: Path, tracked: set[Path]) -> Path | None:
     carries a tracked README. Presence is read from the tracked set rather than
     the disk, so an untracked local README cannot make the check skip a folder
     that CI still checks.
+
+    Returns:
+        The README's path, or None.
     """
     for ancestor in folder.parents:
         candidate = ancestor / "README.md"
@@ -257,6 +267,13 @@ def subfolder_findings(root: Path, tracked: set[Path]) -> dict[Path, list[str]]:
     must be named by its path from the README's folder (see ``path_named_in``):
     otherwise ``app/page.tsx`` in the README would vouch for every other
     ``page.tsx`` below it.
+
+    Args:
+        root: The repository root.
+        tracked: What :func:`tracked_files` returned.
+
+    Returns:
+        Folder of the governing README -> the files it does not name.
     """
     governed: dict[Path, list[Path]] = {}
     for rel in sorted(tracked):
@@ -302,6 +319,13 @@ def named_in(readme_text: str, filename: str) -> bool:
     that is still a reader finding it. The stem is accepted too, because a
     table sometimes writes ``install`` for ``install.sh`` where the folder
     ships several extensions of one recipe.
+
+    Returns:
+        True when the name, or its stem in backticks, occurs in the text.
+
+    Example:
+        >>> named_in("Run `install` first.", "install.sh")
+        True
     """
     if filename in readme_text:
         return True
@@ -323,6 +347,13 @@ def path_named_in(readme_text: str, relative: str) -> bool:
     left, so ``docs/page.tsx`` is not named by ``app/docs/page.tsx``. Any folder
     segment may be written as a placeholder (``<adapter>`` or ``*``); the file
     name itself must be literal.
+
+    Returns:
+        True when the text names that path.
+
+    Example:
+        >>> path_named_in("| `app/docs/page.tsx` | the docs page |", "docs/page.tsx")
+        False
     """
     *folders, filename = relative.split("/")
     segments = [rf"(?:{re.escape(part)}|{_PLACEHOLDER_SEGMENT})" for part in folders]
@@ -336,6 +367,12 @@ def main(argv: list[str] | None = None) -> int:
 
     Post-conditions: prints one line per unnamed file, grouped by folder, and
     a total. Exits 0 unless ``--strict`` was passed and findings exist.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        1 with ``--strict`` when a file is unnamed, else 0.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("root", nargs="?", type=Path, default=REPO_ROOT)

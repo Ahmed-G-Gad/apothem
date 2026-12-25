@@ -1,43 +1,45 @@
 ---
-title: "发布周期操作手册"
-description: "从本地闸门、经签名的 GitHub Release，到 npm 发布的完整发布工作流。"
+title: "发布周期运行手册"
+description: "从本地检查，经已签名的 GitHub Release，到发布至 npm 的完整发布流程。"
 machineTranslated: true
-sourceHash: "13ef74332c60b24f"
+sourceHash: "f88dd19cae911d74"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-本操作手册将 `apothem` 的一次 `vX.Y.Z` 发布从干净的工作树推进到经过验证的分发表面。该流程是为使用 `gh`、`git` 和发布级 shell 的维护者编写的；它以一个经过验证的 Release 页面、一份已归档的 CHANGELOG，以及一次确认每个面向用户的表面都能响应规范安装命令的安装路径冒烟测试作为结束。
+如何从检查全部通过的 `main` 发布 `vX.Y.Z`，直到发布版本经过核对。如果某一步失败，转到[第 6 节](#6-故障恢复)。
 
-发布模型是**追加式**的。每次发布在 `main` 上添加一个提交（发布拉取请求的压缩合并）和一个经签名的附注 `vX.Y.Z` 标签；任何内容都不会被强制推送，任何较早的标签、GitHub Release 或 npm 版本都不会被移除。每个发布都保留其标签、其 GitHub Release 和其 npm 版本，并且全部保持已发布状态：npm 版本不可变（已发布的 `name@version` 永远无法被替换），而固定版本的安装依赖于这些标签。
+发布版本是**只增不改**的：每个版本在 `main` 上增加一个提交和一个已签名标签。不做任何强制推送，每个已发布的标签、GitHub Release 和 npm 版本都保留。npm 版本不可变，已发布的版本永远无法替换。
 
-标签推送会启动三个工作流。`.github/workflows/release.yml` 构建、签名、证明并发布 GitHub Release 及其完整的产物集：sdist、wheel、CycloneDX SBOM、Sigstore cosign 签名包、SLSA-3 出处溯源，以及平台运行时归档。`publish-npm.yml` 通过 npm 受信任发布将 `@ahmed-g-gad/apothem` 发布到 npmjs.com，`publish-vscode.yml` 打包 VS Code 扩展，并将其发布到 Visual Studio Marketplace。带版本号的 CHANGELOG 部分随发布提交一同落地；操作者在全部三个工作流都完成后运行安装路径冒烟测试。
+推送标签会并行启动三个工作流：
 
-## 1. 前置条件
+| 工作流 | 发布内容 |
+|---|---|
+| `release.yml` | GitHub Release：sdist、wheel、SBOM、VS Code 软件包、平台归档文件、签名和 SLSA level 3 来源证明 |
+| `publish-npm.yml` | npmjs.com 上的 `@ahmed-g-gad/apothem` |
+| `publish-vscode.yml` | Visual Studio Marketplace 上的 `ahmed-g-gad.apothem-vscode` |
 
-维护者在打标签前确认以下各项：
+每个工作流都在发布前停下，等待你在 `release` 环境中审批。
 
-- **工作树。** 干净（`git status` 显示无任何待处理项）。该发布的所有功能工作都已在 `main` 上。
-- **CI 为绿色。** `main` 上最新的 CI 运行已成功：`gh run list --workflow ci.yml --branch=main --limit=1 --json conclusion --jq '.[0].conclusion'` 返回 `success`。不带 `--workflow` 时，该命令读取的是任意工作流（例如 Badges）的最新运行，而不是 CI。§2.4 中的就绪检查稍后会在发布提交上检查每个必需的工作流；`scripts/release/check-release-ready.sh` 列出了这些工作流。
-- **工具链。** `gh`（GitHub CLI）2.40 或更高版本，已针对 `ahmed-g-gad` 完成认证；`git` 2.40 或更高版本，已加载 GPG 签名子密钥；`@ahmed-g-gad/apothem` 的 npm 受信任发布者绑定已生效（按照[发布者账户设置操作手册](/docs/runbooks/publisher-account-setup)验证）。
-- **版本锚点已对齐。** `pyproject.toml` 中声明的版本字符串与计划的标签去掉 `v` 前缀后一致（由 §2.1 连同其他所有锚点一起设置）。验证：
+## 1. 前提条件
+
+- [ ] **所有内容都在 `main` 上**，且 `git status` 干净。
+- [ ] **CI 全部通过**。此命令打印 `success`。不带 `--workflow` 时，它读取的是任意工作流的最新一次运行，而不是 CI。
 
   ```bash
-  grep '^version' pyproject.toml
+  gh run list --workflow ci.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion'
   ```
 
-  预期输出（针对一次 `vX.Y.Z` 发布；占位符代表正在进行的发布标签）：
-
-  ```text
-  version = "X.Y.Z"
-  ```
-
-- **CHANGELOG 条目已暂存。** 发布要点位于 Keep-a-Changelog 标题体系中的 `## [Unreleased]` 下；§2.1 会在落地该标签的提交中将它们转为带日期的版本部分。
+- [ ] **工具就绪**。`gh` 2.40 或更高版本，以 `ahmed-g-gad` 登录；`git` 2.40 或更高版本，已加载你的 GPG 签名密钥；并已设置好 [npm 可信发布者](/docs/runbooks/publisher-account-setup)。
+- [ ] **变更日志就绪**。条目位于 `## [Unreleased]` 下。
+- [ ] **没有混入二进制文件**。运行[二进制产物清查](/docs/security/binary-artifacts-sweep)页面上的命令。它应当什么也不打印。
+- [ ] **安全页面属实**。将[分支保护](/docs/security/branch-protection-ruleset)和[Webhook 审计](/docs/security/webhooks-audit)与线上设置对照。
 
 ## 2. 打标签并触发
 
 ### 2.1 编写发布提交
 
-与其他所有更改一样，发布提交通过一个以压缩方式合并（squash merge）的拉取请求进入 `main`。分支保护不约束管理员，管理员可以直接推送到 `main`；本操作手册不使用这种绕过方式。请在 `release/vX.Y.Z` 分支上创建该提交。版本号分布在超过一打的文件中，因此不要手工编辑它们。一条命令即可更新全部文件：
+发布提交与其他任何改动一样，要经过拉取请求。作为管理员你可以直接推送到 `main`；不要这样做。
+
+**1. 更改版本号**。版本号出现在十几个以上的文件中，所以让脚本来做：
 
 ```bash
 git checkout main
@@ -47,55 +49,27 @@ npm ci --prefix site
 python scripts/release/bump_version.py X.Y.Z
 ```
 
-`bump_version.py` 会一并更新每个版本锚点：
+| 选项 | 作用 |
+|---|---|
+| `--dry-run` | 列出改动，不写入任何内容 |
+| `--date YYYY-MM-DD` | 设置发布日期。默认：UTC 当天。 |
+| `--no-regen` | 跳过重新构建插件包、测试基准文件和文档页面 |
 
-- 每个打包、扩展、插件和市场清单，以及引用文件（版本号和发布日期）：
+当缺少 `site/node_modules`、版本号格式错误或版本号会降低时，脚本在改动任何内容之前就停止。用同一版本号再次运行只会修复遗漏的文件。脚本中的 `JSON_ANCHORS` 和 `NPX_PIN_ANCHORS` 列出了它会改动的文件。
 
-  ```text
-  pyproject.toml
-  package.json
-  site/package.json
-  site/package-lock.json            (the project entries only)
-  vscode-extension/package.json
-  gemini-extension.json
-  qwen-extension.json
-  .claude-plugin/marketplace.json   (top level and metadata)
-  plugins/apothem/plugin.json
-  plugins/apothem/.codex-plugin/plugin.json
-  CITATION.cff
-  ```
+**2. 在 `SECURITY.md` 中手动做两处编辑**。脚本只会为新的次版本添加一个受支持的 `X.Y.x` 行。
 
-- 通过 npx 运行引擎的包装文件，其中的 `npx @ahmed-g-gad/apothem@X.Y.Z` 调用固定到该发布版本：
-
-  ```text
-  commands/apothem.toml
-  qwen-commands/apothem.md
-  GEMINI.md
-  QWEN.md
-  plugins/apothem/skills/apothem/SKILL.md
-  vscode-extension/extension.js
-  vscode-extension/package.json
-  vscode-extension/README.md
-  ```
-
-  这两个列表是 `scripts/release/bump_version.py` 中的 `JSON_ANCHORS` 和 `NPX_PIN_ANCHORS`；权威来源是该脚本，而不是本页。
-
-- `CHANGELOG.md`：`[Unreleased]` 条目变为带日期的 `## [X.Y.Z]` 部分，`[Unreleased]` 改为从 `vX.Y.Z` 开始比较，并添加一个 `[X.Y.Z]` 链接。
-- `SECURITY.md`：新的次版本会获得一个受支持的 `X.Y.x` 行。较旧的次版本是否继续列出由你决定；脚本会打印一条提醒。
-
-有两处 `SECURITY.md` 编辑需要你在同一个提交中手工完成：
-
-- 在“Release tags are not all the same kind of object”下的签名标签表顶部添加新标签。脚本不会改动该表。该行内容为：
+- 在“Release tags are not all the same kind of object”下的表格顶部添加该标签：
 
   ```text
   | `vX.Y.Z` | annotated, GPG-signed | `git verify-tag vX.Y.Z` |
   ```
 
-- 对于新的次版本，将上一个次版本的行改为你为其保留的支持级别，例如“Critical security fixes only, until `<date>`”。
+- 对于新的次版本，把上一个次版本那一行改为你为它保留的支持范围，例如“Critical security fixes only, until `<date>`”。更早的次版本是否继续列出由你决定。
 
-随后它会重新生成派生树：Claude Code 插件包、行为差异黄金基准，以及文档参考页和变更日志页。传入 `--dry-run` 可先列出更改，传入 `--date YYYY-MM-DD` 可设置发布日期（默认：UTC 时区的今天），传入 `--no-regen` 可跳过重新生成。文档页面使用 `site/node_modules` 中的 Markdown 包构建，因此当该文件夹缺失时，脚本会在更改任何文件之前停止；`npm ci --prefix site` 会安装它。该脚本会拒绝格式错误的版本号或降级，而用当前版本号重新运行它只会重新对齐零散的锚点。
+**3. 检查结果**。`pyproject.toml` 中写着 `version = "X.Y.Z"`，变更日志标题为 `## [X.Y.Z] - YYYY-MM-DD`（[第 4 节](#4-changelog-纪律)）。评审完整的差异。
 
-审查差异，然后提交、推送分支并创建拉取请求：
+**4. 创建拉取请求**。`-s` 会添加 `Signed-off-by` 行，一项必需检查会在每个提交上查找它。标题加上 ` (#N)` 会成为提交主题，必须不超过 72 个字符。
 
 ```bash
 git add -A
@@ -105,9 +79,7 @@ gh pr create --base main --head release/vX.Y.Z \
   --title "chore(release): cut vX.Y.Z" --body "Release vX.Y.Z."
 ```
 
-`-s` 标志会添加 `Signed-off-by` 行，必需检查 `Require Signed-off-by` 会在拉取请求的每个提交上查找该行。压缩提交的主题是拉取请求标题加上 ` (#N)`，并且必须在 72 个字符以内。
-
-等待必需检查通过，然后以压缩方式合并该拉取请求，并将合并提交拉取到你的克隆中：
+**5. 检查通过后合并：**
 
 ```bash
 gh pr checks release/vX.Y.Z --required --watch
@@ -117,55 +89,52 @@ git pull --ff-only origin main
 git log -1 --format='%h %s'
 ```
 
-最后一条命令会打印短哈希，后跟 `chore(release): cut vX.Y.Z (#N)`。GitHub 创建该压缩提交并用它自己的密钥签名，因此该提交不带有你的 GPG 签名。你对发布的签名是标签上的签名（§2.2），安装器会检查它。合并会在 `main` 上启动标准 CI 矩阵（lint、test、build）；在打标签之前等待其变绿。
+最后一行打印哈希值和 `chore(release): cut vX.Y.Z (#N)`。GitHub 用它自己的密钥签名该提交。你的签名在标签上，安装脚本检查的就是它。
 
-§2.4 中的就绪检查还要求 CodeQL 和合规工作流在发布提交上均为绿色。这两个工作流都只在各自的路径发生变化时才会运行，而发布提交通常不会改动这些路径，因此请在发布提交成为 `main` 的最新提交之后启动它们，然后确认每次运行都对应该提交：
+**6. 让该提交上的每个必需工作流都通过**。§2.4 的检查需要 `scripts/release/check-release-ready.sh` 中列出的全部十二个；`release.yml` 从标签运行，其余从 `main` 运行。有些只在其自身路径变化时运行。CodeQL 和 Conformity 通常不会在发布提交上启动，所以手动启动它们：
 
 ```bash
 gh workflow run codeql.yml --ref main
 gh workflow run conformity.yml --ref main
-gh run list --workflow codeql.yml --commit "$(git rev-parse HEAD)" --limit 1
-gh run list --workflow conformity.yml --commit "$(git rev-parse HEAD)" --limit 1
+gh run list --commit "$(git rev-parse HEAD)" --limit 30
 ```
 
-在打标签之前，等待两者都成功；在发布完成之前，不要向 `main` 合并任何其他内容：之后的合并会使 `main` 偏离发布提交，而且 CI 会取消同一分支上仍在进行中的运行。
+用同样方式启动其他缺失的工作流，并等它们全部完成。**在发布版本发出之前，不要向 `main` 合并任何其他内容**：合并会让 `main` 越过发布提交，CI 会取消该分支上仍在进行中的运行。
 
 ### 2.2 签名并推送标签
 
-为 §2.1 中的压缩提交打标签，它就是你克隆中 `main` 的最新提交：
+给压缩提交打标签，它现在是你本地克隆中 `main` 的头部：
 
 ```bash
 git tag -a -s vX.Y.Z -m "vX.Y.Z"
 git push origin vX.Y.Z
 ```
 
-`-a -s` 组合会生成一个经 GPG 签名的附注标签。签名密钥缺失或被锁定会让 `git tag` 本身失败，此时尚未推送任何内容（§6）。该推送会触发 `.github/workflows/release.yml`，由它构建、签名、证明并发布。
+没有签名密钥时，`git tag` 会在推送任何内容之前失败。只推送 `vX.Y.Z` 标签：`vX.Y.Z-rc.1` 这样的标签也会启动同样的三个工作流。
 
 ### 2.3 确认发布工作流已完成
 
 ```bash
-gh run watch $(gh run list --workflow=release.yml --limit=1 --json databaseId --jq '.[0].databaseId')
+run_id=$(gh run list --workflow=release.yml --limit=1 --json databaseId --jq '.[0].databaseId')
+gh run watch "$run_id"
 ```
 
-该工作流运行构建（sdist + wheel，然后为这些分发包生成一份 CycloneDX SBOM，写在它们旁边）、无密钥 cosign 签名、SLSA-3 出处溯源的生成与验证、平台归档构建（darwin / linux / windows）、带有聚合 `SHA256SUMS` 清单的归档签名，以及最终的 GitHub Release 发布。维护者检查 `publish GitHub Release` 作业日志中的产物上传确认信息。
-
-`publish GitHub Release` 作业在 `release` 环境中运行，该环境需要维护者批准，因此前面的作业通过后，运行会停在此处等待。可在运行页面上批准（**Review deployments**，审查部署），也可以在 shell 中执行以下命令：
+它构建、签名、创建并验证来源证明，打包平台归档文件，然后在 `publish GitHub Release` 处等待。在该运行的页面上审批（**Review deployments**），或在 shell 中审批：
 
 ```bash
-run_id=$(gh run list --workflow=release.yml --limit=1 --json databaseId --jq '.[0].databaseId')
 env_id=$(gh api repos/ahmed-g-gad/apothem/environments/release --jq .id)
 gh api -X POST "repos/ahmed-g-gad/apothem/actions/runs/${run_id}/pending_deployments" \
   -F "environment_ids[]=${env_id}" -f state=approved -f comment="vX.Y.Z"
 ```
 
-标签推送还会启动 npm 和 VS Code 扩展工作流。它们的发布作业会等待同样的批准，直到 §2.4 中处理。
+在 §2.4 通过之前，让 npm 和 VS Code 的运行保持等待。
 
 ### 2.4 确认 npm 发布
 
-标签推送还会与 `release.yml` 并行运行 `publish-npm.yml`。npm 工作流不等待发布工作流；把关点是 `release` 环境的批准。待 §2.3 中的发布工作流结束之后，再确认就绪状态。该检查读取发布记录、工作流运行记录以及已发布的 SBOM，因此请先准备两项输入：
+**先检查发布版本是否就绪**。脚本需要两样东西：
 
-- **`GH_TOKEN`。** 即便 `gh` 已登录，缺少该变量时脚本也会拒绝运行。请使用仅限于 `ahmed-g-gad/apothem` 的细粒度个人访问令牌，并授予 **Actions: Read**（工作流运行）与 **Contents: Read**（发布版本）权限。该检查不写入任何内容，因此无需写入权限。由 `gh auth token` 得到的令牌会带上该登录的全部权限范围，因此应优先使用细粒度令牌。
-- **已发布的 SBOM。** 该检查读取 `dist/release-assets/sbom.cdx.json`，即发布所附带的 CycloneDX 文件。请下载发布版本所发布的副本，而不是本地构建的版本。
+- **`GH_TOKEN`**，即使 `gh` 已登录也需要。使用限定于 `ahmed-g-gad/apothem` 的细粒度个人访问令牌，权限为 **Actions: Read** 和 **Contents: Read**。该检查不写入任何内容。避免使用 `gh auth token`，它带有你登录的全部权限范围。
+- **已发布的 SBOM**，而不是你自己构建的。
 
 ```bash
 read -rs GH_TOKEN && export GH_TOKEN
@@ -175,49 +144,51 @@ gh release download vX.Y.Z --repo ahmed-g-gad/apothem \
 bash scripts/release/check-release-ready.sh vX.Y.Z
 ```
 
-以下任一情况都会使检查失败：发布为草稿或预发布版本；标签所指提交的某个必需工作流未通过；SBOM 缺失；SBOM 描述的是其他版本；或 SBOM 漏掉了某个 vendored 包。失败信息会指明原因。
+当发布版本是草稿或预发布、某个必需工作流在标签对应的提交上未通过，或 SBOM 缺失、标明了另一个版本、遗漏了某个内置软件包时，它会失败并说明原因。
 
-检查通过后，请按照 §2.3 中的方式批准等待中的 `Publish npm` 运行（其运行 ID 来自 `gh run list --workflow=publish-npm.yml`）。该工作流通过 npm 受信任发布（OIDC）将 `@ahmed-g-gad/apothem@X.Y.Z` 发布到 npmjs.com；仓库中不存储任何注册表令牌。也请批准等待中的 `Publish VS Code Extension` 运行。它会打包 `apothem.vsix`，并以 `ahmed-g-gad.apothem-vscode` 的名称将其发布到 Visual Studio Marketplace。发布步骤仅当仓库变量 `VSCODE_MARKETPLACE_READY` 为 `true` 且配置了一种凭据时运行：变量 `VSCE_AUTH=oidc`（Marketplace 受信任发布，不存储机密）、变量 `VSCE_AUTH=entra`、`AZURE_CLIENT_ID` 和 `AZURE_TENANT_ID`（一个短期有效的 Microsoft Entra ID 令牌，不存储机密），或 `VSCE_PAT` 机密。三者都没有时，该运行会打包扩展，并跳过发布。凭据是一个开关，而不是重试：某条路径上的发布失败不会自行回退到另一条路径。每条路径的设置见下方的[通过受信任发布进行 Marketplace 发布](#通过受信任发布进行-marketplace-发布)（首选）和[通过 Microsoft Entra ID 进行 Marketplace 发布](#通过-microsoft-entra-id-进行-marketplace-发布)。
+**然后按 §2.3 的方式审批另外两个运行**。用 `--workflow=publish-npm.yml` 和 `--workflow=publish-vscode.yml` 获取它们的 ID。
 
-若要在一次失败的运行之后再次发布，为同一标签调度该工作流（`gh workflow run publish-npm.yml --field tag=vX.Y.Z`）。当该版本已在注册表上时，它会跳过发布，因为 npm 版本不可变。
+- **npm** 通过 npm 可信发布进行发布；仓库不存储任何 npm 令牌。要重试，运行 `gh workflow run publish-npm.yml --field tag=vX.Y.Z`。它会跳过已发布的版本。
+- **VS Code** 只有在仓库变量 `VSCODE_MARKETPLACE_READY` 为 `true` 且下面某一种凭据已设置时才发布。否则它打包扩展、跳过发布，**但仍以通过状态结束**，所以要阅读该运行的注释。
 
-#### 通过受信任发布进行 Marketplace 发布
+| 凭据 | 设置 | 存储的密钥 |
+|---|---|---|
+| [可信发布](#通过可信发布向-marketplace-发布)（首选） | `VSCE_AUTH=oidc` | 无 |
+| [Microsoft Entra ID](#通过-microsoft-entra-id-向-marketplace-发布) | `VSCE_AUTH=entra`、`AZURE_CLIENT_ID`、`AZURE_TENANT_ID` | 无 |
+| 个人访问令牌 | 不设置 `VSCE_AUTH` | `VSCE_PAT` |
 
-受信任发布让 Marketplace 直接接受本仓库的 GitHub OIDC 令牌：`vsce publish --oidc` 将发布作业的令牌换取为一个短期有效的 Marketplace 凭据。这里没有存储的机密，也没有 Azure 资源，因此这是首选路径。下方的 Entra 路径和 `VSCE_PAT` 机密作为由操作者选择的替代方案保留。
+工作流绝不会从一种凭据回退到另一种。发布失败时什么也没有发布，所以修改设置后对同一标签重新运行。先查看 Marketplace 页面，因为已经上线的版本无法发布第二次。
 
-1. **使用支持它的 vsce 版本。** 在这条路径上，发布作业会在发布之前检查 `tools/vsce` 中锁定的 vsce 版本；当锁定的版本较旧时，它会以一条指明最低版本的错误停止。Dependabot 会为该锁文件提出 vsce 更新；在切换之前，合并达到最低版本的那一个。
-2. **创建策略。** 以发布者的 Owner 身份登录，打开 `https://marketplace.visualstudio.com/manage/publishers/ahmed-g-gad`，并在 **Trusted Publishing** 下添加一条策略：
-   - 策略名称（Policy name）：任意名称，例如 `apothem-release`
-   - 仓库所有者（Repository owner）：`Ahmed-G-Gad`
-   - 仓库（Repository）：`apothem`
-   - 工作流（Workflow）：`publish-vscode.yml`
-   - 环境（Environment）：`release`
+```bash
+gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z
+```
 
-   这些字段名称取自 VS Code 发布指南中关于使用 GitHub Actions 和受信任发布进行发布的那一节（`https://code.visualstudio.com/api/working-with-extensions/publishing-extension`）。未确认：是否每个发布者都已能看到 Trusted Publishing 选项卡。如果你的发布者看不到，请使用 Entra 路径。
-3. **切换路径。** 保持 `VSCODE_MARKETPLACE_READY` 为 `true`，并设置选择器。请在没有标签等待时设置它，因为下一次标签推送会通过这条路径发布。
+只有在没有标签等待中时才修改这些设置：下一次发布会使用它们。
+
+#### 通过可信发布向 Marketplace 发布
+
+Marketplace 接受工作流自身的 GitHub 身份，因此没有密钥，也不需要 Azure 账户。它需要 `tools/vsce` 中的 vsce 为 4.1 或更高版本；版本更旧时发布作业会停止。
+
+1. 以发布者的 Owner 身份登录，打开 `https://marketplace.visualstudio.com/manage/publishers/ahmed-g-gad`，在 **Trusted Publishing** 下添加策略：名称任意，仓库所有者 `Ahmed-G-Gad`，仓库 `apothem`，工作流 `publish-vscode.yml`，环境 `release`。各字段说明见 [VS Code 发布指南](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)。
+2. 切换到它，并保持 `VSCODE_MARKETPLACE_READY` 为 `true`：
 
    ```bash
    gh variable set VSCE_AUTH --body oidc
    ```
 
-4. **发布。** 下一次标签推送，或针对现有标签的一次调度，会通过受信任发布进行发布。这条路径没有试运行：第一次发布就是检查，而带 `dry_run` 的调度只会警告未验证任何内容。
-5. **失败时回退。** 删除选择器，并为同一标签再次调度；设置了 `VSCE_PAT` 机密时，由令牌路径发布。失败的发布没有发布任何内容，因此可以为同一标签再次调度。
+3. 发布。此途径没有试运行：带 `dry_run` 时，工作流只会警告没有做任何检查。
 
-   ```bash
-   gh variable delete VSCE_AUTH
-   ```
+要退出此途径，运行 `gh variable delete VSCE_AUTH`。之后工作流使用 `VSCE_PAT`；若未设置该密钥，则跳过发布。
 
-#### 通过 Microsoft Entra ID 进行 Marketplace 发布
+#### 通过 Microsoft Entra ID 向 Marketplace 发布
 
-Entra 路径以一个短期有效的令牌取代存储的个人访问令牌。`publish-vscode.yml` 向 GitHub 请求一个 OIDC 令牌，`Azure/login` action 通过联合凭据将其换取为一次 Entra 登录，然后 `vsce publish --azure-credential` 使用由此得到的令牌进行发布。不存在客户端机密。`VSCE_PAT` 机密作为由操作者选择的回退方案保留；工作流从不自行切换到它。
+仅当可信发布不可用时使用。它需要一个 Entra 租户、一个应用注册和发布者成员资格。**它从未用于任何一次发布**；标记为“未确认”的步骤没有可以定论的来源。
 
-`tools/vsce` 中固定的 vsce 版本支持这条路径。它需要一个 Entra 租户、一个应用程序注册以及发布者成员身份，而上方的受信任发布不需要这些；当发布者无法使用受信任发布时，请使用这条路径。
+1. **找到账户**：发布者的所有者（发布者页面的 Members 标签页），以及一个你可以注册应用的 Entra 租户。未确认：两者的租户是否必须一致，以及 Azure DevOps 组织 `Ahmed-G-Gad` 是否必须连接到 Entra。如果第 5 或第 6 步失败，先检查这两项。
 
-1. **检查前置条件。** 找到拥有发布者 `ahmed-g-gad` 的账户（`https://marketplace.visualstudio.com/manage/publishers/ahmed-g-gad` 上的 Members 选项卡），以及你可以在其中注册应用程序的 Entra 租户。未确认：发布者所有者的租户是否必须与应用程序的租户一致，以及 Azure DevOps 组织 `Ahmed-G-Gad` 是否必须连接到 Entra（`dev.azure.com/Ahmed-G-Gad`，Organization settings，Microsoft Entra）。没有任何来源说明其中任何一项。如果第 5 步或第 6 步失败，请先检查这些。
+2. 在 `https://entra.microsoft.com` 的 App registrations、New registration 中**注册应用**：名称 `apothem-vscode-publish`，单租户，无重定向 URI，无客户端密钥，无 API 权限。你需要应用所有者权限，或 Application Administrator 之类的角色。复制 Application (client) ID 和 Directory (tenant) ID。
 
-2. **注册应用程序。** 在 `https://entra.microsoft.com` 中，打开 App registrations，然后点击 New registration。将其命名为 `apothem-vscode-publish`，选择单租户，并将重定向 URI 留空。在 Overview 中，复制 Application (client) ID 和 Directory (tenant) ID。不要创建客户端机密，也不要授予任何 API 权限。此步骤需要应用程序所有者权限，或诸如 Application Administrator 之类的 Entra 角色。
-
-3. **添加联合凭据。** 在该应用程序上，打开 Certificates & secrets、Federated credentials、Add credential，并选择场景“GitHub Actions deploying Azure resources”。输入组织 `Ahmed-G-Gad`、仓库 `apothem`、实体类型 `Environment`、环境名称 `release`，以及凭据名称 `apothem-release`。生成的字段必须为：
+3. 在 Certificates & secrets、Federated credentials 下**添加联合凭据**，场景选“GitHub Actions deploying Azure resources”：组织 `Ahmed-G-Gad`，仓库 `apothem`，实体类型 `Environment`，环境 `release`，凭据名称 `apothem-release`。各字段必须完全一致（区分大小写）：
 
    ```text
    issuer:   https://token.actions.githubusercontent.com
@@ -225,9 +196,7 @@ Entra 路径以一个短期有效的令牌取代存储的个人访问令牌。`p
    audience: api://AzureADTokenExchange
    ```
 
-   匹配是精确且区分大小写的。如果之后的登录以 AADSTS700213 或 AADSTS7002138 失败，请将该凭据与 `Azure/login` 写入作业日志的 `subject claim` 行进行比较。创建后立即出现 AADSTS70021 表示该凭据尚未传播；请等待几分钟后重试。
-
-4. **设置仓库变量。** 当 `VSCODE_MARKETPLACE_READY` 为 `true` 时，三个变量一旦全部设置，Entra 路径即生效，因此请在没有发布标签等待批准时设置它们。没有 `VSCODE_MARKETPLACE_READY=true` 时，不会进行任何登录，运行会跳过发布。
+4. **设置变量**。当 `VSCODE_MARKETPLACE_READY` 为 `true` 时，三个变量全部设置后该途径即生效。如果某个 ID 为空，该运行会发出警告并使用 `VSCE_PAT`，或者什么也不发布但仍以通过状态结束。
 
    ```bash
    gh variable set AZURE_CLIENT_ID --body "<application-client-id>"
@@ -235,50 +204,49 @@ Entra 路径以一个短期有效的令牌取代存储的个人访问令牌。`p
    gh variable set VSCE_AUTH --body entra
    ```
 
-   保持 `VSCODE_MARKETPLACE_READY` 和 `VSCE_PAT` 不变。当 `VSCE_AUTH` 为 `entra` 但 `AZURE_CLIENT_ID` 或 `AZURE_TENANT_ID` 为空时，无论是否设置了 `VSCE_PAT`，工作流都会记录一条警告，并且不使用 Entra 路径。随后，如果设置了 `VSCE_PAT` 机密，它就使用该机密；没有该机密时，它不发布任何内容，而运行仍以绿色结束，因此请留意该警告。
-
-5. **执行试运行。** 针对一个现有的发布标签调度该工作流，并设置 `dry_run`。在 Entra 路径上，它会登录、打印 Azure DevOps 配置文件，并在不发布的情况下验证发布者访问权限。令牌路径没有试运行：如果日志显示 `Marketplace credential mode: pat`，运行会以绿色结束并带有一条警告，且未验证任何内容。请批准等待中的 `release` 环境运行。
+5. 对一个已有标签**做一次试运行**并审批它。它会登录并检查你的访问权限，但不发布。
 
    ```bash
    gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z -f dry_run=true
    ```
 
-   预期：`Marketplace credential mode: entra`、一行与第 3 步中的 subject 相同的 `subject claim`，以及由第一个试运行步骤打印的配置文件 `id` 和 `displayName`。在第 6 步之前，验证步骤预计会以 403 失败。未确认：在没有 Azure 订阅的情况下登录，能否通过 Azure CLI 获得用于 Marketplace 的令牌。这次运行是对此的首次测试。如果在这里失败，请改为在某个订阅中注册一个用户分配的托管标识，这是 Microsoft 记载的路径。
+   应看到 `Marketplace credential mode: entra`（`pat` 表示没有做任何检查）、一行与第 3 步中主体一致的 `subject claim`，以及一个个人资料（profile）`id`。在完成第 6 步之前，验证步骤会以 403 失败。未确认：没有 Azure 订阅的登录能否取得 Marketplace 令牌。如果不能，改用订阅中的用户分配托管标识，这是 Microsoft 记录的途径。
 
-6. **将应用程序添加到发布者。** 在第 1 步中的 Members 选项卡上，以发布者 Owner 身份登录，并使用第 5 步中的配置文件 `id` 添加一名成员，角色为 Contributor。未确认：该对话框的字段标签，以及在应用程序成为某个 Azure DevOps 组织的成员之前，它是否接受该 id。按照一般规则，Azure DevOps 按组织添加应用程序标识。如果对话框拒绝该 id，请将服务主体添加到组织 `Ahmed-G-Gad`（Organization settings，Users，使用 Enterprise application 的 Object ID），然后重试。同样未确认：在该标识首次调用 Azure DevOps 之前，配置文件是否已存在。
+6. **把应用添加到发布者**。以发布者 Owner 身份，在 Members 标签页中添加成员，使用第 5 步得到的个人资料（profile）`id`，角色选 Contributor。未确认：在应用属于某个 Azure DevOps 组织之前，对话框是否接受该 ID。如果不接受，把服务主体添加到 `Ahmed-G-Gad`（Organization settings、Users，使用 Enterprise application 的 Object ID），然后重试。
 
-7. **再次执行试运行。** 验证步骤现在会以“verification succeeded for the publisher”成功；其消息仍然提到 Personal Access Token，因为 Entra 令牌走的是同一条路径。该检查证明的是发布者成员身份（Creator、Owner、Contributor 或 Reader），而不是发布权限。未确认：Contributor 是否足以发布更新。Microsoft 的角色说明称足够，而没有任何来源展示过以该角色进行的发布，因此第一次真正的发布就是证明。
+7. **再做一次试运行**。这次会显示“verification succeeded for the publisher”，并仍然提到 Personal Access Token。这证明了成员资格，但不证明有发布权限。未确认：Contributor 是否足够，因此第一次真正的发布才是证明。
 
-8. **发布一个版本。** 按照 §2.2 打标签并批准运行。步骤 `Publish to Visual Studio Marketplace (Entra ID)` 会运行，其环境头部只列出 `AZURE_TENANT_ID`，令牌回退步骤被跳过，vsce 打印 `DONE Published ahmed-g-gad.apothem-vscode`。大约四分钟后，Marketplace 库会列出新版本。
+8. **发布**。vsce 打印 `DONE Published ahmed-g-gad.apothem-vscode`。几分钟后 Marketplace 会列出该版本。
 
-9. **决定如何处理令牌。** 保留 `VSCE_PAT`，直到第一次成功的 Entra 发布；之后如果不需要回退，就删除该机密。一旦删除，被删除或为空的 Entra 变量会使运行以绿色结束且不发布：当 `VSCE_AUTH` 仍为 `entra` 时会带有一条警告，否则只有跳过通知。每次打标签后，请阅读该运行的注解。若要在全局个人访问令牌停用之后仍保留回退，请为 `Ahmed-G-Gad` 创建一个组织范围的令牌，使用自定义范围 Marketplace Manage 和你可接受的最短有效期，并将其存储为 `VSCE_PAT`。未确认：此步骤中的门户标签来自记忆，而非一手来源；Microsoft 称组织范围的令牌是一种临时变通办法，并且可能停止接受它们；而且 Microsoft 的各个页面对全局令牌的停用日期说法不一。
+9. **决定如何处理 `VSCE_PAT`**。保留到第一次 Entra 发布成功为止，之后删除，除非你想要后备方案。Microsoft 正在淘汰涵盖所有组织的令牌，并称范围更窄的令牌只是临时变通办法。后备令牌应限定到组织 `Ahmed-G-Gad`，使用自定义范围 Marketplace Manage，并设为你能接受的最短有效期。
 
-10. **回退到令牌。** 删除选择器并再次调度，然后批准运行。失败的 Entra 发布没有发布任何内容，因此可以为同一标签再次调度；请先检查 Marketplace 页面，因为已落地的版本无法发布两次。
+| 错误 | 检查什么 |
+|---|---|
+| `AADSTS700213` 或 `AADSTS7002138` | 将凭据与 `Azure/login` 日志中的 `subject claim` 行对照 |
+| 刚设置完就出现 `AADSTS70021` | 等几分钟；凭据尚未生效 |
+| “Can not acquire a Microsoft Entra ID access token” | 步骤 `Sign in to Microsoft Entra ID` 和联合凭据。如果登录通过，从 vsce 步骤的 `env` 中移除 `AZURE_TENANT_ID`。 |
+| “InvalidAccessException”或“not allowed” | 将个人资料（profile）`id` 与 Members 标签页对照 |
+| 试运行的验证步骤返回 403 | 该应用还没有角色 |
 
-    ```bash
-    gh variable delete VSCE_AUTH
-    gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z
-    ```
+选择它之前要了解这些限制：
 
-当 Entra 发布失败时，请阅读步骤日志：
-
-- 以“Can not acquire a Microsoft Entra ID access token”开头的消息表示登录或凭据链失败。请先检查 `Sign in to Microsoft Entra ID` 步骤和联合凭据。如果登录为绿色，请从工作流中 vsce 步骤的 `env` 里移除 `AZURE_TENANT_ID`；GitHub 自己的扩展发布工作流不导出它。
-- “InvalidAccessException”或“not allowed”表示该令牌的标识不是发布者成员。请将试运行中的配置文件 `id` 与 Members 选项卡进行比较。
-- 试运行验证步骤返回的 403 表示该应用程序尚无角色。
-
-这条路径有三项限制：
-
-- `id-token: write` 被授予整个发布作业，因此其中的每个步骤都可以请求 OIDC 令牌，在令牌模式下也是如此。该令牌的 subject 绑定到 `release` 环境，而该环境需要审查者的批准。
-- `release` 环境没有部署分支或标签策略，因此维护者批准的任何 ref 都可以获得环境 subject 令牌。要将其限制为 `v*.*.*` 标签，需要先检查 `release.yml` 和 `publish-npm.yml` 调度了什么。
-- 仓库重命名或转移会改变 OIDC subject 格式，并悄无声息地破坏联合凭据。任何重命名之后，请将 `Azure/login` 日志中的 subject 重新复制到该凭据中。
+- 无论使用哪种途径，发布作业的每个步骤都可以请求身份令牌。该令牌绑定到需要你审批的 `release` 环境。
+- 该环境没有分支或标签策略，因此你批准的任何引用都能取得这样的令牌。在把它限定为 `v*.*.*` 标签之前，检查 `release.yml` 和 `publish-npm.yml` 是从什么引用上手动触发的。
+- 重命名或迁移仓库会改变主体，使凭据在没有任何警告的情况下失效。从 `Azure/login` 日志复制新的主体。
 
 ### 2.5 刷新模板摘要固定值
 
-标签存在之后，将 `tests/unit/test_template_digests.py` 中的 `_LATEST_RELEASE` 和 `_LATEST_RELEASE_DIGESTS` 设置为新版本，以及该版本所发布的每个纯文本模板的 SHA-256 摘要（`git show vX.Y.Z:<template path> | sha256sum`）。请在对 `main` 的下一次更改中执行此操作；当模板发生变化时，将之前的摘要添加到清单条目的 `earlier_digests` 中。`release-preflight` CI 作业会检出每个标签，因此在固定值刷新之前，它会以这些标签名称失败。
+在向 `main` 提交的下一次改动中，把 `tests/unit/test_template_digests.py` 中的 `_LATEST_RELEASE` 和 `_LATEST_RELEASE_DIGESTS` 设为新的发布版本，以及它随附的每个纯文本模板的摘要：
+
+```bash
+git show vX.Y.Z:<template path> | sha256sum
+```
+
+如果某个模板有变化，还要把它之前的摘要添加到清单条目的 `earlier_digests`。在完成此步之前，`release-preflight` CI 作业会失败。
 
 ### 2.6 刷新徽章、站点和渠道冒烟测试
 
-徽章工作流会在 `main` 上的每次 CI 运行之后，用 `git describe` 读取最新的标签。发布提交上的 CI 在标签存在之前就已完成，因此已发布的发布徽章仍显示上一个发布版本。在 §2.4 中的 npm 和 Marketplace 发布完成之后，按以下顺序手动运行三个工作流。每一个都必须成功之后才能启动下一个：站点发布会从最新一次成功的徽章运行中复制徽章，而渠道冒烟测试会从已发布的站点和注册表进行安装。
+发布提交上的 CI 运行时标签尚不存在，因此发布版本徽章仍显示上一个版本。npm 和 Marketplace 完成后，按顺序运行以下命令。每条都必须成功后才能运行下一条：站点会复制徽章，而冒烟测试从站点和注册表安装。
 
 ```bash
 gh workflow run badges.yml --ref main
@@ -290,21 +258,21 @@ gh run watch "$(gh run list --workflow channel-smoke.yml --event workflow_dispat
 curl -fsSL https://apothem.ahmedgad.com/badges/release.json
 ```
 
-`--event workflow_dispatch` 会把 `main` 上的 CI 自行启动的徽章运行排除在列表之外。调度的运行可能需要几秒钟才会出现在 `gh run list` 中，因此请确认每个 `gh run watch` 所跟踪的运行正是你刚刚启动的那一个，而不是更早的一次调度。最后一条命令打印的 JSON 中，`message` 为 `vX.Y.Z`。
+新的运行可能要几秒后才出现，所以要确认 `gh run watch` 跟踪的是你刚启动的那个。最后一条命令打印的 JSON 中，`message` 为 `vX.Y.Z`。
 
-### 2.7 发布本次发布所修复的安全公告
+### 2.7 发布该版本所修复的安全公告
 
-修复了已报告漏洞的发布在发出时，其仓库安全公告仍是草稿。只有在修复后的版本已在 npm 上线（`npm view @ahmed-g-gad/apothem version` 打印 `X.Y.Z`），并且你已通读该公告之后，才发布每一份公告。列出草稿：
+仅在 `npm view @ahmed-g-gad/apothem version` 打印 `X.Y.Z` 之后才做。列出草稿：
 
 ```bash
 gh api "repos/Ahmed-G-Gad/apothem/security-advisories?state=draft" \
   --jq '.[] | [.ghsa_id, .severity, .summary] | @tsv'
 ```
 
-对于本次发布所修复的每一份草稿：
+对本次发布版本修复的每一条公告：
 
-1. 阅读其描述。Patches 文本应将 `X.Y.Z` 列为修复版本并给出升级步骤，且不留下任何 `TODO(clarify)`。如果不是这样，请在该公告的页面上编辑它。
-2. 在每个受影响的包上设置已修补版本。API 会替换整个 `vulnerabilities` 列表，因此请在设置 `patched_versions` 之后把每个条目发回：
+1. **通读一遍**。Patches 文本写明了 `X.Y.Z` 和升级步骤，且不再有 `TODO(clarify)`。否则在该公告页面上修正。
+2. **为每个软件包设置已修复版本**。API 会替换整个列表，所以要把所有条目都发回去：
 
    ```bash
    ghsa=GHSA-xxxx-xxxx-xxxx
@@ -314,50 +282,57 @@ gh api "repos/Ahmed-G-Gad/apothem/security-advisories?state=draft" \
          --input - --jq '.vulnerabilities'
    ```
 
-   第一次调用的输出通过管道直接传给第二次调用，因此不会在你的克隆中留下任何文件。输出会列出每个包，其 `patched_versions` 为 `X.Y.Z`。
-3. 发布它：
+   输出中每个软件包的 `patched_versions` 为 `X.Y.Z`。
+3. **发布它**。该命令打印 `published`：
 
    ```bash
    gh api -X PATCH "repos/Ahmed-G-Gad/apothem/security-advisories/${ghsa}" \
      -f state=published --jq '.state'
    ```
 
-   该命令打印 `published`。
+然后检查 [OpenSSF Best Practices](/docs/security/openssf-best-practices) 上的某项回答是否有变化。
 
-## 3. 分发表面
+## 3. 分发渠道
 
-每个表面都有一条回答“发布是否落地于此？”的验证命令：
+发布版本是否已在各处到位？
 
-| # | 表面 | 产物 | 验证 |
-|---|---|---|---|
-| 1 | GitHub Release（Python 分发包） | `apothem-X.Y.Z.tar.gz`（sdist）+ `apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'` 包含这两个文件名 |
-| 2 | GitHub Release（SBOM） | `sbom.cdx.json` + `sbom.cdx.json.cosign.bundle` | 产物列表包含两者；SBOM 的 `metadata.component.purl` 为 `pkg:pypi/apothem@X.Y.Z`，且其组件包含 `src/apothem/_vendor/vendor.txt` 中的每个包 |
-| 3 | GitHub Release（签名） | sdist、wheel、SBOM、VS Code 扩展、每个平台归档和 `SHA256SUMS` 各对应一个 `<asset>.cosign.bundle`（较早的发布将归档和 `SHA256SUMS` 的签名包命名为 `<asset>.sig`） | 使用 §5.5 中的确切身份运行 `cosign verify-blob`，退出码为 0 |
-| 4 | GitHub Release（出处溯源） | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>` 退出码为 0，并打印 `chain OK (4 of 4 layers verified: ...)`（§5.5） |
-| 5 | GitHub Release（平台归档） | `apothem-vX.Y.Z-darwin.tar.gz`、`apothem-vX.Y.Z-linux.tar.gz`、`apothem-vX.Y.Z-windows.zip` | 产物列表包含每个归档以及 `SHA256SUMS`。darwin 和 linux 归档是同一份字节、两个名称（运行时与平台无关；`--platform` 只决定使用 tar.gz 还是 zip），因此它们的 `SHA256SUMS` 行会两次显示同一个摘要 |
-| 6 | GitHub Release（VS Code 扩展） | `apothem.vsix` + `apothem.vsix.cosign.bundle` | 产物列表包含两者；`code --install-extension apothem.vsix` 可安装它。在发布工作流开始打包该扩展之前的发布两者都不包含 |
-| 7 | npmjs.com | `@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version` 返回 `X.Y.Z`；`npx @ahmed-g-gad/apothem@X.Y.Z --version` 打印 `Apothem, version X.Y.Z` |
-| 8 | Pages（脚本安装器） | 文档站点上的 `install.sh` / `install.ps1` | `curl -fsSL https://apothem.ahmedgad.com/install.sh \| head -n 1` 返回脚本头部 |
-| 9 | Visual Studio Marketplace | `ahmed-g-gad.apothem-vscode` 版本 `X.Y.Z` | 该扩展的 Marketplace 页面列出 `X.Y.Z`；`code --install-extension ahmed-g-gad.apothem-vscode` 可安装它 |
-
-GitHub Release 是规范的产物表面；npm 包和脚本安装器是叠加在其之上的安装路径。npm 发布在同一次标签推送上与发布工作流并行运行。
+| # | 渠道 | 检查 |
+|---|---|---|
+| 1 | GitHub Release：`apothem-X.Y.Z.tar.gz`、`apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'` 列出这两个文件以及第 2 到 6 行中的全部内容 |
+| 2 | SBOM：`sbom.cdx.json` | `metadata.component.purl` 为 `pkg:pypi/apothem@X.Y.Z`，且组件包含 `src/apothem/_vendor/vendor.txt` 中的每个软件包 |
+| 3 | 签名：sdist、wheel、SBOM、VS Code 软件包、每个归档文件和 `SHA256SUMS` 对应的 `<asset>.cosign.bundle` | §5.5 中的命令 |
+| 4 | 来源证明：`provenance.intoto.jsonl` | §5.5 中的命令 |
+| 5 | 归档文件：`apothem-vX.Y.Z-darwin.tar.gz`、`apothem-vX.Y.Z-linux.tar.gz`、`apothem-vX.Y.Z-windows.zip` 和 `SHA256SUMS` | 全部列出。darwin 和 linux 归档文件字节相同，因此同一摘要出现两次。 |
+| 6 | VS Code 软件包：`apothem.vsix` | `code --install-extension apothem.vsix` 能安装它 |
+| 7 | npm：`@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version` 打印 `X.Y.Z` |
+| 8 | 站点上的安装脚本 | `curl -fsSL https://apothem.ahmedgad.com/install.sh \| head -n 1` 打印脚本第一行 |
+| 9 | Visual Studio Marketplace | 扩展页面列出 `X.Y.Z`；`code --install-extension ahmed-g-gad.apothem-vscode` 能安装它 |
 
 ## 4. CHANGELOG 纪律
 
-`CHANGELOG.md` 按照 Keep-a-Changelog 约定，每个发布对应一个部分。发布提交对 CHANGELOG 的编辑：
+每个发布版本一节，采用 Keep a Changelog 格式：
 
-- 确认版本部分使用 `## [X.Y.Z] - YYYY-MM-DD` 标题（连字符；由 `bump_version.py` 写入，而 `extract_release_notes.py` 匹配 `## [X.Y.Z]` 前缀）。
-- 无需为 GitHub Release 页面做任何删减。GitHub 会拒绝超过 125,000 个字符的发布正文，因此发布作业中的 `extract_release_notes.py` 会把更长的部分缩短到 120,000 个字符：它保留 `###` 标题，把条目缩减为其粗体标题（Security 和数据丢失部分最后处理），只有在仅保留标题仍不够时才删除条目，说明省略了多少条目，并链接到已打标签的 `CHANGELOG.md` 中的完整说明。它只缩短这样的说明：由若干 `###` 部分组成，其中是 `- ` 条目，且条目的其他行以两个空格开头。当需要缩短的说明包含任何其他行（第一个标题之前的文本、`####` 标题、段落、其他列表标记、制表符、分隔线或标题下划线、代码围栏、HTML 块或链接定义）时，它会以一条指明该行的错误停止。一项 CI 测试会让 `CHANGELOG.md` 中的每个发布都经过它，因此这样的行会在打标签之前就导致失败。
-- 确认在适用之处使用标准标题——Added、Changed、Deprecated、Removed、Fixed、Security。空标题会从渲染后的文件中删去。
-- 记录的是**能力**，而非实现。仅使用领域语言；不包含计划内部引用；不包含提交哈希；不包含计划或阶段标识符。
+- **标题**：`## [X.Y.Z] - YYYY-MM-DD`，用连字符。由 `bump_version.py` 写入。
+- **分组**：Added、Changed、Deprecated、Removed、Fixed、Security。去掉空的分组。
+- **条目**：用平实的语言说明对用户而言改变了什么。不写提交哈希，也不写内部计划名称。
+- **结构**：只能有 `###` 标题和 `- ` 条目，条目的其余行以两个空格开头，别无其他。
 
-经过维护者审查而保留下来的 CHANGELOG 部分，即可作为公告叙述的发布说明锚点。
+GitHub 拒绝超过 125,000 个字符的发布说明。发布作业会把更长的章节缩短到 120,000：它把条目裁剪为其加粗标题，Security 最后裁剪，并链接到全文。遇到任何不符合上述结构的行，它会报错停止。一项 CI 测试会让每个发布版本的说明都经过它，因此你在打标签前就能发现问题。
 
-发布合并之后，该版本的部分即告关闭。在发布之前切出的分支可能会在没有冲突的情况下把发布合并进来，并把它自己的条目留在已发布的部分中，因此请在合并之后手工把每个这样的条目移回 `[Unreleased]` 下。`quality / ubuntu-latest / py3.12` 检查会运行 `check_changelog_released_sections.py`，它会让更改了已发布部分的拉取请求失败，并指出该部分。main 移动时，CI 不会在拉取请求上再次运行，而重新运行其检查测试的仍是同一个旧的合并，因此在发布之后，请在每个打开的拉取请求合并之前把 main 合并进去（或关闭后重新打开它）。同一检查也会在每次推送到 main 时运行，以推送之前的末端为基准，并报告在那里发生变化的部分；被更新的推送取消的推送运行不会检查任何内容。当某个提交带有尾注 `Changelog-Released-Edit: <version> <reason>` 时，对已发布说明的有意更正会通过，该尾注只放行该版本的部分。Git 从消息的最后一段读取尾注，因此当该拉取请求以压缩方式合并时，请让压缩消息以该尾注结尾，与 `Signed-off-by` 放在一起。
+**已发布的章节是封闭的**。在发布之前切出的分支可能合并时没有冲突，却仍把条目留在已发布章节内。每次发布之后：
 
-## 5. 安装路径冒烟测试
+1. 把 `main` 合并进每个开放的拉取请求，或关闭后重新打开。`main` 移动时 CI 不会自动重新运行，而重跑旧检查测试的是旧的合并结果。
+2. 把任何落入已发布章节的条目移回 `[Unreleased]` 下。
 
-两个阶段都完成后，维护者运行冒烟测试。该冒烟测试是对面向用户的安装命令能够响应的规范验证。
+`check_changelog_released_sections.py` 会让修改已发布章节的拉取请求失败。要有意更正已发布的说明，请在提交消息和压缩提交消息末尾、`Signed-off-by` 旁加上此尾注：
+
+```text
+Changelog-Released-Edit: <version> <reason>
+```
+
+## 5. 安装途径冒烟测试
+
+三个工作流全部完成后，运行每一条用户安装命令。在发布日志中为每条记录 PASS 或 FAIL。
 
 ### 5.1 Claude Code 插件
 
@@ -366,7 +341,7 @@ GitHub Release 是规范的产物表面；npm 包和脚本安装器是叠加在�
 /plugin install apothem@apothem
 ```
 
-预期：插件完成安装，且 `apothem` 命令在 Claude Code 中可用。
+插件安装成功，其命令出现。
 
 ### 5.2 Node.js（npx）
 
@@ -374,11 +349,9 @@ GitHub Release 是规范的产物表面；npm 包和脚本安装器是叠加在�
 npx @ahmed-g-gad/apothem@X.Y.Z --version
 ```
 
-预期输出：`Apothem, version X.Y.Z`。
+这条和接下来两条打印 `Apothem, version X.Y.Z`。
 
-### 5.3 一键脚本安装器（POSIX）
-
-安装器会将 `apothem` 启动器写入 `~/.local/bin`；若设置了 `APOTHEM_BIN_DIR`，则写入该变量指定的目录。下方的检查需要该目录位于 `PATH` 上。若不在，安装器会打印需要添加的 `export PATH` 行。在该目录位于 `PATH` 上之前，shell 无法找到 `apothem`，检查会失败。若安装器无法放置启动器，它会打印警告，而不会打印 `export PATH` 行。在尚未持有维护者签名密钥的主机上，代码块中的第一行会导入该密钥；缺少该密钥时，安装器会停止。
+### 5.3 一键安装脚本（POSIX）
 
 ```bash
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
@@ -386,11 +359,11 @@ curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 apothem --version
 ```
 
-预期输出：`Apothem, version X.Y.Z`。
+第一行导入维护者的密钥，安装脚本需要它。`apothem` 命令会放到 `~/.local/bin` 或 `APOTHEM_BIN_DIR`。如果 shell 找不到它，添加安装脚本打印的 `export PATH` 行。
 
-### 5.4 一键脚本安装器（Windows）
+### 5.4 一键安装脚本（Windows）
 
-第一行通过 Git 自带的 `bash` 导入维护者签名密钥，该 `gpg` 的密钥环正是 `git verify-tag` 所读取的那一个。
+第一行通过 Git 自带的 `bash` 导入密钥，因为 `git verify-tag` 读取的就是那个密钥环。
 
 ```powershell
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import'
@@ -398,59 +371,40 @@ irm https://apothem.ahmedgad.com/install.ps1 | iex
 apothem --version
 ```
 
-预期输出：`Apothem, version X.Y.Z`。
-
 ### 5.5 产物验证（供应链证据）
-
-将每个产物下载到一个空目录中，然后进行验证。证书身份是位于这个确切标签处的发布工作流。身份检查区分大小写，而证书按照 GitHub 报告的形式携带所有者，即 `Ahmed-G-Gad`，因此小写的所有者会验证失败。
 
 ```bash
 mkdir release-vX.Y.Z && cd release-vX.Y.Z
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
-cosign verify-blob \
-  --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
-  --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  apothem-X.Y.Z-py3-none-any.whl
-slsa-verifier verify-artifact \
-  --provenance-path provenance.intoto.jsonl \
-  --source-uri github.com/Ahmed-G-Gad/apothem \
-  --source-tag vX.Y.Z \
-  apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 ```
 
-预期输出：`Verified OK`、`PASSED: SLSA verification passed`，以及
-`verify-provenance: chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`。
-脚本在一次运行中检查维护者密钥对发布标签的签名、每个签名捆绑包与该签名标签所指
-提交是否相符、`SHA256SUMS` 以及来源。仅凭 cosign 和 SLSA 检查，不能说明这些
-文件是你发布的：发布工作流会为任何推送的标签的文件签名。使用 `--require-all`
-时，运行需要 `--tag vX.Y.Z`（`verify-provenance.ps1` 用 `-Tag`），即你想检查的
-发布；没有它时，脚本从 wheel 名称读取标签。缺少工具或文件的检查会被跳过，此时
-输出带有被跳过检查的 `partial check`，而不是 `chain OK`。例外是 `git` 在 `PATH` 中时的标签检查：缺少 `gpg` 或无法连接远程仓库时，它会失败而不是被跳过，因此离线检查时请给 `--git-repo` 传入一个包含该标签的本地克隆。不使用 `--require-all`
-时，部分检查仍以 0 退出；使用时（`verify-provenance.ps1` 用 `-RequireAll`），
-任何被跳过的检查都会以 1 退出，因此仅凭退出状态就能区分完整检查和部分检查。
-
-冒烟测试为每个表面产出一行 PASS / FAIL 记录；将这些记录写入维护者的发布日志。
+它必须打印 `chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`。[验证发布版本](/docs/security#verify-a-release)说明了部分结果、Windows 脚本、离线检查以及手动执行同样步骤的方法。
 
 ## 6. 故障恢复
 
-发布工作流针对发布引擎和 npm 发布者有已记录在案的故障模式：
+[发布版本恢复](/docs/runbooks/release-recovery)说明如何重试每个发布者、何时可以删除标签，以及如何替换有问题的发布版本。以下故障仅针对某一步：
 
-| 故障 | 诊断 | 恢复 |
-|---|---|---|
-| 标签签名失败 | `git tag -a -s vX.Y.Z` 因 gpg 错误（例如 `gpg failed to sign the data`）而停止，并且不会创建标签，因此不会推送任何内容 | 验证 GPG 子密钥已加载（`gpg --list-secret-keys --keyid-format=long`）；修复密钥环后，再次运行 `git tag -a -s` 命令，然后推送标签（§2.2） |
-| 发布构建停在 `Check the plugin version changed with the plugin` | 构建作业日志会指出该插件和上一个标签；没有任何产物被构建或发布 | 插件包自上一次发布以来有变化，但其版本号没有变化。`publish-npm.yml` 和 `publish-vscode.yml` 与发布工作流并行运行，因此请先确认两者都未发布（`npm view @ahmed-g-gad/apothem version` 不打印 `X.Y.Z`，并且 Marketplace 未列出该版本）。如果其中任何一个已发布，请保留该标签，并切出下一个补丁发布。否则删除该标签（`git push --delete origin vX.Y.Z`、`git tag -d vX.Y.Z`），运行 `python scripts/release/bump_version.py X.Y.Z`，按照 §2.1 通过拉取请求落地该更改，然后再次签名并推送标签（§2.2）。此后该标签指向新的发布提交；[发布恢复操作手册](/docs/runbooks/release-recovery) §2 之所以允许这样做，只是因为第一个提交没有发布任何内容。同一检查会在每个拉取请求上以警告注解的形式运行，因此该问题通常会在打标签之前暴露出来 |
-| `release.yml` 作业在单个阶段失败 | `gh run view <run-id> --log` 会指出失败的作业（build（它也会写入 SBOM）/ sign / provenance / archive / publish） | 通过 `gh run rerun <run-id> --failed` 单独重新运行失败的作业；如果故障再次出现，在重新打标签之前从源头修复该作业的输入 |
-| SLSA 出处溯源验证失败 | `verify SLSA provenance artifact` 作业以非零状态退出 | 检查出处溯源产物是否存在主体摘要不匹配；从同一标签重新构建——出处溯源绑定到确切的产物摘要，因此任何产物的重新生成都需要完整地重新运行工作流 |
-| npmjs.com 发布被拒绝 | npm 作业在 `npm publish` 期间以非零状态退出；`PUT` 期间的注册表 `404` 表示授权 / 受信任发布者不匹配，并不能证明包代码缺失 | 验证 `@ahmed-g-gad/apothem` 的 npm 受信任发布指定了所有者 `ahmed-g-gad`、仓库 `apothem`、工作流 `publish-npm.yml` 以及允许的操作 `npm publish`；确认该作业以工作流中固定的 Node 版本和 npm CLI OIDC 下限运行 |
-| 标签可见但产物缺失 | `gh release view vX.Y.Z` 返回一个空壳发布 | 重新运行发布工作流的 publish 作业；它会编辑现有的发布并重新上传每个产物。只有当该标签的任何内容都未到达用户（没有产物，没有 npm 版本）时，才删除并重新打标签；否则用下一个补丁发布向前修复（[发布恢复操作手册](/docs/runbooks/release-recovery) §2） |
+| 故障 | 处理办法 |
+|---|---|
+| `git tag -a -s` 因 gpg 错误停止，例如 `gpg failed to sign the data` | 没有创建标签，也没有推送任何内容。用 `gpg --list-secret-keys --keyid-format=long` 检查密钥，然后重新打标签（§2.2）。 |
+| 构建停在 `Check the plugin version changed with the plugin` | 插件改了但版本号没改。见[下面的步骤](#插件版本号没有变化)。 |
+| `verify SLSA provenance artifact` 失败 | 查找来源证明中与其文件不匹配的摘要。来源证明与确切字节绑定，因此要重新运行整个工作流，而不是单个作业。 |
+| npm 拒绝发布，常见为 `PUT` 返回 `404` | npmjs.com 上的[可信发布者](/docs/runbooks/publisher-account-setup)不匹配。 |
 
-如果一个恢复周期未能在一轮诊断内使某个表面落地，则将该表面作为已知故障记入发布说明，并附上指向未关闭问题的链接；在补丁发布中修复损坏的表面期间，将下游用户引导至可用的表面。
+如果某个渠道尝试一次后仍失败，在发布说明中写明并附上一个开放 issue 的链接，引导用户使用可用的渠道，并在补丁版本中修复。
 
-## 7. 交叉引用
+### 插件版本号没有变化
 
-- **发布者设置。** [发布者账户设置操作手册](/docs/runbooks/publisher-account-setup)建立了 npm 受信任发布者绑定，以及本操作手册所假定的 GitHub 侧前置条件。
-- **恢复流程。** [发布恢复操作手册](/docs/runbooks/release-recovery)遵循相同的追加式模型：它逐阶段恢复失败的标签或发布者，并通过将修复作为新的补丁版本发布来回滚，绝不通过删除或重新指向已发布的标签、发布或 npm 版本来回滚。
-- **Pages 启用。** `publish-static-site.yml` 工作流验证项目网站并将其部署到自定义域名；Pages 启用操作手册（`site/content/docs/runbooks/pages-enablement.mdx`）是最初确立该自定义域名的上游流程。
-- **版本策略。** `site/content/docs/governance/release-engineering-policy.mdx` 载明了本操作手册所遵循的 SemVer + 签名 + 弃用策略。
+另外两个工作流与这个并行运行，所以要检查是否已有内容发布：`npm view @ahmed-g-gad/apothem version` 是否打印 `X.Y.Z`，或 Marketplace 是否已列出它？
+
+- **已有内容发布**：保留标签，发布下一个补丁版本。
+- **什么都没发布**：删除标签，重新运行版本脚本，通过拉取请求合入改动（§2.1），然后在新提交上签名并推送标签（§2.2）。
+
+  ```bash
+  git push --delete origin vX.Y.Z
+  git tag -d vX.Y.Z
+  python scripts/release/bump_version.py X.Y.Z
+  ```
+
+每个拉取请求都会把同一项检查显示为警告，因此通常在打标签之前就能看到。

@@ -1,185 +1,64 @@
 ---
-title: "سجلّات الأدوات (Artifact Registries)"
-description: "تعداد كامل لأدوات منظومة Apothem: الأوامر، القواعد، العاملون المساعِدون المُفوَّضون، الخطّافات، المهارات، أنماط الإخراج، انضباط تطوّر الأدوات، وإعلانات صنف الأداة الفارغ."
+title: "سجلّات الملفات"
+description: "عدد الأوامر والمهارات والمساعِدين المفوَّضين والقواعد ورسائل الخطّافات وأنماط الإخراج التي يشحنها Apothem، وأين تجد كل قائمة كاملة، وأي المُدخَلات لا يبدؤها غيرك."
 machineTranslated: true
-sourceHash: "dfb76c4efc751170"
+sourceHash: "d0e3347de389da4c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **السجلّ الكنسي لحِزم الأدوات.** يحمل هذا المستند التعدادات الكاملة للأوامر والقواعد والعاملين المساعِدين المُفوَّضين والخطّافات والمهارات وأنماط الإخراج وانضباط تطوّر-الأدوات وإعلانات صنف-الأداة-الفارغ؛ والجداول الموضوعية تعيش هنا. ويوفّر تخطيط مصدر المشروع العرض المُكثَّف الدائم (<bdi>always-on</bdi>).
+| الصنف | العدد | القائمة الكاملة |
+|---|---:|---|
+| الأوامر | 42 | [الأوامر](/docs/reference/commands) |
+| المهارات | 23 | [المهارات](/docs/reference/skills) |
+| المساعِدون المفوَّضون | 12 | [المساعِدون المفوَّضون](/docs/reference/agents) |
+| القواعد | 94: خمس تُحمَّل في كل جلسة، والباقي حين تُمسّ ملفاتها أو يستدعيها فهرس القواعد | [القواعد](/docs/reference/rules) |
+| رسائل الخطّافات | 18 | [الخطّافات](/docs/reference/hooks) |
+| أنماط الإخراج | 5 | [أنماط الإخراج](/docs/reference/output-styles) |
+| خوادم MCP | 0: تأتي أنت بخوادمك | [خوادم MCP](/docs/reference/mcp) |
 
-## ١. الأوامر
+## المُدخَلات التي لا يبدؤها غيرك
 
-خمسة وأربعون أمرًا مُسجَّلة من <bdi>`src/apothem/commands/*.md`</bdi> (غير تعاودي) — والمرجع الكامل الدائم الحداثة لكل أمر هو [مرجع الأوامر](https://apothem.ahmedgad.com/docs/reference/commands/) المُولَّد، وفيه يُعدَّد بالكامل خطّ أنابيب <bdi>`/research`</bdi> ذو المراحل الثلاث عشرة (من <bdi>`/research-ideate`</bdi> إلى <bdi>`/research-disseminate`</bdi>) إضافة إلى مُنسِّقَي سير-العمل المُغلَّف <bdi>`/audit`</bdi> و<bdi>`/fortress`</bdi>. كل أمر هو ملف مُسجَّل من الدرجة الأولى؛ مُنسِّق <bdi>`/plan`</bdi> يسلسل فقط مراحل الخطّة التي هي بالفعل من الدرجة الأولى ولا يحمل أي منطق مرحلة خاص به، فلا يزال لا يوجد مُوزِّع متجانس ولا تجميع أوامر فرعية.
+يجوز للنموذج أن يبدأ الأوامر (35) والمهارات (18) الأخرى حين يطابق طلبك
+الوصف. وهذه تحمل `disable-model-invocation: true`:
 
-خمسة وثلاثون أمرًا قابلة للاستدعاء من النموذج (<bdi>`disable-model-invocation: false`</bdi>): يجوز للنموذج تشغيل أحدها عندما يطابق طلبٌ وصفه. وعشرة لا يستدعيها إلا المُشغِّل: <bdi>`/freshify`</bdi>، و<bdi>`/github-deploy-fresh`</bdi>، و<bdi>`/github-deploy-next`</bdi>، و<bdi>`/release-readiness`</bdi>، و<bdi>`/elevate`</bdi>، و<bdi>`/fortress`</bdi>، و<bdi>`/workflow`</bdi>، و<bdi>`/plan-execute`</bdi>، و<bdi>`/research-experiment`</bdi>، و<bdi>`/research-publish`</bdi>. والراية الخاصة بكل أمر مُسجَّلة في <bdi>`src/apothem/commands/README.md`</bdi>.
+| النوع | الأسماء |
+|---|---|
+| الأوامر | `/elevate`, `/freshify`, `/goal`, `/plan-execute`, `/release`, `/research-experiment`, `/research-publish` |
+| المهارات | `dependency-upgrade`, `issue-lifecycle`, `secret-rotation` |
 
-أوامر التدقيق والرفع غير الخاصّة بالخطّة وغير الخاصّة بالبحث:
+المجموعتان الأوليان يدويتان لأنهما تغيّران حالة خارج شجرة العمل
+أو تعتمدان على اختيارك للحظة. وتحمل `plan-suite` و`research-suite`
+الإعداد نفسه لسبب آخر: فهما قالبان تقرؤهما خطوط المعالجة، ولا
+يمكنك تشغيلهما أصلًا.
 
-| الأمر | الملف | الوصف |
-| ------- | ---- | ----------- |
-| <bdi>`/a11y-audit`</bdi> | <bdi>`src/apothem/commands/a11y-audit.md`</bdi> | تدقيق إمكانية الوصول لسطح ويب منشور مقابل <bdi>WCAG 2.2 AA</bdi>، مُتَتَبَّع صفحة بصفحة |
-| <bdi>`/architecture-review`</bdi> | <bdi>`src/apothem/commands/architecture-review.md`</bdi> | مراجعة سلامة-المعمارية لمستودع مقابل أداة تصميمه وانضباط الطبقات الكنسي |
-| <bdi>`/code-audit`</bdi> | <bdi>`src/apothem/commands/code-audit.md`</bdi> | تدقيق شِفرة جنائي عبر-الملفات على نطاق مدوّنة-المستودع عبر ست مراحل تنافُسية |
-| <bdi>`/code-review`</bdi> | <bdi>`src/apothem/commands/code-review.md`</bdi> | مراجعة جودة-شِفرة لكل-ملف عبر <bdi>`src/`</bdi> و<bdi>`scripts/`</bdi> و<bdi>`tools/`</bdi> مع نتائج لكل-ملف |
-| <bdi>`/dependency-audit`</bdi> | <bdi>`src/apothem/commands/dependency-audit.md`</bdi> | تدقيق لكل-تبعية (مباشرة + متعدّية) عبر ملفات بيان المستودع |
-| <bdi>`/docs-review`</bdi> | <bdi>`src/apothem/commands/docs-review.md`</bdi> | مراجعة وثائق لكل صفحة <bdi>Markdown</bdi> تحت سطح وثائق المضيف |
-| <bdi>`/elevate`</bdi> | <bdi>`src/apothem/commands/elevate.md`</bdi> | يرفع كل سطح مشروع إلى أحدث مستوى متقدّم (<bdi>SOTA</bdi>) عبر عوامل نقد مستقلّة، ثم يُسلِّم إلى <bdi>`/freshify`</bdi> |
-| <bdi>`/eval`</bdi> | <bdi>`src/apothem/commands/eval.md`</bdi> | حملة تقييم لنموذج-لغوي محايدة-للنموذج مبنية على مهارة <bdi>eval-harness</bdi> |
-| <bdi>`/freshify`</bdi> | <bdi>`src/apothem/commands/freshify.md`</bdi> | جعل المشروع جديدًا، خاليًا من الأثر، وجاهزًا للإنتاج؛ كل خطوة هدّامة مُبَوَّبة بالتأكيد |
-| <bdi>`/github-deploy-fresh`</bdi> | <bdi>`src/apothem/commands/github-deploy-fresh.md`</bdi> | تخصيص <bdi>GitHub</bdi> لِـ <bdi>`/freshify`</bdi> يُنتج إصدارًا أوّليًّا جديدًا واحدًا على <bdi>`origin/main`</bdi> |
-| <bdi>`/github-deploy-next`</bdi> | <bdi>`src/apothem/commands/github-deploy-next.md`</bdi> | تشغيل دورة إصدار-تالٍ كاملة من البداية إلى النهاية على سطح إصدار <bdi>GitHub</bdi> |
-| <bdi>`/perf-audit`</bdi> | <bdi>`src/apothem/commands/perf-audit.md`</bdi> | تدقيق مقابل ميزانيات الأداء لكل-صنف في <bdi>`src/apothem/rules/performance-discipline.md`</bdi> |
-| <bdi>`/release-readiness`</bdi> | <bdi>`src/apothem/commands/release-readiness.md`</bdi> | كنس بوّابة ما قبل الإصدار: مصفوفة الجودة، مخاطر التبعيات، وفحوص هندسة-الإصدار |
-| <bdi>`/research`</bdi> | <bdi>`src/apothem/commands/research.md`</bdi> | ارتباط بحثي متعدّد-المصادر مع اكتشاف واستخراج مصادر متوازٍ |
-| <bdi>`/security-audit`</bdi> | <bdi>`src/apothem/commands/security-audit.md`</bdi> | تدقيق وضع الأمان مقابل <bdi>OWASP ASVS</bdi> و<bdi>OWASP Top 10</bdi> و<bdi>CWE Top 25</bdi> |
-| <bdi>`/supply-chain-audit`</bdi> | <bdi>`src/apothem/commands/supply-chain-audit.md`</bdi> | تدقيق سلسلة-التوريد مقابل معايير <bdi>SLSA</bdi> و<bdi>Sigstore</bdi> و<bdi>SBOM</bdi> |
-| <bdi>`/test-suite`</bdi> | <bdi>`src/apothem/commands/test-suite.md`</bdi> | تأليف وتنفيذ اختبارات تُعطي-الأولوية-للسلوك مقابل إطار اختبار المضيف المُصادَق عليه |
-| <bdi>`/threat-model-audit`</bdi> | <bdi>`src/apothem/commands/threat-model-audit.md`</bdi> | تدقيق نمذجة-التهديد مقابل <bdi>STRIDE</bdi> و<bdi>PASTA</bdi> عبر المعمارية وتدفّق-البيانات وحدود-الثقة |
-| <bdi>`/ux-review`</bdi> | <bdi>`src/apothem/commands/ux-review.md`</bdi> | مراجعة تجربة-المطوّر: بيئة <bdi>CLI</bdi> المريحة، تدفّق التثبيت، نص المساعدة، ورسائل الخطأ |
+## خطوط المعالجة
 
-### أوامر خطّ-أنابيب-الخطّة
+كل مرحلة أمر يمكنك أيضًا تشغيله وحده.
 
-يُشحَن خطّ أنابيب الخطّة كثمانية أوامر من الدرجة الأولى — واحد لكل مرحلة، كل منها قابل للاستدعاء مباشرة بصيغة <bdi>`/plan-<stage>`</bdi> من ملفه المُسجَّل في <bdi>`src/apothem/commands/plan-<stage>.md`</bdi>.
+| خط المعالجة | المراحل بالترتيب |
+|---|---|
+| `/plan` | `/plan-spec`, `/plan-generate`, `/plan-review`, `/plan-design` (حين يحتاج العمل إلى بنية معمارية)، `/plan-verify` (هل هو جاهز للبناء؟)، `/plan-execute`, `/plan-verify` (هل بُني كما خُطِّط؟)، `/plan-doc`, `/plan-verify` (هل يتّفق البناء والمواصفة والتوثيق؟) |
+| `/research` | `/research-ideate`, `/research-spec`, `/research-theory`, `/research-sources`, `/research-synthesis`, `/research-proposal`, `/research-design`, `/research-experiment`, `/research-analysis`, `/research-paper`, `/research-review`, `/research-publish`, `/research-disseminate` |
 
-| الأمر | الملف | السلوك |
-| ------- | ---- | -------- |
-| <bdi>`/plan-spec`</bdi> | <bdi>`src/apothem/commands/plan-spec.md`</bdi> | يُحسِّن النثر الحُرّ إلى <bdi>`_spec/spec.md`</bdi> بمستوى-المواصفة؛ كل سؤال مفتوح يُوجَّه عبر قناة الاستفسار-المُهيكل بدلًا من التعيين-الصامت؛ <bdi>`--quick`</bdi> يكتب ملف خطّة خفيف واحد تحت <bdi>`<project-root>/.apothem/plans/`</bdi> |
-| <bdi>`/plan-generate`</bdi> | <bdi>`src/apothem/commands/plan-generate.md`</bdi> | يولّد حزمة خطّة رئيسية (<bdi>Master Plan Suite</bdi>) كاملة من نثر/متطلّبات مُؤلَّفة |
-| <bdi>`/plan-review`</bdi> | <bdi>`src/apothem/commands/plan-review.md`</bdi> | تدقيق جنائي لحزمة قائمة — أمانة النثر، الاتّساق الداخلي، تحليل الثغرات — مُحسَّن عبر سؤال-وجواب تفاعلي |
-| <bdi>`/plan-design`</bdi> | <bdi>`src/apothem/commands/plan-design.md`</bdi> | يُنتج أداة تصميم-معماري في <bdi>`_inputs/design.md`</bdi> للحزمة، مُتحقَّق منها ببوّابة ما قبل الإصدار ذات الخمسة عشر شريطًا قبل الترقية |
-| <bdi>`/plan-audit`</bdi> | <bdi>`src/apothem/commands/plan-audit.md`</bdi> | تدقيق حلقة-مغلقة ومعالجة عبر الدورة الكاملة <bdi>spec → generate → review</bdi>، يتكرّر حتى صفر نتائج متبقّية أو حتى بلوغ حدّ-التكرار بانسحاب مُعرَّف |
-| <bdi>`/plan-execute`</bdi> | <bdi>`src/apothem/commands/plan-execute.md`</bdi> | ينفّذ مرحلة مع فحص المطابقة وبوّابات الجودة — جهد <bdi>`medium`</bdi> افتراضي، قابل للتجاوز لكل مرحلة عبر حقل <bdi>`effort:`</bdi> في <bdi>frontmatter</bdi> الخاصّ بـ <bdi>`PHASE.md`</bdi>؛ يتوقّف عند كل حدّ مرحلة افتراضيًّا، مع <bdi>`--no-pause`</bdi> (أو علم الملف الشخصي <bdi>`enforcement.continuous_execution`</bdi>) الذي يختار التقدّم المستمرّ من مرحلة-إلى-مرحلة |
-| <bdi>`/plan-status`</bdi> | <bdi>`src/apothem/commands/plan-status.md`</bdi> | تقرير تقدّم للقراءة-فقط مقابل أبعاد المهمّة والمرحلة والأداة |
-| <bdi>`/plan-amend`</bdi> | <bdi>`src/apothem/commands/plan-amend.md`</bdi> | يُعدِّل أو يوسّع أو يُحسِّن أو يتراجع عن حزمة قائمة دون تدمير القرارات المُحلولة السابقة؛ يُعيد اشتقاق الأدوات النهائية المتأثّرة فقط |
+تعمل `/plan-status` و`/plan-audit` و`/plan-amend` على خطة موجودة. يسأل خطا
+المعالجة قبل كل مرحلة ما لم تمرِّر `--autonomous`. وحتى حينئذ، ينتظر `/plan`
+أن توافق على مسوّدة المواصفة، ما لم تمرِّر أيضًا `--no-draft-review`.
+وفي الحالتين، أنت من يبدأ `/plan-execute` و`/research-experiment`
+و`/research-publish`.
 
-### أوامر سير-عمل-المُشغِّل & المُنسِّق
+يتوقّف `/plan-execute` بعد كل طور. للانتقال مباشرة إلى التالي، مرِّر
+`--no-pause` أو اضبط `enforcement.continuous_execution: true` في الملف التعريفي. ويحدّد
+حقل `effort:` في ترويسة `PHASE.md` للطور مستوى الجهد لذلك
+الطور.
 
-ثلاثة أوامر تدخل إجراءً عميقًا بدلًا من حمل منطق مرحلة خاص بها: نقطتا دخول لسير-عمل-المُشغِّل (كل منهما مدعومة بمهارة شقيقة بنفس الاسم) إضافة إلى مُنسِّق خطّ-أنابيب-الخطّة الرفيع.
+## قواعد تشترك في موضوع
 
-| الأمر | الملف | الوصف |
-| ------- | ---- | ----------- |
-| <bdi>`/workflow`</bdi> | <bdi>`src/apothem/commands/workflow.md`</bdi> | نقطة دخول لتسخير-سير-العمل عامّة-الغرض (<bdi>`/goal <<mission>>`</bdi>): تُشغِّل سير عمل ديناميًّا متعدّد-العمّال مستقلًّا حقًّا تحت عقود-إرجاع مُسمّاة، وتحقُّق <bdi>refute-by-default</bdi> قبل بقاء أي نتيجة، ومعالجة تتجاوز-المهمّة مُفصَح عنها في سجلّ التغييرات، وإخراج حتمي؛ توزيع متعدّد-العمّال والتنفيذ-التلقائي اختياريّان / مُبَوَّبان بالتأكيد. مدعومة بمهارة <bdi>`workflow`</bdi> |
-| <bdi>`/projectify`</bdi> | <bdi>`src/apothem/commands/projectify.md`</bdi> | رفع مشروع تطبيق-المحادثة: يؤلّف مُخرجات <bdi>Description</bdi> / <bdi>Instruction</bdi> / <bdi>knowledge-Files</bdi> لِـ <bdi>Claude Project</bdi> أو <bdi>Custom GPT</bdi> أو <bdi>Gem</bdi> إلى أحدث أعراف <bdi>SOTA</bdi>، ضمن ميزانية سياق لكل-منصّة قابلة للقياس؛ إخراج حتمي، استقلالية اختيارية. مدعومة بمهارة <bdi>`projectify`</bdi> |
-| <bdi>`/plan`</bdi> | <bdi>`src/apothem/commands/plan.md`</bdi> | مُنسِّق رفيع يسلسل مراحل الخطّة من الدرجة الأولى (<bdi>`plan-spec → plan-generate → plan-review → plan-design (conditional) → plan-execute`</bdi>)، مُستأنِفًا كلًّا منها من بيان التسليم للمرحلة السابقة؛ لا يحمل منطق مرحلة — التسلسل اختياري / مُبَوَّب بالتأكيد (<bdi>`--autonomous`</bdi> يسلسل باستمرار)؛ وتبقى <bdi>`plan-execute`</bdi> خطوة يدوية |
+للمساهِمين: قبل أن تضيف ملفًا، وسِّع الملف الذي يملك الموضوع. انظر
+[`persistent-conventions-vigilance.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/persistent-conventions-vigilance.md)
+القسمين §2 و§4.
 
-## ٢. القواعد
-
-تعيش قواعد السلوك تحت <bdi>`src/apothem/rules/`</bdi> — نواة صغيرة دائمة (<bdi>always-on</bdi>) إضافة إلى مجموعة أكبر مُرشَّحة-المسار (مُحمَّلة-عند-الطلب عند لمس الأدوات المطابقة). التعداد الكامل لكل-قاعدة — مع عمودَي <bdi>Scope</bdi> (دائم / مُرشَّح-المسار) و<bdi>Implements</bdi> — هو <bdi>`reference/rules.mdx`</bdi> المولَّد-من-المصدر، المُنعَش من <bdi>`src/apothem/rules/*.md`</bdi> بواسطة مولّد <bdi>reference-inventory</bdi>؛ راجِعه للحصول على القائمة الحالية الموثوقة.
-
-> **تحديد جانب <bdi>CM-21</bdi>** (ثلاث قواعد تُنفِّذ <bdi>CM-21</bdi> معًا بجوانب مميّزة غير متداخلة): **الفلاتر الإبداعية والهوية المعرفية** ← <bdi>`cognitive-identity.md`</bdi>؛ **منهجية التوليد (بروتوكولات الكتابة وإعادة-الكتابة)** ← <bdi>`clean-room-generation.md`</bdi>؛ **تقنيات التخطيط/المراجعة** ← <bdi>`planning-techniques.md`</bdi>. كل قاعدة تملك جانبها؛ والأخريات تُحيل إلى الخارج.
-
-> **مؤشّر مخطّط <bdi>interactive-questions</bdi>.** مخطّط استدعاء الاستفسار-المُهيكل الكنسي — الحقول المطلوبة، جدول ملخّص-الحقول، مثالان عمليّان قابلان للتنفيذ — مُلخَّص في <bdi>`src/apothem/rules/interactive-questions.md`</bdi> §2 "<bdi>Structured-Inquiry Shape</bdi>". المثالان العمليّان موجودان في <bdi>`src/apothem/rules/interactive-questions-canonical-shapes.md`</bdi>: §1.1 (<bdi>single-select</bdi>) و§1.2 (<bdi>multi-select</bdi>). قد تنسخ الأدوات النهائية §1.1 أو §1.2 كقوالب استدعاء. يحمل جسم <bdi>`description`</bdi> لكل خيار مخطّط تعليق-خيار ثلاثي-الأجزاء: يلخّصه §3 من <bdi>`interactive-questions.md`</bdi>، ويحدّده §2 من <bdi>`interactive-questions-canonical-shapes.md`</bdi> بالكامل.
-
-## ٣. العاملون المساعِدون المُفوَّضون
-
-أربعة عشر تعريفًا لعامل دائم تُشحَن مع المنظومة؛ وأنماط الفريق في قاعدة التنسيق توزّع عليهم. كل تعريف يعيش في مسار الملف المُدرَج أدناه.
-
-```text
-Worker              File                                       Pattern         Model Policy
-------------------- ------------------------------------------ --------------- -------------
-Citation Auditor    src/apothem/agents/citation-auditor.md    Audit           host-selected
-Codebase Explorer   src/apothem/agents/codebase-explorer.md   Research        host-selected
-Convention Auditor  src/apothem/agents/convention-auditor.md  Audit           host-selected
-Dependency Auditor  src/apothem/agents/dependency-auditor.md  Audit           host-selected
-Design Critic       src/apothem/agents/design-critic.md       Audit           host-selected
-Fact Checker        src/apothem/agents/fact-checker.md        Audit           host-selected
-MCP Builder         src/apothem/agents/mcp-builder.md         Generation      host-selected
-Memory Auditor      src/apothem/agents/memory-auditor.md      Audit           host-selected
-Prompt Evaluator    src/apothem/agents/prompt-evaluator.md    Quality         host-selected
-Quality Gate        src/apothem/agents/quality-gate.md        Quality         host-selected
-Refactor Surgeon    src/apothem/agents/refactor-surgeon.md    Implementation  host-selected
-Research Scout      src/apothem/agents/research-scout.md      Research        host-selected
-Security Scanner    src/apothem/agents/security-scanner.md    Audit           host-selected
-Test Runner         src/apothem/agents/test-runner.md         Quality         host-selected
-```
-
-## ٤. الخطّافات
-
-تستخدم إدخالات خطّافات <bdi>Claude Code</bdi> المُثبَّتة صيغة <bdi>exec</bdi>: إذ إن <bdi>`command`</bdi> هو <bdi>`${PYTHON_BIN}`</bdi>، و<bdi>`args`</bdi> يحمل <bdi>`-E`</bdi> و<bdi>`-s`</bdi> (فلا يقرأ <bdi>Python</bdi> أي متغيّر <bdi>`PYTHON*`</bdi> ولا حزم <bdi>site-packages</bdi> الخاصة بالمستخدم)، ثم مسار نص برمجي تحت <bdi>`${HARNESS_ROOT}/.apothem/support/`</bdi> (مثل <bdi>`hooks/dispatch.py`</bdi> و<bdi>`conformity/gate.py`</bdi>). والصيغة <bdi>`-m apothem.hooks.dispatch`</bdi> مخصّصة للتطوير من نسخة مسحوبة من المصدر مع <bdi>`PYTHONPATH=src`</bdi>. ويستورد الموزّع <bdi>`src/apothem/hooks/lib/resolve_root.py`</bdi> لحلّ جذر النظام البيئي، ويُفوّض إلى وحدتَين مساعدتين تقعان بجواره تحت <bdi>`src/apothem/hooks/`</bdi> نفسه: فـ<bdi>`src/apothem/hooks/emit_hook_context.py`</bdi> يُنسّق حمولات الأحداث للمساعِد، و<bdi>`src/apothem/hooks/session_start_bootstrap.py`</bdi> يحمل أعمال تحضير <bdi>SessionStart</bdi> التي يُسلّمها الموزّع عند توجيه ذلك الحدث. أما رسائل الخطّاف التي تُعرَض على المساعِد عند إطلاق الأحداث المدعومة فتعيش ملفات سياق <bdi>Markdown</bdi> تحت <bdi>`src/apothem/hooks/messages/`</bdi> — ملف واحد لكل صنف حدث: <bdi>`postcompact.md`</bdi>، و<bdi>`precompact.md`</bdi>، و<bdi>`posttooluse-proactive-compaction.md`</bdi>، و<bdi>`pretooluse-askuserquestion-recommended.md`</bdi>، و<bdi>`pretooluse-bash.md`</bdi>، و<bdi>`pretooluse-bash-plan-guard.md`</bdi>، و<bdi>`pretooluse-conformity.md`</bdi>، و<bdi>`pretooluse-dependency-guard.md`</bdi>، و<bdi>`pretooluse-edit.md`</bdi>، و<bdi>`pretooluse-edit-header-guard.md`</bdi>، و<bdi>`pretooluse-eval-guard.md`</bdi>، و<bdi>`pretooluse-notebookedit.md`</bdi>، و<bdi>`pretooluse-write.md`</bdi>، و<bdi>`pretooluse-write-header-guard.md`</bdi>، و<bdi>`pretooluse-write-plan-guard.md`</bdi>، و<bdi>`sessionstart.md`</bdi>، و<bdi>`skill-index.md`</bdi>، و<bdi>`stop.md`</bdi>. ويُحمَّل كل ملف سياق مُوجَّه بواسطة الموزّع عند إطلاق حدثه وتسجيل وسيط سياقه في <bdi>`settings.json`</bdi>. ويُشحَن <bdi>`pretooluse-conformity.md`</bdi> صنفًا متاحًا دون مدخل توجيه حالي في <bdi>`settings.json`</bdi>. ويُولَّد <bdi>`skill-index.md`</bdi> من فهرس المهارات والأوامر ويقرؤه تمهيد بدء الجلسة، ولا يُوجَّه عبر <bdi>`settings.json`</bdi>. و<bdi>`pretooluse-dependency-guard.md`</bdi> موجَّه على مطابِقَي <bdi>Write</bdi> و<bdi>Edit</bdi>، و<bdi>`pretooluse-eval-guard.md`</bdi> على مطابِقات <bdi>Write</bdi> و<bdi>Edit</bdi> و<bdi>`Bash|PowerShell`</bdi>.
-
-```text
-Event             Automates                Timeout  Purpose
------------------ ------------------------ -------- --------------------------------------------------
-SessionStart      CM-14                    30s      Read memory, check plan state, report readiness
-PreCompact        CM-24                    30s      Verify state externalized before compaction. Codex and Qwen Code register it; the Claude Code settings.json template does not
-PostCompact       CM-24                    30s      Restore working state after compaction. Codex and Qwen Code register it; the Claude Code settings.json template does not
-Stop              CM-14/CM-22/CM-24/CM-26  60s      Session-end externalization
-PreToolUse        CM-7/CM-22               10s      Write/Edit/NotebookEdit validation — codebase-isolation, frontmatter, license-header, and plans-locality checks plus the conformity gate. Bash validation — git artifact isolation and plans-locality
-PostToolUse       Proactive compaction     10s      Proactive-compaction advisory on every tool call; the Claude Code settings.json template routes it on the all-tools matcher
-UserPromptSubmit  —                        10s      Accepted by src/apothem/hooks/dispatch.py whitelist for forward compatibility; no settings.json entry currently routes this event
-Notification      —                        10s      Accepted by src/apothem/hooks/dispatch.py whitelist for forward compatibility; no settings.json entry currently routes this event
-```
-
-> **عُرف.** الصفوف التي تكون فيها **<bdi>Automates</bdi>** هي <bdi>`—`</bdi> مقبولة من <bdi>`dispatch.py`</bdi> لكنها غير مربوطة في <bdi>`settings.json`</bdi>؛ يُظهِر عمود **<bdi>Timeout</bdi>** الافتراضي على مستوى-التوزيع الذي ينطبق إذا رُبِط الحدث وعندما يُربَط لاحقًا.
->
-> **الكتلة الكنسية لقيمة-المهلة.** عمود **<bdi>Timeout</bdi>** في هذا الجدول هو المصدر الوحيد للحقيقة لقيم مهلة الخطّاف عبر المنظومة. حقول <bdi>`timeout`</bdi> لكل-خطّاف في <bdi>`settings.json`</bdi>، والجداول المرآة في <bdi>`site/content/docs/reference/settings-reference.mdx`</bdi> § <bdi>Hook Events</bdi> و<bdi>`site/content/docs/reference/artifact-schema.mdx`</bdi> § <bdi>Hooks Pipeline</bdi>، وإرشاد القاعدة في <bdi>`src/apothem/rules/persistent-conventions-vigilance.md`</bdi> § <bdi>Convention Awareness</bdi> كلها تُشتَقّ من هذا العمود. تنقيحات المهلة المستقبلية تهبط هنا والمستهلِكون يُعيدون الاشتقاق عند المرجع التالي.
-
-### كادنس مراجعة قالب الإعدادات
-
-<bdi>`settings.json`</bdi> هو قالب <bdi>Claude Code</bdi> الوحيد. كل أمر خطّاف يستخدم
-صيغة التنفيذ بدلًا من غلاف خاص-بالصدفة، فتُراجَع سلوكيات عبر-الأنظمة
-داخل ملف واحد بدلًا من مقارنة قوالب مُزدوَجة. مداخل الأذونات الجديدة،
-أحداث الخطّاف، المهل، ورسائل الحالة تهبط في ذلك الملف ذرّيًّا.
-
-## ٥. المهارات
-
-تعيش المهارات القابلة لإعادة-الاستخدام تحت <bdi>`src/apothem/skills/`</bdi>، مجلد واحد لكل مهارة.
-
-| المهارة | المسار | قابلة للاستدعاء-من-المستخدم | قابلة للاستدعاء-من-النموذج | الغرض |
-| ----- | ---- | -------------- | --------------- | ------- |
-| <bdi>Decision Matrix</bdi> | <bdi>`src/apothem/skills/decision-matrix/`</bdi> | نعم | نعم | اختيار مُرجَّح مُستشهَد-بالأدلّة بين خيارات مع فحص حساسية |
-| <bdi>Dependency Upgrade</bdi> | <bdi>`src/apothem/skills/dependency-upgrade/`</bdi> | نعم | لا | ترقيات تبعيات مُراجَعة-السجلّ، مُثبَّتة، مُتحقَّقة-بالبوّابة |
-| <bdi>Dev Toolkit</bdi> | <bdi>`src/apothem/skills/dev-toolkit/`</bdi> | نعم | نعم | حلقات هندسية منضبطة — تنقيح مُهيكل، اختبار-أوّلًا <bdi>red-green-refactor</bdi>، تفكيك شريحة-عمودية، تفكيك متطلّب-إلى-قضية |
-| <bdi>Diagram Authoring</bdi> | <bdi>`src/apothem/skills/diagram-authoring/`</bdi> | نعم | نعم | خطّ أنابيب تأليف ← تحقُّق ← عرض ← تصدير للمخطّطات التصريحية وتصوّرات البيانات (<bdi>SVG</bdi> / <bdi>PNG</bdi> / <bdi>PDF</bdi>) |
-| <bdi>Document Authoring</bdi> | <bdi>`src/apothem/skills/document-authoring/`</bdi> | نعم | نعم | تأليف وثائق طويلة-الشكل مُبَوَّب-بالموافقة (مخطّط ← مسوّدة ← مراجعة) مع استشهادات مُتحقَّقة وتجميع <bdi>typeset</bdi> حتمي |
-| <bdi>Ecosystem Audit</bdi> | <bdi>`src/apothem/skills/ecosystem-audit/`</bdi> | نعم | نعم | تدقيق أعمى لشجرة إعداد <bdi>Apothem</bdi> |
-| <bdi>Eval Harness</bdi> | <bdi>`src/apothem/skills/eval-harness/`</bdi> | نعم | نعم | أُطُر تقييم نموذج-لغوي قابلة-للإعادة بمعايير-نجاح صريحة |
-| <bdi>Incident Runbook</bdi> | <bdi>`src/apothem/skills/incident-runbook/`</bdi> | نعم | نعم | تأليف كُتيّب تشغيل بصيغة <bdi>Trigger → Diagnosis → Action → Verification → Rollback</bdi> |
-| <bdi>Issue Lifecycle</bdi> | <bdi>`src/apothem/skills/issue-lifecycle/`</bdi> | نعم | لا | من القضية إلى الإصلاح مع أدلّة عند كل مرحلة: مسوّدات، وتقدير الحجم، ونقطة تفتيش لاختبار فاشل، والإصلاح، وطلب مُسوَّد إلى المُبلِّغ، وطلب سحب مسوّدة اختياري |
-| <bdi>Knowledge Wiki</bdi> | <bdi>`src/apothem/skills/knowledge-wiki/`</bdi> | نعم | نعم | قاعدة معرفة <bdi>Markdown</bdi> تبدأ بالفهرس مع تدقيق وتحليل للانجراف والمحاور |
-| <bdi>Multi-Source Research</bdi> | <bdi>`src/apothem/skills/multi-source-research/`</bdi> | نعم | نعم | تقارير بحثية مُتشعّبة، مُتحقَّقة-تبادليًّا، مُستشهَدة |
-| <bdi>Paper Toolkit</bdi> | <bdi>`src/apothem/skills/paper-toolkit/`</bdi> | نعم | نعم | ملاحظات قراءة، ومقارنات أوراق، ومسوّدات أعمال ذات صلة من مصادر مُقدَّمة مع تقارير تغطية، ونقد المسوّدات، وتمريرات أسلوب المراجع، من دون حزمة بحث |
-| <bdi>Perspectives</bdi> | <bdi>`src/apothem/skills/perspectives/`</bdi> | نعم | نعم | عدّة وجهات نظر منفصلة حول مسألة خلافية، يُوفَّق بينها مع درجة ثقة وأقوى اعتراض |
-| <bdi>Plan Suite</bdi> | <bdi>`src/apothem/skills/plan-suite/`</bdi> | لا | لا | قالب رئيسي تستهلكه مراحل خطّ أنابيب <bdi>`/plan`</bdi> |
-| <bdi>Projectify</bdi> | <bdi>`src/apothem/skills/projectify/`</bdi> | نعم | نعم | رفع مشروع تطبيق-المحادثة — مُخرجات <bdi>Description</bdi> / <bdi>Instruction</bdi> / <bdi>knowledge-Files</bdi> إلى أعراف <bdi>SOTA</bdi> ضمن ميزانية سياق لكل-منصّة قابلة للقياس |
-| <bdi>Prompt Engineering</bdi> | <bdi>`src/apothem/skills/prompt-engineering/`</bdi> | نعم | نعم | تصميم موجِّه مُهيكل مُتحقَّق-بالتقييم |
-| <bdi>Refactor Extract</bdi> | <bdi>`src/apothem/skills/refactor-extract/`</bdi> | نعم | نعم | إعادة هيكلة استخراج تحافظ-على-السلوك |
-| <bdi>Secret Rotation</bdi> | <bdi>`src/apothem/skills/secret-rotation/`</bdi> | نعم | لا | تقاعُد واستبدال آمن للاعتمادات المكشوفة |
-| <bdi>Source Synthesis</bdi> | <bdi>`src/apothem/skills/source-synthesis/`</bdi> | نعم | نعم | يوفّق مجموعة مصادر ثابتة في تركيب مُستشهَد واحد |
-| <bdi>Research Suite</bdi> | <bdi>`src/apothem/skills/research-suite/`</bdi> | لا | لا | سطح حزمة البحث الكنسي — تفويضات الصرامة العشرة (<bdi>R1–R10</bdi>)، ودورة حياة البحث ذات المراحل الثلاث عشرة، وإطار الباحث الرئيسي (<bdi>Principal-Investigator Framework</bdi>)؛ يُحَلّ بالمسار من مراحل خطّ أنابيب <bdi>`/research`</bdi> |
-| <bdi>Surgical Guard</bdi> | <bdi>`src/apothem/skills/surgical-guard/`</bdi> | نعم | نعم | تحرير مُقيَّد-بالمرساة بأدنى-فرق مقترن بحارس جودة ما-بعد-التحرير تفاعلي قائم-على-الفرق |
-| <bdi>Teaching Pack</bdi> | <bdi>`src/apothem/skills/teaching-pack/`</bdi> | نعم | نعم | أهداف تعلّم، ومنهج، وشروح للصيغ خطوة بخطوة، وأمثلة محلولة، واختبار مع مفتاح الإجابات ومسرد، من ورقة واحدة أو وثيقة تقنية واحدة، وكل سطر مُعلَّم بقسم المصدر |
-| <bdi>Test Authoring</bdi> | <bdi>`src/apothem/skills/test-authoring/`</bdi> | نعم | نعم | تأليف اختبارات يُعطي-الأولوية-للسلوك بانضباط <bdi>Arrange-Act-Assert</bdi> |
-| <bdi>UI Design</bdi> | <bdi>`src/apothem/skills/ui-design/`</bdi> | نعم | نعم | تصميم الواجهات وإعادة تصميمها وتدقيقها وفق حدّ أدنى مقسّم إلى فئات، مع سجلّ بناء و<bdi>`DESIGN.md`</bdi> بوصفه النظام المثبّت |
-| <bdi>Vuln Triage</bdi> | <bdi>`src/apothem/skills/vuln-triage/`</bdi> | نعم | نعم | يُصنِّف-حسب-الخطورة الإرشادات الأمنية ويُوجِّه المعالجة |
-| <bdi>Workflow</bdi> | <bdi>`src/apothem/skills/workflow/`</bdi> | نعم | لا | تسخير سير عمل متعدّد-العمّال عامّ-الغرض بتحقُّق تنافُسي <bdi>refute-by-default</bdi> ومعالجة تتجاوز-المهمّة مُفصَح عنها |
-
-المهارة التي تحمل <bdi>`disable-model-invocation: true`</bdi> لا تعمل إلا عندما يستدعيها المُشغِّل باسمها. عشرون مهارة قابلة للاستدعاء من النموذج. وأربع يدوية لأنها تُغيِّر الحالة خارج شجرة العمل أو تعتمد على اختيار المُشغِّل للحظة: <bdi>Dependency Upgrade</bdi>، و<bdi>Secret Rotation</bdi>، و<bdi>Workflow</bdi>، و<bdi>Issue Lifecycle</bdi>. ومهارتا الحزمتين قالبان مرجعيان فقط يُقرآن بالمسار. ويسرد فهرس المهارات عند بدء الجلسة الأسماء القابلة للاستدعاء من النموذج والأسماء اليدوية بحسب المجال.
-
-> **عُرف.** **المسار** في كل صف هو مجلد؛ ونقطة الدخول هي ملف <bdi>`SKILL.md`</bdi> بداخله — مثلًا <bdi>`src/apothem/skills/plan-suite/SKILL.md`</bdi> — وفق عُرف مهارة مجلد-مع-<bdi>`SKILL.md`</bdi> المُعلَن في تخطيط مصدر المشروع.
-
-## ٦. أنماط الإخراج
-
-أربعة أنماط إخراج تعيش تحت <bdi>`src/apothem/output-styles/`</bdi>.
-
-| النمط | الملف | الغرض |
-| ----- | ---- | ------- |
-| <bdi>Default</bdi> | <bdi>`src/apothem/output-styles/default.md`</bdi> | النمط الافتراضي للمنظومة — أعراف إخراج موحَّدة، توجيه محتوى-التخطيط، وعقد تأليف-الملف |
-| <bdi>Default Architect</bdi> | <bdi>`src/apothem/output-styles/default-architect.md`</bdi> | نبرة مهندس-أقدم — تحليلية، مباشرة، استشهادات بمحرّك-ملموس |
-| <bdi>Concise Engineer</bdi> | <bdi>`src/apothem/output-styles/concise-engineer.md`</bdi> | إخراج هندسي قصير-الشكل — أدنى نثر، يُعطي-الأولوية-للشِفرة |
-| <bdi>Forensic Auditor</bdi> | <bdi>`src/apothem/output-styles/forensic-auditor.md`</bdi> | وضع صنف-المراجعة — إخراج نتيجة-تلو-نتيجة، مُشكَّل-كبطاقة-نتائج، مُفنِّد لكل نتيجة |
-
-## ٧. تطوّر الأدوات
-
-**إلزامي.** عندما يتكرّر نمط أو تصحيح أو تقنية قابلة لإعادة-الاستخدام (نسختان أو أكثر في جلسة، أو مُدوَّن في الذاكرة كمتكرّر)، يجب أن تتطوّر المنظومة. الدورة لها أربع خطوات: **<bdi>Detect</bdi>** النمط أثناء أي تفاعل؛ **<bdi>Search</bdi>** المهارات والقواعد والأوامر والخطّافات والذاكرة القائمة عن تداخل؛ **<bdi>Act</bdi>** بتطوير الأداة المطابقة في-مكانها (تحديث الإجراء، الأنماط-المضادّة، النطاق) أو إنشاء أداة جديدة عندما يكون الاهتمام متعامدًا حقًّا؛ **<bdi>Validate</bdi>** أن المراجع-المتقاطعة لا تزال تُحَلّ وأن الأدوات التابعة تبقى متّسقة. فضِّل التحسين على الإنشاء — الأدوات الجديدة تُضاعِف سطح الصيانة. انظر <bdi>`src/apothem/rules/persistent-conventions-vigilance.md`</bdi> §2+§4 للبروتوكول الكامل بما في ذلك الكتالوج المغلق لمحفّزات اكتشاف-الثغرات عبر كل صنف أداة.
-
-## ٨. أصناف الأدوات الفارغة
-
-أسطح مُعلَنة في سجلّ المنظومة لكنها فارغة عمدًا حتى يُطلَق محفّز تفعيل. كل صف يسجّل السطح المحجوز، والملف أو الدليل الذي يُؤسِّس الصنف، والمحفّز الذي يرقّي الصف من فارغ-بإقرار إلى مأهول.
-
-| الصنف | الأساس | الحالة | محفّز التفعيل |
-| ----- | -------- | ------ | ------------------ |
-| <bdi>MCP servers</bdi> | (لا أساس بعد) | فارغ-بإقرار | أوّل تثبيت لخادم <bdi>MCP</bdi> تحت جذر إعداد-المستخدم |
-
-فارغ-بإقرار هو إعلان إيجابي، لا ثغرة. أساس الصنف (عند وجوده) هو الأداة الكنسية بدون-عملية التي تتعقّب لحظة التفعيل. الترقيات من فارغ-بإقرار إلى مأهول تهبط في قسم السجلّ ذي الصلة ذرّيًّا مع أوّل قيمة غير-فارغة للأساس.
+| الموضوع | المالك، تحت `src/apothem/rules/` |
+|---|---|
+| الإلزام [`CM-21`](/docs/governance/cross-cutting-mandates)، المرشِّحات الإبداعية والهوية المعرفية | `cognitive-identity.md` |
+| الإلزام `CM-21`، الكتابة وإعادة الكتابة | `clean-room-generation.md` |
+| الإلزام `CM-21`، تقنيات التخطيط والمراجعة | `planning-techniques.md` |
+| شكل السؤال الموجَّه إلى المستخدم | `interactive-questions.md` القسمان §2 و§3؛ وأمثلة جاهزة للنسخ في `interactive-questions-canonical-shapes.md` الأقسام §1.1 و§1.2 و§2 |

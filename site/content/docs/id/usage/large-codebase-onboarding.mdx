@@ -1,46 +1,48 @@
 ---
-title: "Orientasi basis kode besar"
-description: "Daftar periksa penyiapan basis kode besar untuk Apothem: hierarki konteks, skill, hook, pencarian simbol, dan irama tinjauan."
+title: "Onboarding basis kode besar"
+description: "Daftar periksa penyiapan Apothem untuk basis kode besar: hierarki konteks, skill, hook, pencarian simbol, dan irama tinjauan."
 machineTranslated: true
-sourceHash: "7974e32ff22bf6b3"
+sourceHash: "e384ff94f5b6ddc4"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Gunakan halaman ini ketika sebuah repositori terlalu luas untuk satu prompt,
-pemindaian seluruh pohon mahal, atau setiap layanan memiliki perintah build dan
-uji sendiri.
+Untuk repositori yang terlalu besar untuk satu prompt, lambat dipindai, atau terbagi menjadi
+layanan dengan perintah build dan uji masing-masing.
 
-## Mulai di sini
+## Siapkan
 
-1. Pasang atau perbarui adaptor lingkungan target, lalu jalankan `apothem verify --harness <name>`.
-2. Jaga permukaan konteks akar tetap pendek: peta proyek, perintah penting, dan hanya penunjuk.
-3. Letakkan konvensi lokal di samping kode ketika lingkungan target mendukung konteks berlapis.
-4. Pindahkan prosedur khusus ke `skills/`, `rules/`, atau dokumen perintah dengan filter jalur.
-5. Gunakan pekerja terdelegasi hanya-baca untuk eksplorasi luas, lalu bawa kembali sekumpulan temuan ringkas sebelum menyunting.
-6. Tambahkan pengecualian cache, hasil generasi, build, dan vendor ke permukaan abai lingkungan di tempat yang terdokumentasi.
-7. Gunakan LSP atau perkakas simbol bila tersedia; jika tidak, gunakan `rg`, jalur yang dipersempit, dan cakupan berkas eksplisit.
-8. Jalankan perintah lint atau uji tersempit yang mencakup kode yang disentuh; jalankan gerbang penuh sebelum rilis.
+1. Pasang atau perbarui harness, lalu jalankan `apothem verify --harness <name>`.
+2. Jaga berkas instruksi akar tetap pendek: peta proyek, perintah utama, dan tautan.
+3. Taruh konvensi lokal di samping kode yang dicakupnya, bila harness membaca berkas
+   instruksi di subfolder.
+4. Pindahkan prosedur khusus ke skill, perintah, atau aturan dengan filter path, sehingga
+   hanya dimuat saat dibutuhkan.
+5. Jaga berkas hasil pembuatan otomatis, keluaran build, cache, dan kode yang disertakan
+   (vendored) di luar konteks. Di Claude Code, tambahkan aturan `Read` untuk setiap folder
+   semacam itu ke `permissions.deny` di `.claude/settings.json` milik proyek. Untuk
+   harness lain, pakai pengaturan abaikan yang didokumentasikan vendornya.
+6. Simpan keputusan produk, desain, dan keamanan dalam berkas pendek yang ditautkan dari berkas instruksi
+   root.
+7. Tulis satu skill, skrip, atau perintah yang menjalankan produk dan mencobanya seperti yang dilakukan
+   pengguna. `/test-suite` dan `/plan-execute` memakainya bila tersedia.
 
-## Peta praktik
+## Bekerja di dalamnya
 
-| Praktik | Ikatan Apothem |
-|----------|-----------------|
-| Konteks ramping yang selalu dimuat | `src/apothem/rules/token-budget-discipline.md` menjaga aturan selalu-aktif tetap pendek; berkas konteks akar seharusnya hanya membawa penunjuk dan jebakan penting. |
-| Keahlian sesuai permintaan | `src/apothem/skills/README.md` mendefinisikan konvensi `SKILL.md`; aturan pendamping yang difilter jalur menjaga prosedur sempit tetap di luar konteks dasar. |
-| Konteks berlapis | Setiap baris lingkungan mendeklarasikan `layered_context_surface` di `src/apothem/harnesses/<name>/capabilities.yml`; `STANDARD-CONVENTION-PIN.md` tetap menjadi otoritas baris. |
-| Eksplorasi terisolasi | [Panduan pekerja terdelegasi](/docs/usage/using-agents) mengikat jendela konteks terpisah dan kontrak pengembalian ringkas. |
-| Navigasi simbol | `lsp_symbol_navigation` adalah sel kapabilitas yang dilacak. Baris tetap `tracked-gap` hingga permukaan plugin atau perkakas yang didukung vendor disematkan. |
-| Permukaan abai | `context_ignore_surface` mencatat mekanisme pengecualian yang terdokumentasi. Adaptor Claude Code memproyeksikan pengecualian hasil generasi dan cache melalui `permissions.deny` di `settings.json`. |
-| Pembelajaran hook | Hook kelas-lolos tetap senyap. Temuan berulang dirutekan melalui siklus evolusi artefak di `src/apothem/rules/persistent-conventions-vigilance.md`. |
-| Tinjauan berkala | Jalankan tinjauan konfigurasi setiap tiga hingga enam bulan, dan setelah perubahan besar lingkungan atau model, menggunakan irama rencana `*-maintenance`. |
+1. Kirim pencarian luas ke [agen pembantu](/docs/usage/using-agents) yang hanya baca. Mereka
+   mengembalikan daftar temuan singkat sebelum Anda menyunting.
+2. Pakai pencarian simbol atau language server harness Anda jika ada. Jika tidak, pakai `rg`
+   dengan path sempit dan berkas yang disebut namanya. Apothem tidak menyiapkan language server.
+3. Jalankan perintah lint atau uji tersempit yang mencakup perubahan Anda, dan gerbang penuh
+   sebelum rilis.
+4. Periksa konfigurasi setiap tiga sampai enam bulan, dan setelah perubahan besar pada harness
+   atau model. Ubah temuan yang terus muncul menjadi aturan, skill, atau hook.
 
-## Catatan pemeliharaan
+## Apa yang didukung tiap harness
 
-Baris kapabilitas lingkungan yang dapat dibaca mesin membawa empat sel basis kode besar:
-`context_ignore_surface`, `layered_context_surface`, `lsp_symbol_navigation`,
-dan `hook_learning_capture`. Jaga sel-sel itu tetap sinkron dengan `STANDARD-CONVENTION-PIN.md`
-saudaranya setiap kali sebuah permukaan vendor berubah.
+`src/apothem/harnesses/<name>/capabilities.yml` mencatat empat hal untuk tiap harness:
+`context_ignore_surface`, `layered_context_surface`, `lsp_symbol_navigation`, dan
+`hook_learning_capture`. Buktinya ada di `STANDARD-CONVENTION-PIN.md` di sampingnya; ubah
+keduanya bersamaan.
 
-Rujukan sumber:
-[praktik basis kode besar](https://claude.com/blog/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start),
+Sumber:
+[praktik untuk basis kode besar](https://claude.com/blog/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start),
 [izin pengaturan](https://code.claude.com/docs/en/settings).

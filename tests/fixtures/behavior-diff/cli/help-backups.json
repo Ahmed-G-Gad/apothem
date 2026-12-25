@@ -4,5 +4,5 @@
     "--help"
   ],
   "exit_code": 0,
-  "stdout": "Usage: main backups [OPTIONS] COMMAND [ARGS]...\n\n  Manage the install backups and ledger history Apothem keeps.\n\nOptions:\n  -h, --help  Show this message and exit.\n\nCommands:\n  prune  Delete backup sets and install records beyond the newest N per...\n"
+  "stdout": "Usage: main backups [OPTIONS] COMMAND [ARGS]...\n\n  Manage Apothem's install backups and install records.\n\nOptions:\n  -h, --help  Show this message and exit.\n\nCommands:\n  prune  Delete backup sets and install records beyond the newest N per...\n"
 }

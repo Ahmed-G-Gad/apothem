@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Production-ready-pr grep — per-file PASS fixture
 
 The grep's per-file mode is a no-op pass; the substantive check fires

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag mechanistic / harness-internal vocabulary in user-facing prose.
 
 Why this enforcement exists. The plain-language rule requires user-facing
@@ -8,14 +6,14 @@ to read as natural product prose — never as a leak of harness identity,
 plan-internal taxonomy, or implementation mechanism. Tokens like ``AI``,
 ``agent``, ``LLM``, ``attestation``, the process-tooling markers
 ``ratified`` and ``cutover-rehearsal``, the registered harness brand names
-(``claude_code``, ``cursor``, ``gemini``, ``copilot``, ``windsurf``,
-``codex``, ``hermes``), and plan-stage tokens (numeric stage labels, stream
+(``claude_code``, ``grok_build``, ``gemini``, ``copilot``, ``windsurf``,
+``codex``, ``hermes``, ``kimi_code``, ``glm``), and plan-stage tokens (numeric stage labels, stream
 labels, and zero-padded nested-stage labels) are mechanistic. They belong to
 internal rules / commands / agents / plans surfaces; on the user-facing
 surface they break the plain-language floor.
 
 The product noun ``harness`` / ``harnesses`` is NOT forbidden — it is
-apothem's central product domain ("host-agnostic AI-harness configuration
+Apothem's central product domain ("host-agnostic AI-harness configuration
 manager"), a domain carve-out per the plain-language rule's §2.
 
 Scope. Corpus-level standalone validator. Walks the working tree under
@@ -90,12 +88,16 @@ _FORBIDDEN_TOKENS: Final[tuple[str, ...]] = (
     # Registered harness identifiers (both snake_case slug and brand form).
     "claude_code",
     "claude-code",
-    "cursor",
+    "grok_build",
+    "grok-build",
     "gemini",
     "copilot",
     "windsurf",
     "codex",
     "hermes",
+    "kimi_code",
+    "kimi-code",
+    "glm",
 )
 
 # Plan-stage taxonomy tokens. These are regex patterns (not literal
@@ -205,22 +207,27 @@ _HARNESS_PAGE_ALLOWED_BRANDS: Final[dict[str, frozenset[str]]] = {
     # the noun ``agents`` here names the Claude Code harness directory,
     # not the mechanistic ``AI agent`` vocabulary.
     "claude-code": frozenset({"claude-code", "claude_code", "agents"}),
-    # CodeBuddy's page enumerates the apothem cohort surface (skills,
+    # Cline reads ``AGENTS.md`` and the cross-tool ``~/.agents/`` folders, and
+    # its subagents are a documented product feature; the nouns name the files,
+    # folders and feature, not the mechanistic vocabulary.
+    "cline": frozenset({"agent", "agents"}),
+    # CodeBuddy's page enumerates the Apothem cohort surface (skills,
     # commands, agents, hooks); the noun ``agents`` names the cohort class,
     # not the mechanistic ``AI agent`` vocabulary.
     "codebuddy": frozenset({"agents"}),
     # OpenAI Codex's canonical config filename is ``AGENTS.md``; the
     # noun on this page describes the file, not the mechanistic agent.
     "codex": frozenset({"codex", "agents"}),
-    "cursor": frozenset({"cursor"}),
     "gemini-cli": frozenset({"gemini"}),
     "github-copilot": frozenset({"copilot"}),
     # GLM's vendor is Z.ai; the ``ai`` token in the ``Z.ai`` brand name and
     # the ``api.z.ai`` backend URLs names the vendor, not the mechanistic
     # ``AI`` vocabulary the plain-language rule prohibits.
-    "glm": frozenset({"ai"}),
+    "glm": frozenset({"ai", "glm"}),
+    "grok-build": frozenset({"grok-build", "grok_build"}),
     # ``Hermes Agent`` is the canonical product name (proper noun).
     "hermes": frozenset({"hermes", "agent"}),
+    "kimi-code": frozenset({"kimi-code", "kimi_code"}),
     # Kiro's ``Agent Hooks`` is a documented product feature (proper noun).
     "kiro": frozenset({"agent"}),
     "windsurf": frozenset({"windsurf"}),
@@ -242,7 +249,7 @@ _HARNESS_PAGE_PARENT: Final[str] = "site/content/docs/harnesses"
 # via a blanket token exemption.
 _GENERIC_MECHANISTIC_NOUNS: Final[frozenset[str]] = frozenset({"agent", "agents"})
 
-# README brand allowlist. The repository ``README.md`` is the apothem
+# README brand allowlist. The repository ``README.md`` is the Apothem
 # product index: its CLI-usage section MUST enumerate the supported
 # ``--harness <name>`` flag values for the documentation to be useful,
 # and those flag values are the canonical adapter-package identifiers
@@ -262,11 +269,15 @@ _README_ALLOWED_BRANDS: Final[frozenset[str]] = (
         | {
             "claude-code",
             "claude_code",
-            "cursor",
             "codex",
             "gemini-cli",
             "github-copilot",
+            "glm",
+            "grok-build",
+            "grok_build",
             "hermes",
+            "kimi-code",
+            "kimi_code",
             "opencode",
             "qwen-code",
             "qwen_code",
@@ -286,6 +297,24 @@ _README_ALLOWED_BRANDS: Final[frozenset[str]] = (
 # names) is still flagged in new decision-record prose.
 _ADR_PAGE_PARENT: Final[str] = "site/content/docs/adr"
 _ADR_PAGE_ALLOWED_TOKENS: Final[frozenset[str]] = frozenset({"ai", "agents", "copilot"})
+
+# Pages whose subject needs a tool's own name. GLM is installed only when it is
+# named, so the pages that explain that name it and its flag value; the color
+# page lists the tools that have no color; the directory page covers one vendor
+# directory per tool. Only the listed names clear on each page and on its
+# translations.
+_PAGE_ALLOWED_BRANDS: Final[dict[str, frozenset[str]]] = {
+    "site/content/docs/brand/harness-colors.mdx": frozenset({"glm", "kimi-code"}),
+    "site/content/docs/cli-reference/harnesses.mdx": frozenset({"glm"}),
+    "site/content/docs/cli-reference/install.mdx": frozenset({"glm"}),
+    "site/content/docs/cli-reference/quickstart.mdx": frozenset({"glm"}),
+    "site/content/docs/install/directory-readiness.mdx": frozenset(
+        {"codex", "copilot", "hermes"}
+    ),
+    "site/content/docs/install/quickstart.mdx": frozenset({"glm"}),
+    "site/content/docs/pipeline/goal.mdx": frozenset({"glm"}),
+    "site/content/docs/pipeline/index.mdx": frozenset({"glm"}),
+}
 
 
 @dataclass(frozen=True)
@@ -312,9 +341,9 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, scanned_count,
-        passed, findings}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The payload ``{grep, root, scanned_count, passed, findings}``, with
+            each finding flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -378,7 +407,8 @@ def _harness_page_allowlist(rel_path: str) -> frozenset[str]:
     Returns the lower-cased token set from
     ``_HARNESS_PAGE_ALLOWED_BRANDS[stem]`` when the path matches the
     harness-page parent; a decision record under ``site/content/docs/adr/``
-    gets ``_ADR_PAGE_ALLOWED_TOKENS``; ``frozenset()`` otherwise (no exemption).
+    gets ``_ADR_PAGE_ALLOWED_TOKENS``; a page in ``_PAGE_ALLOWED_BRANDS`` gets its
+    listed names; ``frozenset()`` otherwise (no exemption).
     """
     norm = _delocalise_docs_path(rel_path.replace("\\", "/"))
     if norm == _README_FILENAME:
@@ -387,6 +417,8 @@ def _harness_page_allowlist(rel_path: str) -> frozenset[str]:
         return _README_ALLOWED_BRANDS
     if norm.startswith(_ADR_PAGE_PARENT + "/"):
         return _ADR_PAGE_ALLOWED_TOKENS
+    if norm in _PAGE_ALLOWED_BRANDS:
+        return _PAGE_ALLOWED_BRANDS[norm]
     if not norm.startswith(_HARNESS_PAGE_PARENT + "/"):
         return frozenset()
     stem = Path(norm).stem
@@ -477,6 +509,33 @@ def _is_directory_or_cohort_reference(line: str, match: re.Match[str]) -> bool:
     return siblings >= 2
 
 
+# How a translation spells a word its English page may use. English writes
+# ``subagent`` as one word and ``Claude Code`` as two; French writes
+# ``sous-agent`` and German joins the name into a compound
+# (``Claude-Code-Plugin``), so the scan would see a forbidden word in text whose
+# English source is clean. Keyed by the locale folder.
+_LOCALE_SPELLINGS: Final[dict[str, re.Pattern[str]]] = {
+    "fr": re.compile(r"(?i)\bsous-agents?\b"),
+    "de": re.compile(r"\b(?:Claude|Kimi)-Code(?=-|\]\([^)\s]*\)-)"),
+}
+
+
+def _locale_spelling_spans(line: str, rel_path: str) -> list[tuple[int, int]]:
+    """Return the spans of *line* that only the page's language makes look forbidden.
+
+    Args:
+        line: One line of the page.
+        rel_path: The page's path from the project root.
+
+    Returns:
+        The (start, end) spans; empty for an English page or another locale.
+    """
+    parts = rel_path.replace("\\", "/").split("/")
+    locale = parts[len(_DOCS_PATH_PARTS)] if len(parts) > len(_DOCS_PATH_PARTS) else ""
+    spelling = _LOCALE_SPELLINGS.get(locale)
+    return [m.span() for m in spelling.finditer(line)] if spelling else []
+
+
 def _scan_file(path: Path, root: Path) -> list[Finding]:
     """Scan one Markdown file; return findings outside fenced code blocks.
 
@@ -520,14 +579,17 @@ def _scan_file(path: Path, root: Path) -> list[Finding]:
             continue
         if inside_generated_reference or inside_changelog:
             continue
-        url_spans = _link_url_spans(line)
+        skipped_spans = [
+            *_link_url_spans(line),
+            *_locale_spelling_spans(line, rel_path),
+        ]
         for match in _FORBIDDEN_RE.finditer(line):
             if match.group().lower() in allowlist:
                 continue
             if _is_directory_or_cohort_reference(line, match):
                 continue
             start = match.start()
-            if any(s <= start < e for s, e in url_spans):
+            if any(s <= start < e for s, e in skipped_spans):
                 continue
             findings.append(
                 Finding(
@@ -543,10 +605,12 @@ def _scan_file(path: Path, root: Path) -> list[Finding]:
 def check(root: Path) -> GrepResult:
     """Walk the corpus under ``root``; flag forbidden tokens in user prose.
 
-    Pre-conditions: ``root`` is the repository root (or an arbitrary
-    subtree to scan).
-    Post-conditions: ``result.passed`` is True iff every in-scope file
-    contained zero forbidden tokens outside fenced code blocks.
+    Args:
+        root: The repository root, or any subtree to scan.
+
+    Returns:
+        The result; ``passed`` is True only when no file in scope holds a
+        forbidden token outside a fenced code block.
     """
     findings: list[Finding] = []
     scanned = 0

@@ -1,52 +1,36 @@
 ---
-title: "Настройка окружения"
-description: "Добавление и настройка адаптеров окружений для платформ написания кода."
+title: "Настройка харнесса"
+description: "Добавляйте и настраивайте адаптеры харнессов для платформ."
 machineTranslated: true
-sourceHash: "1f7d9a2a473395a7"
+sourceHash: "2252831bb46f97d3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Установка адаптера окружения
-
-```bash
-apothem install --harness <name>
-```
-
-Доступные имена смотрите в [списке поддерживаемых окружений](/docs/harnesses).
-Адаптеры с областью действия проекта требуют указания пути к проекту:
-
-```bash
-apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
-apothem install --harness github-copilot --project /path/to/project
-apothem install --harness windsurf --project /path/to/project
-```
-
-## Установка нескольких окружений
-
-Используйте селектор по всему реестру, когда вам нужен каждый поддерживаемый адаптер. Поскольку
-зарегистрированный набор включает адаптеры с областью действия проекта, передайте корень проекта.
+Устанавливайте харнесс по имени из [списка харнессов](/docs/harnesses). Некоторые харнессы
+настраиваются в каждом проекте отдельно и требуют `--project`:
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## Проверка настройки окружения
+`apothem harnesses show <name>` выводит уровень харнесса (пользователя или проекта),
+установлен ли он и путь, по которому он пишет. Предварительный просмотр и инструменты, не
+найденные на вашей машине, разобраны в инструкции
+[Добавить харнесс](/docs/how-to/adding-a-harness).
 
-```bash
-apothem verify --harness <name>
-apothem verify --harness all --project /path/to/project
-```
-
-Чтобы проверить каждый зарегистрированный адаптер одной командой, запустите `apothem doctor`. Команда выводит таблицу статуса установки по каждому окружению и завершается с ненулевым кодом, только если какая-либо проверка не проходит: например, установленное окружение не проходит проверку, команда хука не может запуститься или присутствующий профиль не проходит валидацию. Окружение, которое не установлено, выводится в списке, но не приводит к сбою `doctor`.
-
-## Просмотр установленных окружений
+## Проверить, что установлено
 
 ```bash
 apothem harnesses list
+apothem verify --harness claude-code
+apothem verify --harness all --project /path/to/project
+apothem doctor
 ```
 
-Используйте `apothem harnesses show <name>` для получения сведений по конкретному адаптеру (имя, состояние
-установки и путь вывода).
+- `harnesses list` показывает все харнессы и установлен ли каждый.
+- `verify` проверяет один харнесс или `all`. С `all` неустановленный харнесс считается
+  неудачей, если он не указан в `exclude_harnesses` профиля.
+- `doctor` проверяет то, что установлено: профиль, каждый харнесс и его команды хуков. Он
+  завершается с ненулевым кодом, только когда что-то из этого не проходит, а харнессы уровня
+  проекта проверяет только с `--project`.

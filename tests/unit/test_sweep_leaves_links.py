@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The stale sweep, its preview, backups and rollback never act through a link.
 
 A symbolic link or a Windows junction at or below a stale path is the
@@ -19,7 +17,6 @@ import pytest
 
 from apothem.harnesses._shared import install_driver, install_driver_pathsafety
 from apothem.harnesses._shared.install_driver_backup import (
-    _compensating_rollback,
     _replace_path,
 )
 from apothem.harnesses._shared.install_driver_pathsafety import (
@@ -42,6 +39,7 @@ from apothem.harnesses._shared.install_driver_sweep import (
 )
 from apothem.harnesses._shared.install_driver_treeops import replace_tree
 from apothem.harnesses._shared.install_driver_types import _result
+from apothem.harnesses._shared.install_driver_undo import _compensating_rollback
 
 KINDS = ["symlink", *(["junction"] if sys.platform == "win32" else [])]
 

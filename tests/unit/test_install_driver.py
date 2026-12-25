@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the shared harness install driver.
 
 The driver at ``apothem.harnesses._shared.install_driver`` carries the
@@ -81,8 +79,8 @@ def test_run_install_user_scope_round_trip(tmp_path: Path) -> None:
 
 def test_run_install_project_scope_round_trip(tmp_path: Path) -> None:
     """A project-scope install creates every planned target."""
-    install_driver.run_install("cursor", project_root=tmp_path)
-    for entry in install_driver.build_plan("cursor", project_root=tmp_path):
+    install_driver.run_install("grok_build", project_root=tmp_path)
+    for entry in install_driver.build_plan("grok_build", project_root=tmp_path):
         assert Path(entry["target"]).exists()
 
 
@@ -90,7 +88,9 @@ def test_run_install_dry_run_returns_structured_results_without_writes(
     tmp_path: Path,
 ) -> None:
     """A dry run classifies entries as created and writes nothing."""
-    result = install_driver.run_install("cursor", project_root=tmp_path, dry_run=True)
+    result = install_driver.run_install(
+        "grok_build", project_root=tmp_path, dry_run=True
+    )
 
     assert result.dry_run is True
     assert result.changed is False
@@ -111,8 +111,8 @@ def test_run_install_reports_unchanged_on_second_pass(
     project.mkdir()
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", backup_root)
 
-    first = install_driver.run_install("cursor", project_root=project)
-    second = install_driver.run_install("cursor", project_root=project)
+    first = install_driver.run_install("grok_build", project_root=project)
+    second = install_driver.run_install("grok_build", project_root=project)
 
     assert first.changed is True
     assert second.changed is False
@@ -122,8 +122,8 @@ def test_run_install_reports_unchanged_on_second_pass(
 
 # The five "folding" harnesses render commands/ into the SAME skills/ directory
 # their skills/ tree merge writes into (a command_skills entry and a
-# merge_tree_entries skills/ entry that resolve to one root). projectify and
-# workflow ship as BOTH a command and a standalone skill, so both entries would
+# merge_tree_entries skills/ entry that resolve to one root). A name shipped as
+# BOTH a command and a standalone skill would make both entries
 # author skills/<name>/SKILL.md with differing bodies — a source collision that
 # rewrites itself on every install and never converges. The driver leaves a
 # command out when a skill of the same name shares its target, so the skill is the
@@ -145,8 +145,8 @@ def test_run_install_idempotent_for_command_skill_collision(
 
     assert first.changed is True
     # A second pass writes nothing: every install entry already matches on disk.
-    # A perpetual command_skills/merge_tree_entries collision over projectify or
-    # workflow would surface here as an "updated" outcome that never converges.
+    # A perpetual command_skills/merge_tree_entries collision over a shared
+    # name would surface here as an "updated" outcome that never converges.
     assert second.changed is False
     assert not any(
         result.outcome in {"created", "updated"} for result in second.results
@@ -228,7 +228,7 @@ def test_run_install_projects_registry_capability_warnings(tmp_path: Path) -> No
 
     assert {"statuslines", "output_styles"}.issubset(warning_keys)
     # MCP for codex lives in the operator-owned config.toml mcpServers tables —
-    # apothem names the surface but authors no entries (discovery-pending), so it
+    # Apothem names the surface but authors no entries (discovery-pending), so it
     # IS projected as a capability-projection warning rather than silently
     # over-claimed as 'native'.
     assert "mcp_servers" in warning_keys
@@ -270,7 +270,7 @@ def test_run_install_warns_for_every_unsupported_capability(
 
 def test_build_plan_leaves_placeholder_when_no_root() -> None:
     """With no root the plan keeps its literal root placeholder."""
-    plan = install_driver.build_plan("cursor")
+    plan = install_driver.build_plan("grok_build")
     assert any("${PROJECT_ROOT}" in entry["target"] for entry in plan)
 
 
@@ -305,7 +305,7 @@ def test_build_plan_claude_code_includes_conformity_and_schemas(
 def test_run_install_requires_a_root() -> None:
     """An install with neither root raises rather than guessing one."""
     with pytest.raises(ValueError, match="harness_root or project_root"):
-        install_driver.run_install("cursor")
+        install_driver.run_install("grok_build")
 
 
 def test_sweep_stale_removes_dir_and_file(tmp_path: Path) -> None:
@@ -739,7 +739,7 @@ def test_apply_write_text_overlay_updates_stale_hooks_preserving_operator_keys(
     commands = [hook.get("command") for hook in session_hooks]
     assert "python -m operator_tools.session" in commands
     # Template-carried keys ship to the existing install.
-    assert "Read(**/site/dist/**)" in merged["permissions"]["deny"]
+    assert "Read(~/.ssh/**)" in merged["permissions"]["deny"]
     # The pre-overlay operator file was backed up.
     assert list(backup_root.rglob("settings.json"))
 
@@ -1568,7 +1568,7 @@ def test_run_install_refuses_vendor_reserved_entry(
     harness = tmp_path / "harness"
 
     with pytest.raises(install_driver.MaterializationError) as exc_info:
-        install_driver.run_install("cursor", harness_root=harness)
+        install_driver.run_install("grok_build", harness_root=harness)
 
     assert "vendor-reserved" in exc_info.value.run.errors[0].message
     assert not (harness / "vendor.txt").exists()
@@ -1631,14 +1631,16 @@ def test_dry_run_prospects_created_then_unchanged_after_install(
     project = tmp_path / "project"
     project.mkdir()
 
-    fresh = install_driver.run_install("cursor", project_root=project, dry_run=True)
+    fresh = install_driver.run_install("grok_build", project_root=project, dry_run=True)
     assert _dry_run_entry_outcomes(fresh) == {"created"}
     assert fresh.changed is False
     assert fresh.files_written == []
 
-    install_driver.run_install("cursor", project_root=project)
+    install_driver.run_install("grok_build", project_root=project)
 
-    repreview = install_driver.run_install("cursor", project_root=project, dry_run=True)
+    repreview = install_driver.run_install(
+        "grok_build", project_root=project, dry_run=True
+    )
     assert _dry_run_entry_outcomes(repreview) == {"unchanged"}
     assert repreview.changed is False
     assert repreview.files_written == []
@@ -1670,7 +1672,9 @@ def test_dry_run_prospects_created_unchanged_updated_per_target(
     target = harness / "payload.txt"
 
     def write_text_outcome() -> str:
-        run = install_driver.run_install("cursor", harness_root=harness, dry_run=True)
+        run = install_driver.run_install(
+            "grok_build", harness_root=harness, dry_run=True
+        )
         return next(r for r in run.results if r.operation == "write_text").outcome
 
     # Absent target → created.
@@ -1786,12 +1790,12 @@ def test_list_backup_timestamps_filters_by_harness(
     codex_set = backup_root / "20240101T000000Z" / "codex"
     codex_set.mkdir(parents=True)
     (codex_set / "AGENTS.md").write_text("x", encoding="utf-8")
-    cursor_set = backup_root / "20240102T000000Z" / "cursor"
-    cursor_set.mkdir(parents=True)
-    (cursor_set / "apothem-rules.mdc").write_text("y", encoding="utf-8")
+    grok_build_set = backup_root / "20240102T000000Z" / "grok_build"
+    grok_build_set.mkdir(parents=True)
+    (grok_build_set / "apothem-rules.mdc").write_text("y", encoding="utf-8")
 
     assert install_driver.list_backup_timestamps("codex") == ["20240101T000000Z"]
-    assert install_driver.list_backup_timestamps("cursor") == ["20240102T000000Z"]
+    assert install_driver.list_backup_timestamps("grok_build") == ["20240102T000000Z"]
 
 
 def test_restore_backup_skips_unknown_timestamp(
@@ -1915,14 +1919,18 @@ def test_run_uninstall_without_a_record_keeps_every_child(
 def test_plan_stages_materialize_as_first_class_skills(tmp_path: Path) -> None:
     """Each plan-<stage> command converts to its own native skill directory.
 
-    ``apply_command_skills`` converts every top-level ``commands/plan-<stage>.md``
-    into a first-class ``plan-<stage>/SKILL.md`` directory like any other
-    command. The re-introduced thin ``/plan`` orchestrator (``commands/plan.md``)
-    likewise materializes as its own ``plan/SKILL.md`` — a single command file,
-    so no retired dispatch subtree rides beneath the materialized ``plan/`` skill.
+    Every top-level ``commands/plan-<stage>.md`` becomes a first-class
+    ``plan-<stage>/SKILL.md`` directory like any other command. The thin
+    ``/plan`` orchestrator (``commands/plan.md``) likewise materializes as its
+    own ``plan/SKILL.md`` — a single command file, so no retired dispatch
+    subtree rides beneath the materialized ``plan/`` skill. Claude Code gets
+    its skills through the Apothem plugin the install writes and registers.
     """
-    # Arrange / Act — a directory-propagation harness installs the catalog.
+    from apothem.harnesses.claude_code import plugin as claude_plugin
+
+    # Arrange / Act — the install writes the catalog into the plugin copy.
     install_driver.run_install("claude_code", harness_root=tmp_path)
+    claude_plugin.stage(tmp_path / "marketplace", grants=None, harness_root=tmp_path)
 
     # Assert — each of the seven stages lands as its own registered skill.
     expected = [

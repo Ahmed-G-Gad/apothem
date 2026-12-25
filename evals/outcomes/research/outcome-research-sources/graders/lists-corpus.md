@@ -6,5 +6,3 @@ target:
   source: file
   path: .apothem/plans/typed-python/_inputs/source-ledger.md
 ---
-
-<!-- SPDX-License-Identifier: MIT -->

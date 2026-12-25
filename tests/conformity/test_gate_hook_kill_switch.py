@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The gate's ``--hook`` mode honors the hooks-wide kill switch.
 
 ``APOTHEM_HOOKS_DISABLE`` silences every dispatcher-routed hook; the conformity

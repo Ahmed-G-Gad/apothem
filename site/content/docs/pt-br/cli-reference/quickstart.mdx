@@ -1,63 +1,72 @@
 ---
 title: "quickstart"
-description: "Referência da CLI para o comando guiado de primeira execução apothem quickstart."
+description: "Referência da CLI para o comando apothem quickstart, a primeira execução guiada."
 machineTranslated: true
-sourceHash: "a461df3fe9749c28"
+sourceHash: "39e9348323db12f6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Primeira execução guiada: garante que exista um perfil, mostra uma prévia das
-gravações e depois instala.
+Primeira execução guiada: cria um perfil se você não tiver um, mostra a prévia do que será
+gravado, instala e imprime o que executar em seguida.
 
-## Sinopse
+## Sintaxe
 
 ```
 apothem quickstart [--harness NAME|all] [--project PATH] [--profile PATH]
-                   [--yes] [--quiet|-q] [--verbose|-v]
+                   [--yes] [--include-absent] [--quiet|-q] [--verbose|-v]
                    [--format plain|json] [--json] [--no-color]
 ```
 
-`quickstart` é o único ponto de entrada guiado para um novo operador. Em um
-único fluxo linear, ele: (1) garante que exista um perfil compartilhado —
-criando um perfil inicial com um lembrete para personalizá-lo, se nenhum for
-encontrado; (2) mostra uma prévia dos arquivos concretos que os harnesses
-selecionados vão gravar, agrupados por raiz do projeto versus o seu diretório
-pessoal; (3) pede confirmação; (4) instala com a saída de notas de capacidade
-agrupada e sem ruído; e (5) imprime os próximos comandos recomendados.
+Ele só pode fazer perguntas em um terminal, sem `--yes` e sem saída
+JSON.
 
-Ele compõe os mesmos blocos de construção que o comando `install` usa — não os
-reimplementa. `--project` tem como padrão o diretório atual. `--harness` não tem
-padrão: quando é omitido, `quickstart` pergunta qual harness instalar, de modo
-que uma primeira execução grava a configuração de um único harness.
-`--harness all` instala todos os harnesses suportados e é sempre uma escolha
-explícita.
+1. **Harness.** Sem `--harness`, ele lista as ferramentas que encontrou
+   (`Found on this machine: …`) e pergunta qual harness instalar. Quando não pode
+   perguntar, para com um erro de uso e não grava nada.
+2. **Perfil.** Se o arquivo de perfil não existe, ele se oferece para criar um
+   inicial, ou o cria quando não pode perguntar. Em seguida, indica os campos de identidade para
+   você preencher.
+3. **Verificação da ferramenta.** Ele procura a ferramenta como o
+   [`install`](/docs/cli-reference/install#tool-detection) faz. Um harness que você
+   indicou e cuja ferramenta não é encontrada interrompe a execução com `harness.tool_absent` (código de
+   saída `1`). Um perfil inicial criado no passo 2 permanece. `--harness all` pula
+   e lista os harnesses cuja ferramenta não é encontrada, além do GLM, que não tem ferramenta a
+   detectar: `--harness glm` o instala. `--include-absent`,
+   `APOTHEM_INCLUDE_ABSENT=1` ou `install.include_absent` no perfil desativa
+   a verificação.
+4. **Prévia.** Com `--harness all`, ele lista os arquivos que vai gravar no
+   projeto e na sua pasta do usuário e pergunta antes de gravar fora do
+   projeto. Com `--yes`, saída JSON ou sem terminal, ele grava ali sem
+   perguntar. Um único harness é instalado sem prévia nem pergunta. Se você
+   recusar, nada é instalado e um perfil inicial novo permanece.
+5. **Instalação.** Uma nota por harness indica o que aquele harness não suporta.
+   `--verbose` explica cada item.
+6. **Próximos passos.** Ele imprime o comando `apothem verify` a executar e depois
+   `apothem doctor`.
 
-## Comportamento
-
-- **Harness** — sem `--harness`, uma execução interativa lista os nomes suportados (mais `all`) e pede um deles antes que qualquer coisa seja gravada. Uma execução que não pode perguntar — `--yes`, `--format json` ou sem terminal — para com um erro de uso que nomeia a opção `--harness` e não grava nada.
-- **Perfil** — se o caminho de perfil resolvido não tiver arquivo, o `quickstart` oferece criar um perfil inicial (cria automaticamente com `--yes`, em um shell não interativo ou com `--format json`) e nomeia os campos de identidade com marcadores de posição a personalizar.
-- **Prévia + confirmação** — para `--harness all`, os destinos são listados sob dois títulos (raiz do projeto e seu diretório pessoal), e uma execução interativa pede confirmação antes de gravar fora do projeto. Um único harness nomeado é instalado sem prévia nem prompt. `--yes`, um shell não interativo e `--format json` prosseguem sem perguntar. Recusar a prévia de `--harness all` aborta a operação antes das gravações da instalação; um perfil inicial criado na etapa 1 é mantido.
-- **Instalação** — as capacidades que um harness não suporta nativamente são resumidas em uma única nota agrupada por harness (passe `--verbose` para ver o detalhe por capacidade); o conjunto completo está sempre no array de warnings de `--format json`.
-- **Próximo passo** — a saída do terminal nomeia os comandos seguintes (`apothem verify …`, `apothem doctor`). Uma pasta de `--project` é colocada entre aspas para o shell, como [`doctor`](/docs/cli-reference/doctor) a coloca. Quando as aspas não conseguem carregá-la, a saída imprime o comando até `--project` e nomeia a pasta em palavras depois dele, e a entrada `recommended_next` em JSON diz `Run apothem verify --harness … with --project set to <folder>`, que não é um comando para executar como está.
+Se a instalação deixar um arquivo como está por causa das linhas de marcação do Apothem nele, a
+execução termina como parcial (código de saída `2`). O primeiro próximo passo é então corrigir esse arquivo
+como o aviso dele indica e executar `apothem update --harness NAME` (veja
+[Solução de problemas](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)).
 
 ## Opções
 
 | Opção | Descrição |
 |---|---|
-| `--harness NAME` | Adaptador de harness a instalar, ou `all` para o conjunto de todo o registro. Sem padrão: uma execução interativa pergunta; uma execução não interativa precisa fornecê-lo. |
-| `--profile PATH` | Caminho para o YAML do perfil compartilhado. O padrão é `~/.config/apothem/profile.yaml`. |
-| `--project PATH` | Raiz do projeto para os harnesses com escopo de projeto. O padrão é o diretório atual. |
-| `--yes` | Executa a sequência guiada completa de forma não interativa (pula todos os prompts). |
-| `--quiet`, `-q` | Suprime a saída informativa; apenas os erros são emitidos. |
-| `--verbose`, `-v` | Imprime a justificativa de cada capacidade não projetada em vez da nota agrupada. |
+| `--harness NAME` | Harness a instalar, ou `all`. Obrigatória quando o quickstart não pode perguntar. |
+| `--profile PATH` | Perfil a usar (padrão: `~/.config/apothem/profile.yaml`). |
+| `--project PATH` | Pasta do projeto para harnesses de projeto (padrão: a pasta atual). |
+| `--yes` | Responde sim a todas as perguntas. |
+| `--include-absent` | Instala um harness mesmo quando a ferramenta dele não é encontrada nesta máquina. |
+| `--quiet`, `-q` | Imprime apenas erros. |
+| `--verbose`, `-v` | Explica cada recurso que um harness não suporta, em vez de uma nota por harness. |
 | `--format plain\|json` | Formato de saída (padrão: `plain`). |
-| `--json` | Abreviação de `--format json`. |
+| `--json` | Atalho para `--format json`. |
 | `--no-color` | Desativa os códigos de cor ANSI na saída. |
 | `-h`, `--help` | Mostra a ajuda e sai. |
 
 ## Saída JSON
 
-`--format json` emite um único documento que resume cada passo guiado:
+Um único documento cobre todos os passos:
 
 ```json
 {
@@ -74,38 +83,29 @@ explícita.
 }
 ```
 
-Quando a etapa de instalação deixa um arquivo como está por causa das suas linhas
-de marcador do Apothem (consulte [`install`](/docs/cli-reference/install#capability-notes)),
-os dois valores de `status` são `"partial"` e o código de saída é `2`. No modo
-simples, a execução imprime a linha `✗` da instalação e depois os próximos passos
-recomendados. Como `apothem verify` falha para esse arquivo até que você o corrija,
-o primeiro passo passa a ser corrigir cada arquivo que a instalação deixou como
-está, conforme diz o aviso dele, e executar `apothem update` para as mesmas
-ferramentas (`Fix the files it left:` no modo simples, e a primeira entrada de
-`recommended_next` em JSON, `Fix each file the install left as it is, as its
-warning says, then run apothem update --harness …`), no lugar de `apothem verify`.
+Uma entrada de `recommended_next` pode ser uma frase em vez de um comando: depois de uma
+instalação parcial, ou quando o nome da pasta do projeto não pode ser colocado entre aspas com segurança para um
+shell (`Run apothem verify --harness … with --project set to <folder>`).
 
 ## Exemplos
 
 ```bash
 apothem quickstart                                  # asks which harness
 apothem quickstart --harness claude-code --yes
-apothem quickstart --harness all --project . --yes  # every harness, explicitly
-apothem quickstart --harness claude-code --json
+apothem quickstart --harness all --project . --yes  # every harness whose tool is found
 ```
 
 ## Códigos de saída
 
 | Código | Significado |
 |---|---|
-| 0 | Execução guiada concluída |
-| 1 | Erro esperado de validação, de perfil, de harness, de projeto ou de adaptador |
-| 2 | Parcial: um lote parou após pelo menos uma gravação, ou a instalação deixou como está, por causa das suas linhas de marcador do Apothem, um arquivo em que o Apothem mantém o bloco dele |
-| 64 | Erro de uso: uma opção ou um comando desconhecido, ou um valor de opção ausente ou inválido. Com `--json`, o erro é um envelope JSON com o código `cli.usage`. |
+| 0 | Concluído. |
+| 1 | Um erro esperado no perfil, no harness, no projeto ou no adaptador, ou uma gravação que falhou e foi desfeita. `harness.tool_absent` e `harness.none_present` significam que a ferramenta não foi encontrada; `profile.required` significa que você recusou o perfil inicial. |
+| 2 | Parcial: a execução [parou e algo que ela gravou ainda está lá](/docs/cli-reference/install#an-install-that-fails-partway), ou a instalação deixou um arquivo como está por causa das linhas de marcação do Apothem nele. |
+| 64 | Erro de uso: opção ou comando desconhecido, ou valor de opção ausente ou inválido. Com `--json`, o erro é um envelope JSON com o código `cli.usage`. |
 
 ## Veja também
 
-- [apothem install](/docs/cli-reference/install) — materializa um harness a partir do perfil compartilhado
-- [apothem verify](/docs/cli-reference/verify) — confirma que uma instalação está ativa
-- [apothem doctor](/docs/cli-reference/doctor) — saúde do ambiente e da instalação
-- [Primeiros passos](/docs/install) — guia de instalação completo
+- [Guia de instalação](/docs/install): como obter o comando `apothem`
+- [apothem install](/docs/cli-reference/install): instalar sem o guia
+- [apothem verify](/docs/cli-reference/verify): verificar uma instalação

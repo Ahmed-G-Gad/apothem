@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """The Antigravity plugin emits rules and a manifest Antigravity accepts.
 
@@ -13,7 +11,7 @@ rules packaged in an installed plugin's ``rules/`` directory.
 Per https://antigravity.google/docs/build-plugins/ (retrieved 2026-11-03), the
 ``plugin.json`` schema requires ``name`` in lowercase kebab-case and admits only
 the keys it lists (``additionalProperties: false``); Apothem's manifest sets
-``name`` and ``description``. Antigravity CLI loads a global plugin from
+the listing fields it can keep true without a release step. Antigravity CLI loads a global plugin from
 ``~/.gemini/config/plugins/<name>/`` (https://antigravity.google/docs/plugins/,
 same date), so the install writes the plugin there.
 """
@@ -28,6 +26,7 @@ import pytest
 import yaml
 
 from apothem.harnesses._shared import install_driver
+from apothem.harnesses._shared.install_driver_converters import _antigravity_rule_text
 
 _PKG = Path(__file__).resolve().parents[2] / "src" / "apothem"
 _RULES_SRC = _PKG / "rules"
@@ -47,6 +46,9 @@ _INDEX_RULE = "apothem-rule-index"
 #: the bytes-per-token estimate the repository uses for context budgets.
 _SHARED_BUDGET_TOKENS = 20_000
 _BYTES_PER_TOKEN = 3.5
+
+#: Antigravity cuts a rule file off past this many bytes.
+_RULE_FILE_LIMIT_BYTES = 24_000
 
 #: The "Full JSON schema" published on https://antigravity.google/docs/build-plugins/
 #: and hosted at https://antigravity.google/schemas/v1/plugin.json (retrieved
@@ -192,7 +194,6 @@ def test_rule_body_is_carried_without_source_frontmatter(plugin_root: Path) -> N
     rule = plugin_root / "rules" / "agent-capability-discipline.md"
     text = rule.read_text(encoding="utf-8")
     assert "pathFilter" not in text.split("\n---\n", 1)[0]
-    assert "<!-- SPDX-License-Identifier: MIT -->" in text
     assert text.count("\n---\n") >= 1
 
 
@@ -200,6 +201,9 @@ def test_plugin_manifest_validates_against_vendor_schema(plugin_root: Path) -> N
     manifest = json.loads((plugin_root / "plugin.json").read_text(encoding="utf-8"))
     jsonschema.validate(manifest, _PLUGIN_SCHEMA)
     assert manifest["name"] == "apothem"
+    assert manifest["displayName"] == "Apothem"
+    # The Marketplace recommends 120 to 160 characters (same page, 2026-12-23).
+    assert 120 <= len(manifest["description"]) <= 160
 
 
 def test_reinstall_is_unchanged(tmp_path: Path) -> None:
@@ -208,6 +212,20 @@ def test_reinstall_is_unchanged(tmp_path: Path) -> None:
     rules_results = [r for r in run.results if r.operation == "antigravity_rules"]
     assert rules_results
     assert {r.outcome for r in rules_results} == {"unchanged"}
+
+
+@pytest.mark.parametrize(
+    "rule",
+    sorted(p for p in _RULES_SRC.glob("*.md") if p.name != "README.md"),
+    ids=lambda path: path.stem,
+)
+def test_every_converted_rule_fits_the_file_limit(rule: Path) -> None:
+    """Antigravity drops the end of a longer file, so none may pass the limit."""
+    size = len(_antigravity_rule_text(rule).encode("utf-8"))
+    assert size <= _RULE_FILE_LIMIT_BYTES, (
+        f"{rule.name} is {size} bytes as an Antigravity rule; shorten it to "
+        f"{_RULE_FILE_LIMIT_BYTES} or less"
+    )
 
 
 # REUSE-IgnoreEnd

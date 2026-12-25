@@ -1,0 +1,36 @@
+---
+title: "Apothem 与手工配置 Grok Build 的对比"
+description: "为 Grok Build 的规则、子代理和钩子手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
+machineTranslated: true
+sourceHash: "a98b0eb84474296c"
+---
+
+Grok Build 有桌面应用和终端应用 `grok`。两者都从 `.cursor/rules/`
+读取 MDC 格式（带简短头部的 Markdown）的项目规则（[桌面端规则](https://docs.grok.com/build/agents-window/rules)、[终端规则](https://docs.grok.com/build/features/project-rules)）。
+
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | `.mdc` 文件，各带 `description`、`globs` 和 `alwaysApply` | 两个应用共用一个文件 `.cursor/rules/apothem-rules.mdc`，带 `alwaysApply: true`，使终端应用加载其全部内容 |
+| 技能和命令 | `~/.agents/skills/` 中每个一个文件夹 | 写入 `~/.agents/skills/`，所有项目和所有读取它的工具共用一份 |
+| 子代理 | `.cursor/agents/`（桌面端）和 `.grok/agents/`（终端）中的文件 | 每个文件夹中十二个文件，经过转换 |
+| 钩子 | `.cursor/hooks.json`，两个应用都读取它 | 该文件中的一个 `sessionStart` 条目。没有工具调用前的防护检查 |
+
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
+
+## 仍归你管理的内容
+
+- `.cursor/rules/` 和 `.grok/rules/` 中你的其他规则文件。
+- 你自己在 `.cursor/hooks.json` 中的条目，以及你的 MCP 服务器。
+
+## 迁移过来
+
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
+
+```bash
+apothem install --harness grok-build --project <path>
+apothem verify --harness grok-build --project <path>
+```
+
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness grok-build --project <path>`。
+
+[Grok Build 页面](/docs/harnesses/grok-build)列出了所有文件、限制和已知问题。

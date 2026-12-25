@@ -1,15 +1,13 @@
 ---
 title: "Hermes"
-description: "Adapter harness Apothem untuk Hermes (Pratinjau)."
+description: "Yang disiapkan Apothem untuk Hermes: skill, prinsip kerja, dan server MCP, folder tujuan instalasi di tiap sistem, aturan mana yang sampai kepadanya, dan apa yang dibuang saat pembaruan."
 machineTranslated: true
-sourceHash: "afa4e3b9d99bfe13"
+sourceHash: "e6d51e67bf5bda75"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** Nous Research
-- **Nama instalasi:** `hermes`
-- **Status:** Pratinjau
-- **Konfigurasi native:** `~/.hermes/config.yaml`
+Hermes, dari Nous Research, mendapat skill Apothem, server MCP dari profil Anda, dan satu
+skill pendek berisi [prinsip kerja](#prinsip-kerja) Apothem, yang dimuatnya di setiap sesi. **Ia tidak
+memuat sendiri aturan Apothem lain maupun hook:** berkas-berkas itu ada untuk rujukan. Adapter-nya masih pratinjau.
 
 ## Instalasi
 
@@ -17,209 +15,201 @@ sourceHash: "afa4e3b9d99bfe13"
 apothem install --harness hermes
 ```
 
-Adapter menerjemahkan profil bersama ke berkas konfigurasi global-pengguna
-Hermes Agent dan memasang kohor pendukung Apothem di bawah akar harness.
+## Tempat instalasi
 
-**Berkas yang ditulis:** `~/.hermes/config.yaml`, dokumen profil
-`~/.hermes/apothem/rules/00-apothem-profile.md`, dan berkas pendukung di bawah
-`~/.hermes/.apothem/support/`. Instalasi juga membuat folder data Apothem,
-secara default `~/.hermes/.apothem/`, berisi `contexts/`, `learning/`,
-dan `memory/`. Rencana hanya ada di dalam proyek, di bawah `.apothem/plans/`.
+Apothem memakai folder yang dibaca Hermes, dan mencetaknya beserta apa yang menentukannya:
 
-Setiap instalasi dan pembaruan menghapus setiap berkas di
-`~/.hermes/apothem/rules/` yang tidak ditaruh Apothem di sana, setelah
-menyimpannya dalam set cadangan di bawah `~/.apothem/backups/`. Cadangan itu
-dihapus begitu ada 10 set cadangan harness yang lebih baru, jadi simpan berkas
-milik Anda sendiri di tempat lain.
+1. folder di `HERMES_HOME`, jika diatur dan tidak kosong. `~` di awal dan variabel seperti
+   `$HOME` berfungsi, seperti di Hermes;
+2. jika tidak, `%LOCALAPPDATA%\hermes` di Windows;
+3. jika tidak, `~/.hermes`.
 
-Rilis sebelumnya ([changelog](/docs/changelog) menyebutkannya) juga menghapus
-`~/.hermes/cli-config.yaml` dan `~/.hermes/profile.yaml` pada setiap instalasi
-dan pembaruan, setelah menyalinnya ke set cadangan di bawah
-`~/.apothem/backups/<timestamp>/hermes/`. Rilis saat ini tidak menyentuh kedua
-berkas itu. Untuk mendapatkannya kembali, salin `~/.apothem/backups/` ke tempat
-lain sebelum Anda menjalankan Apothem lagi, lalu salin berkas-berkas itu dari
-salinan tersebut kembali ke `~/.hermes/` secara manual.
-[Changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-memuat langkah pemulihan lengkapnya.
+Di halaman ini `~/.hermes/` berarti folder yang sedang dipakai.
 
-Dokumen profil diakhiri dengan bagian berkas pendukung Apothem yang menyebutkan
-direktori absolut di bawah `~/.hermes/.apothem/support/` tempat setiap kutipan
-bergaya repositori (`rules/<name>.md`, `templates/...`, `hooks/...`)
-di-resolve.
+- **Atur `HERMES_HOME` di kedua tempat:** tempat Anda menjalankan Hermes dan tempat Anda menjalankan Apothem.
+- **Pakai path lengkap.** `HERMES_HOME` atau `LOCALAPPDATA` relatif bergantung pada folder tempat Anda
+  berada, jadi diberi peringatan.
+- **Folder yang terlalu luas ditolak.** Instalasi atau pembaruan berhenti jika foldernya adalah direktori
+  home Anda, folder di atasnya, atau satu drive penuh. `verify` dan `uninstall` tetap bekerja di sana.
+- **Path di dalam direktori home Anda yang diarahkan oleh tautan ke luar** menghentikan instalasi, pencopotan,
+  dan rollback. Untuk memakai folder di luar home Anda, berikan path folder itu sendiri.
+- **Instalasi di folder lain tetap ada,** kecuali pada kasus Windows di bawah. Untuk membuangnya, jalankan
+  pencopotan dengan `HERMES_HOME` diatur ke folder itu.
 
-## Pemetaan profil ke konfigurasi native
+### Instalasi lama `~/.hermes` di Windows
 
-Adapter membaca profil bersama Apothem dan merender konfigurasi YAML native, termasuk inventaris MCP milik profil. Server MCP berasal dari bagian `mcp_servers` pada profil. Server tersebut dirender ke dalam `config.yaml` pada setiap pemasangan dan pembaruan, bukan disalin sebagai berkas. Adapter juga menambahkan `~/.hermes/.apothem/support/skills` ke `skills.external_dirs`, daftar direktori skill tambahan yang dibaca Hermes, yang merupakan cara Hermes menemukan skill yang terpasang. Entri ini ditempatkan setelah entri apa pun yang sudah Anda cantumkan, dan kunci Anda yang lain tetap seperti semula. Identitas, preferensi, dan aturan milik profil dimasukkan ke dalam dokumen profil. Command, skill, definisi helper, aturan, templat, dan prompt hook bersama ditempatkan sebagai materi pendukung di bawah `~/.hermes/.apothem/support/`.
+Di Windows dengan `HERMES_HOME` tidak diatur, Hermes tidak membaca `~/.hermes`. Jika catatan instalasi
+menunjukkan instalasi Apothem di sana, instalasi atau pembaruan berikutnya memeriksa apa lagi yang ada di dalamnya.
 
-## Catatan kompatibilitas
+**Hanya berkas Apothem dan folder datanya:** ia menyalin berkas memory, contexts, dan learning ke folder data
+yang baru dan membuang instalasi lama, dengan cadangan. Rencana tidak dipindahkan; sebuah pesan menyebut
+foldernya. Jika sebuah berkas tidak bisa disalin, atau folder baru punya berkas berbeda dengan nama yang sama,
+instalasi lama tetap ada, peringatan menyebut berkasnya, dan pembaruan berikutnya mencoba lagi.
 
-Adapter pratinjau. Hermes memuat skill Apothem melalui
-`skills.external_dirs`, tetapi tidak memuat bagian lain dari pohon pendukung
-maupun dokumen profil dengan sendirinya: tidak ada hal lain di `config.yaml`
-yang menunjuk ke sana, sehingga instalasi Hermes tidak menambahkan aturan atau
-hook Apothem.
+**Ada hal lain,** seperti `.env`, `sessions/`, `logs/`, atau `config.yaml` berisi pengaturan atau
+komentar Anda: instalasi lama tetap ada dan peringatan menyebut apa yang ditemukan, karena Hermes mungkin
+dimulai dengan `HERMES_HOME` yang tidak bisa dilihat Apothem. Lalu:
 
-Hermes memang memuat blok Apothem yang ditulis instalasi lain ke dalam berkas
-proyek yang dibacanya. Hermes memuat satu jenis konteks proyek per sesi: jenis
-pertama yang memiliki berkas tidak kosong, dengan urutan `.hermes.md` atau
-`HERMES.md`, berkas `AGENTS.md` (di setiap folder, `AGENTS.override.md` yang
-tidak kosong menggantikan `AGENTS.md` di sebelahnya), `CLAUDE.md`, lalu berkas
-aturan editor lain. Karena itu setiap berkas berikut hanya sampai ke Hermes jika
-syarat yang tertera di sebelahnya terpenuhi:
+- Jika Hermes memakai `~/.hermes`, atur `HERMES_HOME` ke folder itu juga di tempat Anda menjalankan Apothem, lalu perbarui
+  lagi.
+- Jika tidak, pindahkan berkas-berkas itu keluar lalu perbarui lagi.
 
-```text
-<project>/AGENTS.md                         when the project has no .hermes.md or HERMES.md
-                                            and no AGENTS.override.md beside it
-<project>/.cursor/rules/apothem-rules.mdc   when the project has no .hermes.md, HERMES.md,
-                                            AGENTS.override.md, AGENTS.md or CLAUDE.md
-```
+Pencopotan membuang instalasi lama maupun yang saat ini dan mempertahankan setiap berkas yang tidak
+ditulis Apothem. Pertanyaannya hanya menyebut folder saat ini; peringatan di akhir menyebut
+`~/.hermes`.
 
-Hermes mencari `.hermes.md` dan `HERMES.md` dari folder tempat ia dimulai hingga
-root git, dan membaca berkas `AGENTS.md` dari root git ke bawah, sehingga
-berkas semacam itu di folder di atas proyek juga dihitung. Berkas kosong tidak
-dihitung. `.hermes.md` yang kosong juga menyembunyikan `HERMES.md` di
-sebelahnya, sehingga Hermes berpindah ke berkas `AGENTS.md` meskipun `HERMES.md`
-itu berisi teks. Syarat-syarat ini berlaku untuk sesi yang dimulai di proyek.
-Sesi yang dimulai di folder di atas proyek tetap dapat memuat
-`<project>/AGENTS.md`, atau `AGENTS.override.md` yang tidak kosong di
-sebelahnya, saat sesi itu pertama kali mengerjakan sebuah berkas di proyek, apa
-pun `.hermes.md` atau `HERMES.md` yang dimiliki proyek. Hermes melewati hal ini
-di folder home dan di beberapa folder kontainer.
+## Yang ditulis
 
-Instalasi Apothem untuk [Kimi Code](/docs/harnesses/kimi-code) menulis berkas
-pertama, dan [instalasi untuk editor lain](/docs/harnesses/cursor) menulis
-berkas kedua. Instalasi Hermes yang dijalankan dengan `--project` menyebutkan
-berkas semacam itu serta instalasi yang menulisnya.
+| Di bawah `~/.hermes/` | Apa isinya |
+| --- | --- |
+| `config.yaml` | Server MCP dari profil Anda di bawah `mcp_servers`, dan masing-masing satu entri di `skills.external_dirs` dan `skills.auto_load`. Kunci Anda yang lain tetap |
+| `.apothem/support/skills/` | Skill, dan perintah dalam bentuk skill. Entri `external_dirs` menunjuk ke sini |
+| `.apothem/support/` | Juga agen pembantu, aturan, templat, dan berkas hook, untuk rujukan |
+| `apothem/rules/00-apothem-profile.md` | Profil Anda, dan path lengkap berkas pendukung |
+| `.apothem/` | Data Anda: `contexts/`, `learning/`, dan `memory/`. Pengaturan `workspace` pada profil tidak memindahkannya. [Rencana](/docs/reference/plans-discipline) tetap di setiap proyek |
 
-**Bentrok nama.** Hermes mendokumentasikan urutan prioritas skill berikut:
-skill proyek (`<project>/.hermes/skills/` dan `<project>/.agents/skills/`),
-lalu `~/.hermes/skills/`, lalu `skills.create_dir`, lalu folder yang tercantum
-di bawah `skills.external_dirs`. Direktori Apothem adalah entri `external_dirs`,
-sehingga berada paling akhir. Dokumentasi Hermes yang ditinjau tidak menyatakan
-salinan mana yang dimuat Hermes ketika dua lokasi memuat skill dengan nama yang
-sama; Apothem membaca urutan itu sebagai lokasi yang lebih awal yang menang,
-jadi perkirakan bahwa skill dengan nama yang sama yang Anda simpan di lokasi
-yang lebih awal akan didahulukan daripada salinan Apothem. Instalasi Hermes
-tidak pernah menulis ke lokasi-lokasi yang lebih awal itu: di dalam
-`~/.hermes/`, instalasi hanya menulis `config.yaml`, `apothem/rules/`, dan
-`.apothem/`, sehingga instalasi, pembaruan, dan pencopotan tidak mengganti skill yang Anda simpan di sana.
+**Jangan simpan berkas di `~/.hermes/apothem/rules/`.** Setiap instalasi dan pembaruan menghapus setiap berkas
+di sana yang tidak ditulis Apothem. Berkas itu disimpan lebih dulu, tetapi cadangan itu hilang setelah ada 10 yang lebih
+baru.
 
-`apothem update` mempertahankan kunci yang Anda tambahkan ke `config.yaml`,
-termasuk `skills.config` dan entri `skills.external_dirs` milik Anda sendiri.
-Adapter menulis inventaris MCP milik profil di bawah kunci tingkat atas
-`mcp_servers`, tempat Hermes membaca server MCP. Rilis Apothem sebelumnya
-menulisnya di bawah `auxiliary.mcp`, yang dibaca Hermes sebagai model auxiliary
-untuk dispatch alat MCP; baik `apothem update` maupun `apothem uninstall`
-menghapus blok tersebut ketika blok itu masih cocok dengan apa yang akan
-ditulis oleh rilis semacam itu dari profil bersama Anda saat ini (lihat
-[Pencopotan](#pencopotan) untuk mengetahui kapan blok itu tetap ada). (Perilaku
-Hermes menurut halaman panduan penggunanya tentang
-[skill](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills),
-dibaca 2026-10-24, dan
-[MCP](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/mcp.md),
-dibaca 2026-10-02.)
+**Browser dan desktop:** kontrol browser sudah bawaan (toolset browser), dan kontrol desktop juga bawaan (toolset `computer_use`, diaktifkan dengan `hermes tools`).
 
-**Komentar di `config.yaml`.** Apothem menulis ulang berkas tersebut dengan
-pustaka YAML yang membuang komentar. Ketika berkas itu memuat komentar milik
-Anda dan entri tersebut tidak ada, Apothem membiarkan berkas itu tidak tersentuh
-dan instalasi berhenti dengan pesan yang menyebutkan kuncinya. Tambahkan entri
-itu sendiri, lalu jalankan instalasi lagi:
+### Skill
+
+Hermes mencari skill dengan urutan ini
+([skill](https://hermesagent.com/docs/user-guide/features/skills), dibaca 2026-12-22):
+
+1. `.hermes/skills/` dan `.agents/skills/` milik proyek
+2. `~/.hermes/skills/`
+3. `skills.create_dir`
+4. `skills.external_dirs`, tempat skill Apothem berada
+
+Jadi **skill milik Anda dengan nama yang sama menang,** dan Hermes mencatat skill Apothem sebagai tertutupi. Instalasi
+tidak pernah menulis ke tiga tempat pertama.
+
+`/plan` dan `/goal` milik Hermes sendiri, dan skill dengan nama bawaan tidak mendapat perintah di sana,
+jadi instalasi tidak menyertakan keduanya.
+
+**Hermes hanya menampilkan awal deskripsi setiap skill kepada model,** secara bawaan 60 karakter
+([konfigurasi](https://hermesagent.com/docs/user-guide/configuration#skill-index-description-width),
+dibaca 2026-12-25). Deskripsi Apothem panjangnya sampai 250 karakter. Jika Hermes memilih skill yang salah, atau tidak
+memilih satu pun, jalankan `hermes config set skills.index_desc_limit 250`. Daftar yang lebih panjang memakan
+lebih banyak token di setiap sesi, jadi instalasi tidak mengaturnya.
+
+### Prinsip kerja
+
+Instalasi menambahkan satu skill, `apothem-disciplines`, dan menyebutnya di `skills.auto_load`. Hermes
+memuat setiap skill dalam daftar itu secara utuh di awal setiap sesi baru, termasuk sesi obrolan dan sesi
+terjadwal
+([baris perintah](https://hermesagent.com/docs/user-guide/cli), dibaca 2026-12-25). Isinya
+teks pendek yang didapat alat lain di berkas instruksinya: periksa premis permintaan, jangan pernah
+mengarang fakta, sebutkan apa yang sudah diperiksa. Skill itu juga menyebutkan letak aturan lengkap dan
+profil Anda.
+
+- **Berkas Anda tetap apa adanya.** Apothem tidak menulis ke `SOUL.md`, yang menentukan kepribadian
+  Hermes, atau ke berkas proyek mana pun. Entri `auto_load` Anda sendiri tetap di urutan pertama.
+- **Di mana skill itu tidak dimuat:** di agen pembantu yang dimulai Hermes untuk sebagian tugas, di sesi
+  yang dimulai dengan `--ignore-rules`, dan di sesi tanpa alat skill.
+- **Untuk mematikannya,** nonaktifkan skill itu dengan `hermes skills config`. Jika Anda hanya menghapus
+  entrinya, pembaruan berikutnya mengembalikannya.
+
+### Server MCP
+
+Hermes membacanya dari `mcp_servers`
+([MCP](https://hermesagent.com/docs/user-guide/features/mcp), dibaca 2026-12-22). Server jarak jauh
+ditulis dengan `url`-nya, dan dengan `transport: sse` jika profil Anda menyatakannya.
+
+Rilis Apothem sebelumnya menulisnya di bawah `auxiliary.mcp`, yang dipakai Hermes untuk hal lain.
+Pembaruan atau pencopotan membuang blok itu jika masih cocok dengan apa yang akan ditulis rilis semacam itu
+dari profil Anda saat ini. Blok itu tetap ada jika Anda menyuntingnya, jika server di profil Anda berubah, atau jika
+tidak ada profil yang bisa dibaca. Sisa `auxiliary` selalu tetap.
+
+### Komentar di `config.yaml`
+
+Apothem tidak bisa menulis ulang berkas itu tanpa menghilangkan komentarnya. Jika berkas Anda berkomentar:
+
+- **Tanpa entri `external_dirs`,** instalasi berhenti, membiarkan berkas apa adanya, dan menyebut
+  kuncinya.
+- **Jika hanya entri `auto_load` yang tidak ada,** instalasi dan pembaruan tetap berjalan dan mencetak
+  peringatan. `verify` gagal sampai Anda menambahkannya.
+
+Tambahkan sendiri keduanya, lalu pasang lagi:
 
 ```yaml
 skills:
   external_dirs:
     - ~/.hermes/.apothem/support/skills
+  auto_load:
+    - apothem-disciplines
 ```
 
-Entri yang Anda tambahkan sendiri dihitung sebagai milik Anda: jika Anda sudah
-mencantumkan direktori ini, Apothem mempertahankan entri Anda apa adanya dan
-pencopotan membiarkannya di tempatnya.
+Jika folder Hermes bukan `~/.hermes`, tulis path lengkapnya dengan garis miring maju, seperti
+`C:/Users/you/AppData/Local/hermes/.apothem/support/skills`. Entri yang Anda tambahkan adalah milik Anda:
+pencopotan membiarkannya.
 
-## Verifikasi
+## Aturan dari instalasi lain
 
-```bash
-apothem verify --harness hermes
+Hermes memang memuat blok Apothem yang ditulis instalasi lain ke berkas proyek yang dibacanya. Ia
+memuat satu jenis berkas per sesi, yaitu yang pertama di antara ini yang berisi teks:
+
+1. `.hermes.md` atau `HERMES.md`
+2. berkas `AGENTS.md`. Di setiap folder, `AGENTS.override.md` yang berisi teks menggantikan
+   `AGENTS.md` di sebelahnya
+3. `CLAUDE.md`
+4. berkas aturan milik editor lain
+
+Jadi dua berkas ini sampai ke Hermes hanya bila:
+
+```text
+<project>/AGENTS.md                         the project has no .hermes.md or HERMES.md
+                                            and no AGENTS.override.md beside it
+<project>/.cursor/rules/apothem-rules.mdc   the project has no .hermes.md, HERMES.md,
+                                            AGENTS.override.md, AGENTS.md or CLAUDE.md
 ```
 
-Perintah verify memastikan bahwa:
+Instalasi [Kimi Code](/docs/harnesses/kimi-code) menulis yang pertama, dan
+[instalasi untuk editor lain](/docs/harnesses/grok-build) menulis yang kedua. Instalasi Hermes yang dijalankan
+dengan `--project` menyebut berkas seperti itu dan instalasi yang menulisnya.
 
-1. Konfigurasi native ada di jalur yang diharapkan.
-2. Setiap target terkelola ada; berkas terkelola tidak kosong, dan konfigurasi
-   JSON atau YAML dapat diurai. Tambahkan `--profile PATH` untuk juga
-   memastikan bahwa berkas yang terpasang cocok dengan profil tersebut.
-3. `skills.external_dirs` di konfigurasi native mencantumkan
-   `~/.hermes/.apothem/support/skills`. Tanpa entri itu Hermes tidak memuat
-   skill yang terpasang; `apothem update` menambahkannya kembali.
-4. Rutin verifikasi khusus adapter melaporkan keberhasilan.
+- **Folder di atas proyek ikut dihitung.** Hermes mencari `.hermes.md` dan `HERMES.md` dari
+  folder tempat ia dimulai sampai ke akar git, dan membaca berkas `AGENTS.md` dari akar git ke bawah.
+- **Berkas kosong tidak dihitung,** tetapi `.hermes.md` kosong menyembunyikan `HERMES.md` di sebelahnya.
+- **Sesi yang dimulai di atas proyek** masih bisa memuat `AGENTS.md` milik proyek, atau
+  `AGENTS.override.md` berisi teks di sebelahnya, saat pertama kali mengerjakan berkas di sana, apa pun yang dikatakan
+  `.hermes.md` atau `HERMES.md`. Hermes melewati ini di folder home dan di beberapa folder
+  kontainer.
 
-## Pembaruan
+## Periksa, perbarui, dan copot
 
-```bash
-apothem update --harness hermes
-```
+[Bagian bersama](/docs/harnesses#check-update-and-uninstall) mencakup ketiganya. Untuk Hermes:
 
-Menurunkan ulang konfigurasi native dari status profil bersama saat ini; entri
-Apothem di `skills.external_dirs` tetap tercantum sekali, seberapa sering pun
-Anda memperbarui.
-Jalankan setelah menyunting `~/.config/apothem/profile.yaml` atau memutakhirkan
-paket Apothem yang terpasang.
+- **Verify** juga memeriksa bahwa `skills.external_dirs` mencantumkan folder Apothem dan bahwa
+  `skills.auto_load` menyebut `apothem-disciplines`. Tanpa yang pertama, Hermes tidak memuat satu pun
+  skill. Pembaruan menambahkan keduanya kembali.
+- **Uninstall** hanya mengeluarkan server dan dua entri yang dicatat instalasinya.
+- **`apothem rollback`** mempertahankan folder memory, contexts, dan learning yang berisi entri milik
+  Anda, termasuk yang dipindahkan, dan menyebutkan yang mana.
 
-## Pencopotan
+### Memulihkan berkas yang dibuang rilis sebelumnya
 
-```bash
-apothem uninstall --harness hermes
-```
+Rilis sebelumnya membuang `~/.hermes/cli-config.yaml` dan `~/.hermes/profile.yaml` pada setiap
+instalasi dan pembaruan. Rilis ini membiarkan keduanya apa adanya. Salinannya lebih dulu disimpan di bawah
+`~/.apothem/backups/<timestamp>/hermes/`.
 
-Menghapus apa yang ditambahkan adapter: entri `mcp_servers` dan entri
-`skills.external_dirs` yang dicatat oleh instalasinya di `config.yaml` (kunci
-milik Anda sendiri tetap ada, termasuk entri `external_dirs` milik Anda sendiri
-dan `skills.config`, dan berkas tersebut dihapus hanya ketika Apothem yang membuatnya dan tidak ada lagi milik
-Anda yang tersisa di dalamnya), dokumen profil, dan pohon pendukung. YAML
-profil bersama dan mesin Apothem tidak terpengaruh.
+1. Salin `~/.apothem/backups/` ke tempat lain sebelum menjalankan Apothem lagi.
+2. Salin berkas-berkas itu dari sana kembali ke `~/.hermes/` secara manual.
 
-Pada instalasi yang dibuat oleh rilis sebelumnya, yang menulis server milik
-profil di bawah `auxiliary.mcp`, blok tersebut juga dihapus ketika blok itu
-masih cocok dengan apa yang akan ditulis rilis tersebut dari profil bersama
-Anda saat ini di `~/.config/apothem/profile.yaml`. Ini adalah aturan yang sama
-dengan yang diterapkan `apothem update`, sehingga mencopot tanpa memperbarui
-terlebih dahulu tidak meninggalkan blok usang selama server MCP milik profil
-tidak berubah. Blok yang telah Anda sunting, blok yang tidak lagi cocok dengan
-server MCP milik profil Anda saat ini, atau blok yang tidak memiliki profil
-bersama yang dapat dibaca sebagai pembanding, tetap di tempatnya, dan pengaturan
-`auxiliary` Anda yang lain selalu tetap ada.
+[Catatan perubahan](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) menyebut
+rilis-rilis itu.
 
-## Gerbang konformitas
+## Masalah dan perbaikan
 
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
+| Yang Anda lihat | Yang harus dilakukan |
+| --- | --- |
+| Instalasi berhenti, atau memberi peringatan, karena komentar di `config.yaml` | [Tambahkan sendiri entri-entri itu](#komentar-di-configyaml), lalu pasang lagi |
+| Instalasi berhenti karena `HERMES_HOME` adalah folder home Anda | Sebagian penyiapan memakai satu folder untuk keduanya, seperti kontainer yang penggunanya tinggal di folder Hermes. Pertahankan `HERMES_HOME`, dan jalankan setiap perintah `apothem` dengan `HOME` (`USERPROFILE` di Windows) diatur ke folder lain yang Anda simpan dan bisa dibaca pengguna Hermes. Profil Anda dan catatan instalasi berada di sana |
+| Sebuah skill Apothem tidak muncul | Skill dengan nama yang sama mungkin [menyembunyikannya](#skill). Jalankan juga `apothem verify --harness hermes` |
 
-Jalankan dari folder proyek Anda. Di Windows, gunakan `python` sebagai pengganti
-`python3` dan jalur lengkapnya, karena Windows PowerShell dan cmd tidak mengekspansi
-`~`: `$HOME\.apothem\src\apothem\conformity\gate.py` di PowerShell, atau
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` di cmd. Jalur itu adalah
-tempat installer menaruh engine, dan `-E -s` menjauhkan `PYTHONPATH` serta
-site-packages pengguna Anda dari gerbang; [Gerbang konformitas](/docs/conformity-gate)
-menjelaskan keduanya dan instalasi lainnya.
-
-## Pemecahan masalah
-
-| Gejala | Perbaikan |
-|---------|-----|
-| Berkas konfigurasi tidak ditemukan | Jalankan ulang `apothem install --harness hermes` |
-| Verifikasi gagal | Jalankan `apothem update --harness hermes`, lalu verifikasi lagi |
-| Konten konfigurasi tidak terduga | Periksa `~/.config/apothem/profile.yaml` atau `--profile PATH`, lalu jalankan ulang `apothem update --harness hermes` |
-| Instalasi berhenti dengan pesan tentang komentar di `config.yaml` | Apothem tidak menulis ulang berkas yang komentarnya harus dibuang. Tambahkan sendiri entri `skills.external_dirs` yang ditunjukkan di [Catatan kompatibilitas](#catatan-kompatibilitas), lalu jalankan instalasi lagi |
-| Skill Apothem tidak muncul di Hermes | Skill dengan nama yang sama di proyek atau di `~/.hermes/skills/` mungkin didahulukan daripada salinan Apothem: Hermes mendokumentasikan urutan pencarian tetapi tidak aturan bentroknya (lihat [Catatan kompatibilitas](#catatan-kompatibilitas)). Jalankan juga `apothem verify --harness hermes` |
-
-## Tombol konfigurasi
-
-| Flag | Default | Deskripsi |
-|------|---------|-------------|
-| `--dry-run` | `false` | Pratinjau instalasi tanpa menulis berkas. |
-
-## Lihat juga
-
-- [Semua harness](/docs/harnesses) — katalog lengkap alat yang didukung
-- [Panduan instalasi](/docs/install) — pasang Apothem ke dalam harness ini
-- [Referensi `apothem harnesses`](/docs/cli-reference/harnesses) — tampilkan daftar dan periksa adapter dari CLI
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

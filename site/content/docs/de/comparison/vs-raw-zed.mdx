@@ -1,47 +1,44 @@
 ---
-title: "Apothem im Vergleich zur manuellen Zed-Konfiguration"
-description: "Die flache .rules-Anweisungsdatei von Zed von Hand pflegen, verglichen mit ihrer Erzeugung aus dem gemeinsamen Profil von Apothem."
+title: "Apothem und reine Zed-Konfiguration"
+description: "Was Sie für Zeds Projektanweisungen und Skills von Hand schreiben, was Apothem für Sie schreibt und wie Sie umziehen."
 machineTranslated: true
-sourceHash: "693a56d0ed665ef9"
+sourceHash: "92d94b0e66c79dbe"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Zed liest Agentenanweisungen aus einer einzigen flachen `.rules`-Datei im
-Projektstamm (neben der `AGENTS.md` / `CLAUDE.md`-Familie). Der zed-Adapter von
-Apothem erzeugt diese Datei aus dem gemeinsamen Profil. Diese Seite stellt das
-Pflegen dieser Konfiguration von Hand der Verwaltung mit Apothem gegenüber.
+Zed liest eine Projektanweisungsdatei, und `.rules` steht in seiner Liste an erster
+Stelle ([instructions](https://zed.dev/docs/ai/instructions)).
 
-## Aufwandsvergleich
+| Was | Von Hand | Mit Apothem |
+| --- | --- | --- |
+| Anweisungen | `.rules` oder eine andere Datei der Liste | Ein markierter Block in `.rules`. Ihr Text außerhalb des Blocks bleibt |
+| Skills und Befehle | Je ein Ordner in `~/.agents/skills/` | In `~/.agents/skills/` geschrieben, eine Kopie für jedes Projekt und jedes Werkzeug, das dort liest |
+| Helfer und Hooks | In Zed eingerichtet | Nicht installiert |
 
-| Aufgabe | Manuelle Konfiguration | Von Apothem verwaltet |
-| ---- | --------------- | --------------- |
-| Anweisungen verfassen | Die `.rules`-Datei von Hand schreiben | Aus dem gemeinsamen Korpus gerendert |
-| Eine frühere `.rules` bewahren | Selbst daran denken, sie vorab beiseitezukopieren | Der Adapter sichert die vorhandene Datei vor dem Ersetzen |
-| Regeln mit anderen Harnesses abgestimmt halten | Manuell, pro Werkzeug | Automatisch bei `apothem update` |
-| Wiederverwendbare Skills und Befehle teilen | Jeden Skill-Ordner von Hand nach `~/.agents/skills/` kopieren und die Kopien aktuell halten | Vom Adapter nach `~/.agents/skills/` geschrieben, eine gemeinsame Kopie für alle Projekte, und bei `apothem update` aufgefrischt |
-| Prüfen, ob die Konfiguration korrekt ist | Manuelle Inspektion | `apothem verify --harness zed --project <path>` |
+Aktualisieren, Prüfen und Entfernen funktionieren für jedes Werkzeug gleich: Siehe
+[Von Hand oder mit Apothem](/docs/comparison#by-hand-or-with-apothem); dort steht auch,
+wann es genügt, die Dateien selbst zu schreiben.
 
-## Was Apothem verwaltet
+## Was Ihnen bleibt
 
-Der zed-Adapter erzeugt die geteilten Regeln in der flachen `.rules`-Datei des
-Projektstamms. Zed hat keinen PreToolUse-Hook, daher lebt die Schutzabsicht im
-Prosatext der Regel statt an einem Abfangpunkt für Werkzeugaufrufe. Die globale
-Anweisungsdatei `~/.config/zed/AGENTS.md` und der MCP-Kontextserver-Block aus
-`.zed/settings.json` gehören dem Operator und bleiben unangetastet. Jede Änderung
-an den geteilten Regeln erzeugt die Datei beim nächsten `apothem update` neu.
+- `~/.config/zed/AGENTS.md` und `.zed/settings.json` mit Ihren MCP-Servern.
 
-## Migrationspfad
+## Umziehen
 
-1. Führen Sie `apothem profile init` aus, um das gemeinsame Profil zu erstellen, falls noch nicht geschehen.
-2. Verschieben Sie die Anweisungen aus Ihrer vorhandenen `.rules`-Datei (und jeden projektspezifischen
-   Inhalt von `AGENTS.md`, den Sie teilen möchten) in das gemeinsame Korpus.
-3. Führen Sie `apothem install --harness zed --project <path>` aus, um die `.rules`-Datei zu
-   rendern. Ihre bisherige `.rules`-Datei wird vorher gesichert.
-4. Führen Sie `apothem verify --harness zed --project <path>` aus, um zu bestätigen, dass die
-   Konfiguration angekommen ist.
-5. Verwenden Sie `apothem update --harness zed --project <path>` für jede spätere Änderung.
+Tragen Sie jede Regel, der jedes Werkzeug folgen soll, unter `rules:` in
+[Ihrem Profil](/docs/how-to/editing-the-profile) ein und lassen Sie den Rest, wo er
+ist. Dann:
 
-## Als Nächstes lesen
+```bash
+apothem install --harness zed --project <path>
+apothem verify --harness zed --project <path>
+```
 
-- [Zed-Adapter-Referenz](/docs/harnesses/zed)
-- [Vergleichsüberblick](/docs/comparison)
+Führen Sie `apothem update --harness zed --project <path>` aus, nachdem Sie das Profil
+geändert oder Apothem aktualisiert haben.
+
+Eine neue `.rules` verdeckt eine `AGENTS.md`, `CLAUDE.md` oder andere Datei, die Zed
+zuvor gelesen hat. Die Installation ändert diese Dateien nicht und warnt, wenn sie
+eine verdeckt. Kopieren Sie den Text, den Sie brauchen, in `.rules`, außerhalb des
+Blocks.
+
+Auf der [Zed-Seite](/docs/harnesses/zed) stehen alle Dateien, Grenzen und bekannten Probleme.

@@ -1,12 +1,3 @@
----
-name: "living-docs"
-description: "Every change to a documented public surface — a CLI command or flag, a harness adapter, a profile field, an installer flag or environment variable, a configuration key, or any surface with a page under site/content/docs/ — MUST update its documentation page in the same change-set; source-generated reference pages are kept current by re-running the reference-inventory generator and committing the regenerated pages."
-pathFilter: "**/site/content/docs/**, **/src/apothem/cli/**, **/src/apothem/harnesses/**, **/src/apothem/schemas/profile.schema.json, **/scripts/installer/**"
-alwaysApply: false
----
-
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: Living Documentation — Same-Change-Set Docs for Every Documented Public Surface
 
 ## What this rule enforces
@@ -37,24 +28,24 @@ A change to a documented public surface **MUST** update the corresponding page i
 
 Three reference surfaces are **source-generated** — derived mechanically from the source of truth, never hand-maintained:
 
-- **CLI reference** (`reference/cli.md`) — generated from the Click command tree.
-- **Harness-registry reference** — generated from the registered `apothem.harnesses` entry points.
-- **Profile-fields reference** — generated from `profile.schema.json`.
+- **CLI reference** (`reference/cli.mdx`) — generated from the Click command tree.
+- **Harness-registry reference** (`reference/harness-registry.mdx`) — generated from the harness registry.
+- **Profile-fields reference** (`reference/profile-fields.mdx`) — generated from `profile.schema.json`.
 
 A change touching any of these source surfaces **MUST** regenerate the affected pages by re-running `node site/scripts/update-reference-inventory.mjs` and committing the regenerated pages in the same change-set. The generator output is authoritative; hand-edits to a source-generated page are overwritten on the next regeneration and **MUST NOT** be relied upon.
 
 ### 3. Hand-Authored How-To Pages
 
-Hand-authored pages (how-to guides, conceptual pages, tutorials) describing a changed surface **MUST** be updated by hand in the same change-set. Adding a CLI flag that changes a documented workflow updates both the regenerated `reference/cli.md` **and** the relevant how-to page that walks the workflow.
+Hand-authored pages (how-to guides, conceptual pages, tutorials) describing a changed surface **MUST** be updated by hand in the same change-set. Adding a CLI flag that changes a documented workflow updates both the regenerated `reference/cli.mdx` **and** the relevant how-to page that walks the workflow.
 
 ### 4. Worked Example — Adding a CLI Flag
 
 A developer adds a `--dry-run` flag to `apothem install` in `src/apothem/cli/`. The living-docs binding requires the same PR to:
 
-1. **Regenerate `reference/cli.md`** — run `node site/scripts/update-reference-inventory.mjs`; the regenerated page now lists `--dry-run` with its help text under `apothem install`. Commit the regenerated page.
+1. **Regenerate `reference/cli.mdx`** — run `node site/scripts/update-reference-inventory.mjs`; the regenerated page now lists `--dry-run` with its help text under `apothem install`. Commit the regenerated page.
 2. **Update the relevant how-to** — the install how-to under `site/content/docs/` that walks `apothem install` gains a sentence on `--dry-run` (when to use it, what it previews). Edit by hand.
 
-Both land in the same change-set as the flag. Ship the flag without the docs update and CI's docs-reference-sync / stale-doc drift gate (§Mechanical enforcement) fails: it re-runs the generator in a clean tree and diffs the result against the committed pages; a non-empty diff means the committed `reference/cli.md` is stale, and the gate blocks the merge until the regenerated page is committed.
+Both land in the same change-set as the flag. Ship the flag without the docs update and CI's docs-reference-sync / stale-doc drift gate (§Mechanical enforcement) fails: it re-runs the generator in a clean tree and diffs the result against the committed pages; a non-empty diff means the committed `reference/cli.mdx` is stale, and the gate blocks the merge until the regenerated page is committed.
 
 ### 5. Two-Reader-Class Definition of Done
 
@@ -74,14 +65,14 @@ The **docs-reference-sync / stale-doc drift gate** enforces this rule in CI. It 
 Every living-docs outcome is recorded in the disclosure ledger per `rules/disclosure-ledger.md`:
 
 - `[Living-Docs — surface: <cli | harness | profile-field | installer | config-key>; page: <docs-path>; update: regenerated | hand-edited]` for every same-change-set docs update.
-- `[Living-Docs — regenerated: reference/cli.md | harness-registry | profile-fields; generator: update-reference-inventory.mjs]` for every source-generated page refresh.
+- `[Living-Docs — regenerated: reference/cli.mdx | harness-registry | profile-fields; generator: update-reference-inventory.mjs]` for every source-generated page refresh.
 - `[Living-Docs — deferred: docs update out-of-scope because <reason>; tracking: <where>]` only when the surface change genuinely carries no documented public effect; the deferral names why the page needs no update.
 
 ## Failure tells
 
-A PR adding a CLI flag with no change to `reference/cli.md`. A new harness adapter merged without a registry-reference regeneration or a how-to page. A renamed profile field whose documented name still shows the old identifier. An installer env var added to `scripts/installer/` with no mention in the install how-to. A hand-edit to a source-generated reference page (overwritten on the next regeneration). A "docs update coming in a follow-up PR" note on a surface-changing diff. A green local build with a CI docs-reference-sync drift-gate failure (the committed reference page is stale against the source of truth).
+A PR adding a CLI flag with no change to `reference/cli.mdx`. A new harness adapter merged without a registry-reference regeneration or a how-to page. A renamed profile field whose documented name still shows the old identifier. An installer env var added to `scripts/installer/` with no mention in the install how-to. A hand-edit to a source-generated reference page (overwritten on the next regeneration). A "docs update coming in a follow-up PR" note on a surface-changing diff. A green local build with a CI docs-reference-sync drift-gate failure (the committed reference page is stale against the source of truth).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** The same-change-set docs update on every documented-public-surface change under this rule's `pathFilter`. The regeneration of source-generated reference pages via `node site/scripts/update-reference-inventory.mjs`. The CI docs-reference-sync / stale-doc drift gate that diffs regenerated pages against committed pages.
 - **Satisfies →** The living-documentation mandate (documented surfaces never drift ahead of their pages). The documentation analogue of the production-ready same-change-set discipline.

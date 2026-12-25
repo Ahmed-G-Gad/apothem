@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Link-check fixture — dead `/docs` site route
 
 This fixture plants a root-absolute `/docs` link to a route backed by no page

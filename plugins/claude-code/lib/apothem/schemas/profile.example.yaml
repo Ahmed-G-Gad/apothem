@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Apothem shared profile example.
 # Copy to ~/.config/apothem/profile.yaml and edit local values.
 # Schema: src/apothem/schemas/profile.schema.json
@@ -10,13 +8,13 @@ schema_version: 1
 
 identity:
   name: "Example User"
-  role: "senior software engineer"
+  role: "senior software engineer"  # your own words, any field; leave it out to write none
   email: "dev@example.invalid"
   website: "https://example.invalid"
   github: "example-user"
 
 preferences:
-  language: "python"
+  language: "python"          # programming language; leave it out if you use none
   style: "concise"
   formatter: "ruff"
   test_framework: "pytest"
@@ -32,6 +30,74 @@ enforcement:
   multitasking: false
   continuous_execution: false
   learning_loop: false
+
+# How the agent runs work. Unlike the enforcement flags above, orchestrator and
+# blender are on by default. Change any value with
+# `apothem profile set orchestration.<key> <value>`; omit the block to keep
+# every default shown here.
+orchestration:
+  orchestrator: true          # keep the main thread lean: delegate searches, reviews, parallel work
+  blender: true               # choose model tier and effort per task instead of one model for all
+  max_parallel_agents: null   # null = as many as the task needs; an integer caps it
+  max_agent_depth: null       # 1 = only the main thread starts agents; null = the harness's own limit
+  interactive_planning: true  # interview the user before large plans
+  auto_skill_building: false  # save a passed, re-tested task as a skill
+  refine_prompts: true        # restate each request for the inferred intent before acting
+  routing:
+    strategy: composite       # task-class | execution | composite
+    escalation: effort-first  # raise effort before moving up a model tier
+    tiers:                    # tier -> the harness's own model id; null leaves the harness's choice
+      fast: null
+      balanced: null
+      deep: null
+    relative_cost: {fast: 1, balanced: 5, deep: 25}   # for baseline comparison only
+    failure_streak: 3         # failures of one tool in a row that bring up the escalation advice; null = off
+  limits:
+    save_state_at_percent: 50
+    compact_at_percent: 75
+    pause_at_usage_percent: 90  # usage of any window; null disables the pause question
+    pause_at_five_hour_percent: null  # own point for one window; null = the point above, false = never ask
+    pause_at_seven_day_percent: null
+    pause_at_spend_percent: null
+  notify_setup: true          # show the active setup once per session so the user can change it
+  parallel_threshold: 3       # fewest independent units that run as a parallel team
+  retry_cap: 1                # retries for a failed agent result or tool call
+  team_failure_threshold: 2   # failed agents in one team that make its result degraded
+  failure_escalation: 3       # failures in one session before the agent asks the user
+  fix_attempts: 2             # failed attempts at the same fix before the agent stops and gets a review
+
+# Work settings: the counts and limits the rules, commands, skills and agents
+# cite by name, as in "the `review.round_cap` setting (default 3)". Every block
+# is optional; omit one to keep its defaults. `apothem profile show` lists them
+# all, and `apothem profile set review.round_cap 4` changes one.
+review:
+  round_cap: 3                # revision rounds before a failing check stops as blocked
+  verify_panel: 3             # critics that try to refute each finding
+  conditional_max_important: 3  # most Important findings a plan's CONDITIONAL grade allows
+decision:
+  viewpoint_claims: 3         # most claims each viewpoint makes in the perspectives skill
+  viewpoint_words: 250        # most words each viewpoint uses there
+document:
+  slide_max_points: 4         # most points on one slide of a slide outline
+issue:
+  reply_max_lines: 12         # most lines in a draft reply that asks a reporter for details
+plan:
+  receipt_max_lines: 15       # most lines in the hand-off from one phase to the next
+  phase_tiers:                # fewest phases in a medium and in a large plan suite
+    medium: 50
+    large: 500
+  spec_tiers:                 # fewest spec sections in a medium and in a large plan suite
+    medium: 100
+    large: 1000
+  group_phases:               # fewest and most phases in one group of a larger suite
+    min: 5
+    max: 20
+research:
+  author_question_cap: 5      # most questions for the authors in a review or a draft critique
+  critique_changes: 3         # most changes a draft critique ranks
+  source_tiers:               # fewest sources in a medium and in a large study
+    medium: 50
+    large: 500
 
 rules:
   - "Prefer explicit decisions over guessed product behavior."
@@ -54,8 +120,8 @@ mcp_servers:
     url: "https://mcp.example.invalid/docs"
 
 # Per-agent MCP grants (optional; omit to give no agent an MCP tool). Keyed by
-# agent name; each value lists the servers that agent may call. The Claude Code
-# engine install adds one mcp__<server>__* entry per server to that agent's
+# agent name; each value lists the servers that agent may call. On Claude Code,
+# `apothem install` adds one mcp__<server>__* entry per server to that agent's
 # explicit tools list. Use the server names Claude Code shows in /mcp; a colon
 # or period in a name is rendered as an underscore, as Claude Code spells it.
 # The Gemini CLI install adds one mcp_<server>_* entry per server to that
@@ -68,7 +134,7 @@ mcp_servers:
 harnesses:
   claude-code:
     seriousness: SHARED
-  cursor:
+  grok-build:
     preferences:
       style: "verbose"
     # Per-harness MCP overrides union with the shared inventory by server name.
@@ -80,3 +146,13 @@ harnesses:
 exclude_harnesses:
   - antigravity
   - open-claw
+
+# install chooses what happens to a harness whose tool is not found on this
+# machine. By default install skips it (with --harness all) or refuses it (with
+# a named harness). include_absent: true installs it anyway, as
+# --include-absent and APOTHEM_INCLUDE_ABSENT=1 do; assume_present counts the
+# listed harnesses as found, for a tool installed where Apothem does not look.
+install:
+  include_absent: false
+  assume_present:
+    - zed

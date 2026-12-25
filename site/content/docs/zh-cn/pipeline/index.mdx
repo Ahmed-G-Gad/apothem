@@ -1,59 +1,111 @@
 ---
 title: "流水线命令"
-description: "Apothem 流水线命令参考——/plan 流程与审计命令目录。"
+description: "/plan、/research、审计和发布命令的作用、启动方式和写入位置。"
 machineTranslated: true
-sourceHash: "3f3d8b895fc7fe35"
+sourceHash: "770c741caf963101"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 提供一个具备架构感知的 `/plan` 流水线、一个十三阶段的 `/research` 流水线，以及一个由十一条命令组成的审计评审序列——为每个项目提供一条结构化路径：从原始文字描述到生产级、经多维度评审的代码，以及从原始构想到经同行评审并已传播的论文。
+这些命令把较大的任务分成经过检查的步骤来完成，每一步都保存到文件。用 [`/plan`](/docs/pipeline/plan) 把想法变成做好的成果，用 [`/research`](/docs/pipeline/research) 从问题走到论文，用审计命令找出仓库中的问题，用 [`/release`](/docs/pipeline/release) 发布。要在没有计划的情况下推动一项长任务直到经过验证地完成，用 [`/goal`](/docs/pipeline/goal)。
+
+## 启动命令
+
+在编程工具的聊天框中输入命令，不是在终端中。本栏目页面把每个命令都写成 `/<name>`：
+
+- **Claude Code** 会加上插件名：`/apothem:plan`。
+- **Antigravity** 以插件形式安装这些命令，因此名称可能需要同样的前缀。它的命令行工具中 `/skills` 可列出它们。
+- **GLM** 没有命令和技能。
+- 其他工具都使用 `/<name>`。
+
+有些工具自己占用了某个名称，Apothem 在那里就不提供自己的同名命令。对于 `/plan` 和 `/research`，从 `/plan-spec` 或 `/research-ideate` 开始自己运行各环节。对于 `/goal`，按[它的页面](/docs/pipeline/goal#on-tools-with-their-own-goal-or-loop-command)所示用文字提出要求。
+
+```text
+/plan is left out on:      Antigravity, Cline, CodeBuddy, Codex, DeepSeek Harness,
+                           Gemini CLI, GitHub Copilot, Grok Build, Hermes, Kimi Code,
+                           Kiro, Muse Code, Qwen Code, Trae, Windsurf, Zed
+/research is left out on:  Cline, Codex, DeepSeek Harness, GitHub Copilot, Grok Build,
+                           Muse Code, Windsurf, Zed
+```
+
+`/elevate`、`/freshify`、`/goal`、`/plan-execute`、`/release`、`/research-experiment` 和 `/research-publish` 会改动你可能不想改动的内容，因此在支持 `disable-model-invocation` 设置项的工具上，只有你亲自输入时它们才启动。
+
+## 文件存放位置
+
+一次计划或研究运行就是一个**套件**：项目中 `.apothem/plans/<YYYY-MM-DD>-<name>/` 处的一个文件夹。Git 会忽略它。在这些页面中，`_spec/`、`_inputs/` 和 `_outputs/` 是套件内的文件夹。命令生成的代码、文档、数据和论文放在项目存放这类文件的地方。
+
+每个环节把它生成的内容记录在 `_inputs/handoff-manifest.yml` 中，下一环节读取文件而不是聊天记录，因此任何环节都可以在新会话中启动。`/plan`、`/plan-execute`、`/research`、`/goal`、`/audit`、`/elevate` 和 `/eval` 还会在 `.apothem/traces/` 中保存[追踪记录](/docs/reference/tracing)。没有任何命令会把套件写入工具自身的配置文件夹。
+
+当缺少某项事实或需要你做选择时，命令会询问而不是猜测。持续失败的检查在 `review.round_cap` 轮（默认 3）后以 BLOCKED 停止；在 `/research` 中是 `research.max_rounds` 轮（默认 3）。这些设置项和本栏目页面提到的其他设置项，在你的[配置档案](/docs/reference/profile-fields)中修改。
 
 ## 流水线概览
 
 ```mermaid
 flowchart LR
     accTitle: Plan pipeline command flow
-    accDescr: Left-to-right flowchart of the apothem plan pipeline from the spec stage through the generate and review stages, then through a conditional architecture-bearing decision that either runs the design stage or skips directly to the execute stage. The orthogonal audit stage wraps the spec-through-review span as a closed remediation loop, and the re-entrant amend stage revises an existing suite and returns it to review.
+    accDescr: The spec, generate and review stages lead to a question, does the work have parts that must fit together. If yes the design stage runs, and either way the readiness check follows. Execute then builds one phase and the conformance check compares it with the spec, repeating for each phase. After the last phase come the documentation stage and the closing check, which ends the plan. The audit stage loops over spec to review, amend sends a changed suite back to review, and status reads progress at any time.
     A[/plan-spec] --> B[/plan-generate]
     B --> C[/plan-review]
-    AUD[/plan-audit<br/>orthogonal: wraps spec → review] -.->|closed-loop remediation| A
-    AM[/plan-amend<br/>re-entrant: revises an existing suite] -.->|re-review| C
-    C --> Q{Architecture-bearing suite?}
-    Q -->|yes| F[/plan-design<br/>emit _inputs/design.md]
-    Q -->|no| D[/plan-execute]
-    F --> D
-    D --> E[/plan-status]
-    D --> G[Audit review sequence]
-    G --> H[Completion milestone]
+    C --> Q{Parts that must<br/>fit together?}
+    Q -->|yes| F[/plan-design]
+    Q -->|no| V[/plan-verify<br/>readiness]
+    F --> V
+    V -->|READY| D[/plan-execute<br/>one phase]
+    D --> VC[/plan-verify<br/>conformance]
+    VC -->|next phase| D
+    VC -->|last phase conforms| DOC[/plan-doc]
+    DOC --> CL[/plan-verify<br/>closing]
+    CL -->|CONFORMS| DONE([Plan done])
+    AUD[/plan-audit<br/>loops spec to review] -.-> C
+    AM[/plan-amend<br/>changes a suite] -.-> C
+    ST[/plan-status<br/>any time] -.- D
 ```
 
-## 规划阶段
+## 计划各环节
 
-该流水线以八个一等斜杠命令的形式提供，每个阶段一个——每个都可作为 `/plan-<stage>` 独立调用。[/plan](/docs/pipeline/plan) 编排器驱动它们，从一项任务目标推进到一个已执行的套件。
+[`/plan`](/docs/pipeline/plan) 会替你运行这些环节，`/plan-execute` 除外，需要你自己启动。每个环节也可以单独运行。[编写计划](/docs/usage/authoring-plans)按顺序逐一讲解。
 
-| 阶段 | 角色 | 位置 |
+| 环节 | 作用 | 时机 |
 |-------|------|----------|
-| [/plan-spec](/docs/pipeline/plan-spec) | 锻造者——从文字描述到规范 | 链首 |
-| [/plan-generate](/docs/pipeline/plan-generate) | 生成器——从规范到计划套件 | 链中 |
-| [/plan-review](/docs/pipeline/plan-review) | 审计员——取证式计划审计 | 链中 |
-| [/plan-design](/docs/pipeline/plan-design) | 架构师——为承载架构的套件生成 `_inputs/design.md` | 条件闸门 |
-| [/plan-execute](/docs/pipeline/plan-execute) | 执行器——阶段执行 | 末端 |
-| [/plan-status](/docs/pipeline/plan-status) | 报告器——只读状态 | 只读 |
-| [/plan-audit](/docs/pipeline/plan-audit) | 守护者——对 spec → generate → review 的闭环包装 | 正交（执行前） |
-| [/plan-amend](/docs/pipeline/plan-amend) | 管家——对现有套件的可重入修订 | 可重入 |
+| [/plan-spec](/docs/pipeline/plan-spec) | 把笔记变成规格说明 | 第一步 |
+| [/plan-generate](/docs/pipeline/plan-generate) | 把规格说明变成分阶段的套件 | 规格说明之后 |
+| [/plan-review](/docs/pipeline/plan-review) | 逐行检查套件，应用你批准的修复 | 生成之后，以及每次修订之后 |
+| [/plan-design](/docs/pipeline/plan-design) | 编写设计：各个部分以及它们如何配合，并在有帮助时附上原型、图纸或模拟 | 评审之后，仅当工作含有必须相互配合的部分时，不限领域 |
+| [/plan-verify](/docs/pipeline/plan-verify) `--mode readiness` | 检查套件能否按所写内容构建 | 第一个阶段之前 |
+| [/plan-execute](/docs/pipeline/plan-execute) | 构建一个阶段 | 就绪检查结果为 `READY` 后 |
+| [/plan-verify](/docs/pipeline/plan-verify) `--mode conformance` | 按规格说明检查已构建的成果 | 每个阶段之后 |
+| [/plan-doc](/docs/pipeline/plan-doc) | 让项目文档与代码保持一致 | 最后一个阶段合规后，或任何时候 |
+| [/plan-verify](/docs/pipeline/plan-verify) `--mode closing` | 同时检查构建、规格说明和文档，以及成果是否对用户有用 | 最后一步。结果为 `CONFORMS` 时计划完成 |
+| [/plan-audit](/docs/pipeline/plan-audit) | 运行从规格说明到评审中缺少的步骤，然后循环修复发现项 | 构建前任何时候 |
+| [/plan-amend](/docs/pipeline/plan-amend) | 修改套件并保留其决策；梳理对任何环节的反馈 | 任何时候 |
+| [/plan-status](/docs/pipeline/plan-status) | 报告进度；只读 | 任何时候 |
 
-`/plan-audit` 与线性流程正交，而不是其中的一个阶段。它将 `/plan-spec → /plan-generate → /plan-review` 包装为一个单一闭环，只运行缺失的上游阶段，主动修复发现项，并使套件处于可交给 `/plan-execute` 的就绪状态。它不同于下文的审计评审序列，后者审计的是已执行的代码库，而不是计划套件。
+### 哪种检查用哪个命令
 
-`/plan-design` 不是一道普遍适用的仪式。`/plan-review` 判定套件是否变更承载架构的表面。如果是，`/plan-design` 生成供 `/plan-execute` 和 `/architecture-review` 使用的设计踪迹。如果不是，经评审的套件直接进入执行。
+| 你想要 | 使用 |
+|---|---|
+| 了解需求是否足够好 | `/plan-spec`，它会在你批准草稿之前检查需求 |
+| 分析计划而不改动它 | `/plan-review --dry-run` |
+| 让它替你修复发现项 | `/plan-audit` |
+| 了解计划能否构建 | `/plan-verify --mode readiness` |
+| 随时提供反馈 | `/plan-amend feedback` |
+| 了解工作是否符合规格说明 | `/plan-verify --mode conformance` |
+| 了解成果是否满足人们的需要 | `/plan-verify --mode closing` |
+| 编写并运行软件测试 | [`/test-suite`](/docs/pipeline/test-suite) |
+
+### 计划命令通用的规则
+
+- **选哪个套件**。未给路径时，命令取最近修改的套件，并说明是哪一个。它会跳过[快速计划](/docs/pipeline/plan-spec#quick-plan)和研究套件。没有套件时，它停止并指向 `/plan-spec`。
+- **顺序**。缺少前一环节时，命令停止并给出类似 `Blocked: run /plan-review first` 的提示行。`--override` 仍然继续，并把跳过的步骤记录在套件的 `PLAN-NOTES.md` 中。`/plan-generate`、`/plan-review`、`/plan-design`、`/plan-verify`、`/plan-execute`、`/plan-amend` 和 `/plan-audit` 接受该选项。
+- **先试一试**。页面中列有 `--dry-run` 时，它报告将发生什么，不做任何改动。
+- **严格程度**。项目的[严格级别](/docs/concepts/seriousness-tiers)决定一个环节做多少检查。
 
 ## 研究流水线
 
-研究流水线以十三个一等斜杠命令的形式提供，每个阶段一个——每个都可作为 `/research-<stage>` 独立调用，由序列闸门和交接清单串联，并受十项严谨性强制规定约束（权威来源、可复现性、可证伪性、引用完整性、预注册、伦理 / 利益冲突、统计严谨性、开放科学 / FAIR、报告指南合规、理论基础 / 影响力）。
+共十三个环节。[`/research`](/docs/pipeline/research) 运行它们，并在下一环节基于某环节的产出继续之前检查该产出。`--depth light` 不经过各环节，一次给出带引用的报告。
 
 ```mermaid
 flowchart LR
     accTitle: Research pipeline command flow
-    accDescr: Left-to-right flowchart of the apothem research pipeline from the ideate stage through spec, theory, sources, synthesis, proposal, study design, experiment, analysis, paper, and peer review to publish and disseminate, with a revision loop from review back to paper.
+    accDescr: The research stages in order, from ideate through spec, theory, sources, synthesis, proposal, design, experiment, analysis, paper and review to publish and disseminate. Review sends work back to paper for revision, or to design when it needs new evidence.
     RI[/research-ideate] --> RS[/research-spec]
     RS --> RT[/research-theory]
     RT --> RSO[/research-sources]
@@ -66,101 +118,111 @@ flowchart LR
     RP --> RR[/research-review]
     RR --> RPU[/research-publish]
     RPU --> RDI[/research-disseminate]
-    RR -.->|revision loop| RP
+    RR -.->|revise| RP
+    RR -.->|new evidence| RD
 ```
 
-| 阶段 | 角色 | 位置 |
-|-------|------|----------|
-| [/research-ideate](/docs/pipeline/research-ideate) | 提出问题——从领域种子生成候选问题 | 链首 |
-| [/research-spec](/docs/pipeline/research-spec) | 框定问题——可证伪假设 + 范围 | 链中 |
-| [/research-theory](/docs/pipeline/research-theory) | 概念框架 + 变革理论 | 链中 |
-| [/research-sources](/docs/pipeline/research-sources) | 带可重新运行检索记录的系统性来源收集 | 链中 |
-| [/research-synthesis](/docs/pipeline/research-synthesis) | SOTA 图谱 + 缺口分析 | 链中 |
-| [/research-proposal](/docs/pipeline/research-proposal) | 目标 + 可行性 + 应急预案 + 影响力 + 数据计划 + 预注册计划；资助方征集公告矩阵或再次申请回应 | 链中 |
-| [/research-design](/docs/pipeline/research-design) | 研究设计 + 预注册 | 链中 |
-| [/research-experiment](/docs/pipeline/research-experiment) | 运行 + 记录，可复现 | 链中 |
-| [/research-analysis](/docs/pipeline/research-analysis) | 结果 + 统计 | 链中 |
-| [/research-paper](/docs/pipeline/research-paper) | 顶级论文草稿 | 链中 |
-| [/research-review](/docs/pipeline/research-review) | 同行评审级别的批评 | 链中 |
-| [/research-publish](/docs/pipeline/research-publish) | 面向发表渠道的材料包 + 投稿 | 链中 |
-| [/research-disseminate](/docs/pipeline/research-disseminate) | 传播 + 影响力 + FAIR 归档 | 末端 |
+| 环节 | 产出 |
+|-------|------|
+| [/research-ideate](/docs/pipeline/research-ideate) | 排序后的候选问题 |
+| [/research-spec](/docs/pipeline/research-spec) | 写成可检验规格说明的问题 |
+| [/research-theory](/docs/pipeline/research-theory) | 概念框架或形式框架 |
+| [/research-sources](/docs/pipeline/research-sources) | 经过筛选的文献来源和可重复的检索记录 |
+| [/research-synthesis](/docs/pipeline/research-synthesis) | 已知内容的图谱以及空白 |
+| [/research-proposal](/docs/pipeline/research-proposal) | 研究计划书，或对基金评审人的回复 |
+| [/research-design](/docs/pipeline/research-design) | 研究设计和冻结的分析计划 |
+| [/research-experiment](/docs/pipeline/research-experiment) | 原始数据和重复该次运行所需的记录 |
+| [/research-analysis](/docs/pipeline/research-analysis) | 带效应量和区间的结果 |
+| [/research-paper](/docs/pipeline/research-paper) | 论文草稿 |
+| [/research-review](/docs/pipeline/research-review) | 一份同行评审，或对期刊评审人的回复 |
+| [/research-publish](/docs/pipeline/research-publish) | 投稿材料包 |
+| [/research-disseminate](/docs/pipeline/research-disseminate) | 已录用论文的传播计划 |
 
-[/research](/docs/pipeline/research) 包装式工作流编排器驱动这些阶段，从原始问题推进到已发表的论文（它本身不是一个阶段），并在下一阶段基于每个阶段的输出继续构建之前，独立检查该输出；`--quick` 只运行 `/research-sources` + `/research-synthesis`，用于生成一次性的带引用报告。
+### 研究环节通用的规则
 
-实证阶段（来源、设计、实验、分析）和写作阶段（论文、评审、发表、传播）还会借助若干将严谨性付诸实施的表面——公平的多方法比较、比较对象的来源记录、实验项目脚手架、算力利用计划、可选启用的自主实验循环、完成定义推进闸门、带分阶段披露的盲法、检索记录、研究分配与检验力规划、分析规范、计划应急预案、图表完整性，以及演讲与海报规划——它们为这十项强制规定补充操作细节，而不扩展这些规定。
+- **选哪个套件**。`--suite-name NAME` 指定套件文件夹。第一个环节用当天日期创建它；后续环节复用它，绝不创建第二个。未给该选项，或有多个文件夹匹配时，环节会询问。
+- **顺序**。前一环节尚未运行时，环节以 `Blocked: run /research-<stage> first` 停止，并指出缺失的文件。工作不需要的环节（例如无人资助时的研究计划书）可以在记录原因后跳过，后续环节认可该记录。评审绝不跳过。
+- **`--override`** 在较早的文件存在、但其记录缺失或过时时继续运行。你给出理由，环节记录该理由。
+- **绝不编造**。来源、数字、作者、阈值和注册库名称都来自套件、经过核对的来源或你本人。当可信来源在付费墙后时，环节先查找合法的公开副本，并使用你已有的访问权限，仍得不到时再向你索取其文本。它绝不改用较弱的来源。
+- **分析计划在数据收集前冻结**。之后的更改作为偏离项披露，绝不直接改入计划。
+- **更改向后传递**。某环节的产出在后续环节使用之后发生变化时，所有依赖它的文件都会修订或标记。
 
-## 审计评审序列
+每个环节遵循相同的十项标准：权威来源、可重复性、可证伪性、引用完整性、预注册、伦理与利益冲突、证据强度、开放且可查找的数据、报告规范，以及理论与影响。
 
-[/audit](/docs/pipeline/audit) 包装式工作流编排器以单次并行扫查覆盖下列全部十一个维度——它是审计堡垒中与 `/plan` 和 `/research` 相对应的命令——并综合出一份去重、按严重级别分诊的发现项报告（仅报告；修复交由 `/elevate`）。每个维度也都可以单独调用。
+## 审计评审顺序
 
-[/fortress](/docs/pipeline/fortress) 包装式工作流编排器闭合 `/audit` 所报告的回路：它通过 `/audit` 进行检测，核实每个发现项，在其所属表面修复每个留存的发现项，在有界循环中重新审计，并通过 [/release-readiness](/docs/pipeline/release-readiness) 为结果把关——它是生产加固中与 `/plan` 和 `/research` 相对应的命令。
+[`/audit`](/docs/pipeline/audit) 并行运行全部九项评审，并写出一份排序报告。每项也可单独运行；如果逐个进行，按下面的顺序，最后运行 [`/release check`](/docs/pipeline/release)。
 
-| 命令 | 质量领域 |
+| 命令 | 评审对象 |
 |---------|--------------|
-| [/code-review](/docs/pipeline/code-review) | 代码质量 |
-| [/code-audit](/docs/pipeline/code-audit) | 代码语料 |
-| [/security-audit](/docs/pipeline/security-audit) | OWASP / ASVS |
-| [/perf-audit](/docs/pipeline/perf-audit) | 性能 |
-| [/architecture-review](/docs/pipeline/architecture-review) | 架构 |
-| [/ux-review](/docs/pipeline/ux-review) | 开发者体验 |
-| [/a11y-audit](/docs/pipeline/a11y-audit) | 无障碍 |
-| [/docs-review](/docs/pipeline/docs-review) | 文档 |
-| [/dependency-audit](/docs/pipeline/dependency-audit) | 依赖 |
-| [/supply-chain-audit](/docs/pipeline/supply-chain-audit) | 供应链 |
-| [/threat-model-audit](/docs/pipeline/threat-model-audit) | 威胁模型 |
+| [/code-audit](/docs/pipeline/code-audit) | 代码，跨文件或逐个文件 |
+| [/security-audit](/docs/pipeline/security-audit) | 密钥、注入和其他弱点 |
+| [/architecture-review](/docs/pipeline/architecture-review) | 代码是否符合其设计和分层规则 |
+| [/ux-review](/docs/pipeline/ux-review) | 新用户所见的命令行、错误信息、安装和文档 |
+| [/a11y-audit](/docs/pipeline/a11y-audit) | 网页的无障碍性 |
+| [/docs-review](/docs/pipeline/docs-review) | 文档页面 |
+| [/dependency-audit](/docs/pipeline/dependency-audit) | 依赖：漏洞、许可证、版本锁定 |
+| [/supply-chain-audit](/docs/pipeline/supply-chain-audit) | 发布流水线 |
+| [/threat-model-audit](/docs/pipeline/threat-model-audit) | 跨信任边界的威胁 |
+
+### 各审计通用的规则
+
+- **审计只做报告**。要修复发现项，运行 [`/elevate`](/docs/pipeline/elevate)（加固用 `--scope security`），或自己修改。
+- **发现项写到哪里**。套件的 `_inputs/<command>-findings.md`，工作文件放在旁边。没有套件时，命令为本次评审创建一个文件夹 `.apothem/plans/<YYYY-MM-DD>-review-<name>/`，同一次评审中之后的审计也使用它。`/test-suite`、`/eval`、`/elevate` 和 `/freshify` 也这样做。命令会先确保 git 忽略该文件夹。
+- **发现项的形式**。每项标为 HIGH、MEDIUM 或 LOW，并注明位置。什么都没发现是有效结果；无法运行的检查报告为未运行，绝不报告为通过。
+- **单项审计必须给路径**：给出仓库，例如 `.`。只有 `/audit` 会回退到当前项目。
+- **使用已安装的评审工具**。`/a11y-audit`、`/security-audit` 和 `/threat-model-audit` 会把部分工作交给你已有的合适技能或插件，在报告中注明它，其余部分自己完成。如果不想这样，要求使用命令自身的审计。
+- **`--dry-run`** 报告单项审计将读取和检查什么，不写入任何内容。
 
 ## 全部命令
 
-每条随附的命令，均由其在 `src/apothem/commands/` 下的定义生成。没有手写页面的命令会获得一个由同一定义生成的页面。
+所有随附命令，附有 `src/apothem/commands/` 中定义文件里的摘要。
 
 {/* apothem:generated-reference:start */}
 
 | Command | Summary |
 | --- | --- |
-| [/plan](/docs/pipeline/plan) | Runs the whole planning pipeline (spec, generate, review, design) with checks. |
+| [/plan](/docs/pipeline/plan) | Runs the whole planning pipeline (spec, generate, review, design, verify, docs) with checks. |
 | [/plan-spec](/docs/pipeline/plan-spec) | Turns notes or rough requirements into a spec that keeps the author's wording. |
 | [/plan-generate](/docs/pipeline/plan-generate) | Generates a phased plan suite from a spec or requirements. |
 | [/plan-review](/docs/pipeline/plan-review) | Reviews a plan suite line by line, applying only approved fixes. |
-| [/plan-design](/docs/pipeline/plan-design) | Writes the architecture design (components, interfaces, diagrams) for a reviewed plan. |
+| [/plan-design](/docs/pipeline/plan-design) | Writes the design for a reviewed plan in any field: its parts, what each promises the others, diagrams, and any prototypes, drawings or simulations. |
+| [/plan-verify](/docs/pipeline/plan-verify) | Checks a plan suite is ready to build, that built work matches its spec, and closes the pipeline. |
 | [/plan-execute](/docs/pipeline/plan-execute) | Implements one phase of a reviewed plan suite: checks prerequisites and review scorecards, commits per task, runs quality gates and writes the phase report. |
-| [/plan-amend](/docs/pipeline/plan-amend) | Changes an existing plan suite, keeping resolved decisions. |
+| [/plan-doc](/docs/pipeline/plan-doc) | Writes or syncs a project's docs from its code and plans. |
+| [/plan-amend](/docs/pipeline/plan-amend) | Changes an existing plan suite, or sorts feedback on it at any stage, keeping resolved decisions. |
 | [/plan-audit](/docs/pipeline/plan-audit) | Audits a plan suite and fixes findings in a loop without asking per fix. |
 | [/plan-status](/docs/pipeline/plan-status) | Reports plan-suite progress across tasks and phases; read-only. |
-| [/research](/docs/pipeline/research) | Runs the research pipeline from question to peer-reviewed paper. |
+| [/research](/docs/pipeline/research) | Runs the research pipeline from question to benchmarked, reviewed result. |
 | [/research-ideate](/docs/pipeline/research-ideate) | Finds and ranks candidate research questions from gaps. |
 | [/research-spec](/docs/pipeline/research-spec) | Frames a research question as a testable spec with falsifiable hypotheses. |
-| [/research-theory](/docs/pipeline/research-theory) | Builds the conceptual framework for a research question. |
-| [/research-sources](/docs/pipeline/research-sources) | Collects and screens literature for a ratified research spec into a source ledger. |
+| [/research-theory](/docs/pipeline/research-theory) | Builds the conceptual or formal framework for a research question. |
+| [/research-sources](/docs/pipeline/research-sources) | Collects and screens literature for an approved research spec into a source ledger. |
 | [/research-synthesis](/docs/pipeline/research-synthesis) | Turns a research-sources ledger into a state-of-the-art map and gap statement. |
 | [/research-proposal](/docs/pipeline/research-proposal) | Writes a fundable research proposal. |
 | [/research-design](/docs/pipeline/research-design) | Turns a research gap into testable predictions, a study design and a preregistration. |
 | [/research-experiment](/docs/pipeline/research-experiment) | Runs the preregistered study protocol and records raw data with provenance: experiment log, data and a reproducibility manifest. |
 | [/research-analysis](/docs/pipeline/research-analysis) | Runs the preregistered statistical analysis with effect sizes. |
 | [/research-paper](/docs/pipeline/research-paper) | Assembles a paper draft from a research suite, with checked citations. |
-| [/research-review](/docs/pipeline/research-review) | Hostile peer review of a paper or PDF, scoring novelty and rigor. |
+| [/research-review](/docs/pipeline/research-review) | Hostile peer review of a paper or PDF; answers journal reviewers. |
 | [/research-publish](/docs/pipeline/research-publish) | Builds the venue submission package for a reviewed paper: formatting, cover letter, availability and ethics statements, tool-use statement, license, archive … |
-| [/research-disseminate](/docs/pipeline/research-disseminate) | Plans post-acceptance dissemination and rebuttals. |
+| [/research-disseminate](/docs/pipeline/research-disseminate) | Plans post-acceptance dissemination: preprint, archive, talks, impact. |
 | [/audit](/docs/pipeline/audit) | Sweeps a whole repo across every review dimension in one multi-agent run. |
 | [/a11y-audit](/docs/pipeline/a11y-audit) | Audits rendered web pages against WCAG 2.2 AA, ranked per page. |
 | [/architecture-review](/docs/pipeline/architecture-review) | Reviews a repo against its design doc and layer rules. |
-| [/code-audit](/docs/pipeline/code-audit) | Cross-file forensic audit: hidden coupling, dead or duplicate code, type-hint and coverage gaps. |
-| [/code-review](/docs/pipeline/code-review) | Reviews source files one by one for readability, naming, idioms; not a diff or pull request. |
+| [/code-audit](/docs/pipeline/code-audit) | Whole-codebase audit: cross-file coupling, dead or duplicate code, type and coverage gaps; --lens craft reviews files one by one. |
 | [/dependency-audit](/docs/pipeline/dependency-audit) | Audits dependencies for known vulnerabilities, license conflicts and loose pins. |
 | [/docs-review](/docs/pipeline/docs-review) | Reviews doc pages for clarity, broken links and API coverage. |
-| [/perf-audit](/docs/pipeline/perf-audit) | Audits an Apothem checkout's performance budgets with its benchmarks. |
 | [/security-audit](/docs/pipeline/security-audit) | Audits a repo for secrets, injection, unsafe code and vulnerable dependencies. |
 | [/supply-chain-audit](/docs/pipeline/supply-chain-audit) | Audits a release pipeline: provenance, signing, SBOM, pinned actions. |
 | [/threat-model-audit](/docs/pipeline/threat-model-audit) | Threat-models a repo with STRIDE and trust boundaries. |
 | [/ux-review](/docs/pipeline/ux-review) | Reviews a repo's developer experience as a first-time user: CLI, errors, install, docs. |
-| [/fortress](/docs/pipeline/fortress) | Hardens a repository end to end: audit sweep, finding checks, fixes through surgical-guard, secret-rotation and vuln-triage, re-audit within --max-rounds, then … |
 | [/elevate](/docs/pipeline/elevate) | Whole-repository elevation: runs the audit sweep, critiques naming, structure, storytelling and extensibility, fixes what it finds (deletions confirmed) and … |
+| [/release](/docs/pipeline/release) | Release on any forge: check writes a READY or BLOCKED verdict; first cuts a clean first release; next merges ready work, bumps SemVer and publishes. |
 | [/eval](/docs/pipeline/eval) | Runs an eval campaign over a dataset and flags regressions against a baseline. |
 | [/freshify](/docs/pipeline/freshify) | Makes a repository fresh and release-clean: purges caches and stale artifacts, removes legacy narrative, normalizes names, keeps a current-version-only … |
-| [/github-deploy-fresh](/docs/pipeline/github-deploy-fresh) | Gives a GitHub repository one clean first release on origin/main: a single v0.1.0 commit, green workflows, a first-version changelog, no leftover runs, … |
-| [/github-deploy-next](/docs/pipeline/github-deploy-next) | Runs the next release cycle on GitHub: merges ready pull requests, closes addressed issues, derives the SemVer bump, rolls the changelog, publishes a signed … |
-| [/projectify](/docs/pipeline/projectify) | Writes instructions and knowledge files for a chat-app Project or custom assistant. |
-| [/release-readiness](/docs/pipeline/release-readiness) | Pre-release gate: checks lint, format, types, tests, dependency and supply-chain risk, public surfaces, changelog and version-to-tag match, then writes a READY … |
+| [/goal](/docs/pipeline/goal) | Runs a long task to a verified finish from a spec file: primes the transcript, arms the harness's goal loop with a short contract, and loops until every item … |
+| [/projectify](/docs/pipeline/projectify) | Moves knowledge between a chat-app Project and your tools: imports a Project's instructions and files as skills, agents or prompts, or exports a repo's … |
 | [/test-suite](/docs/pipeline/test-suite) | Builds and runs a repo's test suite, triaging failures and coverage gaps. |
-| [/workflow](/docs/pipeline/workflow) | Runs a non-trivial mission as independent parallel subagents under named return contracts, critiques every finding refute-by-default, and discloses any … |
 
 {/* apothem:generated-reference:end */}

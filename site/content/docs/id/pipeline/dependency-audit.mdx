@@ -1,62 +1,36 @@
 ---
 title: "/dependency-audit"
-description: "/dependency-audit — Pass audit per-dependensi (langsung + transitif) untuk lisensi, CVE, dan kesegaran."
+description: "Mengaudit dependensi langsung dan tidak langsung untuk kerentanan, lisensi, dan pin yang longgar."
 machineTranslated: true
-sourceHash: "c7c3ce46115ddc31"
+sourceHash: "f6b5b8eaac5c064a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Auditor dependensi
-- **Posisi pipeline:** benteng
+Memeriksa setiap dependensi, langsung dan tidak langsung, untuk kerentanan yang diketahui, paket
+berbahaya, konflik lisensi, versi yang usang atau ditarik, dan pin yang tidak ada. Untuk
+satu CVE tertentu, pakai skill `vuln-triage`; untuk penandatanganan dan asal-usul (provenance), pakai
+[`/supply-chain-audit`](/docs/pipeline/supply-chain-audit).
 
-Pass audit per-dependensi (langsung + transitif) untuk lisensi, CVE, dan kesegaran.
+## Penggunaan
 
-## Pemanggilan kanonik
-
-```bash
-/dependency-audit
+```text
+/dependency-audit path/to/repo/ [--focus MANIFEST_OR_DEP] [--dry-run]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/repo/` | Wajib. Repositorinya. |
+| `--focus` | Memeriksa satu manifes atau satu dependensi. |
+| `--dry-run` | Melaporkan apa yang akan diperiksa, dan tidak menulis apa pun. |
 
-```bash
-/dependency-audit [path/to/repo/] [--focus MANIFEST_OR_DEP] [--dry-run]
-```
+## Yang bisa bermasalah
 
-## Masukan
+- **Perintah menolak mulai tanpa lockfile yang mutakhir.** Buat atau segarkan
+  lockfile, lalu jalankan lagi. Proyek Go memakai `go list -m all` sebagai gantinya.
+- **Perintah menanyakan lisensi mana yang Anda terima** bila proyek tidak menyebutkannya.
+- **Sebuah pemindai tidak terpasang.** Pemeriksaan itu dicatat sebagai tidak dijalankan.
 
-Manifes dependensi repositori host
+## Yang ditulis
 
-## Keluaran
-
-Temuan dependensi di `_inputs/dependency-audit-findings.md`
-
-## Hilir
-
-Tahap dependency-audit dari Urutan Tinjauan Audit
-
-## Fase alur kerja
-
-Perintah ini menjalankan lima fase: penyerapan masukan, penelusuran per-dependensi, triase per-temuan, emisi temuan, dan gerbang validasi.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Gerbang kualitas FAIL | Keluaran tidak memenuhi standar | Perbaiki keluaran dan jalankan ulang |
-| Berkas masukan hilang | Tidak ada manifest dependensi yang ter-resolve di root repositori | Berikan root repositori yang berisi manifest dependensi |
-
-## Contoh
-
-```bash
-# Dry-run to preview what would happen
-/dependency-audit --dry-run
-
-# Execute against a repository root
-/dependency-audit path/to/repo/
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Templat Master Plan Suite](/docs/reference/commands)
+`_inputs/dependency-audit-findings.md`. Paket berbahaya, skor CVSS 7.0 atau
+lebih, atau kerentanan yang diketahui dieksploitasi selalu HIGH. Lihat
+[aturan yang berlaku untuk semua audit](/docs/pipeline#rules-the-audits-share).

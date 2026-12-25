@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Install then uninstall reverses the data stores where the install wrote them.
 
 The memory, contexts, and learning stores, and the operator ``plans/`` tree,
@@ -25,7 +23,7 @@ from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver_datahome import _data_home_for
 from apothem.harnesses.antigravity import AntigravityAdapter
 from apothem.harnesses.codex import CodexAdapter
-from apothem.harnesses.cursor import CursorAdapter
+from apothem.harnesses.grok_build import GrokBuildAdapter
 from apothem.lib.data_home import DataHome
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.memory import MemoryRecord, MemoryStore
@@ -88,18 +86,18 @@ def _backed_up(record_id: str) -> bool:
             id="codex-user-home-custom-name",
         ),
         pytest.param(
-            CursorAdapter,
+            GrokBuildAdapter,
             "project",
             PROJECT_CUSTOM,
             "custom",
-            id="cursor-project-local-custom-name",
+            id="grok-build-project-local-custom-name",
         ),
         pytest.param(
-            CursorAdapter,
+            GrokBuildAdapter,
             "project",
             USER_HOME_CUSTOM,
             "user-home",
-            id="cursor-user-home-custom-name",
+            id="grok-build-user-home-custom-name",
         ),
         pytest.param(
             CodexAdapter,
@@ -109,11 +107,11 @@ def _backed_up(record_id: str) -> bool:
             id="codex-default-control",
         ),
         pytest.param(
-            CursorAdapter,
+            GrokBuildAdapter,
             "project",
             DEFAULT,
             "default",
-            id="cursor-default-control",
+            id="grok-build-default-control",
         ),
     ],
 )

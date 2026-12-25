@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Comparison keys for the paths and roots the install ledger records.
 
 :func:`path_key` keys a path an install writes, so two spellings of one shared
@@ -84,6 +82,9 @@ def path_key(path: str | Path, memo: dict[str, str] | None = None) -> str:
     :func:`_on_disk_case`), so a pass lists each folder at most once. Nothing
     is kept between calls without it, since a link can be made or removed at
     any time.
+
+    Returns:
+        The key, for comparison only; it is not always a path that exists.
     """
     # Text, not Path objects: an index keys a few thousand paths per pass, so
     # the folder test runs once per holding folder, not once per path.
@@ -206,6 +207,9 @@ def same_folder(left: str | Path, right: str | Path) -> bool:
     that keeps files. A link pointed at another folder after an install was
     recorded through it is not detected: its root and that folder's then
     count as one folder.
+
+    Returns:
+        ``False`` also when either path is relative or cannot be read.
     """
     if not (os.path.isabs(left) and os.path.isabs(right)):  # noqa: PTH117
         return False
@@ -235,6 +239,9 @@ def same_folder_roots(harness: str, root: Path) -> tuple[str, ...]:
     harness that writes none gets none (OpenCode closes its own other
     spelling). Empty when the ledger cannot be read; the caller that reads
     it next reports that.
+
+    Returns:
+        The other spellings, or an empty tuple.
     """
     if not writes_user_level(harness):
         return ()
@@ -359,6 +366,10 @@ def one_install(harness: str, root: Path) -> tuple[list[LedgerRecord], tuple[str
     what Apothem added. The uninstall then removes what any of them shows
     Apothem wrote. Also returns those spellings, whose records the uninstall
     ends.
+
+    Returns:
+        ``(records, spellings)``; the records are oldest first, and both are empty when
+        nothing is installed.
     """
     active = install_ledger.active_install_records(harness, root=root)
     same = same_folder_roots(harness, root) if active else ()
@@ -439,6 +450,12 @@ def made_keys(memo: dict[str, str] | None = None) -> frozenset[str]:
     file Apothem made, removed and made again is counted, and one someone
     put back by hand is not.
 
+    Args:
+        memo: Folder keys already worked out in this pass (see :func:`path_key`).
+
+    Returns:
+        The keys, as :func:`path_key` gives them.
+
     Raises:
         apothem.lib.install_ledger.LedgerError: A ledger is corrupted.
         OSError: A ledger cannot be read.
@@ -462,7 +479,7 @@ def _installs(records: list[LedgerRecord]) -> Iterator[tuple[LedgerRecord, bool]
     """Yield each install record of one harness's *records*, in ledger order.
 
     Each comes with whether it is in place: no uninstall or rollback ended
-    it, and its root still exists (``install_driver_shared.holder_index``
+    it, and its root still exists (``install_driver_holders.holder_index``
     skips a holder whose root is gone the same way).
     """
     by_root: dict[str, list[LedgerRecord]] = {}
@@ -565,6 +582,9 @@ def made_dirs(
     followed too, as install records spell the directories they created, so
     the caller removes them with those, deepest first, and only the empty
     ones. An unreadable ledger proves nothing, so none is returned then.
+
+    Returns:
+        The folders to remove once empty; an empty set when there is none.
     """
     home = user_home()
     if not same_location(boundary, home):

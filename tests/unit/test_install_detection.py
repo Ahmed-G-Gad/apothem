@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the ``is_installed`` presence predicate.
 
 Regression coverage for the false-positive that reported
@@ -24,7 +22,7 @@ import pytest
 
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses.claude_code import ClaudeCodeAdapter
-from apothem.harnesses.cursor import CursorAdapter
+from apothem.harnesses.grok_build import GrokBuildAdapter
 from apothem.harnesses.hermes import HermesAdapter
 from apothem.lib.harness_materializer import wrap_managed_block
 from apothem.lib.harness_registry import iter_harness_entries, load_adapter_class
@@ -134,7 +132,7 @@ def test_partial_install_still_reports_drift(
     root = tmp_path / ".claude"
     schemas = root / ".apothem" / "support" / "schemas"
     schemas.mkdir(parents=True)
-    (schemas / "authorship-header.txt").write_text("SPDX\n", encoding="utf-8")
+    (schemas / "agent.schema.json").write_text("{}\n", encoding="utf-8")
     (root / "settings.json").write_text(_VENDOR_SETTINGS, encoding="utf-8")
 
     adapter = ClaudeCodeAdapter()
@@ -170,16 +168,16 @@ def test_project_scope_requires_managed_block(tmp_path: Path) -> None:
     The rules-only project harnesses declare a single ``sentinel_merge`` target,
     so an operator-authored file at the same path must not read as installed.
     """
-    adapter = CursorAdapter()
+    adapter = GrokBuildAdapter()
     rules = tmp_path / ".cursor" / "rules"
     rules.mkdir(parents=True)
     anchor = rules / "apothem-rules.mdc"
 
-    anchor.write_text("my own cursor rules\n", encoding="utf-8")
+    anchor.write_text("my own grok-build rules\n", encoding="utf-8")
     assert adapter.is_installed(project=tmp_path) is False
 
     anchor.write_text(
-        "my own cursor rules\n" + wrap_managed_block("projected profile body"),
+        "my own grok-build rules\n" + wrap_managed_block("projected profile body"),
         encoding="utf-8",
     )
     assert adapter.is_installed(project=tmp_path) is True
@@ -187,7 +185,7 @@ def test_project_scope_requires_managed_block(tmp_path: Path) -> None:
 
 def test_project_scope_without_project_reports_not_installed() -> None:
     """A project-scope adapter with no ``--project`` cannot resolve a target."""
-    assert CursorAdapter().is_installed() is False
+    assert GrokBuildAdapter().is_installed() is False
 
 
 @pytest.mark.parametrize("entry", iter_harness_entries(), ids=lambda e: e.public_id)

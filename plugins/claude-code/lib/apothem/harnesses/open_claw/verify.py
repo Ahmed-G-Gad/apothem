@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify logic for the open-claw harness adapter."""
 
 from __future__ import annotations
@@ -53,6 +51,9 @@ def registers_rules_file(config: object, home: Path | None = None) -> bool:
     install reported that at the time, and an update cannot change it. So
     does one with no workspace the install could ever write into (each is
     behind a link, outside *home*, or not a folder): there is nothing to load.
+
+    Returns:
+        ``False`` when the entry is missing and an update could add it.
     """
     if _names_file(config):
         return True
@@ -83,6 +84,13 @@ def workspaces_hold_rules_file(config_path: Path, config: object) -> bool:
 
     A workspace reached through a link, outside the home directory, or not
     yet created is not one the install writes, so it is not checked.
+
+    Args:
+        config_path: The ``openclaw.json`` path.
+        config: Its parsed content.
+
+    Returns:
+        ``True`` also when there is no workspace to check.
     """
     found = rules_file.find_workspaces(config, config_path.parent.parent)
     for workspace in found.found:
@@ -113,6 +121,12 @@ def verify(output_path: Path) -> bool:
       entry by hand (the install warning gives it).
 
     ``apothem status`` reports an edited rules file.
+
+    Args:
+        output_path: The ``openclaw.json`` path.
+
+    Returns:
+        Whether every one of these checks passes.
     """
     if not _verify_native_config(output_path):
         return False

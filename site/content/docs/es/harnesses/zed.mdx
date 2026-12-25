@@ -1,15 +1,12 @@
 ---
 title: "Zed"
-description: "Adaptador de entorno de Apothem para Zed (GA)."
+description: "Qué configura Apothem para Zed: el archivo .rules del proyecto y skills compartidas, por qué .rules puede ocultar otro archivo de instrucciones, proyectos remotos y qué puede fallar."
 machineTranslated: true
-sourceHash: "d521bf95df3d1574"
+sourceHash: "5f257a423860a5f6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Proveedor:** Zed Industries
-- **Nombre de instalación:** `zed`
-- **Estado:** GA
-- **Configuración nativa:** `<project>/.rules`
+Zed, de Zed Industries, recibe un archivo de instrucciones del proyecto y las skills de
+Apothem. Su adaptador tiene disponibilidad general (GA).
 
 ## Instalación
 
@@ -17,10 +14,24 @@ sourceHash: "d521bf95df3d1574"
 apothem install --harness zed --project /path/to/project
 ```
 
-El adaptador escribe un archivo de instrucciones de Zed con alcance de proyecto
-a partir de la superficie compartida de reglas y gobernanza de Apothem. Zed lee
-un único archivo de instrucciones del proyecto, la primera coincidencia de esta
-lista:
+## Qué escribe
+
+| Ruta | Qué es |
+| --- | --- |
+| `<project>/.rules` | Un bloque de Apothem. Tu texto alrededor se conserva |
+| `~/.agents/skills/` | Las skills y los comandos de Apothem, [en tu carpeta personal](/docs/harnesses#skills-in-your-user-home), con las reglas y plantillas que citan |
+
+Zed no tiene una carpeta para archivos de reglas separados, así que todo el conjunto de
+reglas está en `.rules`. Tus instrucciones globales (`~/.config/zed/AGENTS.md`, o
+`%APPDATA%\Zed\AGENTS.md` en Windows) y los servidores MCP de tus ajustes
+(`context_servers`) son tuyos. Apothem no escribe en ninguno.
+
+**Navegador y escritorio:** Zed Agent no tiene una herramienta propia de navegador ni de escritorio; ambas provienen de un servidor MCP que tú agregas.
+
+## `.rules` oculta tus otros archivos de instrucciones
+
+Zed lee un solo archivo de instrucciones en un proyecto, el primero que encuentra en esta
+lista ([instrucciones de Zed](https://zed.dev/docs/ai/instructions)):
 
 ```text
 .rules
@@ -34,177 +45,43 @@ CLAUDE.md
 GEMINI.md
 ```
 
-No hay un directorio de reglas por herramienta, así que toda la superficie de
-Apothem llega al archivo plano `.rules` que encabeza esa lista.
+Zed llama a `AGENTS.md` su archivo de instrucciones principal y mantiene `.rules` por
+compatibilidad. Así que un `.rules` nuevo oculta un `AGENTS.md` o un `CLAUDE.md` que tu
+proyecto ya use. La instalación no cambia esos archivos. Cuando `.rules` contiene solo el
+bloque de Apothem y un archivo más abajo en la lista contiene tu texto, la instalación y la
+actualización muestran una advertencia que nombra ese archivo. Copia en `.rules` lo que
+necesites, fuera del bloque de Apothem.
 
-También escribe las skills de Apothem, y las reglas y plantillas que citan, en
-tu directorio personal, antes de tocar el proyecto (consulta
-[Archivos fuera del proyecto](#archivos-fuera-del-proyecto)).
+Las notas de las instalaciones de Apothem pueden decir que Zed también carga otro archivo,
+como `AGENTS.md`, cuando no existe nada anterior a él en la lista. Mientras `.rules` esté
+allí, Zed no lo carga.
 
-**Archivos escritos:**
+## Skills en Zed
 
-- `<project>/.rules`, el archivo de instrucciones.
-- `~/.agents/skills/<name>/SKILL.md` por cada skill y comando de Apothem, en tu directorio personal.
-- `~/.config/apothem/rules/` y `~/.config/apothem/templates/`, en tu directorio personal.
+- **Límite de tamaño.** Zed limita los nombres y las descripciones de todas tus skills a
+  50 KB en total. Omite las que no caben, con una advertencia
+  ([skills de Zed](https://zed.dev/docs/ai/skills)). Las de Apothem ocupan unos 17 KB.
+- **Skills que solo tú puedes iniciar.** Una skill con `disable-model-invocation: true` no se
+  ofrece al agente. Ejecútala como comando de barra o nómbrala con una mención con @.
+- **Confianza.** Zed carga las skills propias de un proyecto solo en un worktree de
+  confianza. Su documentación no pone esa condición para la carpeta personal que usa
+  Apothem.
+- **Proyectos remotos.** Por SSH, en WSL o en un dev container, las versiones publicadas
+  recientes de Zed leen las skills de la carpeta personal de la máquina remota
+  ([proyectos remotos](https://zed.dev/docs/ai/skills#remote-projects)). Ejecuta la
+  instalación también allí.
+- **Nombres.** Zed no usa ninguno de los nombres de Apothem, pero otras herramientas que
+  leen esta carpeta sí, así que `goal`, `plan` y `research` se omiten
+  ([nombres en cada instalación](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **Sin confirmar:** cómo trata Zed una clave de encabezado de `SKILL.md` que no enumera.
 
-## Archivos fuera del proyecto
+## Problemas y soluciones
 
-La instalación también escribe las skills de Apothem en tu directorio personal,
-antes de cambiar nada en el proyecto:
-
-| Carpeta | Lo que Apothem escribe allí |
+| Lo que ves | Qué hacer |
 | --- | --- |
-| `~/.agents/skills/` | Una carpeta con un `SKILL.md` por cada skill de Apothem, y una por cada comando de Apothem (un comando se convierte en una skill del mismo nombre). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Las reglas y plantillas a las que se refieren las skills y el archivo de instrucciones. |
+| Zed ya no sigue tu `AGENTS.md` o `CLAUDE.md` | `.rules` lo oculta. Copia el texto en `.rules`, fuera del bloque de Apothem |
+| Faltan las skills de Apothem en un proyecto remoto | Ejecuta la instalación en la máquina remota |
 
-Estas carpetas son compartidas. No son privadas del proyecto:
-
-- Cada proyecto en el que instalas `zed`, y cada otra instalación de Apothem que nombra la carpeta, usa la misma copia y escribe los mismos archivos, así que el orden en que instalas no importa. Varias otras herramientas también leen `~/.agents/skills/`; el [registro de entornos](/docs/reference/harness-registry#shared-roots) las lista.
-- `--project` elige el archivo de instrucciones que se escribe y el proyecto al que
-  pertenece la instalación. No cambia adónde van las skills.
-- La instalación no añade ningún archivo de skill ni de regla a tu repositorio. El
-  proyecto recibe el archivo de instrucciones, además de la carpeta de datos que
-  crea toda instalación de proyecto, `.apothem/` de forma predeterminada.
-- Las carpetas del directorio personal se escriben primero. Si eso falla, por
-  ejemplo porque una carpeta de la ruta es un enlace que sale de tu directorio
-  personal (un enlace que permanece dentro de él se sigue) o no se puede
-  escribir, la instalación se detiene con el error antes de que cambie nada en
-  el proyecto.
-- Una carpeta de skill con el nombre de una skill de Apothem que Apothem no
-  escribió se deja intacta, y la instalación imprime una advertencia que la
-  nombra. Cámbiale el nombre o muévela y luego ejecuta `apothem update`.
-  `apothem verify` falla mientras ese nombre esté ocupado.
-- Los archivos suman unos pocos megabytes.
-
-La instalación imprime una nota que nombra las carpetas que escribe fuera de
-`--project`, y `--dry-run` las lista.
-
-## Asignación del perfil a la configuración nativa
-
-El adaptador lee el perfil compartido de Apothem y renderiza el archivo `.rules`
-del proyecto en cada ejecución de `apothem install` o `apothem update`. El
-perfil compartido es la fuente de verdad; cualquier `.rules` preexistente (o las
-ediciones locales del proyecto sobre el archivo generado) se respalda antes de
-que la siguiente sincronización reemplace el contenido gestionado por Apothem.
-
-## Notas de compatibilidad
-
-Zed designa `AGENTS.md` como su archivo de instrucciones principal y mantiene el
-`.rules` del proyecto como un archivo de compatibilidad admitido
-([instrucciones de Zed](https://zed.dev/docs/ai/instructions)). Como Zed lee
-solo la primera coincidencia, un `.rules` nuevo oculta un `AGENTS.md`, un
-`CLAUDE.md` o cualquier otro archivo situado más abajo en la lista del que el
-proyecto ya dependa. La instalación nunca edita esos archivos. Cuando `.rules`
-contiene solo el bloque de Apothem y un archivo de menor prioridad contiene tu
-texto, install y update imprimen una advertencia que nombra el archivo oculto;
-copia las instrucciones que necesites en `.rules`, fuera del bloque de Apothem,
-para conservarlas en Zed.
-
-Las notas que imprimen otras instalaciones de Apothem cuando escriben
-`AGENTS.md` u otro archivo situado más abajo en la lista nombran a Zed como
-lector solo bajo una condición: Zed carga ese archivo solo cuando el proyecto no
-tiene ninguno de los archivos situados por encima de él en la lista. Esta
-instalación escribe `.rules`, así que en un proyecto donde se ejecutó, esas
-notas se aplican a Zed solo después de eliminar `.rules`. Lo mismo ocurre con
-las notas que imprime esta misma instalación: cuando `AGENTS.md` u otro archivo
-compartido situado más abajo en la lista contiene el bloque de Apothem de otra
-instalación, la nota que dice que Zed también carga ese archivo lleva una
-condición que el nuevo `.rules` vuelve falsa hasta que se elimine `.rules`.
-
-El archivo de instrucciones global `~/.config/zed/AGENTS.md` y el bloque de
-servidores de contexto MCP (`.zed/settings.json` `context_servers`) son
-propiedad del operador; Apothem no los escribe.
-
-Zed carga las skills globales solo desde `~/.agents/skills/`, en una disposición
-plana con una carpeta por skill, que es la disposición que escribe la
-instalación. Zed condiciona las skills locales del proyecto a un worktree de
-confianza, y su documentación no vincula ninguna condición de ese tipo a la
-carpeta global. Un informe atribuyó un límite de tamaño al catálogo de skills
-que Zed envía al modelo; Apothem no lo ha confirmado, ni si una skill que
-desactiva la invocación por el modelo cuenta para ese límite. Los nombres y
-descripciones de las skills de Apothem suman unos 17 KB. Apothem tampoco ha
-confirmado cómo trata Zed una clave de cabecera de `SKILL.md` que no lista.
-
-## Verificación
-
-```bash
-apothem verify --harness zed --project /path/to/project
-```
-
-El comando verify confirma que:
-
-1. La configuración nativa existe en la ruta esperada.
-2. Cada destino gestionado existe; los archivos gestionados no están vacíos y las configuraciones JSON o YAML se analizan correctamente. Añade `--profile PATH` para confirmar también que los archivos instalados coinciden con ese perfil.
-3. Cada carpeta de skill de Apothem está en su sitio con un `SKILL.md`, sea cual
-   sea la instalación que la escribió, y ninguna carpeta de skill con un nombre
-   de Apothem pertenece a algo que Apothem no escribió. Una comprobación fallida
-   nombra las carpetas que faltan o son ajenas.
-4. La rutina de verificación específica del adaptador informa de éxito.
-
-## Actualización
-
-```bash
-apothem update --harness zed --project /path/to/project
-```
-
-Vuelve a derivar el archivo `.rules` del proyecto a partir del estado actual del
-perfil compartido.
-
-La actualización también reescribe cualquier carpeta de skill cuyos archivos
-difieran de los actuales. Si instalaste con una versión anterior que no escribía
-skills, la actualización las añade.
-
-## Desinstalación
-
-```bash
-apothem uninstall --harness zed --project /path/to/project
-```
-
-Elimina el bloque gestionado de Apothem del archivo de configuración nativa `.rules` y conserva tu propio texto. El archivo solo se borra cuando no queda nada más en él. Antes del cambio, se guarda una copia con marca de tiempo del archivo en `~/.apothem/backups/`; no queda ningún archivo de copia de seguridad en el proyecto. El YAML del perfil compartido y el motor de Apothem no se ven afectados.
-
-La desinstalación también elimina las carpetas de skills que escribió en
-`~/.agents/skills/` y las reglas y plantillas de `~/.config/apothem/`, pero solo
-cuando ninguna otra instalación de Apothem las sigue usando. Otro proyecto, u
-otra herramienta que comparte la carpeta, puede hacerlo. En ese caso la
-desinstalación conserva las carpetas, imprime qué instalación las usa, y la
-última desinstalación las elimina. Los archivos que añadiste a esas carpetas se
-quedan, y una carpeta que queda vacía se elimina. Cada carpeta se respalda bajo
-`~/.apothem/backups/` antes de eliminarse.
-
-## Puerta de conformidad
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Ejecútalo desde la carpeta de tu proyecto. En Windows, usa `python` en lugar de
-`python3` y la ruta completa, ya que Windows PowerShell y cmd no expanden `~`:
-`$HOME\.apothem\src\apothem\conformity\gate.py` en PowerShell, o
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` en cmd. La ruta es
-donde el instalador coloca el motor, y `-E -s` mantiene tu `PYTHONPATH` y tus
-site-packages de usuario fuera de la puerta;
-[Puerta de conformidad](/docs/conformity-gate) explica ambas cosas y las demás
-instalaciones.
-
-## Solución de problemas
-
-| Síntoma | Solución |
-|---------|-----|
-| No se encuentra el archivo de configuración | Vuelve a ejecutar `apothem install --harness zed --project /path/to/project` |
-| La verificación falló | Ejecuta `apothem update --harness zed --project /path/to/project` y luego verifica de nuevo |
-| `apothem verify` nombra una carpeta de skill que falta | Ejecuta `apothem install --harness zed --project /path/to/project`; restaura la carpeta |
-| Una instalación o actualización advierte que omitió una carpeta de skill | Ya existe en la carpeta de skills una carpeta con el nombre de una skill de Apothem y Apothem no la escribió. Cámbiale el nombre o muévela y luego ejecuta `apothem update` |
-| Una instalación se detiene antes de cambiar el proyecto | Falló una escritura en tu directorio personal. Lee el error, corrige la carpeta que nombra (un enlace que sale de tu directorio personal, un archivo donde debería haber una carpeta o una carpeta de solo lectura) e instala de nuevo |
-| Contenido de configuración inesperado | Revisa `~/.config/apothem/profile.yaml` o `--profile PATH` y luego vuelve a ejecutar `apothem update --harness zed --project /path/to/project` |
-
-## Opciones de configuración
-
-| Indicador | Predeterminado | Descripción |
-|------|---------|-------------|
-| `--dry-run` | `false` | Previsualiza la instalación sin escribir archivos. |
-
-## Véase también
-
-- [Todos los entornos](/docs/harnesses) — el catálogo completo de herramientas compatibles
-- [Guía de instalación](/docs/install) — instala Apothem en este entorno
-- [Referencia de `apothem harnesses`](/docs/cli-reference/harnesses) — lista e inspecciona adaptadores desde la CLI
+Igual en todas las herramientas: [comprobar, actualizar y desinstalar](/docs/harnesses#check-update-and-uninstall),
+[control de conformidad](/docs/harnesses#conformity-gate) y
+[problemas comunes](/docs/harnesses#common-problems).

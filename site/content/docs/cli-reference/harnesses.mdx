@@ -2,54 +2,100 @@
 title: "harnesses"
 description: "CLI reference for the apothem harnesses command group."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-List and inspect registered harness adapters.
-
-`harnesses` is a command group with two subcommands: `list` and `show`.
+List the harnesses Apothem supports, check which of their tools are on this
+machine, or show the details of one.
 
 ## Synopsis
 
 ```
 apothem harnesses list [--quiet|-q] [--verbose|-v]
                        [--format plain|json] [--json] [--no-color]
+apothem harnesses detect [--harness NAME|all]
+                       [--quiet|-q] [--verbose|-v]
+                       [--format plain|json] [--json] [--no-color]
 apothem harnesses show NAME
                        [--quiet|-q] [--verbose|-v]
                        [--format plain|json] [--json] [--no-color]
+```
+
+The harness names are:
+
+```text
+antigravity
+claude-code
+cline
+codebuddy
+codex
+deepseek-harness
+gemini-cli
+github-copilot
+glm
+grok-build
+hermes
+kimi-code
+kiro
+muse-code
+open-claw
+opencode
+qwen-code
+trae
+windsurf
+zed
 ```
 
 ## Subcommands
 
 ### `harnesses list`
 
-List all registered harness adapters.
+List every harness, whether Apothem is installed for it, whether its tool is on
+this machine, and where Apothem writes. A line below the table names each legacy
+adapter, the vendor's status, and the adapter to pick instead.
 
-Each JSON row carries `lifecycle`, `active` or `legacy`. Below the table, the
-plain output adds one line per legacy adapter with the vendor's status and the
-adapter new users should pick instead.
+In JSON, each entry has `name`, `installed`, `output_path`, `lifecycle` (`active`
+or `legacy`), `tool_present` and `tool_signal`: `executable`, `app`,
+`config-home`, `not-applicable`, or `null` when the tool was not found.
 
-| Option | Description |
-|---|---|
-| `--quiet`, `-q` | Suppress informational output; only errors are emitted. |
-| `--verbose`, `-v` | Accepted for consistency with other commands; this command prints no extra output. |
-| `--format plain\|json` | Output format (default: `plain`). |
-| `--json` | Shorthand for `--format json`. |
-| `--no-color` | Disable ANSI color codes in output. |
-| `-h`, `--help` | Show help and exit. |
+### `harnesses detect`
+
+Check whether each harness's tool is on this machine, as
+[`install`](/docs/cli-reference/install#tool-detection) does: its command on
+`PATH`, then its configuration folder or file. It starts no program and writes
+nothing. The plain output prints one line per harness:
+
+```text
+✓ kiro: found (kiro-cli on PATH (…))
+✗ kiro: Kiro not found (looked for kiro-cli on PATH; ~/.kiro)
+```
+
+It exits `0` when the named tool is found (with `all`, when any is), and `1` when
+not, so a script can run it before `install`. An unknown name exits `64`. Two cases
+differ:
+
+- GLM has no tool to detect. Named, it counts as found; with `all` it does not
+  count.
+- With `APOTHEM_INCLUDE_ABSENT` set to `1`, `true`, `yes` or `on`, it exits `0`
+  whatever it finds, because `install` then skips nothing.
+
+In JSON, each entry has `name`, `display_name`, `present`, `signal`, `detail`,
+`looked_for` (every place it looked) and `fallback_only` (`true` when only the
+configuration folder was found for a tool with no documented command).
 
 ### `harnesses show NAME`
 
-Show details for a specific harness adapter. `NAME` is the kebab-case harness
-identifier; run `apothem harnesses list` to see the available identifiers.
-The JSON output carries `lifecycle` and `successor` (the adapter to pick
-instead, or `null`); the plain output adds a Status line for a legacy
-adapter.
+Show one harness's name, scope (your home directory or a project), whether
+Apothem is installed for it, and where Apothem writes. A legacy adapter also gets
+a Status line. In JSON, `lifecycle` is `active` or `legacy`, and `successor` is
+the adapter to pick instead, or `null`.
+
+## Options
 
 | Option | Description |
 |---|---|
-| `NAME` | Harness adapter to inspect (required positional argument). |
-| `--quiet`, `-q` | Suppress informational output; only errors are emitted. |
-| `--verbose`, `-v` | Accepted for consistency with other commands; this command prints no extra output. |
+| `NAME` | Harness to show (`show` only; required). |
+| `--harness NAME` | Harness to check, or `all` (`detect` only; default: `all`). |
+| `--quiet`, `-q` | Print only errors. |
+| `--verbose`, `-v` | Accepted for consistency; prints nothing extra. |
 | `--format plain\|json` | Output format (default: `plain`). |
 | `--json` | Shorthand for `--format json`. |
 | `--no-color` | Disable ANSI color codes in output. |
@@ -59,43 +105,20 @@ adapter.
 
 ```bash
 apothem harnesses list
-apothem harnesses list --json
+apothem harnesses detect --harness claude-code --json
 apothem harnesses show claude-code
-apothem harnesses show claude-code --json
-```
-
-The registered harness IDs are:
-
-```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
 ```
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| 0 | Success |
-| 1 | Harness not found (`harnesses show` with an unknown `NAME`), or every adapter failed to load or report (`harnesses list`) |
-| 2 | At least one adapter listed, but at least one failed to report (`harnesses list`) |
-| 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
+| 0 | Success. |
+| 1 | Unknown `NAME` (`show`), the tool was not found (`detect`), or no adapter could report (`list`). |
+| 2 | Some adapters were listed and at least one failed to report (`list`). |
+| 64 | Unknown `--harness` name (`detect`, code `harness.unknown` under `--json`). Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 
 ## See also
 
-- [apothem doctor](/docs/cli-reference/doctor) — run system-wide install diagnostics
-- [apothem verify](/docs/cli-reference/verify) — verify a harness adapter installation
+- [Harness adapters](/docs/harnesses): a page for each harness
+- [apothem status](/docs/cli-reference/status): what is installed, and whether it matches your profile

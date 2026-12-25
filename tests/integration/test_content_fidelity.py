@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Per-adapter profile-section DEPTH-fidelity wall.
 
 A complement to the full-cohort two-profile DISTINCTNESS regression in

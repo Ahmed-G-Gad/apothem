@@ -2,301 +2,35 @@
 title: "Registri harness"
 description: "Referensi registri teknis untuk adapter harness bawaan Apothem."
 machineTranslated: true
-sourceHash: "ffc4cc189577325d"
+sourceHash: "dad991f106e4c181"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Registri harness adalah inventaris adapter yang menjadi sumber kebenaran, yang
-digunakan oleh CLI, dokumentasi, pengujian fixture, dan validasi pin konvensi.
-Sumber runtime-nya adalah `src/apothem/lib/harness_registry.py`; setiap baris di
-bawah dapat dilacak ke registri itu, ke `capabilities.yml` per adapter, dan ke
-`STANDARD-CONVENTION-PIN.md` milik setiap adapter.
+Dua puluh harness tempat Apothem memasang: dari mana masing-masing mendapat berkasnya, apa yang terjadi
+pada setiap jenis konten, folder mana yang dibaca beberapa alat, dan bagaimana nama perintah
+berbeda. Setiap harness juga punya [halamannya sendiri](/docs/harnesses).
 
-## Matriks registri
+## Dari mana setiap harness mendapat berkasnya
 
-| Harness | Nama instal | Cakupan | Format | Target | MCP | Pin konvensi |
-| --- | --- | --- | --- | --- | --- | --- |
-| Antigravity | `antigravity` | user | markdown | `~/.gemini/GEMINI.md`; `~/.gemini/config/plugins/apothem/` | discovery-pending | `src/apothem/harnesses/antigravity/STANDARD-CONVENTION-PIN.md` |
-| Claude Code | `claude-code` | user | json | `~/.claude/settings.json`; `~/.claude/CLAUDE.md`; `agents`, `rules`, `skills`, `statuslines`, `output-styles` native; `~/.claude/.apothem/support/` | discovery-pending | `src/apothem/harnesses/claude_code/STANDARD-CONVENTION-PIN.md` |
-| CodeBuddy | `codebuddy` | project | markdown | `<project>/.codebuddy/rules/apothem-rules.md`; `<project>/.codebuddy/agents/`; `<project>/.codebuddy/settings.local.json`; `<project>/.apothem/support/hooks/`; `~/.codebuddy/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/codebuddy/STANDARD-CONVENTION-PIN.md` |
-| Codex | `codex` | user | markdown | `~/.codex/AGENTS.md`; `hooks.json`; `hooks/`; `agents/*.toml`; `~/.agents/skills/`; `~/.config/apothem/` | discovery-pending | `src/apothem/harnesses/codex/STANDARD-CONVENTION-PIN.md` |
-| Cursor | `cursor` | project | mdc | `<project>/.cursor/rules/apothem-rules.mdc`; `<project>/.cursor/agents/`; `<project>/.cursor/hooks.json`; `<project>/.apothem/support/cursor/hooks/`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/cursor/STANDARD-CONVENTION-PIN.md` |
-| Gemini CLI (lama; pengguna baru memilih Antigravity) | `gemini-cli` | project | markdown | `<project>/GEMINI.md`; `<project>/.gemini/{commands,skills,agents}/`; `<project>/.gemini/.apothem/support/` | discovery-pending | `src/apothem/harnesses/gemini_cli/STANDARD-CONVENTION-PIN.md` |
-| GitHub Copilot | `github-copilot` | project | markdown | `<project>/.github/copilot-instructions.md`; `<project>/.github/agents/`; `<project>/.github/hooks/apothem.json`; `<project>/.apothem/support/github-copilot/hooks/`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | unsupported | `src/apothem/harnesses/github_copilot/STANDARD-CONVENTION-PIN.md` |
-| GLM (Z.ai) | `glm` | project | toml | `<project>/.apothem/providers/glm.toml` | unsupported | `src/apothem/harnesses/glm/STANDARD-CONVENTION-PIN.md` |
-| Hermes | `hermes` | user | yaml | `~/.hermes/config.yaml`; `~/.hermes/.apothem/support/` | native | `src/apothem/harnesses/hermes/STANDARD-CONVENTION-PIN.md` |
-| Kimi Code | `kimi-code` | project | markdown | `<project>/AGENTS.md`; `<project>/.kimi-code/skills/`; `<project>/.kimi-code/agents/`; `<project>/.kimi-code/.apothem/support/` | discovery-pending | `src/apothem/harnesses/kimi_code/STANDARD-CONVENTION-PIN.md` |
-| Kiro | `kiro` | project | markdown | `<project>/.kiro/steering/apothem-rules.md`; `<project>/.kiro/agents/`; `<project>/.kiro/hooks/apothem.json`; `<project>/.apothem/support/kiro/hooks/`; `~/.kiro/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/kiro/STANDARD-CONVENTION-PIN.md` |
-| Open-Claw | `open-claw` | user | json | `~/.openclaw/openclaw.json`; `~/.openclaw/.apothem/support/`; `<workspace>/apothem/AGENTS.md` (dimuat oleh hook `bootstrap-extra-files`; tidak ada dalam daftar target registri, sehingga tabel yang dihasilkan di bawah tidak mencantumkannya) | unsupported | `src/apothem/harnesses/open_claw/STANDARD-CONVENTION-PIN.md` |
-| OpenCode | `opencode` | user | json | `~/.config/opencode/opencode.json`; `commands`, `skills`, `agents` native; `~/.config/opencode/.apothem/support/` | native | `src/apothem/harnesses/opencode/STANDARD-CONVENTION-PIN.md` |
-| Qwen Code | `qwen-code` | user | json | `~/.qwen/settings.json`; `~/.qwen/QWEN.md`; `commands`, `skills`, `agents` native; `~/.qwen/.apothem/support/` | native | `src/apothem/harnesses/qwen_code/STANDARD-CONVENTION-PIN.md` |
-| Trae | `trae` | project | markdown | `<project>/.trae/rules/apothem-rules.md`; `<project>/.trae/agents/`; `~/.trae/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/trae/STANDARD-CONVENTION-PIN.md` |
-| Windsurf | `windsurf` | project | markdown | `<project>/.devin/rules/apothem-rules.md`; `<project>/.devin/agents/`; `<project>/.devin/config.local.json`; `<project>/.apothem/support/windsurf/hooks/`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/windsurf/STANDARD-CONVENTION-PIN.md` |
-| Zed | `zed` | project | markdown | `<project>/.rules`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/zed/STANDARD-CONVENTION-PIN.md` |
-
-## Dukungan kohor muatan
-
-Nilai status adalah `native`, `converted`, `support-tree`,
-`profile-projected`, `unsupported`, `not-applicable`, dan
-`discovery-pending`.
-
-Kohor `converted` ditulis ulang ke dalam format milik harness itu sendiri, dan
-sebagian field sumber tidak memiliki tempat di dalamnya. Untuk setiap kohor
-command, agen, atau aturan yang dikonversi, `capabilities.yml` milik adapter
-membawa map `conversion_losses` yang menyatakan apa yang terjadi pada setiap
-field frontmatter sumber:
-
-| Nilai | Arti |
-| --- | --- |
-| `native:<field>` | Harness membacanya di bawah field tersebut. |
-| `sidecar:<path>` | Field ditulis ke berkas terpisah di samping berkas hasil konversi, misalnya `agents/openai.yaml` milik Codex. |
-| `filename` | Field dibawa oleh nama berkas atau folder. |
-| `inlined` | Field dipindahkan ke dalam teks prompt atau isi. |
-| `ignored` | Field tetap ada di berkas, tetapi harness tidak membacanya. |
-| `dropped` | Field dihilangkan. |
-
-Sebuah pengujian merender setiap berkas hasil konversi dan memeriksa map
-tersebut terhadap keluarannya.
-
-| Harness | Payload native atau yang dikonversi | Payload pohon pendukung | Peringatan tidak didukung atau tertunda |
-| --- | --- | --- | --- |
-| Antigravity | command, agen, dan aturan yang dikonversi; skill, dispatch sub-agen, templat prompt sistem native | hook, templat | statusline, output style; penemuan MCP dan memori tertunda |
-| Claude Code | command yang dikonversi; skill, hook, agen, aturan, statusline, output style, dispatch sub-agen native | templat | `CLAUDE.md` tetap milik operator kecuali satu blok Apothem; tidak ada templat prompt sistem yang ditulis adapter; penemuan MCP tertunda |
-| CodeBuddy | command dan agen yang dikonversi; skill, hook, aturan, dispatch sub-agen, templat prompt sistem native | templat | statusline, output style; penemuan MCP tertunda |
-| Codex | command dan agen yang dikonversi; skill, hook, dispatch sub-agen, templat prompt sistem native | aturan, templat | statusline, output style; penemuan MCP tertunda karena Apothem tidak menimpa `config.toml` |
-| Cursor | command dan agen yang dikonversi; skill, hook, aturan, dispatch sub-agen, templat prompt sistem native | templat | statusline, output style, memori; penemuan MCP tertunda |
-| Gemini CLI | command dan agen yang dikonversi; skill, dispatch sub-agen, templat prompt sistem, memori native | hook, aturan, templat | statusline, output style; penemuan MCP tertunda |
-| GitHub Copilot | command dan agen yang dikonversi; skill, hook, aturan, dispatch sub-agen, templat prompt sistem native | templat | statusline, output style, MCP, memori |
-| GLM (Z.ai) | tidak ada | tidak ada | command, skill, hook, agen, aturan, templat, statusline, output style, MCP, dispatch sub-agen, pembatasan tool, templat prompt sistem, memori — GLM adalah backend model tanpa permukaan konfigurasi native |
-| Hermes | command yang dikonversi; templat prompt sistem, MCP, dispatch sub-agen native | skill, hook, agen, aturan, templat | statusline, output style |
-| Kimi Code | command dan agen yang dikonversi; skill, dispatch sub-agen, templat prompt sistem, memori native | hook, aturan, templat | statusline, output style; penemuan MCP dan pembatasan tool tertunda |
-| Kiro | command dan agen yang dikonversi; skill, hook, aturan, dispatch sub-agen, templat prompt sistem native | templat | statusline, output style; penemuan MCP tertunda |
-| Open-Claw | command yang dikonversi; templat prompt sistem, dispatch sub-agen native | skill, hook, agen, aturan, templat | statusline, output style, MCP |
-| OpenCode | command dan agen yang dikonversi; skill, MCP, dispatch sub-agen, templat prompt sistem native | hook, aturan, templat | statusline, output style |
-| Qwen Code | command dan agen yang dikonversi; skill, hook, MCP, dispatch sub-agen, templat prompt sistem native | aturan, templat | statusline, output style |
-| Trae | command dan agen yang dikonversi; skill, aturan, dispatch sub-agen, templat prompt sistem native | templat | hook, statusline, output style, memori; penemuan MCP tertunda |
-| Windsurf | command dan agen yang dikonversi; skill, hook, aturan, dispatch sub-agen, templat prompt sistem native | templat | statusline, output style, memori; penemuan MCP tertunda |
-| Zed | command yang dikonversi; skill, aturan, templat prompt sistem native | templat | hook, agen, statusline, output style, dispatch sub-agen, memori; penemuan MCP tertunda |
-
-Tabel ini menghilangkan sel yang ditandai registri sebagai `not-applicable`:
-pembatasan tool di setiap harness kecuali `Kimi Code` (`discovery-pending`) dan
-`GLM (Z.ai)` (`unsupported`), dan memori di `Claude Code`, `CodeBuddy`, `Codex`,
-`Hermes`, `Kiro`, `Open-Claw`, `OpenCode`, dan `Qwen Code`.
-
-## Root bersama
-
-Sebagian target pemasangan dimuat oleh harness selain harness yang menulisnya.
-Registri mencatat setiap jalur semacam itu di `SHARED_ROOTS` dengan satu pemilik
-terdaftar (adapter yang didokumentasikan vendor untuk jalur tersebut), para
-co-installer yang menulis berkas yang sama ke jalur itu, dan para pembaca yang
-dokumentasi vendornya memuat jalur itu secara bawaan, beserta halaman vendor
-yang memperlihatkannya dan tanggal halaman tersebut diambil.
-
-Jalur dengan co-installer adalah folder tingkat pengguna di direktori home yang
-ditulis oleh beberapa pemasangan dengan byte yang sama. Mesin yang hanya
-memasang `Cursor` tidak memiliki `Codex` untuk menulis `~/.agents/skills/`,
-sehingga setiap pemasangan yang menyebut folder itu menulisnya, dan ledger
-pemasangan menghitung pemasangan yang menggunakannya. Pemilik tercatat adalah
-pemilik terdaftar selama ia menggunakan folder itu, dan jika tidak, pemasangan
-tertua yang menggunakannya; tidak ada yang berpindah ketika pemilik terdaftar
-dicopot. Pencopotan menghapus folder itu hanya ketika tidak ada pemasangan lain
-yang masih menggunakannya (lihat [`uninstall`](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory)).
-Memasang pembaca tidak menempatkan berkas apa pun di folder itu; memasang
-pemilik atau co-installer menempatkan konten Apothem di hadapan setiap pembaca.
-
-| Jalur | Pemilik | Co-installer | Pembaca |
-| --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
-| `~/.config/apothem/rules/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | tidak ada |
-| `~/.config/apothem/templates/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | tidak ada |
-| `~/.claude/skills/` | Claude Code | tidak ada | Cursor, OpenCode |
-| `~/.claude/agents/` | Claude Code | tidak ada | Cursor |
-| `~/.kiro/skills/` | Kiro | tidak ada | Windsurf |
-| `~/.claude/CLAUDE.md` | Claude Code | tidak ada | OpenCode, Windsurf |
-| `<project>/AGENTS.md` | Kimi Code | tidak ada | Antigravity, Claude Code, CodeBuddy, Codex, Cursor, GitHub Copilot, Hermes, Kiro, OpenCode, Windsurf, Zed |
-| `<project>/GEMINI.md` | Gemini CLI | tidak ada | Antigravity, GitHub Copilot, Zed |
-| `~/.gemini/GEMINI.md` | Antigravity | tidak ada | Gemini CLI |
-| `<project>/.github/copilot-instructions.md` | GitHub Copilot | tidak ada | Zed |
-| `<project>/.cursor/rules/apothem-rules.mdc` | Cursor | tidak ada | Hermes, Windsurf |
-
-`~/.config/apothem/rules/` dan `~/.config/apothem/templates/` memuat berkas yang
-dikutip oleh skill dan berkas instruksi milik Apothem sendiri. Tidak ada tool
-lain yang memuatnya, sehingga keduanya tidak memiliki pembaca dan halaman
-vendor. `CodeBuddy` dan `Trae` juga menulis folder skill milik mereka sendiri (`~/.codebuddy/skills/` dan `~/.trae/skills/`); hanya tool tersebut yang memuatnya, sehingga folder itu bukan root bersama. `Kiro` juga menulis foldernya sendiri, `~/.kiro/skills/`, dan `Windsurf` mengimpornya, sehingga folder itu adalah root bersama. `~/.codex/agents/`, tempat pemasangan `Codex` menulis helper-nya, bukan root bersama: tidak ada tool lain yang didukung yang mendokumentasikan pemuatannya.
-
-Sebuah pembaca dicantumkan hanya jika dokumentasi vendornya memperlihatkan
-pemuatan bawaan atas jalur persis tersebut. Ketika sebuah pembaca memuat suatu
-jalur hanya dalam kasus tertentu, registri mencatat syaratnya, dan catatan
-pemasangan mengulanginya. `Open-Claw` mengindeks
-`~/.agents/skills/` hanya di bawah direktori status bawaannya (ia melewati
-folder itu ketika `OPENCLAW_STATE_DIR` menunjuk ke tempat lain). `Antigravity` memuat `~/.agents/skills/` pada rilis alat baris perintah dan aplikasi desktopnya sejak akhir November 2026; rilis sebelumnya tidak. `Windsurf` memuat `~/.kiro/skills/` selama pengaturan `read_config_from.kiro` milik Devin aktif, yang merupakan bawaannya. `OpenCode`
-memuat `~/.claude/CLAUDE.md` hanya jika folder konfigurasinya (secara default
-`~/.config/opencode/`) tidak berisi `AGENTS.md`,
-dan melewatinya ketika `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` atau
-`OPENCODE_DISABLE_CLAUDE_CODE=1` ditetapkan. `OpenCode` 1 berperilaku demikian,
-begitu pula `OpenCode` 2 sejak pertengahan November 2026, yang membaca konfigurasi
-`~/.config/opencode/` yang sama; rilis `OpenCode` 2 sebelumnya tidak memuat
-`~/.claude/CLAUDE.md`. `Codex` mengambil yang pertama
-dari `AGENTS.override.md` dan `AGENTS.md` di setiap folder, sehingga ia memuat
-`<project>/AGENTS.md` hanya jika proyek tidak memiliki `AGENTS.override.md` di
-sebelahnya. `CodeBuddy` memakai `<project>/AGENTS.md` sebagai memori proyek
-hanya jika proyek tidak memiliki `CODEBUDDY.md`. `Claude Code` membaca
-`AGENTS.md` pada rilis yang disebutkan
-[halaman memorinya](https://code.claude.com/docs/en/memory#agents-md), dan
-catatan instalasi memberikan rilis pertamanya. Di bawah setelan bawaan
-**Project instructions**, ia memuat setiap `AGENTS.md` dan `.claude/AGENTS.md`
-di folder kerja dan folder-folder di atasnya ketika sesi dimulai, tetapi hanya
-jika tidak satu pun dari folder itu menyimpan `CLAUDE.md`, `.claude/CLAUDE.md`,
-atau `CLAUDE.local.md`. Ia memuat `AGENTS.md` dari folder di bawah folder kerja,
-seperti proyek yang dibuka dari folder induk, ketika alat Read-nya membuka
-berkas di sana dan folder itu juga tidak memiliki satu pun dari ketiga berkas
-tersebut. `~/.claude/CLAUDE.md` tidak dihitung, sehingga blok Apothem di sana
-tetap dimuat bersama `<project>/AGENTS.md`. Setelan `claude-md-and-agents-md`
-memuat kedua jenis berkas, sedangkan `claude-md` dan `managed-only` tidak
-memuat `AGENTS.md` apa pun. Beberapa sesi tidak membaca `AGENTS.md` di bawah
-setelan apa pun; halaman memori mencantumkannya. `Zed` hanya memuat berkas
-instruksi proyek pertama dalam daftarnya: `.rules`, `.cursorrules`,
-`.windsurfrules`, `.clinerules`, `.github/copilot-instructions.md`, `AGENT.md`,
-`AGENTS.md`, `CLAUDE.md`, lalu `GEMINI.md`. Karena itu ia memuat
-`<project>/.github/copilot-instructions.md`, `<project>/AGENTS.md`, dan
-`<project>/GEMINI.md` hanya jika proyek tidak memiliki satu pun berkas yang
-berada di depan berkas itu dalam daftar. Pemasangan `Zed` menulis
-`<project>/.rules`, berkas pertama dalam daftar, sehingga `Zed` tidak memuat satu
-pun dari ketiganya di proyek tempat ia dipasang.
-
-`Hermes` memuat satu jenis konteks proyek per sesi: jenis pertama yang memiliki
-berkas tidak kosong, dengan urutan `.hermes.md` atau `HERMES.md`, rantai
-`AGENTS.md` (di setiap folder, `AGENTS.override.md` yang tidak kosong
-menggantikan `AGENTS.md` di sebelahnya), `CLAUDE.md`, lalu aturan `Cursor`.
-Karena itu ia memuat `<project>/AGENTS.md` hanya jika proyek tidak memiliki
-`.hermes.md` atau `HERMES.md` dan tidak ada `AGENTS.override.md` di sebelahnya,
-serta `<project>/.cursor/rules/apothem-rules.mdc` hanya jika proyek tidak
-memiliki `.hermes.md`, `HERMES.md`, `AGENTS.override.md`, `AGENTS.md`, atau
-`CLAUDE.md`. `Hermes` mencari `.hermes.md` dan `HERMES.md` dari folder tempat ia
-dimulai hingga root git, dan membaca rantai `AGENTS.md` dari root git ke bawah,
-sehingga berkas semacam itu di folder di atas proyek juga dihitung. Berkas
-kosong tidak dihitung. `.hermes.md` yang kosong juga menyembunyikan `HERMES.md`
-di sebelahnya, sehingga `Hermes` berpindah ke rantai `AGENTS.md` meskipun
-`HERMES.md` itu berisi teks. Syarat-syarat ini berlaku untuk sesi yang dimulai
-di proyek. Sesi yang dimulai di folder di atas proyek tetap dapat memuat
-`<project>/AGENTS.md`, atau `AGENTS.override.md` yang tidak kosong di
-sebelahnya, saat sesi itu pertama kali mengerjakan sebuah berkas di proyek, apa
-pun `.hermes.md` atau `HERMES.md` yang dimiliki proyek. `Hermes` melewati hal ini
-di folder home dan di beberapa folder kontainer.
-
-Pemasangan `Cursor` juga menulis salinan helper miliknya sendiri
-di `<project>/.cursor/agents/`, yang oleh urutan prioritas vendor ditempatkan di
-atas folder yang diimpornya, sehingga di proyek yang terpasang salinan native
-itu menggantikan salinan dari `~/.claude/agents/`.
-
-`Windsurf` membaca berkas aturan tool lain melalui impor konfigurasi Devin, yang
-aktif secara bawaan, dan agen Local milik Devin Desktop menemukan berkasnya
-dengan cara yang sama seperti Devin CLI. Karena itu ia memuat blok
-`~/.claude/CLAUDE.md` yang ditulis oleh pemasangan `Claude Code`, dan berkas
-yang ditulis oleh pemasangan `Cursor`, yaitu
-`<project>/.cursor/rules/apothem-rules.mdc`, yang frontmatter
-`alwaysApply: true`-nya membuatnya tetap aktif di setiap sesi. Impor itu juga
-membaca `CLAUDE.md` proyek, yang tidak ditulis oleh pemasangan Apothem mana pun. Devin mengimpor folder skill `Kiro` dengan cara yang sama, sehingga ia memuat skill yang ditulis pemasangan `Kiro` ke `~/.kiro/skills/` di samping salinan di `~/.agents/skills/`. Devin tidak menggabungkan dua skill bernama sama dari folder yang berbeda: ia mencantumkan keduanya, dengan nama folder sebagai awalan (`/agents:<name>` dan `/kiro:<name>`). Mengatur `read_config_from.kiro` ke `false` di konfigurasi Devin menghentikan impor itu (lihat [halaman Windsurf](/docs/harnesses/windsurf)).
-
-`Antigravity` menamai skill dari plugin miliknya sendiri `<plugin>:<skill>`, sehingga tidak pernah bentrok dengan skill lain. Karena itu, di mesin yang memiliki pemasangan `Antigravity` dan pemasangan yang menulis `~/.agents/skills/`, `Antigravity` mencantumkan setiap skill Apothem dua kali, sekali sebagai `apothem:<skill>` dari plugin-nya dan sekali sebagai `<skill>` dari folder bersama, dengan teks yang sama. Apothem mempertahankan kedua salinan: rilis `Antigravity` yang lebih lama tidak membaca folder bersama, dan folder itu milik pemasangan lain.
-
-Sebagian tool sengaja tidak menjadi pembaca `~/.agents/skills/`: dokumentasi
-`CodeBuddy`, `Kiro`, dan `Trae` tidak menyatakan bahwa mereka
-memuatnya secara bawaan (`Trae` memuat folder proyek `.agents/skills/` hanya
-setelah sebuah pengaturan diaktifkan), itulah sebabnya `CodeBuddy`, `Kiro`, dan
-`Trae` mendapat folder skill milik mereka sendiri. Dokumentasi `Hermes`
-menyebutnya hanya sebagai contoh nilai untuk `skills.external_dirs`.
-`GitHub Copilot` bukan pembaca `~/.claude/agents/`: dokumentasi VS Code
-mencantumkan folder itu untuk agen Anthropic Claude, bukan untuk agen yang
-dijalankan `GitHub Copilot`.
-
-Blok Apothem yang ditulis pemilik ke dalam berkas instruksi bersama tidak
-menyebut satu tool tunggal pun sebagai pembacanya.
-`tests/unit/test_shared_roots.py` gagal ketika adapter yang menulis sebuah
-target registri tidak persis sama dengan pemiliknya dan para co-installer-nya,
-dan ketika sebuah target registri yang dinamai seperti
-berkas instruksi lintas tool (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`,
-`copilot-instructions.md`) tidak memiliki pemilik yang dideklarasikan, kecuali
-`~/.codex/AGENTS.md`, yang tidak didokumentasikan sebagai dimuat oleh harness
-terdaftar lain mana pun.
-
-## Hook validasi
-
-Registri tetap tersinkronisasi melalui pemeriksaan berikut:
-
-| Pemeriksaan | Tujuan |
-| --- | --- |
-| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | Memastikan setiap adapter memiliki pin konvensi yang berusia paling lama 90 hari, mengutip setidaknya satu URL vendor, dan tidak memiliki target penemuan yang lewat tenggat. Klaim yang diberi tanggal baca di pin, seperti `retrieved 2026-10-03`, paling lama 90 hari lebih tua dari tanggal snapshot pin. CI menjalankannya pada setiap pull request, setiap minggu, dan sebelum rilis. Pemeriksaan menghitung batas itu dari tanggal snapshot, bukan dari hari pemeriksaan berjalan, sehingga sebuah klaim bisa berusia hingga 180 hari sebelum pinnya gagal; saat memajukan tanggal snapshot, baca ulang juga klaim yang lebih lama. |
-| `python scripts/dev/check_vendor_urls.py` | Mengambil setiap URL vendor yang dikutip pin dan templat harness, dan gagal pada halaman yang dipindahkan atau mati, termasuk nama host yang tidak lagi ter-resolve atau sertifikat yang gagal verifikasi; timeout, koneksi yang ditolak atau di-reset, atau galat server 5xx dilaporkan sebagai tidak terjangkau dan tidak menggagalkannya. Nama host yang hanya ter-resolve ke alamat placeholder yang tidak mungkin dimiliki server mana pun (name server vendor dapat mengembalikan alamat semacam itu untuk wilayah tempat pemeriksaan dijalankan) tidak dikirimi permintaan: nama host itu dilaporkan sebagai tidak dapat dirutekan, tidak menggagalkan pemeriksaan, dan halamannya perlu diperiksa secara manual. Monitor konvensi mingguan menjalankannya, memberi peringatan tentang setiap host semacam itu pada setiap eksekusi, dan mencantumkan halamannya di issue yang dibuatnya. |
-| `python scripts/dev/check_vendor_releases.py` | Menanyakan versi terkini kepada setiap kanal rilis di `scripts/dev/vendor-release-channels.json`: dist-tag paket npm, rilis terbaru repositori GitHub (atau, untuk kanal dengan pola tag, rilis stabil terbaru dengan tag yang cocok di antara 100 rilis terbaru), atau proyek PyPI. Untuk alamat installer, ia menanyakan ke mana alamat itu dialihkan. Ia membandingkan jawabannya dengan apa yang terakhir ditinjau. Versi mayor baru, rilis yang melewati pemicu yang disebutkan berkas, alamat installer yang dialihkan ke tempat lain, atau paket, dist-tag, rilis, atau alamat yang tidak lagi ada menggagalkannya, begitu pula pola tag yang tidak cocok dengan rilis stabil mana pun di antara 100 rilis terbaru. Versi minor atau patch yang lebih baru dilaporkan dan tidak menggagalkannya, kecuali tingkat `watch` kanal menyebutkan tingkat itu. Registri yang tidak menjawab, atau yang jawabannya terputus di tengah jalan, dilaporkan sebagai tidak terjangkau dan juga tidak menggagalkannya. Setiap percobaan permintaan memiliki total 30 detik, dan setelah 20 menit pemeriksaan tidak lagi menanyai kanal lain, sehingga ia selalu menulis laporannya. Sebelum permintaan apa pun, ia memeriksa bahwa setiap folder harness memiliki entri dan bahwa frasa bukti setiap kanal ada di pin-nya, dan ia keluar dengan 1 jika ada yang tidak; laporan dan issue kemudian menyebutkan apa yang salah. Monitor konvensi mingguan menjalankannya dengan token hanya-baca, mencantumkan setiap kanal dalam ringkasan eksekusi, dan membuat issue ketika gagal. `--list` mencetak kanal tanpa menanyai registri mana pun. |
-| `python3 -E -s src/apothem/conformity/gate.py --all .` | Menjalankan pemeriksaan konformitas dokumentasi dan implementasi. |
-| `python -m pytest` | Menjalankan pengujian fixture registri dan pengujian kontrak adapter. |
-
-## Kanal rilis
-
-`scripts/dev/vendor-release-channels.json` memiliki satu entri untuk setiap
-folder harness. Harness yang dipantau mencantumkan kanal rilisnya. Setiap kanal
-mencatat versi yang terakhir ditinjau, beserta tanggalnya. Itu adalah versi
-yang disebutkan pin-nya atau, jika pin tidak menyebutkan versi, versi yang
-disajikan registri saat kanal itu dicatat. Sebuah catatan juga dapat hanya
-menyimpan versi mayor. Setiap kanal mengutip frasa pin yang menyebutkannya.
-Angka pertama sebuah versi adalah versi mayornya, termasuk 0, sehingga lini 0.x
-yang berpindah dari 0.26 ke 0.27 melaporkan versi minor yang lebih baru dan
-tidak gagal. Kanal dengan versi kalender, seperti nomor tahun.bulan.rilis milik
-OpenClaw, melaporkan setiap rilis yang lebih baru tanpa gagal, dan tidak
-memakai tingkat `watch`. Codex, Gemini CLI, Hermes, Qwen Code, dan GLM berada
-pada lini 0.x, sehingga versi baru salah satunya dicantumkan dalam ringkasan
-eksekusi dan tidak membuat issue sampai mencapai 1.0, kecuali kanalnya
-menyetel tingkat `watch`.
-
-OpenCode memiliki empat kanal. `opencode-ai` membawa OpenCode 1, dan
-`@opencode/cli` membawa OpenCode 2. Rilis GitHub dari `anomalyco/opencode`
-menunjukkan lini mayor baru apa pun paket npm yang mengirimkannya. Kanal
-keempat menanyakan ke mana `opencode.ai/install` dialihkan. Pada 2026-11-03
-alamat itu dialihkan ke skrip installer OpenCode 1. Skrip itu memasang versi
-yang disebutkan dist-tag `latest` milik `opencode-ai` jika itu versi OpenCode 1,
-dan tidak pernah memasang OpenCode 2. Keputusan OpenCode tanggal 2026-11-03
-beralih ke penulisan format milik OpenCode 2 sendiri di tempat OpenCode 2
-berjalan ketika salah satu dari dua sinyal muncul: OpenCode 2 mengumumkan
-tanggal penghapusan terjemahannya atas format OpenCode 1, atau
-`opencode.ai/install` atau `opencode-ai` berpindah ke OpenCode 2. Pemeriksaan
-memantau sinyal kedua. Kanal `opencode-ai` dan kanal installer masing-masing
-membawa pemicu: pemeriksaan gagal ketika versi `latest` milik `opencode-ai`
-melewati versi mayor 1, atau ketika `opencode.ai/install` berhenti dialihkan ke
-skrip OpenCode 1. Perubahan di dalam skrip itu tidak mengubah pengalihan,
-sehingga pemeriksaan tidak melihatnya. Tidak ada registri yang menjawab sinyal
-pertama, sehingga sinyal itu tetap diperiksa secara manual, paling lambat
-2027-02-01 bersama tinjauan pin OpenCode berikutnya.
-
-Antigravity, Cursor, Kiro, Trae, dan Windsurf tidak dipantau. Masing-masing
-adalah aplikasi desktop, atau alat baris perintah yang dipasang dengan skrip,
-dan pin-nya tidak menyebutkan kanal rilis yang dapat ditanyai skrip tanpa
-kredensial. Berkas tersebut memberikan alasan untuk masing-masing.
-
-Setelah Anda memeriksa ulang sebuah pin terhadap rilis baru atau target
-pengalihan baru, perbarui kolom `reviewed`, `reviewed_on`, dan `reviewed_from`
-kanal tersebut. Pemicu pada kanal versi menggagalkan pemeriksaan setiap minggu
-sampai Anda menghapus atau mengubahnya. Pemicu pada alamat installer berhenti
-setelah `reviewed` mencatat target baru, jadi catat target itu hanya setelah
-tindakan pemicu selesai.
-
-## Referensi Adapter Harness yang Dihasilkan
+Nama dalam kurung adalah nama yang Anda berikan ke `--harness`.
 
 {/* apothem:generated-reference:start */}
 
 | Harness | Scope | Format | Target paths |
 | --- | --- | --- | --- |
 | Antigravity (`antigravity`) | user | markdown | `~/.gemini/GEMINI.md`<br />`~/.gemini/config/plugins/apothem/` |
-| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/settings.json`<br />`~/.claude/{agents,rules,skills,output-styles}/` |
+| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/plugins/claude-code/apothem/`<br />`~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/rules/`<br />`~/.claude/settings.json` |
+| Cline (`cline`) | user | markdown | `~/.agents/skills/`<br />`~/.cline/rules/apothem-rules.md`<br />`~/.config/apothem/{rules,templates,agents}/` |
 | CodeBuddy (`codebuddy`) | project | markdown | `<project>/.apothem/support/hooks/`<br />`<project>/.codebuddy/agents/`<br />`<project>/.codebuddy/rules/apothem-rules.md`<br />`<project>/.codebuddy/settings.local.json`<br />`~/.codebuddy/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Codex (`codex`) | user | markdown | `~/.agents/skills/`<br />`~/.codex/AGENTS.md`<br />`~/.codex/agents/*.toml`<br />`~/.codex/hooks.json`<br />`~/.codex/hooks/`<br />`~/.config/apothem/{rules,templates}/` |
-| Cursor (`cursor`) | project | mdc | `<project>/.apothem/support/cursor/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
+| DeepSeek Harness (`deepseek-harness`) | user | markdown | `~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/`<br />`~/.dsh/.apothem/support/{agents,hooks}/`<br />`~/.dsh/AGENTS.md` |
 | Gemini CLI (`gemini-cli`)<br />Legacy: new users pick `antigravity` | project | markdown | `<project>/.gemini/.apothem/support/`<br />`<project>/.gemini/{commands,skills,agents}/`<br />`<project>/GEMINI.md` |
 | GitHub Copilot (`github-copilot`) | project | markdown | `<project>/.apothem/support/github-copilot/hooks/`<br />`<project>/.github/agents/`<br />`<project>/.github/copilot-instructions.md`<br />`<project>/.github/hooks/apothem.json`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | GLM (Z.ai) (`glm`) | project | toml | `<project>/.apothem/providers/glm.toml` |
-| Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml` |
+| Grok Build (`grok-build`) | project | mdc | `<project>/.apothem/support/grok-build/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`<project>/.grok/agents/`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
+| Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml`<br />`~/AppData/Local/hermes/.apothem/support/`<br />`~/AppData/Local/hermes/config.yaml` |
 | Kimi Code (`kimi-code`) | project | markdown | `<project>/.kimi-code/.apothem/support/`<br />`<project>/.kimi-code/agents/`<br />`<project>/.kimi-code/skills/`<br />`<project>/AGENTS.md` |
 | Kiro (`kiro`) | project | markdown | `<project>/.apothem/support/kiro/hooks/`<br />`<project>/.kiro/agents/`<br />`<project>/.kiro/hooks/apothem.json`<br />`<project>/.kiro/steering/apothem-rules.md`<br />`~/.config/apothem/{rules,templates}/`<br />`~/.kiro/skills/` |
+| Muse Code (`muse-code`) | project | markdown | `<project>/.agents/AGENTS.md`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Open-Claw (`open-claw`) | user | json | `~/.openclaw/.apothem/support/`<br />`~/.openclaw/openclaw.json` |
 | OpenCode (`opencode`) | user | json | `~/.config/opencode/.apothem/support/`<br />`~/.config/opencode/opencode.json`<br />`~/.config/opencode/{commands,skills,agents}/` |
 | Qwen Code (`qwen-code`) | user | json | `~/.qwen/.apothem/support/`<br />`~/.qwen/QWEN.md`<br />`~/.qwen/settings.json`<br />`~/.qwen/{commands,skills,agents}/` |
@@ -305,3 +39,227 @@ tindakan pemicu selesai.
 | Zed (`zed`) | project | markdown | `<project>/.rules`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 
 {/* apothem:generated-reference:end */}
+
+Juga ditulis, tetapi tidak ada dalam daftar itu: `<workspace>/apothem/AGENTS.md` milik Open-Claw,
+yang dimuat oleh hook `bootstrap-extra-files`-nya. `CLINE_DIR` memindahkan folder Cline, dan
+`DSH_HOME` memindahkan folder DeepSeek Harness. DeepSeek Harness masih berupa pratinjau pengembang.
+
+## Apa yang terjadi pada setiap jenis konten
+
+| Nilai | Arti |
+| --- | --- |
+| `native` | Harness membacanya dalam bentuk yang ditulis Apothem |
+| `converted` | Ditulis ulang ke format milik harness |
+| `support` | Dipasang sebagai berkas referensi yang disebut oleh berkas instruksi |
+| `no` | Tidak dipasang |
+| `pending` | Tidak ditulis oleh instalasi: harness punya tempatnya sendiri untuk itu, atau Apothem belum memutuskan cara mendukungnya |
+| `n/a` | Tidak berlaku |
+
+| Harness | Skill | Hook | Agen pembantu | Aturan | Server MCP | Memory |
+| --- | --- | --- | --- | --- | --- | --- |
+| Antigravity | native | support | converted | converted | pending | pending |
+| Claude Code | native | native | native | native | pending | n/a |
+| Cline | native | no | support | native | pending | no |
+| CodeBuddy | native | native | converted | native | pending | n/a |
+| Codex | native | native | converted | support | pending | n/a |
+| DeepSeek Harness | native | support | support | support | pending | n/a |
+| Gemini CLI | native | support | converted | support | pending | native |
+| GitHub Copilot | native | native | converted | native | no | no |
+| GLM (Z.ai) | no | no | no | no | no | no |
+| Grok Build | native | native | converted | native | pending | no |
+| Hermes | support | support | support | support | native | n/a |
+| Kimi Code | native | support | converted | support | pending | native |
+| Kiro | native | native | converted | native | pending | n/a |
+| Muse Code | native | no | no | native | pending | no |
+| Open-Claw | support | support | support | support | no | n/a |
+| OpenCode | native | support | converted | support | native | n/a |
+| Qwen Code | native | native | converted | support | native | n/a |
+| Trae | native | no | converted | native | pending | no |
+| Windsurf | native | native | converted | native | pending | no |
+| Zed | native | no | no | native | pending | no |
+
+- **Perintah** dikonversi di setiap harness, dan **templat** menjadi berkas pendukung,
+  kecuali pada GLM, backend model yang tidak menerima konten jenis ini.
+- **Baris status dan gaya keluaran** hanya masuk ke Claude Code.
+- **Memulai agen pembantu** berjalan dengan cara harness itu sendiri, kecuali di Muse Code, Zed, dan
+  GLM.
+- **Instruksi** ditulis untuk setiap harness kecuali GLM. Di Claude Code, `CLAUDE.md` adalah milik
+  Anda, dan Apothem menyimpan satu blok di dalamnya.
+- **Pembatasan alat** (batasan Apothem sendiri atas berkas secret, perintah yang merusak,
+  dan penulisan lewat jaringan) belum ditulis ke pengaturan izin Kimi Code
+  dan Muse Code.
+
+Nilai-nilai itu berasal dari
+[`harness_registry_data.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/lib/harness_registry_data.py),
+yang mengejanya `native`, `converted`, `support-tree`, `unsupported`,
+`discovery-pending`, dan `not-applicable`; yang ketujuh, `profile-projected`, tidak dipakai.
+
+### Apa yang hilang dalam konversi
+
+Kumpulan perintah, agen pembantu, atau aturan yang dikonversi memiliki peta `conversion_losses` di
+`capabilities.yml` milik adapter, dengan satu entri untuk setiap bidang frontmatter sumber. Sebuah
+pengujian merender setiap berkas hasil konversi dan membandingkannya dengan peta tersebut.
+
+| Nilai | Apa yang terjadi pada bidang |
+| --- | --- |
+| `native:<field>` | Harness membacanya dengan nama itu |
+| `sidecar:<path>` | Ditulis ke berkas di sebelah berkas hasil konversi, seperti `agents/openai.yaml` milik Codex |
+| `filename` | Dibawa oleh nama berkas atau folder |
+| `inlined` | Dipindahkan ke dalam teks |
+| `ignored` | Disimpan dalam berkas, tetapi harness tidak membacanya |
+| `dropped` | Tidak disertakan |
+
+## Root bersama
+
+Sebagian alat memuat berkas yang dipasang Apothem untuk alat lain. Memasang pemilik
+atau pemasang pendamping menaruh konten Apothem di hadapan setiap pembaca; memasang pembaca
+tidak menambahkan apa pun ke folder tersebut.
+
+| Path | Pemilik | Pemasang pendamping | Pembaca |
+| --- | --- | --- | --- |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | Tidak ada: skill dan berkas instruksi yang terpasang merujuk berkas-berkas ini |
+| `~/.kiro/skills/` | Kiro | Tidak ada | Windsurf |
+| `~/.claude/CLAUDE.md` | Claude Code | Tidak ada | Muse Code, OpenCode, Windsurf |
+| `~/.gemini/GEMINI.md` | Antigravity | Tidak ada | Gemini CLI |
+| `<project>/AGENTS.md` | Kimi Code | Tidak ada | Antigravity, Claude Code, Cline, CodeBuddy, Codex, DeepSeek Harness, GitHub Copilot, Grok Build, Hermes, Kiro, Muse Code, OpenCode, Qwen Code, Windsurf, Zed |
+| `<project>/.agents/AGENTS.md` | Muse Code | Tidak ada | Antigravity |
+| `<project>/GEMINI.md` | Gemini CLI | Tidak ada | Antigravity, GitHub Copilot, Zed |
+| `<project>/.github/copilot-instructions.md` | GitHub Copilot | Tidak ada | Zed |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Grok Build | Tidak ada | Hermes, Windsurf |
+
+Pemasang pendamping menulis berkas yang sama dengan pemilik, sehingga folder itu ada, yang mana pun
+yang Anda pasang. Pencopotan membuangnya hanya bila tidak ada instalasi lain yang memakainya
+([folder bersama](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory)).
+
+Sebuah pembaca dicantumkan bila dokumentasi vendornya menunjukkan bahwa ia memuat path tersebut secara
+bawaan. Halaman-halamannya dan tanggal dibacanya ada di `SHARED_ROOTS`, di
+`harness_registry_data.py`.
+
+### Kapan pembaca memuat path
+
+Pembaca yang tidak tercantum di sini selalu memuat path tersebut.
+
+| Path | Pembaca | Syarat |
+| --- | --- | --- |
+| `~/.agents/skills/` | Antigravity | Pada rilis CLI dan App sejak akhir November 2026 |
+| | Open-Claw | Tidak bila `OPENCLAW_STATE_DIR` menyebut direktori status lain |
+| | DeepSeek Harness | Tidak bila `DSH_AGENTS_HOME` menyebut folder lain |
+| `~/.kiro/skills/` | Windsurf | Selama `read_config_from.kiro` aktif, yang merupakan bawaan |
+| `~/.claude/CLAUDE.md` | OpenCode | Hanya bila folder konfigurasinya (secara bawaan `~/.config/opencode/`) tidak punya `AGENTS.md`, serta `OPENCODE_DISABLE_CLAUDE_CODE` maupun `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` tidak bernilai `1`. OpenCode 2: pada rilis sejak pertengahan November 2026 |
+| | Muse Code | Kecuali aturan pengguna Anda ada di folder konfigurasinya sendiri |
+| | Windsurf | Selama `read_config_from.claude` aktif, yang merupakan bawaan |
+| `<project>/AGENTS.md` | Claude Code | Pada rilis yang disebut [halaman memory](https://code.claude.com/docs/en/memory#agents-md)-nya; catatan instalasi menyebut rilis pertama. Pengaturan **Project instructions** miliknya yang menentukan. Bawaan: hanya bila tidak ada `CLAUDE.md`, `.claude/CLAUDE.md`, atau `CLAUDE.local.md` di proyek, folder kerja, atau folder di atasnya (`~/.claude/CLAUDE.md` tidak dihitung). `claude-md-and-agents-md`: selalu. `claude-md`, `managed-only`: tidak pernah. [Kasus lainnya](/docs/harnesses/claude-code) |
+| | CodeBuddy | Hanya bila proyek tidak punya `CODEBUDDY.md` |
+| | Codex | Hanya bila tidak ada `AGENTS.override.md` di sebelahnya |
+| | Hermes | Hanya bila proyek tidak punya `.hermes.md` atau `HERMES.md`, dan tidak ada `AGENTS.override.md` di sebelahnya. [Kasus lainnya](/docs/harnesses/hermes) |
+| | Muse Code | Hanya di ruang kerja yang Anda percayai. Dalam hal itu ia melewati `.agents/AGENTS.md`, berkas yang ditulis instalasinya sendiri |
+| | Qwen Code | Hanya bila `context.fileName` tidak diatur, atau menyebut berkas itu |
+| | Zed | Hanya bila tidak ada satu pun berkas yang lebih dulu dalam daftar Zed |
+| `<project>/GEMINI.md`, `<project>/.github/copilot-instructions.md` | Zed | Aturan yang sama |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Hermes | Hanya bila proyek tidak punya `.hermes.md`, `HERMES.md`, `AGENTS.override.md`, `AGENTS.md`, atau `CLAUDE.md` |
+| | Windsurf | Selama impor folder itu oleh Devin aktif, yang merupakan bawaan |
+
+Zed memuat yang pertama dari `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`,
+`.github/copilot-instructions.md`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, dan
+`GEMINI.md`. Instalasinya menulis `.rules`, sehingga di proyek itu Zed tidak memuat yang lain.
+
+### Skill yang terdaftar dua kali
+
+- **Windsurf dengan Kiro:** Devin mencantumkan setiap skill sebagai `/agents:<name>` dan
+  `/kiro:<name>`. [Halaman Windsurf](/docs/harnesses/windsurf) menunjukkan cara mematikan
+  impor Kiro.
+- **Antigravity dengan instalasi yang menulis `~/.agents/skills/`:** salinan milik
+  Antigravity ada di pluginnya. Dokumentasinya memberikan dua bentuk untuk nama skill plugin:
+  `apothem:<skill>`, yang mencantumkan setiap skill dua kali, dan `/<skill>`, yang memberi kedua
+  salinan satu nama tanpa menyebutkan mana yang berjalan. Teksnya sama pada keduanya.
+
+### Folder yang tidak dibagi
+
+- `~/.codebuddy/skills/`, `~/.trae/skills/`, dan `~/.codex/agents/`: hanya alat
+  pemiliknya yang memuatnya. CodeBuddy, Kiro, dan Trae mendapat folder skill sendiri
+  karena dokumentasinya tidak menyatakan bahwa mereka memuat `~/.agents/skills/` secara bawaan.
+  Trae memuat `.agents/skills/` sebuah proyek hanya setelah Anda menyalakan sebuah pengaturan.
+- `~/.config/apothem/agents/`: berkas referensi yang hanya ditulis oleh instalasi Cline.
+- `~/.claude/skills/` dan `~/.claude/agents/`: OpenCode membaca yang pertama dan Grok
+  Build keduanya, tetapi instalasi Claude Code tidak menulis keduanya.
+
+## Nama perintah pada setiap jalur instalasi
+
+Plugin atau ekstensi dan `apothem install` memberi sebuah alat nama perintah dan skill yang
+sama. Bila nama tidak berprefiks, tidak ada instalasi yang menulis nama yang dipakai alat itu sendiri, sebagaimana
+tercantum dalam dokumentasi alat tersebut. Alat yang membaca `~/.agents/skills/` juga tidak menyertakan
+nama milik satu sama lain. Dokumentasi Antigravity tidak menyebutkan mana yang menang, sehingga
+instalasinya juga tidak menyertakan nama semacam itu.
+
+| Alat | Instalasi plugin atau ekstensi | `apothem install` | Nama | Tidak disertakan |
+|------|-----------------------------|-------------------|-------|----------|
+| Antigravity | Tidak ada | Skill di folder plugin Apothem yang ditulisnya | `apothem:<name>` atau `/<name>` | `goal`, `plan` |
+| Claude Code | Plugin | Menulis dan mendaftarkan plugin yang sama | `/apothem:<name>` | Tidak ada |
+| Cline | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan`, `research` |
+| CodeBuddy | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan` |
+| Codex | Plugin dengan satu skill `apothem` | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan`, `research` |
+| DeepSeek Harness | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan`, `research` |
+| Gemini CLI | Ekstensi dengan satu perintah `/apothem` | Perintah dan skill | `/<name>` | `plan` |
+| GitHub Copilot | Ekstensi VS Code yang menjalankan `apothem install` | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan`, `research` |
+| GLM (Z.ai) | Tidak ada | Tanpa perintah atau skill | Tidak ada | Tidak ada |
+| Grok Build | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan`, `research` |
+| Hermes | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan` |
+| Kimi Code | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan` |
+| Kiro | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan` |
+| Muse Code | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan`, `research` |
+| Open-Claw | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal` |
+| OpenCode | Tidak ada | Perintah dan skill | `/<name>` | Tidak ada |
+| Qwen Code | Ekstensi dengan satu perintah `/apothem` | Perintah dan skill | `/<name>` | `goal`, `plan` |
+| Trae | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `plan` |
+| Windsurf | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan`, `research` |
+| Zed | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan`, `research` |
+
+- **Codex, Gemini CLI, dan Qwen Code:** plugin atau ekstensi hanya membawa satu
+  entri itu, yang menjalankan `apothem install` lewat `npx`, pada rilis yang Anda pasang.
+  `apothem install` sendiri tidak menulis entri tersebut; tanpa plugin, jalankan
+  `apothem` di terminal.
+- **Gemini CLI dan Qwen Code:** perintah milik Anda sendiri yang bernama `apothem` menang, dan
+  perintah milik ekstensi menjadi `/apothem.apothem`.
+- **Antigravity:** untuk melihat nama mana yang ditampilkan milik Anda, buka **Settings**, proyeknya,
+  lalu **Customizations**, atau jalankan `/skills` di CLI.
+
+## Pemeriksaan yang menjaga ini tetap mutakhir
+
+Untuk kontributor. Folder setiap adapter, `src/apothem/harnesses/<name>/`, memiliki
+`STANDARD-CONVENTION-PIN.md` yang mencatat halaman vendor yang diikutinya dan kapan halaman itu
+dibaca. Pemantau konvensi mingguan menjalankan ketiga pemeriksaan dan membuat issue
+bila ada yang gagal.
+
+| Pemeriksaan | Gagal pada | Melaporkan tanpa gagal |
+| --- | --- | --- |
+| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | Pin yang lebih tua dari 90 hari, tanpa URL vendor, dengan target penemuan yang terlewat tenggat, atau dengan klaim bertanggal yang lebih tua dari pin lebih dari 90 hari. Juga berjalan pada setiap pull request dan sebelum rilis | |
+| `python scripts/dev/check_vendor_urls.py` | Halaman rujukan yang pindah atau hilang, host yang tidak lagi ter-resolve, sertifikat yang bermasalah | Timeout, koneksi yang ditolak, kesalahan server, dan host yang hanya ter-resolve ke alamat placeholder, yang halamannya perlu diperiksa secara manual |
+| `python scripts/dev/check_vendor_releases.py` (`--list` mencetak kanalnya) | Exit 2: versi major baru, rilis yang melewati pemicu, redirect pemasang yang berubah, paket, tag, atau rilis yang hilang. Exit 1: catatan yang salah | Versi minor atau patch yang lebih baru, kecuali level `watch` kanal menyebutnya, dan registri yang tidak menjawab |
+
+Bila Anda memajukan tanggal sebuah pin, baca ulang juga klaimnya yang lebih lama: sebuah klaim bisa berumur sampai
+180 hari sebelum pin-nya gagal.
+
+### Kanal rilis
+
+`scripts/dev/vendor-release-channels.json` mencatat versi yang terakhir ditinjau untuk setiap
+harness, atau alasan harness itu tidak punya kanal yang bisa dikueri skrip: Antigravity, Grok Build, Kiro,
+Muse Code, Trae, dan Windsurf.
+
+- Angka pertama adalah versi major, termasuk 0, sehingga 0.26 ke 0.27 adalah perubahan
+  minor. Itu mencakup Codex, Gemini CLI, GLM, Hermes, dan Qwen Code. DeepSeek Harness
+  mengatur `watch: minor`, sehingga di sana perubahan itu gagal.
+- Open-Claw memakai versi kalender, sehingga setiap rilis dilaporkan dan tidak ada yang gagal.
+- Setelah Anda memeriksa ulang sebuah pin, perbarui `reviewed`, `reviewed_on`, dan `reviewed_from`.
+- Pemicu pada sebuah versi gagal setiap minggu sampai Anda membuang atau mengubahnya. Pemicu pada
+  alamat pemasang berhenti setelah `reviewed` berisi target baru, jadi catat itu hanya
+  setelah Anda menindaklanjutinya.
+
+OpenCode memiliki empat kanal, karena dua versi major-nya dirilis berdampingan.
+`opencode.ai/install` memasang OpenCode 2 kecuali Anda meminta versi 1.x, dan paket
+`opencode-ai` masih memasang OpenCode 1 (keduanya dibaca pada 2026-12-22). Apothem
+menulis format OpenCode 1 untuk keduanya: OpenCode 1 membacanya apa adanya, dan
+OpenCode 2 menerjemahkannya. Dua pemicu memantau perubahan: `opencode-ai` yang melewati
+versi major 1, dan `opencode.ai/install` yang melakukan redirect ke skrip lain. Perubahan
+di dalam skrip tersebut tidak terlihat. Dokumentasi OpenCode 2 tidak memberikan tanggal
+berakhirnya penerjemahan itu, sehingga perlu diperiksa secara manual, paling lambat 2027-03-22.

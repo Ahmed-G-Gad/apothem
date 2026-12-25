@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Regression guard: harness templates must ship in the built wheel.
 
-Each harness adapter that propagates a single rendered file (cursor,
+Each harness adapter that propagates a single rendered file (grok-build,
 gemini-cli, github-copilot, windsurf, codex, antigravity, claude-code)
 reads its source from ``harnesses/<name>/templates/``. If that directory
 is absent from ``[tool.setuptools.package-data]`` the template is excluded

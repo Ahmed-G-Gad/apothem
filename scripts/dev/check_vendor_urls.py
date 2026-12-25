@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
 
 """Check the vendor URLs cited by harness pins and templates.
 
@@ -139,7 +138,11 @@ def _is_placeholder(url: str) -> bool:
 
 
 def cited_files(harnesses_root: Path) -> list[Path]:
-    """Return the pin and template files under *harnesses_root*."""
+    """Return the pin and template files under *harnesses_root*.
+
+    Returns:
+        The files, harness by harness in name order.
+    """
     files: list[Path] = []
     for harness in sorted(harnesses_root.iterdir()):
         if not harness.is_dir() or harness.name.startswith(("_", ".")):
@@ -158,7 +161,11 @@ def cited_files(harnesses_root: Path) -> list[Path]:
 
 
 def collect_urls(files: Iterable[Path], root: Path) -> dict[str, list[str]]:
-    """Map each cited document URL to the files that cite it."""
+    """Map each cited document URL to the files that cite it.
+
+    Returns:
+        URL -> the citing files, sorted by URL. A file that cannot be read is skipped.
+    """
     cited: dict[str, list[str]] = {}
     for path in files:
         try:
@@ -199,6 +206,9 @@ def classify(url: str, result: FetchResult) -> str:
 
     One of ``ok``, ``moved``, ``dead``, ``blocked``, ``unreachable`` or
     ``unroutable``; the module docstring defines each.
+
+    Returns:
+        The outcome's name.
     """
     if result.unroutable:
         return "unroutable"
@@ -252,7 +262,11 @@ def _unroutable_addresses(host: str) -> list[str]:
 
 
 def fetch(url: str, *, attempts: int = 3, timeout: float = 30.0) -> FetchResult:
-    """GET *url*, following redirects, with retries on network errors."""
+    """GET *url*, following redirects, with retries on network errors.
+
+    Returns:
+        The final status and address, or the error of the last attempt.
+    """
     parts = urlsplit(url)
     if parts.scheme not in {"http", "https"}:
         return FetchResult(None, None, "not an http(s) URL")
@@ -290,7 +304,11 @@ def fetch(url: str, *, attempts: int = 3, timeout: float = 30.0) -> FetchResult:
 
 
 def check(cited: dict[str, list[str]], fetcher: Fetcher) -> list[UrlReport]:
-    """Fetch and classify every cited URL."""
+    """Fetch and classify every cited URL.
+
+    Returns:
+        One report per URL, in the order of *cited*.
+    """
     reports: list[UrlReport] = []
     for url, sources in cited.items():
         result = fetcher(url)
@@ -327,7 +345,16 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None, *, fetcher: Fetcher = fetch) -> int:
-    """CLI entry point."""
+    """CLI entry point.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+        fetcher: What sends the requests; a test passes its own.
+
+    Returns:
+        0 when no address moved or died, 2 when one did, 1 when the harness folder is
+        missing.
+    """
     args = _parse_args(argv)
     root: Path = args.harnesses_root
     if not root.is_dir():

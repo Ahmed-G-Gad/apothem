@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The Claude Code hooks stay fail-open, and the pin says why.
 
 Claude Code lets a hook set ``onFailure: "block"`` so that a hook which cannot

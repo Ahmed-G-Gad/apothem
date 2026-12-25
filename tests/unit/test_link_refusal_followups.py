@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Follow-ups to the link-leaving-home refusals.
 
 - ``install --clean`` writes the profile back only when the clean-slate step
@@ -676,4 +674,4 @@ def test_a_profile_write_refused_at_a_link_gives_one_fix(
     assert str(linked) in str(error["reason"])
     assert "To fix it" not in str(error["reason"])
     assert str(error["fix"]).startswith(f"Replace the link {linked} ")
-    assert "Choose a profile path" not in str(error["fix"])
+    assert "Check that you can write" not in str(error["fix"])

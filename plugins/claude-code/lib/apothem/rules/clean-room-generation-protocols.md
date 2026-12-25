@@ -5,8 +5,6 @@ pathFilter: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents
 alwaysApply: false
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: Clean-Room Generation Protocols (Companion Sub-Rule)
 
 ## Purpose
@@ -49,7 +47,7 @@ Carry the full executable protocols for clean-room generation that `rules/clean-
 
 **4.4 — Domain-Native Expression:** Code speaks the domain's language. Financial code uses financial terms. Network code uses network terms. Generic names (`data`, `handler`, `process`, `manager`) indicate domain understanding failure.
 
-**4.5 — Minimal Sufficiency:** Generate exactly what the specification requires — no speculative features, no defensive code against impossible states, no premature abstractions. The output reads as written by someone who understood the requirements perfectly and nothing else. Aesthetic demand (cognitive-identity Filter 5) governs *form*, not *scope*: elegance expresses the specification with conceptual clarity, it does not add features. Filters 2-4 operate at the design phase — producing structurally novel ways to satisfy the spec — not at generation. A novel approach to the same requirement is scope-compliant; an unrequested capability the approach suggests is scope-violating. Example: a novel internal data structure that self-documents the code is form; an unrequested caching layer is scope.
+**4.5 — Minimal Sufficiency:** Generate exactly what the specification requires — no speculative features, no defensive code against impossible states, no premature abstractions. The output reads as written by someone who understood the requirements perfectly and nothing else. The elegance step (cognitive-identity §2 step 5) governs *form*, not *scope*: elegance expresses the specification with conceptual clarity, it does not add features. Thinking steps 2–4 operate at the design phase — producing structurally novel ways to satisfy the spec — not at generation. A novel approach to the same requirement is scope-compliant; an unrequested capability the approach suggests is scope-violating. Example: a novel internal data structure that self-documents the code is form; an unrequested caching layer is scope.
 
 ### 5. Prose and Documentation
 
@@ -59,7 +57,7 @@ Carry the full executable protocols for clean-room generation that `rules/clean-
 
 **5.3 — Precision Over Politeness:** Exact words. "The function returns null when the key is missing" — not "The function may return null in certain cases." Hedge words weaken precision. Content-free qualifiers ("very", "quite", "somewhat") are noise.
 
-**5.4 — Active Construction:** Active voice, concrete subjects, specific verbs. "The scheduler assigns tasks to workers" — not "Tasks are assigned to workers by the scheduler." Passive voice removes the actor from the sentence; when the actor is removed, ambiguity about who performs the action cannot be diagnosed by the reader.
+**5.4 — Active Construction:** Active voice, concrete subjects, specific verbs. "The scheduler assigns tasks to workers" — not "Tasks are assigned to workers by the scheduler." Passive voice removes the actor from the sentence, so use it only where the reader does not need the actor or the venue expects it (`rules/code-craft-markdown.md` §4).
 
 **5.5 — Re-Writing Prose:** Extract information content (facts, relationships, procedures). Discard original expression entirely. Re-express from extracted content, optimized for target audience. The re-written version preserves 100% information content with zero stylistic inheritance.
 
@@ -97,7 +95,7 @@ flowchart TD
     Original --> Precise[§2.4 Contextual precision]
     Precise --> Complete[§2.5 Completeness gate]
     WriteUncovered --> Complete
-    Regression --> Done[Output ratified]
+    Regression --> Done[Output agreed]
     Reuse --> Done
     Complete --> Done
 ```
@@ -115,10 +113,10 @@ flowchart TD
 
 Path-filtered (the six glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/clean-room-generation.md`: the parent owns the Clean-Room Invariant (§1) and CM-4 four-outcome routing (§1.1) at the parent tier; this companion owns §2 Writing, §3 Re-Writing, §4 Code Generation, §5 Prose and Documentation, §6 Plan and Artifact Generation, the Decision Tree, and the Anti-Patterns.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● Every code, prose, plan, and artifact emission across the path-filter scope (the §2 Writing Protocol + §3 Re-Writing Protocol are the generation-method floor when in scope). ● Every refactor-class touch (§3 quality-elevation mandate gates the re-write). ● Every plan-suite emission (§6 fresh-derivation discipline). ◐ The Decision Tree's CM-4 four-outcome materialization.
-- **Satisfies →** ● CM-5 / CM-7 / CM-21 (rule-delegated mandates; this companion is the path-filtered protocol subset). ● its row in the `rules/README.md` family tables (companion sub-rule). ● `rules/clean-room-generation.md` pointer sections (the parent rule's anchors to this companion's full specification).
+- **Satisfies →** ● CM-5 / CM-7 / CM-21 (rule-delegated mandates; this companion is the path-filtered protocol subset). ● `rules/clean-room-generation.md` pointer sections (the parent rule's anchors to this companion's full specification).
 - **Established by ↑** ● `rules/clean-room-generation.md` (parent-rule anchors). ● CM-5 + CM-7 + CM-21 inline definitions. ● `rules/cognitive-identity.md`.
 - **Gated by ←** ● The path-filter — this rule demand-loads only on governed-core authoring-surface touches. ● `rules/clean-room-generation.md` baseline (parent rule's Clean-Room Invariant and CM-4 routing must be live for the companion to demand-load coherently).
-- **Cross-bound with ↔** ↔ `rules/clean-room-generation.md` (parent rule; pointer sections bind this companion). ↔ `rules/cognitive-identity.md` (Filter 5 aesthetic-demand ↔ §3.4 quality elevation; both implement CM-21's facets). ↔ `rules/operational-mandates.md` (CM-4 search-before-implement gates the Decision Tree's entry; CM-5/CM-7 inline definitions). ↔ `rules/planning-techniques.md` (third co-implementer of CM-21; planning-technique facet there, generation-methodology facet here).
+- **Cross-bound with ↔** ↔ `rules/clean-room-generation.md` (parent rule; pointer sections bind this companion). ↔ `rules/cognitive-identity.md` (§2 elegance step ↔ §3.4 quality elevation; both implement CM-21's facets). ↔ `rules/operational-mandates.md` (CM-4 search-before-implement gates the Decision Tree's entry; CM-5/CM-7 inline definitions). ↔ `rules/planning-techniques.md` (third co-implementer of CM-21; planning-technique facet there, generation-methodology facet here).

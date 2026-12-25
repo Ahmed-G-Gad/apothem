@@ -1,55 +1,50 @@
 ---
-title: "OpenSSF Scorecard 态势"
-description: "Apothem 的 OpenSSF Scorecard 目标，以及用于持续提升分数的证据表面。"
+title: "OpenSSF Scorecard 状况"
+description: "Apothem 的每项 OpenSSF Scorecard 检查以什么为依据、哪些检查按设计低于 10 分，以及分数何时刷新。"
 machineTranslated: true
-sourceHash: "9f1955ad5cb7c858"
+sourceHash: "9d714d918fb22bdf"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 以 OpenSSF Scorecard 的最高分为目标，同时让公开门面如实说明 Scorecard 能从一个新的单维护者仓库推断出什么、不能推断出什么。本文档逐项列出每项检查、支撑它的证据表面，以及使该态势保持最新的控制措施。
+Apothem 的目标是拿到现有证据所能支撑的最高 OpenSSF Scorecard 分数。实时分数见 [Scorecard 查看器](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem)。本页列出每项检查的依据；各项检查[具体衡量什么](https://github.com/ossf/scorecard/blob/main/docs/checks.md)，见 Scorecard 自己的清单。
 
-当前分数见 [Scorecard 查看器](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem)；徽章位于 [README 头部](https://github.com/ahmed-g-gad/apothem/blob/main/README.md)。
+## 每项检查的依据
 
-## 逐项检查证据矩阵
-
-| 检查 | 证据表面 | 说明 |
+| 检查项 | 依据 | 说明 |
 |---|---|---|
-| **Binary-Artifacts** | [binary-artifacts-sweep.md](/docs/security/binary-artifacts-sweep) | 源码中不跟踪任何可执行二进制文件；生成的分发归档保留在 `dist/` 中。 |
-| **Branch-Protection** | [branch-protection-ruleset.md](/docs/security/branch-protection-ruleset) | `main` 在公开发布推广之前即受保护；在新的发布提交落地之后，强制推送与删除均被阻止。 |
-| **CI-Tests** | [`.github/workflows/ci.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) | Pytest 矩阵、ruff、mypy、Trivy、文档构建以及打包冒烟检查。 |
-| **CII-Best-Practices** | [OpenSSF Best Practices 徽章](/docs/security/openssf-best-practices) | OpenSSF Best Practices 页面回答了全部 67 项 passing 级标准，并为每一项给出证据。项目已在 bestpractices.dev 注册为[项目 16427](https://www.bestpractices.dev/en/projects/16427)，自 2026-11-08 起持有 passing 徽章，本项检查据此计分。 |
-| **Code-Review** | 分支保护 + CODEOWNERS | 除仓库管理员外，所有人向 `main` 提交变更都须经拉取请求；在项目仅有一位维护者期间，分支保护要求 0 个批准评审（参见 [branch-protection-ruleset.md](/docs/security/branch-protection-ruleset)）；在存在经评审的 PR 之前，Scorecard 历史仍然有限。 |
-| **Contributors** | [AUTHORS](https://github.com/ahmed-g-gad/apothem/blob/main/AUTHORS) | 一个新的单人维护者项目无法凭空制造多机构的贡献历史；随着贡献者加入，此项会自然改善。 |
-| **Dangerous-Workflow** | 工作流审计 | 不使用 `pull_request_target`；Actions 按 SHA 固定，并以显式权限限定作用域。 |
-| **Dependency-Update-Tool** | [`.github/dependabot.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/dependabot.yml) | Dependabot 为 GitHub Actions 固定版本、网站、vsce 打包器锁文件、哈希锁定的 CI pip、pre-commit 钩子以及模糊测试构建镜像的摘要提出分组的每周更新，并为 channel-smoke 锁文件提出每月更新；Dependabot 安全更新覆盖每一个检测到的清单，但 `scripts/ci/` 中 CI 依赖与工具的完整锁定集合除外：当警报指出某个已锁定的包时，由 `scripts/dev/refresh_ci_locks.py` 重新生成这些集合。`.gitattributes` 将这一个文件保留在 GitHub 源码归档中，以该 action 默认的归档模式运行的扫描会读取这些归档；Scorecard 工作流以 git 模式运行，从克隆中读取该文件。 |
-| **Fuzzing** | [`tests/fuzz/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/fuzz) + [`.github/workflows/fuzzing.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/fuzzing.yml) | 五个 Atheris 模糊测试目标覆盖那些读取操作者所写文件、或可能因崩溃而受损文件的解析器：JSONC / JSON5 配置读取器（在两者都接受的每个输入上与 `json.loads` 对照检查）、在操作者也可能编辑的钩子文件中合并与移除钩子条目、共享配置档案加载器、安装台账以及 frontmatter 探测。ClusterFuzzLite 在按摘要固定的 OSS-Fuzz Python 镜像中，从 [`.clusterfuzzlite/`](https://github.com/ahmed-g-gad/apothem/tree/main/.clusterfuzzlite) 构建它们。它对每个触及 `src/apothem/` 的拉取请求进行五分钟的模糊测试，发现任何崩溃即判其失败，并且每天进行十五分钟的模糊测试以扩充保存的语料库。Scorecard 会计入 `import atheris` 目标和 ClusterFuzzLite 设置。每次 CI 测试运行还会重放每个目标的种子输入，因此已修复的崩溃在每个操作系统上都保持修复。[`tests/property/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/property) 中的 Hypothesis 属性测试仍然保留；Scorecard 不计入它们。 |
-| **License** | [LICENSE](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) | 仓库根目录下的 MIT 许可证。 |
-| **Maintained** | Git 历史 | 当前的发布提交与活跃的工作流节奏显示项目仍在维护；非常新的仓库可能会收到年龄警告。 |
-| **Packaging** | [`.github/workflows/`](https://github.com/ahmed-g-gad/apothem/tree/main/.github/workflows) | 发布、Pages 与 npmjs.com 工作流，产出 sdist、wheel、SBOM、SLSA 出处溯源与 Sigstore 签名。 |
-| **Pinned-Dependencies** | 工作流审计 + 哈希锁定的依赖要求 | Actions 按 SHA 固定，模糊测试构建镜像的基础镜像按摘要固定；发布工具、CI 的 pip 升级、CI 的项目与测试依赖以及 CI 工具（`ruff`、`bandit`、`pip-audit`、`pip-licenses`、`pre-commit`）均使用 `--require-hashes` 安装。项目、测试与工具的安装读取 `scripts/ci/` 中的九个锁文件；pip 升级与发布工具各自读取自己的锁文件，软件包本身则通过 `--no-deps -e .` 安装。 |
-| **SAST** | [`.github/workflows/codeql.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/codeql.yml) | 针对 Python 与 Actions 的 CodeQL `security-extended` 查询。 |
-| **Security-Policy** | [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) | 协调披露策略、受支持版本矩阵与响应时间线。 |
-| **Signed-Releases** | [`.github/workflows/release.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/release.yml) | Sigstore 无密钥签名、SLSA 出处溯源、SBOM、校验和以及发布产物。 |
-| **Token-Permissions** | 工作流审计 | 工作流默认使用只读权限；写入作用域限定于作业本地，并与部署／打包操作绑定。 |
-| **Vulnerabilities** | [`.github/workflows/pip-audit.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pip-audit.yml) + [`.github/workflows/dependency-review.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/dependency-review.yml) | 每周漏洞扫描与 CI 扫描，并上传 SARIF；依赖评审闸门会阻止引入存在漏洞或许可证不被允许的依赖的拉取请求。该检查本身会在 OSV 中查询它在仓库清单里找到的依赖，因此 `pip-audit.yml` 也查询 OSV（`pip-audit -s osv`），其发现与该检查的发现一致。 |
+| **Binary-Artifacts** | [二进制产物排查](/docs/security/binary-artifacts-sweep) | 源码中没有编译或打包的二进制文件。 |
+| **Branch-Protection** | [分支保护](/docs/security/branch-protection-ruleset) | `main` 只通过拉取请求接收变更，并要求通过 12 项必需检查。任何人都不能强制推送或删除；其余限制管理员可以绕过。 |
+| **CI-Tests** | [`ci.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) | Pytest 矩阵、ruff、mypy、Trivy、文档构建和打包冒烟检查。 |
+| **CII-Best-Practices** | [OpenSSF 最佳实践](/docs/security/openssf-best-practices) | [项目 16427](https://www.bestpractices.dev/en/projects/16427) 自 2026-11-08 起持有 passing 徽章。 |
+| **Code-Review** | [分支保护](/docs/security/branch-protection-ruleset)和 [CODEOWNERS](https://github.com/ahmed-g-gad/apothem/blob/main/.github/CODEOWNERS) | 项目只有一位维护者时，要求的批准数为 0，因此在出现经过评审的拉取请求之前，分数一直偏低。 |
+| **Contributors** | [AUTHORS](https://github.com/ahmed-g-gad/apothem/blob/main/AUTHORS) | 只有一位维护者；只有来自其他组织的贡献者加入，分数才会提高。 |
+| **Dangerous-Workflow** | 工作流文件 | 没有 `pull_request_target`。Actions 按提交 SHA 固定，并以显式权限运行。 |
+| **Dependency-Update-Tool** | [`dependabot.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/dependabot.yml) | 每周分组更新工作流用到的 actions、网站、vsce、CI 使用的 pip、pre-commit 钩子和模糊测试镜像；安装冒烟测试每月更新。安全更新还覆盖其他清单文件，但不包括 `scripts/ci/` 中的锁文件：当告警指向其中某个软件包时，运行 `scripts/dev/refresh_ci_locks.py`。 |
+| **Fuzzing** | [`tests/fuzz/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/fuzz)、[`.clusterfuzzlite/`](https://github.com/ahmed-g-gad/apothem/tree/main/.clusterfuzzlite) 和 [`fuzzing.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/fuzzing.yml) | 五个 Atheris 目标覆盖 JSONC / JSON5 配置读取器、钩子条目的合并与移除、共享配置档案加载器、安装台账和 frontmatter 探测器。凡是改动 `src/apothem/` 的拉取请求，ClusterFuzzLite 都会对其做五分钟模糊测试，一旦崩溃就判定失败；另外每天做十五分钟模糊测试。每次 CI 测试运行都会重放种子输入。[`tests/property/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/property) 中的 Hypothesis 测试不被 Scorecard 计入。 |
+| **License** | [LICENSE](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) | MIT，位于仓库根目录。 |
+| **Maintained** | Git 历史 | 近期的提交和议题活动。 |
+| **Packaging** | [工作流](https://github.com/ahmed-g-gad/apothem/tree/main/.github/workflows) | 发布、npm 和 Pages 工作流负责发布软件包。 |
+| **Pinned-Dependencies** | 工作流文件和带哈希锁定的依赖清单 | 按设计低于 10 分；见[分数解读](#分数解读)。 |
+| **SAST** | [`codeql.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/codeql.yml) | 针对 Python 和 Actions 的 CodeQL `security-extended` 查询。 |
+| **Security-Policy** | [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) | 私下报告渠道、受支持的版本和响应时间。 |
+| **Signed-Releases** | [`release.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/release.yml) | Sigstore 无密钥签名、SLSA 3 级来源证明、SBOM 和校验和。 |
+| **Token-Permissions** | 工作流文件 | 默认只读；写权限范围只设在需要它的那一个作业上。 |
+| **Vulnerabilities** | [`pip-audit.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pip-audit.yml) 和 [`dependency-review.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/dependency-review.yml) | 每周扫描一次，另有闸门阻断引入有漏洞依赖或不允许的许可证的拉取请求。Scorecard 在 OSV 中查询依赖，因此 `pip-audit.yml` 也这样做（`pip-audit -s osv`）。 |
 
 ## 分数解读
 
-Scorecard 按 0-10 分制为每项检查评分，总分为加权平均值。依赖仓库历史、第三方注册或贡献者多样性的控制项会被明确跟踪，而不是被夸大宣称。任何受文件控制的检查一旦出现漂移，都会触发立即修复。
+每项检查得 0 到 10 分，总分是加权平均值。Code-Review 和 Contributors 取决于人员和历史记录，而不是仓库中的某个文件。凡是由文件控制的检查项，一旦分数下降就立即修复。
 
-Scorecard 工作流以 `file_mode: git` 运行该 action，所以 Scorecard 读取的是仓库的克隆。源码归档不包含 `.github/`（`export-ignore` 规则，写在 `.gitattributes` 中），因此在该 action 默认的归档模式下，Dangerous-Workflow、Token-Permissions、Pinned-Dependencies 与 Packaging 将看不到这些工作流。
+**工作流扫描的是克隆的仓库**。它以 `file_mode: git` 运行该 action，因此无论 GitHub 源码归档包含什么，Dangerous-Workflow、Token-Permissions、Pinned-Dependencies 和 Packaging 都从仓库本身读取工作流。
 
-Pinned-Dependencies 有意保持低于 10 分，原因有二。SLSA 生成器通过其发布标签引用，这是 SHA 固定的唯一例外，因为其出处溯源锚定在该标签上。evals 工作流使用 `npm install --global` 安装 Claude Code CLI，版本在每次运行时选定。Scorecard 在工作流中扫描的 Python 安装，要么经过哈希锁定，要么是软件包本身的本地安装，要么安装的是同一次运行中构建的 wheel。有一处固定不在 Scorecard 读取的范围内：ClusterFuzzLite 的 actions 按提交固定，但它们的 `action.yml` 以标签 `v1` 运行 ClusterFuzzLite 的构建和运行镜像，工作流无法覆盖这一点。
+**Pinned-Dependencies 低于 10 分**，原因有两个：
 
-## 刷新节奏
+- SLSA 生成器按其发布标签引用，这是固定到 SHA 规则的唯一例外，因为它的来源证明锚定在该标签上。
+- 评测工作流用 `npm install --global` 安装 Claude Code CLI，版本在每次运行时选定。
 
-- **每次推送：** Scorecard 工作流在每次推送到 `main` 时重新运行。
-- **每周：** 周一 02:30 UTC——捕捉上游评分方法的变化 + 针对现有已固定依赖新披露的漏洞。
-- **每次发布：** 在公开推广之前，维护者核验实时的 Scorecard 查看器表面，并记录任何平台状态限制。
+Scorecard 读取的其他内容全部已固定。工作流中的 Python 安装要么使用 `--require-hashes`（`scripts/ci/` 中有九个锁文件，一个用于 pip 升级，一个用于发布工具链），要么是本地安装该软件包本身或同一次运行中构建的 wheel。模糊测试镜像的基础镜像按摘要固定。有一处固定超出了 Scorecard 的读取范围：ClusterFuzzLite 的 actions 按提交固定，但它们按标签 `v1` 运行构建镜像和运行镜像，工作流无法覆盖这一点。
 
-## 参考资料
+## 分数何时刷新
 
-- [OpenSSF Scorecard](https://github.com/ossf/scorecard)——上游项目
-- [Scorecard 检查参考](https://github.com/ossf/scorecard/blob/main/docs/checks.md)——逐项检查的语义
-- [`ossf/scorecard-action`](https://github.com/ossf/scorecard-action)——GitHub Actions 封装
-- [SLSA 框架](https://slsa.dev/)——供应链等级（apothem 以 SLSA-3 级别发布）
+- 每次推送到 `main` 时。
+- 每周一 02:30 UTC，用于捕捉评分规则的变化和新披露的漏洞。
+- 每次发布之前，维护者查看 Scorecard 查看器，并记录平台设定的任何限制。

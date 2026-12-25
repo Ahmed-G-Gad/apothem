@@ -1,5 +1,4 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT
 
 # Purpose: Locate a real CPython >= 3.10 on PATH for the POSIX bootstrap
 # stub, rejecting Microsoft Store launcher shims (zero-byte stubs at
@@ -46,10 +45,12 @@ _find_python_path_candidates() {
     IFS="$_fpc_saved_ifs"
 }
 
+# Print the path of the first CPython at or above version $1.$2 (default
+# 3.10).
 find_real_python() {
     _frp_min_major="${1:-3}"
     _frp_min_minor="${2:-10}"
-    _frp_candidates="python python3 python3.14 python3.13 python3.12 python3.11 python3.10"
+    _frp_candidates="python python3 python3.15 python3.14 python3.13 python3.12 python3.11 python3.10"
 
     for _frp_name in $_frp_candidates; do
         # Probe every match for this name once. The inner loop runs in a

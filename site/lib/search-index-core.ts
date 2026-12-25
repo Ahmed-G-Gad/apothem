@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The page-to-index step of search, kept free of site imports so tests can load it.
 
 import { basename, extname } from 'node:path';
 import type { AdvancedIndex } from 'fumadocs-core/search/server';

@@ -1,39 +1,21 @@
 ---
-title: "تأليف محوّل إطار عمل"
-description: "دليل خطوة بخطوة لتأليف محوّل إطار عمل جديد لـ Apothem."
+title: "كتابة محوِّل مساعد برمجي"
+description: "دليل خطوة بخطوة لكتابة محوِّل مساعد برمجي جديد لأجل Apothem."
 machineTranslated: true
-sourceHash: "58a15cfb0b9fdb68"
+sourceHash: "f2eb4ee968d098df"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يرشدك هذا الدليل خلال إنشاء محوّل إطار عمل لـ<bdi>Apothem</bdi> من الصِّفر،
-باستخدام بروتوكول <bdi>`HarnessAdapter`</bdi>.
+علِّم Apothem إعداد أداة إضافية. المحوِّل جزء من Apothem لا
+حزمة منفصلة: لا يحمّل سطر الأوامر إلا المحوِّلات الموجودة في سجلّه الخاص.
+تحتاج إلى <bdi>Python 3.10</bdi> أو أحدث، ونسخة محلية من المستودع، وتوثيق
+الأداة لصيغة تهيئتها.
 
-## المتطلّبات المسبقة
+## 1. اكتب المحوِّل
 
-- <bdi>Python 3.10+</bdi>
-- إطار عمل مستهدَف بتنسيق إعداد معروف
-- فهم [تجريد محوّل إطار العمل](/docs/architecture/harness-adapter-abstraction)
-
-## الخطوة 1: إنشاء حزمة المحوّل
-
-```bash
-mkdir apothem-myadapter
-cd apothem-myadapter
-```
-
-```toml
-# pyproject.toml
-[project]
-name = "apothem-myadapter"
-version = "X.Y.Z"
-requires-python = ">=3.10"
-```
-
-## الخطوة 2: تنفيذ المحوّل
+أنشئ `src/apothem/harnesses/my_harness/__init__.py` وفيه صنف واحد بالضبط
+ينتهي اسمه باللاحقة `Adapter`:
 
 ```python
-# src/apothem_myadapter/adapter.py
 from pathlib import Path
 from typing import Any
 
@@ -41,14 +23,7 @@ from apothem.harnesses import HarnessAdapter
 
 
 class MyHarnessAdapter(HarnessAdapter):
-    """Implements the HarnessAdapter protocol for "My Harness".
-
-    First-party adapters in the apothem tree usually delegate to the
-    ``make_user_scope_adapter`` / ``make_project_scope_adapter`` factories in
-    ``apothem.harnesses._shared.wrapper_factories`` and declare their install
-    rules in ``src/apothem/lib/propagation-manifest.yaml``. Implementing the
-    protocol directly, as shown here, is the clearest way to read its surface.
-    """
+    """Writes the profile's rules to My Harness's config file."""
 
     @property
     def name(self) -> str:
@@ -56,17 +31,17 @@ class MyHarnessAdapter(HarnessAdapter):
 
     @property
     def output_path(self) -> Path:
-        # The single native config file this adapter owns on disk.
+        # The one native config file this adapter owns.
         return Path.home() / ".myharness" / "config.md"
 
     def install(self, profile: dict[str, Any]) -> object:
-        # ``profile`` is the loaded shared-profile dict (rules, skills, hooks...).
+        # ``profile`` is the shared profile, already loaded and validated.
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
         self.output_path.write_text(self._render(profile), encoding="utf-8")
         return self.output_path
 
     def update(self, profile: dict[str, Any]) -> object:
-        return self.install(profile)  # idempotent re-materialization
+        return self.install(profile)
 
     def uninstall(self) -> None:
         self.output_path.unlink(missing_ok=True)
@@ -78,28 +53,51 @@ class MyHarnessAdapter(HarnessAdapter):
         return self.output_path.is_file() and self.output_path.stat().st_size > 0
 
     def _render(self, profile: dict[str, Any]) -> str:
-        # Translate the profile into the harness's native format.
         rules = profile.get("rules", [])
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-لا يكتشف <bdi>Apothem</bdi> المحوّلات التابعة لجهات خارجية. أضِف المحوّل أولًا إلى الصفّ (<bdi>tuple</bdi>) <bdi>`HARNESS_REGISTRY`</bdi> في <bdi>`src/apothem/lib/harness_registry_data.py`</bdi> داخل نسخة مسحوبة من <bdi>Apothem</bdi>. وزِد قيمة <bdi>`SUPPORTED_HARNESS_COUNT`</bdi> في الملف نفسه بمقدار واحد. وحتى ذلك الحين، يرفض <bdi>`apothem install --harness my-harness`</bdi> المعرّف.
+يُظهر هذا
+[البروتوكول](/docs/architecture/harness-adapter-abstraction#protocol-definition) كله،
+لكنه يستبدل `config.md` ويحذفه دون نسخة احتياطية. أما المحوِّلات المشحونة
+فلا تفعل ذلك: فهي تبني الصنف بواسطة `make_user_scope_adapter` أو
+`make_project_scope_adapter` من `apothem.harnesses._shared.wrapper_factories`،
+وتسرد ما يُثبَّت في `src/apothem/lib/propagation-manifest.yaml`. انسخ محوِّلًا
+صغيرًا، مثل `src/apothem/harnesses/zed/`، لكتابة محوِّل حقيقي.
 
-## الخطوة 3: التثبيت والاختبار
+## 2. سجِّله
+
+يسرد
+[دليل المطوّر](/docs/developer-guide#add-or-change-a-harness-adapter) كل
+ملف يجب أن يتّفق مع غيره. ودون هذين، لا يعمل
+`install --harness my-harness`:
+
+- **`src/apothem/lib/harness_registry_data.py`**: أضِف صفًا إلى
+  `HARNESS_REGISTRY` وارفع `SUPPORTED_HARNESS_COUNT` بمقدار واحد.
+- **`src/apothem/lib/harness-presence.yaml`**: اذكر كيف يعثر `install` على الأداة
+  على الجهاز، بقيم منسوخة من `STANDARD-CONVENTION-PIN.md` الخاص بالمحوِّل.
+  يحوي `executables` أسماء أوامرها، ويحوي
+  `config_homes` مجلد تهيئتها أو ملفه. إذا لم توثّق الأداة أي
+  أمر، فأعطِ المجلد وملاحظة `clarify` تقول ذلك. وإذا لم تكن هناك أداة
+  يُبحَث عنها، فاضبط `gate: not-applicable`.
+
+تفشل الاختبارات حين يسرد هذان الملفان مساعدات برمجية مختلفة، أو حين لا
+يسمّي ملف التثبيت المرجعي أمرًا أو مسارًا أو متغيرًا استعملتَه.
+
+## 3. اختبِره
+
+اكتب `tests/unit/test_my_harness_adapter.py`: ينقل <bdi>pytest</bdi> مجلدك الرئيسي إلى
+مجلد مؤقت، فلا يتغيّر شيء على جهازك. ثم عاين تثبيتًا حقيقيًا
+من جذر النسخة المحلية:
 
 ```bash
-apothem install --harness my-harness
-apothem verify --harness my-harness
+python -m pytest tests/unit/test_my_harness_adapter.py
+PYTHONPATH=src python -m apothem install --harness my-harness --dry-run --include-absent
 ```
 
-## الخطوة 4: الإضافة إلى توثيق <bdi>pyproject.toml</bdi>
+## 4. قدِّمه
 
-وثّق إطار العمل في <bdi>`site/content/docs/harnesses/my-harness.mdx`</bdi> باتّباع
-[قالب صفحة إطار العمل](/docs/harnesses).
-
-## الخطوة 5: التقديم للإدراج
-
-افتح طلب سحب في مستودع <bdi>Apothem</bdi> يحوي:
-- حزمة المحوّل (أو رابطًا إليها)
-- صفحة التوثيق
-- اختبار تحقّق في <bdi>`tests/packaging/test_myadapter_install.py`</bdi>
+أضِف صفحة المساعد البرمجي، `site/content/docs/harnesses/my-harness.mdx`، وافتح
+طلب سحب. ويسرد
+[دليل تشغيل المحوِّل](/docs/runbooks/new-harness-adapter-authoring) ما تحتاج
+إليه الصفحة وطلب السحب.

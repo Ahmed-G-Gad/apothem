@@ -1,14 +1,12 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the codebuddy harness adapter.
 
-Materializes the apothem CodeBuddy rules surface into the operator-supplied
+Materializes the Apothem CodeBuddy rules surface into the operator-supplied
 project root. CodeBuddy Code's rules surface is the project-scope
 multi-file format at ``<project>/.codebuddy/rules/*.md``, per the CLI memory
 page (https://www.codebuddy.ai/docs/cli/memory, section "Modular Rules with
 .codebuddy/rules/"). The adapter writes a dedicated ``apothem-rules.md`` file
 so the operator's own rules files are never clobbered. The ``CODEBUDDY.md`` memory file and ``.codebuddy/settings.json``
-permissions/MCP surface are operator-owned and out of apothem's adapter
+permissions/MCP surface are operator-owned and out of Apothem's adapter
 scope.
 
 The propagation contract is declared in the canonical manifest at
@@ -56,6 +54,7 @@ install = make_project_scope_install(
     _HARNESS_NAME,
     error_message="codebuddy adapter requires --project <path>; CLI must thread it through",
     content_tokens=python_bin_tokens,
+    agents_operation="codebuddy_agents",
 )
 
 plan = make_project_scope_plan(_HARNESS_NAME)

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """UX-5 regression: the guided first-run ``quickstart`` command.
 
 ``apothem quickstart`` is the single guided first-run entry point. It composes
@@ -274,26 +272,28 @@ def test_quickstart_names_a_project_the_quotes_cannot_carry_in_words(
     """
     from functools import partial
 
-    from apothem.cli import _cmd_install
+    from apothem.lib import next_command
 
     monkeypatch.setattr(
-        _cmd_install, "shell_quoted", partial(shell_quoted, windows=windows)
+        next_command, "shell_quoted", partial(shell_quoted, windows=windows)
     )
-    # Cursor refuses a "$" in a project path; "%" passes its hook guard.
+    # Grok Build refuses a "$" in a project path; "%" passes its hook guard.
     project = tmp_path / ("100%x%" if windows else "it's")
     project.mkdir()
     assert shell_quoted(str(project), windows=windows) is None
-    args = ["quickstart", "--harness", "cursor", "--project", str(project), "--yes"]
+    args = ["quickstart", "--harness", "grok-build", "--project", str(project), "--yes"]
 
     result = runner.invoke(main, [*args, "--no-color"])
     assert result.exit_code == 0, result.output
     flat = result.output.replace("\n", "")
     words = f" with --project set to {project}"
-    assert f"Confirm the install:  run apothem verify --harness cursor{words}" in flat
+    assert (
+        f"Confirm the install:  run apothem verify --harness grok-build{words}" in flat
+    )
 
     result = runner.invoke(main, [*args, "--format", "json"])
     assert result.exit_code == 0, result.output
     payload = json.loads(result.output)
     assert payload["recommended_next"][0] == (
-        f"Run apothem verify --harness cursor{words}"
+        f"Run apothem verify --harness grok-build{words}"
     )

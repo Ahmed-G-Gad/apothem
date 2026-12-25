@@ -1,45 +1,40 @@
 ---
-title: "Apothem face à la configuration GitHub Copilot brute"
-description: "Maintenir à la main le copilot-instructions.md de GitHub Copilot versus le rendre depuis le profil partagé d'Apothem."
+title: "Apothem et la configuration brute de GitHub Copilot"
+description: "Ce que vous écrivez à la main pour les instructions de dépôt, les agents et les hooks de GitHub Copilot, ce qu'Apothem écrit pour vous et comment migrer."
 machineTranslated: true
-sourceHash: "ad741d397e5c9316"
+sourceHash: "71fb51b6e84e2ad7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-GitHub Copilot lit ses instructions depuis `.github/copilot-instructions.md`.
-L'adaptateur github-copilot d'Apothem rend ce fichier depuis le profil partagé.
-Cette page met en contraste la maintenance manuelle de cette configuration et sa
-gestion avec Apothem.
+GitHub Copilot lit les instructions de dépôt dans `.github/copilot-instructions.md`
+([repository instructions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions)).
 
-## Comparaison de l'effort
+| Élément | À la main | Avec Apothem |
+| --- | --- | --- |
+| Instructions | `.github/copilot-instructions.md` | Un bloc balisé dans ce fichier. Votre texte hors du bloc reste |
+| Skills et commandes | Un dossier chacun dans `~/.agents/skills/` | Écrits dans `~/.agents/skills/`, une copie pour tous les projets et tous les outils qui la lisent |
+| Sous-agents | Des fichiers dans `.github/agents/` | Douze fichiers dans ce dossier, convertis |
+| Hooks | Des fichiers JSON dans `.github/hooks/` | Trois dans `.github/hooks/apothem.json` : `sessionStart`, `postToolUse` et `postToolUseFailure`. Aucun garde-fou avant un appel d'outil |
 
-| Tâche | Configuration manuelle | Géré par Apothem |
-| ---- | --------------- | --------------- |
-| Rédiger les instructions | Modifier à la main `.github/copilot-instructions.md` | Rendu : règles partagées intégrées dans le fichier |
-| Garder les instructions alignées avec les autres environnements | Manuel, par outil | Automatique lors de `apothem update` |
-| Installer / supprimer la configuration | Écrire et supprimer le fichier à la main | `apothem install` / `apothem uninstall` |
-| Partager des skills et des commandes réutilisables | Copier à la main chaque dossier de skill dans `~/.agents/skills/` et garder les copies à jour | Écrits dans `~/.agents/skills/` par l'adaptateur, une seule copie pour tous les projets, et actualisés lors de `apothem update` |
-| Vérifier que la configuration est correcte | Inspection manuelle | `apothem verify --harness github-copilot --project <path>` |
+La mise à jour, la vérification et la suppression fonctionnent de la même façon pour
+tous les outils : voir
+[À la main ou avec Apothem](/docs/comparison#by-hand-or-with-apothem), qui indique
+aussi quand il suffit d'écrire les fichiers vous-même.
 
-## Ce que gère Apothem
+## Ce qui reste à vous
 
-L'adaptateur github-copilot intègre les règles partagées dans
-`.github/copilot-instructions.md`. Il écrit aussi
-`.github/hooks/apothem.json`. Ce fichier ajoute un hook qui s'exécute au démarrage d'une
-session et un autre qui s'exécute après chaque appel d'outil. Il n'ajoute aucun hook qui
-s'exécute avant un appel d'outil, de sorte que les instructions rendues portent les
-garde-fous. Chaque changement des règles
-partagées re-rend le fichier lors du prochain `apothem update`.
+- Vos autres fichiers de hooks, vos serveurs MCP et vos paramètres Copilot.
 
-## Chemin de migration
+## Migrer
 
-1. Exécutez `apothem profile init` pour créer le profil partagé si ce n'est pas déjà fait.
-2. Déplacez le contenu de votre `.github/copilot-instructions.md` existant vers le corpus partagé.
-3. Exécutez `apothem install --harness github-copilot --project <path>` pour générer le fichier d'instructions.
-4. Exécutez `apothem verify --harness github-copilot --project <path>` pour confirmer que la configuration est bien en place.
-5. Utilisez `apothem update --harness github-copilot --project <path>` pour chaque modification ultérieure.
+Placez sous `rules:` dans [votre profil](/docs/how-to/editing-the-profile) chaque
+règle que tous les outils doivent suivre, et laissez le reste où il est. Puis :
 
-## À lire ensuite
+```bash
+apothem install --harness github-copilot --project <path>
+apothem verify --harness github-copilot --project <path>
+```
 
-- [Référence de l'adaptateur GitHub Copilot](/docs/harnesses/github-copilot)
-- [Vue d'ensemble des comparaisons](/docs/comparison)
+Exécutez `apothem update --harness github-copilot --project <path>` après avoir
+modifié le profil ou mis à jour Apothem.
+
+La [page GitHub Copilot](/docs/harnesses/github-copilot) liste chaque fichier, limite et problème connu.

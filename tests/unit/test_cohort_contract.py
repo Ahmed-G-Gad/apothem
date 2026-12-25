@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Cohort-packaging contract tests.
 
 Validate that the plugin and cohort schemas are well-formed JSON Schemas, that

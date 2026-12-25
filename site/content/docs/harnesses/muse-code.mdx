@@ -1,0 +1,90 @@
+---
+title: "Muse Code"
+description: "What Apothem sets up for Muse Code: a project instruction file and shared skills, which of your files hides it, and what can go wrong."
+---
+
+Meta's Muse Code (the `muse` command) gets one project instruction file and Apothem's
+skills. Its adapter is generally available (GA).
+
+## Install
+
+```bash
+apothem install --harness muse-code --project /path/to/project
+```
+
+Then trust the workspace in Muse Code. It loads project instructions only in a trusted
+workspace.
+
+## What it writes
+
+| Path | What it is |
+| --- | --- |
+| `<project>/.agents/AGENTS.md` | One Apothem block. Your text around it stays |
+| `~/.agents/skills/` | Apothem's skills and commands, [in your home](/docs/harnesses#skills-in-your-user-home), with the rules and templates they cite. Muse Code loads them in every project |
+
+It leaves these alone:
+
+- **The project's `AGENTS.md` and `CLAUDE.md`.** Other tools share them, and the
+  [Kimi Code](/docs/harnesses/kimi-code) install writes its own block to `AGENTS.md`.
+- **Your `settings.json`,** MCP servers included.
+- **Helpers** (`.agents/agents/`, `~/.config/muse/agents/`). Muse Code's documentation
+  lists no tool names for a helper's `tools` list, so Apothem's helpers could not keep
+  their tool limits.
+- **Hooks** (`.muse/hooks.json`, or `hooks` in the settings). Muse Code documents where
+  they go but not their format.
+
+**Browser and desktop:** Muse Code has no browser or desktop tool of its own; both come from an MCP server you add.
+
+## Which instruction file Muse Code reads
+
+Muse Code looks in each folder from your workspace up to the nearest `.git` folder. In
+each it reads only the first of these that exists, even an empty one
+([Muse Code configuration](https://dev.meta.ai/docs/muse-code/configuration)):
+
+```text
+AGENTS.md
+CLAUDE.md
+.agents/AGENTS.md
+.claude/CLAUDE.md
+```
+
+Install and update print a warning in each of these cases:
+
+- **The project has an `AGENTS.md` or `CLAUDE.md`** (`muse init` creates `AGENTS.md`).
+  Muse Code reads that file and not the Apothem block. To change that, move its text
+  into `.agents/AGENTS.md`, outside the block, and delete the file. Other tools that
+  read it then miss the text.
+- **That `AGENTS.md` holds the block the Kimi Code install wrote.** Muse Code reads that
+  block instead. The rules are the same. It names Kimi Code's skill folder, but Muse
+  Code still finds the skills in `~/.agents/skills/`.
+- **The project has only a `.claude/CLAUDE.md`, with your text.** The new
+  `.agents/AGENTS.md` hides it. Copy what you need there, outside the block.
+
+Two more things to know:
+
+- **Antigravity reads `.agents/AGENTS.md` too,** so it gets the block in this project.
+  The install says so.
+- **An Apothem install for Claude Code reaches Muse Code.** Muse Code reads user rules
+  from `~/.claude/CLAUDE.md`, or from its own configuration folder if you keep them
+  there, so it loads the block in that file as well
+  ([who reads it](/docs/reference/harness-registry#shared-roots)).
+
+## Names Muse Code already uses
+
+Muse Code has its own `/plan` skill and `/goal` command. The install leaves out `goal`,
+`plan` and `research`, because tools that share the skills folder use them
+([names on each install](/docs/reference/harness-registry#command-names-on-each-install-path)).
+
+Muse Code's documentation names a skill by its folder and lists no `SKILL.md` header
+keys. Apothem has not confirmed how it treats the keys its skills carry.
+
+## Problems and fixes
+
+| What you see | What to do |
+| --- | --- |
+| Muse Code does not follow the Apothem rules | Look for an `AGENTS.md` or `CLAUDE.md` in the project. [Muse Code reads that first](#which-instruction-file-muse-code-reads) |
+| Muse Code reads no project instructions | Trust the workspace in Muse Code |
+
+The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),
+[conformity gate](/docs/harnesses#conformity-gate) and
+[common problems](/docs/harnesses#common-problems).

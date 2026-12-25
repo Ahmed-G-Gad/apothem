@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-    Build the full GitHub Releases asset matrix for a apothem version tag.
+    Build the full GitHub Releases asset matrix for an Apothem version tag.
 
 .DESCRIPTION
     Emits into dist/release-assets/:

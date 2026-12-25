@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Property tests for `apothem.lib.frontmatter`.
 
 Invariants exercised over auto-generated input:

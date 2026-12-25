@@ -1,15 +1,12 @@
-# SPDX-License-Identifier: MIT
-
 """Codex honours each skill's model-invocation intent.
 
 Codex ignores ``disable-model-invocation``; it controls implicit invocation only
 through ``agents/openai.yaml`` beside the skill's ``SKILL.md``, with
 ``policy.allow_implicit_invocation`` (default ``true``; ``false`` keeps explicit
-``$skill`` invocation working), per https://developers.openai.com/codex/skills
-(redirects to https://learn.chatgpt.com/docs/build-skills, retrieved
-2026-10-02). The codex install writes that file for every skill and
-command-skill whose source sets ``disable-model-invocation: true``, and only
-for those.
+``$skill`` invocation working), per
+https://learn.chatgpt.com/docs/build-skills (retrieved 2026-10-02). The
+codex install writes that file for every skill and command-skill whose source
+sets ``disable-model-invocation: true``, and only for those.
 """
 
 from __future__ import annotations
@@ -25,19 +22,31 @@ from apothem.harnesses._shared.install_driver_converters import _native_skill_em
 from apothem.harnesses._shared.install_driver_shared import SHARED_EMISSION
 from apothem.lib import propagation
 from apothem.lib.frontmatter import field_value
+from apothem.lib.harness_builtin_names import reserved_names
+from apothem.lib.propagation import load_manifest
 
 _PKG = Path(__file__).resolve().parents[2] / "src" / "apothem"
 
 
 def _sources() -> dict[str, Path]:
-    """Map each installed skill name to its source; a skill wins over a command."""
+    """Map each installed skill name to its source; a skill wins over a command.
+
+    Names a harness reading the shared skills folder uses for its own
+    features are left out, as the install leaves them out.
+    """
     sources = {
         command.stem: command
         for command in (_PKG / "commands").glob("*.md")
         if command.name not in {"README.md", "AGENTS.md"}
     }
     sources.update({p.parent.name: p for p in (_PKG / "skills").glob("*/SKILL.md")})
-    return sources
+    reserved = {
+        name
+        for entry in load_manifest()["codex"].install
+        if entry.user_level
+        for name in reserved_names("codex", entry)
+    }
+    return {name: path for name, path in sources.items() if name not in reserved}
 
 
 def _user_only(path: Path) -> bool:

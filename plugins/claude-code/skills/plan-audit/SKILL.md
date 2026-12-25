@@ -1,16 +1,10 @@
 ---
 name: "plan-audit"
 description: "Audits a plan suite and fixes findings in a loop without asking per fix. Use for 'audit and fix the plan'."
-argument-hint: "[suite-path] [--cap N] [--dry-run]"
+argument-hint: "[suite-path] [--cap N] [--dry-run] [--override]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
-metadata:
-  version: "0.1.1"
-  updated: "2026-10-24"
-  portability: "universal"
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # /plan-audit — Full-Cycle Pipeline Audit & Active Remediation
 
@@ -26,7 +20,7 @@ Approving each fix one by one belongs to plan-review.
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted.
+> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files; Consumed; Emitted.
 
 ## Sequence Gate
 
@@ -36,13 +30,13 @@ Approving each fix one by one belongs to plan-review.
 
 When neither is present, the stage REFUSES to run and emits the single definitive line `Blocked: run /plan-spec first` — `/plan-spec` is the entry stage that authors the `_spec/spec.md` this command audits and remediates. The audit's own Step 3 runs the missing upstream stages on a suite that *exists*, including a spec-only suite; it does not bootstrap a suite from nothing.
 
-An explicit `--override` flag bypasses this gate. When `--override` is used, the bypass MUST be recorded as a finding in the suite's PLAN-NOTES.md (and the suite's findings surface) with the rationale and the missing precondition named, so the out-of-order run is auditable.
+An explicit `--override` flag bypasses this gate. The run MUST then record the bypass in `PLAN-NOTES.md` and the suite's findings, with the reason and the missing precondition.
 
 ## Workflow
 
 ### Step 1: Resolve Target
 
-Resolve the suite from the positional argument. If absent, choose the most recently modified suite under the host project's `.apothem/plans/` directory and state that resolution explicitly. `--dry-run` reports the detected suite, the current stage, the planned audit dimensions, and the would-write targets, then stops without file writes.
+Resolve the suite from the positional argument. If absent, choose the suite per `skills/plan-suite/suite-resolution.md` (the most recently modified suite that is neither a quick plan nor a research suite) and state that resolution explicitly; when there is none, the Sequence Gate above gives the answer. `--dry-run` reports the detected suite, the current stage, the planned audit dimensions, and the would-write targets, then stops without file writes.
 
 ### Step 2: Assess Stage
 
@@ -54,7 +48,7 @@ Run only the missing upstream stages, delegating to the canonical command for ea
 
 ### Step 4: Forensic Audit
 
-Apply the `/plan-review` audit dimensions, the techniques in `rules/planning-techniques.md`, and the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md`. Every finding carries ID, category, severity, evidence, impact, location, fix action, remediation class, and status.
+Apply the `/plan-review` audit dimensions, the logic and operations check of `rules/logic-vigilance.md` §1, the techniques in `rules/planning-techniques.md`, and the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md`. Every finding carries ID, category, severity, evidence, impact, location, fix action, remediation class, and status.
 
 ### Step 5: Active Remediation
 
@@ -68,7 +62,7 @@ Each applied fix records a remediation-ledger row naming the finding, the touche
 
 ### Step 6: Loop With Cap and Retreat
 
-Repeat Steps 4–5 until zero open findings remain. The default iteration cap is 3 unless `--cap N` is supplied. On cap exhaustion, retreat: emit the residual findings to the audit report, route eligible items to maintenance, and exit non-zero. Unbounded retry loops and silent severity downgrades are structural failures.
+Repeat Steps 4–5 until zero open findings remain. The cap is `--cap N`, else the `review.round_cap` setting (default 3). On cap exhaustion, retreat: emit the residual findings to the audit report, route eligible items to maintenance, and exit non-zero. Unbounded retry loops and silent severity downgrades are structural failures.
 
 ### Step 7: Maintenance Routing
 
@@ -80,7 +74,7 @@ Write the bounded audit report to `<suite>/_outputs/`. Update the handoff manife
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-06-16 %%
+%% verified: 2026-12-23 %%
 %% provenance: commands/plan-audit.md §Workflow %%
 %% cross-reference: rules/planning-techniques.md (audit dimensions + iteration safety) %%
 flowchart TD
@@ -92,13 +86,12 @@ flowchart TD
     R --> AUD[Forensic audit]
     AUD --> F{Open findings?}
     F -->|none| Z[Persist _outputs report and exit 0]
-    F -->|yes| M{Mechanical?}
+    F -->|yes| C{Cap reached?}
+    C -->|yes| X[Route eligible items to maintenance, persist residuals and exit non-zero]
+    C -->|no| M{Mechanical?}
     M -->|yes| FIX[Apply fix and log remediation] --> AUD
     M -->|judgment| Q[structured inquiry] --> AUD
-    M -->|defer| D[Route to maintenance]
-    D --> C{Cap hit?}
-    C -->|yes| X[Persist residuals and exit non-zero]
-    C -->|no| AUD
+    M -->|defer| D[Route to maintenance] --> AUD
 ```
 
 ## Disciplines
@@ -108,15 +101,14 @@ flowchart TD
 - **Iteration cap and retreat:** every retry loop has a cap and a usable retreat state.
 - **Anti-inflation:** reports are bounded and index-first; detail goes to `_outputs/`, not long PROGRESS.md narrative.
 - **Maintenance pattern:** out-of-scope work moves to a sibling `*-maintenance` suite with source anchors.
-- **Human-only authorship:** any git surface uses human authorship, conventional commits, and no AI attribution.
+- **Human-only authorship:** any git surface uses human authorship, the project's own commit convention, and no AI attribution.
 
 ## Verification Recipe
 
-1. `rg -nP '^name: "plan-audit"$' src/apothem/commands/plan-audit.md` returns one hit.
-2. On a suite seeded with one mechanical finding, the command remediates, re-audits, writes `_outputs/audit-report-*.md`, and exits 0.
-3. On a suite seeded with a non-mechanical finding beyond `--cap`, the command exits non-zero and records the residual findings plus the maintenance routing.
-4. `/plan-execute` consumes the resulting manifest only when the open-finding count is zero or the residuals are explicitly out-of-scope and operator-waived.
+1. On a suite seeded with one mechanical finding, the command remediates, re-audits, writes `_outputs/audit-report-*.md`, and exits 0.
+2. On a suite seeded with a non-mechanical finding beyond `--cap`, the command exits non-zero and records the residual findings plus the maintenance routing.
+3. `/plan-verify --mode readiness` reads the resulting suite, and `/plan-execute` runs only after that check reads `READY`, which requires the open-finding count to be zero or the residuals to be explicitly out-of-scope and operator-waived.
 
 ## Recommended Next Step
 
-**Run `/plan-execute` on the audited suite** once the zero-finding gate has cleared; `/plan-execute` is the canonical successor for implementation.
+**Run `/plan-verify --mode readiness` on the audited suite** once the zero-finding gate has cleared (run `/plan-design` first when the suite is architecture-bearing and has no `_inputs/design.md`). Invoke `/plan-execute` only after the readiness verdict at `_outputs/verify/readiness.md` reads `READY`; the readiness check is the canonical successor, and `/plan-execute` follows it.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The docs shell of the English pages.
 
 import type { ReactNode } from 'react';
 import { DocsShell } from '@/components/docs-shell';

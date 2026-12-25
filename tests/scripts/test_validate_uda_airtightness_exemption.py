@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the UDA-airtightness self-citation exemption.
 
 The matcher at ``tools.validate_ecosystem.validate_uda_airtightness`` flags

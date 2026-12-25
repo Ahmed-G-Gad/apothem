@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the memory-tier health auditor.
 
 ``scripts/dev/memory_audit.py`` walks the project/global memory tiers and

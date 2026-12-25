@@ -1,45 +1,49 @@
 ---
 title: "حماية الفرع"
-description: "حماية فرع Apothem على main: قاعدة الحماية الفعّالة، وفحوص الحالة المطلوبة فيها، والفحوص التي تنتظر الإضافة."
+description: "حماية الفرع main في Apothem: الإعدادات الحيّة، وفحوص الحالة المطلوبة، والفحوص التي لم تُضَف بعد."
 machineTranslated: true
-sourceHash: "ba617c87452fda60"
+sourceHash: "ca05f9ce8f0c39cf"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-فرع <bdi>`main`</bdi> في <bdi>Apothem</bdi> محميّ بقاعدة حماية فرع كلاسيكية في <bdi>GitHub</bdi>. لا توجد في المستودع أي مجموعات قواعد. تفرض الحماية انضباط مجموعة التغييرات المُعلَن في <bdi>`rules/production-ready-prs.md`</bdi> وتُغذّي فحصَي **<bdi>Branch-Protection</bdi>** و<bdi>**Code-Review**</bdi> في <bdi>OpenSSF Scorecard</bdi>.
+الفرع `main` محمي بقاعدة حماية فروع تقليدية في <bdi>GitHub</bdi>؛ وليس في المستودع أي rulesets. الإعدادات أدناه هي الحيّة، مقروءة من واجهة <bdi>GitHub</bdi> البرمجية بتاريخ 2026-12-22. والإعداد المخطَّط له الذي لم يُطبَّق لا يظهر إلا تحت [تغييرات المشرف المعلّقة](#تغييرات-المشرف-المعلّقة).
 
-تُسجّل هذه الصفحة الإعدادات الفعّالة بدقّة، كما قُرئت آخر مرة من واجهة برمجة تطبيقات <bdi>GitHub</bdi> في <bdi>2026-10-07</bdi>. أي إعداد ينويه المشرف لكنه لم يُطبّقه بعد لا يظهر إلا تحت [تغييرات المشرف المعلّقة](#تغييرات-المشرف-المعلّقة).
+اقرأها بنفسك بهذا الأمر:
+
+```bash
+gh api repos/ahmed-g-gad/apothem/branches/main/protection
+gh api repos/ahmed-g-gad/apothem/rulesets
+```
 
 ## إعدادات الحماية
 
-| الإعداد | حقل الواجهة البرمجية | القيمة الفعّالة | الأثر |
+يشرح <bdi>GitHub</bdi> كل إعداد في [<bdi>About protected branches</bdi>](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
+
+| الإعداد | حقل الواجهة البرمجية | القيمة الحيّة | الأثر |
 |---|---|---|---|
-| **اشتراط طلب سحب قبل الدمج** | <bdi>`required_pull_request_reviews`</bdi> (موجود) | ✅ | تصل التغييرات إلى <bdi>`main`</bdi> عبر طلب سحب. |
-| **المراجعات الموافِقة المطلوبة** | <bdi>`required_approving_review_count`</bdi> | **0** | يُدمَج طلب السحب دون مراجعة موافِقة. راجع [نموذج المشرف المنفرد](#نموذج-المشرف-المنفرد). |
-| **إسقاط الموافقات القديمة عند الكوميتات الجديدة** | <bdi>`dismiss_stale_reviews`</bdi> | ✅ | لا تُحتسَب الموافقة الممنوحة قبل دفع جديد. |
-| **اشتراط مراجعة من <bdi>Code Owners</bdi>** | <bdi>`require_code_owner_reviews`</bdi> | ❌ | تفعيل هذا قبل انضمام مشرف ثانٍ يُوقِع طلبات سحب المشرف المنفرد في انسداد. |
-| **اشتراط الموافقة على أحدث دفع قابل للمراجعة** | <bdi>`require_last_push_approval`</bdi> | ❌ | يشترط <bdi>GitHub</bdi> أن تأتي تلك الموافقة من شخص غير الذي أجرى الدفع، وهو ما لا يستطيع المشرف المنفرد توفيره. |
-| **اشتراط نجاح فحوص الحالة** | <bdi>`required_status_checks`</bdi> | ✅ | يجب أن تنجح السياقات الـ 12 المسرودة تحت [فحوص الحالة المطلوبة](#فحوص-الحالة-المطلوبة). |
-| **اشتراط أن تكون الفروع مُحدَّثة قبل الدمج** | <bdi>`required_status_checks.strict`</bdi> | ❌ | يمكن دمج طلب سحب عندما تكون فحوصه المطلوبة قد نجحت مقابل <bdi>`main`</bdi> أقدم. ثم تختبر سِيَر العمل التي تعمل عند الدفع إلى <bdi>`main`</bdi> النتيجةَ المدموجة. |
-| **اشتراط حلّ المحادثات قبل الدمج** | <bdi>`required_conversation_resolution`</bdi> | ✅ | تحجب خيوط المراجعة المفتوحة الدمج. |
-| **اشتراط كوميتات موقَّعة** | <bdi>`required_signatures`</bdi> | ❌ | تصل كوميتات الإصدار إلى <bdi>`main`</bdi> بوصفها دمجات <bdi>squash</bdi> يوقّعها <bdi>GitHub</bdi> بمفتاحه الخاص؛ أما توقيع المُشرِف فعلى وسم الإصدار. ينتظر الفرض حتى توثّق وثائق انضمام المساهمين إعداد التوقيع عبر <bdi>SSH</bdi> أو <bdi>GPG</bdi>. |
-| **اشتراط تاريخ خطّي** | <bdi>`required_linear_history`</bdi> | ✅ | يُبقي التاريخ العام لـ <bdi>`main`</bdi> خطًّا واحدًا. |
-| **قفل الفرع** | <bdi>`lock_branch`</bdi> | ❌ | يقبل <bdi>`main`</bdi> عمليات الدمج. |
-| **عدم السماح بتجاوز الإعدادات أعلاه** | <bdi>`enforce_admins`</bdi> | ❌ | لا تُلزِم الإعدادات أعلاه مسؤول المستودع. يستطيع المسؤول الدمج دون الفحوص المطلوبة أو الدفع إلى <bdi>`main`</bdi> مباشرةً. |
-| **السماح بالدفع بالقوة** | <bdi>`allow_force_pushes`</bdi> | ❌ | الدفع بالقوة إلى <bdi>`main`</bdi> محظور على الجميع، بمن فيهم المسؤولون. |
-| **السماح بالحذف** | <bdi>`allow_deletions`</bdi> | ❌ | لا يستطيع أحد حذف <bdi>`main`</bdi>، بمن فيهم المسؤولون. |
+| **Require a pull request before merging** | `required_pull_request_reviews` (موجود) | ✅ | تصل التغييرات إلى `main` عبر طلب سحب. |
+| **Required approving reviews** | `required_approving_review_count` | **0** | يندمج طلب السحب دون موافقة. انظر [نموذج المشرف المنفرد](#نموذج-المشرف-المنفرد). |
+| **Dismiss stale approvals on new commits** | `dismiss_stale_reviews` | ✅ | الموافقة المعطاة قبل دفع جديد لا تعود تُحتسَب. |
+| **Require review from Code Owners** | `require_code_owner_reviews` | ❌ | مع مشرف واحد، كان هذا سيمنع كل طلب سحب للمشرف. |
+| **Require approval of the most recent reviewable push** | `require_last_push_approval` | ❌ | يجب أن تأتي الموافقة من غير من دفع. |
+| **Require status checks to pass** | `required_status_checks` | ✅ | يجب أن تنجح [فحوص الحالة المطلوبة](#فحوص-الحالة-المطلوبة) الاثنا عشر. |
+| **Require branches to be up to date before merging** | `required_status_checks.strict` | ❌ | قد تكون الفحوص نجحت على `main` أقدم. تختبر سيور العمل التي تعمل عند الدفع إلى `main` النتيجة المدمَجة. |
+| **Require conversation resolution before merging** | `required_conversation_resolution` | ✅ | تمنع محادثات المراجعة المفتوحة الدمج. |
+| **Require signed commits** | `required_signatures` | ❌ | يوقّع <bdi>GitHub</bdi> عمليات الدمج المضغوط؛ وتوقيع المشرف على وسم الإصدار. ينتظر الفرض إلى أن يغطّي دليل المساهِم التوقيع بمفتاح SSH أو GPG. |
+| **Require linear history** | `required_linear_history` | ✅ | يبقى `main` خطًا واحدًا. |
+| **Lock branch** | `lock_branch` | ❌ | يقبل `main` عمليات الدمج. |
+| **Do not allow bypassing the above settings** | `enforce_admins` | ❌ | يستطيع مدير المستودع أن يدمج دون الفحوص المطلوبة أو يدفع إلى `main` مباشرة. |
+| **Allow force pushes** | `allow_force_pushes` | ❌ | محجوب عن الجميع، ومنهم المديرون. |
+| **Allow deletions** | `allow_deletions` | ❌ | محجوب عن الجميع، ومنهم المديرون. |
 
 ## نموذج المشرف المنفرد
 
-للمستودع مشرف واحد. ينصّ <bdi>GitHub</bdi> على ما يلي: «لا يستطيع مؤلّفو طلبات السحب الموافقة على طلبات السحب الخاصة بهم.» لذلك فإن أي عدد موافقات مطلوب يزيد على 0 سيحجب كل طلب سحب من المشرف. تشترط القاعدة الفعّالة طلب سحب مع 0 موافقات وتترك <bdi>`enforce_admins`</bdi> مُعطَّلًا.
+للمستودع مشرف واحد، ولا يسمح <bdi>GitHub</bdi> للمؤلفين بأن [يوافقوا على طلبات السحب الخاصة بهم](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). أي موافقة مطلوبة كانت ستمنع كل طلب سحب للمشرف، لذا تطلب القاعدة 0 وتُبقي `enforce_admins` مُطفأً.
 
-بالنسبة لأي شخص لا يملك صلاحية المسؤول، لا يزال الدمج يتطلّب أن تكون فحوص الحالة المطلوبة خضراء، وأن تكون محادثات المراجعة محلولة، وأن يكون التاريخ خطّيًا. ويبقى الدفع بالقوة وحذف <bdi>`main`</bdi> محظورَين على كل حساب.
-
-عندما ينضمّ مشرف ثانٍ، تكون الإعدادات الأقوى: موافقة مطلوبة واحدة على الأقل، والموافقة على أحدث دفع، ومراجعة <bdi>CODEOWNERS</bdi>، وتفعيل <bdi>`enforce_admins`</bdi>. ولا تنطبق [مراسم دمج المشرف المنفرد](/docs/runbooks/solo-maintainer-merge) إلا على حماية تشترط موافقةً وتفرضها على المسؤولين.
+حين ينضم مشرف ثانٍ، تصير الإعدادات: موافقة واحدة على الأقل، والموافقة على آخر دفع، ومراجعة CODEOWNERS، و`enforce_admins` مُشغَّلًا. أما [إجراء الدمج للمشرف المنفرد](/docs/runbooks/solo-maintainer-merge) فهو فقط لقاعدة تشترط موافقة وتفرضها على المديرين.
 
 ## فحوص الحالة المطلوبة
 
-كلٌّ من هذه السياقات الـ 12 مطلوب، ومصدره <bdi>GitHub Actions</bdi> (مُعرِّف التطبيق <bdi>`15368`</bdi>):
+كل سياق من هذه الاثني عشر مطلوب، ومصدره <bdi>GitHub Actions</bdi> (معرّف التطبيق `15368`):
 
 ```text
 quality / ubuntu-latest / py3.10
@@ -56,75 +60,29 @@ coverage
 Require Signed-off-by
 ```
 
-| السياق | سير العمل والمهمة | كيف يُبلِغ عن حالته في كل طلب سحب |
+| السياق | سير العمل والمهمة | لماذا يُبلغ عنه كل طلب سحب |
 |---|---|---|
-| <bdi>`quality / <os> / py<ver>`</bdi> (10) | <bdi>`ci.yml`</bdi>، المهمة <bdi>`quality`</bdi> | يعمل <bdi>`ci.yml`</bdi> عندما يمسّ طلب السحب مسار شيفرة أو إعدادات. ويُبلِغ <bdi>`ci-docs-stub.yml`</bdi> عن السياقات نفسها في طلب سحب يقتصر على الوثائق. |
-| <bdi>`coverage`</bdi> | <bdi>`ci.yml`</bdi>، المهمة <bdi>`coverage`</bdi> | مثل <bdi>`quality`</bdi>. |
-| <bdi>`Require Signed-off-by`</bdi> | <bdi>`dco.yml`</bdi>، المهمة <bdi>`dco`</bdi> | لا يحمل مُشغِّل طلبات السحب الخاص به مُرشِّح <bdi>`paths`</bdi>، لذا يعمل على كل طلب سحب إلى <bdi>`main`</bdi>. |
+| `quality / <os> / py<ver>` (10) | `ci.yml`، المهمة `quality` على `ubuntu-latest` والمهمة `quality-windows` على `windows-latest` | يعمل `ci.yml` حين يتغيّر مسار شيفرة أو تهيئة. ويُبلغ `ci-docs-stub.yml` عن السياقات نفسها في طلب سحب يقتصر على التوثيق. |
+| `coverage` | `ci.yml`، المهمة `coverage` | مثل `quality`. |
+| `Require Signed-off-by` | `dco.yml`، المهمة `dco` | دون مرشّح `paths`. |
 
-تعمل خلية الإصدار التمهيدي <bdi>`quality / ubuntu-latest / py3.15`</bdi> في <bdi>`ci.yml`</bdi> مع <bdi>`continue-on-error`</bdi> وهي غير مطلوبة. ويجوز لأي سير عمل آخر، بما في ذلك <bdi>CodeQL</bdi> و<bdi>Scorecard</bdi> و<bdi>pip-audit</bdi>، أن يُبلِغ عن حالة، لكن نتيجته لا تكون شرطًا للدمج ما لم يُضَف سياقه إلى هذه القائمة.
+في <bdi>Windows</bdi>، تشغّل `quality` اختبارات كل نسخة Python في نصفين، `quality / windows-latest / py<ver> / shard 1 of 2` و`shard 2 of 2`. النصفان غير مطلوبين بذاتهما: تُبلغ `quality-windows` عن السياقات المطلوبة ولا تنجح إلا حين تنجح كل خلية `quality`، فخلية فاشلة واحدة تجعل سياقات <bdi>Windows</bdi> الستة كلها حمراء.
+
+لا شيء غير ذلك يمنع الدمج. وهذا يشمل CodeQL وScorecard وpip-audit.
 
 ## تغييرات المشرف المعلّقة
 
-ينوي المشرف إضافة هذه السياقات الـ 25 إلى القائمة المطلوبة. تُعلِن ترويسة كل سير عمل أن المهمة فحصٌ مطلوب، ولا يحمل مُشغِّل طلبات السحب الخاص به مُرشِّح <bdi>`paths`</bdi>، لذا يعمل على كل طلب سحب إلى <bdi>`main`</bdi>. وإلى أن يُضاف سياقٌ ما، لا يحجب الفشلُ فيه الدمج.
+ينوي المشرف على المشروع أن يشترط 30 سياقًا إضافيًا. وهي تُبلَغ أصلًا في كل طلب سحب إلى `main`: سياقات `ci.yml` بالطريقة التي تُبلَغ بها سياقاته المطلوبة، والبقية لأن سيور عملها دون مرشّح `paths`. وإلى أن يُضاف سياق، لا يمنع إخفاقه الدمج بمفرده. أما خلية <bdi>Python 3.15</bdi> الفاشلة فتمنعه أصلًا، لأنها تجعل سياقات <bdi>Windows</bdi> المطلوبة حمراء.
 
-<bdi>`clean-install-gate.yml`</bdi>، 7 سياقات:
+| سير العمل | السياقات |
+|---|---|
+| `ci.yml` (2) | `quality / ubuntu-latest / py3.15` و`quality / windows-latest / py3.15` |
+| `clean-install-gate.yml` (7) | `installer-shell-compat / <os>` على `ubuntu-latest` و`macos-latest` و`windows-latest`؛ و`clean-install-gate / <os>` و`wheel-smoke / <os>` على `ubuntu-latest` و`windows-latest` |
+| `harness-matrix.yml` (20) | `matrix (<adapter>)`، واحد لكل محوِّل في مصفوفة المهمة |
+| `installer-lint.yml` (1) | `installer-lint` |
 
-```text
-installer-shell-compat / ubuntu-latest
-installer-shell-compat / macos-latest
-installer-shell-compat / windows-latest
-clean-install-gate / ubuntu-latest
-clean-install-gate / windows-latest
-wheel-smoke / ubuntu-latest
-wheel-smoke / windows-latest
-```
-
-<bdi>`harness-matrix.yml`</bdi>، 17 سياقًا، سياق <bdi>`matrix (<adapter>)`</bdi> واحد لكل محوّل في مصفوفة المهمة:
-
-```text
-matrix (antigravity)
-matrix (claude-code)
-matrix (codebuddy)
-matrix (codex)
-matrix (cursor)
-matrix (gemini-cli)
-matrix (github-copilot)
-matrix (glm)
-matrix (hermes)
-matrix (kimi-code)
-matrix (kiro)
-matrix (open-claw)
-matrix (opencode)
-matrix (qwen-code)
-matrix (trae)
-matrix (windsurf)
-matrix (zed)
-```
-
-<bdi>`installer-lint.yml`</bdi>، سياق واحد:
-
-```text
-installer-lint
-```
-
-بمجرد أن تصبح سياقات <bdi>`harness-matrix.yml`</bdi> مطلوبة، يضيف تسجيل محوّل جديد سياق <bdi>`matrix (<adapter>)`</bdi>، وتكتسبه القائمة المطلوبة في التغيير نفسه. ويبقى الإعداد «اشتراط أن تكون الفروع مُحدَّثة قبل الدمج» مُعطَّلًا. وعند تطبيق تغيير معلّق، انقله إلى الأقسام الفعّالة أعلاه في التغيير نفسه.
+متى صارت سياقات `harness-matrix.yml` مطلوبة، فالتغيير الذي يسجّل محوِّلًا يضيف أيضًا سياقه إلى القائمة المطلوبة. ويبقى <bdi>"Require branches to be up to date before merging"</bdi> مُطفأً. وحين يُطبَّق تغيير معلّق، انقله إلى الأقسام الحيّة أعلاه في التغيير نفسه.
 
 ## وتيرة التدقيق
 
-يُراجَع هذا الملف في كل تدقيق أمني وعند كل نقطة تفتيش لهندسة الإصدار. الانحراف بين هذا الملف والتهيئة الفعلية لحماية الفرع اكتشافٌ عالي الخطورة. اقرأ التهيئة الفعّالة باستخدام:
-
-```bash
-gh api repos/ahmed-g-gad/apothem/branches/main/protection
-gh api repos/ahmed-g-gad/apothem/rulesets
-```
-
-## المراجع
-
-- [<bdi>OpenSSF Scorecard</bdi> — فحص <bdi>Branch-Protection</bdi>](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection)
-- [<bdi>GitHub</bdi> — حول الفروع المحمية](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-- [<bdi>GitHub</bdi> — إدارة قاعدة حماية فرع](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
-- [<bdi>GitHub</bdi> — الموافقة على طلب سحب يتطلّب مراجعات](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)
-- [<bdi>CODEOWNERS</bdi> في <bdi>Apothem</bdi>](https://github.com/ahmed-g-gad/apothem/blob/main/.github/CODEOWNERS) — ملكية المراجعة بحسب المسار
-- [سِيَر عمل <bdi>CI</bdi> في <bdi>Apothem</bdi>](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md) — سِيَر العمل التي يأتي منها كل سياق مطلوب
-- <bdi>`rules/production-ready-prs.md`</bdi> القسم 1 — انضباط مجموعة التغييرات نفسها الذي تفرضه هذه الحماية
+قارن هذه الصفحة بالقاعدة الحيّة في كل تدقيق أمني وقبل كل إصدار. أي اختلاف ملاحظة تدقيق عالية الخطورة.

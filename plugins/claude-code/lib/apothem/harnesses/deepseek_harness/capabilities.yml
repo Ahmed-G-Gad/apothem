@@ -1,0 +1,67 @@
+# Per rules/agent-capability-discipline.md §1 / §3 / §7. DeepSeek Harness
+# (dsh, a developer preview pinned at dsh-v0.3.0-rc.4) reads $DSH_HOME/AGENTS.md
+# and $DSH_AGENTS_HOME/AGENTS.md as its user-global instruction chain and scans
+# project .dsh/skills, project .agents/skills, $DSH_HOME/skills and
+# $DSH_AGENTS_HOME/skills for SKILL.md bundles (DSH_HOME defaults to ~/.dsh,
+# DSH_AGENTS_HOME to ~/.agents). Slash commands and subagents are TypeScript
+# plugin code with no Markdown file surface: commands ship as skills in the
+# shared ~/.agents/skills/ folder (a user-invocable skill runs as /<name>), and
+# the helper definitions and hook helpers land under the Apothem support subtree
+# $DSH_HOME/.apothem/support/, which the AGENTS.md block names. MCP servers are
+# @deepseek-ai/dsh-mcp-client rows in the operator-owned cordis.patch.yml layers.
+
+mcp_servers:
+  - dsh-home-cordis.patch.yml-dsh-mcp-client-rows-operator-owned
+# Operator-owned MCP surface: the adapter recognizes it but authors no entries.
+mcp_servers_authored: false
+sub_agent_dispatch: true
+custom_command_support: "skills"
+recommended_postfix_rendering: "plain-text"
+long_context_compaction: "profile-managed"
+context_ignore_surface: "not-documented-in-current-pin"
+layered_context_surface: "$DSH_HOME/AGENTS.md plus ~/.agents/skills (skills and command skills), $DSH_HOME/.apothem/support/{agents,hooks} and ~/.config/apothem/{rules,templates}"
+lsp_symbol_navigation: "tracked-gap-no-adapter-owned-LSP-surface"
+hook_learning_capture: "artifact-evolution-cycle"
+standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
+# web-fetch / browser-retrieval surface — the backing capability dimension for
+# rules/authoritative-referencing-access.md §2 step 1 ("a fetch or browser
+# capability"). Vendor-documented YES: the dsh-base bundle, which the shipped
+# web, headless, sdk and acp profiles include, provides web search and HTTP(S)
+# fetch out of the box, and
+# the @deepseek-ai/dsh-tool-web package names the tools web_search and
+# web_fetch. The evidence triple lives at its canonical home,
+# STANDARD-CONVENTION-PIN.md "Web-Fetch / Browser-Retrieval Surface", per
+# rules/agent-capability-discipline-matrix.md §1A.
+web_fetch: "yes"
+tool_surface_restrictions:
+  - secrets-paths
+  - destructive-shell-ops
+  - network-write-unsigned
+system_prompt_template_path: "templates/AGENTS.md"
+agent_memory_surface: "AGENTS.md hierarchy"
+# What each source frontmatter key becomes in a converted cohort (see
+# tests/unit/test_conversion_losses.py for the value vocabulary). Commands ship
+# as skills in ~/.agents/skills/ with the shared skill emission, so the bytes are
+# the same whichever adapter writes the folder: version, updated and portability
+# fold under the standard `metadata` map. The skill-filesystem provider reads
+# name, description, whenToUse, metadata, disable-model-invocation and
+# user-invocable (packages/skill/skill-filesystem/README.md at the pinned tag);
+# argument-hint and allowed-tools are not among them.
+conversion_losses:
+  commands:
+    name: "native:name"
+    description: "native:description"
+    argument-hint: "ignored"
+    disable-model-invocation: "native:disable-model-invocation"
+    allowed-tools: "ignored"
+    version: "native:metadata.version"
+    updated: "native:metadata.updated"
+    portability: "native:metadata.portability"
+# Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
+# up by the user), via-mcp (no native tool; an MCP server the user adds can
+# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# "Browser and Computer Use".
+computer_use:
+  browser: "via-mcp"
+  desktop: "via-mcp"

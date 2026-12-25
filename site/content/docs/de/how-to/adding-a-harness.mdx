@@ -1,85 +1,58 @@
 ---
 title: "Einen Harness hinzufügen"
-description: "Aktiviere einen Harness-Adapter, damit seine native Konfiguration aus dem gemeinsamen Profil materialisiert wird."
+description: "Aktivieren Sie einen Harness-Adapter, damit seine native Konfiguration aus dem gemeinsamen Profil erzeugt wird."
 machineTranslated: true
-sourceHash: "d42e0475934c3217"
+sourceHash: "b4ad5f859d89f61c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Ziel: einen weiteren Harness aktivieren, damit Apothem die native Konfiguration
-dieses Harness aus deinem gemeinsamen Profil materialisiert.
+Richten Sie ein weiteres Werkzeug aus Ihrem gemeinsamen Profil ein. Sie brauchen ein Profil
+(`apothem profile init` legt eines an) und den Befehl `apothem`: Liegt er nicht in Ihrem
+`PATH`, verwenden Sie `~/.local/bin/apothem` oder `npx @ahmed-g-gad/apothem`.
 
-## Voraussetzungen
+## Installieren
 
-- Ein gemeinsames Profil unter `~/.config/apothem/profile.yaml` (erstelle eines
-  mit `apothem profile init`, falls es noch nicht existiert).
-- Die `apothem`-CLI in deinem `PATH`. Wenn du den eigenständigen Quellbaum
-  installiert hast und sein Ordner noch nicht in `PATH` liegt, führe den Shim
-  über seinen vollständigen Pfad aus (standardmäßig `~/.local/bin/apothem`) oder
-  kopiere den Befehl, den der Installer ausgegeben hat — oder verwende
-  `npx @ahmed-g-gad/apothem`.
-
-## Schritte
-
-1. Liste die registrierten Harnesses auf und sieh nach, welche bereits
-   installiert sind:
+1. Ermitteln Sie den Namen des Harness und sehen Sie nach, was bereits installiert ist:
 
    ```bash
    apothem harnesses list
    ```
 
-   `apothem harnesses list` gibt jede unterstützte ID aus; derselbe Satz steht in
-   der [Harness-Liste](/docs/harnesses) und in der quellgenerierten
-   [Harness-Registry](/docs/reference/harness-registry). Wähle die ID für dein
-   Werkzeug, statt die Liste hier fest zu codieren — sie wächst, sobald Adapter
-   hinzugefügt werden.
-
-2. Untersuche den Ziel-Harness, um seinen Geltungsbereich und Ausgabepfad zu
-   bestätigen:
+2. Prüfen Sie seinen Bereich. `Scope: project` bedeutet, dass jeder Befehl unten
+   `--project PATH` braucht; `Scope: user` bedeutet, dass er in Ihr Home-Verzeichnis
+   schreibt:
 
    ```bash
-   apothem harnesses show cursor
+   apothem harnesses show grok-build
    ```
 
-   Eine Zeile `Scope: project` bedeutet, dass der Adapter in einen Projektbaum
-   materialisiert und `--project PATH` benötigt; `Scope: user` materialisiert in
-   ein Konfigurationsverzeichnis im Benutzer-Geltungsbereich und braucht kein
-   Projekt-Flag.
-
-3. Sieh dir die Installation in der Vorschau an, ohne Dateien zu schreiben:
+3. Sehen Sie sich die Installation vorab an. Dabei wird nichts geschrieben:
 
    ```bash
-   apothem install --harness cursor --project /path/to/project --dry-run
+   apothem install --harness grok-build --project /path/to/project --dry-run
    ```
 
-4. Installiere den Harness. Für einen Harness im Benutzer-Geltungsbereich:
+4. Installieren Sie und prüfen Sie dann, dass die Dateien vorhanden sind und sich parsen
+   lassen:
 
    ```bash
-   apothem install --harness claude-code
+   apothem install --harness grok-build --project /path/to/project
+   apothem verify --harness grok-build --project /path/to/project
    ```
 
-   Für einen Harness im Projekt-Geltungsbereich gib den Projektstamm an:
+   Eine Zeile, die auf `is verified` und einen Pfad endet, bedeutet, dass es geklappt hat.
 
-   ```bash
-   apothem install --harness cursor --project /path/to/project
-   ```
+`--harness all` installiert jeden Harness, dessen Werkzeug auf Ihrem Rechner vorhanden ist,
+außer denen in `exclude_harnesses` des Profils. Auch das braucht `--project`.
 
-   Installiere jeden unterstützten Harness auf einmal mit `--harness all`
-   (Harnesses im Projekt-Geltungsbereich benötigen weiterhin `--project`; in
-   `exclude_harnesses` im Profil aufgeführte IDs werden übersprungen).
+## Wenn das Werkzeug nicht gefunden wird
 
-## Verifizieren
+Apothem richtet einen Harness nur ein, wenn sein Werkzeug auf diesem Rechner vorhanden ist.
+Andernfalls bricht ein namentlich genannter Harness mit `harness.tool_absent` ab, und
+`--harness all` überspringt ihn. Sehen Sie mit `apothem harnesses detect` nach, was gefunden
+wird, oder ergänzen Sie `--include-absent`, um trotzdem zu installieren (siehe
+[Werkzeugerkennung](/docs/cli-reference/install#tool-detection)).
 
-```bash
-apothem verify --harness cursor --project /path/to/project
-```
+## Nächste Schritte
 
-Eine Zeile `✓ <harness-id> is verified` bestätigt, dass die verwalteten Ziele
-existieren und geparst werden. `apothem doctor` liefert die Gesamtsystemansicht
-über jedes Harness hinweg.
-
-## Verwandtes
-
-- [Das Profil bearbeiten](/docs/how-to/editing-the-profile), um zu ändern, was
-  der Adapter materialisiert, und führe anschließend `apothem update` erneut aus.
-- [Installieren](/docs/install) behandelt die Erstinstallation.
+[Bearbeiten Sie das Profil](/docs/how-to/editing-the-profile) und führen Sie dann
+`apothem update --harness <name>` aus, um die Änderung anzuwenden.

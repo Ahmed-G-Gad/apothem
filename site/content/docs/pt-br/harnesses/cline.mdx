@@ -1,0 +1,71 @@
+---
+title: "Cline"
+description: "O que o Apothem configura no Cline: um arquivo de regras global e skills compartilhadas para a CLI, a extensão de IDE e o SDK, onde vai cada um e o que continua sendo seu."
+machineTranslated: true
+sourceHash: "cc1c9889f1113bf1"
+---
+
+O Cline, o assistente de código aberto da Cline Bot, recebe um arquivo de regras que vale em
+todos os workspaces, além das skills do Apothem. A CLI, a extensão de IDE e o SDK os
+compartilham. O adaptador está em disponibilidade geral (GA).
+
+## Instalação
+
+Instale antes a CLI do Cline: `npm install -g cline`, com Node.js 20 ou posterior
+([instalar o Cline](https://docs.cline.bot/getting-started/installing-cline.md)). Depois:
+
+```bash
+apothem install --harness cline
+```
+
+## O que ele grava
+
+| Caminho | O que é |
+| --- | --- |
+| `~/.cline/rules/apothem-rules.md` | Um bloco do Apothem com o seu perfil e as regras resumidas. O seu texto em volta dele permanece |
+| `~/.cline/.apothem/` | Os seus dados: `contexts/`, `learning/` e `memory/` |
+| `~/.agents/skills/` | [Skills e comandos como skills](/docs/harnesses#skills-in-your-user-home) |
+| `~/.config/apothem/rules/`, `templates/` | As regras completas e os modelos que as skills citam |
+| `~/.config/apothem/agents/` | Os auxiliares do Apothem, para consulta |
+
+- **Regras.** O arquivo não tem cabeçalho, por isso o Cline o aplica em todo lugar
+  ([regras](https://docs.cline.bot/customization/cline-rules.md)). Os outros arquivos dessa
+  pasta não são tocados. O Cline também lê `.clinerules/`, `.cline/rules/` e `AGENTS.md` em
+  um workspace, e uma regra do workspace prevalece sobre uma global.
+- **Quais arquivos o Cline lê ali.** A documentação dele não diz. O código-fonte da CLI, lido
+  em 2026-12-21, lê os arquivos `.md`, `.markdown` e `.txt` no nível superior da pasta.
+- **Skills.** O Cline inicia uma quando o seu pedido corresponde à descrição dela, ou quando
+  você digita `/` e a escolhe ([skills](https://docs.cline.bot/customization/skills.md)). O
+  Apothem não confirmou o que o Cline faz com uma chave de cabeçalho de `SKILL.md` que ele
+  não lista.
+- **Auxiliares.** O Cline não documenta nenhum formato de arquivo para a pasta `agents/`
+  dele. O arquivo de regras diz a ele que leia o arquivo de um auxiliar e passe o texto a um
+  subagente.
+- **Os hooks não são instalados.** O Cline os executa como código em um plugin JavaScript ou
+  TypeScript.
+- **MCP e configurações continuam sendo seus.** O Apothem não grava `cline_mcp_settings.json`
+  nem `global-settings.json` em `~/.cline/data/settings/`.
+- **Nomes deixados de fora:** `goal`, `plan` e `research`. O Cline não usa nenhum deles, mas
+  outras ferramentas que leem `~/.agents/skills/` usam.
+
+**Navegador e área de trabalho:** o Cline não tem ferramenta própria de navegador nem de área de trabalho; as duas vêm de um servidor MCP que você adiciona.
+
+## Outra pasta do Cline
+
+Defina `CLINE_DIR` e tanto o Cline quanto a instalação usam essa pasta em vez de `~/.cline/`
+([configuração](https://docs.cline.bot/getting-started/config.md)). As skills e os arquivos em
+`~/.config/apothem/` não mudam de lugar.
+
+- Defina a variável do mesmo modo onde você executa o Cline e onde executa o Apothem.
+- Use um caminho completo. O Apothem não expande um `~` inicial, e um caminho relativo
+  depende da pasta em que você está.
+- Um caminho dentro da sua pasta do usuário que um link leva para fora dela interrompe a
+  instalação e a desinstalação antes que alterem qualquer coisa.
+
+## Problemas e soluções
+
+| O que você vê | O que fazer |
+| --- | --- |
+| O arquivo de regras está na pasta errada | Confira `CLINE_DIR`. Defina a variável como o Cline a vê e instale de novo |
+
+Igual em todas as ferramentas: [verificar, atualizar e desinstalar](/docs/harnesses#check-update-and-uninstall), [portão de conformidade](/docs/harnesses#conformity-gate) e [problemas comuns](/docs/harnesses#common-problems).

@@ -1,11 +1,11 @@
-# SPDX-License-Identifier: MIT
-
 # Handoff Manifest Schema
 #
 # YAML-fronted schema specification for the Handoff Manifest carried through
-# the `/plan-*` pipeline. `plan-spec` creates the manifest; `plan-generate`,
-# `plan-review`, `plan-design`, and `plan-execute` augment it as they add
-# validated artifacts. Downstream commands refuse to proceed if the manifest is
+# the `/plan-*` pipeline, and through the `/research-*` pipeline with the
+# optional `research` block. `plan-spec` creates the manifest; `plan-generate`,
+# `plan-review`, `plan-design`, `plan-verify`, `plan-execute`, and `plan-doc`
+# augment it as they add validated artifacts; `plan-amend` records the time of
+# its last amendment. Downstream commands refuse to proceed if the manifest is
 # missing, malformed, or violates the `p0-unresolved: 0` / `p1-unresolved: 0`
 # invariant.
 #
@@ -25,13 +25,18 @@ command:
     - plan-generate
     - plan-review
     - plan-design
+    - plan-verify
     - plan-execute
+    - plan-doc
+    - plan-amend
     - plan-status
   description: |
     The most recent command that emitted or augmented this manifest. The
     canonical sequence is `plan-spec` → `plan-generate` → `plan-review` →
     `plan-design` (conditional for architecture-bearing suites) →
-    `plan-execute`; `plan-status` is read-only but may report against the same
+    `plan-verify` (readiness) → `plan-execute` → `plan-verify` (conformance) →
+    `plan-doc`; `plan-amend` writes the manifest when it changes a suite at
+    any point; `plan-status` is read-only but may report against the same
     manifest shape.
 
 repository:
@@ -72,8 +77,8 @@ downstream:
   required: true
   description: |
     The downstream consumer. One of the canonical command paths
-    (`/plan-generate`, `/plan-review`, `/plan-design`, `/plan-execute`,
-    `/plan-status`) OR the literal string `none (standalone invocation)` per
+    (`/plan-generate`, `/plan-review`, `/plan-design`, `/plan-verify`,
+    `/plan-execute`, `/plan-doc`, `/plan-status`) OR the literal string `none (standalone invocation)` per
     the standalone-invocation discipline.
 
 p0-unresolved:
@@ -128,7 +133,9 @@ placeholders:
           - plan-generate
           - plan-review
           - plan-design
+          - plan-verify
           - plan-execute
+          - plan-doc
         description: |
           The command that surfaced and deferred the question.
       resolve-by-gate:
@@ -153,7 +160,7 @@ appendices:
         path:
           type: string
           required: true
-          description: Path to the Consideration Log inside the emitted spec (e.g., `_spec/spec.md#appendix-a-consideration-log`).
+          description: Path to the Consideration Log file (e.g., `_spec/consideration-log.md`).
         row_count:
           type: integer
           required: true
@@ -311,6 +318,169 @@ plan_design:
     architecture-bearing outputs; `/architecture-review` consumes the same
     design artifact during the Audit Review Sequence.
 
+plan_verify:
+  type: object
+  required: false
+  properties:
+    readiness:
+      type: object
+      required: false
+      properties:
+        verdict:
+          type: string
+          required: true
+          enum:
+            - READY
+            - DIVERGES
+            - BLOCKED
+        verdict_path:
+          type: string
+          required: true
+          description: |
+            Path to the readiness verdict file, normally
+            `_outputs/verify/readiness.md`.
+        checked_at:
+          type: string
+          required: true
+          format: iso8601
+          description: |
+            ISO-8601 UTC timestamp of the readiness run, the same value as the
+            verdict file's `checked_at:` line.
+      description: |
+        Written by `/plan-verify --mode readiness` (and by a `both` run).
+        `/plan-execute` gates on this entry only: it refuses on `DIVERGES` or
+        `BLOCKED`, and treats the entry as absent when `checked_at` is older
+        than `plan_amend.amended_at`.
+    conformance:
+      type: object
+      required: false
+      properties:
+        verdict:
+          type: string
+          required: true
+          enum:
+            - CONFORMS
+            - DIVERGES
+            - BLOCKED
+        verdict_path:
+          type: string
+          required: true
+          description: |
+            Path to the conformance verdict file, normally
+            `_outputs/verify/conformance.md`.
+        checked_at:
+          type: string
+          required: true
+          format: iso8601
+          description: |
+            ISO-8601 UTC timestamp of the conformance run.
+        phases:
+          type: array
+          required: true
+          items:
+            type: string
+          description: |
+            The executed phases the run checked (for example `["03"]`).
+      description: |
+        Written by `/plan-verify --mode conformance` (and by a `both` run),
+        which checks every executed phase, and by `/plan-execute` for the one
+        phase it just built or, at its Sequence Gate, for the completed phase
+        immediately before the one it starts. `/plan-execute` starts a phase
+        only after a current `CONFORMS` verdict for that previous phase; a
+        phase's own verdict never stops it from being re-run. `/plan-doc`
+        reads a `CONFORMS` verdict here as the signal that the built work
+        matches the spec only when `phases` names every executed phase (every
+        phase the PROGRESS.md Phase Tracker marks COMPLETE) and `checked_at`
+        is newer than each of those phases' finish times and
+        `plan_amend.amended_at`. This entry never stands in for `readiness`.
+    findings_path:
+      type: string
+      required: false
+      description: |
+        Path to the findings registry shared by every mode, normally
+        `_outputs/verify/findings.md`; each row records its mode.
+  description: |
+    Optional augmentation emitted by `/plan-verify`. Readiness and conformance
+    keep separate entries and separate verdict files, so a run in one mode
+    never overwrites the other mode's verdict. A closing run writes only its
+    own verdict file (`_outputs/verify/closing.md`) and adds no entry here.
+
+plan_amend:
+  type: object
+  required: false
+  properties:
+    amended_at:
+      type: string
+      required: true
+      format: iso8601
+      description: |
+        ISO-8601 UTC timestamp of the most recent `/plan-amend` run, the same
+        value as its PLAN-NOTES.md decision-ledger entry.
+  description: |
+    Optional augmentation emitted by `/plan-amend`, which also sets
+    `command: plan-amend`. A readiness or conformance verdict whose
+    `checked_at` is older than `amended_at` is stale, and `/plan-execute`,
+    `/plan-status` and `/plan-doc` treat it as absent.
+
+research:
+  type: object
+  required: false
+  properties:
+    contribution-type:
+      type: string
+      required: false
+      enum:
+        - method
+        - mechanism
+        - empirical-finding
+        - dataset-or-resource
+        - design
+        - proof
+        - interpretation
+        - position
+        - synthesis
+        - replication
+      description: |
+        The contribution type `/research-spec` records from the discipline
+        profile, using the values of the contribution-type table in
+        `skills/research-suite/references/discipline-profile.md`. It sets the
+        evidence the advancement gate expects.
+    discipline-profile:
+      type: string
+      required: false
+      description: |
+        Path to the discipline profile, normally
+        `_inputs/discipline-profile.md`. Every research stage reads it.
+    skipped-stages:
+      type: array
+      required: false
+      items:
+        type: object
+        properties:
+          stage:
+            type: string
+            required: true
+          reason:
+            type: string
+            required: true
+      description: |
+        Each research stage skipped for this suite, with the recorded reason.
+        Only stages the discipline profile marks skippable may appear; review
+        is never skipped. A successor stage's Sequence Gate accepts a
+        predecessor listed here.
+    loop-round:
+      type: integer
+      required: false
+      minimum: 0
+      description: |
+        The `/research` improvement-loop round that produced this manifest;
+        0 before the first loop round. The round count never exceeds the
+        `research.max_rounds` setting.
+  description: |
+    Optional augmentation carried by the `/research-*` stages. The research
+    stages reuse the manifest's common fields with their own stage names; this
+    block holds what is specific to a research suite.
+
 # -----------------------------------------------------------------------------
 # Worked example
 # -----------------------------------------------------------------------------
@@ -326,13 +496,13 @@ plan_design:
 # placeholders: []
 # appendices:
 #   consideration_log:
-#     path: _spec/spec.md#appendix-a-consideration-log
+#     path: _spec/consideration-log.md
 #     row_count: 38
 #   potency_map:
-#     path: _spec/spec.md#appendix-b-potency-map
+#     path: _spec/potency-map.md
 #     row_count: 47
 #   preservation_audit:
-#     path: _spec/spec.md#appendix-c-preservation-audit
+#     path: _spec/preservation-audit.md
 #     l1_pass: 124
 #     l1_fail: 0
 #     l2_pass: 47
@@ -341,12 +511,12 @@ plan_design:
 #     l3_partial: 0
 #     l3_fail: 0
 #   expertise_gap_log:
-#     path: _spec/spec.md#appendix-d-expertise-gap-log
+#     path: _spec/expertise-gap-log.md
 #     applied_axes_count: 5
 #     not_applicable_axes_count: 2
 #     envelope_limited_axes_count: 0
 #   question_resolution_audit:
-#     path: _spec/spec.md#appendix-e-question-resolution-audit
+#     path: _spec/question-resolution-audit.md
 #     row_count: 6
 #     p0_count: 0
 #     p1_count: 4

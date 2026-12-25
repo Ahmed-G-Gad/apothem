@@ -1,25 +1,19 @@
 ---
 title: "Runbook"
-description: "Runbook Apothem — prosedur operasional langkah demi langkah untuk rilis, penyiapan penerbit, pengaktifan Pages, pemulihan, dan penulisan adapter."
+description: "Prosedur langkah demi langkah untuk pemelihara Apothem: rilis, penyiapan penerbit, situs dokumentasi, pemulihan, merge, pemeriksaan, dan adapter baru."
 machineTranslated: true
-sourceHash: "cd67c6a222612ca3"
+sourceHash: "df330b9bde590a0e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Prosedur operasional untuk para pemelihara. Setiap runbook adalah prosedur yang
-berurutan dan bebas konteks: runbook menggiring keadaan awal yang diketahui
-menuju keadaan akhir yang terverifikasi, ditulis agar kontributor yang cakap
-dapat mengikutinya tanpa konteks sebelumnya.
+Setiap runbook membawa Anda dari keadaan awal yang diketahui ke keadaan akhir yang sudah diperiksa.
 
-## Halaman
-
-| Halaman | Deskripsi |
+| Runbook | Gunakan untuk |
 |------|-------------|
-| [Pengaktifan Pages](/docs/runbooks/pages-enablement) | Menggiring `apothem.ahmedgad.com` dari konfigurasi GitHub Pages yang baru ke halaman arahan HTTPS dengan `200 OK`. |
-| [Siklus rilis](/docs/runbooks/release-cycle) | Menggiring rilis `vX.Y.Z` dari working tree yang bersih ke permukaan GitHub Release dan npm yang terverifikasi. |
-| [Penyiapan akun penerbit](/docs/runbooks/publisher-account-setup) | Mengonfigurasi penerbit tepercaya npmjs.com untuk `@ahmed-g-gad/apothem` dan prasyarat rilis di sisi GitHub. |
-| [Pemulihan rilis](/docs/runbooks/release-recovery) | Memulihkan `ahmed-g-gad/apothem` ke keadaan yang berfungsi ketika urutan cutover rilis gagal di tengah jalan. |
-| [Penulisan adapter harness baru](/docs/runbooks/new-harness-adapter-authoring) | Menulis dan memublikasikan adapter harness baru untuk penyertaan pihak pertama. |
-| [Checklist deployment](/docs/runbooks/deployment-checklist) | Menjalankan checklist verifikasi pra-penerbangan sebelum men-deploy atau membagikan ekosistem Apothem. |
-| [Seremoni merge pemelihara tunggal](/docs/runbooks/solo-maintainer-merge) | Kapan pemelihara dapat men-merge pull request miliknya sendiri secara langsung, dan seremoni merge-mandiri untuk proteksi yang mensyaratkan persetujuan dan memberlakukannya bagi admin. |
-| [Checklist sinkronisasi lintas-mesin](/docs/runbooks/cross-machine-sync-checklist) | Memverifikasi bahwa adapter Claude Code terpasang, tervalidasi, dan dicopot dengan benar pada host baru, dengan pemeriksaan portabilitas lengkap. |
+| [Siklus rilis](/docs/runbooks/release-cycle) | Menerbitkan rilis `vX.Y.Z` dan memeriksanya di GitHub, npm, dan VS Code Marketplace. |
+| [Pemulihan rilis](/docs/runbooks/release-recovery) | Memulihkan saat rilis gagal di tengah jalan. |
+| [Penyiapan akun penerbit](/docs/runbooks/publisher-account-setup) | Menyiapkan trusted publisher npm untuk `@ahmed-g-gad/apothem` dan hal yang dibutuhkan rilis di GitHub. |
+| [Pengaktifan Pages](/docs/runbooks/pages-enablement) | Menyajikan `apothem.ahmedgad.com` lewat HTTPS dari GitHub Pages. |
+| [Seremoni merge pemelihara tunggal](/docs/runbooks/solo-maintainer-merge) | Menggabungkan pull request Anda sendiri saat proteksi branch mewajibkan persetujuan dan menerapkannya juga pada admin. |
+| [Penulisan adapter harness baru](/docs/runbooks/new-harness-adapter-authoring) | Menambahkan dukungan untuk alat lain. |
+| [Daftar periksa deployment](/docs/runbooks/deployment-checklist) | Memeriksa pohon sumber sebelum Anda men-deploy atau membagikannya. |
+| [Daftar periksa sinkronisasi antarmesin](/docs/runbooks/cross-machine-sync-checklist) | Memeriksa bahwa adapter Claude Code terpasang, tervalidasi, dan tercopot di mesin baru. |

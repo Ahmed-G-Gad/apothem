@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Cover this repository with behavior-first tests: write them, run them, triage every failure, and show me the coverage gaps on the critical paths.

@@ -1,69 +1,47 @@
 ---
 title: "/plan-generate"
-description: "/plan-generate——作成済みの仕様ファイル _spec/spec.md から完全なマスタープランスイートを生成します。"
+description: "仕様書を、タスクとチェックを持つフェーズのスイートにします。"
 machineTranslated: true
-sourceHash: "1b246b14ee059aad"
+sourceHash: "f1b7354a074d0d07"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **役割：** ジェネレーター
-- **パイプライン位置：** 中間
+スイートの `_spec/spec.md` を読み、未定の点のうち、答えによってプランが変わるものだけを尋ねて、フェーズに分けたプランを書きます。残りは自分で決め、その理由を記録します。承認を求めて停止し、何も構築しません。
 
-作成済みの `_spec/spec.md` から完全なマスタープランスイートを生成します。
+## 使い方
 
-## 正規の呼び出し
-
-```bash
-/plan-generate
+```text
+/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL]
+               [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
+               [--override]
 ```
 
-引数付き：
+| 引数 | 動作 |
+| --- | --- |
+| `path/to/prose.md` | `--override` と一緒の場合のみ読み込みます。それ以外は、メモを `/plan-spec` に渡してください。 |
+| `--mode` | 新しい作業は `NEW`、既存プロジェクトの作り直しは `OVERHAUL`。 |
+| `--seriousness` | `EXPLORING`、`PERSONAL_USE`、`SHARED`、`PUBLIC_LAUNCH`。[厳格度レベル](/docs/concepts/seriousness-tiers)を参照。 |
+| `--context`, `--mission`, `--domain` | 尋ねられる前に、あらかじめ指定します。 |
+| `--dry-run` | フォルダー、フェーズ、依存関係、主なリスクを表示し、何も書き込みません。 |
+| `--override` | 前のステージがなくても実行し、そのことを `PLAN-NOTES.md` に記録します。 |
 
-```bash
-/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL] [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
-```
+## うまくいかない場合
 
-## 入力
+- **`Blocked: run /plan-spec first`。** スイートに承認済みの仕様書がないか、その記録が不完全です。`_inputs/` の草稿は数えません。
+- **スイートがすでにある場合。** 再開するか、接尾辞を付けるか、中止するか、上書きするかを尋ねます。上書きすると、古いフェーズとレポートは削除されます。
+- **チェックが失敗し続ける場合。** `review.round_cap` 回（3）の後、指摘事項を表示します。
 
-`/plan-spec` からの作成済みの `_spec/spec.md` と `_inputs/handoff-manifest.yml`（散文だけでは拒否されます。`_spec/spec.md` を作成するには `/plan-spec` を実行してください。`--override` はゲートを迂回し、PLAN-NOTES.md の所見として記録します）。
+## 書き込まれるもの
 
-## 出力
+| ファイル | 内容 |
+| --- | --- |
+| `PREAMBLE.md` | 背景、標準、規約 |
+| `MASTER-PLAN.md` | 決定事項、フェーズ、その順序、リスク |
+| `PROGRESS.md` | 状態と再開位置 |
+| `PLAN-NOTES.md` | 決定事項、回答、チェック結果 |
+| `phases/NN-topic/PHASE.md` | 1 つのフェーズ: 範囲、タスク、入力、出力、チェック |
 
-`PREAMBLE.md`、`MASTER-PLAN.md`、`PROGRESS.md`、`PLAN-NOTES.md`、およびフェーズごとの `phases/**/PHASE.md` ファイル、加えて拡張済みの `_inputs/handoff-manifest.yml`。
+フェーズが `plan.phase_max_tasks`（10）、`plan.phase_max_files`（無関係なファイル 5 個）、`plan.phase_max_tokens`（2000）を超えると分割します。最後のフェーズは結果全体をテストします。範囲から外した作業は、別の `<suite>-maintenance` スイートに移します。
 
-## 下流
+スイートは、`plan.phase_tiers.medium`（50 フェーズ）または `plan.spec_tiers.medium`（仕様書の 100 セクション）以上で中規模、`plan.phase_tiers.large`（500）または `plan.spec_tiers.large`（1000）以上で大規模と数えます。中規模のスイートには索引と対応表が加わり、フェーズを `plan.group_phases.min` から `plan.group_phases.max`（5～20）個ずつのグループに分けます。大規模なスイートは、相互にリンクした複数のスイートに分割します。
 
-/plan-review（下流）。`/plan-execute` は、レビューのスコアカードが存在する場合にのみ（または `--override` を付けた場合に）実行します
-
-## ワークフローのフェーズ
-
-このコマンドは、作成済みの仕様から完全なマスタープランスイートを生成します。
-
-1. **要件の取り込み** — `_spec/spec.md` と上流のハンドオフマニフェストを読み取ります。仕様が存在しない場合は `Blocked: run /plan-spec first` で拒否します。
-2. **発見** — 5 つの認知フィルターを用いてシリアスネスに応じた発見を実行し、すべての権威データのギャップを構造化問い合わせチャネルを通じて解決します。
-3. **分解** — 作業を、明示的な依存順序を持つ非循環のフェーズグラフへと分解します。
-4. **スイートの発行** — `PREAMBLE.md`、`MASTER-PLAN.md`、`PROGRESS.md`、`PLAN-NOTES.md`、およびすべての `phases/NN-topic/PHASE.md` を作成します。
-5. **事前出力ゲートの実行** — 発行されたすべての成果物に対して 15 バーのスイープを実行します。失敗は、解決されるまでユーザー承認をブロックします。
-
-## 失敗モード
-
-| 症状 | 原因 | 復旧 |
-|---------|-------|----------|
-| Blocked: run /plan-spec first | 作成済みの `_spec/spec.md` がない | `/plan-spec` を実行して仕様を作成し、マニフェストを発行する |
-| `_inputs/` ファイルに対する生成 | 仕様がまだ引き出しの途中 | まず `/plan-spec` で `_inputs/forge.md` を `_spec/spec.md` へ昇格する |
-| 事前出力バーが失敗 | 発行された成果物がゲートを通らない | ユーザー承認の前に、失敗したバーを修正する |
-
-## 例
-
-```bash
-# 生成されるフェーズグラフをプレビューするためのドライラン
-/plan-generate --dry-run
-
-# 作成済みの散文からスイートを生成する
-/plan-generate path/to/prose.md --mode NEW
-```
-
-## 相互参照
-
-- [パイプラインの概要](/docs/pipeline)
-- [コマンドリファレンス](/docs/reference/commands)
+次のステップ: [`/plan-review`](/docs/pipeline/plan-review)。

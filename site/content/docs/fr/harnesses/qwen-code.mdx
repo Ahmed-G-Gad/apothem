@@ -1,168 +1,77 @@
 ---
 title: "Qwen Code"
-description: "Adaptateur d'environnement Apothem pour Qwen Code (bêta)."
+description: "Ce qu'Apothem met en place pour Qwen Code : paramètres, hooks, instructions, commandes, skills et sous-agents dans ~/.qwen, les réglages de co-auteur, et ce qu'efface une mise à jour."
 machineTranslated: true
-sourceHash: "3816f40769260b37"
+sourceHash: "6ed37607646c6cac"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Éditeur :** Alibaba Cloud
-- **Nom d'installation :** `qwen-code`
-- **Statut :** Bêta
-- **Configuration native :** `~/.qwen/`
+Qwen Code d'Alibaba Cloud reçoit des paramètres avec des hooks, un fichier d'instructions, des
+commandes, des skills et des sous-agents, le tout dans votre dossier personnel. Son adaptateur est en
+bêta.
 
-## Installation
+## Installer
 
 ```bash
 apothem install --harness qwen-code
 ```
 
-L'adaptateur écrit les settings de Qwen Code, installe une ancre de contexte
-`QWEN.md`, enregistre les répartiteurs de hooks Apothem, convertit les commandes
-Apothem en fichiers de commande Markdown Qwen, installe les skills sous forme de
-répertoires SKILL.md et adapte les définitions d'auxiliaires en sous-assistants
-Qwen.
+## Ce qui est écrit
 
-**Fichiers écrits :**
+| Sous `~/.qwen/` | Ce que c'est |
+| --- | --- |
+| `settings.json` | Les hooks, les réglages de co-auteur et les [serveurs MCP](/docs/reference/mcp) de votre profil, fusionnés avec les vôtres |
+| `QWEN.md` | Un bloc d'Apothem. Il se termine par les chemins complets des fichiers annexes. Votre texte autour reste |
+| `apothem/rules/00-apothem-profile.md` | Votre identité et vos préférences, tirées de votre profil |
+| `commands/`, `skills/`, `agents/` | Les commandes, skills et sous-agents d'Apothem. Vos fichiers portant d'autres noms restent |
+| `.apothem/support/` | Les règles, modèles de fichiers et scripts de hooks qu'utilisent `QWEN.md` et les hooks |
+| `.apothem/contexts/`, `learning/`, `memory/` | Vos données. Les [plans](/docs/reference/plans-discipline) restent dans chaque projet, sous `.apothem/plans/` |
 
-```text
-~/.qwen/settings.json
-~/.qwen/QWEN.md
-~/.qwen/apothem/rules/00-apothem-profile.md
-~/.qwen/commands/
-~/.qwen/skills/
-~/.qwen/agents/
-~/.qwen/.apothem/support/{rules,templates,hooks}/
-```
+- **Ne gardez rien à vous dans `~/.qwen/apothem/rules/`.** Chaque installation et mise à jour
+  y supprime tout fichier qu'Apothem n'a pas écrit. Il est d'abord sauvegardé sous
+  `~/.apothem/backups/`, mais cette copie disparaît une fois qu'il existe 10 jeux de sauvegardes plus
+  récents.
+- **`QWEN_HOME` n'est pas pris en compte.** Apothem écrit toujours dans `~/.qwen/`. Si vous réglez
+  `QWEN_HOME` sur un autre dossier, Qwen Code lit ce dossier et non cette installation.
+- **Ne réutilisez pas un nom d'Apothem** pour une commande, un skill ou un sous-agent à vous dans ces
+  dossiers. L'installation et la mise à jour le remplacent, avec une copie sous `~/.apothem/backups/`
+  mais sans message.
+- **Les lignes de co-auteur sont désactivées.** L'installation règle `general.gitCoAuthor.commit` et
+  `general.gitCoAuthor.pr` sur `false`, pour que Qwen Code n'ajoute ni ligne ni mention sur lui-même aux
+  commits et aux pull requests. Réglez l'un ou l'autre sur `true` pour la retrouver. Une valeur que vous
+  avez définie reste, même après une désinstallation.
 
-L'installation crée aussi le dossier de données d'Apothem, `~/.qwen/.apothem/`
-par défaut, avec `contexts/`, `learning/` et `memory/` à l'intérieur. Les plans ne se trouvent que dans un projet, sous `.apothem/plans/`.
+- **L'`AGENTS.md` de vos projets se charge aussi.** Qwen Code lit `QWEN.md` et `AGENTS.md` par
+  défaut, et l'installation ne touche pas à cette liste. Si vous définissez `context.fileName`, votre
+  valeur remplace la liste ; l'installation et la désinstallation la gardent.
+- **Si `context.fileName` vaut `QWEN.md`,** Qwen Code ne lit pas `AGENTS.md`. Les anciennes
+  installations écrivaient cette valeur. Une mise à jour la supprime, ou remet la valeur qu'elle
+  avait remplacée. Quand rien n'indique qui l'a définie, la mise à jour la laisse et affiche une
+  remarque : supprimez la clé pour retrouver le comportement par défaut de Qwen Code.
 
-Le fichier `~/.qwen/apothem/rules/00-apothem-profile.md` est le document de
-profil. Il porte votre identité et vos préférences issues du profil partagé.
+**Navigateur et bureau :** le contrôle du navigateur et du bureau passe par le serveur MCP de l'éditeur pour Computer Use, que vous enregistrez dans vos paramètres (Node.js 22 ou plus récent).
 
-Chaque installation et mise à jour supprime de `~/.qwen/apothem/rules/` tout
-fichier qu'Apothem n'y a pas placé, après l'avoir enregistré dans un ensemble de
-sauvegarde sous `~/.apothem/backups/`. Cette sauvegarde est supprimée dès qu'il
-existe 10 ensembles de sauvegarde plus récents de l'environnement ; conservez
-donc vos propres fichiers ailleurs.
+## Hooks
 
-## Correspondance entre le profil et la configuration native
+[Les hooks d'Apothem](/docs/reference/hooks) s'exécutent sur trois des 23 événements de Qwen Code :
+`SessionStart`, `PreToolUse` et `Stop`.
 
-L'adaptateur rend les clés documentées de `settings.json` pour le contexte et
-les hooks, écrit `QWEN.md` et intègre les commandes, les skills et les
-définitions d'auxiliaires Apothem dans les répertoires de découverte natifs de
-Qwen Code. Les règles, les templates et le matériel source des hooks restent du
-matériel de support sous `~/.qwen/.apothem/support/`.
+## Skills et commandes
 
-## Notes de compatibilité
+- **Listes d'outils.** Qwen Code lit les outils autorisés d'un skill dans `allowedTools`, sous forme de
+  liste YAML, et ignore `allowed-tools`. L'installation réécrit cette clé et garde chaque entrée telle
+  quelle, y compris les motifs comme `Bash(git status *)`. Apothem n'a pas confirmé comment Qwen Code
+  lit un motif. Toutes les autres clés restent identiques.
+- **Deux entrées de plus dans le menu `/`.** `plan-suite` et `research-suite` sont des dossiers de
+  modèles de fichiers, pas des skills à exécuter. Qwen Code ne lit pas la clé qui les masque.
+- **Même nom dans deux dossiers.** Qwen Code lit aussi `~/.agents/skills/` et, dans un
+  projet, `.qwen/skills/` et `.agents/skills/`. Un skill sous `.qwen` l'emporte sur un skill
+  sous `.agents` : celui d'Apothem dans `~/.qwen/skills/` l'emporte donc sur une copie qu'une autre
+  installation a écrite dans `~/.agents/skills/`.
+- **Noms.** Qwen Code a ses propres `/plan` et `/goal`, et une commande ou un skill de
+  même nom les remplacerait. L'installation omet les deux.
+  L'[extension Qwen Code](/docs/reference/harness-registry#command-names-on-each-install-path)
+  n'ajoute que `/apothem`, qui lance cette installation.
 
-`~/.qwen/.apothem/support/` est du matériel de support référencé par `QWEN.md`
-et par les commandes de hook des settings ; ce n'est pas un espace de noms de
-découverte détenu par l'éditeur.
-Le bloc Apothem de `QWEN.md` se termine par une section consacrée aux fichiers
-de support Apothem, qui nomme le répertoire absolu sous
-`~/.qwen/.apothem/support/` par rapport auquel se résout chaque citation de
-style dépôt (`rules/<name>.md`, `templates/...`, `hooks/...`).
-
-**Listes d'outils des skills.** `Qwen Code` lit la liste d'autorisation d'outils
-d'un skill dans la clé de frontmatter en camelCase `allowedTools`, et la valeur
-doit être une liste YAML. Il ignore la clé à trait d'union `allowed-tools` écrite
-pour d'autres agents. Les skills installés portent donc `allowedTools` sous forme
-de liste, une entrée par ligne, à la place de la chaîne `allowed-tools` séparée
-par des virgules du corpus source. Chaque entrée conserve l'orthographe de la
-source, y compris des motifs tels que `Bash(git status *)`. Toutes les autres
-clés du skill, ainsi que le corps du skill, sont installés sans modification.
-
-**Dossiers de skills.** L'adaptateur écrit les skills dans `~/.qwen/skills/`.
-`Qwen Code` lit aussi `~/.agents/skills/` et, dans un projet, `.qwen/skills/` et
-`.agents/skills/`. Lorsque deux dossiers contiennent un skill du même nom, celui
-situé sous `.qwen` l'emporte ; un skill Apothem dans `~/.qwen/skills/` a donc
-priorité sur un skill du même nom qu'un autre adaptateur a écrit dans
-`~/.agents/skills/`.
-
-**Événements de hook.** L'adaptateur raccorde `SessionStart`, `PreToolUse`,
-`PreCompact`, `PostCompact` et `Stop`. `Qwen Code` définit 22 événements de hook,
-et chacun de ces cinq en fait partie. Trois des 22 (`SessionDelete`,
-`TodoCreated` et `TodoCompleted`) n'ont aucun événement `Claude Code` du même nom
-(`Claude Code` nomme les événements de todo `TaskCreated` et `TaskCompleted`) ;
-l'adaptateur n'en raccorde aucun.
-
-## Vérification
-
-```bash
-apothem verify --harness qwen-code
-```
-
-La commande verify confirme que :
-
-1. La configuration native existe au chemin attendu.
-2. Chaque cible gérée existe ; les fichiers gérés ne sont pas vides, et les
-   configurations JSON ou YAML s'analysent correctement. Ajoutez
-   `--profile PATH` pour vérifier en plus que les fichiers installés
-   correspondent à ce profil.
-3. La routine de vérification propre à l'adaptateur signale un succès.
-
-## Mise à jour
-
-```bash
-apothem update --harness qwen-code
-```
-
-Actualise `settings.json`, `QWEN.md`, les commandes natives, les skills, les
-sous-assistants et l'arborescence de support Apothem.
-
-## Désinstallation
-
-```bash
-apothem uninstall --harness qwen-code
-```
-
-Supprime les entrées que l'adaptateur a ajoutées à `~/.qwen/settings.json` (vos
-propres clés, vos serveurs MCP et vos gestionnaires de hook restent en place, et
-le fichier n'est supprimé que si Apothem l'a créé et qu'il n'y reste plus rien
-qui vous appartienne). Supprime le bloc Apothem de `~/.qwen/QWEN.md` et du
-document de profil `~/.qwen/apothem/rules/00-apothem-profile.md` et conserve
-tout autre texte qu'ils contiennent ; chaque fichier n'est supprimé que si rien
-d'autre n'y subsiste. Supprime aussi les fichiers Apothem de
-`~/.qwen/commands/`, `~/.qwen/skills/`, `~/.qwen/agents/` et
-`~/.qwen/.apothem/support/` ; les autres fichiers de ces dossiers restent en
-place. Chaque fichier est sauvegardé sous `~/.apothem/backups/` avant d'être
-modifié ou supprimé. Le YAML du profil partagé et le moteur Apothem ne sont pas
-affectés.
-
-## Portail de conformité
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Exécutez-le depuis le dossier de votre projet. Sous Windows, utilisez `python` à
-la place de `python3` et le chemin complet, car Windows PowerShell et cmd ne
-développent pas `~` :
-`$HOME\.apothem\src\apothem\conformity\gate.py` dans PowerShell, ou
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` dans cmd. Ce chemin est
-l'emplacement où l'installateur place le moteur, et `-E -s` tient votre
-`PYTHONPATH` et vos site-packages utilisateur à l'écart du portail ;
-[Portail de conformité](/docs/conformity-gate) explique les deux, ainsi que les
-autres installations.
-
-## Dépannage
-
-| Symptôme | Correctif |
-|---------|-----|
-| Fichier de configuration introuvable | Relancez `apothem install --harness qwen-code` |
-| Échec de la vérification | Exécutez `apothem update --harness qwen-code`, puis vérifiez à nouveau |
-| Contenu de configuration inattendu | Vérifiez `~/.config/apothem/profile.yaml` ou `--profile PATH`, puis relancez `apothem update --harness qwen-code` |
-
-## Paramètres de configuration
-
-| Option | Par défaut | Description |
-|------|---------|-------------|
-| `--dry-run` | `false` | Prévisualise l'installation sans écrire de fichiers. |
-
-## Voir aussi
-
-- [Tous les environnements](/docs/harnesses) — le catalogue complet des outils pris en charge
-- [Guide d'installation](/docs/install) — installer Apothem dans cet environnement
-- [Référence de `apothem harnesses`](/docs/cli-reference/harnesses) — lister et inspecter les adaptateurs depuis la CLI
+Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),
+[contrôle de conformité](/docs/harnesses#conformity-gate) et
+[problèmes courants](/docs/harnesses#common-problems).

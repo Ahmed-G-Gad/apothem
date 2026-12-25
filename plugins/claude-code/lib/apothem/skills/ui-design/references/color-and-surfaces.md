@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Color and Surfaces
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file sets the palette, contrast, dark mode, depth, and texture. Rule ids, bands, and grades live in the [rule catalog](rule-catalog.md). Genre comes from [surface classes](surface-classes.md). The color posture goes in the `color:` field of the [build record](build-record.md). A device this file lets a direction claim is named in the record's `declared:` field, or in `DESIGN.md` when the project has one. Naming it never closes a flag by itself: a waiver line that meets the material guard does ([rule catalog](rule-catalog.md), "Habit").
@@ -17,7 +15,7 @@ Reference for the [`ui-design`](../SKILL.md) skill. This file sets the palette, 
 
 ## 1. The four-layer palette
 
-Write every color in OKLCH. Below, lightness (L) is a percentage and chroma (C) is the raw OKLCH value. The palette has four layers.
+When the project already writes its colors in another notation, keep that notation and convert the ranges below into it. Otherwise write every color in OKLCH, because equal lightness steps look equal in it. Below, lightness (L) is a percentage and chroma (C) is the raw OKLCH value. The palette has four layers.
 
 | Layer | Light mode | Dark mode |
 |-------|-----------|-----------|

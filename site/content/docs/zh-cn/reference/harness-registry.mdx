@@ -2,149 +2,33 @@
 title: "工具注册表"
 description: "内置 Apothem 工具适配器的技术注册表参考。"
 machineTranslated: true
-sourceHash: "ffc4cc189577325d"
+sourceHash: "dad991f106e4c181"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-工具注册表是作为事实来源的适配器清单，供 CLI、文档、夹具测试和约定锁定校验使用。运行时来源是 `src/apothem/lib/harness_registry.py`；下面的每一行都可追溯到该注册表、每个适配器各自的 `capabilities.yml`，以及每个适配器的 `STANDARD-CONVENTION-PIN.md`。
+Apothem 可安装到的二十个工具：各自从哪里获取文件、每类内容如何处理、哪些文件夹被多个工具读取，以及命令名称有何不同。每个工具还有[自己的页面](/docs/harnesses)。
 
-## 注册表矩阵
+## 各工具从哪里获取文件
 
-| 工具 | 安装名称 | 作用域 | 格式 | 目标 | MCP | 约定锁定 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Antigravity | `antigravity` | user | markdown | `~/.gemini/GEMINI.md`；`~/.gemini/config/plugins/apothem/` | discovery-pending | `src/apothem/harnesses/antigravity/STANDARD-CONVENTION-PIN.md` |
-| Claude Code | `claude-code` | user | json | `~/.claude/settings.json`；`~/.claude/CLAUDE.md`；原生 `agents`、`rules`、`skills`、`statuslines`、`output-styles`；`~/.claude/.apothem/support/` | discovery-pending | `src/apothem/harnesses/claude_code/STANDARD-CONVENTION-PIN.md` |
-| CodeBuddy | `codebuddy` | project | markdown | `<project>/.codebuddy/rules/apothem-rules.md`；`<project>/.codebuddy/agents/`；`<project>/.codebuddy/settings.local.json`；`<project>/.apothem/support/hooks/`；`~/.codebuddy/skills/`；`~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/codebuddy/STANDARD-CONVENTION-PIN.md` |
-| Codex | `codex` | user | markdown | `~/.codex/AGENTS.md`；`hooks.json`；`hooks/`；`agents/*.toml`；`~/.agents/skills/`；`~/.config/apothem/` | discovery-pending | `src/apothem/harnesses/codex/STANDARD-CONVENTION-PIN.md` |
-| Cursor | `cursor` | project | mdc | `<project>/.cursor/rules/apothem-rules.mdc`；`<project>/.cursor/agents/`；`<project>/.cursor/hooks.json`；`<project>/.apothem/support/cursor/hooks/`；`~/.agents/skills/`；`~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/cursor/STANDARD-CONVENTION-PIN.md` |
-| Gemini CLI（旧版；新用户请选择 Antigravity） | `gemini-cli` | project | markdown | `<project>/GEMINI.md`；`<project>/.gemini/{commands,skills,agents}/`；`<project>/.gemini/.apothem/support/` | discovery-pending | `src/apothem/harnesses/gemini_cli/STANDARD-CONVENTION-PIN.md` |
-| GitHub Copilot | `github-copilot` | project | markdown | `<project>/.github/copilot-instructions.md`；`<project>/.github/agents/`；`<project>/.github/hooks/apothem.json`；`<project>/.apothem/support/github-copilot/hooks/`；`~/.agents/skills/`；`~/.config/apothem/{rules,templates}/` | unsupported | `src/apothem/harnesses/github_copilot/STANDARD-CONVENTION-PIN.md` |
-| GLM (Z.ai) | `glm` | project | toml | `<project>/.apothem/providers/glm.toml` | unsupported | `src/apothem/harnesses/glm/STANDARD-CONVENTION-PIN.md` |
-| Hermes | `hermes` | user | yaml | `~/.hermes/config.yaml`；`~/.hermes/.apothem/support/` | native | `src/apothem/harnesses/hermes/STANDARD-CONVENTION-PIN.md` |
-| Kimi Code | `kimi-code` | project | markdown | `<project>/AGENTS.md`；`<project>/.kimi-code/skills/`；`<project>/.kimi-code/agents/`；`<project>/.kimi-code/.apothem/support/` | discovery-pending | `src/apothem/harnesses/kimi_code/STANDARD-CONVENTION-PIN.md` |
-| Kiro | `kiro` | project | markdown | `<project>/.kiro/steering/apothem-rules.md`；`<project>/.kiro/agents/`；`<project>/.kiro/hooks/apothem.json`；`<project>/.apothem/support/kiro/hooks/`；`~/.kiro/skills/`；`~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/kiro/STANDARD-CONVENTION-PIN.md` |
-| Open-Claw | `open-claw` | user | json | `~/.openclaw/openclaw.json`；`~/.openclaw/.apothem/support/`；`<workspace>/apothem/AGENTS.md`（由 `bootstrap-extra-files` 钩子加载；它不在注册表的目标列表中，因此下方生成的表格省略了它） | unsupported | `src/apothem/harnesses/open_claw/STANDARD-CONVENTION-PIN.md` |
-| OpenCode | `opencode` | user | json | `~/.config/opencode/opencode.json`；原生 `commands`、`skills`、`agents`；`~/.config/opencode/.apothem/support/` | native | `src/apothem/harnesses/opencode/STANDARD-CONVENTION-PIN.md` |
-| Qwen Code | `qwen-code` | user | json | `~/.qwen/settings.json`；`~/.qwen/QWEN.md`；原生 `commands`、`skills`、`agents`；`~/.qwen/.apothem/support/` | native | `src/apothem/harnesses/qwen_code/STANDARD-CONVENTION-PIN.md` |
-| Trae | `trae` | project | markdown | `<project>/.trae/rules/apothem-rules.md`；`<project>/.trae/agents/`；`~/.trae/skills/`；`~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/trae/STANDARD-CONVENTION-PIN.md` |
-| Windsurf | `windsurf` | project | markdown | `<project>/.devin/rules/apothem-rules.md`；`<project>/.devin/agents/`；`<project>/.devin/config.local.json`；`<project>/.apothem/support/windsurf/hooks/`；`~/.agents/skills/`；`~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/windsurf/STANDARD-CONVENTION-PIN.md` |
-| Zed | `zed` | project | markdown | `<project>/.rules`；`~/.agents/skills/`；`~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/zed/STANDARD-CONVENTION-PIN.md` |
-
-## 载荷集合支持
-
-状态值为 `native`、`converted`、`support-tree`、`profile-projected`、`unsupported`、`not-applicable` 和 `discovery-pending`。
-
-`converted` 集合会被改写为工具自身的格式，而其中有些源字段没有可放置的位置。对于每个已转换的命令、智能体或规则集合，适配器的 `capabilities.yml` 都带有一个 `conversion_losses` 映射，说明每个源前置元数据字段会如何处理：
-
-| 值 | 含义 |
-| --- | --- |
-| `native:<field>` | 工具在该字段下读取它。 |
-| `sidecar:<path>` | 它被写入紧邻转换后文件的一个单独文件，例如 Codex 的 `agents/openai.yaml`。 |
-| `filename` | 由文件名或文件夹名承载它。 |
-| `inlined` | 它被移入提示词或正文文本。 |
-| `ignored` | 它保留在文件中，但工具不读取它。 |
-| `dropped` | 它被省略。 |
-
-一项测试会渲染每个转换后的文件，并对照输出检查这些映射。
-
-| 工具 | 原生或已转换的载荷 | 支持树载荷 | 不支持或待定的警告 |
-| --- | --- | --- | --- |
-| Antigravity | 已转换的命令、智能体和规则；原生技能、子智能体调度、系统提示词模板 | 钩子、模板 | 状态栏、输出样式；MCP 和记忆的发现待定 |
-| Claude Code | 已转换的命令；原生技能、钩子、智能体、规则、状态栏、输出样式、子智能体调度 | 模板 | 除那一个 Apothem 区块外，`CLAUDE.md` 仍归操作者所有；没有由适配器写入的系统提示词模板；MCP 发现待定 |
-| CodeBuddy | 已转换的命令和智能体；原生技能、钩子、规则、子智能体调度、系统提示词模板 | 模板 | 状态栏、输出样式；MCP 发现待定 |
-| Codex | 已转换的命令和智能体；原生技能、钩子、子智能体调度、系统提示词模板 | 规则、模板 | 状态栏、输出样式；MCP 发现待定，因为 Apothem 不会覆盖 `config.toml` |
-| Cursor | 已转换的命令和智能体；原生技能、钩子、规则、子智能体调度、系统提示词模板 | 模板 | 状态栏、输出样式、记忆；MCP 发现待定 |
-| Gemini CLI | 已转换的命令和智能体；原生技能、子智能体调度、系统提示词模板、记忆 | 钩子、规则、模板 | 状态栏、输出样式；MCP 发现待定 |
-| GitHub Copilot | 已转换的命令和智能体；原生技能、钩子、规则、子智能体调度、系统提示词模板 | 模板 | 状态栏、输出样式、MCP、记忆 |
-| GLM (Z.ai) | 无 | 无 | 命令、技能、钩子、智能体、规则、模板、状态栏、输出样式、MCP、子智能体调度、工具限制、系统提示词模板、记忆——GLM 是一个没有原生配置表面的模型后端 |
-| Hermes | 已转换的命令；原生系统提示词模板、MCP、子智能体调度 | 技能、钩子、智能体、规则、模板 | 状态栏、输出样式 |
-| Kimi Code | 已转换的命令和智能体；原生技能、子智能体调度、系统提示词模板、记忆 | 钩子、规则、模板 | 状态栏、输出样式；MCP 和工具限制的发现待定 |
-| Kiro | 已转换的命令和智能体；原生技能、钩子、规则、子智能体调度、系统提示词模板 | 模板 | 状态栏、输出样式；MCP 发现待定 |
-| Open-Claw | 已转换的命令；原生系统提示词模板、子智能体调度 | 技能、钩子、智能体、规则、模板 | 状态栏、输出样式、MCP |
-| OpenCode | 已转换的命令和智能体；原生技能、MCP、子智能体调度、系统提示词模板 | 钩子、规则、模板 | 状态栏、输出样式 |
-| Qwen Code | 已转换的命令和智能体；原生技能、钩子、MCP、子智能体调度、系统提示词模板 | 规则、模板 | 状态栏、输出样式 |
-| Trae | 已转换的命令和智能体；原生技能、规则、子智能体调度、系统提示词模板 | 模板 | 钩子、状态栏、输出样式、记忆；MCP 发现待定 |
-| Windsurf | 已转换的命令和智能体；原生技能、钩子、规则、子智能体调度、系统提示词模板 | 模板 | 状态栏、输出样式、记忆；MCP 发现待定 |
-| Zed | 已转换的命令；原生技能、规则、系统提示词模板 | 模板 | 钩子、智能体、状态栏、输出样式、子智能体调度、记忆；MCP 发现待定 |
-
-该表省略了注册表标记为 `not-applicable` 的单元格：除 `Kimi Code`（`discovery-pending`）和 `GLM (Z.ai)`（`unsupported`）之外每个工具上的工具限制，以及 `Claude Code`、`CodeBuddy`、`Codex`、`Hermes`、`Kiro`、`Open-Claw`、`OpenCode` 和 `Qwen Code` 上的记忆。
-
-## 共享根目录
-
-有些安装目标会被写入它们的那个工具以外的其他工具加载。注册表在 `SHARED_ROOTS` 中记录每个这样的路径，附带一个注册所有者（厂商为其文档化该路径的适配器）、向该路径写入相同文件的共同安装者，以及若干读取者（其厂商文档默认会加载该路径），还有显示这一点的厂商页面和这些页面的获取日期。
-
-带有共同安装者的路径是主目录中的一个用户级文件夹，多个安装会以相同的字节写入它。一台只安装了 `Cursor` 的机器上没有 `Codex` 来写入 `~/.agents/skills/`，因此每个指定该文件夹的安装都会写入它，而安装台账会统计使用它的安装。当注册所有者使用该文件夹时，记录在案的所有者就是注册所有者，否则是使用它的最早的安装；卸载注册所有者时，什么都不会转移。只有当没有其他安装仍在使用该文件夹时，卸载才会移除它（见 [`uninstall`](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory)）。安装读取者不会在该文件夹中放入任何文件；安装所有者或共同安装者会把 Apothem 内容呈现在每个读取者面前。
-
-| 路径 | 所有者 | 共同安装者 | 读取者 |
-| --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor、GitHub Copilot、Windsurf、Zed | Antigravity、Gemini CLI、Kimi Code、Open-Claw、OpenCode、Qwen Code |
-| `~/.config/apothem/rules/` | Codex | CodeBuddy、Cursor、GitHub Copilot、Kiro、Trae、Windsurf、Zed | 无 |
-| `~/.config/apothem/templates/` | Codex | CodeBuddy、Cursor、GitHub Copilot、Kiro、Trae、Windsurf、Zed | 无 |
-| `~/.claude/skills/` | Claude Code | 无 | Cursor、OpenCode |
-| `~/.claude/agents/` | Claude Code | 无 | Cursor |
-| `~/.kiro/skills/` | Kiro | 无 | Windsurf |
-| `~/.claude/CLAUDE.md` | Claude Code | 无 | OpenCode、Windsurf |
-| `<project>/AGENTS.md` | Kimi Code | 无 | Antigravity、Claude Code、CodeBuddy、Codex、Cursor、GitHub Copilot、Hermes、Kiro、OpenCode、Windsurf、Zed |
-| `<project>/GEMINI.md` | Gemini CLI | 无 | Antigravity、GitHub Copilot、Zed |
-| `~/.gemini/GEMINI.md` | Antigravity | 无 | Gemini CLI |
-| `<project>/.github/copilot-instructions.md` | GitHub Copilot | 无 | Zed |
-| `<project>/.cursor/rules/apothem-rules.mdc` | Cursor | 无 | Hermes、Windsurf |
-
-`~/.config/apothem/rules/` 和 `~/.config/apothem/templates/` 存放 Apothem 自身的技能和指令文件所引用的文件。没有其他工具加载它们，因此它们没有读取者，也没有厂商页面。`CodeBuddy` 和 `Trae` 还会写入各自专属的技能文件夹（`~/.codebuddy/skills/` 和 `~/.trae/skills/`）；只有对应的工具会加载它，因此它不是共享根目录。`Kiro` 也会写入自己的 `~/.kiro/skills/`，而 `Windsurf` 会导入该文件夹，因此它是共享根目录。`Codex` 安装写入其辅助智能体的 `~/.codex/agents/` 不是共享根目录：没有其他受支持的工具记载会加载它。
-
-只有当读取者的厂商文档表明会默认加载那个确切路径时，它才会被列出。当读取者只在某些情况下才加载某个路径时，注册表会记录该条件，安装说明会重复它。`Open-Claw` 仅在其默认状态目录下才会索引 `~/.agents/skills/`（当 `OPENCLAW_STATE_DIR` 指向别处时，它会跳过该文件夹）。`Antigravity` 自 2026 年 11 月下旬起发布的命令行工具和桌面应用版本会加载 `~/.agents/skills/`；更早的版本不会。只要 Devin 的 `read_config_from.kiro` 设置处于开启状态（默认开启），`Windsurf` 就会加载 `~/.kiro/skills/`。`OpenCode` 仅在其配置文件夹（默认为 `~/.config/opencode/`）中不存在 `AGENTS.md` 时才加载 `~/.claude/CLAUDE.md`，并在设置了 `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` 或 `OPENCODE_DISABLE_CLAUDE_CODE=1` 时跳过它。`OpenCode` 1 如此，读取同样的 `~/.config/opencode/` 配置的 `OpenCode` 2 自 2026 年 11 月中旬 起也如此；更早的 `OpenCode` 2 版本不会加载 `~/.claude/CLAUDE.md`。`Codex` 在每个文件夹中取 `AGENTS.override.md` 和 `AGENTS.md` 中的第一个，因此 `<project>/AGENTS.md` 只有在项目中它旁边没有 `AGENTS.override.md` 时才会被加载。`CodeBuddy` 仅在项目没有 `CODEBUDDY.md` 时，才会把 `<project>/AGENTS.md` 用作项目记忆。`Claude Code` 在其[记忆页面](https://code.claude.com/docs/en/memory#agents-md)列出的版本中读取 `AGENTS.md`，安装说明给出了其中的第一个版本。在其默认的 <strong>Project instructions</strong> 设置下，它会在会话启动时加载工作文件夹及其上层文件夹中的每个 `AGENTS.md` 和 `.claude/AGENTS.md`，但前提是这些文件夹中都没有 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md`。当它的 Read 工具打开工作文件夹下层某个文件夹（例如从上层文件夹打开的项目）中的文件，并且该文件夹同样没有这三个文件中的任何一个时，它会加载该文件夹的 `AGENTS.md`。`~/.claude/CLAUDE.md` 不计入，因此其中的 Apothem 区块会与 `<project>/AGENTS.md` 一起继续被加载。`claude-md-and-agents-md` 设置会加载这两类文件，而 `claude-md` 和 `managed-only` 不加载任何 `AGENTS.md`。有些会话在任何设置下都不读取 `AGENTS.md`；记忆页面列出了它们。`Zed` 只加载其列表中的第一个项目指令文件：`.rules`、`.cursorrules`、`.windsurfrules`、`.clinerules`、`.github/copilot-instructions.md`、`AGENT.md`、`AGENTS.md`、`CLAUDE.md`，然后是 `GEMINI.md`。因此，`<project>/.github/copilot-instructions.md`、`<project>/AGENTS.md` 和 `<project>/GEMINI.md` 中的每一个，只有在项目没有列表中排在它之前的任何文件时才会被加载。`Zed` 安装会写入 `<project>/.rules`（列表中的第一个文件），因此在安装了它的项目中，`Zed` 不会加载这三者中的任何一个。
-
-`Hermes` 每个会话只加载一类项目上下文：第一类含有非空文件的上下文，顺序为 `.hermes.md` 或 `HERMES.md`、`AGENTS.md` 链（在每个文件夹中，非空的 `AGENTS.override.md` 会取代其旁边的 `AGENTS.md`）、`CLAUDE.md`，然后是 `Cursor` 规则。因此，`<project>/AGENTS.md` 只有在项目没有 `.hermes.md` 或 `HERMES.md`，且它旁边没有 `AGENTS.override.md` 时才会被加载，而 `<project>/.cursor/rules/apothem-rules.mdc` 只有在项目没有 `.hermes.md`、`HERMES.md`、`AGENTS.override.md`、`AGENTS.md` 或 `CLAUDE.md` 时才会被加载。`Hermes` 会从它启动所在的文件夹向上查找 `.hermes.md` 和 `HERMES.md`，直到仓库根目录，并从仓库根目录向下读取 `AGENTS.md` 链，因此项目上层文件夹中的这类文件也会计入。空文件不计入。空的 `.hermes.md` 还会遮蔽其旁边的 `HERMES.md`，因此即使该 `HERMES.md` 有内容，`Hermes` 也会转而读取 `AGENTS.md` 链。这些条件适用于在项目中启动的会话。在项目上层文件夹中启动的会话，仍可在首次处理项目中的某个文件时加载 `<project>/AGENTS.md`，或其旁边非空的 `AGENTS.override.md`，无论项目中有怎样的 `.hermes.md` 或 `HERMES.md`。`Hermes` 在主目录和少数容器文件夹中会跳过这一点。
-
-`Cursor` 安装还会写入自己的 `<project>/.cursor/agents/` 辅助智能体副本，厂商的优先级规则将其排在它所导入的文件夹之上，因此在已安装的项目中，原生副本会取代来自 `~/.claude/agents/` 的那一份。
-
-`Windsurf` 通过 Devin 的配置导入读取其他工具的规则文件，该导入默认开启，而且 Devin Desktop 的 Local 智能体查找其文件的方式与 Devin CLI 相同。因此它会加载 `~/.claude/CLAUDE.md` 中由 `Claude Code` 安装写入的区块，以及由 `Cursor` 安装写入的 `<project>/.cursor/rules/apothem-rules.mdc`，其 `alwaysApply: true` 前置元数据使它在每个会话中都保持启用。该导入还会读取项目的 `CLAUDE.md`，没有任何 Apothem 安装会写入它。Devin 也以同样的方式导入 `Kiro` 的技能文件夹，因此它会加载 `Kiro` 安装写入 `~/.kiro/skills/` 的技能，与 `~/.agents/skills/` 中的副本并存。Devin 不会合并来自不同文件夹的两个同名技能：它会把两者都列出来，并以文件夹作为前缀（`/agents:<name>` 和 `/kiro:<name>`）。在 Devin 的配置中把 `read_config_from.kiro` 设为 `false` 即可停止该导入（参见 [Windsurf 页面](/docs/harnesses/windsurf)）。
-
-`Antigravity` 将其自身插件中的技能命名为 `<plugin>:<skill>`，因此它们永远不会与其他技能冲突。因此，在同时装有 `Antigravity` 安装和会写入 `~/.agents/skills/` 的安装的机器上，`Antigravity` 会把每个 Apothem 技能列出两次：一次是来自其插件的 `apothem:<skill>`，一次是来自共享文件夹的 `<skill>`，内容相同。Apothem 保留这两份副本：更早的 `Antigravity` 版本不读取共享文件夹，而该文件夹属于其他安装。
-
-有些工具被有意不列为 `~/.agents/skills/` 的读取者：`CodeBuddy`、`Kiro` 和 `Trae` 的文档没有说明它们会默认加载它（`Trae` 只有在打开某项设置之后才会加载项目的 `.agents/skills/` 文件夹），这就是 `CodeBuddy`、`Kiro` 和 `Trae` 各自获得专属技能文件夹的原因。`Hermes` 文档仅将它作为 `skills.external_dirs` 的一个示例值提及。`GitHub Copilot` 不是 `~/.claude/agents/` 的读取者：VS Code 文档为 Anthropic Claude 智能体列出了该文件夹，而不是为 `GitHub Copilot` 运行的智能体。
-
-所有者写入共享指令文件的 Apothem 区块不会把任何单一工具指定为其读取者。当写入某个注册表目标的适配器并不恰好是其所有者及其共同安装者时，以及当某个注册表目标的名称类似跨工具指令文件（`AGENTS.md`、`CLAUDE.md`、`GEMINI.md`、`copilot-instructions.md`）却没有声明所有者（`~/.codex/AGENTS.md` 除外，没有其他已注册的工具在其文档中说明会加载它）时，`tests/unit/test_shared_roots.py` 都会失败。
-
-## 校验钩子
-
-注册表通过以下检查保持同步：
-
-| 检查 | 用途 |
-| --- | --- |
-| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | 确认每个适配器都有一份约定锁定，该锁定距今不超过 90 天，至少引用一个厂商 URL，并且没有逾期的发现目标。锁定中注明阅读日期的说法（例如 `retrieved 2026-10-03`）最多只能比锁定的快照日期早 90 天。CI 会在每个拉取请求上、每周以及发布之前运行它。 该检查从快照日期而非运行当天起算这一上限，因此一条说法在其锁定失败前最多可达 180 天之久；将快照日期往后推时，也要重新阅读较早的说法。 |
-| `python scripts/dev/check_vendor_urls.py` | 抓取各约定锁定和工具模板所引用的每个厂商 URL，并在遇到已迁移或已失效的页面时失败，包括主机名不再能解析或证书验证失败的情况；超时、连接被拒绝或被重置，或 5xx 服务器错误会被报告为不可达，并且不会导致它失败。如果某个主机名只解析到一个任何服务器都不可能持有的占位地址（厂商的域名服务器可能针对运行该检查的地区返回这样的地址），则不会向它发出请求：它会被报告为不可路由，不会导致检查失败，其页面需要手动检查。每周的约定监视器会运行它，每次运行时都会针对每个这样的主机发出警告，并在它提交的 issue 中列出这些主机的页面。 |
-| `python scripts/dev/check_vendor_releases.py` | 向 `scripts/dev/vendor-release-channels.json` 中的每个发布渠道询问其当前版本：npm 软件包的 dist-tag、GitHub 仓库的最新发布（或者，对于带有标签模式的渠道，最新 100 个发布中标签匹配的最新稳定发布），或 PyPI 项目。对于安装程序地址，它会询问该地址重定向到哪里。它将答案与上次审阅的内容进行比较。新的主版本、超过文件所指定触发条件的发布、重定向到别处的安装程序地址，或不再存在的软件包、dist-tag、发布或地址都会使它失败；最新 100 个发布中没有任何稳定发布与之匹配的标签模式也会使它失败。更新的次版本或补丁版本会被报告，但不会使它失败，除非该渠道的 `watch` 级别指定了该级别。没有响应的注册表，或其响应中途中断的注册表，会被报告为不可达，同样不会使它失败。每次请求尝试总共有 30 秒，20 分钟之后检查不再询问其他渠道，因此它总能写出报告。在发出任何请求之前，它会检查每个工具文件夹都有一个条目，并且每个渠道的证据短语都出现在其约定锁定中，若有一项不满足则以 1 退出；报告和 issue 随后会说明问题所在。每周的约定监视器会以只读令牌运行它，在运行摘要中列出每个渠道，并在它失败时提交一个 issue。`--list` 会打印这些渠道而不询问任何注册表。 |
-| `python3 -E -s src/apothem/conformity/gate.py --all .` | 运行文档与实现的合规检查。 |
-| `python -m pytest` | 执行注册表夹具测试与适配器契约测试。 |
-
-## 发布渠道
-
-`scripts/dev/vendor-release-channels.json` 为每个工具文件夹设有一个条目。受监视的工具会列出其发布渠道。每个渠道记录上次审阅的版本及日期。该版本是其约定锁定所指定的版本；在约定锁定未指定版本的情况下，则是记录该渠道时注册表提供的版本。记录也可以只包含主版本。每个渠道都会引用约定锁定中指出它的那个短语。版本的第一个数字是其主版本，包括 0，因此从 0.26 变为 0.27 的 0.x 版本线会报告一个更新的次版本，而不会失败。使用日历版本的渠道（例如 OpenClaw 的 年.月.发布 编号）会报告每一个更新的发布而不失败，并且不接受 `watch` 级别。Codex、Gemini CLI、Hermes、Qwen Code 和 GLM 处于 0.x 版本线上，因此它们之一的新版本会列在运行摘要中，在达到 1.0 之前不会提交 issue，除非其渠道设置了 `watch` 级别。
-
-OpenCode 有四个渠道。`opencode-ai` 承载 OpenCode 1，`@opencode/cli` 承载 OpenCode 2。`anomalyco/opencode` 的 GitHub 发布会显示新的主版本线，无论它以哪个 npm 软件包发布。第四个渠道询问 `opencode.ai/install` 重定向到哪里。2026-11-03 时，它重定向到 OpenCode 1 安装程序脚本。该脚本会安装 `opencode-ai` 的 `latest` dist-tag 所指定的版本（当该版本是 OpenCode 1 版本时），并且从不安装 OpenCode 2。2026-11-03 的 OpenCode 决定会在以下两个信号之一出现时，改为在 OpenCode 2 运行之处写入 OpenCode 2 自己的格式：OpenCode 2 宣布移除其对 OpenCode 1 格式的转换的日期，或者 `opencode.ai/install` 或 `opencode-ai` 转向 OpenCode 2。该检查监视第二个信号。`opencode-ai` 渠道和安装程序渠道各带有一个触发条件：当 `opencode-ai` 的 `latest` 版本超过主版本 1，或者 `opencode.ai/install` 不再重定向到 OpenCode 1 脚本时，检查会失败。该脚本内部的变化不会改变重定向，因此检查看不到它。没有任何注册表能回答第一个信号，因此它仍需手动检查，截止日期为 2027-02-01，与 OpenCode 约定锁定的下一次审阅同时进行。
-
-Antigravity、Cursor、Kiro、Trae 和 Windsurf 不受监视。它们各自是桌面应用，或通过脚本安装的命令行工具，其约定锁定没有指定脚本无需凭据即可查询的发布渠道。该文件给出了每一个的原因。
-
-在你针对新的发布或重定向目标重新检查约定锁定之后，请更新该渠道的 `reviewed`、`reviewed_on` 和 `reviewed_from` 字段。版本渠道上的触发条件每周都会使检查失败，直到你移除或更改它。安装程序地址上的触发条件在 `reviewed` 记录了新目标后就会停止，因此请在完成触发条件对应的操作之后再记录该目标。
-
-## 生成的工具适配器参考
+方括号中的名称是传给 `--harness` 的名称。
 
 {/* apothem:generated-reference:start */}
 
 | Harness | Scope | Format | Target paths |
 | --- | --- | --- | --- |
 | Antigravity (`antigravity`) | user | markdown | `~/.gemini/GEMINI.md`<br />`~/.gemini/config/plugins/apothem/` |
-| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/settings.json`<br />`~/.claude/{agents,rules,skills,output-styles}/` |
+| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/plugins/claude-code/apothem/`<br />`~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/rules/`<br />`~/.claude/settings.json` |
+| Cline (`cline`) | user | markdown | `~/.agents/skills/`<br />`~/.cline/rules/apothem-rules.md`<br />`~/.config/apothem/{rules,templates,agents}/` |
 | CodeBuddy (`codebuddy`) | project | markdown | `<project>/.apothem/support/hooks/`<br />`<project>/.codebuddy/agents/`<br />`<project>/.codebuddy/rules/apothem-rules.md`<br />`<project>/.codebuddy/settings.local.json`<br />`~/.codebuddy/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Codex (`codex`) | user | markdown | `~/.agents/skills/`<br />`~/.codex/AGENTS.md`<br />`~/.codex/agents/*.toml`<br />`~/.codex/hooks.json`<br />`~/.codex/hooks/`<br />`~/.config/apothem/{rules,templates}/` |
-| Cursor (`cursor`) | project | mdc | `<project>/.apothem/support/cursor/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
+| DeepSeek Harness (`deepseek-harness`) | user | markdown | `~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/`<br />`~/.dsh/.apothem/support/{agents,hooks}/`<br />`~/.dsh/AGENTS.md` |
 | Gemini CLI (`gemini-cli`)<br />Legacy: new users pick `antigravity` | project | markdown | `<project>/.gemini/.apothem/support/`<br />`<project>/.gemini/{commands,skills,agents}/`<br />`<project>/GEMINI.md` |
 | GitHub Copilot (`github-copilot`) | project | markdown | `<project>/.apothem/support/github-copilot/hooks/`<br />`<project>/.github/agents/`<br />`<project>/.github/copilot-instructions.md`<br />`<project>/.github/hooks/apothem.json`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | GLM (Z.ai) (`glm`) | project | toml | `<project>/.apothem/providers/glm.toml` |
-| Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml` |
+| Grok Build (`grok-build`) | project | mdc | `<project>/.apothem/support/grok-build/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`<project>/.grok/agents/`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
+| Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml`<br />`~/AppData/Local/hermes/.apothem/support/`<br />`~/AppData/Local/hermes/config.yaml` |
 | Kimi Code (`kimi-code`) | project | markdown | `<project>/.kimi-code/.apothem/support/`<br />`<project>/.kimi-code/agents/`<br />`<project>/.kimi-code/skills/`<br />`<project>/AGENTS.md` |
 | Kiro (`kiro`) | project | markdown | `<project>/.apothem/support/kiro/hooks/`<br />`<project>/.kiro/agents/`<br />`<project>/.kiro/hooks/apothem.json`<br />`<project>/.kiro/steering/apothem-rules.md`<br />`~/.config/apothem/{rules,templates}/`<br />`~/.kiro/skills/` |
+| Muse Code (`muse-code`) | project | markdown | `<project>/.agents/AGENTS.md`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Open-Claw (`open-claw`) | user | json | `~/.openclaw/.apothem/support/`<br />`~/.openclaw/openclaw.json` |
 | OpenCode (`opencode`) | user | json | `~/.config/opencode/.apothem/support/`<br />`~/.config/opencode/opencode.json`<br />`~/.config/opencode/{commands,skills,agents}/` |
 | Qwen Code (`qwen-code`) | user | json | `~/.qwen/.apothem/support/`<br />`~/.qwen/QWEN.md`<br />`~/.qwen/settings.json`<br />`~/.qwen/{commands,skills,agents}/` |
@@ -153,3 +37,172 @@ Antigravity、Cursor、Kiro、Trae 和 Windsurf 不受监视。它们各自是�
 | Zed (`zed`) | project | markdown | `<project>/.rules`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 
 {/* apothem:generated-reference:end */}
+
+另有未列入该列表但同样写入的内容：Open-Claw 的 `<workspace>/apothem/AGENTS.md`，由其 `bootstrap-extra-files` 钩子加载。`CLINE_DIR` 改变 Cline 的文件夹位置，`DSH_HOME` 改变 DeepSeek Harness 的。DeepSeek Harness 是开发者预览版。
+
+## 每类内容如何处理
+
+| 值 | 含义 |
+| --- | --- |
+| `native` | 工具按 Apothem 写入的形式直接读取 |
+| `converted` | 改写成该工具自己的格式 |
+| `support` | 作为参考文件安装，由指令文件指明 |
+| `no` | 不安装 |
+| `pending` | 安装时不写入：工具有自己的存放位置，或 Apothem 尚未决定如何支持 |
+| `n/a` | 不适用 |
+
+| 工具 | 技能 | 钩子 | 子代理 | 规则 | MCP 服务器 | 记忆 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Antigravity | native | support | converted | converted | pending | pending |
+| Claude Code | native | native | native | native | pending | n/a |
+| Cline | native | no | support | native | pending | no |
+| CodeBuddy | native | native | converted | native | pending | n/a |
+| Codex | native | native | converted | support | pending | n/a |
+| DeepSeek Harness | native | support | support | support | pending | n/a |
+| Gemini CLI | native | support | converted | support | pending | native |
+| GitHub Copilot | native | native | converted | native | no | no |
+| GLM (Z.ai) | no | no | no | no | no | no |
+| Grok Build | native | native | converted | native | pending | no |
+| Hermes | support | support | support | support | native | n/a |
+| Kimi Code | native | support | converted | support | pending | native |
+| Kiro | native | native | converted | native | pending | n/a |
+| Muse Code | native | no | no | native | pending | no |
+| Open-Claw | support | support | support | support | no | n/a |
+| OpenCode | native | support | converted | support | native | n/a |
+| Qwen Code | native | native | converted | support | native | n/a |
+| Trae | native | no | converted | native | pending | no |
+| Windsurf | native | native | converted | native | pending | no |
+| Zed | native | no | no | native | pending | no |
+
+- **命令**在每个工具上都经过转换，**模板**是支持文件；GLM 除外，它是模型后端，不接收这类内容。
+- **状态栏和输出样式**只用于 Claude Code。
+- **启动子代理**按各工具自己的方式进行，Muse Code、Zed 和 GLM 除外。
+- **指令**为除 GLM 外的每个工具写入。在 Claude Code 中，`CLAUDE.md` 归你所有，Apothem 只在其中保留一个区块。
+- **工具限制**（Apothem 自身对密钥文件、破坏性命令和网络写入的限制）尚未写入 Kimi Code 和 Muse Code 的权限设置。
+
+这些值来自 [`harness_registry_data.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/lib/harness_registry_data.py)，它写作 `native`、`converted`、`support-tree`、`unsupported`、`discovery-pending` 和 `not-applicable`；第七个值 `profile-projected` 未使用。
+
+### 转换中丢失的内容
+
+经转换的一组命令、子代理或规则，在适配器的 `capabilities.yml` 中有一个 `conversion_losses` 映射，每个源 frontmatter 字段各有一项。测试会渲染每个转换后的文件，并与该映射对比。
+
+| 值 | 字段的处理方式 |
+| --- | --- |
+| `native:<field>` | 工具以该名称读取它 |
+| `sidecar:<path>` | 写入转换后文件旁的一个文件，例如 Codex 的 `agents/openai.yaml` |
+| `filename` | 由文件名或文件夹名承载 |
+| `inlined` | 移入正文 |
+| `ignored` | 保留在文件中，但工具不读取 |
+| `dropped` | 略去 |
+
+## 共享根目录
+
+有些工具会加载 Apothem 为另一个工具安装的文件。安装归属方或共同安装方，会让每个读取方都看到 Apothem 内容；安装读取方不会向该文件夹添加任何内容。
+
+| 路径 | 归属方 | 共同安装方 | 读取方 |
+| --- | --- | --- | --- |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.config/apothem/rules/`、`~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | 无：已安装的技能和指令文件引用这些文件 |
+| `~/.kiro/skills/` | Kiro | 无 | Windsurf |
+| `~/.claude/CLAUDE.md` | Claude Code | 无 | Muse Code, OpenCode, Windsurf |
+| `~/.gemini/GEMINI.md` | Antigravity | 无 | Gemini CLI |
+| `<project>/AGENTS.md` | Kimi Code | 无 | Antigravity, Claude Code, Cline, CodeBuddy, Codex, DeepSeek Harness, GitHub Copilot, Grok Build, Hermes, Kiro, Muse Code, OpenCode, Qwen Code, Windsurf, Zed |
+| `<project>/.agents/AGENTS.md` | Muse Code | 无 | Antigravity |
+| `<project>/GEMINI.md` | Gemini CLI | 无 | Antigravity, GitHub Copilot, Zed |
+| `<project>/.github/copilot-instructions.md` | GitHub Copilot | 无 | Zed |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Grok Build | 无 | Hermes, Windsurf |
+
+共同安装方写入与归属方相同的文件，因此无论你安装其中哪一个，该文件夹都会存在。只有当没有其他安装在使用它时，卸载才会移除它（见[共享文件夹](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory)）。
+
+当某个读取方厂商的文档表明它默认加载该路径时，才将它列入。相关页面及读取日期记录在 `harness_registry_data.py` 的 `SHARED_ROOTS` 中。
+
+### 读取方何时加载该路径
+
+下表未列出的读取方始终加载该路径。
+
+| 路径 | 读取方 | 条件 |
+| --- | --- | --- |
+| `~/.agents/skills/` | Antigravity | 自 2026 年 11 月下旬起的 CLI 和 App 版本 |
+| | Open-Claw | 当 `OPENCLAW_STATE_DIR` 指向另一个状态目录时不加载 |
+| | DeepSeek Harness | 当 `DSH_AGENTS_HOME` 指向另一个文件夹时不加载 |
+| `~/.kiro/skills/` | Windsurf | 当 `read_config_from.kiro` 开启时（默认开启） |
+| `~/.claude/CLAUDE.md` | OpenCode | 仅当其配置文件夹（默认 `~/.config/opencode/`）中没有 `AGENTS.md`，且 `OPENCODE_DISABLE_CLAUDE_CODE` 和 `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` 都不为 `1`。OpenCode 2：自 2026 年 11 月中旬起的版本 |
+| | Muse Code | 除非你的用户规则位于它自己的配置文件夹中 |
+| | Windsurf | 当 `read_config_from.claude` 开启时（默认开启） |
+| `<project>/AGENTS.md` | Claude Code | 适用于其[记忆页面](https://code.claude.com/docs/en/memory#agents-md)指明的版本；安装说明给出最早的版本。由其 **Project instructions** 设置决定。默认：仅当项目、工作文件夹或其上层文件夹中没有 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md` 时（`~/.claude/CLAUDE.md` 不算）。`claude-md-and-agents-md`：始终加载。`claude-md`、`managed-only`：从不加载。[更多情况](/docs/harnesses/claude-code) |
+| | CodeBuddy | 仅当项目没有 `CODEBUDDY.md` 时 |
+| | Codex | 仅当旁边没有 `AGENTS.override.md` 时 |
+| | Hermes | 仅当项目没有 `.hermes.md` 或 `HERMES.md`，且旁边没有 `AGENTS.override.md` 时。[更多情况](/docs/harnesses/hermes) |
+| | Muse Code | 仅在你信任的工作区中。此时它跳过 `.agents/AGENTS.md`，即它自己的安装写入的文件 |
+| | Qwen Code | 仅当 `context.fileName` 未设置，或指定了该文件时 |
+| | Zed | 仅当 Zed 列表中排在它前面的文件都不存在时 |
+| `<project>/GEMINI.md`、`<project>/.github/copilot-instructions.md` | Zed | 规则相同 |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Hermes | 仅当项目没有 `.hermes.md`、`HERMES.md`、`AGENTS.override.md`、`AGENTS.md` 或 `CLAUDE.md` 时 |
+| | Windsurf | 当 Devin 对该文件夹的导入开启时（默认开启） |
+
+Zed 按顺序加载以下文件中第一个存在的：`.rules`、`.cursorrules`、`.windsurfrules`、`.clinerules`、`.github/copilot-instructions.md`、`AGENT.md`、`AGENTS.md`、`CLAUDE.md` 和 `GEMINI.md`。它的安装写入 `.rules`，因此在该项目中它不加载其他文件。
+
+### 列出两次的技能
+
+- **Windsurf 与 Kiro**：Devin 把每个技能列为 `/agents:<name>` 和 `/kiro:<name>`。[Windsurf 页面](/docs/harnesses/windsurf)说明如何关闭 Kiro 导入。
+- **Antigravity 与写入 `~/.agents/skills/` 的安装并存**：Antigravity 自己的副本在其插件中。它的文档对插件技能的名称给出两种形式：`apothem:<skill>`（每个技能列出两次），以及 `/<skill>`（两个副本同名，且未说明运行哪一个）。两者的文本相同。
+
+### 不共享的文件夹
+
+- `~/.codebuddy/skills/`、`~/.trae/skills/` 和 `~/.codex/agents/`：只有拥有它们的工具加载。CodeBuddy、Kiro 和 Trae 有各自的技能文件夹，因为它们的文档没有说明默认加载 `~/.agents/skills/`。Trae 只在你开启某个设置后才加载项目的 `.agents/skills/`。
+- `~/.config/apothem/agents/`：只有 Cline 安装写入的参考文件。
+- `~/.claude/skills/` 和 `~/.claude/agents/`：OpenCode 读取前者，Grok Build 两者都读取，但 Claude Code 安装两者都不写入。
+
+## 各安装途径上的命令名称
+
+插件或扩展与 `apothem install` 给工具提供相同的命令和技能名称。在名称没有前缀的地方，任何安装都不会写入工具自身已使用的名称（以工具文档所列为准）。读取 `~/.agents/skills/` 的工具还会略去彼此的名称。Antigravity 的文档没有说明同名时哪个生效，因此它的安装也略去这类名称。
+
+| 工具 | 插件或扩展安装 | `apothem install` | 名称 | 略去 |
+|------|-----------------------------|-------------------|-------|----------|
+| Antigravity | 无 | 写入的 Apothem 插件文件夹中的技能 | `apothem:<name>` 或 `/<name>` | `goal`, `plan` |
+| Claude Code | 插件 | 写入并注册同一插件 | `/apothem:<name>` | 无 |
+| Cline | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan`, `research` |
+| CodeBuddy | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan` |
+| Codex | 带一个 `apothem` 技能的插件 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan`, `research` |
+| DeepSeek Harness | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan`, `research` |
+| Gemini CLI | 带一个 `/apothem` 命令的扩展 | 命令和技能 | `/<name>` | `plan` |
+| GitHub Copilot | 运行 `apothem install` 的 VS Code 扩展 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan`, `research` |
+| GLM (Z.ai) | 无 | 没有命令和技能 | 无 | 无 |
+| Grok Build | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan`, `research` |
+| Hermes | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan` |
+| Kimi Code | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan` |
+| Kiro | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan` |
+| Muse Code | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan`, `research` |
+| Open-Claw | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal` |
+| OpenCode | 无 | 命令和技能 | `/<name>` | 无 |
+| Qwen Code | 带一个 `/apothem` 命令的扩展 | 命令和技能 | `/<name>` | `goal`, `plan` |
+| Trae | 无 | 命令（以技能形式）和技能 | `/<name>` | `plan` |
+| Windsurf | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan`, `research` |
+| Zed | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan`, `research` |
+
+- **Codex、Gemini CLI 和 Qwen Code**：插件或扩展只带这一个入口，它通过 `npx` 以你所安装的发布版本运行 `apothem install`。`apothem install` 本身不写入该入口；没有插件时，在终端中运行 `apothem`。
+- **Gemini CLI 和 Qwen Code**：你自己名为 `apothem` 的命令优先，扩展的命令变为 `/apothem.apothem`。
+- **Antigravity**：要查看你的实际显示哪个名称，打开 **Settings**，进入项目，再进入 **Customizations**，或在 CLI 中运行 `/skills`。
+
+## 保持本页信息最新的检查
+
+给贡献者。每个适配器的文件夹 `src/apothem/harnesses/<name>/` 中有一个 `STANDARD-CONVENTION-PIN.md`，记录它依据的厂商页面及读取时间。每周的约定监控运行全部三项检查，任一失败时提交 issue。
+
+| 检查 | 失败条件 | 仅报告、不失败 |
+| --- | --- | --- |
+| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | pin 超过 90 天未更新、没有厂商 URL、发现目标已逾期，或带日期的论断比 pin 早 90 天以上。每个拉取请求和发布前也会运行 | |
+| `python scripts/dev/check_vendor_urls.py` | 引用页面已移动或消失、主机无法解析、证书无效 | 超时、连接被拒、服务器错误，以及只解析到占位地址的主机（其页面需要手动检查） |
+| `python scripts/dev/check_vendor_releases.py`（`--list` 打印渠道） | 退出码 2：新的主版本、超过触发点的发布、安装程序重定向改变、软件包、标签或发布缺失。退出码 1：记录错误 | 较新的次版本或补丁版本（除非渠道的 `watch` 级别指定了它），以及没有响应的注册表 |
+
+把 pin 的日期向后更新时，也要重新阅读其中较旧的论断：论断最多可有 180 天之久，超过后其 pin 失败。
+
+### 发布渠道
+
+`scripts/dev/vendor-release-channels.json` 记录每个工具最后审查过的版本，或说明为何没有脚本可查询的渠道：Antigravity、Grok Build、Kiro、Muse Code、Trae 和 Windsurf。
+
+- 第一个数字是主版本号（包括 0），因此 0.26 到 0.27 是次版本变化。这适用于 Codex、Gemini CLI、GLM、Hermes 和 Qwen Code。DeepSeek Harness 设置了 `watch: minor`，因此在那里会失败。
+- Open-Claw 使用日历版本号，因此每次发布都会报告，且都不导致失败。
+- 重新核对 pin 之后，更新 `reviewed`、`reviewed_on` 和 `reviewed_from`。
+- 针对某个版本的触发点每周都会失败，直到你移除或更改它。针对安装程序地址的触发点在 `reviewed` 保存了新目标后停止，因此只在你处理完之后再记录它。
+
+OpenCode 有四个渠道，因为它的两个主版本并行发布。除非你要求 1.x 版本，`opencode.ai/install` 安装 OpenCode 2，而 `opencode-ai` 软件包仍安装 OpenCode 1（两者均于 2026-12-22 读取）。Apothem 为两者都写入 OpenCode 1 的格式：OpenCode 1 原样读取，OpenCode 2 做转换。两个触发点监视变化：`opencode-ai` 超过主版本 1，以及 `opencode.ai/install` 重定向到另一个脚本。该脚本内部的变化无法发现。OpenCode 2 文档没有给出停止转换的日期，因此需要手动检查，期限为 2027-03-22。

@@ -1,53 +1,45 @@
 ---
 title: "Arsitektur"
-description: "Ikhtisar arsitektur Apothem — profil bersama, abstraksi adapter harness, dan cara pohon sumber diatur."
+description: "Ikhtisar arsitektur Apothem — profil bersama, abstraksi adapter harness, dan susunan pohon sumber."
 machineTranslated: true
-sourceHash: "66ba79aa992abb62"
+sourceHash: "589799f373a13899"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem dibangun di sekitar satu gagasan: satu profil tata kelola bersama,
-dimaterialisasi ke dalam format konfigurasi native setiap harness
-oleh adapter per harness. Bagian ini menjelaskan bagian-bagian
-struktural — protokol adapter, skema profil, tata letak pohon sumber, dan alur
-pemasangan yang menghubungkannya.
-
-## Ikhtisar sistem
-
-Sekilas, Apothem adalah satu alur: satu profil bersama memberi masukan ke
-registry harness, yang menyelesaikan setiap adapter per harness; tiap adapter
-mewujudkan permukaan konfigurasi native harness-nya, dan gerbang konformitas
-yang selalu aktif memeriksa setiap permukaan yang diwujudkan.
+Anda merawat satu profil bersama. Untuk setiap harness, sebuah adapter mengubah profil itu dan
+konten yang dikirimkan Apothem menjadi berkas yang dibaca harness. Gerbang konformitas
+memeriksa konten tersebut.
 
 ```mermaid
 %% provenance: hand-authored %%
-%% verified: 2026-06-23 %%
+%% verified: 2026-12-22 %%
 %% cross-reference: src/apothem/lib/harness_registry.py (runtime registry) + src/apothem/harnesses/ (adapter sub-packages) + src/apothem/conformity/ (conformity gate) %%
 flowchart TD
     accTitle: Apothem end-to-end materialization flow
-    accDescr: One shared profile feeds the harness registry, which resolves seventeen per-harness adapters; each adapter runs its install, uninstall, update, and verify lifecycle, with four single-file-config adapters also rendering a native config file through a materializer, and writes the harness's own native configuration surface. A standing conformity gate checks every materialized surface.
-    P["Shared profile<br/>~/.config/apothem/profile.yaml<br/>synced unit: rules, skills, subagents, slash-commands, hooks, output-styles, statuslines, templates, conformity validators, schemas, per-harness instruction templates, settings template<br/>MCP servers"]
-    R["Harness registry<br/>authoritative at runtime<br/>(resolves every adapter)"]
-    A["17 per-harness adapters<br/>each: install / uninstall / update / verify<br/>+ materializer on 4 single-file-config adapters"]
-    N["Each harness's native config surface<br/>Claude Code settings.json, Cursor .mdc,<br/>Gemini GEMINI.md, Copilot instructions.md, …"]
-    G["Conformity gate<br/>pre-emission validators"]
+    accDescr: The shared profile and the content Apothem ships feed the harness registry, which resolves twenty adapters. Each adapter can install, update, uninstall and verify, and writes the harness's own configuration files. The conformity gate checks the shipped content.
+    P["Shared profile<br/>~/.config/apothem/profile.yaml"]
+    C["Shipped content<br/>rules, skills, helpers, slash-commands, hooks,<br/>output styles, statuslines, templates"]
+    R["Harness registry"]
+    A["20 adapters<br/>install / update / uninstall / verify<br/>(4 also render a config file)"]
+    N["Each harness's own files<br/>Claude Code settings.json, Grok Build .mdc,<br/>Gemini GEMINI.md, Copilot instructions.md, …"]
+    G["Conformity gate"]
 
     P --> R
+    C --> R
     R --> A
     A --> N
-    G -.->|standing check over every materialized surface| N
+    G -.->|checks| C
 ```
 
 ## Halaman
 
-| Halaman | Deskripsi |
+| Halaman | Cakupan |
 |------|-------------|
-| [Abstraksi adapter harness](/docs/architecture/harness-adapter-abstraction) | Protokol `HarnessAdapter` — bagaimana adapter menerjemahkan profil bersama menjadi konfigurasi native platform. |
-| [Skema profil bersama](/docs/architecture/shared-profile-schema) | Profil YAML yang didukung skema di `~/.config/apothem/profile.yaml` atau `--profile PATH`. |
-| [Tata letak sumber](/docs/architecture/source-layout) | Mengapa Apothem memakai tata letak `src/` dan bagaimana pohon diatur. |
-| [Alur pemasangan](/docs/architecture/installation-workflow) | Bagaimana `apothem install`, `update`, dan `uninstall` bekerja dari ujung ke ujung. |
-| [Pekerja terdelegasi](/docs/architecture/agents) | Instruksi bercakupan repositori untuk runtime multi-pekerja yang beroperasi di repositori ini. |
-| [Runtime mandiri](/docs/architecture/self-contained-runtime) | Bagaimana mesin Apothem berjalan dari checkout mana pun — dependensi yang diinternalkan, model invokasi `PYTHONPATH=src`, dan bootstrap pohon plugin. |
-| [Strategi internalisasi dependensi](/docs/architecture/vendoring-strategy) | Paket pihak ketiga mana yang diinternalkan Apothem di bawah `src/apothem/_vendor/`, mana yang tetap menjadi prasyarat sistem, dan bagaimana salinan yang diinternalkan disegarkan. |
-| [Kontrak pemaketan kohor](/docs/architecture/cohort-packaging-contract) | Kontrak yang stabil dan dapat dikonsumsi hilir untuk pemaketan kohor dan manifes plugin — menyebutkan kohor dan menyelesaikan target asli per-harness-nya tanpa menurunkan ulang pemetaan. |
-| [Diagram pipeline CI/CD](/docs/architecture/cicd-pipeline) | Peta visual tahap alur kerja build, uji, lint, keamanan, dan publikasi yang mengawal setiap perubahan kode dan rilis. |
+| [Abstraksi adapter harness](/docs/architecture/harness-adapter-abstraction) | Protokol adapter dan jenis-jenis adapter |
+| [Skema profil bersama](/docs/architecture/shared-profile-schema) | Nilai bawaan setiap kunci profil, dan cara profil menjadi berkas native |
+| [Susunan sumber](/docs/architecture/source-layout) | Isi setiap folder di bawah `src/apothem/` |
+| [Alur instalasi](/docs/architecture/installation-workflow) | Yang dilakukan `install`, `update`, `uninstall`, dan `rollback`, secara berurutan |
+| [Agen pembantu](/docs/architecture/agents) | Instruksi untuk alat multi-pekerja yang bekerja di repositori ini |
+| [Runtime mandiri](/docs/architecture/self-contained-runtime) | Cara Apothem berjalan dari pohon sumbernya, dan cara menemukan Python |
+| [Strategi menyertakan dependensi](/docs/architecture/vendoring-strategy) | Paket yang disertakan, dua yang harus Anda miliki, dan cara menyegarkan salinan yang disertakan |
+| [Kontrak pengemasan kohor](/docs/architecture/cohort-packaging-contract) | Cara alat lain membaca apa yang ditempatkan di mana untuk setiap harness |
+| [Diagram pipeline CI/CD](/docs/architecture/cicd-pipeline) | Pemeriksaan pada setiap perubahan, dan langkah rilis |

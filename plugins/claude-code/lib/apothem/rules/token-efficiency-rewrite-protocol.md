@@ -5,13 +5,11 @@ pathFilter: "**/rules/**, **/skills/**, **/commands/**, **/agents/**, **/docs/**
 alwaysApply: false
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: Token-Efficiency Rewrite Protocol (Companion Sub-Rule)
 
 ## Purpose
 
-Carry the operational detail the parent `rules/token-efficiency-rewrite.md` references at its §2 anchor: the L1 prose-scaffolding elimination classes, the per-class compression heuristics, the extract → discard → re-derive → verify procedure, and worked before/after examples. The parent retains the always-on directive (the two preservation tiers, the anchor-preservation invariant, the semantic-regression gate, the same-change discipline, the when-not-to-rewrite carve-out); this companion carries the protocol bodies. Path-filtered: it loads when the assistant rewrites an authoring surface (Markdown / rules / skills / commands / agents / docs) for token efficiency.
+Carry the operational detail the parent `rules/token-efficiency-rewrite.md` references at its §2 anchor: the L1 prose-scaffolding elimination classes, the per-class compression heuristics, the extract → discard → re-derive → verify procedure, and worked before/after examples. The parent retains the standing directive (the two preservation tiers, the anchor-preservation invariant, the semantic-regression gate, the same-change discipline, the when-not-to-rewrite carve-out); this companion carries the protocol bodies. Path-filtered: it loads when the assistant rewrites an authoring surface (Markdown / rules / skills / commands / agents / docs) for token efficiency.
 
 ## Obligations
 
@@ -19,9 +17,9 @@ Carry the operational detail the parent `rules/token-efficiency-rewrite.md` refe
 
 A token-efficiency rewrite proceeds in four ordered steps:
 
-1. **Extract L2 + L3.** Enumerate the artifact's L2 substantive semantic content (every claim, contract, directive, condition, threshold, citation, observable fact) and its L3 structural anchors (headings the ecosystem cites, rule names, mandate identifiers, `(Companion Sub-Rule Anchor)` pointers, cross-reference paths, binding-block reciprocals, frontmatter, the SPDX banner). L2 + L3 is the invariant surface.
+1. **Extract L2 + L3.** Enumerate the artifact's L2 substantive semantic content (every claim, contract, directive, condition, threshold, citation, observable fact) and its L3 structural anchors (headings the ecosystem cites, rule names, mandate identifiers, `(Companion Sub-Rule Anchor)` pointers, cross-reference paths, binding-block reciprocals, frontmatter). L2 + L3 is the invariant surface.
 2. **Discard L1.** Everything outside L2 + L3 is L1 prose scaffolding — eligible for removal per the §2 classes.
-3. **Re-derive minimal prose.** Re-author the artifact carrying L2 verbatim in meaning and L3 byte-identical, L1 removed. The re-derivation is a fresh minimal surface, not a cosmetic edit of the original, per `rules/clean-room-generation.md` §3.3.
+3. **Re-derive minimal prose.** Re-author the artifact carrying L2 verbatim in meaning and L3 byte-identical, L1 removed. The re-derivation is a fresh minimal surface, not a cosmetic edit of the original, per `rules/clean-room-generation-protocols.md` §3.3.
 4. **Verify regression.** Confirm every L2 directive / contract / condition / threshold / citation is preserved (the semantic-regression gate) and every L3 anchor appears byte-identical (the anchor-preservation invariant). A softened directive, a dropped condition, or a lost heading blocks the rewrite until repaired.
 
 ### 2. The L1 Elimination Classes
@@ -70,7 +68,7 @@ The heuristic is conservative: when removal is uncertain (the span may carry an 
 
 Path-filtered (the five glob patterns in this rule's `pathFilter` field, the same five as the parent's — `**/rules/**`, `**/skills/**`, `**/commands/**`, `**/agents/**`, `**/docs/**`), demand-loaded companion to `rules/token-efficiency-rewrite.md`. The parent carries the standing directive (two preservation tiers, anchor-preservation invariant, semantic-regression gate, same-change discipline, when-not-to-rewrite carve-out); this companion carries the four-step procedure, the six L1 elimination classes, the per-class compression heuristics, and the worked examples. The mechanical matcher at `conformity/token_efficiency_grep.py` operationalizes the L3 anchor-diff zero-drift check.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Every token-efficiency rewrite's L1-elimination pass (the six §2 classes); the per-class compression decision (§3 heuristics); the four-step extract → discard → re-derive → verify procedure (§1).
 - **Driven by ←** `rules/token-efficiency-rewrite.md` §2 (the parent's anchor to this companion's full protocol).

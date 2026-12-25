@@ -1,8 +1,7 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT
 
 # Purpose: Re-fetch the bundled Apothem source (self-contained — no package
-#          installation) and re-materialize harness configuration.
+#          installation) and update harness configuration.
 # Contract: Idempotent. Exits 0 on success, non-zero on failure. When the
 #           engine ends as partial (exit code 2: it left some files as they
 #           are, or it stopped after it had written some), the update still
@@ -73,7 +72,7 @@
 #                             signature.
 #     APOTHEM_ALLOW_DOWNGRADE If "1", as --allow-downgrade: allow a release
 #                             older than the one the clone holds.
-#     APOTHEM_SOURCE          Explicit local source tree to re-materialize from
+#     APOTHEM_SOURCE          Explicit local source tree to update from
 #                             (skips tag resolution and verification)
 #     APOTHEM_HARNESS         Harness to update (default: claude-code)
 #     APOTHEM_PROFILE         Path to shared profile YAML
@@ -886,7 +885,7 @@ other_key_message() {
         *", "*) _om_keys="the keys ${_om_keys}" ;;
         *) _om_keys="the key ${_om_keys}" ;;
     esac
-    printf '%s' "Tag $1 is signed by ${_om_keys}. A release tag must be signed by the maintainer key ${MAINTAINER_FINGERPRINT} that SECURITY.md publishes, and by no other key (possible tampering). Aborting before anything is checked out or re-materialized."
+    printf '%s' "Tag $1 is signed by ${_om_keys}. A release tag must be signed by the maintainer key ${MAINTAINER_FINGERPRINT} that SECURITY.md publishes, and by no other key (possible tampering). Aborting before anything is checked out or installed."
 }
 
 verify_tag_missing_key() {
@@ -1038,7 +1037,7 @@ is_apothem_source() {
 
 # Resolve a Python interpreter >= 3.10, rejecting Microsoft Store launcher shims.
 PY=""
-for _cand in python3 python python3.14 python3.13 python3.12 python3.11 python3.10; do
+for _cand in python3 python python3.15 python3.14 python3.13 python3.12 python3.11 python3.10; do
     # Probe the path PATH resolves the name to, so a shim can be recognised
     # before it is run. Running a Store alias opens the Store page instead
     # of Python, so a candidate under a WindowsApps directory is skipped.
@@ -1067,6 +1066,15 @@ settle_python_form
 DROP_CWD_FROM_PATH="import sys; sys.path[:1] = [] if sys.path[:1] == [''] else sys.path[:1]"
 ENGINE_PROGRAM="${DROP_CWD_FROM_PATH}; import runpy; runpy.run_module('apothem', run_name='__main__', alter_sys=True)"
 PIP_PROGRAM="${DROP_CWD_FROM_PATH}; import runpy; runpy.run_module('pip', run_name='__main__', alter_sys=True)"
+
+# dep_spec NAME — the pip requirement for an import name (mirrors install.sh).
+dep_spec() {
+    case "$1" in
+        click) printf 'click==8.4.2' ;;
+        rich)  printf 'rich>=15.0.0' ;;
+        *)     printf '%s' "$1" ;;
+    esac
+}
 
 # CLI prerequisite check (robust probe; offers to install the missing deps).
 probe_missing_deps() {
@@ -1103,14 +1111,23 @@ if [ -n "$MISSING_DEPS" ]; then
         case "$_answer" in y | Y | yes | YES) _do_install=1 ;; esac
     fi
     if [ "$_do_install" = "1" ]; then
+        _specs=""
+        for _dep in $MISSING_DEPS; do
+            _specs="${_specs:+$_specs }$(dep_spec "$_dep")"
+        done
+        # intentional word-split: each requirement spec is a separate pip arg.
         # shellcheck disable=SC2086
-        if install_runtime_deps $MISSING_DEPS; then
+        if install_runtime_deps $_specs; then
             MISSING_DEPS="$(probe_missing_deps)"
         fi
     fi
 fi
 if [ -n "$MISSING_DEPS" ]; then
-    die "Missing prerequisites under $PY: ${MISSING_DEPS}. Install with: '$PY' -m pip install ${MISSING_DEPS} - or set APOTHEM_AUTO_INSTALL_DEPS=1 to install automatically. See ${VENDORING_DOC}."
+    _specs=""
+    for _dep in $MISSING_DEPS; do
+        _specs="${_specs:+$_specs }'$(dep_spec "$_dep")'"
+    done
+    die "Missing prerequisites under $PY: ${MISSING_DEPS}. Install with: '$PY' -m pip install ${_specs} - or set APOTHEM_AUTO_INSTALL_DEPS=1 to install automatically. See ${VENDORING_DOC}."
 fi
 
 # Locate or fetch the source.
@@ -1119,7 +1136,7 @@ SOURCE=""
 if [ -n "${APOTHEM_SOURCE:-}" ]; then
     SOURCE="$(cd "$APOTHEM_SOURCE" 2>/dev/null && pwd || true)"
     [ -n "$SOURCE" ] && is_apothem_source "$SOURCE" \
-        || die "APOTHEM_SOURCE is not an apothem source tree: ${APOTHEM_SOURCE}"
+        || die "APOTHEM_SOURCE is not an Apothem source tree: ${APOTHEM_SOURCE}"
     ok "Using explicit source: $SOURCE"
     info "Local source — skipping tag resolution and signature verification"
 elif { [ -e "$APOTHEM_HOME/.git" ] || [ -L "$APOTHEM_HOME/.git" ]; } && is_apothem_source "$APOTHEM_HOME"; then
@@ -1173,7 +1190,7 @@ elif { [ -e "$APOTHEM_HOME/.git" ] || [ -L "$APOTHEM_HOME/.git" ]; } && is_apoth
                 $1 == "type" { type = $0 }
                 $1 == "tag" { name = $0 }
                 END { exit (type == "type commit" && name == "tag " want) ? 0 : 1 }' \
-                || die "Tag ${APOTHEM_REF} carries the maintainer key's signature, but the signed tag object is not the ${APOTHEM_REF} release tag (it names another tag, or no commit), so it was re-pointed (possible tampering). Aborting before anything is checked out or re-materialized."
+                || die "Tag ${APOTHEM_REF} carries the maintainer key's signature, but the signed tag object is not the ${APOTHEM_REF} release tag (it names another tag, or no commit), so it was re-pointed (possible tampering). Aborting before anything is checked out or installed."
             TAG_COMMIT="$(cgit -C "$APOTHEM_HOME" rev-parse --verify --quiet "${_tag_object}^{commit}")" \
                 || die "Could not read the commit the ${APOTHEM_REF} tag points at"
             ok "Tag ${APOTHEM_REF} carries a valid signature from the maintainer key ${MAINTAINER_FINGERPRINT}"
@@ -1187,7 +1204,7 @@ elif { [ -e "$APOTHEM_HOME/.git" ] || [ -L "$APOTHEM_HOME/.git" ]; } && is_apoth
         elif verify_tag_missing_key; then
             die "Tag ${APOTHEM_REF} is signed, but the maintainer public key is not in the local keyring, so the signature cannot be checked. Import the key first: run 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import', check that 'gpg --fingerprint 70396FED9C634163' shows the fingerprint published in SECURITY.md, then re-run this updater."
         else
-            die "Tag ${APOTHEM_REF} is unsigned or its signature did not verify (possible tampering). Aborting before anything is checked out or re-materialized."
+            die "Tag ${APOTHEM_REF} is unsigned or its signature did not verify (possible tampering). Aborting before anything is checked out or installed."
         fi
         # The commit recorded above is checked out by its ID, so neither a
         # tag ref moved since nor a branch named like the tag can substitute
@@ -1203,7 +1220,7 @@ elif { [ -e "$APOTHEM_HOME/.git" ] || [ -L "$APOTHEM_HOME/.git" ]; } && is_apoth
             || die "Could not check out the ${APOTHEM_REF} tag in $APOTHEM_HOME. If it has local changes, commit or stash them, then re-run."
         _co_head="$(cgit -C "$APOTHEM_HOME" rev-parse --verify --quiet HEAD || true)"
         if [ "$_co_head" != "$TAG_COMMIT" ]; then
-            die "The checkout in $APOTHEM_HOME is at '${_co_head}', not at the ${APOTHEM_REF} tag's commit '${TAG_COMMIT}'. Aborting before re-materialization."
+            die "The checkout in $APOTHEM_HOME is at '${_co_head}', not at the ${APOTHEM_REF} tag's commit '${TAG_COMMIT}'. Aborting before anything is installed."
         fi
     else
         if [ "$APOTHEM_ALLOW_UNVERIFIED" = "1" ]; then
@@ -1221,16 +1238,18 @@ elif { [ -e "$APOTHEM_HOME/.git" ] || [ -L "$APOTHEM_HOME/.git" ]; } && is_apoth
             cgit -C "$APOTHEM_HOME" checkout --quiet --detach "refs/remotes/origin/${APOTHEM_REF}" \
                 || die "Could not check out ${APOTHEM_REF} in $APOTHEM_HOME. If it has local changes, commit or stash them, then re-run."
         else
-            cgit -C "$APOTHEM_HOME" checkout --quiet --end-of-options "$APOTHEM_REF" \
+            # git 2.43 rejects checkout --end-of-options.
+            { _co_id="$(cgit -C "$APOTHEM_HOME" rev-parse --verify --quiet --end-of-options "${APOTHEM_REF}^{commit}")" \
+                && cgit -C "$APOTHEM_HOME" checkout --quiet --detach "$_co_id"; } \
                 || die "Could not check out ${APOTHEM_REF} in $APOTHEM_HOME. If it has local changes, commit or stash them, then re-run."
         fi
     fi
     _co_status="$(cgit -C "$APOTHEM_HOME" status --porcelain --untracked-files=no 2>/dev/null)" || _co_status="unreadable"
     [ -z "$_co_status" ] \
-        || die "The checkout in $APOTHEM_HOME does not match ${APOTHEM_REF} after the update. Aborting before re-materialization."
+        || die "The checkout in $APOTHEM_HOME does not match ${APOTHEM_REF} after the update. Aborting before anything is installed."
     remove_source_caches "$APOTHEM_HOME"
     SOURCE="$APOTHEM_HOME"
-    is_apothem_source "$SOURCE" || die "Updated tree is not an apothem source: $SOURCE"
+    is_apothem_source "$SOURCE" || die "Updated tree is not an Apothem source: $SOURCE"
     ok "Source updated at $SOURCE (ref: ${APOTHEM_REF})"
     echo
 elif is_apothem_source "$APOTHEM_HOME"; then
@@ -1250,7 +1269,7 @@ _ep_src="$(native_path "${SRC_PATH}")" \
 ENGINE_PYPATH="${_ep_vendor}${PY_PATHSEP}${_ep_src}"
 echo
 
-bold "Re-materializing harness: ${HARNESS}"
+bold "Updating harness: ${HARNESS}"
 [ -f "$PROFILE" ] || die "Profile not found at $PROFILE — run install.sh first or set APOTHEM_PROFILE"
 # Exit code 2 means the engine ended as partial (mirrors install.sh): it left
 # some files as they are, or it stopped after it had written some, and its

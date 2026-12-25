@@ -1,247 +1,120 @@
 ---
-title: "Einstieg: von null zu einem funktionierenden Harness"
-description: "Ein durchgängiger Rundgang von einer leeren Maschine bis zu einer materialisierten, verifizierten Harness-Konfiguration."
+title: "Erste Schritte: von null zum funktionierenden Harness"
+description: "Eine durchgehende Anleitung vom leeren Rechner bis zu einer materialisierten, verifizierten Harness-Konfiguration."
 machineTranslated: true
-sourceHash: "47bada9b8a6906cd"
+sourceHash: "a7a1c870428f6f89"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Dieses Tutorial führt Sie durch Ihre gesamte erste Apothem-Einrichtung. Sie
-beginnen ohne jede Installation und schließen mit einer echten
-Harness-Konfiguration ab — erzeugt aus einem Profil, das Sie geschrieben haben,
-verifiziert und als funktionierend bestätigt. Planen Sie etwa fünfzehn Minuten
-ein. Jeder Befehl unten ist echt und lässt sich per Kopieren und Einfügen
-ausführen.
+Sie beginnen ohne jede Installation und am Ende ändert eine selbst geschriebene Regel, wie
+Ihr Coding-Assistent antwortet. Das dauert etwa fünfzehn Minuten.
 
-<Callout title="Bereits eingerichtet?">
-  Wenn Sie nur eine knappe Referenz zu den vier Kernbefehlen suchen, lesen Sie
-  [Kern-Workflows](/docs/usage/getting-started). Diese Seite ist der geführte
-  Rundgang von null bis zum ersten Lauf.
+Das Beispielwerkzeug ist **Claude Code**. Für ein anderes ersetzen Sie den Namen nach
+`--harness` durch einen aus der [Liste der Harnesses](/docs/harnesses). Ein Werkzeug, das
+pro Projekt eingerichtet wird, braucht außerdem bei jedem Befehl `--project PATH`.
+
+<Callout title="Eilig?">
+  Der [Schnellstart](/docs/install/quickstart) enthält dieselben Befehle mit weniger
+  Erklärung.
 </Callout>
 
-Am Ende haben Sie:
+## 1. Apothem installieren
 
-1. Apothem über den Skript-Installer installiert.
-2. Das gemeinsame Profil bearbeitet, das jeden Harness steuert.
-3. Die native Konfiguration eines Harness materialisiert.
-4. Diese Konfiguration verifiziert und einen funktionierenden ersten Lauf
-   bestätigt.
+Führen Sie [Schritt 1 des Schnellstarts](/docs/install/quickstart#1-install-apothem) aus und
+kommen Sie zurück, wenn Sie `Installation complete.` sehen. Dabei ist Folgendes passiert:
 
-Wir verwenden durchgehend **Claude Code** als Beispiel-Harness, weil es die
-Voreinstellung des Installers ist. Dieselben Schritte gelten für jeden
-unterstützten Harness — tauschen Sie den Namen aus, wenn Sie die
-[Harness-Liste](/docs/harnesses) erreichen.
+- **Ihr Rechner wurde geprüft.** Es wurde Python 3.10 oder neuer mit zwei Paketen gefunden,
+  `click` und `rich`. Fehlte eines, wurde gefragt, ob es installiert werden soll, oder der
+  Vorgang hielt an und gab den Befehl dafür aus. Falls er anhielt, führen Sie diesen Befehl
+  aus und dann erneut das Installationsskript.
+- **Das Release wurde geprüft und dann in `~/.apothem` abgelegt.** Das Release
+  wird mit dem Signaturschlüssel geprüft, den Sie importiert haben. Eine
+  fehlgeschlagene Prüfung ändert nichts.
+- **Ein Beispielprofil wurde** nach `~/.config/apothem/profile.yaml` geschrieben.
+- **Claude Code wurde** aus diesem Beispiel eingerichtet und das Ergebnis geprüft, falls
+  Claude Code auf Ihrem Rechner vorhanden ist. Falls nicht, sagt das Installationsskript das
+  und überspringt es. Installieren Sie Claude Code und verwenden Sie dann `apothem install`,
+  wo Schritt 3 `apothem update` nennt.
+- **Der Befehl `apothem` wurde** in `~/.local/bin` angelegt, unter Windows in
+  `%LOCALAPPDATA%\Microsoft\WindowsApps`. Findet Ihr Terminal ihn nicht, verwenden Sie den
+  vollständigen Pfad, den die Abschlussmeldung ausgibt.
 
-## Was Sie zuerst brauchen
+Um den Ordner, das Werkzeug oder das Release zu ändern, siehe
+[Umgebungsvariablen des Installationsskripts](/docs/how-to/installer-environment-variables).
 
-- Eine Unix-artige Shell (macOS, Linux oder WSL). Der PowerShell-Installer deckt
-  Windows ab; dieses Tutorial zeigt den `bash`-Weg.
-- Python 3.10 oder neuer in Ihrem `PATH`. Prüfen Sie dies mit `python3 --version`.
-- Die zwei Laufzeitbibliotheken, die die Engine aus Ihrem Interpreter importiert: `click`
-  und `rich`. Der Rest des Stacks (`pyyaml`, `jsonschema`) ist in den Baum vendort, daher müssen
-  nur diese beiden importierbar sein. Fehlt `click` oder `rich`, bricht der Installer ab und gibt den
-  Installationsbefehl aus. Der einzeilige Befehl leitet das Skript an bash weiter und kann daher nicht
-  nachfragen; setzen Sie `APOTHEM_AUTO_INSTALL_DEPS=1` (zum Beispiel
-  `curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_AUTO_INSTALL_DEPS=1 bash`)
-  oder installieren Sie zuvor die beiden Pakete.
+## 2. Ihr Profil schreiben
 
-Apothem wird als gebündelter Quellbaum statt als veröffentlichtes Paket
-ausgeliefert — es gibt keinen `pip install`-Schritt. Der Installer legt den Baum
-ab, aus einem verifizierten Release-Archiv oder einem Git-Klon, und führt die
-Engine direkt daraus aus.
-
-## Schritt 1 — Apothem installieren
-
-Führen Sie den Netzwerk-Installer aus:
-
-```bash
-curl -fsSL https://apothem.ahmedgad.com/install.sh | bash
-```
-
-Der Installer führt diese Schritte aus:
-
-1. **Prüfung der Voraussetzungen.** Der Installer findet einen echten Python-3.10+-Interpreter und bestätigt, dass die beiden Laufzeitbibliotheken (`click` und `rich`) importierbar sind. Fehlt eine davon, nennt er sie, bricht ab und gibt den Installationsbefehl aus. Setzen Sie `APOTHEM_AUTO_INSTALL_DEPS=1`, um ohne Nachfrage zu installieren, da ein Lauf über eine Pipe nicht nachfragen kann.
-2. **Ablage des Quellcodes.** Der gebündelte Baum wird in `~/.apothem` abgelegt (überschreibbar über die Umgebungsvariable `APOTHEM_HOME`): das verifizierte Release-Archiv, wenn cosign installiert ist, sonst ein Git-Klon. Der neue Quellcode wird geprüft, bevor er irgendetwas ersetzt, und eine fehlgeschlagene Prüfung lässt Ihre bestehende Installation unverändert. Ein erneuter Lauf aktualisiert den bestehenden Baum, statt ihn zu duplizieren, und behält die Daten, die die Engine dort speichert, etwa ihre Backups. Ein Git-Klon mit Änderungen an versionierten Dateien stoppt die Aktualisierung, bis Sie sie committen oder per stash zurückstellen. Ein symbolischer Link unter `~/.apothem` wird abgelehnt, es sei denn, er führt zu einem vorhandenen Klon, und ein Ordner, der etwas anderes als eine Apothem-Installation enthält, bleibt unangetastet, es sei denn, Sie übergeben `--yes`.
-3. **Profil-Bootstrap.** Wenn Sie noch kein Profil haben, kopiert der Installer das Beispielprofil nach `~/.config/apothem/profile.yaml`, installiert und verifiziert daraus Claude Code im selben Lauf und warnt, dass die Identitätsfelder Platzhalter sind. Das Beispiel enthält außerdem Beispielregeln, zwei Beispiel-MCP-Server und Überschreibungen pro Harness; in Schritt 2 entfernen Sie, was Sie nicht möchten.
-
-Sie können die Installation mit Umgebungsvariablen steuern. Diejenigen, die Sie
-am wahrscheinlichsten verwenden:
-
-```bash
-# Install a different user-scope harness and name the profile path explicitly.
-# Put the variables on the `bash` side of the pipe: a variable placed before
-# `curl` reaches only curl, not the installer.
-curl -fsSL https://apothem.ahmedgad.com/install.sh | \
-  APOTHEM_HARNESS=codex \
-  APOTHEM_PROFILE="$HOME/.config/apothem/profile.yaml" \
-  bash
-```
-
-Der Installer installiert nur benutzerbezogene Harnesses. Installieren Sie einen
-projektbezogenen Harness anschließend und nennen Sie dabei das Projekt:
-
-```bash
-apothem install --harness cursor --project /path/to/project
-```
-
-Weitere erkannte Variablen sind `APOTHEM_REPO` und `APOTHEM_REF` (welches Remote geklont und welche Git-Ref ausgecheckt wird — ungesetzt wird das neueste Release aufgelöst und verifiziert; setzen Sie ein Tag, um es festzulegen, oder `main` für den beweglichen Branch (ein Branch ist kein signiertes Tag, daher braucht er zusätzlich `APOTHEM_ALLOW_UNVERIFIED=1`)), `APOTHEM_ALLOW_UNVERIFIED=1` (stuft einen Fehlschlag der Tag-Signaturprüfung zu einer Warnung herab, erlaubt eine Nicht-Tag-Ref wie `main` und erlaubt `APOTHEM_VERIFY=checksum`, das das Release nicht verifiziert), `APOTHEM_SOURCE` (verwendet einen vorhandenen lokalen Checkout statt eines Klons) und `APOTHEM_SKIP_VERIFY=1` (überspringt die Verifizierung nach der Installation, die wir ausführen wollen; lassen Sie die Variable daher ungesetzt).
-
-Wenn der Installer einen vollständigen Lauf abschließt, gibt er ein Banner aus,
-das zeigt, wie die Engine aufgerufen wird. Er legt einen `apothem`-Shim in Ihren
-`PATH` (POSIX: `$HOME/.local/bin`; Windows:
-`%LOCALAPPDATA%\Microsoft\WindowsApps`), sodass Sie die Engine direkt ausführen,
-sobald dieses Verzeichnis im `PATH` liegt:
-
-```bash
-apothem <command>
-```
-
-Liegt sein Verzeichnis noch nicht im `PATH`, gibt das Banner den vollständigen
-Pfad des Shims aus (standardmäßig `~/.local/bin/apothem` oder im Ordner, den
-`APOTHEM_BIN_DIR` nennt):
-
-```bash
-~/.local/bin/apothem <command>
-```
-
-Konnte der Shim nicht abgelegt werden, gibt das Banner einen Befehl aus, der die
-Engine startet und dabei den aktuellen Ordner aus `sys.path` heraushält. Der Rest
-dieses Tutorials schreibt `apothem <command>`; wenn Sie eine dieser Formen
-verwenden, setzen Sie stattdessen ein, was Ihr Installer-Banner ausgegeben hat.
-
-## Schritt 2 — Das Profil zu Ihrem eigenen machen
-
-Das gemeinsame Profil unter `~/.config/apothem/profile.yaml` ist die einzige
-Quelle der Wahrheit. Jeder Harness-Adapter liest es und leitet daraus die native
-Konfiguration seines Harness ab. Bearbeiten Sie es einmal, und jeder Harness,
-den Sie installieren, bleibt konsistent.
-
-Öffnen Sie es im Editor der Engine oder in einem beliebigen Texteditor:
+Jedes Werkzeug bekommt seine Einstellungen aus dieser einen Datei. Öffnen Sie sie:
 
 ```bash
 apothem profile edit
 ```
 
-Ein minimales, gültiges Profil sieht so aus:
+Das Beispiel enthält eine erfundene Identität, Regeln, Server und Einstellungen für einzelne
+Werkzeuge. Ersetzen Sie alles durch Folgendes und verwenden Sie Ihren eigenen Namen:
 
 ```yaml
 identity:
-  name: "Example User"
+  name: "Your Name"
 preferences:
   style: "concise"
 rules:
   - "Validate external input before writing files."
+  - "Begin the first reply of every session with the word Ready."
 ```
 
-Ersetzen Sie den Platzhalter `name` durch Ihren eigenen Namen und fügen Sie alle
-Regeln hinzu, die jeder Harness durchsetzen soll. Halten Sie Beispielwerte
-fiktiv — das Profil ist dafür gedacht, gefahrlos geteilt werden zu können.
-
-Bestätigen Sie, dass die Engine Ihre Bearbeitungen sauber zurückliest:
+Die zweite Regel steht nur dort, damit Sie sehen, dass es funktioniert. Prüfen Sie, ob
+Apothem die Datei lesen kann:
 
 ```bash
 apothem profile show --json
 ```
 
-Ist das YAML fehlerhaft, sehen Sie es an dieser Stelle — beheben Sie den Fehler
-und führen Sie den Befehl erneut aus, bevor Sie weitermachen.
+Der Befehl gibt das Profil aus oder benennt den Fehler, damit Sie ihn beheben können. Tragen
+Sie keine Passwörter oder Schlüssel in das Profil ein: Apothem kopiert seinen Inhalt in die
+Dateien Ihrer Werkzeuge.
 
-## Schritt 3 — Eine Harness-Konfiguration materialisieren
+## 3. Anwenden
 
-Hat Ihr Lauf in Schritt 1 das Profil angelegt, hat er Claude Code bereits mit der Platzhalter-Identität installiert. Bearbeiten Sie das Profil in Schritt 2 und übernehmen Sie danach Ihre Identität mit:
+Sehen Sie sich an, was sich ändern würde, und führen Sie dann die Änderung aus:
 
 ```bash
+apothem diff --harness claude-code
 apothem update --harness claude-code
 ```
 
-Hat der Installer Claude Code nicht installiert (zum Beispiel, weil Sie
-`APOTHEM_HARNESS` auf einen anderen Harness gesetzt haben), installieren Sie es jetzt:
+`diff` listet die Dateien auf und schreibt nichts. `update` schreibt Ihren Namen, Ihre
+Präferenzen und Regeln in einen markierten Block in `~/.claude/CLAUDE.md` und lässt Ihren
+eigenen Text außerhalb dieses Blocks unverändert. Von jeder geänderten Datei wird eine Kopie
+in `~/.apothem/backups/` gespeichert, und [`apothem rollback`](/docs/cli-reference/rollback)
+stellt sie wieder her.
 
-```bash
-apothem install --harness claude-code
-```
-
-Dies liest Ihr Profil und schreibt die native Konfiguration von Claude Code. So
-sehen Sie jeden Harness, den Sie ansprechen können:
-
-```bash
-apothem harnesses list
-```
-
-Einige Harnesses sind projektbezogen statt benutzerbezogen, und diese benötigen
-einen `--project`-Pfad, damit der Adapter weiß, wohin er schreiben soll:
-
-```bash
-apothem install --harness cursor --project .
-```
-
-## Schritt 4 — Verifizieren und einen ersten Lauf bestätigen
-
-Das Materialisieren ist nur die halbe Geschichte. Bestätigen Sie nun, dass die
-Konfiguration korrekt angekommen ist:
+## 4. Prüfen
 
 ```bash
 apothem verify --harness claude-code
-```
-
-`verify` prüft, dass die verwalteten Konfigurationsdateien des Harness existieren
-und sich parsen lassen. Fügen Sie `--profile PATH` hinzu, schlägt er zusätzlich
-fehl, wenn eine installierte Datei von dem abgewichen ist, was dieses Profil
-erzeugen würde. Ein sauberer Lauf bedeutet, dass die Materialisierung
-erfolgreich war.
-
-Für eine Zustandsprüfung der gesamten Maschine über jeden registrierten Adapter
-führen Sie Folgendes aus:
-
-```bash
 apothem doctor
 ```
 
-`doctor` prüft jeden installierten Harness (er muss die Verifizierung bestehen,
-und seine registrierten Hook-Befehle müssen starten) und endet mit einem
-Exit-Code ungleich null, wenn eine Prüfung fehlschlägt. Harnesses, die Sie nicht
-installiert haben, werden aufgeführt, lassen den Befehl aber nicht fehlschlagen;
-damit ist er ein nützliches Gate in einem Einrichtungsskript.
+`verify` prüft, ob die Dateien vorhanden und gültig sind. `doctor` prüft Ihr Profil und
+jedes installierte Werkzeug und startet jeden Hook einmal. Werkzeuge, die Sie nicht
+installiert haben, werden aufgeführt und zählen nicht als Fehler. Beide Befehle enden mit
+einem Exit-Code ungleich null, wenn etwas nicht stimmt, sodass Sie sie in einem Skript
+verwenden können.
 
-**Ihr erster Lauf.** Öffnen Sie den Harness, den Sie gerade konfiguriert haben —
-in unserem Beispiel Claude Code —, und starten Sie eine Sitzung in einem
-beliebigen Projekt. Die Regeln und Präferenzen, die Sie in das Profil geschrieben
-haben, sind nun Teil des Verhaltens dieses Werkzeugs. Das ist der funktionierende
-erste Lauf: Das Profil, das Sie in Schritt 2 bearbeitet haben, prägt eine echte
+## 5. Die Wirkung sehen
+
+Öffnen Sie Claude Code in einem beliebigen Projekt, starten Sie eine neue Sitzung und fragen
+Sie etwas. Die Antwort sollte mit „Ready“ beginnen. Ihr Profil prägt jetzt eine echte
 Sitzung.
 
-## Was Sie gebaut haben
+Entfernen Sie die Testregel mit `apothem profile edit` und führen Sie dann die
+Aktualisierung aus Schritt 3 erneut aus. So nehmen Sie jede spätere Änderung vor: Profil
+bearbeiten, dann aktualisieren.
 
-Ausgehend von einer leeren Maschine haben Sie Apothem installiert, ein
-gemeinsames Profil verfasst, daraus die native Konfiguration eines Harness
-materialisiert, das Ergebnis verifiziert und als funktionierend bestätigt. Das
-Profil ist das dauerhafte Artefakt — ändern Sie es einmal und führen Sie
-`apothem update --harness <name>` erneut aus, um die Änderung an jeden
-beliebigen Harness weiterzugeben.
+## Nächste Schritte
 
-## Wie es weitergeht
-
-- **Ein weiteres Werkzeug hinzufügen.** Die [Harness-Liste](/docs/harnesses)
-  deckt jede unterstützte Plattform und ihren Adapternamen ab. Wiederholen Sie
-  Schritt 3 mit einem neuen `--harness`.
-- **Bei einer einzelnen Aufgabe in die Tiefe gehen.** Die
-  [How-to-Rezepte](/docs/how-to) behandeln das Hinzufügen eines Harness, das
-  Bearbeiten des Profils und das Steuern des Installers. Die
-  [Nutzungsanleitungen](/docs/usage) behandeln das Schreiben von Regeln, das
-  Verfassen von Plänen und das Ausführen des Konformitäts-Gates.
-- **Details nachschlagen.** Die [Referenz](/docs/reference) dokumentiert jede
-  Artefaktklasse und das Profilschema, und die [CLI-Referenz](/docs/cli-reference)
-  deckt jeden Befehl ab. Jeder Adapter hat seine eigene Seite unter
-  [Harnesses](/docs/harnesses).
-- **Arbeit planen, die eine Sitzung überdauert.**
-  [Fortsetzbare Planung](/docs/concepts/resumable-planning) erklärt, wie Apothem
-  lang laufende Arbeit in eine projektlokale `.apothem/plans/`-Suite auslagert,
-  sodass eine neue Sitzung auf jeder beliebigen Maschine sie an Ort und Stelle
-  fortsetzt.
-
-## Empfohlener nächster Schritt
-
-**Führen Sie `apothem doctor` aus**, um Ihre Einrichtung zu prüfen — es meldet
-den Zustand jedes registrierten Adapters, sodass der gerade installierte Harness
-als gesund erscheint, während die übrigen als noch nicht installiert
-erscheinen —, bevor Sie dazu übergehen, weitere Harnesses hinzuzufügen.
+- [Fügen Sie ein weiteres Werkzeug hinzu](/docs/how-to/adding-a-harness).
+- [Schreiben Sie Regeln](/docs/usage/writing-rules), die nur für bestimmte Dateien geladen
+  werden.
+- [Planen Sie eine größere Aufgabe](/docs/usage/authoring-plans), die Sie in einer späteren
+  Sitzung fortsetzen können.

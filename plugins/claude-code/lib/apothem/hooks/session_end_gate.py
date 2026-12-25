@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Stop handler that gates the session-end protocol to one emission per session.
 
 Why this handler exists. The ``Stop`` hook emitted ``messages/stop.md`` verbatim
@@ -35,7 +33,8 @@ What it guarantees.
 
 Configuration.
 
-* ``APOTHEM_SESSION_END_MIN_STOPS`` (default ``3``) — how many ``Stop`` firings
+* ``APOTHEM_SESSION_END_MIN_STOPS`` (else the profile's
+  ``context.session_end_min_stops``, default ``3``) — how many ``Stop`` firings
   must accrue before the protocol may emit. A session-end checklist delivered on
   the very first turn-end arrives before any state exists to flush; this floor
   delays it to a point where externalization is plausibly meaningful. A
@@ -69,6 +68,7 @@ if str(_LIB_DIR) not in sys.path:
     sys.path.insert(0, str(_LIB_DIR))
 
 from message_text import strip_maintainer_text  # noqa: E402
+from orchestration_settings import BLOCK_DEFAULTS, block_settings  # noqa: E402
 from state_dir import hook_state_dir, session_key  # noqa: E402
 
 #: Environment override for the minimum number of ``Stop`` firings before the
@@ -81,8 +81,8 @@ ENABLED_ENV: Final[str] = "APOTHEM_SESSION_END_ENABLED"
 
 #: Default floor. Three turn-ends is enough for a session to have produced work
 #: worth externalizing, while still reaching the operator well before a typical
-#: session closes.
-DEFAULT_MIN_STOPS: Final[int] = 3
+#: session closes. The profile's ``context.session_end_min_stops`` changes it.
+DEFAULT_MIN_STOPS: Final[int] = BLOCK_DEFAULTS["context"]["session_end_min_stops"]
 
 #: Values that read as "on" for :data:`ENABLED_ENV`. Compared case-folded.
 _ENABLED_VALUES: Final[frozenset[str]] = frozenset({"1", "true", "yes", "on"})
@@ -127,6 +127,12 @@ class SessionState:
         file degrades to "treat this as a fresh session", which at worst emits
         the protocol once more. It never degrades to repeated emission, because
         each subsequent firing rewrites the latched flag.
+
+        Args:
+            obj: What the state file parsed to.
+
+        Returns:
+            The state; a field of the wrong type takes its starting value.
         """
         if not isinstance(obj, dict):
             return cls()
@@ -156,8 +162,10 @@ def is_enabled() -> bool:
 
 
 def resolve_min_stops() -> int:
-    """Resolve the ``Stop``-firing floor from the environment."""
-    return _positive_int_env(MIN_STOPS_ENV, DEFAULT_MIN_STOPS)
+    """Resolve the ``Stop``-firing floor: environment, profile, then default."""
+    return _positive_int_env(
+        MIN_STOPS_ENV, block_settings("context")["session_end_min_stops"]
+    )
 
 
 def state_path_for(session_id: object) -> Path:
@@ -230,6 +238,9 @@ def read_protocol_text(context_file: str) -> str:
     decides cadence, the message file decides content. An unreadable or empty
     file yields ``""``, which :func:`build_envelope` turns into silence rather
     than an empty advisory.
+
+    Returns:
+        The text without comments and the Bindings section, or ``""``.
     """
     if not context_file:
         return ""
@@ -241,7 +252,11 @@ def read_protocol_text(context_file: str) -> str:
 
 
 def build_envelope(text: str) -> dict[str, object]:
-    """Wrap *text* in the ``Stop`` envelope, or return an empty envelope."""
+    """Wrap *text* in the ``Stop`` envelope, or return an empty envelope.
+
+    Returns:
+        The JSON object to print; empty for empty text.
+    """
     if not text:
         return {}
     return {
@@ -282,6 +297,9 @@ def evaluate(payload: dict[str, object] | None, context_file: str) -> dict[str, 
     envelope is returned exactly once per session — on the first firing at or
     above the configured floor — and every later firing in that session returns
     an empty envelope.
+
+    Returns:
+        The JSON object to print; empty when the gate stays silent.
     """
     if not is_enabled():
         return {}

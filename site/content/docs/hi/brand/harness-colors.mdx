@@ -1,76 +1,63 @@
 ---
-title: "हार्नेस ब्रांड रंग"
-description: "Apothem परियोजना वेबसाइट और हर आर्किटेक्चर डायग्राम में उपयोग की जाने वाली प्रति-हार्नेस रंग पैलेट। सत्य का एक स्रोत: प्रति हार्नेस एक रंग, एक apothem हब।"
+title: "हार्नेस के ब्रांड रंग"
+description: "Apothem के आरेखों में हर हार्नेस का रंग, उस पर साफ़ पढ़ा जाने वाला लेबल रंग, और कॉपी करने के लिए एक Mermaid उदाहरण।"
 machineTranslated: true
-sourceHash: "1bade22f201192d7"
+sourceHash: "3d12a88568d9681c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-नीचे दी गई विहित ब्रांड-नाम × रंग-कोड गणनाएँ एक `text` फ़ेंस में लपेटी गई हैं, ताकि वे शब्दशः प्रति-हार्नेस पहचानकर्ता संरक्षित रहें जिनकी पैलेट के कैटलॉग प्रयोजन को आवश्यकता है।
+आरेख में हार्नेस को अलग-अलग पहचानने के लिए ये रंग इस्तेमाल करें। Apothem का चिह्न खुद सिर्फ़
+[पैलेट](/docs/brand/palette) पेज के रंग इस्तेमाल करता है।
 
-## Apothem कोर
+## Apothem
 
-| टोकन | लाइट | डार्क | उपयोग |
-|---|---|---|---|
-| `apothem-hub` | `#0F172A` | `#F1F5F9` | हर आर्किटेक्चर डायग्राम में केंद्रीय वितरण नोड ("apothem")। |
-| `shared-profile` | `#10B981` | `#34D399` | सत्य-का-स्रोत प्रोफ़ाइल जो apothem कोर को इनपुट देती है। |
+| टोकन | हल्का | गहरा | हल्के पर लेबल | उपयोग |
+|---|---|---|---|---|
+| `apothem-hub` | `#0F172A` | `#F1F5F9` | सफ़ेद | Apothem का नोड |
+| `shared-profile` | `#10B981` | `#34D399` | गहरा | उसे पोषण देने वाली प्रोफ़ाइल |
 
-## हार्नेस पैलेट
+## हार्नेस
 
-सत्रह में से पंद्रह हार्नेसों को उनकी प्राथमिक ब्रांड पहचान से मेल खाते रंग दिए
-गए हैं, ताकि पाठक किसी डायग्राम में टूलों को अलग-अलग पहचान सके। Apothem मार्क
-स्वयं केवल [पैलेट](/docs/brand/palette) पृष्ठ पर दिए गए स्लेट और एमरल्ड रंगों का
-उपयोग करता है; उसमें कोई हार्नेस रंग नहीं होता। शेष दो — `glm` और `kimi-code` — का अभी कोई परिभाषित
-ब्रांड रंग नहीं है; [अद्यतन](#अद्यतन) के अंतर्गत दिए गए प्रसार चरण के अनुसार,
-अपस्ट्रीम ब्रांड रंग तय हो जाने पर उनकी पंक्तियाँ जोड़ी जाती हैं।
+हर टोकन वही नाम है जो आप `--harness` को देते हैं। "सफ़ेद टेक्स्ट" हल्के रंग पर सफ़ेद
+टेक्स्ट का कंट्रास्ट है; WCAG 2.2 AA को 4.5 : 1 चाहिए। "लेबल" वह टेक्स्ट रंग है जो इस्तेमाल करना है:
+सफ़ेद, या गहरा (`#0F172A`), जो जहाँ भी बताया गया है, वहाँ कम से कम 4.63 : 1 है।
 
 ```text
-| Token             | Light     | Dark      | Source                                                                                                                                              |
-|-------------------|-----------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
-| `antigravity`     | `#7C3AED` | `#9F67FF` | Google Antigravity deep-purple.                                                                                                                     |
-| `claude-code`     | `#CC785C` | `#E89378` | Anthropic terracotta-orange.                                                                                                                        |
-| `codebuddy`       | `#0052D9` | `#5E8EF7` | Tencent CodeBuddy blue.                                                                                                                             |
-| `codex`           | `#10A37F` | `#19C796` | OpenAI signature teal.                                                                                                                              |
-| `cursor`          | `#6E56CF` | `#9B85E3` | Cursor brand purple.                                                                                                                                |
-| `gemini-cli`      | `#4285F4` | `#6BA4F7` | Google blue.                                                                                                                                        |
-| `github-copilot`  | `#0A3069` | `#5B8FE3` | GitHub Mona deep-blue.                                                                                                                              |
-| `hermes`          | `#71717A` | `#A1A1AA` | Community silver-grey.                                                                                                                              |
-| `kiro`            | `#790ECB` | `#A862DD` | Kiro violet.                                                                                                                                        |
-| `open-claw`       | `#DC2626` | `#F87171` | Community red-orange.                                                                                                                               |
-| `opencode`        | `#F59E0B` | `#FBBF24` | Community amber.                                                                                                                                    |
-| `qwen-code`       | `#FF6A00` | `#FF8C40` | Alibaba Qwen orange.                                                                                                                                |
-| `trae`            | `#FF0066` | `#FF599C` | ByteDance Trae magenta.                                                                                                                             |
-| `windsurf`        | `#0EA5E9` | `#38BDF8` | Windsurf sky-blue.                                                                                                                                  |
-| `zed`             | `#084CCF` | `#5E8BE0` | Zed Industries blue.                                                                                                                                |
+Token           Light    Dark     White text  Label  Source
+--------------  -------  -------  ----------  -----  ------
+antigravity     #7C3AED  #9F67FF  5.70 : 1    white  Google Antigravity deep-purple.
+claude-code     #CC785C  #E89378  3.28 : 1    dark   Anthropic terracotta-orange.
+codebuddy       #0052D9  #5E8EF7  6.54 : 1    white  Tencent CodeBuddy blue.
+codex           #10A37F  #19C796  3.20 : 1    dark   OpenAI signature teal.
+gemini-cli      #4285F4  #6BA4F7  3.56 : 1    dark   Google blue.
+github-copilot  #0A3069  #5B8FE3  12.81 : 1   white  GitHub Mona deep-blue.
+grok-build      #6E56CF  #9B85E3  5.39 : 1    white  Apothem palette purple. TODO(clarify): Apothem has not confirmed a published Grok Build brand color.
+hermes          #71717A  #A1A1AA  4.83 : 1    white  Community silver-grey.
+kiro            #790ECB  #A862DD  7.67 : 1    white  Kiro violet.
+open-claw       #DC2626  #F87171  4.83 : 1    white  Community red-orange.
+opencode        #F59E0B  #FBBF24  2.15 : 1    dark   Community amber.
+qwen-code       #FF6A00  #FF8C40  2.87 : 1    dark   Alibaba Qwen orange.
+trae            #FF0066  #FF599C  3.86 : 1    dark   ByteDance Trae magenta.
+windsurf        #0EA5E9  #38BDF8  2.77 : 1    dark   Windsurf sky-blue.
+zed             #084CCF  #5E8BE0  7.13 : 1    white  Zed Industries blue.
 ```
 
-## ट्रेडमार्क
+गहरा कॉलम गहरी पृष्ठभूमि के लिए है; इनमें से किसी पर भी सफ़ेद टेक्स्ट 4.5 : 1 तक नहीं पहुँचता।
 
-इस पृष्ठ पर और पूरी साइट पर दिए गए हार्नेस नाम, उत्पाद नाम और ब्रांड रंग उनके
-स्वामियों के हैं और अपने-अपने स्वामियों के ट्रेडमार्क हैं। Apothem किसी टूल का
-नाम केवल यह बताने के लिए लेता है कि वह किसे कॉन्फ़िगर करता है, और किसी टूल का रंग
-केवल डायग्राम में उसे अलग पहचानने के लिए उपयोग करता है। Apothem एक स्वतंत्र
-परियोजना है; यह इनमें से किसी भी कंपनी या परियोजना से संबद्ध, प्रायोजित या
-समर्थित नहीं है, और यह उनका कोई भी लोगो शिप नहीं करता।
+पाँच हार्नेस का अभी कोई रंग नहीं है: Cline, DeepSeek Harness, GLM, Kimi Code और
+Muse Code।
 
-## नामकरण का तर्क
-
-- **`apothem-hub`** — वह ज्यामितीय केंद्र जिसकी याद यह नाम दिलाता है (किसी नियमित बहुभुज का अपोथेम भीतर की ओर, उसके कोर की ओर इंगित करता है)।
-- **`shared-profile`** — अपस्ट्रीम स्रोत, किसी भी एकल हार्नेस रंग से भिन्न, ताकि यह हर डायग्राम में "इनपुट" तीर के रूप में पढ़ा जाए।
-- **प्रति-हार्नेस टोकन** पूरे कोडबेस में उपयोग किए गए हार्नेस slug को प्रतिबिंबित करते हैं (`harnesses/<slug>/`, एंट्री-पॉइंट कुंजी, CLI का `--harness <slug>` आर्ग्युमेंट)। प्रति अवधारणा एक शब्द; हर जगह वही स्ट्रिंग।
-
-## Mermaid उपयोग
+## Mermaid उदाहरण
 
 ```mermaid
 graph LR
-    P["shared profile"]:::shared-profile --> A["apothem"]:::apothem-hub
+    P["shared profile"]:::shared-profile --> A["Apothem"]:::apothem-hub
     A --> AG["Antigravity"]:::antigravity
     A --> CC["Claude Code"]:::claude-code
     A --> CB["CodeBuddy"]:::codebuddy
     A --> CO["Codex"]:::codex
-    A --> CU["Cursor"]:::cursor
     A --> GE["Gemini CLI"]:::gemini-cli
     A --> GC["GitHub Copilot"]:::github-copilot
+    A --> GB["Grok Build"]:::grok-build
     A --> HE["Hermes"]:::hermes
     A --> KI["Kiro"]:::kiro
     A --> OW["Open-Claw"]:::open-claw
@@ -81,41 +68,35 @@ graph LR
     A --> ZE["Zed"]:::zed
 
     classDef apothem-hub fill:#0F172A,stroke:#0F172A,color:#FFFFFF
-    classDef shared-profile fill:#10B981,stroke:#10B981,color:#FFFFFF
+    classDef shared-profile fill:#10B981,stroke:#10B981,color:#0F172A
     classDef antigravity fill:#7C3AED,stroke:#7C3AED,color:#FFFFFF
-    classDef claude-code fill:#CC785C,stroke:#CC785C,color:#FFFFFF
+    classDef claude-code fill:#CC785C,stroke:#CC785C,color:#0F172A
     classDef codebuddy fill:#0052D9,stroke:#0052D9,color:#FFFFFF
-    classDef codex fill:#10A37F,stroke:#10A37F,color:#FFFFFF
-    classDef cursor fill:#6E56CF,stroke:#6E56CF,color:#FFFFFF
-    classDef gemini-cli fill:#4285F4,stroke:#4285F4,color:#FFFFFF
+    classDef codex fill:#10A37F,stroke:#10A37F,color:#0F172A
+    classDef gemini-cli fill:#4285F4,stroke:#4285F4,color:#0F172A
     classDef github-copilot fill:#0A3069,stroke:#0A3069,color:#FFFFFF
+    classDef grok-build fill:#6E56CF,stroke:#6E56CF,color:#FFFFFF
     classDef hermes fill:#71717A,stroke:#71717A,color:#FFFFFF
     classDef kiro fill:#790ECB,stroke:#790ECB,color:#FFFFFF
     classDef open-claw fill:#DC2626,stroke:#DC2626,color:#FFFFFF
-    classDef opencode fill:#F59E0B,stroke:#F59E0B,color:#FFFFFF
-    classDef qwen-code fill:#FF6A00,stroke:#FF6A00,color:#FFFFFF
-    classDef trae fill:#FF0066,stroke:#FF0066,color:#FFFFFF
-    classDef windsurf fill:#0EA5E9,stroke:#0EA5E9,color:#FFFFFF
+    classDef opencode fill:#F59E0B,stroke:#F59E0B,color:#0F172A
+    classDef qwen-code fill:#FF6A00,stroke:#FF6A00,color:#0F172A
+    classDef trae fill:#FF0066,stroke:#FF0066,color:#0F172A
+    classDef windsurf fill:#0EA5E9,stroke:#0EA5E9,color:#0F172A
     classDef zed fill:#084CCF,stroke:#084CCF,color:#FFFFFF
 ```
 
-## सुगम्यता
+## ट्रेडमार्क
 
-इस पृष्ठ का प्रत्येक लाइट-मोड टोकन, कोर और हार्नेस दोनों, अपना ब्रांड रंग बिना विकृत किए रखता है, इसलिए उनमें से आठ सफ़ेद टेक्स्ट के विरुद्ध WCAG 2.2 AA कंट्रास्ट (≥4.5 : 1) से नीचे आते हैं। शेष लाइट-मोड टोकन इसे पूरा करते हैं। वे आठ, सफ़ेद के विरुद्ध उनके कंट्रास्ट के साथ:
+इस पेज और पूरी साइट पर दिए हार्नेस के नाम, उत्पाद के नाम और ब्रांड रंग अपने-अपने
+मालिकों के हैं और उन्हीं के ट्रेडमार्क हैं।
+Apothem किसी टूल का नाम सिर्फ़ यह बताने के लिए लेता है कि वह किसे कॉन्फ़िगर करता है, और टूल का
+रंग सिर्फ़ आरेख में उसे अलग पहचानने के लिए इस्तेमाल करता है। Apothem एक स्वतंत्र प्रोजेक्ट है; यह
+इनमें से किसी कंपनी या प्रोजेक्ट से संबद्ध, प्रायोजित या अनुमोदित नहीं है,
+और इनके कोई लोगो साथ नहीं देता।
 
-```text
-shared-profile   2.54 : 1
-claude-code      3.28 : 1
-codex            3.20 : 1
-gemini-cli       3.56 : 1
-opencode         2.15 : 1
-qwen-code        2.87 : 1
-trae             3.86 : 1
-windsurf         2.77 : 1
-```
+## अपडेट
 
-डार्क-मोड कॉलम डार्क पृष्ठभूमियों पर उपयोग के लिए है, और उसका कोई भी टोकन सफ़ेद टेक्स्ट के विरुद्ध 4.5 : 1 तक नहीं पहुँचता। ऊपर का Mermaid उदाहरण हर भराव पर सफ़ेद टेक्स्ट रखता है, इसलिए उन आठ भरावों पर उसके लेबल 4.5 : 1 तक नहीं पहुँचते। जिस डायग्राम को उन आठ भरावों में से किसी एक पर WCAG AA टेक्स्ट-ऑन-कलर कंट्रास्ट चाहिए, वह सफ़ेद के बजाय गहरे टेक्स्ट (`#0F172A`, जो उन पर 4.63 : 1 से 8.31 : 1 मापा गया है) का उपयोग MUST करे।
-
-## अद्यतन
-
-पैलेट केवल तभी अद्यतन होती है जब कोई हार्नेस अपस्ट्रीम में किसी ब्रांड परिवर्तन की पुष्टि करता है। हार्नेस रंग इसी पृष्ठ पर परिभाषित हैं, `assets/design-tokens.css` या `site/app/global.css` में नहीं। प्रति-हार्नेस ब्रांड परिवर्तन इस पृष्ठ और `assets/src/` के अंतर्गत प्रत्येक प्रभावित SVG मास्टर में परमाणविक रूप से प्रसारित होते हैं।
+हार्नेस के रंग सिर्फ़ इसी पेज पर तय होते हैं; वे
+`assets/design-tokens.css` या `site/app/global.css` में नहीं हैं। जब कोई हार्नेस अपना ब्रांड बदले
+तो रंग बदलें, और उसे इस्तेमाल करने वाले आरेख उसी बदलाव में अपडेट करें।

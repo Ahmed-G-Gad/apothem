@@ -1,0 +1,69 @@
+---
+title: "Muse Code"
+description: "Apothem が Muse Code に設定する内容: プロジェクトの指示ファイルと共有スキル、どのファイルがそれを隠すか、起こりうる問題。"
+machineTranslated: true
+sourceHash: "c82bfd6514823ca3"
+---
+
+Meta の Muse Code（`muse` コマンド）には、プロジェクトの指示ファイル 1 つと Apothem のスキルが入ります。このアダプターは一般提供（GA）です。
+
+## インストール
+
+```bash
+apothem install --harness muse-code --project /path/to/project
+```
+
+次に、Muse Code でワークスペースを信頼してください。Muse Code は、信頼済みのワークスペースでのみプロジェクトの指示を読み込みます。
+
+## 書き込まれるもの
+
+| パス | 内容 |
+| --- | --- |
+| `<project>/.agents/AGENTS.md` | Apothem ブロック 1 つ。周りのあなたの文章は残ります |
+| `~/.agents/skills/` | Apothem のスキルとコマンド（[ホームフォルダー内](/docs/harnesses#skills-in-your-user-home)）と、それらが参照するルールとテンプレート。Muse Code はすべてのプロジェクトで読み込みます |
+
+次のものには手を付けません。
+
+- **プロジェクトの `AGENTS.md` と `CLAUDE.md`。** 他のツールと共有されるファイルで、[Kimi Code](/docs/harnesses/kimi-code) のインストールは `AGENTS.md` に独自のブロックを書き込みます。
+- **あなたの `settings.json`。** MCP サーバーの設定も含みます。
+- **サブエージェント**（`.agents/agents/`、`~/.config/muse/agents/`）。Muse Code のドキュメントには、サブエージェントの `tools` リストで使うツール名が示されていないため、Apothem のサブエージェントのツール制限を維持できません。
+- **フック**（`.muse/hooks.json`、または設定内の `hooks`）。Muse Code のドキュメントは置き場所を示していますが、形式は示していません。
+
+**ブラウザーとデスクトップ:** Muse Code には独自のブラウザーツールもデスクトップツールもありません。どちらも、あなたが追加する MCP サーバーで使います。
+
+## Muse Code が読む指示ファイル
+
+Muse Code は、ワークスペースからいちばん近い `.git` フォルダーまで、各フォルダーを順に調べます。各フォルダーでは、次のうち最初に存在するものだけを読みます。空のファイルでも同じです（[Muse Code の設定](https://dev.meta.ai/docs/muse-code/configuration)）。
+
+```text
+AGENTS.md
+CLAUDE.md
+.agents/AGENTS.md
+.claude/CLAUDE.md
+```
+
+次の各場合には、インストールと更新が警告を表示します。
+
+- **プロジェクトに `AGENTS.md` または `CLAUDE.md` がある**（`muse init` は `AGENTS.md` を作成します）。Muse Code はそのファイルを読み、Apothem ブロックは読みません。これを変えるには、ファイルの文章を `.agents/AGENTS.md` のブロックの外へ移動し、元のファイルを削除してください。その場合、元のファイルを読む他のツールはその文章を読めなくなります。
+- **その `AGENTS.md` に、Kimi Code のインストールが書いたブロックがある。** Muse Code は代わりにそのブロックを読みます。ルールは同じです。ブロックは Kimi Code のスキルフォルダーを指していますが、Muse Code は `~/.agents/skills/` のスキルも引き続き見つけます。
+- **プロジェクトにあるのは、あなたの文章が入った `.claude/CLAUDE.md` だけである。** 新しい `.agents/AGENTS.md` がそれを隠します。必要な内容は、そのファイルのブロックの外にコピーしてください。
+
+ほかに知っておくべきことが 2 つあります。
+
+- **Antigravity も `.agents/AGENTS.md` を読むため、** このプロジェクトでは Antigravity にもこのブロックが届きます。インストール時にその旨が表示されます。
+- **Claude Code 向けの Apothem インストールは Muse Code にも届きます。** Muse Code はユーザールールを `~/.claude/CLAUDE.md` から読みます。独自の設定フォルダーにルールを置いている場合は、そこから読みます。そのため、そのファイルのブロックも読み込みます（[このファイルを読むツール](/docs/reference/harness-registry#shared-roots)）。
+
+## Muse Code がすでに使っている名前
+
+Muse Code には独自の `/plan` スキルと `/goal` コマンドがあります。インストールでは `goal`、`plan`、`research` を除外します。スキルフォルダーを共有するツールがこれらの名前を使っているためです（[インストール方法ごとの名前](/docs/reference/harness-registry#command-names-on-each-install-path)）。
+
+Muse Code のドキュメントは、スキルをフォルダー名で識別し、`SKILL.md` のヘッダーキーを示していません。スキルが持つキーを Muse Code がどう扱うかは、Apothem では確認していません。
+
+## 問題と対処法
+
+| 症状 | 対処 |
+| --- | --- |
+| Muse Code が Apothem のルールに従わない | プロジェクトに `AGENTS.md` か `CLAUDE.md` がないか確認してください。[Muse Code はそちらを先に読みます](#muse-code-が読む指示ファイル) |
+| Muse Code がプロジェクトの指示を読まない | Muse Code でワークスペースを信頼してください |
+
+どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

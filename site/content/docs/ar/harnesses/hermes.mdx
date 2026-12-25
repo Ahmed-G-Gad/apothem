@@ -1,15 +1,14 @@
 ---
 title: "Hermes"
-description: "محوّل إطار عمل Apothem لـ Hermes (معاينة)."
+description: "ما يُعدّه Apothem لأداة Hermes: المهارات وضوابط العمل وخوادم MCP، والمجلد الذي يُثبَّت فيه على كل نظام، وأي القواعد يصلها، وما يزيله التحديث."
 machineTranslated: true
-sourceHash: "afa4e3b9d99bfe13"
+sourceHash: "e6d51e67bf5bda75"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **المورّد:** <bdi>Nous Research</bdi>
-- **اسم التثبيت:** <bdi>`hermes`</bdi>
-- **الحالة:** معاينة
-- **الإعداد الأصلي:** <bdi>`~/.hermes/config.yaml`</bdi>
+تحصل <bdi>Hermes</bdi>، من <bdi>Nous Research</bdi>، على مهارات Apothem، وخوادم MCP
+في ملفك التعريفي، ومهارة قصيرة واحدة فيها [ضوابط العمل](#ضوابط-العمل) من Apothem، تحمّلها في كل
+جلسة. **ولا تحمّل من تلقاء نفسها أي قاعدة أخرى من Apothem ولا أي خطّاف:** تلك الملفات موجودة
+للرجوع إليها. المحوِّل في مرحلة المعاينة الأولية.
 
 ## التثبيت
 
@@ -17,198 +16,200 @@ sourceHash: "afa4e3b9d99bfe13"
 apothem install --harness hermes
 ```
 
-يترجم المحوّل الملف التعريفي المشترك إلى ملف الإعداد العامّ على مستوى المستخدم لـ
-<bdi>Hermes Agent</bdi>، ويثبّت حزم دعم <bdi>Apothem</bdi> تحت جذر إطار العمل.
+## أين يُثبَّت
 
-**الملفات المكتوبة:** <bdi>`~/.hermes/config.yaml`</bdi>، ووثيقة الملف التعريفي
-<bdi>`~/.hermes/apothem/rules/00-apothem-profile.md`</bdi>، وملفات الدعم تحت
-<bdi>`~/.hermes/.apothem/support/`</bdi>. وينشئ التثبيت أيضًا مجلّد بيانات <bdi>Apothem</bdi>،
-وهو <bdi>`~/.hermes/.apothem/`</bdi> افتراضيًا، وفيه <bdi>`contexts/`</bdi>، و<bdi>`learning/`</bdi>،
-و<bdi>`memory/`</bdi>. لا توجد الخطط إلا داخل مشروع، تحت <bdi>`.apothem/plans/`</bdi>.
+يستعمل Apothem المجلد الذي تقرؤه <bdi>Hermes</bdi>، ويطبعه مع ما ضبطه:
 
-يحذف كل تثبيت وتحديث كل ملف في <bdi>`~/.hermes/apothem/rules/`</bdi> لم يضعه
-<bdi>Apothem</bdi> هناك، بعد حفظه في مجموعة نسخ احتياطية تحت
-<bdi>`~/.apothem/backups/`</bdi>. وتُحذَف تلك النسخة الاحتياطية بمجرّد وجود 10 مجموعات نسخ
-احتياطية أحدث لإطار العمل، لذا احتفظ بملفاتك في مكان آخر.
+1. المجلد الذي في `HERMES_HOME`، إن كان مضبوطًا وغير فارغ. تعمل `~` في البداية ومتغيرات مثل
+   `$HOME`، كما في <bdi>Hermes</bdi>؛
+2. وإلا `%LOCALAPPDATA%\hermes` على Windows؛
+3. وإلا `~/.hermes`.
 
-وقد كانت إصدارات سابقة (يسمّيها [سجلّ التغييرات](/docs/changelog)) تُزيل أيضًا
-<bdi>`~/.hermes/cli-config.yaml`</bdi> و<bdi>`~/.hermes/profile.yaml`</bdi> في كل تثبيت
-وتحديث، بعد نسخهما إلى
-مجموعة نسخ احتياطية تحت <bdi>`~/.apothem/backups/<timestamp>/hermes/`</bdi>. ويترك الإصدار
-الحالي الملفين كليهما كما هما. ولاستعادتهما، انسخ <bdi>`~/.apothem/backups/`</bdi>
-إلى مكان آخر قبل أن تشغّل <bdi>Apothem</bdi> مرة أخرى، ثم انسخ الملفين من تلك
-النسخة يدويًا إلى <bdi>`~/.hermes/`</bdi>. ويضمّ
-[سجلّ التغييرات](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-خطوات الاستعادة الكاملة.
+وفي هذه الصفحة تعني `~/.hermes/` المجلد المستعمَل.
 
-تنتهي وثيقة الملف التعريفي بقسم ملفات دعم <bdi>Apothem</bdi> الذي يُسمّي الدليل المطلق
-الواقع تحت <bdi>`~/.hermes/.apothem/support/`</bdi> الذي تُحَلّ نسبةً إليه كل إحالة
-بأسلوب المستودع (<bdi>`rules/<name>.md`</bdi>، و<bdi>`templates/...`</bdi>،
-و<bdi>`hooks/...`</bdi>).
+- **اضبط `HERMES_HOME` في الموضعين:** حيث تشغّل <bdi>Hermes</bdi> وحيث تشغّل Apothem.
+- **استعمل مسارًا كاملًا.** المسار النسبي في `HERMES_HOME` أو `LOCALAPPDATA` يعتمد على المجلد
+  الذي أنت فيه، لذلك يصحبه تحذير.
+- **يُرفَض المجلد الواسع جدًا.** يتوقف التثبيت أو التحديث إذا كان المجلد مجلدك
+  الرئيسي أو مجلدًا فوقه أو قرصًا كاملًا. ويظل `verify` و`uninstall` يعملان هناك.
+- **المسار داخل مجلدك الرئيسي الذي يُخرجه رابط إلى خارجه** يوقف التثبيت وإلغاء التثبيت
+  والتراجع. لاستعمال مجلد خارج مجلدك الرئيسي، أعطِ مساره هو.
+- **يبقى التثبيت في مجلد آخر،** إلا في حالة Windows أدناه. لإزالته، شغِّل
+  إلغاء التثبيت مع ضبط `HERMES_HOME` على ذلك المجلد.
 
-## تعيين الملف التعريفي إلى الإعداد الأصلي
+### تثبيت قديم في `~/.hermes` على Windows
 
-يقرأ المحوّل الملف التعريفي المشترك لـ <bdi>Apothem</bdi> ويُجسِّد إعداد <bdi>YAML</bdi> الأصلي، بما في ذلك جرد <bdi>MCP</bdi> الوارد في الملف التعريفي. وتأتي خوادم <bdi>MCP</bdi> من قسم <bdi>`mcp_servers`</bdi> في الملف التعريفي؛ وتُجسَّد في <bdi>`config.yaml`</bdi> عند كل تثبيت وتحديث، ولا تُنسَخ ملفات. ويضيف المحوّل أيضًا <bdi>`~/.hermes/.apothem/support/skills`</bdi> إلى <bdi>`skills.external_dirs`</bdi>، وهي قائمة أدلّة المهارات الإضافية التي يقرؤها <bdi>Hermes</bdi>، وبها يعثر <bdi>Hermes</bdi> على المهارات المُثبَّتة. ويأتي المُدخَل بعد أي مُدخَلات تسردها أصلًا، وتبقى مفاتيحك الأخرى كما هي. وتذهب هوية الملف التعريفي وتفضيلاته وقواعده إلى وثيقة الملف التعريفي. وتستقرّ الأوامر المشتركة والمهارات وتعريفات المساعِدات والقواعد والقوالب ومطالبات الخطّافات بوصفها مادة دعم تحت <bdi>`~/.hermes/.apothem/support/`</bdi>.
+على Windows دون ضبط `HERMES_HOME`، لا تقرأ <bdi>Hermes</bdi> المجلد `~/.hermes`. وإذا أظهر سجل التثبيت
+تثبيتًا من Apothem هناك، ينظر التثبيت أو التحديث التالي فيما سواه داخله.
 
-## ملاحظات التوافق
+**إن لم يكن فيه إلا ملفات Apothem ومجلد بياناته:** ينسخ ملفات الذاكرة والسياقات والتعلّم إلى مجلد
+البيانات الجديد ويُزيل التثبيت القديم، مع نسخة احتياطية. لا تُنقَل الخطط؛ وتسمّي رسالة
+مجلدها. وإذا تعذّر نسخ ملف، أو كان في المجلد الجديد ملف مختلف بالاسم نفسه،
+يبقى التثبيت القديم، ويسمّي تحذير الملف، ويعيد التحديث التالي المحاولة.
 
-محوّل في مرحلة المعاينة. يُحمِّل <bdi>Hermes</bdi> مهارات <bdi>Apothem</bdi> عبر
-<bdi>`skills.external_dirs`</bdi>، لكنه لا يُحمِّل بقية شجرة الدعم ولا وثيقة الملف
-التعريفي من تلقاء نفسه: لا شيء آخر في <bdi>`config.yaml`</bdi> يُشير إليهما، لذا لا يضيف
-تثبيت <bdi>Hermes</bdi> قواعد <bdi>Apothem</bdi> ولا خطّافاته.
+**إن كان فيه أي شيء آخر،** مثل `.env` أو `sessions/` أو `logs/` أو `config.yaml` فيه إعداداتك
+أو تعليقاتك: يبقى التثبيت القديم ويسمّي تحذير ما وُجد، لأن <bdi>Hermes</bdi> قد تُشغَّل
+بقيمة `HERMES_HOME` لا يستطيع Apothem رؤيتها. ثم:
 
-يُحمِّل <bdi>Hermes</bdi> بالفعل كتلة <bdi>Apothem</bdi> التي يكتبها تثبيت آخر في ملف مشروع
-يقرؤه. ويُحمِّل نوعًا واحدًا من سياق المشروع في كل جلسة: هو أول نوع يوجد فيه ملف غير فارغ،
-وفق الترتيب <bdi>`.hermes.md`</bdi> أو <bdi>`HERMES.md`</bdi>، ثم ملفات <bdi>`AGENTS.md`</bdi>
-(وفي كل مجلّد يحلّ ملف <bdi>`AGENTS.override.md`</bdi> غير الفارغ محلّ <bdi>`AGENTS.md`</bdi>
-الذي بجانبه)، ثم <bdi>`CLAUDE.md`</bdi>، ثم ملفات قواعد محرّر آخر. لذا لا يصل
-كل ملف من هذه الملفات إلى <bdi>Hermes</bdi> إلا بالشرط المذكور بجانبه:
+- إذا كانت <bdi>Hermes</bdi> تستعمل `~/.hermes`، فاضبط `HERMES_HOME` عليه حيث تشغّل Apothem أيضًا، وحدِّث
+  من جديد.
+- وإن لم تكن تستعمله، فانقل تلك الملفات خارجه وحدِّث من جديد.
 
-```text
-<project>/AGENTS.md                         when the project has no .hermes.md or HERMES.md
-                                            and no AGENTS.override.md beside it
-<project>/.cursor/rules/apothem-rules.mdc   when the project has no .hermes.md, HERMES.md,
-                                            AGENTS.override.md, AGENTS.md or CLAUDE.md
-```
+يُزيل إلغاء التثبيت التثبيت القديم والحالي معًا ويُبقي كل ملف لم يكتبه
+Apothem. لا يسمّي سؤاله إلا المجلد الحالي؛ ويسمّي تحذير في النهاية
+`~/.hermes`.
 
-يبحث <bdi>Hermes</bdi> عن <bdi>`.hermes.md`</bdi> و<bdi>`HERMES.md`</bdi> من المجلّد الذي يبدأ
-فيه صعودًا إلى جذر المستودع، ويقرأ ملفات <bdi>`AGENTS.md`</bdi> من جذر المستودع نزولًا،
-لذا يُعتدّ أيضًا بملف من هذا النوع في مجلّد أعلى المشروع. ولا يُعتدّ بالملف الفارغ.
-ويحجب <bdi>`.hermes.md`</bdi> الفارغ أيضًا ملف <bdi>`HERMES.md`</bdi> الذي بجانبه، لذا ينتقل
-<bdi>Hermes</bdi> إلى ملفات <bdi>`AGENTS.md`</bdi> حتى وإن احتوى ذلك <bdi>`HERMES.md`</bdi> على نص.
-وتنطبق هذه الشروط على جلسة تبدأ في المشروع. أمّا الجلسة التي تبدأ في مجلّد أعلى منه
-فيمكنها مع ذلك أن تُحمِّل <bdi>`<project>/AGENTS.md`</bdi>، أو ملف <bdi>`AGENTS.override.md`</bdi>
-غير الفارغ الذي بجانبه، أول مرة تعمل فيها على ملف في المشروع، أيًّا كان ملف
-<bdi>`.hermes.md`</bdi> أو <bdi>`HERMES.md`</bdi> الموجود في المشروع. ويتخطّى <bdi>Hermes</bdi> ذلك في
-الدليل المنزلي وفي بضعة مجلّدات خاصة بالحاويات.
+## ما يكتبه
 
-يكتب تثبيت <bdi>Apothem</bdi> لـ [<bdi>Kimi Code</bdi>](/docs/harnesses/kimi-code) الملف الأول، ويكتب
-[التثبيت لمحرّر آخر](/docs/harnesses/cursor) الملف الثاني. ويُسمّي تثبيت <bdi>Hermes</bdi> المُشغَّل مع
-<bdi>`--project`</bdi> ملفًا من هذا النوع والتثبيت الذي كتبه.
+| تحت `~/.hermes/` | ما هو |
+| --- | --- |
+| `config.yaml` | خوادم MCP في ملفك التعريفي تحت `mcp_servers`، ومُدخَلة واحدة في كلٍّ من `skills.external_dirs` و`skills.auto_load`. وتبقى مفاتيحك الأخرى |
+| `.apothem/support/skills/` | المهارات، والأوامر على هيئة مهارات. تشير مُدخَلة `external_dirs` إلى هنا |
+| `.apothem/support/` | وأيضًا المساعِدون المفوَّضون والقواعد والقوالب وملفات الخطّافات، للرجوع إليها |
+| `apothem/rules/00-apothem-profile.md` | ملفك التعريفي، والمسارات الكاملة لملفات الدعم |
+| `.apothem/` | بياناتك: `contexts/` و`learning/` و`memory/`. لا تنقلها إعدادات `workspace` في الملف التعريفي. وتبقى [الخطط](/docs/reference/plans-discipline) في كل مشروع |
 
-**تعارض الأسماء.** يوثّق <bdi>Hermes</bdi> ترتيب الأسبقية التالي للمهارات: مهارات
-المشروع (<bdi>`<project>/.hermes/skills/`</bdi> و<bdi>`<project>/.agents/skills/`</bdi>)،
-ثم <bdi>`~/.hermes/skills/`</bdi>، ثم <bdi>`skills.create_dir`</bdi>، ثم المجلّدات المُدرَجة تحت
-<bdi>`skills.external_dirs`</bdi>. ودليل <bdi>Apothem</bdi> مُدخَل في <bdi>`external_dirs`</bdi>، لذا
-يأتي أخيرًا. ولا تذكر وثائق <bdi>Hermes</bdi> التي رُوجِعت أيّ نسخة يُحمِّلها <bdi>Hermes</bdi> حين
-يحوي موقعان مهارةً بالاسم نفسه؛ ويقرأ <bdi>Apothem</bdi> الترتيب على أن المواقع الأسبق
-تفوز، لذا توقّع أن المهارة التي تحمل الاسم نفسه وتحتفظ بها في موقع أسبق
-تسبق نسخة <bdi>Apothem</bdi>. ولا يكتب تثبيت <bdi>Hermes</bdi> أبدًا في تلك المواقع
-الأسبق: فداخل <bdi>`~/.hermes/`</bdi> لا يكتب إلا <bdi>`config.yaml`</bdi>، و<bdi>`apothem/rules/`</bdi>،
-و<bdi>`.apothem/`</bdi>، لذا لا يستبدل التثبيت والتحديث وإلغاء التثبيت مهارةً تحتفظ بها
-هناك.
+**لا تحتفظ بملفات في `~/.hermes/apothem/rules/`.** يحذف كل تثبيت وتحديث كل ملف
+هناك لم يكتبه Apothem. يحفظها أولًا، لكن تلك النسخة الاحتياطية تزول متى وُجدت 10 نسخ
+أحدث منها.
 
-يحتفظ <bdi>`apothem update`</bdi> بالمفاتيح التي تضيفها إلى <bdi>`config.yaml`</bdi>، بما فيها
-<bdi>`skills.config`</bdi> ومُدخَلات <bdi>`skills.external_dirs`</bdi> الخاصة بك. يكتب
-المحوّل جرد <bdi>MCP</bdi> الوارد في الملف التعريفي تحت المفتاح
-<bdi>`mcp_servers`</bdi> في المستوى الأعلى، حيث يقرأ <bdi>Hermes</bdi> خوادم
-<bdi>MCP</bdi>. كانت إصدارات <bdi>Apothem</bdi> السابقة تكتبه تحت
-<bdi>`auxiliary.mcp`</bdi>، الذي يقرؤه <bdi>Hermes</bdi> بوصفه النموذج المساعد لتوزيع
-أدوات <bdi>MCP</bdi>؛ ويُزيل كلٌّ من <bdi>`apothem update`</bdi>
-و<bdi>`apothem uninstall`</bdi> تلك الكتلة حين لا تزال تطابق ما كان سيكتبه مثل ذلك
-الإصدار من ملفك التعريفي المشترك الراهن (راجع [إلغاء التثبيت](#إلغاء-التثبيت) لمعرفة
-متى تبقى). (سلوك <bdi>Hermes</bdi> وفق صفحات دليل المستخدم الخاص به عن
-[المهارات](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills)،
-المقروءة في <bdi>2026-10-24</bdi>،
-و[<bdi>MCP</bdi>](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/mcp.md)،
-المقروءة في <bdi>2026-10-02</bdi>.)
+**المتصفّح وسطح المكتب:** التحكّم بالمتصفّح مدمج (مجموعة أدوات المتصفّح)، والتحكّم بسطح المكتب مدمج أيضًا (مجموعة أدوات `computer_use`، تُفعَّل بأمر `hermes tools`).
 
-**التعليقات في <bdi>`config.yaml`</bdi>.** يُعيد <bdi>Apothem</bdi> كتابة الملف بمكتبة <bdi>YAML</bdi>
-تُسقِط التعليقات. وحين يحمل الملف تعليقات خاصة بك ويكون المُدخَل
-مفقودًا، يترك <bdi>Apothem</bdi> الملف دون مساس ويتوقّف التثبيت برسالة
-تسمّي المفتاح. أضِف المُدخَل بنفسك، ثم شغّل التثبيت مجدّدًا:
+### المهارات
+
+تبحث <bdi>Hermes</bdi> عن المهارات بهذا الترتيب
+([المهارات](https://hermesagent.com/docs/user-guide/features/skills)، قُرئت في 2026-12-22):
+
+1. المجلدان `.hermes/skills/` و`.agents/skills/` في المشروع
+2. `~/.hermes/skills/`
+3. `skills.create_dir`
+4. `skills.external_dirs`، حيث مهارات Apothem
+
+لذلك **تغلب مهارة لك تحمل الاسم نفسه،** وتسجّل <bdi>Hermes</bdi> مهارة Apothem على أنها محجوبة. ولا
+يكتب التثبيت في الثلاثة الأولى أبدًا.
+
+الأمران `/plan` و`/goal` من أوامر <bdi>Hermes</bdi> نفسها، والمهارة التي تحمل اسمًا مدمجًا لا تحصل على أمر هناك،
+لذلك يترك التثبيت هاتين.
+
+**لا تعرض <bdi>Hermes</bdi> على النموذج إلا بداية وصف كل مهارة،** وهي 60 محرفًا افتراضيًا
+([التهيئة](https://hermesagent.com/docs/user-guide/configuration#skill-index-description-width)،
+قُرئت في 2026-12-25). ويصل طول أوصاف Apothem إلى 250. إذا اختارت <bdi>Hermes</bdi> مهارة غير مناسبة، أو لم تختر أيًّا منها،
+فشغِّل `hermes config set skills.index_desc_limit 250`. تستهلك القائمة الأطول رموزًا مميِّزة أكثر في كل
+جلسة، لذلك لا يضبط التثبيت هذا الإعداد.
+
+### ضوابط العمل
+
+يضيف التثبيت مهارة واحدة، `apothem-disciplines`، ويسمّيها في `skills.auto_load`. وتحمّل
+<bdi>Hermes</bdi> كل مهارة في تلك القائمة كاملةً عند بدء كل جلسة جديدة، ومنها جلسات المحادثة والجلسات
+المجدولة
+([سطر الأوامر](https://hermesagent.com/docs/user-guide/cli)، قُرئت في 2026-12-25). وفيها
+النص القصير الذي تتلقّاه الأدوات الأخرى في ملف تعليماتها: تحقَّق من مسلَّمات الطلب، ولا
+تختلق حقائق أبدًا، واذكر ما فُحص. وتذكر أيضًا مكان القواعد الكاملة وملفك التعريفي.
+
+- **تبقى ملفاتك كما هي.** لا يكتب Apothem في `SOUL.md`، الذي يحدّد شخصية <bdi>Hermes</bdi>،
+  ولا في أي ملف من ملفات المشروع. وتبقى مُدخَلاتك في `auto_load` أولًا.
+- **أين لا تُحمَّل:** في المساعِدين المفوَّضين الذين تشغّلهم <bdi>Hermes</bdi> لجزء من مهمة، وفي جلسة
+  بدأت مع `--ignore-rules`، وفي جلسة ليست فيها أدوات المهارات.
+- **لإيقافها،** عطِّل المهارة بأمر `hermes skills config`. وإذا اكتفيت بحذف
+  المُدخَلة، أعادها التحديث التالي.
+
+### خوادم MCP
+
+تقرؤها <bdi>Hermes</bdi> من `mcp_servers`
+([MCP](https://hermesagent.com/docs/user-guide/features/mcp)، قُرئت في 2026-12-22). يُكتَب الخادم البعيد
+بعنوانه `url`، ومعه `transport: sse` إذا كان ملفك التعريفي يقول ذلك.
+
+كانت إصدارات Apothem السابقة تكتبها تحت `auxiliary.mcp`، الذي تستعمله <bdi>Hermes</bdi> لشيء آخر.
+يُزيل التحديث أو إلغاء التثبيت تلك الكتلة إذا ظلّت تطابق ما كان مثل ذلك الإصدار سيكتبه
+من ملفك التعريفي الحالي. وتبقى إذا عدّلتها، أو إذا تغيّرت خوادم ملفك التعريفي، أو إذا
+لم يكن هناك ملف تعريفي يمكن قراءته. ويبقى باقي `auxiliary` دائمًا.
+
+### التعليقات في `config.yaml`
+
+لا يستطيع Apothem إعادة كتابة الملف دون أن تضيع تعليقاته. إذا كان في ملفك تعليقات:
+
+- **إذا غابت مُدخَلة `external_dirs`،** يتوقف التثبيت، ويترك الملف كما هو، ويسمّي
+  المفتاح.
+- **إذا غابت مُدخَلة `auto_load` وحدها،** يستمر التثبيت والتحديث ويطبعان تحذيرًا. ويفشل `verify`
+  إلى أن تضيفها.
+
+أضِف الاثنتين بنفسك، ثم ثبِّت من جديد:
 
 ```yaml
 skills:
   external_dirs:
     - ~/.hermes/.apothem/support/skills
+  auto_load:
+    - apothem-disciplines
 ```
 
-المُدخَل الذي تضيفه بنفسك يُعَدّ مُدخَلك: فإن كنت تسرد هذا الدليل أصلًا،
-يُبقي <bdi>Apothem</bdi> مُدخَلك كما هو ويتركه إلغاء التثبيت في مكانه.
+إذا لم يكن مجلد <bdi>Hermes</bdi> هو `~/.hermes`، فاكتب المسار الكامل بشرطات مائلة إلى الأمام، مثل
+`C:/Users/you/AppData/Local/hermes/.apothem/support/skills`. المُدخَلة التي تضيفها ملكك:
+يتركها إلغاء التثبيت.
 
-## التحقّق
+## القواعد من تثبيت آخر
 
-```bash
-apothem verify --harness hermes
+تحمّل <bdi>Hermes</bdi> فعلًا كتلة Apothem التي كتبها تثبيت آخر في ملف مشروع تقرؤه. وهي
+تحمّل نوعًا واحدًا من الملفات في كل جلسة، أول ما فيه نص من هذه:
+
+1. `.hermes.md` أو `HERMES.md`
+2. ملفات `AGENTS.md`. في كل مجلد، يحلّ `AGENTS.override.md` الذي فيه نص محلّ
+   `AGENTS.md` المجاور له
+3. `CLAUDE.md`
+4. ملفات قواعد محرّر آخر
+
+فلا يصل هذان إلى <bdi>Hermes</bdi> إلا عندما:
+
+```text
+<project>/AGENTS.md                         the project has no .hermes.md or HERMES.md
+                                            and no AGENTS.override.md beside it
+<project>/.cursor/rules/apothem-rules.mdc   the project has no .hermes.md, HERMES.md,
+                                            AGENTS.override.md, AGENTS.md or CLAUDE.md
 ```
 
-يؤكّد أمر التحقّق ما يلي:
+يكتب تثبيت [Kimi Code](/docs/harnesses/kimi-code) الأول، ويكتب
+[تثبيت محرّر آخر](/docs/harnesses/grok-build) الثاني. وتثبيت <bdi>Hermes</bdi> المشغَّل
+مع `--project` يسمّي مثل هذا الملف والتثبيت الذي كتبه.
 
-1. الإعداد الأصلي موجود في المسار المتوقَّع.
-2. كل هدف مُدار موجود؛ والملفات المُدارة غير فارغة، وتُحلَّل إعدادات <bdi>JSON</bdi> أو <bdi>YAML</bdi>. أضِف <bdi>`--profile PATH`</bdi> لتتحقّق كذلك من أن الملفات المثبّتة تطابق ذلك الملف التعريفي.
-3. يسرد <bdi>`skills.external_dirs`</bdi> في الإعداد الأصلي
-   <bdi>`~/.hermes/.apothem/support/skills`</bdi>. فمن دون ذلك المُدخَل لا يُحمِّل <bdi>Hermes</bdi>
-   المهارات المُثبَّتة؛ ويُعيد <bdi>`apothem update`</bdi> إضافته.
-4. روتين التحقّق الخاص بالمحوّل يُبلِغ عن النجاح.
+- **المجلدات التي فوق المشروع تُحتسَب.** تبحث <bdi>Hermes</bdi> عن `.hermes.md` و`HERMES.md` من
+  المجلد الذي تبدأ فيه صعودًا إلى جذر git، وتقرأ ملفات `AGENTS.md` من جذر git نزولًا.
+- **الملف الفارغ لا يُحتسَب،** لكن `.hermes.md` الفارغ يُخفي `HERMES.md` المجاور له.
+- **الجلسة التي تبدأ فوق المشروع** قد تحمّل مع ذلك `AGENTS.md` المشروع، أو
+  `AGENTS.override.md` الذي فيه نص بجانبه، أول مرة تعمل فيها على ملف هناك، مهما
+  قال `.hermes.md` أو `HERMES.md`. وتتخطّى <bdi>Hermes</bdi> ذلك في المجلد الرئيسي وفي بضعة مجلدات
+  خاصة بالحاويات.
 
-## التحديث
+## الفحص والتحديث وإلغاء التثبيت
 
-```bash
-apothem update --harness hermes
-```
+يغطي [القسم المشترك](/docs/harnesses#check-update-and-uninstall) الثلاثة. وفي <bdi>Hermes</bdi>:
 
-يُعيد اشتقاق الإعداد الأصلي من الحالة الراهنة للملف التعريفي المشترك؛ ويبقى مُدخَل
-<bdi>Apothem</bdi> في <bdi>`skills.external_dirs`</bdi> مسرودًا مرة واحدة مهما تكرّر التحديث.
-شغّله بعد تحرير <bdi>`~/.config/apothem/profile.yaml`</bdi> أو ترقية حزمة
-<bdi>Apothem</bdi> المُثبَّتة.
+- **Verify** يفحص أيضًا أن `skills.external_dirs` يسرد مجلد Apothem وأن
+  `skills.auto_load` يسمّي `apothem-disciplines`. فبدون الأول لا تحمّل <bdi>Hermes</bdi> أيًّا من
+  المهارات. ويضيفهما التحديث من جديد.
+- **Uninstall** لا يُخرج إلا الخوادم والمُدخَلتين التي سجّلها تثبيته.
+- **`apothem rollback`** يُبقي مجلدات الذاكرة والسياقات والتعلّم التي فيها مُدخَلات
+  لك، ومنها المنقولة، ويقول أيّها.
 
-## إلغاء التثبيت
+### استعادة ملفات أزالها إصدار سابق
 
-```bash
-apothem uninstall --harness hermes
-```
+كانت الإصدارات السابقة تُزيل `~/.hermes/cli-config.yaml` و`~/.hermes/profile.yaml` عند كل
+تثبيت وتحديث. ويترك هذا الإصدار كليهما. وكانت تُحفظ أولًا نسخ تحت
+`~/.apothem/backups/<timestamp>/hermes/`.
 
-يُزيل ما أضافه المحوّل: مدخلات <bdi>`mcp_servers`</bdi> ومُدخَل
-<bdi>`skills.external_dirs`</bdi> اللذين سجّلهما تثبيته في <bdi>`config.yaml`</bdi> (تبقى
-مفاتيحك الخاصة، بما فيها مُدخَلات <bdi>`external_dirs`</bdi> الخاصة بك و<bdi>`skills.config`</bdi>، ولا يُحذَف الملف إلا حين يكون
-<bdi>Apothem</bdi> قد أنشأه ولم يتبقَّ فيه شيء يخصّك)، ووثيقة الملف التعريفي، وشجرة
-الدعم. لا يتأثّر ملف <bdi>YAML</bdi> الخاص بالملف التعريفي المشترك ولا محرّك
-<bdi>Apothem</bdi>.
+1. انسخ `~/.apothem/backups/` إلى مكان آخر قبل أن تشغّل Apothem مرة أخرى.
+2. انسخ الملفات يدويًا من هناك إلى `~/.hermes/`.
 
-التثبيت الذي أجراه إصدار سابق، وكان يكتب خوادم الملف التعريفي تحت
-<bdi>`auxiliary.mcp`</bdi>، تُزال منه تلك الكتلة أيضًا حين لا تزال تطابق ما كان ذلك
-الإصدار سيكتبه من ملفك التعريفي المشترك الراهن في
-<bdi>`~/.config/apothem/profile.yaml`</bdi>. هذه هي القاعدة نفسها التي يطبّقها
-<bdi>`apothem update`</bdi>، لذا لا يُخلِّف إلغاء التثبيت دون تحديث مسبق أي كتلة
-متقادمة ما دامت خوادم <bdi>MCP</bdi> الواردة في الملف التعريفي لم تتغيّر. أما الكتلة
-التي عدّلتها، أو التي لم تعد تطابق خوادم <bdi>MCP</bdi> في ملفك التعريفي الراهن، أو
-التي لا يوجد ملف تعريفي مشترك قابل للقراءة لمقارنتها به، فتبقى في مكانها، وتبقى بقية
-إعدادات <bdi>`auxiliary`</bdi> الخاصة بك دائمًا.
+يسمّي [سجل التغييرات](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
+الإصدارات المعنية.
 
-## بوابة المطابقة
+## المشكلات وحلولها
 
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
+| ما تراه | ما تفعله |
+| --- | --- |
+| يتوقف التثبيت، أو يحذّر، بسبب تعليقات في `config.yaml` | [أضِف المُدخَلتين بنفسك](#التعليقات-في-configyaml)، ثم ثبِّت من جديد |
+| يتوقف التثبيت لأن `HERMES_HOME` هو مجلدك الرئيسي | تستعمل بعض الإعدادات مجلدًا واحدًا للاثنين، مثل حاوية يقيم مستخدمها في مجلد <bdi>Hermes</bdi>. أبقِ `HERMES_HOME`، وشغِّل كل أمر `apothem` مع ضبط `HOME` (`USERPROFILE` على Windows) على مجلد آخر تحتفظ به ويستطيع مستخدم <bdi>Hermes</bdi> قراءته. فملفك التعريفي وسجل التثبيت يقيمان هناك |
+| لا تظهر مهارة من Apothem | قد [تحجبها](#المهارات) مهارة بالاسم نفسه. شغِّل أيضًا `apothem verify --harness hermes` |
 
-شغّله من مجلّد مشروعك. وعلى <bdi>Windows</bdi>، استخدم <bdi>`python`</bdi> بدلًا من
-<bdi>`python3`</bdi> واستخدم المسار الكامل، لأن <bdi>Windows PowerShell</bdi> و<bdi>cmd</bdi> لا يوسّعان
-<bdi>`~`</bdi>:
-<bdi>`$HOME\.apothem\src\apothem\conformity\gate.py`</bdi> في <bdi>PowerShell</bdi>، أو
-<bdi>`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`</bdi> في <bdi>cmd</bdi>. والمسار هو
-الموضع الذي يضع فيه المُثبِّت المحرّك، ويُبقي <bdi>`-E -s`</bdi> متغيّر <bdi>`PYTHONPATH`</bdi> وحزم
-<bdi>site-packages</bdi> الخاصة بالمستخدم خارج البوابة؛ ويشرح [بوابة المطابقة](/docs/conformity-gate)
-كليهما والتثبيتات الأخرى.
-
-## استكشاف الأخطاء وإصلاحها
-
-| العَرَض | الإصلاح |
-|---------|-----|
-| ملف الإعداد غير موجود | أعد تشغيل <bdi>`apothem install --harness hermes`</bdi> |
-| فشل التحقّق | شغّل <bdi>`apothem update --harness hermes`</bdi>، ثم تحقّق مجدّدًا |
-| محتوى إعداد غير متوقَّع | افحص <bdi>`~/.config/apothem/profile.yaml`</bdi> أو <bdi>`--profile PATH`</bdi>، ثم أعد تشغيل <bdi>`apothem update --harness hermes`</bdi> |
-| يتوقّف التثبيت برسالة عن تعليقات في <bdi>`config.yaml`</bdi> | لا يُعيد <bdi>Apothem</bdi> كتابة ملف قد يضطرّ إلى حذف التعليقات منه. أضِف بنفسك المُدخَل <bdi>`skills.external_dirs`</bdi> المعروض في [ملاحظات التوافق](#ملاحظات-التوافق)، ثم شغّل التثبيت مجدّدًا |
-| لا تظهر مهارة من <bdi>Apothem</bdi> في <bdi>Hermes</bdi> | قد تسبق المهارةُ التي تحمل الاسم نفسه في المشروع أو في <bdi>`~/.hermes/skills/`</bdi> نسخةَ <bdi>Apothem</bdi>: فـ <bdi>Hermes</bdi> يوثّق ترتيب البحث لكنه لا يوثّق قاعدة التعارض (راجع [ملاحظات التوافق](#ملاحظات-التوافق)). وشغّل أيضًا <bdi>`apothem verify --harness hermes`</bdi> |
-
-## مفاتيح الضبط
-
-| الراية | القيمة الافتراضية | الوصف |
-|------|---------|-------------|
-| <bdi>`--dry-run`</bdi> | <bdi>`false`</bdi> | معاينة التثبيت دون كتابة ملفات. |
-
-## انظر أيضًا
-
-- [كل أُطُر العمل](/docs/harnesses) — الفهرس الكامل للأدوات المدعومة
-- [دليل التثبيت](/docs/install) — ثبّت <bdi>Apothem</bdi> في إطار العمل هذا
-- [مرجع <bdi>`apothem harnesses`</bdi>](/docs/cli-reference/harnesses) — اسرد المحوّلات وافحصها من واجهة سطر الأوامر
+ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،
+و[بوابة المطابقة](/docs/harnesses#conformity-gate)
+و[المشكلات الشائعة](/docs/harnesses#common-problems).

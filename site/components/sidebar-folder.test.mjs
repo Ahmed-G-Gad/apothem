@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Server-renders the sidebar's disclosure folder (components/sidebar-folder.tsx)
 // closed and open, and checks the button-to-list wiring a screen reader relies
 // on. The built pages render every section open, so the closed state is

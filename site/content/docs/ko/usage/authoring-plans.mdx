@@ -1,44 +1,66 @@
 ---
-title: "계획 작성"
-description: "/plan 파이프라인으로 플랜 스위트를 작성합니다."
+title: "계획 작성하기"
+description: "/plan 명령으로 아이디어를 완성된 작업까지 단계별로 진행합니다."
 machineTranslated: true
-sourceHash: "b426b7f278207ec2"
+sourceHash: "b6746ad7bc9dc160"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`/plan` 파이프라인은 원시 산문 요구사항을 실행 가능하고 검토되며 품질 게이트를 거친 구현 계획으로 변환합니다.
+`/plan` 명령은 아이디어를 명세, 페이즈로 나눈 계획, 명세와 대조해 검사한 결과물로 바꿉니다. 각 명령이 하는 일, 옵션, 파일은 [파이프라인 명령](/docs/pipeline)을 참고하세요.
 
-## 핵심 단계
+## 간단한 계획
 
-이 파이프라인은 여덟 개의 일급 `/plan-<stage>` 명령으로 제공됩니다. 일상적인 흐름에서는 그중 다섯 개를 실행합니다:
+작은 일이라면 짧은 계획 하나를 작성하세요.
 
-1. `/plan-spec` — 산문을 사양 등급의 `_spec/spec.md`로 정련
-2. `/plan-generate` — 완전한 플랜 스위트 골격을 생성
-3. `/plan-review` — 생성된 계획의 포렌식 감사
-4. `/plan-execute` — 페이즈를 한 번에 하나씩 실행
-5. `/plan-status` — 언제든지 진행 상황을 검사
-
-세 단계가 이 묶음을 보완합니다: `/plan-design`은 아키텍처를 지닌 스위트에 대해 아키텍처 설계 산출물을 발행하고, `/plan-audit`은 폐루프 spec → generate → review 교정 래퍼를 실행하며, `/plan-amend`는 해결된 결정을 잃지 않고 기존 스위트를 개정합니다.
-
-## 빠른 계획(단일 파일)
-
-```bash
-# Writes <project-root>/.apothem/plans/YYYY-MM-DD--my-feature.md (gitignored)
+```text
 /plan-spec --quick my-feature
 ```
 
-## 완전한 플랜 스위트
+`.apothem/plans/<YYYY-MM-DD>-my-feature/plan.md`를 씁니다. 일이 커지면 그 폴더에 `/plan-spec`을 실행해 전체 계획으로 만드세요.
 
-```bash
-# Step 1 — write your requirements to prose.md, then:
-/plan-spec prose.md --suite-name my-project-plan
+## 전체 계획
+
+가진 것에서 시작하세요. 문장 하나, 메모, 브리프, 목업 모두 됩니다. 그런 다음 실행하세요.
+
+```text
+/plan-spec notes.md --suite-name my-project
 /plan-generate
 /plan-review
+/plan-verify --mode readiness
 /plan-execute
+/plan-verify --mode conformance
+/plan-doc
+/plan-verify --mode closing
 ```
 
-## 계획 생명 주기
+1. **Spec.** 질문에 답하고, 접근 방식을 고르고, 초안을 승인합니다.
+2. **Generate**는 페이즈를 작성합니다. 여러분이 승인합니다.
+3. **Review**는 문제를 나열합니다. 수정 사항마다 여러분이 결정합니다.
+4. 빌드하기 전에 **Readiness**가 `READY`여야 합니다.
+5. **Execute**는 페이즈 하나를 빌드하고 명세와 대조해 검사한 뒤 멈춥니다. 다음 페이즈는 다시 실행하세요.
+6. **Conformance**는 빌드한 모든 페이즈를 다룹니다. `CONFORMS`여야 합니다.
+7. **Doc**은 프로젝트 문서를 업데이트합니다.
+8. **Closing**은 전체를 함께 검사합니다. 결과가 `CONFORMS`이면 계획이 완료된 것입니다.
 
-계획은 다음을 거쳐 전이합니다: `draft` -> `in-progress` -> `converged`(ADR로 승격) 또는 `abandoned`.
+계획이 아키텍처를 바꾼다면 검토 뒤에 [`/plan-design`](/docs/pipeline/plan-design)을 실행하세요. 명세를 쓰기 전에 메모로부터 설계 초안을 만들 수도 있습니다.
 
-전체 생명 주기 사양은 [계획 규율](/docs/reference/plans-discipline)을 참조하세요.
+각 단계는 파일을 바탕으로 동작하므로 어느 단계든 새 세션에서 시작할 수 있습니다. [`/plan-status`](/docs/pipeline/plan-status)는 현재 위치를 보여 줍니다.
+
+## 명령 하나로 단계 실행하기
+
+`/plan <mission>`은 단계를 대신 실행하고 각 단계 뒤에 멈추며, 여러분이 직접 `/plan-execute`를 실행하는 지점까지 진행합니다. `--autonomous`를 지정하면 질문이 있을 때, 명세 초안을 승인받을 때, 되돌릴 수 없는 단계 앞에서, 빌드 전에만 멈춥니다. 옵션과, `/plan`이라는 이름을 자체 용도로 쓰는 도구에 대해서는 [/plan](/docs/pipeline/plan)을 참고하세요.
+
+## 무언가 바뀔 때
+
+- **계획을 바꿔야 할 때:** [`/plan-amend`](/docs/pipeline/plan-amend)를 실행한 다음 `/plan-review`와 준비 상태 검사를 다시 실행하세요. 이전 판정은 더 이상 유효하지 않습니다.
+- **여러분이나 다른 사람에게 의견이 있을 때:** 어느 단계에서든 텍스트나 파일과 함께 `/plan-amend feedback`을 실행하세요.
+- **검사에서 문제가 나올 때:** 문제를 고치고 같은 검사를 다시 실행하세요. closing 검사를 반복하기 전에, 수정이 문서에서 설명하는 내용을 바꾼 경우에만 `/plan-doc`을 실행하세요.
+- **빌드가 명세에서 크게 벗어났을 때:** 덧대지 말고, 알게 된 내용을 가지고 브리프로 돌아가세요.
+- **발견 사항을 하나씩 승인하지 않고 고치고 싶을 때:** 빌드 전에 [`/plan-audit`](/docs/pipeline/plan-audit)를 사용하세요.
+
+## 계획이 저장되는 위치
+
+각 계획은 프로젝트의 `.apothem/plans/<YYYY-MM-DD>-<name>/` 폴더입니다. 커밋할 수 있으므로, 비공개 메모는 git이 무시하는 `private/` 폴더에 두세요([커밋되는 것](/docs/reference/plans-discipline#the-apothem-workspace)). 계획은 항상 프로젝트 안에 남습니다. `workspace.scope`와 `workspace.directory_name`은 공유 메모리, 컨텍스트, 학습 파일의 위치만 옮깁니다.
+
+계획은 `draft`에서 `in-progress`를 거쳐 `converged`(결정 사항을 아키텍처 결정 기록으로 보관) 또는 `abandoned`가 됩니다. 전체 규칙은 [계획 관리 원칙](/docs/reference/plans-discipline)에 있습니다.
+
+페이즈가 없는 긴 작업 하나에는 [`/goal`](/docs/pipeline/goal)을 사용하세요.

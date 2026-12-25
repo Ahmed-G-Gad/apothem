@@ -1,43 +1,42 @@
 ---
 title: "Apothem frente a la configuración manual de OpenCode"
-description: "Mantener a mano la configuración, los comandos, las skills y los agentes de OpenCode frente a renderizarlos desde el perfil compartido de Apothem."
+description: "Lo que escribes a mano para la configuración, los comandos, las skills y los agentes de OpenCode, lo que Apothem escribe por ti y cómo migrar."
 machineTranslated: true
-sourceHash: "c166739452bbe88a"
+sourceHash: "a8a23afebed23b81"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-OpenCode lee una configuración JSON además de directorios nativos de descubrimiento
-de comandos, skills y agentes. Apothem renderiza la configuración JSON con una lista
-de archivos `instructions` y convierte los corpus compartidos en directorios nativos
-allí donde OpenCode los admite.
+OpenCode lee `~/.config/opencode/opencode.json`, y los comandos, las skills y los
+agentes de las carpetas que están a su lado
+([configuración](https://opencode.ai/v1/docs/config/),
+[instrucciones](https://opencode.ai/docs/instructions/)).
 
-## Comparación de esfuerzo
+| Qué | A mano | Con Apothem |
+| --- | --- | --- |
+| Instrucciones | Archivos listados bajo `instructions` en `opencode.json` | Archivos de reglas, agregados a esa lista |
+| Skills y comandos | Archivos en `skills/` y `commands/` | Se escriben en las mismas carpetas |
+| Ayudantes | Archivos en `agents/` | Doce archivos en esa carpeta, convertidos |
+| Servidores MCP | `mcp` en `opencode.json` | Se escriben ahí a partir de tu perfil |
+| Hooks | Código de plugin | No se registran. Los mensajes de los hooks se guardan como archivos de referencia |
 
-| Tarea | Configuración manual | Gestionada por Apothem |
-| ---- | --------------- | --------------- |
-| Escribir reglas | Editar a mano la configuración y los prompts de soporte | Renderizadas o referenciadas desde el perfil compartido |
-| Escribir comandos, skills, agentes | Mantener cada directorio de OpenCode a mano | Convertidos desde los corpus compartidos de Apothem |
-| Mantener los corpus alineados con otros entornos | Manual, por herramienta | Automático en `apothem update` |
-| Instalar / quitar la superficie | Manual | `apothem install` / `apothem uninstall` |
-| Verificar que la configuración es correcta | Inspección manual | `apothem verify --harness opencode` |
+Actualizar, comprobar y quitar funciona igual en todas las herramientas: consulta
+[A mano o con Apothem](/docs/comparison#by-hand-or-with-apothem), que además dice
+cuándo basta con escribir los archivos tú mismo.
 
-## Qué gestiona Apothem
+## Lo que sigue siendo tuyo
 
-El adaptador opencode escribe `opencode.json`, convierte los comandos de barra de
-Apothem en archivos de comando Markdown de OpenCode, copia las skills a la superficie
-de skills nativa y adapta las definiciones auxiliares como subagentes Markdown. Las
-reglas, las plantillas y los prompts de hook permanecen bajo el árbol de soporte de
-Apothem; las reglas se referencian desde la lista nativa `instructions`.
+- Todas las demás claves de `opencode.json` y tus propias entradas de `instructions`.
 
-## Ruta de migración
+## Cómo migrar
 
-1. Ejecuta `apothem profile init` para crear el perfil compartido si aún no lo tienes.
-2. Mueve las reglas, los comandos, las skills y los agentes de OpenCode existentes al corpus compartido.
-3. Ejecuta `apothem install --harness opencode` para renderizar la configuración nativa y los directorios de descubrimiento.
-4. Ejecuta `apothem verify --harness opencode` para confirmar que la configuración se instaló.
-5. Usa `apothem update --harness opencode` para cada cambio posterior.
+Pon cada regla que todas las herramientas deban seguir bajo `rules:` en
+[tu perfil](/docs/how-to/editing-the-profile) y deja el resto donde está. Luego:
 
-## Lee a continuación
+```bash
+apothem install --harness opencode
+apothem verify --harness opencode
+```
 
-- [Referencia del adaptador OpenCode](/docs/harnesses/opencode)
-- [Resumen de comparación](/docs/comparison)
+Ejecuta `apothem update --harness opencode` después de cambiar el perfil o de
+actualizar Apothem.
+
+La [página de OpenCode](/docs/harnesses/opencode) tiene todos los archivos, límites y problemas conocidos.

@@ -1,74 +1,46 @@
 ---
 title: "/research-spec"
-description: "/research-spec — Enmarca una pregunta de investigación de forma libre o notas en bruto en una especificación de investigación de grado spec (hipótesis falsables, alcance, criterios, métricas de éxito) lista para /research-theory."
+description: "Convierte una pregunta de investigación en una especificación comprobable con alcance y medidas de éxito."
 machineTranslated: true
-sourceHash: "b457ae02408082f7"
+sourceHash: "b421e95fdb4d18e6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Investigador principal (enmarcado)
-- **Posición en la canalización:** mitad de la cadena
+Etapa 2. Convierte una pregunta o notas en hipótesis que se pueden demostrar falsas, con un
+alcance, reglas sobre qué cuenta como fuente y medidas de éxito. Para planes de software,
+usa [`/plan-spec`](/docs/pipeline/plan-spec).
 
-Enmarca una pregunta de investigación de forma libre o notas en bruto en un `_spec/research-spec.md` de grado spec — un conjunto de hipótesis comprobables y falsables con alcance explícito, criterios de inclusión / exclusión y métricas de éxito — listo para `/research-theory`.
+## Uso
 
-## Invocación canónica
-
-```bash
-/research-spec
+```text
+/research-spec [path/to/question-or-notes] [--suite-name NAME] [--refine-existing]
+               [--standalone] [--override] [--quick SLUG [--tag TAG]]
 ```
 
-Con argumentos:
+| Argumento | Qué hace |
+| --- | --- |
+| `path/to/question-or-notes` | Un archivo o texto pegado. Obligatorio salvo que `/research-ideate` se haya ejecutado. |
+| `--refine-existing` | Mejora la especificación existente de la suite. |
+| `--standalone` | Registra que no seguirá ninguna otra etapa. |
+| `--quick SLUG` | Escribe un resumen breve en lugar de una suite. No con `--refine-existing`. |
+| `--tag TAG` | Etiqueta un resumen rápido. Repítelo para más etiquetas. |
 
-```bash
-/research-spec [path/to/question-or-notes] [--suite-name NAME] [--quick SLUG]
-```
+Aquí `--override` empieza sin la etapa de ideación.
+Consulta las [reglas que comparten las etapas de investigación](/docs/pipeline#rules-the-research-stages-share) para `--suite-name` y `--override`.
 
-## Entradas
+## Qué esperar
 
-Una pregunta de investigación de forma libre o notas en bruto (proporcionadas por el operador en línea o como una ruta).
+- Pregunta por el tipo de contribución: un método, mecanismo, hallazgo empírico, conjunto de datos
+  o recurso, diseño, demostración, interpretación, postura, síntesis o replicación. Para una
+  demostración o una lectura de fuentes, registra la afirmación y qué contaría en su contra.
+- Pregunta por un campo o alcance poco claro en lugar de suponerlo.
 
-## Salidas
+## Qué escribe
 
-`_spec/research-spec.md` (pregunta, hipótesis falsables, alcance, criterios de inclusión / exclusión, métricas de éxito, glosario) + `_inputs/handoff-manifest.yml`. `--quick` escribe en su lugar un informe de investigación ligero y local del proyecto.
+- `_spec/research-spec.md`: la especificación, y `_spec/mission.md`: tu solicitud, palabra por
+  palabra.
+- `_inputs/discipline-profile.md`: el campo, los métodos, el estándar de presentación de informes y las etapas
+  omitidas con los que trabaja cada etapa posterior.
+- Con `--quick`: solo `.apothem/plans/<YYYY-MM-DD>-<slug>/brief.md`, con las mismas reglas
+  que un [plan rápido](/docs/pipeline/plan-spec#quick-plan).
 
-## Aguas abajo
-
-/research-theory (consumidor aguas abajo)
-
-## Fases del flujo de trabajo
-
-El comando sigue el flujo de trabajo estándar de la canalización `/research`:
-
-1. **Cargar contexto** — Leer la pregunta / notas, las reglas y cualquier estado existente de la suite.
-2. **Enmarcar la pregunta** — Descomponer en hipótesis falsables con alcance explícito y criterios de inclusión / exclusión; sacar a la superficie cada ambigüedad por el canal de consulta estructurada.
-3. **Definir métricas de éxito** — Establecer los criterios medibles con los que se juzgará la investigación.
-4. **Verificar las salidas** — Confirmar que la especificación es definitiva (toda brecha de datos de autoridad resuelta por el canal de consulta estructurada, ninguna dejada como un marcador de posición de confirmación sin rellenar) y que pasa el umbral del mandato de rigor.
-5. **Actualizar el manifiesto de traspaso** — Registrar la ruta de la especificación y los recuentos de consultas abiertas / resueltas.
-6. **Emitir la especificación** — `_spec/research-spec.md` más el manifiesto de traspaso.
-
-## Umbral de rigor
-
-Cada contribución reivindicada se restringe a ser distinta, sustancial y ablacionable de forma independiente, para que su efecto marginal pueda aislarse después. La profundidad del umbral de rigor requerido se escala a la ambición del lugar de publicación objetivo; donde esa ambición no está especificada, se confirma por el canal de consulta estructurada, nunca se inventa.
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Ambigüedad de hipótesis sin resolver | Pregunta poco especificada | Sacar a la superficie por consulta estructurada; no inventar alcance |
-| Ninguna métrica de éxito medible | Objetivo planteado como actividad, no como resultado | Reenmarcar como un resultado comprobable y falsable |
-| Entrada de pregunta faltante | No se proporcionó prosa / notas | Proporcionar la pregunta de investigación en línea o como una ruta |
-
-## Ejemplos
-
-```bash
-# Frame a question into a research spec
-/research-spec ~/notes/retrieval-latency-study.md --suite-name retrieval-latency
-
-# Lightweight project-local research brief
-/research-spec --quick retrieval-latency
-```
-
-## Referencias cruzadas
-
-- [Resumen de la canalización](/docs/pipeline)
-- [Referencia de comandos](/docs/reference/commands)
+Siguiente: [`/research-theory`](/docs/pipeline/research-theory).

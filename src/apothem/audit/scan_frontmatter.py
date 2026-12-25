@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Scan frontmatter consistency across artifact classes that carry it.
 
 Why this scan exists. Agents, commands, skills, output-styles, and
@@ -27,8 +25,8 @@ What this scan covers per class.
   often more dangerous than the absence of key.
 
 What this scan excludes. Memory and plan-artifact classes are excluded
-from the dominant-pattern computation because they are not refit
-targets at this phase. Files without any frontmatter that belong to a
+from the dominant-pattern computation because this audit does
+not change them. Files without any frontmatter that belong to a
 class where frontmatter is universally present are flagged as
 ``frontmatter-absent``.
 """
@@ -261,6 +259,13 @@ def main(argv: list[str] | None = None) -> int:
     and key order, flags siblings that diverge (missing key, order drift,
     non-YAML delimiter, empty required value), emits the envelope, and prints a
     per-class summary.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the output was written, whatever it holds; 1 when the inventory is
+        missing.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(

@@ -1,64 +1,45 @@
 ---
-title: "リリースサイクルランブック"
-description: "ローカルゲートから、署名済みの GitHub Release を経て、npm 公開に至るまでの完全なリリースワークフロー。"
+title: "リリースサイクルのランブック"
+description: "ローカルのゲートから、署名済みの GitHub Release、npm への公開までのリリース手順全体です。"
 machineTranslated: true
-sourceHash: "13ef74332c60b24f"
+sourceHash: "f88dd19cae911d74"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-このランブックは、`apothem` の `vX.Y.Z` リリースを、クリーンな作業ツリーから検証済みの配布面まで進めます。
-手順は `gh`、`git`、そしてリリース階層のシェルを扱うメンテナー向けに書かれています。
-手順の終わりには、検証済みの Release ページ、記入済みの CHANGELOG、そして各ユーザー向けの面が正規のインストールコマンドに応答することを確認するインストールパスのスモークテストが揃います。
+グリーンな `main` から確認済みのリリースまで、`vX.Y.Z` を作る方法です。手順が失敗した場合は、[セクション 6](#6-障害からの復旧) に進んでください。
 
-リリースモデルは**追加型**です。
-各リリースは `main` に 1 つのコミット（リリース用プルリクエストのスカッシュマージ）と、署名付きの注釈付き `vX.Y.Z` タグを 1 つ追加します。何も強制プッシュされず、以前のタグ、GitHub Release、npm バージョンが削除されることもありません。
-各リリースはそれぞれのタグ、GitHub Release、npm バージョンを保持し、すべて公開されたままです。npm のバージョンは不変であり（公開済みの `name@version` は決して置き換えられません）、ピン留めされたインストールはタグに依存しています。
+リリースは**追加のみ**です。各リリースは、`main` にコミットを 1 つと署名済みのタグを 1 つ追加します。強制プッシュはせず、公開したすべてのタグ、GitHub Release、npm バージョンは残ります。npm のバージョンは変更できないため、公開済みのものを置き換えることは決してできません。
 
-タグのプッシュは 3 つのワークフローを開始します。
-`.github/workflows/release.yml` は、GitHub Release を完全な成果物セット（sdist、wheel、CycloneDX SBOM、Sigstore cosign バンドル、SLSA-3 来歴、プラットフォームランタイムアーカイブ）とともにビルド、署名、構成証明、公開します。
-`publish-npm.yml` は、npm Trusted Publishing を通じて `@ahmed-g-gad/apothem` を npmjs.com へ公開し、`publish-vscode.yml` は VS Code 拡張機能をパッケージ化して Visual Studio Marketplace へ公開します。
-バージョン付きの CHANGELOG セクションはリリースコミットに含まれます。オペレーターは、3 つのワークフローがすべて完了した後にインストールパスのスモークテストを実行します。
+タグをプッシュすると、3 つのワークフローが並行して始まります。
+
+| ワークフロー | 公開するもの |
+|---|---|
+| `release.yml` | GitHub Release: sdist、wheel、SBOM、VS Code パッケージ、プラットフォーム別アーカイブ、署名、SLSA レベル 3 の provenance |
+| `publish-npm.yml` | npmjs.com の `@ahmed-g-gad/apothem` |
+| `publish-vscode.yml` | Visual Studio Marketplace の `ahmed-g-gad.apothem-vscode` |
+
+それぞれ公開の前に停止し、`release` 環境でのあなたの承認を待ちます。
 
 ## 1. 前提条件
 
-メンテナーはタグ付けの前に以下を確認します。
-
-- **作業ツリー。** クリーンであること（`git status` に保留中のものが何も表示されない）。
-  リリースのすべての機能作業が `main` 上にあること。
-- **CI グリーン。** `main` での最新の CI 実行が成功していること。
-  `gh run list --workflow ci.yml --branch=main --limit=1 --json conclusion
-  --jq '.[0].conclusion'` が `success` を返します。`--workflow` を付けないと、このコマンドは
-  CI ではなく、任意のワークフロー（たとえば Badges）の最新の実行を読み取ります。§2.4 の準備状態
-  チェックは、後でリリースコミットに対する必須のワークフローをすべて確認します。
-  `scripts/release/check-release-ready.sh` にそれらが一覧されています。
-- **ツール。** `gh`（GitHub CLI）バージョン 2.40 以降が `ahmed-g-gad` として認証済みであること。
-  `git` 2.40 以降に GPG 署名サブキーがロードされていること。
-  `@ahmed-g-gad/apothem` の npm 信頼済みパブリッシャーバインディングが有効であること
-  （[パブリッシャーアカウントセットアップランブック](/docs/runbooks/publisher-account-setup)に従って検証済み）。
-- **バージョンアンカーの整合。** `pyproject.toml` で宣言されたバージョン文字列が、
-  `v` 接頭辞を除いて計画したタグと一致すること（§2.1 で、他のすべてのアンカーとともに設定します）。検証:
+- [ ] **すべてが `main` にあり、** `git status` がクリーンである。
+- [ ] **CI がグリーンである。** 次のコマンドは `success` を表示します。`--workflow` を付けないと、CI ではなく、任意のワークフローの最新の実行を読みます。
 
   ```bash
-  grep '^version' pyproject.toml
+  gh run list --workflow ci.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion'
   ```
 
-  期待される出力（`vX.Y.Z` リリースの場合。プレースホルダーは進行中のリリースタグを表します）:
+- [ ] **ツールの準備ができている。** `ahmed-g-gad` でサインインした `gh` 2.40 以降、GPG 署名鍵を読み込んだ `git` 2.40 以降、そして[npm の trusted publisher](/docs/runbooks/publisher-account-setup) の設定。
+- [ ] **変更履歴の準備ができている。** エントリーは `## [Unreleased]` の下にある。
+- [ ] **バイナリが紛れ込んでいない。** [バイナリ成果物の点検](/docs/security/binary-artifacts-sweep)のコマンドを実行する。何も表示されないこと。
+- [ ] **セキュリティのページが事実と合っている。** [ブランチ保護](/docs/security/branch-protection-ruleset)と[Webhook の監査](/docs/security/webhooks-audit)を、実際の設定と比較する。
 
-  ```text
-  version = "X.Y.Z"
-  ```
+## 2. タグ付けと実行の開始
 
-- **CHANGELOG エントリのステージング。** リリースの箇条書きが、Keep-a-Changelog の見出しで
-  `## [Unreleased]` の下にあること。§2.1 で、タグを着地させるコミットにおいて、それらが日付付きのバージョンセクションに変わります。
+### 2.1 リリースコミットを作る
 
-## 2. タグ付けとトリガー
+リリースコミットは、ほかのすべての変更と同じく、プルリクエストを経由します。管理者なら `main` に直接プッシュできますが、そうしないでください。
 
-### 2.1 リリースコミットを作成する
-
-リリースコミットは、他のすべての変更と同じく、スカッシュマージされるプルリクエストを通じて `main` に入ります。
-ブランチ保護は管理者を拘束しないため、管理者は `main` に直接プッシュできますが、このランブックはその迂回を使いません。
-コミットは `release/vX.Y.Z` ブランチで作成します。バージョンは 12 を超えるファイルに記載されているため、手作業で編集しないでください。
-1 つのコマンドですべてを更新します。
+**1. バージョンを更新します。** バージョンは 12 を超える数のファイルにあるため、スクリプトに任せます。
 
 ```bash
 git checkout main
@@ -68,66 +49,27 @@ npm ci --prefix site
 python scripts/release/bump_version.py X.Y.Z
 ```
 
-`bump_version.py` は、すべてのバージョンアンカーをまとめて更新します。
+| オプション | 効果 |
+|---|---|
+| `--dry-run` | 変更を一覧にし、何も書き込まない |
+| `--date YYYY-MM-DD` | リリース日を指定する。既定は UTC の今日 |
+| `--no-regen` | プラグインパッケージ、テストのゴールデン、ドキュメントページの再生成を省く |
 
-- すべてのパッケージング、拡張機能、プラグイン、マーケットプレイスのマニフェストと、
-  引用ファイル（バージョンとリリース日）:
+`site/node_modules` がない場合、バージョンの形式が誤っている場合、バージョンが下がる場合は、スクリプトは何も変更せずに停止します。同じバージョンでもう一度実行すると、漏れたファイルだけを修正します。変更するファイルは、スクリプト内の `JSON_ANCHORS` と `NPX_PIN_ANCHORS` に列挙されています。
 
-  ```text
-  pyproject.toml
-  package.json
-  site/package.json
-  site/package-lock.json            (the project entries only)
-  vscode-extension/package.json
-  gemini-extension.json
-  qwen-extension.json
-  .claude-plugin/marketplace.json   (top level and metadata)
-  plugins/apothem/plugin.json
-  plugins/apothem/.codex-plugin/plugin.json
-  CITATION.cff
-  ```
+**2. `SECURITY.md` を 2 か所、手作業で編集します。** スクリプトが追加するのは、新しいマイナーバージョンのサポート対象 `X.Y.x` の行だけです。
 
-- npx を通じてエンジンを実行するラッパーファイル。その中の
-  `npx @ahmed-g-gad/apothem@X.Y.Z` 呼び出しは、リリースにピン留めされます:
-
-  ```text
-  commands/apothem.toml
-  qwen-commands/apothem.md
-  GEMINI.md
-  QWEN.md
-  plugins/apothem/skills/apothem/SKILL.md
-  vscode-extension/extension.js
-  vscode-extension/package.json
-  vscode-extension/README.md
-  ```
-
-  2 つのリストは、`scripts/release/bump_version.py` の `JSON_ANCHORS` と `NPX_PIN_ANCHORS` です。
-  正となるのはこのページではなく、スクリプトです。
-
-- `CHANGELOG.md`: `[Unreleased]` のエントリが日付付きの `## [X.Y.Z]` セクションになり、
-  `[Unreleased]` は `vX.Y.Z` からの比較になり、`[X.Y.Z]` リンクが追加されます。
-- `SECURITY.md`: 新しいマイナーには、サポート対象の `X.Y.x` 行が追加されます。
-  古いマイナーを掲載し続けるかどうかはあなたが決めます。スクリプトはリマインダーを出力します。
-
-`SECURITY.md` の 2 つの編集は、同じコミットで、あなたが手作業で行います。
-
-- 「Release tags are not all the same kind of object」の下にある署名付きタグの表の先頭に、
-  新しいタグを追加します。スクリプトはその表に触れません。行は次のとおりです:
+- 「Release tags are not all the same kind of object」の下の表の先頭に、タグを追加します。
 
   ```text
   | `vX.Y.Z` | annotated, GPG-signed | `git verify-tag vX.Y.Z` |
   ```
 
-- 新しいマイナーの場合は、前のマイナーの行を、それに対して維持するサポートの内容に変更します。
-  たとえば「Critical security fixes only, until `<date>`」です。
+- 新しいマイナーバージョンの場合は、1 つ前のマイナーの行を、今後も提供するサポートの内容に変更します。たとえば「Critical security fixes only, until `<date>`」です。より古いマイナーを掲載し続けるかどうかは、あなたの判断です。
 
-その後、スクリプトは派生ツリー（Claude Code プラグインパッケージ、振る舞い差分ゴールデン、ドキュメントのリファレンスページと変更履歴ページ）を再生成します。
-変更を先に一覧表示するには `--dry-run` を、リリース日を設定するには `--date
-YYYY-MM-DD`（デフォルト: UTC での今日）を、再生成をスキップするには `--no-regen` を渡します。
-ドキュメントのページは `site/node_modules` の Markdown パッケージでビルドされるため、そのフォルダーがない場合、スクリプトはどのファイルも変更する前に停止します。`npm ci --prefix site` でインストールできます。
-スクリプトは不正な形式のバージョンやダウングレードを拒否します。現在のバージョンで再実行した場合は、ずれたアンカーを揃え直すだけです。
+**3. 結果を確認します。** `pyproject.toml` が `version = "X.Y.Z"` となっていること、変更履歴の見出しが `## [X.Y.Z] - YYYY-MM-DD` となっていること（[セクション 4](#4-changelog-の規律)）を確認します。差分全体をレビューしてください。
 
-差分をレビューしてから、コミットし、ブランチをプッシュして、プルリクエストを作成します。
+**4. プルリクエストを作成します。** `-s` は、必須のチェックがすべてのコミットで探す `Signed-off-by` の行を追加します。タイトルに ` (#N)` を加えたものがコミットの件名になり、72 文字以内に収める必要があります。
 
 ```bash
 git add -A
@@ -137,10 +79,7 @@ gh pr create --base main --head release/vX.Y.Z \
   --title "chore(release): cut vX.Y.Z" --body "Release vX.Y.Z."
 ```
 
-`-s` フラグは、必須チェック `Require Signed-off-by` がプルリクエストのすべてのコミットで確認する `Signed-off-by` 行を追加します。
-スカッシュコミットの件名はプルリクエストのタイトルに ` (#N)` を加えたもので、72 文字以内に収める必要があります。
-
-必須チェックを待ってから、プルリクエストをスカッシュマージし、マージコミットを自分のクローンに取り込みます。
+**5. チェックに合格したらマージします。**
 
 ```bash
 gh pr checks release/vX.Y.Z --required --watch
@@ -150,61 +89,52 @@ git pull --ff-only origin main
 git log -1 --format='%h %s'
 ```
 
-最後のコマンドは、短いハッシュに続けて `chore(release): cut vX.Y.Z (#N)` を表示します。
-GitHub はスカッシュコミットを作成して自身の鍵で署名するため、そのコミットにはあなたの GPG 署名は付きません。
-リリースに対するあなたの署名はタグ（§2.2）のものであり、インストーラーはそれを確認します。
-マージは `main` で標準の CI マトリクス（lint、test、build）を開始します。タグ付けの前に、グリーンになるのを待ってください。
+最後の行は、ハッシュと `chore(release): cut vX.Y.Z (#N)` を表示します。GitHub はこのコミットを自身の鍵で署名します。あなたの署名はタグに付くもので、インストーラーはこれを確認します。
 
-§2.4 の準備状態チェックには、リリースコミットで CodeQL とコンフォーミティがグリーンであることも必要です。どちらも、自身のパスが変更されたときにだけ実行されます。リリースコミットは通常どちらのパスも変更しないため、リリースコミットが `main` の先頭になったら両方を開始し、その後、各実行がそのコミットを対象にしていることを確認してください:
+**6. そのコミットで、必須のワークフローをすべてグリーンにします。** §2.4 のチェックには、`scripts/release/check-release-ready.sh` に列挙された 12 個すべてが必要です。`release.yml` はタグから、そのほかは `main` から実行されます。自身の対象パスが変わったときにだけ実行されるものもあります。CodeQL と Conformity は通常、リリースコミットでは始まらないため、手動で開始します。
 
 ```bash
 gh workflow run codeql.yml --ref main
 gh workflow run conformity.yml --ref main
-gh run list --workflow codeql.yml --commit "$(git rev-parse HEAD)" --limit 1
-gh run list --workflow conformity.yml --commit "$(git rev-parse HEAD)" --limit 1
+gh run list --commit "$(git rev-parse HEAD)" --limit 30
 ```
 
-両方が成功するまで待ってからタグ付けしてください。また、リリースが公開されるまで `main` には他に何もマージしないでください。後からのマージは `main` をリリースコミットから離してしまい、CI は同じブランチで進行中の実行をキャンセルします。
+ほかに不足しているものがあれば同じ方法で開始し、すべての完了を待ちます。**リリースが公開されるまで、`main` にほかの何もマージしないでください。** マージすると `main` がリリースコミットより先に進み、CI はブランチで実行中のものをキャンセルします。
 
 ### 2.2 タグに署名してプッシュする
 
-§2.1 のスカッシュコミット（自分のクローンでの `main` の先頭）にタグを付けます:
+スカッシュコミット（クローンの `main` の先頭）にタグを付けます。
 
 ```bash
 git tag -a -s vX.Y.Z -m "vX.Y.Z"
 git push origin vX.Y.Z
 ```
 
-`-a -s` の組み合わせは、注釈付きで GPG 署名されたタグを生成します。
-署名鍵がないかロックされている場合は、何かがプッシュされる前に `git tag` 自体が失敗します（§6）。
-プッシュは `.github/workflows/release.yml` をトリガーし、このワークフローがビルド、署名、構成証明、公開を行います。
+署名鍵がない場合、`git tag` は何もプッシュされる前に失敗します。`vX.Y.Z` 形式のタグだけをプッシュしてください。`vX.Y.Z-rc.1` のようなタグでも、同じ 3 つのワークフローが始まります。
 
 ### 2.3 リリースワークフローの完了を確認する
 
 ```bash
-gh run watch $(gh run list --workflow=release.yml --limit=1 --json databaseId --jq '.[0].databaseId')
+run_id=$(gh run list --workflow=release.yml --limit=1 --json databaseId --jq '.[0].databaseId')
+gh run watch "$run_id"
 ```
 
-ワークフローは、ビルド（sdist + wheel、続いてそれらのディストリビューションの CycloneDX SBOM をその隣に書き出す）、キーレス cosign 署名、SLSA-3 来歴の生成と検証、プラットフォームアーカイブのビルド（darwin / linux / windows）、集約された `SHA256SUMS` マニフェストによるアーカイブ署名、そして最終的な GitHub Release の公開を実行します。
-メンテナーは `publish GitHub Release` ジョブのログを確認し、アセットアップロードの確認メッセージを探します。
-
-`publish GitHub Release` ジョブは `release` 環境で実行されます。この環境はメンテナーの承認を必要とするため、前のジョブが成功すると、実行はそこで待機します。実行のページの **Review deployments**（デプロイのレビュー）から承認するか、シェルから承認してください:
+ワークフローはビルドし、署名し、provenance を作成して検証し、プラットフォーム別アーカイブをまとめた後、`publish GitHub Release` で待機します。実行のページ（**Review deployments**）か、シェルから承認します。
 
 ```bash
-run_id=$(gh run list --workflow=release.yml --limit=1 --json databaseId --jq '.[0].databaseId')
 env_id=$(gh api repos/ahmed-g-gad/apothem/environments/release --jq .id)
 gh api -X POST "repos/ahmed-g-gad/apothem/actions/runs/${run_id}/pending_deployments" \
   -F "environment_ids[]=${env_id}" -f state=approved -f comment="vX.Y.Z"
 ```
 
-タグのプッシュは、npm と VS Code 拡張機能のワークフローも開始します。それらの公開ジョブも、§2.4 までは同じ承認を待機します。
+npm と VS Code の実行は、§2.4 に合格するまで待機させておきます。
 
-### 2.4 npm 公開を確認する
+### 2.4 npm への公開を確認する
 
-タグのプッシュでは、`release.yml` と並んで `publish-npm.yml` も実行されます。npm のワークフローはリリースワークフローの完了を待たず、ゲートとなるのは `release` 環境の承認です。§2.3 のリリースワークフローが完了したら、準備状態を確認します。このチェックは、リリース、ワークフローの実行、公開済みの SBOM を読み取るため、まず 2 つの入力を用意します：
+**先に、リリースの準備ができていることを確認します。** スクリプトには次の 2 つが必要です。
 
-- **`GH_TOKEN`。** `gh` にすでにログインしている場合でも、このトークンがなければスクリプトは実行を拒否します。`ahmed-g-gad/apothem` に限定した、きめ細かいスコープの個人用アクセストークンを使ってください。権限は **Actions: Read**（ワークフローの実行）と **Contents: Read**（リリース）です。チェックは何も書き込まないため、書き込み権限は不要です。`gh auth token` から得たトークンはログインのすべてのスコープを持つため、きめ細かいトークンを優先してください。
-- **公開済みの SBOM。** チェックは `dist/release-assets/sbom.cdx.json` を読み取ります。これはリリースが添付する CycloneDX ファイルです。ローカルのビルドではなく、リリースが公開したコピーをダウンロードしてください。
+- **`GH_TOKEN`。** `gh` にサインインしていても必要です。`ahmed-g-gad/apothem` に限定し、**Actions: Read** と **Contents: Read** を持つ fine-grained personal access token を使ってください。このチェックは何も書き込みません。`gh auth token` は、ログインのすべてのスコープを持つため避けてください。
+- **公開された SBOM。** 自分でビルドしたものではありません。
 
 ```bash
 read -rs GH_TOKEN && export GH_TOKEN
@@ -214,51 +144,51 @@ gh release download vX.Y.Z --repo ahmed-g-gad/apothem \
 bash scripts/release/check-release-ready.sh vX.Y.Z
 ```
 
-次の場合、チェックは失敗します。リリースがドラフトまたはプレリリースである場合、タグのコミットに対する必須のワークフローがグリーンでない場合、SBOM が存在しない場合、SBOM が別のバージョンを記述している場合、または SBOM にベンダリングされたパッケージが含まれていない場合です。失敗メッセージには、原因が示されます。
+リリースがドラフトやプレリリースの場合、タグのコミットで必須のワークフローがグリーンでない場合、SBOM がないか、別のバージョンを指しているか、同梱したパッケージが漏れている場合は、失敗して理由を表示します。
 
-準備状態チェックに合格したら、§2.3 と同じ方法で、待機中の `Publish npm` の実行を承認します（その実行 ID は `gh run list --workflow=publish-npm.yml` から取得します）。このワークフローは、npm Trusted Publishing（OIDC）を通じて `@ahmed-g-gad/apothem@X.Y.Z` を npmjs.com へ公開します。リポジトリにレジストリトークンは保存されません。待機中の `Publish VS Code Extension` の実行も承認してください。この実行は `apothem.vsix` をパッケージ化し、それを `ahmed-g-gad.apothem-vscode` として Visual Studio Marketplace へ公開します。公開ステップは、リポジトリ変数 `VSCODE_MARKETPLACE_READY` が `true` であり、かつ認証情報が 1 つ構成されている間だけ実行されます。認証情報は、変数 `VSCE_AUTH=oidc`（Marketplace Trusted Publishing。保存されるシークレットなし）、変数 `VSCE_AUTH=entra`、`AZURE_CLIENT_ID`、`AZURE_TENANT_ID`（有効期間の短い Microsoft Entra ID トークン。保存されるシークレットなし）、または `VSCE_PAT` シークレットのいずれかです。どれもない場合、この実行は拡張機能をパッケージ化するだけで公開はスキップします。認証情報は切り替えであって再試行ではありません。あるルートでの公開が失敗しても、自動的に別のルートへフォールバックすることはありません。各ルートのセットアップは、以下の[Trusted Publishing による Marketplace への公開](#trusted-publishing-による-marketplace-への公開)（推奨）と[Microsoft Entra ID による Marketplace への公開](#microsoft-entra-id-による-marketplace-への公開)にあります。
+**その後、§2.3 と同じ方法で、残り 2 つの実行を承認します。** ID は `--workflow=publish-npm.yml` と `--workflow=publish-vscode.yml` で取得します。
 
-実行が失敗した後に再度公開するには、同じタグに対してワークフローをディスパッチします
-（`gh workflow run publish-npm.yml --field tag=vX.Y.Z`）。
-npm のバージョンは不変であるため、バージョンがすでにレジストリにある場合、ワークフローは公開をスキップします。
+- **npm** は npm の trusted publishing で公開します。リポジトリに npm トークンは保存しません。やり直すには `gh workflow run publish-npm.yml --field tag=vX.Y.Z` を実行します。公開済みのバージョンはスキップします。
+- **VS Code** は、リポジトリ変数 `VSCODE_MARKETPLACE_READY` が `true` で、下の認証情報のいずれかが設定されている間だけ公開します。それ以外の場合は、拡張機能をパッケージ化して公開を飛ばし、**それでもグリーンで終了します**。実行の注記を読んでください。
+
+| 認証情報 | 設定するもの | 保存するシークレット |
+|---|---|---|
+| [Trusted Publishing](#trusted-publishing-による-marketplace-への公開)（推奨） | `VSCE_AUTH=oidc` | なし |
+| [Microsoft Entra ID](#microsoft-entra-id-による-marketplace-への公開) | `VSCE_AUTH=entra`、`AZURE_CLIENT_ID`、`AZURE_TENANT_ID` | なし |
+| 個人用アクセストークン | `VSCE_AUTH` は未設定 | `VSCE_PAT` |
+
+ワークフローは、ある認証情報から別のものにフォールバックすることはありません。公開に失敗した場合は何も公開されていないので、設定を変えて同じタグでもう一度実行します。まず Marketplace のページを確認してください。反映されたバージョンは二度公開できないためです。
+
+```bash
+gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z
+```
+
+これらの設定は、待機中のタグがないときにだけ変更してください。次の公開で使われます。
 
 #### Trusted Publishing による Marketplace への公開
 
-Trusted Publishing により、Marketplace はこのリポジトリの GitHub OIDC トークンを直接受け入れます。`vsce publish --oidc` は、公開ジョブのトークンを有効期間の短い Marketplace 認証情報と交換します。保存されるシークレットも Azure リソースもないため、これが推奨ルートです。以下の Entra ルートと `VSCE_PAT` シークレットは、オペレーターが選択する代替手段として残ります。
+Marketplace はワークフロー自身の GitHub ID を受け付けるため、シークレットも Azure アカウントも不要です。`tools/vsce` に vsce 4.1 以降が必要で、それより古い場合は公開ジョブが停止します。
 
-1. **これをサポートする vsce リリースを使う。** このルートでは、公開ジョブは公開の前に `tools/vsce` でロックされた vsce リリースを確認し、ロックがそれより古い場合は、最低限必要なリリースを示すエラーで停止します。Dependabot はそのロックファイルに対して vsce の更新を提案します。切り替える前に、最低限のリリースに達する更新をマージしてください。
-2. **ポリシーを作成する。** パブリッシャーの Owner としてサインインし、`https://marketplace.visualstudio.com/manage/publishers/ahmed-g-gad` を開いて、**Trusted Publishing** の下にポリシーを追加します:
-   - ポリシー名: `apothem-release` など、任意の名前
-   - リポジトリのオーナー: `Ahmed-G-Gad`
-   - リポジトリ: `apothem`
-   - ワークフロー: `publish-vscode.yml`
-   - 環境: `release`
-
-   フィールド名は、VS Code の公開ガイドが GitHub Actions と Trusted Publishing による公開のセクションで挙げているものです（`https://code.visualstudio.com/api/working-with-extensions/publishing-extension`）。未確認: すべてのパブリッシャーにすでに Trusted Publishing タブが表示されるかどうか。表示されない場合は、Entra ルートを使ってください。
-3. **ルートを切り替える。** `VSCODE_MARKETPLACE_READY` を `true` のままにして、セレクターを設定します。次のタグのプッシュはこのルートを通じて公開されるため、待機中のタグがないときに設定してください。
+1. 公開者の Owner としてサインインし、`https://marketplace.visualstudio.com/manage/publishers/ahmed-g-gad` を開き、**Trusted Publishing** の下にポリシーを追加します。名前は任意、リポジトリの所有者は `Ahmed-G-Gad`、リポジトリは `apothem`、ワークフローは `publish-vscode.yml`、環境は `release` です。各フィールドは [VS Code の公開ガイド](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)で説明されています。
+2. `VSCODE_MARKETPLACE_READY` を `true` のまま、この方式に切り替えます。
 
    ```bash
    gh variable set VSCE_AUTH --body oidc
    ```
 
-4. **公開する。** 次のタグのプッシュ、または既存のタグに対するディスパッチが、Trusted Publishing を通じて公開します。このルートにはドライランがありません。最初の公開がチェックとなり、`dry_run` を指定したディスパッチは、何も検証されなかったという警告を出すだけです。
-5. **失敗したらフォールバックする。** セレクターを削除し、同じタグに対して再度ディスパッチします。`VSCE_PAT` シークレットが設定されていれば、トークンルートが公開します。失敗した公開は何も公開していないため、同じタグを再度ディスパッチできます。
+3. 公開します。この経路にはドライランがありません。`dry_run` を指定すると、ワークフローは何も確認していないと警告するだけです。
 
-   ```bash
-   gh variable delete VSCE_AUTH
-   ```
+この経路をやめるには、`gh variable delete VSCE_AUTH` を実行します。ワークフローは `VSCE_PAT` を使い、そのシークレットが設定されていなければ公開を飛ばします。
 
 #### Microsoft Entra ID による Marketplace への公開
 
-Entra ルートは、保存された個人用アクセストークンを有効期間の短いトークンに置き換えます。`publish-vscode.yml` が GitHub に OIDC トークンを要求し、`Azure/login` アクションがフェデレーション資格情報を通じてそれを Entra のサインインと交換し、`vsce publish --azure-credential` が得られたトークンで公開します。クライアントシークレットは存在しません。`VSCE_PAT` シークレットは、オペレーターが選択するフォールバックとして残ります。ワークフローが自らそれに切り替えることは決してありません。
+Trusted Publishing が使えない場合にのみ使ってください。Entra テナント、アプリ登録、公開者のメンバーシップが必要です。**リリースで使われたことはありません。** 「未確認」と記した手順には、確定できる情報源がありません。
 
-`tools/vsce` にピン留めされた vsce リリースは、このルートをサポートしています。このルートには Entra テナント、アプリケーション登録、パブリッシャーのメンバーシップが必要ですが、上記の Trusted Publishing には必要ありません。パブリッシャーが Trusted Publishing を利用できない場合に使ってください。
+1. **アカウントを特定します。** 公開者の所有者（公開者ページの Members タブ）と、アプリケーションを登録できる Entra テナントです。未確認: 両者のテナントが一致する必要があるか、Azure DevOps 組織 `Ahmed-G-Gad` を Entra に接続する必要があるか。手順 5 か 6 が失敗した場合は、まずこれを確認してください。
 
-1. **前提条件を確認する。** パブリッシャー `ahmed-g-gad` を所有するアカウント（`https://marketplace.visualstudio.com/manage/publishers/ahmed-g-gad` の Members タブ）と、アプリケーションを登録できる Entra テナントを特定します。未確認: パブリッシャーのオーナーのテナントがアプリケーションのテナントと一致しなければならないかどうか、および Azure DevOps 組織 `Ahmed-G-Gad` を Entra に接続する必要があるかどうか（`dev.azure.com/Ahmed-G-Gad`、Organization settings、Microsoft Entra）。どちらについても記載している情報源はありません。手順 5 または 6 が失敗した場合は、まずこれらを確認してください。
+2. **アプリケーションを登録します。** `https://entra.microsoft.com` の App registrations、New registration で、名前は `apothem-vscode-publish`、単一テナント、リダイレクト URI なし、クライアントシークレットなし、API のアクセス許可なしにします。アプリケーション所有者の権限か、Application Administrator などのロールが必要です。Application (client) ID と Directory (tenant) ID をコピーします。
 
-2. **アプリケーションを登録する。** `https://entra.microsoft.com` で App registrations を開き、New registration を選びます。名前を `apothem-vscode-publish` とし、シングルテナントを選び、リダイレクト URI は空のままにします。Overview から、Application (client) ID と Directory (tenant) ID をコピーします。クライアントシークレットは作成せず、API のアクセス許可も付与しないでください。この手順には、アプリケーションのオーナー権限か、Application Administrator などの Entra ロールが必要です。
-
-3. **フェデレーション資格情報を追加する。** そのアプリケーションで Certificates & secrets、Federated credentials、Add credential を開き、シナリオ「GitHub Actions deploying Azure resources」を選びます。組織 `Ahmed-G-Gad`、リポジトリ `apothem`、エンティティの種類 `Environment`、環境名 `release`、資格情報名 `apothem-release` を入力します。生成されたフィールドは次のとおりでなければなりません:
+3. **フェデレーション資格情報を追加します。** Certificates & secrets の Federated credentials で、シナリオ「GitHub Actions deploying Azure resources」を選び、組織は `Ahmed-G-Gad`、リポジトリは `apothem`、エンティティの種類は `Environment`、環境は `release`、資格情報名は `apothem-release` にします。各フィールドは、大文字小文字を含めて正確に次のとおりにする必要があります。
 
    ```text
    issuer:   https://token.actions.githubusercontent.com
@@ -266,9 +196,7 @@ Entra ルートは、保存された個人用アクセストークンを有効�
    audience: api://AzureADTokenExchange
    ```
 
-   照合は完全一致で、大文字と小文字を区別します。後のサインインが AADSTS700213 または AADSTS7002138 で失敗する場合は、資格情報を、`Azure/login` がジョブログに書き出す `subject claim` 行と比較してください。作成直後の AADSTS70021 は、資格情報がまだ伝播していないことを意味します。数分待ってから再試行してください。
-
-4. **リポジトリ変数を設定する。** `VSCODE_MARKETPLACE_READY` が `true` の間は、3 つすべてが設定された時点で Entra ルートが有効になるため、承認待ちのリリースタグがないときに設定してください。`VSCODE_MARKETPLACE_READY=true` がなければ、何もサインインせず、実行は公開をスキップします。
+4. **変数を設定します。** `VSCODE_MARKETPLACE_READY` が `true` の状態で 3 つすべてを設定すると、この経路が有効になります。ID が空の場合、実行は警告して `VSCE_PAT` を使うか、何も公開せずにグリーンで終了します。
 
    ```bash
    gh variable set AZURE_CLIENT_ID --body "<application-client-id>"
@@ -276,53 +204,49 @@ Entra ルートは、保存された個人用アクセストークンを有効�
    gh variable set VSCE_AUTH --body entra
    ```
 
-   `VSCODE_MARKETPLACE_READY` と `VSCE_PAT` はそのままにしてください。`VSCE_AUTH` が `entra` でも `AZURE_CLIENT_ID` または `AZURE_TENANT_ID` が空の場合、ワークフローは `VSCE_PAT` が設定されているかどうかにかかわらず警告をログに出し、Entra ルートを使いません。その場合、`VSCE_PAT` シークレットが設定されていればそれを使います。シークレットがなければ何も公開せず、それでも実行はグリーンで終わるため、警告を探してください。
-
-5. **ドライランを実行する。** 既存のリリースタグに対して、`dry_run` を設定してワークフローをディスパッチします。Entra ルートでは、サインインし、Azure DevOps のプロフィールを出力し、公開せずにパブリッシャーへのアクセスを検証します。トークンルートにはドライランがありません。ログに `Marketplace credential mode: pat` と表示された場合、実行は警告付きのグリーンで終わり、何も検証していません。待機中の `release` 環境の実行を承認してください。
+5. 既存のタグで**ドライランを実行し**、承認します。公開せずに、サインインしてアクセス権を確認します。
 
    ```bash
    gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z -f dry_run=true
    ```
 
-   期待される結果: `Marketplace credential mode: entra`、手順 3 の subject と等しい `subject claim` 行、そして最初のドライランステップが出力するプロフィールの `id` と `displayName`。検証ステップは、手順 6 までは 403 で失敗するのが想定どおりです。未確認: Azure サブスクリプションなしのサインインで、Azure CLI を通じて Marketplace 用のトークンが得られるかどうか。この実行がその最初のテストです。ここで失敗した場合は、代わりにサブスクリプション内にユーザー割り当てマネージド ID を登録してください。これは Microsoft が文書化しているルートです。
+   期待する出力は、`Marketplace credential mode: entra`（`pat` は何も確認していないことを示す）、手順 3 の subject と一致する `subject claim` の行、プロファイルの `id` です。手順 6 までは、検証ステップは 403 で失敗します。未確認: Azure サブスクリプションなしのサインインで Marketplace のトークンを取得できるかどうか。できない場合は、Microsoft が文書化している方法である、サブスクリプション内のユーザー割り当てマネージド ID を使ってください。
 
-6. **アプリケーションをパブリッシャーに追加する。** 手順 1 の Members タブで、パブリッシャーの Owner としてサインインし、手順 5 のプロフィールの `id` を使って、ロール Contributor のメンバーを追加します。未確認: ダイアログのフィールドラベル、およびアプリケーションが Azure DevOps 組織のメンバーになる前にダイアログがその id を受け付けるかどうか。Azure DevOps は、原則としてアプリケーション ID を組織ごとに追加します。ダイアログが id を拒否した場合は、サービスプリンシパルを組織 `Ahmed-G-Gad` に追加し（Organization settings、Users で、Enterprise application の Object ID を使用）、再試行してください。同じく未確認: その ID が最初に Azure DevOps を呼び出す前にプロフィールが存在するかどうか。
+6. **アプリケーションを公開者に追加します。** 公開者の Owner として、Members タブで、手順 5 のプロファイルの `id` と Contributor ロールを指定してメンバーを追加します。未確認: アプリケーションが Azure DevOps 組織に属する前に、ダイアログが ID を受け付けるかどうか。受け付けない場合は、サービスプリンシパルを `Ahmed-G-Gad` に追加し（Organization settings、Users で、Enterprise application の Object ID を指定）、もう一度試します。
 
-7. **ドライランを繰り返す。** 検証ステップは今度は「verification succeeded for the publisher」で成功します。Entra トークンは同じ経路を通るため、そのメッセージには引き続き Personal Access Token と表示されます。このチェックが証明するのはパブリッシャーのメンバーシップ（Creator、Owner、Contributor、Reader）であり、公開権限ではありません。未確認: 更新を公開するのに Contributor で十分かどうか。Microsoft のロールの説明では十分とされていますが、それで公開した例を示す情報源はないため、最初の実際の公開が証明となります。
+7. **ドライランをもう一度実行します。** 今度は「verification succeeded for the publisher」と表示されますが、Personal Access Token への言及は残ります。これはメンバーシップの証明であり、公開する権限の証明ではありません。未確認: Contributor で十分かどうか。最初の実際の公開がその証明になります。
 
-8. **リリースを公開する。** §2.2 のとおりにタグを付け、実行を承認します。ステップ `Publish to Visual Studio Marketplace (Entra ID)` が実行され、その環境ヘッダーには `AZURE_TENANT_ID` だけが表示され、トークンのフォールバックステップはスキップされ、vsce が `DONE Published ahmed-g-gad.apothem-vscode` を出力します。Marketplace のギャラリーには、約 4 分後に新しいバージョンが掲載されます。
+8. **公開します。** vsce は `DONE Published ahmed-g-gad.apothem-vscode` を表示します。数分後、Marketplace にそのバージョンが掲載されます。
 
-9. **トークンについて決める。** 最初の Entra での公開が成功するまでは `VSCE_PAT` を残し、その後、フォールバックが不要であればシークレットを削除します。削除した後は、Entra の変数が削除されているか空である場合、実行は公開なしでグリーンのままになります。`VSCE_AUTH` がまだ `entra` であれば警告が出ますが、そうでなければスキップの通知だけが出ます。タグを付けるたびに、実行のアノテーションを読んでください。グローバル個人用アクセストークンの廃止後もフォールバックを残すには、`Ahmed-G-Gad` 向けに、カスタムスコープ Marketplace Manage と許容できる最短の有効期限を指定した組織スコープのトークンを作成し、`VSCE_PAT` として保存します。未確認: この手順のポータルのラベルは一次情報源ではなく記憶に基づくものであること、Microsoft は組織スコープのトークンを一時的な回避策と呼んでおり、それを受け付けなくなる可能性があること、そして Microsoft のページ間でグローバルトークンの廃止日が食い違っていること。
+9. **`VSCE_PAT` をどうするか決めます。** Entra での公開が初めて成功するまでは残し、その後は予備が必要でなければ削除します。Microsoft は、すべての組織を対象にするトークンを廃止しようとしており、範囲の狭いトークンは一時的な回避策だとしています。予備のトークンは、組織 `Ahmed-G-Gad` に限定し、カスタムスコープの Marketplace Manage と、許容できる最短の有効期限にしてください。
 
-10. **トークンにフォールバックする。** セレクターを削除して再度ディスパッチし、実行を承認します。失敗した Entra での公開は何も公開していないため、同じタグを再度ディスパッチできます。ただし、着地したバージョンを 2 回公開することはできないため、先に Marketplace のページを確認してください。
+| エラー | 確認すること |
+|---|---|
+| `AADSTS700213` または `AADSTS7002138` | 資格情報を、`Azure/login` がログに出す `subject claim` の行と照合する |
+| 設定直後の `AADSTS70021` | 数分待つ。資格情報がまだ有効になっていない |
+| 「Can not acquire a Microsoft Entra ID access token」 | `Sign in to Microsoft Entra ID` のステップとフェデレーション資格情報。サインインがグリーンなら、vsce のステップの `env` から `AZURE_TENANT_ID` を削除する |
+| 「InvalidAccessException」または「not allowed」 | プロファイルの `id` を Members タブと照合する |
+| ドライランの検証ステップで 403 | アプリケーションにまだロールがない |
 
-    ```bash
-    gh variable delete VSCE_AUTH
-    gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z
-    ```
+選ぶ前に、次の制限を知っておいてください。
 
-Entra での公開が失敗した場合は、ステップのログを読んでください:
+- どの経路を使う場合でも、公開ジョブのすべてのステップが ID トークンを要求できます。トークンは `release` 環境に紐づき、この環境はあなたの承認を必要とします。
+- この環境にはブランチやタグのポリシーがないため、あなたが承認するどの ref でもそのようなトークンを取得できます。`v*.*.*` タグに制限する前に、`release.yml` と `publish-npm.yml` が何をディスパッチするかを確認してください。
+- リポジトリの名前変更や移動は subject を変え、警告なしに資格情報を無効にします。`Azure/login` のログから新しい subject をコピーしてください。
 
-- 「Can not acquire a Microsoft Entra ID access token」で始まるメッセージは、サインインまたは資格情報のチェーンが失敗したことを意味します。まず `Sign in to Microsoft Entra ID` ステップとフェデレーション資格情報を確認してください。サインインがグリーンの場合は、ワークフロー内の vsce ステップの `env` から `AZURE_TENANT_ID` を削除してください。GitHub 自身の拡張機能リリースワークフローは、これをエクスポートしていません。
-- 「InvalidAccessException」または「not allowed」は、トークンの ID がパブリッシャーのメンバーではないことを意味します。ドライランのプロフィールの `id` を Members タブと比較してください。
-- ドライランの検証ステップからの 403 は、アプリケーションにまだロールがないことを意味します。
+### 2.5 テンプレートダイジェストの固定を更新する
 
-このルートには 3 つの制限があります:
+`main` への次の変更で、`tests/unit/test_template_digests.py` の `_LATEST_RELEASE` と `_LATEST_RELEASE_DIGESTS` を、新しいリリースと、そのリリースが提供した各プレーンテキストテンプレートのダイジェストに設定します。
 
-- `id-token: write` は公開ジョブ全体に付与されるため、トークンモードであっても、その中のすべてのステップが OIDC トークンを要求できます。トークンの subject は `release` 環境に結び付けられており、その環境にはレビュアーの承認が必要です。
-- `release` 環境にはデプロイのブランチポリシーもタグポリシーもないため、メンテナーが承認したどの ref でも、環境 subject のトークンを取得できます。これを `v*.*.*` タグに制限するには、まず `release.yml` と `publish-npm.yml` が何をディスパッチするかを確認する必要があります。
-- リポジトリの名前変更や移管は OIDC の subject の形式を変え、フェデレーション資格情報を気付かないうちに壊します。名前を変更した後は、`Azure/login` のログから subject を再度資格情報にコピーしてください。
+```bash
+git show vX.Y.Z:<template path> | sha256sum
+```
 
-### 2.5 テンプレートダイジェストのピンを更新する
+テンプレートが変わった場合は、以前のダイジェストもマニフェストのエントリーの `earlier_digests` に追加します。これを行うまで、`release-preflight` の CI ジョブは失敗します。
 
-タグが存在するようになったら、`tests/unit/test_template_digests.py` の `_LATEST_RELEASE` と `_LATEST_RELEASE_DIGESTS` を、新しいリリースと、そのリリースが出荷した各プレーンテキストテンプレートの SHA-256 ダイジェスト（`git show vX.Y.Z:<template path> | sha256sum`）に設定します。これは `main` への次の変更で行い、テンプレートが変更された場合は、以前のダイジェストをマニフェストエントリの `earlier_digests` に追加してください。`release-preflight` CI ジョブはすべてのタグをチェックアウトするため、ピンが更新されるまで、タグ名を示して失敗します。
+### 2.6 バッジ、サイト、インストール経路のスモークテストを更新する
 
-### 2.6 バッジ、サイト、チャネルのスモークテストを更新する
-
-バッジのワークフローは、`main` での各 CI 実行の後に、`git describe` で最新のタグを読み取ります。
-リリースコミットでの CI はタグが存在する前に完了したため、公開されているリリースバッジはまだ前のリリースを示しています。
-§2.4 の npm と Marketplace への公開が完了したら、3 つのワークフローを手動で、この順序で実行します。
-それぞれが成功してから次を開始してください。サイトの公開は最新の成功したバッジの実行からバッジをコピーし、チャネルのスモークテストは公開済みのサイトとレジストリからインストールするためです。
+リリースコミットの CI は、タグができる前に実行されたため、リリースバッジはまだ前のバージョンを示しています。npm と Marketplace が完了したら、次を順に実行してください。次に進む前に、それぞれが成功しなければなりません。サイトはバッジをコピーし、スモークテストはサイトとレジストリからインストールするためです。
 
 ```bash
 gh workflow run badges.yml --ref main
@@ -334,27 +258,21 @@ gh run watch "$(gh run list --workflow channel-smoke.yml --event workflow_dispat
 curl -fsSL https://apothem.ahmedgad.com/badges/release.json
 ```
 
-`--event workflow_dispatch` は、`main` での CI が自動的に開始するバッジの実行を一覧から除外します。
-ディスパッチした実行が `gh run list` に現れるまで数秒かかることがあるため、各 `gh run watch` が追跡する実行が、以前のディスパッチではなく、今開始したものであることを確認してください。
-最後のコマンドは、`message` が `vX.Y.Z` である JSON を出力します。
+新しい実行が表示されるまで数秒かかることがあるので、`gh run watch` が、今開始したものを追跡していることを確認してください。最後のコマンドは、`message` が `vX.Y.Z` の JSON を表示します。
 
-### 2.7 リリースが修正するセキュリティアドバイザリを公開する
+### 2.7 このリリースで修正したセキュリティアドバイザリーを公開する
 
-報告された脆弱性を修正するリリースは、リポジトリのセキュリティアドバイザリをドラフトのままにして出荷されます。
-各アドバイザリは、修正されたバージョンが npm で公開された後（`npm view @ahmed-g-gad/apothem version` が `X.Y.Z` を出力する）、かつ内容を最後まで読んだ後にだけ公開してください。
-ドラフトを一覧にします:
+`npm view @ahmed-g-gad/apothem version` が `X.Y.Z` を表示した後にのみ行ってください。下書きを一覧にします。
 
 ```bash
 gh api "repos/Ahmed-G-Gad/apothem/security-advisories?state=draft" \
   --jq '.[] | [.ghsa_id, .severity, .summary] | @tsv'
 ```
 
-このリリースが修正する各ドラフトについて、次を行います。
+このリリースで修正したものそれぞれについて、次を行います。
 
-1. 説明を読みます。Patches の文章が修正バージョンとして `X.Y.Z` を挙げ、アップグレードの手順を示し、
-   `TODO(clarify)` が残っていないことを確認します。そうでなければ、アドバイザリのページで編集します。
-2. 影響を受けるすべてのパッケージに修正済みバージョンを設定します。API は `vulnerabilities` のリスト全体を
-   置き換えるため、各エントリを `patched_versions` を設定して送り返します:
+1. **全体を読み直します。** Patches の本文が `X.Y.Z` とアップグレード手順を示し、`TODO(clarify)` が残っていないことを確認します。そうでなければ、アドバイザリーのページで直します。
+2. **すべてのパッケージに修正済みバージョンを設定します。** API は一覧全体を置き換えるため、すべてのエントリーを送り返してください。
 
    ```bash
    ghsa=GHSA-xxxx-xxxx-xxxx
@@ -364,77 +282,57 @@ gh api "repos/Ahmed-G-Gad/apothem/security-advisories?state=draft" \
          --input - --jq '.vulnerabilities'
    ```
 
-   最初の呼び出しの出力はパイプでそのまま 2 番目の呼び出しに渡されるため、クローンにファイルは残りません。
-   出力には、各パッケージが `patched_versions` `X.Y.Z` とともに一覧されます。
-3. 公開します:
+   出力には、各パッケージの `patched_versions` に `X.Y.Z` が表示されます。
+3. **公開します。** コマンドは `published` を表示します。
 
    ```bash
    gh api -X PATCH "repos/Ahmed-G-Gad/apothem/security-advisories/${ghsa}" \
      -f state=published --jq '.state'
    ```
 
-   コマンドは `published` を出力します。
+次に、[OpenSSF Best Practices](/docs/security/openssf-best-practices) の回答が変わったかどうかを確認します。
 
-## 3. 配布面
+## 3. 配布先
 
-各面には、「リリースはここに着地したか？」に答える検証コマンドがあります。
+リリースはすべての場所に届きましたか。
 
-| # | 面 | 成果物 | 検証 |
-|---|---|---|---|
-| 1 | GitHub Release（Python ディストリビューション） | `apothem-X.Y.Z.tar.gz`（sdist）+ `apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'` に両方のファイル名が含まれる |
-| 2 | GitHub Release（SBOM） | `sbom.cdx.json` + `sbom.cdx.json.cosign.bundle` | アセットリストに両方が含まれる。SBOM の `metadata.component.purl` が `pkg:pypi/apothem@X.Y.Z` であり、そのコンポーネントに `src/apothem/_vendor/vendor.txt` のすべてのパッケージが含まれる |
-| 3 | GitHub Release（署名） | sdist、wheel、SBOM、VS Code 拡張機能、プラットフォームアーカイブ、`SHA256SUMS` のそれぞれにつき 1 つの `<asset>.cosign.bundle`（以前のリリースでは、アーカイブと `SHA256SUMS` のバンドルの名前は `<asset>.sig`） | §5.5 の正確なアイデンティティを指定した `cosign verify-blob` が 0 で終了する |
-| 4 | GitHub Release（来歴） | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>` が 0 で終了し、`chain OK (4 of 4 layers verified: ...)` を出力する（§5.5） |
-| 5 | GitHub Release（プラットフォームアーカイブ） | `apothem-vX.Y.Z-darwin.tar.gz`、`apothem-vX.Y.Z-linux.tar.gz`、`apothem-vX.Y.Z-windows.zip` | アセットリストにすべてのアーカイブと `SHA256SUMS` が含まれる。darwin と linux のアーカイブは 2 つの名前を持つ同一のバイト列である（ランタイムはプラットフォーム非依存で、`--platform` は tar.gz か zip かを選ぶだけ）ため、それらの `SHA256SUMS` 行には 1 つのダイジェストが 2 回現れる |
-| 6 | GitHub Release（VS Code 拡張機能） | `apothem.vsix` + `apothem.vsix.cosign.bundle` | アセットリストに両方が含まれる。`code --install-extension apothem.vsix` でインストールできる。リリースワークフローが拡張機能をパッケージ化するようになる前のリリースには、どちらも含まれない |
-| 7 | npmjs.com | `@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version` が `X.Y.Z` を返す。`npx @ahmed-g-gad/apothem@X.Y.Z --version` が `Apothem, version X.Y.Z` を出力する |
-| 8 | Pages（スクリプトインストーラー） | ドキュメントサイト上の `install.sh` / `install.ps1` | `curl -fsSL https://apothem.ahmedgad.com/install.sh \| head -n 1` がスクリプトヘッダーを返す |
-| 9 | Visual Studio Marketplace | `ahmed-g-gad.apothem-vscode` バージョン `X.Y.Z` | 拡張機能の Marketplace ページに `X.Y.Z` が表示される。`code --install-extension ahmed-g-gad.apothem-vscode` でインストールできる |
-
-GitHub Release は正規の成果物面であり、npm パッケージとスクリプトインストーラーは、その上に重ねられたインストールパスです。
-npm の公開は、同じタグのプッシュでリリースワークフローと並行して実行されます。
+| # | 配布先 | 確認 |
+|---|---|---|
+| 1 | GitHub Release: `apothem-X.Y.Z.tar.gz`、`apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'` が、両方と、2 行目から 6 行目のすべてを一覧にする |
+| 2 | SBOM: `sbom.cdx.json` | `metadata.component.purl` が `pkg:pypi/apothem@X.Y.Z` で、コンポーネントに `src/apothem/_vendor/vendor.txt` のすべてのパッケージが含まれる |
+| 3 | 署名: sdist、wheel、SBOM、VS Code パッケージ、各アーカイブ、`SHA256SUMS` の `<asset>.cosign.bundle` | §5.5 のコマンド |
+| 4 | Provenance: `provenance.intoto.jsonl` | §5.5 のコマンド |
+| 5 | アーカイブ: `apothem-vX.Y.Z-darwin.tar.gz`、`apothem-vX.Y.Z-linux.tar.gz`、`apothem-vX.Y.Z-windows.zip`、`SHA256SUMS` | すべて一覧にある。darwin と linux のアーカイブは同じバイト列なので、同じダイジェストが 2 回現れる |
+| 6 | VS Code パッケージ: `apothem.vsix` | `code --install-extension apothem.vsix` でインストールできる |
+| 7 | npm: `@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version` が `X.Y.Z` を表示する |
+| 8 | サイト上のインストーラースクリプト | `curl -fsSL https://apothem.ahmedgad.com/install.sh \| head -n 1` がスクリプトの 1 行目を表示する |
+| 9 | Visual Studio Marketplace | 拡張機能のページに `X.Y.Z` が掲載されている。`code --install-extension ahmed-g-gad.apothem-vscode` でインストールできる |
 
 ## 4. CHANGELOG の規律
 
-`CHANGELOG.md` は、Keep-a-Changelog の規約に従い、リリースごとに 1 つのセクションを持ちます。
-リリースコミットにおける CHANGELOG の編集では、次のことを行います。
+Keep a Changelog の形式で、リリースごとに 1 セクションです。
 
-- バージョンセクションが `## [X.Y.Z] - YYYY-MM-DD` の見出しを使用していることを確認します
-  （ハイフンです。`bump_version.py` がこれを書き込み、`extract_release_notes.py` は `## [X.Y.Z]` 接頭辞に一致させます）。
-- GitHub Release ページのために切り詰める必要はありません。GitHub は 125,000 文字を超えるリリース本文を
-  拒否するため、リリースジョブの `extract_release_notes.py` は、それより長いセクションを 120,000 文字に
-  短縮します。`###` 見出しを残し、エントリを太字のタイトルまで切り詰め（Security とデータ損失のセクションは
-  最後に回します）、タイトルだけでは足りない場合にのみエントリを削除し、省いた件数を示し、タグ付けされた
-  `CHANGELOG.md` の完全なノートへリンクします。短縮できるのは、`- ` エントリからなる `###` セクションで
-  構成され、エントリの他の行が 2 つの空白で始まるノートだけです。短縮が必要なノートにそれ以外の行
-  （最初の見出しの前のテキスト、`####` 見出し、段落、別のリストマーカー、タブ、罫線や見出しの下線、
-  コードフェンス、HTML ブロック、リンク定義）が含まれている場合は、その行を示すエラーで停止します。
-  CI のテストが `CHANGELOG.md` のすべてのリリースをこれに通すため、そのような行はタグ付けの前に失敗します。
-- 標準の見出し（Added、Changed、Deprecated、Removed、Fixed、Security）が、該当する箇所で使用されていることを確認します。
-  空の見出しは、レンダリングされたファイルから除かれます。
-- 実装ではなく**能力**を記述します。ドメインの言葉のみを使い、
-  プラン内部の参照、コミットハッシュ、プランやフェーズの識別子は含めません。
+- **見出し:** ハイフンを使った `## [X.Y.Z] - YYYY-MM-DD`。`bump_version.py` が書き込みます。
+- **グループ:** Added、Changed、Deprecated、Removed、Fixed、Security。空のものは削除します。
+- **エントリー:** 利用者にとって何が変わったかを平易な言葉で書きます。コミットハッシュや社内の計画名は書きません。
+- **形式:** `###` の見出しと `- ` のエントリーだけで構成し、エントリーの 2 行目以降はスペース 2 つで始めます。
 
-メンテナーのレビューを通過した CHANGELOG セクションは、アナウンスの文章のためのリリースノートのアンカーとして読めます。
+GitHub は、125,000 文字を超えるリリースノートを拒否します。リリースジョブは、長いセクションを 120,000 文字に短縮します。エントリーを太字の見出しだけに削り（Security は最後）、全文へのリンクを付けます。上の形式に合わない行があると、エラーで停止します。CI のテストがすべてのリリースノートをこの処理に通すため、タグを付ける前にわかります。
 
-リリースがマージされると、そのバージョンのセクションは閉じられます。リリースより前に切られたブランチは、
-競合なしでリリースを取り込むことができ、そのエントリがリリース済みのセクションの中に残ることがあります。
-そのため、マージの後、そうしたエントリを手作業で `[Unreleased]` の下へ戻してください。`quality / ubuntu-latest /
-py3.12` チェックは `check_changelog_released_sections.py` を実行し、リリース済みのセクションを変更する
-プルリクエストを、そのセクションを示して失敗させます。main が進んでも、プルリクエストで CI が再び実行される
-ことはなく、チェックを再実行しても同じ古いマージがテストされるだけです。そのため、リリースの後は、開いている
-各プルリクエストに main をマージしてから（またはいったん閉じて再度開いてから）マージしてください。同じ
-チェックは main への各プッシュでも、プッシュ前の先端に対して実行され、そこで変更されたセクションを報告します。
-より新しいプッシュによってキャンセルされたプッシュの実行は、何も検査しません。リリース済みのノートを意図的に
-訂正する場合は、コミットにトレーラー `Changelog-Released-Edit: <version> <reason>` があれば合格し、許可
-されるのはそのバージョンのセクションだけです。git はメッセージの最後の段落からトレーラーを読むため、その
-プルリクエストをスカッシュマージするときは、スカッシュメッセージの最後を、`Signed-off-by` と並べてその
-トレーラーで終えてください。
+**リリース済みのセクションは閉じられています。** リリース前に分岐したブランチは、きれいにマージできても、エントリーがリリース済みのセクション内に残ることがあります。各リリースの後は次を行います。
 
-## 5. インストールパスのスモークテスト
+1. 開いているすべてのプルリクエストに `main` をマージするか、閉じて開き直します。`main` が進んでも CI は自動では再実行されず、古いチェックの再実行は古いマージをテストします。
+2. リリース済みのセクションに入ったエントリーは、`[Unreleased]` の下に戻します。
 
-両方の段階が完了した後、メンテナーはスモークテストを実行します。
-スモークテストは、ユーザー向けのインストールコマンドが応答することを確かめる正規の検証です。
+`check_changelog_released_sections.py` は、リリース済みのセクションを変更するプルリクエストを失敗させます。公開済みのノートを意図して訂正するには、コミットメッセージとスカッシュメッセージの末尾に、`Signed-off-by` と並べて次のトレーラーを付けます。
+
+```text
+Changelog-Released-Edit: <version> <reason>
+```
+
+## 5. インストール経路のスモークテスト
+
+3 つのワークフローがすべて終わったら、利用者向けのインストールコマンドをすべて実行します。それぞれの PASS または FAIL をリリースの記録に残してください。
 
 ### 5.1 Claude Code プラグイン
 
@@ -443,19 +341,17 @@ py3.12` チェックは `check_changelog_released_sections.py` を実行し、�
 /plugin install apothem@apothem
 ```
 
-期待される結果: プラグインがインストールされ、Claude Code 内で `apothem` コマンドが利用可能になります。
+プラグインがインストールされ、そのコマンドが表示されます。
 
-### 5.2 Node.js（npx）
+### 5.2 Node.js (npx)
 
 ```bash
 npx @ahmed-g-gad/apothem@X.Y.Z --version
 ```
 
-期待される出力: `Apothem, version X.Y.Z`。
+このコマンドと次の 2 つは、`Apothem, version X.Y.Z` を表示します。
 
-### 5.3 ワンショットスクリプトインストーラー（POSIX）
-
-インストーラーは `apothem` ランチャーを `~/.local/bin` に、または `APOTHEM_BIN_DIR` が設定されている場合はその変数で指定されたディレクトリに書き込みます。以下の確認を実行するには、そのディレクトリが `PATH` に含まれている必要があります。含まれていない場合、インストーラーは追加すべき `export PATH` の行を表示します。そのディレクトリが `PATH` に含まれるまで、シェルは `apothem` を見つけられず、確認は失敗します。インストーラーがランチャーを配置できない場合は、警告を表示し、`export PATH` の行は表示しません。メンテナーの署名鍵をまだ持っていないホストでは、最初の行がその鍵をインポートします。鍵がなければ、インストーラーは停止します。
+### 5.3 ワンショットスクリプトインストーラー (POSIX)
 
 ```bash
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
@@ -463,11 +359,11 @@ curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 apothem --version
 ```
 
-期待される出力: `Apothem, version X.Y.Z`。
+1 行目は、インストーラーに必要なメンテナーの鍵をインポートします。`apothem` コマンドは `~/.local/bin`、または `APOTHEM_BIN_DIR` に置かれます。シェルが見つけられない場合は、インストーラーが表示した `export PATH` の行を追加してください。
 
-### 5.4 ワンショットスクリプトインストーラー（Windows）
+### 5.4 ワンショットスクリプトインストーラー (Windows)
 
-最初の行は、Git 自身の `bash` を通してメンテナーの署名鍵をインポートします。このとき使われる `gpg` のキーリングは、`git verify-tag` が読み取るものです。
+1 行目は、Git 付属の `bash` で鍵をインポートします。`git verify-tag` が読むのは、そのキーリングだからです。
 
 ```powershell
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import'
@@ -475,74 +371,40 @@ irm https://apothem.ahmedgad.com/install.ps1 | iex
 apothem --version
 ```
 
-期待される出力: `Apothem, version X.Y.Z`。
-
 ### 5.5 成果物の検証（サプライチェーンの証拠）
-
-すべてのアセットを空のディレクトリにダウンロードしてから、検証します。
-証明書のアイデンティティは、まさにこのタグにおけるリリースワークフローです。
-アイデンティティのチェックは大文字と小文字を区別し、証明書には GitHub が報告するとおりのオーナー `Ahmed-G-Gad` が記載されているため、小文字のオーナーでは失敗します。
 
 ```bash
 mkdir release-vX.Y.Z && cd release-vX.Y.Z
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
-cosign verify-blob \
-  --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
-  --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  apothem-X.Y.Z-py3-none-any.whl
-slsa-verifier verify-artifact \
-  --provenance-path provenance.intoto.jsonl \
-  --source-uri github.com/Ahmed-G-Gad/apothem \
-  --source-tag vX.Y.Z \
-  apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 ```
 
-期待される出力：`Verified OK`、`PASSED: SLSA verification passed`、そして
-`verify-provenance: chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`。
-スクリプトは一回の実行で、メンテナー鍵によるリリースタグの署名、その署名済み
-タグが指すコミットに対する各署名バンドル、`SHA256SUMS`、来歴を確認します。
-cosign と SLSA の確認だけでは、あなたがファイルをリリースしたことは示せません。
-リリースワークフローはプッシュされたどのタグのファイルにも署名するからです。
-`--require-all` を付けると、実行には確認したいリリースである `--tag vX.Y.Z`
-（`verify-provenance.ps1` では `-Tag`）が必要です。付けない場合、スクリプトは
-wheel の名前からタグを読みます。ツールやファイルがない確認は飛ばし、その場合は
-`chain OK` の代わりに飛ばした確認とともに `partial check` を出力します。
-ただし `git` が `PATH` にあるときのタグの確認は例外で、`gpg` がない場合やリモートに接続できない場合は飛ばさずに失敗します。オフラインで確認するには、そのタグを含むローカルのクローンを `--git-repo` に渡してください。`--require-all` がなければ部分的な確認でも 0 で終わります。付けると
-（`verify-provenance.ps1` では `-RequireAll`）、飛ばした確認があれば 1 で終わる
-ため、終了ステータスだけで完全な確認と部分的な確認を区別できます。
-
-スモークテストは面ごとに 1 行の PASS / FAIL を生成します。それらの行をメンテナーのリリースログに記録してください。
+`chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)` と表示されなければなりません。部分的な結果、Windows 用スクリプト、オフラインでの確認、同じ手順を手作業で行う方法は、[リリースを検証する](/docs/security#verify-a-release)で説明しています。
 
 ## 6. 障害からの復旧
 
-リリースワークフローには、リリースエンジンと npm パブリッシャーについて文書化された障害モードがあります。
+[リリースの復旧](/docs/runbooks/release-recovery)に、各公開先の再試行方法、タグを削除してよい場合、問題のあるリリースの置き換え方があります。次の障害は、特定の手順に固有のものです。
 
-| 障害 | 診断 | 復旧 |
-|---|---|---|
-| タグの署名が失敗する | `git tag -a -s vX.Y.Z` が gpg のエラー（たとえば `gpg failed to sign the data`）で停止し、タグを作成しないため、何もプッシュされない | GPG サブキーがロードされていることを検証する（`gpg --list-secret-keys --keyid-format=long`）。キーリングを修正した後、`git tag -a -s` コマンドを再度実行し、その後タグをプッシュする（§2.2） |
-| リリースビルドが `Check the plugin version changed with the plugin` で停止する | ビルドジョブのログにプラグインと前のタグが示される。アセットはビルドも公開もされていない | 前回のリリース以降にプラグインパッケージが変更されたが、そのバージョンは変更されていない。`publish-npm.yml` と `publish-vscode.yml` はリリースワークフローと並行して実行されるため、まずどちらも公開していないことを確認する（`npm view @ahmed-g-gad/apothem version` が `X.Y.Z` を出力せず、Marketplace にも掲載されていない）。どちらかが公開していた場合は、タグはそのままにして次のパッチリリースを切る。そうでなければ、タグを削除し（`git push --delete origin vX.Y.Z`、`git tag -d vX.Y.Z`）、`python scripts/release/bump_version.py X.Y.Z` を実行し、§2.1 と同じくプルリクエストを通じて変更を取り込んでから、タグに署名して再度プッシュする（§2.2）。するとタグは新しいリリースコミットを指すことになるが、[リリース復旧ランブック](/docs/runbooks/release-recovery) §2 がこれを許すのは、最初のコミットから何も公開されていないからにほかならない。同じチェックがすべてのプルリクエストで警告アノテーションとして実行されるため、通常はタグ付けの前に表面化する |
-| `release.yml` のジョブが単一の段階で失敗する | `gh run view <run-id> --log` が失敗したジョブ（SBOM も書き出す build / sign / provenance / archive / publish）を示す | `gh run rerun <run-id> --failed` で失敗したジョブだけを再実行する。障害が繰り返される場合は、再度タグを付ける前に、ジョブの入力をその発生源で修正する |
-| SLSA 来歴の検証が失敗する | `verify SLSA provenance artifact` ジョブが非ゼロで終了する | 来歴成果物にサブジェクトダイジェストの不一致がないか調べる。同じタグから再ビルドする。来歴は正確な成果物ダイジェストに結び付けられているため、成果物を再生成するにはワークフロー全体の再実行が必要 |
-| npmjs.com への公開が拒否される | npm ジョブが `npm publish` 中に非ゼロで終了する。`PUT` 中のレジストリ `404` は認可 / 信頼済みパブリッシャーの不一致であり、パッケージコードが欠落している証拠ではない | `@ahmed-g-gad/apothem` の npm Trusted Publishing が、オーナー `ahmed-g-gad`、リポジトリ `apothem`、ワークフロー `publish-npm.yml`、許可されたアクション `npm publish` を指定していることを検証する。ジョブが、ワークフローでピン留めされた Node バージョンと npm CLI の OIDC 下限で実行されることを確認する |
-| タグは見えるがアセットが欠落している | `gh release view vX.Y.Z` がスタブのリリースを返す | リリースワークフローの publish ジョブを再実行する。このジョブは既存のリリースを編集し、すべてのアセットを再アップロードする。タグから何もユーザーに届いていない場合（アセットなし、npm バージョンなし）に限り、削除して再度タグを付ける。それ以外の場合は、次のパッチリリースで前方修正する（[リリース復旧ランブック](/docs/runbooks/release-recovery) §2） |
+| 障害 | 対処 |
+|---|---|
+| `git tag -a -s` が `gpg failed to sign the data` などの gpg エラーで停止する | タグは作られておらず、何もプッシュされていない。`gpg --list-secret-keys --keyid-format=long` で鍵を確認し、もう一度タグを付ける（§2.2） |
+| ビルドが `Check the plugin version changed with the plugin` で停止する | プラグインは変わったが、そのバージョンが変わっていない。[下の手順](#プラグインのバージョンが変わっていない場合)を参照 |
+| `verify SLSA provenance artifact` が失敗する | provenance 内のダイジェストが、対応するファイルと一致しないものを探す。provenance は正確なバイト列に紐づくため、1 つのジョブではなくワークフロー全体を再実行する |
+| npm が公開を拒否する（多くは `PUT` の `404`） | npmjs.com の [trusted publisher](/docs/runbooks/publisher-account-setup) が一致していない |
 
-復旧サイクルが 1 回の診断パスで面を着地させられない場合、その面はオープンなイシューへのリンクとともに、既知の障害としてリリースノートに記録されます。
-壊れた面がパッチリリースで修正されるまでの間、下流のユーザーは動作している面へ案内されます。
+1 回試しても公開先が失敗する場合は、未解決の Issue へのリンクを添えてリリースノートにその旨を書き、動作する公開先を利用者に案内して、パッチリリースで修正してください。
 
-## 7. 相互参照
+### プラグインのバージョンが変わっていない場合
 
-- **パブリッシャーのセットアップ。**
-  [パブリッシャーアカウントセットアップランブック](/docs/runbooks/publisher-account-setup)は、
-  npm の信頼済みパブリッシャーバインディングと、このランブックが前提とする GitHub 側の前提条件を確立します。
-- **復旧フロー。** [リリース復旧ランブック](/docs/runbooks/release-recovery)は、
-  同じ追加型モデルに従います。失敗したタグやパブリッシャーをステージごとに復旧し、
-  修正を新しいパッチバージョンとしてリリースすることでロールバックします。
-  公開済みのタグ、リリース、npm バージョンを削除したり付け替えたりすることでロールバックすることは決してありません。
-- **Pages の有効化。** `publish-static-site.yml` ワークフローは、
-  プロジェクトのウェブサイトを検証してカスタムドメインへデプロイします。
-  Pages 有効化ランブック（`site/content/docs/runbooks/pages-enablement.mdx`）は、
-  そもそもカスタムドメインを確立した上流の手順です。
-- **バージョニングポリシー。** `site/content/docs/governance/release-engineering-policy.mdx` は、
-  このランブックが従う SemVer + 署名 + 非推奨化のポリシーを定めています。
+ほかの 2 つのワークフローは並行して実行されたので、何か公開されたかを確認します。`npm view @ahmed-g-gad/apothem version` が `X.Y.Z` を表示しますか。または Marketplace に掲載されていますか。
+
+- **何か公開された場合:** タグは残し、次のパッチリリースを作ります。
+- **何も公開されていない場合:** タグを削除し、バージョンスクリプトをもう一度実行して、プルリクエストで変更を取り込みます（§2.1）。その後、新しいコミットでタグに署名してプッシュします（§2.2）。
+
+  ```bash
+  git push --delete origin vX.Y.Z
+  git tag -d vX.Y.Z
+  python scripts/release/bump_version.py X.Y.Z
+  ```
+
+すべてのプルリクエストでは同じチェックが警告として表示されるため、通常はタグを付ける前に気づきます。

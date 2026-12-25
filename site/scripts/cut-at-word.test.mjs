@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Unit tests for cutAtWord, which shortens the excerpts in the generated
 // reference tables. Run by `npm test`:
 //

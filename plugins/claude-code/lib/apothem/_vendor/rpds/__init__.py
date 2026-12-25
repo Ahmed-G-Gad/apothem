@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Pure-Python ``rpds`` shim for the self-contained plugin runtime.
 
 Why this module exists. ``jsonschema`` and its dependency ``referencing``

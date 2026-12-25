@@ -1,16 +1,12 @@
 ---
 title: "Antigravity"
-description: "适用于 Antigravity（预览版）的 Apothem 工具适配器。"
+description: "Apothem 为 Google Antigravity 设置什么：供其 CLI、App 和 IDE 使用的一个插件（含技能、规则和子代理），各部分放在哪里，以及更新会移除什么。"
 machineTranslated: true
-sourceHash: "118489f90032784e"
+sourceHash: "3fb75bedaf50414b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **厂商：** Google
-- **安装名称：** `antigravity`
-- **状态：** 预览版
-- **原生配置：** `~/.gemini/GEMINI.md` 以及
-  `~/.gemini/config/plugins/apothem/`
+Google 的 Antigravity 会得到 `~/.gemini/GEMINI.md` 中的一个区块，以及一个包含
+Apothem 技能、规则和子代理的插件。CLI、App 和 IDE 都加载该插件。此适配器为预览版。
 
 ## 安装
 
@@ -18,93 +14,83 @@ sourceHash: "118489f90032784e"
 apothem install --harness antigravity
 ```
 
-该适配器将共享配置档案渲染到 `~/.gemini/GEMINI.md`，并将 Apothem 支持集合作为一个 Antigravity 插件安装。该插件文件夹由 Antigravity CLI、App 和 IDE 共用，因此三者都会加载该插件。
+CLI 会自动更新。如果你用
+`AGY_CLI_DISABLE_AUTO_UPDATE=true` 关闭了自动更新，先更新它：较旧的版本不会从这个文件夹加载插件。
 
-**写入的文件：** `~/.gemini/GEMINI.md`、`~/.gemini/config/plugins/apothem/plugin.json`、`~/.gemini/config/plugins/apothem/skills/`、`~/.gemini/config/plugins/apothem/rules/`、插件内已转换的本地辅助程序定义、`~/.gemini/config/plugins/apothem/.apothem/support/templates/`，以及 `~/.gemini/config/plugins/apothem/.apothem/support/hooks/`。安装还会创建 Apothem 数据文件夹（默认为 `~/.gemini/.apothem/`），其中包含 `contexts/`、`learning/` 和 `memory/`。计划只存放在项目中的 `.apothem/plans/` 下。
+## 写入的内容
 
-`~/.gemini/GEMINI.md` 中的 Apothem 区块以一个 Apothem 支持文件小节结尾，该小节写明每种仓库风格的引用所解析到的绝对目录：`rules/<name>.md` 位于插件的 `rules/` 下，`templates/...` 和 `hooks/...` 位于插件的 `.apothem/support/` 下。
+| 位于 `~/.gemini/` 下 | 是什么 |
+| --- | --- |
+| `GEMINI.md` | 一个 Apothem 区块：你的配置档案，以及支持文件的完整路径。它周围你的文字保持不变 |
+| `config/plugins/apothem/plugin.json` | 插件的名称、版本和展示信息 |
+| `config/plugins/apothem/README.md`, `assets/logo.svg` | 插件页面显示的内容 |
+| `config/plugins/apothem/skills/` | 技能，以及作为技能的命令 |
+| `config/plugins/apothem/rules/` | 规则 |
+| `config/plugins/apothem/agents/` | 子代理 |
+| `config/plugins/apothem/.apothem/support/` | 模板和钩子文件，供参考 |
+| `.apothem/` | 你的数据：`contexts/`、`learning/` 和 `memory/`。[计划](/docs/reference/plans-discipline)保留在各个项目中 |
 
-**插件文件夹。** Antigravity 从 `~/.gemini/config/plugins/<name>/` 加载插件，无需注册步骤（[Antigravity 插件文档](https://antigravity.google/docs/plugins)），适配器会把 Apothem 插件写到那里。当前的 CLI 版本从此文件夹加载插件；CLI 会自行更新，因此如果你用 `AGY_CLI_DISABLE_AUTO_UPDATE=true` 关闭了更新，请先更新它，再依赖该插件。Antigravity App 和 IDE 加载同一个文件夹，因此 Apothem 插件及其始终开启的规则、技能和辅助程序定义在三者中都会生效。Antigravity 没有为插件记载按工具区分的开关：`plugin.json` 中没有任何字段能把插件限定于其中之一。较早的 Apothem 版本把插件写到 CLI 自己的数据文件夹 `~/.gemini/antigravity-cli/plugins/apothem/` 中；在这样的安装之上进行安装或更新时，会备份该文件夹并将其移除（参见[卸载](#卸载)）。
+- **无需注册步骤。** Antigravity 会加载
+  `~/.gemini/config/plugins/<name>/`
+  中的任何插件（[plugins](https://antigravity.google/docs/plugins)）。其文档没有给出把插件限定在
+  CLI、App 或 IDE 某一个上的方法。
+- **其他工具也读取 `~/.gemini/GEMINI.md`，** 因此该区块不指定某一个工具为读者。[工具注册表](/docs/reference/harness-registry#shared-roots)列出了它们。
+- **钩子未注册。** Antigravity 使用自己的 `hooks.json` 格式，Apothem 尚不写入该格式。
+- **向 `plugin.json` 添加键：** `agy plugin validate` 会报告任何不在[已发布的模式（schema）](https://antigravity.google/docs/build-plugins)中的键。
 
-**插件规则。** Antigravity 会丢弃插件 `rules/` 目录中任何不以有效 `trigger` 开头的文件（[Antigravity 规则文档](https://antigravity.google/docs/rules)），因此每条 Apothem 规则都会在安装时被转换。始终适用的规则获得 `trigger: always_on`；限定于特定路径的规则获得 `trigger: glob`，并在 `globs` 中带有相同的模式；其他任何规则获得 `trigger: model_decision`。每条规则都保留其 `description`，以及去掉末尾供维护者使用的交叉引用 `## Bindings` 小节后的正文。有五条规则始终适用：`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`，以及规则索引 `apothem-rule-index`，后者指明其他每条规则以及何时读取它。其他规则带有 `trigger: glob`。Antigravity 让所有始终开启的规则共享 20,000 个令牌的预算，超出该预算时会将其中最大的规则转为按需加载的指针；这五条规则总计约 5,000 个令牌，因此没有一条会被转为指针。
+**浏览器与桌面：** 浏览器控制是内置的：Antigravity app 运行一个浏览器辅助组件，CLI 和 IDE 提供 `/browser` 命令来操控你本地的 Chrome。桌面控制来自你添加的 MCP 服务器。
 
-**插件清单。** `plugin.json` 只携带 `name` 和 `description`。Antigravity 的[构建插件页面](https://antigravity.google/docs/build-plugins)上发布的插件 schema 要求 `name`，还列出了 `displayName`、`version` 和 `author` 等键，并且不接受其他任何键，因此 `agy plugin validate` 会报告它未列出的键。
+### 规则
 
-**插件辅助程序。** 插件 `agents/` 目录中的辅助程序定义携带 `name` 和 `description`。Antigravity 的 `tools` 列表使用它自己的工具名称，而其文档警告未知名称可能导致子智能体挂起，因此不会生成任何工具列表，辅助程序继承父级的工具。由于 Antigravity 上没有任何机制强制执行只读限制，这些辅助程序的描述会去掉“只读”标签。
+Antigravity 会忽略开头没有有效 `trigger`
+的插件规则（[rules](https://antigravity.google/docs/rules)），因此安装时会逐一转换：
 
-**共享的用户锚点。** `~/.gemini/GEMINI.md` 同时也是 Gemini 系列工具的用户级锚点。Antigravity 适配器将其规则、技能、辅助程序定义、模板和钩子文件保留在 `~/.gemini/config/plugins/` 下的 `apothem` 插件内，因此不会占用通用的 Gemini CLI 项目目录。Apothem 数据文件夹位于插件之外，默认为 `~/.gemini/.apothem/`。由于不止一个工具会加载 `~/.gemini/GEMINI.md`，那里的 Apothem 区块被写成全局指引，不把任何单一工具指定为其读取者。
+- **五条规则始终启用：** `agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`，以及 `apothem-rule-index`；最后一条列出其他所有规则的名称和阅读时机。
+- **其余规则按路径加载，** 使用 `trigger: glob`，规则的匹配模式写在 `globs` 中。
+- 每条都保留其 `description` 和正文，但去掉末尾面向维护者的 `## Bindings`
+  章节。
 
-## 配置档案到原生配置的映射
+始终启用的规则和全局规则（包括你自己的）共用 20,000 token。超出后，Antigravity
+会把最大的几条变成按需读取的指针。Apothem 的五条约占 6,000。
 
-适配器在每次运行 `apothem install` 或 `apothem update` 时读取 Apothem 的共享配置档案，并渲染指令锚点以及支持集合。
+### 子代理
 
-## 兼容性说明
+子代理文件有 `name` 和 `description`，但没有工具列表，因此子代理获得父代理的工具。Antigravity 有自己的工具名称，其文档警告说未知的名称可能让子代理卡住。那里也没有任何机制强制只读限制，因此描述中不写“read-only”。
 
-预览版适配器。`GEMINI.md` 锚点是生效的指令内容；Antigravity 插件在一个清晰的、Apothem 自有的命名空间中保存已转换的命令技能、可复用技能、本地辅助程序定义、规则、模板以及钩子支持材料。
-在适配器拥有针对 Antigravity `hooks.json` 的 schema 转换层之前，钩子文件不会被注册为生效的 Antigravity 钩子事件。
+### 技能名称
 
-## 验证
+Antigravity 的文档给出了插件技能的两种形式：一页写 `apothem:<name>`，插件页面写
+`/<name>`。文档没有说明哪种适用。要查看你的技能名称，在 CLI 中运行
+`/skills`，或在 App 中打开 **Settings**（左侧边栏底部），选择项目，查看 **Customizations**。`agy plugin list --json` 帮不上忙：它会省略前缀。
 
-```bash
-apothem verify --harness antigravity
-```
+`/plan` 和 `/goal` 是 Antigravity 自带的，因此安装时不写入同名技能。
 
-verify 命令确认：
+如果你还为某个使用 `~/.agents/skills/` 的工具安装了 Apothem，一个技能可能会[被列出两次](/docs/reference/harness-registry#skills-listed-twice)。
 
-1. 原生上下文文件 `~/.gemini/GEMINI.md` 存在且非空。
-2. 插件文件夹中每个受管理的目标都已就位：插件清单 `plugin.json` 存在、非空，并且可以解析为 JSON，且插件的 `skills/`、`rules/`、`agents/`、`.apothem/support/templates/` 和 `.apothem/support/hooks/` 文件夹存在。缺少任何文件夹都会使检查失败。
-   验证不会检查插件名称；更改该字段后请自行检查。
+## 检查、更新与卸载
 
-添加 `--profile PATH` 可同时确认已安装的文件与该配置档案相符。
+[通用章节](/docs/harnesses#check-update-and-uninstall)涵盖这三项。针对
+Antigravity：
 
-## 更新
+- **Verify** 不检查 `plugin.json` 中的插件名称。如果你改过它，自己查看。
+- **每次安装、更新和卸载都会移除两个旧路径，** 连同其中你的任何文件。两者都会先备份：
+  - `~/.gemini/antigravity-cli/plugins/apothem/`，早期版本把插件放在这里。
+  - `~/.antigravity/profile.yaml`。没有任何 Apothem 版本写入它，因此如果那里有你自己的文件，先把它移走。
+- **链接会阻止这项移除。** 旧插件路径本身、其上级或其内部的符号链接或 Windows 联接点会保留，并给出指明它的警告，它指向的内容不会被改动。如果它指向当前插件，在没有任何东西使用旧路径后自行删除它。
+- 如果无法移除旧插件文件夹，**卸载会失败**。
 
-```bash
-apothem update --harness antigravity
-```
+### 如果 App 数据丢失了
 
-根据共享配置档案的当前状态重新派生原生配置。在编辑 `~/.config/apothem/profile.yaml` 或升级已安装的 Apothem 包之后运行。
+早期版本在每次安装和更新时移除了 `~/.gemini/antigravity/`，即 App
+自己的文件夹。其中保存着 MCP 服务器的登录令牌（`mcp_oauth_tokens.json`）、会话记录（`brain/`）、较早的全局技能（`skills/`）和 `sidecar_data/`。当前版本绝不改动它。CLI（`~/.gemini/antigravity-cli/`）和 IDE（`~/.gemini/antigravity-ide/`）的文件夹保留了各自的设置和历史记录。
 
-## 卸载
+每次移除前都先在
+`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/` 中保存了一份副本。当前版本绝不删除这类副本，但某个早期版本只保留最新的 10 份，可能已经删掉了。
 
-```bash
-apothem uninstall --harness antigravity
-```
+1. 在再次运行 Apothem 之前，把 `~/.apothem/backups/` 复制到别处。
+2. 从中手动把需要的内容复制回 `~/.gemini/antigravity/`。每个
+   `<timestamp>` 保存的是该次安装或更新时的文件夹内容。
 
-从 `~/.gemini/GEMINI.md` 中移除 Apothem 区块，并保留其中的其他任何文本。仅当其中不再剩有任何其他内容时，才会删除该文件。同时从插件文件夹 `~/.gemini/config/plugins/apothem/` 中的 `plugin.json` 移除 Apothem 的键并保留你自己的键，并移除该文件夹 `skills/`、`rules/`、`agents/` 和 `.apothem/support/` 子文件夹中的 Apothem 文件；其中的其他文件保持不变。数据文件夹中的 `memory/`、`contexts/` 和 `learning/` 存储也会被移除，除非另一个 Apothem 安装仍在使用它们。每个文件在被更改或移除之前，都会先备份到 `~/.apothem/backups/` 下。共享配置档案 YAML 和 Apothem 引擎不受影响。
+[变更日志](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)列出了相关版本。
 
-由较早版本完成的安装把插件保存在 CLI 自己的数据文件夹 `~/.gemini/antigravity-cli/plugins/apothem/` 中。在这样的安装之上进行安装、更新或卸载时，会把该文件夹备份到 `~/.apothem/backups/` 下并将其移除，其中你自己的文件也包括在内。位于该路径、其上级或该文件夹内部的符号链接或 Windows 联接点会保留原样，并给出指明它的警告，它所指向的任何内容都不会被更改或备份。该路径上指向当前插件文件夹的链接在每次运行时都会保留原样并给出警告：卸载后它仍然存在，因此一旦不再有任何东西使用旧路径，请自行删除它。因此，卸载会移除较早的文件夹，而在当前文件夹中只移除上述 Apothem 文件。它会打印每条警告，并且在移除较早文件夹失败时报告失败而不是成功。
-
-每次安装、更新和卸载还会把 `~/.antigravity/profile.yaml` 备份到 `~/.apothem/backups/` 下，然后将其移除。没有任何 Apothem 版本会写入该文件，因此在运行这些命令之一之前，请把你自己放在那里的文件移走。
-
-安装、更新和卸载从不触及 Antigravity App 的数据文件夹 `~/.gemini/antigravity/`。（CLI 的数据文件夹是 `~/.gemini/antigravity-cli/`，IDE 的是 `~/.gemini/antigravity-ide/`。）App 的文件夹保存其 MCP 服务器的登录令牌（`mcp_oauth_tokens.json`）、会话记录（`brain/`）、旧版全局技能文件夹（`skills/`）以及 `sidecar_data/`。较早的版本把该文件夹当作 Apothem 在首次发布之前使用过的布局：它们在每次安装和更新时都把它备份到 `~/.apothem/backups/` 下并将其移除。CLI 自己的设置和会话历史（位于 `~/.gemini/antigravity-cli/`）未受影响。
-
-如果你的某个 App 登录、会话记录或技能丢失了，副本位于 `~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`：每个发现了该文件夹的较早安装或更新各有一组，每组保存该文件夹在当时的状态。Apothem 只保留最新的 10 组 Antigravity 备份，因此较早安装的副本可能已经不在了，而下一次安装、更新、卸载或回滚还会再次清理。请先把你需要的备份组从 `~/.apothem/backups/` 中复制出来。
-
-## 合规闸门
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-请在你的项目文件夹中运行它。在 Windows 上，请用 `python` 代替 `python3`，并使用完整路径，因为 Windows PowerShell 和 cmd 不会展开 `~`：PowerShell 中为 `$HOME\.apothem\src\apothem\conformity\gate.py`，cmd 中为 `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`。该路径是安装程序放置引擎的位置，`-E -s` 让你的 `PYTHONPATH` 和用户 site-packages 不会进入闸门；[合规闸门](/docs/conformity-gate)解释了这两点以及其他安装方式。
-
-## 故障排查
-
-| 症状 | 修复方法 |
-|---------|-----|
-| 找不到配置文件 | 重新运行 `apothem install --harness antigravity` |
-| 验证失败 | 运行 `apothem update --harness antigravity`，然后再次验证 |
-| 意外的配置内容 | 检查 `~/.config/apothem/profile.yaml` 或 `--profile PATH`，然后重新运行 `apothem update --harness antigravity` |
-
-## 配置开关
-
-| 标志 | 默认值 | 说明 |
-|------|---------|-------------|
-| `--dry-run` | `false` | 预览安装而不写入文件。 |
-
-## 另请参阅
-
-- [所有工具](/docs/harnesses)——受支持工具的完整目录
-- [安装指南](/docs/install)——将 Apothem 安装到此工具中
-- [`apothem harnesses` 参考](/docs/cli-reference/harnesses)——从 CLI 列出并检查适配器
+所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

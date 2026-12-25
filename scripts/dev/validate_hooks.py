@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""Hook infrastructure validator for the apothem ecosystem.
+"""Hook infrastructure validator for the Apothem ecosystem.
 
 Validates:
 
@@ -47,8 +45,6 @@ from resolve_root import (  # noqa: E402
 _REQUIRED_EVENTS: Final[tuple[str, ...]] = (
     "SessionStart",
     "PreToolUse",
-    "PreCompact",
-    "PostCompact",
     "Stop",
 )
 
@@ -83,7 +79,13 @@ _HARDCODED_USER_PATTERN: Final[str] = (
 
 
 def validate_settings_file(path: Path, label: str, reporter: Reporter) -> None:
-    """Validate a single settings JSON file."""
+    """Validate a single settings JSON file.
+
+    Args:
+        path: The settings file.
+        label: What to call it in the messages.
+        reporter: Collects the results.
+    """
     if not path.is_file():
         reporter.fail(f"{label} not found")
         return
@@ -143,6 +145,11 @@ def validate_hook_command_shape(
     absolute interpreter path — never the bare name ``python`` (which a host
     PATH can resolve to a Microsoft Store WindowsApps launcher stub) and never
     the legacy bootstrap-stub entry shape.
+
+    Args:
+        hooks: The ``hooks`` object of a settings file.
+        label: What to call the file in the messages.
+        reporter: Collects the results.
     """
     commands = _iter_hook_commands(hooks)
     if not commands:
@@ -171,7 +178,12 @@ def validate_hook_command_shape(
 
 
 def validate_python_scripts(hooks_dir: Path, reporter: Reporter) -> None:
-    """Verify each required Python hook script exists and parses."""
+    """Verify each required Python hook script exists and parses.
+
+    Args:
+        hooks_dir: The folder that holds the scripts.
+        reporter: Collects the results.
+    """
     for name in _PYTHON_SCRIPTS:
         path = hooks_dir / name
         if not path.is_file():
@@ -186,7 +198,12 @@ def validate_python_scripts(hooks_dir: Path, reporter: Reporter) -> None:
 
 
 def validate_messages(messages_dir: Path, reporter: Reporter) -> None:
-    """Verify every referenced hook message file exists."""
+    """Verify every referenced hook message file exists.
+
+    Args:
+        messages_dir: The folder that holds the messages.
+        reporter: Collects the results; a missing file is a warning.
+    """
     for name in _MESSAGE_FILES:
         if (messages_dir / name).is_file():
             reporter.ok(f"Hook message: {name}")
@@ -226,6 +243,10 @@ def validate_python_hygiene(content_root: Path, reporter: Reporter) -> None:
     install time), invoking ``dispatch.py`` directly. Every other ``.ps1`` or
     ``.sh`` file under ``hooks/`` is treated as rogue shell logic and causes
     a FAIL.
+
+    Args:
+        content_root: The folder that holds ``hooks/``.
+        reporter: Collects the result.
     """
     allowed_shell = {
         "find-python.ps1",
@@ -250,7 +271,12 @@ def validate_python_hygiene(content_root: Path, reporter: Reporter) -> None:
 
 
 def validate_artifact_counts(root: Path, reporter: Reporter) -> None:
-    """Report counts for rules / commands / agents with minimum thresholds."""
+    """Report counts for rules / commands / agents with minimum thresholds.
+
+    Args:
+        root: The folder that holds the three artifact folders.
+        reporter: Collects the results; a low count is a warning.
+    """
     counts = {
         "Rules": sum(1 for _ in (root / "rules").glob("*.md"))
         if (root / "rules").is_dir()
@@ -272,7 +298,13 @@ def validate_artifact_counts(root: Path, reporter: Reporter) -> None:
 
 
 def run(root: Path, reporter: Reporter, content_root: Path | None = None) -> None:
-    """Execute every validation stage in order."""
+    """Execute every validation stage in order.
+
+    Args:
+        root: The repository root.
+        reporter: Collects the results.
+        content_root: The folder that holds ``hooks/``; None means *root*.
+    """
     cr = content_root if content_root is not None else root
     reporter.info(f"Root: {root}")
     if cr != root:
@@ -300,7 +332,14 @@ def run(root: Path, reporter: Reporter, content_root: Path | None = None) -> Non
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse CLI arguments."""
+    """Parse CLI arguments.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        The two folders, each None when it was not given.
+    """
     parser = argparse.ArgumentParser(prog="validate_hooks")
     parser.add_argument("--root", type=Path, default=None)
     parser.add_argument(
@@ -310,18 +349,25 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=(
             "Directory where hook scripts and messages live (hooks/ subdir). "
             "Defaults to --root. Use src/apothem when running against the "
-            "apothem source repository."
+            "Apothem source repository."
         ),
     )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point. Returns 0 on success, 1 on any FAIL."""
+    """Check the hook manifest and scripts, and print the results.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when every check passes, 1 when one fails or the root is not found.
+    """
     args = parse_args(argv)
     root = args.root or resolve_project_root(Mode.MARKER, script_path=Path(__file__))
     if root is None:
-        print("[FAIL] Cannot resolve apothem ecosystem root")
+        print("[FAIL] Cannot resolve the Apothem ecosystem root")
         return 1
 
     content_root = args.content_root or default_content_root(root)

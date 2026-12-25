@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""Shared logger factory for the apothem hook scripts.
+"""Shared logger factory for the Apothem hook scripts.
 
 Purpose: a single source of truth for how hook modules acquire a logger.
 ``hooks/emit_hook_context.py`` and ``hooks/session_start_bootstrap.py`` both

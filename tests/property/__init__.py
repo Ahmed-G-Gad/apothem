@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""Property tests for the apothem ecosystem.
+"""Property tests for the Apothem ecosystem.
 
 Property-based testing using Hypothesis exercises invariants across
 auto-generated inputs spanning the search space rather than fixed

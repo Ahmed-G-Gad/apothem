@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the secrets / PII / paths scanner.
 
 ``apothem.audit.scan_secrets_pii`` walks narrative artifacts for secret

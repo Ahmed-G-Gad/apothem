@@ -1,59 +1,48 @@
 ---
-title: "Apothem versus konfigurasi Hermes mentah"
-description: "Memelihara konfigurasi Hermes secara manual dibandingkan mengelolanya melalui profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah Hermes"
+description: "Yang Anda tulis manual di config.yaml dan folder skill Hermes, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "c84a80aba06cd6d1"
+sourceHash: "c8b1fba2318b1968"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Hermes membaca `~/.hermes/config.yaml`. Apothem menulis konfigurasi YAML native
-(memproyeksikan inventaris MCP milik profil ke dalam `mcp_servers`) dan
-memasang kohor command dan skill bersama di bawah
-`~/.hermes/.apothem/support/skills/`, yang dicantumkannya di bawah
-`skills.external_dirs` agar Hermes memuatnya. `skills.config` milik Hermes
-sendiri menyimpan pengaturan per skill, sehingga Apothem tidak menyusunnya.
+Hermes membaca `config.yaml` di folder home-nya: `~/.hermes/`, di Windows
+`%LOCALAPPDATA%\hermes\`, atau folder yang disebut `HERMES_HOME`. Halaman ini menulis
+`~/.hermes/` untuk folder itu
+([konfigurasi](https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/configuration.md)).
+Dukungan Apothem masih dalam tahap pratinjau.
 
-## Status
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Skill dan perintah | Folder di `~/.hermes/skills/` | Di `~/.hermes/.apothem/support/skills/`, yang ditambahkan instalasi ke `skills.external_dirs` |
+| Instruksi untuk setiap sesi | `SOUL.md`, atau skill yang Anda cantumkan di `skills.auto_load` | Skill `apothem-disciplines`, yang ditambahkan instalasi ke `skills.auto_load`. `SOUL.md` tidak disentuh |
+| Server MCP | `mcp_servers` di `config.yaml` | Ditulis di sana dari profil Anda |
+| Aturan, agen pembantu, dan hook | Disiapkan di Hermes | Berkas referensi di `~/.hermes/.apothem/support/`; tidak ada yang didaftarkan |
 
-**Pratinjau.** Adapter Hermes menargetkan berkas konfigurasi dan permukaan
-penemuan skill yang terdokumentasi saat ini. Kohor non-skill tetap menjadi
-materi pendukung Apothem.
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Perbandingan upaya
+## Yang tetap milik Anda
 
-| Tugas | Konfigurasi manual mentah | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menyusun skill yang dapat digunakan ulang | Menyunting konfigurasi dan direktori skill secara manual | Tulis sekali di korpus bersama |
-| Menjaga kohor tetap selaras dengan harness lain | Manual, per alat | Otomatis saat `apothem update` |
-| Memasang / menghapus konfigurasi | Manual | `apothem install` / `apothem uninstall` |
-| Memverifikasi bahwa konfigurasi benar | Inspeksi manual | `apothem verify --harness hermes` |
+- Setiap kunci lain di `config.yaml`, termasuk `skills.config`.
+- `SOUL.md`, dan entri Anda sendiri di `skills.auto_load`.
+- Skill milik Anda yang namanya sama dengan skill Apothem: `skills.external_dirs`
+  berada di urutan terakhir Hermes, sehingga milik Anda menyembunyikan salinan Apothem, dan Hermes mencatat
+  salinan itu sebagai tertutupi (shadowed). Skill di proyek atau di `skills.create_dir` berlaku sama.
+- Jangan simpan berkas Anda sendiri di `~/.hermes/apothem/rules/`: setiap instalasi dan pembaruan
+  mencadangkan lalu menghapus apa yang tidak ditaruh Apothem di sana.
 
-## Apa yang dikelola Apothem
+## Beralih ke Apothem
 
-Adapter Hermes menulis `config.yaml`, membungkus slash command Apothem sebagai
-skill, menyalin skill Apothem ke direktori pendukung, dan menyimpan aturan,
-templat, agen, serta materi hook di bawah pohon pendukung Apothem. Adapter ini
-juga menambahkan `~/.hermes/.apothem/support/skills` ke `skills.external_dirs`
-di `config.yaml`, sehingga Hermes memuat skill tersebut. Daftar itu berada di
-urutan terakhir dalam urutan prioritas yang didokumentasikan Hermes, sehingga
-skill dengan nama yang sama di proyek Anda atau di `~/.hermes/skills/`
-kemungkinan besar diutamakan di atas salinan Apothem; dokumentasi Hermes yang
-ditinjau tidak menyatakan aturan bentrokannya.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Jalur migrasi
+```bash
+apothem install --harness hermes
+apothem verify --harness hermes
+```
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum
-   melakukannya.
-2. Pindahkan skill atau prompt command Hermes yang dapat digunakan ulang ke
-   dalam korpus bersama.
-3. Jalankan `apothem install --harness hermes` untuk merender konfigurasi
-   native, yang mencantumkan direktori skill pendukung di bawah
-   `skills.external_dirs`, dan untuk memasang skill. `apothem update`
-   mempertahankan kunci yang Anda tambahkan ke `config.yaml`.
-4. Jalankan `apothem verify --harness hermes` untuk mengonfirmasi bahwa
-   konfigurasi telah mendarat.
+Jalankan `apothem update --harness hermes` setelah Anda mengubah profil atau memperbarui
+Apothem.
 
-## Baca berikutnya
-
-- [Referensi adapter Hermes](/docs/harnesses/hermes)
-- [Ikhtisar perbandingan](/docs/comparison)
+[Halaman Hermes](/docs/harnesses/hermes) memuat setiap berkas, batas, dan masalah yang diketahui.

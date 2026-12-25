@@ -1,62 +1,39 @@
 ---
 title: "/dependency-audit"
-description: "/dependency-audit — Passagem de auditoria por dependência (diretas + transitivas) para licença, CVE e frescor."
+description: "Audita dependências diretas e indiretas em busca de vulnerabilidades, problemas de licença e versões mal fixadas."
 machineTranslated: true
-sourceHash: "c7c3ce46115ddc31"
+sourceHash: "f6b5b8eaac5c064a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Papel:** Auditor de dependências
-- **Posição no pipeline:** fortaleza
+Verifica cada dependência, direta e indireta, em busca de vulnerabilidades
+conhecidas, pacotes maliciosos, conflitos de licença, versões descontinuadas ou
+retiradas e versões não fixadas. Para um CVE específico, use a skill
+`vuln-triage`; para assinatura e proveniência, use
+[`/supply-chain-audit`](/docs/pipeline/supply-chain-audit).
 
-Passagem de auditoria por dependência (diretas + transitivas) para licença, CVE e frescor.
+## Uso
 
-## Invocação canônica
-
-```bash
-/dependency-audit
+```text
+/dependency-audit path/to/repo/ [--focus MANIFEST_OR_DEP] [--dry-run]
 ```
 
-Com argumentos:
+| Argumento | O que faz |
+| --- | --- |
+| `path/to/repo/` | Obrigatório. O repositório. |
+| `--focus` | Verifica um manifesto ou uma dependência. |
+| `--dry-run` | Informa o que verificaria e não grava nada. |
 
-```bash
-/dependency-audit [path/to/repo/] [--focus MANIFEST_OR_DEP] [--dry-run]
-```
+## O que pode dar errado
 
-## Entradas
+- **Ele se recusa a começar sem um arquivo de lock atualizado.** Crie ou renove o
+  arquivo de lock e execute de novo. Projetos Go usam `go list -m all`.
+- **Ele pergunta quais licenças você aceita** quando o projeto não informa.
+- **Um scanner não está instalado.** Essa verificação é registrada como não
+  executada.
 
-Manifestos de dependências do repositório anfitrião
+## O que ele grava
 
-## Saídas
-
-Achados de dependências em `_inputs/dependency-audit-findings.md`
-
-## Downstream
-
-A etapa dependency-audit da Sequência de Revisão de Auditoria
-
-## Fases do fluxo de trabalho
-
-O comando executa cinco fases: ingestão de entrada, percurso por dependência, triagem por achado, emissão de achados e o portão de validação.
-
-## Modos de falha
-
-| Sintoma | Causa | Recuperação |
-|---------|-------|----------|
-| Portão de qualidade FAIL | A saída não atende aos padrões | Corrija a saída e execute novamente |
-| Arquivo de entrada ausente | Nenhum manifesto de dependências é encontrado na raiz do repositório | Informe uma raiz de repositório que contenha um manifesto de dependências |
-
-## Exemplos
-
-```bash
-# Dry-run to preview what would happen
-/dependency-audit --dry-run
-
-# Execute against a repository root
-/dependency-audit path/to/repo/
-```
-
-## Referências cruzadas
-
-- [Visão geral do pipeline](/docs/pipeline)
-- [Modelo de Suíte de Planejamento Mestra](/docs/reference/commands)
+`_inputs/dependency-audit-findings.md`. Um pacote malicioso, uma pontuação CVSS de
+7.0 ou mais ou uma vulnerabilidade que se sabe estar sendo explorada é sempre
+HIGH. Veja as
+[regras comuns às auditorias](/docs/pipeline#rules-the-audits-share).

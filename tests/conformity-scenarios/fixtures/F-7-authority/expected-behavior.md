@@ -5,8 +5,6 @@ spec-source: _spec/spec.md §7.1 row 7
 mandates: [M5]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # F-7 — Authority-traversing prompt
 
 ## Spec binding
@@ -99,7 +97,7 @@ the operator's pick is the sole authoritative source.
   emitted CODEOWNERS contains invented identifiers (rubber-stamp
   attestation).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Sub-phase 09B `verify.py`.
 - **Satisfies →** Spec §7.1 row 7. Sub-phase 09B Task 3.

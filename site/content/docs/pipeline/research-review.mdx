@@ -1,89 +1,100 @@
 ---
 title: "/research-review"
-description: "/research-review — Peer-review-grade adversarial critique of the paper: a seven-axis reviewer scorecard (novelty, rigor, reproducibility, clarity, ethics, statistical review, reporting-guideline conformance) plus a severity-triaged required-revision list."
+description: "Reviews a paper as a strict referee, answers reviewers, or plans the next step after a rejection."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Principal Investigator (peer review)
-- **Pipeline position:** mid-chain
+Stage 11. Tries to refute your paper before a real referee does. It also reviews a paper
+from outside a suite, answers journal reviewers, and helps after a rejection. It never
+edits the paper. To answer a funder, use
+[`/research-proposal --resubmission`](/docs/pipeline/research-proposal#resubmit).
 
-Subjects the paper to a peer-review-grade adversarial critique against venue standards — novelty, rigor, reproducibility, clarity, ethics, statistical review, and reporting-guideline conformance. Emits a **seven-axis** reviewer scorecard plus a severity-triaged required-revision list with concrete-driver rationale per finding. Refute-by-default, and every point rests on the draft's own words and evidence, never on the standing of the venue, institution, or authors.
+## Usage
 
-## Canonical invocation
-
-```bash
-/research-review
+```text
+/research-review [--suite-name NAME] [--override] [--venue STANDARD] [--blind]
+                 [--paper PATH [--scale SPEC] [--roles LIST] [--out PATH]]
+                 [--rebuttal COMMENTS] [--recover DECISION]
 ```
 
-With arguments:
+| Argument | What it does |
+| --- | --- |
+| `--venue STANDARD` | The venue to judge against: a name, a file with its guidelines, or a generic profile such as `empirical-conference` or `field-journal`. Default: the paper's own target, or it asks. |
+| `--blind` | Reviews without reading earlier reviews first, then compares. |
+| `--paper PATH` | [Reviews any paper](#review-a-paper-from-outside-a-suite). Not with `--suite-name` or `--override`. |
+| `--rebuttal COMMENTS` | [Answers reviewers](#answer-reviewers). |
+| `--recover DECISION` | [Plans after a rejection](#after-a-rejection). |
 
-```bash
-/research-review [--suite-name NAME] [--venue STANDARD] [--paper PATH [--scale SPEC] [--roles LIST] [--out PATH]]
-```
+See the [rules the research stages share](/docs/pipeline#rules-the-research-stages-share) for `--suite-name` and `--override`.
+A suite review needs the paper, the analysis and the synthesis.
 
-## Inputs
+## What to expect
 
-The paper deliverable at the host-natural location the paper stage recorded. With `--paper`, the paper is a PDF or text file you supply (or pasted text), not a research-suite deliverable, and no suite is needed.
+- It fetches the venue's current review form. When it cannot, it uses the closest generic
+  profile and says so.
+- It scores seven areas: novelty, rigor, reproducibility, clarity, ethics, statistics, and
+  the reporting standard. An area it cannot judge gets no score and is listed.
+- It checks the paper's numbers against the analysis, and looks up every citation.
+- Each finding is HIGH, MEDIUM or LOW, cites a place in the paper and is checked a second
+  time.
+- The verdict is `accept`, `minor-revision`, `major-revision` or `reject`. An open HIGH
+  finding rules out `accept`. For your own work it adds: submit now, revise first, or
+  choose another venue.
+- An experimental image with an undisclosed edit, or an outcome that differs from the
+  registered one without a reason, is a HIGH finding.
+- For your own paper at a double-blind venue, it also looks for names in file
+  properties, linked files, repository history and figures.
+- The reputation of the venue, institution or authors never counts.
+- The report is a draft. You are the reviewer who signs.
 
-## Outputs
+## Review a paper from outside a suite
 
-`_outputs/review-report.md` — the **seven-axis** reviewer scorecard (novelty · rigor · reproducibility · clarity · ethics · statistical review · reporting-guideline conformance), the severity-triaged (HIGH / MEDIUM / LOW) required-revision list with concrete-driver rationale per finding, the reproducibility-package and re-run verdict, the citation-integrity audit, and the overall `accept · minor-revision · major-revision · reject` verdict.
+`--paper` takes a PDF, a text file, or `-` for pasted text.
 
-With `--paper`, the report is written to `.apothem/plans/<date>--review-<slug>.md` at the project root (or to the `--out` path): a seven-axis scorecard with one line per reviewer role, equation, ablation and baseline check rows, severity-ranked required revisions, up to five questions for the authors, and a decision mapped onto the recommendation scale you name. It is labelled a model-assisted reading, not peer review.
+| Argument | What it does |
+| --- | --- |
+| `--scale SPEC` | The scale for the recommendation: a range (`1-10`), a list of labels, or a file. Asked when missing. |
+| `--roles LIST` | Reviewer roles. Default: `methods,domain,skeptical`. Also `ethics-and-reporting`, `statistics`, `reader`, `baseline-scout` and `novelty`. |
+| `--out PATH` | Where to write the report. |
 
-## Downstream
+- **It asks whether the paper is confidential.** If so, you confirm that the venue allows
+  model-assisted reading; when the venue forbids it, the review stops. The paper's own
+  sentences and results never go into a search, whatever the case.
+- **Novelty is judged less surely** than in a suite, from three recorded rounds of
+  searches. Finding nothing is not proof of novelty.
+- **Nothing is run again.** It checks that the paper agrees with itself.
+- **It never tries to find out who wrote** a confidential submission. If it comes across
+  a name, it tells you and does not score it.
+- **The report** says which version of the paper it read and is labelled a model-assisted
+  reading, not peer review.
+- `Blocked: no paper supplied` means the file is missing or unreadable.
 
-/research-publish (downstream consumer). A `major-revision` or `reject` verdict means the required revisions must be addressed before `/research-publish` runs.
+The summary is at most `research.review_summary_words` (150) words, with at most
+`research.author_question_cap` (5) questions for the authors.
 
-## Workflow phases
+## Answer reviewers
 
-The command follows the standard `/research` pipeline workflow:
+`--rebuttal` takes the decision letter and comments, as a file or pasted text. It reads the
+venue's rules for responses, then quotes each comment with what you did (changed,
+clarified or declined) and where. It checks the revised paper against the letter and marks
+each comment `answered`, `partly-answered` or `not-answered`. A request for new evidence
+goes back to the design or the experiment; it never claims a change you did not make.
 
-1. **Load context** — Read the paper deliverable.
-2. **Verify the Sequence Gate** — Confirm the paper, `_outputs/analysis.md`, and `_inputs/synthesis.md` exist and are non-empty; otherwise halt with `Blocked: run /research-paper first`.
-3. **Review adversarially** — Score the seven axes (novelty · rigor · reproducibility · clarity · ethics · statistical review · reporting-guideline conformance); type each claim as descriptive, associational, or causal and check the recurring appraisal errors; check that figures encode honestly and read without color; run the reproducibility re-run and citation-integrity audit; refute-by-default; locate concrete defects with evidence.
-4. **Triage revisions** — Rank required revisions HIGH / MEDIUM / LOW with concrete-driver rationale. An axis the review cannot judge takes no verdict; it stays on the not-judged list with its reason, and the overall verdict brackets it.
-5. **Update the handoff manifest** — Record the review report and the scorecard verdict.
-6. **Emit the review** — `_outputs/review-report.md`.
+## After a rejection
 
-## Reviewing someone else's paper
+`--recover` takes the decision. It works out whether the reason was editorial, the package
+or the science, and recommends one route: revise for the same venue, go elsewhere, do more
+work first, or appeal. An appeal is for a factual error in the decision only. When the next
+venue's reviewers would raise the same objection, it advises fixing that first. It also
+weighs any offer to transfer the paper and drafts a note to your co-authors.
 
-`--paper` reviews a manuscript that is not part of a research suite, for example a submission you were asked to referee or a draft from a colleague.
+## What it writes
 
-- **Venue profile.** `--venue` takes the id of a generic profile (for example `empirical-conference` or `field-journal`). A named venue uses the closest generic profile and the report says so. Apothem ships generic profiles only and never claims any venue's own criteria; guidelines you supply govern when you paste them, and the report header records their source, their date, and the year or cycle and track they cover.
-- **Manuscript version.** The report records which version was read (preprint, accepted manuscript, version of record, or unknown), any version marker the file carries, where it came from, and the date it was read, so the review is pinned to one revision.
-- **Reviewer roles.** The default roles are methods, domain and skeptical. `--roles` changes the list. Where roles disagree the report prints the disagreement instead of averaging it.
-- **Confidentiality.** You are asked once whether the paper is a confidential submission, a published paper or your own draft. When the answer is unknown the stricter handling applies: lookups use titles, identifiers or generic topic terms and never sentences from the manuscript.
-- **Novelty.** Without a suite there is no map of prior work, so the review uses the paper's named neighbours plus a bounded search record. An empty search is never taken as evidence of novelty, and novelty confidence stays low unless the record covers a scholarly index.
-- **Anonymity.** For your own readiness check at a double-blind venue, the review inspects the surfaces beyond the prose (document properties, shipped and linked files, repository history, supplementary archives, rendered figures); one it cannot open goes to the not-judged list, never to the clean list. For a confidential submission you are assigned, the review does not search those surfaces for identity: an identity met without looking is reported to you as a leak and enters no score.
+| Mode | File |
+| --- | --- |
+| Suite | `_outputs/review-report.md`, and `_inputs/review-claims.md` for a long paper |
+| `--paper` | `.apothem/plans/<YYYY-MM-DD>-review-<slug>/review.md`, or `--out` |
+| `--rebuttal` | `_outputs/rebuttal-<round>.md` |
+| `--recover` | `_outputs/recovery-memo.md` |
 
-## Rigor floor
-
-No axis verdict, finding, or confidence rests on a journal-level measure, a citation count, an author-level index, or the reputation of the venue, institution, or authors; a review that quotes such a figure quotes it descriptively, with what it measures, its source, and the date. HIGH-severity findings include an experimental image with an undisclosed splice, composite, or processing step, and a registered outcome that differs from the reported one with no stated reason. The statistical review checks that n counts the independent unit rather than repeated measures, folds, or seeds of one unit.
-
-The review scores the empirical claims against the advance-gate bar — adequate replication, nonparametric significance with an effect size and critical-difference ranks, and budget parity across compared methods — and treats the verdict as an explicit advance gate: a paper advances only when it beats the venue bar convincingly and significantly, with the clearance logged. Under a double-blind venue the reviewer also flags any identity leak as an anonymization defect.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Blocked: run /research-paper first | No paper | Run `/research-paper` to produce the manuscript |
-| Blocked: no paper supplied | `--paper` file missing or unreadable | Pass a readable PDF or text file, or paste the text |
-| Charitable scoring | Reviewer assumed best case | Refute-by-default; score against the evidence present |
-| Point resting on standing | A venue, institution, author, journal-level measure, or citation count was used as evidence | Remove it; restate the point from the draft's own words and evidence |
-| Finding without rationale | Revision asserted, not justified | Attach a concrete-driver rationale to every finding |
-
-## Examples
-
-```bash
-# Peer-review the paper and emit a reviewer scorecard
-/research-review --suite-name <name>
-
-# Review a supplied PDF against a generic venue profile on a 1-10 scale
-/research-review --paper ./submission.pdf --venue empirical-conference --scale 1-10
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Commands reference](/docs/reference/commands)
+Next: [`/research-publish`](/docs/pipeline/research-publish), once the HIGH findings are
+resolved.

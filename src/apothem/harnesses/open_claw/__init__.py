@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for open-claw.
 
 Materializes ``~/.openclaw/openclaw.json`` from the shared profile:
@@ -17,7 +15,8 @@ to ``~/.openclaw/apothem/rules/00-apothem-profile.md``, which OpenClaw does not
 load, and into ``<workspace>/apothem/AGENTS.md`` in each agent workspace, which
 it does: the install registers that path with OpenClaw's bundled
 ``bootstrap-extra-files`` hook (:mod:`apothem.harnesses.open_claw.rules_file`).
-The block names the rule index under the support tree. The workspace's own
+The block names the rule index under the support tree, and in the workspace
+files it also holds the shared disciplines section. The workspace's own
 ``AGENTS.md`` and the other bootstrap files stay the operator's.
 """
 

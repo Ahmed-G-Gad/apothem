@@ -1,52 +1,37 @@
 ---
 title: "Penyiapan harness"
-description: "Tambah dan konfigurasikan adaptor harness untuk platform."
+description: "Tambahkan dan konfigurasikan adapter harness untuk berbagai platform."
 machineTranslated: true
-sourceHash: "1f7d9a2a473395a7"
+sourceHash: "2252831bb46f97d3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Instal adaptor harness
-
-```bash
-apothem install --harness <name>
-```
-
-Lihat [daftar harness yang didukung](/docs/harnesses) untuk nama-nama yang tersedia.
-Adaptor cakupan-proyek memerlukan jalur proyek:
-
-```bash
-apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
-apothem install --harness github-copilot --project /path/to/project
-apothem install --harness windsurf --project /path/to/project
-```
-
-## Instal beberapa harness
-
-Gunakan penyeleksi seluruh-registri saat Anda menginginkan setiap adaptor yang didukung. Karena
-himpunan yang terdaftar mencakup adaptor cakupan-proyek, sertakan akar proyek.
+Pasang harness berdasarkan namanya dari [daftar harness](/docs/harnesses). Sebagian
+harness disiapkan per proyek dan memerlukan `--project`:
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## Verifikasi penyiapan harness
+`apothem harnesses show <name>` mencetak cakupan harness (pengguna atau proyek),
+apakah ia terpasang, dan path yang ditulisnya. Resep
+[Tambahkan harness](/docs/how-to/adding-a-harness) membahas pratinjau dan alat
+yang tidak ditemukan di mesin Anda.
 
-```bash
-apothem verify --harness <name>
-apothem verify --harness all --project /path/to/project
-```
-
-Untuk memeriksa setiap adapter terdaftar sekaligus, jalankan `apothem doctor`. Perintah ini mencetak tabel status pemasangan per harness dan keluar dengan kode bukan-nol hanya ketika sebuah pemeriksaan gagal, misalnya harness yang terpasang tetapi tidak lolos verifikasi, perintah hook yang tidak dapat dijalankan, atau profil yang ada tetapi tidak tervalidasi. Harness yang belum terpasang tetap dicantumkan tetapi tidak menggagalkan `doctor`.
-
-## Lihat harness yang terpasang
+## Periksa apa yang terpasang
 
 ```bash
 apothem harnesses list
+apothem verify --harness claude-code
+apothem verify --harness all --project /path/to/project
+apothem doctor
 ```
 
-Gunakan `apothem harnesses show <name>` untuk detail per-adaptor (nama, status
-terpasang, dan jalur keluaran).
+- `harnesses list` menampilkan setiap harness dan apakah ia terpasang.
+- `verify` memeriksa satu harness, atau `all`. Dengan `all`, harness yang tidak
+  terpasang dihitung sebagai kegagalan, kecuali `exclude_harnesses` pada profil
+  mencantumkannya.
+- `doctor` memeriksa yang terpasang: profil, tiap harness, dan perintah
+  hook-nya. Ia keluar dengan kode bukan nol hanya bila salah satunya gagal, dan memeriksa
+  harness cakupan proyek hanya dengan `--project`.

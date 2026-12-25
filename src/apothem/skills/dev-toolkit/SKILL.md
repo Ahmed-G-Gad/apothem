@@ -1,121 +1,158 @@
 ---
 name: "dev-toolkit"
-version: "0.1.0"
-updated: "2026-11-28"
-description: "Runs engineering loops: reproduce-first debugging, red-green TDD, vertical slices, issue breakdown. Use for 'diagnose a bug', 'do TDD' or 'turn this into issues'."
+version: "0.2.0"
+updated: "2026-12-25"
+description: "Runs build loops: reproduce-first debugging, check-first changes, slices into issues, spec interviews. Use for 'debug this' or 'finish this spec'."
 archetype: "engineering-template"
 userInvocable: true
-argument-hint: "[task or defect] [--mode diagnose|tdd|slice|decompose]"
+argument-hint: "[task or defect] [--mode diagnose|check|slice|decompose|interview|mockup|skills-first|restart|goal]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, TodoWrite, TaskCreate, TaskGet, TaskList, TaskUpdate"
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Purpose
 
-Apply a disciplined software-engineering loop to a task or defect instead of an ad-hoc fix. The skill sequences four core loops into one composable, gated procedure:
+Apply a disciplined build loop to a task or defect instead of an ad-hoc fix. The deliverable can be anything the project produces: code, a document, a study, a design, or a plan. The loops are named and sequenced so the intent of each step is visible, and each one is gated: a step does not advance until its gate holds.
 
-- **structured debugging** — reproduce → minimize → hypothesize → instrument → fix root cause;
-- **test-first development** — red → green → refactor (red observed, never assumed);
-- **vertical-slice decomposition** — break work into independently-shippable, independently-testable units;
-- **requirement-to-issue breakdown** — turn a goal into a testable requirement set, then tracked issues + an ADR.
-
-Its value is **expressiveness**: the loops are *named and sequenced* so the engineering intent is legible, rather than scattered across unrelated one-off commands.
+- **Diagnose:** reproduce, minimize, hypothesize, instrument, fix the root cause.
+- **Check-first:** write the check, watch it fail, make it pass, then tidy.
+- **Slice and decompose:** split work into independently shippable, independently checkable units, then into tracked issues.
+- **Goal:** carry a written spec to a finish where every item has evidence.
+- **Interview, mockup, skills-first, restart:** the practices around the build itself: an adaptive spec from questions, a visual choice before a front end is built, repeatable procedures saved as skills, and a clean restart when work has drifted.
 
 ## Detection Signal
 
-The operator asks to diagnose / debug systematically, write a failing test first (TDD), break work into vertical slices, turn a goal into a PRD / issues, or decompose a non-trivial task. A request that one direct edit resolves is below this skill's threshold.
+The user asks to diagnose or debug something systematically, write the check first, break work into vertical slices, turn a goal into requirements or issues, be interviewed for a spec, compare mockups before building, turn a repeated procedure into a skill, start a drifted piece of work over, or keep going until every item of a spec file is done ("prime a goal from this spec"). A request that one direct edit resolves is below this skill's threshold.
 
 ## Non-Goals
 
-Each boundary routes the out-of-scope work to its canonical owner — encoding the EF-2 single-source-of-truth principle. The source toolkits this skill is reauthored from bundled orchestration, diagramming, and guarding together; apothem keeps each capability with its owner and cross-references rather than duplicating.
+- **Not an agent orchestrator.** Parallel agents and isolated worktrees follow `rules/agent-orchestration.md`. Prefer separate threads, each with its own task, over many agents working on one task.
+- **Not a diagram tool.** Diagrams go to `skills/diagram-authoring/SKILL.md`.
+- **Not a guarded-edit tool.** Minimal-diff editing and the post-edit review go to `skills/surgical-guard/SKILL.md`; this skill produces the change, that skill guards how it lands.
+- **Not a planner.** `interview` hands its spec to `/plan-spec` and edits no plan files.
+- **Not a replacement for the project's tools.** It drives the project's own test runner, linter, type checker, and build, found per `rules/host-discovery.md`; it ships none of its own.
+- **When not to use.** Work on one tracked issue belongs to issue-lifecycle; the harness's own built-in troubleshooting of a session is not this skill's debugging loop. Where an installed skill, plugin or agent already does step-by-step debugging, `diagnose` hands over to it (below).
 
-- **Not a multi-agent orchestrator.** Parallel agent dispatch, background-agent management, and git-worktree isolation route to `/workflow` (the orchestration owner) — this skill applies the engineering loops, it does not orchestrate agents.
-- **Not a diagram tool.** Technical diagrams (architecture, sequence, data-flow) route to `diagram-authoring` — this skill references a diagram, it does not render one.
-- **Not a guard / surgical-edit tool.** Minimal-diff editing discipline and post-edit quality guarding route to `surgical-guard` — this skill produces the change, that skill guards how it lands.
-- **Not a host-tool replacement.** It drives the host's discovered test runner / linter / type-checker; it ships none of its own. The toolchain is discovered, not assumed.
-- **When not to use.** Work on one tracked issue belongs to issue-lifecycle.
+## Before Any Mode
 
-## Conformity Posture
-
-- **Discover-don't-assume preamble (M1).** Discover the host's test runner, linter, type-checker, and issue / ADR conventions per `rules/host-discovery.md`; the loops drive the host's ratified tools, not assumed ones. Record discoveries with provenance.
-- **Search-before-implement (CM-4).** Before authoring a fix or a slice, search the codebase for the reusable component — the engineering loops begin from the host's actual state.
+- **Discover, don't assume.** Find the project's test runner, linter, type checker, build, issue tracker, and decision-record conventions per `rules/host-discovery.md`, and record where each was found.
+- **Search before building.** Search the project for an existing component that already does the job, per `rules/operational-mandates.md` "Search Before Implement".
 
 ## Procedure
 
-The skill selects the loop by `--mode` (or by the request when `--mode` is unset); the loops compose. Every loop is **gated** — a step does not advance until its gate is satisfied.
+The mode comes from `--mode`, else from the request. Modes compose: `interview` often feeds `slice`, and `diagnose` ends in a `check`.
 
-### Mode: diagnose — Structured Debugging
+### Mode: diagnose (structured debugging)
 
 `reproduce → minimize → hypothesize → instrument → fix → verify`
 
-Reproduce the defect (a failing observation) → minimize to the smallest reproducing case → hypothesize the root cause → instrument to confirm or refute the hypothesis → fix the **root cause** (not the symptom, per CM-8) → verify the reproduction now passes. **Gates:** no fix before a confirmed hypothesis; no "done" before the minimized reproduction passes.
+Applies to any defect: a failing test, a failed experiment, a broken argument in a proof, a wrong figure, or a document that contradicts itself. Reproduce the defect as an observed failure, minimize it to the smallest case that still fails, state a hypothesis about the root cause, instrument to confirm or refute it (when the work passes through several parts, record what enters and leaves each one to find the part that breaks it; when a similar case works, list every difference from it), fix the root cause rather than the symptom per `rules/operational-mandates.md` "Bottleneck-First Focus", and verify that the minimized case now passes, and fails again with the fix taken out. **Hand over first.** Check what the session offers: when an installed skill, plugin or agent is made for step-by-step debugging, name it, give it the defect, and keep only what it does not do here: the trace reading below, the dependents sweep and the lasting check. With none, run every step in this mode.
 
-### Mode: tdd — Red-Green-Refactor
+**Start from the trace.** When the failure happened inside a plan, goal, research or audit run, read its trace first: `python -m apothem.lib.tracing summarize --run-id <id>`, or the file `<project-root>/.apothem/traces/<id>.jsonl` itself where there is no shell. Begin at the first `failed` or `blocked` step it names, not at the last error seen. When the same step fails in more than one run, propose an eval case for it with `skills/eval-harness/SKILL.md`, so the failure is caught next time. **Gates:** no fix before a confirmed hypothesis; no "done" before the minimized case passes. Watch for logical and operational errors along the way: a step that cannot produce the stated result is a finding even when nothing crashes.
 
-`red → green → refactor`
+### Mode: check (check-first)
 
-Write a behavioral test that **fails first** (red — observed failing, never assumed) → implement the minimum to pass (green) → refactor with the test as the safety net (refactor). **Gate:** the red observation — a green claimed without a prior observed red is non-conformant.
+`check → observe it fail → make it pass → tidy`
 
-### Mode: slice — Vertical-Slice Decomposition
+Write the check before the change: a test for code, a stated acceptance criterion for a document ("every claim has a source"), a validation for data, or a review question for a design. Run it and observe it fail for the expected reason. Make the smallest change that passes it, then tidy with the check as the safety net. **Gate:** a pass claimed without a prior observed failure is non-conformant. Check files stay read-only to the change that is being checked; detail is in `skills/test-authoring/SKILL.md`.
 
-Break the work into independently-shippable, independently-testable vertical slices — each delivers observable value end-to-end and carries its own acceptance criteria + test. **Gate:** surface the slice boundaries for approval where they are non-obvious.
+### Mode: slice (vertical slices)
 
-### Mode: decompose — Requirement-to-Issue Breakdown
+Break the work into independently shippable, independently checkable slices. Each one delivers observable value end to end and carries its own acceptance criteria and check. **Gate:** non-obvious slice boundaries are put to the user before work starts.
 
-Turn the goal into a structured requirement set (each requirement testable) → then into tracked issues at the host's discovered issue surface → recording an ADR where the decomposition embeds a durable design decision. Domain vocabulary is captured once (a shared context document) so the requirements read coherently. **Gate:** no requirement without a testable acceptance criterion.
+### Mode: decompose (requirements to issues)
+
+Turn the goal into a requirement set, each requirement checkable, then into tracked issues at the project's own tracker, with a decision record where the breakdown embeds a lasting design choice. Capture the domain vocabulary once, in a shared context document, so the requirements read consistently. **Gate:** no requirement without a checkable acceptance criterion.
+
+### Mode: interview (spec by questions)
+
+1. Ask the user one question at a time through the structured-inquiry channel per `rules/interactive-questions.md`, each with a recommended answer, until the goal, the users, the constraints, and the acceptance criteria are clear.
+2. **Fit the spec to the task.** A small change gets a few lines of goal and acceptance criteria; a complex project gets a full spec with scope, non-goals, risks, and open questions. Stop asking when further answers would not change the work.
+3. **Existing work without a spec.** When the task changes existing code or material that has no spec, first distil one from what exists: read the code or material and its decision records, write down what it does and the standards it follows, confirm that with the user, and only then plan the change against that spec. For a large or outdated system, split it into isolated components and do this one component at a time. Keep the ideas and the behavior people rely on, and leave the accumulated workarounds and debt out of the distilled spec. Add the new requirements and the standards the new version follows, then design and build from that spec.
+4. **Offer mockups early.** When a complex project has a user interface, offer `mockup` mode before the spec is frozen.
+5. Hand the finished spec to `/plan-spec`. This mode writes no plan files itself.
+
+### Mode: mockup
+
+Route to `skills/ui-design/SKILL.md` with `--mockup`: several clickable mockups, the user picks one, and the chosen one becomes the front-end part of the spec.
+
+### Mode: skills-first
+
+For a procedure the user expects to repeat:
+
+1. Define a pass/fail metric for the procedure's result before running it.
+2. Gather teaching resources, as you would for a new colleague: the user's examples and past work, the field's published guides, reference documents, worked examples, videos or recordings with transcripts. Read them before the first run, cite each one the procedure relies on, and keep the list beside the skill so a later rerun learns from the same material.
+3. Run the procedure and score it. When it fails, find which resource or step was missing, add it, and run again.
+4. When it passes, save it as a skill in the project's own skills location, found per `rules/host-discovery.md`, and rerun it from the saved skill to confirm it still passes. With the `orchestration.auto_skill_building` setting (default `false`) on, a procedure that has passed its metric is saved without asking; with it off, the skill asks first. Where the harness saves skills by itself, let it, and check the saved skill instead of writing a second one.
+5. Score later changes to the saved skill with `skills/eval-harness/SKILL.md` in its `skill` mode.
+
+### Mode: restart
+
+When work has drifted from its spec, or repeated fixes keep breaking something else, stop. Record what was learned (what failed, what held, which assumption was wrong) in a short note beside the work, set the drifted work aside where it can be recovered (a branch or a copy, never a deletion), and start again from the spec plus that note. **Gate:** the user confirms the restart.
+
+### Mode: goal
+
+Carry a spec file, or mission text, to a finish where every item is done or marked blocked with evidence. Read `references/goal-workflow.md` and follow it. The `/goal` command runs the same workflow; where a tool uses that name for itself, this mode is how the workflow is reached. **Gate:** it runs only when the user asked for it; a long run is never started on a guess.
+
+### Spec chains
+
+When the work runs as a chain of steps (spec, design, plan, build, verify), each step starts from the files the previous step wrote (`rules/stage-files.md`; `/plan` runs this chain for a whole project), in a fresh context (a new session or a separate agent with only those files), never from the memory of an earlier step's conversation. Each step writes its output to a file before the next starts.
 
 ### Self-Check (every mode)
 
-Run the host's discovered quality gates (lint / type-check / test) and the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against every emitted artifact. Emit the change / decomposition plus the single recommended next move.
+A run of three or more steps appends one trace record per step as `rules/goal-plan-action.md` §3 describes, with the run id `<YYYY-MM-DD>-<slug>` (`goal-<slug>` in `goal` mode).
+
+Run the project's own quality checks (lint, type check, tests, build, or the document's own checks) and the pre-emission gate per `rules/pre-emission-gate.md` against every output. Then run the built thing for real, the way its user meets it: launch the app or command, open the page in a browser or the app in a desktop session where the harness can drive one, or read the document as its reader would, and record what happened. Then sweep the dependents of whatever changed and update them in the same change.
 
 ## Arguments
 
-- `[task or defect]` — the task to engineer or the defect to diagnose, in natural language.
-- `--mode diagnose|tdd|slice|decompose` — the engineering loop (default: selected by the request).
+- `[task or defect]` — the task to build or the defect to diagnose, in plain words.
+- `--mode diagnose|check|slice|decompose|interview|mockup|skills-first|restart|goal` — the loop (default: chosen from the request).
 
 ## Return Contract
 
-The mode's deliverable, plus the host-gate results, the fifteen-bar attestation, and a single `## Recommended Next Step`:
+The mode's deliverable, plus the project-check results, the pre-emission gate result, and a single `## Recommended Next Step`:
 
 | `--mode` | Deliverable |
 |----------|-------------|
-| `diagnose` | the root-cause fix + the passing-reproduction verification |
-| `tdd` | the red→green→refactor change (with the observed-red evidence) |
-| `slice` | the slice set, each with acceptance criteria + a test |
-| `decompose` | the requirement set + tracked issues + the ADR |
+| `diagnose` | the root-cause fix and the passing minimized case |
+| `check` | the change, with the observed failing run before it and the passing run after |
+| `slice` | the slice set, each with acceptance criteria and a check |
+| `decompose` | the requirement set, the tracked issues, and the decision record |
+| `interview` | the spec, sized to the task, ready for `/plan-spec` |
+| `mockup` | the chosen mockup and its place in the spec |
+| `skills-first` | the metric, the scored runs, and the saved skill's path |
+| `restart` | the lessons note, where the old work was kept, and the restart point |
+| `goal` | the PASS/BLOCKED table with evidence per item, and the updated open items |
 
-Deterministic per `rules/determinism.md` — the same task + host state yields the same loop output.
+The same task and project state yield the same loop output per `rules/dynamism.md`.
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
-
 ### Refusal & Escalation
 
-REFUSE any request beyond the engineering loops — name what was refused, name the boundary crossed, surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md`. REFUSE a "fix" that addresses a symptom when the structured-debugging loop has not isolated the root cause — surface the unfinished diagnosis instead. REFUSE marking a TDD cycle green when the test was not first observed failing (red).
+REFUSE work beyond the build loops: name what was refused and the boundary crossed, and offer a way forward through the structured-inquiry channel per `rules/interactive-questions.md`. REFUSE a "fix" for a symptom when the debugging loop has not isolated the root cause; report the unfinished diagnosis instead. REFUSE to call a check passing when it was not first observed failing. REFUSE to delete drifted work in `restart`.
 
 ### Output Surface
 
-Code changes, tests, and decomposition artifacts land at their domain-natural host locations per `rules/host-discovery.md`. Per CM-7, every artifact carries natural domain language — zero engineering-process-internal scaffolding. NEVER write a plan artifact outside the active suite.
+Changes, checks, specs, and issue drafts land where the project keeps such work, found per `rules/host-discovery.md`, in the project's own domain language per `rules/operational-mandates.md` "Coherent Product". Planning notes stay under `<project-root>/.apothem/plans/`.
 
-### File-Authoring Contract
+### New Files
 
-Every NEW code / test file follows the project's own header and license convention, found per `rules/host-discovery.md`, or carries no header when the project has none. In a user project the skill MUST NOT stamp the Apothem SPDX header or run Apothem scripts; inside the Apothem repository, a new file gets the canonical header through `scripts/inject-header.py`. Edits preserve any existing header. Code honors the host's per-language code-craft conventions (discovered).
+A new file follows the project's own conventions, found per `rules/host-discovery.md`; the skill runs the project's own tools, never Apothem's.
 
 ### Structured Inquiry on Ambiguity
 
-When the task's acceptance criteria, the slice boundaries, the reproduction steps, or the requirement scope are ambiguous, route the resolution through the structured-inquiry channel with the three-segment option annotation per `rules/interactive-questions.md` §3. NEVER fabricate a reproduction, a requirement, or a test expectation.
+Unclear acceptance criteria, slice boundaries, reproduction steps, requirement scope, or a restart decision go to the structured-inquiry channel with a rationale, a recommendation, and a default pointer per `rules/interactive-questions.md`. NEVER invent a reproduction, a requirement, or an expected result.
 
 ## Recommended Next Step
 
-**Invoke the `dev-toolkit` skill via the Skill tool** with `<task> --mode <diagnose|tdd|slice|decompose>` — run the selected loop to its gate, then route any surfaced orchestration to `/workflow`, any diagram to the `diagram-authoring` skill, and the change's landing discipline to the `surgical-guard` skill. Re-run in `decompose` mode first when the task is large enough to need slicing before implementation.
+**Run the chosen mode to its gate**, starting with `interview` when the task has no spec yet; then hand diagrams to `diagram-authoring` and the landing of the change to `surgical-guard`.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
-- **Drives →** ● Every disciplined engineering loop applied to a host task or defect. ● The host's discovered quality gates at the Self-Check step. ◐ Cross-references to `/workflow`, `diagram-authoring`, `surgical-guard` for the out-of-scope overlaps (EF-2 boundary).
-- **Satisfies →** ● `skills/README.md` registry row "dev-toolkit" (skills/ class). ● The elevation dimension **expressiveness** (named, sequenced, composable engineering loops vs. a loose bag of commands). ● `rules/operational-mandates.md` (CM-4 search-before-implement; CM-8 root-cause-not-symptom).
-- **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` class). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication). ● `rules/own-voice-reimplementation.md` (zero-verbatim; `reference-token-grep` = 0). ● `rules/agnostic-posture.md` (17-harness agnostic floor).
-- **Gated by ←** ● The host's discovered test runner / linter / type-checker (the gap is surfaced where absent). ● The per-mode gates (no fix before confirmed hypothesis; no green before red). ● The host's structured-inquiry + Edit + Write + Bash tool surface.
-- **Cross-bound with ↔** ↔ `skills/workflow/SKILL.md` (orchestration owner — overlaps route there). ↔ `skills/diagram-authoring/SKILL.md` (diagram owner). ↔ `skills/surgical-guard/SKILL.md` (minimal-diff + guard owner; this skill produces the change, that skill guards how it lands). ↔ `rules/own-voice-reimplementation.md` + `rules/agnostic-posture.md` (own-voice + agnostic floors). ↔ `skills/document-authoring/SKILL.md` (sibling own-voice authoring skill).
+- **Drives →** ● Every build loop applied to a task or defect. ● The project's own checks at the Self-Check step. ◐ Specs handed to `/plan-spec`; mockups handed to `ui-design`; saved skills scored by `eval-harness`.
+- **Satisfies →** ● `skills/README.md` registry row "dev-toolkit" (skills/ class). ● `rules/operational-mandates.md` ("Search Before Implement"; "Bottleneck-First Focus", root cause over symptom).
+- **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` class). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over invention). ● `rules/agnostic-posture.md` (no harness-specific defaults).
+- **Gated by ←** ● The project's discovered checks (a missing one is reported). ● The per-mode gates (no fix before a confirmed hypothesis; no pass before an observed failure; no restart without the user's yes). ● The host's inquiry, edit, and shell tools.
+- **Cross-bound with ↔** ↔ `rules/agent-orchestration.md` (parallel agents). ↔ `skills/diagram-authoring/SKILL.md` (diagrams). ↔ `skills/surgical-guard/SKILL.md` (this skill produces the change, that skill guards how it lands). ↔ `skills/ui-design/SKILL.md` (mockups). ↔ `skills/eval-harness/SKILL.md` (scoring saved skills). ↔ `skills/test-authoring/SKILL.md` (check-first detail). ↔ `skills/issue-lifecycle/SKILL.md` (one tracked issue end to end). ↔ `references/goal-workflow.md` and `commands/goal.md` (`goal` mode). ↔ `rules/goal-plan-action.md` (the trace `diagnose` reads).

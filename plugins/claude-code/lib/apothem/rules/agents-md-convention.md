@@ -5,8 +5,6 @@ pathFilter: "**/AGENTS.md, **/README.md"
 alwaysApply: false
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: Root-Only AGENTS.md Convention — One Canon, Folder READMEs, Canon-Coherent
 
 ## What this rule enforces
@@ -30,7 +28,7 @@ Applies whenever a meaningful folder is created, its load-bearing artifacts or l
 
 A folder is **meaningful** when it is navigable (a contributor or agent reasons about it as a unit) and load-bearing. Under the root-only convention this is the **navigable-folder set the README convention applies to** — each meaningful folder carries a `README.md` serving both readers. It is no longer an `AGENTS.md`-coverage requirement; the matcher retains the enumeration as its source-of-truth for the freshness check's folder-ownership map. The set is the union of two reproducible rules minus a fixed exclusion list:
 
-- **(A) Companion-anchored.** Any folder that directly carries a contributor `README.md`. Excluded: test-fixture leaf directories whose README is itself the subject of a presence check (the `tests/conformity/<matcher>/{pass,fail}` fixture trees, the inject-header fixture trees) and single-artifact example scaffolds (`examples/minimal-*`) — their README documents a fixture, not a navigable subsystem.
+- **(A) Companion-anchored.** Any folder that directly carries a contributor `README.md`. Excluded: test-fixture leaf directories whose README is itself the subject of a presence check (the `tests/conformity/<matcher>/{pass,fail}` fixture trees) and single-artifact example scaffolds (`examples/minimal-*`) — their README documents a fixture, not a navigable subsystem.
 - **(B) Source-package.** Any `src/apothem` folder that directly contains a Python source file but carries no `README.md` — the harness adapter packages, the shared adapter helpers, the hook library. An agent operating inside one of these packages needs the same orientation a README-bearing folder provides.
 
 Constant exclusions across both rules: vendored trees (`_vendor/`), generated trees (`dist/`, `site/dist/`), git/cache/ephemera directories, the plan-suite scratch (`.apothem/`, `.plans/`, `.audit/`), and rendered harness-output template leaves (`src/apothem/harnesses/*/templates/`). Including any would pollute fixtures or describe machinery no contributor navigates by hand.
@@ -53,7 +51,7 @@ The agent-facing section is **stable operating contract**, not volatile inventor
 
 ### 3. The Optional Standalone Companion File Shape
 
-A per-folder `AGENTS.md` is **optional**. Where a folder genuinely needs a standalone agent companion beyond the agent-facing section of its README, the companion follows the root canon's file shape: a YAML frontmatter block (`name`, `version`, `updated`, `description`, `scope: folder`, `portability: repo-local`), then the canonical single-line SPDX license header, then the body authored against `templates/agents-md-template.md`. Any such companion is **agnostic**: it privileges no single harness, model, or tool, and pre-sets no model or effort preference. A folder describing a specific harness adapter names that harness by its catalog slug (one entry among the registered set), never by a privileging brand phrase. The same shape and agnostic discipline apply to the agent-facing section of a folder's README.
+A per-folder `AGENTS.md` is **optional**. Where a folder genuinely needs a standalone agent companion beyond the agent-facing section of its README, the companion follows the root canon's file shape: a YAML frontmatter block (`name`, `version`, `updated`, `description`, `scope: folder`, `portability: repo-local`), then the body authored against `templates/agents-md-template.md`. Any such companion is **agnostic**: it privileges no single harness, model, or tool, and pre-sets no model or effort preference. A folder describing a specific harness adapter names that harness by its catalog slug (one entry among the registered set), never by a privileging brand phrase. The same shape and agnostic discipline apply to the agent-facing section of a folder's README.
 
 ### 4. The Living-Document Rule
 
@@ -63,7 +61,7 @@ The defect is detected mechanically. `agents_md_coverage_grep.py` reads git comm
 
 ### 5. The Canon-Sync Rule
 
-The root `AGENTS.md` is the AI-surface **canon**. Every folder README's agent-facing guidance — and any present standalone per-folder `AGENTS.md` — **extends** the canon folder-by-folder and **contradicts no shared claim** the canon makes. The shared claims to stay coherent with: plans locality, authorship headers, ambiguity handling, naming, release freshness, human-only authorship, and public-surface plain-language. A folder MAY add folder-specific operating guidance the canon does not carry; it MUST NOT state a folder-specific rule that conflicts with a canon shared claim. When a folder's reality and the canon diverge, the divergence is a **canon-sync defect**: reconcile the folder guidance to the canon, or — if the folder genuinely needs an exception — route the exception through the canon, never silently in the per-folder file.
+The root `AGENTS.md` is the AI-surface **canon**. Every folder README's agent-facing guidance — and any present standalone per-folder `AGENTS.md` — **extends** the canon folder-by-folder and **contradicts no shared claim** the canon makes. The shared claims to stay coherent with: plans locality, ambiguity handling, naming, release freshness, human-only authorship, and public-surface plain-language. A folder MAY add folder-specific operating guidance the canon does not carry; it MUST NOT state a folder-specific rule that conflicts with a canon shared claim. When a folder's reality and the canon diverge, the divergence is a **canon-sync defect**: reconcile the folder guidance to the canon, or — if the folder genuinely needs an exception — route the exception through the canon, never silently in the per-folder file.
 
 ## Disclosure surface
 
@@ -77,7 +75,7 @@ Every folder-guidance emission, refresh, or reconciliation is recorded in the di
 
 A meaningful folder with no `README.md` (the navigable-folder reader has no guide). A folder README that omits agent-facing operating guidance, leaving an agent without the folder's invariants and safe-operation steps. A folder README — or a present standalone `AGENTS.md` — carrying a volatile inventory count that has gone stale. A folder whose artifacts changed in a commit that did not touch its operating-contract surface (the README, or a present companion). Folder guidance that contradicts a root-canon shared claim (e.g., asserts a plans location other than `<project-root>/.apothem/plans/`). Folder guidance that privileges one harness by a brand phrase or pre-sets a model / effort preference. A materialized harness-output `AGENTS.md` under `harnesses/*/templates/` mistaken for a companion and held to the folder-guidance obligation.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Every meaningful folder's `README.md` agent-facing guidance and any rare present standalone `AGENTS.md`. The present-companion freshness matcher at `conformity/agents_md_coverage_grep.py`. The optional template at `templates/agents-md-template.md`. The CI coverage gate that runs the matcher on every change.
 - **Driven by ←** The root `AGENTS.md` AI-surface canon (the §5 canon each folder's guidance extends). The own-voice, harness-agnostic baseline established by `agnostic-posture.md` (every surface inherits the agnostic posture).

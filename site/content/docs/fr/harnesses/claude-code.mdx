@@ -1,23 +1,112 @@
 ---
 title: "Claude Code"
-description: "Adaptateur d'environnement Apothem pour Claude Code (GA)."
+description: "Ce qu'Apothem met en place pour Claude Code : le plugin avec ses skills et sous-agents, les règles, hooks, autorisations et barre d'état, où va chaque élément, et ce qui peut mal tourner."
 machineTranslated: true
-sourceHash: "7a39f5ce6112be72"
+sourceHash: "c2f4d073d94430d2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Éditeur :** Anthropic
-- **Nom d'installation :** `claude-code`
-- **Statut :** GA
-- **Configuration native :** `~/.claude/`
+Claude Code d'Anthropic reçoit l'ensemble complet d'Apothem : les skills, sous-agents et
+styles de sortie sous forme de plugin, plus les règles, les hooks, les autorisations et un
+bloc dans votre `CLAUDE.md`. Son adaptateur est en disponibilité générale (GA).
 
-## Installation
+## Installer
 
 ```bash
 apothem install --harness claude-code
 ```
 
-L'adaptateur `claude-code` installe le corpus partagé d'Apothem dans l'arborescence de découverte native de Claude Code. Les agents Markdown, les règles, les skills, les output-styles et les settings sont installés à leurs emplacements natifs ; les prompts de commande sont convertis en skills afin que les flux de travail réutilisables restent visibles via la surface de skills actuelle de Claude Code. Le moteur de rendu de la ligne d'état est copié dans `~/.claude/.apothem/support/statuslines/` mais n'est pas branché : Claude Code lit sa ligne d'état uniquement depuis le réglage `statusLine`, que l'adaptateur n'écrit jamais. Pour l'activer, copiez la valeur `statusLine` de `~/.claude/.apothem/support/statuslines/conformity.json` dans `settings.json` :
+Redémarrez ensuite Claude Code. Il prend en compte le plugin à son démarrage.
+
+### Ce qu'écrit chaque voie d'installation
+
+Vous pouvez aussi installer le plugin publié depuis Claude Code
+([installation du plugin](/docs/install#1-claude-code-plugin)). Il vous apporte moins :
+
+| Élément | Installation par le gestionnaire de plugins | `apothem install` |
+|------|------------------------|-------------------|
+| Skills et commandes | `/apothem:<name>` | Identique |
+| Sous-agents et styles de sortie | `apothem:<name>` | Identique |
+| Hooks | Ceux du plugin, exécutés par sa copie intégrée d'Apothem | Dans `settings.json`, exécutés par le Python trouvé par l'installation |
+| Règles | Dans le plugin, lues à la demande ; aucune ne se charge au lancement | Dans `~/.claude/rules/`, où Claude Code les charge |
+| Bloc `CLAUDE.md`, autorisations, fichiers annexes | Non écrits | Écrits |
+
+**Utilisez l'une des deux.** Avec les deux actives, l'installation affiche un
+avertissement, les deux copies du plugin se chargent et un hook d'Apothem peut s'exécuter
+deux fois. Pour désactiver la version publiée, exécutez
+`claude plugin disable apothem@apothem` ou utilisez `/plugin`.
+
+## Ce qui est écrit
+
+| Sous `~/.claude/` | Ce que c'est |
+| --- | --- |
+| `settings.json` | Les autorisations, les hooks et les entrées du plugin, [fusionnés avec les vôtres](/docs/reference/settings) |
+| `CLAUDE.md` | Un bloc d'Apothem : votre profil et l'emplacement des fichiers annexes. Votre texte autour reste |
+| `rules/` | Les règles |
+| `.apothem/support/` | Les scripts et fichiers qu'utilisent les hooks, les règles et les skills |
+| `.apothem/plugins/claude-code/apothem/` | Le plugin. Sa marketplace locale s'appelle `apothem-local` |
+| `.apothem/contexts/`, `learning/`, `memory/` | Vos données. Les [plans](/docs/reference/plans-discipline) restent dans chaque projet, sous `.apothem/plans/` |
+
+- **Les lignes de co-auteur sont désactivées.** L'installation définit `attribution` pour
+  que Claude Code n'ajoute aucune ligne sur lui-même aux commits et aux pull requests.
+  Une valeur que vous y avez définie, ou dans l'ancien `includeCoAuthoredBy`, reste.
+  Le plugin publié ne peut pas la définir à lui seul ; pour obtenir le même résultat, mettez
+  `"attribution": {"commit": "", "pr": "", "sessionUrl": false}` dans votre propre `settings.json`.
+- **Les hooks lancent Python avec `-E -s`,** si bien que `PYTHONPATH`, les autres variables
+  `PYTHON*` et les site-packages de votre utilisateur ne sont jamais chargés dans un hook.
+- **Vos propres fichiers restent,** y compris `commands/` et `hooks/`. Les skills,
+  sous-agents et styles de sortie qu'une version antérieure avait copiés dans
+  `~/.claude/skills/`, `agents/` et `output-styles/` sont sauvegardés et supprimés là où
+  le relevé d'installation montre qu'Apothem les a écrits. Celui que vous avez modifié
+  reste, avec un avertissement.
+- **D'autres outils lisent ce `CLAUDE.md` :** ils voient donc aussi le bloc. L'installation
+  les nomme, et le [registre](/docs/reference/harness-registry#shared-roots) dit quand
+  chacun le fait.
+- **Les paramètres `workspace` du profil déplacent seulement le dossier du plugin,** pas
+  les trois dossiers de données. Avec `workspace.scope: user-home` et un
+  `CLAUDE_CONFIG_DIR` autre que `~/.claude`, le dossier est
+  `plugins/claude-code-<id>/apothem/` : chaque installation garde donc sa propre copie.
+
+### Comment le plugin est activé
+
+Si la commande `claude` est dans votre `PATH`, l'installation exécute
+`claude plugin marketplace add` et `claude plugin install apothem@apothem-local` à la
+portée utilisateur ([commandes de plugin](https://code.claude.com/docs/en/plugins/cli-reference)).
+Sans elle, ou si l'une échoue, l'installation écrit les entrées `extraKnownMarketplaces`
+et `enabledPlugins` dans `settings.json`, et Claude Code active le plugin à son prochain
+démarrage.
+
+### Un autre dossier de configuration
+
+Définissez `CLAUDE_CONFIG_DIR` et Apothem s'installe là au lieu de `~/.claude/`, comme le
+fait Claude Code. Chaque installation et mise à jour affiche le dossier utilisé. Sur cette
+page, `~/.claude/` désigne le dossier en usage.
+
+- **Définissez-la aux deux endroits :** là où vous exécutez Claude Code et là où vous
+  exécutez Apothem. Apothem ne la lit pas dans le bloc `env` de vos paramètres.
+- **Utilisez un chemin complet.** Un `~` en tête fonctionne. Un chemin relatif dépend du
+  dossier où vous êtes : il donne donc un avertissement. Une installation ou une mise à jour
+  s'arrête si le chemin est votre dossier personnel, un dossier au-dessus ou un lecteur
+  entier ; `verify` et `uninstall` y fonctionnent encore. Un chemin situé dans votre dossier
+  personnel qu'un lien fait sortir de celui-ci arrête l'installation, la désinstallation et
+  le retour en arrière. Pour utiliser un dossier hors de votre dossier personnel, donnez son
+  propre chemin.
+- **Une installation dans l'ancien dossier reste,** et une remarque la nomme. Pour la
+  mettre à jour ou la supprimer, exécutez la commande avec la variable non définie ou
+  réglée sur ce dossier.
+- **Votre texte dans `~/.claude/` peut cesser d'être chargé**
+  ([mémoire](https://code.claude.com/docs/en/memory)). Pour garder votre `CLAUDE.md`,
+  ajoutez la ligne `@~/.claude/CLAUDE.md` au nouveau, en dehors du bloc d'Apothem. Si
+  `~/.claude/` contient aussi une installation d'Apothem, désinstallez-la d'abord, sinon les
+  deux blocs se chargent. Copiez vos propres règles dans le nouveau `rules/`. Ne faites pas
+  de ce dossier un lien : une installation s'arrête à un lien situé sur un chemin qu'elle
+  écrit.
+
+## Activer la barre d'état
+
+Claude Code ne prend sa barre d'état que dans le paramètre `statusLine`, qu'Apothem n'écrit
+jamais. Copiez la valeur de
+`~/.claude/.apothem/support/statuslines/conformity.json` dans `settings.json`. Vos chemins
+y sont déjà renseignés :
 
 ```json
 "statusLine": {
@@ -26,373 +115,177 @@ L'adaptateur `claude-code` installe le corpus partagé d'Apothem dans l'arboresc
 }
 ```
 
-Le fichier copié nomme déjà votre interpréteur et votre dossier personnel. Sa commande lance Python avec `-E -s`, comme les hooks, et nomme l'interpréteur sans guillemets ; quand le chemin de l'interpréteur contient une espace, l'installation y écrit sa forme courte Windows 8.3 si le volume en possède une. Les entrées de hook de `settings.json` gardent le chemin complet. Aucune installation ni mise à jour ne modifie `statusLine` ; si vous avez copié la commande d'un extrait antérieur, sans `-E -s`, ajoutez vous-même `-E -s` après l'interpréteur. Les versions antérieures copiaient le moteur de rendu dans `~/.claude/statuslines/` : une mise à jour supprime ces copies quand elles sont inchangées et que votre `statusLine` ne les exécute plus, et nomme sinon chacune de celles qu'elle garde ; pointez donc votre `statusLine` vers le nouveau chemin. Pour cela, la mise à jour ne lit que `~/.claude/settings.json` : si un fichier de paramètres de projet, local ou géré exécute l'ancien moteur de rendu, pointez aussi cette commande vers le nouveau chemin. La mise à jour le signale quand elle supprime le moteur de rendu.
+- La [pause d'utilisation](/docs/reference/hooks#usage-pause) a besoin de cette barre d'état.
+- Le chemin de Python n'est pas entre guillemets. Si le vôtre contient une espace,
+  l'installation écrit sa forme courte Windows quand le lecteur en a une.
+- Si vous avez copié la commande depuis une version antérieure, ajoutez vous-même `-E -s`
+  après l'interpréteur. Aucune mise à jour ne change `statusLine`.
+- Les versions antérieures gardaient le script dans `~/.claude/statuslines/`. Une mise à
+  jour supprime une copie inchangée dès que votre `statusLine` ne l'utilise plus, et nomme
+  chacune de celles qu'elle garde. Elle ne consulte que `~/.claude/settings.json` : changez
+  vous-même le chemin dans tout fichier de paramètres de projet, local ou géré.
 
-**Fichiers écrits :** `settings.json`, le bloc Apothem de `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
-`.apothem/support/statuslines/`, `output-styles/` et la sous-arborescence de support `.apothem/support/`
-(`.apothem/support/hooks/`, `.apothem/support/conformity/`,
-`.apothem/support/schemas/`, `.apothem/support/templates/`) sous `~/.claude/`.
-L'installation crée aussi le dossier de données d'Apothem, `~/.claude/.apothem/` par
-défaut, avec `contexts/`, `learning/` et `memory/` à l'intérieur. Les plans ne se trouvent que dans un projet, sous `.apothem/plans/`.
-Les fichiers de commande sont convertis en
-répertoires de skills enfants. Le répartiteur de hooks et le portail de
-conformité s'exécutent depuis leurs copies matérialisées — les entrées de hook
-de `settings.json` invoquent
-`~/.claude/.apothem/support/hooks/dispatch.py` et
-`~/.claude/.apothem/support/conformity/gate.py` par chemin absolu, de sorte
-qu'aucun paquet `apothem` importable n'est nécessaire sur l'hôte. Chaque entrée
-démarre Python avec `-E -s` ; ainsi `PYTHONPATH`, les autres variables `PYTHON*`
-et vos site-packages utilisateur n'atteignent jamais un hook.
+## Règles
 
-`~/.claude/CLAUDE.md` reste détenu par l'opérateur. L'adaptateur y écrit un seul
-bloc Apothem délimité par des sentinelles, qui contient la projection du profil
-(identité, préférences, règles, niveau de sérieux et comportements activés
-explicitement) ainsi qu'une section consacrée aux fichiers de support Apothem,
-et il préserve mot pour mot chaque ligne située hors des sentinelles. La section
-des fichiers de support nomme le répertoire absolu par rapport auquel se résout
-chaque citation de style dépôt dans les règles, skills et agents installés :
-`rules/<name>.md` sous `~/.claude/rules/`, et `templates/...`,
-`schemas/...`, `hooks/...` et `conformity/...` sous
-`~/.claude/.apothem/support/`. Elle renvoie aussi à l'index des règles,
-`~/.claude/rules/apothem-rule-index.md`. Le reste de la surface de gouvernance
-d'Apothem atteint Claude Code via l'arborescence `rules/` propagée et le hook
-SessionStart. OpenCode 1, et OpenCode 2 à partir de la mi-novembre 2026, chargent aussi
-`~/.claude/CLAUDE.md` lorsque leur répertoire de configuration
-(`~/.config/opencode/` par défaut) ne contient aucun `AGENTS.md`, et Devin
-Desktop l'importe par
-défaut ; le bloc ne désigne donc aucun outil unique comme son lecteur.
+Cinq règles se chargent à chaque session : `agnostic-posture`, `authority-inquiry`,
+`session-closure`, `context-management` et `apothem-rule-index`. Chaque autre règle a une
+liste `paths:`, et Claude Code la charge quand il lit ou modifie un fichier qui correspond.
 
-## Correspondance entre le profil et la configuration native
+Certaines règles correspondent rarement ou jamais à un chemin. Elles parviennent à une
+session par l'index, qui nomme chaque règle et dit quand la lire :
 
-À chaque `apothem install` ou `apothem update`, l'adaptateur propage le corpus
-partagé `apothem` dans `~/.claude/` selon le manifeste de propagation.
-L'adaptateur utilise directement les répertoires natifs lorsque c'est possible
-et convertit les prompts de commande en dossiers de skills. Les enfants
-correspondants déjà gérés par Apothem sont sauvegardés avant remplacement ; les
-entrées sans rapport rédigées par l'opérateur sont préservées. `settings.json`
-est fusionné afin que les clés rédigées par l'opérateur restent récupérables.
+- Claude Code ne compare les chemins qu'à l'intérieur du dossier de travail. `auto-memory`
+  ne se charge donc jamais par chemin, et modifier un fichier dans `~/.claude/` depuis un
+  autre projet ne charge pas les règles correspondantes.
+- Les règles sur les fichiers propres à Apothem correspondent à des dossiers comme
+  `skills/` et `commands/`, que la plupart des projets n'ont pas.
+- Après une compaction, une règle ne revient que lorsqu'un fichier correspondant est de
+  nouveau touché : faites-la donc relire si vous comptiez dessus.
 
-L'installation et la mise à jour laissent intacts vos propres fichiers sous `~/.claude/`, y compris
-les commandes slash de `commands/` et les scripts de hook de `hooks/`. Les versions
-antérieures supprimaient au contraire des dossiers entiers à cet endroit à chaque installation et mise à jour
-(`commands/`, `hooks/`, `scripts/`, `templates/` et d'autres), avec les fichiers
-que vous y aviez placés ; le [journal des modifications](/docs/changelog) nomme ces versions. Voir
-[Récupérer les fichiers qu'une version antérieure a
-supprimés](#recovering-files-an-earlier-release-removed).
+**Ne nommez aucune de vos règles `apothem-rule-index.md`.** Une installation la sauvegarde
+et l'écrase.
 
-### Récupérer les fichiers qu'une version antérieure a supprimés [#recovering-files-an-earlier-release-removed]
+**Pour garder une règle active à chaque session,** essayez de l'importer dans `CLAUDE.md`,
+en dehors du bloc d'Apothem, par exemple `@rules/definitiveness.md`. Claude Code documente
+l'import mais pas ce qu'il advient de la liste `paths:` de la règle, et Apothem ne l'a pas
+testé. Vérifiez avec le hook `InstructionsLoaded` que la règle se charge au lancement, et
+une seule fois.
 
-Chaque dossier supprimé a d'abord été copié dans
-`~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`. La version
-actuelle ne supprime jamais un ensemble de sauvegardes qui contient un tel dossier, mais la
-politique de conservation d'une version antérieure a peut-être déjà supprimé des ensembles plus anciens. Pour récupérer :
+Les règles et les skills de commande installés omettent la section finale `## Bindings`,
+destinée aux mainteneurs. Le [contrôle de conformité](/docs/harnesses#conformity-gate)
+l'exige dans le dépôt et accepte une copie installée sans elle.
 
-1. Copiez `~/.apothem/backups/` ailleurs avant d'exécuter de nouveau Apothem.
-2. Copiez à la main les fichiers dont vous avez besoin depuis cette copie vers `~/.claude/`.
-3. Exécutez ensuite `apothem update`.
+## Skills et commandes
 
-`apothem rollback --install-id` annule l'intégralité de l'installation antérieure, y compris
-`settings.json` et `CLAUDE.md` ; ce n'est donc pas le moyen de récupérer ces fichiers.
+Chaque skill et chaque commande s'appelle `/apothem:<name>`. Les deux conteneurs de modèles
+de fichiers, `plan-suite` et `research-suite`, ne figurent pas dans le menu `/`. La page
+[Frontmatter](/docs/reference/frontmatter-schema#what-an-install-renames) énumère les clés
+que l'installation renomme.
 
-Les skills installés, ainsi que les skills fournis dans le plugin Claude Code,
-portent `user-invocable` au lieu du `userInvocable` du corpus source, car Claude
-Code ne lit que la clé avec trait d'union. Les deux conteneurs de templates
-(`plan-suite`, `research-suite`) la définissent à `false`, de sorte qu'ils
-restent hors du menu `/`. Chaque output-style définit
-`keep-coding-instructions: true` ; en sélectionner un conserve donc les
-instructions d'ingénierie logicielle intégrées à Claude Code.
+### Noms que Claude Code utilise déjà
 
-Les deux portent aussi les clés de frontmatter propres à Apothem (`version`,
-`updated`, `archetype`, `portability`) sous une table `metadata:` finale de
-chaînes entre guillemets, dans cet ordre fixe. Claude Code ignore les clés de
-premier niveau inconnues, et le format ouvert des skills range les extras
-propres à un client dans `metadata`. Les fichiers source ne changent pas. Les
-dossiers de skills de niveau utilisateur (`~/.agents/skills/`,
-`~/.codebuddy/skills/`, `~/.kiro/skills/` et `~/.trae/skills/`) utilisent la
-même forme `metadata`, de sorte que les installations qui partagent un dossier
-ne réécrivent jamais les fichiers les unes des autres. Tous les autres
-environnements reçoivent les clés au premier niveau, comme auparavant.
+Claude Code a ses propres `/plan` (mode plan) et `/goal`. Ceux d'Apothem sont
+`/apothem:plan` et `/apothem:goal` : les deux fonctionnent donc et aucun ne remplace
+l'autre. Les étapes de planification portent aussi le préfixe : `/apothem:plan-spec`, et
+non `/plan-spec` comme dans les versions antérieures.
 
-### Règles et ce qui se charge au lancement
-
-Claude Code charge un fichier de règle au lancement, sauf si son frontmatter
-porte une liste `paths:` qui en restreint la portée. Avec `paths:`, il charge la
-règle lorsqu'il lit ou édite un fichier correspondant. Une liste composée
-uniquement de `**` ne restreint rien ; cette règle se charge donc aussi au
-lancement ; aucune règle Apothem n'en utilise. L'installation transforme le
-`pathFilter` de chaque règle en cette liste. Cinq règles n'en portent aucun et se chargent dans chaque session : `agnostic-posture`, `authority-inquiry`,
-`session-closure`, `context-management` et l'index des règles,
-`apothem-rule-index`. Toutes les autres règles sont installées sous
-`~/.claude/rules/` avec `paths:` et se chargent lorsqu'un fichier correspondant
-est touché.
-
-Claude Code compare ces globs, avec la sémantique de `.gitignore`, au chemin du
-fichier relatif au répertoire de travail, et jamais à un fichier situé hors de
-celui-ci. Le répertoire de mémoire automatique se trouve sous
-`~/.claude/projects/` ; `auto-memory` et `auto-memory-topic-files` ne se
-chargent donc jamais sur une correspondance de chemin. Éditer
-`~/.claude/CLAUDE.md` ou un fichier sous `~/.claude/rules/` depuis un autre
-projet ne charge pas non plus les règles dont la portée vise ces fichiers. Ces
-règles atteignent une session via l'index.
-
-L'index nomme chaque règle et la situation qui l'appelle. Une étape qui cite
-`rules/<name>.md` comme procédure lit d'abord ce fichier. Après une compaction
-du contexte, relisez toute règle que vous appliquiez : Claude Code ne réinjecte
-pas une règle à portée de chemin tant qu'un fichier correspondant n'est pas
-touché à nouveau. Le nom `apothem-rule-index.md` est réservé, car une
-installation sauvegarde puis écrase un fichier de règle portant ce nom.
-
-Les règles qui régissent les propres surfaces d'Apothem ont pour portée
-le Markdown sous `rules/`, `commands/`, `skills/`,
-`agents/`, `hooks/` et `output-styles/`. Un dépôt applicatif contient rarement
-ces fichiers ; dans un tel dépôt, ces règles atteignent donc une session via
-l'index, via un skill, une commande ou un auxiliaire qui les cite, et via les
-hooks, et non via une correspondance de chemin.
-
-Les copies des règles sont écrites sans leur section finale `## Bindings`,
-comme le sont les skills de commande. Cette section contient des références
-réciproques destinées aux mainteneurs et au portail de conformité. Les fichiers
-source la conservent ; les copies d'OpenCode et d'Antigravity l'omettent
-aussi.
-
-Pour garder une règle à portée restreinte active dans chaque session, vous
-pouvez essayer de l'importer depuis du texte situé hors du bloc Apothem dans
-`~/.claude/CLAUDE.md`, par exemple `@rules/definitiveness.md`. La page mémoire
-de Claude Code documente l'import et indique qu'un chemin importé se résout
-par rapport au fichier qui l'importe. Elle ne dit pas comment la liste `paths`
-d'une règle importée est traitée, et Apothem ne l'a pas vérifié. Vérifiez avec
-le hook `InstructionsLoaded` que la règle se charge au lancement et ne se
-charge pas une seconde fois sur une correspondance de chemin.
+Un skill dans `~/.claude/skills/`, lui,
+[remplace un skill intégré de même nom](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name).
+Apothem n'y écrit rien, et une mise à jour supprime les `plan`, `goal` et `code-review`
+inchangés qu'une version antérieure y avait placés.
 
 ### Skills de commande et fichiers de référence
 
-Après une compaction du contexte, Claude Code ne rattache que les 5 000
-premiers jetons de chaque skill invoqué, et il recommande un `SKILL.md`
-d'environ 500 lignes ou moins, avec le détail dans des fichiers voisins. Les
-prompts de commande atteignent 67 Ko ; l'émission pour Claude Code scinde donc
-chacun en un `SKILL.md` allégé plus des fichiers sous `references/` :
+Après une compaction, Claude Code ne ramène que les 5 000 premiers tokens d'un skill
+([skills](https://code.claude.com/docs/en/skills)). Les plus longues commandes d'Apothem
+font environ 70 Ko ; chacune est donc découpée :
 
-- La section `## Bindings` est supprimée. C'est du texte de mainteneur destiné
-  au portail de conformité, et le modèle n'en a jamais besoin.
-- Le Pipeline Contract, les Foundational Stanzas, le Decision Tree, les
-  exemples, les sections de mode et quelques inventaires cités sont déplacés
-  vers des fichiers de référence. Le titre reste, et un pointeur d'une ligne
-  sous celui-ci nomme le fichier et indique quand le lire. Les pointeurs du
-  Pipeline Contract et des Foundational Stanzas listent aussi ce que couvre le
-  fichier.
-- Lorsque `SKILL.md` dépasse encore 15 800 octets, les plus grandes étapes du
-  Workflow sont déplacées vers `references/step-NN-<slug>.md`, la plus grande
-  d'abord, jusqu'à ce qu'il tienne. Le slug est le titre de l'étape sans son
-  préfixe `Step N:` et sans identifiant de mandat ou de discipline final entre
-  parenthèses. Les étapes de moins de 600 octets restent en ligne. Si cela ne
-  suffit pas, les sections Output, Mandates, Critical Rules et Instructions
-  sont déplacées dans cet ordre.
-- Une courte note après le préambule indique au modèle où se trouvent les
-  fichiers (`${CLAUDE_SKILL_DIR}/references/`) et qu'il DOIT relire ceux qui
-  régissent son étape en cours après une compaction.
+- `SKILL.md` contient les étapes principales, 17 000 octets au plus (pour un chemin
+  d'installation de 140 caractères au plus).
+- Des fichiers sous `references/` contiennent le reste : contrats, exemples, modes et les
+  plus grosses étapes d'une longue commande. Une ligne sous chaque titre dit quel fichier
+  lire et quand, et une remarque demande à l'assistant de les relire après une compaction.
 
-Chaque `SKILL.md` émis, y compris la note `## Installed Reference Paths` que
-l'installation ajoute, reste à 17 000 octets ou moins pour une racine
-d'installation de 140 caractères au plus. Le plugin livre les mêmes fichiers
-sans cette note, et ses commandes sont des skills sous `skills/` ; il n'a donc
-pas de dossier `commands/` ; l'invocation `/apothem:<name>` est inchangée. La
-scission est déterministe et réversible : le texte de `SKILL.md` et de ses
-fichiers de référence reconstruit la commande source moins les Bindings. Les
-fichiers source, et la sortie pour tous les autres environnements, sont
-inchangés. D'autres outils lisent aussi les skills depuis `~/.claude/skills/`
-et voient donc les mêmes fichiers ; `apothem install` les nomme.
-
-Pour voir les chiffres de chaque commande, exécutez le script de mesure depuis
-un checkout :
+Rien n'est perdu, sauf la section `## Bindings`. Dans un skill créé à partir d'une
+commande, `apothem install` ajoute aussi une remarque avec les chemins des règles et des
+fichiers annexes. `research-suite` est le seul skill au-dessus de la limite. Pour voir
+toutes les tailles, exécutez ceci dans une copie du dépôt :
 
 ```bash
 python scripts/dev/measure_claude_skills.py          # per-command table
 python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 ```
 
-Il indique les tailles de la source, de `SKILL.md` et des références, la marge
-restante par rapport au budget et une estimation du nombre de jetons, et liste
-les skills natifs à titre de comparaison. `research-suite`, un skill natif dont
-la source n'est pas scindée, est le seul skill au-dessus du plafond.
+## Limites
 
-### Noms que Claude Code utilise déjà [#names-claude-code-already-uses]
+### Quand un garde-fou ne peut pas s'exécuter
 
-Deux commandes Apothem portent le nom d'une commande Claude Code : `/plan`,
-qui dans Claude Code passe en mode plan, et `/code-review`, une skill fournie
-avec Claude Code qui relit le diff en cours ou une pull request. Une skill
-placée dans `~/.claude/skills/` s'exécute à la place d'une skill fournie du
-même nom et, dans une session de terminal locale, à la place d'une commande
-intégrée du même nom ([page des skills](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). Après `apothem install`,
-`/plan` lance donc les commandes de planification d'Apothem, de la
-spécification à la conception, et `/code-review` lance la revue Apothem fichier
-par fichier. Apothem garde ces deux noms à dessein : l'installation de chacun
-des autres outils les utilise, et les guides et les autres commandes y
-renvoient.
+Si un hook ne peut pas démarrer, plante ou dépasse le délai, l'écriture, la modification ou
+la commande shell a lieu sans aucun message. Sinon, un seul chemin Python cassé arrêterait
+tout votre travail. Pour bloquer à la place, ajoutez `"onFailure": "block"` aux entrées
+`PreToolUse` dans `settings.json`, et vérifiez après chaque mise à jour qu'il y est
+toujours. La
+[référence des hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
+nomme la première version de Claude Code qui le lit. Sous Windows sans Git Bash, Claude Code
+peut bloquer même sans ce champ.
 
-Les versions propres à Claude Code restent accessibles :
+### Limites des règles d'autorisation
 
-- Mode plan : appuyez sur Maj+Tab jusqu'à ce que le mode indique plan, ou
-  lancez Claude Code avec `claude --permission-mode plan`
-  ([modes d'autorisation](https://code.claude.com/docs/en/permission-modes)).
-- La revue d'un diff ou d'une pull request : tapez `/review`. C'est un alias de
-  la skill fournie, et un alias lance toujours la skill fournie.
+L'installation refuse `Read` sur les chemins de secrets, `.env*` et
+`~/.ssh/**`. Claude Code [applique ce refus](https://code.claude.com/docs/en/permissions) à
+ses outils de fichiers, à `cat`, `head`, `tail`, `sed` et `tee` dans Bash, et aux
+redirections. Il n'arrête pas `grep -r pattern .` ni un script qui ouvre le fichier
+lui-même. Pour bloquer tous les processus, activez le bac à sable de Claude Code.
 
-Le plugin n'est pas concerné. Ses skills portent le nom du plugin
-(`/apothem:plan`, `/apothem:code-review`), si bien que les deux versions se
-chargent côte à côte.
+### Le `AGENTS.md` d'un projet
 
-## Notes de compatibilité
+Les versions récentes de Claude Code
+[lisent le `AGENTS.md` d'un projet](https://code.claude.com/docs/en/memory#agents-md).
+Par défaut, elles ne le font que si le dossier de travail et les dossiers au-dessus n'ont
+ni `CLAUDE.md`, ni `.claude/CLAUDE.md`, ni `CLAUDE.local.md`. Le `AGENTS.md` d'un
+sous-dossier se charge quand Claude Code y lit un fichier et que ce sous-dossier n'a aucun
+de ces trois fichiers. `~/.claude/CLAUDE.md` ne compte pas.
 
-Les prompts de commande sont convertis en répertoires de skills et les règles
-sont rendues comme décrit ci-dessus ; les skills et les output-styles sont
-copiés tels quels, et les agents sont copiés tels qu'écrits, à ceci près qu'un
-auxiliaire listé par la clé `agent_mcp_servers` du profil reçoit, dans sa ligne
-`tools`, une entrée `mcp__<server>__*` par serveur nommé (voir
-[Serveurs MCP](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)).
-L'installation valide que le profil est bien formé et que toutes les liaisons
-de hook de settings.json peuvent être résolues. L'adaptateur ne rédige aucune
-entrée de serveur MCP : enregistrez les serveurs avec `claude mcp add` (voir
-[Serveurs MCP](/docs/reference/mcp)).
+- **Deux blocs d'Apothem peuvent se charger :** celui de `~/.claude/CLAUDE.md`, et celui
+  qu'une installation de [Kimi Code](/docs/harnesses/kimi-code) écrit dans le `AGENTS.md`
+  du projet.
+- **Pour changer cela,** réglez **Project instructions** dans `/config`. Le réglage
+  s'applique à tous vos projets : `claude-md` ne lit que les fichiers `CLAUDE.md`,
+  `claude-md-and-agents-md` lit les deux types partout.
+- **Certaines sessions ne le lisent jamais :** quand le plugin intégré qui le lit est
+  désactivé, dans certaines premières sessions après une mise à niveau et, dans les
+  premières versions, dans certaines sessions sur Amazon Bedrock ou avec la télémétrie
+  désactivée. La page sur la mémoire donne la liste.
 
-Claude Code lit aussi le `AGENTS.md` d'un projet, à partir de la version que nomme sa
-[page sur la mémoire](https://code.claude.com/docs/en/memory#agents-md).
-Avec le paramètre **Project instructions** par défaut, il ne le fait que lorsqu'aucun
-`CLAUDE.md`, `.claude/CLAUDE.md` ni `CLAUDE.local.md` ne se trouve dans le dossier de travail
-ni dans un dossier situé au-dessus. Il lit les fichiers `AGENTS.md` qui s'y trouvent au démarrage
-d'une session, et le `AGENTS.md` d'un dossier situé sous le dossier de travail lorsque son outil
-Read ouvre un fichier dans ce dossier et que ce dossier ne contient aucun de ces trois fichiers.
-`~/.claude/CLAUDE.md` ne compte pas ; le bloc Apothem qui s'y trouve continue donc de se charger
-à côté d'un `AGENTS.md` de projet. L'installation Kimi Code écrit un bloc Apothem
-dans le `AGENTS.md` du projet ; dans un tel projet, Claude Code charge donc les deux
-blocs. Le [registre des environnements](/docs/reference/harness-registry#shared-roots)
-liste les lecteurs de ce fichier et leurs conditions.
+### MCP, navigateur et bureau
 
-**Project instructions** est un paramètre valable pour tout l'utilisateur, et non par projet : le
-régler sur `claude-md` dans `/config` limite Claude Code à ses fichiers `CLAUDE.md` dans
-chaque projet, et `claude-md-and-agents-md` charge les deux types de fichiers où qu'ils se
-trouvent. Certaines sessions ne lisent aucun `AGENTS.md` quel que soit le paramètre : celles où
-le plugin intégré qui le lit est désactivé, certaines premières sessions après une
-mise à niveau depuis une version incapable de le lire, et, dans les premières versions, certaines sessions sur Amazon Bedrock ou avec
-la télémétrie désactivée. La page sur la mémoire les liste et nomme les versions.
+- **Serveurs MCP :** Apothem n'en ajoute aucun ici. Utilisez `claude mcp add`. Le paramètre
+  `agent_mcp_servers` du profil
+  [donne à un sous-agent l'accès](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)
+  à un serveur que vous avez ajouté.
 
-`~/.claude/agents/` est une racine partagée dont `Claude Code` est
-propriétaire, tout comme `~/.claude/skills/` et `~/.claude/CLAUDE.md` : d'autres
-outils pris en charge les chargent, de sorte que les agents, les skills et le
-bloc Apothem qu'une installation `Claude Code` y écrit apparaissent aussi dans
-ces outils, et l'installation
-affiche une note qui les nomme. Le
-[registre des environnements](/docs/reference/harness-registry) liste les
-lecteurs de chaque racine.
+**Navigateur et bureau :** les deux sont intégrés. Pour le navigateur, démarrez avec `claude --chrome` ou activez-le dans `/chrome`. Pour le bureau, activez le serveur `computer-use` dans `/mcp` (macOS dans le terminal ; macOS et Windows dans l'application de bureau).
 
-Claude Code applique toutes les liaisons de hook de settings.json à chaque démarrage de session. Chaque adaptateur est vérifié par rapport à son propre environnement natif — il n'existe aucun environnement « de référence » privilégié.
+## Vérifier, mettre à jour et désinstaller
 
-### Quand un garde ne peut pas s'exécuter
+[La section commune](/docs/harnesses#check-update-and-uninstall) couvre les trois. Pour
+Claude Code :
 
-Les entrées de hooks d'Apothem laissent le champ `onFailure` de Claude Code non défini : les gardes échouent donc en mode ouvert. Quand un hook ne peut pas démarrer, se termine avec un code inattendu ou dépasse son délai, l'écriture, la modification ou la commande shell se poursuit sans message de garde. Un garde qui bloquerait sur sa propre défaillance arrêterait chaque écriture, modification et commande shell dans chaque session après un déplacement de Python, une installation cassée ou une vérification expirée sur une machine lente, jusqu'à la réparation de l'installation. La plupart des gardes répondent via un répartiteur qui renvoie un verdict même quand une vérification échoue : ils ne bloquent donc que sur une décision qu'ils ont prise. Sous Windows sans Git Bash, Claude Code peut bloquer un hook de commande `PreToolUse` en échec même avec le champ non défini ([référence des hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)). Pour bloquer en cas d'échec, ajoutez `"onFailure": "block"` aux entrées de hooks `PreToolUse` de `settings.json` (la référence des hooks indique la première version de Claude Code qui le lit) et vérifiez après chaque mise à jour que le champ est toujours là.
+- **Verify** vérifie aussi que le dossier du plugin est présent et que
+  `~/.claude/settings.json` l'active.
+- **La mise à jour** ne demande aucune étape pour le plugin. Claude Code charge les
+  nouveaux fichiers à son prochain démarrage.
+- **La désinstallation** désactive aussi le plugin, supprime son dossier avec tout ce que
+  vous y avez ajouté ou modifié, et retire `apothem-local`. Si Claude Code les liste encore
+  et qu'aucune commande `claude` n'est disponible, un avertissement vous donne les
+  commandes. `apothem rollback` fait de même quand il ne laisse aucun plugin Apothem
+  activé.
 
-### Limites des règles de permission
+### Récupérer les fichiers supprimés par une version antérieure
 
-Le template de settings refuse `Read(...)` sur les chemins de secrets et de
-cache tels que `.env*` et `~/.ssh/**`. Claude Code applique un refus `Read` à
-ses outils de fichiers, aux commandes de fichiers qu'il reconnaît dans Bash
-(`cat`, `head`, `tail`, `sed`, `tee`) et aux cibles de redirection. Il
-n'applique pas ce refus à une recherche qui lit des fichiers sans les nommer,
-comme `grep -r pattern .`, ni à un script qui ouvre lui-même des fichiers
-([référence des permissions](https://code.claude.com/docs/en/permissions)). Sous
-macOS, Linux et WSL, Claude Code exclut les outils `Glob` et `Grep` de
-l'ensemble d'outils par défaut et effectue ses recherches via Bash ; les entrées
-d'autorisation `Glob` et `Grep` du template ne prennent donc effet que là où ces
-outils sont présents. Pour empêcher tout processus de lire un chemin, activez le
-bac à sable de Claude Code.
+Certaines versions antérieures supprimaient des dossiers entiers de `~/.claude/` à chaque
+installation et mise à jour, comme `commands/`, `hooks/`, `scripts/` et `templates/`, avec
+vos fichiers dedans. Le
+[journal des modifications](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
+nomme les versions concernées. Chaque dossier était d'abord copié dans
+`~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`. Cette version ne supprime
+jamais une telle copie, mais une version antérieure a pu le faire.
 
-Les skills et les définitions d'auxiliaires qui nomment `TodoWrite` nomment
-aussi `TaskCreate`, `TaskGet`, `TaskList` et `TaskUpdate`, car Claude Code
-désactive `TodoWrite` par défaut au profit de ces outils.
+1. Copiez `~/.apothem/backups/` ailleurs avant de relancer Apothem.
+2. Recopiez à la main dans `~/.claude/` les fichiers dont vous avez besoin.
+3. Exécutez `apothem update --harness claude-code`.
 
-## Vérification
+N'utilisez pas `apothem rollback --install-id` pour cela. Il annule toute l'installation
+antérieure, y compris `settings.json` et `CLAUDE.md`.
 
-```bash
-apothem verify --harness claude-code
-```
+## Paramètres
 
-La commande verify confirme que :
-
-1. La configuration native existe au chemin attendu.
-2. Chaque cible gérée existe ; les fichiers gérés ne sont pas vides, et les
-   configurations JSON ou YAML s'analysent correctement. Ajoutez
-   `--profile PATH` pour vérifier en plus que les fichiers installés
-   correspondent à ce profil.
-3. La routine de vérification propre à l'adaptateur signale un succès.
-
-## Mise à jour
-
-```bash
-apothem update --harness claude-code
-```
-
-Redérive la configuration native à partir du profil partagé actuel. Exécutez
-cette commande après la mise à jour du paquet `apothem` installé, afin que la
-surface de conventions propagée (agents, règles, skills, lignes d'état,
-output-styles) reflète la nouvelle version. Dans `CLAUDE.md`, la mise à jour ne
-réécrit que le bloc Apothem situé entre ses sentinelles.
-
-## Désinstallation
-
-```bash
-apothem uninstall --harness claude-code
-```
-
-Supprime le bloc Apothem de `~/.claude/CLAUDE.md` et conserve tout autre texte
-qui s'y trouve. Le fichier n'est supprimé que lorsqu'il n'y reste plus rien
-d'autre. Supprime les entrées que l'adaptateur a ajoutées à
-`~/.claude/settings.json` (vos propres règles de permission, clés et
-gestionnaires de hook restent en place, et le fichier n'est supprimé que
-lorsque Apothem l'a créé et qu'il ne reste plus rien qui vous appartienne).
-Supprime aussi les fichiers Apothem de `~/.claude/agents/`, `~/.claude/rules/`,
-`~/.claude/skills/`, `~/.claude/.apothem/support/statuslines/`, `~/.claude/output-styles/` et
-`~/.claude/.apothem/support/` ; les autres fichiers de ces dossiers restent en
-place. Chaque fichier est sauvegardé sous `~/.apothem/backups/` avant d'être
-modifié ou supprimé.
-Le paquet `apothem` installé et le dépôt source ne sont pas affectés.
-
-## Portail de conformité
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Exécutez-le depuis le dossier de votre projet. Sous Windows, utilisez `python` à
-la place de `python3` et le chemin complet, car Windows PowerShell et cmd ne
-développent pas `~` :
-`$HOME\.apothem\src\apothem\conformity\gate.py` dans PowerShell, ou
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` dans cmd. Ce chemin est
-l'emplacement où l'installateur place le moteur, et `-E -s` tient votre
-`PYTHONPATH` et vos site-packages utilisateur à l'écart du portail ;
-[Portail de conformité](/docs/conformity-gate) explique les deux, ainsi que les
-autres installations.
-
-Exécuté sur le dépôt, le portail exige la section `## Bindings` dans chaque
-règle, commande, auxiliaire et skill. Exécuté sur une arborescence `~/.claude/`
-installée, il accepte une copie de règle ou de skill dépourvue de cette
-section, puisque l'installation l'omet, et vérifie tout de même une section
-présente.
-
-## Dépannage
-
-| Symptôme | Correctif |
-|---------|-----|
-| Fichier de configuration introuvable | Relancez `apothem install --harness claude-code` |
-| Échec de la vérification | Exécutez `apothem update --harness claude-code`, puis vérifiez à nouveau |
-| Contenu de configuration inattendu | Relancez `apothem update` ; le profil partagé `apothem` est la source de vérité, pas `~/.claude/` |
-
-## Paramètres de configuration
-
-| Option | Par défaut | Description |
+| Variable | Valeur par défaut | Ce qu'elle fait |
 |------|---------|-------------|
-| `--dry-run` | `false` | Prévisualise l'installation sans écrire de fichiers. |
+| `CLAUDE_CONFIG_DIR` | `~/.claude` | Le dossier où installer |
+| `APOTHEM_CLAUDE_CLI` | le `claude` du `PATH` | La commande `claude` qui enregistre le plugin. `none`, ou une valeur vide, écrit les entrées des paramètres à la place |
+| `APOTHEM_CLAUDE_CLI_TIMEOUT` | `120` | Nombre de secondes que peut prendre chaque commande `claude plugin`. Tout ce qui n'est pas un nombre entier supérieur à 0 donne la valeur par défaut |
 
-## Voir aussi
-
-- [Tous les environnements](/docs/harnesses) — le catalogue complet des outils pris en charge
-- [Guide d'installation](/docs/install) — installer Apothem dans cet environnement
-- [Référence de `apothem harnesses`](/docs/cli-reference/harnesses) — lister et inspecter les adaptateurs depuis la CLI
+Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),
+[contrôle de conformité](/docs/harnesses#conformity-gate) et
+[problèmes courants](/docs/harnesses#common-problems).

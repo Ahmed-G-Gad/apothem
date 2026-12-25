@@ -1,142 +1,54 @@
 ---
-title: "Esquema do perfil compartilhado"
-description: "Esquema do YAML do perfil compartilhado do Apothem."
+title: "Schema do perfil compartilhado"
+description: "Schema do YAML do perfil compartilhado do Apothem."
 machineTranslated: true
-sourceHash: "cdd83bde9f17392d"
+sourceHash: "b988a29dfa6ccf33"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-O perfil compartilhado do Apothem é um arquivo YAML em
-`~/.config/apothem/profile.yaml`, ou no caminho fornecido com
-`--profile PATH`. Ele é a fonte semântica de verdade para identidade,
-preferências, regras compartilhadas, substituições por entorno e exclusões de
-entornos. Os adaptadores derivam os arquivos nativos de cada entorno a partir
-desse perfil e dos cohorts de carga útil empacotados do Apothem.
+Seu perfil é um único arquivo YAML, `~/.config/apothem/profile.yaml`, ou o arquivo que você indicar com
+`--profile PATH`. Toda configuração de harness é feita a partir dele e das regras, skills
+e comandos que o Apothem distribui.
 
-O modelo de tempo de execução é `src/apothem/lib/profile.py`; o JSON Schema é
-`src/apothem/schemas/profile.schema.json`.
+- [Editar o perfil](/docs/how-to/editing-the-profile) mostra como mudar uma chave.
+- [Campos do perfil](/docs/reference/profile-fields) lista cada chave com tipo, padrão
+  e significado.
+- O schema é `src/apothem/schemas/profile.schema.json`; `src/apothem/lib/profile.py`
+  o aplica.
 
-## Perfil válido mínimo
-
-O único campo obrigatório é `identity.name`:
+Somente `identity.name` é obrigatório. O comentário indica o schema ao seu editor:
 
 ```yaml
+# yaml-language-server: $schema=https://apothem.ahmedgad.com/schemas/profile.schema.json
 identity:
   name: "Example User"
 ```
 
-## Estrutura escrita por `profile init`
+`apothem profile init` grava os dois, além de `schema_version` e de valores de exemplo para `email` e `github`.
+Se você instalar com a identidade de exemplo ainda ali, `install` e `update` imprimem uma
+nota e prosseguem.
 
-`apothem profile init` escreve uma estrutura um pouco mais completa — campos de
-identidade de espaço reservado que se espera que o operador personalize — e a
-valida antes de relatar sucesso:
+## O que é verificado
 
-```yaml
-# yaml-language-server: $schema=https://apothem.ahmedgad.com/schemas/profile.schema.json
-schema_version: 1
-identity:
-  name: Example User
-  email: dev@example.invalid
-  github: example-user
-```
+Uma chave de nível superior ou um nome de harness desconhecido, um tipo errado, um harness excluído duas vezes, uma
+identidade malformada ou um `schema_version` mais novo do que o seu Apothem suporta interrompe `install`
+e `update` antes de qualquer gravação. O erro informa o campo, o motivo e a correção,
+e oculta valores que parecem segredos.
 
-A primeira linha aponta editores com suporte a YAML para o schema;
-`schema_version: 1` é a versão do schema do perfil. O comando imprime um
-lembrete de personalização nomeando os campos de identidade. Se uma
-identidade ainda em espaço reservado chegar mais tarde a `install` ou `update`,
-esses comandos imprimem uma nota informativa e prosseguem — o Apothem nunca
-fabrica nem bloqueia diante de uma identidade de espaço reservado.
+Dois valores são ajustados em vez de recusados: `preferences.language` passa para minúsculas, e
+as quebras de linha em `rules` passam a ser LF.
 
-## Campos canônicos
+## Configurações de trabalho
 
-| Campo | Obrigatório | Padrão | Notas |
-| --- | --- | --- | --- |
-| `schema_version` | Não | lido como `1` | Versão do schema do perfil; `profile init` escreve `1`. Uma versão mais nova do que a suportada pelo engine é rejeitada. |
-| `identity.name` | Sim | nenhum | Nome de exibição do operador não vazio. |
-| `identity.role` | Não | `senior software engineer` | Texto de função compartilhado. |
-| `identity.email` | Não | omitido | Deve estar em formato de e-mail quando presente. |
-| `identity.website` | Não | omitido | Deve estar em formato de URI quando presente. |
-| `identity.github` | Não | omitido | Nome de usuário do GitHub sem `@`. |
-| `preferences.language` | Não | `python` | Normalizado para minúsculas. |
-| `preferences.style` | Não | `concise` | Um de `concise`, `verbose`, `balanced`. |
-| `preferences.formatter` | Não | omitido | String não vazia quando presente. |
-| `preferences.test_framework` | Não | omitido | String não vazia quando presente. |
-| `rules` | Não | `[]` | Strings não vazias únicas; quebras de linha normalizam para LF. |
-| `seriousness` | Não | `PERSONAL_USE` | Um de `EXPLORING`, `PERSONAL_USE`, `SHARED`, `PUBLIC_LAUNCH`. |
-| `enforcement.*` | Não | `false` em cada | Alternâncias opcionais: `sprints`, `agent_teams`, `multitasking`, `continuous_execution`, `learning_loop`. |
-| `mcp_servers` | Não | `{}` | Servidores MCP indexados pelo nome do servidor. Cada um define `transport` (`stdio`, `http`, `sse` ou `streamable-http`): um servidor `stdio` precisa de `command`, os outros precisam de `url`. |
-| `agent_mcp_servers` | Não | `{}` | Por auxiliar, indexado pelo nome dele, os servidores MCP que ele pode chamar. Lido pelas instalações do Claude Code e do Gemini CLI. |
-| `harnesses` | Não | `{}` | Substituições por entorno indexadas pelo ID de entorno compatível. |
-| `exclude_harnesses` | Não | `[]` | IDs de entorno compatíveis excluídos de `--harness all`. |
-| `workspace.directory_name` | Não | `.apothem` | Nome da pasta de trabalho compartilhada; um único componente de caminho. |
-| `workspace.scope` | Não | `project-local` | `project-local` (sob a raiz do projeto) ou `user-home` (sob seu diretório pessoal). |
-
-## Chaves de entorno
-
-O esquema aceita exatamente estes dezessete IDs de entorno:
-
-```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
-```
-
-Campos de nível superior desconhecidos, chaves de entorno desconhecidas, tipos
-de valor errados, exclusões duplicadas e campos de identidade malformados falham
-antes que install ou update escrevam. Os erros esperados incluem um campo, uma
-razão, uma correção, um valor seguro redigido quando útil e `files_written: []`
-para falhas de validação.
+As regras, os comandos, as skills e os auxiliares citam seus limites pelo nome, por exemplo "the
+`review.round_cap` setting (default 3)". Deixe uma chave de fora para manter o padrão dela. Em uma configuração
+com várias entradas, como `agents.return_contract_tokens`, as entradas que você define são sobrepostas
+aos padrões. `install` e `update` listam os valores que você alterou no bloco que
+gravam no arquivo de instruções de cada ferramenta.
 
 ## Do campo do perfil ao arquivo nativo
 
-O perfil é o *o quê*; os adaptadores são o *como*. Entender o fluxo de ponta a
-ponta explica por que uma única edição de um único arquivo YAML pode remodelar
-cada entorno instalado.
-
-Um campo do perfil carrega intenção semântica, não um trecho literal de
-configuração. `identity.name` é "quem é o operador", não uma linha de JSON. Os
-cohorts de carga útil empacotados (`commands`, `rules`, `skills`, `hooks`,
-`templates`, `statuslines`, `output-styles`, `agents`) carregam conteúdo
-comportamental no formato neutro do próprio Apothem. Nem o campo nem o cohort
-sabem como é a configuração de qualquer entorno — esse conhecimento pertence
-apenas aos adaptadores.
-
-Quando você executa `apothem update`, o fluxo é:
-
-1. **Carregar e validar** o perfil contra o JSON Schema. Nada é escrito até que
-   todo o perfil seja válido, de modo que um erro de digitação nunca instala
-   pela metade.
-2. **Resolver os adaptadores** para o entorno selecionado (ou `all`, menos
-   qualquer `exclude_harnesses`) por meio do registro central.
-3. **Materializar** — cada adaptador lê o mesmo perfil e os mesmos cohorts, e
-   então os traduz para o dialeto de seu entorno. Um campo como
-   `preferences.style` torna-se um valor de configuração nativo em um entorno e
-   contexto de instrução renderizado em outro; uma regra em `rules[]` torna-se
-   um arquivo `.mdc` para o Cursor, uma seção de instruções de todo o
-   repositório para o Copilot, ou uma entrada de árvore de suporte onde o
-   entorno não tem uma superfície de regras nativa.
-4. **Escrever** os arquivos nativos — uma única configuração renderizada, um
-   cohort convertido, ou uma subárvore de suporte referenciada a partir da
-   âncora nativa do entorno.
-
-O mesmo perfil impulsiona cada entorno, de modo que as materializações não podem
-discordar sobre a intenção. As células de capacidade que o entorno não suporta
-(ou que ainda estão pendentes de descoberta) emergem como avisos estruturados
-antes de qualquer escrita, em vez de serem inventadas em uma superfície de
-fornecedor que não existe. É isso que torna real a garantia de
-uma-edição-muitos-entornos: o perfil é editado uma vez, e cada adaptador
-re-deriva seus arquivos nativos a partir dessa única fonte.
+Uma chave do perfil diz o que você quer, não o que vai em um arquivo. Cada adaptador transforma a mesma chave
+na forma própria do seu harness: `preferences.style` é um valor de configuração em um harness e
+uma linha de instruções em outro, e suas `rules` vão para o arquivo `.mdc` do Grok Build ou para
+o arquivo de instruções do GitHub Copilot. Assim, uma única edição, seguida de `apothem update`, muda
+todos os harnesses que você instalou. O que um harness não suporta é informado como aviso.

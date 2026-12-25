@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # harden-runner-grep — PASS fixtures
 
 Conformant workflow fixtures. Every job in `ci.yml` opens with

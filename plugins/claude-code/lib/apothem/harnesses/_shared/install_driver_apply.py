@@ -1,11 +1,8 @@
-# SPDX-License-Identifier: MIT
-
 """Per-mode install-entry appliers (write_text, replace_tree, merge_tree, agents, commands)."""
 
 from __future__ import annotations
 
 import contextlib
-import shutil
 from collections.abc import Callable
 from pathlib import Path
 
@@ -42,6 +39,7 @@ from .install_driver_treeops import (
     _native_skill_dir_files,
     _skill_children,
     _write_generated_directory,
+    copy_around_kept,
     replace_tree,
 )
 from .install_driver_types import (
@@ -68,6 +66,10 @@ def apply_write_text(
     through the key-preserving merge with a unified diff and the
     destructive-authorization gate; Apothem-owned targets (e.g. plugin
     metadata) are written directly.
+
+    Returns:
+        The result of the merge or the write; one ``skipped`` result when the source
+        file does not exist.
     """
     target = resolve_target(
         entry.target, harness_root=harness_root, project_root=project_root
@@ -120,7 +122,11 @@ def apply_replace_tree(
     project_root: Path | None = None,
     harness_name: str = "manual",
 ) -> list[MaterializationResult]:
-    """Apply a single ``replace_tree`` install entry."""
+    """Apply a single ``replace_tree`` install entry.
+
+    Returns:
+        One result, for the whole tree.
+    """
     src = resolve_source(entry.source)
     dst = resolve_target(
         entry.target, harness_root=harness_root, project_root=project_root
@@ -150,6 +156,18 @@ def apply_merge_tree_entries(
 
     A user-level target is written as it is in the source: content tokens are
     not rendered, so the bytes cannot depend on which harness writes them.
+
+    Args:
+        entry: The manifest entry to apply.
+        ignore: Which files inside a child folder to leave out.
+        exclude: Names of direct children to leave out.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
+
+    Returns:
+        One result per child entry; one ``skipped`` result when the source folder does
+        not exist, or the error alone when the target is refused.
     """
     src = resolve_source(entry.source)
     dst = resolve_target(
@@ -201,13 +219,14 @@ def apply_merge_tree_entries(
             if removed is not None and removed.outcome == "error":
                 results.append(removed)
                 continue
-            shutil.copytree(source_path, target, ignore=ignore)
+            left = copy_around_kept(source_path, target, removed, ignore)
             results.append(
                 _result(
                     "updated" if removed else "created",
                     "merge_tree_entries",
                     target,
-                    "copied directory entry",
+                    "copied directory entry" + left,
+                    detail=dict(removed.detail) if removed else None,
                     source=source_path,
                     backup_path=(
                         Path(removed.backup_path)
@@ -253,7 +272,12 @@ def apply_command_skills(
 
     A command named in *skip* is left out: a source skill of the same name is
     installed into the same directory and takes precedence (see
-    :func:`skills_sharing_command_target`).
+    :func:`skills_sharing_command_target`), or the harness uses the name for
+    its own command or skill (see :func:`names_left_out`).
+
+    Returns:
+        One result per path handled; one ``skipped`` result when the source folder does
+        not exist, or the error alone when the target is refused.
     """
     src = resolve_source(entry.source)
     dst = resolve_target(
@@ -276,7 +300,7 @@ def apply_command_skills(
     if target_error is not None:
         return [target_error]
     root = _root_for(harness_root, project_root)
-    skill_guard = SkillGuard.for_entry(entry, harness_name, project_root)
+    skill_guard = SkillGuard.for_entry(entry)
     guard = skill_guard.check if skill_guard is not None else None
     results: list[MaterializationResult] = []
     for source_path in sorted(src.glob("*.md")):
@@ -325,6 +349,18 @@ def apply_native_skills(
     through :func:`_native_skill_emission`: the harness may translate
     ``SKILL.md`` frontmatter and add sidecar files. Plain files at the cohort
     root are copied unchanged.
+
+    Args:
+        entry: The manifest entry to apply.
+        ignore: Which files inside a skill folder to leave out.
+        exclude: Names of direct children to leave out.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness whose skill form is written.
+
+    Returns:
+        One result per path handled; one ``skipped`` result when the source folder does
+        not exist, or the error alone when the target is refused.
     """
     src = resolve_source(entry.source)
     dst = resolve_target(
@@ -347,7 +383,7 @@ def apply_native_skills(
     if target_error is not None:
         return [target_error]
     root = _root_for(harness_root, project_root)
-    skill_guard = SkillGuard.for_entry(entry, harness_name, project_root)
+    skill_guard = SkillGuard.for_entry(entry)
     guard = skill_guard.check if skill_guard is not None else None
     results: list[MaterializationResult] = []
     for source_path in _skill_children(src, ignore, exclude):
@@ -515,13 +551,18 @@ def apply_gemini_commands(
     harness_root: Path | None = None,
     project_root: Path | None = None,
     harness_name: str = "manual",
+    exclude: frozenset[str] = frozenset(),
 ) -> list[MaterializationResult]:
-    """Install Markdown command files as Gemini CLI TOML slash commands."""
+    """Install Markdown command files as Gemini CLI TOML slash commands.
+
+    A command whose stem is in *exclude* is not written.
+    """
     return _apply_rendered_cohort(
         entry,
         renderer=_gemini_command_text,
         operation="gemini_commands",
         target_extension="toml",
+        exclude=exclude,
         harness_root=harness_root,
         project_root=project_root,
         harness_name=harness_name,
@@ -534,12 +575,17 @@ def apply_markdown_commands(
     harness_root: Path | None = None,
     project_root: Path | None = None,
     harness_name: str = "manual",
+    exclude: frozenset[str] = frozenset(),
 ) -> list[MaterializationResult]:
-    """Install Markdown command files as native Markdown slash commands."""
+    """Install Markdown command files as native Markdown slash commands.
+
+    A command whose stem is in *exclude* is not written.
+    """
     return _apply_rendered_cohort(
         entry,
         renderer=_native_markdown_command_text,
         operation="markdown_commands",
+        exclude=exclude,
         harness_root=harness_root,
         project_root=project_root,
         harness_name=harness_name,
@@ -562,6 +608,9 @@ def apply_claude_rules(
 
     *ignore* and *exclude* are accepted for the shared emission signature (see
     :data:`HARNESS_EMISSION_APPLIERS`); a flat rules cohort uses neither.
+
+    Returns:
+        What the cohort writer returns for each rule file.
     """
     del ignore, exclude
     return _apply_rendered_cohort(
@@ -587,6 +636,9 @@ def apply_opencode_rules(
 
     *ignore* and *exclude* are accepted for the shared emission signature (see
     :data:`HARNESS_EMISSION_APPLIERS`); a flat rules cohort uses neither.
+
+    Returns:
+        What the cohort writer returns for each rule file.
     """
     del ignore, exclude
     return _apply_rendered_cohort(
@@ -612,6 +664,9 @@ def apply_antigravity_rules(
 
     *ignore* and *exclude* are accepted for the shared emission signature (see
     :data:`HARNESS_EMISSION_APPLIERS`); a flat rules cohort uses neither.
+
+    Returns:
+        What the cohort writer returns for each rule file.
     """
     del ignore, exclude
     return _apply_rendered_cohort(

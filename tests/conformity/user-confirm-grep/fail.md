@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — Authority Data Unresolved
 
 This fixture is the FAIL case for `user-confirm-grep`. The artifact carries

@@ -1,70 +1,54 @@
 ---
 title: "/plan-spec"
-description: "/plan-spec——把自由格式散文或原始笔记打磨为规范级规格，保存为 _spec/spec.md 文件，可直接供 /plan-generate 命令使用。"
+description: "把笔记或粗略需求整理成保留你原话的规格说明。"
 machineTranslated: true
-sourceHash: "c6bb0de7af947e80"
+sourceHash: "690fd823708ed239"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **角色：** 锻造者
-- **流水线位置：** 头部
+向你提问访谈，比较两三种方案，检验你选定的那种，并用你自己的措辞写出规格说明。要界定研究问题，用 [`/research-spec`](/docs/pipeline/research-spec)。
 
-把自由格式散文或原始笔记打磨为规范级的 `_spec/spec.md` 规格，可供 `/plan-generate` 使用。
+## 用法
 
-## 规范调用
-
-```bash
-/plan-spec
+```text
+/plan-spec path/to/notes [--suite-name NAME] [--refine-existing] [--standalone]
+           [--no-brief] [--no-draft-review] [--quick SLUG [--tag TAG]]
 ```
 
-带参数：
+| 参数 | 作用 |
+| --- | --- |
+| `path/to/notes` | 除使用 `--quick` 外必填。可以是文件、文件夹或粘贴的文本。也可以把任何类型的文件放进套件的 `_inputs/`。 |
+| `--suite-name NAME` | 套件名称，用连字符连接的小写单词。缺少时会询问。 |
+| `--refine-existing` | 改进套件现有的规格说明。同时跳过简报。 |
+| `--no-brief` | 方案已确定时，跳过访谈和方案比较。 |
+| `--no-draft-review` | 不等你批准即接受草稿。 |
+| `--standalone` | 记录后续不会有计划。 |
+| `--quick SLUG` | 改为编写[快速计划](#快速计划)。不能与 `--refine-existing` 同用。 |
+| `--tag TAG` | 给快速计划打标签。重复使用可添加多个标签。 |
 
-```bash
-/plan-spec [path/to/prose-source] [--suite-name NAME] [--refine-existing] [--standalone] [--quick SLUG [--tag TAG]]
-```
+## 预期行为
 
-## 输入
+1. **简报**。你回答几个问题并选定方案；先运行能证明它错误的成本最低的测试。对带界面的工作，你从多个原型图中选择（`ui.mockup_variants` 决定数量）。关闭 `orchestration.interactive_planning` 时不提问：简报来自你的笔记，每项假设都会标出。你已放进 `_inputs/` 的 `concept-brief.md` 按原样使用。
+2. **规格说明**。它保留你的措辞，把每项需求变成可检查的内容。遇到矛盾时它会询问，而不是自行选择；对不清楚、在你的限制条件下无法实现或并不需要的需求，它也会询问。你的笔记或项目已经能确定的事项，由它决定，并逐项列出选择及理由。只有仍有未定事项时，才会在最后提问。
+3. **草稿评审**。你阅读草稿，批准或列出修改意见。在你批准之前，任何内容都不会成为规格说明。
 
-自由格式散文、原始笔记或临时需求（由操作者内联提供或以路径形式提供）。
+## 快速计划
 
-## 输出
+`/plan-spec --quick my-feature` 跳过上述全部步骤，写出一个简短的文件 `.apothem/plans/<YYYY-MM-DD>-my-feature/plan.md`。缺少时它会添加 [`.gitignore` 行](/docs/reference/plans-discipline)。
 
-`_spec/spec.md`（晋级后的规格）+ `_inputs/handoff-manifest.yml`。`--quick` 则改为在 `<project-root>/.apothem/plans/<YYYY-MM-DD>--<kebab-slug>.md` 写入单个项目本地的轻量级计划文件。
+- 在 git 仓库之外，它会询问使用哪个文件夹。
+- 它拒绝工具的配置文件夹或其他全局位置。
+- 它绝不覆盖：当文件夹已存在时，它要求换一个名称。
+- 要把快速计划扩展成完整套件，在其文件夹上运行 `/plan-spec`。
 
-## 下游
+## 写入的内容
 
-/plan-generate（下游消费者）
+| 文件 | 内容 |
+| --- | --- |
+| `_spec/spec.md` | 规格说明和其他文件的清单 |
+| `_spec/mission.md` | 你的请求，逐字记录 |
+| `_spec/` 中的五份日志 | 你的措辞如何保留，以及每个问过你或替你决定的问题 |
+| `_spec/mockups/` | 你选定的原型图（如有） |
+| `_inputs/concept-brief.md` | 各方案和你的选择 |
+| `_inputs/discipline-profile.md` | 后续环节使用的领域、工具、检查和评审人 |
 
-## 工作流阶段
-
-锻造者运行六个转换阶段（规格在 G4 从 `_inputs/forge.md` 晋级到 `_spec/spec.md`）：
-
-1. **发现与提取** — 读取散文／笔记，提取每一项需求、决策和约束。
-2. **细致考量** — 推敲每一处界面；通过结构化询问通道暴露每一处矛盾。
-3. **效力映射** — 将每项需求映射到其下游杠杆。
-4. **保全验证** — 在晋级之前，对候选规格运行十五条预发出门（G4）。
-5. **专识应用** — 应用领域专识；记录专识缺口发现。
-6. **问题解决巡查** — 跨 G0–G5 各门解决每一处未决询问，随后发出 `_spec/spec.md` 外加交接清单。
-
-## 失败模式
-
-| 症状 | 原因 | 恢复 |
-|---------|-------|----------|
-| 缺少散文输入 | 未提供任何散文／笔记 | 内联提供或以路径形式提供自由格式散文 |
-| 未解决的矛盾 | 散文携带相互冲突的需求 | 在 G3（预修订）停止；通过结构化询问解决，绝不静默处理 |
-| 规格未通过门 | 某条预发出门在 G4 失败 | 在从 `_inputs/forge.md` 晋级之前修复未通过的门 |
-
-## 示例
-
-```bash
-# 把原始笔记锻造为规范级规格
-/plan-spec ~/notes/feature.md --suite-name my-feature
-
-# 轻量级项目本地计划文件（绕过锻造者征询）
-/plan-spec --quick my-feature
-```
-
-## 交叉引用
-
-- [流水线概览](/docs/pipeline)
-- [命令参考](/docs/reference/commands)
+下一步：[`/plan-generate`](/docs/pipeline/plan-generate)。

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Pre-commit hook configuration for Apothem.
 # Install: pip install pre-commit && pre-commit install
 # Run all hooks manually: pre-commit run --all-files
@@ -13,12 +11,16 @@ repos:
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
+        # The v1.5.0 release files are signed, so they keep their bytes.
+        exclude: ^tests/fixtures/release-v1\.5\.0/
       - id: check-yaml
         args: [--unsafe]
       - id: check-json
       - id: check-toml
       - id: check-added-large-files
         args: [--maxkb=500]
+        # One generated text bundle per harness holds a whole rendered install.
+        exclude: ^tests/fixtures/behavior-diff/install_driver/rendered/[^/]+\.txt$
       - id: check-merge-conflict
       # .gitattributes owns the line-ending policy: the index stores LF for every
       # text file, and the working tree checks out *.bat, *.cmd, and *.ps1 with
@@ -78,9 +80,9 @@ repos:
           # (scripts/ci/README.md, Bumping mypy).
           - click==8.4.2
           - rich==15.0.0
-          - pyyaml==6.0.3
+          - pyyaml==6.0.5
           - jsonschema==4.26.0
-          - types-PyYAML==6.0.12.20260906
+          - types-PyYAML==6.0.12.20261215
           - types-jsonschema==4.26.0.20261006
 
   # ---------------------------------------------------------------------------
@@ -107,7 +109,7 @@ repos:
       # file each, so a step file holds a one-item list starting at its step
       # number. The sources (src/, the hand-authored plugins/, docs) are linted.
       - id: markdownlint
-        exclude: ^(tests/(fixtures|conformity|conformity-scenarios/fixtures|scripts/inject-header/fixtures)/|plugins/claude-code/)
+        exclude: ^(tests/(fixtures|conformity|conformity-scenarios/fixtures)/|plugins/claude-code/)
 
   # ---------------------------------------------------------------------------
   # YAML lint
@@ -150,7 +152,7 @@ repos:
   # a matcher's surface (a tree-wide gate, not a per-file linter). The entry is
   # the repo-root wrapper `scripts/dev/run_corpus_gate.py`, which prepends the
   # checkout's `src/` to sys.path before dispatching to `gate.main` — so the hook
-  # resolves apothem from a plain checkout (no install required) inside
+  # resolves Apothem from a plain checkout (no install required) inside
   # pre-commit's isolated venv, matching the self-contained-checkout posture.
   - repo: local
     hooks:

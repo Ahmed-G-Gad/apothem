@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""Auto-update check for the apothem checkout.
+"""Auto-update check for the Apothem checkout.
 
 Purpose
 -------
@@ -247,17 +245,25 @@ def _make_output_encoding_safe() -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point. See module docstring for the contract."""
+    """CLI entry point. See module docstring for the contract.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the checkout is current, was updated, or is only behind; non-zero when
+        the check or the update failed.
+    """
     _make_output_encoding_safe()
     parser = argparse.ArgumentParser(
         prog="auto_update",
-        description="Check (and optionally apply) upstream updates for the apothem checkout.",
+        description="Check (and optionally apply) upstream updates for the Apothem checkout.",
     )
     parser.add_argument(
         "--install-dir",
         type=Path,
         default=DEFAULT_INSTALL_DIR,
-        help="Path to the apothem checkout (default: $APOTHEM_HOME or ~/.apothem).",
+        help="Path to the Apothem checkout (default: $APOTHEM_HOME or ~/.apothem).",
     )
     parser.add_argument(
         "--apply",

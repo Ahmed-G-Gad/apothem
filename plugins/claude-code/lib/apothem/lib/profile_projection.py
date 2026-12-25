@@ -1,13 +1,12 @@
-# SPDX-License-Identifier: MIT
-
 """Shared profile→harness projection seam.
 
 The single place that turns a per-harness-resolved canonical profile into the
 two surfaces a harness adapter materializes:
 
 - a Markdown *managed-block body* (identity / preferences / rules / seriousness
-  / opted-in behaviors) folded into an instruction anchor via the sentinel
-  merge primitives, and
+  / opted-in behaviors / orchestration / work settings changed from their
+  defaults) folded into an instruction anchor via the sentinel merge
+  primitives, and
 - a *native-config fragment* (MCP server inventory + preferences) for the
   adapters that render their own config file and own a file MCP surface.
 
@@ -19,6 +18,7 @@ profile was validated and then discarded.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Final
 
@@ -26,6 +26,8 @@ from apothem.lib.harness_materializer import (
     MarkdownProfileFields,
     extract_markdown_fields,
 )
+from apothem.lib.harness_registry import get_harness_entry
+from apothem.lib.profile import setting_changes
 
 # Human-readable label per enforcement flag, mirroring the schema descriptions.
 # Default-off flags emit no prose, so a clean install renders no behaviors block.
@@ -34,7 +36,18 @@ _ENFORCEMENT_LABELS: dict[str, str] = {
     "agent_teams": "Parallel agent-team dispatch for parallelizable work",
     "multitasking": "Parallel multi-task execution",
     "continuous_execution": "Continuous multi-step advancement across natural boundaries",
-    "learning_loop": "Continuous-learning capture and pattern promotion",
+    "learning_loop": (
+        "Continuous-learning capture and pattern promotion. Before starting, read"
+        " `learning/lessons/main.md` in the workspace folder when it exists; an agent"
+        " reads `learning/lessons/<its-name>.md`, so name that file in its brief"
+    ),
+}
+
+#: The ``orchestration.limits`` key of each usage window with a point of its own.
+_USAGE_WINDOWS: dict[str, str] = {
+    "pause_at_five_hour_percent": "five-hour",
+    "pause_at_seven_day_percent": "weekly",
+    "pause_at_spend_percent": "spend",
 }
 
 _MANAGED_BLOCK_NOTE = (
@@ -63,19 +76,47 @@ def project(profile_for_harness: dict[str, Any], harness_id: str) -> ProjectedSu
 
     *profile_for_harness* is the output of ``CanonicalProfile.for_harness(...)``:
     a merged dict carrying identity / preferences / rules / seriousness /
-    enforcement / mcp_servers. *harness_id* is the public adapter id, reserved
-    for harness-specific shaping; the body shape is currently uniform.
+    enforcement / mcp_servers. *harness_id* is the public adapter id: on a
+    harness where Apothem registers no session-start hook, the body asks the
+    assistant to state the setup itself (:func:`has_session_start_hook`).
+
+    Returns:
+        The surfaces, holding the body of the managed block without its markers.
     """
-    del harness_id  # reserved for per-harness shaping; body is uniform today
     fields = extract_markdown_fields(profile_for_harness)
     mcp_names = sorted((profile_for_harness.get("mcp_servers") or {}).keys())
     return ProjectedSurfaces(
-        managed_block_body=_render_managed_block_body(fields, mcp_names),
+        managed_block_body=_render_managed_block_body(
+            fields, mcp_names, session_hook=has_session_start_hook(harness_id)
+        ),
     )
 
 
+def has_session_start_hook(harness_id: str) -> bool:
+    """Return True where the install registers Apothem's session-start hook.
+
+    Those are the harnesses whose registry entry marks hooks as native. An id
+    the registry does not know counts as having none.
+
+    Args:
+        harness_id: The harness's public id.
+
+    Returns:
+        True only where hooks are registered natively.
+
+    Example:
+        >>> has_session_start_hook("claude-code"), has_session_start_hook("zed")
+        (True, False)
+    """
+    try:
+        entry = get_harness_entry(harness_id)
+    except (KeyError, ValueError):
+        return False
+    return entry.capability_status.get("hooks") == "native"
+
+
 def _render_managed_block_body(
-    fields: MarkdownProfileFields, mcp_names: list[str]
+    fields: MarkdownProfileFields, mcp_names: list[str], *, session_hook: bool
 ) -> str:
     """Render the managed-block Markdown, omitting fields with no value."""
     lines: list[str] = [
@@ -86,20 +127,21 @@ def _render_managed_block_body(
         "## Operator",
         "",
         f"- **Name:** {fields.name}" if fields.name else "- **Name:** (unset)",
-        f"- **Role:** {fields.role}",
     ]
+    if fields.role:
+        lines.append(f"- **Role:** {fields.role}")
     if fields.email:
         lines.append(f"- **Email:** {fields.email}")
     if fields.website:
         lines.append(f"- **Website:** {fields.website}")
     if fields.github:
         lines.append(f"- **GitHub:** @{fields.github}")
+    lines += ["", "## Preferences", ""]
+    if fields.language:
+        lines.append(f"- **Primary language:** {fields.language}")
     lines += [
-        "",
-        "## Preferences",
-        "",
-        f"- **Primary language:** {fields.language}",
-        f"- **Response style:** {fields.style}",
+        f"- **Response style:** {fields.style}, unless the user picked a style in"
+        " this tool or asks for another",
         f"- **Governance seriousness:** {fields.seriousness}",
     ]
     if fields.rules:
@@ -113,6 +155,13 @@ def _render_managed_block_body(
     if opted_in:
         lines += ["", "## Opted-in Behaviors", ""]
         lines += [f"- {label}" for label in opted_in]
+    if fields.orchestration:
+        lines += ["", "## Orchestration", ""]
+        lines += orchestration_lines(fields.orchestration, session_hook=session_hook)
+    changed = setting_lines(fields.settings, fields.orchestration)
+    if changed:
+        lines += ["", "## Settings", ""]
+        lines += changed
     if mcp_names:
         lines += [
             "",
@@ -125,6 +174,138 @@ def _render_managed_block_body(
     return "\n".join(lines)
 
 
+def _on_off(value: object) -> str:
+    return "on" if value else "off"
+
+
+def _percent(value: object, what: str) -> str:
+    off = isinstance(value, bool) or not isinstance(value, int)
+    return f"{what} off" if off else f"{what} at {value}%"
+
+
+def orchestration_lines(
+    orchestration: Mapping[str, Any], *, session_hook: bool = True
+) -> list[str]:
+    """Render the orchestration settings as the managed block's bullet lines.
+
+    *orchestration* is ``OrchestrationConfig.to_dict()``. The lines carry the
+    values the rules read (``model-routing``, ``agent-orchestration``,
+    ``context-management-protocol``), so the agent never has to guess them.
+    Without a *session_hook* no hook can show the setup, so while
+    ``notify_setup`` is on one line asks the assistant to state it.
+
+    Returns:
+        Markdown bullet lines, without newlines.
+    """
+    routing = orchestration.get("routing") or {}
+    limits = orchestration.get("limits") or {}
+    tiers = routing.get("tiers") or {}
+    cap = orchestration.get("max_parallel_agents")
+    tier_text = ", ".join(
+        f"{tier} = {tiers.get(tier) or 'harness default'}"
+        for tier in ("fast", "balanced", "deep")
+    )
+    depth = orchestration.get("max_agent_depth")
+    nesting = (
+        [f"- **Agent depth:** at most {depth} (1 = only the main thread starts agents)"]
+        if isinstance(depth, int)
+        else []
+    )
+    traces = (
+        ["- **Traces:** kept local and also exported over OpenTelemetry (OTLP)"]
+        if orchestration.get("trace_exporter") == "otlp"
+        else []
+    )
+    refine = (
+        [
+            "- **Before acting on a request:** restate the goal, the deliverable and"
+            " what done looks like, keep every requirement, fit it to the model and"
+            " effort in use, following the vendor's current prompting guide, and show"
+            " the restated goal when its meaning changed"
+        ]
+        if orchestration.get("refine_prompts")
+        else []
+    )
+    notice = (
+        [
+            "- **First reply of a session:** tell the user this setup in one line,"
+            " once, with the command below that changes it"
+        ]
+        if orchestration.get("notify_setup") and not session_hook
+        else []
+    )
+    return [
+        f"- **Orchestrator:** {_on_off(orchestration.get('orchestrator'))}"
+        " (hand searches, reviews and parallel work to subagents)",
+        f"- **Blender:** {_on_off(orchestration.get('blender'))}"
+        " (pick a model tier and effort per task)",
+        "- **Parallel agents:** "
+        + (f"at most {cap}" if isinstance(cap, int) else "as many as the task needs"),
+        *nesting,
+        f"- **Routing:** {routing.get('strategy')}, {routing.get('escalation')};"
+        f" {tier_text}",
+        f"- **Interactive planning:** {_on_off(orchestration.get('interactive_planning'))};"
+        f" **prompt refinement:** {_on_off(orchestration.get('refine_prompts'))};"
+        f" **skill building:** {_on_off(orchestration.get('auto_skill_building'))}",
+        "- **Limits:** "
+        + "; ".join(
+            (
+                _percent(limits.get("save_state_at_percent"), "save state"),
+                _percent(limits.get("compact_at_percent"), "suggest compacting"),
+                _percent(limits.get("pause_at_usage_percent"), "pause on usage"),
+                *(
+                    _percent(limits[key], f"pause on {window} usage")
+                    for key, window in _USAGE_WINDOWS.items()
+                    if limits.get(key) is not None
+                ),
+            )
+        )
+        + " (the tool's own automatic compaction stays in charge; save state before it)",
+        *refine,
+        *traces,
+        *notice,
+        "- Change a value with `apothem profile set orchestration.<key> <value>`.",
+    ]
+
+
+def _setting_value(value: object) -> str:
+    if value is None:
+        return "none"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, list | tuple):
+        return ", ".join(str(item) for item in value)
+    return str(value)
+
+
+def setting_lines(
+    settings: Mapping[str, Mapping[str, Any]], orchestration: Mapping[str, Any]
+) -> list[str]:
+    """Render the work settings that differ from their defaults.
+
+    The rules, commands, skills and agents cite each setting by name with its
+    default (``the `review.round_cap` setting (default 3)``), so only a changed
+    value needs a line; a profile left at the defaults renders no section.
+
+    Args:
+        settings: The profile's work-setting blocks.
+        orchestration: The profile's orchestration block.
+
+    Returns:
+        A lead line, one bullet per change and a closing bullet with the command, or an
+        empty list.
+    """
+    changes = setting_changes(settings, orchestration)
+    if not changes:
+        return []
+    return [
+        "Settings changed from the default each rule states; every other"
+        " setting keeps its default:",
+        *(f"- `{key}`: {_setting_value(value)}" for key, value in changes),
+        "- Change a value with `apothem profile set <key> <value>`.",
+    ]
+
+
 def mcp_servers_for(profile_for_harness: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Return the profile's MCP inventory keyed by name (canonical shape).
 
@@ -132,6 +313,13 @@ def mcp_servers_for(profile_for_harness: dict[str, Any]) -> dict[str, dict[str, 
     transport-relevant keys (``command``/``args``/``env`` for stdio, ``url`` for
     http-family). Per-harness materializers translate this into their vendor MCP
     shape via the ``render_mcp_*`` helpers below.
+
+    Args:
+        profile_for_harness: A profile :meth:`CanonicalProfile.for_harness` returned.
+
+    Returns:
+        A copy per server, so a renderer can change it; empty when the profile declares
+        none.
     """
     servers = profile_for_harness.get("mcp_servers") or {}
     return {name: dict(spec) for name, spec in servers.items()}
@@ -147,7 +335,7 @@ def render_mcp_standard(
     stdio → ``command``/``args``/``env``. The http-family shape depends on
     *variant*:
 
-    - ``"standard"`` (default, e.g. hermes) — emits the spec-standard ``type``
+    - ``"standard"`` (default) — emits the spec-standard ``type``
       discriminator plus ``url`` for every http-family transport. ``http`` and
       ``streamable-http`` both render ``type: "http"`` (the current MCP shape);
       a back-compat ``sse`` server renders ``type: "sse"`` but is never the
@@ -156,10 +344,25 @@ def render_mcp_standard(
       harness-specific keys: ``streamable-http`` → ``httpUrl`` (the streamable
       endpoint key that surface expects), ``http``/``sse`` → ``url``. No ``type``
       discriminator, matching that surface's native reader.
+    - ``"hermes"`` — ``url`` for every http-family transport, plus
+      ``transport: "sse"`` for an ``sse`` server. Hermes reads that key and no
+      ``type``; without it, Hermes takes a ``url`` as Streamable HTTP
+      (https://hermesagent.com/docs/reference/mcp-config-reference).
 
     ``env`` and ``headers`` (remote auth) pass through verbatim; a ``${VAR}``
     reference in a value is emitted as-is and never resolved here, so no raw
     secret literal is materialized into the native config.
+
+    Args:
+        servers: The inventory :func:`mcp_servers_for` returns.
+        variant: ``"standard"``, ``"gemini"`` or ``"hermes"``.
+
+    Returns:
+        Server name -> native entry, in the order given.
+
+    Example:
+        >>> render_mcp_standard({"docs": {"transport": "http", "url": "https://x.test"}})
+        {'docs': {'type': 'http', 'url': 'https://x.test'}}
     """
     rendered: dict[str, dict[str, Any]] = {}
     for name, spec in servers.items():
@@ -179,6 +382,12 @@ def render_mcp_standard(
                 entry["httpUrl"] = spec.get("url", "")
             else:
                 entry["url"] = spec.get("url", "")
+            if spec.get("headers"):
+                entry["headers"] = spec["headers"]
+        elif variant == "hermes":
+            entry["url"] = spec.get("url", "")
+            if transport == "sse":
+                entry["transport"] = "sse"
             if spec.get("headers"):
                 entry["headers"] = spec["headers"]
         else:
@@ -267,6 +476,9 @@ def render_mcp_opencode(
       OpenCode sets for an ``opencode`` command stays rather than the entry's
       value (v1.19.5 ``packages/opencode/src/mcp/index.ts:354``; v2.2.6
       ``packages/core/src/mcp/client.ts:334-337``).
+
+    Returns:
+        Server name -> native entry, in the order given.
     """
     rendered: dict[str, dict[str, Any]] = {}
     for name, spec in servers.items():
@@ -325,8 +537,11 @@ def _env_references(values: dict[str, Any]) -> dict[str, Any]:
 
 __all__ = [
     "ProjectedSurfaces",
+    "has_session_start_hook",
     "mcp_servers_for",
+    "orchestration_lines",
     "project",
     "render_mcp_opencode",
     "render_mcp_standard",
+    "setting_lines",
 ]

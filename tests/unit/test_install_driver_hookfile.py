@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The ``native_hooks`` mode: merge and removal on the two hook-file shapes.
 
 Kiro's hook file is a list of hooks (``action.command``) and Copilot's is a map
@@ -306,24 +304,22 @@ def test_removal_is_a_no_op_when_nothing_of_apothems_is_there() -> None:
     assert strip_registration(text) == text
 
 
-# --- an operator-owned file (Cursor's .cursor/hooks.json) -----------------------
+# --- an operator-owned file (Grok Build's .cursor/hooks.json) -----------------------
 
-_CURSOR_DISPATCHER = "/work/project/.apothem/support/cursor/hooks/dispatch.py"
+_GROK_BUILD_DISPATCHER = "/work/project/.apothem/support/grok-build/hooks/dispatch.py"
 
 
-def _cursor_ours() -> dict[str, object]:
-    command = (
-        f'"/usr/bin/python3" "{_CURSOR_DISPATCHER}" --contract cursor sessionStart'
-    )
+def _grok_build_ours() -> dict[str, object]:
+    command = f'"/usr/bin/python3" "{_GROK_BUILD_DISPATCHER}" --contract grok-build sessionStart'
     return {"type": "command", "command": command, "timeout": 30}
 
 
-def _cursor_rendered() -> str:
-    return _text({"version": 1, "hooks": {"sessionStart": [_cursor_ours()]}})
+def _grok_build_rendered() -> str:
+    return _text({"version": 1, "hooks": {"sessionStart": [_grok_build_ours()]}})
 
 
 def _merge_owned(existing: str | None) -> str:
-    return merge_registration(existing, _cursor_rendered(), operator_owned=True)
+    return merge_registration(existing, _grok_build_rendered(), operator_owned=True)
 
 
 def test_an_operator_owned_file_keeps_every_entry_and_key_the_operator_wrote() -> None:
@@ -332,7 +328,7 @@ def test_an_operator_owned_file_keeps_every_entry_and_key_the_operator_wrote() -
         {
             "version": 1,
             "x-team": {"owner": "platform"},
-            "hooks": {"stop": [mine], "sessionStart": [mine, _cursor_ours()]},
+            "hooks": {"stop": [mine], "sessionStart": [mine, _grok_build_ours()]},
         }
     )
 
@@ -340,7 +336,7 @@ def test_an_operator_owned_file_keeps_every_entry_and_key_the_operator_wrote() -
 
     assert merged["x-team"] == {"owner": "platform"}
     assert merged["hooks"]["stop"] == [mine]
-    assert merged["hooks"]["sessionStart"] == [mine, _cursor_ours()]
+    assert merged["hooks"]["sessionStart"] == [mine, _grok_build_ours()]
     # A flat entry is never given a Claude-style handler list.
     assert all("hooks" not in h for hs in merged["hooks"].values() for h in hs)
 
@@ -353,17 +349,20 @@ def test_an_operator_owned_merge_is_idempotent() -> None:
 def test_an_operator_owned_file_with_no_hooks_key_gets_one() -> None:
     merged = json.loads(_merge_owned(_text({"version": 1, "x-team": True})))
     assert merged["x-team"] is True
-    assert merged["hooks"] == {"sessionStart": [_cursor_ours()]}
+    assert merged["hooks"] == {"sessionStart": [_grok_build_ours()]}
 
 
 def test_an_operator_owned_file_of_only_apothems_hooks_takes_the_template() -> None:
-    assert _merge_owned(None) == _cursor_rendered()
-    assert _merge_owned("") == _cursor_rendered()
-    assert _merge_owned(_cursor_rendered()) == _cursor_rendered()
+    assert _merge_owned(None) == _grok_build_rendered()
+    assert _merge_owned("") == _grok_build_rendered()
+    assert _merge_owned(_grok_build_rendered()) == _grok_build_rendered()
     stale = _text(
-        {"version": 1, "hooks": {"sessionStart": [{**_cursor_ours(), "timeout": 5}]}}
+        {
+            "version": 1,
+            "hooks": {"sessionStart": [{**_grok_build_ours(), "timeout": 5}]},
+        }
     )
-    assert _merge_owned(stale) == _cursor_rendered()
+    assert _merge_owned(stale) == _grok_build_rendered()
 
 
 @pytest.mark.parametrize(
@@ -384,7 +383,9 @@ def test_an_operator_owned_file_apothem_would_have_to_damage_is_refused(
     with pytest.raises(_UnmergeableError):
         _merge_owned(existing)
     # The same text in an Apothem-owned file is replaced, after the backup.
-    assert merge_registration(existing, _cursor_rendered()) == _cursor_rendered()
+    assert (
+        merge_registration(existing, _grok_build_rendered()) == _grok_build_rendered()
+    )
 
 
 # --- identity: the project was renamed, moved or cloned again -------------------
@@ -464,4 +465,4 @@ def test_a_file_nested_too_deeply_is_treated_as_unreadable() -> None:
     assert strip_registration(_TOO_DEEP) == _TOO_DEEP
     with pytest.raises(_UnmergeableError):
         _merge_owned(_TOO_DEEP)
-    assert _unreadable_with_dispatcher(_TOO_DEEP + _CURSOR_DISPATCHER)
+    assert _unreadable_with_dispatcher(_TOO_DEEP + _GROK_BUILD_DISPATCHER)

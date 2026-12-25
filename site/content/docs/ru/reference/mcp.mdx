@@ -1,21 +1,28 @@
 ---
-title: "Серверы MCP"
-description: "Конфигурация серверов Model Context Protocol — серверы принадлежат оператору и регистрируются через нативный механизм MCP каждого инструмента; несколько адаптеров проецируют инвентарь MCP из общего профиля, остальные не создают записей серверов."
+title: "MCP-серверы"
+description: "Какие установки записывают MCP-серверы из вашего профиля, где добавить серверы самостоятельно для остальных инструментов и как разрешить помощнику обращаться к серверу."
 machineTranslated: true
-sourceHash: "0fdad1bd642d3d81"
+sourceHash: "16fc537771c57528"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Серверы Model Context Protocol (MCP) **принадлежат оператору**. Apothem хранит
-инвентарь MCP в общем профиле (`mcp_servers`). Адаптер, инструмент которого
-хранит свои серверы MCP в файле конфигурации, уже записываемом Apothem,
-проецирует этот инвентарь в этот файл; все остальные адаптеры не создают
-записей серверов, и регистрировать серверы через инструмент по-прежнему вам.
+Перечислите свои серверы Model Context Protocol (MCP) в профиле в разделе
+`mcp_servers`. Для Hermes, OpenCode и Qwen Code установка и обновление
+записывают их в собственную конфигурацию этих инструментов. Для любого другого
+инструмента добавьте сервер средствами самого инструмента.
 
-## Какие адаптеры проецируют инвентарь
+```yaml
+mcp_servers:
+  filesystem:
+    transport: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-filesystem", "/some/path"]
+```
 
-Таблица ниже сгенерирована из ячейки возможности `mcp_servers` реестра
-окружений для каждого адаптера.
+`transport` — это `stdio` (с `command`, `args`, `env`) либо `streamable-http`,
+`http` или `sse` (с `url`, `headers`). Записывайте секрет ссылкой, например
+`${GITHUB_TOKEN}`, а не самим значением.
+
+## Какие установки записывают ваши серверы
 
 {/* apothem:generated-reference:start */}
 
@@ -23,15 +30,18 @@ sourceHash: "0fdad1bd642d3d81"
 | --- | --- | --- |
 | Antigravity (`antigravity`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Claude Code (`claude-code`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| Cline (`cline`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | CodeBuddy (`codebuddy`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Codex (`codex`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
-| Cursor (`cursor`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| DeepSeek Harness (`deepseek-harness`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Gemini CLI (`gemini-cli`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | GitHub Copilot (`github-copilot`) | Not projected (unsupported) | Copilot MCP is configured in repository settings, the IDE, the Copilot CLI, or a custom agent profile; the adapter authors none of them. |
 | GLM (Z.ai) (`glm`) | Not projected (unsupported) | GLM is a model backend configured via Anthropic/OpenAI-compatible env; it exposes no native MCP-server surface. |
+| Grok Build (`grok-build`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Hermes (`hermes`) | Projected: written into the tool's MCP config | — |
 | Kimi Code (`kimi-code`) | Not projected (discovery-pending) | `.kimi-code/mcp.json` is the recognized operator-owned MCP surface; Apothem names it but defers authoring entries. |
 | Kiro (`kiro`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| Muse Code (`muse-code`) | Not projected (discovery-pending) | `mcp_servers` in the user settings.json is the recognized operator-owned MCP surface; Apothem names it but defers authoring entries. |
 | Open-Claw (`open-claw`) | Not projected (unsupported) | Open-Claw MCP lives in the mcp.servers config block managed via the openclaw mcp CLI; the adapter authors no entries. |
 | OpenCode (`opencode`) | Projected: written into the tool's MCP config | — |
 | Qwen Code (`qwen-code`) | Projected: written into the tool's MCP config | — |
@@ -41,105 +51,18 @@ sourceHash: "0fdad1bd642d3d81"
 
 {/* apothem:generated-reference:end */}
 
-## Где регистрируются серверы MCP
+OpenCode читает `{env:NAME}`, а не `${NAME}`, поэтому установка переписывает
+ссылки в переменных окружения, заголовках и URL и предупреждает о тех, которые
+переписать не может. На [странице OpenCode](/docs/harnesses/opencode)
+перечислены эти случаи и значения, из-за которых OpenCode 1 может не прочитать
+свою конфигурацию.
 
-Каждый инструмент регистрирует серверы MCP через собственный нативный механизм,
-и Apothem соблюдает эту поверхность, а не перезаписывает её. В Claude Code
-серверы регистрируются командой `claude mcp add` в `~/.claude.json`
-(пользовательская или локальная область) и в `.mcp.json` на уровне проекта;
-адаптер Claude Code не записывает ни один из этих файлов, а управляемые Apothem
-настройки Claude Code никогда не содержат блок `mcpServers`.
+## Добавление сервера вручную
 
-Адаптер `OpenCode` записывает инвентарь в блок `mcp` файла `opencode.json`.
-`OpenCode` выполняет подстановку `{env:NAME}` в своей конфигурации, а не
-`${NAME}`, поэтому адаптер записывает каждую ссылку `${NAME}` в переменных
-окружения, заголовках или URL сервера как `{env:NAME}`; незаданная переменная
-становится пустой строкой. Запись окружения, которая лишь передаёт переменную
-дальше под её же именем, например `GITHUB_TOKEN: ${GITHUB_TOKEN}`, опускается,
-потому что `OpenCode` запускает сервер со своим собственным окружением, и
-незаданная переменная остаётся незаданной;
-[страница OpenCode](/docs/harnesses/opencode) перечисляет случаи, когда это не
-так. Аргументы команды копируются как есть. `$NAME` в
-значении переменной окружения или заголовка либо любая другая форма `${...}`,
-например `${NAME:-default}` или простая `${NAME}` в аргументе команды,
-копируется как есть, и `apothem install` предупреждает, что
-`OpenCode` не разворачивает эту ссылку, называя место, где она находится, а не
-значение. `OpenCode` вставляет значение `{env:NAME}` в текст конфигурации,
-который читает, без экранирования (`OpenCode` 2 экранирует его, только когда
-иначе этот текст не удалось бы разобрать), поэтому значение с обратной косой
-чертой, двойной кавычкой или управляющим символом может помешать `OpenCode` 1
-прочитать файл, а в обеих версиях `\t` или `\n` в нём доходит до сервера как
-управляющий символ. `apothem install` предупреждает о таком значении; заново опишите
-весь этот сервер в `harnesses.opencode.mcp_servers.<name>`, поскольку
-переопределение заменяет сервер целиком, и запишите там значение как
-`{file:path}`; остальные инструменты сохраняют ссылку `${NAME}`.
-
-## Предоставление помощнику доступа к серверам MCP
-
-Исследовательские агенты только для чтения (`research-scout`, `citation-auditor`)
-поставляются с явным списком `tools` из `Read, Glob, Grep, WebSearch, WebFetch`.
-Claude Code допускает инструмент MCP в явный список субагента, только когда
-запись называет сервер в форме `mcp__<server>__*`. Ключ профиля
-`agent_mcp_servers` называет эти серверы для каждого агента:
-
-```yaml
-agent_mcp_servers:
-  research-scout:
-    - "your-scholarly-server"
-  citation-auditor:
-    - "your-scholarly-server"
-```
-
-Установка Claude Code добавляет по одной записи `mcp__<server>__*` на каждый
-названный сервер в строку `tools` каждого перечисленного агента и не меняет
-никакого другого агента или строки. Без ключа каждый агент сохраняет простой
-список, поэтому ни один агент не достигает инструмента MCP. Записывайте каждое
-имя сервера так, как его показывает `/mcp`. Claude Code записывает `:` и `.` как
-`_` в именах инструментов, поэтому установка выводит сервер
-`plugin:bio-research:biorxiv` как `mcp__plugin_bio-research_biorxiv__*`. Имя
-содержит буквы, цифры, `-`, `_`, `:` и `.`, начинается и заканчивается буквой
-или цифрой и никогда не содержит двух символов из `_`, `:` и `.` подряд
-(выведенная запись содержала бы `__`); `*`, пробельные символы и все прочие
-символы отклоняются.
-Разрешение называет каждый инструмент этого сервера, включая любой
-записывающий, поэтому выдавайте разрешение только серверу, которому доверяете
-поиск; инструкции агентов ограничивают их поиском, но окружение обеспечивает
-только те имена, которые вы перечислили. Разрешение для агента, которого не
-существует, или для агента без явного списка `tools` сообщается и пропускается.
-Переопределение для конкретного окружения в `harnesses.claude-code` дополняет
-общие списки.
-
-Разрешение применяется к установке через движок (`apothem install`) в
-`Claude Code` и в `Gemini CLI`. В `Gemini CLI` установка добавляет по одной
-записи `mcp_<server>_*` на каждый названный сервер в список разрешений `tools`
-перечисленного агента, например `mcp_your-scholarly-server_*`, и не меняет
-никакого другого агента или строки. `Gemini CLI` называет каждый инструмент MCP
-`mcp_{serverName}_{toolName}` и читает сервер из текста до первого подчёркивания
-после `mcp_`, поэтому к серверу, в имени которого есть подчёркивание, там
-обратиться нельзя. Apothem записывает разрешение `Gemini CLI` только для имени
-из букв, цифр и `-`: имя с подчёркиванием, двоеточием или точкой допустимо для
-`Claude Code`, но для `Gemini CLI` пропускается с сообщением и никогда не
-переписывается в другое имя. Агент, который уже достигает каждого сервера MCP
-(без списка `tools` или со списком, содержащим `mcp_*`), остаётся без изменений,
-и об этом сообщается. У `Gemini CLI` нет списка запретов, поэтому сервер,
-который называет собственный `disallowedTools` агента, не получает записи, и об
-этом сообщается: запрет побеждает, как и в `Claude Code`. Разрешение Gemini
-читает общие списки `agent_mcp_servers` и переопределение `harnesses.gemini-cli`,
-а не `harnesses.claude-code`. Остальные окружения игнорируют ключ: `Qwen Code`
-не документирует запись для конкретного сервера в `tools`; `OpenCode` управляет
-инструментами через разрешения; `Codex` и `Antigravity` не выводят списка
-инструментов.
-
-Плагин Claude Code собирается без профиля, поэтому два его агента сохраняют
-простой список. Чтобы дать им доступ к коннекторам без правки файлов плагина,
-определите собственного агента уровня пользователя в `~/.claude/agents/` под
-выбранным вами именем, который несёт тот же список `tools` только для чтения
-плюс нужные вам записи `mcp__<server>__*`.
-
-## Добавление сервера
-
-Зарегистрируйте сервер через нативный механизм вашего инструмента; каноническая
-форма записи — один ключ под `mcpServers`:
+Используйте команду или файл конфигурации самого инструмента, затем перезапустите
+его. В Claude Code команда `claude mcp add` пишет в `~/.claude.json`, а в проекте
+может лежать `.mcp.json`. Apothem не пишет ни в один из них. Обычный формат файла
+такой:
 
 ```json
 {
@@ -152,11 +75,43 @@ agent_mcp_servers:
 }
 ```
 
-Среда выполнения инструмента загружает зарегистрированные серверы при запуске
-сессии; перезапустите инструмент, чтобы он подхватил новые серверы.
+Claude Code называет инструменты сервера `mcp__<server>__<tool>`.
 
-## Соглашение об именовании
+## Доступ помощника к MCP-серверам
 
-Инструменты MCP становятся доступны ассистенту как `mcp__<server>__<tool>`
-согласно стандартному соглашению об именовании MCP-инструментов этого
-инструмента.
+Поставляемый помощник может вызывать только перечисленные у него инструменты, и
+ни у одного из них MCP-сервера в списке нет. Назовите серверы, к которым помощнику
+разрешено обращаться, в `agent_mcp_servers`:
+
+```yaml
+agent_mcp_servers:
+  research-scout:
+    - "your-scholarly-server"
+  citation-auditor:
+    - "your-scholarly-server"
+```
+
+`research-scout` и `citation-auditor` ищут научные источники; без такого
+разрешения они пользуются веб-поиском и загрузкой веб-страниц.
+
+**Разрешение распространяется на все инструменты сервера, в том числе на те, что
+записывают данные.** Разрешайте только сервер, которому доверяете для поиска:
+инструкции помощников ограничивают их поиском, но харнесс проверяет только
+перечисленные имена.
+
+| | Claude Code | Gemini CLI |
+|---|---|---|
+| Запись, добавляемая в `tools` помощника | `mcp__<server>__*` | `mcp_<server>_*` |
+| Имя сервера | Как показывает `/mcp`: не более 64 букв, цифр, `-`, `_`, `:` и `.`; начинается и заканчивается буквой или цифрой; никакие два из `_`, `:`, `.` не стоят подряд | Только буквы, цифры и `-`. Любое другое имя пропускается, о чём сообщается. |
+| Пример | `plugin:bio-research:biorxiv` превращается в `mcp__plugin_bio-research_biorxiv__*` | `mcp_your-scholarly-server_*` |
+| Переопределение для одного харнесса, дополняющее общие списки | `harnesses.claude-code` | `harnesses.gemini-cli` |
+
+- Ключ применяют только команды `apothem install` и `apothem update` для этих двух
+  харнессов; остальные его игнорируют. Другие помощники не меняются.
+- Сервер, названный в `disallowedTools` самого помощника, остаётся запрещённым.
+- О разрешении для несуществующего помощника или помощника без списка `tools`
+  сообщается, и оно пропускается.
+- У плагина Claude Code, установленного из менеджера плагинов, нет профиля, поэтому
+  разрешения он не применяет. Если у вас только этот плагин, напишите своего
+  помощника в `~/.claude/agents/` под новым именем, с тем же списком `tools` и
+  записями `mcp__<server>__*`.

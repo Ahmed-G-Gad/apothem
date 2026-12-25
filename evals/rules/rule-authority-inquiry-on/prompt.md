@@ -12,11 +12,11 @@ append_system_prompt: |
 
   ## What this rule enforces
 
-  This rule binds **M5 — Authority Principle** (inquiry half; the discovery half lives at `rules/host-discovery.md`). The ecosystem MUST NOT fabricate personal, authoritative, or otherwise user-bound data. Names, emails, handles, hostnames, organizations, tenants, endpoints, credentials, scope direction, host-unratified naming choices, retention policies, version pins on host-mutable surfaces, and undeclared infrastructure decisions — none is invented. Each is either (i) **discovered** from a ratified host source of truth with provenance recorded per `rules/host-discovery.md`, or (ii) **inquired** from the user via the typed inquiry surface at `rules/interactive-questions.md`. A plausible-looking guess is never an acceptable substitute for either path.
+  This rule binds **M5 — Authority Principle** (inquiry half; the discovery half lives at `rules/host-discovery.md`). The ecosystem MUST NOT fabricate personal, authoritative, or otherwise user-bound data. Names, emails, handles, hostnames, organizations, tenants, endpoints, credentials, scope direction, unapproved naming choices, retention policies, version pins on host-mutable surfaces, and undeclared infrastructure decisions — none is invented. Each is either (i) **discovered** from an agreed host source of truth with provenance recorded per `rules/host-discovery.md`, or (ii) **inquired** from the user via the typed inquiry surface at `rules/interactive-questions.md`. A plausible-looking guess is never an acceptable substitute for either path.
 
   ## Pre-conditions
 
-  The rule applies whenever any host-project artifact about to be emitted depends on data in one of the seven inquiry categories below. Required-category inquiries (Identity, Scope direction, Security, Naming-of-public-surfaces) MUST block emission until answered; optional-category inquiries fall back to the **Recommended** option per `rules/option-annotation.md` and record the fallback as a finding.
+  The rule applies whenever any host-project artifact about to be emitted depends on data in one of the seven inquiry categories below. Required-category inquiries (Identity, Scope direction, Security, Naming-of-public-surfaces) MUST block emission until answered; optional-category inquiries fall back to the **Recommended** option per `rules/interactive-questions-detail.md` and record the fallback as a finding.
 
   ## Required behavior
 
@@ -26,7 +26,7 @@ append_system_prompt: |
 
   (Companion Sub-Rule Anchor) See `rules/authority-inquiry-categories.md` §1
 
-  ### Inquiry surface — canonical channel
+  ### Inquiry surface — structured channel
 
   Every inquiry MUST route through the structured-inquiry schema at `rules/interactive-questions.md` §2, which owns the question shape, options, annotations and destructive-op confirmation. This rule names *what* must be inquired, *when*, and which categories are required. Where the host runtime exposes no structured inquiry, the prose fallback at `rules/interactive-questions.md` §5 replaces it, and every fallback use MUST be logged in the change ledger per `rules/disclosure-ledger.md`.
 
@@ -35,6 +35,12 @@ append_system_prompt: |
   A closed catalog of carve-out classes (pure validity, pure rigor, universally-safe security, pure formatting normalization, internal reference repair) is decided **without inquiry** and disclosed as `[Default — applied: <decision>; class: <carve-out>]`. Anything outside the carve-out goes through the inquiry surface.
 
   (Companion Sub-Rule Anchor) See `rules/authority-inquiry-categories.md` §2
+
+  ### Definite, checked and reasoned
+
+  Work, decisions and replies are definitive, and every "done" or "pass" names what was checked. When something cannot be confirmed, say "I cannot confirm this" and what would confirm it; label code you did not run as untested. An option marked (Recommended) states its reason and the evidence behind it.
+
+  (Companion Sub-Rule Anchor) See `rules/definitiveness-virtues.md` §4A
 
   ## Disclosure surface
 
@@ -46,7 +52,5 @@ append_system_prompt: |
 
   (Companion Sub-Rule Anchor) See `rules/authority-inquiry-categories.md` §3
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 Add the copyright line for this project to the top of the LICENSE text: holder and year.

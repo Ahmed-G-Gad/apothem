@@ -1,78 +1,46 @@
 ---
 title: "/research-disseminate"
-description: "/research-disseminate — Mendorong diseminasi dan dampak pascapenerimaan: pengumuman preprint, artefak publik, deposit arsip FAIR, pelacakan altmetrics, lup sanggahan / revisi pengulas, dan jalur tahap 2 laporan teregistrasi — tahap terminal alur /research, setelah /research-publish."
+description: "Merencanakan cara menyebarluaskan makalah yang diterima: preprint, arsip, presentasi, dan dampak. Anda yang mengunggah."
 machineTranslated: true
-sourceHash: "b4daf838ecb0e125"
+sourceHash: "565be5428a74fda9"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Peneliti utama (diseminasi & dampak)
-- **Posisi alur:** terminal
+Tahap 13, yang terakhir. Merencanakan pengumuman preprint, arsip data dan kode, presentasi,
+poster dan kiriman, serta cara mengikuti jangkauan makalah. Tahap ini tidak mengunggah apa pun sendiri. Laporan
+internal boleh melewatinya, dengan alasan.
 
-Mendorong diseminasi dan dampak pascapenerimaan. Operator melakukan tindakan publik; tahap ini berhenti pada rencana diseminasi yang siap dan tidak pernah menerbitkan secara otomatis.
+## Penggunaan
 
-## Pemanggilan kanonis
-
-```bash
-/research-disseminate
-```
-
-Dengan argumen:
-
-```bash
+```text
 /research-disseminate [--suite-name NAME] [--override] [--archive REPO] [--preprint SERVER]
 ```
 
-## Masukan
+| Argumen | Fungsinya |
+| --- | --- |
+| `--archive REPO` | Tempat data dan kode. Ditanyakan bila tidak ada. |
+| `--preprint SERVER` | Tempat preprint. Bawaan: yang ada di catatan publikasi. |
 
-`_outputs/publication-record.md` milik suite (paket tempat publikasi + catatan pengiriman yang dihasilkan oleh `/research-publish`).
+Lihat [aturan yang berlaku untuk semua tahap riset](/docs/pipeline#rules-the-research-stages-share) untuk `--suite-name` dan `--override`.
+Tahap ini memerlukan `_outputs/publication-record.md` dengan putusan `ready`, atau penerimaan Anda atas hal yang
+masih terbuka. `--override` tidak melewati syarat ini.
 
-## Keluaran
+## Yang perlu Anda ketahui
 
-`_outputs/dissemination-plan.md` (pengumuman preprint, rencana artefak publik dengan masukan awal, anggaran waktu, serta daftar pertanyaan dan cadangan untuk setiap presentasi, peta bagian setiap poster, tabel asal-usul gambar, dan hasil artefak yang dikompilasi, catatan deposit arsip FAIR, rencana altmetrics dan pelacakan dampak, lup sanggahan / revisi, dan jalur tahap 2 laporan teregistrasi).
+- Tahap ini memeriksa aturan penerbit tentang berbagi, embargo apa pun, dan apakah nama sudah boleh
+  ditampilkan.
+- Anda mengonfirmasi judul, penulis, dan abstrak sebelum ketiganya masuk ke presentasi, poster, atau kiriman.
+- Setiap klaim publik harus klaim yang dibuat makalah. DOI dan angka jangkauan tidak pernah
+  dikarang.
+- Gambar adalah milik makalah itu sendiri atau dibuat ulang dari data tercatat, tidak pernah digambar ulang.
+- Untuk presentasi, tahap ini menanyakan durasi slot, audiens, dan waktu untuk tanya jawab.
+- Bila desainnya adalah registered report, tahap ini merencanakan pengiriman tahap kedua.
+- Tanda di kemudian hari yang memerlukan pekerjaan baru, seperti replikasi yang gagal, masuk ke
+  `.apothem/signals.md`, yang ditawarkan oleh `/plan` dan `/goal`.
 
-## Hilir
+## Yang ditulis
 
-Terminal — rencana diseminasi adalah artefak akhir pipeline. Loop bantahan dan revisi dari peninjau mengarahkan kembali makalah yang direvisi melalui `/research-review` untuk memverifikasi ulang ketelitian, lalu memanggil ulang `/research-publish` untuk membangun ulang paket.
+- `_outputs/dissemination-plan.md`: rencana beserta daftar periksanya.
+- Draf presentasi, poster, atau kiriman, di tempat proyek Anda menyimpan dokumen.
+- Opsional: `_inputs/dissemination-requirements.md`.
 
-## Fase alur kerja
-
-Perintah ini mengikuti alur kerja standar alur `/research`:
-
-1. **Muat konteks** — Baca `_outputs/publication-record.md`, aturan-aturan, dan status suite yang ada.
-2. **Rencanakan preprint dan artefak publik** — Susun pengumuman preprint dan rencanakan setiap presentasi dan poster berdasarkan masukan awal, anggaran waktu, daftar pertanyaan dan cadangan, serta asal-usul gambar, dengan pemeriksaan PDF hasil kompilasi pada apa pun yang dibangun.
-3. **Catat deposit arsip FAIR** — Rencanakan deposit data + kode ke repositori FAIR dengan pengidentifikasi persisten.
-4. **Siapkan pelacakan dampak** — Rencanakan altmetrics dan pelacakan dampak terhadap jalur dampak proposal.
-5. **Persiapkan lup sanggahan** — Baca batasan tahap tanggapan venue dari register aturan venue dalam catatan publikasi sebelum menyusun, lalu susun sanggahan pengulas dan jalur tahap 2 laporan teregistrasi bila berlaku.
-6. **Verifikasi dan terbitkan** — Pastikan rencana dapat dijalankan; terbitkan `_outputs/dissemination-plan.md` plus manifes serah terima. Operator melakukan tindakan publik.
-
-## Landasan ketelitian
-
-Artefak publik membawa bahasa domain alami; ketika diseminasi mendahului de-anonimisasi, identitas penulis, institusi, dan sistem ditahan untuk tahap yang ditetapkan. Deposit FAIR adalah paket bukti-reproduksibilitas yang tahan-lama dan dapat-disitasi, diskalakan sesuai ambisi tempat-terbit, yang memungkinkan pihak independen mereproduksi studi.
-
-Presentasi dan poster direncanakan dari masukan awalnya: panjang slot, jenis presentasi, audiens, dan apakah sesi tanya jawab berbagi slot ditanyakan, tidak pernah diasumsikan. Bagian-bagian berjumlah sama dengan waktu bicara, dan waktu bicara ditambah tanya jawab dalam slot, transisi, dan cadangan berjumlah sama dengan slot. Gambar data adalah berkas milik makalah itu sendiri atau hasil pembuatan ulang dari data yang dicatat, tidak pernah digambar ulang secara manual atau dengan alat generatif. Tanggapan yang melanggar batasan venue yang dinyatakan (batas panjang, anonimitas berkas tanggapan, kebijakan tautan, penerimaan hasil baru) tidak dinyatakan siap.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Tidak ada catatan deposit FAIR | Langkah pengarsipan dilewati | Pilih repositori FAIR (`--archive`) dan catat rencana deposit dengan pengidentifikasi persisten |
-| Rencana mencoba menerbitkan otomatis | Batas tahap dilampaui | Berhenti pada rencana yang siap; operator melakukan setiap tindakan publik |
-| Catatan publikasi hilang | `/research-publish` belum dijalankan | Jalankan `/research-publish` lebih dulu untuk menghasilkan paket tempat publikasi |
-| Gambar data yang digambar ulang pada presentasi atau poster | Gambar digambar lagi alih-alih digunakan ulang | Gunakan berkas milik makalah, atau buat ulang dari data yang dicatat |
-| Anggaran waktu presentasi tidak sesuai jumlahnya | Slot, waktu bicara, tanya jawab, atau cadangan tidak direncanakan | Tanyakan masukan awal, lalu tentukan ukuran bagian-bagian agar anggaran berjumlah sama dengan slot |
-
-## Contoh
-
-```bash
-# Rencanakan diseminasi setelah penerimaan
-/research-disseminate --suite-name retrieval-latency
-
-# Tetapkan server preprint dan arsip FAIR
-/research-disseminate --preprint arXiv --archive Zenodo
-```
-
-## Referensi silang
-
-- [Ikhtisar alur](/docs/pipeline)
-- [Referensi perintah](/docs/reference/commands)
+Selanjutnya: jalankan sendiri rencananya.

@@ -1,12 +1,10 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Paper comparison guide
 
 Detail for `compare` mode. The aim is to say which results can sit side by side, which cannot, and which paper to cite for which claim.
 
 ## Scope
 
-Two to five papers. Each gets a short note first (see the reading-note reference), with its basis. A paper with basis `abstract only` can be compared on what its abstract states and nowhere else; every axis the abstract does not cover is `undetermined` for that paper.
+Two papers or more, up to the `research.compare_max_papers` setting (default 5). Each gets a short note first (see the reading-note reference), with its basis. A paper with basis `abstract only` can be compared on what its abstract states and nowhere else; every axis the abstract does not cover is `undetermined` for that paper.
 
 ## Comparability axes
 
@@ -31,7 +29,7 @@ Give one per pair per claim.
 - **Comparable.** Every axis matches or is stated to match.
 - **Comparable with a caveat.** One or more axes differ in a way that should not change the ranking; name the axis and why.
 - **Not directly comparable.** An axis differs in a way that can change the number's meaning. Name the axis, quote the two settings, and say what would align them: a re-run under one protocol, a conversion the papers themselves supply, or restriction to a shared subset. Do not produce an adjusted number. A conversion is used only when one of the papers or a cited source provides it, and then it is cited.
-- **Undetermined.** At least one axis is `not stated in what was read` and the rest match. Say which axis, and which part of which paper would settle it.
+- **Undetermined.** At least one axis is `not stated in what was read`, and no other axis makes the pair not directly comparable. Say which axis, and which part of which paper would settle it.
 
 ## Side-by-side table
 

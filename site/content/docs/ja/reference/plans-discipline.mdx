@@ -1,198 +1,227 @@
 ---
-title: "計画ディシプリン — プロジェクトローカルな一時的作業メモリ"
-description: "フロントマタースキーマ、ライフサイクル遷移、ADR への昇格、フックとバリデーターによる強制を用いて、プロジェクトローカルの一時的な作業メモリを .apothem/plans/ で管理します（レガシーの .plans/ ツリーは apothem migrate-workspace でアップグレードされます）。"
+title: "プランの規律: プロジェクト内の作業メモリー"
+description: "プランを置く場所（プロジェクトの .apothem/plans/）、git が保持するものと無視するもの、プランフォルダーの中身、フロントマター、ライフサイクル、その場所を守るチェックを説明します。"
 machineTranslated: true
-sourceHash: "8226e7d96c17a416"
+sourceHash: "218bb8671a5c6a09"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **下流のコントリビューター向けの、正規の規範的な参照です。** 本ドキュメントは、計画ディシプリンの独立した参照であり、公開リポジトリに同梱されます。ここで導入されるディシプリンは基礎的なものであり、以下のすべての指令は、明示的に別の記載がない限り `MUST` です。その基になった決定は [ADR 0001](/docs/adr/0001-project-local-plans) に記録されています。
-
----
+プランは、その対象となるプロジェクトの `<project-root>/.apothem/plans/` に置きます。別のマシンのセッションが続きから再開できるように、コミットできます。非公開の状態はコミットできません。このページの指示は、特に断りがない限り、すべて必須（MUST）です。理由は [ADR 0008](/docs/adr/0008-committable-workspace-state) に記録されています。
 
 ## 1. 定義と境界
 
-**計画**（plan）とは、プロジェクトについての推論の過程で生み出される、意図的で一時的な作業成果物であり、次を含むがこれに限りません:
+**プラン**とは、提供するためではなく、考えるために書くものすべてです。設計の下書き、タスクの分解、移行やロールアウトの手順、デバッグの記録、調査メモ、プロンプトの下書き、保存したトランスクリプトなどです。
 
-- アーキテクチャのスケッチ、システム設計のウォークスルー、コンポーネント分解。
-- 作業分解構造、多段階のタスクリスト、分解ツリー。
-- リファクタリング戦略、移行のウォークスルー、ロールアウトのシーケンス。
-- デバッグ日誌、仮説ログ、再現メモ。
-- 探索メモ、スパイクの記述、プロンプトの下書き、後で使うために保持されたアシスタントのトランスクリプト。
-- *出荷するため*ではなく、*思考するため*に書かれたあらゆるドキュメント。
-
-計画は、これらの隣接するクラスとはカテゴリとして明確に異なります:
-
-| 成果物 | ライフサイクル | 場所 | コミットされるか？ |
+| 成果物 | ライフサイクル | 場所 | コミットするか |
 |---|---|---|---|
-| **計画** | 一時的な作業メモリ | `<project-root>/.apothem/plans/`（唯一の正規ホーム）。レガシーな `<project-root>/.plans/` ツリーは `apothem migrate-workspace` でアップグレードします | **決して行わない**（gitignore 対象） |
-| **ADR**（Architecture Decision Record、アーキテクチャ決定記録） | 永続的、決定的 | プロジェクトが批准した ADR ディレクトリ | 常に |
-| **イシュー／PR の説明** | トラッカーに紐づく | GitHub またはそれと同等のもの | 該当なし（トラッカー） |
-| **ハーネスの指示ファイル**（ハーネスごとの正規のファイル名） | 永続的な挙動設定 | `<harness-config-root>/`（ハーネスに応じて、プロジェクトローカルまたはユーザースコープ） | 常に（リポジトリ内） |
-| **コード** | 計画の実行結果 | コードが置かれている場所 | 常に |
+| **プラン** | 一時的 | `<project-root>/.apothem/plans/` | あなたが指示したとき（§2） |
+| **決定記録（ADR）** | 恒久的 | プロジェクトの ADR フォルダー | 常にする |
+| **Issue や PR の説明** | トラッカーに紐づく | GitHub など | 該当なし |
+| **ハーネスの指示ファイル** | 長期的 | ハーネスが読む場所 | プロジェクト自身のもの: 常にする |
+| **コード** | プランの結果 | コードを置く場所 | 常にする |
 
-計画は ADR に先行します。計画が永続的な決定へと収束したとき、その決定は ADR へ **昇格** されます（§4 ライフサイクル）。計画そのものはアーカイブされるか、破棄されます。
-
----
+プランで長く効力を持つ決定が固まったら、その決定を ADR に昇格させます（§4）。
 
 ## 2. 場所、可視性、命名
 
-- **パス。** `<project-root>/.apothem/plans/` が唯一の正規ホームです。レガシーな `<project-root>/.plans/` ツリーはもはや正規ではありません。`apothem migrate-workspace`（§5）でアップグレードしてください。ハーネスの設定ディレクトリ（例: `~/.claude/plans/`、`~/.claude/.plans/`、`~/.codex/.plans/`）**ではありません**。デスクトップのスクラッチフォルダーでも**ありません**。`~/notes/` でも**ありません**。`tmp/plans/` でも**ありません**。
-- **可視性。** このフォルダーは、§6 の正規スニペットに従ってプロジェクトの `.gitignore` に登録されます。ハーネスは、いかなる書き込みの前にも、このエントリの存在を検証しなければなりません。存在しない場合は、一行のヘッダーコメントと本ドキュメントへのリンクを添えて、エントリを追記します。
-- **ファイル名の規約。** `YYYY-MM-DD--<kebab-case-slug>.md`。より大きなワークスペースでは、`.apothem/plans/<area>/YYYY-MM-DD--<slug>.md` の下でサブカテゴリ化します。
-  - 例: `.apothem/plans/2026-04-30--auth-refactor-strategy.md`、`.apothem/plans/api/2026-04-30--rate-limit-rollout.md`。
-- **インデックス。** 任意の `.apothem/plans/INDEX.md`（これも gitignore 対象）は、リンクとステータスを集約してもかまいません。これを作成・更新するツールはありません。置く場合は、置いた人が手で更新します。
-- **アーカイブ。** 収束した、または放棄された計画は `.apothem/plans/_archive/` に移動します。明示的な構造化照会による確認なしに削除されることは決してありません。
-- **計画の著作者ヘッダー。** 計画は、著作者ヘッダーの SPDX 行から **免除** されます（[`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) の §Exception List による）。それらは gitignore 対象の一時的なものであり、一時的な作業メモリに永続的な来歴マーカーを適用するのはカテゴリの誤りです。フロントマター（§3）が計画の来歴を担います。
+- **パス。** `<project-root>/.apothem/plans/` が唯一の置き場所です。ハーネスの設定フォルダー（`~/.claude/plans/` や `~/.codex/.plans/` など）でも、メモ用フォルダー、デスクトップ、一時フォルダーでもありません。古い `<project-root>/.plans/` は `apothem migrate-workspace` で移動します（§5）。
+- **ツール自身のプランモード。** ツールのプランモードが自分用に書く草稿（Claude Code では `~/.claude/plans`、Gemini CLI では一時フォルダー、Grok Build ではホームフォルダー）は、ツールが置いた場所に残ります。Apothem はそのための設定を変更しません。あなたが残すと決めるまで、それはこのページでいうプランではありません。セッションの後も残すプランは、`.apothem/plans/` に保存します。Kiro の `.kiro/specs/` のように、ある作業にツール自身の仕様書を使う場合は、その作業をそこに置いてください。Apothem がその作業に 2 つ目のプランを書くことはありません。
+- **非公開の状態は git の対象外。** プロジェクトの `.gitignore` に §6 の行を入れます。`/plan-spec`、`/plan-generate`、`/research-ideate`、`/research-spec`、レビュー系のコマンドは、行がなければ追加します。
+- **プランごとに 1 フォルダー。** `<YYYY-MM-DD>-<kebab-case-slug>/` とし、開始した UTC の日付と短い名前を付けます。中には、1 つの関心事につき 1 つの小さなファイルを置き、相対パスで相互にリンクします。大きな 1 ファイルにはしません。大きなワークスペースでは `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/` のようにまとめてもかまいません。古い単一ファイル名（`YYYY-MM-DD--<slug>.md`）のプランは、そのまま使えます。
+- **クイックプラン。** `kind: quick` を付けた短いエントリーファイル 1 つです（§3）。`/plan-spec --quick <slug>` の `plan.md`、`/research-spec --quick <slug>` の `brief.md`、または `/research-review --paper` の `review.md`（フォルダーは `<YYYY-MM-DD>-review-<paper-slug>/`）です。`plan.md` をその場でスイートに広げるには、そのフォルダーに対して `/plan-spec` を実行します。
+- **完全なスイート。** `PREAMBLE.md`、`MASTER-PLAN.md`、`PROGRESS.md`、`PLAN-NOTES.md`、`phases/NN-topic/`、`_spec/`、`_inputs/`、`_outputs/` で構成します。
+- **`_spec/`** のエントリーは `spec.md` です。要件、受け入れ基準、ほかのすべてのファイルを挙げた表を含みます。そのほかに、`mission.md`（依頼内容を一字一句そのまま）、付録ごとに 1 ファイル（`consideration-log.md`、`potency-map.md`、`preservation-audit.md`、`expertise-gap-log.md`、`question-resolution-audit.md`）、`spec.md` に収まらなくなったセクション、任意の `mockups/`、`diagrams/`、`supporting/`、`citations/` フォルダーを置きます。ファイルは kebab-case の Markdown です。プランスイートのチェックは、`spec.md` に挙げられていないファイルを報告します。
+- **`_inputs/` はどんな種類のファイルも受け付けます。** 渡されたものは、そのままそこに置きます。機密資料、ライセンスの対象となる資料、git には大きすぎるものは、`_inputs/private/` に置きます。
+- **レビューフォルダー。** スイートがない状態で開始した監査、レビュー、テスト、評価、強化のコマンドは、`<YYYY-MM-DD>-review-<slug>/` を作り、指摘事項とメモを `_inputs/` に、レポートを `_outputs/` に置きます。同じレビューの後続のコマンドは、同じフォルダーを使います。§6 の行がなければ、先に `.gitignore` に追加します。`/plan` の各ステージが、これをプランとして選ぶことはありません。
+- **研究スイート。** `_spec/mission.md`、`_spec/research-spec.md`、そして同じ `_inputs/` と `_outputs/` です。最初のステージ（`/research-ideate` または `/research-spec`）が日付付きのフォルダーを作成します。後続の研究コマンドに `--suite-name <slug>` を指定すると、名前が日付と `-<slug>` から成るフォルダーを使い、新しく作ることはありません。複数が一致する場合は確認します。
+- **スイートの選択。** パスを指定されない `/plan` のステージは、最後に変更されたスイートを選びます。`kind: quick` が付いたフォルダーはすべて飛ばし、`MASTER-PLAN.md` か `_spec/spec.md` を持つフォルダーだけを対象にするため、研究スイートが選ばれることはありません。
+- **アーカイブ。** 収束した、または放棄したプランは `.apothem/plans/_archive/` に移動します。あなたが承認しない限り、何も削除されません。任意の `.apothem/plans/INDEX.md` は、手作業で管理するためのものです。
 
----
+### `.apothem/` ワークスペース
 
-## 3. フロントマターのスキーマ（検証済み）
+プラン、研究、ゴール、ドキュメントの各コマンドは、作業状態をここにだけ保存します。作成した成果物は、プロジェクトの通常の場所に置かれます。コード、ドキュメント、研究スイートの `paper/`、`data/`、`analysis/figures/` です。
 
-すべての計画ファイルには、次が含まれます:
+```text
+<project-root>/.apothem/
+  plans/                          plans, one dated folder each
+    <YYYY-MM-DD>-<slug>/
+      PREAMBLE.md  MASTER-PLAN.md  PROGRESS.md  PLAN-NOTES.md
+      COMPLETION.md               written by the final phase
+      MASTER-INDEX.md  TRACE-MATRIX.md
+                                  large suites: phase index, requirement coverage
+      README.md                   optional overview
+      phases/NN-topic/            PHASE.md and REPORT.md per phase, with the
+                                  scripts and evidence of that phase
+      _spec/                      spec.md (entry), mission.md, the five appendix
+                                  files, topic files, mockups/ and other folders
+      _inputs/                    any file type: concept-brief.md, discipline-profile.md,
+                                  forge.md, handoff-manifest.yml, design.md, audit
+                                  findings, user files
+      _outputs/                   any file type: audit-report-<date>.md, model.md (what the
+                                  working model showed), design/ (design artifacts and
+                                  their index.md), phase report mirrors, research results, verify/findings.md,
+                                  verify/readiness.md, verify/conformance.md
+                                  and verify/closing.md
+      sources/<id>.md             research suites: one extract per source
+    <YYYY-MM-DD>-<slug>/plan.md   a quick plan (kind: quick)
+    <YYYY-MM-DD>-review-<slug>/   a review with no suite: _inputs/ and _outputs/
+    _archive/                     converged or abandoned plans
+  goals/<slug>/
+    spec.md                       the requirements a /goal run works through
+    state.md                      checklist, status, evidence, next action
+  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  handoffs/<slug>.md              one handoff note per child session
+  signals.md                      dated signals that may start new work
+  open-items.md                   open items carried between runs
+  traces/<run_id>.jsonl           one trace per run: the plan's folder name, or
+                                  goal-<slug> for a goal
+  docs/coverage.md                /plan-doc's map of public surfaces to doc pages
+  routing/signals.jsonl           tool-call records for the routing check
+  memory/  contexts/  learning/   shared memory, context and learning data
+  support/  providers/  backups/  ui-design/
+                                  installed support files, provider configs,
+                                  migration backups, design records
+  private/                        your notes that must never be committed
+```
+
+スイートには、ここに示すファイルとフォルダーだけを置きます。決定は `PLAN-NOTES.md` に、証拠は `_inputs/` かそれを生み出したフェーズのフォルダーに、補助スクリプトはそれを使うフェーズのフォルダーに入れます。`workspace-tree-grep` は、`.apothem/` の最上位にあるそれ以外のものを報告します。`plan-suite-structure-grep` は、スイートのフォルダーの名前と配置、`_spec/` の中身を確認します。余分なファイルをすべて報告するわけではありません。
+
+| パス | 書き込む側 | 内容 |
+|---|---|---|
+| `plans/<suite>/_spec/` | `/plan-spec` | 仕様書 |
+| `plans/<suite>/_inputs/handoff-manifest.yml` | 各ステージ | ステージごとに 1 ブロック: 読んだもの、書いたもの、判定。後のステージは、自分より前のブロックを読む |
+| `plans/<suite>/_outputs/verify/readiness.md` | `/plan-verify --mode readiness` | `/plan-execute` が読む判定 |
+| `plans/<suite>/_outputs/verify/conformance.md` | `/plan-verify --mode conformance`、およびフェーズ間の `/plan-execute` | `/plan-doc` が読む判定 |
+| `plans/<suite>/_outputs/verify/closing.md` | `/plan-verify --mode closing` | `CONFORMS` であればプランは完了。適合判定を置き換えないため、修正後にもう一度実行できる |
+| `goals/<slug>/` | `/goal` | 要件をテキストで渡した場合はその要件を収めた `spec.md` と、新しいセッションで再開できるよう項目ごとに保存する `state.md` |
+| `traces/` | `/plan`、`/goal` | ステージまたは項目ごとに 1 件の[トレース](/docs/reference/tracing)記録 |
+| `signals.md` | 新しい作業に気づいたセッション、およびリリースや公開の後のチェック | 日付付きのシグナル。セッション開始フックが未完了のものを一覧にし、`/plan` と `/goal` は開始時に読んで、未完了のものを 1 つずつ提案する。有効にした無人実行は、最も古いものに取りかかる（[ステージファイル](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/stage-files.md)） |
+| `open-items.md` | 締めくくり時の各セッション | 残された項目と担当者 |
+| `handoffs/<slug>.md` | 子セッションを開始するセッション | 子が作業を始めるのに必要なもの |
+| `routing/signals.jsonl` | ツール呼び出しフック | ツール呼び出しごとに 1 件の[実行シグナル](/docs/reference/hooks#execution-signals) |
+| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | 以前の作業のコピーと `REPORT.md` |
+| `docs/coverage.md` | `/plan-doc` | 公開している各機能をどのページが説明しているか、確認した事実、不足 |
+
+**コミットするもの。** ステージは、プロジェクトに納める成果物をコミットします。コードとテスト、ドキュメント、ADR、変更履歴のエントリー、リリース記録です。ここにあるファイルを自分からコミットすることはありません。あなたが指示すると、それらだけのコミットにします。
+
+| 状態 | git での扱い | 理由 |
+|---|---|---|
+| `plans/`、`goals/`、`docs/`、`handoffs/`、`open-items.md`、`signals.md`、`memory/` 内の Markdown ファイル | コミットできる | 後のセッション、チームの仲間、クラウドのチェックアウトがここから再開する |
+| `private/`（この場所、または上記のどのフォルダーの中でも） | 無視する | 非公開のメモ、機密の資料、個人データ |
+| 監査の指摘事項と監査レポート（ファイル名で判別） | 無視する | 修正前の弱点が書かれている場合がある |
+| `adopted/`、`contexts/`、`learning/`、`traces/`、`routing/`、`memory/` 内の JSON ストア | 無視する | 非公開のメモリーのコピー、または 1 台のマシンの記録 |
+| `support/`、`providers/`、`backups/`、`ui-design/` | 無視する | マシン固有のパス、インストールされたコピー、大きなファイル |
+
+状態をコミットする前に、非公開の事実、認証情報、自分のマシンのパスが含まれていないか読んで確認し、次に `python -m apothem.conformity.gate --check no-global-plans --strict .` を実行してください。公開リポジトリでは誰でも読むことができ、後でファイルを削除しても履歴からは消えません。`.apothem/` 全体を無視しているプロジェクトは、これまでどおり動作します。プランをコミットしたくなったら、§6 の行に差し替えてください。
+
+**データ保存先。** `apothem install` は、ハーネス間で共有する `memory/`、`contexts/`、`learning/` も作成します。次の 2 つのプロファイル設定は、この保存先だけを移動します。
+
+| 設定 | 値 | 効果 |
+|---|---|---|
+| `workspace.scope` | `project-local`（既定）、`user-home` | `project-local`: `--project PATH` を指定したインストールではプロジェクトの下、ユーザースコープのインストールではハーネスの設定フォルダーの下。`user-home`: ホームフォルダーの下。Claude Code、Hermes、OpenClaw、OpenCode のインストールは、この値に関係なく、ツール固有のフォルダーに保存先を作る |
+| `workspace.directory_name` | 1 つのフォルダー名。既定は `.apothem` | 保存先を入れるフォルダー。上と同じ 4 つの例外がある |
+
+インストールが `plans/` を作るのは、両方の設定が既定値のときのプロジェクトに対してだけです。別の `directory_name` を使う場合は、保存先を git の対象外にするため、`.gitignore` に `<directory_name>/*` を追加してください。
+
+`--project PATH` を指定してインストールしたハーネスは、独自の設定もプロジェクトに書き込み、サポート用のファイルを `.apothem/support/` に置くことがあります。これらは設定であり、作業状態ではありません。
+
+## 3. フロントマターのスキーマ（検証対象）
+
+各プランのエントリーファイル（クイックプランでは `plan.md`）には、次を記載します。
 
 ```yaml
 ---
 title: <human-readable title>
-project: <git-remote-url-or-canonical-local-path>
+project: <git-remote-url-or-project-name>
 created: <YYYY-MM-DD>
 updated: <YYYY-MM-DD>
 status: draft | in-progress | converged | abandoned | superseded
 tags: [<kebab>, ...]
 supersedes: [<prior-plan-relative-path>, ...]  # [] when none
 promotes-to: [<ADR path>, ...]  # [] when none
+kind: quick | suite  # quick plans only; see below
 ---
 ```
 
-計画用の JSON スキーマは [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json) にあり、上のフィールドはすべて必須です。`/plan-spec --quick` コマンドは、これに合致するフロントマターを書き込みます。書き込み後に計画ファイルをスキーマと照合するものはありません。計画は gitignore 対象なので、CI のチェックからは見えません。
+`kind` は、すべての `/plan` ステージが確認する唯一のマーカーです。クイックプランでは `quick`、そのプランがスイートに広がった後は `suite` になります。完全なスイート自身のファイルには書きません。そのほかのフィールドは、すべてスキーマ [`plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json) で必須です。`/plan-spec --quick` は、このスキーマに合うフロントマターを書きます。その後、フロントマターを確認するものはありません。`project` には、自分のマシンのパスや、認証情報を含むリモートのアドレスを決して書きません。
 
----
+## 4. ライフサイクルと昇格の流れ
 
-## 4. ライフサイクルと昇格のワークフロー
+| 状態 | いつ | 行うこと |
+|---|---|---|
+| `draft` | プランを作成したとき | |
+| `in-progress` | 作業中 | 実質的な編集のたびに `updated` を更新する |
+| `converged` | 長く効力を持つ決定が固まった | 決定を新しい ADR として書き、そのパスを `promotes-to` に入れる。その後、必要ならプランをアーカイブする |
+| `abandoned` | 方針を取りやめた | アーカイブする。破棄するのは、あなたが承認した場合のみ |
+| `superseded` | 新しいプランに置き換わった | このプランのパスを、新しいプランの `supersedes` に入れる |
 
-1. **ドラフト** — 初回の作成。`status: draft`。
-2. **進行中** — 活発に反復されている。`status: in-progress`。実質的な編集ごとに `updated` を更新します。
-3. **収束** — 永続的な決定が結晶化する:
-   1. その決定を、プロジェクトが批准した ADR の場所に、新しい ADR として抽出します。
-   2. 計画の `promotes-to` を ADR のパスに設定します。
-   3. `status: converged` を設定します。
-   4. 任意で `.apothem/plans/_archive/` に移動します。
-4. **放棄** — 方向性が放棄される。`status: abandoned`。アーカイブするか、明示的な構造化照会を伴って破棄します。
-5. **置換** — 新しい計画が古い計画を置き換えるとき、新しい計画の `supersedes` を古い計画のパスに設定し、古い計画の `status` もそれに応じて設定します。
+昇格は、プランの内容が長く残る記録になる唯一の方法です。コミットしたプランも作業メモであることに変わりはなく、プロジェクト自身のソースやドキュメントに丸ごとコピーすることはありません。
 
-昇格は、計画の内容が永続的になり、バージョン管理され、チームメイトから見えるようになる *唯一の* 経路です。**いかなる計画も、丸ごとコミットされたソースに移行されることはありません。**
+## 5. 古いプランを取り込む
 
----
+**`.plans/` や、プロジェクト内のハーネスごとの保存先から:** [`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace) を実行します。先に `--dry-run` を付けて、何が移動されるかを確認してください。取り込むものはバックアップされ、競合する記録を上書きすることはありません。
 
-## 5. 移行プロトコル — 一度限り、ハーネスの計画ディレクトリからプロジェクトごとの `.apothem/plans/` へ
+**ハーネス独自のプランフォルダー**（`~/.claude/plans/` など）**から:** これを行うコマンドはありません。手作業で行います。
 
-> **注。** このプロトコルは、計画ディシプリンを初めて採用する下流プロジェクトに適用されます。従前の計画成果物がハーネスの設定ディレクトリ（例: `~/.claude/plans/`、`~/.claude/.plans/`、または別のハーネスの同等のパス）の中にある場合です。エコシステム自体に対する再帰的なケースは、ハーネスローカルな計画の状態をソースに物理的に移すのではなく、gitignore することで解決されます。
+1. まず、フォルダー全体を安全な場所にコピーします。
+2. 各プランがどのプロジェクトのものかを判断します。`project` フィールド、リポジトリのアドレス、パスが手がかりです。分類できないものは、別に取り分けます。
+3. 各プロジェクトで、§6 の行を `.gitignore` に追加し、git が `.apothem/` 内の非公開のものをすでに追跡していないことを確認します。
+4. 各プランを、§3 のフロントマターと `kind: quick` を付けて `<YYYY-MM-DD>-<slug>/plan.md` にコピーします。名前が使われている場合は、別の名前にします。上書きは決してしません。
+5. 元のファイルを削除する前に、コピーと元のファイルを比較します。
 
-> **ツール。** すでにレガシーなレイアウトにあるプロジェクト（隣接する `<project-root>/.plans/` ツリーと、ハーネスごとの `<project-root>/.apothem/<harness>/{memory,contexts,learning}` ストア）では、`apothem migrate-workspace` コマンドが両者を、共有の `<project-root>/.apothem/{plans,memory,learning,contexts}` ワーキングディレクトリに統合します。このコマンドは冪等かつ非破壊的です。消費するすべてのソースをバックアップし、`.plans/` を `.apothem/plans/` に移動し、ハーネスごとのメモリとコンテキストのストアを和集合でマージし、学習シグナルを連結のうえ重複排除し、衝突するレコードを決して上書きしません。まずは `apothem migrate-workspace --dry-run` を実行して、移動をプレビューしてください。
+## 6. 下流向けの `.gitignore` スニペット（正規版、コピー＆ペースト用）
 
-移行は冪等であり、ハーネスローカルな計画ディレクトリが削除される直前まで可逆です（削除後は、`./.audit/plans-backup-<timestamp>.tar.gz` のバックアップ tarball がロールバック用の成果物を提供します）。以下の例では `~/.claude/plans/` を使います。アクティブなハーネスの同等のパスに読み替えてください。
-
-**ステップ 1 — インベントリ。** ハーネスローカルな計画ディレクトリ配下のすべてのファイルを列挙し、`plan-artifact (quarantined)` に分類します。
-
-**ステップ 2 — 来歴マップ。** 各計画について、推測された宛先プロジェクトと信頼度スコアを伴う来歴記録を構築します。信頼度は、フロントマターの `project` フィールド、本文スキャンのシグナル（リポジトリの URL、パッケージ名、絶対パス）、文脈上の手がかりから導出されます。
-
-**ステップ 3 — マッピングの確認。** 完全なマップが、単一の統合された構造化照会としてオペレーターに提示されます（ファイル数が快適な単一プロンプトのサイズを超える場合は、密にバッチ化された一連の照会として）。各計画について、オペレーターは次のいずれかを選びます:
-
-- **確認（Confirm）** — 推測された宛先プロジェクトを確定します。
-- **再割り当て（Reassign）** — 別のプロジェクトに割り当てます（オペレーターが把握しているプロジェクトの一覧を提示します）。
-- **延期（Defer）** — 後で仕分けるために `~/.claude/.audit/orphan-plans/<original-name>` に移動します。
-- **破棄（Discard）** — 明示的で別途確認された構造化照会がある場合に限ります（これは破壊的な操作です）。
-
-多くの計画で信頼度が `high` の場合、プロンプトは、ログ内のすべての個別の決定を依然として表示しつつ、ラウンドトリップを減らすための *confirm-all-high-confidence* の操作を提示します。
-
-**ステップ 4 — 移動前のプロジェクト準備。** 一意の宛先プロジェクトごとに:
-
-1. プロジェクトのルートが存在し、読み取り可能であることを検証します。
-2. それが git リポジトリであることを検証します（git ではないルートについては、続行、初期化、またはスキップのいずれを行うかを構造化照会チャネル経由で提示します）。
-3. `<project-root>/.apothem/plans/` が存在することを確認します。存在しなければ `mkdir -p` で作成します。
-4. プロジェクトの `.gitignore` に §6 の正規スニペットが含まれていることを検証します。含まれていなければ、この移行をクレジットするヘッダーコメントとともに追記します。
-5. `<project-root>/.apothem/plans/` が git によってすでに追跡されていないことを検証します。追跡されている場合（過去のコントリビューターのミス）は、*untrack-and-keep*、*untrack-and-remove-from-history*、*abort* のオプションを添えて、構造化照会チャネル経由で提示します。
-
-**ステップ 5 — 移動。** 確認された各計画 → 宛先のペアについて:
-
-1. 宛先のファイル名を計算します。ソースにフロントマターがあれば §3 に従って正規化します。なければ、本文をフロントマター（status `draft`、project フィールドを設定、created は mtime から、tags は `[migrated]`）で包み、`YYYY-MM-DD--<slug>.md` にリネームします。
-2. 宛先に名前の衝突がある場合は、`-imported-<unix-timestamp>` を付加し、リネームをログに記録します。
-3. ファイルをコピーし（mtime を保持）、宛先で SHA-256 が一致することを検証してから、ソースを unlink します。
-4. `<project-root>/.apothem/plans/_migration-manifest.md`（これも gitignore 対象）にエントリを追記し、元のハーネスローカルのパス、宛先のパス、元の SHA-256、タイムスタンプ、この移動を承認した構造化照会の回答を記録します。
-
-**ステップ 6 — 検証。** すべての移動の後:
-
-1. ハーネスローカルな計画ディレクトリが空であることを確認します（孤立した計画がある場合は、そのハーネスの監査／隔離ディレクトリ内にあり、まもなく削除されるディレクトリの外にあります）。
-2. 各宛先プロジェクトに、中身のある `.apothem/plans/` とマニフェストがあることを確認します。
-3. SHA-256 によって、移行された内容が元のものと一致することを抜き取りで確認します。
-
-**ステップ 7 — tarball と削除。** ステップ 1 で取得した一時スナップショットから抽出した、移動前のハーネスローカルな計画ツリー全体を含む `./.audit/plans-backup-<ISO-timestamp>.tar.gz` を作成します。その後、準備完了を確認する最終的な構造化照会を経て、いまや空になったハーネスローカルな計画ディレクトリを削除します。
-
-**ステップ 8 — 監査記録。** すべての移動、延期されたすべてのファイル、すべての破棄、すべての衝突リネーム、すべての gitignore の追記を要約した `./.audit/plans-migration.md` を出力します。
-
----
-
-## 6. 下流の `.gitignore` スニペット（正規、コピー＆ペースト用）
-
-このエコシステムを採用するすべてのプロジェクトは、次のブロックをその `.gitignore` に追加しなければなりません:
+Apothem を使うすべてのプロジェクトは、`.gitignore` にこのブロックを入れなければなりません（MUST）。
 
 ```text
-# Apothem working directory (project-local shared state: plans, memory,
-# learning, contexts; gitignored — never committed). The sole canonical plans
-# home is `.apothem/plans/`.
+# Apothem workspace: the state a later session resumes from can be committed;
+# everything else stays on this machine. The last matching line decides, so
+# keep the order.
 # See: <repo-url>/blob/main/site/content/docs/reference/plans-discipline.mdx
-# Ignore the CONTENTS of this directory (not the directory) so the
-# `.keep` negation below can take effect.
 .apothem/*
 !.apothem/.keep
+!.apothem/plans/
+!.apothem/goals/
+!.apothem/docs/
+!.apothem/handoffs/
+!.apothem/memory/
+!.apothem/open-items.md
+!.apothem/signals.md
+# Never committed, even inside the folders above.
+.apothem/memory/*
+!.apothem/memory/*.md
+.apothem/**/private/
+.apothem/**/*-audit-findings.md
+.apothem/**/audit-report-*.md
+.apothem/**/elevate-*.md
+.apothem/**/.env*
+.apothem/**/*.pem
+.apothem/**/*.key
+.apothem/**/*.log
 ```
 
-任意の `.keep` の免除は、内容を漏らすことなく、空のパスを刈り込むツールの中でディレクトリの存在を保ちます。`.keep` を含めるかどうかは、`/plan` の初回呼び出し時に構造化照会チャネルを通じて、プロジェクトごとに決定されます。`.apothem/*` と `!.apothem/.keep` の行が正規のスニペットです。レガシーな `<project-root>/.plans/` ツリーをまだ持つプロジェクトは、`apothem migrate-workspace`（§5）を実行して `.apothem/plans/` へアップグレードします。
+最初の行がフォルダー内のすべてを無視し、`!` の行がそれぞれ 1 つずつ git の対象に戻します。そのため、新しい種類のファイルは、指定するまで git に入りません。フォルダー自体が無視されていると、git はその中のファイルを対象に戻せません。最初の行が `.apothem/` ではなく `.apothem/*` なのはこのためです。すべてを git の対象外にするには、`.apothem/*` と `!.apothem/.keep` だけを使ってください。`.keep` ファイルは任意です。空のまま置くと、新しいクローンにもフォルダーが存在するようになります。
 
----
+## 7. 自己強制の仕組み
 
-## 7. 自己強制のメカニズム
+- **指示。** `AGENTS.md`、`CLAUDE.md`、`.github/copilot-instructions.md`、`src/apothem/output-styles/baseline.md` がこのルールを記載します。いずれかがルールを落とすと、`plans-discipline-language-grep` のチェックが失敗します。Baseline スタイルは、プランにあたる回答をプランファイルに書き、プロジェクトが見つからない場合はどこでプランを立てるかを尋ねます。
+- **`/plan-spec --quick <slug>`** は、正しい場所にプランを書き、ハーネスの設定フォルダーは拒否します。
+- **プラン書き込みガード**は、ファイルの書き込みとシェルコマンドに対する[フック](/docs/reference/hooks)です。プランがプロジェクトの `.apothem/plans/` の外に書かれそうな場合に、注記を追加します。書き込みを報告するだけで、ブロックはしません。
+- **`no-global-plans-grep`** は[コンフォーミティゲート](/docs/conformity-gate)のチェックで、git が `.apothem/` 内の非公開またはマシン固有の状態や、既知の種類の認証情報を追跡している場合や、プランフォルダーが `<project-root>/.apothem/plans/` 以外の場所にある場合に失敗します。
 
-このディシプリンは、今後のあらゆるセッションを生き延びなければなりません。以下の強制の面は必須であり、公開されたエコシステムに組み込まれています:
+## 8. アンチパターン（いかなる場合も禁止）
 
-1. **`AGENTS.md` およびミラーの指示面** — トップレベルの必須の挙動ブロックで、次の内容を述べます。*"Planning artifacts are written to `<project-root>/.apothem/plans/` — the sole canonical plans home. A legacy `<project-root>/.plans/` tree is no longer canonical; operators upgrade an existing one via `apothem migrate-workspace`. They are never written to any harness configuration directory (for example `~/.codex/` or `~/.claude/`) and never to a global location. This rule is non-negotiable; §2 of `site/content/docs/reference/plans-discipline.mdx` states it in full."* このブロックは `plans-discipline-language` バリデーターによって検出されます。
-2. **ハーネスごとのリポジトリ内指示ファイル** — そのハーネスの指示面に適したフレーミングで、同じ指令をミラーします（§4 *Plans Discipline*）。登録された各ハーネスの面で、同じバリデーターによって検出されます。
-3. **デフォルトの出力スタイル** — 応答が計画の形状を持つ内容（多段階の戦略、分解、設計のウォークスルー、デバッグ日誌）を生み出す場合、スタイルはその成果物をインラインで出力して破棄するのではなく、プロジェクトローカルの `.apothem/plans/` への書き込みへ振り向けます。スタイルは明示的に次のように指示します: *「プロジェクトルートが発見できない場合、どこで計画するかをオペレーターに尋ねる構造化照会で停止する。」*
-4. **すべての委任ワーカープロンプト** — 計画の成果物の宛先として `.apothem/plans/` を指定する *Output Surface* のスタンザと、ハーネスローカルの計画ディレクトリを禁止として指定する *Anti-Pattern* のスタンザを持ちます。
-5. **クイック計画コマンド `/plan-spec --quick <slug>`** — §3 のフロントマターを付けて `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md` に書き込みます。プロジェクトの `.gitignore` に §6 のスニペットがあることを確かめ、ハーネス設定ルートのパスへの書き込みは拒否します。（`/plan` そのものは計画パイプライン全体を実行します。）
-6. **`pre-tool-use` フック — `plan-write-guard`** — すべてのファイル書き込みツールの呼び出しとシェルコマンドを検査します。対象パスが、ハーネスローカルの計画の場所（例: `~/.claude/plans/...` や `~/.codex/.plans/...`）、またはヒューリスティックが計画の形状を持つと判定する他のグローバルなエコシステムのパスに一致する場合、フックはセッションに注記を加え、現在のプロジェクトの `.apothem/plans/` へのリダイレクトを提案する構造化照会を勧めます。このフックは助言のみで、書き込みを報告するだけで決してブロックしません。ルールは下記の CI バリデーターが強制します。
-7. **CI バリデーター** — `no-global-plans` は、コミットされた計画の作業メモリが公開ツリーに再び現れると、ビルドを失敗させます。`plans-discipline-language` は、正規の指令がいずれかの登録済みハーネスの指示ファイル、またはデフォルトの出力スタイルから抜け落ちると失敗します。バリデーターの正規のターゲットの面（ファイルシステム契約として保持）は、下のフェンスブロックに列挙されています。
-
-```text
-AGENTS.md
-CLAUDE.md
-src/apothem/output-styles/default.md
-.github/copilot-instructions.md
-```
-
-8. **Pre-commit フック** — 上記をローカルにミラーし、いかなるコミットも取り込まれる前にディシプリンが強制されるようにします。
-
----
-
-## 8. アンチパターン（カテゴリとして禁止）
-
-- ハーネスの設定ディレクトリ（例: `~/.claude/plans/` や `~/.codex/.plans/`）、またはその他のグローバルな場所の中に計画を書くこと。
-- 計画をプロジェクトの git 履歴にコミットすること（コミット時のフックはこれを拒否すべきです）。
-- 計画と ADR を混在させること（ライフサイクル、場所、コミットの状態がそれぞれ異なります）。
-- フロントマターのない計画、日付で始まるファイル名のない計画、`project` フィールドのない計画。
-- プロジェクトをまたぐ計画（一つの計画、二つのプロジェクト）。分割してください。プロジェクトごとに一つの計画です。
-- ハーネス設定の同期（例: Claude Code 用の `~/.claude`）によって計画をマシン間で共有すること。計画をプロジェクトローカルに保つための構造的な論拠は、次のとおりです。プロジェクトのリポジトリ *こそが* 同期の仕組みであり、計画の共有が正当化される稀な場合にも、その正当化自体が、内容を ADR へ昇格させるべきというシグナルになります。
-- 委任ワーカーのプロンプト、スキルの本文、または出力スタイルの内部に計画の内容を埋め込むこと。これらの面は *永続的な挙動設定* であり、計画は *一時的な作業メモリ* です。
-- 計画ファイルに著作者ヘッダーの SPDX 行を適用すること（計画は設計上免除されています。§2 と、[`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) の §Exception List を参照）。
-
----
+- ハーネスの設定フォルダーや、そのほかのグローバルな場所に置いたプラン。
+- コミットしたプランに含まれる、非公開の状態、認証情報、自分のマシンのパス。
+- ワークスペースの状態と製品への変更を、1 つのコミットにまとめること。
+- ADR に混ぜたプラン。
+- フロントマター、`project` フィールド、日付付きフォルダーのないプラン。
+- 小さくリンクし合うファイルのフォルダーではなく、大きな 1 ファイル。
+- 2 つのプロジェクトで 1 つのプラン。プロジェクトごとに 1 つ書きます。
+- ハーネスの設定フォルダーの同期によって、マシン間で共有するプラン。代わりに、プランをプロジェクトと一緒にコミットしてください。
+- サブエージェントのプロンプト、スキル、出力スタイルの中に入れたプランの内容。これらは長く残る設定であり、プランは一時的なものです。
 
 ## 関連項目
 
-- [ADR 0001](/docs/adr/0001-project-local-plans) — プロジェクト内に置く計画に関する意思決定記録。[意思決定記録](/docs/adr) にすべての ADR とテンプレートがあります。
-- [`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) — 著作者ヘッダーの SPDX 行のディシプリン（計画はカテゴリとして免除されています）。
-- ハーネス規約のページ — マルチサーフェスのハーネス規約（計画ディシプリンは、登録済みのすべてのハーネス指示ファイルと、オプトインされたすべての任意の面にわたる共有された主張として現れます）。パス:
-
-```text
-site/content/docs/reference/ai-conventions.mdx
-```
+- [決定記録](/docs/adr): すべての ADR とテンプレート
+- [ディレクトリツリー](/docs/reference/directory-tree#the-project-workspace): ワークスペースの全体像
+- [AI の規約](/docs/reference/ai-conventions): すべての指示ファイルに共通する主張

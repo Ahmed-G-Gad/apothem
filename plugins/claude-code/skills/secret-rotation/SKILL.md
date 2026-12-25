@@ -5,13 +5,7 @@ user-invocable: true
 argument-hint: "[--scope PATH]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep"
-metadata:
-  version: "0.1.0"
-  updated: "2026-10-24"
-  archetype: "security-template"
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 ## Purpose
 
@@ -29,63 +23,61 @@ The user asks to retire and replace a compromised credential. Trigger phrases: "
 
 The skill carries a deliberately narrow surface. It is NOT:
 
-- **Not a full secret-scanner replacement.** Detection is coarse — high-entropy strings, known key prefixes, and the host's ratified secret patterns. Exhaustive scanning is `gitleaks` / `trufflehog` territory under `conformity/secret_leak_grep.py` and the host's CI; this skill routes the broad sweep there and acts on the confirmed exposure.
-- **Not an issuer client.** The skill names the revocation and re-issue steps the operator performs at the credential's issuer (cloud console, registry, identity provider); it does not hold issuer credentials or call issuer APIs on the operator's behalf.
-- **Not a history-rewrite engine.** History rewriting (`git filter-repo`, BFG) is surfaced as an operator decision under the per-file destructive-op floor, never executed silently.
+- **Not a full secret-scanner replacement.** Detection is coarse: high-entropy strings, known key prefixes, and the project's own secret patterns. Exhaustive scanning belongs to the secret scanner the project already uses (found per `rules/host-discovery.md` in its CI, pre-commit, or tooling configuration); this skill sends the broad sweep there and acts on the confirmed exposure.
+- **Not an issuer client.** The skill names the revocation and re-issue steps the user performs at the credential's issuer (cloud console, registry, identity provider); it does not hold issuer credentials or call issuer APIs on the user's behalf.
+- **Not a history-rewrite engine.** History rewriting (`git filter-repo`, BFG) is surfaced as a user decision under the per-file destructive-op floor, never executed silently.
 
 ## Workflow
 
 Five ordered steps. The order is the safety contract — step 2 (revoke) MUST precede step 3 (re-issue); the procedure NEVER mints a replacement while the leaked key is still live.
 
-1. **Detect the exposure surface.** Glob the scope (`--scope PATH`, default project root) and Grep for the host's ratified secret patterns, known key prefixes, and high-entropy literals. Enumerate **every** file and line where the credential appears. Run `git log -p -S '<fragment>'` to find the historical commits that introduced or carried the secret. **Criterion:** the full surface — working tree AND history — is reported; the skill never acts on a partial enumeration, because a missed occurrence is a credential still leaking after rotation "completes".
+1. **Detect the exposure surface.** Glob the scope (`--scope PATH`, default project root) and Grep for the project's own secret patterns, known key prefixes, and high-entropy literals. Enumerate **every** file and line where the credential appears. Run `git log --all --oneline --name-only -S '<fragment>'` to find the commits, on every ref, that added or removed the secret. Pass a fragment that identifies it without being usable (a key id, or a few characters), because a command line reaches the shell history and the process list, and leave out `-p`, which would print the secret. **Criterion:** the full surface — working tree AND history — is reported; the skill never acts on a partial enumeration, because a missed occurrence is a credential still leaking after rotation "completes".
 
-2. **Revoke the compromised credential at its issuer — FIRST.** Direct the operator to revoke the leaked credential at its issuer (cloud console, registry, identity provider) before any other action. A live leaked key is an open door; revocation closes it before a replacement exists. **Criterion:** revocation is confirmed by the operator. The skill does NOT advance to step 3 on an unconfirmed revocation — STOP and re-confirm.
+2. **Revoke the compromised credential at its issuer — FIRST.** Direct the user to revoke the leaked credential at its issuer (cloud console, registry, identity provider) before any other action. A live leaked key is an open door; revocation closes it before a replacement exists. Then have the user check the issuer's access or audit log from the date of first exposure for use they do not recognize; any such use is an incident, not only a rotation, and goes to the user as one. **Criterion:** revocation is confirmed by the user. The skill does NOT advance to step 3 on an unconfirmed revocation — STOP and re-confirm.
 
-3. **Re-issue a replacement.** Direct the operator to mint a new credential at the same issuer with the **minimum scope** the workload requires (least-privilege, not a copy of the old grant). Capture the new value only into the step-4 indirection surface — **never echo it to STDOUT, never write it to a tracked file, never paste it into a report.** **Criterion:** a replacement exists and its value is held only behind indirection.
+3. **Re-issue a replacement.** Direct the user to mint a new credential at the same issuer with the **minimum scope** the workload requires (least-privilege, not a copy of the old grant). Capture the new value only into the step-4 indirection surface — **never echo it to STDOUT, never write it to a tracked file, never paste it into a report.** **Criterion:** a replacement exists and its value is held only behind indirection.
 
-4. **Rewire configuration through indirection.** Replace every plaintext occurrence from step 1 with an env-var reference or a secret-manager lookup discovered per `rules/host-discovery.md` (the host's ratified `.env` convention, vault path, or cloud secret-manager). The replacement reads the value at runtime; the tracked source carries only the **reference**. **Criterion:** zero plaintext secrets remain in tracked config — every site reads through indirection.
+4. **Rewire configuration through indirection.** Replace every plaintext occurrence from step 1 with an env-var reference or a secret-manager lookup discovered per `rules/host-discovery.md` (the project's environment-file convention, vault path, or cloud secret manager). The replacement reads the value at runtime; the tracked source carries only the **reference**. **Criterion:** zero plaintext secrets remain in tracked config — every site reads through indirection.
 
-5. **Verify no plaintext residue remains.** Re-run the step-1 sweep over the working tree and confirm **zero** plaintext hits. Re-run `git log -p -S '<fragment>'`; when the secret persists in history, surface the history-rewrite decision under the per-file destructive-op floor (one structured-inquiry invocation per affected ref, every option's `default-pointer:` carrying the verbatim `no-default: user decision required` marker). Confirm the new credential resolves through indirection and the workload reaches a working run. **Criterion:** working-tree sweep is clean, history disposition is decided (rewritten or operator-accepted-with-rationale), and the workload runs green on the replacement.
+5. **Verify no plaintext residue remains.** Re-run the step-1 sweep over the working tree and confirm **zero** plaintext hits. Re-run the step-1 history search; when the secret persists in history, surface the history-rewrite decision (clones, forks and caches keep the old objects, so a rewrite never replaces revocation) under the per-file destructive-op floor (one structured-inquiry invocation per affected ref, every option's `default-pointer:` carrying the verbatim `no-default: user decision required` marker). Confirm the new credential resolves through indirection and the workload reaches a working run. **Criterion:** working-tree sweep is clean, history disposition is decided (rewritten or user-accepted-with-rationale), and the workload runs green on the replacement.
 
 ## Return Contract
 
-Maximum response: 800 tokens. Structure:
+Maximum response: the `agents.return_contract_tokens` setting for `secret-rotation` (default 800). Structure:
 
 - **Summary:** one sentence stating the credential rotated and its disposition.
 - **Exposure surface:** every file / line / historical commit where the secret appeared.
 - **Actions taken:** revocation confirmation, re-issue confirmation, indirection rewiring per file.
 - **Residue verification:** working-tree and history sweep results; pending history-rewrite decisions.
 - **Outstanding-obligation ledger** (when the rotation began from the incidental-discovery trigger): record that the secret was removed from the working tree in this change-set NOW, and that BOTH version-control-history rotation AND credential rotation at the issuer remain outstanding until steps 2, 3, and 5 confirm them.
-- **Surfaced gaps:** out-of-axis concerns (deeper scan, related credentials) per M6. Empty: `none`.
+- **Surfaced gaps:** concerns outside the rotation (deeper scan, related credentials) per `rules/expertise-posture.md`. Empty: `none`.
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits, adapted to this skill's user-invocable security role so the destructive-op floor is preserved across the rotation surface.
-
 ### Refusal & Escalation
 
-REFUSE any request that asks the skill to act outside its mission — exhaustive secret-scanning, holding issuer credentials, silent history rewriting, rotating a credential the operator has not confirmed exposed. Refusal is explicit: name what was refused, name the mission boundary crossed, and surface escalation through the structured-inquiry channel per `rules/interactive-questions.md` (canonical channel; three-segment option annotation; never free-form prose as primary input). When revocation cannot be confirmed, STOP before re-issue — a replacement minted beside a live leaked key doubles the exposure.
+REFUSE any request that asks the skill to act outside its mission — exhaustive secret-scanning, holding issuer credentials, silent history rewriting, rotating a credential the user has not confirmed exposed. Refusal is explicit: name what was refused, name the mission boundary crossed, and surface escalation through the structured-inquiry channel per `rules/interactive-questions.md`. When revocation cannot be confirmed, STOP before re-issue — a replacement minted beside a live leaked key doubles the exposure.
 
 ### Output Surface
 
-The rotation report writes to STDOUT. NEVER write a captured secret value to a tracked file, a report, or STDOUT. Configuration edits land at the host's ratified paths per `rules/host-discovery.md`; indirection references replace plaintext in place. Audit-internal scratch lands under `.audit/` (gitignored-class per the canonical `.gitignore` snippet); NEVER write rotation working state to a global location.
+The rotation report writes to STDOUT. NEVER write a captured secret value to a tracked file, a report, or STDOUT. Configuration edits land at the project's own paths per `rules/host-discovery.md`; indirection references replace plaintext in place. Working notes, never holding the secret value, land in the `_inputs/private/` folder, which git ignores, of the suite in use or, with none, of the review folder `<project-root>/.apothem/plans/<YYYY-MM-DD>-review-<slug>/` (`rules/canonical-layout.md` §8). In a git project, before the first note, run `git check-ignore -q .apothem/private` at the project root; when it fails, add the `.gitignore` block of `rules/canonical-layout.md` §8 first and tell the user. NEVER write rotation working state to a global location.
 
-### File-Authoring Contract
+### New Files
 
-When the skill emits a NEW file (rare; the rotation path edits existing config in place), the file follows the project's own header and license convention, found per `rules/host-discovery.md`, or carries no header when the project has none. In a user project the skill MUST NOT stamp the Apothem SPDX header or run Apothem scripts; inside the Apothem repository, a new file gets the canonical header through `scripts/inject-header.py`. A `.env` file never carries a header. Edits to existing config preserve any existing header.
+A new file follows the project's own conventions, found per `rules/host-discovery.md`; the skill runs the project's own tools, never Apothem's.
 
 ### Structured Inquiry on Ambiguity
 
-When the rotation reaches a decision in any of the seven authoritative-data categories per `rules/host-discovery.md` and `rules/authority-inquiry.md` — identity (credential owner), scope direction (which secret, which environment), preference (secret-manager choice), security (rotation cadence, allowed egress), naming of public surfaces, infrastructure endpoints (issuer, vault path), version pins — and the host is silent, route the resolution through the structured-inquiry channel with the three-segment option annotation per `rules/interactive-questions.md` §3 (rationale / recommendation / default-pointer). NEVER fabricate authoritative data. The replacement landing in production-ready form — config rewired, no plaintext residue, workload green — satisfies the same-change-set discipline per `rules/production-ready-prs.md`. **Per-file destructive-op floor.** Every history-rewriting step (`git filter-repo`, BFG, force-update of a ref) and every delete / overwrite-without-retention of an exposed file routes through the structured-inquiry channel on a per-file (per-ref) basis per `rules/interactive-questions.md` §6 — one invocation per ref, every time, no `multiSelect` batching, every option's `default-pointer:` carries the verbatim `no-default: user decision required` marker.
+When the rotation reaches a decision in any of the seven authoritative-data categories per `rules/host-discovery.md` and `rules/authority-inquiry.md` — identity (credential owner), scope direction (which secret, which environment), preference (secret-manager choice), security (rotation cadence, allowed egress), naming of public surfaces, infrastructure endpoints (issuer, vault path), version pins — and the host is silent, ask through the structured-inquiry channel with a rationale, a recommendation, and a default pointer per `rules/interactive-questions.md` §3. NEVER invent authoritative data. The replacement landing in production-ready form — config rewired, no plaintext residue, workload green — satisfies the same-change-set discipline per `rules/production-ready-prs.md`. **Per-file destructive-op floor.** Every history-rewriting step (`git filter-repo`, BFG, force-update of a ref) and every delete / overwrite-without-retention of an exposed file routes through the structured-inquiry channel on a per-file (per-ref) basis per `rules/interactive-questions.md` §6 — one invocation per ref, every time, no `multiSelect` batching, every option's `default-pointer:` carries the verbatim `no-default: user decision required` marker.
 
 ## Recommended Next Step
 
-**Run `python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --check secret-leak-grep <path>`** from the host project's root, once for each file the rotation touched, to confirm that no plaintext secret is left after rotation. Name each file: the bare `--check secret-leak-grep .` directory form is not a runnable invocation. On Windows, use `python` in place of `python3` and the full path, since Windows PowerShell and cmd do not expand `~`: `$HOME\.apothem\src\apothem\conformity\gate.py` in PowerShell, or `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` in cmd; from an Apothem checkout, the script is `src/apothem/conformity/gate.py`. The gate runs by its script path with `-E -s`, so no module in the project folder, no `PYTHONPATH` entry and no user site-packages can load code into it. To run the host's other mechanical conformity checks, use `--all .` in place of `--check secret-leak-grep <path>`; that run does not include the secret-leak matcher.
+**Re-run the project's own secret scanner over every file the rotation touched**, found per `rules/host-discovery.md` in its CI, pre-commit, or tooling configuration, and confirm no plaintext secret is left. When the project has no scanner, repeat the step-1 read-only search (the known key prefixes, the leaked value's fragment, and high-entropy literals) over those files and the history, and report that no dedicated scanner ran.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
-- **Drives →** ● Every exposed-credential rotation the operator invokes. ● Every plaintext-to-indirection config rewiring under the host's ratified secret surface. ◐ The per-ref history-rewrite decision under the destructive-op floor.
+- **Drives →** ● Every exposed-credential rotation the user invokes. ● Every plaintext-to-indirection config rewiring under the project's secret surface. ◐ The per-ref history-rewrite decision under the destructive-op floor.
 - **Satisfies →** ● `skills/README.md` registry row "secret-rotation" (skills/ class). ● `rules/production-ready-prs.md` supply-chain-posture preservation (no secret literal in tracked source).
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
-- **Gated by ←** ● The harness's tool surface (Read / Write / Edit / Glob / Grep / Bash). ● Operator confirmation of revocation before re-issue.
-- **Cross-bound with ↔** ↔ `rules/host-discovery.md` (secret-manager and `.env` convention discovery). ↔ `rules/interactive-questions.md` (per-ref destructive-op floor on history rewrites). ↔ `rules/production-ready-prs.md` (supply-chain posture). ↔ `conformity/secret_leak_grep.py` (the mechanical sweep this skill routes to). ↔ `skills/ecosystem-audit/SKILL.md` (sibling skill under the same registry section).
+- **Gated by ←** ● The harness's tool surface (Read / Write / Edit / Glob / Grep / Bash). ● User confirmation of revocation before re-issue.
+- **Cross-bound with ↔** ↔ `rules/host-discovery.md` (secret-manager and `.env` convention discovery, and the project's own secret scanner). ↔ `rules/interactive-questions.md` (per-ref destructive-op floor on history rewrites). ↔ `rules/production-ready-prs.md` (supply-chain posture). ↔ `skills/vuln-triage/SKILL.md` (advisories rather than leaked credentials).

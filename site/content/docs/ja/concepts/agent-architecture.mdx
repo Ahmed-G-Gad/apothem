@@ -1,155 +1,51 @@
 ---
 title: "エージェントアーキテクチャ"
-description: "Apothem が、フック面やルール形式の異なる 17 種類の AI ハーネスにわたって、単一のエージェント能力コホートをどのように投影するか。"
+description: "20 個のハーネスアダプターがそれぞれ登録するフック、ルールの配置先、設定ファイルをレンダリングするかどうか。"
 machineTranslated: true
-sourceHash: "010507f641498ee1"
+sourceHash: "4eb8c405ecfca70a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-これは開発者向けの技術仕様ページです。Apothem の内部語彙 ——
-アダプタークラス、マテリアライザー、伝播マニフェスト、姉妹規約への収束
-—— を、一般の読者向けにやわらげることなくそのまま使用します。
+アダプターの作者向けです。20 個のアダプターがそれぞれ登録するフック、ルールの配置先、ファイルをコピーして配置するのか設定ファイルをレンダリングするのかを示します。共通のプロトコルは[ハーネスアダプターの抽象化](/docs/architecture/harness-adapter-abstraction)で説明しています。すべての対象と機能は[ハーネスレジストリ](/docs/reference/harness-registry)に一覧があります。
 
-Apothem は単一の共有プロファイル(`~/.config/apothem/profile.yaml`)を読み込み、
-登録済みの 17 個のアダプター向けにハーネスネイティブな構成を生成します。
-これらのハーネスはエージェント能力モデルを共有していません。すなわち、
-ツール呼び出し前のフックを公開するものもあれば、フラットな `.md` ファイルから
-ルールを実行するもの、すべてのルールを単一の指示ファイルに埋め込むもの、
-インストール時にプロファイル駆動の構成をレンダリングするものもあります。
-このページでは、その相違点と、それをまたいで Apothem が適用する規律を整理します。
+## 各アダプターが登録するもの
 
-## ハーネスごとのエージェント能力マトリクス
+「フック」の列は、アダプターが登録するイベントです。「サポートファイルのみ」は、フックのファイルを参照用にインストールするだけで、実行されるものがないことを意味します。「クラス」の列は[アダプターのクラス](#アダプターのクラス)で説明しています。
 
-以下のマトリクスは 17 種類すべてのハーネスを対象とします。列は、アダプターが
-接続する PreToolUse フック面（ハーネスが文書化しているフックをアダプターが登録しない
-場合は、セルにその旨を記載します）、Apothem がルールを有効化するために用いる形式、
-アダプタークラス([アダプタークラスの解説](#アダプタークラスの解説)を参照)、
-そしてアダプターがマテリアライザーを介してネイティブ構成をレンダリングするか
-どうかです。
+| ハーネス | フック | ルールの配置先 | クラス | レンダリングするファイル |
+|---------|-------|--------------------|-------|---------------|
+| antigravity | サポートファイルのみ（ベンダーにはフックがある） | `GEMINI.md` と、Apothem プラグイン内のルール | Class I | なし |
+| claude-code | SessionStart、PreToolUse、PostToolUse、PostToolUseFailure、Stop | `rules/` 内の `.md` ファイルと、`CLAUDE.md` 内のブロック | Class II-A | なし（設定テンプレート） |
+| cline | なし。ベンダーが文書化しているフックはプラグインコードで、ファイル形式ではない | `~/.cline/rules/apothem-rules.md` | Class I | なし |
+| codebuddy | `.codebuddy/settings.local.json` に SessionStart、PostToolUse。PreToolUse はなし: ベンダーはそこでの `additionalContext` を文書化していない | `.codebuddy/rules/apothem-rules.md` | Class I | なし |
+| codex | `hooks.json` に SessionStart、PreToolUse、Stop | `AGENTS.md` と、インストールしたスキルが参照するルール | Class I | なし |
+| deepseek-harness | サポートファイルのみ | ツール固有のフォルダーの `AGENTS.md` | Class I | なし |
+| gemini-cli | サポートファイルのみ（ベンダーにはフックがある） | `GEMINI.md` と `.gemini/.apothem/support/rules/` | Class I | なし |
+| github-copilot | `.github/hooks/apothem.json` に sessionStart、postToolUse、postToolUseFailure。preToolUse はなし: ベンダーはそこで権限のフィールドしか読まない | `.github/copilot-instructions.md` | Class I | なし |
+| glm | なし。ツールではなくモデルプロバイダー | なし。`.apothem/providers/glm.toml` のみ | Class I | なし |
+| grok-build | プロジェクトの `.cursor/hooks.json` に sessionStart。デスクトップアプリとターミナルアプリの両方が読む | `.cursor/rules/` 内の `.mdc` ファイル 1 つ。`description`、`globs`、`alwaysApply` 付き | Class I | なし |
+| hermes | サポートファイルのみ | `config.yaml` と、外部のスキルフォルダー。その中のスキル 1 つはすべてのセッションで読み込まれます | Class II-B | `config.yaml` |
+| kimi-code | サポートファイルのみ | `AGENTS.md` と `.kimi-code/.apothem/support/` | Class I | なし |
+| kiro | `.kiro/hooks/apothem.json` に SessionStart、PostCompact。ツールイベントのフックはなし: ベンダーはその出力を無視する | `.kiro/steering/apothem-rules.md` | Class I | なし |
+| muse-code | なし。ベンダーはフックの置き場所を文書化しているが、形式は文書化していない | `.agents/AGENTS.md` 内のブロック。プロジェクトに `AGENTS.md` も `CLAUDE.md` もない場合に読まれる | Class I | なし |
+| open-claw | サポートファイルのみ | `openclaw.json` と、各ワークスペースの `apothem/AGENTS.md`（`bootstrap-extra-files` フックが読み込む） | Class II-B | `openclaw.json` |
+| opencode | サポートファイルのみ | `opencode.json` と、ネイティブのコマンド、スキル、エージェント | Class II-B | `opencode.json` |
+| qwen-code | SessionStart、PreToolUse、Stop | `QWEN.md` と、ネイティブのコマンド、スキル、エージェント | Class II-B | `settings.json` / `QWEN.md` |
+| trae | なし | `.trae/rules/apothem-rules.md` | Class I | なし |
+| windsurf | Devin Local 向けに `.devin/config.local.json` に SessionStart、PostToolUse。PreToolUse はなし: ベンダーはそこでコンテキストを渡す手段を文書化していない | `.devin/rules/` 内のファイル 1 つ。`.windsurfrules` は書き込まない | Class I | なし |
+| zed | なし | プロジェクトルートの `.rules` | Class I | なし |
 
+## アダプターのクラス
 
-| ハーネス | PreToolUse フック面 | ルール有効化形式 | アダプタークラス | マテリアライザー |
-|---------|-------------------------|------------------------|---------------|--------------|
-| antigravity | ネイティブのフック面は存在するが、Apothem はサポート資料のみ | `GEMINI.md` および Antigravity CLI プラグインのルール | クラス I | なし |
-| claude-code | ネイティブの PreToolUse / PostToolUse / Stop / SessionStart | `rules/` 配下のフラットな `.md` ルール | クラス II-A | なし（ベンダー設定テンプレート） |
-| codebuddy | `.codebuddy/settings.local.json` 内のネイティブの SessionStart と PostToolUse。PreToolUse ガードはなし（ベンダーはそこで `additionalContext` を文書化していない） | `.codebuddy/rules/apothem-rules.md` プロジェクトルールファイル | クラス I | なし |
-| codex | ネイティブの `hooks.json` ライフサイクルフック | `AGENTS.md` と、インストール済みスキルが参照するサポートルール | クラス I | なし |
-| cursor | プロジェクトの `.cursor/hooks.json` 内のネイティブの `sessionStart`。ツールイベントのフックはまだない | 1 つの `.mdc` ワークスペースルールファイル（MDC フロントマター: `description` / `globs` / `alwaysApply`） | クラス I | なし |
-| gemini-cli | ネイティブのフック面は存在するが、Apothem はサポート資料のみ | `GEMINI.md` と、`.gemini/.apothem/support/rules/` 配下のサポートルール | クラス I | なし |
-| github-copilot | `.github/hooks/apothem.json` 内のネイティブの sessionStart と postToolUse。preToolUse ガードはなし（ベンダーはそこで権限フィールドのみを読み取る） | `.github/copilot-instructions.md` 内のルール | クラス I | なし |
-| glm | なし（モデルバックエンドであり、エージェントツール面はない） | `.apothem/providers/glm.toml` バックエンドプロバイダー構成（ルールコホートなし） | クラス I | なし |
-| hermes | サポート資料のみ | `config.yaml` と外部スキルディレクトリ | クラス II-B | `config.yaml` |
-| kimi-code | サポート資料のみ | `AGENTS.md` と、`.kimi-code/.apothem/support/` 配下のサポートルール | クラス I | なし |
-| kiro | `.kiro/hooks/apothem.json` 内のネイティブの SessionStart と PostCompact。ツールイベントのフックはなし（ベンダーはその出力を無視する） | `.kiro/steering/apothem-rules.md` ステアリングファイル | クラス I | なし |
-| open-claw | サポート資料のみ | `openclaw.json` と追加のスキルディレクトリ、および `bootstrap-extra-files` フックが読み込むワークスペースのルールファイル `apothem/AGENTS.md` | クラス II-B | `openclaw.json` |
-| opencode | サポート資料のみ | プロファイルでレンダリングされた JSON と、ネイティブのコマンド、スキル、エージェント | クラス II-B | `opencode.json` |
-| qwen-code | ネイティブの SessionStart / PreToolUse / PreCompact / PostCompact / Stop | `QWEN.md` と、ネイティブのコマンド、スキル、エージェント | クラス II-B | `settings.json` / `QWEN.md` |
-| trae | なし | `.trae/rules/apothem-rules.md` プロジェクトルールファイル | クラス I | なし |
-| windsurf | `.devin/config.local.json` 内の、Devin Local 向けのネイティブの SessionStart と PostToolUse。PreToolUse ガードはなし（ベンダーはそこでコンテキストチャネルを文書化していない） | `.devin/rules/` 内の 1 つのルールファイル | クラス I | なし |
-| zed | なし | プロジェクトルートの `.rules` フラットファイル | クラス I | なし |
+- **Class I** は、同梱の内容をハーネスの所定の場所にコピーまたは変換します。プロファイルから設定ファイルをレンダリングしません。
+- **Class II-A** は同じ処理に加えて、ベンダーの設定ファイルをテンプレートから管理します。
+- **Class II-B** は、マテリアライザーを使ってプロファイルをハーネス自身の設定ファイルにレンダリングします。
 
+## どの内容がどのハーネスに配られるか
 
-マトリクスに関する注記:
-
-- **claude-code** は、最も広いネイティブ面を持つアダプターです。ネイティブの PreToolUse、
-  PostToolUse、Stop、SessionStart フックを備え、ベンダー設定テンプレートを
-  同梱します。`CLAUDE.md` に、センチネルで区切られた管理ブロックを 1 つ書き込み、
-  センチネルの外側にあるオペレーターの文章はそのまま残します。
-- **codex** は `hooks.json` を通じてネイティブのライフサイクルフックをインストールし、
-  エージェントを TOML に変換し、コマンドプロンプトを Codex スキルとしてラップし、
-  `config.toml` はオペレーター所有のまま残します。
-- **antigravity** は `~/.gemini/GEMINI.md` をグローバルなコンテキストのアンカーとして保持し、
-  `~/.gemini/config/plugins/apothem/` 配下に Apothem プラグインをインストールします。
-  アダプターが Antigravity のフックスキーマの変換を担うまで、フックファイルは
-  サポート資料として保持されます。
-- **cursor** は、ベンダーの MDC フロントマター（`description`、`globs`、`alwaysApply`）を
-  備えた 1 つの `.mdc` ファイルを介してルールを有効化します。アダプターは単一ファイルの
-  `.cursorrules` を書き込みません。
-- **windsurf** は `.devin/rules/` を使用します。アダプターは単一ファイルの
-  `.windsurfrules` を書き込みません。
-- **hermes** と **open-claw** は、ネイティブの構成ファイルをレンダリングし、各ハーネスが
-  文書化しているスキルディレクトリの設定を通じて、Apothem のサポートスキルディレクトリを
-  接続します。サポートされていない共有コホートは、Apothem 所有のサポートサブツリーの下に残ります。
-- **qwen-code** は、コンテキストとフックディスパッチについて文書化された `settings.json` の
-  キーをレンダリングし、その後、Qwen ネイティブのコマンド、スキル、エージェントの
-  ディレクトリを使用します。
-
-## ハーネスをまたぐオーケストレーションの規律
-
-Apothem は **姉妹規約への収束** を適用します。すなわち、同一の
-オペレーター起動可能なワークフローを、一つの共有形式に押し込むのではなく、
-各ハーネスのネイティブな慣用表現へと投影します。claude-code 配下では
-フラットな `.md` ファイルとして有効化されるルールが、cursor 配下では
-`.mdc` ワークスペースルールに、gemini-cli 配下では `GEMINI.md` の
-埋め込みセクションに、qwen-code では `QWEN.md` 内の連結参照と
-ネイティブな探索ディレクトリになります —— 意図は同じで、各ハーネスの方言で
-表現されます。
-
-正規マスターコホートは次の場所にあります:
+内容の元は 1 つです。
 
 ```
 src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines,templates,schemas}/
 ```
 
-各アダプターはこのコホートのサブセットを伝播します。ハーネスごとの
-サブセットは `src/apothem/lib/propagation-manifest.yaml` で宣言されており、
-このマニフェストは、どのアーティファクトがどのハーネスにどの形式で届くかに
-関する唯一の信頼できる情報源です。アダプターがマニフェスト外のアーティファクトを
-発明することはなく、マニフェストが、それをホストする面を持たないハーネスに
-アーティファクトを割り当てることもありません。
-
-## アダプタークラスの解説
-
-Apothem は、共有プロファイルをハーネスネイティブな出力へ翻訳する方法に
-よって、アダプターを 3 つのクラスに分類します。
-
-- **クラス I —— 生伝播。** アダプターは正規マスターアーティファクト
-  (マニフェストで宣言されたサブセット)を、レンダリング工程なしに直接
-  ハーネスの構成場所へコピーします。マテリアライザーはありません。
-  antigravity、codebuddy、codex、cursor、gemini-cli、github-copilot、glm、
-  kimi-code、kiro、trae、windsurf、zed がクラス I です。
-- **クラス II-A —— 生伝播 + ベンダー束縛の設定テンプレート。** アダプターは
-  アーティファクトを生伝播し、加えてベンダーのスキーマに束縛された
-  ベンダー固有の設定テンプレートを管理します。claude-code がクラス II-A です。
-- **クラス II-B —— プロファイルでレンダリングされる単一面マテリアライザー。**
-  アダプターは、マテリアライザーを通じて共有プロファイルを単一の
-  ネイティブ構成面へとレンダリングします。hermes、open-claw、opencode、
-  qwen-code がクラス II-B です。
-
-## マテリアライズ時の挙動
-
-クラスの区別は、マテリアライズ時 —— オペレーターがハーネスに対して
-CLI を実行するとき —— に現れます:
-
-- `apothem install --harness <H>` は `<H>` 向けのマニフェストサブセットを
-  伝播し、クラス II-A / II-B のアダプターについてはハーネスネイティブな
-  構成をレンダリングします。
-- `apothem verify --harness <H>` は、管理対象のファイルが存在し、解析できることを
-  確認します。`--profile PATH` を指定すると、それらをそのプロファイルが生成するで
-  あろうものとも照合し、ずれがあれば失敗します。
-- `apothem status` は、各ハーネスがインストール済みかどうか、そして現在の共有
-  プロファイルからずれているかどうかを報告します。
-- `apothem doctor` は、登録済みの全アダプターにわたってハーネスごとの
-  健全性 —— `ok`、`not_installed`、`needs_project`、`verify_failed`、
-  `hook_failed`、または `error` —— を報告します。
-
-完全なコマンド面については [CLI リファレンス](/docs/cli-reference) を
-参照してください。
-
-## 相違点の分類体系
-
-17 種類のハーネスは 3 つの軸に沿って相違します。マトリクス内の
-ハーネスごとの違いは、いずれもこのうちの一つに帰着します。
-
-
-| 軸 | 17 種類のハーネスにわたって観測される範囲 |
-|------|---------------------------------------------|
-| フック面 | ネイティブな複数イベント（claude-code、codex、qwen-code）→ ベンダーがモデルに届けるイベントでのネイティブ（codebuddy: SessionStart と PostToolUse、cursor: sessionStart、github-copilot: sessionStart と postToolUse、kiro: SessionStart と PostCompact、windsurf: SessionStart と PostToolUse）→ サポート専用のフック資料（antigravity、gemini-cli、hermes、kimi-code、open-claw、opencode）→ アダプターがフックを登録しない（glm、trae、zed） |
-| ルール有効化形式 | フラットな `.md`（claude-code）→ プラグインルール（antigravity）→ `.mdc` ワークスペース（cursor）→ ディレクトリルール（codebuddy、trae、windsurf）→ ステアリングファイル（kiro）→ プロジェクトルートのフラットファイル（zed）→ 単一の埋め込みファイル（codex、gemini-cli、github-copilot、kimi-code）→ フックで読み込まれるワークスペースのルールファイル（open-claw）→ 構成から参照されるサポート資料（hermes、opencode、qwen-code）→ バックエンドプロバイダー構成（glm） |
-| アダプタークラス | クラス I の生の伝播 → クラス II-A の生の伝播 + ベンダー設定 → クラス II-B のプロファイルレンダリングによる単一面 |
-
-
-Apothem の役割は、これら 3 つの軸がハーネスごとに変化するあいだ、
-一貫した単一のオペレーター意図を保ち続けることです。伝播マニフェストと
-アダプタークラスの契約こそが、その意図を相違をまたいで安定させる
-2 つの仕組みです。
+どの内容が、どのハーネスの、どこに、どの形式で届くかは、`src/apothem/lib/propagation-manifest.yaml` が定めます。アダプターはマニフェストにないものをインストールせず、ハーネスは置き場所のないものを受け取りません。そのため、同じルールが、あるハーネスでは `.md` ファイル、別のハーネスでは `.mdc` ファイルの一部、3 つ目では `GEMINI.md` の 1 セクションになることがあります。

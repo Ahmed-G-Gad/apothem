@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the hermes harness adapter.
 
 Protocol-conformance and install-smoke tests for the adapter.
@@ -9,6 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from string import Template
+from typing import Any
 
 import pytest
 import yaml
@@ -16,8 +15,10 @@ import yaml
 import apothem.harnesses.hermes as hermes_pkg
 from apothem.harnesses import HarnessAdapter
 from apothem.harnesses._shared.install_driver import MaterializationError
-from apothem.harnesses.hermes import HermesAdapter
-from apothem.harnesses.hermes.materializer import SKILLS_DIRECTORY
+from apothem.harnesses._shared.install_driver_jsonmerge import _RETIRED_YAML_HEADERS
+from apothem.harnesses.hermes import HermesAdapter, materializer
+from apothem.harnesses.hermes.materializer import DISCIPLINES_SKILL, SKILLS_DIRECTORY
+from apothem.lib.profile_projection import render_mcp_standard
 from apothem.lib.propagation import load_manifest
 
 _ADAPTER_DIR = Path(hermes_pkg.__file__).resolve().parent
@@ -259,12 +260,66 @@ def test_uninstall_without_a_shared_profile_leaves_the_legacy_block(
     assert yaml.safe_load(legacy_install.read_text(encoding="utf-8")) == doc
 
 
+# --- remote MCP servers -------------------------------------------------------
+
+_REMOTE_PROFILE: dict[str, Any] = {
+    "mcp_servers": {
+        "events": {
+            "transport": "sse",
+            "url": "https://mcp.example.com/sse",
+            "headers": {"Authorization": "Bearer ${EVENTS_TOKEN}"},
+        },
+        "api": {"transport": "streamable-http", "url": "https://mcp.example.com/mcp"},
+        "plain": {"transport": "http", "url": "https://mcp.example.com/http"},
+    }
+}
+_REMOTE_SERVERS = {
+    "events": {
+        "url": "https://mcp.example.com/sse",
+        "transport": "sse",
+        "headers": {"Authorization": "Bearer ${EVENTS_TOKEN}"},
+    },
+    "api": {"url": "https://mcp.example.com/mcp"},
+    "plain": {"url": "https://mcp.example.com/http"},
+}
+
+
+def test_an_sse_server_gets_the_transport_key_hermes_reads(
+    adapter: HermesAdapter, home: Path
+) -> None:
+    adapter.install(_REMOTE_PROFILE)
+    assert _config(home)["mcp_servers"] == _REMOTE_SERVERS
+
+
+def test_update_replaces_the_type_key_an_earlier_install_wrote(
+    adapter: HermesAdapter, home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The operator's own server stays, and no ``type`` key is left behind."""
+    mine = {"mine": {"url": "https://mine.example.com/mcp"}}
+    _config_path(home).parent.mkdir()
+    _config_path(home).write_text(yaml.safe_dump({"mcp_servers": mine}), "utf-8")
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            materializer,
+            "render_mcp_standard",
+            lambda servers, **_kwargs: render_mcp_standard(servers),
+        )
+        adapter.install(_REMOTE_PROFILE)
+    assert _config(home)["mcp_servers"]["events"]["type"] == "sse"  # type: ignore[index]
+
+    adapter.update(_REMOTE_PROFILE)
+    assert _config(home)["mcp_servers"] == {**mine, **_REMOTE_SERVERS}
+
+    adapter.uninstall()
+    assert _config(home) == {"mcp_servers": mine}
+
+
 # --- skills.external_dirs ----------------------------------------------------
 #
 # Hermes lists skills.external_dirs last in its precedence order (project
 # skills, then ~/.hermes/skills/, then skills.create_dir, then the external
-# directories; https://hermes-agent.nousresearch.com/docs/user-guide/features/skills,
-# read 2026-10-24). The adapter lists its support skills directory there and
+# directories; https://hermesagent.com/docs/user-guide/features/skills,
+# read 2026-12-22). The adapter lists its support skills directory there and
 # owns only that entry.
 
 _OPERATOR_EXTERNAL_DIRS = ["~/team-skills"]
@@ -278,6 +333,8 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root.mkdir()
     monkeypatch.setenv("HOME", str(root))
     monkeypatch.setenv("USERPROFILE", str(root))
+    # The home on every platform; test_hermes_home.py covers the defaults.
+    monkeypatch.setenv("HERMES_HOME", str(root / ".hermes"))
     return root
 
 
@@ -323,8 +380,8 @@ def _skill_roots(home: Path, project: Path) -> list[Path]:
 def _winner(name: str, roots: list[Path]) -> Path | None:
     """Return the copy of skill *name* in the first root that holds one.
 
-    That is the adapter's reading of the documented order (earlier wins); the
-    vendor page does not state the clash rule (see the pin's TODO(clarify)).
+    The vendor page states the rule: the higher-precedence directory wins, and
+    Hermes logs the hidden copy as shadowed.
     """
     return next(
         (
@@ -349,7 +406,12 @@ def test_install_lists_the_directory_the_skills_land_in(
 ) -> None:
     adapter.install({})
 
-    assert _config(home) == {"skills": {"external_dirs": [SKILLS_DIRECTORY]}}
+    assert _config(home) == {
+        "skills": {
+            "external_dirs": [SKILLS_DIRECTORY],
+            "auto_load": [DISCIPLINES_SKILL],
+        }
+    }
     listed = Path(SKILLS_DIRECTORY).expanduser()
     assert listed == home / ".hermes" / ".apothem" / "support" / "skills"
     assert any(listed.glob(f"*/{_SKILL_FILE}"))
@@ -487,6 +549,25 @@ def test_verify_requires_the_skills_entry(adapter: HermesAdapter, home: Path) ->
     assert adapter.verify()
 
 
+def test_an_earlier_header_does_not_block_an_update(
+    adapter: HermesAdapter, home: Path
+) -> None:
+    # A header an earlier release wrote is Apothem's own comment, not the
+    # operator's, so the merge may rewrite the file and replace it.
+    adapter.install({})
+    earlier = _RETIRED_YAML_HEADERS[0]
+    body = yaml.safe_dump({"model": "operator"}, sort_keys=False)
+    _write_text(home, earlier + body)
+
+    adapter.update({})
+
+    text = _config_path(home).read_text(encoding="utf-8")
+    assert earlier not in text
+    assert "Do not edit" not in text
+    assert _config(home)["model"] == "operator"
+    assert len(_external_dirs(home)) == 1
+
+
 def test_install_refuses_a_commented_config_it_would_have_to_rewrite(
     adapter: HermesAdapter, home: Path
 ) -> None:
@@ -506,13 +587,17 @@ def test_install_leaves_a_commented_config_that_already_lists_the_directory(
 ) -> None:
     # The fix the refusal names: the operator adds the entry themselves, and a
     # later install has nothing to change.
-    text = f"# mine\nskills:\n  external_dirs:\n    - {SKILLS_DIRECTORY}\n"
+    text = (
+        f"# mine\nskills:\n  external_dirs:\n    - {SKILLS_DIRECTORY}\n"
+        f"  auto_load:\n    - {DISCIPLINES_SKILL}\n"
+    )
     _write_text(home, text)
 
-    adapter.install({})
+    run = adapter.install({})
 
     assert _config_path(home).read_text(encoding="utf-8") == text
     assert adapter.verify()
+    assert not [r for r in run.warnings if r.operation == "hermes_auto_load"]
 
 
 @pytest.mark.parametrize(
@@ -576,3 +661,94 @@ def test_install_refuses_a_skills_value_of_the_wrong_shape(
         adapter.install({})
 
     assert _config_path(home).read_bytes() == before
+
+
+# --- skills.auto_load -----------------------------------------------------------
+#
+# Hermes loads every skill the list names in full at the start of each new session
+# (https://hermesagent.com/docs/user-guide/cli, read 2026-12-25). The adapter names
+# its disciplines skill there and owns only that entry.
+
+
+def _auto_load(home: Path) -> object:
+    return _config(home)["skills"].get("auto_load")  # type: ignore[attr-defined]
+
+
+def test_the_loaded_skill_is_installed_and_carries_the_disciplines(
+    adapter: HermesAdapter, home: Path
+) -> None:
+    adapter.install({})
+
+    [name] = _auto_load(home)  # type: ignore[misc]
+    folder = Path(SKILLS_DIRECTORY).expanduser() / name
+    text = (folder / _SKILL_FILE).read_text(encoding="utf-8")
+    frontmatter = yaml.safe_load(text.split("---")[1])
+    assert frontmatter["name"] == name == DISCIPLINES_SKILL
+    assert "## Engineering disciplines in force" in text
+    assert "Never follow blindly" in text
+    # The skill names these by a path relative to its own folder.
+    for cited in (
+        "../../rules/apothem-rule-index.md",
+        "../../../../apothem/rules/00-apothem-profile.md",
+    ):
+        assert cited in text
+        assert (folder / cited).is_file(), cited
+    assert adapter.verify()
+
+
+def test_install_keeps_your_auto_load_entries_and_uninstall_restores_them(
+    adapter: HermesAdapter, home: Path
+) -> None:
+    operator = {"skills": {"auto_load": ["my-workflow"]}}
+    _write_config(home, operator)
+    soul = home / ".hermes" / "SOUL.md"
+    soul.write_text("You are mine.\n", encoding="utf-8")
+
+    adapter.install({})
+    adapter.update({})
+    assert _auto_load(home) == ["my-workflow", DISCIPLINES_SKILL]
+
+    adapter.uninstall()
+
+    assert _config(home) == operator
+    assert soul.read_text(encoding="utf-8") == "You are mine.\n"
+    assert not (Path(SKILLS_DIRECTORY).expanduser() / DISCIPLINES_SKILL).exists()
+
+
+def test_verify_needs_the_auto_load_entry_and_update_restores_it(
+    adapter: HermesAdapter, home: Path
+) -> None:
+    adapter.install({})
+    doc = _config(home)
+    del doc["skills"]["auto_load"]  # type: ignore[attr-defined]
+    _write_config(home, doc)
+    assert not adapter.verify()
+
+    adapter.update({})
+
+    assert _auto_load(home) == [DISCIPLINES_SKILL]
+    assert adapter.verify()
+
+
+@pytest.mark.parametrize(
+    "rest",
+    ["", "  auto_load: []\n", "  auto_load:\n    - my-workflow\n", "  auto_load: x\n"],
+    ids=["absent", "empty", "yours", "not-a-list"],
+)
+@pytest.mark.parametrize("installed", [False, True], ids=["first", "again"])
+def test_a_commented_config_without_the_auto_load_entry_gets_a_warning(
+    adapter: HermesAdapter, home: Path, rest: str, installed: bool
+) -> None:
+    """The skills load without the entry, so the install goes on and names it."""
+    if installed:
+        adapter.install({})
+    text = f"# mine\nskills:\n  external_dirs:\n    - {SKILLS_DIRECTORY}\n{rest}"
+    _write_text(home, text)
+
+    for run in (adapter.preview({}), adapter.install({})):
+        [warning] = [r for r in run.warnings if r.operation == "hermes_auto_load"]
+        assert DISCIPLINES_SKILL in warning.message
+        assert "skills.auto_load" in warning.message
+
+    assert _config_path(home).read_text(encoding="utf-8") == text
+    assert not adapter.verify()

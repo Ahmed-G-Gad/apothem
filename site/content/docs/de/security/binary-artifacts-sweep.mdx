@@ -1,57 +1,39 @@
 ---
-title: "Binärartefakt-Durchlauf"
-description: "Apothem-Binärartefakt-Durchlauf — null kompilierte / gepackte Binärdateien im Quellcode verfolgt. Nachweis für die OpenSSF-Scorecard-Prüfung Binary-Artifacts."
+title: "Suche nach Binärartefakten"
+description: "Apothem verfolgt keine kompilierten oder gepackten Binärdateien im Quellcode. Wie Sie das prüfen und welche Bilddateien erlaubt sind."
 machineTranslated: true
-sourceHash: "c3d3f348646dcbd2"
+sourceHash: "c464467f0ee6bbc3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Die OpenSSF-Scorecard-Prüfung **Binary-Artifacts** stellt sicher, dass der Quellbaum keine kompilierten / gepackten / undurchsichtigen Binärartefakte enthält. Binärdateien im Quellcode sind nicht prüfbar und bieten einen Ansatzpunkt für Lieferketten-Angriffe: Die Binärdatei bettet Code ein, den der Quellbaum nicht offenlegt, sodass Prüfer ihn vor dem Merge nicht inspizieren können.
+Das Apothem-Repository verfolgt **keine kompilierten, gepackten oder undurchsichtigen Binärdateien**, sodass sich alles, was läuft, vor dem Merge lesen lässt. Die Prüfung **Binary-Artifacts** der OpenSSF Scorecard sucht nach demselben.
 
-## Apothems Haltung zu Binärartefakten
+## Prüfen
 
-Apothem ist ein **reiner Python-Quellbaum** ohne kompilierte, gepackte oder undurchsichtige Binärartefakte unter Versionskontrolle. Das Repository ist von Anfang bis Ende aus dem Quellcode heraus prüfbar.
-
-## Methodik des Durchlaufs
-
-Der Durchlauf zählt die Dateitypen auf, die Scorecard als binär einstuft, und prüft dann, dass jeder davon in der Versionskontrolle fehlt:
-
-| Erweiterungsfamilie | Beschreibung | Apothem-Status |
-|---|---|---|
-| `.exe`, `.dll`, `.so`, `.dylib` | Kompilierte native Binärdateien | ✅ Null verfolgt |
-| `.bin`, `.o`, `.a`, `.lib` | Objektdateien / statische Bibliotheken | ✅ Null verfolgt |
-| `.jar`, `.war`, `.ear` | Java-Pakete | ✅ Null verfolgt |
-| `.whl`, `.egg` | Python-Distributionen | ✅ Null verfolgt (in `dist/` gebaut; per gitignore ausgeschlossen) |
-| `.tar.gz`, `.zip` (gebaute Distribution) | Komprimierte Archive mit gebauten Artefakten | ✅ Null verfolgt |
-| `.class`, `.pyc`, `.pyo` | Kompilierter Bytecode | ✅ Null verfolgt (`__pycache__/` per gitignore ausgeschlossen) |
-| `.crt`, `.pem`, `.key`, `.p12`, `.pfx` | Kryptografisches Material | ✅ Null verfolgt (in `.gitignore` verweigert) |
-
-## Zulässige Binärklassen
-
-Zwei eng gefasste Klassen von Binärartefakten SIND im Quellcode zulässig:
-
-1. **Markenressourcen** — `assets/*.png`, `assets/*.ico`, `assets/favicon.*`. Diese lassen sich **deterministisch aus den SVG-Mastern** unter `assets/src/` über `scripts/dev/rebuild-assets-resvg.py` neu erzeugen. Scorecard behandelt sie gemäß seiner Ausnahme für `image/png` als legitim.
-2. **Schriftdateien** — `assets/fonts/*.ttf`, `assets/fonts/*.woff2`. Mitgelieferte Schriftdateien mit dokumentierten Lizenzen; gemäß der Ausnahme `font/*` von Scorecard.
-
-Beide Klassen sind unter [`site/content/docs/brand/index.mdx`](/docs/brand) dokumentiert, und ihre Herkunft wird im Asset-Rebuild-Rezept festgehalten.
-
-## Verifizierungsbefehl
+Vom Stammverzeichnis des Repositorys:
 
 ```shell
-# Aus dem Wurzelverzeichnis des apothem-Repositorys:
-git ls-files | grep -E '\.(exe|dll|so|dylib|bin|o|a|lib|jar|war|ear|whl|egg|class|pyc|pyo|crt|pem|key|p12|pfx)$'
+git ls-files | grep -E '\.(exe|dll|so|dylib|bin|o|a|lib|jar|war|ear|whl|egg|class|pyc|pyo|crt|pem|key|p12|pfx|zip)$|\.tar\.gz$'
 ```
 
-Dieser Aufruf sollte **null Zeilen** zurückgeben. Ein nicht leeres Ergebnis zeigt an, dass ein Binärartefakt im Quellcode verfolgt wurde — ein Befund hoher Schwere, der die nächste Veröffentlichung blockiert.
+Es sollte **nichts** ausgegeben werden. Jede Zeile ist ein Befund mit hohem Schweregrad, der das nächste Release blockiert. Der [Release-Zyklus](/docs/runbooks/release-cycle) führt diesen Befehl vor dem Taggen aus, und der Scorecard-Workflow wiederholt seine eigene Fassung der Prüfung bei jedem Push auf `main` und jede Woche.
 
-## Auditkadenz
+## Was der Befehl abdeckt
 
-Der Durchlauf ist Teil von:
+| Dateien | Art |
+|---|---|
+| `.exe`, `.dll`, `.so`, `.dylib` | Kompilierte native Binärdateien |
+| `.bin`, `.o`, `.a`, `.lib` | Objektdateien und statische Bibliotheken |
+| `.jar`, `.war`, `.ear` | Java-Pakete |
+| `.whl`, `.egg` | Python-Distributionen (nach `dist/` gebaut, das Git ignoriert) |
+| `.zip`, `.tar.gz` | Archive |
+| `.class`, `.pyc`, `.pyo` | Kompilierter Bytecode (Git ignoriert `__pycache__/`) |
+| `.crt`, `.pem`, `.key`, `.p12`, `.pfx` | Schlüssel und Zertifikate (Git ignoriert alle außer `.crt`) |
 
-- **Kontrollpunkt je Release** — das Release-Engineering-Runbook prüft den Durchlauf vor dem Tagging.
-- **Wöchentlicher Scorecard-Lauf** — der OpenSSF-Scorecard-Workflow bestätigt erneut, dass die Prüfung besteht.
+## Erlaubt: Bilder
+
+Die einzigen erlaubten Binärdateien sind Bilder: die Markenelemente in `assets/`, die Bilder der Site in `site/public/` und die Logos des Plugins und der VS-Code-Erweiterung. Die Markenelemente werden mit `scripts/dev/rebuild-assets-resvg.py` aus den SVG-Vorlagen in `assets/src/` neu gebaut; siehe [Marke](/docs/brand).
 
 ## Referenzen
 
-- [OpenSSF Scorecard — Binary-Artifacts-Prüfung](https://github.com/ossf/scorecard/blob/main/docs/checks.md#binary-artifacts)
-- [`.gitignore` von Apothem](https://github.com/ahmed-g-gad/apothem/blob/main/.gitignore) — die Sperrliste, die das versehentliche Einchecken von Binärdateien verhindert
+- [OpenSSF Scorecard: Prüfung Binary-Artifacts](https://github.com/ossf/scorecard/blob/main/docs/checks.md#binary-artifacts)
+- [`.gitignore` von Apothem](https://github.com/ahmed-g-gad/apothem/blob/main/.gitignore)

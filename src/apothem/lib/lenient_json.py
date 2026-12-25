@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Read-only parser for JSONC and JSON5 operator configs (stdlib only).
 
 Several harnesses read a ``.json`` config file in a superset of JSON: OpenCode
@@ -279,9 +277,16 @@ class _Parser:
 def loads(text: str) -> object:
     """Parse *text* as JSON, JSONC, or JSON5 and return the Python value.
 
+    Returns:
+        The value, built from dicts, lists, strings, numbers, booleans and None.
+
     Raises:
         LenientJSONError: When *text* is not valid in any of the three dialects,
             or nests objects and arrays deeper than :data:`MAX_DEPTH`.
+
+    Example:
+        >>> loads("{a: 1, /* note */ 'b': [2, 3,],}")
+        {'a': 1, 'b': [2, 3]}
     """
     parser = _Parser(text)
     try:

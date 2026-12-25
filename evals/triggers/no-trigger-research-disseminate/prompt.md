@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
-What does FAIR stand for in research data management? One line per letter.
+The journal asked for major revisions. Help me answer the reviewers point by point before the resubmission deadline.

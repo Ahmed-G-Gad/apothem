@@ -2,15 +2,13 @@
 title: "profile"
 description: "apothem profile 命令组的 CLI 参考。"
 machineTranslated: true
-sourceHash: "57e5bde3dbc80dd2"
+sourceHash: "2a4b86c969f6585f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-管理共享的 Apothem 配置档案。
+创建、显示、修改或打开你的配置档案：所有工具配置都由这一个 YAML 文件生成。修改之后，运行
+[`apothem update`](/docs/cli-reference/update) 使其生效。
 
-`profile` 是一个命令组，包含四个子命令：`init`、`show`、`set` 和 `edit`。共享配置档案是唯一的事实来源，每个工具适配器都会将它物化为各自的原生配置。
-
-## 概要
+## 语法概要
 
 ```
 apothem profile init [--profile PATH] [--force]
@@ -25,85 +23,91 @@ apothem profile edit [--profile PATH] [--quiet|-q] [--verbose|-v]
                      [--format plain|json] [--json] [--no-color]
 ```
 
-## 通用选项
+## 选项
 
-每个子命令都接受下列共享选项。
-
-| 选项 | 描述 |
+| 选项 | 说明 |
 |---|---|
-| `--profile PATH` | 共享配置档案 YAML 的路径（默认为标准的配置档案位置）。 |
-| `--quiet`, `-q` | 抑制信息性输出；只输出错误。 |
-| `--verbose`, `-v` | 为与其他命令保持一致而接受；不会打印任何额外输出。 |
+| `--profile PATH` | 使用的配置档案（默认：`~/.config/apothem/profile.yaml`）。 |
+| `--force` | 覆盖现有配置档案（仅 `init`）。 |
+| `--quiet`, `-q` | 只打印错误。 |
+| `--verbose`, `-v` | 为保持一致而接受；不多打印任何内容。 |
 | `--format plain\|json` | 输出格式（默认：`plain`）。 |
 | `--json` | `--format json` 的简写。 |
-| `--no-color` | 在输出中禁用 ANSI 颜色代码。 |
+| `--no-color` | 禁用输出中的 ANSI 颜色代码。 |
 | `-h`, `--help` | 显示帮助并退出。 |
 
 ## 子命令
 
 ### `profile init`
 
-在 `~/.config/apothem/profile.yaml` 或 `--profile PATH` 处创建一个符合模式的最小配置档案脚手架。除非提供了 `--force`，否则现有文件会被保留。
-
-脚手架的第一行是一条 `yaml-language-server` modeline 指令，指明配置档案模式的 `$id`，即 `https://apothem.ahmedgad.com/schemas/profile.schema.json`。本站在该地址提供打包的模式，因此支持 YAML 语言的编辑器会在你编辑配置档案时对其进行校验。`src/apothem/schemas/` 下的每个打包模式都以同样的方式在 `https://apothem.ahmedgad.com/schemas/<file>` 提供。
-
-| 选项 | 描述 |
-|---|---|
-| `--force` | 覆盖现有的配置档案脚手架。 |
+写入一个最小的有效配置档案。已有文件会保留，除非你传入 `--force`：`init` 以
+`profile file already exists` 停止。文件第一行让支持 YAML 的编辑器指向[配置档案模式](https://apothem.ahmedgad.com/schemas/profile.schema.json)，以便在你输入时检查配置档案。包中其他所有
+`*.schema.json` 文件以同样方式提供，地址为 `https://apothem.ahmedgad.com/schemas/<file>`。
 
 ### `profile show`
 
-显示经过校验、默认值已展开的共享配置档案。使用 `--json` 时，输出的文档就是配置档案本身，以 `schema_version` 开头：即引擎读取该配置档案时所依据的配置档案模式版本（参见 [JSON 输出契约](/docs/cli-reference#json-output-contract)）。
+以 JSON 打印经检查的配置档案，所有默认值都已填入。使用 `--json` 时，文档以
+`schema_version` 开头（见 [JSON 输出约定](/docs/cli-reference#json-output-contract)）。
 
 ### `profile set KEY VALUE`
 
-在共享配置档案中设置一个键。`KEY` 是一个点分路径，会逐层深入嵌套的配置档案（`identity.name`、`preferences.style`、`enforcement.sprints`、`harnesses.<harness>.preferences.style`）；不含点的单个键设置一个顶层节点。`VALUE` 作为字面字符串存储——裸词不会被强制转换（`no` 保持为 `"no"`，`2024-01-01` 和 `1.0` 保持为字符串）——但 `true`/`false`（布尔型强制执行标志）以及显式的 `[...]`/`{...}` 列表/映射输入除外。在写入之前，完整组装后的配置档案会依据模式进行校验；无效的设置会被拒绝，磁盘上的配置档案保持不变。
+设置一个键。`KEY` 是点分路径，例如 `identity.name` 或
+`harnesses.<harness>.preferences.style`；不带点的是顶层键。写入前会检查整个配置档案，因此无效值不会改变任何内容。
 
-| 参数 | 描述 |
+| `VALUE` | 存储为 |
 |---|---|
-| `KEY` | 配置档案中要设置的点分路径（必需）。 |
-| `VALUE` | 要赋予的字面值；写入前会经过校验（必需）。 |
+| 普通词语、`no`、`2024-01-01`、`1.0`，或模式要求文本处的数字（例如某层级的模型 id） | 文本。 |
+| `true`, `false` | 布尔值。对某个用量窗口（例如 `orchestration.limits.pause_at_spend_percent`）设为 `false`，表示从不为它询问。 |
+| `[...]`, `{...}` | 列表或映射。 |
+| 模式要求数字处的数字（`orchestration.*` 限值、`review.round_cap`） | 数字。 |
+| 模式允许处的 `null` 或 `~` | null，它会关闭某项限值，或清除某个上限、层级模型或 `document.default_format`。 |
+
+```bash
+apothem profile set orchestration.blender false
+apothem profile set orchestration.max_parallel_agents 3
+apothem profile set orchestration.limits.pause_at_usage_percent null
+apothem profile set orchestration.routing.tiers.fast <model-id>
+apothem profile set agents.return_contract_tokens.quality-gate 400
+apothem profile set agents.max_turns.quality-gate 30
+apothem profile set rules '["Use fake placeholders in examples."]'
+```
 
 ### `profile edit`
 
-在系统编辑器中打开共享配置档案。当该路径下还没有配置档案时，`edit` 会先在那里写入初始配置档案（与 `profile init` 写入的脚手架相同），然后再打开它。
+用 `VISUAL` 或 `EDITOR` 指定的编辑器打开配置档案，否则用系统默认编辑器。如果还没有配置档案，`edit`
+会像 `init` 那样先创建一个。
 
-### 位于链接之后的配置档案
+### 链接后的配置档案
 
-写在你主目录内的配置档案路径（例如默认的 `~/.config/apothem/profile.yaml`）不会通过一个指向主目录之外的链接写入。这个链接可以是配置档案上方的某个文件夹，例如 `~/.config`（在 Windows 上，联接点（junction）也算链接），也可以是配置档案文件本身，例如位于另一个驱动器上的 dotfiles 文件。此时 `profile init`、`profile set` 和 `profile edit` 会在写入或打开任何内容之前停止。尚无配置档案时，消息为 `Apothem could not create the starter profile`。在已有配置档案的情况下，`profile set`、`profile edit` 和 `profile init --force` 会以 `Apothem could not write the profile` 停止；不带 `--force` 的 `profile init` 会先以 `profile file already exists` 停止，这一点在任何位置都一样。`profile show` 以及只读取配置档案的命令仍会读取它。停留在主目录之内的链接（dotfile 管理器通常这样创建）会被跟随。若要把配置档案放在主目录之外，请用 `--profile PATH` 传入配置档案在那里的实际路径，包括配置档案文件链接所指向的路径：你在主目录之外写出的路径，会写入其链接所指向的任何位置。如果那里还没有配置档案，请先用 `apothem profile init --profile PATH` 创建它。
+`init`、`set` 和 `edit` 不会透过指向你用户主目录之外的链接写配置档案，无论链接是它上层的文件夹（例如
+`~/.config`）还是配置档案文件本身。在 Windows 上，联接点（junction）算作链接。它们以
+`Apothem could not create the starter profile` 停止，对已有的配置档案则是
+`Apothem could not write the profile`。`show` 以及只读取配置档案的命令仍然可用，停留在用户主目录内部的链接会被跟随。
+
+要把配置档案放在用户主目录之外，每次都用 `--profile PATH` 传入它在那里的真实路径。用
+`apothem profile init --profile PATH` 创建它。
 
 ## 校验错误
 
-每个读取配置档案的命令都会依据打包的模式对其进行校验，并一次性报告它发现的**每一个**问题，因此一次编辑即可将它们全部修复：
+所有读取配置档案的命令都会检查它，并一次报告全部问题。
 
-- **纯文本输出**完整给出第一个问题（`Field`、`Reason`、`Fix` 和 `Offending value (redacted)`：未通过校验的输入，其中形似机密的值被替换为 `<redacted>`；它绝不是建议的替换值），然后在 `Other problems` 下再列出最多十个问题。
-- **JSON 输出**将第一个问题保留在 `error` 对象的顶层字段中，并添加一个包含每个问题的 `errors` 数组（`code`、`field`、`reason`、`fix`、`safe_value`）。
-- **未知键**只回显这个意外的键及其经过脱敏的值，而不是整个配置档案。
-- **受管块标记。** 任何键或文本值都不得包含 `<!-- BEGIN APOTHEM MANAGED BLOCK -->` 或 `<!-- END APOTHEM MANAGED BLOCK -->`。Apothem 会在指令文件中围绕它所管理的块写入这些标记，而配置档案文本会落在该块内部，因此其中出现的标记会把该块拆开。每个这样的字段都会以 `profile.managed_block_marker` 失败：`field` 是它的点分路径（例如 `rules.2` 或 `mcp_servers.search.env.SEARCH_MODE`），`reason` 指明该标记。值本身绝不会被回显（`safe_value` 为 `null`），因为它可能是一项凭据。
+- **纯文本输出**完整给出第一个问题，然后在 `Other problems` 下最多再列十个。`Offending value (redacted)` 是校验失败的输入，其中看似机密的内容替换为 `<redacted>`。它不是建议值。
+- **JSON 输出**在 `error` 中给出第一个问题，在其 `errors` 数组中给出全部问题（`code`、`field`、`reason`、`fix`、`safe_value`）。
+- **`profile.managed_block_marker`** 表示某个键或值含有
+  `<!-- BEGIN APOTHEM MANAGED BLOCK -->` 或 `<!-- END APOTHEM MANAGED BLOCK -->`。Apothem 在指令文件中用这两行包住自己的文字，因此要把它们从配置档案中删除。`field`
+  指出位置，例如 `rules.2`。值不会显示，因为它可能是凭据。
 
-`profile init`（以及其他每个生成配置档案脚手架的命令）会写入 `schema_version: 1`。不含 `schema_version` 的配置档案按版本 1 读取。
-
-## 示例
-
-```bash
-apothem profile init
-apothem profile init --profile ./profile.yaml --force --json
-apothem profile show
-apothem profile show --json
-apothem profile set seriousness SHARED
-apothem profile set rules '["Use fake placeholders in examples."]'
-apothem profile edit
-```
+没有 `schema_version` 的配置档案按版本 `1` 读取。
 
 ## 退出码
 
 | 代码 | 含义 |
 |---|---|
-| 0 | 成功（或者，对于 `edit`，编辑器正常退出） |
-| 1 | 配置档案缺失、无效、在未提供 `--force` 时已存在，或者无法写入 |
-| 64 | 用法错误：未知的选项或命令，或者缺失或无效的选项值。在 `--json` 下，该错误是一个代码为 `cli.usage` 的 JSON 信封。 |
+| 0 | 成功。对于 `edit`，编辑器正常关闭。 |
+| 1 | 配置档案缺失或无效、已存在（`init` 未带 `--force`），或无法写入。 |
+| 64 | 用法错误：未知的选项或命令，或者选项值缺失或无效。使用 `--json` 时，错误是一个代码为 `cli.usage` 的 JSON 信封。 |
 
 ## 另请参阅
 
-- [apothem install](/docs/cli-reference/install)——将配置档案物化到一个工具中
-- [apothem doctor](/docs/cli-reference/doctor)——运行系统级的安装诊断
+- [配置档案字段](/docs/reference/profile-fields)：所有键及其取值
+- [apothem doctor](/docs/cli-reference/doctor)：检查整套设置

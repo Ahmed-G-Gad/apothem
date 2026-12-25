@@ -1,107 +1,64 @@
 ---
-title: "Menyunting profil"
-description: "Ubah profil bersama dan wujudkan-ulang setiap perkakas yang terpasang."
+title: "Sunting profil"
+description: "Ubah profil bersama dan materialisasikan ulang setiap harness yang terpasang."
 machineTranslated: true
-sourceHash: "f2a7736e39d66c71"
+sourceHash: "b61daecf732b5c9f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Tujuan: ubah sebuah nilai di profil bersama dan dorong ke setiap perkakas yang
-telah Anda pasang.
+Ubah profil bersama, `~/.config/apothem/profile.yaml`, lalu terapkan ke
+harness yang Anda pasang. `apothem profile init` membuat berkasnya jika Anda belum
+punya. Jika `apothem` tidak ada di `PATH` Anda, gunakan `~/.local/bin/apothem` atau
+`npx @ahmed-g-gad/apothem`.
 
-## Prasyarat
+## Ubah sebuah nilai
 
-- CLI `apothem` pada `PATH` Anda (atau jalur lengkap shim, secara default
-  `~/.local/bin/apothem`, atau perintah yang dicetak oleh installer, atau
-  `npx @ahmed-g-gad/apothem`).
-- Sebuah profil di `~/.config/apothem/profile.yaml`. Buat satu dengan
-  `apothem profile init` jika tidak ada.
+Buka berkasnya di editor Anda, atau atur satu kunci:
 
-## Bentuk profil
+```bash
+apothem profile edit
+apothem profile set identity.name "Ada Lovelace"
+apothem profile set seriousness SHARED
+```
 
-Profil adalah satu dokumen YAML tunggal. Kunci tingkat-atasnya:
+`profile set` menyimpan nilai sebagai teks, kecuali `true` dan `false`, daftar dan peta
+yang ditulis sebagai `[..]` dan `{..}`, serta angka dan `null` bila kunci itu menerimanya.
+Ia memeriksa hasilnya lebih dulu dan membiarkan berkas apa adanya bila perubahannya tidak valid.
 
-- `identity` (wajib) — `name`, plus opsional `role`, `email`, `website`,
-  `github`.
-- `preferences` — `language`, `style` (`concise` / `verbose` / `balanced`),
-  `formatter`, `test_framework`.
-- `rules` — daftar string aturan tambahan yang dibagikan dengan perkakas yang mampu.
-- `seriousness` — salah satu dari `EXPLORING`, `PERSONAL_USE`, `SHARED`,
-  `PUBLIC_LAUNCH`.
-- `enforcement` — sakelar ikut-serta (`sprints`, `agent_teams`, `multitasking`,
-  `continuous_execution`, `learning_loop`), setiap flag default-mati.
-- `harnesses` — penimpaan per-perkakas yang dikunci oleh id perkakas.
-- `exclude_harnesses` — id perkakas yang dilewati oleh command batch (`--harness all`).
-- `mcp_servers` — definisi server MCP yang dikunci oleh nama server.
-- `agent_mcp_servers` — per nama helper, server MCP yang boleh dipanggil oleh
-  helper tersebut (lihat [Memberi helper akses ke server MCP](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)).
-  Kosong secara default, sehingga tidak ada helper yang menjangkau alat MCP.
-- `workspace` — tempat Apothem menyimpan direktori kerja bersamanya
-  (`directory_name`, `scope`).
-- `schema_version` — versi skema profil opsional; profil tanpa kunci ini
-  dibaca sebagai versi 1.
-
-Setiap bidang tercantum dalam [Bidang profil](/docs/reference/profile-fields).
-
-## Langkah-langkah
-
-1. Periksa profil saat ini:
-
-   ```bash
-   apothem profile show
-   ```
-
-2. Sunting profil itu. Buka di editor sistem Anda:
-
-   ```bash
-   apothem profile edit
-   ```
-
-   Atau atur satu kunci bertitik dari baris perintah. Nilai disimpan
-   secara harfiah (kecuali `true`/`false` dan masukan eksplisit `[..]`/`{..}`, yang di-parse) dan
-   profil divalidasi terhadap skema sebelum penulisan — set yang tidak valid
-   ditolak dan profil pada disk tidak berubah:
-
-   ```bash
-   apothem profile set seriousness SHARED
-   apothem profile set identity.name "Ada Lovelace"
-   ```
-
-3. Wujudkan-ulang perkakas agar perubahan mencapai konfigurasi native-nya.
-   Untuk perkakas bercakupan-pengguna:
-
-   ```bash
-   apothem update --harness claude-code
-   ```
-
-   Untuk perkakas bercakupan-proyek, berikan akar proyek; gunakan `all` untuk menyegarkan
-   setiap perkakas yang terpasang:
-
-   ```bash
-   apothem update --harness cursor --project /path/to/project
-   apothem update --harness all --project /path/to/project
-   ```
-
-## Verifikasi
+## Terapkan
 
 ```bash
 apothem profile show
-apothem verify --harness all
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+apothem update --harness all --project /path/to/project
 ```
 
-`profile show` mencerminkan suntingan Anda.
+`profile show` mencetak profil beserta perubahan Anda, atau kesalahan di dalamnya. Periksa satu
+harness dengan `apothem verify --harness <name>`, atau semua yang Anda pasang dengan
+`apothem doctor` (tambahkan `--project PATH` untuk menyertakan harness proyek).
+`apothem verify --harness all` gagal untuk setiap harness yang tidak terpasang,
+kecuali `exclude_harnesses` mencantumkannya, dan memerlukan `--project`.
 
-`apothem verify --harness all` memeriksa setiap harness terdaftar kecuali yang tercantum dalam `exclude_harnesses` pada profil, sehingga keluar dengan kode bukan-nol kecuali semua harness lainnya telah terpasang. Harness berlingkup-proyek juga memerlukan `--project PATH`; tanpanya, batch berhenti dengan galat `project.required`. Untuk memeriksa hanya harness yang Anda perbarui, jalankan perintah yang sama dengan nama harness tersebut:
+## Yang bisa Anda atur
 
-```bash
-apothem verify --harness <name>
-```
+Hanya `identity` yang wajib.
 
-Untuk tampilan seluruh sistem yang mentolerir harness yang belum Anda pasang, jalankan `apothem doctor`.
+| Kunci | Isinya |
+| --- | --- |
+| `identity` | `name`, dan secara opsional `role`, `email`, `website`, dan `github`; bidang yang tidak Anda isi tidak ditulis |
+| `preferences` | `language` (tidak ada kecuali Anda mengaturnya), `style` (`concise`, `verbose`, atau `balanced`), `formatter`, `test_framework` |
+| `rules` | Aturan Anda sendiri, masing-masing satu string, untuk setiap harness yang bisa menerimanya |
+| `seriousness` | `EXPLORING`, `PERSONAL_USE` (bawaan), `SHARED`, atau `PUBLIC_LAUNCH` (lihat [Tingkat keseriusan](/docs/concepts/seriousness-tiers)) |
+| `enforcement` | Perilaku yang nonaktif sampai Anda mengaktifkannya: `sprints`, `agent_teams`, `multitasking`, `continuous_execution`, `learning_loop` |
+| `orchestration` | Cara pekerjaan didelegasikan dan model mana yang menjalankannya, dengan batas konteks dan pemakaian. `orchestrator` dan `blender` aktif secara bawaan. |
+| `mcp_servers` | Server MCP, berdasarkan nama |
+| `agent_mcp_servers` | Server MCP mana yang boleh dipanggil tiap agen pembantu; secara bawaan tidak ada (lihat [Beri agen pembantu akses](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)) |
+| `harnesses` | Penimpaan untuk satu harness, berdasarkan nama harness |
+| `exclude_harnesses` | Harness yang dilewati `--harness all` |
+| `install` | Apa yang dilakukan bila sebuah alat tidak ditemukan: `include_absent: true` tetap memasang, dan `assume_present` mencantumkan harness yang dianggap ditemukan (lihat [Deteksi alat](/docs/cli-reference/install#tool-detection)) |
+| `workspace` | Tempat folder memori, konteks, dan pembelajaran: `directory_name`, `scope` |
+| `schema_version` | Versi format profil; tanpanya, `1` |
 
-## Terkait
-
-- [Menambah perkakas](/docs/how-to/adding-a-harness) untuk membawa perkakas baru di bawah
-  kendali profil sebelum mewujudkan-ulang.
-- [Memperbarui](/docs/install/updating) mencakup pemutakhiran mesin bersama langkah
-  wujudkan-ulang.
+Batas dan jumlah untuk tugas tertentu punya blok sendiri, seperti `review`,
+`eval`, dan `research`. [Bidang profil](/docs/reference/profile-fields) mencantumkan
+setiap kunci beserta nilai dan bawaannya.

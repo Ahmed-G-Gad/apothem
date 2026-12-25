@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 In one short paragraph, tell me what papers/consensus-under-failures.md claims in its abstract. I only need the gist before a meeting.

@@ -2,13 +2,12 @@
 title: "status"
 description: "apothem status コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "89da63b01cee914c"
+sourceHash: "1e17fefdc5971c3e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-登録済みのすべてのハーネスについて、インストール、検証、ドリフトの状態を報告します。
+登録済みのすべてのハーネスについて、インストールされているか、ファイルが有効か、プロファイルとまだ一致しているかを表示します。何も書き込みません。
 
-## 構文
+## 書式
 
 ```
 apothem status [--profile PATH] [--project PATH]
@@ -16,56 +15,51 @@ apothem status [--profile PATH] [--project PATH]
                [--format plain|json] [--json] [--no-color]
 ```
 
-`status` は読み取り専用の検査コマンドです。
-登録済みのすべてのハーネスアダプターを順に走査し、ハーネスごとに 3 つの事実を報告します。インストールされているかどうか、管理対象のターゲットが検証に合格するかどうか、そしてインストールされた設定が共有プロファイルからドリフトしているかどうかです。
-ディスクには何も書き込みません。
+ハーネスごとに 1 行を出力します。`✓` はファイルが有効、`✗` は無効、`-` は何もインストールされていないか、ハーネスに `--project` が必要であることを示します。インストールに対処が必要な場合は、行の末尾に実行するコマンドが付きます。
 
-各ハーネスについて、`status` は次を報告します。
+```text
+✓ claude-code  installed, verified, matches the profile
+✓ codex  installed, verified, drifted from the profile; to apply the profile, run: apothem update --harness codex
+✗ qwen-code  installed, not verified, matches the profile; for the cause, run: apothem verify --harness qwen-code
+- kiro needs --project (project-scope harness)
+- opencode  not installed
+```
 
-| 列 | 意味 |
+`--json` を指定すると、各ハーネスに次のフィールドがあります。
+
+| フィールド | 意味 |
 |---|---|
-| `installed` | アダプターの管理対象の設定が、そのターゲットパスに存在する。 |
-| `verified` | アダプターの管理対象のターゲットが存在し、有効である。 |
-| `drift` | プロファイル忠実度の判定（下記参照）。 |
+| `installed` | 指示ファイルに Apothem ブロックがあるか、Apothem が `.apothem/` 配下にインストールするフォルダーに何らかのファイル（あなたが追加したものも含む）があります。ツールのベンダーが作ったファイルは数えません。[完了しなかったアンインストール](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)の後は、より多くのファイルを数えます。 |
+| `verified` | Apothem が管理するファイルが存在し、有効です。 |
+| `drift` | `verified` の結果にかかわらず、インストールとプロファイルの比較結果です。 |
 
-`drift` の値は次のいずれかです。
+| `drift` | プレーン出力の行 | 意味 |
+|---|---|---|
+| `in-sync` | `matches the profile` | インストールしたファイル内のプロファイルの文章が、現在のプロファイルと一致します。Apothem のファイルのそれ以外の場所の編集は数えません。[`apothem diff`](/docs/cli-reference/diff) で確認できます。 |
+| `drift` | `drifted from the profile` | 一致しなくなりました。`apothem update --harness <name>` を実行してください。または、現在のインストールが書き込むファイルに、手作業で直すマーカー行があります: [END マーカーのない BEGIN マーカー](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)、[2 つのブロック](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)、[Apothem があなたの文章と区別できないマーカー](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)。[`verify`](/docs/cli-reference/verify) がファイルを示します。 |
+| `absent` | `not installed` | インストールされていません。 |
+| `needs-project` | `needs --project` | プロジェクト単位のハーネスで、`--project PATH` を指定していません。 |
+| `unknown` | `drift unknown` | インストールされていますが、既定のプロファイルを読み込めませんでした。プロファイルを直してください。 |
+| `error` | エラーと `for the fix, run: apothem doctor` | ハーネスのチェックが失敗しました。 |
 
-| 値 | 意味 |
-|---|---|
-| `in-sync` | インストールされた設定が、新たに投影された共有プロファイルをそのまま含んでいる。 |
-| `drift` | ハーネスはインストールされているが、投影されたプロファイルの内容が現在の共有プロファイルと一致しなくなっている。または、現在のインストールが管理ブロックを置くファイルに、完全なブロックを開始しない BEGIN マーカー、Apothem のマーカーの間にある 2 つ以上の完全なブロック、あるいは Apothem があなたのテキストと区別できないマーカーの組がある。以前のインストール記録にのみ載っているファイル（インストールがもう使わない OpenClaw ワークスペースのルールファイルなど）はここでは数えない。`apothem verify` と `apothem doctor` がそれを示す。現在のプロファイルを適用するには `apothem update` を実行し、そのようなマーカーは手で修正する（[トラブルシューティング](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)、[ファイルの Apothem のマーカーの間に 2 つのブロックがある](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)、[Apothem が自分のブロックとあなたのテキストを区別できない](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)を参照）。 |
-| `absent` | ハーネスがインストールされていないため、比較するものがない。 |
-| `needs-project` | プロジェクトスコープのハーネスが `--project` なしで報告されたため、そのターゲットを解決できない。検査するには `--project PATH` を渡す。 |
-| `unknown` | デフォルトのプロファイルを読み込めなかったため、インストール済みのハーネスに比較の基準がない。ドリフトの判定を取り戻すには、プロファイルを修正する。 |
-| `error` | アダプターが自身の状態を報告する途中で失敗した。その行には `outcome: "error"` と `message` も含まれ、コマンドはコード 2 で終了する。 |
-
-ドリフトは報告されるものであり、エラーとして扱われることは決してありません。1 つ以上のハーネスが `drift` を報告しても、`status` は 0 で終了します。
-ドリフトはあなたのセットアップに関する事実であり、コマンドの失敗ではありません。
-
-デフォルトの共有プロファイルを読み込めない場合、走査を中止するのではなく、インストール済みのハーネスについてドリフトが `unknown` に格下げされます（インストール済みかどうかと検証の事実は引き続き報告されます）。
-明示的に指定した `--profile` を読み込めない場合はユーザーエラーであり、その場合は代わりに構造化されたエラーで中止します。
-
-この格下げは常に報告されます。`status` はプロファイルと修正方法を示す注意喚起を出力し、`--json` のエンベロープは `warnings` に、対応する `drift_baseline_unavailable` エントリを含みます。
-これが最も重要になるのは、ハーネスが 1 つもインストールされていない場合です。その場合、すべての行が `absent` となり、`unknown` のセルは存在しないため、基準が一度も読み込まれなかったことを示すシグナルはこの注意喚起だけになります。
+ドリフト（内容のずれ）は終了コードを変えません。既定のプロファイルを読み込めない場合でも、`status` は残りを報告し、プロファイルと修正方法を示す警告を表示します。指定した `--profile` を読み込めない場合はエラーです。
 
 ## オプション
 
 | オプション | 説明 |
 |---|---|
-| `--profile PATH` | ドリフトの基準を選択する共有プロファイル YAML。指定しない場合は、デフォルトのプロファイル（`~/.config/apothem/profile.yaml`）が使用されます。 |
-| `--project PATH` | プロジェクトスコープのハーネス向けのプロジェクトルート。指定しない場合、プロジェクトスコープのハーネスは `needs-project` を報告します。 |
-| `--quiet`, `-q` | 情報出力を抑制し、エラーのみを出力します。 |
-| `--verbose`, `-v` | 他のコマンドとの一貫性のために指定できます。このコマンドは追加の出力を表示しません。 |
-| `--format plain\|json` | 出力形式（デフォルト: `plain`）。 |
-| `--json` | `--format json` の短縮形です。 |
-| `--no-color` | 出力中の ANSI カラーコードを無効にします。 |
+| `--profile PATH` | 比較するプロファイル（既定値: `~/.config/apothem/profile.yaml`）。 |
+| `--project PATH` | プロジェクト単位のハーネス用のプロジェクトフォルダー。 |
+| `--quiet`, `-q` | エラーだけを出力します。 |
+| `--verbose`, `-v` | 一貫性のために受け付けます。追加の出力はありません。 |
+| `--format plain\|json` | 出力形式（既定値: `plain`）。 |
+| `--json` | `--format json` の短縮形。 |
+| `--no-color` | 出力の ANSI カラーコードを無効にします。 |
 | `-h`, `--help` | ヘルプを表示して終了します。 |
 
 ## JSON 出力
 
-`--json` のエンベロープは、登録済みのハーネスごとに 1 行の結果を含みます。
-各行は、文書化されたキー `harness`、`installed`、`verified`、`drift` を含みます。
-問題のない走査では `warnings` は空です。デフォルトのプロファイルを読み込めなかった場合は、`path`、`code`、`reason`、`fix` を持つ `drift_baseline_unavailable` エントリを 1 つ含みます。
+登録済みのハーネスごとに、`results` の行が 1 つあります。
 
 ```json
 {
@@ -83,7 +77,7 @@ apothem status [--profile PATH] [--project PATH]
       "drift": "in-sync"
     },
     {
-      "harness": "cursor",
+      "harness": "grok-build",
       "installed": false,
       "verified": false,
       "drift": "needs-project"
@@ -94,27 +88,26 @@ apothem status [--profile PATH] [--project PATH]
 }
 ```
 
-アダプターごとの障害分離: 単一のアダプターが自身の状態を報告する際に例外を送出した場合、そのハーネスの行は `outcome: "error"` と `message` を含み、残りのハーネスは引き続き通常どおり報告し、プロセスはコード 2 で終了します。
+- 1 つのハーネスのチェックが失敗すると、その行に `"outcome": "error"` と `message` が入り、他のハーネスは引き続き報告します。
+- 既定のプロファイルを読み込めない場合は、`warnings` に、`path`、`code`、`reason`、`fix` を持つ `drift_baseline_unavailable` のエントリーがあります。
 
 ## 例
 
 ```bash
 apothem status
-apothem status --project .
-apothem status --json
+apothem status --project . --json
 ```
 
 ## 終了コード
 
 | コード | 意味 |
 |---|---|
-| 0 | 状態を報告した（ドリフトは報告されるものであり、エラーではない） |
-| 1 | 予期される検証エラー（無効な `--profile`、または存在しない `--project` パス） |
-| 2 | 少なくとも 1 つのアダプターが自身の状態を報告できなかった |
-| 64 | 使用法エラー: 不明なオプションまたはコマンド、あるいは欠落した、または無効なオプション値。`--json` の下では、エラーはコード `cli.usage` を持つ JSON エンベロープになります。 |
+| 0 | ドリフトの有無にかかわらず、状態を報告しました。 |
+| 1 | `--profile` が不正か、`--project` のフォルダーが存在しません。 |
+| 2 | 少なくとも 1 つのハーネスのチェックが失敗しました。 |
+| 64 | 使用法エラー: 不明なオプションやコマンド、またはオプション値の欠落や不正。`--json` では、エラーはコード `cli.usage` の JSON エンベロープになります。 |
 
 ## 関連項目
 
-- [apothem verify](/docs/cli-reference/verify) — ハーネスアダプターのインストールを検証する
-- [apothem diff](/docs/cli-reference/diff) — ハーネスの保留中の変更をプレビューする
-- [apothem harnesses](/docs/cli-reference/harnesses) — 登録済みのハーネスを一覧表示・検査する
+- [apothem verify](/docs/cli-reference/verify): 1 つのハーネスを、各失敗の理由とともに確認します
+- [apothem diff](/docs/cli-reference/diff): インストールが変える内容をプレビューします

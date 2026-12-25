@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The published security.txt matches the root copy and reaches GitHub Pages.
 
 RFC 9116 requires a reader to ignore an expired ``security.txt``, and the file's

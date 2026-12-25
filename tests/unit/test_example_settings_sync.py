@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Drift guard: the claude-code native-install example tracks the adapter template.
 
 ``examples/harnesses/claude-code/native-install/settings.json`` documents itself as

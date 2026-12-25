@@ -1,11 +1,10 @@
-# SPDX-License-Identifier: MIT
-
 """Install dispatch and the run_install orchestration entrypoint."""
 
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +28,6 @@ from .install_driver_apply import (
     apply_write_text,
 )
 from .install_driver_backup import (
-    _compensating_rollback,
     _install_lock_path,
     backup_ledger_targets,
 )
@@ -46,7 +44,9 @@ from .install_driver_planvalidation import (
     _validate_install_plan,
     make_ignore,
 )
-from .install_driver_shared import _protected_targets, entry_scope
+from .install_driver_replaced import ReplacedFiles
+from .install_driver_retire import retire_earlier_names
+from .install_driver_shared import UserLevelGate, _protected_targets, entry_scope
 from .install_driver_sweep import kept_link_warnings, sweep_stale
 from .install_driver_types import (
     AuthorizeFn,
@@ -57,12 +57,23 @@ from .install_driver_types import (
     MaterializationRun,
     _result,
     backup_session,
-    skills_sharing_command_target,
+    entry_exclude,
+    names_left_out,
+    recording_writes,
 )
+from .install_driver_undo import _compensating_rollback, unlisted_added
 
 
 def capability_projection_results(harness_name: str) -> list[MaterializationResult]:
-    """Return registry capability warnings for unsupported projection cells."""
+    """Return registry capability warnings for unsupported projection cells.
+
+    Args:
+        harness_name: The harness's package name.
+
+    Returns:
+        One warning per capability the harness does not support; empty for a harness the
+        registry does not list.
+    """
     from apothem.lib.harness_registry import get_harness_entry
 
     try:
@@ -76,7 +87,7 @@ def capability_projection_results(harness_name: str) -> list[MaterializationResu
             continue
         rationale = entry.unsupported_rationale.get(
             capability,
-            f"{capability} is not projected for {entry.public_id}.",
+            f"{capability} is not installed for {entry.public_id}.",
         )
         results.append(
             MaterializationResult(
@@ -138,7 +149,7 @@ def _dispatch_install_entry(
         return apply_merge_tree_entries(
             entry,
             ignore,
-            rules.exclude,
+            entry_exclude(entry, rules, harness_name),
             harness_root=harness_root,
             project_root=project_root,
             harness_name=harness_name,
@@ -149,7 +160,7 @@ def _dispatch_install_entry(
             harness_root=harness_root,
             project_root=project_root,
             harness_name=harness_name,
-            skip=skills_sharing_command_target(entry, rules),
+            skip=names_left_out(entry, rules, harness_name),
         )
     emitter = AGENT_EMITTERS.get(entry.mode)
     if emitter is not None:
@@ -166,6 +177,7 @@ def _dispatch_install_entry(
             harness_root=harness_root,
             project_root=project_root,
             harness_name=harness_name,
+            exclude=names_left_out(entry, rules, harness_name),
         )
     if entry.mode == "markdown_commands":
         return apply_markdown_commands(
@@ -173,13 +185,14 @@ def _dispatch_install_entry(
             harness_root=harness_root,
             project_root=project_root,
             harness_name=harness_name,
+            exclude=names_left_out(entry, rules, harness_name),
         )
     applier = HARNESS_EMISSION_APPLIERS.get(entry.mode)
     if applier is not None:
         return applier(
             entry,
             ignore=ignore,
-            exclude=rules.exclude,
+            exclude=entry_exclude(entry, rules, harness_name),
             harness_root=harness_root,
             project_root=project_root,
             harness_name=harness_name,
@@ -254,7 +267,7 @@ def _materialize_data_surfaces(
                 "warning",
                 "data_surface",
                 home_spec.root,
-                f"could not materialize memory/contexts/learning data surfaces: {exc}",
+                f"could not create the memory, contexts and learning stores: {exc}",
             )
         ]
     # Each result carries the resolved home so the install ledger record can
@@ -266,24 +279,45 @@ def _materialize_data_surfaces(
             outcome,
             "data_surface",
             memory_path,
-            "materialized memory surface data home",
+            "memory store ready",
             detail=detail,
         ),
         _result(
             outcome,
             "data_surface",
             contexts_path,
-            "materialized contexts surface data home",
+            "contexts store ready",
             detail=detail,
         ),
         _result(
             outcome,
             "data_surface",
             learning_path,
-            "materialized learning surface data home",
+            "learning store ready",
             detail=detail,
         ),
     ]
+
+
+def raise_on_error(
+    harness_name: str,
+    results: Iterable[MaterializationResult],
+    *,
+    dry_run: bool = False,
+) -> None:
+    """Stop the install when one of *results* is an error.
+
+    Raises:
+        MaterializationError: With *results* as its run and the first error's
+            message.
+    """
+    listed = tuple(results)
+    failed = next((item for item in listed if item.outcome == "error"), None)
+    if failed is not None:
+        raise MaterializationError(
+            f"install stopped: {failed.message}",
+            MaterializationRun(harness=harness_name, dry_run=dry_run, results=listed),
+        )
 
 
 @backup_session()
@@ -297,13 +331,18 @@ def run_install(
     profile: dict[str, Any] | None = None,
     prior_results: tuple[MaterializationResult, ...] = (),
     before_writes: Callable[[], object] | None = None,
+    closing_writes: Callable[[], Iterable[MaterializationResult]] | None = None,
 ) -> MaterializationRun:
     """Propagate *harness_name*'s convention surface to its install root.
 
     User-scope callers pass ``harness_root`` (created if absent); project-scope
     callers pass ``project_root`` (assumed to exist). The manifest's
-    stale-sweep entries are removed first, then each install entry is applied
-    in declaration order. Destructive replacements are reversible: existing
+    stale-sweep entries are removed first, then what an earlier install wrote
+    at a path this release does not write (a name the harness uses for its own
+    feature, a member of a manifest ``retired`` entry, or a member this release
+    no longer ships; see
+    :func:`~.install_driver_retire.retire_earlier_names`), then each install
+    entry is applied in declaration order. Destructive replacements are reversible: existing
     targets are copied to ``~/.apothem/backups/`` before replacement or
     stale-sweep deletion.
 
@@ -327,9 +366,23 @@ def run_install(
     moves its record to the spelling it writes under there, so an install
     that is refused changes nothing.
 
+    *closing_writes*, when given, writes the managed-block files the manifest
+    does not list (Claude Code's ``CLAUDE.md``, the profile document) once
+    every entry is applied. It is part of the pass: an error it returns or
+    raises undoes the whole pass. Its results come last. On a dry run it is
+    called too and must only preview.
+
     A project root that is the account home is refused before anything is
     written while a pytest test runs (see
     :func:`apothem.lib.home_write_guard.refuse_project_root_at_home`).
+
+    Returns:
+        The run with every result; for a dry run, what the install would do.
+
+    Raises:
+        MaterializationError: When validation finds an error, before anything is
+            written, or when a write fails, after the writes were undone. Its
+            ``run`` lists a write as made only when the undo left it in place.
     """
     from apothem.harnesses._shared import install_driver
 
@@ -353,7 +406,7 @@ def run_install(
         )
         first_error = errors[0]
         raise MaterializationError(
-            f"materialization validation failed: {first_error.message}",
+            f"install check failed: {first_error.message}",
             run,
         )
     if dry_run:
@@ -366,6 +419,8 @@ def run_install(
             profile_body=profile_body,
             profile=profile,
         )
+        closing = tuple(closing_writes()) if closing_writes is not None else ()
+        raise_on_error(harness_name, closing, dry_run=True)
         return MaterializationRun(
             harness=harness_name,
             dry_run=True,
@@ -373,6 +428,7 @@ def run_install(
                 *results,
                 *preview,
                 *stray_begin_install_warnings([*results, *preview], dry_run=True),
+                *closing,
             ),
         )
     if harness_root is not None:
@@ -380,6 +436,15 @@ def run_install(
         harness_root.mkdir(parents=True, exist_ok=True)
     ignore = make_ignore(rules.exclude, rules.per_directory_filters)
     write_root = _allowed_write_root(harness_root, project_root)
+    replaced = ReplacedFiles()
+    closing = ()
+    user_level = UserLevelGate.build(
+        rules,
+        harness_name=harness_name,
+        root=root,
+        harness_root=harness_root,
+        project_root=project_root,
+    )
 
     # Transactional pass: serialize concurrent installs into the same
     # (harness, root) behind one advisory lock (a different root keys a different
@@ -387,9 +452,13 @@ def run_install(
     # written so far from its just-captured backup before re-raising — a partial
     # install never leaves a half-materialized tree. The lock is released on
     # success and on exception (context-manager exit).
-    with atomic_io.advisory_lock(_install_lock_path(harness_name, root)):
+    with (
+        atomic_io.advisory_lock(_install_lock_path(harness_name, root)),
+        recording_writes() as pending,  # the writes *results* does not list yet
+    ):
         if before_writes is not None:
             before_writes()
+            pending.clear()
         try:
             results.extend(
                 sweep_stale(
@@ -403,6 +472,15 @@ def run_install(
                     ),
                 )
             )
+            results.extend(
+                retire_earlier_names(
+                    rules,
+                    harness_name=harness_name,
+                    harness_root=harness_root,
+                    project_root=project_root,
+                )
+            )
+            pending.clear()
             for entry in rules.install:
                 with entry_scope(entry, harness_root, project_root):
                     entry_results = install_driver._dispatch_install_entry(
@@ -415,19 +493,15 @@ def run_install(
                         authorize=authorize,
                         profile_body=profile_body,
                     )
+                entry_results = replaced.noted(entry, entry_results)
                 results.extend(entry_results)
-                entry_errors = [
-                    result for result in entry_results if result.outcome == "error"
-                ]
-                if entry_errors:
-                    raise MaterializationError(
-                        f"materialization write failed: {entry_errors[0].message}",
-                        MaterializationRun(
-                            harness=harness_name,
-                            dry_run=False,
-                            results=tuple(results),
-                        ),
-                    )
+                if any(item.outcome == "error" for item in entry_results):
+                    raise_on_error(harness_name, results)
+                pending.clear()
+            if closing_writes is not None:
+                closing = tuple(closing_writes())
+                raise_on_error(harness_name, (*results, *closing))
+                pending.clear()
             results.extend(
                 _materialize_data_surfaces(
                     harness_name,
@@ -436,9 +510,11 @@ def run_install(
                     project_scope=harness_root is None,
                 )
             )
-        except BaseException:
-            undone = [*prior_results, *results]
-            _compensating_rollback(undone, allowed_root=write_root)
+        except BaseException as exc:
+            undone = unlisted_added([*prior_results, *results, *closing], pending)
+            left = _compensating_rollback(
+                undone, allowed_root=write_root, user_level=user_level
+            )
             with contextlib.suppress(Exception):
                 install_ledger.append_record(
                     LedgerRecord.create(
@@ -448,6 +524,10 @@ def run_install(
                         targets=backup_ledger_targets(undone),
                     )
                 )
+            if isinstance(exc, MaterializationError):
+                # The run then lists as written only what is still on disk.
+                kept = [item for item in exc.run.results if not item.changed]
+                exc.run = replace(exc.run, results=(*kept, *left))
             raise
     return MaterializationRun(
         harness=harness_name,
@@ -456,5 +536,6 @@ def run_install(
             *results,
             *kept_link_warnings(results),
             *stray_begin_install_warnings(results),
+            *closing,
         ),
     )

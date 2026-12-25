@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Every anchored docs link lands on a heading id of the page it opens.
 
 Why this guard exists. A docs link with a ``#fragment`` only scrolls when the

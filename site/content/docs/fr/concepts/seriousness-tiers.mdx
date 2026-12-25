@@ -1,39 +1,43 @@
 ---
-title: "Niveaux de sérieux"
-description: "Les quatre niveaux de sérieux — comment Apothem adapte la gouvernance au niveau d'engagement."
+title: "Niveaux d'exigence"
+description: "Les quatre niveaux d'exigence : comment Apothem adapte la gouvernance à l'engagement du projet."
 machineTranslated: true
-sourceHash: "0389cd4831c89c08"
+sourceHash: "b917528b5d7d70b5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem adapte la charge de gouvernance au niveau d'engagement. Une exploration
-rapide n'a pas besoin de commits signés ; un lancement en production, oui.
+Un essai jetable demande moins de processus qu'une publication publique. Le niveau
+que vous choisissez indique aux règles et aux commandes d'Apothem ce qu'il faut
+appliquer. La valeur par défaut est `PERSONAL_USE`.
+
+```bash
+apothem profile set seriousness SHARED
+apothem update --harness <name>
+```
+
+Pour choisir un niveau pour un seul plan, utilisez `/plan-generate --seriousness SHARED`.
 
 ## Les quatre niveaux
 
-| Niveau | Quand l'utiliser | Plancher de gouvernance |
-|------|-------------|-----------------|
-| **EXPLORING** | Prototypes, expériences jetables | Lint + tests + les mandats fondamentaux (évaluation critique, raisonnement vers la meilleure solution, honnêteté directe) |
-| **PERSONAL_USE** | Outils personnels, scripts locaux | + Vérification de types + commits par phase + PROGRESS.md |
-| **SHARED** | Projets d'équipe, open source | + les vérifications en échec bloquent l'exécution + commits par tâche + documentation complète + revue parallèle |
-| **PUBLIC_LAUNCH** | Services en production, paquets publiés | + Analyses de sécurité + commits signés + semver + nouvelle revue obligatoire |
+| Niveau | À utiliser pour | Commits | Rapport pour chaque phase | Revue du plan |
+|------|-------------|---------|------|------|
+| `EXPLORING` | Prototypes, essais | Facultatifs | Une ligne | Non vérifiée |
+| `PERSONAL_USE` | Vos propres outils et scripts | Après chaque phase | Court | Facultative |
+| `SHARED` | Projets d'équipe et open source | Après chaque tâche | Standard | Vous demande avant de réaliser un plan que personne n'a revu ; une revue échouée arrête la réalisation, sauf si vous passez outre avec un motif |
+| `PUBLIC_LAUNCH` | Services en production, paquets publiés | Après chaque tâche, signés avec GPG (`git commit -S`) | Standard, avec les leçons tirées | S'arrête tant que le plan n'a pas eu de revue complète ; une revue échouée ne peut pas être contournée |
 
-## Valeur par défaut ad hoc
+Les vérifications propres au projet s'exécutent à chaque niveau ; leur étendue
+augmente avec le niveau. Les dix obligations de travail s'appliquent aussi à chaque
+niveau, comme demander quand quelque chose n'est pas clair, chercher la meilleure
+solution et être honnête sur les problèmes ; les niveaux supérieurs les appliquent
+plus strictement.
 
-Lorsqu'aucun niveau de sérieux n'est spécifié, Apothem retient **PERSONAL_USE**
-par défaut.
+De nombreuses règles ont un tableau « Seriousness Scaling » qui indique ce qu'elles
+demandent à chaque niveau. Par exemple, la règle Python demande des annotations de
+type à `EXPLORING`, un audit de sécurité à `SHARED`, et `mypy --strict` et un audit
+des dépendances à `PUBLIC_LAUNCH`.
 
-## Gouvernance minimale viable
+## Monter d'un niveau
 
-Au niveau EXPLORING, trois mandats transversaux s'appliquent toujours quel que
-soit le niveau :
-- CM-1 (Évaluation critique)
-- CM-5 (Meilleure solution)
-- CM-10 (Honnêteté brutale)
-
-## Escalade de niveau
-
-Le niveau de sérieux peut être relevé en cours de projet. Lorsqu'un projet
-PERSONAL_USE passe à SHARED, exécutez le balayage local complet de préparation à
-la publication pour détecter les lacunes de gouvernance accumulées au niveau
-inférieur.
+Vous pouvez relever le niveau à tout moment. Quand un projet passe de
+`PERSONAL_USE` à `SHARED`, exécutez `/release check` pour trouver ce que le niveau
+inférieur a laissé passer.

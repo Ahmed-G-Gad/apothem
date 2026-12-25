@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Viewpoint roster, brief, and return template
 
 Detail for steps 2 to 6 of the perspectives workflow. Read it when choosing viewpoints and writing the briefs.
@@ -40,7 +38,7 @@ Each viewpoint receives exactly these parts, and nothing from any other viewpoin
 2. **Role.** The stance, the stake, and the places to look from the roster.
 3. **Context.** The same facts for every viewpoint: files to read, constraints, figures the user gave. State them as given, not as established.
 4. **Evidence rule.** Argue from evidence. Open what you cite. Label every claim with how its evidence was reached, using the access labels of `rules/authoritative-referencing-provenance.md`: `read in full`, `abstract only`, `search-result summary`, `repository or code inspected`, `reasoning alone`. A figure or fact recalled from memory is `reasoning alone` and is also marked unchecked. Do not write a source you did not open as if you had.
-5. **Limits.** At most three claims and about 250 words. Do not refer to any other viewpoint.
+5. **Limits.** At most as many claims as the `decision.viewpoint_claims` setting (default 3) and as many words as the `decision.viewpoint_words` setting (default 250). Write the two resolved numbers into the brief. Do not refer to any other viewpoint.
 6. **Return template** below.
 
 The brief never states the user's leaning or which answer the user hopes for.

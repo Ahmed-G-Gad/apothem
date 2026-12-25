@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the legacy-to-shared workspace migration."""
 
 from __future__ import annotations

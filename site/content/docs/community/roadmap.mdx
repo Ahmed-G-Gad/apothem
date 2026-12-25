@@ -2,7 +2,6 @@
 title: "Roadmap"
 description: "Apothem public roadmap — upcoming features and planned improvements."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
 {/* apothem:roadmap:start */}
 
@@ -25,20 +24,21 @@ shared profile (`~/.config/apothem/profile.yaml`) materialized into
 harness-native configuration for the registered adapters, driven by the
 `apothem` command line (`quickstart` · `install` · `update` · `uninstall` ·
 `rollback` · `backups` · `verify` · `status` · `diff` · `harnesses` ·
-`profile` · `doctor` · `migrate-workspace` · `completion`).
+`profile` · `doctor` · `migrate-workspace` · `routing` · `learning` ·
+`completion`).
 
 | Item | Status | Notes |
 | ---- | ------ | ----- |
-| Seventeen harness adapters | shipped | Each with install, uninstall, update and verify; the [supported harnesses](https://apothem.ahmedgad.com/docs/harnesses) pages list them |
+| Twenty harness adapters | shipped | Each with install, uninstall, update and verify; the [supported harnesses](https://apothem.ahmedgad.com/docs/harnesses) pages list them |
 | Manifest-driven template propagation | shipped | One source of propagation truth at `src/apothem/lib/propagation-manifest.yaml` |
 | Documentation site | shipped | Public site with generated reference indexes, brand assets, a machine-readable site index and release runbooks |
 | Signed releases | shipped | Every GitHub Release carries signed artifacts, an SBOM and build provenance |
 | `/plan` and `/research` pipelines | shipped | The staged spec, generate, review and execute planning pipeline, plus the thirteen-stage research pipeline |
-| Audit commands and the `/fortress` loop | shipped | On-demand security, code, accessibility, performance, dependency, supply-chain, threat-model, architecture, code-review, docs-review and UX audits, wrapped by the `/fortress` hardening loop |
+| Audit commands and the hardening loop | shipped | On-demand code, security, architecture, UX, accessibility, docs, dependency, supply-chain and threat-model audits, wrapped by the `/elevate --scope security` hardening loop |
 | Audit and drift-review infrastructure | shipped | Inventory and drift scanners behind the audit commands |
-| Conformity gate | shipped | Validators for authorship headers, naming, code craft, hedging and binding reciprocity over every materialized surface, with behavior-diff goldens locking each adapter's output |
+| Conformity gate | shipped | Validators for naming, code craft, hedging and binding reciprocity over every materialized surface, with behavior-diff goldens locking each adapter's output |
 | Durable memory and opt-in continuous learning | shipped | A persistent memory tier and an opt-in learning loop that carry confirmed conventions across sessions |
-| npm / npx distribution | shipped | The `@ahmed-g-gad/apothem` package runs the engine through `npx @ahmed-g-gad/apothem` |
+| npm / npx distribution | shipped | `npx @ahmed-g-gad/apothem` runs any `apothem` command from the published package |
 | Claude Code plugin listing | shipped | Installed with `/plugin marketplace add ahmed-g-gad/apothem` |
 | CI/CD pipeline and signed-release supply chain | shipped | Every change gated on lint, tests, type checks, a docs build and supply-chain checks before release |
 

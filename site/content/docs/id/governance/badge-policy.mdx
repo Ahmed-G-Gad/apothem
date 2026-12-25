@@ -1,149 +1,48 @@
 ---
 title: "Kebijakan lencana"
-description: "Menetapkan sumber lencana dinamis dan statis untuk README, mencakup status alur kerja native GitHub, JSON endpoint shields.io, dan bentuk lencana statis."
+description: "Bentuk lencana mana yang dipakai untuk README, dari mana tiap lencana mengambil nilainya, dan cara menambah atau memensiunkannya."
 machineTranslated: true
-sourceHash: "f29b1ee5b0648b5b"
+sourceHash: "6dc3376b5095c71b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Dokumen ini adalah referensi kanonik untuk deretan lencana README dan
-infrastruktur yang memublikasikan sumber data dinamisnya. Setiap lencana di
-README proyek di-resolve melalui salah satu dari empat bentuk yang ditetapkan di
-sini; lencana baru yang ditambahkan di masa mendatang mengikuti bentuk yang
-sama atau ditolak saat tinjauan.
+Lencana statis `https://img.shields.io/badge/X-Y-Z` tidak pernah berubah sendiri, sehingga lama-lama usang. Karena itu, nilai yang bergerak memerlukan lencana dinamis. Lencana statis hanya untuk nilai yang jarang berubah. Setiap lencana README memakai salah satu dari empat bentuk di bawah; lencana dalam bentuk lain ditolak saat tinjauan.
 
-## 1. Latar belakang
+## Pilih bentuk
 
-URL statis `https://img.shields.io/badge/X-Y-Z` tidak pernah berubah dengan
-sendirinya, sehingga menyimpang dari keadaan proyek yang sebenarnya — lencana
-`release-vN-blue` tetap menampilkan `vN` lama setelah `vN+1` dirilis. Karena
-itu, kebijakan ini mensyaratkan bentuk dinamis untuk setiap nilai yang berubah,
-dan mencadangkan lencana statis untuk sekumpulan kecil nilai (lisensi, versi
-target Python) yang jarang berubah, yang bentuk statisnya jujur.
+| Bentuk | Dipakai untuk | URL | Asal nilai |
+|---|---|---|---|
+| Native GitHub | Status eksekusi sebuah workflow | `https://github.com/<owner>/<repo>/actions/workflows/<file>/badge.svg` | Eksekusi terbaru di branch bawaan |
+| Endpoint shields.io | Angka, versi, atau nilai peringkat yang berubah | `https://img.shields.io/endpoint?url=<published-json>` | JSON dalam [skema endpoint shields.io](https://shields.io/badges/endpoint-badge), diterbitkan di `apothem.ahmedgad.com/badges/*.json` |
+| Statis shields.io | Nilai yang jarang berubah, seperti lisensi | `https://img.shields.io/badge/<label>-<message>-<color>` | URL itu sendiri |
+| Registri atau scorecard | Nilai yang dihitung pihak ketiga dari data publik | Ditentukan pihak ketiga | Registri npm, API OpenSSF Scorecard, atau bestpractices.dev |
 
-## 2. Arsitektur
+Jangan menerbitkan metrik proyek lewat Gist publik; pakai lencana endpoint.
 
-Empat bentuk mencakup setiap lencana dalam proyek:
+## Lencana README, sesuai urutan
 
-1. **Lencana status alur kerja native GitHub.** URL lencana sebuah alur kerja
-   berbentuk
-   `https://github.com/<owner>/<repo>/actions/workflows/<file>/badge.svg`
-   dan mencerminkan eksekusi terbaru pada branch default. GitHub menyajikan
-   lencana dari metadata publik repositori.
-2. **Lencana endpoint shields.io.** Lencana endpoint shields.io me-resolve URL
-   `https://img.shields.io/endpoint?url=<published-json>` dengan JSON yang
-   mematuhi skema endpoint shields.io (`schemaVersion`, `label`, `message`,
-   `color`). JSON yang dipublikasikan berada di
-   `apothem.ahmedgad.com/badges/*.json`; isinya dihasilkan oleh alur kerja CI
-   pada setiap eksekusi CI yang berhasil. Lencana endpoint menjaga metrik di
-   bawah publikasi yang dikendalikan proyek, bukan di penyimpanan pihak ketiga
-   yang dapat diubah.
-3. **Lencana statis shields.io.** Lencana statis berbentuk
-   `https://img.shields.io/badge/<label>-<message>-<color>` tanpa sumber data
-   reaktif. Dicadangkan untuk nilai yang memang jarang berubah (pengenal
-   lisensi, versi target Python).
-4. **Lencana registri dan scorecard.** Lencana yang nilainya dihitung pihak
-   ketiga dari data publik yang sudah dimilikinya: registri npm (versi dan
-   unduhan, dirender oleh shields.io), API OpenSSF Scorecard, dan
-   bestpractices.dev, yang menyajikan lencana OpenSSF Best Practices dari entri
-   proyek di sana. Proyek tidak memublikasikan apa pun untuk lencana ini; pihak
-   ketiga itulah sumbernya.
-
-Publikasi metrik proyek melalui Gist publik dikecualikan secara desain.
-Endpoint shields.io di atas domain yang dikendalikan proyek adalah pengganti
-kanoniknya.
-
-## 3. Spesifikasi per lencana
-
-Tabel ini mencantumkan deretan lencana README secara berurutan. Kolom terakhir
-menandai lencana yang gambarnya hanya dirender selama repositori bersifat
-publik: GitHub menyajikan lencana alur kerja untuk repositori privat hanya
-kepada anggota yang masuk, dan Scorecard hanya memindai repositori publik.
-
-| Lencana | Bentuk | Sumber | Bentuk URL | Memerlukan repositori publik |
+| Lencana | Bentuk | Sumber | URL | Memerlukan repositori publik |
 |---|---|---|---|---|
-| Rilis terbaru | endpoint shields.io | `badges/release.json` | `https://img.shields.io/endpoint?url=https%3A%2F%2Fapothem.ahmedgad.com%2Fbadges%2Frelease.json` | Tidak |
-| Status CI | native GitHub | `.github/workflows/ci.yml` | `https://github.com/ahmed-g-gad/apothem/actions/workflows/ci.yml/badge.svg?branch=main` | Ya |
-| Lisensi | statis shields.io | `LICENSE` (MIT) | `https://img.shields.io/badge/license-MIT-0F172A` | Tidak |
+| Rilis terbaru | endpoint | `badges/release.json` | `https://img.shields.io/endpoint?url=https%3A%2F%2Fapothem.ahmedgad.com%2Fbadges%2Frelease.json` | Tidak |
+| Status CI | Native GitHub | `.github/workflows/ci.yml` | `https://github.com/ahmed-g-gad/apothem/actions/workflows/ci.yml/badge.svg?branch=main` | Ya |
+| Lisensi | statis | `LICENSE` (MIT) | `https://img.shields.io/badge/license-MIT-0F172A` | Tidak |
 | Versi npm | registri | registri npm | `https://img.shields.io/npm/v/%40ahmed-g-gad%2Fapothem?color=10B981&label=npm` | Tidak |
-| Gerbang cakupan | statis shields.io | `pyproject.toml` `fail_under = 80` | `https://img.shields.io/badge/coverage%20gate-%E2%89%A580%25-2563EB` | Tidak |
+| Gerbang cakupan | statis | `pyproject.toml` `fail_under = 80` | `https://img.shields.io/badge/coverage%20gate-%E2%89%A580%25-2563EB` | Tidak |
 | OpenSSF Scorecard | scorecard | hasil `.github/workflows/scorecard.yml` | `https://api.securityscorecards.dev/projects/github.com/Ahmed-G-Gad/apothem/badge` | Ya |
-| OpenSSF Best Practices | registri | entri proyek di bestpractices.dev | `https://www.bestpractices.dev/projects/16427/badge` | Tidak |
-| Umpan balik | statis shields.io | GitHub Issues | `https://img.shields.io/badge/feedback-GitHub%20issues-7C3AED` | Tidak |
-| Dokumentasi | statis shields.io | situs dokumentasi | `https://img.shields.io/badge/docs-Fumadocs-0F172A` | Tidak |
+| OpenSSF Best Practices | registri | entri bestpractices.dev proyek | `https://www.bestpractices.dev/projects/16427/badge` | Tidak |
+| Umpan balik | statis | GitHub Issues | `https://img.shields.io/badge/feedback-GitHub%20issues-7C3AED` | Tidak |
+| Dokumentasi | statis | situs dokumentasi | `https://img.shields.io/badge/docs-Fumadocs-0F172A` | Tidak |
 | Unduhan npm | registri | registri npm | `https://img.shields.io/npm/dm/%40ahmed-g-gad%2Fapothem?color=10B981&label=downloads` | Tidak |
 
-Setiap target tautan lencana di `github.com` (rilis, alur kerja, berkas lisensi,
-isu) hanya terbuka selama repositori bersifat publik.
+Kolom terakhir menyangkut gambarnya. Tautan ke halaman `github.com` hanya terbuka selama repositori bersifat publik.
 
-Alur kerja badges juga memublikasikan berkas endpoint `coverage.json`,
-`security.json`, `supply-chain.json`, dan `docs.json` untuk lencana di masa
-mendatang; README saat ini tidak menampilkannya.
+## Cara JSON endpoint diterbitkan
 
-CodeQL berjalan sebagai alur kerja khusus `.github/workflows/codeql.yml` yang
-menganalisis permukaan Python dan Actions; job `security-scan` di `ci.yml`
-hanya menjalankan bandit, dan menyerahkan publikasi SARIF CodeQL kepada
-`codeql.yml`. Lencana keamanan mengonsumsi JSON endpoint yang dipublikasikan
-oleh alur kerja badges alih-alih lencana alur kerja native GitHub, sehingga
-lencana tetap stabil terlepas dari topologi pemindai yang mendasarinya.
+1. `.github/workflows/badges.yml` berjalan setelah eksekusi `ci` yang berhasil pada push ke repositori ini, atau saat Anda men-dispatch-nya.
+2. Ia membaca tag rilis terbaru dengan `git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*'`. Checkout memerlukan riwayat penuh (`fetch-depth: 0`); tanpanya lencana menampilkan `unreleased`.
+3. Ia menulis `release.json`, `coverage.json`, `security.json`, `supply-chain.json`, dan `docs.json` dengan `jq -n` (`schemaVersion: 1`, `label`, `message`, `color`), memeriksa masing-masing dengan `jq -e`, dan mengunggahnya sebagai artefak `badges`. README saat ini hanya memakai `release.json`.
+4. `.github/workflows/publish-static-site.yml` mengunduh artefak `badges` terbaru yang berhasil ke `site/dist/badges/` saat membangun situs. Jika artefak tidak ada atau kedaluwarsa, situs tetap di-deploy dan log menyatakannya.
 
-## 4. Mekanisme publikasi JSON
+## Menambah atau memensiunkan lencana
 
-JSON endpoint dihasilkan oleh `.github/workflows/badges.yml`. Alur kerja
-tersebut:
-
-- Dipicu oleh `workflow_run` setelah alur kerja `ci` selesai (dan oleh
-  `workflow_dispatch` manual untuk publikasi ulang tanpa eksekusi CI).
-- Me-resolve tag rilis terbaru dengan
-  `git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*'` pada
-  checkout dengan riwayat penuh (`fetch-depth: 0`; pada checkout dengan
-  kedalaman 1, tidak ada commit bertag yang dapat dijangkau dan lencana
-  menampilkan `unreleased`), serta kesimpulan CI induk dari peristiwa
-  `workflow_run`.
-- Menghasilkan setiap JSON melalui `jq -n` sehingga keluarannya cocok secara
-  ketat dengan skema endpoint shields.io (`schemaVersion: 1`, ditambah
-  `label`, `message`, `color`).
-- Memvalidasi setiap JSON yang dikeluarkan dengan `jq -e` sebelum diunggah.
-- Mengunggah direktori sebagai artefak alur kerja bernama `badges`.
-
-Penerapan artefak ke `apothem.ahmedgad.com/badges/` ditangani oleh
-`.github/workflows/publish-static-site.yml`. Selama build situs, alur kerja
-tersebut mengunduh artefak `badges` terbaru yang berhasil dan menempatkannya di
-bawah `site/dist/badges/`. Jika artefak tidak ada atau telah kedaluwarsa, situs
-tetap diterapkan dan mencatat artefak lencana yang hilang di log alur kerja
-alih-alih memublikasikan JSON yang rusak.
-
-## 5. Protokol pemeliharaan
-
-Tambahkan lencana baru dengan memutuskan bentuknya terlebih dahulu:
-
-- Jika lencana mencerminkan status eksekusi sebuah alur kerja CI, utamakan
-  bentuk native GitHub. URL lencana ditetapkan oleh berkas alur kerja; tidak
-  diperlukan infrastruktur publikasi.
-- Jika lencana mencerminkan metrik (hitungan, persentase, string versi, label
-  bergradasi) yang diperbarui seiring waktu, gunakan bentuk endpoint
-  shields.io. Tambahkan langkah pembuatan JSON ke
-  `.github/workflows/badges.yml` di samping lima langkah yang sudah ada dan
-  tambahkan URL konsumen `apothem.ahmedgad.com/badges/<name>.json` ke deretan
-  lencana README.
-- Jika lencana mencerminkan nilai yang memang jarang berubah (lisensi, target
-  bahasa, mode tata kelola), gunakan bentuk statis shields.io. Dokumentasikan
-  irama perubahannya dalam tabel per lencana di berkas ini saat menambahkan
-  lencana tersebut.
-
-Pensiunkan lencana dengan terlebih dahulu menghapusnya dari README, lalu
-menghapus langkah pembuatan JSON-nya dari alur kerja badges, lalu menghapus
-barisnya dari tabel per lencana di atas. Jaga agar penghapusan tetap atomik
-sehingga README tidak pernah merujuk artefak JSON yang tidak dihasilkan alur
-kerja.
-
-## 6. Referensi silang
-
-- Alur kerja CI yang status eksekusinya dicerminkan oleh lencana CI native
-  GitHub: `.github/workflows/ci.yml`.
-- Alur kerja badges yang memublikasikan JSON endpoint:
-  `.github/workflows/badges.yml`.
-- Domain situs statis yang menyajikan JSON tersebut:
-  `apothem.ahmedgad.com`.
-- Referensi skema endpoint shields.io:
-  [https://shields.io/badges/endpoint-badge](https://shields.io/badges/endpoint-badge).
+- **Menambah:** pilih bentuk di atas dan tambahkan satu baris ke tabel README di sini. Untuk lencana endpoint, tambahkan juga langkah yang menulis JSON-nya ke `badges.yml`, dan pakai `apothem.ahmedgad.com/badges/<name>.json` di README. Untuk lencana statis, catat di baris itu seberapa sering nilainya berubah.
+- **Memensiunkan:** dalam satu perubahan, buang lencana dari README, langkahnya dari `badges.yml`, dan barisnya di sini. README tidak boleh menunjuk ke JSON yang tidak ditulis workflow.

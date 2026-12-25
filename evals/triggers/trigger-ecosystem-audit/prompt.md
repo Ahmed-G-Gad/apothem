@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
-Audit the whole apothem configuration tree for drift, orphaned files, dangling cross-references and invalid frontmatter. Only report what you find; do not fix anything.
+Check my agent setup: my CLAUDE.md, AGENTS.md, rules and hooks. Find rules that conflict with each other, instructions that point at files that no longer exist, and tools I configured but never use. Only report what you find; do not fix anything.

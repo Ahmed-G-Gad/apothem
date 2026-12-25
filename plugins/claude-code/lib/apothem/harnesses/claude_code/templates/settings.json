@@ -1,28 +1,20 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "permissions": {
     "allow": [
-      "Read",
-      "Glob",
-      "Grep",
-      "Bash(git log:*)"
+      "Read(/rules/**)",
+      "Read(/.apothem/support/**)"
     ],
     "deny": [
       "Read(.env*)",
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Read(~/.ssh/**)",
-      "Read(**/.audit/**)",
-      "Read(**/__pycache__/**)",
-      "Read(**/.mypy_cache/**)",
-      "Read(**/.pytest_cache/**)",
-      "Read(**/.ruff_cache/**)",
-      "Read(**/.tox/**)",
-      "Read(**/.venv/**)",
-      "Read(**/node_modules/**)",
-      "Read(**/dist/**)",
-      "Read(**/build/**)",
-      "Read(**/site/dist/**)",
       "Bash(rm -rf /:*)",
       "Bash(rm -rf /*:*)",
       "Bash(rm -rf ~:*)",
@@ -66,7 +58,7 @@
           {
             "type": "command",
             "command": "${PYTHON_BIN}",
-            "timeout": 10,
+            "timeout": 30,
             "statusMessage": "Checking the write target and content",
             "args": [
               "-E",
@@ -74,7 +66,6 @@
               "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py",
               "PreToolUse",
               "pretooluse-write",
-              "pretooluse-write-header-guard",
               "pretooluse-write-plan-guard",
               "pretooluse-dependency-guard",
               "pretooluse-eval-guard"
@@ -83,7 +74,7 @@
           {
             "type": "command",
             "command": "${PYTHON_BIN}",
-            "timeout": 10,
+            "timeout": 30,
             "statusMessage": "Running conformity checks on proposed content",
             "args": [
               "-E",
@@ -100,7 +91,7 @@
           {
             "type": "command",
             "command": "${PYTHON_BIN}",
-            "timeout": 10,
+            "timeout": 30,
             "statusMessage": "Checking the edit target and content",
             "args": [
               "-E",
@@ -108,7 +99,6 @@
               "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py",
               "PreToolUse",
               "pretooluse-edit",
-              "pretooluse-edit-header-guard",
               "pretooluse-write-plan-guard",
               "pretooluse-dependency-guard",
               "pretooluse-eval-guard"
@@ -117,7 +107,7 @@
           {
             "type": "command",
             "command": "${PYTHON_BIN}",
-            "timeout": 10,
+            "timeout": 30,
             "statusMessage": "Running conformity checks on proposed content",
             "args": [
               "-E",
@@ -134,7 +124,7 @@
           {
             "type": "command",
             "command": "${PYTHON_BIN}",
-            "timeout": 10,
+            "timeout": 30,
             "statusMessage": "Checking the notebook cell and path",
             "args": [
               "-E",
@@ -153,7 +143,7 @@
           {
             "type": "command",
             "command": "${PYTHON_BIN}",
-            "timeout": 10,
+            "timeout": 30,
             "statusMessage": "Checking the shell command",
             "args": [
               "-E",
@@ -173,7 +163,7 @@
           {
             "type": "command",
             "command": "${PYTHON_BIN}",
-            "timeout": 10,
+            "timeout": 30,
             "statusMessage": "Validating the (Recommended) option marker",
             "args": [
               "-E",
@@ -181,6 +171,24 @@
               "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py",
               "PreToolUse",
               "pretooluse-askuserquestion-recommended"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${PYTHON_BIN}",
+            "timeout": 30,
+            "statusMessage": "Checking usage against the pause point",
+            "args": [
+              "-E",
+              "-s",
+              "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py",
+              "PreToolUse",
+              "pretooluse-usage-pause"
             ]
           }
         ]
@@ -201,7 +209,28 @@
               "PostToolUse",
               "posttooluse-proactive-compaction"
             ],
-            "timeout": 10,
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${PYTHON_BIN}",
+            "statusMessage": "Recording the failed tool call",
+            "args": [
+              "-E",
+              "-s",
+              "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py",
+              "PostToolUseFailure",
+              "posttoolusefailure-execution-signals"
+            ],
+            "timeout": 30,
             "async": true
           }
         ]

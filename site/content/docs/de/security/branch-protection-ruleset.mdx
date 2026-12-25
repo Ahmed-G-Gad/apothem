@@ -1,45 +1,49 @@
 ---
 title: "Branch-Schutz"
-description: "Apothem-Branch-Schutz auf main: die aktuell geltende Schutzregel, ihre erforderlichen Statusprüfungen und die Prüfungen, deren Aufnahme aussteht."
+description: "Der Branch-Schutz von Apothem auf main: die aktiven Einstellungen, die verlangten Statusprüfungen und die noch hinzuzufügenden Prüfungen."
 machineTranslated: true
-sourceHash: "ba617c87452fda60"
+sourceHash: "ca05f9ce8f0c39cf"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Der `main`-Branch von Apothem ist durch eine klassische GitHub-Branch-Schutzregel geschützt. Das Repository hat keine Rulesets. Der Schutz setzt die in `rules/production-ready-prs.md` deklarierte Change-Set-Disziplin durch und speist die OpenSSF-Scorecard-Prüfungen **Branch-Protection** und **Code-Review**.
+`main` ist durch eine klassische Branch-Schutzregel von GitHub geschützt; das Repository hat keine Rulesets. Die Einstellungen unten sind die aktiven, gelesen aus der GitHub-API am 22. Dezember 2026. Eine geplante, aber noch nicht angewendete Einstellung erscheint nur unter [Ausstehende Änderungen des Maintainers](#ausstehende-änderungen-des-maintainers).
 
-Diese Seite hält die aktuell geltenden Einstellungen exakt fest, wie sie zuletzt am 2026-10-07 aus der GitHub-API gelesen wurden. Eine Einstellung, die der Maintainer beabsichtigt, aber noch nicht angewendet hat, erscheint nur unter [Ausstehende Maintainer-Änderungen](#ausstehende-maintainer-änderungen).
+Lesen Sie sie selbst mit:
+
+```bash
+gh api repos/ahmed-g-gad/apothem/branches/main/protection
+gh api repos/ahmed-g-gad/apothem/rulesets
+```
 
 ## Schutzeinstellungen
 
-| Einstellung | API-Feld | Aktueller Wert | Wirkung |
+GitHub erklärt jede Einstellung unter [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
+
+| Einstellung | API-Feld | Aktiver Wert | Wirkung |
 |---|---|---|---|
-| **Pull Request vor dem Merge erforderlich** | `required_pull_request_reviews` (vorhanden) | ✅ | Änderungen erreichen `main` über einen Pull Request. |
-| **Erforderliche genehmigende Reviews** | `required_approving_review_count` | **0** | Ein Pull Request wird ohne genehmigende Review gemergt. Siehe [Solo-Maintainer-Modell](#solo-maintainer-modell). |
-| **Veraltete Genehmigungen bei neuen Commits verwerfen** | `dismiss_stale_reviews` | ✅ | Eine Genehmigung, die vor einem neuen Push erteilt wurde, zählt nicht mehr. |
-| **Review von Code Owners erforderlich** | `require_code_owner_reviews` | ❌ | Dies zu aktivieren, bevor ein zweiter Maintainer hinzukommt, führt die Pull Requests eines Solo-Maintainers in eine Sackgasse. |
-| **Genehmigung des jüngsten überprüfbaren Pushes erforderlich** | `require_last_push_approval` | ❌ | GitHub verlangt, dass diese Genehmigung von jemand anderem als der Person stammt, die gepusht hat, was ein Solo-Maintainer nicht leisten kann. |
-| **Bestehen von Statusprüfungen erforderlich** | `required_status_checks` | ✅ | Die 12 Kontexte, die unter [Erforderliche Statusprüfungen](#erforderliche-statusprüfungen) aufgeführt sind, müssen bestehen. |
-| **Branches müssen vor dem Merge aktuell sein** | `required_status_checks.strict` | ❌ | Ein Pull Request kann gemergt werden, wenn seine erforderlichen Prüfungen gegen einen älteren Stand von `main` bestanden haben. Die Workflows, die bei einem Push auf `main` laufen, testen dann das gemergte Ergebnis. |
-| **Auflösung von Konversationen vor dem Merge erforderlich** | `required_conversation_resolution` | ✅ | Offene Review-Threads blockieren den Merge. |
-| **Signierte Commits erforderlich** | `required_signatures` | ❌ | Release-Commits erreichen `main` als Squash-Merges, die GitHub mit seinem eigenen Schlüssel signiert; die Signatur des Maintainers steht auf dem Release-Tag. Die Durchsetzung wartet, bis die Onboarding-Dokumentation für Mitwirkende die Einrichtung der SSH- oder GPG-Signierung beschreibt. |
-| **Lineare Historie erforderlich** | `required_linear_history` | ✅ | Hält die öffentliche Historie von `main` als eine einzige Linie. |
-| **Branch sperren** | `lock_branch` | ❌ | `main` nimmt Merges an. |
-| **Umgehen der obigen Einstellungen nicht zulassen** | `enforce_admins` | ❌ | Die obigen Einstellungen binden keinen Repository-Administrator. Ein Administrator kann ohne die erforderlichen Prüfungen mergen oder direkt auf `main` pushen. |
-| **Force-Pushes zulassen** | `allow_force_pushes` | ❌ | Force-Pushes auf `main` sind für alle blockiert, Administratoren eingeschlossen. |
-| **Löschungen zulassen** | `allow_deletions` | ❌ | Niemand kann `main` löschen, Administratoren eingeschlossen. |
+| **Require a pull request before merging** | `required_pull_request_reviews` (vorhanden) | ✅ | Änderungen erreichen `main` über einen Pull Request. |
+| **Required approving reviews** | `required_approving_review_count` | **0** | Ein Pull Request wird ohne Genehmigung gemergt. Siehe [Modell mit einem Maintainer](#modell-mit-einem-maintainer). |
+| **Dismiss stale approvals on new commits** | `dismiss_stale_reviews` | ✅ | Eine vor einem neuen Push erteilte Genehmigung zählt nicht mehr. |
+| **Require review from Code Owners** | `require_code_owner_reviews` | ❌ | Bei einem einzigen Maintainer würde das jeden Pull Request des Maintainers blockieren. |
+| **Require approval of the most recent reviewable push** | `require_last_push_approval` | ❌ | Die Genehmigung muss von jemand anderem als der pushenden Person kommen. |
+| **Require status checks to pass** | `required_status_checks` | ✅ | Die 12 [verlangten Statusprüfungen](#verlangte-statusprüfungen) müssen bestehen. |
+| **Require branches to be up to date before merging** | `required_status_checks.strict` | ❌ | Prüfungen können gegen ein älteres `main` bestanden haben. Die Workflows, die bei einem Push auf `main` laufen, testen das gemergte Ergebnis. |
+| **Require conversation resolution before merging** | `required_conversation_resolution` | ✅ | Offene Review-Threads blockieren den Merge. |
+| **Require signed commits** | `required_signatures` | ❌ | Squash-Merges signiert GitHub; die Signatur des Maintainers liegt auf dem Release-Tag. Die Durchsetzung wartet, bis der Leitfaden für Mitwirkende die SSH- oder GPG-Signierung behandelt. |
+| **Require linear history** | `required_linear_history` | ✅ | `main` bleibt eine einzige Linie. |
+| **Lock branch** | `lock_branch` | ❌ | `main` nimmt Merges an. |
+| **Do not allow bypassing the above settings** | `enforce_admins` | ❌ | Ein Repository-Administrator kann ohne die Pflichtprüfungen mergen oder direkt auf `main` pushen. |
+| **Allow force pushes** | `allow_force_pushes` | ❌ | Für alle gesperrt, auch für Administratoren. |
+| **Allow deletions** | `allow_deletions` | ❌ | Für alle gesperrt, auch für Administratoren. |
 
-## Solo-Maintainer-Modell
+## Modell mit einem Maintainer
 
-Das Repository hat einen Maintainer. GitHub stellt fest: „Pull-Request-Autoren können ihre eigenen Pull Requests nicht genehmigen.“ Eine erforderliche Genehmigungsanzahl über 0 würde daher jeden Pull Request des Maintainers blockieren. Die aktuell geltende Regel verlangt einen Pull Request mit 0 Genehmigungen und lässt `enforce_admins` ausgeschaltet.
+Das Repository hat einen Maintainer, und GitHub lässt Autoren [den eigenen Pull Request nicht genehmigen](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). Jede verlangte Genehmigung würde jeden Pull Request des Maintainers blockieren. Deshalb verlangt die Regel 0 und lässt `enforce_admins` aus.
 
-Für alle ohne Administratorberechtigung erfordert ein Merge weiterhin grüne erforderliche Statusprüfungen, aufgelöste Review-Konversationen und eine lineare Historie. Force-Pushes und das Löschen von `main` bleiben für jedes Konto blockiert.
+Kommt ein zweiter Maintainer hinzu, werden die Einstellungen zu mindestens einer Genehmigung, Genehmigung des letzten Pushs, CODEOWNERS-Review und eingeschaltetem `enforce_admins`. Die [Merge-Zeremonie für Einzel-Maintainer](/docs/runbooks/solo-maintainer-merge) ist nur für eine Regel gedacht, die eine Genehmigung verlangt und sie auch für Administratoren erzwingt.
 
-Wenn ein zweiter Maintainer hinzukommt, sind die stärkeren Einstellungen mindestens eine erforderliche Genehmigung, die Genehmigung des jüngsten Pushes, die CODEOWNERS-Review und eingeschaltetes `enforce_admins`. Die [Merge-Zeremonie für Solo-Maintainer](/docs/runbooks/solo-maintainer-merge) gilt nur für einen Schutz, der eine Genehmigung verlangt und sie für Administratoren durchsetzt.
+## Verlangte Statusprüfungen
 
-## Erforderliche Statusprüfungen
-
-Jeder dieser 12 Kontexte ist erforderlich, mit GitHub Actions (App-ID `15368`) als Quelle:
+Jeder dieser 12 Kontexte ist verlangt, mit GitHub Actions (App-ID `15368`) als Quelle:
 
 ```text
 quality / ubuntu-latest / py3.10
@@ -56,75 +60,29 @@ coverage
 Require Signed-off-by
 ```
 
-| Kontext | Workflow und Job | Wie er bei jedem Pull Request meldet |
+| Kontext | Workflow und Job | Warum jeder Pull Request ihn meldet |
 |---|---|---|
-| `quality / <os> / py<ver>` (10) | `ci.yml`, Job `quality` | `ci.yml` läuft, wenn ein Pull Request einen Code- oder Konfigurationspfad berührt. `ci-docs-stub.yml` meldet dieselben Kontexte bei einem Pull Request, der nur die Dokumentation ändert. |
-| `coverage` | `ci.yml`, Job `coverage` | Wie bei `quality`. |
-| `Require Signed-off-by` | `dco.yml`, Job `dco` | Sein Pull-Request-Trigger hat keinen `paths`-Filter, daher läuft er bei jedem Pull Request auf `main`. |
+| `quality / <os> / py<ver>` (10) | `ci.yml`, Job `quality` für `ubuntu-latest` und Job `quality-windows` für `windows-latest` | `ci.yml` läuft, wenn sich ein Code- oder Konfigurationspfad ändert. `ci-docs-stub.yml` meldet dieselben Kontexte bei einem reinen Dokumentations-Pull-Request. |
+| `coverage` | `ci.yml`, Job `coverage` | Wie `quality`. |
+| `Require Signed-off-by` | `dco.yml`, Job `dco` | Kein `paths`-Filter. |
 
-Die Prerelease-Matrixzelle `quality / ubuntu-latest / py3.15` läuft in `ci.yml` mit `continue-on-error` und ist nicht erforderlich. Jeder andere Workflow, einschließlich CodeQL, Scorecard und pip-audit, kann einen Status melden, aber sein Ergebnis steuert den Merge nicht, es sei denn, sein Kontext wird in diese Liste aufgenommen.
+Unter Windows führt `quality` die Tests jeder Python-Version in zwei Hälften aus, `quality / windows-latest / py<ver> / shard 1 of 2` und `shard 2 of 2`. Die Hälften selbst sind nicht verlangt: `quality-windows` meldet die verlangten Kontexte und besteht nur, wenn jede `quality`-Zelle bestanden hat, sodass eine fehlgeschlagene Zelle alle sechs Windows-Kontexte rot macht.
 
-## Ausstehende Maintainer-Änderungen
+Nichts anderes hält einen Merge auf. Das schließt CodeQL, Scorecard und pip-audit ein.
 
-Der Maintainer beabsichtigt, diese 25 Kontexte in die Liste der erforderlichen Prüfungen aufzunehmen. Der Header jedes Workflows deklariert den Job als erforderliche Prüfung, und sein Pull-Request-Trigger hat keinen `paths`-Filter, daher läuft er bei jedem Pull Request auf `main`. Bis ein Kontext aufgenommen ist, blockiert ein Fehlschlag darin den Merge nicht.
+## Ausstehende Änderungen des Maintainers
 
-`clean-install-gate.yml`, 7 Kontexte:
+Der Maintainer beabsichtigt, 30 weitere Kontexte zu verlangen. Sie melden bereits bei jedem Pull Request auf `main`: die aus `ci.yml` auf dieselbe Weise wie dessen verlangte Kontexte, die anderen, weil ihre Workflows keinen `paths`-Filter haben. Solange ein Kontext nicht hinzugefügt ist, blockiert sein Fehlschlag allein keinen Merge. Eine fehlgeschlagene Zelle mit Python 3.15 tut das bereits, weil sie die verlangten Windows-Kontexte rot macht.
 
-```text
-installer-shell-compat / ubuntu-latest
-installer-shell-compat / macos-latest
-installer-shell-compat / windows-latest
-clean-install-gate / ubuntu-latest
-clean-install-gate / windows-latest
-wheel-smoke / ubuntu-latest
-wheel-smoke / windows-latest
-```
+| Workflow | Kontexte |
+|---|---|
+| `ci.yml` (2) | `quality / ubuntu-latest / py3.15` und `quality / windows-latest / py3.15` |
+| `clean-install-gate.yml` (7) | `installer-shell-compat / <os>` für `ubuntu-latest`, `macos-latest`, `windows-latest`; `clean-install-gate / <os>` und `wheel-smoke / <os>` für `ubuntu-latest`, `windows-latest` |
+| `harness-matrix.yml` (20) | `matrix (<adapter>)`, einer für jeden Adapter in der Matrix des Jobs |
+| `installer-lint.yml` (1) | `installer-lint` |
 
-`harness-matrix.yml`, 17 Kontexte, ein `matrix (<adapter>)` pro Adapter in der Matrix des Jobs:
+Sobald die Kontexte aus `harness-matrix.yml` verlangt sind, fügt eine Änderung, die einen Adapter registriert, auch dessen Kontext zur Liste der verlangten hinzu. „Require branches to be up to date before merging“ bleibt aus. Wenn eine ausstehende Änderung angewendet wird, verschieben Sie sie in derselben Änderung in die aktiven Abschnitte oben.
 
-```text
-matrix (antigravity)
-matrix (claude-code)
-matrix (codebuddy)
-matrix (codex)
-matrix (cursor)
-matrix (gemini-cli)
-matrix (github-copilot)
-matrix (glm)
-matrix (hermes)
-matrix (kimi-code)
-matrix (kiro)
-matrix (open-claw)
-matrix (opencode)
-matrix (qwen-code)
-matrix (trae)
-matrix (windsurf)
-matrix (zed)
-```
+## Prüfrhythmus
 
-`installer-lint.yml`, 1 Kontext:
-
-```text
-installer-lint
-```
-
-Sobald die `harness-matrix.yml`-Kontexte erforderlich sind, fügt die Registrierung eines neuen Adapters einen `matrix (<adapter>)`-Kontext hinzu, und die Liste der erforderlichen Prüfungen erhält ihn in derselben Änderung. „Branches müssen vor dem Merge aktuell sein“ bleibt ausgeschaltet. Wenn eine ausstehende Änderung angewendet wird, verschieben Sie sie in derselben Änderung in die obigen Abschnitte zu den aktuell geltenden Einstellungen.
-
-## Audit-Kadenz
-
-Diese Datei wird bei jedem Sicherheitsaudit und an jedem Release-Engineering-Kontrollpunkt überprüft. Eine Abweichung zwischen dieser Datei und der tatsächlichen Branch-Schutz-Konfiguration ist ein Befund mit hoher Schwere. Lesen Sie die aktuell geltende Konfiguration mit:
-
-```bash
-gh api repos/ahmed-g-gad/apothem/branches/main/protection
-gh api repos/ahmed-g-gad/apothem/rulesets
-```
-
-## Referenzen
-
-- [OpenSSF Scorecard — Branch-Protection-Prüfung](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection)
-- [GitHub — Informationen zu geschützten Branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-- [GitHub — Eine Branch-Schutzregel verwalten](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
-- [GitHub — Einen Pull Request mit erforderlichen Reviews genehmigen](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)
-- [Apothem CODEOWNERS](https://github.com/ahmed-g-gad/apothem/blob/main/.github/CODEOWNERS) — pfadbezogenes Review-Eigentum
-- [Apothem-CI-Workflows](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md) — die Workflows, aus denen jeder erforderliche Kontext stammt
-- `rules/production-ready-prs.md` §1 — Same-Change-Set-Disziplin, die dieser Schutz durchsetzt
+Vergleichen Sie diese Seite bei jedem Sicherheitsaudit und vor jedem Release mit der aktiven Regel. Eine Abweichung ist ein Befund mit hohem Schweregrad.

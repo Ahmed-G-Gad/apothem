@@ -1,31 +1,55 @@
 ---
 title: "Naming Conventions"
-description: "Prescribe kebab-case filenames, frontmatter key format, branch naming with type prefixes, and numeric prefix semantics for ordered artifact sequences."
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Canonical reference for filename, identifier, and branch-name shape across the ecosystem.** The summary at [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions is the inline declaration; this page is the standalone reference downstream contributors cite.
-
+description: "File, frontmatter key, branch and numeric-prefix naming rules for the Apothem repository, with the exceptions and the check that enforces them."
 ---
 
-## 1. Filesystem Names
+## Files and folders
 
-Files and folders use **kebab-case** by default. Identifiers carry no spaces, no underscores, and no camel-case.
+| What | Shape | Example |
+|---|---|---|
+| Files and folders | kebab-case: lowercase letters, digits, hyphens | `plan-execute.md` |
+| Python modules and package folders | snake_case; `_private` and `__init__` forms allowed | `naming_grep.py` |
+| Decision records | `NNNN-kebab-topic` | `0004-static-harness-registry.mdx` |
+| Phase and sub-phase folders | `NN-topic`, `NNL-topic` | `03-tests`, `03A-tests` |
+| Migration scripts | `NNNN_name` | `0002_add_users` |
 
-The canonical-uppercase exceptions are reserved for the publication-surface singletons every contributor recognizes on first encounter: `CLAUDE.md`, `README.md`, `LICENSE`, `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, and the plan-suite singletons (`MASTER-PLAN.md`, `PROGRESS.md`, `PHASE.md`, `SKILL.md`, `VERSION`). Every other file uses kebab-case.
+Only these names keep capitals:
 
-## 2. Frontmatter Keys
+- **Repository:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `QWEN.md`,
+  `README.md`, `LICENSE`, `NOTICE`, `CHANGELOG.md`, `SECURITY.md`, `SUPPORT.md`,
+  `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `MEMORY.md`, `SKILL.md`,
+  `STANDARD-CONVENTION-PIN.md`, `VERSION`, `Makefile`.
+- **Plan suites:** `MASTER-PLAN.md`, `PREAMBLE.md`, `PROGRESS.md`, `PHASE.md`,
+  `REPORT.md`, `PLAN-NOTES.md`, `COMPLETION.md`.
 
-Command frontmatter keys use `kebab-case` (for example, `argument-hint`, `disable-model-invocation`, `allowed-tools`). Skill keys use `kebab-case` except `userInvocable`, the camelCase spelling the source corpus uses; the Claude Code install renames it to `user-invocable`. Rule and delegated-worker keys are camelCase (for example, `pathFilter`, `alwaysApply`, `maxTurns`, `disallowedTools`). The [frontmatter schema](/docs/reference/frontmatter-schema) required-key table lists the keys for each class.
+## Numeric prefixes
 
-## 3. Branch Names
+Use a number prefix only where order is part of the meaning, as in the last three
+rows of the table. A file that stands alone at a root takes none, because the
+number would suggest a sequence that does not exist. See
+[`canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1.
 
-Branches follow `<type>/<short-description>` with type drawn from the closed set `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}`. The description is kebab-case and under fifty characters.
+## Frontmatter keys
 
-## 4. Numeric Prefixes
+| Class | Case | Example |
+|---|---|---|
+| Commands | kebab-case | `argument-hint`, `allowed-tools` |
+| Skills | kebab-case, except `userInvocable` | `disable-model-invocation` |
+| Rules, helpers | camelCase | `pathFilter`, `maxTurns` |
 
-Numeric prefixes (`NN-`) on filesystem paths convey ordering and apply only where ordering is intrinsic — phase folders, sub-phase folders, migration scripts, and any other artifact class whose sequence is part of the contract. Root-level singletons that have no sibling sequence carry no numeric prefix; adding one mis-signals an ordering relationship that does not exist. The full discipline lives at [`src/apothem/rules/canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1.
+[Frontmatter schema](/docs/reference/frontmatter-schema) lists every key.
 
-## 5. Validators
+## Branches
 
-The naming-grep at `src/apothem/conformity/naming_grep.py` is the mechanical enforcement surface. CI runs it with the other validators through `python -m apothem.conformity.gate --all . --strict`. Locally, `make validate` runs the same check.
+Name a branch `<type>/<short-description>`: a
+[commit type](/docs/reference/commit-conventions), then a kebab-case description
+under fifty characters.
+
+## Check your names
+
+```bash
+python -m apothem.conformity.gate --check naming-grep .
+```
+
+The check reads `src/apothem/` and skips `_vendor/`. `make validate` and CI run it
+with the other validators.

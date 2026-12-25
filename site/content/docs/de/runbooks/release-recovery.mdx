@@ -1,45 +1,29 @@
 ---
 title: "Runbook zur Release-Wiederherstellung"
-description: "Wiederherstellungsverfahren für ein Release, das unter dem additiven Release-Modell mitten im Ablauf fehlschlägt, Stufe für Stufe und ohne veröffentlichten Verlauf umzuschreiben."
+description: "Wiederherstellungsverfahren für ein Release, das im additiven Release-Modell mittendrin scheitert, Stufe für Stufe, ohne veröffentlichte Historie umzuschreiben."
 machineTranslated: true
-sourceHash: "d3bcc2874d9e87b5"
+sourceHash: "a5acfb69d0d84771"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Dieses Runbook stellt einen funktionsfähigen Zustand wieder her, wenn ein
-`vX.Y.Z`-Release von `ahmed-g-gad/apothem` auf halbem Weg fehlschlägt. Es folgt
-demselben Release-Modell wie das
-[Runbook zum Release-Zyklus](/docs/runbooks/release-cycle): einem **additiven**
-Modell. Jedes Release fügt einen Commit auf `main` und ein signiertes,
-annotiertes Tag hinzu; der Tag-Push führt die Release- und npm-Workflows aus.
-Nichts wird per Force-Push übertragen, und der Verlauf auf `main` wird niemals
-umgeschrieben.
+Was zu tun ist, wenn ein Release `vX.Y.Z` auf halbem Weg scheitert oder sich als fehlerhaft erweist.
 
-Veröffentlichter Verlauf ist dauerhaft. Jedes Release-Tag, jedes GitHub Release
-und jede npm-Version, die das Projekt veröffentlicht hat, bleibt veröffentlicht. npm-Versionen sind unveränderlich: Ein veröffentlichtes
-`name@version` kann niemals ersetzt werden, und eine Versionsnummer, deren
-Veröffentlichung zurückgezogen wurde, kann niemals wieder verwendet werden. Die
-Wiederherstellung geht daher mit einem neuen Patch-Release nach vorn; sie löscht
-nichts und richtet nichts neu aus, was ein Benutzer bereits installiert haben
-könnte.
+**Korrigieren Sie mit einem neuen Release.** Releases sind additiv: Jedes veröffentlichte Tag, GitHub Release und jede npm-Version bleibt, und die Historie auf `main` wird nie umgeschrieben. npm-Versionen sind unveränderlich: Eine veröffentlichte lässt sich nie ersetzen, und eine zurückgezogene Nummer lässt sich nie wieder verwenden. Sobald also irgendjemand eine Version installiert haben könnte, ist die Lösung ein neues Patch-Release.
 
-## 1. Stufentaxonomie
+## 1. Die gescheiterte Stufe finden
 
-| Stufe | Aktion | Fehlermodus | Wiederherstellungspfad |
-|---|---|---|---|
-| 1 | Den Release-Commit auf `main` landen (§2.1 des Runbooks zum Release-Zyklus) | CI schlägt beim Release-Commit fehl | Mit einem weiteren Commit auf `main` nach vorn korrigieren; nicht taggen, bevor CI grün ist |
-| 2 | Das signierte, annotierte Tag pushen | Der Push wird abgelehnt, oder das Tag ist unsigniert oder sitzt auf dem falschen Commit | §2 unten |
-| 3 | `release.yml` baut, signiert und veröffentlicht das GitHub Release | Ein Job schlägt fehl, oder Assets fehlen | §3 unten |
-| 4 | `publish-npm.yml` veröffentlicht `@ahmed-g-gad/apothem` (läuft beim selben Tag-Push) | Die Veröffentlichung schlägt fehl | §3 unten |
-| 5 | Pages und Repository-Metadaten | Die Website oder die Metadaten sind veraltet | §3 unten |
+| Stufe | Fehler | Weiter zu |
+|---|---|---|
+| Release-Commit auf `main` | CI schlägt fehl | Beheben Sie es mit einem weiteren Commit. Taggen Sie erst, wenn die CI grün ist. |
+| Tag-Push | Abgelehnt, unsigniert oder auf dem falschen Commit | [Abschnitt 2](#2-das-tag-korrigieren) |
+| `release.yml` | Ein Job schlägt fehl, oder Assets fehlen | [Abschnitt 3](#3-eine-veröffentlichung-wiederholen) |
+| `publish-npm.yml` oder `publish-vscode.yml` | Die Veröffentlichung schlägt fehl | [Abschnitt 3](#3-eine-veröffentlichung-wiederholen) |
+| Die Site oder die Repository-Angaben | Veraltet | [Abschnitt 3](#3-eine-veröffentlichung-wiederholen) |
 
-Jede Wiederherstellungsaktion ist idempotent. Sie auf einem sauberen Zustand
-auszuführen, ist ein No-op; sie auf einem partiellen Zustand auszuführen, stellt
-die erwartete Bedingung nach der Stufe wieder her.
+Jeder Schritt unten lässt sich gefahrlos zweimal ausführen.
 
-## 2. Tag-Wiederherstellung
+## 2. Das Tag korrigieren
 
-Diagnostizieren Sie das Tag:
+Sehen Sie sich das Tag an:
 
 ```bash
 git fetch origin --tags
@@ -48,78 +32,43 @@ git cat-file -t vX.Y.Z      # "tag" for an annotated tag
 git tag -v vX.Y.Z           # signature check
 ```
 
-Das Vorgehen hängt davon ab, ob aus dem Tag etwas veröffentlicht wurde:
+Prüfen Sie dann, ob daraus etwas veröffentlicht wurde: ein GitHub Release mit Assets, die npm-Version oder die Marketplace-Version.
 
-- **Noch nichts veröffentlicht** (der Release-Workflow schlug vor seinem
-  Publish-Job fehl, `publish-npm.yml` hat nichts veröffentlicht, und
-  `publish-vscode.yml` hat nichts im Visual Studio Marketplace veröffentlicht):
-  Löschen Sie das Tag und taggen Sie denselben Commit mit `-a -s` neu. Braucht
-  der Fehlschlag zuerst eine Korrektur auf `main`, etwa eine vergessene Anhebung
-  der Plugin-Version, taggen Sie stattdessen den neuen Release-Commit (siehe die
-  Fehlertabelle des Runbooks zum Release-Zyklus).
+**Wenn etwas veröffentlicht wurde,** verschieben oder löschen Sie das Tag nie und verwenden Sie es nie erneut. Veröffentlichen Sie die Korrektur als `vX.Y.(Z+1)`.
 
-  ```bash
-  git push --delete origin vX.Y.Z
-  git tag -d vX.Y.Z
-  git tag -a -s vX.Y.Z -m "vX.Y.Z" <release-commit-sha>
-  git push origin vX.Y.Z
-  ```
+**Wenn aus keinem der drei Workflows etwas veröffentlicht wurde,** löschen Sie das Tag und signieren es erneut. Verwenden Sie denselben Commit oder den neuen Release-Commit, falls der Fehler zuerst eine Korrektur auf `main` erforderte:
 
-- **Irgendetwas veröffentlicht** (ein GitHub Release mit Assets, die
-  npm-Version oder die Marketplace-Version): Verschieben Sie das Tag niemals, löschen Sie es niemals und
-  verwenden Sie es niemals wieder. Korrigieren Sie nach vorn mit `vX.Y.(Z+1)`.
+```bash
+git push --delete origin vX.Y.Z
+git tag -d vX.Y.Z
+git tag -a -s vX.Y.Z -m "vX.Y.Z" <release-commit-sha>
+git push origin vX.Y.Z
+```
 
-Sobald aus einem Tag etwas veröffentlicht wurde, wird sein Name niemals für
-einen anderen Commit wiederverwendet.
+## 3. Eine Veröffentlichung wiederholen
 
-## 3. Publisher-Wiederherstellung
-
-Jeder Publisher wird einzeln erneut versucht:
-
-| Oberfläche | Diagnose | Wiederherstellung |
+| Oberfläche | Nachsehen | Wiederherstellen |
 |---|---|---|
-| Release-Workflow | `gh run view <run-id> --log` nennt den fehlgeschlagenen Job | `gh run rerun <run-id> --failed`. Ein Fehlschlag bei `Check the plugin version changed with the plugin` bedeutet, dass die Version nicht angehoben wurde: siehe die Fehlertabelle des Runbooks zum Release-Zyklus |
-| GitHub Release | `gh release view vX.Y.Z --json tagName,isDraft,isPrerelease,assets` | Führen Sie den Job `publish GitHub Release` erneut aus; er bearbeitet das bestehende Release und lädt die Assets mit `--clobber` erneut hoch |
-| npm | `npm view @ahmed-g-gad/apothem version` und `npx @ahmed-g-gad/apothem@X.Y.Z --version` | Führen Sie `publish-npm.yml` für `vX.Y.Z` erneut aus (`gh workflow run publish-npm.yml --field tag=vX.Y.Z`), nachdem Sie npm Trusted Publishing für das Paket bestätigt haben. Ist die Version bereits in der Registry, überspringt der Workflow die Veröffentlichung, da npm-Versionen unveränderlich sind |
-| Pages | `gh run list --workflow=publish-static-site.yml --limit=1` und `curl -sSI https://apothem.ahmedgad.com/` | Führen Sie `publish-static-site.yml` erneut aus; verifizieren Sie, dass der CNAME weiterhin auf `ahmed-g-gad.github.io` auflöst |
-| Repository-Metadaten | `gh repo view ahmed-g-gad/apothem --json description,homepageUrl,repositoryTopics,visibility` | Patchen Sie Beschreibung, Homepage und Themen an Ort und Stelle; erstellen Sie das Repository niemals neu |
+| Release-Workflow | `gh run view <run-id> --log` nennt den fehlgeschlagenen Job | `gh run rerun <run-id> --failed`. Scheitert er erneut, beheben Sie die Ursache, bevor Sie neu taggen. Bei `Check the plugin version changed with the plugin` siehe [den Release-Zyklus](/docs/runbooks/release-cycle#the-plugin-version-did-not-change). |
+| GitHub Release | `gh release view vX.Y.Z --json tagName,isDraft,isPrerelease,assets` | Führen Sie den Job `publish GitHub Release` erneut aus. Er bearbeitet das Release und ersetzt dessen Assets. |
+| npm | `npm view @ahmed-g-gad/apothem version` und `npx @ahmed-g-gad/apothem@X.Y.Z --version` | Prüfen Sie den [vertrauenswürdigen Publisher](/docs/runbooks/publisher-account-setup), dann `gh workflow run publish-npm.yml --field tag=vX.Y.Z`. Eine bereits veröffentlichte Version wird übersprungen. |
+| VS Code Marketplace | Die Marketplace-Seite der Erweiterung und die Anmerkungen des Laufs | `gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z`, nur wenn die Seite die Version nicht aufführt |
+| Site | `gh run list --workflow=publish-static-site.yml --limit=1` und `curl -sSI https://apothem.ahmedgad.com/` | `gh workflow run publish-static-site.yml`. Liegt es an der Domain, siehe [Pages aktivieren](/docs/runbooks/pages-enablement#4-when-it-fails). |
+| Repository-Angaben | `gh repo view ahmed-g-gad/apothem --json description,homepageUrl,repositoryTopics,visibility` | Bearbeiten Sie sie an Ort und Stelle. Legen Sie das Repository nie neu an. |
 
-## 4. Rollback
+## 4. Ein fehlerhaftes Release ersetzen
 
-Ein fehlerhaftes Release wird zurückgerollt, indem seine Korrektur
-veröffentlicht wird, nicht indem es entfernt wird:
+1. Machen Sie die fehlerhaften Commits auf `main` mit einem gewöhnlichen Revert-Commit rückgängig.
+2. Erstellen Sie `vX.Y.(Z+1)` mit dem [Release-Zyklus](/docs/runbooks/release-cycle).
+3. Kennzeichnen Sie die fehlerhafte Version, damit niemand sie versehentlich wählt:
+   - Fügen Sie ihrem Abschnitt in `CHANGELOG.md` einen Hinweis `### Yanked` hinzu. Das bearbeitet veröffentlichte Notes, daher braucht der Commit den [Trailer `Changelog-Released-Edit`](/docs/runbooks/release-cycle#4-changelog-discipline).
+   - Lassen Sie die Notes ihres GitHub Release auf die Korrektur verweisen.
+   - Kennzeichnen Sie sie auf npm als veraltet:
 
-1. Nehmen Sie die verursachenden Commits auf `main` zurück (ein gewöhnlicher
-   Revert-Commit).
-2. Erstellen Sie `vX.Y.(Z+1)` mit dem Runbook zum Release-Zyklus.
-3. Kennzeichnen Sie die fehlerhafte Version: Fügen Sie ihrem
-   `CHANGELOG.md`-Abschnitt einen `### Yanked`-Hinweis hinzu, bearbeiten Sie die
-   Notes ihres GitHub Release so, dass sie auf die Korrektur verweisen, und
-   markieren Sie sie auf npm als veraltet:
+     ```bash
+     npm deprecate @ahmed-g-gad/apothem@X.Y.Z "Contains <defect>; use X.Y.(Z+1)"
+     ```
 
-   ```bash
-   npm deprecate @ahmed-g-gad/apothem@X.Y.Z "Contains <defect>; use X.Y.(Z+1)"
-   ```
+4. Protokollieren Sie den Vorgang als Release-Vorfall.
 
-Das fehlerhafte Tag, das GitHub Release und die npm-Version bleiben
-veröffentlicht, sodass gepinnte Installationen und reproduzierbare Builds
-weiterhin aufgelöst werden. Protokollieren Sie den Rollback als Release-Vorfall.
-
-## 5. Die Release-Facade-Regel
-
-Die Release-Facade-Regel des Repositorys (der Abschnitt Release Facade der
-Anweisungen für Mitwirkende) gibt das oben beschriebene additive Modell wieder:
-Jedes veröffentlichte Tag, jedes GitHub Release und jede npm-Version bleibt
-bestehen. Die Anforderung, nur die aktuelle Version auszuweisen, betrifft, was
-öffentliche Oberflächen aussagen. Dieses Runbook löscht niemals ein
-veröffentlichtes Tag, ein GitHub Release oder eine npm-Version und schreibt keines
-davon um.
-
-## 6. Querverweise
-
-- Release-Verfahren: [Runbook zum Release-Zyklus](/docs/runbooks/release-cycle).
-- Release-Richtlinie: [Release-Engineering-Richtlinie](/docs/governance/release-engineering-policy).
-- Tag-Objekte und wie jedes einzelne verifiziert wird: der Abschnitt zur
-  Release-Signierung in
-  [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md).
-- Pages-Konfiguration: `site/content/docs/runbooks/pages-enablement.mdx`.
+Das fehlerhafte Tag, GitHub Release und die npm-Version bleiben veröffentlicht, sodass Installationen mit fester Version weiter funktionieren. Die [Richtlinie zum Release-Engineering](/docs/governance/release-engineering-policy) erklärt, warum, und [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#release-signing) erklärt, wie man jedes Tag verifiziert.

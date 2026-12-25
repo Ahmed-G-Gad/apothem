@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Module-boundary pins for the install_driver decomposition.
 
 These tests fail loudly if the decomposed install driver silently re-forms into
@@ -32,9 +30,11 @@ EXPECTED_MODULES = {
     "install_driver_datahome",
     "install_driver_digests",
     "install_driver_written",
+    "install_driver_blockfiles",
     "install_driver_blocks",
     "install_driver_blocktext",
     "install_driver_steps",
+    "install_driver_viewer",
     "install_driver_outcome",
     "install_driver_evidence",
     "install_driver_expected",
@@ -42,27 +42,35 @@ EXPECTED_MODULES = {
     "install_driver_hookfile",
     "install_driver_layout",
     "install_driver_merge",
+    "install_driver_tokens",
     "install_driver_jsonmerge",
     "install_driver_ownership",
+    "install_driver_prior",
     "install_driver_removal",
     "install_driver_reversal",
     "install_driver_retention",
+    "install_driver_replaced",
+    "install_driver_retire",
     "install_driver_planvalidation",
+    "install_driver_prospects",
     "install_driver_preview",
     "install_driver_shared",
+    "install_driver_holders",
     "install_driver_sharedlock",
     "install_driver_skillguard",
     "install_driver_treeops",
+    "install_driver_undo",
     "install_driver_sweep",
     "install_driver_apply",
     "install_driver_agent_emitters",
     "install_driver_agent_comma_tools",
-    "install_driver_agent_copilot_cursor",
+    "install_driver_agent_copilot_grok_build",
     "install_driver_agent_kimi_devin",
     "install_driver_agent_kiro",
     "install_driver_agent_apply",
     "install_driver_materialize",
     "install_driver_lifecycle",
+    "install_driver_verify",
 }
 
 # Per-module soft ceiling. The decomposition target is <=~600 lines; the pin

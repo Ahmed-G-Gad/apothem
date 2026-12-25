@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The driver modules that entry points import directly load on their own.
 
 The suite imports the driver package before anything else, so a cycle that

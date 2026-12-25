@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""The seven rules-file adapters install, update, verify and uninstall their skills.
+"""The rules-file adapters install, update, verify and uninstall their skills.
 
 Each adapter writes a rules file into the project and, ahead of it, the skills
 and commands-as-skills in a user-level folder plus the rules and templates
@@ -21,20 +19,25 @@ import pytest
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver import MaterializationError
 from apothem.harnesses._shared.install_driver_layout import REFERENCE_NOTE_HEADING
+from apothem.lib.harness_builtin_names import reserved_names
 from apothem.lib.harness_registry import get_harness_entry, load_adapter_class
-from apothem.lib.propagation import user_home
+from apothem.lib.propagation import load_manifest, user_home
 
 #: public id -> (home-relative skills folder, anchor path inside the project)
 _ADAPTERS = {
-    "cursor": (".agents/skills", ".cursor/rules/apothem-rules.mdc"),
+    "grok-build": (".agents/skills", ".cursor/rules/apothem-rules.mdc"),
     "github-copilot": (".agents/skills", ".github/copilot-instructions.md"),
     "windsurf": (".agents/skills", ".devin/rules/apothem-rules.md"),
     "zed": (".agents/skills", ".rules"),
+    "muse-code": (".agents/skills", ".agents/AGENTS.md"),
     "codebuddy": (".codebuddy/skills", ".codebuddy/rules/apothem-rules.md"),
     "kiro": (".kiro/skills", ".kiro/steering/apothem-rules.md"),
     "trae": (".trae/skills", ".trae/rules/apothem-rules.md"),
 }
 _IDS = sorted(_ADAPTERS)
+#: public id -> other project folders the adapter writes (Grok Build's terminal
+#: app reads its subagents from ``.grok/agents/``).
+_OTHER_PROJECT_FOLDERS: dict[str, frozenset[str]] = {"grok-build": frozenset({".grok"})}
 _CORPUS_EXCLUDED = {"README.md", "AGENTS.md"}
 
 
@@ -56,8 +59,21 @@ def _corpus(name: str) -> Path:
     return user_home() / ".config" / "apothem" / name
 
 
-def _expected_skill_names() -> set[str]:
-    """The folder names an install writes: skills, plus commands no skill shadows."""
+#: home-relative skills folder -> one harness that installs into it
+_FOLDER_WRITER = {
+    ".agents/skills": "grok_build",
+    ".codebuddy/skills": "codebuddy",
+    ".kiro/skills": "kiro",
+    ".trae/skills": "trae",
+}
+
+
+def _expected_skill_names(folder: str = ".agents/skills") -> set[str]:
+    """The folder names an install writes into *folder*.
+
+    The skills, plus the commands no skill shadows, less the names a tool that
+    reads the folder uses for its own commands or skills.
+    """
     src = install_driver.APOTHEM_SRC
     names = {path.parent.name for path in (src / "skills").glob("*/SKILL.md")}
     names |= {
@@ -65,7 +81,13 @@ def _expected_skill_names() -> set[str]:
         for path in (src / "commands").glob("*.md")
         if path.name not in _CORPUS_EXCLUDED
     }
-    return names
+    harness = _FOLDER_WRITER[folder]
+    entry = next(
+        entry
+        for entry in load_manifest()[harness].install
+        if entry.source.rstrip("/") == "skills"
+    )
+    return names - reserved_names(harness, entry)
 
 
 def _folders(directory: Path) -> set[str]:
@@ -120,7 +142,7 @@ def test_install_places_the_skills_the_corpus_and_the_anchor(
     _adapter(public_id).install({}, project=project)
 
     skills = _skills_dir(public_id)
-    assert _folders(skills) == _expected_skill_names()
+    assert _folders(skills) == _expected_skill_names(folder)
     assert all((skills / name / "SKILL.md").is_file() for name in _folders(skills))
     assert _installed_files(_corpus("rules")) == _source_files("rules")
     assert _installed_files(_corpus("templates")) == _source_files("templates")
@@ -132,8 +154,17 @@ def test_install_places_the_skills_the_corpus_and_the_anchor(
     # The project gains the adapter's rules file and the data home it always had,
     # and no skills or corpus.
     assert (project / anchor).is_file()
-    assert _top_level(project) <= {Path(anchor).parts[0], ".apothem"}
-    assert not (project / ".agents").exists()
+    assert _top_level(project) <= {
+        Path(anchor).parts[0],
+        ".apothem",
+        *_OTHER_PROJECT_FOLDERS.get(public_id, ()),
+    }
+    # Muse Code's rules file is .agents/AGENTS.md; nothing else goes there.
+    project_agents = {
+        path.relative_to(project).as_posix()
+        for path in (project / ".agents").rglob("*")
+    }
+    assert project_agents <= {anchor}
     assert not (project / folder).exists()
 
 
@@ -251,14 +282,14 @@ def test_a_failure_writing_the_user_folder_leaves_the_project_untouched(
     assert list(project.iterdir()) == []
 
 
-@pytest.mark.parametrize("public_id", ["cursor", "kiro"])
+@pytest.mark.parametrize("public_id", ["grok-build", "kiro"])
 def test_a_foreign_skill_folder_is_skipped_and_kept(
     public_id: str, tmp_path: Path
 ) -> None:
     project = _project(tmp_path)
-    foreign = _skills_dir(public_id) / "workflow"
+    foreign = _skills_dir(public_id) / "dev-toolkit"
     foreign.mkdir(parents=True)
-    (foreign / "SKILL.md").write_text("---\nname: workflow\n---\nmine\n", "utf-8")
+    (foreign / "SKILL.md").write_text("---\nname: dev-toolkit\n---\nmine\n", "utf-8")
     run = _adapter(public_id).install({}, project=project)
     conflicts = [r for r in run.results if r.operation == "skill_conflict"]
     assert len(conflicts) == 1
@@ -272,9 +303,9 @@ def test_a_foreign_skill_folder_is_skipped_and_kept(
 def test_the_shared_agents_skills_copy_has_one_set_of_bytes_whoever_writes_it(
     tmp_path: Path,
 ) -> None:
-    # Cursor alone, then the same folder written by every adapter that uses it.
+    # Grok Build alone, then the same folder written by every adapter that uses it.
     solo = _project(tmp_path, "solo")
-    _adapter("cursor").install({}, project=solo)
+    _adapter("grok-build").install({}, project=solo)
     alone = _digest(user_home() / ".agents")
     assert alone
 
@@ -310,12 +341,12 @@ def test_removal_waits_for_the_last_install_that_holds_the_agents_skills_folder(
     tmp_path: Path,
 ) -> None:
     a, b = _project(tmp_path, "a"), _project(tmp_path, "b")
-    cursor, zed = _adapter("cursor"), _adapter("zed")
-    cursor.install({}, project=a)
+    grok_build, zed = _adapter("grok-build"), _adapter("zed")
+    grok_build.install({}, project=a)
     zed.install({}, project=b)
     names = _expected_skill_names()
 
-    cursor.uninstall(project=a)
+    grok_build.uninstall(project=a)
     assert _folders(user_home() / ".agents" / "skills") == names
     assert _installed_files(_corpus("rules")) == _source_files("rules")
     assert zed.verify(project=b) is True
@@ -328,16 +359,20 @@ def test_removal_waits_for_the_last_install_that_holds_the_agents_skills_folder(
 
 def test_adapters_with_their_own_folder_share_only_the_corpus(tmp_path: Path) -> None:
     a, b = _project(tmp_path, "a"), _project(tmp_path, "b")
-    cursor, kiro = _adapter("cursor"), _adapter("kiro")
-    cursor.install({}, project=a)
+    grok_build, kiro = _adapter("grok-build"), _adapter("kiro")
+    grok_build.install({}, project=a)
     kiro.install({}, project=b)
     assert _folders(user_home() / ".agents" / "skills") == _expected_skill_names()
-    assert _folders(user_home() / ".kiro" / "skills") == _expected_skill_names()
+    assert _folders(user_home() / ".kiro" / "skills") == _expected_skill_names(
+        ".kiro/skills"
+    )
 
-    # Cursor's uninstall removes its own skills folder; the corpus stays for Kiro.
-    cursor.uninstall(project=a)
+    # Grok Build's uninstall removes its own skills folder; the corpus stays for Kiro.
+    grok_build.uninstall(project=a)
     assert not (user_home() / ".agents").exists()
-    assert _folders(user_home() / ".kiro" / "skills") == _expected_skill_names()
+    assert _folders(user_home() / ".kiro" / "skills") == _expected_skill_names(
+        ".kiro/skills"
+    )
     assert _installed_files(_corpus("rules")) == _source_files("rules")
     assert _installed_files(_corpus("templates")) == _source_files("templates")
     assert kiro.verify(project=b) is True
@@ -353,7 +388,9 @@ def test_two_projects_of_one_adapter_are_two_holders(tmp_path: Path) -> None:
     trae.install({}, project=a)
     trae.install({}, project=b)
     trae.uninstall(project=a)
-    assert _folders(user_home() / ".trae" / "skills") == _expected_skill_names()
+    assert _folders(user_home() / ".trae" / "skills") == _expected_skill_names(
+        ".trae/skills"
+    )
     assert trae.verify(project=b) is True
     trae.uninstall(project=b)
     assert not (user_home() / ".trae").exists()

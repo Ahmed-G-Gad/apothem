@@ -1,46 +1,50 @@
 ---
-title: "Incorporación de bases de código grandes"
-description: "Lista de configuración para bases de código grandes con Apothem: jerarquía de contexto, skills, hooks, búsqueda de símbolos y cadencia de revisión."
+title: "Incorporación en bases de código grandes"
+description: "Lista de comprobación para configurar Apothem en bases de código grandes: jerarquía de contexto, skills, hooks, búsqueda de símbolos y frecuencia de revisión."
 machineTranslated: true
-sourceHash: "7974e32ff22bf6b3"
+sourceHash: "e384ff94f5b6ddc4"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Usa esta página cuando un repositorio sea demasiado amplio para un solo prompt,
-los escaneos del árbol completo resulten costosos, o cada servicio tenga sus
-propios comandos de compilación y prueba.
+Para un repositorio demasiado grande para un solo prompt, lento de recorrer o dividido en
+servicios con sus propios comandos de compilación y de pruebas.
 
-## Empieza aquí
+## Configúralo
 
-1. Instala o actualiza el adaptador de entorno objetivo y luego ejecuta `apothem verify --harness <name>`.
-2. Mantén corta la superficie de contexto raíz: mapa del proyecto, comandos críticos y solo punteros.
-3. Coloca las convenciones locales junto al código cuando el entorno objetivo admita contexto en capas.
-4. Mueve los procedimientos especializados a `skills/`, `rules/` o documentos de comandos con filtros de ruta.
-5. Usa trabajadores delegados de solo lectura para la exploración amplia y luego trae de vuelta un conjunto compacto de hallazgos antes de editar.
-6. Agrega exclusiones de caché, archivos generados, compilación y proveedores a la superficie de ignorados del entorno donde esté documentado.
-7. Usa LSP o herramientas de símbolos cuando estén disponibles; de lo contrario usa `rg`, rutas acotadas y ámbitos de archivo explícitos.
-8. Ejecuta el comando de lint o prueba más acotado que cubra el código tocado; ejecuta la puerta completa antes de publicar.
+1. Instala o actualiza el harness y luego ejecuta `apothem verify --harness <name>`.
+2. Mantén corto el archivo de instrucciones de la raíz: un mapa del proyecto, los comandos
+   principales y enlaces.
+3. Pon las convenciones locales junto al código al que se refieren, cuando el harness lea
+   archivos de instrucciones en subcarpetas.
+4. Mueve los procedimientos especiales a skills, comandos o reglas con un filtro por ruta,
+   para que se carguen solo cuando se necesiten.
+5. Mantén fuera del contexto los archivos generados, la salida de compilación, las cachés y el
+   código incorporado. En Claude Code, añade una regla `Read` por cada carpeta de ese tipo a
+   `permissions.deny` en el archivo `.claude/settings.json` del proyecto. Para otro harness, usa el
+   ajuste de exclusión que documente su proveedor.
+6. Guarda las decisiones de producto, diseño y seguridad en archivos cortos a los que enlace el
+   archivo de instrucciones de la raíz.
+7. Escribe una skill, un script o un comando que inicie el producto y lo pruebe como lo haría un
+   usuario. `/test-suite` y `/plan-execute` lo usan cuando existe.
 
-## Mapa de prácticas
+## Trabaja en él
 
-| Práctica | Vínculo en Apothem |
-|----------|-----------------|
-| Contexto siempre cargado y ligero | `src/apothem/rules/token-budget-discipline.md` mantiene cortas las reglas siempre activas; los archivos de contexto raíz deben llevar solo punteros y peculiaridades críticas. |
-| Experiencia bajo demanda | `src/apothem/skills/README.md` define la convención `SKILL.md`; las reglas acompañantes filtradas por ruta mantienen los procedimientos acotados fuera del contexto base. |
-| Contexto en capas | Cada fila de entorno declara `layered_context_surface` en `src/apothem/harnesses/<name>/capabilities.yml`; `STANDARD-CONVENTION-PIN.md` sigue siendo la autoridad de la fila. |
-| Exploración aislada | La [guía de trabajadores delegados](/docs/usage/using-agents) vincula ventanas de contexto separadas y contratos de retorno compactos. |
-| Navegación de símbolos | `lsp_symbol_navigation` es una celda de capacidad rastreada. Las filas permanecen en `tracked-gap` hasta que se fije una superficie de complemento o herramienta con soporte del proveedor. |
-| Superficie de ignorados | `context_ignore_surface` registra el mecanismo de exclusión documentado. El adaptador de Claude Code proyecta exclusiones de archivos generados y de caché a través de `permissions.deny` en `settings.json`. |
-| Aprendizaje de hooks | Los hooks de clase aprobatoria permanecen en silencio. Los hallazgos recurrentes se enrutan por el ciclo de evolución de artefactos en `src/apothem/rules/persistent-conventions-vigilance.md`. |
-| Revisión periódica | Ejecuta una revisión de configuración cada tres a seis meses, y tras cambios mayores de entorno o de modelo, usando la cadencia de planes `*-maintenance`. |
+1. Envía las búsquedas amplias a [ayudantes](/docs/usage/using-agents) de solo lectura.
+   Devuelven una lista corta de hallazgos antes de que edites.
+2. Usa la búsqueda de símbolos o el servidor de lenguaje de tu harness, si lo tiene. Si no,
+   usa `rg` con rutas acotadas y archivos con nombre. Apothem no configura un servidor de
+   lenguaje.
+3. Ejecuta el comando de lint o de pruebas más acotado que cubra tu cambio, y el control
+   completo antes de una publicación.
+4. Revisa la configuración cada tres a seis meses, y después de un cambio grande de harness
+   o de modelo. Convierte un hallazgo que se repite en una regla, una skill o un hook.
 
-## Notas de mantenimiento
+## Qué admite cada harness
 
-La fila de capacidad de entorno legible por máquina lleva cuatro celdas de base de código grande:
-`context_ignore_surface`, `layered_context_surface`, `lsp_symbol_navigation`
-y `hook_learning_capture`. Mantén esas celdas sincronizadas con el
-`STANDARD-CONVENTION-PIN.md` hermano cada vez que cambie una superficie del proveedor.
+`src/apothem/harnesses/<name>/capabilities.yml` registra cuatro cosas de cada harness:
+`context_ignore_surface`, `layered_context_surface`, `lsp_symbol_navigation` y
+`hook_learning_capture`. La evidencia está en `STANDARD-CONVENTION-PIN.md`, junto a él;
+cambia los dos a la vez.
 
-Referencias de origen:
+Fuentes:
 [prácticas para bases de código grandes](https://claude.com/blog/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start),
-[permisos de configuración](https://code.claude.com/docs/en/settings).
+[permisos en los ajustes](https://code.claude.com/docs/en/settings).

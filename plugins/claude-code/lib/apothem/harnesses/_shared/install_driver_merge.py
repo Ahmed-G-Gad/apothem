@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Managed-block + JSON/YAML key-merge and the operator-owned write path."""
 
 from __future__ import annotations
@@ -8,12 +6,8 @@ import contextlib
 import difflib
 import json
 import re
-from collections.abc import Iterator, Mapping
-from contextlib import contextmanager
-from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from pathlib import Path
-from string import Template
 from typing import Any, Final
 
 from apothem.lib.install_ledger import OwnedEntry
@@ -36,7 +30,6 @@ from .install_driver_layout import (
 from .install_driver_ownership import (
     MergeOutcome,
     RelocatedFn,
-    _LegacyOwnership,
     _merge_native_content,
     _operator_json_merge,
     adjust_prior,
@@ -50,6 +43,10 @@ from .install_driver_pathsafety import (
     _write_boundary,
 )
 from .install_driver_preview import prospective_result
+from .install_driver_prior import _LegacyOwnership
+from .install_driver_tokens import content_token_values as content_token_values
+from .install_driver_tokens import content_tokens as content_tokens
+from .install_driver_tokens import render_content_tokens as render_content_tokens
 from .install_driver_types import (
     AuthorizationRequest,
     AuthorizeFn,
@@ -81,9 +78,22 @@ def apply_managed_block_anchor(
     seam renders *body*, this helper lands it in the harness's Markdown anchor.
     An anchor whose block is already current keeps its own bytes, line endings
     included (see :func:`_merged_bytes`). An anchor that cannot be read as UTF-8
-    text is refused with a ``config.unparseable`` error and left untouched.
-    With *dry_run*, nothing is written and the prospective result is returned.
+    text is refused with a ``config.unparseable`` error and left untouched,
+    and so is one reached through a link, with the write guard's error.
+    With *dry_run*, nothing is written and the prospective result is returned;
+    it is an error where the write would be refused.
+
+    Returns:
+        The write's result, or an error when the anchor is refused.
     """
+    refused = _validate_target_path(
+        target,
+        allowed_root=_write_boundary(allowed_root, install_root),
+        operation="sentinel_merge",
+        mutating=False,
+    )
+    if refused is not None:
+        return refused
     try:
         before = _read_existing(target)
     except _LossyRewriteError as refusal:
@@ -115,6 +125,9 @@ def profile_document_body(
 
     The profile's projected block for *harness_id*, plus the support
     announcement when the harness has no instruction anchor of its own.
+
+    Returns:
+        The block's text, without the markers.
     """
     from apothem.lib.profile import coerce_profile
     from apothem.lib.profile_projection import project
@@ -140,7 +153,7 @@ def project_profile_document(
     The single-file-config adapters render a native config whose schema accepts
     only documented keys (skills pointers, MCP), so the profile's identity /
     preferences / rules / opted-in behaviors reach the harness through this
-    dedicated apothem profile document under the adapter's apothem rules
+    dedicated Apothem profile document under the adapter's Apothem rules
     directory. Written through the gated managed-block anchor path, so it is
     operator-preserving and idempotent. A harness with no instruction anchor of
     its own (no ``sentinel_merge`` entry) also gets its support announcement
@@ -168,7 +181,7 @@ def _merged_json_text(
     incoming = json.loads(content)
     try:
         existing = json.loads(target.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, ValueError):  # not JSON, or not UTF-8 text
         return json.dumps(incoming, indent=2, ensure_ascii=False) + "\n"
     merger = _merge_json_settings if prefer_existing else _overlay_json_settings
     merged = merger(existing, incoming)
@@ -184,7 +197,20 @@ def write_text_safely(
     prefer_existing_json_values: bool = True,
     allowed_root: Path | None = None,
 ) -> MaterializationResult:
-    """Write text with backup-before-replace and JSON-preserving merge."""
+    """Write text with backup-before-replace and JSON-preserving merge.
+
+    Args:
+        target: The file to write.
+        content: Its new text; a JSON target that exists is merged into.
+        install_root: The folder being installed into.
+        harness_name: The harness the backup is filed under.
+        prefer_existing_json_values: Whether the file's own JSON values win over those
+            in *content*.
+        allowed_root: The folder writes must stay in, *install_root* by default.
+
+    Returns:
+        The write's result, or the error alone when the target is refused.
+    """
     target_error = _validate_target_path(
         target,
         allowed_root=_write_boundary(allowed_root, install_root),
@@ -238,6 +264,10 @@ def apply_operator_owned_content(
     entries Apothem owns (see :func:`adjust_prior`). With *dry_run*, nothing is
     written: the prospective result (with its diff) is returned, or the
     refusal the write would raise.
+
+    Returns:
+        The write's result with its diff and the entries Apothem owns in the file;
+        ``skipped`` when *authorize* declined.
     """
     write_allowed = _write_boundary(allowed_root, install_root)
     target_error = _validate_target_path(
@@ -324,71 +354,6 @@ def _unified_diff(before: str, after: str, target: Path) -> str:
     )
 
 
-#: Extra template tokens for the current install pass (see content_tokens).
-_EXTRA_TOKENS: ContextVar[Mapping[str, str] | None] = ContextVar(
-    "apothem_extra_content_tokens", default=None
-)
-
-
-@contextmanager
-def content_tokens(**tokens: str) -> Iterator[None]:
-    """Substitute ``${NAME}`` tokens in every template rendered inside the block.
-
-    Lets an adapter resolve an install-time value (Claude Code's
-    ``${PYTHON_BIN}`` hook interpreter) while the template is rendered, so the
-    file is written once in its final form and a preview shows that form.
-    """
-    reset = _EXTRA_TOKENS.set({**(_EXTRA_TOKENS.get() or {}), **tokens})
-    try:
-        yield
-    finally:
-        _EXTRA_TOKENS.reset(reset)
-
-
-def content_token_values(
-    harness_root: Path | None, project_root: Path | None = None
-) -> dict[str, str]:
-    """Return the ``${NAME}`` values :func:`render_content_tokens` substitutes.
-
-    The tokens an enclosing :func:`content_tokens` block set, then the resolved
-    ``HARNESS_ROOT`` and ``PROJECT_ROOT`` in forward-slash form for each root
-    given.
-    """
-    mapping: dict[str, str] = dict(_EXTRA_TOKENS.get() or {})
-    if harness_root is not None:
-        mapping["HARNESS_ROOT"] = harness_root.resolve().as_posix()
-    if project_root is not None:
-        mapping["PROJECT_ROOT"] = project_root.resolve().as_posix()
-    return mapping
-
-
-def render_content_tokens(
-    content: str,
-    *,
-    harness_root: Path | None,
-    project_root: Path | None = None,
-) -> str:
-    """Substitute ``${HARNESS_ROOT}`` / ``${PROJECT_ROOT}`` inside template text.
-
-    The content-side mirror of :func:`apothem.lib.propagation.resolve_target`:
-    target paths resolve placeholders at the manifest layer, and this helper
-    resolves the same placeholders inside the template's *body* so a template
-    can embed install-time absolute paths — the hook entries in
-    ``settings.json`` and ``hooks.json`` point at the dispatcher's on-disk
-    location this way. Substituted paths use forward-slash form so the result
-    stays valid inside JSON string literals on every platform. An absent root
-    leaves its placeholder untouched, matching the path-resolution helper.
-    Tokens set by an enclosing :func:`content_tokens` block (Claude Code's
-    ``${PYTHON_BIN}``) are substituted too.
-    """
-    if "${" not in content:
-        return content
-    mapping = content_token_values(harness_root, project_root)
-    if not mapping:
-        return content
-    return Template(content).safe_substitute(mapping)
-
-
 _LEADING_HTML_COMMENTS = re.compile(r"\A(?:\s*<!--.*?-->)*\s*", re.S)
 
 
@@ -399,7 +364,7 @@ def _fold_profile_body(
 
     The default ``profile_position: last`` appends the profile after the
     template governance. ``first`` puts it ahead of the governance, after the
-    template's leading HTML comments (the SPDX header), for a harness that may
+    template's leading HTML comments, for a harness that may
     not process a long instruction file in full. Any other entry, or no
     profile, returns *content* unchanged.
     """
@@ -667,6 +632,9 @@ def apply_sentinel_merge(
 
     When *profile_body* is supplied (the projected shared profile), it is folded
     into the anchor's managed block alongside the template governance.
+
+    Returns:
+        One result; ``skipped`` when the template does not exist.
     """
     target = resolve_target(
         entry.target, harness_root=harness_root, project_root=project_root

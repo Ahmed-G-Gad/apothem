@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Registry-driven golden and idempotence tests for all harnesses."""
 
 from __future__ import annotations
@@ -75,8 +73,17 @@ def _file_snapshot(root: Path) -> dict[str, str]:
 
 
 def _user_output_target(adapter: object, root: Path) -> Path:
+    """Return the anchor *adapter* keeps under the harness root *root*.
+
+    Most anchors sit at the top of the harness folder; one whose adapter
+    answers ``harness_root_for`` keeps its place below that root (cline's
+    ``rules/apothem-rules.md``).
+    """
     output_path = adapter.output_path
     assert isinstance(output_path, Path)
+    root_for = getattr(adapter, "harness_root_for", None)
+    if callable(root_for):
+        return root / output_path.relative_to(root_for(output_path))
     return root / output_path.name
 
 

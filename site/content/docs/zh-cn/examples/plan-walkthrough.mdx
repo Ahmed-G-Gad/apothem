@@ -1,60 +1,57 @@
 ---
 title: "计划演练"
-description: "针对真实任务的 /plan 流水线端到端演练。"
+description: "用一个真实任务端到端演练 /plan 流水线。"
 machineTranslated: true
-sourceHash: "474f591d305c3c7e"
+sourceHash: "7abb84ab64ba2272"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-本示例针对一个简单任务演练完整的 `/plan` 流水线：向 Apothem 添加一个新的 CLI 子命令。
+用 `/plan` 命令完成一个小任务：为你自己的工具添加一个新的导出命令。在你的工具中、在项目文件夹下依次输入它们。各环节的作用和选项见[编写计划](/docs/usage/authoring-plans)。
 
-## 第 1 步：编写散文需求
+## 1. 写下你想要什么
 
-创建 `prose.md`：
+保存为 `notes.md`：
 
 ```markdown
-Add a `apothem status` subcommand that prints the current apothem
-version, installed harnesses, and the result of `apothem verify`.
-The output should be machine-parseable (JSON with --json flag) and
-human-readable by default.
+Add an `export` command that writes the current report to a file.
+It should print a readable summary by default, and JSON with --json.
 ```
 
-## 第 2 步：精炼为规格
+## 2. 转成规格说明
 
-```bash
-/plan-spec prose.md --suite-name apothem-status-command
+```text
+/plan-spec notes.md --suite-name export-command
 ```
 
-这会运行六阶段的 Forge，提出澄清问题，并生成 `.apothem/plans/apothem-status-command/_spec/spec.md`。
+它向你提问，比较两三种做法，然后给你看草稿。你接受后，规格说明位于
+`.apothem/plans/<YYYY-MM-DD>-export-command/_spec/spec.md`，日期为当天的 UTC 日期。
 
-## 第 3 步：生成计划
+## 3. 生成并评审计划
 
-```bash
+```text
 /plan-generate
-```
-
-生成 PREAMBLE.md、MASTER-PLAN.md、PROGRESS.md、PLAN-NOTES.md，以及位于 `.apothem/plans/apothem-status-command/phases/` 下的各阶段 PHASE.md 文件。
-
-## 第 4 步：审查计划
-
-```bash
 /plan-review
+/plan-verify --mode readiness
 ```
 
-带有散文保真度、一致性与质量评分的取证审计。在继续之前修复任何 FAIL 发现。
+`/plan-generate` 在同一个计划文件夹中写入 `MASTER-PLAN.md`、`PROGRESS.md`
+以及每个阶段一个任务文件夹。修复评审报告的每个 FAIL。`/plan-verify` 应回答
+`READY`：遇到 `DIVERGES` 或 `BLOCKED` 时 `/plan-execute`
+拒绝构建；没有当前有效的结论时会先询问。如果任务改变了架构，在 `/plan-verify` 之前运行 `/plan-design`。
 
-## 第 5 步：执行阶段
+## 4. 构建
 
-```bash
-/plan-execute    # executes the first phase, then pauses
-/plan-execute    # executes the next phase, then pauses
-...
+```text
+/plan-execute
 ```
 
-## 第 6 步：检查进度
+它构建一个阶段，对照规格说明检查，然后停下。再次运行以构建下一阶段。`/plan-status`
+显示当前进度和下一步。
 
-```bash
-/plan-status
+## 5. 收尾
+
+```text
+/plan-verify --mode conformance
+/plan-doc
 ```
 
-报告当前阶段、已验证的输出以及下一步行动。
+第一个命令检查构建出的所有内容是否符合规格说明，符合时回答 `CONFORMS`。第二个更新项目文档。

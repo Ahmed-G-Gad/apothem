@@ -1,60 +1,47 @@
 ---
 title: "/code-audit"
-description: "/code-audit — Cross-file forensic code audit at repository-corpus scope."
+description: "Audits a codebase across files, or file by file with --lens craft."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Auditor
-- **Pipeline position:** fortress
+Finds problems one file does not show: tight coupling, broken layering, dead or
+duplicated code, gaps in types and tests, and logic errors that pass every check. With
+`--lens craft` it reviews files one by one instead, for readability, naming, error
+handling, complexity and comments. For changes you have not committed, use your tool's
+own change review.
 
-Cross-file forensic code audit at repository-corpus scope.
+## Usage
 
-## Canonical invocation
-
-```bash
-/code-audit
+```text
+/code-audit path/to/repo/ [--lens forensic|craft|all] [--focus AREA_OR_PATH] [--dry-run]
 ```
 
-With arguments:
+| Argument | What it does |
+| --- | --- |
+| `path/to/repo/` | Required. The repository. |
+| `--lens` | `forensic` (default) looks across files, `craft` reads file by file, `all` does both. |
+| `--focus` | For `forensic`: `type-hints`, `coverage`, `dead-code`, `duplicates`, `architecture`, `logic` or `all` (default). For `craft`: a file or folder. |
+| `--dry-run` | Reports what it would check, and writes nothing. |
 
-```bash
-/code-audit [path/to/repo/] [--focus AREA] [--dry-run]
-```
+## What it needs
 
-## Inputs
+The `forensic` lens needs:
 
-Host repository with an approved source layout, a test-coverage baseline, and (at SHARED+) a passing CI gate
+- **Passing CI**, at [seriousness level](/docs/concepts/seriousness-tiers) `SHARED`
+  and above. Fix failing CI first; at `PUBLIC_LAUNCH` this cannot be overridden.
+- **A test coverage baseline.** It asks you how to go on when there is none.
 
-## Outputs
+## Limits you can set
 
-Corpus-level findings at `_inputs/code-audit-findings.md`
+| Setting | Default | Flags |
+| --- | --- | --- |
+| `audit.coupling_hops` | 3 | Long chains between modules |
+| `audit.duplicate_min_lines` | 6 | Repeated blocks |
+| `audit.module_max_lines` | 500 | Large files |
+| `audit.class_max_lines` | 200 | Large classes |
+| `audit.feature_envy_calls` | 3 | Code that uses another class more than its own |
 
-## Downstream
+## What it writes
 
-The forensic-code-audit stage of the Audit Review Sequence
-
-## Workflow phases
-
-The command runs six forensic phases: input ingest, cross-file dependency walk, type-hint and coverage audit, dead-code and duplicate detection, architectural-integrity audit, and findings emission with the validation gate.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Quality gate FAIL | Output does not meet standards | Fix the output and re-run |
-| Missing input file | No CI gate run or test-coverage baseline at SHARED+ | Run the host's CI pipeline first, then re-run |
-
-## Examples
-
-```bash
-# Dry-run to preview what would happen
-/code-audit --dry-run
-
-# Execute against a repository root
-/code-audit path/to/repo/
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Master Plan Suite Template](/docs/reference/commands)
+`_inputs/code-audit-findings.md`. Findings that an earlier audit already reported are
+marked, and it asks before calling exported code dead. See the
+[rules the audits share](/docs/pipeline#rules-the-audits-share).

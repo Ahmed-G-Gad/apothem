@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the windsurf harness adapter.
 
-Materializes the apothem Windsurf rules surface into the operator-supplied
+Materializes the Apothem Windsurf rules surface into the operator-supplied
 project root. The windsurf harness rebranded to Devin Desktop (OTA
 2026-06-02); its preferred workspace-rules surface is now the project-scope
 multi-file format at ``<project>/.devin/rules/*.md`` (per

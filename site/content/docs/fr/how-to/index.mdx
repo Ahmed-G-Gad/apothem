@@ -1,32 +1,20 @@
 ---
-title: "Recettes pratiques"
-description: "Recettes centrées sur des tâches pour ajouter un environnement, modifier le profil et piloter l'installateur par script."
+title: "Guides pas à pas"
+description: "Des guides orientés tâche pour ajouter un harnais, modifier le profil et piloter le script d'installation."
 machineTranslated: true
-sourceHash: "5b07c2fad50f95db"
+sourceHash: "e8f2b1b56f5cd45d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Chaque recette énonce un objectif concret et les étapes ordonnées qui y
-mènent. Les étapes peuvent être copiées-collées et exécutées telles quelles, et
-correspondent à un flux de travail réel pris en charge.
+- [Ajouter un harnais](/docs/how-to/adding-a-harness) : configurer un outil de plus.
+- [Modifier le profil](/docs/how-to/editing-the-profile) : changer un paramètre et l'appliquer
+  à tous les outils.
+- [Variables d'environnement du programme d'installation](/docs/how-to/installer-environment-variables) :
+  changer ce qu'installe le script d'installation, à quel endroit, et comment il vérifie le
+  téléchargement.
+- [Exécuter les évaluations de comportement](/docs/how-to/evals) : mesurer, avec un plafond de coût,
+  si les commandes et les sous-agents se déclenchent sur les bonnes demandes.
+- [Copier un dépôt vers un stockage cloud](/docs/how-to/cloud-copy) : garder une copie dans
+  Google Drive ou un autre service après chaque push.
 
-## Recettes
-
-- [Ajouter un environnement](/docs/how-to/adding-a-harness) — activer un
-  adaptateur d'environnement pour que sa configuration native soit matérialisée
-  à partir du profil partagé.
-- [Modifier le profil](/docs/how-to/editing-the-profile) — modifier le profil
-  partagé et re-matérialiser chaque environnement installé.
-- [Variables d'environnement de l'installateur](/docs/how-to/installer-environment-variables)
-  — piloter l'installateur par script (destination, source, environnement,
-  profil, vérification) sans modifier le script.
-- [Exécuter les évaluations comportementales](/docs/how-to/evals) — mesurer si
-  les commandes et les sous-assistants se déclenchent sur les bonnes requêtes et si
-  chaque étape du pipeline produit son artefact, au moyen d'une exécution au
-  coût plafonné.
-
-## Guides connexes
-
-- [Installation](/docs/install) et [Mise à jour](/docs/install/updating)
-  couvrent l'installation initiale et le chemin de mise à niveau.
-- La section [utilisation](/docs/usage) couvre les commandes CLI du quotidien.
+Pour les commandes de planification et pour écrire vos propres règles, sous-agents et hooks, voir
+[Guides pratiques : rédaction et pipeline](/docs/how-to-guides).

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Driver test for the workflow-concurrency matcher against its fixtures.
 
 The ``pass/`` and ``fail/`` trees beside this file hold workflow files. Each

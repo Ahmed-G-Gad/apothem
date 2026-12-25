@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared install/update materialization orchestrators.
 
 ``_materialize`` drives a single-harness or batch install/update from the
@@ -47,10 +45,12 @@ from apothem.cli._helpers import (
     _resolve_project_root,
     _result_dicts,
     _warning_dicts,
+    _with_commands,
     _write_profile_text_safely,
     kept_listing,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._presence_gate import NO_TOOL_REASON, GateOutcome, resolve_policy
 from apothem.cli._user_level_report import (
     is_project_scope,
     ledger_holders,
@@ -63,14 +63,18 @@ from apothem.harnesses._shared.install_driver import (
     MaterializationRun,
 )
 from apothem.harnesses._shared.install_driver_blocks import LEFT_AS_IS
+from apothem.harnesses._shared.install_driver_materialize import raise_on_error
+from apothem.harnesses._shared.install_driver_types import ADVISORY, NOTICE
 from apothem.lib import home_write_guard
 from apothem.lib.clean_slate import CleanSlateResult
 from apothem.lib.install_advisories import (
+    adoption_advisories,
     hook_review_advisories,
     instruction_override_advisories,
     mcp_profile_advisories,
     shared_root_advisories,
 )
+from apothem.lib.next_command import inline_command
 from apothem.lib.profile import ProfileValidationError, validate_profile
 from apothem.lib.propagation import user_home
 
@@ -89,6 +93,10 @@ class _RunContext:
     verbose: bool
     con: Console
     no_color: bool = False
+    include_absent: bool = False
+    #: The file ``--profile`` gave, for the commands a message names; None
+    #: when the default profile applies.
+    given_profile: Path | None = None
 
     @property
     def is_batch(self) -> bool:
@@ -122,12 +130,20 @@ class _RunContext:
 
 @dataclass(frozen=True)
 class _RunInputs:
-    """What the load phase resolved: the project root, profile, and adapters."""
+    """What the load phase resolved: the project root, profile, and adapters.
+
+    ``skipped`` holds a ``results`` row for each harness the tool-presence
+    gate left out; ``presence_warnings`` the gate's advisories; and
+    ``presence_lines`` the plain-mode lines that name the skipped harnesses.
+    """
 
     project_root: Path | None
     shared_profile: dict[str, Any]
     adapters: list[tuple[str, _Adapter]]
     first_run_entry: dict[str, object] | None
+    skipped: list[dict[str, object]] = field(default_factory=list)
+    presence_warnings: list[dict[str, object]] = field(default_factory=list)
+    presence_lines: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -162,6 +178,7 @@ def _materialize(
     verbose: bool = False,
     payload_sink: list[dict[str, object]] | None = None,
     create_default_profile: bool = False,
+    include_absent: bool = False,
 ) -> None:
     """Install or update a harness adapter from the shared profile.
 
@@ -177,6 +194,11 @@ def _materialize(
     The run proceeds in phases: load the profile and adapters, the opt-in
     clean-slate removal, the blast-radius disclosure, the run-wide advisories,
     one materialization per adapter, then the closing envelope or summary.
+
+    The load phase runs the tool-presence gate (see
+    :mod:`apothem.cli._presence_gate`) before the clean-slate removal and the
+    disclosure, so a refusal removes and writes nothing and the preview lists
+    only what will be written. *include_absent* is ``--include-absent``.
 
     A run that left a file as it is because of its Apothem markers (two or
     more whole blocks, or marker pairs no rule can place) is partial: the
@@ -196,6 +218,8 @@ def _materialize(
         verbose=verbose,
         con=con,
         no_color=no_color,
+        include_absent=include_absent,
+        given_profile=None if profile is None else profile_path,
     )
     first_run = (
         create_default_profile
@@ -208,6 +232,10 @@ def _materialize(
     inputs = _load_run_inputs(run, project, first_run=first_run)
     if inputs is None:
         return
+    if fmt != "json":
+        # The harnesses the tool-presence gate skipped, before any preview.
+        for line in inputs.presence_lines:
+            con.print(f"[dim]{escape(line)}[/]")
 
     clean_result: CleanSlateResult | None = None
     if clean:
@@ -237,10 +265,16 @@ def _materialize(
             sys.exit(_EXIT_PARTIAL)
         return
     if clean and not dry_run and fmt != "json" and not quiet:
-        verify_harness = "all" if run.is_batch else harness
+        scoped = run.is_batch or is_project_scope(inputs.adapters[0][1])
+        verify = inline_command(
+            "verify",
+            harness="all" if run.is_batch else harness,
+            project=inputs.project_root if scoped else None,
+            profile=run.given_profile,
+        )
         con.print(
             "[bold]Next step:[/] confirm the fresh install with "
-            f"[cyan]apothem verify --harness {escape(verify_harness)}[/]"
+            f"[cyan]{escape(verify)}[/]"
         )
 
 
@@ -249,30 +283,63 @@ def _load_run_inputs(
 ) -> _RunInputs | None:
     """Resolve the project root, the shared profile, and the selected adapters.
 
-    Returns ``None`` after emitting the expected error when any of them fails.
+    The selection passes through the tool-presence gate before the project
+    check and the adapter load. On a first run the gate runs before the
+    starter profile is written (with the profile's defaults), so a refusal
+    writes nothing. Returns ``None`` after emitting the expected error when
+    any step fails.
     """
     first_run_entry: dict[str, object] | None = None
     try:
         project_root = _resolve_project_root(project)
         if first_run:
+            gate = _gated_selection(run, None, project_root)
             shared_profile, first_run_entry = _first_run_profile(
                 run.profile_path, dry_run=run.dry_run
             )
         else:
             shared_profile = _load_profile(run.profile_path)
-        adapters = _pkg._select_and_load_adapters(
-            run.harness,
-            project_root,
-            shared_profile=shared_profile,
-            apply_excludes=run.is_batch,
-        )
+            gate = _gated_selection(run, shared_profile, project_root)
+        _pkg._require_project_for_selection(gate.kept, project_root)
+        adapters = [
+            (
+                harness_id,
+                _pkg._load_adapter_for_entry(_pkg.get_harness_entry(harness_id)),
+            )
+            for harness_id in gate.kept
+        ]
     except ProfileValidationError as exc:
         run.fail(_profile_error(exc))
         return None
     except _CliUserError as exc:
         run.fail(exc.to_dict())
         return None
-    return _RunInputs(project_root, shared_profile, adapters, first_run_entry)
+    return _RunInputs(
+        project_root,
+        shared_profile,
+        adapters,
+        first_run_entry,
+        skipped=gate.skipped,
+        presence_warnings=gate.warnings,
+        presence_lines=gate.lines,
+    )
+
+
+def _gated_selection(
+    run: _RunContext, shared_profile: dict[str, Any] | None, project_root: Path | None
+) -> GateOutcome:
+    """Resolve the run's harness ids and pass them through the presence gate."""
+    selected = _pkg._selected_harness_ids(
+        run.harness, shared_profile=shared_profile, apply_excludes=run.is_batch
+    )
+    return _pkg._gate_selection(
+        selected,
+        run.verb_present,
+        run.is_batch,
+        resolve_policy(run.include_absent, shared_profile),
+        project_root,
+        dry_run=run.dry_run,
+    )
 
 
 def _disclose_blast_radius(
@@ -312,6 +379,16 @@ def _record_run_advisories(
 ) -> None:
     """Record the run-wide advisories once, before any harness is written."""
     con = run.con
+    # The tool-presence gate's outcome: a results row per skipped harness, and
+    # its advisories (an override, a newly detected tool, a tool now gone).
+    totals.results.extend(inputs.skipped)
+    for advisory in inputs.presence_warnings:
+        totals.warnings.append(advisory)
+        if run.fmt != "json":
+            label = "Warning" if advisory.get("outcome") == "warning" else "Note"
+            who = advisory.get("harness")
+            prefix = f"{who} - " if who else ""
+            con.print(f"[yellow]{label}:[/] {prefix}{escape(str(advisory['message']))}")
     first_run_entry = inputs.first_run_entry
     if first_run_entry is not None:
         totals.warnings.append(first_run_entry)
@@ -338,7 +415,11 @@ def _record_run_advisories(
     # MCP advisories (install + update): a deprecated transport, plain http:// to
     # a remote host, or a literal credential in headers/env would be copied into
     # every harness config that takes MCP servers. Advisory only, printed once.
-    for advisory in mcp_profile_advisories(inputs.shared_profile, run.profile_path):
+    # An install also names the dry run that brings unfinished work in.
+    notes = mcp_profile_advisories(inputs.shared_profile, run.profile_path)
+    if run.verb_present == "install":
+        notes.extend(adoption_advisories(inputs.project_root))
+    for advisory in notes:
         totals.warnings.append(advisory)
         if run.fmt != "json":
             con.print(f"[yellow]Note:[/] {escape(str(advisory['message']))}")
@@ -377,14 +458,28 @@ def _materialize_harness(
     """Materialize one harness and fold its outcome into *totals*.
 
     The first harness failure aborts the batch: it emits the partial result
-    accumulated so far and returns ``False``.
+    accumulated so far and returns ``False``. A failed install undoes its own
+    writes first, so the files it reports are the earlier harnesses' and any
+    the undo could not put back; the run is partial only when there are some.
+    A run that ends with an error among its results fails the same way, and
+    the files it reports are the ones it wrote.
     """
     project_root = inputs.project_root
     output_path = _adapter_resolve_output_path(adapter, project_root)
     totals.last_output_path = output_path
+    scoped = project_root if is_project_scope(adapter) else None
     try:
         materialization = _run_adapter(run, inputs, harness_id, adapter, output_path)
+        if materialization is not None:
+            # A step that returned its error (the Claude Code plugin's, say)
+            # fails the run as one that raised it does.
+            raise_on_error(
+                materialization.harness,
+                materialization.results,
+                dry_run=materialization.dry_run,
+            )
     except MaterializationError as exc:
+        exc.run = _with_commands(exc.run, harness_id, scoped, run.given_profile)
         files_written = [*totals.files_written, *exc.run.files_written]
         run.fail(
             _materialization_error(exc, files_written=exc.run.files_written),
@@ -398,10 +493,10 @@ def _materialize_harness(
     except NotImplementedError:
         error = _CliUserError(
             code="harness.not_implemented",
-            message="Apothem adapter is not implemented.",
+            message="This harness is not supported yet.",
             field="harness",
             reason=f"{harness_id} does not implement {run.verb_present}.",
-            fix="Choose another harness or update the adapter package.",
+            fix="Update Apothem, or choose another harness.",
         )
         _fail_with_totals(run, totals, error.to_dict(), project_root)
         return False
@@ -409,6 +504,10 @@ def _materialize_harness(
         _fail_with_totals(run, totals, exc.to_dict(), project_root)
         return False
 
+    if materialization is not None:
+        materialization = _with_commands(
+            materialization, harness_id, scoped, run.given_profile
+        )
     totals.last_materialization = materialization
     left: list[str] = []
     if materialization is not None:
@@ -445,7 +544,13 @@ def _materialize_harness(
     totals.warnings.extend(shared_advisories)
     if run.fmt != "json":
         _print_harness_outcome(
-            run, harness_id, materialization, shared_advisories, output_path, left
+            run,
+            harness_id,
+            materialization,
+            shared_advisories,
+            output_path,
+            left,
+            project=scoped,
         )
     return True
 
@@ -466,7 +571,7 @@ def _left_as_is(materialization: MaterializationRun) -> list[str]:
 _LEFT_LINE = (
     "{harness} {verb} left {count} file(s) as they are, without Apothem's "
     "current block, because of their Apothem marker lines; fix those lines as "
-    "each warning says, keeping your own text, then run apothem update again"
+    "each warning says, keeping your own text, then run {update} again"
 )
 
 
@@ -494,6 +599,8 @@ def _print_harness_outcome(
     shared_advisories: list[dict[str, object]],
     output_path: Path,
     left: list[str],
+    *,
+    project: Path | None,
 ) -> None:
     """Print one harness's advisories, warnings, and result line (plain mode).
 
@@ -509,6 +616,13 @@ def _print_harness_outcome(
     # or restyle the Rich rendering.
     if materialization is not None and materialization.warnings:
         _print_adapter_warnings(run, harness_id, materialization)
+    if materialization is not None:
+        # A line the operator needs on a normal run, carried by a result with
+        # a normal outcome so it stays out of the JSON warnings array.
+        for result in materialization.results:
+            notice = result.detail.get(NOTICE)
+            if notice and result.outcome != "warning":
+                con.print(f"[yellow]Note:[/] {harness_id} - {escape(notice)}")
     if run.dry_run:
         con.print(
             f"[bold yellow]DRY RUN[/] would {run.verb_present} "
@@ -516,7 +630,15 @@ def _print_harness_outcome(
         )
     elif left:
         line = _LEFT_LINE.format(
-            harness=harness_id, verb=run.verb_present, count=len(left)
+            harness=harness_id,
+            verb=run.verb_present,
+            count=len(left),
+            update=inline_command(
+                "update",
+                harness=harness_id,
+                project=project,
+                profile=run.given_profile,
+            ),
         )
         get_error_console(no_color=run.no_color).print(
             f"[red]✗[/] {escape(kept_listing(line, left, None))}"
@@ -536,10 +658,15 @@ def _print_adapter_warnings(
     Without --verbose only capability-projection cells collapse into the
     grouped count; any other adapter warning (an instruction file an install
     hides, a data surface it could not create) prints on its own line, because
-    the grouped Note would misreport it as a capability.
+    the grouped Note would misreport it as a capability. A warning the adapter
+    marks with :data:`ADVISORY` prints as a ``Note:`` in either mode, as the
+    install advisories do.
     """
     capability_count = 0
     for warning in materialization.warnings:
+        if warning.detail.get(ADVISORY):
+            run.con.print(f"[yellow]Note:[/] {harness_id} - {escape(warning.message)}")
+            continue
         if not run.verbose and warning.operation == "capability_projection":
             capability_count += 1
             continue
@@ -548,7 +675,7 @@ def _print_adapter_warnings(
         noun = "capability" if capability_count == 1 else "capabilities"
         run.con.print(
             f"[dim]Note:[/] {harness_id} - {capability_count} {noun} "
-            "not projected; pass --verbose for detail"
+            "not installed; pass --verbose for detail"
         )
 
 
@@ -591,17 +718,49 @@ def _emit_run_outcome(
             payload_sink.append(payload)
         else:
             emit_json(payload)
-    if run.fmt != "json" and len(inputs.adapters) > 1 and not run.quiet:
+    if (
+        run.fmt != "json"
+        and (len(inputs.adapters) > 1 or inputs.skipped)
+        and not run.quiet
+    ):
         left = len(totals.left_as_is)
         mark, tail = (
             ("[yellow]![/]", f"; {left} file(s) left as they are, named above")
             if left
             else ("[green]✓[/]", "")
         )
+        noun = "harness" if len(inputs.adapters) == 1 else "harnesses"
+        verb = f"Would {run.verb_present}" if run.dry_run else run.verb_past
         run.con.print(
-            f"{mark} {run.verb_past} {len(inputs.adapters)} harnesses "
-            f"({len(totals.files_written)} files written){tail}."
+            f"{mark} {verb} {len(inputs.adapters)} {noun} "
+            f"({len(totals.files_written)} files written){tail}"
+            f"{escape(_skipped_tail(inputs.skipped, dry_run=run.dry_run))}."
         )
+
+
+def _skipped_tail(skipped: list[dict[str, object]], *, dry_run: bool) -> str:
+    """Return the summary's clause naming the harnesses the gate skipped."""
+    verb = "would skip" if dry_run else "skipped"
+    undetectable = [
+        str(row["harness"])
+        for row in skipped
+        if str(row.get("message", "")).endswith(NO_TOOL_REASON)
+    ]
+    absent = [
+        str(row["harness"]) for row in skipped if row["harness"] not in undetectable
+    ]
+    tail = ""
+    if absent:
+        tail += (
+            f"; {verb} {len(absent)} whose tool was not found: {', '.join(absent)}; "
+            "pass --include-absent to install them"
+        )
+    if undetectable:
+        tail += (
+            f"; {verb} {', '.join(undetectable)} (no tool to detect; "
+            "name it with --harness to install)"
+        )
+    return tail
 
 
 def _first_run_profile(
@@ -654,7 +813,8 @@ def _first_run_profile(
         "path": str(profile_path),
         "message": (
             f"Created a starter profile at {profile_path}. Its identity fields "
-            "are placeholders; personalize them, then run update to apply."
+            "hold starter values; personalize them, then run "
+            "'apothem update --harness <name>'."
         ),
     }
 
@@ -702,10 +862,11 @@ def _dry_run_materialization(
         except Exception as exc:
             raise _CliUserError(
                 code="materialization.plan_failed",
-                message="Apothem dry-run planning failed.",
+                message="Apothem could not plan the dry run.",
                 field="harness",
                 reason=str(exc),
-                fix="Check the harness adapter and project path before retrying.",
+                fix="Check the harness name and the --project folder, then run the "
+                "command again.",
             ) from exc
         if isinstance(candidate, list):
             plan_entries = cast("list[dict[str, str]]", candidate)

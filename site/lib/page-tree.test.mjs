@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// Tests for the sidebar clean-up in `page-tree.ts`.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

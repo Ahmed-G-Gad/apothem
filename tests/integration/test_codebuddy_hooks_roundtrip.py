@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """CodeBuddy installs, verifies, updates and uninstalls its native hooks.
 
 CodeBuddy runs hook commands from the ``hooks`` key of its settings files; the

@@ -2,56 +2,95 @@
 title: "migrate-workspace"
 description: "Referensi CLI untuk perintah apothem migrate-workspace."
 machineTranslated: true
-sourceHash: "5c4ab077cf1c93ba"
+sourceHash: "8eec9ce2710fba2d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Memigrasikan ruang kerja warisan per-harness ke tata letak `.apothem` bersama.
+Memindahkan susunan Apothem lama ke folder `.apothem/` bersama, atau, dengan
+`--adopt`, membawa pekerjaan yang Anda mulai sebelum Apothem ke dalamnya.
 
-## Ringkasan
+## Sinopsis
 
 ```
 apothem migrate-workspace [--project PATH] [--dry-run]
+                          [--adopt [--move [--yes]] [--pattern GLOB]...]
                           [--quiet|-q] [--verbose|-v]
                           [--format plain|json] [--json] [--no-color]
 ```
 
-`migrate-workspace` menyatukan direktori data warisan per-harness
-(`.apothem/<harness>/...`) dan pohon `.plans/` warisan ke dalam satu direktori
-kerja bersama `.apothem/{plans,memory,learning,contexts}`. Basisnya adalah root
-`--project` yang telah di-resolve bila disediakan, dan jika tidak, direktori
-kerja saat ini (default lokal-proyek).
+Perintah ini bekerja di folder `--project`, atau folder saat ini.
 
-Penyimpanan memori, konteks, dan pembelajaran per-harness digabung secara union
-ke dalam penyimpanan bersama berdasarkan id; sinyal pembelajaran disambung lalu
-dideduplikasi; rekaman yang berkonflik (id sama, isi berbeda) dilewati, tidak
-pernah ditimpa. Pohon `.plans/` warisan dipindahkan ke bawah `.apothem/plans/` bila folder itu belum ada atau kosong.
-Bila `.apothem/plans/` sudah berisi, `.plans/` tetap di tempatnya, dan proses
-menambahkan catatan (juga di `notes` pada JSON) yang menyebut folder yang perlu
-digabung secara manual.
-Setiap sumber yang dikonsumsi dicadangkan terlebih dahulu. Migrasi ini
-idempoten — menjalankannya ulang pada pohon yang sudah dimigrasi tidak
-melakukan apa pun.
+## Yang dimigrasikan
+
+- **Penyimpanan per harness**, `.apothem/<harness>/{memory,contexts,learning}`: digabungkan ke
+  `.apothem/memory/`, `contexts/`, dan `learning/`. Catatan dengan id yang sama dan
+  isi berbeda dilewati, tidak pernah ditimpa. Sinyal pembelajaran yang berulang disimpan satu kali.
+- **`.plans/`**: dipindahkan ke `.apothem/plans/` ketika folder itu tidak ada atau kosong.
+  Jika tidak, ia tetap di tempatnya, dan sebuah catatan menyebut folder yang harus digabungkan secara manual.
+
+Semua yang diambilnya dicadangkan lebih dulu. Menjalankannya lagi tidak mengubah apa pun.
+
+## Mengadopsi pekerjaan yang belum selesai
+
+`--adopt` menjalankan migrasi di atas ketika ada susunan lama, lalu menyalin:
+
+- **Berkas kerja lepas** yang berada langsung di folder proyek, berdasarkan nama: `plan.md`, `plans.md`,
+  `master-plan.md`, `spec.md`, `specs.md`, `requirements.md`, `roadmap.md`, `tasks.md`,
+  `notes.md`, `todo.md`, `progress.md`, `handoff.md`, `open-items.md`, nama yang berakhiran
+  `-plan.md`, `-spec.md`, atau `-notes.md` (atau dengan `_` sebagai pengganti `-`), dan nama yang berakhiran
+  `.plan.md`. Kapitalisasi tidak berpengaruh. `--pattern` menggantikan daftar ini. Berkas yang dilacak git
+  tidak pernah diadopsi; ketika git tidak dapat mencantumkan apa yang dilacaknya, tidak ada berkas proyek yang diadopsi.
+- **Memori yang disimpan harness untuk proyek ini** di folder pribadi.
+  [Folder memori](/docs/reference/directory-tree#memory-folders) mencantumkan harness dan path-nya.
+
+Selama belum ada yang diadopsi, `apothem install` menyebut simulasi itu ketika menemukan berkas seperti ini. Di tempat
+hook berjalan, awal sesi juga menyebutnya, termasuk untuk memori.
+
+Tautan tidak diikuti, dan berkas bernama `.env*`, `*.pem`, `*.key`, atau `id_*` tidak pernah
+diadopsi, apa pun polanya. Sebuah catatan menyebut masing-masing yang ditinggalkan.
+
+**Ke mana salinan ditaruh.** `.apothem/adopted/<YYYY-MM-DD>/`: berkas di bawah `files/`, memori di bawah
+`memories/<harness>/`, dan `REPORT.md` yang mencantumkan setiap sumber beserta salinannya.
+
+**Berkas asli Anda tetap ada.** Dengan `--move`, setiap berkas proyek yang diadopsi dibuang setelah semua salinan
+dibuat, laporan ditulis, dan salinannya memiliki isi yang sama. Ia bertanya lebih dulu kecuali Anda
+menambahkan `--yes`; dengan `--json`, ia menolak tanpa `--yes`. Memori tidak pernah dibuang, karena
+harness masih membacanya.
+
+**Git harus mengabaikan `.apothem/adopted/`.** Memori bersifat pribadi, sehingga di repositori git tidak ada yang
+disalin sampai `.gitignore` folder proyek mencakupnya.
+[Blok lengkapnya](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+mencakupnya, dan memungkinkan rencana di-commit. Dua baris ini juga mencakupnya, dan menjaga semuanya di luar git:
+
+```text
+.apothem/*
+!.apothem/.keep
+```
+
+Ia juga tidak menyalin apa pun ketika `.apothem/`, `adopted/`, atau folder bertanggal adalah tautan.
+
+**Menjalankannya lagi aman.** Berkas yang sudah diadopsi dengan isi yang sama dilewati. Berkas
+yang berubah sejak hari sebelumnya disalin ke folder hari yang baru; berkas yang berubah pada hari yang sama
+dicantumkan sebagai konflik dan dibiarkan apa adanya. Berkas yang tidak dapat disalin atau dibuang dicantumkan
+di bawah `failed`, dan sisanya tetap diproses.
 
 ## Opsi
 
 | Opsi | Deskripsi |
 |---|---|
-| `--project PATH` | Folder yang tata letak warisannya dimigrasi. Tanpa opsi ini, direktori kerja saat ini yang digunakan. |
-| `--dry-run` | Mendeteksi tata letak warisan dan melaporkan apa yang akan dimigrasi tanpa menulis. |
-| `--quiet`, `-q` | Menekan keluaran informatif; hanya galat yang dipancarkan. |
-| `--verbose`, `-v` | Diterima demi konsistensi dengan perintah lain; perintah ini tidak mencetak keluaran tambahan. |
-| `--format plain\|json` | Format keluaran (default: `plain`). |
+| `--project PATH` | Folder tempat bekerja (bawaan: folder saat ini). |
+| `--dry-run` | Laporkan apa yang akan terjadi; jangan tulis apa pun. |
+| `--adopt` | Salin juga pekerjaan yang belum selesai ke `.apothem/adopted/<YYYY-MM-DD>/`. |
+| `--move` | Dengan `--adopt`: buang setiap berkas proyek yang diadopsi setelah salinannya diperiksa. |
+| `--yes` | Dengan `--adopt --move`: buang tanpa bertanya. |
+| `--pattern GLOB` | Dengan `--adopt`: pola nama berkas yang dipakai sebagai pengganti daftar bawaan; dapat diulang. |
+| `--quiet`, `-q` | Cetak hanya kesalahan. |
+| `--verbose`, `-v` | Diterima demi konsistensi; tidak mencetak tambahan apa pun. |
+| `--format plain\|json` | Format keluaran (bawaan: `plain`). |
 | `--json` | Singkatan untuk `--format json`. |
-| `--no-color` | Menonaktifkan kode warna ANSI dalam keluaran. |
-| `-h`, `--help` | Menampilkan bantuan dan keluar. |
+| `--no-color` | Nonaktifkan kode warna ANSI dalam keluaran. |
+| `-h`, `--help` | Tampilkan bantuan lalu keluar. |
 
 ## Keluaran JSON
-
-Amplop `--json` membawa hasil migrasi. Pada migrasi yang selesai, `status`
-bernilai `success` dan payload melaporkan jumlah rekaman yang digabung, apakah
-pohon `.plans/` dipindahkan, root cadangan, dan konflik apa pun yang dilewati.
-Pemanggilan `--dry-run` sebagai gantinya melaporkan `legacy_layout_detected`.
 
 ```json
 {
@@ -70,38 +109,36 @@ Pemanggilan `--dry-run` sebagai gantinya melaporkan `legacy_layout_detected`.
 }
 ```
 
-Ketika tidak ada tata letak warisan, `migrated` bernilai `false` dan tidak ada
-yang ditulis. Amplop `--dry-run` menghilangkan jumlah hasil dan hanya
-melaporkan deteksi:
-
-```json
-{
-  "schema_version": 1,
-  "command": "migrate-workspace",
-  "base": "/home/example/project",
-  "dry_run": true,
-  "legacy_layout_detected": false
-}
-```
+- Tanpa susunan lama, `migrated` bernilai `false` dan tidak ada yang ditulis.
+- `--dry-run` memberikan `base`, `"dry_run": true`, dan `legacy_layout_detected` sebagai pengganti
+  hitungan.
+- `--adopt` memberikan `migration` (hasil di atas, atau `null`) dan `adoption`: `base`, `folder`
+  bertanggal, daftar `adopted`, `skipped`, dan `conflicts` (setiap entri memiliki `kind`,
+  `origin`, `source`, dan `target`), sumber yang `moved`, daftar `failed` (`path` dan
+  `reason`), `notes`, serta path `report`, atau `null` ketika tidak ada yang ditulis. `status`
+  bernilai `partial` ketika ada berkas yang gagal.
+- `--adopt --dry-run` menambahkan `notes`, daftar `adoptable` dengan kunci entri yang sama dan, dengan
+  `--move`, path `would_remove`.
 
 ## Contoh
 
 ```bash
-apothem migrate-workspace
+apothem migrate-workspace --dry-run
 apothem migrate-workspace --project .
-apothem migrate-workspace --dry-run --json
+apothem migrate-workspace --adopt --dry-run
+apothem migrate-workspace --adopt --move
 ```
 
 ## Kode keluar
 
 | Kode | Arti |
 |---|---|
-| 0 | Migrasi selesai, atau tidak ditemukan tata letak warisan (tidak ada yang perlu dimigrasi) |
-| 1 | Galat yang diharapkan — galat validasi atau root proyek, atau kegagalan migrasi |
-| 64 | Galat penggunaan: opsi atau perintah yang tidak dikenal, atau nilai opsi yang hilang atau tidak valid. Di bawah `--json`, galat berupa amplop JSON dengan kode `cli.usage`. |
+| 0 | Selesai, atau tidak ada yang perlu dimigrasikan. |
+| 1 | Kesalahan yang dapat diperkirakan: folder proyek yang buruk, migrasi yang gagal, atau adopsi yang ditolak. |
+| 2 | Dengan `--adopt`: sebagian berkas tidak dapat disalin atau dibuang; sisanya diadopsi. |
+| 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, nilai opsi hilang atau tidak valid, `--move` atau `--pattern` tanpa `--adopt`, atau `--yes` tanpa `--move`. Dengan `--json`, kesalahannya berupa amplop JSON dengan kode `cli.usage`. |
 
 ## Lihat juga
 
-- [apothem install](/docs/cli-reference/install) — mematerialisasikan sebuah harness dari profil bersama
-- [apothem status](/docs/cli-reference/status) — melaporkan status pemasangan, verifikasi, dan penyimpangan
-- [Disiplin plan](/docs/reference/plans-discipline) — tata letak `.apothem/plans/` bersama
+- [apothem status](/docs/cli-reference/status): keadaan instalasi dan penyimpangan (drift)
+- [Disiplin rencana](/docs/reference/plans-discipline): apa yang masuk ke `.apothem/`

@@ -1,14 +1,16 @@
 ---
 title: "Escribir reglas"
-description: "Crea, delimita el alcance y mantén las reglas de comportamiento de Apothem."
+description: "Crea, delimita y mantén las reglas de comportamiento de Apothem."
 machineTranslated: true
-sourceHash: "a7a12b4db14fbfe9"
+sourceHash: "ddb2069aa60b188d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Las reglas son archivos Markdown en `src/apothem/rules/` con extensión `.md`.
+Una regla es un archivo Markdown en `src/apothem/rules/`. Para una regla propia y corta, la
+lista `rules` de [tu perfil](/docs/how-to/editing-the-profile) es más sencilla.
 
-## Frontmatter de regla
+## Frontmatter
+
+Los cuatro campos son obligatorios:
 
 ```yaml
 ---
@@ -19,31 +21,38 @@ alwaysApply: true         # true for always-on; false for path-filtered
 ---
 ```
 
-## Ámbitos de regla
+## Alcances de las reglas
 
-El ámbito de una regla se define con dos campos del frontmatter, `alwaysApply` y `pathFilter`:
-
-| `alwaysApply` | `pathFilter` | Cuándo se aplica |
+| `alwaysApply` | `pathFilter` | Cuándo se carga |
 |---------------|--------------|--------------|
-| `true` | `""` (vacío) | Siempre activa: cada sesión y cada archivo |
-| `false` | un glob como `"**/*.py"` | Filtrada por ruta: solo cuando el archivo activo coincide con el glob |
+| `true` | `""` | En todas las sesiones |
+| `false` | un patrón glob como `"**/*.py"` | Cuando el harness trabaja con un archivo que coincide |
 
-Cinco reglas incluidas son siempre activas: `agnostic-posture`, `authority-inquiry`,
-`session-closure`, `context-management` y el índice de reglas. Una regla siempre
-activa consume contexto en cada sesión, así que una regla nueva DEBERÍA estar
-filtrada por ruta con globs que nombren los archivos que rige; un filtro de `**`
-por sí solo no delimita nada, y Claude Code carga esa regla al iniciarse como si
-fuera siempre activa. El corpus incluido limita el conjunto siempre activo a esa
-lista y a un tope de bytes; una regla promovida a siempre activa cambia ambos en
-el mismo cambio. Nombra cada regla que añadas en el índice de reglas
-(`apothem-rule-index`), para que una sesión en un entorno que no delimita las
-reglas por ruta también la encuentre. Una regla complementaria
-(`<parent>-<aspect>`) adopta el `pathFilter` de su regla padre, o uno más
-estrecho, para que nunca se cargue sin su regla padre. No le des a una regla
-propia el nombre `apothem-rule-index`: una instalación hace una copia de
-seguridad de un archivo de regla con ese nombre y lo sobrescribe.
+- Una regla siempre activa consume contexto en todas las sesiones, así que filtra por ruta
+  una regla nueva. Nombra los archivos de los que trata: Claude Code trata una regla con
+  `**` y nada más como siempre activa.
+- Nombra cada regla que agregues en el índice de reglas, `apothem-rule-index`. Un harness que
+  no filtra reglas por ruta las encuentra ahí.
+- Una regla complementaria, `<parent>-<aspect>`, toma el `pathFilter` de su regla principal o
+  uno más acotado.
+- No llames `apothem-rule-index` a una regla propia. Una instalación hace una copia de
+  seguridad de un archivo de regla con ese nombre y lo sobrescribe.
 
-## Regla de ejemplo
+Cinco de las reglas incluidas están siempre activas: `agnostic-posture`, `authority-inquiry`,
+`session-closure`, `context-management` y el índice de reglas. La
+[guía para desarrolladores](/docs/developer-guide#add-a-rule) indica qué más cambiar cuando
+agregas una regla a Apothem mismo.
+
+## Antes de agregar una
+
+- Di en la regla cuándo se aplica y por qué, para que quien la lea pueda juzgar un caso que la regla
+  no nombra.
+- Fija un orden de pasos solo donde un paso necesita otro, o donde un paso omitido pasaría
+  inadvertido.
+- Después de un error, prueba la regla nueva también con casos que ya salían bien. Acótala o
+  descártala si estropea alguno.
+
+## Ejemplo
 
 ```markdown
 ---
@@ -60,38 +69,31 @@ alwaysApply: false
 - Prefer explicit over implicit.
 ```
 
-## Aplicar reglas a los entornos
+## Compruébala
 
-Después de escribir una regla, actualiza cada adaptador de entorno instalado. Ejecuta `apothem harnesses list` para ver el conjunto instalado y después ejecuta la actualización una vez por cada entorno:
-
-```bash
-apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
-```
-
-Un entorno de ámbito de proyecto necesita `--project` en la actualización, como
-en la segunda línea; un entorno de ámbito de usuario no.
-
-## Validación de reglas
-
-Ejecuta el validador de frontmatter contra el archivo de regla que escribiste.
-Desde la raíz de un checkout de Apothem, `PYTHONPATH=src` hace que el paquete se
-pueda importar (`python -m` lee primero los módulos de la carpeta actual, así que
-usa una carpeta de confianza):
+Desde la raíz de una copia local de Apothem en la que confíes, porque `python -m` ejecuta
+código de la carpeta actual:
 
 ```bash
 PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep src/apothem/rules/<rule>.md
 ```
 
-Tras una instalación por script, ejecuta la puerta por la ruta de su script con
-`-E -s` ([Puerta de conformidad](/docs/conformity-gate) explica por qué):
+Después de una instalación con el script:
 
 ```bash
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep <rule>.md
 ```
 
-Una comprobación por escritura como `frontmatter-grep` recibe el archivo que debe
-comprobar, o `--stdin` para leer el contenido desde la entrada estándar; sin
-ninguno de los dos, espera entrada en la entrada estándar. Una comprobación
-independiente recibe en su lugar un directorio raíz, como en
-`--check naming-grep .`.
+Nombra el archivo, o pasa `--stdin`; sin ninguno de los dos, la comprobación espera la
+entrada. [Ejecutar el control de conformidad](/docs/usage/conformity-gate) tiene las formas
+para Windows y explica las opciones.
+
+## Aplícala
+
+Actualiza cada harness que hayas instalado; `apothem harnesses list` muestra cuáles. Un harness
+por proyecto necesita `--project`:
+
+```bash
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+```

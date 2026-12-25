@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the plans-discipline-language-grep validator."""
 
 from __future__ import annotations
@@ -84,7 +82,7 @@ def test_missing_surface_is_finding(tmp_path: Path) -> None:
     """A surface file absent at its canonical path is a finding."""
     _scaffold(tmp_path)
     # Author the core surfaces but skip copilot-instructions.
-    for surface in ("AGENTS.md", "CLAUDE.md", "src/apothem/output-styles/default.md"):
+    for surface in ("AGENTS.md", "CLAUDE.md", "src/apothem/output-styles/baseline.md"):
         target = tmp_path / surface
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(_FIXTURE_TEXT, encoding="utf-8")

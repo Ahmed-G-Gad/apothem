@@ -1,0 +1,152 @@
+---
+title: "Grok Build"
+description: "What Apothem sets up for the Grok Build desktop and terminal apps in a project, which app reads each file, how to trust the hook, and which other tools load the rules."
+---
+
+Grok Build, from SpaceX Super Intelligence LLC, has a desktop app and a terminal app, `grok`,
+that work on the same project. One install sets up both: a rules file, subagents and one hook
+in the project, plus Apothem's skills in your home. The adapter is generally available (GA).
+
+## Install
+
+```bash
+apothem install --harness grok-build --project /path/to/project
+```
+
+**In the terminal app, then trust the project:** type `/hooks-trust`, or start it with
+`grok --trust`. It runs no project hooks before that. It saves your answer in
+`~/.grok/trusted_folders.toml`. The desktop app needs no step and no restart.
+
+## What it writes
+
+| Path | What it is | Desktop app | Terminal app |
+| --- | --- | --- | --- |
+| `<project>/.cursor/rules/apothem-rules.mdc` | One Apothem block with your profile and the rules in short. Your text after it stays | Yes | Yes |
+| `<project>/.cursor/agents/` | [Subagents](#subagents), one file per helper | Yes | No |
+| `<project>/.grok/agents/` | The same subagents | Only with third-party imports on | Yes |
+| `<project>/.cursor/hooks.json` | One [hook](#hooks), added to yours | Yes | Once trusted |
+| `<project>/.apothem/` | The hook scripts, in `support/grok-build/hooks/`, and the project's data | Through the hook | Through the hook |
+| `~/.agents/skills/` | [Skills, and commands as skills](/docs/harnesses#skills-in-your-user-home) | Yes | Yes |
+| `~/.config/apothem/rules/`, `templates/` | The full rules and templates | Through the rules file | Through the rules file |
+
+**Third-party imports** is the desktop setting "Include Third-Party Plugins, Skills, and Other
+Configs", in Settings under Third-Party Imports. It is on by default.
+
+- **The rules file loads in every session** (`alwaysApply: true`), in both apps
+  ([desktop rules](https://docs.grok.com/build/agents-window/rules),
+  [terminal rules](https://docs.grok.com/build/features/project-rules)). Keep its header at the
+  top: Grok Build reads the rule's type from it.
+- **Skills stay on this machine.** Grok Build does not copy `~/.agents/skills/` to cloud or
+  remote SSH sessions ([skills](https://docs.grok.com/build/agents-window/skills)).
+- **Skill keys.** A skill with `disable-model-invocation: true` runs only when you type its name.
+  Grok Build documents no `allowed-tools`, so a skill's tool list lets nothing run without
+  asking. Apothem has not confirmed how it treats `user-invocable`, `allowed-tools` and
+  `argument-hint`, which it does not list.
+- **Names left out:** `goal`, `plan` and `research`. The terminal app has its own `/plan` and
+  `/goal` ([commands](https://docs.grok.com/build/modes-and-commands)), and another tool that
+  reads the folder has `/research`.
+- **MCP servers stay yours:** `.cursor/mcp.json` for both apps, `~/.cursor/mcp.json` for the
+  desktop app, and `[mcp_servers]` in the terminal app's `config.toml`.
+- **Your user rules stay yours,** in the desktop app's Customize page.
+
+**Browser and desktop:** browser control is built in to the desktop app (its Browser tool); the terminal app has none. Desktop control comes from an MCP server you add.
+
+### Two other tools load the rules file
+
+The install prints a note that names both. What the block says about subagents and the hook does
+not apply to them.
+
+- **[Devin Desktop](/docs/harnesses/windsurf)** imports `.cursor/rules/*.mdc` by default and
+  keeps this one on in every session. To stop it, set `"cursor": false` under
+  `"read_config_from"` in the project's `.devin/config.json` or in `~/.config/devin/config.json`
+  (`%APPDATA%\devin\config.json` on Windows). That also stops it importing the MCP servers in
+  `.cursor/mcp.json`.
+- **[One more tool](/docs/harnesses/hermes)** loads it only when the project has no instruction
+  file of that tool's own and no `AGENTS.override.md`, `AGENTS.md` or `CLAUDE.md`.
+
+## Subagents
+
+[Helper files in a project](/docs/harnesses#helper-files-in-a-project) covers git and files with
+the same name. The install writes nothing to `~/.cursor/agents/` or `~/.grok/agents/`.
+
+**Grok Build cannot limit a subagent's tools.** Each one gets every tool its parent has. The only
+limit is `readonly: true`: no file edits and no shell commands that change something
+([subagents](https://docs.grok.com/build/agents-window/subagents)).
+
+| Helpers | What happens |
+| --- | --- |
+| `citation-auditor`, `convention-auditor`, `fact-checker`, `memory-auditor`, `research-scout` | Read-only, and Grok Build enforces it |
+| `dependency-auditor`, `design-critic`, `prompt-evaluator`, `quality-gate`, `security-scanner` | **Read-only by instruction only.** `readonly` would also stop their tests and linters, so it is not set. The description no longer says read-only, but the instructions still do, and mention a tool limit this file does not have |
+| `mcp-builder`, `refactor-surgeon` | They write files, as intended |
+
+- **No model or turn limit is written,** so a helper uses its parent's model.
+- **If both folders have the same name,** the desktop app uses the `.cursor/agents/` copy. Its docs
+  do not say whether it also loads the other.
+- **The desktop app also loads `.claude/agents/` and `~/.claude/agents/`.** Apothem's Claude Code
+  install writes neither, so only your own files come from there.
+- **The terminal app's docs do not give a file format.** Apothem uses the one the desktop docs
+  describe.
+
+## Hooks
+
+[Hooks in a project](/docs/harnesses#hooks-in-a-project) covers machine paths, refused paths and
+your own hooks. Both apps read `.cursor/hooks.json`
+([desktop](https://docs.grok.com/build/agents-window/hooks),
+[terminal](https://docs.grok.com/build/features/hooks)).
+
+There is one hook, `sessionStart`. It gives the model the session details, the skill index, a
+summary of memory and plans, and the standing rules. It blocks nothing, and the desktop app does
+not wait for it.
+
+- **In the terminal app it may have no effect.** The docs do not say whether the hook's output
+  reaches the model there.
+- **In cloud sessions it does not run** at session start.
+- **Nothing else is registered.** The context-size counter waits until a test shows that its text
+  reaches the model. The checks on writes, edits, shell commands and questions, and the session-end
+  protocol, do not run here.
+- **Teams commit `hooks.json`,** and Apothem's entry names paths on your machine. Commit it only if
+  your team shares them. Elsewhere the hook fails and the session goes on.
+- **On Windows the command starts with `& `,** because the desktop app uses PowerShell. The
+  terminal app's docs do not name its shell.
+- **The file must be plain JSON.** With comments, a trailing comma or a wrong `hooks` value, the
+  install stops with `config.unparseable`, leaves the file alone and removes the project files it
+  had begun to write.
+
+### Together with Claude Code
+
+While third-party imports is on, the desktop app also runs the hooks in `~/.claude/settings.json`
+and the project's `.claude/settings.json` and `.claude/settings.local.json`. If you installed
+Apothem for Claude Code too, both sets run. The session text still arrives once: the two copies
+check for each other within ten seconds, and a later start, such as after a compaction, delivers
+it again. Claude Code's context-size counter runs as well.
+
+To run only the hook here, turn third-party imports off. That also stops the import of other
+plugins, skills and configs.
+
+{/* TODO(clarify): the desktop app's default hook timeout (the entry sets 30
+seconds), the shell the terminal app runs hook commands in, and whether a
+session-start hook's output reaches the model in the terminal app; see the Hooks
+section of src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md. */}
+
+## Check, update and uninstall
+
+[The shared section](/docs/harnesses#check-update-and-uninstall) covers all three. For Grok Build:
+
+- **Update** also removes hook scripts that an earlier release kept in another folder under
+  `.apothem/support/`.
+- **Uninstall** also removes the header Apothem wrote in the rules file. It deletes `hooks.json`
+  when nothing else is in it, even if you created the file. A backup is saved first.
+
+## Problems and fixes
+
+| What you see | What to do |
+| --- | --- |
+| Grok Build lists no Apothem helpers | `verify` passes even when the files are missing, so run `apothem diff --harness grok-build --project /path/to/project`. If it lists a subagent folder, run `apothem update` with the same options. If not, check that the project is open in the app and start a new chat |
+| The hook does not run in the terminal app | Trust the project: `/hooks-trust`, or `grok --trust` |
+| The hook does not run in the desktop app | Look at the Hooks tab in Customize, or the Hooks output channel. A file from another machine names that machine's Python: run `apothem update --harness grok-build --project /path/to/project` here |
+| `config.unparseable` for `hooks.json` | Fix the comments, the trailing comma or the `hooks` value and install again, or add the `sessionStart` entry yourself |
+| The Apothem text appears twice in the desktop app | It also runs Claude Code's hooks. [Turn third-party imports off](#together-with-claude-code) |
+
+The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),
+[conformity gate](/docs/harnesses#conformity-gate) and
+[common problems](/docs/harnesses#common-problems).

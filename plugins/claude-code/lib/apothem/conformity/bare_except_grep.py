@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag bare except clauses without typed exceptions or re-raise.
 
 Why this enforcement exists. The code-craft rule M13.3 forbids bare
@@ -148,7 +146,11 @@ def _match_lines(blanked_lines: list[str]) -> list[tuple[str, int]]:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result."""
+    """Scan content; return a structured result.
+
+    Returns:
+        The report, with one finding per clause, at the line of its ``except``.
+    """
     findings: list[Finding] = []
     lines = content.splitlines()
     blanked = _blank_strings(content).splitlines()

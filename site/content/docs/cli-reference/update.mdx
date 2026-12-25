@@ -2,114 +2,92 @@
 title: "update"
 description: "CLI reference for the apothem update command."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Re-install a harness adapter configuration from the current shared profile.
+Write a harness's configuration again from your current profile. Run it after
+you change the profile or upgrade Apothem. It does not upgrade Apothem itself;
+see [Updating](/docs/install/updating).
 
 ## Synopsis
 
 ```
 apothem update --harness NAME|all [--profile PATH] [--dry-run]
-                [--project PATH]
+                [--project PATH] [--include-absent]
                 [--quiet|-q] [--verbose|-v]
                 [--format plain|json] [--json] [--no-color]
 ```
 
-`update` re-materializes harness output from the current shared profile. It
-uses the same profile validation, `--harness all` selection, project-scope
-checking, dry-run behavior, and JSON envelope as `install`, and prints the same
-advisories, including the `instruction_override` note when a file of yours keeps
-a tool from loading what Apothem writes (see
-[`install`](/docs/cli-reference/install)). Like `install`, it records the
-`--project` folder resolved, and moves an install recorded under another
-spelling of that folder to it. It also warns about a file that holds
-a BEGIN marker with no END marker after it: the text after that marker is kept
-as it is, and Apothem's block is written apart from it, so the warning names
-the marker's line, gives a numbered step that changes that line, and says not
-to add the END marker back instead, which would then leave two Apothem blocks
-(see
-[Troubleshooting](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)).
-A file that holds two or more whole blocks between Apothem's markers is left
-as it is, with a warning that names each block by its lines (see
-[A file holds two blocks between Apothem's markers](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)).
-A file where Apothem cannot tell its block from your text, such as its block
-inside a code block of yours, is left as it is while an install record lists
-it (an install ledger that cannot be read counts as one; a record made under
-another spelling of the folder, such as your home reached through a link,
-counts too, as it does for the uninstall, when the spelling you run under has
-an install of its own still in place and the tool writes the
-[shared folders in your home directory](/docs/cli-reference/install#folders-in-your-home-directory)),
-with a warning that names each marker
-pair in it and how to fix it (see
-[Apothem cannot tell its block from your text](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)).
-That holds beside a BEGIN marker that starts no marker pair too, such as what
-is left of Apothem's block after its END marker was lost: the warning names
-that BEGIN marker first, and each numbered fix in the warning changes it. With no install record, a marker pair you quote in code is your text,
-and the update adds its block after it, with or without such a BEGIN marker,
-unless the pair holds exactly the block the update writes: then it leaves the
-file as it is, with the warning. A file where a BEGIN marker outside code has
-its END marker in code, with another marker pair after them, is left as it is
-with the warning, record or not. A rule in your profile that opens a code block
-and never closes it does not cause that for the block the update writes: the
-update closes that code block at the end of the block. A block an earlier
-release wrote from such a rule has no such closing line, so it can cause that.
-A code block of yours that opens above Apothem's block and never closes is a
-different case: a closing line in the block closes it, so the block reads as
-code, and the update that writes such a block warns at once and names the code
-block to close above the BEGIN marker. A dry run reads the file before anything
-is written, so it does not show that the block would read as code once written.
-In a dry run, the warning for a file left as it is says that Apothem "would
-leave the file as it is".
+`update` checks the profile, prints notes, handles shared folders in your home
+directory and shapes its JSON as [`install`](/docs/cli-reference/install) does.
+This page covers what differs.
 
-An update that leaves a file as it is for its marker lines (two or more whole
-blocks, or marker pairs Apothem cannot place) ends as partial, as an install
-does: the tool gets no current Apothem block from that file, so in place of
-the `✓` line it prints a `✗` line on standard error that names the file, the
-`--format json` envelope's `status` is `"partial"` and that file's warning
-carries `"detail": {"left_as_is": "1"}`, and the exit code is `2`. Every
-update ends that way until you fix the marker lines the warning names; a
-marker example of yours in a code block holds such a file back too, until you
-change its BEGIN marker line. Without `--quiet`, such an update with
-`--harness all` ends with a summary line that starts with `!` in place of `✓`
-and counts the files left as they are:
+## What an update changes
+
+- **Files.** A file Apothem writes is rewritten when it differs.
+- **Folders.** A skill folder, or a folder inside the support files such as
+  `hooks/lib/`, is replaced whole when anything in it differs. A file you added
+  inside it, or an Apothem file you edited there, is then only in the backup
+  under `~/.apothem/backups/`. Move such files out before you update.
+- **Your files beside Apothem's.** Files and folders of yours directly in a
+  folder Apothem writes into, such as `.apothem/support/hooks/mine.py`, are not
+  touched.
+- **Files this release no longer has.** The update backs up and removes a
+  command, skill, subagent, rule or support file that an earlier release wrote,
+  if the install record shows Apothem wrote it and it is unchanged. `rollback`
+  does not put it back, and `--dry-run` and
+  [`diff`](/docs/cli-reference/diff) do not list it. A copy you changed stays
+  with a warning, and so does one from a release that recorded no SHA-256: remove
+  it by hand if you no longer want it. In a shared home folder, the copy stays
+  until the last install that lists it is updated or uninstalled.
+
+A skill folder in your home directory that Apothem did not write, or cannot
+prove it wrote, is skipped with a warning that gives the fix (see
+[Folders in your home directory](/docs/cli-reference/install#folders-in-your-home-directory)).
+
+## Files it leaves as they are
+
+An update leaves a file as it is when Apothem cannot tell its own block from
+your text: the file
+[holds two blocks between Apothem's markers](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers),
+or its marker lines
+[could mark Apothem's block or text of yours](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text).
+It writes everything else, prints a warning with a numbered fix, and ends as
+partial: a `✗` line names the file, and the exit code is `2`. Every update ends
+that way until you do the fix. With `--harness all`, the summary line reads
 `! Updated <n> harnesses (<m> files written); <k> file(s) left as they are, named above.`
-A dry run still ends with `status` `"dry_run"` and exit code `0`.
 
-In each folder Apothem writes into (a skills folder, the support files under
-`.apothem/support/`), `update` compares every entry it writes. A file entry is
-rewritten when it differs. A folder entry (a skill, a command's skill folder,
-or a folder inside the support files such as `hooks/lib/`) is replaced whole
-when anything in it differs from what this release writes there: the update
-backs it up under `~/.apothem/backups/` first, so a file you added inside it,
-or an Apothem file you edited, is gone from it afterwards. Copy such a file
-from the backup set, or move it out before you update. A file of yours
-directly in a folder Apothem writes into (`.apothem/support/hooks/mine.py`,
-say) and your own folders beside Apothem's are not touched.
+A BEGIN marker with no END marker does not stop the update. It writes Apothem's
+block apart from that marker and warns (see
+[Troubleshooting](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)).
 
-For the project-scope adapters that write skills to your home directory (see
-[`install`](/docs/cli-reference/install#folders-in-your-home-directory)),
-`update` also brings those folders up to date and prints the same `Note:` that
-names them. An adapter installed before it wrote skills gets them on
-its next update. A skill folder that Apothem did not write, or cannot prove
-it wrote, is skipped with a warning that gives the fix, as for
-[`install`](/docs/cli-reference/install#folders-in-your-home-directory).
-An install that wrote the shared skills folder before is rewritten into the
-form every install shares on its next update; each changed folder is backed up
-first.
+A linked file, or one that is not UTF-8 text, stops the update instead: see
+[A file Apothem may not write](/docs/cli-reference/install#a-file-apothem-may-not-write).
 
-The continuous-form alias `apothem updating` (also accepted as
-`apothem Updating`) resolves to the same handler.
+## Tool detection
+
+`update` applies the [tool check](/docs/cli-reference/install#tool-detection)
+only where it would create a new install:
+
+| Selection | Behavior |
+|---|---|
+| `--harness NAME`, installed | Updated whether or not its tool is found. When it is not found, a `Note:` suggests `apothem uninstall --harness NAME`. |
+| Installed, but the file with Apothem's block lost it | Updated whether or not its tool is found, so the command `verify` prints works. |
+| `--harness NAME`, not installed | Installed when its tool is found. Otherwise exits 1 with `harness.tool_absent`. |
+| `--harness all` | Updates installed harnesses. Installs one that is not installed when its tool is found, with a note that names it as newly detected. Skips and lists the rest. |
+
+`--include-absent`, `APOTHEM_INCLUDE_ABSENT=1` and `install.include_absent` in
+the profile turn the check off.
 
 ## Options
 
 | Option | Description |
 |---|---|
-| `--harness NAME` | Harness adapter to update, or `all` for the registry-wide set (required). With `all`, harnesses listed in the profile's `exclude_harnesses` are skipped, but a harness named explicitly is updated even when listed. |
-| `--profile PATH` | Path to shared profile YAML. Defaults to `~/.config/apothem/profile.yaml`. |
-| `--dry-run` | Preview update without writing files. |
-| `--project PATH` | Project root for project-scope harnesses. Required when the selected harness set includes project-scope adapters. |
-| `--quiet`, `-q` | Suppress informational output; only errors are emitted. |
-| `--verbose`, `-v` | Emit additional diagnostic output. |
+| `--harness NAME` | Harness to update, or `all` (required). `all` skips the profile's `exclude_harnesses`; a harness you name is updated even when listed there. |
+| `--profile PATH` | Profile to use (default: `~/.config/apothem/profile.yaml`). |
+| `--dry-run` | Preview without writing files. |
+| `--project PATH` | Project folder. Required when a project harness is selected. |
+| `--include-absent` | Install a harness that is not installed yet even when its tool is not found on this machine. |
+| `--quiet`, `-q` | Print only errors. |
+| `--verbose`, `-v` | Print extra diagnostic output. |
 | `--format plain\|json` | Output format (default: `plain`). |
 | `--json` | Shorthand for `--format json`. |
 | `--no-color` | Disable ANSI color codes in output. |
@@ -134,31 +112,29 @@ The continuous-form alias `apothem updating` (also accepted as
 }
 ```
 
-`--dry-run` returns `status: "dry_run"` and `files_written: []`. An update
-that left a file as it is because of its Apothem marker lines returns
-`status: "partial"` and exits with code `2`.
+`--dry-run` returns `"status": "dry_run"` and an empty `files_written`, and exits
+`0` even when a file would be left as it is. An update that left a file as it is
+returns `"status": "partial"`, and that file's `warnings` entry has
+`"detail": {"left_as_is": "1"}`.
 
 ## Examples
 
 ```bash
 apothem update --harness claude-code
-apothem update --harness claude-code --dry-run
 apothem update --harness all --project . --dry-run --json
-apothem Updating --harness claude-code   # continuous-form alias
-apothem updating --harness claude-code   # lowercase variant
 ```
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| 0 | Adapter updated successfully or dry-run planned cleanly |
-| 1 | Expected validation, profile, harness, project, or adapter error |
-| 2 | Partial: a batch stopped after at least one write, or the update left a file Apothem keeps its block in as it is because of its Apothem marker lines; `status` is `"partial"` |
+| 0 | Updated, or a dry run planned cleanly. |
+| 1 | An expected error in the profile, harness, project or adapter, or a write that failed and was undone. |
+| 2 | Partial: the run [stopped and something it wrote is still there](/docs/cli-reference/install#an-install-that-fails-partway), or the update left a file as it is because of its Apothem marker lines. |
 | 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 
 ## See also
 
-- `apothem updating` — continuous-form alias for this command (documented here; the CLI accepts both forms)
-- [apothem install](/docs/cli-reference/install) — initial install
-- [Updating guide](/docs/install/updating) — per-installer update paths
+- `apothem updating` and `apothem Updating`: aliases of this command
+- [apothem install](/docs/cli-reference/install): first install
+- [Updating guide](/docs/install/updating): upgrade Apothem itself

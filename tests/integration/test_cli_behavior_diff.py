@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavior-diff regression wall for the cli/__init__.py decomposition.
 
 Re-runs the CLI behavior oracle and asserts the output is byte-identical to the

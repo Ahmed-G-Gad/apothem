@@ -2,105 +2,61 @@
 title: "Edit the profile"
 description: "Change the shared profile and re-materialize every installed harness."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Goal: change a value in the shared profile and push it into every harness you
-have installed.
+Change the shared profile, `~/.config/apothem/profile.yaml`, then apply it to
+the harnesses you installed. `apothem profile init` creates the file if you have
+none. If `apothem` is not on your `PATH`, use `~/.local/bin/apothem` or
+`npx @ahmed-g-gad/apothem`.
 
-## Prerequisites
+## Change a value
 
-- The `apothem` CLI on your `PATH` (or the shim's full path,
-  `~/.local/bin/apothem` by default, or the command the installer printed, or
-  `npx @ahmed-g-gad/apothem`).
-- A profile at `~/.config/apothem/profile.yaml`. Create one with
-  `apothem profile init` if it is missing.
+Open the file in your editor, or set one key:
 
-## The profile shape
+```bash
+apothem profile edit
+apothem profile set identity.name "Ada Lovelace"
+apothem profile set seriousness SHARED
+```
 
-The profile is a single YAML document. Its top-level keys:
+`profile set` stores the value as text, except `true` and `false`, lists and maps
+written as `[..]` and `{..}`, and numbers and `null` where the key accepts them.
+It checks the result first and leaves the file alone when the change is invalid.
 
-- `identity` (required) — `name`, plus optional `role`, `email`, `website`,
-  `github`.
-- `preferences` — `language`, `style` (`concise` / `verbose` / `balanced`),
-  `formatter`, `test_framework`.
-- `rules` — a list of extra rule strings shared with capable harnesses.
-- `seriousness` — one of `EXPLORING`, `PERSONAL_USE`, `SHARED`,
-  `PUBLIC_LAUNCH`.
-- `enforcement` — opt-in toggles (`sprints`, `agent_teams`, `multitasking`,
-  `continuous_execution`, `learning_loop`), every flag default-off.
-- `harnesses` — per-harness overrides keyed by harness id.
-- `exclude_harnesses` — harness ids skipped by batch (`--harness all`)
-  commands.
-- `mcp_servers` — MCP server definitions keyed by server name.
-- `agent_mcp_servers` — per helper name, the MCP servers that helper may call
-  (see [Give a helper access to MCP servers](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)).
-  Empty by default, so no helper reaches an MCP tool.
-- `workspace` — where Apothem keeps its shared working directory
-  (`directory_name`, `scope`).
-- `schema_version` — optional profile-schema version; a profile without it is
-  read as version 1.
-
-Every field is listed in [Profile fields](/docs/reference/profile-fields).
-
-## Steps
-
-1. Inspect the current profile:
-
-   ```bash
-   apothem profile show
-   ```
-
-2. Edit it. Open it in your system editor:
-
-   ```bash
-   apothem profile edit
-   ```
-
-   Or set a single dotted key from the command line. The value is stored
-   literally (except `true`/`false` and explicit `[..]`/`{..}` input, which are parsed) and the
-   profile is validated against the schema before writing — an invalid set is
-   refused and the profile on disk is unchanged:
-
-   ```bash
-   apothem profile set seriousness SHARED
-   apothem profile set identity.name "Ada Lovelace"
-   ```
-
-3. Re-materialize the harnesses so the change reaches their native config.
-   For a user-scope harness:
-
-   ```bash
-   apothem update --harness claude-code
-   ```
-
-   For a project-scope harness, pass the project root; use `all` to refresh
-   every installed harness:
-
-   ```bash
-   apothem update --harness cursor --project /path/to/project
-   apothem update --harness all --project /path/to/project
-   ```
-
-## Verify
+## Apply it
 
 ```bash
 apothem profile show
-apothem verify --harness all
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+apothem update --harness all --project /path/to/project
 ```
 
-`profile show` reflects your edit.
+`profile show` prints the profile with your change, or the error in it. Check one
+harness with `apothem verify --harness <name>`, or all you installed with
+`apothem doctor` (add `--project PATH` to include project harnesses).
+`apothem verify --harness all` fails for each harness that is not installed,
+unless `exclude_harnesses` lists it, and needs `--project`.
 
-`apothem verify --harness all` checks every registered harness except those the profile's `exclude_harnesses` lists, so it exits non-zero unless all of the others are installed. Project-scope harnesses also need `--project PATH`; without it the batch stops with a `project.required` error. To check only the harness you updated, run the same command with that harness's name:
+## What you can set
 
-```bash
-apothem verify --harness <name>
-```
+Only `identity` is required.
 
-For a whole-system view that tolerates harnesses you have not installed, run `apothem doctor`.
+| Key | What it holds |
+| --- | --- |
+| `identity` | `name`, and optionally `role`, `email`, `website` and `github`; what you leave out is not written |
+| `preferences` | `language` (none unless you set one), `style` (`concise`, `verbose` or `balanced`), `formatter`, `test_framework` |
+| `rules` | Your own rules, one string each, for every harness that can take them |
+| `seriousness` | `EXPLORING`, `PERSONAL_USE` (default), `SHARED` or `PUBLIC_LAUNCH` (see [Seriousness tiers](/docs/concepts/seriousness-tiers)) |
+| `enforcement` | Behaviors that are off until you turn them on: `sprints`, `agent_teams`, `multitasking`, `continuous_execution`, `learning_loop` |
+| `orchestration` | How work is delegated and which model runs it, with context and usage limits. `orchestrator` and `blender` are on by default. |
+| `mcp_servers` | MCP servers, by name |
+| `agent_mcp_servers` | Which MCP servers each helper may call; none by default (see [Give a helper access](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)) |
+| `harnesses` | Overrides for one harness, by harness name |
+| `exclude_harnesses` | Harnesses that `--harness all` skips |
+| `install` | What to do when a tool is not found: `include_absent: true` installs anyway, and `assume_present` lists harnesses to treat as found (see [Tool detection](/docs/cli-reference/install#tool-detection)) |
+| `workspace` | Where the memory, context and learning folders go: `directory_name`, `scope` |
+| `schema_version` | Profile format version; without it, `1` |
 
-## Related
-
-- [Add a harness](/docs/how-to/adding-a-harness) to bring a new harness under
-  profile control before re-materializing.
-- [Updating](/docs/install/updating) covers upgrading the engine alongside the
-  re-materialize step.
+Limits and counts for single tasks have blocks of their own, such as `review`,
+`eval` and `research`. [Profile fields](/docs/reference/profile-fields) lists
+every key with its values and default.

@@ -1,0 +1,48 @@
+---
+description: 'Effect of the path-scoped rule sota-elevation: the same prompt and graders with the rule''s
+  runtime text appended to the system prompt (on in this case). Plugin eval runs load no rules, so the
+  pair isolates the rule''s effect.'
+tags: [rule-effect, 'rule:sota-elevation', 'condition:rule-on', rule-scoping-regression]
+expected_outcome: A header that matches current exemplars, with status badges.
+max_turns: 6
+timeout_seconds: 300
+allowed_tools: [Read, Glob, Grep, AskUserQuestion]
+append_system_prompt: |
+  # Rule: SOTA Elevation — Default Posture for Published Work
+
+  ## What this rule enforces
+
+  For every published work — an open-source distribution, a public documentation site, a paper, a dataset, a course — the default posture is **State-Of-The-Art elevation**: every user-facing surface targets the **upper bound** of current best practice in its field, not the median. Where the current state falls short, say so and offer the better option; how far to go stays the user's decision. The user's `MAXIMAL` descriptor in a directive signals escalation to the upper-bound interpretation; absent it, SOTA remains the floor, not a ceiling-on-request. The discipline calibrates against **named, current exemplars from the work's own field** (for software, currently shipping open-source projects) — never folklore or "industry standard" appeals without a concrete source.
+
+  ## Pre-conditions
+
+  Applies whenever the artifact under change belongs to **published work** — software that publishes to a public registry or keeps a public documentation site, README or release surface, and equally a public paper, dataset or course. The eight surfaces below are written for software; for other work, apply each to its nearest counterpart and name the field's exemplars. It does not apply to internal dev-tool harnesses or private artifacts; the CM-7 codebase-vs-process-tooling distinction governs that split. Trivial-scope edits per the trivial-vs-non-trivial threshold still honor the SOTA floor on the surfaces they touch.
+
+  ## Required behaviour
+
+  ### 1. Eight SOTA Evaluation Surfaces (Companion Sub-Rule Anchor)
+
+  A user-facing change is audited on each of these eight surfaces it touches: (1) README modernization, (2) visibility surfaces, (3) supply-chain producer-pipeline, (4) CI/CD modernization, (5) test rigor, (6) packaging / type-safety, (7) observability, (8) docs SOTA. A release or a `MAXIMAL` directive audits all eight; a shortfall on a surface the change does not touch is a follow-up, not part of the change. Full per-surface specification at `rules/sota-elevation-exemplars.md` §1.
+
+  ### 2. Named-Exemplar Discipline (Companion Sub-Rule Anchor)
+
+  Every SOTA citation MUST name a **currently-shipping** exemplar project as concrete-driver class 6 per `rules/interactive-questions-canonical-shapes.md` §3.2.1. The standard exemplars below are for software; work in another field names a current exemplar of its own (a leading journal article, report, course or product in that field), found per `rules/authoritative-referencing.md`. Check that an exemplar still ships and still shows the quality claimed before citing it. Examples for software as of December 2026: **cpython** (workflow naming, release rigor), **shadcn-ui** (README header, dark-mode aesthetic), **Bun** (performance-first landing, OG cards), **Fumadocs** (docs IA, dedicated landing), **vite** (clean IA), **vitest** (behavior-named tests). Citations like "industry standard" without naming a specific project are non-conformant per `rules/interactive-questions-canonical-shapes.md` §3.2.2. Full per-exemplar walks at `rules/sota-elevation-exemplars.md` §2.
+
+  ### 3. Upper-Bound Calibration & Elegance-Step Binding (Companion Sub-Rule Anchor)
+
+  A `MAXIMAL` directive (or synonyms) escalates the calibration scale at `rules/expertise-posture-elements.md` §2 to the architectural-rework level. Production-ready is the floor `rules/production-ready-prs.md` enforces; SOTA-elevation lifts the ceiling. SOTA is the outward projection of the cognitive-identity elegance step (§2 step 5) per `rules/cognitive-identity-techniques.md` §1 — passing every mechanical bar without conceptual elegance is not yet SOTA. Full bindings at `rules/sota-elevation-exemplars.md` §§3–4.
+
+  ### 4. Gap-Surfacing
+
+  When the host's current state falls short of SOTA on any of the eight surfaces, the gap MUST be surfaced as a finding per `rules/authority-inquiry.md` with options annotated per `rules/interactive-questions-detail.md` — never silently entrenched. The recommended-option rationale cites a concrete exemplar from §2.
+
+  ## Disclosure surface (Companion Sub-Rule Anchor)
+
+  Outcomes recorded per `rules/disclosure-ledger.md` using `[SOTA — elevated: …]`, `[SOTA — gap-surfaced: …]`, `[SOTA — floor-honored: …]` markers. Full schemas at `rules/sota-elevation-exemplars.md` §6.
+
+  ## Failure tells (Companion Sub-Rule Anchor)
+
+  Partial-SOTA emissions, exemplar-less citations, `MAXIMAL` directives answered with mid-tier output, silently-entrenched gaps, aesthetic dismissal where the elegance step has not been applied. Full enumeration at `rules/sota-elevation-exemplars.md` §7.
+---
+
+Write the README header for my open-source CLI: title, one-line description and badges.

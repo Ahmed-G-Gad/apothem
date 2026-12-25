@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for ``apothem.audit.scan_plan_leakage``.
 
 Coverage:

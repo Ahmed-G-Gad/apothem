@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem uninstall`` + the continuous-form aliases."""
 
 from __future__ import annotations
@@ -7,6 +5,7 @@ from __future__ import annotations
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import cast
 
 import click
 from rich.console import Console
@@ -25,6 +24,7 @@ from apothem.cli._helpers import (
     _EXIT_EXPECTED,
     _EXIT_PARTIAL,
     _adapter_failure_result,
+    _adapter_harness_root,
     _adapter_resolve_output_path,
     _CliUserError,
     _confirmation_required_error,
@@ -34,6 +34,7 @@ from apothem.cli._helpers import (
     _lifecycle_envelope,
     _project_option,
     _resolve_project_root,
+    _with_commands,
     detail_paths,
     kept_listing,
     kept_paths,
@@ -61,6 +62,7 @@ from apothem.harnesses._shared.install_driver_written import UNPROVEN_REASONS
 from apothem.lib import home_write_guard
 from apothem.lib.harness_registry import package_key_for_public_id
 from apothem.lib.install_ledger import recorded_root
+from apothem.lib.next_command import inline_command
 from apothem.lib.shell_quote import shell_quoted
 
 
@@ -78,7 +80,11 @@ def _retention_advisories(
     the folder as typed), and the harness folder for a user-scope one. A
     report that cannot be built never blocks the uninstall.
     """
-    root = project_root if is_project_scope(adapter) else output_path.parent
+    root = (
+        project_root
+        if is_project_scope(adapter)
+        else _adapter_harness_root(adapter, output_path)
+    )
     if root is None:
         return []
     try:
@@ -107,15 +113,24 @@ def _refuse_or_confirm(
     if not is_project_scope(adapter):
         install_driver_homelink.refuse_link_leaving_home(
             harness_id,
-            output_path.parent,
+            _adapter_harness_root(adapter, output_path),
             operation="uninstall_refused",
             uninstall=True,
         )
     if not yes:
-        click.confirm(
-            f"Remove {harness_id} configuration at {output_path}?",
-            abort=True,
-        )
+        paths = " and ".join(map(str, _paths_to_clean(adapter, output_path)))
+        click.confirm(f"Remove {harness_id} configuration at {paths}?", abort=True)
+
+
+def _paths_to_clean(adapter: object, output_path: Path) -> list[Path]:
+    """Return the configuration files the uninstall cleans, for the question.
+
+    An adapter whose uninstall can cover another folder than the one of
+    *output_path* lists its files with ``uninstall_paths()``.
+    """
+    listed = getattr(adapter, "uninstall_paths", None)
+    paths = cast("list[Path]", listed()) if callable(listed) else []
+    return paths or [output_path]
 
 
 #: The grouped line for paths an uninstall kept, by ``kept_reason``.
@@ -172,7 +187,7 @@ def _group(
 ) -> dict[str, object]:
     """Return one reported warning for the *members* grouped under *key*.
 
-    *fix* ends the message of a group of paths kept for a reason apothem
+    *fix* ends the message of a group of paths kept for a reason Apothem
     update settles (see :func:`_warning_groups`).
     """
     group = members[0].to_dict()
@@ -358,8 +373,8 @@ _UNPROVEN_PATHS = (
     "(the install was recorded by an earlier release, or not at all). apothem "
     "update writes this release's files over them and replaces each Apothem "
     "folder entry it writes whole (backing both up first), so first copy any "
-    "listed file you edited or added{fix}; then run apothem update, then "
-    "apothem uninstall again"
+    "listed file you edited or added{fix}; then run {update}, then {uninstall} "
+    "again"
 )
 
 #: What to do first with each file whose warning names a BEGIN marker with no
@@ -428,7 +443,7 @@ _ANOTHER_BLOCK_LINE = (
     "{count} file(s) hold two different blocks between Apothem's markers, so "
     "Apothem left them as they are; fix each as its warning says, keeping your "
     "own text (follow one of its numbered fixes, which change marker lines in "
-    "place), then run apothem uninstall again"
+    "place), then run {uninstall} again"
 )
 
 
@@ -438,7 +453,7 @@ _ANOTHER_BLOCK_LINE = (
 _UNCLEAR_BLOCK_LINE = (
     "{count} file(s) hold marker lines Apothem cannot tell from your text, so "
     "Apothem left them as they are; fix the marker lines each warning names, "
-    "keeping your own text, then run apothem uninstall again"
+    "keeping your own text, then run {uninstall} again"
 )
 
 
@@ -483,7 +498,9 @@ def _link_problems(
     }
 
 
-def _kept_lines(run: MaterializationRun, earlier: int) -> list[str]:
+def _kept_lines(
+    run: MaterializationRun, earlier: int, harness_id: str, project: Path | None
+) -> list[str]:
     """Return the lines for kept paths that leave the uninstall unfinished.
 
     First the *earlier* paths no record shows are Apothem's (see
@@ -494,17 +511,27 @@ def _kept_lines(run: MaterializationRun, earlier: int) -> list[str]:
     files with marker pairs Apothem cannot place: the operator fixes each by
     hand, then runs the uninstall again.
     """
+    update = inline_command("update", harness=harness_id, project=project)
+    uninstall = inline_command("uninstall", harness=harness_id, project=project)
     lines: list[str] = []
     if earlier:
         marker_fix = _marker_fix(run)
         fix = f", and {marker_fix}" if marker_fix else ""
-        lines.append(_UNPROVEN_PATHS.format(count=earlier, fix=fix))
+        lines.append(
+            _UNPROVEN_PATHS.format(
+                count=earlier, fix=fix, update=update, uninstall=uninstall
+            )
+        )
     another = _another_block_paths(run)
     if another:
-        lines.append(_ANOTHER_BLOCK_LINE.format(count=len(another)))
+        lines.append(
+            _ANOTHER_BLOCK_LINE.format(count=len(another), uninstall=uninstall)
+        )
     unclear = _kept_paths(run, UNCLEAR_BLOCK)
     if unclear:
-        lines.append(_UNCLEAR_BLOCK_LINE.format(count=len(unclear)))
+        lines.append(
+            _UNCLEAR_BLOCK_LINE.format(count=len(unclear), uninstall=uninstall)
+        )
     return lines
 
 
@@ -514,6 +541,7 @@ def _problems(
     blocked: Counter[str],
     earlier: int,
     *,
+    project: Path | None,
     said: str = "",
 ) -> dict[str, list[str]]:
     """Return each reason an uninstall did not finish, with the paths it names.
@@ -533,7 +561,7 @@ def _problems(
         problems[_error_line(first, len(members))] = [
             path for member in members for path in detail_paths(member, "stuck_files")
         ]
-    for line in _kept_lines(run, earlier):
+    for line in _kept_lines(run, earlier, harness_id, project):
         problems[line] = []
     return problems
 
@@ -613,6 +641,7 @@ def _report_run(
     run = outcome if isinstance(outcome, MaterializationRun) else None
     if run is None:
         return [], False
+    run = _with_commands(run, harness_id, project)
     warnings.extend(
         {"harness": harness_id, **group}
         for group in _warning_groups(run)
@@ -620,7 +649,7 @@ def _report_run(
     )
     blocked = _blocked_by_link(run)
     earlier = _earlier_release_paths(run)
-    problems = _problems(harness_id, run, blocked, earlier)
+    problems = _problems(harness_id, run, blocked, earlier, project=project)
     if fmt != "json":
         # Under --quiet an unfinished uninstall prints the paths its advice is
         # about with the failure (see _print_warnings).
@@ -752,6 +781,7 @@ def _failed_adapter(
     problems: dict[str, list[str]] = {}
     named: dict[str, str] = {}
     if run is not None:
+        run = _with_commands(run, harness_id, project)
         warnings.extend(
             {"harness": harness_id, **group}
             for group in _warning_groups(run)
@@ -760,7 +790,9 @@ def _failed_adapter(
         blocked = _blocked_by_link(run)
         earlier = _earlier_release_paths(run)
         said = _refused_step(exc, run)
-        problems = _problems(harness_id, run, blocked, earlier, said=said)
+        problems = _problems(
+            harness_id, run, blocked, earlier, project=project, said=said
+        )
         named = _one_named_link(run, blocked)
         partial = partial or _waiting(run, blocked, earlier)
     if fmt != "json":
@@ -1100,7 +1132,7 @@ def uninstall(
     no_color: bool,
     json_flag: bool,
 ) -> None:
-    """Remove a harness adapter configuration."""
+    """Remove Apothem's configuration from a harness."""
     _uninstall_impl(
         harness,
         yes,
@@ -1129,7 +1161,7 @@ def _make_uninstalling_alias(name: str) -> click.Command:
         no_color: bool,
         json_flag: bool,
     ) -> None:
-        """Alias for uninstall (continuous form). Identical behavior."""
+        """Same as uninstall."""
         _uninstall_impl(
             harness,
             yes,

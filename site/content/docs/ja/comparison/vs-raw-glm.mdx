@@ -1,42 +1,31 @@
 ---
-title: "Apothem と手作業の GLM バックエンド配線の比較"
-description: "プロジェクトごとに環境変数を手作業で配線するのではなく、GLM (Z.ai) のバックエンド設定を Apothem 経由にする理由。"
+title: "手作業の GLM バックエンド接続と Apothem の比較"
+description: "ツールを GLM（Z.ai）に接続するために手で設定するもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "5f27ebf7f953394a"
+sourceHash: "1a6dbebb8dca2b11"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-GLM (Z.ai) は、互換性のあるツールがベース URL とキーを設定することで向けられる、モデルバックエンドです。
-それらの環境変数は、プロジェクトごと、マシンごとに、永遠に手作業でエクスポートできます。
-Apothem の glm アダプターは、バックエンドのエンドポイントとオペレーターが設定可能なプレースホルダーを 1 つのプロバイダーファイルに記録し、同じテンプレートをすべてのプロジェクトに書き込みます。
-このページでは、そのバックエンドを手作業で配線する方法と、Apothem で管理する方法を対比します。
+GLM（Z.ai）はツールではなくモデルのバックエンドです。対応するツールに、ベース URL とキーを指定して接続します（[Z.ai documentation](https://docs.z.ai/devpack/tool/claude)）。Apothem は、その設定を記録するファイルをプロジェクトに 1 つ書き込みます。ほかには何も書き込みません。
 
-## 作業量の比較
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| Anthropic 互換のベース URL | シェルやプロジェクトごとにエクスポート | `.apothem/providers/glm.toml` 内の `https://api.z.ai/api/anthropic` |
+| OpenAI 互換のベース URL | シェルやプロジェクトごとにエクスポート | 同じファイル内の `https://api.z.ai/api/coding/paas/v4` |
+| キーとモデル名 | 自分で設定 | 自分で入力するプレースホルダー |
+| 指示、スキル、サブエージェント、フック | GLM と一緒に使うツールに属する | そのツール向けに Apothem をインストール |
 
-| タスク | 素の手作業設定 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| バックエンド URL を記録する | 覚えておき、プロジェクトごとに再エクスポートする | 1 つのプロバイダーファイルに書き込まれる |
-| 信頼できる情報源 | 各シェル自身のエクスポート | 1 つの正規のプロバイダーファイル |
-| プロジェクト間でバックエンドの整合を保つ | プロジェクトごとに配線し直す | ファイルが存在しない場合に、同じテンプレートが各プロジェクトに書き込まれる。その後の編集は、各プロジェクトのファイルに残る |
-| 設定を復元する | すべてのプロジェクトで再エクスポートする | `apothem update --harness glm --project <path>` は、ファイルが存在しない場合にのみ、そのファイルを再び書き込む |
-| 設定を削除する | 手動で削除 | `apothem uninstall` はファイルをバックアップしてから、Apothem が書き込んだ未編集のテンプレートのままである間に限り、それを削除する |
+## そのまま残るもの
 
-## Apothem が管理するもの
+- Z.ai のキー: Apothem が本物のキーを書き込むことはありません。
+- ファイルがいったん作られた後は、その全体。インストールや更新で書き込むのはファイルがない場合だけです。アンインストールでは、未編集の場合にのみバックアップして削除します。
 
-glm アダプターは、`<project>/.apothem/providers/glm.toml` に単一のプロバイダーファイルを書き込み、それ以外は何も書き込みません。
-このファイルには、Anthropic 互換のベース URL（`https://api.z.ai/api/anthropic`）、OpenAI 互換のベース URL（`https://api.z.ai/api/coding/paas/v4`）、認証トークンのプレースホルダー、そしてモデル対応付けのプレースホルダーが記録されます。
-あなたの Z.ai キーとモデル ID の選択は、オペレーターの所有のままです。Apothem が本物のシークレットを書き込むことは決してなく、バージョンによって変わりやすいモデル ID をピン留めすることもありません。
+## 乗り換え
 
-## 移行パス
+```bash
+apothem install --harness glm --project <path>
+apothem verify --harness glm --project <path>
+```
 
-1. まだ共有プロファイルを作成していない場合は、`apothem profile init` を実行して作成します。
-   glm のファイルはプロファイルから何も取り込みませんが、インストールと更新の実行のたびにプロファイルは読み込まれます。
-2. `apothem install --harness glm --project <path>` を実行して、`glm.toml` プロバイダーファイルを書き込みます。
-3. 最新の [Z.ai ドキュメント](https://docs.z.ai/devpack/tool/claude)を参照して、あなたの Z.ai キーと、使いたいモデル ID を記入します。
-4. `apothem verify --harness glm --project <path>` を実行して、設定が配置されたことを確認します。
-5. 以降の変更はすべて `.apothem/providers/glm.toml` を編集して行います。Apothem が既存のプロバイダーファイルを書き換えることは決してありません。`apothem update --harness glm --project <path>` がそのファイルを再び書き込むのは、ファイルが存在しない場合のみです。
+次に、キーと、Z.ai のドキュメントに記載されたモデル名を入力してください。以降の変更はファイル上で行います。このファイルはプロファイルから何も取り込みません。
 
-## 次に読む
-
-- [GLM アダプターリファレンス](/docs/harnesses/glm)
-- [比較の概要](/docs/comparison)
+すべてのファイル、制限、既知の問題は [GLM のページ](/docs/harnesses/glm)にあります。

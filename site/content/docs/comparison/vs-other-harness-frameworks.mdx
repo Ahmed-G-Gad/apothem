@@ -1,61 +1,17 @@
 ---
 title: "Apothem vs other harness frameworks"
-description: "How Apothem compares to single-harness config tools, dotfile managers, and manual per-tool configuration as approaches to managing harness setups."
+description: "The four kinds of approach to managing the config of coding tools, what each one does, and where Apothem fits."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-This page frames Apothem against the categories of tooling operators already
-use to manage harness configuration. It names capability
-categories, not specific products — the comparison is structural and applies
-regardless of which tool in each category you reach for.
+There are four ways to manage the config of your coding tools. This page compares the
+kinds; [Comparison](/docs/comparison) compares Apothem with named projects.
 
-## The categories
-
-Operators managing harness config across multiple tools fall into one of
-four approaches:
-
-1. **Manual per-tool configuration.** You edit each harness's native config
-   file by hand — one file per tool, no shared source.
-2. **Single-harness configuration tools.** A tool dedicated to one assistant
-   platform that manages that platform's config well but does not reach the
-   other tools you use.
-3. **General-purpose dotfile managers.** A tool that version-controls and
-   syncs config files across machines but treats each file as opaque text.
-4. **Multi-harness configuration managers.** A tool that holds one shared
-   profile and renders each harness's native format from it. Apothem is in
-   this category.
-
-## Capability comparison
-
-| Capability | Manual per-tool | Single-harness tool | Dotfile manager | Apothem |
-| ---------- | --------------- | ------------------- | --------------- | ------- |
-| Covers many harnesses | Yes (by effort) | No (one harness) | Yes (file-level) | Yes (seventeen adapters) |
-| Single shared source of truth | No | No | No | Yes |
-| Renders native formats per harness | Manual | Yes (one harness) | No | Yes |
-| Cross-harness drift prevention | Manual | N/A | File sync only | Yes |
-| Format translation (`.mdc`, `.toml`, embedded `.md`) | Manual | Per its harness | No | Yes |
-| Verification command | None | Varies | None | Yes |
-| Adding a new harness | More manual work | Not possible | Track more files | Install one adapter |
-
-## Where each approach fits
-
-**Manual per-tool configuration** fits a single tool with config you rarely
-change. The cost grows with every tool you add and every rule you keep aligned
-across them.
-
-**Single-harness tools** fit operators committed to one platform. They do not
-solve the multi-tool problem — the moment you add a second assistant, you are
-back to keeping two configs aligned.
-
-**Dotfile managers** fit cross-machine sync of arbitrary files. They move bytes
-between machines but do not understand harness formats, so they cannot render
-one profile into seventeen native shapes or verify any of them.
-
-**Apothem** fits operators running multiple harnesses who want one source
-of truth. You write the profile once; Apothem renders, installs, updates, and
-verifies each harness's native config.
-
-## Read next
-
-- [Comparison overview and feature matrix](/docs/comparison)
-- [Harness adapters](/docs/harnesses)
+| | By hand | A tool for one harness | A dotfile manager | Apothem: one profile for many harnesses |
+| --- | --- | --- | --- | --- |
+| Fits when | You use one tool and rarely change it | You are staying with one tool | You move files between machines | You use several tools and want them to agree |
+| Harnesses covered | Any, one file at a time | One | Any, as plain files | Twenty |
+| One source for every harness | No | No | No | Yes |
+| Writes each harness's own format | You do | For its harness | No | Yes |
+| Keeps harnesses in step | You do | No | Copies files, does not translate | `apothem update` |
+| Checks the result | You do | Depends on the tool | Files only, not harness formats | `apothem verify`, `apothem doctor` |
+| Adding a harness | Write its files | Not possible | Track its files | `apothem install --harness <name>` |

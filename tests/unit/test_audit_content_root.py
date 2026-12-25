@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Cohort-wide guard for the audit content-root convention.
 
 The seven inventory-record-resolving scanners and the capability-index

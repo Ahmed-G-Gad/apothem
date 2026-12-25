@@ -1,26 +1,27 @@
-# SPDX-License-Identifier: MIT
-
 """Regression coverage for command-handoff drift.
 
 Slash commands are markdown specifications interpreted by the runtime;
 they have no Python entry point, so these tests verify the contract
 surface rather than an end-to-end invocation. The contract is the
 operating-loop wiring that connects the ``/plan`` planning pipeline to
-the eleven-command audit-fortress sequence:
+the nine-command audit chain:
 
-* every audit-fortress command declares an ``Upstream``/``Downstream``
+* every audit-chain command declares an ``Upstream``/``Downstream``
   pair that, taken together, reconstructs exactly one canonical linear
-  chain entered at ``/code-review`` and terminal at ``/threat-model-audit``;
+  chain entered at ``/code-audit`` and terminal at ``/threat-model-audit``;
 * the canonical arrow-joined sequence string appears verbatim in every
-  audit-fortress command file (a single drift in one file fails here);
+  audit-chain command file (a single drift in one file fails here);
 * each ``/plan`` stage's terminal handoff recommends the correct
   successor command, including the conditional architecture-bearing
-  route through ``/plan-design``;
+  route through ``/plan-design``, the ``/plan-verify`` readiness and
+  conformance checks around ``/plan-execute``, ``/plan-doc``, and the
+  ``/plan-verify`` closing check last;
+* every ``/plan`` stage file embeds the verbatim canonical plan sequence;
 * ``/plan-audit`` is documented as the orthogonal pre-execute closure,
-  never modelled as the fortress chain's downstream.
+  never modelled as the audit chain's downstream.
 
 These assertions are the regression guard for the operating loop: any
-edit that reorders the chain, drops ``/code-review`` as the entry, or
+edit that reorders the chain, drops ``/code-audit`` as the entry, or
 mis-wires a planning handoff breaks one of them.
 """
 
@@ -33,15 +34,33 @@ import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 COMMANDS_DIR = PROJECT_ROOT / "src" / "apothem" / "commands"
-# The seven planning stages are first-class top-level commands (plan-<stage>.md),
+# The planning stages are first-class top-level commands (plan-<stage>.md),
 # each independently invocable — the /plan decomposition.
 
-# The canonical audit-fortress linear sequence, entry to terminal.
+# The verbatim canonical /plan sequence every plan stage file embeds.
+PLAN_SEQUENCE_STRING = (
+    "`/plan-spec → /plan-generate → /plan-review → /plan-design (CONDITIONAL)"
+    " → /plan-verify (readiness) → /plan-execute → /plan-verify (conformance)"
+    " → /plan-doc → /plan-verify (closing)`"
+)
+PLAN_SEQUENCE_FILES: tuple[str, ...] = (
+    "plan",
+    "plan-spec",
+    "plan-generate",
+    "plan-review",
+    "plan-design",
+    "plan-verify",
+    "plan-execute",
+    "plan-doc",
+    "plan-amend",
+    "plan-status",
+    "plan-audit",
+)
+
+# The audit chain's linear sequence, entry to terminal.
 FORTRESS_CHAIN: tuple[str, ...] = (
-    "code-review",
     "code-audit",
     "security-audit",
-    "perf-audit",
     "architecture-review",
     "ux-review",
     "a11y-audit",
@@ -200,11 +219,25 @@ def test_fortress_upstream_downstream_chain(position: int, command: str) -> None
         )
 
 
-def test_code_review_is_fortress_entry() -> None:
-    """The chain is entered at /code-review, never elsewhere."""
-    assert FORTRESS_CHAIN[0] == "code-review"
-    text = _read("code-review")
+def test_code_audit_is_fortress_entry() -> None:
+    """The chain is entered at /code-audit, never elsewhere."""
+    assert FORTRESS_CHAIN[0] == "code-audit"
+    text = _read("code-audit")
     assert "entry point" in text.lower()
+
+
+def test_terminal_audit_hands_off_to_the_release_gate() -> None:
+    """The chain's last audit recommends the release check."""
+    block = _next_step_block(_read(FORTRESS_CHAIN[-1]))
+    assert "/release check" in block
+
+
+def test_audit_dispatches_exactly_the_chain() -> None:
+    """/audit's Drives bindings name every chain command and nothing else."""
+    text = _read("audit")
+    drives = _segment(text, "**Drives →**")
+    named = set(re.findall(r"`commands/([a-z0-9-]+)\.md`", drives))
+    assert named == set(FORTRESS_CHAIN)
 
 
 @pytest.mark.parametrize(
@@ -212,11 +245,16 @@ def test_code_review_is_fortress_entry() -> None:
     [
         ("plan-spec", ("/plan-generate",)),
         ("plan-generate", ("/plan-review",)),
-        # Conditional handoff: architecture-bearing → design, else execute.
-        ("plan-review", ("/plan-design", "/plan-execute")),
-        ("plan-design", ("/plan-execute",)),
-        ("plan-execute", ("/code-review",)),
-        ("plan-audit", ("/plan-execute",)),
+        # Conditional handoff: architecture-bearing → design, else the
+        # readiness check; execution follows a READY verdict.
+        ("plan-review", ("/plan-design", "/plan-verify")),
+        ("plan-design", ("/plan-verify", "/plan-execute")),
+        ("plan-verify", ("/plan-execute", "/plan-doc")),
+        ("plan-execute", ("/plan-verify", "/plan-doc", "/code-audit")),
+        ("plan-doc", ("/plan-verify --mode closing", "/elevate")),
+        # /plan-audit hands the clean suite to the readiness check, and
+        # execution follows a READY verdict.
+        ("plan-audit", ("/plan-verify --mode readiness", "/plan-execute")),
         # /plan-amend re-derives the affected artifacts, then re-audits.
         ("plan-amend", ("/plan-review",)),
     ],
@@ -239,8 +277,9 @@ def test_plan_review_records_design_skip_logic() -> None:
     assert "/plan-design" in block, (
         "plan-review must offer the architecture-bearing /plan-design route"
     )
-    assert "/plan-execute" in block, (
-        "plan-review must offer the direct /plan-execute route"
+    assert "/plan-verify" in block, (
+        "plan-review must route a non-architecture-bearing suite to the "
+        "/plan-verify readiness check"
     )
     assert "architecture-bearing" in block.lower(), (
         "plan-review next-step block must record the architecture-bearing "
@@ -261,3 +300,28 @@ def test_plan_audit_is_orthogonal_not_fortress_downstream() -> None:
         "not the fortress chain's downstream" in text
         or "not modeled as the fortress" in text
     )
+
+
+@pytest.mark.parametrize("command", PLAN_SEQUENCE_FILES)
+def test_plan_command_embeds_canonical_plan_sequence(command: str) -> None:
+    """Every /plan stage file carries the verbatim arrow-joined sequence."""
+    assert PLAN_SEQUENCE_STRING in _read(command), (
+        f"{command}.md does not embed the canonical plan sequence "
+        f"{PLAN_SEQUENCE_STRING!r} — sequence drift"
+    )
+
+
+def test_plan_execute_reads_the_readiness_verdict() -> None:
+    """/plan-execute refuses a failing /plan-verify readiness verdict."""
+    text = _read("plan-execute")
+    gate = text[text.index("## Sequence Gate") :]
+    gate = gate[: gate.index("\n## ", 1)]
+    assert "_outputs/verify/readiness.md" in gate
+    assert "_outputs/verify/verdict.md" not in gate
+    assert "Blocked: run /plan-verify first" in gate
+
+
+def test_plan_audit_routes_through_readiness_before_execute() -> None:
+    """/plan-audit names the readiness check before /plan-execute."""
+    block = _next_step_block(_read("plan-audit"))
+    assert block.index("/plan-verify --mode readiness") < block.index("/plan-execute")

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Why this module exists — the shapes every provenance stage speaks in.
 
 Three dataclasses carry a plan file's provenance from the body scan to the

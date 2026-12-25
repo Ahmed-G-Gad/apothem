@@ -1,23 +1,23 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # OpenCode Standard Convention Pin
 
 ## Snapshot
 
-- Snapshot date: 2026-11-28
+- Snapshot date: 2026-12-22
+- Snapshot note (2026-12-22 re-read): the `opencode-ai` npm `latest` tag is still 1.19.6 (2026-11-17); npm `@opencode/cli` `latest` is 2.6.6 (2026-12-20). The installer moved: `opencode.ai/install` now serves the OpenCode 2 script (see the installer entry under Vendor Sources), so the second switch signal in the OpenCode 2 section has appeared. The first has not: the migrate-v1 page says the V1 config format remains supported and gives no removal date. The install keeps the OpenCode 1 shapes, which both lines still read. Compared v2.4.2 with v2.6.6: `ConfigDiscovery.names` is still `opencode.json` and `opencode.jsonc` (`packages/core/src/config/discovery.ts:13`), every document's `instructions` list is still joined, the `{env:NAME}` handling, the inherited MCP environment and the agent schema are unchanged, and the OpenCode 1 shapes are still translated in memory. New in the OpenCode 2 line, none of it needing an adapter change: an instruction file over 512 KiB is skipped (Apothem's five always-on files total about 34 KB); from v2.4.3 a `name` in agent frontmatter sets the agent ID (Apothem writes none); a `.opencode` folder inside `~/.config/opencode` loads (v2.4.5, PR #68342; Apothem uses `.apothem` there); project skills and agents are looked up in every folder up to the filesystem root (skills and agents pages); the MCP `protocol` key defaults to `auto` and remote servers are pooled (v2.5.0, PR #68977); MCP servers can add skills named `<server>:<skill>` (v2.6.0, PR #69563); the default `subagent_depth` is 2 instead of 1 (v2.6.0, PR #70264); and Windows managed configuration is read from `HKLM\SOFTWARE\Policies\opencode`. An agent file that uses any of `permissions`, `request`, `system` or `disabled` is read wholly in the OpenCode 2 format and its OpenCode 1 fields are ignored, so a helper file must never mix the two. Release notes were searched by keyword, and no OpenCode binary was run. Previous 2026-11-28.
 - Snapshot note (2026-11-28 re-read): every page this pin cites was re-read on 2026-11-28, and the newest tags of both lines were compared with the ones the claims rest on. The `opencode.ai/docs/` pages now describe OpenCode 2; the OpenCode 1 pages moved under `opencode.ai/v1/docs/`, `opencode.ai/v2/docs/<page>` redirects to `opencode.ai/docs/<page>`, and `opencode.ai/docs/rules/` and `opencode.ai/v1/docs/rules/` both redirect to the shared Instructions page <https://opencode.ai/docs/instructions/>. One claim changed: OpenCode 2 reads `~/.claude/CLAUDE.md` again from v2.3.1 (2026-11-17) when no global `AGENTS.md` exists, and `CLAUDE.md` in a folder with no `AGENTS.md` (v2.4.2 `packages/core/src/config/plugin/instruction.ts:41-45` and `:82-90`, `packages/core/src/instruction-discovery.ts:44-45` and `:128-135`; `OPENCODE_DISABLE_CLAUDE_CODE` or `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` turns it off, `packages/cli/src/server-process.ts:135-140`; CHANGELOG v2.3.1, PRs #64474 and #64533; v2.2.7 and v2.3.0 hold no fallback). Every other claim held. v1.19.6 (2026-11-17, the `opencode-ai` npm `latest` tag on 2026-11-28) leaves every v1.19.5 file this pin cites unchanged (`config.ts`, `parse.ts`, `variable.ts`, `mcp/index.ts`, `session/instruction.ts`, `global.ts`, `fs-util.ts`, `v2-compat.ts`, `v1/config/config.ts`, `agent.ts`, `permission/index.ts` and the root `package.json`). In v2.4.2 (2026-11-26, npm `@opencode/cli` `latest`): `ConfigDiscovery.names` is still `opencode.json` and `opencode.jsonc` (`config/discovery.ts:13`); every document's `instructions` list is still joined (`config/plugin/instruction.ts:161`); `parseInfo` still skips a malformed document (`config.ts:144-150`) and one that fails final validation (`:173`); `normalize.ts:62` still rejects a top level that is not an object and `:247` still decodes `instructions` as a list of strings; `variable.ts` still escapes `{env:NAME}` values only when the raw text fails to parse and still puts in empty text for an unreadable `{file:path}`; `v1/config/migrate.ts` still turns `bash` into `shell` and `enabled` into `disabled`; and the MCP client, `stdio.ts` (unchanged since v2.2.6) and the spawner's `env()` still lay `environment` over OpenCode's own environment. `opencode.ai/install` still redirects to the `v1` branch installer, which still refuses a version of 2 or later, and the migrate-v1 page announces no removal date for the translation of the OpenCode 1 shapes. Previous 2026-11-09.
 - Snapshot note (`opencode.jsonc`): the v1.19.5, v2.2.5 and v2.2.6 source were read on 2026-11-09, with the global configuration fold checked back to v1.0.0 (see the 2026-11-09 source bullet under Vendor Sources). OpenCode 1 lets an `instructions` list in `opencode.jsonc` replace the one in the `opencode.json` the install writes, and OpenCode 2 joins the two, so install, update and verify print a note for such a file. A `config.json`, `opencode.json` or `opencode.jsonc` in that folder that OpenCode 1 cannot parse, whose top level is not an object, whose `instructions` is not a list of strings, whose `{file:path}` names a file it cannot read, or that it cannot read for a reason it does not skip, stops it with an error before it loads any configuration, so each such file gets a note too. OpenCode 2 reads no `config.json`, skips a file it cannot parse or whose top level is not an object, escapes `{env:NAME}` values the text would not parse with, puts in empty text for a `{file:path}` it cannot read, ignores an `instructions` value that is not a list and drops the items of a list that are not strings; each note says which applies. Previous 2026-11-03.
 - Snapshot note (OpenCode 2): the OpenCode 2 docs and the v1.19.5 and v2.2.5 source were read on 2026-11-03 (see OpenCode 2 below). The install now writes only `deny` helper rules, writes each MCP `${NAME}` as `{env:NAME}` except a pass-through environment entry (see the MCP pass-through note), installs into `$XDG_CONFIG_HOME/opencode` when that names an absolute folder, warns when `OPENCODE_CONFIG_DIR` names another folder, and finds an MCP server an operator converted to OpenCode 2's `mcp.servers` shape. Previous 2026-10-14.
 - Snapshot note (MCP pass-through): the v1.19.5 and v2.2.6 source were read on 2026-11-11 for how each line starts a local MCP server. The install leaves out an environment entry that passes a variable on under its own name (`FOO: ${FOO}`), because both lines start the server with OpenCode's own environment and lay `environment` over it (v1.19.5 `packages/opencode/src/mcp/index.ts:340-357`; v2.2.6 `packages/core/src/mcp/stdio.ts:101-113` and `packages/util/src/cross-spawn-spawner.ts:168-177`). v2.2.7 (2026-11-10), compared on 2026-11-11, leaves `stdio.ts`, `packages/core/src/config/variable.ts`, the spawner's `env()` and the `environment` that `packages/core/src/mcp/client.ts` passes unchanged. v2.4.2 and v1.19.6, compared on 2026-11-28, leave this behavior unchanged too (see the 2026-11-28 note).
-- Snapshot note (CLAUDE.md fallback): the rules page and the OpenCode 2 Instructions page were read on 2026-11-03, with the instruction loaders in the v1.19.5 and v2.2.5 source. OpenCode 1 loads `~/.claude/CLAUDE.md` only when no `<config dir>/AGENTS.md` exists; the config dir is `OPENCODE_CONFIG_DIR` when set, else `$XDG_CONFIG_HOME/opencode`, so `~/.config/opencode` by default. `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` or `OPENCODE_DISABLE_CLAUDE_CODE=1` turns that read off. OpenCode 2, first published as a GitHub Release with v2.2.0 on 2026-10-27 (npm `@opencode/cli` has carried 2.x since 2.0.0 on 2026-09-11), reads the same `~/.config/opencode/` configuration but discovers only `AGENTS.md` files, with no `CLAUDE.md` fallback (changed 2026-11-28: from v2.3.1 OpenCode 2 has the same fallback, see the 2026-11-28 note). The installer at `opencode.ai/install` and the `opencode-ai` npm package still install OpenCode 1. Previous 2026-10-14.
+- Snapshot note (CLAUDE.md fallback): the rules page and the OpenCode 2 Instructions page were read on 2026-11-03, with the instruction loaders in the v1.19.5 and v2.2.5 source. OpenCode 1 loads `~/.claude/CLAUDE.md` only when no `<config dir>/AGENTS.md` exists; the config dir is `OPENCODE_CONFIG_DIR` when set, else `$XDG_CONFIG_HOME/opencode`, so `~/.config/opencode` by default. `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` or `OPENCODE_DISABLE_CLAUDE_CODE=1` turns that read off. OpenCode 2, first published as a GitHub Release with v2.2.0 on 2026-10-27 (npm `@opencode/cli` has carried 2.x since 2.0.0 on 2026-09-11), reads the same `~/.config/opencode/` configuration but discovers only `AGENTS.md` files, with no `CLAUDE.md` fallback (changed 2026-11-28: from v2.3.1 OpenCode 2 has the same fallback, see the 2026-11-28 note). The `opencode-ai` npm package still installs OpenCode 1 (re-checked 2026-12-22); the installer at `opencode.ai/install` did too on 2026-11-03 and now installs OpenCode 2 (see the 2026-12-22 note). Previous 2026-10-14.
 - Snapshot note: refreshed against `opencode.ai/docs` (config, rules, skills, agents, commands, MCP servers, tools), and the `instructions` path semantics re-observed at opencode-ai 1.19.0 (see Vendor Sources). `opencode.json` sources (global `~/.config/opencode/opencode.json` plus project), Markdown agents and commands in plural `agents/` and `commands/` directories, `skills/<name>/SKILL.md`, the `instructions` key, plugins in `.opencode/plugins/` or `~/.config/opencode/plugins/`, and the `webfetch` / `websearch` tools are confirmed. Previous 2026-06-25.
 - Adapter source: `src/apothem/harnesses/opencode/`
 - Evidence level: vendor-doc pinned for `opencode.json` and its
   `instructions` / `agent` / `command` / `mcp` / `plugin` keys; skills are a
   documented native surface; plugins are vendor-native and operator-owned; the
   native config is rendered directly (no Jinja template). OpenCode also loads
-  `~/.claude/skills/` and `~/.agents/skills/`, so the Claude Code and Codex
-  skill installs reach it, and OpenCode 1 and OpenCode 2 from v2.3.1 load
+  `~/.claude/skills/` and `~/.agents/skills/`, so the Codex skill install
+  reaches it (since 2026-12-20 the Claude Code install writes no
+  `~/.claude/skills/`: its skills load from the Apothem plugin), and OpenCode 1 and OpenCode 2 from v2.3.1 load
   `~/.claude/CLAUDE.md` when the configuration folder holds no `AGENTS.md`, so
   the Claude Code install's block reaches it too (shared roots in the
   registry). The `opencode.ai/docs/` pages describe OpenCode 2, with the
@@ -27,7 +27,7 @@
   `opencode.ai/v1/docs/` and translated in memory by OpenCode 2. No vendor-native UI
   claim is made here. Rolling docs carry no version or SHA — no-immutable-source
   exception on every source row.
-- Official references (re-read 2026-11-28; `/docs/` is OpenCode 2, `/v1/docs/` is OpenCode 1):
+- Official references (re-read 2026-11-28, and the Instructions, skills, agents and migrate-v1 pages again on 2026-12-22; `/docs/` is OpenCode 2, `/v1/docs/` is OpenCode 1):
   - <https://opencode.ai/docs/config/> and <https://opencode.ai/v1/docs/config/>
   - <https://opencode.ai/docs/instructions/> (`/docs/rules/`, `/v1/docs/rules/` and `/v2/docs/instructions/` redirect here)
   - <https://opencode.ai/docs/agents/> and <https://opencode.ai/v1/docs/agents/>
@@ -40,8 +40,8 @@
 ## Web-Fetch / Browser-Retrieval Surface
 
 - Capability: `web_fetch` = **partial**. The backing dimension for
-  `rules/source-accessibility.md` step 1 ("retrieve through the host's browser /
-  fetch capability").
+  `rules/authoritative-referencing-access.md §2` step 1 ("a fetch or browser
+  capability").
 - Vendor-confirmed PARTIAL: OpenCode 1 ships an unconditional built-in
   `webfetch` tool (fetch + read web pages), but its `websearch` tool (Exa or
   Parallel) is available only with the OpenCode or OpenCode Go provider, or when
@@ -57,14 +57,24 @@
   docs; retrieved 2026-11-28. The `/docs/` pages now describe OpenCode 2 and no
   longer name `OPENCODE_ENABLE_EXA`.
 
+## Browser and Computer Use
+
+- Capability: `computer_use` = browser **built-in**, desktop **via-mcp**.
+  The backing dimension for `rules/tool-use-discipline.md` §4 (the most
+  direct tool first; desktop control only where nothing else reaches).
+- Browser, built-in in the desktop app: the `browser` Code Mode namespace controls the browser the OpenCode desktop app attaches (tabs, navigation, snapshots, clicks, form input, screenshots).
+- Desktop, via MCP: no desktop-control tool is documented beyond the browser; an MCP server in the `mcp` block can add one.
+- Evidence: <https://opencode.ai/docs/tools/> (living docs, no-immutable-source exception), read 2026-12-22.
+
 ## Vendor Sources
 
-Retrieved 2026-10-03 unless marked; every page below was re-read on 2026-11-28.
+Retrieved 2026-10-03 unless marked; every page below was re-read on 2026-11-28,
+and the ones marked 2026-12-22 again on that date.
 
 - <https://opencode.ai/v1/docs/config/> (OpenCode 1: global `~/.config/opencode/opencode.json`, `OPENCODE_CONFIG`, project files, `.opencode` folders, `OPENCODE_CONFIG_DIR`; plural `agents/`, `commands/`, `plugins/`, `skills/` folders with singular names still accepted; the `instructions`, `agent`, `command`, `mcp`, `plugin` and `permission` keys; `{env:NAME}` and `{file:path}`; re-read 2026-11-28) and <https://opencode.ai/docs/config/> (OpenCode 2: `~/.config/opencode/opencode.json(c)`, the plural `agents`, `commands`, `plugins` and `permissions` keys, `mcp.servers`, `{env:NAME}` and `{file:path}`; re-read 2026-11-28)
 - <https://opencode.ai/docs/instructions/> (`/docs/rules/` and `/v1/docs/rules/` redirect here on 2026-11-28; `AGENTS.md` and `instructions`; the `~/.claude/CLAUDE.md` fallback when no `~/.config/opencode/AGENTS.md` exists, and the `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` and `OPENCODE_DISABLE_CLAUDE_CODE` opt-outs, retrieved 2026-11-03, re-read 2026-11-28)
-- <https://opencode.ai/v2/docs/instructions/> (retrieved 2026-11-03, when it said OpenCode 2 discovers only `AGENTS.md` files, with no `CLAUDE.md` fallback. Changed 2026-11-28: it redirects to <https://opencode.ai/docs/instructions/>, which documents the `CLAUDE.md` fallback and the two opt-outs for OpenCode 2 as well, and says the `instructions` entries of every configuration document are combined; the v2.3.1 source matches, see the 2026-11-28 snapshot note)
-- Installer script, read 2026-11-03 and again 2026-11-28 (unchanged: still the `v1` branch, still refusing 2.x and pointing to `opencode.ai/v2/install` for OpenCode 2; the `opencode-ai` npm `latest` tag is 1.19.6): `opencode.ai/install` redirects to `raw.githubusercontent.com/anomalyco/opencode/refs/heads/v1/install`, the `install` file on the `v1` branch of `anomalyco/opencode`. With no version given, it installs the version that the `opencode-ai` npm package's `latest` tag names when that is a 1.x release, else the newest v1 release on GitHub, and it refuses a requested version of 2 or later.
+- <https://opencode.ai/docs/instructions/> for OpenCode 2 (`/v2/docs/instructions/` redirects here; retrieved 2026-11-03 at that address, when it said OpenCode 2 discovers only `AGENTS.md` files, with no `CLAUDE.md` fallback. Changed 2026-11-28, re-read 2026-12-22: the page documents the `CLAUDE.md` fallback and the two opt-outs for OpenCode 2 as well, and says the `instructions` entries of every configuration document are combined; the v2.3.1 source matches, see the 2026-11-28 snapshot note)
+- Installer script, read 2026-12-22: `opencode.ai/install` redirects to `raw.githubusercontent.com/anomalyco/opencode/refs/heads/dev/install`, the `install` file on the `dev` branch of `anomalyco/opencode`, byte for byte the script `opencode.ai/v2/install` serves. With no version given it installs OpenCode 2 (npm `@opencode/cli`, 2.6.6 on that date); a requested 1.x version (`--version 1.19.6`) still installs OpenCode 1, as does npm `opencode-ai`. The move came between 2026-11-28, when the address still led to the `v1` branch script that refused 2.x, and 2026-12-18, when <https://github.com/anomalyco/opencode/pull/73146> (which repaired `--version 1.x`) said the new installer was live there; the exact day is not known.
 - Source read, 2026-11-03: in v1.19.5, `packages/opencode/src/session/instruction.ts` takes the first of `<config dir>/AGENTS.md` and `~/.claude/CLAUDE.md` that exists, and `packages/core/src/global.ts` sets the config dir to `OPENCODE_CONFIG_DIR` when set, else `$XDG_CONFIG_HOME/opencode`. In v2.2.5, `packages/core/src/config/plugin/instruction.ts` discovers only `AGENTS.md` files (<https://github.com/anomalyco/opencode/tree/v1.19.5>, <https://github.com/anomalyco/opencode/tree/v2.2.5>).
 - Source read, 2026-11-09 (the `opencode.jsonc` note): in v1.19.5 (commit
   `810c0eba1a7348036f8bdf61e6632d0c36c6876c`, the newest v1 release and the
@@ -378,9 +388,9 @@ Retrieved 2026-10-03 unless marked; every page below was re-read on 2026-11-28.
 
 OpenCode 2 (`anomalyco/opencode` v2.2.0, 2026-10-27, to v2.2.5, 2026-10-30;
 npm `@opencode/cli`) reads the same configuration folder as OpenCode 1
-(v1.19.5; npm `opencode-ai`, which `opencode.ai/install` still installs). What
-each surface the install writes does under each line, read on 2026-11-03 from
-the OpenCode 2 docs and the v1.19.5 and v2.2.5 source (the `opencode.jsonc`
+(v1.19.5; npm `opencode-ai`). `opencode.ai/install` installs OpenCode 2 unless a
+1.x version is requested. What each surface the install writes does under each
+line, read on 2026-11-03 from the OpenCode 2 docs and the v1.19.5 and v2.2.5 source (the `opencode.jsonc`
 row on 2026-11-09, from the v1.19.5, v2.2.5 and v2.2.6 source; v2.2.6 was
 published 2026-11-06):
 
@@ -398,21 +408,33 @@ published 2026-11-06):
 
 Decision, 2026-11-03 (the operator's choice): the install writes the OpenCode
 1 shapes for both lines. OpenCode 1 reads them natively, and OpenCode 2
-translates them in memory. Apothem moves to version-aware output, writing
-OpenCode 2's own shapes where OpenCode 2 runs, when either of two signals
-appears: OpenCode 2 announces a removal date for its translation of the
+translates them in memory. The decision named two signals for a move to
+version-aware output, which would write OpenCode 2's own shapes where
+OpenCode 2 runs: OpenCode 2 announces a removal date for its translation of the
 OpenCode 1 shapes, or `opencode.ai/install` or the `opencode-ai` npm package
 moves to OpenCode 2.
 
-Re-checked 2026-11-28: neither signal has appeared (the migrate-v1 page gives no
-removal date, and `opencode.ai/install` and `opencode-ai` 1.19.6 still serve
-OpenCode 1). Re-check by 2027-02-26, when this snapshot passes the 90-day
-limit, for those two signals: a removal date for the translation of the helper `permission`
-map and the bare `mcp.<name>` entries (OpenCode 2's live schema already marks
-them deprecated), and the default installer or `opencode-ai` serving
-OpenCode 2.
+Re-checked 2026-12-22: the second signal has appeared, through the installer.
+`opencode.ai/install` installs OpenCode 2, while `opencode-ai` 1.19.6 still
+serves OpenCode 1. The first has not: the migrate-v1 page says "The V1 config
+format remains supported" and gives no removal date. The install keeps writing
+the OpenCode 1 shapes for both lines, because both still read them and the two
+lines share one configuration folder. This departs from the 2026-11-03 rule,
+which called for the move at either signal. Re-check by 2027-03-22, when
+this snapshot passes the 90-day limit, for a removal date for the translation of the helper
+`permission` map and the bare `mcp.<name>` entries (OpenCode 2's live schema
+already marks them deprecated), and for `opencode-ai` moving to OpenCode 2.
 
-- <https://opencode.ai/v2/docs/migrate-v1/>, now redirecting to <https://opencode.ai/docs/migrate-v1/> (shared configuration locations; supported V1 shapes are normalized in memory without rewriting the file; OpenCode 1 agent frontmatter deprecated but still translated; no removal date; retrieved 2026-11-03, re-read 2026-11-28)
+The OpenCode 2 shapes a move would write (migrate-v1 page and the v2.6.6
+source): an ordered `permissions` list of `{action, resource, effect}` entries,
+with `bash` named `shell`, `task` named `subagent`, and `write` and `patch`
+named `edit`; and `mcp.servers.<name>`, with `enabled` replaced by its inverse
+`disabled`. `instructions`, skill files and Markdown command files stay as they
+are (the `command` config map becomes `commands`, and `subtask` becomes
+`subagent`).
+
+- <https://opencode.ai/docs/migrate-v1/> (`/v2/docs/migrate-v1/` redirects here; shared configuration locations; supported V1 shapes are normalized in memory without rewriting the file; OpenCode 1 agent frontmatter deprecated but still translated; no removal date; retrieved 2026-11-03, re-read 2026-12-22)
+- <https://github.com/anomalyco/opencode/tree/v2.6.6> (compared with v2.4.2 on 2026-12-22; see the 2026-12-22 snapshot note)
 - <https://github.com/anomalyco/opencode/tree/v2.4.2> and <https://github.com/anomalyco/opencode/tree/v1.19.6> (compared with v2.2.7 and v1.19.5 on 2026-11-28; see the 2026-11-28 snapshot note)
 - <https://github.com/anomalyco/opencode/tree/v2.2.5> (the instruction, agent, command and skill loaders, `packages/core/src/v1/config/migrate.ts`, `packages/core/src/config/variable.ts`, `packages/schema/src/agent.ts`; read 2026-11-03)
 - <https://github.com/anomalyco/opencode/tree/v2.2.6> (`packages/core/src/mcp/stdio.ts`, `packages/core/src/mcp/client.ts`, `packages/util/src/cross-spawn-spawner.ts`, `packages/core/src/config/variable.ts`, `packages/core/src/plugin/provider/sap-ai-core.ts`; read 2026-11-11)
@@ -423,23 +445,14 @@ OpenCode 2.
 
 - None. No capability cell for this harness is discovery-pending.
 
-## Recommended Postfix Rendering
-
-- Status: supported as plain text.
-- Mechanism: Apothem emits the literal ` (Recommended)` suffix in the option label. OpenCode adapter output preserves that suffix when prompt text is materialized.
-- Boundary: this pin does not claim a harness-native recommended-option widget. It only pins the text-rendered convention used by `rules/interactive-questions.md`.
-
 ## Long Context and Compaction
 
-- Status: profile-managed.
-- Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed, and restoring via the Blind Bootstrap sequence.
-- Boundary: this pin does not claim vendor-native autocompaction or a long-context size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
+- Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
+- Vendor compaction: automatic while `compaction.auto` is on (the default), keeping `buffer` (default 15% of the window, at least 16k) free. Evidence: <https://opencode.ai/docs/compaction.md>, read 2026-12-25.
 
 ## Large-Codebase Practice Projection
 
-- Layered context: declared in `capabilities.yml` under `layered_context_surface`; no vendor-native hierarchy is claimed beyond the adapter's documented file/template surface.
-- LSP symbol navigation: `tracked-gap` until a vendor-ratified plugin or tool surface is pinned.
-- Hook learning capture: routed through the `persistent-conventions-vigilance` artifact-evolution cycle; pass-class hooks stay silent and recurring findings become rule, skill, hook, or documentation updates.
+- Layered context, LSP navigation and hook learning: the [shared state](../README.md#what-every-pin-shares).
 
 ## Plugin-alone Persistence
 
@@ -462,4 +475,4 @@ the full `apothem install --harness opencode` engine run.
 
 Platform limit: OpenCode's `plugin` surface is operator-owned and Apothem
 distributes no OpenCode plugin package, so a plugin-alone story does not exist —
-the engine install is the sole persistence path.
+the CLI install is the sole persistence path.

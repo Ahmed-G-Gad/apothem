@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Direction and Themes
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file sets the visual direction. Page scope uses the whole file. Component scope takes its direction from the host project's own tokens and skips sections 5 to 7. App scope uses a direction cut to its palette, type faces, radius, and surfaces ([surface classes](surface-classes.md), section "App scope"). It covers what a theme holds and what it excludes, how candidate directions are proposed and picked, when a custom direction is allowed, optional composition comps, and how a real brand's values are captured. The skill ships no preset themes. A direction comes from the project's `DESIGN.md` when one exists, from a real brand, or from the candidates proposed here. Rule ids come from the [rule catalog](rule-catalog.md). This file's catch-all is `dir-00`.
@@ -171,7 +169,7 @@ When the host can generate images, comps MAY be made once the decision summary i
 - End the prompt with one negative clause that names the category's usual look.
 - Change exactly one compositional variable between comps (weight placement, symmetry, type-led against picture-led). Keep the system fixed.
 - Show them side by side with one line on how they differ, and wait. Nothing is built past an unapproved comp. A headless or fast run makes no comps.
-- If neither is right, ask which came closer and regenerate once. After two rounds, build without a comp and say so.
+- If neither is right, ask which came closer and regenerate. After the `ui.direction_rounds` setting's number of rounds (default 2), build without a comp and say so.
 - Comps are throwaway: never shipped, never committed. Borrow layout from a comp, never rule compliance.
 
 ### Medium inventory
@@ -208,7 +206,7 @@ When the prompt names a real brand, its colors come from fetched sources. A colo
 6. Point to the official logo source. Never redraw it, and never load it from an unrelated site.
 7. Save a spec: source URL, values with usage counts, fonts, logo pointer, and a line stating every value came from fetched sources. Keep it in the brand spec cache that `SKILL.md`, section "Output Surface", names, which stays out of version control.
 
-Derive the direction from the spec. The primary anchors the accent, clamped by the palette rules in [color and surfaces](color-and-surfaces.md). Refresh the cached spec on request or after 90 days. A locked `DESIGN.md` outranks it. When the host has no fetch tool, or the user declines the fetch or the tool ("Safe fetching"), ask once for hex values and font names, or continue with no brand claims.
+Derive the direction from the spec. The primary anchors the accent, clamped by the palette rules in [color and surfaces](color-and-surfaces.md). Refresh the cached spec on request, or once it is more days old than the `audit.freshness_days` setting (default 90). A locked `DESIGN.md` outranks it. When the host has no fetch tool, or the user declines the fetch or the tool ("Safe fetching"), ask once for hex values and font names, or continue with no brand claims.
 
 ### Safe fetching
 

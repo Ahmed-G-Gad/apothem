@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
-Audit naming and cross-references across the rules and skills folders: kebab-case file names, SPDX headers, and dead links, with a PASS or FINDING verdict per item.
+Audit naming and cross-references across the rules and skills folders: kebab-case file names, frontmatter, and dead links, with a PASS or FINDING verdict per item.

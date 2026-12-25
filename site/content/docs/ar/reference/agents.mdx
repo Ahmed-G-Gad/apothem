@@ -1,49 +1,44 @@
 ---
-title: "المساعِدون"
-description: "عوامل مساعِدة دائمة للبحث والتدقيق والجودة والتنسيق، مع عقود البيانات الأمامية وبروتوكولات لعزل النشر."
+title: "المساعِدون المفوَّضون"
+description: "المساعِدون المفوَّضون الذين يشحنهم Apothem، والأدوات التي يجوز لكلٍّ منهم استعمالها، وما يفرضه كل مساعد برمجي حين يثبِّتهم."
 machineTranslated: true
-sourceHash: "1909aa56048b3cf9"
+sourceHash: "10019a8a3f800383"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يعيش المساعِدون الدائمون ملفاتٍ مسطّحةً تحت دليل المساعِدين المرجعي، بلاحقة
-<bdi>`<name>.md`</bdi>. المسار المرجعي هو:
+المساعِد المفوَّض (وكيل فرعي) يؤدّي نوعًا واحدًا من المهام، مثل التدقيق أو إعادة الهيكلة،
+بتعليماته وقائمة أدواته الخاصة. المساعدات البرمجية التي تشغِّل المساعِدين المفوَّضين من
+تلقاء نفسها تختار أحدهم بحسب وصفه؛ ويمكنك أيضًا أن تطلب واحدًا باسمه.
 
-```text
-src/apothem/agents/
-```
+## كل مساعِد مفوَّض
 
-كل مساعِد دور محدّد التركيز، مثل البحث أو التدقيق أو الجودة أو إعادة الهيكلة أو
-بناء الهياكل الأولية، له قيوده الخاصة على الأدوات ومُوجِّه النظام الخاص به.
+{/* apothem:generated-reference:start */}
 
-يُسمّي وصف كل مساعِد الطلبات التي تُرسَل إليه، بعد عبارة
-<bdi>"Use proactively for"</bdi>. ويقرأ <bdi>Claude Code</bdi> تلك الصياغة ويُسلِّم الطلب
-المطابق إلى المساعِد من تلقاء نفسه. والأمر أو المهارة التي تغطي المجال نفسه، مثل
-<bdi>`dependency-audit`</bdi> أو <bdi>`security-audit`</bdi>، تُسلِّم ذلك الجزء من العمل
-إلى المساعِد بوصفه خطوتها الافتراضية، حتى في مستودع صغير. وتسليم مهمة واحدة إلى
-مساعِد واحد ليس فريق عوامل: فتشغيل عدة عوامل معًا بوصفها فريقًا يبقى مُعطَّلًا حتى
-تضبط <bdi>`enforcement.agent_teams`</bdi> في ملفك التعريفي.
+| Name | Description | Source |
+| --- | --- | --- |
+| `citation-auditor` | Read-only citation audit: checks each reference exists, matches its record, and says what the text cites it for. Use proactively for 'check my references', 'are these DOIs real', 'verify my .bib'. New sources: research-scout; one claim: fact-checker. | [`src/apothem/agents/citation-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/citation-auditor.md) |
+| `convention-auditor` | Read-only audit of named repo files: naming, cross-refs, frontmatter, orphans, registry gaps; PASS/FINDING per item. Use proactively for 'audit naming', 'check cross-references', 'find dead links'. Whole tree or fixes: ecosystem-audit. | [`src/apothem/agents/convention-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/convention-auditor.md) |
+| `dependency-auditor` | Read-only dependency risk audit: flags vulnerable, unpinned, duplicate and stale packages with lockfile evidence. Use proactively for "audit our dependencies", "dependency risk before release". One CVE: vuln-triage; signing: supply-chain-audit. | [`src/apothem/agents/dependency-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/dependency-auditor.md) |
+| `design-critic` | Read-only UI critique of code, screenshots or a page; ranks fixes by user impact. Use proactively for 'review this screen before we ship', 'what is wrong with this UI'. Not for writing UI. Floor audit: ui-design; WCAG: a11y-audit; CLI: ux-review. | [`src/apothem/agents/design-critic.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/design-critic.md) |
+| `fact-checker` | Read-only adversarial claim check: splits text into atomic claims, seeks 2+ independent sources, tries to refute each, gives cited verdicts. Use proactively for "fact-check this claim", "verify this stat/citation". Reports: research. | [`src/apothem/agents/fact-checker.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/fact-checker.md) |
+| `mcp-builder` | Scaffolds an MCP server from a tool/resource contract: typed tools, minimal surface, list-tools smoke test, SDK by stack. Use proactively for 'build an MCP server for &lt;API&gt;' or 'wrap these tools in MCP'. Not for explaining MCP or tuning/securing one. | [`src/apothem/agents/mcp-builder.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/mcp-builder.md) |
+| `memory-auditor` | Read-only audit of MEMORY.md and its topic files: checks each claim (counts, paths, scopes, dates) against disk, PASS/FAIL with evidence. Use proactively for 'audit MEMORY.md', 'is my memory file stale'. Artifact correctness: convention-auditor. | [`src/apothem/agents/memory-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/memory-auditor.md) |
+| `prompt-evaluator` | Read-only scoring of existing model outputs against an explicit rubric: PASS/FAIL per criterion with evidence, pass rates, regressions. Use proactively for 'score these outputs against my rubric'. Building an eval: eval-harness; campaign: eval. | [`src/apothem/agents/prompt-evaluator.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/prompt-evaluator.md) |
+| `quality-gate` | Read-only gate runner: runs the host's build, type-check, test, lint and security checks, or tests alone with root-cause triage; PASS/FAIL with evidence; never fixes. Use for 'run all checks', 'run the tests'. | [`src/apothem/agents/quality-gate.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/quality-gate.md) |
+| `refactor-surgeon` | Behavior-preserving refactor of one named target: extracts its contract, re-derives clean-room, runs existing tests. Use proactively for 'refactor X without changing behavior', 'extract duplicated code into a helper'. Interactive: refactor-extract. | [`src/apothem/agents/refactor-surgeon.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/refactor-surgeon.md) |
+| `research-scout` | Read-only source discovery: facets a question, searches in parallel, ranks by authority, recency; finds DOIs, libraries. Use proactively for 'find the authoritative sources on X', 'find the RFC'. Report: research; claims: fact-checker. | [`src/apothem/agents/research-scout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/research-scout.md) |
+| `security-scanner` | Read-only sweep for committed secrets, injection, unsafe eval/deserialization, CI config risk. Use proactively for "scan for secrets" or "check for injection". Audit: security-audit; deps: dependency-auditor; CVEs: vuln-triage; leaks: secret-rotation | [`src/apothem/agents/security-scanner.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/security-scanner.md) |
 
-يعرض الجدول وقائمة المسارات أدناه أربعة من المساعِدين. ويسرد الجرد المُولَّد في
-نهاية هذه الصفحة تعريف كل مساعِد.
+{/* apothem:generated-reference:end */}
 
-| المساعِد | الملف | النمط | سياسة النموذج |
-|-------|------|---------|--------------|
-| <bdi>Codebase Explorer</bdi> | انظر مسار البيان أدناه | بحث | يختاره المضيف |
-| <bdi>Convention Auditor</bdi> | انظر مسار البيان أدناه | تدقيق | يختاره المضيف |
-| <bdi>Quality Gate</bdi> | انظر مسار البيان أدناه | جودة | يختاره المضيف |
-| <bdi>Memory Auditor</bdi> | انظر مسار البيان أدناه | تدقيق | يختاره المضيف |
+عشرة مساعِدين مفوَّضين للقراءة فقط. يستطيع `mcp-builder` و`refactor-surgeon` تغيير الملفات.
 
-مسارات البيان المرجعية:
+تسلّم أوامر ومهارات مثل `dependency-audit` و`security-audit` جزءًا من
+عملها إلى المساعِد المفوَّض المطابق افتراضيًا. وفي العمل الصغير جدًا، أو حيث لا تستطيع الأداة
+تشغيل مساعِد مفوَّض، تنجزه بنفسها وتذكر ذلك في التقرير. أما تشغيل عدّة
+وكلاء بوصفهم فريقًا فأمر منفصل، ومتوقّف حتى تضبط `enforcement.agent_teams` في
+ملفك التعريفي.
 
-```text
-src/apothem/agents/codebase-explorer.md
-src/apothem/agents/convention-auditor.md
-src/apothem/agents/quality-gate.md
-src/apothem/agents/memory-auditor.md
-```
-
-## عقد البيانات الأمامية
+## الترويسة (frontmatter)
 
 ```yaml
 ---
@@ -57,104 +52,52 @@ maxTurns: <integer>
 ---
 ```
 
-الحقل <bdi>`tools`</bdi> اختياري. والمساعِد الذي يحذفه يرث كل أداة تملكها الجلسة، بما فيها
-أدوات <bdi>MCP</bdi> الموصولة، ويحمل <bdi>`disallowedTools`</bdi> قيده. وكل المساعِدين
-الأربعة عشر المشحونين يُدرِجون <bdi>`tools`</bdi>.
+المساعِد المفوَّض الذي يُغفِل `tools` يرث كل أداة لدى الجلسة، ومنها أدوات MCP
+المتصلة، ما عدا ما يرفضه `disallowedTools`. والمساعِدون المفوَّضون الاثنا عشر المشحونون كلهم
+يسردون `tools`، فلا يصل أيّ منهم إلى أداة MCP حتى
+[تمنحه واحدة](/docs/reference/mcp#give-a-helper-access-to-mcp-servers).
+يغطّي [مخطط الملفات](/docs/reference/artifact-schema#helper) كل مفتاح.
 
-## خوادم <bdi>MCP</bdi> الموصولة
+`maxTurns` هو حدّ الأدوار الخاص بالمساعِد المفوَّض. لتغييره حيث يذكر الجدول أدناه حدًّا للأدوار، اضبط
+`agents.max_turns` وشغِّل `apothem update --harness <name>`:
 
-المساعِد الذي يُدرِج <bdi>`tools`</bdi> لا يستطيع استدعاء إلا ما يُدرِجه. ولا يقبل
-<bdi>Claude Code</bdi> أداة <bdi>MCP</bdi> في تلك القائمة إلا عندما يُسمّي المُدخَل الخادم،
-كما في <bdi>`mcp__<server>__*`</bdi>؛ أمّا <bdi>`mcp__*`</bdi> المجرّد فمُوثَّق بوصفه مُدخَلًا
-في <bdi>`disallowedTools`</bdi> ولا مكان آخر. وأسماء الخوادم ملك الشخص الذي يوصلها، لذا لا
-يستطيع مساعِد مشحون تسميتها.
-
-يبحث <bdi>`citation-auditor`</bdi> و<bdi>`research-scout`</bdi> عن المصادر العلمية. ويُشحَن
-كلٌّ منهما مع <bdi>`tools: Read, Glob, Grep, WebSearch, WebFetch`</bdi> ويحظر الأدوات التي
-تكتب الملفات، أو تُشغِّل الأوامر، أو تبدأ مساعِدين آخرين، أو تنشر: <bdi>`Write`</bdi>،
-و<bdi>`Edit`</bdi>، و<bdi>`MultiEdit`</bdi>، و<bdi>`NotebookEdit`</bdi>، و<bdi>`Bash`</bdi>،
-و<bdi>`PowerShell`</bdi>، و<bdi>`Monitor`</bdi>، و<bdi>`Agent`</bdi>، و<bdi>`Artifact`</bdi>،
-وأدوات قائمة المهام. ومن دون إعداد في الملف التعريفي، لا يصل أيٌّ منهما إلى أداة
-<bdi>MCP</bdi>، ويبحث كلاهما عن المصادر عبر البحث على الويب وجلب الويب.
-
-لمنح أحدهما فهرسًا علميًا موصولًا، سمِّ الخادم في المفتاح <bdi>`agent_mcp_servers`</bdi>
-في الملف التعريفي، الذي يربط اسم عامل بأسماء خوادم. عندئذٍ يُلحِق تثبيت المحرّك لـ
-<bdi>Claude Code</bdi> (<bdi>`apothem install`</bdi>) مُدخَلًا واحدًا
-<bdi>`mcp__<server>__*`</bdi> لكل خادم مُسمّى بسطر <bdi>`tools`</bdi> لذلك العامل، ولا يُغيِّر
-أي عامل آخر. ويفعل تثبيت <bdi>Gemini CLI</bdi> الشيء نفسه بمُدخَل واحد
-<bdi>`mcp_<server>_*`</bdi> لكل خادم في قائمة سماح <bdi>`tools`</bdi> للعامل، لاسم خادم من
-حروف وأرقام و<bdi>`-`</bdi>. وعلى كليهما، يبقى الخادم الذي تُسمّيه <bdi>`disallowedTools`</bdi>
-الخاصة بالعامل محظورًا. والمُدخَل يقبل كل أداة من أدوات ذلك الخادم، بما فيها أي أداة
-تكتب، لذا لا تُسمِّ إلا خادمًا تثق به لعمليات البحث: فتعليمات المساعِدين تقصرهم على
-استدعاءات البحث، والاستعلام، والقراءة، والتحقّق، والحلّ، لكن إطار العمل لا يفرض إلا
-الأسماء التي يُدرِجها سطر <bdi>`tools`</bdi>. والاسم لعامل غير موجود، أو لعامل بلا سطر
-<bdi>`tools`</bdi> صريح، يُبلَّغ عنه ويُتخطّى.
-
-تتجاهل أُطُر العمل غير <bdi>Claude Code</bdi> و<bdi>Gemini CLI</bdi> المفتاح. وتُجمَّع شجرة
-إضافة <bdi>Claude Code</bdi> من دون ملف تعريفي وتحتفظ بالقائمة العادية، لذا يُعرِّف مستخدم
-الإضافة عاملًا على مستوى المستخدم تحت <bdi>`~/.claude/agents/`</bdi> بدلًا من ذلك. وصيغة
-الملف التعريفي، وقواعد أسماء الخوادم، وذلك الحلّ البديل موجودة في
-[منح مساعِد الوصول إلى خوادم <bdi>MCP</bdi>](/docs/reference/mcp#give-a-helper-access-to-mcp-servers).
-
-## التحويل لكل إطار عمل
-
-المساعِد الذي لا تتضمّن منحةُ <bdi>`tools`</bdi> الخاصة به، بعد <bdi>`disallowedTools`</bdi>،
-أي أداة لتحرير الملفات (<bdi>`Write`</bdi>، أو <bdi>`Edit`</bdi>، أو <bdi>`MultiEdit`</bdi>، أو
-<bdi>`NotebookEdit`</bdi>) هو مساعِد للقراءة فقط. والمساعِد الذي لا يملك منحة
-<bdi>`tools`</bdi> يكون للقراءة فقط عندما تحظر <bdi>`disallowedTools`</bdi> على الأقل
-<bdi>`Write`</bdi> و<bdi>`Edit`</bdi>. وكل إطار عمل يحوّل المساعِدين إمّا أن يفرض هذا القيد
-أصليًا، أو يذكره في تعليمات المساعِد، أو يُسقِط وسم «للقراءة فقط»:
-
-| إطار العمل | قيد الأدوات | قيد الأدوار | النموذج والجهد |
-| --- | --- | --- | --- |
-| <bdi>Claude Code</bdi> | <bdi>`tools`</bdi> / <bdi>`disallowedTools`</bdi> كما كُتبت، إضافة إلى أي مُدخَلات <bdi>`mcp__<server>__*`</bdi> يُضيفها المفتاح <bdi>`agent_mcp_servers`</bdi> في الملف التعريفي إلى سطر <bdi>`tools`</bdi> مُدرَج؛ ومن دون <bdi>`tools`</bdi> تُورَث كل أداة، بما فيها <bdi>MCP</bdi> | <bdi>`maxTurns`</bdi> | موروث (غير مضبوط) |
-| <bdi>Codex</bdi> | لا يُصدَر شيء؛ تذكره تعليمات المساعِد، ويحكم صندوقُ الحماية للجلسة الأم عملياتِ الكتابة | غير متاح | موروث (غير مضبوط) |
-| <bdi>Gemini CLI</bdi> | قائمة سماح <bdi>`tools`</bdi> بأسماء أدوات <bdi>Gemini</bdi>، إضافة إلى أي مُدخَلات <bdi>`mcp_<server>_*`</bdi> يُضيفها المفتاح <bdi>`agent_mcp_servers`</bdi> في الملف التعريفي إلى قائمة صريحة مُدرَجة؛ ومن دون <bdi>`tools`</bdi>، قائمة السماح التي تقتضيها حالات الحظر إضافة إلى <bdi>`mcp_*`</bdi> | <bdi>`max_turns`</bdi> | موروث (غير مضبوط) |
-| <bdi>Qwen Code</bdi> | <bdi>`tools`</bdi> / <bdi>`disallowedTools`</bdi> بأسماء أدوات <bdi>Qwen</bdi>؛ ومن دون <bdi>`tools`</bdi> لا تُصدَر قائمة، فتُورَث أدوات <bdi>MCP</bdi> وتنطبق حالات الحظر | بلا مقابل | <bdi>`model: inherit`</bdi> |
-| <bdi>OpenCode</bdi> | <bdi>`permission`</bdi> مع <bdi>`deny`</bdi> واحد لكل أداة محظورة ومن دون <bdi>`allow`</bdi>، فتسري الإعدادات الافتراضية في <bdi>OpenCode</bdi> (ومنها سؤاله قبل قراءة ملفات <bdi>`.env`</bdi>) وقواعدك الخاصة؛ وأدوات <bdi>MCP</bdi> غير مُقيَّدة | بلا مقابل | موروث (غير مضبوط) |
-| <bdi>Antigravity</bdi> | لا يُصدَر شيء؛ ويُسقِط الوصف عبارة «للقراءة فقط» | غير متاح | موروث (غير مضبوط) |
-| <bdi>CodeBuddy</bdi> | <bdi>`tools`</bdi> / <bdi>`disallowedTools`</bdi> بوصفها سلاسل مفصولة بفواصل، مقصورة على أسماء الأدوات التي يُوثِّقها <bdi>CodeBuddy</bdi>؛ ولا مُدخَل <bdi>MCP</bdi> | <bdi>`maxTurns`</bdi> | موروث (غير مضبوط) |
-| <bdi>Trae</bdi> | <bdi>`tools`</bdi> / <bdi>`disallowedTools`</bdi> بوصفها سلاسل مفصولة بفواصل، مقصورة على أسماء الأدوات التي يُوثِّقها <bdi>Trae</bdi>؛ ولا مُدخَل <bdi>MCP</bdi> | غير متاح | موروث (غير مضبوط) |
-| <bdi>GitHub Copilot</bdi> | قائمة سماح <bdi>`tools`</bdi> من الأسماء البديلة لـ <bdi>Copilot</bdi> (<bdi>`read`</bdi>، و<bdi>`search`</bdi>، و<bdi>`edit`</bdi>، و<bdi>`execute`</bdi>، و<bdi>`web`</bdi>، و<bdi>`agent`</bdi>، و<bdi>`todo`</bdi>) مع دمج حالات الحظر فيها، لأن <bdi>Copilot</bdi> لا يملك مفتاح حظر؛ ويُستبعَد الاسم البديل الذي يشمل أداة محظورة؛ ولا مُدخَل <bdi>MCP</bdi> | غير متاح | موروث (غير مضبوط) |
-| <bdi>Cursor</bdi> | لا قائمة أدوات (لا يملك <bdi>Cursor</bdi> قائمة)؛ <bdi>`readonly: true`</bdi> للمساعِدين الخمسة المخصّصين للقراءة فقط من دون <bdi>`Bash`</bdi>، ويُسقِط المساعِدون الآخرون المخصّصون للقراءة فقط وسم «للقراءة فقط» | غير متاح | موروث (غير مضبوط) |
-| <bdi>Kimi Code</bdi> | <bdi>`tools`</bdi> / <bdi>`disallowedTools`</bdi> بوصفها قوائم بأسماء أدوات <bdi>Kimi Code</bdi> (يصبح <bdi>`WebFetch`</bdi> هو <bdi>`FetchURL`</bdi>، ويصبح <bdi>`TodoWrite`</bdi> هو <bdi>`TodoList`</bdi>؛ وتُستبعَد الأسماء التي لا أداة لها في <bdi>Kimi Code</bdi>)؛ ولا مُدخَل <bdi>MCP</bdi> | غير متاح | موروث (غير مضبوط) |
-| <bdi>Kiro</bdi> | قائمة سماح <bdi>`tools`</bdi> من فئات أدوات <bdi>Kiro</bdi> (<bdi>`read`</bdi>، و<bdi>`write`</bdi>، و<bdi>`shell`</bdi>، و<bdi>`web`</bdi>، و<bdi>`subagent`</bdi>) مع دمج حالات الحظر فيها، لأن القائمة هي القيد الوحيد المكتوب؛ وتُستبعَد الفئة التي تشمل أداة محظورة؛ ولا مُدخَل <bdi>MCP</bdi> | غير متاح | موروث (غير مضبوط) |
-| <bdi>Windsurf</bdi> | قائمة سماح <bdi>`allowed-tools`</bdi> بأسماء أدوات <bdi>Devin</bdi> (<bdi>`read`</bdi>، و<bdi>`edit`</bdi>، و<bdi>`grep`</bdi>، و<bdi>`glob`</bdi>، و<bdi>`exec`</bdi>، و<bdi>`write`</bdi>) مع دمج حالات الحظر فيها، لأن <bdi>Devin</bdi> لا يملك مفتاح حظر؛ ولا يُثبَّت المساعِدون الثلاثة الذين يحتاجون إلى أدوات الويب؛ ولا مُدخَل <bdi>MCP</bdi> | غير متاح | نموذج العامل الفرعي الافتراضي لدى <bdi>Devin</bdi> (غير مضبوط) |
-
-تتلقّى <bdi>Hermes</bdi> و<bdi>Open-Claw</bdi> ملفات المساعِدين بوصفها مادة دعم، لا بوصفها
-مساعِدين أصليين.
-
-## التنسيق
-
-يعيش نشر المساعِدين، وبروتوكول الإطلاق المتوازي، وفرض عقد الإرجاع، وانضباط
-العزل في قاعدة التنسيق. وتعيش شجرة التوزيع لكل عامل في قاعدة أنماط التنسيق،
-<bdi>§Decision Tree</bdi>. المسارات المرجعية:
-
-```text
-src/apothem/rules/agent-orchestration.md
-src/apothem/rules/agent-orchestration-patterns.md
+```bash
+apothem profile set agents.max_turns.quality-gate 30
 ```
 
-## جرد العوامل المُولَّد
+والمساعِد المفوَّض الذي لا تذكره يحتفظ برقمه. ولا يقرأ التثبيتُ بالإضافة وحدها هذا الإعداد.
 
-{/* apothem:generated-reference:start */}
+## ما يفرضه كل مساعد برمجي
 
-| Name | Description | Source |
+يكون المساعِد المفوَّض للقراءة فقط حين لا تبقى بعد `disallowedTools` أي أداة لتعديل الملفات (`Write`, `Edit`, `MultiEdit`,
+`NotebookEdit`). ودون قائمة `tools`، يجعله رفض
+`Write` و`Edit` للقراءة فقط. ما زال المساعِد المفوَّض المخصَّص للقراءة فقط الذي لديه `Bash`
+يستطيع تغيير الملفات عبر الصدفة؛ لا يمنع ذلك إلا تعليماته.
+
+| المساعد البرمجي | حدّ الأدوات | حدّ الأدوار |
 | --- | --- | --- |
-| `README` | Persistent agent definitions — the reusable sub-agent specifications the harness materializes whenever the orchestrator deploys a research, audit, or quality team. Each agent is a … | [`src/apothem/agents/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/README.md) |
-| `citation-auditor` | Read-only citation audit: checks each reference exists, matches its record, and says what the text cites it for. Use proactively for 'check my references', 'are these DOIs real', 'verify my .bib'. New sources: research-scout; one claim: fact-checker. | [`src/apothem/agents/citation-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/citation-auditor.md) |
-| `codebase-explorer` | Read-only code search: finds every use of a pattern, traces call/import dependencies, maps conventions, cites path:line. Use proactively for 'find every caller of X', 'where is Y used', 'what depends on Z'. Verdicts: code-audit, architecture-review. | [`src/apothem/agents/codebase-explorer.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/codebase-explorer.md) |
-| `convention-auditor` | Read-only audit of named repo files: naming, cross-refs, SPDX headers, frontmatter, orphans, registry gaps; PASS/FINDING per item. Use proactively for 'audit naming', 'check cross-references', 'find dead links'. Whole tree or fixes: ecosystem-audit. | [`src/apothem/agents/convention-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/convention-auditor.md) |
-| `dependency-auditor` | Read-only dependency risk audit: flags vulnerable, unpinned, duplicate and stale packages with lockfile evidence. Use proactively for "audit our dependencies", "dependency risk before release". One CVE: vuln-triage; signing: supply-chain-audit. | [`src/apothem/agents/dependency-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/dependency-auditor.md) |
-| `design-critic` | Read-only UI critique of code, screenshots or a page; ranks fixes by user impact. Use proactively for 'review this screen before we ship', 'what is wrong with this UI'. Not for writing UI. Floor audit: ui-design; WCAG: a11y-audit; CLI: ux-review. | [`src/apothem/agents/design-critic.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/design-critic.md) |
-| `fact-checker` | Read-only adversarial claim check: splits text into atomic claims, seeks 2+ independent sources, tries to refute each, gives cited verdicts. Use proactively for "fact-check this claim", "verify this stat/citation". Research: multi-source-research. | [`src/apothem/agents/fact-checker.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/fact-checker.md) |
-| `mcp-builder` | Scaffolds an MCP server from a tool/resource contract: typed tools, minimal surface, list-tools smoke test, SDK by stack. Use proactively for 'build an MCP server for &lt;API&gt;' or 'wrap these tools in MCP'. Not for explaining MCP or tuning/securing one. | [`src/apothem/agents/mcp-builder.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/mcp-builder.md) |
-| `memory-auditor` | Read-only audit of MEMORY.md and its topic files: checks each claim (counts, paths, scopes, dates) against disk, PASS/FAIL with evidence. Use proactively for 'audit MEMORY.md', 'is my memory file stale'. Artifact correctness: convention-auditor. | [`src/apothem/agents/memory-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/memory-auditor.md) |
-| `prompt-evaluator` | Read-only scoring of existing model outputs against an explicit rubric: PASS/FAIL per criterion with evidence, pass rates, regressions. Use proactively for 'score these outputs against my rubric'. Building an eval: eval-harness; campaign: eval. | [`src/apothem/agents/prompt-evaluator.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/prompt-evaluator.md) |
-| `quality-gate` | Read-only gate runner: runs the host's build, type-check, test, lint and security commands in order; PASS/FAIL per gate with evidence; never fixes. Use proactively for 'gate this branch', 'run all checks before I push'. Tests only: test-runner. | [`src/apothem/agents/quality-gate.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/quality-gate.md) |
-| `refactor-surgeon` | Behavior-preserving refactor of one named target: extracts its contract, re-derives clean-room, runs existing tests. Use proactively for 'refactor X without changing behavior', 'extract duplicated code into a helper'. Interactive: refactor-extract. | [`src/apothem/agents/refactor-surgeon.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/refactor-surgeon.md) |
-| `research-scout` | Read-only source discovery: facets a question, searches in parallel, ranks by authority, recency; finds DOIs, libraries. Use proactively for 'find the authoritative sources on X', 'find the RFC'. Report: multi-source-research; claims: fact-checker. | [`src/apothem/agents/research-scout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/research-scout.md) |
-| `security-scanner` | Read-only sweep for committed secrets, injection, unsafe eval/deserialization, CI config risk. Use proactively for "scan for secrets" or "check for injection". Audit: security-audit; deps: dependency-auditor; CVEs: vuln-triage; leaks: secret-rotation | [`src/apothem/agents/security-scanner.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/security-scanner.md) |
-| `test-runner` | Read-only test runner: finds the test command, runs it, triages failures by root cause (file:line, assertion); never fixes. Use proactively for 'run the tests', 'triage the failures'. Writing tests: test-authoring. Lint/types/security: quality-gate. | [`src/apothem/agents/test-runner.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/test-runner.md) |
+| <bdi>Claude Code</bdi> | `tools` و`disallowedTools` كما كُتبا، إضافة إلى خوادم MCP التي تمنحها | `maxTurns` |
+| <bdi>Gemini CLI</bdi> | قائمة سماح `tools` بأسماء Gemini، إضافة إلى خوادم MCP التي تمنحها. دون `tools`: القائمة التي يقتضيها الرفض، إضافة إلى `mcp_*` | `max_turns` |
+| <bdi>Qwen Code</bdi> | `tools` و`disallowedTools` بأسماء Qwen. دون `tools`، لا قائمة، فتُورَث أدوات MCP | لا يوجد |
+| <bdi>OpenCode</bdi> | `deny` واحد لكل أداة مرفوضة ولا `allow`، فتنطبق افتراضيات OpenCode (مثل السؤال قبل قراءة ملفات `.env`) وقواعدك. أدوات MCP غير مقيَّدة | لا يوجد |
+| <bdi>CodeBuddy</bdi> | `tools` و`disallowedTools`، بالأسماء التي يوثّقها CodeBuddy فقط | `maxTurns` |
+| <bdi>Trae</bdi> | `tools` و`disallowedTools`، بالأسماء التي يوثّقها Trae فقط | لا يوجد |
+| <bdi>GitHub Copilot</bdi> | قائمة سماح `tools` من أسماء Copilot البديلة (`read`, `search`, `edit`, `execute`, `web`, `agent`, `todo`). يُترَك الاسم البديل الذي يغطّي أداة مرفوضة | لا يوجد |
+| <bdi>Kimi Code</bdi> | `tools` و`disallowedTools` بأسماء <bdi>Kimi Code</bdi> (`FetchURL` لأداة `WebFetch`، و`TodoList` لأداة `TodoWrite`). تُترَك الأدوات التي ليست فيه | لا يوجد |
+| <bdi>Kiro</bdi> | قائمة سماح `tools` من فئات Kiro (`read`, `write`, `shell`, `web`, `subagent`). تُترَك الفئة التي تغطّي أداة مرفوضة | لا يوجد |
+| <bdi>Windsurf</bdi> | قائمة سماح `allowed-tools` بأسماء Devin (`read`, `edit`, `grep`, `glob`, `exec`, `write`). المساعِدون المفوَّضون الثلاثة الذين يحتاجون إلى أدوات الويب لا يُثبَّتون | لا يوجد |
+| <bdi>Grok Build</bdi> | `readonly: true` على المساعِدين المفوَّضين الخمسة المخصَّصين للقراءة فقط دون `Bash`. لا قائمة أدوات؛ والباقون المخصَّصون للقراءة فقط يفقدون وسم «read-only» | لا يوجد |
+| <bdi>Codex</bdi> | لا يوجد. تعليمات المساعِد المفوَّض تذكر الحدّ، والبيئة المعزولة للجلسة الأم تحكم الكتابة | لا يوجد |
+| <bdi>Antigravity</bdi> | لا يوجد. يسقط «read-only» من الوصف | لا يوجد |
 
-{/* apothem:generated-reference:end */}
+حيث لا يذكر الجدول أدوات MCP، لا يكتب التثبيت مُدخَلة MCP. لا يضبط أي تثبيت
+نموذجًا ولا مستوى جهد: يحصل <bdi>Qwen Code</bdi> على `model: inherit`، ويستعمل <bdi>Windsurf</bdi> نموذج
+الوكيل الفرعي الافتراضي في <bdi>Devin</bdi>، والبقية تتبع الجلسة. يتلقّى <bdi>Hermes</bdi> و<bdi>Open-Claw</bdi>
+ملفات المساعِدين المفوَّضين مادةً مرجعية، لا مساعِدين مفوَّضين أصليين.
+
+## تشغيل المساعِدين المفوَّضين بالتوازي
+
+يحدّد [`agent-orchestration.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/agent-orchestration.md)
+متى تستعمل المساعِدين المفوَّضين، وما يعيده كلٌّ منهم، وكيف يبقى العمل المتوازي منفصلًا.
+وفي [`agent-orchestration-patterns.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/agent-orchestration-patterns.md)
+شجرة القرار.

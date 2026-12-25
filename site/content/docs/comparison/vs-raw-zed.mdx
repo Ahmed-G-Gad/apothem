@@ -1,45 +1,40 @@
 ---
 title: "Apothem vs raw Zed config"
-description: "Hand-maintaining Zed's flat .rules instruction file versus rendering it from Apothem's shared profile."
+description: "What you write by hand for Zed's project instructions and skills, what Apothem writes for you, and how to move over."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Zed reads agent instructions from a single flat `.rules` file at the project
-root (alongside the `AGENTS.md` / `CLAUDE.md` family). Apothem's zed adapter
-renders that file from the shared profile. This page contrasts hand-maintaining
-that config against managing it with Apothem.
+Zed reads one project instruction file, and `.rules` is first in its list
+([instructions](https://zed.dev/docs/ai/instructions)).
 
-## Effort comparison
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Instructions | `.rules`, or another file on the list | One marked block in `.rules`. Your text outside the block stays |
+| Skills and commands | A folder each in `~/.agents/skills/` | Written to `~/.agents/skills/`, one copy for every project and every tool that reads it |
+| Helpers and hooks | Set up in Zed | Not installed |
 
-| Task | Raw hand-config | Apothem-managed |
-| ---- | --------------- | --------------- |
-| Author instructions | Hand-write the `.rules` file | Rendered from the shared corpus |
-| Preserve a prior `.rules` | Remember to copy it aside yourself | The adapter backs up the existing file before replace |
-| Keep rules aligned with other harnesses | Manual, per tool | Automatic on `apothem update` |
-| Share reusable skills and commands | Hand-copy each skill folder into `~/.agents/skills/` and keep the copies current | Written to `~/.agents/skills/` by the adapter, one copy for every project, and refreshed on `apothem update` |
-| Verify the config is correct | Manual inspection | `apothem verify --harness zed --project <path>` |
+Updating, checking and removing work the same way for every tool: see
+[By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says
+when writing the files yourself is enough.
 
-## What Apothem manages
+## What stays yours
 
-The zed adapter renders the shared rules into the flat project-root `.rules`
-file. Zed has no PreToolUse hook, so guardrail intent lives in the rule prose
-rather than a tool-call interception point. The global `~/.config/zed/AGENTS.md`
-instruction file and the `.zed/settings.json` MCP context-server block are
-operator-owned and left untouched. Every change to the shared rules re-renders
-the file on the next `apothem update`.
+- `~/.config/zed/AGENTS.md`, and `.zed/settings.json` with your MCP servers.
 
-## Migration path
+## Move over
 
-1. Run `apothem profile init` to create the shared profile if you have not yet.
-2. Move the instructions from your existing `.rules` (and any project-specific
-   `AGENTS.md` content you want shared) into the shared corpus.
-3. Run `apothem install --harness zed --project <path>` to render the `.rules`
-   file. Your prior `.rules` is backed up first.
-4. Run `apothem verify --harness zed --project <path>` to confirm the config
-   landed.
-5. Use `apothem update --harness zed --project <path>` for every later change.
+Put each rule that every tool should follow under `rules:` in
+[your profile](/docs/how-to/editing-the-profile), and leave the rest where it is. Then:
 
-## Read next
+```bash
+apothem install --harness zed --project <path>
+apothem verify --harness zed --project <path>
+```
 
-- [Zed adapter reference](/docs/harnesses/zed)
-- [Comparison overview](/docs/comparison)
+Run `apothem update --harness zed --project <path>` after you change the profile or
+update Apothem.
+
+A new `.rules` hides an `AGENTS.md`, `CLAUDE.md` or other file that Zed read before.
+The install does not change those files, and warns when it hides one. Copy the text
+you need into `.rules`, outside the block.
+
+The [Zed page](/docs/harnesses/zed) has every file, limit and known problem.

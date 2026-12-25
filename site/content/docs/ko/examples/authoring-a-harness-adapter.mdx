@@ -1,39 +1,20 @@
 ---
 title: "하니스 어댑터 작성하기"
-description: "새 Apothem 하니스 어댑터를 처음부터 작성하는 단계별 가이드."
+description: "새 Apothem 하니스 어댑터를 작성하는 단계별 가이드."
 machineTranslated: true
-sourceHash: "58a15cfb0b9fdb68"
+sourceHash: "f2eb4ee968d098df"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-이 가이드는 `HarnessAdapter` 프로토콜을 사용하여 Apothem 하니스 어댑터를
-처음부터 만드는 과정을 안내합니다.
+Apothem이 도구 하나를 더 설정할 수 있게 만듭니다. 어댑터는 별도 패키지가 아니라
+Apothem의 일부입니다. 명령줄은 자체 레지스트리에 있는 어댑터만 불러옵니다. Python
+3.10 이상, 저장소 체크아웃, 도구의 구성 형식에 관한 문서가 필요합니다.
 
-## 사전 요구 사항
+## 1. 어댑터 작성
 
-- Python 3.10+
-- 알려진 구성 형식을 가진 대상 하니스
-- [하니스 어댑터 추상화](/docs/architecture/harness-adapter-abstraction) 이해
-
-## 1단계: 어댑터 패키지 만들기
-
-```bash
-mkdir apothem-myadapter
-cd apothem-myadapter
-```
-
-```toml
-# pyproject.toml
-[project]
-name = "apothem-myadapter"
-version = "X.Y.Z"
-requires-python = ">=3.10"
-```
-
-## 2단계: 어댑터 구현하기
+`Adapter`로 끝나는 이름의 클래스를 정확히 하나 가진
+`src/apothem/harnesses/my_harness/__init__.py`를 만드세요.
 
 ```python
-# src/apothem_myadapter/adapter.py
 from pathlib import Path
 from typing import Any
 
@@ -41,14 +22,7 @@ from apothem.harnesses import HarnessAdapter
 
 
 class MyHarnessAdapter(HarnessAdapter):
-    """Implements the HarnessAdapter protocol for "My Harness".
-
-    First-party adapters in the apothem tree usually delegate to the
-    ``make_user_scope_adapter`` / ``make_project_scope_adapter`` factories in
-    ``apothem.harnesses._shared.wrapper_factories`` and declare their install
-    rules in ``src/apothem/lib/propagation-manifest.yaml``. Implementing the
-    protocol directly, as shown here, is the clearest way to read its surface.
-    """
+    """Writes the profile's rules to My Harness's config file."""
 
     @property
     def name(self) -> str:
@@ -56,17 +30,17 @@ class MyHarnessAdapter(HarnessAdapter):
 
     @property
     def output_path(self) -> Path:
-        # The single native config file this adapter owns on disk.
+        # The one native config file this adapter owns.
         return Path.home() / ".myharness" / "config.md"
 
     def install(self, profile: dict[str, Any]) -> object:
-        # ``profile`` is the loaded shared-profile dict (rules, skills, hooks...).
+        # ``profile`` is the shared profile, already loaded and validated.
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
         self.output_path.write_text(self._render(profile), encoding="utf-8")
         return self.output_path
 
     def update(self, profile: dict[str, Any]) -> object:
-        return self.install(profile)  # idempotent re-materialization
+        return self.install(profile)
 
     def uninstall(self) -> None:
         self.output_path.unlink(missing_ok=True)
@@ -78,28 +52,50 @@ class MyHarnessAdapter(HarnessAdapter):
         return self.output_path.is_file() and self.output_path.stat().st_size > 0
 
     def _render(self, profile: dict[str, Any]) -> str:
-        # Translate the profile into the harness's native format.
         rules = profile.get("rules", [])
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem은 서드파티 어댑터를 자동으로 찾지 않습니다. 먼저 Apothem 체크아웃의 `src/apothem/lib/harness_registry_data.py`에 있는 `HARNESS_REGISTRY` 튜플에 어댑터를 추가하세요. 같은 파일의 `SUPPORTED_HARNESS_COUNT`를 1 늘리세요. 그 전까지 `apothem install --harness my-harness`는 그 식별자를 거부합니다.
+이 코드는
+[프로토콜](/docs/architecture/harness-adapter-abstraction#protocol-definition)
+전체를 보여 주지만, 백업 없이 `config.md`를 덮어쓰고 삭제합니다. 함께 배포되는
+어댑터는 그렇게 하지 않습니다. `apothem.harnesses._shared.wrapper_factories`의
+`make_user_scope_adapter`나 `make_project_scope_adapter`로 클래스를 만들고,
+설치할 항목은 `src/apothem/lib/propagation-manifest.yaml`에 나열합니다. 실제
+어댑터는 `src/apothem/harnesses/zed/` 같은 작은 것을 복사해 시작하세요.
 
-## 3단계: 설치하고 테스트하기
+## 2. 등록
+
+일치해야 하는 모든 파일은
+[개발자 가이드](/docs/developer-guide#add-or-change-a-harness-adapter)에
+나열되어 있습니다. 다음 두 파일이 없으면 `install --harness my-harness`가 동작하지
+않습니다.
+
+- **`src/apothem/lib/harness_registry_data.py`**: `HARNESS_REGISTRY`에 행을
+  추가하고 `SUPPORTED_HARNESS_COUNT`를 1 올리세요.
+- **`src/apothem/lib/harness-presence.yaml`**: `install`이 컴퓨터에서 도구를 찾는
+  방법을 적으세요. 값은 어댑터의 `STANDARD-CONVENTION-PIN.md`에서 복사합니다.
+  `executables`에는 도구의 명령 이름을, `config_homes`에는 도구 자체의 구성 폴더나
+  파일을 적습니다. 도구가 문서화한 명령이 없으면 폴더를 적고 그 사실을 알리는
+  `clarify` 메모를 남기세요. 찾을 도구가 없으면 `gate: not-applicable`로
+  설정합니다.
+
+이 두 파일이 서로 다른 하니스를 나열하거나, 사용한 명령, 경로, 변수가 핀 파일에
+없으면 테스트가 실패합니다.
+
+## 3. 테스트
+
+`tests/unit/test_my_harness_adapter.py`를 작성하세요. pytest가 홈 디렉터리를 임시
+폴더로 옮기므로 컴퓨터에서는 아무것도 바뀌지 않습니다. 그런 다음 체크아웃
+루트에서 실제 설치를 미리 보세요.
 
 ```bash
-apothem install --harness my-harness
-apothem verify --harness my-harness
+python -m pytest tests/unit/test_my_harness_adapter.py
+PYTHONPATH=src python -m apothem install --harness my-harness --dry-run --include-absent
 ```
 
-## 4단계: pyproject.toml 문서에 추가하기
+## 4. 제출
 
-[하니스 페이지 템플릿](/docs/harnesses)을 따라
-`site/content/docs/harnesses/my-harness.mdx`에 하니스를 문서화하세요.
-
-## 5단계: 포함을 위해 제출하기
-
-다음을 포함하여 Apothem 저장소에 풀 리퀘스트를 엽니다:
-- 어댑터 패키지(또는 그에 대한 링크)
-- 문서 페이지
-- `tests/packaging/test_myadapter_install.py`에 있는 검증 테스트
+하니스 페이지 `site/content/docs/harnesses/my-harness.mdx`를 추가하고 풀
+리퀘스트를 여세요. 페이지와 풀 리퀘스트에 필요한 것은
+[어댑터 런북](/docs/runbooks/new-harness-adapter-authoring)에 있습니다.

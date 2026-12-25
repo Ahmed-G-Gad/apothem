@@ -1,73 +1,123 @@
 ---
-title: "安装器环境变量"
-description: "通过环境变量控制脚本安装器（目标位置、来源、工具、配置档案、验证）。"
+title: "安装脚本的环境变量"
+description: "用环境变量控制安装脚本（目标位置、来源、工具、配置档案、验证）。"
 machineTranslated: true
-sourceHash: "f5d1eb6e485611e5"
+sourceHash: "1e1428a21fa03fb1"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-目标：在运行 `install.sh` / `install.ps1` 之前设置环境变量，从而在不编辑脚本的情况下驱动它们。
+在运行 `install.sh` 或 `install.ps1` 前设置这些变量，可以改变它安装什么、安装到哪里，以及如何检查下载内容。[更新](/docs/install/updating#update-an-installer-setup)和[卸载](/docs/install/uninstalling#remove-apothem-itself)脚本读取其中适用于它们的变量。
 
-## 前置条件
+## 设置变量
 
-- 一个 POSIX shell（`bash`）或 PowerShell 5.1+。下面的 PowerShell 示例运行的是 `pwsh`（PowerShell 7+）。在 Windows PowerShell 5.1 下，请改为运行 `powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1`。
-- 这些变量只在安装器开头被读取一次，因此请在同一条命令中设置它们（或者先导出它们），然后运行安装器。
+在 macOS、Linux、WSL2 和 BSD 上，任何 POSIX shell 都可以。把变量写在同一条命令中。在管道命令中，它放在 `sh` 之前，而不是 `curl` 之前：
 
-## 安装器变量
+```bash
+APOTHEM_HARNESS=codex sh install.sh
+curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_HARNESS=codex sh
+```
 
-| 变量 | 控制内容 | 默认值 |
+在 PowerShell 5.1 或更高版本中，先在 `$env:` 上设置。它会一直有效，直到你关闭会话：
+
+```powershell
+$env:APOTHEM_HARNESS = 'codex'
+pwsh -NoProfile -File install.ps1
+```
+
+Windows PowerShell 5.1 没有 `pwsh`：改为运行
+`powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1`。
+
+## 安装脚本变量
+
+| 变量 | 设置什么 | 默认值 |
 | --- | --- | --- |
-| `APOTHEM_HOME` | 源码树的安装目标位置；它必须是只有你能写入的文件夹（见下文），当其他人可以写入它或它所在的文件夹时，安装器会发出警告 | `$HOME/.apothem` |
-| `APOTHEM_REPO` | 要克隆的 Git 远程仓库；以 `-` 开头的值会被拒绝 | `https://github.com/ahmed-g-gad/apothem` |
-| `APOTHEM_REF` | 要检出的 Git ref；未设置时解析最新的已签名 `vMAJOR.MINOR.PATCH` 标签，设置为某个标签值则将其固定，设置为 `main` 则选择会持续变动的分支。`main` 这类非标签 ref 会中止，除非设置 `APOTHEM_ALLOW_UNVERIFIED=1`。 | 未设置（最新的已签名标签） |
-| `APOTHEM_ALLOW_UNVERIFIED` | 设置为 `1` 时，将克隆路径上失败的标签检查从致命中止降级为警告，并允许 `APOTHEM_VERIFY=checksum`；`release` 路径从不降级，也没有任何设置能跳过“已签名标签就是为该发布命名的那个标签”这项检查，但由于它会放行未签名的标签或由其他密钥签名的标签，这项检查只保护带有维护者密钥签名的标签 | `0`（验证，失败即关闭） |
-| `APOTHEM_VERIFY` | `auto` 在 `cosign` 位于 `PATH` 上且 `APOTHEM_HOME` 不是 git 克隆时使用 `release`，否则使用 `signature`；`release` 在以下条件都满足后安装平台归档：标签带有维护者密钥的签名，cosign 确认发布工作流在针对该标签提交的一次运行中签署了 `SHA256SUMS`，并且归档的 SHA-256 与之相符；`signature` 根据固定的维护者密钥检查发布标签的 GPG 签名；`checksum` 仅在 SHA-256 检查之后就安装归档，并且需要 `APOTHEM_ALLOW_UNVERIFIED=1`。校验和模式并不验证发布。SHA256SUMS 与归档来自同一个发布，因此匹配只能说明下载没有损坏；任何能更改该发布文件的人都能同时更改两者。 | `auto` |
-| `APOTHEM_ALLOW_DOWNGRADE` | 设为 `1` 时，允许安装程序或更新脚本把 `APOTHEM_HOME` 换成比其中现有版本更旧的发行版，作用与 `--allow-downgrade`（Windows 上为 `-AllowDowngrade`）相同；参见[换到更旧的发行版](#moving-to-an-older-release) | `0`（拒绝更旧的发行版） |
-| `APOTHEM_RELEASE_BASE` | `release` 和 `checksum` 模式的下载基址 | `<APOTHEM_REPO>/releases/download` |
-| `APOTHEM_SOURCE` | 用于替代克隆的显式本地源码树 | 未设置（克隆） |
-| `APOTHEM_HARNESS` | 要安装的用户作用域工具（`antigravity`、`claude-code`、`codex`、`hermes`、`open-claw`、`opencode`、`qwen-code`）。安装器不会传入 `--project`，因此项目作用域工具会以 `project.required` 失败；之后请使用 `apothem install --harness NAME --project PATH` 安装这类工具。 | `claude-code` |
-| `APOTHEM_PROFILE` | 共享配置档案 YAML 的路径 | `$HOME/.config/apothem/profile.yaml` |
-| `APOTHEM_SKIP_VERIFY` | 设置为 `1` 时跳过安装后的验证步骤 | `0`（运行验证） |
-| `APOTHEM_AUTO_INSTALL_DEPS` | 设置为 `1` 时，自动安装缺失的 `click` / `rich` 前置依赖，不进行提示 | `0`（提示；在非交互式管道中则拒绝） |
-| `APOTHEM_BIN_DIR` | 放置 `apothem` 命令垫片的目录 | `$HOME/.local/bin`（POSIX）；`%LOCALAPPDATA%\Microsoft\WindowsApps`（Windows） |
-| `NO_COLOR` | 设置为任意值时关闭彩色输出（[no-color.org](https://no-color.org/)）；只要输出不是终端（管道、文件、CI 日志），颜色也会关闭 | 未设置（仅在交互式终端上显示颜色） |
+| `APOTHEM_HOME` | 存放 Apothem 源码树的 Apothem 安装文件夹。应当只有你能写入它（见[保持私有](#让-apothem_home-保持私有)）。 | `$HOME/.apothem` |
+| `APOTHEM_REF` | 要安装的发布版本标签，取自[发布页面](https://github.com/ahmed-g-gad/apothem/releases)。固定标签按同样方式检查。`main` 是移动分支，需要 `APOTHEM_ALLOW_UNVERIFIED=1`。 | 未设置（最新的已签名 `vMAJOR.MINOR.PATCH` 标签） |
+| `APOTHEM_VERIFY` | 如何检查发布版本：`auto`、`release`、`signature` 或 `checksum`（见[选择发布版本检查方式](#选择发布版本检查方式)）。 | `auto` |
+| `APOTHEM_ALLOW_UNVERIFIED` | `1` 把标签检查失败降为警告，并允许 `APOTHEM_REF=main` 和 `APOTHEM_VERIFY=checksum`。 | `0` |
+| `APOTHEM_ALLOW_DOWNGRADE` | `1` 允许安装比 `APOTHEM_HOME` 处现有版本更旧的发布版本，与 `--allow-downgrade`（Windows 上为 `-AllowDowngrade`）相同（见[换到较旧的发布版本](#换到较旧的发布版本)）。 | `0` |
+| `APOTHEM_REPO` | 安装来源的 Git 地址：`file`、`git`、`http`、`https` 或 `ssh`，或本地文件夹或 git bundle。相对路径从当前文件夹算起。以 `-` 开头的值会被拒绝。 | `https://github.com/ahmed-g-gad/apothem` |
+| `APOTHEM_RELEASE_BASE` | 下载发布归档的地址。 | `<APOTHEM_REPO>/releases/download` |
+| `APOTHEM_SOURCE` | 代替下载使用的本地源码树（见[从本地源码树安装](#从本地源码树安装)）。 | 未设置 |
+| `APOTHEM_HARNESS` | 要安装的用户作用域工具：`antigravity`、`claude-code`、`cline`、`codex`、`deepseek-harness`、`hermes`、`open-claw`、`opencode` 或 `qwen-code`。其他工具需要项目文件夹，而安装脚本不传入它，所以它们会以 `project.required` 停止：[之后再安装它们](#安装之后)。 | `claude-code` |
+| `APOTHEM_INCLUDE_ABSENT` | `1` 即使在本机找不到该工具，也安装它的文件。 | 未设置（跳过） |
+| `APOTHEM_PROFILE` | 共享配置档案的路径。 | `$HOME/.config/apothem/profile.yaml` |
+| `APOTHEM_SKIP_VERIFY` | `1` 跳过安装后的检查。 | `0` |
+| `APOTHEM_AUTO_INSTALL_DEPS` | `1` 在缺少 `click` 或 `rich` 时不询问，直接用 pip 安装。 | `0`（询问；`curl ... \| sh` 无法询问，因此会停止并打印 pip 命令） |
+| `APOTHEM_BIN_DIR` | `apothem` 命令所在的文件夹。 | `$HOME/.local/bin`；Windows 上为 `%LOCALAPPDATA%\Microsoft\WindowsApps` |
+| `NO_COLOR` | 任何非空值都会[关闭彩色输出](https://no-color.org/)。 | 未设置（仅在交互式终端上显示颜色） |
 
-`APOTHEM_SOURCE` 优先于克隆：当它被设置为一个包含 `src/apothem` 的检出时，安装器直接使用它，绝不触及 `APOTHEM_REPO` / `APOTHEM_REF`，并跳过标签解析和签名验证（没有任何内容被获取，因而无需验证）。
+## 选择发布版本检查方式
 
-`APOTHEM_SOURCE` 和按路径运行某个检出自带的安装器脚本（可从任意文件夹运行），是使用本地源码树仅有的两种方式。管道式一行命令（`curl
-... | sh`、`irm ... | iex`）从不使用本地源码树：它会忽略当前文件夹及其上级文件夹，获取并验证发布。安装器、更新器和卸载器、`apothem` 垫片、npm 启动器、钩子，以及合规闸门的验证器进程，都会把当前文件夹排除在 Python 的模块搜索路径之外。你自己输入的 `python -m apothem` 命令则不会：`-m` 会先从当前文件夹读取模块。
+`APOTHEM_VERIFY` 决定在改动 `APOTHEM_HOME` 处任何内容之前必须通过哪些检查。[信任模型](/docs/install#trust-model)解释这些检查，[故障排查](/docs/install/troubleshooting#the-installer-stops-the-maintainer-public-key-is-not-in-the-local-keyring)说明如何导入前三种方式所需的维护者密钥。
 
-你自己的 `PYTHONPATH` 中的空条目和相对条目，不会被任何启动器（安装器、更新器、卸载器、POSIX 和 Windows 的 `apothem` 垫片，以及 npm 启动器）传给引擎。被保留的条目必须是完整路径：在 Windows 上是诸如 `C:\lib` 的驱动器路径或网络路径，在其他系统上是以 `/` 开头的路径。根相对的 `\lib` 或驱动器相对的 `C:lib` 会被丢弃。sh 脚本会询问它们所运行的 Python 读取哪种形式，而它们写入的 `apothem` 垫片会保持该形式。Windows Python（Git Bash 下通常使用的那种）以 Windows 形式、用 `;` 连接获得引擎路径，并且只保留你 `PYTHONPATH` 中的驱动器路径和网络路径。POSIX Python（包括 Cygwin 和 MSYS2 自带的 `python3`）获得以 `:` 连接的 POSIX 路径，并且只保留以 `/` 开头的条目。安装器中不作用于克隆的 `git` 命令不会读取当前文件夹中的仓库。
+| 值 | 检查内容 | 所需条件 |
+| --- | --- | --- |
+| `auto` | 当 `cosign` 在 `PATH` 上且 `APOTHEM_HOME` 不是 git 克隆时用 `release`，否则用 `signature`。`main` 这样的引用始终使用 `signature`。 | `gpg` |
+| `release` | 标签签名、cosign 对发布工作流为该标签的提交签署了 `SHA256SUMS` 的证明，以及归档的 SHA-256 | `gpg`、cosign 和 `vMAJOR.MINOR.PATCH` 标签 |
+| `signature` | 标签签名与维护者密钥比对 | `gpg` |
+| `checksum` | 仅归档的 SHA-256 | `APOTHEM_ALLOW_UNVERIFIED=1` 和 `vMAJOR.MINOR.PATCH` 标签 |
 
-这些 `git` 命令在安装器为本次运行创建的一个空临时文件夹中运行，因此 git 环境变量（`GIT_SSH`、`GIT_ASKPASS` 等）中的相对路径不再指向原来的位置。请在这些变量中使用绝对路径。指向某个文件夹或文件（例如 git bundle）的相对 `APOTHEM_REPO`，仍然从你开始运行时所在的文件夹解析。
+checksum 模式不验证发布版本。SHA256SUMS 与归档来自同一个发布版本，因此匹配只说明下载内容没有损坏；能修改发布版本文件的人可以同时修改两者。
 
-安装器会忽略重定向 git 的 git 环境变量（`GIT_DIR`、`GIT_WORK_TREE`、`GIT_INDEX_FILE` 等），并且当 `APOTHEM_REPO` 以 `-` 开头时停止，因此该值不会被当作 git 选项读取。
+`APOTHEM_ALLOW_UNVERIFIED=1` 放行未签名或由其他密钥签名的标签，只给出警告。仅用于本地或隔离网络安装，或用于早于标签签名的发布版本。它绝不放宽 `release`，因此在装有 cosign 的机器上还要设置
+`APOTHEM_VERIFY=signature`：
 
-安装器和更新器还会清除 `GIT_CONFIG`、`GIT_CONFIG_GLOBAL` 和 `GIT_CONFIG_SYSTEM`，使从你的环境继承来的值无法把 git 指向另一个配置文件；同时清除 `GIT_ATTR_SOURCE`，它会让 git 从工作树和索引之外的另一棵树读取属性，而检查读取的是工作树和索引（出于同样的原因，你自己配置中的 `attr.tree` 在对克隆运行的每条 git 命令中都会被置空，`core.attributesFile` 也是如此，因此 git 既不读取它指向的属性文件，也不读取 `~/.config/git/attributes`，后者的宏可能会指定检查看不到的过滤器）。如果你设置了其中某个变量，安装器会忽略它；PowerShell 脚本会在运行结束时将其恢复，因此 `irm ... | iex` 运行后你的会话保持原样。`GIT_CONFIG_NOSYSTEM` 保持你所设置的值：它只会阻止 git 读取系统配置。git 仍会从它一贯查找的位置读取你自己的全局配置（`~/.gitconfig` 或 `$XDG_CONFIG_HOME/git/config`）和系统配置，而 `git`、`gpg` 和 `cosign` 是你的 `PATH` 找到的那些程序。安装器信任找到的这些程序，因此也信任该配置。
+```bash title="Continue past a failed tag check"
+APOTHEM_VERIFY=signature APOTHEM_ALLOW_UNVERIFIED=1 sh install.sh
+```
 
-安装器和更新器还会在整个运行期间设置四个 git 变量。`GIT_NO_REPLACE_OBJECTS=1` 阻止 git 通过替换引用把一个对象换成另一个。`GIT_NO_LAZY_FETCH=1` 阻止 git 在读取克隆时自行从远程获取缺失的对象。`GIT_ALLOW_PROTOCOL=file:git:http:https:ssh` 对本次运行的每条 git 命令只允许这五种传输方式，因此你环境中的值无法扩大该列表，地址也无法让 git 运行诸如 `ext::` 的辅助程序。`APOTHEM_REPO` 必须使用其中之一；本地路径算作 `file`。`GIT_ATTR_NOSYSTEM=1` 阻止 git 读取系统属性文件，其宏可能会指定一个过滤器。PowerShell 脚本会在运行结束时把这四个变量恢复原状。它们还会在运行期间以 UTF-8 读取 git 的输出，无论你的控制台代码页是什么，并在运行结束时恢复控制台的设置。
+指向另一个发布版本的已签名标签始终会使安装停止。设置此变量后，这一保护只覆盖由维护者密钥签名的标签。
 
-`APOTHEM_HOME` 必须是只有你能写入的文件夹。任何能写入它的人都能更改 `apothem` 命令运行的代码。在 Windows 上，在驱动器根目录创建的文件夹（例如 `C:\apothem`），在 Windows 默认权限下可被每个登录该计算机的用户更改。请像默认值那样把它放在你自己的用户文件夹下。安装和更新脚本（包括试运行）在其他用户可以写入 `APOTHEM_HOME` 或其所在文件夹，或拥有其中之一时，会发出警告但不会停止；从本地检出进行的安装，以及设置了 `APOTHEM_SOURCE` 的更新，会跳过该检查。在 Windows 上，警告来自 `install.ps1` 和 `update.ps1`：`install.sh` 和 `update.sh` 在 Git Bash、MSYS2 或 Cygwin 下不做检查；[故障排查](/docs/install/troubleshooting#the-installer-warns-other-users-can-change-apothem_home)说明了如何修复。
+## 从本地源码树安装
 
-安装、更新和卸载脚本的每次运行都会在整个运行期间持有一个锁 `<APOTHEM_HOME>.lock`；在同一个 `APOTHEM_HOME` 上的第二次运行会停止。当 `APOTHEM_HOME` 是符号链接（在 Windows 上也可以是 联接点）时，POSIX 和 PowerShell 脚本都会在它所指向的文件夹旁边获取该锁。强制终止或断电可能会在 `APOTHEM_HOME` 旁边留下文件夹，下一次获取式安装会指出它们，并在更改任何内容之前停止；请参阅[故障排查](/docs/install/troubleshooting)。
+把 `APOTHEM_SOURCE` 设为包含 `src/apothem` 的源码检出目录，或按路径运行检出目录自带的安装脚本。不会获取任何内容，因此也不验证任何内容，`APOTHEM_REPO` 和 `APOTHEM_REF` 会被忽略：
 
-当 `APOTHEM_HOME` 指向一个已存在的目录时，结果取决于其中的内容。
+```bash
+APOTHEM_SOURCE=/work/apothem APOTHEM_PROFILE=/work/profile.yaml sh install.sh
+sh /work/apothem/scripts/installer/install.sh
+```
 
-- git 克隆在 `auto` 或 `signature` 模式下会被获取更新；先检查新标签，只有在此之后才检出该克隆。检查失败时克隆保持不变，对已跟踪文件的更改会使更新停止，并提示你提交或贮藏（stash）它们，而不会丢失这些更改。对于诸如 `main` 的非发布 ref，克隆会跟随 origin 上该分支的副本。`.git` 文件（链接的工作树）也算作克隆。`release` 和 `checksum` 在没有 `--yes` 时会拒绝克隆；即使带有 `--yes`，只要克隆中还有本地工作（更改、stash、未推送的提交，或其源码树中未跟踪的文件），它们仍会拒绝，试运行中也是如此。当 `--yes` 确实替换克隆时，克隆自身的树会以原名移入一个新文件夹 `<APOTHEM_HOME>.before-apothem-<time>`，而不是被删除。在获取之前，出现以下任一情况时，原地更新会停止：有文件被标记为 assume-unchanged 或 skip-worktree；克隆的工作树不是 `APOTHEM_HOME`；克隆中含有子模块或 git 未跟踪的 git 仓库（引擎自身的数据文件夹之外，例如 `backups`）；`.git/info/attributes` 指定了过滤器或 diff 驱动；克隆从另一个仓库借用对象；工作树中的某个 `.gitattributes` 文件未被跟踪、与已提交的副本不同、指定了此类驱动，或其已提交副本 git 无法读取；`src` 下有未跟踪的文件；或者克隆的 `.git/config` 或 `.git/config.worktree` 含有以下设置之外的设置：`git clone` 和 `git init` 为完整克隆写入的设置、分支设置（分支的 `remote` 和 `pushremote` 必须是 `origin`）、`user.name`、`user.email`、`maintenance.auto`、`maintenance.strategy`、`pull.rebase` 和 `pull.ff`（[故障排查](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)列出了它们）；更新期间从不运行克隆的 git 钩子。检出之后，更新会在引擎从克隆运行之前删除 `src` 下的 Python 缓存文件夹（`__pycache__`）。只有 Apothem 源码的克隆才算数：其他任何东西的克隆都按不含 Apothem 安装的文件夹处理。
-- 较早的发布归档安装，可以通过在带 cosign 的 `auto` 模式下（或 `release`、`checksum`）重新运行来更新。
-- 不含 Apothem 安装的文件夹会被拒绝：请将其移到别处、将 `APOTHEM_HOME` 指向其他位置，或者传入 `--yes`（Windows 上为 `-Yes`）。带有 `--yes` 时，安装器会把整个文件夹原封不动地移入一个新文件夹 `<APOTHEM_HOME>.before-apothem-<time>`，然后全新安装。
-- 陈旧的空目录，或只含引擎自身数据（`backups`、`state`、`plans`、`memory`、`contexts`、`learning`、`providers`）的目录，无需该标志即会被更新，并且这些数据会被保留。
-- 只要安装会替换符号链接（在 Windows 上为符号链接或 联接点），它就会被拒绝：请将 `APOTHEM_HOME` 指向该链接所指向的文件夹。链接背后已存在的 git 克隆会被原地更新。
-- 在 Linux 和 macOS 上，如果要沿用的文件或文件夹名称中含有空格或其他特殊字符，安装会停止：请先把它移出 `APOTHEM_HOME`。
+通过管道运行的单行命令（`curl ... | sh`、`irm ... | iex`）绝不使用你运行它时所在文件夹或其上层文件夹中的检出目录。
 
-对于被替换的 Apothem 安装，新源码会在 `APOTHEM_HOME` 旁边的一个暂存文件夹中检查，只有在每项检查都通过后才会换入。旧安装中不属于其源码树的一切内容，包括引擎的备份、安装台账、计划和记忆，都会被保留。如果某一步失败，或运行被 Ctrl+C 或终止信号中断，先前的安装会被原样放回；强制终止或断电可能会在 `APOTHEM_HOME` 旁边留下文件夹，下一次获取式安装会报告它们。`--dry-run`（Windows 上为 `-DryRun`）在临时文件夹中进行检查，并保持 `APOTHEM_HOME` 不变。它进行与真实运行相同的检查，只是不会向已存在的克隆中获取，因此也不会检查其已跟踪文件的更改，而真实更新会在获取之后进行这项检查。
+## APOTHEM_HOME 处的文件夹会怎样
 
-## 换到更旧的发行版 [#moving-to-an-older-release]
+| 它包含什么 | 安装脚本的做法 |
+| --- | --- |
+| Apothem 的 git 克隆（关联工作树也算） | 原地更新，除非[有情况阻止更新](/docs/install/updating#what-stops-an-update-of-a-clone)。`main` 这样的引用跟随 origin 上该分支的副本。`release` 和 `checksum` 会替换该克隆，仅在带 `--yes` 时进行，且当它含有本地工作时绝不替换：修改、储藏、未推送的提交或未跟踪的源文件。 |
+| 发布归档安装 | 用 cosign、`release` 或 `checksum` 更新。带 `--yes` 时，`signature` 会[把它切换为克隆](/docs/install/updating#update-a-release-archive-install)。 |
+| 什么都没有，或只有 Apothem 自己的数据（`backups`、`state`、`plans`、`memory`、`contexts`、`learning`、`providers`） | 安装并保留数据。 |
+| 任何其他内容，包括另一个项目的克隆 | 拒绝。带 `--yes` 时，把整个 Apothem 安装文件夹原封不动移到一旁，然后全新安装。 |
+| 符号链接（Windows 上也包括联接点） | 拒绝，除非它指向一个要原地更新的克隆。让 `APOTHEM_HOME` 直接指向文件夹本身。 |
 
-在获取任何内容之前，安装程序和更新脚本会把即将安装的发行版标签与
-`APOTHEM_HOME` 中 Apothem 目录树的 `pyproject.toml` 所写的版本进行比较。如果
-标签更旧，它们会停止且不做任何更改。若要有意换到更旧的发行版，请传入该标志或
-设置该变量：
+在 Windows 上，`--yes` 写作 `-Yes`。被替换的克隆自身的目录树，或移到一旁的文件夹，会放入一个新文件夹 `<APOTHEM_HOME>.before-apothem-<time>`。发布归档安装的旧源码会被删除，连同你对它的任何修改。
+
+替换内容先在 `APOTHEM_HOME` 旁边准备并检查好，然后换入。它保留发布版本之外的所有内容，例如备份、安装记录、计划和记忆。如果某一步失败或你按下 Ctrl+C，原先的安装会被放回。如果进程被强制终止或断电，下一次安装会指出[遗留的文件夹](/docs/install/troubleshooting#the-installer-stops-an-earlier-run-left-folders-beside-apothem_home)。在 Linux 和 macOS 上，如果你的某个文件或文件夹名称含空格或其他特殊字符，先把它移出
+`APOTHEM_HOME` 指向的 Apothem 安装文件夹，因为它会使安装停止。
+
+`--dry-run`（`-DryRun`）做同样的检查，不改动任何内容。它不向现有克隆执行 fetch，因此看不到对已跟踪文件的改动。没有配置档案时，它用示例配置档案做预览。
+
+### 让 APOTHEM_HOME 保持私有
+
+任何能写入 `APOTHEM_HOME` 的人都能修改 `apothem` 命令以你的身份运行的代码。像默认值那样，把它放在你自己的用户文件夹下。在 Windows 上，任何登录用户都能修改在驱动器根目录创建的文件夹，例如
+`C:\apothem`。安装和更新脚本会[发出警告并说明如何修复](/docs/install/troubleshooting#the-installer-warns-other-users-can-change-apothem_home)，但不会停止。
+
+### 改变工具文件夹位置的变量
+
+一些工具读取会改变其自身配置文件夹位置的变量。安装脚本和每条 `apothem` 命令也读取它，并安装到它指定的文件夹：
+
+| 变量 | 工具 | 默认文件夹 |
+| --- | --- | --- |
+| `CLAUDE_CONFIG_DIR` | [Claude Code](/docs/harnesses/claude-code) | `~/.claude` |
+| `CLINE_DIR` | [Cline](/docs/harnesses/cline) | `~/.cline` |
+| `CODEX_HOME` | [Codex](/docs/harnesses/codex) | `~/.codex` |
+| `DSH_HOME` | [DeepSeek Harness](/docs/harnesses/deepseek-harness) | `~/.dsh` |
+| `HERMES_HOME` | [Hermes](/docs/harnesses/hermes) | `~/.hermes`；Windows 上为 `%LOCALAPPDATA%\hermes` |
+
+在每个运行该工具或 Apothem 的 shell 中设置该变量。各工具页面说明如何读取该值。
+
+## 换到较旧的发布版本
+
+当即将安装的标签比 `APOTHEM_HOME` 中 `pyproject.toml` 记录的版本旧时，安装脚本和更新脚本会在获取任何内容之前停止。要有意回退：
 
 ```bash
 APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
@@ -78,101 +128,46 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` 对所有脚本效果相同。该检查只比较发行版标签：
-像 `main` 这样的 ref、`APOTHEM_SOURCE` 目录树，以及 `pyproject.toml` 中没有
-普通 `MAJOR.MINOR.PATCH` 版本的目录都不参与比较。
-[`apothem rollback`](/docs/cli-reference/rollback) 不受影响：它根据某次已记录
-安装所做的备份，把 harness 恢复到该次安装之前的状态，而不会把源码目录树换到
-其他发行版。
+`APOTHEM_ALLOW_DOWNGRADE=1` 对所有这些脚本起同样作用。较旧的发布版本可能含有后续版本已修复的缺陷。如果你没有设置 `APOTHEM_REF` 却仍遇到这一停止，说明你的安装来源没有列出与你现有版本一样新的标签。
 
-未设置 `APOTHEM_REF` 时，比较的标签是远程仓库列出的最新标签，因此此时被拒绝，意味着远程仓库没有列出与你的版本一样新的标签，隐藏较新标签的远程仓库就会造成这种情况。较旧的已签名发行版可能带有后续发行版已修复的缺陷，因此无论是在共享环境中遗留固定的 `APOTHEM_REF`，还是这样的远程仓库，都无法在不加该标志的情况下让你回退。
+`main` 这样的引用、`APOTHEM_SOURCE` 目录树，以及没有纯 `MAJOR.MINOR.PATCH` 版本号的 Apothem
+安装文件夹不做版本比较。[`apothem rollback`](/docs/cli-reference/rollback) 是另一回事：它从备份中还原单个工具的文件，不改变发布版本。
 
-## 信任模型
+## 脚本改动的 Git 和 Python 设置
 
-在未设置 `APOTHEM_REF` 时，安装器会解析最新的发布，并在物化任何配置之前对其进行检查。它总是用 `git verify-tag` 验证发布标签，并要求签名来自 SECURITY.md 中公布的维护者密钥；未签名或被篡改的标签、由任何其他密钥签名的标签，以及并非为该发布命名的已签名标签对象（为另一个发布签名、再被改指到此名称的标签），都会中止安装。当 `cosign` 位于 `PATH` 上时，安装器随后会在以下条件满足后安装发布归档：cosign 确认发布工作流签署了 `SHA256SUMS`，并通过其 `--certificate-github-workflow-sha` 检查确认所验证的证书是颁发给针对该标签提交的一次运行的，并且归档的 SHA-256 与之相符。该路径需要 `gpg` 和 cosign。对于已存在的 git 克隆，安装器会先获取并检查标签，再检出该克隆，因此检查失败时克隆保持原样。对于维护者公钥不在本地密钥环中的已签名标签，安装器则会中止并给出密钥导入指引——导入该密钥，并将其指纹与 [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) 中公布的值进行核对。使用 `APOTHEM_REF=<tag>` 固定一个已知的发布，标签取自[发布页面](https://github.com/ahmed-g-gad/apothem/releases)；被固定的标签以同样的方式验证。要选择会持续变动的分支，请使用 `APOTHEM_REF=main` 并同时设置 `APOTHEM_ALLOW_UNVERIFIED=1`；该安装未经验证，而单独设置 `main` 会中止，因为分支不是已签名的标签。设置 `APOTHEM_ALLOW_UNVERIFIED=1`，则会在标签检查失败时带着警告继续（适用于物理隔离网络、本地环境，或早于签名发布的版本）。它只适用于克隆路径，从不适用于 cosign 路径，因此在装有 cosign 的主机上，请同时设置 `APOTHEM_VERIFY=signature`。
+**Git。** 安装脚本和更新脚本信任你 `PATH` 上的 `git`、`gpg` 和 `cosign`，以及你自己的和系统的
+git 配置。在运行期间它们：
 
-```bash title="Pinned, verified install"
-APOTHEM_REF=vMAJOR.MINOR.PATCH bash install.sh
-```
+- 忽略让 git 指向其他仓库、配置文件或属性集的变量：`GIT_DIR`、`GIT_WORK_TREE`、`GIT_INDEX_FILE` 及类似变量，`GIT_CONFIG`、`GIT_CONFIG_GLOBAL`、`GIT_CONFIG_SYSTEM` 和
+  `GIT_ATTR_SOURCE`。`GIT_CONFIG_NOSYSTEM` 仍然生效；
+- 设置 `GIT_NO_REPLACE_OBJECTS=1`、`GIT_NO_LAZY_FETCH=1`、`GIT_ATTR_NOSYSTEM=1` 和
+  `GIT_ALLOW_PROTOCOL=file:git:http:https:ssh`，使 git 无法替换对象、无法自行获取缺失对象、无法从克隆之外读取属性，也无法运行 `ext::` 这类辅助程序。出于同样原因，它们忽略你 git 配置中的
+  `attr.tree` 和 `core.attributesFile`；
+- 从一个空的临时文件夹运行部分 git 命令，因此 `GIT_SSH` 和 `GIT_ASKPASS` 这类变量中要使用完整路径。
 
-```bash title="Require the tag check and the cosign check"
-APOTHEM_VERIFY=release bash install.sh
-```
+PowerShell 脚本结束时会恢复这些变量和控制台的文本编码。
 
-校验和模式并不验证发布。SHA256SUMS 与归档来自同一个发布，因此匹配只能说明下载没有损坏；任何能更改该发布文件的人都能同时更改两者。安装器只有在同时设置了 `APOTHEM_ALLOW_UNVERIFIED=1` 时才会运行它。
+**Python。** 这些脚本、`apothem` 命令、`npx`、钩子和合规闸门的校验器绝不从当前文件夹加载模块。`python -m apothem` 会，因此只在你信任的文件夹中运行它。只有 `PYTHONPATH` 中的完整路径会传递下去：Windows 上是 `C:\lib` 或网络路径，其他系统上是以 `/` 开头的路径。`\lib`、`C:lib` 或 `.`
+这类条目会被丢弃。在 Git Bash 下，[按它找到的 Python 读取路径的方式](/docs/install/troubleshooting#git-bash-my-c-pythonpath-entries-are-ignored)书写。
 
-```bash title="Check the archive digest alone (no cosign, no gpg; does not verify the release)"
-APOTHEM_VERIFY=checksum APOTHEM_ALLOW_UNVERIFIED=1 bash install.sh
-```
+## 安装之后
 
-```bash title="Proceed past a failed tag check (interim / air-gapped)"
-APOTHEM_VERIFY=signature APOTHEM_ALLOW_UNVERIFIED=1 bash install.sh
-```
+安装脚本先打印 `✓ Harness <name> installed`，再打印 `✓ verify passed`。检查失败只发出警告。当该工具不在本机上时，它打印 `<name> not found; skipped`：安装该工具，然后运行
+`apothem quickstart`。如果 `APOTHEM_HARNESS` 中有 Apothem 不认识的工具名称，安装脚本会停止并列出可用名称。
 
-## 步骤（POSIX bash）
-
-1. 安装一个非默认的用户作用域工具：
-
-   ```bash
-   APOTHEM_HARNESS=codex bash install.sh
-   ```
-
-2. 固定安装目标位置，并选择会持续变动的 `main` 分支。分支不是已签名的标签，因此安装器还需要 `APOTHEM_ALLOW_UNVERIFIED=1`：
-
-   ```bash
-   APOTHEM_REF=main APOTHEM_ALLOW_UNVERIFIED=1 APOTHEM_HOME="$HOME/tools/apothem" bash install.sh
-   ```
-
-3. 使用本地检出和自定义配置档案，并跳过验证：
-
-   ```bash
-   APOTHEM_SOURCE=/work/apothem \
-   APOTHEM_PROFILE=/work/profile.yaml \
-   APOTHEM_SKIP_VERIFY=1 \
-   bash install.sh
-   ```
-
-## 步骤（PowerShell）
-
-在运行安装器之前，在 `$env:` 上设置每个变量：
-
-```powershell
-$env:APOTHEM_HARNESS = 'codex'
-pwsh -NoProfile -File install.ps1
-```
-
-```powershell
-$env:APOTHEM_ALLOW_UNVERIFIED = '1'
-$env:APOTHEM_REF = 'main'
-$env:APOTHEM_HOME = "$HOME\tools\apothem"
-pwsh -NoProfile -File install.ps1
-```
-
-```powershell
-$env:APOTHEM_SOURCE = 'C:\work\apothem'
-$env:APOTHEM_PROFILE = 'C:\work\profile.yaml'
-$env:APOTHEM_SKIP_VERIFY = '1'
-pwsh -NoProfile -File install.ps1
-```
-
-## 验证
-
-安装器会打印 `✓ Harness <name> installed`，然后（除非设置了 `APOTHEM_SKIP_VERIFY=1`）打印 `✓ verify passed`。独立确认：
+没有配置档案时，安装脚本先从示例创建一个。其中的姓名和邮箱是占位符，还含有示例规则、两个示例 MCP
+服务器和部分工具的设置。编辑它，移除不需要的内容，然后应用：
 
 ```bash
-apothem verify --harness codex
+apothem profile edit
+apothem update --harness codex
 ```
 
-对于 Cursor 这类项目作用域工具，请在安装器运行之后自行带上 `--project` 运行安装和验证：
+需要项目文件夹的工具要自己安装：
 
 ```bash
-apothem install --harness cursor --project /path/to/project
-apothem verify --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
+apothem verify --harness grok-build --project /path/to/project
 ```
 
-当配置档案尚不存在时，安装器会从示例创建一份，并在同一次运行中继续完成安装和验证。示例中的身份字段是占位值，因此安装会打印一条提示。示例中还包含示例规则、两个示例 MCP 服务器和按工具的覆盖项，而从配置档案获取 MCP 服务器的工具（例如 OpenCode）会得到这两个服务器。编辑 `$APOTHEM_PROFILE`，删除你不需要的内容，然后运行 `apothem update --harness <name>` 以应用它。在没有配置档案时运行 `--dry-run`，会使用示例配置档案进行预览，且不写入任何内容。
-
-## 相关内容
-
-- [安装](/docs/install)介绍一次性的网络安装。
-- [添加工具](/docs/how-to/adding-a-harness)介绍在首次安装之后通过 CLI 添加工具。
+完整步骤见[添加工具](/docs/how-to/adding-a-harness)。

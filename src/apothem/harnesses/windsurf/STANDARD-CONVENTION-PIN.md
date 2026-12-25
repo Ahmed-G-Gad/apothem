@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Windsurf Standard Convention Pin
 
 ## Snapshot
@@ -9,7 +7,7 @@
 - Snapshot note (re-read): every page this pin cites was re-read on 2026-11-28 from the raw Markdown each page serves, and the old Cascade URLs were re-checked for their redirects (skills, hooks, memories, `AGENTS.md` and MCP still land on the Customizations page, web search on the Cascade (legacy) page, the Devin Local page on the Overview; the workspace-rules page still answers 404). The claims below hold, with four corrections: the CLI changelog does name a web search tool, `web_search`; the configuration import page's Claude Code rows are rules, skills and MCP servers (no commands row); the CLI changelog names a `ContextInput` hook event; and Devin now imports Kiro's skill folders (`.kiro/skills/`, `~/.kiro/skills/`). Previous 2026-11-02.
 - Snapshot note (moved pages): the Devin docs moved the Desktop pages this pin cites. The Cascade skills, hooks, memories, `AGENTS.md` and MCP pages now redirect to the Devin Local Customizations page, the Devin Local page to the Devin Local Overview page, and the Cascade web search page to the one Cascade (legacy) page. Those three pages, the CLI pages they defer to and the CLI team settings page were read on 2026-11-02 from the raw Markdown each page serves, and the claims below are re-checked against them. Previous 2026-10-28.
 - Snapshot note (hooks): the adapter now registers Devin Local hooks. The CLI hooks overview, the lifecycle hooks page, the configuration import page and the Devin Local page were re-read on 2026-10-28 from the raw Markdown each page serves, and the Cascade hooks page the day before. Previous 2026-10-27.
-- Snapshot note (agents): the adapter now installs eleven of Apothem's fourteen agents as Devin Local subagents in `<project>/.devin/agents/`. The subagents page, the Devin Local page, the extensibility overview, the configuration import page, the plugins page, the skills page, the models page and both changelogs were read on 2026-10-27 from the raw Markdown each page serves. Previous 2026-10-24.
+- Snapshot note (agents): the adapter now installs nine of Apothem's twelve agents as Devin Local subagents in `<project>/.devin/agents/`. The subagents page, the Devin Local page, the extensibility overview, the configuration import page, the plugins page, the skills page, the models page and both changelogs were read on 2026-10-27 from the raw Markdown each page serves. Previous 2026-10-24.
 - Snapshot note: the adapter now installs skills and command skills at the shared `~/.agents/skills/` and the rules and templates corpus at `~/.config/apothem/`.
 - Adapter source: `src/apothem/harnesses/windsurf/`
 - Evidence level: vendor-doc pinned (living docs at `docs.devin.ai`; no-immutable-source exception). No vendor-native UI claim is made here.
@@ -126,7 +124,9 @@
 - Rules (resolved; re-read 2026-11-28): the Customizations page
   (<https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files>)
   lists workspace rules at `.devin/rules/*.md`, one rule per file with a
-  `trigger` of `always_on`, `glob`, `model_decision` or `manual`, a single
+  `trigger` of `always_on`, `glob`, `model_decision` or `manual` (for
+  `model_decision` the agent goes by the rule's `description`, a key the CLI
+  rules page shows in its examples; read 2026-12-24), a single
   always-on `.devin/global_rules.md`, and the same two in the home directory
   (`~/.devin/rules/*.md`, `~/.devin/global_rules.md`). `AGENTS.md`,
   `AGENTS.local.md` and `AGENT.md` are always-on rules at the workspace root and
@@ -155,7 +155,7 @@
   `.devin/skills/`, and the legacy `.windsurf/` folder is also read, as with
   rules. The adapter writes Apothem's
   skills, plus its commands wrapped as skills, to `~/.agents/skills/`, the one
-  user-level copy shared with Codex, Cursor, GitHub Copilot, and Zed, and not to
+  user-level copy shared with Codex, GitHub Copilot, Grok Build, and Zed, and not to
   the Windsurf-specific folders. The Claude Code import (`read_config_from.claude`,
   on by default) reads the project's `.claude/skills/**/SKILL.md` and names no
   user-level `~/.claude/skills/`
@@ -236,7 +236,7 @@
   Memories & Rules page, read 2026-10-03). That page now redirects to the
   Customizations page, which lists no memories (re-read 2026-11-28).
 - The adapter delivers the project rules file, the shared skills folder above
-  and, for the Devin Local agent, eleven of Apothem's agents as subagents in
+  and, for the Devin Local agent, nine of Apothem's agents as subagents in
   `<project>/.devin/agents/` and two hooks in `<project>/.devin/config.local.json`.
   It authors no workflow and no Cascade hook.
 - Agents the adapter writes: one `<name>.md` per Apothem agent in
@@ -247,7 +247,7 @@
   into the allowlist, a source tool pattern such as `Bash(git status)` has no
   Devin form and is left out of a grant (a patterned denial denies the whole
   tool), and a source with denials and no grant gets the documented names it does
-  not deny. Eleven agents are installed. The three that need web tools
+  not deny. Nine agents are installed. The three that need web tools
   (citation-auditor, fact-checker, research-scout) are held back: Devin documents
   no `allowed-tools` name for web search or fetch, and installing them without the
   web grant would leave a research agent unable to research, while installing them
@@ -297,31 +297,31 @@
   default (the `agents_standard`, `cursor` and `claude` options default to
   `true`,
   <https://docs.devin.ai/cli/reference/configuration/read-config-from.md#options>).
-  It keeps a Cursor rule with `alwaysApply: true` active in every session and
+  It keeps a `.cursor/rules/` rule with `alwaysApply: true` active in every session and
   reads `~/.claude/CLAUDE.md` as a global rule
   (<https://docs.devin.ai/cli/extensibility/rules.md#rules-from-other-tools>), and
   the Customizations page says Devin Local uses the CLI's discovery. So Windsurf
   is a reader of `<project>/AGENTS.md` (recorded before), of `~/.claude/CLAUDE.md`,
   where the Claude Code install writes its block, and of
-  `<project>/.cursor/rules/apothem-rules.mdc`, the Cursor install's file, whose
-  frontmatter sets `alwaysApply: true`. The Claude Code and Cursor installs now
+  `<project>/.cursor/rules/apothem-rules.mdc`, the Grok Build install's file, whose
+  frontmatter sets `alwaysApply: true`. The Claude Code and Grok Build installs now
   name Windsurf among the tools that load those files, and a Windsurf install
   names the install whose block it finds there. No Apothem install writes a
   project `CLAUDE.md`, so that path has no shared root. The rules page's Claude
   Code entry says only that the CLI reads from the `.claude/` directory, with no
   subpath, so the `~/.claude/rules/` folder the Claude Code install writes is not
   recorded either.
-- Resolved 2026-11-03: Devin Local loads the Cursor rules file beside the
+- Resolved 2026-11-03: Devin Local loads the Grok Build rules file beside the
   adapter's own `.devin/rules/` file (Hermes loads it too, as a fallback), so
   the Apothem block in it names no single tool as its reader. The subagent
-  folder and hook file it lists are what the Cursor install adds; Devin does
+  folder and hook file it lists are what the Grok Build install adds; Devin does
   not import them.
 - Web-fetch / browser-retrieval (`web_fetch` = **yes**): Devin Local shares the
   Devin CLI's tools, which include `webfetch` (the lifecycle hooks page's tool
   table). Web search on the open Internet is the "Enable Web Search" team
   setting, off by default for enterprise teams, and it "does not affect the
   agent's ability to read specific URLs, which is performed locally on the
-  user's machine" — the backing dimension for `rules/source-accessibility.md`
+  user's machine" — the backing dimension for `rules/authoritative-referencing-access.md §2`
   step 1. Evidence: vendor-doc-url
   <https://docs.devin.ai/cli/enterprise/team-settings.md#enable-web-search> and
   <https://docs.devin.ai/cli/extensibility/hooks/lifecycle-hooks.md>; snapshot-id
@@ -359,7 +359,9 @@ the adapter does not write.
   user-level `hooks.v1.json`.
 - Schema: `{"<Event>": [{"matcher": "<regex, optional>", "hooks": [{"type":
   "command", "command": "<string>", "timeout": <seconds, optional>}]}]}`; `type`
-  is `command` or `prompt`. The changelog adds `fail_closed: true` (v3000.11.205,
+  is `command` or `prompt`. Apothem gives both of its entries 30 s, the limit its other
+  foreground hooks use: the vendor documents no lower cap, and the handler's own
+  10 s target leaves room inside it for a slow first interpreter start. The changelog adds `fail_closed: true` (v3000.11.205,
   2026-10-22), which blocks the guarded action when the hook itself fails; it does
   not say where in the schema the field sits, and the adapter writes it nowhere.
 - Events: the overview lists eight (PreToolUse, PostToolUse, PermissionRequest,
@@ -430,7 +432,7 @@ the adapter does not write.
 - Files the adapter writes: the dispatcher tree at
   `<project>/.apothem/support/windsurf/hooks/` (Apothem-owned; nested under the
   harness name so another project-scope adapter's uninstall cannot remove it; the
-  project's `.gitignore` snippet ignores `.apothem/*`) and the registration in
+  project's `.gitignore` snippet ignores `.apothem/support/`) and the registration in
   `<project>/.devin/config.local.json`, key-merged: the operator's own hooks and
   keys stay, and an uninstall removes only the handlers that tells Apothem's entry apart by what its command runs (the `.apothem/support/<harness>/hooks/dispatch.py` path with a `--contract` argument, read from the command text alone, so the project path it was written under does not matter and an operator's own `hooks/dispatch.py` or `python -m apothem.conformity.gate` is never taken for Apothem's). The shared `.devin/config.json`, the
   standalone `.devin/hooks.v1.json`, the user config and the `.claude/` files are
@@ -464,6 +466,29 @@ the adapter does not write.
   Windsurf import name none, re-read 2026-11-28). The adapter does not rely on it.
 - TODO(clarify): whether Devin trims or caps `additionalContext`; the SessionStart
   bootstrap is a few kilobytes.
+
+## Tool Presence Signals
+
+- Executable: `devin`. `apothem install` looks for it on PATH, then for the Devin Desktop folder, then for `~/.config/devin` (`%APPDATA%\devin` on Windows) and `~/.codeium/windsurf`.
+- Devin Desktop folder: on Windows `%LOCALAPPDATA%\Programs\Devin` (per user) or `C:\Program Files\Devin`; an install made before the rename stays in a `Windsurf` folder there (`%LOCALAPPDATA%\Programs\Windsurf`). On macOS `/Applications/Devin.app`. The probe checks the two per-user Windows folders.
+- Limit: the per-machine Windows folder and the macOS bundle are not checked, and the docs name no Linux folder, so a desktop-only install there that has never run is not detected.
+- Evidence: <https://docs.devin.ai/desktop/getting-started> and <https://docs.devin.ai/desktop/troubleshooting/windsurf-common-issues>, read 2026-12-23.
+
+## Browser and Computer Use
+
+- Capability: `computer_use` = browser **built-in**, desktop **via-mcp**.
+  The backing dimension for `rules/tool-use-discipline.md` §4 (the most
+  direct tool first; desktop control only where nothing else reaches).
+- Browser, built-in: Devin Desktop's Browser tabs can be driven by Devin Local sessions, governed by the `BrowserTab(*)` permission rule.
+- Desktop, via MCP: computer use is documented for Devin cloud sessions only, not for Devin Local, the agent the adapter configures; an MCP server can add desktop control.
+- Evidence: <https://docs.devin.ai/desktop/browser> and <https://docs.devin.ai/work-with-devin/computer-use> (living docs, no-immutable-source exception), read 2026-12-22.
+
+## Commit Attribution
+
+- Vendor-confirmed: `attribution` (`true` or `false`, default `true`) controls whether the agent adds a `Generated with Devin` line and a `Co-Authored-By: Devin` trailer to the commits and pull requests it creates. The config-file reference marks it "user only": it belongs in the user config (`~/.config/devin/config.json`, on Windows `%APPDATA%\devin\config.json`), and project configs take only `permissions`, `read_config_from` and `hooks`.
+- Not set by the adapter: the only Devin config file Apothem writes is the project's `.devin/config.local.json` (its hooks), where the key is not available. The user-level folders the install writes (`~/.agents/skills/`, `~/.config/apothem/`) hold no Devin config.
+- TODO(clarify): whether the install should write `attribution: false` to that user config, which the adapter does not touch today.
+- Evidence: <https://docs.devin.ai/cli/reference/configuration/config-file> (living docs, no-immutable-source exception), read 2026-12-22.
 
 ## Vendor Sources
 
@@ -503,8 +528,8 @@ and the CLI pages they defer to).
 
 Retrieved 2026-10-03 unless marked; both re-read 2026-11-28.
 
-- <https://docs.devin.ai/cli/extensibility/rules.md> (Devin CLI rules; re-read 2026-11-28 for `.devin/` over `.windsurf/`, the Cursor rule activation and `~/.claude/CLAUDE.md` as a global rule)
-- <https://docs.devin.ai/cli/reference/configuration/read-config-from.md> (Devin CLI config imports; re-read 2026-11-28 for the Claude Code, Cursor and Windsurf rows and the option defaults)
+- <https://docs.devin.ai/cli/extensibility/rules.md> (Devin CLI rules; re-read 2026-11-28 for `.devin/` over `.windsurf/`, the `.cursor/rules/` rule activation and `~/.claude/CLAUDE.md` as a global rule)
+- <https://docs.devin.ai/cli/reference/configuration/read-config-from.md> (Devin CLI config imports; re-read 2026-11-28 for the import rows, the `cursor` and `claude` keys among them, and the option defaults)
 
 Retrieved 2026-10-28 and re-read 2026-11-28 (the hooks the adapter writes).
 
@@ -540,27 +565,24 @@ Retrieved 2026-10-27 and re-read 2026-11-28 (the agents the adapter writes).
   import)
 - <https://docs.devin.ai/cli/models.md> (short model names for `--model`)
 
+## Usage Signals
+
+- Usage signal: **none usable**, so Apothem registers no [usage pause](https://apothem.ahmedgad.com/docs/reference/hooks/#usage-pause) here; the save-state guidance in `rules/context-management.md` is the fallback.
+- What exists: `PreCompact` carries `context_usage_percent`, `context_tokens` and `context_window_size`; no hook input has a quota field.
+- Evidence: <https://docs.devin.ai/cli/extensibility/hooks/lifecycle-hooks.md>, read 2026-12-23.
+
 ## Discovery Targets
 
 - Discovery target: mcp_servers by 2027-11-15 — re-review whether Apothem should render the profile's MCP inventory into `~/.config/devin/mcp_config.json` or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 
-## Recommended Postfix Rendering
-
-- Status: supported as plain text.
-- Mechanism: Apothem emits the literal ` (Recommended)` suffix in the option label. Windsurf rule templates preserve that suffix as authored.
-- Boundary: this pin does not claim a harness-native recommended-option widget. It only pins the text-rendered convention used by `rules/interactive-questions.md`.
-
 ## Long Context and Compaction
 
-- Status: profile-managed.
-- Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed, and restoring via the Blind Bootstrap sequence.
-- Boundary: this pin does not claim vendor-native autocompaction or a long-context size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
+- Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
+- Vendor compaction: automatic, and `/compact`; `agent.compaction_threshold_tokens` in the user config starts it earlier (v3000.10.21). Evidence: <https://docs.devin.ai/cli/changelog/stable.md>, read 2026-12-25.
 
 ## Large-Codebase Practice Projection
 
-- Layered context: declared in `capabilities.yml` under `layered_context_surface`; no vendor-native hierarchy is claimed beyond the adapter's documented file/template surface.
-- LSP symbol navigation: `tracked-gap` until a vendor-ratified plugin or tool surface is pinned.
-- Hook learning capture: routed through the `persistent-conventions-vigilance` artifact-evolution cycle; pass-class hooks stay silent and recurring findings become rule, skill, hook, or documentation updates.
+- Layered context, LSP navigation and hook learning: the [shared state](../README.md#what-every-pin-shares).
 
 ## Plugin-alone Persistence
 
@@ -569,7 +591,7 @@ that Apothem ships. The adapter writes a merged rules file at
 `<project>/.devin/rules/apothem-rules.md` (the preferred surface;
 `.windsurf/rules/` is the backward-compat fallback), the skills at
 `~/.agents/skills/`, the rules and templates corpus at `~/.config/apothem/`,
-eleven agents as Devin Local subagents at `<project>/.devin/agents/`, and the hook
+nine agents as Devin Local subagents at `<project>/.devin/agents/`, and the hook
 registration at `<project>/.devin/config.local.json` with its scripts under
 `<project>/.apothem/support/windsurf/hooks/`, and authors no other cohort. There is no standalone-installable bundle; every artifact
 requires the full `apothem install --harness windsurf --project <path>` engine run.
@@ -578,7 +600,7 @@ requires the full `apothem install --harness windsurf --project <path>` engine r
 |---|---|---|
 | Rules | No — requires `apothem install` | The merged `apothem-rules.md` (carrying the embedded behavioral mandates) is written only by the engine into the preferred `.devin/rules/` directory (`.windsurf/rules/` backward-compat fallback). Nothing persists before that run. |
 | Skills and commands | No — requires `apothem install` | The engine writes them as skills to the user-level `~/.agents/skills/`, one copy shared by every project and every tool that reads that folder. Nothing persists before that run. |
-| Agents | No — requires `apothem install` | The engine writes eleven of the fourteen as Devin Local subagents to the project's `.devin/agents/`. Nothing persists before that run. |
+| Agents | No — requires `apothem install` | The engine writes nine of the twelve as Devin Local subagents to the project's `.devin/agents/`. Nothing persists before that run. |
 | Workflows | No — adapter scope | The vendor documents workflows (`.devin/workflows/`, or the legacy `.windsurf/workflows/`) for the legacy Cascade agent only ("Devin Local does not support them"), and Desktop no longer starts Cascade conversations; the adapter authors none. |
 | Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/windsurf/hooks/` and registers SessionStart and PostToolUse in `<project>/.devin/config.local.json`. Nothing persists before that run, and Devin runs no hook while the workspace is in Restricted Mode. |
 | MCP / Settings | No — operator-owned | `.devin/mcp_config.json`, `.devin/mcp_config.local.json` and `~/.config/devin/mcp_config.json` (MCP) and the shared `config.json` and `hooks.v1.json` are operator-owned; the adapter authors no entries. The Cascade `hooks.json` is not written. |

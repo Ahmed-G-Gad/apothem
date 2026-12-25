@@ -1,11 +1,8 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-10-26 %%
-%% provenance: commands/research-design.md §Workflow %%
 %% cross-reference: commands/research-synthesis.md, commands/research-experiment.md, commands/research-spec.md, rules/disclosure-ledger.md %%
 flowchart TD
     Start[/research-design invoked] --> Gate0{Sequence Gate: proposal plan-of-record + synthesis gap + spec present?}
@@ -15,7 +12,7 @@ flowchart TD
     Falsifiable -->|no| Return[Return non-refutable hypothesis to /research-spec]
     Falsifiable -->|yes| Predict[Phase 2 operationalize predictions]
     Predict --> Q1{Design type supplied?}
-    Q1 -->|no| DesignInquiry[Derive candidate · ratify via structured inquiry]
+    Q1 -->|no| DesignInquiry[Derive candidate · approve via structured inquiry]
     Q1 -->|yes| Vars[Phase 3 variables · controls · instruments · sample frame]
     DesignInquiry --> Vars
     Vars --> Ethics{Sample touches subjects or sensitive data?}

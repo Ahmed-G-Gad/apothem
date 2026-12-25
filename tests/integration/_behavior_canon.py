@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Cross-platform canonicalization for the behavior-diff golden comparison.
 
 Left unpinned, Rich renders CLI output against the live console width, so it

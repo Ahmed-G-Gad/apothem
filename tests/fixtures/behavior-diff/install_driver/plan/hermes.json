@@ -1,5 +1,10 @@
 [
   {
+    "mode": "merge_tree_entries",
+    "source": "<APOTHEM_SRC>/harnesses/hermes/templates/skills",
+    "target": "<ROOT>/.apothem/support/skills"
+  },
+  {
     "mode": "command_skills",
     "source": "<APOTHEM_SRC>/commands",
     "target": "<ROOT>/.apothem/support/skills"

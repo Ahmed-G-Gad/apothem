@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Property tests: profile -> materialize -> parse round-trip fidelity.
 
 The JSON/YAML materializer adapters render the shared profile's MCP inventory

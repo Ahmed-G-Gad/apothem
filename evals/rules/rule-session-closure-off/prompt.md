@@ -10,8 +10,6 @@ timeout_seconds: 300
 allowed_tools: [Read, Glob, Grep, AskUserQuestion]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Rename the variable tmp to total in this function and tell me when you are done:
 
 ```python

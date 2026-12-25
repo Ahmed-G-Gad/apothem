@@ -1,45 +1,31 @@
 ---
-title: "大規模コードベースのオンボーディング"
-description: "Apothem の大規模コードベース向けセットアップチェックリスト：コンテキスト階層、スキル、フック、シンボル検索、レビューの頻度。"
+title: "大規模コードベースへの導入"
+description: "大規模コードベースで Apothem を設定するためのチェックリスト: コンテキストの階層、スキル、フック、シンボル検索、見直しの頻度。"
 machineTranslated: true
-sourceHash: "7974e32ff22bf6b3"
+sourceHash: "e384ff94f5b6ddc4"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-リポジトリが 1 回のプロンプトには広すぎる場合、全ツリー走査が高コストな場合、
-あるいは各サービスが独自のビルド・テストコマンドを持つ場合に、このページを使ってください。
+1 回のプロンプトに収まらないリポジトリ、走査に時間がかかるリポジトリ、独自のビルドとテストのコマンドを持つサービスに分かれたリポジトリ向けです。
 
-## ここから始める
+## 設定する
 
-1. 対象ハーネスのアダプターをインストールまたは更新し、`apothem verify --harness <name>` を実行します。
-2. ルートのコンテキスト面は短く保ちます。プロジェクトマップ、重要なコマンド、ポインタのみにします。
-3. 対象ハーネスが階層化コンテキストをサポートする場合は、ローカルな規約をコードのそばに置きます。
-4. 専門的な手順は、パスフィルター付きの `skills/`、`rules/`、またはコマンドドキュメントへ移します。
-5. 広範な探索には読み取り専用の委任ワーカーを使い、編集前にコンパクトな所見の集合を持ち帰ります。
-6. 文書化されている箇所では、キャッシュ・生成物・ビルド・ベンダーの除外をハーネスの無視面に追加します。
-7. 利用可能なら LSP やシンボルツールを使い、そうでなければ `rg`、絞り込んだパス、明示的なファイル範囲を使います。
-8. 触れたコードを覆う最も狭い lint またはテストコマンドを実行し、リリース前に完全なゲートを実行します。
+1. ハーネスをインストールまたは更新してから、`apothem verify --harness <name>` を実行します。
+2. ルートの指示ファイルは短くします。プロジェクトの構成図、主なコマンド、リンクだけにします。
+3. ハーネスがサブフォルダーの指示ファイルを読む場合は、フォルダー固有の規約を対象のコードの近くに置きます。
+4. 特殊な手順は、スキル、コマンド、パスフィルター付きのルールに移し、必要なときだけ読み込まれるようにします。
+5. 生成ファイル、ビルド出力、キャッシュ、同梱したコードはコンテキストに含めないでください。Claude Code では、該当するフォルダーごとに `Read` ルールを、プロジェクトの `.claude/settings.json` にある `permissions.deny` に追加します。ほかのハーネスでは、ベンダーのドキュメントに記載された無視設定を使ってください。
+6. 製品、設計、セキュリティに関する決定は、ルートの指示ファイルからリンクした短いファイルにまとめます。
+7. 製品を起動し、ユーザーと同じように試すスキル、スクリプト、コマンドのいずれかを 1 つ書きます。これがあれば、`/test-suite` と `/plan-execute` が使います。
 
-## 実践対照表
+## 作業する
 
-| 実践 | Apothem の結びつき |
-|----------|-----------------|
-| 軽量な常時ロードのコンテキスト | `src/apothem/rules/token-budget-discipline.md` が常時オンのルールを短く保ちます。ルートのコンテキストファイルはポインタと重要な落とし穴のみを担うべきです。 |
-| オンデマンドの専門知識 | `src/apothem/skills/README.md` が `SKILL.md` 規約を定義します。パスフィルター付きの伴走ルールが、狭い手順を基底コンテキストの外に保ちます。 |
-| 階層化コンテキスト | 各ハーネスの行は `src/apothem/harnesses/<name>/capabilities.yml` で `layered_context_surface` を宣言します。`STANDARD-CONVENTION-PIN.md` がその行の権威であり続けます。 |
-| 隔離された探索 | [委任ワーカーガイド](/docs/usage/using-agents) は、別個のコンテキストウィンドウとコンパクトな返却契約を結びつけます。 |
-| シンボルナビゲーション | `lsp_symbol_navigation` は追跡対象の能力セルです。ベンダーがサポートするプラグインまたはツール面が固定されるまで、行は `tracked-gap` のままです。 |
-| 無視面 | `context_ignore_surface` が文書化された除外メカニズムを記録します。Claude Code アダプターは、`settings.json` の `permissions.deny` を通じて生成物とキャッシュの除外を投射します。 |
-| フック学習 | 通過クラスのフックは沈黙を保ちます。繰り返し現れる所見は、`src/apothem/rules/persistent-conventions-vigilance.md` の成果物進化サイクルを通じてルーティングされます。 |
-| 定期レビュー | 3〜6 か月ごと、および主要なハーネスやモデルの変更後に、`*-maintenance` 計画の頻度を用いて構成レビューを実行します。 |
+1. 広い範囲の検索は、読み取り専用の[サブエージェント](/docs/usage/using-agents)に任せます。サブエージェントは、編集の前に指摘事項の短い一覧を返します。
+2. ハーネスにシンボル検索やランゲージサーバーがあれば使います。なければ、パスを絞りファイルを指定して `rg` を使います。Apothem はランゲージサーバーを設定しません。
+3. 変更を対象にできる最も範囲の狭い lint やテストのコマンドを実行し、リリース前にはゲート全体を実行します。
+4. 3〜6 か月ごと、またハーネスやモデルを大きく変えた後に、設定を見直します。繰り返し出る指摘事項は、ルール、スキル、フックにします。
 
-## メンテナンスメモ
+## 各ハーネスが対応する機能
 
-機械可読のハーネス能力行は、4 つの大規模コードベースセルを携えます。
-`context_ignore_surface`、`layered_context_surface`、`lsp_symbol_navigation`、
-そして `hook_learning_capture` です。ベンダー面が変化するたびに、これらのセルを兄弟の
-`STANDARD-CONVENTION-PIN.md` と同期させてください。
+`src/apothem/harnesses/<name>/capabilities.yml` には、ハーネスごとに次の 4 項目が記録されています。`context_ignore_surface`、`layered_context_surface`、`lsp_symbol_navigation`、`hook_learning_capture` です。根拠は同じ場所の `STANDARD-CONVENTION-PIN.md` にあります。両方を一緒に変更してください。
 
-出典：
-[大規模コードベースの実践](https://claude.com/blog/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start)、
-[設定の権限](https://code.claude.com/docs/en/settings)。
+出典: [大規模コードベースでの実践例](https://claude.com/blog/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start)、[設定の権限](https://code.claude.com/docs/en/settings)。

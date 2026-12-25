@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the three-tier scalability classifier (`apothem.lib.plan_tiers`).
 
 Covers tier classification on both the phase and spec dimensions, the
@@ -95,6 +93,20 @@ class TestIsBorderline:
     )
     def test_non_borderline_counts_not_flagged(self, phases: int, specs: int) -> None:
         assert is_borderline(phases, specs) is False
+
+
+class TestProfileBoundaries:
+    """The profile's tier settings replace the default boundaries."""
+
+    def test_a_lower_medium_boundary_moves_the_tier(self) -> None:
+        assert classify_tier(35, 0) is Tier.SMALL
+        assert classify_tier(35, 0, phase_tiers=(30, 500)) is Tier.MEDIUM
+        assert classify_tier(0, 60, spec_tiers=(20, 50)) is Tier.LARGE
+
+    def test_the_borderline_band_follows_the_boundary(self) -> None:
+        assert not is_borderline(30, 0)
+        assert is_borderline(30, 0, phase_tiers=(30, 500))
+        assert not is_borderline(50, 0, phase_tiers=(30, 500))
 
 
 class TestTierInfrastructure:

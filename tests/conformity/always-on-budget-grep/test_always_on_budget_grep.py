@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Pass + fail regression fixture for the always-on-budget matcher.
 
 Always-on rules load into every session as standing directives, so the

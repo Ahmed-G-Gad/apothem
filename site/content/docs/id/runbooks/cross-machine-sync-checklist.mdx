@@ -1,182 +1,144 @@
 ---
-title: "Daftar Periksa Verifikasi Sinkronisasi Antar-Mesin"
-description: "Prosedur verifikasi untuk memastikan adapter Claude Code terpasang, tervalidasi, dan terhapus dengan benar pada host baru, dengan pemeriksaan portabilitas yang lengkap."
+title: "Daftar periksa verifikasi sinkronisasi antarmesin"
+description: "Prosedur verifikasi untuk memastikan adapter Claude Code terpasang, tervalidasi, dan tercopot dengan benar di host baru dengan pemeriksaan portabilitas lengkap."
 machineTranslated: true
-sourceHash: "b241d44d7e0005f9"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Cakupan.** Daftar periksa ini memverifikasi lapisan portabilitas instalasi / penghapusan **adapter Claude Code** pada host kedua yang baru. Harness lain memiliki resep verifikasi per-host tersendiri yang didokumentasikan di [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses).
-
-> **Dua jalur, dua peran.** Pisahkan keduanya saat membaca daftar periksa ini. `$HOME/.apothem` adalah **engine home** — tempat pohon sumber dikloning dan tempat pemasang membaca, dapat ditimpa dengan `APOTHEM_HOME`. `~/.claude/` adalah **akar konfigurasi Claude Code** — permukaan keluaran adapter, tempat `settings.json` yang dimaterialisasi dan pohon pendukung ditempatkan. Mesin tidak pernah dipasang ke dalam `~/.claude/`; ganti dengan path keluaran native adapter saat memvalidasi harness yang berbeda.
-
-> **Verifikasi yang digerakkan operator atas lapisan portabilitas instalasi / penghapusan pada host kedua yang baru.** Tingkat publikasi (`vX.Y.Z`) disusun pada satu host Windows; klaim portabilitas (`CLAUDE.md` `portability: universal`) memerlukan latihan ujung-ke-ujung pada host kedua sebelum invarian multi-host memiliki bobot. Daftar periksa ini adalah resep verifikasi host kedua yang kanonis (adapter Claude Code).
-
+sourceHash: "785544f6b6b279c8"
 ---
 
-## 1. Prasyarat pada Host Kedua
+Jalankan ini di mesin kedua yang baru untuk memeriksa bahwa Apothem terpasang, lulus pemeriksaannya, dan tercopot di sana. Daftar ini mencakup adapter Claude Code; [halaman harness](/docs/harnesses) menyebutkan apa yang perlu diperiksa untuk alat lain.
 
-Jalankan pada host kedua sebelum memulai verifikasi:
+Dua folder mudah tertukar:
 
-| Item | Perintah | Diharapkan |
-|------|---------|----------|
-| Git terinstal | `git --version` | Git 2.40+ |
-| Python 3.10+ tersedia | `python3 --version` (POSIX) atau `py -3 --version` (Windows) | 3.10 / 3.11 / 3.12 / 3.13 |
-| Autentikasi GitHub (opsional, untuk klon / pemeriksaan API terautentikasi) | `gh auth status` | Masuk dengan akun yang diotorisasi untuk repo saat menggunakan alur kerja terautentikasi |
-| Shell tersedia | `bash --version` (POSIX) atau `pwsh --version` (Windows) | Bash 4+ atau PowerShell 7+ |
-| Tidak ada engine home sebelumnya | `ls "$HOME/.apothem" 2>&1` | "No such file or directory" — jika ada, cadangkan sebelum melanjutkan |
+- `$HOME/.apothem` berisi pohon sumber. `APOTHEM_HOME` memindahkannya.
+- `~/.claude/` adalah tempat Claude Code membaca konfigurasinya, dan tempat adapter menulis. Jangan pernah mengklon ke dalamnya.
 
-## 2. Verifikasi Klon-dan-Instal
+## 1. Sebelum mulai
 
-Jalankan pada host kedua:
+| Yang Anda perlukan | Periksa | Yang diharapkan |
+|---|---|---|
+| Git | `git --version` | Mencetak versi |
+| Python | `python3 --version`, atau `py -3 --version` di Windows | 3.10 hingga 3.15 |
+| Shell | `bash --version` atau `$PSVersionTable.PSVersion` | `sh` apa pun; PowerShell 5.1 atau yang lebih baru |
+| Claude Code | `claude --version` | Terpasang, atau atur `APOTHEM_INCLUDE_ABSENT=1` untuk melewati pemeriksaan alat |
+| `gpg` dan [kunci pemelihara](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) | `gpg --list-keys` | Hanya diperlukan untuk bagian 3 |
+| Tidak ada instalasi sebelumnya | `ls "$HOME/.apothem"` | "No such file or directory". Jika ada, cadangkan dulu. |
+
+## 2. Pasang dari klon
+
+Pemasang yang Anda jalankan lewat path-nya di dalam klon memasang klon itu. Pemasang tidak mencari rilis atau memeriksa tanda tangan.
 
 ```bash
-# Clone the published repo to the engine home. This is NOT ~/.claude — that
-# is the Claude Code configuration root the adapter writes into, and cloning
-# a source tree on top of it would bury the harness's own config.
 git clone https://github.com/ahmed-g-gad/apothem.git "$HOME/.apothem"
 cd "$HOME/.apothem"
 
-# (POSIX path) Run scripts/installer/install.sh dry-run first
-bash scripts/installer/install.sh --dry-run                                    # exit 0; prints Dry-run complete — no changes were made.
+# Linux and macOS
+bash scripts/installer/install.sh --dry-run     # exit 0, ends with: Dry-run complete — no changes were made.
+bash scripts/installer/install.sh               # exit 0
 
-# (POSIX path) Run scripts/installer/install.sh for real
-bash scripts/installer/install.sh                                               # exit 0; idempotent
-
-# (Windows path) PowerShell parallel
-pwsh -File scripts/installer/install.ps1 -DryRun                                # exit 0; prints Dry-run complete - no changes were made.
-pwsh -File scripts/installer/install.ps1                                        # exit 0
+# Windows
+pwsh -File scripts/installer/install.ps1 -DryRun
+pwsh -File scripts/installer/install.ps1
 ```
 
-Tangkap kode keluar dan banner stdout setiap perintah. Catat di `<second-host>/.audit/cross-machine-clone-install.md`.
-
-## 3. Disiplin Empat Elemen (sesuai `src/apothem/rules/production-ready-prs.md`)
-
-Verifikasi masing-masing dari empat invarian pada host kedua:
-
-### 3.1 Keamanan Tujuan yang Sudah Ada
+**Jalankan lagi, lima kali berturut-turut:**
 
 ```bash
-# Re-run installer at the same destination.
-bash scripts/installer/install.sh                                               # POSIX
-pwsh -File scripts/installer/install.ps1                                        # Windows
+for i in 1 2 3 4 5; do bash scripts/installer/install.sh; done        # Linux and macOS
+1..5 | ForEach-Object { pwsh -File scripts/installer/install.ps1 }    # Windows
 ```
 
-**Diharapkan:** Pemasang mendeteksi engine home yang sudah ada, melakukan checkout tag rilis di dalamnya alih-alih menginstal ulang atau menduplikasi; kode keluar 0.
+Setiap eksekusi keluar dengan kode 0, tidak mengubah apa pun setelah yang pertama, dan tidak meninggalkan berkas ganda. Pemasang tidak pernah menyunting profil shell Anda.
 
-### 3.2 Prasyarat Diperiksa
+## 3. Pasang sebuah rilis
+
+Salinan pemasang di luar klon mana pun mengambil rilis terbaru dan memeriksa tanda tangannya. Gunakan cara itu untuk menguji jalur rilis tanpa menyentuh pohon sumber di `~/.apothem`:
 
 ```bash
-# Run from a copy outside any checkout, with git not on PATH.
-d="$(mktemp -d)" && cp scripts/installer/install.sh "$d/" && PATH=<directory holding python3, click, rich and coreutils, but no git> /bin/sh "$d/install.sh"                            # POSIX (no git)
+d="$(mktemp -d)" && cp scripts/installer/install.sh "$d/"
+APOTHEM_HOME="$d/apothem" bash "$d/install.sh"      # exit 0; the source tree is in $d/apothem
+APOTHEM_HOME="$d/apothem" bash "$d/install.sh"      # exit 0; the same folder, updated in place
 ```
 
-**Diharapkan:** Pemasang menolak berjalan; mengeluarkan diagnostik "git not found" yang eksplisit; kode keluar bukan nol.
+```powershell
+$d = Join-Path $env:TEMP "apothem-check"; New-Item -ItemType Directory $d
+Copy-Item scripts/installer/install.ps1 $d
+$env:APOTHEM_HOME = "$d\apothem"; pwsh -File "$d\install.ps1"
+Remove-Item Env:APOTHEM_HOME
+```
 
-### 3.3 Jalan Ulang Idempoten
+Perintah `apothem` sekarang menjalankan salinan ini: jalankan pemasang di bagian 2 sekali lagi untuk mengarahkannya kembali ke klon. Cadangan dan catatan instalasi masuk ke `~/.apothem`, apa pun nilai `APOTHEM_HOME`. [Variabel lingkungan pemasang](/docs/how-to/installer-environment-variables) mencantumkan sisanya.
+
+**Tanpa git, pemasang harus menolak:**
 
 ```bash
-# Run installer N times back-to-back.
-for i in 1 2 3 4 5; do bash scripts/installer/install.sh; done                  # POSIX
-1..5 | ForEach-Object { pwsh -File scripts/installer/install.ps1 }              # Windows
+PATH=<folder with python3, click, rich and coreutils, but no git> /bin/sh "$d/install.sh"
 ```
 
-**Diharapkan:** Setiap pemanggilan keluar dengan 0; tidak ada efek samping setelah pemanggilan pertama; tidak ada berkas duplikat; tidak ada duplikasi RC shell-profile.
+Yang diharapkan: `git not found in PATH`, dan kode keluar bukan nol.
 
-### 3.4 Dapat Dikonfigurasi lewat Variabel Lingkungan
+## 4. Jalankan pemeriksaan
 
-```bash
-# Install to a non-default engine home. APOTHEM_HOME is the destination
-# override the installers actually read; see the installer-environment-variables
-# reference for the full set.
-APOTHEM_HOME=/tmp/alt-apothem bash scripts/installer/install.sh                 # POSIX
-$env:APOTHEM_HOME='C:\tmp\alt-apothem'; pwsh -File scripts/installer/install.ps1   # Windows
-```
-
-**Diharapkan:** Pemasang menghormati variabel lingkungan; `$HOME/.apothem` default TIDAK dibuat; tujuan alternatif berisi tata letak yang diharapkan.
-
-## 4. Verifikasi Suite Validator (Pasca-Instal)
+Ini memerlukan alat pengembangan: `pip install -e ".[dev]"` di lingkungan virtual.
 
 ```bash
 cd "$HOME/.apothem"
-make validate                                                 # conformity gate --all --strict; exit 0
-make headers-doctor                                           # file-header-grep → passed:true
-make ai-surfaces-doctor                                       # multi-surface-coherence → passed:true
-make plans-doctor                                             # no-global-plans + plans-discipline-language
-make lint                                                     # ruff check + ruff format --check + mypy
-make test                                                     # exit 0, no failures
+make validate               # the conformity gate, strict
+make ai-surfaces-doctor     # instruction files agree with each other
+make plans-doctor           # plans location and wording
+make lint                   # ruff check, ruff format --check, mypy
+make test                   # the whole test suite
 ```
 
-**Diharapkan:** Setiap gerbang hijau. Tangkap kode keluar dan baris ringkasan.
+Setiap perintah keluar dengan kode 0.
 
-## 5. Verifikasi Penghapusan
+## 5. Copot
 
-Jalankan perintah-perintah ini dari `$HOME/.apothem`, folder yang dimasuki pada bagian 4.
-Uninstal menghapus shim `apothem`, sehingga baris `verify` menjalankan mesin dari
-sumber yang disimpan dengan `python3 -m`, yang membaca modul dari folder saat ini
-terlebih dahulu: jalankan hanya dari folder itu atau folder lain yang Anda percayai.
+Jalankan perintah ini dari `$HOME/.apothem`. Pencopotan membuang perintah `apothem`, sehingga `verify` dimulai dari sumber yang dipertahankan dengan `python3 -m`, yang membaca modul dari folder saat ini lebih dulu: gunakan hanya folder ini atau folder lain yang Anda percaya.
 
 ```bash
-# POSIX path — interactive uninstall
-bash scripts/installer/uninstall.sh                           # answers: "y" to confirm
-PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code    # reports the harness as not installed
+bash scripts/installer/uninstall.sh             # answer y
+PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code
 
-# Re-install from the kept checkout, then uninstall non-interactively
-bash scripts/installer/install.sh
-bash scripts/installer/uninstall.sh --yes
-PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code    # reports the harness as not installed
+bash scripts/installer/install.sh               # install again from the kept clone
+bash scripts/installer/uninstall.sh --yes       # no question this time
+PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code
 ```
 
-**Diharapkan:** Alur interaktif menampilkan prompt; `--yes` melewati prompt untuk jalan batch; kedua alur membiarkan akar konfigurasi Claude Code bebas dari berkas yang dimaterialisasi Apothem; shim `apothem` dihapus (`~/.local/bin/apothem`; shim `apothem.cmd` di `%LOCALAPPDATA%\Microsoft\WindowsApps` hanya dihapus oleh `uninstall.ps1`).
+Setelah setiap pencopotan:
 
-## 6. Verifikasi Pengaman Keselamatan
+- `verify` keluar dengan kode 1 dan menyatakan bahwa harness `NOT verified`.
+- `~/.claude/` tidak berisi berkas yang ditulis Apothem.
+- Perintahnya hilang: `~/.local/bin/apothem`, atau di Windows `apothem.cmd` di `%LOCALAPPDATA%\Microsoft\WindowsApps`, yang hanya dibuang oleh `uninstall.ps1`.
 
-Pengaman penghapus adalah pemeriksaan bentuk pohon sumber, bukan berkas sentinel: ia hanya berjalan ketika target memuat `src/apothem/` bersama salah satu dari `pyproject.toml` atau `.claude-plugin/`. Jalankan probe ini dengan `APOTHEM_HOME`, variabel yang dibaca skrip — probe yang ditulis terhadap variabel yang diabaikan skrip tidak menguji pengaman, melainkan menjalankan penghapus terhadap instalasi nyata Anda.
+## 6. Periksa bahwa pencopot menolak folder yang salah
+
+Pencopot hanya berjalan pada folder yang berisi `src/apothem/` dan `pyproject.toml` atau `.claude-plugin/`.
+
+**Atur variabel persis seperti yang ditunjukkan.** Jika `APOTHEM_HOME` kosong atau salah eja, skrip memakai `~/.apothem` dan mencopot instalasi asli Anda.
 
 ```bash
-# Run uninstall against a directory that is not an apothem source tree.
-mkdir -p /tmp/not-an-apothem-install
-APOTHEM_HOME=/tmp/not-an-apothem-install bash scripts/installer/uninstall.sh --yes
+e="$(mktemp -d)"
+APOTHEM_HOME="$e" bash scripts/installer/uninstall.sh --yes
+APOTHEM_SOURCE="$e" bash scripts/installer/uninstall.sh --yes
+APOTHEM_HOME="$HOME" bash scripts/installer/uninstall.sh --yes
+APOTHEM_HOME=/ bash scripts/installer/uninstall.sh --yes
 ```
 
-**Diharapkan:** Penghapus menolak; mengeluarkan `No apothem source found at /tmp/not-an-apothem-install — nothing to uninstall`; kode keluar bukan nol. Path TIDAK disentuh.
+Masing-masing keluar dengan kode 1 dan tidak membuang apa pun:
 
-```bash
-# Run uninstall against $HOME and /.
-APOTHEM_HOME=$HOME bash scripts/installer/uninstall.sh --yes 2>&1 | tail -3
-APOTHEM_HOME=/ bash scripts/installer/uninstall.sh --yes 2>&1 | tail -3
-```
+| Uji | Pesan |
+|---|---|
+| `APOTHEM_HOME` pada folder kosong | `No Apothem source found at <folder> — nothing to uninstall` |
+| `APOTHEM_SOURCE` pada folder kosong | `APOTHEM_SOURCE is not an Apothem source tree: <folder>` |
+| `APOTHEM_HOME` pada folder home Anda atau `/` | Pesan pertama, atau `Could not create the lock` jika Anda tidak bisa menulis di samping folder itu |
 
-**Diharapkan:** `APOTHEM_HOME=$HOME` dan `APOTHEM_HOME=/` masing-masing menolak dengan diagnostik `No apothem source found at …`, dan tidak satu pun menyentuh sistem berkas. `APOTHEM_HOME` kosong sengaja dikecualikan: ia jatuh kembali ke `~/.apothem`, tempat instalasi asli dapat berada.
+## 7. Catat hasilnya
 
-```bash
-# An explicit APOTHEM_SOURCE that is not a source tree is rejected separately.
-APOTHEM_SOURCE=/tmp/not-an-apothem-install bash scripts/installer/uninstall.sh --yes
-```
+- [ ] Bagian 1: semuanya siap
+- [ ] Bagian 2: klon terpasang, dan menjalankannya lagi tidak mengubah apa pun
+- [ ] Bagian 3: rilis terpasang ke `APOTHEM_HOME`, dan mesin tanpa git ditolak
+- [ ] Bagian 4: setiap pemeriksaan keluar dengan kode 0
+- [ ] Bagian 5: kedua pencopotan tidak meninggalkan apa pun
+- [ ] Bagian 6: setiap folder yang salah ditolak
 
-**Diharapkan:** Menolak dengan `APOTHEM_SOURCE is not an apothem source tree: /tmp/not-an-apothem-install`; kode keluar bukan nol.
-
-## 7. Pelaporan
-
-Setelah jalan pada host kedua, tangkap hasil di:
-
-- `<second-host>/.audit/cross-machine-clone-install.md` (hasil perintah klon + instal)
-- `<second-host>/.audit/cross-machine-validators.md` (hasil validator Bagian 4)
-- `<second-host>/.audit/cross-machine-uninstall.md` (hasil penghapusan dan pengaman keselamatan Bagian 5–6)
-
-Sampaikan temuan kepada pemelihara:
-
-- ✅ semua invarian disiplin empat elemen berlaku + semua gerbang validator hijau + semua pengaman keselamatan penghapusan menolak target yang tidak aman → klaim `portability: universal` dari publikasi terverifikasi secara ujung-ke-ujung
-- ❌ kegagalan apa pun → ajukan isu di `https://github.com/ahmed-g-gad/apothem/issues/new` dengan bagian yang gagal dan output yang ditangkap; pemelihara melakukan triase
-
-## 8. Kriteria Penerimaan
-
-- [ ] §1 prasyarat terpenuhi
-- [ ] §2 klon-dan-instal berhasil pada shell POSIX maupun Windows
-- [ ] §3 disiplin empat elemen berlaku (keamanan tujuan yang sudah ada; prasyarat diperiksa; idempoten; dapat dikonfigurasi lewat variabel lingkungan)
-- [ ] §4 setiap gerbang validator hijau
-- [ ] §5 penghapusan interaktif berhasil; `--yes` berhasil tanpa prompt
-- [ ] §6 setiap penolakan pengaman keselamatan terpicu
-- [ ] §7 hasil ditangkap pada path audit yang didokumentasikan
-
-Ketika setiap kotak centang di atas dicentang pada host kedua yang baru, verifikasi sinkronisasi lintas-mesin selesai dan klaim `portability: universal` terverifikasi secara ujung-ke-ujung.
+Lakukan sekali di Windows dan sekali di Linux atau macOS. Simpan kode keluar dan baris-baris terakhir tiap perintah; folder `.audit/` milik klon diabaikan git. Jika sebuah langkah gagal, [buka issue](https://github.com/ahmed-g-gad/apothem/issues/new) dengan menyebut bagiannya beserta keluarannya.

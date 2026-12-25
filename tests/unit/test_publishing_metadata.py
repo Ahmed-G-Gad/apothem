@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """What the registries and listing pages show about Apothem reads correctly.
 
 The npm registry cuts a package description at 255 characters, so the 1.6.0

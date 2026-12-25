@@ -1,15 +1,11 @@
 ---
 title: "Hermes"
-description: "Hermes（プレビュー）向けの Apothem ハーネスアダプター。"
+description: "Apothem が Hermes 向けに設定するもの: スキル、作業規律、MCP サーバー、各システムでのインストール先フォルダー、Hermes に届くルール、更新で削除されるもの。"
 machineTranslated: true
-sourceHash: "afa4e3b9d99bfe13"
+sourceHash: "e6d51e67bf5bda75"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **ベンダー：** Nous Research
-- **インストール名：** `hermes`
-- **ステータス：** プレビュー
-- **ネイティブ設定：** `~/.hermes/config.yaml`
+Nous Research の Hermes には、Apothem のスキル、あなたのプロファイルの MCP サーバー、そして Apothem の[作業規律](#作業規律)をまとめた短いスキル 1 つが入ります。Hermes はこの短いスキルをすべてのセッションで読み込みます。**ほかの Apothem のルールやフックは、Hermes が自分で読み込むことはありません。** それらのファイルは参照用に置かれます。このアダプターはプレビュー版です。
 
 ## インストール
 
@@ -17,152 +13,144 @@ sourceHash: "afa4e3b9d99bfe13"
 apothem install --harness hermes
 ```
 
-アダプターは共有プロファイルを Hermes Agent のユーザーグローバル設定ファイルへ変換し、Apothem のサポートコホートをハーネスルート配下にインストールします。
+## インストール先
 
-**書き込まれるファイル：** `~/.hermes/config.yaml`、プロファイルドキュメント
-`~/.hermes/apothem/rules/00-apothem-profile.md`、および
-`~/.hermes/.apothem/support/` 配下のサポートファイル。インストールでは Apothem のデータフォルダー
-（デフォルトは `~/.hermes/.apothem/`）も作成され、その中に `contexts/`、`learning/`、`memory/` が置かれます。計画はプロジェクト内の `.apothem/plans/` にのみ置かれます。
+Apothem は Hermes が読むフォルダーを使い、そのフォルダーと、何によって決まったかを表示します。
 
-インストールと更新のたびに、`~/.hermes/apothem/rules/` 内にある、Apothem が置いたのではないすべてのファイルが、`~/.apothem/backups/` 配下のバックアップセットに保存されたうえで削除されます。
-そのバックアップは、このハーネスのより新しいバックアップセットが 10 個できた時点で削除されるため、あなた自身のファイルは別の場所に保管してください。
+1. `HERMES_HOME` が設定されていて空でなければ、そのフォルダー。先頭の `~` と `$HOME` などの変数は、Hermes と同じく使えます。
+2. それ以外で Windows の場合は `%LOCALAPPDATA%\hermes`。
+3. それ以外は `~/.hermes`。
 
-以前のリリース（[変更履歴](/docs/changelog)に記載）は、インストールと更新のたびに、`~/.hermes/cli-config.yaml` と `~/.hermes/profile.yaml` も、`~/.apothem/backups/<timestamp>/hermes/` 配下のバックアップセットにコピーしたうえで削除していました。
-現在のリリースはどちらのファイルにも触れません。
-取り戻すには、Apothem を再度実行する前に `~/.apothem/backups/` を別の場所にコピーし、そのコピーからファイルを手で `~/.hermes/` に戻してください。
-復旧の詳しい手順は[変更履歴](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)にあります。
+このページの `~/.hermes/` は、使用中のフォルダーを指します。
 
-プロファイルドキュメントは、Apothem サポートファイルのセクションで終わります。
-このセクションは、リポジトリ形式の各参照（`rules/<name>.md`、`templates/...`、`hooks/...`）が解決される先の、`~/.hermes/.apothem/support/` 配下の絶対ディレクトリを示します。
+- **`HERMES_HOME` は両方の場所で設定してください。** Hermes を実行する場所と、Apothem を実行する場所です。
+- **完全なパスを使ってください。** 相対指定の `HERMES_HOME` や `LOCALAPPDATA` は現在いるフォルダーによって変わるため、警告が出ます。
+- **範囲が広すぎるフォルダーは拒否されます。** フォルダーがホームフォルダー、その上位のフォルダー、またはドライブ全体の場合、インストールと更新は停止します。`verify` と `uninstall` はそこでも動作します。
+- **ホームフォルダー内のパスでも、リンクによってホームフォルダーの外に出る場合**、インストール、アンインストール、ロールバックは停止します。ホームフォルダーの外のフォルダーを使うには、そのフォルダー自体のパスを指定してください。
+- **別のフォルダーへのインストールは残ります。** ただし、下の Windows の場合は除きます。削除するには、`HERMES_HOME` をそのフォルダーに設定してアンインストールを実行してください。
 
-## プロファイルからネイティブ設定へのマッピング
+### Windows の古い `~/.hermes` インストール
 
-アダプターは Apothem の共有プロファイルを読み取り、プロファイルの MCP インベントリを含む
-ネイティブの YAML 設定をレンダリングします。MCP サーバーは、プロファイルの `mcp_servers`
-セクションから取得されます。ファイルとしてコピーされるのではなく、インストールと更新のたびに
-`config.yaml` へレンダリングされます。アダプターはまた、Hermes が読む追加のスキルディレクトリの
-リストである `skills.external_dirs` に `~/.hermes/.apothem/support/skills` を追加します。これにより
-Hermes はインストールされたスキルを見つけます。このエントリーは、あなたがすでに列挙している
-エントリーの後に置かれ、あなたの他のキーはそのまま残ります。プロファイルのアイデンティティ、
-プリファレンス、ルールはプロファイルドキュメントに入ります。共有のコマンド、スキル、ヘルパー定義、ルール、テンプレート、
-フックプロンプトは、サポート資料として `~/.hermes/.apothem/support/` 配下に配置されます。
+Windows で `HERMES_HOME` が未設定の場合、Hermes は `~/.hermes` を読みません。インストール記録でそこに Apothem のインストールがあるとわかる場合、次のインストールまたは更新は、ほかに何があるかを調べます。
 
-## 互換性に関する注意
+**Apothem のファイルとそのデータフォルダーしかない場合:** メモリー、コンテキスト、学習のファイルを新しいデータフォルダーにコピーし、バックアップを取ったうえで古いインストールを削除します。プランは移動せず、そのフォルダー名をメッセージで示します。ファイルをコピーできない場合や、新しいフォルダーに同じ名前で内容の違うファイルがある場合は、古いインストールを残し、警告でそのファイル名を示して、次の更新で再試行します。
 
-プレビュー版のアダプターです。
-Hermes は `skills.external_dirs` を通じて Apothem のスキルを読み込みますが、サポートツリーの残りの部分もプロファイルドキュメントも自ら読み込みません。`config.yaml` 内の他のどの設定もそこを指していないため、Hermes のインストールは Apothem のルールもフックも追加しません。
+**ほかに何かある場合**（`.env`、`sessions/`、`logs/`、あるいはあなたの設定やコメントがある `config.yaml` など）: 古いインストールを残し、見つかったものを警告で示します。Apothem からは見えない `HERMES_HOME` を指定して Hermes が起動されている可能性があるためです。この場合は次のようにしてください。
 
-Hermes は、自身が読み取るプロジェクトファイルに別のインストールが書き込んだ Apothem のブロックを実際に読み込みます。
-Hermes は 1 セッションにつき 1 種類のプロジェクトコンテキストしか読み込みません。
-読み込まれるのは、空でないファイルがある最初の種類で、その順序は、`.hermes.md` または `HERMES.md`、`AGENTS.md` ファイル（各フォルダーでは、空でない `AGENTS.override.md` が、その隣の `AGENTS.md` の代わりに読み込まれます）、`CLAUDE.md`、その後に別のエディターのルールファイルです。
-そのため、次の各ファイルが Hermes に届くのは、それぞれの横に書かれた条件を満たす場合に限られます。
+- Hermes が `~/.hermes` を使っている場合は、Apothem を実行する場所でも `HERMES_HOME` をこのフォルダーに設定して、もう一度更新してください。
+- 使っていない場合は、それらのファイルを外に移して、もう一度更新してください。
 
-```text
-<project>/AGENTS.md                         when the project has no .hermes.md or HERMES.md
-                                            and no AGENTS.override.md beside it
-<project>/.cursor/rules/apothem-rules.mdc   when the project has no .hermes.md, HERMES.md,
-                                            AGENTS.override.md, AGENTS.md or CLAUDE.md
-```
+アンインストールは、現在のインストールに加えて古いインストールも削除し、Apothem が書き込んでいないファイルはすべて残します。確認の質問では現在のフォルダー名だけを示し、最後の警告で `~/.hermes` を示します。
 
-Hermes は、`.hermes.md` と `HERMES.md` を、開始したフォルダーから git ルートまで上方向に探し、`AGENTS.md` ファイルを git ルートから下方向に読み取るため、プロジェクトより上位のフォルダーにあるそのようなファイルも対象に含まれます。
-空のファイルは対象になりません。
-空の `.hermes.md` は、その隣の `HERMES.md` も隠すため、その `HERMES.md` にテキストがあっても、Hermes は `AGENTS.md` ファイルに進みます。
-これらの条件は、プロジェクト内で開始したセッションに適用されます。
-プロジェクトより上位のフォルダーで開始したセッションでも、プロジェクトにどのような `.hermes.md` や `HERMES.md` があっても、そのセッションがプロジェクト内のファイルを初めて操作するときに、`<project>/AGENTS.md`、またはその隣にある空でない `AGENTS.override.md` を読み込むことがあります。
-Hermes は、ホームフォルダーと一部のコンテナーフォルダーでは、これをスキップします。
+## 書き込まれるもの
 
-[Kimi Code](/docs/harnesses/kimi-code) 向けの Apothem のインストールが 1 つ目のファイルを書き込み、[別のエディター向けのインストール](/docs/harnesses/cursor)が 2 つ目のファイルを書き込みます。
-`--project` を付けて実行した Hermes のインストールは、そのようなファイルと、それを書き込んだインストールを挙げます。
+| `~/.hermes/` 配下 | 内容 |
+| --- | --- |
+| `config.yaml` | `mcp_servers` 配下の、あなたのプロファイルの MCP サーバーと、`skills.external_dirs` と `skills.auto_load` のエントリー 1 つずつ。ほかのキーは残ります |
+| `.apothem/support/skills/` | スキルと、スキルとしてのコマンド。`external_dirs` のエントリーはここを指します |
+| `.apothem/support/` | サブエージェント、ルール、テンプレート、フックファイルも置かれます（参照用） |
+| `apothem/rules/00-apothem-profile.md` | あなたのプロファイルと、サポートファイルの完全なパス |
+| `.apothem/` | あなたのデータ: `contexts/`、`learning/`、`memory/`。プロファイルの `workspace` 設定では移動しません。[プラン](/docs/reference/plans-discipline)は各プロジェクトに残ります |
 
-**名前の衝突。** Hermes はスキルについて次の優先順位を文書化しています：プロジェクトのスキル（`<project>/.hermes/skills/` と `<project>/.agents/skills/`）、次に `~/.hermes/skills/`、次に `skills.create_dir`、次に `skills.external_dirs` 配下に列挙されたフォルダーです。
-Apothem のディレクトリは `external_dirs` のエントリーなので、最後になります。
-確認した Hermes のドキュメントは、2 つの場所に同じ名前のスキルがある場合に Hermes がどちらのコピーを読み込むかを述べていません。Apothem はこの順序を先の場所が勝つものと解釈しているため、先の場所にあなたが置いている同じ名前のスキルが Apothem のコピーより優先されると考えてください。
-Hermes のインストールは、それより前の場所には決して書き込みません。`~/.hermes/` 内で書き込むのは `config.yaml`、`apothem/rules/`、`.apothem/` だけなので、インストール、更新、アンインストールが、あなたがそこに置いているスキルを置き換えることはありません。
+**`~/.hermes/apothem/rules/` にファイルを置かないでください。** インストールと更新のたびに、そこにある Apothem が書き込んでいないファイルはすべて削除されます。先に保存しますが、そのバックアップは、新しいバックアップが 10 個できると消えます。
 
-`apothem update` は、`skills.config` やあなた自身の `skills.external_dirs` のエントリーを含め、あなたが `config.yaml` に追加したキーを保持します。
-アダプターはプロファイルの MCP インベントリを、Hermes が MCP サーバーを読み取るトップレベルの `mcp_servers` キーの下に書き込みます。
-以前の Apothem リリースはそれを `auxiliary.mcp` の下に書き込んでいましたが、Hermes はこれを MCP ツールのディスパッチ用の補助モデルとして読み取ります。`apothem update` と `apothem uninstall` はどちらも、そのブロックが、そうしたリリースがあなたの現在の共有プロファイルから書き込むであろう内容と一致している場合は、そのブロックを削除します（そのブロックが残る場合については[アンインストール](#アンインストール)を参照）。
-（Hermes の振る舞いは、Hermes のユーザーガイドの[スキル](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills)（2026-10-24 に参照）と [MCP](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/mcp.md)（2026-10-02 に参照）に関するページに基づきます。）
+**ブラウザーとデスクトップ:** ブラウザー操作は組み込みです（browser ツールセット）。デスクトップ操作も組み込みです（`hermes tools` で有効にする `computer_use` ツールセット）。
 
-**`config.yaml` 内のコメント。** Apothem は、コメントを削除する YAML ライブラリでファイルを書き直します。
-ファイルにあなたのコメントが含まれていてエントリーがない場合、Apothem はファイルに手を付けず、インストールはそのキーを挙げるメッセージを出して停止します。
-エントリーを自分で追加してから、再度インストールを実行してください。
+### スキル
+
+Hermes は次の順でスキルを探します（[skills](https://hermesagent.com/docs/user-guide/features/skills)、2026-12-22 閲覧）。
+
+1. プロジェクトの `.hermes/skills/` と `.agents/skills/`
+2. `~/.hermes/skills/`
+3. `skills.create_dir`
+4. `skills.external_dirs`（Apothem のスキルがある場所）
+
+そのため、**同じ名前のあなたのスキルが優先され、** Hermes は Apothem のスキルが隠されたことを記録します。インストールは最初の 3 つには書き込みません。
+
+`/plan` と `/goal` は Hermes 独自のコマンドで、組み込みと同じ名前のスキルはそこでコマンドになりません。そのため、インストールはこの 2 つを省きます。
+
+**Hermes がモデルに見せるのは、各スキルの説明の冒頭だけです。** 既定では 60 文字です（[configuration](https://hermesagent.com/docs/user-guide/configuration#skill-index-description-width)、2026-12-25 閲覧）。Apothem の説明は最大 250 文字あります。Hermes が違うスキルを選ぶ場合や、どのスキルも選ばない場合は、`hermes config set skills.index_desc_limit 250` を実行してください。一覧が長くなるとセッションごとに使うトークンが増えるため、インストールではこの値を設定しません。
+
+### 作業規律
+
+インストールは `apothem-disciplines` というスキルを 1 つ追加し、その名前を `skills.auto_load` に加えます。Hermes は、新しいセッションを始めるたびに、この一覧にある各スキルの全文を読み込みます。チャットやスケジュール実行のセッションも同じです（[command line](https://hermesagent.com/docs/user-guide/cli)、2026-12-25 閲覧）。内容は、ほかのツールでは指示ファイルに入る短い文章です。依頼の前提を確かめる、事実を捏造しない、何を確認したかを述べる、といったものです。ルールの全文とあなたのプロファイルの場所も示します。
+
+- **あなたのファイルは変わりません。** Apothem は、Hermes の性格を決める `SOUL.md` にも、プロジェクトのファイルにも書き込みません。`auto_load` にあるあなたのエントリーは先頭に残ります。
+- **読み込まれない場合:** Hermes が作業の一部のために起動するサブエージェント、`--ignore-rules` を付けて開始したセッション、スキル用のツールがないセッション。
+- **無効にするには、** `hermes skills config` でこのスキルを無効にしてください。エントリーを削除しただけでは、次の更新で元に戻ります。
+
+### MCP サーバー
+
+Hermes は `mcp_servers` から読み込みます（[MCP](https://hermesagent.com/docs/user-guide/features/mcp)、2026-12-22 閲覧）。リモートサーバーは `url` を使って書き込み、プロファイルで指定されていれば `transport: sse` も付けます。
+
+以前の Apothem リリースは `auxiliary.mcp` に書き込んでいましたが、Hermes はこのキーを別の目的に使います。更新またはアンインストールは、そのブロックが、そうしたリリースが現在のプロファイルから書き込む内容とまだ一致する場合に削除します。あなたが編集した場合、プロファイルのサーバーが変わった場合、読み取れるプロファイルがない場合は残ります。`auxiliary` のほかの部分は常に残ります。
+
+### `config.yaml` のコメント
+
+Apothem は、コメントを失わずにこのファイルを書き直すことができません。ファイルにコメントがある場合は次のとおりです。
+
+- **`external_dirs` のエントリーがない場合、** インストールは停止し、ファイルを変更せずに、そのキー名を示します。
+- **`auto_load` のエントリーだけがない場合、** インストールと更新は続行し、警告を表示します。追加するまで `verify` は失敗します。
+
+両方を自分で追加してから、もう一度インストールしてください。
 
 ```yaml
 skills:
   external_dirs:
     - ~/.hermes/.apothem/support/skills
+  auto_load:
+    - apothem-disciplines
 ```
 
-あなたが自分で追加したエントリーはあなたのものとみなされます。このディレクトリをすでに列挙している場合、Apothem はあなたのエントリーをそのまま保持し、アンインストールはそれをそのまま残します。
+Hermes フォルダーが `~/.hermes` でない場合は、`C:/Users/you/AppData/Local/hermes/.apothem/support/skills` のように、スラッシュを使った完全なパスを書いてください。あなたが追加したエントリーはあなたのもので、アンインストールは残します。
 
-## 検証
+## 別のインストールのルール
 
-```bash
-apothem verify --harness hermes
+Hermes は、別のインストールが、Hermes の読むプロジェクトファイルに書き込んだ Apothem ブロックは読み込みます。セッションごとに読み込むファイルは 1 種類で、次のうちテキストがある最初のものです。
+
+1. `.hermes.md` または `HERMES.md`
+2. `AGENTS.md` ファイル。各フォルダーでは、テキストのある `AGENTS.override.md` が隣の `AGENTS.md` の代わりになります
+3. `CLAUDE.md`
+4. 別のエディターのルールファイル
+
+そのため、次の 2 つが Hermes に届くのは、次の場合だけです。
+
+```text
+<project>/AGENTS.md                         the project has no .hermes.md or HERMES.md
+                                            and no AGENTS.override.md beside it
+<project>/.cursor/rules/apothem-rules.mdc   the project has no .hermes.md, HERMES.md,
+                                            AGENTS.override.md, AGENTS.md or CLAUDE.md
 ```
 
-verify コマンドは次のことを確認します。
+[Kimi Code](/docs/harnesses/kimi-code) のインストールが 1 つ目を、[別のエディター向けのインストール](/docs/harnesses/grok-build)が 2 つ目を書き込みます。`--project` を付けて Hermes をインストールすると、そうしたファイルと、書き込んだインストールが表示されます。
 
-1. ネイティブ設定が想定されたパスに存在すること。
-2. 管理対象の各ターゲットが存在すること。管理対象のファイルは空ではなく、JSON または YAML の設定は解析できること。`--profile PATH` を追加すると、インストールされたファイルがそのプロファイルと一致することも確認します。
-3. ネイティブ設定の `skills.external_dirs` に `~/.hermes/.apothem/support/skills` が記載されていること。そのエントリーがないと Hermes はインストールされたスキルを読み込みません。`apothem update` がそれを再び追加します。
-4. アダプター固有の検証ルーチンが成功を報告すること。
+- **プロジェクトより上のフォルダーも対象です。** Hermes は、起動したフォルダーから git のルートまで `.hermes.md` と `HERMES.md` を探し、`AGENTS.md` は git のルートから下へ読みます。
+- **空のファイルは数えません。** ただし、空の `.hermes.md` は隣の `HERMES.md` を隠します。
+- **プロジェクトより上で開始したセッション**でも、プロジェクト内のファイルを初めて扱うときに、`.hermes.md` や `HERMES.md` の内容に関係なく、プロジェクトの `AGENTS.md`、または隣のテキストがある `AGENTS.override.md` が読み込まれることがあります。Hermes は、ホームフォルダーといくつかのコンテナー用フォルダーではこれを行いません。
 
-## 更新
+## 確認・更新・アンインストール
 
-```bash
-apothem update --harness hermes
-```
+3 つとも[共通の節](/docs/harnesses#check-update-and-uninstall)で説明しています。Hermes の場合は次のとおりです。
 
-現在の共有プロファイルの状態からネイティブ設定を再導出します。`skills.external_dirs` 内の Apothem のエントリーは、何度更新しても 1 回だけ記載されたままです。
-`~/.config/apothem/profile.yaml` を編集した後、またはインストール済みの Apothem パッケージをアップグレードした後に実行してください。
+- **verify** は、`skills.external_dirs` に Apothem のフォルダーがあることと、`skills.auto_load` に `apothem-disciplines` があることも確認します。前者がないと、Hermes はスキルを 1 つも読み込みません。どちらも、更新すると追加し直します。
+- **アンインストール**は、インストールが記録したサーバーと 2 つのエントリーだけを削除します。
+- **`apothem rollback`** は、あなたのエントリー（移動したものを含む）があるメモリー、コンテキスト、学習のフォルダーを残し、どれを残したかを示します。
 
-## アンインストール
+### 以前のリリースが削除したファイルの復旧
 
-```bash
-apothem uninstall --harness hermes
-```
+以前のリリースは、インストールと更新のたびに `~/.hermes/cli-config.yaml` と `~/.hermes/profile.yaml` を削除していました。このリリースはどちらも変更せずに残します。削除の前に、コピーが `~/.apothem/backups/<timestamp>/hermes/` に保存されました。
 
-アダプターが追加したものを削除します。対象は、インストールが `config.yaml` に記録した `mcp_servers` のエントリと `skills.external_dirs` のエントリ（あなた自身の `external_dirs` のエントリや `skills.config` を含め、あなた自身のキーは残り、ファイルが削除されるのは Apothem がそれを作成し、かつあなたのものが何も残っていない場合のみです）、プロファイルドキュメント、およびサポートツリーです。
-共有プロファイルの YAML と Apothem エンジンには影響しません。
+1. Apothem を再び実行する前に、`~/.apothem/backups/` を別の場所にコピーしてください。
+2. そこからファイルを、手作業で `~/.hermes/` にコピーして戻してください。
 
-以前のリリースが作成したインストール（プロファイルのサーバーを `auxiliary.mcp` の下に書き込んでいたもの）でも、そのブロックは、`~/.config/apothem/profile.yaml` にあるあなたの現在の共有プロファイルから、そのリリースが書き込むであろう内容と一致している場合に削除されます。
-これは `apothem update` が適用するのと同じルールであるため、先に更新せずにアンインストールしても、プロファイルの MCP サーバーが変わっていない間は、古いブロックは残りません。
-あなたが編集したブロック、あなたの現在のプロファイルの MCP サーバーとはもはや一致しないブロック、または比較対象となる読み取り可能な共有プロファイルがないブロックはそのまま残り、`auxiliary` のそれ以外の設定は常に残ります。
+該当するリリースは[変更履歴](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)に記載しています。
 
-## コンフォーミティゲート
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-プロジェクトのフォルダーから実行します。Windows では、`python3` の代わりに `python` を使い、
-フルパスを指定します。Windows PowerShell と cmd は `~` を展開しないためです。
-PowerShell では `$HOME\.apothem\src\apothem\conformity\gate.py`、
-cmd では `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` です。このパスは
-インストーラーがエンジンを置く場所で、`-E -s` はあなたの `PYTHONPATH` とユーザーの
-site-packages をゲートから締め出します。両者とその他のインストールについては
-[コンフォーミティゲート](/docs/conformity-gate)で説明しています。
-
-## トラブルシューティング
+## 問題と対処法
 
 | 症状 | 対処 |
-|---------|-----|
-| 設定ファイルが見つからない | `apothem install --harness hermes` を再実行する |
-| 検証が失敗した | `apothem update --harness hermes` を実行してから、再度検証する |
-| 想定外の設定内容 | `~/.config/apothem/profile.yaml` または `--profile PATH` を確認してから、`apothem update --harness hermes` を再実行する |
-| インストールが、`config.yaml` 内のコメントに関するメッセージを出して停止する | Apothem は、コメントを取り除かなければならないファイルを書き直さない。[互換性に関する注意](#互換性に関する注意)に示した `skills.external_dirs` のエントリーを自分で追加してから、再度インストールを実行する |
-| Apothem のスキルが Hermes に表示されない | プロジェクト内または `~/.hermes/skills/` にある同じ名前のスキルが、Apothem のコピーより優先される可能性がある。Hermes は検索順序を文書化しているが、衝突時のルールは文書化していない（[互換性に関する注意](#互換性に関する注意)を参照）。また、`apothem verify --harness hermes` を実行する |
+| --- | --- |
+| `config.yaml` のコメントが原因で、インストールが停止する、または警告が出る | [エントリーを自分で追加して](#configyaml-のコメント)、もう一度インストールしてください |
+| `HERMES_HOME` がホームフォルダーのため、インストールが停止する | コンテナーのユーザーが Hermes フォルダー内に住む場合など、両方に 1 つのフォルダーを使う構成があります。`HERMES_HOME` はそのままにし、すべての `apothem` コマンドを、`HOME`（Windows では `USERPROFILE`）を、保持しておけて Hermes ユーザーが読める別のフォルダーに設定して実行してください。プロファイルとインストール記録はそこに置かれます |
+| Apothem のスキルが表示されない | 同じ名前のスキルが[隠している](#スキル)可能性があります。`apothem verify --harness hermes` も実行してください |
 
-## 設定ノブ
-
-| フラグ | デフォルト | 説明 |
-|------|---------|-------------|
-| `--dry-run` | `false` | ファイルを書き込まずにインストールをプレビューする。 |
-
-## 関連項目
-
-- [すべてのハーネス](/docs/harnesses) — サポート対象ツールの完全なカタログ
-- [インストールガイド](/docs/install) — このハーネスに Apothem をインストールする
-- [`apothem harnesses` リファレンス](/docs/cli-reference/harnesses) — CLI からアダプターを一覧表示して調べる
+どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

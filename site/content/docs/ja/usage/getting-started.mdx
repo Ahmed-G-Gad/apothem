@@ -1,25 +1,15 @@
 ---
-title: "コアワークフロー"
-description: "Apothem の 4 つのコアワークフロー — プロファイル、ルール、計画、そしてコンフォーミティゲート。"
+title: "基本のワークフロー"
+description: "Apothem の 4 つの基本ワークフロー: プロファイル、ルール、プラン、コンフォーミティゲート。"
 machineTranslated: true
-sourceHash: "2c2b69afe24907e5"
+sourceHash: "4ecc3d79e2b32fd3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem は 4 つのコア機能を提供します。共有のガバナンスプロファイル、ルール
-コーパス、構造化された計画パイプライン、そしてリアルタイムのコンフォーミティゲートです。
-
-<Callout title="はじめての方へ">
-  ゼロから初回実行までのガイド付きウォークスルーは、まず
-  [入門チュートリアル](/docs/tutorials/getting-started)から始めてください。この
-  ページは、セットアップ後に使う 4 つのコアワークフローのクイックリファレンスです。
-</Callout>
+Apothem のセットアップ後に行う 4 つの作業です。初めての場合は、[はじめにのチュートリアル](/docs/tutorials/getting-started)から始めてください。
 
 ## 共有プロファイル
 
-`--profile PATH` を渡さない限り、あなたの Apothem プロファイルは
-`~/.config/apothem/profile.yaml` にあります。これは単一の信頼できる情報源であり、
-すべてのハーネスアダプターはここからネイティブ設定を導き出します。
+`--profile PATH` を指定しない限り、プロファイルは `~/.config/apothem/profile.yaml` です。すべてのハーネス設定はここから作られます。
 
 ```yaml
 identity:
@@ -30,10 +20,7 @@ rules:
   - "Validate external input before writing files."
 ```
 
-プロファイルがまだ存在しない場合は作成し、その後で内容を確認します。
-ワンショットインストーラーと `apothem install` は、最初の実行時にスタータープロファイルを
-すでに書き込んでおり、`profile init` は、`--force` を渡さない限り、エラーで停止し、
-既存のファイルを変更せずに残します。
+インストーラーと `apothem install` は、初回実行時にスタータープロファイルを書き込みます。それ以外の場合は、自分で作成してください。`profile init` は、ファイルがすでにある場合はそのまま残してエラーで停止します。ただし `--force` を指定した場合は別です。
 
 ```bash
 apothem profile init
@@ -42,9 +29,7 @@ apothem profile show --json
 
 ## 最初のルール
 
-プロファイル YAML に共有ルールを追加し、その後、選択したハーネスを再マテリアライズします。
-それらのルールに例データを含める場合は、実在のアイデンティティや認証情報が共有プロファイルや
-CI の実行に紛れ込まないよう、架空のプレースホルダーを使ってください。
+ルールを追加してから、ハーネスのファイルを書き直します。
 
 ```bash
 apothem profile set rules '["Always include a brief summary at the end of every response."]'
@@ -52,32 +37,28 @@ apothem update --harness claude-code
 apothem verify --harness claude-code
 ```
 
-## 最初の計画
+このコマンドはリスト全体を置き換えます。追加する場合は `apothem profile edit` を使ってください。例には架空のデータを使い、本当の名前やパスワードがツールのファイルに残らないようにしてください。
 
-`/plan` パイプラインは、`apothem` バイナリ経由ではなく、あなたのハーネス内で
-スラッシュコマンドとして実行されます。ハーネスをインストールしたら、
-ツールのチャットから計画を開始します。
+## 最初のプラン
+
+`/plan` コマンドは、ターミナルではなくハーネスのチャットで実行します。
 
 ```text
 /plan-spec
 ```
 
-`/plan-spec` はあなたの文章を仕様へと精錬し、`/plan-generate` は
-`<project-root>/.apothem/plans/{suite}/` の下にプランスイートをマテリアライズします。全体の流れは
-[パイプラインコマンドリファレンス](/docs/pipeline)を参照してください。
+メモを仕様書にします。続いて `/plan-generate` が `<project-root>/.apothem/plans/{suite}/` 配下にプランを書き込みます。すべてのステージは[パイプラインのリファレンス](/docs/pipeline)にあります。
 
 ## コンフォーミティゲート
 
-Apothem のチェックアウトからは、チェックアウトのルートで実行します（`python -m` は現在のフォルダーのモジュールを先に読み込むため、信頼できるフォルダーを使ってください）。
+ゲートは、プロジェクトを Apothem の規約に照らして確認します。スクリプトでインストールした後は、確認したいプロジェクトで実行してください。
 
-```bash
-PYTHONPATH=src python -m apothem.conformity.gate --all .
-```
-
-スクリプトでインストールした後は、チェックしたいプロジェクトから、ゲートをスクリプトパスで `-E -s` 付きで実行します。Windows では、`python3` の代わりに `python` を使い、`~/.apothem/...` の代わりに PowerShell では `$HOME\.apothem\...`、cmd では `%USERPROFILE%\.apothem\...` を使います。Windows PowerShell と cmd は `~` を展開しないためです。フラグについては[コンフォーミティゲート](/docs/conformity-gate)で説明しています。
-
-```bash
+```bash title="macOS, Linux"
 python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
 ```
 
-すべての機械的なコンフォーミティチェックを実行し、バーごとに合否を報告します。
+```powershell title="Windows PowerShell"
+python -E -s "$HOME\.apothem\src\apothem\conformity\gate.py" --all .
+```
+
+`cmd` では、パスは `%USERPROFILE%\.apothem\` で始まります。ゲートは、各チェックで見つかった内容を表示します。チェックアウトでの実行、個別のチェック、終了コードについては、[コンフォーミティゲートの実行](/docs/usage/conformity-gate)で説明しています。

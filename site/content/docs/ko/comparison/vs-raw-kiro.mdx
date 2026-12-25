@@ -1,48 +1,40 @@
 ---
-title: "Apothem 대 수동 Kiro 구성"
-description: ".kiro/steering/ 아래의 Kiro 스티어링 파일을 손으로 유지하는 것과 Apothem의 공유 프로필에서 렌더링하는 것의 비교."
+title: "Apothem과 Kiro 원본 구성 비교"
+description: "Kiro의 steering 파일, 에이전트, 훅에 손으로 작성하는 것, Apothem이 대신 작성하는 것, 옮겨 오는 방법."
 machineTranslated: true
-sourceHash: "5db0b15000bb5f73"
+sourceHash: "d7f81286a41685cb"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Kiro는 Markdown 파일로 구성된 `.kiro/steering/` 디렉터리에서 스티어링을 읽습니다.
-Apothem의 kiro 어댑터는 공유 프로필에서 전용 `apothem-rules.md` 스티어링 파일을
-렌더링합니다. 이 페이지는 그 구성을 손으로 유지하는 것과 Apothem으로 관리하는 것을
-대비합니다.
+Kiro는 `.kiro/steering/`에서 steering 파일을 읽습니다
+([steering](https://kiro.dev/docs/steering/)).
 
-## 노력 비교
+| 항목 | 손으로 | Apothem으로 |
+| --- | --- | --- |
+| 지침 | `.kiro/steering/`의 파일 | `inclusion: always`가 설정된 파일 하나, `.kiro/steering/apothem-rules.md` |
+| 스킬과 명령 | `~/.kiro/skills/`의 폴더 | 그 폴더에 작성. 모든 프로젝트가 사본 하나를 함께 사용 |
+| 도우미 | Kiro의 도구 범주를 쓰는 `.kiro/agents/`의 파일 | 그 폴더에 Kiro IDE 1.0과 Kiro CLI V3용으로 변환한 파일 12개 |
+| 훅 | `.kiro/hooks/`의 JSON 파일 | `.kiro/hooks/apothem.json`에 두 개: `SessionStart`와 `PostCompact`. 도구 호출 전 가드는 없음 |
 
-| 작업 | 수동 구성 | Apothem 관리 |
-| ---- | --------------- | --------------- |
-| 스티어링 규칙 작성 | `.kiro/steering/` 아래의 각 파일을 직접 작성 | 공유 코퍼스에서 렌더링 |
-| 기반 파일은 건드리지 않고 유지 | `product.md` / `tech.md` / `structure.md`를 덮어쓰지 않도록 기억해 둠 | 어댑터는 `apothem-rules.md`만 작성 |
-| 다른 하니스와 규칙을 일치 상태로 유지 | 수동, 도구별 | `apothem update` 시 자동 |
-| 재사용 가능한 스킬과 커맨드 공유 | 각 스킬 폴더를 `~/.kiro/skills/`에 직접 복사하고 사본을 최신 상태로 유지 | 어댑터가 `~/.kiro/skills/`에 모든 프로젝트용 사본 하나로 작성하고, `apothem update` 시 갱신 |
-| 재사용 가능한 도우미를 동기화 상태로 유지 | 각 커스텀 에이전트 파일을 `.kiro/agents/` 아래에 직접 작성하고 Kiro의 도구 범주를 추적 | 도우미 14개를 도구를 변환하여 `.kiro/agents/`에 작성하고, `apothem update` 시 갱신 |
-| 구성이 올바른지 검증 | 수동 검사 | `apothem verify --harness kiro --project <path>` |
+업데이트, 확인, 제거는 모든 도구에서 같은 방식으로 합니다.
+[손으로 할 때와 Apothem을 쓸 때](/docs/comparison#by-hand-or-with-apothem)를
+참고하세요. 파일을 직접 작성하는 것으로 충분한 경우도 거기에서 설명합니다.
 
-## Apothem이 관리하는 것
+## 그대로 유지되는 것
 
-kiro 어댑터는 공유 규칙을 `inclusion: always` 프런트매터가 있는 전용
-`apothem-rules.md` 스티어링 파일로 렌더링하고, Kiro의 운영자가 작성한 기반 파일은
-건드리지 않습니다. 또한 Apothem의 도우미 14개를 Kiro IDE 1.0과 Kiro CLI V3용
-Kiro 커스텀 에이전트로 `<project>/.kiro/agents/`에 작성합니다. 또한
-`.kiro/hooks/apothem.json`에 훅 두 개를 작성합니다. 하나는 세션이 시작될 때 실행되고,
-다른 하나는 Kiro가 대화를 압축한 뒤 작업 상태를 복원합니다. 도구 호출에는 훅을
-추가하지 않으므로, 가드레일 의도는 도구 호출
-가로채기 지점이 아니라 규칙 산문 안에 존재합니다. 공유 규칙에 대한 모든 변경은 다음
-`apothem update` 시 파일을 다시 렌더링합니다.
+- `product.md`, `tech.md`, `structure.md`와 다른 steering 파일.
+- 여러분의 명세, 다른 훅 파일, MCP 서버.
 
-## 마이그레이션 경로
+## 옮겨 오기
 
-1. 아직 공유 프로필을 만들지 않았다면 `apothem profile init`을 실행합니다.
-2. 기존 `.kiro/steering/`의 규칙을 공유 코퍼스로 옮깁니다.
-3. `apothem install --harness kiro --project <path>`를 실행해 `apothem-rules.md` 스티어링 파일을 렌더링합니다.
-4. `apothem verify --harness kiro --project <path>`를 실행해 구성이 반영되었는지 확인합니다.
-5. 이후의 모든 변경에는 `apothem update --harness kiro --project <path>`를 사용합니다.
+모든 도구가 따라야 하는 규칙은 [프로필](/docs/how-to/editing-the-profile)의
+`rules:` 아래에 넣고, 나머지는 있던 자리에 두세요. 그런 다음 실행합니다.
 
-## 다음으로 읽기
+```bash
+apothem install --harness kiro --project <path>
+apothem verify --harness kiro --project <path>
+```
 
-- [Kiro 어댑터 레퍼런스](/docs/harnesses/kiro)
-- [비교 개요](/docs/comparison)
+프로필을 바꾸거나 Apothem을 업데이트한 뒤에는
+`apothem update --harness kiro --project <path>`를 실행하세요.
+
+모든 파일, 제한, 알려진 문제는 [Kiro 페이지](/docs/harnesses/kiro)에 있습니다.

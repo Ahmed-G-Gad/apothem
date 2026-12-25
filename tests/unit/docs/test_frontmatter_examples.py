@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Guard docs frontmatter examples against the real artifact frontmatter contract.
 
 Why this guard exists. The docs site teaches operators to author their own

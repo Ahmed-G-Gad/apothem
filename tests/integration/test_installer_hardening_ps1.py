@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The PowerShell installer, updater and uninstaller: what an existing clone
 may carry, the git environment they run in, the install lock, the folders a
 stopped run leaves, the tag's commit, and downloads that are redirected.
@@ -619,7 +617,7 @@ def test_folders_a_stopped_run_left_stop_the_install(
     assert _in(
         f"Nothing was changed. If {home} is missing, move the earlier install back "
         "to it first. Then move every entry listed above as moved into a new "
-        "source back into the home it came from, remove the folders listed "
+        "source back into the Apothem folder it came from, remove the folders listed "
         "above, and re-run.",
         plain,
     ), plain
@@ -1191,7 +1189,6 @@ def test_a_tag_signed_by_another_key_names_that_key(
     if keys == 2:
         status += good_signature_status(third.lower())
         signers = f"the keys {OTHER_FINGERPRINT}, {third}"
-    after = "materialized." if script == "install.ps1" else "re-materialized."
 
     result = _invoke(tmp_path, script, _script_env(tmp_path, gpg_status=status))
 
@@ -1201,7 +1198,7 @@ def test_a_tag_signed_by_another_key_names_that_key(
         f"Tag {TAG} is signed by {signers}. A release tag must be signed by the "
         f"maintainer key {MAINTAINER_FINGERPRINT} that SECURITY.md publishes, and "
         "by no other key (possible tampering). Aborting before anything is "
-        f"checked out or {after}",
+        "checked out or installed.",
         plain,
     ), plain
 
@@ -3315,6 +3312,6 @@ def test_an_update_of_a_home_others_may_modify_warns_once_and_goes_on(
     plain = _out(result)
     assert _head(home) == _head(own_tmp / "fixture-repo"), plain
     assert _went_on_after_one_warning(
-        plain, _home_message(home, "Users"), "Re-materializing harness"
+        plain, _home_message(home, "Users"), "Updating harness"
     ), plain
     assert plain.count(" ! ") == 1, plain

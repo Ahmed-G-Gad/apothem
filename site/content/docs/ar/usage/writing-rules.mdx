@@ -1,14 +1,16 @@
 ---
 title: "كتابة القواعد"
-description: "أنشئ قواعد سلوك Apothem وحدِّد نطاقها وصُنها."
+description: "ألِّف قواعد Apothem السلوكية، وحدِّد نطاقها، وصُنها."
 machineTranslated: true
-sourceHash: "a7a12b4db14fbfe9"
+sourceHash: "ddb2069aa60b188d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-القواعد ملفات <bdi>Markdown</bdi> في <bdi>`src/apothem/rules/`</bdi> بامتداد <bdi>`.md`</bdi>.
+القاعدة ملف Markdown واحد في `src/apothem/rules/`. وللقاعدة القصيرة الخاصة بك، تكون
+قائمة `rules` في [ملفك التعريفي](/docs/how-to/editing-the-profile) أبسط.
 
-## الـ<bdi>frontmatter</bdi> الخاص بالقاعدة
+## الترويسة (frontmatter)
+
+الحقول الأربعة كلها مطلوبة:
 
 ```yaml
 ---
@@ -19,29 +21,34 @@ alwaysApply: true         # true for always-on; false for path-filtered
 ---
 ```
 
-## نطاقات القاعدة
+## نطاقات القواعد
 
-يُحدَّد نطاق القاعدة بحقلين في الـ<bdi>frontmatter</bdi>، هما <bdi>`alwaysApply`</bdi> و<bdi>`pathFilter`</bdi>:
-
-| <bdi>`alwaysApply`</bdi> | <bdi>`pathFilter`</bdi> | متى تُطبَّق |
+| `alwaysApply` | `pathFilter` | متى تُحمَّل |
 |---------------|--------------|--------------|
-| <bdi>`true`</bdi> | <bdi>`""`</bdi> (فارغ) | مفعّلة دائمًا: كل جلسة، وكل ملف |
-| <bdi>`false`</bdi> | نمط <bdi>glob</bdi> مثل <bdi>`"**/*.py"`</bdi> | مُرشَّحة بالمسار: فقط حين يطابق الملف النشط النمط |
+| `true` | `""` | في كل جلسة |
+| `false` | نمط glob مثل `"**/*.py"` | حين يعمل المساعد البرمجي على ملف مطابق |
 
-خمس من القواعد المشحونة مفعّلة دائمًا: <bdi>`agnostic-posture`</bdi>، و<bdi>`authority-inquiry`</bdi>،
-و<bdi>`session-closure`</bdi>، و<bdi>`context-management`</bdi>، وفهرس القواعد. تُكلِّف القاعدة
-المفعّلة دائمًا سياقًا في كل جلسة، لذا ينبغي أن تكون القاعدة الجديدة مُرشَّحة بالمسار بأنماط
-<bdi>glob</bdi> تُسمّي الملفات التي تحكمها؛ والمُرشِّح المؤلَّف من <bdi>`**`</bdi> وحده لا يحصر شيئًا، ويُحمِّل
-<bdi>Claude Code</bdi> تلك القاعدة عند الإطلاق كما يُحمِّل القاعدة المفعّلة دائمًا. ويُقيِّد
-المتن المشحون المجموعةَ المفعّلة دائمًا بتلك القائمة وبسقف للبايتات؛ والقاعدة التي تُرقّى إلى
-مفعّلة دائمًا تُغيِّر كليهما في التغيير نفسه. سمِّ كل قاعدة تُضيفها في فهرس القواعد
-(<bdi>`apothem-rule-index`</bdi>)، حتى تعثر عليها جلسة على إطار عمل لا يحصر القواعد بالمسار.
-وتأخذ القاعدة المرافقة (<bdi>`<parent>-<aspect>`</bdi>) قيمة <bdi>`pathFilter`</bdi> الخاصة بقاعدتها
-الأم، أو قيمة أضيق منها، فلا تُحمَّل أبدًا من دون قاعدتها الأم. لا تُعطِ قاعدةً من قواعدك
-الاسم <bdi>`apothem-rule-index`</bdi>: فالتثبيت يأخذ نسخة احتياطية من ملف القاعدة الذي يحمل
-ذلك الاسم ثم يكتب فوقه.
+- القاعدة الدائمة التفعيل تستهلك من السياق في كل جلسة، فقيِّد القاعدة الجديدة بمسار. سمِّ
+  الملفات التي تخصها: يعدّ <bdi>Claude Code</bdi> النمط `**` وحده دائم التفعيل.
+- اذكر كل قاعدة تضيفها في فهرس القواعد `apothem-rule-index`. فالمساعد البرمجي الذي لا
+  يرشِّح القواعد بحسب المسار يجدها هناك.
+- القاعدة المرافقة `<parent>-<aspect>` تأخذ `pathFilter` الأصل أو أضيق منه.
+- لا تسمِّ قاعدة خاصة بك `apothem-rule-index`. فالتثبيت ينسخ احتياطيًا أي ملف قاعدة
+  بهذا الاسم ثم يكتب فوقه.
 
-## مثال على قاعدة
+خمس قواعد مشحونة دائمة التفعيل: `agnostic-posture` و`authority-inquiry` و`session-closure` و`context-management` وفهرس القواعد. ويبيّن
+[دليل المطوِّر](/docs/developer-guide#add-a-rule) ما يجب تغييره أيضًا حين تضيف
+قاعدة إلى Apothem نفسه.
+
+## قبل أن تضيف قاعدة
+
+- اذكر في القاعدة متى تنطبق ولماذا، كي يستطيع القارئ أن يحكم في حالة لا تسمّيها.
+- لا تثبّت ترتيب الخطوات إلا حيث تحتاج خطوة إلى أخرى، أو حيث قد لا يُلاحَظ
+  تخطّي خطوة.
+- بعد خطأ ما، جرّب القاعدة الجديدة أيضًا على حالات سارت جيدًا من قبل. ضيِّقها أو
+  استغنِ عنها إذا كانت ستُفسد إحداها.
+
+## مثال
 
 ```markdown
 ---
@@ -58,37 +65,31 @@ alwaysApply: false
 - Prefer explicit over implicit.
 ```
 
-## تطبيق القواعد على أُطُر العمل
+## تحقّق منه
 
-بعد كتابة القاعدة، حدِّث كل محوّل لإطار عمل مُثبَّت. شغّل <bdi>`apothem harnesses list`</bdi> لرؤية المجموعة المُثبَّتة، ثم استدعِ <bdi>update</bdi> مرة واحدة لكل إطار عمل:
-
-```bash
-apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
-```
-
-يحتاج إطار العمل ذو نطاق المشروع إلى <bdi>`--project`</bdi> عند التحديث، كما في السطر الثاني؛
-أما إطار العمل ذو نطاق المستخدم فلا يحتاج إليه.
-
-## التحقق من القواعد
-
-شغِّل أداة التحقّق من الـ<bdi>frontmatter</bdi> على ملف القاعدة الذي كتبته. من جذر نسخة مسحوبة من
-<bdi>Apothem</bdi>، يجعل <bdi>`PYTHONPATH=src`</bdi> الحزمة قابلة للاستيراد
-(يقرأ <bdi>`python -m`</bdi> الوحدات من المجلد الحالي أولًا، لذا استخدم مجلدًا
-تثق به):
+من جذر نسخة محلية من مستودع Apothem تثق بها، لأن `python -m` يشغّل شيفرة من
+المجلد الحالي:
 
 ```bash
 PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep src/apothem/rules/<rule>.md
 ```
 
-بعد التثبيت بالسكربت، شغّل البوابة عبر مسار السكربت الخاص بها مع <bdi>`-E -s`</bdi>
-(ويشرح [بوابة المطابقة](/docs/conformity-gate) السبب):
+بعد التثبيت بالسكربت:
 
 ```bash
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep <rule>.md
 ```
 
-يأخذ الفحص الخاص بكل عملية كتابة مثل <bdi>`frontmatter-grep`</bdi> الملفَ المراد فحصه، أو
-<bdi>`--stdin`</bdi> لقراءة المحتوى من الدخل القياسي؛ ومن دون أيٍّ منهما ينتظر مُدخَلًا على
-الدخل القياسي. أما الفحص المستقلّ فيأخذ دليلًا جذرًا بدلًا من ذلك، كما في
-<bdi>`--check naming-grep .`</bdi>.
+سمِّ الملف، أو مرِّر `--stdin`؛ ودون أيٍّ منهما ينتظر الفحص الدخل.
+وفي [تشغيل بوابة المطابقة](/docs/usage/conformity-gate) صيغ Windows وشرح
+الرايات.
+
+## طبِّقها
+
+حدِّث كل مساعد برمجي ثبَّتَّه؛ ويبيّن `apothem harnesses list` أيها. والمساعد البرمجي ذو
+النطاق المحصور في المشروع يحتاج إلى `--project`:
+
+```bash
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+```

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Fail when an anchored docs link does not land on a heading id of the page it opens.
 
 Why this check exists. A link such as ``/docs/install#choose-a-channel`` only
@@ -235,7 +233,11 @@ class Finding:
     message: str
 
     def render(self) -> str:
-        """The finding as one ``path:line: rule: url: message`` line."""
+        """The finding as one ``path:line: rule: url: message`` line.
+
+        Returns:
+            The line, without a newline.
+        """
         subject = f" {self.url}:" if self.url else ""
         place = f"{self.page}:{self.line}" if self.line else self.page
         return f"{place}: {self.rule}:{subject} {self.message}"
@@ -251,7 +253,17 @@ class Report:
 
 
 def routed_locales(i18n_ts: Path = I18N_TS) -> tuple[str, ...]:
-    """The routed non-default locales, read from the site's own locale table."""
+    """The routed non-default locales, read from the site's own locale table.
+
+    Args:
+        i18n_ts: The site's locale module.
+
+    Returns:
+        The locales, in the order the module lists them.
+
+    Raises:
+        ValueError: The module has no ``ROUTED_LOCALES`` list.
+    """
     match = _ROUTED_LOCALES.search(i18n_ts.read_text(encoding="utf-8"))
     if match is None:
         raise ValueError(f"{i18n_ts}: no ROUTED_LOCALES list")
@@ -260,7 +272,11 @@ def routed_locales(i18n_ts: Path = I18N_TS) -> tuple[str, ...]:
 
 
 def translatable_hash(source: str) -> str:
-    """The ``sourceHash`` of an English page: ``site/lib/translation-source.mjs`` in Python."""
+    """The ``sourceHash`` of an English page: ``site/lib/translation-source.mjs`` in Python.
+
+    Returns:
+        The first 16 hexadecimal digits of the hash.
+    """
     text = re.sub(r"\r\n?", "\n", source)
     for start, end in _GENERATED_REGIONS:
         position = 0
@@ -450,7 +466,14 @@ def _blocks(prose: list[str]) -> Iterator[tuple[int, str]]:
 
 
 def scan(text: str) -> Scanned:
-    """Return a page's headings, extra ids and links from its MDX source."""
+    """Return a page's headings, extra ids and links from its MDX source.
+
+    Args:
+        text: The page's MDX source, with any kind of line ending.
+
+    Returns:
+        What the page offers as link targets and what it links to.
+    """
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     if text.startswith("---\n"):
         text = _blank(text, _FRONTMATTER)
@@ -496,7 +519,16 @@ def scan(text: str) -> Scanned:
 
 
 def load_pages(docs_root: Path, locales: Sequence[str]) -> dict[PageKey, Page]:
-    """Read every docs page, keyed by ``(locale, slug)``; English is ``en``."""
+    """Read every docs page, keyed by ``(locale, slug)``; English is ``en``.
+
+    Args:
+        docs_root: The docs content folder.
+        locales: The translated locales; a first folder with another name is an English
+            section.
+
+    Returns:
+        The pages by key.
+    """
     pages: dict[PageKey, Page] = {}
     for path in sorted(docs_root.rglob("*")):
         if path.suffix not in (".md", ".mdx") or not path.is_file():
@@ -529,6 +561,9 @@ def map_fragment(
     is an English id and the translated page has the same heading structure, so
     the heading at the same position is the target. ``None`` means the site
     keeps the English page.
+
+    Returns:
+        The translated heading's id, or None.
     """
     wanted = unquote(fragment)
     position = next((i for i, h in enumerate(english) if h.id == wanted), None)
@@ -556,7 +591,15 @@ def _is_external(path: str) -> bool:
 
 
 def docs_target(path: str, locales: Sequence[str]) -> PageKey | None:
-    """``(locale, slug)`` for a ``/docs`` or ``/<locale>/docs`` path, else ``None``."""
+    """``(locale, slug)`` for a ``/docs`` or ``/<locale>/docs`` path, else ``None``.
+
+    Returns:
+        The page's key, whether or not the page exists.
+
+    Example:
+        >>> docs_target("/fr/docs/guide/install", ("fr", "de"))
+        ('fr', ('guide', 'install'))
+    """
     if not path.startswith("/"):
         return None
     segments = [segment for segment in path.split("/") if segment]
@@ -581,6 +624,14 @@ def _translated_id_hint(fragment: str, english: Page, local: Page | None) -> str
 
 
 def relative(path: Path) -> str:
+    """Return *path* from the repository root for a report.
+
+    Args:
+        path: An absolute path.
+
+    Returns:
+        The POSIX path; the full one when *path* is outside the repository.
+    """
     try:
         return path.relative_to(REPO_ROOT).as_posix()
     except ValueError:
@@ -758,7 +809,15 @@ class _Checker:
 
 
 def check_pages(pages: dict[PageKey, Page], locales: Sequence[str]) -> Report:
-    """Check every anchored link on every page."""
+    """Check every anchored link on every page.
+
+    Args:
+        pages: The pages :func:`load_pages` returned.
+        locales: The translated locales.
+
+    Returns:
+        The findings and the counts.
+    """
     report = _Checker(pages, locales).run()
     report.counts["pages"] = len(pages)
     report.counts["locales"] = len(locales)
@@ -766,7 +825,11 @@ def check_pages(pages: dict[PageKey, Page], locales: Sequence[str]) -> Report:
 
 
 def run(docs_root: Path = DOCS_ROOT, i18n_ts: Path = I18N_TS) -> Report:
-    """Load the pages under *docs_root* and check them."""
+    """Load the pages under *docs_root* and check them.
+
+    Returns:
+        The findings and the counts.
+    """
     locales = routed_locales(i18n_ts)
     return check_pages(load_pages(docs_root, locales), locales)
 
@@ -788,7 +851,15 @@ def _summary(report: Report) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point. Returns the process exit code."""
+    """CLI entry point. Returns the process exit code.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 without findings, 1 with them, 2 when the pages or the locale list cannot be
+        read.
+    """
     # A heading id can be in any script; a console that cannot print it must not crash.
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)

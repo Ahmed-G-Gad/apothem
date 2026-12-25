@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Usage errors exit 64 and honor JSON mode.
 
 Exit 2 is documented as a partial write (install, update, quickstart,
@@ -31,10 +29,10 @@ def _isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.parametrize(
     "argv",
     [
-        ["install", "--harness", "cursor", "--bogus"],
+        ["install", "--harness", "grok-build", "--bogus"],
         ["install"],
         ["doctor", "--format", "xml"],
-        ["instal", "--harness", "cursor"],
+        ["instal", "--harness", "grok-build"],
         ["profile", "nope"],
     ],
 )
@@ -48,7 +46,7 @@ def test_plain_usage_errors_exit_64(runner: CliRunner, argv: list[str]) -> None:
 @pytest.mark.parametrize(
     "argv",
     [
-        ["install", "--harness", "cursor", "--bogus", "--json"],
+        ["install", "--harness", "grok-build", "--bogus", "--json"],
         ["install", "--json"],
         ["verify", "--format", "json", "--nope"],
         ["quickstart", "--yes", "--json"],

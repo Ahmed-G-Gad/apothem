@@ -1,14 +1,15 @@
 ---
 title: "编写规则"
-description: "编写、限定作用域并维护 Apothem 行为规则。"
+description: "编写 Apothem 行为规则，限定作用范围并维护。"
 machineTranslated: true
-sourceHash: "a7a12b4db14fbfe9"
+sourceHash: "ddb2069aa60b188d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-规则是位于 `src/apothem/rules/` 中、扩展名为 `.md` 的 Markdown 文件。
+一条规则是 `src/apothem/rules/` 中的一个 Markdown 文件。如果只是一条简短的个人规则，用[配置档案](/docs/how-to/editing-the-profile)中的 `rules` 列表更简单。
 
-## 规则前置元数据
+## Frontmatter
+
+四个字段全部必填：
 
 ```yaml
 ---
@@ -19,18 +20,27 @@ alwaysApply: true         # true for always-on; false for path-filtered
 ---
 ```
 
-## 规则作用域
+## 规则作用范围
 
-规则的作用域由两个前置元数据字段决定，即 `alwaysApply` 与 `pathFilter`：
-
-| `alwaysApply` | `pathFilter` | 应用时机 |
+| `alwaysApply` | `pathFilter` | 加载时机 |
 |---------------|--------------|--------------|
-| `true` | `""`（空） | 始终启用：每个会话、每个文件 |
-| `false` | 形如 `"**/*.py"` 的 glob | 路径过滤：仅当活动文件匹配该 glob 时 |
+| `true` | `""` | 每个会话 |
+| `false` | glob 模式，如 `"**/*.py"` | 工具处理匹配的文件时 |
 
-有五条随附的规则是始终启用的：`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management` 以及规则索引。始终启用的规则在每个会话中都会占用上下文，因此新规则 SHOULD 采用路径过滤，并使用能够指明其所治理文件的 glob；仅为 `**` 的过滤器不限定任何作用域，Claude Code 会像对待始终启用的规则一样在启动时加载该规则。随附的规则语料将始终启用集合限定为上述列表，并限定在一个字节上限之内；将某条规则提升为始终启用时，要在同一变更中同时更改这两者。请在规则索引（`apothem-rule-index`）中列出你添加的每条规则，以便在不按路径限定规则作用域的工具上，会话仍能找到它。配套规则（`<parent>-<aspect>`）沿用其父规则的 `pathFilter`，或使用更窄的过滤器，因此它绝不会在没有父规则的情况下被加载。不要将你自己的规则命名为 `apothem-rule-index`：安装会备份并覆盖具有该名称的规则文件。
+- 常驻规则在每个会话中都占用上下文，因此新规则应按路径过滤。写明它针对哪些文件：单独的 `**` 会被 Claude Code 视为常驻。
+- 把你添加的每条规则列入规则索引 `apothem-rule-index`。不按路径过滤规则的工具靠它找到这些规则。
+- 配套规则 `<parent>-<aspect>` 使用父规则的 `pathFilter`，或范围更窄的过滤器。
+- 不要把自己的规则命名为 `apothem-rule-index`。安装时会备份并覆盖同名的规则文件。
 
-## 示例规则
+随附的规则中有五条常驻：`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management` 和规则索引。向 Apothem 本身添加规则时还要改哪些地方，见[开发者指南](/docs/developer-guide#add-a-rule)。
+
+## 添加规则之前
+
+- 在规则中写明它何时适用以及为什么，这样读者就能判断规则没有提到的情况。
+- 只有当某一步需要另一步，或跳过某一步不会被察觉时，才固定步骤的顺序。
+- 因某次失误而写规则时，也要在原本就顺利的情况上试用新规则。如果它会破坏其中任何一个，就缩小范围或放弃它。
+
+## 示例
 
 ```markdown
 ---
@@ -47,29 +57,27 @@ alwaysApply: false
 - Prefer explicit over implicit.
 ```
 
-## 将规则应用于各工具
+## 检查结果
 
-编写规则之后，请更新每个已安装的工具适配器。运行 `apothem harnesses list` 查看已安装的集合，然后对每个工具各调用一次 update：
-
-```bash
-apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
-```
-
-项目作用域的工具在更新时需要 `--project`，如第二行所示；用户作用域的工具则不需要。
-
-## 规则验证
-
-针对你编写的规则文件运行前置元数据校验器。在 Apothem 检出的根目录中，`PYTHONPATH=src` 使该软件包可以被导入（`python -m` 会先从当前文件夹读取模块，因此请使用你信任的文件夹）：
+在你信任的 Apothem 检出目录的根目录运行，因为 `python -m` 会运行当前文件夹中的代码：
 
 ```bash
 PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep src/apothem/rules/<rule>.md
 ```
 
-脚本安装之后，请以 `-E -s` 按脚本路径运行闸门（[合规闸门](/docs/conformity-gate)解释了原因）：
+用脚本安装后：
 
 ```bash
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep <rule>.md
 ```
 
-诸如 `frontmatter-grep` 的逐写入检查接受要检查的文件，或者接受 `--stdin` 以从标准输入读取内容；两者都不提供时，它会等待标准输入上的输入。独立检查则接受一个根目录，如 `--check naming-grep .`。
+指定文件，或传入 `--stdin`；两者都没给时，检查会等待输入。Windows 上的写法和各标志的说明见[运行合规闸门](/docs/usage/conformity-gate)。
+
+## 应用规则
+
+更新你安装过的每个工具；`apothem harnesses list` 会显示是哪些。项目级工具需要 `--project`：
+
+```bash
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+```

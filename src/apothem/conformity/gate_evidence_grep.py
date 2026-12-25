@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Advisory: flag plan-suite gate claims that lack a command, an exit status or
 output, and a HEAD SHA beside them, and fifteen-bar attestations that omit a
 field of the rule's schema.
@@ -76,8 +74,8 @@ Two checks run, one per contract.
 Scope. ``PROGRESS.md``, ``COMPLETION.md``, every ``REPORT.md``,
 ``attestation.yml`` / ``attestation.yaml`` and ``_inputs/handoff-manifest.yml``
 under each suite in ``<root>/.apothem/plans/``. The root may also be the plans
-directory or a single suite. Plan suites are gitignored working state, so a
-clean checkout holds none and an empty scope is expected.
+directory or a single suite. Plan suites are optional working state, so a
+checkout may hold none and an empty scope is expected.
 
 Advisory by default. The contract states the three items as mandatory, but
 recognising a gate claim in free Markdown is a heuristic, and the shared gate
@@ -336,9 +334,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, suites_inspected,
-        files_inspected, claims_inspected, passed, advisory, findings, notes}``;
-        each finding is flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, suites_inspected,
+            files_inspected, claims_inspected, passed, advisory, findings, notes}``;
+            each finding is flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -816,6 +815,9 @@ def check(root: Path) -> GrepResult:
     plans directory, or a single suite directory. Post-conditions:
     ``passed`` is True when no claim or attestation block lacks evidence; a
     root with no suite inspects nothing and passes.
+
+    Returns:
+        The report; ``notes`` names the files that could not be read as text.
     """
     findings: list[Finding] = []
     notes: list[str] = []
@@ -864,8 +866,8 @@ def _read_input(argv: list[str]) -> tuple[Path, bool]:
 def _main(argv: list[str]) -> int:
     root, strict = _read_input(argv)
     result = check(root)
-    # Plan suites live under the gitignored ``.apothem/plans/`` tree, so a
-    # clean checkout legitimately carries none: an empty scope is expected.
+    # Plan suites are optional working state under ``.apothem/plans/``, so a
+    # checkout legitimately carries none: an empty scope is expected.
     return finish_root_report(
         result.to_json(),
         passed=result.passed,

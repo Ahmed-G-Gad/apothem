@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for memory payload parsing + store-initialization edges.
 
 The main memory suite exercises the add / record round-trip; these target the

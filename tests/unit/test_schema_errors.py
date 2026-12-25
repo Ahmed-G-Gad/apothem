@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the shared jsonschema error-join helper."""
 
 from __future__ import annotations

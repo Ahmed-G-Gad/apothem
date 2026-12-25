@@ -1,88 +1,66 @@
 ---
 title: "/research-publish"
-description: "/research-publish — Formata o artigo conforme o modelo do veículo e monta o pacote de submissão (suplementar, disponibilidade de dados/código, carta de apresentação, ética/conflito de interesse), com um plano de preprint/DOI."
+description: "Monta o pacote de submissão de um artigo revisado. Quem submete é você."
 machineTranslated: true
-sourceHash: "44190714101a6f55"
+sourceHash: "4d885f0212ed21fa"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Papel:** Pesquisador principal (publicação)
-- **Posição no pipeline:** meio da cadeia
+Etapa 12. Coloca o artigo revisado no modelo do veículo e prepara tudo o que o
+veículo pede. Não altera nenhuma afirmação e nunca submete.
 
-Formata o artigo conforme o modelo do veículo e monta o pacote de submissão — materiais suplementares, declaração de disponibilidade de dados / código, carta de apresentação, declarações de ética e de conflito de interesse — mais um plano de preprint / arquivamento com um DOI e uma lista de verificação de submissão. O operador submete o pacote; o sucessor terminal é `/research-disseminate`, que leva o trabalho publicado ao seu público.
+## Uso
 
-## Invocação canônica
-
-```bash
-/research-publish
+```text
+/research-publish [--suite-name NAME] [--override] [--venue NAME] [--template PATH]
+                  [--preprint SERVER]
 ```
 
-Com argumentos:
+Ela só começa quando você a digita.
 
-```bash
-/research-publish [--suite-name NAME]
-```
+| Argumento | O que faz |
+| --- | --- |
+| `--venue NAME` | O periódico, a conferência ou o repositório. É perguntado quando a suíte não informa. |
+| `--template PATH` | O modelo do veículo. Padrão: o que está na suíte ou na página para autores do veículo. |
+| `--preprint SERVER` | Para onde vai um preprint. É perguntado quando falta. |
 
-## Entradas
+Veja as [regras comuns às etapas de pesquisa](/docs/pipeline#rules-the-research-stages-share) para `--suite-name` e `--override`.
 
-O entregável do artigo e o `_outputs/review-report.md` (as revisões da revisão por pares e sua lista de não julgados).
+## O que é necessário
 
-## Saídas
+- O artigo e `_outputs/review-report.md`, com cada achado HIGH resolvido ou aceito
+  por você. `--override` não pula isso.
+- Fatos que só você tem: autores, afiliações, aprovação ética, financiamento e
+  conflitos de interesse. A falta de um deles interrompe o pacote.
+- Sua escolha de via de acesso aberto e de licenças.
 
-O pacote de submissão formatado para o veículo em um local natural do host (o manuscrito formatado + materiais suplementares + declaração de disponibilidade de dados / código + carta de apresentação + declarações de ética / conflito de interesse) + `_outputs/publication-record.md` (incluindo o registro datado de regras do veículo: cada regra com sua página oficial de origem, a data de leitura e o estágio de submissão) + uma lista de verificação de submissão.
+## O que esperar
 
-## A jusante
+- Primeiro ela pontua se o artigo está pronto (`research.readiness_weights` e
+  `research.readiness_bands`) e devolve um fraco.
+- Cada regra do veículo é registrada com a página oficial e a data em que foi lida.
+  Regras de outro ano ou trilha não contam. Uma regra sem página oficial é
+  perguntada a você e marcada como não verificada.
+- Os arquivos do modelo do veículo são mantidos como estão, e páginas e palavras são
+  contadas do jeito do veículo.
+- Para um veículo duplo-cego, ela remove os nomes do artigo, do material
+  suplementar e dos links e os guarda para a versão final.
+- Ela redige uma declaração de quais ferramentas e modelos foram usados, a partir
+  dos registros da suíte. Você a confirma.
+- Uma citação que não resolve, ou um item não atendido da lista de verificação,
+  mantém o pacote como `not-ready`.
 
-/research-disseminate (consumidor a jusante) — o operador realiza a submissão e, em seguida, `/research-disseminate` leva o trabalho publicado ao seu público. Quando o veículo retorna revisões, execute novamente `/research-review` sobre o artigo revisado antes de remontar o pacote.
+## O que ela grava
 
-## Fases do fluxo de trabalho
+- O pacote, em `paper/submission/` ou onde seu projeto o guarda: artigo, material
+  suplementar, uma carta de apresentação quando o veículo a aceita e as declarações sobre dados e código, ética,
+  conflitos, funções dos autores e uso de ferramentas.
+- Ao lado dele, o plano para o preprint e o arquivamento, com o DOI reservado.
+- `_outputs/publication-record.md`: regras do veículo, conteúdo, lista de
+  verificação e veredito.
+- Opcional: `_inputs/venue-requirements.md`.
 
-O comando segue o fluxo de trabalho padrão do pipeline `/research`:
-
-1. **Carregar contexto** — Ler o artigo e o relatório de revisão; fixar o veículo,
-   o ciclo, a trilha e o tipo de artigo, e registrar cada regra do veículo com
-   sua página oficial de origem, a data de leitura e o estágio de submissão.
-2. **Verificar o Portão de sequência** — Confirmar que
-   `_outputs/review-report.md` existe e que as revisões de severidade HIGH dele
-   estão resolvidas (ou que o operador aceitou explicitamente o risco residual);
-   caso contrário, interromper com `Blocked: run /research-review first`.
-3. **Formatar e empacotar** — Carregar cada regra do veículo com sua página de
-   origem, data de leitura e estágio de submissão, construir sobre o modelo
-   intocado do veículo, contar páginas e palavras do jeito do veículo e
-   inspecionar o PDF compilado; depois montar suplementar, disponibilidade de
-   dados/código, carta de apresentação, declarações de ética / conflito de
-   interesse.
-4. **Planejar o preprint / arquivamento** — Registrar o plano de preprint e DOI;
-   construir a lista de verificação de submissão.
-5. **Atualizar o manifesto de transferência** — Registrar o pacote de submissão
-   e o registro de publicação.
-6. **Emitir o pacote** — O pacote de submissão formatado para o veículo +
-   `_outputs/publication-record.md`.
-
-## Piso de rigor
-
-A formatação honra a divulgação em estágios: para um veículo de revisão duplo-cega, autor, instituição e identidade do sistema são removidos para metadados submetidos separadamente e restaurados somente no estágio designado de versão final. O depósito de arquivamento carrega o pacote de evidências de reprodutibilidade escalonado ao veículo (dados, código, ambiente fixado, sementes, registro de hardware, resultados por instância e figuras). Para um veículo duplo-cego, o arquivo suplementar e todo repositório ou conjunto de dados vinculado são inspecionados quanto à identidade, não apenas o manuscrito.
-
-As regras do veículo têm fonte e estágio. Somente as páginas oficiais do próprio alvo contam: um veículo vizinho, um ciclo anterior ou uma trilha irmã nunca serve de substituto, e uma remontagem para uma revisão ou para a versão final aplica os limites desse estágio, não os da submissão inicial. Uma regra sem página oficial por trás é perguntada ao operador e marcada como não verificada junto ao veículo. Os arquivos de modelo do veículo permanecem como foram emitidos, de modo que um arquivo inicial escrito localmente é relatado como tal. Páginas e palavras são contadas do jeito do veículo, com as seções excluídas registradas, e cada figura e tabela é verificada no tamanho e no formato que o veículo recebe.
-
-## Modos de falha
-
-| Sintoma | Causa | Recuperação |
-|---------|-------|----------|
-| Blocked: run /research-review first | Nenhum relatório de revisão, ou revisões HIGH em aberto | Execute `/research-review` para produzir `_outputs/review-report.md`, ou resolva as revisões HIGH em aberto e execute `/research-review` novamente, ou aceite explicitamente o risco residual |
-| Revisão HIGH não atendida | Achado de revisão ignorado | Atenda à revisão e execute `/research-review` novamente |
-| Falta disponibilidade de dados/código | Superfície de reprodutibilidade ausente | Adicione a declaração de disponibilidade de dados / código antes da submissão |
-| Regra do veículo sem fonte | A regra vem de outro ciclo, trilha ou veículo vizinho, ou da memória | Fixe o alvo; registre a página oficial, a data de leitura e o estágio da regra, ou pergunte ao operador e marque-a como não verificada |
-| Modelo alterado | Uma edição local altera a geometria de página ou as configurações tipográficas do veículo | Restaure os arquivos do veículo e altere o leiaute somente por meio de opções que o modelo documenta |
-
-## Exemplos
-
-```bash
-# Montar o pacote de submissão do veículo
-/research-publish --suite-name <name>
-```
-
-## Referências cruzadas
-
-- [Visão geral do pipeline](/docs/pipeline)
-- [Referência de comandos](/docs/reference/commands)
+Próximos passos: submeta você mesmo e depois execute
+[`/research-disseminate`](/docs/pipeline/research-disseminate). Quando o veículo
+pedir alterações, execute
+[`/research-review --rebuttal`](/docs/pipeline/research-review#answer-reviewers) e
+depois este comando de novo.

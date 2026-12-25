@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Property tests for `install_driver._merge_json_values`.
 
 The JSON-settings merge is the operator-safety primitive: when Apothem

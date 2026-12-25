@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """validate_ecosystem caps skill, command and agent descriptions at 250 characters.
 
 Every tool loads each installed artifact's description into the session's

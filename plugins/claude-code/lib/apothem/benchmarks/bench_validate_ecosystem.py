@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify-ecosystem-sweep runtime benchmark per the per-check budgets in
 `src/apothem/rules/performance-discipline.md` §1.
 
@@ -51,14 +49,15 @@ def _time_invocation(extra: list[str]) -> float:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the ecosystem-validation benchmark for one check; return the exit.
+    """Time one ecosystem check, or the whole sweep; return the exit code.
 
     Pre-conditions: ``argv`` is the argument vector without the program name
-    (``None`` reads ``sys.argv``); it must select one ``--check`` from the
-    ecosystem validator's check set.
+    (``None`` reads ``sys.argv``); without ``--check``, and with
+    ``--check all``, the whole sweep runs under the composite budget.
 
-    Post-conditions: returns ``0`` when the check completes inside its budget,
-    non-zero when it exceeds it.
+    Returns:
+        0 inside the budget, 1 over it, 2 when the validator is missing or the run
+        failed.
     """
     parser = argparse.ArgumentParser(prog="bench_validate_ecosystem")
     parser.add_argument(

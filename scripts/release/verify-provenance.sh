@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
 
-# Verify a downloaded apothem GitHub Release asset set:
+# Verify a downloaded Apothem GitHub Release asset set:
 #   1. git verify-tag       — the release tag carries a valid signature from
 #                             the maintainer key SECURITY.md publishes, and
 #                             the signed tag object names this release
@@ -80,6 +79,7 @@ while (( $# > 0 )); do
     esac
 done
 
+# Print one error line and exit 1.
 fail() { printf 'verify-provenance: %s\n' "$*" >&2; exit 1; }
 
 [[ -n "${GIT_REPO}" ]] || GIT_REPO="https://github.com/${GITHUB_REPO}"
@@ -117,7 +117,9 @@ fi
 layers_run=0
 layers_ok=""
 layers_skipped=""
+# Count a layer that passed and add its name to the summary.
 ran_layer() { layers_run=$((layers_run + 1)); layers_ok+="${layers_ok:+, }$1"; }
+# Add a layer that did not run to the summary.
 skipped_layer() { layers_skipped+="${layers_skipped:+, }$1"; }
 
 # Layer 1: the maintainer's signature on the release tag. Only the tag and

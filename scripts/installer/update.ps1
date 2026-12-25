@@ -1,7 +1,5 @@
-# SPDX-License-Identifier: MIT
-
 # Purpose: Re-fetch the bundled Apothem source (self-contained - no package
-#          installation) and re-materialize harness config (PowerShell
+#          installation) and update harness config (PowerShell
 #          parity to update.sh).
 # Usage:   pwsh -NoProfile -File scripts/installer/update.ps1 [-AllowDowngrade]
 #          An update never moves the clone to an older release than the one
@@ -14,8 +12,8 @@
 #
 # Trust model (tag-pinned, verified-by-default; PowerShell parity to
 # update.sh): with no APOTHEM_REF set, the updater resolves the latest
-# vMAJOR.MINOR.PATCH release tag and checks THAT out - the moving `main` branch
-# is no longer the default. The clone is fetched and the tag is checked before
+# vMAJOR.MINOR.PATCH release tag and checks THAT out.
+# The clone is fetched and the tag is checked before
 # anything is checked out, so a failed check leaves the clone where it was:
 # `git verify-tag` must pass, the signature must be made by the maintainer key
 # SECURITY.md publishes (fingerprint 5C8998F9F241720445D3F28B70396FED9C634163),
@@ -71,7 +69,7 @@
 #                     maintainer key's signature.
 #   APOTHEM_ALLOW_DOWNGRADE If "1", as -AllowDowngrade: allow a release
 #                     older than the one the clone holds.
-#   APOTHEM_SOURCE    Explicit local source tree to re-materialize from (skips
+#   APOTHEM_SOURCE    Explicit local source tree to update from (skips
 #                     tag resolution and verification)
 #   APOTHEM_HARNESS   Harness to update (default: claude-code)
 #   APOTHEM_PROFILE   Path to shared profile YAML
@@ -157,6 +155,8 @@ $MaintainerFingerprint = '5C8998F9F241720445D3F28B70396FED9C634163'
 # CLI prerequisites; `yaml` + `jsonschema` ship vendored inside the bundled
 # tree (src/apothem/_vendor), so only click + rich come from the host.
 $RuntimeDeps = @('click', 'rich')
+# Pip requirement spec per import name, the same as install.ps1's.
+$RuntimeDepSpecs = @{ click = 'click==8.4.2'; rich = 'rich>=15.0.0' }
 $PrereqDoc = 'https://apothem.ahmedgad.com/docs/architecture/vendoring-strategy/'
 
 # Colour only an interactive console. NO_COLOR (https://no-color.org/) or
@@ -1604,7 +1604,7 @@ $env:PYTHONPATH = Get-SafePythonPath '' $PriorProbePyPath
 try {
 # Resolve a Python interpreter >= 3.10.
 $PY = $null
-foreach ($Cmd in @('python3', 'python', 'python3.14', 'python3.13', 'python3.12', 'python3.11', 'python3.10')) {
+foreach ($Cmd in @('python3', 'python', 'python3.15', 'python3.14', 'python3.13', 'python3.12', 'python3.11', 'python3.10')) {
     $Resolved = Get-Command $Cmd -ErrorAction SilentlyContinue
     if (-not $Resolved) { continue }
     if ($Resolved.Source -and $Resolved.Source -match 'WindowsApps') { continue }
@@ -1618,13 +1618,15 @@ $MissingDeps = @($RuntimeDeps | Where-Object { -not (Test-PythonImport $PY $_) }
 if ($MissingDeps.Count -gt 0) {
     Write-Warn "Missing Python prerequisites under ${PY}: $($MissingDeps -join ', ')"
     if (Confirm-AutoInstall -Deps $MissingDeps -Interpreter $PY) {
-        if (Install-RuntimeDependency -Interpreter $PY -Deps $MissingDeps) {
+        $MissingSpecs = @($MissingDeps | ForEach-Object { $RuntimeDepSpecs[$_] })
+        if (Install-RuntimeDependency -Interpreter $PY -Deps $MissingSpecs) {
             $MissingDeps = @($RuntimeDeps | Where-Object { -not (Test-PythonImport $PY $_) })
         }
     }
 }
 if ($MissingDeps.Count -gt 0) {
-    Write-Fail "Missing prerequisites under ${PY}: $($MissingDeps -join ', '). Install them with: '${PY}' -m pip install $($MissingDeps -join ' ') - or set APOTHEM_AUTO_INSTALL_DEPS=1 to install automatically. See $PrereqDoc for help."
+    $MissingSpecs = @($MissingDeps | ForEach-Object { "'$($RuntimeDepSpecs[$_])'" })
+    Write-Fail "Missing prerequisites under ${PY}: $($MissingDeps -join ', '). Install them with: '${PY}' -m pip install $($MissingSpecs -join ' ') - or set APOTHEM_AUTO_INSTALL_DEPS=1 to install automatically. See $PrereqDoc for help."
 }
 } finally {
     $env:PYTHONPATH = $PriorProbePyPath
@@ -1635,7 +1637,7 @@ Write-Bold "Updating Apothem source"
 $Source = $null
 if ($env:APOTHEM_SOURCE) {
     if (-not (Test-Path -LiteralPath $env:APOTHEM_SOURCE) -or -not (Test-ApothemSource $env:APOTHEM_SOURCE)) {
-        Write-Fail "APOTHEM_SOURCE is not an apothem source tree: $($env:APOTHEM_SOURCE)"
+        Write-Fail "APOTHEM_SOURCE is not an Apothem source tree: $($env:APOTHEM_SOURCE)"
     }
     $Source = (Resolve-Path -LiteralPath $env:APOTHEM_SOURCE).Path
     Write-Ok "Using explicit source: $Source"
@@ -1747,7 +1749,7 @@ if ($env:APOTHEM_SOURCE) {
                     elseif ($TagField -ceq 'tag') { $TagName = $TagText }
                 }
                 if (-not ($TagType -ceq 'type commit' -and $TagName -ceq "tag $ApothemRef")) {
-                    Write-Fail "Tag $ApothemRef carries the maintainer key's signature, but the signed tag object is not the $ApothemRef release tag (it names another tag, or no commit), so it was re-pointed (possible tampering). Aborting before anything is checked out or re-materialized."
+                    Write-Fail "Tag $ApothemRef carries the maintainer key's signature, but the signed tag object is not the $ApothemRef release tag (it names another tag, or no commit), so it was re-pointed (possible tampering). Aborting before anything is checked out or installed."
                 }
                 $TagCommit = "$(& git @GitLongPaths @GitSafe -C $ApothemHome rev-parse --verify --quiet "$TagObject^{commit}")".Trim()
                 if ($LASTEXITCODE -ne 0 -or -not $TagCommit) { Write-Fail "Could not read the commit the $ApothemRef tag points at" }
@@ -1765,11 +1767,11 @@ if ($env:APOTHEM_SOURCE) {
                 Write-Warn "Tag $ApothemRef is unsigned, its signature did not verify, or the maintainer key did not make it - proceeding because APOTHEM_ALLOW_UNVERIFIED=1"
             } elseif (Test-TagSignedByOtherKey) {
                 $Signers = Get-TagSigner
-                Write-Fail "Tag $ApothemRef is signed by $Signers. A release tag must be signed by the maintainer key $MaintainerFingerprint that SECURITY.md publishes, and by no other key (possible tampering). Aborting before anything is checked out or re-materialized."
+                Write-Fail "Tag $ApothemRef is signed by $Signers. A release tag must be signed by the maintainer key $MaintainerFingerprint that SECURITY.md publishes, and by no other key (possible tampering). Aborting before anything is checked out or installed."
             } elseif (Test-VerifyTagMissingKey) {
                 Write-Fail "Tag $ApothemRef is signed, but the maintainer public key is not in the local keyring, so the signature cannot be checked. Import the key first: run & `"$env:ProgramFiles\Git\bin\bash.exe`" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import && gpg --fingerprint 70396FED9C634163' (the gpg that ships with Git for Windows, which git verify-tag uses), check that the fingerprint matches the one published in SECURITY.md, then re-run this updater."
             } else {
-                Write-Fail "Tag $ApothemRef is unsigned or its signature did not verify (possible tampering). Aborting before anything is checked out or re-materialized."
+                Write-Fail "Tag $ApothemRef is unsigned or its signature did not verify (possible tampering). Aborting before anything is checked out or installed."
             }
         } elseif ($ApothemAllowUnverified -eq '1') {
             Write-Warn "Ref $ApothemRef is not a signed release tag - proceeding because APOTHEM_ALLOW_UNVERIFIED=1"
@@ -1798,7 +1800,7 @@ if ($env:APOTHEM_SOURCE) {
         # since, or a branch that shares the tag's name, cannot change what is
         # checked out, and HEAD must then be that commit. Any other ref follows
         # origin's branch of that name when there is one (a local branch may
-        # be stale), and otherwise resolves directly, after --end-of-options so
+        # be stale), and otherwise resolves to its commit, after --end-of-options so
         # a ref cannot pass for an option. No --force, so local changes stop
         # the update instead of being lost, and afterwards the tracked files
         # must match the ref. Submodules are left alone.
@@ -1816,7 +1818,11 @@ if ($env:APOTHEM_SOURCE) {
                 if ($LASTEXITCODE -eq 0) {
                     & git @GitLongPaths @GitSafe -C $ApothemHome checkout --quiet --detach "refs/remotes/origin/$ApothemRef"
                 } else {
-                    & git @GitLongPaths @GitSafe -C $ApothemHome checkout --quiet --end-of-options $ApothemRef
+                    # By commit ID: some git releases (2.43) reject checkout --end-of-options.
+                    $CoCommit = & git @GitLongPaths @GitSafe -C $ApothemHome rev-parse --verify --quiet --end-of-options "$ApothemRef^{commit}"
+                    if ($LASTEXITCODE -eq 0) {
+                        & git @GitLongPaths @GitSafe -C $ApothemHome checkout --quiet --detach "$CoCommit"
+                    }
                 }
                 $CoCode = $LASTEXITCODE
             }
@@ -1828,7 +1834,7 @@ if ($env:APOTHEM_SOURCE) {
             $CoHead = & git @GitLongPaths @GitSafe -C $ApothemHome rev-parse --verify --quiet HEAD
             $CoTag = $TagCommit
             if ("$CoHead" -ne "$CoTag") {
-                Write-Fail "The checkout in $ApothemHome is at '$CoHead', not at the $ApothemRef tag's commit '$CoTag'. Aborting before re-materialization."
+                Write-Fail "The checkout in $ApothemHome is at '$CoHead', not at the $ApothemRef tag's commit '$CoTag'. Aborting before anything is installed."
             }
         } elseif ($CoCode -ne 0) {
             Write-Fail "Could not check out $ApothemRef in $ApothemHome. If it has local changes, commit or stash them, then re-run."
@@ -1841,11 +1847,11 @@ if ($env:APOTHEM_SOURCE) {
             $ErrorActionPreference = $prior
         }
         if ($CoStatusCode -ne 0 -or $CoDirty.Count -gt 0) {
-            Write-Fail "The checkout in $ApothemHome does not match $ApothemRef after the update. Aborting before re-materialization."
+            Write-Fail "The checkout in $ApothemHome does not match $ApothemRef after the update. Aborting before anything is installed."
         }
         Remove-SourceCache $ApothemHome
         $Source = $ApothemHome
-        if (-not (Test-ApothemSource $Source)) { Write-Fail "Updated tree is not an apothem source: $Source" }
+        if (-not (Test-ApothemSource $Source)) { Write-Fail "Updated tree is not an Apothem source: $Source" }
         Write-Ok "Source updated at $Source (ref: $ApothemRef)"
     } finally {
         $GitSafe = @()
@@ -1865,7 +1871,7 @@ $SrcPath = Join-Path $Source 'src'
 $VendorPath = [System.IO.Path]::Combine($SrcPath, 'apothem', '_vendor')
 $EnginePyPath = "$VendorPath$([System.IO.Path]::PathSeparator)$SrcPath"
 
-Write-Bold "Re-materializing harness: $Harness"
+Write-Bold "Updating harness: $Harness"
 if (-not (Test-Path $ApothemProfile)) { Write-Fail "Profile not found at $ApothemProfile" }
 $PriorPyPath = $env:PYTHONPATH
 $PriorSafePath = $env:PYTHONSAFEPATH
@@ -1883,7 +1889,7 @@ try {
     if ($EngineCode -eq 2) {
         Write-Warn "The engine ended as partial (exit code 2): its messages above name the files it left as they are, or the error that stopped it. Fix what they name, then run 'apothem update --harness $Harness' again."
     } elseif ($EngineCode -ne 0) {
-        Write-Fail "Harness re-materialization failed for $Harness"
+        Write-Fail "Harness update failed for $Harness"
     } else {
         Write-Ok "Harness $Harness updated"
     }

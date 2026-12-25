@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Smoke-test the paired install scripts at the repository root.
 
 Why this enforcement exists. The production-ready discipline at section
@@ -115,8 +113,9 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, passed,
-        findings}``; each finding is flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, passed, findings}``; each
+            finding is flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -234,7 +233,11 @@ def _check_powershell(root: Path, path: Path, findings: list[Finding]) -> None:
 
 
 def check(root: Path) -> GrepResult:
-    """Smoke-check the paired install scripts under root."""
+    """Smoke-check the paired install scripts under root.
+
+    Returns:
+        The report; ``inspected`` is the number of the two scripts found.
+    """
     findings: list[Finding] = []
     scripts = (
         root / "scripts/installer/install.sh",

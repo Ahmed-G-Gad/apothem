@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Project Configuration
 
 > Minimal `CLAUDE.md` example. This file demonstrates the smallest viable configuration that Claude Code reads on session start.

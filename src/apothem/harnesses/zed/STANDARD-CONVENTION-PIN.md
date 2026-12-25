@@ -1,10 +1,9 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Zed Standard Convention Pin
 
 ## Snapshot
 
-- Snapshot date: 2026-11-28
+- Snapshot date: 2026-12-22
+- Snapshot note (release check): the latest stable release is v1.33.0 (2026-12-16). Between the v1.30.2 and v1.33.0 tags the instructions, MCP and tools pages are byte-identical, and the agent-profiles page changed only in defaults and notifications. One skills fact is new: from v1.31.0 a remote project takes its global skills from the remote machine (see Skills). The 50KB catalog cap stands. Release notes were searched by keyword. Previous 2026-11-28.
 - Snapshot note: re-read on 2026-11-28 against the four Zed docs pages under Vendor Sources (instructions, skills, MCP, tools) and the release list; the instruction order, the skill folders, the 50KB catalog cap and the `context_servers` key are unchanged, and the MCP page names only "your settings file". The tools page, read for the first time, settles the web-fetch cell (`partial`) and documents a built-in `spawn_agent` subagent tool; no Zed docs page documents agent hooks. The adapter installs skills and command skills at the shared `~/.agents/skills/` and the rules and templates corpus at `~/.config/apothem/`.
 - Adapter source: `src/apothem/harnesses/zed/`
 - Evidence level: vendor-doc pinned (living docs; no-immutable-source exception). No vendor-native UI claim is made here.
@@ -13,7 +12,7 @@
 
 ## Official Surface Refresh
 
-- Refreshed 2026-11-28 against `zed.dev/docs` (instructions, skills, MCP,
+- Refreshed 2026-12-22 against `zed.dev/docs` (instructions, skills, MCP,
   tools).
 - Surface: Zed reads one project instruction file, the first match in the
   list `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`,
@@ -29,7 +28,7 @@
   the list above, and the install notes give those conditions. The adapter's
   own `<project>/.rules` heads the list, so in a project where the Zed install
   ran, Zed loads none of the three.
-- DIVERGENCE (flat file, no dedicated apothem file): unlike the cohort's
+- DIVERGENCE (flat file, no dedicated Apothem file): unlike the cohort's
   rules-directory shape, Zed reads one flat `.rules` file at the project root,
   so the adapter writes `<project>/.rules` directly. Install warns when the new
   `.rules` hides an instruction file that holds operator text.
@@ -46,12 +45,18 @@
   `<worktree>/.agents/skills/` (project), flat layout, with no custom search
   paths. The Zed adapter writes Apothem's skills, plus its commands wrapped as
   skills, to `~/.agents/skills/`, the one user-level copy shared with Codex,
-  Cursor, GitHub Copilot, and Windsurf. Only project-local skills are gated on a
+  GitHub Copilot, Grok Build, and Windsurf. Only project-local skills are gated on a
   trusted worktree; the docs tie no such gate to the global folder. The total
   size of all skill names and descriptions is capped at 50KB; skills past the
   cap are dropped from the catalog with a warning. A skill with
   `disable-model-invocation: true` is hidden from the agent's catalog and stays
-  reachable as a slash command or @-mention.
+  reachable as a slash command or @-mention. That such a skill does not count
+  toward the cap is an inference; the page does not say so. In a remote project
+  (SSH, WSL or a dev container), global skills come from `~/.agents/skills/` on
+  the remote machine, not the local one (v1.31.0,
+  <https://github.com/zed-industries/zed/pull/66767>;
+  <https://zed.dev/docs/ai/skills#remote-projects>), so an install on the local
+  machine does not reach such a project.
   TODO(clarify): the vendor docs do not say how Zed treats a `SKILL.md`
   frontmatter key it does not list. The shared
   emission sets `user-invocable`, `disable-model-invocation`, `allowed-tools`,
@@ -66,25 +71,39 @@
   its own context window. The docs define no file-based subagent format, so the
   adapter authors no agents and `sub_agent_dispatch` stays `false`.
 - Hooks: no Zed docs page documents agent hooks or hook events (checked
-  2026-11-28 against the tools page and a search of `zed.dev/docs`); the
+  2026-11-28 against the tools page and a search of `zed.dev/docs`; no release
+  note from v1.31.0 to v1.33.0 matched agent hooks); the
   adapter authors none.
+
+## Tool Presence Signals
+
+- Executable: Zed's CLI is `zed` (macOS installs it to `/usr/local/bin/zed` with `cli: install`; Linux packages name it `zed` or `zeditor`; Windows ships `zed.exe`). `apothem install` looks for `zed`, then `zeditor`, on PATH before the config folder.
+- Evidence: <https://zed.dev/docs/reference/cli.md>, read 2026-12-22.
+
+## Browser and Computer Use
+
+- Capability: `computer_use` = browser **via-mcp**, desktop **via-mcp**.
+  The backing dimension for `rules/tool-use-discipline.md` §4 (the most
+  direct tool first; desktop control only where nothing else reaches).
+- Browser and desktop, via MCP: the Zed Agent's built-in tools include `fetch` and `search_web` but no browser or desktop tool; a context server in `context_servers` can add one.
+- Evidence: <https://zed.dev/docs/ai/tools> (living docs, no-immutable-source exception), read 2026-12-22.
 
 ## Vendor Sources
 
-Re-read 2026-11-28 unless marked.
+Re-read 2026-12-22 unless marked.
 
 - <https://zed.dev/docs/ai/instructions> (instruction files and priority)
 - <https://zed.dev/docs/ai/mcp> (`context_servers`)
-- <https://zed.dev/docs/ai/skills> (skill locations, the 50KB catalog cap; the folder the adapter writes)
+- <https://zed.dev/docs/ai/skills> (skill locations, the 50KB catalog cap, remote projects; the folder the adapter writes)
 - <https://zed.dev/docs/ai/tools> (built-in agent tools: `fetch`, `search_web`, `spawn_agent`; tool lists vary by agent profile)
 - <https://zed.dev/docs/ai/agent-profiles> (the built-in Write, Ask and Minimal profiles and custom profiles; read 2026-11-29)
-- <https://github.com/zed-industries/zed/releases> (Zed's releases, in the repository the zed.dev home page links to; active, latest stable v1.30.2 and preview v1.31.0-pre on 2026-11-25)
+- <https://github.com/zed-industries/zed/releases> (Zed's releases, in the repository the zed.dev home page links to; active, latest stable v1.33.0 on 2026-12-16)
 
 ## Web-Fetch / Browser-Retrieval Surface
 
 - Capability: `web_fetch` = **partial**. The backing dimension for
-  `rules/source-accessibility.md` step 1 ("retrieve through the host's browser /
-  fetch capability").
+  `rules/authoritative-referencing-access.md §2` step 1 ("a fetch or browser
+  capability").
 - Vendor-confirmed PARTIAL: the Zed Agent ships a built-in `fetch` tool that
   fetches a URL and returns it as Markdown, available in every profile that
   enables it; its built-in `search_web` tool is available only to Zed Pro
@@ -92,29 +111,21 @@ Re-read 2026-11-28 unless marked.
 - Boundary: the tools belong to the Zed Agent; External Agents and Terminal
   Threads bring their own tools.
 - Evidence: <https://zed.dev/docs/ai/tools> (living docs, no-immutable-source
-  exception), read 2026-11-28.
+  exception), read 2026-12-22.
 
 ## Discovery Targets
 
 - Discovery target: mcp_servers by 2027-12-15 — re-review whether Apothem should render the profile's MCP inventory into `.zed/settings.json` `context_servers` or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 
-## Recommended Postfix Rendering
-
-- Status: supported as plain text.
-- Mechanism: Apothem emits the literal ` (Recommended)` suffix in the option label. Zed instruction files preserve that suffix as authored.
-- Boundary: this pin does not claim a harness-native recommended-option widget. It only pins the text-rendered convention used by `rules/interactive-questions.md`.
-
 ## Long Context and Compaction
 
-- Status: profile-managed.
-- Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed, and restoring via the Blind Bootstrap sequence.
-- Boundary: this pin does not claim vendor-native autocompaction or a long-context size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
+- Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
+- Vendor compaction: automatic at `agent.auto_compact` (default 90% of the window). Evidence: <https://zed.dev/docs/ai/agent-settings.md>, read 2026-12-25.
 
 ## Large-Codebase Practice Projection
 
 - Layered context: declared in `capabilities.yml` under `layered_context_surface`; Zed reads a single flat `.rules` file, so no vendor-native rule hierarchy is claimed beyond that file and template surface.
-- LSP symbol navigation: `tracked-gap` until a vendor-ratified plugin or tool surface is pinned.
-- Hook learning capture: routed through the `persistent-conventions-vigilance` artifact-evolution cycle; pass-class hooks stay silent and recurring findings become rule, skill, hook, or documentation updates.
+- LSP navigation and hook learning: the [shared state](../README.md#what-every-pin-shares).
 
 ## Plugin-alone Persistence
 

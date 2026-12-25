@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
-Turn our research gap and theoretical framework into a fundable proposal: SMART aims, feasibility, a risk register, the impact pathway, and which reporting guideline to use.
+Turn our research gap and theoretical framework into a fundable proposal for the foundation's call: SMART aims, feasibility, a risk register, and the route from outputs to use.

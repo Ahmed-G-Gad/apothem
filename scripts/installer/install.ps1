@@ -1,11 +1,9 @@
-# SPDX-License-Identifier: MIT
-
 # Purpose: Place the bundled Apothem source tree (self-contained - no
-#          package installation) and materialize harness config by running
+#          package installation) and install harness config by running
 #          `python -m apothem` directly from that tree (PowerShell parity
 #          to install.sh).
 # Contract: Idempotent on rerun (a re-run fetches, checks and checks out the
-#           clone, then re-materializes). Throws on unrecoverable error.
+#           clone, then installs). Throws on unrecoverable error.
 #           When the engine ends as partial (exit code 2: it left some
 #           files as they are, or it stopped after it had written some), the
 #           run still verifies, places the shim and prints the banner,
@@ -13,9 +11,9 @@
 #
 # Trust model (tag-pinned, verified-by-default; PowerShell parity to
 # install.sh): with no APOTHEM_REF set, the installer resolves the latest
-# vMAJOR.MINOR.PATCH release tag and installs THAT release - the moving `main`
-# branch is no longer the default. How the release is checked depends on
-# APOTHEM_VERIFY, whose default `auto` picks one of two paths:
+# vMAJOR.MINOR.PATCH release tag and installs THAT release.
+# How the release is checked depends on APOTHEM_VERIFY, whose default `auto`
+# picks one of two paths:
 #   - cosign on PATH ("release"): two checks, both required. The release tag
 #     must carry the maintainer key's signature (below) and name itself as
 #     that release, and cosign must show that the release workflow signed the
@@ -97,7 +95,7 @@
 #
 # Parameters (opt-in clean-slate pass-through to the engine):
 #   -Clean / -Fresh  Back up and remove the bounded harness config set, then
-#                    materialize fresh (engine `--clean`). The profile is
+#                    install fresh (engine `--clean`). The profile is
 #                    loaded before removal and restored afterward.
 #   -DryRun          Preview only; write nothing (engine `--dry-run`). The
 #                    source is fetched and checked in a temporary folder,
@@ -170,6 +168,8 @@
 #   APOTHEM_SKIP_VERIFY      If "1", skip post-install verify
 #   APOTHEM_AUTO_INSTALL_DEPS If "1", install missing click / rich prerequisites
 #                            automatically (pip) without prompting.
+#   APOTHEM_INCLUDE_ABSENT   If "1", skip the tool check: configure the harness
+#                            even when its tool is not found on this machine.
 
 #Requires -Version 5.1
 # AllowDowngrade is read inside Assert-NoDowngrade, which the analyzer's
@@ -801,7 +801,7 @@ function Test-MaintainerTag {
             elseif ($TagField -ceq 'tag') { $TagName = $TagText }
         }
         if (-not ($TagType -ceq 'type commit' -and $TagName -ceq "tag $Ref")) {
-            Write-Fail "Tag $Ref carries the maintainer key's signature, but the signed tag object is not the $Ref release tag (it names another tag, or no commit), so it was re-pointed (possible tampering). Aborting before anything is checked out or materialized."
+            Write-Fail "Tag $Ref carries the maintainer key's signature, but the signed tag object is not the $Ref release tag (it names another tag, or no commit), so it was re-pointed (possible tampering). Aborting before anything is checked out or installed."
         }
         $Commit = & git @GitLongPaths @GitSafe -C $Dir rev-parse --verify --quiet "$TagObject^{commit}"
         if ($LASTEXITCODE -ne 0 -or -not $Commit) { Write-Fail "Could not read the commit the $Ref tag points at" }
@@ -825,12 +825,12 @@ function Test-MaintainerTag {
     }
     if (Test-TagSignedByOtherKey) {
         $Signers = Get-TagSigner
-        Write-Fail "Tag $Ref is signed by $Signers. A release tag must be signed by the maintainer key $MaintainerFingerprint that SECURITY.md publishes, and by no other key (possible tampering). Aborting before anything is checked out or materialized."
+        Write-Fail "Tag $Ref is signed by $Signers. A release tag must be signed by the maintainer key $MaintainerFingerprint that SECURITY.md publishes, and by no other key (possible tampering). Aborting before anything is checked out or installed."
     }
     if (Test-VerifyTagMissingKey) {
         Write-Fail "Tag $Ref is signed, but the maintainer public key is not in the local keyring, so the signature cannot be checked. Import the key first: run & `"$env:ProgramFiles\Git\bin\bash.exe`" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import && gpg --fingerprint 70396FED9C634163' (the gpg that ships with Git for Windows, which git verify-tag uses), check that the fingerprint matches the one published in SECURITY.md, then re-run this installer."
     }
-    Write-Fail "Tag $Ref is unsigned or its signature did not verify (possible tampering). Aborting before anything is checked out or materialized."
+    Write-Fail "Tag $Ref is unsigned or its signature did not verify (possible tampering). Aborting before anything is checked out or installed."
 }
 
 # Assert-FetchedRef DIR - the gate for APOTHEM_REF in the repository at DIR,
@@ -859,8 +859,8 @@ function Assert-FetchedRef {
 # never by its name again: a tag ref moved since, or a branch that shares
 # the tag's name, cannot change what is checked out, and HEAD must then be
 # that commit. Any other ref follows origin's branch of that name when there
-# is one (a local branch may be stale), and otherwise resolves directly,
-# after --end-of-options so a ref cannot pass for an option. No --force: a
+# is one (a local branch may be stale), and otherwise resolves to its
+# commit, after --end-of-options so a ref cannot pass for an option. No --force: a
 # clone with local changes that the checkout would overwrite stops instead
 # of losing them. Submodules are left alone. -InPlace marks the clone at
 # APOTHEM_HOME: a change to a tracked file stops the update before the
@@ -898,7 +898,11 @@ function Invoke-CheckoutRef {
             if ($LASTEXITCODE -eq 0) {
                 & git @GitLongPaths @GitSafe -C $Dir checkout --quiet --detach "refs/remotes/origin/$ApothemRef"
             } else {
-                & git @GitLongPaths @GitSafe -C $Dir checkout --quiet --end-of-options $ApothemRef
+                # By commit ID: some git releases (2.43) reject checkout --end-of-options.
+                $CoCommit = & git @GitLongPaths @GitSafe -C $Dir rev-parse --verify --quiet --end-of-options "$ApothemRef^{commit}"
+                if ($LASTEXITCODE -eq 0) {
+                    & git @GitLongPaths @GitSafe -C $Dir checkout --quiet --detach "$CoCommit"
+                }
             }
             $CoCode = $LASTEXITCODE
         }
@@ -910,7 +914,7 @@ function Invoke-CheckoutRef {
         $CoHead = & git @GitLongPaths @GitSafe -C $Dir rev-parse --verify --quiet HEAD
         $CoTag = $script:TagCommit
         if ("$CoHead" -ne "$CoTag") {
-            Write-Fail "The checkout in $Dir is at '$CoHead', not at the $ApothemRef tag's commit '$CoTag'. Aborting before anything is materialized."
+            Write-Fail "The checkout in $Dir is at '$CoHead', not at the $ApothemRef tag's commit '$CoTag'. Aborting before anything is installed."
         }
     } elseif ($CoCode -ne 0) {
         Write-Fail "Could not check out $ApothemRef in $Dir. If it has local changes, commit or stash them, then re-run."
@@ -924,7 +928,7 @@ function Invoke-CheckoutRef {
             $ErrorActionPreference = $prior
         }
         if ($CoStatusCode -ne 0 -or $CoDirty.Count -gt 0) {
-            Write-Fail "The checkout in $Dir does not match $ApothemRef after the update. Aborting before re-materialization."
+            Write-Fail "The checkout in $Dir does not match $ApothemRef after the update. Aborting before anything is installed."
         }
     }
 }
@@ -1878,7 +1882,7 @@ function Assert-NoLeftover {
     }
     [Console]::Error.WriteLine("  x An earlier run was stopped part-way and left these folders beside ${ApothemHome}:")
     foreach ($LoLine in $LoLines) { [Console]::Error.WriteLine("    $LoLine") }
-    Write-Fail "Nothing was changed. If $ApothemHome is missing, move the earlier install back to it first. Then move every entry listed above as moved into a new source back into the home it came from, remove the folders listed above, and re-run."
+    Write-Fail "Nothing was changed. If $ApothemHome is missing, move the earlier install back to it first. Then move every entry listed above as moved into a new source back into the Apothem folder it came from, remove the folders listed above, and re-run."
 }
 
 Write-Bold "Apothem installer"
@@ -1965,7 +1969,7 @@ $LocalTree = $null
 $LocalKind = $null
 if ($env:APOTHEM_SOURCE) {
     if (-not (Test-Path -LiteralPath $env:APOTHEM_SOURCE) -or -not (Test-ApothemSource $env:APOTHEM_SOURCE)) {
-        Write-Fail "APOTHEM_SOURCE is not an apothem source tree: $($env:APOTHEM_SOURCE)"
+        Write-Fail "APOTHEM_SOURCE is not an Apothem source tree: $($env:APOTHEM_SOURCE)"
     }
     $LocalTree = (Resolve-Path -LiteralPath $env:APOTHEM_SOURCE).Path
     $LocalKind = 'explicit'
@@ -1997,7 +2001,7 @@ if ($Locator) {
 }
 
 if (-not $PY) {
-    foreach ($Cmd in @('python3', 'python', 'python3.14', 'python3.13', 'python3.12', 'python3.11', 'python3.10')) {
+    foreach ($Cmd in @('python3', 'python', 'python3.15', 'python3.14', 'python3.13', 'python3.12', 'python3.11', 'python3.10')) {
         $Resolved = Get-Command $Cmd -ErrorAction SilentlyContinue
         if (-not $Resolved) { continue }
         if ($Resolved.Source -and $Resolved.Source -match 'WindowsApps') { continue }
@@ -2034,7 +2038,7 @@ if ($MissingDeps.Count -gt 0) {
     }
 }
 if ($MissingDeps.Count -gt 0) {
-    $MissingSpecs = @($MissingDeps | ForEach-Object { $RuntimeDepSpecs[$_] })
+    $MissingSpecs = @($MissingDeps | ForEach-Object { "'$($RuntimeDepSpecs[$_])'" })
     Write-Fail "Missing prerequisites under ${PY}: $($MissingDeps -join ', '). Install them with: '${PY}' -m pip install $($MissingSpecs -join ' ') - or re-run with -Yes (or set APOTHEM_AUTO_INSTALL_DEPS=1) to install automatically. See $VendoringDoc for the vendoring strategy."
 }
 Write-Ok "Prerequisites present: $($RuntimeDeps -join ', ')"
@@ -2048,7 +2052,7 @@ Write-Ok "Prerequisites present: $($RuntimeDeps -join ', ')"
 #   1. APOTHEM_SOURCE - an explicit local source tree (no fetch; verification
 #      skipped because nothing is fetched).
 #   2. This script's own checkout (it was run by path from
-#      scripts\installer\ of an apothem source tree; no fetch; verification
+#      scripts\installer\ of an Apothem source tree; no fetch; verification
 #      skipped). The current folder and its parents are never used.
 #   3. The release archive, or a git clone of APOTHEM_REPO, pinned to the
 #      resolved ref (the latest release tag by default, or an explicit
@@ -3036,7 +3040,7 @@ if (-not $Source -and ($VerifyMode -eq 'checksum' -or $VerifyMode -eq 'release')
         try { Expand-Archive -LiteralPath $CkArchive -DestinationPath $CkExtract -Force }
         catch { Write-Fail "Could not extract $CkName" }
         $CkRoot = Join-Path $CkExtract "apothem-$ApothemRef"
-        if (-not (Test-ApothemSource $CkRoot)) { Write-Fail "$CkName does not hold an apothem source under apothem-$ApothemRef\" }
+        if (-not (Test-ApothemSource $CkRoot)) { Write-Fail "$CkName does not hold an Apothem source under apothem-$ApothemRef\" }
         if ($DryRun) {
             $script:DryRunScratch = $CkTmp
             $Source = $CkRoot
@@ -3151,7 +3155,7 @@ if (-not $Source) {
             Assert-FetchedRef $ClTree
             Invoke-CheckoutRef $ClTree
         }
-        if (-not (Test-ApothemSource $ClTree)) { Write-Fail "Fetched tree is not an apothem source: $ClTree" }
+        if (-not (Test-ApothemSource $ClTree)) { Write-Fail "Fetched tree is not an Apothem source: $ClTree" }
         if (-not $ClStage) {
             $Source = $ApothemHome
             Write-Ok "Source ready at $Source (ref: $ApothemRef)"
@@ -3187,7 +3191,7 @@ $EngineCode = 0
 try {
     # Profile setup ---------------------------------------------------------------
     # A first run with no profile creates one from the example and carries on to
-    # materialize and verify in the same run (the engine only warns about the
+    # install and verify in the same run (the engine only warns about the
     # placeholder identity). A dry run writes nothing, so it previews with the
     # example profile in place instead of copying it.
     Write-Bold "Profile setup"
@@ -3211,34 +3215,49 @@ try {
         }
     }
 
-    # Materialize harness ---------------------------------------------------------
+    # Install harness -------------------------------------------------------------
     #
     # Run the bundled engine directly from the source tree - self-contained, no
     # package installation: the engine and its vendored dependencies resolve
     # because the tree's vendor and src/ directories are prepended to PYTHONPATH.
-    Write-Bold "Installing harness: $Harness"
-
-    # Opt-in clean-slate pass-through flags for the engine. `-Clean` / `-Fresh`
-    # both request the engine's bounded backup-and-remove cycle; the engine loads
-    # the profile before removal and restores it afterward.
-    $EngineFlags = @()
-    if ($Clean -or $Fresh) { $EngineFlags += '--clean' }
-    if ($DryRun)           { $EngineFlags += '--dry-run' }
-    if ($Yes)              { $EngineFlags += '--yes' }
-
+    # Tool check: a harness whose tool 'apothem harnesses detect' does not
+    # find is skipped, with verify; the shim and banner still follow, so
+    # 'apothem quickstart' configures it once the tool is installed.
     $env:PYTHONPATH = Get-SafePythonPath $EnginePyPath $PriorPyPath
     $env:PYTHONSAFEPATH = '1'
-    & $PY -c $EngineProgram install --harness $Harness --profile $EngineProfile @EngineFlags
-    # Exit code 2 means the engine ended as partial: it left some files as
-    # they are, or it stopped after it had written some, and its messages
-    # above say which. The install then goes on as on success, through
-    # verify, the shim and the banner, and the run ends with code 2 (see the
-    # end of this script). Any other non-zero code stops the run here.
-    $EngineCode = $LASTEXITCODE
-    if ($EngineCode -eq 2) {
-        Write-Warn "The engine ended as partial (exit code 2): its messages above name the files it left as they are, or the error that stopped it. Fix what they name, then run 'apothem update --harness $Harness' again."
-    } elseif ($EngineCode -ne 0) {
-        Write-Fail "Harness materialization failed for $Harness"
+    # detect exits 1 when the tool is absent and APOTHEM_INCLUDE_ABSENT is off;
+    # any other non-zero code (64 for an unknown harness name) stops the run.
+    & $PY -c $EngineProgram harnesses detect --harness $Harness
+    if ($LASTEXITCODE -notin 0, 1) {
+        Write-Fail "Could not check whether $Harness is on this machine: see the error above."
+    }
+    $SkipHarness = $LASTEXITCODE -eq 1
+
+    if ($SkipHarness) {
+        Write-Warn "$Harness not found; skipped. Install it, then run apothem quickstart."
+    } else {
+        Write-Bold "Installing harness: $Harness"
+
+        # Opt-in clean-slate pass-through flags for the engine. `-Clean` / `-Fresh`
+        # both request the engine's bounded backup-and-remove cycle; the engine loads
+        # the profile before removal and restores it afterward.
+        $EngineFlags = @()
+        if ($Clean -or $Fresh) { $EngineFlags += '--clean' }
+        if ($DryRun)           { $EngineFlags += '--dry-run' }
+        if ($Yes)              { $EngineFlags += '--yes' }
+
+        & $PY -c $EngineProgram install --harness $Harness --profile $EngineProfile @EngineFlags
+        # Exit code 2 means the engine ended as partial: it left some files as
+        # they are, or it stopped after it had written some, and its messages
+        # above say which. The install then goes on as on success, through
+        # verify, the shim and the banner, and the run ends with code 2 (see the
+        # end of this script). Any other non-zero code stops the run here.
+        $EngineCode = $LASTEXITCODE
+        if ($EngineCode -eq 2) {
+            Write-Warn "The engine ended as partial (exit code 2): its messages above name the files it left as they are, or the error that stopped it. Fix what they name, then run 'apothem update --harness $Harness' again."
+        } elseif ($EngineCode -ne 0) {
+            Write-Fail "Harness install failed for $Harness"
+        }
     }
 
     if ($DryRun) {
@@ -3246,10 +3265,12 @@ try {
         # post-install action runs. The finally block still restores PYTHONPATH.
         Write-Bold "Dry-run complete - no changes were made."
     } else {
-        if ($EngineCode -eq 0) { Write-Ok "Harness $Harness installed" }
+        if ($EngineCode -eq 0 -and -not $SkipHarness) { Write-Ok "Harness $Harness installed" }
 
         # Verify --------------------------------------------------------------
-        if ($env:APOTHEM_SKIP_VERIFY -ne '1') {
+        if ($SkipHarness) {
+            Write-Info "No harness was configured, so there is nothing to verify"
+        } elseif ($env:APOTHEM_SKIP_VERIFY -ne '1') {
             Write-Bold "Verifying installation"
             & $PY -c $EngineProgram verify --harness $Harness
             if ($LASTEXITCODE -ne 0) {
@@ -3295,11 +3316,23 @@ finally {
 # promises a command the run did not resolve.
 $ShimOnPath = $false
 $ShimPlaced = $false
+$ShimForeign = $false
 if (-not $DryRun) {
     $DefaultBinDir = [System.IO.Path]::Combine($env:LOCALAPPDATA, 'Microsoft', 'WindowsApps')
     $BinDir = if ($env:APOTHEM_BIN_DIR) { $env:APOTHEM_BIN_DIR } else { $DefaultBinDir }
     $Shim = Join-Path $BinDir 'apothem.cmd'
-    try {
+    # Only a regular file Apothem wrote is replaced (uninstall.ps1 tells one by
+    # the same two lines); any other file, folder or link stays as it is.
+    $Found = Get-Item -LiteralPath $Shim -Force -ErrorAction SilentlyContinue
+    if ($Found) {
+        $ShimText = if ($Found.PSIsContainer -or $Found.LinkType) { '' } else { Get-Content -LiteralPath $Shim -Raw -ErrorAction SilentlyContinue }
+        $ShimForeign = -not ($ShimText -and (
+            ($ShimText -match '(?m)^rem Apothem entry-point shim \(generated by install\.ps1\)\.\r?$') -or
+            ($ShimText -match '(?m)^"[^"]*"\s+-m apothem %\*')))
+    }
+    if ($ShimForeign) {
+        Write-Warn "$Shim was not written by Apothem and is left as it is - use the self-contained form below."
+    } else { try {
         New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
         $ShimBody = @"
 @echo off
@@ -3325,7 +3358,7 @@ set "PYTHONPATH=$EnginePyPath"
         if ($OnPath -contains $BinNorm) { $ShimOnPath = $true }
     } catch {
         Write-Warn "Could not place an apothem shim in $BinDir - use the self-contained form below."
-    }
+    } }
 }
 
 # Next-step banner ------------------------------------------------------------

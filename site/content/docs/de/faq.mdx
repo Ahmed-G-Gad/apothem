@@ -1,131 +1,101 @@
 ---
 title: "FAQ"
-description: "Häufige Fragen zum Zweck von Apothem, den unterstützten Harnesses, der Optionalität von Plan-Suiten, der Regelanpassung, den Artefakttypen und den Speicherorten des Ökosystem-Zustands."
+description: "Häufige Fragen zu Apothems Zweck, den unterstützten Harnesses, der freiwilligen Nutzung von Plan-Suiten, der Anpassung von Regeln, den Artefakttypen und den Speicherorten des Ökosystemzustands."
 machineTranslated: true
-sourceHash: "bc73f569d994fb5b"
+sourceHash: "6773f103baa0ef65"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Häufige Fragen, geordnet nach Häufigkeit.
+## Was ist Apothem?
 
-## Was ist `apothem`?
+Ein Konfigurationsmanager für Coding-Assistenten. Sie schreiben ein Profil, und Apothem
+macht daraus, zusammen mit den Regeln, Befehlen, Skills und Hooks, die es mitliefert, die
+eigenen Dateien jedes Werkzeugs. [Konzepte](/docs/install/concepts) erklärt die Begriffe.
 
-Apothem ist ein host-agnostischer Konfigurationsmanager für Programmierassistenz-Harnesses.
-Sie verfassen ein gemeinsames Profil, und Apothem materialisiert es in die native
-Konfigurationsoberfläche jedes Werkzeugs — und vereint dabei Verhaltensregeln,
-kreative Standards, Slash-Befehle, persistente delegierte Worker, Hooks und Skills
-zu einem einzigen geregelten Korpus, der über alle Harnesses hinweg konsistent bleibt.
+## Mit welchen Werkzeugen funktioniert es?
 
-## Mit welchen Assistenz-Harnesses funktioniert es?
+Mit zwanzig. Siehe [Harnesses](/docs/harnesses).
 
-Apothem ist harness-agnostisch. Adapter pro Harness unter
-`src/apothem/harnesses/<harness>/` projizieren das gemeinsame Profil in
-das native Konfigurationsverzeichnis jedes Werkzeugs. Die zur Laufzeit verwendete
-Harness-Registry ist die maßgebliche Quelle dafür, welche Harnesses unterstützt werden;
-die [Harness-Seiten](/docs/harnesses) dokumentieren jeden einzelnen. Die Registry deckt
-derzeit die folgenden unterstützten Harnesses ab:
+## Muss ich die Plan-Befehle verwenden?
 
-```text
-Claude Code, GitHub Copilot, Cursor, Gemini CLI, Codex, Windsurf, OpenCode,
-Antigravity, Open-Claw, Hermes, Qwen Code, CodeBuddy, Kiro, Trae, Zed,
-GLM (Z.ai), and Kimi Code
-```
+Nein. Die Regeln, Hooks, Skills und das [Konformitäts-Gate](/docs/usage/conformity-gate)
+funktionieren ohne sie.
 
-Der Adapter für Claude Code materialisiert nach `~/.claude/`; sein Hook-Dispatcher ist host-neutral — er löst den Ökosystem-Stamm zuerst über `$CLAUDE_PROJECT_DIR` auf, dann über `$LLM_PROJECT_DIR`, danach über Suchen relativ zum Skript und zum Arbeitsverzeichnis, und greift schließlich auf `$HOME/.claude` zurück.
+## Wie füge ich eigene Regeln hinzu, ohne das Repository zu forken?
 
-## Muss ich die Plan-Suite-Pipeline verwenden?
+Fügen Sie sie in die Liste `rules:` in `~/.config/apothem/profile.yaml` ein und führen Sie
+dann `apothem update --harness <name>` aus. Für eine längere Regel nur in Claude Code siehe
+[Eigene Regel](/docs/examples/custom-rule).
 
-Nein. Die Plan-Suite-Pipeline ist eine Komponente des Ökosystems.
-Verhaltensregeln, kreative Standards, Hooks und die Validator-
-Werkzeugkette sind unabhängig voneinander nützlich.
+Bearbeiten Sie nicht die Dateien unter `src/apothem/rules/` in der installierten Kopie. Die
+Aktualisierung eines Git-Klons hält an, bis Sie die Änderung committen oder stashen, und
+checkt dann die Version des Release aus. Die Aktualisierung einer Installation aus einem
+Release-Archiv ersetzt die Datei.
 
-## Wie passe ich die Regeln an, ohne das Repository zu forken?
+## Wie schalte ich eine einzelne Regel ab?
 
-Fügen Sie der Liste `rules:` in `~/.config/apothem/profile.yaml` eine Zeichenkette hinzu und führen Sie die Installation oder das Update erneut aus. Die Regeldateien unter `src/apothem/rules/` gehören zum installierten Quellbaum, daher übersteht eine Änderung dort kein Update von Apothem selbst. Ein erneuter Installer-Lauf, der das Release-Archiv installiert, wie er es tut, wenn cosign installiert ist, ersetzt die Quelldateien einer Release-Archiv-Installation einschließlich Ihrer Änderungen. Ein erneuter Lauf, der stattdessen den Git-Clone-Pfad nimmt, wie er es ohne cosign tut, ersetzt sie nur mit `--yes` (`-Yes` unter PowerShell), was die Installation auf einen Clone umstellt. Das Update eines Git-Clones hält bei einer geänderten versionierten Datei an, bis Sie die Änderung committen oder stashen, und checkt dann die Kopie der Datei aus dem Release aus.
+Das Profil hat dafür keine Einstellung, und ihre Datei umzubenennen oder zu löschen ist eine
+Änderung, die ebenfalls nicht bestehen bleibt. Fügen Sie stattdessen eine eigene Regel hinzu,
+die sagt, was Sie wollen.
 
-## Wie deaktiviere ich eine Regel vorübergehend?
+## Was ist der Unterschied zwischen einer Regel, einem Skill und einem delegierten Helfer?
 
-Apothem hat keinen Profilschlüssel, der eine einzelne mitgelieferte Regel abschaltet. Das Umbenennen
-oder Verschieben einer Datei unter `src/apothem/rules/` ändert den installierten Quellbaum, daher
-übersteht es, wie eine Änderung (siehe die Antwort oben), kein Update von Apothem selbst. Um das
-Verhalten anzupassen, ohne den Quellbaum anzufassen, fügen Sie der Liste `rules:` in Ihrem Profil
-eine eigene Regel hinzu und führen Sie `apothem update` aus.
+Eine Regel sagt, wie sich der Assistent verhalten soll, und wird in jeder Sitzung oder für
+bestimmte Dateien geladen. Ein Skill ist eine Anleitung für eine Art von Aufgabe, die geladen
+wird, wenn diese Aufgabe ansteht. Ein delegierter Helfer ist ein eigener Helfer mit eigenen
+Anweisungen und Werkzeuggrenzen.
 
-## Was ist der Unterschied zwischen Regeln, Skills und delegierten Workern?
+## Wo werden meine Pläne und der Speicher aufbewahrt?
 
-- **Regeln** steuern das Verhalten — always-on oder pfadgefilterte
-  Verpflichtungen, denen der Assistent folgt.
-- **Skills** sind wiederverwendbare, erkennbare Techniken — ein Erkennungs-
-  signal, eine Prozedur und ein Enforcement-Hook.
-- **Delegierte Worker** sind persistente Rollen mit eigenen Werkzeug-
-  einschränkungen und Systemprompts, die über das
-  Worker-Orchestrierungsprotokoll versendet werden.
+| Was | Wo |
+| --- | --- |
+| Pläne und ihre Notizen | `<project>/.apothem/plans/<plan folder>/` |
+| Apothems Speicher, Werkzeug in Ihrem Home-Verzeichnis eingerichtet | `.apothem/memory/` im Ordner des Werkzeugs, etwa `~/.claude/.apothem/memory/` |
+| Apothems Speicher, Werkzeug in einem Projekt eingerichtet | `<project>/.apothem/memory/` |
+| Apothems Speicher, wenn das Profil `workspace.scope: user-home` setzt | `~/.apothem/memory/`. Bei Claude Code und den wenigen Werkzeugen, deren Seite das sagt, hat die Einstellung keine Wirkung auf den Speicher |
+| Der eigene Speicher von Claude Code | `~/.claude/projects/<project>/memory/` |
+
+`workspace.directory_name` ändert den Ordnernamen `.apothem` für den Speicher, nicht für die
+Pläne. Siehe [Plan-Disziplin](/docs/reference/plans-discipline).
+
+## Kann ich einen Plan in einer neuen Sitzung oder auf einem anderen Rechner fortsetzen?
+
+Ja. Der Stand eines Plans liegt in seinem Ordner, sodass eine neue Sitzung in jedem Konto
+von den Dateien aus weitermacht. Um ihn auf einen anderen Rechner zu bringen, committen und
+pushen Sie den Plan-Ordner oder kopieren Sie ihn. Private Notizen bleiben zurück, weil Git sie
+ignoriert. Siehe
+[Fortsetzbare Planung](/docs/concepts/resumable-planning).
+
+## Braucht Apothem pip?
+
+Nur wenn Ihrem Python `click` oder `rich` fehlt: Das Installationsskript kann diese beiden für
+Sie nachrüsten. Apothem läuft aus seinem eigenen Ordner und wird nie als Python-Paket
+installiert.
+
+## Muss für die Hooks etwas installiert sein?
+
+Nur Python. `apothem install` kopiert die Hook-Skripte in den Ordner des Werkzeugs (bei
+Claude Code `~/.claude/.apothem/support/`), und sie verwenden nichts außer der
+Standardbibliothek von Python.
+
+## Wie deinstalliere ich alles?
+
+Führen Sie zuerst für jedes Werkzeug `apothem uninstall --harness <name>` aus und entfernen
+Sie dann Apothem selbst, seine Sicherungen und Ihr Profil.
+[Deinstallieren](/docs/install/uninstalling) enthält die Befehle.
 
 ## Wie melde ich ein Sicherheitsproblem?
 
-Siehe `SECURITY.md`. Die unterstützten Kanäle sind GitHub Security
-Advisories und `me@ahmedgad.com`.
+Öffnen Sie den Tab **Security** des Repositorys auf GitHub und wählen Sie **Report a
+vulnerability**. Wenn das nicht geht, schreiben Sie an `me@ahmedgad.com`.
+[`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
+sagt, wie es weitergeht.
 
-## Wie kann ich beitragen?
+## Wie trage ich bei?
 
-Siehe [Mitwirken](/docs/developer-guide). Die Kurzfassung: Lesen Sie
-`CONTRIBUTING.md`, forken Sie das Repository, öffnen Sie einen PR mit dem
-ausgefüllten kanonischen PR-Template und stellen Sie sicher, dass die CI-Prüfungen
-bestehen — das [Entwicklerhandbuch](/docs/developer-guide) listet die Gates auf, die ein PR
-passieren muss.
+Lesen Sie [`CONTRIBUTING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md)
+und den [Entwicklerleitfaden](/docs/developer-guide) und eröffnen Sie dann einen Pull Request
+mit ausgefüllter Vorlage.
 
-## Wo befindet sich der Ökosystem-Zustand?
+## Unter welcher Lizenz steht es?
 
-- **Plan-Zustand pro Suite** liegt unter `<project>/.apothem/plans/{suite}/`.
-- **Apothem-Speicher** liegt unter `.apothem/memory/` im Installationsstamm (für
-  Claude Code: `~/.claude/.apothem/memory/`; `~/.apothem/memory/`, wenn
-  `workspace.scope` den Wert `user-home` hat; `<project>/.apothem/memory/` bei
-  Installationen auf Projektebene). Der eigene Auto-Speicher von Claude Code liegt
-  im Konfigurationsstamm des Harness unter `projects/{hash}/memory/` (für Claude
-  Code: `~/.claude/projects/{hash}/memory/`).
-- **Projektübergreifender Speicher** liegt unter demselben Konfigurationsstamm des
-  Harness unter `.apothem/memory/` (für Claude Code: `~/.claude/.apothem/memory/`).
-- **Zwischenspeicher pro Sitzung** liegt unter `<project>/.apothem/plans/{suite}/_inputs/`.
-
-## Kann ich langlaufende Arbeit in einer neuen Sitzung oder auf einem anderen Rechner fortsetzen?
-
-Ja. Langlaufende Arbeit lagert ihren vollständigen Zustand in eine projektlokale
-`.apothem/plans/`-Suite aus — einen Resumption-Vertrag plus ein Kaltstart-Protokoll —,
-sodass die Arbeit nicht in einem einzigen Chat-Verlauf lebt. Da der Zustand in
-den Dateien deines Projekts liegt, nimmt eine frische Sitzung auf einem
-beliebigen Konto oder Rechner, die auf dasselbe Projekt zeigt, die Arbeit an
-Ort und Stelle wieder auf. Apothem schiebt die Dateien nicht selbst zwischen
-Konten; sie reisen genauso, wie die Dateien deines Projekts ohnehin reisen
-(Versionskontrolle, ein geteilter Checkout, ein synchronisiertes Verzeichnis).
-Siehe [Fortsetzbare Planung](/docs/concepts/resumable-planning).
-
-## Benötigt Apothem pip?
-
-Nein — nicht für die Engine selbst. Die Engine ist ein eigenständiger Quellbaum
-mit gebündelten Abhängigkeiten — sie läuft aus jedem
-Checkout, dem npx-Cache oder dem Plugin-Baum unter System-Python 3.10+ und
-installiert keinen ihres eigenen Codes in `site-packages` (`click` und `rich`
-sind die einzigen Interpreter-Voraussetzungen). Die eine optionale Ausnahme: Wenn
-`click` oder `rich` fehlt, bietet der Installer an, genau diese beiden per
-`pip install` für dich zu installieren — mit deiner Bestätigung oder
-`--yes` / `APOTHEM_AUTO_INSTALL_DEPS=1`. Apothems eigene Pakete werden niemals in
-`site-packages` installiert.
-
-## Wie laufen Hooks ohne ein installiertes Paket?
-
-`apothem install` materialisiert den Hook-Dispatcher und das Konformitäts-Gate
-unter dem Harness-Stamm (für Claude Code: `~/.claude/.apothem/support/hooks/` und
-`~/.claude/.apothem/support/conformity/`), und die gerenderten Hook-Einträge rufen diese
-Skripte über absolute Pfade auf. Beide sind eigenständige stdlib-Skripte, sodass die Hooks
-auf einem Rechner funktionieren, der nie ein `pip install` gesehen hat.
-
-## Wie deinstalliere ich vollständig?
-
-Führen Sie `apothem uninstall --harness <name>` für jeden installierten Harness aus, entfernen Sie
-die Engine entsprechend Ihrem Installationskanal und löschen Sie `~/.apothem/` (Backups) sowie
-`~/.config/apothem/` (Ihr Profil), wenn Sie keine Rückstände wünschen. Der
-[Deinstallationsleitfaden](/docs/install/uninstalling) führt Sie durch jeden Kanal.
-
-## Unter welcher Lizenz steht das Ökosystem?
-
-MIT — siehe `LICENSE`.
+MIT.

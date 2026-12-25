@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Profile text carrying a managed-block marker fails validation at load.
 
 Apothem delimits the block it owns inside an instruction file with

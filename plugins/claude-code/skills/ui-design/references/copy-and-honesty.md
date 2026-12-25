@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Copy and Honesty
 
 Reference for the [`ui-design`](../SKILL.md) skill. All scopes. It covers the words on the page, the chrome around them (labels, nav, footer), and what the page can claim. Rule ids and grades live in the [rule catalog](rule-catalog.md). A flag in this file that cites no id grades under the catch-all `cpy-00.<section>`. Control states and form behavior live in [interaction and motion](interaction-and-motion.md). Sample sections live in [page anatomy](page-anatomy.md).
@@ -46,7 +44,8 @@ Reference for the [`ui-design`](../SKILL.md) skill. All scopes. It covers the wo
 | Band | 80 visible words in each band. Render the full page at 1440 wide and cut it into consecutive 900 px bands from the top. Labels, captions, and table cells count |
 
 - The headline, subhead, section heading, page, and band budgets grade under `cpy-05`; that row also names the shapes on which the page and band budgets do not fire. The other rows of the table grade as polish, as that row of the [rule catalog](rule-catalog.md) states.
-- **What counts as a word.** A word is a run of letters or digits between spaces or punctuation, in text a visitor sees. Text marked `data-wordcount="skip"` is not counted. The marker is for credit lines only, such as a photo credit ([imagery and data](imagery-and-data.md), section 7).
+- **Where the numbers come from.** The budgets are defaults for short marketing copy in a language that puts spaces between words. A length that the brief, the brand guide, or the publishing channel states replaces the matching row, recorded in `standard:` ([rule catalog](rule-catalog.md), section "Flags and downgrades").
+- **What counts as a word.** A word is a run of letters or digits between spaces or punctuation, in text a visitor sees. In a language written without spaces between words, such as Chinese, Japanese, or Thai, count the words that a segmenter for that language finds, and name the segmenter in the report. With no segmenter, the count is a missing computation and grades `not checked` ([rule catalog](rule-catalog.md), section "Checks that need a computation"). Text marked `data-wordcount="skip"` is not counted. The marker is for credit lines only, such as a photo credit ([imagery and data](imagery-and-data.md), section 7).
 - A set the user supplies keeps its real size. The budget governs filler, not facts.
 - Category labels such as "Features", "Our story" or "Why us" are not headings.
 - Read only the hero and the headings. If they carry the story, the length is right.
@@ -57,7 +56,7 @@ Reference for the [`ui-design`](../SKILL.md) skill. All scopes. It covers the wo
 The product's recorded name or term never matches any list below. A word used in its literal sense does not match either.
 
 - **Invented names.** Invented person names and stock startup company names are placeholder text (`cpy-01`).
-- **Banned words.** These words, used as praise, break the house rule `cpy-09`: `unlock`, `best-in-class`, `seamless`, `journey`, `next-generation`, `empower`, `mission-critical`, `effortless`, `world-class`, `supercharge`, `future-proof`, `elevate`, `industry-leading`, `unleash`, `robust`, `game-changer`, `reimagine`.
+- **Buzzwords.** A word that praises and could sit on any product's page breaks the house rule `cpy-09`; say the fact behind it instead. Apply the test in the language of the page. In English these words, used as praise, break it: `unlock`, `best-in-class`, `seamless`, `journey`, `next-generation`, `empower`, `mission-critical`, `effortless`, `world-class`, `supercharge`, `future-proof`, `elevate`, `industry-leading`, `unleash`, `robust`, `game-changer`, `reimagine`.
 - **Stock cadences** (`cpy-07.a`). The "Not X. Y." rebuttal three or more times on a page; "whether you are X or Y"; "it is not just X, it is Y"; "say goodbye to"; a "quietly trusted by" line; titles built around a colon.
 - **Stock openers** (`cpy-07.a`). Filler about modern teams, today's landscape, or the fast-moving world.
 - **Stock button labels** (`cpy-07.a`). "Learn more", "Get started", "Book a demo", "Click here".
@@ -68,7 +67,7 @@ The product's recorded name or term never matches any list below. A word used in
 ## 4. Microcopy
 
 - **Buttons** name the action with its verb: "Reserve", "Download the PDF". "Continue" is only for the second step of a flow.
-- **Errors** say what went wrong, the cause when known, and the fix. No "oops", no exclamation marks.
+- **Errors** say what went wrong, the cause when known, and the fix. By default no "oops" and no exclamation marks, because a failure is not the moment for cheer; a recorded product voice MAY differ where no work, money, or safety is at stake.
 - **Empty states** say what is missing, why it matters, and offer one action.
 - **Loading** text is one short line that names the work in progress, such as "Saving your booking". The spinner, and the point where this line appears, follow [interaction and motion](interaction-and-motion.md), section 1.
 - **Success** stays silent when the result is visible. Toasts are for errors and for results the user cannot see ([interaction and motion](interaction-and-motion.md)).
@@ -77,11 +76,11 @@ The product's recorded name or term never matches any list below. A word used in
 
 ## 5. Punctuation
 
-- Typographic quotes and apostrophes, and a real ellipsis glyph.
-- No double hyphens, no em dashes, no en dashes (`cpy-06`). Use a comma, colon, period, or brackets.
-- A range of numbers, dates, or times uses the word "to" ("9 to 5") or a hyphen with no spaces around it ("10-20").
+- Quotation marks, apostrophes, and the ellipsis in the typographic form that the page's language uses, never the typewriter form.
+- By default no double hyphens, no em dashes, and no en dashes (`cpy-06`), because a dash in every other line is the most common mark of unedited generated copy. Use a comma, colon, period, or brackets. Where the page's language or the style guide in force prescribes a dash, as Chinese does with its two-em dash, follow that rule and record it in `standard:`.
+- A range of numbers, dates, or times takes the form that the style guide in force sets. With none, use the word "to" ("9 to 5") or a hyphen with no spaces around it ("10-20").
 - A non-breaking space between a number and its unit.
-- Periods end standalone sentences. List items without a verb take none.
+- The language's own full stop ends a standalone sentence. By default, list items without a verb take none.
 
 ## 6. Repeated facts
 
@@ -129,7 +128,7 @@ A section uses two openers at most. Besides the heading-only openers (types 1 an
 
 ## 9. Template punctuation and decoration text
 
-The house rule `cpy-06` bans these patterns:
+By default the house rule `cpy-06` bans these patterns. A standard of record replaces the one it settles ([rule catalog](rule-catalog.md), section "Flags and downgrades"):
 
 - Metadata strings joined by two or more middle dots.
 - Arrows added to link or button text.
@@ -208,7 +207,7 @@ Variants, each with its `footer:` slug:
 
 - A missing fact (venue, time, price) becomes a marked blank. It takes a muted color that still meets the `acc-01` text contrast against its ground. It carries a dashed outline, which `acc-03` allows because a blank takes no focus. Two to four words name the missing fact, such as "price to come". It imitates no content, so it is not placeholder text under `cpy-01`.
 - A marked blank MUST NOT look like a link or a selected item (`cpy-00.13`). This is a baseline-subject section; how its sentences grade is in the [rule catalog](rule-catalog.md), "Grade words in topic files".
-- At most 2 marked blanks per page. Each is listed at handoff ([build record](build-record.md)).
+- At most 2 marked blanks per page, a house number ([rule catalog](rule-catalog.md)). Each is listed at handoff ([build record](build-record.md)).
 - When the category needs more facts than were given, keep blanks only for the two a visitor needs in order to act. Defer the rest to the handoff list.
 - A row, column, or line whose only content would be a missing fact is deleted, not blanked.
 - A section the user named but gave no content for gets three things: its heading, one sentence on what is coming, and one marked blank. Or it folds into a neighboring section. Never a stack of "coming soon" rows.

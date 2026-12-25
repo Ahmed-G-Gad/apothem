@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Collect the per-commit metrics artifact the CI ``metrics`` job uploads.
 
 Why this exists. The baseline numbers that decide whether a change helped or
@@ -95,6 +93,9 @@ def coverage_config(
     ``[tool.coverage.report] fail_under`` floor; every entry of
     ``[tool.coverage.package-floors]`` adds a package with its own path and
     floor.
+
+    Returns:
+        The source paths of each package, and its floor in percent.
     """
     coverage = _load_toml(pyproject)["tool"]["coverage"]
     packages: dict[str, tuple[str, ...]] = {
@@ -124,6 +125,9 @@ def coverage_by_package(
     branches). ``branches=False`` gives statement coverage alone. A file
     belongs to a package when its path contains one of the package's directory
     prefixes; a package with no measured file is ``None``.
+
+    Returns:
+        Package -> its percentage, or None.
     """
     totals = {name: [0, 0] for name in packages}
     for path, entry in report.get("files", {}).items():
@@ -147,7 +151,15 @@ def coverage_by_package(
 def floor_violations(
     measured: Mapping[str, float | None], floors: Mapping[str, float]
 ) -> list[str]:
-    """Return one line per package below its floor (or not measured)."""
+    """Return one line per package below its floor (or not measured).
+
+    Returns:
+        The messages; empty when every floor is met.
+
+    Example:
+        >>> floor_violations({"engine": 88.5}, {"engine": 90.0})
+        ['engine 88.5 < floor 90']
+    """
     violations = []
     for name, floor in floors.items():
         value = measured.get(name)
@@ -168,7 +180,7 @@ _FRONTMATTER_LINE = re.compile(r"^([A-Za-z][\w-]*)\s*:\s*(.*?)\s*$")
 def _frontmatter(text: str) -> dict[str, str]:
     """Return the first YAML frontmatter block's top-level ``key: value`` pairs.
 
-    A leading HTML comment line (an SPDX header or a managed-block sentinel)
+    A leading HTML comment line (such as a managed-block sentinel)
     may precede the block. Values are unquoted; nested values read as ``""``.
     """
     lines = text.splitlines()
@@ -287,11 +299,21 @@ _ZED_ORDER = (
     "GEMINI.md",
 )
 
+#: Muse Code reads the first of these that exists in a folder, even an empty
+#: one (https://dev.meta.ai/docs/muse-code/configuration). Its user-level rules
+#: file is not documented by name, so the collector measures none.
+_MUSE_CODE_ORDER = (
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".agents/AGENTS.md",
+    ".claude/CLAUDE.md",
+)
+
 # harness -> (rule text, surfaces). Sources: each harness's vendor docs as
 # recorded in the harness currency pass (antigravity.google, code.claude.com,
-# codebuddy.ai, learn.chatgpt.com/codex, cursor.com, gemini-cli docs,
-# docs.github.com, hermes-agent docs, kimi-code docs, kiro.dev,
-# docs.openclaw.ai, opencode.ai, qwen-code docs, docs.trae.ai, docs.devin.ai,
+# docs.cline.bot, codebuddy.ai, learn.chatgpt.com/codex, gemini-cli docs,
+# docs.github.com, docs.grok.com, hermes-agent docs, kimi-code docs, kiro.dev,
+# dev.meta.ai/docs/muse-code, docs.openclaw.ai, opencode.ai, qwen-code docs, docs.trae.ai, docs.devin.ai,
 # zed.dev, docs.z.ai).
 LAUNCH_SURFACES: dict[str, tuple[str, tuple[Surface, ...]]] = {
     "antigravity": (
@@ -333,6 +355,21 @@ LAUNCH_SURFACES: dict[str, tuple[str, tuple[Surface, ...]]] = {
             _project(".claude/rules/**/*.md", _no_key("paths")),
         ),
     ),
+    "cline": (
+        "Markdown rule files with no paths: frontmatter in ~/.cline/rules/, "
+        "~/Cline/Rules/ and ~/Documents/Cline/Rules/, and in the project "
+        ".clinerules/ and .cline/rules/, plus the project AGENTS.md and "
+        "~/.agents/AGENTS.md.",
+        (
+            _home(".cline/rules/*.md", _no_key("paths")),
+            _home("Cline/Rules/*.md", _no_key("paths")),
+            _home("Documents/Cline/Rules/*.md", _no_key("paths")),
+            _project(".clinerules/*.md", _no_key("paths")),
+            _project(".cline/rules/*.md", _no_key("paths")),
+            _project("AGENTS.md"),
+            _home(".agents/AGENTS.md"),
+        ),
+    ),
     "codebuddy": (
         ".codebuddy/rules/**/*.md (project and ~) unless enabled: false or "
         "alwaysApply: false (the default is always), ~/.codebuddy/CODEBUDDY.md, "
@@ -353,11 +390,17 @@ LAUNCH_SURFACES: dict[str, tuple[str, tuple[Surface, ...]]] = {
         "by default).",
         (),
     ),
-    "cursor": (
-        ".cursor/rules/**/*.mdc with alwaysApply: true, and the project AGENTS.md.",
+    "deepseek-harness": (
+        "~/.dsh/AGENTS.md and ~/.agents/AGENTS.md, then the project AGENTS.md, "
+        "CLAUDE.md, AGENTS.local.md and CLAUDE.local.md, each chain counted up "
+        "to 65,536 bytes by default.",
         (
-            _project(".cursor/rules/**/*.mdc", _key_is("alwaysApply", "true")),
+            _home(".dsh/AGENTS.md"),
+            _home(".agents/AGENTS.md"),
             _project("AGENTS.md"),
+            _project("CLAUDE.md"),
+            _project("AGENTS.local.md"),
+            _project("CLAUDE.local.md"),
         ),
     ),
     "gemini-cli": (
@@ -368,6 +411,13 @@ LAUNCH_SURFACES: dict[str, tuple[str, tuple[Surface, ...]]] = {
         ".github/copilot-instructions.md and the project AGENTS.md. Path-scoped "
         ".github/instructions files are not counted.",
         (_project(".github/copilot-instructions.md"), _project("AGENTS.md")),
+    ),
+    "grok-build": (
+        ".cursor/rules/**/*.mdc with alwaysApply: true, and the project AGENTS.md.",
+        (
+            _project(".cursor/rules/**/*.mdc", _key_is("alwaysApply", "true")),
+            _project("AGENTS.md"),
+        ),
     ),
     "hermes": (
         "~/.hermes/SOUL.md when it holds text, plus the first of these kinds "
@@ -447,6 +497,11 @@ LAUNCH_SURFACES: dict[str, tuple[str, tuple[Surface, ...]]] = {
         "one), plus ~/.config/zed/AGENTS.md.",
         (_home(".config/zed/AGENTS.md"),),
     ),
+    "muse-code": (
+        "The first of " + ", ".join(_MUSE_CODE_ORDER) + " that exists in the "
+        "project (Muse Code reads one, and only in a trusted workspace).",
+        (),
+    ),
     "glm": (
         "None: GLM is a model backend (a provider config); it loads no "
         "instruction files.",
@@ -518,6 +573,14 @@ def _qwen_context_files(home: Path, project: Path) -> list[Path]:
 
 def _zed_files(project: Path) -> list[Path]:
     for name in _ZED_ORDER:
+        path = project / name
+        if path.is_file():
+            return [path]
+    return []
+
+
+def _muse_code_files(project: Path) -> list[Path]:
+    for name in _MUSE_CODE_ORDER:
         path = project / name
         if path.is_file():
             return [path]
@@ -716,7 +779,11 @@ def _codex_bytes(home: Path, project: Path) -> tuple[int, int]:
 
 
 def measure_surfaces(harness: str, home: Path, project: Path) -> tuple[int, int]:
-    """Return ``(bytes, files)`` loaded at launch for ``harness`` in a tree."""
+    """Return ``(bytes, files)`` loaded at launch for ``harness`` in a tree.
+
+    Returns:
+        The size in bytes and the number of files.
+    """
     if harness == "codex":
         return _codex_bytes(home, project)
     if harness == "open-claw":
@@ -731,6 +798,8 @@ def measure_surfaces(harness: str, home: Path, project: Path) -> tuple[int, int]
         files.extend(_qwen_context_files(home, project))
     elif harness == "zed":
         files.extend(_zed_files(project))
+    elif harness == "muse-code":
+        files.extend(_muse_code_files(project))
     elif harness == "hermes":
         files.extend(_hermes_files(project))
     elif harness == "claude-code":
@@ -760,8 +829,9 @@ def _isolated_env(root: Path) -> dict[str, str]:
             "HOME": str(home),
             "USERPROFILE": str(home),
             # Pinned under the scratch HOME so the install lands where the
-            # claude-code surfaces look, whether or not the adapter honours it.
+            # claude-code and hermes surfaces look, on every platform.
             "CLAUDE_CONFIG_DIR": str(home / ".claude"),
+            "HERMES_HOME": str(home / ".hermes"),
             "TMPDIR": str(root / "tmp"),
             "PYTHONPATH": str(SRC),
         }
@@ -787,6 +857,12 @@ def install_and_measure(harness: str) -> tuple[int, int]:
     """Install ``harness`` into a scratch HOME + project; return (bytes, files).
 
     Raises ``RuntimeError`` naming the failing step when the install fails.
+
+    Returns:
+        The size in bytes and the number of files.
+
+    Raises:
+        RuntimeError: An Apothem command failed.
     """
     with tempfile.TemporaryDirectory(prefix=f"apothem-metrics-{harness}-") as scratch:
         root = Path(scratch)
@@ -814,7 +890,14 @@ def install_and_measure(harness: str) -> tuple[int, int]:
 
 
 def cli_coldstart_ms(args: list[str], runs: int) -> float:
-    """Median wall time in ms of ``python -m apothem <args>`` from the checkout."""
+    """Median wall time in ms of ``python -m apothem <args>`` from the checkout.
+
+    Returns:
+        The median in milliseconds, to one decimal.
+
+    Raises:
+        RuntimeError: A run exited with an error.
+    """
     env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
     env["PYTHONPATH"] = str(SRC)
     samples = []
@@ -841,6 +924,10 @@ def hook_metrics(
 
     A chain that did not produce a measurement is ``None`` with its reason
     recorded in ``nulls`` under ``hook_e2e_ms.<event[:matcher]>``.
+
+    Returns:
+        ``(latency, injected)``: chain -> milliseconds, and chain -> characters added to
+        the context.
     """
     latency: dict[str, float | None] = {}
     injected: dict[str, int | None] = {}
@@ -855,7 +942,17 @@ def hook_metrics(
 
 
 def run_hook_benchmark(runs: int) -> dict[str, Any]:
-    """Run ``bench_hooks.py --json`` and return its report."""
+    """Run ``bench_hooks.py --json`` and return its report.
+
+    Args:
+        runs: How often to run each hook chain.
+
+    Returns:
+        The benchmark's JSON report.
+
+    Raises:
+        RuntimeError: The benchmark printed no report.
+    """
     completed = subprocess.run(  # noqa: S603 — fixed argv: the repository's own benchmark driver
         [sys.executable, str(BENCH_HOOKS), "--json", f"--runs={runs}"],
         env={**os.environ, "PYTHONPATH": str(SRC)},
@@ -889,7 +986,15 @@ def _git_commit() -> str | None:
 
 
 def collect(args: argparse.Namespace) -> tuple[dict[str, Any], list[str]]:
-    """Measure everything requested; return ``(metrics, floor violations)``."""
+    """Measure everything requested; return ``(metrics, floor violations)``.
+
+    Args:
+        args: The options :func:`main` parsed.
+
+    Returns:
+        The metrics document, and one message per floor missed; the second list stays
+        empty without ``--check-floors``.
+    """
     nulls: dict[str, str] = {}
     packages, floors = coverage_config(PYPROJECT)
 
@@ -983,7 +1088,14 @@ def collect(args: argparse.Namespace) -> tuple[dict[str, Any], list[str]]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Collect the metrics artifact; return the exit code (see module docstring)."""
+    """Collect the metrics artifact; return the exit code (see module docstring).
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0, or 1 when a coverage floor is missed.
+    """
     parser = argparse.ArgumentParser(
         prog="collect_metrics", description=__doc__.splitlines()[0]
     )

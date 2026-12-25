@@ -1,81 +1,55 @@
 ---
-title: "하니스 추가하기"
-description: "하니스 어댑터를 활성화하여 공유 프로필로부터 그 네이티브 구성이 머티리얼라이즈되도록 합니다."
+title: "하니스 추가"
+description: "하니스 어댑터를 활성화해 공유 프로필에서 네이티브 구성을 생성합니다."
 machineTranslated: true
-sourceHash: "d42e0475934c3217"
+sourceHash: "b4ad5f859d89f61c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-목표: 하니스를 하나 더 활성화하여 Apothem이 공유 프로필로부터 그 하니스의
-네이티브 구성을 머티리얼라이즈하도록 합니다.
+공유 프로필로 도구 하나를 더 설정합니다. 프로필(`apothem profile init`으로 만듭니다)과
+`apothem` 명령이 필요합니다. 명령이 `PATH`에 없으면 `~/.local/bin/apothem` 또는
+`npx @ahmed-g-gad/apothem`을 사용하세요.
 
-## 사전 요건
+## 설치
 
-- `~/.config/apothem/profile.yaml`에 공유 프로필(아직 없다면
-  `apothem profile init`으로 생성).
-- `PATH`에 등록된 `apothem` CLI. 자체 포함 소스 트리를 설치했고 그 폴더가 아직
-  `PATH`에 없다면, shim을 전체 경로(기본값 `~/.local/bin/apothem`)로
-  실행하거나 설치 프로그램이 출력한 명령을 복사하십시오 — 또는
-  `npx @ahmed-g-gad/apothem`을 사용하십시오.
-
-## 단계
-
-1. 등록된 하니스 목록을 보고 이미 설치된 것이 무엇인지 확인합니다:
+1. 하니스의 이름을 찾고, 이미 설치된 것을 확인하세요.
 
    ```bash
    apothem harnesses list
    ```
 
-   `apothem harnesses list`는 지원되는 모든 id를 출력합니다. 동일한 집합이
-   [하니스 목록](/docs/harnesses)과 소스 생성
-   [하니스 레지스트리](/docs/reference/harness-registry)에 있습니다. 여기에
-   목록을 하드코딩하는 대신 사용하는 도구의 id를 선택하십시오 — 어댑터가
-   추가됨에 따라 목록이 늘어납니다.
-
-2. 대상 하니스를 점검하여 범위와 출력 경로를 확인합니다:
+2. 범위를 확인하세요. `Scope: project`이면 아래의 모든 명령에 `--project PATH`가 필요합니다.
+   `Scope: user`이면 홈 디렉터리에 작성합니다.
 
    ```bash
-   apothem harnesses show cursor
+   apothem harnesses show grok-build
    ```
 
-   `Scope: project` 줄은 어댑터가 프로젝트 트리로 머티리얼라이즈하며
-   `--project PATH`가 필요함을 의미합니다. `Scope: user`는 사용자 범위
-   구성 디렉터리로 머티리얼라이즈하며 프로젝트 플래그가 필요 없습니다.
-
-3. 파일을 쓰지 않고 설치를 미리 봅니다:
+3. 설치를 미리 보세요. 아무것도 작성하지 않습니다.
 
    ```bash
-   apothem install --harness cursor --project /path/to/project --dry-run
+   apothem install --harness grok-build --project /path/to/project --dry-run
    ```
 
-4. 하니스를 설치합니다. 사용자 범위 하니스의 경우:
+4. 설치한 다음, 파일이 있고 파싱되는지 확인하세요.
 
    ```bash
-   apothem install --harness claude-code
+   apothem install --harness grok-build --project /path/to/project
+   apothem verify --harness grok-build --project /path/to/project
    ```
 
-   프로젝트 범위 하니스의 경우 프로젝트 루트를 전달합니다:
+   `is verified`와 경로로 끝나는 줄이 나오면 성공입니다.
 
-   ```bash
-   apothem install --harness cursor --project /path/to/project
-   ```
+`--harness all`은 프로필의 `exclude_harnesses`에 있는 것을 제외하고, 도구가 이 컴퓨터에 있는
+모든 하니스를 설치합니다. 이때도 `--project`가 필요합니다.
 
-   `--harness all`로 지원되는 모든 하니스를 한 번에 설치합니다(프로젝트 범위
-   하니스는 여전히 `--project`가 필요하며, 프로필의 `exclude_harnesses`에
-   나열된 id는 건너뜁니다).
+## 도구를 찾을 수 없는 경우
 
-## 검증
+Apothem은 도구가 이 컴퓨터에 있을 때에만 하니스를 설정합니다. 그렇지 않으면 이름을 지정한
+하니스는 `harness.tool_absent`로 중단되고, `--harness all`은 건너뜁니다.
+`apothem harnesses detect`로 무엇이 발견되는지 확인하거나, `--include-absent`를 추가해
+그래도 설치하세요([도구 감지](/docs/cli-reference/install#tool-detection)를 참고하세요).
 
-```bash
-apothem verify --harness cursor --project /path/to/project
-```
+## 다음 단계
 
-`✓ <harness-id> is verified` 줄은 관리되는 대상이 존재하며 파싱됨을 확인합니다.
-`apothem doctor`는 모든 하니스에 걸친 전체 시스템 뷰를 제공합니다.
-
-## 관련 항목
-
-- 어댑터가 머티리얼라이즈하는 내용을 변경하려면
-  [프로필 편집하기](/docs/how-to/editing-the-profile) 후 `apothem update`를
-  다시 실행하십시오.
-- [설치하기](/docs/install)는 최초 실행 설치를 다룹니다.
+[프로필을 편집](/docs/how-to/editing-the-profile)한 다음 `apothem update --harness <name>`을
+실행해 변경 사항을 적용하세요.

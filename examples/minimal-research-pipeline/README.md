@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # minimal-research-pipeline
 
 A walkthrough of the thirteen-stage research pipeline: idea → framing → theory → sources → synthesis → proposal → design → experiment → analysis → paper → review → publish → dissemination.

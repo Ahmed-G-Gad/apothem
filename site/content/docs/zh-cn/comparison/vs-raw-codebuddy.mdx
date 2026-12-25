@@ -1,37 +1,35 @@
 ---
-title: "Apothem 对比原生 CodeBuddy 规则"
-description: "为何要让 CodeBuddy 的项目规则经由 Apothem 处理，而不是为每个项目手写 .codebuddy/rules 文件。"
+title: "Apothem 与手工配置 CodeBuddy 的对比"
+description: "在项目的 .codebuddy 文件夹中手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "ff668016a13b79ab"
+sourceHash: "fe8aa2966975d868"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-CodeBuddy Code 从 `.codebuddy/rules/*.md` 读取项目规则。你可以逐项目、长期地手写这些文件。Apothem 的 codebuddy 适配器会从共享配置档案渲染其中一个文件，并使其在每个工具与每个项目之间保持一致。本页将手工维护该配置与使用 Apothem 管理它进行对比。
+CodeBuddy Code 从 `.codebuddy/rules/` 读取项目规则（[记忆和规则](https://www.codebuddy.ai/docs/cli/memory)）。
 
-## 工作量对比
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | 每个项目的 `.codebuddy/rules/` 中的文件 | 一个文件 `.codebuddy/rules/apothem-rules.md`，与你的文件并列 |
+| 技能和命令 | `~/.codebuddy/skills/` 中的文件夹 | 写入该文件夹，所有项目共用一份 |
+| 子代理 | `.codebuddy/agents/` 中的文件 | 该文件夹中的十二个文件，经过转换 |
+| 钩子 | 设置文件中的 `hooks` 键 | `.codebuddy/settings.local.json` 中的两个：`SessionStart` 和 `PostToolUse`。没有工具调用前的防护检查 |
 
-| 任务 | 手工配置 | Apothem 托管 |
-| ---- | --------------- | --------------- |
-| 编写规则 | 逐项目将相同的纪律复制粘贴到 `.codebuddy/rules/` | 从一份共享语料库渲染 |
-| 真相来源 | 每个项目各自的文件 | 一个规范的集合 |
-| 使规则在各工具间保持一致 | 逐个工具重新推导 | 自动投影 |
-| 更新规则 | 逐个项目手动编辑 | `apothem update --harness codebuddy --project <path>` |
-| 移除配置 | 手动删除 | `apothem uninstall`，附带带时间戳的备份 |
-| 共享可复用的技能和命令 | 把每个技能文件夹手工复制到 `~/.codebuddy/skills/` 并保持这些副本最新 | 由适配器写入 `~/.codebuddy/skills/`，所有项目共用一份副本，并在 `apothem update` 时刷新 |
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## Apothem 管理的内容
+## 仍归你管理的内容
 
-codebuddy 适配器会将共享规则渲染到专用文件 `<project>/.codebuddy/rules/apothem-rules.md` 中。它还会在你的主目录中写入所有项目共享的两个文件夹：技能以及包装为技能的命令写入 `~/.codebuddy/skills/`，这些技能引用的规则和模板写入 `~/.config/apothem/rules/` 和 `~/.config/apothem/templates/`。你的 `CODEBUDDY.md` 记忆文件、你的 `.codebuddy/settings.json` 权限与 MCP 服务器，以及你自己编写的任何其他规则文件，都完全归操作者所有——适配器会识别这些表面，但从不编辑它们。对共享规则的每次变更，都会在下一次 `apothem update` 时重新渲染该规则文件。
+- `CODEBUDDY.md`、带有你的权限配置的 `.codebuddy/settings.json`、你的 MCP 服务器和你的其他规则文件。
+- 你自己在 `.codebuddy/settings.local.json` 中的条目。
 
-## 迁移路径
+## 迁移过来
 
-1. 如果尚未创建共享配置档案，请运行 `apothem profile init`。
-2. 将现有 `.codebuddy/rules/` 文件中的纪律迁移到共享语料库中。
-3. 运行 `apothem install --harness codebuddy --project <path>`，在保持你自己的规则不变的同时渲染 `apothem-rules.md` 文件。
-4. 运行 `apothem verify --harness codebuddy --project <path>`，以确认配置已落地。
-5. 此后的每次变更都使用 `apothem update --harness codebuddy --project <path>`。
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-## 接下来阅读
+```bash
+apothem install --harness codebuddy --project <path>
+apothem verify --harness codebuddy --project <path>
+```
 
-- [CodeBuddy 适配器参考](/docs/harnesses/codebuddy)
-- [对比概览](/docs/comparison)
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness codebuddy --project <path>`。
+
+[CodeBuddy 页面](/docs/harnesses/codebuddy)列出了所有文件、限制和已知问题。

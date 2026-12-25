@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tell whether a path is itself a link: a symbolic link or a Windows junction.
 
 The install write guard and the clean-slate routine both refuse to write or
@@ -29,6 +27,9 @@ def is_link(path: Path) -> bool:
     and ``is_dir()`` is True. Any reparse point whose tag carries the
     name-surrogate bit names another location and counts too. A path that
     cannot be read is not a link.
+
+    Returns:
+        False also for a path that does not exist.
     """
     if path.is_symlink():
         return True

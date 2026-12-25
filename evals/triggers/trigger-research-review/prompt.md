@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Review this paper like a hostile second reviewer: score novelty, rigor and reproducibility and give me the list of required revisions.

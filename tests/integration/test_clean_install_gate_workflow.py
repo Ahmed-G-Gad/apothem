@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The installer-compatibility CI gate fails closed across documented shells.
 
 These assertions run against the in-tree workflow artifact (not live GitHub): the
@@ -164,3 +162,49 @@ def test_entry_point_shim_smoke_covers_both_runners() -> None:
     # Windows job resolves the shim and runs the engine through it.
     assert "Get-Command apothem" in windows
     assert "apothem harnesses list" in windows
+
+
+#: A ``run:`` line that installs a harness: the engine's ``install`` or
+#: ``quickstart`` (through ``python -m apothem``, the npm shim or the
+#: ``apothem`` shim), a one-shot installer run with its flags, or a channel of
+#: the channel smoke.
+_INSTALL_RUN = re.compile(
+    r"(?:-m apothem|apothem\.mjs|^\s*apothem)\s+(?:install|quickstart)\b"
+    r"|scripts/installer/install\.(?:sh|ps1)\s+-"
+    r"|channel_smoke\.py\s+--channel\b"
+)
+
+
+def _install_steps() -> list[tuple[str, str, dict]]:
+    found: list[tuple[str, str, dict]] = []
+    for workflow in sorted((_REPO_ROOT / ".github" / "workflows").glob("*.yml")):
+        doc = yaml.safe_load(workflow.read_text(encoding="utf-8"))
+        for job_name, job in (doc.get("jobs") or {}).items():
+            for step in job.get("steps") or []:
+                run = step.get("run")
+                if isinstance(run, str) and any(
+                    _INSTALL_RUN.search(line)
+                    for line in run.splitlines()
+                    if not line.strip().startswith("#")
+                ):
+                    found.append(
+                        (workflow.name, f"{job_name}/{step.get('name')}", step)
+                    )
+    return found
+
+
+def test_every_workflow_install_step_sets_the_presence_override() -> None:
+    """A step that installs a harness on a runner without the tool says so.
+
+    The engine skips or refuses a harness whose tool is not found; a runner has
+    none of them, so each such step sets ``APOTHEM_INCLUDE_ABSENT`` itself
+    rather than depending on what the runner image happens to carry.
+    """
+    steps = _install_steps()
+    assert steps, "no workflow step runs an install; the pattern is stale"
+    missing = [
+        f"{workflow}: {name}"
+        for workflow, name, step in steps
+        if str((step.get("env") or {}).get("APOTHEM_INCLUDE_ABSENT")) != "1"
+    ]
+    assert not missing, "steps without APOTHEM_INCLUDE_ABSENT: " + ", ".join(missing)

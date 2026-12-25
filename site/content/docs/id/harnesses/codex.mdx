@@ -1,16 +1,12 @@
 ---
 title: "Codex"
-description: "Adapter harness Apothem untuk Codex (Beta)."
+description: "Yang disiapkan Apothem untuk OpenAI Codex: instruksi, hook, agen, dan skill bersama, tempat masing-masing, cara memperlebar daftar skill, dan apa yang bisa membuat berkas tidak dimuat."
 machineTranslated: true
-sourceHash: "ec5b5414654bd737"
+sourceHash: "9aee8116afee3a39"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** OpenAI
-- **Nama instalasi:** `codex`
-- **Status:** Beta
-- **Konfigurasi native:** `~/.codex/AGENTS.md`, `~/.codex/hooks.json`,
-  `~/.codex/hooks/`, `~/.codex/agents/*.toml`, dan `~/.agents/skills/`
+Codex milik OpenAI mendapat blok instruksi, hook, agen dalam format TOML-nya sendiri, dan
+skill Apothem. Adapter-nya masih beta.
 
 ## Instalasi
 
@@ -18,283 +14,156 @@ sourceHash: "ec5b5414654bd737"
 apothem install --harness codex
 ```
 
-Adapter memasang instruksi dan hook native Codex, mengonversi agen Apothem
-menjadi agen TOML Codex, dan membungkus prompt command yang dapat digunakan
-ulang sebagai skill Codex.
+Instalasi membutuhkan CPython 3.10 atau lebih baru dan berhenti sebelum menulis apa pun bila tidak menemukannya.
+Hook menjalankan Python itu lewat path lengkapnya. Jika Anda memindahkan atau membuangnya, jalankan
+`apothem update --harness codex`.
 
-**Berkas yang ditulis:** `~/.codex/AGENTS.md`, `~/.codex/hooks.json`,
-`~/.codex/hooks/`, `~/.codex/agents/*.toml`,
-`~/.agents/skills/*/SKILL.md`, `~/.agents/skills/*/agents/openai.yaml` untuk
-skill yang dipanggil pengguna, dan berkas pendukung di bawah
-`~/.config/apothem/{rules,templates}/`. Instalasi juga membuat folder data
-Apothem, secara default `~/.codex/.apothem/`, berisi `contexts/`, `learning/`,
-dan `memory/`. Rencana hanya ada di dalam proyek, di bawah `.apothem/plans/`.
+## Yang ditulis
 
-**Interpreter hook.** Sebelum menulis apa pun, pemasangan me-resolve interpreter CPython 3.10+. Setiap hook di `hooks.json` menjalankan interpreter tersebut lewat path absolutnya: entri `command` di macOS dan Linux, bukan `python3` mana pun yang pertama ada di PATH tempat Codex berjalan, dan entri `commandWindows` di Windows, bukan peluncur `py -3`. Jalankan ulang `apothem update --harness codex` setelah interpreter dipindahkan atau dihapus. Jika tidak ada CPython 3.10+ yang ditemukan, pemasangan berhenti sebelum menulis berkas apa pun.
+`~/.codex/` berarti folder yang sedang dipakai, jika Anda [memindahkannya](#folder-codex-lain).
 
-Blok Apothem di `AGENTS.md` diakhiri dengan bagian berkas pendukung Apothem
-yang menyebutkan direktori absolut tempat setiap kutipan bergaya repositori
-dalam skill dan aturan yang terpasang di-resolve: `rules/<name>.md` dan
-`templates/...` di bawah `~/.config/apothem/`, serta `hooks/...` di bawah
-`~/.codex/hooks/`. Instalasi Codex tidak menyertakan pohon `schemas/` maupun
-`conformity/`, sehingga bagian tersebut tidak mencantumkan keduanya.
+| Path | Apa isinya |
+| --- | --- |
+| `~/.codex/AGENTS.md` | Satu blok Apothem: aturan secara ringkas, profil Anda, dan path lengkap berkas pendukung. Teks Anda di sekitarnya tetap |
+| `~/.codex/hooks.json` | [Hook](#hook), ditambahkan ke milik Anda |
+| `~/.codex/hooks/` | Skrip yang dijalankannya |
+| `~/.codex/agents/*.toml` | [Agen pembantu](#agen-pembantu) sebagai agen Codex. Tidak ada alat lain yang membacanya |
+| `~/.codex/.apothem/` | Data Anda: `contexts/`, `learning/`, dan `memory/`. [Rencana](/docs/reference/plans-discipline) tetap di setiap proyek |
+| `~/.agents/skills/` | [Skill, dan perintah dalam bentuk skill](/docs/harnesses#skills-in-your-user-home). [Alat lain juga memuatnya](/docs/reference/harness-registry#shared-roots), dan instalasi menyebut nama mereka |
+| `~/.config/apothem/rules/`, `templates/` | Aturan dan templat lengkap |
 
-**Skill yang dipanggil pengguna.** Codex mengabaikan kunci
-`disable-model-invocation`. Untuk setiap skill atau command yang sumbernya
-menyetel `disable-model-invocation: true`, adapter menulis `agents/openai.yaml`
-di samping `SKILL.md` milik skill tersebut dengan
-`policy.allow_implicit_invocation: false`, sehingga Codex tidak memilih skill
-itu atas inisiatifnya sendiri; Anda tetap dapat menjalankannya secara eksplisit
-dengan `$skill-name`. Lihat
-[dokumentasi skill Codex](https://developers.openai.com/codex/skills).
+- **Aturan tidak ada di `~/.codex/rules/`.** Codex memakai folder itu untuk kebijakan eksekusi
+  `.rules`-nya.
+- **Nama yang tidak disertakan:** `goal`, `plan`, dan `research`. Codex punya `/plan` dan `/goal` sendiri,
+  dan alat lain yang membaca folder itu punya `/research`.
 
-**Ukuran daftar skill.** Di awal sesi, Codex mencantumkan setiap skill yang
-terpasang beserta deskripsinya, dalam anggaran 2% dari jendela konteks model,
-atau 8.000 karakter bila ukuran jendela tidak diketahui. Pada daftar yang
-lebih panjang, deskripsi dipendekkan lebih dulu, dan Codex dapat menghilangkan
-sebagian skill dari kumpulan yang besar
-([build skills](https://learn.chatgpt.com/docs/build-skills)). Instalasi Codex
-menulis setiap skill dan perintah Apothem, dan deskripsinya berjumlah lebih
-dari 10.000 karakter, sehingga dengan anggaran bawaan Codex dapat memperpendeknya. Agar deskripsi
-tetap utuh, naikkan anggaran di `~/.codex/config.toml`:
+**Browser dan desktop:** keduanya sudah bawaan di aplikasi desktop ChatGPT, yang bisa dipakai Codex: browser bawaan, serta Computer Use untuk aplikasi lain di macOS dan Windows di wilayah yang didukung. Codex CLI dan ekstensi IDE tidak punya browser, dan halaman Computer Use milik OpenAI tidak menyebut keduanya.
+
+## Skill
+
+Pada awal sesi, rilis Codex CLI mulai 10 Desember 2026
+mencantumkan setiap skill terpasang hanya dengan nama dan lokasinya
+([membuat skill](https://learn.chatgpt.com/docs/build-skills)). Codex lalu mencocokkan
+tugas Anda dengan nama skill. Jika namanya tidak cukup menjelaskan, panggil skill itu sendiri sebagai
+`$skill-name`.
+
+**Skill yang hanya bisa Anda mulai.** Codex mengabaikan `disable-model-invocation`. Untuk skill tersebut
+instalasi menambahkan berkas `agents/openai.yaml` berisi `policy.allow_implicit_invocation: false`,
+sehingga Codex tidak memilihnya. `$skill-name` tetap berfungsi.
+
+**Untuk mengembalikan deskripsi,** tambahkan ini ke `~/.codex/config.toml` lalu mulai ulang Codex:
 
 ```toml
+[features]
+omit_skill_descriptions = false
+
 [skills]
 max_context_tokens = 8000
 ```
 
-Codex menerima hingga 10.000 token. Anggaran itu hanya berlaku untuk daftar
-pertama tersebut; Codex membaca instruksi lengkap sebuah skill saat
-menjalankannya.
+Pengaturan kedua menaikkan anggaran daftar, hingga 10.000 token. Bawaannya 2% dari
+jendela konteks model, atau 8.000 karakter bila ukuran jendela tidak diketahui, dan
+deskripsi skill yang ditulis instalasi ini berjumlah lebih dari 8.000 karakter. Saat
+daftar tidak muat, Codex memendekkan deskripsi lebih dulu, lalu membuang skill dari daftar dan menampilkan
+peringatan. Anggaran ini hanya mencakup daftar tersebut: Codex membaca skill secara penuh saat menjalankannya.
 
-## Pemetaan profil ke konfigurasi native
+## Hook
 
-Adapter membaca kohor bersama Apothem dan memasang masing-masing ke permukaan
-Codex yang tepat: instruksi ke `AGENTS.md`, hook ke `hooks.json` dan `hooks/`,
-agen ke TOML, skill ke `~/.agents/skills/`, dan aturan/templat Markdown
-non-native ke `~/.config/apothem/` sebagai materi pendukung.
+| Peristiwa | Yang dijalankan |
+| --- | --- |
+| `SessionStart` | Memberi model detail sesi dan aturan tetap, dan setelah pemadatan juga langkah-langkah yang memulihkan status kerjanya. Tidak pada sesi hasil fork, yang sudah memilikinya |
+| `PreToolUse`, pada perintah shell dan suntingan berkas | [Penjaga](/docs/reference/hooks) yang memberi saran kepada model |
+| `Stop` | Protokol akhir sesi, jika Anda mengaktifkannya |
 
-Setiap helper yang dikonversi menyetel `name`, `description`, dan
-`developer_instructions`, yang membawa isi helper tersebut. Tidak ada model atau
-upaya penalaran yang disetel, sehingga setiap helper mewarisi pilihan sesi.
-Codex tidak memiliki daftar alat atau batas giliran per helper, sehingga `tools`
-dan `maxTurns` milik helper tidak terbawa.
+Jika penjaga gagal atau kehabisan waktu, tindakan tetap berlanjut.
 
-Helper hanya-baca (lihat [referensi agen](/docs/reference/agents)) menyatakan
-dalam instruksinya bahwa mereka tidak menyunting apa pun. Sifat hanya-baca
-ditegakkan oleh sandbox sesi induk, bukan oleh berkas TOML helper: setiap helper
-berjalan di bawah pengaturan sandbox dan persetujuan dari sesi yang
-memulainya. Berkas helper tidak dapat menimpa mode sandbox, kebijakan
-persetujuan, penyedia model, atau server MCP milik sesi, sehingga adapter tidak
-menulis satu pun di antaranya, dan instruksi helper dapat memintanya menghindari
-suntingan tanpa menciptakan sandbox hanya-baca tersendiri. Untuk membuat batas
-hanya-baca mengikat, setel kontrol sandbox dan persetujuan pada sesi Codex itu
-sendiri. Build `Codex` yang lebih lama daripada rilis yang menambahkan
-pembatasan ini mungkin masih menghormati `sandbox_mode` dalam berkas helper;
-Apothem belum memastikan rilis mana itu, dan Apothem tidak menulis
-`sandbox_mode` dalam kedua kasus.
+## Agen pembantu
+
+Setiap berkas agen pembantu mengatur `name`, `description`, dan `developer_instructions`. Berkas itu tidak mengatur model atau
+tingkat penalaran, jadi agen pembantu memakai milik sesi. Codex tidak punya daftar alat atau batas giliran per
+agen pembantu, jadi keduanya hilang.
+
+**Agen pembantu hanya-baca tidak dikunci.** Instruksinya menyuruh tidak menyunting apa pun, tetapi setiap
+agen pembantu berjalan di bawah sandbox dan pengaturan persetujuan sesi yang memulainya. Untuk
+menegakkan hanya-baca, atur itu di sesi. Berkas agen pembantu tidak bisa mengesampingkannya, atau
+penyedia model atau server MCP. Codex yang lebih lama mungkin masih mengikuti `sandbox_mode` di berkas agen
+pembantu; Apothem tidak tahu rilis mana yang berhenti melakukannya, dan tidak menulis satu pun.
 
 ## Catatan kompatibilitas
 
-`~/.agents/skills/` adalah direktori akar bersama yang dimiliki Codex: sepuluh
-alat lain yang didukung juga memuatnya
-([registri harness](/docs/reference/harness-registry) mencantumkannya),
-sehingga skill Apothem yang ditulis instalasi Codex di sana juga muncul di
-alat-alat tersebut. Empat di antara alat-alat itu juga menulis folder tersebut
-sendiri ketika Anda memasangnya (registri mencantumkannya sebagai co-installer),
-dengan berkas yang sama yang ditulis instalasi Codex, sehingga skill tersebut
-ada di mesin yang tidak memiliki instalasi Codex. Hal yang sama berlaku untuk
-aturan dan templat di `~/.config/apothem/`, yang juga ditulis oleh tujuh adapter
-berlingkup proyek. Folder itu selalu berada di direktori home pengguna Anda,
-apa pun nilai `CODEX_HOME`: Codex membaca `$HOME/.agents/skills`, sehingga
-`CODEX_HOME` selain `~/.codex` memindahkan berkas Codex tetapi tidak memindahkan
-skill. Setiap instalasi Apothem yang memakai folder itu menulis berkas yang sama
-di sana, dan instalasi mencatat instalasi mana yang memakainya, sehingga urutan
-pemasangan tidak berpengaruh. Pencopotan Codex menghapus skill hanya ketika
-tidak ada lagi instalasi Apothem lain yang memakainya; jika masih ada, pencopotan
-mempertahankannya dan menyebutkan instalasi mana yang memakainya (lihat
-[Pencopotan](#pencopotan)). Pemilik terdaftar adalah alat yang path-nya
-didokumentasikan oleh vendor. Instalasi yang menempatkan berkas adalah instalasi
-mana pun yang masih memakainya, dan catatan instalasi menyebutkannya. Folder
-skill yang tidak ditulis Apothem dan memiliki nama yang sama dengan skill
-Apothem dibiarkan, dengan peringatan yang menyebutkan namanya. Instalasi
-mencetak catatan yang menyebutkan alat-alat tersebut.
-`~/.codex/agents/`, tempat instalasi menulis agennya, bukan direktori akar bersama: tidak ada alat lain yang didukung yang mendokumentasikan pemuatannya, sehingga catatan instalasi tidak menyebutnya.
+Codex memuat satu berkas instruksi dari folder home-nya: `AGENTS.override.md` jika berisi
+teks, selain itu `AGENTS.md`. Jadi **`AGENTS.override.md` yang berisi teks menyembunyikan blok
+Apothem.** Install, update, dan verify mencetak catatan yang menyebutnya; verify tetap lulus.
 
-Apothem membaca `CODEX_HOME` dengan cara yang sama seperti Codex. Nilainya
-dipakai apa adanya: `~` di awal tidak diekspansi, dan nilai relatif menunjuk
-folder di bawah folder tempat Anda menjalankan perintah. `CODEX_HOME` yang
-kosong dianggap tidak disetel. Codex berhenti dengan galat ketika `CODEX_HOME`
-menunjuk folder yang tidak ada; instalasi membuat folder itu, sehingga Codex
-dapat berjalan setelah instalasi dijalankan.
+- Agar blok dimuat, kosongkan atau buang override itu, atau pindahkan teksnya ke `AGENTS.md`,
+  di luar blok.
+- Override kosong, atau tautan simbolis ke `AGENTS.md`, tidak masalah. Hard link atau salinan bermasalah:
+  ia menjadi berkas terpisah saat instalasi menulis ulang `AGENTS.md`.
 
-`CODEX_HOME` di bawah `~/.config` berfungsi ketika `~/.config` adalah tautan ke
-dalam direktori home Anda, seperti yang dibuat pengelola dotfile; di Windows,
-junction dihitung sebagai tautan. Tautan `~/.config` yang mengarah ke luar
-direktori home Anda menghentikan setiap instalasi Codex sebelum menulis berkas
-apa pun, di mana pun `CODEX_HOME` berada, karena instalasi juga menulis aturan
-dan templat bersama di `~/.config/apothem/`. Menyetel `CODEX_HOME` ke folder
-tujuan tautan itu tidak membantu; buat tautan itu mengarah ke folder di dalam
-direktori home Anda. `CODEX_HOME` yang ditulis di dalam direktori home Anda
-tetapi dibawa keluar oleh sebuah tautan, seperti `~/work/codex` dengan `~/work`
-ditautkan ke drive lain, menghentikan instalasi, pencopotan, dan
-`apothem rollback`, di mana pun tautan itu berada di atas `CODEX_HOME`.
-`CODEX_HOME` yang ditulis sebagai jalur di luar direktori home Anda diikuti.
-Tautan pada jalur yang ditulis instalasi di dalam `CODEX_HOME` juga
-menghentikannya, dengan `target
-path crosses a link`, atau dengan `target escapes the allowed materialization
-root` ketika tautan itu mengarah ke luar folder yang menampung `CODEX_HOME`.
+## Folder Codex lain
 
-`CODEX_HOME` tidak harus berasal dari profil shell Anda. `.envrc` milik proyek
-atau skrip yang Anda source juga dapat menyetelnya. Ketika nilainya menunjuk
-folder di luar direktori home Anda, instalasi, pembaruan, pencopotan, dan
-`apothem rollback` mengubah berkas di folder itu, karena itulah folder yang
-ditunjuknya. Tautan di `~/.config` yang mengarah ke luar direktori home Anda
-tetap menghentikan instalasi. Periksa `CODEX_HOME` sebelum menjalankan Apothem
-di folder proyek yang menyetelnya.
+Atur `CODEX_HOME` dan baik Codex maupun instalasi memakai folder itu, bukan `~/.codex/`. Skill tetap di
+`~/.agents/skills/` dan aturan di `~/.config/apothem/`.
 
-Codex mereservasi `~/.codex/rules/` untuk kebijakan eksekusi `.rules`. Apothem
-tidak menempatkan aturan perilaku Markdown di sana; Apothem menyimpannya di
-`~/.config/apothem/` dan merujuknya dari `AGENTS.md` dan skill yang terpasang.
-Rilis sebelumnya ([changelog](/docs/changelog) menyebutkannya) menghapus seluruh
-folder `~/.codex/rules/`, beserta berkas `.rules` milik Anda, pada setiap
-instalasi dan pembaruan, setelah menyalinnya ke
-`~/.apothem/backups/<timestamp>/codex/.codex/rules/`. Rilis saat ini tidak
-pernah menghapus set cadangan yang menyimpan salinan itu, tetapi retensi rilis
-sebelumnya mungkin sudah menghapus set yang lebih lama. Salin
-`~/.apothem/backups/` ke tempat lain sebelum Anda menjalankan Apothem lagi,
-salin berkas `.rules` kembali ke `~/.codex/rules/` secara manual, lalu jalankan
-`apothem update`. `apothem rollback --install-id` membalikkan seluruh instalasi
-sebelumnya, sehingga itu bukan cara untuk memulihkan berkas-berkas ini.
+- **Pakai path lengkap.** Seperti di Codex, `~` di awal tidak diekspansi dan path relatif
+  bergantung pada folder tempat Anda berada. Nilai kosong dianggap tidak diatur.
+- **Folder tidak harus ada.** Codex berhenti bila folder itu tidak ada; instalasi membuatnya.
+- **Sebuah proyek bisa mengaturnya,** di `.envrc` atau skrip yang Anda muat dengan source. Install, update,
+  uninstall, dan `apothem rollback` kemudian mengubah berkas di folder itu, bahkan di luar
+  home Anda. Periksa variabel itu sebelum menjalankan Apothem di proyek seperti itu.
 
-Codex memuat satu berkas instruksi dari folder home-nya (`~/.codex`, atau folder
-yang ditunjuk `CODEX_HOME`): `AGENTS.override.md` ketika berkas itu berisi teks,
-dan `AGENTS.md` hanya jika tidak. Blok Apothem masuk ke `AGENTS.md`, sehingga
-`AGENTS.override.md` berisi teks di folder itu mencegah Codex memuatnya, kecuali
-override tersebut adalah tautan simbolik ke `AGENTS.md`. Hard link atau salinan
-menjadi berkas terpisah begitu instalasi menulis ulang `AGENTS.md`, sehingga
-berkas itu mendapat catatan. `apothem install`, `apothem update`, dan
-`apothem verify` mencetak catatan yang menyebutkan berkas itu ketika hal itu
-terjadi. `AGENTS.override.md` yang kosong dilewati, sehingga tidak mendapat
-catatan. Untuk memuat blok tersebut, kosongkan atau hapus override itu, atau
-pindahkan teksnya ke `AGENTS.md` di luar blok Apothem.
+### Tautan
+
+Junction Windows dihitung sebagai tautan.
+
+| Tautan | Yang terjadi |
+| --- | --- |
+| `~/.config` mengarah ke folder di dalam direktori home Anda | Tautan diikuti |
+| `~/.config` mengarah ke luar direktori home Anda | Setiap instalasi Codex berhenti sebelum menulis, apa pun nilai `CODEX_HOME`. Arahkan tautan ke dalam home Anda |
+| `CODEX_HOME` adalah path di dalam direktori home Anda yang diarahkan oleh tautan ke luar | Install, uninstall, dan rollback berhenti. Berikan path luar itu sendiri |
+| Ada tautan pada path yang ditulis instalasi di `CODEX_HOME` | Instalasi berhenti dengan `target path crosses a link`, atau `target escapes the folders Apothem may write to` bila tautan itu mengarah ke luar folder yang memuat `CODEX_HOME` |
 
 ## Plugin Codex
 
-Apothem juga menyediakan plugin Codex, yang ditambahkan dari marketplace plugin
-repositori ([panduan instalasi](/docs/install) mencantumkan perintahnya di bawah
-kanal 7). Plugin ini adalah bootstrap: plugin ini membundel satu skill entri yang
-menjalankan mesin, dan `apothem install --harness codex` menulis semua yang
-tercantum di atas.
+Anda juga bisa menambahkan plugin Codex dari marketplace repositori
+([perintah](/docs/install), saluran 7). Plugin itu berisi satu skill, `apothem`, yang menjalankan Apothem.
+`apothem install --harness codex` tetap menulis semua yang ada di halaman ini.
 
-Plugin berada di `plugins/apothem/`. Manifesnya adalah `plugin.json` di akar,
-lokasi yang didokumentasikan Codex untuk paket baru. Manifes tidak menyebutkan
-path skill, karena Codex menemukan direktori `skills/` milik plugin dari akar
-plugin. Berkas `.codex-plugin/plugin.json` tetap berada di sampingnya sebagai
-fallback kompatibilitas untuk build Codex yang hanya membaca lokasi lama itu;
-Codex masih mendukungnya dan memperlakukan manifes akar sebagai kanonis untuk
-identitas plugin. Kedua berkas membawa versi rilis, dan sebuah tes mengikatnya
-pada versi mesin.
+- **Tata letak.** Plugin ada di `plugins/apothem/`. Manifesnya adalah `plugin.json` di
+  akar. `.codex-plugin/plugin.json` adalah salinan untuk build Codex lama yang hanya membaca tempat
+  itu. Codex menemukan `skills/` sendiri.
+- **Tanpa agen, hook, atau server MCP.** Codex tidak mendokumentasikan agen di dalam plugin. Codex membatasi
+  hook plugin pada plugin yang dipasang secara manual di Codex desktop, dan tidak memercayainya
+  secara otomatis.
+- **Kebijakan marketplace.** `policy.installation` bernilai `AVAILABLE` dan `policy.authentication`
+  bernilai `ON_INSTALL`, nilai bawaan yang didokumentasikan Codex.
 
-Plugin tidak membundel agen, hook, maupun server MCP. Codex tidak
-mendokumentasikan komponen agen kustom untuk plugin, sehingga mesin tetap
-menulis agen ke `~/.codex/agents/*.toml`. Hook yang dibundel dalam plugin
-terbatas pada plugin yang dipasang secara manual di Codex desktop dan tidak
-dipercaya secara otomatis, sehingga mesin tetap menulisnya ke
-`~/.codex/hooks.json`.
+## Periksa, perbarui, dan copot
 
-Entri marketplace menyetel blok `policy` yang menurut Codex harus selalu
-disertakan oleh penulis: `policy.installation` bernilai `AVAILABLE` dan
-`policy.authentication` bernilai `ON_INSTALL`, nilai default yang
-didokumentasikan Codex untuk entri baru.
+[Bagian bersama](/docs/harnesses#check-update-and-uninstall) mencakup ketiganya. Untuk
+Codex:
 
-## Verifikasi
+- **Pembaruan pertama dari rilis lama** mungkin menulis ulang folder skill ke bentuk yang dipakai bersama semua
+  instalasi. Folder itu dicadangkan lebih dulu, dan `apothem rollback --harness codex` memulihkannya.
+- **Pencopotan juga mengambil skill dari alat lain,** kecuali instalasi Apothem lain
+  memakainya.
+- **Dengan `CODEX_HOME` kustom,** rilis sebelumnya menulis salinan di samping folder itu, di
+  `.agents/skills/` dan `.config/apothem/`. Tidak ada pencopotan yang membuangnya. Hapus secara manual.
 
-```bash
-apothem verify --harness codex
-```
+### Memulihkan berkas `.rules`
 
-Perintah verify memastikan bahwa:
+Rilis sebelumnya membuang seluruh `~/.codex/rules/`, termasuk berkas `.rules` Anda, pada setiap
+instalasi dan pembaruan.
+[Catatan perubahan](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) menyebut rilis-rilis itu.
+Masing-masing lebih dulu menyalin folder ke `~/.apothem/backups/<timestamp>/codex/.codex/rules/`. Rilis
+ini tidak pernah menghapus salinan seperti itu, tetapi rilis lama mungkin sudah menghapusnya.
 
-1. Konfigurasi native ada di jalur yang diharapkan.
-2. Setiap target terkelola ada; berkas terkelola tidak kosong, dan konfigurasi
-   JSON atau YAML dapat diurai. Tambahkan `--profile PATH` untuk juga
-   memastikan bahwa berkas yang terpasang cocok dengan profil tersebut.
-3. Rutin verifikasi khusus adapter melaporkan keberhasilan.
+1. Salin `~/.apothem/backups/` ke tempat lain sebelum menjalankan Apothem lagi.
+2. Salin berkas `.rules` dari sana kembali ke `~/.codex/rules/` secara manual.
+3. Jalankan `apothem update --harness codex`.
 
-Ketika blok Apothem ada di `AGENTS.md` dan `AGENTS.override.md` berisi teks
-berada di sampingnya di home Codex, verify juga mencetak catatan yang
-menyebutkan override tersebut, karena Codex memuat berkas itu alih-alih blok
-tersebut. Catatan itu tidak menggagalkan pemeriksaan, dan verify tidak
-memberikannya ketika blok tidak terpasang.
+Jangan pakai `apothem rollback --install-id` untuk ini. Perintah itu membatalkan seluruh instalasi terdahulu.
 
-## Pembaruan
-
-```bash
-apothem update --harness codex
-```
-
-Menyegarkan bootstrap Codex, agen yang dikonversi, skill, dan kohor pendukung.
-
-Folder skill di `~/.agents/skills/` ditulis dalam satu bentuk yang sama bagi
-setiap instalasi Apothem pada folder itu: kunci header `SKILL.md` `version`,
-`updated`, `archetype`, dan `portability` berada di bawah map `metadata`, dan
-`userInvocable` ditulis sebagai `user-invocable`. Pembaruan pertama setelah
-pemutakhiran menulis ulang folder yang sebelumnya ditulis instalasi Codex ke
-dalam bentuk itu, dan mencadangkan setiap folder yang diubahnya.
-`apothem rollback --harness codex` memulihkannya.
-
-## Pencopotan
-
-```bash
-apothem uninstall --harness codex
-```
-
-Menghapus blok Apothem dari `~/.codex/AGENTS.md` dan mempertahankan teks apa
-pun di luarnya, serta menghapus entri milik Apothem dari `~/.codex/hooks.json`
-dan mempertahankan entri milik Anda. Juga menghapus berkas Apothem di
-`~/.codex/hooks/`, `~/.codex/agents/`, `~/.agents/skills/`, dan
-`~/.config/apothem/{rules,templates}/`, kecuali instalasi Apothem lain masih
-memakainya (pencopotan mempertahankan dan mencantumkannya); berkas lain di
-folder-folder tersebut tetap ada. Skill yang dihapus dari `~/.agents/skills/`
-juga hilang dari alat lain yang memuatnya (lihat
-[Catatan kompatibilitas](#catatan-kompatibilitas)). Jika Anda menyetel
-`CODEX_HOME` ke folder selain `~/.codex` dan memasang dengan rilis sebelumnya,
-salinan yang ditulis rilis itu di samping folder tersebut
-(`<CODEX_HOME>/../.agents/skills/` dan `<CODEX_HOME>/../.config/apothem/`) tidak
-dihapus; hapus salinan itu secara manual. Setiap berkas dicadangkan di bawah `~/.apothem/backups/` sebelum diubah atau
-dihapus. YAML profil bersama dan mesin Apothem tidak terpengaruh.
-
-## Gerbang konformitas
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Jalankan dari folder proyek Anda. Di Windows, gunakan `python` sebagai pengganti
-`python3` dan jalur lengkapnya, karena Windows PowerShell dan cmd tidak mengekspansi
-`~`: `$HOME\.apothem\src\apothem\conformity\gate.py` di PowerShell, atau
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` di cmd. Jalur itu adalah
-tempat installer menaruh engine, dan `-E -s` menjauhkan `PYTHONPATH` serta
-site-packages pengguna Anda dari gerbang; [Gerbang konformitas](/docs/conformity-gate)
-menjelaskan keduanya dan instalasi lainnya.
-
-## Pemecahan masalah
-
-| Gejala | Perbaikan |
-|---------|-----|
-| Berkas konfigurasi tidak ditemukan | Jalankan ulang `apothem install --harness codex` |
-| Verifikasi gagal | Jalankan `apothem update --harness codex`, lalu verifikasi lagi |
-| Konten konfigurasi tidak terduga | Periksa `~/.config/apothem/profile.yaml` atau `--profile PATH`, lalu jalankan ulang `apothem update --harness codex` |
-
-## Tombol konfigurasi
-
-| Flag | Default | Deskripsi |
-|------|---------|-------------|
-| `--dry-run` | `false` | Pratinjau instalasi tanpa menulis berkas. |
-
-## Lihat juga
-
-- [Semua harness](/docs/harnesses) — katalog lengkap alat yang didukung
-- [Panduan instalasi](/docs/install) — pasang Apothem ke dalam harness ini
-- [Referensi `apothem harnesses`](/docs/cli-reference/harnesses) — tampilkan daftar dan periksa adapter dari CLI
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

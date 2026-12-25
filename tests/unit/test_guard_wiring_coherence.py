@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Coherence guard: every shipped PreToolUse guard message must be wired.
 
 The tool-matcher -> guard-message mapping is hand-duplicated across five
@@ -141,19 +139,19 @@ def test_codex_guard_set_matches_committed_hooks_json() -> None:
 
 
 def test_qwen_guard_set_matches_committed_hooks_json() -> None:
-    """qwen folds WriteFile + Edit into one ``WriteFile|Edit`` matcher; its write
-    and Bash guard sets must equal the engine hooks.json Write and Bash sets."""
+    """qwen folds its write tools into one ``WriteFile|Write|Edit`` matcher; its
+    write and Bash guard sets must equal the engine hooks.json Write and Bash sets."""
     hooks = _pretooluse_guard_sets(_load(_HOOKS_JSON))
     # The guard sets are independent of the resolved interpreter, so any
     # python_bin placeholder exercises the same matcher structure.
     qwen = _pretooluse_guard_sets({"hooks": _qwen_hooks("python3")})
-    assert qwen["WriteFile|Edit"] == hooks["Write"], (
+    assert qwen["WriteFile|Write|Edit"] == hooks["Write"], (
         f"qwen write-matcher guards drifted from hooks.json Write.\n"
-        f"  qwen: {qwen['WriteFile|Edit']}\n  hooks.json: {hooks['Write']}"
+        f"  qwen: {qwen['WriteFile|Write|Edit']}\n  hooks.json: {hooks['Write']}"
     )
-    assert qwen["^run_shell_command$"] == hooks["Bash|PowerShell"], (
+    assert qwen["^(run_shell_command|Bash)$"] == hooks["Bash|PowerShell"], (
         f"qwen shell guards drifted from hooks.json Bash|PowerShell.\n"
-        f"  qwen: {qwen['^run_shell_command$']}\n  hooks.json: {hooks['Bash|PowerShell']}"
+        f"  qwen: {qwen['^(run_shell_command|Bash)$']}\n  hooks.json: {hooks['Bash|PowerShell']}"
     )
 
 

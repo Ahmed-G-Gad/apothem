@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the per-folder README file-coverage gate.
 
 ``scripts/dev/check_readme_file_coverage.py`` reports every file a folder ships

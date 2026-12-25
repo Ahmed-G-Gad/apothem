@@ -3,5 +3,3 @@ type: tool_used
 tool: Skill
 input_match: '"skill"\s*:\s*"(?:[\w-]+:)?prompt-engineering"'
 ---
-
-<!-- SPDX-License-Identifier: MIT -->

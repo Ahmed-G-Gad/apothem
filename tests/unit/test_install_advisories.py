@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Install advisories for shared roots.
 
 Installing the owner of a shared root (Codex for ``~/.agents/skills/``) puts
@@ -29,6 +27,7 @@ from apothem.lib.harness_registry import SHARED_ROOTS, get_harness_entry
 from apothem.lib.install_advisories import (
     _WHITE_SPACE,
     _apothem_agent_names,
+    adoption_advisories,
     hook_review_advisories,
     instruction_override_advisories,
     mcp_profile_advisories,
@@ -62,6 +61,26 @@ def _owner_entry(advisories: list[dict[str, object]], path: str) -> dict[str, ob
     return matches[0]
 
 
+def test_unfinished_work_names_the_adoption_dry_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = tmp_path / "project"
+    (project / ".apothem").mkdir(parents=True)
+    assert adoption_advisories(project) == []
+    for name in ("notes.md", "plan.md", "spec.md", "todo.md", "README.md"):
+        (project / name).write_text("x", encoding="utf-8")
+    [entry] = adoption_advisories(project)
+    assert entry["outcome"] == "advisory"
+    message = str(entry["message"])
+    assert "(notes.md, plan.md, spec.md and 1 more)" in message
+    assert "'apothem migrate-workspace --adopt --dry-run'" in message
+    # With no project the current folder counts only as the root of a checkout.
+    monkeypatch.chdir(project)
+    assert adoption_advisories(None) == []
+    (project / ".apothem" / "adopted").mkdir()
+    assert adoption_advisories(project) == []
+
+
 def test_owner_install_names_every_reader(tmp_path: Path) -> None:
     advisories = shared_root_advisories("codex", home=tmp_path, project=None)
     entry = _owner_entry(advisories, "~/.agents/skills/")
@@ -82,12 +101,12 @@ def test_owner_note_states_the_condition_a_reader_loads_the_root_under(
     advisories = shared_root_advisories("codex", home=tmp_path, project=None)
     message = str(_owner_entry(advisories, "~/.agents/skills/")["message"])
     assert "Open-Claw (only under its default state directory)" in message
-    assert "Cursor," in message  # an unconditional reader carries no qualifier
-    assert "Cursor (" not in message
+    assert "Grok Build," in message  # an unconditional reader carries no qualifier
+    assert "Grok Build (" not in message
 
 
 def test_codex_agents_folder_is_not_shared(tmp_path: Path) -> None:
-    # Cursor's subagents page no longer lists ~/.codex/agents/ (2026-11-28).
+    # Grok Build's subagents page does not list ~/.codex/agents/ (re-read 2026-12-21).
     advisories = shared_root_advisories("codex", home=tmp_path, project=None)
     assert str(tmp_path / ".codex" / "agents") not in {a["path"] for a in advisories}
     assert all(root.path != "~/.codex/agents/" for root in SHARED_ROOTS)
@@ -108,9 +127,9 @@ def test_kiro_skills_folder_is_shared_with_windsurf(tmp_path: Path) -> None:
 def test_windsurf_install_names_the_kiro_install_whose_skills_devin_imports(
     tmp_path: Path,
 ) -> None:
-    folder = tmp_path / ".kiro" / "skills" / "workflow"
+    folder = tmp_path / ".kiro" / "skills" / "dev-toolkit"
     folder.mkdir(parents=True)
-    (folder / "SKILL.md").write_text("---\nname: workflow\n---\n", encoding="utf-8")
+    (folder / "SKILL.md").write_text("---\nname: dev-toolkit\n---\n", encoding="utf-8")
     advisories = shared_root_advisories(
         "windsurf", home=tmp_path, project=None, holders=lambda _path: ["kiro"]
     )
@@ -125,7 +144,7 @@ def test_windsurf_install_names_the_kiro_install_whose_skills_devin_imports(
 def test_antigravity_install_names_the_install_whose_shared_skills_it_lists(
     tmp_path: Path,
 ) -> None:
-    _skill(tmp_path, "workflow")
+    _skill(tmp_path, "dev-toolkit")
     advisories = shared_root_advisories(
         "antigravity", home=tmp_path, project=None, holders=lambda _path: ["codex"]
     )
@@ -136,27 +155,28 @@ def test_antigravity_install_names_the_install_whose_shared_skills_it_lists(
     )
 
 
-def test_claude_code_agents_folder_is_shared_with_cursor(tmp_path: Path) -> None:
+def test_claude_code_names_no_skill_or_agent_folder(tmp_path: Path) -> None:
+    # The skills and agents load from the Apothem plugin, a folder no other
+    # tool reads, so only ~/.claude/CLAUDE.md is named.
     advisories = shared_root_advisories("claude-code", home=tmp_path, project=None)
-    entry = _owner_entry(advisories, "~/.claude/agents/")
-    assert entry["path"] == str(tmp_path / ".claude" / "agents")
-    assert entry["readers"] == ["cursor"]
-    assert str(entry["message"]) == (
-        "~/.claude/agents/ is shared: Cursor also loads it. Installing or "
-        "uninstalling Claude Code changes what that tool loads."
-    )
+    paths = {a["path"] for a in advisories}
+    assert str(tmp_path / ".claude" / "agents") not in paths
+    assert str(tmp_path / ".claude" / "skills") not in paths
 
 
-def test_claude_code_memory_file_is_shared_with_opencode_and_windsurf(
+def test_claude_code_memory_file_is_shared_with_muse_opencode_and_windsurf(
     tmp_path: Path,
 ) -> None:
-    # ~/.claude/CLAUDE.md has two readers; the note reads as several tools, and
-    # OpenCode loads the file only when it has no global AGENTS.md of its own.
+    # ~/.claude/CLAUDE.md has three readers; the note reads as several tools.
+    # Muse Code's changelog names it as the user rules file unless rules in
+    # Muse Code's own configuration folder take its place, and OpenCode loads
+    # the file only when it has no global AGENTS.md of its own.
     advisories = shared_root_advisories("claude-code", home=tmp_path, project=None)
     entry = _owner_entry(advisories, "~/.claude/CLAUDE.md")
-    assert entry["readers"] == ["opencode", "windsurf"]
+    assert entry["readers"] == ["muse-code", "opencode", "windsurf"]
     assert str(entry["message"]) == (
-        "~/.claude/CLAUDE.md is shared: OpenCode (when its configuration "
+        "~/.claude/CLAUDE.md is shared: Muse Code (unless it uses rules in its "
+        "own configuration folder), OpenCode (when its configuration "
         "folder holds no AGENTS.md), Windsurf also load it. "
         "Installing or uninstalling Claude Code changes what those tools load."
     )
@@ -194,19 +214,21 @@ def test_owner_note_gives_a_single_reader_its_condition(tmp_path: Path) -> None:
     )
 
 
-def test_cursor_rules_file_is_shared_with_hermes_and_windsurf(tmp_path: Path) -> None:
+def test_grok_build_rules_file_is_shared_with_hermes_and_windsurf(
+    tmp_path: Path,
+) -> None:
     # Hermes loads the file only as its last project context fallback, so the
     # note carries that condition; Windsurf loads it unconditionally.
     project = tmp_path / "proj"
     project.mkdir()
-    advisories = shared_root_advisories("cursor", home=tmp_path, project=project)
+    advisories = shared_root_advisories("grok-build", home=tmp_path, project=project)
     entry = _owner_entry(advisories, "<project>/.cursor/rules/apothem-rules.mdc")
     assert entry["path"] == str(project / ".cursor" / "rules" / "apothem-rules.mdc")
     assert entry["readers"] == ["hermes", "windsurf"]
     assert str(entry["message"]) == (
         "<project>/.cursor/rules/apothem-rules.mdc is shared: Hermes (only when the "
         "project has no .hermes.md, HERMES.md, AGENTS.override.md, AGENTS.md or "
-        "CLAUDE.md), Windsurf also load it. Installing or uninstalling Cursor "
+        "CLAUDE.md), Windsurf also load it. Installing or uninstalling Grok Build "
         "changes what those tools load."
     )
 
@@ -219,8 +241,9 @@ def test_project_agents_md_note_gives_the_first_match_conditions(
     # working folder or above it,
     # CodeBuddy uses it only without a CODEBUDDY.md, Codex and Hermes load an
     # AGENTS.override.md beside AGENTS.md instead of it, a .hermes.md or
-    # HERMES.md comes first in Hermes's order, and Zed loads only the first
-    # project instruction file in its list.
+    # HERMES.md comes first in Hermes's order, Muse Code loads project files
+    # only in a trusted workspace, and Zed loads only the first project
+    # instruction file in its list.
     project = tmp_path / "proj"
     project.mkdir()
     advisories = shared_root_advisories("kimi-code", home=tmp_path, project=project)
@@ -230,11 +253,14 @@ def test_project_agents_md_note_gives_the_first_match_conditions(
         "instructions setting, and under the default setting only when no "
         "CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md is in the project "
         "folder, the working folder or a folder above it, not counting "
-        "~/.claude/CLAUDE.md), CodeBuddy (only "
+        "~/.claude/CLAUDE.md), Cline, CodeBuddy (only "
         "when the project has no CODEBUDDY.md), Codex (only when "
-        "the project has no AGENTS.override.md beside it), Cursor, GitHub Copilot, "
+        "the project has no AGENTS.override.md beside it), DeepSeek Harness, "
+        "GitHub Copilot, Grok Build, "
         "Hermes (only when the project has no .hermes.md or HERMES.md and no "
-        "AGENTS.override.md beside it), Kiro, OpenCode, Windsurf, Zed (only when "
+        "AGENTS.override.md beside it), Kiro, Muse Code (only in a workspace "
+        "the user trusts), OpenCode, Qwen Code (only when context.fileName is not "
+        "set or names it), Windsurf, Zed (only when "
         "the project has no .rules, .cursorrules, .windsurfrules, .clinerules, "
         ".github/copilot-instructions.md or AGENT.md) also load it. Installing or "
         "uninstalling Kimi Code changes what those tools load."
@@ -254,7 +280,7 @@ def test_project_gemini_md_note_gives_the_zed_condition(tmp_path: Path) -> None:
     )
 
 
-def test_hermes_install_names_the_install_whose_cursor_rules_block_it_finds(
+def test_hermes_install_names_the_install_whose_grok_build_rules_block_it_finds(
     tmp_path: Path,
 ) -> None:
     home = tmp_path / "home"
@@ -266,20 +292,20 @@ def test_hermes_install_names_the_install_whose_cursor_rules_block_it_finds(
         encoding="utf-8",
     )
     found = shared_root_advisories(
-        "hermes", home=home, project=project, holders=lambda _path: ["cursor"]
+        "hermes", home=home, project=project, holders=lambda _path: ["grok-build"]
     )
     assert [str(a["message"]) for a in found if a["role"] == "reader"] == [
         "Hermes (only when the project has no .hermes.md, HERMES.md, "
         "AGENTS.override.md, AGENTS.md or CLAUDE.md) also loads "
         "<project>/.cursor/rules/apothem-rules.mdc, which holds Apothem content "
-        "from the Cursor install."
+        "from the Grok Build install."
     ]
 
 
 @pytest.mark.parametrize(
     ("base", "relative", "owner", "owner_name"),
     [
-        ("<project>", ".cursor/rules/apothem-rules.mdc", "cursor", "Cursor"),
+        ("<project>", ".cursor/rules/apothem-rules.mdc", "grok-build", "Grok Build"),
         ("~", ".claude/CLAUDE.md", "claude-code", "Claude Code"),
     ],
 )
@@ -318,7 +344,7 @@ def test_windsurf_install_names_the_install_whose_rules_block_devin_loads(
 def test_reader_install_names_the_owner_when_apothem_content_is_present(
     tmp_path: Path,
 ) -> None:
-    _skill(tmp_path, "workflow")  # an Apothem skill name
+    _skill(tmp_path, "dev-toolkit")  # an Apothem skill name
     advisories = shared_root_advisories("gemini-cli", home=tmp_path, project=None)
     reader = [a for a in advisories if a["role"] == "reader"]
     assert len(reader) == 1
@@ -328,7 +354,9 @@ def test_reader_install_names_the_owner_when_apothem_content_is_present(
     assert message.endswith("holds Apothem content from an Apothem install.")
 
 
-@pytest.mark.parametrize("public_id", ["cursor", "github-copilot", "windsurf", "zed"])
+@pytest.mark.parametrize(
+    "public_id", ["grok-build", "github-copilot", "windsurf", "zed"]
+)
 def test_a_co_installer_gets_a_holder_note_whether_or_not_the_folder_has_content(
     tmp_path: Path, public_id: str
 ) -> None:
@@ -337,7 +365,7 @@ def test_a_co_installer_gets_a_holder_note_whether_or_not_the_folder_has_content
     # that uses it is uninstalled, and never blames the Codex install.
     for populated in (False, True):
         if populated:
-            _skill(tmp_path, "workflow")
+            _skill(tmp_path, "dev-toolkit")
         advisories = shared_root_advisories(public_id, home=tmp_path, project=None)
         holder = [a for a in advisories if a["role"] == "holder"]
         assert len(holder) == 1
@@ -352,7 +380,7 @@ def test_a_co_installer_gets_a_holder_note_whether_or_not_the_folder_has_content
 
 
 def test_the_rules_and_templates_corpus_raises_no_advisory(tmp_path: Path) -> None:
-    for public_id in ("codex", "cursor", "kiro"):
+    for public_id in ("codex", "grok-build", "kiro"):
         advisories = shared_root_advisories(public_id, home=tmp_path, project=None)
         assert not any("apothem" in str(a["path"]) for a in advisories)
 
@@ -360,7 +388,7 @@ def test_the_rules_and_templates_corpus_raises_no_advisory(tmp_path: Path) -> No
 def test_qwen_code_install_names_codex_when_apothem_skills_are_present(
     tmp_path: Path,
 ) -> None:
-    _skill(tmp_path, "workflow")
+    _skill(tmp_path, "dev-toolkit")
     advisories = shared_root_advisories("qwen-code", home=tmp_path, project=None)
     reader = [a for a in advisories if a["role"] == "reader"]
     assert len(reader) == 1
@@ -373,7 +401,7 @@ def test_qwen_code_install_names_codex_when_apothem_skills_are_present(
 def test_reader_note_carries_the_condition_the_reader_loads_the_root_under(
     tmp_path: Path,
 ) -> None:
-    _skill(tmp_path, "workflow")
+    _skill(tmp_path, "dev-toolkit")
     advisories = shared_root_advisories("open-claw", home=tmp_path, project=None)
     reader = [a for a in advisories if a["role"] == "reader"]
     assert len(reader) == 1
@@ -404,63 +432,41 @@ def test_opencode_reader_note_carries_its_claude_md_condition(tmp_path: Path) ->
     )
 
 
-@pytest.mark.parametrize(
-    ("folder", "filename", "owner", "owner_name"),
-    [
-        (".claude/agents", "test-runner.md", "claude-code", "Claude Code"),
-    ],
-)
-def test_cursor_install_names_the_owner_of_record_when_apothem_agents_are_present(
-    tmp_path: Path, folder: str, filename: str, owner: str, owner_name: str
-) -> None:
-    _agent_file(tmp_path / folder, filename)  # an Apothem agent name
-    advisories = shared_root_advisories(
-        "cursor", home=tmp_path, project=None, holders=lambda _path: [owner]
-    )
-    reader = [a for a in advisories if a["role"] == "reader"]
-    assert len(reader) == 1
-    message = str(reader[0]["message"])
-    assert f"~/{folder}/" in message
-    assert f"from the {owner_name} install" in message
-    assert reader[0]["owner_of_record"] == owner
-    assert reader[0]["holders"] == [owner]
-
-
 def test_the_owner_of_record_is_the_registered_owner_while_it_holds_the_folder() -> (
     None
 ):
-    assert owner_of_record(_AGENTS_SKILLS, ["cursor", "codex", "zed"]) == "codex"
+    assert owner_of_record(_AGENTS_SKILLS, ["grok-build", "codex", "zed"]) == "codex"
 
 
 def test_the_owner_of_record_is_the_oldest_holder_once_the_owner_is_gone() -> None:
-    assert owner_of_record(_AGENTS_SKILLS, ["zed", "cursor"]) == "zed"
+    assert owner_of_record(_AGENTS_SKILLS, ["zed", "grok-build"]) == "zed"
     assert owner_of_record(_AGENTS_SKILLS, []) is None
 
 
 def test_a_reader_note_names_the_install_that_holds_the_folder_not_the_registered_owner(
     tmp_path: Path,
 ) -> None:
-    _skill(tmp_path, "workflow")
+    _skill(tmp_path, "dev-toolkit")
     advisories = shared_root_advisories(
-        "qwen-code", home=tmp_path, project=None, holders=lambda _path: ["cursor"]
+        "qwen-code", home=tmp_path, project=None, holders=lambda _path: ["grok-build"]
     )
     reader = [a for a in advisories if a["role"] == "reader"]
     assert len(reader) == 1
     assert str(reader[0]["message"]) == (
         "Qwen Code also loads ~/.agents/skills/, which holds Apothem content "
-        "from the Cursor install."
+        "from the Grok Build install."
     )
     assert reader[0]["owner"] == "codex"
-    assert reader[0]["owner_of_record"] == "cursor"
+    assert reader[0]["owner_of_record"] == "grok-build"
 
 
 def test_holder_and_owner_notes_name_the_installs_using_the_folder(
     tmp_path: Path,
 ) -> None:
     def holders(_path: Path) -> list[str]:
-        return ["codex", "cursor"]
+        return ["codex", "grok-build"]
 
-    for public_id, role in (("cursor", "holder"), ("codex", "owner")):
+    for public_id, role in (("grok-build", "holder"), ("codex", "owner")):
         advisories = shared_root_advisories(
             public_id, home=tmp_path, project=None, holders=holders
         )
@@ -469,8 +475,10 @@ def test_holder_and_owner_notes_name_the_installs_using_the_folder(
             for a in advisories
             if a["role"] == role and str(a["message"]).startswith("~/.agents/skills/")
         )
-        assert str(note["message"]).endswith("Installs using it now: Codex, Cursor.")
-        assert note["holders"] == ["codex", "cursor"]
+        assert str(note["message"]).endswith(
+            "Installs using it now: Codex, Grok Build."
+        )
+        assert note["holders"] == ["codex", "grok-build"]
         assert note["owner_of_record"] == "codex"
 
 
@@ -479,13 +487,13 @@ def test_reader_install_is_silent_for_agent_files_apothem_does_not_write(
 ) -> None:
     _agent_file(tmp_path / ".claude" / "agents", "someone-elses-agent.md")
     _agent_file(tmp_path / ".codex" / "agents", "someone-elses-agent.toml")
-    advisories = shared_root_advisories("cursor", home=tmp_path, project=None)
+    advisories = shared_root_advisories("grok-build", home=tmp_path, project=None)
     assert [a for a in advisories if a["role"] == "reader"] == []
 
 
 def test_reader_install_is_silent_without_apothem_content(tmp_path: Path) -> None:
     _skill(tmp_path, "someone-elses-skill")
-    advisories = shared_root_advisories("cursor", home=tmp_path, project=None)
+    advisories = shared_root_advisories("grok-build", home=tmp_path, project=None)
     assert [a for a in advisories if a["role"] == "reader"] == []
 
 
@@ -521,7 +529,7 @@ def test_project_roots_are_skipped_without_a_project(tmp_path: Path) -> None:
 
 
 def test_unrelated_harness_gets_no_advisory(tmp_path: Path) -> None:
-    _skill(tmp_path, "workflow")
+    _skill(tmp_path, "dev-toolkit")
     assert shared_root_advisories("glm", home=tmp_path, project=tmp_path) == []
 
 
@@ -548,7 +556,7 @@ def test_cli_codex_install_lists_the_readers(cli_env: tuple[Path, Path]) -> None
     assert plain.exit_code == 0, plain.output
     flat = " ".join(plain.output.split())
     assert "Note: codex - ~/.agents/skills/ is shared" in flat
-    assert "Cursor" in flat
+    assert "Grok Build" in flat
 
     payload = json.loads(runner.invoke(main, [*args, "--format", "json"]).output)
     shared = [w for w in payload["warnings"] if w.get("operation") == "shared_root"]
@@ -557,7 +565,7 @@ def test_cli_codex_install_lists_the_readers(cli_env: tuple[Path, Path]) -> None
     assert {w["outcome"] for w in shared} == {"advisory"}
 
 
-def test_cli_reader_installs_name_the_cursor_install_in_its_rules_file(
+def test_cli_reader_installs_name_the_grok_build_install_in_its_rules_file(
     cli_env: tuple[Path, Path], tmp_path: Path
 ) -> None:
     _home, profile = cli_env
@@ -580,11 +588,11 @@ def test_cli_reader_installs_name_the_cursor_install_in_its_rules_file(
             and Path(str(w["path"])) == rules
         ]
 
-    # The Cursor install writes the rules file and names Hermes and Windsurf as
+    # The Grok Build install writes the rules file and names Hermes and Windsurf as
     # its readers.
-    owner = shared_notes("cursor", "owner")
+    owner = shared_notes("grok-build", "owner")
     assert [w["readers"] for w in owner] == [["hermes", "windsurf"]]
-    # The Windsurf install then says the file holds the Cursor install's block,
+    # The Windsurf install then says the file holds the Grok Build install's block,
     # and so does a Hermes install given the project, with its condition.
     for harness, opening in (
         ("windsurf", "Windsurf also loads "),
@@ -595,10 +603,10 @@ def test_cli_reader_installs_name_the_cursor_install_in_its_rules_file(
         ),
     ):
         reader = shared_notes(harness, "reader")
-        assert [w["owner_of_record"] for w in reader] == ["cursor"]
+        assert [w["owner_of_record"] for w in reader] == ["grok-build"]
         message = str(reader[0]["message"])
         assert message.startswith(opening)
-        assert "from the Cursor install" in message
+        assert "from the Grok Build install" in message
 
 
 # --- Hook review advisories ---------------------------------------------------
@@ -644,11 +652,11 @@ def test_windsurf_hook_registration_names_restricted_mode_and_the_local_file(
     assert "Windows" in message
 
 
-def test_cursor_hook_registration_names_the_committed_file_hazard(
+def test_grok_build_hook_registration_names_the_committed_file_hazard(
     tmp_path: Path,
 ) -> None:
-    review, _import = hook_review_advisories("cursor", project=tmp_path)
-    assert review["harness"] == "cursor"
+    review, _import = hook_review_advisories("grok-build", project=tmp_path)
+    assert review["harness"] == "grok-build"
     assert review["operation"] == "hook_review"
     path = tmp_path / ".cursor" / "hooks.json"
     assert review["path"] == str(path)
@@ -680,10 +688,10 @@ def test_windsurf_names_the_switch_that_stops_the_claude_code_hooks_running_too(
     assert "rules, skills, commands and MCP servers" in message
 
 
-def test_cursor_names_the_switch_that_stops_the_claude_code_hooks_running_too(
+def test_grok_build_names_the_switch_that_stops_the_claude_code_hooks_running_too(
     tmp_path: Path,
 ) -> None:
-    _review, imported = hook_review_advisories("cursor", project=tmp_path)
+    _review, imported = hook_review_advisories("grok-build", project=tmp_path)
     assert imported["operation"] == "hook_import"
     message = " ".join(str(imported["message"]).split())
     assert "Include Third-Party Plugins, Skills, and Other Configs" in message
@@ -741,7 +749,7 @@ def test_a_hook_advisory_needs_a_project() -> None:
     assert hook_review_advisories("kiro", project=None) == []
     assert hook_review_advisories("github-copilot", project=None) == []
     assert hook_review_advisories("windsurf", project=None) == []
-    assert hook_review_advisories("cursor", project=None) == []
+    assert hook_review_advisories("grok-build", project=None) == []
 
 
 def test_cli_codebuddy_install_prints_the_hook_review_note(
@@ -799,7 +807,7 @@ def test_cli_codebuddy_install_prints_the_hook_review_note(
 @pytest.mark.parametrize(
     ("harness", "hook_file", "switch"),
     [
-        ("cursor", ".cursor/hooks.json", "Third-Party Imports"),
+        ("grok-build", ".cursor/hooks.json", "Third-Party Imports"),
         ("windsurf", ".devin/config.local.json", "read_config_from.claude"),
     ],
 )

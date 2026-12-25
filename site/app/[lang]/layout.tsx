@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The wrapper of every page under a language prefix; an unknown prefix is a 404.
 
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
@@ -20,6 +20,7 @@ export default async function LangLayout(props: {
   return <LocaleOverride locale={lang}>{props.children}</LocaleOverride>;
 }
 
+/** One folder per translated locale. */
 export function generateStaticParams() {
   // Enumerate only the non-default routed locales — English is served at the
   // root, so it is intentionally absent here. This yields one param per routed

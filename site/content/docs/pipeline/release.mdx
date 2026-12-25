@@ -1,0 +1,67 @@
+---
+title: "/release"
+description: "Checks whether a repository is ready to ship, then publishes its first or next release."
+---
+
+Checks and publishes releases on any code host: GitHub, GitLab, Gitea, Forgejo,
+Bitbucket, a self-hosted one, or none. It asks when it cannot tell which you use.
+
+## Usage
+
+```text
+/release check|first|next [path/to/repo/] [--strict] [--bump major|minor|patch]
+         [--purge-runs] [--rewrite-history] [--recreate-repo]
+```
+
+It starts only when you type it.
+
+| Mode | What it does |
+| --- | --- |
+| `check` | Changes nothing. Gives a `READY` or `BLOCKED` verdict on quality, dependencies, supply chain, changelog and version. |
+| `first` | Cleans the repository as [`/freshify`](/docs/pipeline/freshify) does, then publishes the first release at the version in `release.first_version`. |
+| `next` | Merges ready work, closes the issues it settles, raises the version and publishes. |
+
+`first` and `next` run `check` before they publish and stop when it says `BLOCKED`.
+
+When the repository is still private, `first` also checks that it is safe to show: secrets
+and private details in the files and in every past version, faults still open in someone's
+live product, and who can write to the main branch. Then it helps people find the work, with
+a clear name, a one-sentence description and true topics. It says what it could not check,
+and you make the repository public yourself. You can ask for this check alone.
+
+| Argument | What it does |
+| --- | --- |
+| `path/to/repo/` | The repository. Default: the current project. |
+| `--strict` | MEDIUM findings block too. LOW never blocks. |
+| `--bump` | `next` only. Sets the version step and records why. |
+| `--purge-runs` | `first` only. Adds failed and stale CI runs and their logs to the cleanup. |
+| `--rewrite-history` | `first` only. Offers to squash the history into one release commit; the force-push is a separate question. |
+| `--recreate-repo` | `first` only. Offers to delete and recreate the remote repository, after saving its settings. Only while it has no published release. |
+
+## What it needs
+
+A manifest at the project root, and one of: an automation folder, a `CHANGELOG.md`, or
+version tags.
+
+## What to expect
+
+- **Every merge, publish, deletion and history rewrite asks first**, one at a time.
+- Published releases, tags and packages are never removed. Other leftovers, such as
+  stale branches, failed runs and drafts, are listed and stay unless you confirm each
+  removal.
+- `next` works out the version by the project's own rule, or, when it has none, from
+  the Conventional Commits since the last tag. For a
+  project still at major version 0 it follows the project's own rule; without one, a
+  breaking change raises the minor version, and leaving version 0 is up to you.
+- A failing workflow or request gets `release.attempt_cap` (3) fix attempts.
+- After publishing, problems it notices go to `.apothem/signals.md`, which
+  [`/plan`](/docs/pipeline/plan) offers next time.
+
+On `BLOCKED`, run [`/elevate --scope security`](/docs/pipeline/elevate) or fix what the
+verdict names, then check again.
+
+## What it writes
+
+- `check`: `_inputs/release-check-findings.md`. It uses the dependency audit and
+  [`/eval`](/docs/pipeline/eval) findings when they exist.
+- `first`, `next`: `_outputs/release-<mode>-report.md`.

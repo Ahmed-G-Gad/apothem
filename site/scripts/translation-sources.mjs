@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Report and record which English text each locale page was translated from.
 //
 // Every page under content/docs/<locale>/ records `sourceHash` in its
@@ -47,6 +45,7 @@ function routedLocales() {
 	return [...match[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).filter((code) => code !== 'en');
 }
 
+// Every page below `dir`, sorted.
 function walk(dir) {
 	const out = [];
 	for (const entry of readdirSync(dir)) {
@@ -76,6 +75,7 @@ function localePages() {
 	return pages;
 }
 
+// The file's text, or null when it cannot be read.
 function readOrNull(path) {
 	try {
 		return readFileSync(path, 'utf8');
@@ -84,6 +84,7 @@ function readOrNull(path) {
 	}
 }
 
+// The `sourceHash` in a page's frontmatter, or null.
 function recordedHash(text) {
 	const frontmatter = text.match(/^---\n([\s\S]*?)\n---\n/);
 	if (!frontmatter) return null;
@@ -91,6 +92,7 @@ function recordedHash(text) {
 	return value ? value[1] : null;
 }
 
+// Set `sourceHash` in a page's frontmatter.
 function writeHash(path, hash) {
 	const text = readFileSync(path, 'utf8');
 	const frontmatter = text.match(/^---\n([\s\S]*?)\n---\n/);
@@ -102,15 +104,18 @@ function writeHash(path, hash) {
 	writeFileSync(path, `---\n${body}\n---\n${text.slice(frontmatter[0].length)}`, 'utf8');
 }
 
+// The text that counts when two versions of a translation are compared.
 function withoutHash(text) {
 	return translatableText(text.replace(/^sourceHash:.*\n/m, ''));
 }
 
+// What a git command prints, or null when it fails.
 function git(args) {
 	const result = spawnSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 	return result.status === 0 ? result.stdout : null;
 }
 
+// The path from the repository root, with `/` separators.
 function repoPath(path) {
 	return relative(REPO_ROOT, path).split(sep).join('/');
 }
@@ -130,6 +135,7 @@ function englishAtTranslation(page) {
 	return git(['show', `${translated}:${repoPath(page.english)}`]) ?? '';
 }
 
+// Print how many translations are current, stale or unrecorded.
 function report() {
 	const counts = new Map();
 	const stale = [];
@@ -161,6 +167,7 @@ function report() {
 	return problems.length > 0 ? 1 : 0;
 }
 
+// Record the English text of today for the named translations.
 function stamp(targets) {
 	for (const target of targets) {
 		const [locale, ...rest] = target.split('/');
@@ -172,6 +179,7 @@ function stamp(targets) {
 	return 0;
 }
 
+// Record a hash for each translation that has none, from git history.
 function seed() {
 	let seeded = 0;
 	let unknown = 0;

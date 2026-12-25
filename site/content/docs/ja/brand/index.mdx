@@ -1,61 +1,29 @@
 ---
 title: "ブランドガイドライン"
-description: "一貫したブランド適用のための Apothem のブランド命名規律、ロゴバリアント、カラーパレット、アセットガイドライン。"
+description: "Apothem の名前とタグラインの書き方、ロゴが表すもの、色とファイルの場所。"
 machineTranslated: true
-sourceHash: "76ec7b92acca34f4"
+sourceHash: "dfd5cde32ae642ef"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem は二形態のブランド規律を用います。
+## 名前
 
-| 形態 | 用途 | 例 |
+| 表記 | 使う場面 | 例 |
 |---|---|---|
-| **Apothem** | 表示形態——すべての本文、見出し、UI、ドキュメント | Apothem vX.Y.Z、Install Apothem |
-| **apothem** | 識別子形態——CLI コマンド、パッケージ名、ファイルパス | npx @ahmed-g-gad/apothem、apothem install |
+| **Apothem** | 製品名。すべての本文と見出し | Install Apothem |
+| `apothem` | コマンド、パッケージ、パス、リポジトリ | `apothem install`, `npx @ahmed-g-gad/apothem` |
 
-決して使わないこと：ApoThem（キャメルケース）、Apo-them（ハイフン付き）、APOTHEM（全大文字）、または本文中での小文字の `apothem`。`Apothem` が唯一の表示形態です。
+本文では、ApoThem、Apo-them、APOTHEM、小文字の apothem は書かないでください。
 
-## タグライン
-
-> one profile, every harness
-
-タグラインは、ワードマークのロックアップとソーシャルカードが掲げているとおりに、
-小文字で表記します。
+タグラインは常に小文字です: **one profile, every harness**。
 
 ## ロゴ
 
-Apothem マークは、上辺が平らな正六角形で、共通の中心から各辺の中点へと扇状に伸びる
-六本のアポテム、それら六つの中点を通る内接円、そして中心のソースノードで構成されます。
-上辺へのアポテムはエメラルド、残りの五本はスレートです。ジオメトリは
-[`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md) で規定されています。
-ライトとダークのバリアントは
-`assets/logo.svg` と `assets/logo-dark.svg` で利用できます。横並びのロックアップは
-`assets/logo-wordmark.svg` と `assets/logo-wordmark-dark.svg` にあります。
+マークは六角形で、中心から各辺の中点に向かって 6 本の線が伸びています。幾何学では、この線を apothem（辺心距離）と呼びます。上の辺への線はエメラルド色で、ほかの 5 本はスレート色です。これらはハーネスの数を表すものではありません。ブラウザーのファビコンは、16 px でも判別できる簡略版です。
 
-ブラウザのファビコンは、完全なマークではなく、意図的にコンパクトな
-`assets/favicon.svg` モノグラムを用います。16px では、モノグラムの方がブラウザの
-タブやピン留め面でより鮮明です。
-
-許可される用途とクリアスペース要件については[ロゴの使用](/docs/brand/logo-usage)を
-参照してください。
-
-## パレット
-
-完全な色の仕様については[パレット](/docs/brand/palette)を参照してください。
-
-## ハーネスカラー
-
-mermaid 図、ハーネスページ、アダプターのステータス指標で用いられるハーネスごとのブランド
-カラー表については[ハーネスカラー](/docs/brand/harness-colors)を参照してください。
-
-## アセットパレットの根拠
-
-Apothem マークの周縁ノードは装飾的なジオメトリです——ハーネスの数をエンコードせずに
-ハブアンドスポークのアーキテクチャを想起させるため、アダプターが追加されても
-マークは安定したままです。ハーネスパレットの色の割り当ては[ハーネスカラー](/docs/brand/harness-colors)に
-あります。アクセシビリティの姿勢と面ごとの伝播規則は、そのページに記載されています。
-
-## アセットの再ビルド
-
-マスター SVG からラスターアセットを再生成する手順については[再ビルドの手順](/docs/brand/rebuild-recipe)を
-参照してください。
+| 必要なもの | ページ |
+|---|---|
+| ロゴファイルと、その使い方の条件 | [ロゴの使い方](/docs/brand/logo-usage) |
+| ブランドカラー | [パレット](/docs/brand/palette) |
+| 図の中の各ハーネスの色 | [ハーネスの色](/docs/brand/harness-colors) |
+| SVG を変更した後の画像ファイルの再生成 | [再生成の手順](/docs/brand/rebuild-recipe) |
+| 形状、トークン、書体、余白、コントラスト | [`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md) |

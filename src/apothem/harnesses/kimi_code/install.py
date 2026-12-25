@@ -1,13 +1,11 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the kimi-code harness adapter.
 
-Materializes the apothem Kimi Code instruction surface into the
+Materializes the Apothem Kimi Code instruction surface into the
 operator-supplied project root. Kimi Code reads the project-root ``AGENTS.md``
 file as project instructions (per the vendor docs at
 https://moonshotai.github.io/kimi-code/en/customization/agents); project
 configuration lives under ``<project>/.kimi-code/``. The adapter
-writes the apothem governance surface into ``AGENTS.md`` as a
+writes the Apothem governance surface into ``AGENTS.md`` as a
 sentinel-delimited managed block so operator prose is never clobbered.
 Skills and command skills install at the native project skills directory
 ``<project>/.kimi-code/skills/``, and agents at the native project agents

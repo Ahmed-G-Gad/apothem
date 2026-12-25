@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Follow every printed marker fix, literally, on generated files.
 
 The marker warnings give numbered fixes of one kind: "Change line N: add a

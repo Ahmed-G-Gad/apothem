@@ -1,60 +1,62 @@
 ---
-title: "Penelusuran rencana"
-description: "Penelusuran ujung-ke-ujung pipeline /plan untuk tugas nyata."
+title: "Panduan rencana"
+description: "Panduan dari awal sampai akhir pipeline /plan untuk tugas nyata."
 machineTranslated: true
-sourceHash: "474f591d305c3c7e"
+sourceHash: "7abb84ab64ba2272"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Contoh ini menelusuri pipeline `/plan` penuh untuk tugas sederhana: menambahkan subperintah CLI baru ke Apothem.
+Bawa satu tugas kecil, perintah ekspor baru untuk alat Anda sendiri, melewati perintah
+`/plan`. Ketik masing-masing di harness Anda, di folder proyek. Untuk kegunaan tiap
+tahap dan opsinya, lihat [Menulis rencana](/docs/usage/authoring-plans).
 
-## Langkah 1: Tulis persyaratan dalam prosa
+## 1. Tuliskan yang Anda inginkan
 
-Buat `prose.md`:
+Simpan ini sebagai `notes.md`:
 
 ```markdown
-Add a `apothem status` subcommand that prints the current apothem
-version, installed harnesses, and the result of `apothem verify`.
-The output should be machine-parseable (JSON with --json flag) and
-human-readable by default.
+Add an `export` command that writes the current report to a file.
+It should print a readable summary by default, and JSON with --json.
 ```
 
-## Langkah 2: Sempurnakan menjadi spesifikasi
+## 2. Ubah menjadi spesifikasi
 
-```bash
-/plan-spec prose.md --suite-name apothem-status-command
+```text
+/plan-spec notes.md --suite-name export-command
 ```
 
-Ini menjalankan Forge enam-fase, mengajukan pertanyaan klarifikasi, dan menghasilkan `.apothem/plans/apothem-status-command/_spec/spec.md`.
+Perintah ini mengajukan pertanyaan kepada Anda, membandingkan dua atau tiga pendekatan, dan menampilkan draf.
+Setelah Anda menerimanya, spesifikasi berada di
+`.apothem/plans/<YYYY-MM-DD>-export-command/_spec/spec.md`, dengan tanggal UTC hari ini.
 
-## Langkah 3: Hasilkan rencana
+## 3. Buat dan tinjau rencana
 
-```bash
+```text
 /plan-generate
-```
-
-Menghasilkan PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md, dan berkas PHASE.md per-fase di bawah `.apothem/plans/apothem-status-command/phases/`.
-
-## Langkah 4: Tinjau rencana
-
-```bash
 /plan-review
+/plan-verify --mode readiness
 ```
 
-Audit forensik dengan skor kesetiaan-prosa, konsistensi, dan kualitas. Perbaiki temuan FAIL apa pun sebelum melanjutkan.
+`/plan-generate` menulis `MASTER-PLAN.md`, `PROGRESS.md`, dan satu folder tugas
+per fase di folder rencana yang sama. Perbaiki setiap FAIL yang dilaporkan tinjauan.
+`/plan-verify` seharusnya menjawab `READY`: `/plan-execute` menolak membangun pada
+`DIVERGES` atau `BLOCKED`, dan bertanya dulu jika tidak ada jawaban terkini. Jika
+tugas mengubah arsitektur, jalankan `/plan-design` sebelum `/plan-verify`.
 
-## Langkah 5: Eksekusi fase
+## 4. Bangun
 
-```bash
-/plan-execute    # executes the first phase, then pauses
-/plan-execute    # executes the next phase, then pauses
-...
+```text
+/plan-execute
 ```
 
-## Langkah 6: Periksa kemajuan
+Perintah ini membangun satu fase, memeriksanya terhadap spesifikasi, lalu berhenti. Jalankan lagi untuk
+fase berikutnya. `/plan-status` menunjukkan posisi Anda dan langkah selanjutnya.
 
-```bash
-/plan-status
+## 5. Selesaikan
+
+```text
+/plan-verify --mode conformance
+/plan-doc
 ```
 
-Melaporkan fase saat ini, keluaran terverifikasi, dan tindakan berikutnya.
+Perintah pertama memeriksa bahwa semua yang dibangun sesuai dengan spesifikasi dan menjawab `CONFORMS`
+jika sesuai. Perintah kedua memperbarui dokumentasi proyek.

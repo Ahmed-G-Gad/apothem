@@ -1,43 +1,37 @@
 ---
-title: "Apothem と素の Hermes 設定の比較"
-description: "Hermes の設定を手作業で保守する方法と、Apothem の共有プロファイルを通じて管理する方法の比較。"
+title: "素の Hermes 設定と Apothem の比較"
+description: "Hermes の config.yaml とスキルフォルダーに手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "c84a80aba06cd6d1"
+sourceHash: "c8b1fba2318b1968"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Hermes は `~/.hermes/config.yaml` を読み取ります。
-Apothem はネイティブの YAML 設定を書き込み（プロファイルの MCP インベントリを `mcp_servers` へ投影します）、共有のコマンドコホートとスキルコホートを `~/.hermes/.apothem/support/skills/` 配下にインストールし、Hermes がそれらを読み込むように、そのディレクトリを `skills.external_dirs` に列挙します。
-Hermes 自身の `skills.config` はスキルごとの設定を保持するため、Apothem はそれを作成しません。
+Hermes は、ツール固有のフォルダーにある `config.yaml` を読み込みます。そのフォルダーは `~/.hermes/`、Windows では `%LOCALAPPDATA%\hermes\`、または `HERMES_HOME` が指定するフォルダーです。このページでは `~/.hermes/` と表記します（[configuration](https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/configuration.md)）。Apothem の対応はプレビュー段階です。
 
-## ステータス
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| スキルとコマンド | `~/.hermes/skills/` 内のフォルダー | `~/.hermes/.apothem/support/skills/` に配置し、インストール時に `skills.external_dirs` に追加 |
+| すべてのセッションへの指示 | `SOUL.md`、または `skills.auto_load` に自分で並べたスキル | `apothem-disciplines` スキル。インストール時に `skills.auto_load` に追加します。`SOUL.md` は変更しません |
+| MCP サーバー | `config.yaml` の `mcp_servers` | プロファイルからそこに書き込みます |
+| ルール、サブエージェント、フック | Hermes で設定 | `~/.hermes/.apothem/support/` 内の参照ファイル。どれも登録しません |
 
-**プレビュー。** Hermes アダプターは、現在ドキュメント化されている設定ファイルとスキル探索の面を対象とします。
-スキル以外のコホートは、Apothem のサポート素材のままです。
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 
-## 労力の比較
+## そのまま残るもの
 
-| タスク | 素の手作業設定 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| 再利用可能なスキルを作成する | 設定とスキルディレクトリを手作業で編集 | 共有コーパスに一度だけ書く |
-| コホートを他のハーネスと揃えておく | ツールごとに手動 | `apothem update` で自動 |
-| 設定をインストール／削除する | 手動 | `apothem install` / `apothem uninstall` |
-| 設定が正しいことを検証する | 手動での確認 | `apothem verify --harness hermes` |
+- `skills.config` を含む、`config.yaml` のほかのすべてのキー。
+- `SOUL.md` と、`skills.auto_load` にあるあなたのエントリー。
+- Apothem のスキルと同じ名前のあなたのスキル: Hermes の順序では `skills.external_dirs` が最後のため、あなたのスキルが Apothem のコピーを隠し、Hermes はそのコピーを shadowed（隠されている）とログに記録します。プロジェクト内や `skills.create_dir` 内のスキルでも同じです。
+- 自分のファイルは `~/.hermes/apothem/rules/` に置かないでください。インストールと更新のたびに、Apothem が置いていないものはバックアップしてから削除します。
 
-## Apothem が管理するもの
+## 乗り換え
 
-Hermes アダプターは `config.yaml` を書き込み、Apothem のスラッシュコマンドをスキルとしてラップし、Apothem のスキルをサポートディレクトリへコピーし、ルール、テンプレート、エージェント、フックの素材を Apothem のサポートサブツリー配下に保持します。
-また、`~/.hermes/.apothem/support/skills` を `config.yaml` の `skills.external_dirs` に追加し、Hermes がそれらのスキルを読み込むようにします。
-このリストは Hermes が文書化している優先順位の最後に位置するため、あなたのプロジェクト内または `~/.hermes/skills/` にある同じ名前のスキルが、Apothem のコピーより優先される可能性が高いです。確認した Hermes のドキュメントには、衝突時の規則は記載されていません。
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
 
-## 移行パス
+```bash
+apothem install --harness hermes
+apothem verify --harness hermes
+```
 
-1. まだ作成していない場合は、`apothem profile init` を実行して共有プロファイルを作成します。
-2. 再利用可能な Hermes のスキルやコマンドプロンプトを共有コーパスへ移します。
-3. `apothem install --harness hermes` を実行して、サポートスキルディレクトリを `skills.external_dirs` に列挙するネイティブ設定をレンダリングし、スキルをインストールします。`apothem update` は、あなたが `config.yaml` に追加したキーを保持します。
-4. `apothem verify --harness hermes` を実行して、設定が配置されたことを確認します。
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness hermes` を実行してください。
 
-## 次に読む
-
-- [Hermes アダプターリファレンス](/docs/harnesses/hermes)
-- [比較の概要](/docs/comparison)
+すべてのファイル、制限、既知の問題は [Hermes のページ](/docs/harnesses/hermes)にあります。

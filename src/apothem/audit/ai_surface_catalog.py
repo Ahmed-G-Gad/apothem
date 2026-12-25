@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Why this catalog exists — the surfaces, sections, and verdicts, as data.
 
 The AI-surface scanner answers three questions that each need a shared
@@ -51,7 +49,7 @@ CANDIDATE_SURFACES: Final[tuple[SurfaceDescriptor, ...]] = (
     SurfaceDescriptor(SURFACE_CLAUDE_NESTED, "Claude (mirror layout)", False),
     SurfaceDescriptor(SURFACE_COPILOT, "GitHub Copilot", True),
     SurfaceDescriptor(SURFACE_AGENTS_DOC, "Multi-agent platforms", False),
-    SurfaceDescriptor(SURFACE_CURSOR, "Cursor", False),
+    SurfaceDescriptor(SURFACE_CURSOR, "Legacy rules file", False),
     SurfaceDescriptor(SURFACE_WINDSURF, "Windsurf", False),
 )
 
@@ -122,22 +120,15 @@ CANONICAL_SECTIONS: Final[tuple[CanonicalSection, ...]] = (
         is_shared=False,
     ),
     CanonicalSection(
-        slug="file-headers",
-        display="File Headers",
+        slug="licensing",
+        display="Licensing",
         heading_keywords=(
-            "file headers",
-            "file header",
-            "authorship header",
-            "authorship banner",
-            "header banner",
-            "banner",
+            "licensing",
+            "license",
         ),
         body_signatures=(
-            "Copyright (c)",
-            "All rights reserved",
-            "inject-header",
-            "authorship-header",
-            "five canonical lines",
+            "LICENSE",
+            "REUSE.toml",
         ),
         is_shared=True,
     ),
@@ -148,9 +139,14 @@ CANONICAL_SECTIONS: Final[tuple[CanonicalSection, ...]] = (
             "plans discipline",
             "plans-discipline",
             "planning artifacts",
+            ".apothem/plans/",
             ".plans/",
         ),
         body_signatures=(
+            "<project-root>/.apothem/plans/",
+            "project-root/.apothem/plans",
+            "~/.claude/.apothem/plans/",
+            ".apothem/plans/ at the project root",
             "<project-root>/.plans/",
             "project-root/.plans",
             "~/.claude/.plans/",
@@ -169,7 +165,6 @@ CANONICAL_SECTIONS: Final[tuple[CanonicalSection, ...]] = (
             "ambiguity",
             "clarification",
             "interactive question",
-            "structured inquiry",
             "todo(clarify)",
         ),
         body_signatures=(
@@ -239,6 +234,7 @@ CANONICAL_SECTIONS: Final[tuple[CanonicalSection, ...]] = (
         body_signatures=(
             "header present",
             "naming compliant",
+            "no .apothem/plans/ writes",
             "no .plans/ writes",
             "validators green",
             "no contradictions",
@@ -259,7 +255,6 @@ CANONICAL_SECTIONS: Final[tuple[CanonicalSection, ...]] = (
         ),
         body_signatures=(
             "site/content/docs/reference/plans-discipline",
-            "site/content/docs/reference/authorship-header",
             "site/content/docs/reference/ai-conventions",
             "CONTRIBUTING.md",
         ),

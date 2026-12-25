@@ -1,44 +1,66 @@
 ---
 title: "编写计划"
-description: "用 /plan 流水线编写计划套件。"
+description: "用 /plan 系列命令，一步步把想法变成完成的工作。"
 machineTranslated: true
-sourceHash: "b426b7f278207ec2"
+sourceHash: "b6746ad7bc9dc160"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`/plan` 流水线将原始的散文需求转化为可执行、已审查、经质量门把关的实现计划。
+`/plan` 系列命令把一个想法变成规格说明、分阶段的计划，以及对照规格说明检查过的成果。每个命令的作用、选项和文件，见[流水线命令](/docs/pipeline)。
 
-## 核心阶段
+## 快速计划
 
-该流水线作为八个一等的 `/plan-<stage>` 命令交付。日常流程运行其中五个：
+小任务写一份简短的计划即可：
 
-1. `/plan-spec` —— 将散文精炼为规格级的 `_spec/spec.md`
-2. `/plan-generate` —— 生成完整的计划套件骨架
-3. `/plan-review` —— 对已生成计划进行取证审计
-4. `/plan-execute` —— 一次执行一个阶段
-5. `/plan-status` —— 随时检视进度
-
-另外三个阶段补全这一套件：`/plan-design` 为承载架构的套件发出架构设计制品，`/plan-audit` 运行一个闭环的 spec → generate → review 修复封装，`/plan-amend` 在不丢失已解决决策的前提下修订既有套件。
-
-## 快速计划（单文件）
-
-```bash
-# Writes <project-root>/.apothem/plans/YYYY-MM-DD--my-feature.md (gitignored)
+```text
 /plan-spec --quick my-feature
 ```
 
-## 完整计划套件
+它会写入 `.apothem/plans/<YYYY-MM-DD>-my-feature/plan.md`。如果任务变大了，在该文件夹上运行 `/plan-spec`，把它扩展成完整计划。
 
-```bash
-# Step 1 — write your requirements to prose.md, then:
-/plan-spec prose.md --suite-name my-project-plan
+## 完整计划
+
+从你手头已有的东西开始：一句话、笔记、任务简报或原型图。然后运行：
+
+```text
+/plan-spec notes.md --suite-name my-project
 /plan-generate
 /plan-review
+/plan-verify --mode readiness
 /plan-execute
+/plan-verify --mode conformance
+/plan-doc
+/plan-verify --mode closing
 ```
 
-## 计划生命周期
+1. **Spec**：你回答问题、选择方案并批准草稿。
+2. **Generate** 编写各个阶段。由你批准。
+3. **Review** 列出问题。每一项如何修复由你决定。
+4. 动手构建之前，**Readiness** 的结论必须是 `READY`。
+5. **Execute** 构建一个阶段，对照规格说明检查，然后停下。再次运行即可进入下一阶段。
+6. **Conformance** 覆盖每个已构建的阶段。结论必须是 `CONFORMS`。
+7. **Doc** 更新项目文档。
+8. **Closing** 把所有内容合在一起检查。结论为 `CONFORMS` 时，计划才算完成。
 
-计划经历以下转换：`draft` -> `in-progress` -> `converged`（提升为 ADR）或 `abandoned`。
+如果计划改变了架构，在评审之后运行 [`/plan-design`](/docs/pipeline/plan-design)。它也可以在编写规格说明之前根据笔记起草设计。
 
-完整生命周期规范参见 [计划纪律](/docs/reference/plans-discipline)。
+每一步都基于文件工作，因此你可以在全新的会话中开始任何一步。[`/plan-status`](/docs/pipeline/plan-status) 显示当前进度。
+
+## 让一条命令依次执行各步骤
+
+`/plan <mission>` 替你执行各步骤，每一步之后停下，直到需要你亲自运行 `/plan-execute` 为止。加上 `--autonomous` 后，它只在以下情况停下：有问题要问、需要你批准规格说明草稿、遇到无法撤销的步骤，以及开始构建之前。它的选项，以及哪些工具把 `/plan` 这个名称留作自用，见 [/plan](/docs/pipeline/plan)。
+
+## 情况发生变化时
+
+- **计划必须修改**：运行 [`/plan-amend`](/docs/pipeline/plan-amend)，然后重新执行 `/plan-review` 和就绪检查。之前的结论不再有效。
+- **你或其他人有意见**：在任何环节，附上文字或文件运行 `/plan-amend feedback`。
+- **检查发现问题**：修复后重新运行同一项检查。重复收尾检查之前，只有当修复改变了文档所描述的内容时，才运行 `/plan-doc`。
+- **构建结果已经严重偏离规格说明**：带着学到的东西回到任务简报，而不是打补丁。
+- **希望直接修复发现项，不逐一批准**：在构建之前使用 [`/plan-audit`](/docs/pipeline/plan-audit)。
+
+## 计划存放在哪里
+
+每个计划是项目中的一个文件夹 `.apothem/plans/<YYYY-MM-DD>-<name>/`。你可以提交它，因此把私密笔记放在 `private/` 文件夹中，git 会忽略该文件夹（[哪些会提交](/docs/reference/plans-discipline#the-apothem-workspace)）。计划始终留在项目内；`workspace.scope` 和 `workspace.directory_name` 只移动共享的记忆、上下文和学习文件。
+
+计划的状态从 `draft` 到 `in-progress`，再到 `converged`（把其中的决策保留为架构决策记录）或 `abandoned`。完整规则见[计划规范](/docs/reference/plans-discipline)。
+
+如果是一项不分阶段的长任务，使用 [`/goal`](/docs/pipeline/goal)。

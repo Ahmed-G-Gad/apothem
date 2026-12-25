@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Plain-script invocation regression for the conformity-gate hook.
 
 Harness deployments invoke the gate by absolute file path
@@ -28,7 +26,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 _GATE_SCRIPT = _REPO_ROOT / "src" / "apothem" / "conformity" / "gate.py"
 
 # Content that trips matchers which import the apothem package
-# (file_header_grep: missing SPDX header) alongside a stdlib-only matcher
+# (orphan_output_grep: a path outside every ratified output prefix) alongside a stdlib-only matcher
 # (bare_except_grep: the bare ``except:`` clause).
 _TRIPWIRE_CONTENT = "try:\n    pass\nexcept:\n    pass\n"
 
@@ -75,9 +73,9 @@ def test_plain_script_hook_matches_package_invocation_findings(
     """An apothem-importing matcher reports findings, same as package mode."""
     report = _run_gate_as_plain_script(tmp_path)
     finding_greps = {i["grep"] for i in report["invocations"] if i.get("findings")}
-    # file_header_grep imports the apothem package; bare_except_grep is
+    # orphan_output_grep imports the apothem package; bare_except_grep is
     # stdlib-only. Both must fire on the tripwire content.
-    assert "file_header_grep" in finding_greps
+    assert "orphan_output_grep" in finding_greps
     assert "bare_except_grep" in finding_greps
     assert report["passed"] is False
 

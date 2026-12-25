@@ -2,50 +2,36 @@
 title: "हार्नेस सेटअप"
 description: "प्लेटफ़ॉर्म के लिए हार्नेस अडैप्टर जोड़ें और कॉन्फ़िगर करें।"
 machineTranslated: true
-sourceHash: "1f7d9a2a473395a7"
+sourceHash: "2252831bb46f97d3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## हार्नेस अडैप्टर इंस्टॉल करें
-
-```bash
-apothem install --harness <name>
-```
-
-उपलब्ध नामों के लिए [समर्थित हार्नेस सूची](/docs/harnesses) देखें।
-प्रोजेक्ट-स्कोप अडैप्टर के लिए प्रोजेक्ट पथ आवश्यक है:
-
-```bash
-apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
-apothem install --harness github-copilot --project /path/to/project
-apothem install --harness windsurf --project /path/to/project
-```
-
-## एकाधिक हार्नेस इंस्टॉल करें
-
-जब आप हर समर्थित अडैप्टर चाहते हों तो रजिस्ट्री-व्यापी सेलेक्टर का उपयोग करें। चूँकि
-पंजीकृत समुच्चय में प्रोजेक्ट-स्कोप अडैप्टर शामिल होते हैं, प्रोजेक्ट रूट पास करें।
+[हार्नेस सूची](/docs/harnesses) से उसका नाम लेकर हार्नेस इंस्टॉल करें। कुछ
+हार्नेस हर प्रोजेक्ट में अलग सेट अप होते हैं और उन्हें `--project` चाहिए:
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## हार्नेस सेटअप सत्यापित करें
+`apothem harnesses show <name>` किसी हार्नेस का scope (उपयोगकर्ता या प्रोजेक्ट),
+वह इंस्टॉल है या नहीं, और वह पाथ जिसे वह लिखता है, छापता है।
+[हार्नेस जोड़ें](/docs/how-to/adding-a-harness) विधि पूर्वावलोकन और आपकी मशीन पर न मिलने वाले
+टूल के बारे में बताती है।
 
-```bash
-apothem verify --harness <name>
-apothem verify --harness all --project /path/to/project
-```
-
-हर पंजीकृत अडैप्टर को एक ही बार में जाँचने के लिए `apothem doctor` चलाएँ। यह प्रति-हार्नेस इंस्टॉल-स्थिति की तालिका प्रिंट करता है और केवल तभी शून्येतर एग्ज़िट कोड के साथ बाहर निकलता है जब कोई जाँच विफल हो, जैसे कोई इंस्टॉल किया हुआ हार्नेस जो सत्यापित न हो, कोई हुक कमांड जो शुरू न हो सके, या मौजूद प्रोफ़ाइल जो मान्य न हो। जो हार्नेस इंस्टॉल नहीं है वह सूची में दिखता है, पर `doctor` को विफल नहीं करता।
-
-## इंस्टॉल किए गए हार्नेस देखें
+## जाँचें कि क्या इंस्टॉल है
 
 ```bash
 apothem harnesses list
+apothem verify --harness claude-code
+apothem verify --harness all --project /path/to/project
+apothem doctor
 ```
 
-प्रति-अडैप्टर विवरण (नाम, इंस्टॉल अवस्था और आउटपुट पथ) के लिए `apothem harnesses show <name>` पास करें।
+- `harnesses list` हर हार्नेस दिखाता है और यह भी कि वह इंस्टॉल है या नहीं।
+- `verify` एक हार्नेस, या `all`, को जाँचता है। `all` के साथ, जो हार्नेस इंस्टॉल
+  नहीं है वह विफलता गिना जाता है, जब तक प्रोफ़ाइल के `exclude_harnesses` में
+  न हो।
+- `doctor` जाँचता है कि क्या इंस्टॉल है: प्रोफ़ाइल, हर हार्नेस, और उसके हुक
+  कमांड। वह गैर-शून्य कोड के साथ तभी बाहर निकलता है जब इनमें से कोई विफल हो, और
+  प्रोजेक्ट scope वाले हार्नेस सिर्फ़ `--project` के साथ जाँचता है।

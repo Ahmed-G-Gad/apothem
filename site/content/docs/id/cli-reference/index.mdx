@@ -2,84 +2,70 @@
 title: "Referensi CLI"
 description: "Referensi CLI Apothem — sinopsis, opsi, dan kode keluar per perintah untuk antarmuka baris perintah apothem."
 machineTranslated: true
-sourceHash: "aa091d12392e27c9"
+sourceHash: "157cca013b0bc3e5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Antarmuka baris perintah `apothem` mengelola konfigurasi adapter harness dari
-profil bersama. Setiap halaman di bawah mendokumentasikan satu subperintah:
-sinopsisnya, opsinya, perilakunya, dan kode keluarnya.
-
-Masing-masing dari `install`, `update`, dan `uninstall` juga menerima alias
-bentuk-kontinu (`installing`, `updating`, `uninstalling`) yang identik dalam
-flag dan perilaku dengan perintah dasarnya. Memperbarui dan mencopot pemasangan
-melalui kanal pemasangan — plugin Claude Code, `npx`, dan skrip pemasang
-sekali-jalan — didokumentasikan dalam panduan pemasangan
-[Memperbarui](/docs/install/updating) dan
-[Mencopot pemasangan](/docs/install/uninstalling), bukan oleh alias itu sendiri.
+Perintah `apothem` memasang, memperbarui, memeriksa, dan membuang konfigurasi
+harness yang dibuat dari profil Anda. Mulailah dengan
+[quickstart](/docs/cli-reference/quickstart). Untuk meningkatkan versi atau membuang Apothem sendiri,
+lihat [Memperbarui](/docs/install/updating) dan
+[Mencopot](/docs/install/uninstalling).
 
 ## Perintah
 
 | Perintah | Deskripsi |
 |---------|-------------|
-| [quickstart](/docs/cli-reference/quickstart) | Eksekusi pertama terpandu: memastikan ada profil, mempratinjau penulisan, lalu memasang. |
-| [install](/docs/cli-reference/install) | Memasang konfigurasi adapter harness dari profil bersama (alias: `installing`). |
-| [update](/docs/cli-reference/update) | Memasang ulang konfigurasi adapter harness dari profil bersama saat ini (alias: `updating`). |
-| [uninstall](/docs/cli-reference/uninstall) | Menghapus konfigurasi adapter harness (alias: `uninstalling`). |
-| [rollback](/docs/cli-reference/rollback) | Memulihkan harness ke keadaan sebelum pemasangannya yang tercatat. |
-| [backups](/docs/cli-reference/backups) | Memangkas cadangan pemasangan dan riwayat ledger yang disimpan Apothem (`backups prune`). |
-| [verify](/docs/cli-reference/verify) | Memverifikasi pemasangan adapter harness. |
-| [status](/docs/cli-reference/status) | Melaporkan status pemasangan, verifikasi, dan penyimpangan untuk setiap harness yang terdaftar. |
-| [diff](/docs/cli-reference/diff) | Mempratinjau perubahan konfigurasi yang tertunda untuk satu harness. |
-| [harnesses](/docs/cli-reference/harnesses) | Mendaftar dan memeriksa adapter harness yang terdaftar. |
-| [profile](/docs/cli-reference/profile) | Mengelola profil bersama Apothem. |
-| [migrate-workspace](/docs/cli-reference/migrate-workspace) | Memigrasikan workspace per-harness warisan ke tata letak `.apothem` bersama. |
-| [doctor](/docs/cli-reference/doctor) | Menjalankan diagnostik sistem untuk pemasangan Apothem. |
-| [completion](/docs/cli-reference/completion) | Memancarkan skrip pelengkapan shell yang dapat di-source (bash, zsh, fish, powershell). |
+| [quickstart](/docs/cli-reference/quickstart) | Penyiapan pertama terpandu: buat profil, pratinjau, pasang. |
+| [install](/docs/cli-reference/install) | Memasang konfigurasi harness (alias: `installing`). |
+| [update](/docs/cli-reference/update) | Menulisnya lagi dari profil Anda saat ini (alias: `updating`). |
+| [uninstall](/docs/cli-reference/uninstall) | Mencopotnya (alias: `uninstalling`). |
+| [rollback](/docs/cli-reference/rollback) | Mengembalikan harness ke keadaan sebelum suatu instalasi. |
+| [backups](/docs/cli-reference/backups) | Menghapus cadangan dan catatan instalasi lama (`backups prune`). |
+| [verify](/docs/cli-reference/verify) | Memeriksa bahwa instalasi ada dan valid. |
+| [status](/docs/cli-reference/status) | Menampilkan keadaan instalasi, verifikasi, dan penyimpangan (drift) setiap harness. |
+| [diff](/docs/cli-reference/diff) | Mempratinjau apa yang akan diubah instalasi untuk satu harness. |
+| [harnesses](/docs/cli-reference/harnesses) | Mencantumkan harness yang didukung dan menemukan alatnya. |
+| [profile](/docs/cli-reference/profile) | Membuat, menampilkan, dan mengubah profil Anda. |
+| [routing](/docs/cli-reference/routing) | Memeriksa pengaturan perutean model terhadap sesi nyata (`routing evaluate`). |
+| [learning](/docs/cli-reference/learning) | Meninjau apa yang ditangkap loop pembelajaran opsional (`learning review`). |
+| [migrate-workspace](/docs/cli-reference/migrate-workspace) | Memindahkan ruang kerja per harness yang lama ke folder `.apothem` bersama. |
+| [doctor](/docs/cli-reference/doctor) | Memeriksa seluruh penyiapan. |
+| [completion](/docs/cli-reference/completion) | Mencetak skrip pelengkapan shell (bash, zsh, fish, PowerShell). |
 
 ## Kontrak keluaran JSON
 
-Setiap perintah kecuali `completion` (yang memancarkan skrip shell) menerima
-`--json` (singkatan untuk `--format json`) lalu menulis tepat satu dokumen JSON
-ke stdout. Setiap dokumen diawali dengan kunci
-tingkat atas `schema_version`, sebuah bilangan bulat yang saat ini bernilai `1`:
+Setiap perintah kecuali `completion` menerima `--json` (singkatan untuk `--format json`)
+dan kemudian menulis tepat satu dokumen JSON ke stdout:
 
 ```json
 {"schema_version": 1, "status": "success", "command": "verify", "...": "..."}
 ```
 
-- **Stabilitas.** Dalam satu `schema_version`, perubahan bersifat aditif: kunci
-  baru dapat muncul, tetapi tidak ada kunci yang diganti namanya atau dihapus
-  dan tidak ada nilai yang berubah tipe. Perubahan lain apa pun menaikkan
-  `schema_version`.
-- **Artefak berversi.** `profile show --json` memancarkan profil itu sendiri,
-  sehingga `schema_version`-nya adalah versi skema profil (juga `1` saat ini).
-- **Satu pengecualian.** `harnesses list --json` memancarkan larik JSON (satu
-  objek per harness), seperti yang selalu dilakukannya, sehingga ia tidak
-  memiliki kunci tingkat atas untuk membawa versi. Membungkusnya dalam sebuah
-  objek akan merusak parser yang ada; sampai sebuah kenaikan versi melakukannya,
-  perlakukan bentuknya sebagai `schema_version` `1`.
-- **Galat.** Kegagalan yang diharapkan menggunakan bentuk dokumen yang sama
-  dengan `"status": "error"` dan objek `error` yang membawa `code`, `field`,
-  `reason`, dan `fix`.
+- **`schema_version`** saat ini `1`. Selama tetap sama, kunci dapat ditambahkan,
+  tetapi tidak ada yang diganti nama atau dibuang, dan tidak ada nilai yang berubah tipe.
+- **`profile show --json`** mencetak profil itu sendiri, jadi `schema_version`-nya adalah
+  milik profil (juga `1` saat ini).
+- **`harnesses list --json` dan `harnesses detect --json`** mencetak array dengan
+  satu objek per harness, sehingga tidak memiliki kunci `schema_version`. Perlakukan bentuknya
+  sebagai versi `1`.
+- **Kesalahan yang dapat diperkirakan** memiliki `"status": "error"` dan objek `error` dengan `code`,
+  `field`, `reason`, dan `fix`.
 
 ## Kode keluar
 
-Setiap perintah menggunakan kumpulan kecil kode keluar yang sama; setiap
-halaman mencantumkan kode yang dapat dikembalikannya.
+Setiap halaman mencantumkan kode yang dapat dikembalikan perintahnya.
 
 | Kode | Arti |
 |---|---|
 | 0 | Berhasil |
-| 1 | Kegagalan yang diharapkan: galat validasi, profil, harness, proyek, atau adapter |
-| 2 | Hasil parsial: perintah hanya menyelesaikan sebagian pekerjaannya, misalnya proses yang menulis, menghapus, atau memulihkan berkas sebelum terjadi kegagalan, proses `status` atau `harnesses list` yang salah satu adapternya gagal melapor, atau uninstal yang meninggalkan sebagian berkas Apothem di tempatnya (hanya perintah yang halamannya mencantumkannya) |
-| 64 | Galat penggunaan: opsi atau perintah yang tidak dikenal, opsi wajib yang tidak ada, atau nilai opsi yang tidak valid |
+| 1 | Kegagalan yang dapat diperkirakan: kesalahan validasi, profil, harness, proyek, atau adapter |
+| 2 | Hasil parsial: perintah hanya menyelesaikan sebagian pekerjaannya |
+| 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, opsi wajib hilang, atau nilai opsi tidak valid |
+| 70 | Kesalahan yang tidak diperkirakan Apothem: ia mencetak traceback Python |
 
-Galat penggunaan tidak pernah menyentuh sistem berkas. Di bawah `--json` (atau
-`--format json`) galat ini mencetak satu dokumen galat dengan
-`"code": "cli.usage"` alih-alih teks penggunaan biasa, sehingga otomatisasi
-dapat membedakan flag yang salah ketik dari penulisan parsial.
+Kesalahan penggunaan tidak pernah mengubah berkas. Dengan `--json`, ia mencetak satu dokumen kesalahan
+dengan kode `cli.usage`, sehingga skrip dapat membedakan flag yang salah ketik dari penulisan
+parsial.
 
-Untuk perintah slash dan ikhtisar CLI tingkat lebih tinggi, lihat halaman
-referensi [Ikhtisar CLI](/docs/reference/cli) dan
-[Perintah slash](/docs/reference/commands).
+Untuk satu tabel berisi semua flag, lihat [ikhtisar CLI](/docs/reference/cli). Untuk
+perintah slash, lihat [Perintah slash](/docs/reference/commands).

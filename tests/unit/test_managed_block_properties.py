@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Properties of the managed-block merge and removal over generated documents.
 
 Each document is built from fragments an operator writes (prose, lists with

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for propagation-manifest schema validation.
 
 _parse_manifest_text is the schema gate every propagation manifest passes

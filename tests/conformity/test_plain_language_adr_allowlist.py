@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the plain-language matcher's decision-record allowlist.
 
 A page under ``site/content/docs/adr/`` is in scope for the matcher, with a
@@ -52,7 +50,7 @@ def test_adr_page_allows_instruction_file_names(tmp_path: Path, line: str) -> No
     ("line", "token"),
     [
         ("The decision was ratified in review.", "ratified"),
-        ("The cursor adapter writes one file.", "cursor"),
+        ("The grok-build adapter writes one file.", "grok-build"),
         ("Each agent reads the file.", "agent"),
         ("This landed in phase 3.", "phase 3"),
     ],

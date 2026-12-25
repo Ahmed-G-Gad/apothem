@@ -1,12 +1,10 @@
 ---
 name: Apothem Agent Instructions
-updated: 2026-11-28
+updated: 2026-12-23
 description: Canonical project-scoped instructions for AI coding agents working in the Apothem source repository; the surface CLAUDE.md and .github/copilot-instructions.md mirror.
 scope: project
 portability: project-local
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # Apothem — Agent Project Instructions
 
@@ -20,7 +18,7 @@ repository. `AGENTS.md` is the canonical surface; `CLAUDE.md` and
 the same operating disciplines for Claude Code, and
 `.github/copilot-instructions.md` mirrors them for GitHub Copilot. Shared
 claims across these files must stay semantically equivalent: plans locality,
-authorship headers, ambiguity handling, naming, release freshness, human-only
+licensing, ambiguity handling, naming, release freshness, human-only
 authorship, agent-guidance surface locality, session closure, public-surface
 plain-language, operating loop, and synthesis posture.
 
@@ -31,19 +29,8 @@ caches, or previous usernames.
 
 Shared claims that every active AI-assistant surface preserves:
 
-- Plans live at `<project-root>/.apothem/plans/` — the sole canonical home. A
-  legacy `<project-root>/.plans/` tree is no longer canonical; operators
-  upgrade an existing one via `apothem migrate-workspace`. The directory is
-  gitignored by the canonical `.gitignore` snippet; plans are never committed
-  to git history. Plan state transitions are `draft -> in-progress ->
-  converged` (promote to ADR, filed under `site/content/docs/adr/`) or
-  `abandoned`.
-- Every applicable new file begins with the canonical
-  `SPDX-License-Identifier: MIT` header line, in the comment family matching
-  the filetype. The byte-exact fixture is
-  `src/apothem/schemas/authorship-header.txt`; use `scripts/inject-header.*`.
-- Ambiguity is surfaced through structured inquiry or `TODO(clarify)` and is
-  never silently invented.
+- Plans, licensing and ambiguity: see *Plans Discipline*, *Licensing* and
+  *Ambiguity Handling* below.
 - Release tags follow `vMAJOR.MINOR.PATCH` SemVer.
 - Directive prose follows the RFC 2119 hierarchy: MUST, MUST NOT, SHOULD,
   SHOULD NOT, MAY.
@@ -78,26 +65,28 @@ Shared claims that every active AI-assistant surface preserves:
 Two shared claims every active AI-assistant surface preserves:
 
 - **Operating loop.** The planning pipeline (`/plan`) flows into the hardening
-  pipeline (`/fortress`), which closes at the release gate — plan → harden →
-  ship. The planning suite's executed work (the phases `/plan-execute` lands)
-  is the surface `/fortress` hardens to a release-gated state.
+  pipeline (`/elevate --scope security`), which closes at the release gate —
+  plan → harden → ship. The planning suite's executed work (the phases
+  `/plan-execute` lands) is the surface `/elevate --scope security` hardens to
+  a release-gated state.
 - **Synthesis posture.** A non-trivial mission SHOULD be accomplished through
   genuinely-independent critique-synthesis multi-agent work that keeps the main
   conversation lean — raw agent output is released after a single-pass
   synthesis — grounded in current authoritative sources, with beyond-mission
   remediation disclosed per the disclosure-ledger discipline. The capability is
-  specified at `src/apothem/rules/multi-agent-workflow.md` and reachable via
-  `/workflow`; it is opt-in and default-off under the agnostic posture, so a
-  clean install never auto-invokes it.
+  specified at `src/apothem/rules/agent-orchestration.md` §5, with its patterns
+  at `src/apothem/rules/agent-orchestration-patterns.md` §7, and starts on the
+  user's explicit request; it is opt-in and default-off under the agnostic
+  posture, so a clean install never auto-invokes it.
 
 ## Project Purpose
 
 Apothem is a host-agnostic AI-harness configuration manager. It reads a
 shared profile (`~/.config/apothem/profile.yaml`) and materializes
-harness-native config files for the seventeen registered adapters —
-Antigravity, Claude Code, CodeBuddy, Codex, Cursor, Gemini CLI, GitHub
-Copilot, Hermes, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code, Trae,
-Windsurf, Zed, and GLM (Z.ai). One profile carries the synced unit — rules, skills,
+harness-native config files for the twenty registered adapters —
+Antigravity, Claude Code, Cline, CodeBuddy, Codex, DeepSeek Harness, Gemini CLI,
+GitHub Copilot, Grok Build, Hermes, Kimi Code, Kiro, Muse Code, Open-Claw,
+OpenCode, Qwen Code, Trae, Windsurf, Zed, and GLM (Z.ai). One profile carries the synced unit — rules, skills,
 subagents, slash-commands, hooks, output-styles, statuslines, templates,
 conformity validators, schemas, per-harness instruction templates, and the
 Claude Code settings template — converted to each harness's native surface,
@@ -120,8 +109,8 @@ flowchart TD
     Gate{{"Conformity gate<br/>pre-emission validators"}}
     Engine["Engine — python -m apothem<br/>also: Claude Code plugin · npx @ahmed-g-gad/apothem · one-shot installers"]
     Registry["Harness registry<br/>authoritative at runtime"]
-    Adapters["17 per-harness adapters<br/>install · uninstall · update · verify<br/>+ materializer on single-file-config harnesses"]
-    Native["Each harness's native config surface<br/>Claude Code settings.json · Cursor .mdc · Gemini GEMINI.md · Copilot instructions.md · …"]
+    Adapters["20 per-harness adapters<br/>install · uninstall · update · verify<br/>+ materializer on single-file-config harnesses"]
+    Native["Each harness's native config surface<br/>Claude Code settings.json · Grok Build .mdc · Gemini GEMINI.md · Copilot instructions.md · …"]
 
     Profile --> Gate --> Engine --> Registry --> Adapters --> Native
 ```
@@ -198,6 +187,17 @@ pre-commit run --all-files
 
 Planning artifacts are written to <project-root>/.apothem/plans/ — the sole canonical plans home. A legacy <project-root>/.plans/ tree is no longer canonical; operators upgrade an existing one via `apothem migrate-workspace`. They are never written to any harness configuration directory (for example `~/.codex/` or `~/.claude/`) and never to a global location. This rule is non-negotiable; §2 of `site/content/docs/reference/plans-discipline.mdx` states it in full.
 
+The canonical `.gitignore` snippet keeps resumable state committable: plans,
+goals, handoffs, coverage notes, Markdown memory, open items and signals. It
+ignores the rest of `.apothem/`: anything in a `private/` folder, security
+findings, adopted memories, traces, stores, backups and installed support files.
+This repository is public, so a private note, a credential or a machine path
+never goes in a committed file; private state lives in `.apothem/private/`.
+State is committed only on the maintainer's word, as a commit of its own. It is
+not a release surface. Plan state transitions are `draft -> in-progress ->
+converged` (promote to ADR, filed under `site/content/docs/adr/`) or
+`abandoned`.
+
 ## Release Facade
 
 Public release surfaces must remain fresh and current-version-only in their
@@ -229,34 +229,11 @@ cleanup narratives. When a platform preserves immutable history (package
 filenames, pull-request records, audit trails), document the platform limit
 plainly rather than inventing a fresh-state claim.
 
-## File Headers
+## Licensing
 
-Every applicable new file **MUST** begin with the canonical
-`SPDX-License-Identifier: MIT` header line, written in the comment family
-matching the filetype. There is one line per file — the bordered branded
-banner box (copyright / website / email / GitHub / license-pointer lines) is
-retired; the root `LICENSE` carries the full copyright instrument. The
-byte-exact fixture is at `src/apothem/schemas/authorship-header.txt`. Per
-comment family:
-
-- hash files (`.py`, `.sh`, `.yaml`, `.toml`, …): `# SPDX-License-Identifier: MIT`
-- double-slash (`.js`, `.ts`, `.mjs`): `// SPDX-License-Identifier: MIT`
-- markdown / HTML: `<!-- SPDX-License-Identifier: MIT -->`
-- C-block (`.css`, `.c`): `/* SPDX-License-Identifier: MIT */`
-- semicolon (`.ini`): `; SPDX-License-Identifier: MIT`
-- double-dash (`.sql`): `-- SPDX-License-Identifier: MIT`
-
-Use the injector:
-
-```bash
-python scripts/inject-header.py --mode fix-in-place <path>
-```
-
-The SPDX line is exempt for: `LICENSE`, JSON config files, lockfiles,
-generated assets, vendored trees, `.audit/` ephemera, `.apothem/` ephemera,
-`.keep` markers, binaries. A legacy `.plans/` tree is not exempt:
-`apothem migrate-workspace` moves it under `.apothem/plans/`. Full list:
-`src/apothem/schemas/header-exceptions.txt`.
+Licensing is declared once, in the root `LICENSE`, `LICENSES/` and
+`REUSE.toml`. Files carry no per-file license line, and a new file needs no
+license text; `REUSE.toml` applies the copyright and MIT license to every file.
 
 ## Ambiguity Handling
 
@@ -264,7 +241,7 @@ Never fabricate identity, scope, preference, security posture, naming,
 infrastructure, or version-pin data. When the active harness exposes a
 structured inquiry channel, use it. When it does not, leave a clearly marked
 `TODO(clarify): ...` comment or surface-equivalent question that records the
-missing decision without guessing.
+missing decision. A gap is never silently invented.
 
 ## Generated State
 

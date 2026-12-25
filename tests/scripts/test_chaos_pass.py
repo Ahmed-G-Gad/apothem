@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the ``chaos_pass`` envelope parsing helpers."""
 
 from __future__ import annotations

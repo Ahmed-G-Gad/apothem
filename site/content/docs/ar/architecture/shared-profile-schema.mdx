@@ -1,131 +1,54 @@
 ---
-title: "مخطّط الملف التعريفي المشترك"
-description: "مخطّط الملف التعريفي المشترك بصيغة YAML لـ Apothem."
+title: "مخطط الملف التعريفي المشترك"
+description: "مخطط ملف YAML التعريفي المشترك في Apothem."
 machineTranslated: true
-sourceHash: "cdd83bde9f17392d"
+sourceHash: "b988a29dfa6ccf33"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-الملف التعريفي المشترك لـ<bdi>Apothem</bdi> هو ملفّ <bdi>YAML</bdi> في
-<bdi>`~/.config/apothem/profile.yaml`</bdi>، أو في المسار المُزوَّد عبر
-<bdi>`--profile PATH`</bdi>. وهو المصدر الدلالي للحقيقة فيما يخصّ الهويّة،
-والتفضيلات، والقواعد المشتركة، والتجاوزات الخاصّة بكل إطار عمل، واستبعادات أطر
-العمل. تشتقّ المحوِّلات الملفّات الأصليّة لكل إطار عمل من ملف التعريف هذا ومن حزم الحمولة المُحزَّمة لـ <bdi>Apothem</bdi>.
+ملفك التعريفي ملف YAML واحد، `~/.config/apothem/profile.yaml`، أو الملف الذي تسمّيه
+بالخيار `--profile PATH`. وتُبنى منه، ومن القواعد والمهارات والأوامر التي يشحنها Apothem،
+تهيئة كل مساعد برمجي.
 
-نموذج وقت التشغيل هو <bdi>`src/apothem/lib/profile.py`</bdi>؛ والمخطّط
-<bdi>JSON</bdi> هو <bdi>`src/apothem/schemas/profile.schema.json`</bdi>.
+- [تحرير الملف التعريفي](/docs/how-to/editing-the-profile) يبيّن كيف تغيّر مفتاحًا.
+- [حقول الملف التعريفي](/docs/reference/profile-fields) تسرد كل مفتاح مع نوعه وقيمته الافتراضية
+  ومعناه.
+- المخطط هو `src/apothem/schemas/profile.schema.json`؛ ويطبّقه
+  `src/apothem/lib/profile.py`.
 
-## ملف التعريف الصالح الأدنى
-
-الحقل الوحيد المطلوب هو <bdi>`identity.name`</bdi>:
+لا يُطلَب سوى `identity.name`. ويوجّه التعليق محرّرك إلى المخطط:
 
 ```yaml
+# yaml-language-server: $schema=https://apothem.ahmedgad.com/schemas/profile.schema.json
 identity:
   name: "Example User"
 ```
 
-## السقالة التي يكتبها <bdi>`profile init`</bdi>
+يكتب `apothem profile init` كليهما، مع `schema_version` وقيمتين نموذجيتين في
+`email` و`github`. وإذا ثبّتَّ والهوية النموذجية ما زالت فيه، طبع `install` و`update`
+ملاحظة وتابعا.
 
-يكتب <bdi>`apothem profile init`</bdi> سقالةً أوفى قليلًا — حقول هويّة نائبة
-يُتوقَّع من المُشغِّل أن يُخصِّصها — ويتحقّق منها قبل الإبلاغ عن النجاح:
+## ما يُفحَص
 
-```yaml
-# yaml-language-server: $schema=https://apothem.ahmedgad.com/schemas/profile.schema.json
-schema_version: 1
-identity:
-  name: Example User
-  email: dev@example.invalid
-  github: example-user
-```
+أي مفتاح غير معروف في المستوى الأعلى أو اسم مساعد برمجي غير معروف، أو نوع خاطئ، أو مساعد برمجي مستبعَد مرتين،
+أو هوية مشوّهة، أو `schema_version` أحدث مما يدعمه Apothem لديك، يوقف `install`
+و`update` قبل كتابة أي شيء. وتسمّي رسالة الخطأ الحقل والسبب والإصلاح،
+وتُخفي القيم التي تبدو سرّية.
 
-يوجّه السطر الأول المحرّرات التي تدعم <bdi>YAML</bdi> إلى المخطّط؛ و<bdi>`schema_version: 1`</bdi>
-هو إصدار مخطّط ملف التعريف. يطبع الأمر دفعةً تخصيصيّة تُسمّي حقول الهويّة. وإذا وصلت لاحقًا هويّة لا تزال نائبة
-إلى <bdi>`install`</bdi> أو <bdi>`update`</bdi>، طبع هذان الأمران ملاحظةً
-إرشاديّةً واحدة وتابعا — لا يختلق <bdi>Apothem</bdi> أبدًا هويّة نائبة ولا يتوقّف
-بسببها.
+قيمتان تُهذَّبان بدلًا من رفضهما: تصير `preferences.language` بأحرف صغيرة، وتصير
+نهايات الأسطر في `rules` من النوع LF.
 
-## الحقول المعياريّة
+## إعدادات العمل
 
-| الحقل | مطلوب | الافتراضي | ملاحظات |
-| --- | --- | --- | --- |
-| <bdi>`schema_version`</bdi> | لا | يُقرأ على أنه <bdi>`1`</bdi> | إصدار مخطّط ملف التعريف؛ يكتب <bdi>`profile init`</bdi> القيمة <bdi>`1`</bdi>. يُرفَض الإصدار الأحدث ممّا يدعمه المحرّك. |
-| <bdi>`identity.name`</bdi> | نعم | لا شيء | اسم عرض غير فارغ للمُشغِّل. |
-| <bdi>`identity.role`</bdi> | لا | <bdi>`senior software engineer`</bdi> | نصّ الدور المشترك. |
-| <bdi>`identity.email`</bdi> | لا | محذوف | يجب أن يكون بصيغة بريد إلكتروني عند وجوده. |
-| <bdi>`identity.website`</bdi> | لا | محذوف | يجب أن يكون بصيغة <bdi>URI</bdi> عند وجوده. |
-| <bdi>`identity.github`</bdi> | لا | محذوف | اسم مستخدم <bdi>GitHub</bdi> دون <bdi>`@`</bdi>. |
-| <bdi>`preferences.language`</bdi> | لا | <bdi>`python`</bdi> | يُطبَّع إلى أحرف صغيرة. |
-| <bdi>`preferences.style`</bdi> | لا | <bdi>`concise`</bdi> | أحد <bdi>`concise`</bdi> أو <bdi>`verbose`</bdi> أو <bdi>`balanced`</bdi>. |
-| <bdi>`preferences.formatter`</bdi> | لا | محذوف | سلسلة غير فارغة عند وجودها. |
-| <bdi>`preferences.test_framework`</bdi> | لا | محذوف | سلسلة غير فارغة عند وجودها. |
-| <bdi>`rules`</bdi> | لا | <bdi>`[]`</bdi> | سلاسل فريدة غير فارغة؛ تُطبَّع الأسطر الجديدة إلى <bdi>LF</bdi>. |
-| <bdi>`seriousness`</bdi> | لا | <bdi>`PERSONAL_USE`</bdi> | أحد <bdi>`EXPLORING`</bdi> أو <bdi>`PERSONAL_USE`</bdi> أو <bdi>`SHARED`</bdi> أو <bdi>`PUBLIC_LAUNCH`</bdi>. |
-| <bdi>`enforcement.*`</bdi> | لا | <bdi>`false`</bdi> لكلٍّ منها | مفاتيح تفعيل اختياريّة: <bdi>`sprints`</bdi> و<bdi>`agent_teams`</bdi> و<bdi>`multitasking`</bdi> و<bdi>`continuous_execution`</bdi> و<bdi>`learning_loop`</bdi>. |
-| <bdi>`mcp_servers`</bdi> | لا | <bdi>`{}`</bdi> | خوادم <bdi>MCP</bdi> مُفهرسة باسم الخادم. يضبط كلٌّ منها <bdi>`transport`</bdi> (<bdi>`stdio`</bdi> أو <bdi>`http`</bdi> أو <bdi>`sse`</bdi> أو <bdi>`streamable-http`</bdi>): يحتاج خادم <bdi>`stdio`</bdi> إلى <bdi>`command`</bdi>، ويحتاج الباقي إلى <bdi>`url`</bdi>. |
-| <bdi>`agent_mcp_servers`</bdi> | لا | <bdi>`{}`</bdi> | لكل مساعد، مُفهرسًا باسمه، خوادم <bdi>MCP</bdi> التي يجوز له استدعاؤها. تقرؤه عمليّتا تثبيت <bdi>Claude Code</bdi> و<bdi>Gemini CLI</bdi>. |
-| <bdi>`harnesses`</bdi> | لا | <bdi>`{}`</bdi> | تجاوزات خاصّة بكل إطار عمل مُفهرسة بمعرّف إطار العمل المدعوم. |
-| <bdi>`exclude_harnesses`</bdi> | لا | <bdi>`[]`</bdi> | معرّفات أطر العمل المدعومة المُستبعَدة من <bdi>`--harness all`</bdi>. |
-| <bdi>`workspace.directory_name`</bdi> | لا | <bdi>`.apothem`</bdi> | اسم مجلد العمل المشترك؛ مكوّن مسار واحد. |
-| <bdi>`workspace.scope`</bdi> | لا | <bdi>`project-local`</bdi> | <bdi>`project-local`</bdi> (تحت جذر المشروع) أو <bdi>`user-home`</bdi> (تحت دليلك المنزلي). |
+تذكر القواعد والأوامر والمهارات والمساعِدون المفوَّضون حدودها بالاسم، مثل «the
+`review.round_cap` setting (default 3)». اترك المفتاح لتحتفظ بقيمته الافتراضية. وفي الإعداد
+ذي المُدخَلات المتعددة، مثل `agents.return_contract_tokens`، تحلّ المُدخَلات التي تضبطها
+فوق القيم الافتراضية. ويسرد `install` و`update` القيم التي غيّرتها في الكتلة
+التي يكتبانها في ملف التعليمات لكل أداة.
 
-## مفاتيح أطر العمل
+## من حقل الملف التعريفي إلى ملف بالصيغة الأصلية
 
-يقبل المخطّط هذه المعرّفات السبعة عشر لأطر العمل بالضبط:
-
-```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
-```
-
-تفشل الحقول العليا غير المعروفة، ومفاتيح أطر العمل غير المعروفة، وأنواع القيم
-الخاطئة، والاستبعادات المكرّرة، وحقول الهويّة المُشوَّهة، قبل أن تكتب <bdi>install</bdi> أو
-<bdi>update</bdi>. تتضمّن الأخطاء المتوقَّعة حقلًا، وسببًا، وإصلاحًا، وقيمةً آمنةً مُنقَّحةً
-عند الفائدة، و<bdi>`files_written: []`</bdi> لإخفاقات التحقّق.
-
-## من حقل ملف التعريف إلى الملفّ الأصليّ
-
-ملف التعريف هو *الماذا*؛ والمحوِّلات هي *الكيف*. ويُفسِّر فهمُ التدفّق من طرف إلى
-طرف لماذا يمكن لتعديل واحد على ملفّ <bdi>YAML</bdi> واحد أن يُعيد تشكيل كلّ إطار
-عمل مُثبَّت.
-
-يحمل حقل ملف التعريف نيّةً دلاليّة، لا قُصاصة تهيئة حرفيّة. فـ
-<bdi>`identity.name`</bdi> هو «مَن المُشغِّل»، لا سطرًا من <bdi>JSON</bdi>. تحمل حزم الحمولة المُحزَّمة (<bdi>`commands`</bdi> و<bdi>`rules`</bdi>
-و<bdi>`skills`</bdi> و<bdi>`hooks`</bdi> و<bdi>`templates`</bdi>
-و<bdi>`statuslines`</bdi> و<bdi>`output-styles`</bdi> و<bdi>`agents`</bdi>)
-محتوًى سلوكيًّا بصيغة <bdi>Apothem</bdi> المحايدة الخاصّة. لا يعرف الحقل ولا الحزمة كيف تبدو تهيئة أيّ إطار عمل — فتلك المعرفة تخصّ المحوِّلات وحدها.
-
-عند تشغيلك <bdi>`apothem update`</bdi>، يكون التدفّق:
-
-1. **حمِّل ملف التعريف وتحقّق منه** مقابل المخطّط <bdi>JSON</bdi>. لا يُكتَب شيء
-   حتى يصير ملف التعريف بكامله صالحًا، فلا يُثبِّت خطأ مطبعيّ نصف تثبيت أبدًا.
-2. **حلّ المحوِّلات** لإطار العمل المُختار (أو <bdi>`all`</bdi>، مطروحًا منه أيّ
-   <bdi>`exclude_harnesses`</bdi>) عبر السجلّ المركزي.
-3. **جسّد** — يقرأ كل محوِّل ملف التعريف نفسه والحزم نفسها، ثم يترجمها إلى
-   لهجة إطار عمله. حقلٌ مثل <bdi>`preferences.style`</bdi> يصير قيمة تهيئة أصليّة
-   في إطار عمل، وسياق تعليمات مُعرَّضًا في آخر؛ وقاعدةٌ في <bdi>`rules[]`</bdi>
-   تصير ملفّ <bdi>`.mdc`</bdi> لـ <bdi>Cursor</bdi>، أو قسمًا من تعليمات على نطاق
-   المستودع لـ <bdi>Copilot</bdi>، أو مُدخلَ شجرة دعم حيث لا يملك إطار العمل سطح
-   قواعد أصليًّا.
-4. **اكتب** الملفّات الأصليّة — تهيئة واحدة مُعرَّضة، أو حزمة مُحوَّلة، أو شجرة
-   دعم فرعيّة مُشار إليها من مرساة إطار العمل الأصليّة.
-
-يقود ملف التعريف نفسه كلّ إطار عمل، فلا يمكن أن تتعارض التجسيدات حول النيّة. وخلايا
-القدرة التي لا يدعمها إطار العمل (أو التي لا تزال منتظِرة للاكتشاف) تطفو بوصفها
-تحذيرات مُهيكَلة قبل أيّ كتابة، بدلًا من اختلاقها على سطح مورِّد لا وجود له. هذا ما
-يجعل ضمان «تعديل-واحد-أطر-عمل-كثيرة» حقيقيًّا: يُحرَّر ملف التعريف مرّة واحدة،
-ويُعيد كل محوِّل اشتقاق ملفّاته الأصليّة من ذلك المصدر الوحيد.
+يقول مفتاح الملف التعريفي ما تقصده، لا ما يوضع في الملف. ويحوّل كل محوِّل المفتاح نفسه
+إلى صيغة مساعده البرمجي: `preferences.style` قيمة تهيئة في مساعد برمجي
+وسطر تعليمات في آخر، وتذهب `rules` إلى ملف `.mdc` في <bdi>Grok Build</bdi> أو
+ملف التعليمات في <bdi>GitHub Copilot</bdi>. لذا فإن تعديلًا واحدًا، يليه `apothem update`، يغيّر
+كل مساعد برمجي ثبّتَّه. وما لا يدعمه مساعد برمجي يُبلَّغ عنه بتحذير.

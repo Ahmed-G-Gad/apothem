@@ -1,163 +1,72 @@
 ---
 title: "Lista de verificación de despliegue"
-description: "Lista de verificación previa para desplegar o compartir el ecosistema Apothem"
+description: "Lista de verificación previa para desplegar o compartir el ecosistema de Apothem"
 machineTranslated: true
-sourceHash: "0833d90e66cd83d2"
----
-{/* SPDX-License-Identifier: MIT */}
-
-Pasos de verificación previos al despliegue del ecosistema Apothem en una
-máquina nueva, a su uso compartido con otras personas o a tratarlo como apto para producción.
-
+sourceHash: "96f864c34b86367a"
 ---
 
-## 1. Validez de YAML
+Recórrela antes de compartir una copia modificada del árbol de código fuente de Apothem o de ponerla en otra máquina. Para lanzar una versión publicada, usa en cambio el [ciclo de publicación](/docs/runbooks/release-cycle).
 
-- [ ] Todos los archivos de reglas se analizan sin errores de YAML — el bloque de frontmatter abre con `---`, cierra con `---` y no contiene contenido huérfano fuera del bloque
-- [ ] Todos los archivos de trabajadores delegados se analizan sin errores de YAML
-- [ ] Todos los archivos de comandos se analizan sin errores de YAML
-- [ ] Todos los archivos `SKILL.md` de skills se analizan sin errores de YAML
+## 1. Ejecutar las comprobaciones
 
-**Verificación:** `python scripts/dev/validate_ecosystem.py` analiza el
-frontmatter de cada artefacto y marca los errores de YAML y los campos requeridos ausentes. Para detectar
-ad hoc elementos de lista huérfanos: `rg -n "^- " src/apothem/rules/*.md`.
+Son rápidas, sin conexión y van primero, porque encuentran la mayoría de los problemas:
 
----
+- [ ] `python scripts/dev/validate_ecosystem.py`: claves de frontmatter, versiones, fechas, nombres, longitud de las descripciones, enlaces en `CLAUDE.md` y las comprobaciones de hooks de abajo
+- [ ] `python scripts/dev/validate_hooks.py`: la plantilla de ajustes, los scripts y mensajes de hooks y ninguna ruta de usuario escrita directamente en el código
+- [ ] `python scripts/dev/chaos_pass.py`: cada hook configurado responde correctamente a una entrada dañada
+- [ ] `python -m apothem.conformity.gate --all --strict .`: todas las comprobaciones de conformidad
+- [ ] `python -m pytest`: la suite de pruebas completa. Solo para los hooks, usa `python -m pytest tests/hooks`.
 
-## 2. Completitud del frontmatter
+## 2. Comprobar lo que un script no puede juzgar
 
-Para cada tipo de artefacto, verifica que los campos requeridos estén presentes:
+[Esquema de frontmatter](/docs/reference/frontmatter-schema) enumera las claves obligatorias de cada clase de archivo.
 
-### Reglas (`src/apothem/rules/*.md`)
+- [ ] Las **reglas** llevan solo `name`, `description`, `alwaysApply` y `pathFilter`. `pathFilter` es `""` en una regla siempre activa y una lista de globs separados por comas en todas las demás.
+- [ ] Los **comandos** definen `disable-model-invocation: true` solo cuando ejecutarlos cambia algo fuera del árbol de trabajo, o cuando tú debes elegir el momento. No llevan la clave `effort`.
+- [ ] Las **skills** llevan `userInvocable` o `user-invocable`, nunca ambas.
+- [ ] Los **ayudantes** de la carpeta de abajo enumeran solo las herramientas que necesitan, nombran las herramientas que no deben usar y definen `maxTurns`, con un comentario que da la razón cuando supera 10. Uno con `Bash` tiene una razón para ello. `memory` está ausente salvo que el ayudante deba recordar entre sesiones; en ese caso es `user`, `project` o `local`.
 
-- [ ] `name` — identificador en kebab-case que coincide con el nombre del archivo
-- [ ] `description` — resumen de una sola frase
-- [ ] `alwaysApply` — `true` para las reglas siempre activas, `false` para las reglas filtradas por ruta
-- [ ] `pathFilter` — presente en todas las reglas: `""` para las reglas siempre activas (`alwaysApply: true`), una lista de globs separados por comas para las reglas filtradas por ruta (`alwaysApply: false`)
-
-Las reglas no incluyen ninguna clave `version`, `updated`, `scope` ni `portability`.
-
-### Comandos (`src/apothem/commands/*.md`)
-
-- [ ] `name` — nombre del comando en kebab-case
-- [ ] `version`, `updated`, `description`, `argument-hint`, `portability`, `allowed-tools` presentes
-- [ ] `disable-model-invocation` presente e intencional (`false` para comandos de solo lectura o de asesoramiento; `true` solo cuando ejecutar el comando cambia el estado fuera del árbol de trabajo o depende de que el operador elija el momento)
-- [ ] Sin clave `effort`: `command.schema.json` establece `additionalProperties: false` y no la admite
-
-### Trabajadores delegados
-
-Ruta:
-
-```text
+```text title="Helpers"
 src/apothem/agents/*.md
 ```
 
-- [ ] `name`, `version`, `updated`, `description` presentes
-- [ ] `tools` — lista separada por comas de las herramientas permitidas
-- [ ] `disallowedTools` — enumera explícitamente las herramientas no permitidas
-- [ ] `maxTurns` — establecido (con un comentario que justifique el valor si es mayor que 10)
-- [ ] `permissionMode` — **NO debe ser `"bypassPermissions"`**; deja la clave sin definir, ya que la postura agnóstica no preestablece ningún modo de permisos
-- [ ] `memory` omitido salvo que la memoria persistente sea intencional; cuando se define, uno de `user`, `project`, `local` (no admite la forma booleana)
-
-### Skills (`src/apothem/skills/*/SKILL.md`)
-
-- [ ] `name`, `version`, `updated`, `description`, `archetype`, `disable-model-invocation`, `allowed-tools` presentes
-- [ ] `userInvocable` declarado (true/false). La grafía en el origen es `userInvocable`; una skill incluye exactamente una de `userInvocable` o `user-invocable` (la forma que usa Claude Code).
-
----
+- [ ] **Las reglas concuerdan entre sí,** sobre todo en cuán estrictas ser en cada nivel de rigor. Cada norma obligatoria CM-N tiene un archivo de reglas o una definición que la hace cumplir, y las tres partes de CM-21 tienen cada una un responsable.
 
 ## 3. Seguridad
 
-- [ ] **Ningún trabajador delegado usa `permissionMode: "bypassPermissions"`** — esto omite la confirmación interactiva para operaciones Write/Bash
-- [ ] Las listas de `tools` del trabajador son mínimas — solo las herramientas que el trabajador realmente requiere
-- [ ] Los trabajadores con acceso a `Bash` están justificados y tienen límites de maxTurns
-- [ ] No hay rutas, tokens ni secretos codificados de forma fija en ningún artefacto
-- [ ] Los hooks en `settings.json` tienen tiempos de espera razonables (≤ 60 segundos) y no ejecutan código arbitrario procedente de la entrada del usuario
+- [ ] **Ningún ayudante define `permissionMode: "bypassPermissions"`.** Desactiva la pregunta previa a una escritura o a un comando de shell. No incluyas `permissionMode`.
+- [ ] Ningún archivo contiene un token, un secreto ni una ruta personal como `C:\Users\name` o `/home/name`.
+- [ ] Los hooks de `settings.json` tienen un tiempo límite de 60 segundos o menos y nunca ejecutan código tomado de la entrada del usuario.
 
----
+## 4. Índices y rutas
 
-## 4. Integridad de las referencias cruzadas
+- [ ] Cada regla, comando, skill y ayudante que enumera una tabla de índice existe, y cada archivo está enumerado.
+- [ ] Cada hook tiene una entrada en `settings.json`, y cada entrada tiene su hook.
+- [ ] Los comandos de hooks usan la forma exec (un programa y sus argumentos, no una cadena de shell), pasan por el módulo de despacho compartido y usan rutas que funcionan en cualquier máquina.
 
-- [ ] Cada regla listada en la tabla `src/apothem/rules/` existe en disco en la ruta indicada
-- [ ] Cada comando listado en la tabla `src/apothem/commands/` existe en disco
-- [ ] Cada trabajador delegado listado en la tabla del registro `src/apothem/agents/` existe en disco
-- [ ] Cada skill listada en la tabla `src/apothem/skills/` existe en disco
-- [ ] Cada hook en la tabla `src/apothem/hooks/` tiene una entrada correspondiente en `settings.json`
-- [ ] Todos los archivos `src/apothem/rules/*.md` existen y resuelven sus referencias cruzadas de `Bindings`
+## 5. Documentación
 
----
+- [ ] `CHANGELOG.md` tiene una entrada para cada cambio desde la última versión publicada.
+- [ ] `README.md` y `developer-guide.mdx` coinciden con los archivos en disco.
+- [ ] `reference/artifact-schema.mdx` coincide con el frontmatter en uso, y `reference/settings-reference.mdx` coincide con los hooks de `settings.json`.
 
-## 5. Cobertura de mandatos
+## 6. Versiones
 
-- [ ] Cada mandato CM-N tiene una ubicación de aplicación (ya sea un archivo de regla o una definición inline explícita)
-- [ ] Ningún archivo de regla contradice a otro (especialmente en torno al escalado de seriedad)
-- [ ] Se respeta la delineación de tres facetas de CM-21 — ninguna regla reclama la propiedad de la faceta CM-21 de otra regla
+- [ ] Cada `version` es `MAJOR.MINOR.PATCH` y nunca es menor que antes.
+- [ ] Cada fecha `updated` es igual o posterior al último cambio de comportamiento del archivo.
+- [ ] `CLAUDE.md` tiene la `version` más alta de todos los archivos.
+- [ ] `src/apothem/skills/plan-suite/SKILL.md` y su `master-template.md` nombran la misma versión de plantilla.
 
----
+## 7. Probarlo
 
-## 6. Pruebas de humo funcionales
-
-Ejecuta primero la superficie de validación de Python — es rápida, sin conexión y detecta
-regresiones estructurales:
-
-- [ ] `pytest tests` — pruebas unitarias del runtime de hooks, todas en verde
-- [ ] `python scripts/dev/validate_hooks.py` — estructura de hooks + comprobación de higiene solo de Python superada
-- [ ] `python scripts/dev/validate_ecosystem.py` — árbol completo + frontmatter + comprobaciones de hooks delegados superadas
-- [ ] `python scripts/dev/chaos_pass.py` — cada comando de hook configurado devuelve un sobre JSON válido bajo entradas degradadas
-
-Luego, escenarios en vivo:
-
-- [ ] `/plan-spec <sample-file>` — completa la ingesta y la aclaración sin errores a nivel de comando
-- [ ] `/plan-generate --dry-run` — produce una vista previa de la estructura sin escribir archivos
-- [ ] `/plan-status` sobre una suite de plan completa — devuelve recuentos de fases precisos
-- [ ] Despacho de trabajadores delegados: el trabajador `codebase-explorer` invocado con un alcance pequeño se completa dentro de maxTurns y devuelve salida estructurada
-
----
-
-## 7. Vigencia de la documentación
-
-- [ ] `CHANGELOG.md` (en la raíz del ecosistema) refleja cada cambio de artefacto desde la última versión publicada; la sección de la próxima versión está poblada antes de que aterrice la etiqueta, o cada cambio ya está cortado en una sección publicada
-- [ ] `site/content/docs/developer-guide.mdx` describe con precisión la estructura actual de los artefactos
-- [ ] `site/content/docs/reference/artifact-schema.mdx` coincide con los campos de frontmatter realmente presentes en los artefactos
-- [ ] `site/content/docs/reference/settings-reference.mdx` coincide con la configuración de hooks real en `settings.json`
-- [ ] `README.md` es coherente con el árbol en disco
-
----
-
-## 8. Portabilidad (si se comparte con otras personas)
-
-- [ ] Todas las rutas en los comandos de hooks son agnósticas respecto al entorno o usan expansión de `~`
-- [ ] Los comandos de hooks usan la forma exec y evitan cadenas de comandos específicas de un shell
-- [ ] No hay rutas codificadas de forma fija `C:\Users\username` ni `/home/username` en ningún artefacto
-- [ ] `settings.json` usa una única tabla de cobertura de eventos de hooks y la ruta canónica del módulo de despacho
-
----
-
-## 9. Alineación de versiones
-
-- [ ] La `version` de CLAUDE.md es la más alta de cualquier artefacto del árbol (o igual a la versión del artefacto más recientemente actualizado, por convención)
-- [ ] La `version` de cada artefacto coincide con el semver indicado (`MAJOR.MINOR.PATCH`)
-- [ ] CHANGELOG.md contiene exactamente la entrada de la versión objetivo antes del etiquetado
-- [ ] El campo `updated` de cada artefacto está en la fecha de su última edición que cambia el comportamiento, o después
-- [ ] Ningún artefacto lleva una `version` inferior a la versión en la que se modificó por última vez (sin regresiones)
-- [ ] `src/apothem/skills/plan-suite/SKILL.md` y `src/apothem/skills/plan-suite/master-template.md` están fijados a la misma línea de versión de plantilla
-
----
+- [ ] `/plan-spec <sample-file>` termina sin error de comando.
+- [ ] `/plan-generate --dry-run` muestra la estructura y no escribe nada.
+- [ ] `/plan-status` sobre un plan terminado cuenta correctamente sus partes.
+- [ ] El ayudante `quality-gate`, ante una tarea pequeña, termina dentro de su `maxTurns` y devuelve su informe.
 
 ## Aprobación
 
-| Categoría de comprobación | Estado | Notas |
-| -------------- | ------ | ----- |
-| Validez de YAML | | |
-| Completitud del frontmatter | | |
-| Seguridad | | |
-| Integridad de las referencias cruzadas | | |
-| Cobertura de mandatos | | |
-| Pruebas de humo funcionales | | |
-| Vigencia de la documentación | | |
-| Portabilidad | | |
-| Alineación de versiones | | |
-
-- **Despliegue aprobado por:** ___________________
+- **Versión desplegada:** ___________________
+- **Aprobado por:** ___________________
 - **Fecha:** ___________________
-- **Versión del ecosistema desplegada:** ___________________
+- **Notas sobre cualquier elemento sin marcar:** ___________________

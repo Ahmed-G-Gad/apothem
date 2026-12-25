@@ -1,16 +1,12 @@
 ---
 title: "Codex"
-description: "Apothem-Harness-Adapter für Codex (Beta)."
+description: "Was Apothem für OpenAI Codex einrichtet: Anweisungen, Hooks, Agenten und gemeinsame Skills, wohin alles kommt, wie man die Skill-Liste erweitert und was das Laden einer Datei verhindern kann."
 machineTranslated: true
-sourceHash: "ec5b5414654bd737"
+sourceHash: "9aee8116afee3a39"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Anbieter:** OpenAI
-- **Installationsname:** `codex`
-- **Status:** Beta
-- **Native Konfiguration:** `~/.codex/AGENTS.md`, `~/.codex/hooks.json`,
-  `~/.codex/hooks/`, `~/.codex/agents/*.toml` und `~/.agents/skills/`
+OpenAIs Codex erhält einen Anweisungsblock, Hooks, Agenten in seinem eigenen TOML-Format und
+Apothems Skills. Der Adapter ist in der Beta.
 
 ## Installation
 
@@ -18,302 +14,157 @@ sourceHash: "ec5b5414654bd737"
 apothem install --harness codex
 ```
 
-Der Adapter installiert Codex-native Anweisungen und Hooks, konvertiert
-Apothem-Agenten in Codex-TOML-Agenten und verpackt wiederverwendbare
-Command-Prompts als Codex-Skills.
+Die Installation braucht CPython 3.10 oder neuer und bricht ab, bevor sie etwas schreibt, wenn sie
+keines findet. Die Hooks führen dieses Python über seinen vollständigen Pfad aus. Wenn Sie es verschieben oder entfernen, führen Sie
+`apothem update --harness codex` aus.
 
-**Geschriebene Dateien:** `~/.codex/AGENTS.md`, `~/.codex/hooks.json`,
-`~/.codex/hooks/`, `~/.codex/agents/*.toml`,
-`~/.agents/skills/*/SKILL.md`, `~/.agents/skills/*/agents/openai.yaml` für
-vom Benutzer aufgerufene Skills sowie Unterstützungsdateien unter
-`~/.config/apothem/{rules,templates}/`. Die Installation legt außerdem den
-Apothem-Datenordner an, standardmäßig `~/.codex/.apothem/`, mit `contexts/`,
-`learning/` und `memory/` darin. Pläne liegen nur in einem Projekt, unter `.apothem/plans/`.
+## Was geschrieben wird
 
-**Hook-Interpreter.** Bevor sie etwas schreibt, ermittelt die Installation einen
-CPython-Interpreter ab Version 3.10. Jeder Hook in `hooks.json` führt diesen Interpreter über seinen absoluten Pfad aus: die Einträge `command` unter macOS und Linux statt des ersten `python3` im PATH, mit dem Codex läuft, und die Einträge `commandWindows` unter Windows statt des `py -3`-Launchers. Führen Sie `apothem update --harness codex` erneut aus, nachdem
-der Interpreter verschoben oder entfernt wurde. Wird kein CPython 3.10+ gefunden,
-bricht die Installation ab, bevor sie eine Datei schreibt.
+`~/.codex/` bedeutet den verwendeten Ordner, falls Sie [ihn verschoben haben](#ein-anderer-codex-ordner).
 
-Der Apothem-Block in `AGENTS.md` endet mit einem Abschnitt zu den
-Apothem-Unterstützungsdateien, der das absolute Verzeichnis nennt, gegen das
-jeder Verweis im Repository-Stil in den installierten Skills und Regeln
-aufgelöst wird: `rules/<name>.md` und `templates/...` unter
-`~/.config/apothem/` sowie `hooks/...` unter `~/.codex/hooks/`. Die
-Codex-Installation liefert keinen `schemas/`- oder `conformity/`-Baum aus,
-daher führt der Abschnitt keinen von beiden auf.
+| Pfad | Was es ist |
+| --- | --- |
+| `~/.codex/AGENTS.md` | Ein Apothem-Block: die Regeln in Kurzform, Ihr Profil und die vollständigen Pfade der Unterstützungsdateien. Ihr Text darum herum bleibt |
+| `~/.codex/hooks.json` | [Hooks](#hooks), zu Ihren hinzugefügt |
+| `~/.codex/hooks/` | Die Skripte, die sie ausführen |
+| `~/.codex/agents/*.toml` | [Helfer](#helfer) als Codex-Agenten. Kein anderes Werkzeug liest sie |
+| `~/.codex/.apothem/` | Ihre Daten: `contexts/`, `learning/` und `memory/`. [Pläne](/docs/reference/plans-discipline) bleiben in jedem Projekt |
+| `~/.agents/skills/` | [Skills, und Befehle als Skills](/docs/harnesses#skills-in-your-user-home). [Andere Werkzeuge laden ihn ebenfalls](/docs/reference/harness-registry#shared-roots), und die Installation nennt sie |
+| `~/.config/apothem/rules/`, `templates/` | Die vollständigen Regeln und Vorlagen |
 
-**Vom Benutzer aufgerufene Skills.** Codex ignoriert den Schlüssel
-`disable-model-invocation`. Für jeden Skill und jeden Command, dessen Quelle
-`disable-model-invocation: true` setzt, schreibt der Adapter neben dessen
-`SKILL.md` eine `agents/openai.yaml` mit
-`policy.allow_implicit_invocation: false`, sodass Codex den Skill nicht von
-sich aus auswählt; Sie können ihn weiterhin explizit mit `$skill-name`
-ausführen. Siehe die
-[Codex-Dokumentation zu Skills](https://developers.openai.com/codex/skills).
+- **Die Regeln liegen nicht in `~/.codex/rules/`.** Codex nutzt diesen Ordner für seine
+  Ausführungsrichtlinien in `.rules`-Dateien.
+- **Ausgelassene Namen:** `goal`, `plan` und `research`. Codex hat ein eigenes `/plan` und `/goal`,
+  und ein anderes Werkzeug, das den Ordner liest, hat `/research`.
 
-**Größe der Skill-Liste.** Zu Beginn einer Sitzung listet Codex jeden
-installierten Skill mit seiner Beschreibung auf, innerhalb eines Budgets von 2 %
-des Kontextfensters des Modells oder 8.000 Zeichen, wenn die Fenstergröße
-unbekannt ist. Bei einer längeren Liste werden zuerst die Beschreibungen
-gekürzt, und Codex kann bei einer großen Menge einige Skills auslassen
-([build skills](https://learn.chatgpt.com/docs/build-skills)). Die
-Codex-Installation schreibt jeden Apothem-Skill und -Befehl, und ihre
-Beschreibungen umfassen mehr als 10.000 Zeichen, sodass Codex sie beim
-Standardbudget kürzen kann. Damit die Beschreibungen vollständig bleiben, erhöhen
-Sie das Budget in `~/.codex/config.toml`:
+**Browser und Desktop:** Beide sind in die ChatGPT-Desktop-App eingebaut, die Codex nutzen kann: ein eingebauter Browser und Computer Use für andere Apps unter macOS und Windows in unterstützten Regionen. Die Codex-CLI und die IDE-Erweiterung haben den Browser nicht, und OpenAIs Seite zu Computer Use erwähnt sie nicht.
+
+## Skills
+
+Beim Start einer Sitzung führen Codex-CLI-Releases ab dem 10. Dezember 2026
+jeden installierten Skill nur mit Name und Speicherort auf
+([Skills erstellen](https://learn.chatgpt.com/docs/build-skills)). Codex ordnet Ihre
+Aufgabe dann dem Namen eines Skills zu. Wenn der Name nicht genug sagt, rufen Sie den Skill selbst als
+`$skill-name` auf.
+
+**Skills, die nur Sie starten können.** Codex ignoriert `disable-model-invocation`. Für diese Skills
+fügt die Installation eine Datei `agents/openai.yaml` mit `policy.allow_implicit_invocation: false` hinzu,
+damit Codex sie nicht auswählt. `$skill-name` funktioniert weiterhin.
+
+**Um die Beschreibungen zurückzuholen,** fügen Sie dies zu `~/.codex/config.toml` hinzu und starten Sie Codex neu:
 
 ```toml
+[features]
+omit_skill_descriptions = false
+
 [skills]
 max_context_tokens = 8000
 ```
 
-Codex akzeptiert bis zu 10.000 Token. Das Budget gilt nur für diese erste
-Liste; die vollständigen Anweisungen eines Skills liest Codex, wenn es den
-Skill ausführt.
+Die zweite Einstellung erhöht das Budget der Liste, bis zu 10.000 Tokens. Der Standard sind 2 % des
+Kontextfensters des Modells oder 8.000 Zeichen, wenn die Fenstergröße unbekannt ist, und die
+Beschreibungen der Skills, die diese Installation schreibt, umfassen mehr als 8.000 Zeichen. Passt die
+Liste nicht hinein, kürzt Codex zuerst die Beschreibungen, lässt dann Skills weg und zeigt eine
+Warnung. Das Budget gilt nur für diese Liste: Codex liest einen Skill vollständig, wenn es ihn ausführt.
 
-## Zuordnung von Profil zu nativer Konfiguration
+## Hooks
 
-Der Adapter liest die gemeinsamen Kohorten von Apothem und installiert jede in
-die passende Codex-Oberfläche: Anweisungen nach `AGENTS.md`, Hooks nach
-`hooks.json` und `hooks/`, Agenten als TOML, Skills nach `~/.agents/skills/` und
-nicht native Markdown-Regeln/-Templates als Unterstützungsmaterial nach
-`~/.config/apothem/`.
+| Ereignis | Was läuft |
+| --- | --- |
+| `SessionStart` | Gibt dem Modell die Angaben zur Sitzung und die ständigen Regeln, nach einer Kompaktierung auch die Schritte, die seinen Arbeitsstand wiederherstellen. Nicht in einer abgezweigten Sitzung, die sie bereits hat |
+| `PreToolUse`, bei Shell-Befehlen und Dateibearbeitungen | [Schutzprüfungen](/docs/reference/hooks), die dem Modell Hinweise geben |
+| `Stop` | Das Protokoll zum Sitzungsende, falls Sie es aktiviert haben |
 
-Jeder konvertierte Helfer setzt `name`, `description` und
-`developer_instructions`, das den Rumpf des Helfers trägt. Weder Modell noch
-Reasoning-Aufwand werden gesetzt, sodass jeder Helfer die Einstellungen der
-Sitzung erbt. Codex kennt keine Werkzeugliste und kein Turn-Limit pro Helfer,
-daher werden `tools` und `maxTurns` eines Helfers nicht übernommen.
+Schlägt eine Schutzprüfung fehl oder überschreitet sie die Zeit, läuft die Aktion durch.
 
-Die schreibgeschützten Helfer (siehe die
-[Agenten-Referenz](/docs/reference/agents)) sagen in ihren Anweisungen, dass sie
-nichts bearbeiten. Schreibschutz wird von der Sandbox der übergeordneten Sitzung
-durchgesetzt, nicht von der TOML-Datei des Helfers: Jeder Helfer läuft unter den
-Sandbox- und Freigabeeinstellungen der Sitzung, die ihn gestartet hat. Eine
-Helferdatei kann den Sandbox-Modus, die Freigaberichtlinie, den Modellanbieter
-oder die MCP-Server der Sitzung nicht überschreiben, daher schreibt der Adapter
-nichts davon, und die Anweisungen eines Helfers können ihn bitten, Bearbeitungen
-zu vermeiden, ohne eine eigene schreibgeschützte Sandbox zu schaffen. Um eine
-Schreibschutzgrenze verbindlich zu machen, setzen Sie die Sandbox- und
-Freigabesteuerung in der Codex-Sitzung selbst. Ein `Codex`-Build, der älter ist
-als das Release, das diese Einschränkung eingeführt hat, beachtet
-`sandbox_mode` in einer Helferdatei möglicherweise noch; Apothem hat nicht
-ermittelt, welches Release das ist, und schreibt in keinem Fall `sandbox_mode`.
+## Helfer
 
-## Kompatibilitätshinweise
+Jede Helferdatei setzt `name`, `description` und `developer_instructions`. Sie setzt weder Modell noch
+Reasoning-Aufwand, sodass der Helfer die der Sitzung verwendet. Codex hat je Helfer weder eine Werkzeugliste noch ein
+Turn-Limit, diese gehen also verloren.
 
-`~/.agents/skills/` ist ein gemeinsames Wurzelverzeichnis, das Codex gehört:
-Zehn weitere unterstützte Werkzeuge laden es ebenfalls (die
-[Harness-Registry](/docs/reference/harness-registry) listet sie auf), daher
-erscheinen die Apothem-Skills, die eine Codex-Installation dort schreibt, auch
-in diesen Werkzeugen. Vier dieser Werkzeuge schreiben den Ordner außerdem selbst,
-wenn Sie sie installieren (die Registry führt sie als Co-Installer auf), mit
-denselben Dateien, die eine Codex-Installation schreibt, sodass die Skills auch
-auf einem Rechner ohne Codex-Installation vorhanden sind. Dasselbe gilt für die
-Regeln und Templates in `~/.config/apothem/`, die sieben Adapter mit
-Projektgeltungsbereich ebenfalls schreiben. Der
-Ordner liegt immer in Ihrem Home-Verzeichnis, unabhängig von `CODEX_HOME`: Codex
-liest `$HOME/.agents/skills`, daher verschiebt ein anderes `CODEX_HOME` als
-`~/.codex` die Codex-Dateien, aber nicht die Skills. Jede Apothem-Installation,
-die den Ordner nutzt, schreibt dort dieselben Dateien, und die Installation
-verzeichnet, welche Installationen ihn nutzen, sodass die Reihenfolge der
-Installationen keine Rolle spielt. Eine Codex-Deinstallation entfernt die Skills
-nur, wenn keine andere Apothem-Installation sie noch nutzt; andernfalls behält sie
-sie und nennt die Installationen, die sie nutzen (siehe
-[Deinstallation](#deinstallation)). Der registrierte Eigentümer ist das Werkzeug,
-für das der Anbieter den Pfad dokumentiert. Die Installation, die die Dateien
-abgelegt hat, ist diejenige, die sie noch nutzt, und der Installationshinweis
-nennt sie. Ein Skill-Ordner, den Apothem nicht geschrieben hat und der denselben
-Namen wie ein Apothem-Skill trägt, bleibt unangetastet, mit einer Warnung, die
-ihn nennt. Die Installation gibt einen Hinweis aus, der diese Werkzeuge nennt.
-`~/.codex/agents/`, wohin die Installation ihre Agenten schreibt, ist kein gemeinsames Wurzelverzeichnis: Kein anderes unterstütztes Werkzeug dokumentiert, dass es diesen Ordner lädt, daher nennt der Installationshinweis ihn nicht.
+**Nur-Lese-Helfer sind nicht gesperrt.** Ihre Anweisungen verlangen, nichts zu bearbeiten, aber jeder
+Helfer läuft unter den Sandbox- und Genehmigungseinstellungen der Sitzung, die ihn gestartet hat. Um
+Nur-Lesen durchzusetzen, legen Sie das für die Sitzung fest. Eine Helferdatei kann sie ebenso wenig überschreiben wie
+den Modellanbieter oder die MCP-Server. Ein älteres Codex folgt möglicherweise noch `sandbox_mode` in einer Helferdatei;
+Apothem weiß nicht, mit welchem Release das endete, und schreibt den Eintrag nicht.
 
-Apothem liest `CODEX_HOME` so, wie Codex es tut. Es verwendet den Wert so, wie er
-geschrieben ist: Eine führende `~` wird nicht expandiert, und ein relativer Wert
-bezeichnet einen Ordner unterhalb des Ordners, in dem Sie den Befehl ausführen.
-Ein leeres `CODEX_HOME` gilt als nicht gesetzt. Codex bricht mit einem Fehler ab,
-wenn `CODEX_HOME` einen Ordner nennt, der nicht existiert; eine Installation legt
-den Ordner an, sodass Codex startet, sobald die Installation gelaufen ist.
+## Hinweise zur Kompatibilität
 
-Ein `CODEX_HOME` unterhalb von `~/.config` funktioniert, wenn `~/.config` ein
-Link in Ihr Home-Verzeichnis ist, wie Dotfile-Manager ihn anlegen; unter Windows
-zählt eine Junction als Link. Ein `~/.config`-Link, der aus Ihrem
-Home-Verzeichnis hinausführt, stoppt jede Codex-Installation, bevor sie eine
-Datei schreibt, egal wo `CODEX_HOME` liegt, weil die Installation auch die
-gemeinsamen Regeln und Templates in `~/.config/apothem/` schreibt. `CODEX_HOME`
-auf den Ordner zu setzen, auf den der Link führt, hilft nicht; lassen Sie den
-Link stattdessen auf einen Ordner innerhalb Ihres Home-Verzeichnisses führen.
-Ein `CODEX_HOME`, das als Pfad innerhalb Ihres Home-Verzeichnisses geschrieben
-ist, aus dem ein Link jedoch hinausführt, etwa `~/work/codex` mit `~/work` als
-Link auf ein anderes Laufwerk, stoppt die Installation, die Deinstallation und
-`apothem rollback`, egal an welcher Stelle oberhalb von `CODEX_HOME` der Link
-sitzt. Einem `CODEX_HOME`, das als Pfad außerhalb Ihres Home-Verzeichnisses
-geschrieben ist, wird gefolgt. Ein Link auf einem Pfad, den die Installation
-innerhalb von `CODEX_HOME` schreibt, stoppt sie ebenfalls, mit `target
-path crosses a link` oder mit `target escapes the allowed materialization
-root`, wenn dieser Link aus dem Ordner hinausführt, der `CODEX_HOME` enthält.
+Codex lädt aus seinem eigenen Ordner eine Anweisungsdatei: `AGENTS.override.md`, wenn diese
+Text enthält, sonst `AGENTS.md`. **Eine `AGENTS.override.md` mit Text verdeckt also den Apothem-Block.**
+Install, update und verify geben einen Hinweis aus, der sie nennt; verify besteht trotzdem.
 
-`CODEX_HOME` muss nicht aus Ihrem Shell-Profil stammen. Auch die `.envrc` eines
-Projekts oder ein Skript, das Sie per source einlesen, kann es setzen. Nennt es
-einen Ordner außerhalb Ihres Home-Verzeichnisses, ändern install, update,
-uninstall und `apothem rollback` Dateien in diesem Ordner, weil es eben diesen
-Ordner nennt. Ein Link an `~/.config`, der aus Ihrem Home-Verzeichnis
-hinausführt, stoppt die Installation weiterhin. Prüfen Sie `CODEX_HOME`, bevor
-Sie Apothem in einem Projektordner ausführen, der es setzt.
+- Damit der Block geladen wird, leeren oder entfernen Sie die Override-Datei, oder verschieben Sie ihren Text nach `AGENTS.md`,
+  außerhalb des Blocks.
+- Eine leere Override-Datei oder ein symbolischer Link auf `AGENTS.md` ist in Ordnung. Ein Hardlink oder eine Kopie
+  nicht: Sie wird zu einer eigenen Datei, wenn eine Installation `AGENTS.md` neu schreibt.
 
-Codex reserviert `~/.codex/rules/` für `.rules`-Ausführungsrichtlinien. Apothem
-legt dort keine Markdown-Verhaltensregeln ab; es hält sie in
-`~/.config/apothem/` vor und verweist aus `AGENTS.md` und den installierten
-Skills auf sie. Frühere Releases (das [Changelog](/docs/changelog) nennt sie)
-entfernten bei jeder Installation und Aktualisierung den gesamten Ordner
-`~/.codex/rules/` samt Ihren `.rules`-Dateien, nachdem sie ihn nach
-`~/.apothem/backups/<timestamp>/codex/.codex/rules/` kopiert hatten.
-Das aktuelle Release löscht nie einen Backup-Satz, der diese Kopie enthält, aber
-die Aufbewahrungsregel eines früheren Releases hat ältere Sätze möglicherweise
-bereits gelöscht. Kopieren Sie `~/.apothem/backups/` an einen anderen Ort, bevor
-Sie Apothem erneut ausführen, kopieren Sie die `.rules`-Dateien von Hand zurück
-nach `~/.codex/rules/` und führen Sie dann `apothem update` aus.
-`apothem rollback --install-id` macht die gesamte frühere Installation rückgängig
-und ist daher nicht der Weg, diese Dateien wiederherzustellen.
+## Ein anderer Codex-Ordner
 
-Codex lädt eine Anweisungsdatei aus seinem Home-Ordner (`~/.codex` oder dem
-Ordner, den `CODEX_HOME` nennt): `AGENTS.override.md`, wenn diese Datei Text
-enthält, und `AGENTS.md` nur andernfalls. Der Apothem-Block kommt in
-`AGENTS.md`, daher hindert eine `AGENTS.override.md` mit Text in diesem Ordner
-Codex daran, ihn zu laden, es sei denn, die Override-Datei ist ein symbolischer
-Link auf `AGENTS.md`. Ein Hardlink oder eine Kopie ist eine eigene Datei, sobald
-eine Installation `AGENTS.md` neu schreibt, und erhält daher den Hinweis.
-`apothem install`, `apothem update` und `apothem verify` geben in diesem Fall
-einen Hinweis aus, der die Datei nennt. Eine leere `AGENTS.override.md` wird
-übersprungen und erhält daher keinen Hinweis. Um den Block zu laden, leeren oder
-entfernen Sie die Override-Datei oder verschieben Sie ihren Text in `AGENTS.md`
-außerhalb des Apothem-Blocks.
+Setzen Sie `CODEX_HOME`, und sowohl Codex als auch die Installation verwenden diesen Ordner statt `~/.codex/`. Die Skills bleiben in
+`~/.agents/skills/` und die Regeln in `~/.config/apothem/`.
+
+- **Verwenden Sie einen vollständigen Pfad.** Wie bei Codex wird ein führendes `~` nicht expandiert, und ein relativer Pfad
+  hängt von dem Ordner ab, in dem Sie sich befinden. Leer zählt als nicht gesetzt.
+- **Der Ordner muss nicht existieren.** Codex bricht ab, wenn er fehlt; die Installation legt ihn an.
+- **Ein Projekt kann die Variable setzen,** in einer `.envrc` oder einem Skript, das Sie in Ihre Shell einlesen. Install, update,
+  uninstall und `apothem rollback` ändern dann Dateien in diesem Ordner, auch außerhalb Ihres
+  Home-Verzeichnisses. Prüfen Sie die Variable, bevor Sie Apothem in einem solchen Projekt ausführen.
+
+### Links
+
+Eine Windows-Junction zählt als Link.
+
+| Link | Was passiert |
+| --- | --- |
+| `~/.config` führt zu einem Ordner innerhalb Ihres Home-Verzeichnisses | Ihm wird gefolgt |
+| `~/.config` führt aus Ihrem Home-Verzeichnis hinaus | Jede Codex-Installation bricht ab, bevor sie schreibt, egal was `CODEX_HOME` ist. Lassen Sie den Link in Ihr Home-Verzeichnis führen |
+| `CODEX_HOME` ist ein Pfad innerhalb Ihres Home-Verzeichnisses, aus dem ein Link hinausführt | Install, uninstall und rollback brechen ab. Geben Sie stattdessen den äußeren Pfad selbst an |
+| Ein Link liegt auf einem Pfad, den die Installation in `CODEX_HOME` schreibt | Die Installation bricht mit `target path crosses a link` ab, oder mit `target escapes the folders Apothem may write to`, wenn er aus dem Ordner hinausführt, der `CODEX_HOME` enthält |
 
 ## Codex-Plugin
 
-Apothem liefert außerdem ein Codex-Plugin aus, das aus dem Plugin-Marktplatz des
-Repositorys hinzugefügt wird (die [Installationsanleitung](/docs/install) führt
-die Befehle unter Kanal 7 auf). Das Plugin ist ein Bootstrap: Es bündelt einen
-Einstiegs-Skill, der die Engine ausführt, und `apothem install --harness codex`
-schreibt alles, was oben aufgeführt ist.
+Sie können auch das Codex-Plugin aus dem Marketplace des Repositorys hinzufügen
+([Befehle](/docs/install), Kanal 7). Es enthält einen Skill, `apothem`, der Apothem ausführt.
+`apothem install --harness codex` schreibt weiterhin alles auf dieser Seite.
 
-Das Plugin liegt in `plugins/apothem/`. Sein Manifest ist eine `plugin.json` im
-Wurzelverzeichnis, der Ort, den Codex für ein neues Paket dokumentiert. Das
-Manifest nennt keinen Skills-Pfad, weil Codex das Verzeichnis `skills/` eines
-Plugins vom Plugin-Wurzelverzeichnis aus erkennt. Eine Datei
-`.codex-plugin/plugin.json` bleibt daneben als Kompatibilitäts-Fallback für
-Codex-Builds bestehen, die nur diesen älteren Ort lesen; Codex unterstützt ihn
-weiterhin und behandelt das Manifest im Wurzelverzeichnis als maßgeblich für die
-Identität des Plugins. Beide Dateien tragen die Release-Version, und ein Test
-hält sie an der Version der Engine fest.
+- **Layout.** Das Plugin liegt in `plugins/apothem/`. Sein Manifest ist `plugin.json` im
+  Stammverzeichnis. `.codex-plugin/plugin.json` ist eine Kopie für ältere Codex-Builds, die nur dort
+  lesen. Codex findet `skills/` selbst.
+- **Keine Agenten, Hooks oder MCP-Server.** Codex dokumentiert keine Agenten in einem Plugin. Es beschränkt
+  Plugin-Hooks auf Plugins, die von Hand in Codex desktop installiert wurden, und vertraut ihnen nicht
+  automatisch.
+- **Marketplace-Richtlinie.** `policy.installation` ist `AVAILABLE` und `policy.authentication`
+  ist `ON_INSTALL`, die Standardwerte, die Codex dokumentiert.
 
-Das Plugin bündelt keine Agenten, Hooks oder MCP-Server. Codex dokumentiert keine
-Komponente für benutzerdefinierte Agenten in Plugins, daher schreibt die Engine
-Agenten weiterhin nach `~/.codex/agents/*.toml`. In einem Plugin gebündelte Hooks
-sind auf Plugins beschränkt, die in Codex Desktop manuell installiert werden, und
-gelten nicht automatisch als vertrauenswürdig, daher schreibt die Engine sie
-weiterhin nach `~/.codex/hooks.json`.
+## Prüfen, aktualisieren und deinstallieren
 
-Der Marktplatzeintrag setzt den `policy`-Block, den Codex Autoren immer
-aufzunehmen anweist: `policy.installation` ist `AVAILABLE` und
-`policy.authentication` ist `ON_INSTALL`, die Standardwerte, die Codex für einen
-neuen Eintrag dokumentiert.
+[Der gemeinsame Abschnitt](/docs/harnesses#check-update-and-uninstall) behandelt alle drei. Für
+Codex gilt:
 
-## Verifizierung
+- **Die erste Aktualisierung von einem alten Release** kann die Skill-Ordner in die Form umschreiben, die alle
+  Installationen teilen. Sie sichert sie zuerst, und `apothem rollback --harness codex` stellt sie
+  wieder her.
+- **Eine Deinstallation nimmt die Skills auch anderen Werkzeugen,** es sei denn, eine andere Apothem-Installation
+  verwendet sie.
+- **Bei einem eigenen `CODEX_HOME`** haben frühere Releases Kopien neben diesem Ordner abgelegt, in
+  `.agents/skills/` und `.config/apothem/`. Keine Deinstallation entfernt sie. Löschen Sie sie von Hand.
 
-```bash
-apothem verify --harness codex
-```
+### `.rules`-Dateien wiederherstellen
 
-Der Befehl verify bestätigt Folgendes:
+Frühere Releases haben bei jeder Installation und Aktualisierung das gesamte `~/.codex/rules/` entfernt, Ihre
+`.rules`-Dateien eingeschlossen. Der
+[Changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) nennt sie.
+Jedes hat den Ordner zuerst nach `~/.apothem/backups/<timestamp>/codex/.codex/rules/` kopiert. Dieses
+Release löscht eine solche Kopie nie, ein früheres hat sie aber möglicherweise gelöscht.
 
-1. Die native Konfiguration existiert am erwarteten Pfad.
-2. Jedes verwaltete Ziel existiert; verwaltete Dateien sind nicht leer, und
-   JSON- oder YAML-Konfigurationen lassen sich parsen. Fügen Sie `--profile PATH`
-   hinzu, um außerdem zu bestätigen, dass die installierten Dateien zu diesem
-   Profil passen.
-3. Die adapterspezifische Verifizierungsroutine meldet Erfolg.
+1. Kopieren Sie `~/.apothem/backups/` an einen anderen Ort, bevor Sie Apothem erneut ausführen.
+2. Kopieren Sie die `.rules`-Dateien von dort von Hand zurück nach `~/.codex/rules/`.
+3. Führen Sie `apothem update --harness codex` aus.
 
-Wenn der Apothem-Block in `AGENTS.md` steht und daneben im Codex-Home eine
-`AGENTS.override.md` mit Text liegt, gibt verify außerdem einen Hinweis aus, der
-die Override-Datei nennt, weil Codex diese Datei statt des Blocks lädt. Der
-Hinweis lässt die Prüfung nicht fehlschlagen, und verify gibt keinen aus, wenn
-der Block nicht installiert ist.
+Verwenden Sie dafür nicht `apothem rollback --install-id`. Es macht die gesamte frühere Installation rückgängig.
 
-## Aktualisierung
-
-```bash
-apothem update --harness codex
-```
-
-Aktualisiert den Codex-Bootstrap, die konvertierten Agenten, die Skills und die
-Unterstützungskohorten.
-
-Die Skill-Ordner in `~/.agents/skills/` werden in einer Form geschrieben, die
-jede Apothem-Installation dieses Ordners teilt: Die `SKILL.md`-Header-Schlüssel
-`version`, `updated`, `archetype` und `portability` stehen unter einer
-`metadata`-Map, und `userInvocable` wird als `user-invocable` geschrieben. Die
-erste Aktualisierung nach dem Upgrade schreibt die Ordner, die eine
-Codex-Installation früher geschrieben hat, in diese Form um und sichert jeden
-Ordner, den sie ändert. `apothem rollback --harness codex` stellt
-sie wieder her.
-
-## Deinstallation
-
-```bash
-apothem uninstall --harness codex
-```
-
-Entfernt den Apothem-Block aus `~/.codex/AGENTS.md` und behält jeden Text
-außerhalb davon, und entfernt Apothems Einträge aus `~/.codex/hooks.json` und
-behält Ihre eigenen. Entfernt außerdem die Apothem-Dateien in `~/.codex/hooks/`,
-`~/.codex/agents/`, `~/.agents/skills/` und
-`~/.config/apothem/{rules,templates}/`, sofern keine andere Apothem-Installation
-sie noch nutzt (die Deinstallation behält diese und listet sie auf); andere
-Dateien in diesen Ordnern bleiben bestehen. Aus `~/.agents/skills/` entfernte
-Skills verschwinden auch aus den anderen Werkzeugen, die es ebenfalls laden
-(siehe [Kompatibilitätshinweise](#kompatibilitätshinweise)). Wenn Sie
-`CODEX_HOME` auf einen anderen Ordner als `~/.codex` gesetzt und mit einem
-früheren Release installiert haben, werden die Kopien, die dieses Release neben
-diesem Ordner geschrieben hat (`<CODEX_HOME>/../.agents/skills/` und
-`<CODEX_HOME>/../.config/apothem/`), nicht entfernt; löschen Sie sie von Hand.
-Jede Datei wird unter
-`~/.apothem/backups/` gesichert, bevor sie geändert oder entfernt wird. Die
-YAML-Datei des gemeinsamen Profils und die Apothem-Engine bleiben unberührt.
-
-## Konformitäts-Gate
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Führen Sie ihn aus Ihrem Projektordner aus. Unter Windows verwenden Sie `python`
-statt `python3` und den vollständigen Pfad, da Windows PowerShell und cmd `~`
-nicht expandieren:
-`$HOME\.apothem\src\apothem\conformity\gate.py` in PowerShell oder
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` in cmd. Der Pfad ist der
-Ort, an den der Installer die Engine legt, und `-E -s` hält Ihren `PYTHONPATH`
-und die Site-Packages des Benutzers aus dem Gate heraus;
-[Konformitäts-Gate](/docs/conformity-gate) erklärt beides und die anderen
-Installationen.
-
-## Fehlerbehebung
-
-| Symptom | Behebung |
-|---------|-----|
-| Konfigurationsdatei nicht gefunden | Führen Sie `apothem install --harness codex` erneut aus |
-| Verifizierung fehlgeschlagen | Führen Sie `apothem update --harness codex` aus und verifizieren Sie dann erneut |
-| Unerwarteter Konfigurationsinhalt | Prüfen Sie `~/.config/apothem/profile.yaml` oder `--profile PATH` und führen Sie dann `apothem update --harness codex` erneut aus |
-
-## Konfigurationsschalter
-
-| Flag | Standard | Beschreibung |
-|------|---------|-------------|
-| `--dry-run` | `false` | Vorschau der Installation, ohne Dateien zu schreiben. |
-
-## Siehe auch
-
-- [Alle Harnesses](/docs/harnesses) — der vollständige Katalog der unterstützten Werkzeuge
-- [Installationsanleitung](/docs/install) — Apothem in diesen Harness installieren
-- [Referenz zu `apothem harnesses`](/docs/cli-reference/harnesses) — Adapter über die CLI auflisten und untersuchen
+Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),
+[Konformitäts-Gate](/docs/harnesses#conformity-gate) und
+[häufige Probleme](/docs/harnesses#common-problems).

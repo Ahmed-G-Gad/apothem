@@ -2,87 +2,60 @@
 title: "Host-agnostic posture"
 description: "How Apothem achieves a host-agnostic posture via the shared profile and harness adapters."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem is designed around a single principle: your governance configuration
-should outlast any single harness. The shared Apothem profile
-is a schema-validated YAML file at `~/.config/apothem/profile.yaml` or
-`--profile PATH`; packaged Apothem cohorts provide commands, rules, skills,
-hooks, templates, statuslines, output styles, and delegation definitions.
-Per-harness adapters under `src/apothem/harnesses/<harness>/` translate those inputs into the format
-each supported harness requires:
-
-```text
-Claude Code, Cursor, Gemini CLI, GitHub Copilot, Codex, Windsurf,
-OpenCode, Antigravity, Open-Claw, Hermes, Qwen Code,
-CodeBuddy, Kiro, Trae, Zed, GLM (Z.ai), Kimi Code
-```
-
-## The core idea
-
-Host-agnosticism means your *intent* — who you are, how you want assistants to
-behave, the rules they must follow — lives in one place that no single harness
-owns. The harnesses are interchangeable consumers of that intent. When a new
-assistant arrives, you adopt it by adding an adapter, not by re-authoring your
-configuration. When an assistant you used falls out of favor, you drop it
-without losing the governance you built. The profile is the asset; the harness
-is a render target. A harness may be used for coding, chat, cowork, research, or
-writing — the profile is agnostic to what the harness is for.
-
-This is a deliberate inversion. The common path is to configure each tool
-directly, which makes your investment hostage to that tool's longevity and
-format. Apothem treats configuration as portable capital and the harness as a
-disposable terminal.
+Who you are, how you want an assistant to work, and the rules it must follow live in one
+file that no tool owns: your profile, `~/.config/apothem/profile.yaml`. Each harness gets
+its own files made from it. You can add a harness, or drop one, without writing your
+configuration again.
 
 ## The problem
 
-Every harness has its own config format:
+Every harness has its own format, and separate files drift apart:
 
 ```text
 Claude Code:    CLAUDE.md + settings.json
-Cursor:         .cursor/rules/*.mdc
+Grok Build:     .cursor/rules/*.mdc
 GitHub Copilot: .github/copilot-instructions.md
 Windsurf:       .devin/rules/
 Codex:          AGENTS.md
 ```
 
-Without Apothem, you maintain N separate config files that drift apart over time.
-
-## The Apothem solution
+## What Apothem does
 
 ```text
-One shared Apothem profile (YAML) + packaged cohorts
-    identity.name
-    preferences.style
-    rules[]
+Your profile (YAML) + the rules, commands, skills and hooks Apothem ships
          |
          v
-    Adapter layer (HarnessAdapter protocol — src/apothem/harnesses/<harness>/)
+    one adapter per harness
          |
-         +---> Claude Code adapter   -> ~/.claude/
-         +---> Cursor adapter        -> .cursor/rules/*.mdc
-         +---> Copilot adapter       -> .github/copilot-instructions.md
-         +---> Windsurf adapter      -> .devin/rules/
+         +---> Claude Code   -> ~/.claude/
+         +---> Grok Build    -> .cursor/rules/*.mdc
+         +---> Copilot       -> .github/copilot-instructions.md
+         +---> Windsurf      -> .devin/rules/
          +---> ...
 ```
 
-You edit the shared profile once, then run `apothem update --harness <name>` or
-`apothem update --harness all --project <path>` to propagate the change.
-`apothem harnesses list` prints the registered set.
+You edit the profile once, then apply it:
+
+```bash
+apothem update --harness <name>
+apothem update --harness all --project <path>
+```
+
+`apothem status` shows a harness that no longer matches the profile, and `apothem update`
+fixes it. `apothem harnesses list` prints the twenty names. Nothing in the profile depends
+on what you use a harness for: coding, chat, research or writing.
 
 ## Why "apothem"
 
-The name encodes the architecture. In geometry, an *apothem* is the perpendicular
-from a regular polygon's **center** to the **midpoint of one of its sides** — the
-single distance from the core to every edge, identical along every direction. That
-is the design: one shared profile at the center, seventeen equidistant harnesses on the
-perimeter, every materialization the same length away from the source of truth. The
-core does not change when an edge changes; the edges share a single relationship to
-the core. Because every harness derives from one profile, drift is detectable
-(`apothem status` reports it) and correctable (`apothem update` re-materializes it).
+In geometry, an *apothem* is the line from the center of a regular polygon to the middle of
+one of its sides. It has the same length for every side. The profile is the center, and the
+harnesses are the sides: each is made straight from the profile, and changing one does not
+change the others.
 
-## Portability guarantees
+## What the `portability` mark means
 
-Commands and helpers marked `portability: universal` translate to every harness whose registry
-entry supports a command surface (converted or support-tree); harnesses without one receive no commands. The engine does not evaluate the marker. Commands and helpers marked `portability: project-specific`
-may require per-harness override documentation in the file body.
+Every command and helper that Apothem ships is marked `portability: universal`: its text
+works in any harness that can take a command or a helper, in the harness's own format or as
+a support file. The mark is for readers; Apothem does not act on it. A harness with no place
+for commands gets none.

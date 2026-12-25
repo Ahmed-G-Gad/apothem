@@ -2,9 +2,10 @@
 title: "rollback"
 description: "CLI reference for the apothem rollback command."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Restore a harness to the state before its recorded install.
+Put a harness back to the state it was in before an install: the newest install
+still in place, or the one you name with `--install-id`. Running it again undoes
+the install before that one.
 
 ## Synopsis
 
@@ -15,134 +16,86 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
                  [--format plain|json] [--json] [--no-color]
 ```
 
-`rollback` returns each selected harness to the state it was in before the
-recorded install pass — by default the newest install still in place, or the
-one named by `--install-id`. A second `rollback` therefore undoes the install
-before the one the first undid. An `--install-id` naming an install that a
-rollback or uninstall already reversed is refused with
-`rollback.already_reversed` (exit 1), and nothing changes. Working through
-that install's ledger record, newest change first, it:
+- It asks before each harness, unless you pass `--yes`. When it cannot ask (JSON
+  output, or no terminal), it stops with `rollback.confirmation_required` (exit
+  code `1`) until you pass `--yes`.
+- `--harness all` covers every registered harness, including those the profile's
+  `exclude_harnesses` skips during an install. A harness with no recorded install
+  counts as a failure, and the run goes on with the rest.
+- An install can be rolled back while its record is among the newest 10 for that
+  install folder. [`apothem backups prune`](/docs/cli-reference/backups) can lower
+  that number once. An older id reports `rollback.no_record`; copy its files from
+  the backup set by hand if you still have it.
 
-- restores every file and directory the install overwrote from the backup the
-  install captured, at its recorded path (a directory the install replaced is
-  restored exactly, without the files the install added to it);
-- removes every file and directory the install created, as long as it still
-  has the content that install wrote: a file you made at that path since, or
-  one you edited, stays with a `Warning:` line (a `warnings` entry under
-  `--json`), and so does a folder holding it. An empty folder inside a folder
-  the install created is removed, one you made included. The line lists each
-  file it kept, the files inside a kept folder included, whether or not a
-  restore failed, and the `warnings` entry lists them as `files`. An install
-  recorded by an earlier release does not say what it wrote, and rollback
-  compares nothing with this release, so what it created stays: each such
-  path gets a `Warning:` line saying that rollback cannot tell it is
-  Apothem's. It also puts back any legacy-layout path the install swept away.
-  A path the current release no longer sweeps (a folder that may hold your
-  own files) is restored only where files are missing: every file there now
-  is kept, and the output names the backup used. A file it cannot write is
-  listed for you to copy by hand, and the rollback then exits 2 (partial)
-  when it wrote any other file.
-  A path that is now a link (a symlink or a Windows junction), or a file
-  where the backup has a folder or the other way round, is never written
-  through. Nothing is restored there, and nothing is restored either when the
-  path's backup is gone. The rollback still exits 0 and prints a `Warning:`
-  line (a `warnings` entry under `--json`) that names the backup to copy from
-  by hand. Rollback reaches that install only while its record is among the
-  newest 10 kept (below). `apothem backups prune --keep N` prunes to `N` once;
-  the next install, update, uninstall or rollback prunes to 10 again. The
-  backup set itself stays even after the record goes, so copying the files
-  out of it by hand is the dependable way back;
-- removes the shared data stores (`memory`, `contexts`, `learning`) the
-  install created, unless another installed harness still uses them;
-- removes the directories the install created, once they are empty.
+## What a rollback changes
 
-A file or folder in your home directory that other installs also use (a skills
-folder, or `~/.config/apothem/`) is treated like the shared data stores:
-rollback keeps it while another install still lists it, and restores or removes
-it only for the last install that uses it. A folder this install found already
-in place (a second tool installed after the first) goes with the last install
-that uses it when an install that has since let go of it created it, so rolling
-back every tool leaves nothing behind, even when the tool that created the
-folder was installed again or updated in between. A folder Apothem removed
-and you put back yourself, from a backup say, is yours: a rollback keeps it.
-A rollback reverses only the install recorded with your home spelled as it is
-when the rollback runs. When the same tool was also installed with your home
-spelled another way (through a link to it, or in another case on Windows or
-macOS), that install still uses the shared folders and keeps them. The files
-in the tool's own folder are handled one by one: rolling back the install that
-first wrote them removes the ones the other install left as they were, such as
-its hook scripts, and keeps with a warning the ones the other install rewrote,
-such as its instruction file. Run `apothem update` with your home spelled the
-other way afterwards, so that install passes `apothem verify` again. A rollback
-run with your home spelled that way reverses that install too. When an
-install's record that could use the folder cannot be read, rollback stops with
-an error before it changes anything and writes no `rollback` record; repair
-the record and run it again.
+- **Files the install overwrote** come back from the backup it took. A folder it
+  replaced comes back exactly, without the files the install added.
+- **Files the install created** are removed while they still have the content it
+  wrote. A file you edited, or made at that path since, stays with a `Warning:`
+  line, and so does the folder that holds it.
+- **`memory/`, `contexts/` and `learning/`** go when the install created them, no
+  other installed harness uses them, and they are still empty. One that holds
+  entries of yours stays with a `Warning:` line, and the next install uses it.
+- **Folders the install created** go once they are empty. An empty folder you
+  made inside a skill or another folder it copied goes too.
+- **Folders of an older layout** that the install cleared come back. One that may
+  hold your own files gets back only the files that are missing now. A file it
+  cannot write is listed for you to copy by hand, and the rollback exits `2` (`1`
+  when it changed nothing else). Nothing is restored where the path is now a
+  link, where a file stands in place of a folder (or the other way round), or
+  where the backup is gone: a `Warning:` names the backup to copy from.
 
-A rollback also stops before it changes anything, and writes no `rollback`
-record, when a link leads the tool's folder out of your home directory: a
-`CODEX_HOME` or `XDG_CONFIG_HOME` spelled inside your home directory, such as
-`~/work/tool`, where `~/work` became a link to another drive after the
-install. On Windows a junction counts as a link. The error reads `rollback
-refused: target path crosses a link` and names the link and the folder it
-leads to, and the command exits 1 without asking for confirmation first. Make
-the link lead to a folder inside your home directory, or replace it with the
-folder itself, and run the rollback again. A folder you spell as a path
-outside your home directory is followed.
+Everything it removes or replaces is copied to `~/.apothem/backups/` first, so
+you can undo a rollback by hand.
 
-Everything rollback removes or replaces is first copied into the Apothem backup
-root (`~/.apothem/backups/`), so a rollback can itself be undone by hand.
-Rollback then appends a `rollback` record to the harness ledger. Rolling back an
-older install restores or removes only the targets that older install recorded,
-and drops every install after it from the ledger's active installs at the same
-root. Files a later install added outside those targets stay in place.
+Rolling back an older install touches only what that install recorded, and also
+drops every later install at the same folder from the active ones. Files a later
+install added elsewhere stay.
 
-The ledger keeps the newest 10 install records per install root (with the
-backups they reference); an older install can no longer be rolled back by id
-and reports `rollback.no_record`. [`apothem backups prune`](/docs/cli-reference/backups)
-lowers that bound on demand, and never removes the backup the latest install
-restores from.
+An install made by an earlier release may not say what it wrote. Rollback then
+restores the files it overwrote and leaves the ones it created, with a `Warning:`
+where it can name them.
 
-An install record from an earlier release that does not mark which files the
-install created rolls back by restoring the overwritten files only.
+### Shared folders in your home directory
 
-Confirmation is prompted per harness unless `--yes` is supplied. When no
-prompt is possible — `--format json` (prompt text would corrupt the single
-JSON document) or a non-interactive shell (no TTY) — the command refuses up
-front with a structured `rollback.confirmation_required` error (exit 1)
-unless `--yes` is supplied. `--install-id` and `--last` select the install
-pass and are mutually exclusive.
+A skills folder, or `~/.config/apothem/`, stays while another install lists it,
+and is restored or removed with the last install that uses it. A folder you put
+back yourself is yours and stays.
 
-A `--harness all` rollback is deliberately exhaustive: it covers every
-registered harness, including any the profile's `exclude_harnesses` skips
-during install — restoring pre-install state is a cleanup operation, so it
-reaches records a previously broader install may have left. A harness with no
-recorded install fails as an `"outcome": "error"` row in `results` (see JSON
-output), and the run continues with the remaining harnesses. The command then
-exits 1 when nothing was rolled back, or 2 (partial result) when at least one
-target was rolled back and a failure was also recorded.
+A tool installed twice, with your home folder spelled two ways (through a link to
+it, say), counts as two installs here. Rolling back one can remove files the
+other still needs. Afterwards, with your home spelled the other way, run
+`apothem update` to repair that install, or `apothem rollback` to reverse it too.
+
+### When it stops before changing anything
+
+- `rollback refused: target path crosses a link` (exit code `1`): a link leads the
+  tool's folder out of your home directory, such as a `CODEX_HOME` of
+  `~/work/tool` with `~/work` linked to another drive. On Windows a junction
+  counts as a link. Make the link lead to a folder inside your home directory, or
+  replace it with the folder itself, then run it again. A folder you spell as a
+  path outside your home directory is followed.
+- The record of an install that could use a shared folder cannot be read. Repair
+  the record, then run it again.
 
 ## Options
 
 | Option | Description |
 |---|---|
-| `--harness NAME` | Harness adapter to roll back, or `all` for the registry-wide set (required). |
-| `--install-id ULID` | Roll back the named install pass, if it is still in place. Defaults to the newest install still in place. |
-| `--last` | Roll back the newest install still in place (the default; the explicit form). Mutually exclusive with `--install-id`. |
-| `--yes` | Skip the per-harness confirmation prompt. |
-| `--project PATH` | Project root for project-scope harnesses. Required when the selected set includes project-scope adapters. |
-| `--quiet`, `-q` | Suppress informational output; only errors are emitted. |
-| `--verbose`, `-v` | Accepted for consistency with other commands; this command prints no extra output. |
+| `--harness NAME` | Harness to roll back, or `all` (required). |
+| `--install-id ULID` | Roll back this install, if it is still in place. |
+| `--last` | Roll back the newest install still in place (the default). Cannot be combined with `--install-id`. |
+| `--yes` | Skip the confirmation prompt. |
+| `--project PATH` | Project folder. Required when a project harness is selected, so with `all` too. |
+| `--quiet`, `-q` | Print only errors. |
+| `--verbose`, `-v` | Accepted for consistency; prints nothing extra. |
 | `--format plain\|json` | Output format (default: `plain`). |
 | `--json` | Shorthand for `--format json`. |
 | `--no-color` | Disable ANSI color codes in output. |
 | `-h`, `--help` | Show help and exit. |
 
 ## JSON output
-
-The example is the envelope for a single named harness. Under `--harness all`,
-`harness` is `all`, `output_path` is `null`, and `results` carries the rows of
-every selected harness.
 
 ```json
 {
@@ -161,58 +114,48 @@ every selected harness.
 }
 ```
 
-Each restored or removed target appears in `results` with
-`"operation": "rollback"` and an `outcome` of `created` or `updated` (and in
-`files_written`); the `message` says whether the path was restored or removed.
-A failed restore (for example, a backup that was deleted) is
-`"outcome": "error"`. An install that recorded no changes is reported with
-`"outcome": "skipped"`. A swept path where nothing was restored (it is now a
-link, a file stands where the backup has a folder or the other way round, or
-its backup is gone) is a `skipped` row in `results` and also an entry in
-`warnings`, and the rollback still exits 0:
+With `--harness all`, `harness` is `"all"` and `output_path` is `null`. Each
+path has a `results` row with `"operation": "rollback"`:
 
-```json
-{
-  "harness": "claude-code",
-  "outcome": "advisory",
-  "operation": "rollback",
-  "path": "C:\\Users\\Example\\.claude\\commands",
-  "message": "left in place: C:\\Users\\Example\\.claude\\commands is now a link, so nothing was restored there; copy what you need from C:\\Users\\Example\\.apothem\\backups\\20261001T000000Z\\claude_code\\.claude\\commands"
-}
-```
+| `outcome` | Meaning |
+| --- | --- |
+| `created`, `updated` | Restored or removed, as `message` says. The path is also in `files_written`. |
+| `skipped` | The install recorded no changes, or nothing was restored at that path. The second case also has a `warnings` entry. |
+| `error` | A restore failed, for example because its backup is gone. |
 
-A result refused at a link names the link in `detail.symlink` and the folder
-it leads to in `detail.leads_to`, as in
-[`apothem install`](/docs/cli-reference/install#json-output).
+A path kept with a warning is a `warnings` entry that lists the kept `files`. A
+refusal at a link names the link in `detail.symlink` and the folder it leads to
+in `detail.leads_to`.
 
-When no matching install record exists for a single
-named harness, the command reports a `rollback.no_record` error with
-`"status": "error"`, and an `--install-id` of an install already rolled back
-or uninstalled reports `rollback.already_reversed`. Once the ledger has
-trimmed that record (see above), such an id reports `rollback.no_record`
-instead. Under `--harness all`, a harness with no matching record
-is an `"outcome": "error"` row in `results` instead.
+Error codes for a single harness:
+
+| Code | Meaning |
+| --- | --- |
+| `rollback.no_record` | No matching install is recorded. |
+| `rollback.already_reversed` | That `--install-id` was already rolled back or uninstalled. Nothing changes. |
+| `rollback.ledger_corrupt` | The harness's install record cannot be read. |
+| `rollback.conflicting_selectors` | You passed both `--install-id` and `--last`. |
+| `rollback.confirmation_required` | The command could not ask, and `--yes` was not passed. |
 
 ## Examples
 
 ```bash
 apothem rollback --harness claude-code --last
 apothem rollback --harness claude-code --install-id 01J9Z… --yes
-apothem rollback --harness cursor --project . --last --json
+apothem rollback --harness grok-build --project . --last --json
 ```
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| 0 | Rolled back successfully, or nothing to roll back (the install recorded no changes); also when a swept path was left in place with a `Warning:` line (a `warnings` entry under `--json`) |
-| 1 | Expected error — no install record, conflicting selectors, unknown harness, missing project root, or confirmation declined or unavailable (non-interactive or JSON mode without `--yes`) |
-| 2 | Partial result — at least one target was rolled back and a failure was also recorded (a failed restore or, under `--harness all`, a harness with no install record) |
+| 0 | Rolled back, or the install recorded no changes. Also when a path was left in place with a `Warning:` line. |
+| 1 | Nothing was rolled back: no install record, conflicting selectors, unknown harness, missing project folder, a refused link, or confirmation declined or unavailable. |
+| 2 | Partly done: something was rolled back and something failed, such as one restore or, with `all`, a harness with no install record. |
 | 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 
 ## See also
 
-- [apothem install](/docs/cli-reference/install) — install a harness configuration
-- [apothem update](/docs/cli-reference/update) — re-install from the current shared profile
-- [apothem uninstall](/docs/cli-reference/uninstall) — remove a harness configuration
-- [apothem status](/docs/cli-reference/status) — report install, verify, and drift state
+- [apothem backups](/docs/cli-reference/backups): prune backup sets
+- [apothem uninstall](/docs/cli-reference/uninstall): remove a harness configuration
+- [apothem status](/docs/cli-reference/status): install, verify and drift state

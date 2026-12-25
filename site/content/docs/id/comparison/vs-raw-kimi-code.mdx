@@ -1,61 +1,42 @@
 ---
-title: "Apothem versus konfigurasi manual Kimi Code"
-description: "Memelihara AGENTS.md akar proyek dan berkas pendukung .kimi-code/ milik Kimi Code dengan tangan versus merendernya dari profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah Kimi Code"
+description: "Yang Anda tulis manual untuk AGENTS.md dan folder .kimi-code milik Kimi Code, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "f5ddfe61adc7d28d"
+sourceHash: "94838ff5cfb35351"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Kimi Code membaca `AGENTS.md` di akar proyek sebagai berkas instruksinya dan
-menyimpan konfigurasi proyek di bawah `<project>/.kimi-code/`, termasuk
-permukaan MCP `.kimi-code/mcp.json` yang dimiliki operator. Anda dapat menulis
-berkas instruksi itu beserta kohor pendukungnya dengan tangan, per proyek,
-selamanya. Adapter kimi-code dari Apothem merender permukaan tata kelola ke
-dalam `AGENTS.md` sebagai blok terkelola dari profil bersama dan menjaganya
-tetap konsisten di setiap harness dan setiap proyek. Halaman ini membandingkan
-memelihara konfigurasi tersebut dengan tangan terhadap mengelolanya dengan
-Apothem.
+Kimi Code membaca instruksi proyek dari `AGENTS.md` atau `.kimi-code/AGENTS.md`
+([instruksi](https://moonshotai.github.io/kimi-code/en/customization/agents)).
 
-## Perbandingan upaya
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | `AGENTS.md` di setiap proyek | Satu blok bertanda di berkas itu. Teks Anda di luar blok tetap ada |
+| Aturan | Teks di `AGENTS.md` | Berkas di `.kimi-code/.apothem/support/rules/` yang dirujuk blok itu |
+| Skill dan perintah | Folder di `.kimi-code/skills/` | Ditulis ke folder itu; perintah menjadi skill |
+| Agen pembantu | Berkas di `.kimi-code/agents/` | Dua belas berkas di folder itu, dengan nama alat yang dipakai Kimi Code |
+| Hook | `[[hooks]]` di `~/.kimi-code/config.toml` | Tidak didaftarkan. Skripnya disimpan sebagai berkas referensi |
 
-| Tugas | Konfigurasi manual | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis permukaan instruksi `AGENTS.md` | Menulis dengan tangan dan menyinkronkan ulang per proyek | Satu blok terkelola yang dirender dari profil bersama |
-| Menjaga aturan, command, skill, agen tetap tersinkron | Salin manual per proyek | Skill dan command (sebagai skill) di bawah `<project>/.kimi-code/skills/`; helper sebagai sub-agen di bawah `<project>/.kimi-code/agents/`; aturan, hook, dan templat di bawah `<project>/.kimi-code/.apothem/support/`, pada setiap pemasangan |
-| Mempertahankan prosa operator saat penyegaran | Penggabungan manual | Blok dibatasi sentinel; prosa operator di luarnya dipertahankan |
-| Menjaga aturan selaras dengan harness lain | Manual, per alat | Otomatis pada `apothem update` |
-| Memverifikasi konfigurasi sudah benar | Inspeksi manual | `apothem verify --harness kimi-code --project <path>` |
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Apa yang dikelola Apothem
+## Yang tetap milik Anda
 
-Adapter kimi-code merender aturan bersama dan permukaan tata kelola ke dalam
-blok terkelola `AGENTS.md` di akar proyek, dan memasang skill, serta command
-yang dibungkus sebagai skill, di `.kimi-code/skills/`, direktori skill proyek
-yang dimuat Kimi Code. Helper menjadi sub-agen Kimi Code di `.kimi-code/agents/`,
-dengan nama alatnya diterjemahkan ke nama yang dicocokkan Kimi Code. Kohor hook,
-aturan, dan templat ditempatkan di bawah `.kimi-code/.apothem/support/`: Kimi
-Code membaca hook dari `~/.kimi-code/config.toml` cakupan pengguna, yang tidak
-ditulis oleh adapter. Adapter ini tidak menulis `.kimi-code/mcp.json`; permukaan
-MCP tetap dimiliki operator.
-Kimi Code membaca instruksi proyek dari `AGENTS.md` atau
-`.kimi-code/AGENTS.md`; adapter hanya menulis `AGENTS.md` di akar proyek, dan
-dokumentasi Kimi Code tidak menyebutkan berkas mana dari keduanya yang
-diutamakan ketika keduanya ada. Setiap perubahan pada aturan bersama merender
-ulang berkas pada `apothem update` berikutnya.
+- `.kimi-code/mcp.json` dan `~/.kimi-code/config.toml`.
+- `.kimi-code/AGENTS.md`, yang tidak pernah ditulis Apothem. Dokumentasi Kimi Code
+  tidak menyebut berkas mana yang menang jika sebuah proyek memiliki keduanya.
 
-## Jalur migrasi
+## Beralih ke Apothem
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum memilikinya.
-2. Pindahkan aturan dari `AGENTS.md` yang sudah ada ke korpus bersama.
-3. Jalankan `apothem install --harness kimi-code --project <path>` untuk merender
-   permukaan instruksi `AGENTS.md`, skill `.kimi-code/skills/`, sub-agen
-   `.kimi-code/agents/`, dan pohon pendukung `.kimi-code/.apothem/support/`.
-4. Jalankan `apothem verify --harness kimi-code --project <path>` untuk memastikan konfigurasi
-   sudah terpasang.
-5. Gunakan `apothem update --harness kimi-code --project <path>` untuk setiap perubahan
-   berikutnya.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Baca berikutnya
+```bash
+apothem install --harness kimi-code --project <path>
+apothem verify --harness kimi-code --project <path>
+```
 
-- [Referensi adapter Kimi Code](/docs/harnesses/kimi-code)
-- [Ikhtisar perbandingan](/docs/comparison)
+Jalankan `apothem update --harness kimi-code --project <path>` setelah Anda mengubah
+profil atau memperbarui Apothem.
+
+[Halaman Kimi Code](/docs/harnesses/kimi-code) memuat setiap berkas, batas, dan masalah yang diketahui.

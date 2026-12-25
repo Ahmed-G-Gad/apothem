@@ -1,67 +1,38 @@
 ---
-title: "资产重建配方"
-description: "使用 resvg 和 Pillow 从主 SVG 源重新生成所有光栅品牌资产。"
+title: "素材重建方法"
+description: "用一个脚本从 SVG 文件重新生成所有徽标、图标、favicon 和社交图片。"
 machineTranslated: true
-sourceHash: "5fbb8f47ac02d1c1"
+sourceHash: "a8618d710af1c1ff"
 ---
-{/* SPDX-License-Identifier: MIT */}
-
-资产重建配方会从主 SVG 重新生成每一份光栅资产。
-它是品牌迭代的权威更新路径。
-
-## 何时运行
-
-在以下情况运行重建配方：
-
-- 某个主 SVG（`assets/src/logo.svg`、`assets/src/logo-dark.svg`、`assets/src/logo-animated.svg` 或 `assets/src/logo-animated-light.svg`）发生变更。
-- 紧凑型 favicon 主文件（`assets/favicon.svg`）发生变更。
-- 社交卡片主文件（`assets/src/og-banner.svg` 或 `assets/src/twitter-card.svg`）发生变更。
-- 需要新的光栅尺寸。
-- 你想验证已提交的资产是否仍与 SVG 源一致。
-
-## 脚本
-
-| 脚本 | 平台 | 路径 |
-| --- | --- | --- |
-| `rebuild-assets-resvg.py` | 任何装有 Python + resvg 的宿主 | `scripts/dev/rebuild-assets-resvg.py` |
-
-## 要求
-
-生成器使用 [resvg](https://github.com/linebender/resvg) 将每一份 SVG 光栅化，
-并用 [Pillow](https://python-pillow.org/) 组合光栅图集：
-
-- **Pillow：** `pip install pillow`。
-- **resvg：** 从
-  [resvg releases](https://github.com/linebender/resvg/releases) 下载适用于你所在平台的发布二进制文件——
-  Windows 上是 `resvg-win64.zip`，Linux 上是 `resvg-linux-x86_64.tar.gz`，macOS 上是
-  `resvg-macos.zip`——将其解压到你的 `PATH` 中，或用 `--resvg <path>`
-  将脚本指向它。
-
-## 用法
-
-重新生成每一份光栅资产：
 
 ```bash
 python scripts/dev/rebuild-assets-resvg.py
 ```
 
-传入 `--check-only` 以在不重新生成任何资产的情况下验证工具链是否可用：
+修改 `assets/src/` 中的 SVG 或 `assets/favicon.svg` 之后，从仓库根目录运行它。要检查已提交的图片是否仍与
+SVG 一致，运行它后查看 `git status`。
 
-```bash
-python scripts/dev/rebuild-assets-resvg.py --check-only
-```
+## 你需要什么
 
-如果 resvg 不在你的 `PATH` 中，请将脚本指向该二进制文件：
+- [Pillow](https://python-pillow.org/)：`pip install pillow`。
+- [resvg](https://github.com/linebender/resvg/releases)：下载
+  `resvg-win64.zip`（Windows）、`resvg-linux-x86_64.tar.gz`（Linux）或
+  `resvg-macos.zip`（macOS），解压到你 `PATH` 上的某个文件夹。
 
-```bash
-python scripts/dev/rebuild-assets-resvg.py --resvg /path/to/resvg
-```
+| 选项 | 作用 |
+| --- | --- |
+| `--check-only` | 检查所需工具是否齐备，不写入任何内容 |
+| `--resvg <path>` | 当 resvg 不在你的 `PATH` 上时，使用指定的这个 |
 
-## 验证
+## 写入的内容
 
-一次成功的运行会重新生成浅色和深色标志光栅图、favicon PNG/ICO
-集合（ICO 内嵌 16、32 和 48 px 图层）、Apple touch 图标、VS Code
-扩展图标（`vscode-extension/icon.png`）、OG/Twitter 图像，并将网页所用的子集——
-包括站点引用的主视觉标志源——镜像到 `site/public/`。
-生成之后，运行站点构建，并在发布前检查主页、浏览器标签页
-favicon 以及社交卡片 PNG。
+- 浅色和深色徽标 PNG，以及徽标 SVG 的副本。
+- favicon PNG，以及含 16、32 和 48 px 版本的 `favicon.ico`。
+- Apple touch、Web 应用、编辑器扩展和插件图标。
+- Open Graph 和 Twitter 卡片。每个 PNG 都记录渲染它所用 SVG 的哈希值；两者不再匹配，或卡片上的工具数量有误时，会有一项测试失败。
+- 站点所提供文件的副本，位于 `site/public/`。
+
+要增加新尺寸，先把它加进脚本。发布前，构建站点并查看首页、浏览器标签页中的 favicon 和社交卡片。
+
+字标、`github-avatar.svg` 和 `social-preview.svg` 在 `assets/src/` 中没有源文件：直接在
+`assets/` 中编辑它们，然后运行脚本，让站点拿到副本。

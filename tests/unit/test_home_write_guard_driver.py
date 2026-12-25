@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The install driver and the stores stop at the real-home guard, not after it.
 
 Each test builds what it needs in a folder under ``tmp_path`` first and only
@@ -22,12 +20,12 @@ from click.testing import CliRunner, Result
 from apothem.cli import _helpers, main
 from apothem.harnesses._shared import (
     install_driver,
-    install_driver_backup,
     install_driver_lifecycle,
     install_driver_materialize,
     install_driver_retention,
     install_driver_reversal,
     install_driver_sweep,
+    install_driver_undo,
 )
 from apothem.harnesses._shared.install_driver_types import MaterializationResult
 from apothem.lib import clean_slate, home_write_guard, install_ledger
@@ -70,6 +68,7 @@ _ROOT_VARIABLES = (
     "XDG_CACHE_HOME",
     "CODEX_HOME",
     "CLAUDE_CONFIG_DIR",
+    "HERMES_HOME",
     "OPENCODE_CONFIG_DIR",
     "OPENCODE_CONFIG",
     "HOMEDRIVE",
@@ -95,6 +94,8 @@ def own_home(home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Pat
     for name in _ROOT_VARIABLES:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("APOTHEM_HOOK_STATE_DIR", str(tmp_path / "hook-state"))
+    # On Windows the Hermes home is below LOCALAPPDATA.
+    monkeypatch.setenv("LOCALAPPDATA", str(home / "AppData" / "Local"))
     monkeypatch.setattr(install_ledger, "STATE_ROOT", home / ".apothem" / "state")
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", home / ".apothem" / "backups")
     assert Path.home() == home
@@ -249,7 +250,7 @@ def test_the_compensating_rollback_skips_a_refused_target(home: Path) -> None:
     written.parent.mkdir()
     written.write_bytes(b"written")
     home_write_guard.also_protect_home(home)
-    install_driver_backup._compensating_rollback(
+    install_driver_undo._compensating_rollback(
         [
             MaterializationResult(
                 outcome="created", operation="write", path=str(written), message=""

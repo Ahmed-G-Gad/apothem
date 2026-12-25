@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared install infrastructure for harness adapters.
 
 Holds the common propagation-driver logic every harness adapter's

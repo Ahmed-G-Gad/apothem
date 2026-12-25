@@ -1,62 +1,39 @@
 ---
 title: "/a11y-audit"
-description: "/a11y-audit — Audit aksesibilitas terhadap WCAG 2.2 AA untuk setiap halaman yang dirender."
+description: "Mengaudit halaman web yang dirender terhadap WCAG 2.2 AA."
 machineTranslated: true
-sourceHash: "541c5f5146eea5d5"
+sourceHash: "e7275f6e180e3bfa"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Auditor aksesibilitas
-- **Posisi pipeline:** benteng
+Memeriksa setiap halaman sebuah situs terhadap WCAG 2.2 level AA dan memeringkat temuannya per
+halaman. Untuk kritik atas desain visual, minta `design-critic` sebagai gantinya.
 
-Audit aksesibilitas terhadap WCAG 2.2 AA untuk setiap halaman yang dirender.
+## Penggunaan
 
-## Pemanggilan kanonik
-
-```bash
-/a11y-audit
+```text
+/a11y-audit path/to/site/ or URL [--focus PAGE_OR_DIR] [--dry-run]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/site/ or URL` | Wajib. Folder situs hasil build, atau alamat situs staging atau produksi yang bisa dijangkau. |
+| `--focus PAGE_OR_DIR` | Hanya memeriksa halaman atau folder ini. |
+| `--dry-run` | Melaporkan apa yang akan diperiksa, dan tidak menulis apa pun. |
 
-```bash
-/a11y-audit [path/to/site/ or URL] [--focus PAGE_OR_DIR] [--dry-run]
-```
+## Yang perlu Anda ketahui
 
-## Masukan
+- Perintah ini menjalankan alat aksesibilitas milik proyek, atau alat seperti axe-core, Pa11y, dan
+  Lighthouse bila proyek tidak memilikinya, serta memeriksa penggunaan keyboard pada halaman yang
+  dirender bila browser tersedia.
+- Hal yang tidak bisa diuji alat mana pun diperiksa secara manual atau dicatat sebagai "not checked".
+- Level AAA diperiksa hanya bila Anda menyetujuinya.
 
-Situs web proyek yang di-deploy atau disajikan secara lokal
+## Yang bisa bermasalah
 
-## Keluaran
+- **Perintah tidak mau mulai bila jumlah halaman situs tidak jelas batasnya.** Berikan `--focus`.
+- **Situs memerlukan login.** Perintah menanyakan cara melanjutkannya.
 
-Temuan aksesibilitas di `_inputs/a11y-audit-findings.md`
+## Yang ditulis
 
-## Hilir
-
-Tahap audit aksesibilitas dari Urutan Tinjauan Audit
-
-## Fase alur kerja
-
-Perintah ini menjalankan lima fase audit: penyerapan masukan, audit per-halaman, triase per-temuan, emisi temuan, dan gerbang validasi.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Gerbang kualitas FAIL | Keluaran tidak memenuhi standar | Perbaiki keluaran dan jalankan ulang |
-| File masukan hilang | Jalur situs atau URL tidak dapat di-resolve | Berikan direktori situs yang sudah dibangun atau URL yang dapat dijangkau |
-
-## Contoh
-
-```bash
-# Dry-run to preview what would happen
-/a11y-audit --dry-run
-
-# Execute against a built site directory
-/a11y-audit path/to/site/
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Templat Master Plan Suite](/docs/reference/commands)
+`_inputs/a11y-audit-findings.md`. Lihat
+[aturan yang berlaku untuk semua audit](/docs/pipeline#rules-the-audits-share).

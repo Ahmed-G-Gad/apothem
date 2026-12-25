@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 """Validate filesystem paths against the canonical naming convention.
 
-Why this enforcement exists. Spec section 4.1 ratifies kebab-case for
-files and folders, with a closed set of canonical-uppercase exceptions
+Why this enforcement exists. Files and folders are named in
+kebab-case, with a closed set of canonical-uppercase exceptions
 for ecosystem-wide singletons (CLAUDE.md, README.md, LICENSE, etc.) and
 plan-suite singletons (MASTER-PLAN.md, PROGRESS.md, PHASE.md, SKILL.md,
 VERSION). Numeric prefixes are admissible only inside ordered sequences
@@ -60,7 +58,7 @@ from apothem.conformity._grep_base import (
 )
 from apothem.conformity._project_paths import start_skip_log
 
-# Canonical-uppercase exception set per spec section 4.1. These names
+# Canonical-uppercase exception set. These names
 # are recognized verbatim regardless of casing rules. The set is closed;
 # new exceptions land via rule revision, never ad-hoc.
 CANONICAL_NAMES: Final[frozenset[str]] = frozenset(
@@ -178,9 +176,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, path, passed,
-        components_inspected, findings, notes}``; each finding is flattened
-        through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, path, passed,
+            components_inspected, findings, notes}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -274,16 +273,12 @@ def _component_passes(name: str) -> tuple[bool, str]:
         # or a kebab-case folder; both are ratified word-separator forms.
         if KEBAB_STEM_RE.match(stem) or _is_python_module_stem(stem):
             return True, ""
-        return False, (
-            f"directory {name!r} is neither kebab-case nor snake_case "
-            f"(spec section 4.1)"
-        )
+        return False, f"directory {name!r} is neither kebab-case nor snake_case"
     # Non-Python file: kebab-case stem only.
     if KEBAB_STEM_RE.match(stem):
         return True, ""
     return False, (
-        f"component {name!r} is neither kebab-case nor a canonical "
-        f"exception (spec section 4.1)"
+        f"component {name!r} is neither kebab-case nor a canonical exception"
     )
 
 
@@ -293,6 +288,13 @@ def check(target: str, *, is_dir: bool | None = None) -> GrepResult:
     ``is_dir`` is retained for call-site signature compatibility; the
     convention check is component-shape-only and does not branch on
     whether the terminal component is a directory.
+
+    Returns:
+        The report, with one finding per component that breaks the convention.
+
+    Example:
+        >>> check("docs/My_File.md").passed
+        False
     """
     del is_dir  # accepted for signature compatibility; not consulted
     findings: list[Finding] = []
@@ -363,6 +365,12 @@ def check_corpus(root: Path) -> GrepResult:
 
     Every in-scope file's relative-path components are validated under the
     per-family word-separator rule; any violation is a finding.
+
+    Args:
+        root: The repository root to walk.
+
+    Returns:
+        The report; each finding's detail starts with the file's path.
     """
     findings: list[Finding] = []
     inspected = 0

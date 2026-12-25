@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ### Phase 5 — Design Validation Gate
 
 Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against the emitted artifact:
@@ -10,14 +8,14 @@ Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against t
 - **M4 Self-application.** The gate attestation block is present in the artifact's §Validation Gate Outcome section.
 - **M5 authority.** Zero authoritative-confirmation placeholders remain unfilled; no fabricated authoritative data.
 - **M6 expertise.** A surfaced-gaps section is present where adjacent gaps exist.
-- **M7 option annotation.** Every multi-option choice surfaced inline carries `**Recommended**` + concrete-driver rationale per `rules/option-annotation.md`.
+- **M7 option annotation.** Every multi-option choice surfaced inline carries `**Recommended**` + concrete-driver rationale per `rules/interactive-questions-detail.md` §1.
 - **M8 definitiveness.** Hedging vocabulary absent in prescriptive contexts; pre / post / failure conditions stated per `rules/definitiveness.md`.
-- **M9 visual leverage.** Every structural section carries its diagram with a `verified:` date per `rules/visual-leverage.md`.
+- **M9 visual leverage.** Every structural section carries its diagram with a `verified:` date per `rules/visual-leverage.md`. Every design artifact made has a complete row in `_outputs/design/index.md`, was opened, run or watched, and answers the question it was made for.
 - **M10 bidirectional binding.** Every binding is reciprocally closed; no half-edges per `rules/bidirectional-binding.md`.
 - **M11 agile sprints.** N/A — design authoring is a single-sprint surface.
 - **M12 phase reporting & layout.** The design artifact lands at the canonical `_inputs/design.md` per `rules/canonical-layout.md`.
-- **M13 code craft.** N/A unless the artifact emits executable code blocks; when present, code blocks honor `rules/code-craft-python.md` and sibling per-language code-craft rules.
+- **M13 code craft.** N/A unless the artifact emits executable code blocks; when present, code blocks honor `rules/code-craft-conventions.md` and the code-craft rule for their language where one exists.
 - **M14 systemicity.** Every new component declared at Phase 1 carries its upstream / downstream / peers / enforcers per `rules/systemic-participation.md`.
-- **M15 production-ready.** N/A at the design tier; production-ready discipline applies at `/plan-execute` time when the design materializes as code.
+- **M15 production-ready.** N/A at the design tier; production-ready discipline applies at `/plan-execute` time when the design is built.
 
-**Iterate on failure.** One bar failure blocks promotion. Revise and re-run per `rules/pre-emission-gate-bars.md` §3, which names the owning revision rule for each bar and caps the loop at three rounds before BLOCKED, then emit the attestation block.
+**Iterate on failure.** One bar failure blocks promotion. Fix the failed bar, then recheck it and any bar the fix touched, up to the `review.round_cap` setting (default 3); past the cap the verdict is BLOCKED. `rules/pre-emission-gate-bars.md` §3 has the protocol, and its table names the rule that owns each bar's revision. Then emit the attestation block.

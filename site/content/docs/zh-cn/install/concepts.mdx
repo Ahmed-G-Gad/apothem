@@ -1,53 +1,38 @@
 ---
 title: "概念"
-description: "术语表，定义 Apothem 中的共享配置档案、工具适配器、规则、钩子、合规闸门、技能和委派工作者。"
+description: "术语表：定义 Apothem 中的共享配置档案、工具适配器、规则、钩子、合规闸门、技能和子代理。"
 machineTranslated: true
-sourceHash: "193a5b7bebde1a9c"
+sourceHash: "d4b1e5246f5b8eb2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-对你在整个 Apothem 文档中会遇到的术语的快速参考。
+你编写一个**共享配置档案**。对每个**工具（harness）**（即编程助手工具，例如 Claude Code），都有一个**适配器**把配置档案和 Apothem 附带的文件转换为该工具自身的配置。其他术语见[术语表](/docs/glossary)。
 
-## 共享配置档案
+## 你会用到的部件
 
-位于 `~/.config/apothem/profile.yaml` 的经 schema 校验的 YAML 文件（可用 `--profile PATH` 覆盖）。它是你的身份、偏好与配置的唯一可信来源；每个工具适配器在安装时读取它，并从中派生该工具的原生配置。
+| 术语 | 含义 |
+| --- | --- |
+| 共享配置档案 | 位于 `~/.config/apothem/profile.yaml`（或 `--profile PATH`）的 YAML 文件，含有你的身份、偏好、规则和工具设置。见[编辑配置档案](/docs/how-to/editing-the-profile)。 |
+| 工具适配器 | Apothem 中负责写入某个工具文件的部分。共有[二十个](/docs/harnesses)。 |
+| 用户作用域、项目作用域 | 用户作用域的工具配置在你的用户主目录中，项目作用域的工具配置在你用 `--project` 指定的项目内。 |
 
-## 工具适配器
+## 安装写入什么
 
-一种按平台划分的适配器，将共享配置档案转换为特定工具的原生配置格式。受支持的运行时列举如下：
+| 项目 | 作用 |
+| --- | --- |
+| 规则 | 告诉助手如何行事的 Markdown 文件。其中五个在每个会话中加载，其他的只针对特定文件。见[编写规则](/docs/usage/writing-rules)。 |
+| 斜杠命令 | 通过输入它来启动的具名任务，例如 `/plan-spec`。见[斜杠命令](/docs/reference/commands)。 |
+| 技能 | 含某一类任务指令的 `SKILL.md` 文件，在任务需要时加载。见[技能](/docs/reference/skills)。 |
+| 子代理 | 带有自身指令和工具限制的独立助手，例如事实核查器或安全扫描器。见[子代理](/docs/reference/agents)。 |
+| 钩子 | 工具在事件发生时运行的脚本，例如会话开始时或文件写入之前。默认情况下，钩子只做提醒和警告。见[钩子](/docs/reference/hooks)。 |
+| 输出样式 | 对语气和回答格式的选择。见[输出样式](/docs/reference/output-styles)。 |
 
-```text
-Claude Code, Cursor, Gemini CLI, etc.
-```
-
-安装 Apothem 始终意味着：先安装共享配置档案，然后物化一个或多个适配器。
-
-## 行为规则
-
-src/apothem/rules/ 下的 Markdown 文件，会在每次交互时加载（始终启用），或仅在编辑特定路径下的文件时加载（按路径过滤）。规则将工具应有的行为明确成文。有四条规则始终启用：`agnostic-posture`、`authority-inquiry`、`session-closure` 和 `context-management`。规则索引 `apothem-rule-index` 与它们一同加载，列出其他每条规则以及何时阅读它。不按路径限定规则范围的工具不会加载其他任何规则，因此会话要靠该索引找到它们。
-
-## 钩子
-
-注册在工具的钩子配置（Claude Code 为 settings.json）中的 Python 脚本，会在 PreToolUse、PostToolUse、SessionStart 和 Stop 等生命周期事件上触发；部分适配器还会注册 PreCompact 和 PostCompact。钩子在输出落盘之前实时执行合规强制项。对于没有钩子机制的工具，其适配器会省略钩子。
+工具无法按自身格式加载的内容保存在 Apothem 自有的文件夹中，并在工具的指令文件中指明。每个[工具页面](/docs/harnesses)列出什么内容放在哪里。
 
 ## 合规闸门
 
-十五道预发布闸门（M1-M15）中的机械部分——在制品被发布之前运行的、可由机器检查的校验器；默认为建议性，在 `--strict` 下则为阻断性。预发布闸门是质量底线；合规闸门运行其中可由机器检查的关卡，而钩子则实时强制执行单项关卡。
+在文件写入或提交之前对其做的自动检查，例如规则文件缺少某个字段。它报告发现项，只有当你添加
+`--strict` 时才阻断。见[合规闸门](/docs/usage/conformity-gate)。
 
 ## 计划套件
 
-位于 &lt;project-root&gt;/.apothem/plans/&lt;suite-name&gt;/ 的结构化目录，包含一份规格说明、一份主计划、每阶段的 PHASE.md 文件以及输出制品。/plan 流水线管理计划套件。
-
-## 技能
-
-一种可复用、可通过斜杠命令调用的技术，打包为 src/apothem/skills/&lt;name&gt;/ 下的 SKILL.md 文件。技能将斜杠命令界面扩展到内置的 /plan 流水线之外。
-
-## 委派工作者
-
-一种持久的、按目的划定范围的助手，定义于规范路径：
-
-```text
-src/apothem/agents/<name>.md
-```
-
-委派工作者负责处理调研、审计、质量检查和记忆管理。
+一个位于 `<project>/.apothem/plans/` 下、按日期命名的文件夹，内含相互链接的规划文件，由 `/plan` 类命令创建并逐步执行。新会话可以从上一个会话停下的地方接着做。见[编写计划](/docs/usage/authoring-plans)。

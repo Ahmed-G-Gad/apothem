@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 """Materializer for the opencode harness — renders JSON config.
 
 OpenCode combines every file its ``instructions`` list resolves to into every
-session (https://opencode.ai/docs/rules/, retrieved 2026-10-03). The list
+session (https://opencode.ai/docs/instructions/, retrieved 2026-12-22). The list
 therefore names the profile document (the operator's identity and
 preferences, and where Apothem's support files are installed) and only the
 rules whose source frontmatter sets ``alwaysApply: true``: the core rules and
@@ -86,6 +84,9 @@ def config_root() -> Path:
     3.10-3.12), an unreadable filesystem entry or an unreadable ledger gives
     ``~/.config/opencode``. Only when no home folder can be determined at all
     does it raise ``RuntimeError``, as :meth:`pathlib.Path.home` does.
+
+    Returns:
+        The folder, which may not exist yet.
     """
     try:
         return _chosen_root()
@@ -238,9 +239,11 @@ def _anchored_root(root: Path | None = None) -> str:
 LEGACY_RULES_GLOB: Final[str] = "~/.config/opencode/.apothem/support/rules/*.md"
 
 #: Rules that earlier releases listed in ``instructions`` by explicit path
-#: because their source set ``alwaysApply: true``, and that now load on demand
-#: through the rule index. The name list is fixed: the frontmatter no longer
-#: says which rules these were.
+#: because their source set ``alwaysApply: true``. Each one this release still
+#: ships loads on demand through the rule index; the others are listed in
+#: ``lib/retired-names.yaml``, and the install removes their files. The name
+#: list is fixed: it is what those releases wrote into the config, and the
+#: frontmatter no longer says which rules these were.
 _DEMOTED_RULES: Final[tuple[str, ...]] = (
     "agent-orchestration",
     "agile-sprints",
@@ -284,6 +287,9 @@ def always_on_rule_instructions(root: Path | None = None) -> list[str]:
     :func:`_anchored_root` names the config folder *root* (by default
     :func:`config_root`), supplies the installed location. A rule is listed when its frontmatter sets
     ``alwaysApply: true``. Entries are sorted by file name.
+
+    Returns:
+        One path per always-on rule.
 
     Raises:
         RuntimeError: When the manifest has no opencode ``rules/`` entry.
@@ -335,6 +341,9 @@ def respelled_entries() -> list[str]:
     say): the entries name the folder the way that earlier install did, so
     without removing them the config would list every file twice. The
     entries the current install writes are left out.
+
+    Returns:
+        The entries; empty when the folder has one spelling or cannot be read.
     """
     try:
         root = config_root()
@@ -352,7 +361,9 @@ def materialize_native_config(profile: dict[str, Any]) -> str:
 
     Renders the ``instructions`` list (see :func:`instruction_entries`) plus
     the profile's MCP inventory into opencode's native ``mcp`` surface.
-    Returns a JSON string ready to be written to ``output_path``.
+
+    Returns:
+        The JSON text for ``output_path``, ending with a newline.
     """
     for_harness = coerce_profile(profile).for_harness("opencode")
     config: dict[str, Any] = {
@@ -377,6 +388,12 @@ def retired_entries(profile: dict[str, Any]) -> tuple[OwnedEntry, ...]:
     operator's own, so this list is what removes them. It also holds the
     :func:`respelled_entries`, which :func:`relocated_entries` returns for a
     config whose record does track ownership.
+
+    Args:
+        profile: Not used; the caller passes it to every adapter alike.
+
+    Returns:
+        The entries, each an item of the ``instructions`` list.
     """
     del profile  # the retired entries do not depend on the profile
     return tuple(
@@ -395,7 +412,7 @@ def relocated_entries(
     """Return Apothem's MCP servers that an operator converted to OpenCode 2's shape.
 
     OpenCode 2 keeps a server under ``mcp.servers.<name>``
-    (https://opencode.ai/v2/docs/migrate-v1/) and reads a bare ``mcp.<name>``
+    (https://opencode.ai/docs/migrate-v1/) and reads a bare ``mcp.<name>``
     in place, converting it in memory: ``enabled`` becomes the inverse
     ``disabled`` and the other fields carry over (v2.2.5
     ``packages/core/src/v1/config/migrate.ts:81-108``). It never rewrites the
@@ -414,6 +431,9 @@ def relocated_entries(
     The ``instructions`` entries an install spelled ``~/.config/opencode``
     wrote are returned too, when the folder is now spelled another way (see
     :func:`respelled_entries`), so a change of spelling leaves one set.
+
+    Returns:
+        The entries to remove; empty when nothing moved.
     """
     respelled = tuple(
         OwnedEntry(("instructions",), "item", entry) for entry in respelled_entries()
@@ -518,6 +538,9 @@ def install_notes(root: Path, profile: dict[str, Any]) -> list[str]:
     install are still in ``~/.config/opencode`` while *root* is elsewhere, and
     for each MCP server whose rendered entry keeps a ``$`` reference OpenCode
     does not expand.
+
+    Returns:
+        The notes; empty when OpenCode loads everything.
     """
     notes: list[str] = []
     override = os.environ.get("OPENCODE_CONFIG_DIR", "")
@@ -548,6 +571,9 @@ def same_path(configured: str, path: Path) -> bool:
     ``OPENCODE_CONFIG_DIR`` (a folder) or ``OPENCODE_CONFIG`` (a file).
     OpenCode does not expand ``~`` and resolves a relative path against its
     own working directory, so only an absolute path can name *path*.
+
+    Returns:
+        ``False`` for any relative path.
     """
     named = Path(configured)
     if not named.is_absolute():

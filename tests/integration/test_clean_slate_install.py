@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Integration coverage for the opt-in ``apothem install --clean`` path.
 
 The engine is driven directly via ``python -m apothem`` against an isolated

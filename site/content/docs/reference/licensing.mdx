@@ -1,0 +1,28 @@
+---
+title: "Licensing"
+description: "Apothem is MIT-licensed. The license and copyright are declared once, in the root LICENSE, LICENSES/ and REUSE.toml, and no file carries its own license line."
+---
+
+Apothem is released under the MIT License. It is declared once, in three places:
+
+| Where | What it holds |
+|---|---|
+| [`LICENSE`](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) | The MIT text and the copyright statement |
+| [`LICENSES/`](https://github.com/ahmed-g-gad/apothem/tree/main/LICENSES) | The texts the [REUSE specification](https://reuse.software/spec/) expects: `MIT.txt`, and `PSF-2.0.txt` for one vendored file |
+| [`REUSE.toml`](https://github.com/ahmed-g-gad/apothem/blob/main/REUSE.toml) | The machine-readable declaration. The first annotation covers every file; later ones override it for files of another origin. |
+
+**Adding a file:** write no license text. `REUSE.toml` already covers it.
+
+**Vendored code:** the packages under `src/apothem/_vendor/` keep their own
+license and copyright lines, and each has an annotation in `REUSE.toml`.
+
+## Check coverage
+
+```bash
+pip install reuse
+reuse lint
+```
+
+The REUSE workflow runs the same check on every pull request, on pushes to
+`main` and weekly. It fails on a file `REUSE.toml` does not cover and on an unused
+text in `LICENSES/`.

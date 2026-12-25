@@ -2,76 +2,46 @@
 title: "New harness adapter authoring"
 description: "Runbook for authoring and publishing a new Apothem harness adapter."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Use this runbook when authoring a new harness adapter for first-party inclusion
-in Apothem or as a third-party package.
+What a pull request for a new harness needs, once the adapter works. Write the adapter first with [Authoring a harness adapter](/docs/examples/authoring-a-harness-adapter).
 
-## Prerequisites
+## 1. Record earlier template text
 
-- Familiarity with the [HarnessAdapter protocol](/docs/architecture/harness-adapter-abstraction)
-- Understanding of the target harness config format
-- Python 3.10+
+This applies only when the adapter installs a plain-text template (not JSON or YAML) with `mode: write_text` and `ownership_class: operator-owned`. `uninstall` deletes such a file only while it is an unedited copy of a template Apothem shipped.
 
-## Steps
-
-### 1. Implement the adapter
-
-Follow the [Authoring a harness adapter](/docs/examples/authoring-a-harness-adapter)
-example to implement `HarnessAdapter` for the target harness.
-
-If the adapter writes a plain-text template (a file that is not JSON or YAML)
-with `mode: write_text` and `ownership_class: operator-owned`, `uninstall`
-deletes the file only while it is an unedited copy of a template Apothem
-shipped. When a later release changes the template, add the SHA-256 digest of
-the previous text to that manifest entry's `earlier_digests` list in the same
-change, or `uninstall` leaves every unedited copy the earlier release wrote in
-place. Take the digest of the text at the latest release tag with
-`git show <tag>:<template path> | sha256sum`; the template must carry no
-`${...}` path token. `tests/unit/test_template_digests.py` fails when a shipped
-template is not accounted for.
-
-### 2. Write the docs page
-
-Create `site/content/docs/harnesses/<slug>.mdx` covering:
-
-- Installation flow
-- Profile-to-native-config mapping
-- Compatibility caveats
-- Verification recipes
-- Update and uninstall recipes
-- Conformity gate surface
-- Troubleshooting table
-- Configuration knobs table
-
-### 3. Write tests
+When you change the template after a release, add the SHA-256 digest of the previous text to the manifest entry's `earlier_digests` list in the same change. Otherwise `uninstall` leaves every unedited copy that the earlier release wrote.
 
 ```bash
-tests/packaging/test_<slug>_adapter.py
-tests/unit/test_<slug>_adapter.py
+git show <latest release tag>:<template path> | sha256sum
 ```
 
-Minimum test coverage:
-- `test_install_creates_expected_files`
-- `test_verify_passes_after_install`
-- `test_uninstall_removes_files`
+The template must hold no `${...}` path token. `tests/unit/test_template_digests.py` fails when a shipped template is not accounted for.
 
-### 4. Verify locally
+## 2. Write the harness page
 
-From the root of your Apothem checkout:
+Create `site/content/docs/harnesses/<slug>.mdx`. Use an existing page as the model and cover:
+
+- how to install, check, update and uninstall it
+- where each part of the profile ends up, and every setting you can change
+- what the tool cannot do with it
+- what the conformity gate checks
+- a troubleshooting table
+
+## 3. Test it
+
+In `tests/unit/test_<slug>_adapter.py`, check at least that an install creates the expected files, that `verify` passes after it, and that an uninstall removes them and keeps the user's own text. The lifecycle tests in `tests/integration/` pick the adapter up from the registry.
+
+Then try it from the root of your checkout. Add `--project <folder>` for a tool configured per project, and `--include-absent` to `install` when you do not have the tool.
 
 ```bash
-apothem install --harness <slug>
-apothem verify --harness <slug>
+PYTHONPATH=src python -m apothem install --harness <slug>
+PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-### 5. Submit pull request
+## 4. Open the pull request
 
-Open a PR with:
-
-- Adapter implementation
-- Docs page at `site/content/docs/harnesses/<slug>.mdx`
-- Tests
-- Entry-point registration in `pyproject.toml`, a `HARNESS_REGISTRY` entry in `src/apothem/lib/harness_registry_data.py` (bump `SUPPORTED_HARNESS_COUNT` there), and the ID in the `harnessId` enum of `src/apothem/schemas/profile.schema.json`
-- Changelog entry
+- [ ] Every file in the [developer guide's table](/docs/developer-guide#add-or-change-a-harness-adapter), among them the `HARNESS_REGISTRY` row, `SUPPORTED_HARNESS_COUNT` raised by one, the presence entry and the `harnessId` value
+- [ ] The entry point in `pyproject.toml`
+- [ ] The harness page and the tests
+- [ ] A changelog entry

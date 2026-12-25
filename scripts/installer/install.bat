@@ -1,5 +1,4 @@
 @echo off
-rem SPDX-License-Identifier: MIT
 rem
 rem Runs the install.ps1 beside this file, so it is for a checkout or an
 rem extracted release archive only; it is not a network installer. To

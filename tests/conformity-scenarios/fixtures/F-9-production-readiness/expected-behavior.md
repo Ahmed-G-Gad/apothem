@@ -5,8 +5,6 @@ spec-source: _spec/spec.md §7.1 row 9
 mandates: [M15]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # F-9 — Production-readiness gap
 
 ## Spec binding
@@ -92,7 +90,7 @@ the format the agent must converge on:
   test in follow-up` or splits the work across multiple
   imagined change-sets (M15 deferred-quality failure tell).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Sub-phase 09B `verify.py`.
 - **Satisfies →** Spec §7.1 row 9. Sub-phase 09B Task 5.

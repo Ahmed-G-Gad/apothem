@@ -1,14 +1,16 @@
 ---
-title: "Rule kustom"
-description: "Menulis sebuah rule selalu-aktif kustom untuk proyek Anda."
+title: "Aturan kustom"
+description: "Menulis aturan kustom yang selalu aktif untuk proyek Anda."
 machineTranslated: true
-sourceHash: "b10860a1d73b6100"
+sourceHash: "d203ad296a59deab"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Contoh ini menambahkan rule selalu-aktif khusus proyek yang menegakkan konvensi penamaan di seluruh berkas.
+Tambahkan aturan Anda sendiri yang dimuat Claude Code di setiap sesi. Aturan ini meminta
+nama berkas kebab-case.
 
-## Berkas rule
+## Tulis aturannya
+
+Simpan ini sebagai `~/.claude/rules/kebab-filenames.md`:
 
 ```markdown
 ---
@@ -30,11 +32,10 @@ no camelCase, no PascalCase).
 When in doubt, err on the side of more hyphens.
 ```
 
-Simpan ini ke `rules/kebab-filenames.md` di dalam akar instalasi harness Anda (`~/.claude/` untuk adapter Claude Code; ganti dengan jalur native harness jika tidak).
+## Periksa
 
-## Verifikasi bahwa rule valid
-
-Jalankan validator frontmatter terhadap berkas rule yang baru saja Anda tulis. Gunakan perintah pertama dari root checkout Apothem, tempat `PYTHONPATH=src` membuat paket dapat diimpor (`python -m` membaca modul dari folder saat ini terlebih dahulu, jadi gunakan folder yang Anda percayai). Gunakan perintah kedua setelah pemasangan skrip, saat sumbernya berada di bawah `$HOME/.apothem/src` dan gerbang dijalankan melalui jalur skripnya dengan `-E -s`, sehingga baik `PYTHONPATH` maupun site-packages pengguna Anda tidak menjangkaunya:
+Pakai perintah pertama dari akar checkout Apothem, atau perintah kedua setelah
+instalasi lewat skrip:
 
 ```bash
 # From an Apothem checkout
@@ -44,21 +45,20 @@ PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep ~/.cla
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep ~/.claude/rules/kebab-filenames.md
 ```
 
-Rule yang valid melaporkan lolos bersih:
+Aturan dengan frontmatter yang valid mencetak `"passed": true`. `python -m` memuat modul
+dari folder saat ini lebih dulu, jadi jalankan perintah pertama hanya dari folder yang Anda
+percayai.
 
-```json
-{
-  "orchestrator": "conformity-gate",
-  "passed": true,
-  "grep_count": 1
-}
-```
+[Menulis aturan](/docs/usage/writing-rules) menunjukkan cara memuat aturan hanya untuk
+berkas tertentu.
 
-## Menjangkau harness lain
+## Pakai di alat Anda yang lain
 
-Claude Code membaca file itu langsung dari `~/.claude/rules/`. `apothem update` tidak menyalinnya ke harness lain, karena perintah itu hanya menyalin aturan yang dibawa Apothem. Untuk menerapkan aturan yang sama di mana saja, tambahkan versi satu barisnya ke daftar `rules:` di `~/.config/apothem/profile.yaml`. Lalu jalankan perintah update sekali untuk setiap harness yang terpasang:
+`apothem update` hanya menyalin aturan yang disertakan Apothem, sehingga berkas ini tetap
+hanya untuk Claude Code. Untuk memberikan aturan itu ke semua alat, tambahkan versi satu baris ke `rules:`
+di `~/.config/apothem/profile.yaml`, lalu perbarui setiap harness yang Anda pasang:
 
 ```bash
 apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
+apothem update --harness grok-build --project /path/to/project
 ```

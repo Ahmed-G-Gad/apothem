@@ -1,163 +1,72 @@
 ---
-title: "Checklist Deployment"
-description: "Checklist verifikasi pra-penerbangan untuk men-deploy atau berbagi ekosistem Apothem"
+title: "Daftar periksa deployment"
+description: "Daftar periksa verifikasi sebelum men-deploy atau membagikan ekosistem Apothem"
 machineTranslated: true
-sourceHash: "0833d90e66cd83d2"
----
-{/* SPDX-License-Identifier: MIT */}
-
-Langkah-langkah verifikasi pra-penerbangan sebelum men-deploy ekosistem Apothem ke
-mesin baru, membagikannya dengan orang lain, atau memperlakukannya sebagai siap-produksi.
-
+sourceHash: "96f864c34b86367a"
 ---
 
-## 1. Validitas YAML
+Lalui ini sebelum Anda membagikan salinan pohon sumber Apothem yang sudah diubah atau memindahkannya ke mesin lain. Untuk memotong rilis publik, gunakan [siklus rilis](/docs/runbooks/release-cycle).
 
-- [ ] Semua berkas aturan terurai tanpa galat YAML — blok frontmatter dibuka dengan `---`, ditutup dengan `---`, dan tidak memuat konten yatim di luar blok
-- [ ] Semua berkas pekerja terdelegasi terurai tanpa galat YAML
-- [ ] Semua berkas perintah terurai tanpa galat YAML
-- [ ] Semua berkas `SKILL.md` skill terurai tanpa galat YAML
+## 1. Jalankan pemeriksaan
 
-**Verifikasi:** `python scripts/dev/validate_ecosystem.py` mengurai
-frontmatter setiap artefak dan menandai galat YAML + bidang wajib yang hilang. Untuk deteksi
-ad hoc item daftar yatim: `rg -n "^- " src/apothem/rules/*.md`.
+Cepat, luring, dan dijalankan lebih dulu, karena menemukan sebagian besar masalah:
 
----
+- [ ] `python scripts/dev/validate_ecosystem.py`: kunci frontmatter, versi, tanggal, nama, panjang deskripsi, tautan di `CLAUDE.md`, dan pemeriksaan hook di bawah
+- [ ] `python scripts/dev/validate_hooks.py`: templat pengaturan, skrip hook, dan pesan hook, serta tidak ada path pengguna yang ditulis tetap (hard-coded)
+- [ ] `python scripts/dev/chaos_pass.py`: setiap hook yang dikonfigurasi menjawab dengan benar terhadap masukan yang rusak
+- [ ] `python -m apothem.conformity.gate --all --strict .`: setiap pemeriksaan konformitas
+- [ ] `python -m pytest`: seluruh rangkaian pengujian. Untuk hook saja, gunakan `python -m pytest tests/hooks`.
 
-## 2. Kelengkapan frontmatter
+## 2. Periksa hal yang tidak bisa dinilai skrip
 
-Untuk setiap jenis artefak, verifikasi bahwa bidang wajib hadir:
+[Skema frontmatter](/docs/reference/frontmatter-schema) mencantumkan kunci wajib untuk tiap kelas berkas.
 
-### Aturan (`src/apothem/rules/*.md`)
+- [ ] **Aturan** hanya memuat `name`, `description`, `alwaysApply`, dan `pathFilter`. `pathFilter` bernilai `""` pada aturan yang selalu aktif dan daftar glob yang dipisahkan koma pada aturan lainnya.
+- [ ] **Perintah** mengatur `disable-model-invocation: true` hanya jika menjalankannya mengubah sesuatu di luar working tree, atau jika Anda harus memilih waktunya. Perintah tidak memuat kunci `effort`.
+- [ ] **Skill** memuat `userInvocable` atau `user-invocable`, tidak pernah keduanya.
+- [ ] **Agen pembantu** di folder di bawah hanya mencantumkan alat yang mereka perlukan, menyebut alat yang tidak boleh dipakai, dan mengatur `maxTurns`, dengan komentar berisi alasannya jika di atas 10. Yang memiliki `Bash` punya alasan untuk itu. `memory` tidak ada kecuali agen pembantu harus mengingat antarsesi; jika begitu nilainya `user`, `project`, atau `local`.
 
-- [ ] `name` — pengidentifikasi kebab-case yang cocok dengan nama berkas
-- [ ] `description` — ringkasan satu kalimat
-- [ ] `alwaysApply` — `true` untuk aturan yang selalu aktif, `false` untuk aturan terfilter-jalur
-- [ ] `pathFilter` — hadir pada setiap aturan: `""` untuk aturan yang selalu aktif (`alwaysApply: true`), daftar glob dipisahkan koma untuk aturan terfilter-jalur (`alwaysApply: false`)
-
-Aturan tidak memiliki kunci `version`, `updated`, `scope`, atau `portability`.
-
-### Perintah (`src/apothem/commands/*.md`)
-
-- [ ] `name` — nama perintah kebab-case
-- [ ] `version`, `updated`, `description`, `argument-hint`, `portability`, `allowed-tools` hadir
-- [ ] `disable-model-invocation` hadir dan disengaja (`false` untuk perintah baca-saja atau penasihat; `true` hanya ketika menjalankan perintah mengubah keadaan di luar working tree atau bergantung pada operator yang memilih momennya)
-- [ ] Tidak ada kunci `effort`: `command.schema.json` menetapkan `additionalProperties: false` dan tidak menerimanya
-
-### Pekerja terdelegasi
-
-Jalur:
-
-```text
+```text title="Helpers"
 src/apothem/agents/*.md
 ```
 
-- [ ] `name`, `version`, `updated`, `description` hadir
-- [ ] `tools` — daftar peralatan yang diizinkan dipisahkan koma
-- [ ] `disallowedTools` — secara eksplisit mendaftar peralatan yang tidak diizinkan
-- [ ] `maxTurns` — disetel (dengan komentar alasan jika > 10)
-- [ ] `permissionMode` — **TIDAK boleh `"bypassPermissions"`**; biarkan kunci ini tidak disetel, karena postur agnostik tidak menetapkan mode izin sebelumnya
-- [ ] `memory` dihilangkan kecuali memori persisten memang disengaja; jika diatur, salah satu dari `user`, `project`, `local` (tidak ada bentuk boolean)
-
-### Skill (`src/apothem/skills/*/SKILL.md`)
-
-- [ ] `name`, `version`, `updated`, `description`, `archetype`, `disable-model-invocation`, `allowed-tools` hadir
-- [ ] `userInvocable` dideklarasikan (true/false). Ejaan sumbernya adalah `userInvocable`; sebuah skill membawa tepat satu dari `userInvocable` atau `user-invocable` (ejaan Claude Code).
-
----
+- [ ] **Aturan saling selaras,** terutama soal seberapa ketat di tiap tingkat keseriusan. Setiap ketentuan wajib CM-N memiliki satu berkas aturan atau definisi yang menegakkannya, dan tiga bagian CM-21 masing-masing memiliki satu pemilik.
 
 ## 3. Keamanan
 
-- [ ] **Tidak ada pekerja terdelegasi yang menggunakan `permissionMode: "bypassPermissions"`** — ini melewati konfirmasi interaktif untuk operasi Write/Bash
-- [ ] Daftar `tools` pekerja minimal — hanya peralatan yang benar-benar dibutuhkan pekerja
-- [ ] Pekerja dengan akses `Bash` punya pembenaran dan memiliki batas maxTurns
-- [ ] Tidak ada jalur, token, atau rahasia yang di-hardcode di artefak mana pun
-- [ ] Hook di `settings.json` memiliki timeout yang wajar (≤ 60 detik) dan tidak menjalankan kode sembarang dari input pengguna
+- [ ] **Tidak ada agen pembantu yang mengatur `permissionMode: "bypassPermissions"`.** Mode itu mematikan pertanyaan sebelum penulisan atau perintah shell. Jangan sertakan `permissionMode`.
+- [ ] Tidak ada berkas yang memuat token, rahasia, atau path pribadi seperti `C:\Users\name` atau `/home/name`.
+- [ ] Hook di `settings.json` memiliki batas waktu 60 detik atau kurang dan tidak pernah menjalankan kode yang diambil dari masukan pengguna.
 
----
+## 4. Indeks dan path
 
-## 4. Integritas referensi-silang
+- [ ] Setiap aturan, perintah, skill, dan agen pembantu yang dicantumkan tabel indeks ada, dan setiap berkas tercantum.
+- [ ] Setiap hook memiliki entri di `settings.json`, dan setiap entri memiliki hook-nya.
+- [ ] Perintah hook memakai bentuk exec (program beserta argumennya, bukan string shell), melewati modul dispatch bersama, dan memakai path yang berfungsi di mesin mana pun.
 
-- [ ] Setiap aturan yang terdaftar di tabel `src/apothem/rules/` ada di disk pada jalur yang dinyatakan
-- [ ] Setiap perintah yang terdaftar di tabel `src/apothem/commands/` ada di disk
-- [ ] Setiap pekerja terdelegasi yang terdaftar di tabel registri `src/apothem/agents/` ada di disk
-- [ ] Setiap skill yang terdaftar di tabel `src/apothem/skills/` ada di disk
-- [ ] Setiap hook di tabel `src/apothem/hooks/` memiliki entri yang sesuai di `settings.json`
-- [ ] Semua berkas `src/apothem/rules/*.md` ada dan referensi-silang `Bindings` miliknya dapat di-resolve
+## 5. Dokumentasi
 
----
+- [ ] `CHANGELOG.md` memiliki entri untuk setiap perubahan sejak rilis terakhir.
+- [ ] `README.md` dan `developer-guide.mdx` cocok dengan berkas di disk.
+- [ ] `reference/artifact-schema.mdx` cocok dengan frontmatter yang dipakai, dan `reference/settings-reference.mdx` cocok dengan hook di `settings.json`.
 
-## 5. Cakupan mandat
+## 6. Versi
 
-- [ ] Setiap mandat CM-N memiliki lokasi penegakan (entah berkas aturan atau definisi inline eksplisit)
-- [ ] Tidak ada berkas aturan yang bertentangan dengan yang lain (khususnya seputar penskalaan keseriusan)
-- [ ] Delineasi tiga-faset CM-21 dihormati — tidak ada aturan yang mengklaim kepemilikan faset CM-21 aturan lain
+- [ ] Setiap `version` berbentuk `MAJOR.MINOR.PATCH` dan tidak pernah lebih rendah dari sebelumnya.
+- [ ] Setiap tanggal `updated` sama dengan atau setelah perubahan perilaku terakhir berkas itu.
+- [ ] `CLAUDE.md` memiliki `version` tertinggi dari semua berkas.
+- [ ] `src/apothem/skills/plan-suite/SKILL.md` dan `master-template.md` miliknya menyebut versi templat yang sama.
 
----
+## 7. Cobalah
 
-## 6. Uji asap fungsional
-
-Jalankan permukaan validasi Python terlebih dahulu — cepat, offline, dan menangkap
-regresi struktural:
-
-- [ ] `pytest tests` — uji unit untuk runtime hook, semua hijau
-- [ ] `python scripts/dev/validate_hooks.py` — struktur hook + pemeriksaan kebersihan khusus-Python lulus
-- [ ] `python scripts/dev/validate_ecosystem.py` — pohon penuh + frontmatter + pemeriksaan hook terdelegasi lulus
-- [ ] `python scripts/dev/chaos_pass.py` — setiap perintah hook yang dikonfigurasi mengembalikan amplop JSON yang valid di bawah input yang terdegradasi
-
-Lalu skenario langsung:
-
-- [ ] `/plan-spec <sample-file>` — menyelesaikan ingest/klarifikasi tanpa galat tingkat-perintah
-- [ ] `/plan-generate --dry-run` — menghasilkan pratinjau struktur tanpa menulis berkas
-- [ ] `/plan-status` pada suite rencana yang lengkap — mengembalikan jumlah fase yang akurat
-- [ ] Pengiriman pekerja terdelegasi: pekerja `codebase-explorer` yang dipanggil dengan cakupan kecil selesai dalam maxTurns dan mengembalikan keluaran terstruktur
-
----
-
-## 7. Kekinian dokumentasi
-
-- [ ] `CHANGELOG.md` (di akar ekosistem) mencerminkan setiap perubahan artefak sejak rilis terakhir; bagian rilis berikutnya diisi sebelum tag mendarat, atau setiap perubahan sudah dipotong ke bagian yang telah dirilis
-- [ ] `site/content/docs/developer-guide.mdx` secara akurat mendeskripsikan struktur artefak saat ini
-- [ ] `site/content/docs/reference/artifact-schema.mdx` cocok dengan bidang frontmatter yang benar-benar hadir di artefak
-- [ ] `site/content/docs/reference/settings-reference.mdx` cocok dengan konfigurasi hook aktual di `settings.json`
-- [ ] `README.md` konsisten dengan pohon di disk
-
----
-
-## 8. Portabilitas (jika dibagikan dengan orang lain)
-
-- [ ] Semua jalur dalam perintah hook agnostik-lingkungan atau menggunakan ekspansi `~`
-- [ ] Perintah hook menggunakan bentuk exec dan menghindari string perintah spesifik-shell
-- [ ] Tidak ada jalur `C:\Users\username` atau `/home/username` yang di-hardcode di artefak mana pun
-- [ ] `settings.json` menggunakan satu tabel cakupan peristiwa hook dan jalur modul pengiriman kanonis
-
----
-
-## 9. Penyelarasan versi
-
-- [ ] `version` CLAUDE.md adalah yang tertinggi dari artefak mana pun di pohon (atau sama dengan versi artefak yang paling baru di-bump, menurut konvensi)
-- [ ] `version` setiap artefak cocok dengan semver yang dinyatakan (`MAJOR.MINOR.PATCH`)
-- [ ] CHANGELOG.md memuat persis entri rilis untuk versi target sebelum tagging
-- [ ] Bidang `updated` setiap artefak berada pada-atau-setelah tanggal pengeditan terakhirnya yang mengubah perilaku
-- [ ] Tidak ada artefak yang membawa `version` lebih rendah dari versi saat terakhir disentuh (tanpa regresi)
-- [ ] `src/apothem/skills/plan-suite/SKILL.md` dan `src/apothem/skills/plan-suite/master-template.md` disematkan ke garis versi template yang sama
-
----
+- [ ] `/plan-spec <sample-file>` selesai tanpa kesalahan perintah.
+- [ ] `/plan-generate --dry-run` menampilkan struktur dan tidak menulis apa pun.
+- [ ] `/plan-status` pada rencana yang sudah selesai menghitung bagian-bagiannya dengan benar.
+- [ ] Agen pembantu `quality-gate`, diberi tugas kecil, selesai dalam `maxTurns` miliknya dan mengembalikan laporannya.
 
 ## Persetujuan
 
-| Kategori Pemeriksaan | Status | Catatan |
-| -------------- | ------ | ----- |
-| Validitas YAML | | |
-| Kelengkapan frontmatter | | |
-| Keamanan | | |
-| Integritas referensi-silang | | |
-| Cakupan mandat | | |
-| Uji asap fungsional | | |
-| Kekinian dokumentasi | | |
-| Portabilitas | | |
-| Penyelarasan versi | | |
-
-- **Deployment disetujui oleh:** ___________________
+- **Versi yang di-deploy:** ___________________
+- **Disetujui oleh:** ___________________
 - **Tanggal:** ___________________
-- **Versi ekosistem yang di-deploy:** ___________________
+- **Catatan tentang butir yang tidak dicentang:** ___________________

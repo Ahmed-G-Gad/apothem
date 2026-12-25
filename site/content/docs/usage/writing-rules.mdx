@@ -2,11 +2,13 @@
 title: "Writing rules"
 description: "Author, scope, and maintain Apothem behavioral rules."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Rules are Markdown files in `src/apothem/rules/` with `.md` extension.
+A rule is one Markdown file in `src/apothem/rules/`. For a short rule of your own, the
+`rules` list in [your profile](/docs/how-to/editing-the-profile) is simpler.
 
-## Rule frontmatter
+## Frontmatter
+
+All four fields are required:
 
 ```yaml
 ---
@@ -19,29 +21,33 @@ alwaysApply: true         # true for always-on; false for path-filtered
 
 ## Rule scopes
 
-A rule's scope is set by two frontmatter fields, `alwaysApply` and
-`pathFilter`:
-
-| `alwaysApply` | `pathFilter` | When applied |
+| `alwaysApply` | `pathFilter` | When it loads |
 |---------------|--------------|--------------|
-| `true` | `""` (empty) | Always-on: every session, every file |
-| `false` | a glob like `"**/*.py"` | Path-filtered: only when the active file matches the glob |
+| `true` | `""` | In every session |
+| `false` | a glob like `"**/*.py"` | When the harness works on a matching file |
+
+- An always-on rule costs context in every session, so filter a new rule by path. Name the
+  files it is about: Claude Code treats `**` alone as always-on.
+- Name each rule you add in the rule index, `apothem-rule-index`. A harness that does not
+  filter rules by path finds them there.
+- A companion rule, `<parent>-<aspect>`, takes its parent's `pathFilter` or a narrower one.
+- Do not name a rule of your own `apothem-rule-index`. An install backs up and overwrites a
+  rule file with that name.
 
 Five shipped rules are always-on: `agnostic-posture`, `authority-inquiry`,
-`session-closure`, `context-management`, and the rule index. An always-on rule
-costs context in every session, so a new rule SHOULD be path-filtered with globs
-that name the files it governs; a filter of `**` alone scopes nothing, and Claude
-Code loads that rule at launch like an always-on one. The
-shipped corpus holds the always-on set to that list and to a byte ceiling; a
-rule promoted to always-on changes both in the same change. Name each rule you
-add in the rule index (`apothem-rule-index`), so a session on a harness that
-does not scope rules by path still finds it. A companion rule
-(`<parent>-<aspect>`) takes its parent's `pathFilter`, or a narrower one, so it
-never loads without its parent. Do not give a rule of your own the name
-`apothem-rule-index`: an install backs up and overwrites a rule file with that
-name.
+`session-closure`, `context-management` and the rule index. The
+[developer guide](/docs/developer-guide#add-a-rule) says what else to change when you add a
+rule to Apothem itself.
 
-## Example rule
+## Before you add one
+
+- Say in the rule when it applies and why, so a reader can judge a case it does not name.
+- Fix an order of steps only where one step needs another, or where a skipped step would go
+  unnoticed.
+- After a mistake, also try the new rule on cases that already went well. Narrow it or drop
+  it if it would spoil one.
+
+## Example
 
 ```markdown
 ---
@@ -58,39 +64,31 @@ alwaysApply: false
 - Prefer explicit over implicit.
 ```
 
-## Applying rules to harnesses
+## Check it
 
-After writing a rule, update each installed harness adapter. Run
-`apothem harnesses list` to see the installed set, then call update once per
-harness:
-
-```bash
-apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
-```
-
-A project-scope harness needs `--project` on update, as in the second line;
-a user-scope harness does not.
-
-## Rule validation
-
-Run the frontmatter validator against the rule file you wrote. From the root
-of an Apothem checkout, `PYTHONPATH=src` makes the package importable
-(`python -m` reads modules from the current folder first, so use a folder you
-trust):
+From the root of an Apothem checkout that you trust, because `python -m` runs code from the
+current folder:
 
 ```bash
 PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep src/apothem/rules/<rule>.md
 ```
 
-After a script install, run the gate by its script path with `-E -s`
-([Conformity gate](/docs/conformity-gate) explains why):
+After a script install:
 
 ```bash
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep <rule>.md
 ```
 
-A per-write check such as `frontmatter-grep` takes the file to check, or
-`--stdin` to read the content from standard input; with neither it waits for
-input on standard input. A standalone check takes a root directory instead, as in
-`--check naming-grep .`.
+Name the file, or pass `--stdin`; with neither, the check waits for input.
+[Running the conformity gate](/docs/usage/conformity-gate) has the Windows forms and explains
+the flags.
+
+## Apply it
+
+Update each harness you installed; `apothem harnesses list` shows which. A project-scope
+harness needs `--project`:
+
+```bash
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+```

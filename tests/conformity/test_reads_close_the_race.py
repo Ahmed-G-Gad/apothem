@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A path swapped for a link or a named pipe after its check is never read through.
 
 Why these tests exist. Every conformity read checks a path first (the tree
@@ -387,13 +385,11 @@ def test_a_publish_workflow_swapped_after_the_listing_is_not_read(
 # The --all-perwrite corpus run: lstat_inside, then the read
 # ---------------------------------------------------------------------------
 
-# Split so the license scanner does not read the fixture text as this file's
-# own license tag.
-_SPDX_HASH = "# SPDX-License-" + "Identifier: MIT"
-_CLEAN_PY = f"{_SPDX_HASH}\n\ndef h(x: int) -> int:\n    return x\n"
+_FIXTURE_COMMENT = "# fixture"
+_CLEAN_PY = f"{_FIXTURE_COMMENT}\n\ndef h(x: int) -> int:\n    return x\n"
 # An unpinned ``uses:`` ref, a blocking finding: a read of it fails the run.
 _UNPINNED_WORKFLOW = (
-    f"{_SPDX_HASH}\n\n"
+    f"{_FIXTURE_COMMENT}\n\n"
     "name: ci\non: [push]\n"
     "jobs:\n  build:\n    runs-on: ubuntu-latest\n"
     "    steps:\n      - uses: actions/checkout@v4\n"

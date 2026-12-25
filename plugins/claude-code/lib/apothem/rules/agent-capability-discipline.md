@@ -1,17 +1,15 @@
 ---
 name: "agent-capability-discipline"
-description: "Cross-harness agentic discipline — the 17-harness adapter cohort is recognized as sophisticated AI agent systems; core and supplemental agentic capabilities converge via M14, anchor to per-adapter STANDARD CONVENTION PIN, validate at materializer time, and attest through adapter capability coverage. Demand-loaded on adapter / capability / MCP-config touches, co-triggering with its matrix companion."
+description: "Cross-harness agentic discipline — the 20-harness adapter cohort is recognized as sophisticated AI agent systems; core and supplemental agentic capabilities converge via M14, anchor to per-adapter STANDARD CONVENTION PIN, validate at materializer time, and attest through adapter capability coverage. Demand-loaded on adapter / capability / MCP-config touches, co-triggering with its matrix companion."
 pathFilter: "**/src/apothem/harnesses/**, **/_inputs/cross-harness-agent-capability-matrix.md, **/.mcp.json, **/mcp.json"
 alwaysApply: false
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # Rule: Agent Capability Discipline
 
 ## What this rule enforces
 
-Binds cross-harness agentic discipline across the 17-harness adapter cohort (**antigravity, claude_code, codebuddy, codex, cursor, gemini_cli, github_copilot, hermes, kimi_code, kiro, open_claw, opencode, qwen_code, trae, windsurf, zed, glm**). Each adapter targets a sophisticated AI agent system. Core and supplemental capabilities MUST discover per vendor doc + commit-SHA-pinned snapshot (or adapter-local convention pin) co-resident with the adapter's STANDARD CONVENTION PIN per `rules/harness-adapter-shape.md` §6, project via M14, validate at materializer time, and attest through capability-coverage. No capability is assumed: every cell is evidence-backed or discovery-pending.
+Binds cross-harness agentic discipline across the 20-harness adapter cohort (**antigravity, claude_code, cline, codebuddy, codex, deepseek_harness, gemini_cli, github_copilot, grok_build, hermes, kimi_code, kiro, muse_code, open_claw, opencode, qwen_code, trae, windsurf, zed, glm**). Each adapter targets a sophisticated AI agent system. Core and supplemental capabilities MUST discover per vendor doc + commit-SHA-pinned snapshot (or adapter-local convention pin) co-resident with the adapter's STANDARD CONVENTION PIN per `rules/harness-adapter-shape-schemas.md` §6, project via M14, validate at materializer time, and attest through capability-coverage. No capability is assumed: every cell is evidence-backed or discovery-pending.
 
 ## Pre-conditions
 
@@ -25,15 +23,15 @@ Core dimensions per adapter: MCP server · sub-agent dispatch · tool-surface re
 
 ### 2. Cross-harness sibling-convergence
 
-Operator workflows project per-harness via `rules/systemic-participation.md` M14. A capability present in one adapter MUST project into every cohort sibling whose vendor supports it; divergences MUST be declared — silent omission is a silo finding.
+User workflows project per-harness via `rules/systemic-participation.md` M14. A capability present in one adapter MUST project into every cohort sibling whose vendor supports it; divergences MUST be declared — silent omission is a silo finding.
 
 ### 3. MCP registry / discovery / sharing (Companion Sub-Rule Anchor)
 
-Profile carries canonical MCP inventory; per-harness materializers project into native surfaces. See `rules/agent-capability-discipline-matrix.md` §3.
+Profile carries standard MCP inventory; per-harness materializers project into native surfaces. See `rules/agent-capability-discipline-matrix.md` §3.
 
 ### 4. Sub-agent dispatch
 
-Kebab-case names; per-harness ratified file shape. A sub-agent's tool-restriction boundary MUST equal its parent's allow-list intersected with its own restrictions — never widening the parent's. Return-contract per `rules/agent-orchestration.md` §3; converge across the cohort.
+Kebab-case names; per-harness agreed file shape. A sub-agent's tool-restriction boundary MUST equal its parent's allow-list intersected with its own restrictions — never widening the parent's. Return-contract per `rules/agent-orchestration.md` §3; converge across the cohort.
 
 ### 5. Tool-surface restriction
 
@@ -49,11 +47,11 @@ Per-harness memory semantics: persists / does-not-persist / migrates. See `rules
 
 ### 8. Materializer detection + post-install validation
 
-Materializers MUST probe vendor support before emission. When a profile declares a capability the pinned snapshot lacks, the materializer refuses unless the operator overrides via `rules/interactive-questions.md` §6. Post-install re-probe surfaces drift as a finding.
+Materializers MUST probe vendor support before emission. When a profile declares a capability the pinned snapshot lacks, the materializer refuses unless the user overrides via `rules/interactive-questions.md` §6. Post-install re-probe surfaces drift as a finding.
 
 ### 9. Agent-Capability Coverage attestation
 
-The adapter matrix per `rules/harness-adapter-shape.md` §4 carries a capability-coverage column: every §1 capability MUST have a covering test, attested in the adapter's gate block per `rules/pre-emission-gate.md`.
+The adapter matrix per `rules/harness-adapter-shape-schemas.md` §4 carries a capability-coverage column: every §1 capability MUST have a covering test, attested in the adapter's gate block per `rules/pre-emission-gate.md`.
 
 ## Plain-language boundary
 
@@ -63,16 +61,16 @@ Agentic vocabulary (AI / agent / sub-agent / MCP / tool-surface / harness names)
 
 - `[Discovery — source: <harness>/STANDARD-CONVENTION-PIN.md; capability: <name>; vendor-support: <yes | no | partial>; honored]`
 - `[Divergence — harness: <name>; capability: <name>; rationale: <concrete-driver>]`
-- `[Refusal — materializer: <harness>; capability: <name>; reason: vendor-snapshot lacks support; operator-override: <yes | no>]`
+- `[Refusal — materializer: <harness>; capability: <name>; reason: vendor-snapshot lacks support; user-override: <yes | no>]`
 
 ## Failure tells
 
 Profile declares unsupported capability without §8 refusal. Sub-agent widens universal-deny without divergence record. Skill projected into one harness, silently omitted from another despite vendor support. Capability-coverage column blank. User-facing surface leaks agentic vocabulary outside in-scope boundary.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Adapter capability declarations co-resident with STANDARD CONVENTION PIN; materializer vendor-support probes; adapter capability-coverage attestation; the matcher `conformity/agent_capability_grep.py`.
-- **Satisfies →** The cross-harness agentic-discipline baseline; `rules/harness-adapter-shape.md` §4 capability-coverage matrix; `rules/harness-adapter-shape.md` §6 STANDARD CONVENTION PIN discipline.
-- **Established by ↑** `rules/harness-adapter-shape.md` §4 and §6; `CLAUDE.md` Harness Adapter Pattern section.
+- **Satisfies →** The cross-harness agentic-discipline baseline; `rules/harness-adapter-shape-schemas.md` §4 capability-coverage matrix; `rules/harness-adapter-shape-schemas.md` §6 STANDARD CONVENTION PIN discipline.
+- **Established by ↑** `rules/harness-adapter-shape-schemas.md` §4 and §6; `CLAUDE.md` Harness Adapter Pattern section.
 - **Gated by ←** This rule's own pathFilter (`**/src/apothem/harnesses/**, **/_inputs/cross-harness-agent-capability-matrix.md, **/.mcp.json, **/mcp.json`) gates its demand-load, co-triggering with the matrix companion; `rules/plain-language.md` boundary.
-- **Cross-bound with ↔** `rules/agent-capability-discipline-matrix.md` (companion §1 / §3 / §7); `rules/harness-adapter-shape.md` (PIN §6); `rules/plain-language.md`; `rules/systemic-participation.md` (M14); `rules/agent-orchestration.md` (CM-17 / CM-25); `rules/interactive-questions.md` (§6); `conformity/agent_capability_grep.py`. ↔ `rules/harness-adapter-shape-schemas.md` (co-resident PIN discipline mirror).
+- **Cross-bound with ↔** `rules/agent-capability-discipline-matrix.md` (companion §1 / §3 / §7); `rules/harness-adapter-shape.md` (the pin); `rules/plain-language.md`; `rules/systemic-participation.md` (M14); `rules/agent-orchestration.md` (CM-17 / CM-25); `rules/interactive-questions.md` (§6); `conformity/agent_capability_grep.py`. ↔ `rules/harness-adapter-shape-schemas.md` (co-resident PIN discipline mirror).

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared fixtures for the plan-write-guard hook self-tests.
 
 The plan-write-guard hook is advisory: the hook context messages at

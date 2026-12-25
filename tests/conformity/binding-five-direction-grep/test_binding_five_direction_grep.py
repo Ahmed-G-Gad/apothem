@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """Behavioral coverage for the five-direction Bindings presence validator.
 
@@ -22,7 +20,7 @@ from apothem.conformity import _grep_base
 from apothem.conformity import binding_five_direction_grep as b5
 
 _FULL = """
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** the downstream surface.
 - **Satisfies →** the end state.
@@ -32,7 +30,7 @@ _FULL = """
 """
 
 _SUBSET = """
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** the agent's behavior at the event.
 - **Established by ↑** the hook registration.
@@ -42,9 +40,7 @@ _SUBSET = """
 
 def _write(path: Path, body: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        f"<!-- SPDX-License-Identifier: MIT -->\n\nBody.\n{body}", encoding="utf-8"
-    )
+    path.write_text(f"Body.\n{body}", encoding="utf-8")
 
 
 def _corpus(base: Path) -> Path:

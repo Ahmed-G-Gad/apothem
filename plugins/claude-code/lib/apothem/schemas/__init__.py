@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 """Schemas, fixtures, and reference data packaged as Python resources.
 
 This package ships JSON schemas, YAML configuration fixtures, and text
-fixtures (banner, exceptions list) as importable package resources so
+fixtures as importable package resources so
 runtime consumers resolve them via ``importlib.resources`` rather than
 filesystem-walks anchored against ``__file__``. The latter break in
 installed-package contexts where the relative layout differs from the
@@ -16,8 +14,8 @@ the abstract ``Traversable`` form — a direct ``.files()`` traversal is
 also exported.
 
 Example:
-    >>> from apothem.schemas import banner_path
-    >>> text = banner_path().read_text(encoding="utf-8")
+    >>> from apothem.schemas import compatibility_matrix_path
+    >>> text = compatibility_matrix_path().read_text(encoding="utf-8")
 """
 
 from __future__ import annotations
@@ -28,9 +26,6 @@ from typing import Final
 
 _PACKAGE: Final[str] = __name__
 
-_BANNER_NAME: Final[str] = "authorship-header.txt"
-_HEADER_EXCEPTIONS_NAME: Final[str] = "header-exceptions.txt"
-_HEADER_VISIBILITY_NAME: Final[str] = "header-visibility.yaml"
 _COMPATIBILITY_MATRIX_NAME: Final[str] = "compatibility-matrix.yaml"
 _HANDOFF_MANIFEST_NAME: Final[str] = "handoff-manifest.yaml"
 _PROFILE_EXAMPLE_NAME: Final[str] = "profile.example.yaml"
@@ -53,7 +48,7 @@ def resource_path(name: str) -> Path:
 
     Args:
         name: The schema fixture's filename (e.g.,
-            ``"authorship-header.txt"``).
+            ``"profile.example.yaml"``).
 
     Returns:
         A ``pathlib.Path`` to the resource. When the package is
@@ -67,21 +62,6 @@ def resource_path(name: str) -> Path:
     traversable = files(_PACKAGE) / name
     with as_file(traversable) as concrete:
         return Path(concrete)
-
-
-def banner_path() -> Path:
-    """Path to the canonical authorship-header fixture."""
-    return resource_path(_BANNER_NAME)
-
-
-def header_exceptions_path() -> Path:
-    """Path to the header-exceptions glob fixture."""
-    return resource_path(_HEADER_EXCEPTIONS_NAME)
-
-
-def header_visibility_path() -> Path:
-    """Path to the per-class header-visibility fixture."""
-    return resource_path(_HEADER_VISIBILITY_NAME)
 
 
 def compatibility_matrix_path() -> Path:
@@ -157,13 +137,10 @@ def learning_signal_schema_path() -> Path:
 __all__ = [
     "advisory_finding_schema_path",
     "agent_schema_path",
-    "banner_path",
     "command_schema_path",
     "compatibility_matrix_path",
     "context_fragment_schema_path",
     "handoff_manifest_schema_path",
-    "header_exceptions_path",
-    "header_visibility_path",
     "learning_signal_schema_path",
     "memory_record_schema_path",
     "output_style_schema_path",

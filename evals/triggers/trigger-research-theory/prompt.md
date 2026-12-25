@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Build the theoretical framework for our framed research question: the theory of change, the constructs with operational definitions, and a conceptual-model diagram.

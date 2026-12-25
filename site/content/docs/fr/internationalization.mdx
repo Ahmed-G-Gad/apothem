@@ -1,198 +1,111 @@
 ---
 title: "Internationalisation (i18n)"
-description: "Comment le site de documentation d'Apothem déclare sa cohorte de locales, émet des liens hreflang vers les langues alternatives et assure le rendu de droite à gauche dans douze langues."
+description: "Les douze langues de ce site, comment ajouter ou actualiser une page traduite, et comment les liens y fonctionnent."
 machineTranslated: true
-sourceHash: "eb1fc830d88563ac"
+sourceHash: "cac0d63c79c2ddab"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Cette page documente la façon dont le site de documentation d'Apothem gère
-plusieurs langues : la cohorte de locales qu'il déclare, le mécanisme
-`hreflang` qu'il émet, son rendu de droite à gauche, et la façon dont les pages
-de chaque langue sont raccordées au routage.
+Ce site existe en douze langues. L'anglais est la source et est servi sans préfixe ;
+chaque autre langue a le sien. Une page qu'une langue n'a pas s'affiche en
+anglais. Si vous voulez traduire, commencez par
+[`TRANSLATING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/TRANSLATING.md).
 
-## Résumé des décisions
+| Langue | Chemin | Code `hreflang` |
+| --- | --- | --- |
+| Anglais | `/` | `en` |
+| Arabe (de droite à gauche) | `/ar/` | `ar` |
+| Chinois simplifié | `/zh-cn/` | `zh-CN` |
+| Français | `/fr/` | `fr` |
+| Allemand | `/de/` | `de` |
+| Hindi | `/hi/` | `hi` |
+| Indonésien | `/id/` | `id` |
+| Japonais | `/ja/` | `ja` |
+| Coréen | `/ko/` | `ko` |
+| Portugais du Brésil | `/pt-br/` | `pt-BR` |
+| Russe | `/ru/` | `ru` |
+| Espagnol | `/es/` | `es` |
 
-- **Plateforme : Next.js App Router + Fumadocs.** Le site est construit à partir
-  de `site/`. La cohorte de locales est déclarée dans `site/lib/i18n.ts`, et le
-  mécanisme de liens vers les langues alternatives se trouve dans
-  `site/lib/hreflang.ts`.
-- **Cohorte de locales : douze langues.** La cohorte Modern Dev de douze locales
-  est la source de vérité canonique ; l'anglais est la locale source et chacune
-  des onze cibles est amorcée par traduction automatique à partir de l'ensemble
-  des pages anglaises. La relecture humaine par locale est en cours, et
-  `fallbackLanguage: 'en'` couvre toute page qu'une locale n'a pas encore
-  rédigée.
-- **Routage par locale : activé sur toute la cohorte.** Chaque locale est
-  raccordée au routage et accessible sous son propre préfixe d'URL (`/es/`,
-  `/zh-cn/`, …) ; l'anglais est servi à la racine du site.
-- **Mécanisme `hreflang` : actif.** Chaque page émet un ensemble
-  `<link rel="alternate">` couvrant chaque locale, plus un repli `x-default`, de
-  sorte que les moteurs de recherche voient le groupe complet des langues
-  alternatives. Les liens sont résolus fichier par fichier à partir du système
-  de fichiers ; une page n'est donc annoncée dans une locale que lorsque cette
-  locale en dispose.
-- **Rendu de droite à gauche : actif.** Les feuilles de style partagées
-  utilisent partout des propriétés CSS logiques, de sorte que les pages arabes
-  s'affichent correctement sous `dir="rtl"`.
-- **Relecture des traductions : suivie page par page.** Les pages de locale
-  amorcées par traduction automatique sont servies et portent
-  `machineTranslated: true` dans leur frontmatter jusqu'à ce qu'un humain les
-  relise ; ce drapeau est une métadonnée de suivi de la relecture et la page ne
-  l'affiche pas. L'anglais sert de repli pour toute page qu'une locale n'a pas.
-  Faire relire 80 % des pages d'une locale est un objectif de relecture, et non
-  une condition de publication.
-- **Fraîcheur des traductions : suivie page par page.** Chaque page de locale
-  enregistre le texte anglais à partir duquel elle a été traduite. Lorsque la
-  page anglaise change par la suite, la page traduite affiche une note d'une
-  ligne renvoyant à la page anglaise, qui continue de faire autorité.
+## Ajouter ou actualiser une page traduite
 
-## La cohorte de locales
+1. Écrivez-la dans `site/content/docs/<language>/<path>.mdx`, où `<language>` est le
+   dossier de la colonne Chemin et `<path>` est le même que sur la page anglaise. Gardez
+   les mêmes titres, liens et code.
+2. Depuis `site/`, enregistrez le texte anglais que vous avez traduit. Cela écrit
+   `sourceHash` dans l'en-tête de la page :
 
-La cohorte Modern Dev déclare douze locales. L'anglais est servi à la racine du
-site ; les onze cibles sont chacune amorcées par traduction automatique à partir
-de l'ensemble des pages anglaises, sous leur propre préfixe d'URL, et
-`fallbackLanguage: 'en'` couvre toute page pas encore rédigée.
+   ```bash
+   node scripts/translation-sources.mjs --stamp <language>/<path>.mdx
+   ```
 
-| Code | Chemin | Langue | Direction |
-|------|------|----------|-----------|
-| `en` | `/` | Anglais | LTR |
-| `zh-CN` | `/zh-cn/` | Chinois simplifié | LTR |
-| `es` | `/es/` | Espagnol | LTR |
-| `pt-BR` | `/pt-br/` | Portugais brésilien | LTR |
-| `fr` | `/fr/` | Français | LTR |
-| `de` | `/de/` | Allemand | LTR |
-| `ja` | `/ja/` | Japonais | LTR |
-| `ko` | `/ko/` | Coréen | LTR |
-| `ru` | `/ru/` | Russe | LTR |
-| `id` | `/id/` | Indonésien | LTR |
-| `ar` | `/ar/` | Arabe | RTL |
-| `hi` | `/hi/` | Hindi | LTR |
+3. Depuis la racine du dépôt, exécutez `python scripts/dev/check_site_anchor_links.py`.
 
-La cohorte est l'unique source de vérité ; ses amendements passent par une
-décision délibérée, jamais par une modification silencieuse.
+La génération suivante du site ajoute la page et son lien `hreflang`. Une page que
+personne n'a relue porte `machineTranslated: true` dans son en-tête, que le site
+n'affiche pas.
 
-## Comment fonctionne `hreflang`
+Une nouvelle langue a aussi besoin d'une entrée dans `COHORT_LOCALES`, `ROUTED_LOCALES`
+et `SIDEBAR_TOGGLE_HINT`, tous dans `site/lib/i18n.ts`.
 
-`site/lib/hreflang.ts` construit la table `alternates.languages` que Next.js
-rend dans le `<head>` de chaque page. Sa construction respecte une règle : le
-lien vers la langue alternative d'une locale n'est émis **que** lorsque cette
-locale a rédigé cette page, ce qui est résolu fichier par fichier à partir du
-système de fichiers (`site/lib/translated-pages.ts`). Une page entièrement
-traduite émet donc le groupe complet :
+## Traductions périmées
 
-```html
-<link rel="alternate" hreflang="en" href="https://apothem.ahmedgad.com/..." />
-<link rel="alternate" hreflang="es" href="https://apothem.ahmedgad.com/es/..." />
-<link rel="alternate" hreflang="ar" href="https://apothem.ahmedgad.com/ar/..." dir="rtl" />
-<!-- … one per cohort locale … -->
-<link rel="alternate" hreflang="x-default" href="https://apothem.ahmedgad.com/..." />
-```
-
-Le lien `canonical` de la page est toujours sa propre URL — il ne pointe jamais
-vers une autre locale.
-
-## Rendu de droite à gauche
-
-L'arabe est la locale de droite à gauche de la cohorte, et le site l'affiche
-correctement :
-
-- **Propriétés CSS logiques uniquement.** Les feuilles de style et les
-  composants partagés utilisent des propriétés logiques
-  (`margin-inline-start`, `padding-inline-end`, `text-align: start`,
-  `inset-inline-start`) plutôt que des propriétés physiques (`margin-left`,
-  `text-align: left`). Les propriétés logiques s'inversent automatiquement sous
-  `dir="rtl"`, de sorte que la même feuille de style sert correctement les deux
-  directions.
-- **Attribut de direction.** Les pages arabes définissent `dir="rtl"` sur
-  l'élément `<html>`, aux côtés de `lang="ar"`.
-- **Contenu bidirectionnel.** Les chaînes à direction mixte — par exemple une
-  commande anglaise dans un paragraphe arabe — sont encapsulées dans `<bdi>`
-  afin que la séquence de gauche à droite intégrée s'affiche correctement au
-  sein du flux de droite à gauche.
-
-## Ajouter ou mettre à jour une locale
-
-La cohorte et le routage sont pilotés par `site/lib/i18n.ts` :
-
-1. Rédigez la page sous `content/docs/<locale>/` en reproduisant la source
-   anglaise.
-2. Enregistrez le texte anglais qu'elle traduit : depuis `site/`, exécutez
-   `node scripts/translation-sources.mjs --stamp <locale>/<path>.mdx`, qui écrit
-   le hash de la page anglaise dans le champ de frontmatter `sourceHash` de la
-   page de locale.
-3. Vérifiez que la locale figure dans `ROUTED_LOCALES` (les douze locales de la
-   cohorte sont toutes routées aujourd'hui).
-4. Son lien `hreflang` et ses routes se résolvent automatiquement à partir du
-   système de fichiers.
-
-## Traductions obsolètes
-
-Le `sourceHash` d'une page de locale est le hash de la page anglaise à partir de
-laquelle elle a été traduite ; il couvre le frontmatter et la prose anglais,
-mais pas les tableaux générés que le générateur de référence réécrit dans toutes
-les langues à la fois. Lors de la compilation, le site calcule le hash de la
-page anglaise actuelle ; lorsque les deux diffèrent, la page traduite affiche
-une note indiquant que la page anglaise a changé depuis la traduction, avec un
-lien vers celle-ci. Exécutez `node scripts/translation-sources.mjs` depuis
-`site/` pour lister les pages obsolètes par locale, puis actualisez chaque
-traduction et estampillez-la comme à l'étape 2 ci-dessus. Une page qu'une locale
-n'a pas traduite du tout est servie à partir de la source anglaise, signalée
-comme texte anglais.
-
-L'anglais reste la source de vérité ; chaque page de locale reproduit à
-l'identique la structure, les liens et les exemples de code de son homologue
-anglaise. La seule exception est un lien vers une section de la même page ;
-voir [Liens sur les pages traduites](#liens-sur-les-pages-traduites).
+Quand la page anglaise change après que vous l'avez enregistrée, la page traduite
+affiche une note d'une ligne avec un lien vers la page anglaise, qui est la bonne. Les
+tableaux écrits par un script ne comptent pas comme un changement. Pour lister les pages
+périmées de chaque langue, exécutez `node scripts/translation-sources.mjs` depuis
+`site/`, puis mettez à jour chaque page et répétez l'étape 2. Une page périmée ne fait
+jamais échouer la génération.
 
 ## Liens sur les pages traduites
 
-Un lien vers une autre page de la documentation s'écrit une seule fois et est le
-même dans toutes les langues : `/docs/<page>` ou `/docs/<page>#<section-id>`.
-Sur une page traduite, le site le transforme en lien vers la copie traduite de
-cette page lorsque la langue en possède une, de sorte qu'un lecteur qui le suit
-reste dans sa langue. Un lien vers une page que la langue n'a pas traduite ouvre
-la page anglaise.
+Écrivez un lien vers une autre page de documentation de la même façon dans toutes les
+langues : `/docs/<page>` ou `/docs/<page>#<section-id>`. Sur une page traduite, le site
+le dirige vers la copie de cette langue, ou vers la page anglaise quand il n'y en a pas.
 
-L'identifiant d'une section est construit à partir du texte du titre de sa
-propre page, de sorte qu'une page traduite a des identifiants traduits. Deux
-règles en découlent :
+L'identifiant d'une section vient du texte du titre de sa propre page : une page
+traduite a donc des identifiants traduits.
 
-- Un lien vers une section d'une **autre** page porte l'identifiant **anglais**,
-  copié depuis la page anglaise. Le site le fait correspondre au titre traduit à
-  la même position, donc les deux pages doivent avoir les mêmes titres aux mêmes
-  niveaux. Lorsque ce n'est pas le cas, le lien ouvre la page anglaise à cette
-  section.
-- Un lien vers une section de la **même** page porte l'identifiant que le titre
-  traduit a sur cette page, car le site ne le modifie pas.
+- Pour une section d'une **autre** page, utilisez l'identifiant **anglais**. Le site
+  trouve le titre traduit à la même position : les deux pages doivent donc avoir les
+  mêmes titres aux mêmes niveaux. Sinon le lien ouvre la page anglaise à cette section.
+- Pour une section de la **même** page, utilisez l'identifiant du titre traduit.
 
-`python scripts/dev/check_site_anchor_links.py` vérifie ces deux règles sur
-chaque page sans compiler le site, et la suite de tests l'exécute à chaque
-modification du site. Il échoue lorsque :
+`check_site_anchor_links.py` lit les sources des pages, et la suite de tests l'exécute
+aussi. Il échoue quand :
 
-- un lien avec une `#section` nomme un titre que la page qu'il ouvre ne possède
-  pas ;
-- une traduction qui enregistre le texte anglais actuel a d'autres titres que la
-  page anglaise, ce qui casserait la correspondance ;
-- un élément explicite comme `<a href="/docs/…">` ou `<Card href="/docs/…">`
-  porte un lien de documentation, car seuls les liens Markdown sont dirigés vers
-  la page traduite ;
-- un lien est écrit à la main sous la forme `/<language>/docs/<page>` pour une
-  page que cette langue n'a pas traduite, ce qui crée un doublon anglais ;
-- un titre est un titre setext (souligné par `===` ou `---`) ou est vide, car la
-  vérification ne peut pas le placer parmi les titres de la page.
+- un lien nomme une section que la page ouverte n'a pas ;
+- une traduction à jour a des titres différents de ceux de la page anglaise ;
+- un élément comme `<a href="/docs/…">` ou `<Card href="/docs/…">` contient un lien de
+  documentation ; seuls les liens Markdown sont dirigés vers la page traduite ;
+- un lien est écrit `/<language>/docs/<page>` et cette langue n'a pas cette page ;
+- un titre est vide, ou est souligné avec `===` ou `---` au lieu de commencer par `#`.
 
-Un titre dont la vérification ne peut pas transformer exactement le texte en
-identifiant reçoit à la place un identifiant explicite :
-`## Heading [#custom-id]`. Renommer un titre change son identifiant, de sorte
-qu'un lien vers celui-ci sur n'importe quelle page, traductions comprises, fait
-alors échouer la vérification : mettez à jour les liens, ou conservez l'ancien
-identifiant sur le titre renommé avec `[#old-id]`.
+Renommer un titre change son identifiant et casse les liens vers lui dans toutes les
+langues. Mettez-les à jour, ou gardez l'ancien identifiant :
+`## New heading [#old-id]`. Utilisez la même forme quand la vérification ne peut pas
+déterminer l'identifiant d'un titre.
 
-Le site choisit la page cible d'un lien pendant sa compilation, donc la tâche
-`docs-build` exécute aussi
-`python scripts/dev/check_built_docs_links.py site/dist` sur le site terminé.
-Elle échoue lorsqu'un lien sur une page traduite ouvre encore la page anglaise
-alors que sa langue possède une copie que le site aurait pu utiliser, et
-lorsqu'un lien de section nomme un identifiant que la page compilée qu'il ouvre
-ne possède pas.
+La tâche `docs-build` exécute aussi `python scripts/dev/check_built_docs_links.py site/dist`
+sur le site terminé. Elle échoue quand un lien ouvre la page anglaise alors que la
+langue a une copie que le site aurait pu utiliser, ou nomme une section que la page
+générée n'a pas.
+
+## Moteurs de recherche
+
+Chaque page liste ses propres traductions, et seulement celles qui existent, plus un
+lien `x-default` vers la page anglaise :
+
+```html
+<link rel="alternate" hreflang="en" href="https://apothem.ahmedgad.com/docs/..." />
+<link rel="alternate" hreflang="es" href="https://apothem.ahmedgad.com/es/docs/..." />
+<link rel="alternate" hreflang="x-default" href="https://apothem.ahmedgad.com/docs/..." />
+```
+
+Le lien `canonical` d'une page est toujours sa propre adresse, jamais celle d'une autre
+langue. Les deux viennent de `site/lib/hreflang.ts`.
+
+## Pages de droite à gauche
+
+Les pages en arabe ont `<html lang="ar" dir="rtl">`. Pour que la mise en page
+fonctionne dans les deux sens, utilisez les propriétés logiques (`margin-inline-start`,
+`padding-inline-end`, `inset-inline-start`, `text-align: start`), pas left et right.
+Dans un texte arabe, entourez un nom ou une commande en anglais de `<bdi>`.

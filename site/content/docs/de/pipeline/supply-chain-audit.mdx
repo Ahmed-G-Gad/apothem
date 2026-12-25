@@ -1,63 +1,36 @@
 ---
 title: "/supply-chain-audit"
-description: "/supply-chain-audit — Lieferketten-Audit gegen die Standards SLSA + Sigstore + SBOM."
+description: "Prüft eine Release-Pipeline: Herkunftsnachweis, Signierung, SBOM, gepinnte Actions und Berechtigungen."
 machineTranslated: true
-sourceHash: "ead7430551f8a6af"
+sourceHash: "38cdaf3009ea45a5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Lieferketten-Auditor
-- **Pipeline-Position:** Festung
+Prüft, wie ein Projekt baut und veröffentlicht, gegen den SLSA Build Track, Sigstore und
+OpenSSF Scorecard. Für die Pakete, die das Projekt nutzt, führen Sie
+[`/dependency-audit`](/docs/pipeline/dependency-audit) aus; dieses Audit liest dessen
+Befunde, wenn sie vorhanden sind.
 
-Lieferketten-Audit gegen die Standards SLSA + Sigstore + SBOM.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/supply-chain-audit
+```text
+/supply-chain-audit path/to/repo/ [--focus AXIS] [--dry-run]
 ```
 
-Mit Argumenten:
+| Argument | Was es tut |
+| --- | --- |
+| `path/to/repo/` | Erforderlich. Das Repository. |
+| `--focus AXIS` | Prüft einen Bereich: `slsa`, `sigstore`, `sbom`, `scorecard`, `reuse`, `action-pinning` oder `permissions`. |
+| `--dry-run` | Berichtet, was geprüft würde, und schreibt nichts. |
 
-```bash
-/supply-chain-audit [path/to/repo/] [--focus AXIS] [--dry-run]
-```
+## Voraussetzungen
 
-## Eingaben
+Mindestens eines von CI-Konfiguration, Release-Skript oder Build-Manifest; ohne eines
+davon lehnt es ab. Ohne CI fragt es, bevor es weitermacht.
 
-Release-Pipeline des Host-Repositorys
+Ein Projekt, das mit einem anderen Verfahren als Sigstore signiert, wird nach seinem eigenen
+Verfahren beurteilt.
 
-## Ausgaben
+## Was geschrieben wird
 
-Lieferketten-Befunde unter `_inputs/supply-chain-audit-findings.md`
-
-## Nachgelagert
-
-Die supply-chain-audit-Stufe der Audit-Review-Sequenz
-
-## Workflow-Phasen
-
-Der Befehl durchläuft fünf Audit-Phasen: Eingabeaufnahme, Durchlauf je Achse, Triage je Befund, Ausgabe der Befunde und das Validierungs-Gate.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Voraussetzung unvollständig | Abhängige Phase nicht abgeschlossen | Schließe zuerst die vorgelagerte Phase ab |
-| Qualitätstor FAIL | Die Ausgabe erfüllt die Standards nicht | Behebe die Ausgabe und führe erneut aus |
-| Ziel abgelehnt | Dem Ziel fehlt eine Release-Oberfläche | Übergib ein Repository-Wurzelverzeichnis mit .github/workflows/, einem Release-Skript oder einem Build-Manifest |
-
-## Beispiele
-
-```bash
-# Dry-run to preview what would happen
-/supply-chain-audit --dry-run
-
-# Execute against a host repository
-/supply-chain-audit path/to/repo/
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Master-Plan-Suite-Vorlage](/docs/reference/commands)
+`_inputs/supply-chain-audit-findings.md`. Siehe die
+[gemeinsamen Regeln der Audits](/docs/pipeline#rules-the-audits-share).

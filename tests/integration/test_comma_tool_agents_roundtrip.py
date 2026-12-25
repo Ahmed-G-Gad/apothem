@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """CodeBuddy and Trae install, verify, update and uninstall their native subagents.
 
 Both adapters write one Markdown subagent file per Apothem agent into the
@@ -63,7 +61,7 @@ def test_install_writes_one_native_file_per_agent_into_the_project(
 
     agents = _agents_dir(project, public_id)
     assert sorted(p.name for p in agents.iterdir()) == [s.name for s in _SOURCES]
-    assert len(_SOURCES) == 14
+    assert len(_SOURCES) == 12
     for source in _SOURCES:
         data = (agents / source.name).read_bytes()
         assert data == render(source).encode("utf-8"), source.name
@@ -123,7 +121,7 @@ def test_install_update_verify_and_uninstall_round_trip(
     # Files the operator already keeps there: one an Apothem agent will replace,
     # one it never touches.
     agents.mkdir(parents=True)
-    (agents / "test-runner.md").write_text("operator test-runner\n", encoding="utf-8")
+    (agents / "quality-gate.md").write_text("operator quality-gate\n", encoding="utf-8")
     (agents / "my-agent.md").write_text("operator my-agent\n", encoding="utf-8")
 
     first = adapter.install({}, project=project)
@@ -133,11 +131,11 @@ def test_install_update_verify_and_uninstall_round_trip(
         Path(r.path).name: r.outcome for r in first.results if r.operation == mode
     }
     assert len(outcomes) == len(_SOURCES)
-    assert outcomes["test-runner.md"] == "updated"  # the operator's file, backed up
+    assert outcomes["quality-gate.md"] == "updated"  # the operator's file, backed up
     assert (agents / "my-agent.md").read_text(encoding="utf-8") == (
         "operator my-agent\n"
     )
-    assert "operator" not in (agents / "test-runner.md").read_text(encoding="utf-8")
+    assert "operator" not in (agents / "quality-gate.md").read_text(encoding="utf-8")
 
     # An update over an unchanged install rewrites nothing.
     update = adapter.update({}, project=project)

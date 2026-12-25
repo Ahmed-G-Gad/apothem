@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// One docs page in a translated language, or its English text where no translation exists.
 
 import { source } from '@/lib/source';
 import { DocsBody, DocsDescription, DocsTitle } from 'fumadocs-ui/page';
@@ -54,6 +54,7 @@ export default async function Page(props: {
   );
 }
 
+/** One docs page per English slug and translated locale. */
 export function generateStaticParams() {
   // Emit the FULL English page set for every routed non-default locale so each
   // locale is navigable across the whole site. Every English page is authored in
@@ -72,6 +73,7 @@ export function generateStaticParams() {
   );
 }
 
+/** The page's title, description and alternate-language links. */
 export async function generateMetadata(props: {
   params: Promise<{ lang: string; slug?: string[] }>;
 }): Promise<Metadata> {
@@ -100,7 +102,7 @@ export async function generateMetadata(props: {
           url: '/og-banner-1200x630.png',
           width: 1200,
           height: 630,
-          alt: 'Apothem — one profile, seventeen harnesses',
+          alt: 'Apothem — one profile, twenty harnesses',
         },
       ],
     },

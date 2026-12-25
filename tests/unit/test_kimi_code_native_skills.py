@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Native skills layout of the kimi_code harness adapter.
 
 Skills and commands (installed as skills) land in Kimi Code's native project
@@ -21,6 +19,7 @@ import pytest
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses.kimi_code import KimiCodeAdapter
 from apothem.lib import propagation
+from apothem.lib.harness_builtin_names import builtin_names
 from apothem.lib.harness_registry import get_harness_entry
 
 _SRC = install_driver.APOTHEM_SRC
@@ -42,7 +41,7 @@ def _source_skills() -> list[str]:
 
 
 def _command_only_names() -> list[str]:
-    """Return the commands no source skill shadows; each installs as a skill."""
+    """Return the commands no source skill shadows."""
     shadowed = set(_source_skills())
     return sorted(
         path.stem
@@ -139,9 +138,14 @@ def test_install_writes_the_native_layout(
         assert (
             installed.read_bytes() == (_SRC / "skills" / name / "SKILL.md").read_bytes()
         )
-    # Each command no skill shadows lands beside them as a skill of its own.
-    for name in _command_only_names():
-        assert (native / name / "SKILL.md").is_file(), name
+    # Each command no skill shadows lands beside them as a skill of its own,
+    # except one whose name Kimi Code uses for a feature of its own.
+    commands = _command_only_names()
+    built_in = builtin_names("kimi_code")
+    assert "goal" in built_in.intersection(commands)
+    for name in commands:
+        installed = native / name / "SKILL.md"
+        assert installed.is_file() is (name not in built_in), name
 
     # No skill and no agent remains in the support tree, which keeps the cohorts
     # that have no native install.

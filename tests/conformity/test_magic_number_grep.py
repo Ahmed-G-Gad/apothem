@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavior contract for `src/apothem/conformity/magic-number-grep.py`.
 
 Tests cover four contracts: (a) repeated logic literal is flagged;

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// Builds the search index of each language.
 
 import { source } from '@/lib/source';
 import {

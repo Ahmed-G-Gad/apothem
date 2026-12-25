@@ -1,286 +1,332 @@
 ---
 title: "Hooks"
-description: "Manipuladores de eventos de ferramentas que disparam em SessionStart, PreToolUse, PostToolUse e Stop, carregando contextos de mensagem que impõem o isolamento do git e a disciplina de planos, com um contrato de tempo de execução testado e estado por usuário."
+description: "O que os hooks do Apothem fazem no início da sessão, antes e depois de chamadas de ferramenta e no fim de uma sessão, em qual harness, como ajustá-los ou silenciá-los e o que pode dar errado."
 machineTranslated: true
-sourceHash: "679bb1dc3ebba207"
+sourceHash: "e60d58efb7141c49"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Os hooks disparam em eventos de ferramentas e carregam contextos de mensagem que
-o assistente trata como prompts de sistema adicionais. A fiação fica no bloco de
-hooks do `settings.json` do Claude Code (instalação pelo motor) ou no
-`hooks.json` do plugin (instalação pelo plugin), no arquivo de hooks `hooks.json` do Codex,
-no mapa de hooks do `settings.json` do Qwen Code, na chave de hooks do
-`.codebuddy/settings.local.json` do CodeBuddy (somente SessionStart e PostToolUse),
-no arquivo de hooks do Kiro `.kiro/hooks/apothem.json` (somente SessionStart e PostCompact), no
-arquivo de hooks do GitHub Copilot `.github/hooks/apothem.json` (somente sessionStart e
-postToolUse), na chave de hooks do `.devin/config.local.json` do Windsurf (Devin Local)
-(somente SessionStart e PostToolUse) e no arquivo de hooks de projeto do Cursor
-`.cursor/hooks.json` (somente sessionStart).
+Os hooks rodam quando o assistente inicia uma sessão, chama uma ferramenta ou para. Os hooks do Apothem
+acrescentam orientações curtas para o assistente. Eles aconselham: só as duas respostas listadas em
+[Limites dos hooks](#limites-dos-hooks-por-harness) podem interromper uma chamada de ferramenta.
 
-| Evento | Tempo limite | Propósito |
-|-------|--------:|---------|
-| SessionStart | 30 segundos | Ler a memória, verificar o estado do plano, relatar a prontidão; após a compactação, entregar o contexto de recuperação; sinalizar uma base de conhecimento que mudou desde a sua linha de base |
-| PreCompact | 30 segundos | Verificar que o estado foi externalizado antes da compactação (Codex, Qwen Code; não registrado no Claude Code) |
-| PostCompact | 30 segundos | Restaurar o estado de trabalho após a compactação (Codex, Qwen Code; não registrado no Claude Code) |
-| Stop | 60 segundos | Protocolo de fim de sessão, por adesão explícita; enquanto está desativado, o hook do plugin responde sem iniciar o Python e o despachante da instalação do motor responde sem carregar o handler |
-| PostToolUse | 10 segundos (nenhum no Claude Code, onde o hook executa em segundo plano) | Aviso de tamanho de contexto: salvar o estado na primeira marca e, na segunda, o operador é avisado de que a sessão está longa; no máximo duas vezes por ciclo de compactação; executa em segundo plano no Claude Code |
-| PreToolUse (shell: Bash, PowerShell, `run_shell_command`) | 10 segundos | Isolamento de artefatos do git, localidade dos planos, proteção contra avaliação dinâmica |
-| PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 segundos | Isolamento de referências a planos, cabeçalho de autoria, localidade dos planos, proteções de dependências e de avaliação dinâmica |
-| PreToolUse (AskUserQuestion) | 10 segundos | Boa formação do marcador `(Recommended)` |
+| Evento | O que ele faz |
+|-------|---------|
+| SessionStart | Lê o estado do plano, a [memória compartilhada do projeto](/docs/reference/directory-tree#shared-project-memory) e outras memórias que a ferramenta não carrega por conta própria, lista os [itens em aberto](#itens-em-aberto), mostra o [aviso de configuração](#aviso-de-configuração) e restaura o estado de trabalho após a compactação |
+| PreToolUse, comandos de shell | Mantém referências a planos e autoria de IA fora do git, e os planos dentro do projeto; sinaliza avaliação dinâmica de entrada não confiável |
+| PreToolUse, gravações e edições de arquivos | Mantém referências a planos fora da base de código e os planos dentro do projeto; sinaliza dependências arriscadas e avaliação dinâmica |
+| PreToolUse, perguntas | Confere se uma pergunta marca corretamente a opção recomendada e dá um motivo |
+| PreToolUse, todas as ferramentas (Claude Code) | [Pausa por uso](#pausa-por-uso) |
+| PostToolUse | Aconselha salvar o estado e depois avisa que a sessão está longa, conforme o [contexto enche](#tamanho-da-janela-de-contexto); registra um [sinal de execução](#sinais-de-execução) |
+| PostToolUseFailure (Claude Code, GitHub Copilot) | Registra uma chamada que falhou e avisa quando uma ferramenta [continua falhando](#falhas-repetidas) |
+| PreCompact, PostCompact | Pede que o estado seja salvo antes da compactação e o restaura depois |
+| Stop | O protocolo de fim de sessão, desativado por padrão ([ative-o](#contrato-de-runtime)) |
 
-## Despachante
+Uma guarda que não encontra nada não acrescenta nada. Uma que dispara acrescenta um aviso curto com o que
+encontrou e o nome do arquivo que contém o procedimento completo.
 
-As entradas de hook instaladas pelo motor invocam o despachante pelo caminho
-absoluto do script, com um interpretador resolvido na instalação. Os templates
-carregam os tokens `${PYTHON_BIN}` e `${HARNESS_ROOT}`, que o instalador
-renderiza no momento da instalação. O Claude Code e o Qwen Code materializam o despachante sob
-`<harness-root>/.apothem/support/hooks/`; o Codex, sob `<harness-root>/hooks/`.
-As entradas do Claude Code usam a forma exec (`command` mais `args`), de modo
-que não precisam de shell. O plugin do Claude Code executa cada hook como
-`bash "${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh" <event> [<message-file> ...]`,
-no shell de hooks padrão do Claude Code (`sh` no macOS e no Linux, Git Bash no
-Windows); o bootstrap localiza um interpretador Python 3.10+ e executa o
-despachante empacotado. Ele guarda em cache o interpretador encontrado em `interpreter-path` sob o diretório de estado dos hooks (abaixo) e o reutiliza enquanto esse programa ainda existir, se chamar `python` (ou `python3`, `python3.12` e assim por diante) e nem ele nem a pasta que o contém forem mais recentes que o arquivo de cache, de modo que a sondagem do PATH é executada uma vez, e não antes de cada chamada de ferramenta. Uma atualização que substitui ou religa o programa na pasta dele é sondada de novo; uma troca mais adiante numa cadeia de links, como uma feita com `update-alternatives`, não é. Apague o arquivo de cache para forçar uma nova sondagem. Somente um diretório de estado absoluto e um caminho em cache absoluto são respeitados.
+## Onde os hooks rodam
 
-Todo comando de hook inicia o Python com `-E -s`, incluindo o bootstrap do plugin e
-a sondagem de interpretador dele. `-E` faz o Python ignorar o `PYTHONPATH` e as
-outras variáveis `PYTHON*`, e `-s` deixa de fora os seus site-packages de usuário.
-Um hook é executado em qualquer pasta que o assistente abriu, e uma entrada vazia
-do `PYTHONPATH` representa essa pasta, então, sem as flags, um `sitecustomize.py`
-ou um `json.py` colocado ali seria executado dentro do hook. Os hooks usam apenas
-a biblioteca padrão e os próprios arquivos. O despachante e o conformity gate
-leem a entrada como UTF-8 por conta própria, porque `-E` também desativa
-`PYTHONUTF8` e `PYTHONIOENCODING`.
+| Harness | Eventos | Registrados em |
+| --- | --- | --- |
+| Claude Code (plugin) | SessionStart, PreToolUse, PostToolUse, PostToolUseFailure, Stop | O `hooks.json` do plugin |
+| Claude Code (instalação pela CLI) | Os mesmos, mais o portão de conformidade em Write e Edit | `settings.json` |
+| Codex | SessionStart, PreToolUse, Stop | `hooks.json` |
+| Qwen Code | SessionStart, PreToolUse, Stop | `settings.json` |
+| CodeBuddy | SessionStart, PostToolUse | `.codebuddy/settings.local.json` |
+| Windsurf (Devin Local) | SessionStart, PostToolUse | `.devin/config.local.json` |
+| GitHub Copilot | sessionStart, postToolUse, postToolUseFailure | `.github/hooks/apothem.json` |
+| Kiro | SessionStart, PostCompact | `.kiro/hooks/apothem.json` |
+| Grok Build (desktop e terminal) | sessionStart | `.cursor/hooks.json` |
 
-Toda superfície registra uma entrada de despachante por evento e matcher, listando
-todas as mensagens que esse matcher avalia: um único processo lê o payload uma vez, executa
-cada proteção e responde com um único envelope, de modo que um Write inicia um único despachante
-em vez de um por proteção. A instalação pelo motor do Claude Code também executa o
-conformity gate (`gate.py --hook`) em Write e Edit como uma entrada própria. No Windows sem o Git for Windows, use a instalação pelo
-motor (`apothem install --harness claude-code`), cujos hooks em forma exec não
-precisam de shell. O despachante é um script autônomo da biblioteca padrão: ele
-inicializa seu próprio `sys.path`, de modo que nenhum pacote `apothem` importável
-é necessário no host. A partir de um checkout do código-fonte, a forma de módulo
-`python -m apothem.hooks.dispatch <event>` (com
-`PYTHONPATH=src`, executado a partir da raiz do checkout: `-m` lê módulos primeiro
-da pasta atual) executa o mesmo código para desenvolvimento. Os comandos que os
-adaptadores gravam executam o script pelo caminho com `-E -s`. O despachante carrega
-`hooks/lib/resolve_root.py` para a resolução da raiz do ecossistema e delega para
-`hooks/emit_hook_context.py` e `hooks/session_start_bootstrap.py`.
+Os outros harnesses não recebem hooks; neles, as regras levam a orientação. Um evento só é registrado onde o
+harness entrega a saída dele ao assistente. O Claude Code, o Codex e o Qwen Code não repassam nenhum dos
+dois eventos de compactação, então neles o texto de recuperação chega com o início de sessão que vem
+depois da compactação.
 
-## Contratos de fornecedor
+### Limites dos hooks por harness
 
-Um harness que não é o Claude Code executa o mesmo despachante com
-`--contract <id>` após o script, por exemplo
-`"<python>" -E -s "<project>/.apothem/support/hooks/dispatch.py" --contract codebuddy SessionStart`.
-O contrato (`hooks/lib/vendor_contract.py`) traduz as grafias de eventos e de
-nomes de ferramentas e as chaves de payload do fornecedor para o formato do Claude que os manipuladores leem,
-reescreve o envelope no formato que o fornecedor lê e descarta um evento que o
-fornecedor não entrega ao modelo. Sem a flag, nada é traduzido e
-a saída é o envelope do Claude, byte a byte. A flag faz parte da
-linha de comando documentada do despachante: `dispatch.py [--contract <id>]
-<Event> [<message> ...]`.
-
-| Contrato | Lê | Saída | Eventos entregues |
+| Evento | Limite de tempo | Se o tempo acabar, o hook falhar ou ninguém puder responder | O que impede um ciclo |
 | --- | --- | --- | --- |
-| `codebuddy` | o stdin do Claude | o envelope do Claude | SessionStart, UserPromptSubmit, PostToolUse |
-| `devin` | o stdin do Claude com nomes de ferramentas em minúsculas (`exec`, `write`, `edit`); a raiz do projeto a partir de `DEVIN_PROJECT_DIR` | o envelope do Claude | SessionStart, UserPromptSubmit, PostToolUse |
-| `cursor` | eventos em camelCase, `conversation_id`, `workspace_roots` | `{"additional_context": ...}` | SessionStart |
-| `copilot` | `sessionId`, `toolName`, `toolArgs` em camelCase, ou a forma PascalCase com snake_case | `{"additionalContext": ...}` | SessionStart, PostToolUse, Notification |
-| `kiro` | stdin semelhante ao do Claude, ids de ferramentas do Kiro (`execute_bash`, `fs_write`, `str_replace`) | texto simples | SessionStart, UserPromptSubmit, PostCompact |
-| `claude` | o stdin do Claude | o envelope do Claude | todos os eventos |
+| SessionStart | 30 s | A sessão começa sem o contexto | Dispara uma vez por início |
+| PreToolUse | 30 s | A ferramenta roda, exceto numa pausa por uso em uma execução `-p`, que o Claude Code nega | Uma resposta por chamada; a pausa por uso pergunta no máximo três vezes quando ninguém aprova |
+| PostToolUse, PostToolUseFailure no Claude Code | Nenhum: roda em segundo plano | O aviso é pulado, ou a falha não é registrada | `context.advisory_limit` avisos por ciclo de compactação; uma linha por sequência de falhas |
+| PostToolUse no CodeBuddy, Windsurf, GitHub Copilot | 30 s | O aviso é pulado | Como acima |
+| postToolUseFailure no GitHub Copilot | 30 s | A falha não é registrada | Uma linha por sequência de falhas |
+| PreCompact, PostCompact | 30 s | O contexto é pulado | Uma resposta por evento |
+| Stop | 60 s | A sessão termina normalmente | Uma vez por sessão, e silencioso quando `stop_hook_active` é `true` |
 
-Os contratos `codebuddy`, `copilot`, `cursor`, `devin` e `kiro` já são instalados
-por um adaptador do Apothem (`devin` pelo adaptador do Windsurf); o contrato `claude`
-comprova que a linha de comando padrão não mudou. O despachante permanece
-consultivo sob todos os contratos: nenhum formato carrega uma permissão, uma decisão, um
-bloqueio ou uma entrada de ferramenta reescrita.
+Um hook em segundo plano nunca atrasa o resultado de uma ferramenta nem mantém uma sessão aberta. A instalação
+pela CLI grava um limite de 30 segundos nessas duas entradas: o Claude Code o ignora, mas o aplicativo de desktop
+do Grok Build e o Devin Local importam esse arquivo de configurações e executam os hooks dele em primeiro plano.
 
-O Cursor e o Devin Local carregam os hooks que os arquivos de configurações do Claude Code contêm, além
-dos seus próprios, de modo que, com a instalação do Apothem para o Claude Code na mesma máquina, dois conjuntos
-podem ser executados. O bootstrap de SessionStart é entregue uma única vez: o comando do próprio fornecedor
-(`--contract cursor` ou `--contract devin`) e a cópia do Claude Code, que é
-a linha de comando padrão, compartilham um marcador por sessão e origem no diretório
-de estado dos hooks, e o que for executado em segundo lugar fica em silêncio. A linha de comando padrão
-só participa quando o ambiente do processo nomeia o host (`CURSOR_PROJECT_DIR`,
-`CURSOR_VERSION` ou `DEVIN_PROJECT_DIR`); sob o Claude Code, o Codex e o Qwen Code,
-ela nunca lê o marcador. O marcador vale por dez segundos, de modo que um início posterior
-da mesma sessão, como uma segunda compactação, ainda entrega seu contexto
-de recuperação. Nenhum contador de PostToolUse é desduplicado, de modo que o contador de tamanho de contexto
-é executado nos dois lugares e atinge seus limiares mais cedo. A instalação exibe uma nota
-que nomeia a opção do fornecedor para desligar a importação ("Include
-Third-Party Plugins, Skills, and Other Configs" do Cursor;
-`read_config_from.claude` do Devin).
+Nenhum hook pede ao assistente que continue, exceto o protocolo de fim de sessão quando você o ativa, o que
+custa um turno a mais por sessão. Um hook que falha não bloqueia uma chamada de ferramenta, exceto os hooks do
+plugin no [Windows sem bash](#windows-sem-bash).
 
-Um comando é registrado somente onde o fornecedor entrega sua saída ao modelo. O Kiro adiciona o stdout de um hook ao contexto para `SessionStart` e `UserPromptSubmit`, e a saída de um hook `PostCompact` à conversa depois da compactação, de modo que o arquivo do Kiro registra `SessionStart` e `PostCompact`. O Copilot lê
-`additionalContext` de `sessionStart` e `postToolUse` e apenas campos de permissão
-de `preToolUse`, de modo que o arquivo do Copilot registra esses dois eventos, sob
-seus nomes em camelCase, e nenhuma proteção. Cada entrada do Copilot carrega um comando `bash` e um
-comando `powershell`. Ambos os arquivos pertencem ao Apothem e nomeiam o interpretador e o
-caminho do projeto da máquina que executou a instalação; as páginas dos harnesses dizem o que
-isso significa para um arquivo que um repositório versiona.
+Duas respostas interrompem uma chamada de ferramenta de propósito:
 
-O Devin Local lê `additionalContext` de `SessionStart`, `UserPromptSubmit` e
-`PostToolUse` e não documenta nenhum para `PreToolUse`, de modo que o registro do Windsurf
-contém `SessionStart` e `PostToolUse`, sem matcher (o matcher do Devin é uma
-expressão regular, e um matcher omitido corresponde a todas as ferramentas). Ele fica na substituição
-local `.devin/config.local.json`, que o Devin documenta como ignorada pelo git e
-exclui do próprio git por meio de `.git/info/exclude`.
-O hook `sessionStart` do Cursor adiciona `additional_context` ao contexto
-inicial da conversa; a primeira versão registra apenas esse evento. O
-`.cursor/hooks.json` do Cursor é o único arquivo de hooks de projeto, portanto pertence ao operador: a
-instalação mescla uma entrada nele, mantém as entradas e chaves do operador, recusa um
-arquivo que não consegue reescrever sem perda e distingue sua própria entrada pelo
-caminho do despachante no comando. O aplicativo desktop do Cursor executa os comandos de hook pelo
-PowerShell no Windows, então, em um host Windows, o comando começa com `& `.
+- A [pausa por uso](#pausa-por-uso) pergunta a você antes de uma ferramenta rodar quando o uso chega ao ponto de pausa.
+- Com `APOTHEM_CONFORMITY_STRICT` definida, a guarda de perguntas e o portão de conformidade da instalação
+  pela CLI bloqueiam o que encontram.
 
-Nos cinco arquivos, uma entrada é do Apothem quando seu comando executa
-`.apothem/support/[<harness>/]hooks/dispatch.py` com `--contract <id>`,
-qualquer que seja o caminho de projeto sob o qual foi gravada. Um projeto renomeado, movido ou clonado
-mantém, portanto, um único conjunto de entradas, e um hook seu, como um
-`hooks/dispatch.py` na sua própria árvore ou `python -m apothem.conformity.gate`,
-nunca é substituído nem removido. `apothem verify` relata o registro como ausente assim que
-não resta nenhuma das entradas do Apothem no arquivo, e uma desinstalação que não consegue ler
-o arquivo o relata como ignorado. Um caminho de projeto ou de interpretador que contenha `$`, um
-acento grave, uma aspa dupla ou uma barra invertida é recusado na instalação, com o caminho nomeado,
-porque o comando entre aspas executaria um arquivo diferente.
+## Configurações do perfil
 
-## Contextos de mensagem
+Os hooks leem os blocos compartilhados `orchestration`, `context` e `memory` de
+`~/.config/apothem/profile.yaml`, também em uma instalação só com o plugin. Eles não leem as substituições
+em `harnesses.<id>`. Um perfil ausente, ou um bloco que eles não conseguem ler, mantém os padrões. Uma
+variável de ambiente em [Contrato de runtime](#contrato-de-runtime) prevalece sobre o perfil.
 
-Os contextos em Markdown por evento residem sob `src/apothem/hooks/messages/`:
+| Configuração | Padrão | Efeito |
+| --- | --- | --- |
+| `orchestration.notify_setup` | `true` | Mostra o [aviso de configuração](#aviso-de-configuração) |
+| `orchestration.limits.save_state_at_percent` | `50` | Parcela da janela de contexto em que o primeiro aviso (salvar o estado) dispara. `null` o desativa |
+| `orchestration.limits.compact_at_percent` | `75` | Parcela em que o segundo (a sessão está longa) dispara. `null` o desativa |
+| `orchestration.limits.pause_at_usage_percent` | `90` | Parcela de uma janela de uso em que a [pausa por uso](#pausa-por-uso) pergunta. `null` a desativa |
+| `orchestration.limits.pause_at_five_hour_percent`, `pause_at_seven_day_percent`, `pause_at_spend_percent` | `null` | Um ponto para uma única janela. `null` usa `pause_at_usage_percent`; `false` nunca pergunta por essa janela |
+| `orchestration.routing.failure_streak` | `3` | Falhas seguidas de uma mesma ferramenta antes da [linha de aconselhamento](#falhas-repetidas). `null` a desativa |
+| `orchestration.refine_prompts` | `true` | Em uma instalação só com o plugin, o início da sessão pede ao assistente que reformule cada pedido antes de agir; a instalação pela CLI grava a mesma instrução no arquivo de instruções. Veja [Refinamento de prompts](/docs/reference/model-routing#prompt-refinement) |
+| `context.advisory_limit` | `2` | Avisos por ciclo de compactação. `1` mantém o primeiro que vencer. Um valor acima de 2 só importa quando não é possível medir o tamanho do contexto |
+| `context.advisory_tool_calls`, `context.advisory_output_bytes` | `18`, `20000` | Chamadas de ferramenta e bytes de saída por aviso quando não é possível medir o tamanho do contexto |
+| `context.unknown_window_tokens` | `120000`, `250000` | As duas marcas (`save_state`, `compact`) quando o tamanho da janela é desconhecido |
+| `context.session_end_min_stops` | `3` | Fins de turno antes que o protocolo de fim de sessão possa disparar |
+| `context.open_items_shown` | `5` | Itens em aberto, e sinais em aberto, listados no início da sessão |
+| `memory.index_max_lines`, `memory.consolidate_after_sessions` | `200`, `null` (nunca) | Quando aparece a linha de [manutenção da memória](#manutenção-da-memória) |
+| `memory.review_notice_days` | `7` | Dias entre duas linhas sobre lições aguardando revisão |
 
-- Ciclo de vida da sessão: `sessionstart.md`, `skill-index.md`, `precompact.md`,
-  `postcompact.md`, `stop.md`, `posttooluse-proactive-compaction.md`
-- Chamadas de shell: `pretooluse-bash.md`, `pretooluse-bash-plan-guard.md`
-- Gravações de arquivos: `pretooluse-write.md`, `pretooluse-edit.md`,
-  `pretooluse-notebookedit.md`, `pretooluse-write-plan-guard.md`,
-  `pretooluse-write-header-guard.md`, `pretooluse-edit-header-guard.md`,
-  `pretooluse-conformity.md`
-- Proteções sobre o conteúdo: `pretooluse-dependency-guard.md`,
-  `pretooluse-eval-guard.md`
-- Perguntas: `pretooluse-askuserquestion-recommended.md`
+### Pausa por uso
 
-No Claude Code, `postcompact.md` é entregue pelo hook SessionStart quando a
-sessão é retomada após a compactação, porque o Claude Code não repassa ao
-assistente a saída dos hooks PreCompact ou PostCompact.
+No Claude Code, quando uma janela de uso (cinco horas, sete dias ou o limite de gastos) chega ao
+ponto de pausa dela, a próxima chamada de ferramenta pergunta se você quer continuar. A pergunta informa a
+janela, a parcela usada, o horário local de renovação e a configuração que a causou.
 
-`skill-index.md` é gerado, não escrito à mão: `scripts/dev/generate_skill_index.py`
-o renderiza a partir do catálogo de skills e comandos, uma linha por grupo de tarefas, com
-as skills manuais exibidas como `/apothem:<name>`. No Claude Code, o hook SessionStart
-o adiciona ao contexto da sessão quando o arquivo existe. Ele existe porque o Claude
-Code descarta as descrições das skills da sua listagem quando a listagem ultrapassa seu
-orçamento de caracteres, e o índice mantém todas as skills localizáveis por tarefa. Uma instalação
-pelo plugin exibe as skills manuais como `/apothem:<name>`; uma instalação pelo motor omite o
-prefixo. O texto fica abaixo de 1.600 caracteres, e `generate_skill_index.py
---check` falha quando o arquivo versionado não corresponde mais ao catálogo.
+Toda chamada de ferramenta da sessão, incluídas as de um auxiliar, pergunta até que você aprove uma e ela tenha
+sido executada. Depois disso, essa janela não pergunta mais até ser renovada. Se você não aprovar nada, as
+perguntas param quando a conversa, ou um mesmo auxiliar, tiver perguntado três vezes: a chamada seguinte roda, e
+o assistente é instruído a terminar o passo atual, salvar o estado e parar. Chamadas feitas juntas contam como
+uma vez.
 
-Quando o Apothem é executado apenas como plugin do Claude Code, nenhum arquivo de regra é carregado na inicialização.
-O hook SessionStart então adiciona um breve ponteiro para o diretório `rules/`
-empacotado. Se esse diretório contiver `apothem-rule-index.md`, o ponteiro também
-traz as quatro regras centrais em forma resumida, uma linha cada, porque nada as
-carrega nesta postura (`agnostic-posture`, `authority-inquiry`, `session-closure`,
-`context-management`). Ele instrui a sessão a ler uma regra central por completo
-antes do trabalho que essa regra rege, e nomeia o índice, que diz qual regra ler
-para qual tarefa. Nem os arquivos de regra nem o texto do índice são incorporados,
-então a sessão não lê mais cerca de 35 KB de regras antes da primeira tarefa.
-`session-closure` rege a mensagem de encerramento, então o ponteiro instrui a lê-la
-quando a sessão termina. Da mesma forma, a mensagem de conformidade de início de
-sessão instrui a ler `pre-emission-gate.md` antes de você mesmo escrever um artefato,
-e não antes de entregar uma tarefa a um subagente.
+`limits.pause_at_usage_percent` é o ponto de todas as janelas. Para dar a uma janela um ponto próprio:
 
-Quando o projeto contém uma base de conhecimento criada pela skill `knowledge-wiki`, o
-hook SessionStart compara sua impressão digital com a registrada na última
-linha de base e, se forem diferentes, adiciona uma linha que sugere o modo drift da skill
-(`--mode drift --kb <path>`). A impressão digital é a contagem de páginas mais a entrada
-de log mais recente; a cópia registrada é a linha `baseline` mais recente no
-`log.md` da base, que somente o modo drift grava. O hook examina quatro caminhos sob
-a raiz do projeto, nesta ordem: `knowledge-base/`, `wiki/`, `docs/knowledge-base/`
-e `docs/wiki/`, e somente um diretório que contenha tanto `index.md` quanto `log.md`.
-Um projeto sem nenhum deles paga menos de um milissegundo. Com um deles, o hook lê no
-máximo os últimos 256 KiB de `log.md` e lista três diretórios planos; ele nunca
-percorre a árvore e nunca grava. A linha traz um caminho fixo, uma data e duas
-contagens de páginas, nunca texto da base. Ela fica em silêncio quando não há base, nem
-linha de base, nem mudança, ou quando há um arquivo que não consegue ler, e se repete a cada sessão até
-que o modo drift registre uma nova linha de base. Uma base em qualquer outro caminho funciona em todos os
-modos da skill, mas não recebe a linha de início de sessão.
+```bash
+apothem profile set orchestration.limits.pause_at_five_hour_percent 85
+apothem profile set orchestration.limits.pause_at_seven_day_percent false
+```
 
-Cada arquivo de contexto é carregado pelo despachante quando seu evento dispara
-e seu argumento de contexto está registrado no arquivo de configurações. A linha
-de comentário de licença e a seção final `## Bindings` são removidas antes que o
-texto chegue ao assistente; ambas existem para os mantenedores e para o
-conformity gate.
+**Ela precisa da linha de status do Apothem,** que salva o uso informado pelo Claude Code. Com outra linha de
+status, em um plano que não informa uso ou antes da primeira resposta de uma sessão, não há pausa.
 
-Uma proteção que não encontra nada não injeta nada. Uma proteção que dispara injeta somente
-a seção `## Advisory` da sua mensagem, preenchida com o que encontrou (o caminho,
-o identificador, a primitiva), seguida de `Full procedure: <message-file>`.
-O restante do arquivo é o procedimento completo, que o assistente lê somente
-quando precisa do detalhe. As proteções julgam "dentro do projeto" em relação à raiz
-do git acima do diretório de trabalho da chamada de ferramenta, nunca em relação à árvore em que o hook
-está instalado.
+Quando ninguém pode responder:
 
-## Contrato de tempo de execução
+- **No modo de permissão `dontAsk`** a ferramenta roda, e o assistente é instruído a terminar o passo atual,
+  salvar o estado e parar.
+- **Em uma execução não interativa `-p`** o Claude Code nega as chamadas que perguntam, no máximo três
+  vezes, e o assistente lê o motivo.
+  As chamadas seguintes rodam.
 
-Todo comando de hook registrado cumpre o mesmo contrato, verificado por
-`tests/hooks/test_hook_contract.py` no plugin, na instalação pelo motor do
-Claude Code, no Codex, no Qwen Code e na instalação do CodeBuddy (os arquivos do Kiro, do Copilot, do Cursor
-e do Windsurf são verificados em relação aos seus contratos por
-`tests/hooks/test_native_hook_registrations.py` e executados como os fornecedores os executam
-por `tests/integration/test_native_hook_files_roundtrip.py`,
-`test_cursor_hooks_roundtrip.py` e `test_windsurf_hooks_roundtrip.py`):
+O Claude Code também pode esperar um limite passar por conta própria: com
+[`autoContinueAtUsageLimit`](https://code.claude.com/docs/en/settings-reference#autocontinueatusagelimit)
+(ativado por padrão), ele espera na sessão aberta e continua depois da renovação. A pausa vem antes do
+limite e espera por você, então desative-a em uma sessão que você deixa rodando durante um limite.
 
-- **Executa a partir de um checkout simples.** Sai com código 0, e a saída
-  padrão fica vazia ou contém um único objeto JSON. Nenhum hook depende do bit de
-  executável de um arquivo.
-- **Registrado uma única vez.** Cada evento e matcher tem uma entrada de
-  despachante por superfície, listando todas as mensagens que avalia, de modo que
-  uma proteção nunca é executada duas vezes em uma mesma chamada de ferramenta.
-- **Limitado.** Nenhum texto emitido excede 10.000 caracteres. A proteção de
-  dependências só se manifesta quando uma gravação tem como alvo um manifesto de
-  dependências ou um lockfile, e a proteção contra avaliação dinâmica, só quando
-  o conteúdo ou o comando contém uma primitiva de avaliação ou de
-  desserialização insegura. O aviso de compactação dispara no máximo duas vezes
-  por ciclo de compactação.
-- **Usa os canais que o harness entrega.** As orientações de PreToolUse trafegam
-  em `hookSpecificOutput`; a proteção de AskUserQuestion retorna
-  `additionalContext`, ou `permissionDecision: deny` sob a adesão explícita
-  estrita. O Claude Code descarta a saída de PreCompact e PostCompact, então, no
-  Claude Code, o contexto de recuperação pós-compactação chega com o evento
-  SessionStart cuja origem é `compact`.
-- **Nunca executa código do projeto.** O bootstrap resolve sua própria árvore
-  instalada e nunca obtém um script do projeto aberto. As orientações de início
-  de sessão são lidas da árvore instalada; o diretório do projeto é lido somente
-  para os resumos de plano e de memória e para a verificação de drift da base de
-  conhecimento.
-- **Falha de modo aberto.** Um arquivo de mensagem ausente, um interpretador
-  ausente ou um estado corrompido resultam em código de saída 0 e em um envelope
-  válido.
+Para desativar a pausa do Apothem, defina `limits.pause_at_usage_percent` como `null`; uma janela com uma porcentagem própria
+ainda pergunta. Os outros harnesses não informam uso ao
+Apothem; neles, a orientação pede ao assistente que pare e pergunte quando a própria ferramenta avisar que um
+limite está perto. Para cada ferramenta em que o Apothem registra hooks, a seção Usage Signals do arquivo de
+convenção dela, `src/apothem/harnesses/<name>/STANDARD-CONVENTION-PIN.md`, diz o que o fornecedor documenta
+e quando isso foi lido.
+
+### Tamanho da janela de contexto
+
+Os avisos medem o contexto a partir da transcrição da sessão e o comparam com o primeiro tamanho de janela
+encontrado:
+
+1. `APOTHEM_CONTEXT_WINDOW_TOKENS`.
+2. `CLAUDE_CODE_AUTO_COMPACT_WINDOW` do Claude Code.
+3. A janela que a linha de status do Apothem registrou para a sessão: o ponto em que o Claude Code compacta,
+   que pode ficar muito abaixo da janela completa do modelo. Em um modelo com janela de 1 milhão de tokens,
+   o Claude Code compacta por padrão perto de 400.000.
+
+Sem nenhum desses, as marcas são `context.unknown_window_tokens`. Sem transcrição, o hook conta chamadas de
+ferramenta e bytes de saída. Uma queda brusca no tamanho conta como compactação e inicia um novo ciclo.
+
+### Tempo do cache
+
+O Claude Code mantém a conversa em um cache de prompt por cinco minutos, ou por uma hora em uma assinatura
+dentro do uso incluído. Depois disso, a próxima solicitação lê todo o contexto de novo pelo preço cheio.
+Quando o cache expirou e o contexto passou da marca de salvar o estado, o hook pula o primeiro aviso e pede
+de imediato que o estado seja salvo. Depois sugere uma sessão nova que parta do estado salvo, porque
+[compactar depois de uma pausa longa](https://code.claude.com/docs/en/prompt-caching#compacting-the-conversation)
+também lê todo o contexto de novo pelo preço cheio. A duração
+vem de `CLAUDE_CODE_PROMPT_CACHE_TTL` (`5m` ou `1h`), depois de `ENABLE_PROMPT_CACHING_1H`, depois uma hora
+quando a linha de status salvou um registro de uso, senão cinco minutos.
+
+### Sinais de execução
+
+Com `orchestration.blender` ativado (o padrão), cada chamada de ferramenta acrescenta uma linha a
+`routing/signals.jsonl` no workspace do projeto, que
+[`apothem routing`](/docs/cli-reference/routing) lê:
+
+```json
+{"ts":"2026-12-21T10:00:00Z","session":"…","tool":"Bash","duration_ms":1520,"outcome":"ok","model":"…"}
+```
+
+- `outcome` é `ok`, `error` ou `interrupted`. `duration_ms` e `model` são `null` quando o harness
+  não os informa, e `model` é `null` para um auxiliar cujo modelo não é informado.
+- Só é registrado um projeto que já tem uma pasta `.apothem/`, ou a pasta que o bloco `workspace` do perfil
+  indica. Com `workspace.scope: user-home`, todos os projetos compartilham um único arquivo.
+- Acima de 5 MB, o arquivo passa para `signals.jsonl.1`.
+- Defina `orchestration.blender` como `false` para parar o registro.
+
+**Chamadas com falha.** O Claude Code não envia evento para uma chamada que você cancela ou que é recusada
+antes de começar, então essas ficam de fora. O GitHub Copilot informa uma chamada com falha em um evento
+próprio, que o Apothem registra. O CodeBuddy e o Windsurf (Devin Local) registram uma falha quando o resultado
+indica isso. As chamadas do Devin Local só são registradas quando o Apothem está instalado para o Windsurf,
+não por meio das configurações do Claude Code que ele importa.
+
+**Lições.** Com `enforcement.learning_loop` ativado (desativado por padrão), uma chamada com falha também é
+salva como observação na pasta `learning/` do workspace, e a falha de um auxiliar sob o nome desse auxiliar.
+Uma chamada interrompida não é. Isso precisa do pacote `apothem`, incluído no plugin; onde ele não pode ser
+carregado, nada é salvo.
+
+Todo início de sessão, também depois de uma compactação, pede ao assistente que leia primeiro
+`learning/lessons/main.md` quando esse arquivo tem texto e que cite o arquivo de lições de um auxiliar nas
+instruções passadas a ele, quando algum auxiliar tem lições. Enquanto há lições aguardando revisão, o início da sessão mostra uma linha com a
+quantidade delas e o comando que as agrupa ([`apothem learning review`](/docs/cli-reference/learning)), e
+conta os rascunhos de skills que aguardam em `.apothem/learning/skills/`. O assistente pergunta antes de
+executar esse comando. Ele também registra uma correção que você faz ou uma abordagem que você confirma:
+
+```bash
+python -m apothem.lib.learning record --kind correction --topic <short-name> --summary "<one sentence>"
+```
+
+`--kind` é `correction` ou `confirmation`; `--agent <name>` arquiva o registro sob um auxiliar. Em uma
+instalação por plugin, o início da sessão dá ao assistente o comando do próprio plugin. Nada é registrado
+enquanto `enforcement.learning_loop` está desativado.
+
+### Falhas repetidas
+
+Quando uma ferramenta falha `orchestration.routing.failure_streak` vezes seguidas, uma linha aconselha: leia os
+erros e ache a causa primeiro, depois suba para o próximo nível, na ordem que
+`orchestration.routing.escalation` indica. A contagem é mantida por sessão, auxiliar e ferramenta; um sucesso
+a zera. Isso nunca muda um modelo ou nível de esforço. Fica desativado quando `orchestration.blender` é `false`,
+`routing.strategy` é `task-class` ou `failure_streak` é `null`, e em um harness que não informa falhas.
+
+## Avisos no início da sessão
+
+### Aviso de configuração
+
+Uma linha informa a configuração atual e o comando `apothem profile set orchestration.<key> <value>`
+que a altera. Ainda sem perfil, ela lista os padrões e indica `apothem profile init`. Ela aparece em uma
+sessão nova, não depois de retomada, limpeza, compactação ou fork.
+
+O Claude Code, o CodeBuddy, o Codex e o Qwen Code a mostram diretamente a você. Em todos os outros harnesses,
+pede-se ao assistente que conte isso a você na primeira resposta: pelo hook no GitHub Copilot, no Grok Build,
+no Kiro e no Windsurf (Devin Local), e pelo arquivo de instruções onde o Apothem não registra nenhum hook de
+início de sessão.
+
+### Itens em aberto
+
+O hook lista os itens não marcados de `.apothem/open-items.md`, depois os de `.apothem/signals.md` (trabalho
+novo que uma sessão notou, ou que uma versão publicada deixou para trás), até `context.open_items_shown` de
+cada um. A página da [árvore de diretórios](/docs/reference/directory-tree#the-project-workspace) mostra o
+formato.
+
+### Manutenção da memória
+
+Uma linha pede uma limpeza da memória quando um índice de memória, o da própria ferramenta ou o compartilhado,
+passa de `memory.index_max_lines` linhas, uma vez por tamanho, ou depois de `memory.consolidate_after_sessions` sessões novas. O assistente pergunta antes de
+alterar qualquer memória.
+
+### Trabalho anterior ao Apothem
+
+Quando um projeto tem uma pasta legada `.plans/`, ou, até que algo tenha sido adotado em
+`.apothem/adopted/`, arquivos de plano, especificação ou notas na raiz ou memórias que o Claude Code, o Gemini
+CLI ou o Qwen Code guardam para ele, uma linha sugere
+[`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work).
+O hook não move nada. A linha aparece uma vez por projeto e de novo só quando muda aquilo que ela cita.
+
+### Divergência da base de conhecimento
+
+Quando uma base de conhecimento criada pela skill `knowledge-wiki` mudou desde a última linha de base, uma
+linha sugere o modo de divergência da skill e se repete a cada sessão até esse modo registrar uma nova linha
+de base. O hook só procura em `knowledge-base/`, `wiki/`, `docs/knowledge-base/` e `docs/wiki/`; uma base em
+outro lugar não recebe linha.
+
+### Índice de skills e regras do plugin
+
+No Claude Code, o início da sessão acrescenta uma lista curta das skills do Apothem por tarefa, porque o Claude
+Code remove descrições da própria lista quando ela fica longa demais. As skills que só rodam quando você pede
+aparecem como `/apothem:<name>`.
+
+Uma instalação só com o plugin não carrega nenhum arquivo de regra na abertura. Nela, o início da sessão dá as
+quatro regras principais, cada uma em uma linha, diz como tratar um pedido e por quais etapas o trabalho passa, e aponta para o índice de regras incluído, para que uma regra
+seja lida por completo só quando uma tarefa precisar dela.
+
+## Windows sem bash
+
+Os comandos de hook do plugin começam com `bash`. No Windows, o Claude Code os executa no Git Bash quando o Git
+for Windows está instalado, e no PowerShell caso contrário, onde eles falham. O Claude Code então bloqueia a
+chamada de ferramenta com uma mensagem de que o Git Bash não foi encontrado. O `bash.exe` que o Windows traz
+para o WSL não conta.
+
+Instale o Git for Windows ou use a instalação pela CLI, `apothem install --harness claude-code`, cujos hooks não
+precisam de shell. [`apothem doctor`](/docs/cli-reference/doctor) relata o problema como `hook.plugin_shell_missing`.
+
+## Dois harnesses na mesma máquina
+
+O aplicativo de desktop do Grok Build e o Devin Local também carregam os hooks das configurações do Claude Code,
+então, com o Apothem instalado para os dois, dois conjuntos podem rodar. O texto de início de sessão é entregue
+uma vez. O aviso de contexto não: ele conta nos dois lugares e chega cedo. A instalação informa a opção que
+desativa a importação: "Include Third-Party Plugins, Skills, and Other Configs" do Grok Build, ou
+`read_config_from.claude` do Devin.
+
+## Seus próprios hooks
+
+Em um arquivo que você também pode editar, como `.cursor/hooks.json`, a instalação acrescenta as próprias
+entradas, mantém as suas e recusa um arquivo que não consiga reescrever sem perdas. Ela reconhece as próprias
+entradas pelo comando `.apothem/support/…/dispatch.py --contract <id>` que elas executam, então um projeto
+renomeado ou movido mantém um só conjunto, e um hook seu nunca é substituído nem removido. Uma desinstalação
+que não consegue ler o arquivo o relata como ignorado.
+
+- **As entradas citam o interpretador e o caminho do projeto da máquina que executou a instalação.** As páginas
+  dos harnesses dizem o que isso significa para um arquivo que um repositório versiona.
+- **Um caminho de projeto ou de interpretador que contenha `$`, uma crase, aspas duplas ou uma barra invertida
+  é recusado,** porque o comando entre aspas executaria um arquivo diferente.
+
+## Contrato de runtime
+
+- **Nenhum código do projeto roda.** Os hooks carregam só os próprios arquivos instalados e a biblioteca padrão,
+  e iniciam o Python com `-E -s`, então `PYTHONPATH` e um `json.py` na pasta aberta são ignorados. O projeto é
+  lido só para resumos de planos, memória e base de conhecimento.
+- **Os hooks falham sem bloquear.** Um arquivo ausente ou um estado danificado resulta em uma resposta vazia,
+  não em um erro.
+- **A saída é limitada:** no máximo 10.000 caracteres.
+- **É preciso Python 3.10 ou mais recente.** O plugin o encontra uma vez e se lembra dele. Depois de trocar de
+  interpretador de um jeito que ele não perceba, apague `interpreter-path` na [pasta de estado](#estado-dos-hooks).
 
 | Variável | Padrão | Efeito |
 | --- | --- | --- |
-| `APOTHEM_HOOKS_DISABLE` | não definida | `1`, `true`, `yes` ou `on` silencia todos os hooks roteados pelo despachante e o hook do conformity gate da instalação pelo motor |
-| `APOTHEM_SESSION_END_ENABLED` | desativado | `1`, `true`, `yes` ou `on` habilita o protocolo de fim de sessão no Stop. Um hook Stop que retorna contexto faz o assistente continuar, então o protocolo custa um turno extra por sessão; ele nunca dispara em uma parada que já segue uma continuação provocada por hook |
-| `APOTHEM_SESSION_END_MIN_STOPS` | `3` | Fins de turno antes que o protocolo de fim de sessão possa disparar |
-| `APOTHEM_PROACTIVE_COMPACTION_ENABLED` | ativado | `0`, `false`, `no` ou `off` silencia o aviso de compactação |
-| `APOTHEM_CONTEXT_WINDOW_TOKENS` | não definida | Tamanho da janela de contexto; com ela (ou com o `CLAUDE_CODE_AUTO_COMPACT_WINDOW` do Claude Code), os avisos disparam em 50% e 75% da janela; caso contrário, em 120.000 e 250.000 tokens |
-| `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `18` | Chamadas de ferramenta por janela de aviso, usado somente quando o tamanho do contexto não pode ser medido |
-| `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `20000` | Bytes de saída de ferramentas por janela de aviso, usado somente quando o tamanho do contexto não pode ser medido |
-| `APOTHEM_HOOK_STATE_DIR` | veja abaixo | Diretório para o estado de hook por sessão |
-| `APOTHEM_CONFORMITY_STRICT` | não definida | `1`, `true`, `yes` ou `on` faz a proteção de AskUserQuestion recusar uma pergunta malformada em vez de apenas aconselhar, e faz o hook do conformity gate da instalação pelo motor bloquear uma gravação com um achado |
+| `APOTHEM_HOOKS_DISABLE` | não definida | `1`, `true`, `yes` ou `on` silencia todos os hooks do Apothem, inclusive o portão de conformidade da instalação pela CLI |
+| `APOTHEM_SESSION_END_ENABLED` | off | `1`, `true`, `yes` ou `on` ativa o protocolo de fim de sessão |
+| `APOTHEM_SESSION_END_MIN_STOPS` | `context.session_end_min_stops` | Fins de turno antes que ele possa disparar |
+| `APOTHEM_PROACTIVE_COMPACTION_ENABLED` | on | `0`, `false`, `no` ou `off` silencia o aviso de contexto |
+| `APOTHEM_CONTEXT_WINDOW_TOKENS` | não definida | O [tamanho da janela de contexto](#tamanho-da-janela-de-contexto), em tokens |
+| `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `context.advisory_tool_calls` | Chamadas de ferramenta por aviso quando não é possível medir o tamanho |
+| `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `context.advisory_output_bytes` | Bytes de saída por aviso quando não é possível medir o tamanho |
+| `APOTHEM_HOOK_STATE_DIR` | veja abaixo | Pasta do estado dos hooks |
+| `APOTHEM_CONFORMITY_STRICT` | não definida | `1`, `true`, `yes` ou `on` faz a guarda de perguntas e o portão de conformidade da instalação pela CLI bloquearem o que encontram |
 
-O aviso de compactação mede o contexto a partir do registro de uso mais recente na
-transcrição da sessão (tokens de entrada mais tokens em cache), de modo que reflete o que o modelo
-realmente contém. Uma queda brusca nesse tamanho marca uma compactação e reinicia o
-orçamento de dois avisos. Onde não há transcrição disponível, ele conta as chamadas de ferramenta e
-os bytes de saída.
+### Estado dos hooks
 
-O estado de hook por sessão reside em um diretório por usuário criado com o modo
-`0700`: `APOTHEM_HOOK_STATE_DIR` quando definida; senão,
-`${CLAUDE_PLUGIN_DATA}/state` para o plugin do Claude Code; senão,
-`$XDG_STATE_HOME/apothem`; senão, `~/.local/state/apothem`
-(`%LOCALAPPDATA%\apothem\state` no Windows).
+Os hooks mantêm pequenos arquivos por sessão em uma pasta que só você pode ler: `APOTHEM_HOOK_STATE_DIR` quando
+definida, senão `${CLAUDE_PLUGIN_DATA}/state` para o plugin do Claude Code, senão `$XDG_STATE_HOME/apothem`,
+senão `~/.local/state/apothem` (`%LOCALAPPDATA%\apothem\state` no Windows). O que a linha de status registra usa
+a mesma ordem sem a pasta do plugin, porque o Claude Code não fornece essa variável à linha de status.
 
-## Inventário de mensagens de hook gerado
+O [README da pasta de hooks](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/README.md)
+descreve o despachante, o contrato que cada harness usa e como adicionar um evento.
+
+## Inventário gerado de mensagens de hook
 
 {/* apothem:generated-reference:start */}
 
@@ -288,17 +334,17 @@ O estado de hook por sessão reside em um diretório por usuário criado com o m
 | --- | --- | --- |
 | `postcompact` | Post-compaction Blind Bootstrap. Restore working state from durable files; conversation context is now compressed. | [`src/apothem/hooks/messages/postcompact.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/postcompact.md) |
 | `posttooluse-proactive-compaction` | Proactive-compaction tracker for PostToolUse tool calls. | [`src/apothem/hooks/messages/posttooluse-proactive-compaction.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/posttooluse-proactive-compaction.md) |
+| `posttoolusefailure-execution-signals` | Execution-signal recorder for failed tool calls (PostToolUseFailure). | [`src/apothem/hooks/messages/posttoolusefailure-execution-signals.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/posttoolusefailure-execution-signals.md) |
 | `precompact` | Pre-compaction protocol. Externalize all in-conversation state BEFORE the harness compresses context. | [`src/apothem/hooks/messages/precompact.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/precompact.md) |
 | `pretooluse-askuserquestion-recommended` | Call-time `(Recommended)`-marker guard for `AskUserQuestion` tool calls. | [`src/apothem/hooks/messages/pretooluse-askuserquestion-recommended.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-askuserquestion-recommended.md) |
 | `pretooluse-bash-plan-guard` | Plans-Discipline write guard for Bash tool calls (companion to `pretooluse-write-plan-guard.md`). | [`src/apothem/hooks/messages/pretooluse-bash-plan-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash-plan-guard.md) |
 | `pretooluse-bash` | Git write guard: plan-internal isolation, numeric-prefix discipline, human-only authorship. | [`src/apothem/hooks/messages/pretooluse-bash.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash.md) |
-| `pretooluse-conformity` | &gt; Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI. | [`src/apothem/hooks/messages/pretooluse-conformity.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-conformity.md) |
+| `pretooluse-conformity` | Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI. | [`src/apothem/hooks/messages/pretooluse-conformity.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-conformity.md) |
 | `pretooluse-dependency-guard` | Dependency-manifest supply-chain guard (advisory). | [`src/apothem/hooks/messages/pretooluse-dependency-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-dependency-guard.md) |
-| `pretooluse-edit-header-guard` | SPDX-header inject guard for Edit tool calls. | [`src/apothem/hooks/messages/pretooluse-edit-header-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-edit-header-guard.md) |
 | `pretooluse-edit` | Codebase isolation (Edit scope). | [`src/apothem/hooks/messages/pretooluse-edit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-edit.md) |
 | `pretooluse-eval-guard` | Dynamic-eval / unsafe-deserialization guard — advisory prompt-injection defense. | [`src/apothem/hooks/messages/pretooluse-eval-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-eval-guard.md) |
 | `pretooluse-notebookedit` | Codebase isolation (notebook scope). | [`src/apothem/hooks/messages/pretooluse-notebookedit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-notebookedit.md) |
-| `pretooluse-write-header-guard` | SPDX-header inject guard for Write tool calls. | [`src/apothem/hooks/messages/pretooluse-write-header-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-write-header-guard.md) |
+| `pretooluse-usage-pause` | Usage pause for PreToolUse tool calls (Claude Code). | [`src/apothem/hooks/messages/pretooluse-usage-pause.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-usage-pause.md) |
 | `pretooluse-write-plan-guard` | Plans-Discipline write guard for Write / Edit / NotebookEdit tool calls. | [`src/apothem/hooks/messages/pretooluse-write-plan-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-write-plan-guard.md) |
 | `pretooluse-write` | Codebase isolation + frontmatter compliance. | [`src/apothem/hooks/messages/pretooluse-write.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-write.md) |
 | `sessionstart` | Session-start conformity posture. | [`src/apothem/hooks/messages/sessionstart.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/sessionstart.md) |

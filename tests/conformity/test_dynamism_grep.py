@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavior contract for ``src/apothem/conformity/dynamism_grep.py``.
 
 Tests cover the locale-aware documentation-blog exclusion. The matcher

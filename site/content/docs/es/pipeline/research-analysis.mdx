@@ -1,81 +1,44 @@
 ---
 title: "/research-analysis"
-description: "/research-analysis — Analiza los datos brutos según el plan preregistrado: pruebas planificadas, tamaños del efecto con intervalos de confianza, comprobaciones de robustez y desviaciones divulgadas."
+description: "Ejecuta el análisis planificado e informa tamaños del efecto, intervalos y desviaciones."
 machineTranslated: true
-sourceHash: "894ffd5e4e444bc1"
+sourceHash: "15693a1af49dca07"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Investigador principal (análisis)
-- **Posición en la canalización:** mitad de la cadena
+Etapa 9. Ejecuta las pruebas que nombra el plan congelado y dice qué tan seguro es cada resultado.
 
-Analiza los datos brutos según el plan preregistrado: ejecuta las pruebas estadísticas planificadas sobre la unidad de análisis independiente, informa los tamaños del efecto con intervalos de confianza (intervalos de credibilidad bajo un plan bayesiano; no solo valores p), aplica la corrección por comparaciones múltiples donde corresponda, declara cómo se trataron los datos faltantes, ejecuta comprobaciones de robustez / sensibilidad y divulga cada desviación respecto al preregistro.
+## Uso
 
-## Invocación canónica
-
-```bash
-/research-analysis
-```
-
-Con argumentos:
-
-```bash
+```text
 /research-analysis [--suite-name NAME] [--override] [--correction METHOD] [--alpha LEVEL]
 ```
 
-## Entradas
+| Argumento | Qué hace |
+| --- | --- |
+| `--correction METHOD` | La corrección para varias pruebas, como `bonferroni`, `holm` o `benjamini-hochberg`. Predeterminado: la del plan. |
+| `--alpha LEVEL` | Un umbral de significación. Si difiere del plan, se registra como desviación. |
 
-Los datos brutos en la ubicación natural del host que registró la etapa de experimento, más `_inputs/preregistration.md` (el plan de análisis congelado).
+Consulta las [reglas que comparten las etapas de investigación](/docs/pipeline#rules-the-research-stages-share) para `--suite-name` y `--override`.
+Necesita los datos en bruto, el plan congelado y un registro de experimento completo.
 
-## Salidas
+## Qué esperar
 
-`_outputs/analysis.md` (las pruebas preregistradas con tamaños del efecto, IC, unidad de análisis y un juicio de sesgo por dominio para cada resultado principal; la corrección por comparaciones múltiples; el tratamiento de los datos faltantes; las comprobaciones de robustez; y las desviaciones divulgadas) + figuras / tablas en una ubicación natural del host.
+- Las pruebas fuera del plan se etiquetan como exploratorias.
+- Cada resultado tiene un tamaño del efecto con un intervalo, nunca solo un valor p, en la forma que
+  pide la guía de presentación de informes de tu campo o el medio de publicación, y una calificación
+  para cada tipo de sesgo: bajo, algunas reservas o alto.
+- Un plan bayesiano se informa con intervalos creíbles y sus propias comprobaciones.
+- Los resultados que no muestran efecto también se informan, con el efecto más pequeño que el estudio podría
+  haber detectado.
+- Las medidas repetidas de una unidad cuentan una sola vez.
+- Cada resultado se vuelve a ejecutar y se marca como confirmado, frágil o no verificado. Solo los
+  resultados confirmados pueden sustentar una afirmación en el artículo.
 
-## Aguas abajo
+## Qué escribe
 
-/research-paper (consumidor aguas abajo)
+- `_outputs/analysis.md`: resultados, tratamiento de datos faltantes, comprobaciones y desviaciones.
+- `analysis/figures/` y `analysis/tables/` en tu proyecto.
+- Para un análisis largo: `_inputs/analysis-plan.md`.
 
-## Fases del flujo de trabajo
-
-El comando sigue el flujo de trabajo estándar de la canalización `/research`:
-
-1. **Cargar el contexto** — Leer los datos brutos y el preregistro.
-2. **Verificar la Puerta de secuencia** — Confirmar que existen las salidas del experimento; de lo contrario, detenerse con `Blocked: run /research-experiment first`.
-3. **Analizar** — Ejecutar las pruebas preregistradas sobre la unidad de análisis independiente; diagnosticar los supuestos sin dejar que los diagnósticos elijan la prueba; informar tamaños del efecto + IC; corregir por comparaciones múltiples; declarar el tratamiento de los datos faltantes; ejecutar comprobaciones de robustez / sensibilidad.
-4. **Divulgar las desviaciones** — Registrar cada desviación respecto al plan preregistrado. El paso a una alternativa que nombra el preregistro se anota como una adaptación planificada; cualquier otra sustitución es una desviación.
-5. **Actualizar el manifiesto de traspaso** — Registrar la ruta del análisis y las figuras / tablas.
-6. **Emitir el análisis** — `_outputs/analysis.md` + figuras / tablas.
-
-## Disciplina estadística
-
-- **La prueba sigue al diseño.** La prueba primaria preregistrada se mantiene salvo que se active el desencadenante de alternativa del propio preregistro; una prueba de cribado que no rechaza no demuestra que un supuesto se cumpla.
-- **n cuenta unidades independientes.** Las medidas repetidas, submuestras, conglomerados y semillas se agregan a la unidad o se modelan como dependencia, nunca se cuentan como réplicas independientes.
-- **Un nulo se lee de tres maneras.** El intervalo del tamaño del efecto, el resultado de equivalencia frente al efecto mínimo de interés y una declaración de sensibilidad (el efecto mínimo detectable con el n analizado alcanzado) se informan juntos. Nunca se informa la potencia calculada a partir del efecto observado.
-- **Planes bayesianos en sus propios términos.** Un plan bayesiano preregistrado informa el resumen posterior con su intervalo de credibilidad, ejecuta comprobaciones de sensibilidad a la priori, de diagnóstico computacional y predictivas posteriores antes de informar cualquier posterior, y usa una región de equivalencia práctica fijada de antemano para los nulos.
-- **Sesgo a nivel de resultado y figuras.** Cada resultado principal lleva un juicio bajo / algunas dudas / alto por dominio, inicializado a partir del libro mayor de amenazas a la validez del diseño y nunca sumado en una única puntuación, y cada figura cumple el umbral de codificación, divulgación de la incertidumbre y accesibilidad.
-
-## Umbral de rigor
-
-Un método estocástico se ejecuta al menos treinta repeticiones independientes por instancia o condición, más cuando la dispersión entre repeticiones es grande en relación con las diferencias bajo prueba, hasta que los estadísticos resumidos sean estables. Sus resultados se informan como mejor, media, mediana, desviación estándar y peor a lo largo de las repeticiones, con curvas de convergencia y gráficos de distribución. Las comparaciones usan pruebas no paramétricas —una prueba de rangos con signo pareada por pares, una prueba de rangos ómnibus con corrección post-hoc entre métodos— informadas con un tamaño del efecto de superioridad estocástica y un diagrama de diferencia crítica. Un resultado pasa al artículo solo cuando supera la puerta de avance: vence a sus comparadores de forma convincente y significativa, y la superación queda registrada en un cuaderno de ejecución auditable.
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Blocked: run /research-experiment first | No hay datos brutos | Ejecuta `/research-experiment` para producir los datos + el registro |
-| Valor p informado sin tamaño del efecto | Informe estadístico incompleto | Informa tamaños del efecto + intervalos de confianza |
-| Observaciones dependientes contadas como réplicas | Medidas repetidas, submuestras, conglomerados o semillas tratados como independientes | Agrega a la unidad independiente o modela la dependencia; n cuenta unidades |
-| Potencia observada informada para un nulo | Potencia calculada a partir del efecto observado | Elimínala; informa el intervalo, el resultado de equivalencia y la declaración de sensibilidad |
-| Desviación de análisis no divulgada | El plan se desvió en silencio | Divulga la desviación respecto al preregistro |
-
-## Ejemplos
-
-```bash
-# Analizar los datos brutos según el plan preregistrado
-/research-analysis --suite-name my-study
-```
-
-## Referencias cruzadas
-
-- [Resumen de la canalización](/docs/pipeline)
-- [Referencia de comandos](/docs/reference/commands)
+Siguiente: [`/research-paper`](/docs/pipeline/research-paper). Un resultado que no cumple los
+criterios vuelve al diseño o al experimento.

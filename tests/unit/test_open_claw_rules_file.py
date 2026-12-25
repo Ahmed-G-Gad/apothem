@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the Apothem rules file the open-claw install puts in each workspace.
 
 OpenClaw's bundled ``bootstrap-extra-files`` hook loads extra files named like
@@ -11,10 +9,12 @@ in the hook's entry; uninstall takes out only what it wrote.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -2441,3 +2441,61 @@ def test_a_rules_file_with_your_pair_below_a_quoted_end_keeps_it_to_the_end(
         assert line in left
     assert target.read_text(encoding="utf-8") == left
     assert verified == 0, payload
+
+
+# --- the shared disciplines section ------------------------------------------------
+
+
+def _sync_script() -> ModuleType:
+    path = (
+        Path(__file__).resolve().parents[2] / "scripts/dev/sync_anchor_disciplines.py"
+    )
+    spec = importlib.util.spec_from_file_location("sync_anchor_disciplines", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_rules_file_carries_the_disciplines_every_anchor_shares(
+    adapter: OpenClawAdapter, home: Path
+) -> None:
+    workspace = _workspace(home / ".openclaw" / "workspace")
+
+    run = adapter.install({})
+
+    text = (workspace / RULES_FILE_RELATIVE).read_text(encoding="utf-8")
+    block = complete_managed_block(text)
+    assert block is not None
+    assert block.count(_sync_script().section_text()) == 1
+    assert block.index("apothem-rule-index.md") < block.index("## Engineering")
+    assert not any("working disciplines" in message for message in _messages(run))
+
+
+def test_where_only_the_disciplines_do_not_fit_the_rest_is_written(
+    adapter: OpenClawAdapter, home: Path
+) -> None:
+    """A profile whose rules file fitted on its own keeps loading."""
+    workspace = _workspace(home / ".openclaw" / "workspace")
+    target = workspace / RULES_FILE_RELATIVE
+    adapter.install({})
+    whole = target.read_text(encoding="utf-8")
+    config = _config(home)
+    config["agents"] = {"defaults": {"bootstrapMaxChars": chars(whole) - 1}}
+    _write_config(home, config)
+
+    run = adapter.update({})
+
+    text = target.read_text(encoding="utf-8")
+    assert "apothem-rule-index.md" in text
+    assert "## Engineering disciplines in force" not in text
+    assert _entry(home) == {"enabled": True, "paths": [RULES_FILE_RELATIVE]}
+    assert any("working disciplines" in m for m in _messages(run))
+    assert adapter.verify()
+
+    config = _config(home)
+    del config["agents"]
+    _write_config(home, config)
+    adapter.update({})
+    assert target.read_text(encoding="utf-8") == whole

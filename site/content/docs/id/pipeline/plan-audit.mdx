@@ -1,71 +1,40 @@
 ---
 title: "/plan-audit"
-description: "/plan-audit — Penjaga lingkar-tertutup pipeline /plan — membungkus spec → generate → review dan secara aktif memperbaiki temuan sampai suite menjadi keseluruhan yang ditinjau tanpa temuan."
+description: "Membawa suite rencana ke nol temuan, memperbaiki yang bisa diperbaiki tanpa menanyakan setiap perbaikan."
 machineTranslated: true
-sourceHash: "1f5196367610e634"
+sourceHash: "a57cebb0d089e1ae"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Penjaga
-- **Posisi pipeline:** membungkus / ortogonal (pra-eksekusi)
+Menjalankan yang mana pun dari `/plan-spec`, `/plan-generate`, dan `/plan-review` yang masih
+dibutuhkan suite, lalu mengauditnya, memperbaiki temuan, dan mengaudit lagi. Untuk menyetujui setiap perbaikan
+sendiri, pakai [`/plan-review`](/docs/pipeline/plan-review).
 
-Penjaga lingkar-tertutup pipeline `/plan`. Sementara `/plan-review` melaporkan dan menyempurnakan suite yang dihasilkan, `/plan-audit` membungkus siklus hulu (`/plan-spec → /plan-generate → /plan-review`) dan menggiring suite menuju keseluruhan yang ditinjau tanpa temuan — menjalankan hanya tahap hulu yang hilang, mengaudit hasilnya, memperbaiki di tempat temuan yang dapat diselesaikan secara mekanis, memunculkan percabangan penilaian melalui kanal inquiry terstruktur, dan mengulang sampai suite bersih atau penarikan-mundur berbatas terpicu. Ia tidak pernah menjalankan pekerjaan implementasi fase; ia meninggalkan suite siap untuk `/plan-execute`.
+## Penggunaan
 
-## Pemanggilan kanonis
-
-```bash
-/plan-audit
+```text
+/plan-audit [suite-path] [--cap N] [--dry-run] [--override]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `suite-path` | Suite-nya. Bawaan: [yang paling baru](/docs/pipeline#rules-the-plan-commands-share). |
+| `--cap N` | Jumlah putaran sebelum berhenti. Bawaan: `review.round_cap` (3). |
+| `--dry-run` | Melaporkan tahap suite dan apa yang akan diperiksa, dan tidak menulis apa pun. |
+| `--override` | Tetap berjalan walaupun tahap sebelumnya belum ada, dan mencatatnya di `PLAN-NOTES.md`. |
 
-```bash
-/plan-audit [suite-path] [--cap N] [--dry-run]
-```
+## Yang perlu Anda ketahui
 
-## Masukan
+- Kesalahan yang jelas, seperti referensi mati atau nama yang menyimpang, langsung diperbaiki.
+- Apa pun yang memerlukan pertimbangan diajukan kepada Anda sebagai pertanyaan.
+- Pekerjaan di luar cakupan rencana dipindahkan ke suite `<suite>-maintenance`.
+- Perintah hanya berhasil bila tidak ada temuan tersisa. Saat mencapai batas, perintah mencantumkan yang tersisa dan berakhir
+  sebagai gagal.
+- `Blocked: run /plan-spec first` berarti belum ada spesifikasi maupun suite.
 
-`_spec/spec.md` suite target, `_inputs/handoff-manifest.yml`, berkas infrastruktur, `phases/**/PHASE.md`, dan laporan fase yang sudah ada.
+## Yang ditulis
 
-## Keluaran
+Berkas suite yang sudah diperbaiki, `_outputs/audit-report-<YYYY-MM-DD>.md`, dan `PROGRESS.md`.
 
-Laporan persisten dan berbatas di `<suite>/_outputs/audit-report-<YYYY-MM-DD>.md`; manifes serah-terima yang diperbarui yang membawa vonis tanpa temuan, hitungan temuan terbuka, buku besar remediasi, dan setiap pengarahan pemeliharaan; serta status terminal bukan-nol ketika temuan sisa masih ada.
-
-## Posisi pipeline
-
-`/plan-audit` bersifat **ortogonal** terhadap pipeline linier, bukan sebuah tahap di dalamnya. Urutan linier kanonik adalah `/plan-spec → /plan-generate → /plan-review → /plan-design` (kondisional, hanya suite ber-arsitektur) `→ /plan-execute`. `/plan-audit` mencakup `/plan-spec → /plan-generate → /plan-review` sebagai satu pembungkus lingkar-tertutup yang dapat dipanggil di titik mana pun: ia memeriksa keadaan dan hanya menjalankan tahap yang hilang. Tanpa spesifikasi yang ditulis maupun suite yang dihasilkan, ia menolak dengan `Blocked: run /plan-spec first` (`--override` melewati gerbang dan mencatat pelewatan sebagai temuan di PLAN-NOTES.md, dengan alasan serta prasyarat yang hilang disebutkan). Ia berbeda dari urutan tinjauan audit (masuk di `/code-review`, terminal di `/threat-model-audit`), yang mengaudit basis kode yang sudah dieksekusi alih-alih suite rencana.
-
-## Fase alur kerja
-
-1. **Selesaikan target** — Menyelesaikan suite dari argumen, atau memilih suite yang paling baru diubah di bawah `.apothem/plans/` dan menyatakan penyelesaiannya.
-2. **Nilai tahap** — Mendeteksi artefak mana yang ada (spec siap / dihasilkan / ditinjau / dieksekusi) dan menamai celah terkecil menuju keseluruhan yang ditinjau dan dapat dieksekusi.
-3. **Bawa ke keseluruhan yang dapat ditinjau** — Menjalankan hanya tahap hulu yang hilang, mendelegasikan ke perintah kanonis tiap celah; tidak pernah menjalankan-ulang tahap yang sudah terpenuhi hanya untuk menyegarkan prosa.
-4. **Audit forensik** — Menerapkan dimensi audit `/plan-review`, katalog teknik perencanaan, dan gerbang pra-pengeluaran lima-belas palang.
-5. **Remediasi aktif** — Memperbaiki temuan mekanis di tempat; memunculkan percabangan penilaian melalui kanal inquiry terstruktur; mengarahkan pekerjaan yang sah di luar cakupan ke suite saudara `*-maintenance`.
-6. **Lingkar dengan batas dan penarikan-mundur** — Mengulang audit-dan-remediasi sampai tidak ada temuan terbuka yang tersisa, dibatasi oleh batas iterasi (bawaan 3) dengan penarikan-mundur terdefinisi saat batas habis.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Batas habis dengan temuan sisa | Temuan tidak dapat diselesaikan dalam batas iterasi | Tinjau laporan audit; arahkan item yang memenuhi syarat ke suite `*-maintenance`; naikkan `--cap` hanya dengan alasan |
-| Percabangan penilaian tak terselesaikan | Suatu temuan memerlukan keputusan kebijakan/cakupan/otoritas | Jawab prompt inquiry terstruktur; lingkar tidak pernah memilih secara diam-diam |
-| Spec otoritatif hilang | Tidak ada `_spec/spec.md` | Pembungkus mengarahkan ke `/plan-spec` untuk menulisnya |
-| Gerbang kualitas FAIL | Keluaran tidak memenuhi standar | Remediasi memperbaiki akar penyebab dan mengaudit-ulang lokus yang tersentuh |
-
-## Contoh
-
-```bash
-# Dry-run: report detected suite, stage, planned audit dimensions, would-write targets
-/plan-audit --dry-run
-
-# Audit and actively remediate a named suite, capping the loop at 2 iterations
-/plan-audit path/to/plan-suite/ --cap 2
-```
-
-## Referensi silang
-
-- [Gambaran umum pipeline](/docs/pipeline)
-- [/plan-review](/docs/pipeline/plan-review)
-- [/plan-execute](/docs/pipeline/plan-execute)
-- [Templat Master Plan Suite](/docs/reference/commands)
+Selanjutnya: [`/plan-design`](/docs/pipeline/plan-design) bila rencana mengubah
+arsitektur dan belum punya desain, lalu
+[`/plan-verify --mode readiness`](/docs/pipeline/plan-verify).

@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the antigravity harness adapter.
 
-Installs the apothem convention surface into the Antigravity CLI harness
+Installs the Apothem convention surface into the Antigravity CLI harness
 target. Antigravity reads ``~/.gemini/GEMINI.md`` as global context and, from
 CLI 1.0.2, loads plugins from ``~/.gemini/config/plugins/<name>/``; the CLI
 keeps its own settings and cache under ``~/.gemini/antigravity-cli/``.

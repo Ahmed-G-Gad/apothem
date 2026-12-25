@@ -1,57 +1,39 @@
 ---
 title: "Varredura de artefatos binários"
-description: "Varredura de artefatos binários do Apothem — zero binários compilados / empacotados rastreados no código-fonte. Evidência da verificação Binary-Artifacts do OpenSSF Scorecard."
+description: "O Apothem não rastreia binários compilados nem empacotados no código-fonte. Como conferir e quais arquivos de imagem são permitidos."
 machineTranslated: true
-sourceHash: "c3d3f348646dcbd2"
+sourceHash: "c464467f0ee6bbc3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-A verificação **Binary-Artifacts** do OpenSSF Scorecard confirma que a árvore de código-fonte não carrega nenhum artefato binário compilado / empacotado / opaco. Binários no código-fonte não são auditáveis e fornecem um ponto de apoio para ataques à cadeia de suprimentos: o binário incorpora código que a árvore de fontes não expõe, de modo que os revisores não conseguem inspecioná-lo antes do merge.
+O repositório do Apothem não rastreia **nenhum binário compilado, empacotado ou opaco**, então tudo o que roda pode ser lido antes do merge. A verificação **Binary-Artifacts** do OpenSSF Scorecard procura a mesma coisa.
 
-## A postura do Apothem quanto a artefatos binários
+## Confira
 
-O Apothem é uma **árvore de código-fonte Python puro** sem nenhum artefato binário compilado, empacotado ou opaco rastreado no controle de versão. O repositório é auditável de ponta a ponta a partir do código-fonte.
-
-## Metodologia da varredura
-
-A varredura enumera os tipos de arquivo que o Scorecard considera binários e, em seguida, verifica que cada um está ausente do controle de versão:
-
-| Família de extensões | Descrição | Status no Apothem |
-|---|---|---|
-| `.exe`, `.dll`, `.so`, `.dylib` | Binários nativos compilados | ✅ Zero rastreados |
-| `.bin`, `.o`, `.a`, `.lib` | Arquivos-objeto / bibliotecas estáticas | ✅ Zero rastreados |
-| `.jar`, `.war`, `.ear` | Pacotes Java | ✅ Zero rastreados |
-| `.whl`, `.egg` | Distribuições Python | ✅ Zero rastreados (compiladas em `dist/`; ignoradas pelo gitignore) |
-| `.tar.gz`, `.zip` (distribuição compilada) | Arquivos comprimidos que carregam artefatos compilados | ✅ Zero rastreados |
-| `.class`, `.pyc`, `.pyo` | Bytecode compilado | ✅ Zero rastreados (`__pycache__/` ignorado pelo gitignore) |
-| `.crt`, `.pem`, `.key`, `.p12`, `.pfx` | Material criptográfico | ✅ Zero rastreados (negado no `.gitignore`) |
-
-## Classes de binários permitidas
-
-Duas classes restritas de artefatos binários SÃO permitidas no código-fonte:
-
-1. **Recursos de marca** — `assets/*.png`, `assets/*.ico`, `assets/favicon.*`. Esses são **deterministicamente regeneráveis** a partir dos mestres SVG em `assets/src/` por meio de `scripts/dev/rebuild-assets-resvg.py`. O Scorecard os trata como legítimos conforme sua isenção `image/png`.
-2. **Arquivos de fonte** — `assets/fonts/*.ttf`, `assets/fonts/*.woff2`. Arquivos de fonte empacotados com licenças documentadas; conforme a isenção `font/*` do Scorecard.
-
-Ambas as classes estão documentadas em [`site/content/docs/brand/index.mdx`](/docs/brand) e sua procedência fica registrada na receita de reconstrução de recursos.
-
-## Comando de verificação
+A partir da raiz do repositório:
 
 ```shell
-# A partir da raiz do repositório apothem:
-git ls-files | grep -E '\.(exe|dll|so|dylib|bin|o|a|lib|jar|war|ear|whl|egg|class|pyc|pyo|crt|pem|key|p12|pfx)$'
+git ls-files | grep -E '\.(exe|dll|so|dylib|bin|o|a|lib|jar|war|ear|whl|egg|class|pyc|pyo|crt|pem|key|p12|pfx|zip)$|\.tar\.gz$'
 ```
 
-Esta invocação deve retornar **zero linhas**. Um resultado não vazio indica que um artefato binário foi rastreado no código-fonte — um achado de severidade ALTA que bloqueia o próximo lançamento.
+Não deve imprimir **nada**. Qualquer linha é um achado de severidade alta que bloqueia a próxima versão. O [ciclo de publicação](/docs/runbooks/release-cycle) executa este comando antes de criar a tag, e o workflow do Scorecard repete a própria versão da verificação a cada push para `main` e toda semana.
 
-## Cadência de auditoria
+## O que o comando abrange
 
-A varredura faz parte de:
+| Arquivos | Tipo |
+|---|---|
+| `.exe`, `.dll`, `.so`, `.dylib` | Binários nativos compilados |
+| `.bin`, `.o`, `.a`, `.lib` | Arquivos-objeto e bibliotecas estáticas |
+| `.jar`, `.war`, `.ear` | Pacotes Java |
+| `.whl`, `.egg` | Distribuições Python (compiladas em `dist/`, que o git ignora) |
+| `.zip`, `.tar.gz` | Arquivos compactados |
+| `.class`, `.pyc`, `.pyo` | Bytecode compilado (o git ignora `__pycache__/`) |
+| `.crt`, `.pem`, `.key`, `.p12`, `.pfx` | Chaves e certificados (o git ignora todos, exceto `.crt`) |
 
-- **Ponto de verificação por lançamento** — o runbook de engenharia de lançamento verifica a varredura antes de criar a tag.
-- **Execução semanal do Scorecard** — o fluxo de trabalho do OpenSSF Scorecard reconfirma que a verificação passa.
+## Permitidos: imagens
+
+Os únicos arquivos binários permitidos são imagens: os recursos de marca em `assets/`, as imagens do site em `site/public/` e os logotipos do plugin e da extensão do VS Code. Os recursos de marca são reconstruídos a partir das matrizes SVG em `assets/src/` com `scripts/dev/rebuild-assets-resvg.py`; veja [Marca](/docs/brand).
 
 ## Referências
 
-- [OpenSSF Scorecard — verificação Binary-Artifacts](https://github.com/ossf/scorecard/blob/main/docs/checks.md#binary-artifacts)
-- [`.gitignore` do Apothem](https://github.com/ahmed-g-gad/apothem/blob/main/.gitignore) — a lista de negação que evita o check-in acidental de binários
+- [OpenSSF Scorecard: verificação Binary-Artifacts](https://github.com/ossf/scorecard/blob/main/docs/checks.md#binary-artifacts)
+- [`.gitignore` do Apothem](https://github.com/ahmed-g-gad/apothem/blob/main/.gitignore)

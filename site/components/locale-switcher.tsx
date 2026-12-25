@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-
 'use client';
+
+// The language menu.
 
 import * as React from 'react';
 import { usePathname, useRouter } from 'next/navigation';

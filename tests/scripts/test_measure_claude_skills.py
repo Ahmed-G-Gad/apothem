@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """scripts/dev/measure_claude_skills.py reports the real emission."""
 
 from __future__ import annotations
@@ -13,7 +11,8 @@ from types import ModuleType
 
 import pytest
 
-from apothem.harnesses._shared import install_driver
+from apothem.harnesses.claude_code import plugin as claude_plugin
+from apothem.harnesses.claude_code.install import install
 from apothem.lib.plugin_tree import assemble_plugin_tree
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -36,16 +35,20 @@ def plugin_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.fixture(scope="module")
-def engine_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
+def engine_root(
+    tmp_path_factory: pytest.TempPathFactory, _isolate_session_home: None
+) -> Path:
     root = tmp_path_factory.mktemp("home") / ".claude"
-    install_driver.run_install("claude_code", harness_root=root)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv(claude_plugin.CLI_ENV, claude_plugin.CLI_OFF)
+        install(root / "settings.json", {})
     return root
 
 
-def test_measure_covers_every_command_and_flags_the_shadowed_two() -> None:
+def test_measure_covers_every_command_and_none_is_shadowed() -> None:
     rows = measure_mod.measure()
-    assert len(rows) == 45
-    assert sorted(r.name for r in rows if r.shadowed) == ["projectify", "workflow"]
+    assert len(rows) == 42
+    assert [r.name for r in rows if r.shadowed] == []
     assert [r.name for r in rows] == sorted(r.name for r in rows)
 
 
@@ -53,10 +56,15 @@ def test_numbers_equal_the_emitted_file_sizes(
     plugin_root: Path, engine_root: Path
 ) -> None:
     rows = [r for r in measure_mod.measure(install_root=engine_root) if not r.shadowed]
-    assert len(rows) == 43
+    assert len(rows) == 42
     for row in rows:
         plugin_dir = plugin_root / "skills" / row.name
-        engine_dir = engine_root / "skills" / row.name
+        # The CLI install writes every command, Claude Code's own names
+        # included, into its plugin copy, where each is /apothem:<name>.
+        engine_dir = (
+            claude_plugin.plugin_root(engine_root / ".apothem") / "skills" / row.name
+        )
+        assert not (engine_root / "skills" / row.name).exists(), row.name
         assert (plugin_dir / "SKILL.md").stat().st_size == row.plugin_bytes, row.name
         assert (engine_dir / "SKILL.md").stat().st_size == row.engine_bytes, row.name
         references = sorted((plugin_dir / "references").glob("*.md"))
@@ -131,7 +139,7 @@ def test_json_output_has_the_documented_schema(
     }
     assert payload["install_root"] == "/home/user/.claude"
     assert payload["problems"] == []
-    assert len(payload["commands"]) == 45
+    assert len(payload["commands"]) == 42
     row_fields = {f.name for f in dataclasses.fields(measure_mod.Row)}
     assert all(set(row) == row_fields for row in payload["commands"])
     pinned = [n for n in payload["native_skills"] if n["ceiling"] is not None]

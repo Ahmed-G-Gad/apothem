@@ -1,128 +1,66 @@
 ---
 title: "Contrat d'empaquetage des cohortes"
-description: "Le contrat stable, consommable en aval, pour l'empaquetage des cohortes et les manifestes de plugin — énumérer les cohortes et résoudre leurs cibles natives par environnement sans redériver la correspondance."
+description: "Comment lire le manifeste des cohortes d'Apothem : les groupes nommés de skills, d'agents, de commandes, de règles et de hooks, et l'endroit où chaque harnais les garde."
 machineTranslated: true
-sourceHash: "1a0de3a00364ce95"
+sourceHash: "0c4573ddb37e5d71"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Ce document spécifie le contrat stable, consommable en aval, pour l'empaquetage
-des cohortes et les manifestes de plugin. Un consommateur lit ce contrat pour
-énumérer les cohortes et résoudre leurs cibles natives par environnement **sans
-redériver la correspondance**.
+Une cohorte est un groupe nommé de skills, d'agents, de commandes, de règles et de hooks
+d'Apothem. Le manifeste des cohortes s'adresse à un outil qui veut choisir un groupe et le mettre
+en place. `apothem install` ne le lit pas : il installe toujours tout, en un seul ensemble.
 
-## Artefacts
+| Fichier | Contenu |
+| --- | --- |
+| `src/apothem/schemas/cohort-manifest.yaml` | Les cohortes et leurs membres |
+| `src/apothem/schemas/cohort.schema.json` | Le schéma JSON de ce fichier |
+| `src/apothem/lib/propagation-manifest.yaml` | L'endroit où chaque harnais garde chaque type de fichier |
+| `src/apothem/schemas/plugin.schema.json` | Le schéma JSON du manifeste d'un plugin Claude Code, `plugin.json` |
 
-| Artefact | Rôle |
-| -------- | ---- |
-| `src/apothem/schemas/cohort.schema.json` | JSON Schema pour un document de manifeste de cohortes. |
-| `src/apothem/schemas/cohort-manifest.yaml` | L'instance du manifeste de cohortes — les six cohortes (`core`, `developer`, `security`, `research`, `ai-engineering`, `full`) peuplées de leurs ensembles de membres ; `full` est l'union des cinq autres. |
-| `src/apothem/schemas/plugin.schema.json` | JSON Schema pour un manifeste de plugin par paquet (`plugin.json`). |
-| `src/apothem/lib/propagation-manifest.yaml` | **Source de vérité** pour les cibles natives par environnement. |
+## Le manifeste
 
-## Forme du manifeste de cohortes
+- `version` : la version SemVer du manifeste.
+- `cohorts[]` : chacune a `id`, `name`, `description` et `members`. Les identifiants sont `core`,
+  `developer`, `security`, `research`, `ai-engineering` et `full`. `full` réunit les cinq
+  autres ; elle ne contient pas tout ce que fournit Apothem.
+- `per_harness_targets` : où chercher les dossiers d'un harnais.
 
-Le manifeste de cohortes est un objet de niveau supérieur comportant trois clés :
+`members` liste des noms sous `skills`, `agents`, `commands`, `rules` et `hooks`. Chaque nom
+est un fichier sous `src/apothem/` : `skills/<name>/`, `agents/<name>.md`, `commands/<name>.md`,
+`rules/<name>.md`, et pour un hook `hooks/<name>.py` ou `hooks/messages/<name>.md`.
 
-- `version` — chaîne SemVer du manifeste.
-- `cohorts[]` — une entrée par cohorte. Chaque entrée possède `id` (issu de
-  l'ensemble fermé `core | developer | security | research | ai-engineering | full`),
-  `name`, `description` et `members` (un objet regroupant les identifiants de
-  membres par type de catalogue : `skills` / `agents` / `commands` / `rules` /
-  `hooks`).
-- `per_harness_targets` — le contrat de résolution (ci-dessous).
+## Trouver où va un membre
 
-Chaque identifiant de membre est un nom stable en kebab-case qui correspond à un
-artefact réel sous `src/apothem/` (`skills/<name>/`, `agents/<name>.md`,
-`commands/<name>.md`, `rules/<name>.md`, ou une entrée de hooks — soit un
-`hooks/<name>.py` exécutable, soit un contexte de message consultatif à
-`hooks/messages/<name>.md` délivré via le répartiteur).
+1. Chargez `cohort-manifest.yaml` et validez-le avec `cohort.schema.json`.
+2. Lisez les noms sous `members.<type>` de la cohorte voulue.
+3. Dans `lib/propagation-manifest.yaml`, prenez l'entrée sous `harnesses.<harness>.install`
+   dont `source` vaut `<type>/`. Son `target` est le dossier. Utilisez toutes les
+   correspondances : `grok_build` en a deux pour les agents. Le harnais doit figurer dans
+   `per_harness_targets.harnesses`.
 
-## Énumérer les cohortes
+Pour les skills, `opencode` donne `${HARNESS_ROOT}/skills/` et `gemini_cli` donne
+`${PROJECT_ROOT}/.gemini/skills/`. L'adaptateur remplace `${HARNESS_ROOT}` et
+`${PROJECT_ROOT}` au moment de l'installation.
 
-Un consommateur charge `cohort-manifest.yaml`, le valide par rapport à
-`cohort.schema.json`, puis itère sur `cohorts[]`. Pour chaque cohorte, il lit
-`members.<type>` afin d'obtenir les identifiants de membres de chaque type de
-catalogue.
+L'absence d'entrée signifie qu'Apothem ne copie aucun dossier de ce type vers ce harnais ; n'en
+devinez pas un. `claude_code` n'en a pas pour les skills, les agents et les commandes, qui
+arrivent dans le plugin Claude Code, et `glm` n'en a aucune.
 
-## Résoudre les cibles natives par environnement (sans redérivation)
+## Le manifeste du plugin
 
-Le manifeste de cohortes **ne** réénonce **pas** la correspondance des
-environnements. À la place, `per_harness_targets.source` pointe vers
-`lib/propagation-manifest.yaml`, l'unique source de vérité. La règle de
-résolution :
+`plugin.schema.json` exige `name`, `version` et `description`. `commands` et `agents`
+listent des fichiers, `skills` liste des dossiers, et `hooks` nomme un seul `hooks.json`.
 
-> Pour un membre de cohorte de type de catalogue `T` (l'un de `skills`, `agents`,
-> `commands`, `rules`, `hooks`) et un environnement cible `H` (l'un de ceux
-> listés dans `per_harness_targets.harnesses`), la cible native du plugin est le
-> champ `target` de l'entrée de `lib/propagation-manifest.yaml` sous
-> `harnesses.H.install` dont le `source` correspond à `T/`.
+Le champ facultatif `displayName` s'affiche à la place de `name` ; le plugin d'Apothem le définit.
 
-Par exemple, une skill de la cohorte `core` installée pour `claude_code` se
-résout via l'entrée `harnesses.claude_code.install` avec `source: "skills/"` en
-`target: "${HARNESS_ROOT}/skills/"`. La même skill pour `opencode` se résout en
-`${HARNESS_ROOT}/skills/` ; pour `gemini_cli`, en `${PROJECT_ROOT}/.gemini/skills/`.
-Les consommateurs n'inventent jamais de cibles d'environnement — ils les
-recherchent.
+Le champ facultatif `icon` (un chemin dans le plugin) et les liens `https://` `documentationUrl`,
+`supportUrl`, `privacyPolicyUrl` et `termsOfServiceUrl` servent au catalogue de plugins ; Claude
+Code les ignore quand il charge le plugin. Le plugin d'Apothem définit `icon`, `documentationUrl`
+et `supportUrl`. La marketplace de claude.ai ne connaît pas ces deux liens, les retire et affiche
+« 1 with warnings ». C'est attendu, et le plugin se charge sans changement.
 
-Les espaces réservés `${HARNESS_ROOT}` / `${PROJECT_ROOT}` sont résolus au moment
-de l'installation par chaque adaptateur d'environnement ; les consommateurs de
-cohortes traitent la `target` résolue telle quelle.
+## Pourquoi un seul ensemble
 
-## Rôle du manifeste de plugin
-
-`plugin.schema.json` décrit un `plugin.json` — un paquet auto-descriptif de
-membres de catalogue (`skills` / `commands` / `agents` / `hooks` / `rules`) avec
-un `name` requis, une `version` SemVer et une `description`. Les métadonnées
-optionnelles couvrent `displayName` (le nom affiché à la place de `name`) et les
-champs de fiche de l'annuaire de plugins : `documentationUrl`, `supportUrl`,
-`privacyPolicyUrl` et `termsOfServiceUrl`, chacun une URL `https://`, ainsi
-qu'un chemin `icon` à l'intérieur du plugin. Le paquet Claude Code généré
-définit `displayName`, `documentationUrl` et `supportUrl`. L'annuaire
-d'Anthropic lit les champs de fiche et Claude Code les ignore au chargement. La
-synchronisation de la marketplace claude.ai signale les deux liens comme des
-clés non reconnues et les supprime, de sorte que la marketplace y affiche
-« 1 with warnings ». Cet avertissement est attendu, et le plugin se charge sans
-changement. Un manifeste de
-plugin est l'unité qu'un adaptateur d'environnement matérialise dans sa surface
-de plugin native ; les cohortes sélectionnent les membres qu'un plugin
-transporte, et le manifeste de propagation résout où ces membres atterrissent
-par environnement.
-
-## Décision d'empaquetage — un paquet parapluie unique, des cohortes logiques
-
-Les cohortes sont une **couche de sélection logique** (ce manifeste), et non un
-ensemble de paquets séparés, installables indépendamment. Apothem distribue **un
-paquet parapluie unique** portant le catalogue complet ; le manifeste de cohortes
-permet à un consommateur de choisir un sous-ensemble cohérent, et le manifeste de
-propagation résout où chaque membre sélectionné atterrit par environnement.
-
-Scinder le catalogue en paquets séparés par cohorte (p. ex. un paquet par famille
-`developer` / `security` / `research`) est **réalisable sans duplication au
-niveau du dépôt** via le **patron de lien symbolique de méta-plugin** documenté
-par la surface de distribution principale : un catalogue de marketplace liste
-plusieurs plugins de cohorte, et chaque répertoire de plugin de cohorte contient
-des **liens symboliques** vers le catalogue partagé à source unique plutôt que
-des copies. Lorsqu'une cohorte est installée, l'environnement déréférence chaque
-lien symbolique interne à la marketplace — en copiant le contenu de la cible dans
-le *cache* de cette cohorte — de sorte que la cohorte installée est autonome,
-tandis que le **dépôt conserve une source de vérité unique câblée par des liens
-symboliques** (le câblage plutôt que la redondance, exactement comme le préfère
-la discipline de déduplication). La lecture antérieure selon laquelle les paquets
-de cohorte « dupliquent mécaniquement » le catalogue confondait la duplication du
-*cache au moment de l'installation* (la copie normale par plugin de
-l'environnement) avec la duplication du *dépôt* ; le patron de lien symbolique
-évite cette dernière.
-
-Apothem distribue actuellement **un paquet parapluie unique** parce que c'est la
-surface de distribution la plus simple, et non parce que les cohortes seraient
-mécaniquement impossibles. Adopter la forme par cohorte est un véritable
-**compromis entre UX et maintenance**, et non une violation de la déduplication :
-l'avantage est une expérience « n'installer que cette famille » plus fine ; les
-coûts sont la maintenance de N répertoires de liens symboliques de cohorte et de
-leurs entrées de marketplace, une surface de conformité / tests / golden plus
-grande, et des copies de cache au moment de l'installation par cohorte. La couche
-de cohortes logiques ci-dessus fournit déjà le résultat de *sélection*
-« n'installer que ce dont vous avez besoin » à partir du paquet unique ;
-l'*empaquetage* par cohorte est l'étape suivante dès que l'expérience
-d'installation plus fine est souhaitée.
+Un seul ensemble est le plus simple à installer et à maintenir. Un plugin par cohorte est possible
+sans copier de fichiers dans le dépôt : chaque dossier de plugin contiendrait des liens
+symboliques vers les fichiers partagés, et Claude Code copie ce qu'ils désignent à l'installation.
+Cela coûte un jeu de liens, une entrée de marketplace et des tests pour chaque cohorte.

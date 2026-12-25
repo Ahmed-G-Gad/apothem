@@ -1,0 +1,55 @@
+---
+title: "ADR 0008: Working state to resume from can be committed"
+description: "Plans, goals, handoffs and project memory in .apothem/ can be committed so any checkout can resume; private and machine-local state stays ignored."
+---
+
+- **Status:** Accepted
+- **Date:** 2026-12-25
+
+## Context
+
+[ADR 0001](/docs/adr/0001-project-local-plans) kept plans in the project and out of git.
+Keeping them out had a cost it did not weigh: work could only be resumed on the machine that
+held the files. A second machine, a teammate or a cloud session starts from a checkout, and a
+checkout had none of them.
+
+Not everything in `.apothem/` can go in a repository. Some of it is private, some holds paths
+and settings of one machine, some is bulky, and a security finding can expose a weakness
+before it is fixed.
+
+## Decision
+
+Plans still live only in `<project-root>/.apothem/plans/`, never in a harness configuration
+folder or another global location. A decision that must last is still promoted to an ADR.
+
+The canonical `.gitignore` block ignores everything in `.apothem/` and then lets back in, by
+name, what a later session needs: `plans/`, `goals/`, `docs/`, `handoffs/`, `open-items.md`,
+`signals.md` and the Markdown files in `memory/`. A folder added later is ignored until
+someone names it.
+
+Private state goes in `.apothem/private/`, or in a `private/` folder inside any of those
+folders. The block ignores both, along with audit findings and key files.
+
+Nothing is committed on its own. The user says when, and state gets a commit of its own.
+
+## Consequences
+
+- Any checkout can go on with the work, a cloud session included.
+- What is committed stays in history and, in a public repository, is public. It must be
+  written with that in mind.
+- A project that ignores all of `.apothem/` keeps working and stays as it is until its owner
+  changes the lines.
+- Two people working on one plan can meet a merge conflict in its progress file.
+
+## Where it is enforced
+
+- The [plans discipline](/docs/reference/plans-discipline) page and
+  `src/apothem/rules/canonical-layout.md`, which hold the block.
+- The `no-global-plans` validator, which fails when git tracks private or machine-local state,
+  a misplaced plan, or a known kind of credential in a workspace file.
+- The secret scan in this repository's pre-commit hooks and CI, which covers `.apothem/`.
+
+## Sources
+
+- [Git's `.gitignore` reference](https://git-scm.com/docs/gitignore), read 2026-12-25: the last
+  matching pattern decides, and a file cannot be let back in when its parent folder is ignored.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Characterization coverage for the coarse AI-surface scanner.
 
 ``apothem.audit.scan_ai_surfaces_coarse`` is the cheap first pass over the
@@ -36,7 +34,7 @@ from apothem.audit.scan_ai_surfaces_coarse import (
 
 
 def test_empty_surface_reports_every_mandatory_block_missing() -> None:
-    """A blank surface is missing all four mandatory blocks."""
+    """A blank surface is missing all three mandatory blocks."""
     hits = _scan_instruction_surface("AGENTS.md", "")
 
     assert len(hits) == len(_MANDATORY_BLOCKS)
@@ -102,6 +100,13 @@ def test_signal_matches_anywhere_including_mid_word() -> None:
     assert "instruction-surface-missing-block: plans-discipline" not in signals
 
 
+def test_a_surface_that_names_the_plans_home_has_the_plans_block() -> None:
+    """The current plans home counts, and so does the legacy one."""
+    for text in ("Plans go to `<root>/.apothem/plans/`.", "Plans go to .plans/ at x."):
+        signals = {hit.signal for hit in _scan_instruction_surface("AGENTS.md", text)}
+        assert "instruction-surface-missing-block: plans-discipline" not in signals
+
+
 # --- _scan_optional_surfaces ------------------------------------------------
 
 
@@ -113,7 +118,7 @@ def test_no_optional_surfaces_on_disk_yields_no_hits(tmp_path: Path) -> None:
 def test_present_optional_surface_is_reported_at_low_severity(tmp_path: Path) -> None:
     """An opt-in surface that exists is surfaced, but never as a problem.
 
-    Presence is a fact the operator ratifies (keep / refit / remove), not a
+    Presence is a fact the operator ratifies (keep, update or remove), not a
     finding — hence LOW rather than a warning severity.
     """
     (tmp_path / ".cursorrules").write_text("rules\n", encoding="utf-8")

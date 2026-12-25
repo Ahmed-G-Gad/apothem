@@ -1,82 +1,47 @@
 ---
 title: "ハーネスを追加する"
-description: "ハーネスアダプターを有効化し、そのネイティブ構成を共有プロファイルから生成します。"
+description: "ハーネスアダプターを有効にして、共有プロファイルからそのツール固有の設定をマテリアライズします。"
 machineTranslated: true
-sourceHash: "d42e0475934c3217"
+sourceHash: "b4ad5f859d89f61c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-目標: もう一つハーネスを有効化し、共有プロファイルからそのハーネスの
-ネイティブ構成を Apothem に生成させます。
+共有プロファイルから、ツールをもう 1 つ設定します。プロファイル（`apothem profile init` で作成）と `apothem` コマンドが必要です。このコマンドが `PATH` にない場合は、`~/.local/bin/apothem` か `npx @ahmed-g-gad/apothem` を使ってください。
 
-## 前提条件
+## インストールする
 
-- `~/.config/apothem/profile.yaml` にある共有プロファイル(まだ存在しない
-  場合は `apothem profile init` で作成します)。
-- `PATH` 上の `apothem` CLI。自己完結型のソースツリーをインストールし、
-  そのフォルダーがまだ `PATH` にない場合は、シムをフルパス(デフォルトは
-  `~/.local/bin/apothem`)で実行するか、インストーラーが出力したコマンドを
-  コピーします —— あるいは `npx @ahmed-g-gad/apothem` を使用します。
-
-## 手順
-
-1. 登録済みのハーネスを一覧表示し、すでにインストール済みのものを確認します:
+1. ハーネスの名前を調べ、すでにインストールされているものを確認します。
 
    ```bash
    apothem harnesses list
    ```
 
-   `apothem harnesses list` はサポートされているすべての id を出力します。
-   同じ一覧は [ハーネス一覧](/docs/harnesses) と、ソースから生成される
-   [ハーネスレジストリ](/docs/reference/harness-registry) にもあります。
-   一覧をここにハードコードするのではなく、お使いのツールに対応する id を
-   選んでください —— アダプターが追加されるにつれて一覧は増えていきます。
-
-2. 対象のハーネスを調べ、そのスコープと出力先パスを確認します:
+2. スコープを確認します。`Scope: project` の場合、以下のすべてのコマンドに `--project PATH` が必要です。`Scope: user` の場合は、ホームフォルダーに書き込みます。
 
    ```bash
-   apothem harnesses show cursor
+   apothem harnesses show grok-build
    ```
 
-   `Scope: project` という行は、アダプターがプロジェクトツリーへ生成し、
-   `--project PATH` を必要とすることを意味します。`Scope: user` は、
-   ユーザースコープの構成ディレクトリへ生成し、プロジェクトフラグを
-   必要としません。
-
-3. ファイルを書き込まずにインストールをプレビューします:
+3. インストールをプレビューします。何も書き込みません。
 
    ```bash
-   apothem install --harness cursor --project /path/to/project --dry-run
+   apothem install --harness grok-build --project /path/to/project --dry-run
    ```
 
-4. ハーネスをインストールします。ユーザースコープのハーネスの場合:
+4. インストールし、そのファイルが存在して解析できることを確認します。
 
    ```bash
-   apothem install --harness claude-code
+   apothem install --harness grok-build --project /path/to/project
+   apothem verify --harness grok-build --project /path/to/project
    ```
 
-   プロジェクトスコープのハーネスの場合は、プロジェクトルートを渡します:
+   末尾が `is verified` とパスになっている行が出れば、成功です。
 
-   ```bash
-   apothem install --harness cursor --project /path/to/project
-   ```
+`--harness all` は、このマシンにツールがあるすべてのハーネスをインストールします。ただしプロファイルの `exclude_harnesses` にあるものは除きます。この場合も `--project` が必要です。
 
-   `--harness all` で、サポートされているすべてのハーネスを一度に
-   インストールできます(プロジェクトスコープのハーネスには依然として
-   `--project` が必要です。プロファイルの `exclude_harnesses` に列挙された
-   id はスキップされます)。
+## ツールが見つからない場合
 
-## 検証
+Apothem は、ツールがこのマシンにある場合にのみハーネスを設定します。それ以外の場合、名前を指定したハーネスは `harness.tool_absent` で停止し、`--harness all` はスキップします。検出されたツールは `apothem harnesses detect` で確認できます。`--include-absent` を付ければ、そのままインストールできます（[ツールの検出](/docs/cli-reference/install#tool-detection)を参照）。
 
-```bash
-apothem verify --harness cursor --project /path/to/project
-```
+## 次のステップ
 
-`✓ <harness-id> is verified` という行は、管理対象のターゲットが存在し、
-パースできることを確認します。`apothem doctor` は、全ハーネスにわたる
-システム全体のビューを提供します。
-
-## 関連
-
-- アダプターが生成する内容を変更するには [プロファイルを編集する](/docs/how-to/editing-the-profile) を行い、その後 `apothem update` を再実行します。
-- [インストール](/docs/install) は初回インストールを扱います。
+[プロファイルを編集](/docs/how-to/editing-the-profile)してから、`apothem update --harness <name>` を実行して変更を反映してください。

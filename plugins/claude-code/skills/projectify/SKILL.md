@@ -1,119 +1,133 @@
 ---
 name: "projectify"
-description: "Writes instructions and knowledge files for a chat-app Project or custom assistant. Use for 'projectify this'."
-user-invocable: true
-argument-hint: "[project subject] [--platform claude|chatgpt|gemini] [--autonomous]"
+description: "Moves knowledge between a chat-app Project and your tools: imports a Project's instructions and files as skills, agents or prompts, or exports a repo's knowledge as a Project. Use for 'projectify this'."
+argument-hint: "[import|export] [export folder | subject] [--platform NAME] [--autonomous]"
 disable-model-invocation: false
-allowed-tools: "Read, Glob, Grep, WebSearch, TodoWrite, TaskCreate, TaskGet, TaskList, TaskUpdate"
-metadata:
-  version: "0.1.0"
-  updated: "2026-10-24"
-  archetype: "elicitation-template"
+allowed-tools: "Read, Glob, Grep"
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
+# /projectify — Move Project Knowledge In or Out
 
-## Purpose
+---
 
-Freshly author or elevate a chat-app Project to current SOTA conventions, emitting the three deliverables a Project carries — its **Description**, its **Instruction**, and its **knowledge Files** — through an inquiry-saturated elicitation that reconciles every preference and ambiguity with the operator before it commits.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
-The skill installs agnostically across apothem's harnesses; the artifact it produces targets the operator's chat-app Project (Claude Project, ChatGPT Custom GPT / Project, Gemini Gem, or the platform the operator names). Knowledge files are held within a measurable per-platform context budget, and the operator may have files consolidated or divided as the material warrants.
+## Role
 
-## Detection Signal
+You bring the expertise of an expert who owns the outcome in the task's field (`rules/cognitive-identity.md` §1). A chat-app Project (a saved assistant with a description, instructions and attached knowledge files) holds know-how that is hard to reuse anywhere else, and a repository holds know-how a chat assistant cannot see. This command moves that knowledge in either direction without losing any of it:
 
-Triggers when the operator asks to "projectify", "build a Project", "set up a Custom GPT" / "make a Gem", "write Project instructions", "rewrite / elevate my Project", or otherwise hands off a chat-app Project's Description / Instruction / knowledge-file surface to be authored or elevated. A request to author a coding-harness rule, skill, or command is a different surface — that routes to the ecosystem's authoring paths, not here.
+- **`import`** turns a Project the user has exported or pasted into reusable artifacts in the user's own tools: skills, agents, prompt or command files, standing instructions and knowledge files.
+- **`export`** turns a repository's or a suite's knowledge into a Project: its description, its instructions and its knowledge files, sized to the target platform.
 
-## Non-Goals
+Both directions elicit before they write: every preference, and each ambiguity the material does not settle, is settled with the user first. Apply the thinking steps; step 1 (set the obvious answer aside) discards the generic template so the result fits this material.
 
-- **Not a harness config author.** It produces chat-app Project deliverables, not apothem rules / skills / commands / hooks. The two surfaces are distinct — a Project's Instruction is consumed by a chat assistant, not a harness's config surface.
-- **Not a hardcoded-limit calculator.** The per-platform context limit is **discovered** from the platform's current published documentation at runtime per `rules/dynamism.md`, never inlined as a static number that rots when the platform changes its limit.
-- **Not a silent file-restructurer.** Consolidating or dividing knowledge files is granted but routes through the structured-inquiry channel — the operator ratifies the file partition.
-- **Not a default-on autonomy switch.** Multi-step elaboration engages under opt-in per `rules/agnostic-posture.md`; a clean invocation elicits and confirms.
-- **When not to use.** Not for repository rules, skills or commands.
+### When not to use
+
+Not for one prompt (`prompt-engineering`), one long document (`document-authoring`), or Apothem's own rules and skills.
+
+---
+
+## Instructions
+
+Execute `/projectify`. Take the direction from the first argument, else from the request: a supplied export folder or pasted Project is `import`; a subject with a target platform is `export`; ask when it is neither. Run the matching workflow below. The user supplies the Project material; this command never signs in to a chat app or reads an account directly. To find what a project's setup is missing, use `/ecosystem-audit` in `config` mode.
+
+---
+
+## Pipeline Contract
+
+> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
+
+---
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
+> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; Structured Inquiry on Ambiguity.
 
-### Refusal & Escalation
+---
 
-REFUSE any step exceeding the stated Project's elevation mission — name what was refused, name the boundary crossed, surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md`. REFUSE emitting a knowledge-file set that exceeds the per-platform context budget without surfacing the overage and the consolidate / divide options. REFUSE asserting a platform's context limit from memory when the live published figure is reachable.
+## Inputs
 
-### Output Surface
+| Argument | Type | Required | Description |
+| -------- | ---- | -------- | ----------- |
+| `[import\|export]` | Enum | No | The direction. Inferred from the request when omitted; asked when unclear. |
+| `[export folder \| subject]` | Path or string | Yes | `import`: the folder or pasted text holding the Project's description, instructions and files. `export`: the subject and the files or suite to draw from. |
+| `--platform NAME` | String | No | `import`: the tool the artifacts are for (default: the tool running this command). `export`: the chat-app platform to target, as the user names it; asked when unstated. |
+| `--autonomous` | Flag | No | Opt into converting or writing many files in one pass (default: confirm at each major decision). |
 
-The three deliverables emit at the operator's chosen location (the consuming suite's `_inputs/` working surface by default, or an operator-named path) per the suite-locality invariant at `rules/context-management.md` §2.6.1. The Description and Instruction are prose deliverables; the knowledge Files are the operator's curated corpus. Per `rules/operational-mandates.md` CM-7, the deliverables carry natural domain language — they describe the Project's purpose, never apothem's internal scaffolding.
+| Setting | Default | Used for |
+| ------- | ------- | -------- |
+| `document.projectify_budget_ratio` | 0.02 | The share of the target platform's discovered context window that the exported knowledge files may take together. |
 
-### File-Authoring Contract
+---
 
-Knowledge-file deliverables the operator pastes into a chat-app Project are content artifacts, not apothem source files — they are NOT routed through the authorship-header injector (a Project knowledge file carries no SPDX banner). When the skill emits a working artifact into a plan suite's `_inputs/`, that path is header-exempt per the `.apothem/plans/**` class at `src/apothem/schemas/header-exceptions.txt`.
+## Workflow
 
-### Structured Inquiry on Ambiguity
+Run the direction's steps, then the final step.
 
-Interactive inquiry is **maximally enabled**: the elicitation surfaces every preference, ambiguity, scope question, tone choice, audience question, and file-partition decision through the structured-inquiry channel with the three-segment option annotation per `rules/interactive-questions.md` §3 (rationale / recommendation / default-pointer). NEVER fabricate the operator's intent, audience, or domain facts. The target platform, when unstated, is an inquiry — not a guess.
+### Import
 
-## Conformity Posture
+1. **Inventory the export.** List every part with an id, its kind and size: the description, the instructions, each attached file of any type (text, document, spreadsheet, slides, image, code, data), conversation starters and any custom settings. A file that cannot be opened is reported with the reason and asked for again; its content is never guessed.
+2. **Classify each part by what it is**, by the same test that sorts Apothem's own pieces (a skill is know-how loaded on demand; a command is a workflow the user starts):
 
-**Discover-don't-assume preamble (M1).** The target platform's current published context limit, its Project-surface conventions (Description length norms, Instruction structure, knowledge-file format + count limits), and its current SOTA authoring guidance are **discovered** from the platform's live documentation per `rules/host-discovery.md`, recorded with provenance — never assumed from memory.
+   | The part is | It becomes |
+   | --- | --- |
+   | Know-how worth loading only when a matching task comes up | A **skill**: `<name>/SKILL.md` with a description naming its triggers, the procedure in the body, and long material under `<name>/references/` |
+   | A multi-step job the user starts on purpose, with arguments | A **command or prompt file** in the target tool's format, with its arguments, steps and output |
+   | A role with its own focus, tools and return format | An **agent** definition |
+   | Behavior wanted in every session | A section of the tool's **standing instructions** |
+   | Reference material the other parts cite | A **knowledge file** under the owning skill's `references/` |
 
-**Current-SOTA source-consultation mandate (M5).** Before authoring, consult the target platform's current official Project/GPT/Gem authoring documentation plus current SOTA prompt-and-instruction conventions per `rules/sota-elevation.md`; cite a retrievable pointer. An unsourced convention claim is downgraded or routed to inquiry per `rules/option-annotation.md`.
+   Record the mapping. Ask before splitting one part across several outputs or merging several parts into one.
+3. **Convert to the target tool's native format**, discovered from its current documentation per `rules/host-discovery.md`: frontmatter fields, description length limit, file locations and naming. Explicit outputs, each named in the ledger:
+   - every converted text as Markdown, tables kept as tables, equations as LaTeX math, code in fenced blocks with its language;
+   - images, data and other binary files kept as files beside the text that cites them, with a one-line description;
+   - scholarly material (papers, theses, proofs, bibliographies) laid out through `skills/document-authoring/SKILL.md` and `skills/document-authoring/references/latex-structure.md`, with references checked rather than retyped;
+   - platform-specific wording ("in this chat", a product's button names) rewritten for the target tool, with the original meaning kept.
+4. **Improve without losing substance.** Run the rows of `skills/document-authoring/references/quality-dimensions.md` that fit each output: one term per concept, acronyms defined once, plain words, no repetition across files, a clear trigger in each description. A wording change never changes a rule's meaning.
+5. **Check preservation.** Walk the inventory: every instruction, constraint, example and term maps to the output file and section that now holds it. An unmapped item means the import is not done. Contradictions found between source parts are listed for the user.
+6. **Emit** the files, the conversion ledger (source part, output file and section, what changed and why) and the checklist result.
 
-## Procedure
+### Export
 
-### 1. Scope & Platform (inquiry-saturated)
+1. **Scope and platform.** Settle the subject, purpose, audience and target platform with the user; the platform sets the budget and the format rules.
+2. **Discover the platform's current rules** from its documentation: the context window size, the description and instruction conventions, and the knowledge-file format, count and size limits. Record each with its source and the date read.
+3. **Author** the Description (a one-paragraph summary of what the assistant is for), the Instructions (the behavior contract, definitive and free of contradictions) and the knowledge files (the curated material, one topic per file), drawn from the named sources and checked against `skills/document-authoring/references/quality-dimensions.md`.
+4. **Hold the budget.** Compute the knowledge files' total tokens divided by the discovered context window and compare it with the `document.projectify_budget_ratio` setting (default 0.02). Over the limit, show the overage and ask whether to consolidate, divide or drop files.
+5. **Emit** the three deliverables ready to paste, the budget computation with its sources, and the checklist result.
 
-Elicit the Project's subject, purpose, audience, and target platform through the structured-inquiry channel. Resolve every ambiguity before authoring. When the platform is unstated, inquire (`--platform` or the channel) — it determines the context budget and the convention set. Record the scoped intent.
+### Final step, both directions
 
-### 2. Discover the Platform Convention Set & Context Limit
+Run the pre-emission gate per `rules/pre-emission-gate.md` against the outputs, confirm no two outputs contradict each other, and end with one recommended next step.
 
-Discover, from the platform's live documentation: the current published **context limit** (the denominator for the SLO), the Description and Instruction conventions, and the knowledge-file format / count / size limits. Record each with provenance. The limit is never inlined as a static number.
+---
 
-### 3. Author the Three Deliverables (elevated)
+## Mandates
 
-Author — freshly, to the discovered SOTA conventions — across the full elevation-dimension list:
+| Discipline | Rule | Enforcement point |
+| ---------- | ---- | ----------------- |
+| Interactive inquiry | `rules/interactive-questions.md` | Direction, target, naming, merges and partitions are the user's decisions. |
+| Host discovery | `rules/host-discovery.md` | Target formats, locations and platform limits come from current documentation, never memory. |
+| Dynamism | `rules/dynamism.md` | The budget ratio is a setting; the same inputs give the same outputs. |
+| Substance preserved | `rules/propagation.md` | Every source item maps to an output; a change to one output revises every output that depends on it. |
+| Opt-in autonomy | `rules/agnostic-posture.md` | Many-file passes run only under `--autonomous` or an explicit opt-in. |
+| Pre-emission gate | `rules/pre-emission-gate.md` | The final step runs all fifteen bars. |
 
-- **order · structurality / organization · systemicity · flow · consolidation · conciseness** — the deliverables read as one coherently-ordered, non-redundant whole.
-- **clarity · readability · understanding · ambient-induction · accessibility of instruction prose** — a first-time reader grasps the Project's behavior without re-reading.
-- **certainty · determinism · rigor · solidity · integrity · cross-file non-contradiction** — the Instruction prescribes definitively; no two knowledge files contradict.
-- **interoperability · suitability · professionalism · elaboration · comprehensiveness · in-depth · style · proofreading · SOTA-conventions adherence · citation hygiene · maintainability across edits** — the trailing dimensions are realized, not elided; the list extends comprehensively beyond these as the Project warrants.
+---
 
-Emit: **Description** (the Project's one-surface summary), **Instruction** (the behavioral contract), and the **knowledge Files** (the curated corpus).
+## Output
 
-### 4. Knowledge-File Context Budget (the ≤2% SLO)
+- `import`: the converted skills, agents, command or prompt files, instruction sections and knowledge files; the conversion ledger; the quality checklist result.
+- `export`: the Description, Instructions and knowledge files; the budget computation (ratio, discovered window, source, date); the quality checklist result.
+- Both: the gate result and one recommended next step.
 
-Compute, per platform, the measurable SLO:
+---
 
-```text
-knowledge_file_token_sum / platform_context_limit  <=  0.02
-```
+## Decision Tree
 
-The numerator is the token sum across every emitted knowledge file; the denominator is the platform's **discovered current published context limit** (Step 2), never a hardcoded constant. When the ratio exceeds 0.02, surface the overage and route the **consolidate / divide** decision through the structured-inquiry channel — compress, split, or drop low-value files per the operator's ratification. The SLO is a hard budget, not a soft expectation; the emitted set satisfies it, or the overage is an explicit operator decision.
+> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
-### 5. Self-Check & Emit
-
-Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against the deliverables. Verify cross-file non-contradiction, the SLO, citation hygiene, and the elevation-dimension coverage. Emit the three deliverables ready for the operator to paste into the Project, with the single recommended next move.
-
-## Autonomy Posture
-
-Multi-step elaboration (e.g., authoring a large knowledge corpus across many files in one pass) engages under `--autonomous`, an explicit in-conversation opt-in, or the profile `enforcement` flag; the clean default elicits + confirms at each major decision. Opt-in, never default-on, per `rules/agnostic-posture.md`.
-
-## Arguments
-
-- `[project subject]` — the Project's subject / purpose in natural language.
-- `--platform claude|chatgpt|gemini` — the target chat-app platform (when unstated, elicited via inquiry).
-- `--autonomous` — opt into continuous multi-step elaboration (default: elicit + confirm).
-
-## Return Contract
-
-The three deliverables — **Description**, **Instruction**, **knowledge Files** — each labeled and ready to paste into the target Project, plus the SLO computation (ratio + discovered limit + provenance), the fifteen-bar gate attestation, and a single `## Recommended Next Step`. Output shape is byte-stable for identical inputs per `rules/determinism.md`; the discovered context limit (a date-sensitive external figure) is the declared non-deterministic element, stamped with its source and access date.
+---
 
 ## Recommended Next Step
 
-Invoke `/projectify <subject> --platform <claude|chatgpt|gemini>`; answer the scope + platform inquiries, then review the three deliverables and the SLO ratio before pasting them into your chat-app Project. Re-run with refined answers to iterate the Description / Instruction / knowledge-file partition.
-
-## Bindings (§0.j five-direction)
-
-- **Drives →** ● Every operator chat-app Project authored or elevated via `/projectify` (the skill is user-invocable). ● Every knowledge-file set held within the per-platform ≤2% context budget. ● Every file consolidate / divide decision routed through the structured-inquiry channel. ◐ The opt-in autonomy path for large-corpus elaboration.
-- **Satisfies →** ● `skills/README.md` registry row "projectify" (skills/ class). ● The deterministic-output contract at `rules/determinism.md`. ● The agnostic default-off posture at `rules/agnostic-posture.md`.
-- **Established by ↑** ● `rules/interactive-questions.md` (the inquiry-saturated elicitation discipline). ● `rules/determinism.md` (the deterministic-output contract). ● `rules/dynamism.md` (the discovered, never-inlined context limit). ● `rules/agnostic-posture.md` (the opt-in default-off frame).
-- **Gated by ←** ● The harness's structured-inquiry + Edit + Write + WebSearch + WebFetch tool surface. ● A statable Project subject + target platform. ● The operator's opt-in for autonomous elaboration.
-- **Cross-bound with ↔** ↔ `commands/projectify.md` (the `/projectify` command entry point). ↔ `rules/interactive-questions.md` (the maximally-enabled inquiry channel). ↔ `rules/determinism.md` (deterministic output). ↔ `rules/dynamism.md` (discovered per-platform context limit). ↔ `rules/agnostic-posture.md` (opt-in autonomy). ↔ `rules/option-annotation.md` (consolidate / divide recommendation). ↔ `skills/workflow/SKILL.md` (sibling deterministic-SOTA orchestration skill).
+For `import`, read the conversion ledger and open one converted skill in your tool to confirm it loads and triggers. For `export`, review the budget line, then paste the three deliverables into the Project and ask it one question its instructions should answer.

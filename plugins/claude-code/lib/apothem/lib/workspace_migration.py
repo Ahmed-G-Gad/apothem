@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Migrate a legacy per-harness workspace into the shared ``.apothem`` layout.
 
 Apothem once scattered its working state across a per-harness data home
@@ -146,6 +144,12 @@ def detect_legacy_layout(base: Path) -> bool:
 
     A legacy layout is present when either a per-harness data home exists under
     ``<base>/.apothem/<harness>/`` OR a legacy ``<base>/.plans`` tree exists.
+
+    Args:
+        base: The project root to inspect.
+
+    Returns:
+        ``True`` when a legacy data home or ``.plans`` tree is present.
     """
     if _legacy_home_dirs(base):
         return True
@@ -164,6 +168,13 @@ def legacy_plans_blocked(base: Path) -> bool:
     ``<base>/.apothem/plans``; it never merges two plans trees. When both hold
     content, the legacy tree stays where it is and the operator merges it by
     hand, so a caller reports that instead of "nothing to migrate".
+
+    Args:
+        base: The project root to inspect.
+
+    Returns:
+        ``True`` when ``.plans`` exists and ``.apothem/plans`` already holds
+        content; ``False`` otherwise.
     """
     if not (base / ".plans").is_dir():
         return False

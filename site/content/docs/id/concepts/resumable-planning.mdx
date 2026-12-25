@@ -1,103 +1,52 @@
 ---
-title: "Perencanaan yang dapat dilanjutkan"
-description: "Bagaimana Apothem mengeksternalisasi status kerja ke sebuah suite .apothem/plans/ lokal proyek sehingga pekerjaan berjalan-lama bertahan melewati batas sesi, akun, dan mesin."
+title: "Perencanaan yang bisa dilanjutkan"
+description: "Cara Apothem menyimpan keadaan kerja ke suite .apothem/plans/ lokal proyek agar pekerjaan panjang tetap bertahan melewati batas sesi, akun, dan mesin."
 machineTranslated: true
-sourceHash: "2ba199d059369377"
+sourceHash: "5996ae3e638faff8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Sebagian besar pekerjaan berbantuan hidup dan mati di dalam satu
-percakapan. Anda menutup obrolan, berpindah mesin, atau masuk dengan akun lain,
-dan alur dari apa yang sedang Anda kerjakan pun hilang — sesi berikutnya mulai
-dingin, tanpa ingatan akan keputusan yang sudah Anda buat.
+Pekerjaan panjang berlangsung lebih lama daripada satu percakapan: konteks penuh, sesi berakhir, atau Anda berganti
+mesin. Suite `/plan` menyimpan keadaan pekerjaan di berkas proyek Anda, sehingga sesi
+baru bisa melanjutkannya tanpa obrolan lama.
 
-Apothem membalik hal itu. Untuk pekerjaan berjalan-lama dan bertahap, ia
-mengeksternalisasi **status kerja lengkapnya** ke sebuah suite `.apothem/plans/` lokal
-proyek — berkas-berkas yang berada di repositori Anda, bukan di dalam riwayat
-obrolan awan mana pun. Status adalah artefak yang awet; sesi bisa dibuang.
+## Tempat keadaan disimpan
 
-## Gagasan inti
+Setiap pekerjaan memiliki foldernya sendiri, `<project-root>/.apothem/plans/{suite}/`:
 
-Sebuah suite rencana di `<project-root>/.apothem/plans/{suite}/` membawa dua hal yang
-membuat sebuah sesi dapat digantikan:
-
-- **Kontrak pelanjutan.** `PROGRESS.md` mencatat fase dan status tugas saat ini,
-  tindakan berikutnya yang tepat, konvensi yang berlaku, keputusan yang sudah
-  diselesaikan, dan berkas persis yang harus dibaca sesi berikutnya.
-- **Protokol mulai-dingin.** Sesi baru membaca berkas-berkas itu dalam urutan
-  tetap dan menyusun ulang gambaran penuhnya sebelum melakukan pekerjaan apa pun
-  — tanpa perlu riwayat percakapan.
-
-Karena status itu ada di dalam berkas proyek Anda, sesi baru pada **akun atau
-mesin mana pun** yang diarahkan ke proyek yang sama melanjutkan pekerjaan di
-tempat. Tidak ada yang terkunci di dalam satu transkrip obrolan. Inilah sifat
-yang membuat pekerjaan terstruktur, berskala besar, dan berhari-hari — korpus
-besar, migrasi panjang, lintasan tinjauan besar — bertahan melewati batas yang
-jika tidak demikian akan mengakhirinya.
+| Berkas | Isinya |
+|----------|-------|
+| `PROGRESS.md` | Fase dan tugas saat ini, tindakan berikutnya, konvensi yang berlaku, dan berkas yang harus dibaca sesi berikutnya |
+| `PLAN-NOTES.md` | Keputusan yang sudah dibuat, agar tidak ditanyakan lagi |
+| `phases/NN-topic/` | Tugas satu fase, dan laporannya |
 
 ```mermaid
-%% verified: 2026-06-21 %%
-%% provenance: concepts/resumable-planning.mdx — CLAUDE.md "Operating Loop & Synthesis Posture" + the .apothem/plans/ resumption-contract / blind-bootstrap discipline %%
+%% verified: 2026-12-22 %%
+%% provenance: src/apothem/rules/context-management-protocol.md (what each file holds and the order a new session reads them) %%
 flowchart TD
-    accTitle: Eksternalisasi status perencanaan yang dapat dilanjutkan Apothem dan pelanjutan pada mulai-dingin
-    accDescr: Status kerja dieksternalisasi ke suite .apothem/plans lokal proyek, yang dibaca oleh sesi berikutnya pada akun atau mesin mana pun untuk melanjutkan pekerjaan di tempat.
-    W["Pekerjaan berjalan-lama dalam sebuah sesi"] --> EX["Eksternalisasi status<br/>ke suite .apothem/plans/ lokal proyek"]
-    EX --> PR["PROGRESS.md<br/>kontrak pelanjutan + tindakan berikutnya"]
-    EX --> NT["PLAN-NOTES.md<br/>keputusan yang diselesaikan"]
-    EX --> PH["phases/NN-topic/<br/>pekerjaan dan laporan per fase"]
-    PR --> CS{Sesi berakhir<br/>atau berpindah}
+    accTitle: Apothem resumable-planning state externalization and cold-start resumption
+    accDescr: A session writes its state to three places in the plan folder. When the session ends or moves, a new session reads those files in a fixed order and continues the work.
+    W["Work in a session"] --> PR["PROGRESS.md<br/>status and next action"]
+    W --> NT["PLAN-NOTES.md<br/>decisions"]
+    W --> PH["phases/NN-topic/<br/>tasks and reports"]
+    PR --> CS{"Session ends<br/>or moves"}
     NT --> CS
     PH --> CS
-    CS -->|sesi baru · akun mana pun · mesin mana pun| BB["Protokol mulai-dingin<br/>baca status dalam urutan tetap"]
-    BB --> RE["Lanjutkan pekerjaan di tempat"]
+    CS -->|new session| BB["Read the files<br/>in a fixed order"]
+    BB --> RE["Continue the work"]
 ```
 
-## Apa itu, secara tepat
+Sesi baru membaca `PROGRESS.md` dulu, lalu keputusan dan fase saat ini, dan baru
+setelah itu mulai bekerja.
 
-Dinyatakan secara saksama agar jaminannya jelas:
+## Pindah ke mesin atau akun lain
 
-- **Ia adalah** status yang dieksternalisasi ke berkas ditambah protokol
-  pelanjutan dari mulai-dingin. Pekerjaan dilanjutkan karena status hidup di
-  dalam berkas proyek Anda, lepas dari sesi, akun, atau mesin mana pun.
-- **Ia bukan** layanan sinkronisasi antar-akun otomatis. Apothem tidak mendorong
-  status rencana Anda antar-akun dengan sendirinya — berkas berpindah dengan cara
-  yang sama seperti berkas proyek Anda sudah berpindah (kendali versi, sebuah
-  checkout bersama, sebuah direktori tersinkron). Yang dijamin Apothem adalah di
-  mana pun berkas proyek mendarat, sesi baru dapat melanjutkan darinya.
+Apothem tidak menyinkronkan apa pun dengan sendirinya. Folder rencana bisa di-commit: setelah
+[baris `.gitignore`](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+terpasang, commit dan push folder itu, lalu sesi di checkout lain mana pun, termasuk di cloud, meneruskan
+dari sana. Tanpa git, salin sendiri folder `.apothem/plans/` ke sana.
 
-## Mengapa ini penting
+Apa pun yang ada di folder `private/`, dan temuan audit keamanan, tetap berada di mesin yang
+menulisnya. Di repositori publik semua orang bisa membaca apa yang Anda commit, jadi periksa dulu.
 
-Semakin panjang dan besar pekerjaannya, semakin satu percakapan menjadi beban.
-Sebuah perombakan berhari-hari atau sapuan melintasi basis kode yang besar akan
-bertahan lebih lama daripada sesi mana pun: jendela konteks dipadatkan, sesi
-kehabisan waktu, mesin berganti. Dengan memperlakukan berkas proyek itu sendiri
-sebagai sumber kebenaran untuk pekerjaan yang sedang berjalan, Apothem membuat
-pekerjaan tahan terhadap ketiga batas: sesi, akun, dan mesin.
-
-## Di mana status berada
-
-| Artefak | Lokasi | Memuat |
-|----------|----------|-------|
-| Suite rencana | `<project-root>/.apothem/plans/{suite}/` | Satu unit mandiri pekerjaan yang sedang berjalan |
-| Kontrak pelanjutan | `<suite>/PROGRESS.md` | Status fase/tugas, tindakan berikutnya, konvensi, manifes berkas penting |
-| Buku besar keputusan | `<suite>/PLAN-NOTES.md` | Keputusan yang diselesaikan, tidak pernah ditanyakan ulang |
-| Pekerjaan per fase | `<suite>/phases/NN-topic/` | Tugas-tugas fase dan laporannya |
-
-Pohon rencana diabaikan dari kendali versi oleh cuplikan `.gitignore` kanonik
-Apothem, sehingga status rencana tetap lokal secara bawaan. Untuk membawa
-pekerjaan yang sedang berjalan antar mesin atau akun secara sengaja, pindahkan
-suite `.apothem/plans/` dengan cara yang sama seperti Anda memindahkan berkas proyek
-lainnya.
-
-## Terkait
-
-- **[Tingkat keseriusan](/docs/concepts/seriousness-tiers)** — bagaimana tata
-  kelola dan disiplin eksternalisasi status menyesuaikan dengan keterlibatan.
-- **[Saluran perintah](/docs/pipeline)** — tahapan `/plan` yang membuat dan
-  memajukan sebuah suite rencana.
-
-## Recommended Next Step
-
-**Baca [Tingkat keseriusan](/docs/concepts/seriousness-tiers)** untuk melihat
-bagaimana disiplin eksternalisasi menyesuaikan dari eksperimen cepat hingga upaya
-berhari-hari yang melintasi batas.
+Selanjutnya: [pipeline perintah](/docs/pipeline) mencantumkan tahap `/plan` yang menulis dan memajukan
+suite, dan [Tingkat keseriusan](/docs/concepts/seriousness-tiers) menjelaskan seberapa banyak yang dicatat.

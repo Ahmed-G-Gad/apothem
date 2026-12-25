@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Assign one classification verdict per inventory artifact.
 
 Why this tool exists. The drift scans surface findings; the
@@ -8,7 +6,7 @@ into per-file verdicts. Every file in the inventory receives exactly
 one verdict from the nine-verdict matrix — Keep, Refine, Rename,
 Relocate, Merge, Split, Replace, Migrate-to-Project, Remove. The
 verdict carries a one-line justification grounded in observed state
-(a drift hit, an orphan classification, a header-status finding, a
+(a drift hit, an orphan classification, a
 class-rule directive) so the audit-gate consolidation can review
 each verdict against its evidence.
 
@@ -29,23 +27,23 @@ What this tool emits.
   the verdict, the evidence-class anchor, and a one-line justification.
 - ``.audit/classification-matrix.json`` — the same data in machine-
   readable form for downstream consumers (the audit-gate consolidation,
-  the per-class refit passes, the synthesis pass).
+  the fixes per class, the synthesis pass).
 
 Verdict assignment rules apply in order; the first matching rule wins.
-Plan-artifacts always receive ``Migrate-to-Project`` (deferred per-
-suite confidence-scoring at the plans-provenance pass). Memory files
-receive ``Keep`` (per-project state, not a refit target). For
+Plan-artifacts receive ``Keep`` under ``.apothem/plans/``, the plans home,
+and ``Migrate-to-Project`` elsewhere (a legacy ``.plans/`` tree, scored
+per suite at the plans-provenance pass). Memory files receive ``Keep``
+(per-project state, which this audit does not change). For
 narrative artifacts, the rule order is:
 
 1. Genuine secret leak detected → ``Refine`` (rotate-and-remove)
 2. HIGH-severity drift hits → ``Refine``
 3. Orphan classification (no inbound capability-graph edge) AND no
    drift findings → ``Remove`` candidate (audit gate confirms)
-4. Header-status absent on header-applicable file → ``Refine``
-5. MEDIUM-severity drift hits → ``Refine``
-6. LOW-severity drift hits only → ``Keep`` with ``has-watch-items``
+4. MEDIUM-severity drift hits → ``Refine``
+5. LOW-severity drift hits only → ``Keep`` with ``has-watch-items``
    note
-7. No drift, no orphan, header present or N/A → ``Keep``
+6. No drift, no orphan → ``Keep``
 """
 
 from __future__ import annotations
@@ -168,24 +166,29 @@ def _classify_record(
     cls = record.get("class", "")
     rel = record.get("path", "")
     anchors: list[str] = []
-    # Plan-artifacts: matrix-mandated automatic verdict.
+    # Plan-artifacts: the verdict follows from the folder alone.
+    if cls == "plan-artifact" and rel.startswith(".apothem/plans/"):
+        return (
+            "Keep",
+            "Plan-artifact in the plans home (.apothem/plans/).",
+            ["plans-discipline"],
+        )
     if cls == "plan-artifact":
         return (
             "Migrate-to-Project",
-            "Plan-artifact under the project-local plans tree"
-            " (.apothem/plans/; a legacy .plans/ tree is upgraded via"
-            " apothem migrate-workspace) — confidence-scored"
+            "Plan-artifact in a legacy .plans/ tree, which apothem"
+            " migrate-workspace moves to .apothem/plans/ — confidence-scored"
             " per-suite at the plans-provenance pass; canonical"
             " destination is the host project the suite was authored"
             " against.",
             ["plans-discipline"],
         )
-    # Memory: per-project state, not a refit target.
+    # Memory: per-project state, which this audit does not change.
     if cls == "memory":
         return (
             "Keep",
             "Memory record (per-project state); the auto-memory rule"
-            " owns lifecycle; not a refit target at this audit.",
+            " owns its lifecycle; this audit does not change it.",
             [],
         )
     # Genuine secret leak: highest priority.
@@ -199,14 +202,12 @@ def _classify_record(
         )
     severity = _max_severity(hits)
     is_orphan = rel in orphans
-    header_status = record.get("header-status", "not-applicable")
     if severity == "HIGH":
         scanners = sorted({h.get("scanner", "?") for h in hits})
         anchors.extend(scanners)
         return (
             "Refine",
-            f"HIGH-severity drift detected by {', '.join(scanners)};"
-            " refit-pass remediation expected.",
+            f"HIGH-severity drift detected by {', '.join(scanners)}; fix each finding.",
             anchors,
         )
     if is_orphan and severity is None:
@@ -217,22 +218,13 @@ def _classify_record(
             " drift hits — audit gate confirms remove vs. rebind.",
             anchors,
         )
-    if header_status == "absent":
-        anchors.append("inventory.header-status")
-        return (
-            "Refine",
-            "SPDX-License-Identifier header absent on header-applicable"
-            " file; the header-injection pass (scripts/inject-header.py)"
-            " installs it.",
-            anchors,
-        )
     if severity == "MEDIUM":
         scanners = sorted({h.get("scanner", "?") for h in hits})
         anchors.extend(scanners)
         return (
             "Refine",
             f"MEDIUM-severity drift detected by {', '.join(scanners)};"
-            " refit during the relevant per-class refit pass.",
+            " fix each finding with the other files of its class.",
             anchors,
         )
     if severity == "LOW":
@@ -241,10 +233,10 @@ def _classify_record(
         return (
             "Keep",
             f"LOW-severity drift only ({', '.join(scanners)}); watch-item"
-            " noted but no refit required.",
+            " noted; no change is required.",
             anchors,
         )
-    return ("Keep", "No drift, no orphan, header status acceptable.", [])
+    return ("Keep", "No drift, no orphan.", [])
 
 
 def _emit_markdown(
@@ -330,6 +322,13 @@ def main(argv: list[str] | None = None) -> int:
     Loads the inventory, drift-scan findings, and orphan list; runs each file
     through the nine-verdict matrix; and writes
     ``classification-matrix.json`` / ``.md`` with a per-verdict summary.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the output was written, whatever it holds; 1 when the inventory is
+        missing.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(

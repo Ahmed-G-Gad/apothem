@@ -1,31 +1,19 @@
 ---
 title: "Receitas práticas"
-description: "Receitas focadas em tarefas para adicionar um harness, editar o perfil e conduzir o instalador por script."
+description: "Receitas por tarefa para adicionar um harness, editar o perfil e usar o instalador por script."
 machineTranslated: true
-sourceHash: "5b07c2fad50f95db"
+sourceHash: "e8f2b1b56f5cd45d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Cada receita declara um objetivo concreto e as etapas ordenadas que o alcançam.
-As etapas podem ser copiadas, coladas e executadas, e correspondem a um fluxo de
-trabalho real e suportado.
+- [Adicionar um harness](/docs/how-to/adding-a-harness): configure mais uma ferramenta.
+- [Editar o perfil](/docs/how-to/editing-the-profile): altere uma configuração e aplique-a
+  a todas as ferramentas.
+- [Variáveis de ambiente do instalador](/docs/how-to/installer-environment-variables):
+  mude o que o instalador por script instala, onde e como ele confere o download.
+- [Execute as avaliações de comportamento](/docs/how-to/evals): meça, com um limite de
+  custo, se os comandos e auxiliares são executados nos pedidos certos.
+- [Copie um repositório para o armazenamento em nuvem](/docs/how-to/cloud-copy): mantenha uma
+  cópia no Google Drive ou em outro serviço depois de cada push.
 
-## Receitas
-
-- [Adicionar um harness](/docs/how-to/adding-a-harness) — habilite um adaptador
-  de harness para que a configuração nativa dele seja materializada a partir do
-  perfil compartilhado.
-- [Editar o perfil](/docs/how-to/editing-the-profile) — altere o perfil
-  compartilhado e materialize novamente todos os harnesses instalados.
-- [Variáveis de ambiente do instalador](/docs/how-to/installer-environment-variables)
-  — controle o instalador por script (destino, origem, harness, perfil,
-  verificação) sem editar o script.
-- [Executar as avaliações comportamentais](/docs/how-to/evals) — meça se os
-  comandos e os subagentes disparam nas solicitações certas e se cada estágio do
-  pipeline produz o seu artefato, com uma execução de custo limitado.
-
-## Guias relacionados
-
-- [Instalação](/docs/install) e [Atualização](/docs/install/updating) cobrem
-  a instalação da primeira execução e o caminho de atualização.
-- A seção de [uso](/docs/usage) cobre os comandos da CLI do dia a dia.
+Para os comandos de planejamento e para escrever as próprias regras, auxiliares e hooks,
+veja [Guias práticos de autoria e de fluxo](/docs/how-to-guides).

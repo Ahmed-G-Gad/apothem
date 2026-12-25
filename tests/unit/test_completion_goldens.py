@@ -1,10 +1,8 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """Shell-completion goldens stay byte-identical to ``apothem completion``.
 
 ``scripts/dev/regenerate-completions.{sh,ps1}`` writes each golden under
-``src/apothem/cli/completions/`` as the SPDX header followed by the output of
+``src/apothem/cli/completions/`` as the output of
 ``apothem completion <shell>``. ``completion`` once echoed each source template
 with an extra newline, which left a trailing blank line in ``apothem.ps1`` that
 the end-of-file-fixer hook rewrote on every run. These tests pin the newline
@@ -23,7 +21,6 @@ from apothem.cli import main
 _COMPLETIONS = (
     Path(__file__).resolve().parents[2] / "src" / "apothem" / "cli" / "completions"
 )
-_HEADER = "# SPDX-License-Identifier: MIT\n\n"
 _GOLDENS = {
     "bash": "apothem.bash",
     "zsh": "apothem.zsh",
@@ -50,9 +47,9 @@ def test_completion_ends_with_one_newline(shell: str) -> None:
 
 @pytest.mark.parametrize("shell", sorted(_GOLDENS))
 def test_committed_golden_matches_completion_output(shell: str) -> None:
-    """Each committed golden is the SPDX header plus ``completion <shell>``."""
+    """Each committed golden is the output of ``completion <shell>``."""
     committed = (_COMPLETIONS / _GOLDENS[shell]).read_text(encoding="utf-8")
-    assert committed == _HEADER + _emit(shell)
+    assert committed == _emit(shell)
 
 
 # REUSE-IgnoreEnd

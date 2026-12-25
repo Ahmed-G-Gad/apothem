@@ -2,61 +2,59 @@
 title: "Plan walkthrough"
 description: "End-to-end walkthrough of the /plan pipeline for a real task."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-This example walks through the full `/plan` pipeline for a simple task:
-adding a new CLI subcommand to Apothem.
+Take one small task, a new export command for your own tool, through the `/plan`
+commands. Type each one in your harness, in the project's folder. For what each
+stage does and its options, see [Authoring plans](/docs/usage/authoring-plans).
 
-## Step 1: Write prose requirements
+## 1. Write down what you want
 
-Create `prose.md`:
+Save this as `notes.md`:
 
 ```markdown
-Add a `apothem status` subcommand that prints the current apothem
-version, installed harnesses, and the result of `apothem verify`.
-The output should be machine-parseable (JSON with --json flag) and
-human-readable by default.
+Add an `export` command that writes the current report to a file.
+It should print a readable summary by default, and JSON with --json.
 ```
 
-## Step 2: Refine to spec
+## 2. Turn it into a spec
 
-```bash
-/plan-spec prose.md --suite-name apothem-status-command
+```text
+/plan-spec notes.md --suite-name export-command
 ```
 
-This runs the six-phase Forge, asking clarifying questions and producing
-`.apothem/plans/apothem-status-command/_spec/spec.md`.
+It asks you questions, compares two or three approaches, and shows you a draft.
+Once you accept it, the spec is in
+`.apothem/plans/<YYYY-MM-DD>-export-command/_spec/spec.md`, with today's UTC date.
 
-## Step 3: Generate the plan
+## 3. Generate and review the plan
 
-```bash
+```text
 /plan-generate
-```
-
-Produces PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md, and
-per-phase PHASE.md files under `.apothem/plans/apothem-status-command/phases/`.
-
-## Step 4: Review the plan
-
-```bash
 /plan-review
+/plan-verify --mode readiness
 ```
 
-Forensic audit with prose-fidelity, consistency, and quality scores.
-Fix any FAIL findings before proceeding.
+`/plan-generate` writes `MASTER-PLAN.md`, `PROGRESS.md` and one folder of tasks
+per phase in that same plan folder. Fix every FAIL the review reports.
+`/plan-verify` should answer `READY`: `/plan-execute` refuses to build on
+`DIVERGES` or `BLOCKED`, and asks first when there is no current answer. If the
+task changes the architecture, run `/plan-design` before `/plan-verify`.
 
-## Step 5: Execute phases
+## 4. Build it
 
-```bash
-/plan-execute    # executes the first phase, then pauses
-/plan-execute    # executes the next phase, then pauses
-...
+```text
+/plan-execute
 ```
 
-## Step 6: Check progress
+It builds one phase, checks it against the spec, and stops. Run it again for the
+next phase. `/plan-status` shows where you are and what comes next.
 
-```bash
-/plan-status
+## 5. Finish
+
+```text
+/plan-verify --mode conformance
+/plan-doc
 ```
 
-Reports current phase, verified outputs, and next action.
+The first checks that everything built matches the spec and answers `CONFORMS`
+when it does. The second updates the project's documentation.

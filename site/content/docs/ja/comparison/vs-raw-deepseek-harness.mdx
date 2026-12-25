@@ -1,0 +1,34 @@
+---
+title: "素の DeepSeek Harness 設定と Apothem の比較"
+description: "DeepSeek Harness の AGENTS.md とスキルのために手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
+machineTranslated: true
+sourceHash: "9bad317695b2c101"
+---
+
+DeepSeek Harness は、指示を `$DSH_HOME/AGENTS.md`（既定は `~/.dsh/AGENTS.md`）から、スキルを `~/.agents/skills/` から読み込みます（[instructions](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md)、[skills](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/skill/skill-filesystem/README.md)）。開発者向けプレビュー版です。
+
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| 指示 | `$DSH_HOME/AGENTS.md` | そのファイル内のマーカーで囲んだ 1 つのブロック。ブロック外のあなたの文章は残ります |
+| スキルとコマンド | `~/.agents/skills/` 内に 1 つにつき 1 フォルダー | `~/.agents/skills/` に書き込みます。すべてのプロジェクトと、そこを読むすべてのツールで 1 つのコピーを共有。`DSH_AGENTS_HOME` が別のフォルダーを指している場合、インストール時に警告します |
+| サブエージェント | プラグインコード | `$DSH_HOME/.apothem/support/` 内の参照ファイル |
+| フック | プラグインコード | 同じフォルダー内の参照ファイル。どれも登録しません |
+
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
+
+## そのまま残るもの
+
+- MCP サーバーとプラグイン設定を含む `cordis.patch.yml` ファイル。
+
+## 乗り換え
+
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
+
+```bash
+apothem install --harness deepseek-harness
+apothem verify --harness deepseek-harness
+```
+
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness deepseek-harness` を実行してください。
+
+すべてのファイル、制限、既知の問題は [DeepSeek Harness のページ](/docs/harnesses/deepseek-harness)にあります。

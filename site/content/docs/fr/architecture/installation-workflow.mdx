@@ -1,97 +1,73 @@
 ---
-title: "Flux d'installation"
+title: "Déroulement de l'installation"
 description: "Comment apothem install, update et uninstall fonctionnent de bout en bout."
 machineTranslated: true
-sourceHash: "a022a59478259b3c"
+sourceHash: "fb6005f2f2aee535"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Flux d'installation
+Ce que fait chaque commande, dans l'ordre. Les pages des commandes donnent les options et les
+messages : [`install`](/docs/cli-reference/install),
+[`update`](/docs/cli-reference/update),
+[`uninstall`](/docs/cli-reference/uninstall) et
+[`rollback`](/docs/cli-reference/rollback).
+
+## Installer et mettre à jour
 
 ```mermaid
 flowchart TD
     accTitle: Apothem install workflow
-    accDescr: Top-down flowchart of the apothem install command from CLI invocation through adapter lookup, profile load, adapter install call, native config write, and a follow-up apothem verify check that the operator runs.
-    A[apothem install --harness X] --> B[Resolve adapter through registry]
-    B --> C[Load and validate profile YAML<br/>before writes]
-    C --> D[Adapter.install(profile, project)]
-    D --> E[Write native config and support cohorts]
-    E --> F[Operator runs: apothem verify --harness X]
-    F --> G{All checks pass?}
-    G -- yes --> H[Done]
-    G -- no --> I[Report failures]
+    accDescr: Top-down flowchart of apothem install. The adapter is looked up, the profile is checked, and every planned write is checked before the first file is written. Existing files are backed up, the harness files are written, and the install is recorded. You then run apothem verify.
+    A["apothem install --harness X"] --> B["Look up the adapter"]
+    B --> C["Load and check the profile"]
+    C --> D["Check every planned write"]
+    D --> E["Back up what will be replaced"]
+    E --> F["Write the harness's files"]
+    F --> G["Record the install"]
+    G --> H["You run: apothem verify --harness X"]
 ```
 
-## Flux de mise à jour
+- Un profil invalide, ou une cible non autorisée, arrête la commande avant qu'elle n'écrive quoi
+  que ce soit.
+- `--dry-run` fait les mêmes vérifications et indique ce que ferait chaque écriture, par exemple
+  `created` ou `updated`. Il ne crée rien.
+- Dans un dossier qu'il partage avec vous, Apothem ne change que ses propres entrées.
+- `update` exécute les mêmes étapes sur un harnais installé, à partir du profil actuel.
+- Chaque adaptateur écrit à un endroit fixe : votre dossier personnel, ou le projet que vous
+  nommez avec `--project <path>`, que les adaptateurs de portée projet exigent. Il n'y a pas
+  d'option `--scope`. Certains adaptateurs de portée projet écrivent aussi des
+  [dossiers partagés dans votre dossier personnel](/docs/cli-reference/install#folders-in-your-home-directory).
+  La page de chaque [harnais](/docs/harnesses) énumère ses fichiers.
 
-Lors de `apothem update --harness X` :
+## Désinstaller
 
-1. Charge et valide `~/.config/apothem/profile.yaml` ou `--profile PATH`.
-2. Résout l'environnement sélectionné ou `all` via le registre central.
-3. Valide le plan de matérialisation complet avant la première écriture.
-4. Appelle `Adapter.update(profile, project=...)`.
-5. Rapporte les résultats créés, mis à jour, inchangés, ignorés, avec avertissement et avec erreur.
+`apothem uninstall --harness X` ne supprime que ce qu'Apothem a écrit. Votre profil, vos propres
+fichiers et tout dossier `plans/` restent. Les dossiers partagés `memory/`, `contexts/` et
+`learning/` sont sauvegardés et supprimés avec le dernier harnais installé à cet endroit, depuis
+l'emplacement que l'installation a enregistré.
 
-## Flux de désinstallation
+## Sauvegarde et retour en arrière
 
-Lors de `apothem uninstall --harness X` :
-
-1. Appelle `Adapter.uninstall()`.
-2. L'adaptateur supprime uniquement les fichiers qu'il a écrits ; le profil
-   partagé YAML et les fichiers non liés rédigés par l'opérateur restent intacts.
-3. La mémoire, les contextes et les magasins d'apprentissage du répertoire de
-   travail partagé sont sauvegardés, puis supprimés lorsque c'est le dernier
-   environnement installé dans ce répertoire. Ils sont supprimés à l'emplacement
-   enregistré lors de l'installation. Le répertoire `plans/` n'est jamais
-   supprimé.
-
-## Résolution de portée
-
-Chaque adaptateur écrit dans sa propre racine d'installation fixe : le répertoire
-personnel de l'utilisateur pour les adaptateurs de portée utilisateur et le chemin
-local du projet pour les adaptateurs de portée projet. La CLI n'expose pas
-d'option `--scope` ; les adaptateurs de portée projet exigent `--project <path>`.
-Sept des adaptateurs de portée projet écrivent aussi des dossiers partagés dans
-le répertoire personnel de l'utilisateur, comme `~/.agents/skills/` et
-`~/.config/apothem/`, avant d'écrire le fichier de projet, et `--project` ne
-change pas l'emplacement de ceux-ci. La
-[référence d'install](/docs/cli-reference/install#folders-in-your-home-directory)
-les énumère. Chaque destination est documentée dans
-`site/content/docs/harnesses/<harness>.mdx`.
-
-## Gestion des erreurs
-
-Les opérations d'installation et de mise à jour valident avant d'écrire, sauvegardent
-les cibles correspondantes existantes avant le remplacement, et ne fusionnent que
-les entrées enfants gérées par Apothem dans les répertoires de découverte
-partagés. `--dry-run` exécute la même validation et renvoie le résultat que
-chaque écriture aurait produit, tel que `created` ou `updated`, sans créer de
-répertoires ni de fichiers.
-
-## Reversibility (backup and rollback)
-
-Every install pass is reversible. Replaced bytes are captured into the Apothem
-backup root and the pass is recorded in the harness ledger under a ULID
-install id; [`apothem rollback`](/docs/cli-reference/rollback) selects a
-recorded pass and restores those captured backups.
+Chaque installation sauvegarde les fichiers qu'elle remplace et s'inscrit dans le relevé
+d'installation du harnais sous un ULID. `rollback` choisit une installation enregistrée et remet
+ces fichiers en place.
 
 ```mermaid
 %% provenance: hand-authored %%
-%% verified: 2026-07-06 %%
-%% cross-reference: this page's Error handling section (back up before replace); /docs/cli-reference/rollback %%
+%% verified: 2026-12-22 %%
+%% cross-reference: /docs/cli-reference/rollback %%
 flowchart LR
     accTitle: Apothem backup and rollback lifecycle
-    accDescr: At install time each replaced target's prior bytes are captured into the Apothem backup root and the pass is recorded in the harness ledger under a ULID install id. The rollback command selects a recorded install pass by latest or install-id, restores every captured backup from the backup root, and appends a rollback record to the ledger.
+    accDescr: An install copies the files it replaces to the backup folder and adds an entry with a ULID to the install record. The rollback command picks an entry, the latest or the one you name, restores its files from the backup folder, and adds a rollback entry to the record.
     subgraph Install
         direction TB
-        I1["Back up existing targets<br/>before replacement"] --> I2["Apothem backup root"]
-        I1 --> I3["Ledger install record<br/>ULID install-id"]
+        I1["Back up files<br/>before replacing them"] --> I2["~/.apothem/backups/"]
+        I1 --> I3["Install record<br/>ULID install id"]
     end
     subgraph Rollback
         direction TB
-        R1["Select install pass<br/>--last or --install-id ULID"] --> R2["Restore captured backups<br/>from the backup root"]
-        R2 --> R3["Append rollback record<br/>to the harness ledger"]
+        R1["Pick an install<br/>--last or --install-id ULID"] --> R2["Restore its files"]
+        R2 --> R3["Add a rollback entry<br/>to the record"]
     end
-    I2 -.->|captured bytes| R2
-    I3 -.->|resolves pass| R1
+    I2 -.->|saved files| R2
+    I3 -.->|names the install| R1
 ```

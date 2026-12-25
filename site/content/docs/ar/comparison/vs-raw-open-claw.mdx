@@ -1,58 +1,46 @@
 ---
-title: "\u200FApothem مقابل تهيئة Open-Claw الخام"
-description: "صيانة تهيئة Open-Claw يدويًا مقابل إدارتها عبر الملف التعريفي المشترك لـ Apothem."
+title: "Apothem مقارنةً بتهيئة Open-Claw الخام"
+description: "ما تكتبه يدويًا في openclaw.json ومساحات العمل في Open-Claw، وما يكتبه Apothem لك، وكيف تنتقل."
 machineTranslated: true
-sourceHash: "a63d807f20acee09"
+sourceHash: "94c7d42fedeadfdd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يقرأ <bdi>Open-Claw</bdi> ملف <bdi>`~/.openclaw/openclaw.json`</bdi>. يثبّت <bdi>Apothem</bdi>
-مجموعات الأوامر والمهارات المشتركة تحت <bdi>`~/.openclaw/.apothem/support/skills/`</bdi> ويحرّر موضعين
-في <bdi>`~/.openclaw/openclaw.json`</bdi>. فهو يضيف ذلك الدليل إلى <bdi>`skills.load.extraDirs`</bdi>، كي يحمّل <bdi>OpenClaw</bdi>
-المهارات. ويضيف المسار <bdi>`apothem/AGENTS.md`</bdi> إلى قائمة مسارات مُدخل الخطّاف
-<bdi>`hooks.internal.entries.bootstrap-extra-files`</bdi>، منشئًا المُدخل
-مع <bdi>`enabled: true`</bdi> حين لا يوجد، كي يحمّل <bdi>OpenClaw</bdi> ملف قواعد <bdi>Apothem</bdi>
-الذي يكتبه في كل مساحة عمل. أما حقله <bdi>`agents.defaults.skills`</bdi> فهو قائمة أسماء مسموح بها تملكها أنت، و<bdi>MCP</bdi> سطح
-<bdi>CLI</bdi>، لذا لا يؤلّف <bdi>Apothem</bdi> أيًّا منهما.
+يقرأ <bdi>Open-Claw</bdi> الملف `~/.openclaw/openclaw.json`، وملفات التعليمات من كل
+مساحة عمل ([إعدادات المهارات](https://docs.openclaw.ai/tools/skills-config)،
+[ملفات مساحة العمل](https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap)).
+ودعم Apothem له في مرحلة المعاينة.
 
-## الحالة
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | ملف `AGENTS.md` في مساحة العمل | `apothem/AGENTS.md` في كل مساحة عمل، يحمّله الخطّاف `bootstrap-extra-files` الذي يشغّله التثبيت حين لا تكون لديك مُدخَلة له |
+| المهارات والأوامر | مجلدات في `~/.openclaw/skills/` أو في مساحة عمل | في `~/.openclaw/.apothem/support/skills/`، الذي يضيفه التثبيت إلى `skills.load.extraDirs` |
+| القواعد والمساعِدون المفوَّضون والخطّافات | تُعدّها في <bdi>Open-Claw</bdi> | ملفات مرجعية في `~/.openclaw/.apothem/support/` |
 
-**معاينة.** يستهدف محوِّل <bdi>Open-Claw</bdi> ملف التهيئة المُوثَّق حاليًا، وسطح
-دليل المهارات الإضافي، والخطّاف المُضمَّن <bdi>`bootstrap-extra-files`</bdi>.
-وتُحمَّل القواعد عبر ملف مساحة العمل <bdi>`apothem/AGENTS.md`</bdi>؛ أما القوالب
-و<bdi>agents</bdi> ومادة الخطّاف فتبقى مواد دعم لـ <bdi>Apothem</bdi>.
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
 
-## مقارنة الجهد
+## ما يبقى لك
 
-| المهمة | تهيئة يدوية خام | مُدارة بـ <bdi>Apothem</bdi> |
-| ---- | --------------- | --------------- |
-| تأليف مهارات قابلة لإعادة الاستخدام | تحرير التهيئة وأدلّة المهارات يدويًا | الكتابة مرّة واحدة في المتن المشترك |
-| إبقاء الحزم متوائمة مع أُطُر العمل الأخرى | يدويًا، لكل أداة | تلقائيًا عند <bdi>`apothem update`</bdi> |
-| تثبيت / إزالة التهيئة | يدويًا | <bdi>`apothem install`</bdi> / <bdi>`apothem uninstall`</bdi> |
-| التحقّق من صحّة التهيئة | فحص يدوي | <bdi>`apothem verify --harness open-claw`</bdi> |
+- ملف `AGENTS.md` الخاص بكل مساحة عمل، وكل مفتاح آخر في `openclaw.json`.
+- خوادم MCP، التي يديرها الأمر `openclaw mcp`، وقائمة سماح المهارات
+  `agents.defaults.skills`.
+- مهارة لك تحمل اسم مهارة من Apothem: يقرأ <bdi>Open-Claw</bdi>
+  `skills.load.extraDirs` أخيرًا، فتُستعمل مهارتك.
+- لا تضع ملفاتك الخاصة في `~/.openclaw/apothem/rules/`: كل تثبيت وتحديث
+  ينسخ احتياطيًا ثم يحذف ما لم يضعه Apothem هناك.
 
-## ما يديره <bdi>Apothem</bdi>
+## الانتقال من إعدادك الحالي
 
-يكتب محوِّل <bdi>Open-Claw</bdi> ملف <bdi>`openclaw.json`</bdi>، ويلفّ أوامر الشَّرطة المائلة
-الخاصة بـ <bdi>Apothem</bdi> بوصفها مهارات، وينسخ مهارات <bdi>Apothem</bdi> إلى
-دليل الدعم المُشار إليه، ويحفظ القواعد والقوالب و<bdi>agents</bdi> ومادة الخطّاف تحت شجرة دعم <bdi>Apothem</bdi> الفرعية.
-ويكتب أيضًا <bdi>`apothem/AGENTS.md`</bdi> في كل مساحة عمل ويسجّله لدى الخطّاف
-المُضمَّن <bdi>`bootstrap-extra-files`</bdi>، كي يحمّل <bdi>OpenClaw</bdi> قواعد <bdi>Apothem</bdi> دون
-أي تغيير في ملف <bdi>`AGENTS.md`</bdi> الخاص بمساحة العمل.
-يقرأ <bdi>OpenClaw</bdi> المفتاح <bdi>`skills.load.extraDirs`</bdi> بعد مصادره من مساحة العمل، و<bdi>`~/.agents/skills`</bdi>،
-و<bdi>`~/.openclaw/skills`</bdi>، لذا تُستخدَم مهارة بالاسم نفسه في أيٍّ منها
-بدلًا من نسخة <bdi>Apothem</bdi>.
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
 
-## مسار الهجرة
+```bash
+apothem install --harness open-claw
+apothem verify --harness open-claw
+```
 
-1. شغّل <bdi>`apothem profile init`</bdi> لإنشاء الملف التعريفي المشترك إن لم تكن قد فعلت بعد.
-2. انقل مهارات <bdi>Open-Claw</bdi> أو مُوجِّهات الأوامر القابلة لإعادة الاستخدام
-   إلى المتن المشترك.
-3. شغّل <bdi>`apothem install --harness open-claw`</bdi> لتصيير التهيئة الأصلية ودليل مهارات
-   الدعم.
-4. شغّل <bdi>`apothem verify --harness open-claw`</bdi> لتأكيد أن التهيئة قد هبطت.
+شغِّل `apothem update --harness open-claw` بعد أن تغيّر الملف التعريفي أو تحدِّث
+Apothem.
 
-## اقرأ بعد ذلك
-
-- [مرجع محوِّل <bdi>Open-Claw</bdi>](/docs/harnesses/open-claw)
-- [نظرة عامة على المقارنة](/docs/comparison)
+تجد في [صفحة Open-Claw](/docs/harnesses/open-claw) كل ملف وكل قيد وكل مشكلة معروفة.

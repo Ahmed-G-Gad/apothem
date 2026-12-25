@@ -1,33 +1,60 @@
 ---
 title: "Соглашения о коммитах"
-description: "Устанавливает формат сообщений коммитов, тегирование релизов, дисциплину исключительно человеческого авторства и каденцию по задачам для git-артефактов и контроля версий."
+description: "Формат сообщения коммита, авторство только людей, теги релизов и время коммитов в репозитории Apothem, а также что всё это проверяет."
 machineTranslated: true
-sourceHash: "133b64ee26335828"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Каноническая справка по сообщениям коммитов git, тегам релизов и дисциплине авторства.** Сводка в [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) «Coding Conventions» является встроенным объявлением; эта страница — отдельная справка, которую цитируют последующие участники.
-
+sourceHash: "6790e264d2764955"
 ---
 
-## 1. Conventional Commits
+## Сообщение
 
-Темы коммитов следуют форме **Conventional Commits**: `<type>(<scope>): <subject>`. Замкнутое множество `<type>` — это `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}`. `<scope>` — это поверхность, которую затрагивает коммит (например, `feat(conformity)`, `docs(adr)`, `fix(ci)`); scope опускается только для сквозных изменений, которые не локализуются.
+```text
+<type>(<scope>): <subject>
 
-Тема пишется в повелительном наклонении, со строчной буквы после двоеточия type/scope, без точки в конце и менее 72 символов. Тело — отделённое от темы пустой строкой — объясняет, **почему** изменение существует, а не что изменил diff; сам diff является канонической записью того, что было изменено.
+<why the change exists>
+```
 
-## 2. Дисциплина авторства (только люди)
+| Часть | Правило |
+|---|---|
+| Тип | `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `ci`, `build`, `style`, `revert` или `release` |
+| Область | То, что затрагивает коммит, например `conformity` или `adr`. Опускайте её только для изменения, охватывающего весь репозиторий. |
+| Заголовок | Повелительное наклонение, после двоеточия со строчной буквы, без точки в конце |
+| Первая строка | Не длиннее 72 символов. К названию pull request при слиянии добавляется ` (#<number>)`, и это входит в длину. |
+| Тело | Почему, а не что: что именно, показывает diff |
 
-Каждая поверхность авторства в каждом git-артефакте (тема коммита, тело коммита, поле `Author:`, трейлер `Co-Authored-By:`, трейлер `Signed-off-by:`, имя ветки, имя тега, аннотация тега, имя stash, тело git-notes, заголовок PR, описание PR) называет **только участников-людей**. Окружение никогда не приписывает себя, базовую языковую модель, среду выполнения / окружение / IDE / расширение / поставщика или любой другой автоматизированный инструмент ни к одной из этих поверхностей. Запрещённые шаблоны включают `Co-Authored-By: <model-name>`, `Co-Authored-By: <noreply@*-vendor.com>`, повествование в теле вроде `generated with X` или `co-authored by an automated helper`, а также любой маркер в строке темы, сигнализирующий о нечеловеческом авторстве. Полная спецификация находится в [`src/apothem/rules/production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) §6; механическое принуждение находится в [`src/apothem/hooks/messages/pretooluse-bash.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash.md) Scan 3.
+## Авторство
 
-## 3. Теги релизов (семантическое версионирование)
+Называются только участники-люди — во всех местах, где git или GitHub записывают
+автора или свободный текст: заголовок, тело, `Author:`, `Co-Authored-By:`,
+`Signed-off-by:`, ветка, тег и его аннотация, название stash, note, название и
+описание pull request. Никаких инструментов, моделей, поставщиков или адресов
+ботов и никаких строк вроде "generated with X". Называть продукт как предмет
+изменения можно. Полное правило —
+[`production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) §6.
 
-Теги релизов следуют **семантическому версионированию** (`vMAJOR.MINOR.PATCH`). Несовместимые изменения увеличивают MAJOR, обратно совместимые дополнения увеличивают MINOR, а исправления ошибок увеличивают PATCH. Тег аннотированный (`git tag -a`) и подписан на уровне публикации согласно [`site/content/docs/governance/release-engineering-policy.mdx`](/docs/governance/release-engineering-policy). Версия пакета находится в исходном манифесте (`pyproject.toml` `version`), а поверхности времени выполнения / несущие версию выводятся из этих метаданных пакета.
+## Теги релизов
 
-## 4. Каденция по задачам
+Помечайте релизы тегами `vMAJOR.MINOR.PATCH`: несовместимое изменение повышает
+MAJOR, обратно совместимое добавление — MINOR, исправление — PATCH. Теги
+аннотированные и подписанные; см.
+[политику выпуска релизов](/docs/governance/release-engineering-policy). Сама
+версия — это `version` в `pyproject.toml`.
 
-Коммиты выполняются по задачам при серьёзности SHARED+, по фазам при PERSONAL_USE и опциональны при EXPLORING. Коммит задачи выполняется сразу после прохождения шлюзов проверки задачи; отложенные коммиты накапливают контекст и рискуют потерять область охвата. Полная дисциплина описана в [`src/apothem/skills/plan-suite/master-template.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/plan-suite/master-template.md) (Granular Commits, TM-14/CM-13) и в шаге 3.6 файла [`src/apothem/commands/plan-execute.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-execute.md).
+## Когда коммитить при работе по плану
 
-## 5. Валидаторы
+Коммитьте сразу после того, как проверки задачи пройдены, согласно
+[уровню строгости](/docs/concepts/seriousness-tiers):
 
-Цепочка pre-commit-хуков в [`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) применяет шлюзы качества для каждой записи. Применение дисциплины авторства на bash-хуке (Scan 3 из `src/apothem/hooks/messages/pretooluse-bash.md`) перехватывает запрещённые трейлеры и маркеры тела до того, как будет выполнена любая операция записи git.
+| Уровень | Коммит |
+|---|---|
+| `EXPLORING` | Необязателен |
+| `PERSONAL_USE` | На каждую фазу |
+| `SHARED`, `PUBLIC_LAUNCH` | На каждую задачу |
+
+## Проверки
+
+| Проверка | Что охватывает |
+|---|---|
+| `conventional-pre-commit`, хук `commit-msg` в [`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) | Формат сообщения |
+| `conventional-commit-grep` в шлюзе соответствия | Тип, длину, точку в конце, наклонение |
+| [`pr-title.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pr-title.yml) | Длину заголовка коммита слияния: название плюс номер |
+| [Хук команд оболочки](/docs/reference/hooks) | Трейлеры авторства, маркеры и адреса ботов. Предупреждает до выполнения команды и не блокирует её. |

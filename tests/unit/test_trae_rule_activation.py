@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The Trae rule file uses Trae's documented activation keys.
 
 Trae project rules under ``.trae/rules/`` take their application mode from the

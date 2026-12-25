@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """List a checked project's tracked files and read only those inside it.
 
 Why this module exists. ``gate --all-perwrite`` lists the tracked files with

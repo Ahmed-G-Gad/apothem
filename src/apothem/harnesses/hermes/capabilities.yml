@@ -1,7 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 # Per rules/agent-capability-discipline.md §1 / §3 / §7. Hermes (a multi-platform
-# messaging gateway) ratifies ~/.hermes/config.yaml as the canonical surface.
+# messaging gateway) ratifies config.yaml in its home as the canonical surface.
+# The home is $HERMES_HOME, else ~/.hermes, on Windows %LOCALAPPDATA%\hermes; the
+# paths below use ~/.hermes for it.
 # Skills load from ~/.hermes/skills/ and, last in the precedence order, each
 # directory listed under skills.external_dirs (the adapter lists its support skills
 # directory there; skills.config stores per-skill settings and is operator-owned);
@@ -20,33 +20,31 @@ custom_command_support: "quick-commands-and-skill-commands"
 recommended_postfix_rendering: "plain-text"
 long_context_compaction: "profile-managed"
 context_ignore_surface: "not-documented-in-current-pin"
-layered_context_surface: "config.yaml (SOUL.md voice anchor) plus skills.external_dirs support skills"
+layered_context_surface: "config.yaml (SOUL.md voice anchor) plus skills.external_dirs support skills and the skills.auto_load disciplines skill"
 lsp_symbol_navigation: "tracked-gap-no-adapter-owned-LSP-surface"
 hook_learning_capture: "artifact-evolution-cycle"
 standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # web-fetch / browser-retrieval surface — the backing capability dimension for
-# rules/source-accessibility.md step 1 ("retrieve through the host's browser /
-# fetch capability"). Vendor-confirmed PARTIAL (tools reference on the vendor
-# repo's main branch, re-read 2026-11-28): the `web` toolset's `web_search` and
-# `web_extract` (page content as markdown or text) both need a search-provider
-# key (EXA, PARALLEL, FIRECRAWL, TAVILY, PERPLEXITY or KEENABLE), while the
-# `browser` toolset's `browser_exec` drives a browser without one. The evidence
-# triple: vendor-doc-url
-# https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/reference/tools-reference.md,
-# snapshot-id the vendor repo's main branch (no commit recorded),
-# snapshot-date 2026-11-28. Its canonical home is STANDARD-CONVENTION-PIN.md
+# rules/authoritative-referencing-access.md §2 step 1 ("a fetch or browser
+# capability"). Vendor-confirmed: the `web` toolset's `web_search` and `web_extract`
+# (page content as markdown or text) work without a key on the providers' free
+# tiers (`web.keyless_fallback`, on by default), and the `browser` toolset's
+# `browser_exec` drives a browser. The evidence triple: vendor-doc-url
+# https://hermesagent.com/docs/user-guide/configuration,
+# snapshot-id the live page at release v1.0.8,
+# snapshot-date 2026-12-25. Its canonical home is STANDARD-CONVENTION-PIN.md
 # "Web fetch", per rules/agent-capability-discipline-matrix.md §1A.
-web_fetch: "partial"
+web_fetch: "yes"
 tool_surface_restrictions:
   - secrets-paths
   - destructive-shell-ops
   - network-write-unsigned
 system_prompt_template_path: "n/a"
-agent_memory_surface: "~/.hermes/memories/ (MEMORY.md + USER.md, vendor-managed)"
+agent_memory_surface: "memories/ in the Hermes home (MEMORY.md + USER.md, vendor-managed)"
 # What each source frontmatter key becomes in a converted cohort (see
 # tests/unit/test_conversion_losses.py for the value vocabulary). Commands land
 # as SKILL.md under .apothem/support/skills/, which skills.external_dirs lists.
-# The skills page (re-read 2026-11-28) names the SKILL.md frontmatter keys
+# The skills page (re-read 2026-12-22) names the SKILL.md frontmatter keys
 # Hermes reads: name, description, version, author, platforms,
 # required_environment_variables and metadata.hermes.*. Every other key is
 # kept as text and not read.
@@ -60,3 +58,11 @@ conversion_losses:
     version: "native:version"
     updated: "ignored"
     portability: "ignored"
+# Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
+# up by the user), via-mcp (no native tool; an MCP server the user adds can
+# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# "Browser and Computer Use".
+computer_use:
+  browser: "built-in"
+  desktop: "built-in"

@@ -2,26 +2,17 @@
 title: "How-to recipes"
 description: "Task-focused recipes for adding a harness, editing the profile, and driving the script installer."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Each recipe states one concrete goal and the ordered steps that reach it.
-Steps are copy-paste runnable and map to a real supported workflow.
+- [Add a harness](/docs/how-to/adding-a-harness): set up one more tool.
+- [Edit the profile](/docs/how-to/editing-the-profile): change a setting and apply
+  it to every tool.
+- [Installer environment variables](/docs/how-to/installer-environment-variables):
+  change what the script installer installs, where, and how it checks the
+  download.
+- [Run the behavioural evals](/docs/how-to/evals): measure, with a cost cap,
+  whether commands and helpers run on the right requests.
+- [Copy a repository to cloud storage](/docs/how-to/cloud-copy): keep a copy in
+  Google Drive or another service after each push.
 
-## Recipes
-
-- [Add a harness](/docs/how-to/adding-a-harness) — enable a harness adapter so
-  its native configuration is materialized from the shared profile.
-- [Edit the profile](/docs/how-to/editing-the-profile) — change the shared
-  profile and re-materialize every installed harness.
-- [Installer environment variables](/docs/how-to/installer-environment-variables)
-  — control the script installer (destination, source, harness, profile,
-  verify) without editing the script.
-- [Run the behavioural evals](/docs/how-to/evals) — measure whether commands
-  and subagents fire on the right requests and whether each pipeline stage
-  produces its artifact, with a cost-capped run.
-
-## Related guides
-
-- [Installing](/docs/install) and [Updating](/docs/install/updating) cover
-  the first-run install and the upgrade path.
-- The [usage](/docs/usage) section covers day-to-day CLI commands.
+For planning commands and writing your own rules, workers and hooks, see
+[Authoring and pipeline how-tos](/docs/how-to-guides).

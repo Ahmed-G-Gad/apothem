@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Exercise every configured hook command with adversarial inputs.
 
 Checks:
@@ -118,6 +116,9 @@ def run_hook_command(
     or ``bash`` on a stripped-down Windows runner). The caller treats the
     sentinel as a "skipped" check rather than a hard failure: chaos_pass
     is a fail-open envelope-shape verifier, not a shell-availability gate.
+
+    Returns:
+        The exit code, standard output and standard error.
     """
     if hook_args:
         argv = [command, *hook_args]
@@ -144,6 +145,13 @@ def storm_configured_hooks(root: Path) -> list[Check]:
     Hook commands whose declared shell is not installed on the runner
     record a "skipped" check rather than a failure — chaos_pass is a
     fail-open envelope-shape verifier, not a shell-availability gate.
+
+    Args:
+        root: The repository root, which holds the example settings file.
+
+    Returns:
+        One check per hook command, or a single failed one when the settings cannot be
+        read.
     """
     results: list[Check] = []
     settings_name = "settings.json"
@@ -246,7 +254,15 @@ def storm_configured_hooks(root: Path) -> list[Check]:
 
 
 def malformed_stdin_check(root: Path, content_root: Path) -> Check:
-    """Feed partial JSON on stdin; expect a valid envelope on stdout."""
+    """Feed partial JSON on stdin; expect a valid envelope on stdout.
+
+    Args:
+        root: The folder the dispatcher runs in.
+        content_root: The folder that holds ``hooks/dispatch.py``.
+
+    Returns:
+        A passing check when the dispatcher still printed a valid envelope.
+    """
     py = _python_exe()
     dispatch = str(content_root / "hooks" / "dispatch.py")
     proc = subprocess.run(
@@ -271,7 +287,15 @@ def malformed_stdin_check(root: Path, content_root: Path) -> Check:
 
 
 def missing_context_check(root: Path, content_root: Path) -> Check:
-    """Point the dispatch at a missing context file; expect valid envelope."""
+    """Point the dispatch at a missing context file; expect valid envelope.
+
+    Args:
+        root: The folder the dispatcher runs in.
+        content_root: The folder that holds ``hooks/dispatch.py``.
+
+    Returns:
+        A passing check when the dispatcher still printed a valid envelope.
+    """
     py = _python_exe()
     dispatch = str(content_root / "hooks" / "dispatch.py")
     proc = subprocess.run(
@@ -295,7 +319,16 @@ def missing_context_check(root: Path, content_root: Path) -> Check:
 
 
 def degraded_resolution_check(root: Path, content_root: Path) -> Check:
-    """Run dispatch.py from a throwaway HOME; expect valid envelope."""
+    """Run dispatch.py from a throwaway HOME; expect valid envelope.
+
+    Args:
+        root: The folder the dispatcher runs in.
+        content_root: The folder that holds ``hooks/dispatch.py``.
+
+    Returns:
+        A passing check when the dispatcher printed a valid envelope with an empty home
+        folder.
+    """
     py = _python_exe()
     with tempfile.TemporaryDirectory(prefix="chaos-deg-") as tmp:
         tmp_path = Path(tmp)
@@ -328,7 +361,15 @@ def degraded_resolution_check(root: Path, content_root: Path) -> Check:
 
 
 def run(root: Path, content_root: Path | None = None) -> list[Check]:
-    """Execute every chaos check and return a consolidated result list."""
+    """Execute every chaos check and return a consolidated result list.
+
+    Args:
+        root: The repository root.
+        content_root: The folder that holds ``hooks/``; None means *root*.
+
+    Returns:
+        The checks, in the order they ran.
+    """
     cr = content_root if content_root is not None else root
     results: list[Check] = []
     results.extend(storm_configured_hooks(root))
@@ -339,7 +380,11 @@ def run(root: Path, content_root: Path | None = None) -> list[Check]:
 
 
 def report(results: list[Check]) -> int:
-    """Render results to stdout and return an exit code."""
+    """Render results to stdout and return an exit code.
+
+    Returns:
+        0 when every check passed, 1 otherwise.
+    """
     fails = 0
     for check in results:
         marker = "[PASS]" if check.passed else "[FAIL]"
@@ -351,7 +396,14 @@ def report(results: list[Check]) -> int:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse CLI arguments."""
+    """Parse CLI arguments.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        The two folders, each None when it was not given.
+    """
     parser = argparse.ArgumentParser(prog="chaos_pass")
     parser.add_argument("--root", type=Path, default=None)
     parser.add_argument(
@@ -361,18 +413,25 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=(
             "Directory where hook scripts live (hooks/ subdir). "
             "Defaults to --root. Use src/apothem when running against "
-            "the apothem source repository."
+            "the Apothem source repository."
         ),
     )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point."""
+    """Entry point.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when every check passed, 1 when one failed or the root was not found.
+    """
     args = parse_args(argv)
     root = args.root or resolve_project_root(Mode.MARKER, script_path=Path(__file__))
     if root is None:
-        sys.stdout.write("[FAIL] Cannot resolve apothem ecosystem root\n")
+        sys.stdout.write("[FAIL] Cannot resolve the Apothem ecosystem root\n")
         return 1
     content_root = args.content_root or default_content_root(root)
     return report(run(root, content_root=content_root))

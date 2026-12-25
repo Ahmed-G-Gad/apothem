@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """What Apothem markers left to fix by hand mean for ``verify`` and ``doctor`` output.
 
 A BEGIN marker that starts no whole block, two or more whole blocks, or a

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
 
 # Purpose: Locate a real PowerShell >= 7 on PATH for any bash-side surface
 # that needs to spawn a pwsh subprocess, rejecting Microsoft Store launcher
@@ -78,6 +77,8 @@ _probe_pwsh_candidate() {
     return 1
 }
 
+# Print the path of the first PowerShell at or above major version $1 (default
+# 7).
 find_real_pwsh() {
     local min_major="${1:-7}"
     local candidates=(pwsh pwsh-preview)

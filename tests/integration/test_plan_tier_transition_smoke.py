@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """500-phase tier-transition smoke test for the decomposed ``/plan-<stage>`` pipeline.
 
 Drives a simulated plan suite through the medium→large tier transition at 500

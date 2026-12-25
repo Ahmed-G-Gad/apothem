@@ -1,15 +1,11 @@
 ---
 title: "Qwen Code"
-description: "Qwen Code（ベータ版）向けの Apothem ハーネスアダプター。"
+description: "Apothem が Qwen Code に設定する内容: ~/.qwen の設定、フック、指示、コマンド、スキル、サブエージェント、共同作成者の切り替え、更新で消えるもの。"
 machineTranslated: true
-sourceHash: "3816f40769260b37"
+sourceHash: "6ed37607646c6cac"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **ベンダー：** Alibaba Cloud
-- **インストール名：** `qwen-code`
-- **ステータス：** ベータ版
-- **ネイティブ設定：** `~/.qwen/`
+Alibaba Cloud の Qwen Code には、フックを含む設定、指示ファイル、コマンド、スキル、サブエージェントが、すべてホームフォルダー内に入ります。このアダプターは Beta です。
 
 ## インストール
 
@@ -17,118 +13,36 @@ sourceHash: "3816f40769260b37"
 apothem install --harness qwen-code
 ```
 
-アダプターは Qwen Code の設定を書き込み、`QWEN.md` コンテキストアンカーをインストールし、Apothem のフックディスパッチャーを登録し、Apothem のコマンドを Qwen の Markdown コマンドファイルに変換し、スキルを SKILL.md ディレクトリとしてインストールし、ヘルパー定義を Qwen のサブエージェントとして適合させます。
+## 書き込まれるもの
 
-**書き込まれるファイル：**
+| `~/.qwen/` 配下 | 内容 |
+| --- | --- |
+| `settings.json` | フック、共同作成者の切り替え、プロファイルの [MCP サーバー](/docs/reference/mcp)。あなたの内容にマージします |
+| `QWEN.md` | Apothem ブロック 1 つ。末尾にサポートファイルの完全なパスがあります。周りのあなたの文章は残ります |
+| `apothem/rules/00-apothem-profile.md` | プロファイルから取り込んだ、あなたの識別情報と好み |
+| `commands/`, `skills/`, `agents/` | Apothem のコマンド、スキル、サブエージェント。別の名前のあなたのファイルは残ります |
+| `.apothem/support/` | `QWEN.md` とフックが使うルール、テンプレート、フックのスクリプト |
+| `.apothem/contexts/`, `learning/`, `memory/` | あなたのデータ。[プラン](/docs/reference/plans-discipline)は各プロジェクトの `.apothem/plans/` に残ります |
 
-```text
-~/.qwen/settings.json
-~/.qwen/QWEN.md
-~/.qwen/apothem/rules/00-apothem-profile.md
-~/.qwen/commands/
-~/.qwen/skills/
-~/.qwen/agents/
-~/.qwen/.apothem/support/{rules,templates,hooks}/
-```
+- **`~/.qwen/apothem/rules/` には自分のファイルを置かないでください。** インストールと更新のたびに、Apothem が書き込んでいないファイルはすべて削除されます。削除前に `~/.apothem/backups/` に保存されますが、より新しいバックアップが 10 セットできると、そのコピーも削除されます。
+- **`QWEN_HOME` には対応していません。** Apothem は常に `~/.qwen/` に書き込みます。`QWEN_HOME` を別のフォルダーに設定すると、Qwen Code はそのフォルダーを読み、このインストールを読みません。
+- これらのフォルダーでは、あなたのコマンド、スキル、サブエージェントに **Apothem の名前を使わないでください。** インストールと更新はそれを置き換えます。コピーは `~/.apothem/backups/` に保存されますが、メッセージは表示されません。
+- **共同作成者の行は無効になります。** インストールは `general.gitCoAuthor.commit` と `general.gitCoAuthor.pr` を `false` に設定するため、Qwen Code はコミットやプルリクエストに自身に関する行や注記を追加しなくなります。元に戻すには、どちらかを `true` に設定してください。あなたが設定した値は、アンインストール後も残ります。
 
-インストールでは Apothem のデータフォルダー（デフォルトは `~/.qwen/.apothem/`）も作成され、
-その中に `contexts/`、`learning/`、`memory/` が置かれます。計画はプロジェクト内の `.apothem/plans/` にのみ置かれます。
+- **プロジェクトの `AGENTS.md` も読み込まれます。** Qwen Code は既定で `QWEN.md` と `AGENTS.md` を読み、インストールはこの一覧を変更しません。`context.fileName` を設定すると、この一覧の代わりにその値が使われます。インストールもアンインストールも、その値を残します。
+- **`context.fileName` が `QWEN.md` の場合、** Qwen Code は `AGENTS.md` を読みません。この値は、以前のインストールが書き込んでいたものです。更新はこの値を削除するか、置き換える前の値に戻します。誰が設定したか分からない場合、更新は値を残し、注記を表示します。Qwen Code の既定に戻すには、このキーを削除してください。
 
-ファイル `~/.qwen/apothem/rules/00-apothem-profile.md` はプロファイルドキュメントです。
-共有プロファイルに由来するあなたのアイデンティティとプリファレンスを保持します。
+**ブラウザーとデスクトップ:** ブラウザー操作とデスクトップ操作は、ベンダーの Computer Use 用 MCP サーバーで使います。このサーバーは設定に登録してください（Node.js 22 以降）。
 
-インストールと更新のたびに、`~/.qwen/apothem/rules/` 内の Apothem が置いたのではないファイルは、
-`~/.apothem/backups/` 配下のバックアップセットに保存されたうえで、すべて削除されます。
-そのバックアップは、そのハーネスの新しいバックアップセットが 10 個できた時点で削除されるため、
-自分のファイルは別の場所に置いてください。
+## フック
 
-## プロファイルからネイティブ設定へのマッピング
+[Apothem のフック](/docs/reference/hooks)は、Qwen Code の 23 のイベントのうち 3 つ、`SessionStart`、`PreToolUse`、`Stop` で実行されます。
 
-アダプターは、コンテキストとフック向けに文書化された `settings.json` のキーをレンダリングし、`QWEN.md` を書き込み、Apothem のコマンド、スキル、ヘルパー定義を Qwen Code のネイティブな検出ディレクトリに組み込みます。
-ルール、テンプレート、フックのソース素材は、`~/.qwen/.apothem/support/` 配下のサポート素材として残ります。
+## スキルとコマンド
 
-## 互換性に関する注意
+- **ツールのリスト。** Qwen Code は、スキルが使えるツールを YAML のリスト形式の `allowedTools` から読み、`allowed-tools` は無視します。インストールはこのキーを書き換え、`Bash(git status *)` のようなパターンも含め、各エントリーはそのまま残します。Qwen Code がパターンをどう読むかは、Apothem では確認していません。その他のキーは変わりません。
+- **`/` メニューに余分な項目が 2 つ表示されます。** `plan-suite` と `research-suite` はテンプレートのフォルダーで、実行するスキルではありません。Qwen Code は、これらを非表示にするキーを読みません。
+- **同じ名前が 2 つのフォルダーにある場合。** Qwen Code は `~/.agents/skills/` も読み、プロジェクトでは `.qwen/skills/` と `.agents/skills/` も読みます。`.qwen` 配下のスキルは `.agents` 配下のスキルより優先されるため、`~/.qwen/skills/` の Apothem のスキルは、別のインストールが `~/.agents/skills/` に書いたコピーより優先されます。
+- **名前。** Qwen Code には独自の `/plan` と `/goal` があり、同じ名前のコマンドやスキルはそれらを置き換えてしまいます。インストールでは両方を除外します。[Qwen Code の拡張機能](/docs/reference/harness-registry#command-names-on-each-install-path)が追加するのは `/apothem` だけで、このコマンドがこのインストールを実行します。
 
-`~/.qwen/.apothem/support/` は、`QWEN.md` と設定のフックコマンドから参照されるサポート素材であり、ベンダー所有の検出名前空間ではありません。
-`QWEN.md` 内の Apothem ブロックは Apothem サポートファイルのセクションで終わります。
-このセクションは、リポジトリ形式の各参照（`rules/<name>.md`、`templates/...`、`hooks/...`）が解決される先の、`~/.qwen/.apothem/support/` 配下の絶対ディレクトリを示します。
-
-**スキルのツールリスト。** `Qwen Code` は、スキルのツール許可リストをキャメルケースの `allowedTools` フロントマターキーから読み取り、その値は YAML のリストでなければなりません。
-他のエージェント向けに書き込まれるハイフン付きの `allowed-tools` キーは無視します。
-そのため、インストールされたスキルは、ソースコーパスのカンマ区切りの `allowed-tools` 文字列の代わりに、1 行に 1 エントリーのリストとして `allowedTools` を持ちます。
-各エントリーは、`Bash(git status *)` のようなパターンも含め、ソースの綴りを保ちます。
-スキルの他のすべてのキーとスキル本文は、変更されずにインストールされます。
-
-**スキルフォルダー。** アダプターはスキルを `~/.qwen/skills/` に書き込みます。
-`Qwen Code` は `~/.agents/skills/` も読み、プロジェクト内では `.qwen/skills/` と `.agents/skills/` も読みます。
-2 つのフォルダーが同じ名前のスキルを保持している場合は `.qwen` 配下のものが優先されるため、`~/.qwen/skills/` 内の Apothem のスキルは、別のアダプターが `~/.agents/skills/` に書き込んだ同名のスキルより優先されます。
-
-**フックイベント。** アダプターは `SessionStart`、`PreToolUse`、`PreCompact`、`PostCompact`、`Stop` を接続します。
-`Qwen Code` は 22 のフックイベントを定義しており、これら 5 つはいずれもその 1 つです。
-22 のうち 3 つ（`SessionDelete`、`TodoCreated`、`TodoCompleted`）には同じ名前の `Claude Code` のイベントがありません（`Claude Code` は todo イベントを `TaskCreated` と `TaskCompleted` と名付けています）。アダプターはそれらのいずれも接続しません。
-
-## 検証
-
-```bash
-apothem verify --harness qwen-code
-```
-
-verify コマンドは次のことを確認します。
-
-1. ネイティブ設定が想定されたパスに存在すること。
-2. 管理対象の各ターゲットが存在すること。管理対象のファイルは空ではなく、JSON または YAML の設定は解析できること。`--profile PATH` を追加すると、インストールされたファイルがそのプロファイルと一致することも確認します。
-3. アダプター固有の検証ルーチンが成功を報告すること。
-
-## 更新
-
-```bash
-apothem update --harness qwen-code
-```
-
-`settings.json`、`QWEN.md`、ネイティブコマンド、スキル、サブエージェント、Apothem サポートツリーを更新します。
-
-## アンインストール
-
-```bash
-apothem uninstall --harness qwen-code
-```
-
-アダプターが `~/.qwen/settings.json` に追加したエントリを削除します（あなた自身のキー、MCP サーバー、フックハンドラーは残り、このファイルは、Apothem が作成したものであり、かつあなたのものが何も残っていない場合にのみ削除されます）。
-`~/.qwen/QWEN.md` と、プロファイルドキュメント `~/.qwen/apothem/rules/00-apothem-profile.md` から Apothem のブロックを削除し、それぞれの中の他のテキストは残します。各ファイルは、その中に他に何も残っていない場合にのみ削除されます。
-また、`~/.qwen/commands/`、`~/.qwen/skills/`、`~/.qwen/agents/`、`~/.qwen/.apothem/support/` 内の Apothem のファイルも削除します。これらのフォルダー内のその他のファイルは残ります。
-各ファイルは、変更または削除される前に `~/.apothem/backups/` 配下にバックアップされます。
-共有プロファイルの YAML と Apothem エンジンには影響しません。
-
-## コンフォーミティゲート
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-プロジェクトのフォルダーから実行します。Windows では、`python3` の代わりに `python` を使い、
-フルパスを指定します。Windows PowerShell と cmd は `~` を展開しないためです。
-PowerShell では `$HOME\.apothem\src\apothem\conformity\gate.py`、
-cmd では `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` です。このパスは
-インストーラーがエンジンを置く場所で、`-E -s` はあなたの `PYTHONPATH` とユーザーの
-site-packages をゲートから締め出します。両者とその他のインストールについては
-[コンフォーミティゲート](/docs/conformity-gate)で説明しています。
-
-## トラブルシューティング
-
-| 症状 | 対処 |
-|---------|-----|
-| 設定ファイルが見つからない | `apothem install --harness qwen-code` を再実行する |
-| 検証が失敗した | `apothem update --harness qwen-code` を実行してから、再度検証する |
-| 想定外の設定内容 | `~/.config/apothem/profile.yaml` または `--profile PATH` を確認してから、`apothem update --harness qwen-code` を再実行する |
-
-## 設定ノブ
-
-| フラグ | デフォルト | 説明 |
-|------|---------|-------------|
-| `--dry-run` | `false` | ファイルを書き込まずにインストールをプレビューする。 |
-
-## 関連項目
-
-- [すべてのハーネス](/docs/harnesses) — サポート対象ツールの完全なカタログ
-- [インストールガイド](/docs/install) — このハーネスに Apothem をインストールする
-- [`apothem harnesses` リファレンス](/docs/cli-reference/harnesses) — CLI からアダプターを一覧表示して調べる
+どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

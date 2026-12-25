@@ -1,45 +1,49 @@
 ---
 title: "Защита веток"
-description: "Защита веток Apothem на main: действующее правило защиты, его обязательные проверки статуса и проверки, ожидающие добавления."
+description: "Защита ветки main в Apothem: действующие настройки, обязательные проверки статуса и проверки, которые ещё предстоит добавить."
 machineTranslated: true
-sourceHash: "ba617c87452fda60"
+sourceHash: "ca05f9ce8f0c39cf"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Ветка `main` Apothem защищена классическим правилом защиты веток GitHub. В репозитории нет наборов правил. Защита обеспечивает соблюдение дисциплины набора изменений, объявленной в `rules/production-ready-prs.md`, и питает проверки **Branch-Protection** и **Code-Review** OpenSSF Scorecard.
+`main` защищена классическим правилом защиты ветки GitHub; наборов правил (rulesets) в репозитории нет. Настройки ниже — действующие, прочитаны из GitHub API 2026-12-22. Настройка, которая запланирована, но не применена, указана только в разделе [Запланированные изменения сопровождающего](#запланированные-изменения-сопровождающего).
 
-Эта страница точно фиксирует действующие настройки в том виде, в каком они в последний раз были прочитаны из API GitHub 2026-10-07. Настройка, которую сопровождающий намерен применить, но ещё не применил, появляется только в разделе [Ожидающие изменения сопровождающего](#ожидающие-изменения-сопровождающего).
+Прочитать их самостоятельно можно так:
+
+```bash
+gh api repos/ahmed-g-gad/apothem/branches/main/protection
+gh api repos/ahmed-g-gad/apothem/rulesets
+```
 
 ## Настройки защиты
 
-| Настройка | Поле API | Действующее значение | Эффект |
+Каждую настройку GitHub объясняет в статье [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
+
+| Настройка | Поле API | Действующее значение | Что даёт |
 |---|---|---|---|
-| **Требовать pull request перед слиянием** | `required_pull_request_reviews` (присутствует) | ✅ | Изменения попадают в `main` через pull request. |
-| **Требуемые одобряющие рецензии** | `required_approving_review_count` | **0** | Pull request сливается без одобряющей рецензии. См. [Модель единственного сопровождающего](#модель-единственного-сопровождающего). |
-| **Отклонять устаревшие одобрения при новых коммитах** | `dismiss_stale_reviews` | ✅ | Одобрение, данное до нового push, больше не учитывается. |
-| **Требовать рецензии от Code Owners** | `require_code_owner_reviews` | ❌ | Включение этой настройки до присоединения второго сопровождающего приводит к взаимоблокировке pull request единственного сопровождающего. |
-| **Требовать одобрения самого последнего push, доступного для рецензии** | `require_last_push_approval` | ❌ | GitHub требует, чтобы это одобрение исходило не от автора push, а единственный сопровождающий не может его обеспечить. |
-| **Требовать прохождения проверок статуса** | `required_status_checks` | ✅ | 12 контекстов, перечисленных в разделе [Обязательные проверки статуса](#обязательные-проверки-статуса), должны пройти. |
-| **Требовать актуальности веток перед слиянием** | `required_status_checks.strict` | ❌ | Pull request может быть слит, когда его обязательные проверки прошли относительно более старого `main`. Затем рабочие процессы, запускаемые при push в `main`, тестируют результат слияния. |
-| **Требовать разрешения обсуждений перед слиянием** | `required_conversation_resolution` | ✅ | Открытые обсуждения рецензии блокируют слияние. |
-| **Требовать подписанных коммитов** | `required_signatures` | ❌ | Коммиты релизов попадают в `main` как squash-слияния, которые GitHub подписывает своим ключом; подпись сопровождающего стоит на теге релиза. Принудительное применение откладывается до тех пор, пока документация по подключению участников не опишет настройку подписи SSH или GPG. |
-| **Требовать линейной истории** | `required_linear_history` | ✅ | Сохраняет публичную историю `main` единой линией. |
-| **Заблокировать ветку** | `lock_branch` | ❌ | `main` принимает слияния. |
-| **Не разрешать обход вышеуказанных настроек** | `enforce_admins` | ❌ | Вышеуказанные настройки не распространяются на администратора репозитория. Администратор может сливать без обязательных проверок или отправлять push напрямую в `main`. |
-| **Разрешить force-push** | `allow_force_pushes` | ❌ | Force-push в `main` заблокирован для всех, включая администраторов. |
-| **Разрешить удаление** | `allow_deletions` | ❌ | Никто не может удалить `main`, включая администраторов. |
+| **Require a pull request before merging** | `required_pull_request_reviews` (есть) | ✅ | Изменения попадают в `main` через pull request. |
+| **Required approving reviews** | `required_approving_review_count` | **0** | Pull request сливается без одобрения. См. [Модель с одним сопровождающим](#модель-с-одним-сопровождающим). |
+| **Dismiss stale approvals on new commits** | `dismiss_stale_reviews` | ✅ | Одобрение, данное до нового push, больше не учитывается. |
+| **Require review from Code Owners** | `require_code_owner_reviews` | ❌ | При одном сопровождающем это блокировало бы каждый его pull request. |
+| **Require approval of the most recent reviewable push** | `require_last_push_approval` | ❌ | Одобрение должно исходить не от того, кто сделал push. |
+| **Require status checks to pass** | `required_status_checks` | ✅ | Должны пройти 12 [обязательных проверок статуса](#обязательные-проверки-статуса). |
+| **Require branches to be up to date before merging** | `required_status_checks.strict` | ❌ | Проверки могли пройти на более старой `main`. Workflow, запускаемые при push в `main`, тестируют результат слияния. |
+| **Require conversation resolution before merging** | `required_conversation_resolution` | ✅ | Открытые обсуждения ревью блокируют слияние. |
+| **Require signed commits** | `required_signatures` | ❌ | Squash-слияния подписывает GitHub; подпись сопровождающего стоит на теге релиза. Принуждение отложено, пока руководство для участников не описывает подпись SSH или GPG. |
+| **Require linear history** | `required_linear_history` | ✅ | `main` остаётся одной линией. |
+| **Lock branch** | `lock_branch` | ❌ | `main` принимает слияния. |
+| **Do not allow bypassing the above settings** | `enforce_admins` | ❌ | Администратор репозитория может слить без обязательных проверок или отправить в `main` напрямую. |
+| **Allow force pushes** | `allow_force_pushes` | ❌ | Запрещено всем, включая администраторов. |
+| **Allow deletions** | `allow_deletions` | ❌ | Запрещено всем, включая администраторов. |
 
-## Модель единственного сопровождающего
+## Модель с одним сопровождающим
 
-У репозитория один сопровождающий. GitHub указывает: «Авторы pull request не могут одобрять собственные pull request». Поэтому требуемое число одобрений больше 0 заблокировало бы каждый pull request сопровождающего. Действующее правило требует pull request с 0 одобрений и оставляет `enforce_admins` выключенным.
+У репозитория один сопровождающий, а GitHub не позволяет авторам [одобрять собственные pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). Любое обязательное одобрение блокировало бы каждый pull request сопровождающего, поэтому правило требует 0 и оставляет `enforce_admins` выключенным.
 
-Для любого, у кого нет прав администратора, слияние по-прежнему требует зелёных обязательных проверок статуса, разрешённых обсуждений рецензии и линейной истории. Force-push и удаление `main` остаются заблокированными для каждой учётной записи.
-
-Когда присоединится второй сопровождающий, более строгими настройками будут как минимум одно обязательное одобрение, одобрение последнего push, рецензия CODEOWNERS и включённый `enforce_admins`. [Церемония слияния для единственного сопровождающего](/docs/runbooks/solo-maintainer-merge) применяется только к защите, которая требует одобрения и применяет это требование к администраторам.
+Когда появится второй сопровождающий, настройки станут такими: минимум одно одобрение, одобрение последнего push, ревью CODEOWNERS и включённый `enforce_admins`. [Порядок слияния для единственного сопровождающего](/docs/runbooks/solo-maintainer-merge) нужен только для правила, которое требует одобрения и применяет это и к администраторам.
 
 ## Обязательные проверки статуса
 
-Каждый из этих 12 контекстов обязателен, а его источником является GitHub Actions (ID приложения `15368`):
+Обязательны все эти 12 контекстов с GitHub Actions (app ID `15368`) в качестве источника:
 
 ```text
 quality / ubuntu-latest / py3.10
@@ -56,77 +60,29 @@ coverage
 Require Signed-off-by
 ```
 
-| Контекст | Рабочий процесс и задание | Как он сообщает статус для каждого pull request |
+| Контекст | Workflow и задание | Почему его сообщает каждый pull request |
 |---|---|---|
-| `quality / <os> / py<ver>` (10) | `ci.yml`, задание `quality` для `ubuntu-latest`; задание `quality-windows` для `windows-latest` | `ci.yml` запускается, когда pull request затрагивает путь кода или конфигурации. `ci-docs-stub.yml` сообщает те же контексты для pull request, затрагивающего только документацию. |
-| `coverage` | `ci.yml`, задание `coverage` | Так же, как `quality`. |
-| `Require Signed-off-by` | `dco.yml`, задание `dco` | Его триггер pull request не имеет фильтра `paths`, поэтому он запускается на каждом pull request в `main`. |
+| `quality / <os> / py<ver>` (10) | `ci.yml`, задание `quality` для `ubuntu-latest` и задание `quality-windows` для `windows-latest` | `ci.yml` запускается, когда меняется путь с кодом или конфигурацией. `ci-docs-stub.yml` сообщает те же контексты для pull request, меняющего только документацию. |
+| `coverage` | `ci.yml`, задание `coverage` | Как у `quality`. |
+| `Require Signed-off-by` | `dco.yml`, задание `dco` | Нет фильтра `paths`. |
 
-В Windows задание `quality` запускает тесты для каждой версии Python в двух половинах, как ячейки `quality / windows-latest / py<ver> / shard 1 of 2` и `shard 2 of 2`. Эти ячейки не являются обязательными. Задание `quality-windows` сообщает обязательные контексты `quality / windows-latest / py<ver>`, и каждый из них проходит, только когда прошли все ячейки `quality`, поэтому сбой в любой ячейке делает красными все пять контекстов Windows.
+В Windows `quality` выполняет тесты каждой версии Python двумя половинами: `quality / windows-latest / py<ver> / shard 1 of 2` и `shard 2 of 2`. Сами половины не обязательны: `quality-windows` сообщает обязательные контексты и проходит, только когда прошла каждая ячейка `quality`, поэтому одна упавшая ячейка окрашивает в красный все шесть контекстов Windows.
 
-Ячейка предрелизной версии `quality / ubuntu-latest / py3.15` выполняется в `ci.yml` с `continue-on-error` и не является обязательной. Любой другой рабочий процесс, включая CodeQL, Scorecard и pip-audit, может сообщать статус, но его результат не контролирует слияние, если его контекст не добавлен в этот список.
+Больше ничто слияние не блокирует. Это относится и к CodeQL, Scorecard и pip-audit.
 
-## Ожидающие изменения сопровождающего
+## Запланированные изменения сопровождающего
 
-Сопровождающий намерен добавить эти 25 контекстов в список обязательных. Заголовок каждого рабочего процесса объявляет задание обязательной проверкой, а его триггер pull request не имеет фильтра `paths`, поэтому он запускается на каждом pull request в `main`. Пока контекст не добавлен, сбой в нём не блокирует слияние.
+Сопровождающий намерен сделать обязательными ещё 30 контекстов. Они уже сообщаются для каждого pull request в `main`: контексты `ci.yml` — тем же способом, что и его обязательные, остальные — потому что у их workflow нет фильтра `paths`. Пока контекст не добавлен, его сбой сам по себе не блокирует слияние. Упавшая ячейка Python 3.15 уже блокирует, потому что окрашивает в красный обязательные контексты Windows.
 
-`clean-install-gate.yml`, 7 контекстов:
+| Workflow | Контексты |
+|---|---|
+| `ci.yml` (2) | `quality / ubuntu-latest / py3.15` и `quality / windows-latest / py3.15` |
+| `clean-install-gate.yml` (7) | `installer-shell-compat / <os>` для `ubuntu-latest`, `macos-latest`, `windows-latest`; `clean-install-gate / <os>` и `wheel-smoke / <os>` для `ubuntu-latest`, `windows-latest` |
+| `harness-matrix.yml` (20) | `matrix (<adapter>)`, по одному на каждый адаптер в матрице задания |
+| `installer-lint.yml` (1) | `installer-lint` |
 
-```text
-installer-shell-compat / ubuntu-latest
-installer-shell-compat / macos-latest
-installer-shell-compat / windows-latest
-clean-install-gate / ubuntu-latest
-clean-install-gate / windows-latest
-wheel-smoke / ubuntu-latest
-wheel-smoke / windows-latest
-```
+Когда контексты `harness-matrix.yml` станут обязательными, изменение, регистрирующее адаптер, должно будет добавлять и его контекст в список обязательных. "Require branches to be up to date before merging" остаётся выключенной. Когда запланированное изменение применено, тем же изменением перенесите его в разделы о действующих настройках выше.
 
-`harness-matrix.yml`, 17 контекстов, по одному `matrix (<adapter>)` на каждый адаптер в матрице задания:
+## Периодичность аудита
 
-```text
-matrix (antigravity)
-matrix (claude-code)
-matrix (codebuddy)
-matrix (codex)
-matrix (cursor)
-matrix (gemini-cli)
-matrix (github-copilot)
-matrix (glm)
-matrix (hermes)
-matrix (kimi-code)
-matrix (kiro)
-matrix (open-claw)
-matrix (opencode)
-matrix (qwen-code)
-matrix (trae)
-matrix (windsurf)
-matrix (zed)
-```
-
-`installer-lint.yml`, 1 контекст:
-
-```text
-installer-lint
-```
-
-Как только контексты `harness-matrix.yml` станут обязательными, регистрация нового адаптера добавит контекст `matrix (<adapter>)`, и список обязательных получит его в том же изменении. «Требовать актуальности веток перед слиянием» остаётся выключенным. Когда ожидающее изменение применяется, перенесите его в разделы о действующих настройках выше в том же изменении.
-
-## Ритм аудита
-
-Этот файл пересматривается при каждом аудите безопасности и на каждой контрольной точке инженерии релизов. Расхождение между этим файлом и фактической конфигурацией защиты веток является находкой высокой степени серьёзности. Прочитайте действующую конфигурацию с помощью:
-
-```bash
-gh api repos/ahmed-g-gad/apothem/branches/main/protection
-gh api repos/ahmed-g-gad/apothem/rulesets
-```
-
-## Ссылки
-
-- [OpenSSF Scorecard — проверка Branch-Protection](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection)
-- [GitHub — О защищённых ветках](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-- [GitHub — Управление правилом защиты веток](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
-- [GitHub — Одобрение pull request с обязательными рецензиями](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)
-- [Apothem CODEOWNERS](https://github.com/ahmed-g-gad/apothem/blob/main/.github/CODEOWNERS) — владение рецензированием с областью по путям
-- [Рабочие процессы CI Apothem](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md) — рабочие процессы, из которых поступает каждый обязательный контекст
-- `rules/production-ready-prs.md` §1 — дисциплина одного набора изменений, которую обеспечивает эта защита
+Сравнивайте эту страницу с действующим правилом при каждом аудите безопасности и перед каждым релизом. Расхождение — это замечание высокой серьёзности.

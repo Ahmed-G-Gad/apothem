@@ -1,78 +1,66 @@
 ---
 title: "セキュリティ"
-description: "Apothem のセキュリティ姿勢 — OpenSSF Scorecard 目標、脆弱性報告、堅牢化の表面。"
+description: "脆弱性の報告方法、Apothem のリリースの検証方法、Apothem があなたのマシンに書き込むものと書き込まないものを説明します。"
 machineTranslated: true
-sourceHash: "2f2dd415ec82a4f5"
+sourceHash: "32904c21434d3521"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem のセキュリティ姿勢は、サプライチェーンの堅牢化、脆弱性対応、ブランチ保護、リリース署名、継続的なセキュリティ分析という 5 つの柱の上に築かれています。このセクションでは、各表面を文書化します。
+**脆弱性の報告**は、リポジトリの Security タブの [Private Vulnerability Reporting](https://github.com/ahmed-g-gad/apothem/security) で行ってください。公開の Issue には決して書かないでください。[`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) に、メールアドレス、対応時間、サポート対象のバージョン、メンテナーの署名鍵があります。
+
+| ページ | 内容 |
+|---|---|
+| [ブランチ保護](/docs/security/branch-protection-ruleset) | `main` の実際のルールと必須のチェック |
+| [OpenSSF Scorecard の状況](/docs/security/openssf-scorecard-target) | 各チェックを支える根拠。[現在のスコア](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem) |
+| [OpenSSF Best Practices バッジ](/docs/security/openssf-best-practices) | 合格基準の各項目への回答と証拠 |
+| [バイナリ成果物の点検](/docs/security/binary-artifacts-sweep) | ソースにバイナリがないことの確認方法 |
+| [Webhook の監査](/docs/security/webhooks-audit) | Apothem に Webhook はない。追加する場合のルール |
 
 ## 脅威モデル
 
-Apothem は設定のマテリアライザーです。
-共有プロファイルを読み取り、各ハーネスが読み取るディレクトリに、ハーネスネイティブの設定ファイルを書き込みます。
-この単一の機能が、何を信頼し、何を信頼しないかの範囲を定めます。
+Apothem は 1 つの共有プロファイルを読み、各ツールが参照する場所に設定ファイルを書き込みます。
 
-- **Apothem が信頼するもの。** あなたが作成する共有プロファイルと、インストーラーが配置する同梱のソースツリーです。プロファイルはあなたが宣言した意図であり、エンジンはスキーマ検証の後、それを権威ある入力として扱います。
-- **Apothem が信頼しないもの。** プロファイルの内容は、検証を経て初めてファイルシステムに到達します。スキーマの失敗、未知のハーネス ID、安全でないプロジェクトパス、欠落したマニフェストソース、ターゲットのトラバーサル、シンボリックリンクの横断はいずれも、あらゆる書き込みの前に停止し、`files_written: []` を伴う構造化された診断を返します。例外は、ドットファイルマネージャーが `~/.config` に、または共有のスキル、ルール、テンプレートのフォルダーやその上位に作成するリンクで、ホームディレクトリ内のどこかを指している間はたどられます。Windows では、ジャンクションもリンクとみなされます。
-- **マテリアライズされた出力が決して含まないもの。** シークレットは含まれません。プロファイルの診断は、プレーンな出力、JSON、ログ、ドキュメントのスニペット、テストに到達する前に、シークレットらしいキーとトークン形式の値を伏せ字にします。公開されている例では、架空のプレースホルダーのアイデンティティとドメインを使用します。マテリアライズされた設定はコミットして共有されることを意図しており、認証情報を含みません。
-- **普遍的な拒否の下限。** Apothem がマテリアライズする Claude Code の `settings.json` は、ハーネスごとの許可リストにかかわらず、交渉の余地のない拒否の下限を備えています。他のハーネスでは、同じ下限はマテリアライズされたルール内のポリシーテキストであり、設定レベルの拒否リストではありません。その対象は、シークレットのパス（`.env*`、`~/.ssh/**`、認証情報ストア）、破壊的なシェル操作（`rm -rf`、`sudo`、保護されたブランチへの強制プッシュ）、そして信頼できない入力の実行です。いかなる許可リストも、この下限を暗黙のうちに広げることはありません。
-- **影響範囲。** 書き込みは、ハーネスのディレクトリと Apothem 所有のサポートサブツリーに限定されます。既存の管理対象ターゲットは、置き換えの前にバックアップされ、共有のディスカバリーディレクトリは子要素ごとにマージされるため、無関係なオペレーター作成のファイルはそのまま残ります。
+- **信頼するもの**は、あなたが書いたプロファイルと、インストーラーが配置したソースツリーです。
+- **書き込む前に検証します。** スキーマエラー、未知のハーネス、安全でないプロジェクトのパス、ソースファイルの欠落、対象フォルダーの外に出るパス、[たどらないリンク](#apothem-がたどるリンク)があると、何も書き込まずにコマンドを停止します。`--dry-run` は同じ確認を行い、何も書き込みません。
+- **独自のシークレットは追加しません。** MCP サーバーの `env` や `headers` に入れたトークンは、そのままツールの設定にコピーされ、[注記](/docs/cli-reference/install#other-notes)が出ます。代わりに `${GITHUB_TOKEN}` のような参照を書いてください。プロファイルのエラーは、通常の出力、JSON、ログで、シークレットらしいキーとトークンの形をした値を隠します。
+- **あなたのファイルを守ります。** 書き込みはツールのフォルダーと Apothem 独自のサポートフォルダーの中にとどまります。Apothem が管理するファイルは置き換える前にバックアップし、共有フォルダーは項目ごとにマージします。
+- **Claude Code では、特に危険な操作を既定で拒否します。** Apothem が書き込む `settings.json` は、許可リストの内容に関係なく、`.env` ファイルと `~/.ssh/` の読み取り、`/` やホームフォルダーに対する `rm -rf`、`sudo`、強制プッシュ、`eval`、`exec`、PowerShell の `Invoke-Expression` を拒否します。deny ルールは[すべてを捕らえるわけではありません](/docs/harnesses/claude-code#permission-rule-limits)。ほかのツールでは、同じ最低限の防御はルール内の文章であり、ブロックする設定ではありません。
 
-## ランタイムの安全姿勢
+### Apothem がたどるリンク
 
-ハーネスのライフサイクルコマンドとプロファイル書き込みコマンドは、書き込みの前に検証を行います。
-プロファイルのスキーマの失敗、未知のハーネス ID、安全でないプロジェクトパス、欠落したマニフェストソース、ターゲットのトラバーサル、シンボリックリンクの横断は、ファイルシステムへの書き込みの前に停止し、`files_written: []` を伴う構造化された診断を返します。Windows のジャンクションはシンボリックリンクとみなされます。例外は、`~/.config` にあるリンク、または共有のスキル、ルール、テンプレートのフォルダーやその上位にあるリンクのうちホームディレクトリ内にとどまるもの、そしてそれ自体がリンクであるホームフォルダーです。リンクによって、ホームディレクトリ内にあるツールのフォルダーやプロファイルへの書き込みがホームディレクトリの外に向かうことは決してありません。ただし、ホームディレクトリの外のフォルダーをあなた自身が指定した場合は別です。指定は、ホームディレクトリの外のパスとして綴った `XDG_CONFIG_HOME` または `CODEX_HOME` を通じて、またはプロファイルについては同じように綴った `--profile PATH` を通じて行います。そのように綴られたパスは、そのリンクがどこを指していてもたどられます。プロジェクトフォルダーには、下記の独自のルールがあります。
-このリンクのルールは、install、update、uninstall、`apothem rollback`、そして既存のプロファイルに対する `profile set` と `profile init --force` を含む `apothem profile` コマンドに適用され、`install --clean` が書き戻すプロファイルにも適用されます。`install --clean` は、`~/.config` がホームディレクトリの外を指すリンクである場合、何かをバックアップしたり削除したりする前に停止し、それ自体がリンクであるターゲットは、その中に入らずにリンクとして削除します。そのため Windows では、ツールのフォルダーやその内部にあるジャンクションは、ホームディレクトリ内のどこかを指している場合でもインストールを停止させます。フォルダーそのものに置き換えてください。
+Windows のジャンクションもリンクとして扱います。以下のルールは、インストール、更新、アンインストール、`apothem rollback`、プロファイルへのすべての書き込みに適用されます。
 
-`--project` で指定したフォルダーは、それがどこを指していてもたどられ、その上位にあるリンクも同様です。これは、そのフォルダー自体が（`~/.config` も含めて）リンクである場合や、リンクがホームディレクトリの外を指している場合にも当てはまります。そのフォルダーを指定したのはあなただからです。プロジェクトフォルダー内の、インストールがそこに書き込むパス上にあるリンクは、インストールを停止させます。これは、リンクがプロジェクトフォルダー内に戻る場合や、`--project` がホームディレクトリを指定している場合にも当てはまります。`~/.config/apothem` のようにホームディレクトリにも書き込むツールは、それらのパスを上記のホームのルールで確認します。そのため、ホームディレクトリの外を指す `~/.config` のリンクは、`--project` が `~/.config` を指定している場合でも、そのツールのインストールを停止させます。
-
-`XDG_CONFIG_HOME` と `CODEX_HOME` は、シェルプロファイルからだけでなく、プロジェクトの `.envrc` や読み込んだスクリプトから設定されることもあります。いずれかがホームディレクトリの外のフォルダーを指定している場合、Apothem はそこにあるファイルを変更します。それが指定されたフォルダーだからです。
-
-Apothem 自身のフォルダーである `~/.apothem` は、このようには確認されません。そこにはバックアップ、インストール台帳、それらのロックファイルが保存されます。それがリンクである場合、そこに書き込むすべてのコマンドはリンクがどこを指していてもそれをたどり、`apothem backups
-prune` と自動のバックアップ保持は、そのリンクの先にある古いバックアップセットを削除します。
-
-インストール操作と更新操作は、既存の管理対象ターゲットを置き換えの前にバックアップすることで保全します。
-共有のディスカバリーディレクトリは子要素ごとにマージされるため、無関係なオペレーター作成のファイルはそのまま残ります。
-`--dry-run` は同じ検証を実行し、ディレクトリやファイルを作成せずに、計画された結果を報告します。
-
-プロファイルの診断は、プレーンな出力、JSON 出力、ログ、ドキュメントのスニペット、テストに到達する前に、シークレットらしきキーとトークン形式の値を伏せ字にします。
-公開されている例には、架空のプレースホルダーのアイデンティティとドメインを使用します。
-
-## クイックリンク
-
-- [**OpenSSF Scorecard の姿勢**](/docs/security/openssf-scorecard-target) — チェックごとの証拠と、既知のプラットフォームの制約
-- [**OpenSSF Best Practices バッジ**](/docs/security/openssf-best-practices) — 合格基準への回答、その証拠、残っている不足点
-- [**Webhook 監査**](/docs/security/webhooks-audit) — webhook シークレットの衛生管理に関する証拠
-- [**ブランチ保護**](/docs/security/branch-protection-ruleset) — プルリクエストの必須化、必須のステータスチェック、強制プッシュと削除のブロック
-- [**バイナリ成果物のスイープ**](/docs/security/binary-artifacts-sweep) — ソースツリーにバイナリファイルがないことの証拠
-- [セキュリティポリシー](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) — 脆弱性の報告とサポート対象バージョン
-- [OpenSSF Scorecard バッジ](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem) — 現在のスコア
-
-## 脆弱性の報告
-
-リポジトリの Security タブにある[プライベート脆弱性報告](https://github.com/ahmed-g-gad/apothem/security)を使用してください。ポリシーの全文、サポート対象バージョンマトリクス、対応タイムラインは [`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) にあります。
-
-## サプライチェーンのリリース証跡
-
-各 GitHub Release には、以下の証跡が付属します。どのファイルを対象とするかは項目ごとに異なります。
-
-- **Sigstore 署名**（[`sigstore/cosign-installer`](https://github.com/sigstore/cosign-installer) による）
-  配布されるすべてのファイルが対象です：sdist、wheel、VS Code パッケージ `apothem.vsix`、SBOM `sbom.cdx.json`、3 つのプラットフォームアーカイブ、`SHA256SUMS`。それぞれが独自の `<file>.cosign.bundle` を持ちます。来歴ファイル `provenance.intoto.jsonl` には cosign バンドルがありません。SLSA ジェネレーターが独自の DSSE エンベロープの中でそれに署名します。
-- **SLSA-3 ビルド来歴**（[`slsa-framework/slsa-github-generator`](https://github.com/slsa-framework/slsa-github-generator) による）
-  `provenance.intoto.jsonl` に、sdist、wheel、`apothem.vsix`、`sbom.cdx.json` の 4 つのファイルについて記録されます。リリースワークフローは、同じファイルについて GitHub 独自のビルド来歴記録を保持するようにも依頼します。これはこのファイルとは別の記録です。その手順はリリースの条件ではないため、リリースにそれが欠けていることもあります。プラットフォームアーカイブと `SHA256SUMS` には SLSA 来歴がありません。それらの cosign 署名と署名付きリリースタグがそれらを保護します。
-- **CycloneDX SBOM**: 出荷される wheel と sdist の SBOM で、`scripts/release/generate_sbom.py` によって書き出されます。apothem パッケージ、`apothem/_vendor` 配下にベンダリングされたすべてのパッケージとそのライセンス、宣言されたランタイム要件、各ディストリビューションの SHA-256 を含みます。SBOM はディストリビューションと同様に署名され、ビルド来歴の対象に含まれます
-- **npm 来歴ステートメント**（`@ahmed-g-gad/apothem` における Trusted Publishing OIDC による）
-- **GPG 署名付き git タグ**（EDDSA 鍵 `70396FED9C634163`）
+- **`~/.config` と、共有のスキル、ルール、テンプレートのフォルダーおよびその上位では、** リンクの先がホームフォルダーの中にある限り、たどります。外を指すリンクはコマンドを停止します。ホームフォルダー自体がリンクでも問題ありません。
+- **`~/.claude` などのツールのフォルダーまたはその中の、そのほかのリンクは、** それを通して書き込むインストールや更新を停止します。先がホームフォルダーの中にあっても同じです。実際のフォルダーやファイルに置き換えてください。
+- **ホームフォルダーの外に指定したフォルダーは、どこを指していてもたどります。** `XDG_CONFIG_HOME`、`CODEX_HOME`、`CLAUDE_CONFIG_DIR`、`HERMES_HOME`、`--profile PATH` に、ホームフォルダーの外のパスとして指定した場合です。Windows で `HERMES_HOME` が未設定の場合は、`LOCALAPPDATA` も同じ扱いです。そのツールの既定のフォルダーは、この変数が指すフォルダーの中にあるためです。プロジェクトの `.envrc` や、source で読み込むスクリプトはこれらの変数を設定できるため、自分で書いていないプロジェクトで Apothem を実行する前に確認してください。
+- **`--project` を指定した場合、** 指定したフォルダーとその上位のリンクは、どこを指していてもたどります。インストールが書き込むパス上にある、プロジェクト内のリンクは、インストールを停止します。リンクの先がプロジェクト内に戻る場合や、`--project` がホームフォルダーを指す場合も同じです。同じツールがホームフォルダーに置くファイルには、ホームフォルダーのルールが適用されます。
+- **`install --clean`** は、`~/.config` がホームフォルダーの外を指している場合、何かをバックアップまたは削除する前に停止します。対象そのものがリンクの場合は、中に入らず、リンクとして削除します。
+- **`~/.apothem` は確認しません。** ここにはバックアップとインストール記録があります。これをリンクにすると、Apothem はリンクの先に書き込み、`apothem backups prune` と自動クリーンアップは、そこにある古いバックアップを削除します。
 
 ## リリースを検証する
 
-リリースのすべてのアセットを空のディレクトリーにダウンロードし、リリース
-タグ、署名、ビルドの来歴を確認します。`vX.Y.Z` と `X.Y.Z` は、ダウンロード
-しようとしたリリースに置き換えてください。先に `SECURITY.md` に示すとおり
-メンテナーの署名鍵をインポートし、そのフィンガープリントが
-`5C8998F9F241720445D3F28B70396FED9C634163` であることを確認します。
+すべての GitHub Release には、[cosign の署名と SLSA レベル 3 のビルド provenance](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#release-signing)、CycloneDX の SBOM（`sbom.cdx.json`: パッケージ、同梱したすべてのパッケージとそのライセンス、実行時の要件、各配布物の SHA-256）が付きます。npm パッケージには独自の provenance ステートメントがあります。
+
+まず[メンテナーの鍵をインポート](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key)し、そのフィンガープリントが `5C8998F9F241720445D3F28B70396FED9C634163` であることを確認してください。
+
+### 1 つのコマンドで検証する
+
+クローンから実行し、リリースは空のフォルダーにダウンロードしておきます。
+
+```bash
+gh release download vX.Y.Z --repo ahmed-g-gad/apothem --dir <download-dir>
+bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>
+```
+
+このコマンドは、タグの署名、署名済みタグのコミットに対するすべての cosign バンドル、`SHA256SUMS`、wheel、sdist、`apothem.vsix`、SBOM の SLSA provenance を確認します。先に [cosign のバージョン](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#minimum-cosign-version)を確認してください。古いものは偽造されたバンドルを受け入れることがあります。Windows では、`verify-provenance.ps1` を `-Tag` と `-RequireAll` を付けて使います。
+
+**`chain OK (4 of 4 layers verified: ...)` の場合にのみ、リリースは検証済みです。** `partial check` で始まる行は、ツール（`git`、`cosign`、`slsa-verifier`）か `SHA256SUMS` がなかったことを意味し、何を飛ばしたかが示されます。`--require-all` を付けると、部分的な確認は終了コード 1、付けない場合は 0 で終了します。
+
+- 常に `--tag` を渡してください。省略すると、スクリプトは wheel のファイル名からタグを読みます。ファイル名は、そのファイルがどのリリースを名乗っているかを示すだけです。
+- タグの確認には `gpg` とネットワークが必要です。`git` がインストールされていると、どちらかがない場合は失敗します。オフラインでは、そのタグを持つローカルのクローンを `--git-repo` に渡してください。
+
+### 手作業で検証する
+
+これは空のフォルダーで実行します。`vX.Y.Z` と `X.Y.Z` は、ダウンロードするつもりだったリリースに置き換え、`<commit>` は `git rev-parse` が表示するコミットに置き換えてください。
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
@@ -93,63 +81,28 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`git verify-tag --raw` は、最後のフィールドがメンテナー鍵のフィンガー
-プリントである `VALIDSIG` 行を出力します。ほかの鍵による署名は、キーリングが
-信頼している鍵のものであっても数えません。`git cat-file tag` は署名済みタグオブジェクトのヘッダーを出力します。そこには `type commit` と `tag vX.Y.Z` が表示されなければなりません。ほかのタグ名が表示された場合は、誰かが `vX.Y.Z` を古い署名済みタグオブジェクトに向け直したということなので、そこで中止してください。`<commit>` の代わりに
-`git rev-parse` が出力するコミットを入れます。`cosign` は `Verified OK` を、
-`slsa-verifier` は `PASSED: SLSA verification passed` を出力します。ほかの
-アセットについても、それぞれの `<asset>.cosign.bundle` で `cosign` コマンドを
-繰り返します（以前のリリースでは、プラットフォームアーカイブと `SHA256SUMS`
-のバンドル名は `<asset>.sig` です）。darwin と linux のアーカイブは同じバイト
-列に二つの名前を付けたものなので、`SHA256SUMS` には同じダイジェストが二回
-並びます。
+| コマンド | 確認できなければならない内容 |
+|---|---|
+| `git verify-tag --raw` | 最後のフィールドが上記のフィンガープリントである `VALIDSIG` の行。別の鍵の署名は、キーリングが信頼するものでも数えない。 |
+| `git cat-file tag` | `type commit` と `tag vX.Y.Z`。ほかのタグ名の場合、`vX.Y.Z` が古い署名済みタグに向けられているため、中止する。 |
+| `cosign verify-blob` | `Verified OK`。各ファイルを、その `<asset>.cosign.bundle`（1.1 までのリリースのアーカイブと `SHA256SUMS` は `<asset>.sig`）で繰り返し確認する。 |
+| `slsa-verifier` | `PASSED: SLSA verification passed` |
 
-cosign と SLSA の確認だけでは、メンテナーがこれらのファイルをリリースした
-ことは示せません。リリースワークフローはリポジトリーにプッシュされたどの
-タグのファイルにも署名するため、メンテナーが一度も署名していないタグでも、
-有効な cosign バンドルと SLSA の来歴が得られます。タグに対するメンテナーの
-署名と、各バンドルをその署名済みタグが指すコミットに結び付ける
-`--certificate-github-workflow-sha` が、この隙間を埋めます。
+**cosign と SLSA だけでなく、タグも確認してください。** リリースワークフローは、プッシュされたどのタグのファイルにも署名するため、メンテナーが一度も署名していないタグにも、有効なバンドルと provenance が付きます。タグへのメンテナーの署名と `--certificate-github-workflow-sha` が、この隙間を埋めます。
 
-クローンから
-`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
-を実行すると、四つの確認を一度に行います。タグに対するメンテナーの署名
-（タグだけを取得します。`--git-repo` を使うと代わりにローカルのクローンを
-参照します）、署名済みタグのコミットに結び付けた各 cosign バンドル、
-`SHA256SUMS` マニフェスト、そして wheel、sdist、`apothem.vsix`、署名済み SBOM
-の SLSA の来歴です。マニフェストは cosign がその署名を確認した後にだけ確認し、
-開くのはリリース自身のアーカイブ名だけで、マニフェストに書かれたパスは決して
-開きません。ツール（`git`、`cosign`、`slsa-verifier`）やファイル
-（`SHA256SUMS`）がない確認は飛ばし、最後の行で実行した確認と飛ばした確認を
-示します。ただし `git` が `PATH` にあるときのタグの確認は例外で、`gpg` がない場合やリモートに接続できない場合は飛ばさずに失敗します。オフラインで確認するには、そのタグを含むローカルのクローンを `--git-repo` に渡してください。`chain OK (4 of 4 layers verified: ...)` だけがリリースの検証済みを
-意味し、`partial check` で始まる行はそうではありません。`--require-all`
-（`verify-provenance.ps1` では `-RequireAll`）を付けると部分的な確認は終了
-コード 1 で終わり、実行には `--tag`（`-Tag`）が必要です。付けない場合、
-スクリプトは wheel のファイル名からタグを読みますが、それはファイルがどの
-リリースだと名乗っているかを示すだけです。`--require-all` を付けなければ、
-部分的な確認は終了コード 0 で終わります。
+**所有者は `Ahmed-G-Gad` と書いてください。** ID の確認は大文字と小文字を区別するため、小文字の所有者名は両方のツールで失敗します。
 
-検証に意味があるかどうかは、次の 2 つの点で決まります。
+**正確な ID を使ってください。** 任意のリリースタグを受け付けるには、パターンの両端をアンカーで固定します。アンカーがないと、別のリポジトリのワークフローのように、その文字列を含むだけの偽の subject にも一致します。
 
-- **オーナーの大文字と小文字。** アイデンティティのチェックは大文字と小文字を区別し、
-  証明書には GitHub が報告するとおりのオーナー `Ahmed-G-Gad` が記載されています。
-  小文字のオーナーでは、どちらのツールでも失敗します。
-- **正確なアイデンティティ。** 上記の完全なサブジェクトを指定した `--certificate-identity` を優先してください。
-  任意のリリースタグを受け入れるには、パターンを両端でアンカーします。
+```bash
+--certificate-identity-regexp '^https://github\.com/Ahmed-G-Gad/apothem/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
+```
 
-  ```bash
-  --certificate-identity-regexp '^https://github\.com/Ahmed-G-Gad/apothem/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
-  ```
-
-  `github.com/Ahmed-G-Gad/apothem` のようなアンカーのないパターンは、
-  そのテキストを含むだけの偽造されたサブジェクト、たとえばこのリポジトリにちなんだ名前のブランチ上にある、別のリポジトリのワークフローにも一致してしまいます。
-
-[リリースサイクルランブック](/docs/runbooks/release-cycle)は、同じコマンドをメンテナーのリリース後チェックとして記録しています。
+darwin と linux のアーカイブは、名前が 2 つある同じバイト列なので、`SHA256SUMS` には同じダイジェストが 2 回載ります。
 
 ### リリースを再ビルドして比較する
 
-wheel と sdist は再現可能です。リリースのツールチェーンでタグを再ビルドすると、公開されている SHA-256 ダイジェストが得られます。
-リリースと同じく、Linux 上の Python 3.12 を使用してください。
+wheel と sdist は再現可能です。リリースと同じく Linux の Python 3.12 でタグを再ビルドし、ダイジェストを公開されたファイルと比較します。
 
 ```bash
 git clone https://github.com/ahmed-g-gad/apothem && cd apothem
@@ -162,5 +115,4 @@ python scripts/release/normalize_sdist.py dist/*.tar.gz
 sha256sum dist/*
 ```
 
-ダイジェストを、公開されている wheel および sdist と比較します。
-ビルドは `pyproject.toml` が固定しているハッシュロックされた setuptools を使用し、`normalize_sdist.py` は sdist からビルド時刻、ファイルの所有者、チェックアウトのタイムスタンプを取り除きます。
+`normalize_sdist.py` は、sdist からビルド時刻、ファイルの所有者、チェックアウトのタイムスタンプを取り除きます。

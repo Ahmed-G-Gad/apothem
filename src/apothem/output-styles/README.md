@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Output Styles
 
 Output-style definitions — flat `.md` files, each defining a tone and output-shape the operator selects via `/output-style`. An output style governs *how* the agent presents work: prose density, formatting conventions, citation posture, and finding-shape — without weakening any behavioral mandate.
@@ -8,16 +6,17 @@ Output-style definitions — flat `.md` files, each defining a tone and output-s
 
 | Style | `name` | What it sets |
 |-------|--------|--------------|
-| [`default.md`](default.md) | Default | Ecosystem-default output style — the baseline tone every session inherits. Encodes unified output conventions, planning-content routing, and the file-authoring contract. |
-| [`default-architect.md`](default-architect.md) | Default Architect | Senior Software Architect tone — analytical, brutally honest, concrete-driver citations, seven-axes-of-breadth attestation. |
-| [`concise-engineer.md`](concise-engineer.md) | Concise Engineer | Engineering-focused short-form output — minimum prose, maximum signal, code-first. |
+| [`baseline.md`](baseline.md) | Baseline | The conventions the other styles build on: unified output conventions, planning-content routing, and the file-authoring contract. |
+| [`default-architect.md`](default-architect.md) | Default Architect | Software-architect tone — analytical, brutally honest, concrete-driver citations, seven-expertise-axes attestation. |
+| [`code-first.md`](code-first.md) | Code First | Engineering answers that lead with the code; prose only for what the code cannot say. |
+| [`direct-specialist.md`](direct-specialist.md) | Direct Specialist | Peer-level prose for specialists — direct answer first, literal statements, punctuation that follows the venue, no filler words. |
 | [`forensic-auditor.md`](forensic-auditor.md) | Forensic Auditor | Forensic-audit posture for review-class work — finding-by-finding, scorecard-shaped output, a falsifier per finding. |
 
 ## The baseline-plus-supplement relationship
 
-`default.md` is the **baseline** — every session inherits it unless the operator selects a different style. It defines the ecosystem floor: the output conventions, definitiveness posture, and authoring contract that always hold.
+`baseline.md` is the **baseline** — the style to select when none of the others fits the work. It defines the ecosystem floor: the output conventions, definitiveness posture, and authoring contract that always hold.
 
-The three sibling styles are **supplements**, not replacements. Each layers a posture on top of the `default.md` floor without weakening it — `default-architect` adds the architect's analytical register, `concise-engineer` tightens prose density, `forensic-auditor` reshapes output into the scorecard form review work needs. Selecting a sibling style supplements the baseline; the baseline's conventions still apply.
+The sibling styles are **supplements**, not replacements. Each layers a posture on top of the `baseline.md` floor without weakening it — `default-architect` adds the architect's analytical register, `code-first` puts the code before the prose, `direct-specialist` sets a literal peer-to-peer register whose punctuation follows the venue's guide, `forensic-auditor` reshapes output into the scorecard form review work needs. Selecting a sibling style supplements the baseline; the baseline's conventions still apply.
 
 ## Frontmatter contract
 
@@ -33,8 +32,8 @@ Every shipped style also sets `keep-coding-instructions: true`. A style changes 
 ## Conventions
 
 - One flat `.md` file per style; kebab-case filenames.
-- Every file carries the canonical single-line SPDX license header.
-- A style supplements the `default.md` floor; it never weakens a behavioral mandate. Disclosure-ledger markers and other mandate-required surfaces are preserved under every style.
+- A style never takes the name of a style a harness ships itself (`Default`, `Concise` and the others in `tests/unit/test_output_style_frontmatter.py`). A renamed style's old file name goes in `src/apothem/lib/retired-names.yaml`, so an update removes the old copy.
+- A style supplements the `baseline.md` floor; it never weakens a behavioral mandate. Disclosure-ledger markers and other mandate-required surfaces are preserved under every style.
 
 ## Operating in this folder
 

@@ -1,152 +1,69 @@
 ---
 title: "Runtime mandiri"
-description: "Cara mesin Apothem berjalan dari checkout mana pun — dependensi yang di-vendor, model invokasi PYTHONPATH=src, dan bootstrap pohon plugin."
+description: "Cara mesin Apothem berjalan dari checkout mana pun — dependensi yang disertakan, model pemanggilan PYTHONPATH=src, dan bootstrap pohon plugin."
 machineTranslated: true
-sourceHash: "dc1f19f84eb15409"
+sourceHash: "46860b35d872748c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Mesin Apothem adalah runtime mandiri: mesin berjalan tanpa registri, langsung
-dari checkout atau pohon sumber yang ditempatkan mana pun, karena dependensi
-pihak ketiganya ikut terbawa bersamanya. Dua bagian membuat hal itu berfungsi —
-pohon dependensi yang di-vendor dan model invokasi `python -m` yang tidak
-memerlukan skrip konsol yang terpasang.
+Mesinnya adalah paket Python `apothem`. Ia berjalan langsung dari pohon sumbernya:
+tidak ada yang dipasang ke Python kecuali dua paket, `click` dan `rich`, yang
+harus Anda miliki. [Strategi menyertakan dependensi](/docs/architecture/vendoring-strategy)
+membahas kedua paket itu dan paket yang dibawa Apothem.
 
-## Pohon dependensi yang di-vendor
-
-Tumpukan validasi dan serialisasi di-vendor sebagai sumber Python murni di
-bawah `src/apothem/_vendor/`, setiap paket berdampingan dengan berkas lisensi
-upstream-nya:
-
-- `yaml` (parser/emitter Python murni; ekstensi C libyaml yang opsional tidak
-  dibawa)
-- `jsonschema`, dengan rantai dependensinya `attrs` (dan alias `attr`-nya),
-  `referencing`, dan `jsonschema_specifications`
-- `rpds` — shim Python murni yang mengimplementasikan ulang permukaan
-  `HashTrieMap`, `HashTrieSet`, dan `List` yang digunakan `jsonschema` dan
-  `referencing`, ditopang oleh tipe bawaan, sehingga tumpukan berjalan dengan
-  nol ekstensi terkompilasi
-- `typing_extensions`
-
-Salinan yang di-vendor diutamakan di atas versi mana pun yang terpasang di
-sistem: bootstrap plugin, shim npm, pemasang, dan entry point
-`python -m apothem` itu sendiri masing-masing menempatkan direktori vendor di
-`sys.path` mendahului site-packages. Kebijakan seleksi — apa yang di-vendor, apa
-yang tidak, dan bagaimana paket yang di-vendor disegarkan — didokumentasikan
-dalam [strategi vendoring dependensi](/docs/architecture/vendoring-strategy).
-
-Dua dependensi tetap berada di luar pohon: **`click`** dan **`rich`**, pustaka
-yang berhadapan dengan terminal yang diimpor CLI. Keduanya harus dapat diimpor
-di bawah interpreter yang menjalankan mesin; pemasang memeriksa keduanya,
-menyebutkan mana pun yang hilang, dan menawarkan untuk memasangnya untuk Anda —
-dengan konfirmasi Anda, atau secara otomatis dengan `--yes` /
-`APOTHEM_AUTO_INSTALL_DEPS=1`. Di setiap kanal lainnya, entry point memeriksa
-keduanya dengan pustaka standar sebelum mengimpor CLI, dan dependensi yang
-hilang menghentikannya dengan galat yang menyebutkan perintah `pip` yang persis
-untuk interpreter yang sedang berjalan (amplop JSON dengan kode
-`runtime.dependency_missing` di bawah `--json`).
-
-## Model invokasi `python -m`
-
-Apothem dengan sengaja tidak mendeklarasikan skrip konsol di `pyproject.toml` —
-skrip konsol hanya ada ketika manajer paket menempatkannya di `PATH`, dan
-runtime mandiri tidak pernah mengasumsikan adanya manajer paket. Sebagai
-gantinya, mesin memiliki dua permukaan invokasi:
-
-| Permukaan | Invokasi | Konteks |
-| ------- | ---------- | ------- |
-| CLI mesin | `apothem <command>`; dari checkout, `PYTHONPATH=src python -m apothem <command>` | Shim `apothem` milik pemasang dan peluncur npm menjalankan paket dari pohon sumbernya dengan folder saat ini dijauhkan dari `sys.path`; bentuk `-m` ditujukan untuk checkout yang Anda percayai |
-| Runtime hook | `<resolved CPython> -E -s "<harness-root>/.apothem/support/hooks/dispatch.py" <event>` | Materialisasi Claude Code: salinan di bawah pohon `.apothem/support/` bersama milik akar harness, melalui jalur absolut |
-
-- Entry point mesin, `src/apothem/__main__.py`, menempatkan
-  `src/apothem/_vendor` di `sys.path`, memeriksa bahwa `click` dan `rich` dapat
-  diimpor, lalu memanggil `apothem.cli:main` — grup command Click.
-  `python -m apothem` menjalankannya secara langsung. Shim `apothem` dan peluncur
-  npm menjalankannya melalui `runpy` dari program `-c` yang terlebih dahulu
-  menghapus folder saat ini dari `sys.path`.
-- Entri hook dalam `settings.json` / `hooks.json` yang termaterialisasi
-  memanggil dispatcher (dan, untuk Claude Code, gerbang konformitas di
-  `<harness-root>/.apothem/support/conformity/gate.py`) melalui jalur skrip
-  absolut, dengan memulai Python menggunakan `-E -s` sehingga tidak ada variabel
-  `PYTHON*` dan tidak ada site-packages pengguna yang mencapai hook. Keduanya adalah skrip stdlib mandiri yang mem-bootstrap `sys.path`
-  miliknya sendiri, dan fixture skema milik gerbang ikut berada di sampingnya di
-  `<harness-root>/.apothem/support/schemas/`, sehingga hook berjalan **tanpa
-  paket `apothem` yang dapat diimpor di host**. Templat membawa token
-  `${HARNESS_ROOT}` yang dirender `apothem install` menjadi jalur akar harness
-  yang sebenarnya dalam bentuk garis miring maju.
-- Dari checkout sumber, bentuk modul
-  `python -m apothem.hooks.dispatch` dan
-  `python -m apothem.conformity.gate` menjalankan kode yang sama untuk
-  pengembangan.
-
-Di dalam checkout, direktori paket menjadi dapat diimpor dengan menambahkan
-direktori `src/` milik checkout di awal `PYTHONPATH`:
+Untuk memeriksa apakah sebuah checkout berjalan, dari akarnya:
 
 ```bash
-PYTHONPATH=src python -m apothem <command>    # from the checkout root
+PYTHONPATH=src python -m apothem --help
 ```
 
-`-m` membaca modul dari folder saat ini terlebih dahulu, jadi jalankan bentuk
-ini hanya dari akar checkout atau folder lain yang Anda percayai.
+`python -m` membaca modul dari folder saat ini lebih dulu, jadi jalankan bentuk ini hanya di
+folder yang Anda percayai.
 
-Pemasang tidak pernah mencetak perintah `-m`. Ketika perintah `apothem` tidak ada
-di `PATH` saat selesai, `install.sh` dan `install.ps1` mencetak jalur lengkap
-shim `apothem` yang mereka tempatkan. Ketika tidak ada shim yang dapat
-ditempatkan, keduanya mencetak perintah mandiri sebagai gantinya. `install.sh`
-mencetak
-`PYTHONSAFEPATH=1 PYTHONPATH='<vendor>:<src>' '<CPython>' -c '<program>'`,
-diikuti perintahnya. `install.ps1` mencetak blok PowerShell yang menetapkan
-`PYTHONSAFEPATH` dan `PYTHONPATH` (folder vendor dan `src/` digabungkan dengan
-`;`) untuk satu kali jalankan `& '<CPython>' -c "<program>"`, lalu mengembalikan
-keduanya. Program tersebut menghapus folder saat ini dari `sys.path` dan
-menjalankan paket `apothem`; `PYTHONSAFEPATH=1` mencegah Python 3.11 dan yang
-lebih baru menambahkan folder itu sejak awal.
+## Cara setiap bagian memulai Python
 
-## Bootstrap pohon plugin
+| Bagian | Cara berjalan |
+| ---- | ----------- |
+| Perintah `apothem` | Perintah `apothem` yang ditempatkan skrip pemasang, dan peluncur npm, menjalankan paket dari pohon sumbernya dan menjauhkan folder saat ini dari `sys.path`. |
+| Checkout | `PYTHONPATH=src python -m apothem <command>` |
+| Hook yang ditulis `apothem install` | `<python> -E -s <harness-root>/.apothem/support/hooks/dispatch.py <event>` |
+| Gerbang konformitas di Claude Code | `<python> -E -s <harness-root>/.apothem/support/conformity/gate.py` |
+| Hook di plugin Claude Code | `hooks/lib/bootstrap.sh` di dalam plugin menemukan Python dan menjalankan `dispatch.py` yang disertakan |
 
-Plugin Claude Code membundel mesin di bawah `<plugin_root>/lib/apothem`
-alih-alih bergantung pada `PYTHONPATH`. Modul bootstrap
-`apothem.lib.plugin_bootstrap` mengekspos `bootstrap_syspath`, yang secara
-idempoten menambahkan `<plugin_root>/lib` dan direktori vendor di awal
-`sys.path` sehingga `import apothem` dan setiap dependensi yang di-vendor
-di-resolve dari pohon plugin. Pohon yang cacat (tanpa `lib/`) memunculkan
-`PluginBootstrapError` alih-alih diam-diam mengimpor salinan sistem yang usang.
+- `src/apothem/__main__.py` adalah entry point-nya. Ia menaruh paket yang disertakan di urutan pertama
+  `sys.path`, memeriksa `click` dan `rich`, lalu memulai baris perintah.
+- `pyproject.toml` tidak mendeklarasikan skrip konsol, sehingga `pip install` tidak menambahkan perintah
+  `apothem`.
+- Dispatcher hook dan gerbang hanya menggunakan pustaka standar dan menemukan berkasnya
+  sendiri, sehingga berjalan tanpa paket `apothem` yang bisa diimpor. `-E -s` mengecualikan variabel
+  `PYTHON*` dan site-packages pengguna Anda. Di sebuah checkout,
+  `python -m apothem.hooks.dispatch` dan `python -m apothem.conformity.gate` menjalankan
+  kode yang sama.
+- Templat pengaturan hook memuat token `${HARNESS_ROOT}`, yang diganti `apothem install`
+  dengan path sebenarnya, ditulis dengan garis miring.
+- Ketika pemasang tidak dapat menaruh `apothem` di `PATH` Anda, ia mencetak perintah lengkap
+  untuk digunakan sebagai gantinya.
 
-## Apa yang ditempatkan pemasang di disk
+Plugin Claude Code membawa mesin di `<plugin_root>/lib/apothem`. Untuk kode Python
+yang mengimpornya dari sana, `bootstrap_syspath` di `apothem.lib.plugin_bootstrap` menaruh
+`lib/` dan paket yang disertakan di urutan pertama `sys.path`. Ia memunculkan `PluginBootstrapError` jika
+plugin tidak memiliki folder `lib/`, alih-alih memakai salinan Apothem lain di mesin.
 
-Pemasang skrip menempatkan klon git dari pohon sumber di `~/.apothem`
-(dapat ditimpa dengan `APOTHEM_HOME`) dan menjalankan mesin darinya — tidak ada
-paket Python yang dipasang ke `site-packages` di luar tawaran prasyarat
-opsional `click` / `rich`. Klon tersebut adalah repositori lengkap, termasuk
-suite pengujian dan situs dokumentasi yang tidak pernah diimpor runtime, karena
-dua alasan yang disengaja: mesin **mematerialisasikan kohornya** — aturan,
-skill, command, dan templat — langsung dari pohon ke setiap harness, sehingga
-pohon tersebut adalah sumber kebenaran yang hidup, bukan hanya sebuah runtime;
-dan direktori `.git` tetap di tempatnya sehingga `apothem update` melakukan
-checkout tag rilis di klon yang ada alih-alih mengunduh ulang.
+## Yang ditaruh pemasang di disk
 
-Tata letak jalankan-dari-sumber ini adalah pola yang sama dengan yang digunakan
-alat seperti `nvm`, `pyenv`, dan `oh-my-zsh` — beberapa megabita sumber
-ditambah riwayat, yang dapat dihapus dalam satu langkah dengan pencopot pasang
-(tidak ada keadaan sistem yang perlu dibatalkan). Jejak yang lebih ramping —
-checkout dangkal atau jarang (sparse) yang menghilangkan `tests/` dan `site/` —
-dimungkinkan, tetapi akan mengorbankan jalur pembaruan berbasis `git` yang
-di tempat dan terverifikasi tanda tangan; tata letak saat ini mengutamakan
-pembaruan yang sederhana dan dapat diverifikasi di atas penggunaan disk yang
-minimal.
+Skrip pemasang menaruh pohon sumber di `~/.apothem` (ubah dengan
+`APOTHEM_HOME`), sebagai klon git dari tag rilis, atau sebagai arsip rilis ketika instalasi
+[diperiksa dengan cosign](/docs/install#trust-model). Klon adalah repositori lengkap; arsip
+tidak menyertakan pengujian dan situs. `apothem install` menyalin aturan, skill,
+dan perintah dari pohon ini ke setiap harness, jadi pertahankan pohon tersebut.
 
-## Cara runtime menemukan Python
+## Cara Apothem menemukan Python
 
-Pemasang sekali-jalan dan shim npx memeriksa nama yang berbeda dan menerapkan
-aturan yang sama. Pemasang memeriksa `python3`, `python`, dan nama-nama berversi
-(`python3.14` hingga `python3.10`). Shim npx memeriksa `APOTHEM_PYTHON` bila
-variabel itu ditetapkan, lalu `python3`, `python`, dan `py -3`; shim itu tidak
-memiliki nama berversi. Keduanya menolak shim peluncur Microsoft Store dan
-menerima kandidat pertama yang melaporkan versi 3.10 atau yang lebih baru.
-Ketika dijalankan dari pohon sumber, pemasang menggunakan ulang pelokasi
-`hooks/lib/find-python` yang terbundel, yang menerapkan batas bawah yang sama.
+Ia mengambil Python 3.10 atau lebih baru yang pertama ditemukannya dan melewati stub Microsoft Store
+di Windows.
 
-## Langkah Berikutnya yang Direkomendasikan
+| Dimulai oleh | Yang dicoba, berurutan |
+| --- | --- |
+| Skrip pemasang | `python3`, `python`, lalu `python3.15` turun sampai `python3.10` |
+| Peluncur npm | `APOTHEM_PYTHON` jika diatur, lalu `python3`, `python`, `py -3` |
 
-**Jalankan `PYTHONPATH=src python -m apothem --help`** dari akar checkout
-Apothem untuk memastikan jalur CLI mandiri ter-resolve di host Anda.
+Jika dijalankan dari checkout, pemasang lebih dulu menggunakan skrip `find-python` milik hook.

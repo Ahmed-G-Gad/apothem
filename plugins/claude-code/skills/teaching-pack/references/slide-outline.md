@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Slide outline and hand-off
 
 Produced only when slides are requested. The outline is a Markdown file that any
@@ -30,7 +28,7 @@ Notes: <what to say, with locators>. Builds from: <G, M, W, E, or Q ids>.
 1. Title slide, naming the document exactly as seen.
 2. The question the document answers and why a learner would care.
 3. The learning goals.
-4. One to three slides per curriculum module, in curriculum order.
+4. One to three slides per curriculum module by default, in curriculum order.
 5. A slide for each walk-through, with the formula or algorithm and its steps, followed by a slide for its worked example.
 6. The assumptions and limits the source states.
 7. Quiz slides carrying questions only. The key goes in the notes of a final slide, never on the question slides.
@@ -42,8 +40,13 @@ are listed in the outline's footer rather than deleted silently.
 
 ## Rules for slide text
 
+The user's style constraints or template come first for wording and density. Where
+they are silent, the first two lines below are the defaults, because an audience
+reads a short, complete statement faster than a list of topics.
+
 - A slide title is a full sentence that states the point, not a topic label.
-- At most four points per slide and one line per point.
+- Points per slide stay within the `document.slide_max_points` setting (default 4),
+  one line per point.
 - Figures and tables are referred to by number and placed by the deck builder from
   the user's own copy; the outline never reproduces them.
 - Every point carries a marker, as in the pack.

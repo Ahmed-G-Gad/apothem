@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Apothem shell completion for PowerShell.
 # Append to your PowerShell profile ($PROFILE) to enable, then restart the shell:
 #   apothem completion powershell >> $PROFILE

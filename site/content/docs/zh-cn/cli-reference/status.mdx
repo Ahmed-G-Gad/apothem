@@ -2,13 +2,12 @@
 title: "status"
 description: "apothem status 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "89da63b01cee914c"
+sourceHash: "1e17fefdc5971c3e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-报告每个已注册工具的安装、验证和漂移状态。
+对每个已注册的工具，显示是否已安装、其文件是否有效，以及是否仍与你的配置档案一致。它不写入任何内容。
 
-## 概要
+## 语法概要
 
 ```
 apothem status [--profile PATH] [--project PATH]
@@ -16,49 +15,53 @@ apothem status [--profile PATH] [--project PATH]
                [--format plain|json] [--json] [--no-color]
 ```
 
-`status` 是一个只读的检查命令。它遍历每个已注册的工具适配器，并为每个工具报告三项事实：它是否已安装、其受管目标是否通过验证，以及已安装的配置是否已偏离共享配置档案。它不会向磁盘写入任何内容。
+它为每个工具打印一行：文件有效时为 `✓`，无效时为 `✗`，未安装任何内容或该工具需要 `--project`
+时为 `-`。当某个安装需要处理时，该行末尾是要运行的命令：
 
-对于每个工具，`status` 报告：
+```text
+✓ claude-code  installed, verified, matches the profile
+✓ codex  installed, verified, drifted from the profile; to apply the profile, run: apothem update --harness codex
+✗ qwen-code  installed, not verified, matches the profile; for the cause, run: apothem verify --harness qwen-code
+- kiro needs --project (project-scope harness)
+- opencode  not installed
+```
 
-| 列 | 含义 |
+使用 `--json` 时，每个工具有以下字段：
+
+| 字段 | 含义 |
 |---|---|
-| `installed` | 适配器的受管配置存在于其目标路径上。 |
-| `verified` | 适配器的受管目标存在且有效。 |
-| `drift` | 配置档案保真度判定（见下文）。 |
+| `installed` | 某个指令文件含有 Apothem 区块，或 Apothem 在 `.apothem/` 下安装到的某个文件夹中有任何文件（即使是你添加的）。工具厂商生成的文件不算。[卸载未完成](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)之后，会有更多文件计入。 |
+| `verified` | 由 Apothem 管理的文件存在且有效。 |
+| `drift` | 安装与你的配置档案相比的情况，与 `verified` 的结果无关。 |
 
-`drift` 的值为以下之一：
+| `drift` | 纯文本行 | 含义 |
+|---|---|---|
+| `in-sync` | `matches the profile` | 已安装文件中的配置档案文字与当前配置档案一致。Apothem 文件中其他任何地方的修改不计入：[`apothem diff`](/docs/cli-reference/diff) 会显示它。 |
+| `drift` | `drifted from the profile` | 已不一致：运行 `apothem update --harness <name>`。或者当前安装写入的某个文件有需要手动修复的标记行：[有 BEGIN 标记而没有 END 标记](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)、[两个区块](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)，或 [Apothem 无法与你的文字区分开的标记](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)。[`verify`](/docs/cli-reference/verify) 会指出是哪个文件。 |
+| `absent` | `not installed` | 未安装。 |
+| `needs-project` | `needs --project` | 项目级工具，而你没有传入 `--project PATH`。 |
+| `unknown` | `drift unknown` | 已安装，但默认配置档案无法加载。修复配置档案。 |
+| `error` | 错误信息，以及 `for the fix, run: apothem doctor` | 该工具的检查失败。 |
 
-| 值 | 含义 |
-|---|---|
-| `in-sync` | 已安装的配置逐字携带了新近投射的共享配置档案。 |
-| `drift` | 该工具已安装，但其投射的配置档案内容已不再与当前的共享配置档案一致，或者当前安装在其中维护受管区块的某个文件含有一个不开启任何完整区块的 BEGIN 标记、在 Apothem 标记之间含有两个或更多完整区块，或含有 Apothem 无法与你的文本区分开的标记对。仅由较早安装记录列出的文件（例如安装已不再使用的 OpenClaw 工作区中的规则文件）不计入此处；`apothem verify` 和 `apothem doctor` 会指出它。运行 `apothem update` 以应用当前配置档案；这类标记需手动修复（参见[故障排查](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)、[文件在 Apothem 标记之间有两个区块](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)和[Apothem 无法区分其区块与你的文本](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)）。 |
-| `absent` | 该工具未安装，因此没有可比较的内容。 |
-| `needs-project` | 一个项目范围的工具在未提供 `--project` 的情况下被报告，因此无法解析其目标。传入 `--project PATH` 以检查它。 |
-| `unknown` | 无法加载默认配置档案，因此已安装的工具没有可供比较的基线。修复配置档案即可恢复漂移判定。 |
-| `error` | 适配器在报告其状态时失败。该行还会携带 `outcome: "error"` 和一条 `message`，且命令以代码 2 退出。 |
-
-漂移会被报告，但绝不会被视为错误：即使一个或多个工具报告 `drift`，`status` 也以 0 退出。漂移是关于你的设置的一项事实，而不是该命令的失败。
-
-如果无法加载默认的共享配置档案，对于已安装的工具，漂移会降级为 `unknown`（已安装/已验证这两项事实仍会被报告），而不是中止整个扫查。而显式指定但无法加载的 `--profile` 属于用户错误，会改为以一个结构化错误中止。
-
-这种降级总会被报告：`status` 会打印一条指明该配置档案及修复方法的提示，`--json` 信封则会在 `warnings` 中携带一个对应的 `drift_baseline_unavailable` 条目。这在没有安装任何工具时最为重要——此时每一行都显示 `absent`，不存在任何 `unknown` 单元格，因此该提示是基线从未加载的唯一信号。
+漂移不改变退出码。当默认配置档案无法加载时，`status` 仍报告其余内容，并打印一条指出该配置档案和修复方法的警告。你传入的
+`--profile` 无法加载则是错误。
 
 ## 选项
 
-| 选项 | 描述 |
+| 选项 | 说明 |
 |---|---|
-| `--profile PATH` | 用于选择漂移基线的共享配置档案 YAML。未提供时，使用默认配置档案（`~/.config/apothem/profile.yaml`）。 |
-| `--project PATH` | 项目范围工具的项目根目录。未提供时，项目范围的工具报告 `needs-project`。 |
-| `--quiet`, `-q` | 抑制信息性输出；只输出错误。 |
-| `--verbose`, `-v` | 为与其他命令保持一致而接受；此命令不会输出任何额外内容。 |
+| `--profile PATH` | 用于比较的配置档案（默认：`~/.config/apothem/profile.yaml`）。 |
+| `--project PATH` | 项目文件夹，用于项目级工具。 |
+| `--quiet`, `-q` | 只打印错误。 |
+| `--verbose`, `-v` | 为保持一致而接受；不多打印任何内容。 |
 | `--format plain\|json` | 输出格式（默认：`plain`）。 |
 | `--json` | `--format json` 的简写。 |
-| `--no-color` | 在输出中禁用 ANSI 颜色代码。 |
+| `--no-color` | 禁用输出中的 ANSI 颜色代码。 |
 | `-h`, `--help` | 显示帮助并退出。 |
 
 ## JSON 输出
 
-`--json` 信封为每个已注册的工具携带一行结果。每一行都携带文档所述的键 `harness`、`installed`、`verified` 和 `drift`。扫查无异常时，`warnings` 为空；当无法加载默认配置档案时，它携带一个 `drift_baseline_unavailable` 条目，其中包含 `path`、`code`、`reason` 和 `fix`。
+每个已注册的工具对应一个 `results` 行：
 
 ```json
 {
@@ -76,7 +79,7 @@ apothem status [--profile PATH] [--project PATH]
       "drift": "in-sync"
     },
     {
-      "harness": "cursor",
+      "harness": "grok-build",
       "installed": false,
       "verified": false,
       "drift": "needs-project"
@@ -87,27 +90,26 @@ apothem status [--profile PATH] [--project PATH]
 }
 ```
 
-按适配器隔离故障：如果某个适配器在报告其状态时抛出异常，该工具的行会携带 `outcome: "error"` 和一条 `message`，其余工具仍会正常报告，而进程以代码 2 退出。
+- 某个工具的检查失败时，其行带有 `"outcome": "error"` 和一个 `message`，其他工具照常报告。
+- 当默认配置档案无法加载时，`warnings` 中有一条 `drift_baseline_unavailable` 条目，带有 `path`、`code`、`reason` 和 `fix`。
 
 ## 示例
 
 ```bash
 apothem status
-apothem status --project .
-apothem status --json
+apothem status --project . --json
 ```
 
 ## 退出码
 
 | 代码 | 含义 |
 |---|---|
-| 0 | 已报告状态（漂移会被报告，而不是错误） |
-| 1 | 预期内的校验错误（无效的 `--profile`，或者不存在的 `--project` 路径） |
-| 2 | 至少一个适配器未能报告其状态 |
-| 64 | 用法错误：未知的选项或命令，或者缺失或无效的选项值。在 `--json` 下，该错误是一个代码为 `cli.usage` 的 JSON 信封。 |
+| 0 | 已报告状态，无论有无漂移。 |
+| 1 | `--profile` 无效，或 `--project` 文件夹不存在。 |
+| 2 | 至少一个工具的检查失败。 |
+| 64 | 用法错误：未知的选项或命令，或者选项值缺失或无效。使用 `--json` 时，错误是一个代码为 `cli.usage` 的 JSON 信封。 |
 
 ## 另请参阅
 
-- [apothem verify](/docs/cli-reference/verify)——验证工具适配器的安装
-- [apothem diff](/docs/cli-reference/diff)——预览一个工具待应用的更改
-- [apothem harnesses](/docs/cli-reference/harnesses)——列出并检查已注册的工具
+- [apothem verify](/docs/cli-reference/verify)：检查单个工具，并给出每项失败的原因
+- [apothem diff](/docs/cli-reference/diff)：预览一次安装会改动什么

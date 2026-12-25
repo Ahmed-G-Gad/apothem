@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Per rules/agent-capability-discipline.md §1 / §3 / §7. Zed ratifies
 # MCP context servers via .zed/settings.json (and global settings)
 # `context_servers` (operator-owned; the adapter recognizes it but does
@@ -29,12 +27,12 @@ lsp_symbol_navigation: "tracked-gap-no-adapter-owned-LSP-surface"
 hook_learning_capture: "artifact-evolution-cycle"
 standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # web-fetch / browser-retrieval surface — the backing capability dimension for
-# rules/source-accessibility.md step 1 ("retrieve through the host's browser /
-# fetch capability"). Vendor-confirmed PARTIAL: the Zed Agent ships a built-in
+# rules/authoritative-referencing-access.md §2 step 1 ("a fetch or browser
+# capability"). Vendor-confirmed PARTIAL: the Zed Agent ships a built-in
 # `fetch` tool (URL to Markdown), while its built-in `search_web` tool needs Zed
 # Pro with the Zed provider. The evidence triple: vendor-doc-url
 # https://zed.dev/docs/ai/tools, snapshot-id living docs (no immutable source),
-# snapshot-date 2026-11-28. Its canonical home is STANDARD-CONVENTION-PIN.md
+# snapshot-date 2026-12-22. Its canonical home is STANDARD-CONVENTION-PIN.md
 # "Web-Fetch / Browser-Retrieval Surface", per
 # rules/agent-capability-discipline-matrix.md §1A.
 web_fetch: "partial"
@@ -61,3 +59,11 @@ conversion_losses:
     version: "native:metadata.version"
     updated: "native:metadata.updated"
     portability: "native:metadata.portability"
+# Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
+# up by the user), via-mcp (no native tool; an MCP server the user adds can
+# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# "Browser and Computer Use".
+computer_use:
+  browser: "via-mcp"
+  desktop: "via-mcp"

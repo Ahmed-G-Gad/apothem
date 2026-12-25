@@ -22,7 +22,7 @@
             "type": "command",
             "command": "\"${PYTHON_BIN}\" -E -s \"${HARNESS_ROOT}/hooks/dispatch.py\" PreToolUse pretooluse-bash pretooluse-bash-plan-guard pretooluse-eval-guard",
             "commandWindows": "\"${PYTHON_BIN}\" -E -s \"${HARNESS_ROOT}/hooks/dispatch.py\" PreToolUse pretooluse-bash pretooluse-bash-plan-guard pretooluse-eval-guard",
-            "timeout": 10,
+            "timeout": 30,
             "statusMessage": "Checking the shell command"
           }
         ]
@@ -32,38 +32,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${PYTHON_BIN}\" -E -s \"${HARNESS_ROOT}/hooks/dispatch.py\" PreToolUse pretooluse-write pretooluse-write-header-guard pretooluse-write-plan-guard pretooluse-dependency-guard pretooluse-eval-guard",
-            "commandWindows": "\"${PYTHON_BIN}\" -E -s \"${HARNESS_ROOT}/hooks/dispatch.py\" PreToolUse pretooluse-write pretooluse-write-header-guard pretooluse-write-plan-guard pretooluse-dependency-guard pretooluse-eval-guard",
-            "timeout": 10,
+            "command": "\"${PYTHON_BIN}\" -E -s \"${HARNESS_ROOT}/hooks/dispatch.py\" PreToolUse pretooluse-write pretooluse-write-plan-guard pretooluse-dependency-guard pretooluse-eval-guard",
+            "commandWindows": "\"${PYTHON_BIN}\" -E -s \"${HARNESS_ROOT}/hooks/dispatch.py\" PreToolUse pretooluse-write pretooluse-write-plan-guard pretooluse-dependency-guard pretooluse-eval-guard",
+            "timeout": 30,
             "statusMessage": "Checking the write target and content"
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "matcher": "manual|auto",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${PYTHON_BIN}\" -E -s \"${HARNESS_ROOT}/hooks/dispatch.py\" PreCompact precompact",
-            "commandWindows": "\"${PYTHON_BIN}\" -E -s \"${HARNESS_ROOT}/hooks/dispatch.py\" PreCompact precompact",
-            "timeout": 30,
-            "statusMessage": "Externalizing state before context compression"
-          }
-        ]
-      }
-    ],
-    "PostCompact": [
-      {
-        "matcher": "manual|auto",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${PYTHON_BIN}\" -E -s \"${HARNESS_ROOT}/hooks/dispatch.py\" PostCompact postcompact",
-            "commandWindows": "\"${PYTHON_BIN}\" -E -s \"${HARNESS_ROOT}/hooks/dispatch.py\" PostCompact postcompact",
-            "timeout": 30,
-            "statusMessage": "Restoring state from durable files after compaction"
           }
         ]
       }

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the auditor's _parse_structure config-format dispatch.
 
 The main auditor suite exercises the scan capabilities end to end; these target

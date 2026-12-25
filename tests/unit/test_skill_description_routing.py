@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Sibling skills that compete for one request name each other.
 
 A model picks a skill from its description alone. When two model-invocable
@@ -40,13 +38,13 @@ def _names(description: str) -> set[str]:
 
 #: (skill, sibling it must route to): every pair the routing review found
 #: claiming the same request without naming the other. A sibling the model
-#: cannot invoke (issue-lifecycle, release-readiness) is named in the body.
+#: cannot invoke (issue-lifecycle, release) is named in the body.
 _ROUTES: tuple[tuple[str, str], ...] = (
     ("issue-lifecycle", "dev-toolkit"),
     ("paper-toolkit", "research-review"),
     ("research-review", "paper-toolkit"),
-    ("research-proposal", "research-disseminate"),
-    ("research-disseminate", "research-proposal"),
+    ("research-proposal", "research-review"),
+    ("research-review", "research-proposal"),
     ("threat-model-audit", "security-audit"),
     ("security-audit", "threat-model-audit"),
     ("diagram-authoring", "research-theory"),
@@ -84,12 +82,26 @@ def test_no_description_routes_to_a_wildcard() -> None:
 def test_reviewer_rebuttals_name_the_kind_of_reviewer() -> None:
     # 'answer the reviewers' alone matches both; the trigger says which kind.
     assert "grant reviewers" in _description("research-proposal")
-    assert "journal reviewers" in _description("research-disseminate")
+    assert "journal reviewers" in _description("research-review")
 
 
-def test_apothem_only_perf_audit_turns_away_application_profiling() -> None:
-    assert "profiling an application" in _description("perf-audit")
+def test_the_performance_audit_stays_contributor_tooling() -> None:
+    # The performance audit measures this repository's own budgets; it is not
+    # a catalog entry, so a request to profile an application never routes to
+    # it, and its procedure lives beside the benchmark drivers.
+    names = {p.stem for p in (_PKG / "commands").glob("*.md")}
+    names |= {p.parent.name for p in (_PKG / "skills").glob("*/SKILL.md")}
+    assert not any("perf" in name for name in names)
+    readme = (_PKG / "benchmarks" / "README.md").read_text(encoding="utf-8")
+    assert "## Performance audit" in readme
+    assert "profiles its own code with its own profiler" in readme
 
 
-def test_code_review_turns_away_a_diff_or_pull_request_review() -> None:
-    assert "diff or pull request" in _description("code-review")
+def test_code_audit_turns_away_a_diff_or_pull_request_review() -> None:
+    assert "diff or pull request" in _description("code-audit")
+
+
+def test_code_audit_names_its_file_by_file_lens() -> None:
+    # The per-file craft review is a lens of code-audit; its description must
+    # say so, or a request to review files one by one finds no owner.
+    assert "--lens craft" in _description("code-audit")

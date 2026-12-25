@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``scripts/dev/regenerate-completions.{sh,ps1}`` reproduce the committed goldens.
 
 ``tests/unit/test_completion_goldens.py`` pins each golden to ``apothem

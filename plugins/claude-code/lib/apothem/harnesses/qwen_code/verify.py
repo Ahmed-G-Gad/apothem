@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify logic for the qwen-code harness adapter."""
 
 from __future__ import annotations

@@ -1,26 +1,43 @@
 ---
-title: "संदर्भ"
-description: "नियमों, कमांड, स्किल, प्रत्यायोजित वर्कर, हुक, MCP सर्वर, सेटिंग्स, और आउटपुट शैलियों के पथ एवं ऑन-डिस्क लेआउट के साथ कलाकृति-वर्गों की नेविगेट-योग्य रजिस्ट्री।"
+title: "रेफ़रेंस"
+description: "कमांड, विकल्प, प्रोफ़ाइल कुंजियाँ, साथ आने वाले आर्टिफ़ैक्ट, फ़ाइल फ़ॉर्मेट और योगदानकर्ताओं की कन्वेंशन यहाँ देखें।"
 machineTranslated: true
-sourceHash: "93f0ade262ddea71"
+sourceHash: "418bcb9400114dd5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-प्रति-कलाकृति-वर्ग संदर्भ। प्रत्येक पृष्ठ वर्ग के उद्देश्य, ऑन-डिस्क लेआउट, frontmatter अनुबंध, और प्रत्येक उदाहरण को सूचीबद्ध करने वाली रजिस्ट्री का वर्णन करता है।
+## Apothem का उपयोग करें
 
-नीचे रिपॉज़िटरी-सापेक्ष पथ दिखाए गए हैं; प्रत्येक अडैप्टर इन्हें अपनी मूल कॉन्फ़िगरेशन डायरेक्टरी में मूर्त रूप देता है (उदा. Claude Code अडैप्टर के लिए `~/.claude/` — प्रति-हार्नेस गंतव्यों के लिए [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) देखें)।
+| क्या देखना है | पेज |
+|---|---|
+| हर कमांड, विकल्प और एग्ज़िट कोड | [कमांड लाइन](/docs/reference/cli) |
+| हर प्रोफ़ाइल कुंजी, उसके मान और डिफ़ॉल्ट | [प्रोफ़ाइल फ़ील्ड](/docs/reference/profile-fields) |
+| हर हार्नेस को अपनी फ़ाइलें कहाँ मिलती हैं | [हार्नेस रजिस्ट्री](/docs/reference/harness-registry) |
+| कोई काम किस मॉडल पर चलता है | [मॉडल राउटिंग](/docs/reference/model-routing) |
+| Claude Code की `settings.json` में अनुमतियाँ और हुक | [सेटिंग्स](/docs/reference/settings), [सेटिंग्स रेफ़रेंस](/docs/reference/settings-reference) |
 
-| वर्ग | पृष्ठ | रिपॉज़िटरी-सापेक्ष स्रोत पथ |
-|-------|------|--------------|
-| `CLAUDE.md` | [CLAUDE.md](/docs/reference/claude-md) | `CLAUDE.md` |
+## क्या साथ आता है, वर्ग के हिसाब से
+
+पाथ रिपॉज़िटरी के सापेक्ष हैं। हर इंस्टॉल फ़ाइलों को हार्नेस के अपने फ़ॉर्मेट और
+फ़ोल्डर में बदलता है।
+
+| वर्ग | पेज | स्रोत |
+|---|---|---|
 | नियम | [नियम](/docs/reference/rules) | `src/apothem/rules/` |
 | कमांड | [कमांड](/docs/reference/commands) | `src/apothem/commands/` |
 | स्किल | [स्किल](/docs/reference/skills) | `src/apothem/skills/` |
-| प्रत्यायोजित वर्कर | [संदर्भ पृष्ठ](/docs/reference/agents) | canonical-paths ब्लॉक देखें |
+| सबएजेंट | [सबएजेंट](/docs/reference/agents) | `src/apothem/agents/` |
 | हुक | [हुक](/docs/reference/hooks) | `src/apothem/hooks/` |
-| MCP सर्वर | [MCP सर्वर](/docs/reference/mcp) | साझा प्रोफ़ाइल — `mcp_servers` |
-| सेटिंग्स | [सेटिंग्स](/docs/reference/settings) | `src/apothem/harnesses/claude_code/templates/settings.json` |
 | आउटपुट शैलियाँ | [आउटपुट शैलियाँ](/docs/reference/output-styles) | `src/apothem/output-styles/` |
-| हार्नेस रजिस्ट्री | [हार्नेस रजिस्ट्री](/docs/reference/harness-registry) | `src/apothem/lib/harness_registry.py` |
+| MCP सर्वर | [MCP सर्वर](/docs/reference/mcp) | आपकी प्रोफ़ाइल में `mcp_servers` |
 
-संपूर्ण विहित रजिस्ट्री आर्टिफ़ैक्ट समूह (`rules/`, `commands/`, `skills/`, `agents/`, `hooks/`) में रहती है। यह पृष्ठ उस रजिस्ट्री को एक नेविगेट-योग्य रूप में प्रतिबिंबित करता है।
+[आर्टिफ़ैक्ट रजिस्ट्रियाँ](/docs/reference/artifact-registries) हर वर्ग को गिनती हैं और
+बताती हैं कि कौन-सी प्रविष्टियाँ सिर्फ़ आप शुरू कर सकते हैं।
+
+## योगदान करें
+
+| विषय | पेज |
+|---|---|
+| Frontmatter | [ज़रूरी कुंजियाँ](/docs/reference/frontmatter-schema), [टेम्पलेट और संस्करण](/docs/reference/artifact-schema) |
+| शैली | [नाम](/docs/reference/naming-conventions), [Markdown](/docs/reference/markdown-conventions), [गद्य](/docs/reference/prose-conventions), [कमिट](/docs/reference/commit-conventions) |
+| रिपॉज़िटरी | [डायरेक्टरी ट्री](/docs/reference/directory-tree), [`CLAUDE.md`](/docs/reference/claude-md), [निर्देश फ़ाइलें](/docs/reference/ai-conventions), [लाइसेंसिंग](/docs/reference/licensing), [निर्भरता पिन](/docs/reference/dependency-pinning-manifest) |
+| प्लान | [प्लान अनुशासन](/docs/reference/plans-discipline) |

@@ -1,0 +1,92 @@
+---
+title: "Muse Code"
+description: "ما يهيّئه Apothem من أجل Muse Code: ملف تعليمات للمشروع ومهارات مشتركة، وأي ملفاتك يحجبه، وما قد يفشل."
+machineTranslated: true
+sourceHash: "c82bfd6514823ca3"
+---
+
+يحصل <bdi>Muse Code</bdi> من <bdi>Meta</bdi> (الأمر `muse`) على ملف تعليمات واحد للمشروع ومهارات
+Apothem. ومحوِّله متاح للعموم (GA).
+
+## التثبيت
+
+```bash
+apothem install --harness muse-code --project /path/to/project
+```
+
+ثم امنح مساحة العمل ثقتك في <bdi>Muse Code</bdi>. فهو لا يحمّل تعليمات المشروع إلا في مساحة عمل
+موثوقة.
+
+## ما يكتبه
+
+| المسار | ما هو |
+| --- | --- |
+| `<project>/.agents/AGENTS.md` | كتلة Apothem واحدة. يبقى نصّك حولها |
+| `~/.agents/skills/` | مهارات Apothem وأوامره، [في مجلدك الرئيسي](/docs/harnesses#skills-in-your-user-home)، مع القواعد والقوالب التي تستشهد بها. يحمّلها <bdi>Muse Code</bdi> في كل مشروع |
+
+ويترك هذه كما هي:
+
+- **ملفا `AGENTS.md` و`CLAUDE.md` الخاصان بالمشروع.** تشترك فيهما أدوات أخرى، ويكتب تثبيت
+  [<bdi>Kimi Code</bdi>](/docs/harnesses/kimi-code) كتلته الخاصة في `AGENTS.md`.
+- **ملفك `settings.json`،** بما فيه خوادم MCP.
+- **المساعِدون المفوَّضون** (`.agents/agents/`، `~/.config/muse/agents/`). لا تذكر وثائق <bdi>Muse Code</bdi>
+  أي أسماء أدوات لقائمة `tools` في المساعِد المفوَّض، فلا يمكن لمساعِدي Apothem المفوَّضين أن يحتفظوا
+  بقيود أدواتهم.
+- **الخطّافات** (`.muse/hooks.json`، أو `hooks` في الإعدادات). يوثّق <bdi>Muse Code</bdi> أين
+  توضع لكنه لا يوثّق صيغتها.
+
+**المتصفّح وسطح المكتب:** ليس في <bdi>Muse Code</bdi> أداة خاصة به للمتصفّح ولا لسطح المكتب؛ يأتي كلاهما من خادم MCP تضيفه أنت.
+
+## أي ملف تعليمات يقرؤه <bdi>Muse Code</bdi>
+
+يبحث <bdi>Muse Code</bdi> في كل مجلد من مساحة عملك صعودًا حتى أقرب مجلد `.git`. وفي
+كل مجلد يقرأ أول ملف موجود من هذه فقط، ولو كان فارغًا
+([تهيئة Muse Code](https://dev.meta.ai/docs/muse-code/configuration)):
+
+```text
+AGENTS.md
+CLAUDE.md
+.agents/AGENTS.md
+.claude/CLAUDE.md
+```
+
+يطبع التثبيت والتحديث تحذيرًا في كل حالة من هذه:
+
+- **في المشروع `AGENTS.md` أو `CLAUDE.md`** (ينشئ `muse init` الملف `AGENTS.md`).
+  يقرأ <bdi>Muse Code</bdi> ذلك الملف لا كتلة Apothem. لتغيير ذلك، انقل نصّه
+  إلى `.agents/AGENTS.md`، خارج الكتلة، واحذف الملف. عندها تفقد الأدوات الأخرى التي
+  تقرؤه ذلك النص.
+- **ذلك الملف `AGENTS.md` يحوي الكتلة التي كتبها تثبيت <bdi>Kimi Code</bdi>.** يقرأ <bdi>Muse Code</bdi> تلك
+  الكتلة بدلًا من كتلتك. القواعد هي نفسها. وهي تسمّي مجلد مهارات <bdi>Kimi Code</bdi>، لكن <bdi>Muse
+  Code</bdi> ما زال يجد المهارات في `~/.agents/skills/`.
+- **ليس في المشروع إلا `.claude/CLAUDE.md`، وفيه نصّك.** يحجبه الملف الجديد
+  `.agents/AGENTS.md`. انسخ ما تحتاج إليه إليه، خارج الكتلة.
+
+وأمران آخران ينبغي أن تعرفهما:
+
+- **يقرأ <bdi>Antigravity</bdi> أيضًا `.agents/AGENTS.md`،** فيحصل على الكتلة في هذا المشروع.
+  ويقول التثبيت ذلك.
+- **تثبيت Apothem الخاص بأداة <bdi>Claude Code</bdi> يصل إلى <bdi>Muse Code</bdi>.** يقرأ <bdi>Muse Code</bdi> قواعد المستخدم
+  من `~/.claude/CLAUDE.md`، أو من مجلد تهيئته إذا كنت تحتفظ بها
+  هناك، فيحمّل الكتلة التي في ذلك الملف أيضًا
+  ([من يقرؤه](/docs/reference/harness-registry#shared-roots)).
+
+## أسماء يستعملها <bdi>Muse Code</bdi> أصلًا
+
+لدى <bdi>Muse Code</bdi> مهارته `/plan` وأمره `/goal`. لا يُثبِّت التثبيت `goal`
+ولا `plan` ولا `research`، لأن أدوات تشترك في مجلد المهارات تستعملها
+([الأسماء في كل تثبيت](/docs/reference/harness-registry#command-names-on-each-install-path)).
+
+تسمّي وثائق <bdi>Muse Code</bdi> المهارة باسم مجلدها ولا تذكر أي مفاتيح في ترويسة `SKILL.md`.
+ولم يتأكّد Apothem من كيفية معاملته للمفاتيح التي تحملها مهاراته.
+
+## المشكلات وحلولها
+
+| ما تراه | ما تفعله |
+| --- | --- |
+| لا يتّبع <bdi>Muse Code</bdi> قواعد Apothem | ابحث عن `AGENTS.md` أو `CLAUDE.md` في المشروع. [يقرأ <bdi>Muse Code</bdi> ذلك أولًا](#أي-ملف-تعليمات-يقرؤه-muse-code) |
+| لا يقرأ <bdi>Muse Code</bdi> أي تعليمات للمشروع | امنح مساحة العمل ثقتك في <bdi>Muse Code</bdi> |
+
+ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،
+و[بوابة المطابقة](/docs/harnesses#conformity-gate)
+و[المشكلات الشائعة](/docs/harnesses#common-problems).

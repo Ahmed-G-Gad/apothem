@@ -1,117 +1,64 @@
 ---
-title: "عقد تحزيم الحزم"
-description: "العقد المستقرّ القابل للاستهلاك من الجهات اللاحقة لتحزيم الحزم وبيانات الإضافات — تعداد الحزم وحلّ أهدافها الأصلية لكل إطار عمل دون إعادة اشتقاق التعيين."
+title: "عقد تحزيم المجموعات"
+description: "كيف تقرأ بيان المجموعات في Apothem: المجموعات المسمّاة من المهارات والوكلاء والأوامر والقواعد والخطّافات، وأين يحفظها كل مساعد برمجي."
 machineTranslated: true
-sourceHash: "1a0de3a00364ce95"
+sourceHash: "0c4573ddb37e5d71"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-تُحدِّد هذه الوثيقة العقد المستقرّ القابل للاستهلاك من الجهات اللاحقة لتحزيم الحزم
-وبيانات الإضافات. يقرأ المستهلِك هذا العقد ليُعدِّد الحزم ويحلّ أهدافها الأصلية لكل
-إطار عمل **دون إعادة اشتقاق التعيين**.
+المجموعة هنا فئة مسمّاة من مهارات Apothem ووكلائه وأوامره وقواعده وخطّافاته. وبيان
+المجموعات موجَّه إلى أداة تريد أن تختار مجموعة وتضعها في مكانها. أما `apothem install`
+فلا يقرؤه: إنه يثبِّت كل شيء دائمًا في حزمة واحدة.
 
-## المُنتَجات
+| الملف | ما فيه |
+| --- | --- |
+| `src/apothem/schemas/cohort-manifest.yaml` | المجموعات وأعضاؤها |
+| `src/apothem/schemas/cohort.schema.json` | مخطط <bdi>JSON Schema</bdi> لذلك الملف |
+| `src/apothem/lib/propagation-manifest.yaml` | أين يحفظ كل مساعد برمجي كل نوع من الملفات |
+| `src/apothem/schemas/plugin.schema.json` | مخطط <bdi>JSON Schema</bdi> لبيان إضافة <bdi>Claude Code</bdi>، أي `plugin.json` |
 
-| المُنتَج | الدور |
-| -------- | ---- |
-| <bdi>`src/apothem/schemas/cohort.schema.json`</bdi> | مخطط <bdi>JSON</bdi> لوثيقة بيان حزم. |
-| <bdi>`src/apothem/schemas/cohort-manifest.yaml`</bdi> | مثيل بيان الحزم — الحزم الستّ كلها (<bdi>`core`</bdi>، <bdi>`developer`</bdi>، <bdi>`security`</bdi>، <bdi>`research`</bdi>، <bdi>`ai-engineering`</bdi>، <bdi>`full`</bdi>) مملوءة بمجموعات أعضائها؛ و<bdi>`full`</bdi> هي اتحاد الخمس الأخرى. |
-| <bdi>`src/apothem/schemas/plugin.schema.json`</bdi> | مخطط <bdi>JSON</bdi> لبيان إضافة خاص بكل رزمة (<bdi>`plugin.json`</bdi>). |
-| <bdi>`src/apothem/lib/propagation-manifest.yaml`</bdi> | **مصدر الحقيقة** للأهداف الأصلية لكل إطار عمل. |
+## البيان
 
-## شكل بيان الحزم
+- `version`: نسخة البيان بصيغة SemVer.
+- `cohorts[]`: لكل مجموعة `id` و`name` و`description` و`members`. والمعرّفات هي `core`
+  و`developer` و`security` و`research` و`ai-engineering` و`full`. وتضمّ `full` الخمس
+  الأخرى؛ لكنها لا تحوي كل ما يشحنه Apothem.
+- `per_harness_targets`: أين تبحث عن مجلدات المساعد البرمجي.
 
-بيان الحزم كائن من المستوى الأعلى بثلاثة مفاتيح:
+يسرد `members` الأسماء تحت `skills` و`agents` و`commands` و`rules` و`hooks`. وكل اسم
+ملف تحت `src/apothem/`: `skills/<name>/` و`agents/<name>.md` و`commands/<name>.md`
+و`rules/<name>.md`، وللخطّاف `hooks/<name>.py` أو `hooks/messages/<name>.md`.
 
-- <bdi>`version`</bdi> — سلسلة <bdi>SemVer</bdi> للبيان.
-- <bdi>`cohorts[]`</bdi> — مدخل واحد لكل حزمة. لكل مدخل <bdi>`id`</bdi> (من المجموعة
-  المغلقة <bdi>`core | developer | security | research | ai-engineering | full`</bdi>)،
-  و<bdi>`name`</bdi>، و<bdi>`description`</bdi>، و<bdi>`members`</bdi> (كائن يُجمِّع
-  مُعرِّفات الأعضاء حسب نوع الفهرس: <bdi>`skills`</bdi> / <bdi>`agents`</bdi> /
-  <bdi>`commands`</bdi> / <bdi>`rules`</bdi> / <bdi>`hooks`</bdi>).
-- <bdi>`per_harness_targets`</bdi> — عقد الحلّ (أدناه).
+## اعرف أين يذهب العضو
 
-كل مُعرِّف عضو اسم مستقرّ بصيغة <bdi>kebab-case</bdi> يقابل مُنتَجًا حقيقيًا تحت
-<bdi>`src/apothem/`</bdi> (<bdi>`skills/<name>/`</bdi>، أو <bdi>`agents/<name>.md`</bdi>،
-أو <bdi>`commands/<name>.md`</bdi>، أو <bdi>`rules/<name>.md`</bdi>، أو مدخل خطّافات —
-إمّا <bdi>`hooks/<name>.py`</bdi> قابل للتنفيذ، وإمّا سياق رسالة استشاري في
-<bdi>`hooks/messages/<name>.md`</bdi> يُسلَّم عبر المُوزِّع).
+1. حمِّل `cohort-manifest.yaml` وتحقّق منه مقابل `cohort.schema.json`.
+2. اقرأ الأسماء تحت `members.<type>` للمجموعة التي تريدها.
+3. في `lib/propagation-manifest.yaml`، خذ المُدخَلة تحت `harnesses.<harness>.install`
+   التي يكون `source` فيها `<type>/`. فيكون `target` هو المجلد. استعمل كل تطابق: لدى `grok_build`
+   تطابقان للوكلاء. ويجب أن يكون المساعد البرمجي مما يسرده `per_harness_targets.harnesses`.
 
-## تعداد الحزم
+في المهارات، يعطي `opencode` المسار `${HARNESS_ROOT}/skills/` ويعطي `gemini_cli`
+المسار `${PROJECT_ROOT}/.gemini/skills/`. ويملأ المحوِّل `${HARNESS_ROOT}` و`${PROJECT_ROOT}` وقت التثبيت.
 
-يُحمِّل المستهلِك <bdi>`cohort-manifest.yaml`</bdi>، ويتحقّق منه مقابل
-<bdi>`cohort.schema.json`</bdi>، ثم يمرّ على عناصر <bdi>`cohorts[]`</bdi>. ولكل حزمة
-يقرأ <bdi>`members.<type>`</bdi> للحصول على مُعرِّفات الأعضاء من كل نوع فهرس.
+غياب المُدخَلة يعني أن Apothem لا ينسخ مجلدًا كهذا إلى ذلك المساعد البرمجي؛ فلا تخمّن واحدًا. ليس لدى `claude_code`
+مُدخَلة للمهارات ولا للوكلاء ولا للأوامر، فهي تصل ضمن إضافة <bdi>Claude Code</bdi>، وليس لدى `glm`
+أي مُدخَلة إطلاقًا.
 
-## حلّ الأهداف الأصلية لكل إطار عمل (دون إعادة اشتقاق)
+## بيان الإضافة
 
-**لا** يُعيد بيان الحزم ذكر تعيين أُطُر العمل. بدلًا من ذلك، يشير
-<bdi>`per_harness_targets.source`</bdi> إلى <bdi>`lib/propagation-manifest.yaml`</bdi>،
-مصدر الحقيقة الوحيد. قاعدة الحلّ:
+يشترط `plugin.schema.json` وجود `name` و`version` و`description`. ويسرد `commands` و`agents`
+ملفات، ويسرد `skills` مجلدات، ويسمّي `hooks` ملف `hooks.json` واحدًا.
 
-> لعضو حزمة من نوع الفهرس <bdi>`T`</bdi> (واحد من <bdi>`skills`</bdi>،
-> <bdi>`agents`</bdi>، <bdi>`commands`</bdi>، <bdi>`rules`</bdi>، <bdi>`hooks`</bdi>)
-> ولإطار عمل هدف <bdi>`H`</bdi> (واحد من المُدرَجة في
-> <bdi>`per_harness_targets.harnesses`</bdi>)، يكون هدف الإضافة الأصلي هو حقل
-> <bdi>`target`</bdi> في المدخل الموجود في <bdi>`lib/propagation-manifest.yaml`</bdi>
-> تحت <bdi>`harnesses.H.install`</bdi> الذي يطابق <bdi>`source`</bdi> فيه القيمة
-> <bdi>`T/`</bdi>.
+يظهر الحقل الاختياري `displayName` بدلًا من `name`؛ وإضافة Apothem تضبطه.
 
-على سبيل المثال، تُحَلّ مهارة من حزمة <bdi>`core`</bdi> مُثبَّتة لـ
-<bdi>`claude_code`</bdi> عبر المدخل <bdi>`harnesses.claude_code.install`</bdi> ذي
-<bdi>`source: "skills/"`</bdi> إلى <bdi>`target: "${HARNESS_ROOT}/skills/"`</bdi>.
-وتُحَلّ المهارة نفسها لـ <bdi>`opencode`</bdi> إلى <bdi>`${HARNESS_ROOT}/skills/`</bdi>؛
-ولـ <bdi>`gemini_cli`</bdi> إلى <bdi>`${PROJECT_ROOT}/.gemini/skills/`</bdi>. لا يخترع
-المستهلِكون أهداف أُطُر العمل أبدًا — بل يبحثون عنها.
+الحقل الاختياري `icon` (مسار داخل الإضافة) والروابط `https://` في `documentationUrl`
+و`supportUrl` و`privacyPolicyUrl` و`termsOfServiceUrl` مخصَّصة لدليل الإضافات؛ ويتجاهلها <bdi>Claude
+Code</bdi> عند تحميل الإضافة. تضبط إضافة Apothem الحقول `icon` و`documentationUrl`
+و`supportUrl`. ولا يعرف متجر claude.ai الرابطين، فينزعهما ويعرض
+«1 with warnings». وهذا متوقَّع، وتُحمَّل الإضافة دون تغيير.
 
-يَحُلّ كل محوّل إطار عمل العنصرين النائبين <bdi>`${HARNESS_ROOT}`</bdi> /
-<bdi>`${PROJECT_ROOT}`</bdi> وقت التثبيت؛ ويتعامل مستهلِكو الحزم مع <bdi>`target`</bdi>
-المحلول حرفيًا كما هو.
+## لماذا حزمة واحدة
 
-## دور بيان الإضافة
-
-يصف <bdi>`plugin.schema.json`</bdi> ملف <bdi>`plugin.json`</bdi> — رزمة ذاتية الوصف من
-أعضاء الفهرس (<bdi>`skills`</bdi> / <bdi>`commands`</bdi> / <bdi>`agents`</bdi> /
-<bdi>`hooks`</bdi> / <bdi>`rules`</bdi>) ذات حقول مطلوبة: <bdi>`name`</bdi>، و<bdi>`version`</bdi>
-بصيغة <bdi>SemVer</bdi>، و<bdi>`description`</bdi>. وتغطّي البيانات الوصفية الاختيارية
-<bdi>`displayName`</bdi> (الاسم المعروض بدلًا من <bdi>`name`</bdi>) وحقول إدراج دليل
-الإضافات: <bdi>`documentationUrl`</bdi>، و<bdi>`supportUrl`</bdi>،
-و<bdi>`privacyPolicyUrl`</bdi>، و<bdi>`termsOfServiceUrl`</bdi>، وكلٌّ منها عنوان
-<bdi>`https://`</bdi>، إضافةً إلى مسار <bdi>`icon`</bdi> داخل الإضافة. وتضبط رزمة
-<bdi>Claude Code</bdi> المُولَّدة الحقول <bdi>`displayName`</bdi>
-و<bdi>`documentationUrl`</bdi> و<bdi>`supportUrl`</bdi>. ويقرأ دليل <bdi>Anthropic</bdi> حقول
-الإدراج، ويتجاهلها <bdi>Claude Code</bdi> وقت التحميل. وتُبلغ مزامنة سوق <bdi>claude.ai</bdi>
-عن الرابطين بوصفهما مفتاحين غير معروفين وتُجرِّدهما، فيعرض السوق هناك
-«<bdi>1 with warnings</bdi>». وهذا التحذير متوقَّع، وتُحمَّل الإضافة دون تغيير. بيان الإضافة هو الوحدة التي
-يُجسِّدها محوّل إطار العمل في سطح الإضافات الأصلي لديه؛ وتختار الحزم الأعضاء الذين
-تحملهم الإضافة، ويحلّ بيان الانتشار المكان الذي يستقرّ فيه هؤلاء الأعضاء لكل إطار
-عمل.
-
-## قرار التحزيم — رزمة جامعة واحدة، وحزم منطقية
-
-الحزم **طبقة اختيار منطقية** (هذا البيان)، وليست مجموعة من الرزم المنفصلة القابلة
-للتثبيت كلٌّ على حدة. يشحن <bdi>Apothem</bdi> **رزمة جامعة واحدة** تحمل الفهرس الكامل؛
-ويتيح بيان الحزم للمستهلِك انتقاء مجموعة جزئية متّسقة، ويحلّ بيان الانتشار المكان
-الذي يستقرّ فيه كل عضو مُنتقًى لكل إطار عمل.
-
-تقسيم الفهرس إلى رزم منفصلة لكل حزمة (مثل رزمة لكل عائلة من <bdi>`developer`</bdi> /
-<bdi>`security`</bdi> / <bdi>`research`</bdi>) **ممكن التحقيق دون تكرار على مستوى
-المستودع** عبر **نمط الروابط الرمزية للإضافة الفوقية** الموثَّق في سطح التوزيع
-الأساسي: يُدرِج فهرس سوق إضافات واحد عدّة إضافات حزم، ويحتوي دليل كل إضافة حزمة على
-**روابط رمزية** إلى الفهرس المشترك أحادي المصدر بدلًا من نُسَخ. وعند تثبيت حزمة، يتتبّع
-إطار العمل كل رابط رمزي داخل سوق الإضافات — ناسخًا محتوى الهدف إلى *ذاكرة التخزين
-المؤقت* الخاصة بتلك الحزمة — فتصبح الحزمة المُثبَّتة مكتفية ذاتيًا، بينما **يحتفظ
-المستودع بمصدر حقيقة واحد موصول بروابط رمزية** (الوصل بدلًا من التكرار، تمامًا كما
-يُفضِّل انضباط إزالة التكرار). أمّا القراءة السابقة التي رأت أن رزم الحزم «تُكرِّر
-الفهرس آليًا» فقد خلطت بين التكرار في *ذاكرة التخزين المؤقت وقت التثبيت* (النسخ
-المعتاد لكل إضافة الذي يُجريه إطار العمل) والتكرار في *المستودع*؛ ونمط الروابط الرمزية
-يتجنّب الثاني.
-
-يشحن <bdi>Apothem</bdi> حاليًا **رزمة جامعة واحدة** لأن ذلك أبسط سطح توزيع، لا لأن
-الحزم مستحيلة آليًا. واعتماد الصيغة الخاصة بكل حزمة **مفاضلة حقيقية بين تجربة المستخدم
-والصيانة**، لا انتهاك لإزالة التكرار: الميزة تجربة «ثبِّت هذه العائلة فقط» أدقّ؛
-والتكاليف هي صيانة <bdi>N</bdi> من أدلة الروابط الرمزية للحزم إضافةً إلى مداخلها في
-سوق الإضافات، وسطح أكبر للمطابقة / الاختبارات / اللقطات الذهبية، ونُسَخ ذاكرة التخزين
-المؤقت وقت التثبيت لكل حزمة. وتُحقِّق طبقة الحزم المنطقية أعلاه بالفعل نتيجة *الاختيار*
-«ثبِّت ما تحتاجه فقط» من الرزمة الواحدة؛ أمّا *التحزيم* لكل حزمة فهو الخطوة التالية
-متى ما أُريدت تجربة تثبيت أدقّ.
+الحزمة الواحدة أسهل تثبيتًا وصيانة. ويمكن أن تكون لكل مجموعة إضافة
+دون نسخ الملفات في المستودع: يحوي مجلد كل إضافة روابط رمزية إلى
+الملفات المشتركة، وينسخ <bdi>Claude Code</bdi> ما تشير إليه عند التثبيت. وثمن ذلك طائفة من
+الروابط، ومُدخَلة في المتجر، واختبارات لكل مجموعة.

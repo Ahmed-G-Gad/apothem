@@ -1,29 +1,104 @@
 ---
 title: "Claude Code"
-description: "Apothem harness adapter for Claude Code (GA)."
+description: "What Apothem sets up for Claude Code: the plugin with its skills and helpers, rules, hooks, permissions and status line, where each goes, and what can go wrong."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** Anthropic
-- **Install name:** `claude-code`
-- **Status:** GA
-- **Native config:** `~/.claude/`
+Anthropic's Claude Code gets the full Apothem set: skills, helpers and output
+styles as a plugin, plus rules, hooks, permissions and a block in your
+`CLAUDE.md`. Its adapter is generally available (GA).
 
-## Installation
+## Install
 
 ```bash
 apothem install --harness claude-code
 ```
 
-The `claude-code` adapter installs the shared Apothem corpus into Claude
-Code's native discovery tree. Markdown agents, rules, skills, output styles,
-and settings are installed in their native locations; command prompts are
-converted into skills so reusable workflows stay visible through the current
-Claude Code skill surface. The statusline renderer is copied to
-`~/.claude/.apothem/support/statuslines/` but not wired: Claude Code reads its
-status line only from the `statusLine` setting, which the adapter never writes.
-To turn it on, copy the `statusLine` value from
-`~/.claude/.apothem/support/statuslines/conformity.json` into `settings.json`:
+Then restart Claude Code. It picks up the plugin when it starts.
+
+### What each install path writes
+
+You can also install the published plugin from inside Claude Code
+([plugin install](/docs/install#1-claude-code-plugin)). It gives you less:
+
+| Part | Plugin manager install | `apothem install` |
+|------|------------------------|-------------------|
+| Skills and commands | `/apothem:<name>` | The same |
+| Helpers and output styles | `apothem:<name>` | The same |
+| Hooks | The plugin's own, run by its bundled copy of Apothem | In `settings.json`, run by the Python the install found |
+| Rules | In the plugin, read on request; none load at launch | In `~/.claude/rules/`, where Claude Code loads them |
+| `CLAUDE.md` block, permissions, support files | Not written | Written |
+
+**Use one of the two.** With both on, the install prints a warning, both plugin
+copies load, and an Apothem hook can run twice. To turn the published one off, run
+`claude plugin disable apothem@apothem` or use `/plugin`.
+
+## What it writes
+
+| Under `~/.claude/` | What it is |
+| --- | --- |
+| `settings.json` | Permissions, hooks and the plugin entries, [merged into yours](/docs/reference/settings) |
+| `CLAUDE.md` | One Apothem block: your profile, and where the support files are. Your text around it stays |
+| `rules/` | The rules |
+| `.apothem/support/` | The scripts and files that the hooks, rules and skills use |
+| `.apothem/plugins/claude-code/apothem/` | The plugin. Its local marketplace is named `apothem-local` |
+| `.apothem/contexts/`, `learning/`, `memory/` | Your data. [Plans](/docs/reference/plans-discipline) stay in each project, under `.apothem/plans/` |
+
+- **Co-author lines are turned off.** The install sets `attribution` so that Claude
+  Code adds no line about itself to commits and pull requests. A value you set
+  there, or in the older `includeCoAuthoredBy`, stays. The published plugin alone cannot
+  set it; to get the same, put
+  `"attribution": {"commit": "", "pr": "", "sessionUrl": false}` in your own `settings.json`.
+- **Hooks start Python with `-E -s`,** so `PYTHONPATH`, the other `PYTHON*` variables
+  and your user site-packages never load into one.
+- **Your own files stay,** `commands/` and `hooks/` included. Skills, helpers and
+  output styles an earlier release copied to `~/.claude/skills/`, `agents/` and
+  `output-styles/` are backed up and removed where the install record shows Apothem
+  wrote them. One you changed stays, with a warning.
+- **Other tools read this `CLAUDE.md`,** so they see the block too. The install
+  names them, and the
+  [registry](/docs/reference/harness-registry#shared-roots) says when each does.
+- **The profile's `workspace` settings move the plugin folder only,** not the three
+  data folders. With `workspace.scope: user-home` and a `CLAUDE_CONFIG_DIR` other
+  than `~/.claude`, the folder is `plugins/claude-code-<id>/apothem/`, so each
+  install keeps its own copy.
+
+### How the plugin is turned on
+
+With the `claude` command on your `PATH`, the install runs
+`claude plugin marketplace add` and `claude plugin install apothem@apothem-local`
+at user scope ([plugin commands](https://code.claude.com/docs/en/plugins/cli-reference)).
+Without it, or if one fails, the install writes the `extraKnownMarketplaces` and
+`enabledPlugins` entries to `settings.json`, and Claude Code turns the plugin on at
+its next start.
+
+### Another configuration folder
+
+Set `CLAUDE_CONFIG_DIR` and Apothem installs there instead of `~/.claude/`, as
+Claude Code does. Each install and update prints the folder it used. On this page
+`~/.claude/` means the folder in use.
+
+- **Set it in both places:** where you run Claude Code and where you run Apothem.
+  Apothem does not read it from the `env` block of your settings.
+- **Use a full path.** A leading `~` works. A relative path depends on the folder
+  you are in, so it gets a warning. An install or update stops if the path is your home
+  directory, a folder above it or a whole drive; `verify` and `uninstall` still work
+  there. A path inside your home directory that a link leads out of it stops install,
+  uninstall and rollback. To use a folder outside your home, give its own path.
+- **An install in the old folder stays,** and a note names it. To update or remove
+  it, run the command with the variable unset or set to that folder.
+- **Your text in `~/.claude/` can stop loading**
+  ([memory](https://code.claude.com/docs/en/memory)). To keep your `CLAUDE.md`, add
+  the line `@~/.claude/CLAUDE.md` to the new one, outside the Apothem block. If
+  `~/.claude/` has an Apothem install too, uninstall that first, or both blocks
+  load. Copy your own rules into the new `rules/`. Do not make that folder a link:
+  an install stops at a link on a path it writes.
+
+## Turn on the status line
+
+Claude Code takes its status line only from the `statusLine` setting, which Apothem
+never writes. Copy the value from
+`~/.claude/.apothem/support/statuslines/conformity.json` into `settings.json`. Your
+paths are already filled in:
 
 ```json
 "statusLine": {
@@ -32,182 +107,81 @@ To turn it on, copy the `statusLine` value from
 }
 ```
 
-The copied file already names your interpreter and home folder. Its command
-starts Python with `-E -s`, as the hooks do, and names the interpreter unquoted;
-when the interpreter path contains a space, the install writes its Windows 8.3
-short form there when the volume has one. The hook entries in `settings.json`
-keep the full path. No install or update changes `statusLine`, so if you copied
-an earlier snippet's command, which had no `-E -s`, add `-E -s` after the
-interpreter yourself. Earlier releases
-copied the renderer to `~/.claude/statuslines/`: an update removes those
-copies when they are unchanged and your `statusLine` no longer runs them, and
-otherwise names each one it kept, so point your `statusLine` at the new path.
-The update reads only `~/.claude/settings.json` for this: if a project, local
-or managed settings file runs the old renderer, point that command at the new
-path too. The update says so when it removes the renderer.
+- The [usage pause](/docs/reference/hooks#usage-pause) needs this status line.
+- The Python path is not in quotes. If yours has a space, the install writes its
+  short Windows form when the drive has one.
+- If you copied the command from an earlier release, add `-E -s` after the
+  interpreter yourself. No update changes `statusLine`.
+- Earlier releases kept the script in `~/.claude/statuslines/`. An update removes an
+  unchanged copy once your `statusLine` no longer uses it, and names each one it
+  keeps. It checks only `~/.claude/settings.json`: change the path yourself in any
+  project, local or managed settings file.
 
-**Files written:** `settings.json`, the Apothem block in `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
-`output-styles/`, and the `.apothem/support/` support subtree
-(`.apothem/support/hooks/`, `.apothem/support/conformity/`,
-`.apothem/support/schemas/`, `.apothem/support/templates/`,
-`.apothem/support/statuslines/`) under `~/.claude/`.
-The install also creates the Apothem data folder, `~/.claude/.apothem/` by
-default, with `contexts/`, `learning/` and `memory/` in it.
-Plans live only in a project, under `.apothem/plans/`.
-Command files are converted into
-child skill directories. The hook dispatcher and conformity gate run from
-their materialized copies — `settings.json` hook entries invoke
-`~/.claude/.apothem/support/hooks/dispatch.py` and
-`~/.claude/.apothem/support/conformity/gate.py` by absolute path, so no importable
-`apothem` package is needed on the host. Each entry starts Python with `-E -s`,
-so `PYTHONPATH`, the other `PYTHON*` variables and your user site-packages
-never reach a hook.
+## Rules
 
-`~/.claude/CLAUDE.md` stays operator-owned. The adapter writes one
-sentinel-delimited Apothem block into it, holding the profile projection
-(identity, preferences, rules, seriousness, and opted-in behaviors) and an
-Apothem support files section, and preserves every line outside the sentinels
-verbatim. The support files section names the absolute directory each
-repository-style citation in the installed rules, skills, and agents resolves
-against: `rules/<name>.md` under `~/.claude/rules/`, and `templates/...`,
-`schemas/...`, `hooks/...`, and `conformity/...` under
-`~/.claude/.apothem/support/`. It also points at the rule index,
-`~/.claude/rules/apothem-rule-index.md`. The rest of the Apothem governance
-surface reaches Claude Code through the propagated `rules/` tree and the
-SessionStart hook. OpenCode 1, and OpenCode 2 releases from mid-November
-2026, also load `~/.claude/CLAUDE.md` when their configuration folder
-(`~/.config/opencode/` by default) holds no `AGENTS.md`, and Devin Desktop
-imports it by default, so the block names no single tool as its reader.
+Five rules load in every session: `agnostic-posture`, `authority-inquiry`,
+`session-closure`, `context-management` and `apothem-rule-index`. Each other rule
+has a `paths:` list, and Claude Code loads it when it reads or edits a file that
+matches.
 
-## Profile-to-native-config mapping
+Some rules rarely or never match a path. They reach a session through the index, which names
+each rule and when to read it:
 
-On every `apothem install` or `apothem update`, the adapter propagates the
-shared `apothem` corpus into `~/.claude/` per the propagation manifest. The
-adapter uses native directories directly where possible and converts command
-prompts into skill folders. Existing matching Apothem-managed children are
-backed up before replacement; unrelated operator-authored entries are
-preserved. `settings.json` is merged so operator-authored keys remain
-recoverable.
+- Claude Code matches paths inside the working folder only. So `auto-memory` never
+  loads by path, and editing a file in `~/.claude/` from another project does not
+  load the rules for it.
+- Rules about Apothem's own files match folders such as `skills/` and `commands/`,
+  which most projects do not have.
+- After a compaction a rule comes back only when a matching file is touched again,
+  so have it read again if you were relying on it.
 
-Install and update leave your own files under `~/.claude/` alone, including
-the slash commands in `commands/` and the hook scripts in `hooks/`. Earlier
-releases instead removed whole folders there on every install and update
-(`commands/`, `hooks/`, `scripts/`, `templates/` and others), with the files
-you placed in them; the [changelog](/docs/changelog) names the releases. See
-[Recovering files an earlier release
-removed](#recovering-files-an-earlier-release-removed).
+**Do not name a rule of yours `apothem-rule-index.md`.** An install backs it up and
+overwrites it.
 
-### Recovering files an earlier release removed
+**To keep one rule on in every session,** try importing it in `CLAUDE.md`, outside
+the Apothem block, for example `@rules/definitiveness.md`. Claude Code documents the
+import but not what happens to the rule's `paths:` list, and Apothem has not tested
+it. Check with the `InstructionsLoaded` hook that the rule loads at launch, and only
+once.
 
-Each removed folder was copied first to
-`~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`. The current
-release never deletes a backup set that holds such a folder, but an earlier
-release's retention may already have deleted older sets. To recover:
+The installed rules and command skills leave out the closing `## Bindings` section,
+which is for maintainers. The [conformity gate](/docs/harnesses#conformity-gate)
+requires it in the repository and accepts an installed copy without it.
 
-1. Copy `~/.apothem/backups/` somewhere else before you run Apothem again.
-2. Copy the files you need from that copy back into `~/.claude/` by hand.
-3. Run `apothem update` afterwards.
+## Skills and commands
 
-`apothem rollback --install-id` reverses the whole earlier install, including
-`settings.json` and `CLAUDE.md`, so it is not the way to recover these files.
+Every skill and command is `/apothem:<name>`. The two template containers,
+`plan-suite` and `research-suite`, are not in the `/` menu.
+[Frontmatter](/docs/reference/frontmatter-schema#what-an-install-renames) lists the
+keys the install renames.
 
-Installed skills, and the skills bundled in the Claude Code plugin, carry
-`user-invocable` instead of the source corpus's `userInvocable`, because Claude
-Code reads only the hyphenated key. The two template containers
-(`plan-suite`, `research-suite`) set it to `false`, so they stay out of the `/`
-menu. Every output style sets `keep-coding-instructions: true`, so selecting
-one keeps Claude Code's built-in software engineering instructions.
+### Names Claude Code already uses
 
-Both also carry the Apothem-only frontmatter keys (`version`, `updated`,
-`archetype`, `portability`) under a trailing `metadata:` map of quoted strings,
-in that fixed order. Claude Code ignores unknown top-level keys, and the open
-skill format keeps client-specific extras in `metadata`. The source files do
-not change. The user-level skill folders (`~/.agents/skills/`,
-`~/.codebuddy/skills/`, `~/.kiro/skills/`, and `~/.trae/skills/`) use the same
-`metadata` form, so installs that share a folder never rewrite each other's
-files. Every other harness receives the keys at the top level as before.
+Claude Code has its own `/plan` (plan mode) and `/goal`. Apothem's are
+`/apothem:plan` and `/apothem:goal`, so both work and neither replaces the other.
+The planning stages carry the prefix too: `/apothem:plan-spec`, not `/plan-spec` as
+in earlier releases.
 
-### Rules and what loads at launch
-
-Claude Code loads a rule file at launch unless its frontmatter carries a
-`paths:` list that scopes it. With `paths:` it loads the rule when it reads or
-edits a file that matches. A list made only of `**` scopes nothing, so that rule
-also loads at launch; no Apothem rule uses one. The install turns each rule's
-`pathFilter` into that list. Five rules carry none and load in every session: `agnostic-posture`, `authority-inquiry`,
-`session-closure`, `context-management`, and the rule index,
-`apothem-rule-index`. Every other rule is installed under `~/.claude/rules/`
-with `paths:` and loads on a matching touch.
-
-Claude Code matches those globs, with `.gitignore` semantics, against the path
-of the file relative to the working directory, and never against a file outside
-it. The auto memory directory sits under `~/.claude/projects/`, so
-`auto-memory` and `auto-memory-topic-files` never load on a path match. Editing
-`~/.claude/CLAUDE.md` or a file under `~/.claude/rules/` from another project
-does not load the rules scoped to those files either. These rules reach a session
-through the index.
-
-The index names each rule and the situation that calls for it. A step that cites
-`rules/<name>.md` as its procedure reads that file first. After a context
-compaction, read again any rule you were applying: Claude Code does not
-re-inject a path-scoped rule until a matching file is touched again. The name
-`apothem-rule-index.md` is reserved, because an install backs up and overwrites
-a rule file with that name.
-
-The rules that govern Apothem's own surfaces are scoped to the Markdown under
-`rules/`, `commands/`, `skills/`, `agents/`, `hooks/`, and `output-styles/`.
-An application repository rarely contains those files, so in one these rules reach a session through the index, through a skill,
-command, or helper that cites them, and through the hooks, not through a path
-match.
-
-The rule copies are written without their closing `## Bindings` section, as
-command skills are. The section holds reciprocal references for maintainers and
-the conformity gate. The source files keep it; the OpenCode and Antigravity
-copies leave it out too.
-
-To keep a scoped rule on in every session, you can try importing it from text
-outside the Apothem block in `~/.claude/CLAUDE.md`, for example
-`@rules/definitiveness.md`. The Claude Code memory page documents the import and
-says an imported path resolves relative to the importing file. It does not say
-how an imported rule's `paths` list is treated, and Apothem has not verified
-this. Check with the `InstructionsLoaded` hook that the rule loads at launch and
-does not load a second time on a path match.
+A skill in `~/.claude/skills/` does
+[replace a built-in one with the same name](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name).
+Apothem writes nothing there, and an update removes the unchanged `plan`, `goal` and
+`code-review` an earlier release put there.
 
 ### Command skills and reference files
 
-After a context compaction Claude Code re-attaches only the first 5,000 tokens
-of each invoked skill, and it recommends a `SKILL.md` of about 500 lines or
-fewer with detail in sibling files. The command prompts run to 67 KB, so the
-Claude Code emission splits each one into a slim `SKILL.md` plus files under
-`references/`:
+After a compaction Claude Code brings back only the first 5,000 tokens of a skill
+([skills](https://code.claude.com/docs/en/skills)). Apothem's longest commands are
+about 70 KB, so each is split:
 
-- The `## Bindings` section is dropped. It is maintainer text for the
-  conformity gate and the model never needs it.
-- The Pipeline Contract, Foundational Stanzas, Decision Tree, examples, mode
-  sections and a few cited inventories move to reference files. The heading
-  stays, and a one-line pointer under it names the file and says when to read
-  it. The pointers for the Pipeline Contract and the Foundational Stanzas also
-  list what the file covers.
-- When `SKILL.md` is still over 15,800 bytes, the largest Workflow steps move
-  to `references/step-NN-<slug>.md`, largest first, until it fits. The slug is
-  the step title without its `Step N:` prefix and without a trailing
-  parenthesised mandate or discipline id. Steps under 600 bytes stay inline.
-  If that is not enough, the Output, Mandates, Critical Rules and Instructions
-  sections move in that order.
-- A short note after the preamble tells the model where the files are
-  (`${CLAUDE_SKILL_DIR}/references/`) and that it MUST re-read the ones that
-  govern its current step after a compaction.
+- `SKILL.md` holds the main steps, at most 17,000 bytes (for an install path of up
+  to 140 characters).
+- Files under `references/` hold the rest: contracts, examples, modes, and the
+  largest steps of a long command. A line under each heading says which file to read
+  and when, and a note tells the assistant to read them again after a compaction.
 
-Every emitted `SKILL.md`, including the `## Installed Reference Paths` note the
-install appends, stays at or under 17,000 bytes for an install root of up to
-140 characters. The plugin ships the same files without that note, and its
-commands are skills under `skills/`, so it has no `commands/` folder; the
-invocation `/apothem:<name>` is unchanged. The split is deterministic and
-reversible: the text of `SKILL.md` and its reference files rebuilds the source
-command minus Bindings. The source files, and the output for every other
-harness, are unchanged. Other tools also read skills from `~/.claude/skills/`,
-so they see the same files; `apothem install` names them.
-
-To see the numbers for every command, run the measurement script from a
+Nothing is lost except the `## Bindings` section. In a skill made from a command,
+`apothem install` also adds a note with the paths of the rules and support files.
+`research-suite` is the one skill above the limit. To see every size, run this in a
 checkout:
 
 ```bash
@@ -215,190 +189,90 @@ python scripts/dev/measure_claude_skills.py          # per-command table
 python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 ```
 
-It reports source, `SKILL.md` and reference sizes, the headroom to the budget,
-and an estimated token count, and lists the native skills for comparison.
-`research-suite`, a native skill whose source is not split, is the one skill
-above the cap.
-
-### Names Claude Code already uses
-
-Two Apothem commands have the name of a Claude Code command: `/plan`, which
-in Claude Code enters plan mode, and `/code-review`, a skill that comes with
-Claude Code and reviews the current diff or a pull request. A skill in
-`~/.claude/skills/` runs in place of a bundled skill with the same name, and,
-in a local terminal session, in place of a built-in command with the same
-name ([skills page](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)).
-So after `apothem install`, `/plan` runs the Apothem planning commands from
-spec to design and `/code-review` runs the Apothem review of one file at a
-time. Apothem keeps both names on purpose: every other tool's install uses
-them, and the guides and the other commands refer to them.
-
-Claude Code's own versions stay within reach:
-
-- Plan mode: press Shift+Tab until the mode reads plan, or start Claude Code
-  with `claude --permission-mode plan`
-  ([permission modes](https://code.claude.com/docs/en/permission-modes)).
-- The review of a diff or a pull request: type `/review`. It is an alias of
-  the bundled skill, and an alias still runs the bundled skill.
-
-The plugin is not affected. Its skills carry the plugin name
-(`/apothem:plan`, `/apothem:code-review`), so both versions load side by side.
-
-## Compatibility notes
-
-Command prompts are converted into skill directories and rules are rendered as
-described above; skills and output styles are copied as they are, and agents are
-copied as written except that a helper the profile's `agent_mcp_servers` key lists
-gains an `mcp__<server>__*` entry per named server in its `tools` line (see
-[MCP servers](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)).
-Install validates that the profile is
-well-formed and all hook bindings in settings.json are resolvable. The adapter
-authors no MCP server entries: register servers with `claude mcp add` (see
-[MCP servers](/docs/reference/mcp)).
-
-Claude Code also reads a project's `AGENTS.md`, from the release its
-[memory page](https://code.claude.com/docs/en/memory#agents-md) names on.
-Under the default **Project instructions** setting it does so only when no
-`CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` is in the working folder
-or a folder above it. It reads the `AGENTS.md` files there when a session
-starts, and the `AGENTS.md` of a folder below the working folder when its Read
-tool opens a file in that folder and the folder has none of those three files.
-`~/.claude/CLAUDE.md` does not count, so the Apothem block there keeps loading
-alongside a project `AGENTS.md`. The Kimi Code install writes an Apothem block
-into the project `AGENTS.md`, so in such a project Claude Code loads both
-blocks; the [harness registry](/docs/reference/harness-registry#shared-roots)
-lists that file's readers and their conditions.
-
-**Project instructions** is a user-wide setting, not a per-project one: setting
-it to `claude-md` in `/config` keeps Claude Code to its `CLAUDE.md` files in
-every project, and `claude-md-and-agents-md` loads both kinds of file wherever
-they are. Some sessions read no `AGENTS.md` whatever the setting: those with
-the built-in plugin that reads it turned off, some first sessions after an
-upgrade from a release that could not read it, and, in early releases, some sessions on Amazon Bedrock or with
-telemetry turned off. The memory page lists them and names the releases.
-
-`~/.claude/agents/` is a shared root that `Claude Code` owns, as are
-`~/.claude/skills/` and `~/.claude/CLAUDE.md`: other supported tools load them,
-so the agents, skills and Apothem block a `Claude Code` install writes there
-appear in those tools as well, and the install prints a note that names them.
-The [harness registry](/docs/reference/harness-registry) lists the readers of
-each root.
-
-Claude Code applies all hook bindings in settings.json on every session start. Each adapter is verified against its own native harness — there is no privileged "reference" harness.
+## Limits
 
 ### When a guard cannot run
 
-Apothem's hook entries leave Claude Code's `onFailure` field unset, so the
-guards fail open: when a hook cannot start, exits with an unexpected code or
-times out, the write, edit or shell command goes ahead with no guard message. A
-guard that blocked on its own failure would stop every write, edit and shell
-command in every session after Python moved, an install broke or a check timed
-out on a slow machine, until the install was repaired. Most guards answer
-through a dispatcher that returns a verdict even when a check fails, so they
-block only on a decision they reached. On Windows without Git Bash, Claude Code
-can block a failing `PreToolUse` command hook even with the field unset
-([hooks reference](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)).
-To block on a failure instead, add `"onFailure": "block"` to the `PreToolUse`
-hook entries in `settings.json` (the hooks reference names the first Claude Code
-release that reads it), and check that the field is still there after each
-update.
+If a hook cannot start, crashes or times out, the write, edit or shell command goes
+ahead with no message. Otherwise one broken Python path would stop all your work. To
+block instead, add `"onFailure": "block"` to the `PreToolUse` entries in
+`settings.json`, and check after each update that it is still there. The
+[hooks reference](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
+names the first Claude Code release that reads it. On Windows without Git Bash,
+Claude Code can block even without that field.
 
 ### Permission rule limits
 
-The settings template denies `Read(...)` on secret and cache paths such as
-`.env*` and `~/.ssh/**`. Claude Code applies a `Read` deny to its file tools,
-to the file commands it recognizes in Bash (`cat`, `head`, `tail`, `sed`,
-`tee`), and to redirection targets. It does not apply the deny to a search that
-reads files without naming them, such as `grep -r pattern .`, or to a script
-that opens files itself
-([permissions reference](https://code.claude.com/docs/en/permissions)). On
-macOS, Linux, and WSL, Claude Code leaves the `Glob` and `Grep` tools out of the
-default tool set and searches through Bash instead, so the template's `Glob`
-and `Grep` allow entries take effect only where those tools are present. To
-block every process from reading a path, enable the Claude Code sandbox.
+The install denies `Read` on secret paths, `.env*` and `~/.ssh/**`. Claude Code
+[applies this](https://code.claude.com/docs/en/permissions) to its file tools, to
+`cat`, `head`, `tail`, `sed` and `tee` in Bash, and to redirections. It does not stop
+`grep -r pattern .` or a script that opens the file itself. To block every process,
+turn on the Claude Code sandbox.
 
-The skills and helper definitions that name `TodoWrite` also name `TaskCreate`,
-`TaskGet`, `TaskList`, and `TaskUpdate`, because Claude Code turns `TodoWrite`
-off by default in favor of those tools.
+### A project's `AGENTS.md`
 
-## Verification
+Newer releases of Claude Code
+[read a project's `AGENTS.md`](https://code.claude.com/docs/en/memory#agents-md).
+By default they do so only when the working folder and the folders above it have no
+`CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`. The `AGENTS.md` of a folder
+below loads when Claude Code reads a file in it and it has none of those three.
+`~/.claude/CLAUDE.md` does not count.
 
-```bash
-apothem verify --harness claude-code
-```
+- **Two Apothem blocks can load:** the one in `~/.claude/CLAUDE.md`, and the one a
+  [Kimi Code](/docs/harnesses/kimi-code) install writes to the project's `AGENTS.md`.
+- **To change it,** set **Project instructions** in `/config`. It applies to all your
+  projects: `claude-md` reads only `CLAUDE.md` files, `claude-md-and-agents-md` reads
+  both kinds everywhere.
+- **Some sessions never read it:** when the built-in plugin that reads it is off, in
+  some first sessions after an upgrade, and, in early releases, in some sessions on
+  Amazon Bedrock or with telemetry off. The memory page has the list.
 
-The verify command confirms that:
+### MCP, browser and desktop
 
-1. The native config exists at the expected path.
-2. Each managed target exists; managed files are non-empty, and JSON or YAML
-   configs parse. Add `--profile PATH` to also confirm that the installed files
-   match that profile.
-3. The adapter-specific verification routine reports success.
+- **MCP servers:** Apothem adds none here. Use `claude mcp add`. The profile's
+  `agent_mcp_servers` [gives a helper access](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)
+  to a server you added.
 
-## Updating
+**Browser and desktop:** both are built in. For the browser, start with `claude --chrome` or turn it on in `/chrome`. For the desktop, turn on the `computer-use` server in `/mcp` (macOS in the terminal; macOS and Windows in the desktop app).
 
-```bash
-apothem update --harness claude-code
-```
+## Check, update and uninstall
 
-Re-derives the native config from the current shared profile. Run after the
-installed `apothem` package is updated, so the propagated convention surface
-(agents, rules, skills, statuslines, output-styles) reflects the new
-version. In `CLAUDE.md`, update rewrites only the Apothem block between its
-sentinels.
+[The shared section](/docs/harnesses#check-update-and-uninstall) covers all three.
+For Claude Code:
 
-## Uninstalling
+- **Verify** also checks that the plugin folder is there and that
+  `~/.claude/settings.json` turns it on.
+- **Update** needs no plugin step. Claude Code loads the new files at its next start.
+- **Uninstall** also turns the plugin off, deletes its folder with anything you added
+  or changed in it, and removes `apothem-local`. If Claude Code still lists them and
+  there is no `claude` command to run, a warning gives you the commands.
+  `apothem rollback` does the same when it leaves no Apothem plugin turned on.
 
-```bash
-apothem uninstall --harness claude-code
-```
+### Recovering files an earlier release removed
 
-Removes the Apothem block from `~/.claude/CLAUDE.md` and keeps any other text
-in it. The file is deleted only when nothing else remains in it. Removes the
-entries the adapter added to `~/.claude/settings.json` (your own permission
-rules, keys, and hook handlers stay, and the file is deleted only when Apothem
-created it and nothing of yours is left). Also removes the Apothem files in
-`~/.claude/agents/`, `~/.claude/rules/`, `~/.claude/skills/`,
-`~/.claude/output-styles/`, and `~/.claude/.apothem/support/`; other files in those folders stay. Each file is
-backed up under `~/.apothem/backups/` before it is changed or removed.
-The installed `apothem` package and source repository are unaffected.
+Some earlier releases removed whole folders from `~/.claude/` on each install and
+update, such as `commands/`, `hooks/`, `scripts/` and `templates/`, with your files
+in them. The
+[changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) names
+the releases. Each folder was first copied to
+`~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`. This release never
+deletes such a copy, but an earlier one may have.
 
-## Conformity gate
+1. Copy `~/.apothem/backups/` somewhere else before you run Apothem again.
+2. Copy the files you need from there into `~/.claude/` by hand.
+3. Run `apothem update --harness claude-code`.
 
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
+Do not use `apothem rollback --install-id` for this. It undoes the whole earlier
+install, `settings.json` and `CLAUDE.md` included.
 
-Run it from your project folder. On Windows, use `python` in place of
-`python3` and the full path, since Windows PowerShell and cmd do not expand
-`~`:
-`$HOME\.apothem\src\apothem\conformity\gate.py` in PowerShell, or
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` in cmd. The path is
-where the installer puts the engine, and `-E -s` keeps your `PYTHONPATH` and
-user site-packages out of the gate; [Conformity gate](/docs/conformity-gate)
-explains both and the other installs.
+## Settings
 
-Run against the repository, the gate requires the `## Bindings` section on every
-rule, command, helper, and skill. Run against an installed `~/.claude/` tree, it
-accepts a rule or skill copy that has no such section, because the install
-leaves it out, and still checks a section that is present.
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---------|-----|
-| Config file not found | Re-run `apothem install --harness claude-code` |
-| Verification failed | Run `apothem update --harness claude-code`, then verify again |
-| Unexpected config content | Re-run `apothem update`; the shared `apothem` profile is the source of truth, not `~/.claude/` |
-
-## Configuration knobs
-
-| Flag | Default | Description |
+| Variable | Default | What it does |
 |------|---------|-------------|
-| `--dry-run` | `false` | Preview install without writing files. |
+| `CLAUDE_CONFIG_DIR` | `~/.claude` | The folder to install into |
+| `APOTHEM_CLAUDE_CLI` | the `claude` on `PATH` | The `claude` command that registers the plugin. `none`, or an empty value, writes the settings entries instead |
+| `APOTHEM_CLAUDE_CLI_TIMEOUT` | `120` | Seconds each `claude plugin` command may take. Anything but a whole number above 0 means the default |
 
-## See also
-
-- [All harnesses](/docs/harnesses) — the full catalog of supported tools
-- [Install guide](/docs/install) — install Apothem into this harness
-- [`apothem harnesses` reference](/docs/cli-reference/harnesses) — list and inspect adapters from the CLI
+The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),
+[conformity gate](/docs/harnesses#conformity-gate) and
+[common problems](/docs/harnesses#common-problems).

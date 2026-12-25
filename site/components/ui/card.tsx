@@ -1,8 +1,9 @@
-// SPDX-License-Identifier: MIT
+// The card and its parts.
 
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
+/** A bordered box; the parts below go inside it. */
 function Card({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
@@ -16,6 +17,7 @@ function Card({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
+/** The stacked title and description at the top of a card. */
 function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
@@ -26,6 +28,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
+/** The card's title line. */
 function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
@@ -36,6 +39,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
+/** Muted text under the title. */
 function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
@@ -46,6 +50,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
+/** The card's main text. */
 function CardContent({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div

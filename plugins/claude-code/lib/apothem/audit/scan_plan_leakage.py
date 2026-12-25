@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Detect planning-vocabulary leaking into shipped narrative artifacts.
 
 Why this scan exists. Codebase content destined for the public-facing
@@ -455,6 +453,13 @@ def main(argv: list[str] | None = None) -> int:
     Routes to the ad-hoc path-walking scan when ``--path`` is given, otherwise
     to the sibling-convergent inventory-driven scan; each mode delegates to its
     ``_run_*_mode`` helper.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the scan ran, whatever it found; 1 when the inventory or the path is
+        missing.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(

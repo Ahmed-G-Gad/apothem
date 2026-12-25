@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Move the Next.js static export from `out/` to `dist/`, then bake the correct
 // per-locale `lang`/`dir` into each emitted `<html>` tag.
 //

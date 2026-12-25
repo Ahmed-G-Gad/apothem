@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 """Flag substantively-duplicated paragraphs across the governed corpus.
 
-Why this enforcement exists. Spec section 3.1.e enumerates a five-class
-redundancy taxonomy that erodes the demand-load discipline: (a)
+Why this enforcement exists. Five kinds of repetition work against
+loading a file only when it is needed: (a)
 parent-rule / companion sub-rule overlap, (b) cross-rule conceptual
 duplication, (c) command / skill content overlap, (d) hook / rule
 duplication, and (e) example duplication across docs. Each class
@@ -32,9 +30,10 @@ construction.
 
 Heuristic-status disclaimer. Jaccard on tokenised paragraphs is a
 heuristic. False positives are expected on canonical templates (banner
-lines, gate attestation skeletons, common preambles). The operator
-triages each finding; the threshold flag exists so a tighter or looser
-gate can be tuned per corpus state without code changes.
+lines, gate attestation skeletons, common preambles). The reasons that
+allow a repeat are listed at ``rules/operational-mandates.md`` CM-4. The
+operator triages each finding; the threshold flag exists so a tighter or
+looser gate can be tuned per corpus state without code changes.
 
 Exit semantics. Exits 0 when no findings; exits 2 on any finding.
 """
@@ -58,9 +57,7 @@ from apothem.conformity._grep_base import (
 from apothem.conformity._safe_open import read_project_text
 
 GREP_NAME: Final[str] = "redundancy-grep"
-RULE_ANCHOR: Final[str] = (
-    "rules/operational-mandates.md §CM-7 coherent-product non-redundancy"
-)
+RULE_ANCHOR: Final[str] = "rules/operational-mandates.md §CM-4 one copy of everything"
 
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
@@ -107,7 +104,7 @@ _HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 # The blocks under these headings are canonical-by-design — the same
 # voice / contract / pipeline-position prose appears uniformly across
 # every audit-fortress and plan-pipeline command and across every
-# header-guard hook message, per `skills/ecosystem-audit/SKILL.md`
+# dependency-guard hook message, per `skills/ecosystem-audit/SKILL.md`
 # Audit-Fortress Phase Skeleton and the operator-ratified canonical
 # scaffolding pattern. Generic redundancy-grep flagging would force
 # stripping the uniformity that the canonical scaffolding requires.
@@ -188,9 +185,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, threshold,
-        paragraph_count, passed, findings}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, threshold,
+            paragraph_count, passed, findings}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -344,8 +342,8 @@ def _are_sibling_variants(path_a: Path, path_b: Path) -> bool:
     """Return True iff two files are canonical sibling variants.
 
     Two files in the same directory whose stems differ in exactly one
-    kebab-token position (e.g., ``pretooluse-edit-header-guard`` vs.
-    ``pretooluse-write-header-guard``) or where one stem is a strict
+    kebab-token position (e.g., ``pretooluse-edit-dependency-guard`` vs.
+    ``pretooluse-write-dependency-guard``) or where one stem is a strict
     prefix of the other (parent / companion form,
     e.g., ``sota-elevation`` vs. ``sota-elevation-exemplars``) are
     canonical sibling variants. Their shared content IS the
@@ -369,7 +367,11 @@ def _are_sibling_variants(path_a: Path, path_b: Path) -> bool:
 
 
 def check_corpus(root: Path, threshold: float = DEFAULT_THRESHOLD) -> GrepResult:
-    """Walk the corpus; report duplicated paragraphs above ``threshold``."""
+    """Walk the corpus; report duplicated paragraphs above ``threshold``.
+
+    Returns:
+        The report, with one finding per pair of paragraphs from different files.
+    """
     files = _walk_corpus(root)
     # Flatten to (path, paragraph_text, tokens) tuples.
     entries: list[tuple[Path, str, frozenset[str]]] = []

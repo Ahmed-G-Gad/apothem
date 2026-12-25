@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 <!-- REUSE-IgnoreStart -->
 # Site internal library
 
@@ -91,7 +89,6 @@ derive from it rather than re-declaring it.
 
 ## Working in this folder
 
-New `.ts` / `.mjs` files begin with the `// SPDX-License-Identifier: MIT` header.
 When you add or remove a routed locale, change it in `i18n.ts` only (and add its
 `SIDEBAR_TOGGLE_HINT` string) — the parity
 assertions in the sibling build scripts turn any un-mirrored copy into a loud

@@ -1,45 +1,34 @@
 ---
-title: "Apothem と素の GitHub Copilot 構成の比較"
-description: "GitHub Copilot の copilot-instructions.md を手作業で保守するのと、Apothem の共有プロファイルからレンダリングするのとの比較。"
+title: "素の GitHub Copilot 設定と Apothem の比較"
+description: "GitHub Copilot のリポジトリ指示、エージェント、フックのために手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "ad741d397e5c9316"
+sourceHash: "71fb51b6e84e2ad7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-GitHub Copilot は `.github/copilot-instructions.md` から指示を読み込みます。
-Apothem の github-copilot アダプターは、そのファイルを共有プロファイルから
-レンダリングします。このページでは、その構成を手作業で保守する場合と Apothem で
-管理する場合を対比します。
+GitHub Copilot は、リポジトリの指示を `.github/copilot-instructions.md` から読み込みます（[repository instructions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions)）。
 
-## 手間の比較
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| 指示 | `.github/copilot-instructions.md` | そのファイル内のマーカーで囲んだ 1 つのブロック。ブロック外のあなたの文章は残ります |
+| スキルとコマンド | `~/.agents/skills/` 内に 1 つにつき 1 フォルダー | `~/.agents/skills/` に書き込みます。すべてのプロジェクトと、そこを読むすべてのツールで 1 つのコピーを共有 |
+| サブエージェント | `.github/agents/` 内のファイル | そのフォルダーに変換した 12 個のファイル |
+| フック | `.github/hooks/` 内の JSON ファイル | `.github/hooks/apothem.json` に 3 つ: `sessionStart`、`postToolUse`、`postToolUseFailure`。ツール呼び出し前のガードはありません |
 
-| タスク | 手作業の構成 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| 指示を書く | `.github/copilot-instructions.md` を手で編集 | レンダリング：共有ルールをファイルに埋め込み |
-| 指示を他のハーネスと揃えて保つ | 手作業、ツールごと | `apothem update` で自動 |
-| 構成をインストール・削除する | ファイルを手で書き・削除 | `apothem install` / `apothem uninstall` |
-| 再利用可能なスキルとコマンドを共有する | 各スキルフォルダーを `~/.agents/skills/` へ手でコピーし、コピーを最新に保つ | アダプターが `~/.agents/skills/` に書き込み、すべてのプロジェクトで 1 つのコピーを共有し、`apothem update` で更新 |
-| 構成が正しいか検証する | 手作業での確認 | `apothem verify --harness github-copilot --project <path>` |
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 
-## Apothem が管理するもの
+## そのまま残るもの
 
-github-copilot アダプターは共有ルールを `.github/copilot-instructions.md` に
-埋め込みます。また `.github/hooks/apothem.json` も書き込みます。
-このファイルは、セッション開始時に実行されるフックと、各ツール呼び出しの後に
-実行されるフックを 1 つずつ追加します。ツール呼び出しの前に実行されるフックは追加しないため、
-ガードレールはレンダリングされた指示が担います。
-共有ルールへの変更はすべて、次の `apothem update` でファイルを再レンダリング
-します。
+- ほかのフックファイル、MCP サーバー、Copilot の設定。
 
-## 移行パス
+## 乗り換え
 
-1. まだ共有プロファイルを作成していなければ、`apothem profile init` を実行します。
-2. 既存の `.github/copilot-instructions.md` の内容を、共有コーパスへ移します。
-3. `apothem install --harness github-copilot --project <path>` を実行して、指示ファイルをレンダリングします。
-4. `apothem verify --harness github-copilot --project <path>` を実行して、構成が配置されたことを確認します。
-5. 以降の変更には毎回 `apothem update --harness github-copilot --project <path>` を使います。
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
 
-## 次に読む
+```bash
+apothem install --harness github-copilot --project <path>
+apothem verify --harness github-copilot --project <path>
+```
 
-- [GitHub Copilot アダプターリファレンス](/docs/harnesses/github-copilot)
-- [比較の概要](/docs/comparison)
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness github-copilot --project <path>` を実行してください。
+
+すべてのファイル、制限、既知の問題は [GitHub Copilot のページ](/docs/harnesses/github-copilot)にあります。

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Agent-spawn runtime benchmark per the per-spawn budget in
 `src/apothem/rules/performance-discipline.md` §1.
 
@@ -45,9 +43,9 @@ def main(argv: list[str] | None = None) -> int:
     (``None`` reads ``sys.argv``); it must select one ``--pattern`` from the
     four supported agent patterns.
 
-    Post-conditions: returns ``0`` when a measured spawn is inside the budget,
-    ``1`` when it exceeds it, and ``3`` (not measured) when no harness fixture
-    is wired.
+    Returns:
+        0 when a measured spawn is inside the budget, 1 when it exceeds it, 3 (not
+        measured) when no harness fixture is wired.
     """
     parser = argparse.ArgumentParser(prog="bench_agents")
     parser.add_argument(

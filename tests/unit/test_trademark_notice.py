@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Third-party names and colors carry a trademark and non-affiliation notice.
 
 The docs color fifteen harness nodes "to match their primary brand identity"

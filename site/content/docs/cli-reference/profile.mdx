@@ -2,13 +2,10 @@
 title: "profile"
 description: "CLI reference for the apothem profile command group."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Manage the shared Apothem profile.
-
-`profile` is a command group with four subcommands: `init`, `show`, `set`, and `edit`.
-The shared profile is the single source of truth that every harness adapter
-materializes into its native configuration.
+Create, show, change or open your profile: the one YAML file that every
+harness configuration is made from. After a change, run
+[`apothem update`](/docs/cli-reference/update) to apply it.
 
 ## Synopsis
 
@@ -25,15 +22,14 @@ apothem profile edit [--profile PATH] [--quiet|-q] [--verbose|-v]
                      [--format plain|json] [--json] [--no-color]
 ```
 
-## Common options
-
-Every subcommand accepts the shared options below.
+## Options
 
 | Option | Description |
 |---|---|
-| `--profile PATH` | Path to the shared profile YAML (defaults to the standard profile location). |
-| `--quiet`, `-q` | Suppress informational output; only errors are emitted. |
-| `--verbose`, `-v` | Accepted for consistency with other commands; it prints no extra output. |
+| `--profile PATH` | Profile to use (default: `~/.config/apothem/profile.yaml`). |
+| `--force` | Overwrite an existing profile (`init` only). |
+| `--quiet`, `-q` | Print only errors. |
+| `--verbose`, `-v` | Accepted for consistency; prints nothing extra. |
 | `--format plain\|json` | Output format (default: `plain`). |
 | `--json` | Shorthand for `--format json`. |
 | `--no-color` | Disable ANSI color codes in output. |
@@ -43,120 +39,90 @@ Every subcommand accepts the shared options below.
 
 ### `profile init`
 
-Create a schema-valid minimal profile scaffold at
-`~/.config/apothem/profile.yaml` or `--profile PATH`. Existing files are
-preserved unless `--force` is supplied.
-
-The scaffold's first line is a `yaml-language-server` modeline naming the
-profile schema's `$id`,
-`https://apothem.ahmedgad.com/schemas/profile.schema.json`. The site serves
-the packaged schema at that address, so an editor with YAML language support
-validates the profile while you edit it. Every packaged schema under
-`src/apothem/schemas/` is served the same way at
-`https://apothem.ahmedgad.com/schemas/<file>`.
-
-| Option | Description |
-|---|---|
-| `--force` | Overwrite an existing profile scaffold. |
+Write a minimal valid profile. An existing file is kept unless you pass
+`--force`: `init` stops with `profile file already exists`. The first line of the
+file points editors with YAML support at the
+[profile schema](https://apothem.ahmedgad.com/schemas/profile.schema.json), so
+they check the profile as you type. Every other `*.schema.json` file in the
+package is served the same way, at `https://apothem.ahmedgad.com/schemas/<file>`.
 
 ### `profile show`
 
-Display the validated, default-expanded shared profile. With `--json` the
-document is the profile itself, led by `schema_version`: the profile schema
-version the engine read it as (see the
+Print the checked profile as JSON, with every default filled in. With `--json`,
+the document starts with `schema_version` (see the
 [JSON output contract](/docs/cli-reference#json-output-contract)).
 
 ### `profile set KEY VALUE`
 
-Set a key in the shared profile. `KEY` is a dotted path that descends into the
-nested profile (`identity.name`, `preferences.style`, `enforcement.sprints`,
-`harnesses.<harness>.preferences.style`); a single key with no dot sets a
-top-level node. `VALUE` is stored as a literal string — bare words are not
-coerced (`no` stays `"no"`, `2024-01-01` and `1.0` stay strings) — except
-`true`/`false` (the boolean enforcement flags) and explicit `[...]`/`{...}`
-list/map input. The fully-assembled profile is validated against the schema
-before writing; an invalid set is refused and the profile on disk is unchanged.
+Set one key. `KEY` is a dotted path, such as `identity.name` or
+`harnesses.<harness>.preferences.style`; with no dot it is a top-level key. The
+whole profile is checked before it is written, so an invalid value changes
+nothing.
 
-| Argument | Description |
+| `VALUE` | Stored as |
 |---|---|
-| `KEY` | Dotted path into the profile to set (required). |
-| `VALUE` | Literal value to assign; validated before writing (required). |
+| Plain words, `no`, `2024-01-01`, `1.0`, or a number where the schema wants text, such as a tier model id | Text. |
+| `true`, `false` | A boolean. `false` on a usage window, such as `orchestration.limits.pause_at_spend_percent`, means never ask for it. |
+| `[...]`, `{...}` | A list or a map. |
+| A number, where the schema wants one (`orchestration.*` limits, `review.round_cap`) | A number. |
+| `null` or `~`, where the schema allows it | Null, which turns a limit off or clears a cap, a tier model or `document.default_format`. |
+
+```bash
+apothem profile set orchestration.blender false
+apothem profile set orchestration.max_parallel_agents 3
+apothem profile set orchestration.limits.pause_at_usage_percent null
+apothem profile set orchestration.routing.tiers.fast <model-id>
+apothem profile set agents.return_contract_tokens.quality-gate 400
+apothem profile set agents.max_turns.quality-gate 30
+apothem profile set rules '["Use fake placeholders in examples."]'
+```
 
 ### `profile edit`
 
-Open the shared profile in the system editor. When no profile exists at the
-path yet, `edit` first writes the starter profile there, the same scaffold
-`profile init` writes, then opens it.
+Open the profile in the editor that `VISUAL` or `EDITOR` names, or else in your
+system's default. If there is no profile yet, `edit` creates one first, as `init`
+does.
 
 ### Profiles behind a link
 
-A profile path spelled inside your home directory, such as the default
-`~/.config/apothem/profile.yaml`, is not written through a link that leads out
-of your home directory. That link can be a folder above the profile, such as
-`~/.config` (on Windows a junction counts as a link), or the profile file
-itself, such as a dotfiles file on another drive. `profile init`, `profile set`
-and `profile edit` then stop before they write or open anything. With no
-profile yet the message is `Apothem could not create the starter profile`.
-Over an existing profile, `profile set`, `profile edit` and `profile init
---force` stop with `Apothem could not write the profile`; `profile init`
-without `--force` stops first with `profile file already exists`, as it does
-anywhere. `profile show` and the commands that only read the profile still
-read it. A link that stays inside your home directory, as dotfile managers
-make it, is followed. To keep the profile outside your home directory, pass
-`--profile PATH` with the profile's own path there, the path a profile file
-link leads to included: a path you spell outside your home directory is
-written wherever its links lead. With no profile there yet, create it first
-with `apothem profile init --profile PATH`.
+`init`, `set` and `edit` do not write a profile through a link that leads out of
+your home directory, whether the link is a folder above it, such as `~/.config`,
+or the profile file itself. On Windows a junction counts as a link. They stop
+with `Apothem could not create the starter profile`, or, over an existing one,
+`Apothem could not write the profile`. `show`, and commands that only read the
+profile, still work, and a link that stays inside your home directory is
+followed.
+
+To keep the profile outside your home directory, pass its real path there with
+`--profile PATH` each time. Create it with `apothem profile init --profile PATH`.
 
 ## Validation errors
 
-Every command that reads the profile validates it against the packaged schema
-and reports **every** problem it finds in one pass, so one edit can fix them
-all:
+Every command that reads the profile checks it and reports all problems at once.
 
-- **Plain output** names the first problem in full (`Field`, `Reason`, `Fix`,
-  and `Offending value (redacted)`: the input that failed, with secret-shaped
-  values replaced by `<redacted>`; it is never a suggested replacement), then
-  lists up to ten more under `Other problems`.
-- **JSON output** keeps the first problem in the `error` object's top-level
-  fields and adds an `errors` array with every problem (`code`, `field`,
-  `reason`, `fix`, `safe_value`).
-- **Unknown keys** echo only the unexpected key and its redacted value, not
-  the whole profile.
-- **Managed-block markers.** No key or text value may contain
+- **Plain output** gives the first problem in full, then up to ten more under
+  `Other problems`. `Offending value (redacted)` is the input that failed, with
+  anything that looks like a secret replaced by `<redacted>`. It is not a
+  suggested value.
+- **JSON output** gives the first problem in `error`, and all of them in its
+  `errors` array (`code`, `field`, `reason`, `fix`, `safe_value`).
+- **`profile.managed_block_marker`** means a key or a value contains
   `<!-- BEGIN APOTHEM MANAGED BLOCK -->` or `<!-- END APOTHEM MANAGED BLOCK -->`.
-  Apothem writes those markers around the block it manages in instruction
-  files, and profile text lands inside that block, so a marker in it would
-  split the block. Each such field fails with `profile.managed_block_marker`:
-  `field` is its dotted path (for example `rules.2` or
-  `mcp_servers.search.env.SEARCH_MODE`) and `reason` names the marker. The
-  value itself is never echoed (`safe_value` is `null`), since it may be a
-  credential.
+  Apothem puts those lines around its text in instruction files, so remove them
+  from the profile. `field` says where, for example `rules.2`. The value is not
+  shown, because it may be a credential.
 
-`profile init` (and every other command that scaffolds a profile) writes
-`schema_version: 1`. A profile without `schema_version` is read as version 1.
-
-## Examples
-
-```bash
-apothem profile init
-apothem profile init --profile ./profile.yaml --force --json
-apothem profile show
-apothem profile show --json
-apothem profile set seriousness SHARED
-apothem profile set rules '["Use fake placeholders in examples."]'
-apothem profile edit
-```
+A profile without `schema_version` is read as version `1`.
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| 0 | Success (or, for `edit`, the editor exited normally) |
-| 1 | Profile missing, invalid, already exists without `--force`, or cannot be written |
+| 0 | Success. For `edit`, the editor closed normally. |
+| 1 | The profile is missing or invalid, already exists (`init` without `--force`), or cannot be written. |
 | 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 
 ## See also
 
-- [apothem install](/docs/cli-reference/install) — materialize the profile into a harness
-- [apothem doctor](/docs/cli-reference/doctor) — run system-wide install diagnostics
+- [Profile fields](/docs/reference/profile-fields): every key and its values
+- [apothem doctor](/docs/cli-reference/doctor): checks of the whole setup

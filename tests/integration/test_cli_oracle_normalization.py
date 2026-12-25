@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Path tokenization in the CLI behavior-diff oracle is order-independent.
 
 The oracle replaces three machine-specific roots with stable tokens: the

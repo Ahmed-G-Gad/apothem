@@ -1,27 +1,29 @@
-# SPDX-License-Identifier: MIT
-
 """Verify the repo-root ``.gitattributes`` carries the canonical contract.
 
 Why this validator exists. The supply-chain release contract requires
 the repository to ship a ``.gitattributes`` file at its root that pins
 line-ending normalisation (``* text=auto eol=lf``), declares binary
 asset classes (``*.png binary``, ``*.jpg`` or ``*.jpeg`` ``binary``),
-preserves SVG as text for diffability (``*.svg text``), and applies
-``export-ignore`` to ephemeral / developer-only trees (``.plans/``,
-``tests/``, ``.github/``) so source-archive consumers receive only
-shippable content. Absence of any one of these contract elements is a
-supply-chain drift class that this validator surfaces at the
+and preserves SVG as text for diffability (``*.svg text``). The file MUST
+NOT set ``export-ignore``, ``export-subst``, ``filter``, ``ident`` or
+``working-tree-encoding``: Claude's plugin directory cannot validate a
+repository that leaves files out of archives or rewrites file contents
+(https://claude.com/docs/plugins/pre-submission-checklist), and each one
+makes an archive or a checkout differ from the committed files. ``eol=crlf``
+passes: it changes line endings only, Windows scripts need it, and the
+checklist does not say whether it counts. A missing element or a refused
+attribute is a supply-chain drift class that this validator surfaces at the
 pre-emission gate.
 
 Detection strategy. Open ``<root>/.gitattributes``; tokenise on lines
 (comments and blanks ignored); look for each required pattern via a
-permissive whitespace-tolerant regex. Each missing element produces a
-finding whose ``drift_class`` field names the violation. The validator
-does NOT attempt to enforce ordering, repetition, or stylistic
-consistency — only presence.
+permissive whitespace-tolerant regex, and for each refused attribute after
+a line's pattern. Each violation produces a finding whose ``drift_class``
+field names it. The validator does NOT attempt to enforce ordering,
+repetition, or stylistic consistency.
 
 Exit semantics. Exits 0 (PASS) when every required contract element is
-present; exits 2 (FAIL) on any drift class. The exit-2 convention
+present and no refused attribute is set; exits 2 (FAIL) on any drift class. The exit-2 convention
 matches the conformity-gate orchestrator's ``EXIT_FAIL`` constant.
 """
 
@@ -54,7 +56,7 @@ GITATTRIBUTES_FILENAME: Final[str] = ".gitattributes"
 DRIFT_FILE_ABSENT: Final[str] = "file-absent"
 DRIFT_MISSING_TEXT_EOL_BASELINE: Final[str] = "missing-text-eol-baseline"
 DRIFT_MISSING_BINARY_DECLARATION: Final[str] = "missing-binary-declaration"
-DRIFT_MISSING_EXPORT_IGNORE: Final[str] = "missing-export-ignore"
+DRIFT_REFUSED_ATTRIBUTE: Final[str] = "refused-attribute"
 
 # Required-element regexes. Each pattern is whitespace-tolerant so the
 # operator may freely align columns; none require a specific order.
@@ -78,28 +80,41 @@ _SVG_TEXT_RE: Final[re.Pattern[str]] = re.compile(
     re.MULTILINE,
 )
 
-# Export-ignore patterns. Accept both trailing-slash (``.plans/``) and
-# bare-name (``.plans``) glob forms — git honours both.
-_EXPORT_IGNORE_PATHS: Final[tuple[str, ...]] = (".plans", "tests", ".github")
+# The plugin directory names the first three and refuses any other attribute
+# that rewrites file contents, which the last two do.
+REFUSED_ATTRIBUTES: Final[tuple[str, ...]] = (
+    "export-ignore",
+    "export-subst",
+    "filter",
+    "ident",
+    "working-tree-encoding",
+)
+# One attribute word after a line's pattern: an optional ``-`` or ``!`` that
+# unsets it, its name, and an optional value.
+_ATTRIBUTE_RE: Final[re.Pattern[str]] = re.compile(r"\s[-!]?([^\s=]+)(?:=\S*)?(?=\s|$)")
 
 
-def _export_ignore_re(path: str) -> re.Pattern[str]:
-    """Compile a permissive export-ignore matcher for *path*.
+def refused_attributes(content: str) -> list[tuple[int, str]]:
+    """Return each refused attribute *content* names, with its line number.
 
-    Accepts ``.plans/ export-ignore`` and ``.plans export-ignore`` forms,
-    plus glob variants like ``.plans/** export-ignore``. The leading
-    anchor is ``^`` under MULTILINE so commented lines do not match.
+    A line that unsets one counts too, since the directory asks for the name
+    itself to stay out of the file.
+
+    Returns:
+        ``(line number, attribute name)`` pairs in file order.
     """
-    escaped = re.escape(path)
-    return re.compile(
-        rf"^\s*{escaped}(?:/\S*|/?)\s+export-ignore\b",
-        re.MULTILINE,
-    )
+    return [
+        (number, name)
+        for number, line in enumerate(content.splitlines(), start=1)
+        if line.strip() and not line.lstrip().startswith("#")
+        for name in _ATTRIBUTE_RE.findall(line)
+        if name in REFUSED_ATTRIBUTES
+    ]
 
 
 @dataclass(frozen=True)
 class Finding:
-    """One missing-contract-element occurrence."""
+    """One missing contract element or refused attribute."""
 
     drift_class: str
     detail: str
@@ -127,8 +142,9 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, path, passed,
-        findings}``; each finding is flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, path, passed, findings}``;
+            each finding is flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -145,9 +161,12 @@ def check(root: Path) -> GrepResult:
 
     Pre-conditions: *root* names a directory the operator wishes to
     audit (typically the repository root).
-    Post-conditions: ``result.passed`` is True iff the file exists and
-    contains every required contract element; otherwise ``findings``
-    enumerates each drift class.
+    Post-conditions: ``result.passed`` is True iff the file exists,
+    contains every required contract element and sets no refused
+    attribute; otherwise ``findings`` enumerates each drift class.
+
+    Returns:
+        The report; ``path`` is the file it looked for.
     """
     path = root / GITATTRIBUTES_FILENAME
     if not is_project_file(root, path):
@@ -222,18 +241,16 @@ def check(root: Path) -> GrepResult:
             )
         )
 
-    for ignore_path in _EXPORT_IGNORE_PATHS:
-        if not _export_ignore_re(ignore_path).search(content):
-            findings.append(
-                Finding(
-                    drift_class=DRIFT_MISSING_EXPORT_IGNORE,
-                    detail=(
-                        f"`{ignore_path}/ export-ignore` declaration "
-                        "missing; ephemeral / developer-only tree would "
-                        "leak into source archives"
-                    ),
-                )
-            )
+    findings.extend(
+        Finding(
+            drift_class=DRIFT_REFUSED_ATTRIBUTE,
+            detail=(
+                f"line {number} sets `{name}`; Claude's plugin directory "
+                "cannot validate a repository that does"
+            ),
+        )
+        for number, name in refused_attributes(content)
+    )
 
     return GrepResult(
         grep=GREP_NAME,

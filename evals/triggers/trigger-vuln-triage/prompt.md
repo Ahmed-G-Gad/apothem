@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Triage CVE-2024-12345 for us: how severe is it, where does our lockfile pull in the affected package, is the vulnerable code reachable, and should we patch, upgrade, mitigate or accept it?

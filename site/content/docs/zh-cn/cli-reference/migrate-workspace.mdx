@@ -2,40 +2,81 @@
 title: "migrate-workspace"
 description: "apothem migrate-workspace 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "5c4ab077cf1c93ba"
+sourceHash: "8eec9ce2710fba2d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-将旧有的按工具划分的工作区迁移到共享的 `.apothem` 布局中。
+把旧版 Apothem 布局移到共享的 `.apothem/` 文件夹中，或者用 `--adopt`
+把你在使用 Apothem 之前开始的工作纳入其中。
 
-## 概要
+## 语法概要
 
 ```
 apothem migrate-workspace [--project PATH] [--dry-run]
+                          [--adopt [--move [--yes]] [--pattern GLOB]...]
                           [--quiet|-q] [--verbose|-v]
                           [--format plain|json] [--json] [--no-color]
 ```
 
-`migrate-workspace` 会将旧有的按工具划分的数据主目录（`.apothem/<harness>/...`）和旧有的 `.plans/` 树合并到单一的共享工作目录 `.apothem/{plans,memory,learning,contexts}` 中。基准目录在提供了根目录时为解析后的 `--project` 根目录，否则为当前工作目录（项目本地的默认值）。
+它在 `--project` 文件夹或当前文件夹中工作。
 
-按工具划分的记忆、上下文和学习存储会按 id 以并集方式合并到共享存储中；学习信号会被拼接并去重；冲突的记录（id 相同、内容不同）会被跳过，绝不会被覆盖。当 `.apothem/plans/` 不存在或为空时，旧有的 `.plans/` 树会被移动到 `.apothem/plans/` 下。如果 `.apothem/plans/` 中已有内容，`.plans/` 会保留在原处，本次运行会添加一条说明（也会出现在 JSON 的 `notes` 中），指出需要手动合并的文件夹。每个被合并吸收的来源都会先被备份。该迁移是幂等的——在已迁移的树上重新运行是一个无操作。
+## 迁移什么
+
+- **按工具划分的存储** `.apothem/<harness>/{memory,contexts,learning}`：合并到
+  `.apothem/memory/`、`contexts/` 和 `learning/`。id 相同而正文不同的记录会跳过，绝不覆盖。重复的学习信号只保留一份。
+- **`.plans/`**：当 `.apothem/plans/` 不存在或为空时移到该文件夹。否则它留在原处，并有一条说明指出需要手动合并的文件夹。
+
+它处理的所有内容都会先备份。再次运行不会改变任何东西。
+
+## 纳入未完成的工作
+
+存在旧布局时，`--adopt` 先执行上述迁移，然后复制：
+
+- 直接位于项目文件夹中的**零散工作文件**，按名称匹配：`plan.md`、`plans.md`、`master-plan.md`、`spec.md`、`specs.md`、`requirements.md`、`roadmap.md`、`tasks.md`、`notes.md`、`todo.md`、`progress.md`、`handoff.md`、`open-items.md`，以 `-plan.md`、`-spec.md` 或 `-notes.md` 结尾的名称（或用 `_` 代替 `-`），以及以 `.plan.md`
+  结尾的名称。不区分大小写。`--pattern` 会替换这个列表。被 git 跟踪的文件绝不纳入；当
+  git 无法列出它跟踪的内容时，不纳入任何项目文件。
+- **某个工具为本项目保存在私有文件夹中的记忆**。[记忆文件夹](/docs/reference/directory-tree#memory-folders)列出了相关工具和路径。
+
+在尚未纳入任何内容之前，`apothem install` 发现这类文件时会给出这条试运行命令。在运行钩子的工具上，会话开始时也会给出它，发现记忆时同样如此。
+
+链接不会被跟随，名为 `.env*`、`*.pem`、`*.key` 或 `id_*` 的文件无论模式如何都绝不纳入。说明会逐一指出被排除的文件。
+
+**副本存放位置。** `.apothem/adopted/<YYYY-MM-DD>/`：文件放在 `files/` 下，记忆放在
+`memories/<harness>/` 下，另有一个 `REPORT.md` 列出每个来源及其副本。
+
+**你的原件保留。** 使用 `--move` 时，每个已纳入的项目文件在所有副本做完、报告写好且其副本内容一致后才移除。除非加上
+`--yes`，否则它会先询问；使用 `--json` 时，不带 `--yes` 会被拒绝。记忆绝不移除，因为工具仍在读取它们。
+
+**Git 必须忽略 `.apothem/adopted/`。** 记忆是私密内容，因此在 git 仓库中，项目文件夹的
+`.gitignore` 涵盖它之前，不会复制任何东西。[完整代码块](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)可以做到这一点，并允许提交计划。下面两行也可以，但会让所有内容都不进 git：
+
+```text
+.apothem/*
+!.apothem/.keep
+```
+
+当 `.apothem/`、`adopted/` 或带日期的文件夹是链接时，它同样不复制任何内容。
+
+**重复运行是安全的。** 已以相同内容纳入的文件会跳过。自之前某天以来有改动的文件复制到新一天的文件夹中；当天内改动的文件列为冲突并保持原样。无法复制或移除的文件列在
+`failed` 下，其余照常处理。
 
 ## 选项
 
-| 选项 | 描述 |
+| 选项 | 说明 |
 |---|---|
-| `--project PATH` | 要迁移其旧版布局的文件夹。未提供时使用当前工作目录。 |
-| `--dry-run` | 检测旧有布局并报告将会迁移的内容，而不写入任何内容。 |
-| `--quiet`, `-q` | 抑制信息性输出；只输出错误。 |
-| `--verbose`, `-v` | 为与其他命令保持一致而接受；此命令不会输出任何额外内容。 |
+| `--project PATH` | 工作所在的文件夹（默认：当前文件夹）。 |
+| `--dry-run` | 报告将会发生什么；不写入任何内容。 |
+| `--adopt` | 同时把未完成的工作复制到 `.apothem/adopted/<YYYY-MM-DD>/`。 |
+| `--move` | 与 `--adopt` 合用：每个已纳入的项目文件在其副本经检查后移除。 |
+| `--yes` | 与 `--adopt --move` 合用：不询问直接移除。 |
+| `--pattern GLOB` | 与 `--adopt` 合用：用来代替默认列表的文件名模式；可重复指定。 |
+| `--quiet`, `-q` | 只打印错误。 |
+| `--verbose`, `-v` | 为保持一致而接受；不多打印任何内容。 |
 | `--format plain\|json` | 输出格式（默认：`plain`）。 |
 | `--json` | `--format json` 的简写。 |
-| `--no-color` | 在输出中禁用 ANSI 颜色代码。 |
+| `--no-color` | 禁用输出中的 ANSI 颜色代码。 |
 | `-h`, `--help` | 显示帮助并退出。 |
 
 ## JSON 输出
-
-`--json` 信封携带迁移结果。迁移完成时，`status` 为 `success`，载荷会报告已合并的记录数、`.plans/` 树是否已被移动到新位置、备份根目录，以及任何被跳过的冲突。`--dry-run` 调用则改为报告 `legacy_layout_detected`。
 
 ```json
 {
@@ -54,36 +95,34 @@ apothem migrate-workspace [--project PATH] [--dry-run]
 }
 ```
 
-当不存在旧有布局时，`migrated` 为 `false`，且不会写入任何内容。`--dry-run` 信封省略结果计数，只报告检测结果：
-
-```json
-{
-  "schema_version": 1,
-  "command": "migrate-workspace",
-  "base": "/home/example/project",
-  "dry_run": true,
-  "legacy_layout_detected": false
-}
-```
+- 没有旧布局时，`migrated` 为 `false`，不写入任何内容。
+- `--dry-run` 给出 `base`、`"dry_run": true` 和 `legacy_layout_detected`，而不是计数。
+- `--adopt` 给出 `migration`（上述结果，或 `null`）和 `adoption`：`base`、带日期的
+  `folder`、`adopted`、`skipped` 和 `conflicts` 列表（每个条目有 `kind`、`origin`、`source` 和 `target`）、`moved` 的来源、`failed` 列表（`path` 和
+  `reason`）、`notes`，以及 `report` 路径，未写报告时为 `null`。有文件失败时 `status`
+  为 `partial`。
+- `--adopt --dry-run` 增加 `notes`、一个条目键相同的 `adoptable` 列表，以及在使用 `--move`
+  时的 `would_remove` 路径。
 
 ## 示例
 
 ```bash
-apothem migrate-workspace
+apothem migrate-workspace --dry-run
 apothem migrate-workspace --project .
-apothem migrate-workspace --dry-run --json
+apothem migrate-workspace --adopt --dry-run
+apothem migrate-workspace --adopt --move
 ```
 
 ## 退出码
 
 | 代码 | 含义 |
 |---|---|
-| 0 | 迁移已完成，或未发现旧有布局（没有需要迁移的内容） |
-| 1 | 预期内的错误——校验错误或项目根目录错误，或者迁移失败 |
-| 64 | 用法错误：未知的选项或命令，或者缺失或无效的选项值。在 `--json` 下，该错误是一个代码为 `cli.usage` 的 JSON 信封。 |
+| 0 | 已完成，或没有需要迁移的内容。 |
+| 1 | 预期内错误：项目文件夹无效、迁移失败，或纳入被拒绝。 |
+| 2 | 使用 `--adopt` 时：有些文件无法复制或移除；其余已纳入。 |
+| 64 | 用法错误：未知的选项或命令、选项值缺失或无效、没有 `--adopt` 却用了 `--move` 或 `--pattern`，或没有 `--move` 却用了 `--yes`。使用 `--json` 时，错误是一个代码为 `cli.usage` 的 JSON 信封。 |
 
 ## 另请参阅
 
-- [apothem install](/docs/cli-reference/install)——从共享配置档案物化一个工具
-- [apothem status](/docs/cli-reference/status)——报告安装、验证和漂移状态
-- [计划规范](/docs/reference/plans-discipline)——共享的 `.apothem/plans/` 布局
+- [apothem status](/docs/cli-reference/status)：安装状态和漂移
+- [计划规范](/docs/reference/plans-discipline)：`.apothem/` 里放什么

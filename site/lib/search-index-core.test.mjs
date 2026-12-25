@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Unit tests for the per-locale search-index page transform.
 //
 // The site ships no JS test framework (no vitest/jest in site/package.json), so

@@ -1,18 +1,16 @@
-# SPDX-License-Identifier: MIT
-
 """The install-all blast-radius preview + confirmation gate.
 
-``install --harness all`` fans out into mixed scopes: the ten project-scope
-adapters (cursor, gemini-cli, github-copilot, windsurf, kimi-code, codebuddy,
-kiro, trae, zed, glm) materialize under the supplied ``--project`` root, while
-the seven user-scope adapters (antigravity, claude-code, codex, hermes,
-open-claw, opencode, qwen-code) write under the operator's real home
-directory — outside that root. The command discloses that partition before any write and, when home-rooted
+``install --harness all`` fans out into mixed scopes: the eleven project-scope
+adapters (grok-build, gemini-cli, github-copilot, windsurf, kimi-code, muse-code,
+codebuddy, kiro, trae, zed, glm) materialize under the supplied ``--project``
+root, while the nine user-scope adapters (antigravity, claude-code, cline, codex,
+deepseek-harness, hermes, open-claw, opencode, qwen-code) write under the
+operator's real home directory — outside that root. The command discloses that partition before any write and, when home-rooted
 writes are involved, guards them with an interactive confirmation. ``--yes``, a
 non-interactive context, ``--dry-run``, and ``--format json`` each bypass the
 prompt; dry-run and json still avoid mutation.
 
-These tests drive the real seventeen-adapter registry through the CLI under an
+These tests drive the real twenty-adapter registry through the CLI under an
 isolated HOME so no real harness state is touched.
 """
 
@@ -31,11 +29,12 @@ from apothem.harnesses._shared import install_driver
 
 PROJECT_ROOTED = frozenset(
     {
-        "cursor",
+        "grok-build",
         "gemini-cli",
         "github-copilot",
         "windsurf",
         "kimi-code",
+        "muse-code",
         "codebuddy",
         "kiro",
         "trae",
@@ -47,7 +46,9 @@ HOME_ROOTED = frozenset(
     {
         "antigravity",
         "claude-code",
+        "cline",
         "codex",
+        "deepseek-harness",
         "hermes",
         "open-claw",
         "opencode",
@@ -57,7 +58,16 @@ HOME_ROOTED = frozenset(
 #: The project-scope adapters that also write skills and the rules and templates
 #: they cite into the user home (shared folders, listed apart in the preview).
 SHARED_FOLDER_WRITERS = frozenset(
-    {"cursor", "github-copilot", "windsurf", "zed", "codebuddy", "kiro", "trae"}
+    {
+        "github-copilot",
+        "grok-build",
+        "muse-code",
+        "windsurf",
+        "zed",
+        "codebuddy",
+        "kiro",
+        "trae",
+    }
 )
 _PROFILE = "identity:\n  name: Test User\nseriousness: PERSONAL_USE\n"
 _TARGET_RE = re.compile(r"^\s+(?P<id>[a-z0-9-]+)\s+->")
@@ -132,9 +142,9 @@ def test_preview_partitions_home_and_project_targets(
     project_ids, home_ids = _parse_preview_groups(result.output)
     assert home_ids == set(HOME_ROOTED)
     assert project_ids == set(PROJECT_ROOTED)
-    # The two groups are disjoint and cover all seventeen adapters.
+    # The two groups are disjoint and cover all twenty adapters.
     assert project_ids & home_ids == set()
-    assert len(project_ids | home_ids) == 17
+    assert len(project_ids | home_ids) == 20
     # The shared user-home folders the project-scope adapters write are listed
     # apart, once per folder: skills, plus the rules and templates they cite.
     shared = _parse_groups(result.output)["shared"]

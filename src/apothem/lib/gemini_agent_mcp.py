@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Per-agent MCP grants for Gemini CLI subagents.
 
 A Gemini CLI subagent that declares a ``tools`` list reaches the tools of one MCP
@@ -79,6 +77,10 @@ def gemini_agent_mcp_grants(raw: object) -> Iterator[None]:
 
     Raises ``ValueError`` for a malformed agent or server name, the same check
     the Claude Code path applies.
+
+    Yields:
+        Nothing; :func:`with_mcp_entries` reads the grants while the block runs, and the
+        earlier grants return when it ends.
     """
     token = _GRANTS.set(normalize_grants(raw))
     try:
@@ -94,6 +96,16 @@ def denied_servers(denials: Iterable[str]) -> frozenset[str] | None:
     ``mcp`` or ``mcp__*`` denies every server. ``mcp__<server>`` or any
     ``mcp__<server>__<tool>`` denies that server whole: a Gemini wildcard
     cannot leave out a single tool.
+
+    Returns:
+        The denied server names, empty when no MCP server is denied, or None when all of
+        them are.
+
+    Example:
+        >>> sorted(denied_servers(["Bash", "mcp__github__create_issue"]))
+        ['github']
+        >>> denied_servers(["mcp__*"]) is None
+        True
     """
     servers: set[str] = set()
     for raw in denials:
@@ -119,6 +131,10 @@ def with_mcp_entries(
     when the active grants do not list *agent*, it already carries ``mcp_*``, or
     the source denies every MCP server (*denied* is ``None``). A server in
     *denied* gets no entry.
+
+    Returns:
+        *tools* itself when nothing is added, else a new list with the entries that were
+        not already there.
     """
     servers = (_GRANTS.get() or {}).get(agent)
     if not servers or denied is None or ALL_MCP_WILDCARD in tools:

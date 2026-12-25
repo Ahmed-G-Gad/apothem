@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the opt-in clean-slate installer routine.
 
 Every test runs against a sandbox home directory built under ``tmp_path`` and

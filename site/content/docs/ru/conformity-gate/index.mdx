@@ -1,53 +1,82 @@
 ---
 title: "Шлюз соответствия"
-description: "Шлюз соответствия Apothem — механическая часть пятнадцатипунктного шлюза предэмиссии (M1-M15), который должен пройти каждый выпускаемый артефакт."
+description: "Что проверяет шлюз соответствия Apothem: какие критерии качества может оценить программа, все валидаторы и что приводит к провалу строгого запуска."
 machineTranslated: true
-sourceHash: "828b0fa782853525"
+sourceHash: "49df6b61d089c5b4"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Пятнадцать пунктов
+Шлюз соответствия — это набор валидаторов: небольших программ, которые проверяют файлы
+по тем частям пятнадцати критериев качества Apothem, которые может оценить
+программа. На этой странице сказано, что проверяет шлюз и из-за чего проверка не
+проходит.
+Команды, коды выхода, настройка хуков, ограничения и поля отчёта — на странице
+[Запуск шлюза соответствия](/docs/usage/conformity-gate).
 
-| Пункт | ID | Мандат | Класс проверки | Сбой → действие |
-|---|---|---|---|---|
-| 1 | M1 | Агностицизм к проекту-хосту | Обоснованный | Пересмотреть для соответствия соглашениям хоста |
-| 2 | M2 | Редакционная дисциплина (журнал раскрытия) | Обоснованный | Добавить маркеры раскрытия |
-| 3 | M3 | Десять измерений качества | Механический + обоснованный | Пересмотреть по не прошедшим измерениям |
-| 4 | M4 | Самоприменение (блок верификации присутствует) | Обоснованный | Записать блок верификации |
-| 5 | M5 | Принцип авторитета (без выдуманных идентичности / конечной точки / секрета) | Механический | Направить на запрос |
-| 6 | M6 | Внедрение экспертизы (выявленные пробелы) | Обоснованный | Выявить пробелы; процитировать уточнения |
-| 7 | M7 | Аннотация вариантов (маркер Recommended + обоснование по драйверу) | Механический | Аннотировать наборы вариантов |
-| 8 | M8 | Определённость (без уклончивости в предписывающей прозе) | Механический | Преобразовать уклончивые формулировки в условные конструкции |
-| 9 | M9 | Визуальный рычаг (структурные темы сопровождаются диаграммами) | Механический + обоснованный | Создать / обновить диаграмму |
-| 10 | M10 | Двунаправленное связывание (взаимные обратные указатели замкнуты) | Механический | Замкнуть полурёбра |
-| 11 | M11 | Гибкие спринты (Цель / Бэклог / DoR / DoD / Ревью / Ретроспектива) | Обоснованный | Реструктурировать в виде спринтов |
-| 12 | M12 | Отчётность по фазам и каноническая компоновка | Механический + обоснованный | Создать сводку; перенести в каноническую компоновку |
-| 13 | M13 | Ремесло кода (линтер / форматирование / проверка типов; магические числа; bare-except) | Механический | Применить правила ремесла кода для каждого языка |
-| 14 | M14 | Системность (объявляет вышестоящие / нижестоящие / равноправные / принуждающие элементы) | Механический + обоснованный | Объявить; проиндексировать в реестрах |
-| 15 | M15 | Готовность к продакшену (тесты + документация + CHANGELOG + соответствующий коммит + зелёный CI + стабильность semver) | Механический + обоснованный | Добавить недостающие поверхности |
+## Пятнадцать критериев
 
-Шлюз запускает только машинно проверяемые валидаторы. Обоснованное суждение, которого требуют пункты класса «Обоснованный», и обоснованная часть каждого пункта класса «Механический + обоснованный» оцениваются в ходе ревью.
+[Реестр внешнего соответствия](/docs/governance/outward-conformity-registry)
+описывает, чего требует каждый критерий, M1–M15.
+[Реестр шлюза](/docs/governance/pre-emission-gate-registry) говорит, что делать,
+когда какой-то из них не выполнен, и как записать результат.
 
-## Уровни тяжести
+- **Проверяются программой:** M5, M7, M8, M10 и M13.
+- **Частично программой, частично при ревью:** M3, M9, M12, M14 и M15.
+- **Оцениваются только при ревью:** M1, M2, M4, M6 и M11.
 
-У шлюза нет уровней «Критический», «Важный» или «Рекомендательный» и нет порога в две находки. Без `--strict` (или `APOTHEM_CONFORMITY_STRICT=1`) шлюз сообщает о находках и завершается с кодом `0`. С `--strict` проверка одного файла или хука завершается с кодом `2`, если не проходит какой-либо сопоставитель, а запуск по всему корпусу (`--all` или `--all-perwrite`) завершается с кодом `2`, если не проходит блокирующий валидатор или сопоставитель; рекомендательные находки только выводятся в отчёт. Запуск `--all-perwrite`, который не прочитал ни одного файла, встретил запись индекса, ведущую за пределы проекта, или встретил файл, который не смог прочитать, либо текстовый файл больше его ограничения на размер, сообщает `passed: false`, с `check_error`, когда список отслеживаемых файлов не читается (например, в папке вне рабочего дерева git), поэтому с `--strict` он тоже завершается с кодом `2`. Установленный хук Write/Edit не передаёт `--strict`, поэтому он сообщает о находках и запись продолжается, если только `APOTHEM_CONFORMITY_STRICT=1` не задана в его переменных окружения.
+## Из-за чего запуск не проходит
 
-При запусках `--all` и `--check` отдельный валидатор, который не смог завершиться, тоже не проходит. Валидатор, который всё ещё работает через 10 минут, останавливается, а валидатор, чья собственная команда `git` превышает своё ограничение по времени или завершается сбоем в найденном им чекауте, сообщает об этом; любой такой результат несёт `passed: false` и `check_error`, объясняющий причину, поэтому с `--strict` он тоже завершается с кодом `2`. [Запуск шлюза соответствия](/docs/usage/conformity-gate) перечисляет эти ограничения.
+По умолчанию шлюз работает в режиме предупреждений: сообщает о замечаниях и
+завершается с кодом `0`. С `--strict` или `APOTHEM_CONFORMITY_STRICT=1` в
+окружении он завершается с кодом `2`, когда запуск не проходит:
+
+| Запуск | Не проходит, когда |
+|---|---|
+| Один файл или вызов из хука (`--hook`) | У любого валидатора per-write есть замечание. |
+| Один валидатор (`--check <name>`) | Этот валидатор не проходит, если только он не рекомендательный. |
+| `--all-perwrite` | Есть замечание у `binding-reciprocity-grep`, `completion-claim-grep`, `option-annotation-grep` или `unpinned-action-grep`. Остальные валидаторы per-write только сообщают. |
+| `--all` | Не проходит отдельный (standalone) валидатор, который применим к проекту, если только он не рекомендательный. [Какие применимы](/docs/usage/conformity-gate#check-a-project-other-than-apothem), зависит от проекта. |
+
+Эти отдельные валидаторы рекомендательные, поэтому их замечания только
+выводятся:
+
+```text
+agents-md-coverage-grep
+docstring-sections-grep
+field-convention-grep
+freshness-token-grep
+gate-evidence-grep
+plan-next-step-consistency-grep
+reference-token-grep
+workspace-tree-grep
+```
+
+Проверка, которая не смогла выполнить свою работу, тоже не проходит, будь она
+рекомендательной или нет: валидатор, у которого вышло время, который не нашёл что
+проверять там, где что-то ожидал, или не смог прочитать репозиторий, а также
+запуск `--all-perwrite`, который не прочитал ни одного файла или наткнулся на
+файл, который не смог прочитать. Исключение — аварийно завершившийся валидатор
+per-write: он считается пройденным. В JSON-отчёте по одному файлу ошибка есть в
+`error`; `--all-perwrite` и обычный вызов `--hook` её не показывают. Уровней
+серьёзности и порога по числу замечаний нет.
 
 ## Валидаторы
 
-Механическая часть находится в [`src/apothem/conformity/`](https://github.com/ahmed-g-gad/apothem/tree/main/src/apothem/conformity), а оркестрирует её [`src/apothem/conformity/gate.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/gate.py).
-Каждый валидатор запускается одним из трёх способов:
+Код находится в [`src/apothem/conformity/`](https://github.com/ahmed-g-gad/apothem/tree/main/src/apothem/conformity),
+а запускает его [`gate.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/gate.py).
+Каждый валидатор работает одним из трёх способов:
 
-- **per-write**: при каждой ожидающей записи (`--hook`) или для каждого отслеживаемого файла с `--all-perwrite`, который читает только обычные файлы внутри проекта и подсчитывает пропущенные пути (ссылки, именованные каналы, устройства, записи, ведущие за пределы проекта).
-- **standalone**: по всему репозиторию с `--all` или по одному с `--check <name>`.
-- **change-set**: по проиндексированному diff, запускается напрямую из корня чекаута как `PYTHONPATH=src python -m apothem.conformity.semver_stability_grep --staged`, а не через шлюз.
+- **per-write**: на одном файле, при каждой предстоящей записи (`--hook`) или на
+  каждом отслеживаемом файле (`--all-perwrite`).
+- **standalone**: на всём проекте (`--all`) или по одному (`--check <name>`).
+- **change-set**: на подготовленном (staged) diff,
+  [отдельной командой](/docs/usage/conformity-gate#check-a-staged-change), а не
+  через шлюз.
 
-Приведённая ниже таблица генерируется из модулей валидаторов.
+Таблица создаётся из модулей валидаторов.
 
 {/* apothem:generated-reference:start */}
 
-The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 change-set. The gate registers the per-write and standalone ones.
+The conformity package ships 57 validators: 21 per-write, 35 standalone and 1 change-set. The gate registers the per-write and standalone ones.
 
 | Validator | Runs | Rule anchor | What it checks |
 | --- | --- | --- | --- |
@@ -60,16 +89,18 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `binding-reciprocity-corpus-grep` | standalone | M10 bidirectional-binding §2 (↔ self-reciprocal) | Cross-file binding-reciprocity corpus walk — the ↔-symmetric half-edge check. |
 | `binding-reciprocity-grep` | per-write | M10 bidirectional-binding §Notation | Flag binding declarations using non-canonical arrow notation. |
 | `brand-mark-grep` | per-write | rules/plain-language.md (brand-mark display/identifier casing) | Flag brand-mark display/identifier form drift on brand-touched surfaces. |
+| `cited-path-grep` | standalone | rules/code-craft-markdown.md §6 Link Discipline | Flag a cited rule, command, agent or skill path or section that is absent. |
 | `commented-out-code-grep` | per-write | M13.1 why-not-what comments | Flag substantial commented-out code blocks left in source. |
 | `completion-claim-grep` | per-write | rules/session-closure.md (verifiable-close output honesty) | Flag unsupported completion / guarantee claims in cohort prose. |
 | `conventional-commit-grep` | standalone | CLAUDE.md Coding Conventions — Conventional Commits | Flag HEAD commit messages that drift from the Conventional-Commits grammar. |
 | `copilot-instructions-presence-grep` | per-write | — | GitHub Copilot surface presence check. |
 | `cross-platform-matrix-grep` | standalone | cross-platform OS x Python CI matrix | Verify CI declares a cross-platform OS x Python matrix. |
-| `determinism-grep` | standalone | rules/determinism.md | Prove every command and skill surface has a deterministic output shape. |
+| `determinism-grep` | standalone | rules/dynamism.md §4 | Prove every command and skill surface has a deterministic output shape. |
 | `diagram-staleness-grep` | per-write | M9 visual-leverage §Fidelity | Flag diagrams whose verification date is missing or stale. |
+| `docstring-sections-grep` | standalone | rules/code-craft-comments.md §2 (the documentation block) | Report public Python units whose docstring lacks the required sections. |
 | `dynamism-grep` | standalone | rules/dynamism.md (static-version embeds) | Flag static-string version embeds in dynamism-required surfaces. |
 | `editorconfig-presence-grep` | standalone | supply-chain SOTA-rigor §editorconfig | Verify a canonical .editorconfig is present at the project root. |
-| `file-header-grep` | per-write | — | Authorship-header presence and canonical-form check. |
+| `field-convention-grep` | standalone | rules/host-discovery.md (the project's convention first) | Report writing, style and format bans that state no default and no reason. |
 | `freshness-token-grep` | standalone | rules/freshness-facade.md | Flag freshness-narrative phrases on shipped public surfaces. |
 | `frontmatter-grep` | per-write | the per-class frontmatter JSON Schemas (src/apothem/schemas/) | Validate per-artifact-class YAML frontmatter against required-key sets. |
 | `frontmatter-value-grep` | standalone | per-class JSON Schema enum/pattern value constraints | Validate frontmatter VALUES against the per-class JSON Schema enum/pattern constraints. |
@@ -82,10 +113,10 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `magic-number-grep` | per-write | M13.10 magic numbers | Flag magic numbers in source code. |
 | `multi-surface-coherence-grep` | per-write | — | Shared-claim coherence across AI-conventions surfaces. |
 | `naming-grep` | standalone | CLAUDE.md Coding Conventions (kebab-case naming) | Validate filesystem paths against the canonical naming convention. |
-| `no-global-plans-grep` | standalone | CLAUDE.md Plans Discipline (no global plans) | Walk the git index for tracked plans paths; fail when found. |
+| `no-global-plans-grep` | standalone | CLAUDE.md Plans Discipline (no global plans) | Check the git index and the disk for misplaced plans and private state. |
 | `no-toplevel-docs-grep` | standalone | single-source-of-truth (docs live in site/, not root docs/) | Fail when a top-level ``docs/`` directory exists at the repository root. |
 | `oidc-trusted-publishing-grep` | standalone | OIDC trusted publishing | Verify release workflows use OIDC trusted publishing. |
-| `option-annotation-grep` | per-write | M7 option-annotation (H6 per-option bind) | Enforce the per-option Recommended label-to-body bind (H6). |
+| `option-annotation-grep` | per-write | rules/interactive-questions-detail.md §Option annotation (H6 per-option bind) | Enforce the per-option Recommended label-to-body bind (H6). |
 | `orphan-output-grep` | per-write | M12 canonical-layout + M14 systemicity | Flag artifacts emitted to non-canonical locations or without provenance. |
 | `permissions-minimum-scope-grep` | standalone | minimum-scope workflow permissions | Verify every GitHub Actions workflow declares a minimum-scope ``permissions:`` block. |
 | `plain-language-grep` | standalone | rules/plain-language.md — user-facing prose | Flag mechanistic / harness-internal vocabulary in user-facing prose. |
@@ -94,7 +125,7 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `plans-discipline-language-grep` | standalone | CLAUDE.md Plans Discipline (multi-surface language) | Verify the canonical Plans Discipline language reaches every required surface. |
 | `production-ready-pr-grep` | per-write | M15 production-ready §Same-change-set | Flag commits whose change-set lacks the production-ready four-class shape. |
 | `recommend-next-step-grep` | standalone | rules/recommend-next-step.md | Verify every command file carries a `## Recommended Next Step` block. |
-| `redundancy-grep` | standalone | rules/operational-mandates.md §CM-7 coherent-product non-redundancy | Flag substantively-duplicated paragraphs across the governed corpus. |
+| `redundancy-grep` | standalone | rules/operational-mandates.md §CM-4 one copy of everything | Flag substantively-duplicated paragraphs across the governed corpus. |
 | `reference-token-grep` | standalone | rules/own-voice-reimplementation.md | Flag leaked reference-platform branding tokens on authored surfaces. |
 | `registry-capability-consistency-grep` | standalone | rules/agent-capability-discipline.md — registry capability cells backed by evidence | Flag registry capability cells not backed by install / materializer / projection evidence. |
 | `secret-leak-grep` | per-write | M13.8 security + M15 production-ready | Block emission of artifacts containing hardcoded credentials. |
@@ -105,79 +136,37 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `unpinned-action-grep` | per-write | M15 production-ready §Supply-chain | Flag GitHub Actions workflows that pin actions to mutable refs. |
 | `user-confirm-grep` | per-write | M5 authority-inquiry §10 | Block emission of artifacts containing unresolved authority placeholders. |
 | `workflow-concurrency-grep` | standalone | workflow concurrency + per-job timeouts | Enforce concurrency + per-job timeout discipline on GitHub workflows. |
+| `workspace-tree-grep` | standalone | rules/canonical-layout.md §8 (sole structured workspace) | Check the whole ``.apothem/`` workspace tree against the canonical layout. |
 
 {/* apothem:generated-reference:end */}
 
-## Запуск шлюза
+## Зачем путь к скрипту и флаги
 
-В установленном окружении шлюз запускается автоматически: `settings.json`
-Claude Code подключает его как хук `PreToolUse`, который перед каждым Write/Edit
-вызывает материализованную копию в `~/.claude/.apothem/support/conformity/gate.py`.
-Затем шлюз проверяет только записи в пределах области действия своего хука, а
-запись вне этой области проходит молча;
-[Запуск шлюза соответствия](/docs/usage/conformity-gate) перечисляет эту область.
+После установки скриптом шлюз находится в
+`~/.apothem/src/apothem/conformity/gate.py` (в Windows —
+`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`). В локальной копии
+репозитория это `src/apothem/conformity/gate.py`. Когда вы проверяете файлы,
+которым не доверяете, запускайте этот файл с `-E -s`, а не
+`python -m apothem.conformity.gate`.
 
-Запускайте шлюз по пути к его скрипту с `-E -s`, как в примерах ниже, а не как
-`python -m apothem.conformity.gate`. Проверяемый проект может содержать файл,
-названный как один из модулей шлюза, и Python не должен его загружать. `-m`
-ставит текущую папку первой в пути поиска модулей Python; запуск скрипта
-ставит туда вместо неё собственную папку скрипта. Одного этого недостаточно:
-пустая или относительная запись в `PYTHONPATH` тоже обозначает текущую папку.
-`-E` заставляет Python игнорировать `PYTHONPATH` и другие переменные `PYTHON*`,
-а `-s` исключает ваши пользовательские site-packages. Шлюзу ничего не нужно ни
-оттуда, ни оттуда. Эти флаги не пускают файлы проекта только в собственный код
-Python шлюза; `git`, который запускает шлюз, рассматривается ниже. После
-установки скриптом скрипт находится в `~/.apothem/src/apothem/conformity/gate.py`
-(в Windows — `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`,
-запускается с `python` вместо `python3`); в чекауте это
-`src/apothem/conformity/gate.py`. Шлюз запускает каждый отдельный валидатор в
-собственном процессе, тоже с `-E -s` и без текущей папки в пути поиска. По
-умолчанию шлюз рекомендательный: он сообщает о находках и завершается с кодом
-`0`. Добавьте `--strict`, чтобы завершаться с кодом `2` при блокирующей находке.
-Неизвестное имя валидатора приводит к завершению с кодом `3`.
+В проекте может лежать файл с тем же именем, что и один из модулей шлюза, и Python
+не должен его загрузить:
 
-`--all`, `--all-perwrite`, три отдельных валидатора и проверки набора изменений
-`--staged` запускают `git` в проверяемом проекте. Каждый из них запускает git
-только из записи `PATH` с полным путём, отключив каждую настройку `.git/config`
-этого репозитория, о которой известно, что она запускает программу, и
-заблокировав загрузку недостающего объекта, поэтому проект, полученный от
-кого-то другого вместе со своей папкой `.git`, не может заставить их запустить
-программу через эти настройки.
-[Запуск шлюза соответствия](/docs/usage/conformity-gate) перечисляет эти
-настройки и два остающихся ограничения: git всё ещё может прочитать путь,
-который репозиторий называет в любой настройке или файле (`include.path`,
-`core.worktree`, строка `gitdir:` файла `.git` и другие), а более поздний
-выпуск git может добавить новую настройку.
+- `-m` ставит текущую папку первой в пути поиска модулей Python. При запуске
+  скрипта туда ставится папка самого скрипта.
+- `-E` игнорирует `PYTHONPATH`, где пустая или относительная запись тоже означает
+  текущую папку, и остальные переменные `PYTHON*`.
+- `-s` исключает ваш пользовательский site-packages.
 
-```shell
-gate=~/.apothem/src/apothem/conformity/gate.py   # or src/apothem/conformity/gate.py
+Шлюз запускает каждый отдельный валидатор так же.
 
-# Every standalone validator across the repository:
-python3 -E -s "$gate" --all .
+Эти флаги защищают только Python. Некоторые проверки, в том числе
+`--all-perwrite`, ещё и запускают `git` в проекте; шлюз отключает те настройки из
+`.git/config` проекта, про которые известно, что они запускают программу.
+Подробности и остающиеся ограничения — в разделе
+[Проверка проекта, полученного от кого-то другого](/docs/usage/conformity-gate#check-a-project-that-came-from-someone-else).
 
-# The same sweep, failing on a blocking finding (the CI form):
-python3 -E -s "$gate" --all --strict .
+## Связанные страницы
 
-# Every per-write validator against every tracked file:
-python3 -E -s "$gate" --all-perwrite .
-
-# One validator by name (names come from --list):
-python3 -E -s "$gate" --check naming-grep .
-
-# List every registered validator as JSON:
-python3 -E -s "$gate" --list
-
-# Single-file dispatch (mimics the PreToolUse hook; add --json for the full report):
-echo '{"tool_input": {"file_path": "path/to/file", "content": "..."}}' \
-    | python3 -E -s "$gate" --hook
-```
-
-`python3 -E -s "$gate" --help` выводит краткую справку по использованию.
-Полную процедуру см. в [Запуск шлюза соответствия](/docs/usage/conformity-gate).
-
-## Справочник
-
-- [Реестр шлюза предэмиссии](/docs/governance/pre-emission-gate-registry) — канонические определения пунктов
-- [Реестр внешнего соответствия](/docs/governance/outward-conformity-registry) — подробная семантика M1-M15
-- [Сквозные мандаты](/docs/governance/cross-cutting-mandates) — источник истины по мандатам
-- [Дисциплина производительности](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/performance-discipline.md) — бюджеты времени выполнения по классам
+- [Сквозные обязательные требования](/docs/governance/cross-cutting-mandates): требования, стоящие за критериями
+- [Дисциплина производительности](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/performance-discipline.md): лимиты времени выполнения

@@ -1,11 +1,8 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-10-26 %%
-%% provenance: commands/research-analysis.md §Workflow %%
 %% cross-reference: agents/fact-checker.md, commands/research-experiment.md, commands/research-paper.md, rules/pre-emission-gate.md %%
 flowchart TD
     Start[/research-analysis invoked] --> Gate0{Sequence Gate: raw data + preregistration.md present?}

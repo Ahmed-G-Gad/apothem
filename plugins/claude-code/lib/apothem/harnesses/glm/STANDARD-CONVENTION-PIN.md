@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # GLM (Z.ai) Standard Convention Pin
 
 ## Snapshot
@@ -64,6 +62,11 @@
   uses `https://api.z.ai/api/v1`; the model-switching guide names the
   Responses URL for Codex and the Chat Completions URL for other
   OpenAI-compatible tools.
+- `OPENAI_BASE_URL` and `OPENAI_API_KEY`: `glm.toml` records each OpenAI
+  endpoint and the key under these names, which are Apothem's choice. Z.ai's
+  quick-start, model-switching and other-tools pages (read 2026-12-24) give the
+  URLs and ask for a Z.ai API key but name no variable, so whether a tool reads
+  these two depends on the tool.
 - Canonical filename: `.apothem/providers/glm.toml`. The adapter is
   project-scope and writes only `<project>/.apothem/providers/glm.toml`, an
   Apothem-owned TOML provider file recording the three endpoints, an
@@ -101,6 +104,13 @@ statements; it is the same vendor, not an independent source. The template
 keeps the `<GLM_MODEL_ID>` placeholders and carries a `TODO(clarify)` comment
 above them, and the operator decides which mapping to use.
 
+## Browser and Computer Use
+
+- Capability: `computer_use` = browser **not-applicable-model-backend**, desktop **not-applicable-model-backend**.
+  The backing dimension for `rules/tool-use-discipline.md` §4 (the most
+  direct tool first; desktop control only where nothing else reaches).
+- Not applicable: GLM is a model backend the adapter projects into a provider file, not an agent with tools of its own; the tool that uses the backend decides browser and desktop control.
+
 ## Vendor Sources
 
 Retrieved 2026-11-28 unless marked.
@@ -115,14 +125,6 @@ Retrieved 2026-11-28 unless marked.
 ## Discovery Targets
 
 - None. No capability cell for this harness is discovery-pending.
-
-## Recommended Postfix Rendering
-
-- Status: not applicable.
-- Mechanism: GLM is a model backend, not a coding-agent tool with an
-  option-rendering surface. Apothem renders no recommended-option label here.
-- Boundary: this pin claims no harness-native recommended-option widget; the
-  backend exposes no agent UI surface to render one.
 
 ## Long Context and Compaction
 

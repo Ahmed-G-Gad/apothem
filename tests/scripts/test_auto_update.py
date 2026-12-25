@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the ``auto_update`` checkout updater.
 
 ``scripts/dev/auto_update.py`` surfaces (and, with ``--apply``, fast-forwards

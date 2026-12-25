@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The refresh and ``--check`` runs of scripts/dev/refresh_ci_locks.py, with uv stubbed.
 
 ``test_refresh_ci_locks.py`` pins the lock table, the header, the date and cooldown
@@ -25,8 +23,6 @@ import refresh_ci_locks  # noqa: E402
 HASH_A = "a" * 64
 HASH_B = "b" * 64
 HASH_C = "c" * 64
-# Built in two pieces so the REUSE parser does not read this literal as a licence tag.
-SPDX_LINE = "# SPDX-License-" + "Identifier: MIT"
 STAMP = "2026-10-29T00:00:00Z"
 CUTOFF = "2026-10-22T00:00:00Z"
 UV = "0.11.14"
@@ -108,7 +104,7 @@ def test_refresh_writes_every_lock_with_lf_endings(
         data = path.read_bytes()
         assert b"\r" not in data
         text = data.decode("utf-8")
-        assert text.startswith(SPDX_LINE)
+        assert text.startswith("# Hash-locked requirements for CI")
         assert refresh_ci_locks.parse_header(text) == refresh_ci_locks.ParsedHeader(
             STAMP, 7, CUTOFF, UV
         )

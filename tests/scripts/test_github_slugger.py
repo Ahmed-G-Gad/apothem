@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/dev/github_slugger.py, the port of github-slugger 2.0.0.
 
 The expected ids below were produced by github-slugger 2.0.0 itself (the

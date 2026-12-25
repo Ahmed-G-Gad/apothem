@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Related-work section from supplied sources
 
 Detail for `related` mode. The section is built from the papers the user supplied and nothing else. The skill does not search and does not add a paper from memory, even a famous one.
@@ -12,7 +10,7 @@ Detail for `related` mode. The section is built from the papers the user supplie
 
 ## Shape of the draft
 
-Two to five themes, each a paragraph or two, in this order: background that every reader needs, the lines of work closest to the draft, then the gap the position fills. Inside a theme, say what the line of work established, how the supplied papers differ from one another, and where the draft's contribution sits against them. A last paragraph names the closest work in the set and states the difference. When the set holds no work that close, the paragraph carries a marker instead of a guess.
+Themes, two to five by default, each a paragraph or two, in this order: background that every reader needs, the lines of work closest to the draft, then the gap the position fills. Inside a theme, say what the line of work established, how the supplied papers differ from one another, and where the draft's contribution sits against them. A last paragraph names the closest work in the set and states the difference. When the set holds no work that close, the paragraph carries a marker instead of a guess.
 
 ## Sentence rules
 
@@ -52,4 +50,4 @@ End with one plain line: *This report covers the supplied set. It does not descr
 
 - A related-work section inside a suite's manuscript is `commands/research-paper.md`, which draws on the suite's ledger.
 - To check that the references in the finished section exist and say what the text attributes to them, use `agents/citation-auditor.md`.
-- To find sources for the markers, use `skills/multi-source-research/SKILL.md` or `agents/research-scout.md`, then run `related` mode again with the enlarged set.
+- To find sources for the markers, use `/research --depth light` or `agents/research-scout.md`, then run `related` mode again with the enlarged set.

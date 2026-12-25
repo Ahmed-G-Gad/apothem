@@ -1,60 +1,34 @@
 ---
 title: "/dependency-audit"
-description: "/dependency-audit — Per-dependency audit pass (direct + transitive) for license, CVE, and freshness."
+description: "Audits direct and indirect dependencies for vulnerabilities, licenses and loose pins."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Dep auditor
-- **Pipeline position:** fortress
+Checks every dependency, direct and indirect, for known vulnerabilities, malicious
+packages, license conflicts, deprecated or withdrawn versions, and missing pins. For
+one named CVE, use the `vuln-triage` skill; for signing and provenance, use
+[`/supply-chain-audit`](/docs/pipeline/supply-chain-audit).
 
-Per-dependency audit pass (direct + transitive) for license, CVE, and freshness.
+## Usage
 
-## Canonical invocation
-
-```bash
-/dependency-audit
+```text
+/dependency-audit path/to/repo/ [--focus MANIFEST_OR_DEP] [--dry-run]
 ```
 
-With arguments:
+| Argument | What it does |
+| --- | --- |
+| `path/to/repo/` | Required. The repository. |
+| `--focus` | Checks one manifest or one dependency. |
+| `--dry-run` | Reports what it would check, and writes nothing. |
 
-```bash
-/dependency-audit [path/to/repo/] [--focus MANIFEST_OR_DEP] [--dry-run]
-```
+## What can go wrong
 
-## Inputs
+- **It refuses to start without an up-to-date lockfile.** Create or refresh the
+  lockfile, then run it again. Go projects use `go list -m all` instead.
+- **It asks which licenses you accept** when the project does not say.
+- **A scanner is not installed.** That check is recorded as not run.
 
-Host repository dependency manifests
+## What it writes
 
-## Outputs
-
-Dependency findings at `_inputs/dependency-audit-findings.md`
-
-## Downstream
-
-The dependency-audit stage of the Audit Review Sequence
-
-## Workflow phases
-
-The command runs five phases: input ingest, per-dependency walk, per-finding triage, findings emission, and the validation gate.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Quality gate FAIL | Output does not meet standards | Fix the output and re-run |
-| Missing input file | No dependency manifest resolves at the repository root | Pass a repository root that contains a dependency manifest |
-
-## Examples
-
-```bash
-# Dry-run to preview what would happen
-/dependency-audit --dry-run
-
-# Execute against a repository root
-/dependency-audit path/to/repo/
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Master Plan Suite Template](/docs/reference/commands)
+`_inputs/dependency-audit-findings.md`. A malicious package, a CVSS score of 7.0 or
+more, or a vulnerability known to be exploited is always HIGH. See the
+[rules the audits share](/docs/pipeline#rules-the-audits-share).

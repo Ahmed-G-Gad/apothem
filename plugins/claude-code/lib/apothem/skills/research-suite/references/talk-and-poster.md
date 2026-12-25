@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Talk and Poster Adaptation
 
 Reference surface for the [`research-suite`](../SKILL.md) skill, read by
@@ -20,7 +18,7 @@ selectively, beside `SKILL.md`, so the router's entry-point stays tight.
 - [Host-skill hand-off](#host-skill-hand-off)
 - [Compiled-artifact check](#compiled-artifact-check)
 - [Checklist lines this surface adds](#checklist-lines-this-surface-adds)
-- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+- [Bindings](#bindings)
 
 This surface adds operational detail to three existing rigor mandates: **R4** as
 `/research-disseminate` applies it (a public claim traces to the published
@@ -51,9 +49,9 @@ page and the date read are recorded in `{suite}/_outputs/dissemination-plan.md`
 
 ## Time budget
 
-1. Start from the slot. Subtract the time for in-slot questions (none when they follow the slot), for transitions between sections, and for a reserve the operator confirms. The remainder is the speaking time.
+1. Start from the slot. Subtract the time for in-slot questions (none when they follow the slot), for transitions between sections, and for a reserve the user confirms. The remainder is the speaking time.
 2. Allocate the speaking time to the talk's sections: question and motivation, approach, results, limits and implications, conclusion. The sections MUST sum exactly to the speaking time, and the speaking time plus the in-slot questions, transitions and reserve MUST sum exactly to the slot. The plan prints both sums.
-3. Derive the slide count from the allocated time at a pace the operator confirms. The plan states the pace; it never carries a default.
+3. Derive the slide count from the allocated time at a pace the user confirms. The plan states the pace; it never carries a default.
 4. Follow the paper's order: question, approach, results, limits, implications. The motivation and background slides carry only what the paper states and cites, and a fresh literature search adds none. The implications slide carries only implications the paper states (R4). A key number on a slide keeps the qualifiers named in step 5 of the poster procedure (R7).
 5. Write the cut plan: an ordered list of what to drop when the talk runs behind, each entry naming its slide. The conclusion and the main result MUST NOT appear on it.
 
@@ -68,9 +66,9 @@ Build the question list from these sources only:
 - the not-judged list the review report records for each axis, which §1 also carries;
 - the limits and threats to validity the paper itself states;
 - the ablations and extended results the main talk leaves out;
-- questions the operator supplies through the structured-inquiry channel.
+- questions the user supplies through the structured-inquiry channel.
 
-A question from any other source is the operator's to add, never the plan's to
+A question from any other source is the user's to add, never the plan's to
 guess. Each entry carries the question, the prepared answer, and the locus in the
 paper that supports the answer (R4). A question whose honest answer needs
 evidence the paper lacks is marked `outside-the-paper`: the prepared reply says
@@ -85,7 +83,7 @@ time budget.
 ## Poster adaptation
 
 1. **Read the specification.** Take the poster's size, orientation, accepted file type and submission stage from the venue-rule register in the publication record §1. When they are absent, read them from the venue's official page and record the page and the date in the dissemination plan §3, or ask.
-2. **Fix the budgets at intake.** Record the number of key messages, the word budget and the figure budget as operator-confirmed values. The plan carries no default for any of the three.
+2. **Fix the budgets at intake.** Record the number of key messages, the word budget and the figure budget as user-confirmed values. The plan carries no default for any of the three.
 3. **Choose the key messages from the paper.** Each key message traces to a contribution the paper states in its abstract or results. A claim the paper makes only in passing is not promoted to a key message.
 4. **Map sections to panels.** Record a table with one row per manuscript section: the panel it feeds, what carries over, what is dropped.
 5. **Condense with the qualifiers attached.** Every key number keeps the sample size, effect size and uncertainty interval the paper reports for it, and the limitation the paper attaches to it (R7, R4). A number on the poster without its qualifiers fails the claim-match check.
@@ -104,7 +102,7 @@ time budget.
 
 ## Host-skill hand-off
 
-The plan does not itself build the deck or the poster. When the operator asks
+The plan does not itself build the deck or the poster. When the user asks
 for a draft and the host exposes a builder, find a slide, poster or document
 skill by capability through `rules/host-discovery.md`, with the same capability
 match and the same one-candidate, several-candidates and no-candidate handling as
@@ -144,7 +142,7 @@ Checks 1 to 4 read the file, 5 and 6 read the rendered page, 7 is asked of the v
 
 Discover the inspection tooling through `rules/host-discovery.md`; do not
 assume a named utility. Run the commands through the host's shell where the
-stage is granted one; otherwise list the exact commands for the operator and
+stage is granted one; otherwise list the exact commands for the user and
 read the output they return. Record the commands, the output and the outcome per
 item. An item that was not run is `unmet`.
 
@@ -165,7 +163,7 @@ evidence for `met`, for each of these:
 - the hand-off outcome is recorded, either the builder and the file passed or the statement that nothing was built;
 - the compiled-artifact check passed for each poster or deck PDF the stage produced or received, or is recorded as not applicable because none exists.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● The talk and poster plans in `/research-disseminate` (Phase 2) and the readiness lines it adds at Phase 4. ● The compiled-document check on the manuscript PDF in `/research-publish` (Phase 2 and the submission checklist).
 - **Satisfies →** ● The [`research-suite`](../SKILL.md) skill's reference-surface obligation (the talk-and-poster surface loads selectively, beside the router).

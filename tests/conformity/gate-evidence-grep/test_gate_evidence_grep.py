@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behaviour contract for the gate-evidence-grep validator.
 
 The validator walks ``<root>/.apothem/plans/<suite>/`` and flags a gate claim

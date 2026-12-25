@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the solo-maintainer self-merge ceremony.
 
 ``scripts/dev/admin_merge.py`` runs a temp-toggle ceremony: capture the

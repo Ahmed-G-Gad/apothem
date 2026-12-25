@@ -1,129 +1,209 @@
 ---
-title: "Adaptor harness"
-description: "Adaptor harness Apothem — satu profil bersama, tujuh belas target yang didukung."
+title: "Adapter harness"
+description: "Dua puluh alat yang disiapkan Apothem, cara memasang satu, dan apa yang berlaku sama untuk semuanya: pemeriksaan, pembaruan, pencopotan, skill bersama, hook, dan masalah umum."
 machineTranslated: true
-sourceHash: "5b74613efea54d7b"
+sourceHash: "e0165e0700e3eb40"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem menyertakan tujuh belas adaptor harness bawaan. Setiap adaptor menerjemahkan
-kohor bersama yang sama menjadi berkas native-platform di tempat platform mendukungnya
-dan pohon pendukung milik-Apothem di tempat yang tidak.
+Apothem menyiapkan dua puluh alat dari satu profil. Masing-masing punya adapter yang menulis
+berkas yang dibaca alat itu, dan sebuah halaman di sini yang menjelaskan apa saja berkas tersebut. Halaman ini
+memuat hal yang sama untuk semuanya.
 
 ## Harness yang didukung
 
-Registri yang didukung berisi tepat tujuh belas adaptor. Gunakan nama instal
-yang tepat ini dengan `--harness`, atau gunakan `all` untuk himpunan registri
-deterministik:
+Pakai nama-nama ini dengan `--harness`:
 
 ```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
+Set up once, in your home directory
+  antigravity  claude-code  cline  codex  deepseek-harness
+  hermes  open-claw  opencode  qwen-code
+
+Set up in each project, with --project PATH
+  codebuddy  gemini-cli  github-copilot  glm  grok-build  kimi-code
+  kiro  muse-code  trae  windsurf  zed
 ```
 
-Satu adapter dalam daftar ini lawas dan menerima perbaikan, bukan fitur baru: [halamannya](/docs/harnesses/gemini-cli) mencantumkan akun yang masih memakai alat itu, dan pengguna baru memilih [adapter Antigravity](/docs/harnesses/antigravity) sebagai gantinya.
+Satu di antaranya legasi dan mendapat perbaikan, bukan fitur baru:
+[halamannya](/docs/harnesses/gemini-cli) mencantumkan akun yang masih memakai alat
+tersebut. Pengguna baru memilih [Antigravity](/docs/harnesses/antigravity) saja.
 
-Matriks registri terperinci, jalur target, status kapabilitas, dukungan MCP,
-dan bukti convention-pin berada di [referensi registri teknis](/docs/reference/harness-registry).
+[Registri harness](/docs/reference/harness-registry) membandingkannya: berkas yang
+ditulis masing-masing, apa yang didukung masing-masing, dan alat mana yang membaca berkas milik alat lain. Untuk melihat
+cara sebuah adapter dibangun, baca
+[Abstraksi adapter harness](/docs/architecture/harness-adapter-abstraction).
 
-## Instal beberapa harness
-
-Instal satu harness, atau gunakan `all` untuk memilih registri dalam urutan
-deterministik. Harness cakupan-proyek memerlukan `--project PATH`; itu termasuk `all`
-karena registri mencakup target cakupan-pengguna maupun cakupan-proyek.
+## Instalasi
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
 apothem install --harness kiro --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## Verifikasi instalasi Anda
+- **Alatnya harus ada di mesin Anda.** Menyebut alat yang tidak ditemukan berhenti dengan
+  kesalahan, dan `all` melewatinya. `--include-absent` tetap memasang
+  ([cara sebuah alat ditemukan](/docs/cli-reference/install#tool-detection)).
+- **`all` juga melewati** alat di `exclude_harnesses` pada profil, dan
+  [penyedia model](/docs/harnesses/glm), yang Anda pasang dengan menyebut namanya. Pilihan gabungan itu memerlukan
+  `--project` hanya bila salah satu alat yang disiapkannya adalah alat per proyek.
+- `--dry-run` menampilkan apa yang akan ditulis dan tidak menulis apa pun.
+- `--profile PATH` memakai profil selain `~/.config/apothem/profile.yaml`.
 
-Verifikasi setiap adaptor harness satu per satu, atau panggil `apothem doctor` untuk
-ringkasan status-instal per-adaptor di seluruh adaptor yang terdaftar:
+[`apothem install`](/docs/cli-reference/install) mencantumkan setiap opsi.
+
+## Periksa, perbarui, dan copot [#check-update-and-uninstall]
+
+Tambahkan `--project /path/to/project` untuk alat per proyek.
 
 ```bash
-apothem verify --harness claude-code
-apothem verify --harness all --project /path/to/project
-apothem doctor
+apothem verify --harness <name>
+apothem update --harness <name>
+apothem uninstall --harness <name>
 ```
 
-## Cara kerja adaptor
+`--harness all` berfungsi dengan masing-masing, dan memerlukan `--project` bila ada alat per proyek di
+antaranya. [`apothem doctor`](/docs/cli-reference/doctor) memeriksa setiap instalasi home sekaligus,
+dan instalasi satu proyek dengan `--project`, serta menguji bahwa hook bisa dimulai.
 
-Setiap adaptor mengimplementasikan protokol `HarnessAdapter` dan tercantum dalam
-registri harness statis (`src/apothem/lib/harness_registry.py`), tempat CLI
-me-resolve adaptor. Entry point `apothem.harnesses` di `pyproject.toml`
-mencantumkan adaptor yang sama, dan sebuah tes menjaga kedua daftar tetap sama,
-tetapi CLI tidak membaca entry point, sehingga paket lain tidak dapat menambahkan
-adaptor dengan mendeklarasikannya. Saat instalasi, CLI memuat dan memvalidasi profil
-YAML bersama, me-resolve adaptor melalui registri, memvalidasi
-rencana materialisasi, dan menulis konfigurasi native-platform ke lokasi
-pengguna atau proyek native harness. Saat pemutakhiran, ia menurunkan-ulang dari state
-profil saat ini.
+**[Verify](/docs/cli-reference/verify)** memeriksa bahwa setiap berkas yang dikelola Apothem
+ada, tidak kosong, dan bisa di-parse jika berupa JSON atau YAML. Dengan `--profile PATH` ia
+juga memeriksa bahwa isinya cocok dengan profil tersebut. Ia tidak mendeteksi suntingan di dalam
+blok Apothem: [`apothem diff --harness <name>`](/docs/cli-reference/diff) yang menampilkannya.
+Selain itu:
 
-```
-profile.yaml + packaged cohorts
-    identity / preferences / rules
-    commands / skills / delegated definitions / hooks / templates
-         |
-         +-- antigravity    --> ~/.gemini/GEMINI.md + ~/.gemini/config/plugins/apothem/
-         +-- claude-code    --> ~/.claude/ native folders + ~/.claude/.apothem/support/
-         +-- codex          --> ~/.codex/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- cursor         --> <project>/.cursor/rules/*.mdc + <project>/.cursor/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- gemini-cli     --> <project>/GEMINI.md + <project>/.gemini/
-         +-- github-copilot --> <project>/.github/copilot-instructions.md + <project>/.github/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- windsurf       --> <project>/.devin/rules/ + <project>/.devin/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- ...
-```
+- Di tempat instalasi menulis [skill ke home Anda](#skill-di-home-pengguna-anda), setiap
+  folder skill harus punya `SKILL.md`-nya, dan tidak satu pun boleh milik sesuatu yang lain. Kegagalan
+  menyebut folder-foldernya.
+- Dari [berkas agen pembantu](#berkas-agen-pembantu-di-proyek), hanya foldernya yang diperiksa.
+  `apothem diff --harness <name>` mencantumkan yang hilang atau usang.
+- [Berkas hook proyek](#hook-di-proyek) harus memuat entri yang memulai
+  skrip Apothem. Pemeriksaan ini tidak menjalankannya.
 
-## Skill di direktori home pengguna Anda
+**[Update](/docs/cli-reference/update)** menulis ulang berkas dari profil Anda.
+Jalankan setelah Anda menyunting profil atau meningkatkan versi Apothem. Ia menambahkan yang hilang,
+mengganti yang ditulis Apothem, dan mempertahankan teks Anda di luar blok Apothem serta
+entri milik Anda. Menjalankannya dua kali tidak mengubah apa pun lagi.
 
-Tujuh adaptor berlingkup proyek menulis satu berkas aturan ke dalam proyek Anda
-(enam di antaranya juga menulis helper Apothem di sana sebagai berkas subagent;
-setiap halaman harness menyebutkan foldernya), dan adaptor tersebut juga menulis
-skill Apothem, beserta aturan dan templat yang dikutip skill tersebut, ke folder
-di direktori home pengguna Anda:
+**Jangan simpan berkas di dalam folder yang disalin Apothem,** seperti salah satu folder skill-nya
+atau `hooks/lib/` di berkas pendukung. Saat ada yang berbeda di folder seperti itu, pembaruan
+menggantinya seluruhnya, dan berkas Anda lalu hanya ada di cadangan.
+
+**[Uninstall](/docs/cli-reference/uninstall)** mengeluarkan apa yang ditulis Apothem:
+
+- Pada berkas yang Anda pakai bersama Apothem, hanya blok atau entri Apothem yang dikeluarkan. Berkas
+  dihapus bila tidak ada isi lain di dalamnya. Berkas pengaturan hanya dihapus bila Apothem
+  juga yang membuatnya. Halaman alat menyebut bila berkas hook-nya berbeda.
+- Berkas Anda yang lain tetap, begitu juga berkas Apothem yang Anda sunting, dengan peringatan. Folder
+  yang menjadi kosong dibuang.
+- Folder home yang dipakai bersama beberapa instalasi hilang bersama instalasi terakhir yang memakainya.
+  Sebelum itu pencopotan mempertahankannya dan menyebut siapa yang memakainya.
+- Data Anda di `memory/`, `contexts/`, dan `learning/` di bawah `.apothem/` hilang bersama
+  instalasi terakhir yang memakainya ([folder data](/docs/cli-reference/uninstall#data-folders)).
+- Rencana Anda, profil Anda, dan Apothem sendiri tetap ada.
+
+Setiap instalasi, pembaruan, dan pencopotan lebih dulu menyimpan apa yang diubah atau dibuangnya di bawah
+`~/.apothem/backups/`, tidak pernah di dalam proyek. Apothem menyimpan
+[10 set cadangan terbaru per alat](/docs/cli-reference/backups), jadi salin keluar apa yang ingin
+Anda simpan.
+
+## Skill di home pengguna Anda
+
+Instalasi berikut menulis satu folder berisi `SKILL.md` untuk setiap skill Apothem dan
+setiap perintah (perintah menjadi skill dengan nama yang sama), serta aturan dan
+templat yang dikutip skill:
 
 ```text
-cursor, github-copilot, windsurf, zed  ->  ~/.agents/skills/ (codex writes it too)
-codebuddy                               ->  ~/.codebuddy/skills/
-kiro                                    ->  ~/.kiro/skills/
-trae                                    ->  ~/.trae/skills/
-all seven                               ->  ~/.config/apothem/rules/ and templates/ (codex uses them too)
+~/.agents/skills/     cline, codex, deepseek-harness, github-copilot,
+                      grok-build, muse-code, windsurf, zed
+~/.codebuddy/skills/  codebuddy
+~/.kiro/skills/       kiro
+~/.trae/skills/       trae
+
+~/.config/apothem/rules/ and ~/.config/apothem/templates/   all of the above
+~/.config/apothem/agents/                                   cline
 ```
 
-- Setiap instalasi yang menyebut sebuah folder menulis berkas yang sama,
-  sehingga urutan pemasangan Anda tidak berpengaruh, dan satu salinan melayani
-  semua proyek.
-- Instalasi menulis folder home lebih dulu. Jika itu gagal, instalasi berhenti
-  sebelum mengubah proyek, dan tidak menambahkan berkas skill atau aturan ke
-  repositori Anda.
-- Pencopotan menghapus folder bersama hanya ketika tidak ada lagi instalasi
-  Apothem lain yang memakainya, dan menyebutkan instalasi mana yang
-  mempertahankannya.
-- Folder skill dengan nama skill Apothem yang tidak ditulis oleh Apothem
-  dibiarkan, disertai peringatan.
+- **Satu salinan melayani setiap proyek.** `--project` tidak mengubah ke mana skill
+  ditaruh. Setiap instalasi menulis berkas yang sama, jadi urutannya tidak berpengaruh.
+- **Alat lain juga membaca folder ini.**
+  [Registri](/docs/reference/harness-registry#shared-roots) mencantumkannya.
+- **Repositori Anda tidak mendapat berkas skill atau aturan** selain yang dicantumkan halaman
+  alat, serta folder data `.apothem/`.
+- **Folder home ditulis lebih dulu.** Jika itu gagal, proyek tidak
+  disentuh. Tautan yang tetap di dalam direktori home Anda diikuti. Tautan yang
+  keluar dari sana menghentikan instalasi.
+- **Folder milik Anda dengan nama skill Apothem dibiarkan apa adanya,** dengan peringatan.
+  `verify` gagal sampai Anda mengganti namanya atau memindahkannya lalu menjalankan `apothem update --harness <name>`.
 
-Setiap halaman harness mencantumkan foldernya.
-[Registri harness](/docs/reference/harness-registry#shared-roots) menunjukkan
-alat mana yang berbagi folder mana.
+Berkasnya berukuran beberapa megabyte. Instalasi menyebut folder-folder itu dalam sebuah catatan, dan
+`--dry-run` mencantumkannya. Instalasi dari rilis yang tidak menulis skill akan mendapatkannya
+pada pembaruan berikutnya. Kasus lain:
+[Folder di direktori home Anda](/docs/cli-reference/install#folders-in-your-home-directory).
 
-Lihat [Abstraksi adaptor harness](/docs/architecture/harness-adapter-abstraction)
-untuk spesifikasi protokol.
+## Berkas agen pembantu di proyek
+
+Sebagian alat per proyek juga mendapat agen pembantu Apothem sebagai berkas subagen, satu per agen pembantu,
+di folder yang disebut halaman alat. Instruksi agen pembantu tidak diubah.
+
+- Itu berkas proyek biasa. Commit, atau cantumkan foldernya di
+  `.gitignore`. Apothem tidak memilihkan untuk Anda.
+- Berkas milik Anda dengan nama agen pembantu Apothem disimpan di bawah
+  `~/.apothem/backups/` lalu diganti. Pencopotan tidak mengembalikannya.
+  Berkas dengan nama lain tidak pernah disentuh.
+
+## Hook di proyek
+
+Sebagian alat per proyek juga mendapat [hook Apothem](/docs/reference/hooks). Berkas hook
+memulai skrip di folder `.apothem/support/` proyek dengan Python yang
+ditemukan instalasi.
+
+- **Ia hanya berfungsi di mesin ini.** Perintahnya memuat path lengkap Python tersebut
+  dan proyek, dan `.apothem/support/` biasanya diabaikan git. Di checkout rekan tim
+  atau sesi cloud, ia tidak menemukan apa pun untuk dijalankan. Jauhkan berkas hook dari
+  git kecuali tim Anda memakai path yang sama. Instalasi tidak menyunting
+  `.gitignore`.
+- **Hook milik Anda tetap.** Pembaruan atau pencopotan hanya menyentuh entri yang
+  memulai skrip Apothem. Jika komentar di berkas membuat pencopotan tidak bisa
+  membacanya, berkas tetap ada dan dilaporkan sebagai dilewati. Keluarkan entri Apothem
+  secara manual.
+- **Sebagian path ditolak.** Jika path proyek atau Python memuat `$`,
+  backtick, tanda kutip ganda, atau backslash pada nama folder, instalasi berhenti sebelum
+  menulis apa pun, karena shell akan salah membacanya. Pindahkan atau ganti nama folder itu. Spasi,
+  apostrof, atau `\` di antara folder Windows tidak masalah.
+- **Tidak ada berkas proyek yang bisa dimuat ke hook.** Python dimulai dengan `-E -s`, yang
+  mengabaikan `PYTHONPATH`, variabel `PYTHON*` lainnya, dan site-packages pengguna Anda.
+- **Untuk mematikannya,** atur `APOTHEM_HOOKS_DISABLE=1` di lingkungan tempat alat
+  berjalan.
+
+## Gerbang konformitas
+
+[Gerbang konformitas](/docs/conformity-gate) memeriksa proyek terhadap standar mutu
+Apothem. Caranya sama untuk semua alat. Jalankan dari folder proyek:
+
+```bash
+python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
+```
+
+Di Windows, pakai `python` sebagai ganti `python3` dan path lengkapnya:
+`$HOME\.apothem\src\apothem\conformity\gate.py` di PowerShell, atau
+`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` di cmd. Jika Anda tidak memakai
+pemasang skrip, berkasnya ada
+[di tempat lain](/docs/conformity-gate#why-the-script-path-and-its-flags).
+[Menjalankan gerbang konformitas](/docs/usage/conformity-gate) menjelaskan laporannya.
+
+## Masalah umum
+
+Pakai nama alat untuk `<name>`, dan tambahkan `--project` untuk alat per proyek.
+
+| Yang Anda lihat | Yang harus dilakukan |
+| --- | --- |
+| Berkas konfigurasi tidak ada | Jalankan `apothem install --harness <name>` |
+| `verify` gagal | Jalankan `apothem update --harness <name>`, lalu verifikasi lagi. Jika pesannya menyebut baris penanda, [perbaiki itu lebih dulu](/docs/install/troubleshooting#apothem-verify-reports-a-failing-adapter) |
+| `verify` menyebut folder skill yang hilang | Jalankan `apothem install --harness <name>` |
+| Peringatan menyatakan folder skill dilewati | Anda punya folder dengan nama skill itu. Ganti namanya atau pindahkan, lalu jalankan `apothem update --harness <name>` |
+| Isinya tidak seperti yang Anda harapkan | Periksa `~/.config/apothem/profile.yaml`, atau berkas yang Anda berikan dengan `--profile`, lalu jalankan `apothem update --harness <name>`. Pembaruan berikutnya mengganti suntingan di dalam blok Apothem |
+| Instalasi berhenti sebelum mengubah proyek | Ia tidak bisa menulis di home Anda. Perbaiki folder yang disebut kesalahan: tautan yang keluar dari direktori home Anda, berkas di tempat yang seharusnya folder, atau folder hanya-baca |
+| Berkas pengaturan "carries comments, trailing commas or JSON5 syntax" (`config.unparseable` dengan `--json`) | Berkas pengaturan alat bukan JSON atau YAML polos. Apothem membiarkannya apa adanya. Buang unsur itu lalu pasang lagi, atau tambahkan sendiri entrinya |
+| Nama seperti `/plan` menjalankan perintah milik alat | Alat itu sudah memakai nama tersebut. Pakai tahap-tahapnya, seperti `/plan-spec` ([nama pada tiap instalasi](/docs/reference/harness-registry#command-names-on-each-install-path)) |
+
+[Pemecahan masalah](/docs/install/troubleshooting) membahas pemasang dan sisanya.

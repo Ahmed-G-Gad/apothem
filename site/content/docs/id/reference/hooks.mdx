@@ -1,297 +1,342 @@
 ---
 title: "Hook"
-description: "Penangan peristiwa tool yang terpicu pada SessionStart, PreToolUse, PostToolUse, dan Stop, memuat konteks pesan yang menegakkan isolasi git dan disiplin rencana, dengan kontrak runtime yang teruji dan status per pengguna."
+description: "Apa yang dilakukan hook Apothem saat sesi dimulai, sebelum dan sesudah pemanggilan alat, dan di akhir sesi, di harness mana, cara menyetel atau membungkamnya, dan apa yang bisa salah."
 machineTranslated: true
-sourceHash: "679bb1dc3ebba207"
+sourceHash: "e60d58efb7141c49"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Hook terpicu pada peristiwa tool dan memuat konteks pesan yang diperlakukan
-asisten sebagai prompt sistem tambahan. Pengabelannya berada di blok hook
-`settings.json` Claude Code (pemasangan mesin) atau `hooks.json` milik plugin
-(pemasangan plugin), berkas hook `hooks.json` Codex, map hook
-`settings.json` Qwen Code, kunci hook CodeBuddy
-`.codebuddy/settings.local.json` (hanya SessionStart dan PostToolUse), berkas
-hook Kiro `.kiro/hooks/apothem.json` (hanya SessionStart dan PostCompact), berkas hook
-GitHub Copilot `.github/hooks/apothem.json` (hanya sessionStart dan
-postToolUse), kunci hook Windsurf (Devin Local) `.devin/config.local.json`
-(hanya SessionStart dan PostToolUse), dan berkas hook proyek Cursor
-`.cursor/hooks.json` (hanya sessionStart).
+Hook berjalan saat asisten memulai sesi, memanggil alat, atau berhenti. Hook Apothem menambahkan
+panduan singkat untuk asisten. Hook hanya memberi saran: hanya dua jawaban yang tercantum di
+[Batasan hook](#batasan-hook-per-harness) yang dapat menghentikan pemanggilan alat.
 
-| Peristiwa | Batas waktu | Tujuan |
-|-------|--------:|---------|
-| SessionStart | 30 detik | Membaca memori, memeriksa status rencana, melaporkan kesiapan; setelah pemadatan, mengirimkan konteks pemulihan; menandai basis pengetahuan yang berubah sejak baseline-nya |
-| PreCompact | 30 detik | Memverifikasi status telah dieksternalisasi sebelum pemadatan (Codex, Qwen Code; tidak didaftarkan di Claude Code) |
-| PostCompact | 30 detik | Memulihkan status kerja setelah pemadatan (Codex, Qwen Code; tidak didaftarkan di Claude Code) |
-| Stop | 60 detik | Protokol akhir sesi, opt-in; selama nonaktif, hook plugin menjawab tanpa memulai Python dan dispatcher instalasi engine menjawab tanpa memuat handler |
-| PostToolUse | 10 detik (tidak ada di Claude Code, tempat hook berjalan di latar belakang) | Saran ukuran konteks: menyimpan status pada tanda pertama, dan pada tanda kedua operator diberi tahu bahwa sesi sudah panjang; paling banyak dua kali per siklus pemadatan; berjalan di latar belakang di Claude Code |
-| PreToolUse (shell: Bash, PowerShell, `run_shell_command`) | 10 detik | Isolasi artefak git, lokalitas rencana, penjaga eval dinamis |
-| PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 detik | Isolasi referensi rencana, header kepengarangan, lokalitas rencana, penjaga dependensi dan eval dinamis |
-| PreToolUse (AskUserQuestion) | 10 detik | Kebenaran bentuk penanda `(Recommended)` |
+| Peristiwa | Yang dilakukan |
+|-------|---------|
+| SessionStart | Membaca status rencana, [memori proyek bersama](/docs/reference/directory-tree#shared-project-memory), dan memori lain yang tidak dimuat alat itu sendiri, mencantumkan [butir terbuka](#butir-terbuka), menampilkan [pemberitahuan penyiapan](#pemberitahuan-penyiapan), dan memulihkan status kerja setelah pemadatan (compaction) |
+| PreToolUse, perintah shell | Menjaga referensi rencana dan atribusi kepengarangan AI tetap di luar git, serta rencana tetap di dalam proyek; menandai evaluasi dinamis atas masukan yang tidak tepercaya |
+| PreToolUse, penulisan dan penyuntingan berkas | Menjaga referensi rencana tetap di luar basis kode dan rencana tetap di dalam proyek; menandai dependensi berisiko dan evaluasi dinamis |
+| PreToolUse, pertanyaan | Memeriksa bahwa sebuah pertanyaan menandai opsi yang direkomendasikan dengan benar dan memberikan alasannya |
+| PreToolUse, setiap alat (Claude Code) | [Jeda pemakaian](#jeda-pemakaian) |
+| PostToolUse | Menyarankan menyimpan status, lalu memberi tahu bahwa sesi sudah panjang, seiring [konteks terisi](#ukuran-jendela-konteks); mencatat [sinyal eksekusi](#sinyal-eksekusi) |
+| PostToolUseFailure (Claude Code, GitHub Copilot) | Mencatat pemanggilan yang gagal, dan memberi saran saat sebuah alat [terus gagal](#kegagalan-berulang) |
+| PreCompact, PostCompact | Meminta status disimpan sebelum pemadatan, lalu memulihkannya sesudahnya |
+| Stop | Protokol akhir sesi, nonaktif secara bawaan ([aktifkan](#kontrak-runtime)) |
 
-## Dispatcher
+Penjaga yang tidak menemukan apa pun tidak menambahkan apa pun. Penjaga yang terpicu menambahkan
+saran singkat berisi temuannya dan nama berkas yang memuat prosedur lengkapnya.
 
-Entri hook yang dipasang mesin memanggil dispatcher melalui jalur skrip absolut
-dengan interpreter yang di-resolve saat pemasangan. Templatnya membawa token
-`${PYTHON_BIN}` dan `${HARNESS_ROOT}`, yang dirender pemasang pada saat
-pemasangan. Claude Code dan Qwen Code mematerialisasi dispatcher di bawah
-`<harness-root>/.apothem/support/hooks/`; Codex di bawah `<harness-root>/hooks/`.
-Entri Claude Code menggunakan bentuk exec (`command` ditambah `args`), sehingga
-tidak memerlukan shell. Plugin Claude Code menjalankan setiap hook sebagai
-`bash "${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh" <event> [<message-file> ...]`,
-di shell hook bawaan Claude Code (`sh` di macOS dan Linux, Git Bash di
-Windows); bootstrap menemukan interpreter Python 3.10+ dan menjalankan
-dispatcher yang dibundel. Bootstrap menyimpan interpreter yang ditemukannya ke cache di `interpreter-path` di bawah direktori status hook (di bawah) dan memakainya kembali selama program itu masih ada, bernama `python` (atau `python3`, `python3.12`, dan seterusnya), dan baik program itu maupun folder yang memuatnya tidak lebih baru daripada berkas cache, sehingga probe PATH berjalan sekali, bukan sebelum setiap panggilan tool. Peningkatan versi yang mengganti atau menautkan ulang program di foldernya akan di-probe lagi; peralihan yang lebih jauh di sepanjang rantai tautan, seperti yang dibuat dengan `update-alternatives`, tidak. Hapus berkas cache untuk memaksa probe baru. Hanya direktori status absolut dan jalur cache absolut yang dihormati.
+## Tempat hook berjalan
 
-Setiap perintah hook menjalankan Python dengan `-E -s`, termasuk bootstrap plugin dan
-probe interpreter-nya. `-E` membuat Python mengabaikan `PYTHONPATH` dan variabel
-`PYTHON*` lainnya, dan `-s` mengecualikan site-packages pengguna Anda. Sebuah hook
-berjalan di folder mana pun yang dibuka asisten, dan entri `PYTHONPATH` yang kosong
-mewakili folder itu, sehingga tanpa flag tersebut `sitecustomize.py` atau
-`json.py` yang ditaruh di sana akan berjalan di dalam hook. Hook hanya memakai
-pustaka standar dan berkasnya sendiri. Dispatcher dan gerbang konformitas membaca
-masukannya sebagai UTF-8 sendiri, karena `-E` juga mematikan
-`PYTHONUTF8` dan `PYTHONIOENCODING`.
+| Harness | Peristiwa | Didaftarkan di |
+| --- | --- | --- |
+| Claude Code (plugin) | SessionStart, PreToolUse, PostToolUse, PostToolUseFailure, Stop | `hooks.json` milik plugin |
+| Claude Code (instalasi CLI) | Sama, ditambah gerbang konformitas pada Write dan Edit | `settings.json` |
+| Codex | SessionStart, PreToolUse, Stop | `hooks.json` |
+| Qwen Code | SessionStart, PreToolUse, Stop | `settings.json` |
+| CodeBuddy | SessionStart, PostToolUse | `.codebuddy/settings.local.json` |
+| Windsurf (Devin Local) | SessionStart, PostToolUse | `.devin/config.local.json` |
+| GitHub Copilot | sessionStart, postToolUse, postToolUseFailure | `.github/hooks/apothem.json` |
+| Kiro | SessionStart, PostCompact | `.kiro/hooks/apothem.json` |
+| Grok Build (desktop dan terminal) | sessionStart | `.cursor/hooks.json` |
 
-Setiap permukaan mendaftarkan satu entri dispatcher per peristiwa dan matcher,
-yang mencantumkan setiap pesan yang dievaluasi matcher tersebut: satu proses
-membaca payload sekali, menjalankan setiap penjaga, dan menjawab dengan satu
-amplop, sehingga sebuah Write memulai satu dispatcher, bukan satu per penjaga.
-Pemasangan mesin Claude Code juga menjalankan gerbang konformitas
-(`gate.py --hook`) pada Write dan Edit sebagai entrinya sendiri. Di Windows
-tanpa Git for Windows, gunakan pemasangan
-mesin (`apothem install --harness claude-code`), yang hook bentuk exec-nya tidak
-memerlukan shell. Dispatcher adalah skrip stdlib mandiri: ia mem-bootstrap
-`sys.path`-nya sendiri, sehingga host tidak memerlukan paket `apothem` yang dapat
-diimpor. Dari checkout sumber, bentuk modul `python -m apothem.hooks.dispatch <event>`
-(dengan `PYTHONPATH=src`, dijalankan dari root checkout: `-m` membaca modul dari
-folder saat ini terlebih dahulu) menjalankan kode yang sama untuk pengembangan.
-Perintah yang ditulis adapter menjalankan skrip melalui jalurnya dengan `-E -s`.
-Dispatcher memuat `hooks/lib/resolve_root.py` untuk resolusi root ekosistem dan
-mendelegasikan ke `hooks/emit_hook_context.py` dan
-`hooks/session_start_bootstrap.py`.
+Harness lain tidak mendapat hook; di sana aturan yang membawa panduannya. Sebuah peristiwa hanya
+didaftarkan di tempat harness meneruskan keluarannya ke asisten. Claude Code, Codex, dan Qwen Code tidak
+meneruskan kedua peristiwa pemadatan, sehingga di sana teks pemulihan tiba bersama awal sesi yang menyusul pemadatan.
 
-## Kontrak vendor
+### Batasan hook per harness
 
-Harness yang bukan Claude Code menjalankan dispatcher yang sama dengan
-`--contract <id>` setelah skripnya, misalnya
-`"<python>" -E -s "<project>/.apothem/support/hooks/dispatch.py" --contract codebuddy SessionStart`.
-Kontrak (`hooks/lib/vendor_contract.py`) menerjemahkan ejaan peristiwa dan nama
-tool serta kunci payload milik vendor ke bentuk Claude yang dibaca para
-penangan, menulis ulang amplop ke bentuk yang dibaca vendor, dan membuang
-peristiwa yang tidak diserahkan vendor ke model. Tanpa flag tersebut tidak ada
-yang diterjemahkan dan keluarannya adalah amplop Claude, byte demi byte. Flag
-itu adalah bagian dari baris perintah dispatcher yang terdokumentasi: `dispatch.py [--contract <id>]
-<Event> [<message> ...]`.
-
-| Kontrak | Membaca | Keluaran | Peristiwa yang dikirimkan |
+| Peristiwa | Batas waktu | Jika kehabisan waktu, gagal, atau tidak ada yang bisa menjawab | Yang menghentikan loop |
 | --- | --- | --- | --- |
-| `codebuddy` | stdin Claude | amplop Claude | SessionStart, UserPromptSubmit, PostToolUse |
-| `devin` | stdin Claude dengan nama tool huruf kecil (`exec`, `write`, `edit`); root proyek dari `DEVIN_PROJECT_DIR` | amplop Claude | SessionStart, UserPromptSubmit, PostToolUse |
-| `cursor` | peristiwa camelCase, `conversation_id`, `workspace_roots` | `{"additional_context": ...}` | SessionStart |
-| `copilot` | camelCase `sessionId`, `toolName`, `toolArgs`, atau bentuk snake_case PascalCase | `{"additionalContext": ...}` | SessionStart, PostToolUse, Notification |
-| `kiro` | stdin mirip Claude, id tool Kiro (`execute_bash`, `fs_write`, `str_replace`) | teks polos | SessionStart, UserPromptSubmit, PostCompact |
-| `claude` | stdin Claude | amplop Claude | setiap peristiwa |
+| SessionStart | 30 s | Sesi dimulai tanpa konteks tersebut | Terpicu sekali per awal sesi |
+| PreToolUse | 30 s | Alat tetap berjalan, kecuali jeda pemakaian dalam eksekusi `-p`, yang ditolak Claude Code | Satu jawaban per pemanggilan; jeda pemakaian bertanya paling banyak tiga kali bila tidak ada yang menyetujui |
+| PostToolUse, PostToolUseFailure di Claude Code | Tidak ada: berjalan di latar belakang | Saran dilewati, atau kegagalan tidak dicatat | `context.advisory_limit` saran per siklus pemadatan; satu baris per rentetan kegagalan |
+| PostToolUse di CodeBuddy, Windsurf, GitHub Copilot | 30 s | Saran dilewati | Sama seperti di atas |
+| postToolUseFailure di GitHub Copilot | 30 s | Kegagalan tidak dicatat | Satu baris per rentetan kegagalan |
+| PreCompact, PostCompact | 30 s | Konteks dilewati | Satu jawaban per peristiwa |
+| Stop | 60 s | Sesi berakhir secara normal | Sekali per sesi, dan diam saat `stop_hook_active` bernilai `true` |
 
-Kontrak `codebuddy`, `copilot`, `cursor`, `devin` dan `kiro` saat ini dipasang
-oleh adapter Apothem (`devin` oleh adapter Windsurf); kontrak `claude`
-membuktikan bahwa baris perintah bawaan tidak berubah. Dispatcher tetap bersifat
-saran di bawah setiap kontrak: tidak ada bentuk yang membawa izin, keputusan,
-pemblokiran, atau input tool yang ditulis ulang.
+Hook di latar belakang tidak pernah menunda hasil alat atau menahan sesi tetap terbuka. Instalasi CLI
+menulis batas 30 detik pada kedua entri tersebut: Claude Code mengabaikannya, tetapi aplikasi desktop
+Grok Build dan Devin Local mengimpor berkas pengaturan itu dan menjalankan hook-nya di latar depan.
 
-Cursor dan Devin Local memuat hook yang disimpan berkas pengaturan Claude Code
-selain hook mereka sendiri, sehingga dengan pemasangan Claude Code Apothem di
-mesin yang sama dua set dapat berjalan. Bootstrap SessionStart dikirimkan
-sekali: perintah milik vendor (`--contract cursor` atau `--contract devin`) dan
-salinan Claude Code, yang merupakan baris perintah bawaan, berbagi satu penanda
-per sesi dan sumber di direktori status hook, dan mana pun yang berjalan kedua
-akan diam. Baris perintah bawaan hanya ikut serta ketika lingkungan proses
-menyebut host-nya (`CURSOR_PROJECT_DIR`, `CURSOR_VERSION` atau
-`DEVIN_PROJECT_DIR`); di bawah Claude Code, Codex dan Qwen Code ia tidak pernah
-membaca penanda itu. Penanda berlaku selama sepuluh detik, sehingga awal sesi
-yang sama berikutnya, seperti pemadatan kedua, tetap mengirimkan konteks
-pemulihannya. Tidak ada penghitung PostToolUse yang dideduplikasi, sehingga
-penghitung ukuran konteks berjalan di kedua tempat dan mencapai ambangnya lebih
-awal. Pemasangan mencetak catatan yang menyebut sakelar vendor untuk mematikan
-impor tersebut ("Include Third-Party Plugins, Skills, and Other Configs" milik
-Cursor; `read_config_from.claude` milik Devin).
+Tidak ada hook yang meminta asisten terus bekerja, kecuali protokol akhir sesi saat Anda
+mengaktifkannya, yang menambah satu giliran per sesi. Hook yang gagal tidak memblokir pemanggilan alat,
+kecuali hook plugin di [Windows tanpa bash](#windows-tanpa-bash).
 
-Sebuah perintah didaftarkan hanya di tempat vendor menyerahkan keluarannya ke
-model. Kiro menambahkan stdout hook ke konteks untuk `SessionStart` dan `UserPromptSubmit`, serta keluaran hook `PostCompact` ke percakapan setelah pemadatan, sehingga berkas Kiro mendaftarkan `SessionStart` dan `PostCompact`.
-Copilot membaca `additionalContext` dari `sessionStart` dan `postToolUse` dan
-hanya bidang izin dari `preToolUse`, sehingga berkas Copilot mendaftarkan kedua
-peristiwa tersebut, dengan nama camelCase-nya, dan tanpa penjaga. Setiap entri
-Copilot membawa perintah `bash` dan `powershell`. Kedua berkas dimiliki Apothem
-dan menyebut interpreter serta jalur proyek dari mesin yang menjalankan
-pemasangan; halaman harness menjelaskan apa artinya bagi berkas yang di-commit
-sebuah repositori.
+Dua jawaban sengaja menghentikan pemanggilan alat:
 
-Devin Local membaca `additionalContext` dari `SessionStart`, `UserPromptSubmit`
-dan `PostToolUse` dan tidak mendokumentasikannya untuk `PreToolUse`, sehingga
-pendaftaran Windsurf memuat `SessionStart` dan `PostToolUse`, tanpa matcher
-(matcher Devin adalah ekspresi reguler, dan matcher yang dihilangkan cocok
-dengan setiap tool). Pendaftaran itu ditempatkan di override lokal
-`.devin/config.local.json`, yang didokumentasikan Devin sebagai di-gitignore dan
-dikecualikannya sendiri dari git melalui `.git/info/exclude`.
-Hook `sessionStart` milik Cursor menambahkan `additional_context` ke konteks awal
-percakapan; versi pertama hanya mendaftarkan peristiwa tersebut.
-`.cursor/hooks.json` milik Cursor adalah satu-satunya berkas hook proyek,
-sehingga berkas itu milik operator: pemasangan menggabungkan satu entri ke
-dalamnya, mempertahankan entri dan kunci milik operator, menolak berkas yang
-tidak dapat ditulis ulangnya tanpa kehilangan, dan membedakan entrinya sendiri
-melalui jalur dispatcher di dalam perintah. Aplikasi desktop Cursor menjalankan
-perintah hook melalui PowerShell di Windows, sehingga di host Windows
-perintahnya diawali dengan `& `.
+- [Jeda pemakaian](#jeda-pemakaian) bertanya kepada Anda sebelum alat berjalan setelah pemakaian mencapai titik jeda.
+- Saat `APOTHEM_CONFORMITY_STRICT` diatur, penjaga pertanyaan dan gerbang konformitas instalasi CLI
+  memblokir temuan mereka.
 
-Di kelima berkas, sebuah entri adalah milik Apothem ketika perintahnya
-menjalankan `.apothem/support/[<harness>/]hooks/dispatch.py` dengan
-`--contract <id>`, di jalur proyek mana pun entri itu ditulis. Karena itu proyek
-yang diganti nama, dipindahkan, atau dikloning tetap memiliki satu set entri,
-dan hook milik Anda, seperti `hooks/dispatch.py` di pohon Anda sendiri atau
-`python -m apothem.conformity.gate`, tidak pernah diganti atau dihapus.
-`apothem verify` melaporkan pendaftaran hilang begitu tidak ada lagi entri
-Apothem yang tersisa di berkas, dan pencopotan yang tidak dapat membaca berkas
-melaporkannya sebagai dilewati. Jalur proyek atau interpreter yang memuat `$`,
-backtick, tanda kutip ganda, atau backslash ditolak saat pemasangan, dengan
-menyebut jalurnya, karena perintah yang dikutip akan menjalankan berkas lain.
+## Pengaturan dari profil
 
-## Konteks pesan
+Hook membaca blok bersama `orchestration`, `context`, dan `memory` di
+`~/.config/apothem/profile.yaml`, juga pada instalasi yang hanya plugin. Hook tidak membaca penimpaan
+di bawah `harnesses.<id>`. Profil yang tidak ada, atau blok yang tidak bisa dibaca, membiarkan nilai
+bawaan. Variabel lingkungan di [Kontrak runtime](#kontrak-runtime) mengalahkan profil.
 
-Konteks Markdown per peristiwa berada di bawah `src/apothem/hooks/messages/`:
+| Pengaturan | Bawaan | Efek |
+| --- | --- | --- |
+| `orchestration.notify_setup` | `true` | Menampilkan [pemberitahuan penyiapan](#pemberitahuan-penyiapan) |
+| `orchestration.limits.save_state_at_percent` | `50` | Porsi jendela konteks saat saran pertama (simpan status) terpicu. `null` menonaktifkannya |
+| `orchestration.limits.compact_at_percent` | `75` | Porsi saat saran kedua (sesi sudah panjang) terpicu. `null` menonaktifkannya |
+| `orchestration.limits.pause_at_usage_percent` | `90` | Porsi jendela pemakaian saat [jeda pemakaian](#jeda-pemakaian) bertanya. `null` menonaktifkannya |
+| `orchestration.limits.pause_at_five_hour_percent`, `pause_at_seven_day_percent`, `pause_at_spend_percent` | `null` | Titik untuk satu jendela saja. `null` memakai `pause_at_usage_percent`; `false` tidak pernah bertanya untuk jendela itu |
+| `orchestration.routing.failure_streak` | `3` | Jumlah kegagalan berturut-turut pada satu alat sebelum [baris saran](#kegagalan-berulang). `null` menonaktifkannya |
+| `orchestration.refine_prompts` | `true` | Pada instalasi yang hanya plugin, awal sesi meminta asisten merumuskan ulang setiap permintaan sebelum bertindak; instalasi CLI menulis instruksi yang sama di berkas instruksi. Lihat [Penyempurnaan prompt](/docs/reference/model-routing#prompt-refinement) |
+| `context.advisory_limit` | `2` | Jumlah saran per siklus pemadatan. `1` mempertahankan yang pertama jatuh tempo. Nilai di atas 2 hanya berpengaruh saat ukuran konteks tidak bisa diukur |
+| `context.advisory_tool_calls`, `context.advisory_output_bytes` | `18`, `20000` | Jumlah pemanggilan alat dan byte keluaran per saran saat ukuran konteks tidak bisa diukur |
+| `context.unknown_window_tokens` | `120000`, `250000` | Dua batas (`save_state`, `compact`) saat ukuran jendela tidak diketahui |
+| `context.session_end_min_stops` | `3` | Jumlah akhir giliran sebelum protokol akhir sesi boleh terpicu |
+| `context.open_items_shown` | `5` | Butir terbuka, dan sinyal terbuka, yang dicantumkan saat sesi dimulai |
+| `memory.index_max_lines`, `memory.consolidate_after_sessions` | `200`, `null` (tidak pernah) | Kapan baris [perawatan memori](#perawatan-memori) muncul |
+| `memory.review_notice_days` | `7` | Jarak hari antara dua baris tentang pelajaran yang menunggu tinjauan |
 
-- Siklus hidup sesi: `sessionstart.md`, `skill-index.md`, `precompact.md`,
-  `postcompact.md`, `stop.md`, `posttooluse-proactive-compaction.md`
-- Panggilan shell: `pretooluse-bash.md`, `pretooluse-bash-plan-guard.md`
-- Penulisan berkas: `pretooluse-write.md`, `pretooluse-edit.md`,
-  `pretooluse-notebookedit.md`, `pretooluse-write-plan-guard.md`,
-  `pretooluse-write-header-guard.md`, `pretooluse-edit-header-guard.md`,
-  `pretooluse-conformity.md`
-- Penjaga atas konten: `pretooluse-dependency-guard.md`,
-  `pretooluse-eval-guard.md`
-- Pertanyaan: `pretooluse-askuserquestion-recommended.md`
+### Jeda pemakaian
 
-Di Claude Code, `postcompact.md` dikirimkan oleh hook SessionStart ketika sesi
-dilanjutkan setelah pemadatan, karena Claude Code tidak meneruskan keluaran hook
-PreCompact atau PostCompact ke asisten.
+Di Claude Code, saat sebuah jendela pemakaian (lima jam, tujuh hari, atau batas belanja) mencapai
+titik jedanya, pemanggilan alat berikutnya bertanya apakah Anda ingin melanjutkan. Pertanyaannya
+menyebutkan jendela, porsi yang sudah terpakai, waktu reset lokal, dan pengaturan yang mendasarinya.
 
-`skill-index.md` dihasilkan, bukan ditulis: `scripts/dev/generate_skill_index.py`
-merendernya dari katalog skill dan perintah, satu baris per kelompok tugas,
-dengan skill manual ditampilkan sebagai `/apothem:<name>`. Di Claude Code, hook
-SessionStart menambahkannya ke konteks sesi ketika berkas itu ada. Berkas ini
-ada karena Claude Code membuang deskripsi skill dari daftarnya begitu daftar
-tersebut melampaui anggaran karakternya, dan indeks menjaga agar setiap skill
-tetap dapat ditemukan berdasarkan tugas. Pemasangan plugin menampilkan skill
-manual sebagai `/apothem:<name>`; pemasangan mesin menghilangkan prefiksnya.
-Teksnya tetap di bawah 1.600 karakter, dan `generate_skill_index.py
---check` gagal ketika berkas yang di-commit tidak lagi cocok dengan katalog.
+Setiap pemanggilan alat dalam sesi itu, termasuk milik agen pembantu, bertanya sampai Anda menyetujui satu dan
+pemanggilan itu sudah berjalan. Setelah itu jendela tersebut tidak bertanya lagi sampai direset. Jika Anda tidak
+menyetujui apa pun, pertanyaan berhenti setelah percakapan, atau satu agen pembantu, bertanya tiga kali:
+pemanggilan berikutnya berjalan, dan asisten diminta menyelesaikan langkah saat ini, menyimpan status, lalu
+berhenti. Pemanggilan yang dibuat bersamaan dihitung sebagai satu kali.
 
-Ketika Apothem berjalan sebagai plugin Claude Code saja, tidak ada berkas aturan
-yang dimuat saat peluncuran. Hook SessionStart kemudian menambahkan penunjuk
-singkat ke direktori `rules/` yang dibundel. Jika direktori itu memuat
-`apothem-rule-index.md`, penunjuk itu juga memberikan empat aturan inti secara
-ringkas, masing-masing satu baris, karena tidak ada yang memuatnya dalam postur
-ini (`agnostic-posture`, `authority-inquiry`, `session-closure`,
-`context-management`). Penunjuk itu memberi tahu sesi untuk membaca aturan inti
-secara lengkap sebelum pekerjaan yang diatur aturan itu, dan menyebut indeksnya,
-yang menyatakan aturan mana yang dibaca untuk tugas mana. Baik berkas aturan
-maupun teks indeks tidak disisipkan langsung, sehingga sesi tidak lagi membaca
-sekitar 35 KB aturan sebelum tugas pertamanya. `session-closure` mengatur pesan
-penutup, sehingga penunjuk itu meminta sesi membacanya ketika sesi ditutup.
-Dengan cara yang sama, pesan konformitas awal sesi meminta Anda membaca
-`pre-emission-gate.md` sebelum Anda sendiri menulis sebuah artefak, bukan
-sebelum Anda menyerahkan tugas kepada subagent.
+`limits.pause_at_usage_percent` adalah titik untuk setiap jendela. Untuk memberi satu jendela titiknya sendiri:
 
-Ketika proyek memuat basis pengetahuan yang dibuat oleh skill `knowledge-wiki`,
-hook SessionStart membandingkan sidik jarinya dengan yang tercatat pada baseline
-terakhir dan, jika berbeda, menambahkan satu baris yang menyarankan mode drift
-skill tersebut (`--mode drift --kb <path>`). Sidik jarinya adalah jumlah halaman
-ditambah entri log terbaru; salinan yang tercatat adalah baris `baseline`
-terbaru di `log.md` milik basis tersebut, yang hanya ditulis oleh mode drift.
-Hook memeriksa empat jalur di bawah root proyek, secara berurutan:
-`knowledge-base/`, `wiki/`, `docs/knowledge-base/` dan `docs/wiki/`, dan hanya
-direktori yang memuat `index.md` sekaligus `log.md`. Proyek tanpa basis seperti
-itu membayar kurang dari satu milidetik. Dengan basis tersebut, hook membaca
-paling banyak 256 KiB terakhir dari `log.md` dan mendaftar tiga direktori datar;
-hook tidak pernah menelusuri pohon dan tidak pernah menulis. Baris itu memuat
-jalur tetap, tanggal, dan dua jumlah halaman, tidak pernah teks dari basis
-tersebut. Hook tetap diam ketika tidak ada basis, tidak ada baseline, tidak ada
-perubahan, atau ada berkas yang tidak dapat dibacanya, dan baris itu diulang
-setiap sesi sampai mode drift mencatat baseline baru. Basis di jalur lain mana
-pun berfungsi di setiap mode skill tetapi tidak mendapat baris awal sesi.
+```bash
+apothem profile set orchestration.limits.pause_at_five_hour_percent 85
+apothem profile set orchestration.limits.pause_at_seven_day_percent false
+```
 
-Setiap berkas konteks dimuat oleh dispatcher ketika peristiwanya terpicu dan
-argumen konteksnya terdaftar di berkas pengaturan. Baris komentar lisensi dan
-bagian penutup `## Bindings` dihapus sebelum teks mencapai asisten; keduanya ada
-untuk pemelihara dan gerbang konformitas.
+**Fitur ini memerlukan baris status Apothem,** yang menyimpan pemakaian yang dilaporkan Claude Code.
+Dengan baris status lain, pada paket yang tidak melaporkan pemakaian, atau sebelum respons pertama
+dalam sesi, tidak ada jeda.
 
-Penjaga yang tidak menemukan apa pun tidak menyuntikkan apa pun. Penjaga yang
-terpicu hanya menyuntikkan bagian `## Advisory` dari pesannya, diisi dengan apa
-yang ditemukannya (jalur, pengenal, primitif), diikuti oleh
-`Full procedure: <message-file>`. Sisa berkas adalah prosedur lengkap, yang
-dibaca asisten hanya ketika memerlukan detailnya. Penjaga menilai "di dalam
-proyek" terhadap root git di atas direktori kerja panggilan tool, tidak pernah
-terhadap pohon tempat hook dipasang.
+Saat tidak ada yang bisa menjawab:
+
+- **Dalam mode izin `dontAsk`** alat tetap berjalan, dan asisten diminta menyelesaikan langkah saat
+  ini, menyimpan status, lalu berhenti.
+- **Dalam eksekusi non-interaktif `-p`** Claude Code menolak pemanggilan yang bertanya, paling banyak tiga kali,
+  dan asisten membaca alasannya. Pemanggilan berikutnya berjalan.
+
+Claude Code sendiri juga bisa menunggu sampai batas berlalu: dengan
+[`autoContinueAtUsageLimit`](https://code.claude.com/docs/en/settings-reference#autocontinueatusagelimit)
+(aktif secara bawaan) ia menunggu di sesi yang terbuka dan melanjutkan setelah reset. Jeda datang sebelum
+batas itu dan menunggu Anda, jadi nonaktifkan jeda untuk sesi yang Anda biarkan berjalan melewati batas.
+
+Untuk menonaktifkan jeda Apothem, atur `limits.pause_at_usage_percent` ke `null`; jendela yang punya
+persentase sendiri tetap bertanya. Harness lain tidak melaporkan
+pemakaian ke Apothem; di sana panduan meminta asisten berhenti dan bertanya saat alat itu sendiri
+memperingatkan bahwa batas sudah dekat. Untuk setiap alat tempat Apothem mendaftarkan hook, bagian
+Usage Signals di berkas konvensinya, `src/apothem/harnesses/<name>/STANDARD-CONVENTION-PIN.md`,
+menyebutkan apa yang didokumentasikan vendor dan kapan dokumentasi itu dibaca.
+
+### Ukuran jendela konteks
+
+Saran tersebut mengukur konteks dari transkrip sesi, dan membandingkannya dengan ukuran jendela pertama
+yang ditemukan:
+
+1. `APOTHEM_CONTEXT_WINDOW_TOKENS`.
+2. `CLAUDE_CODE_AUTO_COMPACT_WINDOW` milik Claude Code.
+3. Jendela yang dicatat baris status Apothem untuk sesi itu: titik saat Claude Code memadatkan, yang
+   bisa jauh di bawah jendela penuh model. Pada model dengan jendela 1 juta token, Claude Code
+   secara bawaan memadatkan di sekitar 400.000.
+
+Jika tidak ada satu pun dari ini, batasnya adalah `context.unknown_window_tokens`. Tanpa transkrip,
+hook menghitung pemanggilan alat dan byte keluaran. Penurunan ukuran yang tajam dihitung sebagai
+pemadatan dan memulai siklus baru.
+
+### Waktu cache
+
+Claude Code menyimpan percakapan dalam cache prompt selama lima menit, atau selama satu jam pada
+langganan yang masih dalam pemakaian yang sudah termasuk. Setelah itu permintaan berikutnya membaca
+ulang seluruh konteks dengan harga penuh. Saat cache sudah kedaluwarsa dan konteks sudah melewati batas
+simpan status, hook melewati saran pertamanya dan langsung meminta status disimpan. Setelah itu hook
+menyarankan sesi baru yang dimulai dari status tersimpan, karena
+[memadatkan setelah jeda panjang](https://code.claude.com/docs/en/prompt-caching#compacting-the-conversation)
+juga membaca ulang seluruh konteks dengan harga penuh. Masa berlakunya diambil dari
+`CLAUDE_CODE_PROMPT_CACHE_TTL` (`5m` atau `1h`), lalu `ENABLE_PROMPT_CACHING_1H`, lalu satu jam jika
+baris status sudah menyimpan catatan pemakaian, selain itu lima menit.
+
+### Sinyal eksekusi
+
+Dengan `orchestration.blender` aktif (bawaan), setiap pemanggilan alat menambahkan satu baris ke
+`routing/signals.jsonl` di ruang kerja proyek, yang dibaca
+[`apothem routing`](/docs/cli-reference/routing):
+
+```json
+{"ts":"2026-12-21T10:00:00Z","session":"…","tool":"Bash","duration_ms":1520,"outcome":"ok","model":"…"}
+```
+
+- `outcome` bernilai `ok`, `error`, atau `interrupted`. `duration_ms` dan `model` bernilai `null` saat
+  harness tidak memberikannya, dan `model` bernilai `null` untuk agen pembantu yang modelnya tidak
+  disebutkan.
+- Hanya proyek yang sudah memiliki folder `.apothem/`, atau folder yang disebut blok `workspace` di
+  profil, yang dicatat. Dengan `workspace.scope: user-home`, semua proyek berbagi satu berkas.
+- Setelah melebihi 5 MB, berkas itu dipindahkan ke `signals.jsonl.1`.
+- Atur `orchestration.blender` ke `false` untuk menghentikannya.
+
+**Pemanggilan yang gagal.** Claude Code tidak mengirim peristiwa untuk pemanggilan yang Anda batalkan
+atau yang ditolak sebelum dimulai, sehingga keduanya tidak tercatat. GitHub Copilot melaporkan
+pemanggilan yang gagal lewat peristiwanya sendiri, yang dicatat Apothem. CodeBuddy dan Windsurf (Devin
+Local) mencatat kegagalan saat hasilnya menyatakan demikian. Pemanggilan Devin Local hanya dicatat saat
+Apothem terpasang untuk Windsurf, bukan lewat pengaturan Claude Code yang diimpornya.
+
+**Pelajaran.** Dengan `enforcement.learning_loop` aktif (nonaktif secara bawaan), pemanggilan yang
+gagal juga disimpan sebagai pengamatan di folder `learning/` ruang kerja, dan kegagalan agen pembantu
+disimpan atas nama agen pembantu itu. Pemanggilan yang diinterupsi tidak disimpan. Ini memerlukan paket
+`apothem`, yang dibundel bersama plugin; di tempat paket itu tidak bisa dimuat, tidak ada yang
+disimpan.
+
+Setiap awal sesi, juga setelah pemadatan, meminta asisten membaca `learning/lessons/main.md` lebih dulu bila
+berkas itu berisi teks, dan menyebut berkas pelajaran milik agen pembantu dalam pengarahan untuk agen itu bila ada agen
+pembantu yang memilikinya. Selama ada pelajaran yang menunggu tinjauan, awal sesi menampilkan satu baris berisi
+jumlahnya dan perintah yang mengelompokkannya
+([`apothem learning review`](/docs/cli-reference/learning)), serta menghitung draf skill yang menunggu
+di bawah `.apothem/learning/skills/`. Asisten bertanya sebelum menjalankan perintah itu. Asisten juga
+mencatat koreksi yang Anda buat atau pendekatan yang Anda konfirmasi:
+
+```bash
+python -m apothem.lib.learning record --kind correction --topic <short-name> --summary "<one sentence>"
+```
+
+`--kind` bernilai `correction` atau `confirmation`; `--agent <name>` mengarsipkannya di bawah satu agen
+pembantu. Pada instalasi plugin, awal sesi memberi asisten perintah milik plugin. Tidak ada yang dicatat
+selama `enforcement.learning_loop` nonaktif.
+
+### Kegagalan berulang
+
+Saat satu alat gagal `orchestration.routing.failure_streak` kali berturut-turut, satu baris menyarankan:
+baca kesalahannya dan temukan penyebabnya dulu, lalu naik satu langkah, sesuai urutan yang disebut
+`orchestration.routing.escalation`. Hitungannya disimpan per sesi, agen pembantu, dan alat; keberhasilan
+mengatur ulang hitungan. Ini tidak pernah mengubah model atau tingkat upaya. Fitur ini nonaktif saat
+`orchestration.blender` bernilai `false`, `routing.strategy` bernilai `task-class`, atau
+`failure_streak` bernilai `null`, serta di harness yang tidak melaporkan kegagalan.
+
+## Pemberitahuan awal sesi
+
+### Pemberitahuan penyiapan
+
+Satu baris menyebutkan penyiapan saat ini dan perintah
+`apothem profile set orchestration.<key> <value>` yang mengubahnya. Jika belum ada profil, baris itu
+mencantumkan nilai bawaan dan menyebut `apothem profile init`. Baris ini muncul pada sesi baru, tidak
+setelah resume, clear, pemadatan, atau fork.
+
+Claude Code, CodeBuddy, Codex, dan Qwen Code menampilkannya langsung kepada Anda. Di harness lain,
+asisten diminta memberi tahu Anda dalam balasan pertamanya: oleh hook di GitHub Copilot, Grok Build,
+Kiro, dan Windsurf (Devin Local), dan oleh berkas instruksi di tempat Apothem tidak mendaftarkan hook
+awal sesi.
+
+### Butir terbuka
+
+Hook mencantumkan butir yang belum dicentang di `.apothem/open-items.md`, lalu yang ada di
+`.apothem/signals.md` (pekerjaan baru yang diperhatikan sebuah sesi, atau yang ditinggalkan sebuah
+rilis), masing-masing hingga `context.open_items_shown`. Halaman
+[pohon direktori](/docs/reference/directory-tree#the-project-workspace) menunjukkan formatnya.
+
+### Perawatan memori
+
+Satu baris meminta pembersihan memori saat sebuah indeks memori, milik alat itu sendiri atau yang
+bersama, melebihi `memory.index_max_lines` baris, sekali per ukuran, atau setelah `memory.consolidate_after_sessions` sesi baru. Asisten bertanya sebelum
+mengubah memori apa pun.
+
+### Pekerjaan dari sebelum Apothem
+
+Saat sebuah proyek memiliki folder legasi `.plans/`, atau, selama belum ada yang
+diadopsi ke `.apothem/adopted/`, berkas rencana, spesifikasi, atau catatan di akarnya atau memori yang disimpan
+Claude Code, Gemini CLI, atau Qwen Code untuknya, satu baris menyarankan
+[`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work).
+Hook tidak memindahkan apa pun. Baris itu muncul sekali per proyek, dan muncul lagi hanya saat hal yang
+disebutnya berubah.
+
+### Penyimpangan basis pengetahuan
+
+Saat basis pengetahuan yang dibuat oleh skill `knowledge-wiki` berubah sejak acuan dasar (baseline)
+terakhirnya, satu baris menyarankan mode penyimpangan (drift) milik skill itu, dan berulang setiap sesi
+sampai mode tersebut mencatat acuan dasar baru. Hook hanya melihat di `knowledge-base/`, `wiki/`,
+`docs/knowledge-base/`, dan `docs/wiki/`; basis di tempat lain tidak mendapat baris.
+
+### Indeks skill dan aturan plugin
+
+Di Claude Code, awal sesi menambahkan daftar singkat skill Apothem berdasarkan tugas, karena Claude Code
+membuang deskripsi dari daftarnya sendiri saat daftar itu terlalu panjang. Skill yang hanya berjalan
+saat Anda memintanya ditampilkan sebagai `/apothem:<name>`.
+
+Instalasi yang hanya plugin tidak memuat berkas aturan saat diluncurkan. Di sana, awal sesi memberikan
+empat aturan inti, masing-masing satu baris, menjelaskan cara menangani permintaan dan tahap yang dilalui pekerjaan, dan menunjuk ke indeks aturan yang dibundel, sehingga
+sebuah aturan dibaca lengkap hanya saat tugas memerlukannya.
+
+## Windows tanpa bash
+
+Perintah hook plugin diawali dengan `bash`. Di Windows, Claude Code menjalankannya di Git Bash jika Git
+for Windows terpasang, dan di PowerShell jika tidak, tempat perintah itu gagal. Claude Code lalu
+memblokir pemanggilan alat dengan pesan bahwa Git Bash tidak ditemukan. `bash.exe` yang disertakan
+Windows untuk WSL tidak dihitung.
+
+Pasang Git for Windows, atau gunakan instalasi CLI, `apothem install --harness claude-code`, yang hook-nya
+tidak memerlukan shell. [`apothem doctor`](/docs/cli-reference/doctor) melaporkan masalah ini sebagai
+`hook.plugin_shell_missing`.
+
+## Dua harness di satu mesin
+
+Aplikasi desktop Grok Build dan Devin Local juga memuat hook di pengaturan Claude Code, sehingga saat
+Apothem terpasang untuk keduanya, dua set bisa berjalan. Teks awal sesi dikirim sekali. Saran konteks
+tidak: saran itu menghitung di kedua tempat dan muncul lebih awal. Instalasi menyebutkan sakelar yang
+menonaktifkan impor: "Include Third-Party Plugins, Skills, and Other Configs" di Grok Build, atau
+`read_config_from.claude` di Devin.
+
+## Hook milik Anda
+
+Pada berkas yang juga boleh Anda sunting, seperti `.cursor/hooks.json`, instalasi menambahkan entrinya
+sendiri, mempertahankan entri Anda, dan menolak berkas yang tidak bisa ditulis ulang tanpa kehilangan
+isi. Instalasi mengenali entrinya dari perintah `.apothem/support/…/dispatch.py --contract <id>` yang
+dijalankan entri itu, sehingga proyek yang diganti nama atau dipindahkan tetap memiliki satu set, dan
+hook milik Anda tidak pernah diganti atau dibuang. Pencopotan yang tidak bisa membaca berkas itu
+melaporkannya sebagai dilewati.
+
+- **Entri menyebut interpreter dan path proyek dari mesin yang menjalankan instalasi.** Halaman harness
+  menjelaskan artinya bagi berkas yang di-commit oleh repositori.
+- **Path proyek atau interpreter yang mengandung `$`, backtick, tanda kutip ganda, atau backslash ditolak,** karena perintah yang dikutip akan menjalankan berkas yang berbeda.
 
 ## Kontrak runtime
 
-Setiap perintah hook yang terdaftar memenuhi kontrak yang sama, yang diperiksa
-oleh `tests/hooks/test_hook_contract.py` pada plugin, pemasangan mesin Claude
-Code, Codex, Qwen Code, dan pemasangan CodeBuddy (berkas Kiro, Copilot, Cursor
-dan Windsurf diperiksa terhadap kontraknya oleh
-`tests/hooks/test_native_hook_registrations.py` dan dijalankan sebagaimana
-vendor menjalankannya oleh `tests/integration/test_native_hook_files_roundtrip.py`,
-`test_cursor_hooks_roundtrip.py` dan `test_windsurf_hooks_roundtrip.py`):
-
-- **Berjalan dari checkout biasa.** Keluar dengan kode 0, dan keluaran standar
-  kosong atau berupa satu objek JSON. Tidak ada hook yang bergantung pada bit
-  executable sebuah berkas.
-- **Didaftarkan sekali.** Setiap peristiwa dan matcher memiliki satu entri
-  dispatcher per permukaan, yang mencantumkan setiap pesan yang dievaluasinya,
-  sehingga sebuah penjaga tidak pernah berjalan dua kali pada satu panggilan
-  tool.
-- **Terbatas.** Tidak ada teks yang dipancarkan melebihi 10.000 karakter. Penjaga
-  dependensi hanya bersuara ketika sebuah penulisan menargetkan manifest
-  dependensi atau lockfile, dan penjaga eval dinamis hanya ketika konten atau
-  perintah mengandung primitif evaluasi atau deserialisasi tidak aman. Saran
-  pemadatan terpicu paling banyak dua kali per siklus pemadatan.
-- **Menggunakan kanal yang diteruskan harness.** Panduan PreToolUse dibawa di
-  `hookSpecificOutput`; penjaga AskUserQuestion mengembalikan
-  `additionalContext`, atau `permissionDecision: deny` di bawah opt-in ketat.
-  Claude Code membuang keluaran PreCompact dan PostCompact, sehingga di Claude
-  Code konteks pemulihan pasca-pemadatan tiba bersama peristiwa SessionStart
-  yang sumbernya `compact`.
-- **Tidak pernah menjalankan kode proyek.** Bootstrap me-resolve pohon
-  terpasangnya sendiri dan tidak pernah mengambil skrip dari proyek yang dibuka.
-  Panduan awal sesi dibaca dari pohon terpasang; direktori proyek dibaca hanya
-  untuk ringkasan rencana dan memori serta pemeriksaan drift basis pengetahuan.
-- **Gagal terbuka.** Berkas pesan yang hilang, interpreter yang hilang, atau
-  status yang rusak menghasilkan kode keluar 0 dan amplop yang valid.
+- **Tidak ada kode proyek yang dijalankan.** Hook hanya memuat berkas terpasangnya sendiri dan pustaka
+  standar, serta memulai Python dengan `-E -s`, sehingga `PYTHONPATH` dan `json.py` di folder yang
+  dibuka diabaikan. Proyek dibaca hanya untuk ringkasan rencana, memori, dan basis pengetahuan.
+- **Hook gagal tanpa memblokir (fail open).** Berkas yang hilang atau status yang rusak menghasilkan
+  jawaban kosong, bukan kesalahan.
+- **Keluaran dibatasi:** paling banyak 10.000 karakter.
+- **Diperlukan Python 3.10 atau yang lebih baru.** Plugin mencarinya sekali lalu mengingatnya. Setelah
+  Anda mengganti interpreter dengan cara yang tidak diperhatikannya, hapus `interpreter-path` di
+  [folder status](#status-hook).
 
 | Variabel | Bawaan | Efek |
 | --- | --- | --- |
-| `APOTHEM_HOOKS_DISABLE` | tidak diatur | `1`, `true`, `yes` atau `on` membungkam setiap hook yang dirutekan dispatcher dan hook gerbang konformitas milik pemasangan mesin |
-| `APOTHEM_SESSION_END_ENABLED` | nonaktif | `1`, `true`, `yes` atau `on` mengaktifkan protokol akhir sesi pada Stop. Hook Stop yang mengembalikan konteks membuat asisten melanjutkan, sehingga protokol ini memakan satu giliran tambahan per sesi; protokol ini tidak pernah terpicu pada penghentian yang sudah mengikuti kelanjutan yang digerakkan hook |
-| `APOTHEM_SESSION_END_MIN_STOPS` | `3` | Jumlah akhir giliran sebelum protokol akhir sesi boleh terpicu |
-| `APOTHEM_PROACTIVE_COMPACTION_ENABLED` | aktif | `0`, `false`, `no` atau `off` membungkam saran pemadatan |
-| `APOTHEM_CONTEXT_WINDOW_TOKENS` | tidak diatur | Ukuran jendela konteks; dengan variabel ini (atau `CLAUDE_CODE_AUTO_COMPACT_WINDOW` milik Claude Code) saran terpicu pada 50% dan 75% dari jendela, jika tidak pada 120.000 dan 250.000 token |
-| `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `18` | Panggilan tool per jendela saran, hanya digunakan ketika ukuran konteks tidak dapat diukur |
-| `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `20000` | Byte keluaran tool per jendela saran, hanya digunakan ketika ukuran konteks tidak dapat diukur |
-| `APOTHEM_HOOK_STATE_DIR` | lihat di bawah | Direktori untuk status hook per sesi |
-| `APOTHEM_CONFORMITY_STRICT` | tidak diatur | `1`, `true`, `yes` atau `on` membuat penjaga AskUserQuestion menolak pertanyaan yang bentuknya salah alih-alih hanya memberi saran, dan membuat hook gerbang konformitas milik pemasangan mesin memblokir penulisan yang memiliki temuan |
+| `APOTHEM_HOOKS_DISABLE` | tidak diatur | `1`, `true`, `yes`, atau `on` membungkam setiap hook Apothem, termasuk gerbang konformitas instalasi CLI |
+| `APOTHEM_SESSION_END_ENABLED` | nonaktif | `1`, `true`, `yes`, atau `on` mengaktifkan protokol akhir sesi |
+| `APOTHEM_SESSION_END_MIN_STOPS` | `context.session_end_min_stops` | Jumlah akhir giliran sebelum protokol boleh terpicu |
+| `APOTHEM_PROACTIVE_COMPACTION_ENABLED` | aktif | `0`, `false`, `no`, atau `off` membungkam saran konteks |
+| `APOTHEM_CONTEXT_WINDOW_TOKENS` | tidak diatur | [Ukuran jendela konteks](#ukuran-jendela-konteks), dalam token |
+| `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `context.advisory_tool_calls` | Pemanggilan alat per saran saat ukuran tidak bisa diukur |
+| `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `context.advisory_output_bytes` | Byte keluaran per saran saat ukuran tidak bisa diukur |
+| `APOTHEM_HOOK_STATE_DIR` | lihat di bawah | Folder untuk status hook |
+| `APOTHEM_CONFORMITY_STRICT` | tidak diatur | `1`, `true`, `yes`, atau `on` membuat penjaga pertanyaan dan gerbang konformitas instalasi CLI memblokir temuan mereka |
 
-Saran pemadatan mengukur konteks dari catatan penggunaan terbaru di transkrip
-sesi (input ditambah token yang di-cache), sehingga mencerminkan apa yang
-benar-benar dipegang model. Penurunan tajam pada ukuran itu menandai pemadatan
-dan memulai ulang anggaran dua saran. Jika tidak ada transkrip, saran ini
-menghitung panggilan tool dan byte keluaran sebagai gantinya.
+### Status hook
 
-Status hook per sesi berada di direktori per pengguna yang dibuat dengan mode
-`0700`: `APOTHEM_HOOK_STATE_DIR` bila diatur, jika tidak
-`${CLAUDE_PLUGIN_DATA}/state` untuk plugin Claude Code, jika tidak
-`$XDG_STATE_HOME/apothem`, jika tidak `~/.local/state/apothem`
-(`%LOCALAPPDATA%\apothem\state` di Windows).
+Hook menyimpan berkas kecil per sesi dalam folder yang hanya bisa Anda baca: `APOTHEM_HOOK_STATE_DIR`
+jika diatur, jika tidak `${CLAUDE_PLUGIN_DATA}/state` untuk plugin Claude Code, jika tidak
+`$XDG_STATE_HOME/apothem`, jika tidak `~/.local/state/apothem` (`%LOCALAPPDATA%\apothem\state` di
+Windows). Yang dicatat baris status memakai urutan yang sama tanpa folder plugin, karena Claude Code
+tidak memberikan variabel itu kepada baris status.
 
-## Inventaris Pesan Hook yang Dihasilkan
+[README folder hooks](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/README.md)
+menjelaskan dispatcher, kontrak yang dipakai tiap harness, dan cara menambahkan peristiwa.
+
+## Inventaris pesan hook yang dihasilkan
 
 {/* apothem:generated-reference:start */}
 
@@ -299,17 +344,17 @@ Status hook per sesi berada di direktori per pengguna yang dibuat dengan mode
 | --- | --- | --- |
 | `postcompact` | Post-compaction Blind Bootstrap. Restore working state from durable files; conversation context is now compressed. | [`src/apothem/hooks/messages/postcompact.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/postcompact.md) |
 | `posttooluse-proactive-compaction` | Proactive-compaction tracker for PostToolUse tool calls. | [`src/apothem/hooks/messages/posttooluse-proactive-compaction.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/posttooluse-proactive-compaction.md) |
+| `posttoolusefailure-execution-signals` | Execution-signal recorder for failed tool calls (PostToolUseFailure). | [`src/apothem/hooks/messages/posttoolusefailure-execution-signals.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/posttoolusefailure-execution-signals.md) |
 | `precompact` | Pre-compaction protocol. Externalize all in-conversation state BEFORE the harness compresses context. | [`src/apothem/hooks/messages/precompact.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/precompact.md) |
 | `pretooluse-askuserquestion-recommended` | Call-time `(Recommended)`-marker guard for `AskUserQuestion` tool calls. | [`src/apothem/hooks/messages/pretooluse-askuserquestion-recommended.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-askuserquestion-recommended.md) |
 | `pretooluse-bash-plan-guard` | Plans-Discipline write guard for Bash tool calls (companion to `pretooluse-write-plan-guard.md`). | [`src/apothem/hooks/messages/pretooluse-bash-plan-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash-plan-guard.md) |
 | `pretooluse-bash` | Git write guard: plan-internal isolation, numeric-prefix discipline, human-only authorship. | [`src/apothem/hooks/messages/pretooluse-bash.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash.md) |
-| `pretooluse-conformity` | &gt; Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI. | [`src/apothem/hooks/messages/pretooluse-conformity.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-conformity.md) |
+| `pretooluse-conformity` | Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI. | [`src/apothem/hooks/messages/pretooluse-conformity.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-conformity.md) |
 | `pretooluse-dependency-guard` | Dependency-manifest supply-chain guard (advisory). | [`src/apothem/hooks/messages/pretooluse-dependency-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-dependency-guard.md) |
-| `pretooluse-edit-header-guard` | SPDX-header inject guard for Edit tool calls. | [`src/apothem/hooks/messages/pretooluse-edit-header-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-edit-header-guard.md) |
 | `pretooluse-edit` | Codebase isolation (Edit scope). | [`src/apothem/hooks/messages/pretooluse-edit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-edit.md) |
 | `pretooluse-eval-guard` | Dynamic-eval / unsafe-deserialization guard — advisory prompt-injection defense. | [`src/apothem/hooks/messages/pretooluse-eval-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-eval-guard.md) |
 | `pretooluse-notebookedit` | Codebase isolation (notebook scope). | [`src/apothem/hooks/messages/pretooluse-notebookedit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-notebookedit.md) |
-| `pretooluse-write-header-guard` | SPDX-header inject guard for Write tool calls. | [`src/apothem/hooks/messages/pretooluse-write-header-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-write-header-guard.md) |
+| `pretooluse-usage-pause` | Usage pause for PreToolUse tool calls (Claude Code). | [`src/apothem/hooks/messages/pretooluse-usage-pause.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-usage-pause.md) |
 | `pretooluse-write-plan-guard` | Plans-Discipline write guard for Write / Edit / NotebookEdit tool calls. | [`src/apothem/hooks/messages/pretooluse-write-plan-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-write-plan-guard.md) |
 | `pretooluse-write` | Codebase isolation + frontmatter compliance. | [`src/apothem/hooks/messages/pretooluse-write.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-write.md) |
 | `sessionstart` | Session-start conformity posture. | [`src/apothem/hooks/messages/sessionstart.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/sessionstart.md) |

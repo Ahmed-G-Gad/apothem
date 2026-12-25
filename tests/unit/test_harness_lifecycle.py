@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The registry marks Gemini CLI as legacy and points new users to Antigravity.
 
 Google stopped serving Gemini CLI to free, Google AI Pro and Google AI Ultra

@@ -1,62 +1,24 @@
 ---
 title: "/docs-review"
-description: "/docs-review——散文規約と十次元品質基準に照らしたドキュメントレビューパス。"
+description: "ドキュメントページの分かりやすさ、リンク、網羅性、コードと矛盾する記述をレビューします。"
 machineTranslated: true
-sourceHash: "4688ca106e57863b"
+sourceHash: "b9ca35ca368e70c3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **役割：** ドキュメントレビュアー
-- **パイプライン位置：** フォートレス
+プロジェクトの Markdown ページ、ルートのファイル（`README`、`CONTRIBUTING`、`CHANGELOG`、`SECURITY`、`SUPPORT`）、決定記録をレビューします。分かりにくい文章、壊れたリンク、ドキュメントのない API、コードと矛盾する記述、実行できない手順、不正なフロントマターを探します。プロジェクトにスタイルガイドがある場合は、文体と見出しの大文字・小文字をそれに従って判断します。ページは書き換えません。ドキュメントをコードに合わせるには [`/plan-doc`](/docs/pipeline/plan-doc) を使ってください。
 
-散文規約と十次元品質基準に照らしたドキュメントレビューパス。
+## 使い方
 
-## 正規の呼び出し
-
-```bash
-/docs-review
+```text
+/docs-review path/to/repo/ or path/to/docs-source/ [--focus FILE_OR_DIR] [--dry-run]
 ```
 
-引数付き：
+| 引数 | 動作 |
+| --- | --- |
+| `path` | 必須。リポジトリまたはその docs フォルダー。ドキュメントファイルがない場合は拒否します。 |
+| `--focus FILE_OR_DIR` | このファイルまたはフォルダーだけをレビューします。 |
+| `--dry-run` | 確認する内容を報告し、何も書き込みません。 |
 
-```bash
-/docs-review [path/to/repo/ or path/to/docs-source/] [--focus FILE_OR_DIR] [--dry-run]
-```
+## 書き込まれるもの
 
-## 入力
-
-ホストリポジトリのドキュメント面
-
-## 出力
-
-ドキュメントの所見（`_inputs/docs-review-findings.md`）
-
-## 下流
-
-監査レビューシーケンスのドキュメントレビューステージ
-
-## ワークフローのフェーズ
-
-このコマンドは 5 つのフェーズを実行します。入力の取り込み、ページごとの走査、所見ごとのトリアージ、所見の出力、そして検証ゲートです。
-
-## 失敗モード
-
-| 症状 | 原因 | 復旧 |
-|---------|-------|----------|
-| 品質ゲート FAIL | 出力が基準を満たさない | 出力を修正して再実行する |
-| 入力ファイルが欠落 | 指定したパスで文書ファイルに到達できない | Markdown ページを含むリポジトリルートまたはドキュメントのソースディレクトリを渡す |
-
-## 例
-
-```bash
-# Dry-run to preview what would happen
-/docs-review --dry-run
-
-# Execute against a repository root
-/docs-review path/to/repo/
-```
-
-## 相互参照
-
-- [パイプラインの概要](/docs/pipeline)
-- [マスタープランスイートテンプレート](/docs/reference/commands)
+`_inputs/docs-review-findings.md`。[各監査に共通するルール](/docs/pipeline#rules-the-audits-share)を参照してください。

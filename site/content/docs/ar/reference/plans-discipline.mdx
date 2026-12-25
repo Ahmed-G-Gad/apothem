@@ -1,198 +1,298 @@
 ---
-title: "انضباط الخطط — ذاكرة عمل عابرة محلية للمشروع"
-description: "إدارة ذاكرة عمل عابرة محلية للمشروع في \u2066.apothem/plans/\u2069 (تُرقَّى شجرة \u2066.plans/\u2069 القديمة عبر apothem migrate-workspace) مع مخطط الواجهة الأمامية وانتقالات دورة الحياة والترقية إلى سجلات قرار معمارية والفرض عبر الخطافات والمُتحقِّقات."
+title: "انضباط الخطط — ذاكرة عمل محلية للمشروع"
+description: "أين تعيش الخطط (.apothem/plans/ في المشروع)، وما يحفظه git وما يتجاهله، وما يحويه مجلد الخطة، وبياناته التمهيدية، ودورة حياته، والفحوص التي تُبقيه هناك."
 machineTranslated: true
-sourceHash: "8226e7d96c17a416"
+sourceHash: "218bb8671a5c6a09"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **مرجع معياري كنسي للمساهمين في المراحل اللاحقة.** هذا المستند هو المرجع المستقل لانضباط الخطط، ويُشحَن مع المستودع المنشور. الانضباط المُقدَّم هنا أساسيٌّ؛ وكل توجيه أدناه هو <bdi>`MUST`</bdi> ما لم يُؤشَّر صراحةً بخلاف ذلك. والقرار الذي يقوم عليه مُسجَّل في [<bdi>ADR 0001</bdi>](/docs/adr/0001-project-local-plans).
-
----
+تعيش الخطط في المشروع الذي تخصّه، تحت `<project-root>/.apothem/plans/`. ويمكن
+إيداعها كي تستأنف العمل جلسةٌ على جهاز آخر؛ أما الحالة الخاصة فلا تُودَع. كل توجيه في هذه الصفحة
+إلزامي (MUST) ما لم يذكر خلاف ذلك.
+ويسجّل [ADR 0008](/docs/adr/0008-committable-workspace-state) السبب.
 
 ## 1. التعريف والحدود
 
-**الخطة (<bdi>plan</bdi>)** هي أي أثر عمل مقصود وعابر يُنتَج أثناء التفكير في مشروع ما، بما في ذلك على سبيل المثال لا الحصر:
+**الخطة** هي كل ما يُكتَب للتفكير به لا لشحنه: مخطط تصميم أولي، أو تقسيم مهمة، أو تسلسل
+ترحيل أو نشر، أو يوميات تتبّع خلل، أو ملاحظات استكشاف، أو مسوّدة مُوجِّه، أو نص محادثة محفوظ.
 
-- رسوم تخطيطية معمارية، وجولات تصميم نظام، وتفكيكات مكوّنات.
-- هياكل تجزئة العمل، وقوائم مهام متعددة الخطوات، وأشجار التفكيك.
-- استراتيجيات إعادة الهيكلة، وجولات الترحيل، وتسلسلات الطرح.
-- يوميات تنقيح الأخطاء، وسجلات الفرضيات، وملاحظات إعادة الإنتاج.
-- ملاحظات الاستكشاف، وكتابات الاستطلاع، ومسوّدات المُوجِّهات، ونصوص إطار العمل المحفوظة للاستخدام لاحقًا.
-- أي مستند مكتوب *للتفكير به*، لا *للشحن*.
-
-تختلف الخطط فئويًّا عن هذه الأصناف المجاورة:
-
-| الأثر | دورة الحياة | الموقع | مُودَع؟ |
+| المُنتَج | دورة حياته | الموقع | يُودَع؟ |
 |---|---|---|---|
-| **الخطة** | ذاكرة عمل عابرة | <bdi>`<project-root>/.apothem/plans/`</bdi> (الموطن الكنسي الوحيد) — وتُرقَّى شجرة <bdi>`<project-root>/.plans/`</bdi> القديمة عبر <bdi>`apothem migrate-workspace`</bdi> | **أبدًا** (مستثنى عبر <bdi>gitignore</bdi>) |
-| **سجل قرار معماري** (<bdi>ADR</bdi>) | دائم، حاسم | دليل <bdi>ADR</bdi> المُصادَق عليه من المشروع | دائمًا |
-| **وصف المشكلة / طلب الدمج** | مرتبط بالمُتعقِّب | <bdi>GitHub</bdi> / مكافئه | لا ينطبق (مُتعقِّب) |
-| **ملف تعليمات إطار عمل** (اسم ملف كنسي لكل إطار عمل) | تهيئة سلوكية مُعمّرة | <bdi>`<harness-config-root>/`</bdi> (محلية للمشروع أو على نطاق المستخدم حسب إطار العمل) | دائمًا (داخل المستودع) |
-| **الشفرة** | النتيجة المُنفَّذة لخطة | حيثما تكون الشفرة | دائمًا |
+| **الخطة** | مؤقتة | `<project-root>/.apothem/plans/` | حين تطلب ذلك (§2) |
+| **سجل القرار (ADR)** | دائم | مجلد ADR في المشروع | دائمًا |
+| **وصف البلاغ (issue) أو طلب السحب** | مرتبط بأداة التتبّع | GitHub أو ما يماثله | لا ينطبق |
+| **ملف تعليمات المساعد البرمجي** | دائم | حيث يقرؤه المساعد البرمجي | ملف المشروع نفسه: دائمًا |
+| **الشيفرة** | نتيجة خطة | حيث تعيش الشيفرة | دائمًا |
 
-تسبق الخطط سجلات القرار المعمارية. حين تتقارب خطة نحو قرار مُعمَّر، يُرقَّى القرار إلى سجل قرار معماري (§4 دورة الحياة)؛ أما الخطة نفسها فتُؤرشَف أو تُتلَف.
-
----
+حين تحسم خطةٌ قرارًا دائمًا، يُرقّى القرار إلى ADR (§4).
 
 ## 2. الموقع والظهور والتسمية
 
-- **المسار.** <bdi>`<project-root>/.apothem/plans/`</bdi> هو الموطن الكنسي الوحيد. ولم تعد شجرة <bdi>`<project-root>/.plans/`</bdi> القديمة كنسية — رقِّها بـ<bdi>`apothem migrate-workspace`</bdi> (§5). **ليس** دليل تهيئة إطار عمل (مثل <bdi>`~/.claude/plans/`</bdi>، أو <bdi>`~/.claude/.plans/`</bdi>، أو <bdi>`~/.codex/.plans/`</bdi>). **وليس** مجلد مسوّدات على سطح المكتب. **وليس** <bdi>`~/notes/`</bdi>. **وليس** <bdi>`tmp/plans/`</bdi>.
-- **الظهور.** يُسجَّل المجلد في ملف <bdi>`.gitignore`</bdi> الخاص بالمشروع وفق المقتطف الكنسي في §6. يجب على وقت تشغيل إطار العمل التحقق من وجود هذا المُدخَل قبل أي كتابة؛ وإن غاب، فإنه يُلحِق المُدخَل مع سطر تعليق ترويسي واحد ورابط إلى هذا المستند.
-- **اصطلاح اسم الملف.** <bdi>`YYYY-MM-DD--<kebab-case-slug>.md`</bdi>. لمساحات العمل الأكبر، صنِّف فرعيًّا تحت <bdi>`.apothem/plans/<area>/YYYY-MM-DD--<slug>.md`</bdi>.
-  - أمثلة: <bdi>`.apothem/plans/2026-04-30--auth-refactor-strategy.md`</bdi>، <bdi>`.apothem/plans/api/2026-04-30--rate-limit-rollout.md`</bdi>.
-- **الفهرس.** قد يُجمِّع ملف <bdi>`.apothem/plans/INDEX.md`</bdi> اختياري (مستثنى عبر <bdi>gitignore</bdi> أيضًا) الروابط والحالات. لا تُنشئه أي أداة ولا تُحدِّثه؛ ومن يحتفظ به يُحدِّثه يدويًّا.
-- **الأرشيف.** تُنقَل الخطط المتقاربة أو المهجورة إلى <bdi>`.apothem/plans/_archive/`</bdi>. ولا تُحذَف أبدًا دون تأكيد استعلام منظم صريح.
-- **ترويسة الكِتابة في الخطط.** الخطط **مُعفاة** من سطر <bdi>SPDX</bdi> لترويسة الكِتابة (وفق [<bdi>`site/content/docs/reference/authorship-header.mdx`</bdi>](/docs/reference/authorship-header) §قائمة الاستثناءات). فهي عابرات مستثناة عبر <bdi>gitignore</bdi>؛ وتطبيق علامة منشأ دائمة على ذاكرة عمل عابرة هو خطأ فئوي. تحمل الواجهة الأمامية (§3) منشأ الخطة.
+- **المسار.** `<project-root>/.apothem/plans/` هو المكان الوحيد: لا مجلد تهيئة مساعد برمجي
+  (مثل `~/.claude/plans/` أو `~/.codex/.plans/`)، ولا مجلد ملاحظات أو سطح مكتب أو مجلد مؤقت.
+  ويُنقَل المجلد الأقدم `<project-root>/.plans/` بالأمر `apothem migrate-workspace` (§5).
+- **وضع التخطيط في الأداة نفسها.** المسوّدة التي يكتبها وضع التخطيط في أداة لنفسه (<bdi>Claude Code</bdi> في
+  `~/.claude/plans`، و<bdi>Gemini CLI</bdi> في مجلده المؤقت، و<bdi>Grok Build</bdi> في مجلدك الرئيسي) تبقى حيث تضعها
+  الأداة، ولا يغيّر Apothem أي إعداد لها. وليست خطة بالمعنى المقصود في هذه الصفحة حتى تحتفظ بها:
+  فالخطة التي يجب أن تدوم بعد الجلسة تُحفَظ تحت `.apothem/plans/`. وحين تستعمل المواصفات الخاصة بأداتك
+  لعمل ما، مثل `.kiro/specs/` في <bdi>Kiro</bdi>، فأبقِ ذلك العمل هناك؛ ولا يكتب Apothem خطة ثانية له.
+- **الحالة الخاصة خارج git.** يحمل ملف `.gitignore` في المشروع الأسطر المذكورة في §6. ويضيفها `/plan-spec`
+  و`/plan-generate` و`/research-ideate` و`/research-spec` وأوامر المراجعة حين تغيب.
+- **مجلد واحد لكل خطة،** `<YYYY-MM-DD>-<kebab-case-slug>/`: تاريخ بدئها بتوقيت UTC واسم
+  قصير. يحوي ملفات صغيرة، لكلٍّ منها شأن واحد، يربط بعضها ببعض بمسارات نسبية، لا ملفًا ضخمًا
+  واحدًا أبدًا. ويجوز لمساحة عمل كبيرة أن تجمعها بصيغة
+  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`. وتظل الخطط ذات الاسم الأقدم المكوَّن من ملف
+  واحد (`YYYY-MM-DD--<slug>.md`) تعمل.
+- **الخطة السريعة.** ملف مدخل واحد قصير موسوم بالقيمة `kind: quick` (§3): `plan.md` من
+  `/plan-spec --quick <slug>`، أو `brief.md` من `/research-spec --quick <slug>`، أو `review.md`
+  من `/research-review --paper` (المجلد `<YYYY-MM-DD>-review-<paper-slug>/`). ولتنمية ملف
+  `plan.md` إلى حزمة في مكانه، شغِّل `/plan-spec` على مجلده.
+- **الحزمة الكاملة.** `PREAMBLE.md`، `MASTER-PLAN.md`، `PROGRESS.md`، `PLAN-NOTES.md`،
+  `phases/NN-topic/`، `_spec/`، `_inputs/` و`_outputs/`.
+- **`_spec/`** مدخله `spec.md`: المتطلبات، ومعايير القبول، وجدول يسمّي كل ملف آخر. وإلى
+  جانبه: `mission.md` (الطلب كلمة بكلمة)؛ وملف لكل ملحق (`consideration-log.md`،
+  `potency-map.md`، `preservation-audit.md`، `expertise-gap-log.md`،
+  `question-resolution-audit.md`)؛ وأي قسم يضيق به `spec.md`؛ والمجلدات الاختيارية `mockups/`
+  و`diagrams/` و`supporting/` و`citations/`. الملفات بصيغة Markdown وأسماؤها kebab-case؛ ويُبلغ
+  فحص حزمة الخطة عن أي ملف لا يسمّيه `spec.md`.
+- **`_inputs/` يقبل أي نوع ملف.** كل ما تقدّمه يوضع فيه دون تغيير. أما المواد السرّية أو المرخَّصة،
+  وكل ما هو أكبر من أن يحتمله git، فتوضع في `_inputs/private/`.
+- **مجلد المراجعة.** أمر التدقيق أو المراجعة أو الاختبار أو التقييم أو رفع الجودة الذي يبدأ دون حزمة
+  ينشئ `<YYYY-MM-DD>-review-<slug>/`، وفيه ملاحظات التدقيق والمذكّرات في `_inputs/` والتقارير في
+  `_outputs/`. وتستعمل الأوامر اللاحقة في المراجعة نفسها المجلد نفسه. ويضيف أولًا أسطر §6 إلى
+  `.gitignore` حين تغيب. ولا تختاره مراحل `/plan` خطةً أبدًا.
+- **حزمة البحث.** `_spec/mission.md` و`_spec/research-spec.md`، ومعهما `_inputs/` و`_outputs/`
+  نفساهما. تنشئ مرحلتها الأولى (`/research-ideate` أو `/research-spec`) المجلد المؤرَّخ.
+  وأوامر البحث اللاحقة التي تُعطى `--suite-name <slug>` تستعمل المجلد الذي اسمه تاريخ يتبعه
+  `-<slug>`، ولا تنشئ غيره أبدًا، وتسأل حين يطابق أكثر من مجلد.
+- **اختيار الحزمة.** مرحلة `/plan` التي لا تُعطى مسارًا تأخذ أحدث حزمة تعديلًا. وتتخطّى كل
+  مجلد موسوم بالقيمة `kind: quick`، ولا تعدّ إلا المجلدات التي تحوي `MASTER-PLAN.md` أو
+  `_spec/spec.md`، فلا تُختار حزمة بحث أبدًا.
+- **الأرشيف.** تنتقل الخطط المنتهية إلى قرار أو المتروكة إلى `.apothem/plans/_archive/`. لا
+  يُحذَف شيء إلا بتأكيد منك. وملف `.apothem/plans/INDEX.md` الاختياري تحتفظ به أنت يدويًا.
 
----
+### مساحة العمل `.apothem/`
 
-## 3. مخطط الواجهة الأمامية (مُتحقَّق منه)
+تحتفظ أوامر التخطيط والبحث والأهداف والتوثيق بحالة عملها هنا ولا مكان سواه. أما ما تبنيه
+فيذهب إلى مكانه المعتاد في المشروع: الشيفرة، والتوثيق، ومجلدات `paper/` و`data/`
+و`analysis/figures/` الخاصة بحزمة البحث.
 
-يحمل كل ملف خطة:
+```text
+<project-root>/.apothem/
+  plans/                          plans, one dated folder each
+    <YYYY-MM-DD>-<slug>/
+      PREAMBLE.md  MASTER-PLAN.md  PROGRESS.md  PLAN-NOTES.md
+      COMPLETION.md               written by the final phase
+      MASTER-INDEX.md  TRACE-MATRIX.md
+                                  large suites: phase index, requirement coverage
+      README.md                   optional overview
+      phases/NN-topic/            PHASE.md and REPORT.md per phase, with the
+                                  scripts and evidence of that phase
+      _spec/                      spec.md (entry), mission.md, the five appendix
+                                  files, topic files, mockups/ and other folders
+      _inputs/                    any file type: concept-brief.md, discipline-profile.md,
+                                  forge.md, handoff-manifest.yml, design.md, audit
+                                  findings, user files
+      _outputs/                   any file type: audit-report-<date>.md, model.md (what the
+                                  working model showed), design/ (design artifacts and
+                                  their index.md), phase report mirrors, research results, verify/findings.md,
+                                  verify/readiness.md, verify/conformance.md
+                                  and verify/closing.md
+      sources/<id>.md             research suites: one extract per source
+    <YYYY-MM-DD>-<slug>/plan.md   a quick plan (kind: quick)
+    <YYYY-MM-DD>-review-<slug>/   a review with no suite: _inputs/ and _outputs/
+    _archive/                     converged or abandoned plans
+  goals/<slug>/
+    spec.md                       the requirements a /goal run works through
+    state.md                      checklist, status, evidence, next action
+  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  handoffs/<slug>.md              one handoff note per child session
+  signals.md                      dated signals that may start new work
+  open-items.md                   open items carried between runs
+  traces/<run_id>.jsonl           one trace per run: the plan's folder name, or
+                                  goal-<slug> for a goal
+  docs/coverage.md                /plan-doc's map of public surfaces to doc pages
+  routing/signals.jsonl           tool-call records for the routing check
+  memory/  contexts/  learning/   shared memory, context and learning data
+  support/  providers/  backups/  ui-design/
+                                  installed support files, provider configs,
+                                  migration backups, design records
+  private/                        your notes that must never be committed
+```
+
+لا تحوي الحزمة إلا الملفات والمجلدات المبيَّنة هنا. تُكتَب القرارات في `PLAN-NOTES.md`،
+والأدلة في `_inputs/` أو في مجلد الطور الذي أنتجها، وسكربت المساعدة في مجلد الطور الذي
+يستعمله. يُبلغ `workspace-tree-grep` عن أي شيء آخر في المستوى الأعلى من `.apothem/`.
+ويفحص `plan-suite-structure-grep` تسمية مجلدات الحزمة ومواضعها ومحتوى `_spec/`؛
+لكنه لا يُبلغ عن كل ملف زائد.
+
+| المسار | من يكتبه | ما يحويه |
+|---|---|---|
+| `plans/<suite>/_spec/` | `/plan-spec` | المواصفة |
+| `plans/<suite>/_inputs/handoff-manifest.yml` | كل مرحلة | كتلة لكل مرحلة: ما قرأته، وما كتبته، وحكمها. وتقرأ المرحلة اللاحقة الكتل التي تسبق كتلتها |
+| `plans/<suite>/_outputs/verify/readiness.md` | `/plan-verify --mode readiness` | الحكم الذي يقرؤه `/plan-execute` |
+| `plans/<suite>/_outputs/verify/conformance.md` | `/plan-verify --mode conformance`، و`/plan-execute` بين الأطوار | الحكم الذي يقرؤه `/plan-doc` |
+| `plans/<suite>/_outputs/verify/closing.md` | `/plan-verify --mode closing` | تنتهي الخطة حين يكون نصه `CONFORMS`. ولا يحلّ أبدًا محلّ حكم المطابقة، فيمكن تشغيله مرة أخرى بعد إصلاح |
+| `goals/<slug>/` | `/goal` | `spec.md`، وهو المتطلبات حين تُعطى نصًا، و`state.md`، المحفوظ بعد كل بند كي تستأنف جلسة جديدة |
+| `traces/` | `/plan`، `/goal` | سجل [أثر تشغيل](/docs/reference/tracing) واحد لكل مرحلة أو بند |
+| `signals.md` | أي جلسة ترصد عملًا جديدًا، والفحوص التي تلي إصدارًا أو نشرًا | إشارات مؤرَّخة. يسرد خطّاف بدء الجلسة المفتوحة منها؛ ويقرؤه `/plan` و`/goal` عند البدء ويعرضان عليك كل إشارة مفتوحة، أما التشغيل غير المراقَب الذي فعّلته فيتولّى أقدمها ([ملفات المراحل](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/stage-files.md)) |
+| `open-items.md` | أي جلسة عند ختامها | البنود المتروكة مفتوحة، مع أصحابها |
+| `handoffs/<slug>.md` | جلسة تبدأ جلسة فرعية | ما تحتاج إليه الجلسة الفرعية لتبدأ |
+| `routing/signals.jsonl` | خطّاف استدعاء الأدوات | [إشارة تنفيذ](/docs/reference/hooks#execution-signals) واحدة لكل استدعاء أداة |
+| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | نسخ من العمل السابق، مع `REPORT.md` |
+| `docs/coverage.md` | `/plan-doc` | أي صفحة توثّق كل سطح عام، والحقائق المفحوصة، وأي ثغرة |
+
+**ما يُودَع.** تُودِع المرحلة في المشروع ما تسلّمه: الشيفرة والاختبارات،
+والتوثيق، وADR، ومُدخَلة سجل التغييرات، وسجل الإصدار. ولا تُودِع الملفات التي هنا من تلقاء
+نفسها أبدًا. وحين تطلب ذلك، يكون لها إيداع خاص بها.
+
+| الحالة | في git | السبب |
+|---|---|---|
+| `plans/` و`goals/` و`docs/` و`handoffs/` و`open-items.md` و`signals.md` وملفات Markdown في `memory/` | يمكن إيداعها | تستأنف منها جلسة لاحقة أو زميل أو نسخة سحابية |
+| `private/`، هنا أو داخل أي مجلد أعلاه | يتجاهلها git | ملاحظاتك الخاصة، والمصادر السرّية، والبيانات الشخصية |
+| ملاحظات التدقيق وتقاريره، بحسب الاسم | يتجاهلها git | قد تصف ثغرة قبل إصلاحها |
+| `adopted/` و`contexts/` و`learning/` و`traces/` و`routing/` ومخزن JSON في `memory/` | يتجاهلها git | نسخ من ذاكرات خاصة، أو سجلات جهاز واحد |
+| `support/` و`providers/` و`backups/` و`ui-design/` | يتجاهلها git | مسارات في الجهاز، ونسخ مثبَّتة، وملفات ضخمة |
+
+قبل أن تودِع حالة العمل، ابحث فيها عن حقائق خاصة وبيانات اعتماد ومسارات من جهازك، ثم شغِّل
+`python -m apothem.conformity.gate --check no-global-plans --strict .` ففي المستودع العام
+يستطيع الجميع قراءتها، وحذف ملف لاحقًا لا يزيله من التاريخ. والمشروع الذي
+يتجاهل `.apothem/` كله يعمل كما كان؛ فضع أسطر §6 بدلًا من ذلك حين تريد إيداع الخطط.
+
+**أين تذهب مخازن البيانات.** ينشئ `apothem install` أيضًا `memory/` و`contexts/` و`learning/`،
+وهي مشتركة بين المساعدات البرمجية. وينقلها إعدادان في الملف التعريفي، وهي وحدها:
+
+| الإعداد | القيم | الأثر |
+|---|---|---|
+| `workspace.scope` | `project-local` (الافتراضية)، `user-home` | `project-local`: تحت المشروع في تثبيت بالخيار `--project PATH`، أو تحت مجلد تهيئة المساعد البرمجي في تثبيت بنطاق المستخدم. `user-home`: تحت مجلدك الرئيسي. أما تثبيتات <bdi>Claude Code</bdi> وHermes وOpenClaw وOpenCode فتنشئ مخازنها في مجلد الأداة نفسها مهما قال هذا الإعداد |
+| `workspace.directory_name` | اسم مجلد واحد، الافتراضي `.apothem` | المجلد الذي يحويها، مع الاستثناءات الأربعة نفسها |
+
+لا ينشئ التثبيت `plans/` إلا لمشروع، والإعدادان على قيمتيهما الافتراضيتين. ومع قيمة أخرى للإعداد `directory_name`، أضِف `<directory_name>/*` إلى `.gitignore` كي تبقى المخازن خارج git.
+
+المساعد البرمجي المثبَّت بالخيار `--project PATH` يكتب أيضًا تهيئته الخاصة في المشروع، وقد
+يُبقي ملفات مساندة في `.apothem/support/`. تلك تهيئة لا حالة عمل.
+
+## 3. مخطّط الترويسة (يُتحقَّق منه)
+
+يحمل ملف المدخل في كل خطة (وهو `plan.md` في الخطة السريعة) ما يلي:
 
 ```yaml
 ---
 title: <human-readable title>
-project: <git-remote-url-or-canonical-local-path>
+project: <git-remote-url-or-project-name>
 created: <YYYY-MM-DD>
 updated: <YYYY-MM-DD>
 status: draft | in-progress | converged | abandoned | superseded
 tags: [<kebab>, ...]
 supersedes: [<prior-plan-relative-path>, ...]  # [] when none
 promotes-to: [<ADR path>, ...]  # [] when none
+kind: quick | suite  # quick plans only; see below
 ---
 ```
 
-يوجد مخطط <bdi>JSON Schema</bdi> للخطط في [<bdi>`src/apothem/schemas/plan.schema.json`</bdi>](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json)، وكل حقل أعلاه إلزامي. يكتب الأمر <bdi>`/plan-spec --quick`</bdi> واجهة أمامية مطابقة له. لا شيء يتحقق من ملفات الخطط مقابل المخطط بعد كتابتها: فالخطط مستثناة عبر <bdi>gitignore</bdi>، ولذا لا يراها أي فحص في <bdi>CI</bdi>.
+`kind` هي العلامة الوحيدة التي تختبرها كل مراحل `/plan`. تكون `quick` في الخطة السريعة،
+و`suite` بعد أن تنمو تلك الخطة إلى حزمة؛ أما ملفات الحزمة الكاملة نفسها فتتركها. وكل حقل آخر
+يشترطه المخطّط،
+[`plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json).
+ويكتب `/plan-spec --quick` بيانات تمهيدية تطابقه. ولا يفحص شيءٌ الترويسة بعد
+ذلك. ولا يحوي `project` أبدًا مسارًا من جهازك ولا عنوانًا بعيدًا فيه بيانات اعتماد.
 
----
+## 4. دورة الحياة ومسار الترقية
 
-## 4. دورة الحياة وسير عمل الترقية
+| الحالة | متى | ما تفعله |
+|---|---|---|
+| `draft` | أُنشئت الخطة | |
+| `in-progress` | يجري العمل عليها | حدِّث `updated` عند كل تعديل فعلي |
+| `converged` | حُسم قرار دائم | اكتب القرار في ADR جديد، وضع مساره في `promotes-to`، ثم أرشِف الخطة إن شئت |
+| `abandoned` | تُرك الاتجاه | أرشِفها؛ ولا تتخلّص منها إلا بتأكيدك |
+| `superseded` | حلّت محلّها خطة أحدث | ضع مسار هذه الخطة في `supersedes` في الخطة الأحدث |
 
-1. **مسوّدة** — الإنشاء الأولي؛ <bdi>`status: draft`</bdi>.
-2. **قيد التقدّم** — مُكرَّرة بنشاط؛ <bdi>`status: in-progress`</bdi>؛ ويُحدَّث <bdi>`updated`</bdi> عند كل تحرير جوهري.
-3. **التقارب** — يتبلور قرار مُعمَّر:
-   1. استخرج القرار في سجل قرار معماري جديد في موقع <bdi>ADR</bdi> المُصادَق عليه من المشروع.
-   2. اضبط <bdi>`promotes-to`</bdi> للخطة على مسار الـ<bdi>ADR</bdi>.
-   3. اضبط <bdi>`status: converged`</bdi>.
-   4. انقلها اختياريًّا إلى <bdi>`.apothem/plans/_archive/`</bdi>.
-4. **الهجر** — هُجِر الاتجاه؛ <bdi>`status: abandoned`</bdi>؛ أرشِف أو، باستعلام منظم صريح، أتلِف.
-5. **الإحلال** — حين تحل خطة جديدة محل خطة أقدم، اضبط <bdi>`supersedes`</bdi> للخطة الجديدة على مسار الخطة القديمة، واضبط <bdi>`status`</bdi> الخطة القديمة وفقًا لذلك.
+الترقية هي الطريقة الوحيدة التي يصير بها محتوى الخطة سجلًا دائمًا. فالخطة المودَعة تظل
+ملاحظة عمل، ولا تُنسَخ كاملةً أبدًا إلى مصدر المشروع نفسه أو توثيقه.
 
-الترقية هي المسار *الوحيد* الذي يصبح به محتوى الخطة مُعمَّرًا ومحكومًا بالإصدارات ومرئيًّا لزملاء الفريق. **ولا تُرحَّل أي خطة بكاملها إلى مصدر مُودَع أبدًا.**
+## 5. نقل الخطط الأقدم
 
----
+**من `.plans/` أو من مخازن خاصة بكل مساعد برمجي داخل المشروع:** شغِّل
+[`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace)، مع `--dry-run` أولًا لترى
+ما سيُنقَل. ينسخ احتياطيًا ما يأخذه ولا يكتب أبدًا فوق سجل متعارض.
 
-## 5. بروتوكول الترحيل — مرة واحدة، من دليل خطط إطار عمل إلى <bdi>`.apothem/plans/`</bdi> لكل مشروع
+**من مجلد الخطط الخاص بمساعد برمجي** (مثل `~/.claude/plans/`): لا يفعل هذا أي أمر. افعله
+يدويًا:
 
-> **ملاحظة.** ينطبق هذا البروتوكول على المشاريع في المراحل اللاحقة التي تتبنى انضباط الخطط لأول مرة، حيث تعيش آثار التخطيط السابقة داخل دليل تهيئة إطار عمل (مثل <bdi>`~/.claude/plans/`</bdi>، أو <bdi>`~/.claude/.plans/`</bdi>، أو المسار المكافئ لإطار عمل آخر). أما الحالة العَوْدية للمنظومة نفسها فتُحَلّ باستثناء حالة الخطط المحلية لإطار العمل عبر <bdi>gitignore</bdi> بدل ترحيلها فيزيائيًّا إلى المصدر.
+1. انسخ المجلد كله إلى مكان آمن أولًا.
+2. قرِّر أي مشروع تتبعه كل خطة؛ فحقل `project` وعناوين المستودعات والمسارات قرائن على ذلك.
+   ونحِّ ما لا تستطيع تحديد موضعه.
+3. في كل مشروع، أضِف أسطر §6 إلى `.gitignore`، وتأكّد أن git لا يتتبّع أصلًا أي
+   شيء خاص في `.apothem/`.
+4. انسخ كل خطة إلى `<YYYY-MM-DD>-<slug>/plan.md` مع الترويسة في §3 و`kind: quick`.
+   إذا كان الاسم مستعملًا فاختر غيره؛ ولا تكتب فوقه أبدًا.
+5. قارن النسخ بالأصول قبل أن تُزيل أي أصل.
 
-> **الأدوات.** للمشاريع التي على التخطيط القديم بالفعل — شجرة <bdi>`<project-root>/.plans/`</bdi> شقيقة بالإضافة إلى مخازن <bdi>`<project-root>/.apothem/<harness>/{memory,contexts,learning}`</bdi> لكل إطار عمل — يطوي الأمر <bdi>`apothem migrate-workspace`</bdi> كليهما في دليل العمل المشترك <bdi>`<project-root>/.apothem/{plans,memory,learning,contexts}`</bdi>. والأمر عديم الأثر التكراري وغير تدميري: إذ يحتاط لكل مصدر يستهلكه، وينقل <bdi>`.plans/`</bdi> إلى <bdi>`.apothem/plans/`</bdi>، ويدمج اتحاديًّا مخازن الذاكرة والسياق لكل إطار عمل، ويُسلسِل-ويُزيل-التكرار من إشارات التعلّم، ولا يطمس أبدًا سجلًّا متعارضًا. شغِّل <bdi>`apothem migrate-workspace --dry-run`</bdi> لمعاينة النقلات أولًا.
+## 6. مقتطف `.gitignore` للمشاريع المستعمِلة (المعتمد، للنسخ واللصق)
 
-الترحيل عديم الأثر التكراري وقابل للعكس حتى لحظة إزالة دليل الخطط المحلي لإطار العمل (وبعدها يوفر أرشيف <bdi>tarball</bdi> الاحتياطي في <bdi>`./.audit/plans-backup-<timestamp>.tar.gz`</bdi> أثر التراجع). تستخدم الأمثلة أدناه <bdi>`~/.claude/plans/`</bdi>؛ استبدِل بها المسار المكافئ لإطار العمل النشط.
-
-**الخطوة 1 — الجَرد.** يُعدَّد كل ملف تحت دليل الخطط المحلي لإطار العمل ويُصنَّف <bdi>`plan-artifact (quarantined)`</bdi>.
-
-**الخطوة 2 — خريطة المنشأ.** يُبنى سجل منشأ لكل خطة، مع مشروع وجهة مُستنتَج ودرجة ثقة مُشتقَّة من حقل <bdi>`project`</bdi> في الواجهة الأمامية، وإشارات مسح المتن (روابط المستودعات، أسماء الحُزَم، المسارات المطلقة)، والمؤشرات السياقية.
-
-**الخطوة 3 — تأكيد التعيين.** تُقدَّم الخريطة الكاملة إلى المُشغِّل كاستعلام منظم موحَّد واحد (أو تسلسل مُجمَّع بإحكام حين يتجاوز عدد الملفات حجم مُوجِّه مفرد مريح). لكل خطة، يختار المُشغِّل من بين:
-
-- **<bdi>Confirm</bdi>** (تأكيد) مشروع الوجهة المُستنتَج.
-- **<bdi>Reassign</bdi>** (إعادة تعيين) إلى مشروع مختلف (يقدّم الخيار قائمة المشاريع المعروفة للمُشغِّل).
-- **<bdi>Defer</bdi>** (تأجيل) — النقل إلى <bdi>`~/.claude/.audit/orphan-plans/<original-name>`</bdi> للفرز لاحقًا.
-- **<bdi>Discard</bdi>** (إتلاف) — فقط باستعلام منظم صريح ومؤكَّد على حدة (هذا إجراء تدميري).
-
-حين تكون الثقة <bdi>`high`</bdi> لكثير من الخطط، يقدّم المُوجِّه إتاحة <bdi>confirm-all-high-confidence</bdi> لضغط الذهابات والإيابات مع إظهار كل قرار فردي في السجل رغم ذلك.
-
-**الخطوة 4 — تجهيز المشروع قبل النقل.** لكل مشروع وجهة فريد:
-
-1. تحقَّق من وجود جذر المشروع وقابليته للقراءة.
-2. تحقَّق من كونه مستودع <bdi>git</bdi> (للجذور غير الـ<bdi>git</bdi>، اطرح عبر قناة الاستعلام المنظم ما إذا كان ينبغي المتابعة أو التهيئة أو التخطّي).
-3. تأكَّد من وجود <bdi>`<project-root>/.apothem/plans/`</bdi>؛ وأنشِئه بـ<bdi>`mkdir -p`</bdi> إن لم يكن موجودًا.
-4. تحقَّق من احتواء <bdi>`.gitignore`</bdi> المشروع على المقتطف الكنسي من §6؛ وإن غاب، فألحِقه مع تعليق ترويسي يُنسِب هذا الترحيل.
-5. تحقَّق من أن <bdi>`<project-root>/.apothem/plans/`</bdi> ليس متتبَّعًا بالفعل من <bdi>git</bdi>؛ وإن كان كذلك (خطأ مساهم سابق)، فاطرح عبر قناة الاستعلام المنظم بخيارات <bdi>untrack-and-keep</bdi>، و<bdi>untrack-and-remove-from-history</bdi>، و<bdi>abort</bdi>.
-
-**الخطوة 5 — النقل.** لكل اقتران مؤكَّد من خطة ← وجهة:
-
-1. احسب اسم ملف الوجهة: إن كان للمصدر واجهة أمامية، فطبِّعه وفق §3؛ وإلا فلُفّ المتن بواجهة أمامية (<bdi>status `draft`</bdi>، حقل <bdi>project</bdi> مضبوط، <bdi>created</bdi> من <bdi>mtime</bdi>، <bdi>tags `[migrated]`</bdi>) وأعِد تسميته إلى <bdi>`YYYY-MM-DD--<slug>.md`</bdi>.
-2. إن وُجد تصادم في الاسم عند الوجهة، فألحِق <bdi>`-imported-<unix-timestamp>`</bdi> وسجِّل إعادة التسمية.
-3. انسخ الملف (مع الحفاظ على <bdi>mtime</bdi>)، وتحقَّق من تطابق <bdi>SHA-256</bdi> عند الوجهة، ثم افصل ارتباط المصدر.
-4. ألحِق مُدخَلًا في <bdi>`<project-root>/.apothem/plans/_migration-manifest.md`</bdi> (مستثنى عبر <bdi>gitignore</bdi> أيضًا) يُسجِّل: المسار المحلي الأصلي لإطار العمل، ومسار الوجهة، و<bdi>SHA-256</bdi> الأصلي، والطابع الزمني، وإجابة الاستعلام المنظم الذي رخّص هذا النقل.
-
-**الخطوة 6 — التحقق.** بعد كل عمليات النقل:
-
-1. أكِّد أن دليل الخطط المحلي لإطار العمل فارغ (الخطط اليتيمة، إن وُجدت، تكون داخل دليل التدقيق/الحجر الخاص بإطار العمل ذلك خارج الدليل المُزمَع حذفه قريبًا).
-2. أكِّد أن لكل مشروع وجهة <bdi>`.apothem/plans/`</bdi> مأهولة وبيانًا.
-3. افحص عيِّنيًّا بـ<bdi>SHA-256</bdi> أن المحتوى المُرحَّل يطابق الأصول.
-
-**الخطوة 7 — الأرشيف والإزالة.** أنشِئ <bdi>`./.audit/plans-backup-<ISO-timestamp>.tar.gz`</bdi> يحتوي شجرة خطط إطار العمل المحلية بأكملها قبل النقل (مُستخرَجة من لقطة مؤقتة أُخِذت في الخطوة 1). ثم، عبر استعلام منظم نهائي يؤكد الجاهزية، أزِل دليل الخطط المحلي لإطار العمل الذي صار فارغًا الآن.
-
-**الخطوة 8 — سجل التدقيق.** أصدِر <bdi>`./.audit/plans-migration.md`</bdi> يُلخِّص كل نقل، وكل ملف مؤجَّل، وكل إتلاف، وكل إعادة تسمية بسبب تصادم، وكل إلحاق بـ<bdi>gitignore</bdi>.
-
----
-
-## 6. مقتطف <bdi>`.gitignore`</bdi> للمراحل اللاحقة (كنسي، انسخ-والصق)
-
-يجب على كل مشروع يتبنى هذه المنظومة إضافة الكتلة التالية إلى <bdi>`.gitignore`</bdi> الخاص به:
+يجب (MUST) أن يحمل كل مشروع يستعمل Apothem هذه الكتلة في ملف `.gitignore`:
 
 ```text
-# Apothem working directory (project-local shared state: plans, memory,
-# learning, contexts; gitignored — never committed). The sole canonical plans
-# home is `.apothem/plans/`.
+# Apothem workspace: the state a later session resumes from can be committed;
+# everything else stays on this machine. The last matching line decides, so
+# keep the order.
 # See: <repo-url>/blob/main/site/content/docs/reference/plans-discipline.mdx
-# Ignore the CONTENTS of this directory (not the directory) so the
-# `.keep` negation below can take effect.
 .apothem/*
 !.apothem/.keep
+!.apothem/plans/
+!.apothem/goals/
+!.apothem/docs/
+!.apothem/handoffs/
+!.apothem/memory/
+!.apothem/open-items.md
+!.apothem/signals.md
+# Never committed, even inside the folders above.
+.apothem/memory/*
+!.apothem/memory/*.md
+.apothem/**/private/
+.apothem/**/*-audit-findings.md
+.apothem/**/audit-report-*.md
+.apothem/**/elevate-*.md
+.apothem/**/.env*
+.apothem/**/*.pem
+.apothem/**/*.key
+.apothem/**/*.log
 ```
 
-يحفظ استثناء <bdi>`.keep`</bdi> الاختياري وجود الدليل في الأدوات التي تقلِّم المسارات الفارغة، دون تسريب المحتوى. ويُقرَّر تضمين <bdi>`.keep`</bdi> من عدمه لكل مشروع عبر قناة الاستعلام المنظم عند أول استدعاء لـ<bdi>`/plan`</bdi>. سطرا <bdi>`.apothem/*`</bdi> + <bdi>`!.apothem/.keep`</bdi> هما المقتطف الكنسي؛ والمشروع الذي ما زال يحمل شجرة <bdi>`<project-root>/.plans/`</bdi> قديمة يُشغِّل <bdi>`apothem migrate-workspace`</bdi> (§5) لترقيتها إلى <bdi>`.apothem/plans/`</bdi>.
+يتجاهل السطر الأول كل ما في المجلد، ويعيد كل سطر يبدأ بالعلامة `!` شيئًا واحدًا، فيبقى أي نوع جديد من
+الملفات خارجًا حتى تسمّيه. ولا يستطيع git أن يعيد ملفًا حين يكون مجلده متجاهَلًا،
+ولهذا كان السطر الأول `.apothem/*` لا `.apothem/`. ولإبقاء كل شيء خارج git، استعمل
+`.apothem/*` و`!.apothem/.keep` فقط. وملف `.keep` اختياري: وهو ملف فارغ يجعل المجلد
+موجودًا في أي نسخة مستنسَخة حديثة.
 
----
+## 7. آليات الإنفاذ الذاتي
 
-## 7. آليات الفرض الذاتي
+- **التعليمات.** تنص `AGENTS.md` و`CLAUDE.md` و`.github/copilot-instructions.md`
+  و`src/apothem/output-styles/baseline.md` على القاعدة؛ ويفشل الفحص
+  `plans-discipline-language-grep` حين يُسقطها أحدها. ويرسل نمط <bdi>Baseline</bdi> الإجابات
+  التي لها هيئة خطة إلى ملف خطة، ويسأل أين يخطّط حين لا يجد مشروعًا.
+- **`/plan-spec --quick <slug>`** يكتب الخطة في المكان الصحيح ويرفض مجلد تهيئة مساعد برمجي.
+- **حارس كتابة الخطط،** وهو [خطّاف](/docs/reference/hooks) على كتابة الملفات وأوامر الصدفة،
+  يضيف ملاحظة حين تكون خطةٌ على وشك أن تقع خارج `.apothem/plans/` في المشروع. يُبلغ عن
+  الكتابة ولا يمنعها أبدًا.
+- **`no-global-plans-grep`،** في [بوابة المطابقة](/docs/conformity-gate)، يفشل حين يتتبّع git
+  حالة خاصة أو حالة تخصّ الجهاز أو نوعًا معروفًا من بيانات الاعتماد في `.apothem/`، أو حين يوجد
+  مجلد خطط في أي مكان غير `<project-root>/.apothem/plans/`.
 
-يجب أن ينجو هذا الانضباط من كل جلسة مستقبلية. أسطح الفرض التالية إلزامية ومُشفَّرة في المنظومة المنشورة:
+## 8. أنماط مرفوضة (محظورة قطعًا)
 
-1. **<bdi>`AGENTS.md`</bdi> وأسطح التعليمات المرآتية** — كتلة سلوك إلزامي عُليا تنص على: *«تُكتَب آثار التخطيط إلى <bdi>`<project-root>/.apothem/plans/`</bdi> — الموطن الكنسي الوحيد للخطط. ولم تعد شجرة <bdi>`<project-root>/.plans/`</bdi> القديمة كنسية؛ ويُرقِّي المُشغِّلون أي شجرة قائمة منها عبر <bdi>`apothem migrate-workspace`</bdi>. ولا تُكتَب أبدًا إلى أي دليل تهيئة إطار عمل (مثل <bdi>`~/.codex/`</bdi> أو <bdi>`~/.claude/`</bdi>) ولا إلى موقع عام أبدًا. هذه القاعدة غير قابلة للتفاوض؛ ويُورِد §2 من <bdi>`site/content/docs/reference/plans-discipline.mdx`</bdi> نصّها كاملًا.»* تكتشف هذه الكتلةَ المُتحقِّقُ <bdi>`plans-discipline-language`</bdi>.
-2. **ملف تعليمات داخل المستودع لكل إطار عمل** — يعكس التوجيه نفسه بالصياغة الملائمة لسطح تعليمات إطار العمل ذلك (§4 *انضباط الخطط*)؛ ويكتشفه المُتحقِّق نفسه على كل سطح إطار عمل مُسجَّل.
-3. **نمط الإخراج الافتراضي** — حين تنتج استجابةٌ محتوًى بشكل خطة (استراتيجية متعددة الخطوات، تفكيك، جولة تصميم، يوميات تنقيح أخطاء)، يوجِّه النمطُ الأثرَ إلى كتابة <bdi>`.apothem/plans/`</bdi> محلية للمشروع بدل الطباعة-والإهمال السطري. ويوعِز النمط صراحةً: *«إن تعذَّر اكتشاف جذر المشروع، فتوقّف باستعلام منظم يسأل المُشغِّل أين يُخطِّط.»*
-4. **كل مُوجِّه عامل مُفوَّض** — يحمل مقطع *<bdi>Output Surface</bdi>* الذي يسمّي <bdi>`.apothem/plans/`</bdi> وجهةً لأي أثر تخطيط، ومقطع *<bdi>Anti-Pattern</bdi>* الذي يسمّي أدلة الخطط المحلية لإطار العمل ممنوعةً.
-5. **أمر الخطة السريعة <bdi>`/plan-spec --quick <slug>`</bdi>** — يكتب <bdi>`<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md`</bdi> بواجهة أمامية وفق §3، ويتأكد من أن <bdi>`.gitignore`</bdi> المشروع يحمل مقتطف §6، ويرفض الكتابة إلى مسارات جذر تهيئة إطار العمل. (أما <bdi>`/plan`</bdi> نفسه فيشغّل خط التخطيط كاملًا.)
-6. **خطّاف <bdi>`pre-tool-use`</bdi> — <bdi>`plan-write-guard`</bdi>** — يفحص كل استدعاء أداة كتابة ملف وكل أمر صدفة. إن طابق مسار الهدف موقع خطة محليًّا لإطار العمل (مثل <bdi>`~/.claude/plans/...`</bdi> أو <bdi>`~/.codex/.plans/...`</bdi>) أو أي مسار منظومة عام آخر تُحدِّده الاستدلالية على أنه بشكل خطة، فإن الخطّاف يضيف إلى الجلسة ملاحظة توصي باستعلام منظم يقترح إعادة التوجيه إلى <bdi>`.apothem/plans/`</bdi> الخاصة بالمشروع الحالي. الخطّاف استشاري: يُبلِّغ عن الكتابة ولا يحجبها أبدًا. وتفرض مُتحقِّقات <bdi>CI</bdi> أدناه القاعدة.
-7. **مُتحقِّقات <bdi>CI</bdi>** — يُفشِل <bdi>`no-global-plans`</bdi> البناءَ إذا عادت ذاكرة عمل الخطط المُودَعة للظهور في الشجرة المنشورة؛ ويُفشِل <bdi>`plans-discipline-language`</bdi> إذا سقط التوجيه الكنسي من أي ملف تعليمات إطار عمل مُسجَّل أو من نمط الإخراج الافتراضي. أسطح الهدف الكنسية للمُتحقِّق (محفوظة كعقود نظام ملفات) مُدرَجة في الكتلة المُسيَّجة أدناه.
-
-```text
-AGENTS.md
-CLAUDE.md
-src/apothem/output-styles/default.md
-.github/copilot-instructions.md
-```
-
-8. **خطافات <bdi>pre-commit</bdi>** — تعكس ما سبق محليًّا بحيث يُفرَض الانضباط قبل أن يحط أي إيداع.
-
----
-
-## 8. الأنماط المضادة (محظورة فئويًّا)
-
-- كتابة الخطط داخل دليل تهيئة إطار عمل (مثل <bdi>`~/.claude/plans/`</bdi> أو <bdi>`~/.codex/.plans/`</bdi>) أو أي موقع عام آخر.
-- إيداع الخطط في تاريخ <bdi>git</bdi> الخاص بمشروع (ينبغي للخطافات عند الإيداع أن ترفض ذلك).
-- خلط الخطط مع سجلات القرار المعمارية (دورات حياة مختلفة، مواقع مختلفة، حالة إيداع مختلفة).
-- خطط بلا واجهة أمامية، خطط بلا أسماء ملفات مسبوقة بتاريخ، خطط بلا حقل <bdi>`project`</bdi>.
-- خطط عابرة للمشاريع (خطة واحدة، مشروعان). جزِّئها — خطة واحدة لكل مشروع.
-- مشاركة الخطط عبر الأجهزة من خلال مزامنة تهيئة إطار العمل (مثل <bdi>`~/.claude`</bdi> لـ<bdi>Claude Code</bdi>) — حجة بنيوية لإبقاء الخطط محلية للمشروع: مستودع المشروع *هو* آلية المزامنة، في المناسبات النادرة التي تستحق فيها الخطط المشاركة — وذلك الاستحقاق ذاته إشارة إلى أن المحتوى ينبغي أن يُرقَّى إلى سجل قرار معماري.
-- محتوى خطة مُضمَّن داخل مُوجِّهات العامل المُفوَّض، أو متون المهارات، أو أنماط الإخراج. تلك الأسطح *تهيئة سلوكية مُعمّرة*؛ والخطط *ذاكرة عمل عابرة*.
-- تطبيق سطر <bdi>SPDX</bdi> لترويسة الكِتابة على ملف خطة (الخطط مُعفاة بحكم التصميم — §2، [<bdi>`site/content/docs/reference/authorship-header.mdx`</bdi>](/docs/reference/authorship-header) §قائمة الاستثناءات).
-
----
+- خطة في مجلد تهيئة مساعد برمجي أو أي موقع عام آخر.
+- حالة خاصة أو بيانات اعتماد أو مسار من جهازك في خطة مودَعة.
+- حالة مساحة العمل وتغيير في المنتج في إيداع واحد.
+- خطة ممزوجة في ADR.
+- خطة دون بيانات تمهيدية، أو دون حقل `project`، أو دون مجلد مؤرَّخ.
+- ملف ضخم واحد بدل مجلد من ملفات صغيرة مترابطة.
+- خطة واحدة لمشروعين: اكتب واحدة لكل مشروع.
+- خطط تُشارَك بين الأجهزة بمزامنة مجلد تهيئة مساعد برمجي. أودِع الخطة مع
+  مشروعها بدلًا من ذلك.
+- محتوى خطة داخل مُوجِّه مساعِد مفوَّض أو مهارة أو نمط إخراج. تلك تهيئة دائمة؛ والخطة مؤقتة.
 
 ## انظر أيضًا
 
-- [<bdi>ADR 0001</bdi>](/docs/adr/0001-project-local-plans) — سجلّ القرار الخاص بالخطط المحلية في المشروع؛ وتسرد [سجلات القرارات](/docs/adr) كل <bdi>ADR</bdi> والقالب.
-- [<bdi>`site/content/docs/reference/authorship-header.mdx`</bdi>](/docs/reference/authorship-header) — انضباط سطر <bdi>SPDX</bdi> لترويسة الكِتابة (الخطط مُعفاة فئويًّا).
-- صفحة اصطلاحات إطار عمل — اصطلاحات إطار عمل متعددة الأسطح (يظهر انضباط الخطط بوصفه ادعاءً مشتركًا عبر كل ملف تعليمات إطار عمل مُسجَّل وكل سطح اختياري مُنضَمّ إليه). المسار:
-
-```text
-site/content/docs/reference/ai-conventions.mdx
-```
+- [سجلّات القرارات](/docs/adr): كل ADR، والقالب
+- [شجرة المجلدات](/docs/reference/directory-tree#the-project-workspace): مساحة العمل بنظرة
+- [أعراف الذكاء الاصطناعي](/docs/reference/ai-conventions): الادّعاءات المشتركة بين كل ملفات التعليمات

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Kimi Code and Devin Local subagent renderers write the frontmatter the vendors read.
 
 Kimi Code takes ``.md`` files whose ``tools`` and ``disallowedTools`` are lists of
@@ -43,10 +41,6 @@ _KIMI: dict[str, tuple[list[str], list[str]]] = {
         ["Read", "Glob", "Grep", "WebSearch", "FetchURL"],
         ["Write", "Edit", "Bash", "Agent", "TodoList"],
     ),
-    "codebase-explorer": (
-        ["Read", "Glob", "Grep", "Bash"],
-        ["Write", "Edit", "TodoList"],
-    ),
     "convention-auditor": (
         ["Read", "Glob", "Grep"],
         ["Write", "Edit", "Bash", "TodoList"],
@@ -76,7 +70,6 @@ _KIMI: dict[str, tuple[list[str], list[str]]] = {
         ["Read", "Glob", "Grep", "Bash"],
         ["Write", "Edit", "TodoList"],
     ),
-    "test-runner": (["Read", "Glob", "Grep", "Bash"], ["Write", "Edit", "TodoList"]),
 }
 
 #: stem -> the exact Devin ``allowed-tools`` list the renderer compiles. ``Bash`` is
@@ -84,7 +77,6 @@ _KIMI: dict[str, tuple[list[str], list[str]]] = {
 #: why the three web agents are held back (see ``_HELD_BACK``).
 _DEVIN: dict[str, list[str]] = {
     "citation-auditor": ["read", "glob", "grep"],
-    "codebase-explorer": ["read", "glob", "grep", "exec"],
     "convention-auditor": ["read", "glob", "grep"],
     "dependency-auditor": ["read", "glob", "grep", "exec"],
     "design-critic": ["read", "glob", "grep", "exec"],
@@ -96,7 +88,6 @@ _DEVIN: dict[str, list[str]] = {
     "refactor-surgeon": ["read", "write", "edit", "glob", "grep", "exec"],
     "research-scout": ["read", "glob", "grep"],
     "security-scanner": ["read", "glob", "grep", "exec"],
-    "test-runner": ["read", "glob", "grep", "exec"],
 }
 
 #: The agents Devin Local is not given: the ones whose source grant names a web tool.
@@ -172,7 +163,7 @@ def _agent(tmp_path: Path, frontmatter: str) -> Path:
 
 def test_the_tables_cover_exactly_the_agent_corpus() -> None:
     assert {p.stem for p in _SOURCES} == set(_KIMI) == set(_DEVIN)
-    assert len(_SOURCES) == 14
+    assert len(_SOURCES) == 12
     assert set(_DEVIN) >= _HELD_BACK
 
 

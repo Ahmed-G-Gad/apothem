@@ -5,8 +5,6 @@ pathFilter: "**/docs/**, **/site/**, **/README.md, **/research/**, **/manuscript
 alwaysApply: false
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: Authoritative Referencing — Per-Surface Homes, Scaling & Failure Tells (Companion Sub-Rule)
 
 ## Purpose
@@ -20,7 +18,7 @@ Each per-surface referencing home keeps its single authoritative form and is cit
 - **`rules/ten-dimension-check.md` dimension 9** — the scholarly / technical referencing dimension every artifact passes at emission.
 - **`rules/sota-elevation.md` §2** — the named-exemplar discipline (a currently-shipping project, never "industry standard").
 - **`rules/disclosure-ledger.md`** — the rationale-citation bar every ledger marker meets.
-- **`output-styles/default.md` §Citations** — the link-the-source rendering on user-facing output.
+- **`output-styles/baseline.md` §Citations** — the link-the-source rendering on user-facing output.
 
 ## 2. Seriousness Scaling (Parent §Seriousness-Scaling Detail)
 
@@ -39,10 +37,10 @@ A claim stated as settled with no citable source; "industry standard" / "best pr
 
 Path-filtered (the nine glob patterns in this rule's `pathFilter` field — docs / site / README / research / manuscript / paper / literature / bibliography and TeX files), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/authoritative-referencing.md` §3 / §Seriousness-Scaling / §Failure-tells. The parent rule carries the §1 every-claim-carries-a-source obligation, the §2 authoritative / official / current bar, the §4 no-folklore obligation, and the §5 when-to-consult-a-live-source directive; this companion carries the four per-surface referencing homes, the four-level scaling table, and the failure-tells enumeration.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● The by-reference citation of each per-surface referencing home (dim 9 / sota §2 / disclosure-ledger / output-style §Citations) rather than a re-authored restatement. ● The per-level enforcement calibration every cited claim applies. ● The self-check and reviewer read of a landed claim for the no-source, folklore-authority, aggregator-over-primary, superseded-edition, and unnamed-exemplar tells.
-- **Satisfies →** ● its row in the `rules/README.md` family tables. ● `rules/authoritative-referencing.md` §3 / §Seriousness-Scaling / §Failure-tells anchors (the parent rule's pointers to this companion's catalog, table, and enumeration).
-- **Established by ↑** ● `rules/authoritative-referencing.md` §1 / §2 / §4 / §5 (the four obligations this companion consolidates the homes of, scales, and diagnoses). ● the operator's standing-mandate set (the authoritative-referencing mandate the parent binds).
+- **Satisfies →** ● `rules/authoritative-referencing.md` §3 / §Seriousness-Scaling / §Failure-tells anchors (the parent rule's pointers to this companion's catalog, table, and enumeration).
+- **Established by ↑** ● `rules/authoritative-referencing.md` §1 / §2 / §4 / §5 (the four obligations this companion consolidates the homes of, scales, and diagnoses). ● the user's standing-mandate set (the authoritative-referencing mandate the parent binds).
 - **Gated by ←** ● The path-filter (the nine glob patterns) — this rule demand-loads only on documentation / site / research-manuscript touches where a claim is cited. ● `rules/authoritative-referencing.md` baseline (the parent's four obligations must be live for the homes / scaling / tells to apply coherently).
 - **Cross-bound with ↔** ↔ `rules/authoritative-referencing.md` (parent rule; §3 / §Seriousness-Scaling / §Failure-tells anchors bind this companion). ↔ `rules/ten-dimension-check.md` (dimension 9 Scholarly / technical referencing — the first per-surface home this companion catalogs). ↔ `rules/sota-elevation.md` (§2 named-exemplar discipline — the second home; the unnamed-exemplar tell is its violation). ↔ `rules/disclosure-ledger.md` (M2 — the rationale-citation bar; the third home). ↔ `rules/authoritative-referencing-quotation.md` (sibling companion — the reproduction-form half; this companion carries the referencing homes / scaling / tells while that one bounds how much of a cited source is reproduced).

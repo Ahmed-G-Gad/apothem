@@ -1,62 +1,38 @@
 ---
 title: "/architecture-review"
-description: "/architecture-review — Tinjauan integritas arsitektur terhadap artefak desain di berkas _inputs/design.md."
+description: "Meninjau repositori terhadap dokumen desain dan aturan lapisannya."
 machineTranslated: true
-sourceHash: "40a1eef33983c17c"
+sourceHash: "de6f6639f86ffc9b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Peninjau arsitektur
-- **Posisi pipeline:** benteng
+Membandingkan kode dengan desain di `_inputs/design.md` dan mencantumkan perbedaan
+keduanya, ke dua arah, sambil menyebutkan sisi mana yang sebaiknya diubah. Perintah ini juga memeriksa batas
+lapisan, keterkaitan (coupling), dan siklus dependensi, terhadap arsitektur yang dinyatakan
+desain. Bila desain tidak menyatakan apa pun, perintah memakai empat lapisan bawaan: domain,
+aplikasi, infrastruktur, dan presentasi.
 
-Tinjauan integritas arsitektur terhadap artefak desain di `_inputs/design.md`.
+## Penggunaan
 
-## Pemanggilan kanonik
-
-```bash
-/architecture-review
+```text
+/architecture-review path/to/repo/ [--focus LAYER] [--dry-run]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/repo/` | Wajib. Repositorinya. |
+| `--focus LAYER` | Meninjau satu lapisan, irisan (slice), atau tahap yang dinyatakan desain, atau salah satu dari empat lapisan bawaan. |
+| `--dry-run` | Melaporkan apa yang akan diperiksa, dan tidak menulis apa pun. |
 
-```bash
-/architecture-review [path/to/repo/] [--focus LAYER] [--dry-run]
-```
+## Tanpa dokumen desain
 
-## Masukan
+Perintah berhenti dan menawarkan tiga jalan:
 
-Repositori host + `_inputs/design.md`
+- jalankan [`/plan-design`](/docs/pipeline/plan-design) dulu (disarankan);
+- lanjutkan tanpa dokumen: hanya aturan lapisan yang diperiksa, dan desain yang tidak ada itu
+  sendiri menjadi temuan HIGH;
+- berhenti.
 
-## Keluaran
+## Yang ditulis
 
-Temuan arsitektur di `_inputs/architecture-review-findings.md`
-
-## Hilir
-
-Tahap tinjauan arsitektur dari Urutan Tinjauan Audit
-
-## Fase alur kerja
-
-Perintah ini menjalankan lima fase audit: penyerapan masukan, penelusuran keterlacakan desain-ke-kode, audit integritas batas-lapisan, sapuan kopling lintas-paket, dan emisi temuan dengan gerbang validasi.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Gerbang kualitas FAIL | Keluaran tidak memenuhi standar | Perbaiki keluaran dan jalankan ulang |
-| File masukan hilang | Artefak desain `_inputs/design.md` tidak ada | Jalankan `/plan-design` untuk membuatnya |
-
-## Contoh
-
-```bash
-# Dry-run to preview what would happen
-/architecture-review --dry-run
-
-# Execute against a repository root
-/architecture-review path/to/repo/
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Templat Master Plan Suite](/docs/reference/commands)
+`_inputs/architecture-review-findings.md`. Lihat
+[aturan yang berlaku untuk semua audit](/docs/pipeline#rules-the-audits-share).

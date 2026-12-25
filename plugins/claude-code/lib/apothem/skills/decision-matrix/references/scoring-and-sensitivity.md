@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Scoring anchors and sensitivity procedure
 
 Detail for steps 4 and 5 of the decision-matrix workflow. Read it when scoring.
@@ -21,7 +19,7 @@ Odd scores are allowed between anchors. A score of 0 on a criterion the user mar
 
 ## Evidence pointers
 
-Acceptable, strongest first: a measured figure the user or a tool produced; a line in the repository or in documentation (cite path and line, or URL); a statement the user made in this conversation (quote it); a stated vendor claim (mark it as a claim). Judgment with no pointer is allowed only on the cell's justification line and is flagged `judgment` so the reader sees it is unsupported.
+Acceptable, strongest first: a measured figure the user or a tool produced; a line in the repository or in documentation (cite path and line, or URL); a statement the user made in this conversation (quote it); a stated vendor claim (mark it as a claim). Judgment may explain a score on the cell's justification line, flagged `judgment`, but it is not evidence: a cell with nothing else behind it is `unknown`.
 
 ## Unknown cells
 
@@ -33,7 +31,7 @@ The total for an option is the sum over criteria of weight times score, divided 
 
 ## Sensitivity procedure
 
-1. For each criterion in turn, raise its weight by 20 percent of its value (a weight of 30 becomes 36), then lower it by 20 percent (30 becomes 24).
+1. For each criterion in turn, raise its weight by the `decision.sensitivity_step` setting (default 20 percent) of its value (at the default, a weight of 30 becomes 36), then lower it by the same share (30 becomes 24).
 2. Spread the difference across the other weights in proportion to their current values so the sum stays 100. Keep two decimal places during the computation.
 3. Recompute every total and note the winner.
 4. Repeat with each `unknown` cell set to its low bound, then to its high bound, with the original weights.
@@ -50,8 +48,8 @@ Report the result in this shape:
 
 Classification:
 
-- No case flips and the base margin is 0.5 or more: report a clear recommendation.
-- Any case flips, or the base margin is under 0.5: report a close call. Name the criteria whose weight changes the outcome, because those are the questions to put back to the user.
+- No case flips and the base margin is at least the `decision.close_call_margin` setting (default 0.5): report a clear recommendation.
+- Any case flips, or the base margin is under that setting: report a close call. Name the criteria whose weight changes the outcome, because those are the questions to put back to the user.
 
 ## Choosing the first step
 

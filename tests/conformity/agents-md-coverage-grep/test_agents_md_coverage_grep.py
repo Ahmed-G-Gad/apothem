@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the AGENTS.md coverage matcher under the root-only convention.
 
 Under the root-only convention the repository carries a single agent-facing

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validator honors coherence-override marker; verdict stays PASS."""
 
 from __future__ import annotations

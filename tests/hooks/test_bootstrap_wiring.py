@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for EN-4 hook-interpreter wiring.
 
 The Claude Code ``settings.json`` hook entries must never invoke a bare

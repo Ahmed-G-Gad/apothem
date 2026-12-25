@@ -1,77 +1,48 @@
 ---
 title: "/research-paper"
-description: "/research-paper — Merakit draf makalah tingkat atas (dari abstrak hingga kesimpulan beserta referensi) dari sintesis, desain, dan analisis, dengan setiap sitasi diverifikasi agar dapat di-resolve."
+description: "Menulis draf makalah dari suite dan memeriksa setiap referensi."
 machineTranslated: true
-sourceHash: "d06ed2ae16d3e572"
+sourceHash: "b671d0fb189a6ebb"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Peneliti utama (penulisan)
-- **Posisi pipeline:** tengah rantai
+Tahap 10. Menulis makalah dari abstrak sampai referensi, hanya memakai hasil dan sumber
+milik suite. Untuk tesis atau laporan panjang, pakai skill `document-authoring`.
 
-Merakit draf makalah tingkat atas dari sintesis, desain, dan analisis — abstrak, pendahuluan, karya terkait, metode, hasil, pembahasan, keterbatasan, kesimpulan, referensi. Setiap sitasi diverifikasi agar dapat di-resolve ke sumber nyata; tanpa sitasi hantu.
-
-## Pemanggilan kanonis
-
-```bash
-/research-paper
-```
-
-Dengan argumen:
-
-```bash
-/research-paper [--suite-name NAME]
-```
-
-## Masukan
-
-`_inputs/synthesis.md` (peta SOTA + celah), `_inputs/study-design.md` (metode), dan `_outputs/analysis.md` (hasil).
-
-## Keluaran
-
-Hasil makalah di lokasi yang alami bagi host (`paper/`) — abstrak, pendahuluan, karya terkait, metode, hasil, pembahasan, keterbatasan, kesimpulan, referensi.
-
-Tahap ini juga menulis catatan gerbang validasi. Catatan itu memuat hasil untuk setiap referensi serta jumlah sitasi yang terselesaikan dibandingkan dengan jumlah yang diklaim:
+## Penggunaan
 
 ```text
+/research-paper [--suite-name NAME] [--override] [--venue STYLE] [--anonymized]
+```
+
+| Argumen | Fungsinya |
+| --- | --- |
+| `--venue STYLE` | Gaya sitasi dan tata letak, seperti `acm`, `ieee`, `apa`, atau `nature`. Ditanyakan bila proyek tidak menunjukkannya. |
+| `--anonymized` | Menyembunyikan penulis, afiliasi, pendanaan, dan nama sistem Anda, untuk tinjauan double-blind. Rincian yang disembunyikan disimpan agar bisa dipulihkan nanti. |
+
+Lihat [aturan yang berlaku untuk semua tahap riset](/docs/pipeline#rules-the-research-stages-share) untuk `--suite-name` dan `--override`.
+Tahap ini memerlukan sintesis, desain studi, dan analisis. Tinjauan naratif boleh melewati
+desain dan analisis, dengan alasan yang dicatat.
+
+## Yang perlu Anda ketahui
+
+- Anda menyetujui kerangka setiap bagian sebelum ditulis, dan memasok rincian
+  penulis.
+- Draf berupa LaTeX bila proyek memiliki berkas `.tex` atau templat venue, jika tidak
+  Markdown.
+- Klaim bertumpu pada hasil terkonfirmasi. Hasil nol dan hasil rapuh disertakan dan diberi label.
+- Gambar dibuat dari data tercatat dan disertai teks alternatif.
+- Setiap referensi dicari. Referensi yang tidak ada atau tidak mendukung kalimatnya
+  diperbaiki atau dibuang. Pernyataan tanpa dukungan ditandai `[citation needed]`.
+
+## Yang ditulis
+
+- Makalah, di `paper/` atau di tempat proyek Anda menyimpannya.
+- Referensi, hasil setiap pemeriksaan, dan, untuk makalah panjang, kerangkanya:
+
+```text
+_inputs/reference-ledger.md
 _outputs/paper-attestation.md
+_inputs/paper-outline.md
 ```
 
-## Hilir
-
-/research-review (konsumen hilir)
-
-## Fase alur kerja
-
-Perintah ini mengikuti alur kerja pipeline `/research` standar:
-
-1. **Memuat konteks** — Membaca sintesis, desain studi, dan analisis.
-2. **Memverifikasi Gerbang Urutan** — Memastikan `_outputs/analysis.md` ada; jika tidak, berhenti dengan `Blocked: run /research-analysis first`.
-3. **Merakit draf** — Menyusun dari abstrak hingga kesimpulan; pendahuluan dan karya terkait bersandar pada sintesis, metode pada desain, hasil pada analisis.
-4. **Memverifikasi sitasi** — Setiap referensi di-resolve ke sumber nyata.
-5. **Memperbarui manifes serah terima** — Mencatat jalur hasil makalah.
-6. **Memancarkan makalah** — naskah di lokasi `paper/` yang alami bagi host.
-
-## Landasan ketelitian
-
-Di bawah tempat-terbit tunanetra-ganda, naskah hanya membawa apa yang diizinkan kebijakan anonimitas: penulis, institusi, pendanaan, dan sistem yang diteliti dideskripsikan dalam bahasa domain alami tanpa menyebutkannya, ditahan ke metadata yang diajukan terpisah untuk tahap de-anonimisasi yang ditetapkan. Kedalaman pelaporan reproduksibilitas dan statistik berskala sesuai ambisi tempat-terbit sasaran.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Blocked: run /research-analysis first | Tidak ada analisis | Jalankan `/research-analysis` untuk menghasilkan `_outputs/analysis.md` |
-| Sitasi hantu | Referensi tidak dapat di-resolve | Hapus atau perbaiki sitasi; jangan pernah mengarang sumber |
-| Hasil dilebih-lebihkan | Pembahasan melampaui analisis | Batasi klaim pada ukuran efek yang dianalisis + CI |
-
-## Contoh
-
-```bash
-# Merakit draf makalah dari sintesis + desain + analisis
-/research-paper --suite-name <name>
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Referensi perintah](/docs/reference/commands)
+Selanjutnya: [`/research-review`](/docs/pipeline/research-review).

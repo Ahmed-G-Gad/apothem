@@ -1,128 +1,48 @@
 ---
-title: "バッジポリシー"
-description: "README の動的バッジソースと静的バッジソースを規定します。GitHub ネイティブのワークフローステータス、shields.io エンドポイント JSON、静的バッジの形式を扱います。"
+title: "バッジのポリシー"
+description: "README で使うバッジの形式、各バッジの値の取得元、バッジの追加と廃止の方法。"
 machineTranslated: true
-sourceHash: "f29b1ee5b0648b5b"
+sourceHash: "6dc3376b5095c71b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-このドキュメントは、README のバッジ帯と、その動的データソースを公開するインフラストラクチャに関する正規のリファレンスです。
-プロジェクトの README にあるすべてのバッジは、ここで規定する 4 つの形式のいずれかを通じて解決されます。
-今後追加される新しいバッジは同じ形式に従うか、そうでなければレビューで却下されます。
+静的な `https://img.shields.io/badge/X-Y-Z` バッジは自動では変わらないため、古くなります。そのため、変化する値には動的なバッジが必要です。静的なバッジは、めったに変わらない値にだけ使います。README のバッジはすべて、次の 4 つの形式のいずれかを使います。ほかの形式のバッジはレビューで却下します。
 
-## 1. 背景
+## 形式を選ぶ
 
-静的な `https://img.shields.io/badge/X-Y-Z` の URL はそれ自体では決して変化しないため、
-プロジェクトの実際の状態から乖離していきます — `release-vN-blue` バッジは、
-`vN+1` が出荷されたずっと後も `vN` と表示し続けます。
-そのためポリシーは、変動するすべての値に動的な形式を要求し、静的バッジの使用を、
-めったに変化せず静的な形式が正直であるような少数の値（ライセンス、Python のターゲットバージョン）に限定します。
+| 形式 | 用途 | URL | 値の取得元 |
+|---|---|---|---|
+| GitHub ネイティブ | ワークフローの実行状態 | `https://github.com/<owner>/<repo>/actions/workflows/<file>/badge.svg` | デフォルトブランチの最新の実行 |
+| shields.io エンドポイント | 変化する数値、バージョン、等級 | `https://img.shields.io/endpoint?url=<published-json>` | [shields.io エンドポイントスキーマ](https://shields.io/badges/endpoint-badge)の JSON。`apothem.ahmedgad.com/badges/*.json` で公開 |
+| shields.io 静的 | ライセンスのような、めったに変わらない値 | `https://img.shields.io/badge/<label>-<message>-<color>` | URL そのもの |
+| レジストリまたはスコアカード | 第三者が公開データから算出する値 | 第三者が指定 | npm レジストリ、OpenSSF Scorecard API、bestpractices.dev |
 
-## 2. アーキテクチャ
+プロジェクトの指標を公開 Gist で公開しないでください。エンドポイントバッジを使ってください。
 
-4 つの形式で、プロジェクトのすべてのバッジをカバーします。
+## README のバッジ（掲載順）
 
-1. **GitHub ネイティブのワークフローステータスバッジ。** ワークフローのバッジ URL は
-   `https://github.com/<owner>/<repo>/actions/workflows/<file>/badge.svg` という形をとり、
-   デフォルトブランチ上の最新の実行を反映します。
-   GitHub は、リポジトリの公開メタデータからバッジを提供します。
-2. **shields.io エンドポイントバッジ。** shields.io エンドポイントバッジは
-   `https://img.shields.io/endpoint?url=<published-json>` という URL を解決し、
-   その JSON は shields.io のエンドポイントスキーマ（`schemaVersion`、`label`、
-   `message`、`color`）に準拠します。
-   公開される JSON は `apothem.ahmedgad.com/badges/*.json` にあり、
-   その内容は CI の実行が成功するたびに CI ワークフローによって生成されます。
-   エンドポイントバッジは、メトリクスをサードパーティの可変ストアではなく、プロジェクトが管理する公開の下に置きます。
-3. **shields.io 静的バッジ。** 静的バッジは、リアクティブなデータソースを持たない
-   `https://img.shields.io/badge/<label>-<message>-<color>` という形をとります。
-   本当にめったに変化しない値（ライセンス識別子、Python のターゲットバージョン）のために確保されています。
-4. **レジストリとスコアカードのバッジ。** サードパーティが、すでに保持している公開データから値を算出するバッジです。
-   npm レジストリ（バージョンとダウンロード数。shields.io がレンダリングします）、OpenSSF Scorecard API、そして bestpractices.dev（同サイト上のプロジェクトのエントリから OpenSSF Best Practices バッジを配信します）がこれにあたります。
-   これらについて、プロジェクトは何も公開しません。サードパーティがソースです。
-
-プロジェクトのメトリクスをパブリック Gist で公開することは、設計上除外されています。
-プロジェクトが管理するドメイン上の shields.io エンドポイントが、正規の代替手段です。
-
-## 3. バッジごとの仕様
-
-この表は、README のバッジ帯を順番に列挙します。
-最後の列は、リポジトリが公開されている間だけ画像が表示されるバッジを示します。
-GitHub はプライベートリポジトリのワークフローバッジをサインイン済みのメンバーにのみ提供し、
-Scorecard は公開リポジトリのみをスキャンします。
-
-| バッジ | 形式 | ソース | URL の形 | 公開リポジトリが必要 |
+| バッジ | 形式 | 取得元 | URL | 公開リポジトリが必要 |
 |---|---|---|---|---|
-| 最新リリース | shields.io エンドポイント | `badges/release.json` | `https://img.shields.io/endpoint?url=https%3A%2F%2Fapothem.ahmedgad.com%2Fbadges%2Frelease.json` | いいえ |
-| CI ステータス | GitHub ネイティブ | `.github/workflows/ci.yml` | `https://github.com/ahmed-g-gad/apothem/actions/workflows/ci.yml/badge.svg?branch=main` | はい |
-| ライセンス | shields.io 静的 | `LICENSE`（MIT） | `https://img.shields.io/badge/license-MIT-0F172A` | いいえ |
-| npm バージョン | レジストリ | npm レジストリ | `https://img.shields.io/npm/v/%40ahmed-g-gad%2Fapothem?color=10B981&label=npm` | いいえ |
-| カバレッジゲート | shields.io 静的 | `pyproject.toml` `fail_under = 80` | `https://img.shields.io/badge/coverage%20gate-%E2%89%A580%25-2563EB` | いいえ |
+| 最新リリース | エンドポイント | `badges/release.json` | `https://img.shields.io/endpoint?url=https%3A%2F%2Fapothem.ahmedgad.com%2Fbadges%2Frelease.json` | いいえ |
+| CI の状態 | GitHub ネイティブ | `.github/workflows/ci.yml` | `https://github.com/ahmed-g-gad/apothem/actions/workflows/ci.yml/badge.svg?branch=main` | はい |
+| ライセンス | 静的 | `LICENSE`（MIT） | `https://img.shields.io/badge/license-MIT-0F172A` | いいえ |
+| npm のバージョン | レジストリ | npm レジストリ | `https://img.shields.io/npm/v/%40ahmed-g-gad%2Fapothem?color=10B981&label=npm` | いいえ |
+| カバレッジゲート | 静的 | `pyproject.toml` の `fail_under = 80` | `https://img.shields.io/badge/coverage%20gate-%E2%89%A580%25-2563EB` | いいえ |
 | OpenSSF Scorecard | スコアカード | `.github/workflows/scorecard.yml` の結果 | `https://api.securityscorecards.dev/projects/github.com/Ahmed-G-Gad/apothem/badge` | はい |
-| OpenSSF Best Practices | レジストリ | bestpractices.dev 上のプロジェクトのエントリ | `https://www.bestpractices.dev/projects/16427/badge` | いいえ |
-| フィードバック | shields.io 静的 | GitHub Issues | `https://img.shields.io/badge/feedback-GitHub%20issues-7C3AED` | いいえ |
-| ドキュメント | shields.io 静的 | ドキュメントサイト | `https://img.shields.io/badge/docs-Fumadocs-0F172A` | いいえ |
-| npm ダウンロード数 | レジストリ | npm レジストリ | `https://img.shields.io/npm/dm/%40ahmed-g-gad%2Fapothem?color=10B981&label=downloads` | いいえ |
+| OpenSSF Best Practices | レジストリ | このプロジェクトの bestpractices.dev の登録 | `https://www.bestpractices.dev/projects/16427/badge` | いいえ |
+| フィードバック | 静的 | GitHub Issues | `https://img.shields.io/badge/feedback-GitHub%20issues-7C3AED` | いいえ |
+| ドキュメント | 静的 | ドキュメントサイト | `https://img.shields.io/badge/docs-Fumadocs-0F172A` | いいえ |
+| npm のダウンロード数 | レジストリ | npm レジストリ | `https://img.shields.io/npm/dm/%40ahmed-g-gad%2Fapothem?color=10B981&label=downloads` | いいえ |
 
-`github.com` 上の各バッジのリンク先（リリース、ワークフロー、ライセンスファイル、イシュー）は、
-リポジトリが公開されている間だけ開くことができます。
+最後の列は画像についてです。`github.com` のページへのリンクは、リポジトリが公開されている間だけ開けます。
 
-badges ワークフローは、将来のバッジのために `coverage.json`、`security.json`、
-`supply-chain.json`、`docs.json` のエンドポイントファイルも公開しています。
-現在の README はそれらを表示していません。
+## エンドポイントの JSON を公開する仕組み
 
-CodeQL は、Python と Actions の面を解析する専用の `.github/workflows/codeql.yml` ワークフローとして実行されます。
-`ci.yml` の `security-scan` ジョブは bandit のみを実行し、CodeQL の SARIF の公開は `codeql.yml` に任せています。
-セキュリティバッジは、GitHub ネイティブのワークフローバッジではなく、badges ワークフローが公開するエンドポイント JSON を利用するため、
-基盤となるスキャナーの構成が変わってもバッジは安定して保たれます。
+1. `.github/workflows/badges.yml` は、このリポジトリへの push で実行した `ci` が成功した後、または手動で起動したときに実行されます。
+2. `git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*'` で最新のリリースタグを読み取ります。チェックアウトには全履歴（`fetch-depth: 0`）が必要です。ない場合、バッジは `unreleased` と表示されます。
+3. `jq -n` で `release.json`、`coverage.json`、`security.json`、`supply-chain.json`、`docs.json`（`schemaVersion: 1`、`label`、`message`、`color`）を書き出し、それぞれを `jq -e` で確認して、アーティファクト `badges` としてアップロードします。現在 README が使うのは `release.json` だけです。
+4. `.github/workflows/publish-static-site.yml` は、サイトをビルドするときに、成功した最新の `badges` アーティファクトを `site/dist/badges/` にダウンロードします。アーティファクトがないか期限切れの場合も、サイトはデプロイされ、ログにその旨が記録されます。
 
-## 4. JSON の公開メカニズム
+## バッジを追加・廃止する
 
-エンドポイント JSON は `.github/workflows/badges.yml` によって生成されます。
-このワークフローは次のことを行います。
-
-- `ci` ワークフローの完了後に `workflow_run` でトリガーされます（CI の実行なしで再公開するための、
-  手動の `workflow_dispatch` でもトリガーされます）。
-- 完全な履歴のチェックアウト（`fetch-depth: 0`。深さ 1 のチェックアウトではタグ付きコミットに到達できず、
-  バッジは `unreleased` と表示されます）上で
-  `git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*'` を使って最新のリリースタグを解決し、
-  `workflow_run` イベントから親の CI の結論を解決します。
-- 出力が shields.io のエンドポイントスキーマ（`schemaVersion: 1` と、`label`、
-  `message`、`color`）に厳密に一致するよう、各 JSON を `jq -n` で生成します。
-- 出力したすべての JSON を、アップロード前に `jq -e` で検証します。
-- ディレクトリを `badges` という名前のワークフローアーティファクトとしてアップロードします。
-
-`apothem.ahmedgad.com/badges/` へのアーティファクトのデプロイは、
-`.github/workflows/publish-static-site.yml` が担当します。
-サイトのビルド中に、このワークフローは最新の成功した `badges` アーティファクトをダウンロードし、
-`site/dist/badges/` 配下にステージングします。
-アーティファクトが存在しないか期限切れの場合でも、サイトはデプロイされ、
-壊れた JSON を公開する代わりに、バッジアーティファクトの欠落をワークフローログに記録します。
-
-## 5. メンテナンスプロトコル
-
-新しいバッジを追加するときは、まず形式を決めます。
-
-- バッジが CI ワークフローの実行状態を反映する場合は、GitHub ネイティブの形式を優先します。
-  バッジの URL はワークフローファイルによって決まり、公開用のインフラストラクチャは必要ありません。
-- バッジが時間とともに更新されるメトリクス（件数、割合、バージョン文字列、段階評価のラベル）を反映する場合は、
-  shields.io のエンドポイント形式を使用します。`.github/workflows/badges.yml` に、
-  既存の 5 つと並べて JSON 生成ステップを追加し、`apothem.ahmedgad.com/badges/<name>.json`
-  のコンシューマー URL を README のバッジ帯に追加します。
-- バッジが本当にめったに変化しない値（ライセンス、言語のターゲット、ガバナンスモード）を反映する場合は、
-  shields.io の静的形式を使用します。
-  バッジを追加するときに、このファイルのバッジごとの表に変更の頻度を記録します。
-
-バッジを廃止するときは、まず README からバッジを削除し、次に badges ワークフローからその JSON 生成ステップを削除し、
-最後に上記のバッジごとの表からその行を削除します。
-README が、ワークフローの生成しない JSON アーティファクトを決して参照しないよう、削除はアトミックに行います。
-
-## 6. 相互参照
-
-- GitHub ネイティブの CI バッジが実行状態を反映する CI ワークフロー:
-  `.github/workflows/ci.yml`。
-- エンドポイント JSON を公開する badges ワークフロー:
-  `.github/workflows/badges.yml`。
-- JSON を提供する静的サイトのドメイン:
-  `apothem.ahmedgad.com`。
-- shields.io のエンドポイントスキーマのリファレンス:
-  [https://shields.io/badges/endpoint-badge](https://shields.io/badges/endpoint-badge)。
+- **追加:** 上の表から形式を選び、このページの README の表に行を追加します。エンドポイントバッジの場合は、その JSON を書き出すステップを `badges.yml` にも追加し、README では `apothem.ahmedgad.com/badges/<name>.json` を使います。静的バッジの場合は、値が変わる頻度を行に記載します。
+- **廃止:** 1 つの変更で、README のバッジ、`badges.yml` のステップ、このページの行を削除します。README が、ワークフローが書き出さない JSON を参照してはいけません。

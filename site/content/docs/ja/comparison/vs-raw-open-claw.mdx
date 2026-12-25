@@ -1,59 +1,36 @@
 ---
-title: "Apothem と素の Open-Claw 設定の比較"
-description: "Open-Claw 設定を手で保守するか、Apothem の共有プロファイル経由で管理するか。"
+title: "素の Open-Claw 設定と Apothem の比較"
+description: "Open-Claw の openclaw.json とワークスペースに手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "a63d807f20acee09"
+sourceHash: "94c7d42fedeadfdd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Open-Claw は `~/.openclaw/openclaw.json` を読み込みます。Apothem は共有のコマンド
-群とスキル群を `~/.openclaw/.apothem/support/skills/` の下に設置し、
-`~/.openclaw/openclaw.json` の 2 か所を編集します。そのディレクトリを
-`skills.load.extraDirs` に追加し、OpenClaw がスキルを読み込むようにします。また、
-`hooks.internal.entries.bootstrap-extra-files` フックエントリーのパスリストにパス
-`apothem/AGENTS.md` を追加し（エントリーがない場合は `enabled: true` で作成します）、
-OpenClaw が各ワークスペースに書き込む Apothem のルールファイルを読み込むようにします。
-Open-Claw の `agents.defaults.skills` はあなたが所有する名前の許可リストで、MCP は
-CLI 面であるため、Apothem はどちらも書き込みません。
+Open-Claw は、`~/.openclaw/openclaw.json` と、各ワークスペースの指示ファイルを読み込みます（[skills settings](https://docs.openclaw.ai/tools/skills-config)、[workspace files](https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap)）。Apothem の対応はプレビュー段階です。
 
-## ステータス
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| 指示 | ワークスペースの `AGENTS.md` | 各ワークスペースの `apothem/AGENTS.md`。`bootstrap-extra-files` フックが読み込みます。このフックのエントリーがない場合は、インストール時に有効にします |
+| スキルとコマンド | `~/.openclaw/skills/` またはワークスペース内のフォルダー | `~/.openclaw/.apothem/support/skills/` に配置し、インストール時に `skills.load.extraDirs` に追加 |
+| ルール、サブエージェント、フック | Open-Claw で設定 | `~/.openclaw/.apothem/support/` 内の参照ファイル |
 
-**プレビュー。** Open-Claw アダプターは、現在ドキュメント化されている設定ファイル、
-追加のスキルディレクトリ面、同梱の `bootstrap-extra-files` フックを対象とします。
-ルールはワークスペースのファイル `apothem/AGENTS.md` を通じて読み込まれ、テンプレート、
-agents、hook 材料は Apothem のサポート材料のままです。
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 
-## 工数の比較
+## そのまま残るもの
 
-| タスク | 素の手動設定 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| 再利用可能なスキルを書く | 設定とスキルディレクトリを手で編集 | 共有コーパスに一度書く |
-| 群を他のハーネスと揃えておく | ツールごとに手動 | `apothem update` で自動 |
-| 設定をインストール／削除する | 手動 | `apothem install` / `apothem uninstall` |
-| 設定が正しいか検証する | 手動の確認 | `apothem verify --harness open-claw` |
+- 各ワークスペース自身の `AGENTS.md` と、`openclaw.json` のほかのすべてのキー。
+- `openclaw mcp` コマンドで管理する MCP サーバーと、スキルの許可リスト `agents.defaults.skills`。
+- Apothem のスキルと同じ名前のあなたのスキル: Open-Claw は `skills.load.extraDirs` を最後に読むため、あなたのスキルが使われます。
+- 自分のファイルは `~/.openclaw/apothem/rules/` に置かないでください。インストールと更新のたびに、Apothem が置いていないものはバックアップしてから削除します。
 
-## Apothem が管理するもの
+## 乗り換え
 
-Open-Claw アダプターは `openclaw.json` を書き込み、Apothem のスラッシュコマンドを
-スキルとして包み、Apothem のスキルを参照先のサポートディレクトリへコピーし、ルール、
-テンプレート、agents、hook 材料を Apothem サポートサブツリーの下に保持します。
-Apothem はまた、各ワークスペースに `apothem/AGENTS.md` を書き込み、同梱の
-`bootstrap-extra-files` フックに登録するため、OpenClaw はワークスペース自身の
-`AGENTS.md` を変更せずに Apothem のルールを読み込みます。
-OpenClaw は `skills.load.extraDirs` を、ワークスペース、`~/.agents/skills`、
-`~/.openclaw/skills` のソースの後に読み込むため、それらのいずれかにある
-同じ名前のスキルが、Apothem のコピーの代わりに使われます。
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
 
-## 移行手順
+```bash
+apothem install --harness open-claw
+apothem verify --harness open-claw
+```
 
-1. まだ作成していない場合は `apothem profile init` を実行して共有プロファイルを作成
-   します。
-2. 再利用可能な Open-Claw のスキルやコマンドプロンプトを共有コーパスへ移します。
-3. `apothem install --harness open-claw` を実行して、ネイティブ設定とサポートスキル
-   ディレクトリをレンダリングします。
-4. `apothem verify --harness open-claw` を実行して、設定が配置されたことを確認します。
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness open-claw` を実行してください。
 
-## 次に読む
-
-- [Open-Claw アダプターリファレンス](/docs/harnesses/open-claw)
-- [比較の概要](/docs/comparison)
+すべてのファイル、制限、既知の問題は [Open-Claw のページ](/docs/harnesses/open-claw)にあります。

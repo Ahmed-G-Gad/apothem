@@ -1,277 +1,36 @@
 ---
-title: "سجلّ أُطُر العمل"
-description: "مرجع تقني لسجلّ محوّلات أُطُر العمل المُضمَّنة في Apothem."
+title: "سجلّ المساعدات البرمجية"
+description: "مرجع تقني لسجلّ محوِّلات المساعدات البرمجية المدمجة في Apothem."
 machineTranslated: true
-sourceHash: "ffc4cc189577325d"
+sourceHash: "dad991f106e4c181"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-سجلّ أُطُر العمل هو جرد المحوّلات الذي يُعدّ مصدر الحقيقة، وتستخدمه واجهة سطر الأوامر،
-والوثائق، واختبارات التجهيزات، والتحقّق من تثبيتات الاصطلاح. ومصدر وقت التشغيل هو
-<bdi>`src/apothem/lib/harness_registry.py`</bdi>؛ وكل صف أدناه قابل للتتبّع إلى ذلك
-السجلّ، وإلى <bdi>`capabilities.yml`</bdi> الخاص بكل محوّل، وإلى
-<bdi>`STANDARD-CONVENTION-PIN.md`</bdi> الخاص بكل محوّل.
+المساعدات البرمجية العشرون التي يثبِّت فيها Apothem: من أين يحصل كلٌّ منها على ملفاته، وما يحدث
+لكل نوع من المحتوى، وأي المجلدات تقرؤها عدّة أدوات، وكيف تختلف
+أسماء الأوامر. ولكل مساعد برمجي أيضًا [صفحة خاصة](/docs/harnesses).
 
-## مصفوفة السجلّ
+## من أين يحصل كل مساعد برمجي على ملفاته
 
-| إطار العمل | اسم التثبيت | النطاق | الصيغة | الأهداف | <bdi>MCP</bdi> | تثبيت الاصطلاح |
-| --- | --- | --- | --- | --- | --- | --- |
-| <bdi>Antigravity</bdi> | <bdi>`antigravity`</bdi> | المستخدم | <bdi>markdown</bdi> | <bdi>`~/.gemini/GEMINI.md`</bdi>؛ <bdi>`~/.gemini/config/plugins/apothem/`</bdi> | بانتظار الاكتشاف | <bdi>`src/apothem/harnesses/antigravity/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>Claude Code</bdi> | <bdi>`claude-code`</bdi> | المستخدم | <bdi>json</bdi> | <bdi>`~/.claude/settings.json`</bdi>؛ <bdi>`~/.claude/CLAUDE.md`</bdi>؛ <bdi>`agents`</bdi> و<bdi>`rules`</bdi> و<bdi>`skills`</bdi> و<bdi>`statuslines`</bdi> و<bdi>`output-styles`</bdi> الأصلية؛ <bdi>`~/.claude/.apothem/support/`</bdi> | بانتظار الاكتشاف | <bdi>`src/apothem/harnesses/claude_code/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>CodeBuddy</bdi> | <bdi>`codebuddy`</bdi> | المشروع | <bdi>markdown</bdi> | <bdi>`<project>/.codebuddy/rules/apothem-rules.md`</bdi>؛ <bdi>`<project>/.codebuddy/agents/`</bdi>؛ <bdi>`<project>/.codebuddy/settings.local.json`</bdi>؛ <bdi>`<project>/.apothem/support/hooks/`</bdi>؛ <bdi>`~/.codebuddy/skills/`</bdi>؛ <bdi>`~/.config/apothem/{rules,templates}/`</bdi> | بانتظار الاكتشاف | <bdi>`src/apothem/harnesses/codebuddy/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>Codex</bdi> | <bdi>`codex`</bdi> | المستخدم | <bdi>markdown</bdi> | <bdi>`~/.codex/AGENTS.md`</bdi>؛ <bdi>`hooks.json`</bdi>؛ <bdi>`hooks/`</bdi>؛ <bdi>`agents/*.toml`</bdi>؛ <bdi>`~/.agents/skills/`</bdi>؛ <bdi>`~/.config/apothem/`</bdi> | بانتظار الاكتشاف | <bdi>`src/apothem/harnesses/codex/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>Cursor</bdi> | <bdi>`cursor`</bdi> | المشروع | <bdi>mdc</bdi> | <bdi>`<project>/.cursor/rules/apothem-rules.mdc`</bdi>؛ <bdi>`<project>/.cursor/agents/`</bdi>؛ <bdi>`<project>/.cursor/hooks.json`</bdi>؛ <bdi>`<project>/.apothem/support/cursor/hooks/`</bdi>؛ <bdi>`~/.agents/skills/`</bdi>؛ <bdi>`~/.config/apothem/{rules,templates}/`</bdi> | بانتظار الاكتشاف | <bdi>`src/apothem/harnesses/cursor/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>Gemini CLI</bdi> (قديم؛ يختار المستخدمون الجدد <bdi>Antigravity</bdi>) | <bdi>`gemini-cli`</bdi> | المشروع | <bdi>markdown</bdi> | <bdi>`<project>/GEMINI.md`</bdi>؛ <bdi>`<project>/.gemini/{commands,skills,agents}/`</bdi>؛ <bdi>`<project>/.gemini/.apothem/support/`</bdi> | بانتظار الاكتشاف | <bdi>`src/apothem/harnesses/gemini_cli/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>GitHub Copilot</bdi> | <bdi>`github-copilot`</bdi> | المشروع | <bdi>markdown</bdi> | <bdi>`<project>/.github/copilot-instructions.md`</bdi>؛ <bdi>`<project>/.github/agents/`</bdi>؛ <bdi>`<project>/.github/hooks/apothem.json`</bdi>؛ <bdi>`<project>/.apothem/support/github-copilot/hooks/`</bdi>؛ <bdi>`~/.agents/skills/`</bdi>؛ <bdi>`~/.config/apothem/{rules,templates}/`</bdi> | غير مدعوم | <bdi>`src/apothem/harnesses/github_copilot/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>GLM (Z.ai)</bdi> | <bdi>`glm`</bdi> | المشروع | <bdi>toml</bdi> | <bdi>`<project>/.apothem/providers/glm.toml`</bdi> | غير مدعوم | <bdi>`src/apothem/harnesses/glm/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>Hermes</bdi> | <bdi>`hermes`</bdi> | المستخدم | <bdi>yaml</bdi> | <bdi>`~/.hermes/config.yaml`</bdi>؛ <bdi>`~/.hermes/.apothem/support/`</bdi> | أصلي | <bdi>`src/apothem/harnesses/hermes/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>Kimi Code</bdi> | <bdi>`kimi-code`</bdi> | المشروع | <bdi>markdown</bdi> | <bdi>`<project>/AGENTS.md`</bdi>؛ <bdi>`<project>/.kimi-code/skills/`</bdi>؛ <bdi>`<project>/.kimi-code/agents/`</bdi>؛ <bdi>`<project>/.kimi-code/.apothem/support/`</bdi> | بانتظار الاكتشاف | <bdi>`src/apothem/harnesses/kimi_code/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>Kiro</bdi> | <bdi>`kiro`</bdi> | المشروع | <bdi>markdown</bdi> | <bdi>`<project>/.kiro/steering/apothem-rules.md`</bdi>؛ <bdi>`<project>/.kiro/agents/`</bdi>؛ <bdi>`<project>/.kiro/hooks/apothem.json`</bdi>؛ <bdi>`<project>/.apothem/support/kiro/hooks/`</bdi>؛ <bdi>`~/.kiro/skills/`</bdi>؛ <bdi>`~/.config/apothem/{rules,templates}/`</bdi> | بانتظار الاكتشاف | <bdi>`src/apothem/harnesses/kiro/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>Open-Claw</bdi> | <bdi>`open-claw`</bdi> | المستخدم | <bdi>json</bdi> | <bdi>`~/.openclaw/openclaw.json`</bdi>؛ <bdi>`~/.openclaw/.apothem/support/`</bdi>؛ <bdi>`<workspace>/apothem/AGENTS.md`</bdi> (يُحمِّله الخطّاف <bdi>`bootstrap-extra-files`</bdi>؛ وليس في قائمة أهداف السجلّ، لذا يستبعده الجدول المولَّد أدناه) | غير مدعوم | <bdi>`src/apothem/harnesses/open_claw/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>OpenCode</bdi> | <bdi>`opencode`</bdi> | المستخدم | <bdi>json</bdi> | <bdi>`~/.config/opencode/opencode.json`</bdi>؛ <bdi>`commands`</bdi> و<bdi>`skills`</bdi> و<bdi>`agents`</bdi> الأصلية؛ <bdi>`~/.config/opencode/.apothem/support/`</bdi> | أصلي | <bdi>`src/apothem/harnesses/opencode/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>Qwen Code</bdi> | <bdi>`qwen-code`</bdi> | المستخدم | <bdi>json</bdi> | <bdi>`~/.qwen/settings.json`</bdi>؛ <bdi>`~/.qwen/QWEN.md`</bdi>؛ <bdi>`commands`</bdi> و<bdi>`skills`</bdi> و<bdi>`agents`</bdi> الأصلية؛ <bdi>`~/.qwen/.apothem/support/`</bdi> | أصلي | <bdi>`src/apothem/harnesses/qwen_code/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>Trae</bdi> | <bdi>`trae`</bdi> | المشروع | <bdi>markdown</bdi> | <bdi>`<project>/.trae/rules/apothem-rules.md`</bdi>؛ <bdi>`<project>/.trae/agents/`</bdi>؛ <bdi>`~/.trae/skills/`</bdi>؛ <bdi>`~/.config/apothem/{rules,templates}/`</bdi> | بانتظار الاكتشاف | <bdi>`src/apothem/harnesses/trae/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>Windsurf</bdi> | <bdi>`windsurf`</bdi> | المشروع | <bdi>markdown</bdi> | <bdi>`<project>/.devin/rules/apothem-rules.md`</bdi>؛ <bdi>`<project>/.devin/agents/`</bdi>؛ <bdi>`<project>/.devin/config.local.json`</bdi>؛ <bdi>`<project>/.apothem/support/windsurf/hooks/`</bdi>؛ <bdi>`~/.agents/skills/`</bdi>؛ <bdi>`~/.config/apothem/{rules,templates}/`</bdi> | بانتظار الاكتشاف | <bdi>`src/apothem/harnesses/windsurf/STANDARD-CONVENTION-PIN.md`</bdi> |
-| <bdi>Zed</bdi> | <bdi>`zed`</bdi> | المشروع | <bdi>markdown</bdi> | <bdi>`<project>/.rules`</bdi>؛ <bdi>`~/.agents/skills/`</bdi>؛ <bdi>`~/.config/apothem/{rules,templates}/`</bdi> | بانتظار الاكتشاف | <bdi>`src/apothem/harnesses/zed/STANDARD-CONVENTION-PIN.md`</bdi> |
-
-## دعم حِزم الحمولة
-
-قيم الحالة هي <bdi>`native`</bdi>، و<bdi>`converted`</bdi>، و<bdi>`support-tree`</bdi>،
-و<bdi>`profile-projected`</bdi>، و<bdi>`unsupported`</bdi>، و<bdi>`not-applicable`</bdi>،
-و<bdi>`discovery-pending`</bdi>.
-
-تُعاد كتابة الحزمة <bdi>`converted`</bdi> بصيغة إطار العمل نفسه، وبعض حقول المصدر لا
-مكان لها فيها. ولكل حزمة أوامر أو عوامل أو قواعد مُحوَّلة، يحمل ملف
-<bdi>`capabilities.yml`</bdi> الخاص بالمحوّل خريطة <bdi>`conversion_losses`</bdi> تبيّن
-ما يحدث لكل حقل من حقول البيانات الأمامية في المصدر:
-
-| القيمة | المعنى |
-| --- | --- |
-| <bdi>`native:<field>`</bdi> | يقرؤه إطار العمل تحت ذلك الحقل. |
-| <bdi>`sidecar:<path>`</bdi> | يُكتَب في ملف منفصل بجوار الملف المُحوَّل، مثل <bdi>`agents/openai.yaml`</bdi> الخاص بـ <bdi>Codex</bdi>. |
-| <bdi>`filename`</bdi> | يحمله اسم الملف أو المجلّد. |
-| <bdi>`inlined`</bdi> | ينتقل إلى نص المُوجِّه أو المتن. |
-| <bdi>`ignored`</bdi> | يبقى في الملف، لكن إطار العمل لا يقرؤه. |
-| <bdi>`dropped`</bdi> | يُستبعَد. |
-
-يُصيِّر اختبارٌ كل ملف مُحوَّل ويفحص الخرائط مقابل المُخرَجات.
-
-| إطار العمل | الحمولات الأصلية أو المُحوَّلة | حمولات شجرة الدعم | تحذيرات غير المدعوم أو المعلّق |
-| --- | --- | --- | --- |
-| <bdi>Antigravity</bdi> | الأوامر والعوامل والقواعد مُحوَّلة؛ والمهارات، وتوزيع العوامل الفرعية، وقوالب مُوجِّه النظام أصلية | الخطّافات، والقوالب | أسطر الحالة، وأنماط الإخراج؛ واكتشاف <bdi>MCP</bdi> والذاكرة معلّق |
-| <bdi>Claude Code</bdi> | الأوامر مُحوَّلة؛ والمهارات، والخطّافات، والعوامل، والقواعد، وأسطر الحالة، وأنماط الإخراج، وتوزيع العوامل الفرعية أصلية | القوالب | يبقى <bdi>`CLAUDE.md`</bdi> مملوكًا للمُشغِّل باستثناء كتلة <bdi>Apothem</bdi> الواحدة؛ ولا قالب مُوجِّه نظام يكتبه المحوّل؛ واكتشاف <bdi>MCP</bdi> معلّق |
-| <bdi>CodeBuddy</bdi> | الأوامر والعوامل مُحوَّلة؛ والمهارات، والخطّافات، والقواعد، وتوزيع العوامل الفرعية، وقوالب مُوجِّه النظام أصلية | القوالب | أسطر الحالة، وأنماط الإخراج؛ واكتشاف <bdi>MCP</bdi> معلّق |
-| <bdi>Codex</bdi> | الأوامر والعوامل مُحوَّلة؛ والمهارات، والخطّافات، وتوزيع العوامل الفرعية، وقوالب مُوجِّه النظام أصلية | القواعد، والقوالب | أسطر الحالة، وأنماط الإخراج؛ واكتشاف <bdi>MCP</bdi> معلّق لأن <bdi>Apothem</bdi> لا يكتب فوق <bdi>`config.toml`</bdi> |
-| <bdi>Cursor</bdi> | الأوامر والعوامل مُحوَّلة؛ والمهارات، والخطّافات، والقواعد، وتوزيع العوامل الفرعية، وقوالب مُوجِّه النظام أصلية | القوالب | أسطر الحالة، وأنماط الإخراج، والذاكرة؛ واكتشاف <bdi>MCP</bdi> معلّق |
-| <bdi>Gemini CLI</bdi> | الأوامر والعوامل مُحوَّلة؛ والمهارات، وتوزيع العوامل الفرعية، وقوالب مُوجِّه النظام، والذاكرة أصلية | الخطّافات، والقواعد، والقوالب | أسطر الحالة، وأنماط الإخراج؛ واكتشاف <bdi>MCP</bdi> معلّق |
-| <bdi>GitHub Copilot</bdi> | الأوامر والعوامل مُحوَّلة؛ والمهارات، والخطّافات، والقواعد، وتوزيع العوامل الفرعية، وقوالب مُوجِّه النظام أصلية | القوالب | أسطر الحالة، وأنماط الإخراج، و<bdi>MCP</bdi>، والذاكرة |
-| <bdi>GLM (Z.ai)</bdi> | لا شيء | لا شيء | الأوامر، والمهارات، والخطّافات، والعوامل، والقواعد، والقوالب، وأسطر الحالة، وأنماط الإخراج، و<bdi>MCP</bdi>، وتوزيع العوامل الفرعية، وقيود الأدوات، وقوالب مُوجِّه النظام، والذاكرة — <bdi>GLM</bdi> واجهة خلفية للنماذج بلا سطح إعداد أصلي |
-| <bdi>Hermes</bdi> | الأوامر مُحوَّلة؛ وقوالب مُوجِّه النظام، و<bdi>MCP</bdi>، وتوزيع العوامل الفرعية أصلية | المهارات، والخطّافات، والعوامل، والقواعد، والقوالب | أسطر الحالة، وأنماط الإخراج |
-| <bdi>Kimi Code</bdi> | الأوامر والعوامل مُحوَّلة؛ والمهارات، وتوزيع العوامل الفرعية، وقوالب مُوجِّه النظام، والذاكرة أصلية | الخطّافات، والقواعد، والقوالب | أسطر الحالة، وأنماط الإخراج؛ واكتشاف <bdi>MCP</bdi> وقيود الأدوات معلّق |
-| <bdi>Kiro</bdi> | الأوامر والعوامل مُحوَّلة؛ والمهارات، والخطّافات، والقواعد، وتوزيع العوامل الفرعية، وقوالب مُوجِّه النظام أصلية | القوالب | أسطر الحالة، وأنماط الإخراج؛ واكتشاف <bdi>MCP</bdi> معلّق |
-| <bdi>Open-Claw</bdi> | الأوامر مُحوَّلة؛ وقوالب مُوجِّه النظام، وتوزيع العوامل الفرعية أصلية | المهارات، والخطّافات، والعوامل، والقواعد، والقوالب | أسطر الحالة، وأنماط الإخراج، و<bdi>MCP</bdi> |
-| <bdi>OpenCode</bdi> | الأوامر والعوامل مُحوَّلة؛ والمهارات، و<bdi>MCP</bdi>، وتوزيع العوامل الفرعية، وقوالب مُوجِّه النظام أصلية | الخطّافات، والقواعد، والقوالب | أسطر الحالة، وأنماط الإخراج |
-| <bdi>Qwen Code</bdi> | الأوامر والعوامل مُحوَّلة؛ والمهارات، والخطّافات، و<bdi>MCP</bdi>، وتوزيع العوامل الفرعية، وقوالب مُوجِّه النظام أصلية | القواعد، والقوالب | أسطر الحالة، وأنماط الإخراج |
-| <bdi>Trae</bdi> | الأوامر والعوامل مُحوَّلة؛ والمهارات، والقواعد، وتوزيع العوامل الفرعية، وقوالب مُوجِّه النظام أصلية | القوالب | الخطّافات، وأسطر الحالة، وأنماط الإخراج، والذاكرة؛ واكتشاف <bdi>MCP</bdi> معلّق |
-| <bdi>Windsurf</bdi> | الأوامر والعوامل مُحوَّلة؛ والمهارات، والخطّافات، والقواعد، وتوزيع العوامل الفرعية، وقوالب مُوجِّه النظام أصلية | القوالب | أسطر الحالة، وأنماط الإخراج، والذاكرة؛ واكتشاف <bdi>MCP</bdi> معلّق |
-| <bdi>Zed</bdi> | الأوامر مُحوَّلة؛ والمهارات، والقواعد، وقوالب مُوجِّه النظام أصلية | القوالب | الخطّافات، والعوامل، وأسطر الحالة، وأنماط الإخراج، وتوزيع العوامل الفرعية، والذاكرة؛ واكتشاف <bdi>MCP</bdi> معلّق |
-
-يستبعد الجدول الخلايا التي يُعلِّمها السجلّ بالقيمة <bdi>`not-applicable`</bdi>: قيود
-الأدوات على كل إطار عمل باستثناء <bdi>`Kimi Code`</bdi> (<bdi>`discovery-pending`</bdi>)
-و<bdi>`GLM (Z.ai)`</bdi> (<bdi>`unsupported`</bdi>)، والذاكرة على <bdi>`Claude Code`</bdi>،
-و<bdi>`CodeBuddy`</bdi>، و<bdi>`Codex`</bdi>، و<bdi>`Hermes`</bdi>، و<bdi>`Kiro`</bdi>،
-و<bdi>`Open-Claw`</bdi>، و<bdi>`OpenCode`</bdi>، و<bdi>`Qwen Code`</bdi>.
-
-## الجذور المشتركة
-
-بعض أهداف التثبيت تُحمِّلها أُطُر عمل غير الإطار الذي يكتبها. ويُسجِّل السجلّ كل مسار
-من هذا النوع في <bdi>`SHARED_ROOTS`</bdi> مع مالك مُسجَّل واحد (المحوّل الذي يُوثِّق المورّد
-المسار له)، والمُثبِّتين المشاركين الذين يكتبون الملفات نفسها فيه، والقرّاء الذين تُحمِّله
-وثائق مورّديهم افتراضيًا، إضافةً إلى صفحات المورّدين التي تُظهر ذلك وتاريخ استرجاعها.
-
-المسار الذي له مُثبِّتون مشاركون مجلّد على مستوى المستخدم في الدليل المنزلي تكتبه عدة
-تثبيتات بالبايتات نفسها. فالجهاز الذي لا يحمل إلا تثبيت <bdi>`Cursor`</bdi> لا يوجد عليه
-<bdi>`Codex`</bdi> ليكتب <bdi>`~/.agents/skills/`</bdi>، لذا يكتبه كل تثبيت يُسمّي المجلّد،
-ويعدّ سجلّ التثبيت التثبيتات التي تستخدمه. والمالك المُعتمَد هو المالك المُسجَّل ما دام
-يستخدم المجلّد، وإلا فأقدم تثبيت يستخدمه؛ ولا ينتقل شيء عند إلغاء تثبيت المالك المُسجَّل.
-ولا يُزيل إلغاء التثبيت المجلّد إلا عندما لا يعود أي تثبيت آخر يستخدمه (انظر
-[<bdi>`uninstall`</bdi>](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory)).
-وتثبيت قارئ لا يضع أي ملفات في المجلّد؛ أمّا تثبيت المالك أو مُثبِّت مشارك فيضع محتوى
-<bdi>Apothem</bdi> أمام كل قارئ.
-
-| المسار | المالك | المُثبِّتون المشاركون | القرّاء |
-| --- | --- | --- | --- |
-| <bdi>`~/.agents/skills/`</bdi> | <bdi>Codex</bdi> | <bdi>Cursor</bdi>، <bdi>GitHub Copilot</bdi>، <bdi>Windsurf</bdi>، <bdi>Zed</bdi> | <bdi>Antigravity</bdi>، <bdi>Gemini CLI</bdi>، <bdi>Kimi Code</bdi>، <bdi>Open-Claw</bdi>، <bdi>OpenCode</bdi>، <bdi>Qwen Code</bdi> |
-| <bdi>`~/.config/apothem/rules/`</bdi> | <bdi>Codex</bdi> | <bdi>CodeBuddy</bdi>، <bdi>Cursor</bdi>، <bdi>GitHub Copilot</bdi>، <bdi>Kiro</bdi>، <bdi>Trae</bdi>، <bdi>Windsurf</bdi>، <bdi>Zed</bdi> | لا أحد |
-| <bdi>`~/.config/apothem/templates/`</bdi> | <bdi>Codex</bdi> | <bdi>CodeBuddy</bdi>، <bdi>Cursor</bdi>، <bdi>GitHub Copilot</bdi>، <bdi>Kiro</bdi>، <bdi>Trae</bdi>، <bdi>Windsurf</bdi>، <bdi>Zed</bdi> | لا أحد |
-| <bdi>`~/.claude/skills/`</bdi> | <bdi>Claude Code</bdi> | لا أحد | <bdi>Cursor</bdi>، <bdi>OpenCode</bdi> |
-| <bdi>`~/.claude/agents/`</bdi> | <bdi>Claude Code</bdi> | لا أحد | <bdi>Cursor</bdi> |
-| <bdi>`~/.kiro/skills/`</bdi> | <bdi>Kiro</bdi> | لا أحد | <bdi>Windsurf</bdi> |
-| <bdi>`~/.claude/CLAUDE.md`</bdi> | <bdi>Claude Code</bdi> | لا أحد | <bdi>OpenCode</bdi>، <bdi>Windsurf</bdi> |
-| <bdi>`<project>/AGENTS.md`</bdi> | <bdi>Kimi Code</bdi> | لا أحد | <bdi>Antigravity</bdi>، <bdi>Claude Code</bdi>، <bdi>CodeBuddy</bdi>، <bdi>Codex</bdi>، <bdi>Cursor</bdi>، <bdi>GitHub Copilot</bdi>، <bdi>Hermes</bdi>، <bdi>Kiro</bdi>، <bdi>OpenCode</bdi>، <bdi>Windsurf</bdi>، <bdi>Zed</bdi> |
-| <bdi>`<project>/GEMINI.md`</bdi> | <bdi>Gemini CLI</bdi> | لا أحد | <bdi>Antigravity</bdi>، <bdi>GitHub Copilot</bdi>، <bdi>Zed</bdi> |
-| <bdi>`~/.gemini/GEMINI.md`</bdi> | <bdi>Antigravity</bdi> | لا أحد | <bdi>Gemini CLI</bdi> |
-| <bdi>`<project>/.github/copilot-instructions.md`</bdi> | <bdi>GitHub Copilot</bdi> | لا أحد | <bdi>Zed</bdi> |
-| <bdi>`<project>/.cursor/rules/apothem-rules.mdc`</bdi> | <bdi>Cursor</bdi> | لا أحد | <bdi>Hermes</bdi>، <bdi>Windsurf</bdi> |
-
-يحمل <bdi>`~/.config/apothem/rules/`</bdi> و<bdi>`~/.config/apothem/templates/`</bdi> الملفات
-التي تستشهد بها مهارات <bdi>Apothem</bdi> وملفات تعليماته. ولا تُحمِّلها أي أداة أخرى، لذا
-لا قرّاء لها ولا صفحات مورّدين. ويكتب <bdi>`CodeBuddy`</bdi> و<bdi>`Trae`</bdi> أيضًا مجلّد مهارات خاصًا بكل منهما (<bdi>`~/.codebuddy/skills/`</bdi> و<bdi>`~/.trae/skills/`</bdi>)؛ ولا تُحمِّله إلا تلك الأداة، لذا فهو ليس جذرًا مشتركًا. ويكتب <bdi>`Kiro`</bdi> أيضًا مجلّده الخاص <bdi>`~/.kiro/skills/`</bdi>، ويستورده <bdi>`Windsurf`</bdi>، لذا فهذا المجلّد جذر مشترك. أما <bdi>`~/.codex/agents/`</bdi>، حيث يكتب تثبيت <bdi>`Codex`</bdi> مساعِديه، فليس جذرًا مشتركًا: إذ لا توثّق أي أداة مدعومة أخرى أنها تُحمِّله.
-
-لا يُدرَج القارئ إلا حيث تُظهر وثائق مورّده تحميلًا افتراضيًا لذلك المسار بعينه.
-وحين لا يُحمِّل قارئ مسارًا إلا في بعض الحالات، يُسجِّل السجلّ الشرط، وتُكرِّره ملاحظة التثبيت. لا يُفهرِس
-<bdi>`Open-Claw`</bdi> <bdi>`~/.agents/skills/`</bdi> إلا تحت دليل حالته الافتراضي (ويتخطّى المجلّد
-عندما يُشير <bdi>`OPENCLAW_STATE_DIR`</bdi> إلى مكان آخر). ويُحمِّل <bdi>`Antigravity`</bdi> المجلّد <bdi>`~/.agents/skills/`</bdi> في إصدارات أداة سطر الأوامر وتطبيق سطح المكتب الصادرة منذ أواخر نوفمبر 2026، ولا تفعل ذلك الإصدارات الأقدم. ويُحمِّل <bdi>`Windsurf`</bdi> المجلّد <bdi>`~/.kiro/skills/`</bdi> ما دام إعداد <bdi>`read_config_from.kiro`</bdi> في <bdi>Devin</bdi> مفعّلًا، وهو مفعّل افتراضيًا. ولا يُحمِّل <bdi>`OpenCode`</bdi> الملف
-<bdi>`~/.claude/CLAUDE.md`</bdi> إلا حين لا يحتوي دليل إعداده (<bdi>`~/.config/opencode/`</bdi>
-افتراضيًا) على <bdi>`AGENTS.md`</bdi>، ويتخطّاه
-عند ضبط <bdi>`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`</bdi> أو <bdi>`OPENCODE_DISABLE_CLAUDE_CODE=1`</bdi>.
-ويفعل <bdi>`OpenCode`</bdi> 1 ذلك، وكذلك <bdi>`OpenCode`</bdi> 2 بدءًا من منتصف نوفمبر 2026، وهو
-يقرأ إعداد <bdi>`~/.config/opencode/`</bdi> نفسه؛ أمّا إصدارات <bdi>`OpenCode`</bdi> 2 الأقدم
-فلا تُحمِّل <bdi>`~/.claude/CLAUDE.md`</bdi>. ويأخذ <bdi>`Codex`</bdi> في كل مجلّد
-أول ملف موجود من <bdi>`AGENTS.override.md`</bdi> ثم <bdi>`AGENTS.md`</bdi>، لذا لا يُحمِّل
-<bdi>`<project>/AGENTS.md`</bdi> إلا عندما لا يحتوي المشروع على <bdi>`AGENTS.override.md`</bdi> بجانب ذلك
-الملف. ولا يستخدم <bdi>`CodeBuddy`</bdi> الملف <bdi>`<project>/AGENTS.md`</bdi> بوصفه ذاكرة المشروع إلا
-عندما لا يحتوي المشروع على <bdi>`CODEBUDDY.md`</bdi>. ويقرأ <bdi>`Claude Code`</bdi> الملف <bdi>`AGENTS.md`</bdi> في
-الإصدارات التي تسمّيها [صفحة الذاكرة](https://code.claude.com/docs/en/memory#agents-md) الخاصة به، وتذكر
-ملاحظة التثبيت أوّلها. وتحت إعداده الافتراضي <strong><bdi>Project instructions</bdi></strong> يُحمِّل
-كل <bdi>`AGENTS.md`</bdi> و<bdi>`.claude/AGENTS.md`</bdi> في مجلّد العمل والمجلّدات التي فوقه حين تبدأ
-الجلسة، لكن فقط حين لا يحمل أيٌّ من تلك المجلّدات <bdi>`CLAUDE.md`</bdi> أو <bdi>`.claude/CLAUDE.md`</bdi>
-أو <bdi>`CLAUDE.local.md`</bdi>. ويُحمِّل <bdi>`AGENTS.md`</bdi> الخاص بمجلّد أسفل مجلّد العمل، مثل مشروع
-فُتح من مجلّد أب، حين تفتح أداة <bdi>Read</bdi> الخاصة به ملفًا هناك ولا يحمل ذلك المجلّد أيًّا من تلك
-الملفات الثلاثة كذلك. ولا يُحتسَب <bdi>`~/.claude/CLAUDE.md`</bdi>، لذا تظلّ كتلة <bdi>Apothem</bdi>
-هناك تُحمَّل إلى جانب <bdi>`<project>/AGENTS.md`</bdi>. ويُحمِّل الإعداد
-<bdi>`claude-md-and-agents-md`</bdi> كلا نوعَي الملفات، ولا يُحمِّل <bdi>`claude-md`</bdi>
-و<bdi>`managed-only`</bdi> أي <bdi>`AGENTS.md`</bdi>. وبعض الجلسات لا تقرأ أي <bdi>`AGENTS.md`</bdi>
-تحت أي إعداد؛ وتسردها صفحة الذاكرة. ولا يُحمِّل <bdi>`Zed`</bdi> إلا أول ملف تعليمات
-للمشروع في قائمته: <bdi>`.rules`</bdi>، و<bdi>`.cursorrules`</bdi>، و<bdi>`.windsurfrules`</bdi>،
-و<bdi>`.clinerules`</bdi>، و<bdi>`.github/copilot-instructions.md`</bdi>، و<bdi>`AGENT.md`</bdi>،
-و<bdi>`AGENTS.md`</bdi>، و<bdi>`CLAUDE.md`</bdi>، ثم <bdi>`GEMINI.md`</bdi>. لذا لا يُحمِّل
-<bdi>`<project>/.github/copilot-instructions.md`</bdi> و<bdi>`<project>/AGENTS.md`</bdi>
-و<bdi>`<project>/GEMINI.md`</bdi> إلا عندما لا يحتوي المشروع على أي ملف من الملفات التي تسبق
-ذلك الملف في القائمة. ويكتب تثبيت <bdi>`Zed`</bdi> الملف <bdi>`<project>/.rules`</bdi>، وهو أول ملف
-في القائمة، لذا لا يُحمِّل <bdi>`Zed`</bdi> أيًّا من الملفات الثلاثة في مشروع ثُبِّت فيه.
-
-يُحمِّل <bdi>`Hermes`</bdi> نوعًا واحدًا من سياق المشروع في كل جلسة: هو أول نوع يوجد فيه ملف
-غير فارغ، وفق الترتيب <bdi>`.hermes.md`</bdi> أو <bdi>`HERMES.md`</bdi>، ثم سلسلة ملفات
-<bdi>`AGENTS.md`</bdi> (وفي كل مجلّد يحلّ ملف <bdi>`AGENTS.override.md`</bdi> غير الفارغ محلّ
-<bdi>`AGENTS.md`</bdi> الذي بجانبه)، ثم <bdi>`CLAUDE.md`</bdi>، ثم قواعد <bdi>`Cursor`</bdi>. لذا لا يُحمِّل
-<bdi>`<project>/AGENTS.md`</bdi> إلا عندما لا يحتوي المشروع على أيٍّ من <bdi>`.hermes.md`</bdi> أو
-<bdi>`HERMES.md`</bdi> ولا على <bdi>`AGENTS.override.md`</bdi> بجانب ذلك الملف، ولا يُحمِّل
-<bdi>`<project>/.cursor/rules/apothem-rules.mdc`</bdi> إلا عندما لا يحتوي المشروع على أيٍّ
-من <bdi>`.hermes.md`</bdi> أو <bdi>`HERMES.md`</bdi> أو <bdi>`AGENTS.override.md`</bdi> أو <bdi>`AGENTS.md`</bdi> أو
-<bdi>`CLAUDE.md`</bdi>. يبحث <bdi>`Hermes`</bdi> عن <bdi>`.hermes.md`</bdi> و<bdi>`HERMES.md`</bdi> من
-المجلّد الذي يبدأ فيه صعودًا إلى جذر المستودع، ويقرأ سلسلة ملفات <bdi>`AGENTS.md`</bdi> من جذر
-المستودع نزولًا، لذا يُعتدّ أيضًا بملف من هذا النوع في مجلّد أعلى المشروع. ولا يُعتدّ بالملف
-الفارغ. ويحجب <bdi>`.hermes.md`</bdi> الفارغ أيضًا ملف <bdi>`HERMES.md`</bdi> الذي بجانبه، لذا ينتقل
-<bdi>`Hermes`</bdi> إلى سلسلة ملفات <bdi>`AGENTS.md`</bdi> حتى وإن احتوى ذلك <bdi>`HERMES.md`</bdi> على
-نص. وتنطبق هذه الشروط على جلسة تبدأ في المشروع. أمّا الجلسة التي تبدأ في مجلّد أعلى منه
-فيمكنها مع ذلك أن تُحمِّل <bdi>`<project>/AGENTS.md`</bdi>، أو ملف <bdi>`AGENTS.override.md`</bdi> غير
-الفارغ الذي بجانبه، أول مرة تعمل فيها على ملف في المشروع، أيًّا كان ملف <bdi>`.hermes.md`</bdi> أو
-<bdi>`HERMES.md`</bdi> الموجود في المشروع. ويتخطّى <bdi>`Hermes`</bdi> ذلك في الدليل المنزلي وفي بضعة
-مجلّدات خاصة بالحاويات.
-
-يكتب تثبيت
-<bdi>`Cursor`</bdi> أيضًا نسخته الخاصة <bdi>`<project>/.cursor/agents/`</bdi> من
-المساعِدين، التي يُرتِّبها سُلَّم الأسبقية لدى المورّد فوق المجلّدات التي يستوردها، لذا تحلّ
-النسخة الأصلية في المشروع المُثبَّت محلّ النسخة الآتية من <bdi>`~/.claude/agents/`</bdi>.
-
-يقرأ <bdi>`Windsurf`</bdi> ملفات القواعد الخاصة بأدوات أخرى عبر استيراد الإعداد في <bdi>Devin</bdi>،
-المفعّل افتراضيًا، ويعثر عامل <bdi>Local</bdi> في <bdi>Devin Desktop</bdi> على ملفاته بالطريقة نفسها
-التي تتبعها <bdi>Devin CLI</bdi>. لذا يُحمِّل كتلة <bdi>Apothem</bdi> في <bdi>`~/.claude/CLAUDE.md`</bdi> التي
-يكتبها تثبيت <bdi>`Claude Code`</bdi>، والملف الذي يكتبه تثبيت <bdi>`Cursor`</bdi> في
-<bdi>`<project>/.cursor/rules/apothem-rules.mdc`</bdi>، الذي تُبقيه بياناته الأمامية
-<bdi>`alwaysApply: true`</bdi> مفعّلًا في كل جلسة. ويقرأ الاستيراد أيضًا ملف <bdi>`CLAUDE.md`</bdi>
-على مستوى المشروع، الذي لا يكتبه أي تثبيت من <bdi>Apothem</bdi>. ويستورد <bdi>Devin</bdi> مجلّدات مهارات <bdi>`Kiro`</bdi> بالطريقة نفسها، لذا يُحمِّل المهارات التي يكتبها تثبيت <bdi>`Kiro`</bdi> في <bdi>`~/.kiro/skills/`</bdi> إلى جانب النسخة الموجودة في <bdi>`~/.agents/skills/`</bdi>. ولا يدمج <bdi>Devin</bdi> مهارتين بالاسم نفسه من مجلّدين مختلفين، بل يسرد كلتيهما مع اسم المجلّد بادئةً (<bdi>`/agents:<name>`</bdi> و<bdi>`/kiro:<name>`</bdi>). ويؤدي ضبط <bdi>`read_config_from.kiro`</bdi> على <bdi>`false`</bdi> في إعداد <bdi>Devin</bdi> إلى إيقاف الاستيراد (انظر [صفحة <bdi>Windsurf</bdi>](/docs/harnesses/windsurf)).
-
-يُسمّي <bdi>`Antigravity`</bdi> مهارات إضافاته الخاصة <bdi>`<plugin>:<skill>`</bdi>، لذا لا تتعارض أبدًا مع المهارات الأخرى. ولذلك، على جهاز فيه تثبيت <bdi>`Antigravity`</bdi> وتثبيت يكتب <bdi>`~/.agents/skills/`</bdi>، يسرد <bdi>`Antigravity`</bdi> كل مهارة من مهارات <bdi>Apothem</bdi> مرتين، مرة باسم <bdi>`apothem:<skill>`</bdi> من إضافته ومرة باسم <bdi>`<skill>`</bdi> من المجلّد المشترك، بالنص نفسه. ويُبقي <bdi>Apothem</bdi> النسختين كلتيهما: فالإصدارات الأقدم من <bdi>`Antigravity`</bdi> لا تقرأ المجلّد المشترك، وهذا المجلّد يخصّ التثبيتات الأخرى.
-
-بعض الأدوات ليست قارئة لـ <bdi>`~/.agents/skills/`</bdi> عن قصد: لا تقول وثائق
-<bdi>`CodeBuddy`</bdi> و<bdi>`Kiro`</bdi> و<bdi>`Trae`</bdi> إنها
-تُحمِّله افتراضيًا (ولا يُحمِّل <bdi>`Trae`</bdi> مجلّد المشروع <bdi>`.agents/skills/`</bdi>
-إلا بعد تفعيل إعداد)، ولهذا يحصل <bdi>`CodeBuddy`</bdi> و<bdi>`Kiro`</bdi> و<bdi>`Trae`</bdi>
-على مجلّد مهارات خاص بكل منها. ولا تُسمّيه وثائق <bdi>`Hermes`</bdi> إلا بوصفه قيمة مثال
-لـ <bdi>`skills.external_dirs`</bdi>. وليس <bdi>`GitHub Copilot`</bdi> قارئًا لـ
-<bdi>`~/.claude/agents/`</bdi>: تسرد وثائق <bdi>VS Code</bdi> ذلك المجلّد لعامل
-<bdi>Anthropic Claude</bdi>، لا للعامل الذي يُشغِّله <bdi>`GitHub Copilot`</bdi>.
-
-لا تُسمّي كتلة <bdi>Apothem</bdi> التي يكتبها المالك في ملف تعليمات مشترك أيَّ أداة
-بعينها قارئًا لها. ويُخفِق <bdi>`tests/unit/test_shared_roots.py`</bdi> عندما لا تكون
-المحوّلات التي تكتب هدفًا من أهداف السجلّ هي مالكه ومُثبِّتيه المشاركين بالضبط، وعندما لا يكون لهدف في السجلّ يُسمّى تسمية ملف
-تعليمات عابر للأدوات (<bdi>`AGENTS.md`</bdi>، و<bdi>`CLAUDE.md`</bdi>، و<bdi>`GEMINI.md`</bdi>،
-و<bdi>`copilot-instructions.md`</bdi>) مالكٌ مُعلَن، باستثناء <bdi>`~/.codex/AGENTS.md`</bdi>،
-الذي لا يوثّق أي إطار عمل مسجَّل آخر تحميله.
-
-## خطّافات التحقّق
-
-يبقى السجلّ متزامنًا عبر هذه الفحوص:
-
-| الفحص | الغرض |
-| --- | --- |
-| <bdi>`python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD`</bdi> | يؤكّد أن لكل محوّل تثبيتَ اصطلاحٍ لا يتجاوز عمره 90 يومًا، ويستشهد بعنوان <bdi>URL</bdi> واحد على الأقل للمورّد، ولا يحمل هدف اكتشاف متأخّرًا عن موعده. يجوز أن يسبق تاريخُ قراءة أي ادعاء في التثبيت، مثل <bdi>`retrieved 2026-10-03`</bdi>، تاريخَ لقطة التثبيت بـ 90 يومًا على الأكثر. ويُشغِّله <bdi>CI</bdi> على كل طلب سحب، وأسبوعيًا، وقبل الإصدار. تَحسب الأداة هذا الحدّ من تاريخ اللقطة لا من يوم تشغيلها، لذا قد يبلغ عمر الادعاء 180 يومًا قبل أن يفشل تثبيته؛ وعند تقديم تاريخ اللقطة، أعِد قراءة الادعاءات الأقدم أيضًا. |
-| <bdi>`python scripts/dev/check_vendor_urls.py`</bdi> | يجلب كل عنوان <bdi>URL</bdi> للمورّد تستشهد به تثبيتات الاصطلاح وقوالب أُطُر العمل، ويُخفِق عند صفحة منقولة أو ميتة، بما في ذلك اسم مضيف لم يعد يُحَلّ أو شهادة يُخفِق التحقّق منها؛ أمّا انتهاء المهلة، أو الاتصال المرفوض أو المُعاد ضبطه، أو خطأ الخادم <bdi>5xx</bdi>، فيُبلَّغ عنه بوصفه تعذّر وصول ولا يُفشِله. واسم المضيف الذي لا يُحَلّ إلا إلى عنوان نائب لا يمكن أن يملكه أي خادم، وهو عنوان قد تُعيده خوادم الأسماء لدى أحد المورّدين للمنطقة التي يُشغَّل منها الفحص، لا يُرسَل إليه أي طلب: يُبلَّغ عنه بوصفه غير قابل للتوجيه، ولا يُفشِل الفحص، وتحتاج صفحاته إلى فحص يدوي. ويُشغِّله مراقب الاصطلاحات الأسبوعي، ويُصدر تحذيرًا بشأن كل مضيف من هذا النوع في كل تشغيل، ويسرد صفحاته في التذكرة (<bdi>issue</bdi>) التي يفتحها. |
-| <bdi>`python scripts/dev/check_vendor_releases.py`</bdi> | يسأل كل قناة إصدار في <bdi>`scripts/dev/vendor-release-channels.json`</bdi> عن إصدارها الحالي: وسم التوزيع (<bdi>dist-tag</bdi>) لحزمة <bdi>npm</bdi>، أو أحدث إصدار لمستودع <bdi>GitHub</bdi> (أو، لقناة ذات نمط وسم، أحدث إصدار مستقرّ لها بوسم مطابق بين أحدث 100 إصدار)، أو مشروع <bdi>PyPI</bdi>. ولعنوان مُثبِّت، يسأل إلى أين يُعيد العنوان التوجيه. ويقارن الجواب بما رُوجع آخر مرة. ويُفشِله إصدار رئيسي جديد، أو إصدار يتجاوز مُحفِّزًا يسمّيه الملف، أو عنوان مُثبِّت يُعيد التوجيه إلى مكان آخر، أو حزمة أو وسم توزيع أو إصدار أو عنوان لم يعد موجودًا، وكذلك نمط وسم لا يطابقه أي إصدار مستقرّ بين أحدث 100 إصدار. أما الإصدار الفرعي أو التصحيحي الأحدث فيُبلَّغ عنه ولا يُفشِله، ما لم يسمِّ مستوى <bdi>`watch`</bdi> الخاص بالقناة ذلك المستوى. والسجلّ الذي لا يُجيب، أو الذي ينقطع جوابه في منتصفه، يُبلَّغ عنه بوصفه تعذّر وصول ولا يُفشِله كذلك. ولكل محاولة طلب 30 ثانية إجمالًا، وبعد 20 دقيقة لا يسأل الفحص أي قناة أخرى، فيكتب تقريره دائمًا. وقبل أي طلب يتحقّق من أن لكل مجلّد إطار عمل مُدخَلًا وأن عبارة الدليل لكل قناة موجودة في تثبيت الاصطلاح الخاص بها، ويخرج بالرمز 1 حين لا يكون أحدها كذلك؛ ويقول التقرير والتذكرة (<bdi>issue</bdi>) حينئذٍ ما الخطأ. ويُشغِّله مراقب الاصطلاحات الأسبوعي برمز قراءة فقط، ويسرد كل قناة في ملخّص التشغيل، ويفتح تذكرة حين يُخفِق. ويطبع <bdi>`--list`</bdi> القنوات دون سؤال أي سجلّ. |
-| <bdi>`python3 -E -s src/apothem/conformity/gate.py --all .`</bdi> | يُشغِّل فحوص المطابقة للوثائق والتنفيذ. |
-| <bdi>`python -m pytest`</bdi> | يُشغِّل اختبارات تجهيزات السجلّ واختبارات عقود المحوّلات. |
-
-## قنوات الإصدار
-
-يحمل <bdi>`scripts/dev/vendor-release-channels.json`</bdi> مُدخَلًا واحدًا لكل مجلّد إطار عمل.
-ويسرد إطار العمل المُراقَب قنوات إصداره. وتُسجّل كل قناة الإصدار الذي رُوجع آخر مرة، مع
-التاريخ. وهو الإصدار الذي يسمّيه تثبيت الاصطلاح الخاص بها، أو، حيث لا يسمّي التثبيت أي إصدار،
-الإصدار الذي قدّمه السجلّ حين سُجّلت القناة. وقد يحمل السجلّ أيضًا إصدارًا رئيسيًا فقط. وتقتبس
-كل قناة عبارة التثبيت التي تسمّيها. والرقم الأول في الإصدار هو إصداره الرئيسي، بما في ذلك 0،
-لذا فإن خط <bdi>0.x</bdi> ينتقل من <bdi>0.26</bdi> إلى <bdi>0.27</bdi> يُبلِغ عن إصدار فرعي
-أحدث ولا يُخفِق. والقناة ذات الإصدارات التقويمية، مثل أرقام سنة.شهر.إصدار في
-<bdi>OpenClaw</bdi>، تُبلِغ عن كل إصدار أحدث دون أن تُخفِق، ولا تأخذ مستوى <bdi>`watch`</bdi>.
-و<bdi>Codex</bdi> و<bdi>Gemini CLI</bdi> و<bdi>Hermes</bdi> و<bdi>Qwen Code</bdi> و<bdi>GLM</bdi>
-على خطوط <bdi>0.x</bdi>، لذا يُسرَد الإصدار الجديد لأيٍّ منها في ملخّص التشغيل ولا يفتح تذكرة
-حتى يبلغ <bdi>1.0</bdi>، ما لم تضبط قناته مستوى <bdi>`watch`</bdi>.
-
-لـ <bdi>OpenCode</bdi> أربع قنوات. تحمل <bdi>`opencode-ai`</bdi> الإصدار <bdi>OpenCode 1</bdi>،
-وتحمل <bdi>`@opencode/cli`</bdi> الإصدار <bdi>OpenCode 2</bdi>. وتُظهر إصدارات <bdi>GitHub</bdi>
-الخاصة بـ <bdi>`anomalyco/opencode`</bdi> خطًّا رئيسيًا جديدًا أيًّا كانت حزمة <bdi>npm</bdi> التي
-يُشحن بها. وتسأل القناة الرابعة <bdi>`opencode.ai/install`</bdi> إلى أين يُعيد التوجيه. ففي
-<bdi>2026-11-03</bdi> كان يُعيد التوجيه إلى نص مُثبِّت <bdi>OpenCode 1</bdi>. وذلك النص يثبّت
-الإصدار الذي يسمّيه وسم التوزيع <bdi>`latest`</bdi> الخاص بـ <bdi>`opencode-ai`</bdi> حين يكون
-إصدارًا من <bdi>OpenCode 1</bdi>، ولا يثبّت <bdi>OpenCode 2</bdi> أبدًا. وقرار <bdi>OpenCode</bdi>
-المؤرَّخ <bdi>2026-11-03</bdi> ينتقل إلى كتابة صيغ <bdi>OpenCode 2</bdi> الخاصة به حيث يعمل
-<bdi>OpenCode 2</bdi> حين تظهر إحدى إشارتين: أن يُعلن <bdi>OpenCode 2</bdi> موعدًا لإزالة ترجمته
-لصيغ <bdi>OpenCode 1</bdi>، أو أن ينتقل <bdi>`opencode.ai/install`</bdi> أو <bdi>`opencode-ai`</bdi>
-إلى <bdi>OpenCode 2</bdi>. ويراقب الفحص الإشارة الثانية. وتحمل قناة <bdi>`opencode-ai`</bdi> وقناة
-المُثبِّت كلٌّ منهما مُحفِّزًا: يُخفِق الفحص حين يتجاوز إصدار <bdi>`latest`</bdi> الخاص بـ
-<bdi>`opencode-ai`</bdi> الإصدار الرئيسي 1، أو حين يكفّ <bdi>`opencode.ai/install`</bdi> عن إعادة
-التوجيه إلى نص <bdi>OpenCode 1</bdi>. والتغيير داخل ذلك النص لا يغيّر إعادة التوجيه، لذا لا يراه
-الفحص. ولا يُجيب أي سجلّ عن الإشارة الأولى، لذا تبقى فحصًا يدويًا، موعده
-<bdi>2027-02-01</bdi> مع المراجعة التالية لتثبيت اصطلاح <bdi>OpenCode</bdi>.
-
-لا تُراقَب <bdi>Antigravity</bdi> و<bdi>Cursor</bdi> و<bdi>Kiro</bdi> و<bdi>Trae</bdi>
-و<bdi>Windsurf</bdi>. فكلٌّ منها تطبيق سطح مكتب، أو أداة سطر أوامر تُثبَّت بنص برمجي، ولا يسمّي
-تثبيت الاصطلاح الخاص بها أي قناة إصدار يستطيع نص برمجي الاستعلام عنها من دون بيانات اعتماد.
-ويذكر الملف السبب لكلٍّ منها.
-
-بعد أن تُعيد فحص تثبيت اصطلاح مقابل إصدار جديد أو هدف إعادة توجيه جديد، حدّث حقول
-<bdi>`reviewed`</bdi> و<bdi>`reviewed_on`</bdi> و<bdi>`reviewed_from`</bdi> لتلك القناة. والمُحفِّز
-على قناة إصدار يُفشِل الفحص كل أسبوع حتى تُزيله أو تغيّره. أما المُحفِّز على عنوان مُثبِّت فيتوقّف
-حين يُسجّل <bdi>`reviewed`</bdi> الهدف الجديد، لذا لا تُسجّل ذلك الهدف إلا بعد إتمام الإجراء الذي
-يطلبه المُحفِّز.
-
-## مرجع محوّلات أُطُر العمل المُولَّد
+الاسم بين القوسين هو الذي تمرِّره إلى `--harness`.
 
 {/* apothem:generated-reference:start */}
 
 | Harness | Scope | Format | Target paths |
 | --- | --- | --- | --- |
 | Antigravity (`antigravity`) | user | markdown | `~/.gemini/GEMINI.md`<br />`~/.gemini/config/plugins/apothem/` |
-| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/settings.json`<br />`~/.claude/{agents,rules,skills,output-styles}/` |
+| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/plugins/claude-code/apothem/`<br />`~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/rules/`<br />`~/.claude/settings.json` |
+| Cline (`cline`) | user | markdown | `~/.agents/skills/`<br />`~/.cline/rules/apothem-rules.md`<br />`~/.config/apothem/{rules,templates,agents}/` |
 | CodeBuddy (`codebuddy`) | project | markdown | `<project>/.apothem/support/hooks/`<br />`<project>/.codebuddy/agents/`<br />`<project>/.codebuddy/rules/apothem-rules.md`<br />`<project>/.codebuddy/settings.local.json`<br />`~/.codebuddy/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Codex (`codex`) | user | markdown | `~/.agents/skills/`<br />`~/.codex/AGENTS.md`<br />`~/.codex/agents/*.toml`<br />`~/.codex/hooks.json`<br />`~/.codex/hooks/`<br />`~/.config/apothem/{rules,templates}/` |
-| Cursor (`cursor`) | project | mdc | `<project>/.apothem/support/cursor/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
+| DeepSeek Harness (`deepseek-harness`) | user | markdown | `~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/`<br />`~/.dsh/.apothem/support/{agents,hooks}/`<br />`~/.dsh/AGENTS.md` |
 | Gemini CLI (`gemini-cli`)<br />Legacy: new users pick `antigravity` | project | markdown | `<project>/.gemini/.apothem/support/`<br />`<project>/.gemini/{commands,skills,agents}/`<br />`<project>/GEMINI.md` |
 | GitHub Copilot (`github-copilot`) | project | markdown | `<project>/.apothem/support/github-copilot/hooks/`<br />`<project>/.github/agents/`<br />`<project>/.github/copilot-instructions.md`<br />`<project>/.github/hooks/apothem.json`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | GLM (Z.ai) (`glm`) | project | toml | `<project>/.apothem/providers/glm.toml` |
-| Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml` |
+| Grok Build (`grok-build`) | project | mdc | `<project>/.apothem/support/grok-build/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`<project>/.grok/agents/`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
+| Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml`<br />`~/AppData/Local/hermes/.apothem/support/`<br />`~/AppData/Local/hermes/config.yaml` |
 | Kimi Code (`kimi-code`) | project | markdown | `<project>/.kimi-code/.apothem/support/`<br />`<project>/.kimi-code/agents/`<br />`<project>/.kimi-code/skills/`<br />`<project>/AGENTS.md` |
 | Kiro (`kiro`) | project | markdown | `<project>/.apothem/support/kiro/hooks/`<br />`<project>/.kiro/agents/`<br />`<project>/.kiro/hooks/apothem.json`<br />`<project>/.kiro/steering/apothem-rules.md`<br />`~/.config/apothem/{rules,templates}/`<br />`~/.kiro/skills/` |
+| Muse Code (`muse-code`) | project | markdown | `<project>/.agents/AGENTS.md`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Open-Claw (`open-claw`) | user | json | `~/.openclaw/.apothem/support/`<br />`~/.openclaw/openclaw.json` |
 | OpenCode (`opencode`) | user | json | `~/.config/opencode/.apothem/support/`<br />`~/.config/opencode/opencode.json`<br />`~/.config/opencode/{commands,skills,agents}/` |
 | Qwen Code (`qwen-code`) | user | json | `~/.qwen/.apothem/support/`<br />`~/.qwen/QWEN.md`<br />`~/.qwen/settings.json`<br />`~/.qwen/{commands,skills,agents}/` |
@@ -280,3 +39,225 @@ sourceHash: "ffc4cc189577325d"
 | Zed (`zed`) | project | markdown | `<project>/.rules`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 
 {/* apothem:generated-reference:end */}
+
+يُكتَب أيضًا، وإن لم يرد في تلك القائمة: `<workspace>/apothem/AGENTS.md` الخاص بأداة <bdi>Open-Claw</bdi>،
+الذي يحمِّله خطّافه `bootstrap-extra-files`. ينقل `CLINE_DIR` مجلد <bdi>Cline</bdi>، وينقل
+`DSH_HOME` مجلد <bdi>DeepSeek Harness</bdi>. <bdi>DeepSeek Harness</bdi> في مرحلة معاينة للمطوِّرين.
+
+## ما يحدث لكل نوع من المحتوى
+
+| القيمة | معناها |
+| --- | --- |
+| `native` | يقرؤه المساعد البرمجي بالصيغة التي كتبها Apothem |
+| `converted` | يُعاد كتابته بصيغة المساعد البرمجي الخاصة |
+| `support` | يُثبَّت ملفاتٍ مرجعية يسمّيها ملف التعليمات |
+| `no` | لا يُثبَّت |
+| `pending` | لا يكتبه التثبيت: للمساعد البرمجي مكانه الخاص له، أو لم يقرّر Apothem بعد كيف يدعمه |
+| `n/a` | لا ينطبق |
+
+| المساعد البرمجي | المهارات | الخطّافات | المساعِدون المفوَّضون | القواعد | خوادم MCP | الذاكرة |
+| --- | --- | --- | --- | --- | --- | --- |
+| <bdi>Antigravity</bdi> | native | support | converted | converted | pending | pending |
+| <bdi>Claude Code</bdi> | native | native | native | native | pending | n/a |
+| <bdi>Cline</bdi> | native | no | support | native | pending | no |
+| <bdi>CodeBuddy</bdi> | native | native | converted | native | pending | n/a |
+| <bdi>Codex</bdi> | native | native | converted | support | pending | n/a |
+| <bdi>DeepSeek Harness</bdi> | native | support | support | support | pending | n/a |
+| <bdi>Gemini CLI</bdi> | native | support | converted | support | pending | native |
+| <bdi>GitHub Copilot</bdi> | native | native | converted | native | no | no |
+| <bdi>GLM (Z.ai)</bdi> | no | no | no | no | no | no |
+| <bdi>Grok Build</bdi> | native | native | converted | native | pending | no |
+| <bdi>Hermes</bdi> | support | support | support | support | native | n/a |
+| <bdi>Kimi Code</bdi> | native | support | converted | support | pending | native |
+| <bdi>Kiro</bdi> | native | native | converted | native | pending | n/a |
+| <bdi>Muse Code</bdi> | native | no | no | native | pending | no |
+| <bdi>Open-Claw</bdi> | support | support | support | support | no | n/a |
+| <bdi>OpenCode</bdi> | native | support | converted | support | native | n/a |
+| <bdi>Qwen Code</bdi> | native | native | converted | support | native | n/a |
+| <bdi>Trae</bdi> | native | no | converted | native | pending | no |
+| <bdi>Windsurf</bdi> | native | native | converted | native | pending | no |
+| <bdi>Zed</bdi> | native | no | no | native | pending | no |
+
+- **الأوامر** تُحوَّل في كل مساعد برمجي، و**القوالب** ملفات دعم،
+  ما عدا GLM، فهو خلفية نموذج لا تأخذ محتوى من هذا النوع.
+- **أشرطة الحالة وأنماط الإخراج** تذهب إلى <bdi>Claude Code</bdi> فقط.
+- **تشغيل المساعِدين المفوَّضين** يعمل بطريقة كل مساعد برمجي، ما عدا في <bdi>Muse Code</bdi> و<bdi>Zed</bdi>
+  وGLM.
+- **التعليمات** تُكتَب لكل مساعد برمجي سوى GLM. في <bdi>Claude Code</bdi> تملك أنت
+  `CLAUDE.md`، ويُبقي Apothem كتلة واحدة فيه.
+- **قيود الأدوات** (حدود Apothem الخاصة على ملفات الأسرار والأوامر الهدّامة
+  والكتابة عبر الشبكة) لا تُكتَب بعد في إعدادات الأذونات في <bdi>Kimi Code</bdi>
+  و<bdi>Muse Code</bdi>.
+
+تأتي القيم من
+[`harness_registry_data.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/lib/harness_registry_data.py)،
+الذي يكتبها `native` و`converted` و`support-tree` و`unsupported`
+و`discovery-pending` و`not-applicable`؛ أما السابعة، `profile-projected`، فغير مستعملة.
+
+### ما يضيع في التحويل
+
+لكل مجموعة محوَّلة من الأوامر أو المساعِدين المفوَّضين أو القواعد خريطة `conversion_losses` في
+ملف `capabilities.yml` للمحوِّل، فيها مُدخَلة لكل حقل في ترويسة المصدر. ويولِّد
+اختبارٌ كل ملف محوَّل ويقارنه بالخريطة.
+
+| القيمة | ما يحدث للحقل |
+| --- | --- |
+| `native:<field>` | يقرؤه المساعد البرمجي بذلك الاسم |
+| `sidecar:<path>` | يُكتَب في ملف بجانب الملف المحوَّل، مثل `agents/openai.yaml` في <bdi>Codex</bdi> |
+| `filename` | يحمله اسم الملف أو المجلد |
+| `inlined` | يُنقَل إلى النص |
+| `ignored` | يُبقى في الملف، لكن المساعد البرمجي لا يقرؤه |
+| `dropped` | يُحذَف من الناتج |
+
+## المجلدات المشتركة
+
+تحمِّل بعض الأدوات ملفات ثبَّتها Apothem لأداة أخرى. تثبيت المالك
+أو المثبِّت المشارِك يضع محتوى Apothem أمام كل قارئ؛ أما تثبيت قارئ
+فلا يضيف شيئًا إلى المجلد.
+
+| المسار | المالك | المثبِّتون المشارِكون | القرّاء |
+| --- | --- | --- | --- |
+| `~/.agents/skills/` | <bdi>Codex</bdi> | <bdi>Cline</bdi>, <bdi>DeepSeek Harness</bdi>, <bdi>GitHub Copilot</bdi>, <bdi>Grok Build</bdi>, <bdi>Muse Code</bdi>, <bdi>Windsurf</bdi>, <bdi>Zed</bdi> | <bdi>Antigravity</bdi>, <bdi>Gemini CLI</bdi>, <bdi>Kimi Code</bdi>, <bdi>Open-Claw</bdi>, <bdi>OpenCode</bdi>, <bdi>Qwen Code</bdi> |
+| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | <bdi>Codex</bdi> | <bdi>Cline</bdi>, <bdi>CodeBuddy</bdi>, <bdi>DeepSeek Harness</bdi>, <bdi>GitHub Copilot</bdi>, <bdi>Grok Build</bdi>, <bdi>Kiro</bdi>, <bdi>Muse Code</bdi>, <bdi>Trae</bdi>, <bdi>Windsurf</bdi>, <bdi>Zed</bdi> | لا أحد: تستشهد المهارات وملفات التعليمات المثبَّتة بهذه الملفات |
+| `~/.kiro/skills/` | <bdi>Kiro</bdi> | لا أحد | <bdi>Windsurf</bdi> |
+| `~/.claude/CLAUDE.md` | <bdi>Claude Code</bdi> | لا أحد | <bdi>Muse Code</bdi>, <bdi>OpenCode</bdi>, <bdi>Windsurf</bdi> |
+| `~/.gemini/GEMINI.md` | <bdi>Antigravity</bdi> | لا أحد | <bdi>Gemini CLI</bdi> |
+| `<project>/AGENTS.md` | <bdi>Kimi Code</bdi> | لا أحد | <bdi>Antigravity</bdi>, <bdi>Claude Code</bdi>, <bdi>Cline</bdi>, <bdi>CodeBuddy</bdi>, <bdi>Codex</bdi>, <bdi>DeepSeek Harness</bdi>, <bdi>GitHub Copilot</bdi>, <bdi>Grok Build</bdi>, <bdi>Hermes</bdi>, <bdi>Kiro</bdi>, <bdi>Muse Code</bdi>, <bdi>OpenCode</bdi>, <bdi>Qwen Code</bdi>, <bdi>Windsurf</bdi>, <bdi>Zed</bdi> |
+| `<project>/.agents/AGENTS.md` | <bdi>Muse Code</bdi> | لا أحد | <bdi>Antigravity</bdi> |
+| `<project>/GEMINI.md` | <bdi>Gemini CLI</bdi> | لا أحد | <bdi>Antigravity</bdi>, <bdi>GitHub Copilot</bdi>, <bdi>Zed</bdi> |
+| `<project>/.github/copilot-instructions.md` | <bdi>GitHub Copilot</bdi> | لا أحد | <bdi>Zed</bdi> |
+| `<project>/.cursor/rules/apothem-rules.mdc` | <bdi>Grok Build</bdi> | لا أحد | <bdi>Hermes</bdi>, <bdi>Windsurf</bdi> |
+
+يكتب المثبِّتون المشارِكون الملفات نفسها التي يكتبها المالك، فيكون المجلد موجودًا أيًّا منها
+ثبَّتَّ. ولا يزيله إلغاء التثبيت إلا حين لا يستعمله تثبيت آخر
+([المجلدات المشتركة](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory)).
+
+يُدرَج القارئ حين يبيّن توثيق بائعه أنه يحمِّل المسار افتراضيًا. الصفحات وتواريخ
+قراءتها في `SHARED_ROOTS`، في
+`harness_registry_data.py`.
+
+### متى يحمِّل القارئ المسار
+
+القارئ الذي لا يرد هنا يحمِّل المسار دائمًا.
+
+| المسار | القارئ | الشرط |
+| --- | --- | --- |
+| `~/.agents/skills/` | <bdi>Antigravity</bdi> | في إصدارات CLI والتطبيق منذ أواخر نوفمبر 2026 |
+| | <bdi>Open-Claw</bdi> | ليس حين يسمّي `OPENCLAW_STATE_DIR` مجلد حالة آخر |
+| | <bdi>DeepSeek Harness</bdi> | ليس حين يسمّي `DSH_AGENTS_HOME` مجلدًا آخر |
+| `~/.kiro/skills/` | <bdi>Windsurf</bdi> | ما دام `read_config_from.kiro` مفعَّلًا، وهو الافتراضي |
+| `~/.claude/CLAUDE.md` | <bdi>OpenCode</bdi> | فقط حين لا يكون في مجلد تهيئته (`~/.config/opencode/` افتراضيًا) ملف `AGENTS.md`، ولا يكون `OPENCODE_DISABLE_CLAUDE_CODE` ولا `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` مساويًا `1`. <bdi>OpenCode 2</bdi>: في الإصدارات منذ منتصف نوفمبر 2026 |
+| | <bdi>Muse Code</bdi> | ما لم تكن قواعدك الشخصية في مجلد تهيئته الخاص |
+| | <bdi>Windsurf</bdi> | ما دام `read_config_from.claude` مفعَّلًا، وهو الافتراضي |
+| `<project>/AGENTS.md` | <bdi>Claude Code</bdi> | في الإصدارات التي تسمّيها [صفحة الذاكرة](https://code.claude.com/docs/en/memory#agents-md) الخاصة به؛ وتذكر ملاحظة التثبيت أولها. ويقرّر إعداده **Project instructions**. الافتراضي: فقط حين لا يوجد `CLAUDE.md` ولا `.claude/CLAUDE.md` ولا `CLAUDE.local.md` في المشروع أو مجلد العمل أو مجلد فوقه (لا يُحتسَب `~/.claude/CLAUDE.md`). `claude-md-and-agents-md`: دائمًا. `claude-md`, `managed-only`: أبدًا. [حالات أخرى](/docs/harnesses/claude-code) |
+| | <bdi>CodeBuddy</bdi> | فقط حين لا يكون في المشروع `CODEBUDDY.md` |
+| | <bdi>Codex</bdi> | فقط حين لا يوجد `AGENTS.override.md` بجانبه |
+| | <bdi>Hermes</bdi> | فقط حين لا يكون في المشروع `.hermes.md` ولا `HERMES.md`، ولا `AGENTS.override.md` بجانبه. [حالات أخرى](/docs/harnesses/hermes) |
+| | <bdi>Muse Code</bdi> | فقط في مساحة عمل تثق بها. وحينئذ يتخطّى `.agents/AGENTS.md`، وهو الملف الذي يكتبه تثبيته |
+| | <bdi>Qwen Code</bdi> | فقط حين لا يكون `context.fileName` مضبوطًا، أو يكون الملف مذكورًا فيه |
+| | <bdi>Zed</bdi> | فقط حين لا يوجد أي من الملفات التي تسبقه في قائمة <bdi>Zed</bdi> |
+| `<project>/GEMINI.md`, `<project>/.github/copilot-instructions.md` | <bdi>Zed</bdi> | القاعدة نفسها |
+| `<project>/.cursor/rules/apothem-rules.mdc` | <bdi>Hermes</bdi> | فقط حين لا يكون في المشروع `.hermes.md` ولا `HERMES.md` ولا `AGENTS.override.md` ولا `AGENTS.md` ولا `CLAUDE.md` |
+| | <bdi>Windsurf</bdi> | ما دام استيراد <bdi>Devin</bdi> لذلك المجلد مفعَّلًا، وهو الافتراضي |
+
+يحمِّل <bdi>Zed</bdi> الأول من `.rules` و`.cursorrules` و`.windsurfrules` و`.clinerules`
+و`.github/copilot-instructions.md` و`AGENT.md` و`AGENTS.md` و`CLAUDE.md`
+و`GEMINI.md`. ويكتب تثبيته `.rules`، فلا يحمِّل في ذلك المشروع غيره.
+
+### مهارات تُسرَد مرتين
+
+- **<bdi>Windsurf</bdi> مع <bdi>Kiro</bdi>:** يسرد <bdi>Devin</bdi> كل مهارة بصيغتَي `/agents:<name>`
+  و`/kiro:<name>`. تبيّن [صفحة <bdi>Windsurf</bdi>](/docs/harnesses/windsurf) كيف توقف
+  استيراد <bdi>Kiro</bdi>.
+- **<bdi>Antigravity</bdi> مع تثبيت يكتب `~/.agents/skills/`:** نسخة <bdi>Antigravity</bdi>
+  الخاصة في إضافته. يعطي توثيقه صيغتين لاسم مهارة في إضافة:
+  `apothem:<skill>`، وهي تسرد كل مهارة مرتين، و`/<skill>`، وهي تعطي
+  النسختين اسمًا واحدًا دون أن تذكر أيتهما تعمل. والنص واحد في الاثنتين.
+
+### مجلدات غير مشتركة
+
+- `~/.codebuddy/skills/` و`~/.trae/skills/` و`~/.codex/agents/`: لا تحمِّلها إلا الأداة
+  التي تملكها. تحصل <bdi>CodeBuddy</bdi> و<bdi>Kiro</bdi> و<bdi>Trae</bdi> على مجلد مهارات خاص
+  لأن توثيقها لا يذكر أنها تحمِّل `~/.agents/skills/` افتراضيًا.
+  وتحمِّل <bdi>Trae</bdi> `.agents/skills/` الخاص بالمشروع فقط بعد أن تفعّل إعدادًا.
+- `~/.config/apothem/agents/`: ملفات مرجعية لا يكتبها إلا تثبيت <bdi>Cline</bdi>.
+- `~/.claude/skills/` و`~/.claude/agents/`: تقرأ <bdi>OpenCode</bdi> الأول و<bdi>Grok
+  Build</bdi> كليهما، لكن تثبيت <bdi>Claude Code</bdi> لا يكتب أيًّا منهما.
+
+## أسماء الأوامر في كل طريقة تثبيت
+
+تعطي الإضافة أو الامتداد و`apothem install` الأداة أسماء الأوامر والمهارات نفسها.
+وحيث لا تكون للأسماء بادئة، لا يكتب أي تثبيت اسمًا تستعمله الأداة نفسها، كما
+يرد في توثيق الأداة. والأدوات التي تقرأ `~/.agents/skills/` تستبعد أيضًا أسماء بعضها. لا يذكر توثيق <bdi>Antigravity</bdi> أيها يغلب، فيستبعد تثبيته هذه الأسماء أيضًا.
+
+| الأداة | التثبيت بإضافة أو امتداد | `apothem install` | الأسماء | المستبعَد |
+|------|-----------------------------|-------------------|-------|----------|
+| <bdi>Antigravity</bdi> | لا يوجد | مهارات في مجلد إضافة Apothem الذي يكتبه | `apothem:<name>` أو `/<name>` | `goal`, `plan` |
+| <bdi>Claude Code</bdi> | إضافة | يكتب الإضافة نفسها ويسجّلها | `/apothem:<name>` | لا يوجد |
+| <bdi>Cline</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan`, `research` |
+| <bdi>CodeBuddy</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan` |
+| <bdi>Codex</bdi> | إضافة فيها مهارة `apothem` واحدة | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan`, `research` |
+| <bdi>DeepSeek Harness</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan`, `research` |
+| <bdi>Gemini CLI</bdi> | امتداد فيه أمر `/apothem` واحد | الأوامر والمهارات | `/<name>` | `plan` |
+| <bdi>GitHub Copilot</bdi> | امتداد <bdi>VS Code</bdi> يشغِّل `apothem install` | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan`, `research` |
+| <bdi>GLM (Z.ai)</bdi> | لا يوجد | لا أوامر ولا مهارات | لا يوجد | لا يوجد |
+| <bdi>Grok Build</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan`, `research` |
+| <bdi>Hermes</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan` |
+| <bdi>Kimi Code</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan` |
+| <bdi>Kiro</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan` |
+| <bdi>Muse Code</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan`, `research` |
+| <bdi>Open-Claw</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal` |
+| <bdi>OpenCode</bdi> | لا يوجد | الأوامر والمهارات | `/<name>` | لا يوجد |
+| <bdi>Qwen Code</bdi> | امتداد فيه أمر `/apothem` واحد | الأوامر والمهارات | `/<name>` | `goal`, `plan` |
+| <bdi>Trae</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `plan` |
+| <bdi>Windsurf</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan`, `research` |
+| <bdi>Zed</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan`, `research` |
+
+- **<bdi>Codex</bdi> و<bdi>Gemini CLI</bdi> و<bdi>Qwen Code</bdi>:** لا تحمل الإضافة أو الامتداد إلا ذلك
+  المُدخَل الواحد، الذي يشغِّل `apothem install` عبر `npx`، بالإصدار الذي ثبَّتَّه.
+  لا يكتب `apothem install` المُدخَل نفسه؛ دون الإضافة، شغِّل
+  `apothem` في طرفية.
+- **<bdi>Gemini CLI</bdi> و<bdi>Qwen Code</bdi>:** أمرك الخاص المسمّى `apothem` يغلب، ويصير
+  أمر الامتداد `/apothem.apothem`.
+- **<bdi>Antigravity</bdi>:** لترى أي الاسمين يعرضه عندك، افتح **Settings**، ثم المشروع،
+  ثم **Customizations**، أو شغِّل `/skills` في CLI.
+
+## الفحوص التي تُبقي هذا محدَّثًا
+
+للمساهِمين. في مجلد كل محوِّل، `src/apothem/harnesses/<name>/`، ملف
+`STANDARD-CONVENTION-PIN.md` يسجّل صفحات البائع التي يتبعها ومتى
+قُرئت. يشغِّل مراقب الأعراف الأسبوعي الفحوص الثلاثة كلها ويفتح بلاغًا
+حين يفشل أحدها.
+
+| الفحص | يفشل عند | يُبلِّغ دون أن يفشل |
+| --- | --- | --- |
+| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | تثبيت أقدم من 90 يومًا، أو بلا رابط للبائع، أو فيه هدف استكشاف فات موعده، أو فيه ادعاء مؤرَّخ أقدم من التثبيت بأكثر من 90 يومًا. ويعمل أيضًا على كل طلب سحب وقبل كل إصدار | |
+| `python scripts/dev/check_vendor_urls.py` | صفحة مستشهَد بها انتقلت أو اختفت، أو مضيف لم يعد يُحَلّ، أو شهادة سيّئة | انتهاء المهلات، ورفض الاتصالات، وأخطاء الخادم، ومضيف لا يُحَلّ إلا إلى عنوان وهمي، وتحتاج صفحاته إلى فحص يدوي |
+| `python scripts/dev/check_vendor_releases.py` (يطبع `--list` القنوات) | رمز الخروج 2: نسخة رئيسية جديدة، أو إصدار تجاوز مُشغِّلًا، أو إعادة توجيه مثبِّت تغيّرت، أو حزمة أو وسم أو إصدار مفقود. رمز الخروج 1: سجل خاطئ | نسخة فرعية أو نسخة إصلاح أحدث، ما لم يسمّها مستوى `watch` في القناة، وسجلّ لا يجيب |
+
+حين تقدّم تاريخ تثبيت، أعِد قراءة ادعاءاته الأقدم أيضًا: يجوز أن يبلغ عمر الادعاء
+180 يومًا قبل أن يفشل تثبيته.
+
+### قنوات الإصدار
+
+يسجّل `scripts/dev/vendor-release-channels.json` النسخة التي روجعت آخر مرة لكل
+مساعد برمجي، أو سبب عدم وجود قناة يستطيع سكربت الاستعلام منها: <bdi>Antigravity</bdi> و<bdi>Grok Build</bdi> و<bdi>Kiro</bdi>
+و<bdi>Muse Code</bdi> و<bdi>Trae</bdi> و<bdi>Windsurf</bdi>.
+
+- الرقم الأول هو النسخة الرئيسية، ومنه 0، فالانتقال من 0.26 إلى 0.27 تغيير
+  فرعي. ويشمل ذلك <bdi>Codex</bdi> و<bdi>Gemini CLI</bdi> وGLM و<bdi>Hermes</bdi> و<bdi>Qwen Code</bdi>. تضبط <bdi>DeepSeek Harness</bdi>
+  `watch: minor`، ففيها يفشل.
+- تستعمل <bdi>Open-Claw</bdi> نسخًا تقويمية، فيُبلَّغ عن كل إصدار ولا يفشل أيّ منها.
+- بعد إعادة فحص تثبيت، حدِّث `reviewed` و`reviewed_on` و`reviewed_from`.
+- المُشغِّل على نسخة يفشل كل أسبوع حتى تزيله أو تغيّره. والمُشغِّل على
+  عنوان مثبِّت يتوقّف متى صار `reviewed` يحوي الهدف الجديد، فسجِّل ذلك
+  بعد أن تكون قد تصرّفت فقط.
+
+لدى <bdi>OpenCode</bdi> أربع قنوات، لأن نسختيه الرئيسيتين تُشحنان جنبًا إلى جنب.
+يثبِّت `opencode.ai/install` <bdi>OpenCode 2</bdi> ما لم تطلب نسخة 1.x، وما زالت
+حزمة `opencode-ai` تثبِّت <bdi>OpenCode 1</bdi> (قُرئ الاثنان في 2026-12-22). يكتب Apothem
+صيغ <bdi>OpenCode 1</bdi> للاثنين: يقرؤها <bdi>OpenCode 1</bdi> كما هي، ويترجمها
+<bdi>OpenCode 2</bdi>. يراقب مُشغِّلان تغيّرًا: تجاوز `opencode-ai`
+النسخة الرئيسية 1، وإعادة توجيه `opencode.ai/install` إلى سكربت آخر. أما تغيير
+داخل ذلك السكربت فلا يُرى. لا يعطي توثيق <bdi>OpenCode 2</bdi> تاريخًا لانتهاء
+الترجمة، فيحتاج ذلك إلى فحص يدوي، موعده 2027-03-22.

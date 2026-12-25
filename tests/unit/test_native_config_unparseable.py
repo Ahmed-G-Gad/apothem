@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Operator configs Apothem cannot rewrite losslessly are never replaced.
 
 OpenCode reads JSONC, OpenClaw reads JSON5, and an operator may hand-write

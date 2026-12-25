@@ -1,0 +1,43 @@
+---
+title: "Apothem et la configuration brute de DeepSeek Harness"
+description: "Ce que vous écrivez à la main pour le fichier AGENTS.md et les skills de DeepSeek Harness, ce qu'Apothem écrit pour vous et comment migrer."
+machineTranslated: true
+sourceHash: "9bad317695b2c101"
+---
+
+DeepSeek Harness lit les instructions dans `$DSH_HOME/AGENTS.md`, par défaut
+`~/.dsh/AGENTS.md`, et les skills dans `~/.agents/skills/`
+([instructions](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md),
+[skills](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/skill/skill-filesystem/README.md)).
+C'est une préversion pour développeurs.
+
+| Élément | À la main | Avec Apothem |
+| --- | --- | --- |
+| Instructions | `$DSH_HOME/AGENTS.md` | Un bloc balisé dans ce fichier. Votre texte hors du bloc reste |
+| Skills et commandes | Un dossier chacun dans `~/.agents/skills/` | Écrits dans `~/.agents/skills/`, une copie pour tous les projets et tous les outils qui la lisent. L'installation avertit quand `DSH_AGENTS_HOME` désigne un autre dossier |
+| Sous-agents | Du code de plugin | Des fichiers de référence dans `$DSH_HOME/.apothem/support/` |
+| Hooks | Du code de plugin | Des fichiers de référence dans le même dossier ; aucun n'est enregistré |
+
+La mise à jour, la vérification et la suppression fonctionnent de la même façon pour
+tous les outils : voir
+[À la main ou avec Apothem](/docs/comparison#by-hand-or-with-apothem), qui indique
+aussi quand il suffit d'écrire les fichiers vous-même.
+
+## Ce qui reste à vous
+
+- Les fichiers `cordis.patch.yml`, avec vos serveurs MCP et vos paramètres de plugins.
+
+## Migrer
+
+Placez sous `rules:` dans [votre profil](/docs/how-to/editing-the-profile) chaque
+règle que tous les outils doivent suivre, et laissez le reste où il est. Puis :
+
+```bash
+apothem install --harness deepseek-harness
+apothem verify --harness deepseek-harness
+```
+
+Exécutez `apothem update --harness deepseek-harness` après avoir modifié le profil ou
+mis à jour Apothem.
+
+La [page DeepSeek Harness](/docs/harnesses/deepseek-harness) liste chaque fichier, limite et problème connu.

@@ -1,43 +1,35 @@
 ---
-title: "Apothem 对比手工 Kiro 配置"
-description: "手工维护 Kiro 在 .kiro/steering/ 下的引导文件，对比通过 Apothem 的共享配置档案来渲染它们。"
+title: "Apothem 与手工配置 Kiro 的对比"
+description: "为 Kiro 的 steering 文件、代理和钩子手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "5db0b15000bb5f73"
+sourceHash: "d7f81286a41685cb"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Kiro 从一个由 Markdown 文件组成的 `.kiro/steering/` 目录读取引导内容。Apothem 的
-kiro 适配器从共享配置档案渲染一个专用的 `apothem-rules.md` 引导文件。本页将手工维护
-那套配置与用 Apothem 管理它作对比。
+Kiro 从 `.kiro/steering/` 读取 steering 文件（[steering](https://kiro.dev/docs/steering/)）。
 
-## 工作量对比
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | `.kiro/steering/` 中的文件 | 一个文件 `.kiro/steering/apothem-rules.md`，带 `inclusion: always` |
+| 技能和命令 | `~/.kiro/skills/` 中的文件夹 | 写入该文件夹，所有项目共用一份 |
+| 子代理 | `.kiro/agents/` 中的文件，使用 Kiro 的工具类别 | 该文件夹中的十二个文件，经过转换，用于 Kiro IDE 1.0 和 Kiro CLI V3 |
+| 钩子 | `.kiro/hooks/` 中的 JSON 文件 | `.kiro/hooks/apothem.json` 中的两个：`SessionStart` 和 `PostCompact`。没有工具调用前的防护检查 |
 
-| 任务 | 手工配置 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| 编写引导规则 | 在 `.kiro/steering/` 下手写每个文件 | 从共享语料库渲染 |
-| 保持基础文件不受触碰 | 记得不要覆盖 `product.md` / `tech.md` / `structure.md` | 适配器只写入 `apothem-rules.md` |
-| 让规则与其他工具保持对齐 | 手工，逐工具 | 在 `apothem update` 时自动完成 |
-| 共享可复用的技能和命令 | 把每个技能文件夹手工复制到 `~/.kiro/skills/` 并保持这些副本最新 | 由适配器写入 `~/.kiro/skills/`，所有项目共用一份副本，并在 `apothem update` 时刷新 |
-| 让可复用的辅助器保持同步 | 在 `.kiro/agents/` 下手写每个自定义智能体文件，并跟踪 Kiro 的工具类别 | 十四个辅助器写入 `.kiro/agents/`，其工具已转换，并在 `apothem update` 时刷新 |
-| 验证配置是否正确 | 手工检查 | `apothem verify --harness kiro --project <path>` |
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## Apothem 管理什么
+## 仍归你管理的内容
 
-kiro 适配器把共享规则渲染进一个带有 `inclusion: always` 前置元数据的专用
-`apothem-rules.md` 引导文件，并且不触碰 Kiro 由操作者编写的基础文件。它还把 Apothem 的十四个辅助器
-作为 Kiro 自定义智能体写入 `<project>/.kiro/agents/`，供 Kiro IDE 1.0 和 Kiro CLI
-V3 使用。它还写入 `.kiro/hooks/apothem.json`，其中有两个钩子：一个在会话开始时运行，另一个在 Kiro 压缩对话后恢复工作状态。它不为工具调用添加任何钩子，因此防护意图寄居于规则散文中，而非工具调用拦截点。共享规则的每次
-更改都会在下一次 `apothem update` 时重新渲染该文件。
+- `product.md`、`tech.md`、`structure.md` 和你的其他 steering 文件。
+- 你的规格说明、你的其他钩子文件和你的 MCP 服务器。
 
-## 迁移路径
+## 迁移过来
 
-1. 如果你还没有创建共享配置档案，运行 `apothem profile init`。
-2. 把现有 `.kiro/steering/` 中的规则迁入共享语料库。
-3. 运行 `apothem install --harness kiro --project <path>`，以渲染 `apothem-rules.md` 引导文件。
-4. 运行 `apothem verify --harness kiro --project <path>` 来确认配置已落地。
-5. 之后的每次更改都使用 `apothem update --harness kiro --project <path>`。
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-## 接下来阅读
+```bash
+apothem install --harness kiro --project <path>
+apothem verify --harness kiro --project <path>
+```
 
-- [Kiro 适配器参考](/docs/harnesses/kiro)
-- [对比概览](/docs/comparison)
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness kiro --project <path>`。
+
+[Kiro 页面](/docs/harnesses/kiro)列出了所有文件、限制和已知问题。

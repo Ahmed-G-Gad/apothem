@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The static search index of one language.
 
 import { localeSearchAPI } from '@/lib/search-index';
 import { ROUTED_LOCALES } from '@/lib/i18n';
@@ -16,10 +16,12 @@ import { ROUTED_LOCALES } from '@/lib/i18n';
 // `dynamicParams = false` disallows any locale outside `generateStaticParams`.
 export const dynamicParams = false;
 
+/** One search index per routed locale, English included. */
 export function generateStaticParams(): { locale: string }[] {
   return ROUTED_LOCALES.map((locale) => ({ locale }));
 }
 
+/** The locale's search index, written to a file at build time. */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ locale: string }> },

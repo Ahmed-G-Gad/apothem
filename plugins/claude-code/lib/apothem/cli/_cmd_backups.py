@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem backups`` group — prune the install backups and ledger history.
 
 Every install, uninstall and rollback already keeps each harness to the newest
@@ -45,7 +43,7 @@ from apothem.lib import home_write_guard, install_ledger
 
 @main.group(cls=AliasedGroup, context_settings=_CONTEXT)
 def backups() -> None:
-    """Manage the install backups and ledger history Apothem keeps."""
+    """Manage Apothem's install backups and install records."""
 
 
 @dataclass
@@ -75,14 +73,14 @@ class _PruneTally:
     default=BACKUP_KEEP,
     show_default=True,
     metavar="N",
-    help="Backup sets per harness, and install records per install root, to keep.",
+    help="Backup sets per harness, and install records per install folder, to keep.",
 )
 @click.option(
     "--harness",
     default="all",
     show_default=True,
     metavar="NAME",
-    help="Harness adapter name, or 'all' for every registered harness.",
+    help="Harness name, or 'all' for every supported harness.",
     shell_complete=_complete_harness,
 )
 @click.option(
@@ -102,10 +100,10 @@ def backups_prune(
     """Delete backup sets and install records beyond the newest N per harness.
 
     Keeps the newest N backup sets under ~/.apothem/backups/ for each selected
-    harness, and the newest N install records per install root in its ledger
-    under ~/.apothem/state/. A backup set that a kept record, or the latest
-    install record of any install root, still references is never deleted, so
-    rollback of the latest install still restores.
+    harness, and the newest N install records per install folder under
+    ~/.apothem/state/. A backup set that a kept record, or the latest install
+    record of any install folder, still needs is never deleted, so rollback
+    of the latest install still restores.
     """
     fmt = resolve_format(output_format, json_flag)
     con = get_console(no_color=no_color, quiet=quiet)
@@ -139,9 +137,15 @@ def backups_prune(
                 )
             )
             if fmt != "json":
+                step = (
+                    "run 'apothem doctor' for the fix"
+                    if isinstance(exc, install_ledger.LedgerError)
+                    else "close any program that holds a file there, then run "
+                    "the command again"
+                )
                 get_error_console(no_color=no_color).print(
                     f"[red]✗[/] [cyan]{harness_id}[/] nothing pruned: "
-                    f"{escape(str(exc))}"
+                    f"{escape(str(exc))}; {step}"
                 )
             continue
         _record_report(tally, harness_id, report)
@@ -255,7 +259,8 @@ def _print_report(
         get_error_console(no_color=no_color).print(
             f"[red]✗[/] [cyan]{harness_id}[/] backup set "
             f"{escape(str(install_driver.BACKUP_ROOT / stamp / report.harness))} "
-            "could not be fully removed"
+            "could not be fully removed; close any program that holds a file "
+            "there, then run the command again"
         )
     removed = len(report.pruned) - len(report.failed)
     if removed or report.records_dropped:

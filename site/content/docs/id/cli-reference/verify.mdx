@@ -2,13 +2,13 @@
 title: "verify"
 description: "Referensi CLI untuk perintah apothem verify."
 machineTranslated: true
-sourceHash: "59061a40efe2af6f"
+sourceHash: "c34e2dd71b18f9c8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Memverifikasi pemasangan adapter harness.
+Memeriksa bahwa yang dipasang Apothem untuk sebuah harness ada dan valid. Keluar dengan 0
+hanya jika setiap harness yang dipilih lulus.
 
-## Ringkasan
+## Sinopsis
 
 ```
 apothem verify --harness NAME|all [--profile PATH] [--project PATH]
@@ -16,123 +16,85 @@ apothem verify --harness NAME|all [--profile PATH] [--project PATH]
                 [--format plain|json] [--json] [--no-color]
 ```
 
-Memanggil implementasi `verify()` milik setiap adapter yang dipilih. Keluar
-dengan 0 hanya ketika semua adapter yang dipilih melaporkan bahwa target
-terkelolanya ada dan valid. Tanpa `--profile`, pemeriksaannya bersifat
-**struktural** — setiap target terkelola harus ada dan valid. Dengan
-`--profile`, pemeriksaan juga mensyaratkan **fidelitas profil**, sehingga
-pemasangan yang ada tetapi telah menyimpang gagal dalam verify, menjawab
-"apakah profil INI terpasang secara setia?" alih-alih sekadar "apakah ia ada?".
-Akhiran baris tidak dihitung, sehingga berkas yang disimpan dengan akhiran CRLF
-atau CR juga lolos.
-Dengan cara mana pun, berkas tempat Apothem menyimpan blok terkelola gagal dalam
-verify selama berkas itu memuat penanda BEGIN yang tidak memulai blok utuh apa
-pun, misalnya penanda yang penanda END-nya hilang (lihat
-[Pemecahan masalah](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)),
-dua blok utuh atau lebih di antara penanda Apothem (lihat
-[Sebuah berkas memuat dua blok di antara penanda Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)),
-atau tidak ada blok utuh tetapi ada pasangan penanda yang tidak dapat dibedakan
-Apothem dari teks Anda, misalnya bloknya berada di dalam blok kode milik Anda
-(lihat
-[Apothem tidak dapat membedakan bloknya dari teks Anda](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)).
-Update mempertahankan penanda seperti itu, atau membiarkan berkas seperti itu
-apa adanya, sehingga menjalankan `apothem update` tidak menghilangkan kegagalan
-itu.
-Berkas yang diperiksa adalah berkas yang ditulisi blok oleh pemasangan harness
-itu dan berkas yang dicantumkan catatan pemasangannya sejak pencopotan terakhir
-yang selesai, termasuk berkas aturan di workspace OpenClaw yang tidak lagi
-digunakan pemasangan. Penanda di berkas milik Anda sendiri, misalnya berkas
-catatan sebuah proyek, tidak membuatnya gagal. Tanpa catatan pemasangan,
-`CLAUDE.md` dan dokumen profil tidak diperiksa: hanya catatan itu yang
-menunjukkan bahwa pemasangan menulisnya. Verify OpenClaw tetap gagal, tanpa
-menyebutkan berkasnya, ketika berkas aturan di workspace yang ditemukannya tidak
-memuat blok utuh atau memuat penanda BEGIN yang tidak memulai blok apa pun.
-Baris yang gagal menyebutkan setiap berkas seperti itu dan
-menyatakan apa yang perlu diperbaiki: baris penanda yang tersasar, dengan
-langkah-langkah bernomor yang mengubah baris itu dan setiap baris penanda BEGIN
-lainnya kecuali yang membuka blok Apothem, termasuk penanda BEGIN yang Anda
-kutip di dalam kode, untuk setiap berkas secara terpisah (catatan itu juga meminta Anda untuk tidak menambahkan
-kembali penanda END sebagai gantinya, karena itu akan menyisakan dua blok
-Apothem setelah pemasangan atau update menulis blok Apothem terpisah darinya);
-setiap blok utuh, berdasarkan baris-barisnya; atau,
-untuk pasangan penanda
-yang tidak dapat dibedakan Apothem dari teks Anda, baris setiap pasangan, cara
-keduanya terbaca dan cara memperbaikinya, beserta setiap penanda BEGIN yang
-tidak memulai pasangan penanda apa pun.
-Untuk berkas aturan OpenClaw, yang hanya ditulisi update selama berkas itu muat
-dalam batas per-berkas OpenClaw, catatan itu menyatakan bahwa update berikutnya
-menulis blok Apothem jika berkas itu kemudian muat dalam batas tersebut, yang
-juga dikurangi oleh teks Apothem lama yang Anda pertahankan (lihat
-[Open-Claw](/docs/harnesses/open-claw#rules-in-each-workspace)).
-Dalam mode plain, baris `Note:` mengikuti baris itu,
-yang kemudian tidak menyertakan jalur yang diharapkan, dan baris JSON mendapat
-objek `stray_begin` dengan `files` dan sebuah `message`.
+## Yang diperiksa
 
-Untuk adapter yang menulis skill ke direktori home Anda, verify juga memeriksa
-bahwa setiap folder skill yang diharapkannya ada dengan sebuah `SKILL.md`,
-pemasangan mana pun yang menulisnya, sehingga mesin yang hanya memasang salah
-satu dari alat-alat yang berbagi sebuah folder tetap lolos verifikasi. Verify
-gagal ketika sebuah folder hilang, dan ketika folder dengan nama skill Apothem
-milik sesuatu yang tidak ditulis oleh Apothem. Baris yang gagal menyebutkan
-yang mana: dalam mode plain, baris `Note:` mengikutinya, dan dalam baris JSON,
-objek `user_level` mencantumkan jalur `missing`, `unlisted`, dan `unproven`
-serta sebuah `message`. Jalankan [`install`](/docs/cli-reference/install) untuk
-memulihkan folder yang hilang; ganti nama atau pindahkan folder asing, lalu
-jalankan [`update`](/docs/cli-reference/update). Folder `unproven` adalah folder
-yang tidak dapat dibuktikan Apothem sebagai tulisannya. Pemasangan yang
-mencantumkannya berada di folder yang sudah tidak ada, tidak memuat berkas
-Apothem, atau tidak dapat dibaca, atau tidak lagi mencantumkannya. Dan folder itu
-tidak memuat persis berkas-berkas yang mereka catat (lihat
-[`install`](/docs/cli-reference/install)). Anda membuat atau menyuntingnya, atau
-rilis sebelumnya menulisnya tanpa mencatat berkasnya. Catatan itu menyebutkan
-setiap folder tersebut dan memberikan dua cara untuk melanjutkan dari peringatan
-pemasangan. Untuk mempertahankannya, biarkan di tempatnya. Untuk menggunakan
-versi Apothem, pindahkan folder itu keluar dari folder skill, lalu jalankan
-`update` untuk harness tersebut; untuk harness berlingkup-proyek, catatan itu
-menyebutkan `--project`, dikutip untuk shell seperti doctor mengutipnya, atau
-dengan kata-kata. Folder yang sudah memuat apa yang ditulis rilis ini tidak
-pernah disebutkan, karena pemasangan mempertahankannya. Verify mencari folder
-yang tidak terbukti dan tidak tercantum hanya untuk harness yang terpasang,
-sehingga `verify --harness all` menyebutkannya hanya di bawah harness yang
-terpasang.
+- **Berkas.** Setiap berkas yang dikelola Apothem untuk harness itu ada dan valid. Tanpa
+  `--profile`, hanya ini yang diperiksa.
+- **Profil Anda.** Dengan `--profile`, isi yang terpasang juga harus cocok dengan
+  profil itu, sehingga instalasi yang ada tetapi sudah usang dinyatakan gagal. Akhiran baris tidak
+  diperhitungkan.
+- **Blok Apothem.** Berkas yang Anda pakai bersama Apothem, seperti `AGENTS.md` atau
+  `CLAUDE.md`, harus memuat blok di antara penanda Apothem. Tanpa blok itu pemeriksaan
+  gagal, dan sebuah `Note:` menyebut berkasnya serta perintah `apothem update` yang menulis kembali
+  bloknya dan mempertahankan teks Anda sendiri. Jika pembaruan itu akan
+  [menolak berkasnya](/docs/cli-reference/install#a-file-apothem-may-not-write), karena
+  berupa tautan atau bukan teks UTF-8, catatan itu lebih dulu menyebut apa yang harus diubah. `CLAUDE.md`
+  dan dokumen profil (`apothem/rules/00-apothem-profile.md`) diperhitungkan selama Apothem punya
+  catatan instalasinya, dan berkas aturan ruang kerja OpenClaw selama catatan itu mencantumkannya.
+- **Baris penanda.** Berkas tempat Apothem menyimpan blok dinyatakan gagal selama memuat
+  [penanda BEGIN tanpa penanda END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker),
+  [dua blok di antara penanda Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers),
+  atau
+  [penanda yang tidak bisa dibedakan Apothem dari teks Anda](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text).
+  Sebuah `Note:` menyebut berkas, barisnya, dan perbaikan bernomor. `apothem update` tidak
+  menghilangkan masalah ini. Berkas yang hanya tercantum di catatan instalasi sebelumnya juga dihitung, tetapi
+  berkas milik Anda sendiri tidak. Tanpa catatan instalasi, `CLAUDE.md` dan dokumen
+  profil tidak diperiksa, dan berkas aturan ruang kerja OpenClaw gagal tanpa
+  disebut namanya (lihat
+  [Open-Claw](/docs/harnesses/open-claw#rules-in-each-workspace)).
+- **Skill di direktori home Anda.** Untuk harness yang menulisnya di sana, setiap
+  folder skill yang diharapkan memiliki `SKILL.md`, instalasi mana pun yang menulisnya.
 
-Sebuah baris, terverifikasi atau tidak, dapat diikuti oleh catatan. Ketika apa
-yang ditulis Apothem sudah ada tetapi sebuah berkas milik Anda membuat alat
-tidak memuatnya, baris `Note:` menyebutkan berkas itu dan `warnings` amplop JSON
-mendapat entri dengan `"operation": "instruction_override"` (dijelaskan di
-[`install`](/docs/cli-reference/install)). Salah satu berkas seperti itu adalah
-`AGENTS.override.md` berisi teks di samping `AGENTS.md` yang dimuat
-[salah satu alat yang didukung](/docs/harnesses/codex#compatibility-notes) dari
-folder home-nya. Berkas lainnya adalah berkas yang dimuat
-[OpenCode 1](/docs/harnesses/opencode#compatibility-notes) dari folder
-konfigurasinya: `opencode.jsonc` dengan daftar `instructions` miliknya sendiri,
-serta `config.json`, `opencode.json`, atau `opencode.jsonc` yang sama sekali
-tidak dapat dimuat OpenCode 1. Catatan itu tidak membuat pemeriksaan gagal.
-Tidak ada catatan ketika blok Apothem tidak berada di `AGENTS.md` itu, atau
-ketika `opencode.json` tidak mencantumkan entri yang ditulis pemasangan; catatan
-untuk `opencode.json` yang tidak dapat dimuat OpenCode 1 hanya memerlukan
-dokumen profil yang ditulis pemasangan untuk memuat blok Apothem.
+Jika sebuah folder skill gagal, sebuah `Note:` menyebut kasus yang berlaku:
 
-Sapuan `--harness all` mematuhi `exclude_harnesses` milik profil — pengecualian
-yang sama dengan yang diterapkan batch `install`/`update` — sehingga verify
-tidak pernah melaporkan harness yang sengaja dikecualikan sebagai hilang.
-Pengecualian tersebut berasal dari `--profile` jika diberikan, dan jika tidak,
-dari profil default; profil default yang tidak dapat dibaca atau tidak ada
-jatuh kembali ke registri lengkap.
+| Kasus | Yang harus dilakukan |
+| --- | --- |
+| Tidak ada | Jalankan [`install`](/docs/cli-reference/install). |
+| Tidak ditulis Apothem, tetapi memakai nama skill Apothem | Ganti nama atau pindahkan folder Anda, lalu jalankan [`update`](/docs/cli-reference/update). |
+| Apothem tidak bisa membuktikan bahwa ia yang menulisnya: Anda membuat atau menyuntingnya, atau rilis sebelumnya tidak mencatat berkasnya | Untuk mempertahankannya, biarkan di sana; pemeriksaan akan terus gagal. Untuk memakai versi Apothem, pindahkan folder itu keluar dari folder skill, lalu jalankan `update` untuk harness tersebut, dengan `--project` untuk harness per proyek. |
+
+`--harness all` melewati `exclude_harnesses` di profil, seperti `install`. Daftar itu
+diambil dari `--profile`, atau jika tidak diberikan, dari profil bawaan. Jika profil bawaan tidak ada
+atau tidak bisa dibaca, muncul peringatan dan semua harness diperiksa.
+
+## Yang dicetak
+
+Satu baris per harness. Jika sebuah harness gagal, barisnya diakhiri dengan perintah `apothem update`
+yang memperbaikinya, menyatakan bahwa harness itu belum terpasang, atau diikuti catatan berisi langkah-langkahnya:
+
+```text
+✓ codex is verified at /home/you/.codex/AGENTS.md
+✗ qwen-code is NOT verified (expected path: /home/you/.qwen/settings.json); to repair it, run: apothem update --harness qwen-code
+✗ opencode is NOT verified (expected path: /home/you/.config/opencode/opencode.json); it is not installed
+✗ gemini-cli is NOT verified
+  Note: /home/you/app/GEMINI.md holds no Apothem block; to write the block back and keep your own text, run: apothem update --harness gemini-cli --project "/home/you/app"
+```
+
+## Catatan yang tidak menggagalkan pemeriksaan
+
+Sebuah `Note:` (dalam JSON, entri `warnings` dengan
+`"operation": "instruction_override"`) menyebut berkas milik Anda yang membuat alat tidak
+memuat apa yang ditulis Apothem:
+
+- `AGENTS.override.md` berisi teks di samping `AGENTS.md` yang dimuat
+  [satu alat yang didukung](/docs/harnesses/codex#compatibility-notes) dari folder
+  home-nya;
+- `opencode.jsonc` yang memiliki daftar `instructions` sendiri, atau berkas konfigurasi yang
+  tidak bisa dimuat [OpenCode 1](/docs/harnesses/opencode#compatibility-notes).
 
 ## Opsi
 
 | Opsi | Deskripsi |
 |---|---|
-| `--harness NAME` | Adapter harness yang akan diverifikasi, atau `all` untuk himpunan selingkup registri (wajib). |
-| `--profile PATH` | YAML profil bersama yang menjadi acuan pemeriksaan fidelitas. Tanpanya, pemeriksaan murni bersifat struktural. |
-| `--project PATH` | Root proyek untuk harness berlingkup-proyek. |
-| `--quiet`, `-q` | Menekan keluaran informatif; hanya galat yang dipancarkan. |
-| `--verbose`, `-v` | Diterima demi konsistensi dengan perintah lain; perintah ini tidak mencetak keluaran tambahan apa pun. |
-| `--format plain\|json` | Format keluaran (default: `plain`). |
-| `--json` | Singkatan untuk `--format json`. |
+| `--harness NAME` | Harness yang diverifikasi, atau `all` (wajib). |
+| `--profile PATH` | Profil pembanding untuk isi yang terpasang. |
+| `--project PATH` | Folder proyek. Wajib jika harness per proyek dipilih, jadi juga dengan `all`, kecuali profil mengecualikan semuanya. |
+| `--quiet`, `-q` | Hanya mencetak kesalahan. |
+| `--verbose`, `-v` | Diterima demi konsistensi; tidak mencetak apa pun tambahan. |
+| `--format plain\|json` | Format keluaran (bawaan: `plain`). |
+| `--json` | Bentuk singkat dari `--format json`. |
 | `--no-color` | Menonaktifkan kode warna ANSI dalam keluaran. |
-| `-h`, `--help` | Menampilkan bantuan dan keluar. |
+| `-h`, `--help` | Menampilkan bantuan lalu keluar. |
 
 ## Keluaran JSON
 
@@ -163,28 +125,34 @@ jatuh kembali ke registri lengkap.
 }
 ```
 
-Ketika salah satu harness yang dipilih hilang atau tidak valid, `status`
-bernilai `error`, baris hasil yang gagal membawa `verified: false`, dan proses
-keluar dengan kode 1.
+Jika sebuah harness gagal, `status` bernilai `"error"` dan barisnya berisi `"verified": false`.
+Baris itu juga bisa memuat:
+
+- `drift`, jika Anda memberikan `--profile` (lihat
+  [`status`](/docs/cli-reference/status));
+- `missing_block`, berisi `files` yang harus memuat blok Apothem tetapi tidak memuatnya, dan sebuah
+  `message`;
+- `stray_begin`, berisi `files` yang baris penandanya perlu diperbaiki dan sebuah `message`;
+- `user_level`, berisi folder skill `missing`, `unlisted` (tidak ditulis Apothem), dan
+  `unproven` serta sebuah `message`.
 
 ## Contoh
 
 ```bash
 apothem verify --harness claude-code
-apothem verify --harness claude-code --json
-apothem verify --harness all --project .
+apothem verify --harness claude-code --profile ~/.config/apothem/profile.yaml
+apothem verify --harness all --project . --json
 ```
 
 ## Kode keluar
 
 | Kode | Arti |
 |---|---|
-| 0 | Harness terverifikasi — semua target terkelola ada dan valid |
-| 1 | Harness tidak terverifikasi — target terkelola hilang atau tidak valid |
-| 64 | Galat penggunaan: opsi atau perintah yang tidak dikenal, atau nilai opsi yang hilang atau tidak valid. Di bawah `--json`, galat berupa amplop JSON dengan kode `cli.usage`. |
+| 0 | Setiap harness yang dipilih lulus. |
+| 1 | Ada harness yang gagal, atau kesalahan yang sudah diantisipasi menghentikan pemeriksaan. |
+| 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, atau nilai opsi hilang atau tidak valid. Dengan `--json`, kesalahan berupa amplop JSON dengan kode `cli.usage`. |
 
 ## Lihat juga
 
-- [apothem install](/docs/cli-reference/install) — memasang konfigurasi harness
-- [apothem update](/docs/cli-reference/update) — menerapkan ulang profil saat ini ke sebuah harness
-- [apothem doctor](/docs/cli-reference/doctor) — diagnostik pemasangan seluruh sistem
+- [apothem status](/docs/cli-reference/status): status instalasi dan penyimpangan (drift) untuk setiap harness
+- [apothem doctor](/docs/cli-reference/doctor): pemeriksaan seluruh penyiapan

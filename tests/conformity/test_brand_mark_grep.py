@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavior contract for `src/apothem/conformity/brand_mark_grep.py`.
 
 Tests cover the five in-scope contracts:
@@ -16,6 +14,8 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+
+from apothem.conformity import gate
 
 _TOOLS_DIR = Path(__file__).resolve().parents[2] / "src" / "apothem" / "conformity"
 _MODULE_PATH = _TOOLS_DIR / "brand_mark_grep.py"
@@ -120,12 +120,26 @@ def test_out_of_scope_paths_pass_silently(matcher) -> None:
     for outside_path in (
         Path("tools/some_module.py"),
         Path("tests/some_test.py"),
-        Path("src/apothem/rules/some-rule.md"),
+        Path("src/apothem/_vendor/click/core.py"),
         Path(".plans/some-suite/phase.md"),
     ):
         result = matcher.check(drift_content, outside_path)
         assert result.passed is True
         assert result.findings == []
+
+
+@pytest.mark.parametrize("entry", ["__init__.py", "vendor.txt", "rpds/__init__.py"])
+def test_the_vendored_folder_files_apothem_writes_are_scanned(
+    matcher, entry: str
+) -> None:
+    """Only the third-party packages in ``_vendor`` are out of scope."""
+    path = Path("src/apothem/_vendor") / entry
+    for line in ("# copies of apothem's dependencies", "# an apothem-authored shim"):
+        assert matcher.check(line + "\n", path).passed is False
+    committed = (Path(__file__).resolve().parents[2] / path).read_text(encoding="utf-8")
+    assert matcher.check(committed, path).findings == []
+    assert not gate._is_corpus_exempt(path)
+    assert gate._is_corpus_exempt(Path("src/apothem/_vendor/attrs/__init__.py"))
 
 
 def test_fenced_code_block_lines_are_excluded(matcher) -> None:
@@ -135,3 +149,79 @@ def test_fenced_code_block_lines_are_excluded(matcher) -> None:
 
     assert result.passed is True
     assert result.findings == []
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "src/apothem/lib/profile.py",
+        "scripts/dev/tool.sh",
+        "examples/profile.yaml",
+        "evals/outcomes/case.yaml",
+        "bin/launcher.mjs",
+    ],
+)
+@pytest.mark.parametrize(
+    "line",
+    [
+        "# When apothem runs, it reads the profile.",
+        "# Finds the apothem checkout.",
+        "# These files are apothem's own.",
+        "# apothem writes the file.",
+        "#  - an apothem source tree",
+    ],
+)
+def test_lowercase_name_in_a_sentence_is_flagged(matcher, path: str, line: str) -> None:
+    """A sentence names the product Apothem on every covered path."""
+    result = matcher.check(f"{line}\n", Path(path))
+
+    assert [f.drift for f in result.findings] == ["identifier-form-in-prose"]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "# Run the apothem command, then open a new terminal.",
+        "# Then run apothem verify and apothem harnesses.",
+        "# The apothem package is on sys.path.",
+        "# See ``the apothem folder`` and `an apothem file`.",
+        "# Lives in src/apothem and in the .apothem folder.",
+        "# See https://apothem.ahmedgad.com/docs for the pages.",
+        "# The hexagon is drawn with the apothem in green.",
+        "import apothem",
+        "from apothem.lib import profile",
+        'APP_NAME = "apothem"',
+        "python -m apothem install",
+        "# When Apothem runs, it reads the profile.",
+    ],
+)
+def test_identifiers_and_the_geometry_term_pass(matcher, line: str) -> None:
+    """Commands, paths, package names and the geometry term stay lowercase."""
+    result = matcher.check(f"{line}\n", Path("scripts/dev/tool.py"))
+
+    assert result.findings == []
+
+
+@pytest.mark.parametrize(("next_word", "flagged"), [("command", 0), ("folder", 1)])
+def test_the_next_line_decides_a_name_that_ends_a_line(
+    matcher, next_word: str, flagged: int
+) -> None:
+    """A wrapped "the apothem / command" is the command, not the product."""
+    content = f"# Looks for the apothem\n# {next_word} on PATH.\n"
+    result = matcher.check(content, Path("scripts/dev/tool.sh"))
+
+    assert len(result.findings) == flagged
+
+
+def test_a_comment_that_names_a_path_is_not_a_heading(matcher) -> None:
+    """A ``#`` line is a heading only in Markdown."""
+    comment = "# Copies src/apothem/rules/ into the plugin\n"
+
+    assert matcher.check(comment, Path(".github/dependabot.yml")).passed is True
+
+
+def test_the_display_name_beside_a_url_passes(matcher) -> None:
+    """Only a capitalized name inside the identifier itself is flagged."""
+    line = "Apothem lives at https://github.com/ahmed-g-gad/apothem.\n"
+
+    assert matcher.check(line, Path("README.md")).passed is True

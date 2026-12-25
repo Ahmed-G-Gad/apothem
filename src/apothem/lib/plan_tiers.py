@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Three-tier scalability classification for the ``/plan-<stage>`` pipeline.
 
 Implements the small / medium / large tier framework that governs a plan
@@ -31,7 +29,8 @@ class Tier(str, Enum):
     LARGE = "large"
 
 
-# Boundary thresholds per ``rules/canonical-layout-reporting-tiers.md`` §7.1.
+# Default boundaries per ``rules/canonical-layout-reporting-tiers.md`` §7.1; the
+# profile's ``plan.phase_tiers`` and ``plan.spec_tiers`` settings replace them.
 # A suite is medium at or above the lower boundary and large at or above the
 # upper boundary, evaluated independently on the phase-count and spec-count
 # dimensions; the more demanding dimension governs the suite's tier.
@@ -39,6 +38,10 @@ SMALL_MEDIUM_PHASE_BOUNDARY = 50
 MEDIUM_LARGE_PHASE_BOUNDARY = 500
 SMALL_MEDIUM_SPEC_BOUNDARY = 100
 MEDIUM_LARGE_SPEC_BOUNDARY = 1000
+
+# The (medium, large) pair of each dimension.
+DEFAULT_PHASE_TIERS = (SMALL_MEDIUM_PHASE_BOUNDARY, MEDIUM_LARGE_PHASE_BOUNDARY)
+DEFAULT_SPEC_TIERS = (SMALL_MEDIUM_SPEC_BOUNDARY, MEDIUM_LARGE_SPEC_BOUNDARY)
 
 # A count within this fraction of a boundary is borderline and routes the
 # tier classification through structured inquiry rather than a silent pick.
@@ -72,7 +75,13 @@ def _dimension_tier(count: int, lower: int, upper: int) -> Tier:
     return Tier.SMALL
 
 
-def classify_tier(phase_count: int, spec_count: int) -> Tier:
+def classify_tier(
+    phase_count: int,
+    spec_count: int,
+    *,
+    phase_tiers: tuple[int, int] = DEFAULT_PHASE_TIERS,
+    spec_tiers: tuple[int, int] = DEFAULT_SPEC_TIERS,
+) -> Tier:
     """Classify a plan suite's scalability tier from its phase and spec counts.
 
     The governing tier is the higher of the phase-dimension tier and the
@@ -83,6 +92,8 @@ def classify_tier(phase_count: int, spec_count: int) -> Tier:
     Args:
         phase_count: The number of phases in the suite (non-negative).
         spec_count: The number of spec requirements in the suite (non-negative).
+        phase_tiers: The phase counts at which a suite becomes medium and large.
+        spec_tiers: The spec counts at which a suite becomes medium and large.
 
     Returns:
         The governing :class:`Tier`.
@@ -90,12 +101,8 @@ def classify_tier(phase_count: int, spec_count: int) -> Tier:
     Raises:
         ValueError: If either count is negative.
     """
-    phase_tier = _dimension_tier(
-        phase_count, SMALL_MEDIUM_PHASE_BOUNDARY, MEDIUM_LARGE_PHASE_BOUNDARY
-    )
-    spec_tier = _dimension_tier(
-        spec_count, SMALL_MEDIUM_SPEC_BOUNDARY, MEDIUM_LARGE_SPEC_BOUNDARY
-    )
+    phase_tier = _dimension_tier(phase_count, *phase_tiers)
+    spec_tier = _dimension_tier(spec_count, *spec_tiers)
     return phase_tier if _TIER_RANK[phase_tier] >= _TIER_RANK[spec_tier] else spec_tier
 
 
@@ -105,7 +112,13 @@ def _within_borderline(count: int, boundary: int) -> bool:
     return boundary - margin <= count <= boundary + margin
 
 
-def is_borderline(phase_count: int, spec_count: int) -> bool:
+def is_borderline(
+    phase_count: int,
+    spec_count: int,
+    *,
+    phase_tiers: tuple[int, int] = DEFAULT_PHASE_TIERS,
+    spec_tiers: tuple[int, int] = DEFAULT_SPEC_TIERS,
+) -> bool:
     """Report whether a suite sits within ±10% of any tier boundary.
 
     A borderline suite's tier is underdetermined by the counts alone; the
@@ -115,18 +128,17 @@ def is_borderline(phase_count: int, spec_count: int) -> bool:
     Args:
         phase_count: The number of phases in the suite (non-negative).
         spec_count: The number of spec requirements in the suite (non-negative).
+        phase_tiers: The phase counts at which a suite becomes medium and large.
+        spec_tiers: The spec counts at which a suite becomes medium and large.
 
     Returns:
         ``True`` when either count is within ±10% of either of its dimension's
         two boundaries.
     """
     return any(
-        (
-            _within_borderline(phase_count, SMALL_MEDIUM_PHASE_BOUNDARY),
-            _within_borderline(phase_count, MEDIUM_LARGE_PHASE_BOUNDARY),
-            _within_borderline(spec_count, SMALL_MEDIUM_SPEC_BOUNDARY),
-            _within_borderline(spec_count, MEDIUM_LARGE_SPEC_BOUNDARY),
-        )
+        _within_borderline(count, boundary)
+        for count, boundaries in ((phase_count, phase_tiers), (spec_count, spec_tiers))
+        for boundary in boundaries
     )
 
 
@@ -147,7 +159,7 @@ _TIER_INFRASTRUCTURE: dict[Tier, frozenset[str]] = {
             "master-index",  # MASTER-INDEX.md suite-root index
             "stable-ids",  # R-NNNN requirement / P-NN phase IDs
             "trace-matrix-file",  # materialized TRACE-MATRIX.md
-            "phase-rollup-report",  # rollup per 5-20 phase group
+            "phase-rollup-report",  # rollup per phase group
         }
     ),
     Tier.LARGE: frozenset(

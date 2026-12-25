@@ -1,17 +1,17 @@
-# SPDX-License-Identifier: MIT
-
 """A skill and a command sharing a name resolve to the same body everywhere.
 
-Some names ship both as a command (``commands/<name>.md``) and as a skill
+A name could ship both as a command (``commands/<name>.md``) and as a skill
 (``skills/<name>/SKILL.md``). The Claude Code plugin ships each command as a
 skill too, so a shared name keeps its native skill in the one
 ``skills/<name>/`` slot (Claude Code resolves a skill and a command that share
 a name to the skill:
 https://code.claude.com/docs/en/skills.md#resolve-skills-that-share-a-name).
-An engine install that converts commands into skills writes both into one
-``skills/<name>/`` slot, so it must keep the skill there too. These tests fail
-on any shared name whose engine-installed body differs from the body the plugin
-resolves, or from the source skill.
+An install that converts commands into skills writes both into one
+``skills/<name>/`` slot, so it must keep the skill there too. ``apothem
+install`` gives Claude Code the same plugin. These tests fail on any shared
+name whose installed body differs from the body the plugin resolves, or from
+the source skill. A name the tool uses for its own command or skill is left
+out of a folder it reads, so it is not checked there.
 """
 
 from __future__ import annotations
@@ -27,7 +27,9 @@ from apothem.harnesses._shared.install_driver_converters import (
     claude_code_skill_text,
 )
 from apothem.harnesses._shared.install_driver_shared import SHARED_EMISSION
+from apothem.harnesses.claude_code import plugin as claude_plugin
 from apothem.lib.frontmatter import field_value
+from apothem.lib.harness_builtin_names import reserved_names
 from apothem.lib.plugin_tree import assemble_plugin_tree
 from apothem.lib.propagation import load_manifest, resolve_target
 
@@ -61,11 +63,12 @@ _FOLDING_HARNESSES = sorted(
 )
 
 
-def test_the_corpus_has_shared_names() -> None:
-    # Guard against a vacuous pass: the corpus ships projectify and workflow
-    # both ways today.
-    assert {"projectify", "workflow"} <= set(_SHARED_NAMES)
-    assert "claude_code" in _FOLDING_HARNESSES
+def test_the_corpus_has_no_shared_names() -> None:
+    # ADR 0007: one name is a skill or a command, never both. The checks below
+    # stay so that a shared name, if one is ever allowed, is still held to one
+    # body everywhere.
+    assert _SHARED_NAMES == []
+    assert _FOLDING_HARNESSES
 
 
 @pytest.mark.parametrize("name", _SHARED_NAMES)
@@ -85,9 +88,12 @@ def plugin_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 @pytest.fixture(scope="module")
 def claude_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    root = tmp_path_factory.mktemp("home") / ".claude"
-    install_driver.run_install("claude_code", harness_root=root)
-    return root
+    """Return the plugin `apothem install` writes for Claude Code."""
+    home = tmp_path_factory.mktemp("home")
+    claude_plugin.stage(
+        home / "marketplace", grants=None, harness_root=home / ".claude"
+    )
+    return home / "marketplace" / "apothem"
 
 
 @pytest.mark.parametrize("name", _SHARED_NAMES)
@@ -115,19 +121,20 @@ def test_every_folding_install_keeps_the_skill(harness: str, tmp_path: Path) -> 
     install_driver.run_install(
         harness, harness_root=harness_root, project_root=project_root
     )
-    skills_dir = next(
-        resolve_target(
-            entry.target, harness_root=harness_root, project_root=project_root
-        )
-        for entry in rules.install
-        if entry.mode == "command_skills"
+    command_entry = next(
+        entry for entry in rules.install if entry.mode == "command_skills"
     )
+    skills_dir = resolve_target(
+        command_entry.target, harness_root=harness_root, project_root=project_root
+    )
+    left_out = reserved_names(harness, command_entry)
     for name in _SHARED_NAMES:
+        if name in left_out:
+            assert not (skills_dir / name).exists(), (harness, name)
+            continue
         installed = (skills_dir / name / "SKILL.md").read_text(encoding="utf-8")
         source = (_SRC / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
-        if harness == "claude_code":
-            expected = claude_code_skill_text(source)
-        elif any(
+        if any(
             entry.mode == "command_skills" and entry.user_level
             for entry in rules.install
         ):

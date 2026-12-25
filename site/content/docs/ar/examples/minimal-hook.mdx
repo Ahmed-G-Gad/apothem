@@ -1,27 +1,32 @@
 ---
-title: "خطّاف أدنى"
-description: "مثال خطّاف \u2066Apothem\u2069 أدنى — إطلاق فحص عند كل كتابة ملف."
+title: "خطّاف بسيط"
+description: "مثال بسيط على خطّاف في Apothem: شغِّل فحصًا عند كل كتابة ملف."
 machineTranslated: true
-sourceHash: "714a1269e07cc416"
+sourceHash: "325d5d9eb2945a7b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يُظهِر هذا المثال أصغر خطّاف <bdi>Apothem</bdi> ممكن: خطّاف <bdi>PreToolUse</bdi>
-يُطلَق قبل كل استدعاء لأداة <bdi>`Write`</bdi> ويُسجِّل المسار الهدف.
+خطّاف خاص بك لأجل <bdi>Claude Code</bdi>: يعمل قبل كل استدعاء لأداة `Write` ويُظهر
+لك مسار الملف.
 
-## نص الخطّاف
+## اكتب السكربت
+
+احفظ هذا في مشروعك باسم `.claude/hooks/log_writes.py`:
 
 ```python
-# src/apothem/hooks/log_writes.py
 import json, sys
 
 data = json.load(sys.stdin)
 path = data.get("tool_input", {}).get("file_path", "unknown")
-print(f"[apothem] Writing to: {path}", file=sys.stderr)
-sys.exit(0)  # always exit 0; block with the deny envelope below
+print(json.dumps({"systemMessage": f"Writing to: {path}"}))
 ```
 
-## التسجيل في <bdi>settings.json</bdi>
+يعرض <bdi>Claude Code</bdi> عليك `systemMessage`. ولا يعرض ما يكتبه خطّاف
+ناجح على stderr.
+
+## سجِّله
+
+أضِف هذا إلى `.claude/settings.json` الخاص بالمشروع. على <bdi>Windows</bdi>، استعمل `python` بدل
+`python3`:
 
 ```json
 {
@@ -32,7 +37,8 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
         "hooks": [
           {
             "type": "command",
-            "command": "python src/apothem/hooks/log_writes.py"
+            "command": "python3",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log_writes.py"]
           }
         ]
       }
@@ -41,16 +47,23 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
 }
 ```
 
-## اختبار الخطّاف
+استعمال `Write|Edit` مُطابِقًا يشمل التعديلات أيضًا. ويسرد `/hooks` في <bdi>Claude Code</bdi>
+الخطّافات التي حمّلها. اطلب منه إنشاء ملف، فتظهر الرسالة. وإذا لم يستطع Python
+العثور على السكربت خرج بالرمز 2، وهذا يمنع كل كتابة: تحقّق من المسار.
 
-أجرِ أي كتابة ملف في <bdi>Claude Code</bdi> وراقب خرج <bdi>stderr</bdi> في لوحة
-تتبّع الخطّاف.
+## امنع كتابة
 
-## حجب الكتابات
-
-لحجب عملية الكتابة، اطبع غلاف الرفض إلى <bdi>stdout</bdi> وأبقِ رمز الخروج <bdi>0</bdi>، كما تفعل خطّافات <bdi>Apothem</bdi> نفسها:
+اطبع هذا بدلًا منه، واخرج مع ذلك بالرمز 0. فيوقف <bdi>Claude Code</bdi> الكتابة ويعطي
+النموذج السبب:
 
 ```python
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "blocked by log_writes"}}))
-sys.exit(0)
 ```
+
+رمز الخروج 2 يمنع أيضًا، مع stderr سببًا. وبعد أي خطأ آخر تمضي
+الكتابة. ويسرد
+[مرجع خطّافات Claude Code](https://code.claude.com/docs/en/hooks) كل
+حدث وحقل.
+
+لإضافة خطّاف إلى Apothem نفسه، انظر
+[تطوير الخطّافات](/docs/usage/hook-development).

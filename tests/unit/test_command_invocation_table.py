@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The commands README records every command's model-invocation setting.
 
 ``disable-model-invocation: true`` makes a command operator-invoked only. The

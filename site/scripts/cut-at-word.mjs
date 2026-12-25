@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Shorten Markdown text for the generated reference tables without leaving
 // markup the page would show as literal characters.
 //
@@ -71,6 +69,7 @@ const PHRASING_PARENTS = new Set([
 const WRAPPERS = new Set(['emphasis', 'strong', 'delete']);
 const LINKS = new Set(['link', 'linkReference']);
 
+/** The Markdown syntax tree of `text`. */
 export function parseMarkdown(text) {
 	return fromMarkdown(text, PARSE_OPTIONS);
 }
@@ -104,6 +103,8 @@ export function visibleText(node) {
 const MARKUP = /[*_~[`]/g;
 const PARENS = /[()]/g;
 
+// What a node shows, and where that text holds characters that are not markup
+// although they look like it.
 function literalMarkup(node, out = { shown: '', literal: new Set(), parens: [] }) {
 	if (node.type === 'text') {
 		for (const m of node.value.matchAll(MARKUP)) out.literal.add(out.shown.length + m.index);
@@ -158,11 +159,13 @@ export function plainCut(shown, limit) {
 	return `${serialize({ type: 'paragraph', children: [{ type: 'text', value: body }] })} …`;
 }
 
+// The Markdown a node was read from.
 function source(node, text) {
 	if (!node.position) return serialize(node);
 	return text.slice(node.position.start.offset, node.position.end.offset);
 }
 
+// The node written out as Markdown again.
 function serialize(node) {
 	return toMarkdown(node, SERIALIZE_OPTIONS).replace(/\n+$/, '');
 }
@@ -246,6 +249,10 @@ function render(tree, text, at, keepMore) {
 	return (emit(tree) ?? '').trim();
 }
 
+/**
+ * `text` cut to at most `limit` shown characters at a word, with " …" added, or
+ * `text` itself when it fits.
+ */
 export function cutAtWord(text, limit) {
 	if (text.length <= limit) return text;
 	const tree = parseMarkdown(text);

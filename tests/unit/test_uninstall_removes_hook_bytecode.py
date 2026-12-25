@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Uninstall removes the bytecode Python compiled from the modules Apothem wrote.
 
 A hook or statusline module Apothem installed leaves

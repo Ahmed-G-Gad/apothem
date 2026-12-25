@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Why this module exists — the three shapes the surface scan produces.
 
 Scanning the AI-conventions surfaces yields three results in sequence: what one

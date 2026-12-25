@@ -1,82 +1,73 @@
 ---
 title: "对比"
-description: "如何将 Apothem 与手工维护的工具配置及其他配置方式进行比较评估，附功能矩阵和按工具划分的页面。"
+description: "何时用 Apothem，何时同步工具、dotfile 管理器或手动编辑更合适，以及它们各自覆盖什么。"
 machineTranslated: true
-sourceHash: "e3a64866567c64ec"
+sourceHash: "e3463a425ad97dac"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 是一个与宿主无关的 AI 工具配置管理器。位于 `~/.config/apothem/profile.yaml` 的一份共享配置档案会物化为十七个工具原生的配置表面。本节说明如何将 Apothem 与你已在使用的替代方案进行比较评估。
+| 你的情况 | 使用 |
+| --- | --- |
+| 只用一个工具，文件很少改动 | 手动编辑文件 |
+| 同样的文件放在几台机器上，无需转换格式 | chezmoi 或 GNU Stow 之类的文件管理器 |
+| 覆盖的工具最多，或要同步忽略文件、权限和评审检查 | rulesync |
+| 把一个规则文件夹分发给许多工具 | ruler |
+| 在[二十个工具](/docs/harnesses)中的几个里使用相同的规则、技能和子代理，并需要检查、撤销以及计划、研究和审计命令 | Apothem |
 
-## Apothem 的对比情况
+## Apothem 与其他工具
 
-本页中有关同类项目的事实截至 **2026-10-02**，取自各项目自己的 README 或文档（参见[来源](#来源)）；每次次版本发布时都要重新核对这些事实。
+关于其他项目的事实来自它们自己的 README 或文档，查阅日期为
+2026-10-02（[来源](#来源)）。
 
-其他工具解决的是这一问题的相邻部分。**chezmoi** 与 **GNU Stow** 这类基于文件的配置管理器会放置、链接或以模板生成文件，但从不把一个来源翻译为每个工具的*原生*配置模式。跨工具同步 CLI 从一个来源生成按工具划分的文件：**rulesync** 为 60 个编码工具和两项开放标准生成原生配置，其同步单元还包括 MCP、忽略文件、权限与评审检查，而 Apothem 清单一项都不同步；Apothem 则通过撰写这些 MCP 服务器的适配器的物化器，从配置档案渲染它们。**ruler** 将一个 `.ruler/` 目录分发到 33 个目标，把规则拼接进每个工具的指令文件，并将 MCP 服务器、技能与子代理翻译为原生配置。Apothem 的区别在于**围绕同步一并提供的治理与生命周期纪律**：一道机械化的合规闸门、确定性的流水线、一座审计堡垒，以及可逆且经过验证的生命周期。
-
-| 能力 | Apothem | 文件配置管理器（chezmoi、Stow） | rulesync | ruler |
-| ---------- | :-----: | :----------------------------------: | :------: | :---: |
-| 从一个来源到多个工具的原生模式 | 是——十七个工具适配器 | 否——复制、符号链接或模板，不做翻译 | 是——60 个工具，外加 AGENTS.md 与 Agent Skills 标准 | 部分——规则拼接进每个工具的指令文件；MCP、技能和子代理以原生形式写入 |
-| 同步单元 | 规则、技能、子代理、斜杠命令、钩子、输出样式、状态栏、模板、合规校验器、模式、每个工具的指令模板，以及 Claude Code 的设置模板 | 任意文件 | 规则、忽略文件、MCP、命令、子代理、技能、钩子、权限、检查（代码评审检查指令） | 规则、MCP、技能、子代理 |
-| 治理语料（行为规则加上一道机械化的合规闸门） | 是——`conformity/gate.py` 脚本 | 否 | 否——其 `checks` 功能将代码评审检查同步到各工具；没有针对规则的合规闸门 | 否 |
-| 确定性的计划与研究流水线 | 是——从 `/plan-spec` 到 `/plan-execute`，以及十三阶段的 `/research` | 否 | 否 | 否 |
-| 能检测并修复问题的审计堡垒 | 是——十一条命令的扫查，`/fortress` 重新审计循环 | 否 | 否 | 否 |
-| 跨会话的持久记忆 | 是——安装时创建于 Apothem 数据主目录下的 `memory/records.json` 存储 | 未作比较 | 其 README 中未说明 | 其 README 中未说明 |
-| 经供应链加固的发布 | 是——SBOM、Sigstore、SLSA、Scorecard 目标 | 未作比较 | 其 README 中未说明 | 其 README 中未说明 |
-| 可逆、经过验证的生命周期 | 是——备份、`apothem verify --json`、只移除 Apothem 自己的文件并报告它不得不保留哪些内容的卸载 | chezmoi：`chezmoi verify` 检查每个目标；Stow：仅符号链接 | 其 README 中未说明 | `.bak` 备份和 `ruler revert`；其 README 中没有 verify 命令 |
-
-凡是同类项目更强之处，都会点明：**rulesync** 覆盖的工具数量是 Apothem 的三倍多，并且同步 MCP、忽略文件、权限与评审检查，而 Apothem 清单并不同步这些内容；**ruler** 覆盖的工具数量接近 Apothem 的两倍，并且有自己的还原命令。Apothem 以原始工具数量为代价，换取围绕同步一并提供的治理、审计与生命周期纪律——一道合规闸门、确定性的计划与研究流水线、一座十一条命令的审计堡垒、持久记忆，以及可逆且经过验证的生命周期——而这两个同步工具都不具备这些。
+| | Apothem | chezmoi、GNU Stow | rulesync | ruler |
+| --- | --- | --- | --- | --- |
+| 写出每个工具自己的格式 | 是，20 个工具 | 否：复制、链接或填充模板 | 是，60 个工具，外加 AGENTS.md 和 Agent Skills 标准 | 部分，33 个工具：把规则合并进每个工具的指令文件，并转换 MCP 服务器、技能和子代理 |
+| 同步内容 | 规则、技能、子代理、命令、钩子、输出样式、状态栏和模板。[三个工具](/docs/reference/mcp)中的 MCP 服务器 | 任意文件 | 规则、忽略文件、MCP 服务器、命令、子代理、技能、钩子、权限和代码评审检查 | 规则、MCP 服务器、技能和子代理 |
+| 自带规则，并对文件做[检查](/docs/usage/conformity-gate) | 是 | 否 | 否。其 `checks` 功能把代码评审检查发送给工具 | 否 |
+| 计划和研究命令 | 是，`/plan` 和 `/research` | 否 | 否 | 否 |
+| 审计命令 | 是：`/audit` 运行九项，`/elevate --scope security` 修复并复查 | 否 | 否 | 否 |
+| 会话之间的记忆 | 是，保存在 Apothem 数据文件夹下的文件中 | 未比较 | 其 README 未说明 | 其 README 未说明 |
+| 签名发布版本 | 是：SBOM、Sigstore 签名和 SLSA 来源证明 | 未比较 | 其 README 未说明 | 其 README 未说明 |
+| 检查和撤销安装 | `apothem verify`、`rollback` 和 `uninstall`，带备份 | chezmoi：`chezmoi verify`。Stow：仅链接 | 其 README 未说明 | `.bak` 备份和 `ruler revert`。其 README 中没有检查命令 |
 
 ### 来源
 
-全部于 2026-10-02 获取，对应各项目在该日期的最新发布。rulesync 与 ruler 的 README 于 2026-10-15 重新阅读，用以核对“跨会话的持久记忆”一行；两者均未提及记忆功能。
+为记忆这一行，于 2026-10-15 重新查阅了 rulesync 和 ruler 的 README。
 
-- rulesync（npm `rulesync`）：[README](https://github.com/dyoshikawa/rulesync#readme)（受支持工具表：60 个编码工具和两项开放标准）和[文件格式参考](https://github.com/dyoshikawa/rulesync/blob/main/docs/reference/file-formats.md)（`checks` 功能）。
-- ruler（npm `@intellectronica/ruler`）：[README](https://github.com/intellectronica/ruler#readme)（受支持代理表、`--backup`、`revert`）。
-- chezmoi：[主页](https://www.chezmoi.io/)和 [`chezmoi verify`](https://www.chezmoi.io/reference/commands/verify/)。
-- GNU Stow：[项目页面](https://www.gnu.org/software/stow/)（“一个符号链接农场管理器”）。
+- rulesync（npm `rulesync`）：[README](https://github.com/dyoshikawa/rulesync#readme)
+  用于受支持工具的表格，[文件格式](https://github.com/dyoshikawa/rulesync/blob/main/docs/reference/file-formats.md)用于 `checks`。
+- ruler（npm `@intellectronica/ruler`）：[README](https://github.com/intellectronica/ruler#readme)，用于受支持的工具、`--backup` 和 `revert`。
+- chezmoi：[主页](https://www.chezmoi.io/)和
+  [`chezmoi verify`](https://www.chezmoi.io/reference/commands/verify/)。
+- GNU Stow：[项目页面](https://www.gnu.org/software/stow/)。
 
-## 如何比较
+## 手动管理还是用 Apothem
 
-沿三条维度进行比较：
+对一个很少改动的工具，手动编辑没有任何成本。工作量随每增加一个工具而增长，也随每条需要处处表述一致的规则而增长。
 
-1. **真相来源。** 你的规则、代理、命令和设置存放在哪里？Apothem 维护一份共享语料，并从中渲染每个工具的原生格式。手工维护的配置则为每个工具保留一份副本。
-2. **漂移成本。** 当你修改一条规则时会发生什么？Apothem 在运行 `apothem update` 时将变更传播到每个已安装的工具。手工维护的配置要求你分别编辑每个工具的原生文件，并凭记忆保持它们一致。
-3. **验证。** 你如何知道每个工具都已正确配置？Apothem 提供 `apothem verify --harness <name>` 和 `apothem doctor`。手工维护的配置没有内置验证。
+| 任务 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 在所有地方修改一条规则 | 编辑每个项目中每个工具的文件 | 编辑配置档案，然后运行 `apothem update --harness all --project <path>` |
+| 检查文件 | 逐个打开阅读 | `apothem verify --harness <name>`，或用 `apothem doctor` 检查所有用户级安装 |
+| 撤销改动 | 从你自己的副本恢复 | `apothem rollback --harness <name>` |
+| 移除 | 逐个查找并删除文件 | `apothem uninstall --harness <name>`：移除 Apothem 写入的内容，并列出不得不保留的内容 |
 
-## 功能矩阵
+对于下面项目级一列中的工具，给每条命令加上 `--project <path>`，包括
+`doctor`。
 
-该矩阵将 Apothem 与操作者最先想到的两种替代方案进行对照：手工维护每个工具的原生配置，以及通过通用的 dotfile 管理器管理这些文件。
+你自己的技能、命令和子代理仍放在原来的位置：Apothem 安装自己的部分，只携带配置档案中的内容，例如你的规则，以及在三个工具中的 MCP 服务器。在你也会编写的指令文件中，它只保留一个带标记的区块，不动你的文本。
 
-| 能力 | 手工维护的配置 | dotfile 管理器 | Apothem |
-| ---------- | ---------------------- | --------------- | ------- |
-| 单一共享的真相来源 | 否（每个工具一份副本） | 否（追踪文件，而非配置档案） | 是（一份配置档案） |
-| 渲染工具原生格式 | 手动 | 否 | 是（按适配器的物化器） |
-| 跨工具的漂移防护 | 手动对齐 | 仅文件同步 | 是（`apothem update`） |
-| 按工具安装/卸载 | 手动 | 部分（符号链接/复制） | 是（`install` / `uninstall`） |
-| 内置验证 | 无 | 无 | 是（`verify` / `doctor`） |
-| 按工具的格式翻译 | 无 | 无 | 是（`.mdc`、`.toml`、内嵌 `.md`） |
-| 从一个输入到十七个工具 | 否 | 否 | 是 |
+每个工具中你手动要写什么、Apothem 写什么：
 
-## 对比页面
-
-- [Apothem 与其他工具框架的对比](/docs/comparison/vs-other-harness-frameworks)
-- [对比手工配置的 antigravity](/docs/comparison/vs-raw-antigravity)
-- [对比手工配置的 claude-code](/docs/comparison/vs-raw-claude-code)
-- [对比手工配置的 codebuddy](/docs/comparison/vs-raw-codebuddy)
-- [对比手工配置的 codex](/docs/comparison/vs-raw-codex)
-- [对比手工配置的 cursor](/docs/comparison/vs-raw-cursor)
-- [对比手工配置的 gemini-cli](/docs/comparison/vs-raw-gemini-cli)
-- [对比手工配置的 github-copilot](/docs/comparison/vs-raw-github-copilot)
-- [对比手工配置的 glm](/docs/comparison/vs-raw-glm)
-- [对比手工配置的 hermes](/docs/comparison/vs-raw-hermes)
-- [对比手工配置的 kimi-code](/docs/comparison/vs-raw-kimi-code)
-- [对比手工配置的 kiro](/docs/comparison/vs-raw-kiro)
-- [对比手工配置的 open-claw](/docs/comparison/vs-raw-open-claw)
-- [对比手工配置的 opencode](/docs/comparison/vs-raw-opencode)
-- [对比手工配置的 qwen-code](/docs/comparison/vs-raw-qwen-code)
-- [对比手工配置的 trae](/docs/comparison/vs-raw-trae)
-- [对比手工配置的 windsurf](/docs/comparison/vs-raw-windsurf)
-- [对比手工配置的 zed](/docs/comparison/vs-raw-zed)
-
-有关按工具划分的适配器细节，参见[工具适配器](/docs/harnesses)一节。
+| 用户级安装 | 项目安装 |
+| --- | --- |
+| [Antigravity](/docs/comparison/vs-raw-antigravity) | [CodeBuddy](/docs/comparison/vs-raw-codebuddy) |
+| [Claude Code](/docs/comparison/vs-raw-claude-code) | [Gemini CLI](/docs/comparison/vs-raw-gemini-cli) |
+| [Cline](/docs/comparison/vs-raw-cline) | [GitHub Copilot](/docs/comparison/vs-raw-github-copilot) |
+| [Codex](/docs/comparison/vs-raw-codex) | [GLM (Z.ai)](/docs/comparison/vs-raw-glm) |
+| [DeepSeek Harness](/docs/comparison/vs-raw-deepseek-harness) | [Grok Build](/docs/comparison/vs-raw-grok-build) |
+| [Hermes](/docs/comparison/vs-raw-hermes) | [Kimi Code](/docs/comparison/vs-raw-kimi-code) |
+| [Open-Claw](/docs/comparison/vs-raw-open-claw) | [Kiro](/docs/comparison/vs-raw-kiro) |
+| [OpenCode](/docs/comparison/vs-raw-opencode) | [Muse Code](/docs/comparison/vs-raw-muse-code) |
+| [Qwen Code](/docs/comparison/vs-raw-qwen-code) | [Trae](/docs/comparison/vs-raw-trae) |
+| | [Windsurf](/docs/comparison/vs-raw-windsurf) |
+| | [Zed](/docs/comparison/vs-raw-zed) |

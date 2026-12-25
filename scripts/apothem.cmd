@@ -1,5 +1,4 @@
 @echo off
-rem SPDX-License-Identifier: MIT
 
 setlocal
 set "SCRIPT_DIR=%~dp0"

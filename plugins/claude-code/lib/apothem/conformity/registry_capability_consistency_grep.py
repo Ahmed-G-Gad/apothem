@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag registry capability cells not backed by install / materializer / projection evidence.
 
 Why this validator exists. The harness registry
@@ -14,7 +12,7 @@ surface (``mcp_servers``, ``sub_agent_dispatch``,
 without a corresponding install entry, materializer, or documented
 projection is a silent over-claim: the matrix advertises a surface the
 adapter does not actually author. This validator is the mechanical guard
-against that drift across the full 17-harness cohort.
+against that drift across the full 20-harness cohort.
 
 What counts as evidence. A capability cell whose status is *not* in the
 exempt set ``{unsupported, not-applicable, discovery-pending}`` MUST be
@@ -32,7 +30,7 @@ backed by one of:
   exposes ``materialize_native_config`` and renders an MCP block — the
   three authoring harnesses (opencode / qwen-code / hermes). An
   operator-owned-recognized MCP surface (status ``discovery-pending``) is
-  exempt: apothem names but does not author it.
+  exempt: Apothem names but does not author it.
 - **A documented projection.** ``sub_agent_dispatch`` is a harness
   *behavior*, not a file the adapter writes; a present (non-exempt) status
   is backed by the capabilities-dossier ``sub_agent_dispatch`` flag.
@@ -76,9 +74,9 @@ RULE_ANCHOR: Final[str] = (
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
 
-# Capability statuses that need no backing evidence: a surface apothem does
+# Capability statuses that need no backing evidence: a surface Apothem does
 # not deliver (unsupported), an axis that does not apply to the harness
-# (not-applicable), or an operator-owned surface apothem names but does not
+# (not-applicable), or an operator-owned surface Apothem names but does not
 # author (discovery-pending).
 EXEMPT_STATUSES: Final[frozenset[str]] = frozenset(
     {"unsupported", "not-applicable", "discovery-pending"}
@@ -138,9 +136,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, harnesses_checked,
-        cells_checked, passed, findings}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, harnesses_checked,
+            cells_checked, passed, findings}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -175,22 +174,26 @@ def _load_manifest(root: Path) -> dict[str, Any]:
 
 
 def _install_sources(manifest: dict[str, Any], package_key: str) -> set[str]:
-    """Return the set of ``source`` values declared for a harness install list."""
+    """Return the ``source`` values a harness's install list and ``plugin`` key name."""
     harnesses = manifest.get("harnesses")
     if not isinstance(harnesses, dict):
         return set()
     entry = harnesses.get(package_key)
     if not isinstance(entry, dict):
         return set()
-    install = entry.get("install")
-    if not isinstance(install, list):
-        return set()
     sources: set[str] = set()
-    for item in install:
+    install = entry.get("install")
+    for item in install if isinstance(install, list) else []:
         if isinstance(item, dict):
             source = item.get("source")
             if isinstance(source, str):
                 sources.add(source)
+    # A cohort the install delivers in a plugin it writes and registers (the
+    # manifest ``plugin`` key) is delivered as surely as an install entry.
+    plugin = entry.get("plugin")
+    for source in plugin if isinstance(plugin, list) else []:
+        if isinstance(source, str):
+            sources.add(source)
     return sources
 
 
@@ -229,6 +232,9 @@ def check(root: Path) -> GrepResult:
     the repository checkout. When the registry cannot be imported the sweep
     degrades to an informational pass (zero cells checked) rather than a hard
     error — the gate must not fail-close on an import boundary it cannot reach.
+
+    Returns:
+        The report; ``harnesses_checked`` is 0 when the registry could not be imported.
     """
     try:
         from apothem.lib.harness_registry import (

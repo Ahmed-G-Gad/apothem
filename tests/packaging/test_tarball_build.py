@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify the cross-platform release-runtime archive builder.
 
 Three behavioral contracts: build-artifact existence per platform;

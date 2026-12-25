@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Drift guard: three repo-root files name the same CRLF extension set.
 
 ``.gitattributes`` decides which files Git checks out with CRLF

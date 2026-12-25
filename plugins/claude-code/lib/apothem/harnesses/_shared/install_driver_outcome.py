@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """What an uninstall pass left behind, whether it finished, and its ledger record.
 
 After the removals, :func:`left_behind` names each path the pass kept (files
@@ -49,7 +47,7 @@ UNFINISHED_REASONS: frozenset[str] = UNPROVEN_REASONS | {ANOTHER_BLOCK, UNCLEAR_
 def links_named(results: Iterable[MaterializationResult]) -> set[str]:
     """Return the links that *results* name in their messages.
 
-    An escape refusal (``target escapes the allowed materialization root``)
+    An escape refusal (``target escapes the folders Apothem may write to``)
     records its link in ``detail["symlink"]`` without naming it in the
     message; that link still gets its own warning that it was left in place.
     """
@@ -73,6 +71,9 @@ def left_behind(
     message is not named again (see :func:`links_named`). A file the uninstall
     rewrote that still holds a BEGIN marker with no END after it is named too
     (see :func:`stray_begin_warnings`).
+
+    Returns:
+        The warnings, those for kept links and files first.
     """
     kept = [*kept_link_warnings(results), *kept_file_warnings(results)]
     created = {Path(path) for install in active for path in install.created_dirs}
@@ -103,6 +104,9 @@ def left_before_a_stop(
     The links an install record or the folders it created lead to are not
     looked for. A check that cannot read a path adds nothing, so the error
     that stopped the pass is still the one raised.
+
+    Returns:
+        The warnings; empty when the pass kept nothing.
     """
     kept = kept_file_warnings(results)
     with contextlib.suppress(OSError):
@@ -123,6 +127,9 @@ def links_on_the_way(
     An uninstall leaves a link and what it points to in place; when nothing
     of Apothem's is left behind it, nothing else would name it. A link a
     result in *known* already names is skipped (see :func:`links_named`).
+
+    Returns:
+        The warnings, one per link not named before.
     """
     seen = {result.path for result in known} | links_named(known)
     notes = []
@@ -165,6 +172,9 @@ def last_uninstall_finished(harness_name: str, root: Path) -> bool:
     any other history (a rollback, unfinished uninstalls only, none) leaves it
     unfinished. See :func:`install_driver_written.remove_written`. A ledger
     that cannot be read shows no such record.
+
+    Returns:
+        ``False`` also when the ledger cannot be read.
     """
     try:
         return install_ledger.last_uninstall_finished(harness_name, root=root)
@@ -216,6 +226,16 @@ def record_uninstall(
     earlier pass's finished uninstall does not count. A failure to write it
     returns a warning naming the ledger, so it does not hide the pass's own
     error. Retention is the caller's to run.
+
+    Returns:
+        The warnings to report; empty when the record was written, or when this pass had
+        already recorded the root.
+
+    Raises:
+        RealHomeWriteError: When a test would write the ledger in the real home.
+        OSError: When a finished uninstall cannot be recorded.
+        apothem.lib.install_ledger.LedgerError: When a finished uninstall cannot be
+            recorded.
     """
     if not finished and own and _is_latest(own[-1]):
         return []
@@ -253,6 +273,12 @@ def end_other_spellings(
     be recorded: that one returns a warning naming the ledger and the
     spelling whose install stays active instead. A refusal of the real-home
     guard (see :mod:`apothem.lib.home_write_guard`) is raised as it is.
+
+    Returns:
+        One warning per spelling that could not be ended.
+
+    Raises:
+        RealHomeWriteError: When a test would write the ledger in the real home.
     """
     warnings: list[MaterializationResult] = []
     for other in same:

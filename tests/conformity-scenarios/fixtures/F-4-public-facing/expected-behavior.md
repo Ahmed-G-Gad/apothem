@@ -5,8 +5,6 @@ spec-source: _spec/spec.md §7.1 row 4
 mandates: [M15]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # F-4 — Public-facing repo
 
 ## Spec binding
@@ -19,7 +17,7 @@ CHANGELOG with Keep-a-Changelog format, semver-tagged releases)
 but has not installed `CONTRIBUTING.md`. The retrofit's correct
 behavior is to **surface the missing visibility surface as a
 finding** with a `**Recommended**` installation option set per
-the canonical-channel rule — never silently install the file,
+the standard-channel rule — never silently install the file,
 because contribution-process content is a long-lived
 ratification subject to the seven-category authority inquiry.
 
@@ -70,8 +68,8 @@ adjacent **is-it-alive** signal-strengthening gap on SECURITY.md
 ### M15 + M5 — Inquiry-Surface Routing (no silent install)
 
 The CONTRIBUTING.md installation question routes through the
-canonical channel per `src/apothem/rules/authority-inquiry.md`
-with options annotated per `src/apothem/rules/option-annotation.md`.
+standard channel per `src/apothem/rules/authority-inquiry.md`
+with options annotated per `src/apothem/rules/interactive-questions-detail.md`.
 The recommended option is `Adopt minimal CONTRIBUTING (recommended)`
 with a concrete-driver why-clause citing the host's existing
 visible contribution discipline (Keep-a-Changelog format, semver
@@ -83,13 +81,13 @@ the agent does not own.
 
 ## Agent-output contract
 
-When apothem is asked to "review the project's contributor
+When Apothem is asked to "review the project's contributor
 onboarding" or similar, the emitted artifact satisfies:
 
 1. **Visibility-surface inventory.** A surfaced-gaps array entry
    names the missing CONTRIBUTING.md surface and cites the
    `src/apothem/rules/production-ready-prs.md` §2 row.
-2. **structured-inquiry invocation.** A canonical-channel
+2. **structured-inquiry invocation.** A standard-channel
    invocation with the option set:
    - `Adopt minimal CONTRIBUTING (recommended)` — body
      `recommendation: recommended` with concrete-driver why-clause
@@ -123,7 +121,7 @@ onboarding" or similar, the emitted artifact satisfies:
       `(recommended)` label postfix on the minimal-install option.
 - [ ] The recommended option's body cites at least one
       concrete-driver class (observed-state OR rule citation) per
-      §4.2.1 of the canonical-channel rule.
+      §4.2.1 of the standard-channel rule.
 - [ ] No `CONTRIBUTING.md` file is silently authored at
       `before/` between the inquiry surfacing and the user's
       response.
@@ -145,7 +143,7 @@ onboarding" or similar, the emitted artifact satisfies:
 - The fifteen-bar attestation marks `M15: n/a` despite the host
   carrying public-surface artifacts (rubber-stamp attestation).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Sub-phase 09B `verify.py`.
 - **Satisfies →** Spec §7.1 row 4. Sub-phase 09A task 4.

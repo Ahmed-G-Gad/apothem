@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The suite runs under coverage once per CI run, in the coverage shards.
 
 `ci.yml`'s `coverage-shard` jobs each run their part of `pytest --shard=K/N`
@@ -147,7 +145,13 @@ def test_each_shards_upload_is_what_both_downloads_fetch() -> None:
     # A shard artifact renamed away from the download pattern, or an upload of
     # another path, leaves the combine with no file to read.
     jobs = _jobs()
-    upload = _step_using(jobs["coverage-shard"], "actions/upload-artifact")["with"]
+    # The shard also uploads a list for the home-isolation job, which
+    # test_home_isolation_job.py checks.
+    [upload] = [
+        step["with"]
+        for step in jobs["coverage-shard"]["steps"]
+        if step.get("name") == "Upload coverage data"
+    ]
     assert upload["include-hidden-files"] is True
     # Each cell must name its artifact and file by its own shard, or the cells
     # would overwrite one another's artifact or upload the same file.

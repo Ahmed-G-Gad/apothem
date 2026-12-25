@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Assets
 
 The `apothem` brand assets — logo, icon, favicon, and social-banner files. This directory is the repository-root source of truth: it is referenced by the README, `SUPPORT.md`, the GitHub Pages public surface, and the OG / Twitter Card meta tags. Brand text renders with system UI fonts so the SVG sources carry no embedded font payload while preserving deterministic raster rebuilds.
@@ -20,9 +18,10 @@ The `apothem` brand assets — logo, icon, favicon, and social-banner files. Thi
 | `../vscode-extension/icon.png` | Generated 256 px Marketplace icon for the VS Code extension, rendered from the `src/apple-touch.svg` dark tile so it reads on the dark Marketplace banner and on light and dark editor themes. |
 | `../plugins/apothem/assets/logo.png` | Generated 512 px Codex plugin logo, rendered from the same dark tile. |
 | `apple-touch-icon-120.png` … `apple-touch-icon-180.png` | Generated Apple touch-icon set, rendered from the `src/apple-touch.svg` dark-tile master so the mark stays legible on dark backgrounds. |
-| `og-banner-1200x630.png`, `twitter-card.png` | Generated social-share banners (Open Graph 1200×630; Twitter / X 1200×628). |
+| `og-banner-1200x630.png`, `twitter-card.png` | Generated social-share banners (Open Graph 1200×630; Twitter / X 1200×628). Each PNG records its source's SHA-256; `tests/unit/test_brand_surfaces.py` fails when the source has changed since. |
 | `logo-wordmark.svg`, `logo-wordmark-dark.svg` | Hand-authored horizontal lockups: mark + `apothem` wordmark for light and dark surfaces. |
 | `favicon.svg` | Hand-authored compact monogram favicon for browser-tab legibility at 16px. |
+| `../src/apothem/harnesses/antigravity/templates/logo.svg` | The Antigravity plugin logo: the mark of `src/apple-touch.svg` on a rounded tile with a 10% clear margin. Edited by hand; `tests/unit/test_brand_surfaces.py` fails when its mark differs from the master. |
 | `github-avatar.svg` | Hand-authored 420×420 monogram avatar for the GitHub organization. |
 | `social-preview.svg` | Hand-authored 1200×630 preview card for the README. The repository's GitHub social image is `og-banner-1200x630.png`. |
 

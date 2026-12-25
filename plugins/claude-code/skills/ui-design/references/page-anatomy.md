@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Page Anatomy
 
 Reference for the [`ui-design`](../SKILL.md) skill. Page scope only (see [surface classes](surface-classes.md)). This file decides what a page contains and in what order. Two inputs drive it: the material the user supplied and the job the visitor came to do. The page shape decides how each section looks ([page shapes](page-shapes.md)). The theme decorates the anatomy; it never replaces it ([direction and themes](direction-and-themes.md)). Rule ids and grades live in the [rule catalog](rule-catalog.md). A flag in this file that cites no id grades under the catch-all `pag-00.<section>`.

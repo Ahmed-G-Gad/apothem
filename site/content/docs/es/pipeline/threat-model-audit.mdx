@@ -1,68 +1,37 @@
 ---
 title: "/threat-model-audit"
-description: "/threat-model-audit — Pasada de auditoría de modelado de amenazas frente a las metodologías STRIDE + PASTA."
+description: "Modela las amenazas de un repositorio con STRIDE, PASTA y un mapa de sus límites de confianza."
 machineTranslated: true
-sourceHash: "b37737d629f69239"
+sourceHash: "dcb05ce3e2833e82"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Modelador de amenazas
-- **Posición en la canalización:** fortaleza
+Mapea dónde cambia la confianza en un sistema y enumera cómo se podría atacar cada parte. Usa
+STRIDE y PASTA con OWASP Threat Modeling y MITRE ATT&CK, y para sistemas
+construidos sobre modelos de lenguaje también MITRE ATLAS e inyección de prompts. Los atacantes se clasifican
+según la lista de tipos de atacante de tu propio proyecto, o según una lista predeterminada cuando no
+tiene ninguna.
 
-Pasada de auditoría de modelado de amenazas frente a las metodologías STRIDE + PASTA.
+## Uso
 
-## Invocación canónica
-
-```bash
-/threat-model-audit
+```text
+/threat-model-audit path/to/repo/ [--focus BOUNDARY_OR_ACTOR] [--dry-run]
 ```
 
-Con argumentos:
+| Argumento | Qué hace |
+| --- | --- |
+| `path/to/repo/` | Obligatorio. El repositorio. |
+| `--focus` | Cubre un límite de confianza o un tipo de atacante. |
+| `--dry-run` | Informa qué comprobaría y no escribe nada. |
 
-```bash
-/threat-model-audit [path/to/target/] [--dry-run]
-```
+## Qué esperar
 
-## Entradas
+- Lee los hallazgos de seguridad, dependencias y cadena de suministro cuando existen, así que ejecuta
+  primero esas auditorías.
+- Se niega cuando no puede determinar dónde están los límites de confianza.
 
-Arquitectura y flujos de datos del repositorio anfitrión.
+## Qué escribe
 
-## Salidas
-
-Un informe de hallazgos del modelo de amenazas deduplicado y clasificado por gravedad (solo informe; la remediación se enruta a `/fortress` / `/elevate`).
-
-## Aguas abajo
-
-La dimensión de modelado de amenazas de la secuencia de revisión de auditoría — barrida en paralelo por `/audit` y remediada por `/fortress`.
-
-## Fases del flujo de trabajo
-
-El comando ejecuta una pasada de auditoría de modelado de amenazas sobre el repositorio anfitrión:
-
-1. **Mapear la superficie** — Enumera la arquitectura, los puntos de entrada, los límites de confianza y los flujos de datos.
-2. **Modelar amenazas** — Aplica las metodologías STRIDE + PASTA a cada límite y activo.
-3. **Clasificar hallazgos** — Ordena cada amenaza por gravedad con una justificación de motor concreto.
-4. **Emitir el informe** — Sintetiza los hallazgos deduplicados y clasificados por gravedad (solo informe).
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Sin superficie de arquitectura | El objetivo no tiene límites de flujo de datos descubribles | Apunta la auditoría a un repositorio con puntos de entrada y límites de confianza mapeables |
-| Hallazgo sin alcance | Amenaza afirmada sin un locus | Adjunta el activo / límite afectado y la celda de metodología que falla |
-| Se espera remediación | La auditoría es solo informe | Enruta los hallazgos a `/fortress` (remediación) o `/elevate` |
-
-## Ejemplos
-
-```bash
-# Dry-run para previsualizar el alcance de la auditoría
-/threat-model-audit --dry-run
-
-# Auditar un repositorio objetivo
-/threat-model-audit path/to/target/
-```
-
-## Referencias cruzadas
-
-- [Visión general de la canalización](/docs/pipeline)
-- [Referencia de comandos](/docs/reference/commands)
+`_inputs/threat-model-audit-findings.md`, con un diagrama de los límites de confianza. Es
+la última auditoría del orden; después viene
+[`/release check`](/docs/pipeline/release). Consulta las
+[reglas que comparten las auditorías](/docs/pipeline#rules-the-audits-share).

@@ -2,80 +2,68 @@
 title: "CLI reference"
 description: "Apothem CLI reference — per-command synopsis, options, and exit codes for the apothem command-line interface."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-The `apothem` command-line interface manages harness adapter configurations
-from the shared profile. Each page below documents one subcommand: its
-synopsis, options, behavior, and exit codes.
-
-Each of `install`, `update`, and `uninstall` also accepts a continuous-form
-alias (`installing`, `updating`, `uninstalling`) that is identical in flags and
-behavior to the base command. Updating and uninstalling through the install
-channels — the Claude Code plugin, `npx`, and the one-shot installer
-scripts — are documented in the [Updating](/docs/install/updating) and
-[Uninstalling](/docs/install/uninstalling) install guides, not by the aliases
-themselves.
+The `apothem` command installs, updates, checks and removes harness
+configurations made from your profile. Start with
+[quickstart](/docs/cli-reference/quickstart). To upgrade or remove Apothem itself,
+see [Updating](/docs/install/updating) and
+[Uninstalling](/docs/install/uninstalling).
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| [quickstart](/docs/cli-reference/quickstart) | Guided first run: ensure a profile, preview the writes, then install. |
-| [install](/docs/cli-reference/install) | Install a harness adapter configuration from the shared profile (alias: `installing`). |
-| [update](/docs/cli-reference/update) | Re-install a harness adapter configuration from the current shared profile (alias: `updating`). |
-| [uninstall](/docs/cli-reference/uninstall) | Remove a harness adapter configuration (alias: `uninstalling`). |
-| [rollback](/docs/cli-reference/rollback) | Restore a harness to the state before its recorded install. |
-| [backups](/docs/cli-reference/backups) | Prune the install backups and ledger history Apothem keeps (`backups prune`). |
-| [verify](/docs/cli-reference/verify) | Verify a harness adapter installation. |
-| [status](/docs/cli-reference/status) | Report install, verify, and drift state for every registered harness. |
-| [diff](/docs/cli-reference/diff) | Preview the pending configuration changes for a single harness. |
-| [harnesses](/docs/cli-reference/harnesses) | List and inspect registered harness adapters. |
-| [profile](/docs/cli-reference/profile) | Manage the shared Apothem profile. |
-| [migrate-workspace](/docs/cli-reference/migrate-workspace) | Migrate a legacy per-harness workspace into the shared `.apothem` layout. |
-| [doctor](/docs/cli-reference/doctor) | Run system diagnostics for the Apothem installation. |
-| [completion](/docs/cli-reference/completion) | Emit a sourceable shell-completion script (bash, zsh, fish, powershell). |
+| [quickstart](/docs/cli-reference/quickstart) | Guided first run: create a profile, preview, install. |
+| [install](/docs/cli-reference/install) | Install a harness configuration (alias: `installing`). |
+| [update](/docs/cli-reference/update) | Write it again from your current profile (alias: `updating`). |
+| [uninstall](/docs/cli-reference/uninstall) | Remove it (alias: `uninstalling`). |
+| [rollback](/docs/cli-reference/rollback) | Put a harness back to the state before an install. |
+| [backups](/docs/cli-reference/backups) | Delete old backups and install records (`backups prune`). |
+| [verify](/docs/cli-reference/verify) | Check that an install is present and valid. |
+| [status](/docs/cli-reference/status) | Show install, verify and drift state for every harness. |
+| [diff](/docs/cli-reference/diff) | Preview what an install would change for one harness. |
+| [harnesses](/docs/cli-reference/harnesses) | List the supported harnesses and find their tools. |
+| [profile](/docs/cli-reference/profile) | Create, show and change your profile. |
+| [routing](/docs/cli-reference/routing) | Check the model-routing settings against real sessions (`routing evaluate`). |
+| [learning](/docs/cli-reference/learning) | Review what the opt-in learning loop captured (`learning review`). |
+| [migrate-workspace](/docs/cli-reference/migrate-workspace) | Move an old per-harness workspace into the shared `.apothem` folder. |
+| [doctor](/docs/cli-reference/doctor) | Check the whole setup. |
+| [completion](/docs/cli-reference/completion) | Print a shell-completion script (bash, zsh, fish, PowerShell). |
 
 ## JSON output contract
 
-Every command except `completion` (which emits a shell script) accepts `--json`
-(shorthand for `--format json`) and then writes exactly one JSON document to
-stdout. Each document starts with a top-level
-`schema_version` key, an integer that is `1` today:
+Every command except `completion` accepts `--json` (short for `--format json`)
+and then writes exactly one JSON document to stdout:
 
 ```json
 {"schema_version": 1, "status": "success", "command": "verify", "...": "..."}
 ```
 
-- **Stability.** Within one `schema_version`, changes are additive: a new key
-  can appear, but no key is renamed or removed and no value changes type.
-  Anything else increases `schema_version`.
-- **Versioned artifacts.** `profile show --json` emits the profile itself, so
-  its `schema_version` is the profile schema version (also `1` today).
-- **One exception.** `harnesses list --json` emits a JSON array (one object
-  per harness), as it always has, so it has no top-level key to carry the
-  version. Wrapping it in an object would break existing parsers; until a
-  version bump does that, treat its shape as `schema_version` `1`.
-- **Errors.** Expected failures use the same document shape with
-  `"status": "error"` and an `error` object carrying `code`, `field`,
-  `reason`, and `fix`.
+- **`schema_version`** is `1` today. While it stays the same, keys can be added,
+  but none is renamed or removed and no value changes type.
+- **`profile show --json`** prints the profile itself, so its `schema_version` is
+  the profile's (also `1` today).
+- **`harnesses list --json` and `harnesses detect --json`** print an array with
+  one object per harness, so they have no `schema_version` key. Treat their shape
+  as version `1`.
+- **Expected errors** have `"status": "error"` and an `error` object with `code`,
+  `field`, `reason` and `fix`.
 
 ## Exit codes
 
-Every command uses the same small set of exit codes; each page lists the ones
-it can return.
+Each page lists the codes its command can return.
 
 | Code | Meaning |
 |---|---|
 | 0 | Success |
-| 1 | Expected failure: a validation, profile, harness, project, or adapter error |
-| 2 | Partial result: the command did only part of its work, such as a run that wrote, removed or restored files before a failure, a `status` or `harnesses list` run in which an adapter failed to report, or an uninstall that left some of Apothem's files in place (only the commands whose page lists it) |
+| 1 | Expected failure: a validation, profile, harness, project or adapter error |
+| 2 | Partial result: the command did only part of its work |
 | 64 | Usage error: an unknown option or command, a missing required option, or an invalid option value |
+| 70 | An error Apothem did not expect: it prints a Python traceback |
 
-A usage error never touches the filesystem. Under `--json` (or
-`--format json`) it prints one error document with `"code": "cli.usage"`
-instead of the plain usage text, so automation can tell a mistyped flag from a
-partial write.
+A usage error never changes a file. Under `--json` it prints one error document
+with the code `cli.usage`, so a script can tell a mistyped flag from a partial
+write.
 
-For slash commands and the higher-level CLI overview, see the
-[CLI overview](/docs/reference/cli) and [Slash commands](/docs/reference/commands)
-reference pages.
+For one table of every flag, see the [CLI overview](/docs/reference/cli). For
+slash commands, see [Slash commands](/docs/reference/commands).

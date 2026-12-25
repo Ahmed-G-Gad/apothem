@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """PASS fixture: every except clause is typed and either handles or re-raises."""
 
 from __future__ import annotations

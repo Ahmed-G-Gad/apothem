@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Every converted cohort declares what happens to each source field.
 
 A harness whose registry cell for a cohort is ``converted`` rewrites the source
@@ -94,11 +92,21 @@ def test_every_source_key_is_declared(harness: str, cohort: str, caps: Path) -> 
         assert _VALUE.match(str(value)), f"{harness}.{cohort}.{key}: {value!r}"
 
 
+#: The render mode of a cohort a harness gets through the plugin its install
+#: registers (the manifest ``plugin`` list) rather than an install entry. The
+#: Claude Code plugin ships each command as a skill (see
+#: :func:`apothem.lib.plugin_tree._emit_command_skills`).
+_PLUGIN_MODES = {("claude_code", "commands"): "plugin_command_skills"}
+
+
 def _mode(harness: str, cohort: str) -> str:
-    for entry in load_manifest()[harness].install:
+    rules = load_manifest()[harness]
+    for entry in rules.install:
         if entry.source == _COHORT_SOURCES[cohort]:
             return entry.mode
-    raise AssertionError(f"{harness} has no {cohort} install entry")
+    if _COHORT_SOURCES[cohort] in rules.plugin:
+        return _PLUGIN_MODES[(harness, cohort)]
+    raise AssertionError(f"{harness} has no {cohort} install entry or plugin source")
 
 
 def _render(harness: str, mode: str, path: Path) -> tuple[set[str], str, set[str]]:
@@ -129,6 +137,13 @@ def _render(harness: str, mode: str, path: Path) -> tuple[set[str], str, set[str
         )
         text = files.pop("SKILL.md").decode("utf-8")
         sidecars = set(files)
+    elif mode == "plugin_command_skills":
+        # The plugin tree's files: the install's, without the per-install note.
+        plugin_files = conv.claude_code_command_skill_files(
+            path.read_text(encoding="utf-8")
+        )
+        text = plugin_files.pop("SKILL.md")
+        sidecars = set(plugin_files)
     else:
         text = renderers[mode](path)
     if text.startswith("---\n"):

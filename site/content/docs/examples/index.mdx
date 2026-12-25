@@ -2,23 +2,17 @@
 title: "Examples"
 description: "Apothem examples — worked, end-to-end walkthroughs for authoring adapters, rules, hooks, and plan suites."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Worked, end-to-end walkthroughs. Each walkthrough takes a single task from a blank
-start to a finished artifact, showing the commands, the files, and the
-reasoning at each step.
+Each page takes one task from an empty file to a finished result.
 
-The runnable example projects that ship with the repository live in the
-repo-root [`examples/`](https://github.com/ahmed-g-gad/apothem/tree/main/examples)
-directory. Each project is self-contained and has its own README. The pages
-below are walkthroughs written separately from those projects; they do not
-narrate them.
-
-## Pages
-
-| Page | Description |
+| Example | You end up with |
 |------|-------------|
-| [Authoring a harness adapter](/docs/examples/authoring-a-harness-adapter) | Step-by-step guide to building a new harness adapter from scratch. |
-| [Minimal hook](/docs/examples/minimal-hook) | The smallest possible Apothem hook — a PreToolUse check that fires on every file write. |
-| [Custom rule](/docs/examples/custom-rule) | Authoring a project-specific always-on rule that enforces a naming convention. |
-| [Plan walkthrough](/docs/examples/plan-walkthrough) | An end-to-end walkthrough of the `/plan` pipeline for a real task. |
+| [Custom rule](/docs/examples/custom-rule) | A rule of your own that Claude Code loads in every session |
+| [Minimal hook](/docs/examples/minimal-hook) | A script that runs before every file write |
+| [Plan walkthrough](/docs/examples/plan-walkthrough) | A small task planned, built and checked with the `/plan` commands |
+| [Authoring a harness adapter](/docs/examples/authoring-a-harness-adapter) | Apothem support for one more tool |
+
+The repository's
+[`examples/`](https://github.com/ahmed-g-gad/apothem/tree/main/examples) folder has
+small files to copy, one set per kind: a skill, a command, a hook, an output
+style, an MCP server and more.

@@ -2,9 +2,8 @@
 title: "ADR 0001: Plans stay in the project and are never committed"
 description: "Planning notes live in the project's own .apothem/plans/ folder, are gitignored, and become permanent only by promotion to an ADR."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0008](/docs/adr/0008-committable-workspace-state)
 - **Date:** 2026-07-07 (in force in the first release in this repository's history)
 
 ## Context
@@ -38,9 +37,7 @@ them with `apothem migrate-workspace`.
 - Nothing in a plan reaches git history, so a plan can be rough and short-lived.
 - A decision a team needs to keep must be written up as an ADR; a plan alone
   is not a record.
-- Plan files are exempt from the SPDX header (see
-  [ADR 0002](/docs/adr/0002-one-line-spdx-header)); their frontmatter records
-  where they came from.
+- Plan files carry frontmatter that records where they came from.
 
 ## Where it is enforced
 

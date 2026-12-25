@@ -1,62 +1,53 @@
 ---
 title: "/code-audit"
-description: "/code-audit — Audit de code forensique inter-fichiers à l'échelle du corpus du dépôt."
+description: "Audite une base de code à travers les fichiers, ou fichier par fichier avec --lens craft."
 machineTranslated: true
-sourceHash: "e3eda01338fca79b"
+sourceHash: "6d17ae91013f88b9"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Auditeur
-- **Position dans le pipeline :** forteresse
+Trouve les problèmes qu'un fichier isolé ne montre pas : couplage fort, couches
+non respectées, code mort ou dupliqué, lacunes dans les types et les tests, et
+erreurs de logique qui passent toutes les vérifications. Avec `--lens craft`, elle
+examine plutôt les fichiers un par un, pour la lisibilité, le nommage, la gestion
+des erreurs, la complexité et les commentaires. Pour des modifications non
+validées par un commit, utilisez la revue des changements de votre outil.
 
-Audit de code forensique inter-fichiers à l'échelle du corpus du dépôt.
+## Utilisation
 
-## Invocation canonique
-
-```bash
-/code-audit
+```text
+/code-audit path/to/repo/ [--lens forensic|craft|all] [--focus AREA_OR_PATH] [--dry-run]
 ```
 
-Avec arguments :
+| Argument | Effet |
+| --- | --- |
+| `path/to/repo/` | Obligatoire. Le dépôt. |
+| `--lens` | `forensic` (par défaut) regarde à travers les fichiers, `craft` lit fichier par fichier, `all` fait les deux. |
+| `--focus` | Pour `forensic` : `type-hints`, `coverage`, `dead-code`, `duplicates`, `architecture`, `logic` ou `all` (par défaut). Pour `craft` : un fichier ou un dossier. |
+| `--dry-run` | Indique ce qui serait vérifié, sans rien écrire. |
 
-```bash
-/code-audit [path/to/repo/] [--focus AREA] [--dry-run]
-```
+## Ce qu'il faut
 
-## Entrées
+L'angle d'analyse `forensic` demande :
 
-Dépôt hôte avec une disposition des sources approuvée, une base de référence de couverture des tests et, au niveau SHARED+, un portail CI au vert
+- **Une CI qui passe**, au [niveau d'exigence](/docs/concepts/seriousness-tiers)
+  `SHARED` et au-dessus. Corrigez d'abord une CI en échec ; au niveau
+  `PUBLIC_LAUNCH`, on ne peut pas passer outre.
+- **Une mesure de référence de la couverture des tests.** La commande vous demande
+  comment continuer quand il n'y en a pas.
 
-## Sorties
+## Limites réglables
 
-Constats au niveau du corpus dans `_inputs/code-audit-findings.md`
+| Paramètre | Par défaut | Signale |
+| --- | --- | --- |
+| `audit.coupling_hops` | 3 | Les longues chaînes entre modules |
+| `audit.duplicate_min_lines` | 6 | Les blocs répétés |
+| `audit.module_max_lines` | 500 | Les gros fichiers |
+| `audit.class_max_lines` | 200 | Les grosses classes |
+| `audit.feature_envy_calls` | 3 | Le code qui utilise davantage une autre classe que la sienne |
 
-## En aval
+## Ce qui est écrit
 
-L'étape d'audit de code forensique de la Séquence de revue d'audit
-
-## Phases du flux de travail
-
-La commande exécute six phases d'analyse forensique : ingestion des entrées, parcours des dépendances inter-fichiers, audit des annotations de types et de la couverture, détection du code mort et des doublons, audit de l'intégrité architecturale, et émission des constats avec le portail de validation.
-
-## Modes de défaillance
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Portail de qualité FAIL | La sortie ne respecte pas les normes | Corrigez la sortie et relancez |
-| Fichier d'entrée manquant | Aucune exécution du portail CI ni base de référence de couverture des tests au niveau SHARED+ | Exécutez d'abord le pipeline CI de l'hôte, puis relancez |
-
-## Exemples
-
-```bash
-# Dry-run to preview what would happen
-/code-audit --dry-run
-
-# Execute against a repository root
-/code-audit path/to/repo/
-```
-
-## Références croisées
-
-- [Vue d'ensemble du pipeline](/docs/pipeline)
-- [Modèle de Suite de Plan Maître](/docs/reference/commands)
+`_inputs/code-audit-findings.md`. Les constats qu'un audit antérieur avait déjà
+signalés sont marqués, et la commande demande avant de déclarer mort du code
+exporté. Voir les
+[règles communes aux audits](/docs/pipeline#rules-the-audits-share).

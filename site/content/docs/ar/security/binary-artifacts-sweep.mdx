@@ -1,57 +1,39 @@
 ---
-title: "مسح الثنائيات المُولَّدة"
-description: "مسح الثنائيات المُولَّدة في Apothem — صفر ثنائيات مُجمَّعة / مُحزَّمة مُتتبَّعة في المصدر. دليل فحص Binary-Artifacts في OpenSSF Scorecard."
+title: "مسح الملفات الثنائية"
+description: "لا يتتبّع Apothem أي ملفات ثنائية مترجَمة أو محزومة في المصدر. كيف تفحص ذلك، وأي ملفات الصور مسموح بها."
 machineTranslated: true
-sourceHash: "c3d3f348646dcbd2"
+sourceHash: "c464467f0ee6bbc3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يتحقّق فحص **<bdi>Binary-Artifacts</bdi>** في <bdi>OpenSSF Scorecard</bdi> من أن شجرة المصدر لا تحمل أي ثنائيات مُجمَّعة / مُحزَّمة / مُبهَمة. الثنائيات في المصدر غير قابلة للتدقيق وتوفّر موطئ قدم لهجمات سلسلة التوريد: إذ يُضمِّن الثنائي شيفرةً لا تُظهِرها شجرة المصدر، فلا يستطيع المراجعون فحصها قبل الدمج.
+لا يتتبّع مستودع Apothem **أي ملفات ثنائية مترجَمة أو محزومة أو معتمة**، فيمكن قراءة كل ما يعمل قبل دمجه. ويبحث فحص **Binary-Artifacts** في <bdi>OpenSSF Scorecard</bdi> عن الأمر نفسه.
 
-## موقف <bdi>Apothem</bdi> من الثنائيات المُولَّدة
+## افحصه
 
-<bdi>Apothem</bdi> هو **شجرة مصدر <bdi>Python</bdi> صرفة** بصفر ثنائيات مُجمَّعة أو مُحزَّمة أو مُبهَمة مُتتبَّعة في التحكّم بالإصدارات. والمستودع قابل للتدقيق من طرف إلى طرف انطلاقًا من المصدر.
-
-## منهجية المسح
-
-يُعدّد المسح أنواع الملفات التي يعتبرها <bdi>Scorecard</bdi> ثنائية، ثم يتحقّق من غياب كلٍّ منها عن التحكّم بالإصدارات:
-
-| عائلة الامتداد | الوصف | حالة <bdi>Apothem</bdi> |
-|---|---|---|
-| <bdi>`.exe`</bdi>، <bdi>`.dll`</bdi>، <bdi>`.so`</bdi>، <bdi>`.dylib`</bdi> | ثنائيات أصيلة مُجمَّعة | ✅ صفر مُتتبَّع |
-| <bdi>`.bin`</bdi>، <bdi>`.o`</bdi>، <bdi>`.a`</bdi>، <bdi>`.lib`</bdi> | ملفات كائنية / مكتبات ساكنة | ✅ صفر مُتتبَّع |
-| <bdi>`.jar`</bdi>، <bdi>`.war`</bdi>، <bdi>`.ear`</bdi> | حِزم <bdi>Java</bdi> | ✅ صفر مُتتبَّع |
-| <bdi>`.whl`</bdi>، <bdi>`.egg`</bdi> | توزيعات <bdi>Python</bdi> | ✅ صفر مُتتبَّع (تُبنى داخل <bdi>`dist/`</bdi>؛ مُستثناة عبر <bdi>gitignore</bdi>) |
-| <bdi>`.tar.gz`</bdi>، <bdi>`.zip`</bdi> (توزيعة مبنية) | أرشيفات مضغوطة تحمل أدلة مبنية | ✅ صفر مُتتبَّع |
-| <bdi>`.class`</bdi>، <bdi>`.pyc`</bdi>، <bdi>`.pyo`</bdi> | شيفرة بايت مُجمَّعة | ✅ صفر مُتتبَّع (<bdi>`__pycache__/`</bdi> مُستثنى عبر <bdi>gitignore</bdi>) |
-| <bdi>`.crt`</bdi>، <bdi>`.pem`</bdi>، <bdi>`.key`</bdi>، <bdi>`.p12`</bdi>، <bdi>`.pfx`</bdi> | مادة تعمية | ✅ صفر مُتتبَّع (مرفوض في <bdi>`.gitignore`</bdi>) |
-
-## أصناف الثنائيات المسموح بها
-
-يُسمح في المصدر بصنفين ضيّقين من الثنائيات:
-
-1. **أصول العلامة** — <bdi>`assets/*.png`</bdi>، <bdi>`assets/*.ico`</bdi>، <bdi>`assets/favicon.*`</bdi>. هذه **قابلة لإعادة التوليد بشكل حتمي** من النسخ الأصلية بصيغة <bdi>SVG</bdi> في <bdi>`assets/src/`</bdi> عبر <bdi>`scripts/dev/rebuild-assets-resvg.py`</bdi>. يعامل <bdi>Scorecard</bdi> هذه الملفات بوصفها مشروعة وفق إعفائه <bdi>`image/png`</bdi>.
-2. **ملفات الخطوط** — <bdi>`assets/fonts/*.ttf`</bdi>، <bdi>`assets/fonts/*.woff2`</bdi>. ملفات خطوط مُضمَّنة برخص موثَّقة؛ وفق إعفاء <bdi>`font/*`</bdi> في <bdi>Scorecard</bdi>.
-
-كلا الصنفين موثَّق في [<bdi>`site/content/docs/brand/index.mdx`</bdi>](/docs/brand)، ومنشأهما مُسجَّل في وصفة إعادة بناء الأصول.
-
-## أمر التحقّق
+من جذر المستودع:
 
 ```shell
-# من جذر مستودع apothem:
-git ls-files | grep -E '\.(exe|dll|so|dylib|bin|o|a|lib|jar|war|ear|whl|egg|class|pyc|pyo|crt|pem|key|p12|pfx)$'
+git ls-files | grep -E '\.(exe|dll|so|dylib|bin|o|a|lib|jar|war|ear|whl|egg|class|pyc|pyo|crt|pem|key|p12|pfx|zip)$|\.tar\.gz$'
 ```
 
-ينبغي أن يُعيد هذا الاستدعاء **صفر أسطر**. النتيجة غير الفارغة تدلّ على أن ثنائيًّا مُولَّدًا قد تُتبِّع في المصدر — وهو اكتشاف بخطورة عالية يحجب الإصدار التالي.
+يجب ألا يطبع **شيئًا**. أي سطر هو ملاحظة تدقيق عالية الخطورة تمنع الإصدار التالي. تشغّل [دورة الإصدار](/docs/runbooks/release-cycle) هذا الأمر قبل وضع الوسم، ويكرّر سير عمل Scorecard نسخته من الفحص عند كل دفع إلى `main` وكل أسبوع.
 
-## إيقاع التدقيق
+## ما يغطّيه الأمر
 
-يُعدّ المسح جزءًا من:
+| الملفات | النوع |
+|---|---|
+| `.exe`، `.dll`، `.so`، `.dylib` | ملفات ثنائية أصلية مترجَمة |
+| `.bin`، `.o`، `.a`، `.lib` | ملفات كائنية ومكتبات ساكنة |
+| `.jar`، `.war`، `.ear` | حزم Java |
+| `.whl`، `.egg` | توزيعات Python (تُبنى في `dist/`، ويتجاهله git) |
+| `.zip`، `.tar.gz` | أرشيفات |
+| `.class`، `.pyc`، `.pyo` | شيفرة بايت مترجَمة (يتجاهل git المجلد `__pycache__/`) |
+| `.crt`، `.pem`، `.key`، `.p12`، `.pfx` | مفاتيح وشهادات (يتجاهل git كلها عدا `.crt`) |
 
-- **نقطة تفتيش لكل إصدار** — يتحقّق دليل هندسة الإصدار من المسح قبل وسم الإصدار.
-- **تشغيل <bdi>Scorecard</bdi> الأسبوعي** — يعيد سير عمل <bdi>OpenSSF Scorecard</bdi> تأكيد نجاح الفحص.
+## المسموح: الصور
 
-## مراجع
+الملفات الثنائية الوحيدة المسموحة هي الصور: عناصر الهوية البصرية في `assets/`، وصور الموقع في `site/public/`، وشعارا الإضافة وامتداد VS Code. وتُعاد بناء عناصر الهوية من ملفات SVG الأصلية في `assets/src/` بالسكربت `scripts/dev/rebuild-assets-resvg.py`؛ انظر [الهوية البصرية](/docs/brand).
 
-- [<bdi>OpenSSF Scorecard</bdi> — فحص <bdi>Binary-Artifacts</bdi>](https://github.com/ossf/scorecard/blob/main/docs/checks.md#binary-artifacts)
-- [<bdi>`.gitignore`</bdi> الخاص بـ<bdi>Apothem</bdi>](https://github.com/ahmed-g-gad/apothem/blob/main/.gitignore) — قائمة الرفض التي تمنع إدخال الثنائيات بالخطأ
+## المراجع
+
+- [<bdi>OpenSSF Scorecard</bdi>: فحص <bdi>Binary-Artifacts</bdi>](https://github.com/ossf/scorecard/blob/main/docs/checks.md#binary-artifacts)
+- [ملف `.gitignore` في Apothem](https://github.com/ahmed-g-gad/apothem/blob/main/.gitignore)

@@ -1,40 +1,25 @@
 ---
 title: "CLAUDE.md"
-description: "Die stets geladene Projektkonfiguration, die jeder Interaktion ihren Basiskontext gibt: Prosa-Abschnitte zum Kanon der AI-Oberfläche, zum Betriebsablauf, zum Zweck und zu den Disziplinen; die querschnittlichen Mandate sind in der Regelkohorte operationalisiert."
+description: "Was die CLAUDE.md des Repositorys enthält, wo jedes nummerierte Mandat definiert ist und was die Präfixe CM, TM, CP und M bedeuten."
 machineTranslated: true
-sourceHash: "46b0a717cf6b3ba5"
+sourceHash: "c83e3a170ff6f247"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`CLAUDE.md` ist die stets geladene Projektkonfiguration. Das Host-Harness lädt sie bei jeder Interaktion, daher ist ihr Inhalt der *Basiskontext*, den jedes andere Artefakt erweitert. Sie bleibt kohärent mit `AGENTS.md` (der kanonischen Oberfläche für Agent-Anweisungen) und `.github/copilot-instructions.md`, die dieselben Disziplinen spiegeln.
+Claude Code lädt die `CLAUDE.md` im Wurzelverzeichnis in jeder Sitzung in diesem
+Repository. Sie sagt, was das Projekt ist und wie darin gearbeitet wird. Sie spiegelt
+`AGENTS.md`, das bei jedem Konflikt gewinnt (siehe
+[Anweisungsdateien](/docs/reference/ai-conventions)). Sie wiederholt die nummerierten
+Mandate nicht; die Regeln und Befehle unten definieren sie.
 
-## Was sie enthält
+| Kennung | Bedeutet | Definiert in |
+|---|---|---|
+| `CM-1` bis `CM-10` | Konfigurationsmandat | `src/apothem/rules/operational-mandates.md` |
+| `CM-11` und höher | Konfigurationsmandat | In der Regel oder dem Befehl, der es nennt, etwa `rules/context-management.md` für `CM-24` |
+| `M1` bis `M15` | Die Messlatten des Pre-Emission-Gates | `src/apothem/rules/pre-emission-gate.md` und `pre-emission-gate-bars.md` |
+| `TM-N` | Vorlagenmandat einer Plan-Suite | `src/apothem/skills/plan-suite/master-template.md` §4 |
+| `CP-N` | Kernprinzip einer Plan-Suite | Dieselbe Vorlage, §6 |
 
-Die Projekt-`CLAUDE.md` ist in Prosaabschnitten verfasst: der AI-Oberflächen-Kanon, der Betriebskreislauf plan → harden → ship, Zweck und Quellstruktur des Projekts, die Disziplinen für Pläne, Release und Datei-Header, der Umgang mit Mehrdeutigkeit sowie die Konventionen für Codierung und Harness-Adapter. Sie legt fest, *was das Projekt ist* und *wie man darin arbeitet*; die Governance-Mandate wiederholt sie nicht, denn diese liegen in der Regel-Kohorte und werden der Laufzeit als Regeldateien bereitgestellt.
-
-| Governance-Oberfläche | Wo sie liegt |
-|---|---|
-| Querschnittsmandate (CM-N) | `src/apothem/rules/operational-mandates.md` und die mandatsspezifischen Regeldateien |
-| Die fünfzehn Produktionsmandate (M-N) | die mandatsspezifischen Regeldateien (`definitiveness.md`, `pre-emission-gate.md`, `production-ready-prs.md`, …) |
-| Kognitive Identität & Architekturhaltung | `src/apothem/rules/cognitive-identity.md` |
-| Ernsthaftigkeitsskalierte Governance | der eigene Abschnitt *Seriousness Scaling* jeder Regel |
-| Die `/plan`-Pipeline | die `/plan-*`-Befehle und `src/apothem/skills/plan-suite/` |
-| Artefaktverzeichnisse | das Quellenlayout — `rules/`, `commands/`, `skills/`, `agents/`, `hooks/` |
-
-## Konventionen für Mandatsbezeichner
-
-Drei Präfixe tragen unterschiedliche Bedeutungen:
-
-- **CM-N** — Konfigurationsmandat, definiert in der Regel-Kohorte
-  (`src/apothem/rules/operational-mandates.md` und den mandatsspezifischen Regeldateien).
-- **TM-N** — Vorlagenmandat, definiert in
-  `src/apothem/skills/plan-suite/master-template.md` §4.
-- **CP-N** — Kernprinzip, definiert in derselben Vorlage §6.
-
-Die Plan-Suite-Vorlage ist die kanonische TM/CP-Registry; die Stufen der `/plan`-Pipeline lösen Querverweise über diese Datei auf.
-
-## Siehe auch
-
-- [Regeln](/docs/reference/rules) — die Regeldateien, die die querschnittlichen Mandate operationalisieren.
-- [Befehle](/docs/reference/commands) — die Stufen der `/plan`-Pipeline.
-- [Hooks](/docs/reference/hooks) — die Hook-Schicht, die die Mandate zu kohärentem Produkt, Konventionen und Kontextverwaltung durchsetzt.
+Wie sich ein Mandat mit der [Ernsthaftigkeitsstufe](/docs/concepts/seriousness-tiers)
+ändert, steht im Abschnitt *Seriousness Scaling* der Regeln, die einen haben. Zum
+erforderlichen Frontmatter der Datei siehe
+[Artefakt-Schema](/docs/reference/artifact-schema#claudemd).

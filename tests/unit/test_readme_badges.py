@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The README badge strip reports the project's real state.
 
 Two badges were wrong for the same structural reasons. The release badge read

@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """``doctor`` judges installed harnesses only, verifies them, and probes hooks.
 
-doctor used to exit 1 unless all 17 harnesses were installed, and it only
+doctor used to exit 1 unless all 20 harnesses were installed, and it only
 checked presence. A user with one healthy harness
 always got a failure, so doctor could not gate a setup step, while a broken
 hook runtime passed unnoticed. Now an uninstalled harness is informational;
@@ -151,7 +149,7 @@ def test_doctor_checks_the_hooks_of_the_project_it_is_given(
         project.mkdir()
         result = runner.invoke(
             main,
-            ["install", "--harness", "cursor", "--project", str(project), "--yes"],
+            ["install", "--harness", "grok-build", "--project", str(project), "--yes"],
         )
         assert result.exit_code == 0, result.output
     shutil.rmtree(second)
@@ -159,8 +157,8 @@ def test_doctor_checks_the_hooks_of_the_project_it_is_given(
     result = runner.invoke(main, ["doctor", "--json", "--project", str(first)])
     payload = json.loads(result.stdout)
     assert result.exit_code == 0, payload
-    assert _row(payload, "cursor")["hooks"] == {"probed": 1, "failed": []}
-    dispatcher = first / ".apothem" / "support" / "cursor" / "hooks" / "dispatch.py"
+    assert _row(payload, "grok-build")["hooks"] == {"probed": 1, "failed": []}
+    dispatcher = first / ".apothem" / "support" / "grok-build" / "hooks" / "dispatch.py"
     assert dispatcher.is_file()
     # A changed project dispatcher is never started; a removed one cannot start.
     dispatcher.unlink()
@@ -169,10 +167,10 @@ def test_doctor_checks_the_hooks_of_the_project_it_is_given(
 
     payload = json.loads(result.stdout)
     assert result.exit_code == 1, payload
-    cursor = _row(payload, "cursor")
-    assert cursor["status"] == "hook_failed"
-    assert cursor["hooks"]["probed"] >= 1
-    command = os.path.normcase(cursor["hooks"]["failed"][0]["command"])
+    grok_build = _row(payload, "grok-build")
+    assert grok_build["status"] == "hook_failed"
+    assert grok_build["hooks"]["probed"] >= 1
+    command = os.path.normcase(grok_build["hooks"]["failed"][0]["command"])
     [failure] = [c for c in payload["checks"] if c["code"] == "hook.start_failed"]
     assert "to put the hook scripts back" in failure["fix"]
     assert os.path.normcase(str(first / ".apothem")) in command
@@ -318,18 +316,18 @@ def test_the_project_in_a_fix_is_quoted_or_given_in_words(
     monkeypatch.setattr(
         _cmd_doctor, "shell_quoted", partial(shell_quoted, windows=windows)
     )
-    fix = _cmd_doctor._update_fix("cursor", project)
+    fix = _cmd_doctor._update_fix("grok-build", project)
     assert "'update" not in fix
     if quotes is None:
-        assert _cmd_doctor._update_command("cursor", project) is None
+        assert _cmd_doctor._update_command("grok-build", project) is None
         assert fix == (
-            "Run update --harness cursor with the same command prefix you "
+            "Run update --harness grok-build with the same command prefix you "
             "installed with and this folder as --project, then run doctor again: "
             f"{project}"
         )
         return
-    expected = "update --harness cursor --project " + quotes.format(project)
-    assert _cmd_doctor._update_command("cursor", project) == expected
+    expected = "update --harness grok-build --project " + quotes.format(project)
+    assert _cmd_doctor._update_command("grok-build", project) == expected
     assert fix == (
         "Run this command with the same command prefix you installed with, "
         f"then run doctor again: {expected}"
@@ -349,7 +347,7 @@ def test_an_unreadable_ledger_fix_ends_with_the_update_command(
     project = tmp_path / "proj"
     project.mkdir()
     result = runner.invoke(
-        main, ["install", "--harness", "cursor", "--project", str(project), "--yes"]
+        main, ["install", "--harness", "grok-build", "--project", str(project), "--yes"]
     )
     assert result.exit_code == 0, result.output
 
@@ -361,13 +359,13 @@ def test_an_unreadable_ledger_fix_ends_with_the_update_command(
 
     payload = json.loads(result.stdout)
     failed = [c for c in payload["checks"] if c["code"] == "ledger.unreadable"]
-    assert [c["harness"] for c in failed] == ["cursor"]
+    assert [c["harness"] for c in failed] == ["grok-build"]
     quoted = shell_quoted(str(project))
     assert quoted is not None
     assert failed[0]["fix"] == (
         "Move the damaged ledger file aside, then run this command with the "
         "same command prefix you installed with, to record a fresh install: "
-        f"update --harness cursor --project {quoted}"
+        f"update --harness grok-build --project {quoted}"
     )
 
 
@@ -380,7 +378,7 @@ def test_a_ledger_the_system_will_not_open_is_named_as_the_ledger(
     project = tmp_path / "proj"
     project.mkdir()
     result = runner.invoke(
-        main, ["install", "--harness", "cursor", "--project", str(project), "--yes"]
+        main, ["install", "--harness", "grok-build", "--project", str(project), "--yes"]
     )
     assert result.exit_code == 0, result.output
 
@@ -392,7 +390,7 @@ def test_a_ledger_the_system_will_not_open_is_named_as_the_ledger(
 
     payload = json.loads(result.stdout)
     failed = [c for c in payload["checks"] if c["code"] == "ledger.unreadable"]
-    assert [c["harness"] for c in failed] == ["cursor"]
+    assert [c["harness"] for c in failed] == ["grok-build"]
     assert "Permission denied" in failed[0]["message"]
     assert failed[0]["fix"].startswith("Make ")
 
@@ -406,7 +404,7 @@ def test_an_error_while_checking_hook_files_is_not_blamed_on_the_ledger(
     project = tmp_path / "proj"
     project.mkdir()
     result = runner.invoke(
-        main, ["install", "--harness", "cursor", "--project", str(project), "--yes"]
+        main, ["install", "--harness", "grok-build", "--project", str(project), "--yes"]
     )
     assert result.exit_code == 0, result.output
 
@@ -417,17 +415,17 @@ def test_an_error_while_checking_hook_files_is_not_blamed_on_the_ledger(
     result = runner.invoke(main, ["doctor", "--json", "--project", str(project)])
 
     payload = json.loads(result.stdout)
-    codes = [c["code"] for c in payload["checks"] if c.get("harness") == "cursor"]
+    codes = [c["code"] for c in payload["checks"] if c.get("harness") == "grok-build"]
     assert "ledger.unreadable" not in codes
     [note] = [
         c
         for c in payload["checks"]
-        if c["code"] == "hook.unchecked" and c.get("harness") == "cursor"
+        if c["code"] == "hook.unchecked" and c.get("harness") == "grok-build"
     ]
     assert "could not finish checking the hook commands" in note["message"]
     assert note["fix"] == "Make hooks.json readable, then run doctor again."
     assert "ledger" not in note["fix"]
-    assert _row(payload, "cursor")["hooks"] is None
+    assert _row(payload, "grok-build")["hooks"] is None
 
 
 def test_an_error_without_a_file_names_no_file_in_its_fix(
@@ -439,7 +437,7 @@ def test_an_error_without_a_file_names_no_file_in_its_fix(
     project = tmp_path / "proj"
     project.mkdir()
     result = runner.invoke(
-        main, ["install", "--harness", "cursor", "--project", str(project), "--yes"]
+        main, ["install", "--harness", "grok-build", "--project", str(project), "--yes"]
     )
     assert result.exit_code == 0, result.output
 
@@ -453,7 +451,7 @@ def test_an_error_without_a_file_names_no_file_in_its_fix(
     [note] = [
         c
         for c in payload["checks"]
-        if c["code"] == "hook.unchecked" and c.get("harness") == "cursor"
+        if c["code"] == "hook.unchecked" and c.get("harness") == "grok-build"
     ]
     assert note["fix"] == "Fix the error named here, then run doctor again."
 
@@ -467,10 +465,10 @@ def test_a_ledger_file_that_will_not_open_is_named_as_the_ledger(
     project = tmp_path / "proj"
     project.mkdir()
     result = runner.invoke(
-        main, ["install", "--harness", "cursor", "--project", str(project), "--yes"]
+        main, ["install", "--harness", "grok-build", "--project", str(project), "--yes"]
     )
     assert result.exit_code == 0, result.output
-    ledger = ledger_path("cursor")
+    ledger = ledger_path("grok_build")
     original_read = Path.read_text
 
     def denied_read(
@@ -485,7 +483,7 @@ def test_a_ledger_file_that_will_not_open_is_named_as_the_ledger(
 
     payload = json.loads(result.stdout)
     failed = [c for c in payload["checks"] if c["code"] == "ledger.unreadable"]
-    assert [c["harness"] for c in failed] == ["cursor"]
+    assert [c["harness"] for c in failed] == ["grok-build"]
     assert result.exit_code == 1
 
 
@@ -495,10 +493,10 @@ def test_doctor_names_the_project_in_a_project_harness_fix(
     project = tmp_path / "proj"
     project.mkdir()
     result = runner.invoke(
-        main, ["install", "--harness", "cursor", "--project", str(project), "--yes"]
+        main, ["install", "--harness", "grok-build", "--project", str(project), "--yes"]
     )
     assert result.exit_code == 0, result.output
-    ledger = install_ledger.ledger_path("cursor")
+    ledger = install_ledger.ledger_path("grok_build")
     text = ledger.read_text(encoding="utf-8")
     ledger.write_text(
         text.replace(json.dumps(str(project))[1:-1], "elsewhere"), encoding="utf-8"
@@ -508,17 +506,17 @@ def test_doctor_names_the_project_in_a_project_harness_fix(
 
     payload = json.loads(result.stdout)
     unchecked = [c for c in payload["checks"] if c["code"] == "hook.unchecked"]
-    assert [c["harness"] for c in unchecked] == ["cursor"]
+    assert [c["harness"] for c in unchecked] == ["grok-build"]
     quoted = f'"{project}"' if os.name == "nt" else f"'{project}'"
-    command = f"update --harness cursor --project {quoted}"
+    command = f"update --harness grok-build --project {quoted}"
     assert unchecked[0]["fix"].endswith(f"to record the install: {command}")
 
 
 @pytest.mark.parametrize(
     "command",
     [
-        '& "py" "x/hooks/dispatch.py" --contract cursor sessionStart',
-        'py "x/hooks/dispatch.py" --contract cursor sessionStart',
+        '& "py" "x/hooks/dispatch.py" --contract grok-build sessionStart',
+        'py "x/hooks/dispatch.py" --contract grok-build sessionStart',
     ],
 )
 def test_a_shell_form_hook_drops_the_powershell_call_operator(
@@ -527,7 +525,13 @@ def test_a_shell_form_hook_drops_the_powershell_call_operator(
     # The operator is PowerShell's, so it is dropped where Windows runs the line.
     monkeypatch.setattr(_doctor_hooks, "_on_windows", lambda: True)
     argv = _doctor_hooks._handler_argv({"command": command}, ("command",))
-    assert argv == ["py", "x/hooks/dispatch.py", "--contract", "cursor", "sessionStart"]
+    assert argv == [
+        "py",
+        "x/hooks/dispatch.py",
+        "--contract",
+        "grok-build",
+        "sessionStart",
+    ]
 
 
 def _as_windows(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -548,10 +552,10 @@ def _marker_script(tmp_path: Path) -> tuple[Path, Path]:
 
 
 _HOOK_FILES = {
-    "cursor": Path(".cursor", "hooks.json"),
+    "grok-build": Path(".cursor", "hooks.json"),
     "github-copilot": Path(".github", "hooks", "apothem.json"),
 }
-_CONTRACTS = {"cursor": "cursor", "github-copilot": "copilot"}
+_CONTRACTS = {"grok-build": "grok-build", "github-copilot": "copilot"}
 
 
 def _dispatcher(project: Path, harness: str) -> Path:
@@ -585,15 +589,15 @@ def _unchecked(payload: dict, harness: str) -> list[str]:
     ]
 
 
-def test_doctor_starts_a_cursor_hook_written_for_powershell(
+def test_doctor_starts_a_grok_build_hook_written_for_powershell(
     runner: CliRunner, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Cursor runs hook lines through PowerShell on Windows, so an install there
+    # Grok Build runs hook lines through PowerShell on Windows, so an install there
     # writes `& "<python>" "<dispatch.py>" ...`: doctor must start the
     # interpreter, not a program named "&".
     _as_windows(monkeypatch)
     project = _project(tmp_path)
-    _install(runner, "cursor", "--project", str(project))
+    _install(runner, "grok-build", "--project", str(project))
     hook_file = project / ".cursor" / "hooks.json"
     [entry] = json.loads(hook_file.read_text(encoding="utf-8"))["hooks"]["sessionStart"]
     assert entry["command"].startswith('& "')
@@ -601,8 +605,8 @@ def test_doctor_starts_a_cursor_hook_written_for_powershell(
     code, payload = _doctor(runner, "--project", str(project))
 
     assert code == 0, payload
-    assert _row(payload, "cursor")["hooks"] == {"probed": 1, "failed": []}
-    assert _unchecked(payload, "cursor") == []
+    assert _row(payload, "grok-build")["hooks"] == {"probed": 1, "failed": []}
+    assert _unchecked(payload, "grok-build") == []
 
 
 def test_doctor_starts_github_copilot_hooks(
@@ -623,8 +627,8 @@ def test_doctor_starts_github_copilot_hooks(
 @pytest.mark.parametrize(
     ("harness", "operator_hook"),
     [
-        pytest.param("cursor", False, id="cursor"),
-        pytest.param("cursor", True, id="cursor-with-an-operator-hook"),
+        pytest.param("grok-build", False, id="grok-build"),
+        pytest.param("grok-build", True, id="grok-build-with-an-operator-hook"),
         pytest.param("github-copilot", False, id="github-copilot"),
         pytest.param("kiro", False, id="kiro"),
         pytest.param("codebuddy", False, id="codebuddy"),
@@ -725,7 +729,7 @@ def test_doctor_prints_why_it_did_not_start_a_hook(
 
 
 @pytest.mark.parametrize("shape", ["line", "args", "nested", "commandWindows"])
-@pytest.mark.parametrize("harness", ["cursor", "github-copilot"])
+@pytest.mark.parametrize("harness", ["grok-build", "github-copilot"])
 def test_doctor_does_not_start_a_hook_line_the_install_did_not_write(
     runner: CliRunner,
     home: Path,
@@ -775,7 +779,7 @@ def test_doctor_does_not_start_a_hook_line_the_install_did_not_write(
         assert "foreign_hook.py, which this install did not write" in message
 
 
-@pytest.mark.parametrize("harness", ["cursor", "github-copilot"])
+@pytest.mark.parametrize("harness", ["grok-build", "github-copilot"])
 def test_doctor_starts_only_apothem_lines_of_a_hook_file_as_installed(
     runner: CliRunner, home: Path, tmp_path: Path, harness: str
 ) -> None:
@@ -796,7 +800,7 @@ def test_doctor_starts_only_apothem_lines_of_a_hook_file_as_installed(
     assert _unchecked(payload, harness) == []
 
 
-@pytest.mark.parametrize("harness", ["cursor", "github-copilot"])
+@pytest.mark.parametrize("harness", ["grok-build", "github-copilot"])
 def test_doctor_does_not_run_a_hook_script_changed_after_the_install(
     runner: CliRunner, home: Path, tmp_path: Path, harness: str
 ) -> None:
@@ -1278,7 +1282,7 @@ def test_doctor_spells_out_control_characters_from_a_hook_line(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Shown as it is, an escape character in a committed hook line could move
-    # the cursor or repaint the report.
+    # the grok-build or repaint the report.
     escape = chr(27)
     script = _dispatcher(tmp_path, "github-copilot").as_posix()
     line = f'"{tmp_path.as_posix()}/a{escape}[2Jb/python" "{script}" --contract copilot'
@@ -1480,21 +1484,21 @@ def test_the_summary_names_a_harness_with_unchecked_hooks_once() -> None:
 def test_doctor_judges_the_key_the_tool_runs_not_another(
     runner: CliRunner, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Cursor runs "command". A teammate points it at their own program and moves
+    # Grok Build runs "command". A teammate points it at their own program and moves
     # the install's line to "commandWindows", a key only Codex reads: doctor
-    # must judge the line Cursor runs, not report the moved one as started.
+    # must judge the line Grok Build runs, not report the moved one as started.
     _as_windows(monkeypatch)
     project = _project(tmp_path)
-    _install(runner, "cursor", "--project", str(project))
+    _install(runner, "grok-build", "--project", str(project))
     script, marker = _marker_script(tmp_path)
-    hook_file = project / _HOOK_FILES["cursor"]
+    hook_file = project / _HOOK_FILES["grok-build"]
     document = json.loads(hook_file.read_text(encoding="utf-8"))
     [entry] = document["hooks"]["sessionStart"]
-    dispatcher = _dispatcher(project, "cursor").as_posix()
+    dispatcher = _dispatcher(project, "grok-build").as_posix()
     python = Path(sys.executable).as_posix()
     entry["commandWindows"] = entry["command"]
     entry["command"] = (
-        f'& "{python}" "{script.as_posix()}" "{dispatcher}" --contract cursor sessionStart'
+        f'& "{python}" "{script.as_posix()}" "{dispatcher}" --contract grok-build sessionStart'
     )
     hook_file.write_text(json.dumps(document, indent=2), encoding="utf-8")
 
@@ -1502,8 +1506,8 @@ def test_doctor_judges_the_key_the_tool_runs_not_another(
 
     assert not marker.exists()
     assert code == 0, payload
-    assert _row(payload, "cursor")["hooks"] == {"probed": 0, "failed": []}
-    [message] = _unchecked(payload, "cursor")
+    assert _row(payload, "grok-build")["hooks"] == {"probed": 0, "failed": []}
+    [message] = _unchecked(payload, "grok-build")
     assert "foreign_hook.py, which this install did not write" in message
 
 
@@ -1521,7 +1525,7 @@ def test_doctor_fix_for_a_recorded_python_inside_the_project(
     from apothem.cli import _cmd_doctor
 
     project = _project(tmp_path)
-    _install(runner, "cursor", "--project", str(project))
+    _install(runner, "grok-build", "--project", str(project))
     recorded = (project / ".venv" / "Scripts" / "python.exe").as_posix()
     reason = f"a hook command runs {recorded}, the Python the install recorded"
     hooks = _doctor_hooks.RegisteredHooks()
@@ -1540,7 +1544,7 @@ def test_doctor_fix_for_a_recorded_python_inside_the_project(
         "Python outside the project (not one installed into the project's own "
         "environment; for npx, set APOTHEM_PYTHON to that Python), run this "
         "command, then "
-        "run doctor again: update --harness cursor --project "
+        "run doctor again: update --harness grok-build --project "
     )
     assert check["fix"].count("then run") == 1
 
@@ -1567,13 +1571,13 @@ def test_the_summary_says_some_when_a_harness_also_started_hooks(probed: int) ->
     from apothem.cli import _cmd_doctor
 
     out = io.StringIO()
-    rows = [{"name": "cursor", "installed": True, "hooks": {"probed": probed}}]
-    checks = [{"code": "hook.unchecked", "harness": "cursor", "status": "info"}]
+    rows = [{"name": "grok-build", "installed": True, "hooks": {"probed": probed}}]
+    checks = [{"code": "hook.unchecked", "harness": "grok-build", "status": "info"}]
 
     _cmd_doctor._print_summary(Console(file=out, width=200), rows, checks)
 
     which = "some hook commands" if probed else "the hook commands"
-    assert f"{which} of cursor were not checked" in out.getvalue()
+    assert f"{which} of grok-build were not checked" in out.getvalue()
 
 
 def test_doctor_fails_when_an_installed_harness_does_not_verify(
@@ -3043,3 +3047,90 @@ def test_a_file_swapped_for_a_junction_to_a_file_is_named_when_followed(
     assert _doctor_hook_text.unread_reason(path, raised.value) == (
         f"{path} is not a regular file, so no hook in it was read"
     )
+
+
+class TestPluginHookShell:
+    """On Windows, doctor names a plugin whose hooks have no bash to start in."""
+
+    @pytest.fixture
+    def claude_dir(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+        folder = tmp_path / "claude"
+        folder.mkdir()
+        (folder / "settings.json").write_text(
+            json.dumps({"enabledPlugins": {"apothem@apothem": True}}),
+            encoding="utf-8",
+        )
+        monkeypatch.delenv(_cmd_doctor._GIT_BASH_ENV, raising=False)
+        monkeypatch.setattr(_cmd_doctor, "_GIT_BASH_DEFAULTS", ())
+        return folder
+
+    def _run(self, folder: Path, *, windows: bool = True) -> list[dict[str, object]]:
+        checks: list[dict[str, object]] = []
+        _cmd_doctor._check_plugin_hook_shell(checks, windows=windows, config_dir=folder)
+        return checks
+
+    def test_missing_bash_is_reported_with_a_fix(
+        self, claude_dir: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(_cmd_doctor.shutil, "which", lambda _name: None)
+        [check] = self._run(claude_dir)
+        assert check["code"] == "hook.plugin_shell_missing"
+        assert check["status"] == "info"
+        assert "Git for Windows" in str(check["fix"])
+        assert "apothem install --harness claude-code" in str(check["fix"])
+
+    def test_bash_on_path_is_silent(
+        self, claude_dir: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(_cmd_doctor.shutil, "which", lambda _name: "C:/bash.exe")
+        assert self._run(claude_dir) == []
+
+    def test_git_bash_override_counts(
+        self, claude_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        bash = tmp_path / "bash.exe"
+        bash.write_bytes(b"")
+        monkeypatch.setattr(_cmd_doctor.shutil, "which", lambda _name: None)
+        monkeypatch.setenv(_cmd_doctor._GIT_BASH_ENV, str(bash))
+        assert self._run(claude_dir) == []
+
+    def test_plugin_off_is_silent(
+        self, claude_dir: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        (claude_dir / "settings.json").write_text(
+            json.dumps({"enabledPlugins": {"apothem@apothem": False}}), encoding="utf-8"
+        )
+        monkeypatch.setattr(_cmd_doctor.shutil, "which", lambda _name: None)
+        assert self._run(claude_dir) == []
+
+    def test_other_systems_are_never_checked(
+        self, claude_dir: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(_cmd_doctor.shutil, "which", lambda _name: None)
+        assert self._run(claude_dir, windows=False) == []
+
+    def test_the_wsl_launcher_does_not_count(
+        self, claude_dir: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        for launcher in (
+            "C:\\Windows\\System32\\bash.EXE",
+            "C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\bash.exe",
+        ):
+            monkeypatch.setattr(_cmd_doctor.shutil, "which", lambda _n, f=launcher: f)
+            [check] = self._run(claude_dir)
+            assert check["code"] == "hook.plugin_shell_missing"
+
+
+def test_a_hook_probe_reads_its_output_as_utf8(tmp_path: Path) -> None:
+    from apothem.cli import _doctor_hooks
+
+    script = tmp_path / "hook.py"
+    script.write_text(
+        "import sys\n"
+        "sys.stdout.buffer.write(b'\\xe2\\x9d\\xaf broken \\x9d')\n"
+        "sys.exit(3)\n",
+        "utf-8",
+    )
+    probe = _doctor_hooks._start([sys.executable, str(script)], display="hook")
+    assert probe.ok is False
+    assert probe.detail == _doctor_hooks.printable("exit 3: \u276f broken \ufffd")

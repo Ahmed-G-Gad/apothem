@@ -1,70 +1,41 @@
 ---
 title: "/research-ideate"
-description: "/research-ideate — Formula o espaço do problema a partir de uma semente de domínio: varredura de oportunidades e lacunas, varredura de hipóteses prévias invalidadas e geração ranqueada de questões de pesquisa candidatas — a etapa inicial do pipeline /research, alimentando /research-spec."
+description: "Encontra e classifica perguntas de pesquisa em uma área."
 machineTranslated: true
-sourceHash: "492e201a449bf6d9"
+sourceHash: "708fa6bec32b1bf7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Papel:** Pesquisador Principal (formulação do problema)
-- **Posição no pipeline:** inicial
+Etapa 1. Varre uma área em busca de lacunas, descarta ideias que trabalhos
+anteriores já refutaram e classifica as perguntas que restam. Cada uma pode ser
+provada errada.
 
-Formula o espaço do problema do zero — varredura de oportunidades e lacunas, varredura de hipóteses prévias invalidadas e geração de questões de pesquisa candidatas com ranqueamento — a etapa de entrada do pipeline `/research`. Cada candidata é enquadrada diante de uma âncora teórica a priori, fundamentada no trabalho prévio e enunciada em uma forma falsificável, pronta para `/research-spec`.
+## Uso
 
-## Invocação canônica
-
-```bash
-/research-ideate
-```
-
-Com argumentos:
-
-```bash
+```text
 /research-ideate [path/to/domain-notes] [--suite-name NAME] [--override] [--domain NAME]
 ```
 
-## Entradas
+| Argumento | O que faz |
+| --- | --- |
+| `path/to/domain-notes` | Notas sobre a área, como arquivo ou texto colado. |
+| `--domain NAME` | A área, quando você não tem notas. |
 
-Uma semente de domínio — notas de domínio em formato livre (fornecidas pelo operador em linha ou como um caminho), ou um simples nome `--domain` ao começar do zero.
+Ela precisa de um dos dois e pergunta quando ambos faltam.
+Veja as [regras comuns às etapas de pesquisa](/docs/pipeline#rules-the-research-stages-share) para `--suite-name` e `--override`.
 
-## Saídas
+## O que esperar
 
-`_inputs/ideation.md` (o espaço do problema enquadrado, a varredura de oportunidades e lacunas, a varredura de hipóteses prévias invalidadas e a lista ranqueada de questões candidatas) mais o Manifesto de Transferência na pasta da suíte de pesquisa.
+- Cada pergunta é conferida com trabalhos dos últimos `research.recency_years` (5)
+  anos.
+- Você aprova os critérios de classificação, como novidade, viabilidade e impacto.
+- Uma ideia refutada só volta quando você pede uma replicação.
 
-## Downstream
+## O que ela grava
 
-/research-spec (consumidor downstream — enquadra a candidata escolhida em uma especificação falsificável).
+- `_inputs/ideation.md`: as lacunas, as ideias refutadas e as perguntas
+  classificadas.
+- `_inputs/hypothesis-backlog.md`: as perguntas que você não escolheu.
+- As [linhas do `.gitignore`](/docs/reference/plans-discipline) para `.apothem/`,
+  quando faltam.
 
-## Fases do fluxo de trabalho
-
-O comando segue o fluxo de trabalho padrão do pipeline `/research`:
-
-1. **Carregar contexto** — Lê a semente de domínio, as regras e qualquer estado existente da suíte.
-2. **Varrer o espaço de oportunidades e lacunas** — Mapeia o que foi estudado, o que é contestado e o que permanece sem ser abordado no domínio.
-3. **Varrer as hipóteses prévias invalidadas** — Traz à tona hipóteses já refutadas pelo trabalho prévio, para que a lista não percorra de novo terreno já resolvido.
-4. **Gerar e ranquear candidatas** — Produz questões de pesquisa candidatas, cada uma enunciada de forma falsificável, ranqueadas segundo critérios aprovados pelo operador (novidade, viabilidade, impacto, força de falsificabilidade).
-5. **Verificar as saídas** — Confirma que cada candidata está fundamentada em trabalho prévio primário e é refutável; resolve cada ambiguidade pelo canal de consulta estruturada.
-6. **Emitir a lista de ideação** — `_inputs/ideation.md` mais o manifesto de transferência.
-
-## Modos de falha
-
-| Sintoma | Causa | Recuperação |
-|---------|-------|----------|
-| Nenhuma candidata falsificável | Semente de domínio ampla demais ou puramente descritiva | Estreitar o domínio via consulta estruturada; reenquadrar as candidatas como questões refutáveis |
-| A candidata reformula uma hipótese prévia invalidada | A varredura do trabalho prévio foi pulada | Executar a varredura de hipóteses prévias invalidadas; descartar ou reenquadrar a candidata sobreposta |
-| Falta a semente de domínio | Nenhuma nota ou `--domain` fornecida | Fornecer notas de domínio em linha / como caminho, ou passar `--domain NAME` |
-
-## Exemplos
-
-```bash
-# Varrer um domínio e gerar questões candidatas ranqueadas
-/research-ideate ~/notes/retrieval-systems.md --suite-name retrieval-latency
-
-# Começar a partir de um nome de domínio simples
-/research-ideate --domain "vector-index recall under drift"
-```
-
-## Referências cruzadas
-
-- [Visão geral do pipeline](/docs/pipeline)
-- [Referência de comandos](/docs/reference/commands)
+Próximos passos: [`/research-spec`](/docs/pipeline/research-spec).

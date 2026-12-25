@@ -2,12 +2,13 @@
 title: "Custom rule"
 description: "Authoring a custom always-on rule for your project."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-This example adds a project-specific always-on rule that enforces a naming
-convention across all files.
+Add a rule of your own that Claude Code loads in every session. This one asks
+for kebab-case file names.
 
-## Rule file
+## Write the rule
+
+Save this as `~/.claude/rules/kebab-filenames.md`:
 
 ```markdown
 ---
@@ -29,16 +30,10 @@ no camelCase, no PascalCase).
 When in doubt, err on the side of more hyphens.
 ```
 
-Save this to `rules/kebab-filenames.md` inside your harness install root (`~/.claude/` for the Claude Code adapter; substitute the harness-native path otherwise).
+## Check it
 
-## Verify the rule is well-formed
-
-Run the frontmatter validator against the rule file you just wrote. Use the first
-command from the root of an Apothem checkout, where `PYTHONPATH=src` makes the
-package importable (`python -m` reads modules from the current folder first, so
-use a folder you trust). Use the second after a script install, where the source
-lives under `$HOME/.apothem/src` and the gate runs by its script path with
-`-E -s`, so neither `PYTHONPATH` nor your user site-packages reach it:
+Use the first command from the root of an Apothem checkout, or the second after a
+script install:
 
 ```bash
 # From an Apothem checkout
@@ -48,25 +43,20 @@ PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep ~/.cla
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep ~/.claude/rules/kebab-filenames.md
 ```
 
-A well-formed rule reports a clean pass:
+A rule with valid frontmatter prints `"passed": true`. `python -m` loads modules
+from the current folder first, so run the first command only from a folder you
+trust.
 
-```json
-{
-  "orchestrator": "conformity-gate",
-  "passed": true,
-  "grep_count": 1
-}
-```
+[Writing rules](/docs/usage/writing-rules) shows how to load a rule only for
+certain files.
 
-## Reach other harnesses
+## Use it in your other tools
 
-Claude Code reads the file from `~/.claude/rules/` directly. `apothem update`
-does not copy it to other harnesses, because it copies only the rules that ship
-with Apothem. To apply the same rule everywhere, add a one-line version of it to
-the `rules:` list in `~/.config/apothem/profile.yaml`. Then run the update
-command once for each installed harness:
+`apothem update` copies only the rules that ship with Apothem, so this file stays
+with Claude Code. To give every tool the rule, add a one-line version to `rules:`
+in `~/.config/apothem/profile.yaml`, then update each harness you installed:
 
 ```bash
 apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
+apothem update --harness grok-build --project /path/to/project
 ```

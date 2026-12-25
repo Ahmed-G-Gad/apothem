@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A project root the operator named is followed; a link inside it is refused.
 
 The CLI resolves ``--project`` before any write, so a project folder that is
@@ -93,7 +91,7 @@ def test_a_linked_config_as_project_root_is_followed(
 
 def test_a_link_inside_the_project_root_is_refused(home: Path) -> None:
     project = home / "proj"
-    _link(project / ".cursor", project / "real-cursor")
+    _link(project / ".cursor", project / "real-grok-build")
 
     error = _check_project(project, project / ".cursor" / "x.md")
 
@@ -128,7 +126,7 @@ def test_a_link_inside_a_linked_project_root_leading_out_is_refused(
     error = _check_project(project, project / ".cursor" / "x.md")
 
     assert error is not None
-    assert error.message == "target escapes the allowed materialization root"
+    assert error.message == "target escapes the folders Apothem may write to"
 
 
 def test_a_link_inside_a_linked_project_root_staying_inside_is_refused(
@@ -151,7 +149,7 @@ def test_a_link_inside_a_linked_project_root_staying_inside_is_refused(
 @pytest.mark.parametrize(
     ("first", "second", "target"),
     [
-        (".apothem", "support/cursor/hooks", ".apothem/support/cursor/hooks"),
+        (".apothem", "support/grok-build/hooks", ".apothem/support/grok-build/hooks"),
         (".cursor", "rules", ".cursor/rules/apothem-rules.mdc"),
     ],
 )
@@ -418,7 +416,7 @@ def test_install_follows_a_project_folder_that_leads_out_of_the_home(
         [
             "install",
             "--harness",
-            "cursor",
+            "grok-build",
             "--project",
             str(home / "proj"),
             "--profile",
@@ -431,13 +429,13 @@ def test_install_follows_a_project_folder_that_leads_out_of_the_home(
     assert (outside / ".cursor" / "rules" / "apothem-rules.mdc").is_file()
 
 
-def _install_cursor(project: Path, profile: Path) -> Result:
+def _install_grok_build(project: Path, profile: Path) -> Result:
     return CliRunner().invoke(
         main,
         [
             "install",
             "--harness",
-            "cursor",
+            "grok-build",
             "--project",
             str(project),
             "--profile",
@@ -455,10 +453,10 @@ def test_install_refuses_a_two_hop_link_back_to_the_project_folder(
     (project / "dispatch.py").write_text("mine\n", encoding="utf-8")
     hop = tmp_path / "outside" / "x"
     _link(project / ".apothem", hop)
-    _link(hop / "support" / "cursor" / "hooks", project)
+    _link(hop / "support" / "grok-build" / "hooks", project)
     profile = _profile(tmp_path)
 
-    result = _install_cursor(project, profile)
+    result = _install_grok_build(project, profile)
 
     assert result.exit_code != 0, result.output
     assert "target path crosses a link" in result.output
@@ -477,7 +475,7 @@ def test_install_follows_a_project_folder_that_leads_to_its_parent(
     _link(parent / "proj", parent)
     profile = _profile(tmp_path)
 
-    result = _install_cursor(parent / "proj", profile)
+    result = _install_grok_build(parent / "proj", profile)
 
     assert result.exit_code == 0, result.output
     assert (parent / ".cursor" / "rules" / "apothem-rules.mdc").is_file()
@@ -487,7 +485,7 @@ def test_install_refuses_a_link_inside_the_project_folder(
     home: Path, tmp_path: Path
 ) -> None:
     project = home / "proj"
-    elsewhere = tmp_path / "outside" / "cursor"
+    elsewhere = tmp_path / "outside" / "grok-build"
     _link(project / ".cursor", elsewhere)
     profile = _profile(tmp_path)
 
@@ -496,7 +494,7 @@ def test_install_refuses_a_link_inside_the_project_folder(
         [
             "install",
             "--harness",
-            "cursor",
+            "grok-build",
             "--project",
             str(project),
             "--profile",

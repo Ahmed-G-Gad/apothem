@@ -1,9 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Flag static-string version embeds in dynamism-required surfaces.
 
-Why this enforcement exists. The dynamism rule and the spec section 3.2.c
-dynamism SLOs require that surfaces presented to operators — README
+Why this enforcement exists. The dynamism rule requires that surfaces presented to operators — README
 badges, documentation site pages, install/landing guides — resolve their
 version strings through a single canonical source: ``pyproject.toml`` is
 the manifest authority, surfaced at runtime through ``apothem.__version__``
@@ -176,9 +173,9 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, scanned_count,
-        passed, findings}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, scanned_count, passed,
+            findings}``; each finding is flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -265,6 +262,9 @@ def check(root: Path) -> GrepResult:
 
     A page inside a nested git checkout (a worktree, a submodule, a nested
     clone) belongs to another repository and is not scanned.
+
+    Returns:
+        The report; ``scanned_count`` is the number of pages in scope.
     """
     findings: list[Finding] = []
     scanned = 0
@@ -288,6 +288,9 @@ def main(root: Path) -> int:
 
     The report carries ``inspected`` (files scanned); a scan that read no
     file fails rather than passing vacuously.
+
+    Returns:
+        The exit code: :data:`EXIT_PASS` or :data:`EXIT_FAIL`.
     """
     result = check(root)
     return finish_root_report(

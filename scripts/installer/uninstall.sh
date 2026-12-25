@@ -1,7 +1,6 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT
 
-# Purpose: Remove materialized harness configuration (self-contained — no
+# Purpose: Remove installed harness configuration (self-contained — no
 #          package to uninstall) and optionally remove the bundled source
 #          tree at $APOTHEM_HOME.
 # Contract: Idempotent. Confirms before removal unless --yes is supplied.
@@ -296,7 +295,7 @@ is_apothem_source() {
 
 # Resolve a Python interpreter >= 3.10, rejecting Microsoft Store launcher shims.
 PY=""
-for _cand in python3 python python3.14 python3.13 python3.12 python3.11 python3.10; do
+for _cand in python3 python python3.15 python3.14 python3.13 python3.12 python3.11 python3.10; do
     # Probe the path PATH resolves the name to, so a shim can be recognised
     # before it is run. Running a Store alias opens the Store page instead
     # of Python, so a candidate under a WindowsApps directory is skipped.
@@ -320,11 +319,11 @@ SOURCE=""
 if [ -n "${APOTHEM_SOURCE:-}" ]; then
     SOURCE="$(cd "$APOTHEM_SOURCE" 2>/dev/null && pwd || true)"
     [ -n "$SOURCE" ] && is_apothem_source "$SOURCE" \
-        || die "APOTHEM_SOURCE is not an apothem source tree: ${APOTHEM_SOURCE}"
+        || die "APOTHEM_SOURCE is not an Apothem source tree: ${APOTHEM_SOURCE}"
 elif is_apothem_source "$APOTHEM_HOME"; then
     SOURCE="$APOTHEM_HOME"
 fi
-[ -n "$SOURCE" ] || die "No apothem source found at $APOTHEM_HOME — nothing to uninstall"
+[ -n "$SOURCE" ] || die "No Apothem source found at $APOTHEM_HOME — nothing to uninstall"
 # Absolute, so no PYTHONPATH entry below can name the current folder.
 SRC_PATH="${SOURCE}/src"
 case "$SRC_PATH" in /*) ;; *) SRC_PATH="$(pwd)/${SRC_PATH}" ;; esac

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validate frontmatter VALUES against the per-class JSON Schema enum/pattern constraints.
 
 Why this validator exists. The sibling ``frontmatter_grep`` matcher checks
@@ -88,7 +86,7 @@ EXIT_FAIL: Final[int] = 2
 # checkout (``src/apothem/{conformity,schemas}``) and the installed tree
 # (``<install-root>/apothem/{conformity,schemas}``). Resolve one parent hop
 # above this module so the same code finds its schemas in both shapes — the
-# dual-shape anchor convention shared with ``file_header_grep`` /
+# dual-shape anchor convention shared with
 # ``reference_token_grep`` and asserted by
 # ``tests/conformity/test_schema_anchor_resolution.py``.
 SCHEMAS_DIR: Final[Path] = Path(__file__).resolve().parents[1] / "schemas"
@@ -139,9 +137,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, files_inspected,
-        passed, informational, findings}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, files_inspected, passed,
+            informational, findings}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -369,7 +368,12 @@ def _cohort_files(root: Path, glob_pattern: str) -> list[Path]:
 
 
 def check(root: Path) -> GrepResult:
-    """Walk every governed cohort under *root*; flag enum/pattern value violations."""
+    """Walk every governed cohort under *root*; flag enum/pattern value violations.
+
+    Returns:
+        The report; ``informational`` is set when no artifact with frontmatter was
+        found.
+    """
     findings: list[Finding] = []
     files_inspected = 0
     for artifact_class, schema_filename, glob_pattern in _COHORTS:

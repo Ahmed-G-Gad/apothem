@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Ownership-recording merge and removal for operator-owned JSON / YAML configs.
 
 Install merges Apothem's keys into settings files the operator also edits
@@ -25,16 +23,15 @@ from __future__ import annotations
 
 import copy
 import json
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
 import yaml
 
-from apothem.lib import install_ledger, lenient_json
+from apothem.lib import lenient_json
 from apothem.lib.harness_materializer import merge_managed_block
-from apothem.lib.install_ledger import LedgerTarget, OwnedEntry
+from apothem.lib.install_ledger import OwnedEntry
 
 from .install_driver_jsonmerge import (
     _leading_comment_block,
@@ -43,59 +40,15 @@ from .install_driver_jsonmerge import (
     _yaml_has_operator_comments,
     is_apothem_hook,
     is_handler_map,
+    without_replacing_keys,
 )
-
-
-@dataclass(frozen=True)
-class _LegacyOwnership:
-    """Marker: the current install record predates ownership recording.
-
-    ``retired`` lists entries an earlier release wrote at a location the
-    adapter no longer uses (for example the Hermes ``auxiliary.mcp`` slot);
-    they are removed, while they still hold the value that release wrote,
-    before the rest of the legacy equality rule applies.
-    """
-
-    retired: tuple[OwnedEntry, ...] = ()
-
-
-#: The ledger records an install for this target but no owned entries (an
-#: older record): fall back to treating values equal to Apothem's as its own.
-LEGACY_OWNERSHIP: Final[_LegacyOwnership] = _LegacyOwnership()
-
-#: What Apothem owned in a target before this pass.
-PriorOwnership = tuple[OwnedEntry, ...] | _LegacyOwnership
-
-#: Returns, for the owned entries (none for a target with no install record
-#: at this root yet) and the target's current text (``None`` when it has
-#: none), the entries to strip where the operator moved Apothem's own (for
-#: example to OpenCode 2's ``mcp.servers``) or where Apothem wrote them under
-#: another spelling of the same folder.
-RelocatedFn = Callable[[tuple[OwnedEntry, ...], str | None], tuple[OwnedEntry, ...]]
-
-
-def adjust_prior(
-    prior: PriorOwnership,
-    *,
-    retired: tuple[OwnedEntry, ...] = (),
-    relocated: RelocatedFn | None = None,
-    current: str | None = None,
-) -> PriorOwnership:
-    """Return *prior* with the entries to strip besides the recorded ones.
-
-    *retired* attaches to a legacy (pre-ownership) record: an earlier release
-    wrote those entries at a location the adapter no longer uses. *relocated*
-    adds, to a recorded ownership or to a target with no record at this root
-    yet, what it finds of Apothem's entries moved elsewhere in *current* (the
-    target's text); they are stripped under the same exact-value rule.
-    """
-    if isinstance(prior, _LegacyOwnership):
-        return _LegacyOwnership(retired) if retired else prior
-    if relocated is None:
-        return prior
-    moved = relocated(prior, current)
-    return (*prior, *moved) if moved else prior
-
+from .install_driver_prior import LEGACY_OWNERSHIP as LEGACY_OWNERSHIP
+from .install_driver_prior import PriorOwnership as PriorOwnership
+from .install_driver_prior import RelocatedFn as RelocatedFn
+from .install_driver_prior import _LegacyOwnership
+from .install_driver_prior import adjust_prior as adjust_prior
+from .install_driver_prior import current_target as current_target
+from .install_driver_prior import prior_ownership as prior_ownership
 
 _MISSING: Final[object] = object()
 
@@ -110,32 +63,6 @@ class MergeOutcome:
 
     text: str
     owned: tuple[OwnedEntry, ...] | None
-
-
-def current_target(harness_name: str, root: Path, target: Path) -> LedgerTarget | None:
-    """Return *target*'s entry in the current install record, if any.
-
-    An unreadable ledger reads as "no record" here: the caller then treats the
-    target as freshly installed, which never removes operator content.
-    """
-    try:
-        record = install_ledger.current_install_record(harness_name, root=root)
-    except install_ledger.LedgerError:
-        return None
-    if record is None:
-        return None
-    wanted = str(target)
-    return next((entry for entry in record.targets if entry.path == wanted), None)
-
-
-def prior_ownership(harness_name: str, root: Path, target: Path) -> PriorOwnership:
-    """Return what Apothem owned in *target* before this pass."""
-    recorded = current_target(harness_name, root, target)
-    if recorded is None:
-        return ()
-    if recorded.owned is None:
-        return LEGACY_OWNERSHIP
-    return recorded.owned
 
 
 def fold_block(before: str | None, content: str, prior: PriorOwnership) -> str:
@@ -166,6 +93,9 @@ def strip_owned(doc: object, owned: tuple[OwnedEntry, ...]) -> object:
     operator edit to it is kept); an ``item`` is removed from its list; a
     ``container`` is removed only once it is empty, deepest first, so operator
     entries added inside an Apothem-created mapping or list survive.
+
+    Returns:
+        The copy; *doc* is not changed.
     """
     result = copy.deepcopy(doc)
     if not isinstance(result, dict):
@@ -285,6 +215,9 @@ def ownership_merge(
     Mappings merge recursively; ``hooks`` merge without altering the
     operator's own entries; lists are the union with the operator's items
     first; scalars take the incoming value. Keys only in *base* are kept.
+
+    Returns:
+        A new mapping; *base* and *incoming* are not changed.
     """
     merged: dict[str, object] = dict(base)
     for key, value in incoming.items():
@@ -309,6 +242,9 @@ def owned_additions(
     only such a mapping Apothem creates is recorded (as a container). A key the operator
     left null (``skills:`` with nothing under it) holds nothing of theirs, so
     Apothem's value there is recorded as its own, like an absent key.
+
+    Returns:
+        The entries, a container before what it holds.
     """
     owned: list[OwnedEntry] = []
     for key, value in incoming.items():
@@ -416,6 +352,7 @@ def _merge_mapping(
     else:
         base_obj = strip_owned(operator_only, prior)
     base = base_obj if isinstance(base_obj, dict) else {}
+    incoming = without_replacing_keys(base, incoming)
     conflict = _shape_conflict(base, incoming)
     if conflict is not None:
         raise _shape_conflict_refusal(target, *conflict)
@@ -643,9 +580,11 @@ def remove_owned_text(
 ) -> str | None:
     """Return *existing_text* with Apothem's owned entries removed.
 
-    Returns the text unchanged when there is nothing of Apothem's to remove or
-    the file does not parse; ``None`` when nothing is left and Apothem created
-    the file (the caller deletes it).
+    Returns:
+        The text to write back: unchanged when there is nothing of Apothem's to
+        remove or the file does not parse, and ``{}`` for an emptied JSON file the
+        user made. ``None`` when nothing is left and Apothem created the file (the
+        caller deletes it).
 
     Raises:
         _LossyRewriteError: When removing Apothem's entries would require

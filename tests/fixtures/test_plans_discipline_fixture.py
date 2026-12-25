@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-test for the byte-exact Plans Discipline directive fixture.
 
 The fixture at ``tests/fixtures/plans-discipline.txt`` is the canonical

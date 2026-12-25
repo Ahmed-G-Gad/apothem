@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The root layout: page metadata and the providers around every page.
 
 import './global.css';
 import type { ReactNode } from 'react';
@@ -33,6 +33,7 @@ export const viewport: Viewport = {
   ],
 };
 
+/** Defaults every page inherits and may override. */
 export const metadata: Metadata = {
   // Absolute base for canonical and hreflang alternate URLs.
   metadataBase: new URL(SITE_URL),
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
     template: '%s — Apothem',
   },
   description:
-    'A host-agnostic configuration manager for your assistant harnesses. One shared profile, rendered into every tool’s native configuration.',
+    'Write your rules, skills, hooks and commands once, and use them in twenty AI coding tools.',
   // hreflang set for the landing page. The landing route resolves for every
   // routed locale, so buildAlternates('/') emits the full cohort cluster — the
   // `en` self-link, `x-default`, and one alternate per routed non-default
@@ -71,13 +72,13 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: 'Apothem',
     description:
-      'A host-agnostic configuration manager for your assistant harnesses. One shared profile, rendered into every tool’s native configuration.',
+      'Write your rules, skills, hooks and commands once, and use them in twenty AI coding tools.',
     images: [
       {
         url: '/og-banner-1200x630.png',
         width: 1200,
         height: 630,
-        alt: 'Apothem — one profile, seventeen harnesses',
+        alt: 'Apothem — one profile, twenty harnesses',
       },
     ],
   },
@@ -85,11 +86,12 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Apothem',
     description:
-      'A host-agnostic configuration manager for your assistant harnesses. One shared profile, rendered into every tool’s native configuration.',
+      'Write your rules, skills, hooks and commands once, and use them in twenty AI coding tools.',
     images: ['/twitter-card.png'],
   },
 };
 
+/** The document every page shares: language, skip link, theme and search providers. */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" dir="ltr" suppressHydrationWarning>

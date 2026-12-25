@@ -1,25 +1,19 @@
 ---
 name: "teaching-pack"
-description: "Turns one paper or document into a teaching pack: curriculum, worked examples, quiz. Use for 'teach me this paper'."
+description: "Turns one paper or any source into a teaching pack: curriculum, examples, quiz. Use for 'teach me this paper'."
 user-invocable: true
 argument-hint: "[source path] [--audience newcomer|practitioner|specialist] [--parts LIST] [--slides]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
-metadata:
-  version: "0.1.0"
-  updated: "2026-10-25"
-  archetype: "authoring-template"
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 ## Purpose
 
-Turn one paper or technical document into material that a learner can work through without the source open: learning goals, a curriculum in the order a learner needs, plain-step walk-throughs of the key formulas and algorithms, worked examples, a quiz with an answer key, and a glossary. Each line either comes from the source and says where, is built from a named part of it, or is marked as outside it. A part the source cannot support is reported as thin and left out, never padded. Part shapes are in [`references/pack-templates.md`](references/pack-templates.md), what each part needs from the source in [`references/source-requirements.md`](references/source-requirements.md), the slide outline in [`references/slide-outline.md`](references/slide-outline.md), and the closing checks in [`references/pre-delivery-checks.md`](references/pre-delivery-checks.md).
+Turn one source (a paper, a specification, a manual, a standard, a textbook chapter, a recorded lecture's transcript, or any other document) into material that a learner can work through without the source open: learning goals, a curriculum in the order a learner needs, plain-step walk-throughs of the key formulas and algorithms, worked examples, a quiz with an answer key, and a glossary. Each line either comes from the source and says where, is built from a named part of it, or is marked as outside it. A part the source cannot support is reported as thin and left out, never padded. Part shapes are in [`references/pack-templates.md`](references/pack-templates.md), what each part needs from the source in [`references/source-requirements.md`](references/source-requirements.md), the slide outline in [`references/slide-outline.md`](references/slide-outline.md), and the closing checks in [`references/pre-delivery-checks.md`](references/pre-delivery-checks.md).
 
 ## Detection Signal
 
-The user supplies one paper, specification, white paper, RFC, or design document (a path or pasted text) and asks to learn it or teach it: 'teach me this paper', 'turn this into a lesson plan with a quiz', 'make a study guide from this spec', 'write a glossary and exercises for this'.
+The user supplies one paper, specification, white paper, standard, manual, chapter, transcript, or design document (a path or pasted text) and asks to learn it or teach it: 'teach me this paper', 'turn this into a lesson plan with a quiz', 'make a study guide from this spec', 'write a glossary and exercises for this'.
 
 **Falsifiable counter-signal.** A one-paragraph summary, an explanation of one formula or one section, a critique of the document, or a request that names no document is NOT a match: no pack is built.
 
@@ -27,16 +21,16 @@ The user supplies one paper, specification, white paper, RFC, or design document
 
 - **Not a summary or a single explanation.** The deliverable is the full set of parts; a short answer about the document is given directly.
 - **Not a review.** The pack teaches what the document claims and how it gets there; whether it is right belongs to `research-review`.
-- **Not a multi-document synthesis.** Several documents go to `skills/source-synthesis/SKILL.md`; filing a paper into a project knowledge base goes to `skills/knowledge-wiki/SKILL.md`.
+- **Not a multi-document synthesis.** Several documents go to `skills/knowledge-wiki/SKILL.md` with `--mode synthesize`; filing a paper into a project knowledge base goes to `skills/knowledge-wiki/SKILL.md`.
 - **Not a deck builder.** It writes a slide outline and hands it on; it never describes an outline as a deck.
 - **Not teaching from memory.** Nothing about the document is used that was not read in this session.
-- **When not to use.** Several sources belong to source-synthesis; critique to research-review.
+- **When not to use.** Several sources belong to knowledge-wiki's synthesize mode; critique to research-review.
 
 ## Workflow
 
 ### 1. Open the source and record the basis
 
-Take the source from the argument or the request and read it with Read, in page ranges when it is a long PDF. Given only a title, link, or identifier, ask for the file or the text (reachability per `rules/source-accessibility.md`); a well-known paper is not rebuilt from recollection. Record the basis as `read in full`, `read in part` with the sections named, or `abstract only`. Then map the source: sections, definitions, formulas, algorithms, figures and tables, stated assumptions, stated limits, each with the locator seen. A locator is recorded only when seen and a page number is never estimated; a document with no numbered sections is located by heading text. On an `abstract only` basis stop and ask for the text; if it is not given, only goals and glossary may be written and each says so.
+Take the source from the argument or the request and read it with Read, in page ranges when it is a long PDF. Given only a title, link, or identifier, follow the order of `rules/authoritative-referencing-access.md` §2 with the tools at hand, and ask for the file or the text only when no earlier step reaches it; a well-known paper is not rebuilt from recollection. Record the basis as `read in full`, `read in part` with the sections named, or `abstract only`. Then map the source: sections, definitions, formulas, algorithms, figures and tables, stated assumptions, stated limits, each with the locator seen. A locator is recorded only when seen and a page number is never estimated; a document with no numbered sections is located by heading text. When the basis is still `abstract only` after that order, stop and ask for the text; if it is not given, only goals and glossary may be written and each says so.
 
 ### 2. Settle the learner and the scope
 
@@ -50,7 +44,7 @@ Before writing any part, list the source's teachable items and number them: defi
 
 Use the shapes in `references/pack-templates.md`. Mark every content line with exactly one marker: `[§x]` when the source states it at x, `[built from §x]` when the pack constructs it from what the source states at x, `[not in source]` for outside knowledge, which is allowed only in glossary glosses and prerequisite lines and never in a goal, a key, or a walk-through.
 
-1. **Goals.** Three to six observable outcomes (derive, compute, choose, explain why), each tied to the sections it rests on. 'Understand' is not an outcome.
+1. **Goals.** Three to six observable outcomes (derive, compute, choose, explain why), each tied to the sections it rests on. That count is a default, few enough to teach and check in one pack; a syllabus or course standard the user names sets its own. 'Understand' is not an outcome.
 2. **Curriculum.** One module per source section, or per tight group of sections, in the source's order. Reorder only when a later section is a prerequisite for an earlier one, and record the move and why. Each module has its sections, its prerequisite modules, what the learner can do afterwards, and a check question. A section with too little to teach (a heading with a line under it, an acknowledgements block) is listed as `thin` with what it holds, not expanded. The last module covers the assumptions and limits the source states; when it states none, say so rather than supply some.
 3. **Walk-throughs.** One for each key formula or algorithm, meaning one a stated result depends on: what it computes, a symbol table, the steps in plain words each mapped to a term or line, the reason for its form only if the source gives one, and a boundary case. List what was skipped and why. A branching algorithm may be drawn through `skills/diagram-authoring/SKILL.md`.
 4. **Worked examples.** At least one per walk-through, with small concrete inputs and every intermediate value shown. Use the source's own numbers where it gives some; otherwise construct them. Label the arithmetic `machine-checked` only when a calculation was run, else `hand-computed`.
@@ -67,6 +61,17 @@ Write the outline per `references/slide-outline.md`, then look for a slide or do
 
 Run `references/pre-delivery-checks.md`, repair what fails, and report each check as pass, fail, or not checked with the reason.
 
+### 7. Teach it, when the user is the learner
+
+When the user asked to learn the source rather than to receive a pack for others, run the pack as a loop, one module at a time:
+
+1. **Measure.** Ask two or three of the module's check questions before teaching it, to find what the learner already knows.
+2. **Plan.** Skip what the answers show is known; spend the time on what they show is missing.
+3. **Teach, prediction first.** Before each walk-through or worked example, ask the learner to predict the result or the next step, then show it and compare.
+4. **Practise.** Close the module with its quiz items, answered without the key; a wrong answer sends the learner back to the part it names.
+
+Report which modules were taught, the answers before and after, and the modules left for later.
+
 ## Return Contract
 
 | Field | Content |
@@ -78,6 +83,7 @@ Run `references/pre-delivery-checks.md`, repair what fails, and report each chec
 | `coverage` | Each goal with its sections and the quiz items that test it |
 | `skipped` | Formulas, algorithms, and sections not taught, with the reason for each |
 | `checks` | Each pre-delivery check as pass, fail, or not checked, with how it was checked |
+| `taught` | When the user is the learner: modules taught, answers before and after, modules left; else `not requested` |
 | `hand-off` | The slide skill used and the file passed, `none found`, or `not requested` |
 
 A delivery with a part missing and no thin notice is non-conformant.
@@ -90,11 +96,11 @@ REFUSE to build a pack from a document that was not opened, to present outside k
 
 ### Output Surface
 
-The pack prints in the conversation as one Markdown document in part order, with the answer key last under a heading that warns of spoilers. When the user names a path, or the document is long, it is written there with the answer key as a second file. The skill holds read and search tools only, so files are written through the host's normal editing path. Planning notes stay under `<project-root>/.apothem/plans/`.
+The pack prints in the conversation as one Markdown document in part order, with the answer key last under a heading that warns of spoilers. A saved pack is a folder of small linked files, one per part, with an index file that links them in order and the answer key as its own file; it is written where the user names, or where the project keeps teaching material. When the output is LaTeX, lay the files out per `skills/document-authoring/references/latex-structure.md`. The skill holds read and search tools only, so files are written through the host's normal editing path. Planning notes stay under `<project-root>/.apothem/plans/`.
 
-### File-Authoring Contract
+### New Files
 
-Each new file follows the project's own header and license convention, found per `rules/host-discovery.md`, or carries no header when the project has none. In a user project the skill MUST NOT stamp the Apothem SPDX header or run Apothem scripts; inside the Apothem repository, a new file gets the canonical header through `scripts/inject-header.py`. A pack printed to the conversation is header-exempt, and edits to an existing file keep its header.
+A new file follows the project's own conventions, found per `rules/host-discovery.md`; the skill runs the project's own tools, never Apothem's.
 
 ### Structured Inquiry on Ambiguity
 
@@ -104,10 +110,10 @@ Audience, prior knowledge, the parts wanted, the output path, which formulas cou
 
 **Read the goals and the thin-source notices first**, then answer the quiz cold, without the key; any item you cannot answer from the pack names the part to repair.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● Every teaching pack this skill produces. ● The slide outline handed to a slide or document skill.
 - **Satisfies →** ● `skills/README.md` registry (skills/ class). ● `CLAUDE.md` Ambiguity Handling (audience and scope are asked, never assumed).
 - **Established by ↑** ● `skills/README.md` (this skill's index entry). ● `CLAUDE.md` Source Layout (folder-with-`SKILL.md` convention).
 - **Gated by ←** ● A readable source document. ● The harness's Read / Glob / Grep surface. ● User-confirmed audience and parts before writing starts.
-- **Cross-bound with ↔** ↔ `rules/authoritative-referencing.md` (a claim cites its source or is marked). ↔ `rules/authoritative-referencing-provenance.md` (how far the source was read is stated). ↔ `rules/authoritative-referencing-quotation.md` (paraphrase by default, brief marked quotation). ↔ `rules/source-accessibility.md` (an unreachable source is requested, not guessed). ↔ `rules/host-discovery.md` (the slide skill and output location are discovered). ↔ `rules/interactive-questions.md` (the inquiry channel). ↔ `skills/source-synthesis/SKILL.md` + `skills/knowledge-wiki/SKILL.md` + `skills/diagram-authoring/SKILL.md` (neighbouring skills).
+- **Cross-bound with ↔** ↔ `rules/authoritative-referencing.md` (a claim cites its source or is marked). ↔ `rules/authoritative-referencing-provenance.md` (how far the source was read is stated). ↔ `rules/authoritative-referencing-quotation.md` (paraphrase by default, brief marked quotation). ↔ `rules/authoritative-referencing-access.md` (an unreachable source is requested, not guessed). ↔ `rules/host-discovery.md` (the slide skill and output location are discovered). ↔ `rules/interactive-questions.md` (the inquiry channel). ↔ `skills/knowledge-wiki/SKILL.md` + `skills/diagram-authoring/SKILL.md` (neighbouring skills).

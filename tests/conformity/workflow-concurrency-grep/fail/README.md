@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # workflow-concurrency-grep — fail fixtures
 
 Drift fixtures for `workflow-concurrency-grep`, run by

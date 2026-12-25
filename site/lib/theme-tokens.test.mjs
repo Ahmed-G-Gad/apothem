@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Contrast test for the light theme's `--primary` token (app/global.css).
 //
 // `--primary` colours active navigation text: the docs sidebar's active item

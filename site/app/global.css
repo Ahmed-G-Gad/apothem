@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* The site's styles: Tailwind, the Fumadocs theme and Apothem's color tokens. */
 
 @import 'tailwindcss';
 @import 'fumadocs-ui/css/neutral.css';

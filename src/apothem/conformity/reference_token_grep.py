@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag leaked reference-platform branding tokens on authored surfaces.
 
 Why this enforcement exists. Apothem reimplements a peer platform's
@@ -32,7 +30,7 @@ word hit that lies inside a literal hit is reported once, as the literal.
 Generate entries with ``scripts/dev/hash_reference_tokens.py``.
 
 Posture. The result is advisory: the sweep surfaces findings and never
-silent-blocks by default, honoring apothem's agnostic gate posture. CI
+silent-blocks by default, honoring Apothem's agnostic gate posture. CI
 opts into strict enforcement separately. Per the gate's advisory contract
 (``gate.py`` ``Advisory validators exit 0 even when they report
 findings``), ``_main`` always exits 0 — the verdict travels in the JSON
@@ -168,9 +166,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, files_inspected,
-        passed, findings, advisory}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, files_inspected, passed,
+            findings, advisory}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -201,6 +200,9 @@ def digest_entry(token: str) -> str:
     carries at least one dot or hyphen.
     Post-conditions: returns ``word sha256:<hex>`` or
     ``literal <n> sha256:<hex>``; the plaintext token is not in the result.
+
+    Returns:
+        The line to add to the denylist.
 
     Raises:
         ValueError: when ``token`` has neither accepted shape.
@@ -417,6 +419,9 @@ def check(root: Path) -> GrepResult:
     Pre-conditions: ``root`` is the repository root (or an arbitrary subtree).
     Post-conditions: ``result.passed`` is True iff the denylist parsed cleanly
     and every authored in-scope text file contained zero denylisted tokens.
+
+    Returns:
+        The report; a malformed denylist line is a finding of its own.
     """
     denylist = _load_denylist()
     findings: list[Finding] = [

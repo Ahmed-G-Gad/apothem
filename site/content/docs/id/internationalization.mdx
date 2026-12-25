@@ -1,197 +1,107 @@
 ---
 title: "Internasionalisasi (i18n)"
-description: "Cara situs dokumentasi Apothem mendeklarasikan kohor lokalnya, memancarkan tautan bahasa alternatif hreflang, dan merender kanan-ke-kiri, di seluruh dua belas bahasa."
+description: "Dua belas bahasa situs ini, cara menambah atau menyegarkan halaman terjemahan, dan cara kerja tautan di dalamnya."
 machineTranslated: true
-sourceHash: "eb1fc830d88563ac"
+sourceHash: "cac0d63c79c2ddab"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Halaman ini mendokumentasikan cara situs dokumentasi Apothem menangani banyak
-bahasa: kohor lokal yang dideklarasikannya, mekanisme `hreflang` yang
-dipancarkannya, render kanan-ke-kirinya, dan cara halaman setiap bahasa
-dihubungkan ke perutean.
+Situs ini tersedia dalam dua belas bahasa. Bahasa Inggris adalah sumbernya dan disajikan tanpa prefiks;
+setiap bahasa lain punya prefiksnya sendiri. Halaman yang belum tersedia dalam suatu bahasa ditampilkan dalam
+bahasa Inggris. Jika Anda ingin menerjemahkan, mulai dari
+[`TRANSLATING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/TRANSLATING.md).
 
-## Ringkasan keputusan
+| Bahasa | Path | Kode `hreflang` |
+| --- | --- | --- |
+| Inggris | `/` | `en` |
+| Arab (kanan ke kiri) | `/ar/` | `ar` |
+| Mandarin, Sederhana | `/zh-cn/` | `zh-CN` |
+| Prancis | `/fr/` | `fr` |
+| Jerman | `/de/` | `de` |
+| Hindi | `/hi/` | `hi` |
+| Indonesia | `/id/` | `id` |
+| Jepang | `/ja/` | `ja` |
+| Korea | `/ko/` | `ko` |
+| Portugis, Brasil | `/pt-br/` | `pt-BR` |
+| Rusia | `/ru/` | `ru` |
+| Spanyol | `/es/` | `es` |
 
-- **Platform: Next.js App Router + Fumadocs.** Situs dibangun dari `site/`.
-  Kohor lokal dideklarasikan di `site/lib/i18n.ts`, dan mekanisme tautan
-  bahasa alternatif berada di `site/lib/hreflang.ts`.
-- **Kohor lokal: dua belas bahasa.** Modern Dev Cohort yang terdiri atas dua
-  belas lokal adalah sumber kebenaran kanonik, dengan bahasa Inggris sebagai
-  lokal sumber dan masing-masing dari sebelas target disemai secara mesin dari
-  kumpulan halaman bahasa Inggris; tinjauan manusia per lokal sedang
-  berlangsung, dan `fallbackLanguage: 'en'` mencakup halaman mana pun yang
-  belum ditulis oleh sebuah lokal.
-- **Perutean per lokal: diaktifkan di seluruh kohor.** Setiap lokal
-  dihubungkan ke perutean dan dapat dijangkau pada awalan URL-nya sendiri
-  (`/es/`, `/zh-cn/`, …); bahasa Inggris dilayani di akar situs.
-- **Mekanisme `hreflang`: aktif.** Setiap halaman memancarkan himpunan
-  `<link rel="alternate">` yang mencakup setiap lokal ditambah fallback
-  `x-default`, sehingga mesin pencari melihat klaster bahasa alternatif yang
-  lengkap. Tautan-tautan itu di-resolve per berkas dari sistem berkas,
-  sehingga sebuah halaman diiklankan dalam suatu lokal hanya ketika lokal
-  tersebut memilikinya.
-- **Render kanan-ke-kiri: aktif.** Lembar gaya bersama menggunakan properti
-  CSS logis di seluruhnya, sehingga halaman bahasa Arab dirender dengan benar
-  di bawah `dir="rtl"`.
-- **Tinjauan terjemahan: dilacak per halaman.** Halaman lokal hasil mesin
-  disajikan dan membawa `machineTranslated: true` di frontmatter-nya sampai
-  seorang manusia meninjaunya; flag itu adalah metadata pelacakan tinjauan dan
-  halaman tidak menampilkannya. Bahasa Inggris menjadi cadangan untuk halaman
-  apa pun yang tidak dimiliki suatu lokal. Tertinjaunya 80% halaman suatu lokal
-  adalah target tinjauan, bukan gerbang untuk penerbitan.
-- **Kesegaran terjemahan: dilacak per halaman.** Setiap halaman lokal mencatat
-  teks bahasa Inggris yang menjadi sumber terjemahannya. Ketika halaman bahasa
-  Inggris kemudian berubah, halaman terjemahan menampilkan catatan satu baris
-  yang menautkan ke halaman bahasa Inggris, yang tetap otoritatif.
+## Tambah atau segarkan halaman terjemahan
 
-## Kohor lokal
+1. Tulis di `site/content/docs/<language>/<path>.mdx`, dengan `<language>` adalah folder
+   di kolom Path dan `<path>` sama dengan pada halaman bahasa Inggris. Pertahankan judul,
+   tautan, dan kode yang sama.
+2. Dari `site/`, catat teks Inggris yang Anda terjemahkan. Langkah ini menulis `sourceHash` di
+   header halaman:
 
-Modern Dev Cohort mendeklarasikan dua belas lokal. Bahasa Inggris dilayani di
-akar situs; masing-masing dari sebelas target disemai secara mesin dari
-kumpulan halaman bahasa Inggris pada awalan URL-nya sendiri, dengan
-`fallbackLanguage: 'en'` yang mencakup halaman mana pun yang belum ditulis.
+   ```bash
+   node scripts/translation-sources.mjs --stamp <language>/<path>.mdx
+   ```
 
-| Kode | Jalur | Bahasa | Arah |
-|------|------|----------|-----------|
-| `en` | `/` | Inggris | LTR |
-| `zh-CN` | `/zh-cn/` | Tionghoa Sederhana | LTR |
-| `es` | `/es/` | Spanyol | LTR |
-| `pt-BR` | `/pt-br/` | Portugis Brasil | LTR |
-| `fr` | `/fr/` | Prancis | LTR |
-| `de` | `/de/` | Jerman | LTR |
-| `ja` | `/ja/` | Jepang | LTR |
-| `ko` | `/ko/` | Korea | LTR |
-| `ru` | `/ru/` | Rusia | LTR |
-| `id` | `/id/` | Indonesia | LTR |
-| `ar` | `/ar/` | Arab | RTL |
-| `hi` | `/hi/` | Hindi | LTR |
+3. Dari root repositori, jalankan `python scripts/dev/check_site_anchor_links.py`.
 
-Kohor ini adalah satu-satunya sumber kebenaran; perubahan terhadapnya melalui
-keputusan yang disengaja, tidak pernah melalui suntingan diam-diam.
+Build berikutnya menambahkan halaman tersebut beserta tautan `hreflang`-nya. Halaman yang belum ditinjau siapa pun memiliki
+`machineTranslated: true` di headernya, yang tidak ditampilkan oleh situs.
 
-## Cara kerja `hreflang`
+Bahasa baru juga memerlukan entri di `COHORT_LOCALES`, `ROUTED_LOCALES`, dan
+`SIDEBAR_TOGGLE_HINT`, semuanya di `site/lib/i18n.ts`.
 
-`site/lib/hreflang.ts` membangun peta `alternates.languages` yang dirender
-Next.js ke dalam `<head>` setiap halaman. Konstruksinya mematuhi satu aturan:
-tautan bahasa alternatif sebuah lokal dipancarkan **hanya** ketika lokal
-tersebut telah menulis halaman itu, yang di-resolve per berkas dari sistem
-berkas (`site/lib/translated-pages.ts`). Karena itu, halaman yang sepenuhnya
-diterjemahkan memancarkan klaster lengkap:
+## Terjemahan yang kedaluwarsa
+
+Bila halaman Inggris berubah setelah Anda mencatatnya, halaman terjemahan menampilkan catatan satu
+baris dengan tautan ke halaman Inggris, yang merupakan versi yang benar. Tabel yang ditulis
+oleh skrip tidak dihitung sebagai perubahan. Untuk mencantumkan halaman kedaluwarsa setiap bahasa, jalankan
+`node scripts/translation-sources.mjs` dari `site/`, lalu perbarui setiap halaman dan ulangi
+langkah 2. Halaman yang kedaluwarsa tidak pernah menggagalkan build.
+
+## Tautan pada halaman terjemahan
+
+Tulis tautan ke halaman dokumentasi lain dengan cara yang sama di setiap bahasa: `/docs/<page>` atau
+`/docs/<page>#<section-id>`. Pada halaman terjemahan, situs mengarahkannya ke salinan dalam bahasa
+tersebut, atau ke halaman Inggris bila salinannya tidak ada.
+
+Id bagian berasal dari teks judul pada halamannya sendiri, jadi halaman terjemahan memiliki
+id yang diterjemahkan:
+
+- Untuk bagian di halaman **lain**, pakai id **Inggris**. Situs mencari judul
+  terjemahan pada posisi yang sama, sehingga kedua halaman memerlukan judul yang sama pada level yang sama.
+  Jika tidak, tautan membuka halaman Inggris pada bagian tersebut.
+- Untuk bagian di halaman yang **sama**, pakai id dari judul terjemahan.
+
+`check_site_anchor_links.py` membaca sumber halaman, dan rangkaian pengujian juga menjalankannya. Pemeriksaan ini
+gagal bila:
+
+- sebuah tautan menyebut bagian yang tidak ada di halaman yang dibukanya;
+- terjemahan yang mutakhir memiliki judul yang berbeda dari halaman Inggris;
+- elemen seperti `<a href="/docs/…">` atau `<Card href="/docs/…">` memuat tautan dokumentasi;
+  hanya tautan Markdown yang diarahkan ke halaman terjemahan;
+- sebuah tautan ditulis sebagai `/<language>/docs/<page>` dan bahasa itu tidak punya halaman tersebut;
+- sebuah judul kosong, atau digarisbawahi dengan `===` atau `---` alih-alih diawali `#`.
+
+Mengganti nama judul mengubah id-nya dan merusak tautan ke sana di setiap bahasa. Perbarui tautannya,
+atau pertahankan id lama: `## New heading [#old-id]`. Pakai bentuk yang sama bila pemeriksaan tidak bisa
+menentukan id sebuah judul.
+
+Job `docs-build` juga menjalankan `python scripts/dev/check_built_docs_links.py site/dist` pada
+situs yang sudah selesai dibangun. Pemeriksaan ini gagal bila sebuah tautan membuka halaman Inggris padahal bahasa tersebut punya
+salinan yang bisa dipakai situs, atau menyebut bagian yang tidak ada di halaman hasil build.
+
+## Mesin pencari
+
+Setiap halaman mencantumkan terjemahannya sendiri, dan hanya yang ada, ditambah tautan `x-default`
+ke halaman Inggris:
 
 ```html
-<link rel="alternate" hreflang="en" href="https://apothem.ahmedgad.com/..." />
-<link rel="alternate" hreflang="es" href="https://apothem.ahmedgad.com/es/..." />
-<link rel="alternate" hreflang="ar" href="https://apothem.ahmedgad.com/ar/..." dir="rtl" />
-<!-- … one per cohort locale … -->
-<link rel="alternate" hreflang="x-default" href="https://apothem.ahmedgad.com/..." />
+<link rel="alternate" hreflang="en" href="https://apothem.ahmedgad.com/docs/..." />
+<link rel="alternate" hreflang="es" href="https://apothem.ahmedgad.com/es/docs/..." />
+<link rel="alternate" hreflang="x-default" href="https://apothem.ahmedgad.com/docs/..." />
 ```
 
-Tautan `canonical` halaman selalu merupakan URL-nya sendiri — tautan itu
-tidak pernah mengarah lintas lokal.
+Tautan `canonical` sebuah halaman selalu alamatnya sendiri, tidak pernah alamat bahasa lain. Keduanya berasal
+dari `site/lib/hreflang.ts`.
 
-## Render kanan-ke-kiri
+## Halaman kanan ke kiri
 
-Bahasa Arab adalah lokal kanan-ke-kiri dalam kohor ini, dan situs merendernya
-dengan benar:
-
-- **Hanya properti CSS logis.** Lembar gaya dan komponen bersama menggunakan
-  properti logis (`margin-inline-start`, `padding-inline-end`,
-  `text-align: start`, `inset-inline-start`) alih-alih properti fisik
-  (`margin-left`, `text-align: left`). Properti logis berbalik secara otomatis
-  di bawah `dir="rtl"`, sehingga lembar gaya yang sama melayani kedua arah
-  dengan benar.
-- **Atribut arah.** Halaman bahasa Arab menetapkan `dir="rtl"` pada elemen
-  `<html>` bersama `lang="ar"`.
-- **Konten dwiarah.** String dengan arah campuran — misalnya sebuah command
-  bahasa Inggris di dalam paragraf bahasa Arab — dibungkus dalam `<bdi>` agar
-  rangkaian kiri-ke-kanan yang tersemat dirender dengan benar di dalam alur
-  kanan-ke-kiri.
-
-## Menambah atau memperbarui lokal
-
-Kohor dan perutean digerakkan oleh `site/lib/i18n.ts`:
-
-1. Tulis halaman di bawah `content/docs/<locale>/` dengan mencerminkan sumber
-   bahasa Inggris.
-2. Catat teks bahasa Inggris yang diterjemahkannya: dari `site/`, jalankan
-   `node scripts/translation-sources.mjs --stamp <locale>/<path>.mdx`, yang
-   menulis hash halaman bahasa Inggris ke dalam frontmatter `sourceHash`
-   halaman lokal.
-3. Pastikan lokal tersebut tercantum dalam `ROUTED_LOCALES` (kedua belas lokal
-   kohor dirutekan saat ini).
-4. Tautan `hreflang` dan rute-rutenya di-resolve secara otomatis dari sistem
-   berkas.
-
-## Terjemahan usang
-
-`sourceHash` sebuah halaman lokal adalah hash dari halaman bahasa Inggris yang
-menjadi sumber terjemahannya, yang mencakup frontmatter dan prosa bahasa
-Inggris tetapi tidak mencakup tabel hasil generator yang ditulis ulang oleh
-generator referensi dalam setiap bahasa sekaligus. Saat build, situs
-menghitung hash halaman bahasa Inggris saat ini; ketika keduanya berbeda,
-halaman terjemahan menampilkan catatan bahwa halaman bahasa Inggris telah
-berubah sejak terjemahan dibuat, beserta tautan ke halaman tersebut. Jalankan
-`node scripts/translation-sources.mjs` dari `site/` untuk mencantumkan halaman
-usang per lokal, lalu perbarui setiap terjemahan dan beri cap seperti pada
-langkah 2 di atas. Halaman yang sama sekali belum diterjemahkan oleh sebuah
-lokal dilayani dari sumber bahasa Inggris, dengan tanda sebagai teks bahasa
-Inggris.
-
-Bahasa Inggris tetap menjadi sumber kebenaran; setiap halaman lokal
-mencerminkan struktur, tautan, dan contoh kode padanannya dalam bahasa Inggris
-secara verbatim. Satu-satunya pengecualian adalah tautan ke bagian di halaman
-yang sama; lihat
-[Tautan pada halaman terjemahan](#links-on-translated-pages).
-
-## Tautan pada halaman terjemahan [#links-on-translated-pages]
-
-Tautan ke halaman dokumentasi lain ditulis sekali dan sama dalam setiap bahasa:
-`/docs/<page>` atau `/docs/<page>#<section-id>`. Pada halaman terjemahan, situs
-mengubahnya menjadi tautan ke salinan terjemahan halaman tersebut ketika bahasa
-itu memilikinya, sehingga pembaca yang mengikutinya tetap berada dalam
-bahasanya. Tautan ke halaman yang belum diterjemahkan oleh bahasa itu membuka
-halaman bahasa Inggris.
-
-ID bagian dibentuk dari teks judul pada halamannya sendiri, sehingga halaman
-terjemahan memiliki ID yang diterjemahkan. Dua aturan mengikutinya:
-
-- Tautan ke bagian di halaman **lain** membawa ID **bahasa Inggris**, yang
-  disalin dari halaman bahasa Inggris. Situs memetakannya ke judul terjemahan
-  pada posisi yang sama, sehingga kedua halaman memerlukan judul yang sama pada
-  tingkat yang sama. Jika tidak, tautan membuka halaman bahasa Inggris pada
-  bagian tersebut.
-- Tautan ke bagian di halaman yang **sama** membawa ID yang dimiliki judul
-  terjemahan pada halaman itu, karena situs tidak mengubahnya.
-
-`python scripts/dev/check_site_anchor_links.py` memeriksa kedua aturan pada
-setiap halaman tanpa membangun situs, dan rangkaian pengujian menjalankannya
-pada setiap perubahan pada situs. Pemeriksaan gagal ketika:
-
-- tautan dengan `#section` menyebutkan judul yang tidak dimiliki halaman yang
-  dibukanya;
-- terjemahan yang mencatat teks bahasa Inggris terkini memiliki judul yang
-  berbeda dari halaman bahasa Inggris, yang akan merusak pemetaan;
-- elemen eksplisit seperti `<a href="/docs/…">` atau `<Card href="/docs/…">`
-  membawa tautan dokumentasi, karena hanya tautan Markdown yang diarahkan ke
-  halaman terjemahan;
-- tautan ditulis secara manual sebagai `/<language>/docs/<page>` untuk halaman
-  yang belum diterjemahkan oleh bahasa itu, yang merupakan duplikat bahasa
-  Inggris;
-- judul berupa judul setext (digarisbawahi dengan `===` atau `---`) atau
-  kosong, karena pemeriksaan tidak dapat menempatkannya di antara judul-judul
-  halaman.
-
-Judul yang teksnya tidak dapat diubah pemeriksaan menjadi ID secara persis
-memakai ID eksplisit sebagai gantinya: `## Heading [#custom-id]`. Mengganti nama
-judul mengubah ID-nya, sehingga tautan ke judul itu di halaman mana pun,
-termasuk terjemahan, kemudian menggagalkan pemeriksaan: perbarui tautannya, atau
-pertahankan ID lama pada judul yang diganti namanya dengan `[#old-id]`.
-
-Situs memilih halaman tujuan sebuah tautan saat situs dibangun, sehingga job
-`docs-build` juga menjalankan
-`python scripts/dev/check_built_docs_links.py site/dist` pada situs yang sudah
-jadi. Pemeriksaan gagal ketika tautan pada halaman terjemahan masih membuka
-halaman bahasa Inggris padahal bahasanya memiliki salinan yang dapat dipakai
-situs, dan ketika tautan bagian menyebutkan ID yang tidak dimiliki halaman
-hasil build yang dibukanya.
+Halaman Arab memiliki `<html lang="ar" dir="rtl">`. Agar tata letak berfungsi di kedua arah,
+atur gaya dengan properti logis (`margin-inline-start`, `padding-inline-end`,
+`inset-inline-start`, `text-align: start`), bukan dengan left dan right. Di dalam teks Arab,
+bungkus nama atau perintah berbahasa Inggris dengan `<bdi>`.

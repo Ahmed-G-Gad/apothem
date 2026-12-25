@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Fail-open contract for the hook dispatcher (``hooks.dispatch``).
 
 Harness deployments invoke the dispatcher as the single entry point for every

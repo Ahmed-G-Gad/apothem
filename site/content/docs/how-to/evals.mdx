@@ -2,37 +2,35 @@
 title: "Run the behavioural evals"
 description: "Measure whether Apothem's commands and subagents fire on the right requests, whether each pipeline stage produces its artifact, and whether a rule changes behaviour, with a cost-capped eval run."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-The conformity gate checks that Apothem's files are well formed. The eval suite
-checks what they do to a session: given a realistic request, does the right
-command or subagent start, does a pipeline stage write the artifact its
-contract names, and does a rule change the reply. Every eval run
-calls a model and is billed, so runs are manual and capped by a cost ceiling.
+The conformity gate checks that Apothem's files are well formed. The evals check
+what those files do to a session: does a realistic request start the right
+command or helper, does a pipeline stage write the file it promises, and does a
+rule change the reply. Every run calls a model and is billed, so you start runs
+by hand, with a cost ceiling.
 
 ## What the suite contains
 
-The suite lives in `evals/` as plain data, one directory per case: a
-`prompt.md` (the request and its run limits), one or more graders, and for
-cases that need files, a `case.yaml` with a `scaffold.sh` that seeds the empty
-workspace. The format is the plugin eval case format (`schema_version: "1.1"`),
-and `evals/case.schema.json` describes it.
+The cases are in `evals/triggers/`, `evals/outcomes/` and `evals/rules/`. Each is
+one folder: a `prompt.md` (the request and its run limits), one or more graders
+and, when the case needs files, a `case.yaml` with a `scaffold.sh` that creates
+them in the empty workspace. It is the plugin eval case format
+(`schema_version: "1.1"`), described by `evals/case.schema.json`.
 
 | Kind | Cases | What passes |
 | --- | --- | --- |
-| Trigger | 148 | Each model-invocable command, model-invocable skill and subagent fires on a request in its domain (68 cases). Each of them stays quiet on a near miss, and so do six of the ten user-invoked-only commands (74 near-miss cases in all). Those six also have a case where a request that matches them exactly must still not start them (6 cases). |
-| Outcome | 32 | One per stage: the eight plan stages, the thirteen research stages and the eleven audit dimensions. Each runs the stage on a seeded workspace and checks the artifact it writes; audit cases also check that nothing in the seeded sources was edited. |
-| Rule effect | 6 pairs | Two copies of one request, one with a sampled rule's text appended to the system prompt and one without. The pair isolates the rule's effect, because an eval run loads no rules of its own. |
+| Trigger | 169 | A command, skill or helper that the model may start does start on a request in its field (83 cases). A near miss does not start the one it resembles (74). One that only you may start stays quiet even on a request that matches it exactly (12). |
+| Outcome | 113 | A plan stage, research stage, audit, command, skill, helper, plugin hook, output style, default-on orchestration setting, the status line or an install from a session does its job on a small seeded task: the file it writes or the reply it gives is right. Audit cases also check that no seeded source was edited. |
+| Rule effect | 59 pairs | The same request, once with a rule's text in the system prompt and once without, for every top-level rule and one detail rule. An eval run loads no rules of its own, so the pair shows that rule's effect alone. |
 
-Graders are free checks wherever they suffice: a pattern over the reply or a
+Graders are free checks wherever that is enough: a pattern in the reply or a
 file, a count of tool calls, or a file that must exist. No case uses a judge
 model today.
 
 ## Run it in CI
 
-The `Evals` workflow runs the whole suite (or one tag) against the shipped
-plugin package. It runs only when started by hand and only when the repository
-variable `RUN_PAID_EVALS` is `true`.
+The `Evals` workflow runs the suite, or one tag of it, against the shipped plugin
+package. It starts only by hand.
 
 1. Add the API key as the repository secret `ANTHROPIC_API_KEY`.
 2. Set the repository variable `RUN_PAID_EVALS` to `true`.
@@ -45,6 +43,7 @@ variable `RUN_PAID_EVALS` is `true`.
 | `judge_model` | yes | The model id for judge graders. |
 | `claude_code_version` | yes | The CLI version to install, as `x.y.z`; it must ship `claude plugin eval`. |
 | `tag` | no | Run only the cases carrying this tag, such as `rule-scoping-regression` or `trigger`. |
+| `shell_cases` | no | `true` runs only the cases that need a shell, with `Bash` granted inside a sandbox. `false` (default) leaves those cases out. |
 | `ablation` | no | `with-without` (default) also runs every case without the plugin and reports the difference; `none` runs only the plugin run. |
 
 The run uploads `eval-results` with `results.json`, `aggregate-result.json` and
@@ -62,25 +61,36 @@ package stays untouched, then run it with both models pinned and a ceiling:
 tmp="$(mktemp -d)"
 cp -R plugins/claude-code "$tmp/plugin"
 cp -R evals "$tmp/plugin/evals"
+# Leave out the cases that need a shell.
+grep -rl --include=prompt.md '^tags:.*needs-bash' "$tmp/plugin/evals" |
+  while read -r p; do rm -r "$(dirname "$p")"; done
 claude plugin eval "$tmp/plugin" --trust-plugin --scaffold \
   --model <model-id> --judge-model <model-id> --max-cost-usd 5 \
   --no-publish --json results.json --allow-tools Write Edit
 ```
 
-`--scaffold` runs the cases' seeding scripts. Outcome cases and the trigger
-cases whose prompt names files both need it. `--allow-tools Write Edit` lets
-outcome cases write their artifacts, and only outcome cases need it. To iterate
-on one case cheaply, add `--case <name> --runs 1 --ablation none`.
-The rule-effect pairs run with `--tag rule-scoping-regression --ablation none`, since
+`--scaffold` runs the scripts that create the cases' files. `--allow-tools Write
+Edit` lets outcome cases write theirs; no other kind needs it. To work on one
+case cheaply, add `--case <name> --runs 1 --ablation none`.
+
+Thirteen outcome cases need a shell and carry the tag `needs-bash`. A case cannot
+grant itself a tool, and `--allow-tools` applies to the whole run, so run these
+apart: stage a fresh copy without the removal step, then pass
+`--tag needs-bash --allow-tools Write Edit Bash`. Claude Code runs `Bash` in an
+eval only inside its sandbox, which native Windows does not have; use macOS,
+WSL2, or Linux with `bubblewrap` and `socat` installed (see
+[Shell grants need a sandbox](https://code.claude.com/docs/en/plugin-evals#shell-grants-need-a-sandbox)).
+
+Run the rule-effect pairs with `--tag rule-scoping-regression --ablation none`:
 the comparison that matters is between the two cases of a pair.
 
 ## Read the results
 
 A case runs three times by default. Its score is the mean share of graders
-that passed; with the no-plugin baseline, the difference between the two scores is
-what the plugin contributed. For a rule-effect pair, compare the score of the
-`-on` case with the `-off` case under the same model: a rule that changes
-nothing scores the same in both.
+that passed. With the no-plugin baseline, the difference between the two scores is
+what the plugin contributed. For a rule-effect pair, compare the `-on` case with
+the `-off` case under the same model: a rule that changes nothing scores the same
+in both.
 
 ## Add or change a case
 
@@ -91,9 +101,9 @@ nothing scores the same in both.
   name equal to its case name, and prefer free graders.
 - A check that a tool is never called sets `min: 0`, `max: 0` and `arm: both`,
   so the run without the plugin is scored the same way.
-- After editing a sampled rule that has a pair, run
+- After editing a rule that has a pair, or an output style, run
   `python scripts/dev/sync_eval_rule_cases.py` to copy its new text into the
-  pair.
+  case.
 
 Validate any change for free; this checks every case against the schema and
 the coverage contract without calling a model:

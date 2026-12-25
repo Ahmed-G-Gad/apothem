@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Design a system prompt for a refund-triage assistant and validate it against happy-path, edge and adversarial test cases. Give me the prompt together with its eval set.

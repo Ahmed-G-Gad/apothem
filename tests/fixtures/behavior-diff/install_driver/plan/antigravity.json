@@ -10,6 +10,16 @@
     "target": "<ROOT>/config/plugins/apothem/plugin.json"
   },
   {
+    "mode": "write_text",
+    "source": "<APOTHEM_SRC>/harnesses/antigravity/templates/plugin-readme.md",
+    "target": "<ROOT>/config/plugins/apothem/README.md"
+  },
+  {
+    "mode": "write_text",
+    "source": "<APOTHEM_SRC>/harnesses/antigravity/templates/logo.svg",
+    "target": "<ROOT>/config/plugins/apothem/assets/logo.svg"
+  },
+  {
     "mode": "command_skills",
     "source": "<APOTHEM_SRC>/commands",
     "target": "<ROOT>/config/plugins/apothem/skills"

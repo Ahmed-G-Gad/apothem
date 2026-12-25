@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Pull parse_header out of src/net/http.py into its own module: first write down what it observably does, then re-derive it clean from that description, then check that nothing regressed.

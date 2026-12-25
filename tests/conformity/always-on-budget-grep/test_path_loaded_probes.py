@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """The matcher counts the path-filtered rules a routine file read loads.
 

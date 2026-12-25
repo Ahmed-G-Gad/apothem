@@ -1,42 +1,36 @@
 ---
-title: "Apothem 对比手工 Qwen Code 配置"
-description: "手工维护 Qwen Code 的设置、命令、技能与子代理，相较于从 Apothem 的共享配置档案渲染它们。"
+title: "Apothem 与手工配置 Qwen Code 的对比"
+description: "在 Qwen Code 的 ~/.qwen 文件夹中手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "6ea6b8e59fdc012a"
+sourceHash: "b26748280e246001"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Qwen Code 读取设置、钩子、`QWEN.md`、原生 Markdown 命令、SKILL.md
-目录以及 Markdown 子代理。Apothem 从共享配置档案渲染有文档记录的设置键，
-并在 Qwen Code 支持的情况下，把共享集合转换为 Qwen 原生的文件系统形态。
+Qwen Code 读取 `~/.qwen/settings.json` 和 `~/.qwen/QWEN.md`，并从它们旁边的文件夹读取命令、技能和子代理（[设置](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/)）。
 
-## 工夫对比
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | `~/.qwen/QWEN.md` | 该文件中的一个带标记的区块。区块外你的文本保持不变 |
+| 规则 | `QWEN.md` 中的文本 | `~/.qwen/.apothem/support/rules/` 中的文件，由区块指向它们 |
+| 技能和命令 | `~/.qwen/skills/` 和 `~/.qwen/commands/` 中的文件 | 写入相同的文件夹 |
+| 子代理 | `~/.qwen/agents/` 中的文件 | 该文件夹中的十二个文件，经过转换 |
+| 钩子 | `settings.json` 中的条目 | 该文件中的 `SessionStart`、`PreToolUse` 和 `Stop` 条目 |
+| MCP 服务器 | `settings.json` 中的 `mcpServers` | 从你的配置档案写入其中 |
 
-| 任务 | 手工配置 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| 编写规则 | 手工维护 QWEN.md 及其支撑文件 | 从共享配置档案渲染或引用 |
-| 配置钩子 | 手工编辑 `settings.json` 钩子条目 | 通过 Qwen Code 的原生钩子映射安装 |
-| 编写命令、技能、代理 | 逐个手工维护每个 Qwen 目录 | 从共享的 Apothem 集合转换 |
-| 让集合与其他工具保持对齐 | 手工，逐工具 | 在 `apothem update` 时自动完成 |
-| 安装 / 移除该配置面 | 手工 | `apothem install` / `apothem uninstall` |
-| 验证配置是否正确 | 手工检查 | `apothem verify --harness qwen-code` |
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## Apothem 管理什么
+## 仍归你管理的内容
 
-qwen-code 适配器写入 `settings.json`，安装 `QWEN.md`，把 Apothem 斜杠命令
-转换为 Qwen 的 Markdown 命令文件，把技能复制到原生技能面，将辅助定义适配为
-Qwen 子代理，并注册 Apothem 钩子分发器。规则、模板和钩子源材料仍保留在
-Apothem 的支持子树下，并从原生上下文中加以引用。
+- 你自己在 `settings.json` 中的键、MCP 服务器和钩子。
 
-## 迁移路径
+## 迁移过来
 
-1. 若尚未创建共享配置档案，运行 `apothem profile init` 来创建它。
-2. 把已有的 Qwen Code 规则、命令、技能和代理移入共享语料库。
-3. 运行 `apothem install --harness qwen-code` 来渲染原生配置面。
-4. 运行 `apothem verify --harness qwen-code` 来确认配置已落地。
-5. 此后每次变更都使用 `apothem update --harness qwen-code`。
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-## 接下来阅读
+```bash
+apothem install --harness qwen-code
+apothem verify --harness qwen-code
+```
 
-- [Qwen Code 适配器参考](/docs/harnesses/qwen-code)
-- [对比概览](/docs/comparison)
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness qwen-code`。
+
+[Qwen Code 页面](/docs/harnesses/qwen-code)列出了所有文件、限制和已知问题。

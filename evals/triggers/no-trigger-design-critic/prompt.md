@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Write the HTML and CSS for a pricing card with three tiers, a highlighted middle tier, and a sign-up button on each.

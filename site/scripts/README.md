@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 <!-- REUSE-IgnoreStart -->
 # Site build & guard scripts
 
@@ -103,7 +101,7 @@ Run any of them from `site/`.
 
 ## Working in this folder
 
-New `.mjs` files begin with the `// SPDX-License-Identifier: MIT` header. A
+A
 script that hard-codes a locale set MUST assert parity against `lib/i18n.ts`
 rather than duplicating it silently — follow the `assertLocaleParity()` pattern
 the sibling scripts use so a locale added to the i18n cohort fails the build here

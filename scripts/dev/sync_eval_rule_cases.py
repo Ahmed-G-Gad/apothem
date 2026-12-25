@@ -1,21 +1,19 @@
-# SPDX-License-Identifier: MIT
+"""Keep the eval cases that carry a rule or an output style in step with it.
 
-# REUSE-IgnoreStart
-"""Keep the rule-effect eval cases in step with the rules they measure.
+Why this exists. A plugin eval run loads no rules and no ``CLAUDE.md`` and
+selects no output style, so a case that measures one carries its text in
+``append_system_prompt``. A rule is measured with a pair of cases that differ
+only by that field: the ``rule-on`` case carries the text, the ``rule-off``
+case does not. An output style has one case. The text is a copy, and a copy
+drifts the moment its source changes. This script rewrites every copy from its
+source; ``--check`` reports drift and exits 1 without writing.
 
-Why this exists. A plugin eval run loads no rules and no ``CLAUDE.md``, so an
-always-on rule's effect is measured with paired cases that differ only by
-``append_system_prompt``: the ``rule-on`` case carries the rule's text, the
-``rule-off`` case does not. That text is a copy, and a copy drifts the moment
-the rule changes. This script rewrites every ``rule-on`` case's
-``append_system_prompt`` from the rule source; ``--check`` reports drift and
-exits 1 without writing, which is what the eval-suite test runs.
-
-The copied text is the rule as a harness delivers it at runtime: the rule file
-without its YAML frontmatter, without the SPDX comment line, and without the
-trailing ``## Bindings`` section (maintainer cross-references, stripped from
-runtime bodies). A case names its rule with the tag ``rule:<name>`` and its condition
-with ``condition:rule-on`` or ``condition:rule-off``.
+The copied text is the source as a harness delivers it at runtime: the file
+without its YAML frontmatter and without the trailing ``## Bindings`` section
+(maintainer cross-references, stripped from runtime bodies). A rule case names
+its rule with the tag ``rule:<name>`` and its condition with
+``condition:rule-on`` or ``condition:rule-off``. An output-style case carries
+the tags ``class:output-style`` and ``component:output-style-<name>``.
 
 Exit codes: 0 in sync (or rewritten); 1 drift found with ``--check``.
 """
@@ -32,6 +30,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SRC = REPO_ROOT / "src"
 EVALS = REPO_ROOT / "evals"
 RULES = SRC / "apothem" / "rules"
+OUTPUT_STYLES = SRC / "apothem" / "output-styles"
 
 try:
     import yaml
@@ -43,16 +42,22 @@ except ModuleNotFoundError:
     import yaml
 
 _FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
-_SPDX_LINE = re.compile(r"^<!-- SPDX-License-Identifier: MIT -->\n?", re.MULTILINE)
 _BINDINGS = re.compile(r"^## Bindings\b.*\Z", re.MULTILINE | re.DOTALL)
 
 
 def runtime_rule_text(rule_path: Path) -> str:
-    """Return a rule's text as delivered at runtime (see module docstring)."""
+    """Return a rule's or an output style's text as delivered at runtime.
+
+    Args:
+        rule_path: The source Markdown file.
+
+    Returns:
+        The body without its frontmatter and its ``## Bindings`` section,
+        stripped, with one final newline.
+    """
     text = rule_path.read_text(encoding="utf-8")
     match = _FRONTMATTER.match(text)
     body = text[match.end() :] if match else text
-    body = _SPDX_LINE.sub("", body)
     body = _BINDINGS.sub("", body)
     return body.strip() + "\n"
 
@@ -77,7 +82,15 @@ _Dumper.add_representer(list, _list_presenter)
 
 
 def dump_frontmatter(fields: dict[str, Any]) -> str:
-    """Return ``---\\n<yaml>---\\n`` for a case or grader frontmatter mapping."""
+    """Render a frontmatter mapping in the layout the eval cases use.
+
+    Args:
+        fields: The mapping, written in its own key order.
+
+    Returns:
+        ``---``, the YAML (multi-line strings as blocks, scalar lists on one
+        line) and ``---``, ready to precede the body.
+    """
     text = yaml.dump(
         fields,
         Dumper=_Dumper,
@@ -90,7 +103,18 @@ def dump_frontmatter(fields: dict[str, Any]) -> str:
 
 
 def split_markdown(path: Path) -> tuple[dict[str, Any], str]:
-    """Return ``(frontmatter mapping, body)`` of a case Markdown file."""
+    """Split a case Markdown file into its frontmatter and its body.
+
+    Args:
+        path: The case file.
+
+    Returns:
+        ``(frontmatter mapping, body)``; the mapping is empty when the file
+        has no frontmatter block.
+
+    Raises:
+        ValueError: The frontmatter is YAML but not a mapping.
+    """
     text = path.read_text(encoding="utf-8")
     match = _FRONTMATTER.match(text)
     if match is None:
@@ -101,50 +125,131 @@ def split_markdown(path: Path) -> tuple[dict[str, Any], str]:
     return fields, text[match.end() :]
 
 
-def rule_on_cases(evals: Path) -> list[tuple[Path, str]]:
-    """Return ``(prompt.md, rule name)`` for every ``condition:rule-on`` case."""
+def _tagged_cases(evals: Path, marker: str, prefix: str) -> list[tuple[Path, str]]:
+    """Return ``(prompt.md, name)`` for every case tagged *marker*.
+
+    The name is what follows *prefix* in the case's one tag that starts with
+    it. A case with no such tag, or with several, raises ``ValueError``.
+    """
     found = []
     for prompt in sorted(evals.rglob("prompt.md")):
         fields, _body = split_markdown(prompt)
         tags = [str(tag) for tag in fields.get("tags", [])]
-        if "condition:rule-on" not in tags:
+        if marker not in tags:
             continue
-        names = [tag.split(":", 1)[1] for tag in tags if tag.startswith("rule:")]
+        names = [tag.removeprefix(prefix) for tag in tags if tag.startswith(prefix)]
         if len(names) != 1:
             raise ValueError(
-                f"{prompt}: a rule-on case names exactly one rule:<name> tag"
+                f"{prompt}: a {marker} case names exactly one {prefix}<name> tag"
             )
         found.append((prompt, names[0]))
     return found
 
 
-def sync(evals: Path, rules: Path, *, check: bool) -> list[str]:
-    """Rewrite (or, with ``check``, only compare) each rule-on case's text."""
+def rule_on_cases(evals: Path) -> list[tuple[Path, str]]:
+    """List the cases that carry a rule's text.
+
+    Args:
+        evals: The ``evals/`` folder.
+
+    Returns:
+        ``(prompt.md, rule name)`` for every ``condition:rule-on`` case,
+        sorted by path.
+
+    Raises:
+        ValueError: A case names no rule, or more than one.
+    """
+    return _tagged_cases(evals, "condition:rule-on", "rule:")
+
+
+def output_style_cases(evals: Path) -> list[tuple[Path, str]]:
+    """List the cases that carry an output style's text.
+
+    Args:
+        evals: The ``evals/`` folder.
+
+    Returns:
+        ``(prompt.md, style name)`` for every ``class:output-style`` case,
+        sorted by path.
+
+    Raises:
+        ValueError: A case names no output style, or more than one.
+    """
+    return _tagged_cases(evals, "class:output-style", "component:output-style-")
+
+
+def _sync_cases(
+    evals: Path, cases: list[tuple[Path, str]], sources: Path, *, check: bool
+) -> list[str]:
+    """Compare each case with ``<sources>/<name>.md``; rewrite it unless *check*."""
     drift = []
-    for prompt, rule in rule_on_cases(evals):
-        source = rules / f"{rule}.md"
+    for prompt, name in cases:
+        source = sources / f"{name}.md"
         if not source.is_file():
-            drift.append(f"{prompt}: rule {rule!r} not found at {source}")
+            drift.append(f"{prompt}: no source file at {source}")
             continue
         expected = runtime_rule_text(source)
         fields, body = split_markdown(prompt)
         if str(fields.get("append_system_prompt", "")).strip() == expected.strip():
             continue
-        drift.append(f"{prompt.relative_to(evals.parent)}: out of step with {rule}.md")
+        drift.append(f"{prompt.relative_to(evals.parent)}: out of step with {name}.md")
         if not check:
             fields["append_system_prompt"] = expected
-            prompt.write_text(dump_frontmatter(fields) + body, encoding="utf-8")
+            prompt.write_text(
+                dump_frontmatter(fields) + body, encoding="utf-8", newline="\n"
+            )
     return drift
 
 
+def sync(evals: Path, rules: Path, *, check: bool) -> list[str]:
+    """Bring each rule-on case's text in step with its rule.
+
+    Args:
+        evals: The ``evals/`` folder.
+        rules: The folder that holds the rule files.
+        check: Report drift without writing.
+
+    Returns:
+        One line per case that was out of step or whose rule is missing;
+        empty when every case matches.
+    """
+    return _sync_cases(evals, rule_on_cases(evals), rules, check=check)
+
+
+def sync_output_styles(evals: Path, styles: Path, *, check: bool) -> list[str]:
+    """Bring each output-style case's text in step with its style.
+
+    Args:
+        evals: The ``evals/`` folder.
+        styles: The folder that holds the output-style files.
+        check: Report drift without writing.
+
+    Returns:
+        One line per case that was out of step or whose style is missing;
+        empty when every case matches.
+    """
+    return _sync_cases(evals, output_style_cases(evals), styles, check=check)
+
+
 def main(argv: list[str] | None = None) -> int:
-    """Sync or check the rule-effect cases; return the exit code."""
+    """Sync or check the rule and output-style cases.
+
+    Args:
+        argv: Command-line arguments; ``None`` reads ``sys.argv``.
+
+    Returns:
+        0 when every case is in step or was rewritten; 1 when ``--check``
+        found drift.
+    """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--check", action="store_true", help="Report drift; write nothing."
     )
     args = parser.parse_args(argv)
-    drift = sync(EVALS, RULES, check=args.check)
+    drift = [
+        *sync(EVALS, RULES, check=args.check),
+        *sync_output_styles(EVALS, OUTPUT_STYLES, check=args.check),
+    ]
     for line in drift:
         print(line)
     if drift and args.check:
@@ -155,14 +260,10 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
     verb = "rewrote" if drift else "in step:"
-    print(
-        f"sync-eval-rule-cases: {verb} {len(drift) or len(rule_on_cases(EVALS))} case(s)"
-    )
+    total = len(rule_on_cases(EVALS)) + len(output_style_cases(EVALS))
+    print(f"sync-eval-rule-cases: {verb} {len(drift) or total} case(s)")
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
-
-# REUSE-IgnoreEnd

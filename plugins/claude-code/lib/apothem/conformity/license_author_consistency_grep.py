@@ -1,15 +1,10 @@
-# SPDX-License-Identifier: MIT
-
 """license-author-consistency-grep: LICENSE author-identity presence check.
 
 Reads the project's ``LICENSE`` file at the repository root and asserts it
-carries a parseable ``Copyright (c) <name>`` author line. Under the D-007
-NARROW verdict the per-file authorship banner is reduced to the single
-``SPDX-License-Identifier: MIT`` line and no longer carries an author name, so
-the historical banner-vs-LICENSE cross-check no longer applies. The root
-``LICENSE`` remains the authoritative carrier of the copyright instrument, so
-this validator now verifies that the LICENSE author identity is present and
-parseable. It never invents author data; when the LICENSE is absent or carries
+carries a parseable ``Copyright (c) <name>`` author line. Files carry no
+per-file license line, so the root ``LICENSE`` is the authoritative carrier of
+the copyright instrument and this validator verifies that its author identity
+is present and parseable. It never invents author data; when the LICENSE is absent or carries
 the canonical pending placeholder it reports the pending state and warns rather
 than asserting a failure.
 

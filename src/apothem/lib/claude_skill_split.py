@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Split a command into a slim ``SKILL.md`` plus on-demand reference files.
 
 Claude Code re-attaches only the first 5,000 tokens of an invoked skill after a
@@ -62,9 +60,6 @@ SLUG_MAX: Final[int] = 40
 #: The source of a native skill is not split, so ``research-suite`` stays above
 #: the cap until its source is restructured; the ceiling stops it growing.
 NATIVE_SKILL_CEILINGS: Final[Mapping[str, int]] = {"research-suite": 24_000}
-
-#: First lines of every reference file: the SPDX line and a blank line.
-REFERENCE_HEADER: Final[str] = "<!-- SPDX-License-Identifier: MIT -->\n\n"
 
 
 class SkillSplitError(ValueError):
@@ -488,7 +483,7 @@ def _block_stub(path: str, trigger: str, digest: str = "") -> str:
 
 
 def _reference_file(content: str) -> str:
-    return f"{REFERENCE_HEADER}{content}\n"
+    return f"{content}\n"
 
 
 @dataclass
@@ -565,6 +560,10 @@ def split_command_skill(text: str, *, budget: int = SPLIT_BUDGET_BYTES) -> Split
             last-resort kinds move in :data:`LAST_RESORT` order. The split
             never raises on size; the tests enforce the cap.
 
+    Returns:
+        The ``SKILL.md`` text, the reference files by name, and which sections and steps
+        moved. A command that already fits keeps its steps in the file.
+
     Raises:
         SkillSplitError: The text has no frontmatter, holds an unterminated
             code fence or a line of the pointer grammar, or has a bare
@@ -635,9 +634,9 @@ def _unwrap(references: Mapping[str, str], path: str) -> str:
         raise SkillSplitError(
             f"pointer names a missing reference file: {path}"
         ) from None
-    if not ref.startswith(REFERENCE_HEADER) or not ref.endswith("\n"):
+    if not ref.endswith("\n"):
         raise SkillSplitError(f"malformed reference file: {path}")
-    return ref[len(REFERENCE_HEADER) : -1]
+    return ref[:-1]
 
 
 def restore_command_skill(skill: str, references: Mapping[str, str]) -> str:
@@ -645,6 +644,13 @@ def restore_command_skill(skill: str, references: Mapping[str, str]) -> str:
 
     The inverse of :func:`split_command_skill` on text before the note is
     appended: it equals :func:`without_bindings` of the split input.
+
+    Args:
+        skill: The split ``SKILL.md`` text.
+        references: Each reference file's text by the name its pointer uses.
+
+    Returns:
+        The command text with every moved section and step back in place.
 
     Raises:
         SkillSplitError: A pointer names a file missing from *references*, or
@@ -656,7 +662,14 @@ def restore_command_skill(skill: str, references: Mapping[str, str]) -> str:
 
 
 def without_bindings(text: str) -> str:
-    """Return *text* minus its ``## Bindings`` sections: what restore yields."""
+    """Return *text* minus its ``## Bindings`` sections: what restore yields.
+
+    Returns:
+        The text with every other section unchanged and in order.
+
+    Raises:
+        SkillSplitError: *text* has no frontmatter.
+    """
     parts = split_frontmatter(_normalize(text))
     if parts is None:
         raise SkillSplitError("missing frontmatter")

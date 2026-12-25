@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Format the reviewed paper for the venue and build the submission package: cover letter, data-availability statement, and the submission checklist.

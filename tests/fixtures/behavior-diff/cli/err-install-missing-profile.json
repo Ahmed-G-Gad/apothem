@@ -7,5 +7,5 @@
     "~/.config/apothem/missing.yaml"
   ],
   "exit_code": 1,
-  "stdout": "Error: Apothem validation failed.\nProfile: <HOME>/.config/apothem/missing.yaml\nField: profile\nReason: profile file does not exist\nFix: Create one with the 'profile init' subcommand of the command you ran, or pass an existing profile with --profile PATH.\nFiles written: none.\n"
+  "stdout": "Error: No profile was found.\nProfile: <HOME>/.config/apothem/missing.yaml\nField: profile\nReason: profile file does not exist\nFix: Create one with the 'profile init' subcommand of the command you ran, or pass an existing profile with --profile PATH.\nFiles written: none.\n"
 }

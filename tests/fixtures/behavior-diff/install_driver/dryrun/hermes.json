@@ -30,6 +30,16 @@
       "ownership_class": "apothem-owned"
     },
     "message": "dry run: no filesystem changes made",
+    "operation": "merge_tree_entries",
+    "outcome": "created",
+    "path": "<ROOT>/.apothem/support/skills",
+    "source": "<APOTHEM_SRC>/harnesses/hermes/templates/skills"
+  },
+  {
+    "detail": {
+      "ownership_class": "apothem-owned"
+    },
+    "message": "dry run: no filesystem changes made",
     "operation": "command_skills",
     "outcome": "created",
     "path": "<ROOT>/.apothem/support/skills",

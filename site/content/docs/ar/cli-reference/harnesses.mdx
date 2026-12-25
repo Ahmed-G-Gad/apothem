@@ -1,86 +1,43 @@
 ---
 title: "harnesses"
-description: "مرجع واجهة سطر الأوامر لمجموعة أوامر apothem harnesses."
+description: "مرجع سطر الأوامر لمجموعة أوامر apothem harnesses."
 machineTranslated: true
-sourceHash: "5a91f98922422cf9"
+sourceHash: "3734b614dc00674b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-سرد محوّلات أُطُر العمل المُسجَّلة وفحصها.
+يسرد المساعدات البرمجية التي يدعمها Apothem، ويفحص أيّ أدواتها موجودة على هذا
+الجهاز، أو يعرض تفاصيل واحد منها.
 
-<bdi>`harnesses`</bdi> مجموعة أوامر ذات أمرين فرعيين: <bdi>`list`</bdi> و<bdi>`show`</bdi>.
-
-## الموجز
+## صيغة الأمر
 
 ```
 apothem harnesses list [--quiet|-q] [--verbose|-v]
+                       [--format plain|json] [--json] [--no-color]
+apothem harnesses detect [--harness NAME|all]
+                       [--quiet|-q] [--verbose|-v]
                        [--format plain|json] [--json] [--no-color]
 apothem harnesses show NAME
                        [--quiet|-q] [--verbose|-v]
                        [--format plain|json] [--json] [--no-color]
 ```
 
-## الأوامر الفرعية
-
-### <bdi>`harnesses list`</bdi>
-
-يسرد كل محوّلات أُطُر العمل المُسجَّلة.
-
-يحمل كل صف JSON الحقل <bdi>`lifecycle`</bdi> بقيمة <bdi>`active`</bdi> أو <bdi>`legacy`</bdi>. وتحت الجدول
-يضيف الإخراج النصي سطرًا لكل محوّل قديم فيه حالته لدى المورّد والمحوّل الذي
-ينبغي للمستخدمين الجدد اختياره بدلًا منه.
-
-| الخيار | الوصف |
-|---|---|
-| <bdi>`--quiet`</bdi>، <bdi>`-q`</bdi> | يُخمِد المخرجات المعلوماتية؛ لا تُصدَر إلا الأخطاء. |
-| <bdi>`--verbose`</bdi>، <bdi>`-v`</bdi> | يُقبَل للاتساق مع الأوامر الأخرى؛ لا يطبع هذا الأمر أي مخرجات إضافية. |
-| <bdi>`--format plain\|json`</bdi> | صيغة المخرجات (الافتراضي: <bdi>`plain`</bdi>). |
-| <bdi>`--json`</bdi> | اختصار لـ <bdi>`--format json`</bdi>. |
-| <bdi>`--no-color`</bdi> | يُعطِّل رموز ألوان <bdi>ANSI</bdi> في المخرجات. |
-| <bdi>`-h`</bdi>، <bdi>`--help`</bdi> | يعرض المساعدة ويخرج. |
-
-### <bdi>`harnesses show NAME`</bdi>
-
-يعرض تفاصيل محوّل إطار عمل محدّد. <bdi>`NAME`</bdi> هو مُعرِّف إطار العمل بصيغة
-<bdi>kebab-case</bdi>؛ شغِّل <bdi>`apothem harnesses list`</bdi> لرؤية المُعرِّفات
-المتاحة.
-
-يحمل إخراج JSON الحقلين <bdi>`lifecycle`</bdi> و<bdi>`successor`</bdi> (المحوّل الذي يُختار بدلًا
-منه، أو <bdi>`null`</bdi>)، ويضيف الإخراج النصي سطر Status للمحوّل القديم.
-
-| الخيار | الوصف |
-|---|---|
-| <bdi>`NAME`</bdi> | محوّل إطار العمل المراد فحصه (وسيط موضعي مطلوب). |
-| <bdi>`--quiet`</bdi>، <bdi>`-q`</bdi> | يُخمِد المخرجات المعلوماتية؛ لا تُصدَر إلا الأخطاء. |
-| <bdi>`--verbose`</bdi>، <bdi>`-v`</bdi> | يُقبَل للاتساق مع الأوامر الأخرى؛ لا يطبع هذا الأمر أي مخرجات إضافية. |
-| <bdi>`--format plain\|json`</bdi> | صيغة المخرجات (الافتراضي: <bdi>`plain`</bdi>). |
-| <bdi>`--json`</bdi> | اختصار لـ <bdi>`--format json`</bdi>. |
-| <bdi>`--no-color`</bdi> | يُعطِّل رموز ألوان <bdi>ANSI</bdi> في المخرجات. |
-| <bdi>`-h`</bdi>، <bdi>`--help`</bdi> | يعرض المساعدة ويخرج. |
-
-## أمثلة
-
-```bash
-apothem harnesses list
-apothem harnesses list --json
-apothem harnesses show claude-code
-apothem harnesses show claude-code --json
-```
-
-مُعرِّفات أُطُر العمل المُسجَّلة هي:
+أسماء المساعدات البرمجية:
 
 ```text
 antigravity
 claude-code
+cline
 codebuddy
 codex
-cursor
+deepseek-harness
 gemini-cli
 github-copilot
 glm
+grok-build
 hermes
 kimi-code
 kiro
+muse-code
 open-claw
 opencode
 qwen-code
@@ -89,16 +46,79 @@ windsurf
 zed
 ```
 
+## الأوامر الفرعية
+
+### `harnesses list`
+
+يسرد كل مساعد برمجي، وهل Apothem مثبَّت له، وهل أداته على
+هذا الجهاز، وأين يكتب Apothem. ويسمّي سطرٌ تحت الجدول كل محوِّل قديم (يتلقّى
+إصلاحات فقط)، وحالة المزوّد، والمحوِّل الذي تختاره بدلًا منه.
+
+في JSON، لكل مُدخَلة `name` و`installed` و`output_path` و`lifecycle` (`active`
+أو `legacy`) و`tool_present` و`tool_signal`: `executable` أو `app` أو
+`config-home` أو `not-applicable`، أو `null` حين لا توجد الأداة.
+
+### `harnesses detect`
+
+يفحص هل أداة كل مساعد برمجي موجودة على هذا الجهاز، كما يفعل
+[`install`](/docs/cli-reference/install#tool-detection): أمرها في
+`PATH`، ثم مجلد تهيئتها أو ملفها. ولا يشغّل أي برنامج ولا يكتب
+شيئًا. ويطبع الخرج العادي سطرًا لكل مساعد برمجي:
+
+```text
+✓ kiro: found (kiro-cli on PATH (…))
+✗ kiro: Kiro not found (looked for kiro-cli on PATH; ~/.kiro)
+```
+
+يخرج بالرمز `0` حين توجد الأداة المسمّاة (ومع `all`، حين توجد أيٌّ منها)، وبالرمز `1` حين
+لا توجد، ليستطيع سكربت تشغيله قبل `install`. والاسم غير المعروف يخرج بالرمز `64`. وتختلف حالتان:
+
+- ليس لدى <bdi>GLM</bdi> أداة تُكتشَف. إذا سمّيته عُدّ موجودًا؛ ومع `all` لا
+  يُحتسَب.
+- إذا ضُبط `APOTHEM_INCLUDE_ABSENT` على `1` أو `true` أو `yes` أو `on`، خرج بالرمز `0`
+  مهما وجد، لأن `install` حينئذ لا يتخطّى شيئًا.
+
+في JSON، لكل مُدخَلة `name` و`display_name` و`present` و`signal` و`detail` و`looked_for` (كل موضع بحث فيه) و`fallback_only` (`true` حين لا يُعثَر إلا على
+مجلد التهيئة لأداة ليس لها أمر موثَّق).
+
+### `harnesses show NAME`
+
+يعرض اسم مساعد برمجي واحد، ونطاقه (مجلدك الرئيسي أو مشروع)، وهل
+Apothem مثبَّت له، وأين يكتب Apothem. ويحصل المحوِّل القديم أيضًا على
+سطر <bdi>Status</bdi>. وفي JSON، يكون `lifecycle` إما `active` أو `legacy`، و`successor` هو
+المحوِّل الذي تختاره بدلًا منه، أو `null`.
+
+## الخيارات
+
+| الخيار | الوصف |
+|---|---|
+| `NAME` | المساعد البرمجي المراد عرضه (مع `show` فقط؛ مطلوب). |
+| `--harness NAME` | المساعد البرمجي المراد فحصه، أو `all` (مع `detect` فقط؛ الافتراضي: `all`). |
+| `--quiet`, `-q` | يطبع الأخطاء فقط. |
+| `--verbose`, `-v` | مقبول للاتساق؛ ولا يطبع شيئًا إضافيًا. |
+| `--format plain\|json` | صيغة الخرج (الافتراضي: `plain`). |
+| `--json` | اختصار `--format json`. |
+| `--no-color` | يعطّل رموز ألوان ANSI في الخرج. |
+| `-h`, `--help` | يعرض المساعدة ويخرج. |
+
+## أمثلة
+
+```bash
+apothem harnesses list
+apothem harnesses detect --harness claude-code --json
+apothem harnesses show claude-code
+```
+
 ## رموز الخروج
 
 | الرمز | المعنى |
 |---|---|
-| 0 | نجاح |
-| 1 | لم يُعثَر على إطار العمل (<bdi>`harnesses show`</bdi> مع <bdi>`NAME`</bdi> غير معروف)، أو أخفق كل محوّل في التحميل أو الإبلاغ (<bdi>`harnesses list`</bdi>) |
-| 2 | أُدرِج محوّل واحد على الأقل، لكن محوّلًا واحدًا على الأقل أخفق في الإبلاغ (<bdi>`harnesses list`</bdi>) |
-| 64 | خطأ في الاستخدام: خيار أو أمر غير معروف، أو قيمة خيار مفقودة أو غير صالحة. مع <bdi>`--json`</bdi> يكون الخطأ غلاف <bdi>JSON</bdi> بالرمز <bdi>`cli.usage`</bdi>. |
+| 0 | نجاح. |
+| 1 | `NAME` غير معروف (`show`)، أو لم توجد الأداة (`detect`)، أو لم يستطع أي محوِّل الإبلاغ (`list`). |
+| 2 | سُرِدت بعض المحوِّلات وأخفق واحد على الأقل في الإبلاغ (`list`). |
+| 64 | اسم غير معروف في `--harness` (`detect`، بالرمز `harness.unknown` مع `--json`). خطأ في استعمال الأمر: خيار أو أمر غير معروف، أو قيمة خيار ناقصة أو غير صالحة. ومع `--json` يكون الخطأ مغلّف JSON برمز `cli.usage`. |
 
 ## انظر أيضًا
 
-- [<bdi>apothem doctor</bdi>](/docs/cli-reference/doctor) — يُشغِّل تشخيصات التثبيت على مستوى النظام
-- [<bdi>apothem verify</bdi>](/docs/cli-reference/verify) — يتحقّق من تثبيت محوّل إطار عمل
+- [محوِّلات المساعدات البرمجية](/docs/harnesses): صفحة لكل مساعد برمجي
+- [apothem status](/docs/cli-reference/status): ما هو مثبَّت، وهل يطابق ملفك التعريفي

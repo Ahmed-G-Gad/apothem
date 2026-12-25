@@ -1,13 +1,12 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """Frontmatter-carrying rule files keep their frontmatter at byte 0.
 
-Cursor, Kiro, Trae, CodeBuddy and Windsurf read a rule file's activation mode
+Grok Build, Kiro, Trae, CodeBuddy and Windsurf read a rule file's activation mode
 from YAML frontmatter that must be the first content in the file (Kiro:
 https://kiro.dev/docs/steering/ "The inclusion configuration must be the first
-content in the file"; Cursor: https://cursor.com/docs/context/rules, both
-retrieved 2026-10-02). The managed-block merge therefore emits a frontmatter-
+content in the file", retrieved 2026-10-02; Grok Build reads a rule's type from
+its frontmatter: https://docs.grok.com/build/agents-window/rules, retrieved
+2026-12-21). The managed-block merge therefore emits a frontmatter-
 carrying body as frontmatter first, then the BEGIN sentinel, the body and the
 END sentinel, and the merge and remove paths recognise that shape.
 """
@@ -28,7 +27,7 @@ from apothem.lib.harness_materializer import (
 from apothem.lib.harness_registry import get_harness_entry, load_adapter_class
 
 _FM = '---\nalwaysApply: true\ndescription: "Apothem rules"\n---\n'
-_BODY = _FM + "\n<!-- SPDX-License-Identifier: MIT -->\n\n# Apothem\n\nGovernance.\n"
+_BODY = _FM + "\n# Apothem\n\nGovernance.\n"
 
 
 def _strict_frontmatter(text: str) -> dict[str, object]:
@@ -115,7 +114,7 @@ def test_body_without_frontmatter_keeps_sentinel_first_shape() -> None:
     assert remove_managed_block(merged) == ""
 
 
-_RULE_FILE_HARNESSES = ("cursor", "kiro", "trae", "codebuddy", "windsurf")
+_RULE_FILE_HARNESSES = ("grok-build", "kiro", "trae", "codebuddy", "windsurf")
 
 
 @pytest.mark.parametrize("harness", _RULE_FILE_HARNESSES)

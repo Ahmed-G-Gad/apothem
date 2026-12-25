@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Extract a single version's release notes from CHANGELOG.md.
 
 Purpose: the release.yml workflow needs a clean Markdown body for the GitHub
@@ -284,6 +282,9 @@ def fit_to_limit(body: str, version: str, limit: int = MAX_BODY_CHARS) -> str:
     entries ends with a line that counts them, and the body ends with a link
     to the full notes in the tagged CHANGELOG.md.
 
+    Returns:
+        The body to publish.
+
     Raises:
         ValueError: If the body cannot fit even with every entry dropped, or
             a section that must be shortened has a shape other than ``- ``
@@ -316,7 +317,15 @@ def fit_to_limit(body: str, version: str, limit: int = MAX_BODY_CHARS) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point. Returns the process exit code."""
+    """CLI entry point. Returns the process exit code.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the notes were written, 1 when they are missing or cannot be shortened, 2
+        when the changelog file is missing.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True, help="Semver, e.g. 1.2.3")
     parser.add_argument(

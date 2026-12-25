@@ -1,57 +1,35 @@
 ---
-title: "Apothem versus penyambungan backend GLM mentah"
-description: "Mengapa merutekan konfigurasi backend GLM (Z.ai) melalui Apothem alih-alih menyambungkan variabel lingkungan secara manual per proyek."
+title: "Apothem vs penyambungan backend GLM mentah"
+description: "Yang Anda atur manual untuk mengarahkan alat ke GLM (Z.ai), yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "5f27ebf7f953394a"
+sourceHash: "1a6dbebb8dca2b11"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-GLM (Z.ai) adalah backend model yang diarahkan oleh alat yang kompatibel
-dengan menyetel base URL dan sebuah kunci. Anda dapat mengekspor variabel
-lingkungan tersebut dengan tangan, per proyek, per mesin, selamanya. Adapter glm
-milik Apothem mencatat endpoint backend dan placeholder yang dapat dikonfigurasi
-operator dalam satu berkas penyedia dan menulis templat yang sama ke setiap
-proyek. Halaman ini membandingkan penyambungan manual backend tersebut dengan
-mengelolanya melalui Apothem.
+GLM (Z.ai) adalah backend model, bukan alat: Anda mengarahkan alat yang kompatibel ke sana dengan
+URL dasar dan sebuah kunci ([dokumentasi Z.ai](https://docs.z.ai/devpack/tool/claude)).
+Apothem menulis satu berkas di proyek yang mencatat pengaturan itu, dan tidak menulis apa pun lagi.
 
-## Perbandingan upaya
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| URL dasar kompatibel Anthropic | Ekspor di setiap shell atau proyek | `https://api.z.ai/api/anthropic`, di `.apothem/providers/glm.toml` |
+| URL dasar kompatibel OpenAI | Ekspor di setiap shell atau proyek | `https://api.z.ai/api/coding/paas/v4`, di berkas yang sama |
+| Kunci dan nama model | Atur sendiri | Placeholder yang Anda lengkapi |
+| Instruksi, skill, agen pembantu, dan hook | Milik alat yang Anda pakai dengan GLM | Pasang Apothem untuk alat itu |
 
-| Tugas | Konfigurasi manual mentah | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Mencatat URL backend | Menghafal dan mengekspor ulang per proyek | Ditulis ke dalam satu berkas penyedia |
-| Sumber kebenaran | Ekspor milik masing-masing shell | Satu berkas penyedia kanonis |
-| Menjaga backend tetap selaras antarproyek | Menyambungkan ulang per proyek | Templat yang sama ditulis ke setiap proyek ketika berkas itu tidak ada; suntingan berikutnya tetap berada di berkas masing-masing proyek |
-| Memulihkan konfigurasi | Mengekspor ulang di setiap proyek | `apothem update --harness glm --project <path>` menulis berkas itu lagi hanya ketika berkas tersebut hilang |
-| Menghapus konfigurasi | Hapus manual | `apothem uninstall` mencadangkan berkas itu, lalu menghapusnya hanya selama berkas itu masih berupa templat yang belum disunting yang ditulis Apothem |
+## Yang tetap milik Anda
 
-## Apa yang dikelola Apothem
+- Kunci Z.ai Anda: Apothem tidak pernah menulis kunci asli.
+- Seluruh berkas, begitu berkas itu ada. Instalasi atau pembaruan hanya menulisnya jika
+  berkas itu belum ada, dan pencopotan mencadangkan lalu membuangnya hanya selama belum disunting.
 
-Adapter glm menulis satu berkas penyedia di
-`<project>/.apothem/providers/glm.toml` dan tidak menulis apa pun selain itu.
-Adapter ini mencatat base URL yang kompatibel dengan Anthropic
-(`https://api.z.ai/api/anthropic`), base URL yang kompatibel dengan OpenAI
-(`https://api.z.ai/api/coding/paas/v4`), sebuah placeholder token autentikasi,
-dan placeholder pemetaan model. Kunci Z.ai Anda dan pilihan ID model Anda tetap
-menjadi milik operator — Apothem tidak pernah menulis rahasia sungguhan dan
-tidak mematok ID model yang mudah berubah antarversi.
+## Beralih ke Apothem
 
-## Jalur migrasi
+```bash
+apothem install --harness glm --project <path>
+apothem verify --harness glm --project <path>
+```
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum
-   melakukannya. Berkas glm tidak mengambil apa pun dari profil, tetapi setiap
-   eksekusi install dan update memuatnya.
-2. Jalankan `apothem install --harness glm --project <path>` untuk menulis
-   berkas penyedia `glm.toml`.
-3. Isi kunci Z.ai Anda dan ID model yang Anda inginkan dari
-   [dokumentasi Z.ai](https://docs.z.ai/devpack/tool/claude) yang terkini.
-4. Jalankan `apothem verify --harness glm --project <path>` untuk mengonfirmasi
-   bahwa konfigurasi telah mendarat.
-5. Sunting `.apothem/providers/glm.toml` untuk setiap perubahan berikutnya.
-   Apothem tidak pernah menulis ulang berkas penyedia yang sudah ada;
-   `apothem update --harness glm --project
-   <path>` menulisnya lagi hanya ketika berkas itu hilang.
+Lalu isi kunci Anda dan nama model dari dokumentasi Z.ai, dan lakukan perubahan
+berikutnya di berkas itu. Berkas ini tidak mengambil apa pun dari profil Anda.
 
-## Baca berikutnya
-
-- [Referensi adapter GLM](/docs/harnesses/glm)
-- [Ikhtisar perbandingan](/docs/comparison)
+[Halaman GLM](/docs/harnesses/glm) memuat setiap berkas, batas, dan masalah yang diketahui.

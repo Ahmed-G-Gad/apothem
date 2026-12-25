@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavioral coverage for the cross-file binding-reciprocity corpus walk.
 
 The corpus matcher walks a ``rules/*.md`` tree and reports every ``↔``
@@ -32,7 +30,7 @@ def _rule(*bindings_lines: str) -> str:
             "",
             "Body prose.",
             "",
-            "## Bindings (§0.j five-direction)",
+            "## Bindings",
             "",
             *bindings_lines,
             "",
@@ -106,7 +104,7 @@ def test_non_rule_cross_bound_citation_is_ignored(tmp_path: Path) -> None:
         {
             "alpha": _rule(
                 "- **Cross-bound with ↔** `conformity/orphan_output_grep.py` "
-                "(mechanical arm); `skills/workflow/SKILL.md` (reachable capability)."
+                "(mechanical arm); `skills/plan-suite/SKILL.md` (reachable capability)."
             ),
         },
     )
@@ -151,12 +149,12 @@ def test_fenced_example_bindings_block_is_not_the_real_section(tmp_path: Path) -
             "Illustrating the shape:",
             "",
             "```markdown",
-            "## Bindings (§0.j five-direction)",
+            "## Bindings",
             "",
             "- **Cross-bound with ↔** `rules/ghost.md` (example only)",
             "```",
             "",
-            "## Bindings (§0.j five-direction)",
+            "## Bindings",
             "",
             "- **Cross-bound with ↔** `rules/beta.md` (real sibling).",
             "",

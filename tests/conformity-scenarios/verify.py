@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Conformity-fixture verification driver.
 
 Iterates every fixture under ``fixtures/F-*-*/``, loads its

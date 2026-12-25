@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Bibliography entries from identifiers
 
 Detail for `entries` mode of `skills/paper-toolkit/SKILL.md`. The mode turns a list of identifiers into reference entries in one normalised form, each field copied from an opened record. It operationalizes R4 (every citation resolves to a real source, permalinked, DOI-stamped, or commit-pinned) and, when an entry cites the study's own deposited data or code, the persistent identifiers of R8, from `skills/research-suite/references/rigor-mandates.md`; it adds no mandate. An entry states that a record was opened. Whether the work supports a sentence in the draft is for `agents/citation-auditor.md`.
@@ -35,7 +33,7 @@ The type comes from the record's own type, not from the venue name or the look o
 | software or code release | misc, kind named (software) |
 | any other type, or none stated | misc, the record's type named in `note`; never forced into article |
 
-Where the project's toolchain has dedicated `dataset` and `software` types, use them. The required fields for each type are in the table in `reference-style-pass.md`.
+Where the project's toolchain has dedicated `dataset` and `software` types, use them. `inproceedings`, `incollection`, `techreport` and `misc` exist in classic BibTeX and in biblatex; `thesis` is biblatex only, so a classic BibTeX file takes `phdthesis` or `mastersthesis`. The required fields for each type are in the table in `reference-style-pass.md`.
 
 An unpublished manuscript has no registry record. Its entry is made only from a copy the user supplied; the status (in preparation, under review) and the date come from the user, and `note` carries the status and, when the user names one, where the copy is held. The report flags it `no public record`. Such an entry does not meet R4 on its own, and the report says so.
 
@@ -80,4 +78,4 @@ After the table: the unresolved identifiers with the reason for each, every look
 
 - To check that each listed work exists as described and supports its sentence, use `agents/citation-auditor.md`.
 - To check the finished file, run `style` mode (S1 to S8).
-- To find sources for a topic rather than resolve identifiers already in hand, use `skills/multi-source-research/SKILL.md` or `agents/research-scout.md`.
+- To find sources for a topic rather than resolve identifiers already in hand, use `/research --depth light` or `agents/research-scout.md`.

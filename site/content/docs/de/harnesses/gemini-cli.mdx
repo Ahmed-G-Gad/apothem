@@ -1,31 +1,21 @@
 ---
 title: "Gemini CLI"
-description: "Apothem-Harness-Adapter für Gemini CLI (veraltet; neue Nutzer wählen Antigravity)."
+description: "Was Apothem für Gemini CLI in einem Projekt einrichtet, wer das Werkzeug noch nutzen kann, wie Werkzeuggrenzen und MCP-Freigaben für Helfer funktionieren und was eine Erweiterungsaktualisierung fragt."
 machineTranslated: true
-sourceHash: "d7d509c46fab4a3f"
+sourceHash: "8edb04122641fb4d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Anbieter:** Google
-- **Installationsname:** `gemini-cli`
-- **Status:** Veraltet (nur Wartung)
-- **Native Konfiguration:** projektlokale `GEMINI.md` und `.gemini/`
+Googles Gemini CLI erhält in Ihrem Projekt einen Anweisungsblock, Befehle, Skills und Helfer.
+Dieser Adapter ist veraltet: Er erhält Fehlerbehebungen, keine neuen Funktionen.
 
-**Veralteter Adapter.** Google hat Gemini CLI am 2026-06-18 für kostenlose
-Konten und die Pro- und Ultra-Einzelabos eingestellt und diese Nutzer zu
-Antigravity CLI verschoben
+**Die meisten privaten Nutzer sollten stattdessen [Antigravity](/docs/harnesses/antigravity)
+installieren.** Am 2026-06-18 hat Google aufgehört, Gemini CLI für kostenlose Konten und für die
+privaten Abonnements Pro und Ultra bereitzustellen, und diese Nutzer auf die Antigravity CLI
+umgestellt
 ([Google Developers Blog, 2026-05-19](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
-Konten mit Gemini Code Assist Standard oder Enterprise und kostenpflichtige
-Gemini-API-Schlüssel behalten Gemini CLI, und Google veröffentlicht weiterhin
-Releases davon ([Releases](https://github.com/google-gemini/gemini-cli/releases), gelesen am 2026-11-28). Apothem hält
-diesen Adapter für diese Konten installierbar und behebt seine Fehler, fügt
-ihm aber keine neuen Funktionen hinzu. Wenn Sie neu bei Apothem sind oder ein
-kostenloses Konto oder ein Pro- oder Ultra-Einzelabo nutzen, installieren Sie
-stattdessen den [Antigravity-Adapter](/docs/harnesses/antigravity):
-
-```bash
-apothem install --harness antigravity
-```
+Konten von Gemini Code Assist Standard und Enterprise sowie bezahlte Gemini-API-Schlüssel behalten es, und
+Google veröffentlicht weiterhin [Releases](https://github.com/google-gemini/gemini-cli/releases)
+(gelesen am 2026-12-22).
 
 ## Installation
 
@@ -33,167 +23,73 @@ apothem install --harness antigravity
 apothem install --harness gemini-cli --project /path/to/project
 ```
 
-Der Adapter arbeitet auf Projektebene. Er installiert die `GEMINI.md` des
-Projekts, konvertiert Apothem-Commands in Gemini-TOML-Slash-Commands,
-normalisiert lokale Helferdefinitionen und legt nicht native
-Unterstützungskohorten unter `.gemini/.apothem/support/` ab.
-Auch andere Coding-Werkzeuge lesen eine `GEMINI.md` im Projekt, daher ist der
-Apothem-Block darin als projektweite Anleitung geschrieben, die kein einzelnes
-Werkzeug als Leser nennt.
+## Was geschrieben wird
 
-**Geschriebene Dateien:**
+Alles kommt in das Projekt. Nach `~/.gemini/` wird nichts geschrieben.
 
-```text
-GEMINI.md
-.gemini/commands/*.toml
-.gemini/agents/*.md
-.gemini/skills/
-.gemini/.apothem/support/
-```
+| Im Projekt | Was es ist |
+| --- | --- |
+| `GEMINI.md` | Ein Apothem-Block mit Ihrem Profil und den Regeln in Kurzform. Ihr Text darum herum bleibt |
+| `.gemini/commands/*.toml` | Befehle. Gemini CLI führt einen nur aus, wenn Sie ihn eingeben |
+| `.gemini/skills/` | Skills |
+| `.gemini/agents/*.md` | [Helfer](#helfer) |
+| `.gemini/.apothem/support/` | Regeln, Vorlagen und Hook-Dateien, zum Nachschlagen |
+| `.apothem/` | Die Daten des Projekts: `contexts/`, `learning/`, `memory/` und `plans/` |
 
-Das Projekt erhält außerdem den Datenordner, den jede Projektinstallation
-anlegt, standardmäßig `.apothem/`, mit `contexts/`, `learning/`, `memory/` und
-`plans/` darin.
+- **`GEMINI.md` können Sie bedenkenlos committen.** Sie enthält keinen Pfad von Ihrem Rechner. Auch andere Werkzeuge lesen sie,
+  deshalb nennt der Block kein einzelnes Werkzeug als Leser.
+- **Befehle verlieren ihre Kopffelder,** etwa die Werkzeugliste und den Argumenthinweis. Nur die
+  Beschreibung und die Anweisungen werden übernommen.
+- **Hooks werden nicht registriert.** Ihre `settings.json` wird nicht angerührt.
+- **Ausgelassener Name:** `plan`. Gemini CLI verwendet `/plan` und benennt einen Projektbefehl um, der
+  den Namen eines eingebauten Befehls belegt.
 
-## Zuordnung von Profil zu nativer Konfiguration
+**Browser und Desktop:** Die Browsersteuerung ist über seinen Browser-Helfer eingebaut, der Chrome 144 oder neuer braucht und beim ersten Mal um Ihre Zustimmung bittet. Die Desktopsteuerung kommt von einem MCP-Server, den Sie hinzufügen.
 
-Der Adapter liest die gemeinsamen Kohorten von Apothem und leitet jede über
-eine Gemini-kompatible Oberfläche. Markdown-Regeln, Templates und
-Hook-Material verbleiben unter `.gemini/.apothem/support/`, weil sie
-Unterstützungsmaterial sind und kein Gemini-natives Regelverzeichnis.
-Der Apothem-Block in `GEMINI.md` endet mit einem Abschnitt zu den
-Apothem-Unterstützungsdateien, der relativ zum Projektstammverzeichnis das
-Verzeichnis unter `.gemini/.apothem/support/` nennt, gegen das jeder Verweis im
-Repository-Stil (`rules/<name>.md`, `templates/...`, `hooks/...`) aufgelöst
-wird. Die Pfade sind relativ, damit eine committete `GEMINI.md` keinen
-maschinenspezifischen Pfad enthält.
+### Es liest auch zwei Stellen in Ihrem Home-Verzeichnis [#it-also-reads-two-folders-in-your-home]
 
-Jeder konvertierte Command in `.gemini/commands/` enthält eine `description`
-und einen `prompt`. Der Prompt besteht nur aus den Anweisungen des Commands;
-die Apothem-Metadaten am Anfang der Quelldatei (Version, Werkzeugliste und
-ähnliche Felder) werden weggelassen, sodass das Modell sie niemals als
-Anweisungen liest. Gemini führt einen benutzerdefinierten Command nur aus, wenn
-Sie ihn eingeben.
-
-Helferdefinitionen in `.gemini/agents/` behalten ihre Werkzeugbeschränkungen
-und ihr Turn-Limit: Die `tools`-Freigabe der Quelle, abzüglich
-`disallowedTools`, wird zu einer Gemini-`tools`-Erlaubnisliste aus
-Gemini-Werkzeugnamen, und `maxTurns` wird zu `max_turns`. Ein Nur-Lese-Helfer
-erhält daher kein Werkzeug `write_file` oder `replace`. Es wird kein Modell
-gesetzt, sodass jeder Helfer das Modell der Sitzung erbt.
-
-Ein Helfer, den der Profilschlüssel `agent_mcp_servers` aufführt, erhält
-außerdem in seiner `tools`-Erlaubnisliste pro benanntem Server einen Eintrag
-`mcp_<server>_*`, sodass er die Werkzeuge dieses Servers aufrufen kann und die
-keines anderen Servers; ohne den Schlüssel behält jeder Helfer die einfache
-Erlaubnisliste (siehe
-[MCP-Server](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)).
-Apothem schreibt hier nur für einen Servernamen aus Buchstaben, Ziffern und `-`
-eine Freigabe, weil `Gemini CLI` einen Namen mit Unterstrich nicht ansprechen
-kann; jeder andere Name wird übersprungen und gemeldet, ebenso eine Freigabe für
-einen Helfer, der bereits jeden MCP-Server erreicht.
-
-## Kompatibilitätshinweise
-
-`~/.gemini/` bleibt Gebiet auf Benutzerebene für Werkzeuge, die ein globales
-Gemini-Profil verwenden. Der Gemini CLI-Adapter schreibt nur in das über
-`--project` übergebene Projekt.
-
-Gemini CLI lädt außerdem zwei Orte in Ihrem Home-Verzeichnis, die andere
-Apothem-Installationen schreiben: `~/.agents/skills/`, Teil seiner Skill-Ebene
-auf Benutzerebene, wo mehrere Installationen die Skills von Apothem schreiben
-(die [Harness-Registry](/docs/reference/harness-registry#shared-roots) listet
-sie auf), und `~/.gemini/GEMINI.md`, wo die
-[Antigravity](/docs/harnesses/antigravity)-Installation einen Apothem-Block
-schreibt. Enthält einer der beiden Orte bereits Apothem-Inhalte, gibt die
-Installation von `gemini-cli` einen Hinweis aus, der den Ort und die
+Gemini CLI lädt `~/.agents/skills/` und `~/.gemini/GEMINI.md`, wohin
+[andere Apothem-Installationen schreiben](/docs/reference/harness-registry#shared-roots). Enthält eine davon
+bereits Apothem-Inhalt, gibt die Installation einen Hinweis aus, der die Stelle und die
 Installation nennt, die ihn geschrieben hat.
 
-## Verifizierung
+### Helfer
 
-```bash
-apothem verify --harness gemini-cli --project /path/to/project
-```
+Ein Helfer behält seine Grenzen. Seine erlaubten Werkzeuge, abzüglich der verweigerten, werden zu einer Liste von
+Gemini-Werkzeugnamen, sodass ein Nur-Lese-Helfer weder `write_file` noch `replace` hat. Sein Turn-Limit
+wird zu `max_turns`, und `agents.max_turns` im Profil ändert es. Es wird kein Modell gesetzt, deshalb verwendet er das der Sitzung.
 
-Der Befehl verify bestätigt Folgendes:
+Damit ein Helfer einen MCP-Server nutzen kann, nennen Sie beide in
+[`agent_mcp_servers`](/docs/reference/mcp#give-a-helper-access-to-mcp-servers) des Profils. Er erhält dann
+die Werkzeuge dieses Servers und die keines anderen. Der Name des Servers darf nur Buchstaben, Ziffern und
+`-` enthalten, weil Gemini CLI keinen mit Unterstrich ansprechen kann. Die Installation überspringt und meldet
+jeden anderen Namen sowie eine Freigabe für einen Helfer, der bereits jeden Server erreicht.
 
-1. Die native Konfiguration existiert am erwarteten Pfad.
-2. Jedes verwaltete Ziel existiert; verwaltete Dateien sind nicht leer, und
-   JSON- oder YAML-Konfigurationen lassen sich parsen. Fügen Sie `--profile PATH`
-   hinzu, um außerdem zu bestätigen, dass die installierten Dateien zu diesem
-   Profil passen.
-3. Die adapterspezifische Verifizierungsroutine meldet Erfolg.
+## Die Erweiterung
 
-## Aktualisierung
+Die [Gemini-CLI-Erweiterung](/docs/install) fügt einen Befehl hinzu, `/apothem`, der diese
+Installation ausführt.
 
-```bash
-apothem update --harness gemini-cli --project /path/to/project
-```
+- **In einer Container-Sandbox kann `/apothem` fehlschlagen.** Er braucht `npx`, das das standardmäßige Sandbox-Image
+  in Releases ab dem 15. Dezember 2026 nicht enthält. Führen Sie ihn außerhalb der Sandbox aus, oder verwenden
+  Sie ein Image mit `npx` ([Sandboxing](https://geminicli.com/docs/cli/sandbox/)).
+- **Jede Aktualisierung bittet um Ihre Zustimmung.** Releases ab dem 8. Dezember 2026 fragen erneut, wenn sich der Inhalt einer
+  Erweiterung ändert, und jedes Apothem-Release ändert `/apothem`. Lehnen Sie ab,
+  behalten Sie die Version, die Sie haben
+  ([Erweiterungsreferenz](https://geminicli.com/docs/extensions/reference/)).
 
-Aktualisiert `GEMINI.md`, die konvertierten Commands, die lokalen
-Helferdefinitionen, die installierten Skills und den Unterstützungs-Teilbaum
-`.gemini/.apothem/support/`.
+## Wenn Ihre `skills/AGENTS.md` verschwunden ist
 
-## Deinstallation
+Frühere Releases haben bei jeder Installation und Aktualisierung die eigene `skills/AGENTS.md` eines Projekts (im Projektstamm, nicht unter
+`.gemini/`) entfernt. Dieses Release lässt sie unverändert. Zuvor wurde eine Kopie
+unter `~/.apothem/backups/<timestamp>/gemini_cli/` gespeichert.
 
-```bash
-apothem uninstall --harness gemini-cli --project /path/to/project
-```
+1. Kopieren Sie `~/.apothem/backups/` an einen anderen Ort, bevor Sie Apothem erneut ausführen.
+2. Kopieren Sie die Datei von dort von Hand zurück in das Projekt.
 
-Entfernt den Apothem-Block aus `<project>/GEMINI.md` und behält jeden anderen
-Text darin. Die Datei wird nur gelöscht, wenn darin nichts anderes mehr übrig
-ist. Entfernt außerdem die Apothem-Dateien in `<project>/.gemini/commands/`,
-`<project>/.gemini/skills/`, `<project>/.gemini/agents/` und
-`<project>/.gemini/.apothem/support/`; andere Dateien in diesen Ordnern bleiben
-bestehen. Vor der Änderung wird von jeder Datei eine mit Zeitstempel versehene
-Kopie unter `~/.apothem/backups/` gespeichert; im Projekt bleibt keine
-Sicherungsdatei zurück. Die YAML-Datei des gemeinsamen Profils und die
-Apothem-Engine bleiben unberührt.
+Der [Changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) nennt die
+Releases.
 
-Frühere Releases (das [Changelog](/docs/changelog) nennt sie) entfernten
-außerdem bei jeder Installation und Aktualisierung die eigene
-`skills/AGENTS.md` eines Projekts (im Projektstammverzeichnis, nicht unter
-`.gemini/`), nachdem sie sie in einen Backup-Satz unter
-`~/.apothem/backups/<timestamp>/gemini_cli/` kopiert hatten.
-Das aktuelle Release lässt diese Datei unangetastet. Um sie zurückzubekommen,
-kopieren Sie `~/.apothem/backups/` an einen anderen Ort, bevor Sie Apothem
-erneut ausführen, und kopieren Sie dann die Datei aus dieser Kopie von Hand
-zurück in das Projekt. Das
-[Changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-enthält die vollständigen Wiederherstellungsschritte.
-
-## Konformitäts-Gate
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Führen Sie ihn aus Ihrem Projektordner aus. Unter Windows verwenden Sie `python`
-statt `python3` und den vollständigen Pfad, da Windows PowerShell und cmd `~`
-nicht expandieren:
-`$HOME\.apothem\src\apothem\conformity\gate.py` in PowerShell oder
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` in cmd. Der Pfad ist der
-Ort, an den der Installer die Engine legt, und `-E -s` hält Ihren `PYTHONPATH`
-und die Site-Packages des Benutzers aus dem Gate heraus;
-[Konformitäts-Gate](/docs/conformity-gate) erklärt beides und die anderen
-Installationen.
-
-## Fehlerbehebung
-
-| Symptom | Behebung |
-|---------|-----|
-| Konfigurationsdatei nicht gefunden | Führen Sie `apothem install --harness gemini-cli --project /path/to/project` erneut aus |
-| Verifizierung fehlgeschlagen | Führen Sie `apothem update --harness gemini-cli --project /path/to/project` aus und verifizieren Sie dann erneut |
-| Unerwarteter Konfigurationsinhalt | Prüfen Sie `~/.config/apothem/profile.yaml` oder `--profile PATH` und führen Sie dann `apothem update --harness gemini-cli --project /path/to/project` erneut aus |
-
-## Konfigurationsschalter
-
-| Flag | Standard | Beschreibung |
-|------|---------|-------------|
-| `--dry-run` | `false` | Vorschau der Installation, ohne Dateien zu schreiben. |
-
-## Siehe auch
-
-- [Alle Harnesses](/docs/harnesses) — der vollständige Katalog der unterstützten Werkzeuge
-- [Installationsanleitung](/docs/install) — Apothem in diesen Harness installieren
-- [Referenz zu `apothem harnesses`](/docs/cli-reference/harnesses) — Adapter über die CLI auflisten und untersuchen
+Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),
+[Konformitäts-Gate](/docs/harnesses#conformity-gate) und
+[häufige Probleme](/docs/harnesses#common-problems).

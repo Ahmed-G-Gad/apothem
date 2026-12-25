@@ -1,41 +1,40 @@
 ---
-title: "事前出力ゲートレジストリ — 必須 15 バー検査"
-description: "意味のあるスコープの出力前に実行される、必須の 15 バーのコンフォーミティ検査。失敗時のアクションの対応付けと、ゲート結果スキーマを含む。"
+title: "事前出力ゲートレジストリ"
+description: "軽微でない変更を書き込む前に合格すべき 15 個のチェック、失敗したときの対応、記録する結果の形式を示します。"
 machineTranslated: true
-sourceHash: "a481dacc5ea669f1"
+sourceHash: "4b711c27d3205b32"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **15 バーの事前出力ゲートの正規のレジストリ。** この文書には、15 バーのゲート表全体と、ゲート結果スキーマの YAML ブロックが含まれます。実質的な表とスキーマはここにあり、`src/apothem/rules/pre-emission-gate.md` によって運用可能にされています。
+[軽微でない](/docs/governance/outward-conformity-registry#1-trivial-vs-non-trivial-threshold)変更を書き込む前に、この 15 個のチェックを実行してください。**1 つでも失敗すると変更はブロックされます。すべて合格するまで直し、結果を記録してください。** `review.round_cap` 回（既定は 3）繰り返したら、作業を止めて、失敗したチェックをそれぞれ挙げた `BLOCKED` を報告し、ユーザーに判断してもらいます。ルールは `src/apothem/rules/pre-emission-gate.md` です。
 
-意味のあるスコープのアーティファクトを出力する前に（`site/content/docs/governance/outward-conformity-registry.mdx` §1 のトリビアル対非トリビアルの閾値に従い）、15 バーの事前出力ゲートを実行してください。可能な箇所では PreToolUse フックで機械化します（`src/apothem/conformity/gate.py` によってオーケストレーションされる `src/apothem/conformity/*_grep.py` の機械的な grep）。機械化が不可能な箇所では、推論によって検討します。**いずれか 1 つのバーが失敗すると出力はブロックされます。すべてのバーが合格するまで修正し、ゲート結果を記録したうえで出力してください。**
+*機械的*なチェックは `src/apothem/conformity/` にあるプログラムで、[コンフォーミティゲート](/docs/usage/conformity-gate)が実行します。*推論*によるチェックはアシスタントまたはレビュアーが判断します。*混合*のチェックは一部がプログラム、一部が判断です。
 
-| # | バー | 検査種別 | 失敗 → アクション |
+| # | 基準 | 種類 | 失敗した場合 |
 | - | --- | ---------- | ---------------- |
-| 1 | M1 ホスト非依存 | 推論 | ホストの規約に合わせて修正 |
-| 2 | M2 編集的開示 | 推論 | 開示台帳を追加 |
-| 3 | M3 十次元 | 混合（機械的 + 推論） | 失敗した次元で修正 |
-| 4 | M4 自己適用 | 推論（検証ブロックが存在） | 検証ブロックを記録 |
-| 5 | M5 権威 | 機械的（`<USER-CONFIRM:…>` プレースホルダーの grep） | 照会面へ再ルーティング |
-| 6 | M6 専門性 | 推論（表面化したギャップの節が存在） | ギャップを表面化させ、引用する |
-| 7 | M7 選択肢注釈 | 機械的（選択肢の集合が推奨マーカーを伴う） | 注釈を付ける |
-| 8 | M8 確定性 | 機械的（ぼかし語彙の grep） | ぼかし表現を条件文に格上げ |
-| 9 | M9 視覚的レバレッジ | 混合（機械的：図の検証日付、推論：構造的な箇所に図が存在） | 図を作成または更新 |
-| 10 | M10 双方向バインディング | 機械的（バインディングの相互性の grep） | 半端なエッジを閉じる |
-| 11 | M11 アジャイルスプリント | 推論（スプリントの装置がインスタンス化済み） | スプリントとして再構成 |
-| 12 | M12 フェーズ報告とレイアウト | 機械的（孤児出力の grep）+ 推論 | 集約を作成し、再配置 |
-| 13 | M13 コードクラフト | 機械的（lint / フォーマット / 型チェック；bare-except、マジックナンバー、コメントアウトされたコードの grep） | 修正 |
-| 14 | M14 システム性 | 混合（機械的：生成元の来歴；推論：上流、下流、同位、強制者を宣言） | 宣言し、索引化 |
-| 15 | M15 本番対応 | 機械的（production-ready-pr の grep）+ 推論 | テスト、ドキュメント、CHANGELOG を追加 |
+| 1 | M1 ホスト非依存 | 推論 | プロジェクトの規約に合わせる |
+| 2 | M2 編集の開示 | 推論 | 開示台帳を追加する |
+| 3 | M3 10 の次元 | 混合: ブランドマークとリンクはプログラムでチェック | 失敗した次元を直す |
+| 4 | M4 自己適用 | 推論: 結果ブロックがあること | 結果ブロックを記録する |
+| 5 | M5 決定権 | 機械的: `<USER-CONFIRM:…>` プレースホルダーが残っていないこと | [ユーザーに確認する](/docs/governance/authoritative-inquiry-registry) |
+| 6 | M6 専門性 | 推論: 隣接する不足が挙げられていること | 不足を挙げ、出典を示す |
+| 7 | M7 選択肢の注記 | 機械的: 各選択肢セットに推奨が示されていること | 注記する |
+| 8 | M8 断定性 | 機械的: ぼかす言葉がないこと | ぼかしを条件に書き換える |
+| 9 | M9 図の活用 | 混合: 図の検証日はプログラムでチェック | 図を描くか更新する |
+| 10 | M10 双方向の関連付け | 機械的: すべての関連付けが両側で宣言されていること | 欠けている側を追加する |
+| 11 | M11 アジャイルスプリント | 推論 | スプリントとして組み直す |
+| 12 | M12 フェーズ報告と配置 | 混合: 置き場所を誤った出力はプログラムで検出 | 集約報告を書き、ファイルを移動する |
+| 13 | M13 コードの作法 | 機械的: 素の `except`、マジックナンバー、コメントアウトされたコード、漏洩した秘密情報。lint、フォーマット、型チェックは pre-commit で実行 | 直す |
+| 14 | M14 体系性 | 混合: 指定された作成者はプログラムでチェック | 構成要素を宣言して索引に登録する |
+| 15 | M15 本番投入できる形 | 混合: プルリクエストの形式、バージョンの安定性、固定されていないアクション、漏洩した秘密情報はプログラムでチェック | テスト、ドキュメント、CHANGELOG を追加する |
 
-## 1. ゲート結果スキーマ
+## 1. ゲート結果のスキーマ
 
-各ゲート実行は、成果物の作業トレース（隠しコメント、メタデータブロック、独立した発行ログファイル——ホストの規約が許す形式）に結果を記録します：
+結果は作業とともに記録します。場所は、コミット本文、プルリクエストの説明、変更台帳、または別のファイルです。
 
 ```yaml
 conformity-attestation:
   artifact: <path-or-identifier>
-  ecosystem-version: <git-commit-sha-or-equivalent ratifying the rule set in force>
+  ecosystem-version: <git-commit-sha-or-equivalent approving the rule set in force>
   bars:
     M1-host-agnosticism:        pass | n/a (with reason)
     M2-editorial-disclosure:    pass | n/a
@@ -46,9 +45,9 @@ conformity-attestation:
     M7-option-annotation:       pass | n/a (no option set)
     M8-definitiveness:          pass
     M9-visual-leverage:         pass | n/a (subject not structural)
-    M10-bidirectional-binding:  pass
+    M10-bidirectional-binding:  pass | n/a (subject not structural-multi-element)
     M11-agile-sprints:          pass | n/a (trivial work)
-    M12-phase-layout:           pass | n/a
+    M12-phase-layout:           pass | n/a (single-artifact emission)
     M13-code-craft:             pass | n/a (not code)
     M14-systemicity:            pass
     M15-production-ready:       pass | n/a (no host-public-surface change)
@@ -58,4 +57,4 @@ conformity-attestation:
   date: <ISO-8601>
 ```
 
-`n/a` の印は明示的で、根拠を伴うものです。暗黙の省略は決してありません。`ecosystem-version` フィールドは、ゲート結果を、ユーザースコープのエコシステムの再現可能な状態に結びつけます（ゲートの実行時にアクティブだった Apothem ソースツリーの git コミット。たとえば Claude Code アダプターの場合は `~/.claude/` のチェックアウト）。これにより、将来の監査は、同じルール本文に対してゲートを再生できます。
+すべての `n/a` に理由を添えてください。あとでチェックを再現できるように、`ecosystem-version` には照合に使ったルールの Apothem コミットを指定します。

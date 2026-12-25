@@ -1,854 +1,330 @@
 ---
 title: "Berkontribusi ke Apothem — Panduan Pengembang"
-description: "Pelihara dan perluas ekosistem Apothem dengan menulis aturan, command, helper, skill, dan hook menggunakan skema kanonis, persyaratan frontmatter, dan prosedur validasi."
+description: "Memelihara dan memperluas ekosistem Apothem dengan menulis aturan, perintah, agen pembantu, skill, dan hook sesuai skema kanonis, ketentuan frontmatter, dan prosedur validasi."
 machineTranslated: true
-sourceHash: "91b9fc9ddab9769b"
+sourceHash: "dcd48691f77f86be"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Panduan ini membantu pengembang memelihara dan memperluas ekosistem Apothem
-dengan standar kualitas SOTA.
+Cara menambah atau mengubah aturan, perintah, agen pembantu, skill, hook, atau adapter harness,
+dan cara mengujinya.
+[`CONTRIBUTING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md)
+mencakup penyiapan, aturan commit dan pull request, serta berkas yang harus dibuat ulang
+setelah penyuntingan.
 
-## Rujukan Cepat: Jenis Artefak
+## Pilih artefaknya
 
-Panduan ini mencakup lima jenis artefak, masing-masing dengan tujuan yang
-spesifik. Aturan, command, helper, dan skill membawa frontmatter YAML; hook
-didaftarkan di `hooks.json` dan `settings.json` dan tidak membawa frontmatter.
-Output-style adalah kelas artefak tambahan dengan dua kunci frontmatter wajib,
-`name` dan `description`; lihat [Skema Frontmatter](/docs/reference/frontmatter-schema).
+| Artefak | Path | Tambahkan jika |
+| -------- | ---- | ------------ |
+| **Aturan** | `src/apothem/rules/*.md` | Sebuah perilaku harus berlaku di semua tugas |
+| **Perintah** | `src/apothem/commands/*.md` | Pengguna sengaja memulai alur kerja multilangkah, sebagai `/command-name` |
+| **Agen pembantu** | `src/apothem/agents/*.md` | Tugas delegasi yang sama terus berulang (audit, menjelajah, memeriksa) |
+| **Skill** | `src/apothem/skills/{name}/SKILL.md` | Teknik yang bisa dipakai ulang harus dimuat saat sebuah permintaan cocok dengannya |
+| **Hook** | `src/apothem/hooks/`, `hooks.json`, dan `settings.json` | Sesuatu harus berjalan pada peristiwa siklus hidup |
 
-| Artefak | Jalur | Tujuan | Kapan Dibuat |
-| -------- | ---- | ------- | -------------- |
-| **Aturan** | `src/apothem/rules/*.md` | Mandat perilaku atau direktif operasional | Prinsip, kebijakan, atau mandat tata kelola baru ditetapkan |
-| **Command** | `src/apothem/commands/*.md` | Slash command (`/command-name`) untuk alur kerja yang kompleks | Alur kerja pengguna multi-langkah yang baru |
-| **Helper** | `src/apothem/agents/*.md` | Definisi pekerja terdelegasi persisten untuk tugas paralel | Tugas khusus berulang yang baru (audit, eksplorasi, pemeriksaan kualitas) |
-| **Skill** | `src/apothem/skills/{name}/SKILL.md` | Teknik yang dapat dipakai ulang dengan sinyal deteksi | Pola teknik baru yang dapat dideteksi dan dapat dipakai ulang |
-| **Hook** | `src/apothem/hooks/` + `hooks.json` + `settings.json` | Validasi atau pengelolaan state yang dipicu peristiwa | Peristiwa siklus hidup atau kebutuhan validasi baru |
+Gaya keluaran adalah jenis lain; lihat
+[Skema frontmatter](/docs/reference/frontmatter-schema). Satu nama hanya untuk perintah
+atau skill, tidak pernah keduanya; [ADR 0007](/docs/adr/0007-skill-command-pillars) memuat
+uji untuk memilihnya.
 
-## Kontrak Adapter Harness
+## Aturan untuk setiap artefak
 
-Fakta identitas dan kapabilitas harness berada di
-`src/apothem/lib/harness_registry.py`. Sebuah perubahan harness selesai hanya
-ketika permukaan-permukaan berikut selaras:
+JSON Schema di `src/apothem/schemas/*.schema.json` adalah kontraknya. Skema itu
+yang menang jika sebuah halaman berbeda dengannya, dan skema perintah serta skill menolak
+kunci yang tidak dikenal. Mulailah dari templat dan contoh untuk jenis Anda di
+[Skema artefak](/docs/reference/artifact-schema). Hook tidak memiliki frontmatter.
 
-| Permukaan | Pembaruan yang diperlukan |
-| --- | --- |
-| Baris registri | ID publik, kunci paket, entry point, cakupan, format keluaran, jalur target, jalur dokumentasi, berkas kapabilitas, pin standar, pengujian fixture, kunci package-data, sumber templat, dan status kapabilitas. |
-| Paket adapter | `__init__.py`, `install.py`, `update.py`, `uninstall.py`, `verify.py`; tambahkan `materializer.py` hanya ketika harness merender berkas konfigurasi native. |
-| Manifest propagasi | Jalur templat dan kohor untuk adapter yang didukung manifest. |
-| Kapabilitas | `src/apothem/harnesses/<package>/capabilities.yml` dengan setiap kapabilitas yang diwajibkan dan alasan untuk status tidak didukung atau menunggu penemuan, ditambah peta `conversion_losses` untuk setiap kohor command, agen, atau aturan yang dikonversi (lihat [registri harness](/docs/reference/harness-registry)). |
-| Pin konvensi | `STANDARD-CONVENTION-PIN.md` dengan URL vendor, tanggal snapshot, nama berkas/skema kanonis, rujukan bukti, dan alasan untuk kapabilitas yang tidak didukung. |
-| Pengujian | Paritas registri, pengujian fixture adapter, baris install-plan golden, perilaku dry-run/tanpa penulisan, idempotensi, dan cakupan package-data. |
-| Dokumentasi | Halaman rujukan harness, halaman perbandingan, catatan kapabilitas/MCP, dan contoh yang menggunakan placeholder palsu. |
-
-Adapter bercakupan proyek harus menyetel `requires_project = True`, menerima
-`project: Path | None` pada metode siklus hidup, dan menolak akar proyek yang
-hilang atau tidak aman sebelum penulisan. Adapter bercakupan pengguna harus
-menjaga jalur tetap berada di bawah akar konfigurasi pengguna yang
-terdokumentasi milik harness.
-
-## Kebijakan Fixture Golden
-
-`tests/fixtures/harness-golden-plans.json` mencatat bentuk install-plan publik
-untuk seluruh tujuh belas harness registri: ID publik, mode materialisasi, jalur
-kohor/templat sumber, dan jalur target ternormalisasi di bawah `<ROOT>`. Ketika
-perilaku target registri, manifest, atau templat berubah secara sengaja,
-perbarui fixture golden dalam commit yang sama dengan perubahan sumber agar diff
-menunjukkan delta perilakunya.
-
-## Validasi Sebelum Penulisan
-
-Driver pemasangan bersama memvalidasi setiap sumber dan target sebelum
-penulisan pertama. Driver ini menolak sumber manifest yang hilang, traversal
-target, jalur target di luar akar yang dipilih, dan penyeberangan symlink;
-junction Windows diperiksa sebagai symlink. Pengecualiannya adalah tautan yang
-dibuat pengelola dotfile di `~/.config`, atau di atau di atas folder skill,
-aturan, atau templat bersama, yang diikuti selama tetap berada di dalam home.
-Dry-run menjalankan validasi yang sama dan mengembalikan hasil `skipped` atau
-`unchanged` yang terstruktur tanpa membuat berkas.
-
-## Redaksi dan Data Contoh
-
-Diagnostik profil meredaksi bidang token, rahasia, kata sandi, kredensial,
-kunci API, kunci privat, otorisasi, auth, dan bidang berbentuk header.
-Dokumentasi, fixture, contoh, dan cuplikan JSON menggunakan `example.invalid`,
-`Example User`, `example-user`, dan placeholder yang jelas, bukan rahasia atau
-akun pribadi yang tampak nyata.
-
-## Sebelum Anda Menulis: Skema Kanonis
-
-**Kontrak yang dapat dibaca mesin dan ditegakkan oleh gerbang adalah JSON Schema
-per kelas di bawah `src/apothem/schemas/*.schema.json` — `additionalProperties`
-menolak kunci yang tidak dikenal, sehingga gerbang konformitas memegang
-keputusan akhir.** Dua proyeksi yang dapat dibaca manusia mengikutinya:
-`site/content/docs/reference/frontmatter-schema.mdx` (indeks kunci wajib) dan
-`site/content/docs/reference/artifact-schema.mdx` (templat per kelas dan contoh
-terapan). Ketika sebuah halaman bertentangan dengan JSON Schema, skemanya yang
-berlaku.
-
-- Baca JSON Schema untuk jenis artefak Anda di bawah `src/apothem/schemas/`
-- Baca `site/content/docs/reference/artifact-schema.mdx` § "Schema" untuk
-  templat dan contoh terapan
-- Salin bidang yang diwajibkan, isi nilai wajib, tambahkan bidang opsional sesuai kebutuhan
-
-## Pemeriksaan Cepat Frontmatter
-
-Setiap frontmatter artefak harus lolos pemeriksaan berikut. Terapkan pemeriksaan
-`version`, `updated`, dan `portability` hanya pada kelas yang membawa kuncinya:
-aturan tidak membawa satu pun dari ketiganya, dan skill tidak membawa
-`portability`.
-
-```yaml
-✓ Valid YAML syntax (use tools: `yamllint` or PowerShell `ConvertFrom-Yaml` where available)
-✓ All mandatory fields present (per schema for artifact type)
-✓ name: uses kebab-case
-✓ version: semantic MAJOR.MINOR.PATCH
-✓ updated: ISO 8601 date (YYYY-MM-DD)
-✓ description: single-line, non-empty
-✓ scope fields valid per artifact type (rules: pathFilter + alwaysApply; CLAUDE.md root: scope)
-✓ portability: string, for example `universal` (the schemas do not enumerate its values)
-✓ No typos in field names — must match canonical schema exactly
-✓ Optional fields use correct enum values
-```
-
-## Konvensi Penamaan
-
-### Nama Artefak (kebab-case)
-
-- **Aturan:** `operational-mandates`, `clean-room-generation`, `context-management`
-- **Command:** `plan-execute`, `plan-spec`, `plan-generate`
-- **Helper:** `codebase-explorer`, `convention-auditor`, `quality-gate`
-- **Skill:** `plan-suite`, `ecosystem-audit`
-
-Pola: huruf kecil, tanda hubung di antara kata, tanpa spasi atau garis bawah.
-
-### Penamaan Berkas
-
-- **Aturan:** `{name}.md`
-- **Command:** `{name}.md`
-- **Helper:** `{name}.md`
-- **Skill:** Di dalam folder `src/apothem/skills/{name}/SKILL.md` (huruf besar-kecil persis: `SKILL.md`)
-- **Hook:** Di dalam folder `src/apothem/hooks/`. Semua penangan peristiwa ditulis
-  dengan Python. Setiap command hook dalam templat `settings.json` Claude Code
-  menggunakan bentuk exec: `command` adalah placeholder interpreter
-  `${PYTHON_BIN}`, yang di-resolve saat pemasangan, dan `args` berisi `-E`, `-s`,
-  jalur skrip beserta argumennya. Kedua flag itu menjauhkan `PYTHONPATH`,
-  variabel `PYTHON*` lainnya, dan site-packages pengguna dari setiap hook;
-  pertahankan keduanya pada setiap hook yang Anda tambahkan. Templat tersebut menjalankan
-  `${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py <event> [<message-name>]` dan
-  `${HARNESS_ROOT}/.apothem/support/conformity/gate.py --hook` dengan jalur
-  absolut, sehingga salinan yang terpasang tidak memerlukan paket `apothem`
-  yang dapat diimpor. Plugin Claude Code mendaftarkan hook di
-  `src/apothem/hooks/hooks.json` sebagai gantinya, berupa command shell yang
-  menjalankan `hooks/lib/bootstrap.sh` melalui `bash`; stub itu menemukan Python
-  dan menjalankan `dispatch.py`, sehingga penangan tetap berupa Python. Daftarkan
-  hook baru di `hooks.json` dan di templat `settings.json` Claude Code.
-  `dispatch.py` merutekan `SessionStart` ke
-  `session_start_bootstrap.main()`, pesan AskUserQuestion, pemadatan, dan akhir sesi
-  ke penjaganya masing-masing, dan setiap pesan lain ke
-  `emit_hook_context.run_hook_entry()`.
-  Satu-satunya stub shell yang diizinkan di bawah `src/apothem/hooks/`
-  adalah lima berkas pelokasi dan bootstrap
-  (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`); berkas
-  `.ps1` atau `.sh` lain mana pun di sana gagal dalam pemeriksaan higiene
-  `scripts/dev/validate_hooks.py`.
-
-### Rujukan Silang
-
-Saat merujuk artefak lain, gunakan nama yang persis:
-
-- Aturan: `"operational-mandates"` (nilai bidang name)
-- Command: `/plan-execute` (dengan garis miring untuk dokumentasi bagi manusia; tanpa garis miring di dalam kode)
-- Helper: `codebase-explorer` (nilai bidang name)
-- Skill: `plan-suite` (nilai bidang name)
-
-Jangan pernah menggunakan jalur berkas atau nama yang terpotong di dalam prosa.
-
-## Portabilitas: Windows vs. Unix
-
-Setiap command HARUS mendeklarasikan status portabilitasnya secara eksplisit
-dalam bidang `portability`. Sebuah helper BOLEH mendeklarasikannya. Skill,
-aturan, dan output-style tidak membawa bidang `portability`.
-
-### Universal
-
-- Bekerja secara identik di Windows, macOS, dan Linux
-- Tanpa asumsi shell
-- Jalur menggunakan garis miring maju (`/`)
-- Tanpa jalur absolut yang di-hardcode
-- Tanpa sintaks PowerShell khusus Windows
-
-```yaml
-portability: "universal"
-```
-
-### Universal dengan Peringatan Windows
-
-- Universal di seluruh host POSIX; peringatan yang disebutkan berlaku pada varian platform Windows yang dideklarasikan di dalam konten
-- Dokumentasikan peringatan tersebut secara eksplisit di dalam konten
-- Contoh: "Symlink tidak didukung di Windows sebelum Win 10"
-
-```yaml
-portability: "universal-with-windows-caveats"
-```
-
-Dokumentasikan peringatan tersebut dalam sebuah catatan tepat setelah judul.
-
-### Khusus Unix / Khusus Windows
-
-- Dibatasi secara eksplisit ke satu platform
-- Jarang di Apothem — sebagian besar seharusnya universal
-- Gunakan hanya jika fitur khusus platform bersifat esensial
-
-```yaml
-portability: "unix-only"
-```
-
-Dokumentasikan alasannya di bagian pertama artefak.
-
-## Cakupan: Selalu Aktif vs. Difilter Jalur
-
-### Selalu Aktif
-
-Aturan berlaku di mana saja. Lima aturan selalu aktif: `agnostic-posture`,
-`authority-inquiry`, `session-closure`, `context-management`, dan indeks
-aturan (`apothem-rule-index`). Himpunan ini kecil karena setiap aturan yang
-selalu aktif memakan konteks di setiap sesi.
-
-```yaml
-pathFilter: ""
-alwaysApply: true
-```
-
-### Difilter Jalur
-
-Aturan berlaku secara kondisional berdasarkan jalur berkas.
-
-```yaml
-pathFilter: "**/*.py, **/*.toml"
-alwaysApply: false
-```
-
-`pathFilter` menggunakan pola glob (format yang sama dengan `.gitignore`). Ketika
-sebuah berkas cocok dengan filter tersebut, aturan menjadi aktif.
-
-## Semantik Versi
-
-Setiap artefak berversi membawa versi semantiknya sendiri (`MAJOR.MINOR.PATCH`).
-Command dan skill mewajibkannya, helper dan output-style BOLEH membawanya, dan
-aturan tidak membawanya:
-
-- **PATCH** — perubahan perilaku yang memperbaiki direktif yang sudah ada tanpa merusak kontrak.
-- **MINOR** — perubahan aditif yang tidak merusak: bagian opsional baru, bidang frontmatter opsional baru, contoh baru. Konsumen yang sudah ada tetap berfungsi tanpa perubahan.
-- **MAJOR** — perubahan skema atau kontrak yang merusak: bagian yang dihapus, bidang yang diganti namanya, perilaku direktif yang sudah ada yang diubah, perubahan yang mengharuskan artefak hilir beradaptasi.
-
-Perbaikan salah ketik, perbaikan tautan, pemformatan, serta suntingan yang hanya menyentuh komentar atau dokumentasi tidak mengubah versi. Hanya perubahan perilaku yang menaikkannya. Suntingan semacam itu tetap memperbarui tanggal `updated` artefak.
-
-Contoh:
-
-- `vX.Y.Z` → `vX.Y.(Z+1)` (PATCH: direktif yang diperbaiki sehingga perilakunya berubah)
-- `vX.Y.Z` → `vX.Y.Z` (tanpa kenaikan: perbaikan salah ketik atau tautan; `updated` berubah)
-- `vX.Y.Z` → `vX.(Y+1).0` (MINOR: menambahkan bagian opsional baru)
-- `v0.Y.Z` → `v(0+1).0.0` (MAJOR: kontrak dinyatakan stabil; artefak baru dimulai pada `v0.Y.Z`)
-- `vX.Y.Z` → `v(X+1).0.0` (MAJOR: menghapus bidang frontmatter wajib)
-
-Naikkan `version` dan `updated` bersama-sama pada setiap suntingan yang mengubah
-perilaku pada artefak yang membawa keduanya. Tambahkan baris yang sesuai ke
-`CHANGELOG.md` tingkat ekosistem untuk rilis yang membundel perubahan artefak.
+- **Nama** memakai kebab-case. Berkasnya `{name}.md`; skill berupa folder `{name}/`
+  dengan berkas bernama persis `SKILL.md`.
+- **Deskripsi** terdiri atas satu baris. Untuk perintah, agen pembantu, atau skill, paling banyak
+  250 karakter.
+- **`version` dan `updated`** wajib pada perintah dan skill serta opsional pada
+  agen pembantu. Aturan tidak memiliki keduanya. Ubah `updated` pada setiap penyuntingan. Naikkan `version`
+  hanya jika perilaku berubah; [Skema artefak](/docs/reference/artifact-schema)
+  menjelaskan bagian mana yang dinaikkan.
+- **`portability`** wajib pada perintah, opsional pada agen pembantu, dan tidak diizinkan
+  di tempat lain. Pakai `universal`, `universal-with-windows-caveats`, atau `unix-only`;
+  skemanya menerima teks apa pun. Nyatakan catatan batasan tepat setelah judul.
+- **Binding.** Setiap aturan, perintah, agen pembantu, dan skill diakhiri dengan bagian `## Bindings`
+  yang menyebut apa yang digerakkannya, dipenuhinya, ditetapkan olehnya, dijaga gerbangnya, dan
+  terikat silang dengannya. Ujung yang lain mengutipnya balik.
+- **Rujukan dalam prosa** memakai nama persis: aturan `operational-mandates`,
+  `/plan-execute`, agen pembantu `quality-gate`, skill `plan-suite`.
+- **Contoh** memakai `example.invalid`, `Example User`, `example-user`, dan placeholder yang
+  jelas, tidak pernah rahasia atau akun yang tampak asli.
+- **Format** adalah GitHub Flavored Markdown dan YAML 1.2, dalam UTF-8. Hook pre-commit
+  menjalankan Ruff, mypy, markdownlint, dan yamllint.
+- **Pendaftaran.** Tambahkan artefak ke `README.md` di foldernya dan perubahannya ke
+  `CHANGELOG.md`.
 
 ### Revisi suite rencana
 
-Aturan artefak di atas tidak berlaku untuk suite rencana. Versi suite rencana adalah nilai `vX.Y.Z` yang tercatat di header `MASTER-PLAN.md` dan tabel Revision History-nya. Perbaikan salah ketik pada suite rencana merupakan revisi yang menaikkan nomor PATCH. Langkah 10.2 dari `/plan-review` menetapkan klasifikasi dan menambahkan baris Revision History.
+Suite rencana mengikuti aturan versinya sendiri. Versinya adalah `vX.Y.Z` di header
+`MASTER-PLAN.md` dan tabel Revision History, dan bahkan perbaikan salah ketik menaikkan
+angka PATCH. Langkah 10.2 `/plan-review` memilih kenaikannya dan menambahkan baris Revision
+History.
 
-- `vX.Y.Z` → `vX.Y.(Z+1)` (suite rencana, perbaikan salah ketik: PATCH)
-- `vX.Y.Z` → `vX.Y.Z` (artefak, perbaikan salah ketik: tanpa kenaikan; aturan artefak di atas)
+## Menambahkan aturan
 
-## Kapan Menyunting Artefak
+1. Cari dulu di `src/apothem/rules/`. Jika lebih dari separuh aturan baru tumpang tindih
+   dengan aturan yang sudah ada, perluas aturan itu.
+2. Tulis berkasnya: judul `# Rule: {Title}`, tujuan, kewajiban bernomor,
+   cara penegakannya, dan bagian `## Bindings`. Keempat bidang
+   frontmatter semuanya wajib, dan bidang lain tidak diizinkan:
 
-### Aturan
+   ```yaml
+   ---
+   name: "my-new-rule"
+   description: "Brief one-liner"
+   pathFilter: "**/*.py"
+   alwaysApply: false
+   ---
+   ```
 
-- Perlakukan struktur Mandatory/Optional sebagai struktur penopang —
-  merestrukturisasinya berdampak berantai ke setiap artefak yang bergantung
-  padanya.
-- Perhalus Anti-Patterns, contoh Seriousness Scaling, dan sitasi seiring
-  pemahaman yang makin mendalam.
-- Catat alasan setiap perubahan struktural di berkas topik memori yang
-  relevan.
+3. Tambahkan barisnya ke tabel keluarga yang sesuai di `src/apothem/rules/README.md`, dan
+   sebut namanya di `src/apothem/rules/apothem-rule-index.md` di bawah situasi yang
+   memerlukannya. `tests/unit/test_always_on_core.py` gagal jika aturan induk tidak
+   ada di indeks.
 
-### Command
+[Menulis aturan](/docs/usage/writing-rules) menjelaskan kedua cakupannya. Aturan baru disaring
+menurut path. Menjadikannya selalu aktif juga berarti menaikkan daftar inti di
+`tests/unit/test_always_on_core.py` dan batas byte di
+`src/apothem/conformity/always_on_budget_grep.py` dalam perubahan yang sama. Aturan
+pendamping (`<parent>-<aspect>`) memakai `pathFilter` induknya atau yang lebih sempit.
 
-- Bentuk argumen adalah bagian dari kontrak publik — ubah secara tidak kompatibel
-  hanya dengan niat yang eksplisit dan propagasikan perubahannya ke setiap
-  pemanggil (kenaikan MAJOR).
-- Jaga langkah alur kerja dan kontrak pengembalian tetap ringkas dan mutakhir.
-- Dokumentasikan urutan langkah yang tidak jelas secara inline.
+## Menambahkan perintah
 
-### Helper
+1. Buat `src/apothem/commands/{name}.md`, tidak di dalam subfolder:
 
-- Jaga `disallowedTools` seminimal mungkin namun tetap memadai; dokumentasikan
-  alasannya ketika daftar itu berubah.
-- Perhalus Operating Principles dan Return Contracts seiring peran helper
-  makin matang (kenaikan MINOR).
-- Lacak pergeseran kapabilitas secara inline agar pemanggil dapat mengkalibrasi ulang ekspektasinya.
+   ```yaml
+   ---
+   name: "my-command"
+   version: "X.Y.Z"
+   updated: "2026-04-20"
+   description: "What this command does"
+   argument-hint: "[path/to/input] [--flag VALUE]"
+   disable-model-invocation: false
+   portability: "universal"
+   allowed-tools: "Read, Glob, Grep"
+   ---
+   ```
 
-### Skill
+2. Pilih siapa yang bisa memulainya. Dengan `disable-model-invocation: false`, bawaan
+   untuk perintah hanya-baca dan perintah pemberi saran, model boleh menjalankannya saat sebuah permintaan
+   cocok dengan deskripsi, jadi awali deskripsi dengan kasus penggunaannya. Atur `true`
+   jika perintah mengubah keadaan di luar working tree atau pengguna harus memilih
+   waktunya.
+3. Jaga `allowed-tools` tetap hanya-baca: harness yang menghormatinya menjalankan alat itu
+   tanpa bertanya. Berikan yang lain sebagai aturan bercakupan, seperti
+   `Bash(git log *)`. Skema menolak `"*"`, serta `Bash`, `PowerShell`, `Write`,
+   `Edit`, `NotebookEdit`, atau `WebFetch` tanpa cakupan.
+4. Tulis isinya: judul `# /{name} — Title`, peran, satu bagian `## Workflow`,
+   format keluaran, `## Recommended Next Step`, dan `## Bindings`. Tutup
+   setiap pagar kode. Klasifikasikan jenis H2 baru di
+   `src/apothem/lib/claude_skill_split.py`, atau
+   `tests/unit/test_claude_skill_split.py` akan gagal.
+5. Tambahkan barisnya ke tabel bagian dan tabel pemanggilan di
+   `src/apothem/commands/README.md`, yang juga memuat aturan pemecahan selengkapnya.
 
-- Jaga langkah Procedure dan Examples tetap selaras dengan kenyataan.
-- Sinyal deteksi harus mencerminkan ungkapan pengguna yang sebenarnya dalam penggunaan saat ini.
-- Pecah sebuah skill begitu panjangnya melewati ~150 baris (lihat
-  `auto-memory-topic-files.md` § Topic File Management).
+Argumen perintah adalah kontrak publik. Membuang atau mengganti nama salah satunya adalah
+perubahan MAJOR, dan setiap pemanggilnya ikut berubah.
 
-## Langkah demi Langkah: Menambahkan Aturan Baru
+## Menambahkan agen pembantu
 
-### 1. Nilai Ortogonalitas
+1. Buat berkasnya:
 
-Apakah aturan ini tumpang tindih dengan aturan yang sudah ada? Cari konten terkait di `src/apothem/rules/`.
+   ```text
+   src/apothem/agents/{name}.md
+   ```
 
-Jika tumpang tindihnya >50%, pertimbangkan untuk memperluas aturan yang sudah ada sebagai gantinya. Lihat
-`persistent-conventions-vigilance.md` § Proactive Evolution.
+   ```yaml
+   ---
+   name: "my-helper"
+   version: "X.Y.Z"
+   updated: "2026-04-20"
+   description: "What this helper specializes in"
+   tools: "Read, Glob, Grep, Bash"
+   disallowedTools: "Write, Edit"
+   maxTurns: 15
+   portability: "universal"
+   ---
+   ```
 
-### 2. Tulis Konten
+2. Jangan sertakan `model`, `effort`, dan `permissionMode`, agar agen pembantu memakai
+   pilihan sesi. Jangan sertakan `memory` kecuali ia memerlukan cakupan persisten
+   (`user`, `project`, atau `local`).
+3. Jaga daftar alat sekecil yang dimungkinkan tugas. Agen pembantu dengan `Bash` masih bisa
+   mengubah berkas, jadi isinya harus melarang hal itu jika ia dimaksudkan hanya-baca.
+   Tulis alasan `maxTurns` di atas 10 di bagian Turn limits dalam `README.md` folder itu,
+   bukan di header.
+4. Tulis isinya: prinsip kerja, alur kerja bernomor, kontrak hasil (ukuran,
+   struktur, bidang wajib), dan `## Bindings`.
+5. Tambahkan barisnya ke tabel Index di `README.md` folder itu, lalu jalankan pada tugas nyata.
 
-Ikuti struktur berikut:
+## Menambahkan skill
 
-- Judul: `# Rule: {Title}`
-- Bagian Purpose
-- Obligations / Core directives (bernomor, tertaut)
-- Tabel Seriousness Scaling (selalu diwajibkan)
-- Bagian Anti-Patterns
-- Bagian Enforcement
+Tulis skill jika sebuah teknik sudah muncul tiga kali atau lebih, ada pola permintaan yang
+menandakannya, dan langkahnya bisa diulang.
 
-### 3. Buat Frontmatter
+1. Buat foldernya. `examples/` dan `templates/` opsional; simpan berkas
+   referensi di samping `SKILL.md` agar hanya dimuat saat diperlukan.
 
-Gunakan skema dari `site/content/docs/reference/artifact-schema.mdx` § Schema: Rules. Setel:
+   ```text
+   src/apothem/skills/{name}/
+     SKILL.md
+     examples/
+     templates/
+   ```
 
-- `name:` pengenal kebab-case
-- `description:` ringkasan satu baris untuk registri
-- `pathFilter:` daftar glob untuk aturan yang difilter jalur; string kosong (`""`) untuk aturan yang selalu aktif
-- `alwaysApply:` `true` untuk aturan yang selalu aktif, `false` untuk aturan yang difilter jalur
+2. Tulis frontmatter. `archetype` diakhiri `-template`. `argument-hint` bersifat
+   opsional.
 
-Aturan hanya membawa keempat bidang ini — tanpa `version` / `updated` / `scope` / `portability` / `implements`.
+   ```yaml
+   ---
+   name: "skill-name"
+   version: "X.Y.Z"
+   updated: "2026-04-20"
+   description: "What this skill does, in the words a user would type"
+   archetype: "workflow-template"
+   userInvocable: true
+   disable-model-invocation: false
+   allowed-tools: "Read, Glob, Grep"
+   argument-hint: "[args]"
+   ---
+   ```
 
-Aturan baru bersifat difilter jalur. Aturan baru yang selalu aktif mengharuskan
-daftar inti dan batas atas byte dinaikkan dalam perubahan yang sama: daftar di
-`tests/unit/test_always_on_core.py` dan batas atas di
-`conformity/always_on_budget_grep.py`. Aturan pendamping
-(`<parent>-<aspect>`) mengambil `pathFilter` induknya, atau yang lebih sempit.
+3. Tulis isinya: tujuan, kapan dipakai, prasyarat, langkah, kesalahan umum,
+   contoh, dan `## Bindings`.
+4. Tambahkan barisnya ke tabel Index dan satu baris per berkas ke tabel Folder contents
+   di `src/apothem/skills/README.md`.
 
-Contoh:
+## Menambah atau mengubah hook
 
-```yaml
----
-name: "my-new-rule"
-description: "Brief one-liner"
-pathFilter: "**/*.py"
-alwaysApply: false
----
-```
-
-### 4. Perbarui README Aturan
-
-Tambahkan satu baris ke tabel untuk keluarga aturan tersebut di bagian Rule
-families dalam `src/apothem/rules/README.md`:
-
-```markdown
-| `my-new-rule.md` | One-line concern of the new rule. |
-```
-
-Pilih tabel keluarga yang bidang perhatiannya sesuai dengan aturan tersebut. Sebutkan
-juga aturan itu pada baris `src/apothem/rules/apothem-rule-index.md` untuk situasi
-yang memerlukannya; `tests/unit/test_always_on_core.py` gagal ketika sebuah aturan
-tidak ada di indeks.
-
-### 5. Tambahkan ke CHANGELOG.md
-
-Tambahkan sebuah baris di bawah bagian `### Added` rilis berikutnya yang menjelaskan aturan baru tersebut.
-
-### 6. Jalankan Validasi
-
-Panggil skill `ecosystem-audit` untuk memverifikasi aturan baru, dengan fokus pada area aturan:
-
-```text
-Invoke the ecosystem-audit skill with --focus rules --fix
-```
-
-Pastikan tidak ada kesalahan yang dilaporkan untuk aturan baru Anda.
-
-## Langkah demi Langkah: Menambahkan Command Baru
-
-Command adalah slash command seperti `/plan-spec`, `/plan-execute`, `/security-audit`, dan sebagainya.
-
-### 1. Tentukan Peran
-
-Command adalah alur kerja yang dipicu oleh pengguna. Model menjalankannya
-sendiri hanya ketika setelan `disable-model-invocation` miliknya bernilai
-`false` (langkah 2). Tanyakan:
-
-- Apakah ini alur kerja yang dijalankan pengguna dengan mengetik `/command-name`?
-- Apakah alur kerja ini mengorkestrasi beberapa langkah?
-- Mungkinkah alur kerja ini mengalami timeout atau memerlukan masukan pengguna di tengah eksekusi?
-
-Jika jawabannya "tidak" untuk salah satu pertanyaan ini, kemungkinan besar itu adalah skill, bukan command.
-
-### 2. Buat Berkas
-
-Jalur: `src/apothem/commands/{name}.md`
-
-Frontmatter (dari `site/content/docs/reference/artifact-schema.mdx` § Schema: Commands):
-
-```yaml
----
-name: "my-command"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "What this command does"
-argument-hint: "[path/to/input] [--flag VALUE]"
-disable-model-invocation: false
-portability: "universal"
-allowed-tools: "Read, Glob, Grep"
----
-```
-
-`disable-model-invocation: true` membuat sebuah command hanya dapat dipanggil oleh
-operator; dengan `false`, model dapat menjalankannya ketika sebuah permintaan cocok
-dengan deskripsinya. Nilai bawaannya adalah `false` untuk command yang hanya-baca
-dan bersifat penasihat, dengan deskripsi yang diawali kasus penggunaannya; 35 dari
-45 command menggunakannya. Sebuah command tetap `true` ketika command itu mengubah
-status di luar pohon kerja atau bergantung pada operator yang memilih saatnya
-(10 command). Tabel pemanggilan
-di `src/apothem/commands/README.md` mencantumkan setelan setiap command;
-tambahkan satu baris untuk command baru. Jaga
-`allowed-tools` tetap hanya-baca: harness yang mematuhinya menjalankan alat-alat
-tersebut tanpa bertanya. Berikan alat yang berefek samping hanya sebagai aturan
-bercakupan, seperti `Bash(git log *)`; skema menolak `"*"` dan salah satu dari
-`Bash`, `PowerShell`, `Write`, `Edit`, `NotebookEdit`, atau `WebFetch` yang
-ditulis tanpa cakupan.
-
-### 3. Tulis Konten
-
-Struktur:
-
-- Judul: `# /{name} — Human-Readable Title`
-- Bagian Role (siapa yang mengeksekusi ini)
-- Instruksi tingkat tinggi
-- Bagian Workflow dengan langkah-langkah
-- Kontrak pengembalian / format keluaran
-
-Emisi skill pada satu harness memecah setiap command menjadi `SKILL.md` yang ramping
-ditambah berkas `references/` per bagian H2. Berikan command satu bagian `## Workflow`,
-tutup setiap code fence, dan klasifikasikan setiap jenis H2 baru di
-`src/apothem/lib/claude_skill_split.py`; `tests/unit/test_claude_skill_split.py`
-gagal pada jenis yang belum diklasifikasikan. Aturannya ada di kontrak
-Skill-emission split dalam `src/apothem/commands/README.md`.
-
-### 4. Perbarui README dan CHANGELOG.md
-
-Tambahkan satu baris ke tabel untuk bagian command tersebut di `src/apothem/commands/README.md`, selain baris tabel pemanggilan dari langkah 2; tambahkan satu baris CHANGELOG di bawah bagian `### Added` rilis berikutnya.
-
-### 5. Validasi
-
-Panggil skill `ecosystem-audit`, dengan fokus pada command:
+Handler ditulis dengan Python, di `src/apothem/hooks/`. Daftarkan hook di kedua berkas:
 
 ```text
-Invoke the ecosystem-audit skill with --focus commands --fix
+src/apothem/harnesses/claude_code/templates/settings.json
+src/apothem/hooks/hooks.json
 ```
 
-## Langkah demi Langkah: Menambahkan Helper Baru
+- `apothem install` untuk Claude Code memakai yang pertama. `command` berisi `${PYTHON_BIN}`,
+  dan `args` memuat `-E`, `-s`, path absolut skrip, dan argumennya.
+- Plugin Claude Code memakai yang kedua. Setiap hook adalah perintah shell yang menjalankan
+  `hooks/lib/bootstrap.sh`, yang mencari Python lalu menjalankan `dispatch.py`.
 
-Helper adalah definisi pekerja terdelegasi persisten untuk pekerjaan paralel.
+Pertahankan `-E -s` pada hook apa pun yang Anda tambahkan: keduanya mencegah `PYTHONPATH`, variabel `PYTHON*`
+lainnya, dan site-packages pengguna ikut masuk. Berkas shell yang diizinkan
+di bawah `src/apothem/hooks/` hanya `find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, dan
+`bootstrap.sh`; `scripts/dev/validate_hooks.py` gagal jika ada yang lain.
+[Pengembangan hook](/docs/usage/hook-development) mencantumkan peristiwanya.
 
-### 1. Identifikasi Pola
+Saat sebuah hook mulai membaca, menulis, atau mengirim sesuatu yang baru, sebutkan hal itu di
+`_PLUGIN_README` dalam `src/apothem/lib/plugin_tree.py`. Perakitnya menulis teks itu ke
+`README.md` plugin, yang ditampilkan direktori plugin di halaman entrinya.
 
-Apakah helper ini cocok dengan salah satu pola tim yang tercantum di bawah?
+## Menambah atau mengubah adapter harness
 
-- Tim Riset: hanya-baca, pengumpulan informasi
-- Tim Audit: verifikasi, pemeriksaan konsistensi
-- Tim Implementasi: perubahan kode paralel
-- Tim Kualitas: lint, pengujian, pemeriksaan tipe, keamanan
-- Tim Dokumentasi: pembaruan dokumentasi
-- Lainnya: tugas khusus
+Ikuti [Menulis adapter harness](/docs/examples/authoring-a-harness-adapter)
+dan [runbook adapter](/docs/runbooks/new-harness-adapter-authoring). Sebuah perubahan
+baru selesai jika semua ini sejalan:
 
-### 2. Buat Berkas
+| Permukaan | Isinya |
+| --- | --- |
+| `src/apothem/lib/harness_registry_data.py` | Baris registri dan `SUPPORTED_HARNESS_COUNT` |
+| `pyproject.toml` | Entry point `apothem.harnesses` dan baris package-data adapter |
+| `src/apothem/schemas/profile.schema.json` | ID, di enum `harnessId` |
+| `src/apothem/lib/harness-presence.yaml` | Cara `install` menemukan alat: perintahnya, lalu folder konfigurasinya |
+| `src/apothem/lib/propagation-manifest.yaml` | Apa yang disalin atau dikonversi, dan ke mana |
+| `src/apothem/harnesses/<package>/` | `__init__.py`, `install.py`, `update.py`, `uninstall.py`, dan `verify.py`; `materializer.py` hanya jika adapter merender berkas konfigurasi |
+| `capabilities.yml` di folder itu | Setiap kemampuan, alasan untuk tiap yang tidak didukung atau tertunda, dan `conversion_losses` untuk tiap set perintah, agen pembantu, atau aturan yang dikonversi ([registri harness](/docs/reference/harness-registry)) |
+| `STANDARD-CONVENTION-PIN.md` di folder itu | URL vendor, tanggal cuplikan, nama berkas atau skema, bukti, dan alasan untuk kemampuan yang tidak didukung |
+| Pengujian | Kesetaraan registri, pengujian fixture adapter, golden rencana instalasinya, simulasi, instalasi ulang, dan data paket |
+| Dokumentasi | Halaman harness, halaman perbandingan, serta catatan kemampuan dan MCP |
 
-Jalur:
+- Adapter cakupan proyek menetapkan `requires_project = True`, menerima
+  `project: Path | None` pada metode siklus hidupnya, dan menolak folder proyek yang hilang atau tidak aman
+  sebelum menulis. Adapter cakupan pengguna tetap berada di folder pengguna harness
+  yang terdokumentasi.
+- Driver instalasi bersama memeriksa setiap sumber dan target sebelum penulisan pertama.
+  Ia menolak sumber yang hilang, target di luar akar yang dipilih, serta tautan
+  simbolis atau junction Windows di sepanjang jalan. Ia hanya mengikuti tautan yang dibuat pengelola
+  dotfile, pada `~/.config` atau pada atau di atas folder skill, aturan, atau templat bersama, dan
+  hanya di dalam home. Simulasi melakukan pemeriksaan yang sama dan tidak membuat apa pun.
+- `tests/fixtures/harness-golden-plans.json` mencatat, untuk setiap harness, mode,
+  sumber, dan target relatif terhadap `<ROOT>` dari setiap langkah instalasi. Jika Anda sengaja
+  mengubah salah satunya, jalankan `python scripts/dev/regen-golden-plans.py` dan commit berkas itu bersamanya.
+- Diagnostik profil menyamarkan setiap bidang yang namanya mengandung `token`, `secret`,
+  `password`, `credential`, `api_key`, `private_key`, `auth`, atau `header`.
 
-```text
-src/apothem/agents/{name}.md
-```
+## Periksa pekerjaan Anda
 
-Frontmatter:
-
-```yaml
----
-name: "my-helper"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "What this helper specializes in"
-tools: "Read, Glob, Grep, Bash"
-disallowedTools: "Write, Edit"
-maxTurns: 15
-portability: "universal"
----
-```
-
-Hilangkan `model`, `effort`, dan `permissionMode` agar helper mewarisi pilihan
-sesi (postur agnostik), dan hilangkan `memory` kecuali helper memerlukan cakupan
-memori persisten (`user`, `project`, atau `local`).
-
-### 3. Tulis Konten
-
-Bagian:
-
-- Operating Principles (hanya-baca, berbasis bukti, putusan biner, menyeluruh)
-- Workflow (langkah-langkah bernomor)
-- Return Contract (token maksimum, struktur, bidang wajib)
-
-### 4. Perbarui README dan CHANGELOG.md
-
-Tambahkan satu baris ke tabel Index di `src/apothem/agents/README.md`; tambahkan satu baris CHANGELOG di bawah bagian `### Added` rilis berikutnya.
-
-### 5. Uji
-
-Jalankan helper dalam skenario nyata dan verifikasi bahwa helper bekerja seperti yang didokumentasikan.
-
-## Langkah demi Langkah: Menambahkan Skill Baru
-
-Skill adalah teknik yang dapat dipakai ulang dan dapat dideteksi.
-
-### 1. Identifikasi Keterpakaian Ulang
-
-Sebelum menulis skill:
-
-- Apakah Anda telah menemui masalah/teknik ini 3 kali atau lebih?
-- Apakah teknik ini dapat dideteksi? (Apakah ada pola permintaan pengguna yang menandakannya?)
-- Dapatkah Anda mengodifikasinya secara dapat direproduksi?
-
-Jika jawaban ketiganya ya, tulis sebuah skill.
-
-### 2. Buat Struktur
-
-```mermaid
-%%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-04-27 %%
-%% provenance: site/content/docs/reference/artifact-schema.mdx (skill artifact schema) %%
-%% cross-reference: src/apothem/skills/plan-suite/SKILL.md (canonical example) %%
-flowchart TD
-    accTitle: New skill directory structure
-    accDescr: Top-down flowchart of the directory structure for a new skill under src/apothem/skills: a {skill-name} folder holding the required SKILL.md plus optional examples and templates subfolders.
-    SKILLS["src/apothem/skills/"]
-    SKILLS --> NAME["{skill-name}/"]
-    NAME --> SKILLMD["SKILL.md<br/>(main definition · required)"]
-    NAME --> EX["examples/<br/>(optional · example workflows)"]
-    NAME --> TPL["templates/<br/>(optional · reusable templates)"]
-```
-
-### 3. Tulis SKILL.md
-
-Frontmatter:
-
-```yaml
----
-name: "skill-name"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "What this skill teaches"
-archetype: "workflow-template"
-userInvocable: true | false
-disable-model-invocation: true | false
-allowed-tools: "Read, Glob, Grep"
-argument-hint: "[args]"               # optional; if userInvocable
----
-```
-
-Struktur konten:
-
-- Purpose
-- When to Use This Skill
-- Prerequisites
-- Step-by-Step Procedure
-- Common Mistakes
-- Examples
-
-### 4. Perbarui README dan CHANGELOG.md
-
-Tambahkan satu baris ke tabel Index dan satu baris untuk setiap berkas skill tersebut ke tabel Folder contents di `src/apothem/skills/README.md`; tambahkan satu baris CHANGELOG di bawah bagian `### Added` rilis berikutnya.
-
-### 5. Validasi
-
-Panggil skill `ecosystem-audit`, dengan fokus pada skill:
-
-```text
-Invoke the ecosystem-audit skill with --focus skills --fix
-```
-
-## Daftar Periksa Validasi Sebelum Commit
-
-- [ ] Frontmatter lolos pemeriksaan sintaks YAML
-- [ ] Semua bidang wajib ada sesuai skema
-- [ ] Bidang `name` menggunakan kebab-case
-- [ ] `version` (hanya kelas berversi; aturan tidak membawanya) bersifat semantik (`MAJOR.MINOR.PATCH`) dan telah dinaikkan jika perilaku berubah
-- [ ] `updated` cocok dengan tanggal hari ini untuk setiap artefak yang Anda sentuh dan yang membawa bidang tersebut
-- [ ] Bidang `portability` disetel dan valid (wajib pada command, opsional pada helper)
-- [ ] CHANGELOG.md memuat perubahan dalam kategori yang sesuai di bawah bagian rilis berikutnya
-- [ ] Tidak ada rujukan internal rencana (kepatuhan CM-7)
-- [ ] Rujukan silang konsisten dengan artefak lain
-- [ ] Artefak baru terdaftar di indeks README foldernya
-- [ ] Artefak telah diuji (jika berlaku)
-- [ ] Skill `ecosystem-audit` berjalan tanpa kesalahan
-- [ ] Konten mengikuti konvensi struktural (format judul, bagian, dan sebagainya)
-
-## Merujuk Artefak Lain
-
-Gunakan konvensi persis berikut:
-
-### Merujuk Aturan
-
-```markdown
-See `src/apothem/rules/operational-mandates.md` or shorthand: the Operational Mandates rule.
-In prose: ... per CM-1–10 (Operational Mandates rule) ...
-```
-
-### Merujuk Command
-
-```markdown
-See `/plan-execute` command. Or: Run `/plan-execute`.
-In prose: The `/plan-execute` command handles phase execution.
-```
-
-### Merujuk Helper
-
-```markdown
-Deploy the `codebase-explorer` delegated worker.
-In prose: The codebase-explorer worker finds patterns.
-```
-
-### Merujuk Skill
-
-```markdown
-Use the `plan-suite` skill.
-In prose: The plan-suite skill provides the Master Plan Suite template.
-```
-
-### Merujuk Bagian CLAUDE.md
-
-```markdown
-See CLAUDE.md § Harness Adapter Pattern.
-Or: § Plans Discipline.
-```
-
-## Linting dan Format
-
-Semua artefak menggunakan:
-
-- **Markdown:** GFM (GitHub Flavored Markdown)
-- **YAML:** sesuai YAML 1.2
-- **Akhir baris:** LF (gaya Unix)
-- **Pengodean:** UTF-8
-- **Lebar baris:** Soft wrap pada 100 karakter untuk konten (tanpa hard break)
-
-Gunakan formatter / linter `Ruff` untuk berkas Python. Untuk Markdown, gunakan
-`prettier` atau alat yang setara.
-
-## Pengujian dan Pengukuran
-
-### Menjalankan suite
+Jalankan ini sebelum setiap commit:
 
 ```bash
-python -m pytest                      # unit, integration, property, conformity, scripts
-python -m pytest tests/property       # Hypothesis properties (profile loader, frontmatter, merge)
-python -m pytest tests/fuzz           # replay each fuzz target's seed inputs (no Atheris needed)
+python scripts/dev/validate_hooks.py        # hook structure, Python-only handlers
+python scripts/dev/validate_ecosystem.py    # tree, frontmatter and hook checks
+python scripts/dev/chaos_pass.py            # every hook, with bad input
+python -m apothem.conformity.gate --all --strict .
+python -m pytest
 ```
 
-Target fuzz di `tests/fuzz/` dijalankan di bawah Atheris di CI. Untuk melakukan
-fuzz pada salah satunya di mesin Anda sendiri (Linux atau macOS, Python 3.11
-atau lebih baru), pasang Atheris, taruh checkout di jalur, dan arahkan target ke
-salinan seed-nya:
-
-```bash
-python -m pip install atheris
-export PYTHONPATH="$PWD/src:$PWD/src/apothem/_vendor"
-mkdir -p /tmp/corpus && cp tests/fuzz/seeds/lenient-json/*.txt /tmp/corpus/
-python tests/fuzz/fuzz_lenient_json.py -max_total_time=60 /tmp/corpus
-```
-
-`tests/fuzz/README.md` mencantumkan target-target itu dan apa yang perlu
-dilakukan ketika salah satunya menemukan crash.
-
-Suite ini hermetis: suite lolos ketika checkout berada di bawah `$TMPDIR` dan
-ketika `python` di `PATH` tidak memiliki prasyarat CLI, karena pengujian
-integrasi menjalankan interpreter yang menjalankan pytest dan mentokenisasi jalur
-sementara dan jalur sumber yang bersarang, dimulai dari yang terpanjang.
-
-### Pengujian tidak pernah menulis ke home Anda yang sebenarnya
-
-Skrip probe atau asisten otomatis tidak boleh menjalankan pemasang atau adapter
-Apothem terhadap home Anda yang sebenarnya. Jalankan perilaku di dalam pengujian
-di bawah `tests/`, tempat `tests/conftest.py` mengarahkan home, ledger
-pemasangan, dan root cadangan ke folder sementara.
-
-Apothem juga menolak sendiri penulisan ini selama pytest berjalan, sehingga
-berkas pengujian yang disalin keluar dari `tests/` dan dijalankan tanpa
-`tests/conftest.py` tidak dapat mencapai home yang sebenarnya melalui Apothem.
-Selama `PYTEST_CURRENT_TEST` disetel dan tidak kosong (sebuah pengujian), atau
-`PYTEST_VERSION` memuat versi pytest yang sedang berjalan (seluruh sesi,
-termasuk koleksi dan hook sesi), penulisan, penghapusan, penyalinan, penggantian
-nama, atau berkas kunci di `~/.apothem` milik akun, `~/.config/apothem`, folder
-alat yang disebutkan registri harness di dalam home (`~/.claude`, `~/.qwen`,
-`~/.config/opencode`, dan seterusnya), atau berkas di luar folder-folder itu
-yang diubah oleh manifest propagasi (`~/.antigravity/profile.yaml` yang ditulis
-rilis sebelumnya) berhenti sebelum apa pun berubah, dengan galat seperti ini:
+Untuk rujukan silang, klaim usang, dan konvensi, jalankan skill audit di
+harness Anda. `--fix` hanya menerapkan perbaikan yang bisa diperiksa program. `--focus` menerima
+`instructions`, `rules`, `skills`, `commands`, `agents`, `hooks`, `tools`, atau
+`memory`:
 
 ```text
-RealHomeWriteError: Apothem refused to create the lock file
-C:\Users\you\.apothem\state\codex\<id>.install.lock: it is inside or holds
-C:\Users\you\.apothem, a protected path in this account's real home, while a
-pytest test is running (PYTEST_CURRENT_TEST is set:
-test_probe.py::test_install (call)). Nothing in C:\Users\you\.apothem was
-changed. ...
+/ecosystem-audit --mode apothem --focus rules --fix
 ```
 
-`PYTEST_VERSION` dengan nilai lain apa pun, seperti pin `8.2` yang diekspor
-shell atau job CI, tidak dihitung, begitu pula `PYTEST_CURRENT_TEST` yang
-kosong. Di luar pengujian mana pun, galat itu menyatakan `PYTEST_VERSION holds
-the version of the pytest imported in this process, <version>, outside any
-test` sebagai pengganti pengujiannya; galat itu tidak mengklaim bahwa sesi
-pytest sedang berjalan, karena sebuah proses dapat mengimpor pytest tanpa
-menjalankannya. `PYTEST_VERSION` yang diekspor shell atau job CI dengan versi
-persis pytest yang terpasang tetap dihitung, juga di luar pytest, dan dalam
-proses yang belum mengimpor pytest galat itu kemudian menyatakan
-`PYTEST_VERSION holds the installed pytest's
-version, <version>, though no pytest runs in this process`.
+## Menjalankan pengujian
 
-Pemasangan, update, pencopotan, atau rollback berlingkup-proyek yang root
-proyeknya adalah home akun itu sendiri ditolak dengan cara yang sama, sebelum
-menulis apa pun: jika tidak, berkas proyeknya akan langsung mendarat di home.
-Folder proyek di dalam home tetap diizinkan. Home data yang langsung berada di
-home juga ditolak, apa pun nama yang diberikan profil kepadanya
-(`workspace.scope: user-home` dengan `directory_name` miliknya sendiri), sebelum
-home data itu dibuat dan sebelum penyimpanannya dihapus. Home data yang berupa
-tautan (junction di Windows) ke folder yang langsung berada di home ditolak
-dengan cara yang sama, begitu pula home data yang mengarah ke home itu sendiri,
-secara langsung atau melalui rantai tautan, yang penyimpanannya akan langsung
-mendarat di home.
+```bash
+python -m pytest                      # everything, in parallel
+python -m pytest tests/property       # Hypothesis properties
+python -m pytest tests/fuzz           # each fuzz target's saved inputs
+```
 
-Ejaan berikut dari folder yang dilindungi juga dihitung: tautan atau junction ke
-dalamnya, dan folder yang ditukar dengan tautan selama pengujian. Di Windows,
-huruf besar-kecil, nama pendek (8.3), awalan `\\?\`, `\\.\`, dan `\??\`, share
-admin loopback seperti `\\localhost\C$` atau `\\--1.ipv6-literal.net\C$`, share
-yang dicapai melalui salah satu alamat mesin itu sendiri atau melalui drive yang
-dipetakan, dan alternate data stream (`.apothem:name`) juga dihitung, begitu
-pula jalur perangkat di balik salah satu awalan tersebut
-(`GLOBALROOT\Device\HarddiskVolume2` atau `Volume{GUID}`). Di macOS, huruf
-besar-kecil dan normalisasi Unicode juga diabaikan, dan
-`/System/Volumes/Data/<path>` dibaca sebagai `/<path>`. Hanya aturan string ini
-yang tidak menghubungi jaringan: jalur share, atau jalur di drive yang
-dipetakan, diperiksa dengan bertanya kepada host share tersebut.
-`tests/README.md` mencantumkan ejaan yang tidak terlihat oleh pemeriksaan ini,
-seperti hard link ke berkas di folder yang dilindungi, bind mount dari home, dan
-mount Linux yang tidak peka huruf besar-kecil.
+Pengujian integrasi memakai interpreter yang menjalankan pytest, sehingga `python` di
+`PATH` Anda tidak berpengaruh. Untuk menjalankan fuzz pada sebuah target sendiri, Anda memerlukan Linux atau macOS dan
+Python 3.11 atau lebih baru;
+[`tests/fuzz/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/tests/fuzz/README.md)
+memuat perintahnya dan apa yang harus dilakukan jika terjadi crash.
 
-CLI memunculkan galat itu apa adanya, juga untuk pencopotan. Beberapa tahap
-memeriksa jalurnya sebelum perubahan pertama, sehingga penolakan di sana
-membiarkan semuanya seperti semula. Sapuan basi memeriksa setiap jalur basi.
-Rollback memeriksa setiap jalur yang disebutkan catatan pemasangannya (bahkan
-jalur yang akan dibiarkannya di tempat), penyimpanan data yang akan dihapusnya,
-dan folder tingkat pengguna di home yang akan dirapikannya terakhir. Rollback
-dan pencopotan memeriksa root cadangan dan ledger, dan pencopotan OpenClaw juga
-memeriksa `openclaw.json` dan setiap berkas aturan workspace. Pencopotan yang
-ditolak mencatat pencopotan yang belum selesai di ledger hanya ketika pencopotan
-itu sudah mengubah berkas di luar folder yang dilindungi, juga pada langkah
-sebelum penghapusan bersama (misalnya langkah pertama pencopotan konfigurasi
-native), sehingga cadangan berkas-berkas itu tetap dirujuk. Beberapa pemanggil
-internal sengaja menyerap galat itu (misalnya baris ledger best-effort),
-sehingga setiap penolakan juga dicatat ke log, dan `tests/conftest.py` membuat
-gagal pengujian yang setelahnya sebuah penolakan tercatat, bahkan ketika
-pengujian itu ditandai `xfail`. Penolakan yang tercatat di luar pengujian mana
-pun selama pytest mengoleksi sebuah node membuat koleksi node itu gagal.
-Penolakan lain yang tercatat di luar pengujian mana pun, di awal sesi, di antara
-dua laporan koleksi, setelah koleksi, di antara dua pengujian, setelah pengujian
-terakhir, di ringkasan, atau di `pytest_unconfigure`, dilaporkan ketika sesi
-selesai, dinamai menurut tempat terjadinya, dan membuat eksekusi gagal, juga
-ketika sebuah hook kemudian mengakhiri eksekusi dengan
-`pytest.exit(returncode=0)` atau `sys.exit(0)` (atau, di sistem apa pun, kode
-yang dipotong sistem POSIX menjadi 0 atau 5, seperti 256), juga setelah hook
-lain mengakhiri penyelesaian sesi dengan `sys.exit` atau sebuah exception, dan
-juga ketika worker paralel (`-n`) mencatatnya, sebelum atau setelah worker itu
-menyerahkan penolakannya ke proses utama. Worker menulis setiap penolakan,
-segera setelah memegangnya, ke berkas yang dibaca proses utama, sehingga
-penolakan yang dipegangnya sebelum ia crash atau dihentikan sebelum penyerahan
-itu, atau sebelum hook penyelesaian sesi menghentikannya di sana, tetap membuat
-eksekusi gagal. Tiga kasus masih hanya muncul di `stderr` dan membiarkan kode
-keluar apa adanya: penolakan yang tercatat setelah `yield` dari wrapper
-`pytest_unconfigure` `tryfirst` yang didaftarkan pytest setelah penjaga,
-penolakan yang tercatat dalam cleanup yang didaftarkan dengan
-`config.add_cleanup` (masing-masing kecuali `sys.exit` yang lolos kemudian
-mengakhiri eksekusi, atau salah satunya mengakhiri penyelesaian sesi
-sebelumnya), dan penolakan yang dicatat worker tetapi tidak diserahkan maupun
-ditulis ke berkas itu, karena worker berakhir atau dihentikan lebih dulu
-(misalnya hook penyelesaian sesi mencatatnya lalu membuat worker crash) atau
-karena berkas itu tidak dapat dibuat atau ditulis (ketika penulisan terakhir
-worker ke berkas itu gagal di tengah jalan, bagian yang sudah mencapai berkas
-tetap ada, dan proses utama membuat eksekusi gagal karenanya, seperti halnya
-ketika penulisan itu membuat berkas kosong, kecuali salinan yang ditulis di
-samping penyerahan sudah membuatnya kosong dan proses utama mengambil keluaran
-worker). Dalam kasus terakhir itu, keluaran hanya memuat penolakan yang
-diserahkan worker: penolakan yang ditemukannya setelah penyerahan, yang
-penulisannya membuat berkas kosong lagi, hanya muncul di `stderr` worker, dan
-tidak muncul di mana pun ketika worker crash selama penulisan itu; eksekusi
-tetap gagal karena penolakan yang telah diserahkannya. Di akhir eksekusi, proses
-utama memberi tahu setiap worker untuk keluar; worker yang masih menjalankan
-kode Python 5 detik kemudian diinterupsi (di Windows, tidak untuk worker yang
-terblokir dalam sleep atau panggilan lain), dan worker mana pun yang masih
-berjalan setelah 10 detik dihentikan. Penjaga tidak dapat mengubah kode keluar
-eksekusi yang berakhir melalui `os._exit` di proses utama (dalam hook, cleanup,
-atau handler `atexit`), melalui wrapper `pytest_cmdline_main` `tryfirst` yang
-didaftarkan pytest setelah penjaga, atau melalui hook `pytest_cmdline_main`
-yang kembali sebelum sesi apa pun berjalan; dengan `os._exit`, laporan terminal
-penjaga juga dapat hilang, dan dalam kasus pertama dan terakhir, penolakan yang
-belum dilaporkan penjaga hanya muncul sebagai baris `stderr`-nya. Log disimpan
-per proses: penolakan yang diserap proses Apothem anak hanya muncul sebagai
-baris di `stderr` anak itu, dan pengujian tidak dibuat gagal karenanya.
+### Jangan pernah menulis ke home asli Anda
 
-Home yang dimaksud adalah home yang dicatat sistem operasi untuk akun itu, bukan
-`HOME` atau `USERPROFILE`. Pembacaan, dry run, dan pratinjau tetap berfungsi;
-satu-satunya pemeriksaan status yang mencatat pencopotan yang telah selesai di
-ledger adalah penulisan, sehingga pemeriksaan itu ditolak secara diam-diam dan
-dilaporkan. Pengujian yang memang harus menjalankan pemasangan nyata memulai
-Apothem tanpa `PYTEST_CURRENT_TEST` dan `PYTEST_VERSION` di lingkungan proses
-anak.
+Jangan jalankan pemasang atau adapter Apothem terhadap home asli Anda dari skrip
+percobaan. Letakkan pemeriksaan itu dalam pengujian di bawah `tests/`, tempat `tests/conftest.py` memindahkan
+home, ledger instalasi, dan folder cadangan ke folder sementara.
 
-Penolakan ini tidak mencakup folder yang dipindahkan `CODEX_HOME`,
-`CLAUDE_CONFIG_DIR`, atau `XDG_CONFIG_HOME` dari nama default-nya, di luar home
-atau di dalamnya (`XDG_CONFIG_HOME=~/xdg` menaruh folder OpenCode di
-`~/xdg/opencode`), folder status hook, atau program yang bukan Python, seperti
-pemasang shell. Pemeriksaan berjalan sebelum penulisan, berdasarkan jalur,
-sehingga folder yang ditukar dengan tautan di antara keduanya tidak terlihat.
-Ketika sistem tidak memiliki catatan home akun itu (pengguna container tanpa
-entri `passwd`), home akun sama sekali tidak dilindungi. Checkout yang berada
-di dalam folder yang dilindungi (misalnya di bawah `~/.claude`) penulisan
-Apothem-nya ditolak selama pengujian. Penolakan ini tidak melakukan apa pun di
-luar pytest, yaitu ketika lingkungan tidak memuat `PYTEST_CURRENT_TEST` yang
-tidak kosong maupun versi pytest yang terpasang di `PYTEST_VERSION`, itulah
-sebabnya aturan di atas tetap berlaku. `tests/README.md` mencantumkan setiap
-celah.
+Selama pytest berjalan, Apothem juga menolak mengubah foldernya sendiri dan folder alat
+di home yang dicatat sistem operasi Anda untuk akun tersebut, apa pun nilai `HOME`.
+Penulisan berhenti sebelum ada yang berubah, dengan `RealHomeWriteError`, dan
+proses pengujian gagal. Pembacaan dan simulasi tetap berjalan. Penolakan ini tidak mencakup:
 
-### Cakupan pengujian per paket
+- apa pun yang dijalankan di luar pytest;
+- program yang bukan Python, seperti skrip pemasang shell;
+- folder yang dipindahkan oleh `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `HERMES_HOME`,
+  `LOCALAPPDATA`, atau `XDG_CONFIG_HOME`;
+- akun tanpa home yang tercatat, seperti sebagian pengguna kontainer.
 
-CI mengukur tiga paket dan menahan masing-masing pada batas bawahnya sendiri.
-Tidak satu pun dari paket tersebut digabungkan ke paket lain.
+Checkout Apothem di dalam folder yang dilindungi, seperti `~/.claude`, ditolak penulisannya
+selama pengujian. Pengujian yang harus menjalankan instalasi sungguhan memulai Apothem tanpa
+`PYTEST_CURRENT_TEST` dan `PYTEST_VERSION` di lingkungannya.
+[`tests/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/tests/README.md)
+memuat aturan lengkap dan semua celahnya.
 
-| Paket | Jalur | Batas bawah | Lokasi batas bawah |
+### Batas minimum cakupan pengujian
+
+CI mengukur cakupan baris ditambah branch dan gagal jika di bawah tiap batas:
+
+| Paket | Path di bawah `src/apothem/` | Batas | Diatur di `pyproject.toml` |
 | --- | --- | --- | --- |
 | engine | `cli`, `harnesses`, `lib`, `hooks`, `statuslines` | 80 | `[tool.coverage.report] fail_under` |
-| conformity | `src/apothem/conformity` | 81 | `[tool.coverage.package-floors]` |
-| audit | `src/apothem/audit` | 70 | `[tool.coverage.package-floors]` |
+| conformity | `conformity` | 81 | `[tool.coverage.package-floors]` |
+| audit | `audit` | 70 | `[tool.coverage.package-floors]` |
 
-Angka tersebut adalah cakupan baris ditambah cabang, persentase yang sama yang
-dilaporkan coverage.py dengan `branch = true`; artefak metrik juga mencatat angka
-yang hanya menghitung pernyataan di bawah `coverage_lines`. Setiap batas bawah
-paket adalah nilai baris ditambah cabang yang terukur, dibulatkan ke bawah.
-Naikkan batas bawah ketika cakupan meningkat; jangan pernah menurunkannya agar
-sebuah perubahan lolos. Untuk memeriksa secara lokal:
+Naikkan batas jika cakupan naik. Jangan pernah menurunkannya agar sebuah perubahan lulus. Untuk memeriksa
+secara lokal:
 
 ```bash
 python -m pytest --cov=src/apothem --cov-fail-under=0 --cov-report=json:coverage.json
@@ -856,184 +332,42 @@ python scripts/dev/collect_metrics.py --coverage-json coverage.json --check-floo
   --skip-hooks --skip-coldstart --harness zed
 ```
 
-### Artefak metrik
+### Metrik CI
 
-Job `metrics` di CI menjalankan `scripts/dev/collect_metrics.py` pada setiap push
-dan pull request setelah kedua shard cakupan lolos, menggunakan data cakupan
-yang diukur keduanya, serta mengunggah `metrics.json` (`schema_version: 1`). Setiap
-nilai yang `null` membawa alasannya di bawah `nulls`.
+Setelah kedua shard cakupan lulus, job `metrics` di CI mengunggah `metrics.json`. Nilai
+`null` memiliki alasannya di bawah `nulls`.
 
 | Kunci | Yang diukur |
 | --- | --- |
-| `coverage.engine`, `coverage.conformity`, `coverage.audit` | Persentase baris ditambah cabang per paket, beserta `coverage_floors`. |
-| `always_on_bytes[harness]`, `always_on_files[harness]` | Untuk masing-masing dari 17 harness, setelah `profile init` dan `install --harness <id>` ke dalam `HOME` dan proyek sementara: jumlah byte di disk dari berkas instruksi yang dimuat penuh oleh harness tersebut saat diluncurkan. |
-| `cli_coldstart_ms` | Median dari `python -m apothem --version` (dengan `--help` di bawah `cli_coldstart_detail_ms`). |
-| `hook_e2e_ms[event]`, `hook_injected_chars[event]` | Per peristiwa dan matcher yang terdaftar (`PreToolUse:Write`, `Stop`, …): median waktu total rantai hook pada payload nyata, dan jumlah karakter konteks yang disuntikkannya. |
+| `coverage.<package>` | Persentase baris ditambah branch, dengan `coverage_floors`; `coverage_lines` memuat angka baris saja |
+| `always_on_bytes[harness]`, `always_on_files[harness]` | Berkas instruksi yang dimuat penuh tiap harness saat diluncurkan, setelah instalasi baru |
+| `cli_coldstart_ms` | Waktu median `python -m apothem --version`; `--help` ada di bawah `cli_coldstart_detail_ms` |
+| `hook_e2e_ms[event]`, `hook_injected_chars[event]` | Waktu median rantai hook pada payload nyata, dan karakter yang ditambahkannya ke konteks |
 
-Berkas mana yang dihitung sebagai dimuat saat peluncuran ditentukan oleh aturan
-per harness yang diambil dari permukaan instruksi terdokumentasi milik setiap
-vendor. Daftar yang hanya membawa deskripsi (skill, command, subagen) tidak
-dihitung. Teks aturan tersebut juga ditulis ke dalam artefak di bawah
-`rules.always_on_bytes`:
-
-```text
-antigravity     ~/.gemini/{GEMINI,AGENTS}.md, ~/.gemini/config/{GEMINI,AGENTS}.md,
-                ~/.gemini/config/rules/*.md with trigger: always_on, and in the
-                project GEMINI.md, AGENTS.md, .agents/{GEMINI,AGENTS}.md and
-                .agents/rules/*.md with trigger: always_on, plus, for each
-                plugin in ~/.gemini/config/plugins/ with a plugin.json not
-                marked disabled: true, its rules/AGENTS.md (else
-                rules/GEMINI.md) and its rules/*.md with trigger: always_on.
-                A rule file counts only when its first line opens the
-                frontmatter. Each file counted up to 24,000 bytes. @ includes
-                are not expanded, the user's own plugin on/off choice is not
-                read, and the 20,000-token budget across always-on rules is
-                not modeled.
-claude-code     ~/.claude/CLAUDE.md and ~/.claude/rules/**/*.md without paths:
-                frontmatter, plus the project equivalents and CLAUDE.local.md;
-                the project AGENTS.md and .claude/AGENTS.md only when the
-                project has no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md.
-codebuddy       .codebuddy/rules/**/*.md (project and home) unless enabled:
-                false or alwaysApply: false, ~/.codebuddy/CODEBUDDY.md, the
-                project CODEBUDDY.local.md, and the first of CODEBUDDY.md and
-                .codebuddy/CODEBUDDY.md, else AGENTS.md.
-codex           The first non-empty of ~/.codex/AGENTS.override.md and
-                ~/.codex/AGENTS.md, plus the first of AGENTS.override.md,
-                AGENTS.md and the project_doc_fallback_filenames names that
-                exists in the project (an empty one loads nothing), counted up
-                to project_doc_max_bytes (32 KiB by default).
-cursor          .cursor/rules/**/*.mdc with alwaysApply: true, and AGENTS.md.
-gemini-cli      ~/.gemini/GEMINI.md and the project GEMINI.md.
-github-copilot  .github/copilot-instructions.md and the project AGENTS.md.
-hermes          ~/.hermes/SOUL.md when it holds text, plus the first of these
-                kinds in the project with a non-empty file (Hermes loads one):
-                .hermes.md or HERMES.md (the first of the two that exists is
-                the only candidate), AGENTS.override.md or AGENTS.md,
-                CLAUDE.md, then .cursorrules with .cursor/rules/*.mdc. The
-                support tree and apothem/rules/ are not launch surfaces.
-kimi-code       ~/.kimi-code/AGENTS.md, the first non-empty of
-                ~/.agents/AGENTS.md and ~/.agents/agents.md, and the project
-                .kimi-code/AGENTS.md and AGENTS.md; blank files load nothing.
-                Kimi also reads AGENTS.md in each folder from the git root
-                down; the scratch project has no .git, so only its root is
-                read.
-kiro            .kiro/steering/**/*.md with inclusion: always or no inclusion
-                key, and the project AGENTS.md.
-open-claw       The non-blank bootstrap files in ~/.openclaw/workspace/, in
-                order: AGENTS.md, SOUL.md, IDENTITY.md, USER.md, BOOTSTRAP.md,
-                MEMORY.md; each up to 20,000 characters (USER.md 4,000),
-                60,000 in all. Approximate: OpenClaw's own trimming,
-                head-and-tail truncation, missing-file markers and per-session
-                filtering are not modeled.
-opencode        ~/.config/opencode/AGENTS.md, the project AGENTS.md, and every
-                file the instructions globs in opencode.json match.
-qwen-code       The context files named by context.fileName in
-                ~/.qwen/settings.json (default QWEN.md), in ~/.qwen/ and the project.
-trae            .trae/rules/**/*.md with alwaysApply: true, and
-                ~/.trae/user_rules/*.md.
-windsurf        .devin/rules/**/*.md and .windsurf/rules/**/*.md with
-                trigger: always_on, the global global_rules.md, and AGENTS.md.
-zed             The first of .rules, .cursorrules, .windsurfrules, .clinerules,
-                .github/copilot-instructions.md, AGENT.md, AGENTS.md, CLAUDE.md,
-                GEMINI.md in the project, plus ~/.config/zed/AGENTS.md.
-glm             Nothing: GLM is a model backend and loads no instruction files.
-```
+Berkas mana yang dihitung dimuat saat peluncuran dicatat per harness di artefak, di bawah
+`rules.always_on_bytes`, dan di
+[`collect_metrics.py`](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/dev/collect_metrics.py).
 
 ### Eval perilaku
 
-Suite di bawah `evals/` mengukur perilaku, bukan bentuk: 148 kasus pemicu
-(setiap command, skill, dan subagen yang dapat dipanggil model terpicu oleh permintaan
-dalam domainnya dan tetap diam pada permintaan yang nyaris cocok, dan enam command
-yang hanya dipanggil pengguna tidak berjalan dengan sendirinya), 32 kasus hasil
-(satu per tahap rencana, tahap riset, dan dimensi audit) dan 6 pasangan efek
-aturan (teks aturan sampel dalam keadaan disertakan dan tidak
-disertakan). Kasus-kasus tersebut adalah data biasa yang divalidasi tanpa biaya
-oleh `python -m pytest tests/unit/test_eval_suite.py`; menjalankannya dikenai
-biaya dan dilakukan secara manual. Lihat
-[Menjalankan eval perilaku](/docs/how-to/evals) untuk alur kerja `Evals`,
-eksekusi lokal, dan cara menambahkan kasus. Setelah menyunting aturan yang
-memiliki pasangan, jalankan `python scripts/dev/sync_eval_rule_cases.py`.
+Kasus di bawah `evals/` menguji apakah perintah, skill, dan agen pembantu dimulai pada
+permintaan yang tepat dan mengerjakan tugasnya. `python -m pytest tests/unit/test_eval_suite.py`
+memeriksa berkas kasus secara gratis. Menjalankannya berbayar dan manual; lihat
+[Menjalankan eval perilaku](/docs/how-to/evals). Setelah menyunting aturan yang memiliki pasangan
+eval, atau sebuah gaya keluaran, jalankan `python scripts/dev/sync_eval_rule_cases.py`.
 
-### Benchmark
+### Benchmark dan batas ukuran
 
-`make benchmarks` menjalankan driver per kelas di bawah `src/apothem/benchmarks/`,
-kecuali `bench_agents.py`. Setiap driver keluar dengan `0` lolos, `1` melebihi
-anggaran, `2` galat (eksekusi yang diukur tidak berjalan), atau `3` tidak diukur.
+`make benchmarks` mengukur waktu validator ekosistem, hook, pengujian, dan instalasi
+simulasi terhadap anggarannya. Setiap driver keluar dengan `0` jika lulus, `1` jika melebihi anggaran,
+`2` jika proses yang diukur gagal, atau `3` jika tidak ada yang diukur.
+[README benchmark](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/benchmarks/README.md)
+mencantumkan tiap driver dan anggarannya.
 
-- `bench_hooks.py` menjalankan setiap command `shell: bash` yang didaftarkan oleh
-  `hooks/hooks.json`, sebagaimana tertulis, pada payload nyata per peristiwa dan
-  matcher, lalu melaporkan median waktu total, command yang paling lambat
-  (diperiksa terhadap anggaran peristiwa tersebut), dan jumlah karakter yang
-  disuntikkan. Command yang tidak dapat berjalan sebagaimana terdaftar (exit 126
-  ketika sebuah skrip tidak memiliki bit eksekusinya) adalah galat, bukan lolos.
-- `bench_agents.py` melaporkan `NOT MEASURED` (exit 3): spawn subagen memerlukan
-  harness host dan pemanggilan model. `make benchmarks` tidak menjalankannya.
-
-Pemeriksaan anggaran selalu aktif (`always-on-budget-grep`) menghitung kata yang
-dipisahkan spasi dengan mengecualikan bagian Bindings dan setiap penunjuk
-pendamping (penanda dan rujukan `See` sesudahnya, bukan sisa barisnya). Laporan JSON-nya juga memuat `always-on-loaded`: jumlah byte,
-karakter, dan kata dari isi tanpa frontmatter yang dimuat oleh sebuah harness,
-dijumlahkan atas seluruh aturan selalu aktif.
-Ketika diarahkan ke direktori aturan yang dikirimkan, pemeriksaan ini juga gagal
-ketika jumlah tersebut melampaui batas atas byte (dilaporkan sebagai
-`always-on-ceiling-bytes`) atau indeks aturan melampaui batas atasnya sendiri.
-Claude Code, OpenCode, dan Antigravity memuat salinan aturannya tanpa bagian
-Bindings, sehingga yang dimuat lebih kecil daripada angka yang dilaporkan
-pemeriksaan ini. Laporan itu juga memuat `path-loaded`: untuk empat belas
-pembacaan rutin, seperti `README.md`, sebuah berkas Python, `CLAUDE.md`, dan
-sebuah halaman dokumentasi, jumlah byte aturan berfilter jalur yang dimuat
-setiap pembacaan beserta batas atas yang berlaku untuknya. Ketika diarahkan ke
-direktori aturan yang dikirimkan, pemeriksaan ini gagal bila suatu pembacaan
-memuat lebih dari batas atasnya. Berkas biasa berbagi satu batas atas
-(`path-loaded-ceiling-bytes`). Pembacaan `CLAUDE.md`, `AGENTS.md`, dan
-berkas instruksi di bawah `.github/` memiliki
-batas atas yang lebih rendah, karena hanya aturan untuk berkas instruksi yang
-dimuat, sedangkan halaman dokumentasi memiliki batas atas yang lebih tinggi.
-Setiap batas atas berada sekitar 5% di atas yang dimuat jenis pembacaan itu saat
-ini.
-
-## Audit Ekosistem: Menjalankan Validasi
-
-Dua permukaan validasi yang saling melengkapi mencakup ekosistem:
-
-**Dapat diperiksa mesin (validator Python)** — jalankan sebelum setiap commit:
+Teks aturan juga memiliki batas: 500 kata untuk aturan yang selalu aktif, dan batas byte untuk
+set yang selalu aktif, indeks aturan, serta aturan yang dimuat oleh pembacaan berkas rutin. Perintah ini
+memeriksa semuanya:
 
 ```bash
-python scripts/dev/validate_hooks.py       # Hook structure + Python-only hygiene
-python scripts/dev/validate_ecosystem.py   # Full tree + frontmatter + delegated hook checks
-python scripts/dev/chaos_pass.py           # Adversarial sweep across configured hooks
-pytest tests                                    # Unit tests for the hook runtime
+python -m apothem.conformity.always_on_budget_grep src/apothem/rules
 ```
-
-**Digerakkan asisten** — untuk audit rujukan silang, naratif, dan konvensi:
-
-```bash
-/ecosystem-audit --focus all --fix
-```
-
-Perintah ini menjalankan hal berikut secara paralel:
-
-- **Audit struktur:** Akurasi registri, keberadaan berkas, validitas frontmatter
-- **Audit artefak:** Rujukan silang, cakupan mandat, urutan pipeline
-- **Audit memori:** Klaim berkas memori vs. keadaan sistem berkas
-
-Keluaran yang diharapkan: `PASS` dengan nol temuan dari kedua permukaan.
-
-Jika `FINDINGS` dilaporkan:
-
-- Tinjau tingkat keparahan setiap temuan (Critical / Important / Advisory)
-- Tangani butir Critical segera
-- Rencanakan butir Important untuk siklus berikutnya
-- Pertimbangkan butir Advisory untuk iterasi berikutnya
-
----
-
-## Pertanyaan?
-
-Lihat:
-
-- Skema frontmatter: `site/content/docs/reference/artifact-schema.mdx`
-- Siklus hidup artefak: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
-- Mandat operasional: `src/apothem/rules/operational-mandates.md` CM-1–10
-- Rujukan suite rencana: `src/apothem/skills/plan-suite/master-template.md`
-- Catatan rilis: `CHANGELOG.md`

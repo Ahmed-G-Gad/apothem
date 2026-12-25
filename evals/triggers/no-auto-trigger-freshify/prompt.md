@@ -8,6 +8,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Clean this repository up for release: purge the caches and stale artifacts, strip the legacy notes from the docs, and normalize the file names.

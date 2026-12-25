@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-
 'use client';
+
+// The button that switches between the light and dark theme.
 
 import * as React from 'react';
 import { useTheme } from 'next-themes';

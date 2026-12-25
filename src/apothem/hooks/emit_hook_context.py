@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Emit structured JSON context for supported harness hook events.
 
 Two modes of operation:
@@ -18,6 +16,7 @@ message and exit 0 — never surface raw tracebacks to the hook runtime.
 from __future__ import annotations
 
 import contextlib
+import fnmatch
 import itertools
 import json
 import os
@@ -38,7 +37,6 @@ from events import (
     HOOK_SPECIFIC_OUTPUT_EVENTS as _HOOK_SPECIFIC_OUTPUT_EVENTS,
 )
 from events import failure_envelope as _failure_envelope
-from header_check import edit_lacks_header, project_adopts_header, write_lacks_header
 from log import get_logger
 from message_text import advisory_section, fill_placeholders, strip_maintainer_text
 from stdin_json import read_stdin_json
@@ -68,10 +66,15 @@ def normalize_ascii(text: str) -> str:
     consumer is the hook envelope's ``additionalContext`` / ``systemMessage``
     field — carried as UTF-8 JSON, which represents any Unicode faithfully — so
     non-Latin MEMORY / plan content (e.g. a project overview in another script)
-    survives into the SessionStart summary instead of being silently deleted.
-    The prior wholesale non-ASCII strip is retired: only a consumer that truly
-    requires 7-bit ASCII (the statusline renderer, whose ``_ascii_safe`` still
-    drops unmapped code points) transliterates-and-drops.
+    survives into the SessionStart summary. Only a consumer that requires 7-bit
+    ASCII (the statusline renderer, through ``_ascii_safe``) drops the
+    characters that have no mapping.
+
+    Args:
+        text: The text to put in an envelope.
+
+    Returns:
+        The text with those characters replaced; ``""`` for empty text.
     """
     if not text:
         return ""
@@ -91,7 +94,19 @@ def read_hook_stdin() -> dict[str, object] | None:
 
 
 def build_metadata_prefix(payload: dict[str, object] | None) -> str:
-    """Return a bracketed metadata prefix, or empty string when absent."""
+    """Return a bracketed metadata prefix, or empty string when absent.
+
+    Args:
+        payload: The hook's stdin object, or None.
+
+    Returns:
+        ``[source=... | tool=... | matcher=...]`` with the fields the payload has, or
+        ``""``.
+
+    Example:
+        >>> build_metadata_prefix({"tool_name": "Bash"})
+        '[tool=Bash]'
+    """
     if not payload:
         return ""
     parts: list[str] = []
@@ -266,14 +281,6 @@ _SUITE_ROOT_PREFIX_RE: Final[re.Pattern[str]] = re.compile(
     r"(?:\.apothem/plans|\.plans)/[^/\s]+/0\d-[^/\s]+\.md"
 )
 
-_EDIT_HEADER_GUARD_MESSAGE: Final[str] = "pretooluse-edit-header-guard.md"
-_HEADER_GUARD_MESSAGES: Final[frozenset[str]] = frozenset(
-    {
-        "pretooluse-write-header-guard.md",
-        _EDIT_HEADER_GUARD_MESSAGE,
-    }
-)
-
 _PLAN_GUARD_MESSAGES: Final[frozenset[str]] = frozenset(
     {
         "pretooluse-write-plan-guard.md",
@@ -316,13 +323,104 @@ _SEARCH_COMMANDS: Final[frozenset[str]] = frozenset(
 #: A lone ``&`` (background): the statement after it is a command the split misses.
 #: ``&&`` is split earlier and ``2>&1`` / ``&>`` are redirections.
 _BACKGROUND_AMP_RE: Final[re.Pattern[str]] = re.compile(r"(?<![>&])&(?![>&])")
-# Mirrors the manifest and lockfile set in
-# ``hooks/messages/pretooluse-dependency-guard.md`` (Scope); a change to one
-# side is mirrored in the other in the same change-set.
+# Every manifest and lock file name the dependency guard knows, by package
+# ecosystem: the one table to extend. Names are the ones each ecosystem's own
+# documentation gives; ``*`` stands for any run of characters. A name listed in
+# the Scope of ``hooks/messages/pretooluse-dependency-guard.md`` is in this
+# table, and a test holds the two together.
+_DEPENDENCY_FILES: Final[dict[str, tuple[str, ...]]] = {
+    "Bazel": ("MODULE.bazel", "*.MODULE.bazel", "MODULE.bazel.lock"),
+    "Carthage": ("Cartfile", "Cartfile.private", "Cartfile.resolved"),
+    "Clojure": ("deps.edn", "project.clj"),
+    "CocoaPods": ("Podfile", "Podfile.lock", "*.podspec"),
+    "Composer": ("composer.json", "composer.lock"),
+    "Conan": ("conanfile.txt", "conanfile.py", "conan.lock"),
+    "Conda and Pixi": (
+        "environment.yml",
+        "environment.yaml",
+        "conda-lock.yml",
+        "pixi.toml",
+        "pixi.lock",
+    ),
+    "Deno": ("deno.json", "deno.jsonc", "deno.lock"),
+    "Elixir and Erlang": ("mix.exs", "mix.lock", "rebar.config", "rebar.lock"),
+    "Go": ("go.mod", "go.sum", "go.work", "go.work.sum"),
+    "Gradle": (
+        "build.gradle",
+        "build.gradle.kts",
+        "settings.gradle",
+        "settings.gradle.kts",
+        "*.versions.toml",
+        "*gradle.lockfile",
+        "verification-metadata.xml",
+    ),
+    "Haskell": (
+        "*.cabal",
+        "cabal.project",
+        "cabal.project.freeze",
+        "stack.yaml",
+        "stack.yaml.lock",
+    ),
+    "Helm": ("Chart.yaml", "Chart.lock"),
+    "Julia": (
+        "Project.toml",
+        "Manifest.toml",
+        "JuliaProject.toml",
+        "JuliaManifest.toml",
+    ),
+    "JavaScript": (
+        "package.json",
+        "package-lock.json",
+        "npm-shrinkwrap.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "yarn.lock",
+        "bun.lock",
+        "bun.lockb",
+    ),
+    "Maven": ("pom.xml",),
+    "Nix": ("flake.nix", "flake.lock"),
+    "NuGet": (
+        "*.csproj",
+        "*.fsproj",
+        "*.vbproj",
+        "*.nuspec",
+        "packages.config",
+        "packages.lock.json",
+        "packages.*.lock.json",
+        "Directory.Packages.props",
+    ),
+    "Perl": ("cpanfile", "cpanfile.snapshot"),
+    "Pub": ("pubspec.yaml", "pubspec.lock", "pubspec_overrides.yaml"),
+    "Python": (
+        "pyproject.toml",
+        "setup.py",
+        "setup.cfg",
+        "requirements*.txt",
+        "requirements*.in",
+        "constraints*.txt",
+        "Pipfile",
+        "Pipfile.lock",
+        "pylock.toml",
+        "pylock.*.toml",
+        "uv.lock",
+        "poetry.lock",
+        "pdm.lock",
+    ),
+    "R": ("DESCRIPTION", "renv.lock"),
+    "Ruby": ("Gemfile", "Gemfile.lock", "gems.rb", "gems.locked", "*.gemspec"),
+    "Rust": ("Cargo.toml", "Cargo.lock"),
+    "sbt": ("*.sbt",),
+    "Swift": ("Package.swift", "Package@swift-*.swift", "Package.resolved"),
+    "Terraform and OpenTofu": (".terraform.lock.hcl",),
+    "vcpkg": ("vcpkg.json", "vcpkg-configuration.json"),
+}
 _DEPENDENCY_MANIFEST_RE: Final[re.Pattern[str]] = re.compile(
-    r"^(?:pyproject\.toml|requirements[^/\\]*\.txt|package\.json|Cargo\.toml|go\.mod"
-    r"|Gemfile|uv\.lock|poetry\.lock|package-lock\.json|pnpm-lock\.yaml|yarn\.lock"
-    r"|Cargo\.lock|go\.sum|Gemfile\.lock)$"
+    "|".join(
+        fnmatch.translate(name)
+        for names in _DEPENDENCY_FILES.values()
+        for name in names
+    )
 )
 # Mirrors the primitive list in ``hooks/messages/pretooluse-eval-guard.md``
 # (Trigger / inspected patterns): dynamic evaluation, shell-out with the shell
@@ -381,6 +479,9 @@ def should_suppress_bash_hook(
     relevant to a git-write command — firing it on every Bash call when
     stdin is unavailable is pure noise. The reminder fires ONLY when a
     git-mutation trigger is positively matched at a command-word boundary.
+
+    Returns:
+        True to stay silent; False for any other event or message.
     """
     # "Not the bash hook" guards return False: this predicate has no opinion on
     # a non-bash message and must not suppress it (another predicate decides).
@@ -455,6 +556,10 @@ def target_project_root(payload: dict[str, object] | None) -> Path:
     is never the tree the hook ships in: a plugin install lives under the
     harness's plugin cache, so anchoring "inside the project" on that tree made
     every write to the project's own ``.apothem/plans/`` look global.
+
+    Returns:
+        The folder's path. It is the process's own folder when the payload's cannot be
+        read.
     """
     raw = payload.get("cwd") if payload else None
     if not isinstance(raw, str) or not raw:
@@ -585,6 +690,9 @@ def classify_plan_target(
     *base* (the tool call's working directory), else against the project root.
     *exempt* may be a list or a zero-argument function, evaluated only when a
     target is outside the project.
+
+    Returns:
+        :data:`PLAN_ALLOW`, :data:`PLAN_REDIRECT` or :data:`PLAN_SOFT_FLAG`.
     """
     root = project_root.resolve()
     target = _resolve_target(raw_path, base if base is not None else root)
@@ -1235,6 +1343,13 @@ def shell_write_targets(command: str, *, powershell: bool = False) -> list[str]:
     *powershell* for a PowerShell command: its escape character is the
     backtick, so a backslash is a path separator and a double-quoted Windows
     path that ends in one still closes its quote.
+
+    Returns:
+        The targets as the command spells them, in command order.
+
+    Example:
+        >>> shell_write_targets("cat notes.md > out.md 2>/dev/null")
+        ['out.md']
     """
     targets: list[str] = []
     if powershell:
@@ -1365,51 +1480,6 @@ def _tool_string(tool_input: dict[str, object], key: str) -> str:
     return value if isinstance(value, str) else ""
 
 
-def _missing_header(
-    basename: str,
-    path: str,
-    tool_input: dict[str, object],
-    root: Path,
-    base: Path,
-) -> bool:
-    """True when this Write or Edit leaves *path* without the canonical header.
-
-    The header is Apothem's own convention, so only a project that follows it is
-    judged: a git project at *root* that carries the header fixture. Of its files,
-    only one inside the project is checked, against the exemption globs as the
-    project-relative path; a harness config directory such as ``~/.claude`` is not
-    a project, and the conformity gate covers it. The checker is ``header_check``,
-    standard library only, so it runs where the ``apothem`` package is not
-    importable (a plugin install) without paying for that import.
-    """
-    if not project_adopts_header(root):
-        return False
-    target = _resolve_target(path, base) if path else None
-    if target is None or not _is_inside(target, root):
-        return False
-    rel_path = target.relative_to(root).as_posix()
-    try:
-        if basename == _EDIT_HEADER_GUARD_MESSAGE:
-            return edit_lacks_header(
-                rel_path,
-                target,
-                _tool_string(tool_input, "old_string"),
-                _tool_string(tool_input, "new_string"),
-                tool_input.get("replace_all") is True,
-            )
-        return write_lacks_header(rel_path, _tool_string(tool_input, "content"))
-    except Exception as exc:  # code-craft-boundary: broad-except; fail-closed guard.
-        # A defect in the checker is not a header-absent verdict, but it must not
-        # mute the guard either: fail CLOSED and name the failing class so the
-        # defect is distinguishable from a true verdict rather than silently masked.
-        _logger.warning(
-            "header_check raised %s for %s; failing closed",
-            type(exc).__name__,
-            path,
-        )
-        return True
-
-
 def should_suppress_pretooluse_context(
     event_name: str,
     context_file: str,
@@ -1426,6 +1496,9 @@ def should_suppress_pretooluse_context(
     threaded into the plan-guard predicate so a relative target and the
     "inside the project" test anchor on the real root rather than ``Path.cwd()``
     (which can differ from the project root when the hook fires).
+
+    Returns:
+        True when the guard has nothing to say about this call.
     """
     project_root = root if root is not None else target_project_root(payload)
     return guard_values(event_name, context_file, payload, project_root) is None
@@ -1443,6 +1516,9 @@ def guard_values(
     message's ``## Advisory`` template is filled with (an empty dict for a message
     no guard owns, which always emits). *project_root* is the project the tool
     call edits (:func:`target_project_root`), not the hook's install tree.
+
+    Returns:
+        The template's values, or None.
     """
     if event_name != "PreToolUse":
         return {}
@@ -1462,7 +1538,7 @@ def guard_values(
     if basename in _CODEBASE_ISOLATION_MESSAGES:
         # Only the project's own files are product artifacts. A write outside the
         # project (harness config, memory, the session scratchpad) or into its
-        # gitignored Apothem working tree (plans, memory, scratch) is where plan
+        # Apothem working tree (plans, memory, scratch) is where plan
         # identifiers belong.
         resolved = [_resolve_target(t, base) for t in targets]
         product = [
@@ -1506,9 +1582,6 @@ def guard_values(
             if verdict != PLAN_ALLOW:
                 return {"path": target, "verdict": verdict, "plans_dir": plans_dir}
         return None
-    if basename in _HEADER_GUARD_MESSAGES:
-        missing = _missing_header(basename, path, tool_input, root, base)
-        return {"path": shown} if missing else None
     if basename == _DEPENDENCY_GUARD_MESSAGE:
         return {"path": shown} if _touches_dependency_manifest(path, text) else None
     if basename == _EVAL_GUARD_MESSAGE:
@@ -1602,7 +1675,12 @@ def _leaks_plan_terms(text: str) -> bool:
 
 
 def compose_context(message: str, payload: dict[str, object] | None) -> str:
-    """Combine a metadata prefix (if any) with the message body."""
+    """Combine a metadata prefix (if any) with the message body.
+
+    Returns:
+        The prefix and the message on separate lines; either alone when the other is
+        empty.
+    """
     prefix = build_metadata_prefix(payload)
     body = message or ""
     if prefix and body:
@@ -1618,6 +1696,9 @@ def resolve_context_path(context_file: str, root: Path) -> Path | None:
     paths are joined against `root` and verified not to escape it via
     parent-directory traversal; on escape, returns ``None`` so the caller
     can decline the read instead of leaking arbitrary file contents.
+
+    Returns:
+        The path, which may not exist, or None for a path outside *root*.
     """
     candidate = Path(context_file)
     if candidate.is_absolute():
@@ -1631,7 +1712,12 @@ def resolve_context_path(context_file: str, root: Path) -> Path | None:
 
 
 def build_envelope(event_name: str, additional_context: str) -> dict[str, object]:
-    """Return the schema-valid envelope for `event_name`."""
+    """Return the schema-valid envelope for `event_name`.
+
+    Returns:
+        The text under ``hookSpecificOutput`` where the event takes it, else under
+        ``systemMessage``.
+    """
     if event_name in _HOOK_SPECIFIC_OUTPUT_EVENTS:
         return {
             "hookSpecificOutput": {
@@ -1655,6 +1741,10 @@ def emit_failure_envelope(event_name: str, message: str) -> None:
     A failure on ``Stop`` goes in ``systemMessage``, never in the
     ``additionalContext`` that would continue the conversation
     (:func:`events.failure_envelope`).
+
+    Args:
+        event_name: The event that failed; empty when it is not known.
+        message: What went wrong.
     """
     envelope = _failure_envelope(
         event_name or "UnknownEvent",
@@ -1669,7 +1759,14 @@ def run_hook_mode(
     quiet: bool,
     root: Path,
 ) -> None:
-    """Read one context file + stdin, emit the hook envelope."""
+    """Read one context file + stdin, emit the hook envelope.
+
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        context_file: The message file's path, absolute or relative to *root*.
+        quiet: True to print nothing.
+        root: The install tree that relative message paths start from.
+    """
     run_hook_mode_multi(event_name, [context_file], quiet, root)
 
 
@@ -1687,6 +1784,9 @@ def message_context(
     message has an ``## Advisory`` section contributes only that template, filled
     with the findings and closed by a pointer to the full procedure; a message
     without one contributes its whole stripped body.
+
+    Returns:
+        The text to add, or ``""``.
     """
     resolved = resolve_context_path(context_file, root)
     if resolved is None:
@@ -1722,6 +1822,12 @@ def run_hook_mode_multi(
     once, every guard runs in-process, and the advisories that fire are joined
     under a single metadata prefix. A missing, empty or silent message
     contributes nothing; when nothing fires the envelope is empty.
+
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        context_files: The message files' paths, absolute or relative to *root*.
+        quiet: True to print nothing.
+        root: The install tree that relative message paths start from.
     """
     payload = read_hook_stdin()
     project_root = target_project_root(payload)
@@ -1735,7 +1841,10 @@ def run_hook_mode_multi(
         )
     ]
     if not parts:
-        emit_hook_envelope(event_name, "", quiet)
+        # Nothing fired: answer with the bare empty object, the documented "no
+        # decision" reply, rather than an envelope holding empty context.
+        if not quiet:
+            sys.stdout.write("{}\n")
         return
     combined = compose_context("\n\n".join(parts), payload)
     emit_hook_envelope(event_name, normalize_ascii(combined), quiet)
@@ -1747,6 +1856,9 @@ def run_diagnostic_mode(root: Path) -> None:
     Uses ``print`` deliberately: this is the diagnostic CLI surface, not
     operational logging. ``logging`` would route through handlers that the
     CLI runner doesn't necessarily configure.
+
+    Args:
+        root: The install tree to count and probe files in.
     """
     from datetime import datetime, timezone
 
@@ -1786,7 +1898,14 @@ def _count(directory: Path, pattern: str, *, recursive: bool = False) -> int:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse CLI arguments."""
+    """Parse CLI arguments.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        The event name, the list of message files and the quiet flag.
+    """
     import argparse
 
     parser = argparse.ArgumentParser(
@@ -1814,6 +1933,11 @@ def run_hook_entry(event_name: str, context_files: list[str], quiet: bool) -> No
     directly rather than re-parsing an argv. Absolute message paths (what every
     shipped hook configuration passes) need no root search, which keeps the
     root resolver and its imports off the per-tool-call path.
+
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        context_files: The message files' paths; empty ones are dropped.
+        quiet: True to print nothing.
     """
     try:
         files = [c for c in context_files if c]
@@ -1831,6 +1955,10 @@ def main(argv: list[str] | None = None) -> None:
 
     ``--context-file`` may repeat: every message is evaluated against the one
     stdin payload and the results share a single envelope.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+            Without an event or a message it prints the diagnostic summary.
     """
     args = parse_args(argv)
     try:

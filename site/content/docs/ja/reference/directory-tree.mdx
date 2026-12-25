@@ -1,64 +1,78 @@
 ---
 title: "ディレクトリ階層ツリー"
-description: "Apothem ソースツリー構造の視覚的なマップ。エコシステム設定アーティファクト、ランタイム層、そしてルール・コマンド・スキル・委譲ワーカー・フック・サポートファイルの配置を示します。"
+description: "Apothem リポジトリの各フォルダーの内容と、プロジェクトの .apothem/ フォルダーの置き場所の決まり。"
 machineTranslated: true
-sourceHash: "845fc88a31063c08"
+sourceHash: "db6611a05e1dfa67"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**Mermaid グラフとしてレンダリングされた Apothem ソースツリーの正規構造マップ。**
-`src/apothem/harnesses/<harness>/` 配下の各ハーネスのアダプターは、このツリーを
-そのハーネスのネイティブ設定ディレクトリ（例: Claude Code の場合は `~/.claude/`）へ
-投影します。Apothem が提供する主なアーティファクトクラス（ルール、コマンド、
-スキル、委譲ワーカー、フック、サポートファイル）は、ここにその居場所を持ちます。
-ランタイム状態ディレクトリ（マシンローカル・gitignore 済み）は方向付けのために
-含めていますが、エコシステム設定アーティファクトを含むことは決してありません。
+## リポジトリ
 
-## レイアウト
+ほとんどのフォルダーには、その中での作業方法を述べる `README.md` があります。
 
-```mermaid
-%%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-06-22 %%
-%% provenance: README.md (Quick Start · Location) %%
-%% cross-reference: site/content/docs/architecture/source-layout.mdx (Directory Layout summary) %%
-graph TD
-    accTitle: Apothem repository layout tree
-    accDescr: Top-down tree showing every top-level directory of the apothem repository with its purpose and key contents as a comprehensive navigation reference for contributors.
-    ROOT["apothem source tree<br/>(materializes into the harness config<br/>directory — e.g. ~/.claude/ for Claude Code)"]
-    ROOT --> CONFIG_FILES["Config files<br/>CLAUDE.md · README.md · CHANGELOG.md<br/>settings.json<br/>pyproject.toml · .gitignore · .markdownlint.json"]
-    ROOT --> RULES["src/apothem/rules/<br/>(.md files)"]
-    ROOT --> COMMANDS["commands/<br/>(slash-command bodies)"]
-    ROOT --> SKILLS["src/apothem/skills/<br/>{skill}/SKILL.md"]
-    ROOT --> AGENTS["src/apothem/agents/<br/>(flat *.md entry points)"]
-    ROOT --> HOOKS["src/apothem/hooks/"]
-    HOOKS --> HOOKS_LIB["lib/<br/>bootstrap.sh<br/>find-python.{ps1,sh} · find-pwsh.{ps1,sh}<br/>resolve_root.py"]
-    HOOKS --> HOOKS_MSGS["messages/<br/>(static context per event)"]
-    HOOKS --> HOOKS_PY["dispatch.py<br/>session_start_bootstrap.py<br/>emit_hook_context.py"]
-    ROOT --> TOOLS["scripts/dev/<br/>validate_hooks.py · validate_ecosystem.py<br/>chaos_pass.py · audit_all.py<br/>src/apothem/benchmarks/ · lib/"]
-    ROOT --> TESTS["tests/<br/>unit/ · integration/ · conformity/<br/>commands/ · packaging/ · property/ · hooks/"]
-    ROOT --> DOCS["site/content/docs/<br/>reference/ · architecture/<br/>governance/ · harnesses/<br/>runbooks/ · developer-guide.mdx"]
-    ROOT --> MEMORY["memory/<br/>MEMORY.md (index)<br/>promotion-ledger.md<br/>expertise-gap-log.md<br/>{topic}.md files"]
-    ROOT --> PLANS["plans/<br/>(per-suite folders<br/>PREAMBLE · MASTER-PLAN<br/>per-phase directories<br/>_spec/ · _inputs/ scratch tiers)"]
-    ROOT --> PROJECTS["projects/<br/>{hash}/<br/>memory/ · sessions/<br/>(per-project runtime state)"]
-    ROOT --> RUNTIME["runtime-data/<br/>history.jsonl · backups/<br/>(machine-local · gitignored)"]
-    classDef cfg fill:#fff5d6,stroke:#aa8800
-    classDef runtime fill:#e8f0ff,stroke:#3366aa,stroke-dasharray: 4 2
-    class CONFIG_FILES,RULES,COMMANDS,SKILLS,AGENTS,HOOKS,HOOKS_LIB,HOOKS_MSGS,HOOKS_PY,TOOLS,TESTS,DOCS,MEMORY cfg
-    class PLANS,PROJECTS,RUNTIME runtime
+| フォルダー | 内容 |
+| --- | --- |
+| `src/apothem/` | Apothem が提供するすべて: ルール、コマンド、スキル、サブエージェント、フック、ハーネスアダプター、エンジン（[ソースの構成](/docs/architecture/source-layout)） |
+| `plugins/`、`commands/`、`qwen-commands/`、`vscode-extension/` | `src/apothem/` を中心に構築した、各ツールのプラグインや拡張機能のパッケージ。`plugins/claude-code/` ではなくソースを編集してください |
+| `bin/` | npm のランチャー |
+| `scripts/` | インストール、リリース、CI、開発用のスクリプト |
+| `tools/` | CI がインストールする、バージョン固定の npm ツール |
+| `tests/`、`evals/` | テストスイートと、アシスタントでの内容の挙動を確認するチェック |
+| `examples/` | 各種類のファイルの最小限の例 |
+| `site/` | この Web サイト。ページは `site/content/docs/` 配下です |
+| `assets/` | ロゴ、アイコン、デザイントークン |
+
+## プロジェクトのワークスペース
+
+Apothem を使うプロジェクトでは、`<project-root>/.apothem/` が Apothem の作業ファイル用の唯一のフォルダーです。ファイルの種類ごとに置き場所は 1 つで、これらのフォルダーの横にファイルを直接置きません。それ以外のものがあると、[コンフォーミティゲート](/docs/conformity-gate)の `workspace-tree-grep` が報告します。
+
+```text
+<project-root>/.apothem/
+  plans/<YYYY-MM-DD>-<slug>/   one plan
+  plans/<YYYY-MM-DD>-review-<slug>/
+                               one review or audit run with no plan
+  goals/<slug>/                one /goal run: spec.md and state.md
+  docs/                        documentation coverage notes
+  open-items.md                open items carried from session to session
+  signals.md                   dated signals that may start new work
+  traces/<run_id>.jsonl        one trace record per step of a run
+  handoffs/<slug>.md           one handoff note per child session
+  routing/signals.jsonl        one execution signal per tool call
+  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  memory/ contexts/ learning/  shared data stores
+  support/ providers/ backups/ ui-design/
+                               installed support files, provider configs,
+                               migration backups, design records
+  private/                     your notes that must never be committed
 ```
 
-## 図の読み方
+プラン、目標、引き継ぎ、カバレッジのメモ、未完了項目、シグナル、`memory/` 内の Markdown ファイルはコミットできます。[`.gitignore` の行](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)を入れると、残りは git が無視します。
 
-- **塗りつぶしの黄色ノード**はエコシステム設定です。バージョン管理され、検証され、
-  意図的に書かれています。
-- **破線の青色ノード**はランタイム層です。マシンローカルな状態、および構造規約には
-  従うものの出荷される設定の一部ではない per-suite / per-project アーティファクトです。
-- 矢印の向きは包含関係を示し、データフローではありません。各子は親の直下の
-  サブディレクトリです。
+各ファイルを書き込むコマンドと、プランのフォルダーの内容は、[プランの規律](/docs/reference/plans-discipline#the-apothem-workspace)にあります。
 
-## 権威ある相互参照
+`open-items.md` は Markdown のリストで、1 行に 1 項目、担当者といつからかを記します。
 
-- `CLAUDE.md` Source Layout — 完全なソース・ディレクトリ一覧。
-- `src/apothem/` 配下の各トップレベルフォルダー（`_vendor/` を除く）にある `README.md` — そのフォルダーが何を保持するか、また同梱されるコンテンツフォルダーについては、そのファイルがどのように登録されるか。
-- `site/content/docs/architecture/source-layout.mdx` — 叙述的なディレクトリ概要。
-- `README.md` Quick Start — オペレーター向けの概要。
+```markdown
+- [ ] Confirm the release date with the docs team — owner: user — since: 2026-12-22
+- [ ] Add the retry test for the upload client — owner: agent — since: 2026-12-20
+```
+
+項目は完了するまで残します。完了したら、チェックボックスを付けるか、行を削除します。セッションは開始時とコンテキストの圧縮後にこのファイルを読み、終了時に未完了の項目を追加します。
+
+### 共有のプロジェクトメモリー
+
+`memory/MEMORY.md` には、リポジトリと一緒に持ち運びたいプロジェクトの事実を書きます。それ以外は、ツール自身のプロジェクトメモリーが保持します。Apothem の[セッション開始フック](/docs/reference/hooks)が動く環境では、ツールが独自のメモリーを持つ場合も、新しいセッションごとにこのファイルの要約が渡されます。要約に載るのは、`## Project Overview` の最初の段落、`**Latest:**` の行、`## Topic Files` と `## Key Conventions` の先頭の項目で、それぞれ 400 文字で切り詰めます。残りについてはファイル名を示します。フックのないツールでも、Cline、Hermes、Kimi Code、Open-Claw、Trae、Zed のように、Apothem がインストールする指示ファイルにその指示があれば、セッション開始時にこのファイルを読みます。Antigravity と OpenCode では、アシスタントに読むよう頼んでください。
+
+### memory フォルダー
+
+[`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work) は、ハーネスがプロジェクトについて保持する memory をコピーします。
+
+| ハーネス | 読み取るフォルダー | 移動する設定 |
+| --- | --- | --- |
+| Claude Code | `~/.claude/projects/<project-path>/memory/` | `CLAUDE_CONFIG_DIR` |
+| Gemini CLI | `~/.gemini/tmp/<project>/memory/`（名前は `~/.gemini/projects.json` から取得） | `GEMINI_CLI_HOME` |
+| Qwen Code | `~/.qwen/projects/<project>/memory/` | `QWEN_HOME`、`QWEN_RUNTIME_DIR`、`QWEN_CODE_MEMORY_BASE_DIR` |
+
+- **Claude Code:** git リポジトリのサブフォルダーと worktree は、メインのチェックアウトのフォルダーを使います。`autoMemoryDirectory` や `CLAUDE_CODE_PROJECT_DIR_NAME` で設定したフォルダーは読み取りません。
+- **Qwen Code:** `runtimeOutputDir` で設定したフォルダーは読み取りません。`QWEN_CODE_MEMORY_LOCAL=1` で選ぶ `<project>/.qwen/memory/` も読み取りません。
+
+CodeBuddy、Codex、Kimi Code、DeepSeek Harness はプロジェクトの memory をプロジェクト自体の指示ファイルに、Kiro は steering ファイルに保持します。これらはその場に残ります。Hermes は全プロジェクトで 1 つ、OpenClaw はエージェントのワークスペースごとに 1 つの memory を持つため、どちらもコピーしません。ほかのツールについては、プロジェクトごとの memory フォルダーがドキュメントに記載されていません。

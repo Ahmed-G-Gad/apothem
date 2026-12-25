@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A module-scoped fixture writes into the session's temp tree, not the real home.
 
 ``install_ledger.STATE_ROOT`` and ``install_driver.BACKUP_ROOT`` are built from

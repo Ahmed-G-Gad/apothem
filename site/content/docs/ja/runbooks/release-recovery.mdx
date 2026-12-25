@@ -1,37 +1,29 @@
 ---
-title: "リリース復旧ランブック"
-description: "追加型リリースモデルのもとで、途中で失敗したリリースを、公開済みの履歴を書き換えずにステージごとに復旧する手順。"
+title: "リリース復旧のランブック"
+description: "追加のみのリリースモデルで、途中で失敗したリリースを、公開済みの履歴を書き換えずに段階ごとに復旧する手順です。"
 machineTranslated: true
-sourceHash: "d3bcc2874d9e87b5"
+sourceHash: "a5acfb69d0d84771"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-このランブックは、`ahmed-g-gad/apothem` の `vX.Y.Z` リリースが途中で失敗したときに、動作する状態を復元します。
-[リリースサイクルランブック](/docs/runbooks/release-cycle)と同じリリースモデル、すなわち**追加型**モデルに従います。
-各リリースは `main` に 1 つのコミットと、署名付きの注釈付きタグを 1 つ追加します。タグのプッシュによって、リリースワークフローと npm ワークフローが実行されます。
-何も強制プッシュされることはなく、`main` の履歴が書き換えられることは決してありません。
+`vX.Y.Z` のリリースが途中で失敗した場合や、問題があるとわかった場合の対処です。
 
-公開済みの履歴は恒久的です。
-プロジェクトが公開したすべてのリリースタグ、GitHub Release、npm バージョンは公開されたままです。
-npm のバージョンは不変です。公開済みの `name@version` は決して置き換えられず、公開が取り消されたバージョン番号は二度と使用できません。
-したがって、復旧は新しいパッチリリースによって前に進みます。ユーザーがすでにインストールしている可能性のあるものを削除したり、付け替えたりはしません。
+**前に進んで復旧します。** リリースは追加のみです。公開したすべてのタグ、GitHub Release、npm バージョンは残り、`main` の履歴は決して書き換えません。npm のバージョンは変更できません。公開済みのものは置き換えられず、公開を取り消した番号は二度と使えません。そのため、誰かがインストールできる状態になったバージョンは、新しいパッチリリースで直します。
 
-## 1. ステージの分類
+## 1. 失敗した段階を特定する
 
-| ステージ | アクション | 失敗モード | 復旧パス |
-|---|---|---|---|
-| 1 | リリースコミットを `main` に着地させる（リリースサイクルランブックの §2.1） | リリースコミットで CI が失敗する | `main` への別のコミットで前方修正する。CI がグリーンになるまでタグを付けない |
-| 2 | 署名付きの注釈付きタグをプッシュする | プッシュが拒否される、またはタグが署名されていないか誤ったコミット上にある | 下記の §2 |
-| 3 | `release.yml` が GitHub Release をビルド、署名、公開する | ジョブが失敗する、またはアセットが欠落している | 下記の §3 |
-| 4 | `publish-npm.yml` が `@ahmed-g-gad/apothem` を公開する（同じタグのプッシュで実行される） | 公開が失敗する | 下記の §3 |
-| 5 | Pages とリポジトリのメタデータ | サイトまたはメタデータが古い | 下記の §3 |
+| 段階 | 失敗の内容 | 参照先 |
+|---|---|---|
+| `main` のリリースコミット | CI が失敗する | 別のコミットで直す。CI がグリーンになるまでタグを付けない。 |
+| タグのプッシュ | 拒否された、署名がない、または誤ったコミットに付いている | [セクション 2](#2-タグを直す) |
+| `release.yml` | ジョブが失敗する、または成果物が欠けている | [セクション 3](#3-公開先を再試行する) |
+| `publish-npm.yml` または `publish-vscode.yml` | 公開が失敗する | [セクション 3](#3-公開先を再試行する) |
+| サイトやリポジトリの詳細情報 | 古い | [セクション 3](#3-公開先を再試行する) |
 
-すべての復旧アクションは冪等です。
-クリーンな状態で実行しても何も起こりません。部分的な状態で実行すると、期待されるステージ後の状態が復元されます。
+以下の手順は、どれも 2 回実行しても安全です。
 
-## 2. タグの復旧
+## 2. タグを直す
 
-タグを診断します。
+タグを確認します。
 
 ```bash
 git fetch origin --tags
@@ -40,59 +32,43 @@ git cat-file -t vX.Y.Z      # "tag" for an annotated tag
 git tag -v vX.Y.Z           # signature check
 ```
 
-何をすべきかは、そのタグから何かが公開されたかどうかによって決まります。
+次に、そのタグから何かが公開されたかを確認します。成果物のある GitHub Release、npm バージョン、Marketplace のバージョンです。
 
-- **まだ何も公開されていない**場合（リリースワークフローが publish ジョブより前に失敗し、`publish-npm.yml` が公開せず、かつ `publish-vscode.yml` が Visual Studio Marketplace に公開しなかった）: タグを削除し、同じコミットに `-a -s` で再度タグを付けます。プラグインのバージョン更新漏れのように、失敗の修正をまず `main` で行う必要がある場合は、代わりに新しいリリースコミットにタグを付けます（release-cycle ランブックの失敗の表を参照）。
+**何かが公開された場合は、** タグを移動、削除、再利用しないでください。修正は `vX.Y.(Z+1)` としてリリースします。
 
-  ```bash
-  git push --delete origin vX.Y.Z
-  git tag -d vX.Y.Z
-  git tag -a -s vX.Y.Z -m "vX.Y.Z" <release-commit-sha>
-  git push origin vX.Y.Z
-  ```
+**3 つのワークフローのどれからも何も公開されていない場合は、** タグを削除して署名し直します。同じコミットを使うか、先に `main` で修正が必要だった場合は新しいリリースコミットを使います。
 
-- **何かが公開された**場合（アセット付きの GitHub Release、npm バージョン、または Marketplace のバージョン）: タグを移動、削除、再利用することは決してしないでください。
-  `vX.Y.(Z+1)` で前方修正します。
+```bash
+git push --delete origin vX.Y.Z
+git tag -d vX.Y.Z
+git tag -a -s vX.Y.Z -m "vX.Y.Z" <release-commit-sha>
+git push origin vX.Y.Z
+```
 
-タグから何かが公開された後は、その名前が別のコミットに再利用されることは決してありません。
+## 3. 公開先を再試行する
 
-## 3. パブリッシャーの復旧
-
-各パブリッシャーは個別に再試行します。
-
-| 面 | 診断 | 復旧 |
+| 公開先 | 確認 | 復旧 |
 |---|---|---|
-| リリースワークフロー | `gh run view <run-id> --log` が失敗したジョブを示す | `gh run rerun <run-id> --failed`。`Check the plugin version changed with the plugin` での失敗は、バージョンが引き上げられていなかったことを意味する。リリースサイクルランブックの障害表を参照 |
-| GitHub Release | `gh release view vX.Y.Z --json tagName,isDraft,isPrerelease,assets` | `publish GitHub Release` ジョブを再実行する。このジョブは既存のリリースを編集し、`--clobber` でアセットを再アップロードする |
-| npm | `npm view @ahmed-g-gad/apothem version` と `npx @ahmed-g-gad/apothem@X.Y.Z --version` | パッケージの npm Trusted Publishing を確認したうえで、`vX.Y.Z` に対して `publish-npm.yml` を再実行する（`gh workflow run publish-npm.yml --field tag=vX.Y.Z`）。npm のバージョンは不変であるため、バージョンがすでにレジストリにある場合、ワークフローは公開をスキップする |
-| Pages | `gh run list --workflow=publish-static-site.yml --limit=1` と `curl -sSI https://apothem.ahmedgad.com/` | `publish-static-site.yml` を再実行する。CNAME が引き続き `ahmed-g-gad.github.io` に解決されることを検証する |
-| リポジトリのメタデータ | `gh repo view ahmed-g-gad/apothem --json description,homepageUrl,repositoryTopics,visibility` | 説明、ホームページ、トピックをその場でパッチする。リポジトリを決して再作成しない |
+| リリースワークフロー | `gh run view <run-id> --log` で失敗したジョブがわかる | `gh run rerun <run-id> --failed`。再び失敗する場合は、タグを付け直す前に原因を直す。`Check the plugin version changed with the plugin` の場合は、[リリースサイクル](/docs/runbooks/release-cycle#the-plugin-version-did-not-change)を参照。 |
+| GitHub Release | `gh release view vX.Y.Z --json tagName,isDraft,isPrerelease,assets` | `publish GitHub Release` のジョブをもう一度実行する。リリースを編集し、成果物を置き換える。 |
+| npm | `npm view @ahmed-g-gad/apothem version` と `npx @ahmed-g-gad/apothem@X.Y.Z --version` | [trusted publisher](/docs/runbooks/publisher-account-setup) を確認してから、`gh workflow run publish-npm.yml --field tag=vX.Y.Z`。公開済みのバージョンはスキップする。 |
+| VS Code Marketplace | 拡張機能の Marketplace のページと、実行の注記 | ページにそのバージョンがない場合にのみ、`gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z` |
+| サイト | `gh run list --workflow=publish-static-site.yml --limit=1` と `curl -sSI https://apothem.ahmedgad.com/` | `gh workflow run publish-static-site.yml`。ドメインが原因の場合は、[Pages の有効化](/docs/runbooks/pages-enablement#4-when-it-fails)を参照。 |
+| リポジトリの詳細情報 | `gh repo view ahmed-g-gad/apothem --json description,homepageUrl,repositoryTopics,visibility` | その場で編集する。リポジトリは決して作り直さない。 |
 
-## 4. ロールバック
+## 4. 問題のあるリリースを置き換える
 
-不良リリースは、それを削除することによってではなく、その修正をリリースすることによってロールバックします。
+1. `main` の問題のあるコミットを、通常の revert コミットで取り消します。
+2. [リリースサイクル](/docs/runbooks/release-cycle)で `vX.Y.(Z+1)` を作ります。
+3. 誤って選ばれないように、問題のあるバージョンに印を付けます。
+   - `CHANGELOG.md` のそのセクションに `### Yanked` の注記を追加します。公開済みのノートを編集することになるため、コミットには [`Changelog-Released-Edit` トレーラー](/docs/runbooks/release-cycle#4-changelog-discipline)が必要です。
+   - GitHub Release のノートで、修正版を案内します。
+   - npm で非推奨にします。
 
-1. 問題のあるコミットを `main` 上でリバートします（通常のリバートコミット）。
-2. リリースサイクルランブックに従って `vX.Y.(Z+1)` をカットします。
-3. 不良バージョンに印を付けます。その `CHANGELOG.md` セクションに `### Yanked` の注記を追加し、その GitHub Release のノートを修正版を指すように編集し、npm 上で非推奨にします。
+     ```bash
+     npm deprecate @ahmed-g-gad/apothem@X.Y.Z "Contains <defect>; use X.Y.(Z+1)"
+     ```
 
-   ```bash
-   npm deprecate @ahmed-g-gad/apothem@X.Y.Z "Contains <defect>; use X.Y.(Z+1)"
-   ```
+4. リリースのインシデントとして記録します。
 
-不良なタグ、GitHub Release、npm バージョンは公開されたままなので、ピン留めされたインストールと再現可能なビルドは引き続き解決されます。
-ロールバックはリリースインシデントとして記録してください。
-
-## 5. リリースファサードルール
-
-リポジトリのリリースファサードルール（コントリビューター向け指示の Release Facade セクション）は、上記の追加型モデルを述べています。
-公開済みのタグ、GitHub Release、npm バージョンは、いずれも公開されたままです。
-「現在のバージョンのみ」という要件が対象とするのは、公開面が示す内容です。
-このランブックは、公開済みのタグ、GitHub Release、npm バージョンを削除したり書き換えたりすることは決してありません。
-
-## 6. 相互参照
-
-- リリース手順: [リリースサイクルランブック](/docs/runbooks/release-cycle)。
-- リリースポリシー: [リリースエンジニアリングポリシー](/docs/governance/release-engineering-policy)。
-- タグオブジェクトとそれぞれの検証方法: [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) のリリース署名セクション。
-- Pages の構成: `site/content/docs/runbooks/pages-enablement.mdx`。
+問題のあるタグ、GitHub Release、npm バージョンは公開されたままになるため、バージョンを固定したインストールは引き続き動作します。理由は[リリースエンジニアリングのポリシー](/docs/governance/release-engineering-policy)に、各タグの検証方法は [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#release-signing) にあります。

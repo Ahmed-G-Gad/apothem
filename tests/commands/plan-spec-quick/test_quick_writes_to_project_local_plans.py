@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Specification-contract tests for the ``/plan-spec --quick`` mode.
 
 Slash commands are markdown specifications interpreted by the Claude Code
@@ -80,12 +78,53 @@ def test_quick_mode_refuses_global_paths(command_text: str) -> None:
         )
 
 
-def test_quick_mode_specifies_filename_pattern(command_text: str) -> None:
-    """The mode section codifies the ``YYYY-MM-DD--<kebab-slug>.md`` pattern."""
-    assert "<YYYY-MM-DD>--<kebab-slug>.md" in command_text, (
-        "filename pattern not specified verbatim"
+def test_quick_mode_specifies_folder_pattern(command_text: str) -> None:
+    """The mode section codifies the ``<YYYY-MM-DD>-<kebab-slug>/plan.md`` layout.
+
+    A quick plan is a named folder, the same shape a full suite takes, so it
+    can grow into a suite in place; the old single-file name is gone.
+    """
+    assert "<YYYY-MM-DD>-<kebab-slug>/plan.md" in command_text, (
+        "folder pattern not specified verbatim"
+    )
+    assert "<YYYY-MM-DD>--<kebab-slug>.md" not in command_text, (
+        "the retired single-file name is still documented"
     )
     assert "kebab-case" in command_text, "kebab-case slug validation not declared"
+
+
+def test_brief_and_draft_review_are_opt_out(command_text: str) -> None:
+    """The concept brief and the draft review each have an opt-out flag."""
+    match = re.search(r'^argument-hint:\s*"([^"]+)"', command_text, re.MULTILINE)
+    assert match is not None
+    for flag in ("--no-brief", "--no-draft-review"):
+        assert flag in match.group(1), f"{flag} absent from argument-hint"
+        assert re.search(rf"\|\s*`{flag}`\s*\|", command_text), (
+            f"Inputs table missing the {flag} row"
+        )
+
+
+def test_concept_brief_explores_approaches_and_writes_its_file(
+    command_text: str,
+) -> None:
+    """The brief interviews, offers 2-3 approaches with a recommended one, and
+    lands at ``_inputs/concept-brief.md`` before Phase 1."""
+    start = command_text.index("### Concept Brief (before Phase 1)")
+    assert start < command_text.index("### Phase 1 —")
+    section = command_text[start : command_text.index("### Phase 1 —")]
+    assert "Interview" in section
+    assert "two or three distinct approaches" in section
+    assert "recommended" in section
+    assert "reason" in section
+    assert "{suite}/_inputs/concept-brief.md" in section
+
+
+def test_draft_review_gates_promotion_on_user_approval(command_text: str) -> None:
+    """The draft is shown to the user and promoted only on explicit approval."""
+    start = command_text.index("### Draft Review (at G4, before promotion)")
+    section = command_text[start : command_text.index("### End-of-Command Synthesis")]
+    assert "_inputs/forge.md" in section
+    assert "explicit approval" in section
 
 
 def test_quick_mode_specifies_gitignore_augmentation(command_text: str) -> None:
@@ -110,14 +149,6 @@ def test_quick_mode_declares_frontmatter_required_fields(command_text: str) -> N
         assert f"`{field}`" in command_text, (
             f"required frontmatter field `{field}` not declared in --quick spec"
         )
-
-
-def test_quick_mode_declares_banner_exemption(command_text: str) -> None:
-    """The mode section affirms that ``--quick`` plan files are banner-exempt."""
-    assert "banner-exempt" in command_text.lower() or "banner-exempt" in command_text
-    assert "src/apothem/schemas/header-exceptions.txt" in command_text, (
-        "banner-exemption rationale path absent"
-    )
 
 
 def test_quick_mode_declares_metadata_only_output(command_text: str) -> None:
@@ -160,16 +191,4 @@ def test_frontmatter_version_bumped(command_text: str) -> None:
     assert match is not None, "updated field missing or not an ISO date"
     assert match.group(1) >= "2026-06-10", (
         f"updated field {match.group(1)} predates the --quick change (2026-06-10)"
-    )
-
-
-def test_canonical_authorship_banner_intact(command_text: str) -> None:
-    """The canonical SPDX header survives below command frontmatter."""
-    assert command_text.startswith("---\n"), (
-        "command frontmatter must remain byte-first"
-    )
-    frontmatter_end = command_text.index("\n---\n", 4)
-    near_head = command_text[frontmatter_end : frontmatter_end + 300]
-    assert "\n\n<!-- SPDX-License-Identifier: MIT -->" in near_head, (
-        "HTML-form SPDX header missing below frontmatter"
     )

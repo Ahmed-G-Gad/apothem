@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 # Per-harness install + verify matrix.
-# Every PR and push to main fans out across all 17 registered harness adapters.
-# Each job: build wheel → install apothem → create minimal profile → install
+# Every PR and push to main fans out across all 20 registered harness adapters.
+# Each job: build wheel → install Apothem → create minimal profile → install
 # harness → verify → uninstall. Sandbox home via $HOME override.
 # Required status check: harness-matrix / matrix (<name>)
 
@@ -41,7 +39,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -71,7 +69,8 @@ jobs:
       matrix:
         harness:
           - claude-code
-          - cursor
+          - cline
+          - grok-build
           - gemini-cli
           - github-copilot
           - codex
@@ -86,11 +85,13 @@ jobs:
           - trae
           - zed
           - kimi-code
+          - muse-code
           - glm
+          - deepseek-harness
 
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -106,7 +107,7 @@ jobs:
           name: apothem-wheel
           path: dist/
 
-      - name: Install apothem
+      - name: Install Apothem
         run: python -m pip install dist/*.whl
 
       - name: Scaffold sandbox home + profile
@@ -132,7 +133,7 @@ jobs:
         # through a quoted bash array.
         run: |
           case "${{ matrix.harness }}" in
-            cursor|gemini-cli|github-copilot|windsurf|codebuddy|kiro|trae|zed|kimi-code|glm)
+            grok-build|gemini-cli|github-copilot|windsurf|codebuddy|kiro|trae|zed|kimi-code|muse-code|glm)
               echo "PROJECT_DIR=$(mktemp -d)" >> "$GITHUB_ENV"
               ;;
             *)
@@ -143,6 +144,9 @@ jobs:
       - name: Install harness
         env:
           HOME: ${{ env.SANDBOX_HOME }}
+          # The runner has none of the harness tools; install whatever the
+          # tool-presence check finds.
+          APOTHEM_INCLUDE_ABSENT: "1"
         run: |
           scope=()
           if [ -n "$PROJECT_DIR" ]; then scope=(--project "$PROJECT_DIR"); fi

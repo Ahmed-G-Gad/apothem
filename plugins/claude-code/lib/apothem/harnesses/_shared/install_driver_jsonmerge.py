@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Structured-value merge for operator-owned JSON / YAML configs.
 
 The key-merge primitives the install path folds Apothem's managed values into an
@@ -86,7 +84,7 @@ def mentions_native_dispatcher(text: str) -> bool:
 def is_apothem_contract_command(command: str) -> bool:
     """Return True when *command* is a native hook registration Apothem wrote.
 
-    A project-scope hook registration (Cursor, Kiro, GitHub Copilot, CodeBuddy and
+    A project-scope hook registration (Grok Build, Kiro, GitHub Copilot, CodeBuddy and
     the Devin Local config) runs ``<project>/.apothem/support/[<harness>/]hooks/
     dispatch.py --contract <id>``. That path and that argument together are what
     Apothem writes, so the test reads the command text alone: it does not depend
@@ -123,6 +121,9 @@ def is_apothem_hook(
     dispatcher. The user-scope test would take any ``<project>/**/hooks/
     dispatch.py`` or ``python -m apothem.conformity.gate`` the operator wrote for
     their own use.
+
+    Returns:
+        ``False`` for anything that is not a mapping.
     """
     if not isinstance(handler, dict):
         return False
@@ -222,10 +223,38 @@ def _merge_hooks(
     return merged
 
 
+#: Settings that replace an older spelling: the newer key, then the older one.
+#: Claude Code's ``attribution`` block takes over from ``includeCoAuthoredBy``.
+_REPLACED_KEYS: Final[tuple[tuple[str, str], ...]] = (
+    ("attribution", "includeCoAuthoredBy"),
+)
+
+
+def without_replacing_keys(
+    existing: dict[str, object], incoming: dict[str, object]
+) -> dict[str, object]:
+    """Drop from *incoming* each key that would overrule an operator's older one.
+
+    An operator who set only the older spelling has made the choice; adding the
+    newer key beside it would override that value without changing its text.
+
+    Returns:
+        A new mapping with the keys that remain.
+    """
+    dropped = {
+        newer
+        for newer, older in _REPLACED_KEYS
+        if older in existing and newer not in existing
+    }
+    return {key: value for key, value in incoming.items() if key not in dropped}
+
+
 def _merge_json_settings(
     existing: object, incoming: object, *, harness_root: Path | None = None
 ) -> object:
     """Merge JSON settings while preserving operator-authored keys."""
+    if isinstance(existing, dict) and isinstance(incoming, dict):
+        incoming = without_replacing_keys(existing, incoming)
     return _merge_json_values(
         existing, incoming, prefer_existing=True, harness_root=harness_root
     )
@@ -329,15 +358,26 @@ def _lossy_rewrite(
     )
 
 
+#: YAML headers earlier releases wrote. A file that starts with one holds no
+#: comment of the operator's there, and the next rewrite replaces it.
+_RETIRED_YAML_HEADERS: Final[tuple[str, ...]] = (
+    "# hermes configuration — managed by Apothem\n"
+    "# Do not edit manually; run `apothem update --harness hermes` to regenerate.\n",
+)
+
+
 def _yaml_has_operator_comments(existing_text: str, managed_header: str) -> bool:
     """Return True when *existing_text* carries comments Apothem did not write.
 
     Apothem's own leading header (re-prepended on every merge) is not an
-    operator comment, so it is ignored when the file starts with it.
+    operator comment, so it is ignored when the file starts with it. So is a
+    header an earlier release wrote (:data:`_RETIRED_YAML_HEADERS`).
     """
     body = existing_text
-    if managed_header and body.startswith(managed_header):
-        body = body[len(managed_header) :]
+    for header in (managed_header, *_RETIRED_YAML_HEADERS):
+        if header and body.startswith(header):
+            body = body[len(header) :]
+            break
     return _YAML_COMMENT_RE.search(body) is not None
 
 
@@ -407,14 +447,52 @@ def _read_existing(target: Path) -> str | None:
 
     Raises:
         _LossyRewriteError: When the file exists but cannot be read as UTF-8 text,
-            so the merge refuses it rather than treating it as empty.
+            so the merge refuses it rather than treating it as empty, or when
+            the text holds a NUL character. UTF-16 text saved without a byte
+            order mark can decode as UTF-8, with a NUL beside each letter; it
+            is refused as text in another encoding.
     """
     if not target.exists():
         return None
     try:
-        return target.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as exc:
+        text = target.read_text(encoding="utf-8")
+    except OSError as exc:
         raise _LossyRewriteError(
             f"{target} cannot be read: {exc}",
-            f"Check that {target.name} is a readable UTF-8 file, then re-run.",
+            f"Check that you can read {target.name}, then run the command again.",
         ) from exc
+    except UnicodeDecodeError as exc:
+        raise _not_utf8(target) from exc
+    if "\0" in text:
+        raise _not_utf8(target) if _reads_as_utf16(text) else _holds_nul(target, text)
+    return text
+
+
+def _reads_as_utf16(text: str) -> bool:
+    """Return True when the NULs in *text* sit where UTF-16 puts them.
+
+    Plain letters in UTF-16 have a NUL at every other place, before each letter or
+    after it. A third of the text is enough: other scripts leave gaps.
+    """
+    places = {index % 2 for index, char in enumerate(text) if char == "\0"}
+    return len(places) == 1 and len(text) > 1 and text.count("\0") * 3 >= len(text)
+
+
+def _holds_nul(target: Path, text: str) -> _LossyRewriteError:
+    """Return the refusal for a UTF-8 file with a NUL character, left as it is."""
+    line = text.count("\n", 0, text.index("\0")) + 1
+    more = text.count("\0") > 1
+    what = "NUL characters (U+0000), the first" if more else "a NUL character (U+0000)"
+    return _LossyRewriteError(
+        f"{target} holds {what} on line {line}",
+        f"Remove {'every' if more else 'the'} NUL character from {target.name}, "
+        "then run the command again.",
+    )
+
+
+def _not_utf8(target: Path) -> _LossyRewriteError:
+    """Return the refusal for a file in another encoding, which stays as it is."""
+    return _LossyRewriteError(
+        f"{target} is not UTF-8 text",
+        f"Save {target.name} as UTF-8, then run the command again.",
+    )

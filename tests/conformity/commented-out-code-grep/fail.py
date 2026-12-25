@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Sample module — contains a commented-out code block."""
 
 from __future__ import annotations

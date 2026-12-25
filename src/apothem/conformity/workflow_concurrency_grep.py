@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Enforce concurrency + per-job timeout discipline on GitHub workflows.
 
 Why this validator exists. The workflow reliability contract requires
@@ -154,9 +152,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root,
-        not-yet-materialised, workflow-count, passed, findings}``; each finding
-        is flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, not-yet-materialised,
+            workflow-count, passed, findings}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         payload: dict[str, Any] = {
             "grep": self.grep,
@@ -454,6 +453,9 @@ def check(root: Path) -> GrepResult:
     Post-conditions: ``result.passed`` is True iff every push-/PR-
     triggered workflow declares conformant concurrency + per-job
     timeouts, OR the workflows directory does not yet exist.
+
+    Returns:
+        The report; ``workflow_count`` is the number of files read.
     """
     workflows_dir = root / ".github" / "workflows"
     if not is_project_dir(root, workflows_dir):

@@ -1,0 +1,44 @@
+---
+title: "Apothem مقارنةً بتهيئة Muse Code الخام"
+description: "ما تكتبه يدويًا لتعليمات المشروع والمهارات في Muse Code، وما يكتبه Apothem لك، وكيف تنتقل."
+machineTranslated: true
+sourceHash: "302ac6ece5baf2df"
+---
+
+يقرأ <bdi>Muse Code</bdi> ملف تعليمات واحدًا في كل مجلد، وهو أول ما يوجد من
+`AGENTS.md` و`CLAUDE.md` و`.agents/AGENTS.md` و`.claude/CLAUDE.md`
+([التهيئة](https://dev.meta.ai/docs/muse-code/configuration)).
+
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | أحد تلك الملفات | كتلة واحدة بين علامتين في `.agents/AGENTS.md`. ويبقى نصك خارج الكتلة |
+| المهارات والأوامر | مجلد لكل منها في `~/.agents/skills/` | تُكتَب في `~/.agents/skills/`، نسخة واحدة لكل المشاريع ولكل أداة تقرؤها |
+| المساعِدون المفوَّضون والخطّافات | تُعدّهم في <bdi>Muse Code</bdi> | لا تُثبَّت |
+
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
+
+## ما يبقى لك
+
+- `settings.json`، بما فيه خوادم MCP وخطّافاتك.
+- مساعِدوك المفوَّضون الخاصون، وملف `AGENTS.md` الخاص بالمشروع.
+
+## الانتقال من إعدادك الحالي
+
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
+
+```bash
+apothem install --harness muse-code --project <path>
+apothem verify --harness muse-code --project <path>
+```
+
+شغِّل `apothem update --harness muse-code --project <path>` بعد أن تغيّر
+الملف التعريفي أو تحدِّث Apothem.
+
+إذا حذّر التثبيت من أن ملف `AGENTS.md` أو `CLAUDE.md` يحجب كتلة Apothem،
+فانقل نص ذلك الملف إلى `.agents/AGENTS.md`، خارج الكتلة، واحذف
+الملف. وعندئذ لا ترى الأدوات الأخرى التي تقرأ الملف ذلك النص.
+
+تجد في [صفحة Muse Code](/docs/harnesses/muse-code) كل ملف وكل قيد وكل مشكلة معروفة.

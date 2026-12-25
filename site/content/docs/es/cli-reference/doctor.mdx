@@ -1,15 +1,13 @@
 ---
 title: "doctor"
-description: "Referencia de la CLI para el comando apothem doctor."
+description: "Referencia de la CLI del comando apothem doctor."
 machineTranslated: true
-sourceHash: "78a7cea770c98762"
+sourceHash: "b63831950fa1fb98"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Comprueba el estado de lo que está instalado. Mientras que
-[`apothem verify`](/docs/cli-reference/verify) comprueba los entornos que
-seleccionas, `doctor` comprueba cada entorno instalado y el perfil compartido en
-una sola pasada.
+Comprueba todo lo que Apothem instaló en esta máquina: el perfil compartido, cada harness instalado
+y si sus hooks arrancan. [`apothem verify`](/docs/cli-reference/verify) comprueba solo los
+harnesses que selecciones.
 
 ## Sinopsis
 
@@ -20,192 +18,96 @@ apothem doctor [--project PATH] [--quiet|-q] [--verbose|-v]
 
 ## Qué comprueba
 
-- **Perfil compartido.** Un perfil presente se valida contra el esquema
-  empaquetado; uno mal formado falla con su código de diagnóstico. Un perfil
-  ausente se informa, no se considera un fallo (`install` crea uno).
-- **Solo los entornos instalados.** Un entorno que no está instalado se informa
-  como `not_installed` y no es un fallo, de modo que una máquina con un solo
-  entorno en buen estado pasa. Los entornos con alcance de proyecto se comprueban
-  cuando `--project` indica su raíz; sin esta opción se informan como
-  `needs_project`. Un archivo con líneas de marcador que Apothem no puede
-  distinguir de tu texto cuenta como una instalación mientras el registro de
-  instalaciones no se pueda leer, de modo que ese entorno se comprueba en lugar
-  de informarse como `not_installed`. Doctor nombra un registro que no puede
-  leer en una comprobación `ledger.unreadable` allí donde lee ese registro para
-  iniciar los hooks del entorno (consulta **Tiempo de ejecución de los hooks**
-  más abajo): para un entorno que se verifica, y para uno cuya comprobación
-  fallida nombra archivos con marcadores de Apothem (`harness.stray_begin`). Su
-  corrección indica apartar un registro dañado y ejecutar `update` o, para un
-  registro que doctor no puede abrir (porque otro programa lo mantiene abierto,
-  por ejemplo), hacer legible ese archivo. Un entorno cuya verificación falla
-  por otro motivo recibe la comprobación `harness.verify_failed` y ninguna
-  comprobación de hooks, así que tampoco una comprobación `ledger.unreadable`.
-- **Verificación.** Cada entorno instalado debe superar la misma comprobación que
-  [`verify`](/docs/cli-reference/verify). Cuando un archivo contiene un marcador
-  BEGIN de Apothem sin marcador END, la comprobación fallida es
-  `harness.stray_begin`, y su corrección nombra cada uno de esos archivos y la
-  línea del marcador, da pasos numerados que cambian esa línea y cada una de las
-  demás líneas de marcador BEGIN salvo la que abre el bloque de Apothem (una
-  palabra añadida dentro de cada comentario), e indica no volver a añadir el
-  marcador END en su lugar, lo que dejaría dos bloques de Apothem una vez que
-  una instalación o actualización haya escrito el bloque de Apothem aparte de
-  él: una actualización por sí sola no lo resuelve
-  (consulta
-  [Solución de problemas](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)).
-  Un archivo que contiene dos o más bloques completos entre los marcadores de
-  Apothem, o cuyos pares de marcadores Apothem no puede distinguir de tu texto,
-  como su bloque dentro de un bloque de código tuyo, falla la misma
-  comprobación: su mensaje dice que el archivo contiene "Apothem markers to fix
-  by hand", y su corrección nombra cada bloque por sus líneas (consulta
-  [Un archivo contiene dos bloques entre los marcadores de Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)),
-  o cada par de marcadores, dónde se encuentran sus líneas y cómo corregirlo,
-  junto con cada marcador BEGIN que no inicia ningún par de marcadores
-  (consulta
-  [Apothem no puede distinguir su bloque de tu texto](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)).
-  Para un archivo de reglas de OpenClaw, la corrección indica, como la nota de
-  verify, que la próxima actualización escribe el bloque de Apothem si el
-  archivo cabe entonces dentro del límite por archivo de OpenClaw, al que
-  cuenta el texto antiguo de Apothem que conserves.
-- **Tiempo de ejecución de los hooks.** Para cada entorno verificado, y para cada
-  uno en el que falla un marcador así, doctor lee los archivos que escribió la
-  instalación que comprueba: la instalación en la propia carpeta del entorno (un
-  `CODEX_HOME` establecido donde se ejecuta doctor es esa carpeta) o, para un
-  entorno con alcance de proyecto, en la carpeta de `--project`. Una instalación
-  en otra carpeta, como un `CODEX_HOME` al que doctor no apunta o un proyecto que
-  ya eliminaste, no se usa en su lugar. doctor encuentra los comandos de hook que
-  Apothem registró en los archivos JSON entre ellos, e inicia cada intérprete y
-  cada script de hook una vez con una carga útil sin efecto (los argumentos
-  registrados más `--help`, `{}` en stdin, un directorio de trabajo temporal y
-  `PYTHONPATH` eliminado). No se escribe nada. Un intérprete ausente, un script
-  ausente o un fallo en el momento de la importación hacen fallar la
-  comprobación. Cuando un hook tiene una línea de comando distinta para cada
-  sistema, doctor inicia la que la herramienta ejecuta en esta máquina: una
-  línea `powershell` o `commandWindows` en Windows y una línea `bash` en macOS y
-  Linux, para una herramienta que lee esa clave. A una herramienta que solo lee
-  `command` se le inicia su línea `command`. Doctor lee solo las claves que la
-  propia herramienta lee, y una lista `args` solo para una herramienta que
-  ejecuta su comando con una, de modo que una línea o lista guardada bajo otra
-  clave ni se inicia ni se cuenta. Doctor inicia el propio programa, sin un
-  shell, así que en Windows omite el `&` con el que empieza una línea escrita
-  para PowerShell. Un hook registrado fuera de un archivo JSON no se inicia y no
-  se cuenta en `N started`. El registro de la instalación se encuentra con
-  cualquier escritura de esa carpeta, como otra combinación de mayúsculas y
-  minúsculas en Windows. Cuando el registro de instalaciones no tiene ningún
-  registro para esa carpeta, la comprobación no se ejecuta: el informe muestra
-  `not checked`, su última línea nombra los entornos cuyos comandos de hook no se
-  comprobaron en lugar de `All checks passed` (dice "some hook commands" para un
-  entorno que también inició otros que pasaron), y la salida JSON incluye una
-  comprobación `hook.unchecked`.
-- **Archivos de hooks del proyecto.** Cualquiera que pueda hacer commits en un
-  proyecto puede cambiar sus archivos, así que para un entorno con alcance de
-  proyecto doctor inicia un comando de hook solo cuando todo lo que ejecuta es
-  conocido. Lee el registro de instalación del proyecto que indica `--project`,
-  toma comandos de hook solo de los lugares donde la herramienta los lee (como
-  máximo 100 de un archivo; a partir de ahí, una línea `hook.unchecked` nombra el
-  archivo y el resto no se inicia), e inicia un comando solo cuando su
-  intérprete es el que registró esa instalación (a menos que esté dentro del
-  proyecto, donde otros pueden cambiarlo) o el Python bajo el que se ejecuta el
-  propio Apothem, las opciones antes del script no ejecutan código (como `-E` y
-  `-s`), el script es el script de hook que escribió esa instalación, en una
-  carpeta cuyos archivos siguen coincidiendo con las sumas de comprobación
-  SHA-256 que registró la instalación y que no contiene ningún otro archivo de
-  Python ni ningún enlace, y los argumentos que le siguen son los que escribe
-  Apothem. Doctor inicia entonces esas rutas conocidas en lugar del texto que
-  leyó, y no busca ninguna otra ruta que nombre un comando de hook. Un intérprete
-  o script de hook registrado que ya no existe hace fallar la comprobación sin
-  que se inicie nada; para un script de hook ausente, la corrección ejecuta
-  `update` para volver a colocar los scripts. Doctor no inicia ningún otro
-  comando de hook del proyecto, e informa de cada uno, con el motivo, como
-  `hook.unchecked` (informativo, no un fallo, marcado con `!` en la salida de
-  texto plano). Lo mismo ocurre con un comando cuyas rutas conocidas doctor no
-  puede buscar, como uno en una carpeta que no puedes abrir. Un intérprete
-  registrado dentro del proyecto no se inicia, ya que otros pueden cambiarlo, a
-  menos que el propio doctor se ejecute bajo él: la corrección ejecuta `update`
-  desde una carpeta fuera del proyecto, con un Apothem que se ejecuta bajo un
-  Python fuera del proyecto, que registra ese Python en su lugar. Un Apothem
-  instalado en el propio entorno del proyecto no puede hacerlo; usa uno
-  instalado fuera de él. Si el entorno virtual del proyecto está activo,
-  desactívalo primero: mientras está activo, su Python va primero en tu `PATH`,
-  y el comando npx se ejecutaría bajo él y lo registraría de nuevo. Para elegir
-  el Python bajo el que se ejecuta el comando npx, establece `APOTHEM_PYTHON` en
-  su ruta. Una ruta que no sea un Python 3.10 o posterior que funcione se omite
-  sin mensaje y se busca en `PATH` en su lugar, así que vuelve a ejecutar doctor
-  para comprobar que la línea ha desaparecido. La actualización se ejecuta desde
-  fuera del proyecto porque `python -m apothem`, ejecutado en la carpeta del
-  proyecto, iniciaría una carpeta llamada `apothem` confirmada allí en lugar de
-  Apothem. Los hooks instalados por una versión anterior, que no registró ningún
-  intérprete ni ninguna suma de comprobación, siguen sin comprobarse hasta que
-  ejecutes `update` con las mismas opciones con las que instalaste.
-- **Archivos de hooks que la comprobación no lee.** La comprobación de hooks no
-  lee ningún archivo de hooks de más de 4 MB ni nada que no sea un archivo
-  normal (una tubería o un dispositivo, por ejemplo). Cada uno de esos archivos
-  recibe una línea `hook.unchecked` que lo nombra, tanto si contiene solo hooks
-  como si es un archivo de configuración en el que se fusionan los hooks, y
-  tanto si está en un proyecto como bajo tu directorio personal. Una
-  actualización conserva tal cual un archivo demasiado grande o que no es
-  normal, así que su corrección indica reducir el archivo por debajo de 4 MB o
-  reemplazarlo por un archivo normal, y luego volver a ejecutar doctor. Un
-  archivo desde el que la herramienta no ejecuta ningún hook no recibe ninguna
-  línea: el archivo de configuración de una herramienta cuyos hooks Apothem
-  guarda solo en su carpeta de soporte, o una copia guardada bajo
-  `.apothem/support`.
-  Un archivo bajo tu directorio personal se lee a través de un enlace, ya que es
-  tuyo. En un proyecto, la comprobación no lee ningún archivo de hooks al que
-  llegue a través de un enlace, como una carpeta de configuración reemplazada por
-  un enlace a una carpeta fuera del proyecto. Cada uno de esos archivos recibe
-  una línea `hook.unchecked`, tanto si contiene solo hooks como si es un archivo
-  de configuración en el que se fusionan los hooks. La línea nombra el archivo y
-  el enlace, que puede ser el propio archivo o una de sus carpetas. La corrección
-  indica comprobar adónde lleva el enlace: reemplaza un enlace que creaste por
-  una copia real de la carpeta o el archivo al que lleva y comprueba los
-  comandos de hook que contiene, o elimina un enlace que no creaste y ejecuta el
-  comando `update` con el que termina la corrección. En ambos casos, solo se
-  elimina el propio enlace, no la carpeta o el archivo al que lleva. Un comando
-  de hook cuyo script de hook se alcanza a través de un enlace no se inicia; su
-  línea nombra el script y el enlace, que puede ser el propio script o una de
-  sus carpetas, y su corrección es la misma salvo que no hay comandos de hook
-  que comprobar. Un script de hook que la instalación registró fuera del
-  proyecto tampoco se inicia, y su línea lo indica. Un enlace, o un archivo de
-  Python que la instalación no escribió, dentro de la carpeta del script de hook
-  también deja el comando sin iniciar. Una actualización conserva cualquiera de
-  los dos, así que la corrección indica eliminar la entrada que nombra la línea
-  (para un enlace, solo el propio enlace; mueve tus propios scripts a otro
-  lugar), y luego volver a ejecutar doctor. Si el enlace ocupó el lugar de una
-  carpeta que escribió la instalación, la siguiente ejecución informa de esa
-  carpeta como ausente, y ejecutar `update` la vuelve a colocar. Una carpeta del
-  proyecto que la comprobación no puede abrir también recibe una línea, y su
-  corrección indica dar permiso a tu cuenta para abrirla. En Windows, que no
-  tiene forma de abrir un archivo rechazando a la vez un enlace, la comprobación
-  del enlace se hace justo antes de abrir el archivo. Un script de hook de más de
-  4 MB cuenta como modificado desde la instalación, ya que ninguno de los que
-  escribe Apothem es tan grande.
+| Comprobación | Resultado |
+|---|---|
+| Perfil compartido | Uno no válido falla, con su código de diagnóstico. Uno que falta solo se informa; `install` lo crea |
+| Cada harness instalado | Debe pasar la misma comprobación que [`verify`](/docs/cli-reference/verify) |
+| Un harness que no está instalado | Se informa como `not_installed`; no es un fallo |
+| Un harness de ámbito de proyecto sin `--project` | Se informa como `needs_project`; no es un fallo |
+| Comandos de los hooks | Cada uno de los que Apothem registró debe arrancar (ver abajo) |
+| Hooks del plugin en Windows | Una nota, `hook.plugin_shell_missing`, cuando el plugin de Apothem está activado y no se encuentra Git Bash ([solución](/docs/reference/hooks#windows-without-bash)) |
 
-Cada comprobación fallida indica una corrección. Una corrección que ejecuta
-`update` termina con el comando, tras dos puntos. Para un entorno con alcance de
-proyecto, el comando indica `--project` con la carpeta entrecomillada para el
-shell, como [`uninstall`](/docs/cli-reference/uninstall) entrecomilla sus pasos.
-Cuando esas comillas no pueden contener la carpeta, la corrección da `--project`
-en palabras y termina con la carpeta tal como es. Sale con 0 cuando ninguna
-comprobación falla y con 1 en caso contrario.
+Cada comprobación que falla indica una solución. Una solución que ejecuta `update` termina con el comando que debes ejecutar.
+
+### Un archivo sin el bloque de Apothem
+
+Un archivo que debe contener el bloque de Apothem y no lo contiene, como un `AGENTS.md` que reemplazaste, falla como
+`harness.verify_failed`. El mensaje nombra el archivo, y el `update` de la solución vuelve a escribir el bloque y
+conserva tu texto. Si se trata de un enlace o de un archivo que no es texto UTF-8, el mensaje también dice qué
+cambiar antes de la actualización. Un harness cuyo único rastro era ese bloque aparece aquí como `not installed`;
+[`verify`](/docs/cli-reference/verify) sigue nombrando el archivo.
+
+### Problemas en los marcadores de Apothem
+
+Un archivo cuyos marcadores de Apothem están dañados falla como `harness.stray_begin`, y la solución indica las líneas que
+hay que cambiar. Una actualización por sí sola no lo resuelve. Sigue los pasos de Solución de problemas:
+
+- [Un marcador BEGIN sin marcador END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker).
+  No vuelvas a agregar el marcador END: después de que una instalación o actualización haya escrito el bloque
+  otra vez, eso deja dos.
+- [Dos bloques entre los marcadores de Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)
+- [Marcadores que Apothem no puede distinguir de tu texto](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)
+
+En un archivo de reglas de OpenClaw, la siguiente actualización escribe el bloque solo si entonces el archivo cabe en el
+límite por archivo de OpenClaw, y el texto antiguo de Apothem que conserves cuenta para ese límite.
+
+### Un registro de instalación que no puede leer
+
+El registro de instalación anota lo que escribió cada instalación. Cuando doctor no puede leerlo, la comprobación `ledger.unreadable`
+falla. Aparta un registro dañado y ejecuta `update`; si otro programa mantiene el archivo abierto, o no puedes
+leerlo, haz que se pueda leer. Hasta entonces, un archivo con líneas marcadoras confusas cuenta como una instalación.
+
+### Comandos de los hooks
+
+Doctor inicia una vez cada intérprete y script de hook registrados, sin shell, con `--help` y una carga
+vacía, en una carpeta temporal. No se escribe nada. Un intérprete que falta, un script que falta o un fallo durante
+la carga fallan como `hook.start_failed`. A un harness que no pasa la verificación por un motivo distinto de sus marcadores
+no se le comprueban los hooks hasta que se solucione.
+
+Solo mira la instalación de la carpeta que comprueba: la carpeta propia del harness (cuenta un `CODEX_HOME`, `CLAUDE_CONFIG_DIR` o `HERMES_HOME` definido donde
+se ejecuta doctor) o la carpeta de `--project`. Lee la línea de comandos que la herramienta ejecutaría en este sistema,
+solo desde archivos JSON; un hook registrado en otro lugar no se inicia ni se cuenta.
+
+**En un proyecto, doctor inicia solo aquello en lo que puede confiar,** porque cualquiera que pueda hacer commits ahí puede cambiar los
+archivos. El intérprete debe ser el que anotó la instalación, y estar fuera del proyecto, o ser el Python que ejecuta
+Apothem. El script y su carpeta deben coincidir con las sumas de verificación que anotó la instalación, y las opciones y
+los argumentos deben ser los que escribe Apothem.
+
+**Un comando que no inicia** se informa como `hook.unchecked`, con el motivo. Esto es información, no un
+fallo. En la salida de texto simple se marca con `!`, o con `not checked` cuando la carpeta no tiene registro de instalación.
+
+| Motivo | Qué hacer |
+|---|---|
+| No hay registro de instalación para la carpeta, o la instaló una versión anterior que no anotaba intérprete ni sumas de verificación | Ejecuta `update` con las opciones con las que instalaste |
+| El comando del hook no es uno que escriba Apothem, sus scripts cambiaron o el archivo de hooks no es JSON válido | Comprueba quién lo cambió. Si lo instaló Apothem, ejecuta el `update` que indica la solución |
+| El intérprete está dentro del proyecto | Ver más abajo |
+| El archivo, el script o una carpeta del camino es un enlace | Comprueba adónde lleva. Si lo creaste tú, reemplázalo por una copia real y revisa los comandos de hooks que contiene. Si no, elimina solo el enlace y luego ejecuta el `update` que indica la solución |
+| La carpeta de hooks contiene un enlace o un archivo de Python que la instalación no escribió | Elimínalo, o mueve tu propio script a otro lugar, y vuelve a ejecutar doctor |
+| El archivo de hooks supera los 4 MB o no es un archivo normal | Redúcelo o reemplázalo y vuelve a ejecutar doctor; una actualización lo deja como está |
+| No se puede abrir una carpeta | Dale a tu cuenta permiso para abrirla |
+| El archivo contiene más de 100 comandos de hooks | Solo se leen los primeros 100 |
+
+En los archivos de tu propia carpeta personal, los enlaces se siguen.
+
+**Cuando el intérprete anotado está dentro del proyecto,** como en el entorno virtual del proyecto:
+
+1. Desactiva el entorno, para que su Python no sea el primero en tu `PATH`.
+2. Desde una carpeta fuera del proyecto, ejecuta el `update` que indica la solución, con un Apothem instalado fuera del
+   proyecto. Dentro de la carpeta del proyecto, `python -m apothem` iniciaría una carpeta llamada `apothem` que alguien haya incluido ahí en un commit.
+3. Para el comando npx, puedes definir `APOTHEM_PYTHON` con el Python que quieres usar. Una ruta que no sea un Python
+   3.10 o posterior que funcione se omite sin mensaje, así que vuelve a ejecutar doctor para comprobar que la línea desapareció.
 
 ## Salida JSON
 
-`--json` conserva los campos anteriores (`version`, `python`, `platform`,
-`profile_path`, `profile_exists`, `profile_valid`, `harnesses`, `all_ok`,
-y `profile_error` cuando el perfil no es válido) y agrega:
-
-- `profile_error_code` — el código de diagnóstico del perfil, cuando el perfil
-  no es válido.
-- `project` — la raíz de `--project` resuelta, o `null`.
-- `harnesses[].status` — `ok`, `not_installed`, `needs_project`,
-  `verify_failed`, `hook_failed` o `error`; además de `verified` y `hooks`
-  (`{"probed": N, "failed": [...]}`, o `null` cuando la carpeta comprobada no
-  tiene ningún registro de instalación, el registro de instalaciones no se puede
-  leer o doctor no pudo terminar de comprobar los comandos de hook; una
-  comprobación `hook.unchecked` indica por qué).
-- `checks` — un registro por comprobación: `code` (por ejemplo
-  `harness.verify_failed`, `harness.stray_begin`, `hook.start_failed`,
-  `hook.unchecked`, `ledger.unreadable` o un código `profile.*`), `status` (`pass`, `fail` o `info`), `harness`, `message` y `fix`.
+| Clave | Valor |
+|---|---|
+| `version`, `python`, `platform` | El Apothem, el Python y el sistema en uso |
+| `profile_path`, `profile_exists`, `profile_valid` | El perfil. Cuando no es válido, también `profile_error` y `profile_error_code` |
+| `project` | La raíz de `--project`, o `null` |
+| `all_ok` | `false` cuando falló alguna comprobación |
+| `harnesses[].status` | `ok`, `not_installed`, `needs_project`, `verify_failed`, `hook_failed` o `error` |
+| `harnesses[].verified`, `harnesses[].hooks` | Si pasó la verificación, y `{"probed": N, "failed": [...]}`, o `null` cuando no se comprobaron los comandos de los hooks; una comprobación `hook.unchecked` o `ledger.unreadable` dice por qué |
+| `checks[]` | Un registro por comprobación: `code` (como `harness.verify_failed`, `harness.stray_begin`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable` o un código `profile.*`), `status` (`pass`, `fail` o `info`), `harness`, `message` y `fix` |
 
 ```json
 {
@@ -227,11 +129,11 @@ y `profile_error` cuando el perfil no es válido) y agrega:
 
 | Opción | Descripción |
 |---|---|
-| `--project PATH` | Raíz del proyecto para los entornos con alcance de proyecto; sin esta opción se informan como `needs_project`. |
-| `--quiet`, `-q` | Suprime la salida informativa; solo se emiten errores. |
-| `--verbose`, `-v` | Se acepta por coherencia con otros comandos; este comando no imprime salida adicional. |
+| `--project PATH` | Carpeta del proyecto, para los harnesses por proyecto; sin ella se informan como `needs_project`. |
+| `--quiet`, `-q` | Imprime solo los errores. |
+| `--verbose`, `-v` | Se acepta por coherencia; no imprime nada más. |
 | `--format plain\|json` | Formato de salida (predeterminado: `plain`). |
-| `--json` | Abreviatura de `--format json`. |
+| `--json` | Forma abreviada de `--format json`. |
 | `--no-color` | Desactiva los códigos de color ANSI en la salida. |
 | `-h`, `--help` | Muestra la ayuda y sale. |
 
@@ -243,19 +145,15 @@ apothem doctor --project .
 apothem doctor --json
 ```
 
-El formato `plain` predeterminado imprime diagnósticos legibles por personas;
-`--json` (equivalente a `--format json`) emite un documento legible por máquina
-en stdout, apto para canalizarlo hacia otras herramientas.
-
 ## Códigos de salida
 
 | Código | Significado |
 |---|---|
-| 0 | Todas las comprobaciones pasaron (también cuando todavía no hay ningún entorno instalado) |
-| 1 | Un entorno instalado no se verifica, un comando de hook registrado no puede iniciarse, un registro de instalaciones no se puede leer, un adaptador no pudo cargarse o no pudo sondearse, o un perfil presente no superó la validación del esquema |
-| 64 | Error de uso: una opción o un comando desconocidos, o un valor de opción ausente o no válido. Con `--json`, el error es un sobre JSON con el código `cli.usage`. |
+| 0 | Pasaron todas las comprobaciones (también cuando todavía no hay ningún harness instalado) |
+| 1 | Un harness instalado no pasa la verificación, un comando de hook registrado no puede arrancar, no se puede leer un registro de instalación, un adaptador no se pudo cargar o sondear, o un perfil presente no pasó la validación del esquema |
+| 64 | Error de uso: una opción o un comando desconocidos, o un valor de opción que falta o no es válido. Con `--json`, el error es un sobre JSON con el código `cli.usage`. |
 
-## Véase también
+## Ver también
 
-- [apothem harnesses](/docs/cli-reference/harnesses) — lista e inspecciona los entornos registrados
-- [apothem verify](/docs/cli-reference/verify) — verifica la instalación de un adaptador de entorno
+- [apothem harnesses](/docs/cli-reference/harnesses): enumera e inspecciona los harnesses registrados
+- [apothem verify](/docs/cli-reference/verify): verifica la instalación de un adaptador de harness

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The shared tree walk yields only regular files inside the root it walks.
 
 Why these tests exist. A project can arrive with its files from someone else,

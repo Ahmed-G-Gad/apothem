@@ -1,60 +1,36 @@
 ---
 title: "/architecture-review"
-description: "/architecture-review — Architectural-integrity review against the design artifact in the file _inputs/design.md."
+description: "Reviews a repository against its design document and layer rules."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Arch reviewer
-- **Pipeline position:** fortress
+Compares the code with the design in `_inputs/design.md` and lists where they
+differ, in both directions, saying which side should change. It also checks layer
+boundaries, coupling and dependency cycles, against the architecture the design
+declares. Where the design declares none, it uses four default layers: domain,
+application, infrastructure and presentation.
 
-Architectural-integrity review against the design artifact at `_inputs/design.md`.
+## Usage
 
-## Canonical invocation
-
-```bash
-/architecture-review
+```text
+/architecture-review path/to/repo/ [--focus LAYER] [--dry-run]
 ```
 
-With arguments:
+| Argument | What it does |
+| --- | --- |
+| `path/to/repo/` | Required. The repository. |
+| `--focus LAYER` | Reviews one layer, slice or stage the design declares, or one of the four default layers. |
+| `--dry-run` | Reports what it would check, and writes nothing. |
 
-```bash
-/architecture-review [path/to/repo/] [--focus LAYER] [--dry-run]
-```
+## Without a design document
 
-## Inputs
+It stops and offers three ways on:
 
-Host repository + `_inputs/design.md`
+- run [`/plan-design`](/docs/pipeline/plan-design) first (recommended);
+- go on without one: only the layer rules are checked, and the missing design is
+  itself a HIGH finding;
+- stop.
 
-## Outputs
+## What it writes
 
-Architecture findings at `_inputs/architecture-review-findings.md`
-
-## Downstream
-
-The architecture-review stage of the Audit Review Sequence
-
-## Workflow phases
-
-The command runs five audit phases: input ingest, design-to-code traceability walk, layer-boundary integrity audit, cross-package coupling sweep, and findings emission with the validation gate.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Quality gate FAIL | Output does not meet standards | Fix the output and re-run |
-| Missing input file | Design artifact `_inputs/design.md` absent | Run `/plan-design` to create it |
-
-## Examples
-
-```bash
-# Dry-run to preview what would happen
-/architecture-review --dry-run
-
-# Execute against a repository root
-/architecture-review path/to/repo/
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Master Plan Suite Template](/docs/reference/commands)
+`_inputs/architecture-review-findings.md`. See the
+[rules the audits share](/docs/pipeline#rules-the-audits-share).

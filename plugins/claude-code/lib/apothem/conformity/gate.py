@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Conformity-gate orchestrator: dispatches every grep against a Write/Edit input.
 
 Why this orchestrator exists. The pre-emission gate's mechanical fraction
@@ -17,10 +15,11 @@ instead. Strict mode is opt-in — with the ``--strict`` flag or a truthy
 list exits non-zero, with the summary on stderr, so the harness or CI blocks
 the action.
 
-Performance budget. The hook's wall-clock ceiling is the 10s PreToolUse
-limit per `rules/performance-discipline.md` §1, less the
-Windows (Git Bash) bootstrap stub's ~1500ms and the interpreter-locator's
-~200ms; the cumulative grep budget is ~8300ms. Per-grep budget is the
+Performance budget. The hook's performance target is 10s per PreToolUse
+run (`rules/performance-discipline.md` §1), well inside the 30s timeout the
+shipped hook configurations give it. From that 10s target, less the Windows
+(Git Bash) bootstrap stub's ~1500ms and the interpreter-locator's ~200ms, the
+cumulative grep budget is ~8300ms. Per-grep budget is the
 ``PER_GREP_BUDGET_SECONDS`` constant (~520ms), applied across the registered
 per-Write greps (``len(GREP_MODULES)``) so the figure tracks the live registry
 rather than a hardcoded count. The orchestrator times every grep and reports any
@@ -38,7 +37,7 @@ from __future__ import annotations
 import os
 import sys
 
-# Hook fast path. The engine install runs ``gate.py --hook`` beside the
+# Hook fast path. The CLI install runs ``gate.py --hook`` beside the
 # dispatcher on every Write and Edit, but by default it checks only writes under
 # the harness roots (``~/.claude``, ``~/.codex``). Importing the matchers and
 # the modules below costs a few hundred milliseconds, paid on every project-file
@@ -69,7 +68,13 @@ def _hook_scope_roots() -> list[str]:
             if codex_home
             else os.path.join(home, ".codex")  # noqa: PTH118
         )
-        roots = [os.path.join(home, ".claude"), codex]  # noqa: PTH118
+        claude_dir = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
+        claude = (
+            os.path.expanduser(claude_dir)  # noqa: PTH111
+            if claude_dir
+            else os.path.join(home, ".claude")  # noqa: PTH118
+        )
+        roots = [claude, codex]
     return [os.path.normcase(os.path.realpath(root)) for root in roots]
 
 
@@ -118,6 +123,7 @@ import json
 import ntpath
 import subprocess
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Final, Protocol, cast
@@ -187,9 +193,11 @@ from apothem.conformity._grep_base import (
     INSPECTED_KEY,
     STDIN_FLAG,
     GitCheckError,
+    is_third_party_vendored,
     make_parser,
     read_path_arguments,
 )
+from apothem.conformity._project_paths import path_kind
 
 # Environment variable that overrides the default conformity-gate scopes.
 # When set, the gate's --hook mode runs the matcher chain only on writes
@@ -197,7 +205,7 @@ from apothem.conformity._grep_base import (
 # short-circuit to a silent pass-through.
 SCOPE_ENV_VAR: Final[str] = "APOTHEM_CONFORMITY_SCOPE"
 
-# Hooks-wide kill switch, shared with hooks/dispatch.py. The engine install
+# Hooks-wide kill switch, shared with hooks/dispatch.py. The CLI install
 # registers this gate's --hook mode beside the dispatcher-routed hooks, so a
 # truthy value silences it too and an operator troubleshooting hooks turns
 # every Apothem hook off with one variable.
@@ -223,7 +231,10 @@ def _default_scopes() -> tuple[Path, ...]:
     # cannot import from an installed support folder).
     codex_home = os.environ.get("CODEX_HOME")
     codex_scope = Path(codex_home).absolute() if codex_home else Path.home() / ".codex"
-    return (_DEFAULT_CLAUDE_SCOPE, codex_scope)
+    # The same lookup as apothem.lib.claude_config_dir; the caller expands ``~``.
+    claude_dir = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
+    claude_scope = Path(claude_dir) if claude_dir else _DEFAULT_CLAUDE_SCOPE
+    return (claude_scope, codex_scope)
 
 
 def _resolve_scope() -> Path:
@@ -288,8 +299,14 @@ def scope_relative_path(target: Path) -> tuple[Path, Path] | None:
     ``None`` when *target* is under no configured scope. This is the shared seam
     the per-Write matchers use to evaluate a hook-scoped write (e.g.
     ``~/.claude/rules/x.md``) against the same notion of "in scope" the gate
-    uses — so a matcher and the gate agree, and a write outside the apothem repo
+    uses — so a matcher and the gate agree, and a write outside the Apothem repo
     root is still checked relative to the harness root it landed under.
+
+    Args:
+        target: The path being written.
+
+    Returns:
+        ``(scope_root, relative_path)``, or ``None`` outside every scope.
     """
     try:
         resolved = target.expanduser().resolve()
@@ -309,8 +326,8 @@ def scope_relative_path(target: Path) -> tuple[Path, Path] | None:
 #   - ``projects/<hash>/`` --- per-project state: project-scoped auto-memory
 #     (``memory/MEMORY.md`` plus topic files), session transcripts, todo lists.
 #   - ``memory/`` --- the global (cross-project) auto-memory tier.
-# Both are owned by the operator and the harness; apothem never materializes or
-# manages them (apothem's managed config lives in sibling subtrees: ``rules/``,
+# Both are owned by the operator and the harness; Apothem never materializes or
+# manages them (Apothem's managed config lives in sibling subtrees: ``rules/``,
 # ``skills/``, ``agents/``, ``commands/``, ``hooks/``, ``output-styles/``,
 # ``statuslines/``, ``settings.json``). The hook exempts these subtrees so
 # per-Write dispatch does not block the operator's memory writes --- a
@@ -397,7 +414,6 @@ GREP_MODULES: Final[tuple[str, ...]] = (
     "commented_out_code_grep",
     "secret_leak_grep",
     "production_ready_pr_grep",
-    "file_header_grep",
     "copilot_instructions_presence_grep",
     "multi_surface_coherence_grep",
     "license_author_consistency_grep",
@@ -449,12 +465,59 @@ STANDALONE_MODULES: Final[tuple[str, ...]] = (
     "binding-reciprocity-corpus-grep",
     "binding-five-direction-grep",
     "gate-evidence-grep",
+    "cited-path-grep",
+    "workspace-tree-grep",
+    "docstring-sections-grep",
+    "field-convention-grep",
+)
+
+# Validators that hold Apothem's own repository to its own choices: its file
+# names, documentation folder, commit grammar, editor and git attribute files,
+# test matrix, and so on. Another project makes those choices itself, so in
+# ``--all`` their findings never decide the verdict there
+# (:func:`_counts_for`). They still run and report, and ``--check <name>``
+# applies one to any folder. The supply-chain security validators are not in
+# this set: they count for every project.
+_REPOSITORY_VALIDATORS: Final[frozenset[str]] = frozenset(
+    {
+        "agent-capability-grep",
+        "agnosticism-grep",
+        "conventional-commit-grep",
+        "cross-platform-matrix-grep",
+        "determinism-grep",
+        "dynamism-grep",
+        "editorconfig-presence-grep",
+        "field-convention-grep",
+        "freshness-token-grep",
+        "gitattributes-presence-grep",
+        "naming-grep",
+        "no-toplevel-docs-grep",
+        "plain-language-grep",
+        "plans-discipline-language-grep",
+        "recommend-next-step-grep",
+        "redundancy-grep",
+        "reference-token-grep",
+        "registry-capability-consistency-grep",
+        "smoke-install-grep",
+        "static-version-grep",
+        "workflow-concurrency-grep",
+    }
+)
+# Validators of Apothem's artifact format. They count where Apothem's own
+# artifacts are: its repository, or a tree Apothem installed into.
+_ARTIFACT_VALIDATORS: Final[frozenset[str]] = frozenset(
+    {
+        "binding-five-direction-grep",
+        "binding-reciprocity-corpus-grep",
+        "cited-path-grep",
+        "frontmatter-value-grep",
+    }
 )
 
 # Per-grep wall-clock budget in seconds. Exceeding the budget surfaces
 # as a watch item in the report but does not block the write — the hook
-# has its own 10s ceiling and the orchestrator avoids hard-killing a
-# grep mid-scan.
+# has its own 10s performance target (inside the 30s hook timeout) and the
+# orchestrator avoids hard-killing a grep mid-scan.
 PER_GREP_BUDGET_SECONDS: Final[float] = 0.520
 
 # Seconds one standalone validator may run, in --all or --check, before the
@@ -543,7 +606,6 @@ _BLOCKING_PER_WRITE_GREPS: Final[frozenset[str]] = frozenset(
         "option_annotation_grep",
         "completion_claim_grep",
         "unpinned_action_grep",
-        "file_header_grep",
     }
 )
 
@@ -573,7 +635,7 @@ _ADVISORY_RATIONALE: Final[dict[str, tuple[str, str]]] = {
         "rewrite the hedged rule and doc prose",
     ),
     "brand_mark_grep": (
-        "fires on harness brand slugs (Cursor, Codex, ...) in config / "
+        "fires on harness brand slugs (Grok Build, Codex, ...) in config / "
         "workflow / catalog files where the slug is a load-bearing catalog "
         "entry, not a privileging brand reference",
         "tell catalog entries apart from brand references in config and catalog files",
@@ -691,8 +753,7 @@ _assert_perwrite_partition()
 # files whose suffix is in its set; a file of any other type is skipped for
 # that matcher (so a Markdown file is never bare-except-scanned, an arbitrary
 # file is never workflow-action-scanned). Matchers absent from this map self-
-# gate inside their own ``check()`` (e.g. magic-number / commented-out-code /
-# file-header by variant family) or are content-type-agnostic prose matchers.
+# gate inside their own ``check()`` (e.g. magic-number / commented-out-code) or are content-type-agnostic prose matchers.
 _PER_SUFFIX_APPLICABILITY: Final[dict[str, frozenset[str]]] = {
     # M13.3 error handling is a Python rule; `except:` is Python syntax.
     "bare_except_grep": frozenset({".py", ".pyi"}),
@@ -705,8 +766,7 @@ _PER_SUFFIX_APPLICABILITY: Final[dict[str, frozenset[str]]] = {
 _ROOTED_MATCHERS: Final[frozenset[str]] = frozenset({"link_check"})
 
 # File suffixes whose bytes are opaque to the text matchers; the corpus runner
-# skips them entirely (it cannot decode them as UTF-8 text). Mirrors the binary
-# extension exemptions at schemas/header-exceptions.txt.
+# skips them entirely (it cannot decode them as UTF-8 text).
 _CORPUS_BINARY_SUFFIXES: Final[frozenset[str]] = frozenset(
     {
         ".png",
@@ -779,8 +839,13 @@ class OrchestratorReport:
     invocations: list[GrepInvocation] = field(default_factory=list)
 
     def to_json(self) -> str:
-        """Serialize the report as indented JSON under the
-        ``conformity-gate`` orchestrator envelope."""
+        """Serialize the report as indented JSON under the orchestrator envelope.
+
+        The envelope is ``conformity-gate``.
+
+        Returns:
+            The report as two-space-indented JSON text.
+        """
         payload = {
             "orchestrator": "conformity-gate",
             "passed": self.passed,
@@ -845,10 +910,8 @@ def _is_plan_suite_path(path: Path | None) -> bool:
     is no longer canonical — operators upgrade it via ``apothem
     migrate-workspace``.
 
-    Plan-suite artifacts are gitignored ephemera per the ``.apothem/plans/**``
-    class enumerated at ``schemas/header-exceptions.txt`` (the schemas directory
-    shipped beside this package in both the repo-checkout and installed
-    layouts) and exempt from the
+    Plan-suite artifacts are working state under ``.apothem/plans/**``
+    and exempt from the
     codebase quality bar (M13 code-craft, M15 production-ready). The
     orchestrator short-circuits on plan-suite paths so the per-Write hook
     does not block plan-suite emissions whose Markdown enumerations (dates,
@@ -895,14 +958,26 @@ def run_orchestrator(
 ) -> OrchestratorReport:
     """Run every grep; aggregate the results into a single report.
 
-    When ``only`` names a single grep module (e.g., ``"file-header-grep"``
-    or its short form ``"file-header"``), the orchestrator runs only that
+    When ``only`` names a single grep module (e.g., ``"hedging-grep"``
+    or its short form ``"hedging"``), the orchestrator runs only that
     module. The short form drops the trailing ``-grep`` suffix.
 
     Plan-suite paths short-circuit to a synthetic PASS per
     ``_is_plan_suite_path`` --- see that helper's docstring for the rationale.
     The short-circuit applies regardless of ``only`` so per-grep CLI
     invocations on plan-suite paths also pass cleanly.
+
+    Args:
+        content: The pending file content.
+        path: The file's path, or ``None`` when unknown.
+        only: One grep module to run, long or short name. Default ``None``
+            runs every module.
+
+    Returns:
+        The aggregated :class:`OrchestratorReport`.
+
+    Raises:
+        ValueError: When *only* names no registered grep module.
     """
     if _is_plan_suite_path(path):
         return OrchestratorReport(
@@ -1174,7 +1249,7 @@ def _resolve_validator(name: str) -> tuple[str, bool]:
 
     Returns ``(canonical_name, is_standalone)`` or raises ``ValueError``
     when the name is unknown. The short form drops the trailing
-    ``_grep`` suffix (e.g., ``file_header`` → ``file_header_grep``).
+    ``_grep`` suffix (e.g., ``hedging`` → ``hedging_grep``).
     Accepts both hyphenated and underscored forms from CLI input.
     """
     normalized = name.replace("-", "_")
@@ -1416,6 +1491,28 @@ def _run_standalones(names: tuple[str, ...], root: Path) -> list[tuple[bool, str
         return list(pool.map(lambda name: _run_standalone(name, root), names))
 
 
+def _counts_for(root: Path) -> Callable[[str], bool]:
+    """Return a test that says whether a validator's verdict counts for *root*.
+
+    Every validator counts for Apothem's own repository, recognized by the
+    ``src/apothem`` entry in *root* or in a folder above it, so a run on a part
+    of the checkout is judged as strictly as a run on the whole. For any other
+    project the validators of :data:`_REPOSITORY_VALIDATORS` do not count, nor
+    those of :data:`_ARTIFACT_VALIDATORS` unless Apothem is installed in
+    *root* (``.apothem/support``). A link at either name counts as the entry,
+    so a link cannot make the gate judge less.
+    """
+    if any(
+        path_kind(folder / "src" / "apothem") is not None
+        for folder in (root, *root.parents)
+    ):
+        return lambda name: True
+    foreign = _REPOSITORY_VALIDATORS
+    if path_kind(root / ".apothem" / "support") is None:
+        foreign |= _ARTIFACT_VALIDATORS
+    return lambda name: name not in foreign
+
+
 def _run_all(root: Path) -> tuple[bool, str]:
     """Run every standalone validator; aggregate exit verdicts.
 
@@ -1436,27 +1533,36 @@ def _run_all(root: Path) -> tuple[bool, str]:
     not, and its entry carries the reason as ``check_error``. Such an entry
     reports no advisory findings, so it leaves ``advisory_findings_present``
     alone.
+
+    A validator that does not count for *root* (:func:`_counts_for`) reports
+    with ``applies: false`` and leaves the verdict alone, unless its check
+    could not finish.
     """
+    counts = _counts_for(root)
     results: list[dict[str, object]] = []
     overall_passed = True
     advisory_findings_present = False
     for name, (passed, output) in zip(
         STANDALONE_MODULES, _run_standalones(STANDALONE_MODULES, root), strict=True
     ):
-        if not passed:
-            overall_passed = False
         entry: dict[str, object] = {
             "validator": name,
             "passed": passed,
             "output": output.strip(),
         }
         entry.update(_inspection_fields(output))
+        applies = counts(name)
+        if not applies:
+            entry["applies"] = False
+        finished = INSPECTED_KEY in entry and CHECK_ERROR_KEY not in entry
+        if not passed and (applies or not finished):
+            overall_passed = False
         verdict = _advisory_verdict(output)
         if verdict is not None:
             entry["advisory"] = True
             entry["advisory_passed"] = verdict["passed"]
             entry["findings"] = verdict["findings"]
-            if not verdict["passed"] and CHECK_ERROR_KEY not in entry:
+            if applies and not verdict["passed"] and CHECK_ERROR_KEY not in entry:
                 advisory_findings_present = True
         results.append(entry)
     payload = {
@@ -1515,16 +1621,19 @@ def _run_matcher(module_name: str, content: str, path: Path, root: Path) -> Any:
 def _is_corpus_exempt(inside: Path) -> bool:
     """Return True for a path inside the root that the corpus run leaves out.
 
-    That is a binary suffix, a plan suite, a conformity or test fixture, and
+    That is a binary suffix, the project's ``.apothem/`` working state (notes,
+    not product text; ``no-global-plans-grep`` checks its tracked files for
+    credentials), a plan suite, a conformity or test fixture, and
     vendored or third-party trees, which carry upstream conventions, not the
-    apothem quality bar (``schemas/header-exceptions.txt``: ``**/_vendor/**``,
+    Apothem quality bar (``**/_vendor/**`` except Apothem's own files there,
     ``**/node_modules/**``).
     """
     return (
         inside.suffix.lower() in _CORPUS_BINARY_SUFFIXES
+        or inside.parts[0] == ".apothem"
         or _is_plan_suite_path(inside)
         or _is_corpus_fixture_path(inside)
-        or "_vendor" in inside.parts
+        or is_third_party_vendored(inside)
         or "node_modules" in inside.parts
     )
 
@@ -1936,6 +2045,13 @@ def main(argv: list[str] | None = None) -> int:
     line and returns 130, after the running validator has been stopped; a
     ``SIGTERM`` or ``SIGHUP`` while a validator runs returns 128 plus the
     signal number the same way.
+
+    Args:
+        argv: The full argument vector. Default ``None`` reads
+            :data:`sys.argv`.
+
+    Returns:
+        The process exit code, as described above.
     """
     if argv is None:
         argv = sys.argv

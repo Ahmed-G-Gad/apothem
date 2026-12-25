@@ -1,45 +1,49 @@
 ---
 title: "Protección de ramas"
-description: "Protección de ramas de Apothem en main: la regla de protección vigente, sus verificaciones de estado requeridas y las verificaciones pendientes de agregar."
+description: "Protección de la rama main de Apothem: los ajustes en vivo, las comprobaciones de estado obligatorias y las comprobaciones que aún faltan agregar."
 machineTranslated: true
-sourceHash: "ba617c87452fda60"
+sourceHash: "ca05f9ce8f0c39cf"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-La rama `main` de Apothem está protegida por una regla clásica de protección de rama de GitHub. El repositorio no tiene conjuntos de reglas. La protección hace cumplir la disciplina de conjunto de cambios declarada en `rules/production-ready-prs.md` y alimenta las comprobaciones **Branch-Protection** y **Code-Review** de OpenSSF Scorecard.
+`main` está protegida por una regla clásica de protección de ramas de GitHub; el repositorio no tiene rulesets. Los ajustes de abajo son los que están en vivo, leídos desde la API de GitHub el 2026-12-22. Un ajuste planificado pero no aplicado aparece solo en [Cambios pendientes del responsable](#cambios-pendientes-del-responsable).
 
-Esta página registra exactamente los ajustes vigentes, tal como se leyeron por última vez de la API de GitHub el 2026-10-07. Un ajuste que el mantenedor tiene previsto pero que todavía no ha aplicado aparece solo en [Cambios pendientes del mantenedor](#cambios-pendientes-del-mantenedor).
+Léelos tú mismo con:
+
+```bash
+gh api repos/ahmed-g-gad/apothem/branches/main/protection
+gh api repos/ahmed-g-gad/apothem/rulesets
+```
 
 ## Ajustes de protección
 
-| Ajuste | Campo de la API | Valor vigente | Efecto |
+GitHub explica cada ajuste en [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
+
+| Ajuste | Campo de la API | Valor en vivo | Efecto |
 |---|---|---|---|
-| **Exigir una pull request antes de fusionar** | `required_pull_request_reviews` (presente) | ✅ | Los cambios llegan a `main` a través de una pull request. |
-| **Revisiones de aprobación requeridas** | `required_approving_review_count` | **0** | Una pull request se fusiona sin una revisión de aprobación. Consulta [Modelo de mantenedor único](#modelo-de-mantenedor-único). |
-| **Descartar aprobaciones obsoletas con nuevos commits** | `dismiss_stale_reviews` | ✅ | Una aprobación otorgada antes de un nuevo push deja de contar. |
-| **Exigir la revisión de Code Owners** | `require_code_owner_reviews` | ❌ | Habilitar esto antes de que se incorpore un segundo mantenedor produce un bloqueo mutuo en las pull requests de mantenedor único. |
-| **Exigir la aprobación del push revisable más reciente** | `require_last_push_approval` | ❌ | GitHub exige que esa aprobación provenga de alguien distinto de quien hizo el push, algo que un mantenedor único no puede aportar. |
-| **Exigir que las verificaciones de estado pasen** | `required_status_checks` | ✅ | Los 12 contextos listados en [Verificaciones de estado requeridas](#verificaciones-de-estado-requeridas) deben pasar. |
-| **Exigir que las ramas estén actualizadas antes de fusionar** | `required_status_checks.strict` | ❌ | Una pull request puede fusionarse cuando sus verificaciones requeridas pasaron contra un `main` más antiguo. Los flujos de trabajo que se ejecutan con un push a `main` prueban entonces el resultado fusionado. |
-| **Exigir la resolución de conversaciones antes de fusionar** | `required_conversation_resolution` | ✅ | Los hilos de revisión abiertos bloquean la fusión. |
-| **Exigir commits firmados** | `required_signatures` | ❌ | Los commits de lanzamiento llegan a `main` como fusiones squash que GitHub firma con su propia clave; la firma del mantenedor está en la etiqueta de lanzamiento. La aplicación obligatoria espera hasta que la documentación de incorporación de colaboradores describa la configuración de firma SSH o GPG. |
-| **Exigir historial lineal** | `required_linear_history` | ✅ | Mantiene el historial público de `main` en una sola línea. |
-| **Bloquear la rama** | `lock_branch` | ❌ | `main` acepta fusiones. |
-| **No permitir omitir los ajustes anteriores** | `enforce_admins` | ❌ | Los ajustes anteriores no obligan a un administrador del repositorio. Un administrador puede fusionar sin las verificaciones requeridas o hacer push directamente a `main`. |
-| **Permitir force pushes** | `allow_force_pushes` | ❌ | Los force pushes a `main` están bloqueados para todos, incluidos los administradores. |
-| **Permitir eliminaciones** | `allow_deletions` | ❌ | Nadie puede eliminar `main`, incluidos los administradores. |
+| **Require a pull request before merging** | `required_pull_request_reviews` (presente) | ✅ | Los cambios llegan a `main` mediante un pull request. |
+| **Required approving reviews** | `required_approving_review_count` | **0** | Un pull request se fusiona sin aprobación. Consulta [Modelo de un solo responsable](#modelo-de-un-solo-responsable). |
+| **Dismiss stale approvals on new commits** | `dismiss_stale_reviews` | ✅ | Una aprobación dada antes de un push nuevo deja de contar. |
+| **Require review from Code Owners** | `require_code_owner_reviews` | ❌ | Con un solo responsable, esto bloquearía todos sus pull requests. |
+| **Require approval of the most recent reviewable push** | `require_last_push_approval` | ❌ | La aprobación debe venir de alguien distinto de quien hizo el push. |
+| **Require status checks to pass** | `required_status_checks` | ✅ | Las 12 [comprobaciones de estado obligatorias](#comprobaciones-de-estado-obligatorias) deben pasar. |
+| **Require branches to be up to date before merging** | `required_status_checks.strict` | ❌ | Las comprobaciones pueden haber pasado contra un `main` anterior. Los workflows que se ejecutan con un push a `main` prueban el resultado fusionado. |
+| **Require conversation resolution before merging** | `required_conversation_resolution` | ✅ | Los hilos de revisión abiertos bloquean la fusión. |
+| **Require signed commits** | `required_signatures` | ❌ | GitHub firma las fusiones con squash; la firma del responsable está en la etiqueta de la versión publicada. La exigencia espera hasta que la guía para contribuir cubra la firma con SSH o GPG. |
+| **Require linear history** | `required_linear_history` | ✅ | `main` se mantiene como una sola línea. |
+| **Lock branch** | `lock_branch` | ❌ | `main` acepta fusiones. |
+| **Do not allow bypassing the above settings** | `enforce_admins` | ❌ | Un administrador del repositorio puede fusionar sin las comprobaciones obligatorias o hacer push directo a `main`. |
+| **Allow force pushes** | `allow_force_pushes` | ❌ | Bloqueado para todos, incluidos los administradores. |
+| **Allow deletions** | `allow_deletions` | ❌ | Bloqueado para todos, incluidos los administradores. |
 
-## Modelo de mantenedor único
+## Modelo de un solo responsable
 
-El repositorio tiene un solo mantenedor. GitHub indica: «Los autores de una pull request no pueden aprobar sus propias pull requests». Por lo tanto, un número de aprobaciones requeridas superior a 0 bloquearía todas las pull requests del mantenedor. La regla vigente exige una pull request con 0 aprobaciones y deja `enforce_admins` desactivado.
+El repositorio tiene un solo responsable del mantenimiento, y GitHub no permite que los autores [aprueben sus propios pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). Cualquier aprobación obligatoria bloquearía todos sus pull requests, así que la regla pide 0 y deja `enforce_admins` desactivado.
 
-Para cualquier persona sin permiso de administrador, una fusión sigue necesitando las verificaciones de estado requeridas en verde, las conversaciones de revisión resueltas y un historial lineal. Los force pushes y la eliminación de `main` siguen bloqueados para todas las cuentas.
+Cuando se incorpore un segundo responsable, los ajustes pasan a ser al menos una aprobación, aprobación del último push, revisión de CODEOWNERS y `enforce_admins` activado. La [ceremonia de fusión con un solo responsable](/docs/runbooks/solo-maintainer-merge) es solo para una regla que exige una aprobación y la impone a los administradores.
 
-Cuando se incorpore un segundo mantenedor, los ajustes más estrictos son al menos una aprobación requerida, la aprobación del último push, la revisión de CODEOWNERS y `enforce_admins` activado. La [ceremonia de fusión para mantenedor único](/docs/runbooks/solo-maintainer-merge) se aplica solo a una protección que exige una aprobación y la aplica a los administradores.
+## Comprobaciones de estado obligatorias
 
-## Verificaciones de estado requeridas
-
-Cada uno de estos 12 contextos es obligatorio, con GitHub Actions (ID de app `15368`) como origen:
+Cada uno de estos 12 contextos es obligatorio, con GitHub Actions (ID de la app `15368`) como origen:
 
 ```text
 quality / ubuntu-latest / py3.10
@@ -56,75 +60,29 @@ coverage
 Require Signed-off-by
 ```
 
-| Contexto | Flujo de trabajo y trabajo | Cómo informa en cada pull request |
+| Contexto | Workflow y job | Por qué todos los pull requests lo informan |
 |---|---|---|
-| `quality / <os> / py<ver>` (10) | `ci.yml`, trabajo `quality` | `ci.yml` se ejecuta cuando una pull request modifica una ruta de código o de configuración. `ci-docs-stub.yml` informa los mismos contextos en una pull request solo de documentación. |
-| `coverage` | `ci.yml`, trabajo `coverage` | Igual que `quality`. |
-| `Require Signed-off-by` | `dco.yml`, trabajo `dco` | Su disparador de pull request no tiene filtro `paths`, por lo que se ejecuta en cada pull request a `main`. |
+| `quality / <os> / py<ver>` (10) | `ci.yml`, job `quality` para `ubuntu-latest` y job `quality-windows` para `windows-latest` | `ci.yml` se ejecuta cuando cambia una ruta de código o de configuración. `ci-docs-stub.yml` informa los mismos contextos en un pull request que solo cambia documentación. |
+| `coverage` | `ci.yml`, job `coverage` | Igual que `quality`. |
+| `Require Signed-off-by` | `dco.yml`, job `dco` | Sin filtro `paths`. |
 
-La celda de prelanzamiento `quality / ubuntu-latest / py3.15` se ejecuta en `ci.yml` con `continue-on-error` y no es obligatoria. Cualquier otro flujo de trabajo, incluidos CodeQL, Scorecard y pip-audit, puede informar un estado, pero su resultado no condiciona la fusión a menos que su contexto se agregue a esta lista.
+En Windows, `quality` ejecuta las pruebas de cada versión de Python en dos mitades, `quality / windows-latest / py<ver> / shard 1 of 2` y `shard 2 of 2`. Las mitades no son obligatorias por sí mismas: `quality-windows` informa los contextos obligatorios y pasa solo cuando pasaron todas las celdas de `quality`, así que una celda fallida pone en rojo los seis contextos de Windows.
 
-## Cambios pendientes del mantenedor
+Nada más condiciona una fusión. Eso incluye CodeQL, Scorecard y pip-audit.
 
-El mantenedor tiene previsto agregar estos 25 contextos a la lista de obligatorios. El encabezado de cada flujo de trabajo declara el trabajo como verificación requerida, y su disparador de pull request no tiene filtro `paths`, por lo que se ejecuta en cada pull request a `main`. Hasta que se agregue un contexto, un fallo en él no bloquea la fusión.
+## Cambios pendientes del responsable
 
-`clean-install-gate.yml`, 7 contextos:
+El responsable del mantenimiento piensa exigir 30 contextos más. Ya se informan en cada pull request a `main`: los de `ci.yml` del mismo modo que sus contextos obligatorios, y los demás porque sus workflows no tienen filtro `paths`. Mientras no se agregue un contexto, su fallo no bloquea por sí solo una fusión. Una celda fallida de Python 3.15 ya lo hace, porque pone en rojo los contextos obligatorios de Windows.
 
-```text
-installer-shell-compat / ubuntu-latest
-installer-shell-compat / macos-latest
-installer-shell-compat / windows-latest
-clean-install-gate / ubuntu-latest
-clean-install-gate / windows-latest
-wheel-smoke / ubuntu-latest
-wheel-smoke / windows-latest
-```
+| Workflow | Contextos |
+|---|---|
+| `ci.yml` (2) | `quality / ubuntu-latest / py3.15` y `quality / windows-latest / py3.15` |
+| `clean-install-gate.yml` (7) | `installer-shell-compat / <os>` para `ubuntu-latest`, `macos-latest`, `windows-latest`; `clean-install-gate / <os>` y `wheel-smoke / <os>` para `ubuntu-latest`, `windows-latest` |
+| `harness-matrix.yml` (20) | `matrix (<adapter>)`, uno por cada adaptador de la matriz del job |
+| `installer-lint.yml` (1) | `installer-lint` |
 
-`harness-matrix.yml`, 17 contextos, un `matrix (<adapter>)` por cada adaptador de la matriz del trabajo:
+Una vez que los contextos de `harness-matrix.yml` sean obligatorios, un cambio que registre un adaptador también agrega su contexto a la lista obligatoria. "Require branches to be up to date before merging" se mantiene desactivado. Cuando se aplique un cambio pendiente, muévelo a las secciones en vivo de arriba en el mismo cambio.
 
-```text
-matrix (antigravity)
-matrix (claude-code)
-matrix (codebuddy)
-matrix (codex)
-matrix (cursor)
-matrix (gemini-cli)
-matrix (github-copilot)
-matrix (glm)
-matrix (hermes)
-matrix (kimi-code)
-matrix (kiro)
-matrix (open-claw)
-matrix (opencode)
-matrix (qwen-code)
-matrix (trae)
-matrix (windsurf)
-matrix (zed)
-```
+## Frecuencia de auditoría
 
-`installer-lint.yml`, 1 contexto:
-
-```text
-installer-lint
-```
-
-Una vez que los contextos de `harness-matrix.yml` sean obligatorios, registrar un nuevo adaptador agrega un contexto `matrix (<adapter>)`, y la lista de obligatorios lo incorpora en el mismo cambio. «Exigir que las ramas estén actualizadas antes de fusionar» sigue desactivado. Cuando se aplique un cambio pendiente, muévelo a las secciones de la configuración vigente de arriba en el mismo cambio.
-
-## Cadencia de auditoría
-
-Este archivo se revisa en cada auditoría de seguridad y en cada punto de control de ingeniería de lanzamientos. Una desviación entre este archivo y la configuración real de protección de rama es un hallazgo de severidad alta. Lee la configuración vigente con:
-
-```bash
-gh api repos/ahmed-g-gad/apothem/branches/main/protection
-gh api repos/ahmed-g-gad/apothem/rulesets
-```
-
-## Referencias
-
-- [OpenSSF Scorecard — comprobación Branch-Protection](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection)
-- [GitHub — Acerca de las ramas protegidas](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-- [GitHub — Administrar una regla de protección de rama](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
-- [GitHub — Aprobar una pull request con revisiones requeridas](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)
-- [CODEOWNERS de Apothem](https://github.com/ahmed-g-gad/apothem/blob/main/.github/CODEOWNERS) — propiedad de revisión con alcance por ruta
-- [Flujos de trabajo de CI de Apothem](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md) — los flujos de trabajo de los que proviene cada contexto requerido
-- `rules/production-ready-prs.md` §1 — la disciplina de mismo conjunto de cambios que esta protección hace cumplir
+Compara esta página con la regla en vivo en cada auditoría de seguridad y antes de cada versión publicada. Una diferencia es un hallazgo de gravedad alta.

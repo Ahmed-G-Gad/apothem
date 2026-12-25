@@ -1,15 +1,11 @@
 ---
 title: "Qwen Code"
-description: "适用于 Qwen Code（测试版）的 Apothem 工具适配器。"
+description: "Apothem 为 Qwen Code 配置的内容：~/.qwen 中的设置、钩子、指令、命令、技能和子代理，共同作者开关，以及更新会清除什么。"
 machineTranslated: true
-sourceHash: "3816f40769260b37"
+sourceHash: "6ed37607646c6cac"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **厂商：** Alibaba Cloud
-- **安装名称：** `qwen-code`
-- **状态：** 测试版
-- **原生配置：** `~/.qwen/`
+阿里云的 Qwen Code 会得到带钩子的设置、一个指令文件、命令、技能和子代理，全部位于你的用户主目录。它的适配器处于 Beta 阶段。
 
 ## 安装
 
@@ -17,92 +13,43 @@ sourceHash: "3816f40769260b37"
 apothem install --harness qwen-code
 ```
 
-适配器写入 Qwen Code 设置，安装一个 `QWEN.md` 上下文锚点，注册 Apothem 钩子调度器，将 Apothem 命令转换为 Qwen Markdown 命令文件，将技能安装为 SKILL.md 目录，并将辅助器定义改编为 Qwen 子智能体。
+## 写入的内容
 
-**写入的文件：**
+| `~/.qwen/` 下的路径 | 说明 |
+| --- | --- |
+| `settings.json` | 钩子、共同作者开关和配置档案中的 [MCP 服务器](/docs/reference/mcp)，合并到你自己的内容中 |
+| `QWEN.md` | 一个 Apothem 区块。它以支持文件的完整路径结尾。区块前后你自己的文字保持不变 |
+| `apothem/rules/00-apothem-profile.md` | 来自配置档案的你的身份和偏好设置 |
+| `commands/`, `skills/`, `agents/` | Apothem 的命令、技能和子代理。你的其他名称的文件保持不变 |
+| `.apothem/support/` | `QWEN.md` 和钩子使用的规则、模板和钩子脚本 |
+| `.apothem/contexts/`, `learning/`, `memory/` | 你的数据。[计划](/docs/reference/plans-discipline)仍在各个项目中，位于 `.apothem/plans/` 下 |
 
-```text
-~/.qwen/settings.json
-~/.qwen/QWEN.md
-~/.qwen/apothem/rules/00-apothem-profile.md
-~/.qwen/commands/
-~/.qwen/skills/
-~/.qwen/agents/
-~/.qwen/.apothem/support/{rules,templates,hooks}/
-```
+- **不要在 `~/.qwen/apothem/rules/` 中存放自己的任何内容。** 每次安装和更新都会删除其中所有不是
+  Apothem 写入的文件。删除前会先保存到 `~/.apothem/backups/`，但一旦出现 10 个更新的备份集，这份副本就会消失。
+- **不支持 `QWEN_HOME`。** Apothem 始终写入 `~/.qwen/`。如果你把 `QWEN_HOME` 设为其他文件夹，Qwen Code 会读取那个文件夹，而不读取本次安装的内容。
+- **不要让你在这些文件夹中的命令、技能或子代理沿用 Apothem 的名称。** 安装和更新会替换它，`~/.apothem/backups/` 下会留一份副本，但没有任何提示消息。
+- **共同作者行会被关闭。** 安装时把 `general.gitCoAuthor.commit` 和 `general.gitCoAuthor.pr`
+  设为 `false`，这样 Qwen Code 不会在提交和拉取请求中添加关于它自己的行或说明。把任一项设为
+  `true` 即可恢复。你自己设置的值会保留，卸载后也一样。
 
-安装还会创建 Apothem 数据文件夹，默认为 `~/.qwen/.apothem/`，其中包含 `contexts/`、`learning/` 和 `memory/`。计划只存放在项目中的 `.apothem/plans/` 下。
+- **项目的 `AGENTS.md` 也会加载。** Qwen Code 默认读取 `QWEN.md` 和 `AGENTS.md`，安装不改动这个列表。如果你设置了 `context.fileName`，你的值会取代该列表；安装和卸载都会保留它。
+- **如果 `context.fileName` 是 `QWEN.md`，** Qwen Code 就不读取 `AGENTS.md`。较早的安装写入过这个值。更新会移除它，或恢复它所取代的值。无法判断由谁设置时，更新会保留它并打印一条说明：删除该键即可恢复 Qwen Code 的默认行为。
 
-文件 `~/.qwen/apothem/rules/00-apothem-profile.md` 是配置档案文档。它携带共享配置档案中你的身份和偏好。
+**浏览器与桌面：** 浏览器和桌面控制来自厂商用于 Computer Use 的 MCP 服务器，你需要在设置中注册它（Node.js 22 或更高版本）。
 
-每次安装和更新都会删除 `~/.qwen/apothem/rules/` 中所有并非由 Apothem 放入的文件，删除前会把它们保存到 `~/.apothem/backups/` 下的备份集中。一旦该工具存在 10 个更新的备份集，这份备份就会被删除，因此请把你自己的文件放在别处。
+## 钩子
 
-## 配置档案到原生配置的映射
+[Apothem 的钩子](/docs/reference/hooks)在 Qwen Code 23 个事件中的三个上运行：`SessionStart`、`PreToolUse` 和 `Stop`。
 
-适配器为上下文和钩子渲染有文档记载的 `settings.json` 键，写入 `QWEN.md`，并将 Apothem 命令、技能和辅助器定义编入 Qwen Code 的原生发现目录。规则、模板和钩子源材料仍作为支持材料保留在 `~/.qwen/.apothem/support/` 下。
+## 技能与命令
 
-## 兼容性说明
+- **工具列表。** Qwen Code 从 `allowedTools` 读取技能允许的工具（YAML 列表），忽略
+  `allowed-tools`。安装时改写这个键，每个条目保持原样，包括 `Bash(git status *)` 这样的模式。Apothem 尚未确认 Qwen Code 如何读取模式。其他键保持不变。
+- **`/` 菜单中多出两项。** `plan-suite` 和 `research-suite` 是模板文件夹，不是供运行的技能。Qwen Code 不读取用于隐藏它们的键。
+- **两个文件夹中同名。** Qwen Code 还读取 `~/.agents/skills/`，在项目中还读取 `.qwen/skills/`
+  和 `.agents/skills/`。`.qwen` 下的技能优先于 `.agents` 下的，因此 `~/.qwen/skills/` 中的
+  Apothem 技能优先于另一个安装写入 `~/.agents/skills/` 的副本。
+- **名称。** Qwen Code 自带 `/plan` 和 `/goal`，同名的命令或技能会取代它们。安装时两者都省略。[Qwen Code 扩展](/docs/reference/harness-registry#command-names-on-each-install-path)只添加
+  `/apothem`，它运行本安装。
 
-`~/.qwen/.apothem/support/` 是由 `QWEN.md` 和设置中的钩子命令引用的支持材料；它不是厂商拥有的发现命名空间。`QWEN.md` 中的 Apothem 块以一个 Apothem 支持文件小节结尾，该小节写明每条仓库式引用（`rules/<name>.md`、`templates/...`、`hooks/...`）所解析到的、位于 `~/.qwen/.apothem/support/` 下的绝对目录。
-
-**技能工具列表。** `Qwen Code` 从驼峰式的 `allowedTools` 前置元数据键读取技能的工具允许列表，且该值必须是一个 YAML 列表。它会忽略为其他代理写入的连字符形式 `allowed-tools` 键。因此，已安装的技能以列表形式携带 `allowedTools`，每行一个条目，取代源语料库中以逗号分隔的 `allowed-tools` 字符串。每个条目都保留源中的拼写，包括 `Bash(git status *)` 这样的模式。其他每个技能键以及技能正文都按原样安装。
-
-**技能文件夹。** 适配器将技能写入 `~/.qwen/skills/`。`Qwen Code` 还会读取 `~/.agents/skills/`，并在项目内读取 `.qwen/skills/` 和 `.agents/skills/`。当两个文件夹中存在同名技能时，`.qwen` 下的那个优先，因此 `~/.qwen/skills/` 中的 Apothem 技能优先于另一个适配器写入 `~/.agents/skills/` 的同名技能。
-
-**钩子事件。** 适配器接入 `SessionStart`、`PreToolUse`、`PreCompact`、`PostCompact` 和 `Stop`。`Qwen Code` 定义了 22 个钩子事件，这五个都在其中。这 22 个中有三个（`SessionDelete`、`TodoCreated` 和 `TodoCompleted`）没有同名的 `Claude Code` 事件（`Claude Code` 将待办事件命名为 `TaskCreated` 和 `TaskCompleted`）；适配器不接入其中任何一个。
-
-## 验证
-
-```bash
-apothem verify --harness qwen-code
-```
-
-verify 命令确认：
-
-1. 原生配置存在于预期路径。
-2. 每个受管目标都存在；受管文件非空，并且 JSON 或 YAML 配置可以解析。添加 `--profile PATH` 还可以确认已安装的文件与该配置档案相符。
-3. 适配器专属的验证例程报告成功。
-
-## 更新
-
-```bash
-apothem update --harness qwen-code
-```
-
-刷新 `settings.json`、`QWEN.md`、原生命令、技能、子智能体以及 Apothem 支持树。
-
-## 卸载
-
-```bash
-apothem uninstall --harness qwen-code
-```
-
-移除适配器添加到 `~/.qwen/settings.json` 的条目（你自己的键、MCP 服务器和钩子处理程序会保留；只有当该文件由 Apothem 创建且其中没有你的任何内容时，才会删除该文件）。从 `~/.qwen/QWEN.md` 和配置档案文档 `~/.qwen/apothem/rules/00-apothem-profile.md` 中移除 Apothem 块，并保留其中的其他任何文本；每个文件只有在其中不再剩下其他内容时，才会被删除。同时移除 `~/.qwen/commands/`、`~/.qwen/skills/`、`~/.qwen/agents/` 和 `~/.qwen/.apothem/support/` 中的 Apothem 文件；这些文件夹中的其他文件会保留。每个文件在被更改或移除之前，都会先备份到 `~/.apothem/backups/` 下。共享配置档案 YAML 和 Apothem 引擎不受影响。
-
-## 合规闸门
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-请在你的项目文件夹中运行它。在 Windows 上，请用 `python` 代替 `python3`，并使用完整路径，因为 Windows PowerShell 和 cmd 不会展开 `~`：PowerShell 中为 `$HOME\.apothem\src\apothem\conformity\gate.py`，cmd 中为 `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`。该路径是安装程序放置引擎的位置，`-E -s` 让你的 `PYTHONPATH` 和用户 site-packages 不会进入闸门；[合规闸门](/docs/conformity-gate)解释了这两点以及其他安装方式。
-
-## 故障排查
-
-| 症状 | 修复方法 |
-|---------|-----|
-| 找不到配置文件 | 重新运行 `apothem install --harness qwen-code` |
-| 验证失败 | 运行 `apothem update --harness qwen-code`，然后再次验证 |
-| 意外的配置内容 | 检查 `~/.config/apothem/profile.yaml` 或 `--profile PATH`，然后重新运行 `apothem update --harness qwen-code` |
-
-## 配置开关
-
-| 标志 | 默认值 | 说明 |
-|------|---------|-------------|
-| `--dry-run` | `false` | 预览安装而不写入文件。 |
-
-## 另请参阅
-
-- [所有工具](/docs/harnesses)——受支持工具的完整目录
-- [安装指南](/docs/install)——将 Apothem 安装到此工具中
-- [`apothem harnesses` 参考](/docs/cli-reference/harnesses)——从 CLI 列出并检查适配器
+所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Set up a custom assistant for our support team. Ask me what you need, then write its description, its instructions and its knowledge files, keeping the knowledge files within the platform's context budget.

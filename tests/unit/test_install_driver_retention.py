@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Retention never removes the backup set of a root's latest install record.
 
 ``prune_history`` (the pass behind ``apothem backups prune`` and the automatic
@@ -21,7 +19,7 @@ from apothem.harnesses._shared import install_driver
 from apothem.lib import install_ledger
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget, RecordKind
 
-_HARNESS = "cursor"
+_HARNESS = "grok-build"
 
 
 def _backup_set(stamp: str) -> Path:
@@ -143,9 +141,9 @@ def test_reinstall_over_edited_files_writes_one_backup_set(
 ) -> None:
     root = tmp_path / ".claude"
     install_driver.run_install("claude_code", harness_root=root)
-    for agent in sorted((root / "agents").glob("*.md"))[:4]:
-        agent.write_text(
-            agent.read_text(encoding="utf-8") + "\noperator edit\n", encoding="utf-8"
+    for rule in sorted((root / "rules").glob("*.md"))[:4]:
+        rule.write_text(
+            rule.read_text(encoding="utf-8") + "\noperator edit\n", encoding="utf-8"
         )
     before = set(install_driver.list_backup_timestamps("claude_code"))
     _advancing_clock(monkeypatch)

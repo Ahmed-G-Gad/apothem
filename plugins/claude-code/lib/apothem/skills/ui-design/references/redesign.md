@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Redesign
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file covers changing pages that already exist: a redesign, a restyle, a polish pass, an audit, or a fix to a page this skill did not build. A redesign lands as one reviewable diff that keeps everything the page does. Rule ids come from the [rule catalog](rule-catalog.md). This file's catch-all is `rds-00`.

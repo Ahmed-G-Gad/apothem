@@ -1,0 +1,71 @@
+---
+title: "DeepSeek Harness"
+description: "Apothem이 DeepSeek Harness에 설정하는 것: 지침 블록과 공유 스킬, 각각이 놓이는 곳, 따르는 폴더 변수, 지침 크기 제한."
+machineTranslated: true
+sourceHash: "44e17f33f07c5461"
+---
+
+DeepSeek의 `dsh` 명령에는 지침 파일의 Apothem 블록과 Apothem의 스킬이
+설치됩니다. 어댑터는 프리뷰 단계입니다.
+
+**DeepSeek Harness도 개발자 프리뷰입니다.** README에는 호환성을 깨는 변경이 있을
+것이라고 적혀 있습니다. 어댑터는
+`src/apothem/harnesses/deepseek_harness/STANDARD-CONVENTION-PIN.md`에 지정된 릴리스
+후보 하나를 따릅니다. 이후 버전은 읽는 파일이 달라질 수 있으므로, 이 페이지는
+릴리스마다 다시 확인합니다.
+
+## 설치
+
+```bash
+apothem install --harness deepseek-harness
+```
+
+## 작성하는 파일
+
+[폴더를 옮겼다면](#설정) `~/.dsh/`는 사용 중인 폴더를 뜻합니다.
+
+| 경로 | 내용 |
+| --- | --- |
+| `~/.dsh/AGENTS.md` | Apothem 블록 하나: 규칙 요약, 프로필, 지원 파일의 전체 경로. 모든 세션에서 먼저 로드됩니다. 블록 주변의 여러분의 텍스트는 그대로 남습니다 |
+| `~/.dsh/.apothem/support/agents/`, `hooks/` | 도우미와 훅 스크립트, 참고용 |
+| `~/.dsh/.apothem/` | 여러분의 데이터: `contexts/`, `learning/`, `memory/`. [계획](/docs/reference/plans-discipline)은 각 프로젝트에 남습니다 |
+| `~/.agents/skills/` | [스킬, 그리고 스킬이 된 명령](/docs/harnesses#skills-in-your-user-home). `/<name>`으로 실행합니다 |
+| `~/.config/apothem/rules/`, `templates/` | 전체 규칙과 템플릿 |
+
+- **도우미와 훅은 실행되지 않습니다.** DeepSeek Harness는 서브에이전트를 플러그인
+  코드에서 정의하며 훅 파일이 없습니다.
+- **스킬 키.** `name`, `description`, `disable-model-invocation`, `user-invocable`,
+  `metadata`를 읽습니다. `argument-hint`와 `allowed-tools`는 읽지 않으므로 명령의
+  힌트와 도구 목록은 아무 효과가 없습니다. 모델이 시작할 수 없는 스킬은 여러분이
+  이름을 입력할 때만 실행됩니다.
+- **여러분의 텍스트는 짧게 유지하세요.** 기본적으로 메시지당 전역 지침을 최대
+  65,536바이트 로드합니다. `~/.dsh/AGENTS.md`와 `~/.agents/AGENTS.md`를 합쳐 이
+  크기를 넘으면, Apothem 블록이 있는 `~/.dsh/AGENTS.md`를 버립니다.
+- **프로젝트 파일도 로드됩니다:** 프로젝트 루트부터 작업 폴더까지의 `AGENTS.md`와
+  `CLAUDE.md`입니다. 따라서 다른 설치가 거기에 쓴 Apothem 블록도 보입니다.
+- **MCP 서버는 여러분의 것으로 남습니다.** `~/.dsh/cordis.patch.yml`과 각
+  프로필의 `cordis.patch.yml`에 있습니다. 기본적으로는 아무것도 켜지지 않습니다.
+- **제외하는 이름:** `goal`, `plan`, `research`. DeepSeek Harness나
+  `~/.agents/skills/`를 읽는 다른 도구의 이름입니다. 그 밖의 내장 이름(`/compact`,
+  `/export`, `/feedback`, `/permission`, `/timeline`, 스킬 `office`와 `dsh-badge`)은
+  아무것과도 충돌하지 않습니다.
+
+**브라우저와 데스크톱:** DeepSeek Harness에는 자체 브라우저나 데스크톱 도구가 없습니다. 둘 다 여러분이 추가하는 MCP 서버에서 옵니다.
+
+## 문제와 해결 방법
+
+| 보이는 현상 | 할 일 |
+| --- | --- |
+| 설치가 `DSH_AGENTS_HOME`에 대해 경고합니다 | 이 변수를 해제하거나 `~/.agents`로 설정하세요. 그런 다음 DeepSeek Harness를 다시 시작하세요 |
+| 스킬이 나타나지 않습니다 | 위와 같이 `DSH_AGENTS_HOME`을 확인하고, 사용 중인 릴리스가 어댑터가 따르는 릴리스인지 확인하세요 |
+
+## 설정
+
+| 변수 | 기본값 | 하는 일 |
+| --- | --- | --- |
+| `DSH_HOME` | `~/.dsh` | DeepSeek Harness 폴더. Apothem도 같은 방식으로 읽습니다. 맨 앞의 `~`는 동작하고, 상대 경로는 현재 폴더에 따라 달라집니다. 홈 디렉터리 안의 경로인데 링크를 따라가면 홈 디렉터리 밖으로 나가면, 설치와 제거는 아무것도 바꾸기 전에 중단됩니다 |
+| `DSH_AGENTS_HOME` | `~/.agents` | DeepSeek Harness가 `skills/`를 찾는 곳. 설치는 이 값을 따르지 않습니다. 다른 도구에는 `~/.agents/skills/`의 스킬이 필요하기 때문입니다 |
+
+모든 도구에 공통인 내용: [확인, 업데이트, 제거](/docs/harnesses#check-update-and-uninstall),
+[적합성 게이트](/docs/harnesses#conformity-gate),
+[자주 발생하는 문제](/docs/harnesses#common-problems).

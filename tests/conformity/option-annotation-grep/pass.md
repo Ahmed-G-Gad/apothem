@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — Per-Option Recommended Bind (PASS)
 
 This fixture is the PASS case for `option-annotation-grep`. The single-select

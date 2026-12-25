@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """User-level install folders that several installs share.
 
 Some manifest targets sit in the user home whatever the install root is: the
@@ -34,10 +32,6 @@ from pathlib import Path
 from typing import Final
 
 from apothem.lib import install_ledger
-from apothem.lib.harness_registry import (
-    SUPPORTED_PACKAGE_KEYS,
-    public_id_for_package_key,
-)
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.propagation import (
     SHARED_EMISSION,
@@ -48,6 +42,9 @@ from apothem.lib.propagation import (
     user_level_prefix,
 )
 
+from .install_driver_holders import Holder as Holder
+from .install_driver_holders import HolderIndex as HolderIndex
+from .install_driver_holders import holder_index as holder_index
 from .install_driver_keys import made_keys, path_key, same_folder_roots, same_location
 from .install_driver_pathsafety import (
     _allowed_write_root,
@@ -59,7 +56,6 @@ from .install_driver_sharedlock import (
     locked_for_harness,
     rules_for,
     shared_scope,
-    writes_user_level,
 )
 from .install_driver_types import (
     STAGING_SUFFIX,
@@ -106,6 +102,9 @@ def entry_write_root(
     boundary it always had (the parent of ``~/.codex``), so a symlinked
     ``~/.agents`` is refused as before. Every other entry keeps the install's
     boundary.
+
+    Returns:
+        The folder writes for *entry* must stay in.
     """
     if entry.user_level:
         return _normalized(user_home())
@@ -134,7 +133,11 @@ def _protected_targets(
 
 
 def emission_name(entry: InstallEntry, harness_name: str) -> str:
-    """Return the emission identity *entry*'s skills are rendered with."""
+    """Return the emission identity *entry*'s skills are rendered with.
+
+    Returns:
+        The shared identity for a user-level skill entry, otherwise *harness_name*.
+    """
     if entry.user_level and entry.mode in SKILL_MODES:
         return SHARED_EMISSION
     return harness_name
@@ -154,6 +157,9 @@ def check_resolved_target(
     be normalized against the working directory and write there. A user-level
     entry must also resolve to one of the allowed folders under the home; the
     parser checks the template, and this checks the path the plan will use.
+
+    Returns:
+        The error, or ``None`` when the target may be used.
     """
     if "${" in str(target):
         return _result(
@@ -192,6 +198,13 @@ def home_namespace(
     Wrap the writes, removals and restores of user-level targets. When the
     install's own boundary already is the user home (the default Codex root)
     nothing changes and the backup keys stay what they always were.
+
+    Args:
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+
+    Returns:
+        A context manager that yields nothing.
     """
     if same_location(_allowed_write_root(harness_root, project_root), user_home()):
         yield
@@ -217,6 +230,9 @@ def home_backup_relative(target: Path, boundary_root: Path) -> Path | None:
 
     Only a backup keyed against the user home inside :func:`home_namespace`
     gets the segment; every other backup keeps its boundary-relative key.
+
+    Returns:
+        The key, or ``None``.
     """
     if not _HOME_NAMESPACE.get() or not same_location(boundary_root, user_home()):
         return None
@@ -227,110 +243,17 @@ def home_backup_relative(target: Path, boundary_root: Path) -> Path | None:
     return Path(HOME_BACKUP_SEGMENT) / relative
 
 
-# --- holders -----------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Holder:
-    """One install that currently lists a user-level path in its ledger record."""
-
-    harness: str
-    root: str
-    stale: bool = False
-
-    @property
-    def label(self) -> str:
-        """Return ``<harness id> (<root>)`` for messages."""
-        try:
-            name = public_id_for_package_key(self.harness)
-        except KeyError:
-            name = self.harness
-        return f"{name} ({self.root})"
-
-
-@dataclass(frozen=True)
-class HolderIndex:
-    """The active ledger records, indexed by the paths they list."""
-
-    by_path: dict[str, tuple[Holder, ...]] = field(default_factory=dict)
-    stale: tuple[Holder, ...] = ()
-    #: The folders resolved while the index was built (see :func:`path_key`),
-    #: reused by its lookups; it lives as long as this index.
-    memo: dict[str, str] = field(default_factory=dict, compare=False, repr=False)
-
-    def lists(self, path: str | Path) -> bool:
-        """Return True when any active record, stale roots included, lists *path*."""
-        return path_key(path, self.memo) in self.by_path
-
-    def holders_of(
-        self, path: str | Path, *, live_only: bool = True
-    ) -> tuple[Holder, ...]:
-        """Return the installs listing *path*; a root that no longer exists is skipped."""
-        found = self.by_path.get(path_key(path, self.memo), ())
-        return tuple(h for h in found if not (live_only and h.stale))
-
-
-def holder_index(
-    *,
-    exclude: tuple[str, str | Path] | None = None,
-    also: Iterable[str] = (),
-    memo: dict[str, str] | None = None,
-) -> HolderIndex:
-    """Index every active install record, across all harnesses and roots, by path.
-
-    A ``(harness, root)`` pair holds a path while its *current* install record
-    lists it (:func:`install_ledger.current_install_record`, which replays
-    install, uninstall and rollback records). *exclude* names the pair doing the
-    asking; only that pair is left out, so one harness installed in two
-    projects counts as two holders. Its root is matched by exact text, as the
-    ledger matches it: a case-sensitive folder can hold ``Proj`` and ``proj``
-    as two installs, and a root spelled any other way stays a holder, which
-    keeps a folder rather than removing it. *also* names more roots of that
-    harness to leave out: an uninstall passes the other spellings of its
-    folder (see :func:`same_folder_roots`). A holder whose root no longer
-    exists is marked stale and ignored by :meth:`HolderIndex.holders_of`, so
-    a deleted project does not pin a folder for good. *memo* is the caller's
-    (see :func:`path_key`).
-
-    Raises:
-        apothem.lib.install_ledger.LedgerError: A ledger is corrupted.
-        OSError: A ledger cannot be read. The callers keep a folder they cannot
-            prove unheld.
-    """
-    by_path: dict[str, list[Holder]] = {}
-    stale: list[Holder] = []
-    memo = {} if memo is None else memo  # one pass: each folder resolved once
-    left_out = set() if exclude is None else {str(exclude[1]), *also}
-    for package_key in SUPPORTED_PACKAGE_KEYS:
-        if not writes_user_level(package_key):
-            # Only a harness that writes a user-level folder can hold one, so
-            # an unreadable ledger of any other harness is none of its business.
-            continue
-        roots = dict.fromkeys(
-            record.root for record in install_ledger.read_records(package_key)
-        )
-        for root in roots:
-            if exclude is not None and package_key == exclude[0] and root in left_out:
-                continue
-            record = install_ledger.current_install_record(package_key, root=root)
-            if record is None:
-                continue
-            holder = Holder(package_key, root, stale=not Path(root).is_dir())
-            if holder.stale:
-                stale.append(holder)
-            for target in record.targets:
-                by_path.setdefault(path_key(target.path, memo), []).append(holder)
-    return HolderIndex(
-        by_path={key: tuple(found) for key, found in by_path.items()},
-        stale=tuple(stale),
-        memo=memo,
-    )
+# --- held targets ------------------------------------------------------------
 
 
 def retained_result(
     target: Path | str, holders: Iterable[Holder]
 ) -> MaterializationResult:
-    """Return the ``unchanged`` result for a user-level target another install holds."""
+    """Return the ``unchanged`` result for a user-level target another install holds.
+
+    Returns:
+        The result; its message names up to three holders and counts the rest.
+    """
     labels = [holder.label for holder in holders]
     shown = ", ".join(labels[:3]) + (
         f" and {len(labels) - 3} more" if len(labels) > 3 else ""
@@ -389,7 +312,11 @@ class UserLevelGate:
         project_root: Path | None,
         same_install: tuple[str, ...] = (),
     ) -> UserLevelGate:
-        """Return the gate for *rules* installed at *root*."""
+        """Return the gate for *rules* installed at *root*.
+
+        Returns:
+            A gate that knows each user-level folder the rules write.
+        """
         memo: dict[str, str] = {}  # the gate keeps it: each folder resolved once
         bases = {
             path_key(base, memo): base
@@ -413,7 +340,11 @@ class UserLevelGate:
         harness_root: Path | None,
         project_root: Path | None,
     ) -> UserLevelGate:
-        """Return the gate for *harness_name*; inert when it has no manifest rules."""
+        """Return the gate for *harness_name*; inert when it has no manifest rules.
+
+        Returns:
+            The gate.
+        """
         rules = rules_for(harness_name)
         if rules is None:
             return cls(harness_name, root, harness_root, project_root)
@@ -465,6 +396,9 @@ class UserLevelGate:
 
         The target is kept when another install holds it, and also when the
         ledger cannot be read: a folder that cannot be proven unheld stays.
+
+        Returns:
+            The result that keeps the path, or ``None``.
         """
         index = self._holders()
         if index is None:
@@ -481,6 +415,9 @@ class UserLevelGate:
         that cannot be proven unheld, and nothing could ever remove them. The
         caller stops before changing anything, so a repaired ledger and a second
         run finish the job.
+
+        Returns:
+            The error, or ``None`` when the caller may go on.
         """
         covered = [path for path in paths if self.covers(path)]
         if not covered or self._holders() is not None:
@@ -506,6 +443,9 @@ class UserLevelGate:
         It counts only while no uninstall or rollback has changed the path
         since (see :func:`made_keys`): a folder Apothem removed and someone
         put back is theirs. An unreadable ledger proves nothing.
+
+        Returns:
+            ``False`` also when the ledger cannot be read.
         """
         memo = self._memo
         key = path_key(path, memo)
@@ -544,6 +484,9 @@ class UserLevelGate:
         Each result is appended to *results* (a new list when not given) as it
         comes, so a caller that passes its own list keeps what was removed
         before an exception; the list is returned.
+
+        Returns:
+            *results*, or the new list.
         """
         results = [] if results is None else results
         if record is None:
@@ -582,6 +525,12 @@ class UserLevelGate:
         only when the install writes ``~/.config/apothem``. A non-empty directory
         stays, and the home is never removed. Directories inside the install's
         own boundary are left to the ordinary created-directory removal.
+
+        Args:
+            created_dirs: The directories the install's records say it created.
+
+        Returns:
+            One result per folder removed.
         """
         install_boundary = _allowed_write_root(self.harness_root, self.project_root)
         home = self.boundary

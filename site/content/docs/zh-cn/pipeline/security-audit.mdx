@@ -1,65 +1,41 @@
 ---
 title: "/security-audit"
-description: "/security-audit——针对 OWASP ASVS 4.0 或更高版本以及 OWASP Top 10 的全面安全态势审计。"
+description: "按 OWASP ASVS 5.0、OWASP Top 10 和 CWE Top 25 审计仓库。"
 machineTranslated: true
-sourceHash: "b290645873a5fae6"
+sourceHash: "7c0de1c3efe3f97c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **角色：** 安全审计员
-- **流水线位置：** 堡垒
+查找泄露的密钥、注入、不安全代码和有漏洞的依赖。尚未提交的改动，用你编程工具自带的安全评审。针对设计层面的威胁，用 [`/threat-model-audit`](/docs/pipeline/threat-model-audit)。
 
-针对 OWASP ASVS 4.0 或更高版本以及 OWASP Top 10 的全面安全态势审计。
+## 用法
 
-本命令的下限是 ASVS 4.0 的最终补丁版本。它不会自行查找更新的 ASVS 发行版。发现项会按编号与简短标题引用 ASVS 章节，例如 V5（验证、净化、编码）、V12（文件与资源）和 V14（配置）。
-
-## 规范调用
-
-```bash
-/security-audit
+```text
+/security-audit path/to/repo/ [--focus CATEGORY] [--dry-run]
 ```
 
-带参数：
+| 参数 | 作用 |
+| --- | --- |
+| `path/to/repo/` | 必填。一个 git 工作树。 |
+| `--focus CATEGORY` | 检查下表中的一个类别。 |
+| `--dry-run` | 报告将检查什么，不写入任何内容。 |
 
-```bash
-/security-audit [path/to/repo/] [--focus CATEGORY] [--dry-run]
-```
+| 类别 | 涵盖内容 |
+| --- | --- |
+| `secrets` | 文件和整个 git 历史中泄露的密钥和密码 |
+| `injection` | 注入、输入验证、模板、正则表达式、动态加载 |
+| `deserialization` | 不安全的数据加载 |
+| `path-traversal` | 逃出所在文件夹的路径 |
+| `dependencies` | 有漏洞的软件包 |
+| `codeql` | 项目所运行的静态分析器的报告 |
+| `permissions` | 过宽的权限 |
 
-## 输入
+## 预期行为
 
-位于固定 git 提交的宿主仓库
+- 发现项注明所依据的标准要求和被审计的提交。它使用 ASVS 5.0、Top 10:2025 和 2026 CWE Top 25，或更新的版本（并指明版本）。
+- 密钥在报告中做掩码处理。在测试某个密钥是否仍然有效之前，它会先询问。
+- 没有静态分析器的项目会得到一项 MEDIUM 发现项。
+- 当不清楚你是否有权测试该代码时，它拒绝运行。
 
-## 输出
+## 写入的内容
 
-安全发现项位于 `_inputs/security-audit-findings.md`
-
-## 下游
-
-审计审查序列的 security-audit 阶段
-
-## 工作流阶段
-
-该命令分为六个审计阶段：输入摄取、密钥与权限、输入校验与注入、反序列化与路径遍历、依赖 CVE 与 CodeQL，以及附带校验门的发现项输出。
-
-## 失败模式
-
-| 症状 | 原因 | 恢复 |
-|---------|-------|----------|
-| 前置条件未完成 | 依赖阶段尚未结束 | 先完成上游阶段 |
-| 质量门 FAIL | 输出未达到标准 | 修复输出并重新运行 |
-| 目标被拒绝 | 路径不是 git 工作树 | 将仓库根目录作为路径传入 |
-
-## 示例
-
-```bash
-# Dry-run to preview what would happen
-/security-audit --dry-run
-
-# Execute against a host repository
-/security-audit path/to/repo/
-```
-
-## 交叉引用
-
-- [流水线概览](/docs/pipeline)
-- [主计划套件模板](/docs/reference/commands)
+`_inputs/security-audit-findings.md`，或由你指定的路径。见[各审计通用的规则](/docs/pipeline#rules-the-audits-share)。

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Why this vocabulary exists — the terms the provenance verdict is written in.
 
 The provenance builder emits a JSON record per plan file, and downstream
@@ -43,9 +41,8 @@ ALL_CONFIDENCES: Final[tuple[str, ...]] = (
 # from leaking into produced artifacts; this string is the natural-
 # domain phrasing every consumer reads.
 ECOSYSTEM_DESTINATION_TEXT: Final[str] = (
-    "stay in place at the user-config root; the .plans directory is"
-    " gitignored at the cleanup phase so the published tree carries"
-    " no plan-product"
+    "stay in place at the user-config root; list the .plans directory in"
+    " .gitignore so the published tree carries no plan-product"
 )
 
 # File extensions the scanner considers part of a plan suite.

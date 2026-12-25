@@ -1,173 +1,117 @@
 ---
-title: "settings.json ドキュメント"
-description: "Apothem エコシステム向けに、Claude Code のフック実行・権限・イベント・タイムアウト・Python ランタイム・検証・レイヤー化された設定の優先順位を構成します。"
+title: "settings.json のドキュメント"
+description: "apothem install が Claude Code の settings.json に書き込む権限とフックのエントリー、上書きする方法、フックのテストとトラブルシューティングを説明します。"
 machineTranslated: true
-sourceHash: "30f2c5d8f7bafd06"
+sourceHash: "84f60302cdf6793d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **対象範囲。** 本ドキュメントは **Claude Code アダプター** のフック
-> 配線ファイル（`settings.json`）について説明します。他のハーネスは
-> それぞれ独自のネイティブ設定面を使用します — 各アダプターの等価な
-> 構成エントリーポイントについては
-> [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) を参照してください。
+このページは Claude Code を対象にしています。各[ハーネスのページ](/docs/harnesses)には、そのハーネス固有の設定ファイルが書かれています。エントリーがあなたのファイルにどうマージされるか、アンインストールで何が削除されるかは、[設定](/docs/reference/settings)で説明しています。
 
-## 概要
+## 権限
 
-`settings.json` は、Apothem エコシステム向けに Claude Code のフック実行を構成します。
-どのフックがどのイベントで発火するか、それらのタイムアウト、およびトップレベルの
-権限面を宣言します。Claude Code はサポート対象の全プラットフォームで
-`~/.claude/settings.json` を読み込むため、Apothem は単一の正規テンプレートのみを同梱します。
+Claude Code はもともと、作業フォルダー内のファイルの読み取りと、読み取り専用の `git` コマンドの実行を、確認なしで行います。Apothem は、`~/.claude` にインストールする 2 つのフォルダー、`rules` と `.apothem/support` の読み取りを許可します。ルールを開くたびに確認されないようにするためです。次のものは拒否します。
 
-## Python 専用ランタイム
+| 拒否するもの | ルール |
+|---|---|
+| シークレットの読み取り | あらゆる深さの `.env` ファイル、`~/.ssh/**` |
+| ルートやホームフォルダーの削除 | Bash の `rm -rf /`、`/*`、`~`、`~/` |
+| root としての実行やテキストの評価 | Bash の `sudo`、`eval`、`exec`、PowerShell の `Invoke-Expression` |
+| 強制プッシュ | Bash と PowerShell の、`--force`、`--force-with-lease`、`-f` を付けた `git push` |
 
-設定されたフックはすべて、Claude Code の exec 形式のコマンド構造を使います。同梱のテンプレートは `${PYTHON_BIN}` と `${HARNESS_ROOT}` のトークンを保持します。`apothem install` は、`${PYTHON_BIN}` を解決済みの絶対パスのインタープリターに置き換えます。
+そのほかは、Claude Code 自身の既定、あなたのルール、権限モードによって決まります。これらのルールで捕らえられないものは、[Claude Code のページ](/docs/harnesses/claude-code)に一覧があります。
+
+## フックイベント
+
+| イベント | マッチャー | タイムアウト | 実行されるもの |
+|---|---|---:|---|
+| `SessionStart` | `*` | 30 s | メモリー、プランの状態、コンパクション（会話の圧縮）後は復旧用テキストを読み込む |
+| `PreToolUse` | `Write`、`Edit` | 各 30 s | コンテンツガード、続いて 2 つ目のエントリーとしてコンフォーミティゲート |
+| `PreToolUse` | `NotebookEdit` | 30 s | コンテンツガード |
+| `PreToolUse` | `Bash\|PowerShell` | 30 s | git、プランの場所、動的評価のガード |
+| `PreToolUse` | `AskUserQuestion` | 30 s | `(Recommended)` マーカーの確認 |
+| `PreToolUse` | `*` | 30 s | 使用量による一時停止。Apothem のステータスラインが必要 |
+| `PostToolUse` | `*` | 30 s、バックグラウンド | コンテキストサイズの助言 |
+| `PostToolUseFailure` | `*` | 30 s、バックグラウンド | 失敗した呼び出しを[実行シグナル](/docs/reference/hooks#execution-signals)として記録する。会話には何も追加しない |
+| `Stop` | `*` | 60 s | セッション終了のリマインダー。`APOTHEM_SESSION_END_ENABLED` を設定しない限りオフ |
+
+`PreCompact` と `PostCompact` は、Claude Code には登録されません。ディスパッチャーは `UserPromptSubmit` と `Notification` も受け付けますが、同梱のテンプレートはこれらを登録しません。各ガード、メッセージ、ほかのハーネスは[フック](/docs/reference/hooks)で説明しています。
+
+## フックのエントリー
 
 ```json
 {
-  "type": "command",
-  "command": "${PYTHON_BIN}",
-  "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"]
+  "matcher": "Write",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "${PYTHON_BIN}",
+      "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"],
+      "timeout": 30,
+      "statusMessage": "Checking the write target and content"
+    }
+  ]
 }
 ```
 
-`apothem install` はこのトークンをハーネスルートの絶対パス
-（フォワードスラッシュ形式。Windows・macOS・Linux で有効）にレンダリングするため、
-インストール済みの `settings.json` は `~/.claude/.apothem/support/hooks/dispatch.py` に
-マテリアライズされたディスパッチャを直接呼び出します。ディスパッチャと
-コンフォーミティゲート（`~/.claude/.apothem/support/conformity/gate.py`。その schema
-フィクスチャは隣の `~/.claude/.apothem/support/schemas/` にあります）は、いずれも標準ライブラリ
-のスタンドアロンスクリプトです — ホスト上にインポート可能な `apothem` パッケージは不要で、
-1 つのテンプレートがすべてのプラットフォームに対応します。`-E -s` により、Python は `PYTHONPATH` と
-その他の `PYTHON*` 変数を無視し、ユーザーの site-packages を読み飛ばすため、アシスタントが開いた
-プロジェクト内のものがフックに読み込まれることはありません。
+| フィールド | 値 |
+|---|---|
+| `matcher` | ツール名またはパターン。`*` はすべてのツール |
+| `type` | `command` |
+| `command` | Python インタープリター。`apothem install` は `${PYTHON_BIN}` をその絶対パスに置き換える |
+| `args` | `-E -s`、スクリプトの絶対パス、続いて引数（イベント名とメッセージ名）。`${HARNESS_ROOT}` は、スラッシュ区切りであなたの `.claude` フォルダーになる |
+| `timeout` | Claude Code がフックを停止するまでの秒数 |
+| `statusMessage` | フックの実行中に表示されるテキスト |
 
-## フック構成スキーマ
+`-E -s` により、`PYTHONPATH`、そのほかの `PYTHON*` 変数、ユーザーの site-packages はフックに持ち込まれません。そのため、開いたプロジェクト内のものがフックに読み込まれることはありません。`~/.claude/.apothem/support/` の下のスクリプトが必要とするのは標準ライブラリだけで、`apothem` パッケージもシェルも不要です。
 
-### 権限
+## 設定ファイルと優先順位
 
-```json
-"permissions": {
-  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
-  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
-}
-```
+Claude Code は次のファイルを読みます。上ほど優先されます（[出典](https://code.claude.com/docs/en/settings)）。
 
-上の `deny` リストは一部を省略しています。テンプレートは、キャッシュ、ビルド、依存関係のフォルダーの読み取り、
-ルートまたはホームフォルダーに対する `rm -rf`、`exec`、そして Bash と PowerShell からの
-強制プッシュ（`--force-with-lease` を含む）も拒否します。
+| レベル | ファイル |
+|---|---|
+| 管理設定 | 組織が設定する |
+| コマンドライン | 1 つのセッション向けの `--settings` |
+| プロジェクトのローカル | プロジェクトの `.claude/settings.local.json`。git に入れない |
+| プロジェクトの共有 | プロジェクトの `.claude/settings.json` |
+| ユーザー | `~/.claude/settings.json`。`apothem install` が書き込む場所 |
 
-`allow` にないツールは、呼び出しごとの明示的な承認、またはワークスペースレベルの権限を必要とします。
-読み取り専用ツールは事前承認されています。書き込み操作（`Write`、`Edit`、`NotebookEdit`、
-`Bash`）は `PreToolUse` バリデータを通過します。
+単一の値は、上のレベルが優先されます。`permissions.allow` などの一覧は結合されます。1 つのプロジェクトで何かを上書きするには、そのプロジェクトの `.claude/settings.local.json` にキーを追加します。[`settings.local.example.json`](https://github.com/ahmed-g-gad/apothem/blob/main/examples/harnesses/claude-code/settings.local.example.json) を出発点にできます。ファイルは有効な JSON でなければなりません。
 
-### フックイベント
+## トラブルシューティング
 
-> **タイムアウト値は正規のフックイベント予算を反映します** — 下表は
-> 読者の便宜のために再掲したものです。正規のソースが支配します。
-
-| イベント | トリガー | タイムアウト | 目的 | マンデート |
-| ----- | ------- | ------- | ------- | ------- |
-| **SessionStart** | 新しい Claude Code セッション | 30 秒 | コンテキストの初期化、メモリの読み取り、プラン状態の確認 | CM-14 |
-| **PreToolUse** | Write、Edit、NotebookEdit、Bash、PowerShell、AskUserQuestion の前 | 10 秒 | プラン用語、フロントマター、ヘッダー、プランの配置場所、依存関係、eval の検査。Write と Edit ではコンフォーミティゲート。質問では `(Recommended)` マーカーの検査 | CM-7、CM-22 |
-| **PostToolUse** | すべてのツール呼び出しの後（マッチャー `*`） | 10 秒 | プロアクティブなコンテキスト圧縮の助言 | コンテキスト管理（プロアクティブなコンテキスト圧縮） |
-| **Stop** | 各ターンの終了時 | 60 秒 | セッション終了時のリマインダー。`APOTHEM_SESSION_END_ENABLED` が設定されていない限りオフ | CM-14/CM-22/CM-24/CM-26 |
-
-このテンプレートは 4 つのイベントを登録します。`PreCompact` と `PostCompact` は登録しません。Codex と Qwen Code のテンプレートはこれらを登録し、[フックリファレンス](/docs/reference/hooks) では、これらをハーネスごとに一覧しています。
-
-`dispatch.py` はイベントホワイトリストに `UserPromptSubmit` と `Notification` も
-追加で受け付けます。いずれも同梱テンプレートでは配線されていません。同じ
-ロケーター + ディスパッチパターンの matcher ブロックを追加すると有効化できます。
-
-### トップレベルフィールド
-
-| フィールド | 目的 | 必須 |
-| ----- | ------- | -------- |
-| `permissions` | 事前承認されたツール名（デフォルトは読み取り専用ツール）を列挙する `allow` 配列を持つオブジェクト | はい |
-| `hooks` | イベント名 → `{matcher, hooks[]}` ブロック配列のマップ。下記の **フックイベント** を参照 | はい |
-| `model` | ホストで解決可能なモデルセレクタ。オペレータが設定する場合、エイリアスでも完全な識別子でも許容されます。 | 任意 |
-| `defaultShell` | ツール `Bash` 呼び出しのデフォルトシェル。Apothem は共有テンプレートでこれを設定しません。 | 任意 |
-| `autoUpdatesChannel` | Claude Code の更新チャンネル。Apothem は共有テンプレートでこれを設定しません。 | 任意 |
-| `effortLevel` | デフォルトの推論エフォート（`low`、`medium`、`high`、`max`） | 任意 |
-
-## 検証
-
-3 つのバリデータが、厳格さを増しながらフック面をカバーします。
+### 1 つのフックをテストする
 
 ```bash
-# Structural + Python-hygiene (fast, offline)
-python scripts/dev/validate_hooks.py
-
-# Full ecosystem (structure + frontmatter + delegated hook checks)
-python scripts/dev/validate_ecosystem.py
-
-# Adversarial sweep (storms every configured hook command with degraded inputs)
-python scripts/dev/chaos_pass.py
+echo '{}' | python -E -s ~/.claude/.apothem/support/hooks/dispatch.py SessionStart
 ```
 
-フックまたは設定の変更をコミットする前に、3 つすべてが 0 で終了する必要があります。
-
-単一イベントのアドホックなスモークテスト：
-
-```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
-```
-
-期待される出力：`hookSpecificOutput` を含む単一行の JSON エンベロープ。
-
-## よくある問題
+`python` は、フックエントリーの `command` にあるパスに置き換えてください。`hookSpecificOutput` を含む JSON が 1 行出力されます。
 
 ### SessionStart がタイムアウトする
 
-最も一般的なのは、`find-python` ロケーターが Microsoft Store のシムを検出し、
-実際のインタープリタの解決に失敗しているケースです。確認してください。
+上のテストで JSON が出力される場合は、そのエントリーの `timeout` を大きくしてください。テストが失敗する場合は、`command` に指定されたインタープリターがないか、壊れています。Python 3.10 以降をインストールし（Windows では Microsoft Store のスタブではないもの）、`apothem update --harness claude-code` を実行してください。
+
+### すべての Write や Edit がブロックされる
+
+フックは、実行環境の `APOTHEM_CONFORMITY_STRICT` が `1`、`true`、`yes`、`on` でない限り、助言するだけです。設定されている場合、コンフォーミティゲートは指摘事項のある書き込みをブロックします。示された指摘事項を修正するか、変数の設定を解除してください。
+
+### 設定が反映されない
+
+Claude Code で `/status` を実行すると、読み込まれた設定ファイルがわかります。`apothem verify --harness claude-code` でインストールを確認できます。
+
+### フックが何もしない
+
+失敗したフックは、メッセージを出さずにツール呼び出しを続行させます。上のテストを実行してください。失敗時にブロックする方法は、[Claude Code のページ](/docs/harnesses/claude-code)にあります。ソースのチェックアウトでは、`chaos_pass.py` がすべてのフックに不正な入力を与えて実行します。
+
+## フックの変更を確認する
+
+ソースのチェックアウトで、コミット前に次の 3 つがすべて終了コード 0 にならなければなりません。
 
 ```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
+python scripts/dev/validate_hooks.py       # settings shape, scripts, message files
+python scripts/dev/validate_ecosystem.py   # tree, frontmatter and the hook checks
+python scripts/dev/chaos_pass.py           # every hook, with bad input
 ```
 
-コマンドが有効な JSON エンベロープを出力するのに Claude Code パネルにタイムアウトが表示される場合は、
-`settings.json` でそのイベントの `timeout` を引き上げてください。コマンドがシェルレベルで失敗する場合は、
-本物の CPython 3.10+ をインストールし、それが PATH 上にあるかロケーターで検出可能であることを確認してください。
-
-### すべての Write/Edit がブロックされる
-
-フックは助言するだけです。書き込みがブロックされるのは、フックを実行する環境で `APOTHEM_CONFORMITY_STRICT`
-が `1`、`true`、`yes`、`on` のいずれかに設定されている場合だけです。その場合、
-コンフォーミティゲートは検出事項のある書き込みをブロックします。ゲートが示す検出事項を修正するか、
-報告のみに戻すには変数を解除してください。
-
-### settings.json が読み込まれない
-
-Claude Code は `~/.claude/settings.json` を読み込みます。Apothem が期待される
-ハーネスルートにインストールされていることを確認し、ファイル変更後にセッションを再起動してください。
-
-### フックが静かに何もしない
-
-フックの契約は「常に 0 で終了し、常に有効な JSON を出力する」です。インタープリタを
-特定できない場合、ロケーターは空を返し、コマンドは no-op になります。`chaos_pass.py` を実行して、
-構成済みの各フックが有効なエンベロープを返すことを確認してください — ライブセッションでは隠れてしまう
-劣化した解決パスを捕捉します。
-
-## レイヤー化された優先順位
-
-Claude Code は、優先順位の昇順で 3 つのレイヤーを合成することで、有効な設定オブジェクトを
-解決します。
-
-| 段階 | 場所 | コミットされるか | 根拠 |
-|------|----------|------------|-----------|
-| 1. **システム** | Claude Code 自体にコンパイルされたハーネスの既定値 | 該当なし（ベンダー管理） | 基準となる床。すべてのオペレーターが同じベースラインを継承します。 |
-| 2. **プロジェクト** | `<harness-root>/settings.json` | ✅ コミットされる | プロジェクトで共有する規約：フック、権限、MCP サーバー、ステータスラインの配線。Apothem のソーステンプレートは、Claude Code アダプターのテンプレートディレクトリ内にあります。 |
-| 3. **ユーザーローカル** | `<harness-root>/settings.local.json`（gitignored）。`examples/harnesses/claude-code/` の下に `settings.local.example.json` としてテンプレート化 | ❌ Gitignored | オペレーター固有の上書き：API トークン、マシンローカルのパス、オプトイン機能。 |
-
-上位段階の値は **リーフキーレベルで** 下位段階の値を上書きします — プロジェクト
-レイヤーとユーザーローカルレイヤーの両方が `permissions.allow` エントリを宣言する場合は和集合が
-取られます。両方が `theme` のようなスカラーを宣言する場合は、ユーザーローカルの値が勝ちます。正確な
-キーごとのマージセマンティクスは Claude Code ハーネスが所有します。
-
-### ユーザーローカルオーバーライドの作成
-
-1. `examples/harnesses/claude-code/settings.local.example.json` を `<harness-root>/settings.local.json` にコピーします。
-   ファイル名 `settings.local.json` は `.gitignore` のパターンに一致するため、このファイルがバージョン管理に入ることは決してありません。
-2. ローカルのコピーを編集します。上書きするキーだけを残してください。ハーネスはレイヤーを合成するため、存在しないキーはプロジェクトのレイヤーから継承されます。
-3. 保存する前に、ファイルが有効な JSON として解析できることを確認してください。ハーネスは、セッション開始時に不正な形式の JSON を拒否します。
+`validate_hooks.py` は `PreCompact` と `PostCompact` がないと警告しますが、これは想定どおりです。ハードコードされたユーザーのパスがある場合と、`src/apothem/hooks/` の下に `bootstrap.sh`、`find-python.{ps1,sh}`、`find-pwsh.{ps1,sh}` 以外のシェルファイルがある場合は失敗します。

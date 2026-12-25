@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Pass + fail regression fixture for the registry-capability-consistency matcher.
 
 The matcher asserts that every registry capability cell whose status is not in
@@ -58,9 +56,9 @@ def test_pass_corrected_matrix_is_clean() -> None:
         f"{f.harness}:{f.capability}={f.status}" for f in result.findings
     ]
     assert result.findings == []
-    # The full 17-harness cohort is swept and a non-trivial number of
+    # The full 20-harness cohort is swept and a non-trivial number of
     # non-exempt cells is exercised (guards a silently-empty sweep).
-    assert result.harnesses_checked == 17
+    assert result.harnesses_checked == 20
     assert result.cells_checked > 0
 
 

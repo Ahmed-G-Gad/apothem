@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Hooks that stay quiet when nothing is wrong and cheap when they run.
 
 Pins the behaviour that keeps per-tool-call hooks from costing context or time:
@@ -25,6 +23,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -49,7 +48,7 @@ from apothem.lib.plugin_tree import build_plugin_hooks_json  # noqa: E402
 _BASH = find_test_bash()
 # Built in two parts so licence scanners do not read the literal as this file's
 # own licence expression.
-_HEADER = "# SPDX" + "-License-Identifier: MIT\n"
+_HEADER = "# fixture\n"
 
 
 def _project(tmp_path: Path) -> Path:
@@ -71,7 +70,8 @@ def _run(
         "PreToolUse", [str(_MESSAGES / f"{m}.md") for m in messages], False, _HOOKS_DIR
     )
     envelope = json.loads(capsys.readouterr().out)
-    return str(envelope["hookSpecificOutput"]["additionalContext"])
+    # No guard fired: the dispatcher answers the bare empty object.
+    return str(envelope.get("hookSpecificOutput", {}).get("additionalContext", ""))
 
 
 class TestProjectRoot:
@@ -641,7 +641,11 @@ class TestAdvisoryRendering:
             p.name
             for p in guards
             if p.stem
-            not in {"pretooluse-conformity", "pretooluse-askuserquestion-recommended"}
+            not in {
+                "pretooluse-conformity",
+                "pretooluse-askuserquestion-recommended",
+                "pretooluse-usage-pause",
+            }
             and message_text.advisory_section(p.read_text(encoding="utf-8")) is None
         ]
         assert missing == []
@@ -1002,7 +1006,7 @@ def test_bootstrap_caches_the_interpreter_and_takes_several_messages(
         )
         assert result.returncode == 0, result.stderr
         envelope = json.loads(result.stdout.strip().splitlines()[-1])
-        assert envelope["hookSpecificOutput"]["additionalContext"] == ""
+        assert envelope == {}
     cached = (
         (tmp_path / "state" / "interpreter-path").read_text(encoding="utf-8").strip()
     )
@@ -1089,6 +1093,82 @@ def test_bootstrap_answers_stop_without_python_when_session_end_is_off(
 
 
 @pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
+def test_bootstrap_answers_usage_pause_without_python_when_no_usage_is_saved(
+    tmp_path: Path,
+) -> None:
+    marker = tmp_path / "started"
+    fake = _fake_python(tmp_path / "bin", marker)
+    cache = _cache(tmp_path, fake.as_posix())
+    os.utime(cache, (fake.stat().st_mtime + 60, fake.stat().st_mtime + 60))
+
+    absent = _run_bootstrap(
+        _bootstrap_env(tmp_path), tmp_path, "PreToolUse", "pretooluse-usage-pause"
+    )
+    assert absent.returncode == 0, absent.stderr
+    assert absent.stdout.strip() == "{}"
+    assert not marker.exists(), "the usage pause started Python with no usage file"
+
+    usage = tmp_path / "state" / "usage" / "rate-limits.json"
+    usage.parent.mkdir(parents=True)
+    usage.write_text("{}", encoding="utf-8")
+    present = _run_bootstrap(
+        _bootstrap_env(tmp_path), tmp_path, "PreToolUse", "pretooluse-usage-pause"
+    )
+    assert present.returncode == 0, present.stderr
+    assert marker.exists(), "with a usage file the handler must run"
+
+
+@pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
+def test_bootstrap_usage_check_skips_the_plugin_data_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The plugin case: ``CLAUDE_PLUGIN_DATA`` set, no state override.
+
+    The status line runs without ``CLAUDE_PLUGIN_DATA`` and writes the usage
+    file under the shared root; the plugin hook runs with it. The bash
+    shortcut must look where Python's ``shared_usage_file_text`` looks, or it
+    answers ``{}`` beside a usage file and the pause never fires.
+    """
+    plugin_data = tmp_path / "plugin-data"
+    xdg = tmp_path / "xdg"
+    env = _bootstrap_env(tmp_path, CLAUDE_PLUGIN_DATA=str(plugin_data))
+    env.pop("APOTHEM_HOOK_STATE_DIR")
+    env["XDG_STATE_HOME"] = str(xdg)
+
+    # The interpreter cache is plugin-scoped state: under the plugin data folder.
+    marker = tmp_path / "started"
+    fake = _fake_python(tmp_path / "bin", marker)
+    cache = plugin_data / "state" / "interpreter-path"
+    cache.parent.mkdir(parents=True)
+    cache.write_text(fake.as_posix() + "\n", encoding="utf-8", newline="\n")
+    os.utime(cache, (fake.stat().st_mtime + 60, fake.stat().st_mtime + 60))
+
+    # Python names the shared file under XDG_STATE_HOME, not the plugin folder.
+    monkeypatch.delenv("APOTHEM_HOOK_STATE_DIR", raising=False)
+    monkeypatch.setenv("CLAUDE_PLUGIN_DATA", str(plugin_data))
+    monkeypatch.setenv("XDG_STATE_HOME", str(xdg))
+    shared_usage = Path(state_dir.shared_usage_file_text())
+    assert shared_usage == xdg / "apothem" / "usage" / "rate-limits.json"
+
+    # A usage file in the plugin data folder is not the one the status line
+    # writes: the shortcut still answers without Python.
+    stale = plugin_data / "state" / "usage" / "rate-limits.json"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("{}", encoding="utf-8")
+    absent = _run_bootstrap(env, tmp_path, "PreToolUse", "pretooluse-usage-pause")
+    assert absent.returncode == 0, absent.stderr
+    assert absent.stdout.strip() == "{}"
+    assert not marker.exists(), "the shortcut read the plugin data folder"
+
+    # The file the status line writes makes the handler run.
+    shared_usage.parent.mkdir(parents=True)
+    shared_usage.write_text("{}", encoding="utf-8")
+    present = _run_bootstrap(env, tmp_path, "PreToolUse", "pretooluse-usage-pause")
+    assert present.returncode == 0, present.stderr
+    assert marker.exists(), "the shortcut missed the shared usage file"
+
+
+@pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
 def test_bootstrap_reprobes_a_cached_program_that_is_not_python(
     tmp_path: Path,
 ) -> None:
@@ -1106,7 +1186,8 @@ def test_bootstrap_reprobes_a_cached_program_that_is_not_python(
     assert result.returncode == 0, result.stderr
     assert not marker.exists(), "the bootstrap ran a cached program that is not Python"
     envelope = json.loads(result.stdout.strip().splitlines()[-1])
-    assert envelope["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
+    # No guard fires on an empty Write; the real dispatcher answers {}.
+    assert envelope == {}
     assert "notepad" not in cache.read_text(encoding="utf-8")
 
 
@@ -1127,7 +1208,8 @@ def test_bootstrap_reprobes_when_the_interpreter_changed_after_the_cache(
     assert result.returncode == 0, result.stderr
     assert not marker.exists(), "the bootstrap trusted a cache older than its target"
     envelope = json.loads(result.stdout.strip().splitlines()[-1])
-    assert envelope["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
+    # No guard fires on an empty Write; the real dispatcher answers {}.
+    assert envelope == {}
 
 
 @pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
@@ -1162,4 +1244,88 @@ def test_bootstrap_reprobes_when_the_interpreter_folder_changed_after_the_cache(
     assert result.returncode == 0, result.stderr
     assert not marker.exists(), "the bootstrap trusted a cache older than its folder"
     envelope = json.loads(result.stdout.strip().splitlines()[-1])
-    assert envelope["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
+    # No guard fires on an empty Write; the real dispatcher answers {}.
+    assert envelope == {}
+
+
+class TestCacheAwareTiming:
+    """The tracker notices an expired prompt cache past the save-state point.
+
+    An expired cache means the next request re-reads the whole context at full
+    price, so the advisory goes straight to "compact now" and says why.
+    """
+
+    @pytest.fixture(autouse=True)
+    def _isolate(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+        monkeypatch.setenv(state_dir.OVERRIDE_ENV, str(tmp_path / "state"))
+        for name in (
+            pct.CONTEXT_WINDOW_ENV,
+            "CLAUDE_CODE_AUTO_COMPACT_WINDOW",
+            pct.ENABLED_ENV,
+            "CLAUDE_CODE_PROMPT_CACHE_TTL",
+            "ENABLE_PROMPT_CACHING_1H",
+        ):
+            monkeypatch.delenv(name, raising=False)
+
+    @staticmethod
+    def _transcript(path: Path, tokens: int, stamp: str) -> None:
+        usage = {"input_tokens": 2, "cache_read_input_tokens": tokens - 2}
+        line = {"type": "assistant", "timestamp": stamp, "message": {"usage": usage}}
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(line, separators=(",", ":")) + "\n")
+
+    def test_ttl_follows_the_harness_settings(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        assert pct.prompt_cache_ttl() == 300
+        monkeypatch.setenv("ENABLE_PROMPT_CACHING_1H", "1")
+        assert pct.prompt_cache_ttl() == 3600
+        monkeypatch.setenv("CLAUDE_CODE_PROMPT_CACHE_TTL", "5m")
+        assert pct.prompt_cache_ttl() == 300
+        monkeypatch.setenv("CLAUDE_CODE_PROMPT_CACHE_TTL", "1h")
+        assert pct.prompt_cache_ttl() == 3600
+
+    def test_a_saved_usage_record_means_the_hour(self) -> None:
+        usage = Path(state_dir.shared_usage_file_text())
+        usage.parent.mkdir(parents=True, exist_ok=True)
+        usage.write_text("{}", encoding="utf-8")
+        assert pct.prompt_cache_ttl() == 3600
+
+    def test_idle_time_comes_from_the_transcript_then_the_duration(self) -> None:
+        assert pct.idle_seconds({}, 1000.0, now=1400.0) == 400.0
+        assert pct.idle_seconds({"duration_ms": 90_000}, None, now=1.0) == 90.0
+        assert pct.idle_seconds({"duration_ms": True}, None, now=1.0) is None
+        # A clock skew (answer "after" now) falls back to the duration.
+        assert pct.idle_seconds({"duration_ms": 2000}, 5.0, now=1.0) == 2.0
+
+    def test_cold_cache_past_the_save_point_escalates(self) -> None:
+        assert pct.advisory_level(130_000, None, 0, cache_cold=True) == 2
+        assert pct.advisory_level(130_000, None, 1, cache_cold=True) == 2
+        # Below the save-state point a cold cache changes nothing.
+        assert pct.advisory_level(100_000, None, 0, cache_cold=True) is None
+
+    def test_evaluate_reports_the_cold_cache(self, tmp_path: Path) -> None:
+        transcript = tmp_path / "t.jsonl"
+        self._transcript(transcript, 130_000, "2020-01-01T00:00:00Z")
+        payload = {"session_id": "cold", "transcript_path": str(transcript)}
+
+        envelope = pct.evaluate(payload)
+
+        assert "prompt cache expired" in str(envelope["systemMessage"])
+        context = str(envelope["hookSpecificOutput"])
+        assert "prompt cache has expired" in context
+        assert "compact" not in context.replace("proactive-compaction", "").lower()
+        # Level 2 spends the cycle's budget: no repeat.
+        assert pct.evaluate(payload) == {}
+
+    def test_warm_cache_keeps_the_gentle_first_step(self, tmp_path: Path) -> None:
+        transcript = tmp_path / "t.jsonl"
+        now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        self._transcript(transcript, 130_000, now)
+
+        envelope = pct.evaluate(
+            {"session_id": "warm", "transcript_path": str(transcript)}
+        )
+
+        assert "prompt cache" not in str(envelope)
+        assert "growing" in str(envelope["systemMessage"])

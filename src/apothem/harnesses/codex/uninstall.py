@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Uninstall logic for the codex harness adapter."""
 
 from __future__ import annotations
@@ -25,6 +23,9 @@ def uninstall(output_path: Path) -> install_driver.MaterializationRun:
     Refused, before anything is removed, when ``CODEX_HOME`` is spelled
     inside the home and a link leads it out (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
+
+    Returns:
+        The run of the shared uninstall.
     """
     install_driver_homelink.refuse_link_leaving_home(
         _HARNESS_NAME, output_path.parent, operation="codex_home", uninstall=True

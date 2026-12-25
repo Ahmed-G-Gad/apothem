@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Destructive-confirmation gate for ``uninstall`` / ``rollback``.
 
 JSON mode must never mix prompt text into the single JSON document, and a

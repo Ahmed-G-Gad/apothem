@@ -1,60 +1,62 @@
 ---
-title: "계획 워크스루"
-description: "실제 작업에 대한 /plan 파이프라인의 엔드투엔드 워크스루."
+title: "계획 따라 하기"
+description: "실제 작업에 /plan 파이프라인을 처음부터 끝까지 적용해 봅니다."
 machineTranslated: true
-sourceHash: "474f591d305c3c7e"
+sourceHash: "7abb84ab64ba2272"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-이 예시는 간단한 작업, 즉 Apothem에 새로운 CLI 하위 명령을 추가하는 작업에 대해 전체 `/plan` 파이프라인을 단계별로 안내합니다.
+작은 작업 하나, 여러분의 도구에 새 내보내기 명령을 추가하는 일을 `/plan` 명령으로
+진행합니다. 각 명령은 하니스에서 프로젝트 폴더에 대고 입력하세요. 각 단계가 하는
+일과 옵션은 [계획 작성하기](/docs/usage/authoring-plans)를 참고하세요.
 
-## 1단계: 산문 요구사항 작성
+## 1. 원하는 것 적기
 
-`prose.md`를 생성합니다:
+다음 내용을 `notes.md`로 저장하세요.
 
 ```markdown
-Add a `apothem status` subcommand that prints the current apothem
-version, installed harnesses, and the result of `apothem verify`.
-The output should be machine-parseable (JSON with --json flag) and
-human-readable by default.
+Add an `export` command that writes the current report to a file.
+It should print a readable summary by default, and JSON with --json.
 ```
 
-## 2단계: 사양으로 정련
+## 2. 명세로 바꾸기
 
-```bash
-/plan-spec prose.md --suite-name apothem-status-command
+```text
+/plan-spec notes.md --suite-name export-command
 ```
 
-이 명령은 6단계 Forge를 실행하며, 명확화 질문을 던지고 `.apothem/plans/apothem-status-command/_spec/spec.md`를 생성합니다.
+질문을 하고, 두세 가지 접근 방식을 비교한 뒤 초안을 보여 줍니다. 초안을 수락하면
+명세는 오늘의 UTC 날짜를 붙인
+`.apothem/plans/<YYYY-MM-DD>-export-command/_spec/spec.md`에 저장됩니다.
 
-## 3단계: 계획 생성
+## 3. 계획 생성과 검토
 
-```bash
+```text
 /plan-generate
-```
-
-`.apothem/plans/apothem-status-command/phases/` 아래에 PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md, 그리고 단계별 PHASE.md 파일을 생성합니다.
-
-## 4단계: 계획 검토
-
-```bash
 /plan-review
+/plan-verify --mode readiness
 ```
 
-산문 충실도, 일관성, 품질 점수를 포함한 포렌식 감사. 진행하기 전에 모든 FAIL 발견을 수정하세요.
+`/plan-generate`는 같은 계획 폴더에 `MASTER-PLAN.md`, `PROGRESS.md`, 그리고
+페이즈마다 작업 폴더 하나를 작성합니다. 검토가 보고한 FAIL은 모두 고치세요.
+`/plan-verify`는 `READY`라고 답해야 합니다. `/plan-execute`는 `DIVERGES`나
+`BLOCKED` 위에서는 빌드를 거부하며, 현재 답이 없으면 먼저 묻습니다. 작업이
+아키텍처를 바꾼다면 `/plan-verify` 전에 `/plan-design`을 실행하세요.
 
-## 5단계: 페이즈 실행
+## 4. 만들기
 
-```bash
-/plan-execute    # executes the first phase, then pauses
-/plan-execute    # executes the next phase, then pauses
-...
+```text
+/plan-execute
 ```
 
-## 6단계: 진행 상황 확인
+페이즈 하나를 만들고 명세와 대조한 뒤 멈춥니다. 다음 페이즈는 다시 실행하세요.
+`/plan-status`는 현재 위치와 다음 할 일을 보여 줍니다.
 
-```bash
-/plan-status
+## 5. 마무리
+
+```text
+/plan-verify --mode conformance
+/plan-doc
 ```
 
-현재 페이즈, 검증된 출력, 다음 동작을 보고합니다.
+첫 번째 명령은 만든 모든 것이 명세와 일치하는지 확인하고, 일치하면 `CONFORMS`라고
+답합니다. 두 번째 명령은 프로젝트 문서를 갱신합니다.

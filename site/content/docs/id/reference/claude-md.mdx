@@ -1,40 +1,24 @@
 ---
 title: "CLAUDE.md"
-description: "Konfigurasi proyek yang selalu dimuat dan memberikan konteks dasar untuk setiap interaksi: bagian prosa yang mencakup kanon permukaan AI, loop operasi, tujuan, dan disiplin, dengan mandat lintas-bagian yang dioperasionalkan dalam kohor aturan."
+description: "Isi CLAUDE.md repositori, tempat setiap ketentuan wajib bernomor didefinisikan, dan arti prefiks CM, TM, CP, dan M."
 machineTranslated: true
-sourceHash: "46b0a717cf6b3ba5"
+sourceHash: "c83e3a170ff6f247"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`CLAUDE.md` adalah konfigurasi proyek yang selalu dimuat. Harness host memuatnya pada setiap interaksi, sehingga isinya adalah *konteks dasar* yang diperluas oleh setiap artefak lain. Ia tetap koheren dengan `AGENTS.md` (permukaan instruksi-agen kanonis) dan `.github/copilot-instructions.md`, yang mencerminkan disiplin yang sama.
+Claude Code memuat `CLAUDE.md` di root pada setiap sesi di repositori ini. Berkas itu
+menyatakan apa proyek ini dan cara bekerja di dalamnya. Berkas itu mencerminkan `AGENTS.md`, yang
+menang bila terjadi konflik (lihat [Berkas instruksi](/docs/reference/ai-conventions)).
+Berkas itu tidak mengulang ketentuan wajib bernomor; aturan dan perintah di bawah yang mendefinisikannya.
 
-## Isi yang dibawa
+| Pengenal | Artinya | Didefinisikan di |
+|---|---|---|
+| `CM-1` sampai `CM-10` | Ketentuan wajib konfigurasi | `src/apothem/rules/operational-mandates.md` |
+| `CM-11` ke atas | Ketentuan wajib konfigurasi | Aturan atau perintah yang menyebutnya, seperti `rules/context-management.md` untuk `CM-24` |
+| `M1` sampai `M15` | Standar mutu gerbang pra-emisi | `src/apothem/rules/pre-emission-gate.md` dan `pre-emission-gate-bars.md` |
+| `TM-N` | Ketentuan wajib templat dari suite rencana | `src/apothem/skills/plan-suite/master-template.md` §4 |
+| `CP-N` | Prinsip inti suite rencana | Templat yang sama, §6 |
 
-`CLAUDE.md` proyek ditulis dalam bagian prosa — kanon permukaan AI, siklus operasi plan → harden → ship, tujuan proyek dan tata letak sumber, disiplin rencana / rilis / header berkas, penanganan ambiguitas, serta konvensi pengodean dan adapter harness. Ia menyatakan *apa itu proyek* dan *cara bekerja di dalamnya*; ia tidak mengulang mandat tata kelola, yang berada di kohor aturan dan ditampilkan ke runtime sebagai berkas aturan.
-
-| Permukaan tata kelola | Lokasinya |
-|---|---|
-| Mandat lintas-cakupan (CM-N) | `src/apothem/rules/operational-mandates.md` dan berkas aturan per-mandat |
-| Lima belas mandat produksi (M-N) | berkas aturan per-mandat (`definitiveness.md`, `pre-emission-gate.md`, `production-ready-prs.md`, …) |
-| Identitas kognitif & postur arsitektur | `src/apothem/rules/cognitive-identity.md` |
-| Tata kelola berskala tingkat keseriusan | bagian *Seriousness Scaling* milik setiap aturan |
-| Pipeline `/plan` | perintah `/plan-*` dan `src/apothem/skills/plan-suite/` |
-| Direktori artefak | tata letak sumber — `rules/`, `commands/`, `skills/`, `agents/`, `hooks/` |
-
-## Konvensi pengidentifikasi mandat
-
-Tiga awalan membawa makna yang berbeda:
-
-- **CM-N** — mandat konfigurasi, didefinisikan di kohor aturan
-  (`src/apothem/rules/operational-mandates.md` dan berkas aturan per-mandat).
-- **TM-N** — mandat templat, didefinisikan di
-  `src/apothem/skills/plan-suite/master-template.md` §4.
-- **CP-N** — prinsip inti, didefinisikan di templat yang sama pada §6.
-
-Templat suite rencana adalah registri TM/CP yang kanonis; tahap-tahap pipeline `/plan` me-resolve referensi silang melalui berkas tersebut.
-
-## Lihat juga
-
-- [Aturan](/docs/reference/rules) — berkas aturan yang mengoperasionalkan mandat lintas-cakupan.
-- [Perintah](/docs/reference/commands) — tahap-tahap pipeline `/plan`.
-- [Hook](/docs/reference/hooks) — lapisan hook yang menegakkan mandat produk yang koheren, konvensi, dan manajemen konteks.
+Cara sebuah ketentuan wajib berubah mengikuti [tingkat keseriusan](/docs/concepts/seriousness-tiers)
+ada di bagian *Seriousness Scaling* pada aturan yang memilikinya. Untuk
+frontmatter wajib berkas ini, lihat
+[Skema artefak](/docs/reference/artifact-schema#claudemd).

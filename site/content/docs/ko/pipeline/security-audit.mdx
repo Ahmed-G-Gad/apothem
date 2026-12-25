@@ -1,65 +1,45 @@
 ---
 title: "/security-audit"
-description: "/security-audit — OWASP ASVS 4.0 이상 및 OWASP Top 10에 대한 포괄적인 보안 태세 감사."
+description: "저장소를 OWASP ASVS 5.0, OWASP Top 10, CWE Top 25에 비추어 감사합니다."
 machineTranslated: true
-sourceHash: "b290645873a5fae6"
+sourceHash: "7c0de1c3efe3f97c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **역할:** 보안 감사자
-- **파이프라인 위치:** 포트리스
+유출된 비밀 값, 주입, 안전하지 않은 코드, 취약한 종속성을 찾습니다. 아직 커밋하지 않은
+변경 사항에는 사용하는 도구의 보안 검토 기능을 쓰세요. 설계에 대한 위협은
+[`/threat-model-audit`](/docs/pipeline/threat-model-audit)를 사용하세요.
 
-OWASP ASVS 4.0 이상 및 OWASP Top 10에 대한 포괄적인 보안 태세 감사.
+## 사용법
 
-이 명령의 하한선은 최종 ASVS 4.0 패치 릴리스입니다. 이 명령은 더 새로운 ASVS 릴리스를 스스로 조회하지 않습니다. 발견 사항은 ASVS 장을 번호와 짧은 제목으로 인용합니다. 예: V5 (Validation, Sanitization, Encoding), V12 (File and Resources), V14 (Configuration).
-
-## 표준 호출
-
-```bash
-/security-audit
+```text
+/security-audit path/to/repo/ [--focus CATEGORY] [--dry-run]
 ```
 
-인수와 함께:
+| 인수 | 하는 일 |
+| --- | --- |
+| `path/to/repo/` | 필수. git 작업 트리. |
+| `--focus CATEGORY` | 아래 표의 범주 하나를 검사합니다. |
+| `--dry-run` | 검사할 대상을 보고하고 아무것도 쓰지 않습니다. |
 
-```bash
-/security-audit [path/to/repo/] [--focus CATEGORY] [--dry-run]
-```
+| 범주 | 대상 |
+| --- | --- |
+| `secrets` | 파일과 전체 git 기록에 유출된 키와 비밀번호 |
+| `injection` | 주입, 입력 검증, 템플릿, 정규식, 동적 로딩 |
+| `deserialization` | 안전하지 않은 데이터 불러오기 |
+| `path-traversal` | 자기 폴더를 벗어나는 경로 |
+| `dependencies` | 취약한 패키지 |
+| `codeql` | 프로젝트가 실행하는 정적 분석기의 보고서 |
+| `permissions` | 지나치게 넓은 권한 |
 
-## 입력
+## 예상되는 동작
 
-고정된 git 커밋 상태의 호스트 저장소
+- 발견 사항은 표준의 요구 사항과 감사한 커밋을 인용합니다. ASVS 5.0, Top 10:2025, 2026
+  CWE Top 25를 사용하거나 더 새로운 판을 사용하며, 그 판의 이름을 밝힙니다.
+- 보고서에서 비밀 값은 가립니다. 아직 유효한지 시험하기 전에 먼저 묻습니다.
+- 정적 분석기가 없는 프로젝트에는 MEDIUM 발견 사항이 생깁니다.
+- 코드를 테스트해도 되는지 불분명하면 거부합니다.
 
-## 출력
+## 작성하는 파일
 
-보안 발견 사항: `_inputs/security-audit-findings.md`
-
-## 하류
-
-감사 검토 시퀀스의 security-audit 단계
-
-## 워크플로 페이즈
-
-이 명령은 여섯 개의 감사 단계를 실행합니다. 입력 수집, 시크릿 및 권한, 입력 검증 및 인젝션, 역직렬화 및 경로 순회, 의존성 CVE 및 CodeQL, 그리고 검증 게이트를 거친 발견 사항 출력입니다.
-
-## 실패 모드
-
-| 증상 | 원인 | 복구 |
-|---------|-------|----------|
-| 전제 조건 미완료 | 의존 페이즈가 끝나지 않음 | 먼저 상류 페이즈를 완료한다 |
-| 품질 게이트 FAIL | 출력이 기준을 충족하지 않음 | 출력을 수정하고 다시 실행한다 |
-| 대상 거부 | 경로가 git 작업 트리가 아님 | 저장소 루트를 경로로 전달한다 |
-
-## 예시
-
-```bash
-# Dry-run to preview what would happen
-/security-audit --dry-run
-
-# Execute against a host repository
-/security-audit path/to/repo/
-```
-
-## 상호 참조
-
-- [파이프라인 개요](/docs/pipeline)
-- [마스터 플랜 스위트 템플릿](/docs/reference/commands)
+`_inputs/security-audit-findings.md`, 또는 지정한 경로.
+[감사 공통 규칙](/docs/pipeline#rules-the-audits-share)을 참고하세요.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify a canonical .editorconfig is present at the project root.
 
 Why this enforcement exists. The supply-chain SOTA-rigor
@@ -115,8 +113,9 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, path, passed,
-        findings}``; each finding is flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, path, passed, findings}``; each
+            finding is flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -161,6 +160,9 @@ def check(root: Path) -> GrepResult:
     exists with the ``root = true`` declaration, the six canonical
     ``[*]`` keys at their ratified values, and the two per-language
     overrides at their ratified values.
+
+    Returns:
+        The report, with one finding per missing or differing setting.
     """
     findings: list[Finding] = []
     target = root / EDITORCONFIG_FILENAME
@@ -292,12 +294,14 @@ def check(root: Path) -> GrepResult:
 
 
 def main(root: Path) -> int:
-    """Run the check over *root*, print the report, return the exit code.
+    """Run the check over *root* and print the report.
 
     Pre-conditions: ``root`` is the repository root to inspect.
     Post-conditions: the JSON report, stamped with ``inspected`` (1 when the
-    ``.editorconfig`` file was read), is written to stdout; the return is
-    :data:`EXIT_PASS` when the sweep passed and :data:`EXIT_FAIL` otherwise.
+    ``.editorconfig`` file was read), is written to stdout.
+
+    Returns:
+        :data:`EXIT_PASS` when the sweep passed, otherwise :data:`EXIT_FAIL`.
     """
     result = check(root)
     return finish_root_report(

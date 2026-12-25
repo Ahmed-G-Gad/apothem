@@ -1,69 +1,38 @@
 ---
 title: "/plan-review"
-description: "/plan-review——既存のプランスイートに対するフォレンジック監査——プローズの忠実度、一貫性、品質。"
+description: "プランスイートを 1 行ずつレビューし、承認した修正だけを適用します。"
 machineTranslated: true
-sourceHash: "e072f6f3237a3a1b"
+sourceHash: "2b65bd07010fbefc"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **役割：** 監査者
-- **パイプライン位置：** 中間
+初めて見るものとしてスイートを確認します。仕様書と一致しているか、内部で矛盾していないか、検討に耐えるかを調べます。修正はすべてユーザーが判断します。指摘事項を 1 つずつ尋ねずに直してもらう場合は、[`/plan-audit`](/docs/pipeline/plan-audit) を使ってください。
 
-既存のプランスイートに対するフォレンジック監査——プローズの忠実度、一貫性、品質。
+## 使い方
 
-## 正規の呼び出し
-
-```bash
-/plan-review
+```text
+/plan-review [path/to/plan-suite/] [--focus AREA] [--dry-run] [--override]
 ```
 
-引数付き：
+| 引数 | 動作 |
+| --- | --- |
+| `path/to/plan-suite/` | 対象のスイート。既定は[最も新しいもの](/docs/pipeline#rules-the-plan-commands-share)。 |
+| `--focus AREA` | `prose-fidelity`、`completeness`、`consistency`、`quality`、`risk`、`standards`、`domain`、`architecture`、`all`（既定）。 |
+| `--dry-run` | スコアと指摘事項を報告し、プランは何も変更しません。 |
+| `--override` | 前のステージがなくても実行し、そのことを `PLAN-NOTES.md` に記録します。 |
 
-```bash
-/plan-review [path/to/plan-suite/] [--focus AREA] [--dry-run]
-```
+## 想定される動作
 
-## 入力
+- 各指摘事項は、ファイルとセクションを示し、重大度と修正案を付けます。
+- 正しい修正がはっきりしない指摘事項についてだけ尋ねます。ほかの修正は、理由を付けて一覧にします。
+- 修正する前に停止して承認を待ち、その後もう一度確認します。
+- [`/plan-execute`](/docs/pipeline/plan-execute) には、このコマンドが書き込むスコアが必要です。`--focus` を付けたレビューの後は、対象外にした領域が一覧になります。`PUBLIC_LAUNCH` では、完全なレビューが終わるまで構築を待ちます。
+- `Blocked: run /plan-generate first` は、スイートにまだフェーズがないことを意味します。
 
-生成済みのプランスイート + `/plan-generate` からの `_inputs/handoff-manifest.yml`。
+## 書き込まれるもの
 
-## 出力
+- `PLAN-NOTES.md`: `## Review Scorecards` の下にスコア、および各改訂で触れた内容。
+  Critical の指摘事項が 1 つでもあるか、Important の指摘事項が `review.conditional_max_important`（3）の許す数を超えると、整合性チェックは不合格になります。構築の前に、すべての指摘事項を解決します。
+- `PROGRESS.md`: 要約。
+- `_outputs/`: 長いレポート。
 
-`PLAN-NOTES.md` 内のレビュースコアカード（`## Review Scorecards`）、`PROGRESS.md` 内のレビューサマリー、`PLAN-NOTES.md` 内の所見ごとの改訂影響マップ（大規模な永続レポートは `_outputs/` に）、およびレビュー判定を備えた拡張済みの `_inputs/handoff-manifest.yml`。
-
-## 下流
-
-`/plan-design`（条件付き —— アーキテクチャを伴うスイートのみ）に続いて `/plan-execute`。アーキテクチャを伴わないスイートでは、`/plan-execute` がレビュースコアカードを直接消費し、SHARED+ で実行をゲートします。
-
-## ワークフローのフェーズ
-
-このコマンドはフォレンジックでブラインドな行単位の監査を実行し、その後に対話型 Q&A で精緻化します。
-
-1. **コンテキストの読み込み** — すべてのプランスイートファイル（`phases/**/PHASE.md`、インフラファイル、レポート）と上流のハンドオフマニフェストを読み取ります。スイートが存在しない場合は `Blocked: run /plan-generate first` で拒否します。
-2. **監査** — ブラインドレビューマンデートのもとで各次元（プローズの忠実度、内部一貫性、網羅性、品質、リスク、標準、ドメイン、アーキテクチャ、創造的品質）を走査します。
-3. **所見の振り分け** — 構造化問い合わせチャネルを通じて各所見を処理（accept · revise · reject · defer）し、所見ごとの重大度を集計します。
-4. **事前出力ゲートの実行** — レビューレポートと更新されたスコアカードに対して 15 バーのゲートを実行します。失敗はプロモーションをブロックします。
-5. **レビューの発行** — レビュースコアカードを `PLAN-NOTES.md` に、レビューサマリーを `PROGRESS.md` に、そして拡張済みのハンドオフマニフェストを書き込みます。
-
-## 失敗モード
-
-| 症状 | 原因 | 復旧 |
-|---------|-------|----------|
-| Blocked: run /plan-generate first | 生成済みのスイートがない | `/plan-generate` を実行して、このコマンドが監査するスイートを作成する |
-| 未解決の所見が残る | 監査が未解決の欠陥を表面化した | 終端の判定の前に、各所見を処理（accept · revise · reject · defer）する |
-| スコアカード FAIL | ある次元が CONDITIONAL の閾値を下回る | 失敗した次元に対応して再レビューする |
-
-## 例
-
-```bash
-# 監査範囲をプレビューするためのドライラン
-/plan-review --dry-run
-
-# 指定したプランスイートを 1 つの領域に絞って監査する
-/plan-review path/to/plan-suite/ --focus architecture
-```
-
-## 相互参照
-
-- [パイプラインの概要](/docs/pipeline)
-- [コマンドリファレンス](/docs/reference/commands)
+次のステップ: プランがアーキテクチャを変える場合は [`/plan-design`](/docs/pipeline/plan-design)、それ以外は [`/plan-verify --mode readiness`](/docs/pipeline/plan-verify)。

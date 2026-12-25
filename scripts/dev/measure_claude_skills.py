@@ -1,15 +1,16 @@
-# SPDX-License-Identifier: MIT
-
 """Measure the Claude Code emission of every command against the skill cap.
 
 Claude Code re-attaches only the first 5,000 tokens of an invoked skill after a
 context compaction, so the Claude Code emission splits each command into a slim
 ``SKILL.md`` plus ``references/`` files (``apothem.lib.claude_skill_split``).
 This script reports, per command, the source size, the emitted ``SKILL.md`` in
-the plugin tree and in the engine install, the reference files, the headroom
-to the split budget and whether the engine file fits the cap. The default
-install root is the fixed path ``/home/user/.claude``, so the numbers are the
-same on every machine.
+the published plugin tree and in the plugin copy ``apothem install`` writes
+(the same file plus the ``## Installed Reference Paths`` note naming the
+install's folders; the ``engine_bytes`` field), the reference files, the
+headroom to the split budget and whether the installed file fits the cap. Both
+paths write every command under its ``/apothem:<name>`` form, so no row is left
+out for a Claude Code name. The default install root is the fixed path
+``/home/user/.claude``, so the numbers are the same on every machine.
 
 Usage::
 
@@ -20,9 +21,9 @@ Usage::
 
 ``--check`` exits 1 when a command-derived skill exceeds the cap even under a
 120-character install root, a split exceeds its budget, a ``SKILL.md`` runs
-past 500 lines, a split does not restore to its source, a folded frontmatter
-does not unfold to its source, or a native skill breaks its cap or its pinned
-ceiling.
+past 500 lines, a split does not restore to its source, a plugin header
+loses a field other than the Apothem-only ones, or a native skill breaks its cap
+or its pinned ceiling.
 """
 
 from __future__ import annotations
@@ -82,7 +83,7 @@ class Row:
     shadowed: bool  # a native skill of the same name is what ships
     source_bytes: int
     plugin_bytes: int  # SKILL.md in the plugin tree (no note)
-    engine_bytes: int  # SKILL.md in the engine install (with the note)
+    engine_bytes: int  # SKILL.md in the CLI install's plugin copy (with the note)
     reference_bytes: int
     reference_count: int
     step_files: int
@@ -124,15 +125,12 @@ def _fields(text: str) -> dict[str, object]:
 
 
 def _unfolds(source: str, emitted: str) -> bool:
-    """Return True when undoing the fold and the rename restores the source keys."""
+    """Return True when only the Apothem keys are gone and the rename undoes."""
     fields = _fields(emitted)
-    metadata = fields.pop("metadata", {})
-    if not isinstance(metadata, dict) or not set(metadata) <= set(METADATA_KEYS):
-        return False
     if "user-invocable" in fields:
         fields["userInvocable"] = fields.pop("user-invocable")
-    fields.update(metadata)
-    return fields == _fields(source)
+    expected = {k: v for k, v in _fields(source).items() if k not in METADATA_KEYS}
+    return fields == expected
 
 
 def _budget(cap: int) -> int:
@@ -140,13 +138,16 @@ def _budget(cap: int) -> int:
 
 
 def measure(*, install_root: Path = DEFAULT_ROOT, cap: int | None = None) -> list[Row]:
-    """Return one :class:`Row` per command, sorted by name.
+    """Measure each command's skill file against the size limit.
 
     Args:
         install_root: Root whose ``## Installed Reference Paths`` note is
-            appended for the engine figures.
+            appended for the CLI install figures.
         cap: Re-split at a budget of ``cap`` minus the note reserve and judge
             against ``cap``. ``None`` uses the production budget and cap.
+
+    Returns:
+        One :class:`Row` per command, sorted by name.
     """
     limit = SKILL_MD_CAP_BYTES if cap is None else cap
     note = _installed_reference_note("claude_code", install_root)
@@ -198,7 +199,14 @@ def measure(*, install_root: Path = DEFAULT_ROOT, cap: int | None = None) -> lis
 
 
 def native_skills(*, cap: int | None = None) -> list[NativeRow]:
-    """Return one :class:`NativeRow` per native skill, sorted by name."""
+    """Measure each native skill's ``SKILL.md`` against the size limit.
+
+    Args:
+        cap: The size limit in bytes; None uses the production cap.
+
+    Returns:
+        One :class:`NativeRow` per native skill, sorted by name.
+    """
     limit = SKILL_MD_CAP_BYTES if cap is None else cap
     rows: list[NativeRow] = []
     for skill in sorted((SRC_ROOT / "skills").glob("*/SKILL.md")):
@@ -216,14 +224,26 @@ def native_skills(*, cap: int | None = None) -> list[NativeRow]:
 def problems(
     rows: Sequence[Row], natives: Sequence[NativeRow], *, cap: int | None = None
 ) -> list[str]:
-    """Return the ``--check`` failures, one line each."""
+    """Return the ``--check`` failures, one line each.
+
+    Args:
+        rows: The rows :func:`measure` returned.
+        natives: The rows :func:`native_skills` returned.
+        cap: The size limit in bytes; None uses the production cap and also checks the
+            compaction window.
+
+    Returns:
+        The messages; empty when everything fits.
+    """
     limit = SKILL_MD_CAP_BYTES if cap is None else cap
     found: list[str] = []
     for row in rows:
         if not row.restore_ok:
             found.append(f"{row.name}: split does not restore to the source")
         if not row.unfold_ok:
-            found.append(f"{row.name}: folded frontmatter does not unfold")
+            found.append(
+                f"{row.name}: plugin header lost a field beyond the Apothem keys"
+            )
         if row.shadowed:
             continue
         if not row.fits_cap_long_root:
@@ -245,7 +265,7 @@ def problems(
 
 def _table(rows: Sequence[Row], natives: Sequence[NativeRow], limit: int) -> str:
     out = [
-        f"{'command':22s} {'source':>7s} {'plugin':>7s} {'engine':>7s} "
+        f"{'command':22s} {'source':>7s} {'plugin':>7s} {'cli':>7s} "
         f"{'refs B':>7s} {'refs':>4s} {'steps':>5s} {'room':>6s} {'tok':>5s} "
         f"{'lines':>5s}  notes"
     ]
@@ -274,7 +294,7 @@ def _table(rows: Sequence[Row], natives: Sequence[NativeRow], limit: int) -> str
         f"({BYTES_PER_TOKEN} B/token estimate, {WINDOW_TOKENS}-token window)."
     )
     out.append(
-        f"max engine SKILL.md {max(r.engine_bytes for r in emitted)} B, "
+        f"max CLI install SKILL.md {max(r.engine_bytes for r in emitted)} B, "
         f"max plugin SKILL.md {max(r.plugin_bytes for r in emitted)} B, "
         f"{sum(r.reference_count for r in emitted)} reference files "
         f"({sum(r.step_files for r in emitted)} step files)."
@@ -294,7 +314,14 @@ def _table(rows: Sequence[Row], natives: Sequence[NativeRow], limit: int) -> str
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the report; return 1 under ``--check`` when it finds a problem."""
+    """Print the size report, as a table or as JSON.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        1 when ``--check`` is given and the report has a problem, otherwise 0.
+    """
     parser = argparse.ArgumentParser(
         description="Measure the Claude Code skill emission against its cap."
     )

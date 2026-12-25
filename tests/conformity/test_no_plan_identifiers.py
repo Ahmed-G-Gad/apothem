@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shipped Python names work in plain words, never by a work-item code.
 
 Every Python file under ``src/apothem`` reaches users through the npm package

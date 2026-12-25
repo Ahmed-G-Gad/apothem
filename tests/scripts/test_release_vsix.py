@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The release packages the VS Code extension in a job of its own.
 
 The README's VS Code channel installs ``apothem.vsix`` from the GitHub

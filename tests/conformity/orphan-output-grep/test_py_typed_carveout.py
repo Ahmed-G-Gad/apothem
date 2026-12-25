@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Regression test for the orphan-output-grep py.typed carve-out.
 
 PEP 561 defines ``py.typed`` as a marker file --- conventionally zero-byte ---

@@ -1,107 +1,55 @@
 ---
 title: "Planificación reanudable"
-description: "Cómo Apothem externaliza el estado de trabajo a un conjunto .apothem/plans/ local del proyecto para que el trabajo de larga duración sobreviva a los límites de sesión, cuenta y máquina."
+description: "Cómo Apothem externaliza el estado del trabajo en una suite .apothem/plans/ local del proyecto, para que un trabajo largo sobreviva a cambios de sesión, cuenta y computadora."
 machineTranslated: true
-sourceHash: "2ba199d059369377"
+sourceHash: "5996ae3e638faff8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-La mayor parte del trabajo asistido vive y muere dentro de una
-sola conversación. Cierras el chat, cambias de máquina o inicias sesión con otra
-cuenta, y el hilo de lo que estabas haciendo desaparece: la siguiente sesión
-empieza en frío, sin memoria de las decisiones que ya tomaste.
-
-Apothem invierte eso. Para el trabajo de larga duración y en varios pasos
-externaliza su **estado de trabajo completo** a un conjunto `.apothem/plans/`
-local del proyecto: archivos que residen en tu repositorio, no dentro del
-historial de ningún chat en la nube. El estado es el artefacto duradero; la
-sesión es descartable.
-
-## La idea central
-
-Una suite de plan en `<project-root>/.apothem/plans/{suite}/` aporta dos cosas que
-hacen reemplazable una sesión:
-
-- **Un contrato de reanudación.** `PROGRESS.md` registra la fase y el estado de
-  las tareas actuales, la acción siguiente precisa, las convenciones vigentes,
-  las decisiones ya resueltas y los archivos exactos que la siguiente sesión debe
-  leer.
-- **Un protocolo de arranque en frío.** Una sesión nueva lee esos archivos en un
-  orden fijo y reconstruye el panorama completo antes de hacer cualquier trabajo,
-  sin necesidad de historial de conversación.
-
-Como ese estado está en los archivos de tu proyecto, una sesión nueva en
-**cualquier cuenta o máquina** apuntada al mismo proyecto retoma el trabajo en su
-sitio. Nada queda encerrado en una sola transcripción de chat. Esta es la
-propiedad que hace que el trabajo estructurado, a gran escala y de varios días
-—grandes corpus, migraciones largas, grandes pasadas de revisión— sobreviva a
-límites que de otro modo lo terminarían.
-
-```mermaid
-%% verified: 2026-06-21 %%
-%% provenance: concepts/resumable-planning.mdx — CLAUDE.md "Operating Loop & Synthesis Posture" + the .apothem/plans/ resumption-contract / blind-bootstrap discipline %%
-flowchart TD
-    accTitle: Externalización de estado de la planificación reanudable de Apothem y reanudación en arranque en frío
-    accDescr: El estado de trabajo se externaliza a un conjunto .apothem/plans local del proyecto, que cualquier sesión posterior en cualquier cuenta o máquina lee para retomar el trabajo en su sitio.
-    W["Trabajo de larga duración en una sesión"] --> EX["Externalizar el estado<br/>a un conjunto .apothem/plans/ local del proyecto"]
-    EX --> PR["PROGRESS.md<br/>contrato de reanudación + acción siguiente"]
-    EX --> NT["PLAN-NOTES.md<br/>decisiones resueltas"]
-    EX --> PH["phases/NN-topic/<br/>trabajo e informes por fase"]
-    PR --> CS{La sesión termina<br/>o se traslada}
-    NT --> CS
-    PH --> CS
-    CS -->|sesión nueva · cualquier cuenta · cualquier máquina| BB["Protocolo de arranque en frío<br/>leer el estado en orden fijo"]
-    BB --> RE["Retomar el trabajo en su sitio"]
-```
-
-## Qué es, con precisión
-
-Dicho con exactitud para que la garantía quede clara:
-
-- **Es** estado externalizado a archivos más un protocolo de reanudación en frío.
-  El trabajo se retoma porque el estado vive en los archivos de tu proyecto,
-  independiente de cualquier sesión, cuenta o máquina.
-- **No es** un servicio automático de sincronización entre cuentas. Apothem no
-  empuja por su cuenta tu estado de planes entre cuentas: los archivos viajan tal
-  como ya viajan los archivos de tu proyecto (control de versiones, un checkout
-  compartido, un directorio sincronizado). Lo que Apothem garantiza es que
-  dondequiera que aterricen los archivos del proyecto, una sesión nueva puede
-  reanudar a partir de ellos.
-
-## Por qué esto importa
-
-Cuanto más largo y grande es el trabajo, más se convierte una sola conversación
-en un lastre. Una reforma de varios días o un barrido a través de una base de
-código grande sobrevivirá a cualquier sesión: las ventanas de contexto se
-compactan, las sesiones expiran, las máquinas cambian. Al tratar los propios
-archivos del proyecto como la fuente de verdad para el trabajo en curso, Apothem
-hace que el trabajo sea resistente a los tres límites: sesión, cuenta y máquina.
+Un trabajo largo dura más que una conversación: el contexto se llena, la sesión
+termina o cambias de computadora. Una suite de `/plan` guarda el estado del trabajo
+en los archivos de tu proyecto, así que una sesión nueva puede continuar a partir
+de ellos sin el chat anterior.
 
 ## Dónde vive el estado
 
-| Artefacto | Ubicación | Contiene |
-|----------|----------|-------|
-| Suite de plan | `<project-root>/.apothem/plans/{suite}/` | Una unidad autónoma de trabajo en curso |
-| Contrato de reanudación | `<suite>/PROGRESS.md` | Estado de fase/tarea, acción siguiente, convenciones, manifiesto de archivos críticos |
-| Registro de decisiones | `<suite>/PLAN-NOTES.md` | Decisiones resueltas, nunca vueltas a preguntar |
-| Trabajo por fase | `<suite>/phases/NN-topic/` | Las tareas de la fase y su informe |
+Cada trabajo tiene su propia carpeta, `<project-root>/.apothem/plans/{suite}/`:
 
-El árbol de planes está excluido del control de versiones por el fragmento
-canónico de `.gitignore` de Apothem, de modo que el estado de los planes
-permanece local de forma predeterminada. Para llevar el trabajo en curso entre
-máquinas o cuentas de forma deliberada, mueve el conjunto `.apothem/plans/` igual que
-mueves cualquier otro archivo del proyecto.
+| Archivo | Qué contiene |
+|----------|-------|
+| `PROGRESS.md` | La fase y la tarea actuales, la siguiente acción, las convenciones en vigor y los archivos que debe leer la próxima sesión |
+| `PLAN-NOTES.md` | Las decisiones ya tomadas, para que no se vuelvan a preguntar |
+| `phases/NN-topic/` | Las tareas de una fase y su informe |
 
-## Relacionado
+```mermaid
+%% verified: 2026-12-22 %%
+%% provenance: src/apothem/rules/context-management-protocol.md (what each file holds and the order a new session reads them) %%
+flowchart TD
+    accTitle: Apothem resumable-planning state externalization and cold-start resumption
+    accDescr: A session writes its state to three places in the plan folder. When the session ends or moves, a new session reads those files in a fixed order and continues the work.
+    W["Work in a session"] --> PR["PROGRESS.md<br/>status and next action"]
+    W --> NT["PLAN-NOTES.md<br/>decisions"]
+    W --> PH["phases/NN-topic/<br/>tasks and reports"]
+    PR --> CS{"Session ends<br/>or moves"}
+    NT --> CS
+    PH --> CS
+    CS -->|new session| BB["Read the files<br/>in a fixed order"]
+    BB --> RE["Continue the work"]
+```
 
-- **[Niveles de seriedad](/docs/concepts/seriousness-tiers)** — cómo la
-  gobernanza y la disciplina de externalización de estado se ajustan al
-  compromiso.
-- **[La canalización de comandos](/docs/pipeline)** — las etapas de `/plan` que
-  crean y hacen avanzar una suite de plan.
+Una sesión nueva lee primero `PROGRESS.md`, luego las decisiones y la fase actual,
+y solo entonces empieza a trabajar.
 
-## Recommended Next Step
+## Cambiar de computadora o de cuenta
 
-**Lee [Niveles de seriedad](/docs/concepts/seriousness-tiers)** para ver cómo la
-disciplina de externalización se ajusta desde un experimento rápido hasta un
-esfuerzo de varios días que cruza límites.
+Apothem no sincroniza nada por sí mismo. La carpeta del plan se puede incluir en commits: agrega las
+[líneas de `.gitignore`](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+a tu proyecto, haz commit de la carpeta y push, y una sesión en cualquier otra copia local, incluida una en
+la nube, sigue a partir de ella. Sin git, copia allí tú mismo la carpeta `.apothem/plans/`.
+
+Todo lo que esté en una carpeta `private/`, y los hallazgos de una auditoría de seguridad, se quedan
+en la máquina que los escribió. En un repositorio público todos pueden leer lo que incluyes en un
+commit, así que revísalo antes.
+
+A continuación: [el flujo de comandos](/docs/pipeline) lista las etapas de `/plan`
+que escriben y hacen avanzar una suite, y
+[Niveles de rigor](/docs/concepts/seriousness-tiers) dice cuánto registran.

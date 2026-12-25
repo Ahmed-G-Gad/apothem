@@ -5,24 +5,9 @@
     "target": "<ROOT>/settings.json"
   },
   {
-    "mode": "claude_agents",
-    "source": "<APOTHEM_SRC>/agents",
-    "target": "<ROOT>/agents"
-  },
-  {
-    "mode": "command_skills",
-    "source": "<APOTHEM_SRC>/commands",
-    "target": "<ROOT>/skills"
-  },
-  {
     "mode": "claude_rules",
     "source": "<APOTHEM_SRC>/rules",
     "target": "<ROOT>/rules"
-  },
-  {
-    "mode": "native_skills",
-    "source": "<APOTHEM_SRC>/skills",
-    "target": "<ROOT>/skills"
   },
   {
     "mode": "merge_tree_entries",
@@ -48,10 +33,5 @@
     "mode": "merge_tree_entries",
     "source": "<APOTHEM_SRC>/statuslines",
     "target": "<ROOT>/.apothem/support/statuslines"
-  },
-  {
-    "mode": "merge_tree_entries",
-    "source": "<APOTHEM_SRC>/output-styles",
-    "target": "<ROOT>/output-styles"
   }
 ]

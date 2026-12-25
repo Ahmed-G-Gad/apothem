@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The PostCSS configuration: Tailwind.
 
 const config = {
   plugins: {

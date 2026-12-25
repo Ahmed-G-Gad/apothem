@@ -1,57 +1,37 @@
 ---
-title: "Apothem बनाम कच्चा Hermes कॉन्फ़िग"
-description: "Hermes कॉन्फ़िग को हाथ से अनुरक्षित करना बनाम उसे Apothem की साझा प्रोफ़ाइल के माध्यम से प्रबंधित करना।"
+title: "Apothem बनाम हाथ से रखा गया Hermes कॉन्फ़िगरेशन"
+description: "Hermes की config.yaml और स्किल फ़ोल्डरों में आप हाथ से क्या लिखते हैं, Apothem आपके लिए क्या लिखता है, और Apothem पर कैसे आएँ।"
 machineTranslated: true
-sourceHash: "c84a80aba06cd6d1"
+sourceHash: "c8b1fba2318b1968"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Hermes `~/.hermes/config.yaml` पढ़ता है। Apothem नेटिव YAML कॉन्फ़िग लिखता है
-(प्रोफ़ाइल की MCP सूची को `mcp_servers` में प्रक्षेपित करते हुए) और साझा कमांड
-तथा स्किल समूहों को `~/.hermes/.apothem/support/skills/` के अंतर्गत इंस्टॉल करता
-है, जिसे वह `skills.external_dirs` के अंतर्गत सूचीबद्ध करता है ताकि Hermes उन्हें लोड
-करे। Hermes का अपना `skills.config` प्रति-स्किल सेटिंग्स रखता है, इसलिए Apothem उसे
-नहीं लिखता।
+Hermes अपने होम फ़ोल्डर की `config.yaml` पढ़ता है: `~/.hermes/`, Windows पर `%LOCALAPPDATA%\hermes\`, या `HERMES_HOME` में बताया फ़ोल्डर। यह पेज उसे `~/.hermes/` लिखता है ([configuration](https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/configuration.md))। Apothem का समर्थन अभी प्रीव्यू में है।
 
-## स्थिति
+| क्या | हाथ से | Apothem से |
+| --- | --- | --- |
+| स्किल और कमांड | `~/.hermes/skills/` में फ़ोल्डर | `~/.hermes/.apothem/support/skills/` में, जिसे इंस्टॉल `skills.external_dirs` में जोड़ता है |
+| हर सत्र के लिए निर्देश | `SOUL.md`, या वे स्किल जिन्हें आप `skills.auto_load` में लिखते हैं | `apothem-disciplines` स्किल, जिसे इंस्टॉल `skills.auto_load` में जोड़ता है। `SOUL.md` को नहीं छेड़ा जाता |
+| MCP सर्वर | `config.yaml` में `mcp_servers` | आपकी प्रोफ़ाइल से वहीं लिखे जाते हैं |
+| नियम, सबएजेंट और हुक | Hermes में सेट किए जाते हैं | `~/.hermes/.apothem/support/` में रेफ़रेंस फ़ाइलें; कोई रजिस्टर नहीं होता |
 
-**पूर्वावलोकन।** Hermes अडैप्टर वर्तमान दस्तावेज़ीकृत कॉन्फ़िग फ़ाइल और
-स्किल-खोज सतह को लक्षित करता है। गैर-स्किल समूह Apothem समर्थन सामग्री बने रहते
-हैं।
+अपडेट, जाँच और हटाना हर टूल के लिए एक ही तरह से होता है: [हाथ से या Apothem से](/docs/comparison#by-hand-or-with-apothem) देखें, जिसमें यह भी बताया है कि फ़ाइलें खुद लिखना कब काफ़ी है।
 
-## प्रयास की तुलना
+## क्या आपका ही रहता है
 
-| कार्य | हस्तचालित कॉन्फ़िग | Apothem-प्रबंधित |
-| ---- | --------------- | --------------- |
-| पुनः उपयोग योग्य स्किल लिखना | कॉन्फ़िग और स्किल डायरेक्टरियाँ हाथ से संपादित करना | साझा कॉर्पस में एक बार लिखना |
-| समूहों को अन्य हार्नेसों के साथ संरेखित रखना | हस्तचालित, प्रति टूल | `apothem update` पर स्वचालित |
-| कॉन्फ़िग इंस्टॉल करना / हटाना | हस्तचालित | `apothem install` / `apothem uninstall` |
-| सत्यापित करना कि कॉन्फ़िग सही है | हस्तचालित निरीक्षण | `apothem verify --harness hermes` |
+- `config.yaml` की हर दूसरी कुंजी, `skills.config` समेत।
+- `SOUL.md`, और `skills.auto_load` में आपकी अपनी प्रविष्टियाँ।
+- किसी Apothem स्किल के नाम वाली आपकी अपनी स्किल: Hermes के क्रम में `skills.external_dirs` सबसे आख़िर में आता है, इसलिए आपकी स्किल Apothem की कॉपी को छिपा देती है, और Hermes उस कॉपी को shadowed के रूप में लॉग करता है। प्रोजेक्ट या `skills.create_dir` में रखी स्किल भी ऐसा ही करती है।
+- अपनी फ़ाइलें `~/.hermes/apothem/rules/` में न रखें: हर इंस्टॉल और अपडेट वहाँ रखी उस चीज़ का बैकअप लेकर उसे मिटा देता है जिसे Apothem ने नहीं रखा।
 
-## Apothem क्या प्रबंधित करता है
+## Apothem पर आएँ
 
-Hermes अडैप्टर `config.yaml` लिखता है, Apothem स्लैश कमांड को स्किल के रूप में
-लपेटता है, Apothem स्किल को समर्थन डायरेक्टरी में कॉपी करता है, और नियम,
-टेम्पलेट, एजेंट तथा हुक सामग्री को Apothem समर्थन उप-वृक्ष के अंतर्गत रखता है।
-यह `~/.hermes/.apothem/support/skills` को `config.yaml` में `skills.external_dirs`
-में भी जोड़ता है, ताकि Hermes उन स्किल को लोड करे। वह सूची Hermes के दस्तावेज़ीकृत
-प्राथमिकता क्रम में सबसे अंत में आती है, इसलिए आपके प्रोजेक्ट में या
-`~/.hermes/skills/` में उसी नाम का स्किल संभवतः Apothem की प्रति पर प्राथमिकता
-पाएगा; समीक्षा किए गए Hermes दस्तावेज़ टकराव का नियम नहीं बताते।
+जिस नियम का हर टूल पालन करे, उसे [अपनी प्रोफ़ाइल](/docs/how-to/editing-the-profile) में `rules:` के नीचे रखें, और बाकी को वहीं रहने दें। फिर:
 
-## माइग्रेशन पथ
+```bash
+apothem install --harness hermes
+apothem verify --harness hermes
+```
 
-1. यदि आपने अभी तक साझा प्रोफ़ाइल नहीं बनाई है, तो उसे बनाने के लिए
-   `apothem profile init` चलाएँ।
-2. पुनः उपयोग योग्य Hermes स्किल या कमांड प्रॉम्प्ट को साझा कॉर्पस में ले जाएँ।
-3. नेटिव कॉन्फ़िग रेंडर करने के लिए, जो समर्थन स्किल डायरेक्टरी को
-   `skills.external_dirs` के अंतर्गत सूचीबद्ध करता है, और स्किल इंस्टॉल करने के लिए
-   `apothem install --harness hermes` चलाएँ। `apothem update` वे कुंजियाँ बनाए रखता
-   है जो आप `config.yaml` में जोड़ते हैं।
-4. यह पुष्टि करने के लिए कि कॉन्फ़िग अपनी जगह पहुँच गया,
-   `apothem verify --harness hermes` चलाएँ।
+प्रोफ़ाइल बदलने या Apothem अपडेट करने के बाद `apothem update --harness hermes` चलाएँ।
 
-## आगे पढ़ें
-
-- [Hermes अडैप्टर संदर्भ](/docs/harnesses/hermes)
-- [तुलना अवलोकन](/docs/comparison)
+[Hermes पेज](/docs/harnesses/hermes) पर हर फ़ाइल, सीमा और ज्ञात समस्या दी गई है।

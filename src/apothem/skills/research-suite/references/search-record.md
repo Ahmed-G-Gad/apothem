@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Search Record and Study-Level Flow
 
 Reference surface for the [`research-suite`](../SKILL.md) skill, read by
@@ -23,10 +21,10 @@ risk-of-bias record.
 - [10. Reviewer mode and adjudication](#10-reviewer-mode-and-adjudication)
 - [11. Integrity status](#11-integrity-status)
 - [12. Risk-of-bias record](#12-risk-of-bias-record)
-- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+- [Bindings](#bindings)
 
-This surface adds operational detail to R9 (the PRISMA flow and its search
-reporting) and to R2 (the search is itself a method a third party can re-run).
+This surface adds operational detail to R9 (the counted screening flow and
+its search reporting) and to R2 (the search is itself a method a third party can re-run).
 `rules/authoritative-referencing-provenance.md` §2 requires a search record
 behind every claim about what the literature contains; this surface sets the
 fields that record carries and the ledger section it lands in. It introduces no
@@ -46,7 +44,7 @@ A pass is one query set run against one index or tool for one facet. Each pass
 is one row with these fields.
 
 - **Pass and facet.** The pass id, and the sub-query or evidence class it serves.
-- **Index or tool, and route.** The index or tool queried, and whether it was a `granted index`, the `open web`, the `in-repo corpus`, or an `operator library`.
+- **Index or tool, and route.** The index or tool queried, and whether it was a `granted index`, the `open web`, the `in-repo corpus`, or a `user library`.
 - **Query as run.** The exact string submitted to that index, after any translation into its syntax. A query reworded for another index is another pass.
 - **Filters and limits.** Date window, language, record type, field restriction, and any result cap.
 - **Date run.** The day the pass ran.
@@ -65,7 +63,7 @@ is one row with these fields.
 ## 4. Strategy check against known items
 
 Before the counts of a facet are relied on, run its strategy against eligible
-items already known: those the spec, the theory grounding, or the operator
+items already known: those the spec, the theory grounding, or the user
 names. Record which known items were used and whether each was retrieved. A
 known item the strategy misses means the strategy is revised and the pass is
 re-run, unless the index does not hold the item; a direct lookup settles that,
@@ -126,6 +124,7 @@ are these.
 | ----- | ------------------------- |
 | Records identified, by main passes and by supplementary passes | the search record |
 | Records removed as duplicates | the dedup record |
+| Records removed before screening for another reason, such as an automation tool | the search record, with the reason |
 | Records screened, and excluded at screening | the screened-out record |
 | Reports sought | records that passed screening |
 | Reports not retrieved | the acquisition worklist rows still `unreachable` or `manual-retrieval` |
@@ -133,8 +132,8 @@ are these.
 | Studies included | the report-to-study map |
 | Reports of included studies | the report-to-study map |
 
-The flow reconciles by subtraction: records identified less duplicates are the
-records screened; those screened less exclusions lead to the reports sought;
+The flow reconciles by subtraction: records identified less duplicates and
+other removals before screening are the records screened; those screened less exclusions lead to the reports sought;
 reports sought less reports not retrieved are the reports assessed; reports
 assessed less exclusions are the reports of included studies. A difference
 between a record count and a report count is explained by the report-to-study
@@ -143,17 +142,17 @@ map. A flow that does not reconcile is a finding.
 A report whose full text cannot be retrieved at the eligibility stage enters the
 acquisition worklist at that point. It counts as not retrieved while its row is
 `unreachable` or `manual-retrieval` at stage exit. A source that stays
-unreachable after the operator interview leaves the flow at that count, with
+unreachable after the user interview leaves the flow at that count, with
 the source-trust decision recorded, and is not counted among the exclusions with
 reasons. Eligibility is judged on the text retrieved, and its `basis`
-(`full-text`, `abstract-only`, `operator-supplied`, or `secondary-description`)
+(`full-text`, `abstract-only`, `user-supplied`, or `secondary-description`)
 is recorded.
 
 ## 9. Eligibility is independent of rank
 
 - **The spec's criteria alone decide eligibility.** Authority, recency, venue standing, and citation count order candidates; they exclude none at the eligibility stage unless the spec states one as a criterion with its reason.
 - **A ceiling trims by rank, and that is a selection step.** Every eligible source dropped by `--max-sources` is recorded `eligible, not extracted (ceiling)` and disclosed per `rules/disclosure-ledger.md`.
-- **In systematic-review mode the ceiling is not applied.** The mode is a spec that frames the study as a systematic review or meta-analysis (the research-template systematic-review bundle). If the operator sets a ceiling there, it is a disclosed deviation, and the synthesis states that the evidence base is a subset of the eligible set.
+- **In systematic-review mode the ceiling is not applied.** The mode is a spec that frames the study as a systematic review or meta-analysis (the systematic-review row in [`discipline-profile.md`](discipline-profile.md)). If the user sets a ceiling there, it is a disclosed deviation, and the synthesis states that the evidence base is a subset of the eligible set.
 
 ## 10. Reviewer mode and adjudication
 
@@ -161,8 +160,8 @@ Screening, full-text eligibility, risk-of-bias assessment, and extraction each
 carry a reviewer mode in the ledger's attestation block.
 
 - **`single model-assisted pass`** is the default. A second run of the same model adds coverage, not an independent reviewer, and does not change the mode (`rules/authoritative-referencing-provenance.md` §6).
-- **`independent second reviewer`** names the reviewer's role: the operator or another person who assessed the item without sight of the first decision.
-- **`operator-adjudicated`** applies to items where the operator resolved a disagreement or a borderline call through the structured-inquiry channel.
+- **`independent second reviewer`** names the reviewer's role: the user or another person who assessed the item without sight of the first decision.
+- **`user-adjudicated`** applies to items where the user resolved a disagreement or a borderline call through the structured-inquiry channel.
 
 An adjudication record is kept for each item whose first decision changed, and
 MAY be kept for any borderline item or full-text exclusion. Each row gives the
@@ -195,7 +194,7 @@ to re-judge it.
 - **The unit is the result.** A source that reports several outcomes, comparisons, or time points gets a judgment for each result it contributes, recorded in that result's focus block. The source-level assessment holds the domains common to all its results.
 - **Judgments reach the certainty rating.** `/research-synthesis` rates one body of evidence per outcome and comparison; the result-level judgments of its studies feed the risk-of-bias down-rating, and a source-level judgment applies only where no result-level one exists.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● The `## Search Record`, report-to-study map, reviewer-mode, adjudication, integrity-status, and risk-of-bias sections of `{suite}/_inputs/source-ledger.md`. ● The coverage line in the `/research-synthesis` gap derivation.
 - **Satisfies →** ● The [`research-suite`](../SKILL.md) skill's reference-surface obligation (the search record loads selectively, beside the router).

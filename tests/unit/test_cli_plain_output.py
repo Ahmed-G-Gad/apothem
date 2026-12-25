@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Plain output stays line-intact when piped, and help epilogs keep their lines.
 
 Rich falls back to an 80-column width when stdout is not a terminal, so a long

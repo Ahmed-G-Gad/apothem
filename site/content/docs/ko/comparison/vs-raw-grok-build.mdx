@@ -1,0 +1,43 @@
+---
+title: "Apothem과 Grok Build 원본 구성 비교"
+description: "Grok Build의 규칙, 서브에이전트, 훅에 손으로 작성하는 것, Apothem이 대신 작성하는 것, 옮겨 오는 방법."
+machineTranslated: true
+sourceHash: "a98b0eb84474296c"
+---
+
+Grok Build에는 데스크톱 앱과 터미널 앱 `grok`이 있습니다. 둘 다
+`.cursor/rules/`에서 MDC 형식(짧은 헤더가 있는 Markdown)의 프로젝트 규칙을
+읽습니다([데스크톱 규칙](https://docs.grok.com/build/agents-window/rules),
+[터미널 규칙](https://docs.grok.com/build/features/project-rules)).
+
+| 항목 | 손으로 | Apothem으로 |
+| --- | --- | --- |
+| 지침 | 각각 `description`, `globs`, `alwaysApply`를 가진 `.mdc` 파일 | 두 앱이 함께 쓰는 파일 하나, `.cursor/rules/apothem-rules.mdc`. 터미널 앱이 전부 읽도록 `alwaysApply: true` 설정 |
+| 스킬과 명령 | `~/.agents/skills/`에 각각 폴더 하나 | `~/.agents/skills/`에 작성. 모든 프로젝트와 이 폴더를 읽는 모든 도구가 사본 하나를 함께 사용 |
+| 도우미 | `.cursor/agents/`(데스크톱)와 `.grok/agents/`(터미널)의 파일 | 각 폴더에 변환한 파일 12개 |
+| 훅 | 두 앱이 모두 읽는 `.cursor/hooks.json` | 그 파일에 `sessionStart` 항목 하나. 도구 호출 전 가드는 없음 |
+
+업데이트, 확인, 제거는 모든 도구에서 같은 방식으로 합니다.
+[손으로 할 때와 Apothem을 쓸 때](/docs/comparison#by-hand-or-with-apothem)를
+참고하세요. 파일을 직접 작성하는 것으로 충분한 경우도 거기에서 설명합니다.
+
+## 그대로 유지되는 것
+
+- `.cursor/rules/`와 `.grok/rules/`에 있는 다른 규칙 파일.
+- `.cursor/hooks.json`에 직접 넣은 항목과 MCP 서버.
+
+## 옮겨 오기
+
+모든 도구가 따라야 하는 규칙은 [프로필](/docs/how-to/editing-the-profile)의
+`rules:` 아래에 넣고, 나머지는 있던 자리에 두세요. 그런 다음 실행합니다.
+
+```bash
+apothem install --harness grok-build --project <path>
+apothem verify --harness grok-build --project <path>
+```
+
+프로필을 바꾸거나 Apothem을 업데이트한 뒤에는
+`apothem update --harness grok-build --project <path>`를 실행하세요.
+
+모든 파일, 제한, 알려진 문제는 [Grok Build 페이지](/docs/harnesses/grok-build)에
+있습니다.

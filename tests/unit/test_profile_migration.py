@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the additive profile-schema versioning and migration shim."""
 
 from __future__ import annotations
@@ -66,7 +64,7 @@ def test_newer_than_supported_version_raises_upgrade_diagnostic() -> None:
 
     assert diagnostic["code"] == "profile.version_unsupported"
     assert diagnostic["field"] == "schema_version"
-    # The message conveys "written by a newer apothem; upgrade the engine".
+    # The message conveys "written by a newer Apothem; upgrade the engine".
     combined = plain.lower()
     assert "newer" in combined
     assert "upgrade" in combined

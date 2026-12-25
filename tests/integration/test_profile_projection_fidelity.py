@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Per-adapter profile-projection content-fidelity wall.
 
 The regression wall that makes profile-blindness a CI failure for every adapter:
@@ -116,30 +114,30 @@ def test_minimal_profile_emits_no_empty_mcp_stub(entry, tmp_path, monkeypatch) -
 def test_per_harness_rules_override_unions_and_isolates(tmp_path, monkeypatch) -> None:
     """A per-harness rules override UNIONS with the shared rules and lands only
     in that harness — locking the merge semantics end-to-end."""
-    from apothem.harnesses.cursor import CursorAdapter
     from apothem.harnesses.gemini_cli import GeminiCliAdapter
+    from apothem.harnesses.grok_build import GrokBuildAdapter
 
     profile = {
         "identity": {"name": "Operator"},
         "rules": ["shared-global-rule"],
-        "harnesses": {"cursor": {"rules": ["cursor-only-override"]}},
+        "harnesses": {"grok-build": {"rules": ["grok-build-only-override"]}},
     }
 
-    cursor_project = tmp_path / "cursor"
-    cursor_project.mkdir()
-    CursorAdapter().install(profile, project=cursor_project)
-    cursor_text = _all_text(cursor_project)
-    # Union: BOTH the shared rule and the cursor-only override reach cursor.
-    assert "shared-global-rule" in cursor_text
-    assert "cursor-only-override" in cursor_text
+    grok_build_project = tmp_path / "grok-build"
+    grok_build_project.mkdir()
+    GrokBuildAdapter().install(profile, project=grok_build_project)
+    grok_build_text = _all_text(grok_build_project)
+    # Union: BOTH the shared rule and the grok-build-only override reach grok-build.
+    assert "shared-global-rule" in grok_build_text
+    assert "grok-build-only-override" in grok_build_text
 
     gemini_project = tmp_path / "gemini"
     gemini_project.mkdir()
     GeminiCliAdapter().install(profile, project=gemini_project)
     gemini_text = _all_text(gemini_project)
-    # Isolation: the cursor override does NOT leak into a sibling adapter.
+    # Isolation: the grok-build override does NOT leak into a sibling adapter.
     assert "shared-global-rule" in gemini_text
-    assert "cursor-only-override" not in gemini_text
+    assert "grok-build-only-override" not in gemini_text
 
 
 def test_update_over_operator_edit_preserves_anchor_prose(

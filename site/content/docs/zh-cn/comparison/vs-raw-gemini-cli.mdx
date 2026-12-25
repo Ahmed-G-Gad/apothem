@@ -1,37 +1,40 @@
 ---
-title: "Apothem 对比手动配置 Gemini CLI"
-description: "手动维护 Gemini CLI 的 GEMINI.md 规则文件，对比从 Apothem 的共享配置档案渲染它。"
+title: "Apothem 与手工配置 Gemini CLI 的对比"
+description: "为 Gemini CLI 的 GEMINI.md 和 .gemini 文件夹手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "a2487246549d660a"
+sourceHash: "b08351b3a7d0b737"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Gemini CLI 读取单个 `GEMINI.md` 规则文件。Apothem 的 gemini-cli 适配器从共享配置档案渲染它。本页将手动维护该配置与用 Apothem 管理它进行对比。
+Gemini CLI 从 `GEMINI.md` 读取项目指令（[GEMINI.md](https://raw.githubusercontent.com/google-gemini/gemini-cli/fb972b2f87fe7d5b06d37eac711490162d98de2c/docs/cli/gemini-md.md)）。
 
-> **旧版：** Gemini CLI 只从 Apothem 获得修复，不再获得新功能。Google 已于 2026-06-18 将免费账号以及 Pro 和 Ultra 个人订阅迁移到 Antigravity CLI；Gemini Code Assist Standard 或 Enterprise 账号以及付费 Gemini API 密钥仍保留 Gemini CLI。新用户请改选 [Antigravity 适配器](/docs/harnesses/antigravity)。
+> **旧版支持：** Apothem 只修复 Gemini CLI 支持中的问题，不再增加新内容。Google 已在
+> 2026-06-18 把免费账户和个人 Pro、Ultra 订阅迁到 Antigravity
+> CLI（[公告](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)）。Gemini Code Assist Standard 或 Enterprise 账户以及付费的 Gemini API 密钥仍可使用
+> Gemini CLI。如果你是新用户，请使用 [Antigravity](/docs/harnesses/antigravity)。
 
-## 工作量对比
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | 每个项目中的 `GEMINI.md` | 该文件中的一个带标记的区块。区块外你的文本保持不变 |
+| 规则 | `GEMINI.md` 中的文本 | `.gemini/.apothem/support/rules/` 中的文件，由区块指向它们 |
+| 技能和命令 | `.gemini/skills/` 和 `.gemini/commands/` 中的文件 | 写入相同的文件夹 |
+| 子代理 | `.gemini/agents/` 中的文件 | 该文件夹中的十二个文件，经过转换 |
+| 钩子 | `settings.json` 中的 `hooks` 对象 | 不注册。脚本作为参考文件保留 |
 
-| 任务 | 手工配置 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| 编写规则 | 手工编辑一个 `GEMINI.md` | 渲染：项目级指导写入 `GEMINI.md`；规则位于 `.gemini/.apothem/support/` 中 |
-| 让规则与其他工具保持对齐 | 手工，逐工具 | 在 `apothem update` 时自动完成 |
-| 安装 / 移除配置 | 手工写入和删除 `GEMINI.md` | `apothem install` / `apothem uninstall` |
-| 验证配置是否正确 | 手工检查 | `apothem verify --harness gemini-cli --project <path>` |
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## Apothem 管理什么
+## 仍归你管理的内容
 
-gemini-cli 适配器会在 `<project>/GEMINI.md` 中写入一个由哨兵标记界定的 Apothem 块，其中携带项目级指导并指向 Apothem 的材料。规则、模板和钩子作为支持文件落在 `<project>/.gemini/.apothem/support/` 下，命令、技能和代理则落在 `<project>/.gemini/` 下。Gemini CLI 在 `settings.json` 中记载了一个 `hooks` 对象，该对象仍归操作者所有，因此适配器不注册任何钩子，防护意图通过规则文本来表达，而不是通过工具调用拦截点。共享规则的每次更改都会在下一次 `apothem update` 时重新渲染 `GEMINI.md`。
+- `settings.json`，其中有你的钩子和 MCP 服务器。
 
-## 迁移路径
+## 迁移过来
 
-1. 如果你还没有创建共享配置档案，运行 `apothem profile init` 来创建它。
-2. 把现有 `GEMINI.md` 中的规则移入共享语料库。
-3. 运行 `apothem install --harness gemini-cli --project <path>`，以渲染并写入 `GEMINI.md`。
-4. 运行 `apothem verify --harness gemini-cli --project <path>` 来确认配置已落地。
-5. 之后的每次更改都使用 `apothem update --harness gemini-cli --project <path>`。
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-## 接下来阅读
+```bash
+apothem install --harness gemini-cli --project <path>
+apothem verify --harness gemini-cli --project <path>
+```
 
-- [Gemini CLI 适配器参考](/docs/harnesses/gemini-cli)
-- [比较概览](/docs/comparison)
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness gemini-cli --project <path>`。
+
+[Gemini CLI 页面](/docs/harnesses/gemini-cli)列出了所有文件、限制和已知问题。

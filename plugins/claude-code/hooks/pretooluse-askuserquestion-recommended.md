@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 Call-time `(Recommended)`-marker guard for `AskUserQuestion` tool calls.
 
 > Advisory: this guard reports; it does not block by default. The strict
@@ -43,7 +41,9 @@ two or more substantive options and zero `(Recommended)` markers is *advised*
 to mark its recommended option. The native `AskUserQuestion` payload carries no
 separate "recommended" field — the marker IS the only signal of which option is
 recommended — so a missing marker cannot be proven a defect. This is a
-heuristic nudge, not a hard rule.
+heuristic nudge, not a hard rule. A marked option whose description gives no
+reason is advised too: the description says why the option is preferred and names
+the evidence behind it.
 
 **What the runtime check CAN and CANNOT guarantee.** It CAN guarantee marker
 well-formedness (a present marker is in the canonical form, placed correctly,
@@ -64,7 +64,7 @@ operator's question. The dispatcher's outer boundary is fail-open too: a
 dispatch error converts to a structured failure envelope on stdout and the
 question proceeds.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** `hooks/askuserquestion_validator.py` (the dispatcher routes this basename to the validator, which checks the `(Recommended)` marker on the live question payload).
 - **Established by ↑** The PreToolUse AskUserQuestion registration in `hooks/hooks.json` and the harness settings templates. `rules/interactive-questions-canonical-shapes.md` (the marker form it validates). `conformity/option_annotation_grep.py` (the committed-artifact counterpart this call-time check complements).

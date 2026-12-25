@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Render the Markdown capability-index table for the project README's instruction-surface summary.
 
 Why this renderer exists. The canonical project voice carries a top-level
@@ -68,8 +66,6 @@ HOOK_EVENT_PATTERNS: Final[dict[str, str]] = {
     "pretooluse-edit": "PreToolUse(Edit)",
     "pretooluse-notebookedit": "PreToolUse(NotebookEdit)",
     "pretooluse-conformity": "PreToolUse(*)",
-    "pretooluse-write-header-guard": "PreToolUse(Write)",
-    "pretooluse-edit-header-guard": "PreToolUse(Edit)",
 }
 
 # Region markers the ``--write`` mode replaces in place.
@@ -439,6 +435,12 @@ def main(argv: list[str] | None = None) -> int:
     Walks each capability class into sorted rows and renders the Markdown
     table; with ``--write`` it replaces the marked region in the target file,
     otherwise it prints the table to stdout.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0; a target file that cannot be read or written raises instead.
     """
     parser = argparse.ArgumentParser(
         prog="render_capability_index",

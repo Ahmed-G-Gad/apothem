@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Why this module exists — turning surface scans into documents.
 
 The surface sweep ends in two artifacts: ``ai-surfaces.json`` for the passes
@@ -142,6 +140,9 @@ def render_markdown(
     Emits the surface-presence table, per-surface section-presence and
     heading inventories, the pairwise coherence map, the authoring plan, and a
     reconciliation summary.
+
+    Returns:
+        The whole document.
     """
     parts: list[str] = []
     parts.append("# AI-Conventions Surfaces — Presence and Coherence Map\n")
@@ -275,8 +276,8 @@ def render_markdown(
     if not contradictions:
         parts.append(
             "_No candidate contradictions detected at this heuristic layer. "
-            "The fixture-driven validator confirms the verdict at a later "
-            "phase._\n"
+            "It compares wording only, so read the surfaces side by side to "
+            "confirm._\n"
         )
         parts.append("")
     else:

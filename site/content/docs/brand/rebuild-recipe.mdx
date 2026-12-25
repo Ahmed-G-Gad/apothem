@@ -1,66 +1,39 @@
 ---
 title: "Asset Rebuild Recipe"
-description: "Regenerate all raster brand assets from the master SVG sources with resvg and Pillow."
+description: "Rebuild every logo, icon, favicon and social image from the SVG files, with one script."
 ---
-{/* SPDX-License-Identifier: MIT */}
-
-The asset rebuild recipe regenerates every raster asset from the master SVGs.
-It is the authoritative update path for brand iterations.
-
-## When to run
-
-Run the rebuild recipe when:
-
-- A master SVG (`assets/src/logo.svg`, `assets/src/logo-dark.svg`, `assets/src/logo-animated.svg` or `assets/src/logo-animated-light.svg`) changes.
-- The compact favicon master (`assets/favicon.svg`) changes.
-- A social-card master (`assets/src/og-banner.svg` or `assets/src/twitter-card.svg`) changes.
-- A new raster size is needed.
-- You want to verify that the committed assets still match the SVG source.
-
-## Script
-
-| Script | Platform | Path |
-| --- | --- | --- |
-| `rebuild-assets-resvg.py` | Any host with Python + resvg | `scripts/dev/rebuild-assets-resvg.py` |
-
-## Requirements
-
-The generator rasterizes each SVG with [resvg](https://github.com/linebender/resvg)
-and composes the raster sets with [Pillow](https://python-pillow.org/):
-
-- **Pillow:** `pip install pillow`.
-- **resvg:** download the release binary for your platform from the
-  [resvg releases](https://github.com/linebender/resvg/releases) —
-  `resvg-win64.zip` on Windows, `resvg-linux-x86_64.tar.gz` on Linux, or
-  `resvg-macos.zip` on macOS — extract it onto your `PATH`, or point the script
-  at it with `--resvg <path>`.
-
-## Usage
-
-Regenerate every raster asset:
 
 ```bash
 python scripts/dev/rebuild-assets-resvg.py
 ```
 
-Pass `--check-only` to verify the toolchain is available without regenerating
-any assets:
+Run it from the repository root after you change an SVG in `assets/src/` or
+`assets/favicon.svg`. To check that the committed images still match the SVGs, run it and
+look at `git status`.
 
-```bash
-python scripts/dev/rebuild-assets-resvg.py --check-only
-```
+## What you need
 
-If resvg is not on your `PATH`, point the script at the binary:
+- [Pillow](https://python-pillow.org/): `pip install pillow`.
+- [resvg](https://github.com/linebender/resvg/releases): download
+  `resvg-win64.zip` (Windows), `resvg-linux-x86_64.tar.gz` (Linux) or
+  `resvg-macos.zip` (macOS), and extract it to a folder on your `PATH`.
 
-```bash
-python scripts/dev/rebuild-assets-resvg.py --resvg /path/to/resvg
-```
+| Option | Effect |
+| --- | --- |
+| `--check-only` | Checks that the tools are there, and writes nothing |
+| `--resvg <path>` | Uses this resvg, when it is not on your `PATH` |
 
-## Verification
+## What it writes
 
-A successful run regenerates the light and dark mark rasters, favicon PNG/ICO
-set (the ICO embeds 16, 32 and 48 px layers), Apple touch icons, the VS Code
-extension icon (`vscode-extension/icon.png`), OG/Twitter images, and mirrors the web-served subset —
-including the hero logo sources the site references — into `site/public/`.
-After generation, run the site build and inspect the Home page, browser tab
-favicon, and social-card PNGs before publishing.
+- The light and dark logo PNGs, and copies of the logo SVGs.
+- The favicon PNGs, and `favicon.ico` with 16, 32 and 48 px versions.
+- The Apple touch, web-app, editor extension and plugin icons.
+- The Open Graph and Twitter cards. Each PNG records the hash of the SVG it was rendered
+  from, and a test fails when the two no longer match or the card's tool count is wrong.
+- Copies of the files the site serves, in `site/public/`.
+
+For a new size, add it to the script first. Before you publish, build the site and look
+at the home page, the favicon in a browser tab, and the social cards.
+
+The wordmarks, `github-avatar.svg` and `social-preview.svg` have no source in
+`assets/src/`: edit them in `assets/`, then run the script so the site gets its copies.

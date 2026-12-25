@@ -1,33 +1,60 @@
 ---
 title: "Convenções de commit"
-description: "Estabelece o formato das mensagens de commit, a marcação de versões, a disciplina de autoria exclusivamente humana e a cadência por tarefa para artefatos git e controle de versão."
+description: "Formato da mensagem de commit, autoria somente humana, tags de versão e momento do commit no repositório do Apothem, e o que verifica cada um."
 machineTranslated: true
-sourceHash: "133b64ee26335828"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Referência canônica para mensagens de commit do git, tags de versão e disciplina de autoria.** O resumo em [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions é a declaração em linha; esta página é a referência independente que os contribuidores posteriores citam.
-
+sourceHash: "6790e264d2764955"
 ---
 
-## 1. Conventional Commits
+## Mensagem
 
-Os assuntos de commit seguem a forma **Conventional Commits**: `<type>(<scope>): <subject>`. O conjunto fechado de `<type>` é `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}`. O `<scope>` é a superfície que o commit toca (por exemplo, `feat(conformity)`, `docs(adr)`, `fix(ci)`); o scope é omitido apenas para mudanças transversais que não se localizam.
+```text
+<type>(<scope>): <subject>
 
-O assunto está no modo imperativo, em minúsculas após os dois-pontos de type/scope, sem ponto final e com menos de 72 caracteres. O corpo — separado do assunto por uma linha em branco — explica **por que** a mudança existe, não o que o diff alterou; o diff é em si o registro canônico do quê.
+<why the change exists>
+```
 
-## 2. Disciplina de autoria (somente humana)
+| Parte | Regra |
+|---|---|
+| Tipo | `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `ci`, `build`, `style`, `revert` ou `release` |
+| Escopo | O que o commit toca, como `conformity` ou `adr`. Omita apenas em uma mudança que atravessa o repositório inteiro. |
+| Assunto | No imperativo, em minúscula depois dos dois-pontos, sem ponto final |
+| Primeira linha | No máximo 72 caracteres. O título de um pull request recebe ` (#<number>)` no merge, e isso conta. |
+| Corpo | O porquê, não o quê: o diff mostra o quê |
 
-Cada superfície de autoria em cada artefato git (assunto do commit, corpo do commit, campo `Author:`, trailer `Co-Authored-By:`, trailer `Signed-off-by:`, nome de branch, nome de tag, anotação de tag, nome de stash, corpo do git-notes, título de PR, descrição de PR) nomeia **apenas contribuidores humanos**. O ambiente de execução do harness nunca atribui a si mesmo, ao modelo de linguagem subjacente, ao ambiente de execução / harness / IDE / extensão / fornecedor, ou a qualquer outra ferramenta automatizada, nenhuma dessas superfícies. Os padrões proibidos incluem `Co-Authored-By: <model-name>`, `Co-Authored-By: <noreply@*-vendor.com>`, narrativa de corpo como `generated with X` ou `co-authored by an automated helper`, e qualquer marcador na linha de assunto que sinalize autoria não humana. A especificação completa vive em [`src/apothem/rules/production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) §6; a aplicação mecânica vive em [`src/apothem/hooks/messages/pretooluse-bash.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash.md) Scan 3.
+## Autoria
 
-## 3. Tags de versão (versionamento semântico)
+Só colaboradores humanos são citados, em todo lugar onde o git ou o GitHub
+registram um autor ou texto livre: assunto, corpo, `Author:`, `Co-Authored-By:`,
+`Signed-off-by:`, branch, tag e sua anotação, nome de stash, nota, título e
+descrição de pull request. Nenhum endereço de ferramenta, modelo, fornecedor ou
+bot, e nenhuma linha como "generated with X". Citar um produto como o assunto de
+uma mudança é aceitável. A regra completa está em
+[`production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) §6.
 
-As tags de versão seguem o **versionamento semântico** (`vMAJOR.MINOR.PATCH`). Mudanças incompatíveis incrementam MAJOR, adições retrocompatíveis incrementam MINOR e correções de bugs incrementam PATCH. A tag é anotada (`git tag -a`) e assinada no nível de publicação conforme [`site/content/docs/governance/release-engineering-policy.mdx`](/docs/governance/release-engineering-policy). A versão do pacote vive no manifesto de origem (`pyproject.toml` `version`), e as superfícies de tempo de execução / portadoras de versão derivam desses metadados do pacote.
+## Tags de versão
 
-## 4. Cadência por tarefa
+Marque as versões com tags `vMAJOR.MINOR.PATCH`: uma mudança incompatível aumenta
+MAJOR, uma adição compatível com versões anteriores aumenta MINOR, uma correção
+aumenta PATCH. As tags são anotadas e assinadas; veja a
+[política de engenharia de publicação](/docs/governance/release-engineering-policy).
+A versão em si é `version` no `pyproject.toml`.
 
-Os commits são feitos por tarefa em seriedade SHARED+, por fase em PERSONAL_USE e opcionais em EXPLORING. O commit de uma tarefa é feito imediatamente após as portas de verificação da tarefa passarem; commits adiados acumulam contexto e arriscam perder o escopo. A disciplina completa vive em [`src/apothem/skills/plan-suite/master-template.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/plan-suite/master-template.md) (Granular Commits, TM-14/CM-13) e na etapa 3.6 de [`src/apothem/commands/plan-execute.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-execute.md).
+## Quando fazer commit em um plano
 
-## 5. Validadores
+Faça commit logo depois que as verificações de uma tarefa passarem, conforme o
+[nível de rigor](/docs/concepts/seriousness-tiers):
 
-A cadeia de hooks de pre-commit em [`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) aplica as portas de qualidade por escrita. A aplicação da disciplina de autoria no hook de bash (Scan 3 de `src/apothem/hooks/messages/pretooluse-bash.md`) detecta os trailers proibidos e os marcadores de corpo antes que qualquer operação de escrita do git seja realizada.
+| Nível | Commit |
+|---|---|
+| `EXPLORING` | Opcional |
+| `PERSONAL_USE` | Por fase |
+| `SHARED`, `PUBLIC_LAUNCH` | Por tarefa |
+
+## Verificações
+
+| Verificação | Abrange |
+|---|---|
+| `conventional-pre-commit`, um hook `commit-msg` em [`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) | Formato da mensagem |
+| `conventional-commit-grep`, no portão de conformidade | Tipo, comprimento, ponto final, modo verbal |
+| [`pr-title.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pr-title.yml) | Comprimento do assunto do merge, título mais número |
+| O [hook de comandos de shell](/docs/reference/hooks) | Linhas finais de atribuição, marcadores e endereços de bot. Ele avisa antes de o comando rodar e não o bloqueia. |

@@ -1,8 +1,6 @@
-<!-- SPDX-License-Identifier: MIT -->
+# Apothem
 
-# apothem
-
-> **Role.** `apothem` is a harness-agnostic AI-configuration manager. It maintains one shared corpus of rules, agents, commands, skills, output-styles, and templates, and materializes that corpus into each AI tool's native configuration directory through a per-harness adapter. Author the conventions once; `apothem` propagates them to every harness the operator runs.
+> **Role.** Apothem is a harness-agnostic AI-configuration manager. It maintains one shared corpus of rules, agents, commands, skills, output-styles, and templates, and materializes that corpus into each AI tool's native configuration directory through a per-harness adapter. Author the conventions once; Apothem propagates them to every harness the operator runs.
 
 ## Package Map
 

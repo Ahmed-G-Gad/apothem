@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavior-diff oracle for the install_driver decomposition (DX-1 support).
 
 Canonical, deterministic capture of install_driver's observable behavior across
@@ -16,7 +14,9 @@ manifest targets such as ``~/.agents/skills`` resolve) are all redirected into
 per-adapter scratch, so a capture never touches the operator's real
 ``~/.claude`` / ``~/.codex`` / ``~/.agents`` / ``~/.apothem`` / ``$HOME``. The
 scratch home is tokenized ``<HOME>``, and each real install also records which
-files it wrote there (paths only, ``home/<adapter>.json``).
+files it wrote there (paths only, ``home/<adapter>.json``). The files it wrote
+under the install root go in one text bundle, ``rendered/<adapter>.txt``
+(``tests/_shared/golden_bundle.py``).
 """
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ from typing import Any
 from apothem.harnesses._shared import install_driver
 from apothem.lib import install_ledger, propagation
 from apothem.lib.harness_registry import HARNESS_REGISTRY
+from tests._shared.golden_bundle import write_bundle
 
 from ._oracle_norm import (
     _ISO_TS_RE,
@@ -78,7 +79,7 @@ ALL_ADAPTERS: list[str] = [entry.package_key for entry in HARNESS_REGISTRY]
 # Real-install byte-replay subset, chosen for adapter-shape diversity: user-scope
 # settings + interpreter, project-scope rules-dir, TOML agent conversion, and
 # project-scope TOML commands.
-REAL_SUBSET: list[str] = ["claude_code", "cursor", "codex", "gemini_cli"]
+REAL_SUBSET: list[str] = ["claude_code", "grok_build", "codex", "gemini_cli"]
 
 
 def _scope_kwarg(name: str, root: Path) -> dict[str, Path]:
@@ -216,8 +217,9 @@ def _dump_json(obj: Any, dest: Path) -> None:  # noqa: ANN401  # Any: serializes
 
 
 def _snapshot_rendered_tree(
-    root: Path, dest_dir: Path, *, outer: Path | None = None, home: Path | None = None
+    root: Path, dest: Path, *, outer: Path | None = None, home: Path | None = None
 ) -> None:
+    files: dict[str, bytes] = {}
     for path in sorted(p for p in root.rglob("*") if p.is_file()):
         rel = path.relative_to(root)
         if "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"}:
@@ -236,18 +238,17 @@ def _snapshot_rendered_tree(
         # dry-run golden carries its rendered diff.
         if path.name == "settings.local.json":
             continue
-        dest = dest_dir / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
         raw = path.read_bytes()
         try:
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
-            dest.write_bytes(raw)
+            files[rel.as_posix()] = raw
             continue
         normalized = tokenize_python_bin(
             _normalize_text(text, root=root, outer=outer, home=home)
         )
-        dest.write_text(normalized, encoding="utf-8", newline="\n")
+        files[rel.as_posix()] = normalized.encode("utf-8")
+    write_bundle(dest, files)
 
 
 def _capture_plan(name: str, out_root: Path) -> None:
@@ -304,10 +305,12 @@ def _capture_real_install(name: str, out_root: Path) -> None:
             )
             install_driver.finalize_install(run, root=install_root)
 
-        rendered_dir = out_root / "rendered" / name
-        if rendered_dir.exists():
-            shutil.rmtree(rendered_dir)
-        _snapshot_rendered_tree(install_root, rendered_dir, outer=scratch, home=home)
+        _snapshot_rendered_tree(
+            install_root,
+            out_root / "rendered" / f"{name}.txt",
+            outer=scratch,
+            home=home,
+        )
         # Which files the install wrote in the user home (paths only: the bytes
         # are the source's, and the rendered tree above pins the emission).
         _dump_json(

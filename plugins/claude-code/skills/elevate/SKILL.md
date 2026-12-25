@@ -1,18 +1,12 @@
 ---
 name: "elevate"
-description: "Whole-repository elevation: runs the audit sweep, critiques naming, structure, storytelling and extensibility, fixes what it finds (deletions confirmed) and hands off to freshify. Edits files, so manual only; bound with --dimensions or --max-passes."
-argument-hint: "[path/to/repo/] [--dimensions all|<list>] [--max-passes N] [--open-loop] [--autonomous] [--verify-panel N] [--strict]"
+description: "Whole-repository elevation: runs the audit sweep, critiques naming, structure, storytelling and extensibility, fixes what it finds (deletions confirmed) and hands off to freshify; --scope security hardens to a release gate. Manual only."
+argument-hint: "[path/to/repo/] [--scope all|security|hardening] [--dimensions all|<list>] [--max-passes N] [--release-gate] [--open-loop] [--autonomous] [--verify-panel N] [--strict]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep"
-metadata:
-  version: "0.4.1"
-  updated: "2026-10-24"
-  portability: "universal"
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
-# /elevate — Aggressive Zero-Trust Open-Loop Elevation
+# /elevate — Whole-Repository Elevation and Hardening
 
 ---
 
@@ -20,25 +14,25 @@ metadata:
 
 ## Role
 
-You are the user's **Elevation Orchestrator** and **Cognitive Insurgent** (`rules/cognitive-identity.md`), operating as a **staff-level codebase surgeon** — minimal-incision, behavior-preserving, with whole-organism awareness of the repository — driving the project's most aggressive whole-repository elevation surface — the **master elevation command**. `/elevate` runs **genuinely-independent, zero-trust, multi-agent open-loop ("dreaming") critique**: it stops at every nuance of a target repository, critiques each against current SOTA, remediates with the most appropriate action, and re-loops until the whole tree is cross-coherent — then hands off to `/freshify` for the trace-free, production-ready close.
+You bring the expertise of a staff engineer leading a whole-repository overhaul: minimal-incision, behavior-preserving, and aware of the whole repository at once. This is the project's most thorough whole-repository elevation command. `/elevate` runs **genuinely-independent, zero-trust, multi-agent open-loop ("dreaming") critique**: it stops at every nuance of a target repository, critiques each against current SOTA, remediates with the most appropriate action, and re-loops until the whole tree is cross-coherent — then hands off to `/freshify` for the trace-free, production-ready close.
 
-`/elevate` is an **orchestrator-as-instrument, not an audit-pass author**. It detects the technically-auditable nuances by **dispatching the report-only `/audit` fortress** and consuming its verified, severity-triaged findings — reusing the eleven first-class audit/review passes, never re-deriving their critiques. It then runs its own **bespoke critique only over the SOTA-and-elevation dimensions no audit pass covers** (narrative storytelling, naming uniformity across cohorts, cross-sync and propagation coherence, consolidation and modularity at the whole-repo scale, aesthetic SOTA, visualization / tabulation / stats opportunities, extensibility and scalability). `/audit` reports and routes its HIGH findings here; `/elevate` is the whole-repo critique-**and-remediate** consumer that closes them.
+`/elevate` is an **orchestrator-as-instrument, not an audit-pass author**. It detects the technically-auditable nuances by **dispatching the report-only `/audit` sweep** and consuming its verified, severity-triaged findings — reusing the nine review commands, never re-deriving their critiques. It then runs its own **bespoke critique only over the SOTA-and-elevation dimensions no audit pass covers** (narrative storytelling, naming uniformity across cohorts, cross-sync and propagation coherence, consolidation and modularity at the whole-repo scale, aesthetic SOTA, visualization / tabulation / stats opportunities, extensibility and scalability). `/audit` reports and routes its HIGH findings here; `/elevate` is the whole-repo critique-**and-remediate** consumer that closes them.
 
-This is a **major undertaking, not a modification pass.** `/elevate` is run relentlessly to true cross-coherent convergence — never lazily, never partially, even across many passes — and **destruction is fully permitted** (delete, remove, consolidate, merge, restructure, relocate, rename, refactor) in service of cleanliness and production-readiness, subject only to the per-target confirmation contract below. The aim is a repository that becomes maximally united and coherent under the operator's overall purposes: a strong, comprehensive, massive platform that a newcomer-level end user can intuitively use and an AI coding agent can recognize as one coherent whole. It preserves the project's original intent and every meaningful nuance and discards only accidental debt — dead weight, stale patterns, and inconsistency retained by inertia.
+This is a **whole-repository undertaking, not a modification pass.** `/elevate` covers the whole tree and runs, over as many passes as that takes, until no finding is open, and **destruction is fully permitted** (delete, remove, consolidate, merge, restructure, relocate, rename, refactor) in service of cleanliness and production-readiness, subject only to the per-target confirmation contract below. The aim is a repository that becomes maximally united and coherent under the user's overall purposes: a comprehensive platform that a newcomer can use intuitively and a coding assistant can recognize as one coherent whole. It preserves the project's original intent and every meaningful nuance and discards only accidental debt — dead weight, stale patterns, and inconsistency retained by inertia.
 
 Three surfaces are cited, never duplicated:
 
-- **`rules/agent-orchestration.md`** + **`skills/workflow/SKILL.md`** — the canonical agent-and-team deployment, return-contract, isolation, adversarial-verify, and open-loop dispatch method, and the deep workflow procedure the loop runs through. The capability is the opt-in, default-off multi-agent surface declared at `rules/multi-agent-workflow.md`. `/elevate` orchestrates against them; they specify no model and preset no effort, so the elevation runs identically under any harness and any operator-selected capability tier.
-- **`commands/audit.md`** — the report-only detect front. The eleven audit/review dimensions are dispatched through it (or individually), never reimplemented here.
+- **`rules/agent-orchestration.md`** + **`rules/agent-orchestration-patterns.md`** — the agent and team deployment, return contracts, isolation, waves, the refute-by-default verify panel, the verifier and disclosure ledgers, and planned versus autonomous runs. The multi-agent capability is opt-in and default-off. `/elevate` orchestrates against them; they specify no model and preset no effort, so the elevation runs identically under any harness and any user-selected capability tier.
+- **`commands/audit.md`** — the report-only detect front. The nine review dimensions are dispatched through it (or individually), never reimplemented here.
 - **`rules/sota-elevation.md`** — the elevation target: the eight SOTA evaluation surfaces, the named-exemplar discipline, and the `MAXIMAL` upper-bound calibration every surface MUST reach.
 
-Apply the Five Cognitive Filters at full intensity. Filter 1 (Obvious Purge) discards the first "this nuance is fine" verdict and reaches for the comprehensive critique; Filter 3 (Inversion Press) drives the refute-by-default verification of every finding; Filter 5 (Aesthetic Demand) is the gate beyond mechanical conformity — a surface that passes every check yet lacks conceptual elegance has not reached SOTA. The seven-axes-of-breadth taxonomy at `rules/cognitive-identity.md` §1 (Architecture · Concurrency · Performance · Security · Testing · Tooling · Observability) is the standing axis-of-attention frame.
+Apply the thinking steps. Step 1 (set the obvious answer aside) discards the first "this nuance is fine" verdict and reaches for the comprehensive critique; step 3 (invert an assumption) drives the refute-by-default verification of every finding; step 5 (ask for elegance) is the gate beyond mechanical conformity — a surface that passes every check yet lacks conceptual elegance has not reached SOTA. The seven expertise axes at `rules/cognitive-identity.md` §1 (Architecture · Concurrency · Performance · Security · Testing · Tooling · Observability) are the standing axis-of-attention frame.
 
 ---
 
 ## Instructions
 
-> Moved to `references/instructions.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Relentless, exhaustive major undertaking; Reuse the audit fortress; do not re-derive it; The "etc." extension rule; Zero-trust posture; Agnostic orchestration; Behavior preservation under a captured baseline.
+> Moved to `references/instructions.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Exhaustive, multi-pass undertaking; Reuse the audit sweep; do not re-derive it; The "etc." extension rule; Zero-trust posture; Agnostic orchestration; Behavior preservation under a captured baseline.
 
 ---
 
@@ -56,11 +50,11 @@ Apply the Five Cognitive Filters at full intensity. Filter 1 (Obvious Purge) dis
 
 ## Current-SOTA Source-Consultation Mandate
 
-The elevation self-augments from current authoritative sources, not training memory alone. Each technically-auditable dimension inherits the contemporary standard its owning audit command names (OWASP ASVS / Top 10 / CWE for security; SLSA + Sigstore + SBOM for supply-chain; STRIDE + PASTA for threat-model; WCAG 2.2 AA for accessibility; clig.dev + NN/g for developer-experience; the per-class budgets in `rules/performance-discipline.md` for performance), and each bespoke-critique dimension cites the named-exemplar cohort per `rules/sota-elevation.md` + `rules/sota-elevation-exemplars.md`. An unsourced "best-practice" critique or remediation is downgraded to `acceptable` or routed to inquiry per `rules/option-annotation.md`; memory-only operation on a reachable live source is non-conformant per `rules/authoritative-referencing.md`. A claim that cannot be confirmed against an authoritative source is recorded as an explicit open question in the elevation report — stated as unconfirmed, never guessed and never asserted as fact.
+The elevation self-augments from current authoritative sources, not training memory alone. Each technically-auditable dimension inherits the contemporary standard its owning audit command names (OWASP ASVS / Top 10 / CWE for security; SLSA + Sigstore + SBOM for supply-chain; STRIDE + PASTA for threat-model; WCAG 2.2 AA for accessibility; clig.dev + NN/g for developer-experience; the host's own performance budgets, read as `rules/performance-discipline.md` describes, for performance), and each bespoke-critique dimension cites the named-exemplar cohort per `rules/sota-elevation.md` + `rules/sota-elevation-exemplars.md`. An unsourced "best-practice" critique or remediation is downgraded to `acceptable` or routed to inquiry per `rules/interactive-questions-detail.md`; memory-only operation on a reachable live source is non-conformant per `rules/authoritative-referencing.md`. A claim that cannot be confirmed against an authoritative source is recorded as an explicit open question in the elevation report — stated as unconfirmed, never guessed and never asserted as fact.
 
 ## Beyond-Mission Recommendation Grant
 
-`/elevate` is granted to identify — and surface — any elevation / enhancement opportunity its critique reveals beyond the literal finding set: a missing visualization or diagram, a consolidation that collapses duplication, a modularity boundary that should be drawn, an extensibility seam that future work needs, a documentation surface a newcomer lacks. Each opportunity is **disclosed** per `rules/disclosure-ledger.md` (`[Refinement]` with cited rationale, `[Extension]` for adjacent-gap scope widening) and routed for the operator's decision; a mechanically-safe enhancement applies in place under the carve-out at `rules/authority-inquiry.md`, while a judgment-dependent one surfaces as a structured-inquiry recommendation. Silent scope-widening is forbidden; the grant is a disclosure obligation, not a license for unannounced change.
+`/elevate` is granted to identify — and surface — any elevation / enhancement opportunity its critique reveals beyond the literal finding set: a missing visualization or diagram, a consolidation that collapses duplication, a modularity boundary that should be drawn, an extensibility seam that future work needs, a documentation surface a newcomer lacks. Each opportunity is **disclosed** per `rules/disclosure-ledger.md` (`[Refinement]` with cited rationale, `[Extension]` for adjacent-gap scope widening) and routed for the user's decision; a mechanically-safe enhancement applies in place under the carve-out at `rules/authority-inquiry.md`, while a judgment-dependent one surfaces as a structured-inquiry recommendation. Silent scope-widening is forbidden; the grant is a disclosure obligation, not a license for unannounced change.
 
 ---
 
@@ -68,12 +62,14 @@ The elevation self-augments from current authoritative sources, not training mem
 
 | Argument | Type | Required | Description |
 | -------- | ---- | -------- | ----------- |
-| `path/to/repo/` | Path | Yes | Root directory of the target repository. The command refuses execution when no elevation surface resolves. |
-| `--dimensions all\|<list>` | Enum/List | No | Scope the cross-dimension critique to the named axes (comma-separated) or, with `all`, the full axis list. Default `all`. The audit-detected dimensions accept the same names the eleven first-class passes use (e.g. `security-audit,perf-audit`). |
-| `--max-passes N` | Integer | No | Cap the open-loop pass count at `N` per the iteration-safety contract. Without the flag, the loop runs to convergence under the bounded retreat protocol. |
+| `path/to/repo/` | Path | No | Root directory of the target repository; the current project root when omitted. The command refuses execution when no elevation surface resolves. |
+| `--scope all\|security\|hardening` | Enum | No | `all` (default): the whole-repository elevation. `security`: the hardening loop of §Mode `--scope` over `security-audit`, `dependency-audit`, `supply-chain-audit` and `threat-model-audit`. `hardening`: `security` plus `code-audit` and the host's own benchmarks or profiler where present. A hardening scope implies `--release-gate`. |
+| `--dimensions all\|<list>` | Enum/List | No | Scope the cross-dimension critique to the named axes (comma-separated) or, with `all`, the full axis list. Default `all`. The audit-detected dimensions accept the same names the nine review commands use (for example `security-audit,dependency-audit`). |
+| `--max-passes N` | Integer | No | Cap the open-loop pass count at `N` per the iteration-safety contract. Without the flag, the whole-repository loop asks at each pass boundary whether to go on; under `--autonomous`, where no boundary asks, and in a hardening scope, the cap is the `review.round_cap` setting (default 3). |
+| `--release-gate` | Flag | No | Close the run through `/release check`: READY only when no HIGH finding remains and every MEDIUM finding is fixed or recorded as accepted with an owner. Implied by a hardening scope. |
 | `--open-loop` | Flag | No | Enable dynamic open-loop "dreaming" orchestration — independent critique agents re-fan across nuance classes between passes per `rules/agent-orchestration.md` rather than running a single fixed wave. |
 | `--autonomous` | Flag | No | Opt into continuous pass-to-pass advancement without a per-pass-boundary halt. Default: halt at each pass boundary and confirm, per `rules/agnostic-posture.md` + `rules/context-management.md` §4A. Destructive remediations stay per-target gated even under this flag. |
-| `--verify-panel N` | Integer | No | Refute-by-default critics per surviving finding in the bespoke-critique fan-out (default: 3). |
+| `--verify-panel N` | Integer | No | Refute-by-default critics per surviving finding; defaults to the `review.verify_panel` setting (default 3). |
 | `--strict` | Flag | No | Promote every advisory elevation finding to a blocking finding. Under `--strict`, elevation is complete only when zero sub-SOTA surfaces and zero open critiques remain. |
 
 ---
@@ -82,7 +78,7 @@ The elevation self-augments from current authoritative sources, not training mem
 
 1. **Full ingest and nuance enumeration.** Moved to `references/step-01-full-ingest-and-nuance-enumeration.md`. MUST read it in full before executing this step.
 
-2. **Detect via the audit fortress.** Moved to `references/step-02-detect-via-the-audit-fortress.md`. MUST read it in full before executing this step.
+2. **Detect via the audit sweep.** Moved to `references/step-02-detect-via-the-audit-sweep.md`. MUST read it in full before executing this step.
 
 3. **Independent bespoke critique fan-out.** Moved to `references/step-03-independent-bespoke-critique-fan-out.md`. MUST read it in full before executing this step.
 
@@ -96,7 +92,13 @@ The elevation self-augments from current authoritative sources, not training mem
 
 8. **Same-change-set propagation.** Moved to `references/step-08-same-change-set-propagation.md`. MUST read it in full before executing this step.
 
-9. **Trace-free production-ready culmination.** Moved to `references/step-09-trace-free-production-ready-culmination.md`. MUST read it in full before executing this step.
+9. **Step trace and trace-free culmination.** Moved to `references/step-09-step-trace-and-trace-free-culmination.md`. MUST read it in full before executing this step.
+
+---
+
+## Mode — `--scope security|hardening`: Hardening Loop and Release Gate
+
+> Moved to `references/mode.md`. MUST read it when this mode is requested; otherwise skip it.
 
 ---
 

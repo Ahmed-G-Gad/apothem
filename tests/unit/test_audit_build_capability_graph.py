@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the capability-graph builder.
 
 ``apothem.audit.build_capability_graph`` registers one node per addressable

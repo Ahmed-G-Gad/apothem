@@ -1,15 +1,12 @@
 ---
 title: "Trae"
-description: "Trae(GA)를 위한 Apothem 하니스 어댑터."
+description: "Apothem이 Trae에 설정하는 것: 프로젝트 규칙 파일, 서브에이전트로 만든 도우미와 홈 디렉터리의 스킬, 서브에이전트에 필요한 스위치, 잘못될 수 있는 것."
 machineTranslated: true
-sourceHash: "1c892ed70350c956"
+sourceHash: "744c7f64ae7549d7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **벤더:** ByteDance
-- **설치 이름:** `trae`
-- **상태:** GA
-- **네이티브 구성:** `<project>/.trae/rules/apothem-rules.md`
+ByteDance의 Trae에는 프로젝트 규칙 파일 하나, 서브에이전트로 만든 Apothem의 도우미, 스킬이
+설치됩니다. 어댑터는 정식 출시(GA) 상태입니다.
 
 ## 설치
 
@@ -17,215 +14,72 @@ sourceHash: "1c892ed70350c956"
 apothem install --harness trae --project /path/to/project
 ```
 
-어댑터는 공유 Apothem 규칙 및 거버넌스 표면으로부터 프로젝트 범위 Trae 규칙 파일
-하나를 작성하고, Apothem의 도우미를 Trae 서브에이전트로 프로젝트에 작성합니다
-([서브에이전트](#서브에이전트) 참조).
+Trae에 도우미가 하나도 표시되지 않으면 **Settings > Beta > Subagents > Enable Subagents
+Directory**를 켜세요. Trae의 영어 문서는 이 스위치가 필요하다고 합니다. 나중에 업데이트된
+중국어 페이지는 대개 켜져 있다고 합니다.
 
-또한 프로젝트를 건드리기 전에 Apothem의 스킬과, 스킬이 인용하는 규칙 및 템플릿을
-사용자 홈에 작성합니다([프로젝트 외부의 파일](#프로젝트-외부의-파일) 참조).
+## 작성하는 파일
 
-**작성되는 파일:**
-
-- `<project>/.trae/rules/apothem-rules.md`, 규칙 파일.
-- 각 Apothem 도우미마다 `<project>/.trae/agents/<name>.md`, 프로젝트 안.
-- 각 Apothem 스킬과 커맨드마다 `~/.trae/skills/<name>/SKILL.md`, 사용자 홈 안.
-- `~/.config/apothem/rules/`와 `~/.config/apothem/templates/`, 사용자 홈 안.
-
-## 프로젝트 외부의 파일
-
-설치는 프로젝트에서 무엇이든 변경하기 전에 Apothem의 스킬도 사용자 홈에
-작성합니다.
-
-| 폴더 | Apothem이 그곳에 작성하는 것 |
+| 경로 | 내용 |
 | --- | --- |
-| `~/.trae/skills/` | 각 Apothem 스킬마다 `SKILL.md`가 든 폴더 하나, 그리고 각 Apothem 커맨드마다 폴더 하나(커맨드는 같은 이름의 스킬이 됩니다). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | 스킬과 규칙 파일이 참조하는 규칙과 템플릿. |
+| `<project>/.trae/rules/apothem-rules.md` | 규칙. Apothem 블록 아래에 추가한 텍스트는 그대로 남습니다 |
+| `<project>/.trae/agents/<name>.md` | Apothem 도우미마다 [서브에이전트](#서브에이전트) 하나 |
+| `~/.trae/skills/` | Apothem의 스킬과 명령. [홈 디렉터리](/docs/harnesses#skills-in-your-user-home)에 설치되며, 인용하는 규칙과 템플릿도 함께 설치됩니다. 이 폴더는 Trae만 읽습니다 |
 
-이 폴더들은 공유됩니다. 프로젝트 전용이 아닙니다.
+- **규칙은 항상 적용됩니다.** 파일은 `alwaysApply: true`와 `description`으로 시작하며, 이는
+  Trae의 Always Apply 모드입니다([Trae 규칙](https://docs.trae.ai/ide/rules)).
+- **나머지는 여러분의 것입니다.** `.trae/rules/`의 다른 파일, `~/.trae/user_rules`의 전역 규칙,
+  `.trae/skills/`의 프로젝트 스킬, `.trae/mcp.json`의 MCP 서버가 해당합니다. Trae에는
+  훅(`.trae/hooks.json`)과 자체 명령 파일(`.trae/commands/`)도 있습니다. Apothem은 둘 다
+  작성하지 않습니다. Apothem의 명령은 스킬로 제공됩니다.
 
-- `trae`를 설치하는 모든 프로젝트는 같은 `~/.trae/skills/` 사본을 사용하며, 설치는 매번 같은 파일을 그곳에 작성합니다. 그 폴더를 읽는 도구는 Trae뿐입니다. `~/.config/apothem/` 아래의 규칙과 템플릿은 다른 도구의 설치도 같은 파일로 작성합니다.
-- `--project`는 작성할 규칙 파일과 설치가 속하는 프로젝트를 선택합니다.
-  스킬이 가는 위치는 바꾸지 않습니다.
-- 설치는 저장소에 스킬이나 규칙 파일을 추가하지 않습니다. 프로젝트에는
-  규칙 파일과 `.trae/agents/`의 서브에이전트 파일, 그리고 모든 프로젝트 설치가
-  만드는 데이터 폴더(기본값 `.apothem/`)가 생깁니다.
-- 홈 폴더가 먼저 작성됩니다. 예를 들어 경로상의 폴더가 홈 디렉터리 밖으로
-  나가는 링크이거나(홈 안에 머무는 링크는 따라갑니다) 쓸 수 없어서 이 작업이
-  실패하면, 설치는 프로젝트에서 무엇이든 변경되기 전에 오류와 함께 중단됩니다.
-- Apothem 스킬의 이름을 가졌지만 Apothem이 작성하지 않은 스킬 폴더는 그대로
-  두며, 설치는 그 폴더를 지목하는 경고를 출력합니다. 이름을 바꾸거나 옮긴 다음
-  `apothem update`를 실행하세요. 그 이름이 점유되어 있는 동안 `apothem verify`는 실패합니다.
-- 파일은 합쳐서 몇 메가바이트 정도입니다.
-
-설치는 `--project` 밖에 작성하는 폴더를 지목하는 메모를 출력하며,
-`--dry-run`은 그 폴더들을 나열합니다.
+**브라우저와 데스크톱:** 브라우저 제어는 Settings > Browser에서 Trae가 내장 브라우저를 제어하도록 허용하면 내장 기능으로 사용할 수 있습니다. 데스크톱 제어는 직접 추가하는 MCP 서버에서 옵니다.
 
 ## 서브에이전트
 
-Trae는 [Trae 서브에이전트 문서](https://docs.trae.ai/ide/subagents)에 따라
-`<project>/.trae/agents/`의 Markdown 파일에서 서브에이전트를 읽습니다. 설치는
-Apothem 도우미마다 파일 하나를 그 폴더에 작성합니다. 프로젝트용으로만
-설치합니다. 문서는 사용자 수준 폴더를 `~/.trae-cn/agents/`로 제시하는 반면
-다른 모든 Trae 사용자 폴더는 `~/.trae/` 아래에 있으며, Apothem은 국제판 설치가
-어느 쪽을 읽는지 확인하지 않았으므로 어느 쪽에도 작성하지 않습니다.
+Trae는 `.trae/agents/`에서 서브에이전트마다 Markdown 파일 하나를 읽습니다
+([Trae 서브에이전트](https://docs.trae.ai/ide/subagents)). Apothem의 파일은 일반 프로젝트
+파일입니다([커밋하거나 ignore 처리](/docs/harnesses#helper-files-in-a-project)).
 
-각 파일은 도우미의 지침을 변경 없이 유지하며 다음 프런트매터 키를
-담습니다.
-
-| 키 | Apothem이 작성하는 것 |
+| 키 | Apothem이 작성하는 값 |
 | --- | --- |
-| `name`, `description` | 도우미의 이름과 설명. Trae는 둘 다 필요로 합니다. |
-| `tools` | 도우미에게 허용된 도구, 쉼표로 구분된 하나의 문자열. |
-| `disallowedTools` | 도우미에게 거부된 도구, 쉼표로 구분된 하나의 문자열. Trae는 이를 `tools`보다 우선 적용합니다. 도우미에게 거부된 도구가 없으면 생략됩니다. |
+| `name`, `description` | 도우미 자체의 값. Trae에는 둘 다 필요합니다 |
+| `tools` | 허용된 도구. 쉼표로 구분한 문자열 하나입니다 |
+| `disallowedTools` | 거부된 도구. 같은 형식입니다. Trae는 `tools`보다 우선해서 적용합니다. 없으면 생략합니다 |
 
-Trae의 서브에이전트 페이지에 있는 도구 이름만 작성됩니다.
+- **도구 이름.** Trae의 페이지에 있는 이름만 작성합니다: `Bash`, `Edit`, `Glob`, `Grep`,
+  `Read`, `Skill`, `TodoWrite`, `WebFetch`, `WebSearch`, `Write`, `LSP`. `MultiEdit`이나
+  `PowerShell` 같은 다른 이름은 두 키 모두에서 뺍니다.
+- **도구 패턴.** `Bash(rm *)`는 이 목록에 쓸 형식이 없습니다. 허용 패턴은 빼고, 거부 패턴은 도구
+  전체를 거부합니다.
+- **파일을 편집할 수 없는 도우미**는 여전히 편집할 수 없습니다. `Write`와 `Edit`이 거부됩니다.
+- **턴 제한 없음.** Trae는 턴 제한을 문서화하지 않았으므로 도우미 자체의 제한은 작성하지
+  않습니다.
+- **모델.** `model` 키는 작성하지 않으므로 도우미는 채팅 창에서 선택한 모델을 사용합니다.
+  `mcpServers` 키도 작성하지 않습니다.
+- **프로젝트만.** Trae의 페이지는 사용자 폴더를 `~/.trae-cn/agents/`로 안내하지만, 다른 사용자
+  폴더는 `~/.trae/` 아래에 있습니다. 국제판 설치가 어느 쪽을 읽는지 Apothem이 확인하지 못했으므로
+  둘 다 작성하지 않습니다.
+- **Trae가 문서화하지 않은 것:** 목록에 없는 키를 어떻게 처리하는지, 그리고 통합된
+  "all-new TRAE"의 두 번째 창에서도 IDE 창처럼 `.trae/agents/`가 동작하는지.
 
-```text
-Bash, Edit, Glob, Grep, Read, Skill, TodoWrite, WebFetch, WebSearch, Write, LSP
-```
+## Trae의 스킬
 
-소스가 지칭하지만 그 목록에 없는 도구(예: `MultiEdit` 또는
-`PowerShell`)는 두 필드 모두에서 빠집니다. `Bash(rm *)`처럼 패턴이 붙은 도구는
-쉼표 목록에서 표현할 형식이 없습니다. 허용된 도구로서는 빠지고, 거부된
-도구로서는 도구 전체를 거부합니다. 파일을 편집할 수 없는 도우미는 그 제한을
-유지합니다. 도구 중에 `Write`나 `Edit`를 나열하지 않으며 둘 다 거부합니다. Trae는
-턴 제한을 문서화하지 않으므로 도우미의 `maxTurns`는 작성되지 않습니다. 설치는
-`model` 키를 작성하지 않으므로 도우미는 채팅 상자에서 선택한 모델을 사용하며,
-`mcpServers` 키도 작성하지 않습니다.
+- **이 폴더를 쓰는 이유.** Trae는 **Enable .agents Skills Directory**를 켰을 때만 공유
+  `.agents/skills/` 폴더를 읽으므로, Apothem은 `~/.trae/skills/`를 사용합니다.
+- **중국판(TRAE CN)은** `~/.trae-cn/skills/`를 문서화합니다. 변경 이력에 따르면 두 판의 전역 스킬
+  폴더는 개인판에 한해 호환됩니다. 다른 판이 `~/.trae/skills/`를 읽는지는 Apothem이 확인하지
+  못했습니다.
+- **이름.** Trae에는 자체 `/plan`이 있으므로 Apothem의 것은 뺍니다
+  ([설치별 이름](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **확인되지 않음:** Trae가 목록에 없는 `SKILL.md` 헤더 키를 어떻게 처리하는지.
 
-알아 둘 사항:
+## 문제와 해결 방법
 
-- Trae의 영어 문서는 `.trae/agents/`를 로드하기 전에 **Settings > Beta > Subagents >
-  Enable Subagents Directory**를 켜라고 합니다. 나중에 업데이트된 중국어
-  페이지는 이 기능이 보통 기본으로 켜져 있다고 합니다. Trae가 도우미를 하나도
-  나열하지 않으면 그 스위치를 확인하세요.
-- 서브에이전트 파일은 일반 프로젝트 파일입니다. 프로젝트와 함께 커밋하거나
-  `.trae/agents/`를 `.gitignore`에 나열하세요. Apothem이 대신 선택하지 않습니다.
-- Apothem 도우미의 이름을 가진 여러분의 파일은 `~/.apothem/backups/` 아래에
-  저장된 다음 교체됩니다. 제거는 이를 되돌려 놓지 않습니다.
-  다른 이름의 파일은 절대 건드리지 않습니다.
-- Trae의 문서는 나열하지 않은 프런트매터 키를 어떻게 처리하는지, 또는
-  `.trae/agents/`가 통합된 "all-new TRAE"의 두 번째 창에서도 IDE 창에서처럼
-  적용되는지 밝히지 않습니다.
+| 보이는 현상 | 해야 할 일 |
+| --- | --- |
+| Trae에 Apothem 도우미가 하나도 표시되지 않음 | **Settings > Beta > Subagents > Enable Subagents Directory**를 켠 다음 새 채팅을 시작하세요 |
 
-## 프로필에서 네이티브 구성으로의 매핑
-
-어댑터는 Apothem의 공유 프로필을 읽고 매 `apothem install` 또는 `apothem update`
-실행마다 프로젝트 규칙 파일을 렌더링합니다. 공유 프로필이 진실의 원천입니다.
-생성된 파일에 대한 프로젝트 로컬 편집은 다음 동기화가 Apothem 관리 콘텐츠를
-교체하기 전에 백업됩니다.
-
-이 파일은 `alwaysApply: true`와 `description`을 설정하는 YAML 프런트매터로
-시작하며, 이는 [Trae 규칙 문서](https://docs.trae.ai/ide/rules)에 따른 Trae의
-Always Apply 모드입니다. Apothem 관리 블록이 그 뒤에 오며, 블록 뒤에 여러분이
-추가한 텍스트는 매 동기화 때 유지됩니다.
-
-## 호환성 참고 사항
-
-Trae의 현재 규칙 표면은 `.trae/rules/` 아래에서 프로젝트 범위로 지정되며, 전역
-규칙은 `~/.trae/user_rules` 아래에 있습니다. 어댑터는 전용 `apothem-rules.md`
-파일을 작성하며, 그 디렉터리의 다른 규칙 파일이나 여러분의 전역 규칙을 절대
-덮어쓰지 않습니다.
-`.trae/mcp.json` 도구 서버 표면과 프로젝트 `.trae/skills/` 스킬 표면은 운영자
-소유입니다. Apothem은 이를 작성하지 않습니다.
-
-Trae는 전역 스킬용으로 `~/.trae/skills/`를 문서화합니다. 도구 간 공용
-`.agents/skills/` 폴더는 `Enable .agents Skills
-Directory` 설정을 켠 뒤에만 읽으므로, 설치는 Trae 폴더에 작성합니다. 중국판
-(TRAE CN)은 대신 `~/.trae-cn/skills/`를 문서화합니다. 그 변경 로그에 따르면
-TRAE CN과 국제판의 전역 스킬 디렉터리는 개인판에 한해서만 호환됩니다. 설치는
-`~/.trae/skills/`에만 작성하며, Apothem은 다른 TRAE CN 판이 그것을 읽는지
-확인하지 않았습니다. Apothem은 또한 Trae가 나열하지 않은 `SKILL.md` 헤더 키를
-어떻게 처리하는지도 확인하지 않았습니다.
-
-## 검증
-
-```bash
-apothem verify --harness trae --project /path/to/project
-```
-
-verify 명령은 다음을 확인합니다.
-
-1. 네이티브 구성이 예상 경로에 존재합니다.
-2. `.trae/agents/` 폴더를 포함해 각 관리 대상이 존재하고, 관리되는 파일은 비어
-   있지 않으며, JSON 또는 YAML 구성은 파싱됩니다. 설치된 파일이 그 프로필과도
-   일치하는지 확인하려면 `--profile PATH`를 추가하세요. `.trae/agents/`에 대해서는
-   각 도우미 파일이 그 안에 있는지가 아니라 폴더가 존재하는지를 확인합니다.
-   `apothem diff --harness trae --project /path/to/project` 명령은 누락되었거나
-   오래된 도우미 파일을 나열합니다.
-3. 어느 설치가 작성했든 모든 Apothem 스킬 폴더가 `SKILL.md`와 함께 제자리에
-   있으며, Apothem 이름을 가진 스킬 폴더 중 Apothem이 작성하지 않은 것에 속하는
-   폴더가 없습니다. 확인이 실패하면 누락되었거나 외부의 폴더를 지목합니다.
-4. 어댑터별 검증 루틴이 성공을 보고합니다.
-
-## 업데이트
-
-```bash
-apothem update --harness trae --project /path/to/project
-```
-
-현재 공유 프로필 상태에서 프로젝트 규칙 파일을 다시 도출합니다.
-
-업데이트는 또한 파일이 현재 파일과 다른 스킬 폴더를 다시 작성합니다.
-스킬을 작성하지 않던 이전 릴리스로 설치했다면 업데이트가 스킬을 추가합니다.
-현재 파일과 다른 서브에이전트 파일을 다시 작성하고, 누락된 파일은 추가합니다.
-
-## 제거
-
-```bash
-apothem uninstall --harness trae --project /path/to/project
-```
-
-`<project>/.trae/rules/apothem-rules.md`에서 Apothem 블록과 Apothem이 그 위에
-작성한 프런트매터를 제거하고, 그 안의 나머지 텍스트는 그대로 둡니다. 파일은 그
-안에 다른 내용이 하나도 남지 않은 경우에만 삭제됩니다. 변경하기 전에 파일의
-타임스탬프가 찍힌 사본이 `~/.apothem/backups/` 아래에 저장되며, 프로젝트에는
-백업 파일이 남지 않습니다. 공유 프로필 YAML과 Apothem 엔진은 영향을 받지
-않습니다.
-
-제거는 또한 `<project>/.trae/agents/`에 작성한 서브에이전트 파일을 제거하고
-그곳의 다른 파일은 유지합니다. 폴더가 비게 되면 폴더를 제거합니다.
-`~/.trae/skills/`에 작성한 스킬 폴더와 `~/.config/apothem/`의 규칙 및 템플릿도
-제거하지만, 다른 Apothem 설치가 더 이상 사용하지 않을 때만 제거합니다. 다른
-프로젝트나 그 폴더를 공유하는 다른 도구가 사용하고 있을 수 있습니다. 그런 경우
-제거는 폴더를 유지하고 어느 설치가 사용 중인지 출력하며, 마지막 제거가 폴더를
-제거합니다. 그 폴더에 여러분이 추가한 파일은 남으며, 비게 된 폴더는 제거됩니다.
-각 폴더는 제거되기 전에 `~/.apothem/backups/` 아래에 백업됩니다.
-
-## 적합성 게이트
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-프로젝트 폴더에서 실행하세요. Windows에서는 `python3` 대신 `python`과 전체 경로를
-사용하세요. Windows PowerShell과 cmd는 `~`를 확장하지 않기 때문입니다.
-PowerShell에서는 `$HOME\.apothem\src\apothem\conformity\gate.py`, cmd에서는
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`입니다. 이 경로는
-설치 프로그램이 엔진을 두는 곳이며, `-E -s`는 여러분의 `PYTHONPATH`와 사용자
-site-packages가 게이트에 닿지 않게 합니다. [적합성 게이트](/docs/conformity-gate)에서
-둘 다와 다른 설치 방식을 설명합니다.
-
-## 문제 해결
-
-| 증상 | 해결 방법 |
-|---------|-----|
-| 구성 파일을 찾을 수 없음 | `apothem install --harness trae --project /path/to/project`를 다시 실행 |
-| 검증 실패 | `apothem update --harness trae --project /path/to/project`를 실행한 다음 다시 검증 |
-| Trae가 Apothem 도우미를 하나도 나열하지 않음 | Settings > Beta > Subagents > Enable Subagents Directory를 켠 다음 새 채팅을 시작 |
-| `apothem verify`가 누락된 스킬 폴더를 지목함 | `apothem install --harness trae --project /path/to/project`를 실행. 폴더를 복원합니다 |
-| 설치 또는 업데이트가 스킬 폴더를 건너뛰었다고 경고함 | Apothem 스킬의 이름을 가진 폴더가 스킬 폴더에 이미 있고 Apothem이 작성하지 않았습니다. 이름을 바꾸거나 옮긴 다음 `apothem update`를 실행 |
-| 설치가 프로젝트를 변경하기 전에 중단됨 | 홈에서의 쓰기가 실패했습니다. 오류를 읽고 지목된 폴더(홈 디렉터리 밖으로 나가는 링크, 폴더가 있어야 할 자리의 파일, 또는 읽기 전용 폴더)를 고친 다음 다시 설치 |
-| 예기치 않은 구성 내용 | `~/.config/apothem/profile.yaml` 또는 `--profile PATH`를 확인한 다음 `apothem update --harness trae --project /path/to/project`를 다시 실행 |
-
-## 구성 노브
-
-| 플래그 | 기본값 | 설명 |
-|------|---------|-------------|
-| `--dry-run` | `false` | 파일을 작성하지 않고 설치를 미리 봅니다. |
-
-## 함께 보기
-
-- [전체 하니스](/docs/harnesses) — 지원되는 도구의 전체 카탈로그
-- [설치 가이드](/docs/install) — 이 하니스에 Apothem 설치
-- [`apothem harnesses` 참조](/docs/cli-reference/harnesses) — CLI에서 어댑터를 나열하고 검사
+모든 도구에 공통인 내용: [확인, 업데이트, 제거](/docs/harnesses#check-update-and-uninstall),
+[적합성 게이트](/docs/harnesses#conformity-gate),
+[자주 발생하는 문제](/docs/harnesses#common-problems).

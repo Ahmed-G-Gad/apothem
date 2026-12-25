@@ -1,8 +1,6 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # TRACE-MATRIX — `[SUITE_NAME]`
 
-> **Purpose.** Bidirectional traceability surface mapping every spec requirement to the phase(s) that satisfy it, and every phase to the requirement(s) it covers. Closes the **all-tier** drift-prevention invariant per `src/apothem/rules/canonical-layout.md` §7.2: at small tier a narrative trace table inside `PLAN-NOTES.md` substitutes for this formal file; at medium and large tier the formal matrix is materialized at the suite root.
+> **Purpose.** Bidirectional traceability surface mapping every spec requirement to the phase(s) that satisfy it, and every phase to the requirement(s) it covers. Closes the **all-tier** drift-prevention invariant per `src/apothem/rules/canonical-layout-reporting-tiers.md` §7.2: at small tier a narrative trace table inside `PLAN-NOTES.md` substitutes for this formal file; at medium and large tier the formal matrix is materialized at the suite root.
 >
 > **Stable-ID convention** (medium+ tier per §7.2). Every prose directive line in `_spec/spec.md` becomes `R-NNNN` (zero-padded sequential within the suite). Every phase number becomes `P-NN` (matching `phases/NN-kebab-topic/`). Sub-phases use `P-NN.L` (matching `phases/NN-topic/NNL-subtopic/`). The matrix's row × column cells record presence / absence of mapping with the cell legend at §1.
 >
@@ -64,14 +62,14 @@
 
 ## 5. Small-Tier Substitution
 
-At small tier (per `src/apothem/rules/canonical-layout.md` §7.1), the formal matrix file is replaced by a narrative trace table inside the plan suite's notes file. The narrative form preserves the bidirectional invariant — every requirement names the phase(s) that satisfy it; every phase names the requirement(s) it covers — without the per-cell two-dimensional grid. A small-tier suite that grows past the 50-phase or 100-spec boundary materializes this formal matrix in the same change-set as the medium-tier transition (per §7.5 of the canonical-layout companion).
+At small tier (per `src/apothem/rules/canonical-layout-reporting-tiers.md` §7.1), the formal matrix file is replaced by a narrative trace table inside the plan suite's notes file. The narrative form preserves the bidirectional invariant — every requirement names the phase(s) that satisfy it; every phase names the requirement(s) it covers — without the per-cell two-dimensional grid. A small-tier suite that reaches `plan.phase_tiers.medium` phases (default 50) or `plan.spec_tiers.medium` specs (default 100) materializes this formal matrix in the same change-set as the medium-tier transition (per §7.5 of the canonical-layout companion).
 
 ---
 
-## 6. Bindings (§0.j five-direction)
+## 6. Bindings
 
 - **Drives →** Every `/plan-review` cycle's drift audit (the §4 orphan tables produce review findings); every medium-to-large tier transition's matrix-decomposition step (the matrix splits along the sub-suite federation seam at large tier per `MASTER-INDEX.md` §5); every fresh-session understanding of "what spec coverage looks like" without re-reading every PHASE.md.
-- **Satisfies →** `src/apothem/rules/canonical-layout.md` §7.2 drift-prevention trace-matrix mechanism (all-tier obligation); the §7.5 tier-transition emission contract for the small→medium boundary.
+- **Satisfies →** `src/apothem/rules/canonical-layout-reporting-tiers.md` §7.2 drift-prevention trace-matrix mechanism (all-tier obligation); the §7.5 tier-transition emission contract for the small→medium boundary.
 - **Established by ↑** `src/apothem/rules/canonical-layout-reporting-tiers.md` §7 Three-Tier Scalability Framework; the §7.2 drift-prevention mechanisms there (the trace-matrix row of which this template is the materialization).
 - **Gated by ←** Tier classification (small-tier suites substitute the §5 narrative form); the assignment of stable IDs (`R-NNNN`, `P-NN`) at `/plan-generate` time gates this template's authorability — without IDs the matrix has no row / column keys.
 - **Cross-bound with ↔** `src/apothem/templates/master-index-template.md` (sibling drift-prevention surface — its §1 spec-section anchor table and §2 phase anchor table together provide the row / column legends this matrix consumes); `PLAN-NOTES.md` (small-tier substitute lives there per §5; deferred-orphan rationales recorded there); every `phases/NN-kebab-topic/REPORT.md` (the verification-surface column resolves to a REPORT.md path); `_spec/spec.md` (the Source column anchors every row to a spec section).

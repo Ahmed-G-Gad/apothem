@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the diagram-staleness-grep validator.
 
 Covers the fixture pair plus the C5 fence-recognition fix: indented

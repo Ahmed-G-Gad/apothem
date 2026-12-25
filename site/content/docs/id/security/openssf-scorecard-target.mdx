@@ -1,55 +1,50 @@
 ---
 title: "Postur OpenSSF Scorecard"
-description: "Target OpenSSF Scorecard milik Apothem dan permukaan bukti yang digunakan untuk menjaga skor terus membaik."
+description: "Apa yang mendukung tiap pemeriksaan OpenSSF Scorecard untuk Apothem, pemeriksaan mana yang tetap di bawah 10 karena disengaja, dan kapan skornya diperbarui."
 machineTranslated: true
-sourceHash: "9f1955ad5cb7c858"
+sourceHash: "9d714d918fb22bdf"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem membidik skor OpenSSF Scorecard maksimum sambil menjaga fasad publik tetap jujur tentang apa yang dapat dan tidak dapat disimpulkan Scorecard dari repositori baru dengan pemelihara tunggal. Dokumen ini mencantumkan setiap pemeriksaan, permukaan bukti yang mendukungnya, dan kontrol yang menjaga postur tetap mutakhir.
+Apothem menargetkan skor OpenSSF Scorecard tertinggi yang didukung oleh buktinya. Lihat skor terkini di [penampil Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem). Halaman ini mencantumkan apa yang mendukung tiap pemeriksaan; daftar milik Scorecard menjelaskan [apa yang diukur masing-masing](https://github.com/ossf/scorecard/blob/main/docs/checks.md).
 
-Skor aktual ada di [penampil Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem); lencananya ada di [header README](https://github.com/ahmed-g-gad/apothem/blob/main/README.md).
+## Apa yang mendukung tiap pemeriksaan
 
-## Matriks bukti per pemeriksaan
-
-| Pemeriksaan | Permukaan bukti | Catatan |
+| Pemeriksaan | Bukti | Catatan |
 |---|---|---|
-| **Binary-Artifacts** | [binary-artifacts-sweep.md](/docs/security/binary-artifacts-sweep) | Nol biner yang dapat dieksekusi dilacak di sumber; arsip distribusi yang dihasilkan tetap berada di `dist/`. |
-| **Branch-Protection** | [branch-protection-ruleset.md](/docs/security/branch-protection-ruleset) | `main` dilindungi sebelum promosi rilis publik; force-push dan penghapusan diblokir setelah commit rilis baru mendarat. |
-| **CI-Tests** | [`.github/workflows/ci.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) | Matriks Pytest, ruff, mypy, Trivy, build dokumentasi, dan pemeriksaan smoke pengemasan. |
-| **CII-Best-Practices** | [Lencana OpenSSF Best Practices](/docs/security/openssf-best-practices) | Halaman OpenSSF Best Practices menjawab ke-67 kriteria passing, dengan bukti untuk masing-masing. Proyek ini terdaftar di bestpractices.dev sebagai [proyek 16427](https://www.bestpractices.dev/en/projects/16427) dan memegang lencana passing sejak 2026-11-08, yang dihitung oleh pemeriksaan ini. |
-| **Code-Review** | Proteksi branch + CODEOWNERS | Pull request diwajibkan untuk `main` bagi semua orang kecuali admin repositori, dan proteksi branch mensyaratkan 0 tinjauan yang menyetujui selama proyek memiliki satu pemelihara (lihat [branch-protection-ruleset.md](/docs/security/branch-protection-ruleset)); riwayat Scorecard tetap terbatas hingga ada PR yang ditinjau. |
-| **Contributors** | [AUTHORS](https://github.com/ahmed-g-gad/apothem/blob/main/AUTHORS) | Proyek baru dengan satu pemelihara tidak dapat membuat-buat riwayat kontribusi multi-organisasi; ini membaik secara alami seiring bergabungnya kontributor. |
-| **Dangerous-Workflow** | Audit alur kerja | Tidak ada `pull_request_target`; Actions dipatok per SHA dan dicakup dengan izin eksplisit. |
-| **Dependency-Update-Tool** | [`.github/dependabot.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/dependabot.yml) | Dependabot mengusulkan pembaruan mingguan yang dikelompokkan untuk pin GitHub Actions, situs web, lockfile pengemas vsce, pip CI yang dikunci-hash, hook pre-commit, dan digest image build fuzzing, serta pembaruan bulanan untuk lockfile channel-smoke; pembaruan keamanan Dependabot mencakup setiap manifest yang terdeteksi, kecuali kumpulan lengkap dependensi dan perkakas CI di `scripts/ci/`, yang dibuat ulang oleh `scripts/dev/refresh_ci_locks.py` ketika sebuah peringatan menyebut paket yang terkunci. `.gitattributes` mempertahankan satu berkas ini di arsip sumber GitHub, yang dibaca oleh pemindaian dalam mode arsip bawaan action; alur kerja Scorecard berjalan dalam mode git dan membacanya dari klon. |
-| **Fuzzing** | [`tests/fuzz/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/fuzz) + [`.github/workflows/fuzzing.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/fuzzing.yml) | Lima target fuzz Atheris mencakup parser yang membaca berkas yang ditulis operator atau yang dapat dirusak oleh crash: pembaca konfigurasi JSONC / JSON5 (dicocokkan dengan `json.loads` pada setiap masukan yang diterima keduanya), penggabungan dan penghapusan entri hook dalam berkas hook yang mungkin juga disunting operator, pemuat profil bersama, ledger instalasi, dan probe frontmatter. ClusterFuzzLite membangunnya dari [`.clusterfuzzlite/`](https://github.com/ahmed-g-gad/apothem/tree/main/.clusterfuzzlite) dalam image Python OSS-Fuzz, yang dipatok per digest. Ia melakukan fuzzing pada setiap pull request yang menyentuh `src/apothem/` selama lima menit dan menggagalkannya bila menemukan crash apa pun, serta melakukan fuzzing selama lima belas menit setiap hari untuk menumbuhkan korpus yang disimpan. Scorecard mengakui target `import atheris` dan penyiapan ClusterFuzzLite. Setiap eksekusi tes CI juga memutar ulang masukan benih setiap target, sehingga crash yang sudah diperbaiki tetap diperbaiki di setiap sistem operasi. Tes properti Hypothesis di [`tests/property/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/property) tetap berjalan berdampingan; Scorecard tidak menghitungnya. |
-| **License** | [LICENSE](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) | Lisensi MIT di akar repositori. |
-| **Maintained** | Riwayat Git | Commit rilis saat ini dan irama alur kerja yang aktif menunjukkan pemeliharaan; repositori yang sangat baru mungkin menerima peringatan usia. |
-| **Packaging** | [`.github/workflows/`](https://github.com/ahmed-g-gad/apothem/tree/main/.github/workflows) | Alur kerja rilis, Pages, dan npmjs.com yang menghasilkan sdist, wheel, SBOM, provenans SLSA, dan tanda tangan Sigstore. |
-| **Pinned-Dependencies** | Audit alur kerja + persyaratan yang dikunci-hash | Actions dipatok per SHA, dan base image build fuzzing dipatok per digest; perkakas rilis, peningkatan pip CI, dependensi proyek dan tes CI, serta perkakas CI (`ruff`, `bandit`, `pip-audit`, `pip-licenses`, `pre-commit`) dipasang dengan `--require-hashes`. Pemasangan proyek, tes, dan perkakas membaca sembilan lockfile di `scripts/ci/`; peningkatan pip dan perkakas rilis masing-masing membaca lockfile sendiri, dan paket itu sendiri dipasang dengan `--no-deps -e .`. |
-| **SAST** | [`.github/workflows/codeql.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/codeql.yml) | Kueri CodeQL `security-extended` di seluruh Python dan Actions. |
-| **Security-Policy** | [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) | Kebijakan pengungkapan terkoordinasi, matriks versi yang didukung, dan lini masa respons. |
-| **Signed-Releases** | [`.github/workflows/release.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/release.yml) | Tanda tangan keyless Sigstore, provenans SLSA, SBOM, checksum, dan artefak rilis. |
-| **Token-Permissions** | Audit alur kerja | Alur kerja secara default menggunakan izin baca-saja; cakupan tulis bersifat lokal-job dan terikat pada operasi deployment/paket. |
-| **Vulnerabilities** | [`.github/workflows/pip-audit.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pip-audit.yml) + [`.github/workflows/dependency-review.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/dependency-review.yml) | Pemindaian kerentanan mingguan dan pemindaian CI dengan unggahan SARIF; gerbang dependency-review memblokir pull request yang memperkenalkan dependensi yang rentan atau berlisensi tidak diizinkan. Pemeriksaan ini sendiri mencari di OSV dependensi yang ditemukannya di manifest repositori, sehingga `pip-audit.yml` juga mengkueri OSV (`pip-audit -s osv`) dan temuan di sana cocok dengan temuan pemeriksaan. |
+| **Binary-Artifacts** | [Penyisiran artefak biner](/docs/security/binary-artifacts-sweep) | Tidak ada biner terkompilasi atau terpaket di kode sumber. |
+| **Branch-Protection** | [Proteksi branch](/docs/security/branch-protection-ruleset) | `main` menerima perubahan lewat pull request dengan 12 pemeriksaan wajib. Force push dan penghapusan diblokir untuk semua orang; admin dapat melewati sisanya. |
+| **CI-Tests** | [`ci.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) | Matriks Pytest, ruff, mypy, Trivy, build dokumentasi, dan uji asap pengemasan. |
+| **CII-Best-Practices** | [OpenSSF Best Practices](/docs/security/openssf-best-practices) | [Proyek 16427](https://www.bestpractices.dev/en/projects/16427) memegang lencana passing sejak 2026-11-08. |
+| **Code-Review** | [Proteksi branch](/docs/security/branch-protection-ruleset) dan [CODEOWNERS](https://github.com/ahmed-g-gad/apothem/blob/main/.github/CODEOWNERS) | 0 persetujuan yang diwajibkan selama proyek hanya punya satu pemelihara, sehingga skornya tetap rendah sampai ada pull request yang ditinjau. |
+| **Contributors** | [AUTHORS](https://github.com/ahmed-g-gad/apothem/blob/main/AUTHORS) | Satu pemelihara; skor hanya bisa naik ketika kontributor dari organisasi lain bergabung. |
+| **Dangerous-Workflow** | Berkas workflow | Tanpa `pull_request_target`. Actions dipin dengan SHA commit dan berjalan dengan izin eksplisit. |
+| **Dependency-Update-Tool** | [`dependabot.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/dependabot.yml) | Pembaruan mingguan berkelompok untuk action workflow, situs web, vsce, pip CI, hook pre-commit, dan image fuzzing; bulanan untuk uji asap instalasi. Pembaruan keamanan juga mencakup manifes lain, kecuali lockfile di `scripts/ci/`: bila sebuah peringatan menyebut paket di sana, jalankan `scripts/dev/refresh_ci_locks.py`. |
+| **Fuzzing** | [`tests/fuzz/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/fuzz), [`.clusterfuzzlite/`](https://github.com/ahmed-g-gad/apothem/tree/main/.clusterfuzzlite), dan [`fuzzing.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/fuzzing.yml) | Lima target Atheris mencakup pembaca konfigurasi JSONC / JSON5, penggabungan dan pembuangan entri hook, pemuat profil bersama, ledger instalasi, dan pemeriksa frontmatter. ClusterFuzzLite melakukan fuzzing pada tiap pull request yang menyentuh `src/apothem/` selama lima menit dan menggagalkannya bila terjadi crash, serta melakukan fuzzing selama lima belas menit setiap hari. Setiap pengujian CI memutar ulang masukan benih. Scorecard tidak menghitung pengujian Hypothesis di [`tests/property/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/property). |
+| **License** | [LICENSE](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) | MIT, di akar repositori. |
+| **Maintained** | Riwayat Git | Commit dan aktivitas issue terbaru. |
+| **Packaging** | [Workflow](https://github.com/ahmed-g-gad/apothem/tree/main/.github/workflows) | Workflow rilis, npm, dan Pages menerbitkan paket. |
+| **Pinned-Dependencies** | Berkas workflow dan requirements yang dikunci dengan hash | Di bawah 10 karena disengaja; lihat [Membaca skor](#membaca-skor). |
+| **SAST** | [`codeql.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/codeql.yml) | Kueri CodeQL `security-extended` untuk Python dan Actions. |
+| **Security-Policy** | [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) | Pelaporan privat, versi yang didukung, dan waktu tanggapan. |
+| **Signed-Releases** | [`release.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/release.yml) | Tanda tangan keyless Sigstore, SLSA level 3 provenance, SBOM, dan checksum. |
+| **Token-Permissions** | Berkas workflow | Hanya baca secara bawaan; cakupan tulis ditetapkan pada satu job yang membutuhkannya. |
+| **Vulnerabilities** | [`pip-audit.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pip-audit.yml) dan [`dependency-review.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/dependency-review.yml) | Pemindaian mingguan, ditambah gerbang yang memblokir pull request yang menambahkan dependensi rentan atau lisensi yang tidak diizinkan. Scorecard mencari dependensi di OSV, jadi `pip-audit.yml` juga begitu (`pip-audit -s osv`). |
 
-## Interpretasi skor
+## Membaca skor
 
-Scorecard menilai setiap pemeriksaan pada skala 0-10 dan skor keseluruhan adalah rata-rata tertimbang. Kontrol yang bergantung pada riwayat repositori, pendaftaran pihak ketiga, atau keragaman kontributor dilacak secara eksplisit alih-alih diklaim berlebihan. Penyimpangan pada pemeriksaan apa pun yang dikendalikan berkas memicu remediasi segera.
+Tiap pemeriksaan diberi skor 0 sampai 10, dan skor keseluruhan adalah rata-rata berbobot. Code-Review dan Contributors bergantung pada orang dan riwayat, bukan pada berkas di repositori. Penurunan pada pemeriksaan apa pun yang dikendalikan oleh berkas segera diperbaiki.
 
-Alur kerja Scorecard menjalankan action-nya dengan `file_mode: git`, sehingga Scorecard membaca klon repositori. Arsip sumber tidak menyertakan `.github/` (`export-ignore` di `.gitattributes`). Karena itu, dalam mode arsip bawaan action, alur kerja akan tersembunyi dari Dangerous-Workflow, Token-Permissions, Pinned-Dependencies, dan Packaging.
+**Workflow memindai sebuah klon.** Workflow menjalankan action dengan `file_mode: git`, sehingga Dangerous-Workflow, Token-Permissions, Pinned-Dependencies, dan Packaging membaca workflow dari repositori itu sendiri, apa pun isi arsip sumber GitHub.
 
-Pinned-Dependencies sengaja tetap di bawah 10, dengan dua alasan. Generator SLSA dirujuk dengan tag rilisnya, satu-satunya pengecualian dari patokan SHA, karena provenansnya ditambatkan pada tag tersebut. Alur kerja evals memasang CLI Claude Code dengan `npm install --global` pada versi yang dipilih di setiap eksekusi. Setiap pemasangan Python yang dipindai Scorecard di alur kerja dikunci-hash, atau merupakan pemasangan lokal paket itu sendiri atau wheel yang dibangun dalam eksekusi yang sama. Satu patokan berada di luar yang dibaca Scorecard: action ClusterFuzzLite dipatok per commit, tetapi `action.yml`-nya menjalankan image build dan run ClusterFuzzLite dengan tag `v1`, yang tidak dapat ditimpa oleh alur kerja.
+**Pinned-Dependencies tetap di bawah 10** karena dua alasan:
 
-## Irama penyegaran
+- Generator SLSA dirujuk dengan tag rilisnya, satu-satunya pengecualian dari pin SHA, karena provenance-nya bertumpu pada tag tersebut.
+- Workflow evals memasang CLI Claude Code dengan `npm install --global`, pada versi yang dipilih untuk tiap eksekusi.
 
-- **Per push:** alur kerja Scorecard dijalankan ulang pada setiap push ke `main`.
-- **Mingguan:** Senin 02:30 UTC — menangkap perubahan metodologi penilaian upstream + kerentanan baru yang diungkapkan terhadap dependensi terpatok yang ada.
-- **Per rilis:** sebelum promosi publik, pemelihara memverifikasi permukaan penampil Scorecard yang aktif dan mencatat batasan keadaan platform apa pun.
+Semua hal lain yang dibaca Scorecard sudah dipin. Instalasi Python di workflow memakai `--require-hashes` (sembilan berkas lock di `scripts/ci/`, satu untuk peningkatan versi pip, dan satu untuk peralatan rilis), atau merupakan instalasi lokal dari paket itu sendiri atau dari wheel yang dibangun dalam eksekusi yang sama. Basis image fuzzing dipin dengan digest. Satu pin berada di luar apa yang dibaca Scorecard: action ClusterFuzzLite dipin dengan commit, tetapi menjalankan image build dan run miliknya dengan tag `v1`, yang tidak bisa ditimpa oleh workflow.
 
-## Referensi
+## Kapan skor diperbarui
 
-- [OpenSSF Scorecard](https://github.com/ossf/scorecard) — proyek upstream
-- [Referensi pemeriksaan Scorecard](https://github.com/ossf/scorecard/blob/main/docs/checks.md) — semantik per pemeriksaan
-- [`ossf/scorecard-action`](https://github.com/ossf/scorecard-action) — pembungkus GitHub Actions
-- [Kerangka kerja SLSA](https://slsa.dev/) — tingkat rantai pasok (apothem dirilis pada SLSA-3)
+- Pada setiap push ke `main`.
+- Setiap Senin pukul 02.30 UTC, yang menangkap perubahan penilaian dan kerentanan yang baru diungkap.
+- Sebelum tiap rilis, pemelihara memeriksa penampil dan mencatat batasan apa pun yang ditetapkan platform.

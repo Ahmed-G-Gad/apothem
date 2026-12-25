@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Write a runbook for when the payments queue backs up: the trigger, diagnosis, action, verification and rollback sections, with a rollback for every action.

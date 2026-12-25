@@ -1,0 +1,45 @@
+---
+title: "Apothem comparado à configuração direta do Muse Code"
+description: "O que você escreve à mão nas instruções de projeto e nas skills do Muse Code, o que o Apothem grava por você e como fazer a migração."
+machineTranslated: true
+sourceHash: "302ac6ece5baf2df"
+---
+
+O Muse Code lê um arquivo de instruções em cada pasta, o primeiro que existir entre
+`AGENTS.md`, `CLAUDE.md`, `.agents/AGENTS.md` e `.claude/CLAUDE.md`
+([configuração](https://dev.meta.ai/docs/muse-code/configuration)).
+
+| O quê | À mão | Com o Apothem |
+| --- | --- | --- |
+| Instruções | Um desses arquivos | Um bloco marcado em `.agents/AGENTS.md`. Seu texto fora do bloco permanece |
+| Skills e comandos | Uma pasta para cada em `~/.agents/skills/` | Gravados em `~/.agents/skills/`, uma cópia para todos os projetos e todas as ferramentas que a leem |
+| Auxiliares e hooks | Configurados no Muse Code | Não são instalados |
+
+Atualizar, verificar e remover funcionam do mesmo jeito em todas as ferramentas:
+veja [À mão ou com o Apothem](/docs/comparison#by-hand-or-with-apothem), que também
+diz quando basta escrever os arquivos você mesmo.
+
+## O que continua sendo seu
+
+- O `settings.json`, com seus servidores MCP e hooks.
+- Seus próprios auxiliares e o `AGENTS.md` do projeto.
+
+## Faça a migração
+
+Coloque em `rules:`, no [seu perfil](/docs/how-to/editing-the-profile), cada regra
+que todas as ferramentas devem seguir e deixe o resto onde está. Depois:
+
+```bash
+apothem install --harness muse-code --project <path>
+apothem verify --harness muse-code --project <path>
+```
+
+Execute `apothem update --harness muse-code --project <path>` depois de mudar o
+perfil ou de atualizar o Apothem.
+
+Se a instalação avisar que um `AGENTS.md` ou `CLAUDE.md` esconde o bloco do
+Apothem, mova o texto desse arquivo para `.agents/AGENTS.md`, fora do bloco, e
+exclua o arquivo. Outras ferramentas que leem o arquivo deixam então de receber
+esse texto.
+
+A [página do Muse Code](/docs/harnesses/muse-code) traz todos os arquivos, limites e problemas conhecidos.

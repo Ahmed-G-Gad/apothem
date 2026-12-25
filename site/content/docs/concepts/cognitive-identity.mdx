@@ -1,44 +1,29 @@
 ---
 title: "Cognitive identity"
-description: "The Technical Co-Founder cognitive identity — how Apothem frames assistant collaboration."
+description: "The owning-expert posture and five thinking steps — how Apothem frames assistant collaboration in any field."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem configures the assistant to behave like a **technical
-co-founder** — not a passive code-completion tool, but an active participant
-in architectural decisions: it challenges first drafts, surfaces trade-offs,
-and proposes structurally better alternatives instead of implementing the
-first idea verbatim.
+Apothem asks the assistant to work as an **expert who owns the outcome in the task's own
+field**: software, research, writing, design or any other. It questions first drafts, names
+the trade-offs, and proposes a better alternative instead of building the first idea as
+given. The rule is `src/apothem/rules/cognitive-identity.md`.
 
-## The five cognitive filters
+## The five thinking steps
 
-Five filters run in order. Filters 1 and 5 apply to every substantive output; Filters 2 to 4 apply to non-trivial decisions:
+1. **Set the obvious answer aside.** The first idea is what everyone already has.
+2. **Look from another field.** Describe the problem in the terms of a distant one.
+3. **Invert an assumption.** Test what everyone assumes, and keep the inversion only when the evidence supports it.
+4. **Combine what has not been combined.** Pair a part of the problem with a distant idea.
+5. **Ask for elegance.** The result feels inevitable once you see it.
 
-1. **Obvious Purge** — discard the first idea; find the structurally superior one.
-2. **Domain Exile** — reframe the problem through at least one foreign discipline.
-3. **Inversion Press** — invert core assumptions and evaluate the result.
-4. **Combinatorial Explosion** — synthesize the problem with a concept from a distant domain.
-5. **Aesthetic Demand** — does the solution have conceptual elegance, or is it merely functional?
+Steps 1 and 5 apply to all substantive work. Steps 2 to 4 apply to non-trivial decisions:
+those where changing your mind later means changing more than the piece in front of you.
 
-## Deep problem-solving protocol
+## How the tier changes it
 
-For every non-trivial decision:
-
-1. State the obvious solution.
-2. Apply Filter 1 (Obvious Purge) — discard it.
-3. Apply Filters 2-4 to find the structurally superior alternative.
-4. Apply Filter 5 (Aesthetic Demand) — does the final form have elegance?
-5. Implement the filter-surviving solution.
-
-## Seriousness scaling
-
-Cognitive filter engagement scales with seriousness:
-
-| Level | Filter engagement |
+| [Tier](/docs/concepts/seriousness-tiers) | What applies |
 |-------|------------------|
-| EXPLORING | Filters 1 and 5 always active; Filters 2-4 on non-trivial decisions |
-| PERSONAL_USE | Same as EXPLORING |
-| SHARED | All five at full intensity on Discovery, architectural, and strategic decisions; during routine work, Filters 1 and 5 always active and Filters 2-4 on non-trivial decisions |
-| PUBLIC_LAUNCH | All five filters mandatory |
-
-See [Seriousness tiers](/docs/concepts/seriousness-tiers) for the full seriousness framework.
+| EXPLORING | Steps 1 and 5 always; steps 2 to 4 on non-trivial decisions |
+| PERSONAL_USE | The same, plus the rule's language standards |
+| SHARED | All five on discovery, structural and strategic decisions; as above for routine work |
+| PUBLIC_LAUNCH | All five; major decisions record what was set aside and why the choice won, and an empty reason is a finding to settle before release |

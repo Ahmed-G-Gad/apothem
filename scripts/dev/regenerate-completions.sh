@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
 
 # Run this script after a CLI surface change to re-emit the completion scripts;
 # byte-identical regeneration is the verification check.
@@ -9,7 +8,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/src/apothem/cli/completions"
 mkdir -p "$OUT"
 
-# Every golden is the SPDX header followed by `apothem completion <shell>`.
+# Every golden is the output of `apothem completion <shell>`.
 # That command pins the `apothem` program name and the _APOTHEM_COMPLETE
 # variable, so the emitted script does not depend on how the interpreter was
 # invoked. Click's `<shell>_source` env-var protocol is not used here: it
@@ -28,8 +27,8 @@ PYTHON="${APOTHEM_PYTHON:-python}"
 # Each script is generated into a temp file and promoted only on success: shell
 # redirection opens its target with O_TRUNC before the command runs, so writing
 # straight to the golden destroyed it the instant a generator failed.
-# The quieter case is worse — a generator that exits 0 emitting nothing left a
-# header-only file that the byte-identical verification check then treats as
+# The quieter case is worse — a generator that exits 0 emitting nothing left an
+# empty file that the byte-identical verification check then treats as
 # canonical, while the script still printed success.
 for shell in bash zsh fish powershell; do
   case "$shell" in
@@ -49,10 +48,7 @@ for shell in bash zsh fish powershell; do
     echo "error: apothem.$ext generated empty; refusing to overwrite the golden" >&2
     exit 1
   fi
-  {
-    printf '# SPDX-License-Identifier: MIT\n\n'
-    cat "$_body"
-  } > "$_out"
+  cat "$_body" > "$_out"
   rm -f "$_body"
   mv "$_out" "$OUT/apothem.$ext"
   printf '  ✓ %s\n' "apothem.$ext"

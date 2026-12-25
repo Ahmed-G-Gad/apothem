@@ -1,65 +1,48 @@
 ---
 title: "/security-audit"
-description: "/security-audit — Audit complet de la posture de sécurité face à OWASP ASVS 4.0 ou à une version ultérieure, et à l'OWASP Top 10."
+description: "Audite un dépôt au regard de l'OWASP ASVS 5.0, de l'OWASP Top 10 et du CWE Top 25."
 machineTranslated: true
-sourceHash: "b290645873a5fae6"
+sourceHash: "7c0de1c3efe3f97c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Auditeur de sécurité
-- **Position dans le pipeline :** forteresse
+Cherche les secrets divulgués, les injections, le code dangereux et les dépendances
+vulnérables. Pour une modification non validée par un commit, utilisez la revue de sécurité
+de votre outil. Pour les menaces visant la conception, utilisez
+[`/threat-model-audit`](/docs/pipeline/threat-model-audit).
 
-Audit complet de la posture de sécurité face à OWASP ASVS 4.0 ou à une version ultérieure, et à l'OWASP Top 10.
+## Utilisation
 
-Le socle de la commande est la dernière version de correctif de l'ASVS 4.0 ; elle ne consulte pas elle-même les versions plus récentes de l'ASVS. Les constats citent les chapitres ASVS par numéro et titre abrégé, par exemple V5 (Validation, Sanitization, Encoding), V12 (File and Resources) et V14 (Configuration).
-
-## Invocation canonique
-
-```bash
-/security-audit
+```text
+/security-audit path/to/repo/ [--focus CATEGORY] [--dry-run]
 ```
 
-Avec des arguments :
+| Argument | Effet |
+| --- | --- |
+| `path/to/repo/` | Obligatoire. Un arbre de travail git. |
+| `--focus CATEGORY` | Vérifie une catégorie du tableau ci-dessous. |
+| `--dry-run` | Indique ce qui serait vérifié, sans rien écrire. |
 
-```bash
-/security-audit [path/to/repo/] [--focus CATEGORY] [--dry-run]
-```
+| Catégorie | Couvre |
+| --- | --- |
+| `secrets` | Les clés et mots de passe divulgués, dans les fichiers et dans tout l'historique git |
+| `injection` | Injections, validation des entrées, modèles de fichiers, expressions régulières, chargement dynamique |
+| `deserialization` | Chargement non sûr de données |
+| `path-traversal` | Les chemins qui sortent de leur dossier |
+| `dependencies` | Les paquets vulnérables |
+| `codeql` | Le rapport de l'analyseur statique que le projet exécute |
+| `permissions` | Les autorisations trop larges |
 
-## Entrées
+## À quoi s'attendre
 
-Dépôt hôte à un commit git épinglé
+- Les constats citent l'exigence de la norme et le commit audité. La commande utilise
+  ASVS 5.0, Top 10:2025 et le CWE Top 25 de 2026, ou une édition plus récente, qu'elle
+  nomme.
+- Les secrets sont masqués dans le rapport. La commande demande avant de tester si l'un
+  d'eux fonctionne encore.
+- Un projet sans analyseur statique reçoit un constat MEDIUM.
+- Elle refuse quand il n'est pas clair que vous avez le droit de tester le code.
 
-## Sorties
+## Ce qui est écrit
 
-Constats de sécurité dans `_inputs/security-audit-findings.md`
-
-## En aval
-
-L'étape security-audit de la Séquence de Relecture d'Audit
-
-## Phases du flux de travail
-
-La commande exécute six phases d'audit : ingestion des entrées, secrets et permissions, validation des entrées et injection, désérialisation et traversée de chemins, CVE des dépendances et CodeQL, et émission des constats avec le portail de validation.
-
-## Modes d'échec
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Prérequis incomplet | Phase dépendante non terminée | Achevez d'abord la phase amont |
-| Portail de qualité FAIL | La sortie ne respecte pas les normes | Corrigez la sortie et relancez |
-| Cible refusée | Le chemin n'est pas un répertoire de travail git | Passez la racine du dépôt comme chemin |
-
-## Exemples
-
-```bash
-# Dry-run to preview what would happen
-/security-audit --dry-run
-
-# Execute against a host repository
-/security-audit path/to/repo/
-```
-
-## Renvois
-
-- [Aperçu du pipeline](/docs/pipeline)
-- [Modèle de Suite de Plan Maître](/docs/reference/commands)
+`_inputs/security-audit-findings.md`, ou un chemin que vous indiquez. Voir les
+[règles communes aux audits](/docs/pipeline#rules-the-audits-share).

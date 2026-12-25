@@ -1,15 +1,12 @@
 ---
 title: "Zed"
-description: "Apothem-Harness-Adapter für Zed (GA)."
+description: "Was Apothem für Zed einrichtet: die Projektdatei .rules und gemeinsame Skills, warum .rules eine andere Anweisungsdatei verdecken kann, Remote-Projekte und was schiefgehen kann."
 machineTranslated: true
-sourceHash: "d521bf95df3d1574"
+sourceHash: "5f257a423860a5f6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Anbieter:** Zed Industries
-- **Installationsname:** `zed`
-- **Status:** GA
-- **Native Konfiguration:** `<project>/.rules`
+Zed von Zed Industries erhält eine Anweisungsdatei für das Projekt und Apothems Skills. Der
+Adapter ist allgemein verfügbar (GA).
 
 ## Installation
 
@@ -17,9 +14,24 @@ sourceHash: "d521bf95df3d1574"
 apothem install --harness zed --project /path/to/project
 ```
 
-Der Adapter schreibt aus der gemeinsamen Regel- und Governance-Oberfläche von
-Apothem eine Zed-Anweisungsdatei mit Projektgeltungsbereich. Zed liest eine
-einzige Projekt-Anweisungsdatei, nämlich den ersten Treffer in dieser Liste:
+## Was geschrieben wird
+
+| Pfad | Was es ist |
+| --- | --- |
+| `<project>/.rules` | Ein Apothem-Block. Ihr Text darum herum bleibt |
+| `~/.agents/skills/` | Apothems Skills und Befehle, [in Ihrem Home-Verzeichnis](/docs/harnesses#skills-in-your-user-home), mit den Regeln und Vorlagen, auf die sie verweisen |
+
+Zed hat keinen Ordner für einzelne Regeldateien, deshalb steht der gesamte Regelsatz in
+`.rules`. Ihre globalen Anweisungen (`~/.config/zed/AGENTS.md` oder unter Windows
+`%APPDATA%\Zed\AGENTS.md`) und die MCP-Server in Ihren Einstellungen (`context_servers`)
+gehören Ihnen. Apothem schreibt keines von beiden.
+
+**Browser und Desktop:** Der Zed Agent hat kein eigenes Browser- oder Desktop-Werkzeug; beides stammt aus einem MCP-Server, den Sie hinzufügen.
+
+## `.rules` verdeckt Ihre anderen Anweisungsdateien
+
+Zed liest in einem Projekt nur eine Anweisungsdatei, die erste, die es in dieser Liste findet
+([Zed-Anweisungen](https://zed.dev/docs/ai/instructions)):
 
 ```text
 .rules
@@ -33,182 +45,45 @@ CLAUDE.md
 GEMINI.md
 ```
 
-Es gibt kein werkzeugspezifisches Regelverzeichnis, daher landet die gesamte
-Apothem-Oberfläche in der flachen Datei `.rules` an der Spitze dieser Liste.
+Zed nennt `AGENTS.md` seine Haupt-Anweisungsdatei und behält `.rules` aus Gründen der
+Kompatibilität. Eine neue `.rules` verdeckt also eine `AGENTS.md` oder `CLAUDE.md`, die Ihr
+Projekt bereits verwendet. Die Installation ändert diese Dateien nicht. Wenn `.rules` nur den
+Apothem-Block enthält und eine Datei darunter Ihren Text, geben Installation und
+Aktualisierung eine Warnung aus, die diese Datei nennt. Kopieren Sie, was Sie brauchen, in
+`.rules`, außerhalb des Apothem-Blocks.
 
-Außerdem schreibt er die Skills von Apothem sowie die Regeln und Templates, auf
-die sie verweisen, in Ihr Home-Verzeichnis, bevor er das Projekt anfasst (siehe
-[Dateien außerhalb des Projekts](#dateien-außerhalb-des-projekts)).
+Hinweise aus Apothem-Installationen können sagen, dass Zed auch eine andere Datei lädt, etwa
+`AGENTS.md`, wenn nichts darüber in der Liste existiert. Solange `.rules` da ist, lädt Zed
+sie nicht.
 
-**Geschriebene Dateien:**
+## Skills in Zed
 
-- `<project>/.rules`, die Anweisungsdatei.
-- `~/.agents/skills/<name>/SKILL.md` für jeden Apothem-Skill und -Befehl, in Ihrem Home-Verzeichnis.
-- `~/.config/apothem/rules/` und `~/.config/apothem/templates/`, in Ihrem Home-Verzeichnis.
+- **Größengrenze.** Zed begrenzt die Namen und Beschreibungen aller Ihrer Skills auf
+  insgesamt 50 KB. Was nicht hineinpasst, lässt es mit einer Warnung weg
+  ([Zed-Skills](https://zed.dev/docs/ai/skills)). Die von Apothem belegen etwa 17 KB.
+- **Skills, die nur Sie starten können.** Ein Skill mit `disable-model-invocation: true` wird
+  dem Agenten nicht angeboten. Führen Sie ihn als Slash-Befehl aus oder nennen Sie ihn mit
+  einer @-Erwähnung.
+- **Vertrauen.** Zed lädt die eigenen Skills eines Projekts nur in einem vertrauenswürdigen
+  Worktree. Für den Ordner im Home-Verzeichnis, den Apothem nutzt, stellt die Dokumentation keine solche
+  Bedingung.
+- **Remote-Projekte.** Über SSH, in WSL oder in einem Dev-Container lesen aktuelle
+  Zed-Releases Skills aus dem Home-Verzeichnis des entfernten Rechners
+  ([Remote-Projekte](https://zed.dev/docs/ai/skills#remote-projects)). Führen Sie die
+  Installation auch dort aus.
+- **Namen.** Zed verwendet keinen der Namen von Apothem, andere Werkzeuge, die diesen Ordner
+  lesen, aber schon. Deshalb fehlen `goal`, `plan` und `research`
+  ([Namen je Installation](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **Nicht bestätigt:** wie Zed einen Header-Schlüssel in `SKILL.md` behandelt, den es nicht
+  aufführt.
 
-## Dateien außerhalb des Projekts
+## Probleme und Lösungen
 
-Die Installation schreibt außerdem die Skills von Apothem in Ihr
-Home-Verzeichnis, bevor sie irgendetwas im Projekt ändert:
-
-| Ordner | Was Apothem dort schreibt |
+| Was Sie sehen | Was zu tun ist |
 | --- | --- |
-| `~/.agents/skills/` | Einen Ordner mit einer `SKILL.md` für jeden Apothem-Skill und einen für jeden Apothem-Befehl (ein Befehl wird zu einem Skill gleichen Namens). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Die Regeln und Templates, auf die die Skills und die Anweisungsdatei verweisen. |
+| Zed folgt Ihrer `AGENTS.md` oder `CLAUDE.md` nicht mehr | `.rules` verdeckt sie. Kopieren Sie den Text in `.rules`, außerhalb des Apothem-Blocks |
+| Apothems Skills fehlen in einem Remote-Projekt | Führen Sie die Installation auf dem entfernten Rechner aus |
 
-Diese Ordner werden gemeinsam genutzt. Sie gehören nicht exklusiv zum Projekt:
-
-- Jedes Projekt, in das Sie `zed` installieren, und jede andere Apothem-Installation, die den Ordner nennt, nutzt dieselbe Kopie und schreibt dieselben Dateien, daher spielt die Reihenfolge Ihrer Installationen keine Rolle. Mehrere andere Werkzeuge lesen `~/.agents/skills/` ebenfalls; die [Harness-Registry](/docs/reference/harness-registry#shared-roots) listet sie auf.
-- `--project` legt fest, welche Anweisungsdatei geschrieben wird und zu welchem
-  Projekt die Installation gehört. Es ändert nicht, wohin die Skills gehen.
-- Die Installation fügt Ihrem Repository keine Skill- oder Regeldatei hinzu. Das
-  Projekt erhält die Anweisungsdatei sowie den Datenordner, den jede
-  Projektinstallation anlegt, standardmäßig `.apothem/`.
-- Die Home-Ordner werden zuerst geschrieben. Schlägt das fehl, etwa weil ein
-  Ordner im Pfad ein Link ist, der aus Ihrem Home-Verzeichnis herausführt (einem
-  Link, der darin bleibt, wird gefolgt), oder nicht beschreibbar ist, bricht die
-  Installation mit dem Fehler ab, bevor sich im Projekt etwas ändert.
-- Ein Skill-Ordner mit dem Namen eines Apothem-Skills, den Apothem nicht
-  geschrieben hat, bleibt unangetastet, und die Installation gibt eine Warnung
-  aus, die ihn nennt. Benennen Sie ihn um oder verschieben Sie ihn und führen Sie
-  dann `apothem update` aus. `apothem verify` schlägt fehl, solange dieser Name
-  belegt ist.
-- Die Dateien umfassen zusammen einige Megabyte.
-
-Die Installation gibt einen Hinweis aus, der die Ordner nennt, die sie außerhalb
-von `--project` schreibt, und `--dry-run` listet sie auf.
-
-## Zuordnung von Profil zu nativer Konfiguration
-
-Der Adapter liest Apothems gemeinsames Profil und rendert die Projektdatei
-`.rules` bei jedem Lauf von `apothem install` oder `apothem update`. Das
-gemeinsame Profil ist die Quelle der Wahrheit; eine bereits vorhandene `.rules`
-(oder projektlokale Änderungen an der generierten Datei) wird gesichert, bevor
-die nächste Synchronisierung den von Apothem verwalteten Inhalt ersetzt.
-
-## Kompatibilitätshinweise
-
-Zed nennt `AGENTS.md` seine primäre Anweisungsdatei und behält die Projektdatei
-`.rules` als unterstützte Kompatibilitätsdatei bei
-([Zed-Anweisungen](https://zed.dev/docs/ai/instructions)). Weil Zed nur den
-ersten Treffer liest, verdeckt eine neue `.rules` eine `AGENTS.md`, eine
-`CLAUDE.md` oder jede andere weiter unten in der Liste stehende Datei, auf die
-sich das Projekt bereits stützt. Die Installation bearbeitet diese Dateien
-niemals. Wenn `.rules` nur den Apothem-Block enthält und eine Datei mit
-niedrigerer Priorität Ihren Text enthält, geben Installation und Aktualisierung
-eine Warnung aus, die die verdeckte Datei nennt; kopieren Sie die Anweisungen,
-die Sie benötigen, außerhalb des Apothem-Blocks in `.rules`, damit sie in Zed
-erhalten bleiben.
-
-Die Hinweise, die andere Apothem-Installationen ausgeben, wenn sie `AGENTS.md`
-oder eine andere weiter unten in der Liste stehende Datei schreiben, nennen Zed
-nur unter einer Bedingung als Leser: Zed lädt diese Datei nur, wenn das Projekt
-keine der Dateien weiter oben in der Liste hat. Diese Installation schreibt
-`.rules`, daher gelten diese Hinweise in einem Projekt, in dem sie lief, erst
-für Zed, nachdem `.rules` entfernt wurde. Dasselbe gilt für die Hinweise, die
-diese Installation selbst ausgibt: Enthält `AGENTS.md` oder eine andere
-gemeinsam genutzte Datei weiter unten in der Liste den Apothem-Block einer
-anderen Installation, ist der Hinweis, dass Zed diese Datei ebenfalls lädt, an
-eine Bedingung geknüpft, die wegen der neuen `.rules` nicht zutrifft, bis
-`.rules` entfernt wird.
-
-Die globale Anweisungsdatei `~/.config/zed/AGENTS.md` und der
-MCP-Context-Server-Block (`.zed/settings.json` `context_servers`) gehören dem
-Operator; Apothem schreibt sie nicht.
-
-Zed lädt globale Skills nur aus `~/.agents/skills/`, in einem flachen Layout mit
-einem Ordner pro Skill; das ist das Layout, das die Installation schreibt. Zed
-macht projektlokale Skills von einem vertrauenswürdigen Worktree abhängig, und
-seine Dokumentation knüpft keine solche Bedingung an den globalen Ordner. Ein
-Bericht nannte eine Größenbegrenzung für den Skill-Katalog, den Zed an das Modell
-sendet; Apothem hat sie nicht bestätigt, ebenso wenig, ob ein Skill, der den
-Modellaufruf abschaltet, darauf angerechnet wird. Die Namen und Beschreibungen
-der Skills von Apothem umfassen zusammen etwa 17 KB. Apothem hat außerdem nicht
-bestätigt, wie Zed einen Header-Schlüssel in `SKILL.md` behandelt, den es nicht
-aufführt.
-
-## Verifizierung
-
-```bash
-apothem verify --harness zed --project /path/to/project
-```
-
-Der verify-Befehl bestätigt, dass:
-
-1. Die native Konfiguration liegt am erwarteten Pfad.
-2. Jedes verwaltete Ziel existiert; verwaltete Dateien sind nicht leer, und JSON- oder YAML-Konfigurationen lassen sich parsen. Fügen Sie `--profile PATH` hinzu, um außerdem zu bestätigen, dass die installierten Dateien zu diesem Profil passen.
-3. Jeder Apothem-Skill-Ordner ist mit einer `SKILL.md` vorhanden, gleich welche
-   Installation ihn geschrieben hat, und kein Skill-Ordner mit einem
-   Apothem-Namen gehört zu etwas, das Apothem nicht geschrieben hat. Eine
-   fehlgeschlagene Prüfung nennt die fehlenden oder fremden Ordner.
-4. Die adapterspezifische Verifizierungsroutine meldet Erfolg.
-
-## Aktualisierung
-
-```bash
-apothem update --harness zed --project /path/to/project
-```
-
-Leitet die Projektdatei `.rules` aus dem aktuellen Zustand des gemeinsamen
-Profils neu ab.
-
-Die Aktualisierung schreibt außerdem jeden Skill-Ordner neu, dessen Dateien von
-den aktuellen abweichen. Wenn Sie mit einem früheren Release installiert haben,
-das keine Skills schrieb, fügt die Aktualisierung sie hinzu.
-
-## Deinstallation
-
-```bash
-apothem uninstall --harness zed --project /path/to/project
-```
-
-Entfernt den verwalteten Block von Apothem aus der nativen Konfigurationsdatei `.rules` und lässt Ihren eigenen Text stehen. Die Datei wird nur gelöscht, wenn darin nichts anderes mehr übrig bleibt. Vor der Änderung wird eine Kopie der Datei mit Zeitstempel unter `~/.apothem/backups/` gespeichert; im Projekt bleibt keine Sicherungsdatei zurück. Die YAML-Datei des gemeinsamen Profils und die Apothem-Engine bleiben unberührt.
-
-Die Deinstallation entfernt außerdem die Skill-Ordner, die sie in
-`~/.agents/skills/` geschrieben hat, sowie die Regeln und Templates in
-`~/.config/apothem/`, aber nur, wenn keine andere Apothem-Installation sie noch
-nutzt. Ein anderes Projekt oder ein anderes Werkzeug, das den Ordner teilt, kann
-das tun. In diesem Fall behält die Deinstallation die Ordner, gibt aus, welche
-Installation sie nutzt, und die letzte Deinstallation entfernt sie. Dateien, die
-Sie diesen Ordnern hinzugefügt haben, bleiben bestehen, und ein leer
-zurückbleibender Ordner wird entfernt. Jeder Ordner wird unter
-`~/.apothem/backups/` gesichert, bevor er entfernt wird.
-
-## Konformitäts-Gate
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Führen Sie ihn in Ihrem Projektordner aus. Verwenden Sie unter Windows `python`
-statt `python3` und den vollständigen Pfad, da Windows PowerShell und cmd `~`
-nicht expandieren:
-`$HOME\.apothem\src\apothem\conformity\gate.py` in PowerShell oder
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` in cmd. Der Pfad ist
-der Ort, an dem der Installer die Engine ablegt, und `-E -s` hält Ihren
-`PYTHONPATH` und Ihre Benutzer-site-packages vom Gate fern;
-[Konformitäts-Gate](/docs/conformity-gate) erklärt beides sowie die anderen
-Installationsarten.
-
-## Fehlerbehebung
-
-| Symptom | Behebung |
-|---------|-----|
-| Konfigurationsdatei nicht gefunden | Führen Sie `apothem install --harness zed --project /path/to/project` erneut aus |
-| Verifizierung fehlgeschlagen | Führen Sie `apothem update --harness zed --project /path/to/project` aus und verifizieren Sie dann erneut |
-| `apothem verify` nennt einen fehlenden Skill-Ordner | Führen Sie `apothem install --harness zed --project /path/to/project` aus; es stellt den Ordner wieder her |
-| Eine Installation oder Aktualisierung warnt, dass sie einen Skill-Ordner übersprungen hat | Ein Ordner mit dem Namen eines Apothem-Skills existiert bereits im Skills-Ordner, und Apothem hat ihn nicht geschrieben. Benennen Sie ihn um oder verschieben Sie ihn und führen Sie dann `apothem update` aus |
-| Eine Installation bricht ab, bevor sie das Projekt ändert | Ein Schreibvorgang in Ihrem Home-Verzeichnis ist fehlgeschlagen. Lesen Sie den Fehler, beheben Sie das Problem mit dem genannten Ordner (ein Link, der aus Ihrem Home-Verzeichnis herausführt, eine Datei, wo ein Ordner hingehört, oder ein schreibgeschützter Ordner) und installieren Sie erneut |
-| Unerwarteter Konfigurationsinhalt | Prüfen Sie `~/.config/apothem/profile.yaml` oder `--profile PATH` und führen Sie dann `apothem update --harness zed --project /path/to/project` erneut aus |
-
-## Konfigurationsschalter
-
-| Flag | Standard | Beschreibung |
-|------|---------|-------------|
-| `--dry-run` | `false` | Installation in der Vorschau anzeigen, ohne Dateien zu schreiben. |
-
-## Siehe auch
-
-- [Alle Harnesses](/docs/harnesses) — der vollständige Katalog der unterstützten Werkzeuge
-- [Installationsanleitung](/docs/install) — Apothem in diesen Harness installieren
-- [Referenz zu `apothem harnesses`](/docs/cli-reference/harnesses) — Adapter über die CLI auflisten und untersuchen
+Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),
+[Konformitäts-Gate](/docs/harnesses#conformity-gate) und
+[häufige Probleme](/docs/harnesses#common-problems).

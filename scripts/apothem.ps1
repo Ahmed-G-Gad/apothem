@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 <#
 .SYNOPSIS
-    apothem — PowerShell subcommand router (paired with scripts/apothem POSIX sibling).
+    Apothem — PowerShell subcommand router (paired with scripts/apothem POSIX sibling).
 
 .DESCRIPTION
     Dispatches `apothem <subcommand>` to the matching PowerShell script
@@ -29,36 +27,40 @@ if ($PSScriptRoot) {
 $Script:RepoRoot  = Split-Path -Path $Script:ScriptDir -Parent
 $Script:PyProject = Join-Path -Path $Script:RepoRoot -ChildPath 'pyproject.toml'
 
+# Print the usage text.
 function Show-Usage {
     @'
 Usage: apothem <subcommand> [options]
 
 Subcommands:
-  install       Install or re-install apothem (idempotent)
-  update        Check for upstream updates; --apply to fast-forward
-  uninstall     Uninstall apothem (with confirmation prompt and timestamped backup default)
-  --help        Show this help text
-  --version     Show installed version
+  install       Install Apothem, or install it again
+  update        Check for a newer version; add --apply to install it
+  uninstall     Uninstall Apothem; it asks first and keeps a backup
+  --help        Show this help
+  --version     Show the installed version
 
 Documentation: https://apothem.ahmedgad.com
 Source: https://github.com/ahmed-g-gad/apothem
 '@
 }
 
+# Print "apothem <version>" from pyproject.toml; exit 2 when it has none.
 function Get-ProjectVersion {
     if (-not (Test-Path -LiteralPath $Script:PyProject)) {
-        Write-Error -Message "apothem: pyproject.toml unreadable at $($Script:PyProject)" -Category ResourceUnavailable
+        Write-Error -Message "apothem: cannot read $($Script:PyProject). Download the Apothem release again: https://github.com/ahmed-g-gad/apothem/releases" -Category ResourceUnavailable
         exit 2
     }
     $line = Select-String -LiteralPath $Script:PyProject -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1
     if ($null -eq $line) {
-        Write-Error -Message "apothem: version field absent from $($Script:PyProject)" -Category ObjectNotFound
+        Write-Error -Message "apothem: $($Script:PyProject) names no version. Download the Apothem release again: https://github.com/ahmed-g-gad/apothem/releases" -Category ObjectNotFound
         exit 2
     }
     $version = $line.Matches[0].Groups[1].Value
     Write-Output "apothem $version"
 }
 
+# Run one installer script from the repository root or scripts/installer, with
+# the arguments passed on; exit 2 when it is missing.
 function Invoke-Subscript {
     param(
         [Parameter(Mandatory=$true)][string]$ScriptName,
@@ -69,7 +71,7 @@ function Invoke-Subscript {
         $target = Join-Path -Path $Script:RepoRoot -ChildPath (Join-Path -Path 'scripts/installer' -ChildPath $ScriptName)
     }
     if (-not (Test-Path -LiteralPath $target)) {
-        Write-Error -Message "apothem: $ScriptName missing at $target" -Category ObjectNotFound
+        Write-Error -Message "apothem: $ScriptName is missing at $target. Download the Apothem release again: https://github.com/ahmed-g-gad/apothem/releases" -Category ObjectNotFound
         exit 2
     }
     $argsToPass = @()
@@ -78,6 +80,7 @@ function Invoke-Subscript {
     exit $LASTEXITCODE
 }
 
+# Route the first argument to its script or to the usage text.
 function Invoke-Main {
     param([string[]]$Argv)
     if ($null -eq $Argv -or $Argv.Count -eq 0) {

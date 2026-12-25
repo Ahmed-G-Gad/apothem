@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the github-copilot harness adapter.
 
-Materializes the apothem GitHub Copilot instructions surface into the
+Materializes the Apothem GitHub Copilot instructions surface into the
 operator-supplied project root. The GA repo-wide instructions file is
 ``<project>/.github/copilot-instructions.md`` per
 https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot.
@@ -27,9 +25,10 @@ shared driver at ``apothem.harnesses._shared.install_driver``. The
 ``requires_project`` opt-in. The ``${USER_HOME}`` placeholder is the user home, and
 the folders under it are shared with every other install that names them.
 
-The hook registration is the sessionStart bootstrap and the postToolUse
-proactive-compaction tracker, the two events whose ``additionalContext`` Copilot
-hands to the model (https://docs.github.com/en/copilot/reference/hooks-reference,
+The hook registration is the sessionStart bootstrap, the postToolUse
+proactive-compaction tracker and the postToolUseFailure recorder of failed calls,
+the events whose ``additionalContext`` Copilot hands to the model
+(https://docs.github.com/en/copilot/reference/hooks-reference,
 retrieved 2026-10-28). Each entry carries a ``bash`` and a ``powershell`` command
 that run the dispatcher with the install-resolved interpreter, the
 ``${PYTHON_BIN}`` token, which :func:`python_bin_tokens` resolves once, before

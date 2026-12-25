@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Check the built docs pages for two kinds of reader-visible defect that the
 // source never shows, because they only appear once the pages are rendered:
 //
@@ -41,12 +39,14 @@ function* htmlFiles(dir) {
   }
 }
 
+// An opening tag's attributes; one without a value is "".
 function attrs(tag) {
   const out = {};
   for (const m of tag.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)) out[m[1]] = m[2] ?? '';
   return out;
 }
 
+// The HTML without the named elements and what they hold.
 function stripBlocks(html, tags) {
   let text = html;
   for (const tag of tags) {

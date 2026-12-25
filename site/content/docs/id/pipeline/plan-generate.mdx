@@ -1,69 +1,58 @@
 ---
 title: "/plan-generate"
-description: "/plan-generate — Menghasilkan Master Plan Suite lengkap dari berkas spesifikasi yang ditulis, _spec/spec.md."
+description: "Mengubah spesifikasi menjadi suite berisi fase, masing-masing dengan tugas dan pemeriksaan."
 machineTranslated: true
-sourceHash: "1b246b14ee059aad"
+sourceHash: "f1b7354a074d0d07"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Generator
-- **Posisi pipeline:** tengah
+Membaca `_spec/spec.md` milik suite, hanya menanyakan hal terbuka yang akan mengubah rencana, dan
+menulis rencana dalam fase. Selebihnya diputuskan sendiri oleh perintah, dan alasannya dicatat.
+Perintah berhenti menunggu persetujuan Anda dan tidak membangun apa pun.
 
-Menghasilkan Master Plan Suite lengkap dari `_spec/spec.md` yang ditulis.
+## Penggunaan
 
-## Pemanggilan kanonik
-
-```bash
-/plan-generate
+```text
+/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL]
+               [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
+               [--override]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/prose.md` | Hanya dibaca bersama `--override`. Selain itu, berikan catatan ke `/plan-spec`. |
+| `--mode` | `NEW` untuk pekerjaan baru, `OVERHAUL` untuk mengerjakan ulang proyek yang sudah ada. |
+| `--seriousness` | `EXPLORING`, `PERSONAL_USE`, `SHARED`, atau `PUBLIC_LAUNCH`. Lihat [tingkat keseriusan](/docs/concepts/seriousness-tiers). |
+| `--context`, `--mission`, `--domain` | Nyatakan di awal alih-alih ditanyai. |
+| `--dry-run` | Menampilkan folder, fase, dependensi, dan risiko utama, dan tidak menulis apa pun. |
+| `--override` | Tetap berjalan walaupun tahap sebelumnya belum ada, dan mencatatnya di `PLAN-NOTES.md`. |
 
-```bash
-/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL] [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
-```
+## Yang bisa bermasalah
 
-## Masukan
+- **`Blocked: run /plan-spec first`.** Suite belum punya spesifikasi yang disetujui, atau catatannya
+  tidak lengkap. Draf di `_inputs/` tidak dihitung.
+- **Suite sudah ada.** Perintah menanyakan apakah akan melanjutkan, menambah sufiks, berhenti, atau
+  menimpa. Menimpa membuang fase dan laporan lama.
+- **Sebuah pemeriksaan terus gagal.** Setelah `review.round_cap` putaran (3), perintah menunjukkan
+  temuannya kepada Anda.
 
-`_spec/spec.md` yang ditulis + `_inputs/handoff-manifest.yml` dari `/plan-spec` (prosa saja ditolak: jalankan `/plan-spec` untuk menulis `_spec/spec.md`; `--override` melewati gerbang dan mencatat temuan di PLAN-NOTES.md).
+## Yang ditulis
 
-## Keluaran
+| Berkas | Isi |
+| --- | --- |
+| `PREAMBLE.md` | Konteks, standar, dan konvensi |
+| `MASTER-PLAN.md` | Keputusan, fase, urutannya, dan risikonya |
+| `PROGRESS.md` | Status, dan tempat melanjutkan |
+| `PLAN-NOTES.md` | Keputusan, jawaban, dan hasil pemeriksaan |
+| `phases/NN-topic/PHASE.md` | Satu fase: cakupan, tugas, masukan, keluaran, dan pemeriksaan |
 
-`PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`, dan berkas `phases/**/PHASE.md` per-fase, ditambah `_inputs/handoff-manifest.yml` yang diperkaya.
+Sebuah fase dipecah bila melampaui `plan.phase_max_tasks` (10), `plan.phase_max_files` (5
+berkas yang tidak berkaitan), atau `plan.phase_max_tokens` (2000). Fase terakhir menguji seluruh
+hasil. Pekerjaan yang dikeluarkan dari cakupan masuk ke suite `<suite>-maintenance` terpisah.
 
-## Hilir
+Suite tergolong sedang mulai dari `plan.phase_tiers.medium` (50 fase) atau
+`plan.spec_tiers.medium` (100 bagian spesifikasi), dan tergolong besar mulai dari
+`plan.phase_tiers.large` (500) atau `plan.spec_tiers.large` (1000). Suite sedang mendapat tambahan
+indeks dan tabel ketertelusuran, dan fasenya dibagi ke dalam kelompok berisi `plan.group_phases.min`
+sampai `plan.group_phases.max` (5 sampai 20). Suite besar dipecah menjadi beberapa suite yang saling tertaut.
 
-/plan-review (hilir); `/plan-execute` hanya setelah kartu skor tinjauan tersedia (atau dengan `--override`)
-
-## Fase alur kerja
-
-Perintah ini menghasilkan Master Plan Suite lengkap dari spec yang ditulis:
-
-1. **Mengonsumsi persyaratan** — Membaca `_spec/spec.md` dan Manifes Serah-Terima hulu; menolak dengan `Blocked: run /plan-spec first` ketika spec tidak ada.
-2. **Menemukan** — Menjalankan penemuan berskala-keseriusan dengan Lima Filter Kognitif; menyelesaikan setiap kesenjangan data-otoritatif melalui kanal kueri terstruktur.
-3. **Menguraikan** — Memecah pekerjaan menjadi grafik fase asiklik dengan urutan dependensi eksplisit.
-4. **Memancarkan suite** — Menulis `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`, dan setiap `phases/NN-topic/PHASE.md`.
-5. **Menjalankan gerbang pra-emisi** — Menjalankan sapuan lima belas batang terhadap setiap artefak yang dipancarkan; kegagalan memblokir persetujuan-pengguna hingga terselesaikan.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Blocked: run /plan-spec first | Tidak ada `_spec/spec.md` yang ditulis | Jalankan `/plan-spec` untuk menulis spec dan memancarkan Manifes |
-| Pembuatan terhadap berkas `_inputs/` | Spec masih di tengah elisitasi | Promosikan `_inputs/forge.md` ke `_spec/spec.md` melalui `/plan-spec` lebih dulu |
-| Batang pra-emisi gagal | Sebuah artefak yang dipancarkan gagal gerbang | Perbaiki batang yang gagal sebelum persetujuan-pengguna |
-
-## Contoh
-
-```bash
-# Dry-run untuk mempratinjau grafik fase yang dihasilkan
-/plan-generate --dry-run
-
-# Hasilkan suite dari prosa yang ditulis
-/plan-generate path/to/prose.md --mode NEW
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Referensi perintah](/docs/reference/commands)
+Selanjutnya: [`/plan-review`](/docs/pipeline/plan-review).

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Driver test for the cross-platform-matrix matcher against its fixtures.
 
 The orphaned ``pass/`` and ``fail/`` fixture trees beside this file carry a
@@ -166,14 +164,14 @@ def test_versioned_runner_labels_credit_os_family(tmp_path: Path) -> None:
 
 
 def test_fallback_python_set_when_no_pyproject(tmp_path: Path) -> None:
-    # With no pyproject.toml the fallback set (through 3.14) governs, so a
-    # 4-version matrix is flagged for the missing 3.14 job.
+    # With no pyproject.toml the fallback set (through 3.15) governs, so a
+    # 5-version matrix is flagged for the missing 3.15 job.
     root = _stage_inline(
         tmp_path,
         os_line="ubuntu-latest, macos-latest, windows-latest",
-        py_line='"3.10", "3.11", "3.12", "3.13"',
+        py_line='"3.10", "3.11", "3.12", "3.13", "3.14"',
         classifiers=None,
     )
     result = _MOD.check(root)
     assert not result.passed
-    assert any("3.14" in f.detail for f in result.findings)
+    assert any("3.15" in f.detail for f in result.findings)

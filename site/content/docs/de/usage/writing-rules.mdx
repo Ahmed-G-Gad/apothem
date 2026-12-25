@@ -1,14 +1,16 @@
 ---
 title: "Regeln schreiben"
-description: "Apothem-Verhaltensregeln verfassen, deren Geltungsbereich festlegen und pflegen."
+description: "Verhaltensregeln für Apothem verfassen, ihren Geltungsbereich festlegen und sie pflegen."
 machineTranslated: true
-sourceHash: "a7a12b4db14fbfe9"
+sourceHash: "ddb2069aa60b188d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Regeln sind Markdown-Dateien in `src/apothem/rules/` mit der Endung `.md`.
+Eine Regel ist eine Markdown-Datei in `src/apothem/rules/`. Für eine kurze eigene Regel ist
+die Liste `rules` in [Ihrem Profil](/docs/how-to/editing-the-profile) einfacher.
 
-## Regel-Frontmatter
+## Frontmatter
+
+Alle vier Felder sind erforderlich:
 
 ```yaml
 ---
@@ -19,31 +21,38 @@ alwaysApply: true         # true for always-on; false for path-filtered
 ---
 ```
 
-## Regel-Geltungsbereiche
+## Geltungsbereiche von Regeln
 
-Der Geltungsbereich einer Regel wird durch zwei Frontmatter-Felder gesetzt, `alwaysApply` und `pathFilter`:
-
-| `alwaysApply` | `pathFilter` | Wann angewendet |
+| `alwaysApply` | `pathFilter` | Wann sie geladen wird |
 |---------------|--------------|--------------|
-| `true` | `""` (leer) | Immer aktiv: jede Sitzung, jede Datei |
-| `false` | ein Glob wie `"**/*.py"` | Pfadgefiltert: nur wenn die aktive Datei dem Glob entspricht |
+| `true` | `""` | In jeder Sitzung |
+| `false` | ein Glob wie `"**/*.py"` | Wenn der Harness an einer passenden Datei arbeitet |
+
+- Eine immer aktive Regel kostet in jeder Sitzung Kontext, filtern Sie eine neue Regel also
+  nach Pfad. Nennen Sie die Dateien, um die es geht: Claude Code behandelt `**` allein als
+  immer aktiv.
+- Nennen Sie jede Regel, die Sie hinzufügen, im Regelindex `apothem-rule-index`. Ein
+  Harness, der Regeln nicht nach Pfad filtert, findet sie dort.
+- Eine Begleitregel, `<parent>-<aspect>`, übernimmt den `pathFilter` ihrer übergeordneten
+  Regel oder einen engeren.
+- Nennen Sie eine eigene Regel nicht `apothem-rule-index`. Eine Installation sichert und
+  überschreibt eine Regeldatei mit diesem Namen.
 
 Fünf mitgelieferte Regeln sind immer aktiv: `agnostic-posture`, `authority-inquiry`,
-`session-closure`, `context-management` und der Regelindex. Eine immer aktive Regel
-kostet in jeder Sitzung Kontext, daher SOLLTE eine neue Regel pfadgefiltert sein,
-mit Globs, die die Dateien benennen, die sie regelt; ein Filter aus `**` allein
-schränkt nichts ein, und Claude Code lädt eine solche Regel beim Start wie eine
-immer aktive. Der mitgelieferte Korpus begrenzt die immer aktive Menge auf diese
-Liste und auf eine Byte-Obergrenze; eine Regel, die zu „immer aktiv“ hochgestuft
-wird, ändert beides in derselben Änderung. Nenne jede Regel, die du hinzufügst, im
-Regelindex (`apothem-rule-index`), damit eine Sitzung auf einem Harness, der Regeln
-nicht nach Pfad eingrenzt, sie trotzdem findet. Eine Begleitregel
-(`<parent>-<aspect>`) übernimmt den `pathFilter` ihrer übergeordneten Regel oder
-einen engeren, sodass sie nie ohne ihre übergeordnete Regel geladen wird. Gib einer
-eigenen Regel nicht den Namen `apothem-rule-index`: Eine Installation sichert eine
-Regeldatei mit diesem Namen und überschreibt sie.
+`session-closure`, `context-management` und der Regelindex. Der
+[Entwicklerleitfaden](/docs/developer-guide#add-a-rule) sagt, was Sie sonst noch ändern
+müssen, wenn Sie eine Regel zu Apothem selbst hinzufügen.
 
-## Beispielregel
+## Bevor Sie eine hinzufügen
+
+- Schreiben Sie in die Regel, wann und warum sie gilt, damit sich auch ein Fall beurteilen
+  lässt, den sie nicht nennt.
+- Legen Sie eine Reihenfolge von Schritten nur fest, wo ein Schritt einen anderen braucht oder
+  wo ein ausgelassener Schritt unbemerkt bliebe.
+- Probieren Sie die neue Regel nach einem Fehler auch an Fällen aus, die schon gut gelaufen
+  sind. Fassen Sie sie enger oder verwerfen Sie sie, wenn sie einen davon verderben würde.
+
+## Beispiel
 
 ```markdown
 ---
@@ -60,38 +69,31 @@ alwaysApply: false
 - Prefer explicit over implicit.
 ```
 
-## Regeln auf Harnesses anwenden
+## Prüfen
 
-Nachdem du eine Regel geschrieben hast, aktualisiere jeden installierten Harness-Adapter. Führe `apothem harnesses list` aus, um den installierten Satz zu sehen, und rufe dann update einmal pro Harness auf:
-
-```bash
-apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
-```
-
-Ein projektbezogener Harness braucht beim Update `--project`, wie in der zweiten
-Zeile; ein benutzerbezogener Harness nicht.
-
-## Regelvalidierung
-
-Führe den Frontmatter-Validator gegen die Regeldatei aus, die du geschrieben hast.
-Im Stammverzeichnis eines Apothem-Checkouts macht `PYTHONPATH=src` das Paket
-importierbar (`python -m` liest Module zuerst aus dem aktuellen Ordner, verwende
-also einen Ordner, dem du vertraust):
+Aus dem Wurzelverzeichnis eines Apothem-Checkouts, dem Sie vertrauen, weil `python -m` Code
+aus dem aktuellen Ordner ausführt:
 
 ```bash
 PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep src/apothem/rules/<rule>.md
 ```
 
-Nach einer Skript-Installation führst du das Gate über seinen Skriptpfad mit `-E -s`
-aus ([Konformitäts-Gate](/docs/conformity-gate) erklärt, warum):
+Nach einer Installation per Skript:
 
 ```bash
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep <rule>.md
 ```
 
-Eine Prüfung pro Schreibvorgang wie `frontmatter-grep` nimmt die zu prüfende Datei
-entgegen oder `--stdin`, um den Inhalt von der Standardeingabe zu lesen; ohne
-beides wartet sie auf Eingaben über die Standardeingabe. Eine eigenständige
-Prüfung nimmt stattdessen ein Stammverzeichnis entgegen, wie in
-`--check naming-grep .`.
+Nennen Sie die Datei oder geben Sie `--stdin` an; ohne beides wartet die Prüfung auf Eingabe.
+[Das Konformitäts-Gate ausführen](/docs/usage/conformity-gate) enthält die Formen für Windows
+und erklärt die Flags.
+
+## Anwenden
+
+Aktualisieren Sie jeden installierten Harness; `apothem harnesses list` zeigt, welche das
+sind. Ein Harness im Projektbereich braucht `--project`:
+
+```bash
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+```

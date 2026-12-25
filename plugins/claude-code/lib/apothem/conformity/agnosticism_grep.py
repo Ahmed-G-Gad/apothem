@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag harness bias and re-introduced enforcement presets in shipped surfaces.
 
 Why this enforcement exists. The agnostic-posture rule
@@ -155,9 +153,9 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, scanned_count,
-        passed, findings}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, scanned_count, passed,
+            findings}``; each finding is flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -292,6 +290,9 @@ def check(root: Path) -> GrepResult:
     code) and re-introduced enforcement presets. Files inside a nested git
     checkout, or below a directory the shared walk prunes (``node_modules``,
     ``_vendor``, ``dist``), are never read.
+
+    Returns:
+        The report; ``scanned_count`` is the number of files read.
     """
     findings: list[Finding] = []
     scanned = 0

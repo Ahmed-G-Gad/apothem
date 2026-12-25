@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Summary
 
 Describe the change in one paragraph: what does this pull request do, and what is the user-visible effect?
@@ -32,7 +30,7 @@ Name the M1-M15 mandates the change advances or touches. See `site/content/docs/
 ## Foundational discipline checks
 
 - [ ] No planning artifact added to this pull request (Plans-Locality — `CLAUDE.md` Plans Discipline).
-- [ ] Every new file carries the canonical authorship header (`site/content/docs/reference/authorship-header.mdx`; `src/apothem/schemas/authorship-header.txt` is the byte-exact fixture).
+- [ ] No new file carries a per-file license line; licensing is declared once in `LICENSE`, `LICENSES/` and `REUSE.toml` (`site/content/docs/reference/licensing.mdx`).
 - [ ] No contradiction between `CLAUDE.md` and `.github/copilot-instructions.md` (`CLAUDE.md` AI Surface Canon).
 
 ## Related issues

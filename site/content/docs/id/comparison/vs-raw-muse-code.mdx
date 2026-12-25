@@ -1,0 +1,44 @@
+---
+title: "Apothem vs konfigurasi mentah Muse Code"
+description: "Yang Anda tulis manual untuk instruksi proyek dan skill Muse Code, yang ditulis Apothem untuk Anda, dan cara beralih."
+machineTranslated: true
+sourceHash: "302ac6ece5baf2df"
+---
+
+Muse Code membaca satu berkas instruksi di setiap folder, yaitu yang pertama ada dari
+`AGENTS.md`, `CLAUDE.md`, `.agents/AGENTS.md`, dan `.claude/CLAUDE.md`
+([konfigurasi](https://dev.meta.ai/docs/muse-code/configuration)).
+
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | Salah satu berkas itu | Satu blok bertanda di `.agents/AGENTS.md`. Teks Anda di luar blok tetap ada |
+| Skill dan perintah | Masing-masing satu folder di `~/.agents/skills/` | Ditulis ke `~/.agents/skills/`, satu salinan untuk setiap proyek dan setiap alat yang membacanya |
+| Agen pembantu dan hook | Disiapkan di Muse Code | Tidak dipasang |
+
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
+
+## Yang tetap milik Anda
+
+- `settings.json`, berisi server MCP dan hook Anda.
+- Agen pembantu Anda sendiri, dan `AGENTS.md` proyek.
+
+## Beralih ke Apothem
+
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
+
+```bash
+apothem install --harness muse-code --project <path>
+apothem verify --harness muse-code --project <path>
+```
+
+Jalankan `apothem update --harness muse-code --project <path>` setelah Anda mengubah
+profil atau memperbarui Apothem.
+
+Jika instalasi memperingatkan bahwa `AGENTS.md` atau `CLAUDE.md` menyembunyikan blok Apothem,
+pindahkan teks berkas itu ke `.agents/AGENTS.md`, di luar blok, lalu hapus
+berkasnya. Alat lain yang membaca berkas itu kemudian tidak lagi mendapat teks tersebut.
+
+[Halaman Muse Code](/docs/harnesses/muse-code) memuat setiap berkas, batas, dan masalah yang diketahui.

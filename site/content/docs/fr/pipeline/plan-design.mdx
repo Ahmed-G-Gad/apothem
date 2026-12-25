@@ -1,141 +1,91 @@
 ---
 title: "/plan-design"
-description: "/plan-design — Produit un artefact complet de conception architecturale, enregistré dans le fichier _inputs/design.md."
+description: "Écrit la conception d'un plan revu, dans n'importe quel domaine, ou un brouillon de conception à partir de notes."
 machineTranslated: true
-sourceHash: "0f12613f655d5717"
+sourceHash: "81de82e1bf6adda7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Architecte
-- **Position dans le pipeline :** conditionnelle, post-revue, pré-exécution
+Décrit les parties qu'un plan va construire, la façon dont elles se relient et
+pourquoi, avant que quoi que ce soit soit construit. Utilisez-la quand le travail
+a des parties qui doivent s'assembler :
 
-Produit l'artefact de conception architecturale dans `_inputs/design.md` lorsqu'une
-suite de planification comporte du travail porteur d'architecture. Elle est
-intentionnellement conditionnelle : une suite de prose, de documentation, de
-métadonnées ou de fixtures restreintes passe de `/plan-review` directement à
-`/plan-execute` ; une suite qui modifie des composants, des interfaces, des
-schémas, des flux de données, des adaptateurs, la topologie de publication, des
-limites de sécurité ou le comportement à l'exécution passe d'abord par
-`/plan-design`.
+- **Un logiciel :** les composants, les interfaces publiques, les schémas, la
+  configuration, les flux de données, les frontières de sécurité, les performances, la
+  concurrence, la journalisation et les métriques, ou les publications de versions.
+- **Un manuscrit :** l'enchaînement des sections, et les affirmations, figures et
+  résultats qu'elles partagent.
+- **Une étude :** les bras, les mesures, les instruments et l'analyse qui les utilise.
+- **Un cours ou un événement :** les séances, ce dont chacune dépend, les personnes,
+  les salles et les horaires.
+- **Une conception visuelle ou de produit :** les écrans, les états, les composants et
+  les parcours.
 
-## Invocation canonique
+Pour les autres plans, elle s'arrête et dit qu'elle ne s'applique pas ; passez
+directement à la vérification de l'état de préparation de
+[`/plan-verify`](/docs/pipeline/plan-verify).
 
-```bash
-/plan-design path/to/plan-suite/
+## Utilisation
+
+```text
+/plan-design [path/to/plan-suite/ | brief or notes file] [--artifacts propose|none|LIST]
+             [--refine-existing] [--dry-run] [--override]
 ```
 
-Avec arguments :
+| Argument | Effet |
+| --- | --- |
+| `path/to/plan-suite/` | La suite. Par défaut : [la plus récente](/docs/pipeline#rules-the-plan-commands-share). |
+| `brief or notes file` | Écrit un brouillon de conception avant qu'une spécification existe. |
+| `--artifacts` | Ce qu'il faut produire à côté du texte : `propose` (par défaut), `none`, ou votre propre liste, comme `"floor plan, evacuation simulation"`. Voir plus bas. |
+| `--refine-existing` | Part de la conception actuelle de la suite. |
+| `--dry-run` | Indique les parties, les diagrammes et les questions ouvertes qui seraient traités, sans rien écrire. |
+| `--override` | S'exécute même quand l'étape antérieure manque, et le consigne dans `PLAN-NOTES.md`. |
 
-```bash
-/plan-design [path/to/plan-suite/] [--refine-existing] [--dry-run]
-```
+## Prototypes, dessins, simulations et vidéo
 
-## Entrées
+Certaines questions ne se règlent que quand on peut voir ou essayer la chose. Pour chacune, la
+commande propose quelque chose à produire : un plan d'étage, une maquette cliquable, l'analyse
+d'une étude exécutée sur des données simulées, une leçon type, un storyboard, une courte
+animation. Vous voyez d'abord la liste, avec l'outil, la durée et le coût quand ils sont connus,
+et la commande ne produit que ce que vous acceptez.
 
-Suite de planification revue + `_spec/spec.md` + `_inputs/handoff-manifest.yml` +
-fiches de score de revue PASS issues de `/plan-review`.
+- **Elle utilise ce que vous avez :** les outils de votre projet, ce que votre outil de codage
+  produit lui-même et les skills installés. Elle demande avant d'installer, de payer ou
+  d'envoyer quoi que ce soit à l'extérieur.
+- **Quand un outil manque,** elle produit une version plus simple (un SVG, une page web, des
+  images fixes ou un brief écrit à partir duquel quelqu'un peut travailler) et vous dit ce que
+  cette version ne peut pas montrer.
+- **Chaque élément peut en nourrir un autre.** Un scénario alimente un storyboard, qui alimente
+  une animation. Quand l'un change, ceux qui en découlent sont marqués comme périmés.
+- **Elle dit ce qui n'est qu'un concept.** Tout ce dont dépend la sécurité est marqué « not for
+  construction or use » (ne pas construire ni utiliser) tant qu'une personne qualifiée ne l'a pas signé.
 
-## Sorties
+## À partir de notes
 
-`_inputs/design.md` ainsi qu'un `_inputs/handoff-manifest.yml` augmenté portant le
-chemin de l'artefact de conception, le résultat du portail de conception, le
-résultat de couverture sur sept axes et le résumé de la Matrice de Liaison
-Bidirectionnelle.
+Donnez un fichier au lieu d'une suite pour obtenir une conception marquée
+`status: draft`. Quand le fichier n'appartient à aucune suite, une nouvelle est
+créée et le fichier y est copié. Exécutez ensuite
+[`/plan-spec`](/docs/pipeline/plan-spec), qui lit le brouillon ; relancez
+`/plan-design` après la revue.
 
-## Portail d'applicabilité
+## Ce qui peut mal tourner
 
-Exécutez `/plan-design` lorsqu'au moins une phase aval déclare ou implique :
+- **`Blocked: run /plan-review first`.** La suite n'a pas de notes de revue.
+- **Une note de revue est FAIL.** Au niveau `SHARED` et au-dessus, la commande
+  demande comment continuer. Au niveau `PUBLIC_LAUNCH`, vous devez corriger le
+  plan.
+- **La conception a besoin de quelque chose que la spécification ne couvre pas.**
+  Revenez à `/plan-spec` ; si seules les phases doivent changer, relancez
+  [`/plan-generate`](/docs/pipeline/plan-generate).
 
-- Des changements de disposition des sources, de limite de paquet, de limite
-  d'adaptateur ou de limite de module.
-- Des interfaces publiques, protocoles, schémas, contrats de configuration ou
-  comportement de la CLI.
-- Des flux de données entre composants, un ordonnancement du cycle de vie, des
-  transitions d'état ou des arêtes de dépendance.
-- Une architecture de sécurité, de performance, de concurrence, d'observabilité,
-  de déploiement, de publication ou de chaîne d'approvisionnement.
-- Une passe ultérieure de `/architecture-review` devant tracer l'implémentation
-  jusqu'à un artefact de conception.
+## Ce qui est écrit
 
-Sautez `/plan-design` lorsque la suite se limite à des retouches de texte, à des
-rafraîchissements d'inventaire généré, à des mises à jour de fixtures
-restreintes, à des corrections ponctuelles de documentation ou à un autre travail
-dont l'implémentation peut être vérifiée sans surface de traçage architectural.
-Le chemin d'évitement est explicite : `/plan-review` enregistre la classification
-non-architecturale, puis `/plan-execute` poursuit depuis la suite de
-planification revue.
+`_inputs/design.md` : les parties et leurs interfaces, des diagrammes, et chaque
+décision avec les alternatives et les compromis. Deux fichiers de travail peuvent
+l'accompagner, `design-input-inventory.md` et `design-decomposition.md`.
+`/plan-execute` et [`/architecture-review`](/docs/pipeline/architecture-review)
+lisent la conception.
 
-## En aval
+`_outputs/design/` : les éléments que vous avez acceptés, leurs sources modifiables et
+`index.md`, qui dit à quelle question chacun répond et ce qu'il a montré.
 
-`/plan-execute` consomme l'artefact de conception pour les phases porteuses
-d'architecture. `/architecture-review` consomme le même artefact pendant la
-Séquence de Revue d'Audit. Si `_inputs/design.md` est absent pour un travail
-porteur d'architecture, la revue d'architecture s'arrête et réachemine la suite
-par `/plan-design`.
-
-## Phases du flux de travail
-
-La commande suit six phases de transformation spécifiques à l'architecture :
-
-1. **Ingestion des entrées** — Lit la suite revue, les fiches de score, les
-   sorties de phase et le manifeste de transfert ; bloque sur une preuve de revue
-   absente ou en échec à SHARED+.
-2. **Décomposition architecturale** — Parcourt Architecture, Concurrence,
-   Performance, Sécurité, Tests, Tooling et Observabilité ; identifie les
-   composants, les arêtes et les questions architecturales ouvertes.
-3. **Conception d'interface de composants** — Définit les interfaces publiques,
-   les contrats de protocole, les schémas, les invariants, les modes de
-   défaillance et les limites d'inversion de dépendance.
-4. **Ratification des liaisons entre composants** — Ferme chaque arête amont,
-   aval, sœur, de critère et d'ancrage ; émet une Matrice de Liaison
-   Bidirectionnelle lorsque le graphe de composants franchit le seuil de la
-   matrice.
-5. **Émission de l'artefact de conception** — Écrit `_inputs/design.md` avec des
-   sections de composants, des diagrammes, des registres de décisions, le
-   résultat de validation et les liaisons.
-6. **Portail de validation de la conception** — Exécute le portail de pré-émission à
-   quinze barreaux ; met à jour `_inputs/handoff-manifest.yml` seulement après que
-   la conception réussit.
-
-## Forme de l'artefact de conception
-
-Le `_inputs/design.md` émis contient :
-
-- Un résumé exécutif avec le nombre de composants et la couverture sur sept axes.
-- Une section par composant principal, ordonnée des surfaces de domaine internes
-  vers les adaptateurs et surfaces d'opérateur externes.
-- Des diagrammes Mermaid d'architecture, de séquence, d'état ou de dépendance là
-  où la structure serait autrement ambiguë.
-- Des registres de décisions architecturales arrêtées avec alternatives,
-  compromis et notes de réversibilité.
-- Le résultat du portail de validation et la Matrice de Liaison Bidirectionnelle
-  le cas échéant.
-- Les propres liaisons à cinq directions de l'artefact vers les surfaces de
-  planification amont et aval.
-
-## Modes de défaillance
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Prérequis incomplet | Phase dépendante non terminée | Terminez d'abord la phase amont |
-| Portail de qualité FAIL | La sortie ne respecte pas les standards | Corrigez la sortie et relancez |
-| Suite revue manquante | Suite de planification ou fiches de score absentes | Exécutez `/plan-generate`, puis `/plan-review` |
-| Suite non-architecturale | Aucune phase n'a besoin d'une surface de traçage architectural | Enregistrez l'évitement et continuez vers `/plan-execute` |
-| La revue d'architecture bloque | `_inputs/design.md` absent pour une implémentation porteuse d'architecture | Exécutez `/plan-design`, puis relancez `/architecture-review` |
-
-## Exemples
-
-```bash
-# Dry-run pour prévisualiser l'applicabilité, le nombre de composants et les questions ouvertes
-/plan-design --dry-run
-
-# Émet la conception pour une suite porteuse d'architecture nommée
-/plan-design path/to/plan-suite/
-```
-
-## Références croisées
-
-- [Vue d'ensemble du pipeline](/docs/pipeline)
-- [/plan-execute](/docs/pipeline/plan-execute)
-- [/architecture-review](/docs/pipeline/architecture-review)
-- [Modèle de Suite de Plan Maître](/docs/reference/commands)
+Étape suivante : [`/plan-verify --mode readiness`](/docs/pipeline/plan-verify).

@@ -1,62 +1,49 @@
 ---
 title: "/code-audit"
-description: "/code-audit — Audit kode forensik lintas-berkas pada skala korpus repositori."
+description: "Mengaudit basis kode lintas berkas, atau berkas demi berkas dengan --lens craft."
 machineTranslated: true
-sourceHash: "e3eda01338fca79b"
+sourceHash: "6d17ae91013f88b9"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Auditor
-- **Posisi pipeline:** benteng
+Menemukan masalah yang tidak terlihat dari satu berkas: keterkaitan yang erat, lapisan yang rusak, kode mati atau
+terduplikasi, celah pada tipe dan pengujian, serta kesalahan logika yang lolos dari setiap pemeriksaan. Dengan
+`--lens craft` perintah ini meninjau berkas satu per satu, untuk keterbacaan, penamaan, penanganan
+kesalahan, kompleksitas, dan komentar. Untuk perubahan yang belum Anda commit, pakai tinjauan
+perubahan bawaan alat Anda sendiri.
 
-Audit kode forensik lintas-berkas pada skala korpus repositori.
+## Penggunaan
 
-## Pemanggilan kanonis
-
-```bash
-/code-audit
+```text
+/code-audit path/to/repo/ [--lens forensic|craft|all] [--focus AREA_OR_PATH] [--dry-run]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/repo/` | Wajib. Repositorinya. |
+| `--lens` | `forensic` (bawaan) melihat lintas berkas, `craft` membaca berkas demi berkas, `all` melakukan keduanya. |
+| `--focus` | Untuk `forensic`: `type-hints`, `coverage`, `dead-code`, `duplicates`, `architecture`, `logic`, atau `all` (bawaan). Untuk `craft`: berkas atau folder. |
+| `--dry-run` | Melaporkan apa yang akan diperiksa, dan tidak menulis apa pun. |
 
-```bash
-/code-audit [path/to/repo/] [--focus AREA] [--dry-run]
-```
+## Yang dibutuhkan
 
-## Masukan
+Sudut pandang `forensic` membutuhkan:
 
-Repositori host dengan tata letak sumber yang disetujui, baseline cakupan tes, dan (pada SHARED+) gerbang CI yang lulus
+- **CI yang lulus**, pada [tingkat keseriusan](/docs/concepts/seriousness-tiers) `SHARED`
+  ke atas. Perbaiki dulu CI yang gagal; pada `PUBLIC_LAUNCH` syarat ini tidak bisa diabaikan.
+- **Acuan dasar cakupan pengujian.** Perintah menanyakan cara melanjutkan bila tidak ada.
 
-## Keluaran
+## Batas yang bisa Anda atur
 
-Temuan tingkat-korpus di `_inputs/code-audit-findings.md`
+| Pengaturan | Bawaan | Menandai |
+| --- | --- | --- |
+| `audit.coupling_hops` | 3 | Rantai panjang antarmodul |
+| `audit.duplicate_min_lines` | 6 | Blok yang berulang |
+| `audit.module_max_lines` | 500 | Berkas besar |
+| `audit.class_max_lines` | 200 | Kelas besar |
+| `audit.feature_envy_calls` | 3 | Kode yang lebih banyak memakai kelas lain daripada kelasnya sendiri |
 
-## Hilir
+## Yang ditulis
 
-Tahap audit kode forensik dari Urutan Tinjauan Audit
-
-## Fase alur kerja
-
-Perintah ini menjalankan enam fase forensik: penyerapan masukan, penelusuran dependensi lintas-berkas, audit type-hint dan cakupan, deteksi kode mati dan duplikasi, audit integritas arsitektural, dan emisi temuan dengan gerbang validasi.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Gerbang kualitas FAIL | Keluaran tidak memenuhi standar | Perbaiki keluaran dan jalankan ulang |
-| Berkas masukan hilang | Belum ada eksekusi gerbang CI atau baseline cakupan tes pada SHARED+ | Jalankan pipeline CI host lebih dulu, lalu jalankan ulang |
-
-## Contoh
-
-```bash
-# Dry-run to preview what would happen
-/code-audit --dry-run
-
-# Execute against a repository root
-/code-audit path/to/repo/
-```
-
-## Referensi silang
-
-- [Gambaran umum pipeline](/docs/pipeline)
-- [Templat Master Plan Suite](/docs/reference/commands)
+`_inputs/code-audit-findings.md`. Temuan yang sudah dilaporkan audit sebelumnya
+ditandai, dan perintah meminta konfirmasi sebelum menyebut kode yang diekspor sebagai kode mati. Lihat
+[aturan yang berlaku untuk semua audit](/docs/pipeline#rules-the-audits-share).

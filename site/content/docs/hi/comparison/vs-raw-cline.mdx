@@ -1,0 +1,34 @@
+---
+title: "Apothem बनाम हाथ से रखा गया Cline कॉन्फ़िगरेशन"
+description: "Cline के ग्लोबल नियमों और स्किल के लिए आप हाथ से क्या लिखते हैं, Apothem आपके लिए क्या लिखता है, और Apothem पर कैसे आएँ।"
+machineTranslated: true
+sourceHash: "e899ec3170f55830"
+---
+
+Cline ग्लोबल नियम `~/.cline/rules/` से, और स्किल `~/.cline/skills/` तथा `~/.agents/skills/` से पढ़ता है ([configuration](https://docs.cline.bot/getting-started/config.md))। `CLINE_DIR` सेट हो, तो Cline `~/.cline/` की जगह वह फ़ोल्डर इस्तेमाल करता है, और Apothem भी।
+
+| क्या | हाथ से | Apothem से |
+| --- | --- | --- |
+| निर्देश | `~/.cline/rules/` में Markdown फ़ाइलें | एक फ़ाइल, `~/.cline/rules/apothem-rules.md`, आपकी फ़ाइलों के साथ |
+| स्किल और कमांड | हर एक का एक फ़ोल्डर, जिसमें `name` फ़ोल्डर के नाम के बराबर हो | `~/.agents/skills/` में लिखे जाते हैं, हर प्रोजेक्ट और उसे पढ़ने वाले हर टूल के लिए एक ही कॉपी |
+| सबएजेंट | Cline में सेट किए जाते हैं | `~/.config/apothem/agents/` में रेफ़रेंस फ़ाइलें, जिनकी ओर नियम फ़ाइल इशारा करती है |
+| हुक | JavaScript या TypeScript प्लगइन कोड | इंस्टॉल नहीं होते |
+
+अपडेट, जाँच और हटाना हर टूल के लिए एक ही तरह से होता है: [हाथ से या Apothem से](/docs/comparison#by-hand-or-with-apothem) देखें, जिसमें यह भी बताया है कि फ़ाइलें खुद लिखना कब काफ़ी है।
+
+## क्या आपका ही रहता है
+
+- `cline_mcp_settings.json`, `global-settings.json` और आपकी अपनी नियम फ़ाइलें।
+
+## Apothem पर आएँ
+
+जिस नियम का हर टूल पालन करे, उसे [अपनी प्रोफ़ाइल](/docs/how-to/editing-the-profile) में `rules:` के नीचे रखें, और बाकी को वहीं रहने दें। फिर:
+
+```bash
+apothem install --harness cline
+apothem verify --harness cline
+```
+
+प्रोफ़ाइल बदलने या Apothem अपडेट करने के बाद `apothem update --harness cline` चलाएँ।
+
+[Cline पेज](/docs/harnesses/cline) पर हर फ़ाइल, सीमा और ज्ञात समस्या दी गई है।

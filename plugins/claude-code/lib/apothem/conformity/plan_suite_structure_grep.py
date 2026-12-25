@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validate plan-suite structure: suite-locality, closed vocab, numeric prefix.
 
 Why this validator exists. The plan-suite layout discipline is declared
@@ -23,8 +21,14 @@ Detection strategy. The validator walks every immediate child of
   1. Suite-locality: ``_spec/`` / ``_inputs/`` / ``_outputs/`` appear only
      as DIRECT children of a suite folder, never at ``.apothem/plans/`` root
      and never nested deeper inside the suite.
-  2. ``_spec/`` holds only ``spec.md`` at its root, plus the allowed
-     subdirectories ``supporting/`` / ``diagrams/`` / ``citations/``.
+  2. ``_spec/`` holds kebab-case Markdown spec files at its root (a plan
+     suite's ``spec.md`` entry and the topic files it links; a research
+     suite's ``mission.md`` and ``research-spec.md``), plus the allowed
+     subdirectories ``supporting/`` / ``diagrams/`` / ``citations/`` /
+     ``mockups/``. When ``spec.md`` is present it is the index: every other
+     spec file at the ``_spec/`` root is named in it as a whole file name
+     (``data.md`` does not name ``a.md``, nor does ``mockups/a.md``), so no
+     spec file is an orphan.
   3. Disjoint purpose: no ``spec.md`` inside ``_inputs/``; no
      ``_inputs/``-vocabulary file (``forge.md`` / ``notes.md`` / ...)
      inside ``_spec/``.
@@ -75,6 +79,7 @@ from apothem.conformity._grep_base import (
     no_files,
     parse_root_args,
 )
+from apothem.conformity._safe_open import read_project_text
 
 GREP_NAME: Final[str] = "plan-suite-structure-grep"
 RULE_ANCHOR: Final[str] = (
@@ -92,11 +97,14 @@ _ARTIFACT_CLASS_DIRS: Final[frozenset[str]] = frozenset(
     {"_spec", "_inputs", "_outputs"}
 )
 
-# `_spec/` closed vocabulary: the singleton `spec.md` plus three optional
-# structural subdirectories. Anything else at the `_spec/` root is a finding.
+# `_spec/` layout: kebab-case Markdown spec files at the root, with `spec.md`
+# as the plan suite's entry file, plus four optional structural
+# subdirectories. A research suite keeps `mission.md` and `research-spec.md`
+# there and has no `spec.md`. Any other file or folder is a finding.
 _SPEC_SINGLETON: Final[str] = "spec.md"
+_SPEC_SUFFIX: Final[str] = ".md"
 _SPEC_ALLOWED_SUBDIRS: Final[frozenset[str]] = frozenset(
-    {"supporting", "diagrams", "citations"}
+    {"supporting", "diagrams", "citations", "mockups"}
 )
 
 # `_inputs/` closed-purpose canonical filename vocabulary. These canonical names
@@ -188,9 +196,9 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, suite_count,
-        passed, findings}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, suite_count, passed,
+            findings}``; each finding is flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -219,8 +227,52 @@ def _outputs_filename_conformant(stem: str) -> bool:
     return _KEBAB_STEM_RE.match(stem) is not None
 
 
+def _spec_file_finding(suite: str, name: str) -> Finding | None:
+    """Return the finding for one file at the ``_spec/`` root, or None."""
+    if name in _INPUTS_CANONICAL_NAMES:
+        return Finding(
+            suite=suite,
+            path=f"_spec/{name}",
+            issue="purpose-vocabulary contamination",
+            detail=(
+                f"{name!r} is an _inputs/ canonical-purpose name; the "
+                "purpose vocabularies are disjoint --- it must not live "
+                "in _spec/"
+            ),
+        )
+    stem = name.removesuffix(_SPEC_SUFFIX)
+    if stem == name or _KEBAB_STEM_RE.match(stem) is None:
+        return Finding(
+            suite=suite,
+            path=f"_spec/{name}",
+            issue="non-vocab _spec file",
+            detail=(
+                "_spec/ holds kebab-case Markdown spec files (spec.md and "
+                f"the topic files it links); {name!r} is not one"
+            ),
+        )
+    return None
+
+
+def _is_named_in(name: str, index: str) -> bool:
+    """Return True iff *index* names the ``_spec/`` root file *name*.
+
+    The name must stand alone, not as the tail of a longer one (``data.md``
+    does not name ``a.md``). A path counts only when it points at the
+    ``_spec/`` root: ``./a.md`` and ``_spec/a.md`` do, ``mockups/a.md`` does
+    not.
+    """
+    pattern = (
+        r"(?:(?<![A-Za-z0-9./-])(?:\./)?|(?<![A-Za-z0-9-])_spec/)"
+        + re.escape(name)
+        + r"(?!-?[A-Za-z0-9])"
+    )
+    return re.search(pattern, index) is not None
+
+
 def _check_spec_dir(suite: str, spec_dir: Path, findings: list[Finding]) -> None:
-    """Validate a suite's ``_spec/`` directory closed vocabulary."""
+    """Validate a suite's ``_spec/`` layout and the entry file's index."""
+    spec_files: list[str] = []
     for child in sorted(list_real_entries(spec_dir), key=lambda p: p.name):
         name = child.name
         if child.is_dir():
@@ -238,29 +290,31 @@ def _check_spec_dir(suite: str, spec_dir: Path, findings: list[Finding]) -> None
                     )
                 )
             continue
-        # A file at the _spec/ root.
-        if name in _INPUTS_CANONICAL_NAMES:
+        finding = _spec_file_finding(suite, name)
+        if finding is not None:
+            findings.append(finding)
+        else:
+            spec_files.append(name)
+    entry = spec_dir / _SPEC_SINGLETON
+    if _SPEC_SINGLETON not in spec_files or not is_project_file(spec_dir, entry):
+        return
+    try:
+        index = read_project_text(spec_dir, entry)
+    except (OSError, UnicodeDecodeError):
+        # An unreadable entry file cannot vouch for any spec file; the other
+        # checks still ran, and the index check is skipped rather than guessed.
+        return
+    for name in spec_files:
+        if name != _SPEC_SINGLETON and not _is_named_in(name, index):
             findings.append(
                 Finding(
                     suite=suite,
                     path=f"_spec/{name}",
-                    issue="purpose-vocabulary contamination",
+                    issue="unindexed _spec file",
                     detail=(
-                        f"{name!r} is an _inputs/ canonical-purpose name; the "
-                        "purpose vocabularies are disjoint --- it must not live "
-                        "in _spec/"
-                    ),
-                )
-            )
-        elif name != _SPEC_SINGLETON:
-            findings.append(
-                Finding(
-                    suite=suite,
-                    path=f"_spec/{name}",
-                    issue="non-singleton _spec file",
-                    detail=(
-                        f"_spec/ holds only the singleton {_SPEC_SINGLETON!r} at "
-                        f"its root; {name!r} is not the authoritative spec file"
+                        f"{name!r} is not named in _spec/{_SPEC_SINGLETON}, the "
+                        "entry file that lists every spec file; link it there "
+                        "or remove it"
                     ),
                 )
             )
@@ -540,6 +594,9 @@ def check(root: Path) -> GrepResult:
     ``<root>/.plans`` tree is no longer canonical — operators upgrade it via
     ``apothem migrate-workspace``. Suites under the canonical tree are validated,
     flagging structural violations.
+
+    Returns:
+        The report; ``suite_count`` is 0 when there is no plans folder.
     """
     findings: list[Finding] = []
     suite_count = 0

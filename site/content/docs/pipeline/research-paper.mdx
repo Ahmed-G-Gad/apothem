@@ -1,75 +1,46 @@
 ---
 title: "/research-paper"
-description: "/research-paper — Assembles a top-tier paper draft (abstract through conclusion plus references) from the synthesis, design, and analysis, with every citation verified to resolve."
+description: "Writes the paper draft from the suite and checks every reference."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Principal Investigator (authoring)
-- **Pipeline position:** mid-chain
+Stage 10. Writes the paper from abstract to references, using only the suite's own
+results and sources. For a thesis or long report, use the `document-authoring` skill.
 
-Assembles a top-tier paper draft from the synthesis, design, and analysis — abstract, introduction, related work, method, results, discussion, limitations, conclusion, references. Every citation is verified to resolve to a real source; no phantom citations.
-
-## Canonical invocation
-
-```bash
-/research-paper
-```
-
-With arguments:
-
-```bash
-/research-paper [--suite-name NAME]
-```
-
-## Inputs
-
-`_inputs/synthesis.md` (SOTA map + gap), `_inputs/study-design.md` (method), and `_outputs/analysis.md` (results).
-
-## Outputs
-
-The paper deliverable at a host-natural location (`paper/`) — abstract, introduction, related work, method, results, discussion, limitations, conclusion, references.
-
-The stage also writes the validation gate record. It holds the outcome for each reference and the count of resolved citations against the count claimed:
+## Usage
 
 ```text
+/research-paper [--suite-name NAME] [--override] [--venue STYLE] [--anonymized]
+```
+
+| Argument | What it does |
+| --- | --- |
+| `--venue STYLE` | The citation and layout style, such as `acm`, `ieee`, `apa` or `nature`. Asked when the project does not show it. |
+| `--anonymized` | Hides authors, affiliations, funding and the name of your system, for double-blind review. The hidden details are kept so they can be restored later. |
+
+See the [rules the research stages share](/docs/pipeline#rules-the-research-stages-share) for `--suite-name` and `--override`.
+It needs the synthesis, the study design and the analysis. A narrative review may skip
+the design and analysis, with the reason recorded.
+
+## What to expect
+
+- You approve the outline of each section before it is written, and supply the author
+  details.
+- The draft is LaTeX when the project has `.tex` files or a venue template, otherwise
+  Markdown.
+- Claims rest on confirmed results. Null and fragile results are included and labelled.
+- Figures are made from the recorded data and carry alt text.
+- Each reference is looked up. One that does not exist or does not support the sentence is
+  corrected or removed. A statement without support is marked `[citation needed]`.
+
+## What it writes
+
+- The paper, in `paper/` or where your project keeps it.
+- The references, how each check came out and, for a long paper, the outline:
+
+```text
+_inputs/reference-ledger.md
 _outputs/paper-attestation.md
+_inputs/paper-outline.md
 ```
 
-## Downstream
-
-/research-review (downstream consumer)
-
-## Workflow phases
-
-The command follows the standard `/research` pipeline workflow:
-
-1. **Load context** — Read the synthesis, the study design, and the analysis.
-2. **Verify the Sequence Gate** — Confirm `_outputs/analysis.md` exists; otherwise halt with `Blocked: run /research-analysis first`.
-3. **Assemble the draft** — Compose abstract through conclusion; the introduction and related work draw on the synthesis, the method on the design, the results on the analysis.
-4. **Verify citations** — Every reference resolves to a real source.
-5. **Update the handoff manifest** — Record the paper deliverable path.
-6. **Emit the paper** — the manuscript at the host-natural `paper/` location.
-
-## Rigor floor
-
-Under a double-blind venue the manuscript carries only what the anonymity policy permits: author, institution, funding, and the system under study are described in natural domain language without naming them, held out to separately-submitted metadata for a designated de-anonymization stage. The depth of the reproducibility and statistical reporting scales to the target-venue ambition.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Blocked: run /research-analysis first | No analysis | Run `/research-analysis` to produce `_outputs/analysis.md` |
-| Phantom citation | Reference does not resolve | Remove or correct the citation; never fabricate a source |
-| Results overstated | Discussion exceeds the analysis | Constrain claims to the analyzed effect sizes + CIs |
-
-## Examples
-
-```bash
-# Assemble the paper draft from synthesis + design + analysis
-/research-paper --suite-name <name>
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Commands reference](/docs/reference/commands)
+Next: [`/research-review`](/docs/pipeline/research-review).

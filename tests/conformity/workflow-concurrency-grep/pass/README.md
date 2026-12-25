@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # workflow-concurrency-grep — pass fixtures
 
 Conformant workflow fixtures for `workflow-concurrency-grep`, run by

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — Per-Option Recommended Bind (FAIL)
 
 This fixture is the FAIL case for `option-annotation-grep`. Two bind violations

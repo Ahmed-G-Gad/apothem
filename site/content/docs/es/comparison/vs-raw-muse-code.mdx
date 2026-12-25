@@ -1,0 +1,45 @@
+---
+title: "Apothem frente a la configuración manual de Muse Code"
+description: "Lo que escribes a mano para las instrucciones de proyecto y las skills de Muse Code, lo que Apothem escribe por ti y cómo migrar."
+machineTranslated: true
+sourceHash: "302ac6ece5baf2df"
+---
+
+Muse Code lee un archivo de instrucciones en cada carpeta: el primero que exista
+de `AGENTS.md`, `CLAUDE.md`, `.agents/AGENTS.md` y `.claude/CLAUDE.md`
+([configuración](https://dev.meta.ai/docs/muse-code/configuration)).
+
+| Qué | A mano | Con Apothem |
+| --- | --- | --- |
+| Instrucciones | Uno de esos archivos | Un bloque marcado en `.agents/AGENTS.md`. Tu texto fuera del bloque se queda |
+| Skills y comandos | Una carpeta por cada uno en `~/.agents/skills/` | Se escriben en `~/.agents/skills/`, una sola copia para todos los proyectos y todas las herramientas que la leen |
+| Ayudantes y hooks | Se configuran en Muse Code | No se instalan |
+
+Actualizar, comprobar y quitar funciona igual en todas las herramientas: consulta
+[A mano o con Apothem](/docs/comparison#by-hand-or-with-apothem), que además dice
+cuándo basta con escribir los archivos tú mismo.
+
+## Lo que sigue siendo tuyo
+
+- `settings.json`, con tus servidores MCP y hooks.
+- Tus propios ayudantes y el `AGENTS.md` del proyecto.
+
+## Cómo migrar
+
+Pon cada regla que todas las herramientas deban seguir bajo `rules:` en
+[tu perfil](/docs/how-to/editing-the-profile) y deja el resto donde está. Luego:
+
+```bash
+apothem install --harness muse-code --project <path>
+apothem verify --harness muse-code --project <path>
+```
+
+Ejecuta `apothem update --harness muse-code --project <path>` después de cambiar
+el perfil o de actualizar Apothem.
+
+Si la instalación advierte que un `AGENTS.md` o `CLAUDE.md` oculta el bloque de
+Apothem, mueve el texto de ese archivo a `.agents/AGENTS.md`, fuera del bloque, y
+elimina el archivo. Otras herramientas que leen ese archivo dejan entonces de ver
+ese texto.
+
+La [página de Muse Code](/docs/harnesses/muse-code) tiene todos los archivos, límites y problemas conocidos.

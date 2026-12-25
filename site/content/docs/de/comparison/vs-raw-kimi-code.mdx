@@ -1,63 +1,43 @@
 ---
-title: "Apothem im Vergleich zur manuellen Kimi-Code-Konfiguration"
-description: "Die Datei AGENTS.md im Projektstammverzeichnis und die Unterstützungsdateien unter .kimi-code/ von Kimi Code von Hand pflegen, verglichen mit dem Rendern aus Apothems gemeinsamem Profil."
+title: "Apothem und reine Kimi-Code-Konfiguration"
+description: "Was Sie für Kimi Codes AGENTS.md und den Ordner .kimi-code von Hand schreiben, was Apothem für Sie schreibt und wie Sie umziehen."
 machineTranslated: true
-sourceHash: "f5ddfe61adc7d28d"
+sourceHash: "94838ff5cfb35351"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Kimi Code liest die `AGENTS.md` im Projektstammverzeichnis als seine
-Anweisungsdatei und hält die Projektkonfiguration unter `<project>/.kimi-code/`
-vor, einschließlich der dem Operator gehörenden MCP-Oberfläche
-`.kimi-code/mcp.json`. Sie können diese Anweisungsdatei und ihre unterstützenden
-Kohorten von Hand verfassen, je Projekt, auf Dauer. Der kimi-code-Adapter von
-Apothem rendert die Governance-Oberfläche als verwalteten Block aus dem
-gemeinsamen Profil in die `AGENTS.md` und hält sie über jeden Harness und jedes
-Projekt hinweg konsistent. Diese Seite stellt die manuelle Pflege dieser
-Konfiguration der Verwaltung mit Apothem gegenüber.
+Kimi Code liest Projektanweisungen aus `AGENTS.md` oder `.kimi-code/AGENTS.md`
+([instructions](https://moonshotai.github.io/kimi-code/en/customization/agents)).
 
-## Aufwandsvergleich
+| Was | Von Hand | Mit Apothem |
+| --- | --- | --- |
+| Anweisungen | `AGENTS.md` in jedem Projekt | Ein markierter Block in dieser Datei. Ihr Text außerhalb des Blocks bleibt |
+| Regeln | Text in `AGENTS.md` | Dateien in `.kimi-code/.apothem/support/rules/`, auf die der Block verweist |
+| Skills und Befehle | Ordner in `.kimi-code/skills/` | In diesen Ordner geschrieben; Befehle werden zu Skills |
+| Helfer | Dateien in `.kimi-code/agents/` | Zwölf Dateien in diesem Ordner, mit den Werkzeugnamen, die Kimi Code verwendet |
+| Hooks | `[[hooks]]` in `~/.kimi-code/config.toml` | Nicht registriert. Die Skripte bleiben als Referenzdateien erhalten |
 
-| Aufgabe | Manuelle Konfiguration | Von Apothem verwaltet |
-| ---- | --------------- | --------------- |
-| Die Anweisungsoberfläche `AGENTS.md` verfassen | Von Hand schreiben und je Projekt neu synchronisieren | Ein verwalteter Block, aus dem gemeinsamen Profil gerendert |
-| Regeln, Befehle, Skills und Agenten synchron halten | Manuelles Kopieren je Projekt | Skills und Befehle (als Skills) unter `<project>/.kimi-code/skills/`; Helfer als Subagenten unter `<project>/.kimi-code/agents/`; Regeln, Hooks und Templates unter `<project>/.kimi-code/.apothem/support/`, bei jeder Installation |
-| Vom Operator verfassten Text beim Aktualisieren bewahren | Manuelles Zusammenführen | Durch Sentinels begrenzter Block; vom Operator verfasster Text außerhalb davon bleibt erhalten |
-| Regeln mit anderen Harnesses abgestimmt halten | Manuell, pro Werkzeug | Automatisch bei `apothem update` |
-| Prüfen, ob die Konfiguration korrekt ist | Manuelle Inspektion | `apothem verify --harness kimi-code --project <path>` |
+Aktualisieren, Prüfen und Entfernen funktionieren für jedes Werkzeug gleich: Siehe
+[Von Hand oder mit Apothem](/docs/comparison#by-hand-or-with-apothem); dort steht auch,
+wann es genügt, die Dateien selbst zu schreiben.
 
-## Was Apothem verwaltet
+## Was Ihnen bleibt
 
-Der kimi-code-Adapter rendert die gemeinsamen Regeln und die
-Governance-Oberfläche in den verwalteten Block der `AGENTS.md` im
-Projektstammverzeichnis und installiert die Skills sowie die als Skills
-verpackten Befehle in `.kimi-code/skills/`, dem Projekt-Skill-Verzeichnis, das
-Kimi Code lädt. Die Helfer werden zu Kimi-Code-Subagenten in
-`.kimi-code/agents/`, wobei ihre Werkzeugnamen in die übersetzt werden, die Kimi
-Code abgleicht. Die Kohorten Hooks, Regeln und Templates kommen unter
-`.kimi-code/.apothem/support/`: Kimi Code liest Hooks aus der benutzerweiten
-`~/.kimi-code/config.toml`, die der Adapter nicht schreibt. Der Adapter verfasst
-`.kimi-code/mcp.json` nicht; die MCP-Oberfläche bleibt im Besitz des Operators.
-Kimi Code liest Projektanweisungen aus `AGENTS.md` oder
-`.kimi-code/AGENTS.md`; der Adapter schreibt nur die `AGENTS.md` im
-Projektstammverzeichnis, und die Dokumentation von Kimi Code sagt nicht, welche
-der beiden Dateien Vorrang hat, wenn beide existieren. Jede Änderung an den
-gemeinsamen Regeln rendert die Dateien beim nächsten `apothem update` neu.
+- `.kimi-code/mcp.json` und `~/.kimi-code/config.toml`.
+- `.kimi-code/AGENTS.md`, die Apothem nie schreibt. Die Dokumentation von Kimi Code
+  sagt nicht, welche Datei gewinnt, wenn ein Projekt beide hat.
 
-## Migrationspfad
+## Umziehen
 
-1. Führen Sie `apothem profile init` aus, um das gemeinsame Profil zu erstellen, falls Sie das noch nicht getan haben.
-2. Verschieben Sie die Regeln aus Ihrer vorhandenen `AGENTS.md` in das gemeinsame Korpus.
-3. Führen Sie `apothem install --harness kimi-code --project <path>` aus, um die Anweisungsoberfläche
-   `AGENTS.md`, die Skills in `.kimi-code/skills/`, die Subagenten in
-   `.kimi-code/agents/` und den Unterstützungs-Teilbaum
-   `.kimi-code/.apothem/support/` zu rendern.
-4. Führen Sie `apothem verify --harness kimi-code --project <path>` aus, um zu bestätigen, dass die
-   Konfiguration angekommen ist.
-5. Verwenden Sie `apothem update --harness kimi-code --project <path>` für jede spätere
-   Änderung.
+Tragen Sie jede Regel, der jedes Werkzeug folgen soll, unter `rules:` in
+[Ihrem Profil](/docs/how-to/editing-the-profile) ein und lassen Sie den Rest, wo er
+ist. Dann:
 
-## Als Nächstes lesen
+```bash
+apothem install --harness kimi-code --project <path>
+apothem verify --harness kimi-code --project <path>
+```
 
-- [Kimi-Code-Adapter-Referenz](/docs/harnesses/kimi-code)
-- [Vergleichsüberblick](/docs/comparison)
+Führen Sie `apothem update --harness kimi-code --project <path>` aus, nachdem Sie das
+Profil geändert oder Apothem aktualisiert haben.
+
+Auf der [Kimi-Code-Seite](/docs/harnesses/kimi-code) stehen alle Dateien, Grenzen und bekannten Probleme.

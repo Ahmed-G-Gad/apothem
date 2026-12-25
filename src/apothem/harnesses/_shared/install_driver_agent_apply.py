@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Appliers for the agent emissions registered in ``install_driver_agent_emitters``."""
 
 from __future__ import annotations

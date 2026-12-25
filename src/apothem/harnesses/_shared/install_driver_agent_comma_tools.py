@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Native subagent renderers for harnesses that take comma-string tool fields.
 
 CodeBuddy and Trae read an agent file much like the source one: Markdown, YAML
@@ -13,8 +11,8 @@ the one extra key CodeBuddy documents:
   keys, so the source turn limit carries over natively
   (https://www.codebuddy.ai/docs/cli/sub-agents, retrieved 2026-10-27). Its
   sub-agents page points to the Settings page for the complete tool list, and
-  that page's "Tools Available to CodeBuddy" table names AskUserQuestion, Bash,
-  Edit, ExitPlanMode, Glob, Grep, LSP, MultiEdit, NotebookEdit, Read, Skill,
+  that page's "Tools Available to CodeBuddy Code" table names AskUserQuestion,
+  Bash, Edit, ExitPlanMode, Glob, Grep, LSP, MultiEdit, NotebookEdit, Read, Skill,
   SlashCommand, Task, TaskCreate, TaskGet, TaskList, TaskOutput, TaskStop,
   TaskUpdate, WebFetch, WebSearch and Write
   (https://www.codebuddy.ai/docs/cli/settings, retrieved 2026-10-28). The
@@ -48,6 +46,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Final
 
+from apothem.lib.agent_turns import turn_limit
 from apothem.lib.frontmatter import field_value
 
 from .install_driver_agent_kimi_devin import _denied_names
@@ -151,13 +150,19 @@ def codebuddy_agent_text(source_path: Path) -> str:
     """Render a source agent as a CodeBuddy subagent definition.
 
     Emits ``name``, ``description``, ``tools``, ``disallowedTools`` and
-    ``maxTurns``. The turn limit is written only when the source holds a whole
-    number.
+    ``maxTurns``. The turn limit is the profile's ``agents.max_turns`` entry for the
+    agent, else the source's own whole number, else left out.
+
+    Args:
+        source_path: The agent definition under ``agents/``.
+
+    Returns:
+        The definition file's text: frontmatter, a blank line, then the agent's body.
     """
     frontmatter = _head(source_path) + _tool_lines(source_path, _CODEBUDDY_TOOL_MAP)
-    max_turns = (field_value(source_path, "maxTurns") or "").strip()
-    if max_turns.isdigit():
-        frontmatter += f"maxTurns: {int(max_turns)}\n"
+    max_turns = turn_limit(source_path)
+    if max_turns is not None:
+        frontmatter += f"maxTurns: {max_turns}\n"
     body = _agent_body(source_path).strip()
     return f"{frontmatter}---\n\n{body}\n"
 
@@ -167,6 +172,12 @@ def trae_agent_text(source_path: Path) -> str:
 
     Emits ``name``, ``description``, ``tools`` and ``disallowedTools``; Trae
     documents no turn limit, so ``maxTurns`` is left out.
+
+    Args:
+        source_path: The agent definition under ``agents/``.
+
+    Returns:
+        The definition file's text: frontmatter, a blank line, then the agent's body.
     """
     frontmatter = _head(source_path) + _tool_lines(source_path, _TRAE_TOOL_MAP)
     body = _agent_body(source_path).strip()

@@ -1,88 +1,51 @@
 ---
 title: "CI/CD パイプライン図"
-description: "あらゆるコード変更とリリースを門にかけるビルド・テスト・lint・セキュリティ・公開のワークフロー段階の視覚マップと段階分解。"
+description: "すべてのコード変更とリリースの関門となる、ビルド、テスト、lint、セキュリティ、公開の各ワークフローステージの全体図と内訳。"
 machineTranslated: true
-sourceHash: "1ef9396ab8be8f83"
+sourceHash: "c28aba59c4967ab4"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**Apothem エコシステムへのあらゆる変更を門にかける、ビルド · 検証 · 公開ワークフローの構造マップです。** 本ドキュメントは可視化の表面を設置します。説明している GitHub Actions のワークフローファイルは `.github/workflows/` にあり（例：`ci.yml` と `release.yml`）、リリースツールは `scripts/release/` に置かれています。
-
-## パイプラインの形
+プルリクエストと `main` へのプッシュで各チェックが実行されます。`vX.Y.Z` タグでリリースが実行されます。[ワークフロー一覧](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md)に、すべてのワークフローとそのトリガーがあります。
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-04-27 %%
-%% provenance: pyproject.toml + scripts/dev/validate_ecosystem.py + scripts/dev/validate_hooks.py %%
-%% cross-reference: site/content/docs/developer-guide.mdx (contributor workflow) %%
+%% verified: 2026-12-22 %%
+%% provenance: .github/workflows/ (ci.yml, license-audit.yml, reuse.yml, release.yml, publish-npm.yml, publish-vscode.yml, publish-static-site.yml) %%
+%% cross-reference: .github/workflows/README.md (workflow index) %%
 flowchart LR
     accTitle: CI/CD pipeline shape
-    accDescr: Left-to-right flowchart of the apothem CI CD pipeline showing build, test, lint, type-check, security scan, docs build, package, sign, and publish stages with branch protection gates between them.
-    subgraph Trigger["Trigger surface"]
-        PR["Pull request opened or updated"]
-        PUSH["Push to main"]
-        TAG["Tag release vX.Y.Z"]
+    accDescr: Left-to-right flowchart. A pull request or a push to main runs the code checks, the tests and the security checks. When the required checks pass, the pull request can merge. A push to main that touches the site also publishes the website. A version tag builds and signs the release, then publishes the GitHub Release, the npm package and the VS Code extension.
+    PR["Pull request to main"]
+    PUSH["Push to main"]
+    TAG["Tag vX.Y.Z"]
+    subgraph Checks["Checks"]
+        LINT["Code checks<br/>Ruff · mypy"]
+        TEST["Tests<br/>pytest · coverage floors · ecosystem validator<br/>conformity gate · chaos sweep"]
+        SEC["Security<br/>secrets · code · dependencies · licenses"]
     end
-    subgraph Static["Static analysis stage"]
-        LINT["Ruff lint + format check"]
-        TYPE["Mypy strict"]
-        FRONT["Frontmatter validator"]
+    subgraph Release["Release"]
+        BUILD["Build<br/>sdist · wheel · VS Code extension · SBOM<br/>platform archives"]
+        SIGN["cosign signatures<br/>SLSA provenance"]
+        GH["GitHub Release"]
     end
-    subgraph Test["Test stage"]
-        PYTEST["pytest tests/hooks"]
-        ECO["validate_ecosystem.py"]
-        CHAOS["chaos_pass.py (CI quality job)"]
-        BENCH["src/apothem/benchmarks/ (unit tests in CI, bench_hooks in metrics job)"]
-    end
-    subgraph Security["Security stage"]
-        SECRETS["Secret scan"]
-        SBOM["SBOM generation (tags only)"]
-        LICENSE["License audit"]
-    end
-    subgraph Publish["Publish stage (tags only)"]
-        SIGN["Signed-tag verification"]
-        ATTEST["Provenance attestation"]
-        RELEASE["Release notes from CHANGELOG.md"]
-    end
-    DOCS["Project website publish"]
-    PR --> Static
-    PR --> Test
-    PR --> Security
-    PUSH --> Static
-    PUSH --> Test
-    PUSH --> Security
-    PUSH --> DOCS
-    TAG --> Static
-    TAG --> Test
-    TAG --> Security
-    TAG --> Publish
-    Static --> GATE{All stages green?}
-    Test --> GATE
-    Security --> GATE
-    GATE -->|yes| MERGE[Merge / publish]
-    GATE -->|no| BLOCK[Block · surface failures · request fix]
-    Publish --> MERGE
+    PR --> Checks
+    PUSH --> Checks
+    Checks --> GATE{"Required checks pass?"}
+    GATE -->|yes| MERGE["Ready to merge"]
+    GATE -->|no| BLOCK["Merge blocked"]
+    PUSH --> SITE["Website publish"]
+    TAG --> BUILD --> SIGN --> GH
+    TAG --> NPM["npm package"]
+    TAG --> VSC["VS Code Marketplace"]
 ```
 
-## 段階の役割
+## 各ステージの確認内容
 
-- **静的解析段階** —— 高速なフィードバックです。Ruff は Python のスタイルと厳選されたルールセットを対象とします。mypy は strict モードで型の規律を強制します。frontmatter バリデーターは、ルール、スキル、委任されたワーカー、コマンドのアーティファクトスキーマへの準拠を門にかけます。markdownlint はこの段階には含まれません。Markdown ファイルが変更されたときに、Markdown Lint ワークフローが CI でその pre-commit フックを実行します（[Markdown 規約](/docs/reference/markdown-conventions)を参照してください）。
-- **テスト段階** —— `pytest tests/hooks` は、フックランタイムを完全なイベントマトリクスに対して実行します。`validate_ecosystem.py` は、アーティファクト横断の整合性に対する主要な構造ゲートです。`chaos_pass.py` は、`main` へのプッシュおよびプルリクエストに対して、CI の品質ジョブ内で（パスフィルター付きで）実行され、劣化した入力のもとでの品質低下を捕捉します。`src/apothem/benchmarks/` 配下のクラス別ベンチマークドライバーは、pytest スイートと `metrics` ジョブを通じて CI で実行されます。CI での pytest の各フル実行は、`bench_install.py` を除くすべてのドライバーを呼び出す `tests/unit/test_benchmarks.py` を収集します。`metrics` ジョブは `scripts/dev/collect_metrics.py` を実行します。このスクリプトは `bench_hooks.py --json` を実行し、結果を `hook_e2e_ms` として記録します。`bench_tests.py` と `bench_install.py` が実際の実行を計測するのは、`make benchmarks` の下だけです。`make benchmarks` を実行するワークフローはありません。
-- **セキュリティ段階** —— `ci.yml` 内の gitleaks が、誤ってコミットされた認証情報を捕捉します。ライセンス監査（`license-audit.yml`）は、許可リストにない依存関係のライセンスを検出すると失敗します。毎週、および依存関係またはライセンスファイルが変更されたときに実行されます。REUSE ゲート（`reuse.yml`）はすべての変更で実行され、ファイルにライセンス行がない場合や SPDX 式を解析できない場合に失敗します。`release.yml` は、タグ付けされたリリースごとに SBOM を生成します。
-- **公開段階** —— リリースワークフローはタグのプッシュによって起動されます。npm と VS Code の公開処理は、既存のタグに対して手動ディスパッチで再実行することもできます。署名済みタグの検証は、リリースブランチの来歴を確認します。リリースノートは `CHANGELOG.md` の Keep-A-Changelog 形式から派生します。プロジェクトのウェブサイトは、そのビルド入力に変更を加えた `main` へのプッシュ時、または手動ディスパッチ時に、`site/dist/` から GitHub Pages のターゲットへ公開されます。
+- **コードのチェックとテスト**は `ci.yml` で、対応するすべての Python バージョンについて Linux と Windows 上で実行されます。`ci-matrix.yml` は macOS を追加します。`quality` ジョブは Ruff、mypy、pytest の全テストスイート、`scripts/dev/validate_ecosystem.py`（フロントマターのスキーマ検査を含みます）、コンフォーミティゲート、そしてすべてのフックに不正な入力を与える `scripts/dev/chaos_pass.py` を実行します。その他のジョブは、カバレッジの下限の確認、ドキュメントのビルド、サンプルの実行を行います。`ci.yml` が実行されるのは、コード、テスト、サイト、スクリプト、ワークフローのパスが変わった場合のみです。Markdown は `markdown-lint.yml` が対象です。
+- **セキュリティ。** `ci.yml` は、コミットされたシークレット（gitleaks）、安全でないコード（Bandit）、脆弱な依存関係（Trivy、pip-audit）をスキャンします。`license-audit.yml` は、依存関係のライセンスが許可リストにない場合に失敗します。週 1 回と、依存関係やライセンスのファイルが変わったときに実行されます。`reuse.yml` はすべての変更で実行され、`REUSE.toml` の対象にならないファイルがあると失敗します。
+- **リリース。** タグによって `release.yml`、`publish-npm.yml`、`publish-vscode.yml` が実行されます。これらは上記のチェックを繰り返さないため、タグをプッシュするのは、そのコミットのチェックがすべて成功している場合のみにしてください。リリースノートは、`CHANGELOG.md` の該当するセクションから作られます。npm と VS Code のワークフローは、既存のタグに対して手動で再実行できます。
+- **Web サイト。** `publish-static-site.yml` は、`main` へのプッシュで `site/`、インストーラー、またはスキーマが変わったとき、あるいは手動で開始したときに実行されます。
 
-## 具体的な構成
+プルリクエストのマージに必要なチェックは、[ブランチ保護](/docs/security/branch-protection-ruleset)にまとめてあります。
 
-実際のワークフローファイル（`.github/workflows/ci.yml`、
-`.github/workflows/release.yml` など）はリポジトリにあります。この図は、今後のあらゆる構成が
-反映する正規の形を定義します。
-
-## 権威ある相互参照
-
-- `pyproject.toml` —— Ruff / mypy / pytest 構成の真実の源。
-- `scripts/dev/validate_ecosystem.py` —— 主要なアーティファクト横断ゲート。
-- `scripts/dev/validate_hooks.py` —— フック固有の構造検証。
-- `scripts/dev/chaos_pass.py` —— 構成された各フックへの敵対的スイープ。
-- `src/apothem/benchmarks/` —— クラス別の実行時予算検証器。
-- `site/content/docs/developer-guide.mdx` —— オペレーター向けの貢献者ワークフロー。
-- `CHANGELOG.md` —— リリースノートの源。
+`make benchmarks` を実行するワークフローはありません。すべての時間予算を確認するには、自分で実行してください。CI はフックの実行時間を `metrics.json` に記録するだけです。

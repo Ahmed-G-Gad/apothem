@@ -1,49 +1,42 @@
 ---
-title: "Apothem versus konfigurasi Codex manual"
-description: "Memelihara AGENTS.md, hook, skill, dan agen Codex dengan tangan versus memasangnya dari profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah Codex"
+description: "Yang Anda tulis manual di folder ~/.codex milik Codex, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "43f2a072e1737f93"
+sourceHash: "262f6170b4183b1a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Codex membaca instruksi pengguna dari `AGENTS.md`, memuat hook dari `hooks.json`
-atau `config.toml`, menemukan agen kustom di bawah `agents/`, dan menemukan skill
-dari root skill Codex bersama. Adapter codex dari Apothem memasang permukaan-
-permukaan itu dari profil bersama sambil membiarkan pengaturan `config.toml`
-milik operator.
+Codex membaca instruksi dari `~/.codex/AGENTS.md`, agen dari `~/.codex/agents/`,
+dan skill dari `~/.agents/skills/`
+([AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md),
+[subagen](https://learn.chatgpt.com/docs/agent-configuration/subagents),
+[skill](https://learn.chatgpt.com/docs/build-skills)).
 
-## Perbandingan upaya
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | `~/.codex/AGENTS.md` | Satu blok bertanda di berkas itu. Teks Anda di luar blok tetap ada |
+| Skill dan perintah | Masing-masing satu folder di `~/.agents/skills/` | Ditulis ke `~/.agents/skills/`, satu salinan untuk setiap proyek dan setiap alat yang membacanya |
+| Agen pembantu | Berkas TOML di `~/.codex/agents/` | Dua belas berkas TOML di folder itu |
+| Hook | `hooks.json`, atau tabel di `config.toml` | Entri untuk `SessionStart`, `PreToolUse`, dan `Stop` di `~/.codex/hooks.json` |
 
-| Tugas | Konfigurasi manual | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis `AGENTS.md` | Menyunting instruksi pengguna dengan tangan | Dipasang dari templat bootstrap Codex |
-| Menulis hook | Menulis `hooks.json` atau tabel hook TOML dengan tangan | Dipasang ke `~/.codex/hooks.json` dengan helper hook Apothem di bawah `~/.codex/hooks/` |
-| Menulis agen kustom | Menulis file TOML di bawah `~/.codex/agents/` dengan tangan | Dikonversi dari agen Markdown Apothem |
-| Menulis perintah yang dapat dipakai ulang | Membangun skill dengan tangan, satu direktori per kali | Dibungkus sebagai `~/.agents/skills/*/SKILL.md` |
-| Menjaga aturan selaras dengan lingkungan lain | Manual, per alat | Otomatis saat `apothem update` |
-| Memverifikasi konfigurasi sudah benar | Inspeksi manual | `apothem verify --harness codex` |
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Apa yang dikelola Apothem
+## Yang tetap milik Anda
 
-Adapter codex memasang `AGENTS.md`, `hooks.json`, file helper hook, agen kustom
-yang dikonversi, dan skill yang dihasilkan. Ia tidak menimpa
-`~/.codex/config.toml`; model, sandbox, persetujuan, MCP, dan preferensi runtime
-lainnya tetap milik operator.
+- `~/.codex/config.toml`: model, sandbox, persetujuan, dan server MCP.
+- Entri Anda sendiri di `hooks.json`.
 
-## Jalur migrasi
+## Beralih ke Apothem
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum
-   memilikinya.
-2. Pindahkan aturan dari `AGENTS.md` Anda yang ada ke korpus bersama.
-3. Pertahankan pengaturan runtime `config.toml` yang ada di Codex kecuali Anda
-   memilih mengelolanya dengan tangan di tempat lain.
-4. Jalankan `apothem install --harness codex` untuk memasang permukaan native
-   Codex.
-5. Jalankan `apothem verify --harness codex` untuk memastikan file sudah
-   terpasang.
-6. Gunakan `apothem update --harness codex` untuk setiap perubahan berikutnya.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Baca berikutnya
+```bash
+apothem install --harness codex
+apothem verify --harness codex
+```
 
-- [Referensi adapter Codex](/docs/harnesses/codex)
-- [Ikhtisar perbandingan](/docs/comparison)
+Jalankan `apothem update --harness codex` setelah Anda mengubah profil atau memperbarui Apothem.
+
+[Halaman Codex](/docs/harnesses/codex) memuat setiap berkas, batas, dan masalah yang diketahui.

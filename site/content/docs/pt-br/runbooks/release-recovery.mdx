@@ -1,42 +1,29 @@
 ---
-title: "Runbook de recuperação de lançamento"
-description: "Procedimentos de recuperação, estágio por estágio, para um lançamento que falha no meio do processo sob o modelo de lançamento aditivo, sem reescrever o histórico publicado."
+title: "Runbook de recuperação de publicação"
+description: "Procedimentos de recuperação para uma publicação que falha no meio, no modelo de publicação aditiva, etapa por etapa, sem reescrever o histórico publicado."
 machineTranslated: true
-sourceHash: "d3bcc2874d9e87b5"
+sourceHash: "a5acfb69d0d84771"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Este runbook restaura um estado funcional quando um lançamento `vX.Y.Z` de
-`ahmed-g-gad/apothem` falha no meio do caminho. Ele segue o mesmo modelo de
-lançamento que o [runbook do ciclo de lançamento](/docs/runbooks/release-cycle):
-um modelo **aditivo**. Cada lançamento adiciona um commit em `main` e uma tag
-assinada e anotada; o push da tag executa os fluxos de trabalho de lançamento e
-do npm. Nada recebe force-push, e o histórico em `main` nunca é reescrito.
+O que fazer quando a publicação de uma `vX.Y.Z` falha no meio ou a versão se revela ruim.
 
-O histórico publicado é permanente. Toda tag de lançamento, todo GitHub Release
-e toda versão do npm que o projeto publicou permanecem publicados.
-As versões do npm são imutáveis: um `name@version` publicado nunca pode ser
-substituído, e um número de versão que foi despublicado nunca pode ser usado
-novamente. Por isso, a recuperação avança com um novo lançamento de patch; ela
-não exclui nem redireciona nada que um usuário já possa ter instalado.
+**Recupere avançando.** As publicações são aditivas: toda tag publicada, GitHub Release e versão do npm permanece, e o histórico em `main` nunca é reescrito. Versões do npm são imutáveis: uma publicada nunca pode ser substituída, e um número despublicado nunca pode ser usado de novo. Então, depois que alguém pôde instalar uma versão, a correção é uma nova versão patch.
 
-## 1. Taxonomia de estágios
+## 1. Encontre a etapa que falhou
 
-| Estágio | Ação | Modo de falha | Caminho de recuperação |
-|---|---|---|---|
-| 1 | Aterrissar o commit de lançamento em `main` (§2.1 do runbook do ciclo de lançamento) | O CI falha no commit de lançamento | Corrija para frente com outro commit em `main`; não marque a tag até que o CI esteja verde |
-| 2 | Enviar a tag assinada e anotada | O push é rejeitado, ou a tag não está assinada ou está no commit errado | §2 abaixo |
-| 3 | `release.yml` compila, assina e publica o GitHub Release | Um job falha, ou há ativos ausentes | §3 abaixo |
-| 4 | `publish-npm.yml` publica `@ahmed-g-gad/apothem` (executa no mesmo push da tag) | A publicação falha | §3 abaixo |
-| 5 | Pages e metadados do repositório | O site ou os metadados estão desatualizados | §3 abaixo |
+| Etapa | Falha | Vá para |
+|---|---|---|
+| Commit da versão em `main` | A CI falha | Corrija com outro commit. Não crie a tag até a CI ficar verde. |
+| Push da tag | Rejeitada, não assinada ou no commit errado | [Seção 2](#2-corrija-a-tag) |
+| `release.yml` | Um job falha ou faltam arquivos anexados | [Seção 3](#3-tente-um-publicador-de-novo) |
+| `publish-npm.yml` ou `publish-vscode.yml` | A publicação falha | [Seção 3](#3-tente-um-publicador-de-novo) |
+| O site ou os dados do repositório | Desatualizados | [Seção 3](#3-tente-um-publicador-de-novo) |
 
-Cada ação de recuperação é idempotente. Executá-la em um estado limpo não faz
-nada; executá-la em um estado parcial restaura a condição esperada após o
-estágio.
+Todos os passos abaixo são seguros de executar duas vezes.
 
-## 2. Recuperação da tag
+## 2. Corrija a tag
 
-Diagnostique a tag:
+Olhe a tag:
 
 ```bash
 git fetch origin --tags
@@ -45,72 +32,43 @@ git cat-file -t vX.Y.Z      # "tag" for an annotated tag
 git tag -v vX.Y.Z           # signature check
 ```
 
-O que fazer depende de algo ter sido publicado ou não a partir da tag:
+Depois confira se algo foi publicado a partir dela: um GitHub Release com arquivos anexados, a versão do npm ou a versão do Marketplace.
 
-- **Nada publicado ainda** (o fluxo de trabalho de lançamento falhou antes do
-  seu job de publicação, `publish-npm.yml` não publicou e `publish-vscode.yml`
-  não publicou no Visual Studio Marketplace): exclua a tag e marque novamente o
-  mesmo commit com `-a -s`. Quando a falha precisa primeiro de uma correção na
-  `main`, como um aumento de versão do plugin esquecido, marque o novo commit de
-  lançamento em vez disso (consulte a tabela de falhas do runbook do ciclo de
-  lançamento).
+**Se algo foi publicado,** nunca mova, apague nem reutilize a tag. Publique a correção como `vX.Y.(Z+1)`.
 
-  ```bash
-  git push --delete origin vX.Y.Z
-  git tag -d vX.Y.Z
-  git tag -a -s vX.Y.Z -m "vX.Y.Z" <release-commit-sha>
-  git push origin vX.Y.Z
-  ```
+**Se nada foi publicado por nenhum dos três workflows,** apague a tag e assine-a de novo. Use o mesmo commit, ou o novo commit da versão se a falha exigiu antes uma correção em `main`:
 
-- **Algo publicado** (um GitHub Release com ativos, a versão do npm ou a versão do Marketplace): nunca
-  mova, exclua ou reutilize a tag. Corrija para frente com `vX.Y.(Z+1)`.
+```bash
+git push --delete origin vX.Y.Z
+git tag -d vX.Y.Z
+git tag -a -s vX.Y.Z -m "vX.Y.Z" <release-commit-sha>
+git push origin vX.Y.Z
+```
 
-Depois que algo foi publicado a partir de uma tag, o nome dela nunca é
-reutilizado para um commit diferente.
+## 3. Tente um publicador de novo
 
-## 3. Recuperação de publicadores
-
-Cada publicador é tentado novamente de forma independente:
-
-| Superfície | Diagnóstico | Recuperação |
+| Canal | Olhe | Recupere |
 |---|---|---|
-| Fluxo de trabalho de lançamento | `gh run view <run-id> --log` nomeia o job que falhou | `gh run rerun <run-id> --failed`. Uma falha em `Check the plugin version changed with the plugin` significa que a versão não foi incrementada: consulte a tabela de falhas do runbook do ciclo de lançamento |
-| GitHub Release | `gh release view vX.Y.Z --json tagName,isDraft,isPrerelease,assets` | Execute novamente o job `publish GitHub Release`; ele edita o lançamento existente e reenvia os ativos com `--clobber` |
-| npm | `npm view @ahmed-g-gad/apothem version` e `npx @ahmed-g-gad/apothem@X.Y.Z --version` | Execute novamente `publish-npm.yml` para `vX.Y.Z` (`gh workflow run publish-npm.yml --field tag=vX.Y.Z`) depois de confirmar a publicação confiável do npm para o pacote. Se a versão já estiver no registro, o fluxo de trabalho pula a publicação, pois as versões do npm são imutáveis |
-| Pages | `gh run list --workflow=publish-static-site.yml --limit=1` e `curl -sSI https://apothem.ahmedgad.com/` | Execute novamente `publish-static-site.yml`; verifique se o CNAME ainda resolve para `ahmed-g-gad.github.io` |
-| Metadados do repositório | `gh repo view ahmed-g-gad/apothem --json description,homepageUrl,repositoryTopics,visibility` | Corrija a descrição, a página inicial e os tópicos no local; nunca recrie o repositório |
+| Workflow de publicação | `gh run view <run-id> --log` indica o job que falhou | `gh run rerun <run-id> --failed`. Se falhar de novo, corrija a causa antes de criar a tag outra vez. Para `Check the plugin version changed with the plugin`, veja [o ciclo de publicação](/docs/runbooks/release-cycle#the-plugin-version-did-not-change). |
+| GitHub Release | `gh release view vX.Y.Z --json tagName,isDraft,isPrerelease,assets` | Execute de novo o job `publish GitHub Release`. Ele edita o release e substitui os arquivos anexados. |
+| npm | `npm view @ahmed-g-gad/apothem version` e `npx @ahmed-g-gad/apothem@X.Y.Z --version` | Confira o [publicador confiável](/docs/runbooks/publisher-account-setup) e depois `gh workflow run publish-npm.yml --field tag=vX.Y.Z`. Ele pula uma versão já publicada. |
+| VS Code Marketplace | A página da extensão no Marketplace e as anotações da execução | `gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z`, só quando a página não lista a versão |
+| Site | `gh run list --workflow=publish-static-site.yml --limit=1` e `curl -sSI https://apothem.ahmedgad.com/` | `gh workflow run publish-static-site.yml`. Se o problema for o domínio, veja [Ativação do Pages](/docs/runbooks/pages-enablement#4-when-it-fails). |
+| Dados do repositório | `gh repo view ahmed-g-gad/apothem --json description,homepageUrl,repositoryTopics,visibility` | Edite-os no lugar. Nunca recrie o repositório. |
 
-## 4. Reversão
+## 4. Substitua uma versão ruim
 
-Um lançamento defeituoso é revertido lançando a sua correção, não removendo-o:
+1. Reverta os commits ruins em `main` com um commit de revert comum.
+2. Publique a `vX.Y.(Z+1)` com o [ciclo de publicação](/docs/runbooks/release-cycle).
+3. Marque a versão ruim, para que ninguém a escolha por engano:
+   - Adicione uma nota `### Yanked` à seção dela no `CHANGELOG.md`. Isso edita notas já publicadas, então o commit precisa do [trailer `Changelog-Released-Edit`](/docs/runbooks/release-cycle#4-changelog-discipline).
+   - Aponte as notas do GitHub Release dela para a correção.
+   - Marque-a como descontinuada no npm:
 
-1. Reverta os commits problemáticos em `main` (um commit de reversão comum).
-2. Lance `vX.Y.(Z+1)` com o runbook do ciclo de lançamento.
-3. Marque a versão defeituosa: adicione uma nota `### Yanked` à seção dela no
-   `CHANGELOG.md`, edite as notas do GitHub Release dela para apontar para a
-   correção e descontinue-a no npm:
+     ```bash
+     npm deprecate @ahmed-g-gad/apothem@X.Y.Z "Contains <defect>; use X.Y.(Z+1)"
+     ```
 
-   ```bash
-   npm deprecate @ahmed-g-gad/apothem@X.Y.Z "Contains <defect>; use X.Y.(Z+1)"
-   ```
+4. Registre como um incidente de publicação.
 
-A tag, o GitHub Release e a versão do npm defeituosos permanecem publicados, de
-modo que as instalações fixadas e os builds reproduzíveis continuam sendo
-resolvidos. Registre a reversão como um incidente de lançamento.
-
-## 5. A regra de fachada de lançamento
-
-A regra de fachada de lançamento do repositório (a seção Release Facade das
-instruções para contribuidores) estabelece o modelo aditivo acima: toda tag,
-todo GitHub Release e toda versão do npm que o projeto publicou permanecem
-publicados. O requisito de apenas a versão atual abrange o que as superfícies
-públicas afirmam. Este runbook nunca exclui nem reescreve tags, GitHub Releases
-ou versões do npm publicados.
-
-## 6. Referências cruzadas
-
-- Procedimento de lançamento: [runbook do ciclo de lançamento](/docs/runbooks/release-cycle).
-- Política de lançamento: [política de engenharia de lançamento](/docs/governance/release-engineering-policy).
-- Objetos de tag e como verificar cada um: a seção de assinatura de lançamentos do
-  [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md).
-- Configuração do Pages: `site/content/docs/runbooks/pages-enablement.mdx`.
+A tag ruim, o GitHub Release e a versão do npm continuam publicados, para que instalações fixadas continuem funcionando. A [política de engenharia de publicação](/docs/governance/release-engineering-policy) diz por quê, e o [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#release-signing) diz como verificar cada tag.

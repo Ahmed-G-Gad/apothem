@@ -1,234 +1,229 @@
 ---
 title: "Hermes"
-description: "Adaptateur d'environnement Apothem pour Hermes (préversion)."
+description: "Ce qu'Apothem met en place pour Hermes : des skills, des disciplines de travail et des serveurs MCP, le dossier d'installation sur chaque système, les règles qui l'atteignent, et ce qu'une mise à jour supprime."
 machineTranslated: true
-sourceHash: "afa4e3b9d99bfe13"
+sourceHash: "e6d51e67bf5bda75"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Éditeur :** Nous Research
-- **Nom d'installation :** `hermes`
-- **Statut :** Préversion
-- **Configuration native :** `~/.hermes/config.yaml`
+Hermes, de Nous Research, reçoit les skills d'Apothem, les serveurs MCP de votre profil et un
+court skill contenant les [disciplines de travail](#disciplines-de-travail) d'Apothem, qu'il
+charge à chaque session. **Il ne charge de lui-même aucune autre règle d'Apothem ni aucun
+hook :** ces fichiers sont là pour référence. L'adaptateur est en préversion.
 
-## Installation
+## Installer
 
 ```bash
 apothem install --harness hermes
 ```
 
-L'adaptateur traduit le profil partagé vers le fichier de configuration globale
-utilisateur de Hermes Agent et installe les cohortes de support Apothem sous la
-racine de l'environnement.
+## Où l'installation se fait
 
-**Fichiers écrits :** `~/.hermes/config.yaml`, le document de profil
-`~/.hermes/apothem/rules/00-apothem-profile.md` et les fichiers de support sous
-`~/.hermes/.apothem/support/`. L'installation crée aussi le dossier de données
-Apothem, `~/.hermes/.apothem/` par défaut, qui contient `contexts/`,
-`learning/` et `memory/`. Les plans ne se trouvent que dans un projet, sous `.apothem/plans/`.
+Apothem utilise le dossier que lit Hermes, et l'affiche avec ce qui l'a défini :
 
-Chaque installation et mise à jour supprime de `~/.hermes/apothem/rules/` tout
-fichier qu'Apothem n'y a pas placé, après l'avoir enregistré dans un ensemble de
-sauvegarde sous `~/.apothem/backups/`. Cette sauvegarde est supprimée dès qu'il
-existe 10 ensembles de sauvegarde plus récents de l'environnement ; conservez
-donc vos propres fichiers ailleurs.
+1. le dossier de `HERMES_HOME`, si la variable est définie et non vide. Un `~` en tête et des
+   variables comme `$HOME` fonctionnent, comme dans Hermes ;
+2. sinon `%LOCALAPPDATA%\hermes` sous Windows ;
+3. sinon `~/.hermes`.
 
-Des versions antérieures (le [journal des modifications](/docs/changelog) les
-nomme) supprimaient aussi `~/.hermes/cli-config.yaml` et
-`~/.hermes/profile.yaml` à chaque installation et mise à jour, après les avoir
-copiés dans un ensemble de sauvegarde sous
-`~/.apothem/backups/<timestamp>/hermes/`. La version actuelle laisse ces deux
-fichiers intacts. Pour les récupérer, copiez `~/.apothem/backups/` ailleurs
-avant de relancer Apothem, puis recopiez à la main les fichiers depuis cette
-copie dans `~/.hermes/`. Le
-[journal des modifications](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-détaille toutes les étapes de récupération.
+Sur cette page, `~/.hermes/` désigne le dossier en usage.
 
-Le document de profil se termine par une section consacrée aux fichiers de
-support Apothem, qui nomme le répertoire absolu sous
-`~/.hermes/.apothem/support/` par rapport auquel se résout chaque citation de
-style dépôt (`rules/<name>.md`, `templates/...`, `hooks/...`).
+- **Définissez `HERMES_HOME` aux deux endroits :** là où vous exécutez Hermes et là où vous
+  exécutez Apothem.
+- **Utilisez un chemin complet.** Un `HERMES_HOME` ou un `LOCALAPPDATA` relatif dépend du
+  dossier où vous êtes : il donne donc un avertissement.
+- **Un dossier trop large est refusé.** Une installation ou une mise à jour s'arrête si le
+  dossier est votre dossier personnel, un dossier au-dessus ou un lecteur entier. `verify` et
+  `uninstall` y fonctionnent encore.
+- **Un chemin situé dans votre dossier personnel qu'un lien fait sortir de celui-ci** arrête
+  l'installation, la désinstallation et le retour en arrière. Pour utiliser un dossier hors de
+  votre dossier personnel, donnez son propre chemin.
+- **Une installation dans un autre dossier reste,** sauf dans le cas Windows ci-dessous. Pour en
+  supprimer une, lancez la désinstallation avec `HERMES_HOME` réglé sur ce dossier.
 
-## Correspondance entre le profil et la configuration native
+### Une ancienne installation dans `~/.hermes` sous Windows
 
-L'adaptateur lit le profil partagé d'Apothem et rend la configuration YAML native, y compris l'inventaire MCP du profil. Les serveurs MCP proviennent de la section `mcp_servers` du profil. Ils sont rendus dans `config.yaml` à chaque installation et mise à jour, et non copiés sous forme de fichiers. L'adaptateur ajoute aussi `~/.hermes/.apothem/support/skills` à `skills.external_dirs`, la liste des répertoires de skills supplémentaires que lit Hermes, ce qui permet à Hermes de trouver les skills installés. L'entrée est placée après les entrées que vous listez déjà, et vos autres clés restent telles quelles. L'identité, les préférences et les règles du profil vont dans le document de profil. Les commandes, skills, définitions d'auxiliaires, règles, templates et prompts de hooks partagés aboutissent comme matériel de support sous `~/.hermes/.apothem/support/`.
+Sous Windows avec `HERMES_HOME` non définie, Hermes ne lit pas `~/.hermes`. Si le relevé
+d'installation y montre une installation d'Apothem, l'installation ou la mise à jour suivante
+regarde ce que le dossier contient d'autre.
 
-## Notes de compatibilité
+**Seulement les fichiers d'Apothem et son dossier de données :** elle copie les fichiers de
+mémoire, de contextes et d'apprentissage dans le nouveau dossier de données et supprime
+l'ancienne installation, avec une sauvegarde. Les plans ne sont pas déplacés ; un message nomme
+leur dossier. Si un fichier ne peut pas être copié, ou si le nouveau dossier en a un différent
+de même nom, l'ancienne installation reste, un avertissement nomme le fichier et la mise à jour
+suivante réessaie.
 
-Adaptateur en préversion. Hermes charge les skills d'Apothem via
-`skills.external_dirs`, mais ne charge pas de lui-même le reste de
-l'arborescence de support ni le document de profil : rien d'autre dans
-`config.yaml` n'y pointe ; l'installation Hermes n'ajoute donc ni règles ni
-hooks d'Apothem.
+**Autre chose,** comme `.env`, `sessions/`, `logs/`, ou un `config.yaml` avec vos paramètres ou
+commentaires : l'ancienne installation reste et un avertissement nomme ce qui a été trouvé,
+parce qu'Hermes peut être démarré avec un `HERMES_HOME` qu'Apothem ne peut pas voir. Alors :
 
-Hermes charge bien le bloc Apothem qu'une autre installation écrit dans un
-fichier de projet qu'il lit. Il charge un seul type de contexte de projet par
-session : le premier type qui possède un fichier non vide, dans l'ordre
-`.hermes.md` ou `HERMES.md`, les fichiers `AGENTS.md` (dans chaque dossier, un
-`AGENTS.override.md` non vide remplace le `AGENTS.md` qui se trouve à côté),
-`CLAUDE.md`, puis les fichiers de règles d'un autre éditeur. Chacun de ces
-fichiers n'atteint donc Hermes que sous la condition indiquée à côté :
+- Si Hermes utilise `~/.hermes`, réglez `HERMES_HOME` sur ce dossier là où vous exécutez aussi
+  Apothem, puis relancez la mise à jour.
+- Sinon, déplacez ces fichiers hors du dossier et relancez la mise à jour.
 
-```text
-<project>/AGENTS.md                         when the project has no .hermes.md or HERMES.md
-                                            and no AGENTS.override.md beside it
-<project>/.cursor/rules/apothem-rules.mdc   when the project has no .hermes.md, HERMES.md,
-                                            AGENTS.override.md, AGENTS.md or CLAUDE.md
-```
+Une désinstallation supprime l'ancienne installation ainsi que l'actuelle et conserve tous les
+fichiers qu'Apothem n'a pas écrits. Sa question ne nomme que le dossier actuel ; un
+avertissement à la fin nomme `~/.hermes`.
 
-Hermes cherche `.hermes.md` et `HERMES.md` depuis le dossier où il démarre
-jusqu'à la racine du dépôt, et lit les fichiers `AGENTS.md` depuis la racine du
-dépôt vers le bas, de sorte qu'un tel fichier situé dans un dossier au-dessus du
-projet compte aussi. Un fichier vide ne compte pas. Un `.hermes.md` vide masque
-aussi un `HERMES.md` qui se trouve à côté, si bien que Hermes passe aux fichiers
-`AGENTS.md` même lorsque ce `HERMES.md` contient du texte. Ces conditions
-s'appliquent à une session démarrée dans le projet. Une session démarrée dans un
-dossier au-dessus du projet peut quand même charger `<project>/AGENTS.md`, ou un
-`AGENTS.override.md` non vide qui se trouve à côté, la première fois qu'elle
-travaille sur un fichier du projet, quel que soit le `.hermes.md` ou le
-`HERMES.md` que contient le projet. Hermes ignore cela dans un répertoire
-personnel et dans quelques dossiers de conteneurs.
+## Ce qui est écrit
 
-L'installation d'Apothem pour [Kimi Code](/docs/harnesses/kimi-code) écrit le
-premier fichier, et
-[l'installation pour un autre éditeur](/docs/harnesses/cursor) écrit le second.
-Une installation de Hermes exécutée avec `--project` nomme un tel fichier et
-l'installation qui l'a écrit.
+| Sous `~/.hermes/` | Ce que c'est |
+| --- | --- |
+| `config.yaml` | Les serveurs MCP de votre profil sous `mcp_servers`, une entrée dans `skills.external_dirs` et une autre dans `skills.auto_load`. Vos autres clés restent |
+| `.apothem/support/skills/` | Les skills, et les commandes sous forme de skills. L'entrée `external_dirs` pointe ici |
+| `.apothem/support/` | Également les sous-agents, règles, modèles de fichiers et fichiers de hooks, pour référence |
+| `apothem/rules/00-apothem-profile.md` | Votre profil et les chemins complets des fichiers annexes |
+| `.apothem/` | Vos données : `contexts/`, `learning/` et `memory/`. Les paramètres `workspace` du profil ne le déplacent pas. Les [plans](/docs/reference/plans-discipline) restent dans chaque projet |
 
-**Conflits de noms.** Hermes documente cet ordre de priorité pour les skills :
-les skills du projet (`<project>/.hermes/skills/` et `<project>/.agents/skills/`),
-puis `~/.hermes/skills/`, puis `skills.create_dir`, puis les dossiers listés
-sous `skills.external_dirs`. Le répertoire d'Apothem est une entrée de
-`external_dirs` ; il vient donc en dernier. La documentation de Hermes
-consultée n'indique pas quelle copie Hermes charge lorsque deux emplacements
-contiennent un skill du même nom ; Apothem interprète l'ordre comme donnant
-l'avantage aux emplacements précédents : attendez-vous donc à ce qu'un skill
-du même nom que vous conservez dans un emplacement précédent ait priorité sur
-la copie Apothem. L'installation Hermes n'écrit jamais dans ces emplacements
-précédents : dans `~/.hermes/`, elle n'écrit que `config.yaml`,
-`apothem/rules/` et `.apothem/` ; l'installation, la mise à jour et la
-désinstallation ne remplacent donc pas un skill que vous y conservez.
+**Ne gardez pas de fichiers dans `~/.hermes/apothem/rules/`.** Chaque installation et mise à
+jour supprime tous les fichiers de ce dossier qu'Apothem n'a pas écrits. Elle les sauvegarde
+d'abord, mais cette sauvegarde disparaît dès qu'il en existe 10 plus récentes.
 
-`apothem update` conserve les clés que vous ajoutez à `config.yaml`, y compris
-`skills.config` et vos propres entrées `skills.external_dirs`. L'adaptateur
-écrit l'inventaire MCP du profil sous la clé de premier niveau `mcp_servers`,
-où Hermes lit les serveurs MCP. Les publications antérieures d'Apothem
-l'écrivaient sous `auxiliary.mcp`, que Hermes lit comme le modèle auxiliaire
-chargé de répartir les appels d'outils MCP ; `apothem update` comme
-`apothem uninstall` retirent ce bloc lorsqu'il correspond encore à ce qu'une
-telle publication écrirait à partir de votre profil partagé actuel (voir
-[Désinstallation](#désinstallation) pour les cas où il reste en place).
-(Comportement de Hermes d'après les pages de son guide utilisateur consacrées
-aux
-[skills](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills),
-consultée le 2026-10-24, et au
-[MCP](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/mcp.md),
-consultée le 2026-10-02.)
+**Navigateur et bureau :** le contrôle du navigateur est intégré (le jeu d'outils de navigateur), et le contrôle du bureau l'est aussi (le jeu d'outils `computer_use`, activé avec `hermes tools`).
 
-**Commentaires dans `config.yaml`.** Apothem réécrit le fichier avec une
-bibliothèque YAML qui supprime les commentaires. Lorsque le fichier contient
-des commentaires de votre part et que l'entrée manque, Apothem laisse le
-fichier intact et l'installation s'arrête avec un message qui nomme la clé.
-Ajoutez vous-même l'entrée, puis relancez l'installation :
+### Skills
+
+Hermes cherche les skills dans cet ordre
+([skills](https://hermesagent.com/docs/user-guide/features/skills), lu le 2026-12-22) :
+
+1. le `.hermes/skills/` et le `.agents/skills/` du projet
+2. `~/.hermes/skills/`
+3. `skills.create_dir`
+4. `skills.external_dirs`, où se trouvent ceux d'Apothem
+
+**Un skill à vous de même nom l'emporte donc,** et Hermes consigne celui d'Apothem comme masqué.
+L'installation n'écrit jamais dans les trois premiers emplacements.
+
+`/plan` et `/goal` appartiennent à Hermes, et un skill portant un nom intégré n'y reçoit pas de
+commande : l'installation omet donc ces deux-là.
+
+**Hermes ne montre au modèle que le début de la description de chaque skill,** 60 caractères par
+défaut
+([configuration](https://hermesagent.com/docs/user-guide/configuration#skill-index-description-width),
+lu le 2026-12-25). Celles d'Apothem vont jusqu'à 250. Si Hermes choisit le mauvais skill, ou
+n'en choisit aucun, exécutez `hermes config set skills.index_desc_limit 250`. La liste plus
+longue consomme plus de tokens à chaque session : l'installation ne règle donc pas cette limite.
+
+### Disciplines de travail
+
+L'installation ajoute un skill, `apothem-disciplines`, et le nomme dans `skills.auto_load`.
+Hermes charge en entier chaque skill de cette liste au début de chaque nouvelle session, y
+compris les sessions de chat et les sessions planifiées ([ligne de
+commande](https://hermesagent.com/docs/user-guide/cli), lu le 2026-12-25). Il contient le court
+texte que les autres outils reçoivent dans leur fichier d'instructions : vérifier les prémisses
+d'une demande, ne jamais inventer de faits, dire ce qui a été vérifié. Il indique aussi où se
+trouvent les règles complètes et votre profil.
+
+- **Vos fichiers restent tels quels.** Apothem n'écrit ni dans `SOUL.md`, qui définit la
+  personnalité d'Hermes, ni dans aucun fichier de projet. Vos propres entrées `auto_load`
+  restent en premier.
+- **Là où il n'est pas chargé :** dans les sous-agents qu'Hermes lance pour une partie d'une
+  tâche, dans une session démarrée avec `--ignore-rules` et dans une session sans les outils de
+  skills.
+- **Pour ne plus le charger,** désactivez le skill avec `hermes skills config`. Si vous
+  supprimez seulement l'entrée, la prochaine mise à jour la remet.
+
+### Serveurs MCP
+
+Hermes les lit dans `mcp_servers`
+([MCP](https://hermesagent.com/docs/user-guide/features/mcp), lu le 2026-12-22). Un serveur
+distant est écrit avec son `url`, et avec `transport: sse` si votre profil le dit.
+
+Des versions antérieures d'Apothem les écrivaient sous `auxiliary.mcp`, qu'Hermes utilise pour
+autre chose. Une mise à jour ou une désinstallation supprime ce bloc s'il correspond encore à ce
+qu'une telle version écrirait d'après votre profil actuel. Il reste si vous l'avez modifié, si
+les serveurs de votre profil ont changé ou s'il n'y a pas de profil lisible. Le reste de
+`auxiliary` reste toujours.
+
+### Commentaires dans `config.yaml`
+
+Apothem ne peut pas réécrire le fichier sans perdre ses commentaires. Si le vôtre en a :
+
+- **Sans l'entrée `external_dirs`,** l'installation s'arrête, laisse le fichier tel quel et
+  nomme la clé.
+- **S'il ne manque que l'entrée `auto_load`,** l'installation et la mise à jour continuent et
+  affichent un avertissement. `verify` échoue tant que vous ne l'avez pas ajoutée.
+
+Ajoutez les deux vous-même, puis réinstallez :
 
 ```yaml
 skills:
   external_dirs:
     - ~/.hermes/.apothem/support/skills
+  auto_load:
+    - apothem-disciplines
 ```
 
-Une entrée que vous ajoutez vous-même compte comme la vôtre : si vous listez
-déjà ce répertoire, Apothem conserve votre entrée telle quelle et la
-désinstallation la laisse en place.
+Si le dossier d'Hermes n'est pas `~/.hermes`, écrivez le chemin complet avec des barres
+obliques, par exemple `C:/Users/you/AppData/Local/hermes/.apothem/support/skills`. Une entrée que
+vous ajoutez est à vous : la désinstallation la laisse.
 
-## Vérification
+## Règles d'une autre installation
 
-```bash
-apothem verify --harness hermes
+Hermes charge bien un bloc d'Apothem qu'une autre installation a écrit dans un fichier de projet
+qu'il lit. Il charge un seul type de fichier par session, le premier de cette liste qui contient
+du texte :
+
+1. `.hermes.md` ou `HERMES.md`
+2. les fichiers `AGENTS.md`. Dans chaque dossier, un `AGENTS.override.md` contenant du texte
+   remplace le `AGENTS.md` voisin
+3. `CLAUDE.md`
+4. les fichiers de règles d'un autre éditeur
+
+Ces deux-ci n'atteignent donc Hermes que dans les cas suivants :
+
+```text
+<project>/AGENTS.md                         the project has no .hermes.md or HERMES.md
+                                            and no AGENTS.override.md beside it
+<project>/.cursor/rules/apothem-rules.mdc   the project has no .hermes.md, HERMES.md,
+                                            AGENTS.override.md, AGENTS.md or CLAUDE.md
 ```
 
-La commande verify confirme que :
+L'installation de [Kimi Code](/docs/harnesses/kimi-code) écrit le premier, et
+[l'installation pour un autre éditeur](/docs/harnesses/grok-build) le second. Une installation
+d'Hermes lancée avec `--project` nomme un tel fichier et l'installation qui l'a écrit.
 
-1. La configuration native existe au chemin attendu.
-2. Chaque cible gérée existe ; les fichiers gérés ne sont pas vides, et les
-   configurations JSON ou YAML s'analysent correctement. Ajoutez
-   `--profile PATH` pour vérifier en plus que les fichiers installés
-   correspondent à ce profil.
-3. `skills.external_dirs` dans la configuration native liste
-   `~/.hermes/.apothem/support/skills`. Sans cette entrée, Hermes ne charge pas
-   les skills installés ; `apothem update` la rajoute.
-4. La routine de vérification propre à l'adaptateur signale un succès.
+- **Les dossiers au-dessus du projet comptent.** Hermes cherche `.hermes.md` et `HERMES.md`
+  depuis le dossier où il démarre jusqu'à la racine git, et lit les fichiers `AGENTS.md` à
+  partir de la racine git vers le bas.
+- **Un fichier vide ne compte pas,** mais un `.hermes.md` vide masque un `HERMES.md` voisin.
+- **Une session démarrée au-dessus du projet** peut quand même charger le `AGENTS.md` du projet,
+  ou un `AGENTS.override.md` contenant du texte à côté, la première fois qu'elle travaille sur
+  un fichier de ce projet, quoi que disent `.hermes.md` ou `HERMES.md`. Hermes ne le fait pas
+  dans un dossier personnel ni dans quelques dossiers de conteneur.
 
-## Mise à jour
+## Vérifier, mettre à jour et désinstaller
 
-```bash
-apothem update --harness hermes
-```
+[La section commune](/docs/harnesses#check-update-and-uninstall) couvre les trois. Pour Hermes :
 
-Redérive la configuration native à partir de l'état actuel du profil partagé ;
-l'entrée Apothem de `skills.external_dirs` reste listée une seule fois, quel
-que soit le nombre de mises à jour.
-Exécutez cette commande après avoir modifié `~/.config/apothem/profile.yaml` ou
-mis à niveau le paquet Apothem installé.
+- **Verify** vérifie aussi que `skills.external_dirs` liste le dossier d'Apothem et que
+  `skills.auto_load` nomme `apothem-disciplines`. Sans la première entrée, Hermes ne charge
+  aucun des skills. Une mise à jour rajoute les deux entrées.
+- **La désinstallation** retire uniquement les serveurs et les deux entrées que son installation
+  a consignés.
+- **`apothem rollback`** conserve les dossiers de mémoire, de contextes et d'apprentissage qui
+  contiennent des entrées à vous, déplacées comprises, et indique lesquels.
 
-## Désinstallation
+### Récupérer les fichiers supprimés par une version antérieure
 
-```bash
-apothem uninstall --harness hermes
-```
+Des versions antérieures supprimaient `~/.hermes/cli-config.yaml` et `~/.hermes/profile.yaml` à
+chaque installation et mise à jour. Cette version laisse les deux tels quels. Des copies étaient
+d'abord enregistrées sous `~/.apothem/backups/<timestamp>/hermes/`.
 
-Supprime ce que l'adaptateur a ajouté : les entrées `mcp_servers` et l'entrée
-`skills.external_dirs` que son installation a consignées dans `config.yaml`
-(vos propres clés restent, y compris vos propres entrées `external_dirs` et
-`skills.config`, et le fichier n'est supprimé que si Apothem l'a créé et qu'il
-ne contient plus rien de vous), le document de profil et l'arborescence de
-support. Le YAML du profil partagé et le moteur Apothem ne sont pas affectés.
+1. Copiez `~/.apothem/backups/` ailleurs avant de relancer Apothem.
+2. Recopiez à la main les fichiers de là vers `~/.hermes/`.
 
-Pour une installation effectuée par une publication antérieure, qui écrivait
-les serveurs du profil sous `auxiliary.mcp`, ce bloc est également retiré
-lorsqu'il correspond encore à ce que cette publication écrirait à partir de
-votre profil partagé actuel, situé à `~/.config/apothem/profile.yaml`. C'est la
-même règle que celle qu'applique `apothem update` ; désinstaller sans mettre à
-jour au préalable ne laisse donc aucun bloc obsolète tant que les serveurs MCP
-du profil restent inchangés. Un bloc que vous avez modifié, un bloc qui ne
-correspond plus aux serveurs MCP de votre profil actuel, ou un bloc pour lequel
-aucun profil partagé lisible ne permet la comparaison, reste en place, et le
-reste de vos paramètres `auxiliary` est toujours conservé.
+Le [journal des modifications](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
+nomme les versions concernées.
 
-## Portail de conformité
+## Problèmes et solutions
 
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
+| Ce que vous voyez | Que faire |
+| --- | --- |
+| L'installation s'arrête, ou affiche un avertissement, à cause de commentaires dans `config.yaml` | [Ajoutez vous-même les entrées](#commentaires-dans-configyaml), puis réinstallez |
+| L'installation s'arrête parce que `HERMES_HOME` est votre dossier personnel | Certaines configurations utilisent un seul dossier pour les deux, comme un conteneur dont l'utilisateur vit dans le dossier d'Hermes. Gardez `HERMES_HOME` et exécutez chaque commande `apothem` avec `HOME` (`USERPROFILE` sous Windows) réglé sur un autre dossier que vous conservez et que l'utilisateur d'Hermes peut lire. Votre profil et le relevé d'installation s'y trouvent |
+| Un skill d'Apothem n'apparaît pas | Un skill de même nom peut le [masquer](#skills). Exécutez aussi `apothem verify --harness hermes` |
 
-Exécutez-le depuis le dossier de votre projet. Sous Windows, utilisez `python`
-à la place de `python3` et le chemin complet, car Windows PowerShell et cmd ne
-développent pas `~` :
-`$HOME\.apothem\src\apothem\conformity\gate.py` dans PowerShell, ou
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` dans cmd. Ce chemin est
-celui où le programme d'installation place le moteur, et `-E -s` tient votre
-`PYTHONPATH` et vos site-packages utilisateur à l'écart du portail ;
-[Portail de conformité](/docs/conformity-gate) explique les deux, ainsi que les
-autres installations.
-
-## Dépannage
-
-| Symptôme | Correctif |
-|---------|-----|
-| Fichier de configuration introuvable | Relancez `apothem install --harness hermes` |
-| Échec de la vérification | Exécutez `apothem update --harness hermes`, puis vérifiez à nouveau |
-| Contenu de configuration inattendu | Vérifiez `~/.config/apothem/profile.yaml` ou `--profile PATH`, puis relancez `apothem update --harness hermes` |
-| L'installation s'arrête avec un message sur des commentaires dans `config.yaml` | Apothem ne réécrit pas un fichier dont il devrait retirer des commentaires. Ajoutez vous-même l'entrée `skills.external_dirs` indiquée sous [Notes de compatibilité](#notes-de-compatibilité), puis relancez l'installation |
-| Un skill Apothem n'apparaît pas dans Hermes | Un skill du même nom dans le projet ou dans `~/.hermes/skills/` peut avoir priorité sur la copie Apothem : Hermes documente l'ordre de recherche mais pas la règle en cas de conflit (voir [Notes de compatibilité](#notes-de-compatibilité)). Exécutez aussi `apothem verify --harness hermes` |
-
-## Paramètres de configuration
-
-| Option | Par défaut | Description |
-|------|---------|-------------|
-| `--dry-run` | `false` | Prévisualise l'installation sans écrire de fichiers. |
-
-## Voir aussi
-
-- [Tous les environnements](/docs/harnesses) — le catalogue complet des outils pris en charge
-- [Guide d'installation](/docs/install) — installer Apothem dans cet environnement
-- [Référence de `apothem harnesses`](/docs/cli-reference/harnesses) — lister et inspecter les adaptateurs depuis la CLI
+Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),
+[contrôle de conformité](/docs/harnesses#conformity-gate) et
+[problèmes courants](/docs/harnesses#common-problems).

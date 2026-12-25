@@ -1,58 +1,50 @@
 ---
-title: "Registri Konformitas Eksternal — Saat Beroperasi pada Proyek Inang"
-description: "Registri lima belas mandat (M1–M15) yang menetapkan persyaratan konformitas untuk semua artefak yang dihasilkan di proyek inang, dipetakan-silang dengan mandat internal-ekosistem."
+title: "Registri konformitas keluar"
+description: "Lima belas ketentuan wajib (M1–M15) yang harus dipenuhi setiap berkas yang ditulis di proyek Anda, ambang perubahan sepele, dan cara menambah atau memensiunkan ketentuan wajib."
 machineTranslated: true
-sourceHash: "b4ee14240845737a"
+sourceHash: "de3f8290e1f8caf1"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Registri kanonis lima belas mandat produksi.** Dokumen ini membawa registri lengkap lima belas mandat (M1–M15), ratifikasi ambang sepele-vs-tak-sepele, kebijakan pemetaan-silang M↔CM, dan protokol pengenalan mandat; enumerasi substantif berada di sini, dioperasionalkan oleh berkas-berkas rule per-mandat.
+Apa pun yang dibuat, diubah, atau dibuang oleh perintah, skill, dan hook Apothem di proyek Anda memenuhi lima belas ketentuan wajib di bawah. [Gerbang pra-emisi](/docs/governance/pre-emission-gate-registry) memeriksanya. Setiap berkas aturan memuat ketentuan wajibnya secara lengkap; halaman ini adalah indeksnya.
 
-Ketika ekosistem ini menghasilkan, menyunting, mengerjakan-ulang, menyesuaikan, memperluas, atau menghapus artefak apa pun di proyek inang (target pemanggilan pengguna — repositori git, pohon dokumentasi, korpus penelitian, manifes infrastruktur, papan-coret), setiap artefak yang dihasilkan memenuhi **standar lima belas mandat (M1–M15)** yang dideklarasikan di bawah. Ini tidak dapat dinegosiasikan dan berlaku untuk setiap permukaan ekosistem (helper, asisten, command, hook, respons, diff, pesan). Penegakan adalah gerbang pra-emisi (lihat `site/content/docs/governance/pre-emission-gate-registry.mdx`); penegakan fraksi mekanis berada di `src/apothem/conformity/*_grep.py`, diorkestrasi oleh `src/apothem/conformity/gate.py`.
-
-Lima belas mandat beroperasi **berdampingan dengan** mandat CM-N sesuai kebijakan kosakata paralel (lihat `site/content/docs/governance/cross-cutting-mandates.mdx`); M dan CM adalah dimensi tata kelola yang ortogonal (M adalah sumbu eksternal — artefak proyek inang; CM adalah sumbu internal — artefak internal-ekosistem). Setiap rule yang tercantum di bawah adalah rumah kanonis mandatnya; registri ini adalah indeks.
-
-| ID | Mandat | Ringkasan satu baris | Aturan kanonik |
+| ID | Ketentuan wajib | Dalam satu baris | Aturan |
 | -- | ------- | ---------------- | -------------- |
-| M1 | Agnostisisme Proyek-Inang | Temukan stack / formatter / linter / tata letak / idiom inang; hormati mereka; munculkan keheningan sebagai pertanyaan sesuai M5 dengan anotasi M7 | `src/apothem/rules/host-discovery.md` |
-| M2 | Disiplin Editorial | Ungkapkan setiap amandemen / perluasan / penyempurnaan dengan alasan; tanpa kepatuhan-berlebih yang sunyi, tanpa pelampauan-batas yang sunyi | `src/apothem/rules/disclosure-ledger.md` |
-| M3 | Sepuluh Dimensi Kualitas | Setiap artefak lolos pemeriksaan sepuluh-bar (ketelitian, koherensi, keterkonfigurasian, keterbacaan, keyatiman, struktural, arsitektur, penamaan, perujukan akademis, contoh/tes/dokumen) | `src/apothem/rules/ten-dimension-check.md` |
-| M4 | Penerapan-Diri | Jalankan gerbang pra-emisi lima-belas-bar sebelum setiap emisi berlingkup berarti; catat hasil gerbang | `src/apothem/rules/pre-emission-gate.md` |
-| M5 | Prinsip Otoritas | Tanyakan, jangan mengarang; data identitas / lingkup / preferensi / keamanan / penamaan / infrastruktur / penyematan-versi tidak pernah dikarang | `src/apothem/rules/authority-inquiry.md` |
-| M6 | Penyertaan Keahlian | Baca maksud, amandemen secara proaktif, perluas pada celah yang berdekatan, sempurnakan dengan alasan terkutip, antisipasi konsekuensi tingkat-kedua | `src/apothem/rules/expertise-posture.md` |
-| M7 | Anotasi Opsi | Setiap pilihan multi-opsi membawa penanda rekomendasi plus alasan yang terhubung-prinsip; pilihan sunyi dilarang di wilayah otoritatif | `src/apothem/rules/option-annotation.md` |
-| M8 | Kepastian & Kekedapan | Tanpa pengelakan jika preskripsi yang mengikat dimungkinkan; tanpa "bergantung" tanpa cabang yang terenumerasi; setiap kontrak memiliki kondisi pra / pasca / kegagalan | `src/apothem/rules/definitiveness.md` |
-| M9 | Daya-Ungkit Visual | Materi pokok struktural membawa diagram realitas-saat-ini (Mermaid sebagai bawaan) dengan asal-usul + tanggal verifikasi | `src/apothem/rules/visual-leverage.md` |
-| M10 | Pengikatan Dua-Arah | Elemen struktural substantif mendeklarasikan ikatan timbal-balik (Drives → / Driven by ← / Satisfies → / Established by ↑ / Cross-bound with ↔) | `src/apothem/rules/bidirectional-binding.md` |
-| M11 | Sprint Agile | Pekerjaan multi-langkah tak-sepele berjalan sebagai sprint berdisiplin (Tujuan / Backlog / DoR / DoD / Tinjauan / Retrospektif) | `src/apothem/rules/agile-sprints.md` |
-| M12 | Pelaporan Fase & Tata-Letak Kanonik | Pekerjaan multi-fase memancarkan laporan per-subfase + rekapitulasi tingkat-fase; keluaran pada tata-letak kanonik | `src/apothem/rules/canonical-layout.md` |
-| M13 | Kerajinan Kode | Komentar mengapa-bukan-apa; nama yang mengungkap maksud dengan satuan; penanganan eksepsi bertipe; konstanta bernama; hormati lint / format / pemeriksaan tipe inang | `src/apothem/rules/code-craft-{python,shell,markdown,conventions}.md` (per-bahasa) |
-| M14 | Sistemisitas Ekosistem | Komponen baru mendeklarasikan hulu / hilir / sejawat / penegak; terindeks di registri inang; tanpa silo, tanpa yatim yang diperkenalkan | `src/apothem/rules/systemic-participation.md` |
-| M15 | Bentuk Siap-Produksi | Perubahan kode dikirim dengan tes + dokumen + entri CHANGELOG + pesan commit yang patuh + CI hijau dalam set-perubahan yang sama | `src/apothem/rules/production-ready-prs.md` |
+| M1 | Agnostik terhadap proyek host | Temukan stack, formatter, linter, tata letak, dan idiom proyek, lalu ikuti; tanyakan bila proyek tidak menentukan | `src/apothem/rules/host-discovery.md` |
+| M2 | Disiplin editorial | Ungkapkan setiap amandemen, perluasan, dan penyempurnaan beserta alasannya | `src/apothem/rules/disclosure-ledger.md` |
+| M3 | Sepuluh dimensi mutu | Lulus sepuluh pemeriksaan: ketelitian, koherensi, keterkonfigurasian, keterbacaan, tanpa yatim, struktur, arsitektur, penamaan, sumber, serta contoh, pengujian, dan dokumentasi | `src/apothem/rules/ten-dimension-check.md` |
+| M4 | Penerapan pada diri sendiri | Jalankan gerbang sebelum setiap perubahan yang tidak sepele dan catat hasilnya | `src/apothem/rules/pre-emission-gate.md` |
+| M5 | Prinsip otoritas | Bertanya, jangan mengarang: identitas, cakupan, preferensi, keamanan, penamaan, infrastruktur, pin versi | `src/apothem/rules/authority-inquiry.md` |
+| M6 | Keahlian | Baca maksudnya, isi celah yang berdekatan, sebut alasan tiap penyempurnaan, perkirakan efek samping | `src/apothem/rules/expertise-posture.md` |
+| M7 | Anotasi opsi | Tandai opsi yang disarankan di setiap pilihan, dengan alasan spesifik | `src/apothem/rules/interactive-questions-detail.md` |
+| M8 | Ketegasan | Tanpa kata-kata mengelak bila instruksi tegas mungkin; tanpa "tergantung" tanpa menyebut kasusnya; nyatakan apa yang berlaku sebelum, sesudah, dan saat gagal | `src/apothem/rules/definitiveness.md` |
+| M9 | Daya ungkit visual | Jelaskan struktur dengan diagram mutakhir (bawaan Mermaid) yang menyebut sumber dan tanggal verifikasinya | `src/apothem/rules/visual-leverage.md` |
+| M10 | Pengikatan dua arah | Nyatakan setiap dependensi di kedua sisi | `src/apothem/rules/bidirectional-binding.md` |
+| M11 | Sprint agile | Jalankan pekerjaan multilangkah yang tidak sepele sebagai sprint: tujuan, backlog, definisi siap dan selesai, tinjauan, retrospektif | `src/apothem/rules/agile-sprints.md` |
+| M12 | Pelaporan fase dan tata letak | Laporkan setiap bagian pekerjaan multifase, gulung laporannya ke atas, dan letakkan keluaran di tempat yang ditentukan tata letak | `src/apothem/rules/canonical-layout.md` |
+| M13 | Kecakapan kode | Komentar yang menjelaskan alasan, nama dengan satuan, pengecualian bertipe, konstanta bernama; pemeriksaan lint, format, dan tipe milik proyek lulus | `src/apothem/rules/code-craft-conventions.md`, plus `code-craft-{python,shell,markdown}.md` |
+| M14 | Sistemisitas | Komponen baru menyebut apa yang menjadi dependensinya, apa yang bergantung padanya, dan apa yang memeriksanya, serta diindeks | `src/apothem/rules/systemic-participation.md` |
+| M15 | Bentuk siap produksi | Kode dikirim bersama pengujian, dokumentasi, entri CHANGELOG, pesan commit yang sesuai, dan CI hijau dalam satu perubahan | `src/apothem/rules/production-ready-prs.md` |
 
-## 1. Ambang Sepele-vs-Tak-Sepele (terselesaikan)
+## 1. Ambang sepele dan tidak sepele
 
-Ambang yang memisahkan pekerjaan sepele dari yang tak-sepele — pekerjaan tak-sepele memicu aparatus M11 + M12 — adalah **hibrida jumlah-baris + lingkup**: sebuah perubahan bersifat sepele jika ia adalah suntingan satu-berkas ≤ 5 baris DAN tidak memperkenalkan perubahan permukaan API publik DAN tidak ada pergeseran perilaku. Selain itu bersifat tak-sepele. Diselesaikan sekali sesuai disiplin selesaikan-sekali M5; ambang ini berada di sini pada lingkup pengguna dan hanya ditimpa oleh deklarasi lingkup-proyek eksplisit yang menghormati penemuan-inang M1 (mis. sebuah `<project>/.claude/CLAUDE.md` untuk Claude Code, atau permukaan per-proyek setara untuk harness lain).
+Sebuah perubahan **sepele** bila berupa suntingan satu berkas sepanjang 5 baris atau kurang, **dan** tidak mengubah API publik, **dan** tidak mengubah perilaku. Selain itu tidak sepele, dan M11 serta M12 berlaku padanya. Hanya berkas instruksi milik proyek yang dapat menetapkan ambang lain.
 
-## 2. Pemetaan-Silang M↔CM
+## 2. Ketentuan wajib M dan CM
 
-Setiap isi rule bernomor-M mendeklarasikan pemetaan-silang CM-N-nya secara inline (dalam ikatan `Cross-bound with ↔`-nya) menggunakan kebijakan kosakata paralel: di mana sebuah mandat M memiliki analog CM-N terdekatnya, kedua rule berlaku di mana keduanya berlaku (tanpa substitusi). Pemetaan bersifat intrinsik pada isi rule; registri ini meringkas kebijakan sumbu tanpa menduplikasi tabel pemetaan.
+Ketentuan wajib M mencakup berkas di proyek Anda. [Ketentuan wajib CM](/docs/governance/cross-cutting-mandates) mencakup perintah dan berkas milik Apothem sendiri. Keduanya tidak saling menggantikan: bila keduanya berlaku, ikuti keduanya. Setiap aturan menyebut ketentuan wajib CM terdekatnya di baris `Cross-bound with ↔`.
 
-## 3. Protokol Pengenalan Mandat
+## 3. Menambah atau memensiunkan ketentuan wajib
 
-Menambahkan mandat bernomor-M baru (mis., M16 di masa depan) adalah **perubahan terbundel**. Bundel mencapai registri hanya ketika setiap komponen di bawah hadir dalam set-perubahan yang sama. Penambahan sunyi — baris M baru di tabel registri tanpa bundel pendukung — menghasilkan penyimpangan sumbu-mandat dan tidak patuh sesuai partisipasi sistemik M14.
+Ketentuan wajib baru masuk bersama **semua** hal berikut dalam satu perubahan, atau ditolak saat tinjauan:
 
-| Komponen yang diperlukan | Tujuan | Tempat berlabuh |
-| ------------------ | ------- | -------------- |
-| **Baris mandat di tabel registri** | Menamai mandat, ringkasan satu-barisnya, rule kanonisnya | Tabel registri ini di atas |
-| **Sel pemetaan-silang CM-N** | Mendeklarasikan analog CM-N terdekat (atau menandai `(no direct CM-N analog)` sebagai sumbu-baru) sesuai kebijakan kosakata paralel §2 | Baris `Cross-bound with ↔` pada rule baru |
-| **Isi rule kanonis** | Spesifikasi substantif mandat (Prakondisi / Perilaku yang diperlukan / Permukaan pengungkapan / Pertanda kegagalan / Ikatan lima-arah) | `src/apothem/rules/<mandate-name>.md` |
-| **Baris gerbang pra-emisi** | Menamai jenis pemeriksaan bar (mekanis / bernalar / campuran) dan `Failure → action`-nya | Tabel registri gerbang pra-emisi (`site/content/docs/governance/pre-emission-gate-registry.mdx`) |
-| **Permukaan penegakan** | Baik grep mekanis di `src/apothem/conformity/<name>-grep.py` yang diorkestrasi oleh `gate.py`, ATAU deklarasi bar-bernalar eksplisit dengan jangkar pemeriksaan-mandiri operator | `src/apothem/conformity/` (mekanis) atau baris gerbang yang ditandai `reasoned` (pemeriksaan-mandiri operator) |
-| **Fixture konformitas** | Sebuah fixture di bawah `tests/conformity-scenarios/fixtures/F-<N>-<name>/` yang menguji mode-kegagalan mandat; daftar-mandat verifikator diperbarui untuk menyertakan bar baru | `tests/conformity-scenarios/` |
-| **Pembaruan skema hasil gerbang** | Blok `bars:` hasil gerbang memperoleh baris baru; blok hasil gerbang artefak yang ada memperlakukan baris baru sebagai `n/a (with reason: pre-mandate-N artifact)` hingga diaudit-ulang | `site/content/docs/governance/pre-emission-gate-registry.mdx` §1 schema |
-| **Entri buku-besar pengungkapan** | Mencatat pengenalan mandat dengan alasan yang berakar pada pendorong konkret (pengulangan pola yang teramati; celah keamanan yang terungkap; kapabilitas yang tidak dicakup lima belas yang ada) | Isi commit set-perubahan atau deskripsi PR sesuai `src/apothem/rules/disclosure-ledger.md` |
+| Komponen | Tempat |
+| ------------------ | ------------- |
+| Baris yang menyebut ketentuan wajib, ringkasannya, dan aturannya | Tabel di atas |
+| Badan aturan: prakondisi, perilaku yang diwajibkan, pengungkapan, tanda kegagalan, pengikatan | `src/apothem/rules/<mandate-name>.md` |
+| Ketentuan wajib CM terdekat, atau `(no direct CM-N analog)` | Baris `Cross-bound with ↔` pada aturan baru |
+| Baris gerbang dengan jenis dan tindakan gagalnya, serta baris baru di skema hasil | [Registri gerbang](/docs/governance/pre-emission-gate-registry); hasil yang sudah ada berbunyi `n/a (with reason: pre-mandate-N artifact)` sampai diperiksa lagi |
+| Penegakan: program yang dijalankan `gate.py`, atau baris bertanda `reasoned` | `src/apothem/conformity/<name>_grep.py` |
+| Skenario pengujian, ditambahkan ke daftar ketentuan wajib milik pemverifikasi | `tests/conformity-scenarios/fixtures/F-<N>-<name>/` |
+| Alasan ketentuan wajib itu, dikaitkan dengan kebutuhan nyata yang tidak dicakup ketentuan yang ada | Badan commit atau deskripsi pull request |
 
-**Disiplin penerapan.** Sebuah usulan mandat yang tiba tanpa bundel ditolak saat review; pengusul entah melengkapi bundel atau menurunkan usulan menjadi perluasan mandat yang ada. Lima belas mandat yang ada diadopsi bersama sebagai sumbu eksternal spesifikasi; penambahan di masa depan menghormati irama adopsi semua-komponen-atau-tanpa-komponen yang sama alih-alih berlabuh sepotong-sepotong.
-
-**Protokol penurunan / pensiun.** Ketika suatu M-N yang sudah mapan ditemukan berlebihan dengan CM-N yang ada atau dengan M-N lain (peta cakupan pemetaan-silang di isi rule yang mematerialisasi menunjukkan kedekatan `direct` di kedua arah), penurunan adalah kebalikan simetrisnya: baris registri dipensiunkan, baris gerbang dipensiunkan, rule kanonis dipensiunkan (dengan konten dilipat ke dalam rule penyerap sesuai `src/apothem/rules/clean-room-generation.md` §3 Protokol Penulisan-Ulang), fixture konformitas dipensiunkan, blok `bars:` skema hasil gerbang menjatuhkan baris, dan set-perubahan dicatat di buku-besar pengungkapan dengan kutipan rule penyerap. Penurunan mempertahankan invarian semua-komponen-atau-tanpa-komponen yang sama.
+Usulan yang tidak lengkap dapat diubah menjadi perluasan ketentuan wajib yang sudah ada. Untuk memensiunkan ketentuan wajib, buang bagian-bagian yang sama dalam satu perubahan, lipat aturannya ke dalam aturan yang menyerapnya (protokol penulisan ulang: `src/apothem/rules/clean-room-generation-protocols.md` §3), dan sebut aturan itu di badan commit atau deskripsi pull request.

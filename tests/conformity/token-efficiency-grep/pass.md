@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — Terse Prose
 
 The scheduler assigns tasks to workers in round-robin order. Each task

@@ -1,15 +1,12 @@
 ---
 title: "Qwen Code"
-description: "محوّل إطار عمل Apothem لـ Qwen Code (إصدار تجريبي)."
+description: "ما يهيّئه Apothem من أجل Qwen Code: الإعدادات والخطّافات والتعليمات والأوامر والمهارات والوكلاء الفرعيون في ~/.qwen، ومفتاحا المؤلِّف المشارك، وما يمسحه التحديث."
 machineTranslated: true
-sourceHash: "3816f40769260b37"
+sourceHash: "6ed37607646c6cac"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **المورّد:** <bdi>Alibaba Cloud</bdi>
-- **اسم التثبيت:** <bdi>`qwen-code`</bdi>
-- **الحالة:** إصدار تجريبي
-- **الإعداد الأصلي:** <bdi>`~/.qwen/`</bdi>
+يحصل <bdi>Qwen Code</bdi> من <bdi>Alibaba Cloud</bdi> على إعدادات فيها خطّافات، وملف تعليمات، وأوامر،
+ومهارات ووكلاء فرعيين، وكلها في مجلدك الرئيسي. ومحوِّله في مرحلة تجريبية (Beta).
 
 ## التثبيت
 
@@ -17,141 +14,60 @@ sourceHash: "3816f40769260b37"
 apothem install --harness qwen-code
 ```
 
-يكتب المحوّل إعدادات <bdi>Qwen Code</bdi>، ويثبّت مرساة سياق <bdi>`QWEN.md`</bdi>،
-ويُسجِّل موزِّعات خطّافات <bdi>Apothem</bdi>، ويحوّل أوامر <bdi>Apothem</bdi> إلى ملفات
-أوامر <bdi>Qwen</bdi> بصيغة <bdi>Markdown</bdi>، ويثبّت المهارات بوصفها أدلّة
-<bdi>SKILL.md</bdi>، ويُكيِّف تعريفات المساعِدات بوصفها عوامل فرعية لـ <bdi>Qwen</bdi>.
+## ما يكتبه
 
-**الملفات المكتوبة:**
+| تحت `~/.qwen/` | ما هو |
+| --- | --- |
+| `settings.json` | الخطّافات، ومفتاحا المؤلِّف المشارك، و[خوادم MCP](/docs/reference/mcp) من ملفك التعريفي، مدمجةً في ما عندك |
+| `QWEN.md` | كتلة Apothem واحدة. تنتهي بالمسارات الكاملة لملفات الدعم. يبقى نصّك حولها |
+| `apothem/rules/00-apothem-profile.md` | هويتك وتفضيلاتك، من ملفك التعريفي |
+| `commands/`, `skills/`, `agents/` | أوامر Apothem ومهاراته ومساعِدوه المفوَّضون. تبقى ملفاتك ذات الأسماء الأخرى |
+| `.apothem/support/` | القواعد والقوالب وسكربتات الخطّافات التي يستعملها `QWEN.md` والخطّافات |
+| `.apothem/contexts/`, `learning/`, `memory/` | بياناتك. [الخطط](/docs/reference/plans-discipline) تبقى في كل مشروع، تحت `.apothem/plans/` |
 
-```text
-~/.qwen/settings.json
-~/.qwen/QWEN.md
-~/.qwen/apothem/rules/00-apothem-profile.md
-~/.qwen/commands/
-~/.qwen/skills/
-~/.qwen/agents/
-~/.qwen/.apothem/support/{rules,templates,hooks}/
-```
+- **لا تحتفظ بشيء يخصّك في `~/.qwen/apothem/rules/`.** كل تثبيت وتحديث
+  يحذف كل ملف فيه لم يكتبه Apothem. يُحفَظ أولًا تحت
+  `~/.apothem/backups/`، لكن تلك النسخة تزول حين توجد 10 مجموعات نسخ احتياطية أحدث.
+- **لا يُراعى `QWEN_HOME`.** يكتب Apothem دائمًا في `~/.qwen/`. وإذا ضبطت
+  `QWEN_HOME` على مجلد آخر، قرأ <bdi>Qwen Code</bdi> ذلك المجلد لا هذا التثبيت.
+- **لا تُعِد استعمال اسم من Apothem** لأمر أو مهارة أو مساعِد مفوَّض يخصّك في هذه المجلدات.
+  يستبدله التثبيت والتحديث، مع نسخة تحت `~/.apothem/backups/` لكن دون رسالة.
+- **أسطر المؤلِّف المشارك موقوفة.** يضبط التثبيت `general.gitCoAuthor.commit` و`general.gitCoAuthor.pr` على `false`، فلا يضيف <bdi>Qwen Code</bdi> سطرًا ولا ملاحظة عن نفسه إلى
+  الإيداعات وطلبات السحب. اضبط أيًّا منهما على `true` لاستعادته. القيمة التي تضبطها
+  تبقى، حتى بعد إلغاء التثبيت.
 
-وينشئ التثبيت أيضًا مجلّد بيانات <bdi>Apothem</bdi>، وهو <bdi>`~/.qwen/.apothem/`</bdi>
-افتراضيًا، وفيه <bdi>`contexts/`</bdi>، و<bdi>`learning/`</bdi>، و<bdi>`memory/`</bdi>. لا توجد الخطط إلا داخل مشروع، تحت <bdi>`.apothem/plans/`</bdi>.
+- **يُحمَّل ملف `AGENTS.md` في مشاريعك أيضًا.** يقرأ <bdi>Qwen Code</bdi> الملفين `QWEN.md` و`AGENTS.md`
+  افتراضيًا، ويترك التثبيت هذه القائمة كما هي. وإذا ضبطت `context.fileName`، حلّت قيمتك
+  محلّ القائمة؛ ويُبقيها التثبيت وإلغاء التثبيت.
+- **إذا كانت قيمة `context.fileName` هي `QWEN.md`،** لا يقرأ <bdi>Qwen Code</bdi> ملف `AGENTS.md`. وقد كتبت
+  التثبيتات الأقدم هذه القيمة. يُزيلها التحديث، أو يعيد القيمة التي حلّت محلّها. وحين لا يدلّ
+  شيء على من ضبطها، يتركها التحديث ويطبع ملاحظة: احذف المفتاح ليعود <bdi>Qwen Code</bdi> إلى
+  الوضع الافتراضي.
 
-الملف <bdi>`~/.qwen/apothem/rules/00-apothem-profile.md`</bdi> هو وثيقة الملف التعريفي.
-وهو يحمل هويتك وتفضيلاتك من الملف التعريفي المشترك.
+**المتصفّح وسطح المكتب:** يأتي التحكّم في المتصفّح وسطح المكتب من خادم MCP الخاص بالمورِّد لميزة <bdi>Computer Use</bdi>، وتسجّله أنت في إعداداتك (<bdi>Node.js 22</bdi> أو أحدث).
 
-يحذف كل تثبيت وتحديث كل ملف في <bdi>`~/.qwen/apothem/rules/`</bdi> لم يضعه
-<bdi>Apothem</bdi> هناك، بعد حفظه في مجموعة نسخ احتياطية تحت
-<bdi>`~/.apothem/backups/`</bdi>. وتُحذَف تلك النسخة الاحتياطية بمجرّد وجود 10 مجموعات نسخ
-احتياطية أحدث لإطار العمل، لذا احتفظ بملفاتك في مكان آخر.
+## الخطّافات
 
-## تعيين الملف التعريفي إلى الإعداد الأصلي
+تعمل [خطّافات Apothem](/docs/reference/hooks) على ثلاثة من أحداث <bdi>Qwen Code</bdi> البالغة 23:
+`SessionStart` و`PreToolUse` و`Stop`.
 
-يُجسِّد المحوّل مفاتيح <bdi>`settings.json`</bdi> المُوثَّقة للسياق والخطّافات، ويكتب
-<bdi>`QWEN.md`</bdi>، وينسج أوامر <bdi>Apothem</bdi> ومهاراته وتعريفات مساعِداته عبر
-أدلّة الاكتشاف الأصلية في <bdi>Qwen Code</bdi>. وتبقى القواعد والقوالب والمادة المصدرية
-للخطّافات مادةَ دعم تحت <bdi>`~/.qwen/.apothem/support/`</bdi>.
+## المهارات والأوامر
 
-## ملاحظات التوافق
+- **قوائم الأدوات.** يقرأ <bdi>Qwen Code</bdi> الأدوات المسموح بها لمهارة من `allowedTools`، قائمةً بصيغة
+  YAML، ويتجاهل `allowed-tools`. يعيد التثبيت كتابة ذلك المفتاح ويُبقي كل مُدخَلة
+  كما هي، بما فيها الأنماط مثل `Bash(git status *)`. لم يتأكّد Apothem من كيفية
+  قراءة <bdi>Qwen Code</bdi> للنمط. تبقى المفاتيح الأخرى كلها كما هي.
+- **مُدخَلتان إضافيتان في قائمة `/`.** `plan-suite` و`research-suite` مجلدا قوالب،
+  لا مهارتان للتشغيل. ولا يقرأ <bdi>Qwen Code</bdi> المفتاح الذي يخفيهما.
+- **الاسم نفسه في مجلدين.** يقرأ <bdi>Qwen Code</bdi> أيضًا `~/.agents/skills/`، و`.qwen/skills/` و`.agents/skills/` في
+  المشروع. والمهارة تحت `.qwen` تتقدّم على التي تحت
+  `.agents`، لذا تتقدّم مهارة Apothem في `~/.qwen/skills/` على نسخة كتبها تثبيت آخر
+  في `~/.agents/skills/`.
+- **الأسماء.** لدى <bdi>Qwen Code</bdi> أمراه `/plan` و`/goal`، وأمر أو مهارة بالاسم
+  نفسه سيحلّ محلّهما. لا يثبِّت التثبيت أيًّا منهما.
+  [امتداد <bdi>Qwen Code</bdi>](/docs/reference/harness-registry#command-names-on-each-install-path)
+  لا يضيف إلا `/apothem`، الذي يشغّل هذا التثبيت.
 
-<bdi>`~/.qwen/.apothem/support/`</bdi> مادة دعم يُشير إليها <bdi>`QWEN.md`</bdi> وأوامر
-الخطّافات في الإعدادات؛ وليس مساحة أسماء اكتشاف يملكها المورّد.
-تنتهي كتلة <bdi>Apothem</bdi> في <bdi>`QWEN.md`</bdi> بقسم ملفات دعم <bdi>Apothem</bdi>
-الذي يُسمّي الدليل المطلق تحت <bdi>`~/.qwen/.apothem/support/`</bdi> الذي تُحَلّ نسبةً
-إليه كل إحالة بأسلوب المستودع (<bdi>`rules/<name>.md`</bdi>، و<bdi>`templates/...`</bdi>،
-و<bdi>`hooks/...`</bdi>).
-
-**قوائم أدوات المهارات.** يقرأ <bdi>`Qwen Code`</bdi> قائمة الأدوات المسموح بها للمهارة من
-مفتاح البيانات الأمامية <bdi>`allowedTools`</bdi> المكتوب بصيغة <bdi>camelCase</bdi>، ويجب أن تكون
-القيمة قائمة <bdi>YAML</bdi>. ويتجاهل المفتاح ذا الشَّرطة <bdi>`allowed-tools`</bdi> المكتوب
-للوكلاء الآخرين. لذلك تحمل المهارات المثبّتة <bdi>`allowedTools`</bdi> بوصفه قائمة، مُدخلةً
-واحدة في كل سطر، بدلًا من سلسلة <bdi>`allowed-tools`</bdi> المفصولة بفواصل في مجموعة
-المصادر. وتحتفظ كل مُدخلة بتهجئة المصدر، بما في ذلك أنماط مثل
-<bdi>`Bash(git status *)`</bdi>. وتُثبَّت كل مفاتيح المهارة الأخرى، ومتن المهارة، دون تغيير.
-
-**مجلّدات المهارات.** يكتب المحوّل المهارات في <bdi>`~/.qwen/skills/`</bdi>. ويقرأ
-<bdi>`Qwen Code`</bdi> أيضًا <bdi>`~/.agents/skills/`</bdi>، وداخل المشروع <bdi>`.qwen/skills/`</bdi>
-و<bdi>`.agents/skills/`</bdi>. وحين يحوي مجلّدان مهارةً بالاسم نفسه، تتقدّم تلك الموجودة
-تحت <bdi>`.qwen`</bdi>، لذا تكون الأسبقية لمهارة <bdi>Apothem</bdi> في <bdi>`~/.qwen/skills/`</bdi>
-على مهارة بالاسم نفسه كتبها محوّل آخر في <bdi>`~/.agents/skills/`</bdi>.
-
-**أحداث الخطّافات.** يربط المحوّل <bdi>`SessionStart`</bdi>، و<bdi>`PreToolUse`</bdi>، و<bdi>`PreCompact`</bdi>،
-و<bdi>`PostCompact`</bdi>، و<bdi>`Stop`</bdi>. ويُعرِّف <bdi>`Qwen Code`</bdi> اثنين وعشرين حدث خطّاف،
-وكل واحد من هذه الخمسة واحدٌ منها. وثلاثة من الاثنين والعشرين (<bdi>`SessionDelete`</bdi>،
-و<bdi>`TodoCreated`</bdi>، و<bdi>`TodoCompleted`</bdi>) ليس لها حدث في <bdi>`Claude Code`</bdi> بالاسم
-نفسه (إذ يسمّي <bdi>`Claude Code`</bdi> حدثَي المهام <bdi>`TaskCreated`</bdi> و<bdi>`TaskCompleted`</bdi>)؛
-ولا يربط المحوّل أيًّا منها.
-
-## التحقّق
-
-```bash
-apothem verify --harness qwen-code
-```
-
-يؤكّد أمر التحقّق ما يلي:
-
-1. الإعداد الأصلي موجود في المسار المتوقَّع.
-2. كل هدف مُدار موجود؛ والملفات المُدارة غير فارغة، وتُحلَّل إعدادات <bdi>JSON</bdi> أو <bdi>YAML</bdi>. أضِف <bdi>`--profile PATH`</bdi> لتتحقّق كذلك من أن الملفات المثبّتة تطابق ذلك الملف التعريفي.
-3. روتين التحقّق الخاص بالمحوّل يُبلِغ عن النجاح.
-
-## التحديث
-
-```bash
-apothem update --harness qwen-code
-```
-
-يُحدِّث <bdi>`settings.json`</bdi>، و<bdi>`QWEN.md`</bdi>، والأوامر الأصلية، والمهارات،
-والعوامل الفرعية، وشجرة دعم <bdi>Apothem</bdi>.
-
-## إلغاء التثبيت
-
-```bash
-apothem uninstall --harness qwen-code
-```
-
-يُزيل المُدخَلات التي أضافها المحوّل إلى <bdi>`~/.qwen/settings.json`</bdi> (تبقى
-مفاتيحك الخاصة وخوادم <bdi>MCP</bdi> ومعالِجات الخطّافات الخاصة بك، ولا يُحذَف الملف
-إلا إذا كان <bdi>Apothem</bdi> هو من أنشأه ولم يتبقَّ فيه شيء يخصّك). ويُزيل كتلة
-<bdi>Apothem</bdi> من <bdi>`~/.qwen/QWEN.md`</bdi> ومن وثيقة الملف التعريفي
-<bdi>`~/.qwen/apothem/rules/00-apothem-profile.md`</bdi> ويُبقي أي نص آخر فيهما؛
-ولا يُحذَف كل ملف منهما إلا حين لا يتبقى فيه شيء آخر. ويُزيل كذلك ملفات
-<bdi>Apothem</bdi> في <bdi>`~/.qwen/commands/`</bdi> و<bdi>`~/.qwen/skills/`</bdi>
-و<bdi>`~/.qwen/agents/`</bdi> و<bdi>`~/.qwen/.apothem/support/`</bdi>؛ وتبقى الملفات
-الأخرى في تلك المجلّدات. يُنسَخ كل ملف احتياطيًا تحت <bdi>`~/.apothem/backups/`</bdi>
-قبل تغييره أو إزالته. لا يتأثّر ملف <bdi>YAML</bdi> الخاص بالملف التعريفي المشترك ولا
-محرّك <bdi>Apothem</bdi>.
-
-## بوابة المطابقة
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-شغّله من مجلّد مشروعك. وعلى <bdi>Windows</bdi>، استخدم <bdi>`python`</bdi> بدلًا من
-<bdi>`python3`</bdi> والمسار الكامل، لأن <bdi>Windows PowerShell</bdi> و<bdi>cmd</bdi> لا يوسّعان
-<bdi>`~`</bdi>:
-<bdi>`$HOME\.apothem\src\apothem\conformity\gate.py`</bdi> في <bdi>PowerShell</bdi>، أو
-<bdi>`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`</bdi> في <bdi>cmd</bdi>. هذا المسار هو
-الموضع الذي يضع فيه المُثبِّت المحرّك، ويُبقي <bdi>`-E -s`</bdi> متغيّر <bdi>`PYTHONPATH`</bdi> لديك وحِزَم
-<bdi>site-packages</bdi> الخاصّة بالمستخدم خارج البوابة؛ وتشرح صفحة [بوابة المطابقة](/docs/conformity-gate)
-كليهما وطرق التثبيت الأخرى.
-
-## استكشاف الأخطاء وإصلاحها
-
-| العَرَض | الإصلاح |
-|---------|-----|
-| ملف الإعداد غير موجود | أعد تشغيل <bdi>`apothem install --harness qwen-code`</bdi> |
-| فشل التحقّق | شغّل <bdi>`apothem update --harness qwen-code`</bdi>، ثم تحقّق مجدّدًا |
-| محتوى إعداد غير متوقَّع | افحص <bdi>`~/.config/apothem/profile.yaml`</bdi> أو <bdi>`--profile PATH`</bdi>، ثم أعد تشغيل <bdi>`apothem update --harness qwen-code`</bdi> |
-
-## مفاتيح الضبط
-
-| الراية | القيمة الافتراضية | الوصف |
-|------|---------|-------------|
-| <bdi>`--dry-run`</bdi> | <bdi>`false`</bdi> | معاينة التثبيت دون كتابة ملفات. |
-
-## انظر أيضًا
-
-- [كل أُطُر العمل](/docs/harnesses) — الفهرس الكامل للأدوات المدعومة
-- [دليل التثبيت](/docs/install) — ثبّت <bdi>Apothem</bdi> في إطار العمل هذا
-- [مرجع <bdi>`apothem harnesses`</bdi>](/docs/cli-reference/harnesses) — اسرد المحوّلات وافحصها من واجهة سطر الأوامر
+ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،
+و[بوابة المطابقة](/docs/harnesses#conformity-gate)
+و[المشكلات الشائعة](/docs/harnesses#common-problems).

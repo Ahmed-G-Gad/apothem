@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The one emission every writer of the shared skill folders uses.
 
 ``~/.agents/skills/`` is a single copy read by many tools, written by every
@@ -32,6 +30,7 @@ from apothem.harnesses._shared.install_driver_shared import (
 )
 from apothem.lib import propagation
 from apothem.lib.frontmatter import field_value, split_frontmatter
+from apothem.lib.harness_builtin_names import reserved_names
 from apothem.lib.propagation import HarnessRules, load_manifest
 
 _PKG = Path(__file__).resolve().parents[2] / "src" / "apothem"
@@ -39,14 +38,24 @@ _FORBIDDEN = {"userInvocable", "version", "updated", "archetype", "portability"}
 
 
 def _sources() -> dict[str, Path]:
-    """Map each installed skill name to its source; a skill wins over a command."""
+    """Map each installed skill name to its source; a skill wins over a command.
+
+    Names a harness reading the shared skills folder uses for its own
+    features are left out, as the install leaves them out.
+    """
     sources = {
         command.stem: command
         for command in (_PKG / "commands").glob("*.md")
         if command.name not in {"README.md", "AGENTS.md"}
     }
     sources.update({p.parent.name: p for p in (_PKG / "skills").glob("*/SKILL.md")})
-    return sources
+    reserved = {
+        name
+        for entry in load_manifest()["codex"].install
+        if entry.user_level
+        for name in reserved_names("codex", entry)
+    }
+    return {name: path for name, path in sources.items() if name not in reserved}
 
 
 def _frontmatter(path: Path) -> dict[str, object]:
@@ -69,43 +78,43 @@ def _digests(root: Path) -> dict[str, str]:
 @dataclass(frozen=True)
 class _Installed:
     codex: Path
-    cursor: Path
+    grok_build: Path
 
 
 @pytest.fixture(scope="module")
 def installed(tmp_path_factory: pytest.TempPathFactory) -> Iterator[_Installed]:
     """Install the real corpus twice, as Codex and as a project-scope adapter."""
     codex_home = tmp_path_factory.mktemp("codex-home")
-    cursor_home = tmp_path_factory.mktemp("cursor-home")
+    grok_build_home = tmp_path_factory.mktemp("grok-build-home")
     project = tmp_path_factory.mktemp("project")
     real_load_rules = install_driver.load_rules
     codex_rules = real_load_rules("codex")
     user_entries = [entry for entry in codex_rules.install if entry.user_level]
-    cursor_rules = real_load_rules("cursor")
+    grok_build_rules = real_load_rules("grok_build")
     combined = HarnessRules(
-        install=[*user_entries, *cursor_rules.install],
-        exclude=cursor_rules.exclude,
+        install=[*user_entries, *grok_build_rules.install],
+        exclude=grok_build_rules.exclude,
         stale_sweep=[],
     )
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(
             install_driver,
             "load_rules",
-            lambda name: combined if name == "cursor" else real_load_rules(name),
+            lambda name: combined if name == "grok_build" else real_load_rules(name),
         )
         patch.setattr(propagation, "USER_HOME", codex_home)
         install_driver.run_install("codex", harness_root=codex_home / ".codex")
-        patch.setattr(propagation, "USER_HOME", cursor_home)
-        install_driver.run_install("cursor", project_root=project)
-    return _Installed(codex_home, cursor_home)
+        patch.setattr(propagation, "USER_HOME", grok_build_home)
+        install_driver.run_install("grok_build", project_root=project)
+    return _Installed(codex_home, grok_build_home)
 
 
 def test_every_writer_emits_the_same_bytes(installed: _Installed) -> None:
     codex = _digests(installed.codex / ".agents")
-    cursor = _digests(installed.cursor / ".agents")
-    assert codex == cursor
+    grok_build = _digests(installed.grok_build / ".agents")
+    assert codex == grok_build
     assert _digests(installed.codex / ".config") == _digests(
-        installed.cursor / ".config"
+        installed.grok_build / ".config"
     )
     assert any(name.endswith("SKILL.md") for name in codex)
 
@@ -166,6 +175,7 @@ def test_a_command_skill_carries_one_note_with_no_absolute_path(
         for c in (_PKG / "commands").glob("*.md")
         if c.name not in {"README.md", "AGENTS.md"}
     } - {p.parent.name for p in (_PKG / "skills").glob("*/SKILL.md")}
+    commands &= set(_sources())
     assert commands
     for name in commands:
         text = (installed.codex / ".agents" / "skills" / name / "SKILL.md").read_text(
@@ -173,7 +183,7 @@ def test_a_command_skill_carries_one_note_with_no_absolute_path(
         )
         assert text.count(REFERENCE_NOTE_HEADING) == 1, name
         assert str(installed.codex) not in text
-        assert str(installed.cursor) not in text
+        assert str(installed.grok_build) not in text
         assert "`rules/<path>` is `~/.config/apothem/rules/<path>`" in text
         assert "`templates/<path>` is `~/.config/apothem/templates/<path>`" in text
         assert "hooks/" not in text.split(REFERENCE_NOTE_HEADING)[1]
@@ -188,10 +198,12 @@ def test_the_note_text_does_not_depend_on_the_writer(installed: _Installed) -> N
 
 
 def test_every_user_level_corpus_entry_matches_the_note() -> None:
-    # The fixed note names these folders, so every writer must install them there.
+    # The fixed note names the rules and templates folders, and the Cline rules
+    # file names the agents folder, so every writer must install them there.
     expected = {
         "rules": "${USER_HOME}/.config/apothem/rules/",
         "templates": "${USER_HOME}/.config/apothem/templates/",
+        "agents": "${USER_HOME}/.config/apothem/agents/",
     }
     for name, rules in load_manifest().items():
         for entry in rules.install:

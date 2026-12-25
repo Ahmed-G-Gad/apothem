@@ -1,45 +1,42 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Skills
 
-Skill definitions — reusable, detectable techniques the harness loads on demand. Each skill is **one folder** whose canonical entry point is `SKILL.md`: a Markdown file with YAML frontmatter declaring the skill's identity and trigger surface, and a body specifying the procedure.
+Skill definitions — reusable, detectable techniques the harness loads on demand. Each skill is **one folder** whose entry point is `SKILL.md`: a Markdown file with YAML frontmatter declaring the skill's identity and trigger surface, and a body specifying the procedure.
 
 ## Index
 
 | Skill | Purpose | Invocability |
 |-------|---------|--------------|
-| [`ecosystem-audit/`](ecosystem-audit/) | Blind audit of the apothem ecosystem — detects drift, staleness, orphans, dangling references, conflicting directives, frontmatter invalidity, registry-vs-disk count mismatches, secret exposure. Optionally applies FIX-class fixes under `--fix`. | Model-invocable and user-invocable; also dispatchable from `/plan-execute` discovery context. |
-| [`plan-suite/`](plan-suite/) | Master Plan Suite template — houses the canonical template defining plan-suite structure, mandates, core principles, and the Technical Co-Founder Framework. | Reference only: not user-invocable and not model-invocable. The `/plan` pipeline stages resolve the template by path. |
-| [`research-suite/`](research-suite/) | Research Suite knowledge surface — houses the canonical research-suite template defining the suite directory structure, the ten rigor mandates (R1–R10), the thirteen-stage research lifecycle, and the Principal-Investigator Framework. | Reference only: not user-invocable and not model-invocable. The `/research` pipeline stages resolve the template by path. |
-| [`test-authoring/`](test-authoring/) | Behavior-first test authoring with strict Arrange-Act-Assert discipline — discovers a unit's behavior contracts, writes failing AAA assertions covering happy path, edge boundaries, and failure modes, and reports residual coverage gaps. Authors tests only. | Model-invocable and user-invocable. |
-| [`refactor-extract/`](refactor-extract/) | Scoped behavior-preserving extraction refactor — extracts what the code does, clean-room re-derives from the extracted specification, elevates quality against a named deficiency, and verifies behavior is preserved. | Model-invocable and user-invocable. |
-| [`dependency-upgrade/`](dependency-upgrade/) | Changelog-reviewed, pinned, gate-verified dependency upgrade — enumerates outdated dependencies, reviews each changelog for breaking changes, applies host-policy pinned bumps, and runs the host's lint / test / type-check gates. | User-invocable only (it applies version bumps to manifests and lockfiles). |
-| [`incident-runbook/`](incident-runbook/) | Operational incident runbook authoring and execution — produces a Trigger → Diagnosis → Action → Verification → Rollback procedure where every action carries an explicit, tested rollback path. | Model-invocable and user-invocable. |
-| [`secret-rotation/`](secret-rotation/) | Safe secret-rotation template — detects the exposure surface, revokes the compromised credential at its issuer, re-issues a replacement, rewires config through env-var or secret-manager indirection, and verifies no plaintext residue remains. | User-invocable only (it revokes and re-issues live credentials). |
-| [`vuln-triage/`](vuln-triage/) | Vulnerability and security-advisory triage — severity-classifies an advisory, maps it to the affected surface, determines exploitability and reachability, routes remediation, and records the disposition with rationale. | Model-invocable and user-invocable. |
-| [`multi-source-research/`](multi-source-research/) | Multi-source research harness — decomposes the question, fans out parallel source-discovery queries, fetches and extracts per source, adversarially verifies each claim against two or more independent sources, and synthesizes a cited report. | Model-invocable and user-invocable. |
-| [`source-synthesis/`](source-synthesis/) | Reconcile a fixed set of provided sources into one cited synthesis — extracts the claim set per source, reconciles agreements and contradictions, and separates consensus from contested ground while flagging coverage gaps. | Model-invocable and user-invocable. |
-| [`prompt-engineering/`](prompt-engineering/) | Design and eval-validate structured prompts — clarifies the task contract, drafts a structured prompt with explicit role / instructions / output schema, defines happy / edge / adversarial eval cases, and iterates against them. | Model-invocable and user-invocable. |
-| [`eval-harness/`](eval-harness/) | Build and run reproducible LLM evaluation harnesses — defines a labeled dataset, a scorer with an explicit pass criterion, a candidate runner, and an aggregated metrics report with per-category breakdowns, confidence, and regression detection. | Model-invocable and user-invocable. |
-| [`workflow/`](workflow/) | Workflow-harnessing orchestration — decomposes a mission, dispatches genuinely-independent multi-agent dynamic workflows under named return contracts, runs a refute-by-default verification pass before any finding survives, and self-augments from current authoritative sources. Multi-agent dispatch is opt-in / confirmation-gated. | User-invocable only (entry form `/workflow <<mission>>`; it dispatches multi-agent runs). |
-| [`projectify/`](projectify/) | Chat-app Project elevation — produces the three deliverables (Description, Instruction, knowledge Files) for a Claude Project / ChatGPT Custom GPT / Gemini Gem through a structured-inquiry-saturated elicitation, holding knowledge files within a measurable per-platform context budget. | Model-invocable and user-invocable. |
-| [`diagram-authoring/`](diagram-authoring/) | Diagram authoring and rendering — one author → validate → render → export pipeline covering declarative diagrams (flowchart / sequence / state / class / ER / gantt) and data-driven visualizations, exporting to SVG / PNG / PDF via a headless renderer. | Model-invocable and user-invocable. |
-| [`document-authoring/`](document-authoring/) | Long-form structured-document authoring — an approval-gated outline → draft → review pipeline with verified citations (every reference resolves to a real source) and a deterministic compile pipeline routing engine / bibliography / index passes by detected source features. | Model-invocable and user-invocable. |
-| [`dev-toolkit/`](dev-toolkit/) | Engineering-discipline toolkit — sequences the core loops (structured debugging, test-first red-green-refactor, vertical-slice decomposition, requirement-to-issue breakdown) into one composable, gated procedure; cross-references sibling capabilities (does not duplicate them). | Model-invocable and user-invocable. |
-| [`knowledge-wiki/`](knowledge-wiki/) | Index-first Markdown knowledge base grown from project sources — focus-driven source pages with their reading basis, typed relations with confidence, deterministic lint, change-triggered drift report, and hub analysis. | Model-invocable and user-invocable. |
-| [`decision-matrix/`](decision-matrix/) | Weighted, evidence-cited choice between options — dealbreakers first, a sensitivity check on the weights, a runner-up, and the cheapest reversible first step. | Model-invocable and user-invocable. |
-| [`issue-lifecycle/`](issue-lifecycle/) | Issue to fix with evidence at each stage — duplicate-checked issue drafts, read-only sizing, a marked failing-test checkpoint, an ours-or-dependency fix decision, a drafted reporter request, and an opt-in draft pull request. | User-invocable only (it drafts outward-facing text; it pushes and opens a draft pull request only in `publish`, after three confirmations, and never posts the reporter request). |
-| [`ui-design/`](ui-design/) | Interface design, redesign and audit to a banded floor — scope and genre routing, a build record at the top of each stylesheet and a build log, `DESIGN.md` as the optional locked system, and fresh-context reviews before delivery. | Model-invocable and user-invocable. |
-| [`paper-toolkit/`](paper-toolkit/) | Suite-free paper work: a reading note with its basis, a 2 to 5 paper comparison with comparability verdicts and a cite-for table, a related-work draft from supplied sources with visible citation-needed markers and a coverage report, an author-side critique, a reference style pass, and reference entries built from identifiers with every field copied from an opened record. | Model-invocable and user-invocable. |
-| [`perspectives/`](perspectives/) | Contested-question panel: several separate viewpoints argue from evidence, then a reconciliation of agreement, real disagreements and what would settle each, a recommendation with its confidence, and the strongest dissent kept visible. | Model-invocable and user-invocable. |
-| [`teaching-pack/`](teaching-pack/) | Teaching pack from one paper or technical document: learning goals, a section-by-section curriculum, plain-step formula and algorithm walk-throughs, worked examples, a quiz with answer key, a glossary and an optional slide outline. Each line is marked with its source section or as outside it, and parts the source cannot support are reported as thin. | Model-invocable and user-invocable. |
-| [`surgical-guard/`](surgical-guard/) | Surgical-edit + reactive-guard — pairs a minimal-diff, anchor-bounded editing discipline with a post-edit diff-based quality guard (clean-code / test / docs checks with progressive rule loading); feeds the `surgical-manipulation` mandate. | Model-invocable and user-invocable. |
+| [`decision-matrix/`](decision-matrix/) | A weighted, evidence-cited choice between a few named options: dealbreakers first, a sensitivity check on the weights, a runner-up, and the cheapest reversible first step. Many or continuous options go to `optimize`. | Model-invocable and user-invocable. |
+| [`dependency-upgrade/`](dependency-upgrade/) | Changelog-reviewed, pinned, check-verified dependency upgrades for any package ecosystem: finds the manifest, lockfile, outdated query, and audit command, reviews each changelog for breaking changes, applies pinned bumps, and runs the project's checks. | User-invocable only (it changes manifests and lockfiles). |
+| [`dev-toolkit/`](dev-toolkit/) | Build loops for any deliverable: reproduce-first debugging, check-first changes, vertical slices, requirement-to-issue breakdown, spec interviews sized to the task, mockups before a front end, a spec carried to a verified finish (also where `/goal` is left out), repeatable procedures saved as skills, and clean restarts of drifted work. | Model-invocable and user-invocable. |
+| [`diagram-authoring/`](diagram-authoring/) | Diagrams and charts chosen by the question they answer: a typed source, validated before rendering, looked at after, and exported as vector and raster images. | Model-invocable and user-invocable. |
+| [`document-authoring/`](document-authoring/) | Long cited documents (thesis, report, manual, book) in a discovered format: an approved outline, small linked files, verified citations, a rule-based build, a look at the output, and publishing as a separate approved step. | Model-invocable and user-invocable. |
+| [`ecosystem-audit/`](ecosystem-audit/) | An audit of the user's own agent setup (instruction files, rules, skills, hooks, tool configuration, memory) for stale, conflicting, duplicated, or dangling rules and unused tools; FIX-class findings apply under `--fix`. An `apothem` mode audits an Apothem source checkout. | Model-invocable and user-invocable; also dispatchable from `/plan-execute` discovery. |
+| [`eval-harness/`](eval-harness/) | Reproducible evaluation of any scorable candidate (a model, prompt, skill, workflow, solver, or process): a labeled dataset with a held-out split, a tested grader, a runner, and a report with one number and its error bar; `skill` mode compares runs with and without a skill. | Model-invocable and user-invocable. |
+| [`incident-runbook/`](incident-runbook/) | Runbooks for any system or process: Trigger, Diagnosis, Action, Verification, and Rollback, with a rollback per action, a confirmation gate on anything that cannot be undone, and each fixed incident turned into a new check. | Model-invocable and user-invocable. |
+| [`issue-lifecycle/`](issue-lifecycle/) | Issue to fix with evidence at each stage: duplicate-checked issue drafts, read-only sizing, a failing-check checkpoint, an ours-or-dependency fix decision, a drafted reporter request, and an opt-in draft pull request. | User-invocable only (it drafts outward-facing text; it pushes and opens a draft pull request only in `publish`, after three confirmations, and never posts the reporter request). |
+| [`knowledge-wiki/`](knowledge-wiki/) | A Markdown knowledge base grown from project sources, plus cited syntheses of given documents: source pages with their reading basis, typed relations with confidence, consensus and contested claims kept apart, a lint, a drift report, and hub analysis. | Model-invocable and user-invocable. |
+| [`optimize/`](optimize/) | Optimization of decisions with many possible answers (schedules, routes, budgets, mixes, cutting plans, parameter tuning): a stated model, a method chosen by problem class, a device setting with a CPU fallback, an independent check, and benchmarks against baselines with seeds and statistics. | Model-invocable and user-invocable. |
+| [`paper-toolkit/`](paper-toolkit/) | Work on papers and other source documents without a research suite: reading notes, comparisons, a related-work draft from supplied sources, an author-side critique, a novelty check, a reference style pass, and reference entries built from identifiers. | Model-invocable and user-invocable. |
+| [`perspectives/`](perspectives/) | A contested question argued from several separate viewpoints, then reconciled: agreement, real disagreements and what would settle each, a recommendation with its confidence, and the strongest dissent kept visible. | Model-invocable and user-invocable. |
+| [`plan-suite/`](plan-suite/) | The plan-suite template: suite structure, mandates, and principles that the `/plan` pipeline stages read. | Reference only: not user-invocable and not model-invocable. The `/plan` pipeline stages read the template by path. |
+| [`prompt-engineering/`](prompt-engineering/) | Structured prompts checked against eval cases: the task contract, a prompt with role, instructions, and output schema, happy, edge, and adversarial cases, and revisions tied to failing cases. | Model-invocable and user-invocable. |
+| [`refactor-extract/`](refactor-extract/) | Behavior-preserving extraction of one symbol or file: a duplicate scan first, the behavior recorded as a specification, a fresh re-derivation that fixes a named weakness, a dependents sweep, and verification that behavior held. | Model-invocable and user-invocable. |
+| [`research-suite/`](research-suite/) | The research-suite template: suite layout, the ten rigor mandates (R1 to R10), and the 13-stage research lifecycle, one stage per `/research-<stage>` command. | Reference only: not user-invocable and not model-invocable. The `/research` pipeline stages read the template by path. |
+| [`secret-rotation/`](secret-rotation/) | Rotation of a leaked credential: find every exposure, revoke at the issuer first, re-issue with least privilege, rewire configuration through indirection, and confirm no plaintext is left with the project's own scanner. | User-invocable only (it revokes and re-issues live credentials). |
+| [`surgical-guard/`](surgical-guard/) | Minimal, anchored edits followed by a review of only their diff (clean code, tests, and comments checked against the signature) and a sweep of everything that depends on the change. | Model-invocable and user-invocable. |
+| [`teaching-pack/`](teaching-pack/) | A teaching pack from one source of any kind: goals, a curriculum, walk-throughs, worked examples, a quiz with an answer key, and a glossary, each line marked with its source; when the user is the learner, a measure, plan, teach, practice loop. | Model-invocable and user-invocable. |
+| [`test-authoring/`](test-authoring/) | Behavior-first tests for one unit in any language: checks written first and proved to fail, happy, edge, and failure paths at the right level, and residual gaps reported. Writes tests only. | Model-invocable and user-invocable. |
+| [`ui-design/`](ui-design/) | Interface design, mockups, redesign, and audit to a banded floor: clickable mockups to choose from, an audit before any redesign, passes in a fixed order, a build record and log, and reviews before delivery. | Model-invocable and user-invocable. |
+| [`vuln-triage/`](vuln-triage/) | Triage of one named vulnerability or advisory: severity, the affected surface, reachability, a remediation route, and a recorded disposition with its reasons. | Model-invocable and user-invocable. |
 
-A skill is model-invocable when `disable-model-invocation` is `false`: the model may load it when a request matches its description. The default is `false` for read-only and advisory skills. A skill is user-invocable only (`true`) when running it changes state outside the working tree or depends on the operator choosing the moment. Of the 26 skills, 20 are model-invocable, 4 are user-invocable only (`dependency-upgrade`, `secret-rotation`, `workflow`, `issue-lifecycle`), and 2 are reference-only templates (`plan-suite`, `research-suite`). The session-start skill index lists the model-invocable and manual names by domain; see the Hooks reference page.
+A skill is model-invocable when `disable-model-invocation` is `false`: the model may load it when a request matches its description. The default is `false` for read-only and advisory skills. A skill is user-invocable only (`true`) when running it changes state outside the working tree or depends on the user choosing the moment. Of the 23 skills, 18 are model-invocable, 3 are user-invocable only (`dependency-upgrade`, `secret-rotation`, `issue-lifecycle`), and 2 are reference-only templates (`plan-suite`, `research-suite`). The session-start skill index lists the model-invocable and manual names by area; see the Hooks reference page.
 
 ## What a skill is
 
-A skill packages a technique with a **detection signal** — the frontmatter `description` enumerates the phrasings or contexts that match the skill — and a **procedure** — the body that runs once matched. The harness surfaces a matched skill to the agent; the agent invokes it.
+A skill packages a technique with a **detection signal** — the frontmatter `description` enumerates the phrasings or contexts that match the skill — and a **procedure** — the body that runs once matched. The harness offers a matched skill to the model, which invokes it.
+
+**Skill or command.** A skill is reusable know-how loaded on demand when a task matches it. A command is a workflow the user starts on purpose, usually with arguments and a fixed sequence of steps. One name is either a skill or a command, never both. The two templates (`plan-suite`, `research-suite`) stay skills because skills are the folder form a command can read by path in every install: each holds the shared template and references its pipeline's commands load, and neither is listed or invoked on its own. The full test and its reasons are in [ADR 0007](../../../site/content/docs/adr/0007-skill-command-pillars.mdx); `tests/unit/test_pillars.py` enforces it.
 
 ## Progressive disclosure
 
@@ -54,25 +51,25 @@ selectively.
 
 - **One folder per skill**, named in kebab-case, under `skills/`.
 - **Entry point is always `SKILL.md`** with YAML frontmatter validated against [`../schemas/skill.schema.json`](../schemas/skill.schema.json). Required frontmatter fields (per `skill.schema.json`): `name`, `version`, `updated`, `description` (the detection signal), `archetype` (the skill's shape class, e.g. `audit-template`, `workflow-template`), `userInvocable` (the Claude Code emission spells it `user-invocable`; the schema requires exactly one of the two spellings), `disable-model-invocation`, and `allowed-tools`; the optional `argument-hint` field may also appear.
-- **Supporting files** live alongside `SKILL.md` in the same folder. The `plan-suite/` skill ships `master-template.md` — the canonical plan-suite template the `/plan` pipeline stages consume — and `plan-review-workflow.md`, the `/plan-review` per-pass reference.
-- Every file carries the canonical single-line SPDX license header.
+- **Supporting files** live alongside `SKILL.md` in the same folder. The `plan-suite/` skill ships `master-template.md`, the plan-suite template the `/plan` pipeline stages read, and `plan-review-workflow.md`, the `/plan-review` per-pass reference.
 
 ## Folder contents
 
 | Path | Role |
 |------|------|
-| `ecosystem-audit/SKILL.md` | The audit skill's concise entry-point router. |
-| `ecosystem-audit/references/procedure.md` | The five-phase audit procedure, improvement-classification taxonomy, failure-recovery table, cadence guidance, and phase-thread diagram (progressively disclosed by the router). |
-| `ecosystem-audit/references/audit-fortress.md` | The Audit-Fortress Phase Skeleton (canonical flowchart + per-command parameter table) the eleven audit-fortress commands cite. |
+| `ecosystem-audit/SKILL.md` | The audit skill's entry point: the `config` and `apothem` modes and the finding classes. |
+| `ecosystem-audit/references/procedure.md` | The improvement classification and cadence guidance, plus the `apothem`-mode five-phase procedure, harness-component alignment checks, and failure-recovery table. |
+| `ecosystem-audit/references/audit-fortress.md` | The shared review-command skeleton (flowchart and per-command parameter table) the nine review commands cite. |
 | `plan-suite/SKILL.md` | The plan-suite skill's entry point. |
-| `plan-suite/master-template.md` | The canonical Master Plan Suite template resolved by `/plan-spec`, `/plan-generate`, `/plan-review`, `/plan-audit`, `/plan-design`, `/plan-execute`, `/plan-status`, `/plan-amend`, and the `/plan` orchestrator that runs them. |
+| `plan-suite/master-template.md` | The plan-suite template resolved by `/plan-spec`, `/plan-generate`, `/plan-review`, `/plan-audit`, `/plan-design`, `/plan-verify`, `/plan-execute`, `/plan-status`, `/plan-amend`, and the `/plan` orchestrator that runs them; `/plan-doc` loads the skill for pipeline context only. |
+| `plan-suite/suite-resolution.md` | Which suite a `/plan` stage works on when no path is given, and what it says when there is none. |
 | `plan-suite/plan-review-workflow.md` | The per-pass workflow detail (Steps 1 to 12) of `/plan-review`, read section by section by that command. |
-| `research-suite/SKILL.md` | The research-suite skill's concise entry-point router. |
-| `research-suite/research-template.md` | The canonical Research Suite template resolved by the `/research-<stage>` commands. |
-| `research-suite/references/directory-structure.md` | The research-suite directory-structure map (progressively disclosed by the router). |
-| `research-suite/references/rigor-mandates.md` | The ten rigor mandates (R1–R10) in full (progressively disclosed by the router). |
-| `research-suite/references/lifecycle.md` | The thirteen-stage research lifecycle + per-stage invoking-surfaces table (progressively disclosed by the router). |
-| `research-suite/references/principal-investigator-framework.md` | The Principal-Investigator (PI) lens and its six commitments (progressively disclosed by the router). |
+| `research-suite/SKILL.md` | The research-suite skill's entry point. |
+| `research-suite/research-template.md` | The research-suite template the `/research-<stage>` commands read. |
+| `research-suite/references/directory-structure.md` | The research-suite directory map. |
+| `research-suite/references/rigor-mandates.md` | The ten rigor mandates (R1 to R10) in full. |
+| `research-suite/references/lifecycle.md` | The 13-stage research lifecycle and the per-stage invoking-surfaces table. |
+| `research-suite/references/evidence-stewardship.md` | The six evidence-stewardship commitments a study keeps. |
 | `research-suite/references/advancement-gate.md` | The gate a stage must clear before the lifecycle advances. |
 | `research-suite/references/analysis-discipline.md` | Test selection by design, unit of analysis, missing data, reading a null, Bayesian plans and result-level bias appraisal. |
 | `research-suite/references/autonomous-experiment-loop.md` | The unattended experiment loop and its stopping conditions. |
@@ -89,21 +86,31 @@ selectively.
 | `research-suite/references/talk-and-poster.md` | Talk intake, time budget, poster adaptation, the figure rule and the compiled-artifact check for `/research-disseminate` and `/research-publish`. |
 | `research-suite/references/venue-profiles.md` | Generic venue profiles, the axis-to-verdict rule and the recommendation-scale mappings that `/research-review --paper` applies. |
 | `research-suite/references/external-paper-checks.md` | Paper types, reviewer roles and the equation, ablation, baseline and consistency checks for a paper outside any suite. |
+| `research-suite/references/novelty-check.md` | The shared novelty check: a recorded search for the closest prior work, a verdict per component of the contribution and on their combination, a comparison per claimed contribution, and novelty sentences that name the closest work; used by `paper-toolkit novelty` and the research stages. |
+| `research-suite/references/submission-readiness.md` | The readiness check a manuscript passes before submission to any venue. |
+| `research-suite/references/rebuttal-and-recovery.md` | Responding to reviews and recovering from a rejection, shared by `/research-review --rebuttal` and `--recover`, `/research-publish`, and `/research-proposal --resubmission`. |
+| `research-suite/references/discipline-profile.md` | The fields of a suite's discipline profile, how to discover each, and the method-family table. |
+| `research-suite/references/test-time-discovery.md` | The bounded search for a better approach on the task at hand, scored each round, with a held-out check and the round budget from the `eval.discovery_budget` setting; used by `/research-design`, `/research-experiment`, `/plan-execute`, `/test-suite`, `/eval`, `optimize` and `test-authoring`. |
+| `research-suite/references/source-discovery.md` | Finding, fetching, and cross-checking sources for a question, read by `/research --depth light` and `/research-sources`. |
 | `test-authoring/SKILL.md` | The test-authoring skill's entry point and procedure. |
 | `refactor-extract/SKILL.md` | The refactor-extract skill's entry point and procedure. |
 | `dependency-upgrade/SKILL.md` | The dependency-upgrade skill's entry point and procedure. |
 | `incident-runbook/SKILL.md` | The incident-runbook skill's entry point and procedure. |
 | `secret-rotation/SKILL.md` | The secret-rotation skill's entry point and procedure. |
 | `vuln-triage/SKILL.md` | The vuln-triage skill's entry point and procedure. |
-| `multi-source-research/SKILL.md` | The multi-source-research skill's entry point and procedure. |
-| `source-synthesis/SKILL.md` | The source-synthesis skill's entry point and procedure. |
+| `optimize/SKILL.md` | The optimize skill's entry point and procedure. |
+| `optimize/references/problem-classes.md` | How to classify an optimization model, the class table, everyday examples, routing variants, and pitfalls that change the class. |
+| `optimize/references/method-selection.md` | Method choice by class and size, the method families, the device check, stopping and status, solver features (warm start, presolve, crossover, model files, incumbent callbacks, batch solves), and choosing a solver the project already has. |
+| `optimize/references/benchmarking.md` | Baselines, fair comparison, seeds and repetitions, measures, statistics, and the results table. |
+| `optimize/references/code-conventions.md` | Layout, documentation comments, inline comments, and reproducibility for optimization code in any language. |
 | `prompt-engineering/SKILL.md` | The prompt-engineering skill's entry point and procedure. |
 | `eval-harness/SKILL.md` | The eval-harness skill's entry point and procedure. |
-| `workflow/SKILL.md` | The workflow-harnessing skill's entry point and procedure. |
-| `projectify/SKILL.md` | The projectify skill's entry point and procedure. |
 | `diagram-authoring/SKILL.md` | The diagram-authoring skill's entry point and procedure. |
 | `document-authoring/SKILL.md` | The document-authoring skill's entry point and procedure. |
+| `document-authoring/references/quality-dimensions.md` | The shared quality checklist (substance, rigor, formal content, visuals, structure, readability, references, readiness) used by document reviews, `/research-paper`, `/research-review` and `/projectify` conversions. |
+| `document-authoring/references/latex-structure.md` | The file layout for a long typeset document: folders, main file, preamble, macros, chapters, appendices, one shared authorship block, building, and publishing. |
 | `dev-toolkit/SKILL.md` | The dev-toolkit skill's entry point and procedure. |
+| `dev-toolkit/references/goal-workflow.md` | The workflow that carries a spec file to a verified finish: read by the `goal` mode and by the `/goal` command, and present on tools whose install leaves the command out. |
 | `surgical-guard/SKILL.md` | The surgical-guard skill's entry point and procedure. |
 | `knowledge-wiki/SKILL.md` | The knowledge-wiki skill's entry point and procedure. |
 | `knowledge-wiki/references/page-templates.md` | Page templates for sources, entities, syntheses, the index and the log. |
@@ -118,7 +125,7 @@ selectively.
 | `paper-toolkit/references/paper-comparison.md` | The 2 to 5 paper comparison: comparability axes, verdicts and the cite-for table. |
 | `paper-toolkit/references/related-section.md` | The related-work draft from supplied sources, with citation-needed markers and a coverage report. |
 | `paper-toolkit/references/critique-template.md` | The author-side critique: strengths, reviewer questions, ranked changes and what was not judged. |
-| `paper-toolkit/references/reference-style-pass.md` | The reference style pass: duplicates, missing fields, inconsistent form, key collisions, truncated author lists and BibTeX well-formedness. |
+| `paper-toolkit/references/reference-style-pass.md` | The reference style pass: duplicates, missing fields, inconsistent form, key collisions, truncated author lists and format well-formedness. |
 | `paper-toolkit/references/bibliography-entries.md` | The `entries` guide: reference entries from identifiers with fields taken from an opened record, the entry type chosen from the record, blank-field states and the normalised entry form. |
 | `perspectives/SKILL.md` | The perspectives skill's entry point and procedure. |
 | `perspectives/references/viewpoint-roster.md` | Viewpoint roster, brief, return template and reconciliation worksheet. |
@@ -142,18 +149,19 @@ selectively.
 | `ui-design/references/imagery-and-data.md` | Pictures, product captures, icons, logos, video and charts: source, size and framing. |
 | `ui-design/references/copy-and-honesty.md` | Page copy, labels, nav and footer, and what a page may claim. |
 | `ui-design/references/redesign.md` | Changing an existing page: the preservation contract, depths, the before-record, the regression sweep, several pages, and pages this skill did not build. |
+| `ui-design/references/mockups.md` | Mockup mode: when to offer mockups, distinct variants, building and checking them, and turning the pick into the front-end spec. |
 | `ui-design/references/design-md-template.md` | The `DESIGN.md` locked-system template, the token and base sheet templates, the framework mapping and the token JSON export. |
 | `ui-design/references/pre-delivery-checklist.md` | The sweep, the builder's side of the hero and finish reviews, the manual passes and the polish list. |
-| `ui-design/references/review-protocols.md` | The reviewer's side of the hero and finish reviews, loaded by the `design-critic` subagent; the building thread loads it only at the review point on a host with no subagents. |
+| `ui-design/references/review-protocols.md` | The reviewer's side of the hero and finish reviews, loaded by the `design-critic` subagent; the building thread loads it only at the review point, for a small job or on a host that cannot run that subagent. |
 
 ## Operating in this folder
 
 - **One folder per skill; the entry point is always `SKILL.md`,** never a differently-named file. The `description` frontmatter field is the match surface: make it precise enough that the harness selects the skill from the request, touched paths, or task class without pulling unrelated procedures into context. Keep it to 250 characters or fewer. CI runs `scripts/dev/validate_ecosystem.py`, which fails a longer one. `skill.schema.json` allows up to 1,024 characters, the [Agent Skills](https://agentskills.io/specification) limit.
 - **Keep supporting files self-loading and beside the entry point;** do not scatter a skill's references across the tree, so they load selectively with the procedure rather than into baseline context.
-- **Adding a skill:** create a new kebab-case subfolder, author its `SKILL.md` with valid frontmatter and an SPDX header, place supporting files beside it, then register the skill in the index and Folder-contents tables above and in any consuming command — in the same change-set. **Removing or renaming a skill** updates the same tables and every consumer in the same change-set.
+- **Adding a skill:** create a new kebab-case subfolder, author its `SKILL.md` with valid frontmatter, place supporting files beside it, then register the skill in the index and Folder-contents tables above and in any consuming command — in the same change-set. **Removing or renaming a skill** updates the same tables and every consumer in the same change-set.
 - Validate a change with `python -m apothem.conformity.gate --all .`, `python -m pytest`, and `python -m ruff check`.
 
 ## Cross-references
 
 - The `/plan` pipeline stages that consume `plan-suite/` are under [`../commands/`](../commands/).
-- Convention and gap-detection discipline for skills is specified in `../rules/persistent-conventions-vigilance.md`.
+- Convention and gap-detection discipline for skills is in `../rules/persistent-conventions-vigilance.md`.

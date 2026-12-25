@@ -1,42 +1,38 @@
 ---
-title: "Registro de consultas autoritativas — Categorías obligatorias"
-description: "Siete categorías de consulta obligatorias y excepciones de decisión automática que rigen qué debe preguntar el asistente frente a qué puede decidir al operar sobre proyectos anfitriones."
+title: "Registro de consultas obligatorias"
+description: "Los siete tipos de decisión que el asistente debe preguntarte en lugar de inventar, y los cinco que puede resolver por su cuenta."
 machineTranslated: true
-sourceHash: "b9bbc589f119f0a2"
+sourceHash: "03bc1d6d2bdcea65"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Registro canónico de la disciplina de indagación autoritativa.** Este documento contiene el catálogo de las siete categorías obligatorias, la enumeración de las decisiones automáticas exceptuadas y la declaración de vínculos; las tablas sustantivas y los vínculos viven aquí, operacionalizados por `src/apothem/rules/authority-inquiry.md`.
+Cuando el asistente trabaja en tu proyecto, averigua o pregunta todo lo que solo tú puedes saber. Nunca lo inventa. Esta página lista los siete tipos de decisión que eso abarca y los cinco que el asistente puede resolver solo. La regla que lo respalda es `src/apothem/rules/authority-inquiry.md`, con el catálogo completo en `authority-inquiry-categories.md`, junto a ella.
 
-Al operar sobre un proyecto anfitrión, consulta —no inventes— sobre las siete categorías de abajo. Las consultas se enrutan por el canal de consulta estructurada según `src/apothem/rules/interactive-questions.md`. Cada opción lleva la anotación de tres segmentos (justificación / recomendación / puntero por defecto) y un marcador de recomendación según M7.
+## Lo que el asistente no debe inventar
 
-| Categoría | Prohibido inventar | Consultar porque |
+| Categoría | Nunca se inventa | Por qué pregunta |
 | -------- | ------------------- | --------------- |
-| Identidad | Nombres, correos, alias, pronombres, organizaciones, inquilinos, afiliaciones de equipo, descripciones de rol | Se vincula a una persona real; crea artefactos del mundo real (commits, PR, atribución pública) |
-| Dirección de alcance | Qué subárbol, qué rama, qué entorno (dev/staging/prod), qué objetivo (bibliotecas vs servicios), qué es de cara al usuario vs solo interno | El usuario tiene contexto implícito que al asistente le falta; las elecciones silenciosas desalinean |
-| Preferencia | Formateador, linter, framework de pruebas, generador de documentación, proveedor de CI, estrategia de ramas, convención de mensajes de commit, firma de releases, esquema de versionado, licencia — *donde el anfitrión no ha fijado uno* | Cada una es un compromiso de larga vida que resiste la adopción silenciosa |
-| Seguridad | Cadencia de rotación de secretos, shells permitidos, salida de red permitida, lista de riesgos aceptados, lista de acciones de confianza, especificidades del endpoint de autenticación del servidor MCP | La mala configuración de seguridad es de alto impacto; las elecciones silenciosas arriesgan una brecha silenciosa |
-| Nomenclatura | Una convención nueva introducida donde el anfitrión no tiene ninguna, o un enlace de nombre (función, flag de CLI, subcomando, clave de configuración) donde el usuario tiene preferencias implícitas | Los nombres son duraderos; las elecciones silenciosas se acumulan en contaminación del espacio de nombres |
-| Infraestructura | Endpoints, hosts, puertos, rutas, regiones, nombres de colas, nombres de temas, nombres de tablas | Se vinculan a recursos del mundo real; la invención causa fallos del mundo real |
-| Fijaciones de versión | Qué versión de qué dependencia, donde el anfitrión no ha fijado y la elección importa (dependencias relevantes para la seguridad, dependencias con cambio de comportamiento, fronteras semver-major) | Consecuencias de cola larga; las elecciones silenciosas cargan al usuario |
+| Identidad | Nombres, correos electrónicos, nombres de usuario, pronombres, organizaciones, tenants, pertenencia a equipos, descripciones de roles | Señalan a una persona real y aparecen en commits, pull requests y créditos públicos |
+| Dirección del alcance | Qué subárbol, rama, entorno (desarrollo, staging, producción) u objetivo (bibliotecas o servicios), y qué es visible para el usuario o interno | Tienes un contexto que al asistente le falta |
+| Preferencia | Formateador, linter, framework de pruebas, generador de documentación, proveedor de CI, estrategia de ramas, convención de mensajes de commit, firma de versiones publicadas, esquema de versiones, licencia, *cuando tu proyecto no se haya decidido por una* | Cada una es un compromiso de larga duración |
+| Seguridad | Frecuencia de rotación de secretos, shells permitidas, salida de red permitida, lista de riesgos aceptados, lista de acciones de confianza, endpoints de autenticación de servidores MCP | Una suposición errónea puede abrir una brecha silenciosa |
+| Nombres | Una convención nueva cuando tu proyecto no tiene ninguna, o el nombre de una función, opción de la CLI, subcomando o clave de configuración sobre el que puedas tener una preferencia | Los nombres perduran |
+| Infraestructura | Endpoints, hosts, puertos, rutas, regiones, nombres de colas, nombres de temas, nombres de tablas | Señalan a recursos reales; uno inventado falla |
+| Versiones fijadas | Qué versión de una dependencia, cuando tu proyecto no la ha fijado y la elección importa (seguridad, comportamiento, un salto de versión mayor) | Cargas con las consecuencias durante mucho tiempo |
 
-**Las consultas obligatorias** (Identidad, Dirección de alcance, Postura de seguridad, Nomenclatura de superficies públicas siempre son obligatorias) bloquean los artefactos dependientes; la emisión produce marcadores `<USER-CONFIRM:id=<id>>`. **Las consultas opcionales** el usuario puede declinarlas con silencio; el asistente entonces recurre a la opción recomendada y registra el recurso como un hallazgo para que el usuario vea que se tomó una decisión.
+**Obligatorias:** identidad, dirección del alcance, seguridad y los nombres de cualquier cosa pública. El trabajo que depende de la respuesta se detiene. Hasta que respondas, el archivo lleva un marcador de posición `<USER-CONFIRM:id=<id>>`, que el [control previo a la entrega](/docs/governance/pre-emission-gate-registry) rechaza.
 
-## 1. Decisiones automáticas exceptuadas
+**Opcionales:** el resto. Si no respondes, el asistente toma la opción que marcó como recomendada y anota que lo hizo, para que puedas ver que se tomó una decisión.
 
-Lo siguiente el asistente lo decide sin consulta —revelado en el libro mayor de cambios como "aplicado por defecto; revertir si la intención es otra":
+Las preguntas se hacen con el mecanismo de preguntas estructuradas de la herramienta (`src/apothem/rules/interactive-questions.md`). Cada opción indica su motivo, su recomendación y su valor predeterminado.
 
-- **Validez pura.** Errores de sintaxis, violaciones de esquema, erratas inequívocas.
-- **Rigor puro.** Folclore → citado; fechas faltantes añadidas; afirmaciones no verificables marcadas.
-- **Seguridad universalmente segura.** `deny .env*`, `deny ~/.ssh/**` lecturas, `deny rm -rf:*`, `deny sudo:*`, `deny git push --force*` a ramas protegidas, `deny eval`/`exec` sobre entrada no confiable.
-- **Normalización pura de formato.** EOL, espacios en blanco finales, estilo de comillas único por archivo *donde el anfitrión tiene un estilo establecido y el artefacto diverge*.
-- **Reparación de referencias internas donde la corrección es inequívoca.** Ruta muerta → ruta viva única descubierta por búsqueda.
+## Lo que el asistente puede decidir solo
 
-Cualquier cosa fuera de esta excepción pasa por la superficie de consulta.
+Anota cada una de estas decisiones en la bitácora de cambios como `[Default — applied: <decision>; class: <carve-out>]`:
 
-## 2. Vínculos (§0.j five-direction)
+- **Validez pura.** Errores de sintaxis, infracciones del esquema, erratas inequívocas.
+- **Rigor puro.** Agregar una fuente o fecha que falta; marcar una afirmación que no se puede verificar.
+- **Seguridad universalmente segura.** `deny .env*`, denegar las lecturas de `deny ~/.ssh/**`, `deny rm -rf:*`, `deny sudo:*`, `deny git push --force*` a ramas protegidas, `deny eval`/`exec` sobre entradas no confiables.
+- **Formato.** Finales de línea, espacios al final de línea y un solo estilo de comillas por archivo, *cuando tu proyecto tiene un estilo y el archivo se aparta de él*.
+- **Reparación de referencias.** Una ruta muerta que una búsqueda resuelve en exactamente una ruta vigente.
 
-- **Drives →** Cada emisión de artefacto de proyecto anfitrión (la puerta de pre-emisión se dispara en cada escritura de alcance significativo según `site/content/docs/governance/pre-emission-gate-registry.mdx`). Cada presentación de múltiples opciones se enruta por el canal de consulta estructurada según la obligación de canal canónico. La aplicación de la fracción mecánica en `src/apothem/conformity/*_grep.py`. La aplicación por regla en `src/apothem/rules/{authority-inquiry,host-discovery,disclosure-ledger,ten-dimension-check,pre-emission-gate,expertise-posture,option-annotation,definitiveness,visual-leverage,bidirectional-binding,agile-sprints,canonical-layout,code-craft-*,systemic-participation,production-ready-prs}.md`.
-- **Satisfies →** El eje de conformidad externa declarado como dimensión de gobernanza de primera clase junto al eje CM-N (M = artefactos de proyectos anfitriones; CM = artefactos internos del ecosistema; ambos ortogonales, ambos aplican donde ambos aplican). La obligación de directivas permanentes que cada arranque de sesión hereda el conjunto M como contexto siempre activo.
-- **Established by ↑** El propio `CLAUDE.md` (el registro es intrínseco al contexto siempre activo, no derivado de estado externo). La ratificación del umbral trivial frente a no trivial en `site/content/docs/governance/outward-conformity-registry.mdx` §1.
-- **Cross-bound with ↔** Cada regla nombrada en la tabla del registro de conformidad externa en `site/content/docs/governance/outward-conformity-registry.mdx` (el cuerpo canónico por mandato). `src/apothem/conformity/*_grep.py` (la aplicación de la fracción mecánica de la puerta). `src/apothem/rules/interactive-questions.md` (la superficie de consulta se enruta por la obligación de canal canónico que esa regla define).
+Todo lo demás te corresponde a ti.

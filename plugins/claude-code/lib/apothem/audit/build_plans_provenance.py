@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Per-suite, per-file provenance for every plan-suite under the legacy ``.plans/`` tree.
 
 Why this tool exists. The plans-discipline restoration moves plan suites
@@ -11,7 +9,8 @@ repository URLs, absolute paths, file references, framework
 signatures), aggregates them at the suite level, and resolves a
 suite-level destination + confidence that every file in the suite
 inherits. The output is consumed by the migration-confirmation pass
-that follows.
+that follows. A plan under ``.apothem/plans/`` is in the plans home already,
+so it gets no record.
 
 How destinations resolve. A suite's destination is decided once at the
 suite level using two complementary signals: the suite name's prefix
@@ -30,7 +29,7 @@ The recursive case. A plan suite can describe the very ecosystem it
 lives in; moving that suite would amputate the migration tool's own
 working directory. Records belonging to that suite carry
 ``confidence: recursive-self`` and a destination of "stay in place;
-gitignore the .plans directory at the cleanup phase". The
+list the .plans directory in .gitignore". The
 migration-confirmation pass auto-confirms recursive-self records.
 
 The ecosystem-archive case. Three sibling suites (``agent-home-
@@ -51,7 +50,8 @@ auto-derivation pass populates it from the body signals it observes).
 Outputs. ``.audit/plans-provenance.json`` (machine-readable) and
 ``.audit/plans-provenance.md`` (human-readable mirror with aggregate
 stats, per-suite tables, recursive-case annotation, orphan-candidate
-list).
+list). ``.audit/`` is the generated output folder of Apothem's own repository,
+which every scanner in this package shares; it is not a workspace folder.
 """
 
 from __future__ import annotations
@@ -73,7 +73,11 @@ from typing import Any, Final
 # ---------------------------------------------------------------------------
 from apothem.audit.plan_filename import (
     h1_of,
+    is_full_date,
+    plan_date,
     proposed_filename,
+    proposed_suite_path,
+    suite_folder_name,
 )
 
 # ---------------------------------------------------------------------------
@@ -470,11 +474,37 @@ def _derive_known_projects(
     return projects
 
 
+def _rel_in_suite(rel: str) -> str | None:
+    """Return *rel*'s path inside its suite folder, or None for a loose file.
+
+    A legacy ``.plans/<name>`` entry that is a file directly under the plans
+    root is a whole plan on its own; anything deeper lives in the suite
+    folder ``<name>``.
+    """
+    parts = rel.replace("\\", "/").split("/")
+    if len(parts) <= 2:
+        return None
+    return "/".join(parts[2:])
+
+
+def _file_date(rel: str, inventory_record: dict[str, Any], root: Path) -> str:
+    """Return the start date :func:`plan_date` reads for one plan file."""
+    path = root / rel
+    mtime = inventory_record.get("mtime", "")
+    if not mtime and path.exists():
+        mtime = datetime.fromtimestamp(
+            path.stat().st_mtime, tz=timezone.utc
+        ).isoformat()
+    return plan_date(mtime, parse_frontmatter(_read_text(path)))
+
+
 def _record_for(
     rel: str,
     inventory_record: dict[str, Any],
     root: Path,
     suite_verdict: SuiteVerdict,
+    fallback_date: str,
+    suite_folder: str | None = None,
 ) -> ProvenanceRecord:
     path = root / rel
     suite = _suite_of(rel)
@@ -500,7 +530,11 @@ def _record_for(
     ):
         proposed = "n/a (stay-in-place)"
     else:
-        proposed = proposed_filename(path, mtime, fm, h1)
+        inner = _rel_in_suite(rel)
+        if inner is None or suite_folder is None:
+            proposed = proposed_filename(path, mtime, fm, h1, fallback_date)
+        else:
+            proposed = proposed_suite_path(suite_folder, inner)
     return ProvenanceRecord(
         path=rel,
         suite=suite,
@@ -572,6 +606,13 @@ def main(argv: list[str] | None = None) -> int:
     auto-derive known-projects when none is supplied, aggregate and resolve a
     destination + confidence per suite, then build per-file records inheriting
     the suite verdict and write ``plans-provenance.json`` / ``.md``.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the output was written, whatever it holds; 1 when the inventory is
+        missing.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -654,12 +695,32 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     # Third pass: build per-file records that inherit the suite verdict.
+    # A suite folder's files share one dated folder name, so it is computed
+    # once per suite from the earliest date among its files. A file with no
+    # date of its own falls back to its suite's earliest known date, and a
+    # suite with none falls back to today's UTC date, so no proposed folder
+    # name opens with an empty date.
+    today = datetime.now(timezone.utc).date().isoformat()
     records: list[ProvenanceRecord] = []
     for suite, entries in scanned.items():
         verdict = suite_verdicts[suite]
+        folder_dates = [
+            _file_date(inv["path"], inv, args.root)
+            for inv, _ in entries
+            if _rel_in_suite(inv["path"]) is not None
+        ]
+        known_dates = [date for date in folder_dates if is_full_date(date)]
+        fallback_date = min(known_dates) if known_dates else today
+        suite_folder = (
+            suite_folder_name(suite, folder_dates, fallback_date)
+            if folder_dates
+            else None
+        )
         for inv, _ in entries:
             records.append(
-                _record_for(inv["path"], inv, args.root, verdict),
+                _record_for(
+                    inv["path"], inv, args.root, verdict, fallback_date, suite_folder
+                ),
             )
 
     emit_json(records, suite_verdicts, inventory_sha, args.output_json)
@@ -685,13 +746,6 @@ def main(argv: list[str] | None = None) -> int:
 if __name__ == "__main__":
     raise SystemExit(main())
 
-# ---------------------------------------------------------------------------
-# Public surface. This module is the entry point for the header-coverage
-# pipeline; the names below are re-exported from the sibling modules that own
-# them (``header_vocabulary`` / ``header_banner`` / ``header_variants`` /
-# ``header_detect``). Declaring them here keeps the unused-import rule from
-# deleting a re-export whose importers live in other files.
-# ---------------------------------------------------------------------------
 __all__ = [
     "ProvenanceRecord",
     "Signals",

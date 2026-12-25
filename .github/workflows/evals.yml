@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Behavioural evals — manual dispatch only, billed per run.
 #
 # Runs the eval suite under evals/ against the shipped plugin package with
@@ -15,6 +13,11 @@
 #     comparison.
 # Exit codes of the eval step: 0 every case met the threshold; 1 a case scored
 # below it (or a case failed to load); 2 partial (cost ceiling or credential).
+#
+# A case cannot grant itself a tool: --allow-tools applies to every case of a
+# run. Bash is therefore granted only in a run of its own (shell_cases), which
+# holds just the cases tagged needs-bash; every other run leaves them out. The
+# CLI refuses Bash without a sandbox, so that run sets up bubblewrap first.
 #
 # The suite is staged into a scratch copy of the plugin package under
 # $RUNNER_TEMP; the committed plugin tree is never modified. Results
@@ -60,6 +63,11 @@ on:
           - with-without
           - none
         default: with-without
+      shell_cases:
+        description: "Run only the cases that need a shell (Bash, sandboxed); otherwise those cases are left out"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -78,7 +86,7 @@ jobs:
       contents: read
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
       - name: Checkout
@@ -86,7 +94,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version-file: site/.nvmrc
       - name: Validate inputs
@@ -114,13 +122,40 @@ jobs:
         run: |  # zizmor: ignore[adhoc-packages] exact version from a validated input, see above
           npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
           claude --version
+      - name: Set up the shell sandbox
+        # The AppArmor profile lets bubblewrap create user namespaces, which
+        # Ubuntu 24.04 restricts by default.
+        if: inputs.shell_cases
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends bubblewrap socat
+          sudo tee /etc/apparmor.d/bwrap > /dev/null <<'PROFILE'
+          abi <abi/4.0>,
+          include <tunables/global>
+
+          profile bwrap /usr/bin/bwrap flags=(unconfined) {
+            userns,
+            include if exists <local/bwrap>
+          }
+          PROFILE
+          sudo systemctl reload apparmor
       - name: Stage the suite into a copy of the plugin package
+        env:
+          SHELL_CASES: ${{ inputs.shell_cases }}
         run: |
           set -euo pipefail
           target="${RUNNER_TEMP}/plugin-under-test"
           mkdir -p "$target"
           cp -R plugins/claude-code/. "$target/"
           cp -R evals "$target/evals"
+          # Keep only the cases this run grants the tools for.
+          mapfile -d '' -t prompts < <(find "$target/evals" -name prompt.md -print0)
+          for prompt in "${prompts[@]}"; do
+            needs_shell=false
+            if grep -q '^tags:.*needs-bash' "$prompt"; then needs_shell=true; fi
+            if [ "$needs_shell" != "$SHELL_CASES" ]; then rm -r "$(dirname "$prompt")"; fi
+          done
       - name: Run the eval suite
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -129,6 +164,7 @@ jobs:
           JUDGE_MODEL: ${{ inputs.judge_model }}
           EVAL_TAG: ${{ inputs.tag }}
           ABLATION: ${{ inputs.ablation }}
+          SHELL_CASES: ${{ inputs.shell_cases }}
         run: |
           set -euo pipefail
           args=(
@@ -144,6 +180,9 @@ jobs:
             --json eval-output/results.json
             --allow-tools Write Edit
           )
+          if [ "$SHELL_CASES" = true ]; then
+            args+=(Bash)
+          fi
           if [ -n "$EVAL_TAG" ]; then
             args+=(--tag "$EVAL_TAG")
           fi

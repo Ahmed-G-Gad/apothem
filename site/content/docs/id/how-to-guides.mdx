@@ -1,97 +1,59 @@
 ---
-title: "Cara-pakai penulisan & pipeline"
-description: "Panduan berorientasi-tugas untuk memperhalus konten menjadi spec, membangkitkan suite rencana, meninjau rencana, mengeksekusi fase, menambah artefak, dan menjalankan gerbang mutu."
+title: "Panduan menulis & pipeline"
+description: "Panduan berorientasi tugas untuk mengolah konten menjadi spesifikasi, menghasilkan suite rencana, meninjau rencana, menjalankan fase, menambahkan artefak, dan menjalankan gerbang mutu."
 machineTranslated: true
-sourceHash: "51dd595a3c38f228"
+sourceHash: "20e1140cf44795b7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Panduan langkah demi langkah berorientasi tugas untuk **menulis artefak Apothem dan menjalankan pipeline rencana**. Setiap panduan menjawab satu pertanyaan konkret.
+Perintah atau halaman mana yang menjawab tiap pertanyaan. Untuk tugas penyiapan, lihat
+[resep cara melakukan](/docs/how-to).
 
-Untuk resep penyiapan pertama kali — menambahkan harness, menyunting profil, menjalankan pemasang — lihat bagian [Resep cara-pakai](/docs/how-to) sebagai gantinya.
+## Merencanakan sebuah pekerjaan
 
-## Pipeline suite rencana
+Ketik ini di harness Anda. `/plan-review`, `/plan-verify`, `/plan-execute`, dan
+`/plan-status` menerima folder rencana, atau memakai rencana yang terakhir Anda ubah.
 
-### Bagaimana saya memperhalus konten mentah menjadi spec?
+| Untuk | Jalankan |
+| --- | --- |
+| Mengubah catatan menjadi spesifikasi | `/plan-spec notes.md --suite-name my-feature` |
+| Mengubah spesifikasi menjadi rencana | `/plan-generate <plan folder>/_spec/spec.md` |
+| Meninjau rencana | `/plan-review` |
+| Memeriksa bahwa rencana siap dibangun | `/plan-verify --mode readiness` |
+| Membangun fase berikutnya, atau fase yang Anda sebut | `/plan-execute`, `/plan-execute <plan folder> <phase-id>` |
+| Memeriksa hasil bangunan terhadap spesifikasi | `/plan-verify --mode conformance` |
+| Memperbarui dokumentasi proyek | `/plan-doc` |
+| Melihat posisi sebuah rencana | `/plan-status --verbose` |
 
-Panggil `/plan-spec` dengan konten mentah sebagai masukan. Peran Forge menjalankan enam fase transformasi (Discovery, Meticulous Consideration, Potency Mapping, Preservation Verification, Expertise Application, Question-Resolution Sweep) dan menghasilkan spec terkonsolidasi di `.apothem/plans/{suite}/_spec/spec.md`. Lihat `src/apothem/commands/plan-spec.md` untuk protokol lengkap.
+Pada tingkat keseriusan `SHARED` atau `PUBLIC_LAUNCH`, tinjauan yang gagal menghentikan pembangunan sampai
+Anda memperbaikinya. [Menulis rencana](/docs/usage/authoring-plans) menjelaskan urutannya, dan
+[panduan langkah demi langkah rencana](/docs/examples/plan-walkthrough) menjalankan satu contoh.
 
-### Bagaimana saya membangkitkan suite rencana dari spec?
+## Menambahkan ke Apothem
 
-Panggil `/plan-generate .apothem/plans/{suite}/_spec/spec.md` setelah `/plan-spec` menulis spec. Pembangkit menghasilkan berkas infrastruktur kanonis beserta berkas `phases/NN-kebab-topic/PHASE.md` per fase. Lihat `src/apothem/commands/plan-generate.md`.
+Langkah-langkah ini mengubah kode sumber Apothem sendiri, jadi bekerjalah dalam checkout. Untuk menambahkan aturan
+hanya bagi diri Anda, lihat [Aturan kustom](/docs/examples/custom-rule).
 
-### Bagaimana saya meninjau rencana yang dihasilkan?
+| Untuk menambahkan | Taruh di | Langkah |
+| --- | --- | --- |
+| Aturan | `src/apothem/rules/<name>.md` | [Tambahkan aturan](/docs/developer-guide#add-a-rule) |
+| Perintah slash | `src/apothem/commands/<name>.md` | [Tambahkan perintah](/docs/developer-guide#add-a-command) |
+| Agen pembantu | `src/apothem/agents/<name>.md` | [Tambahkan agen pembantu](/docs/developer-guide#add-a-helper) |
+| Skill | `src/apothem/skills/<name>/SKILL.md` | [Tambahkan skill](/docs/developer-guide#add-a-skill) |
+| Hook | `src/apothem/hooks/`, didaftarkan di `hooks.json` di sana | [Tambahkan atau ubah hook](/docs/developer-guide#add-or-change-a-hook) |
+| Adapter harness | `src/apothem/harnesses/<name>/` | [Menulis adapter harness](/docs/examples/authoring-a-harness-adapter) |
 
-Panggil `/plan-review path/to/plan-suite/`. Peninjau menerapkan sembilan teknik perencanaan dan menghasilkan kartu skor. Kartu skor yang gagal memblokir eksekusi pada SHARED+ sampai diselesaikan. Lihat `src/apothem/commands/plan-review.md`.
+Nama memakai kebab-case, kecuali folder adapter, yang memakai garis bawah. Langkah-langkah itu
+mencakup tabel `README.md` yang memerlukan satu baris untuk tiap berkas baru, dan indeks yang
+menyebut setiap aturan.
 
-### Bagaimana saya mengeksekusi rencana?
-
-Panggil `/plan-execute path/to/plan-suite/ [phase-id]`. Tanpa `phase-id`, fase yang tertunda berikutnya dijalankan. Dengan id tertentu, hanya fase tersebut yang dijalankan. Lihat `src/apothem/commands/plan-execute.md`.
-
-### Bagaimana saya memeriksa status rencana?
-
-Panggil `/plan-status path/to/plan-suite/ [--verbose]`. Laporan hanya-baca. Lihat `src/apothem/commands/plan-status.md`.
-
-## Menulis artefak
-
-### Bagaimana saya menambahkan aturan baru?
-
-1. Pilih nama berkas kebab-case di bawah `src/apothem/rules/`, misalnya
-   `src/apothem/rules/my-new-rule.md`.
-2. Tulis frontmatter (`name`, `description`, `pathFilter`,
-   `alwaysApply`).
-3. Tulis badan dengan bagian kanonis: Purpose,
-   Obligations, Seriousness Scaling, Anti-Patterns, Enforcement,
-   Bindings.
-4. Jalankan `python scripts/dev/validate_ecosystem.py --check
-   frontmatter-cohort` untuk memverifikasi.
-
-Pemuat aturan berbasis glob — ia mengambil setiap berkas yang cocok dengan `src/apothem/rules/*.md`, sehingga tidak diperlukan entri registri; menaruh berkas dengan nama kanonis ke dalam direktori itu adalah seluruh proses registrasi.
-
-### Bagaimana saya menambahkan pekerja terdelegasi baru?
-
-Pilih nama berkas kebab-case di bawah direktori yang ditunjukkan di bawah ini, dengan format `my-worker.md`:
-
-```text
-src/apothem/agents/
-src/apothem/agents/my-worker.md
-```
-
-Kemudian:
-
-1. Tulis frontmatter — termasuk `name`, `version`, `updated`,
-   `description`, `tools`, `disallowedTools`, `maxTurns`, dan
-   `effort`.
-
-2. Tulis system prompt sebagai badan.
-
-Kohor pekerja terdelegasi dimuat berbasis glob dari `src/apothem/agents/*.md`, sehingga berkas dengan nama kanonis otomatis terbaca saat ditempatkan — tidak ada tabel registri yang perlu disunting.
-
-### Bagaimana saya menambahkan hook baru?
-
-1. Tulis pesan konteks di bawah
-   `src/apothem/hooks/messages/<event>-<scope>.md`.
-2. Pasang hook di `settings.json`.
-3. Perbarui pipeline hook.
-4. Jalankan `python scripts/dev/validate_ecosystem.py`.
-
-## Gerbang mutu
-
-### Bagaimana saya menjalankan gerbang mutu lokal?
+## Periksa perubahan Anda
 
 ```bash
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy
-python -m pytest -q
-python scripts/dev/validate_ecosystem.py
-python scripts/dev/chaos_pass.py
-```
-
-Pipeline CI menjalankan kumpulan yang sama secara paralel.
-
-### Bagaimana saya memeriksa frontmatter satu kelas artefak?
-
-```bash
 python scripts/dev/validate_ecosystem.py --check frontmatter-cohort
 ```
+
+Yang terakhir hanya memeriksa frontmatter; tanpa `--check` ia memeriksa semuanya.
+[Periksa pekerjaan Anda](/docs/developer-guide#check-your-work) mencantumkan sisanya.

@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Cohort-artifact normalization across the bundled configuration tree.
 
-The apothem source tree carries five artifact cohorts that ship to
+The Apothem source tree carries five artifact cohorts that ship to
 harnesses: commands, agents, skills, rules, and output-styles. Each
 cohort has a stable normalization contract verified here against the
 real tree:

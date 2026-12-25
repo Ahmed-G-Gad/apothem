@@ -1,22 +1,17 @@
 ---
-title: "委譲ワーカーの利用"
-description: "専門化されたタスク向けに永続的な委譲ワーカーを定義し、呼び出す。"
+title: "サブエージェントの使い方"
+description: "特定の作業を任せる常設のサブエージェントを定義して呼び出します。"
 machineTranslated: true
-sourceHash: "37cb8e7a6535e923"
+sourceHash: "f22ed58cabe63884"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem の委譲ワーカーは、`src/apothem/` ツリー配下に格納される永続的で再利用可能な
-ワーカー定義です（規約上のディレクトリは下記のとおり——名前はランタイムローダーとの
-互換性のために保持されています）。
+サブエージェントは、1 種類の作業を専用のコンテキストで行い、要約を返します。サブエージェント 1 つにつき、次の場所にファイルが 1 つあります。
 
 ```text
 src/apothem/agents/
 ```
 
-各委譲ワーカーは、専門化された役割、検出シグナル、許可ツールのセットをエンコードします。
-
-## 委譲ワーカーファイルの構造
+## サブエージェントを書く
 
 ```markdown
 ---
@@ -37,20 +32,42 @@ Matched when: ...
 ...
 ```
 
-## 組み込み委譲ワーカーの例
+`tools` には、使えるツールをすべて列挙します。ほかのフィールドと手順は、[開発者ガイド](/docs/developer-guide#add-a-helper)にあります。
 
-この表は、同梱のワーカーのうち 4 つを示しています。
-[ヘルパーのリファレンス](/docs/reference/agents)には、すべてのワーカーが、その説明とソースファイルとともに一覧されています。
+## 作業を任せる
 
-| 委譲ワーカー | 目的 |
-|-------|---------|
-| `codebase-explorer` | 深いコードベース探索 |
-| `convention-auditor` | 命名とフォーマットの検証 |
-| `memory-auditor` | メモリ正確性の検証 |
-| `quality-gate` | lint、テスト、型チェック、セキュリティスキャン |
+多くのハーネスは、依頼がサブエージェントの説明に合うと、そのサブエージェントを選びます。依頼の中で名前を指定することもできます。Claude Code 向けのインストールでは、サブエージェント名は `apothem:<name>` です。
 
-## 委譲ワーカーの呼び出し
+Apothem には、`convention-auditor`（命名と書式）、`memory-auditor`（保存したメモが今も正しいか）、`quality-gate`（lint、テスト、型、セキュリティ）などのサブエージェントが付属します。すべての一覧は[サブエージェントのリファレンス](/docs/reference/agents)にあります。
 
-委譲ワーカーは、ホストランタイムが公開する委任ツールを介してオーケストレーターによって
-ディスパッチされます。オーケストレーターは、タスクの説明と検出シグナルに基づいて、
-一致するワーカーを選択します。
+## ターン数を増やす
+
+サブエージェントは、自身のファイルに書かれたターン数（15 または 20）に達すると停止します。作業が終わる前にターン数を使い切る場合は、上限を引き上げてから、ツールを更新してください。
+
+```bash
+apothem profile set agents.max_turns.quality-gate 30
+apothem update --harness claude-code
+```
+
+これは、サブエージェントにターン数の上限があるツールで機能します。該当するツールは[サブエージェント](/docs/reference/agents#what-each-harness-enforces)に一覧があります。
+
+## 修正内容から学習させる
+
+`enforcement.learning_loop` を有効にすると（既定はオフ）、あなたが行った修正、確認した方針、繰り返し起きた失敗が、短いシグナルとしてプロジェクトの `.apothem/learning/` フォルダーに保存されます。
+
+```bash
+apothem profile set enforcement.learning_loop true
+apothem learning review
+```
+
+レビューは、シグナルを `.apothem/learning/lessons/` の教訓ファイルにまとめます。メインの会話用の `main.md` と、サブエージェントごとにその名前を付けたファイルが 1 つずつです。この設定が有効な場合、各セッションの冒頭に、存在するファイルを示す `Lessons` の行が表示されます。メインの会話は最初に自分のファイルを読み、サブエージェントは自分の名前が付いたファイルを読みます。十分な裏付けのある教訓は、`.apothem/learning/skills/` 配下のスキルの草案になります。草案は使う前に読んでください。残す場合はツールのスキルフォルダーに移動し、不要なら削除してください。自動でインストールされることはありません。
+
+アシスタントは、セッション開始時の `Learning capture` の行に示されたコマンドでシグナルを保存します。このコマンドは、インストール方法に合ったものです。`apothem` パッケージをインストールしている環境では、自分で実行することもできます。
+
+```bash
+python -m apothem.lib.learning record --kind correction --topic <short-name> --summary "<one sentence>" --agent <helper-name>
+```
+
+プラグインだけをインストールしている場合は、アシスタントに記録を依頼してください。
+
+[`apothem learning`](/docs/cli-reference/learning) を参照してください。

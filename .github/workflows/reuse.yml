@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE: the file-level licensing gate, on every change.
 #
 # `reuse lint` enforces the REUSE.toml contract over the whole tree: every file
-# carries an SPDX license line or a REUSE.toml annotation (including the
+# is covered by a REUSE.toml annotation (including the
 # src/apothem/_vendor/ blocks that record each vendored subtree's upstream
 # license and copyright), every LICENSES/ text is used, and every SPDX
 # expression parses. A new source or test file can break the last rule as
@@ -42,7 +40,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           # Stays on audit: fsfe/reuse-action is a Docker container action, so
           # this job pulls a container image whose registry and layer-CDN egress

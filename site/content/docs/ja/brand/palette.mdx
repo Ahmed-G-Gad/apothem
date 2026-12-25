@@ -1,39 +1,21 @@
 ---
 title: "ブランドパレット"
-description: "Apothem のコアブランドカラーと、15 のハーネスブランドカラー（ハーネスの色ページで定義されています）。コアカラーの信頼できる唯一の情報源は、assets/design-tokens.css にある正規のデザイントークンで、サイトはそれらの値をミラーします。"
+description: "Apothem のライトモードとダークモードの文字色、アクセント色、背景色、それぞれのトークン、定義場所。"
 machineTranslated: true
-sourceHash: "3bcc75f8676fd187"
+sourceHash: "8f035a360588024f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## コアパレット
+| 役割 | トークン | ライトモード | ダークモード |
+|---|---|---|---|
+| 見出しと本文の主要な文字 | `--apothem-text` | slate-900 `#0f172a` | slate-50 `#f8fafc` |
+| 本文 | `--apothem-text-muted` | slate-600 `#475066` | slate-300 `#c2ccda` |
+| リンクと選択中の項目 | `--apothem-accent-text` | emerald-700 `#047857` | emerald-400 `#34d399` |
+| アイコン、枠線、フォーカスリング | `--apothem-accent-graphic` | emerald-600 `#059669` | emerald-400 `#34d399` |
+| ページの背景 | `--apothem-surface` | slate-50 `#f8fafc` | slate-900 `#0f172a` |
+| ヘッダーとナビゲーションの背景 | `--apothem-surface-sunken` | slate-100 `#eef2f7` | slate-950 `#080c15` |
 
-正規のパレット — スレートのニュートラルランプ、エメラルドのアクセントランプ、セマンティックな色相 — は、
-[`assets/design-tokens.css`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/design-tokens.css)
-（およびそのミラーである `assets/design-tokens.json`）にあるデザイントークンが所有します。
-[`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css)
-にあるサイトテーマは、セマンティックなトークン値を、Fumadocs テーマが使用する CSS 変数の中で OKLCH として再記述します。
-ページの背景、テキスト、プライマリ、ボーダー、フォーカスリングの各変数は、トークンの正確なステップに解決されます（
-`lib/theme-tokens.test.mjs` のチェックが、背景、前景、プライマリ、リングの各変数をそれらに一致させます）。同じファイルで宣言されている
-`apothem-*`、`polygon-*`、`field-*` のランプは、トークンランプから導出した近似値であってコピーではなく、仕様の一部ではありません。以下のすべての値は、
-デザイントークンにおけるスレートまたはエメラルドのランプのステップです。slate-600 のようなステップ名は、そのランプの値を指します。
+これらの値は [`assets/design-tokens.css`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/design-tokens.css) で定義し、ツール向けのコピーは `design-tokens.json` にあります。[`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md) には、slate と emerald の全段階、コントラスト比、書体、余白があります。他のツールの色は[ハーネスの色](/docs/brand/harness-colors)にあります。
 
-| 役割 | トークン（CSS） | ライトモード | ダークモード | 用途 |
-|---|---|---|---|---|
-| プライマリ | `--apothem-text` | slate-900 `#0f172a` | slate-50 `#f8fafc` | 見出し、ナビゲーションのテキスト、主要な閲覧面。 |
-| アクセント | `--apothem-accent-text` | emerald-700 `#047857` | emerald-400 `#34d399` | アクティブなリンク、フォーカスリング、選択中のナビゲーション。 |
-| 本文テキスト | `--apothem-text-muted` | slate-600 `#475066` | slate-300 `#c2ccda` | デフォルトの本文テキスト。 |
-| 本文の地色 | `--apothem-surface` | slate-50 `#f8fafc` | slate-900 `#0f172a` | デフォルトの背景。 |
-| ナビゲーションの地色 | `--apothem-surface-sunken` | slate-100 `#eef2f7` | slate-950 `#080c15` | ヘッダーとナビゲーションの帯。 |
+## 色の変更
 
-## ハーネスパレット
-
-ハーネスの色は[ハーネスの色](/docs/brand/harness-colors)にあります。Apothem のマークはハーネスの色を持ちません。その六角形、中心ノード、終端ノードについては、[`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md) のマークのセクションで説明されています。ハーネスの色はそのページで定義されており、デザイントークンや [`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css) では定義されません。これらはコアパレットのみを保持します。
-
-## ドキュメントでの使用
-
-パレットは、ルートレイアウトによってインポートされるグローバルスタイルシート `site/app/global.css` を通じて配線されています。ライトモードとダークモードのバリアントは、テーマの `.dark` クラスの状態に応じて切り替わります。
-
-## 更新
-
-パレットが更新されるのは、コアカラー（slate / emerald）が変化したとき、またはハーネスが上流でブランドカラーの変更を正式に承認したときだけです。ハーネスごとの変更は、[ハーネスの色](/docs/brand/harness-colors)と、`assets/src/` 配下の影響を受けるすべての SVG マスターにわたって、アトミックに伝播します。
+このトークンをインポートしているものはありません。サイトは同じ値を OKLCH として [`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css) に繰り返し定義しています。そのため、両方のファイル、このページ、その色を使う `assets/src/` 内のすべての SVG を変更してください。サイトの背景、文字、プライマリ、フォーカスリングの色が対応するトークンと異なると、`site/lib/theme-tokens.test.mjs` が失敗します。`global.css` の `apothem-*`、`polygon-*`、`field-*` の値は近似値で、このパレットには含まれません。

@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // The docs sidebar sits inside a <nav> landmark (components/docs-landmarks.tsx),
 // which hides it from Fumadocs' direct-child width rule, so app/global.css sets
 // the sidebar width again through the wrapper. These tests keep that copy equal

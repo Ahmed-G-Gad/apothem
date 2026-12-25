@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # ClusterFuzzLite build
 
 The build definition [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/) uses to compile the fuzz targets in `tests/fuzz/`. `.github/workflows/fuzzing.yml` runs it.

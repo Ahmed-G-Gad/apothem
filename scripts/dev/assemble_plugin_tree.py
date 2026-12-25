@@ -1,11 +1,9 @@
-# SPDX-License-Identifier: MIT
-
 """Assemble the committed Claude Code plugin distribution tree.
 
 The repository is not itself a shippable plugin package. Claude Cowork caps a
 plugin package at 5,000 files; this repository carries over 9,000 tracked
 files, and ``site/`` (the documentation site) and ``tests/`` together account
-for about 70% of it.
+for more than 60% of them.
 Neither is plugin content. Claude Code clones a marketplace locally and applies
 no file cap, so a marketplace whose plugin ``source`` is the repository root
 installs there and fails in Cowork.
@@ -59,6 +57,11 @@ SRC_ROOT = _REPO_ROOT / "src" / "apothem"
 #: different host.
 PLUGIN_ROOT = _REPO_ROOT / "plugins" / "claude-code"
 
+#: The 1024 px logo shipped as the plugin's directory-listing icon. Named here
+#: rather than left to the assembler's checkout lookup, so a moved or renamed
+#: logo fails the assembly instead of silently dropping the icon.
+ICON_SOURCE = _REPO_ROOT / "assets" / "logo-1024.png"
+
 
 def _relative_paths(root: Path) -> set[str]:
     """Return every file under ``root`` as a POSIX path relative to it."""
@@ -106,7 +109,7 @@ def _check() -> int:
 
     with tempfile.TemporaryDirectory() as tmp:
         reference = Path(tmp) / "claude-code"
-        assemble_plugin_tree(SRC_ROOT, reference)
+        assemble_plugin_tree(SRC_ROOT, reference, icon_source=ICON_SOURCE)
         drift = _diff(reference, PLUGIN_ROOT)
 
     if drift:
@@ -134,7 +137,7 @@ def _write() -> int:
     # path it no longer emits would otherwise persist from an earlier run.
     if PLUGIN_ROOT.exists():
         shutil.rmtree(PLUGIN_ROOT)
-    assemble_plugin_tree(SRC_ROOT, PLUGIN_ROOT)
+    assemble_plugin_tree(SRC_ROOT, PLUGIN_ROOT, icon_source=ICON_SOURCE)
 
     files = _relative_paths(PLUGIN_ROOT)
     total = sum((PLUGIN_ROOT / rel).stat().st_size for rel in files)

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The Kiro subagent renderer writes the frontmatter Kiro reads.
 
 Kiro reads a custom agent from ``.kiro/agents/<name>.md``: Markdown with YAML
@@ -36,7 +34,6 @@ _SOURCES = sorted(p for p in _AGENT_DIR.glob("*.md") if p.name != "README.md")
 #: tag the source denies, and ``quality-gate`` lists ``Bash`` first.
 _TOOLS: dict[str, list[str]] = {
     "citation-auditor": ["read", "web"],
-    "codebase-explorer": ["read", "shell"],
     "convention-auditor": ["read"],
     "dependency-auditor": ["read", "shell"],
     "design-critic": ["read", "shell"],
@@ -48,7 +45,6 @@ _TOOLS: dict[str, list[str]] = {
     "refactor-surgeon": ["read", "write", "shell"],
     "research-scout": ["read", "web"],
     "security-scanner": ["read", "shell"],
-    "test-runner": ["read", "shell"],
 }
 
 _TAGS = {"read", "write", "shell", "web", "subagent"}
@@ -111,7 +107,7 @@ def _agent(tmp_path: Path, frontmatter: str) -> Path:
 
 def test_the_table_covers_exactly_the_agent_corpus() -> None:
     assert {p.stem for p in _SOURCES} == set(_TOOLS)
-    assert len(_SOURCES) == 14
+    assert len(_SOURCES) == 12
 
 
 def test_the_kiro_row_holds_back_no_agent_and_keeps_the_source_file_name() -> None:

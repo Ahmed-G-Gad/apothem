@@ -1,0 +1,46 @@
+---
+title: "Apothem und reine Muse-Code-Konfiguration"
+description: "Was Sie für Muse Codes Projektanweisungen und Skills von Hand schreiben, was Apothem für Sie schreibt und wie Sie umziehen."
+machineTranslated: true
+sourceHash: "302ac6ece5baf2df"
+---
+
+Muse Code liest in jedem Ordner eine Anweisungsdatei, die erste vorhandene aus
+`AGENTS.md`, `CLAUDE.md`, `.agents/AGENTS.md` und `.claude/CLAUDE.md`
+([configuration](https://dev.meta.ai/docs/muse-code/configuration)).
+
+| Was | Von Hand | Mit Apothem |
+| --- | --- | --- |
+| Anweisungen | Eine dieser Dateien | Ein markierter Block in `.agents/AGENTS.md`. Ihr Text außerhalb des Blocks bleibt |
+| Skills und Befehle | Je ein Ordner in `~/.agents/skills/` | In `~/.agents/skills/` geschrieben, eine Kopie für jedes Projekt und jedes Werkzeug, das dort liest |
+| Helfer und Hooks | In Muse Code eingerichtet | Nicht installiert |
+
+Aktualisieren, Prüfen und Entfernen funktionieren für jedes Werkzeug gleich: Siehe
+[Von Hand oder mit Apothem](/docs/comparison#by-hand-or-with-apothem); dort steht auch,
+wann es genügt, die Dateien selbst zu schreiben.
+
+## Was Ihnen bleibt
+
+- `settings.json` mit Ihren MCP-Servern und Hooks.
+- Ihre eigenen Helfer und die `AGENTS.md` des Projekts.
+
+## Umziehen
+
+Tragen Sie jede Regel, der jedes Werkzeug folgen soll, unter `rules:` in
+[Ihrem Profil](/docs/how-to/editing-the-profile) ein und lassen Sie den Rest, wo er
+ist. Dann:
+
+```bash
+apothem install --harness muse-code --project <path>
+apothem verify --harness muse-code --project <path>
+```
+
+Führen Sie `apothem update --harness muse-code --project <path>` aus, nachdem Sie das
+Profil geändert oder Apothem aktualisiert haben.
+
+Warnt die Installation, dass eine `AGENTS.md` oder `CLAUDE.md` den Apothem-Block
+verdeckt, verschieben Sie den Text dieser Datei in `.agents/AGENTS.md`, außerhalb des
+Blocks, und löschen Sie die Datei. Anderen Werkzeugen, die die Datei lesen, fehlt
+dieser Text dann.
+
+Auf der [Muse-Code-Seite](/docs/harnesses/muse-code) stehen alle Dateien, Grenzen und bekannten Probleme.

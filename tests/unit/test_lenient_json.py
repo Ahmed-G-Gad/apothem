@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the read-only JSONC / JSON5 reader in ``apothem.lib.lenient_json``."""
 
 from __future__ import annotations

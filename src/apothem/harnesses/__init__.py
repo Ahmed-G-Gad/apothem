@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter protocol — public re-export.
 
 Every concrete adapter must implement :class:`HarnessAdapter`. The protocol

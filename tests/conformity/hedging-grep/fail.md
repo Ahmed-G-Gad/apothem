@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — Hedged Prose
 
 This fixture is the FAIL case for `hedging-grep`. Multiple hedging words

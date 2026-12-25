@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/dev/check_built_docs_links.py.
 
 The checker reads the static export of the docs site next to the page sources

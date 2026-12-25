@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Apothem VS Code extension — a thin wrapper that drives the Apothem engine
 // from the editor. Each contributed command runs the configured Apothem runner
 // (the npm shim by default) as a task at the workspace root, so the extension
@@ -38,7 +36,9 @@ const DEFAULT_RUNNER = 'npx @ahmed-g-gad/apothem@1.6.0';
 // The first entry is the fallback for VS Code itself.
 const EDITOR_HARNESSES = [
   { id: 'github-copilot', appName: /visual studio code|vscodium|code - oss/i },
-  { id: 'cursor', appName: /cursor/i },
+  // Grok Build's desktop app ships from cursor.com/downloads, which names it the
+  // Cursor desktop app (retrieved 2026-12-21), so either name selects it.
+  { id: 'grok-build', appName: /grok build|cursor/i },
   { id: 'windsurf', appName: /windsurf/i },
 ];
 

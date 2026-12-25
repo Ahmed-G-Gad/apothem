@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Characterization coverage for the AI-surface coherence scanner.
 
 ``apothem.audit.scan_ai_surfaces`` checks that the repository's three

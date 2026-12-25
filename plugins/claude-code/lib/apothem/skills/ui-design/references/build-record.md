@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Build Record
 
 Reference for the [`ui-design`](../SKILL.md) skill. `SKILL.md`, section "Reference loading", sets when it loads: shape and direction choices read the build log, and the before-record of an audit holds a check-only record (section 2). A build leaves two written traces: a record at the top of the stylesheet, and an entry in the project's build log. Later sessions, linters, and reviewers read these instead of rebuilding past decisions from memory. Both survive context compaction; memory does not.
@@ -33,6 +31,7 @@ The first write holds every field the plan settles, with `grades: pending` and n
    | faces: display <family>; body <family>; outlier <families or none>
    | fingerprint: <six axis values, joined by " / "> | signature: <the one memorable move>
    | declared: <each outlier face or declared device, with its one job; or none>
+   | standard: <each house-rule clause or house number a source settles: its id, the rule, the source and date read; or none>
    | comp: <none | approved n of m; <largest gap and how it closed | not verified (no browser | no app)>>
    | imagery: <photo count and sources; treatment; sample ids and positions>
    | review: hero <verdict | not run (scope) | not run (depth)> (via: <subagent | same-thread>; input: <captures | source-only>), finish <verdict> (via: <subagent | same-thread>; input: <captures | source-only>)
@@ -64,6 +63,7 @@ The first write holds every field the plan settles, with `grades: pending` and n
 - A v2 record written before `palette` and `faces` existed, or with a `type:` field in place of `faces`, is read as written. The next build writes the current form.
 - `motion` records the motion dial ([surface classes](surface-classes.md)) and whether the user set it. Only a user-set `expressive` meets the guard of `mot-01.a`.
 - `declared` lists every outlier face with its one job. It also lists every device the direction adopts as material: a heading emphasis, a texture, an emoji voice, a single surface treatment, or a pure white or black token. Habit guards read `declared:`, and `DESIGN.md`'s `Declared` section when one exists. A name here closes no finding by itself: each habit finding still needs an accepted waiver line. A catch-all sentence takes a waiver through this field only when the catalog's material guard covers its section; no other catch-all sentence can be waived this way ([rule catalog](rule-catalog.md), section "Habit").
+- `standard` lists each house-rule clause or house number that a standard of record settles, as the [rule catalog](rule-catalog.md), section "Flags and downgrades", defines it. A record without the field is read as `standard: none`.
 - `comp` records the comp outcome and the reproduction check, or `none`.
 - Genre and scope follow [surface classes](surface-classes.md). Color posture follows [color and surfaces](color-and-surfaces.md).
 - `review` and `grades` come only from checks that ran (section 7). Until the run's last report, `grades` reads `pending`. The final form carries exactly one count per row of the rule catalog's Grades table, eleven in all, named and ordered as that table lists them. A record written before `note` was counted is read as written.
@@ -80,6 +80,7 @@ When the skill audits any page, or repairs a page it did not build, it writes a 
 /* check-record v2 | date: <YYYY-MM-DD> | scope: <scope> | genre: <inferred> | depth: <repair | audit>
    | copy: <edited | verbatim | none (audit)> | mode: <standard | fast> | motion: <dial value>, <user-set | default>
    | signature: <the page's one memorable move, or none> | declared: <each device the page uses as material, with its one job; or none>
+   | standard: <as in the build record; or none>
    | fixed: <rule ids> | findings: <structural findings printed> | builder: <project, outside generator, or earlier build>
    | review: finish <verdict> (via: <subagent | same-thread>; input: <captures | source-only>)
    | grades: <pending | fail n, habit-open n, warn n, waived n, dismissed n, confirmed n, dropped n, acknowledged n, open polish n, not checked n, note n> */
@@ -141,7 +142,7 @@ After planning, print one compact block, once. It proposes the plan and its dire
 
 The build log is `design-log.md`. It sits beside `DESIGN.md`, or at the project root when no `DESIGN.md` exists. When `DESIGN.md` is first written outside the root, move `design-log.md` beside it in the same change. The log belongs to the project and is committed with it. It never lives in `.apothem/` or in a harness configuration directory.
 
-The skill's working state is separate. It lives in `<project-root>/.apothem/ui-design/`, under the file names `SKILL.md`, section "Output Surface", gives. That folder stays out of version control. When the project's `.gitignore` does not cover `.apothem/`, ask the user before adding the line. When they decline, or the run is headless, leave `.gitignore` unchanged and name the folder in the closing report.
+The skill's working state is separate. It lives in `<project-root>/.apothem/ui-design/`, under the file names `SKILL.md`, section "Output Surface", gives. That folder stays out of version control. When git does not ignore it, ask the user before adding the `.gitignore` block of `rules/canonical-layout.md` §8. When they decline, or the run is headless, leave `.gitignore` unchanged and name the folder in the closing report.
 
 Newest entry first. Every entry carries the same fields:
 

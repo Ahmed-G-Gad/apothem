@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// Lists the pages that have a translation in a language.
 
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';

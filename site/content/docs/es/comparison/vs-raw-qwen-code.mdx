@@ -1,45 +1,42 @@
 ---
 title: "Apothem frente a la configuración manual de Qwen Code"
-description: "Mantener a mano los ajustes, comandos, skills y subagentes de Qwen Code frente a renderizarlos desde el perfil compartido de Apothem."
+description: "Lo que escribes a mano en la carpeta ~/.qwen de Qwen Code, lo que Apothem escribe por ti y cómo migrar."
 machineTranslated: true
-sourceHash: "6ea6b8e59fdc012a"
+sourceHash: "b26748280e246001"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Qwen Code lee ajustes, hooks, `QWEN.md`, comandos Markdown nativos, directorios
-SKILL.md y subagentes Markdown. Apothem renderiza las claves de ajustes
-documentadas desde el perfil compartido y convierte los conjuntos compartidos a
-la forma de sistema de archivos nativa de Qwen donde Qwen Code admite una.
+Qwen Code lee `~/.qwen/settings.json` y `~/.qwen/QWEN.md`, y los comandos, las
+skills y los subagentes de las carpetas que están a su lado
+([ajustes](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/)).
 
-## Comparación de esfuerzo
+| Qué | A mano | Con Apothem |
+| --- | --- | --- |
+| Instrucciones | `~/.qwen/QWEN.md` | Un bloque marcado en ese archivo. Tu texto fuera del bloque se queda |
+| Reglas | Texto en `QWEN.md` | Archivos en `~/.qwen/.apothem/support/rules/` a los que apunta el bloque |
+| Skills y comandos | Archivos en `~/.qwen/skills/` y `~/.qwen/commands/` | Se escriben en las mismas carpetas |
+| Ayudantes | Archivos en `~/.qwen/agents/` | Doce archivos en esa carpeta, convertidos |
+| Hooks | Entradas en `settings.json` | Entradas para `SessionStart`, `PreToolUse` y `Stop` en ese archivo |
+| Servidores MCP | `mcpServers` en `settings.json` | Se escriben ahí a partir de tu perfil |
 
-| Tarea | Configuración manual | Gestionada por Apothem |
-| ---- | --------------- | --------------- |
-| Escribir reglas | Mantener a mano QWEN.md y los archivos de apoyo | Renderizadas o referenciadas desde el perfil compartido |
-| Configurar hooks | Editar a mano las entradas de hooks de `settings.json` | Instaladas mediante el mapa de hooks nativo de Qwen Code |
-| Escribir comandos, skills, agentes | Mantener cada directorio de Qwen a mano | Convertidos desde los conjuntos compartidos de Apothem |
-| Mantener los conjuntos alineados con otros entornos | Manual, por herramienta | Automático con `apothem update` |
-| Instalar / eliminar la superficie | Manual | `apothem install` / `apothem uninstall` |
-| Verificar que la configuración es correcta | Inspección manual | `apothem verify --harness qwen-code` |
+Actualizar, comprobar y quitar funciona igual en todas las herramientas: consulta
+[A mano o con Apothem](/docs/comparison#by-hand-or-with-apothem), que además dice
+cuándo basta con escribir los archivos tú mismo.
 
-## Qué gestiona Apothem
+## Lo que sigue siendo tuyo
 
-El adaptador de qwen-code escribe `settings.json`, instala `QWEN.md`, convierte
-los comandos de barra de Apothem en archivos de comandos Markdown de Qwen, copia
-las skills en la superficie de skills nativa, adapta las definiciones
-auxiliares como subagentes de Qwen y registra los despachadores de hooks de
-Apothem. Las reglas, las plantillas y el material fuente de los hooks permanecen
-bajo el subárbol de soporte de Apothem y se referencian desde el contexto nativo.
+- Tus propias claves, servidores MCP y hooks en `settings.json`.
 
-## Ruta de migración
+## Cómo migrar
 
-1. Ejecuta `apothem profile init` para crear el perfil compartido si aún no lo tienes.
-2. Mueve las reglas, comandos, skills y agentes existentes de Qwen Code al corpus compartido.
-3. Ejecuta `apothem install --harness qwen-code` para renderizar la superficie nativa.
-4. Ejecuta `apothem verify --harness qwen-code` para confirmar que la configuración aterrizó.
-5. Usa `apothem update --harness qwen-code` para cada cambio posterior.
+Pon cada regla que todas las herramientas deban seguir bajo `rules:` en
+[tu perfil](/docs/how-to/editing-the-profile) y deja el resto donde está. Luego:
 
-## Lee a continuación
+```bash
+apothem install --harness qwen-code
+apothem verify --harness qwen-code
+```
 
-- [Referencia del adaptador de Qwen Code](/docs/harnesses/qwen-code)
-- [Resumen de comparación](/docs/comparison)
+Ejecuta `apothem update --harness qwen-code` después de cambiar el perfil o de
+actualizar Apothem.
+
+La [página de Qwen Code](/docs/harnesses/qwen-code) tiene todos los archivos, límites y problemas conocidos.

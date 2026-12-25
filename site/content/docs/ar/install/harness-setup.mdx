@@ -1,52 +1,36 @@
 ---
-title: "إعداد إطار العمل"
-description: "إضافة محوّلات أُطُر العمل وتهيئتها للمنصّات."
+title: "إعداد المساعدات البرمجية"
+description: "أضف محوِّلات المساعدات البرمجية للمنصّات وهيِّئها."
 machineTranslated: true
-sourceHash: "1f7d9a2a473395a7"
+sourceHash: "2252831bb46f97d3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## تثبيت محوّل إطار عمل
-
-```bash
-apothem install --harness <name>
-```
-
-راجع [قائمة أُطُر العمل المدعومة](/docs/harnesses) للاطّلاع على الأسماء المتاحة.
-تتطلّب المحوّلات ذات نطاق المشروع مسار المشروع:
-
-```bash
-apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
-apothem install --harness github-copilot --project /path/to/project
-apothem install --harness windsurf --project /path/to/project
-```
-
-## تثبيت أُطُر عمل متعدّدة
-
-استخدم المُحدِّد الذي يشمل السجلّ بأكمله عندما تريد كل محوّل مدعوم. ولأنّ
-المجموعة المُسجَّلة تتضمّن محوّلات ذات نطاق المشروع، مرّر جذر المشروع.
+ثبِّت مساعدًا برمجيًا باسمه من [قائمة المساعدات البرمجية](/docs/harnesses). بعض
+المساعدات البرمجية تُهيَّأ لكل مشروع وتحتاج إلى `--project`:
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## التحقّق من إعداد إطار العمل
+يطبع `apothem harnesses show <name>` نطاق المساعد البرمجي (المستخدم أو المشروع)،
+وهل هو مثبَّت، والمسار الذي يكتب فيه. وتشرح وصفة
+[أضف مساعدًا برمجيًا](/docs/how-to/adding-a-harness) المعاينة والأدوات
+التي لا توجد على جهازك.
 
-```bash
-apothem verify --harness <name>
-apothem verify --harness all --project /path/to/project
-```
-
-للتحقّق من كل محوّل مُسجَّل دفعةً واحدة، شغّل <bdi>`apothem doctor`</bdi>. فهو يطبع جدول حالة تثبيت لكل إطار عمل، ويخرج برمز غير صفري فقط عندما يفشل فحص، مثل إطار عمل مثبّت لا يجتاز التحقّق، أو أمر خطّاف لا يمكن تشغيله، أو ملف تعريفي موجود لا يجتاز التحقّق من صحّته. ويُدرَج إطار العمل غير المثبّت في القائمة لكنه لا يُفشِل <bdi>`doctor`</bdi>.
-
-## عرض أُطُر العمل المُثبَّتة
+## افحص ما هو مثبَّت
 
 ```bash
 apothem harnesses list
+apothem verify --harness claude-code
+apothem verify --harness all --project /path/to/project
+apothem doctor
 ```
 
-مرّر <bdi>`apothem harnesses show <name>`</bdi> للحصول على تفاصيل كل محوّل (الاسم، وحالة
-التثبيت، ومسار المُخرَج).
+- يعرض `harnesses list` كل مساعد برمجي وهل هو مثبَّت.
+- يفحص `verify` مساعدًا برمجيًا واحدًا، أو `all`. ومع `all` يُحتسَب المساعد البرمجي غير
+  المثبَّت فشلًا، ما لم يذكره `exclude_harnesses` في الملف التعريفي.
+- يفحص `doctor` المثبَّت: الملف التعريفي، وكل مساعد برمجي، وأوامر
+  خطّافاته. لا يخرج برمز غير الصفر إلا حين يفشل أحدها، ولا يفحص
+  المساعدات البرمجية ذات نطاق المشروع إلا مع `--project`.

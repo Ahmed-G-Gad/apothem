@@ -2,51 +2,35 @@
 title: "Harness-Einrichtung"
 description: "Harness-Adapter für Plattformen hinzufügen und konfigurieren."
 machineTranslated: true
-sourceHash: "1f7d9a2a473395a7"
+sourceHash: "2252831bb46f97d3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Einen Harness-Adapter installieren
-
-```bash
-apothem install --harness <name>
-```
-
-Verfügbare Namen finden Sie in der [Liste der unterstützten Harnesses](/docs/harnesses).
-Adapter mit Projektbereich erfordern den Projektpfad:
-
-```bash
-apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
-apothem install --harness github-copilot --project /path/to/project
-apothem install --harness windsurf --project /path/to/project
-```
-
-## Mehrere Harnesses installieren
-
-Verwenden Sie den registry-weiten Selektor, wenn Sie jeden unterstützten Adapter wünschen. Da
-die registrierte Menge Adapter mit Projektbereich enthält, geben Sie den Projektstamm an.
+Installieren Sie einen Harness über seinen Namen aus der [Harness-Liste](/docs/harnesses).
+Manche Harnesses werden je Projekt eingerichtet und brauchen `--project`:
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## Harness-Einrichtung überprüfen
+`apothem harnesses show <name>` gibt den Bereich eines Harness (user oder project) aus, ob er
+installiert ist und welchen Pfad er schreibt. Das Rezept
+[Einen Harness hinzufügen](/docs/how-to/adding-a-harness) behandelt Vorschauen und Werkzeuge,
+die auf Ihrem Rechner nicht gefunden werden.
 
-```bash
-apothem verify --harness <name>
-apothem verify --harness all --project /path/to/project
-```
-
-Um jeden registrierten Adapter in einem Durchgang zu prüfen, führen Sie `apothem doctor` aus. Der Befehl gibt eine Installationsstatus-Tabelle je Harness aus und endet nur dann mit einem Code ungleich null, wenn eine Prüfung fehlschlägt, etwa ein installierter Harness, der die Verifizierung nicht besteht, ein Hook-Befehl, der nicht starten kann, oder ein vorhandenes Profil, das nicht validiert. Ein Harness, der nicht installiert ist, wird aufgeführt, lässt `doctor` aber nicht fehlschlagen.
-
-## Installierte Harnesses anzeigen
+## Prüfen, was installiert ist
 
 ```bash
 apothem harnesses list
+apothem verify --harness claude-code
+apothem verify --harness all --project /path/to/project
+apothem doctor
 ```
 
-Verwenden Sie `apothem harnesses show <name>` für Details pro Adapter (Name, Installations-
-status und Ausgabepfad).
+- `harnesses list` zeigt jeden Harness und ob er installiert ist.
+- `verify` prüft einen Harness oder `all`. Bei `all` zählt ein nicht installierter Harness als
+  Fehlschlag, sofern `exclude_harnesses` im Profil ihn nicht aufführt.
+- `doctor` prüft, was installiert ist: das Profil, jeden Harness und dessen Hook-Befehle. Es
+  endet nur dann mit einem Exit-Code ungleich null, wenn eines davon fehlschlägt, und prüft
+  projektbezogene Harnesses nur mit `--project`.

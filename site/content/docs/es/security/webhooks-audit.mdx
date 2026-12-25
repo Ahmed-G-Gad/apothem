@@ -1,40 +1,32 @@
 ---
 title: "Auditoría de webhooks"
-description: "Auditoría de webhooks de Apothem — rotación de secretos, minimización de alcance y evidencia de la verificación Webhooks de Scorecard."
+description: "Apothem no tiene webhooks; esto es lo que debe cumplir uno nuevo: un secreto, verificación de firmas, rotación y una entrada aquí."
 machineTranslated: true
-sourceHash: "6289cbcd626ea521"
+sourceHash: "412294834aa5d9fd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-La verificación **Webhooks** de OpenSSF Scorecard comprueba que los webhooks del repositorio usen un secreto compartido para autenticar la superficie de entrega — sin él, un atacante que conozca la URL del webhook puede reproducir o falsificar eventos.
+**El repositorio no tiene webhooks** (leído de la API de GitHub el 22 de diciembre de 2026). Pertenece a una cuenta de usuario, así que tampoco hay webhooks de organización. La automatización se ejecuta en GitHub Actions, que la comprobación **Webhooks** de OpenSSF Scorecard no cubre.
 
-## La postura de webhooks de Apothem
+Lee el estado actual con:
 
-| Superficie de webhook | Estado | Cadencia de rotación de secretos |
-|---|---|---|
-| **Webhooks del repositorio** | Ninguno configurado a nivel de repositorio. | n/d |
-| **Webhooks de la organización** | Ninguno configurado a nivel de organización. | n/d |
-| **Eventos de flujo de trabajo** | Gestionados por GitHub; no sujetos a la verificación Webhooks. | n/d |
+```bash
+gh api repos/ahmed-g-gad/apothem/hooks
+```
 
-Apothem actualmente opera **cero superficies de webhook externas**. Cada integración basada en eventos usa flujos de trabajo nativos de GitHub (CI, Scorecard, CodeQL, pip-audit) que no están sujetos a la verificación Webhooks de Scorecard.
+## Antes de agregar un webhook
 
-## Gobernanza futura de webhooks
+Sin un secreto compartido, cualquiera que conozca la URL de un webhook puede falsificar o repetir eventos. El responsable del mantenimiento DEBE:
 
-Cuando Apothem incorpore superficies de webhook (p. ej., notificaciones de lanzamiento de Discord / Matrix, disparadores de compilación de consumidores aguas abajo), el operador DEBE:
+1. Generar un secreto criptográficamente aleatorio de al menos 32 bytes.
+2. Guardarlo en los secretos cifrados del repositorio, nunca en el código fuente ni en el YAML de un workflow.
+3. Configurarlo en el webhook, para que GitHub firme cada entrega con el encabezado `X-Hub-Signature-256`.
+4. Verificar esa firma en el endpoint receptor con una comparación en tiempo constante.
+5. Rotar el secreto cada 12 meses, y en un plazo de 24 horas ante cualquier sospecha de que se haya visto comprometido.
+6. Incluir el webhook en esta página con su propósito, su endpoint receptor y la fecha de rotación.
 
-1. **Generar un secreto de alta entropía** (≥ 32 bytes, criptográficamente aleatorio).
-2. **Almacenar el secreto en la superficie de secretos cifrados del repositorio** — nunca en el código fuente, nunca en el YAML del flujo de trabajo.
-3. **Configurar el webhook con el secreto** para que GitHub firme el encabezado `X-Hub-Signature-256` en cada entrega.
-4. **Verificar la firma en el endpoint receptor** usando una comparación de tiempo constante.
-5. **Rotar el secreto** cada 12 meses O dentro de las 24 horas posteriores a cualquier sospecha de compromiso.
-6. **Documentar el webhook** en este archivo de auditoría con su propósito, endpoint receptor y fecha de rotación.
-
-## Cadencia de auditoría
-
-Este archivo se revisa en cada pasada de `/security-audit` y en cada punto de control previo al corte de la ingeniería de lanzamiento. La deriva (p. ej., una superficie de webhook introducida sin una entrada aquí) es un hallazgo de severidad HIGH.
+Revisa esta página en cada auditoría de seguridad y antes de cada publicación. Un webhook que no figure aquí es un hallazgo de gravedad alta.
 
 ## Referencias
 
-- [OpenSSF Scorecard — verificación Webhooks](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
-- [GitHub — Seguridad de webhooks](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)
-- [Política de Seguridad de Apothem](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
+- [OpenSSF Scorecard: comprobación Webhooks](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
+- [GitHub: seguridad de los webhooks](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)

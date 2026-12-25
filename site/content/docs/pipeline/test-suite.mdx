@@ -1,44 +1,34 @@
 ---
 title: "/test-suite"
-description: "Reference for the /test-suite command: invocation, arguments, inputs and outputs."
+description: "Writes and runs a repository's tests, and sorts out failures and coverage gaps."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-{/* apothem:generated-page — generated from src/apothem/commands; edit the command definition and rerun site/scripts/update-reference-inventory.mjs */}
+Builds the missing tests for a repository, runs them, and explains each failure. It
+never edits the code it tests: a defect it finds there is reported. For tests of one
+function or file, use the `test-authoring` skill.
 
-{/* apothem:generated-reference:start */}
-
-Builds and runs a repo's test suite, triaging failures and coverage gaps. Use for 'build a test suite' or 'find coverage gaps'.
-
-## Invocation
+## Usage
 
 ```text
 /test-suite [path/to/repo/] [--focus FILE_OR_DIR]
 ```
 
-## Pipeline position
+| Argument | What it does |
+| --- | --- |
+| `path/to/repo/` | The repository. Default: the current project. It needs source code and a manifest at the root. |
+| `--focus FILE_OR_DIR` | Covers only this file or folder. |
 
-Consumes the deployed repository's behavior contracts (public-API surfaces, error-handling branches, documented invariants) and emits the test report downstream remediation cycles consume. **Upstream:** entered from `/plan-execute`'s implementation hand-off or invoked standalone against a deployed repository. **Downstream:** `/code-review` (per-file craft) and `/code-audit` (cross-file forensic) read the coverage-gap findings.
+## What to expect
 
-## Inputs
+- It uses the project's test framework, and asks when it cannot tell which one.
+- Its tests give the same result every time and use no network. It also uses the code
+  for real before it runs them.
+- It says whether each failure comes from the setup, the test or the code. Only the last
+  is reported as a source defect.
 
-The deployed repository's source tree, its root manifest (`pyproject.toml` / `package.json` / `Cargo.toml` / `go.mod` / sibling), and its existing test corpus. No upstream manifest is required; the command operates against on-disk state.
+## What it writes
 
-| Argument | Type | Required | Description |
-| -------- | ---- | -------- | ----------- |
-| `path/to/repo/` | Path | Yes | Root directory of the deployed repository. MUST carry a source tree and a discoverable root manifest. The command refuses execution when no source tree is present. |
-| `--focus FILE_OR_DIR` | Path | No | Restrict test authoring to the behavior contracts of a single file or directory subtree under the repo root. Path resolves relative to the repo root. |
+- Tests, where the project keeps them.
+- `_inputs/test-suite-report.md`: results, coverage gaps and source defects.
 
-## Outputs
-
-The report at `_inputs/test-suite-report.md` plus the authored test files at the host's ratified test location. Test files carry the canonical SPDX header per the File-Authoring Contract; the report is header-exempt per the `.apothem/**` exception class at `src/apothem/schemas/header-exceptions.txt`.
-
-## Next step
-
-**Invoke `/code-review`** to walk the per-file craft of the source under test, then `/code-audit` for cross-file forensic integrity; both consume the coverage-gap findings this command emits at `_inputs/test-suite-report.md`.
-
-## Source
-
-Generated from [`src/apothem/commands/test-suite.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/test-suite.md), the command definition every harness installs.
-
-{/* apothem:generated-reference:end */}
+Next: [`/code-audit --lens all`](/docs/pipeline/code-audit).

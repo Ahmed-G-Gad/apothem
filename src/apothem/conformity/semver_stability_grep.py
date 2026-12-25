@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Semver stability matcher (M15 mechanical fraction).
 
 Why this enforcement exists. A breaking change to the public package surface
@@ -138,8 +136,9 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, passed, findings}``,
-        plus ``check_error`` when it is set.
+        Returns:
+            The JSON text. Its payload carries ``{grep, passed, findings}``, plus
+            ``check_error`` when it is set.
         """
         payload: dict[str, object] = {
             "grep": self.grep,
@@ -169,7 +168,20 @@ def _is_public_name(name: str) -> bool:
 
 
 def extract_public_surface(src: str) -> PublicSurface | None:
-    """Parse Python source and extract the public-API symbol inventory."""
+    """Parse Python source and extract the public-API symbol inventory.
+
+    Args:
+        src: The source text of one module.
+
+    Returns:
+        The top-level public functions and classes and the names in ``__all__``, or None
+        when the source does not parse.
+
+    Example:
+        >>> surface = extract_public_surface("def run(): ...\\ndef _help(): ...\\n")
+        >>> sorted(surface.functions)
+        ['run']
+    """
     try:
         tree = ast.parse(src)
     except SyntaxError:
@@ -217,7 +229,12 @@ def _signature_required_params(
 def compare_surfaces(
     old: PublicSurface, new: PublicSurface, path: str
 ) -> list[Finding]:
-    """Return findings for public functions or classes removed between *old* and *new* (breaking changes)."""
+    """Return findings for public functions or classes removed between *old* and *new* (breaking changes).
+
+    Returns:
+        One finding per breaking change; empty when the new surface keeps every promise
+        of the old one.
+    """
     findings: list[Finding] = []
 
     # Removed public functions.
@@ -300,20 +317,44 @@ def is_v0(version: str) -> bool:
     returns ``True`` iff the major component is ``0``. Callers use this to relax
     the breaking-change bars, because SemVer §4 exempts ``0.y.z`` from the
     stability guarantee that governs ``1.0.0`` and later.
+
+    Returns:
+        True for a ``0.x`` version.
+
+    Example:
+        >>> is_v0("0.9.1"), is_v0("1.0.0")
+        (True, False)
     """
     parts = version.split(".")
     return parts[0] == "0"
 
 
 def major_bumped(staged_version: str, prior_version: str) -> bool:
-    """Return True when *staged_version*'s major component exceeds *prior_version*'s."""
+    """Return True when *staged_version*'s major component exceeds *prior_version*'s.
+
+    Returns:
+        True when the major number grew.
+
+    Example:
+        >>> major_bumped("2.0.0", "1.9.3")
+        True
+    """
     s_major = int(staged_version.split(".")[0])
     p_major = int(prior_version.split(".")[0])
     return s_major > p_major
 
 
 def check_hook(file_path: str, staged_content: str) -> list[Finding]:
-    """Per-file PreToolUse check against the on-disk version."""
+    """Per-file PreToolUse check against the on-disk version.
+
+    Args:
+        file_path: The file about to be written.
+        staged_content: The text it is about to hold.
+
+    Returns:
+        The breaking changes; empty for a file outside the public package, a new file, a
+        0.x version or source that does not parse.
+    """
     p = Path(file_path)
     if not str(p).replace("\\", "/").startswith(PUBLIC_PACKAGE):
         return []
@@ -459,6 +500,9 @@ def check_staged() -> list[Finding]:
     :func:`~apothem.conformity._grep_base.refuse_linked_git`). Outside a
     checkout, or without git, there is no change set and the list of findings
     is empty.
+
+    Returns:
+        The findings over every staged file of the public package.
     """
     from apothem.conformity._git import reaches_git_unchanged, split_names
     from apothem.conformity._grep_base import (

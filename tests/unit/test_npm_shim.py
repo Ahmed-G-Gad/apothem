@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The npm shim (``bin/apothem.mjs``) forwards to the engine on any Node floor.
 
 Runs the shim with ``node`` against this checkout. ``APOTHEM_PYTHON`` points

@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Before I submit, go through the 30 entries in references.bib of my draft. Tell me which ones are real papers with correct DOIs and years, and whether each paper actually says what my text cites it for.

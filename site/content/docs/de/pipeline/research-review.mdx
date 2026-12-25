@@ -1,91 +1,108 @@
 ---
 title: "/research-review"
-description: "/research-review — Adversarielle Kritik des Artikels auf Peer-Review-Niveau: eine siebenachsige Gutachter-Bewertungskarte (Neuheit, Strenge, Reproduzierbarkeit, Klarheit, Ethik, statistische Begutachtung, Konformität mit Berichtsrichtlinien) plus eine nach Schweregrad triagierte Liste erforderlicher Überarbeitungen."
+description: "Prüft ein Paper wie ein strenger Gutachter, antwortet Reviewern oder plant den nächsten Schritt nach einer Ablehnung."
 machineTranslated: true
-sourceHash: "5a63627fdcc95252"
+sourceHash: "1266dfa1c7388d0e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Leitender Forscher (Peer-Review)
-- **Pipeline-Position:** Kettenmitte
+Stufe 11. Versucht, Ihr Paper zu widerlegen, bevor es ein echter Gutachter tut. Er prüft
+auch ein Paper von außerhalb einer Suite, antwortet Reviewern einer Zeitschrift und hilft
+nach einer Ablehnung. Er bearbeitet das Paper nie. Um einem Förderer zu antworten,
+verwenden Sie
+[`/research-proposal --resubmission`](/docs/pipeline/research-proposal#resubmit).
 
-Unterzieht den Artikel einer adversariellen Kritik auf Peer-Review-Niveau gegen die Standards des Veröffentlichungsorts — Neuheit, Strenge, Reproduzierbarkeit, Klarheit, Ethik, statistische Begutachtung und Konformität mit Berichtsrichtlinien. Gibt eine **siebenachsige** Gutachter-Bewertungskarte sowie eine nach Schweregrad triagierte Liste erforderlicher Überarbeitungen aus, mit einer Begründung mit konkretem Treiber pro Befund. Widerlegung als Standard, und jeder Punkt stützt sich auf die eigenen Worte und Belege des Entwurfs, nie auf das Ansehen des Veröffentlichungsorts, der Institution oder der Autorinnen und Autoren.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/research-review
+```text
+/research-review [--suite-name NAME] [--override] [--venue STANDARD] [--blind]
+                 [--paper PATH [--scale SPEC] [--roles LIST] [--out PATH]]
+                 [--rebuttal COMMENTS] [--recover DECISION]
 ```
 
-Mit Argumenten:
+| Argument | Was es tut |
+| --- | --- |
+| `--venue STANDARD` | Der Publikationsort, an dem gemessen wird: ein Name, eine Datei mit seinen Richtlinien oder ein allgemeines Profil wie `empirical-conference` oder `field-journal`. Standard: das eigene Ziel des Papers, oder er fragt. |
+| `--blind` | Prüft, ohne zuerst frühere Reviews zu lesen, und vergleicht dann. |
+| `--paper PATH` | [Prüft ein beliebiges Paper](#ein-paper-von-außerhalb-einer-suite-prüfen). Nicht mit `--suite-name` oder `--override`. |
+| `--rebuttal COMMENTS` | [Antwortet Reviewern](#reviewern-antworten). |
+| `--recover DECISION` | [Plant nach einer Ablehnung](#nach-einer-ablehnung). |
 
-```bash
-/research-review [--suite-name NAME] [--venue STANDARD] [--paper PATH [--scale SPEC] [--roles LIST] [--out PATH]]
-```
+Zu `--suite-name` und `--override` siehe die [gemeinsamen Regeln der Forschungsstufen](/docs/pipeline#rules-the-research-stages-share).
+Ein Suite-Review braucht das Paper, die Analyse und die Synthese.
 
-## Eingaben
+## Was Sie erwartet
 
-Das Artikel-Liefergut am hostnatürlichen Ort, den die Artikel-Phase aufgezeichnet hat. Mit `--paper` ist der Artikel eine von Ihnen bereitgestellte PDF- oder Textdatei (oder eingefügter Text), kein Liefergut einer Forschungs-Suite, und es wird keine Suite benötigt.
+- Er holt das aktuelle Review-Formular des Publikationsorts. Kann er das nicht,
+  verwendet er das nächstliegende allgemeine Profil und sagt es.
+- Er bewertet sieben Bereiche: Neuheit, Strenge, Reproduzierbarkeit, Klarheit, Ethik,
+  Statistik und den Berichtsstandard. Ein Bereich, den er nicht beurteilen kann, bekommt
+  keine Bewertung und wird aufgeführt.
+- Er prüft die Zahlen des Papers gegen die Analyse und schlägt jedes Zitat nach.
+- Jeder Befund ist HIGH, MEDIUM oder LOW, nennt eine Stelle im Paper und wird ein zweites
+  Mal geprüft.
+- Das Urteil lautet `accept`, `minor-revision`, `major-revision` oder `reject`. Ein
+  offener Befund mit HIGH schließt `accept` aus. Bei Ihrer eigenen Arbeit ergänzt er:
+  jetzt einreichen, zuerst überarbeiten oder einen anderen Publikationsort wählen.
+- Ein Versuchsbild mit einer nicht offengelegten Bearbeitung oder ein Ergebnis, das ohne
+  Begründung vom registrierten abweicht, ist ein Befund mit HIGH.
+- Bei Ihrem eigenen Paper an einem doppelblinden Publikationsort sucht er auch nach Namen
+  in Dateieigenschaften, verlinkten Dateien, der Repository-Historie und Abbildungen.
+- Der Ruf des Publikationsorts, der Einrichtung oder der Autoren zählt nie.
+- Der Bericht ist ein Entwurf. Sie sind der Reviewer, der unterschreibt.
 
-## Ausgaben
+## Ein Paper von außerhalb einer Suite prüfen
 
-`_outputs/review-report.md` — die **siebenachsige** Gutachter-Bewertungskarte (Neuheit · Strenge · Reproduzierbarkeit · Klarheit · Ethik · statistische Begutachtung · Konformität mit Berichtsrichtlinien), die nach Schweregrad (HIGH / MEDIUM / LOW) triagierte Liste erforderlicher Überarbeitungen mit einer Begründung mit konkretem Treiber pro Befund, das Reproduzierbarkeitspaket und das Wiederholungs-Urteil, das Audit der Zitationsintegrität und das Gesamturteil `accept · minor-revision · major-revision · reject`.
+`--paper` nimmt eine PDF, eine Textdatei oder `-` für eingefügten Text.
 
-Mit `--paper` wird der Bericht nach `.apothem/plans/<date>--review-<slug>.md` im Projektstamm geschrieben (oder an den `--out`-Pfad): eine siebenachsige Bewertungskarte mit einer Zeile pro Gutachterrolle, Prüfzeilen für Gleichungen, Ablationen und Baselines, nach Schweregrad geordnete erforderliche Überarbeitungen, bis zu fünf Fragen an die Autorinnen und Autoren und eine Entscheidung, abgebildet auf die von Ihnen genannte Empfehlungsskala. Er ist als modellgestützte Lektüre gekennzeichnet, nicht als Peer-Review.
+| Argument | Was es tut |
+| --- | --- |
+| `--scale SPEC` | Die Skala für die Empfehlung: ein Bereich (`1-10`), eine Liste von Bezeichnungen oder eine Datei. Wird erfragt, wenn sie fehlt. |
+| `--roles LIST` | Rollen der Reviewer. Standard: `methods,domain,skeptical`. Außerdem `ethics-and-reporting`, `statistics`, `reader`, `baseline-scout` und `novelty`. |
+| `--out PATH` | Wohin der Bericht geschrieben wird. |
 
-## Nachgelagert
+- **Er fragt, ob das Paper vertraulich ist.** Wenn ja, bestätigen Sie, dass der
+  Publikationsort modellgestütztes Lesen erlaubt; verbietet er es, hält das Review an.
+  Die Sätze und Ergebnisse des Papers selbst gehen in keinem Fall in eine Suche.
+- **Die Neuheit wird weniger sicher beurteilt** als in einer Suite, aus drei
+  aufgezeichneten Suchrunden. Nichts zu finden ist kein Beweis für Neuheit.
+- **Nichts wird erneut ausgeführt.** Er prüft, ob das Paper in sich stimmig ist.
+- **Er versucht nie herauszufinden, wer** eine vertrauliche Einreichung geschrieben hat.
+  Stößt er auf einen Namen, sagt er es Ihnen und bewertet ihn nicht.
+- **Der Bericht** nennt, welche Fassung des Papers er gelesen hat, und ist als
+  modellgestützte Lektüre gekennzeichnet, nicht als Peer-Review.
+- `Blocked: no paper supplied` bedeutet, dass die Datei fehlt oder unlesbar ist.
 
-/research-publish (nachgelagerter Konsument). Ein Urteil `major-revision` oder `reject` bedeutet, dass die erforderlichen Überarbeitungen umgesetzt sein müssen, bevor `/research-publish` läuft.
+Die Zusammenfassung hat höchstens `research.review_summary_words` (150) Wörter, mit
+höchstens `research.author_question_cap` (5) Fragen an die Autoren.
 
-## Workflow-Phasen
+## Reviewern antworten
 
-Der Befehl folgt dem Standard-Workflow der `/research`-Pipeline:
+`--rebuttal` nimmt den Entscheidungsbrief und die Kommentare, als Datei oder eingefügten
+Text. Er liest die Regeln des Publikationsorts für Antworten und zitiert dann jeden
+Kommentar mit dem, was Sie getan haben (geändert, erläutert oder abgelehnt), und wo. Er
+prüft das überarbeitete Paper gegen den Brief und markiert jeden Kommentar als
+`answered`, `partly-answered` oder `not-answered`. Eine Forderung nach neuer Evidenz geht
+zurück zum Design oder zum Experiment; er behauptet nie eine Änderung, die Sie nicht
+vorgenommen haben.
 
-1. **Kontext laden** — Das Paper als Liefergut lesen.
-2. **Das Sequenz-Gate prüfen** — Bestätigen, dass das Paper, `_outputs/analysis.md` und `_inputs/synthesis.md` existieren und nicht leer sind; andernfalls mit `Blocked: run /research-paper first` anhalten.
-3. **Adversariell begutachten** — Die sieben Achsen bewerten (Neuheit · Strenge · Reproduzierbarkeit · Klarheit · Ethik · statistische Begutachtung · Konformität mit Berichtsrichtlinien); jede Behauptung als deskriptiv, assoziativ oder kausal typisieren und die wiederkehrenden Bewertungsfehler prüfen; prüfen, dass Abbildungen ehrlich codieren und ohne Farbe lesbar sind; die Reproduzierbarkeits-Wiederholung und das Audit der Zitationsintegrität durchführen; Widerlegung als Standard ansetzen; konkrete Mängel mit Belegen verorten.
-4. **Überarbeitungen triagieren** — Die erforderlichen Überarbeitungen nach HIGH / MEDIUM / LOW einstufen, jeweils mit einer Begründung über einen konkreten Auslöser. Eine Achse, die die Begutachtung nicht beurteilen kann, erhält kein Urteil; sie bleibt mit ihrer Begründung auf der Liste des Nicht-Beurteilten, und das Gesamturteil klammert sie ein.
-5. **Das Übergabe-Manifest aktualisieren** — Den Begutachtungsbericht und das Urteil der Bewertungskarte festhalten.
-6. **Die Begutachtung ausgeben** — `_outputs/review-report.md`.
+## Nach einer Ablehnung
 
-## Den Artikel einer anderen Person begutachten
+`--recover` nimmt die Entscheidung. Er ermittelt, ob der Grund redaktionell war, am Paket
+oder an der Wissenschaft lag, und empfiehlt einen Weg: für denselben Publikationsort
+überarbeiten, anderswohin gehen, zuerst weiter arbeiten oder Einspruch einlegen. Ein
+Einspruch ist nur bei einem sachlichen Fehler in der Entscheidung angebracht. Würden die
+Reviewer des nächsten Publikationsorts denselben Einwand erheben, rät er, diesen zuerst
+zu beheben. Er wägt auch ein Angebot zur Weiterleitung des Papers ab und entwirft eine
+Nachricht an Ihre Koautoren.
 
-`--paper` begutachtet ein Manuskript, das nicht Teil einer Forschungs-Suite ist, zum Beispiel eine Einreichung, für die Sie um ein Gutachten gebeten wurden, oder einen Entwurf einer Kollegin oder eines Kollegen.
+## Was geschrieben wird
 
-- **Profil des Veröffentlichungsorts.** `--venue` nimmt die ID eines generischen Profils entgegen (zum Beispiel `empirical-conference` oder `field-journal`). Ein namentlich genannter Veröffentlichungsort verwendet das nächstgelegene generische Profil, und der Bericht sagt das. Apothem liefert nur generische Profile aus und beansprucht nie die eigenen Kriterien eines Veröffentlichungsorts; von Ihnen bereitgestellte Leitlinien gelten, wenn Sie sie einfügen, und der Berichtskopf hält ihre Quelle, ihr Datum sowie das Jahr oder den Zyklus und den Track fest, die sie abdecken.
-- **Manuskriptversion.** Der Bericht hält fest, welche Version gelesen wurde (Preprint, akzeptiertes Manuskript, Version of Record oder unbekannt), jede Versionsmarkierung, die die Datei trägt, woher sie stammt und an welchem Datum sie gelesen wurde, sodass die Begutachtung an eine einzige Revision gebunden ist.
-- **Gutachterrollen.** Die Standardrollen sind Methoden, Fachgebiet und Skeptiker. `--roles` ändert die Liste. Wo Rollen uneins sind, druckt der Bericht die Uneinigkeit aus, statt sie zu mitteln.
-- **Vertraulichkeit.** Sie werden einmal gefragt, ob der Artikel eine vertrauliche Einreichung, ein veröffentlichter Artikel oder Ihr eigener Entwurf ist. Ist die Antwort unbekannt, gilt die strengere Handhabung: Nachschlagen verwendet Titel, Kennungen oder generische Themenbegriffe und nie Sätze aus dem Manuskript.
-- **Neuheit.** Ohne Suite gibt es keine Karte früherer Arbeiten, daher verwendet die Begutachtung die vom Artikel benannten Nachbarn plus ein begrenztes Suchprotokoll. Eine leere Suche wird nie als Beleg für Neuheit gewertet, und die Konfidenz zur Neuheit bleibt niedrig, sofern das Protokoll nicht einen wissenschaftlichen Index abdeckt.
-- **Anonymität.** Für Ihre eigene Bereitschaftsprüfung bei einem doppelblinden Veröffentlichungsort untersucht die Begutachtung die Oberflächen jenseits des Fließtexts (Dokumenteigenschaften, mitgelieferte und verlinkte Dateien, Repository-Historie, ergänzende Archive, gerenderte Abbildungen); eine, die sie nicht öffnen kann, kommt auf die Liste des Nicht-Beurteilten, nie auf die Liste des Unbedenklichen. Bei einer Ihnen zugewiesenen vertraulichen Einreichung durchsucht die Begutachtung diese Oberflächen nicht nach Identität: Eine Identität, auf die sie ohne Suche stößt, wird Ihnen als Leck gemeldet und fließt in keine Bewertung ein.
+| Modus | Datei |
+| --- | --- |
+| Suite | `_outputs/review-report.md` und bei einem langen Paper `_inputs/review-claims.md` |
+| `--paper` | `.apothem/plans/<YYYY-MM-DD>-review-<slug>/review.md` oder `--out` |
+| `--rebuttal` | `_outputs/rebuttal-<round>.md` |
+| `--recover` | `_outputs/recovery-memo.md` |
 
-## Rigorositätsuntergrenze
-
-Kein Achsenurteil, kein Befund und keine Konfidenz stützt sich auf eine Kennzahl auf Zeitschriftenebene, eine Zitationszahl, einen autorenbezogenen Index oder den Ruf des Veröffentlichungsorts, der Institution oder der Autorinnen und Autoren; eine Begutachtung, die eine solche Zahl zitiert, zitiert sie deskriptiv, mit dem, was sie misst, ihrer Quelle und dem Datum. Zu den Befunden mit Schweregrad HIGH gehören ein experimentelles Bild mit einem nicht offengelegten Splice, Composite oder Verarbeitungsschritt sowie ein registriertes Ergebnis, das ohne genannten Grund vom berichteten abweicht. Die statistische Begutachtung prüft, dass n die unabhängige Einheit zählt und nicht wiederholte Messungen, Folds oder Seeds einer einzigen Einheit.
-
-Die Begutachtung bewertet die empirischen Behauptungen gegen die Latte des Vorrückungs-Gates — angemessene Replikation, nichtparametrische Signifikanz mit einer Effektstärke und Rängen der kritischen Differenz sowie Budgetparität über die verglichenen Methoden hinweg — und behandelt das Urteil als ein explizites Vorrückungs-Gate: Ein Paper rückt nur dann vor, wenn es die Latte des Publikationsorts überzeugend und signifikant schlägt, mit protokollierter Freigabe. Bei einem doppelblinden Publikationsort markiert der Gutachter zudem jedes Identitätsleck als Anonymisierungsmangel.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Blocked: run /research-paper first | Kein Artikel | Führen Sie `/research-paper` aus, um das Manuskript zu erzeugen |
-| Blocked: no paper supplied | `--paper`-Datei fehlt oder ist unlesbar | Übergeben Sie eine lesbare PDF- oder Textdatei, oder fügen Sie den Text ein |
-| Wohlwollende Bewertung | Gutachter ging vom besten Fall aus | Widerlegung als Standard; bewerten Sie anhand der vorhandenen Belege |
-| Punkt, der sich auf Ansehen stützt | Ein Veröffentlichungsort, eine Institution, eine Autorin oder ein Autor, eine Kennzahl auf Zeitschriftenebene oder eine Zitationszahl wurde als Beleg verwendet | Entfernen Sie ihn; formulieren Sie den Punkt aus den eigenen Worten und Belegen des Entwurfs neu |
-| Befund ohne Begründung | Überarbeitung behauptet, nicht begründet | Fügen Sie jedem Befund eine Begründung mit konkretem Treiber bei |
-
-## Beispiele
-
-```bash
-# Den Artikel per Peer-Review begutachten und eine Gutachter-Bewertungskarte ausgeben
-/research-review --suite-name <name>
-
-# Eine bereitgestellte PDF gegen ein generisches Profil eines Veröffentlichungsorts auf einer Skala von 1-10 begutachten
-/research-review --paper ./submission.pdf --venue empirical-conference --scale 1-10
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Befehlsreferenz](/docs/reference/commands)
+Nächste Schritte: [`/research-publish`](/docs/pipeline/research-publish), sobald die
+Befunde mit HIGH behoben sind.

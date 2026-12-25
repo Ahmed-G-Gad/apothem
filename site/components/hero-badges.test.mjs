@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Server-renders the homepage badge row (components/hero-badges.tsx) and checks
 // what a screen reader hears. The new-tab hint belongs to the link, not to the
 // image: an alt that ends in "(opens in new tab)" makes the hint part of the

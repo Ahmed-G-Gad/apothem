@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Transactional install — per-(harness, root) lock + compensating rollback.
 
 Covers the lock keying and serialization, the compensating-rollback primitive,

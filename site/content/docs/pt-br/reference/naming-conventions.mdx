@@ -1,33 +1,57 @@
 ---
-title: "Convenções de nomenclatura"
-description: "Prescreve nomes de arquivo em kebab-case, formato de chaves de frontmatter, nomenclatura de branches com prefixos de tipo e a semântica de prefixos numéricos para sequências de artefatos ordenadas."
+title: "Convenções de nomes"
+description: "Regras de nomes para arquivos, chaves de frontmatter, branches e prefixos numéricos no repositório do Apothem, com as exceções e a verificação que as impõe."
 machineTranslated: true
-sourceHash: "7d2123c9c7fe25a0"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Referência canônica para a forma de nomes de arquivo, identificadores e nomes de branch em todo o ecossistema.** O resumo em [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions é a declaração em linha; esta página é a referência autônoma que os colaboradores posteriores citam.
-
+sourceHash: "251439e30392edc2"
 ---
 
-## 1. Nomes do sistema de arquivos
+## Arquivos e pastas
 
-Arquivos e pastas usam **kebab-case** por padrão. Os identificadores não levam espaços, sublinhados nem camel-case.
+| O quê | Formato | Exemplo |
+|---|---|---|
+| Arquivos e pastas | kebab-case: letras minúsculas, dígitos, hífens | `plan-execute.md` |
+| Módulos Python e pastas de pacotes | snake_case; formas `_private` e `__init__` permitidas | `naming_grep.py` |
+| Registros de decisão | `NNNN-kebab-topic` | `0004-static-harness-registry.mdx` |
+| Pastas de fase e subfase | `NN-topic`, `NNL-topic` | `03-tests`, `03A-tests` |
+| Scripts de migração | `NNNN_name` | `0002_add_users` |
 
-As exceções canônicas em maiúsculas são reservadas para os arquivos singleton da superfície de publicação que todo colaborador reconhece no primeiro encontro: `CLAUDE.md`, `README.md`, `LICENSE`, `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` e os singleton da suíte de planejamento (`MASTER-PLAN.md`, `PROGRESS.md`, `PHASE.md`, `SKILL.md`, `VERSION`). Todos os outros arquivos usam kebab-case.
+Só estes nomes mantêm maiúsculas:
 
-## 2. Chaves de frontmatter
+- **Repositório:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `QWEN.md`,
+  `README.md`, `LICENSE`, `NOTICE`, `CHANGELOG.md`, `SECURITY.md`, `SUPPORT.md`,
+  `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `MEMORY.md`, `SKILL.md`,
+  `STANDARD-CONVENTION-PIN.md`, `VERSION`, `Makefile`.
+- **Suítes de planejamento:** `MASTER-PLAN.md`, `PREAMBLE.md`, `PROGRESS.md`, `PHASE.md`,
+  `REPORT.md`, `PLAN-NOTES.md`, `COMPLETION.md`.
 
-As chaves do frontmatter de comandos usam `kebab-case` (por exemplo, `argument-hint`, `disable-model-invocation`, `allowed-tools`). As chaves de skill usam `kebab-case`, exceto `userInvocable`, a grafia em camelCase que o corpus de origem usa; a instalação do Claude Code a renomeia para `user-invocable`. As chaves de regra e de trabalhador delegado são em camelCase (por exemplo, `pathFilter`, `alwaysApply`, `maxTurns`, `disallowedTools`). A tabela de chaves obrigatórias do [esquema de frontmatter](/docs/reference/frontmatter-schema) lista as chaves de cada classe.
+## Prefixos numéricos
 
-## 3. Nomes de branch
+Use um prefixo numérico só onde a ordem faz parte do significado, como nas três últimas
+linhas da tabela. Um arquivo que fica sozinho em uma raiz não leva prefixo, porque o
+número sugeriria uma sequência que não existe. Veja
+[`canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1.
 
-Os branches seguem `<type>/<short-description>` com o tipo extraído do conjunto fechado `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}`. A descrição é kebab-case e tem menos de cinquenta caracteres.
+## Chaves de frontmatter
 
-## 4. Prefixos numéricos
+| Classe | Caixa | Exemplo |
+|---|---|---|
+| Comandos | kebab-case | `argument-hint`, `allowed-tools` |
+| Skills | kebab-case, exceto `userInvocable` | `disable-model-invocation` |
+| Regras, auxiliares | camelCase | `pathFilter`, `maxTurns` |
 
-Os prefixos numéricos (`NN-`) nos caminhos do sistema de arquivos transmitem ordenação e se aplicam apenas onde a ordenação é intrínseca — pastas de fase, pastas de subfase, scripts de migração e qualquer outra classe de artefato cuja sequência faça parte do contrato. Os singleton no nível raiz que não têm uma sequência de irmãos não levam prefixo numérico; adicionar um sinaliza erroneamente uma relação de ordenação que não existe. A disciplina completa reside em [`src/apothem/rules/canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1.
+O [schema de frontmatter](/docs/reference/frontmatter-schema) lista todas as chaves.
 
-## 5. Validadores
+## Branches
 
-O naming-grep em `src/apothem/conformity/naming_grep.py` é a superfície de aplicação mecânica. O CI o executa junto com os outros validadores via `python -m apothem.conformity.gate --all . --strict`. Localmente, `make validate` executa a mesma verificação.
+Nomeie um branch como `<type>/<short-description>`: um
+[tipo de commit](/docs/reference/commit-conventions) e uma descrição em kebab-case
+com menos de cinquenta caracteres.
+
+## Confira seus nomes
+
+```bash
+python -m apothem.conformity.gate --check naming-grep .
+```
+
+A verificação lê `src/apothem/` e pula `_vendor/`. `make validate` e a CI a executam
+com os outros validadores.

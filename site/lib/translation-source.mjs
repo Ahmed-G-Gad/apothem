@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 /**
  * The source hash that ties a locale page to the English text it translates.
  *

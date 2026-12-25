@@ -1,419 +1,137 @@
 ---
-title: "아티팩트 스키마 명세"
-description: "Apothem 소스 트리의 모든 아티팩트 타입에 대한 정식 YAML 프런트매터 스키마와 필수 필드, 그리고 클래스별 템플릿과 검증 규칙입니다."
+title: "산출물 스키마 규격"
+description: "Apothem이 제공하는 파일 종류별 프런트매터 템플릿, 각 키의 의미, 버전의 어느 부분을 올릴지."
 machineTranslated: true
-sourceHash: "344ef7a692b3f6db"
----
-{/* SPDX-License-Identifier: MIT */}
-
-**Apothem 생태계의 모든 아티팩트에 대한 클래스별 YAML 프런트매터 템플릿과 필수 필드.**
-
-> **진실 공급원.** 기계가 읽을 수 있고 게이트가 강제하는 계약은 [`src/apothem/schemas/`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas) 아래의
-> 클래스별 JSON 스키마(`agent.schema.json`, `command.schema.json`, `skill.schema.json`, …)입니다. 스킬과 명령 스키마는
-> `additionalProperties: false`를 선언하므로 알 수 없는 키를 거부하고, 에이전트, 출력 스타일, 플랜 스키마는
-> `additionalProperties: true`를 선언합니다. 이 페이지와 [`frontmatter-schema.mdx`](/docs/reference/frontmatter-schema)는
-> 이 스키마들을 사람이 읽을 수 있게 투영한 두 문서입니다. 이 페이지는 클래스별 **템플릿과 상세 예시**를 담고,
-> frontmatter-schema는 간결한 **필수 키 색인**을 담습니다. 페이지가 JSON 스키마와 어긋나는 경우에는 스키마가 우선합니다.
-
-## 개요
-
-Apothem 소스 트리(`src/apothem/` 아래와 루트 구성 표면)의 모든 아티팩트는
-아티팩트 타입별 필수 필드와 선택 필드를 갖춘 YAML 프런트매터 블록(`---`
-구분자 사이)을 포함해야 합니다. 이 문서는 각 타입의 정식 스키마를 정의합니다.
-
-**공통 규칙:**
-
-- 프런트매터는 YAML 1.2를 준수합니다
-- 모든 문자열 값은 큰따옴표를 사용하며, 빈 문자열은 `""`로 씁니다
-- 필드 순서: 필수 필드를 먼저 두고, 선택 필드는 관련성에 따라 묶습니다
-- 프런트매터의 주석은 뒤에 공백이 오는 `#`를 사용합니다: `# comment`
-- 경로 값은 상대 경로여야 하며(앞에 `/` 없음), 크로스 플랫폼 호환성을 위해 슬래시(`/`)를 사용해야 합니다
-
-**버전 관리 규약(버전이 매겨지는 아티팩트 클래스 — 명령, 도우미, 스킬, CLAUDE.md):**
-
-- `version`은 **시맨틱** 버전(`MAJOR.MINOR.PATCH`)입니다. 스키마나 계약을 깨는 변경에는 MAJOR를, 호환성을 깨지 않는 추가형 변경(새 선택 필드, 추가 섹션, 추가 안티패턴)에는 MINOR를, 계약을 깨지 않으면서 기존 지침을 바로잡는 동작 변경에는 PATCH를 올립니다.
-- 오타 수정, 링크 수정, 서식, 주석 전용 또는 문서 전용 편집은 `version`을 그대로 둡니다. 동작 변경만 버전을 올립니다.
-- `updated`는 가장 최근 편집의 **ISO 8601 날짜**(`YYYY-MM-DD`)입니다. 모든 `version` 변경과 함께 반드시 바뀌어야 하며, 버전을 올리지 않는 오타나 링크 수정에서도 바뀝니다.
-- 새 아티팩트는 `v0.Y.Z`에서 시작합니다. `vX.Y.Z`로의 승격은 아티팩트의 계약이 공개적 약속이 될 만큼 충분히 안정적임을 나타냅니다.
-- 플랜 스위트는 이 규약 밖에 있습니다. 플랜 스위트의 오타 수정은 스위트 버전의 PATCH 번호를 올리고(`vX.Y.Z`에서 `vX.Y.(Z+1)`로), Revision History 행을 추가합니다. [개발자 가이드](/docs/developer-guide)는 플랜 스위트 개정 절에서 플랜 스위트 규칙을 설명합니다.
-
+sourceHash: "e4beec0ebbf51d1f"
 ---
 
-## 스키마: 규칙
+해당 종류의 템플릿을 복사하세요. [프런트매터 스키마](/docs/reference/frontmatter-schema)는
+필수 키, 제한, 검사를 나열하고, [개발자 가이드](/docs/developer-guide)는 본문, 색인 행,
+테스트를 다룹니다.
 
-**경로 패턴:** `src/apothem/rules/*.md`
+## 공통 키
 
-**목적:** 행동 맨데이트와 운영 지침.
+| 키 | 값 |
+|---|---|
+| `name` | kebab-case. 명령은 앞의 `/`가 없고, 스킬은 폴더 이름과 같습니다. |
+| `description` | 무엇을 하는지, 언제 쓰는지를 설명하는 한 줄. 하니스는 이 글로 스킬, 명령, 도우미를 고릅니다. |
+| `version` | [버전](#버전) 참고 |
+| `updated` | 마지막 수정 날짜, `YYYY-MM-DD` |
+| `portability` | `universal`, 또는 `claude-code-only` 같은 제약 |
+| `allowed-tools` | 스킬이나 명령이 활성인 동안 묻지 않고 실행되는 도구 |
+| `disable-model-invocation` | `true`: 여러분만 시작할 수 있습니다. `false`: 요청이 설명과 맞으면 모델이 시작할 수 있습니다. |
 
-### 필수 필드
+문자열은 큰따옴표로 감싸고, 빈 문자열은 `""`로 쓰세요. 경로는 상대 경로이며 슬래시를
+씁니다.
 
-```yaml
----
-name: "kebab-case-identifier"
-description: "One-line description"
-pathFilter: "**/*.py, **/*.toml"
-alwaysApply: true | false
----
-```
-
-| 필드 | 타입 | 목적 | 예시 |
-| ----- | ---- | ------- | ------- |
-| `name` | string | 기계가 읽을 수 있는 식별자 | `"operational-mandates"` |
-| `description` | string | 레지스트리용 한 줄 설명 | `"Operational mandates CM-1–10"` |
-| `pathFilter` | string | 경로 필터 규칙의 범위를 정하는 쉼표로 구분된 glob 목록. 상시 적용 규칙에서는 빈 문자열(`""`) | `"**/*.py, **/*.toml"` |
-| `alwaysApply` | boolean | 상시 적용 규칙(어디서나 로드됨)은 `true`, 경로 필터 규칙(`pathFilter`가 일치할 때 로드됨)은 `false` | `true` |
-
-### 선택 필드
-
-규칙에는 선택 프런트매터 필드가 없으며, 다른 아티팩트 클래스와 달리 `version` / `updated` / `scope` / `portability` 필드도 없습니다. 위의 네 가지 필수 필드가 규칙 프런트매터 계약의 전부입니다. `frontmatter_grep`은 `name`, `description`, `alwaysApply`가 있는지 확인합니다.
-
-### 예시
+## 규칙
 
 ```yaml
 ---
 name: "operational-mandates"
-description: "Behavioral definitions for CM-1 through CM-10: violation indicators and recovery actions"
+description: "Operational mandates CM-1 to CM-10"
 pathFilter: ""
 alwaysApply: true
 ---
-
-# Rule: Operational Mandates
-...
 ```
 
----
+`alwaysApply: true`는 모든 세션에서 규칙을 불러옵니다. 맞는 파일에만 불러오는 규칙은
+`false`로 설정하고 `pathFilter`에 `"**/*.py, **/*.toml"`처럼 쉼표로 구분한 glob을
+나열하세요. 규칙은 `version`을 포함해 다른 키를 받지 않습니다.
 
-## 스키마: 명령
-
-**경로 패턴:** `src/apothem/commands/*.md`
-
-**목적:** 슬래시 명령 정의(`/plan-execute`, `/freshify` 등).
-
-### 필수 필드
+## 명령
 
 ```yaml
 ---
 name: "command-name"
-version: "MAJOR.MINOR.PATCH"
+version: "X.Y.Z"
 updated: "YYYY-MM-DD"
 description: "What this command does"
-argument-hint: "[argument-pattern]"
-disable-model-invocation: true | false
-portability: "universal"
-allowed-tools: "Read, Glob, Grep"
----
-```
-
-| 필드 | 타입 | 목적 | 예시 |
-| ----- | ---- | ------- | ------- |
-| `name` | string | 명령 이름(앞의 `/` 제외) | `"plan-execute"` |
-| `version` | string | 시맨틱 버전 | `"X.Y.Z"` |
-| `updated` | string (ISO 8601) | 최종 업데이트 날짜 | `"2026-04-20"` |
-| `description` | string | 짧은 설명 | `"Executes a phase with quality gates"` |
-| `argument-hint` | string | 사용 패턴, 없으면 `"[args...]"` | `"[path/to/plan] [phase-id]"` |
-| `disable-model-invocation` | boolean | true이면 운영자만 명령을 시작하며, 모델은 스스로 절대 호출하지 않음 | `true` |
-| `portability` | string | 하니스 어댑터 전반의 이식성 분류 | `"universal"` |
-| `allowed-tools` | string | 명령이 실행되는 동안 사전 승인되는 도구: 읽기 전용 도구, 그리고 부작용이 있는 도구는 `Bash(git log *)` 같은 범위 지정 규칙으로만 허용. 단독 `"*"` 와일드카드는 거부됨 | `"Read, Glob, Grep"` |
-
-### 선택 필드
-
-명령에는 선택 프런트매터 필드가 없습니다. 위의 여덟 가지 필수 필드가 `command.schema.json`(`additionalProperties: false`)이 강제하는 명령 프런트매터 계약의 전부입니다.
-
-### 예시
-
-```yaml
----
-name: "plan-execute"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "Executes a specific phase from a Master Plan Suite with conformity checking and quality gates"
-argument-hint: "[path/to/plan-suite/] [phase-id] [--dry-run]"
+argument-hint: "[path/to/plan] [phase-id] [--dry-run]"
 disable-model-invocation: true
 portability: "universal"
 allowed-tools: "Read, Glob, Grep"
 ---
-
-# /plan-execute — Execute a Specific Phase
-...
 ```
 
----
+`argument-hint`는 사용자에게 보여 주는 사용법 문구입니다.
 
-## 스키마: 도우미
-
-**경로 패턴:**
-
-```text
-src/apothem/agents/*.md
-```
-
-**목적:** 병렬 탐색, 감사, 품질 게이트를 위한 영속적인 도우미
-정의(위임 작업자라고도 함).
-
-### 필수 필드
-
-```yaml
----
-name: "agent-name"
-version: "MAJOR.MINOR.PATCH"
-updated: "YYYY-MM-DD"
-description: "What this agent specializes in"
-tools: "Tool1, Tool2, Tool3"
-disallowedTools: "Write, Edit"
-maxTurns: 20
----
-```
-
-| 필드 | 타입 | 목적 | 예시 |
-| ----- | ---- | ------- | ------- |
-| `name` | string | 도우미 식별자 | `"codebase-explorer"` |
-| `version` | string | 시맨틱 버전 | `"X.Y.Z"` |
-| `updated` | string (ISO 8601) | 최종 업데이트 날짜 | `"2026-04-20"` |
-| `description` | string | 전문 분야 설명 | `"Deep codebase exploration"` |
-| `tools` | string(쉼표로 구분) | 허용 도구 | `"Read, Glob, Grep, Bash"` |
-| `disallowedTools` | string(쉼표로 구분) | 금지 도구 | `"Write, Edit, TodoWrite"` |
-| `maxTurns` | integer | 최대 대화 턴 수(일반적으로 5–20, 20을 초과하는 값에는 인라인 근거 주석이 필요) | `20` |
-
-### 선택 필드
-
-```yaml
-permissionMode: "default"       # Permission handling
-effort: "high"                  # Overrides the session effort level; no shipped helper sets it
-memory: user | project | local  # Persistent-memory scope; omit for none
-pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
-portability: "universal"
-```
-
-### 예시
-
-```yaml
----
-name: "codebase-explorer"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "Deep codebase exploration — find patterns, trace dependencies, discover conventions, map architecture"
-tools: "Read, Glob, Grep, Bash"
-disallowedTools: "Write, Edit, TodoWrite"
-maxTurns: 20
-effort: "high"
-permissionMode: "default"
-portability: "universal"
----
-
-You are a codebase exploration specialist...
-```
-
----
-
-## 스키마: 스킬
-
-**경로 패턴:** `src/apothem/skills/*/SKILL.md`
-
-**목적:** 탐지 신호와 실행 절차를 갖춘 재사용 가능한 기법
-정의.
-
-### 필수 필드
+## 스킬
 
 ```yaml
 ---
 name: "skill-name"
-version: "MAJOR.MINOR.PATCH"
-updated: "YYYY-MM-DD"
-description: "What this skill teaches"
-archetype: "workflow-template"
-userInvocable: true | false
-disable-model-invocation: true | false
-allowed-tools: "Read, Glob, Grep"
----
-```
-
-| 필드 | 타입 | 목적 | 예시 |
-| ----- | ---- | ------- | ------- |
-| `name` | string | 스킬 식별자 | `"plan-suite"` |
-| `version` | string | 시맨틱 버전 | `"X.Y.Z"` |
-| `updated` | string (ISO 8601) | 최종 업데이트 날짜 | `"2026-04-20"` |
-| `description` | string | 스킬이 제공하는 것 | `"Master Plan Suite template"` |
-| `archetype` | string | 형태 클래스. kebab-case `<class>-template` 식별자 | `"workflow-template"` |
-| `userInvocable` | boolean | true이면 사용자가 이 스킬을 명시적으로 요청할 수 있음 | `false` |
-| `disable-model-invocation` | boolean | true이면 명시적 호출로만 스킬에 도달함 | `true` |
-| `allowed-tools` | string | 스킬이 실행되는 동안 사전 승인되는 도구: 읽기 전용 도구, 그리고 부작용이 있는 도구는 `Bash(git log *)` 같은 범위 지정 규칙으로만 허용. 단독 `"*"` 와일드카드는 거부됨 | `"Read, Glob, Grep"` |
-
-### 선택 필드
-
-```yaml
-argument-hint: "[args...]"                           # Usage pattern if userInvocable
-```
-
-### 예시
-
-```yaml
----
-name: "ecosystem-audit"
 version: "X.Y.Z"
-updated: "2026-04-20"
-description: "Comprehensive blind audit of the apothem ecosystem"
+updated: "YYYY-MM-DD"
+description: "What this skill does"
 archetype: "audit-template"
 userInvocable: true
 disable-model-invocation: false
-allowed-tools: "Read, Glob, Grep, Agent, TodoWrite"
+allowed-tools: "Read, Glob, Grep"
 argument-hint: "[--focus area] [--fix]"
 ---
-
-## Purpose
-...
 ```
 
----
+| 키 | 값 |
+|---|---|
+| `archetype` | 스킬의 종류. 예: `audit-template`, `authoring-template`, `research-template`, `workflow-template` |
+| `userInvocable` | `false`이면 하니스가 지원하는 곳에서 메뉴에서 스킬을 숨깁니다 |
 
-## 스키마: 훅
-
-**경로 패턴:** `settings.json`의 `hooks` 블록과 `src/apothem/hooks/` 아래의
-Python 구현.
-
-**목적:** 호스트가 명확히 정의된 라이프사이클 지점에서 호출하는 이벤트 트리거
-검증기와 상태 관리 핸들러를 선언합니다.
-
-### 설정 파일 스키마
-
-`hooks` 최상위 키는 이벤트 이름을 매처 블록의 배열에 매핑합니다.
-
-```json
-"hooks": {
-  "<EventName>": [
-    {
-      "matcher": "<pattern>",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "${PYTHON_BIN}",
-          "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "<EventName>", "<message-name>"],
-          "timeout": <seconds>,
-          "statusMessage": "<short human-readable label>"
-        }
-      ]
-    }
-  ]
-}
-```
-
-`-m apothem.hooks.dispatch` 형식은 `PYTHONPATH=src`를 설정한 소스 체크아웃에서 개발할 때 사용합니다.
-
-| 필드 | 타입 | 목적 | 예시 |
-| ----- | ---- | ------- | ------- |
-| `matcher` | string | 도구 이름 패턴(도구와 무관한 이벤트에는 `"*"`) | `"Write"` |
-| `hooks[].type` | 리터럴 `"command"` | 현재 지원되는 유일한 훅 핸들러 유형 | `"command"` |
-| `hooks[].command` | string | 실행 가능한 명령. Apothem은 설치 시 해석되는 `${PYTHON_BIN}` 자리표시자를 사용 | `"${PYTHON_BIN}"` |
-| `hooks[].args` | 문자열 배열 | exec 형식 인수: `-E`와 `-s`(Python이 `PYTHON*` 변수와 사용자 site-packages를 읽지 않음), `${HARNESS_ROOT}/.apothem/support/` 아래의 스크립트 경로, 그다음 그 인수들 | `["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "SessionStart"]` |
-| `hooks[].timeout` | 정수(초) | 호스트가 훅을 종료하기 전까지의 최대 실행 시간 | `30` |
-| `hooks[].statusMessage` | string | 호스트 UI에 표시되는 짧은 레이블 | `"Session start"` |
-
-### 필수 이벤트
-
-Claude Code 템플릿은 SessionStart, PreToolUse, PostToolUse, Stop의 네 가지 이벤트를 등록합니다. `scripts/dev/validate_hooks.py`는 `settings.json`에서 아래 표의 다섯 가지 이벤트(앞의 네 가지와는 다른 집합)를 확인하고, 찾지 못한 각 이벤트를 실패가 아니라 경고로 보고합니다. PostToolUse는 등록되어 있지만 이 다섯 가지에 속하지 않습니다. PreCompact와 PostCompact는 이 다섯 가지에 속하지만 Claude Code에는 등록되어 있지 않으므로([훅 참조](/docs/reference/hooks)), 검사기는 Claude Code에서 이 둘에 대해 경고합니다.
-
-> **타임아웃 값은 정식 훅 이벤트 예산을 그대로 따릅니다** — 아래 표는 독자의
-> 편의를 위해 이를 재현한 것이며, 정식 출처가 우선합니다.
-
-| 이벤트 | 일반적인 타임아웃 | 목적 |
-| ----- | --------------- | ------- |
-| `SessionStart` | 30초 | 메모리 읽기, 플랜 상태 확인, 준비 상태 보고 |
-| `PreToolUse` | 10초 | 콘텐츠 격리 정책 + 프런트매터에 대한 쓰기 검증 |
-| `PreCompact` | 30초 | 컨텍스트 압축 전에 상태가 외부화되었는지 확인 |
-| `PostCompact` | 30초 | 컨텍스트 압축 후 작업 상태 복원 |
-| `Stop` | 60초 | 세션 종료 외부화 — 재개 상태, 출력, 결정 |
-
-`dispatch.py`는 향후 호환성을 위해 이벤트 허용 목록에서
-`UserPromptSubmit`과 `Notification`도 받아들입니다. 둘 다 배포되는 템플릿에는
-연결되어 있지 않습니다. 활성화하려면 같은 exec 형식 패턴으로 매처 블록을
-추가하세요.
-
-### Python 계층
-
-모든 훅 명령은 같은 Python 디스패처를 거칩니다.
-
-| 파일 | 역할 |
-| ---- | ---- |
-| `src/apothem/hooks/dispatch.py` | `SessionStart`는 `session_start_bootstrap.main()`으로 라우팅합니다. AskUserQuestion 메시지(`PreToolUse`)는 `askuserquestion_validator.main()`으로, 압축 메시지(`PostToolUse`)는 `proactive_compaction_tracker.main()`으로, 세션 종료 메시지(`Stop`)는 `session_end_gate.main()`으로 라우팅합니다. 그 밖의 모든 메시지는 `emit_hook_context.run_hook_entry()`로 보냅니다. 항상 0으로 종료합니다. |
-| `src/apothem/hooks/session_start_bootstrap.py` | 세션 시작 훅 스크립트 — 메모리와 플랜 스위트 요약 컨텍스트를 내보냅니다. |
-| `src/apothem/hooks/emit_hook_context.py` | 기본 훅 이미터 — 등록된 `--context-file` 페이로드를 담은 유효한 엔벨로프를 씁니다. |
-| `src/apothem/hooks/messages/*.md` | `--context-file`이 참조하는 정적 컨텍스트 페이로드. |
-
-### 검증
-
-`scripts/dev/validate_hooks.py`는 훅 계약을 강제합니다.
-
-- `settings.json`이 JSON으로 파싱되고 표의 다섯 가지 이벤트를 각각 선언합니다. 누락된 이벤트는 실패가 아니라 경고입니다.
-- 세 Python 스크립트가 모두 존재하고 유효한 Python으로 파싱됩니다.
-- `src/apothem/hooks/messages/`에 7개의 핵심 메시지 파일이 존재합니다: `pretooluse-write.md`, `pretooluse-edit.md`, `pretooluse-notebookedit.md`, `pretooluse-bash.md`, `precompact.md`, `postcompact.md`, `stop.md`. 파일이 없으면 실패가 아니라 경고입니다.
-- 하드코딩된 절대 사용자 경로(`C:\Users\...` 등)가 `src/apothem/hooks/**.py`에 나타나지 않습니다.
-- `src/apothem/hooks/` 아래의 셸 파일은 승인된 스텁으로 제한됩니다: `bootstrap.sh`, `find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`.
-
----
-
-## 스키마: CLAUDE.md
-
-**경로:** `CLAUDE.md`(루트)
-
-**목적:** 프로젝트 범위의 Claude Code 지침.
-
-### 필수 YAML 프런트매터
+## 도우미
 
 ```yaml
 ---
-name: "CLAUDE"
-version: "MAJOR.MINOR.PATCH"
+name: "helper-name"
+version: "X.Y.Z"
 updated: "YYYY-MM-DD"
-description: "Project-scoped Claude Code instructions for the Apothem source repository"
-scope: "project"
-portability: "project-local"
+description: "What this helper specializes in"
+tools: "Bash, Read, Glob, Grep"
+disallowedTools: "Write, Edit"
+maxTurns: 10
+portability: "universal"
 ---
 ```
 
-### 섹션
+| 키 | 값 |
+|---|---|
+| `tools`, `disallowedTools` | 허용하고 거부할 도구 이름(쉼표로 구분) |
+| `maxTurns` | 도우미가 멈추기 전까지의 최대 턴 수. 10을 넘는 값은 옆에 주석으로 이유를 적습니다. |
+| `memory` | `user`, `project`, `local`. 영구 메모리를 원하지 않으면 생략합니다. |
+| `effort`, `permissionMode`, `model` | 도우미가 세션을 따르도록 생략합니다. 배포되는 도우미는 어느 것도 설정하지 않습니다. |
 
-`CLAUDE.md`는 산문 섹션으로 작성되며, [`CLAUDE.md`](/docs/reference/claude-md)에 설명되어 있습니다. 고정된 섹션 목록을 요구하는 검증기는 없습니다. `scripts/dev/validate_ecosystem.py`는 위의 프런트매터 키를 검사합니다.
+## 출력 스타일
 
+[스타일 작성하기](/docs/reference/output-styles#write-a-style)를 참고하세요.
+
+## 훅
+
+훅은 Markdown 파일이 아니라 설정 파일의 항목입니다.
+[훅 항목](/docs/reference/settings-reference#hook-entries)을 참고하세요.
+
+## CLAUDE.md
+
+```yaml
 ---
-
-## 검증 체크리스트
-
-모든 아티팩트는 다음 검사를 충족해야 합니다.
-
-### 프런트매터 검증
-
-- [ ] YAML이 구문상 유효함(파싱 오류 없음)
-- [ ] 아티팩트 타입의 모든 필수 필드가 있음
-- [ ] `name`이 kebab-case 규약을 따름
-- [ ] `version`이 시맨틱 버전임(`MAJOR.MINOR.PATCH`)
-- [ ] `updated`가 ISO 8601 날짜 형식임(`YYYY-MM-DD`)
-- [ ] `description`이 비어 있지 않은 한 줄 문자열임
-- [ ] 선택 필드가 예상되는 enum 값과 일치함(해당하는 경우)
-- [ ] 필드 이름에 오타가 없음(스키마의 정식 이름 사용)
-- [ ] 불필요한 공백이나 서식 문제가 없음
-
-### 콘텐츠 검증
-
-- [ ] 콘텐츠가 닫는 `---` 뒤의 새 줄에서 시작하며, Markdown 계열 파일에서는 정식 SPDX 헤더 줄이 그 뒤의 첫 콘텐츠임
-- [ ] 플랜 내부 참조가 없음(CM-7 준수)
-- [ ] 상호 참조가 해석됨(다른 아티팩트를 나열하는 경우)
-- [ ] 링크가 슬래시를 쓰는 상대 경로를 사용함
-
-### 이식성 검증
-
-- [ ] 하드코딩된 절대 경로가 없음(상대 경로 사용)
-- [ ] universal 범위 아티팩트에 Windows 전용 구문이 없음
-- [ ] 경로 구분자로 슬래시를 사용함
-- [ ] 환경 변수가 플랫폼 독립적 형식을 사용함(`${VAR}` 또는 도구 네이티브)
-
+name: CLAUDE
+version: X.Y.Z
+updated: YYYY-MM-DD
+description: Project-scoped Claude Code instructions for the Apothem source repository.
+scope: project
+portability: project-local
 ---
+```
 
-## 참고
+## 버전
 
-- **보안으로서의 일관성:** 정식 프런트매터는 자동화된 검증, 도구화, 아티팩트 간
-  검증을 가능하게 합니다. 편차는 빠르게 누적됩니다.
-- **이식성 선언:** 모든 아티팩트가 범용 이식성을 가질 수는 없습니다. 제약을
-  명시적으로 선언하세요. 드러나지 않는 버그를 배포하는 것보다는 주의 사항을
-  문서화하는 편이 낫습니다.
-- **이름에는 kebab-case:** URL, 스크립트, 명령줄 맥락에서 쓰기 쉽습니다.
-  이름에는 공백, 밑줄, camelCase를 피하세요.
-- **버전 올림 위생:** 동작을 바꾸는 모든 편집은 `version`과 `updated`를 함께 올려야 합니다. 오타 수정, 링크 수정, 서식 변경은 버전을 바꾸지 않습니다. 새 선택 섹션이나 안티패턴은 MINOR를, 구조 재편이나 계약 변경은 MAJOR를 올립니다.
+명령, 도우미, 스킬, `CLAUDE.md`에는 `version`이 있습니다.
+
+| 변경 | 올릴 부분 |
+|---|---|
+| 호출하는 쪽이 의존하는 것을 제거하거나 바꿈 | MAJOR |
+| 선택 키, 섹션, 안티패턴을 추가 | MINOR |
+| 기존 지시의 동작을 바로잡음 | PATCH |
+| 오타, 링크, 서식, 주석 | 올리지 않고 `updated`만 바꿈 |
+
+수정할 때마다 `updated`를 바꾸세요. 새 파일은 `0.y.z`에서 시작합니다. MAJOR 1은 안정된
+계약을 약속합니다. 계획 스위트는 자체 규칙을 따릅니다. 오타 수정도 PATCH를 올리고
+Revision History 행을 추가합니다.

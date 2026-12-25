@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-    Verify a downloaded apothem GitHub Release asset set.
+    Verify a downloaded Apothem GitHub Release asset set.
 
 .DESCRIPTION
     Four verification layers, mirroring verify-provenance.sh:

@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-
 'use client';
+
+// A sidebar section that opens and closes from a button.
 
 import {
   useId,
@@ -57,14 +57,17 @@ const BUTTON =
 const HIGHLIGHT =
   "data-[active=true]:before:content-[''] data-[active=true]:before:bg-fd-primary data-[active=true]:before:absolute data-[active=true]:before:w-px data-[active=true]:before:inset-y-2.5 data-[active=true]:before:inset-s-2.5";
 
+/** The indent of a sidebar item at `depth`. */
 function itemOffset(depth: number): string {
   return `calc(${2 + 3 * depth} * var(--spacing))`;
 }
 
+/** The path without its trailing slash, so the current page matches either form. */
 function normalize(url: string): string {
   return url.length > 1 && url.endsWith('/') ? url.slice(0, -1) : url;
 }
 
+/** The folder's own row: a button, or a link beside a button when the folder has a page. */
 function FolderHeader({ item, listId }: { item: Folder; listId: string }) {
   const depth = useFolderDepth();
   const pathname = usePathname();
@@ -153,6 +156,7 @@ export function runsAnimation(style: { animationName: string; animationDuration:
   return longest > NO_ANIMATION_MS;
 }
 
+/** Hides a closed list once its closing animation ends, so its links leave the tab order. */
 function useHiddenAfterClose(open: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const [settled, setSettled] = useState(!open);
@@ -186,6 +190,7 @@ function useHiddenAfterClose(open: boolean) {
   return { ref, hidden: !open && settled, onAnimationEnd };
 }
 
+/** The folder's list of pages, hidden from every reader while it is closed. */
 function FolderList({
   id,
   depth,
@@ -216,6 +221,7 @@ function FolderList({
   );
 }
 
+/** A sidebar folder that tells a screen reader whether it is open and which list it controls. */
 export function DisclosureFolder({ item, children }: { item: Folder; children: ReactNode }) {
   const path = useTreePath();
   const depth = useFolderDepth() + 1;

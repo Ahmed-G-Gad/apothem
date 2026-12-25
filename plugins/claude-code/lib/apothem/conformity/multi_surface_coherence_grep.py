@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """multi-surface-coherence-grep: shared-claim coherence across AI-conventions surfaces.
 
 Why this enforcement exists. The repo mirrors its operating disciplines across
@@ -29,9 +27,9 @@ that exists on disk). For each (claim, surface) pair the validator:
 
 Verdict matrix:
     pass    — every required-in surface contains every claim with no
-              contradictions; claims missing from the canonical surface
-              before its refit lands surface as advisory partial-coverage
-              findings (``severity: warning``) that do NOT fail the verdict.
+              contradictions. A claim the canonical surface itself lacks
+              is an advisory partial-coverage finding
+              (``severity: warning``) that does not fail the verdict.
     fail    — any contradiction or any required-claim absent from a
               required-in surface without an override marker.
 """
@@ -432,19 +430,18 @@ def _evaluate_claim(
                 )
             )
             continue
-        # Pre-Phase-05A expected-state: when the canonical surface itself
-        # does not yet carry the claim, partial coverage is advisory rather
-        # than an error. The downstream refit landing the canonical claim
-        # promotes the finding to an error on the next run.
+        # When the canonical surface itself lacks the claim, there is nothing
+        # to be out of step with, so partial coverage is advisory. Once the
+        # canonical surface carries the claim, a surface without it is an error.
         if not canonical_present and surface != CANONICAL_SURFACE:
             findings.append(
                 Finding(
                     line=0,
                     match=surface,
                     context=(
-                        f"claim {claim.id!r} present in {surface!r} but absent"
-                        f" in canonical surface {CANONICAL_SURFACE!r};"
-                        f" advisory pre-canonical-refit"
+                        f"claim {claim.id!r} is missing from {surface!r} and from"
+                        f" the canonical surface {CANONICAL_SURFACE!r}; add it to"
+                        f" the canonical surface first"
                     ),
                     rule=RULE_PARTIAL_COVERAGE,
                     severity=SEVERITY_WARNING,
@@ -457,8 +454,9 @@ def _evaluate_claim(
                     line=0,
                     match=surface,
                     context=(
-                        f"claim {claim.id!r} absent in canonical surface"
-                        f" {surface!r}; advisory pre-canonical-refit"
+                        f"claim {claim.id!r} is missing from the canonical"
+                        f" surface {surface!r}; add it there, or drop it from"
+                        f" the claim list"
                     ),
                     rule=RULE_PARTIAL_COVERAGE,
                     severity=SEVERITY_WARNING,
@@ -547,7 +545,7 @@ def check(content: str, path: Path | None = None) -> GrepResult:
 
     Returns:
         ``GrepResult`` with ``passed=True`` when no error-severity findings
-        emit. Warning-severity findings (partial coverage pre-canonical-refit,
+        emit. Warning-severity findings (a claim the canonical surface lacks,
         honored overrides) are reported but do not fail the verdict.
     """
     # `content` is unused — interface parity with the orchestrator's

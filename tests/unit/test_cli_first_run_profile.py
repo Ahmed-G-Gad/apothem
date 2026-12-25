@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """First-run ``install`` on a clean HOME creates the default profile.
 
 The single copy-ready command on the npm and direct-engine channels is
@@ -65,6 +63,7 @@ def test_install_json_reports_the_created_profile(
     ]
     assert len(created) == 1
     assert created[0]["path"] == str(_default_profile(home))
+    assert "'apothem update --harness <name>'" in created[0]["message"]
 
 
 def test_install_dry_run_never_writes_the_profile(

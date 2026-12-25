@@ -1,49 +1,42 @@
 ---
-title: "Apothem versus a configuração manual do Codex"
-description: "Manter à mão o AGENTS.md, os hooks, as skills e os agentes do Codex versus instalá-los a partir do perfil compartilhado do Apothem."
+title: "Apothem comparado à configuração direta do Codex"
+description: "O que você escreve à mão na pasta ~/.codex do Codex, o que o Apothem grava por você e como fazer a migração."
 machineTranslated: true
-sourceHash: "43f2a072e1737f93"
+sourceHash: "262f6170b4183b1a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-O Codex lê as instruções do usuário do `AGENTS.md`, carrega hooks de `hooks.json`
-ou `config.toml`, descobre agentes personalizados em `agents/` e descobre skills
-a partir da raiz compartilhada de skills do Codex. O adaptador codex do Apothem
-instala essas superfícies a partir do perfil compartilhado, deixando intactos os
-ajustes de `config.toml` que pertencem ao operador.
+O Codex lê instruções de `~/.codex/AGENTS.md`, agentes de `~/.codex/agents/` e
+skills de `~/.agents/skills/`
+([AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md),
+[subagentes](https://learn.chatgpt.com/docs/agent-configuration/subagents),
+[skills](https://learn.chatgpt.com/docs/build-skills)).
 
-## Comparação de esforço
+| O quê | À mão | Com o Apothem |
+| --- | --- | --- |
+| Instruções | `~/.codex/AGENTS.md` | Um bloco marcado nesse arquivo. Seu texto fora do bloco permanece |
+| Skills e comandos | Uma pasta para cada em `~/.agents/skills/` | Gravados em `~/.agents/skills/`, uma cópia para todos os projetos e todas as ferramentas que a leem |
+| Auxiliares | Arquivos TOML em `~/.codex/agents/` | Doze arquivos TOML nessa pasta |
+| Hooks | `hooks.json`, ou tabelas em `config.toml` | Entradas para `SessionStart`, `PreToolUse` e `Stop` em `~/.codex/hooks.json` |
 
-| Tarefa | Configuração manual | Gerenciada pelo Apothem |
-| ---- | --------------- | --------------- |
-| Escrever `AGENTS.md` | Editar à mão as instruções do usuário | Instalado a partir do modelo de bootstrap do Codex |
-| Escrever hooks | Escrever à mão `hooks.json` ou tabelas de hook TOML | Instalado em `~/.codex/hooks.json` com os auxiliares de hook do Apothem em `~/.codex/hooks/` |
-| Escrever agentes personalizados | Escrever à mão arquivos TOML em `~/.codex/agents/` | Convertidos dos agentes Markdown do Apothem |
-| Escrever comandos reutilizáveis | Construir skills à mão, um diretório por vez | Empacotados como `~/.agents/skills/*/SKILL.md` |
-| Manter as regras alinhadas com outros harnesses | Manual, por ferramenta | Automático no `apothem update` |
-| Verificar se a configuração está correta | Inspeção manual | `apothem verify --harness codex` |
+Atualizar, verificar e remover funcionam do mesmo jeito em todas as ferramentas:
+veja [À mão ou com o Apothem](/docs/comparison#by-hand-or-with-apothem), que também
+diz quando basta escrever os arquivos você mesmo.
 
-## O que o Apothem gerencia
+## O que continua sendo seu
 
-O adaptador codex instala `AGENTS.md`, `hooks.json`, os arquivos auxiliares de
-hook, os agentes personalizados convertidos e as skills geradas. Ele não
-sobrescreve `~/.codex/config.toml`; o modelo, o sandbox, a aprovação, o MCP e
-outras preferências de tempo de execução continuam pertencendo ao operador.
+- `~/.codex/config.toml`: modelo, sandbox, aprovações e servidores MCP.
+- Suas próprias entradas em `hooks.json`.
 
-## Caminho de migração
+## Faça a migração
 
-1. Execute `apothem profile init` para criar o perfil compartilhado se você
-   ainda não tiver.
-2. Mova as regras do seu `AGENTS.md` existente para o corpus compartilhado.
-3. Mantenha os ajustes de tempo de execução do `config.toml` existente no Codex,
-   a menos que você escolha gerenciá-los à mão em outro lugar.
-4. Execute `apothem install --harness codex` para instalar as superfícies
-   nativas do Codex.
-5. Execute `apothem verify --harness codex` para confirmar que os arquivos foram
-   instalados.
-6. Use `apothem update --harness codex` para cada mudança posterior.
+Coloque em `rules:`, no [seu perfil](/docs/how-to/editing-the-profile), cada regra
+que todas as ferramentas devem seguir e deixe o resto onde está. Depois:
 
-## Leia a seguir
+```bash
+apothem install --harness codex
+apothem verify --harness codex
+```
 
-- [Referência do adaptador Codex](/docs/harnesses/codex)
-- [Visão geral da comparação](/docs/comparison)
+Execute `apothem update --harness codex` depois de mudar o perfil ou de atualizar o Apothem.
+
+A [página do Codex](/docs/harnesses/codex) traz todos os arquivos, limites e problemas conhecidos.

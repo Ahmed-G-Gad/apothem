@@ -2,9 +2,9 @@
 title: "uninstall"
 description: "CLI reference for the apothem uninstall command."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Remove a harness adapter configuration.
+Remove what Apothem installed for one harness, or for all of them. Files you
+added or edited stay, with [one exception](#what-an-uninstall-removes).
 
 ## Synopsis
 
@@ -14,637 +14,230 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
                    [--format plain|json] [--json] [--no-color]
 ```
 
-Removes adapter-managed harness targets, then the directories the install
-created once they are empty (a directory holding anything of yours stays).
+- It asks before it removes anything, naming what it will clean, unless you pass `--yes`. When it cannot
+  ask (JSON output, or no terminal), it stops with
+  `uninstall.confirmation_required` (exit code `1`) until you pass `--yes`.
+- `--harness all` covers every registered harness, including those the profile's
+  `exclude_harnesses` skips during an install.
+- A harness that is not installed is not an error: the command prints
+  `NAME is not installed; nothing to remove.` and exits `0`.
 
 ## What an uninstall removes
 
-An install records the SHA-256 of every file it copies into place (skills,
-commands, rules and the like)
-in the install ledger (`~/.apothem/state/<harness>/ledger.jsonl`). An
-uninstall removes such a file only while it still has that content, then each
-folder left holding nothing, an empty folder you made inside an Apothem
-folder included. Everything else stays and gets a `Warning:` line: a file you
-added to an Apothem folder, an Apothem file you edited, a file of your own that
-has an Apothem name, and a path the install record does not list. A file you
-keep keeps its folder.
+An install records the SHA-256 of every file it writes in the install record,
+`~/.apothem/state/<harness>/ledger.jsonl`. An uninstall removes:
 
-An install recorded by an earlier release does not say which files Apothem
-wrote. For it, the uninstall compares each file with what this release writes
-at that path and removes the ones with the same bytes. Two spots hold the
-Python interpreter the install found: the statusline's command and a comment
-in the conformity gate. Such a spot compares as the same only when it holds
-`py -3`, the one launcher an earlier release wrote there, or the full path of
-an interpreter file on this machine, and nothing else. A path there that holds
-`&`, `#` or `$` (a Windows user name such as `R&D`), or that names no file
-here, never compares as the same, so that file is kept. A path to an
-interpreter you have since upgraded or removed names no file here either, so
-that file is kept too: run `apothem update`, then uninstall again. Apothem's
-hook entries in a settings or hooks file are not compared this way: they are
-recognized by the dispatcher script they run, whatever interpreter comes
-before it, and removed after the file is backed up.
+- each recorded file that still has that content, files an earlier release wrote
+  and this one no longer includes too;
+- Apothem's block or entries in a file it shares with you, such as `AGENTS.md`,
+  a settings file or a hooks file, which it backs up first;
+- the `memory/`, `contexts/` and `learning/` folders under `.apothem/`, when no
+  other install uses them (see [Data folders](#data-folders));
+- the folders the install created, and any folder inside a skill or another
+  folder Apothem copied, once they are empty.
 
-A file at a name Apothem writes that differs (written by that earlier
-release, or edited by you) stays, and the uninstall does not finish: it
-prints `✗ <harness> uninstall did not finish:` with the number of such paths
-(a folder counts once, and its files are listed under its `Warning:` line)
-and exits `2`. So does a path that release recorded and this release no
-longer writes, since there is nothing to compare it with. An install with no
-record at all (its ledger was deleted) ends the same way, because nothing
-shows which of its files Apothem wrote; every path it keeps outside a link is
-listed under one `Warning:` line, the files you added included, since nothing
-tells them apart. The shared folders in your home stay for it too. Some
-parts still go: Apothem's lines in a shared file such as a rules file or
-`hooks.json` (a file left with nothing else goes too; a file whose block lost
-its END marker stays as it is, see
-[An uninstall that did not finish](#an-uninstall-that-did-not-finish)), the
-memory, contexts and learning stores of the data folder (backed up first;
-they hold your data, not only Apothem's), and, for some harnesses, folders of
-an older layout that the harness lists as stale. After the `✗` line, a `Note:
-<harness> - no install record matched` line names the shared folders it
-left and what it still removed. For a project-scope harness it also says to
-check that `--project` names the folder you installed into before you run
-`apothem update`, since an update in another folder installs there; the
-folder is quoted as in the other printed commands, or named as it is when
-those quotes cannot carry it, in the same cases as the data stores'
-`Warning:` line below. When a warning names a file for an Apothem marker
-the uninstall left (a BEGIN marker with no END after it, two different blocks
-between Apothem's markers, or marker pairs Apothem cannot place), the `✗`
-line says to fix that file before the update, with the advice for its kind of
-marker (see
-[An uninstall that did not finish](#an-uninstall-that-did-not-finish)); for a
-project-scope harness the `Note:` line says so too. Only `CLAUDE.md` or a
-profile document that holds two different blocks is left out of that line
-(see below). The
-`Note:` line is printed under `--quiet` too, to the error stream. In
-`--format json` output the harness's `uninstall` row has
-`"outcome": "error"`, carries that note in its message and has
-`"detail": {"kept_reason": "no-record"}`.
-`apothem update` writes this release's files and records them, so running it
-and then `apothem uninstall` again finishes the job. Before you do, copy any
-listed file you edited or added: the update overwrites the paths it writes
-and replaces each Apothem folder entry it writes whole (it backs both up
-first, under `~/.apothem/backups/`, but nothing puts them back). Fix any file
-a warning names for an Apothem marker first too (see
-[An uninstall that did not finish](#an-uninstall-that-did-not-finish)). For an
-install an earlier release recorded, a file in an Apothem folder at a name
-Apothem never writes is yours: it is listed under the `Warning:` line for
-files that are changed or yours, it stays, and the uninstall still finishes.
+Everything else stays. A `Warning:` line lists each Apothem file you edited, each
+file of yours under an Apothem name or inside a folder Apothem copied, and
+anything behind a link. A file you put directly in a folder such as
+`.apothem/support/hooks/` stays without a warning, and while it is there the
+harness still reads as installed. The `plans/` folder and your profile are never
+removed. To take out a BEGIN marker whose END marker is gone, which the
+uninstall also leaves, see
+[Troubleshooting](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker).
 
-When the latest record at that location is an uninstall that finished (and
-an install after it stopped before it could record itself, say), the
-uninstall compares each path with what this release writes, apart from the
-shared folders in your home directory: those stay as they are, as when there
-is no record (see
-[Shared folders in your home directory](#shared-folders-in-your-home-directory)).
-It removes a file only when the file has exactly the same bytes, and it
-removes a folder that holds no file. Nothing there shows which interpreter
-that install found, so a file that holds an interpreter's path (the
-statusline's command, the comment in the conformity gate) never compares as
-the same and stays. While the gate stays, the harness still reads as
-installed, so check that file and remove it by hand. Everything else stays
-too (a file of yours, an Apothem file you edited, a cache another program
-wrote) and gets a `Warning:` line, and the uninstall finishes. A file left in
-a folder whose other files were removed is listed under the line for files
-that are changed or yours; any other path is listed under a line saying that
-no install record lists it, that it does not match what this release writes,
-and that you can remove it by hand if you no longer want it. A
-file with exactly the same bytes behind a link stops the uninstall, as
-Apothem's own files behind a link do for a recorded install (see below). If
-such an uninstall does not finish (a file it could not remove, say), the
-harness still reads as installed, and running the uninstall again works the
-same way, also after an install that failed and undid its own changes. After
-a rollback, or only uninstalls that did not finish, such a path stops the
-uninstall as it does when there is no record.
+The exception is the plugin copy that Claude Code loads, by default in
+`~/.claude/.apothem/plugins/`. The whole copy goes, without a warning, and so does
+anything you added or edited in it. A backup stays in `~/.apothem/backups/`.
 
-When no install is recorded at that location, as in the cases above, the
-uninstall also leaves Apothem's managed block where it is: in
-`~/.claude/CLAUDE.md` for Claude Code, and in the profile document
-`apothem/rules/00-apothem-profile.md` in the folder of a tool configured
-through one settings file, such as Open-Claw, OpenCode or Qwen Code. Nothing
-shows which install wrote that block, so the file stays as it is, and a
-`Warning:` line names it; the warning does not stop the uninstall. If you no
-longer want the block (Claude Code still reads `CLAUDE.md`), take it out by
-hand with the numbered fix the warning gives, for example "Fix A: A1. Change
-line 5: add a word inside its comment. Apothem then finds no block of its own
-in this file." (see
-[Follow a numbered fix](/docs/install/troubleshooting#follow-a-numbered-fix)).
-The warning names the block by its lines, and the fix changes its BEGIN marker
-line in place, so no line of yours reads differently; the old Apothem text
-below it, down to its END marker line, is then yours to delete by hand. A
-BEGIN marker of yours above the block, or one in a marker pair you quote, is
-not part of it: the fix changes each such line too, since it would otherwise
-read as Apothem's once the block is out. When that file holds two
-different blocks between Apothem's markers (a marker pair of yours outside
-code, say), deleting from the first BEGIN marker to the next END marker would
-take text of yours with it, so the warning gives the text for such a file
-instead (see
-[An uninstall that did not finish](#an-uninstall-that-did-not-finish)): it
-names each block by its lines, or Apothem's block and the marker lines around
-it, and says how to fix the file, keeping your own text. When it names
-Apothem's block and the marker lines around it, it then says to delete
-Apothem's block by hand if you no longer want it. When it names two or more
-whole blocks, it says instead to run `apothem update`, then
-`apothem uninstall` again: a BEGIN marker of yours above Apothem's block and an
-END marker below it, which that text does not name, would make one block once
-Apothem's block was deleted by hand, and the next update would replace the
-lines between them. The uninstall run again names those marker lines first.
-This warning does not stop the uninstall either, and the `✗` line does not
-name that file. Fix it before you run `apothem update` too: an update does not
-fix it.
+### Installs without a full record
 
-The shared working directory's memory, contexts, and learning stores are
-backed up and removed only when this is the last harness installed at that
-directory. Uninstall removes them at the location the install recorded, so it
-finds them wherever the install wrote them (see the `workspace` profile
-fields). The `plans/` directory is never removed. Here an install whose
-folder no longer exists (a deleted project) still counts as using the stores,
-unlike for the shared folders below, and the uninstall says so (see below).
+| Latest record | What the uninstall does |
+| --- | --- |
+| Made by an earlier release, which did not list its files | Removes each file whose bytes match what this release writes. A file at an Apothem name that differs stays, and the uninstall does not finish (exit code `2`). A file at a name Apothem never writes is yours and does not matter. |
+| None (the record was deleted or rolled back) | Removes only Apothem's lines in shared files, the data folders, and folders of an older layout. The rest stays, shared home folders included, and the uninstall does not finish (exit code `2`). A `Note: <harness> - no install record matched` line says what it left. |
+| A finished uninstall, after which an install stopped before it could record itself | Removes each file whose bytes match what this release writes, apart from the shared home folders, and finishes. Remove the rest by hand if you no longer want it. |
 
-Prompts for confirmation unless
-`--yes` is supplied. When no prompt is possible — `--format json` (prompt
-text would corrupt the single JSON document) or a non-interactive shell (no
-TTY) — the command refuses up front with a structured
-`uninstall.confirmation_required` error (exit 1) unless `--yes` is supplied.
-If a selected harness is not installed, the command succeeds (exit 0) and, in
-plain output, prints `NAME is not installed; nothing to remove.`, where `NAME`
-is the harness id. A file with marker lines Apothem cannot tell from your
-text counts as installed while an install record lists it, and also while the
-install ledger cannot be read: the uninstall then stops on the damaged ledger
-(exit 1) and names it, as it does for a file with a whole block, rather than
-reporting the harness as not installed.
+To finish the first two:
 
-The uninstall stops before it removes anything when a link leads a tool's
-folder in your home directory out of it, such as `~/work/tool` with `~/work`
-linked to another drive. On Windows a junction counts as a link. In an
-interactive run the command does not ask for confirmation first. A run that
-cannot ask (JSON output, or no terminal) still stops first and asks for
-`--yes`; the link error shows once you pass it. The error contains `uninstall
-refused: target path crosses a link`, names the link and the folder it
-leads to, and says what to do; the command exits 1. Make the link lead to a
-folder inside your home directory, or replace it with the folder itself, and
-run the uninstall again. A folder you spell as a path outside your home
-directory is followed.
+1. Copy any listed file that you edited or added. The update overwrites the
+   files it writes and replaces whole Apothem folders; it backs them up under
+   `~/.apothem/backups/`, but nothing puts them back.
+2. Fix any file a warning names for its
+   [Apothem marker lines](/docs/install/troubleshooting#follow-a-numbered-fix).
+3. Run `apothem update --harness <name>`, then the uninstall again. For a
+   project harness, check that `--project` names the folder you installed into,
+   because an update in another folder installs there.
 
-The shared data stores under `.apothem/` at the install root (`memory/`,
-`contexts/`, `learning/`) stay while another installed harness at the same
-root still uses them. When the harness you remove is the last one at that
-root, the command copies each store into the Apothem backup root
-(`~/.apothem/backups/`) first, then removes it with everything in it.
-Anything you keep in `plans/` is never removed.
+Two files hold the path of the Python the install found: the statusline command
+and the conformity gate. Without a full record they match only while that Python
+still exists and its path holds no `&`, `#` or `$`. After a finished uninstall
+they never match. If the gate stays, the harness still reads as installed, so
+remove that file by hand.
 
-When the only installs that keep the stores sit in folders that no longer
-exist, the command keeps the stores and prints a `Warning:` line that names
-one such install and the steps that release it. An uninstall in an empty
-recreated folder finds nothing installed, so the steps install the tool there
-again first, with the same `--profile` that install used. The stores sit
-outside that folder, so that install's profile put them where they are. An
-install without it writes stores of its own, and the uninstall after it leaves
-these with no install that uses them. Apothem does not record which profile
-an install used, so the warning prints `--profile <the profile it used>` for
-you to fill in. For a tool installed in a project, the steps are:
+With no record, Apothem's block also stays in `~/.claude/CLAUDE.md`, and in
+`apothem/rules/00-apothem-profile.md` for a tool configured through one settings
+file, such as Open-Claw, OpenCode or Qwen Code. The warning ("still holds
+Apothem's managed block") does not stop the uninstall. If you no longer want the
+block, do the
+[numbered fix](/docs/install/troubleshooting#follow-a-numbered-fix) it gives and
+delete the old text. If the file holds two blocks, fix it first, then run
+`apothem update` and the uninstall again.
+
+### Data folders
+
+The `memory/`, `contexts/` and `learning/` folders hold your data, not only
+Apothem's. They stay while another harness installed at the same root uses them.
+The last uninstall there copies each one to `~/.apothem/backups/`, then removes
+it with everything in it. It looks where the install recorded them (see the
+`workspace` profile fields).
+
+An install in a folder you have since deleted still counts as using them. The
+uninstall then keeps them and prints a `Warning:` with the steps that release
+them. Use the `--profile` that install used, which Apothem does not record:
 
 ```bash
 mkdir -p /path/to/old-project
-apothem install --harness cursor --project /path/to/old-project --profile /path/to/that-profile.yaml
-apothem uninstall --harness cursor --project /path/to/old-project --yes
+apothem install --harness grok-build --project /path/to/old-project --profile /path/to/that-profile.yaml
+apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
-The warning puts the folder in double quotes on Windows and in single quotes
-elsewhere. When those quotes cannot carry the folder, the warning gives the
-same steps in words and names the folder as it is. On Windows that happens
-when the folder holds `$`, a backquote, `%`, `!`, a straight or curly double
-quote or a control character, which a Windows shell would change inside
-double quotes; `&`, `^`, `|`, `<` or `>` in a folder with no space, which
-PowerShell and Git Bash then pass to the installer's `apothem.cmd` without
-its quotes, so the Command Prompt acts on them; or two backslashes in a row,
-as at the start of a network share (`\\server\share`), which Git Bash reads
-as one. Elsewhere it happens when the folder holds a straight or curly single
-quote (a shell can end single quotes at a curly one too), a control character,
-two backslashes in a row or a trailing backslash (fish reads two as one inside
-single quotes, and a trailing one there escapes the closing quote).
+You can also remove the folders by hand.
 
-For a tool installed in your home directory, the warning gives the same steps
-in words: the folder it installed into may have come from an environment
-variable (`XDG_CONFIG_HOME`, say) that a printed command would not repeat. The
-stores go with that uninstall when no other install still uses them. You can
-also remove the stores by hand.
+### Links
+
+Apothem removes nothing through a symbolic link or a Windows junction.
+
+- **The link leads a tool's folder out of your home directory.** The uninstall
+  removes nothing, says `uninstall refused: target path crosses a link` with the
+  link and the folder it leads to, and exits `1`. Make the link lead to a folder
+  inside your home directory, or replace it with the folder itself, then run it
+  again.
+- **Apothem's own files are behind the link.** Most tools still load them, so the
+  uninstall does not finish (exit code `2`). Replace the link with a real folder
+  that holds the same files, then run it again. For an install recorded by an
+  earlier release, any file there at an Apothem name counts, so also follow the
+  steps above. [OpenClaw](/docs/harnesses/open-claw#uninstalling) has its own
+  rule.
+- **Only your files, or Apothem files you edited, are behind it.** The link stays
+  with a warning, and the uninstall finishes.
 
 ## Shared folders in your home directory
 
-Several installs can use one folder in your home directory: the skills folder
-(`~/.agents/skills/`, or `~/.codebuddy/skills/`, `~/.kiro/skills/`, or
-`~/.trae/skills/`) and `~/.config/apothem/rules/` and
-`~/.config/apothem/templates/`. The [install](/docs/cli-reference/install#folders-in-your-home-directory)
-page lists which adapter writes which. Apothem records which installs use each folder,
-and an uninstall follows one rule: it removes a folder only when no other
-Apothem install still uses it.
+Several installs can use one skills folder (`~/.agents/skills/`,
+`~/.codebuddy/skills/`, `~/.kiro/skills/` or `~/.trae/skills/`), and
+`~/.config/apothem/rules/` and `~/.config/apothem/templates/`.
+[install](/docs/cli-reference/install#folders-in-your-home-directory) lists which
+harness writes which. An uninstall removes such a folder's Apothem content only
+when no other install uses it, and backs it up first.
 
-- Uninstalling one tool keeps the skills while another install still uses
-  them, and says so. One tool installed in two projects counts as two installs,
-  so uninstalling it from project A keeps the folders while project B still
-  uses them. The last uninstall removes them (see the second example below).
-- A folder counts as one folder however your home folder was spelled when
-  each install ran. When your home folder is a link, such as `/home` leading
-  to `/var/home` on Fedora Silverblue or a Windows user profile moved behind a
-  junction, an install made through the link and one made through the folder
-  it leads to use the same folders. Two tools installed that way are two
-  installs, and uninstalling one keeps the folders for the other. One tool
-  installed both ways is one install: uninstalling it, with your home spelled
-  either way, removes what either install wrote and the folders no other
-  install uses. If that uninstall stops before it finishes, both installs stay
-  recorded until you fix what stopped it and run the uninstall again. An
-  uninstall finds an install only with your home spelled one
-  of the ways an install of that tool used; with it spelled any other way, it
-  finds nothing to remove.
-- Only what the install's own record lists is removed. An install made before
-  the folders were managed has no such record, so uninstalling it removes
-  nothing in your home. Files you added to the folders stay, and so does a
-  folder that has an Apothem skill's name and that Apothem did not write.
-- An install whose project folder no longer exists is ignored, so a deleted
-  project does not keep the folders for good. The note names it.
+- One tool installed in two projects counts as two installs.
+- An install whose project folder no longer exists does not count. The note
+  names it.
+- An install that an earlier release made, with no record of these folders,
+  removes nothing in them.
 - If the record of an install that could use the folders cannot be read, the
-  uninstall stops with an error before it removes anything, and the install
-  stays recorded. Repair or move the unreadable record, then run the command
-  again. A damaged record of a tool that never writes these folders is ignored.
-- When the last use goes, the folders left empty are removed
-  too. Each folder is backed up under `~/.apothem/backups/` before it is
-  removed.
+  uninstall stops before it removes anything. Repair or move that record, then
+  run it again.
+- When your home folder is a link, or is reached through one, an install through
+  the link and one through the real folder use the same folders. For one tool
+  they count as one install; for two tools, as two. An uninstall finds an
+  install only when your home is spelled one of the ways that tool was installed
+  with.
 
-Each uninstall prints one `Note:` per folder, for example `Note: <harness> -
-~/.agents/skills/ was kept: still used by <harness> (/path/to/project)`, or
-`was removed: no other Apothem install uses it`. In the `--format json` envelope each
-note is a `warnings` entry with `"outcome": "advisory"`,
-`"operation": "shared_root"`, and `"role"` set to `retained` or `released`. It
-carries `path`, `holders` (the installs that keep the folder), `stale` (ignored
-installs), and `kept` and `total` (the recorded entries kept and the entries the
-install listed).
+A `Note:` for each folder says that it was kept and who uses it, for example
+`Note: <harness> - ~/.agents/skills/ was kept: still used by <harness>
+(/path/to/project)`, or that it `was removed: no other Apothem install uses it`.
+If the note names a project where you took Apothem's block out by hand,
+`uninstall` finds nothing installed there: run `install` for that harness and
+project, then `uninstall`.
 
-An uninstall also prints a `Warning:` line for each thing it left in place on
-purpose. Apothem does not remove anything through a symbolic link or a Windows
-junction, so a link in a folder it removes stays, and so does a leftover folder
-from an earlier release that is reached through a link. Paths kept for the same
-link, or for the same reason (not what Apothem wrote, not in the install
-record), print as one line with their count. Under a line for kept paths,
-each file it kept is listed, the files inside a kept folder included (a kept
-folder that holds nothing is listed itself). A file Apothem wrote that it
-could not remove is listed under the `✗` line that reports it, not as a kept
-file. With `--quiet` these lines print only
-when the uninstall does not finish, and then on standard error with the `✗`
-line, so the paths its advice is about stay in view. A line that names an
-Apothem marker left in a file prints on standard error under `--quiet` even
-when the uninstall finishes: the tool still reads any old Apothem text below
-that marker, a later install keeps both, and `verify` then fails until you
-delete them. In the `--format json`
-envelope each such line is one `warnings` entry with `"outcome": "warning"`,
-the line's `message`, `count` (how many paths it covers), `paths` (each of
-them) and, for kept paths, `files` (each file kept). These warnings do not
-stop the uninstall. Four kinds do: files of an install an earlier release
-recorded that differ from what this release writes, the files of an
-install with no record at all (see
-[What an uninstall removes](#what-an-uninstall-removes)), a file that
-holds two different blocks between Apothem's markers, and a file whose marker
-lines Apothem cannot tell from your text (see
-[An uninstall that did not finish](#an-uninstall-that-did-not-finish)).
+## An uninstall that did not finish
 
-Apothem's own files reached through a link are different: most tools still
-load them, so the uninstall is not finished. (OpenClaw no longer loads its
-rules file once the uninstall has taken Apothem's path out of its hook entry,
-so for OpenClaw the `✗` line says so only while it still does; see
-[OpenClaw](/docs/harnesses/open-claw#uninstalling).) Say `~/.claude/rules` is a
-junction to a dotfiles folder that still holds the rules Apothem wrote: the
-command prints `✗ <harness> uninstall did not finish:` with the link and the
-number of paths it left, keeps the install recorded, and exits `2`. Replace
-the link with a real folder that holds the same files, then run the command
-again. For an install whose record lists the files it wrote, a linked folder
-that holds only your own files, or Apothem files you have edited, does not
-stop the uninstall: the link stays with a warning and the uninstall finishes.
-For an install an earlier release recorded, any file behind the link at a
-name this release writes stops the uninstall, edited or not, because nothing
-tells it apart from what that release wrote. Replace the link with a real
-folder that holds the same files, then follow the steps for such an install
-above: copy any file you edited, fix any file a warning names for an Apothem
-marker, run `apothem update`, then uninstall again.
+The install stays recorded, so `status`, `verify` and `rollback` still see it. An
+install with no record has none to keep: only its files make it read as
+installed, and `rollback` has nothing to roll back. Fix what each line names,
+then run `apothem uninstall` again: it removes what is left. The command prints
+one line for each reason:
 
-When a removal step reports an error (an installed file whose path leads
-out of your home folder, say), the command prints `✗ <harness> uninstall
-did not finish: <reason>` instead of `Uninstalled`, once per reason with the
-number of paths it applies to. When a link in a folder of your home leads
-those paths out of it (`target escapes the allowed materialization root`),
-the line also names the link and the folder it leads to, and says to replace
-the link with a real folder; paths behind two links give two lines. The link
-still gets its warning that it was left in place. The install stays recorded,
-so running the command again removes what the first run left. The retention
-notes are not printed, because the folders they describe were not released.
-In JSON output the harness gets a `results` row with `"outcome": "error"` and
-`"operation": "uninstall"`, followed by one row for each failed step. When the
-reasons name one link, that row carries it in `detail.symlink` and the folder
-it leads to in `detail.leads_to`. A step's row lists the files it kept as
-`files` and the files Apothem wrote that it could not remove as `stuck`. The
-envelope's `status` is `"partial"` and the exit code `2` when the uninstall
-removed files before the step failed, or when another harness was removed;
-otherwise `status` is `"error"` and the exit code `1`. The top-level `error`
-stays `null`: the reasons are in `results`. An uninstall that stops with an
-exception (a backup that cannot be written, say) prints `✗ <harness> uninstall
-stopped after removing files:` when it had removed files, or taken Apothem's
-entries or block out of a file such as `openclaw.json`, before it stopped (or
-`failed:` when it had changed nothing), with the message, and gets a `results`
-row with its message, followed by one row for each step that failed before it.
-When a step had failed before it stopped, or it had found what leaves an
-uninstall unfinished (Apothem's own files behind a link, files of an install
-an earlier release recorded that differ from what this release writes, the
-files of an install with no record, a file that holds two different blocks
-between Apothem's markers, or a file with marker lines Apothem cannot tell from
-your text), a `✗ <harness> uninstall did not finish:` line follows for each
-reason, as above, and the same text is added to the end of the row's
-message. For an install with no record, the `Note:` line follows them, with
-its check of the `--project` folder for a project-scope harness, and the row's
-`detail` has `"kept_reason": "no-record"`, as described in
-[What an uninstall removes](#what-an-uninstall-removes). When those reasons
-and the steps that failed before it name one link, the row carries it in
-`detail.symlink` and the folder it leads to in `detail.leads_to`. It exits `2`
-with `status` `"partial"` when it had removed or changed files first, found
-Apothem's own files behind a link, kept files of an earlier release's install
-or of an install with no record, or left a file that holds two different
-blocks between Apothem's markers or marker lines Apothem cannot tell from your
-text, or when another harness was removed, otherwise `1`. An unexpected error
-(an exception, such as a backup that cannot be written) inside the first step
-of an Open-Claw, Antigravity or Kimi Code uninstall reports nothing that step
-did (see [An uninstall that did not finish](#an-uninstall-that-did-not-finish)):
-the uninstall prints `failed:` and exits `1` (`2` when another harness was
-removed), whatever the step had changed. When Open-Claw's rules-file step
-reports an error instead (a rules file it cannot rewrite, or an
-`openclaw.json` with comments), that is a failed step, as above: the uninstall
-prints `did not finish:`, records itself unfinished with that step's backups,
-and exits `2` when that step had changed a file or found Apothem's rules file
-behind a link, or when another harness was removed, otherwise `1`. `Ctrl+C`
-prints `Aborted!` and exits `1`, whatever the uninstall had removed by then. A
-refused uninstall (a link that leads the folder out of your home directory,
-say) removes nothing and exits `1`; its row names that link in
-`detail.symlink` and the folder it leads to in `detail.leads_to`, and a row
-for the refused step follows it.
+| Line | Meaning |
+| --- | --- |
+| `✗ <harness> uninstall did not finish: …` | Something stayed that has to go. The reason follows. |
+| `✗ <harness> uninstall stopped after removing files: …` | An error stopped it part-way. |
+| `✗ <harness> uninstall failed: …` | An error stopped it before it changed anything, except as below. |
 
-### An uninstall that did not finish
+| Reason | What to do |
+| --- | --- |
+| "hold two different blocks between Apothem's markers" | [A file holds two blocks between Apothem's markers](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers) |
+| "hold marker lines Apothem cannot tell from your text" | [Apothem cannot tell its block from your text](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text) |
+| "stay because no record shows whether Apothem wrote them" | [Installs without a full record](#installs-without-a-full-record) |
+| "stay because they are reached through the link", or "target escapes the folders Apothem may write to" | Replace the link it names with a real folder that holds the same files ([Links](#links)). |
+| Anything else | The step's own error, such as a file that could not be removed or a backup that could not be written. |
 
-When an uninstall does not finish, it appends an `uninstall-incomplete` record
-to the install ledger instead of an `uninstall` record. That happens when a
-step failed, when Apothem's own files stay behind a link, when a file holds
-two different blocks between Apothem's markers or marker lines Apothem cannot
-tell from your text (see below), when files of an install an earlier release
-recorded differ from what this release writes, and when the install has no
-record. The last four exit `2` with `status` `"partial"` even when nothing was
-removed, including a second run before you fix what they name. The last two
-finish only after `apothem update` (see
-[What an uninstall removes](#what-an-uninstall-removes)). An uninstall that an
-exception or `Ctrl+C` stops appends, by the step it stopped in:
+You can also leave this state by running `install`, `update` or `rollback`, or by
+removing the remaining files by hand. The harness reads as installed until none
+of these is left:
 
-- in the first step of Open-Claw, which takes Apothem's block out of each
-  workspace's rules file, or of Antigravity and Kimi Code, which removes what
-  an older layout left: nothing, even for the files that step had changed by
-  then, whose backups stay under `~/.apothem/backups/` with no record to keep
-  them from `backups prune`;
-- in the step that takes Apothem's entries out of the settings file of a tool
-  configured through one settings file, such as Open-Claw, OpenCode or Qwen
-  Code: the record only when Open-Claw's first step had taken Apothem's block
-  out of a rules file or backed one up, and nothing otherwise, also when that
-  step found Apothem's rules file behind a link;
-- in the step that removes what the install record lists, the last step of
-  every uninstall but OpenCode's: the record, also when it changed nothing;
-- in the step OpenCode's uninstall takes after it, which closes an install
-  recorded under another spelling of its folder (when `XDG_CONFIG_HOME`
-  names the folder a `~/.config` link leads to, say): nothing more, so that
-  install stays recorded. A later run does not close it yet: with Apothem's
-  files at the folder gone, OpenCode reads as not installed there, so
-  `uninstall` skips it, and `status`, `verify` and `rollback` do not see that
-  install either. To close it, install OpenCode at the folder again, then
-  uninstall it: `apothem install --harness opencode --profile PATH` with a
-  profile outside the linked folder (`apothem profile init --profile PATH`
-  makes one), then `apothem uninstall --harness opencode`.
+- a whole file the install wrote, while it is unchanged (for an install an
+  earlier release recorded, while it is there);
+- any file, yours included, in the folders Apothem installs into under
+  `.apothem`;
+- a file that still holds Apothem's block, or its marker lines to fix by hand.
 
-When nothing is appended, the ledger stays as it was. The install stays
-recorded either way. Except in that last case, `apothem status`, `verify` and
-`rollback` still see it, and the harness reads as installed while something
-the install wrote is still there as it wrote it (see below), so running
-`uninstall` again finishes the job. An install with no record has none to
-keep: only its files on disk make the harness read as installed, and
-`rollback` has nothing to roll back. An `install`, `update`, `rollback` or
-finished `uninstall` of that harness at that location replaces the state, and
-so does removing the remaining files by hand: with none of Apothem's files
-left as it wrote them and nothing left in its `.apothem` folder, the harness
-reads as not installed, whatever else is in the folder. The first command that
-checks whether the harness is installed (`status`, `verify`, `uninstall`) then
-appends an `uninstall` record that closes the install. After an uninstall that
-finished, though, no record lists the files an install wrote, so there only an
-install, an update or an uninstall that finishes replaces the state.
-`backups prune` keeps the record, and the backups it references, while the
-install it belongs to is kept. After an uninstall that finished, it keeps the
-record together with that uninstall's record, so running the uninstall again
-still works the same way.
+After that, the next `status`, `verify` or `uninstall` closes the record. Until
+then `backups prune` keeps the backups the uninstall took. One case differs: when
+an install after a finished uninstall stopped before it could record itself,
+removing files is not enough, so finish the uninstall or run `install` or
+`update`.
 
-What still counts: a whole file the install wrote, while it is unchanged (for
-an install an earlier release recorded, while it is there); anything in the
-folders Apothem installs into under `.apothem`; and a file where Apothem keeps
-a managed block beside your own text, while the block is still in it,
-whatever you have written around it. Those files are `CLAUDE.md`, the profile
-document the shared profile is projected into, the rules file in each
-OpenClaw workspace, and `AGENTS.md` and the other instruction files the
-install adds a block to.
+Some cases need more care:
 
-A managed block runs from a `<!-- BEGIN APOTHEM MANAGED BLOCK -->` marker to
-the next `<!-- END APOTHEM MANAGED BLOCK -->` marker, each on a line of its own;
-Apothem reads a marker only that way and outside code, as a Markdown viewer
-would: a fenced code block (closed by a fence of the same character, at least
-as long, with nothing after it) or code indented four columns past its list
-item (or the margin) after a blank line. So a marker you quote in a sentence
-or a code example is your text, and a BEGIN and an END marker you quote in two
-separate code blocks do not make a block. Apothem closes a code fence that a
-rule in your profile leaves open at the end of the block it writes; in a block
-an earlier release wrote, such a fence hides the END marker only when another
-marker pair follows (see below). A fence you leave open to the end of the file
-is read as text, however many there are, unless a BEGIN marker outside code
-above it has its END marker in code and another marker pair follows them.
-A byte order mark at the start of the file (as some Windows editors save it)
-does not hide a marker on the first line. Markers inside an HTML block or a
-block quote, or after a list item whose text goes on at the left margin, can
-still be read differently from a Markdown viewer.
+- **`Ctrl+C`** prints `Aborted!` and exits `1`, whatever had been removed by then.
+  Run the uninstall again.
+- **Open-Claw, Antigravity and Kimi Code.** An unexpected error or `Ctrl+C` in
+  their first step can print `failed:` although files had changed. Their backups
+  are in `~/.apothem/backups/`, but no record keeps them from `backups prune`.
+- **The record cannot be written** (a full disk, say). A `Warning:` names the
+  record and the backups: copy any backup you need. If the next run says the
+  harness is not installed, remove the files the first run listed by hand.
+- **OpenCode, when `XDG_CONFIG_HOME` names the folder a `~/.config` link leads
+  to.** An interrupted uninstall can leave an install that `status`, `verify` and
+  `uninstall` no longer see. Run `apothem install --harness opencode --profile
+  PATH` with a profile outside the linked folder (`apothem profile init --profile
+  PATH` makes one), then uninstall it.
 
-If Apothem's block sits inside a code block of yours (a fence left open above
-it and closed by one below, or by a closing line inside the block), or a code
-block between a BEGIN marker and its END
-hides that END with another marker pair after it, Apothem cannot tell its
-block from an example of yours. The uninstall leaves such a file as it is,
-removes the rest of the install, and does not finish: it prints
-`✗ <harness> uninstall did not finish:` followed by "1 file(s) hold marker
-lines Apothem cannot tell from your text, so Apothem left them as they are;
-fix the marker lines each warning names, keeping your own text, then run
-apothem uninstall again", and exits `2`, a second run included. The install
-record stays, so a later install still leaves the file as it is, and the next
-uninstall names it again. Its warning names each marker pair in the file by
-its lines, and each BEGIN marker outside code that starts no marker pair. With
-no install record, only a BEGIN marker whose END marker is hidden that way
-gets the warning: a pair inside a code block of yours is then your text, and
-the uninstall stays unfinished for that marker and for the paths no record
-shows. The warning then gives numbered fixes and ends with "Then run the
-uninstall again.", for example "Fix A: A1. Change line 6: add a word inside
-its comment. Apothem then finds no block of its own in this file." The old
-Apothem text below a line you change, down to its END marker line, is then
-yours to delete by hand. With several fixes, pick the one whose case is true
-and do each of its steps in the order given: a marker pair left in that file keeps the uninstall
-unfinished, one of yours included, so each fix changes the BEGIN marker line
-of every pair it does not call Apothem's block, and each BEGIN marker that
-starts no pair (see
-[Apothem cannot tell its block from your text](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)).
-Once the file holds no such pair, running the uninstall again finishes it.
+## A project folder with more than one path
 
-If the END marker is
-gone, nothing shows where Apothem's text stops and yours starts, so the
-uninstall leaves the file as it is, names it in a warning and finishes
-(unless something else leaves it unfinished, such as an install with no
-record); so does a retry after an uninstall that did not finish. If a BEGIN
-marker is left with no END after it once Apothem's block is out (a line of
-yours, or what is left of an older block that lost its END marker), the
-uninstall names that file and the marker's line too, with a numbered step
-that changes that line (a word added inside its comment), so it no longer
-reads as a marker: an install keeps it as it is, and the tool still reads
-the text below it. Any old Apothem text below it is then yours to delete by
-hand. An `install` or `update` keeps the text after such a marker as it
-is, writes Apothem's block apart from it and names the file, and `verify`
-fails until the marker is changed (see
-[A file has an Apothem BEGIN marker with no END marker](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)).
+`--project` expands `~` and follows links, so an install made through a link is
+still found after the link is gone. These are not found, or not the one you
+expect:
 
-A file that holds two different blocks between the markers (a marker pair you
-quote outside a code block, an old block whose END marker you put back, or a
-block you pasted in a second time) is left as it is and named, and the
-uninstall does not finish: it prints `✗ <harness> uninstall did not finish:`
-followed by "1 file(s) hold two different blocks between Apothem's markers, so
-Apothem left them as they are; fix each as its warning says, keeping your own
-text (follow one of its numbered fixes, which change marker lines in place),
-then run apothem uninstall again", and exits `2`, a second run included. Its
-warning names each block by its lines, as install and update do, and gives one
-numbered fix for each block, for the case that it is Apothem's block: the fix
-changes the BEGIN marker line of each other block and keeps their text (in a
-file that starts with Apothem's frontmatter, Apothem's block is the one right
-below it). Do not delete Apothem's block to keep a pair
-of yours: the next uninstall would then take out the one block left, your own.
-An
-`apothem update` does not fix such a file: it leaves a file with two whole
-blocks as it is, with the same warning, and `verify` fails until you fix it
-(see
-[A file holds two blocks between Apothem's markers](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)).
-
-A BEGIN marker above Apothem's block and an END marker below it make a second
-block that shows only once Apothem's block is out. The uninstall's warning then
-names Apothem's block and those two marker lines, for example "once the block
-from line 5 to line 36 is out, the BEGIN marker at line 2 and the END marker at
-line 39 make another", and says not to delete Apothem's block: the next run
-would then read lines 2 to 39 as Apothem's block. Its one fix changes that
-BEGIN marker line instead, keeping your own text, and the END marker below
-then pairs with nothing; if that BEGIN marker is what is left of an older
-Apothem block, the old Apothem text below it is then yours to delete by hand.
-Do not put both lines in one code block: it would hold Apothem's block too.
-An `apothem update` does not fix such a file
-either, and `verify` fails until you fix it. The line numbers count a CR on
-its own as the end of a line, as CRLF and LF are (see
-[A file has an Apothem BEGIN marker with no END marker](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)).
-
-When the uninstall's next step is to run `apothem update` and a warning names
-a file for an Apothem marker (in the `--format json` envelope, its `detail`
-has `marker_left`), the `✗` line, and the warning of each path it keeps for
-an earlier release or for a missing record, tell you to fix that file first,
-with the advice for its kind of marker.
-
-If the ledger cannot take the `uninstall-incomplete` record (a full disk,
-say), the ledger stays as it was, and a `Warning:` line names the ledger and
-the folders of the backups the uninstall took: no record keeps those backups
-from `backups prune`, so copy any you need. With no record of that unfinished
-pass, running the command again may find the harness not installed and
-remove nothing; then remove the files the `✗` and `Warning:` lines listed by
-hand. While the harness still reads as installed, running the command again
-works as before: against the install record, or, after an uninstall that
-finished with no install recorded since, the same way as that pass (see
-[What an uninstall removes](#what-an-uninstall-removes)). When the
-`uninstall` record of a finished uninstall cannot be saved to
-disk, the uninstall removes it from the ledger again and ends as unfinished.
-It finishes, with the same kind of warning, when the ledger still ends in a
-finished uninstall: the record stayed in the ledger all the same, or the
-uninstall followed one that finished. An interrupt (`Ctrl+C`) after the
-record is saved leaves the uninstall finished.
-
-If a folder stays because of an install you cannot find, the note names it.
-When the project folder was deleted, the install is ignored and the folder goes
-with the next uninstall. When the project exists but you removed the Apothem
-block from its rules file by hand, `uninstall` reports the harness as not
-installed and does not release its claim; run `install` for that harness and
-project, then `uninstall`, to release it. `apothem verify` shows whether a
-folder is still complete.
-
-`--project` is read with its links followed and `~` expanded. An install made
-from Python code with the project folder spelled another way, through a link
-say, is still found under the spelling its record keeps. An `install` or
-`update` records the folder resolved. Once the install passes its checks, it
-moves an install recorded under another spelling to the resolved one, so the
-install is still found after the link is removed; an install that is refused
-changes no record. `uninstall` moves such an install the same way before it
-removes anything, so an uninstall that does not finish is recorded under the
-resolved folder, where running `uninstall` again still finds it once the link
-is removed. A folder that a record names another way on disk (a
-`\\localhost\C$` path to a folder recorded as `C:\...`) keeps the spelling
-the record has, and an install or uninstall in a folder that has an install of
-its own still in place leaves a record under another spelling as it is. A
-spelling whose install is still in place comes before one whose install was
-removed; of two in place, the one with more of its files in the folder, then
-the newer. An install none of whose files is in the folder is not taken for
-it, unless its uninstall did not finish: running `uninstall` again then
-finishes it. Folder names are compared exactly: in a case-sensitive folder
-(one WSL made, say) `Proj` and `proj` are two folders and are never taken for
-each other, and uninstalling one keeps the shared folders the other uses. In
-an ordinary Windows folder they are one folder while it exists; once it is
-gone, only the spelling the record has finds it. A cloned volume attached
-beside its original is not taken for it when Windows can name both volumes.
-A record on another network share (a `\\server\share` path or a drive
-letter mapped to one) is compared by its text only, so a share that cannot
-be reached does not stall the record lookup. The notes about shared folders
-still check each recorded folder, so they can still wait on such a share.
-
-Three cases are not found as you might expect. An install that an earlier
-release recorded twice, once from the command line and once from Python
-through a link, keeps the second record after `uninstall`, and the shared
-folders stay for it. Remove that one from Python with the folder spelled as
-it was installed. An install recorded under a `\\localhost\C$` spelling of a
-folder on this computer is not found from its `C:\` spelling, since a record
-on a share is not looked up from elsewhere. And when two installs were made
-through two links to two different folders, and one link was later pointed
-at the other folder, the uninstall takes the install with more of its files
-in that folder. If both wrote the same file names (two installs of the same
-release), or an earlier release recorded them (it did not list its files),
-it takes the newer one, whose files may be in the folder the link used to
-lead to.
-
-A `--harness all` removal is deliberately exhaustive: it covers every
-registered harness, including any the profile's `exclude_harnesses` skips
-during install — cleanup reaches state a previously broader install may have
-left behind. Harnesses that were never installed get the same notice.
-
-The continuous-form alias `apothem uninstalling` (also accepted as
-`apothem Uninstalling`) resolves to the same handler.
+- An install recorded under `\\localhost\C$\...` is not found from `C:\...`.
+- An install that an earlier release recorded twice, once from the command line
+  and once from Python through a link, keeps the second record, and the shared
+  home folders stay for it. Remove it from Python, with the folder spelled as it
+  was installed.
+- When a link was re-pointed at another project, the uninstall takes the install
+  with more of its files in that folder, or the newer one when both have the
+  same.
+- In a case-sensitive folder, `Proj` and `proj` are two projects. In an ordinary
+  Windows folder they are one, but once the folder is deleted only the recorded
+  spelling finds the install.
 
 ## Options
 
 | Option | Description |
 |---|---|
-| `--harness NAME` | Harness adapter to remove, or `all` for the registry-wide set (required). |
-| `--yes` | Skip confirmation prompt. |
-| `--project PATH` | Project root for project-scope harnesses. |
-| `--quiet`, `-q` | Suppress informational output; only errors are emitted. An uninstall that does not finish still prints its `Warning:` lines, which list what it kept, on standard error, and any uninstall prints there a `Warning:` line that names an Apothem marker left in a file. |
-| `--verbose`, `-v` | Accepted for consistency with other commands; this command prints no extra output. |
+| `--harness NAME` | Harness to remove, or `all` (required). |
+| `--yes` | Skip the confirmation prompt. |
+| `--project PATH` | Project folder. Required when a project harness is selected, so with `all` too. |
+| `--quiet`, `-q` | Print only errors, plus the warnings you must act on: what an unfinished uninstall kept, and any Apothem marker left in a file. Both go to standard error. |
+| `--verbose`, `-v` | Accepted for consistency; prints nothing extra. |
 | `--format plain\|json` | Output format (default: `plain`). |
 | `--json` | Shorthand for `--format json`. |
 | `--no-color` | Disable ANSI color codes in output. |
 | `-h`, `--help` | Show help and exit. |
 
 ## JSON output
-
-When the adapter is installed and successfully removed:
 
 ```json
 {
@@ -671,45 +264,52 @@ When the adapter is installed and successfully removed:
 }
 ```
 
-When the adapter was not installed, the command exits `0`. In JSON output the
-envelope has `"status": "success"` and `"action": "uninstalled"`, and the results
-row has `"outcome": "skipped"` with the message `"not installed; no files
-removed"`. The `status` field is never `"not_installed"`.
-
-A result refused at a link names the link in `detail.symlink` and the folder
-it leads to in `detail.leads_to`, as in
-[`apothem install`](/docs/cli-reference/install#json-output).
+- `status` is `"success"`, `"partial"` (exit code `2`) or `"error"` (exit code
+  `1`). When an uninstall fails, the top-level `error` stays `null` and the
+  reasons are in `results`.
+- A harness that was not installed has `"outcome": "skipped"` and the message
+  `"not installed; no files removed"`, with `status` `"success"`.
+- A harness that did not finish has a row with `"outcome": "error"`, then one row
+  for each failed step. A step's row lists the files it kept as `files` and the
+  Apothem files it could not remove as `stuck`. A link is named in
+  `detail.symlink` and the folder it leads to in `detail.leads_to`. An install
+  with no record has `"detail": {"kept_reason": "no-record"}`.
+- Each group of kept paths is a `warnings` entry with `"outcome": "warning"`,
+  `message`, `count`, `paths` and, for kept files, `files`. A warning about an
+  Apothem marker line has `marker_left` in its `detail`.
+- Each shared home folder is a `warnings` entry with `"outcome": "advisory"`,
+  `"operation": "shared_root"` and `"role"` `retained` or `released`. It carries
+  `path`, `holders` (installs that keep it), `stale` (installs that do not
+  count), and `kept` and `total` (recorded entries).
 
 ## Examples
 
 ```bash
 apothem uninstall --harness claude-code
-apothem uninstall --harness claude-code --yes
-apothem uninstall --harness cursor --project . --yes
+apothem uninstall --harness grok-build --project . --yes
 apothem uninstall --harness all --project . --yes
-apothem uninstalling --harness cursor --project . --yes   # continuous-form alias
 ```
 
 A shared skills folder stays until the last install that uses it goes:
 
 ```bash
 apothem install --harness codex
-apothem install --harness cursor --project A
-apothem uninstall --harness codex --yes                  # keeps ~/.agents/skills/, the cursor install uses it
-apothem uninstall --harness cursor --project A --yes     # removes it: no install uses it now
+apothem install --harness grok-build --project A
+apothem uninstall --harness codex --yes                    # keeps ~/.agents/skills/, the grok-build install uses it
+apothem uninstall --harness grok-build --project A --yes   # removes it: no install uses it now
 ```
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| 0 | Adapter uninstalled, or was not installed |
-| 1 | Harness not found, confirmation declined or unavailable (non-interactive or JSON mode without `--yes`), nothing was removed because each installed harness failed before removing or changing anything, named no link that keeps Apothem's own files in place, kept no files of an earlier release's install or of an install with no record and left no file that holds two different blocks between Apothem's markers or marker lines Apothem cannot tell from your text (an unexpected error, an exception, inside the first step of an Open-Claw, Antigravity or Kimi Code uninstall counts as such a failure, whatever that step had changed), or the command was interrupted (`Ctrl+C`, which prints `Aborted!`), whatever it had removed by then |
-| 2 | Partial removal — an uninstall failed or stopped after removing files or taking Apothem's entries out of one (except an unexpected error inside such a first step, see `1`), at least one harness was removed and another failed, an uninstall left Apothem's own files in place because a link leads to them, a file holds two different blocks between Apothem's markers or marker lines Apothem cannot tell from your text, files of an install an earlier release recorded differ from what this release writes, or an install has no record to show which files Apothem wrote |
+| 0 | Uninstalled, or was not installed. |
+| 1 | Nothing was removed: the harness is unknown, the confirmation was declined or could not be asked, a link leads out of your home directory, or every uninstall failed before it changed anything. Also `Ctrl+C`, and an unexpected error in the first step of Open-Claw, Antigravity or Kimi Code, whatever had been removed by then. |
+| 2 | Partly done: an uninstall stopped after it had removed or changed files, one harness was removed and another failed, or something stayed that has to go (see [An uninstall that did not finish](#an-uninstall-that-did-not-finish)). A second run ends the same way until you fix it. |
 | 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 
 ## See also
 
-- `apothem uninstalling` — continuous-form alias for this command (documented here; the CLI accepts both forms)
-- [apothem install](/docs/cli-reference/install) — install a harness configuration
-- [apothem verify](/docs/cli-reference/verify) — confirm installation status
+- `apothem uninstalling` and `apothem Uninstalling`: aliases of this command
+- [apothem install](/docs/cli-reference/install): install a harness configuration
+- [apothem verify](/docs/cli-reference/verify): check an install

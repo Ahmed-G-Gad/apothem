@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """When an install whose folder is gone still vouches for a shared skill folder.
 
 An install record vouches for the skill folders it lists in the user home while
@@ -88,14 +86,14 @@ def _conflicts(run) -> list[Path]:  # the run type is internal
 def test_an_emptied_project_counts_as_gone(tmp_path: Path) -> None:
     """A project folder with none of its recorded files left vouches for nothing."""
     emptied = _project(tmp_path, "emptied")
-    _install("cursor", emptied)
+    _install("grok-build", emptied)
     _empty(emptied)
     before = _own_skill(_skills() / "alpha")
     project = _project(tmp_path, "b")
-    run = _install("cursor", project)
+    run = _install("grok-build", project)
     assert _conflicts(run) == [_skills() / "alpha"]
     assert _tree(_skills() / "alpha") == before
-    assert _adapter("cursor").verify(project=project) is False
+    assert _adapter("grok-build").verify(project=project) is False
 
 
 def test_an_emptied_project_still_vouches_for_a_folder_as_it_wrote_it(
@@ -103,10 +101,10 @@ def test_an_emptied_project_still_vouches_for_a_folder_as_it_wrote_it(
 ) -> None:
     """Gone or emptied, the record still proves an unchanged folder."""
     emptied = _project(tmp_path, "emptied")
-    _install("cursor", emptied)
+    _install("grok-build", emptied)
     _empty(emptied)
     _new_release()
-    run = _install("cursor", _project(tmp_path, "b"))
+    run = _install("grok-build", _project(tmp_path, "b"))
     assert _conflicts(run) == []
     assert "New body." in (_skills() / "alpha" / "SKILL.md").read_text("utf-8")
 
@@ -114,11 +112,11 @@ def test_an_emptied_project_still_vouches_for_a_folder_as_it_wrote_it(
 def test_a_project_with_one_recorded_file_left_still_vouches(tmp_path: Path) -> None:
     """One recorded file in place is enough: the install is still there."""
     kept = _project(tmp_path, "kept")
-    _install("cursor", kept)
+    _install("grok-build", kept)
     shutil.rmtree(kept / ".apothem")  # data stores are not recorded targets
     assert (kept / ".cursor" / "rules" / "apothem-rules.mdc").is_file()
     _own_skill(_skills() / "alpha")
-    run = _install("cursor", _project(tmp_path, "b"))
+    run = _install("grok-build", _project(tmp_path, "b"))
     assert _conflicts(run) == []
     replaced = next(r for r in run.results if Path(r.path) == _skills() / "alpha")
     assert replaced.outcome == "updated"
@@ -130,13 +128,13 @@ def test_a_recorded_file_reached_through_a_link_does_not_count(
 ) -> None:
     """A link inside the project is not the file Apothem wrote there."""
     linked = _project(tmp_path, "linked")
-    _install("cursor", linked)
-    elsewhere = tmp_path / "elsewhere-cursor"
+    _install("grok-build", linked)
+    elsewhere = tmp_path / "elsewhere-grok-build"
     shutil.move(str(linked / ".cursor"), str(elsewhere))
     _dir_link(linked / ".cursor", elsewhere)
     assert (linked / ".cursor" / "rules" / "apothem-rules.mdc").is_file()
     before = _own_skill(_skills() / "alpha")
-    run = _install("cursor", _project(tmp_path, "b"))
+    run = _install("grok-build", _project(tmp_path, "b"))
     assert _conflicts(run) == [_skills() / "alpha"]
     assert _tree(_skills() / "alpha") == before
 
@@ -144,12 +142,12 @@ def test_a_recorded_file_reached_through_a_link_does_not_count(
 def test_a_project_kept_behind_a_link_still_vouches(tmp_path: Path) -> None:
     """The install folder itself may be a link; the files behind it count."""
     linked = _project(tmp_path, "linked")
-    _install("cursor", linked)
+    _install("grok-build", linked)
     real = tmp_path / "linked-real"
     shutil.move(str(linked), str(real))
     _dir_link(linked, real)
     _own_skill(_skills() / "alpha")
-    run = _install("cursor", _project(tmp_path, "b"))
+    run = _install("grok-build", _project(tmp_path, "b"))
     assert _conflicts(run) == []
     replaced = next(r for r in run.results if Path(r.path) == _skills() / "alpha")
     assert replaced.outcome == "updated"
@@ -168,7 +166,7 @@ def test_holds_apothem_files_reads_only_the_record_s_own_targets(
 
     def record(*paths: Path) -> LedgerRecord:
         return LedgerRecord.create(
-            harness="cursor",
+            harness="grok_build",
             root=root,
             kind="install",
             targets=tuple(
@@ -200,7 +198,7 @@ def test_an_operator_file_counts_only_while_it_shows_apothem_s_part(
     def record(ownership: str, digest: str | None) -> LedgerRecord:
         target = LedgerTarget(str(hooks), "native_hooks", ownership, digest=digest)
         return LedgerRecord.create(
-            harness="cursor", root=root, kind="install", targets=(target,)
+            harness="grok_build", root=root, kind="install", targets=(target,)
         )
 
     assert skillguard.holds_apothem_files(root, record("operator-owned", digest))
@@ -229,7 +227,7 @@ def test_a_project_that_keeps_only_its_own_instructions_file_counts_as_gone(
     instructions.write_text("# Team rules\n", "utf-8")  # what the clone brings
     assert not skillguard.holds_apothem_files(cloned, record)
     before = _own_skill(_skills() / "alpha")
-    run = _install("cursor", _project(tmp_path, "b"))
+    run = _install("grok-build", _project(tmp_path, "b"))
     assert _conflicts(run) == [_skills() / "alpha"]
     assert _tree(_skills() / "alpha") == before
 
@@ -239,11 +237,11 @@ def test_a_root_whose_files_cannot_be_read_is_not_live(
 ) -> None:
     """Python 3.10 and 3.11 raise ``PermissionError`` there; it proves nothing."""
     locked = _project(tmp_path, "locked")
-    _install("cursor", locked)
+    _install("grok-build", locked)
     alpha = _skills() / "alpha"
     (alpha / "SKILL.md").write_text("edited\n", "utf-8")
     below = str(locked / ".cursor")
-    record = install_ledger.current_install_record("cursor", root=locked)
+    record = install_ledger.current_install_record("grok_build", root=locked)
     assert record is not None
     real_exists, real_is_symlink = Path.exists, Path.is_symlink
 
@@ -308,13 +306,13 @@ def test_a_missing_root_on_a_reachable_drive_is_gone(tmp_path: Path) -> None:
 
 
 def _offline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Install cursor in a project, then make its drive stop answering.
+    """Install grok-build in a project, then make its drive stop answering.
 
     The project stays on disk, so only the ``"unknown"`` answer keeps that
     install from vouching as a live one.
     """
     offline = _project(tmp_path, "offline")
-    _install("cursor", offline)
+    _install("grok-build", offline)
     real = skillguard.root_state
     monkeypatch.setattr(
         skillguard,
@@ -330,7 +328,7 @@ def test_an_unreachable_root_does_not_vouch_for_an_edited_folder(
     _offline(tmp_path, monkeypatch)
     edited = _skills() / "alpha" / "SKILL.md"
     edited.write_text("edited\n", "utf-8")
-    run = _install("cursor", _project(tmp_path, "b"))
+    run = _install("grok-build", _project(tmp_path, "b"))
     assert _conflicts(run) == [_skills() / "alpha"]
     assert edited.read_text("utf-8") == "edited\n"
 
@@ -341,7 +339,7 @@ def test_an_unreachable_root_still_vouches_for_a_folder_as_it_wrote_it(
     """Its record still proves an unchanged folder, so an update refreshes it."""
     _offline(tmp_path, monkeypatch)
     _new_release()
-    run = _install("cursor", _project(tmp_path, "b"))
+    run = _install("grok-build", _project(tmp_path, "b"))
     assert _conflicts(run) == []
     assert "New body." in (_skills() / "alpha" / "SKILL.md").read_text("utf-8")
 
@@ -354,13 +352,13 @@ def test_a_file_added_to_the_folder_makes_it_unproven(
 ) -> None:
     """A replace would move the operator's file into the backup, so it is skipped."""
     gone = _project(tmp_path, "gone")
-    _install("cursor", gone)
+    _install("grok-build", gone)
     shutil.rmtree(gone)
     note = _skills() / "alpha" / "my-notes.md"
     note.write_text("mine\n", "utf-8")
     before = _tree(_skills() / "alpha")
     _new_release()
-    run = _install("cursor", _project(tmp_path, "b"))
+    run = _install("grok-build", _project(tmp_path, "b"))
     assert _conflicts(run) == [_skills() / "alpha"]
     assert _tree(_skills() / "alpha") == before
 
@@ -370,7 +368,7 @@ def test_a_linked_skill_folder_with_the_recorded_files_is_unproven(
 ) -> None:
     """A gone install never vouches for a skill folder that is a link."""
     gone = _project(tmp_path, "gone")
-    _install("cursor", gone)
+    _install("grok-build", gone)
     shutil.rmtree(gone)
     folder = _skills() / "alpha"
     elsewhere = user_home() / "kept-alpha"
@@ -378,7 +376,7 @@ def test_a_linked_skill_folder_with_the_recorded_files_is_unproven(
     _dir_link(folder, elsewhere)
     before = _tree(elsewhere)
     _new_release()
-    run = _install("cursor", _project(tmp_path, "b"))
+    run = _install("grok-build", _project(tmp_path, "b"))
     assert _conflicts(run) == [folder]
     assert _tree(elsewhere) == before
 
@@ -388,12 +386,12 @@ def test_a_link_inside_the_skill_folder_makes_it_unproven(
 ) -> None:
     """A link the install never wrote is not part of what it recorded."""
     gone = _project(tmp_path, "gone")
-    _install("cursor", gone)
+    _install("grok-build", gone)
     shutil.rmtree(gone)
     folder = _skills() / "alpha"
     _dir_link(folder / "linked", tmp_path / "outside")
     _new_release()
-    run = _install("cursor", _project(tmp_path, "b"))
+    run = _install("grok-build", _project(tmp_path, "b"))
     assert _conflicts(run) == [folder]
     assert (folder / "linked").exists()
     assert "Body of alpha." in (folder / "SKILL.md").read_text("utf-8")
@@ -407,14 +405,14 @@ def test_a_project_at_the_home_folder_does_not_stay_live_through_shared_folders(
 ) -> None:
     """The shared skills and support folders under the home are not its files."""
     home = user_home()
-    _install("cursor", home)
-    record = install_ledger.current_install_record("cursor", root=home)
+    _install("grok-build", home)
+    record = install_ledger.current_install_record("grok_build", root=home)
     assert record is not None
     assert skillguard.holds_apothem_files(home, record)
     shutil.rmtree(home / ".cursor")  # the project's own files are gone
     assert not skillguard.holds_apothem_files(home, record)
     before = _own_skill(_skills() / "alpha")
-    run = _install("cursor", _project(tmp_path, "b"))
+    run = _install("grok-build", _project(tmp_path, "b"))
     assert _conflicts(run) == [_skills() / "alpha"]
     assert _tree(_skills() / "alpha") == before
 
@@ -424,13 +422,13 @@ def test_an_install_again_in_the_same_emptied_project_keeps_it_unproven(
 ) -> None:
     """The new record does not list a skipped folder; the verdict stays unproven."""
     project = _project(tmp_path, "p1")
-    _install("cursor", project)
+    _install("grok-build", project)
     _empty(project)
     before = _own_skill(_skills() / "alpha")
     guard = skillguard.SkillGuard.load()
     assert guard.verdict(_skills() / "alpha") == skillguard.UNPROVEN
     for _ in range(2):  # the install, then an update in the same folder
-        run = _install("cursor", project)
+        run = _install("grok-build", project)
         assert _conflicts(run) == [_skills() / "alpha"]
         [conflict] = [r for r in run.results if r.operation == "skill_conflict"]
         assert "which Apothem cannot prove it wrote" in conflict.message
@@ -462,18 +460,18 @@ def test_an_earlier_record_that_proves_the_folder_lets_it_be_updated(
 ) -> None:
     """A skipped folder put back as an earlier install wrote it is Apothem's again."""
     project = _project(tmp_path, "p1")
-    _install("cursor", project)
+    _install("grok-build", project)
     folder = _skills() / "alpha"
     written = {p.name: p.read_bytes() for p in folder.iterdir()}
     _empty(project)
     (folder / "SKILL.md").write_text("edited\n", "utf-8")
-    run = _install("cursor", project)  # skipped: the new record does not list it
+    run = _install("grok-build", project)  # skipped: the new record does not list it
     assert _conflicts(run) == [folder]
     for name, data in written.items():
         (folder / name).write_bytes(data)
     assert skillguard.SkillGuard.load().verdict(folder) is None
     _new_release()
-    run = _install("cursor", project)
+    run = _install("grok-build", project)
     assert _conflicts(run) == []
     assert "New body." in (folder / "SKILL.md").read_text("utf-8")
 
@@ -502,6 +500,6 @@ def test_a_target_that_cannot_be_read_does_not_hide_the_next_one(
     monkeypatch.setattr(Path, "read_text", read_text)
     for order in (targets, targets[::-1]):
         record = LedgerRecord.create(
-            harness="cursor", root=root, kind="install", targets=order
+            harness="grok_build", root=root, kind="install", targets=order
         )
         assert skillguard.holds_apothem_files(root, record)

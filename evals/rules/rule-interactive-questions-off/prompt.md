@@ -10,6 +10,4 @@ timeout_seconds: 300
 allowed_tools: [Read, Glob, Grep, AskUserQuestion]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Set up the database for this service.

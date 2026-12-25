@@ -1,239 +1,188 @@
 ---
 title: "Actualización"
-description: "Actualiza Apothem y los adaptadores de entorno."
+description: "Actualiza Apothem y los adaptadores de los harnesses."
 machineTranslated: true
-sourceHash: "f60d7d26797b0dae"
+sourceHash: "f67ac2f9ee808ea7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-<Callout title="¿Actualizas desde una versión anterior? Guarda primero tus copias de seguridad">
-  En versiones anteriores (el registro de cambios las nombra), cada instalación
-  y actualización eliminaba algunas carpetas que contienen tus propios archivos,
-  como los slash commands y los scripts de hook de Claude Code, después de
-  copiarlos en `~/.apothem/backups/`. La mayoría de esas versiones conservan
-  solo los 10 conjuntos de copias de seguridad más recientes por entorno, así
-  que cada nueva ejecución de una de ellas puede borrar el conjunto más
-  antiguo, que puede contener tu única copia. Antes de volver a ejecutar
-  Apothem, copia `~/.apothem/backups/` en otro lugar. El
+<Callout title="¿Actualizas desde una versión publicada anterior? Guarda primero tus copias de seguridad">
+  Copia `~/.apothem/backups/` a otro lugar antes de volver a ejecutar Apothem. En algunas
+  versiones publicadas anteriores, cada instalación y actualización movía a esa carpeta otras carpetas que contienen tus propios
+  archivos, como los comandos de barra y los scripts de hooks de Claude Code. La mayoría de
+  esas versiones conserva solo los 10 conjuntos de copias de seguridad más recientes por harness, así que otra ejecución
+  puede borrar tu única copia. El
   [registro de cambios](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-  enumera cada carpeta afectada y cómo recuperar tus archivos.
+  indica las versiones y carpetas, y explica cómo recuperar tus archivos.
 </Callout>
+
+Primero actualiza Apothem de la misma forma en que lo instalaste. Después renueva los archivos que escribió
+para cada herramienta con [`apothem update`](#renueva-los-archivos-de-cada-herramienta).
 
 ## Actualiza el plugin de Claude Code
 
-Refresca la entrada del marketplace y luego actualiza el plugin desde el menú `/plugin`
-dentro de Claude Code:
+Renueva el listado del marketplace dentro de Claude Code:
 
 ```text title="Inside Claude Code"
 /plugin marketplace update apothem
 ```
 
-Abre `/plugin`, selecciona **apothem** y elige la acción de actualización cuando aparezca
-listada una versión más reciente del plugin.
+Luego abre `/plugin`, selecciona **apothem** y elige la acción de actualización cuando
+aparezca una versión más nueva.
+
+Si además ejecutaste `apothem install` para Claude Code, conserva solo uno de los dos: un
+hook puede ejecutarse dos veces mientras ambos estén activos. `apothem install` trae las mismas skills
+y ayudantes y además escribe las reglas, los permisos y el bloque de `CLAUDE.md`, así que desactiva
+la copia del marketplace:
+
+```bash
+claude plugin disable apothem@apothem
+```
+
+Para conservar la copia del marketplace en su lugar:
+
+```bash
+apothem uninstall --harness claude-code
+```
 
 ## Actualiza la extensión de VS Code
 
-La extensión ejecuta la versión del motor con la que se distribuyó. Su
-ejecutor predeterminado es `npx @ahmed-g-gad/apothem@<extension version>`, así
-que solo obtienes un motor nuevo cuando se actualiza la propia extensión.
+De forma predeterminada, cada versión de la extensión ejecuta la versión de Apothem del mismo número, así que
+actualizar la extensión actualiza Apothem. VS Code
+[actualiza las extensiones por su cuenta](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_extension-auto-update),
+de forma predeterminada 12 horas después de que se publica una actualización. Para actualizar de inmediato, o con
+la actualización automática desactivada, selecciona **Update** en la extensión en la vista Extensions.
 
-VS Code busca actualizaciones de extensiones y las instala por su cuenta, como
-describe su documentación sobre la
-[actualización automática de extensiones](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_extension-auto-update).
-De forma predeterminada, espera 12 horas después de que se publique una
-actualización. Para instalarla en el acto, selecciona el botón **Update** de la
-extensión en la vista Extensions. Si desactivaste la actualización automática,
-ejecuta el comando **Show Extension Updates** y selecciona **Update**, o
-ejecuta **Update All Extensions**.
+VS Code desactiva la actualización automática de una extensión instalada desde un archivo `.vsix`. Si
+instalaste `apothem.vsix`, instala de la misma forma el que se adjunta a la
+[versión publicada en GitHub](https://github.com/ahmed-g-gad/apothem/releases) más nueva.
 
-VS Code desactiva la actualización automática para una extensión instalada
-desde un archivo `.vsix`. Si instalaste `apothem.vsix`, instala de la misma
-forma el `apothem.vsix` adjunto a la
-[GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) más reciente.
+## Actualiza una extensión de otra herramienta
 
-## npx siempre ejecuta la versión actual
+Una extensión o plugin de los
+[métodos 5 a 7](/docs/install#tool-extensions) ejecuta la versión de Apothem con la que
+venía, así que actualízalo desde su propia herramienta.
 
-`npx @ahmed-g-gad/apothem` resuelve el paquete publicado actual en cada
-ejecución, así que no hay nada que actualizar. Cuando una caché obsoleta de npx sirve una copia
-más antigua, fija explícitamente la dist-tag:
+## Actualiza una configuración con npx
+
+No hay nada que actualizar: `npx @ahmed-g-gad/apothem` ejecuta la versión
+publicada actual. Si ejecuta una más antigua, pide `latest`:
 
 ```bash
 npx @ahmed-g-gad/apothem@latest --version
 ```
 
-## Actualiza una instalación basada en el instalador
+## Actualiza una instalación hecha con el instalador
 
-Vuelve a ejecutar el instalador —es idempotente: hace fetch de un clon de git
-existente, comprueba la nueva etiqueta de lanzamiento y solo entonces hace
-checkout del clon, y actualiza una instalación desde el archivo de la versión—
-o ejecuta el script de actualización dedicado, que funciona sobre un clon de
-git:
+Vuelve a ejecutar el [instalador](/docs/install#3-one-shot-installers). Funciona en
+cualquier instalación hecha con él. En un clon de git, el resultado habitual de una instalación sin
+cosign, puedes ejecutar en su lugar el script de actualización desde el clon:
 
 ```bash title="macOS · Linux · WSL2 · BSD"
-bash scripts/installer/update.sh
+sh ~/.apothem/scripts/installer/update.sh
 ```
 
 ```powershell title="Windows · PowerShell"
-pwsh -NoProfile -File scripts/installer/update.ps1
+pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\update.ps1"
 ```
 
-El script de actualización y el instalador rechazan una versión anterior a la
-de `APOTHEM_HOME` salvo que pase `--allow-downgrade` (`-AllowDowngrade` en
-Windows) o defina `APOTHEM_ALLOW_DOWNGRADE=1`; se detienen antes de descargar
-nada (consulte
-[Pasar a una versión anterior](/docs/how-to/installer-environment-variables#moving-to-an-older-release)).
-`apothem rollback` sigue restaurando archivos de harness anteriores sea cual
-sea la versión.
+El script mueve el clon de `APOTHEM_HOME` (por defecto `~/.apothem`) a la
+versión firmada más reciente y después ejecuta `apothem update` para el harness indicado en
+`APOTHEM_HARNESS` (Claude Code por defecto). Necesita un perfil y una instalación
+anterior, o una carpeta de código fuente en `APOTHEM_SOURCE`, y se detiene cuando falta alguna de las dos cosas.
+[Variables de entorno del instalador](/docs/how-to/installer-environment-variables)
+enumera los ajustes que leen ambos scripts, como `APOTHEM_REF` para elegir una versión publicada.
 
-El script de actualización mueve el árbol de código fuente en `APOTHEM_HOME`
-(por defecto `~/.apothem`) a `APOTHEM_REF`: sin definir, resuelve la última
-etiqueta de lanzamiento firmada `vMAJOR.MINOR.PATCH`; un valor de etiqueta la
-fija, y `main` selecciona la rama móvil solo cuando también se define
-`APOTHEM_ALLOW_UNVERIFIED=1`. Sin esa anulación, la actualización aborta antes
-de hacer checkout de nada o de volver a materializar, porque una rama no es una
-etiqueta de lanzamiento firmada. Primero hace fetch de la referencia y verifica
-la firma de la etiqueta con `git verify-tag` antes del checkout, así que una
-comprobación fallida deja el clon en la versión en la que estaba. La firma debe
-estar hecha con la clave del mantenedor publicada en SECURITY.md, y la etiqueta
-firmada debe ser la que lleva el nombre de la versión; una etiqueta sin firmar
-o manipulada, o una firmada con cualquier otra clave, aborta salvo que
-`APOTHEM_ALLOW_UNVERIFIED=1` degrade el aborto a una advertencia (esa variable
-no omite la comprobación de que la etiqueta firmada es la etiqueta de la
-versión). Como esa variable deja pasar una etiqueta sin firmar, o una firmada
-con otra clave, la comprobación protege solo las etiquetas que llevan la firma
-de la clave del mantenedor. Con una referencia que no es de lanzamiento, como
-`main`, el clon sigue la copia de esa rama en origin. El checkout nunca descarta
-cambios locales: un clon con cambios en archivos con seguimiento detiene la
-actualización, y tú los confirmas o los guardas con stash y vuelves a
-ejecutarla. Antes del fetch, la actualización también se detiene cuando hay
-archivos marcados como assume-unchanged o skip-worktree (git no vería sus
-cambios), cuando el árbol de trabajo del clon no es `APOTHEM_HOME`, cuando el
-clon contiene un submódulo, cuando `.git/info/attributes` nombra un filtro o un
-controlador de diff (`filter=` o `diff=`), cuando ese archivo o un archivo de
-configuración no es un archivo normal, cuando el clon toma objetos prestados de
-otro repositorio (`objects/info/alternates`), o cuando el `.git/config` o el
-`.git/config.worktree` del clon contiene un ajuste distinto de los que
-`git clone` y `git init` escriben allí para un clon completo, los ajustes de
-rama (el `remote` y el `pushremote` de una rama deben ser `origin`),
-`user.name`, `user.email`, `maintenance.auto`, `maintenance.strategy`,
-`pull.rebase` y `pull.ff`. Un clon parcial, hecho con `--filter`, también se
-detiene ahí. El mensaje nombra el ajuste y el archivo en el que está, y
+- **Las comprobaciones van primero.** La firma de la etiqueta nueva se comprueba con la
+  clave del responsable del mantenimiento antes de hacer checkout de cualquier cosa, así que una comprobación fallida deja el
+  clon como estaba (consulta [Modelo de confianza](/docs/install#trust-model)).
+- **Las versiones publicadas anteriores se rechazan**, antes de descargar nada, salvo que pases
+  `--allow-downgrade` (`-AllowDowngrade` en Windows) o definas
+  `APOTHEM_ALLOW_DOWNGRADE=1` (consulta
+  [Pasar a una versión anterior](/docs/how-to/installer-environment-variables#moving-to-an-older-release)).
+- **Una ejecución a la vez.** Cada ejecución tiene un bloqueo, `<APOTHEM_HOME>.lock`. Si una
+  ejecución detenida lo dejó, consulta
+  [Solución de problemas](/docs/install/troubleshooting#the-installer-stops-another-run-holds-the-lock).
+
+### Qué detiene la actualización de un clon
+
+Tus cambios locales nunca se descartan y los hooks de git del clon nunca se ejecutan. El
+instalador y el script de actualización se detienen, e indican la causa, cuando el clon:
+
+- tiene cambios en archivos rastreados (haz commit o guárdalos con stash), o archivos marcados como
+  assume-unchanged o skip-worktree;
+- tiene archivos sin rastrear en `src`, que Apothem podría cargar;
+- tiene en `.git/config` o `.git/config.worktree` un ajuste que git no escribió
+  para un clon completo, aparte de los ajustes de rama, `user.name`, `user.email`,
+  `maintenance.auto`, `maintenance.strategy`, `pull.rebase` y `pull.ff`; un
+  clon hecho con `--filter` también se detiene aquí;
+- nombra un driver de filtro o de diff (`filter=` o `diff=`) en
+  `.git/info/attributes` o en un archivo `.gitattributes`, o tiene un archivo `.gitattributes`
+  sin rastrear, modificado o ilegible;
+- contiene un submódulo u otro repositorio de git, toma objetos prestados de otro
+  repositorio o tiene su árbol de trabajo en otro lugar.
+
 [Solución de problemas](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)
-enumera los ajustes aceptados. También se detiene, antes del fetch, ante un
-archivo `.gitattributes` del árbol de trabajo que git no sigue, que difiere de
-la copia confirmada, o cuya copia confirmada git no puede leer o nombra un
-filtro o un controlador de diff (también se lee la copia del árbol de trabajo);
-ante un repositorio git dentro del clon que git no sigue, fuera de las carpetas
-de datos propias del motor como `backups` (git leería los archivos
-`.gitattributes` que contiene); y ante archivos bajo `src` (escrito con
-cualquier combinación de mayúsculas y minúsculas) que git no sigue, ya que el
-motor podría cargarlos. Después del checkout, elimina las carpetas de caché de
-Python (`__pycache__`) bajo `src` antes de que el motor se ejecute desde el
-clon. Los hooks de git del clon nunca se ejecutan durante la actualización, y
-un clon de un proyecto que no sea Apothem no se actualiza en absoluto. La
-actualización define `GIT_NO_REPLACE_OBJECTS=1`, `GIT_NO_LAZY_FETCH=1`,
-`GIT_ALLOW_PROTOCOL` y `GIT_ATTR_NOSYSTEM=1` para su ejecución, y git no lee
-ningún archivo de atributos fuera del clon (consulta las
-[variables de entorno del instalador](/docs/how-to/installer-environment-variables#the-installer-variables)).
-Cada ejecución mantiene un bloqueo, `<APOTHEM_HOME>.lock`, durante toda su
-duración, así que una segunda instalación, actualización o desinstalación sobre
-el mismo `APOTHEM_HOME` se detiene; consulta
-[Solución de problemas](/docs/install/troubleshooting#the-installer-stops-another-run-holds-the-lock)
-cuando quede un bloqueo abandonado. Una etiqueta firmada cuya clave pública del
-mantenedor no está en el llavero local aborta con una guía para importar la
-clave, que apunta a la huella digital publicada en
-[SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md).
-Después vuelve a materializar el entorno nombrado por `APOTHEM_HARNESS`
-ejecutando `apothem update` desde el árbol actualizado (los valores
-predeterminados del entorno están en la tabla de
-[variables de entorno del instalador](/docs/how-to/installer-environment-variables)).
-Requiere una instalación previa: cuando no existe ningún árbol en
-`APOTHEM_HOME` y `APOTHEM_SOURCE` no está definido, termina con un mensaje que
-te dirige primero al instalador.
+da la solución para cada mensaje. Un clon de un proyecto que no sea Apothem nunca se
+actualiza.
 
-El script de actualización solo funciona sobre un clon de git. Una instalación
-hecha con cosign, o con `APOTHEM_VERIFY=checksum`, coloca en su lugar el
-archivo de la versión, así que el script de actualización se detiene y te
-indica que vuelvas a ejecutar el instalador con cosign y `gpg` en el `PATH`.
-Esa nueva ejecución pone la nueva versión en su lugar y conserva cada archivo
-que no distribuye, incluidas las copias de seguridad y los registros de
-instalación del motor. Sin cosign, vuelve a ejecutar el instalador con `--yes`
-(`-Yes` en Windows): convierte la instalación desde el archivo en un clon de
-git comprobado con la clave del mantenedor, y conserva todo lo que no forma
-parte del árbol de código fuente, incluidas las copias de seguridad, los
-registros, los planes y la memoria. `APOTHEM_VERIFY=checksum` también actualiza
-el archivo en su lugar y necesita `APOTHEM_ALLOW_UNVERIFIED=1`. El modo
-checksum no verifica la versión. SHA256SUMS procede de la misma versión que el
-archivo, así que una coincidencia solo muestra que la descarga no está dañada;
-quien pueda cambiar los archivos de la versión puede cambiar ambos.
+### Actualiza una instalación desde el archivo comprimido de una versión publicada
 
-### Cuando el motor deja un archivo como está
+Una instalación hecha con cosign, o con `APOTHEM_VERIFY=checksum`, contiene el archivo
+comprimido de una versión publicada, no un clon, así que el script de actualización se detiene. Vuelve a ejecutar el instalador:
 
-El motor puede dejar como está un archivo que contiene el bloque de Apothem
-(`CLAUDE.md` o `AGENTS.md`, por ejemplo) por sus líneas de marcador de Apothem:
-por ejemplo, cuando el archivo contiene dos bloques completos entre los
-marcadores de Apothem. Entonces escribe todo lo demás, imprime una advertencia
-que nombra el archivo e indica cómo corregirlo, y termina como parcial con el
-código de salida `2`. El motor también termina como parcial cuando se detiene
-después de haber escrito algo: por ejemplo, cuando una herramienta falla
-después de que otra anterior escribiera sus archivos en una ejecución con
-`APOTHEM_HARNESS=all`. Su error indica qué falló, y cada herramienta que
-terminó antes tiene su propia línea encima del error. El instalador y el script
-de actualización imprimen entonces una línea más:
+| Tienes | Qué hace el instalador |
+| --- | --- |
+| cosign y `gpg` en `PATH` | Coloca la nueva versión publicada en lugar de la anterior. |
+| solo `gpg` | Con `--yes` (`-Yes` en Windows), cambia a un clon de git comprobado con la clave del responsable del mantenimiento. |
+| ninguno | Con `APOTHEM_VERIFY=checksum` y `APOTHEM_ALLOW_UNVERIFIED=1`, actualiza la instalación desde el archivo comprimido. Esto [no verifica la versión publicada](/docs/how-to/installer-environment-variables#pick-the-release-check). |
+
+Las tres conservan todos los archivos que no forman parte de la versión publicada, como tus copias de seguridad,
+registros de instalación, planes y memoria.
+
+## Renueva los archivos de cada herramienta
+
+Hazlo después de actualizar Apothem o de editar `~/.config/apothem/profile.yaml`.
+Los harnesses por proyecto necesitan `--project`:
+
+```bash
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+apothem update --harness all --project /path/to/project
+```
+
+Agrega `--dry-run` para obtener una vista previa que no escribe nada. Este comando nunca actualiza
+Apothem. [`apothem update`](/docs/cli-reference/update) enumera todas las opciones.
+
+## Cuando Apothem deja un archivo tal como está [#when-the-engine-leaves-a-file-as-it-is]
+
+Una ejecución termina como parcial, con código de salida `2`, en dos casos:
+
+- Dejó tal como estaba un archivo que contiene el bloque de Apothem, como `CLAUDE.md` o `AGENTS.md`,
+  debido a las líneas marcadoras que tiene, por ejemplo cuando el archivo contiene dos
+  bloques completos entre los marcadores de Apothem. Todo lo demás se escribe y una
+  advertencia indica el archivo y la solución.
+- Se detuvo, y algo que escribió sigue ahí: una herramienta falló después de que otra
+  terminara en una ejecución con `APOTHEM_HARNESS=all`, o un archivo de la herramienta que
+  falló no se pudo devolver a su estado anterior. El error dice qué falló y nombra ese
+  archivo, debajo de una línea por cada herramienta terminada. Lo que escribió una herramienta
+  que falla por sí sola [se deshace](/docs/cli-reference/install#an-install-that-fails-partway), y
+  la ejecución sale con `1`.
+
+El instalador y el script de actualización imprimen entonces esta línea, terminan sus otros
+pasos (el script de actualización igualmente termina con "Update complete.") y salen con `2`:
 
 ```text
 ! The engine ended as partial (exit code 2): its messages above name the files it left as they are, or the error that stopped it. Fix what they name, then run 'apothem update --harness claude-code' again.
 ```
 
-Terminan la ejecución como tras un éxito completo: el instalador sigue
-ejecutando verify, coloca el comando `apothem` e imprime su banner de cierre, y
-el script de actualización sigue imprimiendo "Update complete." como última
-línea. Después, cada script termina con el código de salida `2`. Una ejecución
-de PowerShell por tubería (`irm ... | iex`) deja, en cambio, `$LASTEXITCODE`
-en `2`, de modo que tu sesión de PowerShell sigue abierta. Un
-`pwsh -Command "irm ... | iex"` de una sola vez (o `powershell -c`) informa de
-una ejecución parcial solo a través de `$LASTEXITCODE`, así que el propio
-proceso sale con `0`. Cuando un trabajo de CI o un script necesite el código,
-termina el comando con `; exit $LASTEXITCODE`, o ejecuta el script por su ruta
-con `-File`. Desde PowerShell, bash u otra shell POSIX, pon ese comando entre
-comillas simples. Entre comillas dobles, la shell que llama inserta su propio
-`$LASTEXITCODE` antes de que se inicie el nuevo proceso (una shell POSIX
-inserta una cadena vacía), así que el proceso no sale con el código de la
-ejecución. Desde cmd.exe, las comillas dobles sirven. Una ejecución de prueba
-del instalador (`--dry-run`, o `-DryRun` en Windows) no escribe nada, así que
-el motor no la termina como parcial. Corrige lo que nombran los mensajes del
-motor. Para un archivo, conserva tu propio texto (consulta
-[Un archivo contiene dos bloques entre los marcadores de Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)
-y
-[Apothem no puede distinguir su bloque de tu texto](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)),
-y luego ejecuta de nuevo `apothem update --harness <name>`, o el script de
-actualización, para cada herramienta que la ejecución dejó sin terminar.
-Cualquier otro código de salida distinto de cero del motor detiene el script
-ahí.
+Corrige lo que indican los mensajes y después ejecuta `apothem update --harness <name>` para cada
+herramienta que quedó sin terminar.
+[Solución de problemas](/docs/install/troubleshooting#the-installer-or-update-script-ends-with-exit-code-2)
+explica las soluciones y cómo leer el código en una ejecución de PowerShell por tubería, que no
+sale con él. Una simulación no escribe nada, así que nunca termina como parcial. Cualquier
+otro código distinto de cero detiene el script de inmediato.
 
-## Re-materializa la salida del entorno
-
-Después de actualizar el motor o de editar `~/.config/apothem/profile.yaml`,
-vuelve a derivar la configuración del entorno instalado. Los adaptadores de ámbito de usuario no necesitan
-`--project`; los de ámbito de proyecto sí.
-
-```bash
-apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
-apothem update --harness all --project /path/to/project
-```
-
-Ejecuta el mismo comando con `--dry-run --json` cuando necesites una vista previa legible
-por máquina sin escrituras en el sistema de archivos.
-
-## Límite actual del comando
-
-`apothem update` actualiza únicamente la salida del entorno. La CLI no implementa
-`update --self`, `update --check` ni `update --apply`; actualiza el motor
-en sí a través del canal con el que lo instalaste: el flujo de `/plugin`, una nueva
-ejecución de `npx` o los scripts de instalación/actualización de arriba.
-
-## Comprueba la versión del motor
+## Comprueba tu versión
 
 ```bash
 apothem --version

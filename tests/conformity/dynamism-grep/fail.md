@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 <!-- dynamism-grep test fixture: fail.md
      Expected verdict: FAIL (literal static-version embeds in in-scope surface).
      Surface shape: README-like content with hard-coded semvers that would

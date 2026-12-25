@@ -1,29 +1,17 @@
 ---
 title: "GLM (Z.ai)"
-description: "محوّل إطار عمل Apothem لـ GLM (Z.ai) بوصفه واجهة خلفية للنماذج قابلة للضبط."
+description: "كيف توجّه أداة برمجة متوافقة إلى نماذج GLM من Z.ai بالملف الذي يكتبه Apothem: نقاط النهاية الثلاث، والمتغيرات التي تضبطها، واختيار النموذج المتروك لك."
 machineTranslated: true
-sourceHash: "88951a3c879e8074"
+sourceHash: "9d4c6182cc88b67a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **المورّد:** <bdi>Z.ai</bdi>
-- **اسم التثبيت:** <bdi>`glm`</bdi>
-- **الحالة:** إتاحة عامة
-- **الإعداد الأصلي:** <bdi>`<project>/.apothem/providers/glm.toml`</bdi>
+<bdi>GLM</bdi> عائلة نماذج من <bdi>Z.ai</bdi>، وليست أداة يضيف إليها Apothem مهارات أو قواعد. يكتب
+التثبيت ملفًا واحدًا في مشروعك فيه العناوين والإعدادات التي تحتاج إليها أداة برمجة
+متوافقة لتستعمل <bdi>GLM</bdi>. المحوِّل متاح للعموم (GA).
 
-يضبط محوّل <bdi>`glm`</bdi> واجهة <bdi>GLM (Z.ai)</bdi> بوصفها **واجهة خلفية للنماذج**.
-تُوجَّه إلى <bdi>GLM</bdi> أداةٌ تتحدّث البروتوكول المتوافق مع <bdi>Anthropic</bdi> أو
-المتوافق مع <bdi>OpenAI</bdi>، بضبط عنوان <bdi>URL</bdi> أساسي للواجهة الخلفية ومفتاح،
-وتختار المحوّل بالراية <bdi>`--harness glm`</bdi> مثل أي محوّل آخر. وهو يكتب ملف
-إعداد مزوّد يُسجِّل كل نقطة
-وصول تذكرها <bdi>Z.ai</bdi>، بحيث يمكن ربط أي أداة متوافقة بعائلة
-نماذج <bdi>GLM</bdi>.
-
-وتشحن <bdi>Z.ai</bdi> أيضًا أداة برمجة رسمية من إنتاجها، هي <bdi>ZCode</bdi>، التي تسمّيها
-[وثائق](https://docs.z.ai/devpack/tool/zcode) <bdi>Z.ai</bdi> «<bdi>Agentic
-Development Environment</bdi>» (بيئة تطوير وكيلية). ولا يضبط هذا المحوّل
-<bdi>ZCode</bdi>. ولم يفحص <bdi>Apothem</bdi> سطح الإعداد الخاص بـ <bdi>ZCode</bdi>، لذا لا
-يكتب المحوّل له شيئًا.
+ولدى <bdi>Z.ai</bdi> أيضًا أداة برمجة من صنعها، <bdi>ZCode</bdi>، يسمّيها
+[توثيقها](https://docs.z.ai/devpack/tool/zcode) «<bdi>Agentic Development
+Environment</bdi>». لا يُعدّ Apothem أداة <bdi>ZCode</bdi> ولم يتحقّق من الملفات التي تقرؤها.
 
 ## التثبيت
 
@@ -31,139 +19,62 @@ Development Environment</bdi>» (بيئة تطوير وكيلية). ولا يض�
 apothem install --harness glm --project /path/to/project
 ```
 
-يكتب المحوّل ملف مزوّد واحدًا بنطاق المشروع يُسجِّل نقاط نهاية الواجهة الخلفية لـ
-<bdi>GLM</bdi> وعناصر نائبة يضبطها المُشغِّل.
+يتخطّى `--harness all` محوِّل <bdi>GLM</bdi>، فثبِّته باسمه. ثم افتح
+`<project>/.apothem/providers/glm.toml`، واستبدل كل قيمة مؤقتة `<...>`، واضبط
+المتغيرات التي يسردها لأداتك. لا يكتب Apothem مفتاحًا حقيقيًا أبدًا. ولا يضيف ملفك التعريفي شيئًا
+إلى هذا الملف.
 
-**الملفات المكتوبة:** <bdi>`<project>/.apothem/providers/glm.toml`</bdi>، إضافةً إلى
-مجلّد البيانات الذي ينشئه كل تثبيت على مستوى المشروع، وهو <bdi>`.apothem/`</bdi> افتراضيًا
-(<bdi>`contexts/`</bdi>، و<bdi>`learning/`</bdi>، و<bdi>`memory/`</bdi>، و<bdi>`plans/`</bdi>).
+وينشئ التثبيت أيضًا مجلد بيانات المشروع، `.apothem/`.
 
-## تعيين الملف التعريفي إلى الإعداد الأصلي
+## نقاط النهاية
 
-يُسجِّل ملف المزوّد ثلاث واجهات خلفية. تستخدم الواجهة الخلفية المتوافقة مع
-<bdi>Anthropic</bdi> عنوان <bdi>URL</bdi> الأساسي
-<bdi>`https://api.z.ai/api/anthropic`</bdi>؛ وتتوجّه الأداة التي تتحدّث بروتوكول
-<bdi>Anthropic</bdi> إلى <bdi>GLM</bdi> بضبط <bdi>`ANTHROPIC_BASE_URL`</bdi>،
-و<bdi>`ANTHROPIC_AUTH_TOKEN`</bdi>، و<bdi>`API_TIMEOUT_MS`</bdi> اختياريًا. ويسرد
-الجدول <bdi>`[backends.anthropic_compatible.env]`</bdi> في الملف تلك المتغيّرات، ويسرد
-كذلك <bdi>`ANTHROPIC_DEFAULT_OPUS_MODEL`</bdi>،
-و<bdi>`ANTHROPIC_DEFAULT_SONNET_MODEL`</bdi>، و<bdi>`ANTHROPIC_DEFAULT_HAIKU_MODEL`</bdi>،
-التي تربط أدوار <bdi>opus</bdi> و<bdi>sonnet</bdi> و<bdi>haiku</bdi> في الأداة بنماذج
-<bdi>GLM</bdi>. تستخدم الواجهة الخلفية المتوافقة مع <bdi>OpenAI</bdi>،
-للأدوات التي تستخدم بروتوكول <bdi>OpenAI Chat Completions</bdi>، عنوان
-<bdi>URL</bdi> الأساسي <bdi>`https://api.z.ai/api/coding/paas/v4`</bdi>. وتستخدم الواجهة الخلفية
-لـ <bdi>OpenAI Responses</bdi> العنوان <bdi>`https://api.z.ai/api/v1`</bdi>؛ ويذكره
-[دليل البدء السريع](https://docs.z.ai/devpack/quick-start) لدى <bdi>Z.ai</bdi> للأدوات التي
-تستخدم هذا البروتوكول. رمز المصادقة
-عنصر نائب تستبدله بمفتاح <bdi>Z.ai</bdi> الخاص بك — لا يكتب <bdi>Apothem</bdi> سرًّا
-حقيقيًا أبدًا. مُعرِّفات النماذج متقلّبة بتغيّر النسخ، لذا لا يُثبِّت
-<bdi>Apothem</bdi> أيًّا منها؛ ويحمل الملف عناصر نائبة <bdi>`<GLM_MODEL_ID>`</bdi>
-تملؤها من [وثائق <bdi>Z.ai</bdi>](https://docs.z.ai/devpack/tool/claude) الحالية. لا
-شيء من الملف التعريفي المشترك يدخل هذا الملف؛ فهو قالب ثابت.
+| تتحدّث أداتك | عنوان URL الأساسي | المتغيرات |
+| --- | --- | --- |
+| <bdi>Anthropic</bdi> | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL` و`ANTHROPIC_AUTH_TOKEN`، و`API_TIMEOUT_MS` إن أردت، إضافةً إلى [أدوار النماذج الثلاثة](#اختيار-النماذج) |
+| <bdi>OpenAI Chat Completions</bdi> | `https://api.z.ai/api/coding/paas/v4` | `OPENAI_BASE_URL`، `OPENAI_API_KEY` |
+| <bdi>OpenAI Responses</bdi> | `https://api.z.ai/api/v1` | `OPENAI_BASE_URL`، `OPENAI_API_KEY` |
 
-### ربط الأدوار بالنماذج
+تسردها <bdi>Z.ai</bdi> في [البدء السريع](https://docs.z.ai/devpack/quick-start). ولأداة
+تأخذ معرّف نموذج مباشرة، في الملف أيضًا جدول `[models]` فيه `default` و`fast` و`reasoning`.
 
-تتعارض تصريحات <bdi>Z.ai</bdi> نفسها بشأن ربط الأدوار بالنماذج، لذا يترك الملف قيم
-<bdi>`ANTHROPIC_DEFAULT_*_MODEL`</bdi> الثلاث عناصرَ نائبة ويحمل تعليق
-<bdi>`TODO(clarify)`</bdi> فوقها. وأنت من يقرّر أي ربط يستخدم:
+**المتصفّح وسطح المكتب:** لا ينطبق. <bdi>GLM</bdi> خلفية نماذج، فالأداة التي تستعمله هي التي تقرّر.
 
-- يربط مثال <bdi>`settings.json`</bdi> اليدوي في دليل الإعداد المتوافق مع
-  <bdi>Anthropic</bdi> لدى المورّد دورَي <bdi>opus</bdi> و<bdi>sonnet</bdi> بـ <bdi>`glm-5.4[1m]`</bdi>
-  ودور <bdi>haiku</bdi> بـ <bdi>`glm-5.3-flash[1m]`</bdi>، ويضبط
-  <bdi>`CLAUDE_CODE_AUTO_COMPACT_WINDOW`</bdi> على <bdi>`1000000`</bdi>.
-- يسرد الربط الافتراضي المُعلَن في الدليل نفسه <bdi>`GLM-5.3-Flash`</bdi> للأدوار
-  الثلاثة كلها.
-- تعتمد أداة <bdi>`@z_ai/coding-helper`</bdi> من <bdi>Z.ai</bdi> افتراضيًا <bdi>`glm-5.3-flash`</bdi>،
-  وتُلحِق <bdi>`[1m]`</bdi> بالأدوار الثلاثة كلها، وتكتب نافذة ضغط قدرها <bdi>`1000000`</bdi>،
-  أو <bdi>`512000`</bdi> لـ <bdi>`glm-5.4`</bdi>.
+## اختيار النماذج
 
-لا يُثبِّت <bdi>Apothem</bdi> أيًّا من هذه القيم ولا يختار بينها.
+يقول `ANTHROPIC_DEFAULT_OPUS_MODEL` و`ANTHROPIC_DEFAULT_SONNET_MODEL` و`ANTHROPIC_DEFAULT_HAIKU_MODEL` أي نموذج <bdi>GLM</bdi> يملأ كل دور. وتتعارض تصريحات <bdi>Z.ai</bdi>
+نفسها (قُرئت في 2026-11-28)، فلا يختار Apothem بينها ويحوي الملف
+قيمًا مؤقتة:
 
-## ملاحظات التوافق
+| المصدر | <bdi>Opus</bdi> و<bdi>sonnet</bdi> | <bdi>Haiku</bdi> | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |
+| --- | --- | --- | --- |
+| [دليل الإعداد](https://docs.z.ai/devpack/tool/claude)، مثال `settings.json` اليدوي | `glm-5.4[1m]` | `glm-5.3-flash[1m]` | `1000000` |
+| الدليل نفسه، التعيين الافتراضي | `GLM-5.3-Flash` | `GLM-5.3-Flash` | غير مذكور |
+| [دليل تبديل النماذج](https://docs.z.ai/devpack/latest-model) | `glm-5.4[1m]` | `glm-5.4[1m]` | `1000000` |
+| `@z_ai/coding-helper`، أداة الإعداد من <bdi>Z.ai</bdi> | `glm-5.3-flash[1m]` | `glm-5.3-flash[1m]` | `1000000`، أو `512000` للنموذج `glm-5.4` |
 
-لا تكشف الواجهة الخلفية <bdi>GLM</bdi> أي سطح للقواعد أو الأوامر أو المهارات أو
-الخطّافات، لذا يكتب المحوّل ملف مزوّد الواجهة الخلفية ولا يكتب شيئًا من تلك. ولم
-يفحص <bdi>Apothem</bdi> ما إذا كانت <bdi>ZCode</bdi> تكشف أسطحًا كهذه. وكما في كل تثبيت على
-مستوى المشروع، ينشئ تثبيت <bdi>GLM</bdi> أيضًا مجلّد بيانات <bdi>Apothem</bdi>، وهو
-<bdi>`<project>/.apothem/`</bdi> افتراضيًا.
-يبقى مفتاح <bdi>Z.ai</bdi> الخاص بك واختياراتك لمُعرِّفات النماذج ملكًا للمُشغِّل.
-اصطلاحات سطح المورّد التي يعتمد عليها المحوّل مُثبَّتة في
-<bdi>`src/apothem/harnesses/glm/STANDARD-CONVENTION-PIN.md`</bdi>، ملتقَطة بوصفها لقطة
-مقابل وثائق <bdi>Z.ai</bdi> الحيّة.
+تتغيّر معرّفات النماذج كثيرًا. راجع دليل الإعداد لمعرفة الحالية.
 
-يُشغِّل <bdi>GLM</bdi> عائلة نماذج <bdi>GLM</bdi> من <bdi>Z.ai</bdi>؛ راجع
-[مرجع إعداد المورّد](https://docs.z.ai/devpack/tool/claude) للاطلاع على سطح الإعداد
-الحالي الخاص بالواجهة الخلفية والنموذج والتوافق مع <bdi>Anthropic</bdi>.
+## الفحص والتحديث وإلغاء التثبيت
 
-## التحقّق
+هذا الملف ملكك متى وُجد، فلا يتبع
+[القواعد المشتركة](/docs/harnesses#check-update-and-uninstall):
 
-```bash
-apothem verify --harness glm --project /path/to/project
-```
+- **Verify** لا يفحص إلا أن الملف موجود وغير فارغ.
+- **لا يكتب التثبيت والتحديث فوقه أبدًا.** لا يكتبانه إلا إذا كان مفقودًا. وللحصول على قالب
+  أحدث، انقل ملفك جانبًا، وشغِّل
+  `apothem update --harness glm --project /path/to/project`، وانسخ قيمك إليه.
+- **لا يزيله إلغاء التثبيت إلا إذا لم تعدّله قط** وكان Apothem هو من أنشأه. وتُحفظ نسخة احتياطية
+  أولًا. ويُحتسَب ملف غير معدَّل من إصدار سابق عندما يُظهر سجل التثبيت
+  أن Apothem كتبه. ودون سجل، لا يُزال إلا ما هو نسخة مطابقة تمامًا للقالب
+  الحالي.
 
-يؤكّد أمر التحقّق ما يلي:
+## المشكلات وحلولها
 
-1. الإعداد الأصلي موجود في المسار المتوقَّع.
-2. ملف المزوّد موجود وغير فارغ.
-3. روتين التحقّق الخاص بالمحوّل يُبلِغ عن النجاح.
+| ما تراه | ما تفعله |
+| --- | --- |
+| الملف مفقود | شغِّل `apothem update --harness glm --project /path/to/project` |
+| يخفق `verify` والملف موجود | الملف فارغ. انقله جانبًا، وشغِّل التحديث نفسه، ثم تحقّق من جديد |
+| المحتوى ليس ما تتوقّعه | عدِّل الملف. لا يعيد Apothem كتابته. ولقالب جديد، انقله جانبًا وشغِّل التحديث |
 
-## التحديث
-
-```bash
-apothem update --harness glm --project /path/to/project
-```
-
-يصبح ملف المزوّد ملكًا لك بمجرّد وجوده. لا يكتب <bdi>`install`</bdi> ولا
-<bdi>`update`</bdi> القالب إلا حين يكون <bdi>`.apothem/providers/glm.toml`</bdi>
-غائبًا، ولا يكتب أيٌّ منهما فوقه أبدًا بعد ذلك، لذا يبقى مرجع مفتاحك واختياراتك
-للنماذج بعد كل إعادة تشغيل. لاعتماد قالب أحدث، انقل ملفك جانبًا، وشغّل
-<bdi>`update`</bdi>، وانسخ قيمك إلى الملف الجديد.
-
-## إلغاء التثبيت
-
-```bash
-apothem uninstall --harness glm --project /path/to/project
-```
-
-لا يُزيل ملف المزوّد إلا حين يكون <bdi>Apothem</bdi> قد أنشأه وما يزال قالبًا غير
-مُعدَّل، وينسخه احتياطيًا أولًا تحت جذر النسخ الاحتياطية في <bdi>Apothem</bdi>.
-ويُحتسَب الملف غير المُعدَّل الذي كتبه إصدار سابق حين يُظهِر سجلّ التثبيت الخاص بـ
-<bdi>Apothem</bdi> للمشروع أنه كتب الملف: إذ يُسجِّل ملف البيان (<bdi>manifest</bdi>) بصمة كل
-قالب شحنه المشروع. ومن دون سجلّ تثبيت، لا تُزال إلا نسخة مطابقة تمامًا للقالب
-الحالي. ويُترَك في مكانه أي ملف أنشأته أنت أو عدّلته. لا يتأثّر ملف <bdi>YAML</bdi> الخاص
-بالملف التعريفي المشترك ولا محرّك <bdi>Apothem</bdi>.
-
-## بوابة المطابقة
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-شغّله من مجلّد مشروعك. وعلى <bdi>Windows</bdi>، استخدم <bdi>`python`</bdi> بدلًا من
-<bdi>`python3`</bdi> واستخدم المسار الكامل، لأن <bdi>Windows PowerShell</bdi> و<bdi>cmd</bdi> لا يوسّعان
-<bdi>`~`</bdi>:
-<bdi>`$HOME\.apothem\src\apothem\conformity\gate.py`</bdi> في <bdi>PowerShell</bdi>، أو
-<bdi>`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`</bdi> في <bdi>cmd</bdi>. والمسار هو
-الموضع الذي يضع فيه المُثبِّت المحرّك، ويُبقي <bdi>`-E -s`</bdi> متغيّر <bdi>`PYTHONPATH`</bdi> وحزم
-<bdi>site-packages</bdi> الخاصة بالمستخدم خارج البوابة؛ ويشرح [بوابة المطابقة](/docs/conformity-gate)
-كليهما والتثبيتات الأخرى.
-
-## استكشاف الأخطاء وإصلاحها
-
-| العَرَض | الإصلاح |
-|---------|-----|
-| ملف الإعداد غير موجود | أعد تشغيل <bdi>`apothem install --harness glm --project /path/to/project`</bdi> |
-| فشل التحقّق | ملف المزوّد مفقود أو فارغ. إذا كان مفقودًا، فشغّل <bdi>`apothem update --harness glm --project /path/to/project`</bdi>. وإذا كان فارغًا، فانقل <bdi>`.apothem/providers/glm.toml`</bdi> جانبًا أولًا، ثم شغّل <bdi>`update`</bdi> وتحقّق مجدّدًا |
-| محتوى إعداد غير متوقَّع | عدّل <bdi>`.apothem/providers/glm.toml`</bdi> مباشرةً؛ فـ<bdi>Apothem</bdi> لا يُعيد كتابة ملف موجود أبدًا، ولا يضيف الملف التعريفي المشترك إليه شيئًا. وللحصول على قالب جديد، انقل الملف جانبًا وشغّل <bdi>`apothem update --harness glm --project /path/to/project`</bdi> |
-
-## مفاتيح الضبط
-
-| الراية | القيمة الافتراضية | الوصف |
-|------|---------|-------------|
-| <bdi>`--dry-run`</bdi> | <bdi>`false`</bdi> | معاينة التثبيت دون كتابة ملفات. |
-
-## انظر أيضًا
-
-- [كل أُطُر العمل](/docs/harnesses) — الفهرس الكامل للأدوات المدعومة
-- [دليل التثبيت](/docs/install) — ثبّت <bdi>Apothem</bdi> في إطار العمل هذا
-- [مرجع <bdi>`apothem harnesses`</bdi>](/docs/cli-reference/harnesses) — اسرد المحوّلات وافحصها من واجهة سطر الأوامر
+ينطبق على كل الأدوات: [بوابة المطابقة](/docs/harnesses#conformity-gate)
+و[المشكلات الشائعة](/docs/harnesses#common-problems).

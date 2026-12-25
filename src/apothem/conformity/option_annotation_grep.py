@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 """Enforce the per-option Recommended label-to-body bind (H6).
 
-Why this enforcement exists. Option sets surfaced for operator decision
-annotate the recommended path so the operator sees the agent's share of
+Why this enforcement exists. Option sets surfaced for a user decision
+annotate the recommended path so the user sees the agent's share of
 evaluation. The canonical-channel rule §3 binds each option's label to its
 body: an option whose body `recommendation:` value is exactly `recommended`
 carries the canonical `(Recommended)` postfix on its own label; no option
@@ -53,7 +51,7 @@ from typing import Final
 
 from apothem.conformity._grep_base import GrepResult, run_grep
 
-# Recommendation taxonomy value on a body segment, per the canonical channel §4.
+# Recommendation taxonomy value on a body segment, per `rules/interactive-questions.md` §4.
 _RECOMMENDATION_VALUE_RE: Final[re.Pattern[str]] = re.compile(
     r"recommendation:\s*(?P<value>recommended|acceptable|discouraged|destructive-no-default)\b"
 )
@@ -120,8 +118,7 @@ _EXCLUDED_BASENAMES: Final[frozenset[str]] = frozenset(
         "interactive-questions.md",
         "interactive-questions-canonical-shapes.md",
         "interactive-questions-sweep-matchers.md",
-        "option-annotation.md",
-        "option-annotation-form.md",
+        "interactive-questions-detail.md",
         "operational-mandates.md",
         "master-template.md",
     }
@@ -133,7 +130,9 @@ _EXCLUDED_TAILS: Final[tuple[str, ...]] = (
 )
 
 GREP_NAME: Final[str] = "option-annotation-grep"
-RULE_ANCHOR: Final[str] = "M7 option-annotation (H6 per-option bind)"
+RULE_ANCHOR: Final[str] = (
+    "rules/interactive-questions-detail.md §Option annotation (H6 per-option bind)"
+)
 
 
 @dataclass(frozen=True)
@@ -244,6 +243,9 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     satisfies the bidirectional bind (capital canonical postfix iff body value
     is ``recommended``), no label carries the lowercase variant, and no
     single-select block recommends more than one option.
+
+    Returns:
+        The report, with one finding per option or block that breaks the bind.
     """
     if _is_excluded(path):
         return GrepResult(grep=GREP_NAME, path=_path_str(path), passed=True)

@@ -1,75 +1,67 @@
 ---
 title: "/research-publish"
-description: "/research-publish — Formatiert das Paper nach der Vorlage des Publikationsorts und stellt das Einreichungspaket zusammen (Supplement, Daten-/Code-Verfügbarkeit, Anschreiben, Ethik/Interessenkonflikt), mit einem Preprint-/DOI-Plan."
+description: "Baut das Einreichungspaket für ein geprüftes Paper. Einreichen tun Sie."
 machineTranslated: true
-sourceHash: "44190714101a6f55"
+sourceHash: "4d885f0212ed21fa"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Hauptforscher (Publikation)
-- **Pipeline-Position:** Mitte der Kette
+Stufe 12. Setzt das geprüfte Paper in die Vorlage des Publikationsorts und bereitet alles
+vor, was dieser verlangt. Er ändert keine Aussage und reicht nie ein.
 
-Formatiert das Paper nach der Vorlage des Publikationsorts und stellt das Einreichungspaket zusammen — Supplementmaterialien, Erklärung zur Daten-/Code-Verfügbarkeit, Anschreiben, Ethik- und Interessenkonflikterklärungen — plus einen Preprint-/Archivierungsplan mit einem DOI und einer Einreichungs-Checkliste. Der Betreiber reicht das Paket ein; der terminale Nachfolger ist `/research-disseminate`, der die veröffentlichte Arbeit zu ihrem Publikum trägt.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/research-publish
+```text
+/research-publish [--suite-name NAME] [--override] [--venue NAME] [--template PATH]
+                  [--preprint SERVER]
 ```
 
-Mit Argumenten:
+Er startet nur, wenn Sie ihn eintippen.
 
-```bash
-/research-publish [--suite-name NAME]
-```
+| Argument | Was es tut |
+| --- | --- |
+| `--venue NAME` | Die Zeitschrift, Konferenz oder das Archiv. Wird erfragt, wenn die Suite es nicht sagt. |
+| `--template PATH` | Die Vorlage des Publikationsorts. Standard: die aus der Suite oder von der Autorenseite des Publikationsorts. |
+| `--preprint SERVER` | Wohin ein Preprint geht. Wird erfragt, wenn er fehlt. |
 
-## Eingaben
+Zu `--suite-name` und `--override` siehe die [gemeinsamen Regeln der Forschungsstufen](/docs/pipeline#rules-the-research-stages-share).
 
-Das Paper-Liefergut und `_outputs/review-report.md` (die Peer-Review-Überarbeitungen und seine Liste des Nicht-Beurteilten).
+## Voraussetzungen
 
-## Ausgaben
+- Das Paper und `_outputs/review-report.md`, wobei jeder Befund mit HIGH behoben oder von
+  Ihnen akzeptiert ist. `--override` überspringt das nicht.
+- Angaben, die nur Sie haben: Autoren, Zugehörigkeiten, Ethikgenehmigung, Förderung und
+  Interessenkonflikte. Fehlt eine, hält das Paket an.
+- Ihre Wahl des Open-Access-Wegs und der Lizenzen.
 
-Das nach dem Publikationsort formatierte Einreichungspaket an einem host-natürlichen Ort (das formatierte Manuskript + Supplementmaterialien + Erklärung zur Daten-/Code-Verfügbarkeit + Anschreiben + Ethik-/Interessenkonflikterklärungen) + `_outputs/publication-record.md` (einschließlich des datierten Registers der Regeln des Publikationsorts: jede Regel mit ihrer offiziellen Quellseite, ihrem Lesedatum und ihrer Einreichungsstufe) + eine Einreichungs-Checkliste.
+## Was Sie erwartet
 
-## Stromabwärts
+- Er bewertet zuerst, ob das Paper bereit ist (`research.readiness_weights` und
+  `research.readiness_bands`), und schickt ein schwaches zurück.
+- Jede Regel des Publikationsorts wird mit ihrer offiziellen Seite und dem Lesedatum
+  festgehalten. Regeln aus einem anderen Jahr oder Track zählen nicht. Nach einer Regel
+  ohne offizielle Seite werden Sie gefragt, und sie wird als nicht verifiziert markiert.
+- Die Vorlagendateien des Publikationsorts bleiben unverändert, und Seiten und Wörter
+  werden so gezählt wie dort.
+- Bei einem doppelblinden Publikationsort entfernt er Namen aus Paper, Supplement und
+  Links und bewahrt sie für die Endfassung auf.
+- Er entwirft aus den Aufzeichnungen der Suite eine Erklärung, welche Werkzeuge und
+  Modelle verwendet wurden. Sie bestätigen sie.
+- Ein Zitat, das sich nicht auflöst, oder ein unerfüllter Punkt der Checkliste hält das
+  Paket auf `not-ready`.
 
-/research-disseminate (nachgelagerter Konsument) — der Betreiber führt die Einreichung durch, dann trägt `/research-disseminate` die veröffentlichte Arbeit zu ihrem Publikum. Wenn der Publikationsort Überarbeitungen zurückgibt, `/research-review` gegen das überarbeitete Paper erneut ausführen, bevor das Paket neu erstellt wird.
+## Was geschrieben wird
 
-## Workflow-Phasen
+- Das Paket, in `paper/submission/` oder dort, wo Ihr Projekt es aufbewahrt: Paper,
+  Supplement, ein Anschreiben, sofern der Publikationsort eines annimmt, und die
+  Erklärungen zu Daten und Code, Ethik,
+  Interessenkonflikten, Autorenrollen und Werkzeugnutzung.
+- Daneben der Plan für Preprint und Archiv mit der reservierten DOI.
+- `_outputs/publication-record.md`: Regeln des Publikationsorts, Inhalt, Checkliste und
+  Urteil.
+- Optional: `_inputs/venue-requirements.md`.
 
-Der Befehl folgt dem standardmäßigen Workflow der `/research`-Pipeline:
-
-1. **Kontext laden** — Das Paper und den Review-Bericht lesen; Publikationsort, Zyklus, Track und Artikeltyp festlegen und jede Regel des Publikationsorts mit ihrer offiziellen Quellseite, ihrem Lesedatum und ihrer Einreichungsstufe festhalten.
-2. **Das Sequenz-Gate verifizieren** — Bestätigen, dass `_outputs/review-report.md` existiert und seine HIGH-Überarbeitungen behoben sind (oder der Operator das Restrisiko ausdrücklich akzeptiert hat); andernfalls mit `Blocked: run /research-review first` anhalten.
-3. **Formatieren & packen** — Jede Regel des Publikationsorts mit ihrer Quellseite, ihrem Lesedatum und ihrer Einreichungsstufe mitführen, auf der unveränderten Vorlage des Publikationsorts aufbauen, Seiten und Wörter auf die Weise des Publikationsorts zählen und das kompilierte PDF prüfen; dann Supplement, Daten-/Code-Verfügbarkeit, Anschreiben sowie Ethik- und COI-Erklärungen zusammenstellen.
-4. **Preprint / Archivierung planen** — Den Preprint- und DOI-Plan festhalten; die Einreichungs-Checkliste erstellen.
-5. **Das Übergabe-Manifest aktualisieren** — Das Einreichungspaket und den Publikationsdatensatz festhalten.
-6. **Das Paket ausgeben** — Das nach dem Publikationsort formatierte Einreichungspaket + `_outputs/publication-record.md`.
-
-## Rigorositätsuntergrenze
-
-Die Formatierung wahrt die gestufte Offenlegung: Bei einem doppelblinden Publikationsort werden Autor, Institution und Systemidentität auf separat eingereichte Metadaten reduziert und erst in der dafür vorgesehenen Druckfahnen-Stufe wiederhergestellt. Das Archivierungs-Deposit trägt das am Publikationsort skalierte Reproduzierbarkeitsnachweis-Paket (Daten, Code, eingefrorene Umgebung, Seeds, Hardware-Protokoll, Ergebnisse pro Instanz und Abbildungen). Bei einem doppelblinden Publikationsort werden das Supplement-Archiv und jedes verlinkte Repository oder jeder verlinkte Datensatz auf Identität geprüft, nicht nur das Manuskript.
-
-Die Regeln des Publikationsorts sind belegt und stufenbezogen. Nur die eigenen offiziellen Seiten des Ziels zählen: Ein benachbarter Publikationsort, ein früherer Zyklus oder ein Schwester-Track ist nie ein Ersatz, und eine Neuerstellung für eine Überarbeitung oder für die Druckfahnen-Stufe setzt die Begrenzungen dieser Stufe durch, nicht die der Ersteinreichung. Eine Regel ohne offizielle Seite dahinter wird beim Operator erfragt und als nicht gegen den Publikationsort verifiziert markiert. Die Vorlagendateien des Publikationsorts bleiben wie herausgegeben, sodass eine lokal geschriebene Ausgangsdatei als solche gemeldet wird. Seiten und Wörter werden auf die Weise des Publikationsorts gezählt, wobei die ausgenommenen Abschnitte festgehalten werden, und jede Abbildung und Tabelle wird in der Größe und dem Format geprüft, die der Publikationsort erhält.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Blocked: run /research-review first | Kein Review-Bericht oder offene HIGH-Überarbeitungen | Führen Sie `/research-review` aus, um `_outputs/review-report.md` zu erzeugen, oder beheben Sie die offenen HIGH-Überarbeitungen und führen Sie `/research-review` erneut aus, oder akzeptieren Sie das Restrisiko ausdrücklich |
-| Unbearbeitete HIGH-Überarbeitung | Review-Befund übersprungen | Bearbeiten Sie die Überarbeitung und führen Sie `/research-review` erneut aus |
-| Fehlende Daten-/Code-Verfügbarkeit | Reproduzierbarkeitsoberfläche fehlt | Fügen Sie vor der Einreichung die Erklärung zur Daten-/Code-Verfügbarkeit hinzu |
-| Regel des Publikationsorts ohne Quelle | Die Regel stammt aus einem anderen Zyklus, Track oder benachbarten Publikationsort oder aus dem Gedächtnis | Legen Sie das Ziel fest; halten Sie für die Regel die offizielle Seite, das Lesedatum und die Stufe fest, oder fragen Sie den Operator und markieren Sie sie als nicht verifiziert |
-| Vorlage verändert | Eine lokale Bearbeitung ändert die Seitengeometrie oder die Satzeinstellungen des Publikationsorts | Stellen Sie die Dateien des Publikationsorts wieder her und ändern Sie das Layout nur über Optionen, die die Vorlage dokumentiert |
-
-## Beispiele
-
-```bash
-# Das Einreichungspaket für den Publikationsort zusammenstellen
-/research-publish --suite-name <name>
-```
-
-## Querverweise
-
-- [Pipeline-Übersicht](/docs/pipeline)
-- [Befehlsreferenz](/docs/reference/commands)
+Nächste Schritte: Reichen Sie es selbst ein und führen Sie dann
+[`/research-disseminate`](/docs/pipeline/research-disseminate) aus. Verlangt der
+Publikationsort Änderungen, führen Sie
+[`/research-review --rebuttal`](/docs/pipeline/research-review#answer-reviewers) und
+danach diesen Befehl erneut aus.

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Harness-native layouts
 
 Examples of how a harness's configuration looks in its own **native** layout —
@@ -15,7 +13,7 @@ project-local configuration.
 | [`claude-code/native-install/settings.json`](claude-code/native-install/settings.json) | A materialized Claude Code `settings.json` — the shape an install writes into the harness's native location. |
 | [`claude-code/settings.local.example.json`](claude-code/settings.local.example.json) | A template for a project-local `settings.local.json`. Copy it to `<project-root>/.claude/settings.local.json`, edit, and keep it out of version control (add `settings.local.json` to your `.gitignore`). |
 | [`opencode/native-install/opencode.json`](opencode/native-install/opencode.json) | A materialized OpenCode `opencode.json` — a profile-rendered native config: the `$schema` pin, the `instructions` list naming each always-on rule in the `.apothem/support/` subtree, and the shared MCP inventory rendered into OpenCode's native `mcp` surface (`type: local`/`remote`, `{env:VAR}` secret indirection, written from a profile `${VAR}`). |
-| [`cursor/native-install/apothem-rules.mdc`](cursor/native-install/apothem-rules.mdc) | A materialized Cursor rules file — the shape a project-scope install writes into `<project-root>/.cursor/rules/`. The template's frontmatter opens the file, and the rest of the template and the profile-projected section are folded together inside the `<!-- BEGIN/END APOTHEM MANAGED BLOCK -->` sentinels that follow it; operator prose outside them is preserved on re-install. |
+| [`grok-build/native-install/apothem-rules.mdc`](grok-build/native-install/apothem-rules.mdc) | A materialized Grok Build rules file — the shape a project-scope install writes into `<project-root>/.cursor/rules/`, which the Grok Build desktop and terminal apps both read. The template's frontmatter opens the file, and the rest of the template and the profile-projected section are folded together inside the `<!-- BEGIN/END APOTHEM MANAGED BLOCK -->` sentinels that follow it; operator prose outside them is preserved on re-install. |
 
 ## Three adapter classes, side by side
 
@@ -35,9 +33,9 @@ calls Class I, Class II-A, and Class II-B:
   substitutes. Its server list is illustrative and does not correspond
   to `profile.example.yaml`; to see the exact output for a given profile, use
   the `--dry-run` preview below.
-- **Cursor (Class I, project-scope) — raw propagation into a project tree.**
-  Cursor is a project-scope harness with no materializer:
-  `apothem install --harness cursor --project <path>` merges the Apothem
+- **Grok Build (Class I, project-scope) — raw propagation into a project tree.**
+  Grok Build is a project-scope harness with no materializer:
+  `apothem install --harness grok-build --project <path>` merges the Apothem
   template into the operator's project at `<project-root>/.cursor/rules/apothem-rules.mdc`
   rather than a user-scope config home, and writes its skills and the shared
   rules and templates folders into your user home. The `apothem-rules.mdc`
@@ -45,7 +43,7 @@ calls Class I, Class II-A, and Class II-B:
   shared sentinel-merge step folds the identity, preferences (including the
   `verbose` per-harness override), and custom rules from the profile into the
   managed block. The MCP inventory is named there as reference, not rendered
-  into Cursor's own MCP configuration. To see the exact output for your own
+  into Grok Build's own MCP configuration. To see the exact output for your own
   profile, including the user-home folders, use the `--dry-run` preview below.
 
 ## Using these
@@ -58,11 +56,11 @@ an install with `--dry-run`:
 apothem install --harness claude-code --dry-run --json
 ```
 
-For a project-scope harness such as Cursor, pass `--project` to preview where
+For a project-scope harness such as Grok Build, pass `--project` to preview where
 the file lands in your project tree:
 
 ```bash
-apothem install --harness cursor --project . --dry-run --json
+apothem install --harness grok-build --project . --dry-run --json
 ```
 
 To add a local override, copy `settings.local.example.json` to

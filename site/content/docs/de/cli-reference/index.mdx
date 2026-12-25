@@ -1,87 +1,71 @@
 ---
 title: "CLI-Referenz"
-description: "Apothem-CLI-Referenz — Übersicht, Optionen und Exit-Codes je Befehl für die apothem-Befehlszeilenschnittstelle."
+description: "Apothem-CLI-Referenz – Syntax, Optionen und Exit-Codes je Befehl für die Befehlszeilenschnittstelle von apothem."
 machineTranslated: true
-sourceHash: "aa091d12392e27c9"
+sourceHash: "157cca013b0bc3e5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Die `apothem`-Befehlszeilenschnittstelle verwaltet Harness-Adapterkonfigurationen
-aus dem gemeinsamen Profil. Jede der folgenden Seiten dokumentiert einen
-Unterbefehl: seine Übersicht, seine Optionen, sein Verhalten und seine Exit-Codes.
-
-Jeder der Befehle `install`, `update` und `uninstall` akzeptiert außerdem einen
-Alias in Verlaufsform (`installing`, `updating`, `uninstalling`), der in Flags
-und Verhalten mit dem Basisbefehl identisch ist. Das Aktualisieren und
-Deinstallieren über die Installationskanäle — das Claude Code-Plugin, `npx` und
-die Ein-Schritt-Installer-Skripte — ist in den Installationsleitfäden
-[Aktualisieren](/docs/install/updating) und
-[Deinstallieren](/docs/install/uninstalling) dokumentiert, nicht durch die
-Aliase selbst.
+Der Befehl `apothem` installiert, aktualisiert, prüft und entfernt Harness-Konfigurationen,
+die aus Ihrem Profil entstehen. Beginnen Sie mit
+[quickstart](/docs/cli-reference/quickstart). Wie Sie Apothem selbst auf eine neue Version
+aktualisieren oder entfernen, steht unter [Aktualisieren](/docs/install/updating) und
+[Deinstallieren](/docs/install/uninstalling).
 
 ## Befehle
 
 | Befehl | Beschreibung |
 |---------|-------------|
-| [quickstart](/docs/cli-reference/quickstart) | Geführter erster Lauf: ein Profil sicherstellen, die Schreibvorgänge in der Vorschau anzeigen, dann installieren. |
-| [install](/docs/cli-reference/install) | Eine Harness-Adapterkonfiguration aus dem gemeinsamen Profil installieren (Alias: `installing`). |
-| [update](/docs/cli-reference/update) | Eine Harness-Adapterkonfiguration aus dem aktuellen gemeinsamen Profil neu installieren (Alias: `updating`). |
-| [uninstall](/docs/cli-reference/uninstall) | Eine Harness-Adapterkonfiguration entfernen (Alias: `uninstalling`). |
-| [rollback](/docs/cli-reference/rollback) | Einen Harness in den Zustand vor seiner aufgezeichneten Installation zurückversetzen. |
-| [backups](/docs/cli-reference/backups) | Die Installations-Backups und den Ledger-Verlauf bereinigen, die Apothem aufbewahrt (`backups prune`). |
-| [verify](/docs/cli-reference/verify) | Eine Harness-Adapterinstallation verifizieren. |
-| [status](/docs/cli-reference/status) | Installations-, Verifizierungs- und Drift-Zustand für jeden registrierten Harness melden. |
-| [diff](/docs/cli-reference/diff) | Die ausstehenden Konfigurationsänderungen für einen einzelnen Harness in der Vorschau anzeigen. |
-| [harnesses](/docs/cli-reference/harnesses) | Registrierte Harness-Adapter auflisten und inspizieren. |
-| [profile](/docs/cli-reference/profile) | Das gemeinsame Apothem-Profil verwalten. |
-| [migrate-workspace](/docs/cli-reference/migrate-workspace) | Einen veralteten Workspace je Harness in das gemeinsame `.apothem`-Layout migrieren. |
-| [doctor](/docs/cli-reference/doctor) | Systemdiagnosen für die Apothem-Installation ausführen. |
-| [completion](/docs/cli-reference/completion) | Ein per source ladbares Shell-Vervollständigungsskript ausgeben (bash, zsh, fish, powershell). |
+| [quickstart](/docs/cli-reference/quickstart) | Geführter erster Lauf: Profil anlegen, Vorschau, installieren. |
+| [install](/docs/cli-reference/install) | Eine Harness-Konfiguration installieren (Alias: `installing`). |
+| [update](/docs/cli-reference/update) | Sie aus Ihrem aktuellen Profil neu schreiben (Alias: `updating`). |
+| [uninstall](/docs/cli-reference/uninstall) | Sie entfernen (Alias: `uninstalling`). |
+| [rollback](/docs/cli-reference/rollback) | Einen Harness auf den Stand vor einer Installation zurücksetzen. |
+| [backups](/docs/cli-reference/backups) | Alte Sicherungen und Installationsprotokolle löschen (`backups prune`). |
+| [verify](/docs/cli-reference/verify) | Prüfen, ob eine Installation vorhanden und gültig ist. |
+| [status](/docs/cli-reference/status) | Installations-, Verifizierungs- und Abweichungsstand jedes Harness anzeigen. |
+| [diff](/docs/cli-reference/diff) | Vorschau, was eine Installation bei einem Harness ändern würde. |
+| [harnesses](/docs/cli-reference/harnesses) | Die unterstützten Harnesses auflisten und ihre Werkzeuge finden. |
+| [profile](/docs/cli-reference/profile) | Ihr Profil anlegen, anzeigen und ändern. |
+| [routing](/docs/cli-reference/routing) | Die Einstellungen zum Modell-Routing an echten Sitzungen prüfen (`routing evaluate`). |
+| [learning](/docs/cli-reference/learning) | Ansehen, was die optionale Lernschleife erfasst hat (`learning review`). |
+| [migrate-workspace](/docs/cli-reference/migrate-workspace) | Einen alten Workspace je Harness in den gemeinsamen Ordner `.apothem` verschieben. |
+| [doctor](/docs/cli-reference/doctor) | Die gesamte Einrichtung prüfen. |
+| [completion](/docs/cli-reference/completion) | Ein Skript zur Shell-Vervollständigung ausgeben (bash, zsh, fish, PowerShell). |
 
-## JSON-Ausgabevertrag
+## Vertrag der JSON-Ausgabe
 
-Jeder Befehl außer `completion` (der ein Shell-Skript ausgibt) akzeptiert
-`--json` (Kurzform für `--format json`) und schreibt dann genau ein
-JSON-Dokument nach stdout. Jedes Dokument beginnt mit einem
-`schema_version`-Schlüssel auf oberster Ebene, einer Ganzzahl, die derzeit `1`
-ist:
+Jeder Befehl außer `completion` akzeptiert `--json` (Kurzform für `--format json`) und
+schreibt dann genau ein JSON-Dokument nach stdout:
 
 ```json
 {"schema_version": 1, "status": "success", "command": "verify", "...": "..."}
 ```
 
-- **Stabilität.** Innerhalb einer `schema_version` sind Änderungen additiv: Ein
-  neuer Schlüssel kann hinzukommen, aber kein Schlüssel wird umbenannt oder
-  entfernt, und kein Wert ändert seinen Typ. Alles andere erhöht
-  `schema_version`.
-- **Versionierte Artefakte.** `profile show --json` gibt das Profil selbst aus,
-  daher ist seine `schema_version` die Version des Profilschemas (derzeit
-  ebenfalls `1`).
-- **Eine Ausnahme.** `harnesses list --json` gibt ein JSON-Array aus (ein Objekt
-  je Harness), wie es das schon immer getan hat, und hat daher keinen Schlüssel
-  auf oberster Ebene, der die Version tragen könnte. Es in ein Objekt zu
-  verpacken, würde bestehende Parser brechen; bis eine Versionserhöhung das tut,
-  behandeln Sie seine Form als `schema_version` `1`.
-- **Fehler.** Erwartete Fehlschläge verwenden dieselbe Dokumentform mit
-  `"status": "error"` und einem `error`-Objekt, das `code`, `field`, `reason`
-  und `fix` trägt.
+- **`schema_version`** ist heute `1`. Solange sie gleich bleibt, können Schlüssel
+  hinzukommen, aber keiner wird umbenannt oder entfernt, und kein Wert ändert seinen Typ.
+- **`profile show --json`** gibt das Profil selbst aus, seine `schema_version` ist also
+  die des Profils (ebenfalls heute `1`).
+- **`harnesses list --json` und `harnesses detect --json`** geben ein Array mit einem
+  Objekt je Harness aus, sie haben also keinen Schlüssel `schema_version`. Behandeln Sie
+  ihre Form als Version `1`.
+- **Erwartete Fehler** haben `"status": "error"` und ein Objekt `error` mit `code`,
+  `field`, `reason` und `fix`.
 
 ## Exit-Codes
 
-Jeder Befehl verwendet dieselbe kleine Menge an Exit-Codes; jede Seite listet
-diejenigen auf, die der Befehl zurückgeben kann.
+Jede Seite führt die Codes auf, die ihr Befehl zurückgeben kann.
 
 | Code | Bedeutung |
 |---|---|
 | 0 | Erfolg |
 | 1 | Erwarteter Fehlschlag: ein Validierungs-, Profil-, Harness-, Projekt- oder Adapterfehler |
-| 2 | Teilergebnis: Der Befehl hat nur einen Teil seiner Arbeit erledigt, etwa ein Lauf, der vor einem Fehlschlag Dateien geschrieben, entfernt oder wiederhergestellt hat, ein `status`- oder `harnesses list`-Lauf, in dem ein Adapter keine Meldung liefern konnte, oder eine Deinstallation, die einige Dateien von Apothem zurückgelassen hat (nur die Befehle, deren Seite ihn auflistet) |
-| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl, eine fehlende Pflichtoption oder ein ungültiger Optionswert |
+| 2 | Teilergebnis: Der Befehl hat nur einen Teil seiner Arbeit erledigt |
+| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl, eine fehlende erforderliche Option oder ein ungültiger Optionswert |
+| 70 | Ein Fehler, den Apothem nicht erwartet hat: Es gibt einen Python-Traceback aus |
 
-Ein Verwendungsfehler berührt niemals das Dateisystem. Unter `--json` (oder
-`--format json`) gibt er statt des reinen Verwendungstexts ein einziges
-Fehlerdokument mit `"code": "cli.usage"` aus, sodass Automatisierung ein falsch
-geschriebenes Flag von einem teilweisen Schreibvorgang unterscheiden kann.
+Ein Verwendungsfehler ändert nie eine Datei. Mit `--json` gibt er ein Fehlerdokument mit
+dem Code `cli.usage` aus, sodass ein Skript ein vertipptes Flag von einem teilweisen
+Schreibvorgang unterscheiden kann.
 
-Für Slash-Befehle und die übergeordnete CLI-Übersicht siehe die Referenzseiten
-[CLI-Übersicht](/docs/reference/cli) und [Slash-Befehle](/docs/reference/commands).
+Eine Tabelle aller Flags finden Sie in der [CLI-Übersicht](/docs/reference/cli). Die
+Slash-Befehle stehen unter [Slash-Befehle](/docs/reference/commands).

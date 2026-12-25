@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Issue Lifecycle: Stage Details
 
 Supporting detail for `SKILL.md`. Read the section for the stage being run; the last five sections serve `publish` and the reporter request.
@@ -29,7 +27,7 @@ Use the repository's own template when one fits. When none exists, use this orde
 3. **Expected** - what should happen and why.
 4. **Steps** - the shortest sequence that triggers it, numbered.
 5. **Environment** - versions, platform, configuration. Write `unknown` for anything not confirmed.
-6. **Evidence** - logs, stack traces, links supplied by the operator.
+6. **Evidence** - logs, stack traces, links supplied by the user.
 
 ## Duplicate search
 
@@ -52,7 +50,7 @@ State the largest unknown even when the class looks clear; it is the part most l
 ## Repro checkpoint
 
 - Branch: `repro/<n>`. The branch holds the test commit and nothing else.
-- Commit subject: `test(<scope>): reproduce #<n>, expected to fail`. The body gives the command that runs the test and the failure line observed.
+- Commit subject: the host's commit style, discovered per `rules/host-discovery.md`; the default is `test(<scope>): reproduce #<n>, expected to fail`. The body gives the command that runs the test and the failure line observed.
 - A valid reproduction fails on the assertion that states the defect. An import error, a missing fixture, or a timeout caused by the test itself is not a reproduction; fix the test first.
 - A defect that needs a platform, network, or timing condition the test cannot control is recorded as `not reproducible in tests` with the manual steps; do not commit a test that passes or flakes.
 
@@ -68,14 +66,14 @@ Present options in this shape and mark one recommended:
 |--------|--------------|------|------------|--------|
 | A | Short description | Low, medium, or high with a reason | Yes or no | Who owns it afterwards |
 
-For a dependency-rooted defect, cover at least: a local workaround that can be removed later, a version change, and an upstream report. The upstream report is drafted using the same layout as the issue draft and handed to the operator.
+For a dependency-rooted defect, cover at least: a local workaround that can be removed later, a version change, and an upstream report. The upstream report is drafted using the same layout as the issue draft and handed to the user.
 
 ## Fix branch and references
 
 - Branch `fix/<n>` starts from the `repro/<n>` tip so the failing test is part of the history.
-- The fix commit message uses `fix(<scope>): <subject>` and, in the body, `Refs #<n>`.
-- Closing keywords (those that close an issue on merge) are used only on the operator's instruction.
-- Leave pushing, the pull request, and the issue comment to the operator unless asked. The opt-in `publish` stage below is the path for pushing and the draft pull request.
+- The fix commit message uses the host's commit style (by default `fix(<scope>): <subject>`) and, in the body, `Refs #<n>`.
+- Closing keywords (those that close an issue on merge) are used only on the user's instruction.
+- Leave pushing, the pull request, and the issue comment to the user unless asked. The opt-in `publish` stage below is the path for pushing and the draft pull request.
 
 ## Reporter request
 
@@ -103,7 +101,7 @@ Could you add the following?
 A small example that fails on your side is the most useful thing you can share. Please remove tokens, passwords, and personal data before posting.
 ```
 
-Keep it under about twelve lines. Ask for nothing the report already gives, and never ask for credentials or private data. The stage record keeps the draft with the line `not posted`.
+Keep it within the `issue.reply_max_lines` setting (default 12). Ask for nothing the report already gives, and never ask for credentials or private data. The stage record keeps the draft with the line `not posted`.
 
 ## Publish pre-flight
 
@@ -112,7 +110,7 @@ Keep it under about twelve lines. Ask for nothing the report already gives, and 
 - `git status` and `git diff --stat` show only the fix and its tests: no editor files, build output, local configuration, or secrets.
 - The remote and base branch come from discovery (`git remote -v`, the tracker's default branch). In a fork workflow, ask which remote receives the push and which repository the pull request targets.
 - A search of open pull requests by branch and by `#<n>` finds none already covering the issue. When one exists, report it and stop.
-- The tracker CLI answers and is signed in. When it does not, fall back to the host's tracker connector if the session has one, found by capability and not by name. Otherwise print the commands and the pull request text for the operator and stop. Never sign in, create tokens, or read stored credentials.
+- The tracker CLI answers and is signed in. When it does not, fall back to the host's tracker connector if the session has one, found by capability and not by name. Otherwise print the commands and the pull request text for the user and stop. Never sign in, create tokens, or read stored credentials.
 
 ## Pull request title and body
 
@@ -135,11 +133,11 @@ Title: the host's commit style, discovered per `rules/host-discovery.md`; the de
 Refs #<n>
 ```
 
-The body states what happened and what was run. It carries no plan paths, no phase or ticket codes from planning, and no statement of which tool wrote it; authorship is the operator's own per `rules/production-ready-prs.md`.
+The body states what happened and what was run. It carries no plan paths, no phase or ticket codes from planning, and no statement of which tool wrote it; authorship is the user's own per `rules/production-ready-prs.md`.
 
 ## Closing-keyword scan
 
-Scan the title, the body, and every commit message in the range before showing them. A closing keyword attached to an issue reference closes the issue when the pull request merges. Look for `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved` (any case, with or without a colon) followed by `#<n>`, an `owner/repo#<n>` reference, or an issue URL, and for the host's own keyword list when it documents a longer one. Rewrite a hit as `Refs #<n>`. The word `fix` in a Conventional Commits type, as in `fix(<scope>): ...`, is not a hit because no issue reference follows it. Report the scan result in the stage record even when it found nothing. An operator who wants auto-close adds the keyword by hand after the pull request exists.
+Scan the title, the body, and every commit message in the range before showing them. A closing keyword attached to an issue reference closes the issue when the pull request merges. Look for `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved` (any case, with or without a colon) followed by `#<n>`, an `owner/repo#<n>` reference, or an issue URL, and for the host's own keyword list when it documents a longer one. Rewrite a hit as `Refs #<n>`. The word `fix` in a Conventional Commits type, as in `fix(<scope>): ...`, is not a hit because no issue reference follows it. Report the scan result in the stage record even when it found nothing. A user who wants auto-close adds the keyword by hand after the pull request exists.
 
 ## Shell-safe text
 

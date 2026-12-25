@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # audit
 
 > **Role.** Inventory and drift scanners that map the ecosystem and surface staleness, leakage, classification, and convention findings. The pipeline runs build → scan → classify/analyze → synthesize → render.
@@ -10,7 +8,7 @@
 |------|---------|
 | `build_inventory.py` | Walk an ecosystem root and produce a machine-readable inventory of every artifact. |
 | `build_capability_graph.py` | Build a node-edge graph of cross-artifact references (agents → skills, commands → agents). |
-| `build_plans_provenance.py` | Per-suite, per-file provenance for every plan suite under `.plans/`. |
+| `build_plans_provenance.py` | Per-suite, per-file provenance for every plan suite under the legacy `.plans/` tree, the only one that needs migrating. |
 
 ## Scan
 
@@ -20,7 +18,6 @@
 | `scan_ai_surfaces_coarse.py` | Coarse map of AI-conventions surfaces present in the working tree. |
 | `scan_drift_features.py` | Detect references to deprecated or renamed features. |
 | `scan_frontmatter.py` | Scan frontmatter consistency across artifact classes that carry it. |
-| `scan_header_coverage.py` | Detailed authorship-header coverage scan against the inventory snapshot. |
 | `scan_plan_leakage.py` | Detect planning vocabulary leaking into shipped narrative artifacts. |
 | `scan_plans_discipline.py` | Detect references to a global user-scope plans directory as a write target. |
 | `scan_secrets_pii.py` | Detect secrets, PII tokens, and host-specific absolute paths. |
@@ -59,15 +56,6 @@ dataclasses, and both the producer and the renderer depend on it. Without that
 split the scanner would import its renderer while the renderer imported the
 scanner.
 
-### Under `scan_header_coverage`
-
-| File | Purpose |
-|------|---------|
-| `header_vocabulary.py` | Status, variant, and malformation taxonomies plus the suffix and basename maps — pure declaration. |
-| `header_variants.py` | Resolve a path to its header variant, and the exception globs that exempt one. |
-| `header_banner.py` | Render the canonical header block for a variant. |
-| `header_detect.py` | Read a file head, scan it for a banner, and plan an injection. |
-
 ### Under `scan_ai_surfaces`
 
 | File | Purpose |
@@ -100,8 +88,8 @@ scanner.
 - **Canonical JSON envelope.** A scanner reads an inventory snapshot and emits the canonical envelope (`generated`, `scanner`, `inventory-source-sha256`, `hit-count`, `hits`) via `_scan_lib.emit_json`; a new scanner reuses that envelope rather than inventing a finding shape.
 - **`Hit` finding shape.** A finding record matches the `Hit` dataclass (`file`, `line`, `signal`, `severity`, `remediation`).
 - **Reuse `_scan_lib`.** Recurring scan scaffolding lives in `_scan_lib.py` — extract a shared helper there rather than copy-pasting across scanners.
-- **Root convention.** The inventory is built at the *content root* (`src/apothem`, e.g. `build_inventory --root src/apothem`), so its record paths are content-root-relative (`rules/…`, `hooks/…`). The inventory-record-resolving scanners (`check_links`, `scan_frontmatter`, `scan_drift_features`, `scan_plans_discipline`, `scan_secrets_pii`, `scan_stale_tokens`, `scan_plan_leakage`) default `--root` to that content root (`_scan_lib.CONTENT_ROOT`). Repo-root tools (`scan_ai_surfaces`, `scan_ai_surfaces_coarse`, `build_plans_provenance`, `scan_header_coverage`) anchor on the repository root and keep `--root .`; `build_inventory` and `build_capability_graph` require `--root` explicitly (no silent default). The classify and synthesize passes read each scanner's drift JSON from `--audit-dir` (default `.audit/`) by filename, so a non-default `--audit-dir` resolves correctly.
+- **Root convention.** The inventory is built at the *content root* (`src/apothem`, e.g. `build_inventory --root src/apothem`), so its record paths are content-root-relative (`rules/…`, `hooks/…`). The inventory-record-resolving scanners (`check_links`, `scan_frontmatter`, `scan_drift_features`, `scan_plans_discipline`, `scan_secrets_pii`, `scan_stale_tokens`, `scan_plan_leakage`) default `--root` to that content root (`_scan_lib.CONTENT_ROOT`). Repo-root tools (`scan_ai_surfaces`, `scan_ai_surfaces_coarse`, `build_plans_provenance`) anchor on the repository root and keep `--root .`; `build_inventory` and `build_capability_graph` require `--root` explicitly (no silent default). The classify and synthesize passes read each scanner's drift JSON from `--audit-dir` (default `.audit/`) by filename, so a non-default `--audit-dir` resolves correctly.
 - **Fail-soft reads.** File reads fail soft (UTF-8 with replacement) so a mixed-encoding corpus does not halt a scan.
 - The plans-discipline and plan-leakage scanners encode the canon's plans-locality and plain-language claims — keep them coherent with the root canon; never weaken them in the per-scanner logic.
-- **Adding a stage module:** place it in its pipeline stage, reuse `_scan_lib` for inventory loading and JSON emission, and emit the canonical envelope. **Modifying a scanner:** preserve the output schema downstream synthesis depends on. Surface any ambiguity in classification verdicts through structured inquiry or a `TODO(clarify)` marker — never invent a verdict.
+- **Adding a stage module:** place it in its pipeline stage, reuse `_scan_lib` for inventory loading and JSON emission, and emit the canonical envelope. **Modifying a scanner:** preserve the output schema downstream synthesis depends on. Surface a classification verdict the evidence does not settle through structured inquiry or a `TODO(clarify)` marker — never invent a verdict.
 - Validate a change with `python -m ruff check`, `python -m mypy` for the in-scope modules, and `python -m pytest` (audit-pipeline tests).

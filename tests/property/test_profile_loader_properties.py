@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Property tests for the profile loader, `apothem.lib.profile.load_profile_file`.
 
 The shared profile is operator-controlled text, and every CLI command reads it

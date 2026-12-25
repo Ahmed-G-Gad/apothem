@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for static-version-grep badge classification.
 
 Covers the dynamic-ref false-positive guard (a build-status badge pinned to a

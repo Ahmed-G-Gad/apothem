@@ -1,87 +1,67 @@
 ---
-title: "Postura agnóstica respecto al host"
-description: "Cómo Apothem logra una postura agnóstica respecto al host a través del perfil compartido y los adaptadores de entorno."
+title: "Postura independiente del anfitrión"
+description: "Cómo logra Apothem una postura independiente del anfitrión mediante el perfil compartido y los adaptadores de harness."
 machineTranslated: true
-sourceHash: "13ce18f1ac65a634"
+sourceHash: "adb62841a45cf858"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem se diseñó en torno a un único principio: tu configuración de gobernanza
-debería sobrevivir a cualquier entorno de ejecución de asistente concreto. El perfil compartido de Apothem
-es un archivo YAML validado por esquema en `~/.config/apothem/profile.yaml` o
-`--profile PATH`; los conjuntos de Apothem empaquetados aportan comandos, reglas, skills,
-hooks, plantillas, líneas de estado, output-styles y definiciones de delegación.
-Los adaptadores por entorno bajo `src/apothem/harnesses/<harness>/` traducen esas entradas al formato
-que requiere cada entorno compatible:
-
-```text
-Claude Code, Cursor, Gemini CLI, GitHub Copilot, Codex, Windsurf,
-OpenCode, Antigravity, Open-Claw, Hermes, Qwen Code,
-CodeBuddy, Kiro, Trae, Zed, GLM (Z.ai), Kimi Code
-```
-
-## La idea central
-
-El agnosticismo respecto al host significa que tu *intención* —quién eres, cómo quieres que se comporten los
-asistentes, las reglas que deben seguir— vive en un único lugar que ningún entorno
-posee. Los entornos son consumidores intercambiables de esa intención. Cuando llega un nuevo
-asistente, lo adoptas añadiendo un adaptador, no reescribiendo tu
-configuración. Cuando un asistente que usabas deja de interesarte, lo descartas
-sin perder la gobernanza que construiste. El perfil es el activo; el entorno
-es un destino de renderizado. Un entorno puede usarse para programar, chatear, trabajar en equipo, investigar o escribir: el perfil es agnóstico respecto a para qué sirve el entorno.
-
-Esto es una inversión deliberada. El camino habitual es configurar cada herramienta
-directamente, lo que deja tu inversión a merced de la longevidad y el
-formato de esa herramienta. Apothem trata la configuración como capital portátil y el entorno como
-una terminal desechable.
+Quién eres, cómo quieres que trabaje un asistente y las reglas que debe seguir
+viven en un archivo que no es de ninguna herramienta: tu perfil,
+`~/.config/apothem/profile.yaml`. Cada harness recibe sus propios archivos creados
+a partir de él. Puedes agregar un harness, o quitarlo, sin volver a escribir tu
+configuración.
 
 ## El problema
 
-Cada entorno de ejecución de asistente tiene su propio formato de configuración:
+Cada harness tiene su propio formato, y los archivos separados se van alejando
+entre sí:
 
 ```text
 Claude Code:    CLAUDE.md + settings.json
-Cursor:         .cursor/rules/*.mdc
+Grok Build:     .cursor/rules/*.mdc
 GitHub Copilot: .github/copilot-instructions.md
 Windsurf:       .devin/rules/
 Codex:          AGENTS.md
 ```
 
-Sin Apothem, mantienes N archivos de configuración separados que se desvían entre sí con el tiempo.
-
-## La solución de Apothem
+## Qué hace Apothem
 
 ```text
-One shared Apothem profile (YAML) + packaged cohorts
-    identity.name
-    preferences.style
-    rules[]
+Your profile (YAML) + the rules, commands, skills and hooks Apothem ships
          |
          v
-    Adapter layer (HarnessAdapter protocol — src/apothem/harnesses/<harness>/)
+    one adapter per harness
          |
-         +---> Claude Code adapter   -> ~/.claude/
-         +---> Cursor adapter        -> .cursor/rules/*.mdc
-         +---> Copilot adapter       -> .github/copilot-instructions.md
-         +---> Windsurf adapter      -> .devin/rules/
+         +---> Claude Code   -> ~/.claude/
+         +---> Grok Build    -> .cursor/rules/*.mdc
+         +---> Copilot       -> .github/copilot-instructions.md
+         +---> Windsurf      -> .devin/rules/
          +---> ...
 ```
 
-Editas el perfil compartido una vez y luego ejecutas `apothem update --harness <name>` o
-`apothem update --harness all --project <path>` para propagar el cambio.
-`apothem harnesses list` imprime el conjunto registrado.
+Editas el perfil una vez y luego lo aplicas:
+
+```bash
+apothem update --harness <name>
+apothem update --harness all --project <path>
+```
+
+`apothem status` muestra un harness que ya no coincide con el perfil, y
+`apothem update` lo corrige. `apothem harnesses list` imprime los veinte nombres.
+Nada en el perfil depende de para qué usas un harness: programar, conversar,
+investigar o escribir.
 
 ## Por qué "apothem"
 
-El nombre codifica la arquitectura. En geometría, un *apotema* es la perpendicular
-desde el **centro** de un polígono regular hasta el **punto medio de uno de sus lados**: la
-distancia única desde el núcleo hasta cada arista, idéntica en todas las direcciones. Ese
-es el diseño: un perfil compartido en el centro, diecisiete entornos equidistantes en el
-perímetro, cada materialización a la misma distancia de la fuente de verdad. El
-núcleo no cambia cuando cambia una arista; las aristas comparten una única relación con el
-núcleo. Como cada entorno procede de un único perfil, la deriva es detectable
-(`apothem status` informa de ella) y corregible (`apothem update` la vuelve a materializar).
+En geometría, la *apotema* (en inglés, *apothem*) es el segmento que va del centro
+de un polígono regular al punto medio de uno de sus lados. Tiene la misma longitud
+para todos los lados. El perfil es el centro y los harnesses son los lados: cada
+uno se crea directamente a partir del perfil, y cambiar uno no cambia los demás.
 
-## Garantías de portabilidad
+## Qué significa la marca `portability`
 
-Los comandos y los ayudantes marcados con `portability: universal` se traducen a cada entorno cuya entrada en el registro admite una superficie de comandos (convertida o de subárbol de soporte); los entornos sin ella no reciben comandos. El motor no evalúa el marcador. Los comandos y los ayudantes marcados con `portability: project-specific` pueden requerir documentación de anulación por entorno en el cuerpo del archivo.
+Cada comando y ayudante que publica Apothem lleva la marca
+`portability: universal`: su texto funciona en cualquier harness que admita un
+comando o un ayudante, en el formato propio del harness o como archivo de soporte.
+La marca es para quienes leen; Apothem no actúa según ella. Un harness sin lugar
+para comandos no recibe ninguno.

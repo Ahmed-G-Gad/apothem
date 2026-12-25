@@ -1,0 +1,163 @@
+---
+title: "Model routing"
+description: "How Apothem picks a model tier, effort level and mode per task, keeps token cost down, and the profile settings that control it."
+---
+
+The `model-routing` rule tells the assistant which model tier, how much effort and
+which mode each task gets, in your conversation and in every helper (subagent). It is
+on by default. Turn it off with:
+
+```bash
+apothem profile set orchestration.blender false
+```
+
+The tiers are `fast`, `balanced` and `deep`, cheapest first. A tier becomes a model
+only when you name one under `orchestration.routing.tiers`; otherwise the harness
+keeps its own choice. A model or effort you choose in the conversation always wins.
+
+## Which tier a task gets
+
+| Class | Examples | Tier | Effort |
+| --- | --- | --- | --- |
+| Lookup | Find a file, symbol or fact, read a value, trace an import, sort or extract at volume | `fast` | low |
+| Routine edit | One-file change, boilerplate, a test for a known behavior, a short reply or note | `balanced` | low |
+| Multi-file change | A change that crosses modules, a refactor, a migration, a long document | `balanced` | medium to high |
+| Research and synthesis | Gather and weigh sources, compare options, write a cited answer | `balanced` (`deep` when the sources conflict) | medium to high |
+| Design or judgment | Architecture, security, a race or state-machine bug, planning, setting a goal, judging work, a choice that is costly to reverse | `deep` | high |
+| Verification | Re-run checks, compare output to a contract, review a diff | `balanced` (`fast` for a mechanical check) | low to medium |
+
+Where a harness offers no model or effort choice, the class still sets how much
+context and how many tool calls the task gets.
+
+- **Mode:** design and judgment work starts in a read-only planning mode, or with
+  the plan written first. A faster, costlier speed mode is used only when you ask.
+- **Automatic model choice:** when you have your tool's own automatic choice on, it picks
+  the model. The class then sets effort, context and tool calls only.
+- **Images and audio:** they go only to a tier whose model accepts them, cropped to
+  the part that matters. Text is read as text.
+- **When a result falls short:** more effort first, then a stronger tier, and only
+  after a real attempt that had the context it needed. A failed helper task is never
+  retried unchanged.
+- **Cost:** counted per finished task, never at the price of quality. Model, effort,
+  speed and tools are settled when a task starts, because a change mid-task can
+  discard the prompt cache. Work a check can grade runs on the cheaper tier first,
+  and only the failures run again one step up.
+
+## Settings
+
+All keys sit under `orchestration` in the profile, or under
+`harnesses.<id>.orchestration` for one harness.
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `blender` | `true` | Turns the rule on or off |
+| `routing.strategy` | `composite` | `task-class`: use the table only. `execution`: start every task at `balanced`, then adjust to repeated failures, a low-confidence result or a task larger than its class. `composite`: start from the table, then adjust |
+| `routing.escalation` | `effort-first` | `effort-first`: next effort level, then next tier. `tier-first`: the reverse |
+| `routing.failure_streak` | `3` | Failures of one tool in a row before the assistant is [advised](/docs/reference/hooks#repeated-failures) to find the cause or step up. `null` turns the advice off |
+| `routing.tiers.fast`, `.balanced`, `.deep` | `null` | The model for each tier. `null` keeps the harness's choice. Prefer the harness's family name, which follows its newest model, over a dated id, unless you must reproduce a result |
+| `routing.relative_cost.fast`, `.balanced`, `.deep` | `1`, `5`, `25` | Relative price of a token, used by `apothem routing evaluate` |
+| `max_parallel_agents` | `null` | Most helpers at once for one task; `null` means as many as it needs |
+| `max_agent_depth` | `null` | Layers of helpers below your conversation; `null` leaves it to the harness |
+
+[Profile fields](/docs/reference/profile-fields) has the default and meaning of the other
+`orchestration` keys: `orchestrator`, `parallel_threshold`, `interactive_planning`,
+`refine_prompts`, `notify_setup`, `auto_skill_building`, `fix_attempts`, `retry_cap`,
+`team_failure_threshold`, `failure_escalation`, `trace_exporter` and `limits`.
+[Hooks](/docs/reference/hooks#settings-from-the-profile) says what the limits do.
+
+```bash
+apothem profile set orchestration.routing.strategy task-class
+apothem profile set orchestration.routing.tiers.deep <model id>
+apothem profile set orchestration.max_parallel_agents 3
+```
+
+Run `apothem update --harness <name>` afterwards. The values in force appear in the
+Orchestration section of the block Apothem writes to the harness's instruction file.
+
+## Prompt refinement
+
+With `orchestration.refine_prompts` on (the default), the assistant restates each request to itself before
+acting: the goal, the deliverable and what done looks like. It keeps every requirement and fits the
+wording to the model and effort in use, following the vendor's current prompting guide. The prompt you
+typed is sent as you typed it. You see the restated goal only when its meaning changed, so you can correct
+it.
+
+To turn it off:
+
+```bash
+apothem profile set orchestration.refine_prompts false
+```
+
+## Check what it costs
+
+`apothem routing evaluate` compares your sessions' cost with the cost of running
+everything on one tier, and counts how often each tier's steps succeeded. See
+[routing](/docs/cli-reference/routing).
+
+## What each harness offers
+
+Apothem names tiers and steps; the harness decides which switches exist. These
+tables list what each vendor documents, from the page linked in the row or the
+harness's convention file, `src/apothem/harnesses/<name>/STANDARD-CONVENTION-PIN.md`.
+A `—` means the pages Apothem read do not say, not that the switch is missing.
+`Pin` means the read date is in the convention file.
+
+| Harness | Effort or thinking | Planning mode | Subagent model | Read |
+| --- | --- | --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/model-config) | `/effort`, `--effort`, `effortLevel`; `effort` in a subagent file | Plan mode, `/plan` | `model` in the subagent file; default: the main conversation's | 2026-12-22 |
+| [Codex](https://learn.chatgpt.com/docs/config-file/config-reference) | `model_reasoning_effort`, also in an agent file | Plan mode, with `plan_mode_reasoning_effort` | `model` in the agent file; `agents.default_subagent_model` | 2026-12-22 |
+| [Gemini CLI](https://geminicli.com/docs/core/subagents/) | Thinking budget in a model's `thinkingConfig` | Plan Mode, on by default | `model` in the agent file; default `inherit` | 2026-12-22 |
+| [Qwen Code](https://github.com/QwenLM/qwen-code/blob/main/docs/users/configuration/settings.md) | `/effort`, `model.reasoningEffort` | Plan Mode | `model` in the agent file (`inherit`, `fast` or a model id) | 2026-12-22 |
+| GitHub Copilot | `reasoning-effort` in an agent file (VS Code, Copilot harness) | — | `model` in the agent file | 2026-11-28 |
+| [Muse Code](https://dev.meta.ai/docs/muse-code/configuration.md) | `/effort`, `--reasoning-effort`; `effort` in the agent file | `/plan` | `model` in the agent file | 2026-12-25 |
+| CodeBuddy | `effort` in the agent file | — | `model` in the agent file | 2026-11-28 |
+| OpenClaw | `thinking` in an agent's `subagents` block | — | `model` in the same block | 2026-12-22 |
+| Grok Build | — | — | `model` in the agent file; default `inherit` | 2026-12-21 |
+| [Windsurf (Devin Local)](https://docs.devin.ai/cli/changelog/stable.md) | Levels in the model picker | Plan mode | `model` in the agent file; the default is a routed model, not the parent's | 2026-12-25 |
+| [Kimi Code](https://moonshotai.github.io/kimi-code/en/configuration/config-files.md) | `effort` under `[thinking]` in `config.toml` | `/plan`, which only you can start; built-in `plan` agent | No key per agent; `[secondary_model]` in `config.toml` | 2026-12-25 |
+| [Hermes](https://hermesagent.com/docs/user-guide/configuration) | `agent.reasoning_effort` | `/plan` | `delegation.model`; default: the parent's | 2026-12-25 |
+| DeepSeek Harness | — | `/plan` | — | 2026-12-21 |
+| [Kiro](https://kiro.dev/docs/models/effort/) | Effort setting beside the model, on models that support it | [Plan mode](https://kiro.dev/docs/specs/plan/), and specs | `model` in the agent file | 2026-12-25 |
+| Trae | — | — | `model` in the agent file, one of Trae's built-in ids | 2026-11-28 |
+| Cline | — | `/deep-planning` | — | 2026-12-21 |
+| [OpenCode](https://opencode.ai/docs/agents/) | A variant after the model id, such as `#high` | Built-in Plan agent | `model` in the agent settings; default: the parent's | 2026-12-25 |
+| [Zed](https://zed.dev/docs/ai/agent-settings.md) | Thinking effort | — | `agent.subagent_model`; default: the parent's | 2026-12-25 |
+| Antigravity | — | — | — | Pin |
+| GLM (Z.ai) | That of the coding agent it runs in | Same | Same | Pin |
+
+In Claude Code the effort levels are `low`, `medium`, `high`, `xhigh` and `max`;
+some models have no `xhigh`. `ultrathink` in a prompt asks for deeper reasoning on
+that turn and leaves the session's effort level as it is. `ultracode` is a separate
+switch, not a level: with it on, Claude runs dynamic workflows for larger tasks.
+Apothem never turns it on. See
+[model configuration](https://code.claude.com/docs/en/model-config) (read 2026-12-24).
+
+### Context, cache and parallel work
+
+| Harness | Compaction | Prompt cache | Subagents at once | Subagent depth |
+| --- | --- | --- | --- | --- |
+| Claude Code | Automatic, and `/compact`; the window is set with `autoCompactWindow` | [Five minutes, or one hour](https://code.claude.com/docs/en/prompt-caching) on a subscription within its included usage | [64, or 32 with 4 GB of memory or less](https://code.claude.com/docs/en/sub-agents); `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | 3 layers; `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` |
+| Codex | Automatic; `model_auto_compact_token_limit` | — | `agents.max_concurrent_threads_per_session`; unset, Codex chooses | — |
+| Gemini CLI | At a share of the window, `model.compressionThreshold` (default 0.5) | — | — | 1: a subagent cannot call another |
+| Qwen Code | Automatic; `context.autoCompactThreshold` (default 0.85) and `context.autoCompactTokenLimit` | Forks share the parent's cached prefix | — | 5; `model.maxSubagentDepth` |
+| Hermes | [Automatic](https://hermesagent.com/docs/user-guide/configuration); `compression.threshold` (default 0.5) | — | 10; `delegation.max_concurrent_children` | 1; `delegation.max_spawn_depth` |
+| OpenClaw | [Automatic](https://docs.openclaw.ai/concepts/compaction.md) at 85%, after a memory save | — | `agents.defaults.subagents.maxConcurrent` | `maxSpawnDepth`, listed on the entries page only |
+| Windsurf (Devin Local) | [Automatic](https://docs.devin.ai/cli/changelog/stable.md), and `/compact` | — | — | `max-nesting` in the agent file |
+| Antigravity | [Automatic](https://antigravity.google/docs/commands/compact) near the model's limit, and `/compact` | — | — | — |
+| Cline | [Automatic](https://docs.cline.bot/features/auto-compact) near the model's limit, and `/compact` | — | — | — |
+| CodeBuddy | Automatic while `autoCompactEnabled` is on; `autoCompactWindow` | — | — | — |
+| DeepSeek Harness | Automatic; `thresholdRatio` (default 0.8), and `/compact` | — | — | — |
+| GitHub Copilot | [Copilot CLI](https://docs.github.com/en/copilot/concepts/prompting-and-context/context-management): automatic at about 80%, and `/compact`; other clients differ | — | — | — |
+| Grok Build (desktop) | [Happens](https://docs.grok.com/build/agents-window/hooks); no setting is documented | — | — | — |
+| Grok Build (terminal) | [Automatic](https://docs.grok.com/build/settings/reference); `auto_compact_threshold_percent` (default 85) | — | — | — |
+| Kimi Code | [Automatic](https://moonshotai.github.io/kimi-code/en/configuration/config-files.md); `compaction_trigger_ratio` (default 0.85) | — | — | — |
+| Kiro | [Automatic](https://kiro.dev/docs/compaction.md); the IDE has no manual command | — | — | — |
+| Muse Code | [Automatic](https://dev.meta.ai/docs/muse-code/interactive) when the context fills, and `/compact` | — | — | — |
+| OpenCode | [Automatic](https://opencode.ai/docs/compaction.md); `buffer` (default 15% of the window, at least 16k, kept free) | — | — | — |
+| Trae | [Automatic](https://docs.trae.ai/ide/context-compaction) for the built-in Agent and Max-mode agents, and a Compact button | — | — | — |
+| Zed | [Automatic](https://zed.dev/docs/ai/agent-settings.md), and `/compact`; `agent.auto_compact` (default 90%) | — | — | — |
+| GLM (Z.ai) | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in Claude Code; Z.ai's pages give different values | That of the coding agent | Same | Same |
+
+A dash means the pages read say nothing about it. The read dates are those of the first
+table. `orchestration.max_parallel_agents` and `orchestration.max_agent_depth` ask the
+assistant to use fewer helpers or layers; they cannot raise a harness's own limit.

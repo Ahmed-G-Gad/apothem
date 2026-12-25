@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the root-based standalone-matcher API in ``_grep_base``.
 
 ``_grep_base`` hoists two matcher skeletons. The path-based

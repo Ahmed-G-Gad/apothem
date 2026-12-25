@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: MIT
 
-// npx launcher for the apothem CLI.
+// npx launcher for the Apothem CLI.
 //
 // Locates a Python 3.10+ interpreter, points PYTHONPATH at the package's
 // source tree (vendored dependencies first, then the engine), and executes
@@ -59,6 +58,7 @@ const fullPathEntry =
   process.platform === "win32"
     ? /^([A-Za-z]:[\\/]|[\\/]{2})/
     : /^\//;
+/** The user's own PYTHONPATH, with only its full-path entries. */
 const userPythonPath = (process.env.PYTHONPATH || "")
   .split(delimiter)
   .filter((entry) => entry && fullPathEntry.test(entry));
@@ -122,6 +122,10 @@ if (process.env.APOTHEM_PYTHON) {
 }
 candidates.push(["python3"], ["python"], ["py", "-3"]);
 
+/**
+ * True when `candidate` starts a Python this launcher can use. Its program name
+ * is replaced by the full path that was found.
+ */
 function probe(candidate) {
   const resolved = resolveProgram(candidate[0]);
   if (!resolved) {
@@ -179,7 +183,8 @@ const run = spawnSync(command, [...lead, "-c", engineProgram, ...process.argv.sl
 // clean exit.
 if (run.error) {
   process.stderr.write(
-    `apothem: failed to run '${command}': ${run.error.message}\n`,
+    `apothem: failed to run '${command}': ${run.error.message}\n` +
+      "Point APOTHEM_PYTHON at a Python that runs, then retry.\n",
   );
   process.exit(1);
 }

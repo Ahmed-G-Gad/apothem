@@ -1,137 +1,86 @@
 ---
 title: "/plan-design"
-description: "/plan-design — Produz um artefato abrangente de projeto arquitetural, salvo como _inputs/design.md."
+description: "Escreve o desenho de um plano revisado, em qualquer área, ou um rascunho de desenho a partir de notas."
 machineTranslated: true
-sourceHash: "0f12613f655d5717"
+sourceHash: "81de82e1bf6adda7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Papel:** Arquiteto
-- **Posição no pipeline:** condicional, pós-revisão, pré-execução
+Descreve as partes que um plano vai construir, como elas se conectam e por quê,
+antes que qualquer coisa seja construída. Use-o quando o trabalho tem partes que precisam se
+encaixar:
 
-Produz o artefato de projeto arquitetural em `_inputs/design.md` quando uma suíte
-de planejamento tem trabalho com arquitetura. É intencionalmente condicional: uma suíte
-de prosa, documentação, metadados ou fixtures restritas vai de `/plan-review`
-direto para `/plan-execute`; uma suíte que altera componentes, interfaces,
-esquemas, fluxo de dados, adaptadores, topologia de publicação, limites de
-segurança ou comportamento em tempo de execução passa primeiro por
-`/plan-design`.
+- **Software:** componentes, interfaces públicas, schemas, configuração, fluxo de
+  dados, fronteiras de segurança, desempenho, concorrência, logs e métricas ou
+  publicação de versões.
+- **Um manuscrito:** o encadeamento das seções e as afirmações, figuras e resultados
+  que elas compartilham.
+- **Um estudo:** braços, medidas, instrumentos e a análise que os usa.
+- **Um curso ou um evento:** sessões, aquilo de que cada uma depende, pessoas, salas e
+  horários.
+- **Um design visual ou de produto:** telas, estados, componentes e fluxos.
 
-## Invocação canônica
+Para outros planos, ele para e diz que não se aplica; vá direto para a
+verificação de prontidão do [`/plan-verify`](/docs/pipeline/plan-verify).
 
-```bash
-/plan-design path/to/plan-suite/
+## Uso
+
+```text
+/plan-design [path/to/plan-suite/ | brief or notes file] [--artifacts propose|none|LIST]
+             [--refine-existing] [--dry-run] [--override]
 ```
 
-Com argumentos:
+| Argumento | O que faz |
+| --- | --- |
+| `path/to/plan-suite/` | A suíte. Padrão: [a mais recente](/docs/pipeline#rules-the-plan-commands-share). |
+| `brief or notes file` | Escreve um rascunho de desenho antes de existir qualquer especificação. |
+| `--artifacts` | O que criar além do texto: `propose` (padrão), `none` ou a sua própria lista, como `"floor plan, evacuation simulation"`. Veja abaixo. |
+| `--refine-existing` | Parte do desenho atual da suíte. |
+| `--dry-run` | Informa as partes, os diagramas e as questões em aberto que abordaria e não grava nada. |
+| `--override` | Roda mesmo quando a etapa anterior está faltando e registra isso em `PLAN-NOTES.md`. |
 
-```bash
-/plan-design [path/to/plan-suite/] [--refine-existing] [--dry-run]
-```
+## Protótipos, desenhos, simulações e vídeo
 
-## Entradas
+Algumas questões só se resolvem quando você pode ver ou experimentar algo concreto. Para cada uma delas, o
+comando propõe criar algo: uma planta baixa, um mockup clicável, a análise de um estudo executada
+com dados simulados, uma aula de amostra, um storyboard, uma animação curta. Você vê a lista
+primeiro, com a ferramenta, o tempo e o custo quando conhecidos, e ele faz só o que você aceitar.
 
-Suíte de planejamento revisada + `_spec/spec.md` + `_inputs/handoff-manifest.yml` +
-cartões de pontuação de revisão PASS de `/plan-review`.
+- **Usa o que você tem:** as ferramentas do seu projeto, o que a sua ferramenta de programação faz
+  por conta própria e as skills instaladas. Ele pergunta antes de instalar, pagar ou enviar algo
+  para fora.
+- **Quando falta uma ferramenta,** ele faz uma versão mais simples (um SVG, uma página web, imagens
+  estáticas ou um briefing escrito a partir do qual alguém possa trabalhar) e diz a você o que essa
+  versão não consegue mostrar.
+- **Um se apoia no outro.** Um cenário alimenta um storyboard, que alimenta uma animação. Quando um
+  muda, os que foram feitos a partir dele são marcados como desatualizados.
+- **Ele diz o que é só um conceito.** Tudo de que a segurança depende é marcado como "não destinado a
+  construção nem a uso" até que uma pessoa qualificada o assine.
 
-## Saídas
+## A partir de notas
 
-`_inputs/design.md` mais um `_inputs/handoff-manifest.yml` aumentado que carrega
-o caminho do artefato de projeto, o resultado da comporta de projeto, o resultado
-da cobertura de sete eixos e o resumo da Matriz de Vinculação Bidirecional.
+Informe um arquivo em vez de uma suíte para obter um desenho marcado
+com `status: draft`. Quando o arquivo não pertence a nenhuma suíte, uma nova é
+criada e o arquivo é copiado para ela. Em seguida, execute
+[`/plan-spec`](/docs/pipeline/plan-spec), que lê o rascunho; execute `/plan-design`
+de novo depois da revisão.
 
-## Comporta de aplicabilidade
+## O que pode dar errado
 
-Execute `/plan-design` quando ao menos uma fase posterior declarar ou implicar:
+- **`Blocked: run /plan-review first`.** A suíte não tem notas de revisão.
+- **Uma nota de revisão é FAIL.** Em `SHARED` e acima, ele pergunta como
+  prosseguir. Em `PUBLIC_LAUNCH`, você precisa corrigir o plano.
+- **O desenho precisa de algo que a especificação não cobre.** Volte
+  para `/plan-spec`; se só as fases precisarem mudar, execute
+  [`/plan-generate`](/docs/pipeline/plan-generate) novamente.
 
-- Alterações de disposição de fonte, de limite de pacote, de limite de adaptador
-  ou de limite de módulo.
-- Interfaces públicas, protocolos, esquemas, contratos de configuração ou
-  comportamento da CLI.
-- Fluxo de dados entre componentes, ordenação de ciclo de vida, transições de
-  estado ou arestas de dependência.
-- Arquitetura de segurança, desempenho, concorrência, observabilidade,
-  implantação, publicação ou cadeia de suprimentos.
-- Uma passagem posterior de `/architecture-review` que deve rastrear a
-  implementação de volta a um artefato de projeto.
+## O que ele grava
 
-Pule `/plan-design` quando a suíte se limitar a edições de texto, atualizações de
-inventário gerado, atualizações restritas de fixtures, correções pontuais de
-documentação ou outro trabalho cuja implementação possa ser verificada sem uma
-superfície de rastreamento arquitetural. O caminho de pulo é explícito:
-`/plan-review` registra a classificação de não-arquitetura e, em seguida,
-`/plan-execute` continua a partir da suíte de planejamento revisada.
+`_inputs/design.md`: as partes e suas interfaces, diagramas e cada decisão com as
+alternativas e os prós e contras. Dois arquivos de trabalho podem ficar ao lado,
+`design-input-inventory.md` e `design-decomposition.md`. `/plan-execute` e
+[`/architecture-review`](/docs/pipeline/architecture-review) leem o desenho.
 
-## Jusante
+`_outputs/design/`: os artefatos que você aceitou, as fontes editáveis deles e `index.md`, que diz
+qual pergunta cada um responde e o que ele mostrou.
 
-`/plan-execute` consome o artefato de projeto para fases com arquitetura.
-`/architecture-review` consome o mesmo artefato durante a Sequência de Revisão de
-Auditoria. Se `_inputs/design.md` estiver ausente para trabalho com arquitetura,
-a revisão de arquitetura para e reencaminha a suíte de volta por `/plan-design`.
-
-## Fases do fluxo de trabalho
-
-O comando segue seis fases de transformação específicas de arquitetura:
-
-1. **Ingestão de entrada** — Lê a suíte revisada, os cartões de pontuação, as
-   saídas de fase e o manifesto de repasse; bloqueia diante de evidência de
-   revisão ausente ou falha em SHARED+.
-2. **Decomposição arquitetural** — Percorre Arquitetura, Concorrência,
-   Desempenho, Segurança, Testes, Tooling e Observabilidade; identifica
-   componentes, arestas e questões arquiteturais abertas.
-3. **Projeto de interface de componentes** — Define interfaces públicas,
-   contratos de protocolo, esquemas, invariantes, modos de falha e limites de
-   inversão de dependência.
-4. **Ratificação de vinculações entre componentes** — Fecha cada aresta a
-   montante, a jusante, irmã, de critério e de âncora; emite uma Matriz de
-   Vinculação Bidirecional quando o grafo de componentes cruza o limiar da
-   matriz.
-5. **Emissão do artefato de projeto** — Escreve `_inputs/design.md` com seções de
-   componentes, diagramas, registros de decisão, resultado de validação e
-   vinculações.
-6. **Comporta de validação do projeto** — Executa a comporta de pré-emissão de
-   quinze barras; atualiza `_inputs/handoff-manifest.yml` apenas após o projeto
-   passar.
-
-## Forma do artefato de projeto
-
-O `_inputs/design.md` emitido contém:
-
-- Resumo executivo com contagem de componentes e cobertura de sete eixos.
-- Uma seção por componente principal, ordenada das superfícies internas de
-  domínio para os adaptadores e superfícies de operador externos.
-- Diagramas Mermaid de arquitetura, sequência, estado ou dependência onde a
-  estrutura seria ambígua de outro modo.
-- Registros de decisão arquitetural resolvidos com alternativas, compensações e
-  notas de reversibilidade.
-- Resultado da comporta de validação e Matriz de Vinculação Bidirecional quando
-  aplicável.
-- As próprias vinculações de cinco direções do artefato para as superfícies de
-  planejamento a montante e a jusante.
-
-## Modos de falha
-
-| Sintoma | Causa | Recuperação |
-|---------|-------|----------|
-| Pré-requisito incompleto | Fase dependente não concluída | Conclua primeiro a fase a montante |
-| Comporta de qualidade FAIL | A saída não atende aos padrões | Corrija a saída e reexecute |
-| Falta a suíte revisada | Suíte de planejamento ou cartões de revisão ausentes | Execute `/plan-generate`, depois `/plan-review` |
-| Suíte de não-arquitetura | Nenhuma fase precisa de uma superfície de rastreamento arquitetural | Registre o pulo e continue para `/plan-execute` |
-| Revisão de arquitetura bloqueia | `_inputs/design.md` ausente para implementação com arquitetura | Execute `/plan-design`, depois reexecute `/architecture-review` |
-
-## Exemplos
-
-```bash
-# Dry-run para pré-visualizar aplicabilidade, contagem de componentes e questões abertas
-/plan-design --dry-run
-
-# Emite o projeto para uma suite com arquitetura nomeada
-/plan-design path/to/plan-suite/
-```
-
-## Referências cruzadas
-
-- [Visão geral do pipeline](/docs/pipeline)
-- [/plan-execute](/docs/pipeline/plan-execute)
-- [/architecture-review](/docs/pipeline/architecture-review)
-- [Modelo de Suíte de Planejamento Mestra](/docs/reference/commands)
+Próximos passos: [`/plan-verify --mode readiness`](/docs/pipeline/plan-verify).

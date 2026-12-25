@@ -1,62 +1,39 @@
 ---
 title: "/a11y-audit"
-description: "/a11y-audit — 렌더링되는 모든 페이지에 대한 WCAG 2.2 AA 접근성 감사."
+description: "렌더링된 웹 페이지를 WCAG 2.2 AA에 비추어 감사합니다."
 machineTranslated: true
-sourceHash: "541c5f5146eea5d5"
+sourceHash: "e7275f6e180e3bfa"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **역할:** 접근성 감사자
-- **파이프라인 위치:** 포트리스
+사이트의 모든 페이지를 WCAG 2.2 AA 수준에 맞는지 검사하고, 발견 사항을 페이지별로
+순위를 매깁니다. 시각 디자인에 대한 비평이 필요하면 대신 `design-critic`을 요청하세요.
 
-렌더링되는 모든 페이지에 대한 WCAG 2.2 AA 접근성 감사.
+## 사용법
 
-## 표준 호출
-
-```bash
-/a11y-audit
+```text
+/a11y-audit path/to/site/ or URL [--focus PAGE_OR_DIR] [--dry-run]
 ```
 
-인수와 함께:
+| 인수 | 하는 일 |
+| --- | --- |
+| `path/to/site/ or URL` | 필수. 빌드된 사이트 폴더, 또는 접속 가능한 스테이징이나 프로덕션 사이트의 주소. |
+| `--focus PAGE_OR_DIR` | 이 페이지나 폴더만 검사합니다. |
+| `--dry-run` | 검사할 대상을 보고하고 아무것도 쓰지 않습니다. |
 
-```bash
-/a11y-audit [path/to/site/ or URL] [--focus PAGE_OR_DIR] [--dry-run]
-```
+## 예상되는 동작
 
-## 입력
+- 프로젝트 자체의 접근성 도구를 실행하고, 없으면 axe-core, Pa11y, Lighthouse 같은 도구를
+  실행합니다. 브라우저가 있으면 렌더링된 페이지에서 키보드 사용도 검사합니다.
+- 어떤 도구로도 검사할 수 없는 항목은 손으로 확인하거나 “확인하지 않음”으로 기록합니다.
+- AAA 수준은 승인했을 때만 검사합니다.
 
-배포되었거나 로컬에서 제공되는 프로젝트 웹사이트
+## 잘못될 수 있는 것
 
-## 출력
+- **사이트의 페이지가 어디서 끝나는지 분명하지 않으면 시작하지 않습니다.** `--focus`를
+  주세요.
+- **사이트에 로그인이 필요한 경우.** 어떻게 진행할지 묻습니다.
 
-A11y 발견 사항: `_inputs/a11y-audit-findings.md`
+## 작성하는 파일
 
-## 하류
-
-감사 검토 시퀀스의 접근성 감사 단계
-
-## 워크플로 페이즈
-
-이 명령은 다섯 개의 감사 단계를 실행합니다. 입력 수집, 페이지별 감사, 발견 사항별 분류, 발견 사항 출력, 그리고 검증 게이트입니다.
-
-## 실패 모드
-
-| 증상 | 원인 | 복구 |
-|---------|-------|----------|
-| 품질 게이트 FAIL | 출력이 기준을 충족하지 않음 | 출력을 수정하고 다시 실행한다 |
-| 입력 파일 누락 | 사이트 경로 또는 URL을 해석할 수 없음 | 빌드된 사이트 디렉터리 또는 접근 가능한 URL을 전달한다 |
-
-## 예시
-
-```bash
-# Dry-run to preview what would happen
-/a11y-audit --dry-run
-
-# Execute against a built site directory
-/a11y-audit path/to/site/
-```
-
-## 상호 참조
-
-- [파이프라인 개요](/docs/pipeline)
-- [마스터 플랜 스위트 템플릿](/docs/reference/commands)
+`_inputs/a11y-audit-findings.md`.
+[감사 공통 규칙](/docs/pipeline#rules-the-audits-share)을 참고하세요.

@@ -1,63 +1,35 @@
 ---
 title: "/supply-chain-audit"
-description: "/supply-chain-audit — Auditoría de cadena de suministro frente a los estándares SLSA + Sigstore + SBOM."
+description: "Audita un flujo de publicación: procedencia, firma, SBOM, acciones fijadas y permisos."
 machineTranslated: true
-sourceHash: "ead7430551f8a6af"
+sourceHash: "38cdaf3009ea45a5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Auditor de cadena de suministro
-- **Posición en la canalización:** fortaleza
+Comprueba cómo un proyecto compila y publica, según la pista Build de SLSA, Sigstore y
+OpenSSF Scorecard. Para los paquetes que usa el proyecto, ejecuta
+[`/dependency-audit`](/docs/pipeline/dependency-audit); esta auditoría lee sus hallazgos
+cuando existen.
 
-Auditoría de cadena de suministro frente a los estándares SLSA + Sigstore + SBOM.
+## Uso
 
-## Invocación canónica
-
-```bash
-/supply-chain-audit
+```text
+/supply-chain-audit path/to/repo/ [--focus AXIS] [--dry-run]
 ```
 
-Con argumentos:
+| Argumento | Qué hace |
+| --- | --- |
+| `path/to/repo/` | Obligatorio. El repositorio. |
+| `--focus AXIS` | Comprueba un área: `slsa`, `sigstore`, `sbom`, `scorecard`, `reuse`, `action-pinning` o `permissions`. |
+| `--dry-run` | Informa qué comprobaría y no escribe nada. |
 
-```bash
-/supply-chain-audit [path/to/repo/] [--focus AXIS] [--dry-run]
-```
+## Qué necesita
 
-## Entradas
+Al menos una configuración de CI, un script de publicación o un manifiesto de compilación; sin ninguno
+se niega. Sin CI, pregunta antes de continuar.
 
-Canalización de publicación del repositorio anfitrión
+Un proyecto que firma con un esquema distinto de Sigstore se evalúa según su propio esquema.
 
-## Salidas
+## Qué escribe
 
-Hallazgos de cadena de suministro en `_inputs/supply-chain-audit-findings.md`
-
-## Aguas abajo
-
-La etapa supply-chain-audit de la Secuencia de Revisión de Auditoría
-
-## Fases del flujo de trabajo
-
-El comando ejecuta cinco fases de auditoría: ingesta de entradas, recorrido por eje, clasificación por hallazgo, emisión de hallazgos y la puerta de validación.
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Prerrequisito incompleto | Fase dependiente no terminada | Completa primero la fase aguas arriba |
-| Puerta de calidad FAIL | La salida no cumple los estándares | Corrige la salida y vuelve a ejecutar |
-| Destino rechazado | El destino no tiene una superficie de lanzamiento | Indica una raíz de repositorio con .github/workflows/, un script de lanzamiento o un manifiesto de compilación |
-
-## Ejemplos
-
-```bash
-# Dry-run to preview what would happen
-/supply-chain-audit --dry-run
-
-# Execute against a host repository
-/supply-chain-audit path/to/repo/
-```
-
-## Referencias cruzadas
-
-- [Visión general de la canalización](/docs/pipeline)
-- [Plantilla de Suite de Plan Maestra](/docs/reference/commands)
+`_inputs/supply-chain-audit-findings.md`. Consulta las
+[reglas que comparten las auditorías](/docs/pipeline#rules-the-audits-share).

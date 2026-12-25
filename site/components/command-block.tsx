@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-
 'use client';
+
+// A block of shell commands with a copy button.
 
 import * as React from 'react';
 import { Check, Copy } from 'lucide-react';

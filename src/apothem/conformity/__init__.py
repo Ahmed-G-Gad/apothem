@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Pre-emission conformity gate — the standalone validators and their orchestrator.
 
 This package holds the mechanical fraction of Apothem's pre-emission gate: a set

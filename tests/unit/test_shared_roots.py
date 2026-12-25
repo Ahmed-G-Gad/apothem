@@ -1,14 +1,12 @@
-# SPDX-License-Identifier: MIT
-
 """Shared roots: one declared owner, and harness-neutral text in shared files.
 
 Several harnesses load the same instruction file. A project ``AGENTS.md`` is
-read by Codex, Cursor, GitHub Copilot, Kiro, Devin Desktop, OpenCode, Hermes,
+read by Cline, Codex, GitHub Copilot, Grok Build, Kiro, Devin Desktop, OpenCode, Hermes,
 Antigravity, CodeBuddy, Zed and Claude Code as well as Kimi Code; a project
 ``GEMINI.md`` is read by Antigravity, the Copilot CLI and Zed as well as Gemini
 CLI;
 ``~/.gemini/GEMINI.md`` is the global context file of both Gemini CLI and
-Antigravity; and Devin Desktop imports the Cursor rules file
+Antigravity; and Devin Desktop imports the Grok Build rules file
 ``.cursor/rules/apothem-rules.mdc``, which Hermes also loads as its last
 project context fallback. An Apothem block written there must not tell
 every one of those tools that it is one particular harness.
@@ -47,7 +45,8 @@ _SHARED_ANCHOR_TEMPLATES = (
     "harnesses/gemini_cli/templates/GEMINI.md",
     "harnesses/antigravity/templates/GEMINI.md",
     "harnesses/github_copilot/templates/copilot-instructions.md",
-    "harnesses/cursor/templates/apothem-rules.mdc",
+    "harnesses/grok_build/templates/apothem-rules.mdc",
+    "harnesses/muse_code/templates/AGENTS.md",
 )
 
 _DISPLAY_NAMES = sorted(
@@ -214,9 +213,18 @@ def test_private_instruction_targets_are_real_registry_targets() -> None:
 def test_codex_owns_the_shared_agents_skills_root() -> None:
     root = _DECLARED["~/.agents/skills"]
     assert root.owner == "codex"
-    # Cursor, GitHub Copilot, Windsurf and Zed write the same copy Codex does;
-    # the ledger decides which install removes it. The rest only load it.
-    assert root.co_installers == ("cursor", "github-copilot", "windsurf", "zed")
+    # Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf
+    # and Zed write the same copy Codex does; the ledger decides which install
+    # removes it. The rest only load it.
+    assert root.co_installers == (
+        "cline",
+        "deepseek-harness",
+        "github-copilot",
+        "grok-build",
+        "muse-code",
+        "windsurf",
+        "zed",
+    )
     assert {
         "antigravity",
         "gemini-cli",
@@ -247,13 +255,18 @@ def test_agents_skills_root_writers_are_the_manifest_entries_for_it() -> None:
     assert writers == {root.owner, *root.co_installers}
 
 
-def test_support_roots_are_written_by_codex_and_the_seven_rules_adapters() -> None:
+def test_support_roots_are_written_by_the_user_scope_and_rules_adapters() -> None:
+    # Codex, Cline and DeepSeek Harness, the user-scope adapters whose skills
+    # cite the corpus, and the project-scope rules adapters.
     expected = {
+        "cline",
         "codex",
         "codebuddy",
-        "cursor",
+        "deepseek-harness",
+        "grok-build",
         "github-copilot",
         "kiro",
+        "muse-code",
         "trae",
         "windsurf",
         "zed",
@@ -333,33 +346,37 @@ def test_opencode_loads_claude_md_only_without_its_global_agents_md() -> None:
     assert "configuration folder holds no AGENTS.md" in condition
 
 
-def test_cursor_reads_the_claude_code_agents_folder() -> None:
-    root = _DECLARED["~/.claude/agents"]
-    assert root.owner == "claude-code"
-    assert root.readers == ("cursor",)
-    assert not root.reader_conditions
+def test_muse_code_loads_claude_md_unless_it_uses_its_own_rules() -> None:
+    # The Muse Code changelog for 1.4.23 (read 2026-12-21) names the user rules
+    # file as ~/.claude/CLAUDE.md or rules in Muse Code's own config folder.
+    root = _DECLARED["~/.claude/CLAUDE.md"]
+    assert "muse-code" in root.readers
+    assert "https://dev.meta.ai/docs/muse-code/changelog" in root.evidence
+    condition = root.reader_conditions["muse-code"]
+    assert "its own configuration folder" in condition
+
+
+def test_the_claude_code_skill_and_agent_folders_are_not_shared() -> None:
+    # The Claude Code install loads its skills and agents from the Apothem
+    # plugin, so it writes neither folder and no other tool gets its copies.
+    assert "~/.claude/skills" not in _DECLARED
+    assert "~/.claude/agents" not in _DECLARED
 
 
 def test_the_codex_agents_folder_is_not_shared() -> None:
-    # Cursor's subagents page no longer lists the Codex folders (re-read
-    # 2026-11-28 and 2026-11-29), and no other tool documents loading it.
+    # Grok Build's subagents page does not list the Codex folders (re-read
+    # 2026-12-21), and no other tool documents loading it.
     assert "~/.codex/agents" not in _DECLARED
-
-
-def test_github_copilot_is_not_a_reader_of_the_claude_agents_folder() -> None:
-    # The VS Code docs list ~/.claude/agents for the Anthropic Claude harness,
-    # not for the Local harness that GitHub Copilot uses.
-    assert "github-copilot" not in _DECLARED["~/.claude/agents"].readers
 
 
 @pytest.mark.parametrize(
     ("path", "owner", "import_section"),
     [
-        ("<project>/.cursor/rules/apothem-rules.mdc", "cursor", "#cursor"),
+        ("<project>/.cursor/rules/apothem-rules.mdc", "grok-build", "#cursor"),
         ("~/.claude/CLAUDE.md", "claude-code", "#claude-code"),
     ],
 )
-def test_windsurf_reads_the_rule_files_of_the_cursor_and_claude_code_installs(
+def test_windsurf_reads_the_rule_files_of_the_grok_build_and_claude_code_installs(
     path: str, owner: str, import_section: str
 ) -> None:
     # Devin's configuration import reads .cursor/rules/*.mdc and
@@ -378,9 +395,9 @@ def test_windsurf_reads_the_rule_files_of_the_cursor_and_claude_code_installs(
     )
 
 
-def test_hermes_reads_the_cursor_rules_file_only_as_its_last_fallback() -> None:
+def test_hermes_reads_the_grok_build_rules_file_only_as_its_last_fallback() -> None:
     # Hermes loads one kind of project context per session, the first with a
-    # non-empty file, and the Cursor rules come after .hermes.md or HERMES.md,
+    # non-empty file, and the Grok Build rules come after .hermes.md or HERMES.md,
     # the AGENTS.md chain (where AGENTS.override.md counts too) and CLAUDE.md.
     root = _DECLARED["<project>/.cursor/rules/apothem-rules.mdc"]
     assert root.readers == ("hermes", "windsurf")
@@ -400,12 +417,24 @@ def test_hermes_reads_the_project_agents_md_only_without_its_own_file() -> None:
         "codebuddy",
         "codex",
         "hermes",
+        "muse-code",
+        "qwen-code",
         "zed",
     }
     assert root.reader_conditions["hermes"] == (
         "only when the project has no .hermes.md or HERMES.md and no "
         "AGENTS.override.md beside it"
     )
+
+
+def test_muse_code_reads_the_project_agents_md_only_in_a_trusted_workspace() -> None:
+    # Muse Code loads project instruction files only after the user trusts the
+    # workspace (https://dev.meta.ai/docs/muse-code/configuration).
+    root = _DECLARED["<project>/AGENTS.md"]
+    assert root.reader_conditions["muse-code"] == (
+        "only in a workspace the user trusts"
+    )
+    assert "https://dev.meta.ai/docs/muse-code/configuration" in root.evidence
 
 
 def test_codex_reads_the_project_agents_md_only_without_an_override_beside_it() -> None:
@@ -474,11 +503,11 @@ def test_zed_reads_each_shared_project_file_only_without_an_earlier_one() -> Non
     assert f"<project>/{_ZED_INSTRUCTION_ORDER[0]}" in zed.target_paths
 
 
-def test_the_cursor_rules_file_keeps_the_frontmatter_devin_loads_always() -> None:
-    # Devin keeps an imported Cursor rule active in every session only with
+def test_the_grok_build_rules_file_keeps_the_frontmatter_devin_loads_always() -> None:
+    # Devin keeps an imported Grok Build rule active in every session only with
     # alwaysApply: true; with globs alone it applies to matching files.
-    text = (_PACKAGE_ROOT / "harnesses/cursor/templates/apothem-rules.mdc").read_text(
-        encoding="utf-8"
-    )
+    text = (
+        _PACKAGE_ROOT / "harnesses/grok_build/templates/apothem-rules.mdc"
+    ).read_text(encoding="utf-8")
     frontmatter = text.split("---", 2)[1]
     assert re.search(r"(?m)^alwaysApply: true$", frontmatter)

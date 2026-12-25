@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag artifacts emitted to non-canonical locations or without provenance.
 
 Why this enforcement exists. The canonical-layout rule M12 + the
@@ -64,7 +62,7 @@ RATIFIED_OUTPUT_PREFIXES: Final[tuple[str, ...]] = (
 # root by universal convention. Harness-config singleton settings.json
 # lives at the harness config root for every integrated harness —
 # `~/.claude/settings.json` for Claude Code, `.vscode/settings.json` for
-# VS Code, `~/.cursor/settings.json` for Cursor, etc. — and is canonical
+# VS Code, etc. — and is canonical
 # by basename per the module docstring's harness-config-subtree clause.
 RATIFIED_ROOT_FILENAMES = frozenset(
     {
@@ -102,23 +100,45 @@ RATIFIED_ROOT_FILENAMES = frozenset(
 )
 
 # Provenance markers — any one of these in the content body satisfies
-# the M14 producer-attribution requirement. Source-language artifacts
-# satisfy provenance via the canonical SPDX authorship-header banner
-# enforced by `file-header-grep`; the SPDX-License-Identifier line is
-# the machine-readable producer-attribution marker per the REUSE
-# specification, mirroring how Markdown artifacts satisfy it via the
-# `## Bindings` section or frontmatter `description:` field.
+# the M14 producer-attribution requirement. Markdown artifacts satisfy it
+# via the `## Bindings` section or frontmatter `description:` field.
 PROVENANCE_RE: Final[re.Pattern[str]] = re.compile(
-    r"(?:provenance:|## Bindings\b|^---\s*$.*?\bdescription:|SPDX-License-Identifier:)",
+    r"(?:provenance:|## Bindings\b|^---\s*$.*?\bdescription:)",
     re.MULTILINE | re.DOTALL,
 )
 
 # Trivial-by-extension carve-out: data files (`.json`, `.yml`, `.yaml`,
 # `.toml`) and lockfiles can satisfy provenance via their parent
-# package-manifest contract; per-file frontmatter is not required for
-# these classes.
+# package-manifest contract, and source-language files via version-control
+# history and the licensing declared once in `REUSE.toml`; per-file
+# frontmatter is not required for these classes.
 TRIVIAL_PROVENANCE_EXTENSIONS: Final[frozenset[str]] = frozenset(
-    {".json", ".yaml", ".yml", ".toml", ".lock", ".cfg", ".ini"}
+    {
+        ".json",
+        ".yaml",
+        ".yml",
+        ".toml",
+        ".lock",
+        ".cfg",
+        ".ini",
+        ".py",
+        ".sh",
+        ".bash",
+        ".zsh",
+        ".ps1",
+        ".psm1",
+        ".bat",
+        ".cmd",
+        ".js",
+        ".mjs",
+        ".cjs",
+        ".ts",
+        ".tsx",
+        ".jsx",
+        ".css",
+        ".scss",
+        ".sql",
+    }
 )
 
 # Trivial-by-basename carve-out: files whose format convention does not admit
@@ -172,7 +192,12 @@ def _is_under_ratified_prefix(path: Path) -> bool:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content + path; return a structured result."""
+    """Scan content + path; return a structured result.
+
+    Returns:
+        The report, with at most two findings: the location is not a ratified one, and
+        the content names no provenance.
+    """
     findings: list[Finding] = []
     if path is not None and not _is_under_ratified_prefix(path):
         findings.append(

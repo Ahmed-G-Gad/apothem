@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Per rules/agent-capability-discipline.md §1 / §3 / §7. CodeBuddy
 # reads MCP servers from .mcp.json at the project root and
 # ~/.codebuddy/.mcp.json (operator-owned; the adapter recognizes them but
@@ -30,12 +28,12 @@ lsp_symbol_navigation: "tracked-gap-no-adapter-owned-LSP-surface"
 hook_learning_capture: "settings.local.json-hooks"
 standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # web-fetch / browser-retrieval surface — the backing capability dimension for
-# rules/source-accessibility.md step 1 ("retrieve through the host's browser /
-# fetch capability"). Vendor-confirmed: the CodeBuddy Settings page's "Tools
-# Available to CodeBuddy" table lists built-in WebFetch (fetch a URL) and
+# rules/authoritative-referencing-access.md §2 step 1 ("a fetch or browser
+# capability"). Vendor-confirmed: the CodeBuddy Settings page's "Tools
+# Available to CodeBuddy Code" table lists built-in WebFetch (fetch a URL) and
 # WebSearch tools, both needing permission. Evidence: vendor-doc-url
 # https://www.codebuddy.ai/docs/cli/settings; snapshot-id living docs;
-# snapshot-date 2026-11-28 (canonical home: STANDARD-CONVENTION-PIN.md
+# snapshot-date 2026-12-22 (canonical home: STANDARD-CONVENTION-PIN.md
 # "Web-Fetch Surface").
 web_fetch: "yes"
 tool_surface_restrictions:
@@ -78,3 +76,11 @@ conversion_losses:
     version: "dropped"
     updated: "dropped"
     portability: "dropped"
+# Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
+# up by the user), via-mcp (no native tool; an MCP server the user adds can
+# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# "Browser and Computer Use".
+computer_use:
+  browser: "via-mcp"
+  desktop: "via-mcp"

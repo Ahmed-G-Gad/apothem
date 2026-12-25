@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify every workflow job opens with a conformant harden-runner step.
 
 Why this enforcement exists. The workflow hardening contract requires
@@ -105,9 +103,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, passed,
-        not-yet-materialised, findings}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, passed,
+            not-yet-materialised, findings}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -314,6 +313,9 @@ def check_root(root: Path) -> GrepResult:
     a pinned variant) and declares ``egress-policy: block`` / ``audit``.
     When the workflows directory is absent, returns passed=True with
     ``not_yet_materialised=True``.
+
+    Returns:
+        The report; ``inspected`` is the number of workflows read.
     """
     workflows_dir = root / WORKFLOWS_SUBPATH
     if not is_project_dir(root, workflows_dir):

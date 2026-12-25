@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared fixtures for the license-author-consistency validator self-tests.
 
 Each test runs against an isolated fake-ecosystem rooted at ``tmp_path``.

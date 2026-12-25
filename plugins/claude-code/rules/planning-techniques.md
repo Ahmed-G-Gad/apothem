@@ -1,12 +1,3 @@
----
-name: "planning-techniques"
-description: "Nine planning-review techniques — each pairing a Detect signal, a verification Procedure, and the Anti-pattern it guards against: iteration-loop safety, campaign dependency ordering, clean-slate artifact conflict, identity-claim verification, asymmetric-fix propagation, blind-review value, added-task completeness, severity-count verification, and strict-gate remediation. Applied on detection across plan generation, review, audit, and execution. Implements CM-20 / CM-21."
-pathFilter: "**/.apothem/plans/**, **/.plans/**, **/commands/plan-*.md"
-alwaysApply: false
----
-
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: Planning Techniques Compendium
 
 ## Purpose
@@ -18,10 +9,10 @@ Consolidate nine planning review techniques into one reference. Each technique p
 ### 1. Iteration Loop Safety
 
 **Detect:** Plan-text patterns that mandate retry without naming a cap — "iterate until X passes", "re-run until gate met", "retry until success", "loop until convergence". Any retry mandate that names the success criterion but omits a maximum attempt count is in scope.
-**Procedure:** Verify three elements: (a) gate criterion — what must be met, (b) iteration cap — max attempts (e.g., 3), (c) retreat strategy — what happens if cap exhausted. The retreat must produce a usable outcome, not dead-end.
+**Procedure:** Verify three elements: (a) gate criterion — what must be met, (b) iteration cap — the `review.round_cap` setting (default 3), (c) retreat strategy — what happens if cap exhausted. The retreat must produce a usable outcome, not dead-end.
 **Anti-pattern:** Risk mitigations that restate the problem ("Mitigation: iterate until passed") are circular — flag immediately.
 
-**Failure-and-new-fact loop (standing discipline, inherited by any command):** On a failure or a newly-surfaced fact, run four steps regardless of which command is active. (i) **Classify** the failure as transient (environment, contention, flake) or hard (a genuine defect in the plan, the target, or the approach). (ii) **Respond by class** — retry a transient failure within the cap above; drive a hard failure to its root cause and switch strategy rather than patching around the symptom. (iii) **Revise the live plan** so the plan-text reflects the new fact rather than carrying a stale mandate. (iv) **Verify before finalizing** — no failure is closed and no new fact is absorbed until it is checked against the verification floor of `rules/session-closure.md` §1c. This loop governs the plan-artifact's own convergence; per-agent dispatch retry is a distinct model owned by `rules/agent-orchestration-patterns.md`.
+**Failure-and-new-fact loop (standing discipline, inherited by any command):** On a failure or a newly-surfaced fact, run four steps regardless of which command is active. (i) **Classify** the failure as transient (environment, contention, flake) or hard (a genuine defect in the plan, the target, or the approach). (ii) **Respond by class** — retry a transient failure within the cap above; drive a hard failure to its root cause and switch strategy rather than patching around the symptom. (iii) **Revise the live plan** so the plan-text reflects the new fact rather than carrying a stale mandate. (iv) **Verify before finalizing** — no failure is closed and no new fact is absorbed until it is checked against the verification floor of `rules/session-closure.md` §1 (c). This loop governs the plan-artifact's own convergence; per-agent dispatch retry is a distinct model owned by `rules/agent-orchestration-patterns.md`.
 
 ### 2. Campaign Dependency Ordering
 
@@ -68,7 +59,7 @@ Consolidate nine planning review techniques into one reference. Each technique p
 ### 9. Strict Gate Remediation
 
 **Detect:** Findings registries, scorecards, or handoff manifests that use PASS / CONDITIONAL language while one or more findings still have `status=open`.
-**Procedure:** (a) Count open findings from the registry, (b) require each finding to carry a concrete Fix Action and Remediation Class, (c) route mechanical findings to immediate fix, judgment findings to structured inquiry, and out-of-scope items to `*-maintenance`, (d) re-audit the touched loci, (e) block terminal handoff until open count is zero or every residual is explicitly operator-waived with rationale.
+**Procedure:** (a) Count open findings from the registry, (b) require each finding to carry a concrete Fix Action and Remediation Class, (c) route mechanical findings to immediate fix, judgment findings to structured inquiry, and out-of-scope items to the `<suite>-maintenance` suite (`rules/canonical-layout-reporting-tiers.md` §2.4), (d) re-audit the touched loci, (e) block terminal handoff until open count is zero or every residual is explicitly user-waived with rationale.
 **Anti-pattern:** Treating CONDITIONAL as a pass while open findings remain turns review into reporting-only ceremony and pushes unresolved defects into execution.
 
 **Severity ranking:** Techniques 1, 2, 4, and 9 are HIGH; 3, 5, 7, and 8 are MEDIUM; 6 is LOW.
@@ -80,7 +71,7 @@ Consolidate nine planning review techniques into one reference. Each technique p
 | EXPLORING | Optional, on explicit user request — pipeline operates at reduced rigor by default |
 | PERSONAL_USE | Apply techniques 1 and 4 (iteration safety, identity claims). Others on detection |
 | SHARED | Apply all techniques on detection. Techniques 1, 2, 4, and 9 mandatory during `/plan-review` and `/plan-audit` |
-| PUBLIC_LAUNCH | All techniques mandatory. Blind Review (technique 6) required for every review cycle |
+| PUBLIC_LAUNCH | All techniques mandatory. Blind Review (technique 6) required once before execution, and again on the parts a later change touches |
 
 ## Decision Tree
 
@@ -121,12 +112,12 @@ flowchart TD
 
 ## Enforcement
 
-Path-filtered (`**/.apothem/plans/**`, `**/.plans/**`, `**/commands/plan-*.md`), scaling per the table above. Implements CM-20 (Pipeline Orchestration), CM-21 (Creative Quality). Canonical specification for planning review techniques.
+Path-filtered (`**/.apothem/plans/**`, `**/.plans/**`, `**/commands/plan-*.md`), scaling per the table above. Implements CM-20 (Pipeline Orchestration), CM-21 (Creative Quality). The specification for planning review techniques.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● Every plan-pipeline review and audit surface (the nine techniques apply during `/plan-review` and `/plan-audit` cycles per the command contracts). ● Every plan revision's structural sweep (the asymmetric-fix-application technique fires when revisions land). ● Every plan-generate emission's identity-claims verification (technique 4 gates pilot-phase task creation). ● Every zero-open-finding terminal handoff (technique 9 blocks unresolved findings). ◐ The blind re-audit cadence at PUBLIC_LAUNCH (technique 6 mandatory at the highest seriousness tier).
-- **Satisfies →** ● CM-20 (Pipeline Orchestration) + CM-21 (Creative Quality — planning-technique facet per §7.2 facet delineation). ● its row in the `rules/README.md` family tables.
-- **Established by ↑** ● CM-20 + CM-21. ● `rules/cognitive-identity.md` Cognitive Identity (Filter 2-4 ↔ ideation-techniques; this rule's nine techniques are the planning facet of the same creative discipline).
-- **Gated by ←** ● The path-filter (`**/.apothem/plans/**`, `**/.plans/**`, `**/commands/plan-*.md`) — this rule activates only on plan-pipeline artifact touches. ● `rules/cognitive-identity.md` Filter 1 + Filter 5 always-on baseline.
-- **Cross-bound with ↔** ↔ `rules/cognitive-identity.md` (the cognitive-filter sequence and the nine-technique catalog are sibling facets of CM-21). ↔ `rules/clean-room-generation.md` (third co-implementer of CM-21; planning-technique facet here, generation-methodology facet there). ↔ `commands/plan-review.md` + `commands/plan-audit.md` (review/audit workflows operationalize the nine techniques). ↔ `commands/plan-generate.md` + `commands/plan-execute.md` (techniques 1-4 fire during generate; techniques 5-9 fire during execute/review handoffs). ↔ `rules/clean-room-generation-protocols.md` (third co-implementer of CM-21; planning-technique facet there, generation-methodology facet here). ↔ `rules/cognitive-identity-techniques.md` (the nine planning techniques are the planning facet of CM-21; §1 Filter 2-4 ↔ ideation-techniques here ↔ planning-techniques there). ↔ `rules/operational-mandates.md` (CM-20/CM-21 planning techniques live there). ↔ `rules/session-closure.md` (§9 — element (b)'s plan-open-items condition binds every session close that touched a plan; the residual explain-or-waive obligation is sourced there, not re-specified here). ↔ `rules/session-closure-scaling.md` (§9 — the plan-open-items explain-or-waive obligation the §3 plan-touching residual detail applies at the session-close scale; the parent binds it under its own `↔` line as the source of element (b)'s plan-touching condition).
+- **Satisfies →** ● CM-20 (Pipeline Orchestration) + CM-21 (Creative Quality — planning-technique facet).
+- **Established by ↑** ● CM-20 + CM-21. ● `rules/cognitive-identity.md` Cognitive Identity (§2 steps 2–4 ↔ ideation techniques; this rule's nine techniques are the planning facet of the same creative discipline).
+- **Gated by ←** ● The path-filter (`**/.apothem/plans/**`, `**/.plans/**`, `**/commands/plan-*.md`) — this rule activates only on plan-pipeline artifact touches. ● `rules/cognitive-identity.md` §2 baseline (steps 1 and 5 always apply).
+- **Cross-bound with ↔** ↔ `rules/cognitive-identity.md` (the thinking-step sequence and the nine-technique catalog are sibling facets of CM-21). ↔ `rules/clean-room-generation.md` (third co-implementer of CM-21; planning-technique facet here, generation-methodology facet there). ↔ `commands/plan-review.md` + `commands/plan-audit.md` (review/audit workflows operationalize the nine techniques). ↔ `commands/plan-generate.md` + `commands/plan-execute.md` (techniques 1-4 fire during generate; techniques 5-9 fire during execute/review handoffs). ↔ `rules/clean-room-generation-protocols.md` (third co-implementer of CM-21; planning-technique facet there, generation-methodology facet here). ↔ `rules/cognitive-identity-techniques.md` (the nine planning techniques are the planning facet of CM-21; §1 steps 2–4 ↔ ideation techniques here ↔ planning-techniques there). ↔ `rules/operational-mandates.md` (CM-20/CM-21 planning techniques live there). ↔ `rules/session-closure.md` (§9 — element (b)'s plan-open-items condition binds every session close that touched a plan; the residual explain-or-waive obligation is sourced there, not re-specified here). ↔ `rules/session-closure-scaling.md` (§9 — the plan-open-items explain-or-waive obligation the §3 plan-touching residual detail applies at the session-close scale; the parent binds it under its own `↔` line as the source of element (b)'s plan-touching condition).

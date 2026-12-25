@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Install-time advisories that never block an install.
 
 An advisory is a lifecycle-envelope entry with ``outcome: "advisory"``: the CLI
@@ -71,6 +69,7 @@ from apothem.lib.harness_registry import (
     SharedRoot,
     get_harness_entry,
 )
+from apothem.lib.workspace_adoption import ADOPTED_DIR, discover_adoptable
 
 _HOME_PREFIX = "~/"
 _PROJECT_PREFIX = "<project>/"
@@ -156,6 +155,9 @@ def owner_of_record(root: SharedRoot, holders: Sequence[str]) -> str | None:
     oldest holder does. ``None`` when no install is known to hold it. Nothing is
     transferred when the registered owner is uninstalled: the label moves, the
     files stay.
+
+    Returns:
+        A public id, or None.
     """
     if root.owner in holders:
         return root.owner
@@ -215,6 +217,10 @@ def shared_root_advisories(
     advisories name the installs using the folder and the owner of record
     (:func:`owner_of_record`); without it they say only what the registry knows.
     Reads the filesystem; writes nothing.
+
+    Returns:
+        Advisory entries (``harness``, ``outcome``, ``operation``, ``path``,
+        ``message``) in registry order; empty when *public_id* touches no shared root.
     """
     advisories: list[dict[str, object]] = []
     for root in SHARED_ROOTS:
@@ -304,9 +310,12 @@ def shared_root_advisories(
 #: retrieved 2026-11-02) and its
 #: config.local.json is gitignored
 #: (https://docs.devin.ai/cli/extensibility/hooks/overview.md, retrieved
-#: 2026-10-28). Cursor's project hook file is checked into version control, runs
-#: in trusted workspaces and is reloaded on save (https://cursor.com/docs/hooks,
-#: retrieved 2026-10-28).
+#: 2026-10-28). The Grok Build desktop app's project hook file is checked into
+#: version control and runs in trusted workspaces
+#: (https://docs.grok.com/build/agents-window/hooks, retrieved 2026-12-21), and
+#: the terminal app reads the same file and runs project hooks only after
+#: /hooks-trust or --trust (https://docs.grok.com/build/features/hooks,
+#: retrieved 2026-12-21).
 _HOOK_REVIEW: dict[str, tuple[str, str]] = {
     "codebuddy": (
         ".codebuddy/settings.local.json",
@@ -353,27 +362,30 @@ _HOOK_REVIEW: dict[str, tuple[str, str]] = {
         "Local's Customizations (or run /hooks in the Devin CLI) to confirm "
         "the hooks loaded.",
     ),
-    "cursor": (
+    "grok-build": (
         ".cursor/hooks.json",
         "Apothem registers its sessionStart hook in {path}, your project hook "
-        "file; your own entries and keys in it stay. Cursor documents project "
-        "hooks as checked into version control and runs them in trusted "
-        "workspaces, and it reloads the file on save. The command names this "
-        "machine's Python interpreter and this project's path, so commit the "
-        "file only if your team shares that layout; where the command is "
-        "missing, Cursor reports the hook as failed and the session goes on. "
-        "On a Windows host the command starts with the PowerShell call "
-        "operator (&), because Cursor's desktop app runs hook commands through "
-        "PowerShell there.",
+        "file; your own entries and keys in it stay. The Grok Build desktop "
+        "app documents project hooks as checked into version control and runs "
+        "them in trusted workspaces. The terminal app (grok) reads the same "
+        "file and runs project hooks only after you trust them: run "
+        "/hooks-trust, or start grok with --trust, the first time you open "
+        "this project. The command names this machine's Python interpreter "
+        "and this project's path, so commit the file only if your team shares "
+        "that layout; where the command is missing, Grok Build reports the "
+        "hook as failed and the session goes on. On a Windows host the command "
+        "starts with the PowerShell call operator (&), because the desktop app "
+        "runs hook commands through PowerShell there.",
     ),
 }
 
 #: Harnesses that also load the hooks Claude Code's settings files hold, mapped
 #: to the file the install wrote and the note that names the switch and what
-#: turning it off costs. Cursor runs every matching hook from every source, and
-#: reads the Claude Code hooks while "Include Third-Party Plugins, Skills, and
-#: Other Configs" is on, its default
-#: (https://cursor.com/docs/reference/third-party-hooks, retrieved 2026-10-27).
+#: turning it off costs. The Grok Build desktop app runs every matching hook
+#: from every source, and reads the Claude Code hooks while "Include Third-Party
+#: Plugins, Skills, and Other Configs" is on, its default
+#: (https://docs.grok.com/build/agents-window/reference/third-party-hooks,
+#: retrieved 2026-12-21).
 #: Devin loads them while read_config_from.claude is on, its default for the CLI
 #: (https://docs.devin.ai/cli/extensibility/hooks/overview.md and
 #: /cli/reference/configuration/read-config-from.md, retrieved 2026-10-28), and
@@ -401,12 +413,13 @@ _HOOK_IMPORT: dict[str, tuple[str, str]] = {
         ".devin/config.json; that also stops Devin importing Claude Code's "
         "rules, skills, commands and MCP servers.",
     ),
-    "cursor": (
+    "grok-build": (
         ".cursor/hooks.json",
-        "Cursor also loads the hooks Claude Code's settings files hold "
+        "The Grok Build desktop app also loads the hooks Claude Code's "
+        "settings files hold "
         "(~/.claude/settings.json, .claude/settings.json and "
         ".claude/settings.local.json) while 'Include Third-Party Plugins, "
-        "Skills, and Other Configs' is on (Cursor Settings, Agents, "
+        "Skills, and Other Configs' is on (Grok Build Settings, Agents, "
         "Third-Party Imports), which is its default, and it runs every "
         "matching hook from every source. If this machine also has the Apothem "
         "Claude Code install, both sets can run: the sessionStart command in "
@@ -414,7 +427,7 @@ _HOOK_IMPORT: dict[str, tuple[str, str]] = {
         "so whichever runs second is silent and the bootstrap reaches the "
         "model once, but each of its PostToolUse counters runs in addition. "
         "To run only the hook in "
-        "{path}, turn that setting off; it also stops Cursor importing "
+        "{path}, turn that setting off; it also stops the desktop app importing "
         "third-party plugins, skills and other configs.",
     ),
 }
@@ -430,6 +443,9 @@ def hook_review_advisories(
     ``hook_import`` note names the switch that stops a harness running the hooks
     Claude Code wrote beside Apothem's own. A harness with neither, or an install
     with no *project*, gets none. Reads nothing; writes nothing.
+
+    Returns:
+        At most two advisory entries, ``hook_review`` first.
     """
     if project is None:
         return []
@@ -548,6 +564,9 @@ def instruction_override_advisories(
     adapter. Reads the folder; writes nothing, and never raises for a folder it
     cannot read. OpenCode has its own check, :func:`_opencode_override_advisories`,
     which finds its folder the way the OpenCode install does and ignores *home*.
+
+    Returns:
+        One advisory entry, or an empty list when nothing hides the file.
     """
     if public_id == "opencode":
         return _opencode_override_advisories(require_block=require_block)
@@ -2121,6 +2140,10 @@ def mcp_profile_advisories(
     ``xox*-``, or ``Bearer`` with a long token). A value that contains a
     ``${VAR}`` reference is never flagged. Advisories name the profile field
     and never echo a credential value.
+
+    Returns:
+        The advisory entries, shared servers first and then each harness override; empty
+        when no server needs a note.
     """
     advisories: list[dict[str, object]] = []
     inventories: list[tuple[str, object]] = [
@@ -2144,7 +2167,47 @@ def mcp_profile_advisories(
     return advisories
 
 
+def adoption_advisories(project: Path | None) -> list[dict[str, object]]:
+    """Return the note that names the adoption dry run, when it has work to show.
+
+    Loose plan, spec, task and notes files that git does not track count until
+    something was adopted into ``.apothem/adopted/``. Reads only.
+
+    Args:
+        project: The run's project folder. ``None`` means the current folder, when
+            that is the root of a git checkout.
+
+    Returns:
+        One advisory entry, or an empty list.
+    """
+    base = project if project is not None else Path.cwd()
+    if project is None and not (base / ".git").exists():
+        return []
+    if (base / ".apothem" / ADOPTED_DIR).is_dir():
+        return []
+    names = [
+        item.source.name for item in discover_adoptable(base) if item.kind == "file"
+    ]
+    if not names:
+        return []
+    more = f" and {len(names) - 3} more" if len(names) > 3 else ""
+    return [
+        {
+            "operation": "adoption",
+            "outcome": "advisory",
+            "path": str(base),
+            "message": (
+                f"{base} holds unfinished work ({', '.join(names[:3])}{more}). Run "
+                "'apothem migrate-workspace --adopt --dry-run' from that folder to see "
+                "what would be copied into .apothem/; nothing changes until you run "
+                "it without --dry-run."
+            ),
+        }
+    ]
+
+
 __all__ = [
+    "adoption_advisories",
     "hook_review_advisories",
     "instruction_override_advisories",
     "mcp_profile_advisories",

@@ -1,0 +1,39 @@
+---
+title: "Apothem vs raw Cline config"
+description: "What you write by hand for Cline's global rules and skills, what Apothem writes for you, and how to move over."
+---
+
+Cline reads global rules from `~/.cline/rules/`, and skills from `~/.cline/skills/`
+and `~/.agents/skills/`
+([configuration](https://docs.cline.bot/getting-started/config.md)). When
+`CLINE_DIR` is set, Cline uses that folder instead of `~/.cline/`, and so does
+Apothem.
+
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Instructions | Markdown files in `~/.cline/rules/` | One file, `~/.cline/rules/apothem-rules.md`, beside yours |
+| Skills and commands | A folder each, with `name` equal to the folder name | Written to `~/.agents/skills/`, one copy for every project and every tool that reads it |
+| Helpers | Set up in Cline | Reference files in `~/.config/apothem/agents/` that the rules file points to |
+| Hooks | JavaScript or TypeScript plugin code | Not installed |
+
+Updating, checking and removing work the same way for every tool: see
+[By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says
+when writing the files yourself is enough.
+
+## What stays yours
+
+- `cline_mcp_settings.json`, `global-settings.json` and your own rules files.
+
+## Move over
+
+Put each rule that every tool should follow under `rules:` in
+[your profile](/docs/how-to/editing-the-profile), and leave the rest where it is. Then:
+
+```bash
+apothem install --harness cline
+apothem verify --harness cline
+```
+
+Run `apothem update --harness cline` after you change the profile or update Apothem.
+
+The [Cline page](/docs/harnesses/cline) has every file, limit and known problem.

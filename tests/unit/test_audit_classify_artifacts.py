@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the artifact classifier.
 
 ``apothem.audit.classify_artifacts`` consumes the per-scanner drift JSON
@@ -90,3 +88,15 @@ class TestIsGenuineSecret:
 
     def test_empty_hits_is_not_genuine(self) -> None:
         assert ca._is_genuine_secret([]) is False
+
+
+class TestPlanArtifacts:
+    """A plan stays in the plans home and moves out of a legacy tree."""
+
+    def test_the_verdict_follows_the_tree(self) -> None:
+        def verdict(path: str) -> str:
+            record = {"class": "plan-artifact", "path": path}
+            return ca._classify_record(record, [], set())[0]
+
+        assert verdict(".apothem/plans/suite/PROGRESS.md") == "Keep"
+        assert verdict(".plans/suite/PROGRESS.md") == "Migrate-to-Project"

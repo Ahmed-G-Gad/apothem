@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Reading note template
 
 Detail for `note` mode, and for the per-paper notes inside `compare` mode. A note runs to one page. In `compare` mode a note shrinks to the header, the claim, the method line, and the evidence lines.

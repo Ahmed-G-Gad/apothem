@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Plan Review Workflow Reference
 
 Per-pass detail for the `/plan-review` command (`commands/plan-review.md`); the command names the step to read before each pass.
@@ -19,11 +17,11 @@ Per-pass detail for the `/plan-review` command (`commands/plan-review.md`); the 
 - [Step 10: Apply Revisions](#step-10-apply-revisions)
 - [Step 11: Final Verification](#step-11-final-verification)
 - [Step 11.5: End-of-Command Synthesis](#step-115-end-of-command-synthesis)
-- [Step 12: Create or Evolve Artifacts and Handoff](#step-12-create-or-evolve-artifacts-and-handoff)
+- [Step 12: Suggest Artifacts and Hand Off](#step-12-suggest-artifacts-and-hand-off)
 
 ## Step 1: Load Plan Suite
 
-Deploy a Research Team (CM-25A) for parallel file extraction (structured summaries, not raw content — CM-25C return contract: max 500 tokens per agent; required fields: `status`, `summary`, `evidence`; on failure: `status=failed` with explicit reason and scope covered). If resuming: Session Start Protocol (CM-14) — including rules from `rules/*.md`.
+Deploy a Research Team (CM-25A) for parallel file extraction (structured summaries, not raw content — CM-25C return contract: the `research` entry of the `agents.return_contract_tokens` setting, default 500, per agent; required fields: `status`, `summary`, `evidence`; on failure: `status=failed` with explicit reason and scope covered). If resuming: Session Start Protocol (CM-14) — including rules from `rules/*.md`.
 
 Verify all mandatory files exist (including the `phases/` directory with phase folders). If missing → STOP, recommend `/plan-generate`. Load rules (`rules/*.md`) and relevant skills. If PROGRESS.md carries a Resumption Contract, use its convention anchors and critical-files manifest for efficient loading. Read ALL files — every phase file (`phases/**/PHASE.md`, recursing into sub-phase folders), every infrastructure file, every report (`phases/**/REPORT.md`). Locate the original prose (ask the user if not found; if unavailable, proceed consistency-only — skip Step 2).
 
@@ -85,7 +83,7 @@ Deploy an Audit Team (CM-25A) — parallel per-phase traceability. Each agent re
 
 **2.5 — Emphasis Alignment.** Is plan emphasis proportional to prose emphasis? If the user spent 40% of their prose on feature X, does the plan allocate proportional attention? Disproportionate emphasis (inflated or deflated) is a finding.
 
-**2.6 — Scorecard.** Grade per CM-11A scoring criteria:
+**2.6 — Scorecard.** Grade per CM-11A scoring criteria. The shares and counts below are defaults; a threshold the project states replaces them:
 
 - **PASS:** ≥90% STRONG, 0 ABSENT.
 - **CONDITIONAL:** ≥75% STRONG, ≤2 ABSENT.
@@ -97,61 +95,61 @@ Record the full traceability matrix and scorecard.
 
 > Mandatory pre-flight sweep firing before the Step 3 forensic audit. These 9 dimensions are not optional; they apply at every seriousness ≥ PERSONAL_USE and on every `--focus` value (including `all`). Each dimension specifies (i) detection logic, (ii) finding classification (severity floor + category), (iii) routing to the receiving scorecard. Findings emitted here are appended to the Step 6.1 Findings Registry and re-checked at Step 11 Final Verification.
 >
-> Deploy an Audit Team (CM-25A) — one agent per dimension where parallel coverage is feasible (a–i are non-overlapping by detection target). Each agent returns pass/fail + per-finding evidence (CM-25C; max 200 tokens per agent; required fields: `dimension`, `findings[]` with `evidence`, `severity`, `category`).
+> Deploy an Audit Team (CM-25A) — one agent per dimension where parallel coverage is feasible (a–i are non-overlapping by detection target). Each agent returns pass/fail + per-finding evidence (CM-25C; the `audit` entry of the `agents.return_contract_tokens` setting, default 200, per agent; required fields: `dimension`, `findings[]` with `evidence`, `severity`, `category`).
 
 **2.7.a — Foundational Naming-Drift Detection.**
 
-- **Detection logic.** Sweep every host artifact (source files, configs, docs, plan-suite files) for naming-token drift against the ratified per-language conventions: kebab-case (filenames, folders, slugs), snake_case (Python identifiers, env vars where ratified), PascalCase (Python classes, TypeScript types, Rust types), camelCase (TypeScript identifiers, Go exported), UPPER_SNAKE_CASE (constants). For each token, compare the observed form against the ratified convention for its scope; flag every mixed-convention occurrence (e.g., `UserService` alongside `user_service` for the same entity; `kebab-case-file.py` in a snake_case-Python corpus).
-- **Classification.** **MEDIUM** severity floor; category **Internal Consistency**. Promote to **HIGH** when the drift crosses a public-API surface (exported identifier, CLI flag, config key).
+- **Detection logic.** Sweep every host artifact (source files, configs, docs, plan-suite files) for naming-token drift against the conventions the project has ratified. Where it has ratified none for a kind of name, use the official style guide of the language, format or field that the name belongs to, looked up and cited; do not assume a casing from memory. For each token, compare the observed form against the ratified convention for its scope; flag every mixed-convention occurrence (e.g., `UserService` alongside `user_service` for the same entity; one file named against the pattern all its siblings follow).
+- **Classification.** **Advisory** severity floor; category **Consistency**. Promote to **Important** when the drift crosses a public-API surface (exported identifier, CLI flag, config key).
 - **Routing.** Findings route to the **Internal Consistency Scorecard** (Step 3.10) alongside Step 3.3 Naming Coherence outcomes; pre-flight findings are pre-seeded so Step 3.3 inherits them without re-discovery.
 
 **2.7.b — State-Freshness Sweep.**
 
 - **Detection logic.** Sweep `PROGRESS.md` / `PLAN-NOTES.md` / every `phases/**/PHASE.md` / every `phases/**/REPORT.md` for stale references: (i) references to removed APIs or renamed identifiers (cross-check against the current source tree), (ii) dead URLs (links to repositories, vendor docs, RFCs that 404 or redirect), (iii) files cited at paths that no longer exist (moved or removed), (iv) decision references (D-N) pointing at decisions no longer in the Resolved Decisions table.
-- **Classification.** **MEDIUM** severity floor; category **Internal Consistency**. Promote to **HIGH** when the stale reference is load-bearing for downstream `/plan-execute` (a critical-files-manifest entry, a Resumption Contract pointer).
+- **Classification.** **Advisory** severity floor; category **Consistency**. Promote to **Important** when the stale reference is load-bearing for downstream `/plan-execute` (a critical-files-manifest entry, a Resumption Contract pointer).
 - **Routing.** Findings route to the **Internal Consistency Scorecard** (Step 3.10); cross-fed into Step 3.6 Progress/State Consistency for synthesis.
 
 **2.7.c — Scope-Evolution / Directive-Codification Propagation Audit.**
 
 - **Detection logic.** Enumerate every operator-ratified directive (every decision in the suite's decision registry, every locked-decision-class citation per `rules/interactive-questions-canonical-shapes.md` §3.2.1). For each directive, verify it propagates to its declared target phase(s) and sub-phase(s) tasks — the directive's mandate is materially reflected in task descriptions, acceptance criteria, or scope boundaries of the target phases. A directive ratified but absent from its target phase is a silent omission.
-- **Classification.** **HIGH** severity floor; category **Prose Fidelity** (the directive IS the prose contract per the suite's spec-relative anchoring). Promote to **Critical** when the omission affects an irreversible decision class (per `rules/operational-mandates.md` §CM-9).
+- **Classification.** **Important** severity floor; category **Prose Fidelity** (the directive IS the prose contract per the suite's spec-relative anchoring). Promote to **Critical** when the omission affects an irreversible decision class (per `rules/operational-mandates.md` §CM-9).
 - **Routing.** Findings route to the **Prose Fidelity Scorecard** (Step 2.6) — pre-flight findings raise the Step 2.6 grade ceiling (a directive omission caps Prose Fidelity at CONDITIONAL until resolved).
 
 **2.7.d — Tooling-Reconsideration Audit.**
 
-- **Detection logic.** Inspect the host's ratified toolchain — formatter (e.g., `ruff format` / `black` / `prettier`), linter (e.g., `ruff check` / `eslint` / `clippy`), type-checker (e.g., `mypy` / `pyright` / `tsc`), test framework (e.g., `pytest` / `vitest` / `cargo test`), docs generator (e.g., Fumadocs / Docusaurus / `mdBook`), CI provider (e.g., GitHub Actions / GitLab CI / CircleCI). For each, compare the host's ratified version (per `pyproject.toml` / `package.json` / `Cargo.toml` and sibling configs) against the tool's current SOTA release (vendor latest stable). Flag stale ratifications (e.g., `mypy` pinned at a version superseded by a newer release with material correctness improvements; `black` where the host's idiom drifted toward `ruff format`).
-- **Classification.** **LOW** to **MEDIUM** advisory; category **Tooling-axis Quality** (per `rules/cognitive-identity.md` §1 seven-axes taxonomy — Tooling axis). Promote to **HIGH** only when the staleness blocks a CI-green gate (e.g., a deprecated tool version produces breaking changes against newer Python).
+- **Detection logic.** Take the toolchain and standards from the suite's discipline profile (`{suite}/_inputs/discipline-profile.md`, fields in [`discipline-profile.md`](discipline-profile.md)); when the suite has none, find them in the host's own config and manifest files per `rules/host-discovery.md`. They are whatever the work is made and checked with: for software, the formatter, linter, type-checker, test framework, docs generator and CI provider; for a manuscript, the typesetting and reference tools and the style guide; for a data study, the analysis environment, data formats and reporting checklist. For each tool, compare the version the host pins against the tool's current stable release; for each standard, compare the edition the suite cites against the current one. Flag every stale pin or edition whose newer version changes a result the suite relies on, and every tool the host's own files no longer use.
+- **Classification.** **Advisory** severity; category **Quality**. Promote to **Important** only when the staleness makes one of the suite's own checks fail or give a wrong result (e.g., a deprecated tool version breaks against a newer runtime, or a withdrawn standard fails the target venue's check).
 - **Routing.** Findings route to the **Quality Scorecard** (Step 4 — specifically the Standards sub-check 4.3 and the Tooling-axis surface).
 
-**2.7.e — Harness-Cohort Audit.**
+**2.7.e — Platform-Cohort Audit.**
 
-- **Detection logic.** At every phase or sub-phase that touches multi-harness work (any phase whose scope names ≥ 2 harness adapters, or whose outputs land under `src/apothem/harnesses/*`), verify the 17-harness adapter cohort is honored: `antigravity`, `claude_code`, `codebuddy`, `codex`, `cursor`, `gemini_cli`, `github_copilot`, `hermes`, `kimi_code`, `kiro`, `open_claw`, `opencode`, `qwen_code`, `trae`, `windsurf`, `zed`, `glm`. Any missing harness in a multi-harness-touching phase is a silent cohort drop.
-- **Classification.** **HIGH** severity floor; category **Completeness**. Promote to **Critical** when the missing harness is operator-installed in the active project (verified via the host's harness registry).
+- **Detection logic.** When a phase names two or more members of a set the project supports (adapters, operating systems, runtimes, browsers, devices), read the full set from the project's own registry or support matrix, found per `rules/host-discovery.md`, and verify the phase covers every member or records why one is left out. An unexplained missing member is a silent cohort drop.
+- **Classification.** **Important** severity floor; category **Completeness**. Promote to **Critical** when users already depend on the missing member.
 - **Routing.** Findings route to the **Completeness Scorecard** (Step 4.1).
 
-**2.7.f — i18n-Cohort Audit.**
+**2.7.f — Locale-Cohort Audit.**
 
-- **Detection logic.** At every phase or sub-phase that touches i18n work (any phase whose scope names ≥ 2 locales, or whose outputs land under `docs/i18n/`, `locales/`, or sibling i18n surfaces), verify the 12-locale Modern dev cohort is honored: EN, ZH-CN, ES, PT-BR, FR, DE, JA, KO, RU, ID, AR, HI. Any missing locale in an i18n-touching phase is a silent cohort drop.
-- **Classification.** **HIGH** severity floor; category **Completeness**. Promote to **Critical** when the missing locale is mandated by a published rollout commitment.
+- **Detection logic.** When a phase touches translated content, verify it covers every locale the project declares, else every locale in the `i18n.locales` setting. An unexplained missing locale is a silent cohort drop.
+- **Classification.** **Important** severity floor; category **Completeness**. Promote to **Critical** when a published commitment names the missing locale.
 - **Routing.** Findings route to the **Completeness Scorecard** (Step 4.1).
 
-**2.7.g — Widget-Class Audit.**
+**2.7.g — Front-Page Audit.**
 
-- **Detection logic.** At every phase or sub-phase that touches README widgets (any phase whose scope names README header / badge / activity-widget surfaces, or whose outputs land at the host's README), verify the 4 widget classes are honored: (i) Star History, (ii) contrib.rocks contributors graph, (iii) Repobeats activity pulse, (iv) Sponsors / Discord / Showcase badges. Any missing class in a widget-touching phase is a silent omission.
-- **Classification.** **MEDIUM** severity floor; category **Completeness**. Promote to **HIGH** when the omission lands on a release-tier README that ships to a public registry.
+- **Detection logic.** When a phase touches the project's front page (the README of a repository, the abstract page of a paper, the landing page of a site), verify that every element the spec asks for there (status badges, activity or contributor widgets, funding and community links) has a task. An element with no task is a silent omission.
+- **Classification.** **Advisory** severity floor; category **Completeness**. Promote to **Important** when the front page ships to a public registry.
 - **Routing.** Findings route to the **Completeness Scorecard** (Step 4.1).
 
-**2.7.h — Adoption-Maximization Audit.**
+**2.7.h — Adoption-Surface Audit.**
 
-- **Detection logic.** At the adoption-surfaces phase, verify the 4 N2 adoption surfaces are honored: (i) Comparison page, (ii) Showcase / Users page, (iii) Discord / Slack community page, (iv) Blog / RSS feed surface. Any missing surface in that cohort is a silent omission.
-- **Classification.** **MEDIUM** severity floor; category **Completeness**. Promote to **HIGH** when the omission affects a launch-blocker surface declared in the suite's release-readiness checklist.
+- **Detection logic.** When the spec aims for outside adoption, verify that every surface it names for that (a comparison page, a showcase, a community channel, a blog or feed) has a task and an owner. A named surface with neither is a silent omission.
+- **Classification.** **Advisory** severity floor; category **Completeness**. Promote to **Important** when the release checklist names the surface as a launch blocker.
 - **Routing.** Findings route to the **Completeness Scorecard** (Step 4.1).
 
 **2.7.i — Standard-Conformance Audit.**
 
-- **Detection logic.** Pre-flight check: every adapter, config, framework, or tool the plan uses MUST adhere to its vendor-documented LATEST convention, with a **commit-SHA-pinned citation** and a **per-harness STANDARD CONVENTION PIN** where the artifact is a harness adapter. For each adapter / config / framework / tool reference, verify: (i) the citation names the vendor's canonical convention document with a commit-SHA-pinned URL (not a branch-pointed URL), (ii) the per-harness pin block carries the harness's ratified convention version, (iii) the cited version matches the vendor's current LATEST (no stale conformance). Unpinned-or-stale conformance is a silent fabrication risk per `rules/authority-inquiry.md` (M5 authority half).
-- **Classification.** **HIGH** severity floor; category **Authority (M5)**. Promote to **Critical** when the unpinned reference governs a security-relevant adapter surface (auth, secrets, network egress).
-- **Routing.** Findings route to the **Standards Scorecard** (Step 4.3) AND the **Risk Assessment** (Step 5.2 Strategic Risks — unpinned conformance is a long-tail supply-chain risk).
+- **Detection logic.** For every external interface, format, framework or standard the plan builds against, verify that: (i) the plan cites the owner's own document at a fixed version, edition or commit, never a moving branch page, (ii) the cited version is the current one, or the plan says why an older one is used, (iii) where the project keeps a convention-pin file for that interface, the plan matches it. An unpinned or stale citation is a fabrication risk per `rules/authority-inquiry.md`.
+- **Classification.** **Important** severity floor; category **Authority**. Promote to **Critical** when the reference governs a security-relevant surface (auth, secrets, network egress).
+- **Routing.** Findings route to the **Standards Scorecard** (Step 4.3) and the **Risk Assessment** (Step 5.2 Strategic Risks).
 
 **Pre-flight emission contract.** Each dimension above emits at minimum a per-dimension verdict line (`2.7.{letter}: PASS | CONDITIONAL | FAIL — <count> findings`) recorded inline in PLAN-NOTES.md `## Pre-Flight Canonical-Audit`. Findings cross-link to the receiving scorecard per the Routing field above. The pre-flight verdicts feed Step 3 (Internal Consistency), Step 4 (Quality/Completeness/Standards), and Step 5 (Risk) without re-discovery.
 
@@ -184,8 +182,8 @@ Specifically: (a) task descriptions describe WHAT to build, not plan structure (
 **3.10 — Scorecard.** Grade per CM-11B scoring criteria:
 
 - **PASS:** 0 findings across all audited dimensions (3.1–3.9).
-- **CONDITIONAL:** 0 Critical findings and ≤3 Important findings.
-- **FAIL:** any Critical finding, or >3 Important findings.
+- **CONDITIONAL:** 0 Critical findings, and no more Important findings than the `review.conditional_max_important` setting (default 3).
+- **FAIL:** any Critical finding, or more Important findings than that setting allows.
 
 Record the full consistency audit results and scorecard.
 
@@ -197,23 +195,23 @@ Deploy an Audit Team (CM-25A) — parallel per-dimension analysis. Prose-anchore
 
 **4.1 — Completeness.** Are there functional areas implied by the project scope that no phase addresses? Edge cases that should be handled but are not mentioned? Integration points assumed but not explicitly tasked? Deployment, monitoring, or operational concerns that are missing?
 
-**4.2 — Quality (TM-13 thresholds and success metrics).** For every phase: (a) does it have a clear, measurable success metric? (b) are acceptance criteria specific and testable? (c) do task counts stay within the ≤10 task, ≤5 file, ≤2000 token thresholds? (d) are mixed concerns properly separated? Any phase exceeding thresholds without a sub-phase split is a finding.
+**4.2 — Quality (TM-13 thresholds and success metrics).** For every phase: (a) does it have a clear, measurable success metric? (b) are acceptance criteria specific and testable? (c) does each phase stay within the `plan.phase_max_tasks` (default 10), `plan.phase_max_files` (default 5 unrelated files) and `plan.phase_max_tokens` (default 2000) settings? (d) are mixed concerns properly separated? Any phase over a limit without a sub-phase split is a finding.
 
-**4.3 — Standards.** Does the plan specify all necessary technical standards — linting, formatting, type checking, testing framework, code-coverage targets, security scanning, documentation format? Are these consistent with the preamble's mandates?
+**4.3 — Standards.** Does the plan specify every standard and check the suite's discipline profile names, or, when the suite has no profile, the ones the host's own files show (`rules/host-discovery.md`)? For software these are, for example, linting, formatting, type checking, the testing framework, code-coverage targets, security scanning and the documentation format; for a manuscript, the style guide and the reference and figure checks. Are these consistent with the preamble's mandates?
 
-**4.4 — Domain Bundles.** Based on the declared domain, are domain-specific requirements addressed? (Web app: accessibility, CORS, CSP, rate limiting, auth. ML: reproducibility, data versioning, experiment tracking. API: versioning, pagination, error codes, rate limiting.)
+**4.4 — Discipline Profile.** Does the suite record its discipline profile (`skills/plan-suite/discipline-profile.md`), and does the plan meet the standards and checks that profile names for this field? A requirement the field expects but the plan omits (accessibility for a public interface, reproducibility for a study, versioning for a published interface) is a gap.
 
-**4.5 — Architecture (roadmap, milestones, layer compliance).** Is the week-by-week roadmap realistic? Are milestones clear and measurable? Is the dependency graph optimized for parallelization? Is Phase 1 delivering the fastest path to a first tangible result? **Layer boundary verification (CM-27):** if the project warrants clean architecture (3+ modules, SHARED+ seriousness, or the preamble declares layer structure), verify: (a) phases producing domain logic do not introduce infrastructure imports, (b) the dependency direction between planned modules respects the inward-only rule (Domain ← Application ← Infrastructure/Presentation), (c) testing strategy aligns with layer boundaries (domain = pure unit, application = mocked interfaces, infrastructure = integration), (d) no phase task bundles cross-cutting concerns that should be separated across layers.
+**4.5 — Architecture (roadmap, milestones, layer compliance).** Is the week-by-week roadmap realistic? Are milestones clear and measurable? Is the dependency graph optimized for parallelization? Is Phase 1 delivering the fastest path to a first tangible result? **Layer boundary verification (CM-27):** if the project uses a layered architecture (its documents or the preamble declare one, or it took the default of `rules/clean-architecture-layers.md` §1), verify: (a) phases producing domain logic do not introduce infrastructure imports, (b) the dependency direction between planned modules respects the inward-only rule (Domain ← Application ← Infrastructure/Presentation), (c) testing strategy aligns with layer boundaries (domain = pure unit, application = mocked interfaces, infrastructure = integration), (d) no phase task bundles cross-cutting concerns that should be separated across layers.
 
 **4.6 — Creative Quality (CM-21).** A mandatory quality gate, not a decorative assessment.
 
-- **Language-standards compliance:** scan EVERY file for forbidden phrases (cognitive identity rule, Section 4). Any occurrence is a finding. Scan for required qualities (specificity, surprise, internal logic, generativity, tension) in substantive sections — architectural decisions, scope descriptions, strategic analysis.
-- **Originality assessment:** does the plan contain at least one structurally novel element per substantive architectural decision? Are key concepts given named frameworks? Does the overall design demonstrate conceptual elegance or merely functional adequacy?
-- **Filter 1 (Obvious Purge) compliance:** is there evidence that obvious / default solutions were identified and rejected in favor of non-obvious alternatives? If every architectural choice is the "standard" approach, this gate fails.
-- **Filter 2 (Domain Exile) compliance:** is there evidence the problem was reframed through at least one foreign discipline?
-- **Filter 3 (Inversion Press) compliance:** does at least one inverted assumption survive into the plan's design decisions?
-- **Filter 4 (Combinatorial Explosion) compliance:** is there at least one cross-domain synthesis in the plan's architectural decisions?
-- **Filter 5 (Aesthetic Demand):** would this plan make a staff engineer stop and think *"I have never approached it that way"*? Apply this as a final quality bar.
+- **Language-standards compliance:** scan EVERY file for empty phrases (cognitive identity rule, Section 4). An occurrence is a finding unless it is the field's own term. Check substantive sections for the qualities that section lists — architectural decisions, scope descriptions, strategic analysis.
+- **Originality assessment:** does each substantive architectural decision either gain from a structurally novel element or say why an established solution fits better? Are key concepts given named frameworks? Does the overall design demonstrate conceptual elegance or merely functional adequacy?
+- **Step 1 (set the obvious answer aside) compliance:** is there evidence that the obvious solution was compared with real alternatives, and is the choice justified? A standard approach chosen for a stated reason passes; one chosen without comparison is a finding.
+- **Step 2 (look from another field) compliance:** is there evidence the problem was reframed through at least one foreign discipline?
+- **Step 3 (invert an assumption) compliance:** was at least one assumption inverted and tested, with the outcome recorded?
+- **Step 4 (combine what has not been combined) compliance:** is there at least one cross-domain synthesis in the plan's architectural decisions?
+- **Step 5 (ask for elegance):** would this plan make a senior practitioner of the task's field stop and think *"I have never approached it that way"*? Apply this as a final quality bar.
 - **Seriousness scaling:** per cognitive identity rule, Section 2.
 
 ## Step 5: Risk Assessment
@@ -233,7 +231,7 @@ Deploy an Audit Team (CM-25A) — risk assessment with cross-dimension inputs fr
 **6.1 — Findings Registry.** Compile EVERY finding from all executed steps into a single registry. If `--focus` narrowed scope, note which dimensions were audited and which were excluded. Each finding includes:
 
 - **ID:** sequential (F1, F2, ...)
-- **Category:** Prose Fidelity / Consistency / Quality / Risk / Creative
+- **Category:** Prose Fidelity / Consistency / Completeness / Quality / Authority / Risk / Creative
 - **Severity:** Critical (blocks execution, structural failure) / Important (degrades quality, creates risk) / Advisory (improvement opportunity, minor inconsistency)
 - **Evidence:** exact quote, file location, cross-reference target
 - **Impact:** what goes wrong if this finding is not addressed
@@ -252,7 +250,7 @@ Deploy an Audit Team (CM-25A) — risk assessment with cross-dimension inputs fr
 
 **6.5 — User Rejects All Revisions.** If findings exist but the user rejects all proposed revisions → skip Steps 10–11A/11B, proceed to Step 11C with pre-revision scores as final, then continue to Step 12. Log the user's rationale in PLAN-NOTES.md.
 
-**6.6 — Dry-Run Exit.** If `--dry-run`: present scorecards, findings registry, risk assessment, and gate determination. **Do NOT write any files, create or evolve artifacts, or proceed to Q&A or revisions. STOP.**
+**6.6 — Dry-Run Exit.** If `--dry-run`: present scorecards, findings registry, risk assessment, and gate determination. **Do NOT write any files, suggest artifacts, or proceed to Q&A or revisions. STOP.**
 
 ## Step 7: User Clarification Batches
 
@@ -264,7 +262,7 @@ Present each finding with:
 - The remediation class (mechanical / judgment / defer / waive)
 - Alternative fixes if applicable (with trade-off analysis)
 
-Batch thematically — group related findings so the user can see patterns and make coherent decisions. Collect the user's disposition on each finding (accept fix / reject / alternative / defer) via the structured-inquiry channel — one invocation per thematic batch, up to 4 findings per invocation per the tool schema; the implicit Other option accepts free-text rationale when the user declines a canned disposition. Document ALL responses in PLAN-NOTES.md immediately.
+Batch thematically — group related findings so the user can see patterns and make coherent decisions. Ask only about findings whose handling is genuinely uncertain: a judgment fix with real trade-offs, a finding that may be deliberate, a defer or waive, or a REINTERPRETED prose-fidelity finding. A finding with one clear fix takes the recommended fix, is listed with its reason, and goes straight to the Step 9 approval, where the user can still reject it. Collect the disposition on each asked finding (accept fix / reject / alternative / defer) via the structured-inquiry channel — one invocation per thematic batch, up to the harness's own per-call limit; the implicit Other option accepts free-text rationale when the user declines a canned disposition. Document ALL responses, and every disposition decided without asking, in PLAN-NOTES.md immediately.
 
 ## Step 8: Propose Revisions
 
@@ -275,7 +273,7 @@ Document all proposed revisions in PLAN-NOTES.md. Organize by severity (Critical
 - State the blast radius (what other files / elements the change affects)
 - State which finding status will change after application
 
-Identify the single most impactful revision — the one change that fixes the most findings or addresses the deepest structural issue. Apply the **Obvious Purge** (Filter 1): the obvious revision addresses the symptom; find the one that addresses the root structural issue.
+Identify the single most impactful revision — the one change that fixes the most findings or addresses the deepest structural issue. Apply step 1 (**set the obvious answer aside**): the obvious revision addresses the symptom; find the one that addresses the root structural issue.
 
 ## Step 9: STOP — Wait for Approval
 
@@ -338,30 +336,30 @@ Deploy an Audit Team (CM-25A) for parallel re-scoring. This step re-applies the 
 
 ## Step 11.5: End-of-Command Synthesis
 
-Just before review-report finalization at Step 12 handoff, fire ONE structured inquiry in the form below.
+Just before review-report finalization at Step 12 handoff, fire ONE structured inquiry in the form below, only when an item is still open: genuinely uncertain, able to change the result, and not already settled by the user. With none, ask nothing: state in the report that nothing is open and list the decisions made without asking, each with its reason.
 
 The invocation MUST satisfy `rules/interactive-questions.md` §2 (canonical schema) + §3 (three-segment body) + §4.1 (closed recommendation taxonomy) + the H4/H6 invariants from `rules/interactive-questions-sweep-matchers.md` (every option carries all three body segments; the `(Recommended)` label postfix bidirectionally binds the body `recommendation: recommended` value):
 
-- `question:` `Review complete. Are there any deferred findings or improvements to surface before finalization?`
+- `question:` `These items are still uncertain and could change the review result: <items, each with its current decision>. How should they be handled before finalization?`
 - `header:` `End synthesis`
 - `multiSelect:` `false`
-- Option `All clear (Recommended)`:
-  - `rationale:` No deferred findings; review report is finalized and the augmented Handoff Manifest emits.
-  - `recommendation:` recommended — cites class 6 observed-state: Step 11 Final Verification confirmed post-revision PASS scorecards across every audited dimension.
-  - `default-pointer:` no-default: user decision required (review's final-finding ratification surface).
-- Option `Surface findings`:
+- Option `Keep as decided (Recommended)`:
+  - `rationale:` Each listed item keeps the decision already recorded for it; the review report is finalized and the augmented Handoff Manifest emits.
+  - `recommendation:` recommended — cites class 6 observed-state: each listed item has a recorded decision with its evidence, so the user corrects only what is wrong.
+  - `default-pointer:` no-default: user decision required (each listed item can change the result).
+- Option `Change now`:
   - `rationale:` Operator surfaces additional findings before finalization; agent extends the Findings Registry and re-runs partial verification on the new findings.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
-- Option `Defer findings`:
+- Option `Defer`:
   - `rationale:` Operator notes findings but defers; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 
-The selection routes the post-synthesis flow: `All clear` proceeds directly to Step 12 handoff and Manifest emission only when the Findings Registry has zero open findings; `Surface findings` extends the Findings Registry, re-runs the affected dimension's audit (Steps 2/3/4 as applicable), and re-runs Step 11 Final Verification on the augmented finding set; `Defer findings` appends the deferral marker to the disclosure ledger and proceeds to Step 12 only when the finding is explicitly out of scope for the source suite and routed via the augmented Manifest's `deferrals` field per `rules/disclosure-ledger.md`.
+The selection routes the post-synthesis flow: `Keep as decided` proceeds to Step 12 handoff and Manifest emission only when the Findings Registry has zero open findings; `Change now` extends the Findings Registry, re-runs the affected dimension's audit (Steps 2/3/4 as applicable), and re-runs Step 11 Final Verification on the augmented finding set; `Defer` appends the deferral marker to the disclosure ledger and proceeds to Step 12 only when the finding is explicitly out of scope for the source suite and routed via the augmented Manifest's `deferrals` field per `rules/disclosure-ledger.md`.
 
-## Step 12: Create or Evolve Artifacts and Handoff
+## Step 12: Suggest Artifacts and Hand Off
 
-Per `rules/persistent-conventions-vigilance.md` §2 (including CM-22 §4: ecosystem gap detection). SHARED+: mandatory evaluation; create / evolve when the detection trigger is met (CM-22 §2). PERSONAL_USE: on corrections. EXPLORING: optional.
+Look for something that recurred and suggest an artifact for it per `rules/persistent-conventions-vigilance-checklist.md` §2, which also says at which seriousness level this step is mandatory. Create or change nothing before the user says yes.
 
-**Pipeline Handoff (CM-20):** recommend `/plan-execute` Phase 01. Present scorecard grades as evidence of plan readiness.
+**Pipeline Handoff (CM-20):** recommend `/plan-design` for an architecture-bearing suite, otherwise `/plan-verify --mode readiness`; `/plan-execute` follows a `READY` verdict. Present scorecard grades as evidence of plan readiness.

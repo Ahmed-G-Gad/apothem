@@ -1,16 +1,14 @@
 ---
 name: "ui-design"
 version: "0.2.0"
-updated: "2026-11-28"
-description: "Designs, redesigns or audits a UI to a quality floor. Use for 'design a landing page' or 'redesign this page'. Critique: design-critic."
+updated: "2026-12-22"
+description: "Designs, mocks up or audits a UI to a quality floor. Use for 'design a landing page' or 'redesign this page'. Critique: design-critic."
 archetype: "authoring-template"
 userInvocable: true
-argument-hint: "[surface or page] [--scope page|component|app] [--genre editorial|product-minimal|atmospheric|playful] [--redesign full|restyle|polish] [--custom] [--fast] [--verbatim]"
+argument-hint: "[surface or page] [--scope page|component|app] [--genre editorial|product-minimal|atmospheric|playful] [--redesign full|restyle|polish] [--mockup] [--custom] [--fast] [--verbatim]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, WebSearch, Agent"
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 ## Purpose
 
@@ -18,7 +16,7 @@ Design, redesign, or audit an interface so that it meets a stated brief and a ba
 
 ## Detection Signal
 
-The user asks to design, restyle, or redesign a page, screen, component, form, or dashboard, or to audit one against the banded floor before a redesign; for a palette, type scale, or spacing system; or to fix an interface that looks cramped, dated, or hard to use.
+The user asks to design, restyle, or redesign a page, screen, component, form, or dashboard, to compare a few clickable mockups before building, or to audit one against the banded floor before a redesign; for a palette, type scale, or spacing system; or to fix an interface that looks cramped, dated, or hard to use.
 
 **Falsifiable counter-signal.** A request to fix application logic, an API, or a data query is NOT a match.
 
@@ -28,11 +26,13 @@ The user asks to design, restyle, or redesign a page, screen, component, form, o
 - **Not a reviewer.** An independent critique that ends in ranked fixes belongs to the `design-critic` subagent. This skill's audit records a before-state against its banded floor as the first step of a redesign; otherwise the skill grades only its own output.
 - **Not a copywriter.** It edits and arranges the user's material and marks each gap with `TODO(clarify)`.
 - **Not an application builder.** Behavior it wires up on request is graded only on the surface it renders.
-- **When not to use.** A ranked critique belongs to the design-critic agent. Not for backend logic.
+- **When not to use.** A ranked critique belongs to the design-critic agent.
 
 ## Workflow
 
-The steps run in order; each waits for the one before it. `--scope` and `--genre` set their record fields and skip detection; `--redesign` sets `depth:`; `--verbatim` sets `copy: verbatim` (catalog, "Flags and downgrades").
+**New design with no `DESIGN.md`:** first apply `references/surface-classes.md`, "Hand over first".
+
+Steps run in order, each after the one before. `--scope` and `--genre` set their record fields and skip detection; `--redesign` sets `depth:`; `--verbatim` sets `copy: verbatim` (catalog, "Flags and downgrades").
 
 ### 0. Pre-flight scan
 
@@ -43,7 +43,7 @@ Before any question, read the project. Rank the signals in this order and stop a
 3. The project's existing faces, colors, spacing, motion libraries, and framework.
 4. Whether the running product can be reached for captures.
 
-Print one block listing what is kept and what is added, each line citing `file:line`, plus a copy of the package manifest's dependency lines. Cache it as `preflight.md` (Output Surface). The cache is stale when the user asks, or when the manifest's dependency lines differ from the copy.
+Print what is kept and what is added, each line citing `file:line`, plus a copy of the package manifest's dependency lines. Cache it as `preflight.md` (Output Surface). The cache is stale when the user asks, or when the manifest's dependency lines differ from the copy.
 
 Edge cases:
 
@@ -62,7 +62,7 @@ Ask one combined question with four fields and a go-ahead option. Material comes
 3. **Tone.** One extreme to lean toward, such as editorial, brutalist, austere, retro, or playful, plus a 4 to 8 word mood phrase and an optional anchor color. "Clean" or "modern" do not count as a tone.
 4. **Constraints.** Devices, accessibility target, deadline, and anything kept as is.
 
-Infer each blank field and list the inferences in one line. Facts are never inferred: a name, figure, quote, price, or claim comes from the user or stays `TODO(clarify)`. Skip the question when all four fields are answered or the run is headless.
+Infer blank fields and list them in one line. Facts are never inferred: a name, figure, quote, price, or claim comes from the user or stays `TODO(clarify)`. Skip the question when all four fields are answered or the run is headless.
 
 ### 2. Scope, genre, and shape
 
@@ -86,7 +86,11 @@ Write the token sheet, the base sheet, and the build record first (`references/d
 
 ### 7. Sweep and finish review
 
-Run the sweep in `references/pre-delivery-checklist.md`, then the finish review, within the checklist's verification budget for each stage (section 2). Each review MUST dispatch the `design-critic` subagent in review mode through the Agent tool, in the foreground, and use its verdict as the review result. Take the same-thread route only when the host has no subagents, has no `design-critic` agent, or knows no installed skill folder, and record `via: same-thread` for that review in the record's `review:` field. A run without a hero stage runs the finish review alone (checklist, section 3). Captures go in the Output Surface capture folder (checklist, section 1). Then print the material request.
+Run the sweep in `references/pre-delivery-checklist.md`, then the finish review, within the checklist's verification budget for each stage (section 2). By default each review goes to the `design-critic` subagent in review mode, in the foreground, because the thread that built a page is its weakest critic; its verdict is the result. A small job, or a host that cannot run that agent, takes the same-thread route (checklist, section 3), recorded as `via: same-thread`. A run without a hero stage runs the finish review alone (checklist, section 3). Captures go in the Output Surface capture folder (checklist, section 1). Then print the material request.
+
+### Mockup mode
+
+On `--mockup`, or when `dev-toolkit` routes a complex project with an interface here before its spec is frozen: run Steps 0 to 2, then build the `ui.mockup_variants` setting (default 3) interactive HTML mockups in clearly different directions, following [`references/mockups.md`](references/mockups.md). Open each in a browser, check it, and put them side by side for the user. The user picks one, or names parts to combine; the chosen mockup is written up as the front-end part of the spec and as the direction for Step 3. Mockups are throwaway; nothing from them ships without going through Step 6.
 
 ### Fast mode
 
@@ -94,7 +98,7 @@ On `--fast`: a one-line intake note instead of the question, and three lines of 
 
 ### Redesign, audit, component, and app scope
 
-A redesign or an audit routes to `references/redesign.md`, which replaces Step 1 and adds the before-record. An audit stops after the before-record and edits no project source; a read-only host prints it. Component and app scope skip the checks the catalog's "Flags and downgrades" lists.
+A redesign or an audit routes to `references/redesign.md`, which replaces Step 1 and adds the before-record. Audit first, always: the before-record comes before any edit. Then fix in a fixed order of passes (structure and layout, then typography, then colour and surfaces, then interaction and states, then copy), so a later pass never undoes an earlier one. When the audit finds the surface already meets the floor, say so and limit the work to small refinements, listed one by one. An audit stops after the before-record and edits no project source; a read-only host prints it. Component and app scope skip the checks the catalog's "Flags and downgrades" lists.
 
 ## Reference loading
 
@@ -102,6 +106,7 @@ A redesign or an audit routes to `references/redesign.md`, which replaces Step 1
 |-----------|-----------|------------|
 | `references/rule-catalog.md` | Step 0 | none |
 | `references/redesign.md` | Step 0 | new builds |
+| `references/mockups.md` | Mockup mode | runs without `--mockup` |
 | `references/build-record.md` | Step 2 | none |
 | `references/surface-classes.md` | Step 2 | none |
 | `references/page-anatomy.md` | Step 2 | component, app |
@@ -160,6 +165,7 @@ Search for an outside palette, font, or pattern only when the brief needs one, w
 | `scope` | Scope, genre, and shape, each with its source |
 | `decisions` | The decision summary as printed at Step 5 |
 | `record` | The file that holds the build record (`references/build-record.md`, section 1), then the log path; `log: none (scope)` for component or app; `log: none (outside page)` for a repair. An audit gives its before-record path under `.apothem/ui-design/`, or `printed` on a read-only host |
+| `mockups` | Under `--mockup`: the variant paths, the comparison page, the user's pick, and where the spec records it; else `not requested` |
 | `changes` | Files created or edited, and tokens added to `DESIGN.md` when this run wrote it |
 | `waivers` | Waivers, acknowledgments, dismissals, confirmations, and drops, each with its reason, or `none` |
 | `checklist` | Counts per grade, how each check class ran, and every `not checked` item with its reason |
@@ -175,11 +181,11 @@ REFUSE work outside interface design and anything on the refuse list. Name what 
 
 ### Output Surface
 
-Interface source lands in the project's source tree. `DESIGN.md`, when written, and its build log `design-log.md` sit beside each other, and both are committed. With no `DESIGN.md`, the log sits at the project root. Working state lives in `<project-root>/.apothem/ui-design/`: the pre-flight cache `preflight.md`, the brand spec cache `brand-spec.md`, before-records with their screenshots, the comparison page, and review captures under `captures/<page>/`. Planning notes stay under `<project-root>/.apothem/plans/`. Both stay out of version control. When `.gitignore` does not cover `.apothem/`, ask before adding the line; on a decline or a headless run, name the folder in the closing report. Nothing lands in a harness configuration directory.
+Interface source lands in the project's source tree. `DESIGN.md`, when written, and its build log `design-log.md` sit beside each other, and both are committed. With no `DESIGN.md`, the log sits at the project root. Working state lives in `<project-root>/.apothem/ui-design/`: the pre-flight cache `preflight.md`, the mockups under `mockups/`, the brand spec cache `brand-spec.md`, before-records with their screenshots, the comparison page, and review captures under `captures/<page>/`. Planning notes stay under `<project-root>/.apothem/plans/`. The design folder is never committed. When git does not ignore it, ask before adding the lines in `rules/canonical-layout.md` §8; on a decline or a headless run, name the folder in the closing report. Nothing lands in a harness configuration directory.
 
-### File-Authoring Contract
+### New Files
 
-In the Apothem repository, each new file carries the canonical header through `scripts/inject-header.py`, under the run gate or by the user. In a user project, the skill MUST NOT stamp the Apothem SPDX header or run Apothem scripts. A new file follows the project's own header convention, or carries no header when the project has none. The build record is the first comment after any such header. An edited file keeps its existing header.
+A new file follows the project's own conventions, found per `rules/host-discovery.md`; the skill runs the project's own tools, never Apothem's.
 
 ### Structured Inquiry on Ambiguity
 
@@ -189,10 +195,10 @@ Brand identity, target audience, supported devices, framework, and accessibility
 
 **Review the interface in a real browser at the checklist's capture sizes**, with one keyboard-only pass. Answer the material request, then commit the interface with its log entry and any `DESIGN.md` this run wrote.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● Every interface this skill builds or audits. ● The records, log entries, and `DESIGN.md` files later work reads.
 - **Satisfies →** ● `skills/README.md` registry. ● The lists in `rules/code-craft-ui.md`.
 - **Established by ↑** ● `CLAUDE.md` Ambiguity Handling. ● `skills/README.md`.
 - **Gated by ←** ● A statable brief. ● The host's read, search, fetch, and subagent tools.
-- **Cross-bound with ↔** `rules/code-craft-ui.md` (baseline), `rules/host-discovery.md`, `rules/interactive-questions.md`, `agents/design-critic.md` (reviewer), and every file in the Reference loading table.
+- **Cross-bound with ↔** `rules/code-craft-ui.md` (baseline), `rules/host-discovery.md`, `rules/interactive-questions.md`, `agents/design-critic.md` (reviewer), `skills/dev-toolkit/SKILL.md` (routes `mockup` mode here), and every file in the Reference loading table.

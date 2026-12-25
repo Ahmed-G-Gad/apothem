@@ -1,55 +1,30 @@
 ---
 title: "Palet merek"
-description: "Warna merek inti Apothem dan lima belas warna merek harness, yang didefinisikan di halaman Warna harness. Satu-satunya sumber kebenaran untuk warna inti adalah token desain kanonik di assets/design-tokens.css; situs mencerminkan nilai-nilai tersebut."
+description: "Warna teks, aksen, dan latar Apothem dalam mode terang dan gelap, token untuk masing-masing, serta tempat warna itu didefinisikan."
 machineTranslated: true
-sourceHash: "3bcc75f8676fd187"
+sourceHash: "8f035a360588024f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Palet inti
+| Peran | Token | Mode terang | Mode gelap |
+|---|---|---|---|
+| Judul dan teks utama | `--apothem-text` | slate-900 `#0f172a` | slate-50 `#f8fafc` |
+| Teks isi | `--apothem-text-muted` | slate-600 `#475066` | slate-300 `#c2ccda` |
+| Tautan dan item terpilih | `--apothem-accent-text` | emerald-700 `#047857` | emerald-400 `#34d399` |
+| Ikon, garis tepi, dan cincin fokus | `--apothem-accent-graphic` | emerald-600 `#059669` | emerald-400 `#34d399` |
+| Latar halaman | `--apothem-surface` | slate-50 `#f8fafc` | slate-900 `#0f172a` |
+| Latar header dan navigasi | `--apothem-surface-sunken` | slate-100 `#eef2f7` | slate-950 `#080c15` |
 
-Palet kanonik — ramp netral slate, ramp aksen emerald, dan rona semantik —
-dimiliki oleh token desain di
 [`assets/design-tokens.css`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/design-tokens.css)
-(dan cerminnya `assets/design-tokens.json`). Tema situs di
-[`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css)
-menyatakan ulang nilai token semantik sebagai OKLCH dalam variabel CSS yang dikonsumsi
-tema Fumadocs: variabel latar halaman, teks, primer, border, dan cincin fokus
-mengarah tepat ke langkah token (pemeriksaan `lib/theme-tokens.test.mjs` mengikat
-variabel latar, latar depan, primer, dan cincin ke langkah-langkah tersebut). Ramp
-`apothem-*`, `polygon-*`, dan `field-*` yang dideklarasikan dalam file yang sama
-adalah aproksimasi turunan dari ramp token, bukan salinan, dan bukan bagian dari
-spesifikasi. Setiap nilai di bawah ini adalah satu langkah dari ramp slate atau
-emerald dalam token desain; nama langkah seperti slate-600 merujuk pada nilai ramp
-itu.
+mendefinisikan nilai-nilai ini, dengan salinan untuk alat di `design-tokens.json`.
+[`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md)
+memuat setiap tingkat slate dan zamrud, rasio kontras, tipografi, dan jarak. Warna untuk
+alat lain ada di [Warna harness](/docs/brand/harness-colors).
 
-| Peran | Token (CSS) | Mode terang | Mode gelap | Penggunaan |
-|---|---|---|---|---|
-| Primer | `--apothem-text` | slate-900 `#0f172a` | slate-50 `#f8fafc` | Judul, teks navigasi, permukaan baca utama. |
-| Aksen | `--apothem-accent-text` | emerald-700 `#047857` | emerald-400 `#34d399` | Tautan aktif, cincin fokus, navigasi terpilih. |
-| Teks isi | `--apothem-text-muted` | slate-600 `#475066` | slate-300 `#c2ccda` | Teks prosa default. |
-| Latar isi | `--apothem-surface` | slate-50 `#f8fafc` | slate-900 `#0f172a` | Latar belakang default. |
-| Latar navigasi | `--apothem-surface-sunken` | slate-100 `#eef2f7` | slate-950 `#080c15` | Pita header dan navigasi. |
+## Mengubah warna
 
-## Palet harness
-
-Warna harness berada di [Warna harness](/docs/brand/harness-colors). Tanda
-Apothem tidak membawa warna harness; heksagon, node pusat, dan node terminalnya
-dijelaskan di bagian tanda pada
-[`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md).
-Warna harness didefinisikan di halaman tersebut, bukan di token desain atau di
+Tidak ada yang mengimpor token tersebut. Situs mengulanginya, sebagai OKLCH, di
 [`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css),
-yang hanya memuat palet inti.
-
-## Penggunaan dalam dokumentasi
-
-Palet dihubungkan melalui lembar gaya global `site/app/global.css`, yang diimpor
-oleh tata letak akar. Varian mode terang dan gelap beralih sesuai status kelas
-`.dark` tema.
-
-## Pembaruan
-
-Palet diperbarui hanya ketika warna inti bergeser (slate / emerald) atau sebuah
-harness meratifikasi perubahan warna merek di hulu. Perubahan per-harness
-merambat secara atomik melintasi [Warna harness](/docs/brand/harness-colors) dan
-setiap master SVG terdampak di bawah `assets/src/`.
+jadi ubah kedua berkas, halaman ini, dan setiap SVG di `assets/src/` yang memakai warna itu.
+`site/lib/theme-tokens.test.mjs` gagal ketika warna latar, teks, primer, atau
+cincin fokus situs berbeda dari tokennya. Nilai `apothem-*`, `polygon-*`, dan `field-*`
+di `global.css` adalah pendekatan, bukan bagian dari palet ini.

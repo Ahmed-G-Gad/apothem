@@ -1,98 +1,150 @@
 ---
 title: "工具适配器"
-description: "Apothem 工具适配器——一个共享配置档案，十七个受支持的目标。"
+description: "Apothem 设置的二十个工具、如何安装其中一个，以及对所有工具都一样的部分：检查、更新、卸载、共享技能、钩子和常见问题。"
 machineTranslated: true
-sourceHash: "5b74613efea54d7b"
+sourceHash: "e0165e0700e3eb40"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 内置十七个工具适配器。每个适配器在平台支持的情况下将同一份共享集合转换为平台原生文件，在平台不支持的情况下则转换为 Apothem 自有的支持树。
+Apothem 根据一个配置档案设置二十个工具。每个工具有一个适配器，写入该工具读取的文件，并在这里有一个页面说明这些文件是什么。本页面讲所有工具共通的部分。
 
 ## 受支持的工具
 
-受支持的注册表恰好包含十七个适配器。请将这些精确的安装名称与 `--harness` 一起使用，或使用 `all` 来选择确定性的注册表集合：
+在 `--harness` 中使用这些名称：
 
 ```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
+Set up once, in your home directory
+  antigravity  claude-code  cline  codex  deepseek-harness
+  hermes  open-claw  opencode  qwen-code
+
+Set up in each project, with --project PATH
+  codebuddy  gemini-cli  github-copilot  glm  grok-build  kimi-code
+  kiro  muse-code  trae  windsurf  zed
 ```
 
-此列表中有一个适配器属于旧版，只获得修复，不再获得新功能：[它的页面](/docs/harnesses/gemini-cli) 列出了仍在使用该工具的账号，新用户请改选 [Antigravity 适配器](/docs/harnesses/antigravity)。
+其中一个是旧版适配器，只做修复，不加新功能：[它的页面](/docs/harnesses/gemini-cli)列出了仍在使用该工具的账户。新用户改选 [Antigravity](/docs/harnesses/antigravity)。
 
-详细的注册表矩阵、目标路径、能力状态、MCP 支持以及约定锚定证据见[技术注册表参考](/docs/reference/harness-registry)。
+[工具注册表](/docs/reference/harness-registry)对它们做了比较：各自写入的文件、各自支持什么，以及哪些工具读取彼此的文件。要了解适配器如何构建，阅读[工具适配器抽象](/docs/architecture/harness-adapter-abstraction)。
 
-## 安装多个工具
-
-安装单个工具，或使用 `all` 以确定性顺序选择整个注册表。项目作用域的工具需要 `--project PATH`；这包括 `all`，因为注册表同时包含用户作用域和项目作用域的目标。
+## 安装
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
 apothem install --harness kiro --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## 验证你的安装
+- **该工具必须在你的机器上。** 指名一个找不到的工具会以错误停止，`all` 会跳过它。`--include-absent` 让 Apothem 即使找不到也照样安装（[如何查找工具](/docs/cli-reference/install#tool-detection)）。
+- **`all` 还会跳过**配置档案 `exclude_harnesses` 中的工具，以及[模型提供商](/docs/harnesses/glm)，后者需指名安装。仅当它设置的工具中有项目级工具时才需要 `--project`。
+- `--dry-run` 显示将要写入什么，但不写入任何内容。
+- `--profile PATH` 使用 `~/.config/apothem/profile.yaml` 之外的另一个配置档案。
 
-逐个验证每个工具适配器，或调用 `apothem doctor` 以获取覆盖每个已注册适配器、按适配器划分的安装状态汇总：
+[`apothem install`](/docs/cli-reference/install) 列出所有选项。
+
+## 检查、更新与卸载 [#check-update-and-uninstall]
+
+项目级工具需加 `--project /path/to/project`。
 
 ```bash
-apothem verify --harness claude-code
-apothem verify --harness all --project /path/to/project
-apothem doctor
+apothem verify --harness <name>
+apothem update --harness <name>
+apothem uninstall --harness <name>
 ```
 
-## 适配器的工作原理
+`--harness all` 对每条命令都可用，如果其中有项目级工具，则需要
+`--project`。[`apothem doctor`](/docs/cli-reference/doctor) 一次检查所有主目录安装，加 `--project` 时还检查一个项目的安装，并测试钩子能否启动。
 
-每个适配器都实现了 `HarnessAdapter` 协议，并列在静态工具注册表（`src/apothem/lib/harness_registry.py`）中，CLI 从该注册表解析适配器。`pyproject.toml` 中的 `apothem.harnesses` 入口点列出了相同的适配器，并有一项测试保持两个列表一致，但 CLI 不读取入口点，因此其他软件包无法通过声明入口点来添加适配器。在安装时，CLI 加载并校验共享 YAML 配置档案，通过注册表解析适配器，校验具现化方案，然后将平台原生配置写入工具的原生用户或项目位置。在更新时，它从当前的配置档案状态重新派生。
+**[Verify](/docs/cli-reference/verify)** 检查 Apothem 管理的每个文件都存在、非空，且若为 JSON 或 YAML 能够解析。带 `--profile PATH` 时，它还检查内容与该配置档案一致。它不会发现 Apothem 区块内部的编辑：[`apothem diff --harness <name>`](/docs/cli-reference/diff) 可以显示。此外：
 
-```
-profile.yaml + packaged cohorts
-    identity / preferences / rules
-    commands / skills / delegated definitions / hooks / templates
-         |
-         +-- antigravity    --> ~/.gemini/GEMINI.md + ~/.gemini/config/plugins/apothem/
-         +-- claude-code    --> ~/.claude/ native folders + ~/.claude/.apothem/support/
-         +-- codex          --> ~/.codex/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- cursor         --> <project>/.cursor/rules/*.mdc + <project>/.cursor/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- gemini-cli     --> <project>/GEMINI.md + <project>/.gemini/
-         +-- github-copilot --> <project>/.github/copilot-instructions.md + <project>/.github/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- windsurf       --> <project>/.devin/rules/ + <project>/.devin/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- ...
-```
+- 在安装会把[技能写入用户主目录](#用户主目录中的技能)的情况下，每个技能文件夹都必须有其 `SKILL.md`，且都不得属于别的东西。失败信息会指出文件夹。
+- 对于[子代理文件](#项目中的子代理文件)，只检查文件夹。`apothem diff --harness <name>` 列出缺失或过时的文件。
+- [项目钩子文件](#项目中的钩子)必须含有一个启动
+  Apothem 脚本的条目。该检查不运行脚本。
 
-## 你用户主目录中的技能
+**[更新](/docs/cli-reference/update)** 根据你的配置档案重新写入文件。在编辑配置档案或升级 Apothem 后运行。它添加缺失的内容、替换 Apothem 写入的内容，并保留 Apothem 区块之外你的文字和你自己的条目。运行两次不会再改变任何东西。
 
-有七个项目范围的适配器会向你的项目写入一个规则文件（其中六个还会将 Apothem 的辅助器作为子代理文件写入项目；每个工具页面都会指出该文件夹），并且它们还会将 Apothem 的技能以及这些技能引用的规则和模板写入你用户主目录中的文件夹：
+**不要在 Apothem 复制的文件夹中存放文件，** 例如它的某个技能文件夹或支持文件中的 `hooks/lib/`。当这类文件夹中有任何差异时，更新会整个替换它，你的文件就只存在于备份中了。
+
+**[卸载](/docs/cli-reference/uninstall)** 取出 Apothem 写入的内容：
+
+- 在你与 Apothem 共用的文件中，只移除它的区块或条目。当文件中没有其他内容时删除该文件。设置文件仅在它也是由 Apothem
+  创建时才删除。钩子文件行为不同时，工具页面会说明。
+- 你的其他文件保留，你编辑过的 Apothem 文件也保留，并给出警告。变空的文件夹会被移除。
+- 多个安装共用的主目录文件夹随最后一个使用它的安装一起移除。在此之前卸载会保留它，并说明谁在使用。
+- 你在 `.apothem/` 下 `memory/`、`contexts/` 和 `learning/` 中的数据随最后一个使用它的安装一起移除（[数据文件夹](/docs/cli-reference/uninstall#data-folders)）。
+- 你的计划、配置档案和 Apothem 本身保留。
+
+每次安装、更新和卸载都先把它改动或移除的内容保存到
+`~/.apothem/backups/` 下，绝不保存在项目中。Apothem 为[每个工具保留最新的
+10 个备份集](/docs/cli-reference/backups)，因此想保留的内容要复制出去。
+
+## 用户主目录中的技能
+
+这些安装为每个 Apothem 技能和每个命令（命令成为同名技能）写入一个带 `SKILL.md` 的文件夹，以及技能引用的规则和模板：
 
 ```text
-cursor, github-copilot, windsurf, zed  ->  ~/.agents/skills/ (codex writes it too)
-codebuddy                               ->  ~/.codebuddy/skills/
-kiro                                    ->  ~/.kiro/skills/
-trae                                    ->  ~/.trae/skills/
-all seven                               ->  ~/.config/apothem/rules/ and templates/ (codex uses them too)
+~/.agents/skills/     cline, codex, deepseek-harness, github-copilot,
+                      grok-build, muse-code, windsurf, zed
+~/.codebuddy/skills/  codebuddy
+~/.kiro/skills/       kiro
+~/.trae/skills/       trae
+
+~/.config/apothem/rules/ and ~/.config/apothem/templates/   all of the above
+~/.config/apothem/agents/                                   cline
 ```
 
-- 每个指定某个文件夹的安装都写入相同的文件，因此安装的顺序无关紧要，一份副本即可服务于每个项目。
-- 安装会最先写入主目录中的文件夹。如果写入失败，它会在改动项目之前停止，并且不会向你的仓库添加任何技能或规则文件。
-- 只有当没有其他 Apothem 安装仍在使用某个共享文件夹时，卸载才会移除它，并会说明是哪一次安装保留了它。
-- 与某个 Apothem 技能同名、但并非由 Apothem 写入的技能文件夹会保持原样，并伴有一条警告。
+- **一份副本服务所有项目。** `--project` 不改变技能写入的位置。每个安装写入相同的文件，因此顺序无关紧要。
+- **其他工具也读取这些文件夹**。[工具注册表](/docs/reference/harness-registry#shared-roots)列出了它们。
+- 除工具页面列出的文件和 `.apothem/` 数据文件夹外，**你的仓库不会得到任何技能或规则文件**。
+- **主目录中的文件夹先写入。** 如果失败，项目不会被改动。停留在用户主目录内的链接会被跟随。指向主目录之外的链接会使安装停止。
+- **你自己的、与某个 Apothem 技能同名的文件夹不会被改动，** 并给出警告。在你重命名或移走它并运行 `apothem update --harness <name>` 之前，`verify` 会失败。
 
-每个工具页面都列出了它的文件夹。[工具注册表](/docs/reference/harness-registry#shared-roots)显示了哪些工具共享哪个文件夹。
+这些文件占几 MB。安装时的一条说明会列出文件夹名称，`--dry-run` 也会列出。来自不写入技能的版本的安装，在下次更新时获得技能。更多情况见[用户主目录中的文件夹](/docs/cli-reference/install#folders-in-your-home-directory)。
 
-协议规范参见[工具适配器抽象](/docs/architecture/harness-adapter-abstraction)。
+## 项目中的子代理文件
+
+有些项目级工具还会以子代理文件的形式得到 Apothem 的子代理，每个一个文件，位于工具页面指明的文件夹中。子代理的指令保持不变。
+
+- 它们是普通的项目文件。提交它们，或把该文件夹列入
+  `.gitignore`。Apothem 不替你选择。
+- 你自己的、与某个 Apothem 子代理同名的文件会保存到
+  `~/.apothem/backups/` 下后被替换。卸载不会把它放回。其他名称的文件绝不改动。
+
+## 项目中的钩子
+
+有些项目级工具还会得到 [Apothem 的钩子](/docs/reference/hooks)。钩子文件用安装时找到的 Python 启动项目 `.apothem/support/` 文件夹中的脚本。
+
+- **它只在本机有效。** 命令中包含该 Python 和项目的完整路径，而 `.apothem/support/` 通常被 git 忽略。在队友的检出目录或云端会话中，它找不到可运行的内容。除非团队共享相同路径，否则不要把钩子文件纳入
+  git。安装不编辑
+  `.gitignore`。
+- **你自己的钩子保留。** 更新或卸载只改动启动
+  Apothem 脚本的条目。如果文件中的注释使卸载无法读取它，该文件保留并报告为已跳过。手动取出 Apothem 的条目。
+- **有些路径会被拒绝。** 如果项目路径或 Python 路径的某个文件夹名中含有 `$`、反引号、双引号或反斜杠，安装会在写入任何内容之前停止，因为 shell 会误读它。移动或重命名该文件夹。空格、撇号或 Windows 文件夹之间的 `\` 没有问题。
+- **任何项目文件都无法加载进钩子。** Python 以 `-E -s` 启动，忽略 `PYTHONPATH`、其他 `PYTHON*` 变量和你的用户 site-packages。
+- **要关闭它们，** 在工具运行所在的环境中设置 `APOTHEM_HOOKS_DISABLE=1`。
+
+## 合规闸门
+
+[合规闸门](/docs/conformity-gate)按 Apothem 的质量标准检查项目。所有工具都一样。从项目文件夹运行：
+
+```bash
+python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
+```
+
+在 Windows 上，用 `python` 代替 `python3`，并使用完整路径：PowerShell 中为 `$HOME\.apothem\src\apothem\conformity\gate.py`，cmd 中为 `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`。如果你没有使用安装脚本，该文件在[别的位置](/docs/conformity-gate#why-the-script-path-and-its-flags)。[运行合规闸门](/docs/usage/conformity-gate)解释了报告内容。
+
+## 常见问题
+
+用工具名称替换 `<name>`，项目级工具再加 `--project`。
+
+| 现象 | 处理办法 |
+| --- | --- |
+| 缺少某个配置文件 | 运行 `apothem install --harness <name>` |
+| `verify` 失败 | 运行 `apothem update --harness <name>`，然后再次验证。如果消息指出标记行，[先修复它们](/docs/install/troubleshooting#apothem-verify-reports-a-failing-adapter) |
+| `verify` 指出缺少某个技能文件夹 | 运行 `apothem install --harness <name>` |
+| 警告称某个技能文件夹被跳过 | 你有一个与该技能同名的文件夹。重命名或移走它，然后运行 `apothem update --harness <name>` |
+| 内容与预期不符 | 检查 `~/.config/apothem/profile.yaml`，或你用 `--profile` 传入的文件，然后运行 `apothem update --harness <name>`。下次更新会替换 Apothem 区块内部的编辑 |
+| 安装在改动项目之前停止 | 它无法写入你的用户主目录。修复错误信息指出的文件夹：指向用户主目录之外的链接、应为文件夹处是个文件，或只读文件夹 |
+| 设置文件“carries comments, trailing commas or JSON5 syntax”（带 `--json` 时为 `config.unparseable`） | 该工具的设置文件不是纯 JSON 或 YAML。Apothem 不改动它。移除这些内容后重新安装，或自行添加条目 |
+| `/plan` 之类的名称运行了工具自己的命令 | 该工具已占用此名称。使用各环节命令，例如 `/plan-spec`（[各安装方式下的名称](/docs/reference/harness-registry#command-names-on-each-install-path)） |
+
+[故障排查](/docs/install/troubleshooting)涵盖安装脚本及其他问题。

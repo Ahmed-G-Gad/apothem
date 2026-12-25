@@ -1,58 +1,50 @@
 ---
-title: "Registre de conformité externe — Lors d'opérations sur des projets hôtes"
-description: "Registre de quinze mandats (M1–M15) spécifiant les exigences de conformité pour tous les artefacts générés dans les projets hôtes, croisé avec les mandats internes à l'écosystème."
+title: "Registre de conformité des livrables"
+description: "Les quinze obligations (M1–M15) que doit respecter chaque fichier écrit dans votre projet, le seuil d'une modification triviale, et la manière d'ajouter ou de retirer une obligation."
 machineTranslated: true
-sourceHash: "b4ee14240845737a"
+sourceHash: "de3f8290e1f8caf1"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Registre canonique des quinze mandats de production.** Ce document porte le registre complet de quinze mandats (M1–M15), la ratification du seuil trivial vs non trivial, la politique de croisement M↔CM et le protocole d'introduction de mandat ; les énumérations substantielles vivent ici, opérationnalisées par les fichiers de règles par mandat.
+Tout ce que les commandes, skills et hooks d'Apothem créent, modifient ou suppriment dans votre projet respecte les quinze obligations ci-dessous. Le [contrôle avant émission](/docs/governance/pre-emission-gate-registry) les vérifie. Chaque fichier de règle contient son obligation en entier ; cette page est l'index.
 
-Lorsque cet écosystème génère, édite, retravaille, adapte, étend ou supprime un artefact quelconque dans un projet hôte (la cible d'invocation de l'utilisateur — dépôt git, arborescence de documentation, corpus de recherche, manifeste d'infrastructure, bloc-notes), chaque artefact produit satisfait à la **barre de quinze mandats (M1–M15)** déclarée ci-dessous. Cela est non négociable et s'applique à toute surface de l'écosystème (auxiliaire, assistant, commande, hook, réponse, diff, message). L'application se fait par le portail de pré-émission (voir `site/content/docs/governance/pre-emission-gate-registry.mdx`) ; l'application de la fraction mécanique vit dans `src/apothem/conformity/*_grep.py`, orchestrée par `src/apothem/conformity/gate.py`.
-
-Les quinze mandats opèrent **aux côtés des** mandats CM-N selon la politique de vocabulaire parallèle (voir `site/content/docs/governance/cross-cutting-mandates.mdx`) ; M et CM sont des dimensions de gouvernance orthogonales (M est l'axe externe — artefacts de projets hôtes ; CM est l'axe interne — artefacts internes à l'écosystème). Chaque règle listée ci-dessous est le foyer canonique de son mandat ; ce registre est l'index.
-
-| ID | Mandat | Résumé en une ligne | Règle canonique |
+| ID | Obligation | En une ligne | Règle |
 | -- | ------- | ---------------- | -------------- |
-| M1 | Agnosticisme vis-à-vis du projet hôte | Découvre la pile / le formateur / le linter / l'agencement / les idiomes de l'hôte ; les respecte ; fait remonter le silence comme une demande selon M5 avec annotation M7 | `src/apothem/rules/host-discovery.md` |
-| M2 | Discipline éditoriale | Divulgue chaque amendement / extension / raffinement avec sa justification ; pas de surconformité silencieuse, pas de débordement silencieux | `src/apothem/rules/disclosure-ledger.md` |
-| M3 | Dix dimensions de qualité | Chaque artefact passe la vérification à dix barres (rigueur, cohérence, configurabilité, lisibilité, orphelinat, structuralité, architecture, nomenclature, référencement académique, exemples/tests/documentation) | `src/apothem/rules/ten-dimension-check.md` |
-| M4 | Auto-application | Exécute le portail de pré-émission à quinze barres avant chaque émission de portée significative ; consigne le résultat du portail | `src/apothem/rules/pre-emission-gate.md` |
-| M5 | Principe d'autorité | Demande, n'invente pas ; les données d'identité / de portée / de préférence / de sécurité / de nomenclature / d'infrastructure / d'épinglage de version ne sont jamais fabriquées | `src/apothem/rules/authority-inquiry.md` |
-| M6 | Incorporation de l'expertise | Lire l'intention, amender de façon proactive, étendre sur les lacunes adjacentes, raffiner avec une justification citée, anticiper les conséquences de second ordre | `src/apothem/rules/expertise-posture.md` |
-| M7 | Annotation des options | Tout choix à plusieurs options porte un marqueur de recommandation et une justification liée aux principes ; les choix silencieux sont interdits en territoire faisant autorité | `src/apothem/rules/option-annotation.md` |
-| M8 | Caractère définitif et étanchéité | Aucune formulation évasive là où une prescription contraignante est possible ; pas de « ça dépend » sans branches énumérées ; chaque contrat a des conditions préalables / postérieures / d'échec | `src/apothem/rules/definitiveness.md` |
-| M9 | Levier visuel | La matière structurelle porte un diagramme de la réalité actuelle (Mermaid par défaut) avec provenance + date de vérification | `src/apothem/rules/visual-leverage.md` |
-| M10 | Liaison bidirectionnelle | Les éléments structurels substantiels déclarent des liaisons réciproques (Drives → / Driven by ← / Satisfies → / Established by ↑ / Cross-bound with ↔) | `src/apothem/rules/bidirectional-binding.md` |
-| M11 | Sprints agiles | Le travail non trivial en plusieurs étapes s'exécute comme des sprints disciplinés (Objectif / Backlog / DoR / DoD / Revue / Rétrospective) | `src/apothem/rules/agile-sprints.md` |
-| M12 | Rapports de phase et disposition canonique | Le travail multiphase émet des rapports par sous-phase et une synthèse au niveau de la phase ; les sorties suivent la disposition canonique | `src/apothem/rules/canonical-layout.md` |
-| M13 | Artisanat du code | Commentaires du pourquoi-pas-quoi ; noms révélateurs de l'intention avec unités ; gestion typée des exceptions ; constantes nommées ; respect du linter / formateur / vérificateur de types de l'hôte | `src/apothem/rules/code-craft-{python,shell,markdown,conventions}.md` (par langage) |
-| M14 | Systémicité de l'écosystème | Les nouveaux composants déclarent amont / aval / pairs / applicateurs ; indexés dans les registres de l'hôte ; aucun silo ni orphelin introduit | `src/apothem/rules/systemic-participation.md` |
-| M15 | Forme prête pour la production | Les modifications de code sont livrées avec tests + documentation + entrée CHANGELOG + message de commit conforme + CI au vert dans le même ensemble de modifications | `src/apothem/rules/production-ready-prs.md` |
+| M1 | Agnosticisme vis-à-vis du projet hôte | Trouver la pile technique, le formateur, le linter, l'arborescence et les idiomes du projet, et les suivre ; demander quand le projet ne dit rien | `src/apothem/rules/host-discovery.md` |
+| M2 | Discipline éditoriale | Signaler chaque amendement, extension et amélioration avec sa raison | `src/apothem/rules/disclosure-ledger.md` |
+| M3 | Dix dimensions de qualité | Réussir dix vérifications : rigueur, cohérence, configurabilité, lisibilité, aucun élément orphelin, structure, architecture, nommage, sources, et exemples, tests et documentation | `src/apothem/rules/ten-dimension-check.md` |
+| M4 | Application à soi-même | Exécuter le contrôle avant chaque modification non triviale et consigner le résultat | `src/apothem/rules/pre-emission-gate.md` |
+| M5 | Principe d'autorité | Demander, ne pas inventer : identité, périmètre, préférence, sécurité, nommage, infrastructure, versions épinglées | `src/apothem/rules/authority-inquiry.md` |
+| M6 | Expertise | Lire l'intention, combler les lacunes voisines, citer la raison de chaque amélioration, anticiper les effets de bord | `src/apothem/rules/expertise-posture.md` |
+| M7 | Annotation des options | Marquer dans chaque choix une option recommandée, avec une raison précise | `src/apothem/rules/interactive-questions-detail.md` |
+| M8 | Caractère définitif | Aucune formule évasive quand une instruction ferme est possible ; pas de « cela dépend » sans les cas ; dire ce qui vaut avant, après et en cas d'échec | `src/apothem/rules/definitiveness.md` |
+| M9 | Recours au visuel | Expliquer la structure avec un diagramme à jour (Mermaid par défaut) qui indique sa source et sa date de vérification | `src/apothem/rules/visual-leverage.md` |
+| M10 | Liaison bidirectionnelle | Déclarer chaque dépendance des deux côtés | `src/apothem/rules/bidirectional-binding.md` |
+| M11 | Sprints agiles | Mener en sprints le travail non trivial en plusieurs étapes : objectif, backlog, définitions de « prêt » et de « terminé », revue, rétrospective | `src/apothem/rules/agile-sprints.md` |
+| M12 | Rapports de phase et arborescence | Faire un rapport sur chaque partie d'un travail en plusieurs phases, les consolider et placer les sorties là où l'arborescence l'indique | `src/apothem/rules/canonical-layout.md` |
+| M13 | Qualité du code | Des commentaires qui disent pourquoi, des noms avec leurs unités, des exceptions typées, des constantes nommées ; les vérifications de lint, de format et de types du projet réussissent | `src/apothem/rules/code-craft-conventions.md`, plus `code-craft-{python,shell,markdown}.md` |
+| M14 | Systémicité | Un nouveau composant nomme ce dont il dépend, ce qui dépend de lui et ce qui le vérifie, et il est indexé | `src/apothem/rules/systemic-participation.md` |
+| M15 | Forme prête pour la production | Le code arrive avec tests, documentation, une entrée de CHANGELOG, un message de commit conforme et une CI au vert, en une seule modification | `src/apothem/rules/production-ready-prs.md` |
 
-## 1. Seuil trivial vs non trivial (réglé)
+## 1. Seuil entre trivial et non trivial
 
-Le seuil séparant le travail trivial du non trivial — le travail non trivial déclenche l'appareillage M11 + M12 — est un **hybride nombre de lignes + portée** : une modification est triviale lorsqu'elle est une édition d'un seul fichier de ≤ 5 lignes ET n'introduit aucun changement de surface d'API publique ET aucun changement de comportement. Tout le reste est non trivial. Réglé une seule fois selon la discipline régler-une-fois de M5 ; le seuil vit ici à la portée de l'utilisateur et n'est remplacé que par une déclaration explicite de portée projet honorant la découverte d'hôte de M1 (p. ex. un `<project>/.claude/CLAUDE.md` pour Claude Code, ou la surface par projet équivalente pour un autre environnement).
+Une modification est **triviale** quand elle porte sur un seul fichier avec 5 lignes au plus, **et** ne change aucune API publique, **et** ne change aucun comportement. Tout le reste est non trivial, et M11 et M12 s'y appliquent. Seul le fichier d'instructions du projet peut fixer un autre seuil.
 
-## 2. Croisement M↔CM
+## 2. Obligations M et CM
 
-Chaque corps de règle numérotée M déclare son croisement CM-N en ligne (dans sa liaison `Cross-bound with ↔`) en utilisant la politique de vocabulaire parallèle : là où un mandat M a son analogue CM-N le plus proche, les deux règles s'appliquent là où les deux s'appliquent (pas de substitution). Les croisements sont intrinsèques aux corps des règles ; ce registre résume la politique d'axe sans dupliquer la table de croisement.
+Les obligations M couvrent les fichiers de votre projet. Les [obligations CM](/docs/governance/cross-cutting-mandates) couvrent les commandes et les fichiers propres à Apothem. Aucune ne remplace l'autre : là où les deux s'appliquent, suivez les deux. Chaque règle nomme son obligation CM la plus proche dans sa ligne `Cross-bound with ↔`.
 
-## 3. Protocole d'introduction de mandat
+## 3. Ajouter ou retirer une obligation
 
-Ajouter un nouveau mandat numéroté M (p. ex., un futur M16) est une **modification groupée**. Le groupe n'atteint le registre que lorsque chaque composant ci-dessous est présent dans le même ensemble de modifications. Les ajouts silencieux — une nouvelle ligne M dans la table du registre sans le groupe de soutien — produisent une dérive de l'axe des mandats et sont non conformes selon la participation systémique M14.
+Une nouvelle obligation arrive avec **tous** les éléments suivants dans une seule modification, sinon elle est rejetée à la revue :
 
-| Composant requis | But | Où il atterrit |
-| ------------------ | ------- | -------------- |
-| **Ligne du mandat dans la table du registre** | Nomme le mandat, son résumé en une ligne, sa règle canonique | La table de ce registre ci-dessus |
-| **Cellule de croisement CM-N** | Déclare l'analogue CM-N le plus proche (ou marque `(no direct CM-N analog)` comme nouvel axe) selon la politique de vocabulaire parallèle de §2 | La ligne `Cross-bound with ↔` de la nouvelle règle |
-| **Corps de la règle canonique** | La spécification substantielle du mandat (Conditions préalables / Comportement requis / Surface de divulgation / Indices d'échec / Liaisons cinq directions) | `src/apothem/rules/<mandate-name>.md` |
-| **Ligne du portail de pré-émission** | Nomme le type de vérification de la barre (mécanique / raisonnée / mixte) et son `Failure → action` | La table du registre du portail de pré-émission (`site/content/docs/governance/pre-emission-gate-registry.mdx`) |
-| **Surface d'application** | Soit un grep mécanique dans `src/apothem/conformity/<name>-grep.py` orchestré par `gate.py`, soit une déclaration explicite de barre raisonnée avec l'ancre d'auto-vérification de l'opérateur | `src/apothem/conformity/` (mécanique) ou la ligne du portail marquée `reasoned` (auto-vérification de l'opérateur) |
-| **Fixture de conformité** | Une fixture sous `tests/conformity-scenarios/fixtures/F-<N>-<name>/` exerçant les modes d'échec du mandat ; la liste de mandats du vérificateur est mise à jour pour inclure la nouvelle barre | `tests/conformity-scenarios/` |
-| **Mise à jour du schéma du résultat du portail** | Le bloc `bars:` du résultat du portail gagne la nouvelle ligne ; les blocs de résultat du portail des artefacts existants traitent la nouvelle ligne comme `n/a (with reason: pre-mandate-N artifact)` jusqu'au réaudit | `site/content/docs/governance/pre-emission-gate-registry.mdx` §1 schéma |
-| **Entrée au registre de divulgation** | Consigne l'introduction du mandat avec une justification ancrée dans un facteur concret (récurrence de motif observée ; faille de sécurité exposée ; capacité que les quinze existants ne couvrent pas) | Le corps du commit de l'ensemble de modifications ou la description du PR selon `src/apothem/rules/disclosure-ledger.md` |
+| Composant | Emplacement |
+| ------------------ | ------------- |
+| Ligne nommant l'obligation, son résumé et sa règle | Le tableau ci-dessus |
+| Corps de la règle : préconditions, comportement requis, signalement, signes d'échec, liaisons | `src/apothem/rules/<mandate-name>.md` |
+| Obligation CM la plus proche, ou `(no direct CM-N analog)` | La ligne `Cross-bound with ↔` de la nouvelle règle |
+| Ligne de contrôle avec son type et l'action en cas d'échec, et une nouvelle ligne dans le schéma de résultat | Le [registre du contrôle](/docs/governance/pre-emission-gate-registry) ; les résultats existants indiquent `n/a (with reason: pre-mandate-N artifact)` jusqu'à ce qu'ils soient vérifiés de nouveau |
+| Application : un programme exécuté par `gate.py`, ou une ligne marquée `reasoned` | `src/apothem/conformity/<name>_grep.py` |
+| Scénario de test, ajouté à la liste des obligations du vérificateur | `tests/conformity-scenarios/fixtures/F-<N>-<name>/` |
+| Raison d'être de l'obligation, liée à un besoin concret que les obligations existantes ne couvrent pas | Le corps du commit ou la description de la pull request |
 
-**Discipline d'application.** Une proposition de mandat qui arrive sans le groupe est rejetée à la revue ; le proposant complète le groupe ou rétrograde la proposition en extension d'un mandat existant. Les quinze mandats existants ont été adoptés ensemble comme l'axe externe de la spécification ; les ajouts futurs honorent la même cadence d'adoption tous-les-composants-ou-aucun-composant plutôt que d'atterrir au coup par coup.
-
-**Protocole de rétrogradation / de retrait.** Lorsqu'un M-N établi se révèle redondant avec un CM-N existant ou avec un autre M-N (la carte de couverture de croisement dans le corps de la règle matérialisante montre une adjacence `direct` dans les deux sens), la rétrogradation est l'inverse symétrique : la ligne du registre est retirée, la ligne du portail est retirée, la règle canonique est retirée (son contenu étant intégré dans la règle absorbante selon `src/apothem/rules/clean-room-generation.md` §3 Protocole de réécriture), la fixture de conformité est retirée, le bloc `bars:` du schéma du résultat du portail abandonne la ligne, et l'ensemble de modifications est consigné dans le registre de divulgation avec la citation de la règle absorbante. La rétrogradation préserve le même invariant tous-les-composants-ou-aucun-composant.
+Une proposition incomplète peut à la place étendre une obligation existante. Pour retirer une obligation, supprimez les mêmes éléments en une seule modification, intégrez sa règle à celle qui l'absorbe (protocole de réécriture : `src/apothem/rules/clean-room-generation-protocols.md` §3) et nommez cette règle dans le corps du commit ou la description de la pull request.

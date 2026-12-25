@@ -1,27 +1,32 @@
 ---
 title: "Minimaler Hook"
-description: "Minimales Apothem-Hook-Beispiel — eine Prüfung bei jedem Dateischreiben auslösen."
+description: "Minimales Beispiel für einen Apothem-Hook – bei jedem Schreiben einer Datei eine Prüfung auslösen."
 machineTranslated: true
-sourceHash: "714a1269e07cc416"
+sourceHash: "325d5d9eb2945a7b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Dieses Beispiel zeigt den kleinstmöglichen Apothem-Hook: einen PreToolUse-Hook,
-der vor jedem `Write`-Werkzeugaufruf auslöst und den Zielpfad protokolliert.
+Ein eigener Hook für Claude Code: Er läuft vor jedem Werkzeugaufruf `Write` und zeigt Ihnen
+den Pfad der Datei.
 
-## Hook-Skript
+## Das Skript schreiben
+
+Speichern Sie Folgendes in Ihrem Projekt als `.claude/hooks/log_writes.py`:
 
 ```python
-# src/apothem/hooks/log_writes.py
 import json, sys
 
 data = json.load(sys.stdin)
 path = data.get("tool_input", {}).get("file_path", "unknown")
-print(f"[apothem] Writing to: {path}", file=sys.stderr)
-sys.exit(0)  # always exit 0; block with the deny envelope below
+print(json.dumps({"systemMessage": f"Writing to: {path}"}))
 ```
 
-## Registrierung in settings.json
+Claude Code zeigt Ihnen `systemMessage` an. Was ein erfolgreicher Hook nach stderr
+schreibt, zeigt es nicht an.
+
+## Ihn registrieren
+
+Fügen Sie Folgendes in die `.claude/settings.json` des Projekts ein. Verwenden Sie unter
+Windows `python` anstelle von `python3`:
 
 ```json
 {
@@ -32,7 +37,8 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
         "hooks": [
           {
             "type": "command",
-            "command": "python src/apothem/hooks/log_writes.py"
+            "command": "python3",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log_writes.py"]
           }
         ]
       }
@@ -41,16 +47,23 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
 }
 ```
 
-## Den Hook testen
+`Write|Edit` als Matcher erfasst auch Bearbeitungen. `/hooks` in Claude Code listet die
+geladenen Hooks auf. Bitten Sie es, eine Datei anzulegen, und die Meldung erscheint. Findet
+Python das Skript nicht, endet es mit 2, was jedes Schreiben blockiert: Prüfen Sie den Pfad.
 
-Führen Sie in Claude Code ein beliebiges Dateischreiben aus und beobachten Sie
-die stderr-Ausgabe im Hook-Trace-Panel.
+## Ein Schreiben blockieren
 
-## Schreibvorgänge blockieren
-
-Um einen Schreibvorgang zu blockieren, geben Sie das Deny-Envelope auf stdout aus und beenden Sie das Skript trotzdem mit dem Exit-Code 0, wie es auch die eigenen Hooks von Apothem tun:
+Geben Sie stattdessen Folgendes aus und enden Sie weiterhin mit 0. Claude Code stoppt das
+Schreiben und gibt dem Modell die Begründung:
 
 ```python
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "blocked by log_writes"}}))
-sys.exit(0)
 ```
+
+Auch der Exit-Code 2 blockiert, mit stderr als Begründung. Nach jedem anderen Fehler wird
+trotzdem geschrieben. Die
+[Claude Code hooks reference](https://code.claude.com/docs/en/hooks) führt jedes Ereignis und
+Feld auf.
+
+Um einen Hook zu Apothem selbst hinzuzufügen, siehe
+[Hook-Entwicklung](/docs/usage/hook-development).

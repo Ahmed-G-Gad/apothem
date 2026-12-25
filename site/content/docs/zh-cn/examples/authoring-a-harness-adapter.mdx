@@ -1,38 +1,19 @@
 ---
 title: "编写工具适配器"
-description: "从零编写一个新的 Apothem 工具适配器的分步指南。"
+description: "分步编写新的 Apothem 工具适配器的指南。"
 machineTranslated: true
-sourceHash: "58a15cfb0b9fdb68"
+sourceHash: "f2eb4ee968d098df"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-本指南讲解如何使用 `HarnessAdapter` 协议从零创建一个 Apothem 工具适配器。
+让 Apothem 学会设置另一个工具。适配器是 Apothem 的一部分，而不是单独的包：命令行只加载它自己注册表中的适配器。你需要
+Python 3.10 或更高版本、仓库的检出目录，以及该工具关于其配置格式的文档。
 
-## 前置条件
+## 1. 编写适配器
 
-- Python 3.10+
-- 一个配置格式已知的目标工具
-- 理解[工具适配器抽象](/docs/architecture/harness-adapter-abstraction)
-
-## 第 1 步：创建适配器包
-
-```bash
-mkdir apothem-myadapter
-cd apothem-myadapter
-```
-
-```toml
-# pyproject.toml
-[project]
-name = "apothem-myadapter"
-version = "X.Y.Z"
-requires-python = ">=3.10"
-```
-
-## 第 2 步：实现适配器
+创建 `src/apothem/harnesses/my_harness/__init__.py`，其中恰好有一个名称以
+`Adapter` 结尾的类：
 
 ```python
-# src/apothem_myadapter/adapter.py
 from pathlib import Path
 from typing import Any
 
@@ -40,14 +21,7 @@ from apothem.harnesses import HarnessAdapter
 
 
 class MyHarnessAdapter(HarnessAdapter):
-    """Implements the HarnessAdapter protocol for "My Harness".
-
-    First-party adapters in the apothem tree usually delegate to the
-    ``make_user_scope_adapter`` / ``make_project_scope_adapter`` factories in
-    ``apothem.harnesses._shared.wrapper_factories`` and declare their install
-    rules in ``src/apothem/lib/propagation-manifest.yaml``. Implementing the
-    protocol directly, as shown here, is the clearest way to read its surface.
-    """
+    """Writes the profile's rules to My Harness's config file."""
 
     @property
     def name(self) -> str:
@@ -55,17 +29,17 @@ class MyHarnessAdapter(HarnessAdapter):
 
     @property
     def output_path(self) -> Path:
-        # The single native config file this adapter owns on disk.
+        # The one native config file this adapter owns.
         return Path.home() / ".myharness" / "config.md"
 
     def install(self, profile: dict[str, Any]) -> object:
-        # ``profile`` is the loaded shared-profile dict (rules, skills, hooks...).
+        # ``profile`` is the shared profile, already loaded and validated.
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
         self.output_path.write_text(self._render(profile), encoding="utf-8")
         return self.output_path
 
     def update(self, profile: dict[str, Any]) -> object:
-        return self.install(profile)  # idempotent re-materialization
+        return self.install(profile)
 
     def uninstall(self) -> None:
         self.output_path.unlink(missing_ok=True)
@@ -77,28 +51,39 @@ class MyHarnessAdapter(HarnessAdapter):
         return self.output_path.is_file() and self.output_path.stat().st_size > 0
 
     def _render(self, profile: dict[str, Any]) -> str:
-        # Translate the profile into the harness's native format.
         rules = profile.get("rules", [])
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem 不会发现第三方适配器。请先在 Apothem 检出中，把该适配器添加到 `src/apothem/lib/harness_registry_data.py` 的 `HARNESS_REGISTRY` 元组中，并将同一文件中的 `SUPPORTED_HARNESS_COUNT` 加一。在此之前，`apothem install --harness my-harness` 会拒绝该 id。
+这展示了整个[协议](/docs/architecture/harness-adapter-abstraction#protocol-definition)，但它会不做备份就覆盖和删除
+`config.md`。随附的适配器不会这样：它们用
+`apothem.harnesses._shared.wrapper_factories` 中的 `make_user_scope_adapter` 或
+`make_project_scope_adapter` 构造类，并在 `src/apothem/lib/propagation-manifest.yaml`
+中列出要安装的内容。要写真正的适配器，复制一个小的，例如 `src/apothem/harnesses/zed/`。
 
-## 第 3 步：安装并测试
+## 2. 注册它
+
+[开发者指南](/docs/developer-guide#add-or-change-a-harness-adapter)列出了所有必须一致的文件。缺少以下两项时，`install --harness my-harness`
+无法工作：
+
+- **`src/apothem/lib/harness_registry_data.py`**：向 `HARNESS_REGISTRY`
+  添加一行，并把 `SUPPORTED_HARNESS_COUNT` 加一。
+- **`src/apothem/lib/harness-presence.yaml`**：说明 `install`
+  如何在机器上找到该工具，取值从适配器的 `STANDARD-CONVENTION-PIN.md` 复制。`executables`
+  存放它的命令名称，`config_homes` 存放它自身的配置文件夹或配置文件。如果该工具没有记载任何命令，给出文件夹并附一条说明此事的
+  `clarify` 备注。如果没有可查找的工具，设置 `gate: not-applicable`。
+
+当这两个文件列出的工具不一致，或 pin 文件没有写出你使用的某个命令、路径或变量时，测试会失败。
+
+## 3. 测试
+
+编写 `tests/unit/test_my_harness_adapter.py`：pytest 会把你的主目录换成临时目录，因此你机器上的任何东西都不会改变。然后从检出目录根目录预览一次真实安装：
 
 ```bash
-apothem install --harness my-harness
-apothem verify --harness my-harness
+python -m pytest tests/unit/test_my_harness_adapter.py
+PYTHONPATH=src python -m apothem install --harness my-harness --dry-run --include-absent
 ```
 
-## 第 4 步：添加到 pyproject.toml 文档
+## 4. 提交
 
-按照[工具页面模板](/docs/harnesses)在
-`site/content/docs/harnesses/my-harness.mdx` 中记录该工具。
-
-## 第 5 步：提交以纳入
-
-在 Apothem 仓库提交一个拉取请求，包含：
-- 适配器包（或指向它的链接）
-- 文档页面
-- 位于 `tests/packaging/test_myadapter_install.py` 的验证测试
+添加工具页面 `site/content/docs/harnesses/my-harness.mdx`，然后发起拉取请求。[适配器运行手册](/docs/runbooks/new-harness-adapter-authoring)列出了页面和拉取请求需要包含的内容。

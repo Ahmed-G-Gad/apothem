@@ -1,12 +1,9 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Apothem for VS Code
 
 Install and manage the **Apothem** shared profile for **VS Code** and
-**GitHub Copilot** directly from your
-editor. One profile, materialized into the editor's native configuration surface
-(`.github/copilot-instructions.md` and the rest of the governed corpus), kept in
-lock-step with the Apothem engine.
+**GitHub Copilot** from your editor.
+One profile is written into the editor's own configuration files
+(`.github/copilot-instructions.md` and the other files Apothem manages).
 
 This extension is a thin convenience layer: every command runs the Apothem
 engine itself and never duplicates engine logic. By default that is the engine
@@ -26,7 +23,7 @@ Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) and run:
 | **Apothem: Doctor** | Diagnose the environment and report a next step |
 
 Install, Verify, Update and Uninstall ask which harness to act on. The list
-starts with this editor's own harness (GitHub Copilot in VS Code, Cursor, or
+starts with this editor's own harness (GitHub Copilot in VS Code, Grok Build, or
 Windsurf); **Other harness…** takes any harness name, and **all** acts on every
 supported harness, including files in your home directory. Each command runs
 as a task in the terminal panel, with the workspace folder as `--project`.

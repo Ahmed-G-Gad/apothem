@@ -1,40 +1,25 @@
 ---
-title: "\u2066CLAUDE.md\u2069"
-description: "تهيئة المشروع المُحمَّلة دائمًا، التي تمنح كل تفاعل سياقه الأساسي: أقسام نثرية تغطّي كانون سطح الذكاء الاصطناعي وحلقة التشغيل والغرض والانضباطات، مع التفويضات العابرة للأقسام المُفعَّلة في حزمة القواعد."
+title: "CLAUDE.md"
+description: "ما يحويه CLAUDE.md في المستودع، وأين يُعرَّف كل إلزام مرقّم، ومعنى البادئات CM وTM وCP وM."
 machineTranslated: true
-sourceHash: "46b0a717cf6b3ba5"
+sourceHash: "c83e3a170ff6f247"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-<bdi>`CLAUDE.md`</bdi> هو ملف التهيئة المشروعي المُحمَّل دائمًا. يُحمِّله زمن تشغيل إطار العمل المضيف عند كل تفاعل، لذا فإن محتواه هو *السياق الأساسي* الذي يوسّعه كل عنصر آخر. ويبقى متّسقًا مع <bdi>`AGENTS.md`</bdi> (السطح المعياري لتعليمات العوامل) و<bdi>`.github/copilot-instructions.md`</bdi>، وهما يعكسان الانضباطات نفسها.
+يحمِّل <bdi>Claude Code</bdi> ملف `CLAUDE.md` الجذري في كل جلسة في هذا المستودع. وهو
+يذكر ما هو المشروع وكيف تعمل فيه. يعكس `AGENTS.md`، وهذا الأخير
+يغلب عند أي تعارض (انظر [ملفات التعليمات](/docs/reference/ai-conventions)).
+لا يكرّر الإلزامات المرقّمة؛ فالقواعد والأوامر أدناه
+تعرّفها.
 
-## ما الذي يحمله
+| المعرِّف | معناه | أين يُعرَّف |
+|---|---|---|
+| من `CM-1` إلى `CM-10` | إلزام تهيئة | `src/apothem/rules/operational-mandates.md` |
+| `CM-11` فأعلى | إلزام تهيئة | القاعدة أو الأمر الذي يسمّيه، مثل `rules/context-management.md` للإلزام `CM-24` |
+| من `M1` إلى `M15` | معايير بوابة ما قبل الإصدار | `src/apothem/rules/pre-emission-gate.md` و`pre-emission-gate-bars.md` |
+| `TM-N` | إلزام قالب لحزمة خطة | `src/apothem/skills/plan-suite/master-template.md` §4 |
+| `CP-N` | مبدأ أساسي لحزمة خطة | القالب نفسه، §6 |
 
-يُكتب <bdi>`CLAUDE.md`</bdi> للمشروع في أقسام نثرية: كانون أسطح الذكاء الاصطناعي، وحلقة التشغيل «خطّة ← تحصين ← شحن»، وغرض المشروع وتخطيط شجرة المصدر، وانضباطات الخطط والإصدار وترويسات الملفات، ومعالجة الغموض، وأعراف الشيفرة ومحوّلات إطار العمل. يُعلن <bdi>`CLAUDE.md`</bdi> *ما هو المشروع* و*كيف يُعمل فيه*؛ ولا يعيد ذكر تفويضات الحوكمة، التي تعيش في حزمة القواعد وتُعرض على زمن التشغيل بوصفها ملفات قواعد.
-
-| سطح الحوكمة | مكانه |
-|---|---|
-| التفويضات المتقاطعة (<bdi>CM-N</bdi>) | <bdi>`src/apothem/rules/operational-mandates.md`</bdi> وملفات القواعد الخاصة بكل تفويض |
-| التفويضات الإنتاجية الخمسة عشر (<bdi>M-N</bdi>) | ملفات القواعد الخاصة بكل تفويض (<bdi>`definitiveness.md`</bdi>، و<bdi>`pre-emission-gate.md`</bdi>، و<bdi>`production-ready-prs.md`</bdi>، و…) |
-| الهوية المعرفية وموقف الهندسة المعمارية | <bdi>`src/apothem/rules/cognitive-identity.md`</bdi> |
-| الحوكمة المُتدرِّجة بالجدّية | قسم *<bdi>Seriousness Scaling</bdi>* الخاص بكل قاعدة |
-| خط أنابيب <bdi>`/plan`</bdi> | أوامر <bdi>`/plan-*`</bdi> و<bdi>`src/apothem/skills/plan-suite/`</bdi> |
-| أدلّة القطع | تخطيط المصدر: <bdi>`rules/`</bdi>، و<bdi>`commands/`</bdi>، و<bdi>`skills/`</bdi>، و<bdi>`agents/`</bdi>، و<bdi>`hooks/`</bdi> |
-
-## أعراف مُعرِّفات التفويض
-
-تحمل ثلاث بادئات معانٍ مختلفة:
-
-- **<bdi>CM-N</bdi>** — تفويض تهيئة، مُعرَّف في حزمة القواعد
-  (<bdi>`src/apothem/rules/operational-mandates.md`</bdi> وملفات القواعد الخاصة بكل تفويض).
-- **<bdi>TM-N</bdi>** — تفويض قالب، مُعرَّف في
-  <bdi>`src/apothem/skills/plan-suite/master-template.md`</bdi> §4.
-- **<bdi>CP-N</bdi>** — مبدأ أساسي، مُعرَّف في القالب نفسه §6.
-
-قالب حزمة الخطّة هو سجلّ <bdi>TM/CP</bdi> المعياري؛ وتحلّ مراحل خط أنابيب <bdi>`/plan`</bdi> الإحالات المتبادلة عبر ذلك الملف.
-
-## انظر أيضًا
-
-- [القواعد](/docs/reference/rules) — ملفات القواعد التي تُفعِّل التفويضات المتقاطعة عمليًا.
-- [الأوامر](/docs/reference/commands) — مراحل خط أنابيب <bdi>`/plan`</bdi>.
-- [الخطّافات](/docs/reference/hooks) — طبقة الخطّافات التي تفرض تفويضات اتساق المنتج والأعراف وإدارة السياق.
+كيف يتغيّر الإلزام مع [مستوى الجدّية](/docs/concepts/seriousness-tiers)
+تجده في قسم *Seriousness Scaling* في القواعد التي فيها ذلك. ولمعرفة الترويسة
+المطلوبة للملف، انظر
+[مخطط الملفات](/docs/reference/artifact-schema#claudemd).

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the release-runtime archive builder.
 
 ``scripts/build_release_tarball.py`` packages the source tree (plus the
@@ -11,13 +9,12 @@ logic, deterministic naming/timestamps, member collection, and an end-to-end
 build whose byte output is asserted reproducible. Most fixture trees carry no
 ``.git``, so the git-blob and git-ls-files fast paths fall back to the
 filesystem walk; the git-backed classes build throwaway repositories, and one
-test reads this checkout's own ``.gitattributes``.
+test collects this checkout's own members.
 """
 
 from __future__ import annotations
 
 import hashlib
-import os
 import shutil
 import subprocess
 import sys
@@ -75,12 +72,14 @@ class TestIsExcluded:
     def test_root_exclude_dir_at_top_level(self) -> None:
         assert brt._is_excluded(Path(".github/workflows/ci.yml")) is True
         assert brt._is_excluded(Path("packaging/spec.in")) is True
+        assert brt._is_excluded(Path("tests/unit/test_a.py")) is True
         assert brt._is_excluded(Path("tools/vsce/package-lock.json")) is True
 
     def test_root_exclude_dir_only_at_top_level(self) -> None:
         # '.github' nested below the top level is NOT a root-exclude match.
         assert brt._is_excluded(Path("src/.github/x.py")) is False
         assert brt._is_excluded(Path("src/tools/x.py")) is False
+        assert brt._is_excluded(Path("src/apothem/skills/x/tests/a.py")) is False
 
     def test_default_exclude_dir_anywhere_in_path(self) -> None:
         assert brt._is_excluded(Path("src/__pycache__/m.pyc")) is True
@@ -188,109 +187,6 @@ class TestGitTrackedPath:
             assert extracted.read() == b"from-commit"
 
 
-# Each pattern shape the repository's own .gitattributes uses: a folder line, a
-# "/**" line with a later line that keeps one file, a root-anchored folder,
-# plus a later line that cannot keep a file in a skipped folder, a name
-# pattern, and a nested .gitattributes.
-_EXPORT_FIXTURE: dict[str, bytes] = {
-    ".gitattributes": (
-        b"devonly/ export-ignore\n"
-        b"devonly/keep.py -export-ignore\n"
-        b"/rooted/ export-ignore\n"
-        b"ci/** export-ignore\n"
-        b"ci/dependabot.yml -export-ignore\n"
-        b"*.scratch export-ignore\n"
-    ),
-    "src/.gitattributes": b"local.txt export-ignore\n",
-    "src/apothem/__init__.py": b"pkg",
-    "src/local.txt": b"dropped by the nested file",
-    "devonly/a.py": b"a",
-    "devonly/nested/b.py": b"b",
-    "devonly/keep.py": b"in a skipped folder",
-    "rooted/c.txt": b"c",
-    "src/rooted/d.txt": b"d",
-    "ci/workflows/ci.yml": b"ci",
-    "ci/notes.md": b"notes",
-    "ci/dependabot.yml": b"kept",
-    "src/x.scratch": b"x",
-}
-_EXPORT_KEPT: frozenset[str] = frozenset(
-    {
-        ".gitattributes",
-        "src/.gitattributes",
-        "src/apothem/__init__.py",
-        "src/rooted/d.txt",
-        "ci/dependabot.yml",
-    }
-)
-
-# How much of a tar stream's tail is read at a time once its members are known.
-_DRAIN_CHUNK = 1 << 16
-
-# A tar writer that keeps sending zero padding after the end-of-archive marker:
-# one file, the marker, then 4 MiB of zeros. That is far more than a pipe
-# holds (64 KiB on Linux), so the writer cannot finish unless its reader keeps
-# reading after the last member. It exits 0 only when every byte was accepted.
-_PADDING_WRITER = """
-import io, sys, tarfile
-
-raw = io.BytesIO()
-with tarfile.open(fileobj=raw, mode="w") as archive:
-    info = tarfile.TarInfo("kept.txt")
-    info.size = 4
-    archive.addfile(info, io.BytesIO(b"kept"))
-out = sys.stdout.buffer
-out.write(raw.getvalue())
-out.flush()
-chunk = bytes(65536)
-for _ in range(64):
-    out.write(chunk)
-    out.flush()
-"""
-
-
-def _tar_stream_files(command: list[str], env: dict[str, str]) -> set[str]:
-    """Return the files in the tar that *command* writes to its output.
-
-    The tar is read as a stream, so a large archive is never held in memory.
-    ``tarfile`` stops at the end-of-archive marker, but a tar writer pads its
-    output to a full record after that marker. The rest of the stream is
-    therefore read to its end before the pipe closes: a writer that is still
-    sending padding when the pipe closes dies of a broken pipe (return code
-    -13 on Linux), whether or not the archive was complete.
-    """
-    with subprocess.Popen(command, stdout=subprocess.PIPE, env=env) as proc:
-        assert proc.stdout is not None
-        with tarfile.open(fileobj=proc.stdout, mode="r|") as tf:
-            names = {member.name for member in tf if member.isfile()}
-        while proc.stdout.read(_DRAIN_CHUNK):
-            pass
-    assert proc.returncode == 0
-    return names
-
-
-def _git_archive_files(repo: Path, env: dict[str, str]) -> set[str]:
-    """Return the files ``git archive HEAD`` writes for *repo*.
-
-    It runs the way GitHub builds its source archives: case-sensitive, and
-    with no user or system attribute file.
-    """
-    assert _GIT is not None
-    command = [
-        _GIT,
-        "-C",
-        str(repo),
-        "-c",
-        "core.ignorecase=false",
-        "-c",
-        f"core.attributesFile={os.devnull}",
-        "archive",
-        "--format=tar",
-        "HEAD",
-    ]
-    return _tar_stream_files(command, {**env, "GIT_ATTR_NOSYSTEM": "1"})
-
-
 def _fail_git_step(monkeypatch: pytest.MonkeyPatch, step: str) -> None:
     """Make the builder's git *step* (a subcommand name) exit 128."""
     real_run = subprocess.run
@@ -305,92 +201,52 @@ def _fail_git_step(monkeypatch: pytest.MonkeyPatch, step: str) -> None:
     monkeypatch.setattr(brt.subprocess, "run", failing_run)
 
 
-class TestTarStreamReader:
-    """Reading a tar from a program's output without cutting the program off.
-
-    Covers a writer that is still sending record padding after the
-    end-of-archive marker: the reader names the archive's files and the writer
-    exits cleanly, instead of dying of a broken pipe.
-    """
-
-    def test_a_writer_still_padding_after_the_end_marker_exits_cleanly(
-        self,
-    ) -> None:
-        command = [sys.executable, "-c", _PADDING_WRITER]
-        assert _tar_stream_files(command, dict(os.environ)) == {"kept.txt"}
-
-
 @requires_git
-class TestExportIgnore:
-    """Leaving out the paths ``.gitattributes`` marks ``export-ignore``.
+class TestCheckoutArchive:
+    """What a build from a git checkout leaves out, and what stops it.
 
-    Covers a folder line dropping every file below it, a file kept by a later
-    line under a ``/**`` line, a file no later line can keep because its
-    folder is skipped, agreement with ``git archive`` (the tool behind GitHub's
-    source archives), the built archive itself, the user's attribute files
-    having no say, ``info/attributes`` and every failing git step stopping
-    the build, and this checkout's own ``.gitattributes``.
+    Covers the top-level trees that never ship while a folder of the same name
+    deeper in the tree does, an untracked file, every failing git step
+    stopping the build, and this checkout's own archive.
     """
 
-    def test_parent_dirs_lists_each_folder_outermost_first(self) -> None:
-        assert brt._parent_dirs("a/b/c.txt") == ["a/", "a/b/"]
-        assert brt._parent_dirs("top.txt") == []
-
-    def test_marked_paths_are_left_out_and_a_re_included_file_is_kept(
+    def test_top_level_trees_stay_out_and_nested_ones_ship(
         self, tmp_path: Path
     ) -> None:
-        _init_git_repo(tmp_path, _EXPORT_FIXTURE)
-        rels = {m.as_posix() for m in brt.collect_members(tmp_path)}
-        assert rels == _EXPORT_KEPT
+        _init_git_repo(
+            tmp_path,
+            {
+                "README.md": b"r",
+                "tests/unit/test_a.py": b"t",
+                "tools/vsce/package.json": b"{}",
+                ".github/dependabot.yml": b"d",
+                ".apothem/plans/a.md": b"p",
+                ".plans/a.md": b"p",
+                "src/skills/x/tests/test_b.py": b"t",
+                "src/x/tools/a.json": b"{}",
+            },
+        )
+        (tmp_path / "stray.txt").write_bytes(b"untracked")
+        assert {m.as_posix() for m in brt.collect_members(tmp_path)} == {
+            "README.md",
+            "src/skills/x/tests/test_b.py",
+            "src/x/tools/a.json",
+        }
 
-    def test_members_match_git_archive(self, tmp_path: Path) -> None:
-        _init_git_repo(tmp_path, _EXPORT_FIXTURE)
-        archived = _git_archive_files(tmp_path, hermetic_git_env())
-        assert {m.as_posix() for m in brt.collect_members(tmp_path)} == archived
-
-    def test_built_archive_leaves_marked_paths_out(self, tmp_path: Path) -> None:
+    def test_the_built_archive_holds_exactly_the_members(self, tmp_path: Path) -> None:
         repo = tmp_path / "repo"
-        _init_git_repo(repo, _EXPORT_FIXTURE)
+        _init_git_repo(repo, {"README.md": b"r", "tests/t.py": b"t", "src/a.py": b"a"})
         archive = brt.build_tarball(repo, tmp_path / "out", "apothem", "0.1.0", "linux")
         with tarfile.open(archive, "r:gz") as tf:
             names = {name.removeprefix("apothem-v0.1.0/") for name in tf.getnames()}
-        assert names == _EXPORT_KEPT
+        assert names == {"README.md", "src/a.py"}
 
-    def test_the_users_attribute_files_have_no_say(
+    def test_a_failing_git_step_stops_the_build(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        repo = tmp_path / "repo"
-        _init_git_repo(repo, _EXPORT_FIXTURE)
-        drop_all = tmp_path / "drop-all"
-        drop_all.write_bytes(b"* export-ignore\n")
-        # The default user file, and one the repository's config names.
-        (tmp_path / "xdg" / "git").mkdir(parents=True)
-        (tmp_path / "xdg" / "git" / "attributes").write_bytes(b"* export-ignore\n")
-        monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
-        subprocess.run(
-            [_GIT, "-C", str(repo), "config", "core.attributesFile", str(drop_all)],
-            check=True,
-            env=hermetic_git_env(),
-        )
-        assert {m.as_posix() for m in brt.collect_members(repo)} == _EXPORT_KEPT
-
-    def test_info_attributes_with_a_line_stops_the_build(self, tmp_path: Path) -> None:
-        _init_git_repo(tmp_path, _EXPORT_FIXTURE)
-        info = tmp_path / ".git" / "info" / "attributes"
-        info.parent.mkdir(parents=True, exist_ok=True)
-        info.write_bytes(b"# a comment and a blank line are fine\n\n")
-        assert {m.as_posix() for m in brt.collect_members(tmp_path)} == _EXPORT_KEPT
-        info.write_bytes(b"*.md export-ignore\n")
-        with pytest.raises(RuntimeError, match="info"):
-            brt.collect_members(tmp_path)
-
-    @pytest.mark.parametrize("step", ["ls-files", "rev-parse", "check-attr"])
-    def test_a_failing_git_step_stops_the_build(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, step: str
-    ) -> None:
         _init_git_repo(tmp_path, {"README.md": b"r", "tests/t.py": b"t"})
-        _fail_git_step(monkeypatch, step)
-        with pytest.raises(RuntimeError, match=step):
+        _fail_git_step(monkeypatch, "ls-files")
+        with pytest.raises(RuntimeError, match="ls-files"):
             brt.collect_members(tmp_path)
 
     def test_a_checkout_without_git_on_path_stops_the_build(
@@ -401,43 +257,25 @@ class TestExportIgnore:
         with pytest.raises(RuntimeError, match="not on PATH"):
             brt.collect_members(tmp_path)
 
-    def test_this_checkout_ships_nothing_github_leaves_out(self) -> None:
+    def test_this_checkout_ships_the_runtime_and_no_developer_tree(self) -> None:
         if not (_REPO_ROOT / ".git").exists():
             pytest.skip("needs a git checkout of the repository")
-        staged = subprocess.run(
-            [_GIT, "-C", str(_REPO_ROOT), "diff", "--cached", "--quiet"], check=False
-        )
-        if staged.returncode != 0:
-            pytest.skip("the index differs from HEAD, which git archive reads")
         members = {m.as_posix() for m in brt.collect_members(_REPO_ROOT)}
         assert "src/apothem/__init__.py" in members
-        assert [m for m in members if m.startswith("tests/")] == []
-        assert members <= _git_archive_files(_REPO_ROOT, dict(os.environ))
-
-    def test_this_checkout_marks_only_its_top_level_trees(self) -> None:
-        if not (_REPO_ROOT / ".git").exists():
-            pytest.skip("needs a git checkout of the repository")
-        assert _GIT is not None
-        probes = {
-            "tests/a.py": True,
-            "src/apothem/skills/x/tests/a.py": False,
-            ".apothem/plans/a.md": True,
-            "src/apothem/x/.apothem/a.md": False,
-            ".plans/a.md": True,
-            "src/x/.plans/a.md": False,
-            "tools/vsce/a.json": True,
-            "src/x/tools/a.json": False,
-        }
-        marked = brt._export_ignored(_REPO_ROOT, _GIT, list(probes))
-        assert marked == {path for path, dropped in probes.items() if dropped}
-        tracked_src = subprocess.run(
+        developer = {".apothem", ".github", ".plans", "packaging", "tests", "tools"}
+        assert {m.split("/")[0] for m in members} & developer == set()
+        tracked = subprocess.run(
             [_GIT, "-C", str(_REPO_ROOT), "ls-files", "-z", "--", "src"],
             check=True,
             capture_output=True,
         ).stdout.decode("utf-8", errors="surrogateescape")
-        runtime = [path for path in tracked_src.split("\0") if path]
+        runtime = {
+            path
+            for path in tracked.split("\0")
+            if path and (_REPO_ROOT / path).exists()
+        }
         assert runtime
-        assert brt._export_ignored(_REPO_ROOT, _GIT, runtime) == set()
+        assert runtime <= members
 
 
 class TestNamingAndEpoch:

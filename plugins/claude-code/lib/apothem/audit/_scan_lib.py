@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared helpers for the drift / classification scan family.
 
 Why this module exists. The eight drift scans plus the classification

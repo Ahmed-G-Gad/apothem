@@ -1,10 +1,7 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 <!--
-  SPDX-License-Identifier: MIT
   Fixture: conventional-commit-grep PASS cases.
   Each line is a conformant HEAD commit subject under the
-  Conventional-Commits grammar declared at the apothem CLAUDE.md
+  Conventional-Commits grammar declared at the Apothem CLAUDE.md
   Coding Conventions block.
 -->
 

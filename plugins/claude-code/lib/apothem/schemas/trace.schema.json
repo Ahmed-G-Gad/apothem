@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apothem.ahmedgad.com/schemas/trace.schema.json",
+  "title": "Apothem Trace Record",
+  "description": "One step of an agent run, written as one JSON object per line of a trace file (.apothem/traces/<run_id>.jsonl). A run is a goal, plan or pipeline execution; each record names the stage and the action taken in it, a digest of the inputs the action read, and how it ended. The shape is neutral: it carries no tool-specific or vendor-specific identifier, so any harness can write it and any reader can follow a run step by step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "ts", "run_id", "stage", "action", "inputs_digest", "outcome"],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Version of this record shape."
+    },
+    "ts": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$",
+      "description": "When the step ended, as an RFC 3339 UTC timestamp ending in Z."
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+      "description": "Identifier shared by every record of one run; it also names the trace file."
+    },
+    "stage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "The stage of the goal, plan or pipeline the step belongs to, such as goal, plan, action, check, or a pipeline stage name."
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "What the step did, in a few words."
+    },
+    "inputs_digest": {
+      "type": ["string", "null"],
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "SHA-256 digest of the inputs the step read (file contents, the request text), so two runs on the same inputs can be compared without storing the inputs; null when the writer has no way to compute it, as in a harness without a shell."
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["ok", "failed", "retried", "skipped", "blocked"],
+      "description": "How the step ended. failed and blocked are the records a reader looks for first."
+    },
+    "detail": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional short note: the failed check, the error, or the reason a step was skipped."
+    },
+    "check": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Optional name of the runtime check point this step evaluated (see rules/goal-plan-action.md)."
+    },
+    "model": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "The model that ran the step, or null when unknown."
+    },
+    "tokens": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "description": "Token counts for the step when the harness reports them; null or absent when unknown.",
+      "properties": {
+        "input": {"type": "integer", "minimum": 0},
+        "output": {"type": "integer", "minimum": 0}
+      }
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Optional wall time of the step in milliseconds."
+    }
+  }
+}

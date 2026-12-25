@@ -1,56 +1,39 @@
 ---
-title: "Apothem im Vergleich zur manuellen Verdrahtung des GLM-Backends"
-description: "Warum Sie die Backend-Konfiguration von GLM (Z.ai) über Apothem leiten, statt Umgebungsvariablen je Projekt von Hand zu verdrahten."
+title: "Apothem und reine GLM-Backend-Anbindung"
+description: "Was Sie von Hand setzen, um ein Werkzeug auf GLM (Z.ai) zu richten, was Apothem für Sie schreibt und wie Sie umziehen."
 machineTranslated: true
-sourceHash: "5f27ebf7f953394a"
+sourceHash: "1a6dbebb8dca2b11"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-GLM (Z.ai) ist ein Modell-Backend, auf das ein kompatibles Werkzeug verweist,
-indem eine Basis-URL und ein Schlüssel gesetzt werden. Sie können diese
-Umgebungsvariablen von Hand exportieren, pro Projekt, pro Maschine, für immer.
-Der glm-Adapter von Apothem hält die Backend-Endpunkte und vom Operator
-konfigurierbare Platzhalter in einer Provider-Datei fest und schreibt dieselbe
-Vorlage in jedes Projekt. Diese Seite stellt die manuelle Verdrahtung dieses
-Backends der Verwaltung mit Apothem gegenüber.
+GLM (Z.ai) ist ein Modell-Backend, kein Werkzeug: Sie richten ein kompatibles Werkzeug
+mit einer Basis-URL und einem Schlüssel darauf aus
+([Z.ai documentation](https://docs.z.ai/devpack/tool/claude)).
+Apothem schreibt eine Datei in das Projekt, die diese Einstellungen festhält, und
+sonst nichts.
 
-## Aufwandsvergleich
+| Was | Von Hand | Mit Apothem |
+| --- | --- | --- |
+| Anthropic-kompatible Basis-URL | In jeder Shell oder jedem Projekt exportieren | `https://api.z.ai/api/anthropic`, in `.apothem/providers/glm.toml` |
+| OpenAI-kompatible Basis-URL | In jeder Shell oder jedem Projekt exportieren | `https://api.z.ai/api/coding/paas/v4`, in derselben Datei |
+| Schlüssel und Modellnamen | Selbst setzen | Platzhalter, die Sie ausfüllen |
+| Anweisungen, Skills, Helfer und Hooks | Gehören zu dem Werkzeug, das Sie mit GLM nutzen | Installieren Sie Apothem für dieses Werkzeug |
 
-| Aufgabe | Manuelle Konfiguration | Von Apothem verwaltet |
-| ---- | --------------- | --------------- |
-| Die Backend-URLs festhalten | Auswendig lernen und pro Projekt erneut exportieren | In eine Provider-Datei geschrieben |
-| Quelle der Wahrheit | Die eigenen Exporte jeder Shell | Eine kanonische Provider-Datei |
-| Backends projektübergreifend aufeinander abgestimmt halten | Pro Projekt neu verdrahten | Dieselbe Vorlage wird in jedes Projekt geschrieben, wenn die Datei fehlt; spätere Änderungen bleiben in der Datei des jeweiligen Projekts |
-| Die Konfiguration wiederherstellen | In jedem Projekt erneut exportieren | `apothem update --harness glm --project <path>` schreibt die Datei nur dann erneut, wenn sie fehlt |
-| Die Konfiguration entfernen | Manuell löschen | `apothem uninstall` sichert die Datei und entfernt sie danach nur, solange sie noch die unbearbeitete Vorlage ist, die Apothem geschrieben hat |
+## Was Ihnen bleibt
 
-## Was Apothem verwaltet
+- Ihr Z.ai-Schlüssel: Apothem schreibt nie einen echten.
+- Die ganze Datei, sobald sie existiert. Eine Installation oder Aktualisierung schreibt
+  sie nur, wenn sie fehlt, und eine Deinstallation sichert und entfernt sie nur,
+  solange sie unbearbeitet ist.
 
-Der glm-Adapter schreibt eine einzelne Provider-Datei unter
-`<project>/.apothem/providers/glm.toml` und schreibt sonst nichts. Er hält die
-Anthropic-kompatible Basis-URL (`https://api.z.ai/api/anthropic`), die
-OpenAI-kompatible Basis-URL (`https://api.z.ai/api/coding/paas/v4`), einen
-Platzhalter für das Auth-Token und Platzhalter für die Modellzuordnung fest. Ihr
-Z.ai-Schlüssel und Ihre Wahl der Modell-IDs bleiben im Besitz des Operators —
-Apothem schreibt niemals ein echtes Geheimnis und pinnt keine von Version zu
-Version wechselnde Modell-ID.
+## Umziehen
 
-## Migrationspfad
+```bash
+apothem install --harness glm --project <path>
+apothem verify --harness glm --project <path>
+```
 
-1. Führen Sie `apothem profile init` aus, um das gemeinsame Profil zu erstellen,
-   falls noch nicht geschehen. Die glm-Datei übernimmt nichts aus dem Profil,
-   aber jeder Installations- und Aktualisierungslauf lädt es.
-2. Führen Sie `apothem install --harness glm --project <path>` aus, um die
-   Provider-Datei `glm.toml` zu schreiben.
-3. Tragen Sie Ihren Z.ai-Schlüssel und die gewünschten Modell-IDs aus der
-   aktuellen [Z.ai-Dokumentation](https://docs.z.ai/devpack/tool/claude) ein.
-4. Führen Sie `apothem verify --harness glm --project <path>` aus, um zu
-   bestätigen, dass die Konfiguration angekommen ist.
-5. Bearbeiten Sie `.apothem/providers/glm.toml` für jede spätere Änderung.
-   Apothem schreibt eine bestehende Provider-Datei niemals neu; `apothem update --harness glm --project
-   <path>` schreibt sie nur dann erneut, wenn sie fehlt.
+Tragen Sie dann Ihren Schlüssel und die Modellnamen aus der Z.ai-Dokumentation ein und
+nehmen Sie spätere Änderungen in der Datei vor. Die Datei übernimmt nichts aus Ihrem
+Profil.
 
-## Als Nächstes lesen
-
-- [GLM-Adapter-Referenz](/docs/harnesses/glm)
-- [Vergleichsüberblick](/docs/comparison)
+Auf der [GLM-Seite](/docs/harnesses/glm) stehen alle Dateien, Grenzen und bekannten Probleme.

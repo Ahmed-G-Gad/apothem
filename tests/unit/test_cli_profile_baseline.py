@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """CLI-surface tests for the ``--profile`` drift baseline on verify and status.
 
 ``verify`` and ``status`` accept ``--profile PATH`` (mirroring install / update
@@ -11,7 +9,7 @@
   ``--profile`` it additionally requires fidelity, so a present-but-drifted
   install fails verify — answering "is THIS profile faithfully installed?".
 
-The cursor adapter is project-scope, so an install into a temporary project
+The grok-build adapter is project-scope, so an install into a temporary project
 tree exercises the install -> drift/fidelity round-trip end-to-end through the
 CLI without touching the operator's real home directory.
 """
@@ -25,7 +23,7 @@ from click.testing import CliRunner
 
 from apothem.cli import main
 
-_CURSOR_SENTINEL = Path(".cursor") / "rules" / "apothem-rules.mdc"
+_GROK_BUILD_SENTINEL = Path(".cursor") / "rules" / "apothem-rules.mdc"
 
 
 def _write_profile(path: Path, *, name: str) -> Path:
@@ -38,13 +36,13 @@ def _write_profile(path: Path, *, name: str) -> Path:
     return path
 
 
-def _install_cursor(runner: CliRunner, profile: Path, project: Path) -> None:
+def _install_grok_build(runner: CliRunner, profile: Path, project: Path) -> None:
     result = runner.invoke(
         main,
         [
             "install",
             "--harness",
-            "cursor",
+            "grok-build",
             "--profile",
             str(profile),
             "--project",
@@ -52,7 +50,7 @@ def _install_cursor(runner: CliRunner, profile: Path, project: Path) -> None:
         ],
     )
     assert result.exit_code == 0, result.output
-    assert (project / _CURSOR_SENTINEL).is_file()
+    assert (project / _GROK_BUILD_SENTINEL).is_file()
 
 
 # -----------------------------------------------------------------------
@@ -64,14 +62,14 @@ def test_verify_profile_faithful_passes(runner: CliRunner, tmp_path: Path) -> No
     profile = _write_profile(tmp_path / "profile.yaml", name="Alice")
     project = tmp_path / "proj"
     project.mkdir()
-    _install_cursor(runner, profile, project)
+    _install_grok_build(runner, profile, project)
 
     result = runner.invoke(
         main,
         [
             "verify",
             "--harness",
-            "cursor",
+            "grok-build",
             "--profile",
             str(profile),
             "--project",
@@ -91,14 +89,14 @@ def test_verify_profile_drift_fails(runner: CliRunner, tmp_path: Path) -> None:
     other = _write_profile(tmp_path / "other.yaml", name="Bob")
     project = tmp_path / "proj"
     project.mkdir()
-    _install_cursor(runner, installed, project)
+    _install_grok_build(runner, installed, project)
 
     result = runner.invoke(
         main,
         [
             "verify",
             "--harness",
-            "cursor",
+            "grok-build",
             "--profile",
             str(other),
             "--project",
@@ -122,11 +120,11 @@ def test_verify_without_profile_is_structural(
     installed = _write_profile(tmp_path / "installed.yaml", name="Alice")
     project = tmp_path / "proj"
     project.mkdir()
-    _install_cursor(runner, installed, project)
+    _install_grok_build(runner, installed, project)
 
     result = runner.invoke(
         main,
-        ["verify", "--harness", "cursor", "--project", str(project), "--json"],
+        ["verify", "--harness", "grok-build", "--project", str(project), "--json"],
     )
     assert result.exit_code == 0, result.output
     data = json.loads(result.output.strip())
@@ -141,7 +139,7 @@ def test_verify_explicit_bad_profile_errors(runner: CliRunner, tmp_path: Path) -
         [
             "verify",
             "--harness",
-            "cursor",
+            "grok-build",
             "--profile",
             str(tmp_path / "nope.yaml"),
             "--project",
@@ -161,7 +159,7 @@ def test_status_profile_baseline_in_sync(runner: CliRunner, tmp_path: Path) -> N
     profile = _write_profile(tmp_path / "profile.yaml", name="Alice")
     project = tmp_path / "proj"
     project.mkdir()
-    _install_cursor(runner, profile, project)
+    _install_grok_build(runner, profile, project)
 
     result = runner.invoke(
         main,
@@ -169,9 +167,9 @@ def test_status_profile_baseline_in_sync(runner: CliRunner, tmp_path: Path) -> N
     )
     assert result.exit_code == 0, result.output
     data = json.loads(result.output.strip())
-    cursor_row = next(r for r in data["results"] if r["harness"] == "cursor")
-    assert cursor_row["installed"] is True
-    assert cursor_row["drift"] == "in-sync"
+    grok_build_row = next(r for r in data["results"] if r["harness"] == "grok-build")
+    assert grok_build_row["installed"] is True
+    assert grok_build_row["drift"] == "in-sync"
 
 
 def test_status_profile_baseline_detects_drift(
@@ -181,7 +179,7 @@ def test_status_profile_baseline_detects_drift(
     other = _write_profile(tmp_path / "other.yaml", name="Bob")
     project = tmp_path / "proj"
     project.mkdir()
-    _install_cursor(runner, installed, project)
+    _install_grok_build(runner, installed, project)
 
     result = runner.invoke(
         main,
@@ -189,8 +187,8 @@ def test_status_profile_baseline_detects_drift(
     )
     assert result.exit_code == 0, result.output
     data = json.loads(result.output.strip())
-    cursor_row = next(r for r in data["results"] if r["harness"] == "cursor")
-    assert cursor_row["drift"] == "drift"
+    grok_build_row = next(r for r in data["results"] if r["harness"] == "grok-build")
+    assert grok_build_row["drift"] == "drift"
 
 
 def test_status_profile_path_surfaced_in_envelope(

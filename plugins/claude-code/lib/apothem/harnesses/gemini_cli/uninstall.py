@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Uninstall logic for the gemini-cli harness adapter."""
 
 from __future__ import annotations

@@ -9,8 +9,6 @@ portability: universal
 allowed-tools: ""
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # `/hello` — Minimal Greeting Command
 
 ## Role

@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 /**
  * Keeps a reader in their language when they follow a link in the body of a
  * translated docs page.
@@ -56,6 +54,7 @@ export function isAuthoredPath(pagePath: string, lang: string): boolean {
   return pagePath.startsWith(`${lang}/`);
 }
 
+/** The percent-decoded text, or the text itself when it is not valid encoding. */
 function decode(text: string): string {
   try {
     return decodeURIComponent(text);

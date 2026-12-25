@@ -1,18 +1,15 @@
 ---
 title: "profile"
-description: "مرجع واجهة سطر الأوامر لمجموعة أوامر apothem profile."
+description: "مرجع سطر الأوامر لمجموعة أوامر apothem profile."
 machineTranslated: true
-sourceHash: "57e5bde3dbc80dd2"
+sourceHash: "2a4b86c969f6585f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-إدارة الملف التعريفي المشترك لـ <bdi>Apothem</bdi>.
+أنشئ ملفك التعريفي أو اعرضه أو غيّره أو افتحه: ملف YAML الواحد الذي تُبنى منه
+تهيئة كل مساعد برمجي. بعد أي تغيير، شغِّل
+[`apothem update`](/docs/cli-reference/update) لتطبيقه.
 
-<bdi>`profile`</bdi> مجموعة أوامر ذات أربعة أوامر فرعية: <bdi>`init`</bdi>، و<bdi>`show`</bdi>، و<bdi>`set`</bdi>، و<bdi>`edit`</bdi>.
-الملف التعريفي المشترك هو مصدر الحقيقة الوحيد الذي يُجسِّده كل محوّل إطار عمل في
-إعداده الأصلي.
-
-## الموجز
+## صيغة الأمر
 
 ```
 apothem profile init [--profile PATH] [--force]
@@ -27,141 +24,106 @@ apothem profile edit [--profile PATH] [--quiet|-q] [--verbose|-v]
                      [--format plain|json] [--json] [--no-color]
 ```
 
-## الخيارات المشتركة
-
-يقبل كل أمر فرعي الخيارات المشتركة أدناه.
+## الخيارات
 
 | الخيار | الوصف |
 |---|---|
-| <bdi>`--profile PATH`</bdi> | مسار ملف <bdi>YAML</bdi> للملف التعريفي المشترك (القيمة الافتراضية هي الموقع القياسي للملف التعريفي). |
-| <bdi>`--quiet`</bdi>، <bdi>`-q`</bdi> | يُخمِد المخرجات المعلوماتية؛ لا تُصدَر إلا الأخطاء. |
-| <bdi>`--verbose`</bdi>، <bdi>`-v`</bdi> | مقبول للاتساق مع الأوامر الأخرى، لكنه لا يطبع أي مخرجات إضافية. |
-| <bdi>`--format plain\|json`</bdi> | صيغة المخرجات (الافتراضي: <bdi>`plain`</bdi>). |
-| <bdi>`--json`</bdi> | اختصار لـ <bdi>`--format json`</bdi>. |
-| <bdi>`--no-color`</bdi> | يُعطِّل رموز ألوان <bdi>ANSI</bdi> في المخرجات. |
-| <bdi>`-h`</bdi>، <bdi>`--help`</bdi> | يعرض المساعدة ويخرج. |
+| `--profile PATH` | الملف التعريفي المستعمَل (الافتراضي: `~/.config/apothem/profile.yaml`). |
+| `--force` | يكتب فوق ملف تعريفي موجود (مع `init` فقط). |
+| `--quiet`, `-q` | يطبع الأخطاء فقط. |
+| `--verbose`, `-v` | مقبول للاتساق؛ ولا يطبع شيئًا إضافيًا. |
+| `--format plain\|json` | صيغة الخرج (الافتراضي: `plain`). |
+| `--json` | اختصار `--format json`. |
+| `--no-color` | يعطّل رموز ألوان ANSI في الخرج. |
+| `-h`, `--help` | يعرض المساعدة ويخرج. |
 
 ## الأوامر الفرعية
 
-### <bdi>`profile init`</bdi>
+### `profile init`
 
-يُنشئ هيكلًا أوّليًا أدنى لملف تعريفي صالح وفق المخطط في
-<bdi>`~/.config/apothem/profile.yaml`</bdi> أو <bdi>`--profile PATH`</bdi>. تُحفَظ
-الملفات الموجودة ما لم يُقدَّم <bdi>`--force`</bdi>.
+يكتب ملفًا تعريفيًا صالحًا بالحدّ الأدنى. ويُحفَظ الملف الموجود ما لم تمرّر
+`--force`: إذ يتوقّف `init` برسالة `profile file already exists`. والسطر الأول من
+الملف يوجّه المحرّرات التي تدعم YAML إلى
+[مخطط الملف التعريفي](https://apothem.ahmedgad.com/schemas/profile.schema.json)، فتفحص
+الملف التعريفي وأنت تكتب. وكل ملف `*.schema.json` آخر في
+الحزمة يُقدَّم بالطريقة نفسها، في `https://apothem.ahmedgad.com/schemas/<file>`.
 
-السطر الأول من الهيكل الأوّلي سطر وضع <bdi>`yaml-language-server`</bdi> يُسمّي قيمة
-<bdi>`$id`</bdi> لمخطط الملف التعريفي،
-<bdi>`https://apothem.ahmedgad.com/schemas/profile.schema.json`</bdi>. يقدّم الموقع
-المخطط المُحزَّم على ذلك العنوان، لذا فإن المحرّر الذي يدعم لغة <bdi>YAML</bdi>
-يتحقّق من الملف التعريفي أثناء تحريرك له. وكل مخطط مُحزَّم تحت
-<bdi>`src/apothem/schemas/`</bdi> يُقدَّم بالطريقة نفسها على
-<bdi>`https://apothem.ahmedgad.com/schemas/<file>`</bdi>.
+### `profile show`
 
-| الخيار | الوصف |
+يطبع الملف التعريفي بعد فحصه بصيغة JSON، مع ملء كل قيمة افتراضية. ومع `--json`
+يبدأ المستند بالمفتاح `schema_version` (انظر
+[عقد مخرجات JSON](/docs/cli-reference#json-output-contract)).
+
+### `profile set KEY VALUE`
+
+يضبط مفتاحًا واحدًا. و`KEY` مسار منقّط، مثل `identity.name` أو
+`harnesses.<harness>.preferences.style`؛ ودون نقطة يكون مفتاحًا في المستوى الأعلى. ويُفحَص
+الملف التعريفي كله قبل كتابته، فلا تغيّر القيمة غير الصالحة
+شيئًا.
+
+| `VALUE` | القيمة المخزَّنة |
 |---|---|
-| <bdi>`--force`</bdi> | يكتب فوق هيكل أوّلي موجود للملف التعريفي. |
+| كلمات عادية، أو `no`، أو `2024-01-01`، أو `1.0`، أو رقم حيث يريد المخطط نصًا، مثل معرّف نموذج لمستوى | نص. |
+| `true`, `false` | قيمة منطقية. وتعني `false` لنافذة استخدام، مثل `orchestration.limits.pause_at_spend_percent`، ألا يُسأل عنها أبدًا. |
+| `[...]`, `{...}` | قائمة أو خريطة. |
+| رقم، حيث يريده المخطط (حدود `orchestration.*` و`review.round_cap`) | رقم. |
+| `null` أو `~`، حيث يسمح المخطط | <bdi>Null</bdi>، وهي توقف حدًّا أو تمسح سقفًا أو نموذج مستوى أو `document.default_format`. |
 
-### <bdi>`profile show`</bdi>
+```bash
+apothem profile set orchestration.blender false
+apothem profile set orchestration.max_parallel_agents 3
+apothem profile set orchestration.limits.pause_at_usage_percent null
+apothem profile set orchestration.routing.tiers.fast <model-id>
+apothem profile set agents.return_contract_tokens.quality-gate 400
+apothem profile set agents.max_turns.quality-gate 30
+apothem profile set rules '["Use fake placeholders in examples."]'
+```
 
-يعرض الملف التعريفي المشترك بعد التحقّق منه وتوسيع قيمه الافتراضية. مع
-<bdi>`--json`</bdi> يكون المستند هو الملف التعريفي نفسه، تتصدّره
-<bdi>`schema_version`</bdi>: نسخة مخطط الملف التعريفي التي قرأه المحرّك على أساسها
-(راجع [عقد مخرجات <bdi>JSON</bdi>](/docs/cli-reference#json-output-contract)).
+### `profile edit`
 
-### <bdi>`profile set KEY VALUE`</bdi>
+يفتح الملف التعريفي في المحرّر الذي يسمّيه `VISUAL` أو `EDITOR`، وإلا ففي المحرّر الافتراضي
+في نظامك. وإذا لم يوجد ملف تعريفي بعد، أنشأه `edit` أولًا، كما يفعل `init`.
 
-يُعيِّن مفتاحًا في الملف التعريفي المشترك. <bdi>`KEY`</bdi> مسار منقوط ينزل داخل
-الملف التعريفي المتداخل (<bdi>`identity.name`</bdi>، و<bdi>`preferences.style`</bdi>،
-و<bdi>`enforcement.sprints`</bdi>، و<bdi>`harnesses.<harness>.preferences.style`</bdi>)؛
-والمفتاح المفرد الذي لا نقطة فيه يُعيِّن عقدة في المستوى الأعلى. تُخزَّن
-<bdi>`VALUE`</bdi> سلسلةً حرفية — لا تُحوَّل الكلمات المجرّدة قسرًا (تبقى
-<bdi>`no`</bdi> هي <bdi>`"no"`</bdi>، وتبقى <bdi>`2024-01-01`</bdi> و<bdi>`1.0`</bdi>
-سلاسل نصّية) — باستثناء <bdi>`true`</bdi>/<bdi>`false`</bdi> (أعلام الفرض المنطقية)
-والإدخال الصريح <bdi>`[...]`</bdi>/<bdi>`{...}`</bdi> بصيغة قائمة/خريطة. ويُتحقَّق من
-الملف التعريفي المُجمَّع بالكامل مقابل المخطط قبل الكتابة؛ ويُرفَض التعيين غير
-الصالح ويبقى الملف التعريفي على القرص دون تغيير.
+### ملفات تعريفية خلف رابط
 
-| الوسيط | الوصف |
-|---|---|
-| <bdi>`KEY`</bdi> | المسار المنقوط داخل الملف التعريفي المراد تعيينه (مطلوب). |
-| <bdi>`VALUE`</bdi> | القيمة الحرفية المراد إسنادها؛ يُتحقَّق منها قبل الكتابة (مطلوب). |
+لا تكتب `init` و`set` و`edit` ملفًا تعريفيًا عبر رابط يؤدي إلى خارج
+مجلدك الرئيسي، سواء كان الرابط مجلدًا يعلوه، مثل `~/.config`،
+أو ملف التعريف نفسه. وعلى <bdi>Windows</bdi> تُعدّ الوصلة (junction) رابطًا. فتتوقّف
+برسالة `Apothem could not create the starter profile`، أو، فوق ملف موجود،
+`Apothem could not write the profile`. أما `show`، والأوامر التي تقرأ الملف التعريفي
+فقط، فتظلّ تعمل، والرابط الذي يبقى داخل مجلدك الرئيسي
+يُتَّبَع.
 
-### <bdi>`profile edit`</bdi>
-
-يفتح الملف التعريفي المشترك في محرّر النظام. وعندما لا يوجد ملف تعريفي في المسار بعد،
-يكتب <bdi>`edit`</bdi> أولًا الملف التعريفي المبدئي هناك، وهو السقالة نفسها التي يكتبها
-<bdi>`profile init`</bdi>، ثم يفتحه.
-
-### الملفات التعريفية خلف رابط
-
-لا يُكتَب مسار ملف تعريفي مكتوب داخل دليلك المنزلي، مثل المسار الافتراضي
-<bdi>`~/.config/apothem/profile.yaml`</bdi>، عبر رابط يقود إلى خارج دليلك المنزلي. وقد
-يكون ذلك الرابط مجلدًا فوق الملف التعريفي، مثل <bdi>`~/.config`</bdi> (وعلى <bdi>Windows</bdi>
-تُعَدّ نقطة الوصل <bdi>junction</bdi> رابطًا)، أو الملف التعريفي نفسه، مثل ملف من ملفات
-الإعداد الشخصيّة على محرّك أقراص آخر. عندئذٍ تتوقّف <bdi>`profile init`</bdi> و<bdi>`profile set`</bdi>
-و<bdi>`profile edit`</bdi> قبل أن تكتب أو تفتح أي شيء. ومن دون ملف تعريفي بعد تكون الرسالة
-<bdi>`Apothem could not create the starter profile`</bdi>. وفوق ملف تعريفي موجود، تتوقّف
-<bdi>`profile set`</bdi> و<bdi>`profile edit`</bdi> و<bdi>`profile init
---force`</bdi> مع
-<bdi>`Apothem could not write the profile`</bdi>؛ أمّا <bdi>`profile init`</bdi> من دون
-<bdi>`--force`</bdi> فتتوقّف أولًا مع <bdi>`profile file already exists`</bdi>، كما تفعل في أي
-مكان. ولا تزال <bdi>`profile show`</bdi> والأوامر التي تقرأ الملف التعريفي فقط تقرؤه. ويُتَّبَع
-الرابط الذي يبقى داخل دليلك المنزلي، كما تصنعه أدوات إدارة ملفات الإعداد الشخصيّة. ولإبقاء
-الملف التعريفي خارج دليلك المنزلي، مرِّر <bdi>`--profile PATH`</bdi> مع مسار الملف التعريفي
-نفسه هناك، بما في ذلك المسار الذي يقود إليه رابط الملف التعريفي: فالمسار الذي تكتبه خارج دليلك
-المنزلي يُكتَب أينما قادت روابطه. ومن دون ملف تعريفي هناك بعد، أنشئه أولًا باستخدام
-<bdi>`apothem profile init --profile PATH`</bdi>.
+ولحفظ الملف التعريفي خارج مجلدك الرئيسي، مرّر مساره الحقيقي هناك بالخيار
+`--profile PATH` في كل مرة. وأنشئه بالأمر `apothem profile init --profile PATH`.
 
 ## أخطاء التحقّق
 
-كل أمر يقرأ الملف التعريفي يتحقّق منه مقابل المخطط المُحزَّم ويُبلِغ عن **كل** مشكلة
-يجدها في تمريرة واحدة، بحيث يمكن لتعديل واحد أن يُصلحها جميعًا:
+كل أمر يقرأ الملف التعريفي يفحصه ويبلّغ بكل المشكلات دفعة واحدة.
 
-- **المخرجات النصّية العادية** تُسمّي المشكلة الأولى كاملةً (<bdi>`Field`</bdi>،
-  و<bdi>`Reason`</bdi>، و<bdi>`Fix`</bdi>، و<bdi>`Offending value (redacted)`</bdi>:
-  المُدخَل الذي فشل، مع استبدال القيم ذات هيئة الأسرار بـ <bdi>`<redacted>`</bdi>؛
-  وهو ليس أبدًا بديلًا مقترحًا)، ثم تسرد حتى عشر مشكلات أخرى تحت
-  <bdi>`Other problems`</bdi>.
-- **مخرجات <bdi>JSON</bdi>** تحتفظ بالمشكلة الأولى في حقول المستوى الأعلى من الكائن
-  <bdi>`error`</bdi>، وتضيف مصفوفة <bdi>`errors`</bdi> تضمّ كل مشكلة (<bdi>`code`</bdi>،
-  و<bdi>`field`</bdi>، و<bdi>`reason`</bdi>، و<bdi>`fix`</bdi>، و<bdi>`safe_value`</bdi>).
-- **المفاتيح غير المعروفة** لا تُردِّد إلا المفتاح غير المتوقَّع وقيمته المُنقَّحة، لا
-  الملف التعريفي كاملًا.
-- **علامات الكتلة المُدارة.** لا يجوز لأي مفتاح أو قيمة نصّية أن يحتوي
-  <bdi>`<!-- BEGIN APOTHEM MANAGED BLOCK -->`</bdi> أو
-  <bdi>`<!-- END APOTHEM MANAGED BLOCK -->`</bdi>. يكتب <bdi>Apothem</bdi> هاتين
-  العلامتين حول الكتلة التي يديرها في ملفات التعليمات، ويقع نصّ الملف التعريفي داخل
-  تلك الكتلة، لذا فإن وجود علامة فيه سيشطر الكتلة. ويفشل كل حقل من هذا النوع بالرمز
-  <bdi>`profile.managed_block_marker`</bdi>: يكون <bdi>`field`</bdi> مساره المنقوط (مثل
-  <bdi>`rules.2`</bdi> أو <bdi>`mcp_servers.search.env.SEARCH_MODE`</bdi>) ويُسمّي
-  <bdi>`reason`</bdi> العلامة. ولا تُردَّد القيمة نفسها أبدًا (قيمة
-  <bdi>`safe_value`</bdi> هي <bdi>`null`</bdi>)، إذ قد تكون بيانات اعتماد.
+- **الخرج العادي** يعطي المشكلة الأولى كاملةً، ثم ما يصل إلى عشر أخرى تحت
+  `Other problems`. و`Offending value (redacted)` هو المُدخَل الذي أخفق، مع
+  استبدال كل ما يبدو سرًّا بالنص `<redacted>`. وليس قيمة
+  مقترحة.
+- **مخرجات JSON** تعطي المشكلة الأولى في `error`، وجميعها في مصفوفة
+  `errors` (`code` و`field` و`reason` و`fix` و`safe_value`).
+- **`profile.managed_block_marker`** يعني أن مفتاحًا أو قيمة يحوي
+  `<!-- BEGIN APOTHEM MANAGED BLOCK -->` أو `<!-- END APOTHEM MANAGED BLOCK -->`.
+  يضع Apothem هذين السطرين حول نصّه في ملفات التعليمات، فأزِلهما
+  من الملف التعريفي. ويبيّن `field` الموضع، مثل `rules.2`. ولا تُعرَض القيمة،
+  لأنها قد تكون بيانات اعتماد.
 
-يكتب <bdi>`profile init`</bdi> (وكل أمر آخر يُنشئ هيكلًا أوّليًا لملف تعريفي)
-<bdi>`schema_version: 1`</bdi>. ويُقرَأ الملف التعريفي الذي لا يحمل
-<bdi>`schema_version`</bdi> على أنه النسخة 1.
-
-## أمثلة
-
-```bash
-apothem profile init
-apothem profile init --profile ./profile.yaml --force --json
-apothem profile show
-apothem profile show --json
-apothem profile set seriousness SHARED
-apothem profile set rules '["Use fake placeholders in examples."]'
-apothem profile edit
-```
+والملف التعريفي دون `schema_version` يُقرأ على أنه النسخة `1`.
 
 ## رموز الخروج
 
 | الرمز | المعنى |
 |---|---|
-| 0 | نجاح (أو، بالنسبة إلى <bdi>`edit`</bdi>، خرج المحرّر خروجًا طبيعيًا) |
-| 1 | الملف التعريفي مفقود، أو غير صالح، أو موجود مسبقًا دون <bdi>`--force`</bdi>، أو تتعذّر كتابته |
-| 64 | خطأ في الاستخدام: خيار أو أمر غير معروف، أو قيمة خيار مفقودة أو غير صالحة. مع <bdi>`--json`</bdi> يكون الخطأ غلاف <bdi>JSON</bdi> بالرمز <bdi>`cli.usage`</bdi>. |
+| 0 | نجاح. وفي `edit`: أُغلق المحرّر بصورة عادية. |
+| 1 | الملف التعريفي مفقود أو غير صالح، أو موجود أصلًا (`init` دون `--force`)، أو تعذّرت كتابته. |
+| 64 | خطأ في استعمال الأمر: خيار أو أمر غير معروف، أو قيمة خيار ناقصة أو غير صالحة. ومع `--json` يكون الخطأ مغلّف JSON برمز `cli.usage`. |
 
 ## انظر أيضًا
 
-- [<bdi>apothem install</bdi>](/docs/cli-reference/install) — يُجسِّد الملف التعريفي في إطار عمل
-- [<bdi>apothem doctor</bdi>](/docs/cli-reference/doctor) — يُشغِّل تشخيصات التثبيت على مستوى النظام
+- [حقول الملف التعريفي](/docs/reference/profile-fields): كل مفتاح وقيمه
+- [apothem doctor](/docs/cli-reference/doctor): فحوص الإعداد كله

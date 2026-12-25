@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Nested git checkouts and generated trees stay out of the root-level walks.
 
 A root-level conformity walk must not report on files that belong to another
@@ -309,7 +307,7 @@ def test_reference_token_skips_nested_checkouts(
     denylist = tmp_path / "_denylist" / "reference-token-denylist.txt"
     entry = reference_token_grep.digest_entry("skivorn")
     # REUSE-IgnoreStart
-    _write(denylist, f"# SPDX-License-Identifier: MIT\n{entry}\n")
+    _write(denylist, f"{entry}\n")
     # REUSE-IgnoreEnd
     monkeypatch.setattr(reference_token_grep, "_DENYLIST_PATH", denylist)
     root = tmp_path / "repo"

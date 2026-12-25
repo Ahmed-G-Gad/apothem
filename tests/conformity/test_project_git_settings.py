@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The gate's git commands never start a program the checked project names.
 
 Why these tests exist. The conformity gate runs git inside the project it

@@ -1,62 +1,33 @@
 ---
 title: "Pengaturan"
-description: "Konfigurasi harness Claude Code di settings.json yang mencakup izin tool dan pengabelan hook."
+description: "Apa yang ditambahkan apothem install ke settings.json Claude Code, cara penggabungannya dengan entri Anda sendiri, dan apa yang dibuang saat pencopotan."
 machineTranslated: true
-sourceHash: "5e0246ae26324b2a"
+sourceHash: "abe6cf50a05da8a8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`settings.json` membawa konfigurasi harness Claude Code yang digabungkan Apothem
-ke dalam berkas Anda: izin tool dan pengabelan hook.
+`apothem install --harness claude-code` menambahkan ini ke
+`~/.claude/settings.json`: `permissions` (alat yang diizinkan dan ditolak), `hooks`,
+`attribution` (Claude Code tidak menambahkan baris tentang dirinya ke commit dan pull
+request), entri `extraKnownMarketplaces` dan `enabledPlugins` untuk plugin Apothem, serta
+petunjuk editor `$schema`. Tidak ada kunci lain yang diatur, sehingga kunci seperti `env`
+tetap milik Anda. Baris status [Anda sendiri yang mengaktifkan](/docs/harnesses/claude-code).
+[Referensi pengaturan](/docs/reference/settings-reference) mencantumkan setiap entri.
 
-Referensi kanonik lengkap berada di
-[settings-reference.md](/docs/reference/settings-reference). Halaman ini meringkas kontraknya
-dan menunjuk ke referensi yang lebih mendalam.
+## Menggabungkan ke berkas pengaturan Anda
 
-## Bagian
+Instalasi menggabungkan entrinya ke berkas Anda, bukan menggantinya, dan mencatat apa yang
+ditambahkannya di `~/.apothem/state/<harness>/ledger.jsonl`.
 
-| Bagian | Tujuan |
-|---------|---------|
-| `$schema` | URL schema yang dipakai editor untuk memeriksa berkas |
-| `permissions` | Daftar putih dan daftar hitam tool per matcher |
-| `hooks` | Tabel perintah hook berkunci peristiwa (pengabelan kanonik) |
+- **Izin:** `allow` dan `deny` menjadi gabungan, aturan Anda lebih dulu. Aturan deny yang
+  Anda tulis selalu bertahan, dan Claude Code menerapkan deny sebelum allow.
+- **Hook:** handler Anda tetap ada. Sebuah handler dihitung milik Apothem hanya jika
+  menjalankan skrip yang dipasang Apothem di bawah akar harness, sehingga handler yang
+  memanggil `hooks/dispatch.py` lain adalah milik Anda.
+- **Pasang ulang atau pembaruan:** hanya mengganti apa yang ditambahkan Apothem terakhir
+  kali. Entri yang tidak lagi disertakan Apothem hilang; entri yang Anda tambahkan tetap.
+- **Pencopotan:** hanya membuang entri yang tercatat. Aturan milik Anda yang sama dengan
+  aturan Apothem, seperti `Bash(sudo:*)` di `deny` sebelum instalasi pertama, tetap ada.
+  Berkas dihapus hanya jika Apothem yang membuatnya dan tidak ada milik Anda yang tersisa.
 
-Templat Apothem tidak menetapkan kunci lain, sehingga kunci seperti `env` dan `statusLine`
-tetap milik Anda. Perender baris status disalin ke `~/.claude/.apothem/support/statuslines/`
-tetapi tidak disambungkan; [halaman Claude Code](/docs/harnesses/claude-code) menunjukkan
-entri `statusLine` yang perlu Anda tambahkan sendiri.
-
-## Invarian templat tunggal
-
-Adapter Claude Code mengirimkan satu templat `settings.json`. Perintah hook
-menggunakan bentuk exec (`command` ditambah `args`) alih-alih string perintah
-khusus shell, sehingga perilaku lintas OS ditinjau di dalam satu berkas. Entri
-izin dan peristiwa hook yang baru masuk ke berkas tersebut secara atomik.
-
-## Menggabungkan ke dalam berkas pengaturan Anda sendiri
-
-`settings.json` juga merupakan berkas Anda. Instalasi menggabungkan templat ke
-dalamnya alih-alih menggantinya, dan mencatat di ledger instalasi
-(`~/.apothem/state/<harness>/ledger.jsonl`) secara persis kunci dan entri daftar
-mana yang ditambahkannya:
-
-- `permissions.allow` dan `permissions.deny` digabungkan sebagai union: aturan
-  Anda tetap berada di depan dan aturan Apothem ditambahkan di belakangnya.
-  Aturan deny yang Anda tulis selalu dipertahankan, dan Claude Code menerapkan
-  aturan deny sebelum aturan allow.
-- Handler hook Anda sendiri tetap di tempatnya. Sebuah handler dianggap milik
-  Apothem hanya jika handler tersebut menjalankan skrip yang dipasang Apothem di
-  bawah root harness, sehingga handler yang memanggil `hooks/dispatch.py` lain
-  adalah milik Anda.
-- Instalasi ulang hanya mengganti apa yang ditambahkan Apothem pada instalasi
-  sebelumnya, sehingga entri yang tidak lagi ada di templat akan dihapus dan
-  entri yang Anda tambahkan dipertahankan.
-- Pencopotan hanya menghapus entri yang dicatat ledger sebagai milik Apothem.
-  Aturan yang kebetulan sama dengan salah satu aturan Apothem (misalnya `Read`
-  dalam daftar `allow` Anda sendiri sebelum instalasi pertama) tetap ada. Berkas
-  tersebut hanya dihapus ketika Apothem yang membuatnya dan tidak ada lagi milik
-  Anda yang tersisa di dalamnya.
-
-Aturan yang sama berlaku untuk berkas pengaturan lain yang digabungkan oleh
-Apothem, seperti peta server MCP di `settings.json` milik Qwen Code dan
-`opencode.json` milik OpenCode.
+Aturan yang sama berlaku untuk berkas pengaturan lain yang digabungi Apothem, seperti peta
+server MCP di `settings.json` Qwen Code dan `opencode.json` OpenCode.

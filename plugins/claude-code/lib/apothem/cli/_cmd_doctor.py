@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem doctor`` — health checks for the installed harnesses.
 
 doctor judges what is installed, not what could be. An uninstalled harness is
@@ -14,10 +12,13 @@ healthy harness exits 0.
 
 from __future__ import annotations
 
+import json
+import os
 import platform
+import shutil
 import sys
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from rich.console import Console
 from rich.markup import escape
@@ -48,6 +49,10 @@ from apothem.cli._helpers import (
     _resolve_project_root,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._missing_block_report import (
+    missing_block_paths,
+    missing_block_text,
+)
 from apothem.cli._stray_begin_report import (
     markers_to_fix_by_hand,
     record_lists,
@@ -183,7 +188,7 @@ def _probe_harness(
                 "fail",
                 f"{name}: the adapter could not be loaded ({row['error']}).",
                 harness=name,
-                fix="Reinstall Apothem or inspect the adapter package import.",
+                fix="Reinstall Apothem, then run doctor again.",
             )
         )
         return row
@@ -205,7 +210,7 @@ def _probe_harness(
             _check(
                 "harness.probe_failed",
                 "fail",
-                f"{name}: the install probe raised ({row['error']}).",
+                f"{name}: the install could not be checked ({row['error']}).",
                 harness=name,
                 fix=fix,
             )
@@ -236,19 +241,25 @@ def _report_verify_failure(
     as it is, so the generic "run update" fix would not clear it. Such a
     marker leaves the rest of the install in place, so the harness's hooks
     are still started; its status stays ``verify_failed``, and the Hooks
-    column shows how they did.
+    column shows how they did. A file that lost Apothem's block is named in
+    the generic check, since the update it gives writes the block back.
     """
     name = entry.public_id
     project = project_root if entry.scope == "project" else None
     row["status"] = "verify_failed"
     stray = stray_begin_paths(entry, adapter, project_root)
     if not stray:
+        missing = missing_block_paths(entry, adapter, project_root)
+        what = (
+            missing_block_text(missing, entry, adapter, project_root)
+            if missing
+            else "managed files are missing or changed"
+        )
         checks.append(
             _check(
                 "harness.verify_failed",
                 "fail",
-                f"{name} is installed but does not verify: managed files are "
-                "missing or changed.",
+                f"{name} is installed but does not verify: {what}.",
                 harness=name,
                 fix=_update_fix(name, project),
             )
@@ -489,6 +500,98 @@ def _check_profile(checks: list[dict[str, object]]) -> _ProfileCheck:
     return _ProfileCheck(path=profile_path, exists=True, valid=True)
 
 
+#: Where Git for Windows puts the bash that Claude Code runs hooks in, when it
+#: is not on PATH. Claude Code also honors ``CLAUDE_CODE_GIT_BASH_PATH``.
+_GIT_BASH_ENV = "CLAUDE_CODE_GIT_BASH_PATH"
+_GIT_BASH_DEFAULTS = (
+    Path("C:/Program Files/Git/bin/bash.exe"),
+    Path("C:/Program Files (x86)/Git/bin/bash.exe"),
+)
+
+
+def _claude_plugin_enabled(config_dir: Path) -> bool:
+    """Return True when Claude Code's user settings turn an Apothem plugin on."""
+    try:
+        settings = json.loads(
+            (config_dir / "settings.json").read_text(encoding="utf-8")
+        )
+    except (OSError, ValueError):
+        return False
+    plugins = settings.get("enabledPlugins") if isinstance(settings, dict) else None
+    if not isinstance(plugins, dict):
+        return False
+    return any(
+        isinstance(name, str) and name.split("@", 1)[0] == "apothem" and value is True
+        for name, value in plugins.items()
+    )
+
+
+def _is_wsl_launcher(found: str) -> bool:
+    """Return True for the ``bash.exe`` Windows ships to start WSL.
+
+    That launcher sits in the Windows system folder (or the WindowsApps alias
+    folder) and starts a Linux shell, not Git Bash, so it cannot run the
+    plugin's hooks and does not count as a bash.
+    """
+    folder = PureWindowsPath(found).parent
+    parts = {part.casefold() for part in folder.parts}
+    return "windowsapps" in parts or (
+        folder.name.casefold() in {"system32", "sysnative"}
+        and any(part == "windows" for part in parts)
+    )
+
+
+def _bash_available() -> bool:
+    """Return True when a bash Claude Code can run hooks in is on this machine."""
+    found = shutil.which("bash")
+    if found is not None and not _is_wsl_launcher(found):
+        return True
+    override = os.environ.get(_GIT_BASH_ENV, "").strip()
+    candidates = [Path(override)] if override else []
+    candidates.extend(_GIT_BASH_DEFAULTS)
+    return any(candidate.is_file() for candidate in candidates)
+
+
+def _check_plugin_hook_shell(
+    checks: list[dict[str, object]],
+    *,
+    windows: bool | None = None,
+    config_dir: Path | None = None,
+) -> None:
+    """Report a Windows machine whose Apothem plugin hooks have no bash to run in.
+
+    The plugin's hook commands start with ``bash``. On Windows, Claude Code
+    runs them in Git Bash; without Git for Windows every plugin hook fails
+    before Apothem's own code starts, so no fallback inside the hook can help.
+    The check names the two fixes: install Git for Windows, or use the CLI
+    install, whose hooks name the interpreter directly and need no shell.
+    """
+    on_windows = os.name == "nt" if windows is None else windows
+    if not on_windows:
+        return
+    if config_dir is None:
+        override = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
+        config_dir = (
+            Path(override).expanduser() if override else Path.home() / ".claude"
+        )
+    if not _claude_plugin_enabled(config_dir) or _bash_available():
+        return
+    checks.append(
+        _check(
+            "hook.plugin_shell_missing",
+            "info",
+            "The Apothem Claude Code plugin is turned on, but no bash was found, "
+            "so its hooks cannot start on this Windows machine.",
+            harness="claude-code",
+            fix=(
+                "Install Git for Windows (or set CLAUDE_CODE_GIT_BASH_PATH to its "
+                "bash.exe), or run 'apothem install --harness claude-code', whose "
+                "hooks need no shell."
+            ),
+        )
+    )
+
+
 @main.command(epilog=_EP_DOCTOR)
 @_project_option
 @common_options
@@ -500,15 +603,13 @@ def doctor(
     no_color: bool,
     json_flag: bool,
 ) -> None:
-    """Check the installed harnesses and the shared profile; exit 1 on any failure.
+    """Check the installed harnesses and the shared profile.
 
-    Reports the engine version, Python, and platform; validates a present
-    shared profile against the packaged schema; and, for every installed
-    harness, runs the adapter's verify and starts each hook command the
-    install registered with a no-op payload. A harness that is not installed
-    is reported but is not a failure, so a machine with one healthy harness
-    passes. Project-scope harnesses are checked when --project names their
-    root.
+    For each installed harness, doctor checks its files and starts every hook
+    command the install registered, with an empty payload. It also checks the
+    shared profile and reports the Apothem, Python and platform versions. It
+    exits 1 when a check fails. A harness that is not installed is listed, not
+    failed. Pass --project to check project-scope harnesses too.
     """
     fmt = resolve_format(output_format, json_flag)
     con = get_console(no_color=no_color, quiet=quiet)
@@ -520,6 +621,7 @@ def doctor(
 
     checks: list[dict[str, object]] = []
     profile = _check_profile(checks)
+    _check_plugin_hook_shell(checks)
 
     # Entries and adapters resolve through the apothem.cli package so the test
     # seams (patching apothem.cli.iter_harness_entries / _load_adapter_for_entry)
@@ -595,7 +697,7 @@ def _print_summary(
     else:
         con.print(
             "[green]All checks passed.[/] No harness is installed yet; "
-            "install one with 'install --harness <name>'."
+            "install one with 'apothem install --harness <name>'."
         )
 
 

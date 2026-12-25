@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Conformity-gate orchestrator (PreToolUse Write/Edit)
 
 > Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI.
@@ -37,7 +35,6 @@ cited rules:
 | unpinned-action-grep | production-ready-prs §Supply-chain posture | blocking |
 | hedging-grep | definitiveness §Hedging | advisory |
 | secret-leak-grep | code-craft-conventions security + production-ready-prs | advisory |
-| file-header-grep | SPDX authorship-header policy | blocking |
 | always-on-budget-grep | token-budget-discipline §Always-on body budget | advisory |
 
 The blocking-vs-advisory classification is asserted at import time
@@ -72,7 +69,7 @@ its matcher), address the reported violations in the candidate content where
 warranted, and re-issue the Write/Edit. Each finding carries its
 rule anchor for routing.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** The reading of the gate's advisory report on every Write and Edit: each finding is surfaced with a next step, and strict enforcement stays in CI and pre-commit. `conformity/gate.py` (the per-write matcher chain the `--hook` entry runs).
 - **Established by ↑** The `gate.py --hook` PreToolUse Write and Edit entries in the harness settings templates. `rules/pre-emission-gate.md` (the gate whose mechanical bars the matchers check).

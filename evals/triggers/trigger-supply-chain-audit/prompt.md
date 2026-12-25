@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Audit our release pipeline: is build provenance recorded, are artifacts signed, is the SBOM complete, and are CI actions pinned to commit hashes and run with minimal permissions? Report only.

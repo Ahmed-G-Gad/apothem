@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 Plans-Discipline write guard for Write / Edit / NotebookEdit tool calls.
 
 > Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI.
@@ -44,7 +42,7 @@ user home such as `~/.apothem/plans/`, or any other non-project location).
 |------|-----------|---------|
 | **Project-local (allow)** | Target path is under the resolved project's canonical plans tree `<project-root>/.apothem/plans/` | **Allow** — the canonical project-local plans location |
 | **Legacy-local (allow)** | Target path is under the resolved project's legacy `<project-root>/.plans/` tree | **Allow** — the write stays in the project; the session-start bootstrap surfaces the `apothem migrate-workspace` upgrade once per session rather than on every write |
-| **Recursion-self (allow)** | Resolved project root IS the Apothem source repo itself (case-insensitive on Windows; for Claude Code users that working tree is `~/.claude/`) AND target path is under the apothem-source-repo canonical plans tree `.apothem/plans/` | **Allow** — the working tree IS the Apothem source repo; its own plans tree is the canonical destination for this project |
+| **Recursion-self (allow)** | Resolved project root IS the Apothem source repo itself (case-insensitive on Windows) AND target path is under the apothem-source-repo canonical plans tree `.apothem/plans/` | **Allow** — the working tree IS the Apothem source repo; its own plans tree is the canonical destination for this project |
 | **Redirect-required** | Target path is under a global plans location (a harness-config-root `.plans/` or `.apothem/plans/` directory — e.g., `~/.claude/.plans/`, `~/.claude/<anything>/.plans/`, `~/.apothem/plans/` — for the Claude Code harness) AND project root is NOT the Apothem source repo | **Redirect-required** — surface a structured inquiry recommending redirection to the project-local plans tree |
 | **Soft-flag** | Target path is in another global-ecosystem location (`~/Desktop`, `~/Downloads`, `~/Documents`, `~/`, OR any path outside the resolved project root) AND filename matches `*plan*.md`, `*notes*.md`, `*draft*.md` (case-insensitive) OR proposed content carries plan-shaped markers (`phases:`, `master-plan:`, `phase-id:`, a Resumption Contract or Phase Output Registry), outside the session scratchpad and the system temp directories | **Soft-flag** — surface a structured inquiry proposing redirection |
 | **Allow** | Any other write | **Allow** unchanged |
@@ -53,7 +51,7 @@ user home such as `~/.apothem/plans/`, or any other non-project location).
 
 Invoke the structured-inquiry channel using the canonical Plans-Locality option-set at `rules/interactive-questions-canonical-shapes.md` §5.9.1 (the 2-option redirect-required variant). Substitute the actual rejected path and resolved project root at invocation time. The recommended option redirects the write to the canonical project-local plans tree `<project-root>/.apothem/plans/`; the operator decides.
 
-Recursion-self case: when the resolved project root IS the Apothem source repo itself (for Claude Code users that working tree is `~/.claude/`), the write IS canonical. Pass through silently with no structured inquiry. The recursion case is the ONLY allowed write path under the apothem-source-repo plans tree `.apothem/plans/`.
+Recursion-self case: when the resolved project root IS the Apothem source repo itself, the write IS canonical. Pass through silently with no structured inquiry. The recursion case is the ONLY allowed write path under the apothem-source-repo plans tree `.apothem/plans/`.
 
 **Action — soft-flag path.**
 
@@ -78,7 +76,7 @@ conformity corpus gate (`no_global_plans_grep`).
 
 Plans locality ({verdict}): {path} is a plan-shaped write outside this project's plans tree `{plans_dir}`. Ask the operator whether to redirect it there (recommended) or write as proposed; do not write first.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** The redirect recommendation for a Write, Edit, or NotebookEdit that would land a plan outside `<project-root>/.apothem/plans/`.
 - **Established by ↑** The PreToolUse Write, Edit, and NotebookEdit registrations in `hooks/hooks.json` and the harness settings templates. The Plans Discipline section of `AGENTS.md`. `conformity/no_global_plans_grep.py` (the CI-side enforcement this guard surfaces early).

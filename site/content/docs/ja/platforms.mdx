@@ -1,73 +1,28 @@
 ---
 title: "プラットフォーム"
-description: "Apothem がサポートするオペレーティングシステム、シェル、インストーラースクリプト、および自己完結型ランタイムに必要なシステム Python の前提条件。"
+description: "Apothem が対応する OS、シェル、インストーラースクリプトと、自己完結型ランタイムに必要なシステムの Python。"
 machineTranslated: true
-sourceHash: "1c6e2bce2e1da696"
+sourceHash: "77753f857007dfa0"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem は 2 つのインストーラースクリプトを同梱しており、それらを合わせると、
-現代の開発者向けデスクトップおよびサーバーのマトリクスをカバーします。
-プラットフォーム固有のビルドはありません。エンジンは、同梱された依存関係を
-備えたソースツリーから動作する [自己完結型ランタイム](/docs/architecture/self-contained-runtime) であるため、プラットフォームのサポート範囲は、
-ちょうど 2 つのインストーラーのいずれかがそのツリーを配置して実行できる
-ホストの集合と一致します。他の 2 つのインストール手段はマトリクスをさらに
-広げます。すなわち、Claude Code プラグインは Claude Code が動作する場所なら
-どこでも動作し、npx 形式(`npx @ahmed-g-gad/apothem`)は Node.js 18 以上を
-備えた任意の OS で動作します。
+Apothem は、Python 3.10 以降と `click`、`rich` があり、2 つのインストーラーのいずれかが対応するシェルがある環境なら、どこでも動きます。どのプラットフォームにも同じファイルが入り、何もコンパイルしません。
 
-## オペレーティングシステムとシェルのマトリクス
+## 使うインストーラーを選ぶ
 
-| OS ファミリー | サポートされるシェル | インストーラースクリプト |
-| --------- | ---------------- | ---------------- |
-| macOS | POSIX `sh`（`bash` も受け付けます。システムの bash、またはユーザーがインストールした新しい bash） | `install.sh` |
-| Linux | POSIX `sh`（`bash` も受け付けます） | `install.sh` |
-| Windows Subsystem for Linux (WSL2) | POSIX `sh`（`bash` も受け付けます） | `install.sh` |
-| BSD（FreeBSD、OpenBSD、NetBSD） | POSIX `sh`（`bash` も受け付けます） | `install.sh` |
-| Termux（Android） | POSIX `sh`（`bash` も受け付けます） | `install.sh` |
-| ChromeOS Linux コンテナー（Crostini） | POSIX `sh`（`bash` も受け付けます） | `install.sh` |
-| Windows | Windows PowerShell 5.1+ | `install.ps1` |
-| PowerShell 7+ を備えた任意のプラットフォーム | PowerShell 7+（クロスプラットフォーム） | `install.ps1` |
+| システム | シェル | インストーラー |
+| --- | --- | --- |
+| macOS、Linux、WSL2、BSD（FreeBSD、OpenBSD、NetBSD）、Android の Termux、ChromeOS の Linux コンテナー | 任意の POSIX シェル: `sh`、`dash`、`ash`、`bash` | `install.sh` |
+| Windows | Windows PowerShell 5.1 以降 | `install.ps1` |
+| PowerShell 7 以降があるすべてのシステム（macOS と Linux を含む） | PowerShell 7 | `install.ps1` |
 
-2 つのスクリプトは機能的に同等です。`install.sh` は POSIX シェル（`sh`、`dash`、`ash`、または `bash`）を必要とします。`install.ps1` は Windows PowerShell 5.1 以降、または PowerShell 7 自体がサポートする任意のプラットフォーム上の PowerShell 7 以降を必要とします。これには macOS と Linux も含まれ、そこでは `install.sh` の代替手段となります。
+2 つのスクリプトは同じ処理をします。コマンドは[ワンショットインストーラー](/docs/install#3-one-shot-installers)にあります。スクリプトを使わなくてもかまいません。`npx @ahmed-g-gad/apothem` は、Node.js 18 以降と上記の Python があるシステムならどこでも動き、プラグインや拡張機能は、ホストツールが動く環境で動きます。
 
-## 唯一の前提条件: システム Python
+## インストーラーが確認するもの
 
-Apothem は Python パッケージを一切インストールしません。エンジンの import は、
-すでにお持ちのインタープリターに対して、同梱ソースを `PYTHONPATH` の先頭に
-追加した状態で実行されます。各インストーラーは、他の何かを行う前に前提条件を
-チェックします:
+| 必要なもの | 確認方法 |
+| --- | --- |
+| Python 3.10 以降 | `python3`、`python`、続いて `python3.15` から `python3.10` の順に試し、条件を満たす最初のものを使います。Windows では Microsoft Store のプレースホルダーを飛ばします。 |
+| `click` と `rich` | その Python で import できる必要があります。ターミナルから実行した場合は、不足しているもののインストールを提案します。`curl ... \| sh` は尋ねられないため、`--yes` か `APOTHEM_AUTO_INSTALL_DEPS=1` がある場合にのみインストールします。 |
+| `git` と `gpg` | リリースのダウンロードと署名済みタグの確認にのみ必要です。ローカルのチェックアウトからのインストールには不要です。 |
 
-- **CPython 3.10 以上。** インストーラーは `python3`、`python`、および
-  バージョン付きの名前(`python3.14` から `python3.10` まで)を探索し、
-  バージョン 3.10 以上を報告する最初のものを採用します。Windows では
-  Microsoft Store ランチャーのシムを拒否し、同梱の `find-python` ロケーターも
-  同じ下限を適用します。
-- **ランタイムライブラリがインポート可能。** エンジンはシステムインタープリターから `click` と `rich` を import します。残りのサードパーティ依存関係はソースツリーに同梱（vendored）されています。インストーラーは両方が import 可能か確認し、欠けているものを示し、不足している前提条件を代わりにインストールするか尋ねます — 確認のうえ、または `--yes` / `APOTHEM_AUTO_INSTALL_DEPS=1` で自動的に。
-- **`git`** と **`gpg`** はネットワークインストールの場合にのみ必要です。スクリプトは
-  これらを使って最新のリリースを見つけ、その署名付きタグを確認します。cosign が
-  ない場合はソースツリーをクローンします。チェックアウトからのローカルインストールには
-  どちらも不要です。
-
-インタープリター、ライブラリ、または `git` が不在の場合、インストーラーは
-推測したり環境を変更したりするのではなく、何を提供すべきかを正確に示す
-診断メッセージとともに終了します。
-
-## プラットフォームがサポートされる条件
-
-プラットフォームは、次の両方が成り立つときにサポートされます:
-
-1. 2 つのインストーラーのいずれかがそこで動作する —— つまり、ホストに
-   POSIX `bash`(`install.sh`)またはサポートされる PowerShell
-   (`install.ps1`)があること。
-2. `click` と `rich` が import 可能な CPython 3.10 以上のインタープリターが
-   そこで動作すること。
-
-コンパイルされたコンポーネント、ネイティブ拡張、プラットフォームごとの
-バイナリはありません。同じソースツリーがインタープリターの動作する場所
-すべてで動作するため、上記のマトリクスが完全かつ正確なサポートの表明であり、
-それ以上のことは主張されていません。
-
-## 推奨される次のステップ
-
-**お使いのプラットフォーム向けのインストーラーを実行してください** —— CPython 3.10 以上のインタープリターが PATH 上にあることを確認し、[インストールガイド](/docs/install)に示されているとおりメンテナーの署名鍵を一度インポートした後で、POSIX シェルでは `curl -fsSL https://apothem.ahmedgad.com/install.sh | bash`、PowerShell では `irm https://apothem.ahmedgad.com/install.ps1 | iex` を実行します。
+それでも不足しているものがある場合、インストーラーはその名前を示し、何もインストールせずに停止します。各メッセージは[トラブルシューティング](/docs/install/troubleshooting)で説明しています。

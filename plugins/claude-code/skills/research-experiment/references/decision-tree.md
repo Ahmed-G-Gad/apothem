@@ -1,12 +1,9 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-10-26 %%
-%% provenance: commands/research-experiment.md §Workflow %%
-%% cross-reference: agents/test-runner.md, commands/research-design.md, commands/research-analysis.md %%
+%% cross-reference: agents/quality-gate.md, commands/research-design.md, commands/research-analysis.md %%
 flowchart TD
     Start[/research-experiment invoked] --> Gate0{Sequence Gate: study-design.md + preregistration.md present?}
     Gate0 -->|no| Blocked[Halt: 'Blocked: run /research-design first']

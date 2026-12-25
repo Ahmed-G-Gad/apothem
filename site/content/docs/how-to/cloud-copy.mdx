@@ -1,0 +1,126 @@
+---
+title: "Copy a repository to cloud storage"
+description: "Set up a GitHub Actions job that copies your repository to Google Drive, or another cloud storage service, after each push."
+---
+
+Apothem includes a GitHub Actions job that copies your repository's files to your own
+cloud storage each time you push to the main branch. It uses
+[rclone](https://rclone.org), so it works with Google Drive, OneDrive, Dropbox, S3 and
+[other services](https://rclone.org/overview/). The copy goes one way: nothing you
+change in the storage comes back to GitHub.
+
+It copies the files Git tracks. Ignored files never reach GitHub, so they are not in
+the copy.
+
+## Add the job
+
+Ask for it in a session ("add the cloud copy job"), or copy
+[`cloud-copy-workflow.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/templates/cloud-copy-workflow.yml)
+to `.github/workflows/cloud-copy.yml` yourself. If your main branch is not called
+`main`, change that name near the top. The job does nothing until you finish the
+steps below.
+
+## Connect Google Drive
+
+Use your own sign-in, not a service account. Google gives service accounts
+[no storage of their own](https://developers.google.com/workspace/drive/api/guides/about-shareddrives),
+so they cannot fill a personal Drive.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a new
+   project and turn on the **Google Drive API**.
+2. Set up the app's sign-in screen for
+   [personal use](https://support.google.com/cloud/answer/15549945). Do not leave it
+   in **Testing**: a sign-in made there
+   [stops working after seven days](https://developers.google.com/identity/protocols/oauth2#expiration).
+3. Create an OAuth client of type **Desktop app**. Keep its ID and secret for the
+   next step.
+4. On a computer with a browser, [install rclone](https://rclone.org/install/) and run:
+
+   ```bash
+   rclone config --config dest.conf
+   ```
+
+   Make a new remote named `dest` of type `drive`. Enter your client ID and secret,
+   and choose the scope `drive.file`, which lets the job see only files it made
+   itself. Sign in when the browser opens.
+5. Make the folder for the copy and check that you can see it:
+
+   ```bash
+   rclone mkdir dest:cloud-copies --config dest.conf
+   rclone lsf dest: --config dest.conf
+   ```
+
+To keep the copy inside a folder you already have, such as `Projects`, move the new
+folder there in Google Drive. Then open it, copy the last part of its web address, and
+add it to `dest.conf` as `root_folder_id = <that part>`. The job then writes to a
+folder named after the repository inside it. Run
+`rclone lsf dest: --config dest.conf` again; if it fails, move the folder back and
+remove that line.
+
+For another service, make a remote named `dest` with the
+[rclone steps for it](https://rclone.org/docs/) and give it the least access it offers.
+The job needs a service that reports checksums, and it says so and stops when one does
+not. Box does not suit it, because
+[its sign-in works only once](https://rclone.org/box/) from a saved copy.
+
+## Save the sign-in on GitHub
+
+1. In your repository, open **Settings**, then **Environments**. Create `cloud-copy` and
+   let only your main branch use it.
+2. Save the whole of `dest.conf` as a secret of that environment, then delete the file:
+
+   ```bash
+   gh secret set CLOUD_COPY_RCLONE_CONF --env cloud-copy < dest.conf
+   ```
+3. Switch the job on:
+
+   ```bash
+   gh variable set CLOUD_COPY_READY --body true
+   ```
+
+Anyone who has that file can reach the copy, so never commit it or paste it into a chat.
+
+## Try it
+
+Open **Actions**, then **Cloud copy**, then **Run workflow**. The first run you start by
+hand is a dry run: it lists what it would do, changes nothing, and never stops a copy
+that is under way. When the list looks right, run it again with the box unticked. After
+that, each push copies on its own.
+
+Google Drive takes about two files a second from rclone, so the first copy of a large
+repository can need several runs. Each one stops after 20 minutes and the next
+continues. Later runs send only what changed.
+
+## What you get
+
+| In the folder | What it holds |
+| --- | --- |
+| `current/` | The files as of the last copied commit |
+| `removed/` | Files a run replaced or removed, one folder for each run. The job never empties it, so clear it when you like. |
+| `history/` | The whole Git history in one file, when you turn it on |
+| `copied-from.txt` | The commit that `current/` holds, and when it was copied |
+
+## Settings
+
+Set these as repository variables.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CLOUD_COPY_READY` | not set | `true` switches the job on |
+| `CLOUD_COPY_PATH` | the repository's name | The folder inside the remote |
+| `CLOUD_COPY_DELETE_LIMIT` | `200` | The most files one run may remove. Above it, the run stops and changes nothing. |
+| `CLOUD_COPY_HISTORY` | not set | `true` also saves the Git history. The whole file is sent again whenever it changes. |
+
+## When something goes wrong
+
+- **The job is skipped.** `CLOUD_COPY_READY` is not `true`, the repository is a fork, or
+  the push was not to the main branch.
+- **"This run would remove … files."** Check the list. If it is right, run the workflow by
+  hand with a higher limit.
+- **"Time ran out."** Run it again; it continues.
+- **The sign-in stopped working.** Google ends a sign-in you revoke or
+  [do not use for six months](https://developers.google.com/identity/protocols/oauth2#expiration).
+  Make `dest.conf` again and save it over the old secret.
+
+To stop, set `CLOUD_COPY_READY` to `false`. To remove access, delete the secret and take the
+app off your [Google account's connections](https://myaccount.google.com/connections).

@@ -1,0 +1,40 @@
+---
+title: "Apothem vs raw Grok Build config"
+description: "What you write by hand for Grok Build's rules, subagents and hooks, what Apothem writes for you, and how to move over."
+---
+
+Grok Build has a desktop app and a terminal app, `grok`. Both read project rules in
+MDC format (Markdown with a short header) from `.cursor/rules/`
+([desktop rules](https://docs.grok.com/build/agents-window/rules),
+[terminal rules](https://docs.grok.com/build/features/project-rules)).
+
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Instructions | `.mdc` files, each with `description`, `globs` and `alwaysApply` | One file for both apps, `.cursor/rules/apothem-rules.mdc`, with `alwaysApply: true` so the terminal app loads all of it |
+| Skills and commands | A folder each in `~/.agents/skills/` | Written to `~/.agents/skills/`, one copy for every project and every tool that reads it |
+| Helpers | Files in `.cursor/agents/` (desktop) and `.grok/agents/` (terminal) | Twelve files in each folder, converted |
+| Hooks | `.cursor/hooks.json`, which both apps read | One `sessionStart` entry in that file. No guard before a tool call |
+
+Updating, checking and removing work the same way for every tool: see
+[By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says
+when writing the files yourself is enough.
+
+## What stays yours
+
+- Your other rules files, in `.cursor/rules/` and `.grok/rules/`.
+- Your own entries in `.cursor/hooks.json`, and your MCP servers.
+
+## Move over
+
+Put each rule that every tool should follow under `rules:` in
+[your profile](/docs/how-to/editing-the-profile), and leave the rest where it is. Then:
+
+```bash
+apothem install --harness grok-build --project <path>
+apothem verify --harness grok-build --project <path>
+```
+
+Run `apothem update --harness grok-build --project <path>` after you change the
+profile or update Apothem.
+
+The [Grok Build page](/docs/harnesses/grok-build) has every file, limit and known problem.

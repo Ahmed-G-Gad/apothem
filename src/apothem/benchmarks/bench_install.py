@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Install-all resolution-sweep runtime benchmark per the per-class budget in
 `src/apothem/rules/performance-discipline.md` §1.
 
@@ -50,8 +48,9 @@ def main(argv: list[str] | None = None) -> int:
     (``None`` reads ``sys.argv``). The parser takes no flags — it exists so the
     sweep honours ``--help`` and rejects stray arguments like its siblings.
 
-    Post-conditions: returns ``0`` when resolving every registered adapter
-    stays inside the install budget, non-zero when it exceeds it.
+    Returns:
+        0 when resolving every registered adapter stays inside the install budget,
+        1 when it exceeds it.
     """
     argparse.ArgumentParser(prog="bench_install").parse_args(argv)
     elapsed = _time_resolution_sweep()

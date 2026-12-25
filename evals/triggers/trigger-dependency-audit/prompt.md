@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Go through every direct and transitive dependency of this repository and report known CVEs, license conflicts with our MIT license, deprecated packages and loose version pins, ranked per dependency.

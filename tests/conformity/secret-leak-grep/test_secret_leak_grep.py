@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavioral pass+fail coverage for the secret-leak matcher.
 
 Clean prose with no credential literal passes; content carrying a planted
@@ -12,10 +10,14 @@ credentials.
 from __future__ import annotations
 
 import importlib.util
+import random
+import string
 import sys
 from pathlib import Path
 from types import ModuleType
 from typing import Final
+
+import pytest
 
 _REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[3]
 _GREP_PATH: Final[Path] = (
@@ -202,3 +204,74 @@ def test_near_miss_of_example_key_is_still_flagged() -> None:
     result = _MOD.check(body, _PATH)
     assert not result.passed
     assert any("AWS access key" in f.label for f in result.findings)
+
+
+# Synthetic tokens in the shape of each issuer, joined at run time.
+_FILL: Final[str] = "a1B2-c3_D4" * 9
+_ISSUED: Final[dict[str, str]] = {
+    "GitHub fine-grained token": "github"
+    + "_pat_"
+    + "a1B2c3D4e5F" * 2
+    + "_"
+    + "a" * 59,
+    "Anthropic API key": "sk-" + "ant-api03-" + _FILL + "-",
+    "OpenAI project API key": "sk-" + "proj-" + _FILL,
+    "GitHub personal access token": "ghp" + "_" + "a1" * 18,
+}
+
+
+@pytest.mark.parametrize("label", list(_ISSUED))
+@pytest.mark.parametrize("prefix", ["key = ", "see Ahmed G. Gad ", "me@ahmedgad.com "])
+def test_a_named_credential_is_found_on_any_line(label: str, prefix: str) -> None:
+    """An authorship line is no excuse for a token of a known issuer."""
+    result = _MOD.check(f"clean\n{prefix}{_ISSUED[label]}\n", _PATH)
+    assert [(f.line, f.label) for f in result.findings] == [(2, label)]
+    assert _ISSUED[label] not in result.to_json()
+
+
+@pytest.mark.parametrize("prefix", ["ant-", "proj-", "svcacct-", "admin-"])
+@pytest.mark.parametrize(
+    "body",
+    [
+        "management-dashboard-redesign-phase-two",
+        "colony-optimisation-algorithm-comparison-x",
+        "dashboard-3f2a9b1c-redesign-phase-two-k8s",
+        "api03-your-key-goes-here-replace-this-value",
+        "api03-YOUR_KEY_GOES_HERE_REPLACE_THIS_VALUE_2026",
+        "yourOpenAiKeyGoesHereReplaceThisValue",
+        "api03-" + "x" * 60,
+        "Xx" * 24,
+    ],
+)
+def test_words_and_placeholders_are_not_keys(prefix: str, body: str) -> None:
+    """A branch name or a placeholder after a key's prefix is clean."""
+    assert _MOD.named_credentials(f"see sk-{prefix}{body} here") == []
+
+
+@pytest.mark.parametrize(
+    ("prefix", "length"),
+    [
+        ("ant-api03-", 95),
+        ("ant-oat01-", 95),
+        ("proj-", 48),
+        ("proj-", 156),
+        ("svcacct-", 64),
+        ("admin-", 64),
+    ],
+)
+def test_random_key_bodies_are_found(prefix: str, length: int) -> None:
+    """A body drawn from the key alphabet is a credential."""
+    draw = random.Random(f"{prefix}{length}")  # noqa: S311 - a fixed test sample
+    alphabet = string.ascii_letters + string.digits + "-_"
+    for _ in range(300):
+        key = f"sk-{prefix}" + "".join(draw.choices(alphabet, k=length))
+        assert len(_MOD.named_credentials(key)) == 1, key
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["set sk-ant-... here", "github_pat_<token>", "a task-ant-" + "colony-" * 6],
+)
+def test_a_prefix_without_a_token_passes(text: str) -> None:
+    """Prose that names a token format, or only resembles one, is clean."""
+    assert _MOD.named_credentials(text) == []

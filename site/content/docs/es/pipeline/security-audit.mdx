@@ -1,65 +1,45 @@
 ---
 title: "/security-audit"
-description: "/security-audit — Auditoría integral de la postura de seguridad frente a OWASP ASVS 4.0 o posterior y frente al OWASP Top 10."
+description: "Audita un repositorio según OWASP ASVS 5.0, el OWASP Top 10 y el CWE Top 25."
 machineTranslated: true
-sourceHash: "b290645873a5fae6"
+sourceHash: "7c0de1c3efe3f97c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Auditor de seguridad
-- **Posición en la canalización:** fortaleza
+Busca secretos filtrados, inyección, código inseguro y dependencias vulnerables. Para un
+cambio del que no has hecho commit, usa la revisión de seguridad propia de tu herramienta. Para amenazas al
+diseño, usa [`/threat-model-audit`](/docs/pipeline/threat-model-audit).
 
-Auditoría integral de la postura de seguridad frente a OWASP ASVS 4.0 o posterior y frente al OWASP Top 10.
+## Uso
 
-La versión mínima de referencia del comando es la última publicación de parche de ASVS 4.0. No consulta por sí mismo versiones más recientes de ASVS. Los hallazgos citan los capítulos de ASVS por número y título breve, como V5 (Validation, Sanitization, Encoding), V12 (File and Resources) y V14 (Configuration).
-
-## Invocación canónica
-
-```bash
-/security-audit
+```text
+/security-audit path/to/repo/ [--focus CATEGORY] [--dry-run]
 ```
 
-Con argumentos:
+| Argumento | Qué hace |
+| --- | --- |
+| `path/to/repo/` | Obligatorio. Un árbol de trabajo de git. |
+| `--focus CATEGORY` | Comprueba una categoría de la tabla de abajo. |
+| `--dry-run` | Informa qué comprobaría y no escribe nada. |
 
-```bash
-/security-audit [path/to/repo/] [--focus CATEGORY] [--dry-run]
-```
+| Categoría | Cubre |
+| --- | --- |
+| `secrets` | Claves y contraseñas filtradas, en los archivos y en todo el historial de git |
+| `injection` | Inyección, validación de entradas, plantillas, expresiones regulares, carga dinámica |
+| `deserialization` | Carga insegura de datos |
+| `path-traversal` | Rutas que escapan de su carpeta |
+| `dependencies` | Paquetes vulnerables |
+| `codeql` | El informe del analizador estático que ejecute el proyecto |
+| `permissions` | Permisos demasiado amplios |
 
-## Entradas
+## Qué esperar
 
-Repositorio anfitrión en un commit de git fijado
+- Los hallazgos citan el requisito del estándar y el commit auditado. Usa
+  ASVS 5.0, Top 10:2025 y el CWE Top 25 de 2026, o una edición más nueva, que nombra.
+- Los secretos se enmascaran en el informe. Pregunta antes de probar si alguno todavía funciona.
+- Un proyecto sin analizador estático recibe un hallazgo MEDIUM.
+- Se niega cuando no está claro que puedas probar el código.
 
-## Salidas
+## Qué escribe
 
-Hallazgos de seguridad en `_inputs/security-audit-findings.md`
-
-## Aguas abajo
-
-La etapa security-audit de la Secuencia de Revisión de Auditoría
-
-## Fases del flujo de trabajo
-
-El comando ejecuta seis fases de auditoría: ingesta de entradas, secretos y permisos, validación de entradas e inyección, deserialización y recorrido de rutas, CVE de dependencias y CodeQL, y emisión de hallazgos con la puerta de validación.
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Prerrequisito incompleto | Fase dependiente no terminada | Completa primero la fase aguas arriba |
-| Puerta de calidad FAIL | La salida no cumple los estándares | Corrige la salida y vuelve a ejecutar |
-| Destino rechazado | La ruta no es un árbol de trabajo de git | Indica la raíz del repositorio como ruta |
-
-## Ejemplos
-
-```bash
-# Dry-run to preview what would happen
-/security-audit --dry-run
-
-# Execute against a host repository
-/security-audit path/to/repo/
-```
-
-## Referencias cruzadas
-
-- [Visión general de la canalización](/docs/pipeline)
-- [Plantilla de Suite de Plan Maestra](/docs/reference/commands)
+`_inputs/security-audit-findings.md`, o una ruta que indiques. Consulta las
+[reglas que comparten las auditorías](/docs/pipeline#rules-the-audits-share).

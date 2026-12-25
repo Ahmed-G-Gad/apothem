@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the freshness-token narrative matcher.
 
 The matcher proves zero freshness-narrative phrases (AI-disclosure, legacy /
@@ -29,7 +27,7 @@ def _write(path: Path, text: str) -> None:
 def test_denylist_loads_and_is_non_empty() -> None:
     tokens = ftg._load_tokens()
     assert tokens, "denylist parsed to an empty token list"
-    # Comment lines and the SPDX header must be excluded.
+    # Comment lines must be excluded.
     assert all(not t.startswith("#") for t in tokens)
     # High-precision phrases only — no bare common words that have legit uses.
     assert "legacy" not in tokens

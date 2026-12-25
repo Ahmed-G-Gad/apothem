@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavioral tests for the read-only ``status`` and ``diff`` CLI commands.
 
 Both commands are inspection-only: they report install / verify / drift state
@@ -164,7 +162,7 @@ def test_diff_project_scope_requires_project(runner: CliRunner, tmp_path: Path) 
     profile = tmp_path / "profile.yaml"
     _write_valid_profile(profile)
     result = runner.invoke(
-        main, ["diff", "--harness", "cursor", "--profile", str(profile)]
+        main, ["diff", "--harness", "grok-build", "--profile", str(profile)]
     )
     assert result.exit_code == 1, result.output
     assert "project" in result.output.lower()
@@ -180,7 +178,7 @@ def test_diff_project_scope_with_project(runner: CliRunner, tmp_path: Path) -> N
         [
             "diff",
             "--harness",
-            "cursor",
+            "grok-build",
             "--profile",
             str(profile),
             "--project",
@@ -230,7 +228,7 @@ def test_diff_is_read_only(
         [
             "diff",
             "--harness",
-            "cursor",
+            "grok-build",
             "--profile",
             str(profile),
             "--project",

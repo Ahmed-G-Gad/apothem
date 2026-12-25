@@ -1,74 +1,47 @@
 ---
 title: "/research-spec"
-description: "/research-spec — Enquadra uma pergunta de pesquisa de forma livre ou notas brutas em uma especificação de pesquisa de grau spec (hipóteses falsificáveis, escopo, critérios, métricas de sucesso) pronta para /research-theory."
+description: "Transforma uma pergunta de pesquisa em uma especificação testável com escopo e medidas de sucesso."
 machineTranslated: true
-sourceHash: "b457ae02408082f7"
+sourceHash: "b421e95fdb4d18e6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Papel:** Investigador principal (enquadramento)
-- **Posição na pipeline:** meio da cadeia
+Etapa 2. Transforma uma pergunta ou notas em hipóteses que podem ser provadas
+erradas, com um escopo, regras para o que conta como fonte e medidas de sucesso.
+Para planos de software, use [`/plan-spec`](/docs/pipeline/plan-spec).
 
-Enquadra uma pergunta de pesquisa de forma livre ou notas brutas em um `_spec/research-spec.md` de grau spec — um conjunto de hipóteses testáveis e falsificáveis com escopo explícito, critérios de inclusão / exclusão e métricas de sucesso — pronto para `/research-theory`.
+## Uso
 
-## Invocação canônica
-
-```bash
-/research-spec
+```text
+/research-spec [path/to/question-or-notes] [--suite-name NAME] [--refine-existing]
+               [--standalone] [--override] [--quick SLUG [--tag TAG]]
 ```
 
-Com argumentos:
+| Argumento | O que faz |
+| --- | --- |
+| `path/to/question-or-notes` | Um arquivo ou texto colado. Obrigatório, a menos que `/research-ideate` já tenha rodado. |
+| `--refine-existing` | Melhora a especificação existente da suíte. |
+| `--standalone` | Registra que nenhuma outra etapa virá em seguida. |
+| `--quick SLUG` | Escreve um resumo curto em vez de uma suíte. Não pode ser usado com `--refine-existing`. |
+| `--tag TAG` | Marca um resumo rápido com uma etiqueta. Repita para mais etiquetas. |
 
-```bash
-/research-spec [path/to/question-or-notes] [--suite-name NAME] [--quick SLUG]
-```
+Aqui, `--override` começa sem a etapa de ideação.
+Veja as [regras comuns às etapas de pesquisa](/docs/pipeline#rules-the-research-stages-share) para `--suite-name` e `--override`.
 
-## Entradas
+## O que esperar
 
-Uma pergunta de pesquisa de forma livre ou notas brutas (fornecidas pelo operador em linha ou como um caminho).
+- Ela pergunta o tipo de contribuição: um método, mecanismo, achado empírico,
+  conjunto de dados ou recurso, design, prova, interpretação, posição, síntese ou
+  replicação. Para uma prova ou uma leitura de fontes, registra a afirmação e o que
+  contaria contra ela.
+- Ela pergunta sobre uma área ou um escopo pouco claros em vez de presumir.
 
-## Saídas
+## O que ela grava
 
-`_spec/research-spec.md` (pergunta, hipóteses falsificáveis, escopo, critérios de inclusão / exclusão, métricas de sucesso, glossário) + `_inputs/handoff-manifest.yml`. `--quick` grava, em vez disso, um briefing de pesquisa leve e local do projeto.
+- `_spec/research-spec.md`: a especificação, e `_spec/mission.md`: seu pedido,
+  palavra por palavra.
+- `_inputs/discipline-profile.md`: a área, os métodos, a diretriz de relato e as
+  etapas puladas, que todas as etapas seguintes seguem.
+- Com `--quick`: apenas `.apothem/plans/<YYYY-MM-DD>-<slug>/brief.md`, sob as mesmas
+  regras de um [plano rápido](/docs/pipeline/plan-spec#quick-plan).
 
-## A jusante
-
-/research-theory (consumidor a jusante)
-
-## Fases do fluxo de trabalho
-
-O comando segue o fluxo de trabalho padrão da pipeline `/research`:
-
-1. **Carregar contexto** — Ler a pergunta / notas, as regras e qualquer estado existente da suíte.
-2. **Enquadrar a pergunta** — Decompor em hipóteses falsificáveis com escopo explícito e critérios de inclusão / exclusão; trazer à tona cada ambiguidade pelo canal de consulta estruturada.
-3. **Definir métricas de sucesso** — Declarar os critérios mensuráveis pelos quais a pesquisa será julgada.
-4. **Verificar as saídas** — Confirmar que a especificação é definitiva (toda lacuna de dados de autoridade resolvida pelo canal de consulta estruturada, nenhuma deixada como um marcador de posição de confirmação não preenchido) e que passa no piso do mandato de rigor.
-5. **Atualizar o manifesto de transferência** — Registrar o caminho da especificação e as contagens de consultas abertas / resolvidas.
-6. **Emitir a especificação** — `_spec/research-spec.md` mais o manifesto de transferência.
-
-## Piso de rigor
-
-Cada contribuição reivindicada é restrita a ser distinta, substancial e ablacionável de forma independente, para que seu efeito marginal possa ser isolado posteriormente. A profundidade do piso de rigor exigido escala conforme a ambição do veículo-alvo; onde essa ambição não está especificada, ela é confirmada por consulta estruturada, nunca inventada.
-
-## Modos de falha
-
-| Sintoma | Causa | Recuperação |
-|---------|-------|----------|
-| Ambiguidade de hipótese não resolvida | Pergunta subespecificada | Trazer à tona por consulta estruturada; não inventar escopo |
-| Nenhuma métrica de sucesso mensurável | Objetivo declarado como atividade, não como resultado | Reenquadrar como um resultado testável e falsificável |
-| Entrada de pergunta ausente | Nenhuma prosa / notas fornecida | Fornecer a pergunta de pesquisa em linha ou como um caminho |
-
-## Exemplos
-
-```bash
-# Frame a question into a research spec
-/research-spec ~/notes/retrieval-latency-study.md --suite-name retrieval-latency
-
-# Lightweight project-local research brief
-/research-spec --quick retrieval-latency
-```
-
-## Referências cruzadas
-
-- [Visão geral da pipeline](/docs/pipeline)
-- [Referência de comandos](/docs/reference/commands)
+Próximos passos: [`/research-theory`](/docs/pipeline/research-theory).

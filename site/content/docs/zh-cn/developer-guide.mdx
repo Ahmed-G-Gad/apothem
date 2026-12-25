@@ -1,606 +1,275 @@
 ---
-title: "为 Apothem 做贡献——开发者指南"
-description: "依照规范 schema、frontmatter 要求与验证流程编写规则、命令、辅助器、技能和钩子，以维护并扩展 Apothem 生态。"
+title: "为 Apothem 做贡献：开发者指南"
+description: "按规范模式、frontmatter 要求和校验流程编写规则、命令、子代理、技能和钩子，以维护和扩展 Apothem 生态系统。"
 machineTranslated: true
-sourceHash: "91b9fc9ddab9769b"
+sourceHash: "dcd48691f77f86be"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-本指南帮助开发者以 SOTA 质量标准维护并扩展 Apothem 生态。
+如何添加或修改规则、命令、子代理、技能、钩子或工具适配器，以及如何测试。[`CONTRIBUTING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md)
+涵盖环境设置、提交和拉取请求规则，以及编辑后需要重新生成的文件。
 
-## 快速参考：制品类型
+## 选择产物类型
 
-本指南涵盖五种制品类型，每种都有各自特定的用途。规则、命令、辅助器和技能带有 YAML frontmatter；钩子注册在 `hooks.json` 和 `settings.json` 中，不带 frontmatter。输出样式是另一类制品，带有两个必填的 frontmatter 键，即 `name` 和 `description`；参见 [frontmatter schema](/docs/reference/frontmatter-schema)。
+| 产物 | 路径 | 何时添加 |
+| -------- | ---- | ------------ |
+| **规则** | `src/apothem/rules/*.md` | 某种行为必须在各类任务中都成立 |
+| **命令** | `src/apothem/commands/*.md` | 用户有意以 `/command-name` 启动一个多步骤工作流 |
+| **子代理** | `src/apothem/agents/*.md` | 同一类交给子代理的任务反复出现（审计、探索、检查） |
+| **技能** | `src/apothem/skills/{name}/SKILL.md` | 某项可复用技术应在请求匹配时加载 |
+| **钩子** | `src/apothem/hooks/`、`hooks.json` 和 `settings.json` | 必须在某个生命周期事件上运行某些东西 |
 
-| 制品 | 路径 | 用途 | 何时创建 |
-| -------- | ---- | ------- | -------------- |
-| **规则** | `src/apothem/rules/*.md` | 行为强制规定或操作指令 | 确立了新的原则、策略或治理强制规定 |
-| **命令** | `src/apothem/commands/*.md` | 用于复杂工作流的斜杠命令（`/command-name`） | 新的多步骤用户工作流 |
-| **辅助器** | `src/apothem/agents/*.md` | 用于并行任务的持久化委派工作者定义 | 新的反复出现的专项任务（审计、探索、质量检查） |
-| **技能** | `src/apothem/skills/{name}/SKILL.md` | 带有检测信号的可复用技法 | 新的可检测、可复用技法模式 |
-| **钩子** | `src/apothem/hooks/` + `hooks.json` + `settings.json` | 由事件触发的验证或状态管理 | 新的生命周期事件或验证需求 |
+输出样式是另一种类型；参见
+[Frontmatter 模式](/docs/reference/frontmatter-schema)。一个名称要么是命令要么是技能，不能两者兼是；[ADR 0007](/docs/adr/0007-skill-command-pillars)
+给出选择的判断标准。
 
-## 工具适配器契约
+## 所有产物通用的规则
 
-工具的身份与能力事实位于 `src/apothem/lib/harness_registry.py`。只有当以下各个表面彼此一致时，一项工具变更才算完成：
+`src/apothem/schemas/*.schema.json` 中的 JSON Schema 是契约。页面与它们不一致时以它们为准，命令和技能的模式拒绝未知键。从[产物模式](/docs/reference/artifact-schema)中你所用类型的模板和示例开始。钩子不带 frontmatter。
 
-| 表面 | 所需更新 |
+- **名称**使用 kebab-case。文件为 `{name}.md`；技能是文件夹 `{name}/`，其中有一个名称恰为
+  `SKILL.md` 的文件。
+- **描述**为一行。命令、子代理或技能的描述最多 250 个字符。
+- **`version` 和 `updated`** 对命令和技能必填，对子代理可选。规则两者都没有。每次编辑都修改
+  `updated`。只有行为改变时才提升 `version`；提升哪一位见[产物模式](/docs/reference/artifact-schema)。
+- **`portability`** 对命令必填，对子代理可选，其他类型不允许。使用
+  `universal`、`universal-with-windows-caveats` 或 `unix-only`；模式接受任意文本。在标题后立即说明注意事项。
+- **绑定关系。** 每条规则、命令、子代理和技能都以 `## Bindings`
+  章节结尾，写明它驱动什么、满足什么、由什么确立、受什么闸门约束、与什么交叉绑定。另一端要引用回它。
+- **正文中的引用**使用确切名称：`operational-mandates` 规则、`/plan-execute`、`quality-gate` 子代理、`plan-suite` 技能。
+- **示例**使用 `example.invalid`、`Example User`、`example-user`
+  和一望即知的占位值，绝不使用看起来像真实密钥或账户的内容。
+- **格式**为 UTF-8 编码的 GitHub Flavored Markdown 和 YAML 1.2。pre-commit
+  钩子运行 Ruff、mypy、markdownlint 和 yamllint。
+- **登记。** 把产物添加到其文件夹的 `README.md`，并把改动写入
+  `CHANGELOG.md`。
+
+### 计划套件的修订
+
+计划套件遵循自己的版本规则。版本号是其 `MASTER-PLAN.md` 头部和 Revision History 表中的
+`vX.Y.Z`，即使只修正一个错字也要提升 PATCH 号。`/plan-review` 的第 10.2
+步决定提升哪一位，并添加 Revision History 行。
+
+## 添加规则
+
+1. 先搜索 `src/apothem/rules/`。如果新规则一半以上与现有规则重叠，就扩展现有规则。
+2. 编写文件：一个 `# Rule: {Title}` 标题、目的、带编号的义务、执行方式，以及
+   `## Bindings` 章节。四个 frontmatter 字段全部必填，不允许其他字段：
+
+   ```yaml
+   ---
+   name: "my-new-rule"
+   description: "Brief one-liner"
+   pathFilter: "**/*.py"
+   alwaysApply: false
+   ---
+   ```
+
+3. 在 `src/apothem/rules/README.md` 的相应系列表格中添加它的行，并在
+   `src/apothem/rules/apothem-rule-index.md` 中把它列在需要它的场景之下。当父规则未出现在索引中时，`tests/unit/test_always_on_core.py` 会失败。
+
+[编写规则](/docs/usage/writing-rules)解释两种作用域。新规则按路径过滤。要让某条规则始终生效，还需在同一改动中提高
+`tests/unit/test_always_on_core.py` 中的核心列表和
+`src/apothem/conformity/always_on_budget_grep.py` 中的字节上限。伴随规则（`<parent>-<aspect>`）采用父规则的
+`pathFilter` 或更窄的过滤器。
+
+## 添加命令
+
+1. 创建 `src/apothem/commands/{name}.md`，不要放在子文件夹中：
+
+   ```yaml
+   ---
+   name: "my-command"
+   version: "X.Y.Z"
+   updated: "2026-04-20"
+   description: "What this command does"
+   argument-hint: "[path/to/input] [--flag VALUE]"
+   disable-model-invocation: false
+   portability: "universal"
+   allowed-tools: "Read, Glob, Grep"
+   ---
+   ```
+
+2. 选择谁能启动它。`disable-model-invocation: false`（只读和建议性命令的默认值）时，请求与描述匹配时模型可以运行它，因此描述以使用场景开头。当命令会改变工作树之外的状态，或必须由用户决定时机时，设为
+   `true`。
+3. 让 `allowed-tools` 保持只读：遵循它的工具会不经询问就运行这些工具。其他权限用限定范围的规则授予，例如
+   `Bash(git log *)`。模式拒绝 `"*"`，以及不带范围的 `Bash`、`PowerShell`、`Write`、`Edit`、`NotebookEdit` 或 `WebFetch`。
+4. 编写正文：一个 `# /{name} — Title` 标题、角色、一个 `## Workflow`
+   章节、输出格式、`## Recommended Next Step` 和 `## Bindings`。闭合每个代码围栏。新类型的
+   H2 要在 `src/apothem/lib/claude_skill_split.py` 中归类，否则
+   `tests/unit/test_claude_skill_split.py` 会失败。
+5. 把它的行添加到 `src/apothem/commands/README.md` 的章节表和调用表中，该文件还给出完整的拆分规则。
+
+命令的参数是公开契约。删除或重命名参数属于 MAJOR 变更，所有调用方要随之修改。
+
+## 添加子代理
+
+1. 创建文件：
+
+   ```text
+   src/apothem/agents/{name}.md
+   ```
+
+   ```yaml
+   ---
+   name: "my-helper"
+   version: "X.Y.Z"
+   updated: "2026-04-20"
+   description: "What this helper specializes in"
+   tools: "Read, Glob, Grep, Bash"
+   disallowedTools: "Write, Edit"
+   maxTurns: 15
+   portability: "universal"
+   ---
+   ```
+
+2. 省略 `model`、`effort` 和 `permissionMode`，使子代理采用会话的选择。除非需要持久作用域（`user`、`project` 或
+   `local`），否则省略 `memory`。
+3. 工具列表尽量小到任务所允许的程度。带 `Bash` 的子代理仍能改动文件，因此当它本应只读时，正文必须禁止改动。`maxTurns` 超过 10 时，在该文件夹 `README.md` 的 Turn limits 下说明理由，不要写在 frontmatter 中。
+4. 编写正文：操作原则、带编号的工作流、返回约定（大小、结构、必填字段）和
+   `## Bindings`。
+5. 在该文件夹 `README.md` 的 Index 表中添加它的行，然后在真实任务上运行它。
+
+## 添加技能
+
+当某项技术出现过三次或更多次、有某种请求模式能指示它、且步骤可重复时，就写一个技能。
+
+1. 创建文件夹。`examples/` 和 `templates/` 可选；参考文件放在
+   `SKILL.md` 旁边，使它们只在需要时加载。
+
+   ```text
+   src/apothem/skills/{name}/
+     SKILL.md
+     examples/
+     templates/
+   ```
+
+2. 编写 frontmatter。`archetype` 以 `-template` 结尾。`argument-hint`
+   可选。
+
+   ```yaml
+   ---
+   name: "skill-name"
+   version: "X.Y.Z"
+   updated: "2026-04-20"
+   description: "What this skill does, in the words a user would type"
+   archetype: "workflow-template"
+   userInvocable: true
+   disable-model-invocation: false
+   allowed-tools: "Read, Glob, Grep"
+   argument-hint: "[args]"
+   ---
+   ```
+
+3. 编写正文：目的、何时使用、前提条件、步骤、常见错误、示例和
+   `## Bindings`。
+4. 在 `src/apothem/skills/README.md` 中把它的行添加到 Index 表，并为每个文件在 Folder contents 表中添加一行。
+
+## 添加或修改钩子
+
+处理程序是 Python，位于 `src/apothem/hooks/`。钩子要在两个文件中注册：
+
+```text
+src/apothem/harnesses/claude_code/templates/settings.json
+src/apothem/hooks/hooks.json
+```
+
+- 针对 Claude Code 的 `apothem install` 使用第一个。`command` 是 `${PYTHON_BIN}`，`args` 包含 `-E`、`-s`、脚本的绝对路径及其参数。
+- Claude Code 插件使用第二个。每个钩子是一条 shell 命令，运行
+  `hooks/lib/bootstrap.sh`，它找到 Python 并运行 `dispatch.py`。
+
+你添加的任何钩子都保留 `-E -s`：它们把 `PYTHONPATH`、其他 `PYTHON*`
+变量和用户的 site-packages 排除在外。`src/apothem/hooks/` 下只允许的 shell 文件是
+`find-python.{ps1,sh}`、`find-pwsh.{ps1,sh}` 和
+`bootstrap.sh`；出现其他任何文件时 `scripts/dev/validate_hooks.py` 会失败。[钩子开发](/docs/usage/hook-development)列出事件。
+
+当某个钩子开始读取、写入或发送新的内容时，在
+`src/apothem/lib/plugin_tree.py` 的 `_PLUGIN_README` 中说明。组装脚本会把这段文字写入插件的 `README.md`，插件目录会在条目页面上显示它。
+
+## 添加或修改工具适配器
+
+按[编写工具适配器](/docs/examples/authoring-a-harness-adapter)和[适配器运行手册](/docs/runbooks/new-harness-adapter-authoring)操作。只有下列各项一致时改动才算完成：
+
+| 界面 | 包含内容 |
 | --- | --- |
-| 注册表行 | 公开 ID、包键、入口点、作用域、输出格式、目标路径、文档路径、能力文件、标准锁定、夹具测试、package-data 键、模板源以及能力状态。 |
-| 适配器包 | `__init__.py`、`install.py`、`update.py`、`uninstall.py`、`verify.py`；仅当该工具会渲染原生配置文件时才添加 `materializer.py`。 |
-| 传播清单 | 以清单为依据的适配器的模板与集合路径。 |
-| 能力 | `src/apothem/harnesses/<package>/capabilities.yml`，其中列出每项必需能力，并对不支持或待发现的状态说明理由；另外，每个经过转换的命令、委派工作者或规则集合都要有一份 `conversion_losses` 映射（参见[工具注册表](/docs/reference/harness-registry)）。 |
-| 约定锁定 | `STANDARD-CONVENTION-PIN.md`，包含厂商 URL、快照日期、规范文件名/schema、证据引用，以及不支持能力的理由。 |
-| 测试 | 注册表对等性、适配器夹具测试、黄金安装计划行、试运行/不写入行为、幂等性以及 package-data 覆盖。 |
-| 文档 | 工具参考页、对比页、能力/MCP 说明，以及使用虚构占位符的示例。 |
-
-项目作用域的适配器必须设置 `requires_project = True`，在生命周期方法上接受 `project: Path | None`，并在写入之前拒绝缺失或不安全的项目根目录。用户作用域的适配器必须将路径保持在该工具文档所述的用户配置根目录之下。
-
-## 黄金夹具策略
-
-`tests/fixtures/harness-golden-plans.json` 记录注册表中全部十七个工具的公开安装计划形态：公开 ID、物化模式、源集合/模板路径，以及 `<ROOT>` 下规范化后的目标路径。当注册表、清单或模板的目标行为被有意更改时，请在与源变更相同的提交中更新黄金夹具，使差异能显示出行为的变化量。
-
-## 写入前验证
-
-共享安装驱动在第一次写入之前验证每个源与目标。它会拒绝缺失的清单源、目标路径遍历、位于所选根目录之外的目标路径，以及符号链接穿越；Windows 联接点按符号链接检查。例外是点文件管理器在 `~/.config`、或在共享技能、规则或模板文件夹处及其上方创建的链接，只要它们仍位于主目录之内，就会被跟随。试运行执行相同的验证，并在不创建文件的情况下返回结构化的 `skipped` 或 `unchanged` 结果。
-
-## 脱敏与示例数据
-
-配置档案诊断会对 token、secret、password、credential、API key、private key、authorization、auth 以及形似 header 的字段进行脱敏。文档、夹具、示例和 JSON 片段使用 `example.invalid`、`Example User`、`example-user` 以及显而易见的占位符，而不是看起来像真实机密或个人账户的内容。
-
-## 动笔之前：规范 schema
-
-**机器可读、由闸门强制执行的契约，是 `src/apothem/schemas/*.schema.json` 下按类别划分的 JSON Schema——`additionalProperties` 会拒绝未知键，因此合规闸门拥有最终决定权。** 有两份供人阅读的投影跟随这些 schema：`site/content/docs/reference/frontmatter-schema.mdx`（必填键索引）和 `site/content/docs/reference/artifact-schema.mdx`（按类别的模板与完整示例）。当某个页面与 JSON Schema 不一致时，以 schema 为准。
-
-- 阅读 `src/apothem/schemas/` 下对应你的制品类型的 JSON Schema
-- 阅读 `site/content/docs/reference/artifact-schema.mdx` §“Schema”，获取模板和一个完整示例
-- 复制必填字段，填入必需的值，并按需添加可选字段
-
-## frontmatter 快速检查
-
-每个制品的 frontmatter 都必须通过以下检查。`version`、`updated` 和 `portability` 这三项检查只适用于带有对应键的类别：规则一个都不带，技能不带 `portability`。
-
-```yaml
-✓ Valid YAML syntax (use tools: `yamllint` or PowerShell `ConvertFrom-Yaml` where available)
-✓ All mandatory fields present (per schema for artifact type)
-✓ name: uses kebab-case
-✓ version: semantic MAJOR.MINOR.PATCH
-✓ updated: ISO 8601 date (YYYY-MM-DD)
-✓ description: single-line, non-empty
-✓ scope fields valid per artifact type (rules: pathFilter + alwaysApply; CLAUDE.md root: scope)
-✓ portability: string, for example `universal` (the schemas do not enumerate its values)
-✓ No typos in field names — must match canonical schema exactly
-✓ Optional fields use correct enum values
-```
-
-## 命名约定
-
-### 制品名称（kebab-case）
-
-- **规则：** `operational-mandates`、`clean-room-generation`、`context-management`
-- **命令：** `plan-execute`、`plan-spec`、`plan-generate`
-- **辅助器：** `codebase-explorer`、`convention-auditor`、`quality-gate`
-- **技能：** `plan-suite`、`ecosystem-audit`
-
-模式：小写，单词之间用连字符，不含空格或下划线。
-
-### 文件命名
-
-- **规则：** `{name}.md`
-- **命令：** `{name}.md`
-- **辅助器：** `{name}.md`
-- **技能：** 位于文件夹 `src/apothem/skills/{name}/SKILL.md` 中（大小写须精确：`SKILL.md`）
-- **钩子：** 位于文件夹 `src/apothem/hooks/` 中。所有事件处理器都用 Python 编写。Claude Code `settings.json` 模板中的每条钩子命令都使用 exec 形式：`command` 是在安装时解析的解释器占位符 `${PYTHON_BIN}`，`args` 则保存 `-E`、`-s`、脚本路径及其参数。这两个标志使 `PYTHONPATH`、其他 `PYTHON*` 变量以及用户的 site-packages 不进入任何钩子；你添加的任何钩子都要保留它们。该模板通过绝对路径运行 `${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py <event> [<message-name>]` 和 `${HARNESS_ROOT}/.apothem/support/conformity/gate.py --hook`，因此已安装的副本无需可导入的 `apothem` 包。Claude Code 插件则改为在 `src/apothem/hooks/hooks.json` 中注册钩子，这些钩子是通过 `bash` 运行 `hooks/lib/bootstrap.sh` 的 shell 命令；该存根会定位 Python 并运行 `dispatch.py`，因此处理器仍然是 Python。在 `hooks.json` 和 Claude Code `settings.json` 模板中注册新钩子。`dispatch.py` 将 `SessionStart` 路由到 `session_start_bootstrap.main()`，将 AskUserQuestion、上下文压缩和会话结束消息路由到各自的守卫，并将其他每条消息路由到 `emit_hook_context.run_hook_entry()`。`src/apothem/hooks/` 下唯一允许的 shell 存根是五个定位器与引导文件（`find-python.{ps1,sh}`、`find-pwsh.{ps1,sh}`、`bootstrap.sh`）；该目录下任何其他 `.ps1` 或 `.sh` 文件都无法通过 `scripts/dev/validate_hooks.py` 的卫生检查。
-
-### 交叉引用
-
-引用其他制品时，使用精确名称：
-
-- 规则：`"operational-mandates"`（name 字段值）
-- 命令：`/plan-execute`（面向人类的文档中带斜杠；代码中不带）
-- 辅助器：`codebase-explorer`（name 字段值）
-- 技能：`plan-suite`（name 字段值）
-
-在正文叙述中绝不要使用文件路径或截断的名称。
-
-## 可移植性：Windows 与 Unix
-
-每个命令都必须在 `portability` 字段中显式声明其可移植性状态。辅助器可以声明。技能、规则和输出样式不带 `portability` 字段。
-
-### 通用
-
-- 在 Windows、macOS 和 Linux 上的行为完全相同
-- 不对 shell 作任何假设
-- 路径使用正斜杠（`/`）
-- 没有硬编码的绝对路径
-- 没有 Windows 特有的 PowerShell 语法
-
-```yaml
-portability: "universal"
-```
-
-### 通用但带 Windows 注意事项
-
-- 在各 POSIX 主机上通用；所指明的注意事项适用于内容中声明的 Windows 平台变体
-- 在内容中显式记录该注意事项
-- 示例：“Win 10 之前的 Windows 不支持符号链接”
-
-```yaml
-portability: "universal-with-windows-caveats"
-```
-
-在标题之后紧接着用一条说明记录该注意事项。
-
-### 仅 Unix / 仅 Windows
-
-- 明确限定于单一平台
-- 在 Apothem 中很少见——大多数应当是通用的
-- 仅当平台特有的功能不可或缺时才使用
-
-```yaml
-portability: "unix-only"
-```
-
-在制品的第一节中记录原因。
-
-## 作用域：始终生效与路径过滤
-
-### 始终生效
-
-规则在所有位置都适用。有五条规则始终生效：`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`，以及规则索引（`apothem-rule-index`）。这一集合之所以很小，是因为每条始终生效规则在每个会话中都会占用上下文。
-
-```yaml
-pathFilter: ""
-alwaysApply: true
-```
-
-### 路径过滤
-
-规则根据文件路径有条件地适用。
-
-```yaml
-pathFilter: "**/*.py, **/*.toml"
-alwaysApply: false
-```
-
-`pathFilter` 使用 glob 模式（与 `.gitignore` 格式相同）。当某个文件匹配该过滤器时，规则即被激活。
-
-## 版本语义
-
-每个带版本的制品都带有其自身的语义化版本（`MAJOR.MINOR.PATCH`）。命令和技能要求带有它，辅助器和输出样式可以带有它，规则则不带：
-
-- **PATCH**——行为层面的变更，在不破坏契约的前提下修正现有指令。
-- **MINOR**——增量式的非破坏性变更：新的可选章节、新的可选 frontmatter 字段、新的示例。现有使用方无需任何改动即可继续工作。
-- **MAJOR**——破坏性的 schema 或契约变更：移除章节、重命名字段、改变现有指令的行为，以及要求下游制品作出适配的变更。
-
-拼写修正、链接修正、格式调整，以及仅限注释或仅限文档的编辑，都不改变版本号。只有行为变更才会递增版本号。此类编辑仍需更新制品的 `updated` 日期。
-
-示例：
-
-- `vX.Y.Z` → `vX.Y.(Z+1)`（PATCH：修正了一条会改变行为的指令）
-- `vX.Y.Z` → `vX.Y.Z`（不递增：拼写或链接修正；`updated` 随之变更）
-- `vX.Y.Z` → `vX.(Y+1).0`（MINOR：新增一个可选章节）
-- `v0.Y.Z` → `v(0+1).0.0`（MAJOR：宣布契约稳定；新制品以 `v0.Y.Z` 起始）
-- `vX.Y.Z` → `v(X+1).0.0`（MAJOR：移除必填 frontmatter 字段）
-
-对于带有 `version` 和 `updated` 的制品，在每次改变行为的编辑中，一并提升这两个字段。对于捆绑了制品变更的发布，在生态级的 `CHANGELOG.md` 中追加一条相应的行。
-
-### 计划套件修订
-
-上文的工件规则不适用于计划套件。计划套件的版本是其 `MASTER-PLAN.md` 页首与修订历史表中记录的 `vX.Y.Z` 值。计划套件的错字修正属于一次修订，应递增 PATCH 号。`/plan-review` 的第 10.2 步负责确定分类，并追加修订历史行。
-
-- `vX.Y.Z` → `vX.Y.(Z+1)`（计划套件，错字修正：PATCH）
-- `vX.Y.Z` → `vX.Y.Z`（工件，错字修正：不递增；适用上文的工件规则）
-
-## 何时编辑制品
-
-### 规则
-
-- 将必需/可选结构视为承重结构——重构它会波及每个依赖它的制品。
-- 随着理解加深，精炼反模式、严肃度分级示例和引用。
-- 在相关的记忆主题文件中记录任何结构性变更的理由。
-
-### 命令
-
-- 参数形态是公开契约的一部分——只有在有明确意图时才打破它，并将该变更传播到每个调用方（MAJOR 递增）。
-- 保持工作流步骤和返回契约精简且最新。
-- 以内联方式记录不明显的步骤顺序。
-
-### 辅助器
-
-- 让 `disallowedTools` 保持最小但足够；在它变更时记录理由。
-- 随着辅助器角色的成熟，精炼操作原则和返回契约（MINOR 递增）。
-- 以内联方式追踪能力变化，以便调用方重新校准预期。
-
-### 技能
-
-- 保持流程步骤和示例与实际情况同步。
-- 检测信号必须反映当前使用中用户的实际措辞。
-- 技能一旦超过约 150 行就将其拆分（参见 `auto-memory-topic-files.md` § Topic File Management）。
-
-## 分步指南：添加新规则
-
-### 1. 评估正交性
-
-这条规则是否与现有规则重叠？在 `src/apothem/rules/` 中搜索相关内容。
-
-如果重叠超过 50%，请考虑改为扩展一条现有规则。参见 `persistent-conventions-vigilance.md` § Proactive Evolution。
-
-### 2. 撰写内容
-
-遵循以下结构：
-
-- 标题：`# Rule: {Title}`
-- 用途章节
-- 义务 / 核心指令（编号、带链接）
-- 严肃度分级表（始终必需）
-- 反模式章节
-- 强制执行章节
-
-### 3. 创建 frontmatter
-
-使用 `site/content/docs/reference/artifact-schema.mdx` § Schema: Rules 中的 schema。设置：
-
-- `name:` kebab-case 标识符
-- `description:` 用于注册表的单行摘要
-- `pathFilter:` 路径过滤规则使用 glob 列表；始终生效规则使用空字符串（`""`）
-- `alwaysApply:` 始终生效规则为 `true`，路径过滤规则为 `false`
-
-规则只携带这四个字段——没有 `version` / `updated` / `scope` / `portability` / `implements`。
-
-新规则默认是路径过滤规则。新增一条始终生效规则时，需要在同一变更中扩充核心列表并提高字节上限：列表位于 `tests/unit/test_always_on_core.py`，上限位于 `conformity/always_on_budget_grep.py`。配套规则（`<parent>-<aspect>`）沿用其父规则的 `pathFilter`，或使用更窄的过滤器。
-
-示例：
-
-```yaml
----
-name: "my-new-rule"
-description: "Brief one-liner"
-pathFilter: "**/*.py"
-alwaysApply: false
----
-```
-
-### 4. 更新规则 README
-
-在 `src/apothem/rules/README.md` 的“Rule families”一节中，向该规则所属系列的表格添加一行：
-
-```markdown
-| `my-new-rule.md` | One-line concern of the new rule. |
-```
-
-选择其关注点与该规则相符的那张系列表格。同时，在 `src/apothem/rules/apothem-rule-index.md` 中对应需要该规则的情形的那一行里写上这条规则的名称；规则缺失于索引时，`tests/unit/test_always_on_core.py` 会失败。
-
-### 5. 追加到 CHANGELOG.md
-
-在下一个发布的 `### Added` 部分下添加一行，描述这条新规则。
-
-### 6. 运行验证
-
-调用 `ecosystem-audit` 技能来验证新规则，并聚焦于规则区域：
-
-```text
-Invoke the ecosystem-audit skill with --focus rules --fix
-```
-
-确认没有针对你的新规则报告任何错误。
-
-## 分步指南：添加新命令
-
-命令是诸如 `/plan-spec`、`/plan-execute`、`/security-audit` 等斜杠命令。
-
-### 1. 确定角色
-
-命令是由用户触发的工作流。只有当命令的 `disable-model-invocation` 设置为 `false` 时（步骤 2），模型才会自行运行它。请自问：
-
-- 这是一个用户键入 `/command-name` 的工作流吗？
-- 它是否编排多个步骤？
-- 它是否可能超时，或在执行中途需要用户输入？
-
-如果其中任何一项的回答为“否”，那么它很可能是一个技能，而不是命令。
-
-### 2. 创建文件
-
-路径：`src/apothem/commands/{name}.md`
-
-frontmatter（来自 `site/content/docs/reference/artifact-schema.mdx` § Schema: Commands）：
-
-```yaml
----
-name: "my-command"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "What this command does"
-argument-hint: "[path/to/input] [--flag VALUE]"
-disable-model-invocation: false
-portability: "universal"
-allowed-tools: "Read, Glob, Grep"
----
-```
-
-`disable-model-invocation: true` 使命令只能由操作者调用；设为 `false` 时，当某个请求与其描述相匹配，模型可以运行它。只读命令和咨询类命令默认使用 `false`，其描述以使用场景开头；45 个命令中有 35 个采用该设置。若命令会改变工作树之外的状态，或依赖操作者选择执行时机，则保持 `true`（10 个命令）。`src/apothem/commands/README.md` 中的调用表列出了每个命令的设置；新增命令时要为其添加一行。让 `allowed-tools` 保持只读：遵循该字段的工具会直接运行其中所列的工具，而不先询问。有副作用的工具只能以限定作用域的规则形式授予，例如 `Bash(git log *)`；schema 会拒绝 `"*"`，也会拒绝任何一个未带作用域限定而写出的 `Bash`、`PowerShell`、`Write`、`Edit`、`NotebookEdit` 或 `WebFetch`。
-
-### 3. 撰写内容
-
-结构：
-
-- 标题：`# /{name} — Human-Readable Title`
-- 角色章节（由谁执行）
-- 高层级指令
-- 带步骤的工作流章节
-- 返回契约 / 输出格式
-
-某个工具的技能产出会按 H2 章节把每个命令拆分为一个精简的 `SKILL.md` 和若干 `references/` 文件。为命令只设一个 `## Workflow` 章节，闭合每个代码围栏，并在 `src/apothem/lib/claude_skill_split.py` 中为任何新的 H2 种类进行分类；遇到未分类的种类时，`tests/unit/test_claude_skill_split.py` 会失败。相关规则见 `src/apothem/commands/README.md` 中的 Skill-emission split contract（技能产出拆分契约）。
-
-### 4. 更新 README 与 CHANGELOG.md
-
-除了步骤 2 中的调用表那一行之外，还要向 `src/apothem/commands/README.md` 中该命令所在章节对应的表格添加一行；在下一个发布的 `### Added` 部分下添加 CHANGELOG 行。
-
-### 5. 验证
-
-调用 `ecosystem-audit` 技能，聚焦于命令：
-
-```text
-Invoke the ecosystem-audit skill with --focus commands --fix
-```
-
-## 分步指南：添加新辅助器
-
-辅助器是用于并行工作的持久化委派工作者定义。
-
-### 1. 识别模式
-
-这个辅助器是否符合下面列出的某种团队模式？
-
-- 研究团队：只读，收集信息
-- 审计团队：验证，一致性检查
-- 实现团队：并行代码变更
-- 质量团队：代码检查、测试、类型检查、安全
-- 文档团队：文档更新
-- 其他：专项任务
-
-### 2. 创建文件
-
-路径：
-
-```text
-src/apothem/agents/{name}.md
-```
-
-frontmatter：
-
-```yaml
----
-name: "my-helper"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "What this helper specializes in"
-tools: "Read, Glob, Grep, Bash"
-disallowedTools: "Write, Edit"
-maxTurns: 15
-portability: "universal"
----
-```
-
-省略 `model`、`effort` 和 `permissionMode`，使辅助器继承会话的选择（与宿主无关的姿态）；并且除非辅助器需要持久记忆作用域（`user`、`project` 或 `local`），否则省略 `memory`。
-
-### 3. 撰写内容
-
-章节：
-
-- 操作原则（只读、基于证据、二元裁决、穷尽）
-- 工作流（编号步骤）
-- 返回契约（最大 token 数、结构、必填字段）
-
-### 4. 更新 README 与 CHANGELOG.md
-
-向 `src/apothem/agents/README.md` 中的 Index 表添加一行；在下一个发布的 `### Added` 部分下添加 CHANGELOG 行。
-
-### 5. 测试
-
-在真实场景中部署该辅助器，并验证它按文档所述工作。
-
-## 分步指南：添加新技能
-
-技能是可复用、可检测的技法。
-
-### 1. 识别可复用性
-
-在编写技能之前：
-
-- 你是否已经见过这个问题/技法 3 次或更多？
-- 它是否可被检测？（是否有某种用户请求模式能标示它？）
-- 你能否以可复现的方式将它编码下来？
-
-如果三项的回答都为“是”，就编写一个技能。
-
-### 2. 创建结构
-
-```mermaid
-%%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-04-27 %%
-%% provenance: site/content/docs/reference/artifact-schema.mdx (skill artifact schema) %%
-%% cross-reference: src/apothem/skills/plan-suite/SKILL.md (canonical example) %%
-flowchart TD
-    accTitle: New skill directory structure
-    accDescr: Top-down flowchart of the directory structure for a new skill under src/apothem/skills: a {skill-name} folder holding the required SKILL.md plus optional examples and templates subfolders.
-    SKILLS["src/apothem/skills/"]
-    SKILLS --> NAME["{skill-name}/"]
-    NAME --> SKILLMD["SKILL.md<br/>(main definition · required)"]
-    NAME --> EX["examples/<br/>(optional · example workflows)"]
-    NAME --> TPL["templates/<br/>(optional · reusable templates)"]
-```
-
-### 3. 编写 SKILL.md
-
-frontmatter：
-
-```yaml
----
-name: "skill-name"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "What this skill teaches"
-archetype: "workflow-template"
-userInvocable: true | false
-disable-model-invocation: true | false
-allowed-tools: "Read, Glob, Grep"
-argument-hint: "[args]"               # optional; if userInvocable
----
-```
-
-内容结构：
-
-- 用途
-- 何时使用此技能
-- 前置条件
-- 分步流程
-- 常见错误
-- 示例
-
-### 4. 更新 README 与 CHANGELOG.md
-
-向 `src/apothem/skills/README.md` 中的 Index 表添加一行，并向 Folder contents 表为该技能的每个文件各添加一行；在下一个发布的 `### Added` 部分下添加 CHANGELOG 行。
-
-### 5. 验证
-
-调用 `ecosystem-audit` 技能，聚焦于技能：
-
-```text
-Invoke the ecosystem-audit skill with --focus skills --fix
-```
-
-## 提交前验证清单
-
-- [ ] frontmatter 通过 YAML 语法检查
-- [ ] schema 要求的所有必填字段均已齐备
-- [ ] `name` 字段使用 kebab-case
-- [ ] `version`（仅限带版本的类别；规则不带）为语义化版本（`MAJOR.MINOR.PATCH`），并且在行为变更时已递增
-- [ ] 对于你改动过的任何带有该字段的制品，`updated` 与今天的日期一致
-- [ ] `portability` 字段已设置且有效（命令必填，辅助器可选）
-- [ ] CHANGELOG.md 在下一个发布的部分下、以合适的类别记录了该变更
-- [ ] 没有计划内部引用（符合 CM-7）
-- [ ] 交叉引用与其他制品保持一致
-- [ ] 新制品已登记在其文件夹的 README 索引中
-- [ ] 制品已经过测试（如适用）
-- [ ] `ecosystem-audit` 技能运行无错误
-- [ ] 内容遵循结构约定（标题格式、章节等）
-
-## 引用其他制品
-
-使用以下确切约定：
-
-### 引用规则
-
-```markdown
-See `src/apothem/rules/operational-mandates.md` or shorthand: the Operational Mandates rule.
-In prose: ... per CM-1–10 (Operational Mandates rule) ...
-```
-
-### 引用命令
-
-```markdown
-See `/plan-execute` command. Or: Run `/plan-execute`.
-In prose: The `/plan-execute` command handles phase execution.
-```
-
-### 引用辅助器
-
-```markdown
-Deploy the `codebase-explorer` delegated worker.
-In prose: The codebase-explorer worker finds patterns.
-```
-
-### 引用技能
-
-```markdown
-Use the `plan-suite` skill.
-In prose: The plan-suite skill provides the Master Plan Suite template.
-```
-
-### 引用 CLAUDE.md 章节
-
-```markdown
-See CLAUDE.md § Harness Adapter Pattern.
-Or: § Plans Discipline.
-```
-
-## 代码检查与格式
-
-所有制品都使用：
-
-- **Markdown：** GFM（GitHub Flavored Markdown）
-- **YAML：** 符合 YAML 1.2
-- **行尾：** LF（Unix 风格）
-- **编码：** UTF-8
-- **行宽：** 内容在 100 个字符处软换行（不使用硬换行）
-
-对 Python 文件使用 `Ruff` 格式化器 / 代码检查器。对 Markdown，使用 `prettier` 或同等工具。
-
-## 测试与度量
-
-### 运行测试套件
+| `src/apothem/lib/harness_registry_data.py` | 注册表行和 `SUPPORTED_HARNESS_COUNT` |
+| `pyproject.toml` | `apothem.harnesses` 入口点和适配器的 package-data 行 |
+| `src/apothem/schemas/profile.schema.json` | `harnessId` 枚举中的 ID |
+| `src/apothem/lib/harness-presence.yaml` | `install` 如何找到该工具：先找其命令，再找其配置文件夹 |
+| `src/apothem/lib/propagation-manifest.yaml` | 复制或转换什么，以及到哪里 |
+| `src/apothem/harnesses/<package>/` | `__init__.py`、`install.py`、`update.py`、`uninstall.py` 和 `verify.py`；只有适配器渲染配置文件时才有 `materializer.py` |
+| 该文件夹中的 `capabilities.yml` | 每项能力，每个不支持或待定能力的原因，以及每个转换后的命令、子代理或规则集合的 `conversion_losses`（[工具注册表](/docs/reference/harness-registry)） |
+| 该文件夹中的 `STANDARD-CONVENTION-PIN.md` | 厂商 URL、快照日期、文件名或模式、证据，以及不支持能力的原因 |
+| 测试 | 注册表一致性、适配器的 fixture 测试、它的基准安装计划、试运行、重复安装和包数据 |
+| 文档 | 工具页面、对比页面，以及能力和 MCP 说明 |
+
+- 项目级适配器设置 `requires_project = True`，在生命周期方法上接收
+  `project: Path | None`，并在写入前拒绝缺失或不安全的项目文件夹。用户级适配器只在工具文档记载的用户文件夹之内操作。
+- 共享安装驱动在首次写入前检查每个源和目标。它拒绝缺失的源、所选根目录之外的目标，以及路径上的符号链接或
+  Windows 联接点。它只跟随 dotfile 管理器创建的链接，即位于 `~/.config`，或位于某个共享技能、规则或模板文件夹处或其上层的链接，且仅限主目录之内。试运行做同样的检查，不创建任何内容。
+- `tests/fixtures/harness-golden-plans.json` 为每个工具记录每个安装步骤的模式、源和相对
+  `<ROOT>` 的目标。当你有意修改其中一项时，运行 `python scripts/dev/regen-golden-plans.py` 并把该文件一并提交。
+- 配置档案诊断会对名称含 `token`、`secret`、`password`、`credential`、`api_key`、`private_key`、`auth` 或 `header` 的任何字段做脱敏。
+
+## 检查你的工作
+
+每次提交前运行：
 
 ```bash
-python -m pytest                      # unit, integration, property, conformity, scripts
-python -m pytest tests/property       # Hypothesis properties (profile loader, frontmatter, merge)
-python -m pytest tests/fuzz           # replay each fuzz target's seed inputs (no Atheris needed)
+python scripts/dev/validate_hooks.py        # hook structure, Python-only handlers
+python scripts/dev/validate_ecosystem.py    # tree, frontmatter and hook checks
+python scripts/dev/chaos_pass.py            # every hook, with bad input
+python -m apothem.conformity.gate --all --strict .
+python -m pytest
 ```
 
-`tests/fuzz/` 中的模糊测试目标在 CI 中通过 Atheris 运行。要在你自己的机器上（Linux 或 macOS，Python 3.11 或更高版本）对其中一个进行模糊测试，请安装 Atheris，把检出放到路径上，并让目标指向其种子的一份副本：
-
-```bash
-python -m pip install atheris
-export PYTHONPATH="$PWD/src:$PWD/src/apothem/_vendor"
-mkdir -p /tmp/corpus && cp tests/fuzz/seeds/lenient-json/*.txt /tmp/corpus/
-python tests/fuzz/fuzz_lenient_json.py -max_total_time=60 /tmp/corpus
-```
-
-`tests/fuzz/README.md` 列出了这些目标，以及当某个目标发现崩溃时该怎么做。
-
-该套件是封闭的：即使检出位于 `$TMPDIR` 之下，并且 `PATH` 上的 `python` 缺少 CLI 的前置依赖，它也能通过，因为集成测试运行的是正在运行 pytest 的那个解释器，并按最长优先的顺序对嵌套的临时路径和源路径进行标记化。
-
-### 测试绝不写入你的真实主目录
-
-探测脚本或自动化助手绝不能针对你的真实主目录运行 Apothem 的安装器或适配器。请在 `tests/` 下的测试中运行相关行为，那里的 `tests/conftest.py` 会把主目录、安装台账和备份根目录指向临时文件夹。
-
-Apothem 在 pytest 运行期间也会自行拒绝这些写入，因此一个被复制到 `tests/` 之外、在没有 `tests/conftest.py` 的情况下运行的测试文件，无法通过 Apothem 触及真实主目录。当 `PYTEST_CURRENT_TEST` 已设置且不为空（一个测试），或 `PYTEST_VERSION` 保存着正在运行的 pytest 的版本（整个会话，包括收集和会话钩子）时，对该账户的 `~/.apothem`、`~/.config/apothem`、工具注册表在主目录中指定的工具文件夹（`~/.claude`、`~/.qwen`、`~/.config/opencode` 等），或传播清单所更改的、位于这些文件夹之外的文件（较早版本写入的 `~/.antigravity/profile.yaml`）进行的写入、删除、复制、重命名或锁文件操作，都会在任何内容发生改变之前停止，并给出类似这样的错误：
+对于交叉引用、过时声明和约定，在你的工具中运行审计技能。`--fix` 只应用程序能检查的修复。`--focus` 接受
+`instructions`、`rules`、`skills`、`commands`、`agents`、`hooks`、`tools` 或
+`memory`：
 
 ```text
-RealHomeWriteError: Apothem refused to create the lock file
-C:\Users\you\.apothem\state\codex\<id>.install.lock: it is inside or holds
-C:\Users\you\.apothem, a protected path in this account's real home, while a
-pytest test is running (PYTEST_CURRENT_TEST is set:
-test_probe.py::test_install (call)). Nothing in C:\Users\you\.apothem was
-changed. ...
+/ecosystem-audit --mode apothem --focus rules --fix
 ```
 
-其他任何值的 `PYTEST_VERSION`（例如 shell 或 CI 作业导出的 `8.2` 这样的固定版本）都不算数，空的 `PYTEST_CURRENT_TEST` 也不算。在任何测试之外，错误会以 `PYTEST_VERSION holds
-the version of the pytest imported in this process, <version>, outside any
-test` 代替测试名；它不会声称有 pytest 会话正在运行，因为一个进程可以导入 pytest 而不运行会话。由 shell 或 CI 作业以已安装 pytest 的确切版本导出的 `PYTEST_VERSION` 同样算数，在 pytest 之外也是如此；在尚未导入 pytest 的进程中，错误此时会说 `PYTEST_VERSION holds the installed pytest's
-version, <version>, though no pytest runs in this process`。
+## 运行测试
 
-项目根目录就是账户主目录本身的项目作用域安装、更新、卸载或回滚，会以同样的方式在写入任何内容之前被拒绝：否则其项目文件会直接落入主目录。位于主目录之内的项目文件夹仍然允许。直接位于主目录中的数据主目录同样会被拒绝，无论配置档案给它起什么名字（带有自己 `directory_name` 的 `workspace.scope: user-home`），在其被创建之前以及其存储被移除之前都是如此。一个作为链接（在 Windows 上为联接点）指向直接位于主目录中的文件夹的数据主目录，会以同样的方式被拒绝；一个直接或经由链接链通向主目录本身、其存储会直接落入主目录的数据主目录也是如此。
+```bash
+python -m pytest                      # everything, in parallel
+python -m pytest tests/property       # Hypothesis properties
+python -m pytest tests/fuzz           # each fuzz target's saved inputs
+```
 
-受保护文件夹的以下写法都算数：指向它的链接或联接点，以及在测试期间被换成链接的文件夹。在 Windows 上，大小写、短（8.3）名称、`\\?\`、`\\.\` 和 `\??\` 前缀、诸如 `\\localhost\C$` 或 `\\--1.ipv6-literal.net\C$` 的回环管理共享、通过本机自身某个地址或通过映射驱动器访问的共享，以及备用数据流（`.apothem:name`）也都算数，位于这些前缀之一后面的设备路径（`GLOBALROOT\Device\HarddiskVolume2` 或 `Volume{GUID}`）同样如此。在 macOS 上，大小写和 Unicode 规范化同样被忽略，且 `/System/Volumes/Data/<path>` 被视为 `/<path>`。只有这些字符串规则不进行网络连接：共享路径或映射驱动器上的路径会通过询问共享所在的主机来检查。`tests/README.md` 列出了该检查看不到的写法，例如指向受保护文件夹中某个文件的硬链接、主目录的绑定挂载，以及不区分大小写的 Linux 挂载。
+集成测试使用运行 pytest 的解释器，因此你 `PATH` 上的 `python`
+是哪个并不重要。要自己对某个目标做模糊测试，需要 Linux 或 macOS 以及 Python 3.11 或更高版本；[`tests/fuzz/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/tests/fuzz/README.md)
+给出命令以及遇到崩溃时怎么办。
 
-CLI 会原样抛出该错误，卸载也是如此。有些步骤会在第一次更改之前检查其路径，因此在那里被拒绝时一切都保持原样。过时清扫会检查每个过时路径。回滚会检查其安装记录指出的每个路径（即使是它会原样保留的路径）、它会移除的数据存储，以及它最后会整理的主目录中的用户级文件夹。回滚和卸载会检查备份根目录和台账，OpenClaw 卸载还会检查 `openclaw.json` 和每个工作区规则文件。被拒绝的卸载只有在它已经更改了受保护文件夹之外的文件时（包括在共享移除之前的某个步骤中，例如原生配置卸载的第一步），才会在台账中记录一次未完成的卸载，从而让这些文件的备份仍被引用。少数内部调用方会有意吸收该错误（例如尽力而为的台账行），因此每次拒绝也都会被记录到日志，并且 `tests/conftest.py` 会让记录了拒绝之后的那个测试失败，即使该测试被标记为 `xfail`。在 pytest 收集某个节点时、于任何测试之外记录的拒绝，会使该节点的收集失败。在任何测试之外记录的其他拒绝——在会话开始时、两次收集报告之间、收集之后、两个测试之间、最后一个测试之后、摘要中或 `pytest_unconfigure` 中——会在会话结束时被报告，并以其发生位置命名，并使本次运行失败；即使某个钩子随后以 `pytest.exit(returncode=0)` 或 `sys.exit(0)`（或者在任何系统上，以一个 POSIX 系统会截断为 0 或 5 的代码，例如 256）结束运行，即使另一个钩子已经以 `sys.exit` 或异常结束了会话收尾，以及即使是并行工作进程（`-n`）记录了它（无论是在它把拒绝交给主进程之前还是之后），都是如此。工作进程一旦持有某次拒绝，就会立即把它写入主进程读取的文件，因此它在崩溃之前、在交接之前被停止之前、或在会话收尾钩子将它停在那里之前所持有的拒绝，仍会使本次运行失败。有三种情况仍只显示在 `stderr` 上，并保持退出码不变：一是在 pytest 于防护之后注册的 `tryfirst` `pytest_unconfigure` 包装器的 `yield` 之后记录的拒绝；二是在以 `config.add_cleanup` 注册的清理中记录的拒绝（以上两种，除非随后有一个通过的 `sys.exit` 结束了运行，或者有一个在它之前结束了会话收尾）；三是工作进程记录了、却既没有交出也没有写入该文件的拒绝，原因是工作进程先结束或被停止了（例如某个会话收尾钩子记录了它，随后使工作进程崩溃），或者该文件无法创建或写入（当工作进程对它的最后一次写入中途失败时，已写入文件的部分会保留，主进程会据此使运行失败，就像那次写入让文件为空时一样，除非写在交接旁边的副本已经让它为空、并且主进程采用了工作进程的输出）。在最后这种情况下，输出只包含工作进程交出的拒绝：它在交接之后发现的、其写入使文件再次为空的拒绝，只显示在工作进程的 `stderr` 上，而如果工作进程在那次写入期间崩溃，则不会显示在任何地方；运行仍会因它交出的拒绝而失败。在运行结束时，主进程会通知每个工作进程退出；5 秒后仍在运行 Python 代码的工作进程会被中断（在 Windows 上，阻塞在 sleep 或其他调用中的不会），10 秒后仍在运行的任何工作进程都会被停止。对于在主进程中经由 `os._exit`（在钩子、清理或 `atexit` 处理程序中）、经由 pytest 在防护之后注册的 `tryfirst` `pytest_cmdline_main` 包装器、或经由在任何会话运行之前就返回的 `pytest_cmdline_main` 钩子结束的运行，防护无法更改其退出码；使用 `os._exit` 时，防护的终端报告也可能丢失，并且在第一种和最后一种情况下，防护尚未报告的拒绝只会显示为其 `stderr` 行。日志按进程保存：被某个 Apothem 子进程吸收的拒绝只会显示为子进程 `stderr` 上的一行，测试不会因此失败。
+### 绝不写入你的真实主目录
 
-主目录是操作系统为该账户记录的主目录，而不是 `HOME` 或 `USERPROFILE`。读取、试运行和预览仍然有效；唯一一项会在台账中记录已完成卸载的状态检查属于写入，因此会被静默拒绝并报告。必须有意运行真实安装的测试，会在子进程的环境中不带 `PYTEST_CURRENT_TEST` 和 `PYTEST_VERSION` 的情况下启动 Apothem。
+不要从探查脚本中对你的真实主目录运行 Apothem 的安装脚本或适配器。把检查写成
+`tests/` 下的测试，`tests/conftest.py` 会在其中把主目录、安装台账和备份文件夹移到临时文件夹。
 
-该拒绝不涵盖被 `CODEX_HOME`、`CLAUDE_CONFIG_DIR` 或 `XDG_CONFIG_HOME` 从其默认名称移走的文件夹（无论在主目录之外还是之内；`XDG_CONFIG_HOME=~/xdg` 会把 OpenCode 的文件夹放在 `~/xdg/opencode`）、钩子状态文件夹，也不涵盖非 Python 程序，例如 shell 安装器。该检查在写入之前按路径进行，因此在两者之间被换成链接的文件夹不会被发现。当系统没有该账户主目录的记录时（例如没有 `passwd` 条目的容器用户），账户主目录根本不受保护。位于受保护文件夹之内的检出（例如在 `~/.claude` 之下）在测试期间其 Apothem 写入会被拒绝。该拒绝在 pytest 之外不起作用，也就是当环境中既没有不为空的 `PYTEST_CURRENT_TEST`，`PYTEST_VERSION` 中也没有已安装 pytest 的版本时，这正是上述规则仍然适用的原因。`tests/README.md` 列出了每个缺口。
+pytest 运行期间，Apothem 还拒绝改动自己的文件夹，以及操作系统为该账户记录的用户主目录中的工具文件夹，无论
+`HOME` 是什么值。写入会在任何改动发生前停止，抛出 `RealHomeWriteError`，运行失败。读取和试运行仍然有效。以下情况不在拒绝范围内：
 
-### 按包统计的覆盖率
+- pytest 之外运行的任何东西；
+- 非 Python 程序，例如 shell 安装脚本；
+- 由 `CODEX_HOME`、`CLAUDE_CONFIG_DIR`、`HERMES_HOME`、`LOCALAPPDATA` 或 `XDG_CONFIG_HOME` 移走的文件夹；
+- 没有记录主目录的账户，例如某些容器用户。
 
-CI 度量三个包，并让每个包遵守各自的下限。它们之中没有任何一个被并入另一个。
+位于受保护文件夹（例如 `~/.claude`）内的 Apothem 检出目录，在测试期间的写入会被拒绝。必须执行真实安装的测试，在启动
+Apothem 时环境中不带 `PYTEST_CURRENT_TEST` 和 `PYTEST_VERSION`。[`tests/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/tests/README.md)
+给出完整规则和每一处缺口。
 
-| 包 | 路径 | 下限 | 下限所在位置 |
+### 覆盖率下限
+
+CI 测量行加分支覆盖率，低于任一下限即失败：
+
+| 包 | `src/apothem/` 下的路径 | 下限 | 在 `pyproject.toml` 中的设置处 |
 | --- | --- | --- | --- |
 | engine | `cli`、`harnesses`、`lib`、`hooks`、`statuslines` | 80 | `[tool.coverage.report] fail_under` |
-| conformity | `src/apothem/conformity` | 81 | `[tool.coverage.package-floors]` |
-| audit | `src/apothem/audit` | 70 | `[tool.coverage.package-floors]` |
+| conformity | `conformity` | 81 | `[tool.coverage.package-floors]` |
+| audit | `audit` | 70 | `[tool.coverage.package-floors]` |
 
-该数值是行覆盖率加分支覆盖率，即 coverage.py 在 `branch = true` 时报告的同一百分比；指标产物还会在 `coverage_lines` 下记录仅语句覆盖的数值。每个包的下限是实测的行加分支覆盖值向下取整的结果。覆盖率上升时提高下限；绝不要为了让某项变更通过而降低下限。在本地检查：
+覆盖率上升时提高下限。绝不为了让某项改动通过而降低下限。本地检查：
 
 ```bash
 python -m pytest --cov=src/apothem --cov-fail-under=0 --cov-report=json:coverage.json
@@ -608,137 +277,36 @@ python scripts/dev/collect_metrics.py --coverage-json coverage.json --check-floo
   --skip-hooks --skip-coldstart --harness zed
 ```
 
-### 指标产物
+### CI 指标
 
-CI 的 `metrics` 作业在每次推送和拉取请求时、待两个覆盖率分片都通过后，使用它们测得的覆盖率数据运行 `scripts/dev/collect_metrics.py`，并上传 `metrics.json`（`schema_version: 1`）。每个为 `null` 的值都在 `nulls` 下附有其原因。
+两个覆盖率分片都通过后，CI 的 `metrics` 作业上传 `metrics.json`。值为
+`null` 时其原因在 `nulls` 下。
 
-| 键 | 度量内容 |
+| 键 | 测量内容 |
 | --- | --- |
-| `coverage.engine`、`coverage.conformity`、`coverage.audit` | 每个包的行加分支覆盖百分比，附带 `coverage_floors`。 |
-| `always_on_bytes[harness]`、`always_on_files[harness]` | 对 17 个工具中的每一个，在对临时的 `HOME` 和项目执行 `profile init` 与 `install --harness <id>` 之后：该工具在启动时完整加载的指令文件在磁盘上的字节数。 |
-| `cli_coldstart_ms` | `python -m apothem --version` 的中位数（`--help` 的结果位于 `cli_coldstart_detail_ms` 下）。 |
-| `hook_e2e_ms[event]`、`hook_injected_chars[event]` | 按每个已注册的事件和匹配器（`PreToolUse:Write`、`Stop`……）：钩子链在真实负载上的中位总耗时，以及它注入的上下文字符数。 |
+| `coverage.<package>` | 行加分支覆盖百分比，附 `coverage_floors`；`coverage_lines` 是仅按行的数字 |
+| `always_on_bytes[harness]`、`always_on_files[harness]` | 全新安装后，每个工具启动时完整加载的指令文件 |
+| `cli_coldstart_ms` | `python -m apothem --version` 的中位耗时；`--help` 在 `cli_coldstart_detail_ms` 下 |
+| `hook_e2e_ms[event]`、`hook_injected_chars[event]` | 钩子链处理真实负载的中位耗时，以及它向上下文添加的字符数 |
 
-哪些文件算作在启动时加载，是按工具分别制定的规则，取自各厂商文档所述的指令表面。仅携带描述的列表项（技能、命令、子代理）不计入。该规则文本也会写入产物的 `rules.always_on_bytes` 下：
+哪些文件算启动时加载，按工具记录在该产物的 `rules.always_on_bytes` 下，以及
+[`collect_metrics.py`](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/dev/collect_metrics.py)
+中。
 
-```text
-antigravity     ~/.gemini/{GEMINI,AGENTS}.md, ~/.gemini/config/{GEMINI,AGENTS}.md,
-                ~/.gemini/config/rules/*.md with trigger: always_on, and in the
-                project GEMINI.md, AGENTS.md, .agents/{GEMINI,AGENTS}.md and
-                .agents/rules/*.md with trigger: always_on, plus, for each
-                plugin in ~/.gemini/config/plugins/ with a plugin.json not
-                marked disabled: true, its rules/AGENTS.md (else
-                rules/GEMINI.md) and its rules/*.md with trigger: always_on.
-                A rule file counts only when its first line opens the
-                frontmatter. Each file counted up to 24,000 bytes. @ includes
-                are not expanded, the user's own plugin on/off choice is not
-                read, and the 20,000-token budget across always-on rules is
-                not modeled.
-claude-code     ~/.claude/CLAUDE.md and ~/.claude/rules/**/*.md without paths:
-                frontmatter, plus the project equivalents and CLAUDE.local.md;
-                the project AGENTS.md and .claude/AGENTS.md only when the
-                project has no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md.
-codebuddy       .codebuddy/rules/**/*.md (project and home) unless enabled:
-                false or alwaysApply: false, ~/.codebuddy/CODEBUDDY.md, the
-                project CODEBUDDY.local.md, and the first of CODEBUDDY.md and
-                .codebuddy/CODEBUDDY.md, else AGENTS.md.
-codex           The first non-empty of ~/.codex/AGENTS.override.md and
-                ~/.codex/AGENTS.md, plus the first of AGENTS.override.md,
-                AGENTS.md and the project_doc_fallback_filenames names that
-                exists in the project (an empty one loads nothing), counted up
-                to project_doc_max_bytes (32 KiB by default).
-cursor          .cursor/rules/**/*.mdc with alwaysApply: true, and AGENTS.md.
-gemini-cli      ~/.gemini/GEMINI.md and the project GEMINI.md.
-github-copilot  .github/copilot-instructions.md and the project AGENTS.md.
-hermes          ~/.hermes/SOUL.md when it holds text, plus the first of these
-                kinds in the project with a non-empty file (Hermes loads one):
-                .hermes.md or HERMES.md (the first of the two that exists is
-                the only candidate), AGENTS.override.md or AGENTS.md,
-                CLAUDE.md, then .cursorrules with .cursor/rules/*.mdc. The
-                support tree and apothem/rules/ are not launch surfaces.
-kimi-code       ~/.kimi-code/AGENTS.md, the first non-empty of
-                ~/.agents/AGENTS.md and ~/.agents/agents.md, and the project
-                .kimi-code/AGENTS.md and AGENTS.md; blank files load nothing.
-                Kimi also reads AGENTS.md in each folder from the git root
-                down; the scratch project has no .git, so only its root is
-                read.
-kiro            .kiro/steering/**/*.md with inclusion: always or no inclusion
-                key, and the project AGENTS.md.
-open-claw       The non-blank bootstrap files in ~/.openclaw/workspace/, in
-                order: AGENTS.md, SOUL.md, IDENTITY.md, USER.md, BOOTSTRAP.md,
-                MEMORY.md; each up to 20,000 characters (USER.md 4,000),
-                60,000 in all. Approximate: OpenClaw's own trimming,
-                head-and-tail truncation, missing-file markers and per-session
-                filtering are not modeled.
-opencode        ~/.config/opencode/AGENTS.md, the project AGENTS.md, and every
-                file the instructions globs in opencode.json match.
-qwen-code       The context files named by context.fileName in
-                ~/.qwen/settings.json (default QWEN.md), in ~/.qwen/ and the project.
-trae            .trae/rules/**/*.md with alwaysApply: true, and
-                ~/.trae/user_rules/*.md.
-windsurf        .devin/rules/**/*.md and .windsurf/rules/**/*.md with
-                trigger: always_on, the global global_rules.md, and AGENTS.md.
-zed             The first of .rules, .cursorrules, .windsurfrules, .clinerules,
-                .github/copilot-instructions.md, AGENT.md, AGENTS.md, CLAUDE.md,
-                GEMINI.md in the project, plus ~/.config/zed/AGENTS.md.
-glm             Nothing: GLM is a model backend and loads no instruction files.
-```
+### 行为评测
 
-### 行为评估
+`evals/` 下的用例测试命令、技能和子代理是否在正确的请求上启动并完成工作。`python -m pytest tests/unit/test_eval_suite.py`
+免费检查用例文件。运行用例本身要计费且需手动执行；参见[运行行为评测](/docs/how-to/evals)。编辑带评测对的规则或某个输出样式后，运行
+`python scripts/dev/sync_eval_rule_cases.py`。
 
-`evals/` 下的套件度量的是行为而非形式：148 个触发用例（每个可由模型调用的命令、技能和子代理都会在其领域内的请求上触发，并在似是而非的请求上保持静默，另有六个仅由用户调用的命令不会自行启动）、32 个结果用例（每个规划阶段、研究阶段和审计维度各一个），以及 6 个规则效果对（某条抽样规则的文本开启与关闭）。这些用例是纯数据，由 `python -m pytest tests/unit/test_eval_suite.py` 免费校验；运行它们则需付费，且须手动进行。关于 `Evals` 工作流、本地运行以及如何添加用例，参见[运行行为评估](/docs/how-to/evals)。编辑一条带有对应规则效果对的规则之后，运行 `python scripts/dev/sync_eval_rule_cases.py`。
+### 基准测试与大小限制
 
-### 基准测试
+`make benchmarks` 对生态系统校验器、钩子、测试和试运行安装计时，并与各自的预算比较。每个驱动在通过时以
+`0` 退出，超出预算为 `1`，被测运行失败为 `2`，什么都没测到为 `3`。[基准测试 README](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/benchmarks/README.md)
+列出每个驱动及其预算。
 
-`make benchmarks` 运行 `src/apothem/benchmarks/` 下按类别划分的驱动程序，但 `bench_agents.py` 除外。每个驱动程序的退出码为：`0` 通过，`1` 超出预算，`2` 错误（被测运行未执行），或 `3` 未测量。
-
-- `bench_hooks.py` 按每个事件和匹配器，在真实负载上按原样运行 `hooks/hooks.json` 注册的每条 `shell: bash` 命令，并报告中位总耗时、最慢的命令（对照该事件的预算进行检查）以及注入的字符数。无法按注册方式运行的命令（脚本缺少可执行位时退出码为 126）算作错误，而不是通过。
-- `bench_agents.py` 报告 `NOT MEASURED`（退出码 3）：生成子代理需要一个宿主工具和一次模型调用。`make benchmarks` 不会运行它。
-
-始终生效预算检查（`always-on-budget-grep`）统计以空白分隔的单词数，并排除 Bindings 部分和每个配套指针（标记及其后的 `See` 引用，而非该行其余内容）。其 JSON 报告还带有 `always-on-loaded`：某个工具加载的、去除 frontmatter 后的正文的字节数、字符数和单词数，按所有始终生效规则求和。当指向随附的规则目录时，若该总和超过字节上限（报告为 `always-on-ceiling-bytes`），或规则索引超过其自身的上限，该检查也会失败。Claude Code、OpenCode 和 Antigravity 加载的规则副本不含 Bindings 部分，因此其加载量小于该检查报告的数值。报告还带有 `path-loaded`：对于十四种常规读取（例如 `README.md`、一个 Python 文件、`CLAUDE.md` 和一个文档页面），每次读取所加载的按路径过滤规则的字节数，以及该读取适用的上限。当指向随附的规则目录时，若任意一次读取加载的内容超过其上限，该检查即失败。普通文件共用一个上限（`path-loaded-ceiling-bytes`）。读取 `CLAUDE.md`、`AGENTS.md` 和 `.github/` 下的指令文件时只加载针对指令文件的规则，因此其上限更低；文档页面的上限更高。每个上限都比这类读取当前加载的量高出约 5%。
-
-## 生态审计：运行验证
-
-两个互补的验证表面覆盖整个生态：
-
-**可由机器检查（Python 验证器）**——在每次提交之前运行：
+规则文本也有限制：每条始终生效的规则最多 500 个单词，始终生效集合、规则索引和常规读取文件时加载的规则都有字节上限。下面的命令检查全部限制：
 
 ```bash
-python scripts/dev/validate_hooks.py       # Hook structure + Python-only hygiene
-python scripts/dev/validate_ecosystem.py   # Full tree + frontmatter + delegated hook checks
-python scripts/dev/chaos_pass.py           # Adversarial sweep across configured hooks
-pytest tests                                    # Unit tests for the hook runtime
+python -m apothem.conformity.always_on_budget_grep src/apothem/rules
 ```
-
-<strong>由助手驱动</strong>——用于交叉引用、叙述和约定审计：
-
-```bash
-/ecosystem-audit --focus all --fix
-```
-
-它会并行运行：
-
-- **结构审计：** 注册表准确性、文件存在性、frontmatter 有效性
-- **制品审计：** 交叉引用、强制规定覆盖、流水线顺序
-- **记忆审计：** 记忆文件中的声明与文件系统状态的对照
-
-预期输出：两个表面均为 `PASS`，且零发现项。
-
-如果报告了 `FINDINGS`：
-
-- 审查每个发现项的严重程度（Critical / Important / Advisory）
-- 立即处理 Critical 项
-- 为下一个周期规划 Important 项
-- 在下一次迭代中考虑 Advisory 项
-
----
-
-## 有疑问？
-
-请参考：
-
-- frontmatter schema：`site/content/docs/reference/artifact-schema.mdx`
-- 制品生命周期：`src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
-- 操作强制规定：`src/apothem/rules/operational-mandates.md` CM-1–10
-- 计划套件参考：`src/apothem/skills/plan-suite/master-template.md`
-- 发布说明：`CHANGELOG.md`

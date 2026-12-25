@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A whole uninstall, install, update or rollback stops at the real-home guard.
 
 Each test fills a fake account home under ``tmp_path`` through the CLI first,
@@ -67,6 +65,7 @@ _ROOT_VARIABLES = (
     "XDG_CACHE_HOME",
     "CODEX_HOME",
     "CLAUDE_CONFIG_DIR",
+    "HERMES_HOME",
     "OPENCODE_CONFIG_DIR",
     "OPENCODE_CONFIG",
     "HOMEDRIVE",
@@ -94,6 +93,8 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     for name in _ROOT_VARIABLES:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("APOTHEM_HOOK_STATE_DIR", str(tmp_path / "hook-state"))
+    # On Windows the Hermes home is below LOCALAPPDATA.
+    monkeypatch.setenv("LOCALAPPDATA", str(folder / "AppData" / "Local"))
     monkeypatch.setattr(install_ledger, "STATE_ROOT", tmp_path / "outside" / "state")
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", tmp_path / "outside" / "backups")
     assert Path.home() == folder
@@ -559,28 +560,30 @@ def test_a_rollback_with_the_project_outside_is_refused_before_any_change(
 ) -> None:
     """The project files stay as they are when a later target is protected.
 
-    Cursor's install writes its project files and the shared skills in
+    Grok Build's install writes its project files and the shared skills in
     ``~/.agents/skills``. The rollback reverses the project files first, so
     every target is checked before the first one changes.
     """
     project = tmp_path / "project"
     project.mkdir()
     _installed(
-        "--harness", "cursor", "--project", str(project), "--profile", str(profile)
+        "--harness", "grok-build", "--project", str(project), "--profile", str(profile)
     )
-    record = install_ledger.read_records("cursor")[-1]
+    record = install_ledger.read_records("grok_build")[-1]
     before = (_snapshot(home), _snapshot(project), _snapshot(tmp_path / "outside"))
     home_write_guard.also_protect_home(home)
     assert any(not home_write_guard.would_refuse(t.path) for t in record.targets)
     assert any(home_write_guard.would_refuse(t.path) for t in record.targets)
 
-    result = _run("rollback", "--harness", "cursor", "--project", str(project), "--yes")
+    result = _run(
+        "rollback", "--harness", "grok-build", "--project", str(project), "--yes"
+    )
 
     assert isinstance(result.exception, Refused), (result.exit_code, result.output)
     assert (_snapshot(home), _snapshot(project), _snapshot(tmp_path / "outside")) == (
         before
     )
-    assert _kinds("cursor") == ["install"]
+    assert _kinds("grok_build") == ["install"]
 
 
 def test_a_rollback_checks_the_data_stores_it_would_remove_first(
@@ -597,7 +600,7 @@ def test_a_rollback_checks_the_data_stores_it_would_remove_first(
     written.write_bytes(b"made by the install\n")
     data_home = home / "apothem-data"
     (data_home / "memory").mkdir(parents=True)
-    (data_home / "memory" / "note.md").write_bytes(b"kept\n")
+    (data_home / "memory" / "records.json").write_bytes(b"[]\n")
     record = LedgerRecord.create(
         harness="gemini_cli",
         root=project,
@@ -630,7 +633,7 @@ def test_a_rollback_checks_the_home_folders_it_would_tidy_first(
 ) -> None:
     """A record that names no home path is still refused before any change.
 
-    Cursor's rollback ends by tidying ``~/.agents/skills`` and ``~/.agents``,
+    Grok Build's rollback ends by tidying ``~/.agents/skills`` and ``~/.agents``,
     which a record from before the shared skills does not name. With them in
     a protected folder, the rollback is refused before the project changes.
     """
@@ -640,7 +643,7 @@ def test_a_rollback_checks_the_home_folders_it_would_tidy_first(
     written.write_bytes(b"made by the install\n")
     (home / ".agents" / "skills").mkdir(parents=True)
     record = LedgerRecord.create(
-        harness="cursor",
+        harness="grok_build",
         root=project,
         kind="install",
         targets=(
@@ -659,7 +662,7 @@ def test_a_rollback_checks_the_home_folders_it_would_tidy_first(
 
     with pytest.raises(Refused) as caught:
         install_driver_reversal.rollback_install(
-            record, harness_name="cursor", project_root=project
+            record, harness_name="grok_build", project_root=project
         )
     assert caught.value.protected_root == str(home / ".agents")
     assert (_snapshot(home), _snapshot(project)) == before

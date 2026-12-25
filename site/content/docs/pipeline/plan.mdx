@@ -1,47 +1,49 @@
 ---
 title: "/plan"
-description: "Reference for the /plan command: invocation, arguments, inputs and outputs."
+description: "Runs the planning pipeline from an idea, notes or an existing suite, stopping at each stage for you."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-{/* apothem:generated-page — generated from src/apothem/commands; edit the command definition and rerun site/scripts/update-reference-inventory.mjs */}
+Takes a mission through spec, plan, review and design, up to the point where building
+can start. After you build, it picks up again for the final checks. Independent critics
+check each stage's result before the next stage uses it.
 
-{/* apothem:generated-reference:start */}
-
-Runs the whole planning pipeline (spec, generate, review, design) with checks. Use for 'plan this end to end'.
-
-## Invocation
+## Usage
 
 ```text
-/plan [<<mission>> | suite path] [--autonomous] [--max-rounds N] [--verify-panel N] [--from spec|generate|review|design|execute]
+/plan [<<mission>> | brief or notes | suite path] [--autonomous] [--no-brief]
+      [--no-draft-review] [--max-rounds N] [--verify-panel N]
+      [--from spec|generate|review|design|verify|execute|doc]
 ```
 
-## Pipeline position
+Many tools keep the name `/plan` for themselves; see
+[Start a command](/docs/pipeline#start-a-command).
 
-Wrapped-workflow meta-orchestrator over the whole `/plan` pipeline — the canonical single-call entry. It consumes a planning mission (raw prose or an existing suite path) and drives the stage chain to completion through the workflow harness. It emits no artifact of its own beyond the chain's outputs (the suite, its reports, its `COMPLETION.md`) plus the workflow's deterministic result surface and run trace.
+| Argument | What it does |
+| --- | --- |
+| `<<mission>>`, notes or suite path | Required. A mission or notes start a new suite. A suite path goes on from its first unfinished stage. |
+| `--autonomous` | Goes from stage to stage without stopping. It still asks its questions, the draft of the spec still waits for your approval, and steps that cannot be undone still ask. |
+| `--no-brief` | Skips the interview and the comparison of approaches in `/plan-spec`. |
+| `--no-draft-review` | Accepts the spec without waiting for you to read it. |
+| `--max-rounds N` | Fix rounds per stage before it stops as BLOCKED. Default: `review.round_cap` (3). |
+| `--verify-panel N` | Critics per stage result. Default: `review.verify_panel` (3). |
+| `--from STAGE` | Starts at this stage. `verify` picks the readiness, conformance or closing check that is due. |
 
-## Inputs
+## How to use it
 
-The operator's mission or suite path; the `--autonomous` opt-in; the `--verify-panel N` budget; the optional `--from <stage>` resume point. At each stage transition, the upstream stage's **Handoff Manifest** at `{suite}/_inputs/handoff-manifest.yml` is the named return contract the next phase consumes.
+1. Run `/plan <mission>`. It stops after each stage so you can read the result.
+2. When readiness reads `READY`, run [`/plan-execute`](/docs/pipeline/plan-execute)
+   yourself for each phase. `/plan` never starts it.
+3. After the last phase, run `/plan <suite path> --from verify`. It checks the built
+   work, then runs the documentation stage and the closing check, stopping after each.
+   The plan is done when the closing check reads `CONFORMS`.
+4. Harden the result with [`/elevate --scope security`](/docs/pipeline/elevate).
 
-| Argument | Type | Required | Description |
-| -------- | ---- | -------- | ----------- |
-| `<<mission>> \| suite path` | String | Yes | A raw planning mission (→ chain starts at `plan-spec`) OR an existing `<project-root>/.apothem/plans/{suite}/` path (→ resume from the first incomplete stage). |
-| `--autonomous` | Flag | No | Opt into continuous chaining + dispatch (no per-stage-boundary halt). Default: halt at each stage boundary for confirmation, per `rules/agnostic-posture.md` + `rules/context-management.md` §4A. Irreversible steps stay per-action gated even under this flag. |
-| `--max-rounds N` | Integer | No | The per-stage remediation cap (default: 3). A hand-off still refuted after N remediation rounds halts the run as BLOCKED with the residual findings and their owning stages, per `rules/planning-techniques.md` §1. |
-| `--verify-panel N` | Integer | No | Refute-by-default critics per stage hand-off (default: 3). |
-| `--from spec\|generate\|review\|design\|execute` | Enum | No | Explicit resume stage (overrides the manifest-derived resume point). |
+It also offers open notes from `.apothem/signals.md` and reads the newest report in
+`.apothem/adopted/`. A run you told to work through the notes unattended takes up the
+oldest one itself. The interview before a large plan follows
+`orchestration.interactive_planning` (on by default).
 
-## Outputs
+## What it writes
 
-The chain's own artifacts (owned by each stage command), plus the workflow's deterministic result surface: the planning outcome; the per-stage verified hand-offs with evidence; the disclosure ledger of any beyond-mission remediation; the fifteen-bar gate attestation; the per-run workflow trace (stages run, manifest hand-offs, verification verdicts, halt/continue decisions); and the single recommended next move.
-
-## Next step
-
-**Invoke `/plan <mission>`** for a fresh planning mission — the wrapped workflow starts at `/plan-spec` and drives to executed phases — or `/plan <project-root>/.apothem/plans/{suite}/` to resume an existing suite from its first incomplete stage. Review each stage hand-off's verification, then pass `--autonomous` to chain continuously once the decomposition and return contracts read correctly. The halt-at-boundary mode is the safe default; autonomy is the explicit opt-in. Once `/plan-execute` lands the suite's phases, the executed work flows into `/fortress` for hardening — the plan → harden → ship operating loop that closes at the release gate.
-
-## Source
-
-Generated from [`src/apothem/commands/plan.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan.md), the command definition every harness installs.
-
-{/* apothem:generated-reference:end */}
+The [stages'](/docs/pipeline#the-planning-stages) own files, plus a
+[trace](/docs/reference/tracing) at `.apothem/traces/<suite-folder-name>.jsonl`.

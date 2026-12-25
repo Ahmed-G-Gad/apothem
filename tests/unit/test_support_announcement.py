@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Each install announces where the support files its bodies cite were placed.
 
 Apothem rules, skills, commands and helper definitions cite support files by
@@ -199,7 +197,7 @@ def test_citations_resolve_against_the_announced_directories(
     mapping = _announced_dirs(section, project)
 
     # A citation into a directory the install does not place is not installed
-    # (the announcement says so); the seven rules-file adapters place the rules
+    # (the announcement says so); the rules-file adapters place the rules
     # and templates in the user home and no hooks.
     for prefix in _MEASURED:
         assert (prefix in mapping) == _installs_directory(entry, prefix), prefix

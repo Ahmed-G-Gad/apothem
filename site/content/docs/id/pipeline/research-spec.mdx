@@ -1,74 +1,46 @@
 ---
 title: "/research-spec"
-description: "/research-spec — Membingkai pertanyaan penelitian bentuk-bebas atau catatan mentah menjadi spesifikasi penelitian setara-spec (hipotesis terfalsifikasi, lingkup, kriteria, metrik keberhasilan) yang siap untuk /research-theory."
+description: "Mengubah pertanyaan riset menjadi spesifikasi yang bisa diuji dengan cakupan dan ukuran keberhasilan."
 machineTranslated: true
-sourceHash: "b457ae02408082f7"
+sourceHash: "b421e95fdb4d18e6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Peneliti Utama (pembingkaian)
-- **Posisi pipeline:** tengah rantai
+Tahap 2. Mengubah pertanyaan atau catatan menjadi hipotesis yang bisa dibuktikan salah, dengan
+cakupan, aturan tentang apa yang dihitung sebagai sumber, dan ukuran keberhasilan. Untuk rencana perangkat lunak,
+pakai [`/plan-spec`](/docs/pipeline/plan-spec).
 
-Membingkai pertanyaan penelitian bentuk-bebas atau catatan mentah menjadi `_spec/research-spec.md` setara-spec — sekumpulan hipotesis yang dapat diuji dan terfalsifikasi dengan lingkup eksplisit, kriteria inklusi / eksklusi, dan metrik keberhasilan — yang siap untuk `/research-theory`.
+## Penggunaan
 
-## Pemanggilan kanonik
-
-```bash
-/research-spec
+```text
+/research-spec [path/to/question-or-notes] [--suite-name NAME] [--refine-existing]
+               [--standalone] [--override] [--quick SLUG [--tag TAG]]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/question-or-notes` | Berkas atau teks yang ditempel. Wajib kecuali `/research-ideate` sudah dijalankan. |
+| `--refine-existing` | Menyempurnakan spesifikasi suite yang sudah ada. |
+| `--standalone` | Mencatat bahwa tidak akan ada tahap lain setelahnya. |
+| `--quick SLUG` | Menulis satu brief pendek, bukan suite. Tidak bersama `--refine-existing`. |
+| `--tag TAG` | Memberi tag pada brief cepat. Ulangi untuk tag tambahan. |
 
-```bash
-/research-spec [path/to/question-or-notes] [--suite-name NAME] [--quick SLUG]
-```
+Di sini `--override` memulai tanpa tahap ideasi.
+Lihat [aturan yang berlaku untuk semua tahap riset](/docs/pipeline#rules-the-research-stages-share) untuk `--suite-name` dan `--override`.
 
-## Masukan
+## Yang perlu Anda ketahui
 
-Sebuah pertanyaan penelitian bentuk-bebas atau catatan mentah (disediakan oleh operator secara inline atau sebagai path).
+- Tahap ini menanyakan jenis kontribusinya: metode, mekanisme, temuan empiris, set data
+  atau sumber daya, desain, pembuktian, interpretasi, posisi, sintesis, atau replikasi. Untuk
+  pembuktian atau pembacaan sumber, tahap mencatat klaimnya dan apa yang akan menentangnya.
+- Tahap ini bertanya tentang bidang atau cakupan yang tidak jelas alih-alih mengasumsikannya.
 
-## Keluaran
+## Yang ditulis
 
-`_spec/research-spec.md` (pertanyaan, hipotesis terfalsifikasi, lingkup, kriteria inklusi / eksklusi, metrik keberhasilan, glosarium) + `_inputs/handoff-manifest.yml`. `--quick` justru menulis ringkasan penelitian ringan yang lokal-proyek.
+- `_spec/research-spec.md`: spesifikasi, dan `_spec/mission.md`: permintaan Anda, kata demi
+  kata.
+- `_inputs/discipline-profile.md`: bidang, metode, standar pelaporan, dan tahap yang dilewati,
+  yang menjadi acuan kerja setiap tahap berikutnya.
+- Dengan `--quick`: hanya `.apothem/plans/<YYYY-MM-DD>-<slug>/brief.md`, di bawah aturan yang sama
+  dengan [rencana cepat](/docs/pipeline/plan-spec#quick-plan).
 
-## Hilir
-
-/research-theory (konsumen hilir)
-
-## Fase alur kerja
-
-Perintah ini mengikuti alur kerja pipeline `/research` standar:
-
-1. **Muat konteks** — Membaca pertanyaan / catatan, aturan, dan keadaan suite yang ada.
-2. **Bingkai pertanyaan** — Menguraikan menjadi hipotesis terfalsifikasi dengan lingkup eksplisit dan kriteria inklusi / eksklusi; memunculkan setiap ambiguitas melalui kanal kueri terstruktur.
-3. **Tetapkan metrik keberhasilan** — Menyatakan kriteria terukur yang dengannya penelitian akan dinilai.
-4. **Verifikasi keluaran** — Memastikan spesifikasi bersifat definitif (setiap kesenjangan data-otoritas terselesaikan melalui kanal kueri terstruktur, tidak ada yang ditinggalkan sebagai penanda konfirmasi yang belum terisi) dan lolos batas dasar mandat ketelitian.
-5. **Perbarui manifes serah-terima** — Mencatat path spesifikasi serta jumlah kueri terbuka / terselesaikan.
-6. **Pancarkan spesifikasi** — `_spec/research-spec.md` plus manifes serah-terima.
-
-## Landasan ketelitian
-
-Setiap kontribusi yang diklaim dibatasi agar bersifat khas, substansial, dan dapat diablasi secara independen, sehingga efek marginalnya dapat diisolasi kemudian. Kedalaman landasan ketelitian yang diperlukan berskala sesuai ambisi tempat-terbit sasaran; bila ambisi itu tidak ditentukan, ia dikonfirmasi melalui kueri terstruktur, tidak pernah direkayasa.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Ambiguitas hipotesis tak terselesaikan | Pertanyaan kurang spesifik | Munculkan melalui kueri terstruktur; jangan mengarang lingkup |
-| Tidak ada metrik keberhasilan terukur | Tujuan dinyatakan sebagai aktivitas, bukan hasil | Bingkai ulang sebagai hasil yang dapat diuji dan terfalsifikasi |
-| Masukan pertanyaan hilang | Tidak ada prosa / catatan yang disediakan | Sediakan pertanyaan penelitian secara inline atau sebagai path |
-
-## Contoh
-
-```bash
-# Frame a question into a research spec
-/research-spec ~/notes/retrieval-latency-study.md --suite-name retrieval-latency
-
-# Lightweight project-local research brief
-/research-spec --quick retrieval-latency
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Referensi perintah](/docs/reference/commands)
+Selanjutnya: [`/research-theory`](/docs/pipeline/research-theory).

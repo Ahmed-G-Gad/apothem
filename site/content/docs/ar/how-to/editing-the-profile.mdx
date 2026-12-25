@@ -1,106 +1,63 @@
 ---
-title: "تحرير الملف التعريفي"
-description: "غيّر الملف التعريفي المشترك وأعد تجسيد كل إطار عمل مثبَّت."
+title: "عدِّل الملف التعريفي"
+description: "غيِّر الملف التعريفي المشترك وأعد توليد كل مساعد برمجي مثبَّت."
 machineTranslated: true
-sourceHash: "f2a7736e39d66c71"
+sourceHash: "b61daecf732b5c9f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-الهدف: غيّر قيمة في الملف التعريفي المشترك وادفعها إلى كل إطار عمل ثبّتّه.
+غيِّر الملف التعريفي المشترك، `~/.config/apothem/profile.yaml`، ثم طبِّقه على
+المساعدات البرمجية التي ثبَّتها. ينشئ `apothem profile init` الملف إذا لم يكن
+لديك. إذا لم يكن `apothem` في `PATH`، فاستعمل `~/.local/bin/apothem` أو
+`npx @ahmed-g-gad/apothem`.
 
-## المتطلّبات المسبقة
+## غيِّر قيمة
 
-- واجهة <bdi>`apothem`</bdi> على <bdi>`PATH`</bdi> لديك (أو المسار الكامل للغلاف،
-  <bdi>`~/.local/bin/apothem`</bdi> افتراضيًا، أو الأمر الذي طبعه المُثبِّت، أو
-  <bdi>`npx @ahmed-g-gad/apothem`</bdi>).
-- ملف تعريفي في <bdi>`~/.config/apothem/profile.yaml`</bdi>. أنشئ واحدًا عبر
-  <bdi>`apothem profile init`</bdi> إن كان مفقودًا.
+افتح الملف في محرّرك، أو اضبط مفتاحًا واحدًا:
 
-## شكل الملف التعريفي
+```bash
+apothem profile edit
+apothem profile set identity.name "Ada Lovelace"
+apothem profile set seriousness SHARED
+```
 
-الملف التعريفي مستند <bdi>YAML</bdi> واحد. مفاتيحه عالية المستوى:
+يخزّن `profile set` القيمة نصًا، ما عدا `true` و`false`، والقوائم والخرائط
+المكتوبة على صورة `[..]` و`{..}`، والأرقام و`null` حيث يقبلها المفتاح.
+يفحص النتيجة أولًا ويترك الملف كما هو حين يكون التغيير غير صالح.
 
-- <bdi>`identity`</bdi> (مطلوب) — <bdi>`name`</bdi>، بالإضافة إلى اختيارية <bdi>`role`</bdi>، <bdi>`email`</bdi>، <bdi>`website`</bdi>،
-  <bdi>`github`</bdi>.
-- <bdi>`preferences`</bdi> — <bdi>`language`</bdi>، <bdi>`style`</bdi> (<bdi>`concise`</bdi> / <bdi>`verbose`</bdi> / <bdi>`balanced`</bdi>),
-  <bdi>`formatter`</bdi>، <bdi>`test_framework`</bdi>.
-- <bdi>`rules`</bdi> — قائمة بسلاسل قواعد إضافية تُشارَك مع أُطُر العمل القادرة.
-- <bdi>`seriousness`</bdi> — واحد من <bdi>`EXPLORING`</bdi>، <bdi>`PERSONAL_USE`</bdi>، <bdi>`SHARED`</bdi>,
-  <bdi>`PUBLIC_LAUNCH`</bdi>.
-- <bdi>`enforcement`</bdi> — مفاتيح تشغيل اختيارية (<bdi>`sprints`</bdi>، <bdi>`agent_teams`</bdi>، <bdi>`multitasking`</bdi>,
-  <bdi>`continuous_execution`</bdi>، <bdi>`learning_loop`</bdi>)، وكل راية معطّلة افتراضيًا.
-- <bdi>`harnesses`</bdi> — تجاوزات لكل إطار عمل مفهرسة بمُعرّف إطار العمل.
-- <bdi>`exclude_harnesses`</bdi> — مُعرّفات أُطُر عمل تتخطّاها الأوامر الدفعية
-  (<bdi>`--harness all`</bdi>).
-- <bdi>`mcp_servers`</bdi> — تعريفات خوادم <bdi>MCP</bdi> مفهرسة باسم الخادم.
-- <bdi>`agent_mcp_servers`</bdi> — لكل اسم مساعِد، خوادم <bdi>MCP</bdi> التي يجوز لذلك المساعِد استدعاؤها
-  (انظر [منح مساعِد الوصول إلى خوادم <bdi>MCP</bdi>](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)).
-  فارغ افتراضيًا، لذا لا يصل أيّ مساعِد إلى أداة <bdi>MCP</bdi>.
-- <bdi>`workspace`</bdi> — المكان الذي يحفظ فيه <bdi>Apothem</bdi> دليل العمل المشترك الخاص به
-  (<bdi>`directory_name`</bdi>، <bdi>`scope`</bdi>).
-- <bdi>`schema_version`</bdi> — إصدار اختياري لمخطط الملف التعريفي؛ والملف التعريفي الذي يخلو منه
-  يُقرأ على أنه الإصدار 1.
-
-كل حقل مُدرَج في [حقول الملف التعريفي](/docs/reference/profile-fields).
-
-## الخطوات
-
-1. افحص الملف التعريفي الحالي:
-
-   ```bash
-   apothem profile show
-   ```
-
-2. حرّره. افتحه في محرّر نظامك:
-
-   ```bash
-   apothem profile edit
-   ```
-
-   أو عيّن مفتاحًا منقّطًا واحدًا من سطر الأوامر. تُخزَّن القيمة
-   حرفيًا (باستثناء <bdi>`true`</bdi>/<bdi>`false`</bdi> والإدخال الصريح <bdi>`[..]`</bdi>/<bdi>`{..}`</bdi>، فهذه تُحلَّل) ويُتحقّق من
-   الملف التعريفي مقابل المخطط قبل الكتابة — يُرفض التعيين غير الصالح ويبقى
-   الملف التعريفي على القرص دون تغيير:
-
-   ```bash
-   apothem profile set seriousness SHARED
-   apothem profile set identity.name "Ada Lovelace"
-   ```
-
-3. أعد تجسيد أُطُر العمل لكي يصل التغيير إلى تهيئتها الأصلية.
-   لإطار عمل بنطاق المستخدم:
-
-   ```bash
-   apothem update --harness claude-code
-   ```
-
-   لإطار عمل بنطاق المشروع، مرّر جذر المشروع؛ استخدم <bdi>`all`</bdi> لتحديث كل إطار عمل مثبَّت:
-
-   ```bash
-   apothem update --harness cursor --project /path/to/project
-   apothem update --harness all --project /path/to/project
-   ```
-
-## التحقق
+## طبِّقه
 
 ```bash
 apothem profile show
-apothem verify --harness all
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+apothem update --harness all --project /path/to/project
 ```
 
-يعكس <bdi>`profile show`</bdi> تحريرك.
+يطبع `profile show` الملف التعريفي بتغييرك، أو الخطأ الذي فيه. افحص مساعدًا برمجيًا
+واحدًا بواسطة `apothem verify --harness <name>`، أو كل ما ثبَّته بواسطة
+`apothem doctor` (أضف `--project PATH` لتشمل المساعدات البرمجية الخاصة بالمشروع).
+ويفشل `apothem verify --harness all` لكل مساعد برمجي غير مثبَّت،
+ما لم يذكره `exclude_harnesses`، ويحتاج إلى `--project`.
 
-يتحقّق <bdi>`apothem verify --harness all`</bdi> من كل إطار عمل مُسجَّل، عدا ما يُدرجه <bdi>`exclude_harnesses`</bdi> من الملف التعريفي، فيخرج برمز غير صفري ما لم تكن كل الأُطُر الأخرى مثبّتة. وأُطُر العمل ذات نطاق المشروع تحتاج أيضًا إلى <bdi>`--project PATH`</bdi>؛ ومن دونه تتوقّف الدُفعة بخطأ <bdi>`project.required`</bdi>. وللتحقّق من إطار العمل الذي حدّثته وحده، شغّل الأمر نفسه مع اسم ذلك الإطار:
+## ما يمكنك ضبطه
 
-```bash
-apothem verify --harness <name>
-```
+`identity` وحده مطلوب.
 
-وللحصول على نظرة شاملة للنظام تتسامح مع أُطُر العمل غير المثبّتة، شغّل <bdi>`apothem doctor`</bdi>.
+| المفتاح | ما يحويه |
+| --- | --- |
+| `identity` | `name`، واختياريًا `role` و`email` و`website` و`github`؛ وما تتركه لا يُكتَب |
+| `preferences` | `language` (لا لغة ما لم تضبطها)، `style` (`concise` أو `verbose` أو `balanced`)، `formatter`، `test_framework` |
+| `rules` | قواعدك أنت، سلسلة نصية لكل منها، لكل مساعد برمجي يستطيع أخذها |
+| `seriousness` | `EXPLORING` أو `PERSONAL_USE` (الافتراضي) أو `SHARED` أو `PUBLIC_LAUNCH` (راجع [مستويات الجدّية](/docs/concepts/seriousness-tiers)) |
+| `enforcement` | سلوكيات موقوفة حتى تشغّلها: `sprints`, `agent_teams`, `multitasking`, `continuous_execution`, `learning_loop` |
+| `orchestration` | كيف يُفوَّض العمل وأي نموذج يشغّله، مع حدود السياق والاستخدام. `orchestrator` و`blender` مفعَّلان افتراضيًا. |
+| `mcp_servers` | خوادم MCP، بأسمائها |
+| `agent_mcp_servers` | أي خوادم MCP يجوز لكل مساعِد مفوَّض استدعاؤها؛ لا شيء افتراضيًا (راجع [امنح مساعِدًا مفوَّضًا الوصول](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)) |
+| `harnesses` | تجاوزات لمساعد برمجي واحد، باسمه |
+| `exclude_harnesses` | المساعدات البرمجية التي يتخطّاها `--harness all` |
+| `install` | ما يُفعَل حين لا توجد أداة: `include_absent: true` يثبِّت على أي حال، و`assume_present` يسرد المساعدات البرمجية التي تُعامَل كأنها موجودة (راجع [اكتشاف الأدوات](/docs/cli-reference/install#tool-detection)) |
+| `workspace` | أين توضع مجلدات الذاكرة والسياق والتعلّم: `directory_name`, `scope` |
+| `schema_version` | نسخة صيغة الملف التعريفي؛ ومن دونها `1` |
 
-## ذات صلة
-
-- [أضف إطار عمل](/docs/how-to/adding-a-harness) لإخضاع إطار عمل جديد لتحكّم
-  الملف التعريفي قبل إعادة التجسيد.
-- يغطّي [التحديث](/docs/install/updating) ترقية المحرّك جنبًا إلى جنب مع
-  خطوة إعادة التجسيد.
+للحدود والأعداد الخاصة بمهمة واحدة كتل خاصة بها، مثل `review` و`eval` و`research`. ويسرد [حقول الملف التعريفي](/docs/reference/profile-fields)
+كل مفتاح مع قيمه وقيمته الافتراضية.

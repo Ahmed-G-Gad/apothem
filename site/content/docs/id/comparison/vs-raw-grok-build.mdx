@@ -1,0 +1,42 @@
+---
+title: "Apothem vs konfigurasi mentah Grok Build"
+description: "Yang Anda tulis manual untuk aturan, subagen, dan hook Grok Build, yang ditulis Apothem untuk Anda, dan cara beralih."
+machineTranslated: true
+sourceHash: "a98b0eb84474296c"
+---
+
+Grok Build memiliki aplikasi desktop dan aplikasi terminal, `grok`. Keduanya membaca aturan proyek dalam
+format MDC (Markdown dengan header pendek) dari `.cursor/rules/`
+([aturan desktop](https://docs.grok.com/build/agents-window/rules),
+[aturan terminal](https://docs.grok.com/build/features/project-rules)).
+
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | Berkas `.mdc`, masing-masing dengan `description`, `globs`, dan `alwaysApply` | Satu berkas untuk kedua aplikasi, `.cursor/rules/apothem-rules.mdc`, dengan `alwaysApply: true` agar aplikasi terminal memuat seluruhnya |
+| Skill dan perintah | Masing-masing satu folder di `~/.agents/skills/` | Ditulis ke `~/.agents/skills/`, satu salinan untuk setiap proyek dan setiap alat yang membacanya |
+| Agen pembantu | Berkas di `.cursor/agents/` (desktop) dan `.grok/agents/` (terminal) | Dua belas berkas di tiap folder, sudah dikonversi |
+| Hook | `.cursor/hooks.json`, yang dibaca kedua aplikasi | Satu entri `sessionStart` di berkas itu. Tidak ada penjaga sebelum pemanggilan alat |
+
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
+
+## Yang tetap milik Anda
+
+- Berkas aturan Anda yang lain, di `.cursor/rules/` dan `.grok/rules/`.
+- Entri Anda sendiri di `.cursor/hooks.json`, dan server MCP Anda.
+
+## Beralih ke Apothem
+
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
+
+```bash
+apothem install --harness grok-build --project <path>
+apothem verify --harness grok-build --project <path>
+```
+
+Jalankan `apothem update --harness grok-build --project <path>` setelah Anda mengubah
+profil atau memperbarui Apothem.
+
+[Halaman Grok Build](/docs/harnesses/grok-build) memuat setiap berkas, batas, dan masalah yang diketahui.

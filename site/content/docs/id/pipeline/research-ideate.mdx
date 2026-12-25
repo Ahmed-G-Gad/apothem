@@ -1,70 +1,38 @@
 ---
 title: "/research-ideate"
-description: "/research-ideate — Merumuskan ruang masalah dari benih domain: pemindaian peluang-dan-celah, pemindaian hipotesis-terdahulu yang telah digugurkan, dan pembangkitan pertanyaan riset kandidat yang diperingkat — tahap awal pipeline /research, yang memasok /research-spec."
+description: "Menemukan dan memeringkat pertanyaan riset dalam suatu bidang."
 machineTranslated: true
-sourceHash: "492e201a449bf6d9"
+sourceHash: "708fa6bec32b1bf7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Peneliti Utama (perumusan masalah)
-- **Posisi pipeline:** awal
+Tahap 1. Memindai sebuah bidang untuk mencari celah, membuang gagasan yang sudah dibantah oleh karya terdahulu, dan
+memeringkat pertanyaan yang tersisa. Setiap pertanyaan bisa dibuktikan salah.
 
-Merumuskan ruang masalah dari nol — pemindaian peluang-dan-celah, pemindaian hipotesis-terdahulu yang telah digugurkan, dan pembangkitan pertanyaan riset kandidat dengan pemeringkatan — tahap masuk pipeline `/research`. Setiap kandidat dibingkai terhadap jangkar teoretis a-priori, berlandaskan karya terdahulu, dan dinyatakan dalam bentuk yang dapat difalsifikasi, siap untuk `/research-spec`.
+## Penggunaan
 
-## Pemanggilan kanonis
-
-```bash
-/research-ideate
-```
-
-Dengan argumen:
-
-```bash
+```text
 /research-ideate [path/to/domain-notes] [--suite-name NAME] [--override] [--domain NAME]
 ```
 
-## Masukan
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/domain-notes` | Catatan tentang bidang tersebut, sebagai berkas atau teks yang ditempel. |
+| `--domain NAME` | Bidangnya, bila Anda tidak punya catatan. |
 
-Sebuah benih domain — catatan domain berformat bebas (disediakan operator secara inline atau sebagai sebuah path), atau sekadar nama `--domain` saat memulai dari nol.
+Tahap ini memerlukan salah satu dari keduanya dan bertanya bila keduanya tidak ada.
+Lihat [aturan yang berlaku untuk semua tahap riset](/docs/pipeline#rules-the-research-stages-share) untuk `--suite-name` dan `--override`.
 
-## Keluaran
+## Yang perlu Anda ketahui
 
-`_inputs/ideation.md` (ruang masalah yang dibingkai, pemindaian peluang-dan-celah, pemindaian hipotesis-terdahulu yang telah digugurkan, dan daftar pertanyaan kandidat yang diperingkat) ditambah Manifes Serah-Terima di folder suite riset.
+- Setiap pertanyaan diperiksa terhadap karya dari `research.recency_years` (5) tahun terakhir.
+- Anda menyetujui kriteria pemeringkatan, seperti kebaruan, kelayakan, dan dampak.
+- Gagasan yang sudah dibantah hanya muncul lagi bila Anda meminta replikasi.
 
-## Hilir
+## Yang ditulis
 
-/research-spec (konsumen hilir — membingkai kandidat terpilih menjadi spesifikasi yang dapat difalsifikasi).
+- `_inputs/ideation.md`: celah, gagasan yang dibantah, dan pertanyaan yang diperingkat.
+- `_inputs/hypothesis-backlog.md`: pertanyaan yang tidak Anda pilih.
+- [Baris `.gitignore`](/docs/reference/plans-discipline) untuk `.apothem/`, bila belum
+  ada.
 
-## Fase alur kerja
-
-Perintah ini mengikuti alur kerja standar pipeline `/research`:
-
-1. **Memuat konteks** — Membaca benih domain, aturan, dan keadaan suite yang sudah ada.
-2. **Memindai ruang peluang dan celah** — Memetakan apa yang sudah dikaji, apa yang diperdebatkan, dan apa yang belum ditangani dalam domain tersebut.
-3. **Memindai hipotesis-terdahulu yang digugurkan** — Memunculkan hipotesis yang telah disanggah oleh karya terdahulu agar daftar tidak menapaki kembali tanah yang sudah mapan.
-4. **Membangkitkan dan memeringkat kandidat** — Menghasilkan pertanyaan riset kandidat, masing-masing dinyatakan dalam bentuk yang dapat difalsifikasi, diperingkat terhadap kriteria yang disetujui operator (kebaruan, kelayakan, dampak, kekuatan falsifiabilitas).
-5. **Memverifikasi keluaran** — Memastikan setiap kandidat berlandaskan karya terdahulu primer dan dapat disanggah; menyelesaikan setiap ambiguitas melalui kanal kueri terstruktur.
-6. **Mengeluarkan daftar ideasi** — `_inputs/ideation.md` ditambah manifes serah-terima.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Tidak ada kandidat yang dapat difalsifikasi | Benih domain terlalu luas atau murni deskriptif | Persempit domain via kueri terstruktur; bingkai ulang kandidat sebagai pertanyaan yang dapat disanggah |
-| Kandidat menyatakan ulang hipotesis-terdahulu yang digugurkan | Pemindaian karya terdahulu dilewati | Jalankan pemindaian hipotesis-terdahulu yang digugurkan; buang atau bingkai ulang kandidat yang tumpang-tindih |
-| Benih domain hilang | Tidak ada catatan atau `--domain` yang disediakan | Sediakan catatan domain secara inline / sebagai path, atau berikan `--domain NAME` |
-
-## Contoh
-
-```bash
-# Pindai sebuah domain dan bangkitkan pertanyaan kandidat yang diperingkat
-/research-ideate ~/notes/retrieval-systems.md --suite-name retrieval-latency
-
-# Mulai dari sekadar nama domain
-/research-ideate --domain "vector-index recall under drift"
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Referensi perintah](/docs/reference/commands)
+Selanjutnya: [`/research-spec`](/docs/pipeline/research-spec).

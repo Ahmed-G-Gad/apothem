@@ -1,107 +1,69 @@
 ---
 title: "比較"
-description: "手作業で保守するハーネス設定や他の設定アプローチに対して Apothem をどう評価するか。機能マトリクスとハーネスごとのページ付き。"
+description: "Apothem を使う場面と、同期ツール、dotfile マネージャー、手作業での編集のほうが適している場面、そしてそれぞれがカバーする範囲。"
 machineTranslated: true
-sourceHash: "e3a64866567c64ec"
+sourceHash: "e3463a425ad97dac"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem は、ホストに依存しない AI ハーネス構成マネージャーです。
-`~/.config/apothem/profile.yaml` にある 1 つの共有プロファイルが、17 のハーネスネイティブな設定面へマテリアライズされます。
-このセクションでは、すでに使っている代替手段に対して Apothem をどう評価するかの枠組みを示します。
+| 状況 | 使うもの |
+| --- | --- |
+| ツールは 1 つで、ファイルはめったに変わらない | ファイルを手で編集 |
+| 同じファイルを複数のマシンで使い、変換は不要 | chezmoi や GNU Stow などのファイル管理ツール |
+| 対応ツールが最も多いこと、または ignore ファイル、権限、レビューのチェックの同期が必要 | rulesync |
+| 1 つのルールフォルダーを多くのツールに配る | ruler |
+| [20 のツール](/docs/harnesses)のいくつかで同じルール、スキル、サブエージェントを使い、確認、取り消し、計画・研究・監査のコマンドも必要 | Apothem |
 
-## Apothem との比較
+## Apothem とほかのツール
 
-このページにある他プロジェクトに関する事実は **2026-10-02** 時点のもので、各プロジェクト自身の README またはドキュメントから読み取ったものです（[出典](#出典)を参照）。マイナーリリースのたびに再確認してください。
+ほかのプロジェクトについての事実は、各プロジェクトの README やドキュメントを 2026-10-02 に読んで確認したものです（[出典](#出典)）。
 
-他のツールは、この問題の隣接する一部分を解決します。**chezmoi** や **GNU Stow** のような
-ファイルベースの設定マネージャーは、ファイルを配置、リンク、またはテンプレート化しますが、
-1 つのソースを各ハーネスの*ネイティブ*な設定スキーマへ変換することは決してありません。
-ツール横断の同期 CLI は、1 つのソースからツールごとのファイルを生成します。**rulesync** は、
-60 のコーディングツールと 2 つのオープン標準向けにネイティブ設定を生成します。その同期単位には
-MCP、無視ファイル、権限、レビューチェックが加わりますが、そのいずれも Apothem のマニフェストは
-同期しません。Apothem は、MCP サーバーを、それらを記述するアダプターのマテリアライザーを通じて
-プロファイルからレンダリングします。**ruler** は 1 つの `.ruler/` ディレクトリを 33 のターゲットへ
-配布し、ルールを各ツールの命令ファイルに連結し、MCP サーバー、スキル、サブエージェントを
-ネイティブ設定へ変換します。Apothem の違いは、**同期の周囲に同梱されるガバナンスとライフサイクルの規律**
-にあります。機械化されたコンフォーミティゲート、決定的なパイプライン、監査フォートレス、
-そして可逆で検証済みのライフサイクルです。
-
-| 機能 | Apothem | ファイル設定マネージャー（chezmoi、Stow） | rulesync | ruler |
-| ---------- | :-----: | :----------------------------------: | :------: | :---: |
-| 1 つのソースから多数のツールのネイティブスキーマへ | はい — 17 のハーネスアダプター | いいえ — コピー、シンボリックリンク、またはテンプレート。変換なし | はい — 60 のツールに加え、AGENTS.md と Agent Skills の標準 | 部分的 — ルールは各ツールの命令ファイルに連結され、MCP、スキル、サブエージェントはネイティブ形式で書き込まれる |
-| 同期単位 | ルール、スキル、サブエージェント、スラッシュコマンド、フック、出力スタイル、ステータスライン、テンプレート、コンフォーミティバリデーター、スキーマ、ハーネスごとの命令テンプレート、Claude Code の設定テンプレート | 任意のファイル | ルール、無視設定、MCP、コマンド、サブエージェント、スキル、フック、権限、チェック（コードレビューのチェック指示） | ルール、MCP、スキル、サブエージェント |
-| ガバナンスコーパス（振る舞いルールと機械的なコンフォーミティゲート） | はい — `conformity/gate.py` スクリプト | いいえ | いいえ — `checks` 機能はコードレビューのチェックをツールへ同期するが、ルールに対するコンフォーミティゲートはない | いいえ |
-| 決定的な計画パイプラインと調査パイプライン | はい — `/plan-spec` から `/plan-execute` まで、13 ステージの `/research` | いいえ | いいえ | いいえ |
-| 検出して是正する監査フォートレス | はい — 11 コマンドのスイープ、`/fortress` の再監査ループ | いいえ | いいえ | いいえ |
-| セッションをまたぐ永続メモリ | はい — Apothem のデータホーム配下の `memory/records.json` ストア。インストール時に作成される | 比較対象外 | README に記載なし | README に記載なし |
-| サプライチェーンを堅牢化したリリース | はい — SBOM、Sigstore、SLSA、Scorecard の目標 | 比較対象外 | README に記載なし | README に記載なし |
-| 可逆で検証済みのライフサイクル | はい — バックアップ、`apothem verify --json`、Apothem のファイルだけを削除し、残さざるを得なかったものを報告するアンインストール | chezmoi: `chezmoi verify` がすべてのターゲットをチェックする。Stow: シンボリックリンクのみ | README に記載なし | `.bak` バックアップと `ruler revert`。README に verify コマンドの記載なし |
-
-他のツールの方が優れている箇所は、名指しします：**rulesync** は 3 倍以上の数のツールに対応し、Apothem のマニフェストが同期しない MCP、無視ファイル、権限、レビューチェックを同期します。**ruler** は 2 倍近くの数のツールに対応し、独自の revert コマンドを備えています。Apothem は素のツール数を、同期の周囲に同梱されるガバナンス、監査、ライフサイクルの規律（コンフォーミティゲート、決定的な計画パイプラインと調査パイプライン、11 コマンドの監査フォートレス、永続メモリ、そして可逆で検証済みのライフサイクル）と引き換えにしています。これらは、どちらの同期ツールも備えていないものです。
+| | Apothem | chezmoi、GNU Stow | rulesync | ruler |
+| --- | --- | --- | --- | --- |
+| 各ツール固有の形式で書き込む | はい、20 ツール | いいえ: コピー、リンク、またはテンプレートへの値の埋め込み | はい、60 ツールと AGENTS.md および Agent Skills の標準 | 一部、33 ツール: ルールを各ツールの指示ファイルにまとめ、MCP サーバー、スキル、サブエージェントを変換 |
+| 同期するもの | ルール、スキル、サブエージェント、コマンド、フック、出力スタイル、ステータスライン、テンプレート。MCP サーバーは [3 つのツール](/docs/reference/mcp)で対応 | 任意のファイル | ルール、ignore ファイル、MCP サーバー、コマンド、サブエージェント、スキル、フック、権限、コードレビューのチェック | ルール、MCP サーバー、スキル、サブエージェント |
+| 独自のルールと、ファイルの[確認](/docs/usage/conformity-gate)を備える | はい | いいえ | いいえ。`checks` 機能はコードレビューのチェックをツールに送る | いいえ |
+| 計画と研究のコマンド | はい、`/plan` と `/research` | いいえ | いいえ | いいえ |
+| 監査コマンド | はい: `/audit` が 9 種類を実行し、`/elevate --scope security` が修正して再確認 | いいえ | いいえ | いいえ |
+| セッション間のメモリー | はい、Apothem のデータフォルダー内のファイルに保存 | 比較していない | README に記載なし | README に記載なし |
+| 署名付きリリース | はい: SBOM、Sigstore の署名、SLSA provenance | 比較していない | README に記載なし | README に記載なし |
+| インストールの確認と取り消し | `apothem verify`、`rollback`、`uninstall`、バックアップ付き | chezmoi: `chezmoi verify`。Stow: リンクのみ | README に記載なし | `.bak` バックアップと `ruler revert`。README に確認コマンドの記載なし |
 
 ### 出典
 
-いずれも 2026-10-02 に、その日時点での各プロジェクトの最新リリースを対象として取得しました。永続メモリの行のため、rulesync と ruler の README を 2026-10-15 に再度確認しました。どちらの README にもメモリ機能の記載はありません。
+rulesync と ruler の README は、メモリーの行のために 2026-10-15 に読み直しました。
 
-- rulesync（npm `rulesync`）: [README](https://github.com/dyoshikawa/rulesync#readme)
-  （サポート対象ツールの表: 60 のコーディングツールと 2 つのオープン標準）と
-  [ファイル形式リファレンス](https://github.com/dyoshikawa/rulesync/blob/main/docs/reference/file-formats.md)
-  （`checks` 機能）。
-- ruler（npm `@intellectronica/ruler`）: [README](https://github.com/intellectronica/ruler#readme)
-  （サポート対象エージェントの表、`--backup`、`revert`）。
-- chezmoi: [ホームページ](https://www.chezmoi.io/)と
-  [`chezmoi verify`](https://www.chezmoi.io/reference/commands/verify/)。
-- GNU Stow: [プロジェクトページ](https://www.gnu.org/software/stow/)
-  （「シンボリックリンクファームマネージャー」）。
+- rulesync（npm `rulesync`）: 対応ツールの表は [README](https://github.com/dyoshikawa/rulesync#readme)、`checks` は [file formats](https://github.com/dyoshikawa/rulesync/blob/main/docs/reference/file-formats.md)。
+- ruler（npm `@intellectronica/ruler`）: 対応ツール、`--backup`、`revert` は [README](https://github.com/intellectronica/ruler#readme)。
+- chezmoi: [ホームページ](https://www.chezmoi.io/)と [`chezmoi verify`](https://www.chezmoi.io/reference/commands/verify/)。
+- GNU Stow: [プロジェクトのページ](https://www.gnu.org/software/stow/)。
 
-## 比較の方法
+## 手作業と Apothem
 
-次の 3 つの軸に沿って比較します。
+めったに変わらない 1 つのツールであれば、手で編集するのに手間はかかりません。作業は、ツールが増えるほど、また、どこでも同じ内容にする必要があるルールが増えるほど大きくなります。
 
-1. **信頼できる情報源。** ルール、エージェント、コマンド、設定はどこにあるか。
-   Apothem は 1 つの共有コーパスを保持し、そこから各ハーネスのネイティブ形式をレンダリングします。
-   手作業で保守する設定は、ツールごとに 1 つのコピーを保持します。
-2. **ドリフトのコスト。** ルールを変更すると何が起こるか。
-   Apothem は `apothem update` で、変更をインストール済みのすべてのハーネスへ伝播します。
-   手作業で保守する設定では、各ツールのネイティブファイルを個別に編集し、記憶を頼りにそれらの整合を保つ必要があります。
-3. **検証。** 各ハーネスが正しく設定されていることをどう確認するか。
-   Apothem には `apothem verify --harness <name>` と `apothem doctor` が同梱されています。
-   手作業で保守する設定には、組み込みの検証がありません。
+| 作業 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| ルールをすべての場所で変更する | すべてのプロジェクトで、各ツールのファイルを編集 | プロファイルを編集してから `apothem update --harness all --project <path>` |
+| ファイルを確認する | 開いて読む | `apothem verify --harness <name>`、またはユーザー全体のすべてのインストールには `apothem doctor` |
+| 変更を取り消す | 自分で取っておいたコピーから戻す | `apothem rollback --harness <name>` |
+| 削除する | 各ファイルを探して削除 | `apothem uninstall --harness <name>`: Apothem が書き込んだものを削除し、残さざるを得なかったものを一覧表示 |
 
-## 機能マトリクス
+下の表のプロジェクト単位の列にあるツールでは、`doctor` を含むすべてのコマンドに `--project <path>` を追加してください。
 
-このマトリクスは、オペレーターが最初に頼る 2 つの代替手段、つまり各ハーネスのネイティブ設定を手作業で保守する方法と、それらのファイルを汎用の dotfile マネージャーで管理する方法に対して、Apothem を対比します。
+自分のスキル、コマンド、サブエージェントは、今ある場所にそのまま残ります。Apothem は自身のものをインストールし、あなたのもので扱うのはプロファイルに含まれるもの（ルールと、3 つのツールでは MCP サーバーなど）だけです。あなたも書き込む指示ファイルでは、マーカーで囲んだブロックを 1 つ保持し、あなたの文章は変更しません。
 
-| 機能 | 手作業で保守する設定 | dotfile マネージャー | Apothem |
-| ---------- | ---------------------- | --------------- | ------- |
-| 単一の共有された信頼できる情報源 | いいえ（ツールごとに 1 コピー） | いいえ（プロファイルではなくファイルを追跡） | はい（1 つのプロファイル） |
-| ハーネスネイティブな形式をレンダリング | 手動 | いいえ | はい（アダプターごとのマテリアライザー） |
-| ハーネス間のドリフト防止 | 手動での整合 | ファイル同期のみ | はい（`apothem update`） |
-| ハーネスごとのインストール／アンインストール | 手動 | 部分的（シンボリックリンク／コピー） | はい（`install` / `uninstall`） |
-| 組み込みの検証 | なし | なし | はい（`verify` / `doctor`） |
-| ツールごとの形式変換 | なし | なし | はい（`.mdc`、`.toml`、埋め込みの `.md`） |
-| 1 つの入力から 17 のハーネス | いいえ | いいえ | はい |
+各ツールについて、手で書くことになる内容と Apothem が書き込む内容は次のページにあります。
 
-## 比較ページ
-
-- [Apothem と他のハーネスフレームワークの比較](/docs/comparison/vs-other-harness-frameworks)
-- [vs 素の antigravity](/docs/comparison/vs-raw-antigravity)
-- [vs 素の claude-code](/docs/comparison/vs-raw-claude-code)
-- [vs 素の codebuddy](/docs/comparison/vs-raw-codebuddy)
-- [vs 素の codex](/docs/comparison/vs-raw-codex)
-- [vs 素の cursor](/docs/comparison/vs-raw-cursor)
-- [vs 素の gemini-cli](/docs/comparison/vs-raw-gemini-cli)
-- [vs 素の github-copilot](/docs/comparison/vs-raw-github-copilot)
-- [vs 素の glm](/docs/comparison/vs-raw-glm)
-- [vs 素の hermes](/docs/comparison/vs-raw-hermes)
-- [vs 素の kimi-code](/docs/comparison/vs-raw-kimi-code)
-- [vs 素の kiro](/docs/comparison/vs-raw-kiro)
-- [vs 素の open-claw](/docs/comparison/vs-raw-open-claw)
-- [vs 素の opencode](/docs/comparison/vs-raw-opencode)
-- [vs 素の qwen-code](/docs/comparison/vs-raw-qwen-code)
-- [vs 素の trae](/docs/comparison/vs-raw-trae)
-- [vs 素の windsurf](/docs/comparison/vs-raw-windsurf)
-- [vs 素の zed](/docs/comparison/vs-raw-zed)
-
-ハーネスごとのアダプターの詳細は、[ハーネスアダプター](/docs/harnesses)セクションを参照してください。
+| ユーザー全体のインストール | プロジェクト単位のインストール |
+| --- | --- |
+| [Antigravity](/docs/comparison/vs-raw-antigravity) | [CodeBuddy](/docs/comparison/vs-raw-codebuddy) |
+| [Claude Code](/docs/comparison/vs-raw-claude-code) | [Gemini CLI](/docs/comparison/vs-raw-gemini-cli) |
+| [Cline](/docs/comparison/vs-raw-cline) | [GitHub Copilot](/docs/comparison/vs-raw-github-copilot) |
+| [Codex](/docs/comparison/vs-raw-codex) | [GLM (Z.ai)](/docs/comparison/vs-raw-glm) |
+| [DeepSeek Harness](/docs/comparison/vs-raw-deepseek-harness) | [Grok Build](/docs/comparison/vs-raw-grok-build) |
+| [Hermes](/docs/comparison/vs-raw-hermes) | [Kimi Code](/docs/comparison/vs-raw-kimi-code) |
+| [Open-Claw](/docs/comparison/vs-raw-open-claw) | [Kiro](/docs/comparison/vs-raw-kiro) |
+| [OpenCode](/docs/comparison/vs-raw-opencode) | [Muse Code](/docs/comparison/vs-raw-muse-code) |
+| [Qwen Code](/docs/comparison/vs-raw-qwen-code) | [Trae](/docs/comparison/vs-raw-trae) |
+| | [Windsurf](/docs/comparison/vs-raw-windsurf) |
+| | [Zed](/docs/comparison/vs-raw-zed) |

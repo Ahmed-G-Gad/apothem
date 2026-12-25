@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/release/check_plugin_version_bump.py.
 
 Claude Code keeps a plugin user on the cached copy until the manifest

@@ -1,239 +1,29 @@
 ---
 title: "Open-Claw"
-description: "Apothem harness adapter for Open-Claw (Preview)."
+description: "What Apothem sets up for OpenClaw: skills and a rules file for each workspace, when it leaves your hook settings alone, size limits, and what an uninstall leaves to you."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** Open-Claw
-- **Install name:** `open-claw`
-- **Status:** Preview
-- **Native config:** `~/.openclaw/openclaw.json`
+OpenClaw gets Apothem's skills, a profile document, and a rules file in each of its
+workspaces. The adapter is a Preview.
 
-## Installation
+## Install
 
 ```bash
 apothem install --harness open-claw
 ```
 
-The adapter writes OpenClaw's user-global config file, projects the shared
-profile into a profile document, writes an Apothem rules file into each
-OpenClaw workspace, and installs Apothem support cohorts under the harness root.
-OpenClaw's native config is JSON; the materializer renders two entries,
-`skills.load.extraDirs` and the `bootstrap-extra-files` hook entry, and an
-existing file keeps its other keys.
+It installs into `~/.openclaw/` only. A config that `OPENCLAW_STATE_DIR`,
+`OPENCLAW_CONFIG_PATH` or a named OpenClaw profile puts elsewhere is not reached.
 
-**Files written:** `~/.openclaw/openclaw.json`, the profile document
-`~/.openclaw/apothem/rules/00-apothem-profile.md`, the rules file
-`<workspace>/apothem/AGENTS.md` in each workspace, and Apothem's data folder
-`~/.openclaw/.apothem/` (its context, learning and memory stores, and the
-support files under `~/.openclaw/.apothem/support/`)
+## What it writes
 
-Every install and update deletes every file in `~/.openclaw/apothem/rules/`
-that Apothem did not put there, after saving it in a backup set under
-`~/.apothem/backups/`. That backup is deleted once 10 newer backup sets of the
-harness exist, so keep your own files elsewhere.
-
-The profile document ends with an Apothem support files section that names
-the absolute directory under `~/.openclaw/.apothem/support/` each
-repository-style citation (`rules/<name>.md`, `templates/...`, `hooks/...`)
-resolves against.
-
-## Profile-to-native-config mapping
-
-The adapter authors two config entries:
-
-- It adds `~/.openclaw/.apothem/support/skills` to `skills.load.extraDirs`, the
-  list of extra skill directories OpenClaw reads, which is how OpenClaw finds
-  the installed skills. The entry goes after any entries you already list.
-- It adds `apothem/AGENTS.md` to the path list of the
-  `hooks.internal.entries.bootstrap-extra-files` entry, which is how OpenClaw
-  loads the Apothem rules file (see [Rules in each workspace](#rules-in-each-workspace)).
-
-Your other keys stay as they are, and Apothem never writes
-`hooks.internal.enabled`. The profile's identity, preferences, and rules go into
-the profile document and into each workspace's rules file. Shared commands,
-skills, helper definitions, rules, templates, and hook prompts are installed
-as support material under `~/.openclaw/.apothem/support/`.
-
-## Compatibility notes
-
-Preview adapter. OpenClaw loads the Apothem skills through
-`skills.load.extraDirs` and the Apothem rules through the rules file in each
-workspace. It does not load MCP servers from Apothem.
-
-### Rules in each workspace
-
-OpenClaw puts six files from a workspace into its system prompt: `AGENTS.md`,
-`SOUL.md`, `IDENTITY.md`, `USER.md`, `BOOTSTRAP.md`, and `MEMORY.md`. Its
-bundled `bootstrap-extra-files` hook adds more files that carry one of those
-names, with paths read relative to the workspace of each session. Apothem
-writes `apothem/AGENTS.md` into each workspace and lists that path in the
-hook's entry:
-
-```json
-{
-  "hooks": {
-    "internal": {
-      "entries": {
-        "bootstrap-extra-files": {
-          "enabled": true,
-          "paths": ["apothem/AGENTS.md"]
-        }
-      }
-    }
-  }
-}
-```
-
-The file holds the profile's managed block and a pointer to the rule index
-under `~/.openclaw/.apothem/support/`, through which the whole rule set is
-reached. Because the file is named `AGENTS.md`, OpenClaw also loads it in cron
-sessions and in the helper sessions another session starts, which get only
-some of the six files. Apothem never
-edits the workspace's own `AGENTS.md`: OpenClaw creates it from a template and
-the assistant working in that workspace edits it. A folder named `apothem` does
-not count as setup work, so a workspace that OpenClaw has not set up yet still
-gets its first-run files.
-
-Apothem writes the file into every workspace that exists in your home
-directory: `agents.defaults.workspace` (else `OPENCLAW_WORKSPACE_DIR`, else
-`~/.openclaw/workspace`), and the `workspace` of each `agents.entries` entry
-(or of each item of the older `agents.list`, which OpenClaw still reads when
-`agents.entries` is absent). The entry that owns the default workspace uses it
-directly when it has no `workspace` of its own: the one marked `default: true`
-(unless `agents.ownership` is `"explicit"`), else a sole entry. Any other entry
-without its own `workspace` uses `<agents.defaults.workspace>/<id>`, else
-`~/.openclaw/workspace-<id>`, with the id spelled as OpenClaw spells it in
-folder names: lowercase, and characters other than letters, digits, `_` and
-`-` turned into `-` (so `Bob Smith` uses `workspace-bob-smith`).
-
-- A workspace that does not exist yet is skipped without a message: once
-  OpenClaw creates it, `apothem verify --harness open-claw` fails until you run
-  `apothem update --harness open-claw`.
-- These are skipped, each with one warning: a workspace outside your home
-  directory, one reached through a link (a symbolic link or a Windows
-  junction), a path that is a file, a workspace where `apothem/AGENTS.md` is a
-  folder, and a workspace whose `apothem` folder is itself another workspace
-  (its `AGENTS.md` would be that workspace's own). Apothem never
-  writes or deletes through a link: a rules file in a workspace that has since
-  become a link is left in place, with a warning to delete its Apothem block by
-  hand.
-- When a workspace leaves the config, or a file no longer fits (see the size
-  limits below), the next install or update takes the Apothem block out of the
-  file it wrote there. The file and its `apothem` folder go when nothing else is
-  left in them; text you added outside the block stays.
-
-If your config already has a `bootstrap-extra-files` entry, Apothem adds its
-path to the list the hook reads: the first non-empty one of `paths`,
-`patterns`, and `files`. It never starts a second list that would hide yours.
-
-**When Apothem leaves the hook alone.** In these cases the install writes the
-rules file but does not change the hook settings, and prints a warning:
-
-- `hooks.internal.enabled` is `false`: you turned internal hooks off.
-- The `bootstrap-extra-files` entry has `enabled: false`.
-- `hooks.internal.enabled` is `true` and no hook is named under
-  `hooks.internal.entries` (and `hooks.internal.load.extraDirs` is empty).
-  OpenClaw then loads every eligible hook, and naming a first hook would switch
-  the others off. Name the hooks you use, then run the update. Hook packs you
-  installed with OpenClaw are listed in OpenClaw's own state database, which
-  Apothem does not read, so Apothem treats this case the same way even when
-  such a pack is installed.
-- `openclaw.json` holds comments or other JSON5 syntax (see
-  [Comments in `openclaw.json`](#compatibility-notes)).
-
-When the rules file fits no workspace within both size limits, the install
-writes no file and adds no path to the hook entry.
-
-**Size limits.** OpenClaw injects at most 20,000 characters per file and 60,000
-in total (`agents.defaults.bootstrapMaxChars` and `bootstrapTotalMaxChars`; an
-`agents.entries` entry can set its own values, which win for its workspace).
-OpenClaw counts characters in UTF-16 units, so an emoji counts as two, and
-Apothem counts the same way, line endings included (a Windows line break counts
-as two). With the default profile the rules file is a few
-thousand characters.
-
-The rules file loads after the six workspace files and after the other files
-of the `bootstrap-extra-files` entry. In a workspace where it would go over the
-per-file limit, or past the room the total leaves, OpenClaw would cut it or
-skip it, so the rules would arrive broken: Apothem does not write it there,
-says why in a warning, and takes out a copy an earlier install left. When
-several entries share a workspace, the smallest limit counts. (OpenClaw
-behavior per its
-[hooks configuration](https://docs.openclaw.ai/automation/hooks/configuration),
-[bundled hooks](https://docs.openclaw.ai/automation/hooks/bundled-hooks) and
-[workspace and bootstrap](https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap)
-docs, read 2026-11-09.)
-
-A rules file whose Apothem block lost its END marker keeps the old Apothem text
-below its BEGIN marker, and an update writes Apothem's block beside it, so that
-old text counts against the per-file limit. When a rules file over the limit
-holds a BEGIN marker that starts no whole block (its END marker is gone, or the
-marker is yours), the warning names the file and each such marker by its line.
-It then names every marker line the fix for that file changes, the same lines
-the other warnings for the file give, for example "change line 3 by adding a
-word inside its comment" ("change lines 3 and 9 by adding a word inside each
-comment" for two, which can include a BEGIN marker you quote in a code block).
-When the file ends inside a code block that no line closes, it first says to
-add that code block's closing line, for example "add a line of 3 backticks
-below line 12". Where a Markdown viewer may read that code block otherwise
-than Apothem (a line above it may start an HTML block, or a list item's text
-goes on at the left margin above it and an indented line follows), the
-warning names no lines to change: it says Apothem cannot give the steps and
-names the line that opens the code block, as the other warnings for the file
-do (see
-[Follow a numbered fix](/docs/install/troubleshooting#follow-a-numbered-fix)).
-It says to delete the old text below the marker by hand, keeping your own
-text, or to shorten the profile's custom rules, or to raise the limit.
-
-### Skills
-
-**Name clashes.** OpenClaw reads skills from these sources, highest precedence
-first, and when the same skill name appears in more than one place the highest
-source wins: the workspace `skills/` folder, the workspace `.agents/skills/`
-folder, `~/.agents/skills` (default state directory only), the state
-directory's `skills/` folder (`~/.openclaw/skills` by default), workshop
-skills, bundled and custodian skills, and then the folders listed under
-`skills.load.extraDirs` together with plugin skills. A session that runs in a
-separate execution workspace, a folder other than its own workspace, also reads
-that folder's `skills/` and `.agents/skills/` folders after all of these, so an
-Apothem skill wins over a skill of the same name kept there. The Apothem directory is an
-`extraDirs` entry, so a skill of the same name that you keep in any of the
-earlier sources is the one OpenClaw uses, and the Apothem copy of that skill
-stays unused on disk. Apothem writes only to `openclaw.json`,
-`~/.openclaw/apothem/rules/`, `~/.openclaw/.apothem/` and each workspace's
-`apothem/AGENTS.md`, never into those earlier folders, so install, update, and
-uninstall do not replace a skill you keep there.
-
-`agents.defaults.skills` is the allowlist of skill names, and an
-`agents.entries.<id>.skills` list replaces it for the entry it belongs to.
-Apothem edits neither list, so if you keep one, check that it names the Apothem
-skills you want.
-`apothem update` keeps keys you add to `openclaw.json`. MCP servers live in
-the `mcp.servers` block of the OpenClaw config, which you manage with
-`openclaw mcp add` and the related subcommands; the adapter writes no entries
-there. (OpenClaw behavior per its [skills](https://docs.openclaw.ai/tools/skills),
-[skills config](https://docs.openclaw.ai/tools/skills-config),
-[config extensions](https://docs.openclaw.ai/gateway/config-extensions), and
-[MCP CLI](https://docs.openclaw.ai/cli/mcp) docs, read 2026-11-03.)
-
-**Comments in `openclaw.json`.** OpenClaw reads its config as JSON5, and Apothem
-rewrites the file as plain JSON. When the file carries comments or other JSON5
-syntax, Apothem never rewrites it:
-
-- If the `skills.load.extraDirs` entry is missing, install stops with a message
-  that the file carries comments or JSON5 syntax.
-- If only the hook entry is missing, install and update go on, write the
-  workspace rules files, and print a warning that says what to add (the path
-  goes into the list your `bootstrap-extra-files` entry already uses, if it has
-  one). Until you add it, `apothem verify` fails.
-- Entries Apothem wrote before you added comments stay exactly as they are,
-  and update goes on. When the size limits or your hook settings call for
-  Apothem's path to come out of the hook entry, the warning asks you to remove
-  it by hand; a rules file that no longer fits is still taken out.
-
-Merge these entries into your file yourself, or convert the file to plain JSON,
-then run the install again:
+| Path | What it is |
+| --- | --- |
+| `~/.openclaw/openclaw.json` | Two entries (below). Your other keys stay |
+| `<workspace>/apothem/AGENTS.md` | The [rules file](#rules-in-each-workspace): one block with your profile, where the rule index is, and Apothem's working disciplines |
+| `~/.openclaw/apothem/rules/00-apothem-profile.md` | Your profile again, with the full paths of the support files |
+| `~/.openclaw/.apothem/support/` | The skills, commands, helpers, rules, templates and hook texts |
+| `~/.openclaw/.apothem/contexts/`, `learning/`, `memory/` | Your data. The profile's `workspace` settings do not move it |
 
 ```json
 {
@@ -255,167 +45,166 @@ then run the install again:
 }
 ```
 
-An entry you add yourself counts as yours: uninstall leaves it in place.
+The first entry makes OpenClaw find the skills, and the second the rules file. Each goes
+after entries of yours.
 
-## Verification
+- **Keep nothing of yours in `~/.openclaw/apothem/rules/`.** Every install and update
+  deletes each file there that Apothem did not write. It is saved under
+  `~/.apothem/backups/` first, but that copy goes once 10 newer backup sets exist.
+- **MCP servers** are yours: use [`openclaw mcp add`](https://docs.openclaw.ai/cli/mcp).
+  Apothem writes none.
 
-```bash
-apothem verify --harness open-claw
-```
+**Browser and desktop:** browser control is built in: OpenClaw runs a separate browser profile that it controls. Desktop control comes from an MCP server you add.
 
-The verify command confirms that:
+### If `openclaw.json` has comments
 
-1. The native config exists at the expected path.
-2. Each managed target exists; managed files are non-empty, and JSON or YAML
-   configs parse. Add `--profile PATH` to also confirm that the installed files
-   match that profile.
-3. `skills.load.extraDirs` in the native config lists
-   `~/.openclaw/.apothem/support/skills`. Without that entry OpenClaw does not
-   load the installed skills; `apothem update` adds it back.
-4. The `bootstrap-extra-files` entry lists `apothem/AGENTS.md` in the list the
-   hook reads, unless your own settings keep Apothem from registering it (see
-   [Rules in each workspace](#rules-in-each-workspace)).
-5. Every workspace Apothem finds holds `apothem/AGENTS.md` with its managed
-   block. A workspace created after the install fails this check until
-   `apothem update` writes the file. A workspace where the install reported the
-   file over a size limit fails it until you shorten the profile's custom rules
-   or raise the limit and then run the update; a link, a path outside your home
-   directory and a missing workspace are not checked. `apothem status` reports
-   a rules file whose block was edited.
-6. No file Apothem keeps its block in (the profile document and each rules
-   file, one in a workspace the install no longer uses included) holds a BEGIN
-   marker that starts no whole block, two or more whole blocks between
-   Apothem's markers, or marker pairs Apothem cannot tell from your text. An
-   update keeps such a marker, or leaves such a file as it is, so the check
-   fails until you fix the file by hand as the `Note:` line says. A rules file
-   is written only while it fits the per-file limit, and old Apothem text you
-   keep below a marker line you change counts against it, so the note says the
-   next update writes Apothem's block "if the file then fits OpenClaw's
-   per-file limit (bootstrapMaxChars)"; when it does not, the update names the
-   file in its size warning (see
-   [A file has an Apothem BEGIN marker with no END marker](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker),
-   [A file holds two blocks between Apothem's markers](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)
-   and
-   [Apothem cannot tell its block from your text](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)).
+OpenClaw reads its config as JSON5. Apothem can only write plain JSON, so it never
+rewrites a file with comments or other JSON5 syntax.
 
-## Updating
+- **Without the skills entry,** the install stops and says so.
+- **Without only the hook entry,** install and update go on, write the rules files, and
+  print a warning with what to add. `verify` fails until you add it.
+- **Entries already there** stay. If Apothem's path should come out of the hook entry, a
+  warning asks you to remove it.
 
-```bash
-apothem update --harness open-claw
-```
+Add the two entries above yourself, or make the file plain JSON and install again. If your
+hook entry already has a list, add the path to that list. An uninstall leaves entries you
+added.
 
-Re-derives the profile document and each workspace's rules file from the
-current shared profile state and refreshes the support files; `openclaw.json`
-keeps the keys it already has, and the Apothem entries in
-`skills.load.extraDirs` and the hook entry stay listed once however often you
-update. Each update writes Apothem's path last in the hook entry's list, so it
-moves to the end if you put entries after it. Text you add to a rules file
-outside its managed block stays. A rules file in a workspace the install no
-longer uses loses its block. When that leaves a BEGIN marker with no END marker
-in the file (a line of yours, or what is left of an older block that lost its
-END marker), the update names the file and the marker's line, with a
-numbered step that changes that line so it no longer reads as a marker;
-`apothem verify` fails until you change it. Any old Apothem text below it is
-then yours to delete by hand. If such a file holds two different blocks
-between Apothem's markers, the update leaves it as it is and names each block
-by its lines, or Apothem's block and the marker lines around it. Follow one of
-the warning's numbered fixes, which change BEGIN marker lines in place: with
-Apothem's block kept, the next install, update or uninstall then takes it out,
-and with every BEGIN marker line changed, Apothem finds no block of its own
-there. If Apothem cannot tell its block in that
-file from your text (the block sits inside a code block of yours, say), the
-update leaves the file as it is too, and its warning names each marker pair
-with how to fix it; once you fix it, the next install, update or uninstall
-takes Apothem's block out (see
-[Apothem cannot tell its block from your text](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)).
-Until then, `apothem verify` fails and names the file (see
-[Verification](#verification)).
-Run after editing `~/.config/apothem/profile.yaml` or upgrading the
-installed Apothem package.
+## Rules in each workspace
 
-## Uninstalling
+OpenClaw puts six files of a workspace into its system prompt: `AGENTS.md`, `SOUL.md`,
+`IDENTITY.md`, `USER.md`, `BOOTSTRAP.md` and `MEMORY.md`. Its `bootstrap-extra-files` hook
+adds more files with one of those names. So Apothem writes `apothem/AGENTS.md` beside them
+and never edits the workspace's own `AGENTS.md`. OpenClaw loads the file in cron sessions
+and in sessions that another session starts, too. A workspace that is not set up yet still
+gets its first-run files.
 
-```bash
-apothem uninstall --harness open-claw
-```
+The file holds your profile, where the full rules are, and the short list of working
+disciplines the other tools get in their instruction file: check a request's premises, never
+invent facts, say what was checked.
 
-Removes what the adapter added: its entry in `skills.load.extraDirs`, its path
-in the hook entry (and the entry itself when Apothem created it), the managed
-block in each workspace's `apothem/AGENTS.md` (the file and folder go when
-nothing else is left in them), the profile document, and the support tree. Your
-own keys in `openclaw.json` stay, including your own `extraDirs` entries and
-hook settings, the workspace's own files stay as they are, and `openclaw.json`
-is deleted only when Apothem created it and nothing of yours is left.
+### Which workspaces get it
 
-Some leftovers need your hand:
+Every workspace that exists inside your home directory:
 
-- **Apothem's entries in an `openclaw.json` that holds comments or other JSON5
-  syntax.** Uninstall stops before it changes anything and exits with an error
-  that names the entries to remove.
-- **A rules file reached through a link that still holds the Apothem block.**
-  Uninstall removes everything else, leaves that file in place, and reports the
-  uninstall as unfinished (exit code 2), naming the link. The report
-  also says whether OpenClaw still loads the file: it does while
-  `openclaw.json` names it in a workspace OpenClaw uses, because Apothem could
-  not change `openclaw.json` or because a pattern of your own matches it.
-- **A rules file Apothem cannot rewrite** (in a folder you cannot write to, or
-  a read-only file on Windows). Uninstall
-  reports an error that names the file, cleans the rules files in the other
-  workspaces, and stops before it changes `openclaw.json` or the support files.
-- **A rules file where Apothem cannot tell its block from your text** (the
-  block sits inside a code block of yours, say). Uninstall removes everything
-  else, leaves that file as it is, and reports the uninstall as unfinished
-  (exit code 2). Its warning names each marker pair and gives numbered
-  fixes: follow the one whose case is true before you run the uninstall
-  again.
+- **The default one:** `agents.defaults.workspace`, else `OPENCLAW_WORKSPACE_DIR` (a full
+  path; a relative one is skipped with a note), else `~/.openclaw/workspace`.
+- **The `workspace` of each `agents.entries` entry,** or of each item in the older
+  `agents.list` when there is no `agents.entries`.
+- **For an entry without a `workspace`:** the default one, if the entry has `default: true`
+  (unless `agents.ownership` is `"explicit"`) or is the only entry. Otherwise
+  `<agents.defaults.workspace>/<id>`, else `~/.openclaw/workspace-<id>`. The id is in
+  lowercase, with `-` for anything but letters, digits, `_` and `-`: `Bob Smith` becomes
+  `bob-smith`.
 
-In each case Apothem records the uninstall as unfinished and keeps its install
-record, even if you later add your own text beside the block. Remove the named
-entries, or the Apothem block (or the file), or fix the file, then run the
-uninstall again to finish. A rules file whose Apothem block lost its END line
-is left as it is too, with a warning that names it, but the uninstall still
-finishes; delete the rest of the block by hand. While the install stays in
-place, each install and update names such a file in a workspace the install no
-longer uses, until you delete the rest of the block. Once an uninstall has
-finished, Apothem names the file again only when a later install writes into
-its workspace. In a workspace the install uses, an install or update keeps the
-text of such a rules file, writes Apothem's block apart from it and names the
-file. The shared profile YAML and Apothem engine are unaffected.
+What is skipped:
 
-## Conformity gate
+- **A workspace that does not exist yet,** without a message. Once OpenClaw creates it,
+  `verify` fails until you run `apothem update --harness open-claw`.
+- **With a warning:** a workspace outside your home directory, one behind a link or a
+  Windows junction, a path that is a file, one where `apothem/AGENTS.md` is a folder, and
+  one whose `apothem` folder is itself a workspace.
 
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
+When a workspace leaves the config, the next install or update takes Apothem's block out
+of its file. Your text in it stays. If the workspace is now a link, the file stays, and a
+warning asks you to delete the block by hand.
 
-Run it from your project folder. On Windows, use `python` in place of
-`python3` and the full path, since Windows PowerShell and cmd do not expand
-`~`:
-`$HOME\.apothem\src\apothem\conformity\gate.py` in PowerShell, or
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` in cmd. The path is
-where the installer puts the engine, and `-E -s` keeps your `PYTHONPATH` and
-user site-packages out of the gate; [Conformity gate](/docs/conformity-gate)
-explains both and the other installs.
+### When Apothem leaves the hook alone
 
-## Troubleshooting
+It writes the rules file, does not touch your hook settings, and warns you, when:
 
-| Symptom | Fix |
-|---------|-----|
-| Config file not found | Re-run `apothem install --harness open-claw` |
-| Verification failed | Run `apothem update --harness open-claw`, then verify again. If the `Note:` line names a file with an Apothem marker to fix, such as a rules file, an update does not clear it: fix that file by hand as the note says, then verify again (see [Verification](#verification), item 6) |
-| Unexpected config content | Apothem authors only its entry in `skills.load.extraDirs` and its path in the `bootstrap-extra-files` hook entry in `openclaw.json` (plus `enabled: true` when it creates that entry), and keeps the keys already in it, so profile content does not land there. Profile content lands in `~/.openclaw/apothem/rules/00-apothem-profile.md` and in each workspace's `apothem/AGENTS.md`: check `~/.config/apothem/profile.yaml` or `--profile PATH`, then re-run the command under [Updating](#updating) |
-| Install stops with a message about comments or JSON5 syntax in `openclaw.json`, or warns that it holds JSON5 syntax | Apothem does not rewrite a file it would have to strip comments from. Add both entries shown under [Compatibility notes](#compatibility-notes) yourself (the `skills.load.extraDirs` entry and the `bootstrap-extra-files` hook entry), or convert the file to plain JSON, then run the install again |
-| OpenClaw does not follow the Apothem rules | Run `apothem verify --harness open-claw` and check the install warnings: a workspace that did not exist at install time, internal hooks turned off, or open hook discovery leave the rules unloaded (see [Rules in each workspace](#rules-in-each-workspace)). Then run `apothem update --harness open-claw` |
-| An Apothem skill does not appear in OpenClaw | A skill of the same name in the workspace, `~/.agents/skills`, `~/.openclaw/skills`, or among OpenClaw's workshop or bundled skills takes precedence over the Apothem copy (see [Compatibility notes](#compatibility-notes)). Also run `apothem verify --harness open-claw`, and check that any `agents.defaults.skills` or `agents.entries.<id>.skills` allowlist you keep names the skill |
+- `hooks.internal.enabled` is `false`, or the `bootstrap-extra-files` entry has
+  `enabled: false`. You turned it off.
+- `hooks.internal.enabled` is `true`, `hooks.internal.entries` names no hook, and
+  `hooks.internal.load.extraDirs` is empty. OpenClaw then loads every hook it can, and
+  naming one would switch the others off. Name the hooks you use, then update. Apothem
+  cannot see hook packs you installed with OpenClaw, so it treats that case the same.
+- `openclaw.json` [has comments](#if-openclawjson-has-comments).
 
-## Configuration knobs
+If your entry already has a list, Apothem adds its path to the one the hook reads: the
+first of `paths`, `patterns` and `files` that is not empty. It never sets
+`hooks.internal.enabled`.
 
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--dry-run` | `false` | Preview install without writing files. |
+### Size limits
 
-## See also
+OpenClaw takes at most 20,000 characters per file and 60,000 in total
+(`agents.defaults.bootstrapMaxChars` and `bootstrapTotalMaxChars`; an `agents.entries`
+entry can set its own). The rules file has about 7,000 with the default profile, over half
+of them the working disciplines, and loads after the six files and your other extra files.
 
-- [All harnesses](/docs/harnesses) — the full catalog of supported tools
-- [Install guide](/docs/install) — install Apothem into this harness
-- [`apothem harnesses` reference](/docs/cli-reference/harnesses) — list and inspect adapters from the CLI
+- **Where only the disciplines make it too long,** they are left out and a warning says so.
+- **Where it would not fit whole, it is not written.** A warning says why, and an earlier
+  copy is taken out. If it fits in no workspace, the hook gets no path either.
+- **To fix it,** shorten the profile's custom rules or raise the limit, then update.
+- **Counting** is as in OpenClaw: an emoji and a Windows line break are two each. When
+  entries share a workspace, the smallest limit counts.
+- **Old Apothem text counts too.** A block that lost its END marker leaves its text in the
+  file. The warning then names the lines to change
+  ([numbered fixes](/docs/install/troubleshooting#follow-a-numbered-fix)).
+
+OpenClaw's behavior here is from its pages on
+[hooks configuration](https://docs.openclaw.ai/automation/hooks/configuration),
+[bundled hooks](https://docs.openclaw.ai/automation/hooks/bundled-hooks) and
+[workspaces](https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap),
+read 2026-12-22.
+
+## Skills in OpenClaw
+
+- **A skill of yours with the same name wins.** OpenClaw takes the first it finds, in this
+  order: the workspace's `skills/` and `.agents/skills/`, `~/.agents/skills` (default state
+  folder only), `~/.openclaw/skills`, workshop skills, bundled and custodian skills, then
+  `skills.load.extraDirs` (Apothem's) with plugin skills. Only the `skills/` and
+  `.agents/skills/` of a separate execution workspace come later.
+- **An allowlist can hide them.** If you keep `agents.defaults.skills`, or
+  `agents.entries.<id>.skills`, which replaces it for that entry, add the Apothem skills
+  you want. Apothem edits neither.
+- **Names.** OpenClaw has its own `/goal` and would give a skill of that name a numbered
+  one, so Apothem's is left out
+  ([names on each install](/docs/reference/harness-registry#command-names-on-each-install-path)).
+
+From OpenClaw's pages on [skills](https://docs.openclaw.ai/tools/skills),
+[skills config](https://docs.openclaw.ai/tools/skills-config) and
+[config extensions](https://docs.openclaw.ai/gateway/config-extensions), read 2026-12-22.
+
+## Check, update and uninstall [#uninstalling]
+
+[The shared section](/docs/harnesses#check-update-and-uninstall) covers all three. For
+OpenClaw:
+
+- **Verify** also checks that `openclaw.json` has both entries, unless
+  [your settings keep the hook out](#when-apothem-leaves-the-hook-alone), and that every
+  workspace it can write to has the rules file with its block. It fails on a file with
+  marker lines Apothem cannot read, also in a workspace no longer in use. It passes when
+  someone edited Apothem's block: `apothem status` shows that as `drift`.
+- **Update** puts Apothem's path last in the hook's list again.
+- **Uninstall** takes out both entries, the rules files and the support files. Your
+  workspace files stay.
+
+Some leftovers need your hand. The uninstall names each one:
+
+| What is left | What the uninstall does |
+| --- | --- |
+| Apothem's entries in an `openclaw.json` with comments | Stops before it changes anything and names the entries |
+| A rules file behind a link, with Apothem's block | Removes the rest, exits `2`, and says whether OpenClaw still loads the file |
+| A rules file it cannot write, such as a read-only one on Windows | Cleans the other workspaces, then stops with an error. `openclaw.json` and the support files stay |
+| A rules file where [Apothem cannot tell its block from your text](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text) | Removes the rest, exits `2`, and gives numbered fixes |
+| A rules file whose block [lost its END marker](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker) | Finishes with a warning. Delete the rest of the block by hand |
+
+In the first four cases the uninstall
+[has not finished](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish). Fix
+what it names, then run it again.
+
+## Problems and fixes
+
+| What you see | What to do |
+| --- | --- |
+| OpenClaw does not follow the Apothem rules | Run `apothem verify --harness open-claw` and read the install's warnings. The workspace may be new, or [the hook was left alone](#when-apothem-leaves-the-hook-alone). Then run `apothem update --harness open-claw` |
+| `verify` still fails after an update | Its note names marker lines to fix, a file over the [size limit](#size-limits), or an entry to add. Do that first |
+| The install stops, or warns, about comments or JSON5 syntax | [Add the entries yourself](#if-openclawjson-has-comments), or make the file plain JSON |
+| An Apothem skill does not appear | A skill of the same name wins, or an allowlist leaves it out ([skills](#skills-in-openclaw)) |
+| Your profile is not in `openclaw.json` | It is in the profile document and the rules files |
+
+The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),
+[conformity gate](/docs/harnesses#conformity-gate) and
+[common problems](/docs/harnesses#common-problems).

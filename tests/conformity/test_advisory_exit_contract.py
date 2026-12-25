@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Cohort-wide advisory exit-contract test.
 
 The conformity gate classifies a standalone validator as *advisory* when its

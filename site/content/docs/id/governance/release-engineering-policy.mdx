@@ -1,150 +1,102 @@
 ---
 title: "Kebijakan rekayasa rilis"
-description: "Lima kebijakan kanonik untuk versioning, penandaan rilis, siklus penghentian, perubahan yang tidak kompatibel, dan prosedur rollback."
+description: "Cara Apothem memberi versi dan tag pada rilis, menghentikan bertahap dan membuang fitur, memasukkan perubahan yang tidak kompatibel, dan membatalkan rilis yang buruk."
 machineTranslated: true
-sourceHash: "6265d8a001812a5b"
+sourceHash: "907ab675a679bc2a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Lima kebijakan mengatur cara `apothem` dirilis.
+## 1. Semantic versioning
 
-## 1. Versioning semantik
-
-Proyek ini dirilis mengikuti [Semantic Versioning 2.0](https://semver.org/).
-Nomor versi berbentuk `MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]`.
+Versi mengikuti [Semantic Versioning 2.0](https://semver.org/):
+`MAJOR.MINOR.PATCH`.
 
 | Kenaikan | Pemicu |
 |------|----------|
-| **MAJOR** | Perubahan yang tidak kompatibel pada skema artefak, pengidentifikasi mandat (CM-N / TM-N / CP-N), atau kontrak hook |
-| **MINOR** | Aturan, pekerja terdelegasi, command, skill, atau peristiwa hook yang baru, atau perluasan skema yang tetap kompatibel |
-| **PATCH** | Klarifikasi, penambahan anti-pola, perbaikan dokumentasi, suntingan yang tidak mengubah perilaku |
-
-Tag kandidat menggunakan format `vX.Y.Z-rc.N` (kandidat rilis)
-atau `vX.Y.Z-alpha.N` / `vX.Y.Z-beta.N` (akses awal).
+| **MAJOR** | Perubahan yang tidak kompatibel pada skema artefak, pengenal ketentuan wajib (CM-N / TM-N / CP-N), atau kontrak hook |
+| **MINOR** | Aturan, agen pembantu, perintah, skill, peristiwa hook baru, atau perluasan skema yang tetap kompatibel |
+| **PATCH** | Klarifikasi, perbaikan dokumentasi, dan suntingan yang tidak mengubah perilaku |
 
 ## 2. Tag rilis
 
-Setiap rilis mendaratkan tag git bertanda tangan berbentuk `vMAJOR.MINOR.PATCH`
-di `main`. Tag tersebut memicu `.github/workflows/release.yml`, yang
-membangun, menandatangani, menghasilkan SBOM dan provenance SLSA-3, serta
-memublikasikan halaman GitHub Release.
-
-Konvensi tag:
-
-- **Format** — tepat `vMAJOR.MINOR.PATCH`. Tanpa awalan `release-`,
-  tanpa akhiran `-final`.
-- **Anotasi** — setiap tag adalah tag beranotasi (`git tag -a -s`)
-  yang membawa ringkasan catatan rilis dalam pesan tag.
-- **Tanda tangan** — setiap tag ditandatangani dengan GPG. Alur kerja rilis
-  juga menghasilkan tanda tangan cosign keyless Sigstore pada setiap
-  artefak dan catatan provenans SLSA-3, keduanya dilampirkan ke
-  halaman GitHub Release.
+- **Format:** persis `vMAJOR.MINOR.PATCH`, pada `main`. Jangan mendorong tag
+  kandidat seperti `vX.Y.Z-rc.1`: tag itu cocok dengan pemicu `v*.*.*` pada alur
+  kerja rilis, npm, dan VS Code, dan `release.yml` menandai setiap rilis yang
+  diterbitkannya sebagai final.
+- **Beranotasi dan bertanda tangan GPG:** `git tag -a -s`, dengan ringkasan rilis
+  di pesannya.
+- **Yang dipicunya:** `.github/workflows/release.yml` membangun artefak,
+  menandatangani masing-masing dengan tanda tangan cosign keyless Sigstore,
+  menghasilkan SBOM dan catatan asal-usul SLSA level 3, lalu menerbitkan GitHub
+  Release.
 
 ### Model rilis: aditif
 
-Rilis bersifat aditif. Setiap rilis menambahkan satu commit di `main` dan satu
-tag; `main` tidak pernah di-force-push, dan tidak ada tag, GitHub Release, atau
-versi npm yang telah dipublikasikan yang dihapus, dipindahkan, atau digunakan
-ulang. Setiap rilis mempertahankan tag-nya, GitHub Release-nya, dan versi npm-nya, dan semuanya tetap terpublikasi. Versi npm
-tidak dapat diubah: `name@version` yang telah dipublikasikan tidak pernah dapat
-diganti, dan nomor yang pernah di-unpublish tidak pernah dapat digunakan lagi.
-Pemasangan yang dipatok dan build yang dapat direproduksi bergantung pada setiap
-tag yang telah dipublikasikan. Runbook
-[siklus rilis](/docs/runbooks/release-cycle) dan
-[pemulihan rilis](/docs/runbooks/release-recovery) sama-sama mengikuti model
-ini.
+Setiap rilis menambah satu commit pada `main` dan satu tag. `main` tidak pernah
+di-force-push. Tidak ada tag terbitan, GitHub Release, atau versi npm yang
+dihapus, dipindahkan, atau dipakai ulang; semuanya tetap terbit. Versi npm tidak
+dapat diubah: `name@version` yang sudah terbit tidak pernah bisa diganti, dan
+nomor yang dibatalkan terbitnya tidak pernah bisa dipakai lagi. Instalasi yang
+dipin dan build yang dapat direproduksi bergantung pada setiap tag terbitan.
 
-Aturan fasad rilis repositori (bagian Release Facade dari instruksi
-kontributor) menyatakan model ini. Persyaratan untuk hanya menampilkan versi
-saat ini, yang dicerminkan dalam aturan freshness-facade, berlaku untuk apa yang
-dinyatakan permukaan publik. Persyaratan itu tidak membatasi rilis mana yang
-tetap terpublikasi.
+Aturan fasad rilis dalam instruksi kontributor menyatakan model yang sama.
+Persyaratannya tentang hanya versi terkini mencakup apa yang dikatakan halaman
+publik, bukan rilis mana yang tetap terbit.
 
-## 3. Kebijakan penghentian
+## 3. Kebijakan penghentian bertahap
 
-Lini dukungan publik saat ini adalah minor terbaru yang telah dirilis. Ketika
-proyek memiliki beberapa minor publik, matriks versi yang didukung di
+Jalur yang didukung adalah minor terbaru yang sudah dirilis. Tabel
 [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
-adalah sumber kebenaran untuk setiap jendela dukungan tambahan yang hanya
-mencakup perbaikan kritis.
+adalah sumber kebenaran untuk minor lain yang didukung.
 
-Irama penghentian:
+1. **Umumkan** penghentian bertahap di bawah `### Deprecated` dalam
+   `CHANGELOG.md`, pada rilis yang menetapkannya. Catatan rilis mengulanginya.
+2. **Pertahankan** fitur usang itu setidaknya satu siklus minor penuh.
+3. **Buang** fitur itu dalam rilis `MAJOR`, dengan baris `### Removed` di
+   `CHANGELOG.md` dan entri migrasi di
+   [panduan cara melakukan](/docs/how-to-guides).
 
-- **Pengumuman** — simbol atau perilaku yang dinyatakan usang
-  diumumkan di bagian `CHANGELOG.md` `### Deprecated` dari
-  rilis tempat penghentian itu mendarat. Catatan rilis
-  mencerminkan pengumuman penghentian tersebut.
-- **Jendela tenggang** — simbol yang dinyatakan usang tetap tersedia
-  selama minimal satu siklus minor penuh sebelum dihapus.
-- **Penghapusan** — penghapusan mendarat pada kenaikan `MAJOR`. Setiap
-  simbol yang dihapus membawa baris `CHANGELOG.md` `### Removed` dan
-  entri panduan migrasi di bawah
-  [Panduan praktis](/docs/how-to-guides).
+### Batas minimum runtime
 
-### Batas bawah runtime
+Apothem menyatakan dua: `requires-python = ">=3.10"` di `pyproject.toml` dan
+`"engines": {"node": ">=18"}` di `package.json`.
 
-Apothem mendeklarasikan dua batas bawah runtime: `requires-python = ">=3.10"` di
-`pyproject.toml` dan `"engines": {"node": ">=18"}` di `package.json`.
-
-- **Setiap batas bawah yang dideklarasikan diuji.** Batas bawah Python berjalan
-  di matriks CI `quality` dan alur kerja `CI Matrix`. Alur kerja `npm Shim`
-  menjalankan shim npm pada batas bawah Node dan pada setiap mayor LTS yang
-  lebih baru: alur kerja ini memeriksa galat prasyarat yang hilang,
-  `node bin/apothem.mjs --version`, pemasangan dry-run di direktori home yang
-  terisolasi, dan tarball yang telah dikemas melalui `npx`. Runtime yang tidak
-  diuji tidak dideklarasikan.
-- **Akhir masa pakai diungkapkan.** Ketika runtime yang masih menjadi batas
-  bawah yang dideklarasikan mencapai akhir masa pakai (end of life) di
-  upstream, [panduan instalasi](/docs/install#prerequisites-at-a-glance) menyatakannya
-  dan menyebutkan versi yang sebaiknya dipilih. Python 3.10 mencapai akhir masa
-  pakai pada 2026-10-01; Node.js 18 dan 20 pada 2025-04-30 dan 2026-04-30.
-  Ketiganya tetap menjadi batas bawah yang didukung.
-- **Menaikkan batas bawah adalah sebuah penghentian.** Langkah ini mengikuti
-  irama di atas: pengumuman di bawah `### Deprecated`, setidaknya satu siklus
-  minor penuh di mana batas bawah lama tetap diuji, lalu rilis yang
-  menaikkannya mencatat perubahan tersebut. `requires-python`, `engines.node`,
-  probe versi milik pemasang, dan matriks CI berubah bersama dalam rilis itu.
+- **Setiap batas minimum yang dinyatakan diuji.** Batas minimum Python berjalan
+  di matriks CI `quality` dan workflow `CI Matrix`. Workflow `npm Shim`
+  menjalankan shim npm pada batas minimum Node dan setiap major LTS sesudahnya:
+  kesalahan prasyarat yang hilang, `node bin/apothem.mjs --version`, instalasi
+  simulasi di direktori home terisolasi, dan tarball terkemas melalui `npx`.
+  Runtime yang tidak diuji tidak dinyatakan.
+- **Akhir masa pakai diungkapkan.** Saat batas minimum yang dinyatakan mencapai
+  akhir masa pakai di hulu, [panduan instalasi](/docs/install#prerequisites-at-a-glance)
+  menyatakannya dan menyebut versi yang sebaiknya dipakai. Python 3.10
+  (2026-10-01), Node.js 18 (2025-04-30), dan Node.js 20 (2026-04-30) sudah
+  mencapainya dan tetap didukung.
+- **Menaikkan batas minimum adalah penghentian bertahap.** Prosesnya mengikuti
+  tiga langkah di atas, dan batas lama tetap diuji sampai rilis yang
+  menaikkannya. Rilis itu mengubah `requires-python`, `engines.node`, pemeriksaan
+  versi milik pemasang, dan matriks CI sekaligus.
 
 ## 4. Kebijakan perubahan yang tidak kompatibel
 
-Perubahan yang tidak kompatibel mensyaratkan:
+Perubahan yang tidak kompatibel membutuhkan keempatnya:
 
-1. **Sebuah isu RFC** — dibuka dengan label isu `rfcs`
-   yang menjelaskan perubahan tidak kompatibel tersebut, jalur migrasi, dan
-   strategi rollback.
-2. **Jendela komentar 30 hari** — RFC tetap terbuka setidaknya
-   30 hari sebelum merge. Pemelihara dapat memperpanjang jendela ketika
-   umpan balik memerlukannya.
-3. **Sebuah kenaikan MAJOR** — rilis yang mendaratkan perubahan
-   tidak kompatibel tersebut menaikkan komponen MAJOR.
-4. **Sebuah panduan migrasi** — perubahan dirilis bersama
-   entri [Panduan praktis](/docs/how-to-guides) yang memandu
-   operator melalui migrasi.
+1. **Sebuah issue RFC** yang menjelaskan perubahan, jalur migrasi, dan strategi
+   rollback.
+2. **Setidaknya 30 hari masa komentar** sebelum digabungkan. Pemelihara boleh
+   memperpanjangnya.
+3. **Kenaikan MAJOR** pada rilis yang memasukkannya.
+4. **Panduan migrasi** di [panduan cara melakukan](/docs/how-to-guides).
 
 ## 5. Kebijakan rollback
 
-Jika sebuah rilis menunjukkan regresi yang menghambat adopsi:
+Saat sebuah rilis mengalami regresi yang menghalangi adopsi:
 
-1. **Revert** — commit yang bermasalah di-revert di `main`.
-2. **Rilis perbaikan-maju** — rilis lanjutan mendarat sebagai
-   `vMAJOR.MINOR.PATCH+1` yang membawa revert tersebut ditambah
-   perbaikan inkremental apa pun. Rilis buruk sebelumnya **tidak**
-   dihapus dari GitHub Releases, dan versi npm-nya tetap
-   terpublikasi (versi npm tidak dapat diubah) serta ditandai dengan
-   `npm deprecate`. Anotasi `### Yanked` di `CHANGELOG.md`
-   mendokumentasikan situasi tersebut sehingga build yang dapat
-   direproduksi tetap terjangkar.
-3. **Komunikasi** — pemberitahuan security-advisories (ketika
-   relevan dengan keamanan) atau isu GitHub yang disematkan untuk insiden
-   tersebut (ketika relevan dengan keandalan) menyertai rollback.
+1. **Revert** commit penyebabnya pada `main`.
+2. **Rilis patch berikutnya** berisi revert dan perbaikan lain. Rilis yang buruk
+   tetap ada di GitHub dan npm; tandai versi npm-nya dengan `npm deprecate` dan
+   tambahkan catatan `### Yanked` ke `CHANGELOG.md`.
+3. **Beri tahu pengguna:** advisory keamanan bila keamanan terdampak, selain itu
+   issue GitHub yang disematkan.
 
-## Lihat juga
-
-- [CHANGELOG.md](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md)
-  — buku besar rilis kanonik.
-- [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
-  — matriks versi yang didukung dan saluran pelaporan.
-- [cicd-pipeline.md](/docs/architecture/cicd-pipeline) — kelas
-  pemeriksaan CI yang menggerbang setiap rilis.
-- [deployment-checklist.md](/docs/runbooks/deployment-checklist) — sapuan
-  kesiapan produksi per rilis.
+[Pemulihan rilis](/docs/runbooks/release-recovery) memuat langkahnya dan
+[siklus rilis](/docs/runbooks/release-cycle) memuat prosedur normalnya.

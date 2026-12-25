@@ -1,62 +1,63 @@
 ---
-title: "Plan-Durchlauf"
-description: "End-to-End-Durchlauf der /plan-Pipeline für eine reale Aufgabe."
+title: "Plan Schritt für Schritt"
+description: "Die Pipeline /plan von Anfang bis Ende an einer echten Aufgabe."
 machineTranslated: true
-sourceHash: "474f591d305c3c7e"
+sourceHash: "7abb84ab64ba2272"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Dieses Beispiel durchläuft die vollständige `/plan`-Pipeline für eine einfache Aufgabe: das Hinzufügen eines neuen CLI-Unterbefehls zu Apothem.
+Führen Sie eine kleine Aufgabe, einen neuen Exportbefehl für Ihr eigenes Werkzeug, durch die
+`/plan`-Befehle. Geben Sie jeden in Ihrem Harness ein, im Ordner des Projekts. Was jede
+Stufe tut und welche Optionen sie hat, steht unter
+[Pläne erstellen](/docs/usage/authoring-plans).
 
-## Schritt 1: Anforderungen in Prosa schreiben
+## 1. Aufschreiben, was Sie wollen
 
-Erstelle `prose.md`:
+Speichern Sie Folgendes als `notes.md`:
 
 ```markdown
-Add a `apothem status` subcommand that prints the current apothem
-version, installed harnesses, and the result of `apothem verify`.
-The output should be machine-parseable (JSON with --json flag) and
-human-readable by default.
+Add an `export` command that writes the current report to a file.
+It should print a readable summary by default, and JSON with --json.
 ```
 
-## Schritt 2: Zur Spezifikation verfeinern
+## 2. Daraus eine Spezifikation machen
 
-```bash
-/plan-spec prose.md --suite-name apothem-status-command
+```text
+/plan-spec notes.md --suite-name export-command
 ```
 
-Dies führt den sechsphasigen Forge aus, stellt Klärungsfragen und erzeugt
-`.apothem/plans/apothem-status-command/_spec/spec.md`.
+Der Befehl stellt Ihnen Fragen, vergleicht zwei oder drei Ansätze und zeigt Ihnen einen
+Entwurf. Sobald Sie ihn annehmen, liegt die Spezifikation unter
+`.apothem/plans/<YYYY-MM-DD>-export-command/_spec/spec.md`, mit dem heutigen UTC-Datum.
 
-## Schritt 3: Den Plan generieren
+## 3. Den Plan erzeugen und prüfen lassen
 
-```bash
+```text
 /plan-generate
-```
-
-Erzeugt PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md sowie die PHASE.md-Dateien je Phase unter
-`.apothem/plans/apothem-status-command/phases/`.
-
-## Schritt 4: Den Plan prüfen
-
-```bash
 /plan-review
+/plan-verify --mode readiness
 ```
 
-Forensisches Audit mit Bewertungen für Prosa-Treue, Konsistenz und Qualität. Behebe vor dem Fortfahren alle FAIL-Befunde.
+`/plan-generate` schreibt `MASTER-PLAN.md`, `PROGRESS.md` und je Phase einen Ordner mit
+Aufgaben in denselben Plan-Ordner. Beheben Sie jedes FAIL, das das Review meldet.
+`/plan-verify` sollte `READY` antworten: `/plan-execute` weigert sich, auf `DIVERGES` oder
+`BLOCKED` aufzubauen, und fragt vorher nach, wenn keine aktuelle Antwort vorliegt. Ändert die
+Aufgabe die Architektur, führen Sie vor `/plan-verify` `/plan-design` aus.
 
-## Schritt 5: Phasen ausführen
+## 4. Bauen
 
-```bash
-/plan-execute    # executes the first phase, then pauses
-/plan-execute    # executes the next phase, then pauses
-...
+```text
+/plan-execute
 ```
 
-## Schritt 6: Fortschritt prüfen
+Der Befehl baut eine Phase, prüft sie gegen die Spezifikation und hält an. Führen Sie ihn für
+die nächste Phase erneut aus. `/plan-status` zeigt, wo Sie stehen und was als Nächstes kommt.
 
-```bash
-/plan-status
+## 5. Abschließen
+
+```text
+/plan-verify --mode conformance
+/plan-doc
 ```
 
-Meldet die aktuelle Phase, die verifizierten Ausgaben und die nächste Aktion.
+Der erste prüft, ob alles Gebaute zur Spezifikation passt, und antwortet `CONFORMS`, wenn das
+der Fall ist. Der zweite aktualisiert die Dokumentation des Projekts.

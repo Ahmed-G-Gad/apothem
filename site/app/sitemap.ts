@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The sitemap: every page with its address in each language.
 
 import type { MetadataRoute } from 'next';
 import { source } from '@/lib/source';
@@ -46,6 +46,7 @@ function entry(routedPath: string): MetadataRoute.Sitemap[number] {
   };
 }
 
+/** Every public URL once, each with its translated versions. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const seen = new Set<string>();
   const entries: MetadataRoute.Sitemap = [];

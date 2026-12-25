@@ -1,16 +1,14 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for trae — project-scope install.
 
-Materializes the apothem rules surface into the operator-supplied
+Materializes the Apothem rules surface into the operator-supplied
 project root at ``<project>/.trae/rules/apothem-rules.md`` — a dedicated
-apothem rules file inside Trae's documented ``.trae/rules/`` directory per
+Apothem rules file inside Trae's documented ``.trae/rules/`` directory per
 https://docs.trae.ai/ide/rules. The file opens with ``alwaysApply: true``
 frontmatter (Trae's Always Apply mode). Other project rule files and the
 global ``~/.trae/user_rules`` are never clobbered: Apothem writes only its own
 ``apothem-rules.md`` file. Trae's MCP surface
 (``.trae/mcp.json``) and the project skill surface (``.trae/skills/``) are
-operator-owned and out of apothem's adapter scope.
+operator-owned and out of Apothem's adapter scope.
 
 The install also writes Apothem's agents into the project as Trae subagents, one
 Markdown file each in ``<project>/.trae/agents/`` (the ``trae_agents`` mode), per

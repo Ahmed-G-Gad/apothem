@@ -2,16 +2,14 @@
 title: "doctor"
 description: "CLI-Referenz für den Befehl apothem doctor."
 machineTranslated: true
-sourceHash: "78a7cea770c98762"
+sourceHash: "b63831950fa1fb98"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Prüft den Zustand dessen, was installiert ist. Während
-[`apothem verify`](/docs/cli-reference/verify) die Harnesses prüft, die Sie
-auswählen, prüft `doctor` jeden installierten Harness und das gemeinsame Profil
-in einem Durchlauf.
+Prüft alles, was Apothem auf diesem Rechner installiert hat: das gemeinsame Profil, jeden
+installierten Harness und ob seine Hooks starten.
+[`apothem verify`](/docs/cli-reference/verify) prüft nur die Harnesses, die Sie auswählen.
 
-## Übersicht
+## Syntax
 
 ```
 apothem doctor [--project PATH] [--quiet|-q] [--verbose|-v]
@@ -20,206 +18,115 @@ apothem doctor [--project PATH] [--quiet|-q] [--verbose|-v]
 
 ## Was geprüft wird
 
-- **Gemeinsames Profil.** Ein vorhandenes Profil wird gegen das mitgelieferte
-  Schema validiert; ein fehlerhaftes schlägt mit seinem Diagnosecode fehl. Ein
-  fehlendes Profil wird gemeldet, gilt aber nicht als Fehlschlag (`install`
-  legt eines an).
-- **Nur installierte Harnesses.** Ein nicht installierter Harness wird als
-  `not_installed` gemeldet und gilt nicht als Fehlschlag, sodass ein Rechner mit
-  einem intakten Harness die Prüfung besteht. Harnesses mit
-  Projektgeltungsbereich werden geprüft, wenn `--project` ihre Wurzel benennt;
-  ohne diese Option werden sie als `needs_project` gemeldet. Eine Datei mit
-  Markerzeilen, die Apothem nicht von Ihrem Text unterscheiden kann, zählt als
-  Installation, solange das Installations-Ledger nicht gelesen werden kann,
-  sodass ein solcher Harness geprüft statt als `not_installed` gemeldet wird.
-  Doctor nennt ein Ledger, das es nicht lesen kann, in einer
-  `ledger.unreadable`-Prüfung, wo es dieses Ledger liest, um die Hooks des
-  Harness zu starten (siehe **Hook-Laufzeit** unten): für einen Harness, der
-  die Verifizierung besteht, und für einen, dessen fehlgeschlagene Prüfung
-  Dateien mit Apothem-Markern nennt (`harness.stray_begin`). Ihre Korrektur
-  sagt, ein beschädigtes Ledger beiseitezulegen und `update` auszuführen, oder,
-  für ein Ledger, das doctor nicht öffnen kann (weil etwa ein anderes Programm
-  es geöffnet hält), diese Datei lesbar zu machen. Ein Harness, dessen
-  Verifizierung aus einem anderen Grund fehlschlägt, erhält die Prüfung
-  `harness.verify_failed` und keine Hook-Prüfung, also auch keine
-  `ledger.unreadable`-Prüfung.
-- **Verifizierung.** Jeder installierte Harness muss dieselbe Prüfung bestehen
-  wie [`verify`](/docs/cli-reference/verify). Enthält eine Datei einen
-  Apothem-BEGIN-Marker ohne END-Marker, ist die fehlgeschlagene Prüfung
-  `harness.stray_begin`, und ihre Korrektur nennt jede solche Datei und die
-  Zeile des Markers, gibt nummerierte Schritte, die diese Zeile und jede andere
-  BEGIN-Markerzeile außer der, die den Block von Apothem öffnet, ändern (ein
-  Wort, das in jeden Kommentar eingefügt wird), und sagt, den END-Marker nicht
-  stattdessen wieder hinzuzufügen, was zwei Apothem-Blöcke hinterließe, sobald
-  eine Installation oder Aktualisierung den Block von Apothem getrennt davon
-  geschrieben hat: Eine Aktualisierung allein behebt es nicht
-  (siehe
-  [Fehlerbehebung](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)).
-  Eine Datei, die zwei oder mehr vollständige Blöcke zwischen den Markern von
-  Apothem enthält oder deren Markerpaare Apothem nicht von Ihrem Text
-  unterscheiden kann, etwa sein Block innerhalb eines Ihrer Codeblöcke, besteht
-  dieselbe Prüfung nicht: Ihre Meldung sagt, dass die Datei
-  "Apothem markers to fix by hand" enthält, und ihre Korrektur nennt jeden
-  Block mit seinen Zeilen (siehe
-  [Eine Datei enthält zwei Blöcke zwischen den Markern von Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers))
-  oder jedes Markerpaar, was seine Zeilen lauten und wie es zu beheben ist,
-  zusammen mit jedem BEGIN-Marker, der kein Markerpaar beginnt (siehe
-  [Apothem kann seinen Block nicht von Ihrem Text unterscheiden](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)).
-  Für eine OpenClaw-Regeldatei sagt die Korrektur, wie der Hinweis von verify,
-  dass die nächste Aktualisierung den Block von Apothem schreibt, wenn die
-  Datei dann in das Limit pro Datei von OpenClaw passt, auf das alter
-  Apothem-Text, den Sie behalten, angerechnet wird.
-- **Hook-Laufzeit.** Für jeden verifizierten Harness und für jeden, bei dem ein
-  solcher Marker die Prüfung scheitern lässt, liest doctor die Dateien, die die
-  geprüfte Installation geschrieben hat: die Installation im eigenen Ordner
-  des Harness (ein `CODEX_HOME`, das dort gesetzt ist, wo doctor läuft, ist
-  dieser Ordner) oder, für einen Harness mit Projektgeltungsbereich, im Ordner
-  von `--project`. Eine Installation in einem anderen Ordner, etwa ein
-  `CODEX_HOME`, auf das doctor nicht verweist, oder ein Projekt, das Sie
-  inzwischen gelöscht haben, wird nicht an seiner Stelle verwendet. doctor
-  findet die Hook-Befehle, die Apothem in den JSON-Dateien darunter registriert
-  hat, und startet jeden Interpreter und jedes Hook-Skript einmal mit einer
-  wirkungslosen Nutzlast (die registrierten Argumente plus `--help`, `{}` auf
-  stdin, ein temporäres Arbeitsverzeichnis und entferntes `PYTHONPATH`). Es
-  wird nichts geschrieben. Ein fehlender Interpreter, ein fehlendes Skript oder
-  ein Absturz beim Import lässt die Prüfung fehlschlagen. Hat ein Hook für jedes
-  System eine eigene Befehlszeile, startet doctor die, die das Werkzeug auf
-  diesem Rechner ausführt: eine `powershell`- oder `commandWindows`-Zeile unter
-  Windows und eine `bash`-Zeile unter macOS und Linux, für ein Werkzeug, das
-  diesen Schlüssel liest. Bei einem Werkzeug, das nur `command` liest, wird
-  dessen `command`-Zeile gestartet. Doctor liest nur die Schlüssel, die das
-  Werkzeug selbst liest, und eine `args`-Liste nur für ein Werkzeug, das seinen
-  Befehl mit einer solchen ausführt, sodass eine Zeile oder Liste unter einem
-  anderen Schlüssel weder gestartet noch gezählt wird. Doctor startet das
-  Programm selbst, ohne Shell, und lässt daher unter Windows das `&` weg, mit
-  dem eine für PowerShell geschriebene Zeile beginnt. Ein außerhalb einer
-  JSON-Datei registrierter Hook wird nicht gestartet und nicht in `N started`
-  gezählt. Der Installationsdatensatz wird unter jeder Schreibweise dieses
-  Ordners gefunden, etwa mit anderer Groß- und Kleinschreibung unter Windows.
-  Hat das Installations-Ledger keinen Datensatz für diesen Ordner, wird die
-  Prüfung nicht ausgeführt: Der Bericht zeigt `not checked`, seine letzte Zeile
-  nennt statt `All checks passed` die Harnesses, deren Hook-Befehle nicht
-  geprüft wurden (bei einem Harness, der auch andere gestartet hat, die
-  bestanden haben, heißt es "some hook commands"), und die JSON-Ausgabe enthält
-  eine `hook.unchecked`-Prüfung.
-- **Hook-Dateien im Projekt.** Jeder, der in ein Projekt committen kann, kann
-  dessen Dateien ändern; deshalb startet doctor für einen Harness mit
-  Projektgeltungsbereich einen Hook-Befehl nur, wenn alles, was er ausführt,
-  bekannt ist. Es liest den Installationsdatensatz des Projekts, das
-  `--project` nennt, nimmt Hook-Befehle nur von den Stellen, an denen das
-  Werkzeug sie liest (höchstens 100 aus einer Datei; darüber hinaus nennt eine
-  `hook.unchecked`-Zeile die Datei, und der Rest wird nicht gestartet), und
-  startet einen Befehl nur, wenn sein Interpreter derjenige ist, den diese
-  Installation aufgezeichnet hat (es sei denn, er liegt im Projekt, wo andere
-  ihn ändern können), oder das Python, unter dem Apothem selbst läuft, die
-  Optionen vor dem Skript keinen Code ausführen (etwa `-E` und `-s`), das
-  Skript das Hook-Skript ist, das diese Installation geschrieben hat, in einem
-  Ordner, dessen Dateien noch den von der Installation aufgezeichneten
-  SHA-256-Prüfsummen entsprechen und der keine andere Python-Datei und keinen
-  Link enthält, und die Argumente danach diejenigen sind, die Apothem
-  schreibt. Doctor startet dann diese bekannten Pfade statt des gelesenen
-  Texts und schlägt keinen anderen Pfad nach, den ein Hook-Befehl nennt. Ein
-  aufgezeichneter Interpreter oder ein Hook-Skript, das fehlt, lässt die
-  Prüfung fehlschlagen, ohne dass etwas gestartet wird; für ein fehlendes
-  Hook-Skript führt die Korrektur `update` aus, um die Skripte
-  wiederherzustellen. Doctor startet keinen anderen Hook-Befehl des Projekts
-  und meldet jeden mit dem Grund als `hook.unchecked` (info, kein Fehlschlag,
-  in der Klartextausgabe mit `!` markiert). Dasselbe gilt für einen Befehl,
-  dessen bekannte Pfade doctor nicht nachschlagen kann, etwa einen in einem
-  Ordner, den Sie nicht öffnen können. Ein aufgezeichneter Interpreter im
-  Projekt wird nicht gestartet, da andere ihn ändern können, es sei denn,
-  doctor selbst läuft unter ihm: Die Korrektur führt `update` aus einem Ordner
-  außerhalb des Projekts aus, mit einem Apothem, das unter einem Python
-  außerhalb des Projekts läuft und stattdessen dieses Python aufzeichnet. Ein
-  in die eigene Umgebung des Projekts installiertes Apothem kann das nicht;
-  verwenden Sie eines, das außerhalb davon installiert ist. Ist die virtuelle
-  Umgebung des Projekts aktiv, deaktivieren Sie sie zuerst: Solange sie aktiv
-  ist, steht ihr Python an erster Stelle in Ihrem `PATH`, und der npx-Befehl
-  liefe unter ihm und zeichnete es erneut auf. Um das Python zu wählen, unter
-  dem der npx-Befehl läuft, setzen Sie `APOTHEM_PYTHON` auf seinen Pfad. Ein
-  Pfad, der kein funktionierendes Python 3.10 oder neuer ist, wird ohne
-  Meldung übersprungen und stattdessen `PATH` durchsucht; führen Sie doctor
-  daher erneut aus, um zu prüfen, dass die Zeile verschwunden ist. Die
-  Aktualisierung läuft von außerhalb des Projekts, weil `python -m apothem`,
-  im Projektordner ausgeführt, statt Apothem einen dort committeten Ordner
-  namens `apothem` starten würde. Von einem früheren Release installierte
-  Hooks, die keinen Interpreter oder keine Prüfsummen aufgezeichnet haben,
-  bleiben ungeprüft, bis Sie `update` mit denselben Optionen ausführen, mit
-  denen Sie installiert haben.
-- **Hook-Dateien, die die Prüfung nicht liest.** Die Hook-Prüfung liest keine
-  Hook-Datei, die größer als 4 MB ist, und nichts außer einer regulären Datei
-  (etwa keine Pipe und kein Gerät). Jede solche Datei erhält eine
-  `hook.unchecked`-Zeile, die sie nennt, ob sie nur Hooks enthält oder eine
-  Einstellungsdatei ist, in die die Hooks eingefügt werden, und ob sie in
-  einem Projekt oder unter Ihrem Home-Ordner liegt. Eine Aktualisierung lässt
-  eine zu große oder nicht reguläre Datei unverändert, daher sagt ihre
-  Korrektur, die Datei unter 4 MB zu verkleinern oder durch eine reguläre
-  Datei zu ersetzen und doctor dann erneut auszuführen. Eine Datei, aus der
-  das Werkzeug keinen Hook ausführt, erhält keine Zeile: die
-  Einstellungsdatei eines Werkzeugs, dessen Hooks Apothem nur in seinem
-  Unterstützungsordner hält, oder eine Kopie unter `.apothem/support`.
-  Eine Datei unter Ihrem Home-Ordner wird über einen Link gelesen, da sie
-  Ihnen gehört. In einem Projekt liest die Prüfung keine Hook-Datei, die sie
-  über einen Link erreicht, etwa einen Einstellungsordner, der durch einen
-  Link auf einen Ordner außerhalb des Projekts ersetzt wurde. Jede solche
-  Datei erhält eine `hook.unchecked`-Zeile, ob sie nur Hooks enthält oder eine
-  Einstellungsdatei ist, in die die Hooks eingefügt werden. Die Zeile nennt
-  die Datei und den Link, der die Datei selbst oder einer ihrer Ordner sein
-  kann. Die Korrektur sagt, zu prüfen, wohin der Link führt: Ersetzen Sie
-  einen Link, den Sie angelegt haben, durch eine echte Kopie des Ordners oder
-  der Datei, zu der er führt, und prüfen Sie die Hook-Befehle darin, oder
-  entfernen Sie einen Link, den Sie nicht angelegt haben, und führen Sie den
-  `update`-Befehl aus, mit dem die Korrektur endet. In beiden Fällen wird nur
-  der Link selbst entfernt, nicht der Ordner oder die Datei, zu der er führt.
-  Ein Hook-Befehl, dessen Hook-Skript über einen Link erreicht wird, wird
-  nicht gestartet; seine Zeile nennt das Skript und den Link, der das Skript
-  selbst oder einer seiner Ordner sein kann, und seine Korrektur ist dieselbe,
-  nur dass es keine Hook-Befehle zu prüfen gibt. Ein Hook-Skript, das die
-  Installation außerhalb des Projekts aufgezeichnet hat, wird ebenfalls nicht
-  gestartet, und seine Zeile sagt das. Ein Link oder eine Python-Datei, die
-  die Installation nicht geschrieben hat, im Ordner des Hook-Skripts lässt den
-  Befehl ebenfalls ungestartet. Eine Aktualisierung behält beides bei, daher
-  sagt die Korrektur, den Eintrag zu entfernen, den die Zeile nennt (bei
-  einem Link nur den Link selbst; verschieben Sie Ihre eigenen Skripte
-  anderswohin), und doctor dann erneut auszuführen. Hat der Link den Platz
-  eines Ordners eingenommen, den die Installation geschrieben hat, meldet der
-  nächste Lauf diesen Ordner als fehlend, und `update` stellt ihn wieder her.
-  Ein Projektordner, den die Prüfung nicht öffnen kann, erhält ebenfalls eine
-  Zeile, und ihre Korrektur sagt, Ihrem Konto die Berechtigung zum Öffnen zu
-  geben. Unter Windows, wo sich eine Datei nicht unter Ablehnung eines Links
-  öffnen lässt, erfolgt die Link-Prüfung unmittelbar vor dem Öffnen der Datei.
-  Ein Hook-Skript, das größer als 4 MB ist, gilt als seit der Installation
-  geändert, da keines, das Apothem schreibt, so groß ist.
+| Prüfung | Ergebnis |
+|---|---|
+| Gemeinsames Profil | Ein ungültiges schlägt fehl, mit seinem Diagnosecode. Ein fehlendes wird nur gemeldet; `install` legt es an |
+| Jeder installierte Harness | Muss dieselbe Prüfung bestehen wie bei [`verify`](/docs/cli-reference/verify) |
+| Ein nicht installierter Harness | Wird als `not_installed` gemeldet; kein Fehlschlag |
+| Ein Harness im Projektbereich ohne `--project` | Wird als `needs_project` gemeldet; kein Fehlschlag |
+| Hook-Befehle | Jeder, den Apothem registriert hat, muss starten (siehe unten) |
+| Plugin-Hooks unter Windows | Ein Hinweis, `hook.plugin_shell_missing`, wenn das Apothem-Plugin aktiv ist und kein Git Bash gefunden wird ([Abhilfe](/docs/reference/hooks#windows-without-bash)) |
 
-Jede fehlgeschlagene Prüfung nennt eine Korrektur. Eine Korrektur, die
-`update` ausführt, endet mit dem Befehl nach einem Doppelpunkt. Für einen
-Harness mit Projektgeltungsbereich nennt der Befehl `--project` mit dem für die
-Shell in Anführungszeichen gesetzten Ordner, so wie
-[`uninstall`](/docs/cli-reference/uninstall) seine Schritte in
-Anführungszeichen setzt. Können diese Anführungszeichen den Ordner nicht
-tragen, gibt die Korrektur `--project` in Worten an und endet mit dem Ordner,
-wie er ist. Beendet sich mit 0, wenn keine Prüfung fehlschlägt, andernfalls
-mit 1.
+Jede fehlgeschlagene Prüfung nennt eine Abhilfe. Eine Abhilfe, die `update` ausführt, endet
+mit dem auszuführenden Befehl.
+
+### Eine Datei ohne Apothems Block
+
+Eine Datei, die Apothems Block enthalten muss und ihn nicht enthält, etwa eine `AGENTS.md`,
+die Sie ersetzt haben, schlägt als `harness.verify_failed` fehl. Die Meldung nennt die
+Datei, und das `update` in der Abhilfe schreibt den Block zurück und behält Ihren Text. Bei
+einem Link oder einer Datei, die kein UTF-8-Text ist, sagt die Meldung auch, was vor der
+Aktualisierung zu ändern ist. Ein Harness, dessen einzige Spur dieser Block war, erscheint
+hier als `not installed`;
+[`verify`](/docs/cli-reference/verify) nennt die Datei trotzdem.
+
+### Probleme in Apothems Markierungen
+
+Eine Datei mit beschädigten Apothem-Markierungen schlägt als `harness.stray_begin` fehl,
+und die Abhilfe nennt die zu ändernden Zeilen. Eine Aktualisierung allein behebt das
+nicht. Folgen Sie den Schritten unter „Fehlerbehebung“:
+
+- [Eine BEGIN-Markierung ohne END-Markierung](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker).
+  Setzen Sie die END-Markierung nicht wieder ein: Sobald eine Installation oder
+  Aktualisierung den Block neu geschrieben hat, blieben davon zwei.
+- [Zwei Blöcke zwischen Apothems Markierungen](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)
+- [Markierungen, die Apothem nicht von Ihrem Text unterscheiden kann](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)
+
+Bei einer OpenClaw-Regeldatei schreibt die nächste Aktualisierung den Block nur, wenn die
+Datei dann in OpenClaws Grenze je Datei passt, und alter Apothem-Text, den Sie behalten,
+zählt dazu.
+
+### Ein Installationsprotokoll, das nicht gelesen werden kann
+
+Das Protokoll hält fest, was jede Installation geschrieben hat. Wenn Doctor es nicht lesen
+kann, schlägt die Prüfung `ledger.unreadable` fehl. Schieben Sie ein beschädigtes Protokoll
+beiseite und führen Sie `update` aus; wenn ein anderes Programm die Datei offen hält oder
+Sie sie nicht lesen dürfen, machen Sie sie lesbar. Bis dahin gilt eine Datei mit unklaren
+Markierungszeilen als Installation.
+
+### Hook-Befehle
+
+Doctor startet jeden registrierten Interpreter und jedes Hook-Skript einmal, ohne Shell,
+mit `--help` und leerer Nutzlast in einem Wegwerfordner. Es wird nichts geschrieben. Ein
+fehlender Interpreter, ein fehlendes Skript oder ein Absturz beim Laden schlägt als
+`hook.start_failed` fehl. Ein Harness, dessen Verifizierung aus einem anderen Grund als
+seinen Markierungen fehlschlägt, bekommt keine Hook-Prüfung, bis das behoben ist.
+
+Er betrachtet nur die Installation in dem Ordner, den er prüft: den eigenen Ordner des
+Harness (ein dort, wo Doctor läuft, gesetztes `CODEX_HOME`, `CLAUDE_CONFIG_DIR` oder
+`HERMES_HOME` zählt) oder den Ordner von `--project`. Er liest die Befehlszeile, die das
+Werkzeug auf diesem System ausführen würde, nur aus JSON-Dateien; ein anderswo
+registrierter Hook wird weder gestartet noch gezählt.
+
+**In einem Projekt startet Doctor nur, was er vertrauen kann,** denn jeder, der dort
+committen kann, kann die Dateien ändern. Der Interpreter muss derjenige sein, den die
+Installation festgehalten hat, und außerhalb des Projekts liegen, oder das Python sein,
+das Apothem ausführt. Das Skript und sein Ordner müssen zu den Prüfsummen passen, die die
+Installation festgehalten hat, und die Optionen und Argumente müssen solche sein, die
+Apothem schreibt.
+
+**Ein Befehl, den er nicht startet,** wird als `hook.unchecked` mit dem Grund gemeldet.
+Das ist eine Information, kein Fehlschlag. In der Klartextausgabe ist er mit `!` markiert,
+oder mit `not checked`, wenn der Ordner kein Installationsprotokoll hat.
+
+| Grund | Was zu tun ist |
+|---|---|
+| Kein Installationsprotokoll für den Ordner, oder eine Installation durch ein früheres Release, das keinen Interpreter und keine Prüfsummen festgehalten hat | Führen Sie `update` mit den Optionen aus, mit denen Sie installiert haben |
+| Der Hook-Befehl ist keiner, den Apothem schreibt, seine Skripte wurden geändert oder die Hook-Datei ist kein gültiges JSON | Prüfen Sie, wer ihn geändert hat. Wenn Apothem ihn installiert hat, führen Sie das `update` aus, das die Abhilfe nennt |
+| Der Interpreter liegt innerhalb des Projekts | Siehe unten |
+| Die Datei, das Skript oder ein Ordner auf dem Weg ist ein Link | Prüfen Sie, wohin er führt. Wenn Sie ihn angelegt haben, ersetzen Sie ihn durch eine echte Kopie und prüfen Sie die Hook-Befehle darin. Wenn nicht, entfernen Sie nur den Link und führen Sie dann das `update` aus, das die Abhilfe nennt |
+| Der Hook-Ordner enthält einen Link oder eine Python-Datei, die die Installation nicht geschrieben hat | Entfernen Sie sie oder verschieben Sie Ihr eigenes Skript an einen anderen Ort und führen Sie Doctor erneut aus |
+| Die Hook-Datei ist größer als 4 MB oder keine normale Datei | Verkleinern oder ersetzen Sie sie und führen Sie Doctor erneut aus; eine Aktualisierung lässt sie, wie sie ist |
+| Ein Ordner kann nicht geöffnet werden | Geben Sie Ihrem Konto die Berechtigung, ihn zu öffnen |
+| Die Datei enthält mehr als 100 Hook-Befehle | Nur die ersten 100 werden gelesen |
+
+Bei Dateien unter Ihrem eigenen Home-Verzeichnis wird Links gefolgt.
+
+**Wenn der festgehaltene Interpreter innerhalb des Projekts liegt,** etwa in dessen
+virtueller Umgebung:
+
+1. Deaktivieren Sie die Umgebung, damit ihr Python nicht an erster Stelle in Ihrem `PATH`
+   steht.
+2. Führen Sie von einem Ordner außerhalb des Projekts aus das `update` aus, das die Abhilfe
+   nennt, mit einem außerhalb des Projekts installierten Apothem. Innerhalb des
+   Projektordners würde `python -m apothem` einen dort committeten Ordner namens `apothem`
+   starten.
+3. Für den npx-Befehl können Sie `APOTHEM_PYTHON` auf das zu verwendende Python setzen.
+   Ein Pfad, der kein funktionierendes Python 3.10 oder neuer ist, wird ohne Meldung
+   übersprungen; führen Sie Doctor daher erneut aus, um zu prüfen, dass die Zeile
+   verschwunden ist.
 
 ## JSON-Ausgabe
 
-`--json` behält die früheren Felder bei (`version`, `python`, `platform`,
-`profile_path`, `profile_exists`, `profile_valid`, `harnesses`, `all_ok`
-sowie `profile_error`, wenn das Profil ungültig ist) und fügt hinzu:
-
-- `profile_error_code` — der Profil-Diagnosecode, wenn das Profil ungültig
-  ist.
-- `project` — die aufgelöste `--project`-Wurzel oder `null`.
-- `harnesses[].status` — `ok`, `not_installed`, `needs_project`,
-  `verify_failed`, `hook_failed` oder `error`; dazu `verified` und `hooks`
-  (`{"probed": N, "failed": [...]}` oder `null`, wenn der geprüfte Ordner
-  keinen Installationsdatensatz hat, das Installations-Ledger nicht gelesen
-  werden kann oder doctor die Prüfung der Hook-Befehle nicht abschließen
-  konnte; eine `hook.unchecked`-Prüfung sagt, warum).
-- `checks` — ein Datensatz pro Prüfung: `code` (zum Beispiel
-  `harness.verify_failed`, `harness.stray_begin`, `hook.start_failed`,
-  `hook.unchecked`, `ledger.unreadable` oder ein `profile.*`-Code), `status` (`pass`, `fail` oder `info`), `harness`,
-  `message` und `fix`.
+| Schlüssel | Wert |
+|---|---|
+| `version`, `python`, `platform` | Die verwendete Apothem-Version, Python und System |
+| `profile_path`, `profile_exists`, `profile_valid` | Das Profil. Wenn es ungültig ist, auch `profile_error` und `profile_error_code` |
+| `project` | Das Stammverzeichnis von `--project` oder `null` |
+| `all_ok` | `false`, wenn eine Prüfung fehlgeschlagen ist |
+| `harnesses[].status` | `ok`, `not_installed`, `needs_project`, `verify_failed`, `hook_failed` oder `error` |
+| `harnesses[].verified`, `harnesses[].hooks` | Ob er verifiziert wurde, und `{"probed": N, "failed": [...]}` oder `null`, wenn die Hook-Befehle nicht geprüft wurden; eine Prüfung `hook.unchecked` oder `ledger.unreadable` sagt warum |
+| `checks[]` | Ein Datensatz je Prüfung: `code` (etwa `harness.verify_failed`, `harness.stray_begin`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable` oder ein `profile.*`-Code), `status` (`pass`, `fail` oder `info`), `harness`, `message` und `fix` |
 
 ```json
 {
@@ -241,13 +148,13 @@ sowie `profile_error`, wenn das Profil ungültig ist) und fügt hinzu:
 
 | Option | Beschreibung |
 |---|---|
-| `--project PATH` | Projektwurzel für Harnesses mit Projekt-Geltungsbereich; ohne diese Option werden sie als `needs_project` gemeldet. |
-| `--quiet`, `-q` | Unterdrückt informative Ausgaben; nur Fehler werden ausgegeben. |
-| `--verbose`, `-v` | Aus Gründen der Konsistenz mit anderen Befehlen akzeptiert; dieser Befehl gibt keine zusätzliche Ausgabe aus. |
+| `--project PATH` | Projektordner, für projektbezogene Harnesses; ohne ihn werden sie als `needs_project` gemeldet. |
+| `--quiet`, `-q` | Nur Fehler ausgeben. |
+| `--verbose`, `-v` | Wird der Einheitlichkeit halber akzeptiert; gibt nichts zusätzlich aus. |
 | `--format plain\|json` | Ausgabeformat (Standard: `plain`). |
 | `--json` | Kurzform für `--format json`. |
-| `--no-color` | Deaktiviert ANSI-Farbcodes in der Ausgabe. |
-| `-h`, `--help` | Zeigt die Hilfe an und beendet den Befehl. |
+| `--no-color` | ANSI-Farbcodes in der Ausgabe abschalten. |
+| `-h`, `--help` | Hilfe anzeigen und beenden. |
 
 ## Beispiele
 
@@ -257,19 +164,15 @@ apothem doctor --project .
 apothem doctor --json
 ```
 
-Das Standardformat `plain` gibt menschenlesbare Diagnosen aus; `--json`
-(gleichwertig zu `--format json`) gibt ein maschinenlesbares Dokument auf stdout
-aus, das sich für die Weiterleitung per Pipe an andere Werkzeuge eignet.
-
 ## Exit-Codes
 
 | Code | Bedeutung |
 |---|---|
 | 0 | Alle Prüfungen bestanden (auch wenn noch kein Harness installiert ist) |
-| 1 | Ein installierter Harness besteht die Verifizierung nicht, ein registrierter Hook-Befehl kann nicht starten, ein Installations-Ledger kann nicht gelesen werden, ein Adapter konnte nicht geladen oder sondiert werden, oder ein vorhandenes Profil hat die Schemavalidierung nicht bestanden |
-| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl oder ein fehlender oder ungültiger Optionswert. Unter `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
+| 1 | Ein installierter Harness wird nicht verifiziert, ein registrierter Hook-Befehl kann nicht starten, ein Installationsprotokoll kann nicht gelesen werden, ein Adapter konnte nicht geladen oder abgefragt werden, oder ein vorhandenes Profil hat die Schema-Validierung nicht bestanden |
+| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl oder ein fehlender oder ungültiger Optionswert. Mit `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
 
 ## Siehe auch
 
-- [apothem harnesses](/docs/cli-reference/harnesses) — registrierte Harnesses auflisten und inspizieren
-- [apothem verify](/docs/cli-reference/verify) — die Installation eines Harness-Adapters verifizieren
+- [apothem harnesses](/docs/cli-reference/harnesses): registrierte Harnesses auflisten und ansehen
+- [apothem verify](/docs/cli-reference/verify): die Installation eines Harness-Adapters verifizieren

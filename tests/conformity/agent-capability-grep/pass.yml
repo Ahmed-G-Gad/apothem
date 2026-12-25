@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Fixture: sample capability declaration with all required fields
 # populated. Used by tests/conformity/test_agent_capability_grep.py to
 # verify the matcher returns passed=True when every required field is

@@ -1,92 +1,90 @@
 ---
 title: "Convergência de convenções entre harnesses"
-description: "Como o Apothem mantém um único fluxo de trabalho do operador consistente em dezessete harnesses, apesar dos formatos de configuração e das superfícies de enforcement divergentes de cada fornecedor."
+description: "Como o Apothem mantém um único fluxo de trabalho do operador consistente em vinte harnesses, apesar de formatos de configuração e superfícies de aplicação diferentes entre fornecedores."
 machineTranslated: true
-sourceHash: "af168c881e9225e3"
+sourceHash: "26f1312c53a768ba"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Dezessete harnesses, dezessete opiniões sobre onde a configuração mora e que forma
-ela assume. O trabalho do Apothem é fazer com que o fluxo de trabalho do
-operador pareça idêntico em todos eles: você escreve as convenções uma única
-vez e elas se comportam da mesma maneira, seja recorrendo ao Claude Code, ao
-Cursor ou ao Gemini CLI. Este post cobre as duas divergências que o Apothem
-reconcilia: o formato de configuração e a superfície de enforcement.
+Vinte harnesses, vinte opiniões sobre onde a configuração fica e que forma ela
+tem. O trabalho do Apothem é fazer o fluxo de trabalho do operador parecer
+idêntico em todos eles: você escreve as convenções uma vez, e elas se comportam da
+mesma maneira, quer você use o Claude Code, o Grok Build ou o Gemini CLI. Este
+artigo trata das duas divergências que o Apothem reconcilia: o formato da
+configuração e a superfície de aplicação.
 
 ## A divergência de formato
 
-Cada harness lê suas regras a partir de uma forma de arquivo diferente. O
-perfil do Apothem guarda a intenção do operador em uma única forma neutra; cada
-adaptador renderiza essa intenção na forma que seu harness espera.
+Cada harness lê suas regras de um formato de arquivo diferente. O perfil do Apothem
+guarda a intenção do operador em uma única forma neutra; cada adaptador renderiza
+essa intenção na forma que o harness dele espera.
 
 | Forma | Harnesses (exemplos) | O que o Apothem emite |
 | --- | --- | --- |
-| Arquivos de regras `.md` planos em um diretório | claude-code | Arquivos de regras brutos copiados para a árvore de regras do harness |
+| Arquivos de regras `.md` soltos em um diretório | claude-code | Arquivos de regras originais copiados para a árvore de regras do harness |
 | Um arquivo de regras mesclado em um diretório de regras | windsurf, trae | Um arquivo `apothem-rules.md` com o frontmatter de ativação que o harness lê |
-| Regras `.mdc` do Cursor | cursor | Um arquivo de regras `.mdc` carregando o cabeçalho de metadados que o Cursor espera |
-| Documento de instruções de arquivo único | codex, gemini-cli, github-copilot, zed | Um documento concatenado —`AGENTS.md`, `GEMINI.md`, `copilot-instructions.md`, `.rules`— montado a partir do conjunto de regras do perfil |
+| Regras `.mdc` do Grok Build | grok-build | Um arquivo de regras `.mdc` com o cabeçalho de metadados que o Grok Build espera |
+| Documento de instruções em arquivo único | codex, gemini-cli, github-copilot, zed | Um documento concatenado (`AGENTS.md`, `GEMINI.md`, `copilot-instructions.md`, `.rules`) montado a partir do conjunto de regras do perfil |
 
-Um harness de `.md` plano recebe as regras tal como estão. Um harness de arquivo
+Um harness de `.md` soltos recebe as regras na íntegra. Um harness de arquivo
 mesclado recebe um arquivo de regras cujo frontmatter define quando as regras se
-aplicam. Um harness `.mdc` precisa do cabeçalho de metadados do Cursor no topo do
-seu arquivo de regras. Um harness de arquivo único precisa que todo o conjunto de regras seja achatado em
-um único documento com ordenação de seções estável, de modo que o operador leia
-as mesmas convenções na mesma sequência independentemente do alvo. O perfil
-neutro é a única fonte de verdade; a divergência mora inteiramente na etapa de
-renderização de cada adaptador.
+aplicam. Um harness `.mdc` precisa do cabeçalho de metadados do Grok Build no topo
+do arquivo de regras. Um harness de arquivo único precisa de todo o conjunto de
+regras achatado em um documento com ordem de seções estável, para que o operador
+leia as mesmas convenções na mesma sequência, qualquer que seja o destino. O
+perfil neutro é a única fonte de verdade; a divergência fica inteiramente no passo
+de renderização de cada adaptador.
 
-## A ordenação das seções é a âncora da convergência
+## A ordem das seções é a âncora da convergência
 
-Achatar muitas regras em um único documento corre o risco de embaralhá-las entre
-harnesses, de modo que as mesmas convenções aterrissam em uma ordem diferente em
-`AGENTS.md` do que em `GEMINI.md`. O Apothem fixa a ordenação no nível do perfil:
-o conjunto de regras tem uma sequência declarada, e cada adaptador de arquivo
-único o percorre nessa ordem. O operador que memoriza «as convenções de
-nomenclatura vêm antes das convenções de commit» em um harness encontra a mesma
-sequência em todos os outros. A convergência não é um acidente da renderização —
-é uma propriedade que o perfil fixa.
+Achatar muitas regras em um documento traz o risco de embaralhá-las entre
+harnesses, de modo que as mesmas convenções apareçam em uma ordem em `AGENTS.md`
+diferente da de `GEMINI.md`. O Apothem fixa a ordem no nível do perfil: o conjunto
+de regras tem uma sequência declarada, e todo adaptador de arquivo único a
+percorre nessa ordem. O operador que memoriza "naming conventions come before
+commit conventions" em um harness encontra a mesma sequência em todos os outros. A
+convergência não é um acidente de renderização: é uma propriedade que o perfil
+fixa.
 
-## A divergência de enforcement
+## A divergência de aplicação
 
-O formato de configuração é a metade visível. A metade mais difícil é o
-enforcement: como uma convenção é cobrada no momento em que o operador (ou o
-agente) age.
+O formato da configuração é a metade visível. A metade mais difícil é a
+aplicação: como uma convenção é cobrada no momento em que o operador (ou o agente)
+age.
 
-### Hooks nativos PreToolUse
+### Hooks PreToolUse nativos
 
-claude-code, codex e qwen-code expõem superfícies de hooks nativas. Um hook
-PreToolUse dispara antes de uma chamada de ferramenta executar, inspeciona-a e a
-bloqueia ou a reescreve. Isso é enforcement em tempo real: uma regra contra
-escrever artefatos de planejamento em uma localização global se torna um hook
-que rejeita a escrita antes que ela toque o disco. O Apothem materializa esses
-hooks diretamente na configuração de hooks do harness, de modo que a convenção é
-imposta pelo runtime do harness.
+claude-code, codex e qwen-code expõem superfícies de hook nativas. Um hook
+PreToolUse dispara antes de uma chamada de ferramenta ser executada, inspeciona-a
+e a bloqueia ou reescreve. É aplicação em tempo real: uma regra contra gravar
+artefatos de planejamento em um local global vira um hook que rejeita a gravação
+antes que ela toque o disco. O Apothem materializa esses hooks diretamente na
+configuração de hooks do harness, de modo que a convenção é aplicada pelo runtime
+do harness.
 
-### Disciplina baseada em wrapper no restante
+### Disciplina baseada em instruções nos demais
 
-Os harnesses restantes não expõem uma superfície de hook de pré-execução
-equivalente que o Apothem controle. O Apothem não consegue instalar um portão em
-tempo de execução onde o harness não oferece nenhum ponto de conexão para isso.
-Em vez disso, a convenção é carregada como texto de instruções na configuração
-materializada: o agente lê a regra e fica obrigado por ela, mas nenhum mecanismo
-em tempo de execução intercepta uma ação que a viola. O Apothem torna a diferença
-explícita em vez de fingir que existe paridade: uma convenção respaldada por um
-hook e uma convenção respaldada por instruções não são a mesma garantia, e o
-operador vê quais harnesses aplicam o enforcement em tempo de execução e quais
-dependem da disciplina por instruções.
+Os outros harnesses não expõem uma superfície equivalente de hook antes da
+execução que pertença ao Apothem. O Apothem não pode instalar um portão em tempo de
+execução onde o harness não oferece um encaixe para isso. Em vez disso, a
+convenção é levada como texto de instrução na configuração materializada: o agente
+lê a regra e fica vinculado a ela, mas nenhum mecanismo de runtime intercepta uma
+ação que a viole. O Apothem explicita a diferença em vez de fingir que há
+paridade: uma convenção apoiada em hook e uma convenção apoiada em instrução não
+são a mesma garantia, e o operador vê quais harnesses aplicam a regra em tempo de
+execução e quais dependem da disciplina de instruções.
 
 ## O que a convergência significa na prática
 
-O operador escreve uma única convenção. O Apothem a renderiza em dezessete formatos
-e lhe anexa o enforcement mais forte que cada harness suporta — um hook nativo
-onde a superfície existe, texto de instruções onde não existe. O fluxo de
-trabalho converge; as garantias são declaradas honestamente por harness.
+O operador escreve uma convenção. O Apothem a renderiza em vinte formatos e anexa a
+aplicação mais forte que cada harness suporta: um hook nativo onde a superfície
+existe, texto de instrução onde não existe. O fluxo de trabalho converge; as
+garantias são declaradas com honestidade para cada harness.
 
-É por isso que `apothem verify` importa em todos os fronts: onde nenhum hook em
-tempo de execução pode capturar o desvio, o operador executa `verify` para
-detectar uma configuração de harness que se desviou do perfil. O comando verify
-é o respaldo de convergência para cada harness que carece de enforcement nativo.
+É por isso que `apothem verify` importa em todos os casos: onde nenhum hook de
+runtime pode detectar divergência, o operador executa `verify` para descobrir uma
+configuração de harness que se afastou do perfil. O comando verify é a rede de
+segurança da convergência para todo harness sem aplicação nativa.
 
-Leia a superfície de enforcement por harness em [Harnesses](/docs/harnesses) e a
+Veja a superfície de aplicação de cada harness em [Harnesses](/docs/harnesses) e a
 mecânica dos adaptadores em
-[a análise aprofundada do design de adaptadores](/docs/blog/posts/multi-harness-adapter-design).
+[a análise detalhada do design de adaptadores](/docs/blog/posts/multi-harness-adapter-design).

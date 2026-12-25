@@ -1,63 +1,29 @@
 ---
 title: "/ux-review"
-description: "/ux-review — CLI のエルゴノミクス、ドキュメント、オンボーディングを対象とした開発者体験レビュー。"
+description: "初めて使うユーザーが触れるコマンドライン、エラー、インストール、ドキュメントをレビューします。"
 machineTranslated: true
-sourceHash: "4d56cada634c8904"
+sourceHash: "a879ff17fb92778e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **役割：** UX レビュアー
-- **パイプライン位置：** 要塞
+初めての人と同じようにプロジェクトを試し、妨げになる点を報告します。clig.dev、Nielsen Norman Group のヒューリスティック、GNU 標準に従います。画面の批評が必要な場合は、代わりに `design-critic` を依頼してください。
 
-CLI のエルゴノミクス、ドキュメント、オンボーディングを対象とした開発者体験レビュー。
+## 使い方
 
-## 正規の呼び出し
-
-```bash
-/ux-review
+```text
+/ux-review path/to/repo/ [--focus SURFACE] [--dry-run]
 ```
 
-引数付き：
+| 引数 | 動作 |
+| --- | --- |
+| `path/to/repo/` | 必須。対象のリポジトリ。 |
+| `--focus SURFACE` | `cli`、`install`、`docs`、`errors`、`all`（既定）。 |
+| `--dry-run` | 確認する内容を報告し、何も書き込みません。 |
 
-```bash
-/ux-review [path/to/repo/] [--focus SURFACE] [--dry-run]
-```
+## 想定される動作
 
-## 入力
+- コマンドライン、インストールスクリプト、ドキュメントサイトなど、ユーザーが触れるものが 1 つ必要です。README がないことは指摘事項です。ソフトウェアに、インストール、更新、アンインストールの方法がドキュメントとして示されていないことも指摘事項です。パッケージマネージャーは、その方法として認めます。
+- 可能な場合は実際のコマンドやページを実行します。できない場合はソースを読み、そのことを示します。
 
-README、インストールスクリプト、CLI のエントリーポイントを備えた、デプロイ済みのホストリポジトリ
+## 書き込まれるもの
 
-## 出力
-
-UX の所見（`_inputs/ux-review-findings.md`）
-
-## 下流
-
-監査レビューシーケンスの UX レビューステージ
-
-## ワークフローのフェーズ
-
-このコマンドは 5 つのフェーズを実行します。入力の取り込み、CLI の使いやすさの走査、インストールフローとエラー回復の監査、ドキュメントの発見しやすさの走査、そして検証ゲートを伴う所見の出力です。
-
-## 失敗モード
-
-| 症状 | 原因 | 復旧 |
-|---------|-------|----------|
-| 前提条件が未完了 | 依存フェーズが終わっていない | まず上流のフェーズを完了させる |
-| 品質ゲート FAIL | 出力が基準を満たさない | 出力を修正して再実行する |
-| 対象が未デプロイ | 対象にオペレーター向けの面がない | デプロイ済みのリポジトリルートを渡す |
-
-## 例
-
-```bash
-# Dry-run to preview what would happen
-/ux-review --dry-run
-
-# Execute against a host repository
-/ux-review path/to/repo/
-```
-
-## 相互参照
-
-- [パイプライン概要](/docs/pipeline)
-- [マスタープランスイートテンプレート](/docs/reference/commands)
+`_inputs/ux-review-findings.md`。[各監査に共通するルール](/docs/pipeline#rules-the-audits-share)を参照してください。

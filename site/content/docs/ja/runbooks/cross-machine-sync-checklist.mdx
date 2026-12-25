@@ -1,182 +1,144 @@
 ---
-title: "マシン間同期検証チェックリスト"
-description: "完全な可搬性チェックを伴い、新しいホスト上で Claude Code アダプターが正しくインストール、検証、アンインストールされることを確認する検証手順。"
+title: "マシン間同期の検証チェックリスト"
+description: "新しいホストで Claude Code アダプターが正しくインストール、検証、アンインストールされることを、移植性のチェックを含めて確認する手順です。"
 machineTranslated: true
-sourceHash: "b241d44d7e0005f9"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **適用範囲。** このチェックリストは、新しい二台目のホストで **Claude Code アダプター** のインストール／アンインストールのポータビリティ層を検証します。他のハーネスには、ホストごとの検証手順が [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) に記載されています。
-
-> **二つのパス、二つの役割。** このチェックリストを読む間は、両者を区別してください。`$HOME/.apothem` は **エンジンホーム** です。ソースツリーのクローン先であり、インストーラーが読み込む場所でもあります（`APOTHEM_HOME` で上書きできます）。`~/.claude/` は **Claude Code の設定ルート** です。アダプターの出力先であり、マテリアライズされた `settings.json` とサポートサブツリーが配置される場所です。エンジンが `~/.claude/` にインストールされることは決してありません。別のハーネスを検証する際は、アダプター固有の出力パスに読み替えてください。
-
-> **新しい二台目のホストでの、インストール／アンインストールのポータビリティ層のオペレーター主導の検証。** 公開ティア（`vX.Y.Z`）は単一の Windows ホストで作成されました。ポータビリティの主張（`CLAUDE.md` の `portability: universal`）は、複数ホストの不変条件を裏付ける前に、二台目のホストでエンドツーエンドの実行を必要とします。このチェックリストが、正規の二台目ホストの検証手順（Claude Code アダプター）です。
-
+sourceHash: "785544f6b6b279c8"
 ---
 
-## 1. 二台目のホストでの事前条件
+2 台目の新しいマシンでこの手順を実行し、Apothem がそこでインストールでき、チェックに合格し、アンインストールできることを確認します。対象は Claude Code アダプターです。ほかのツールで何を確認するかは、[ハーネスのページ](/docs/harnesses)を参照してください。
 
-検証を開始する前に、二台目のホストで次を実行します:
+次の 2 つのフォルダーは混同しやすいので注意してください。
 
-| 項目 | コマンド | 期待される結果 |
-|------|---------|----------|
-| Git のインストール | `git --version` | Git 2.40+ |
-| Python 3.10+ が利用可能 | `python3 --version`（POSIX）または `py -3 --version`（Windows） | 3.10 / 3.11 / 3.12 / 3.13 |
-| GitHub 認証（任意、認証済みのクローンや API チェック用） | `gh auth status` | 認証済みのワークフローを使う場合は、リポジトリの許可されたアカウントでログイン済みであること |
-| シェルが利用可能 | `bash --version`（POSIX）または `pwsh --version`（Windows） | Bash 4+ または PowerShell 7+ |
-| 既存のエンジンホームがないこと | `ls "$HOME/.apothem" 2>&1` | "No such file or directory" — 存在する場合は、続行前にバックアップを取ってください |
+- `$HOME/.apothem` はソースツリーを置きます。`APOTHEM_HOME` で場所を変えられます。
+- `~/.claude/` は Claude Code が設定を読む場所で、アダプターが書き込む場所です。ここにクローンしないでください。
 
-## 2. クローンとインストールの検証
+## 1. 始める前に
 
-二台目のホストで次を実行します:
+| 必要なもの | 確認コマンド | 期待する結果 |
+|---|---|---|
+| Git | `git --version` | バージョンが表示される |
+| Python | `python3 --version`、Windows では `py -3 --version` | 3.10 から 3.15 |
+| シェル | `bash --version` または `$PSVersionTable.PSVersion` | 任意の `sh`。PowerShell は 5.1 以降 |
+| Claude Code | `claude --version` | インストール済み。ない場合は `APOTHEM_INCLUDE_ABSENT=1` を設定してツールの確認を飛ばす |
+| `gpg` と[メンテナーの鍵](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) | `gpg --list-keys` | セクション 3 でのみ必要 |
+| 以前のインストールがないこと | `ls "$HOME/.apothem"` | "No such file or directory"。存在する場合は、先にバックアップする |
+
+## 2. クローンからインストールする
+
+クローン内のパスを指定して実行したインストーラーは、そのクローンをインストールします。リリースを探したり、署名を確認したりはしません。
 
 ```bash
-# Clone the published repo to the engine home. This is NOT ~/.claude — that
-# is the Claude Code configuration root the adapter writes into, and cloning
-# a source tree on top of it would bury the harness's own config.
 git clone https://github.com/ahmed-g-gad/apothem.git "$HOME/.apothem"
 cd "$HOME/.apothem"
 
-# (POSIX path) Run scripts/installer/install.sh dry-run first
-bash scripts/installer/install.sh --dry-run                                    # exit 0; prints Dry-run complete — no changes were made.
+# Linux and macOS
+bash scripts/installer/install.sh --dry-run     # exit 0, ends with: Dry-run complete — no changes were made.
+bash scripts/installer/install.sh               # exit 0
 
-# (POSIX path) Run scripts/installer/install.sh for real
-bash scripts/installer/install.sh                                               # exit 0; idempotent
-
-# (Windows path) PowerShell parallel
-pwsh -File scripts/installer/install.ps1 -DryRun                                # exit 0; prints Dry-run complete - no changes were made.
-pwsh -File scripts/installer/install.ps1                                        # exit 0
+# Windows
+pwsh -File scripts/installer/install.ps1 -DryRun
+pwsh -File scripts/installer/install.ps1
 ```
 
-各コマンドの終了コードと標準出力のバナーを記録してください。`<second-host>/.audit/cross-machine-clone-install.md` に記録します。
-
-## 3. 四要素の規律（`src/apothem/rules/production-ready-prs.md` に従う）
-
-二台目のホストで、四つの不変条件をそれぞれ検証します:
-
-### 3.1 既存の配置先の安全性
+**5 回続けて、もう一度実行します。**
 
 ```bash
-# Re-run installer at the same destination.
-bash scripts/installer/install.sh                                               # POSIX
-pwsh -File scripts/installer/install.ps1                                        # Windows
+for i in 1 2 3 4 5; do bash scripts/installer/install.sh; done        # Linux and macOS
+1..5 | ForEach-Object { pwsh -File scripts/installer/install.ps1 }    # Windows
 ```
 
-**期待される結果:** インストーラーは既存のエンジンホームを検出し、再インストールや複製を行う代わりに、その中でリリースタグをチェックアウトします。終了コードは 0 です。
+どの実行も終了コード 0 になり、2 回目以降は何も変更せず、重複ファイルを残しません。インストーラーがシェルのプロファイルを編集することはありません。
 
-### 3.2 前提条件のチェック
+## 3. リリースをインストールする
+
+クローンの外に置いたインストーラーのコピーは、最新のリリースを取得して署名を確認します。これを使うと、`~/.apothem` のソースツリーに触れずに、リリースからの経路をテストできます。
 
 ```bash
-# Run from a copy outside any checkout, with git not on PATH.
-d="$(mktemp -d)" && cp scripts/installer/install.sh "$d/" && PATH=<directory holding python3, click, rich and coreutils, but no git> /bin/sh "$d/install.sh"                            # POSIX (no git)
+d="$(mktemp -d)" && cp scripts/installer/install.sh "$d/"
+APOTHEM_HOME="$d/apothem" bash "$d/install.sh"      # exit 0; the source tree is in $d/apothem
+APOTHEM_HOME="$d/apothem" bash "$d/install.sh"      # exit 0; the same folder, updated in place
 ```
 
-**期待される結果:** インストーラーは実行を拒否し、明示的な "git not found" の診断を出力して、終了コードは 0 以外になります。
+```powershell
+$d = Join-Path $env:TEMP "apothem-check"; New-Item -ItemType Directory $d
+Copy-Item scripts/installer/install.ps1 $d
+$env:APOTHEM_HOME = "$d\apothem"; pwsh -File "$d\install.ps1"
+Remove-Item Env:APOTHEM_HOME
+```
 
-### 3.3 冪等な再実行
+この時点で `apothem` コマンドはこのコピーを実行します。クローンを指すように戻すには、セクション 2 のインストーラーをもう一度実行してください。`APOTHEM_HOME` の値に関係なく、バックアップとインストール記録は `~/.apothem` に置かれます。そのほかは[インストーラーの環境変数](/docs/how-to/installer-environment-variables)に一覧があります。
+
+**git がない場合、インストーラーは拒否しなければなりません。**
 
 ```bash
-# Run installer N times back-to-back.
-for i in 1 2 3 4 5; do bash scripts/installer/install.sh; done                  # POSIX
-1..5 | ForEach-Object { pwsh -File scripts/installer/install.ps1 }              # Windows
+PATH=<folder with python3, click, rich and coreutils, but no git> /bin/sh "$d/install.sh"
 ```
 
-**期待される結果:** すべての呼び出しが終了コード 0 で終了し、最初の呼び出しの後に副作用がなく、重複したファイルも、シェルプロファイルの RC の重複もないこと。
+期待する結果は、`git not found in PATH` と、0 以外の終了コードです。
 
-### 3.4 環境変数による設定
+## 4. チェックを実行する
 
-```bash
-# Install to a non-default engine home. APOTHEM_HOME is the destination
-# override the installers actually read; see the installer-environment-variables
-# reference for the full set.
-APOTHEM_HOME=/tmp/alt-apothem bash scripts/installer/install.sh                 # POSIX
-$env:APOTHEM_HOME='C:\tmp\alt-apothem'; pwsh -File scripts/installer/install.ps1   # Windows
-```
-
-**期待される結果:** インストーラーは環境変数を尊重します。既定の `$HOME/.apothem` は作成されず、代替の配置先には想定どおりのレイアウトが含まれます。
-
-## 4. バリデーター群の検証（インストール後）
+これには開発ツールが必要です。仮想環境で `pip install -e ".[dev]"` を実行してください。
 
 ```bash
 cd "$HOME/.apothem"
-make validate                                                 # conformity gate --all --strict; exit 0
-make headers-doctor                                           # file-header-grep → passed:true
-make ai-surfaces-doctor                                       # multi-surface-coherence → passed:true
-make plans-doctor                                             # no-global-plans + plans-discipline-language
-make lint                                                     # ruff check + ruff format --check + mypy
-make test                                                     # exit 0, no failures
+make validate               # the conformity gate, strict
+make ai-surfaces-doctor     # instruction files agree with each other
+make plans-doctor           # plans location and wording
+make lint                   # ruff check, ruff format --check, mypy
+make test                   # the whole test suite
 ```
 
-**期待される結果:** すべてのゲートがグリーンであること。終了コードと要約行を記録します。
+すべてのコマンドが終了コード 0 になります。
 
-## 5. アンインストールの検証
+## 5. アンインストールする
 
-これらは、セクション 4 で移動したフォルダーである `$HOME/.apothem` から実行します。
-アンインストールは `apothem` シムを削除するため、`verify` の行は残したソースから `python3 -m` で
-エンジンを起動します。この形式は現在のフォルダーのモジュールを先に読み込むため、
-そのフォルダーか、信頼できる別のフォルダーからのみ実行してください。
+次のコマンドは `$HOME/.apothem` から実行します。アンインストールは `apothem` コマンドを削除するため、`verify` は残ったソースから `python3 -m` で起動します。この方法は現在のフォルダーからモジュールを最初に読むので、このフォルダーか、信頼できる別のフォルダーでのみ実行してください。
 
 ```bash
-# POSIX path — interactive uninstall
-bash scripts/installer/uninstall.sh                           # answers: "y" to confirm
-PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code    # reports the harness as not installed
+bash scripts/installer/uninstall.sh             # answer y
+PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code
 
-# Re-install from the kept checkout, then uninstall non-interactively
-bash scripts/installer/install.sh
-bash scripts/installer/uninstall.sh --yes
-PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code    # reports the harness as not installed
+bash scripts/installer/install.sh               # install again from the kept clone
+bash scripts/installer/uninstall.sh --yes       # no question this time
+PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code
 ```
 
-**期待される結果:** 対話式フローでプロンプトが表示されること。`--yes` を指定すると、バッチ実行ではプロンプトが省略されること。どちらのフローでも、Claude Code の設定ルートに Apothem がマテリアライズしたファイルが残らないこと。`apothem` シムが削除されること（`~/.local/bin/apothem`。`%LOCALAPPDATA%\Microsoft\WindowsApps` の `apothem.cmd` シムは、`uninstall.ps1` によってのみ削除されます）。
+各アンインストールの後は、次のようになります。
 
-## 6. 安全ガードの検証
+- `verify` は終了コード 1 になり、そのハーネスが `NOT verified` だと表示する。
+- `~/.claude/` には、Apothem が書き込んだファイルが残らない。
+- コマンドがなくなる。`~/.local/bin/apothem`、Windows では `%LOCALAPPDATA%\Microsoft\WindowsApps` の `apothem.cmd` で、後者を削除するのは `uninstall.ps1` だけ。
 
-アンインストーラーのガードは、センチネルファイルではなく、ソースツリーの形状チェックです。対象に `src/apothem/` があり、かつ `pyproject.toml` または `.claude-plugin/` のいずれかがある場合にのみ処理を進めます。これらのプローブは、スクリプトが読み取る変数 `APOTHEM_HOME` を使って実行してください。スクリプトが無視する変数に対して書かれたプローブは、ガードを検証せず、実際のインストールに対してアンインストーラーを実行してしまいます。
+## 6. アンインストーラーが誤ったフォルダーを拒否することを確認する
+
+アンインストーラーは、`src/apothem/` と、`pyproject.toml` か `.claude-plugin/` のいずれかがあるフォルダーに対してのみ実行されます。
+
+**変数は、示されているとおりに正確に設定してください。** `APOTHEM_HOME` が空だったり綴りが誤っていたりすると、スクリプトは `~/.apothem` を使い、実際のインストールをアンインストールします。
 
 ```bash
-# Run uninstall against a directory that is not an apothem source tree.
-mkdir -p /tmp/not-an-apothem-install
-APOTHEM_HOME=/tmp/not-an-apothem-install bash scripts/installer/uninstall.sh --yes
+e="$(mktemp -d)"
+APOTHEM_HOME="$e" bash scripts/installer/uninstall.sh --yes
+APOTHEM_SOURCE="$e" bash scripts/installer/uninstall.sh --yes
+APOTHEM_HOME="$HOME" bash scripts/installer/uninstall.sh --yes
+APOTHEM_HOME=/ bash scripts/installer/uninstall.sh --yes
 ```
 
-**期待される結果:** アンインストーラーは実行を拒否し、`No apothem source found at /tmp/not-an-apothem-install — nothing to uninstall` を出力します。終了コードは 0 以外です。そのパスには触れていません。
+それぞれ終了コード 1 になり、何も削除しません。
 
-```bash
-# Run uninstall against $HOME and /.
-APOTHEM_HOME=$HOME bash scripts/installer/uninstall.sh --yes 2>&1 | tail -3
-APOTHEM_HOME=/ bash scripts/installer/uninstall.sh --yes 2>&1 | tail -3
-```
+| 試す内容 | メッセージ |
+|---|---|
+| `APOTHEM_HOME` を空のフォルダーにする | `No Apothem source found at <folder> — nothing to uninstall` |
+| `APOTHEM_SOURCE` を空のフォルダーにする | `APOTHEM_SOURCE is not an Apothem source tree: <folder>` |
+| `APOTHEM_HOME` をホームフォルダーか `/` にする | 1 つ目のメッセージ。そのフォルダーの隣に書き込めない場合は `Could not create the lock` |
 
-**期待される結果:** `APOTHEM_HOME=$HOME` と `APOTHEM_HOME=/` は、それぞれ `No apothem source found at …` の診断を出して拒否され、どちらもファイルシステムに触れないこと。空の `APOTHEM_HOME` は意図的に対象外としています。これは、実際のインストールが置かれうる `~/.apothem` にフォールバックするためです。
+## 7. 結果を記録する
 
-```bash
-# An explicit APOTHEM_SOURCE that is not a source tree is rejected separately.
-APOTHEM_SOURCE=/tmp/not-an-apothem-install bash scripts/installer/uninstall.sh --yes
-```
+- [ ] セクション 1: 必要なものがすべて揃っている
+- [ ] セクション 2: クローンがインストールされ、再実行しても何も変わらない
+- [ ] セクション 3: リリースが `APOTHEM_HOME`（Apothem のインストール先フォルダー）にインストールされ、git のないマシンは拒否される
+- [ ] セクション 4: すべてのチェックが終了コード 0 になる
+- [ ] セクション 5: どちらのアンインストールも何も残さない
+- [ ] セクション 6: 誤ったフォルダーはすべて拒否される
 
-**期待される結果:** `APOTHEM_SOURCE is not an apothem source tree: /tmp/not-an-apothem-install` で拒否され、終了コードは 0 以外です。
-
-## 7. 報告
-
-二台目のホストでの実行後、結果を次の場所に記録してください:
-
-- `<second-host>/.audit/cross-machine-clone-install.md`（クローンとインストールのコマンドの結果）
-- `<second-host>/.audit/cross-machine-validators.md`（セクション 4 のバリデーターの結果）
-- `<second-host>/.audit/cross-machine-uninstall.md`（セクション 5–6 のアンインストールと安全性の結果）
-
-検出事項をメンテナーに報告します:
-
-- ✅ 四要素の規律の不変条件がすべて成立し、すべてのバリデーターのゲートがグリーンで、すべてのアンインストールの安全ガードが安全でないターゲットを拒否した → 公開物の `portability: universal` の主張がエンドツーエンドで検証された
-- ❌ いずれかの失敗 → 失敗したセクションと取得した出力を添えて `https://github.com/ahmed-g-gad/apothem/issues/new` に issue を登録します。メンテナーが振り分けます。
-
-## 8. 受け入れ基準
-
-- [ ] §1 の事前条件が満たされている
-- [ ] §2 のクローンとインストールが、POSIX と Windows の両方のシェルで成功すること
-- [ ] §3 の四要素の規律が成立すること（既存の配置先の安全性、前提条件のチェック、冪等性、環境変数による設定可能性）
-- [ ] §4 のすべてのバリデーターのゲートがグリーンであること
-- [ ] §5 の対話式のアンインストールが成功し、`--yes` がプロンプトなしで成功すること
-- [ ] §6 のすべての安全ガードの拒否が発火すること
-- [ ] §7 の結果が、文書化された監査パスに記録されていること
-
-二台目のホストで上記のチェックボックスがすべてオンになったら、クロスマシン同期の検証は完了し、`portability: universal` の主張がエンドツーエンドで検証されたことになります。
+Windows で 1 回、Linux か macOS で 1 回実施してください。各コマンドの終了コードと最後の数行を残します。クローンの `.audit/` フォルダーは git の対象外です。いずれかの手順が失敗した場合は、セクションと出力を添えて [Issue を作成](https://github.com/ahmed-g-gad/apothem/issues/new)してください。

@@ -1,145 +1,101 @@
 ---
-title: "Politique d'ingénierie de publication"
-description: "Cinq politiques canoniques pour le versionnage, l'étiquetage des publications, les cycles d'obsolescence, les changements incompatibles et les procédures de retour arrière."
+title: "Politique de publication"
+description: "Comment Apothem numérote et étiquette ses versions, déprécie et supprime des fonctionnalités, introduit des changements incompatibles et revient sur une version défectueuse."
 machineTranslated: true
-sourceHash: "6265d8a001812a5b"
+sourceHash: "907ab675a679bc2a"
 ---
-{/* SPDX-License-Identifier: MIT */}
-
-Cinq politiques régissent la façon dont `apothem` est publié.
 
 ## 1. Versionnage sémantique
 
-Le projet est distribué sous [Semantic Versioning 2.0](https://semver.org/).
-Les numéros de version prennent la forme `MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]`.
+Les versions suivent le [Semantic Versioning 2.0](https://semver.org/) :
+`MAJOR.MINOR.PATCH`.
 
 | Incrément | Déclencheurs |
 |------|----------|
-| **MAJOR** | Changements incompatibles dans les schémas d'artefacts, les identifiants de mandat (CM-N / TM-N / CP-N) ou les contrats de hooks |
-| **MINOR** | Nouvelles règles, travailleurs délégués, commandes, skills, événements de hook ou extensions de schéma non incompatibles |
-| **PATCH** | Clarifications, ajouts d'anti-modèles, corrections de documentation, modifications qui ne changent pas le comportement |
+| **MAJOR** | Changements incompatibles des schémas d'artefacts, des identifiants d'obligations (CM-N / TM-N / CP-N) ou des contrats de hooks |
+| **MINOR** | Nouvelles règles, sous-agents, commandes, skills, événements de hook, ou extensions de schéma compatibles |
+| **PATCH** | Clarifications, corrections de documentation et modifications qui ne changent pas le comportement |
 
-Les étiquettes candidates utilisent le format `vX.Y.Z-rc.N` (candidate à la publication)
-ou `vX.Y.Z-alpha.N` / `vX.Y.Z-beta.N` (accès anticipé).
+## 2. Tags de version
 
-## 2. Étiquettes de publication
-
-Chaque publication dépose sur `main` une étiquette git signée de la forme
-`vMAJOR.MINOR.PATCH`. L'étiquette déclenche `.github/workflows/release.yml`, qui
-compile, signe, génère le SBOM et la provenance SLSA-3, et
-publie la page GitHub Release.
-
-Conventions d'étiquetage :
-
-- **Format** — exactement `vMAJOR.MINOR.PATCH`. Pas de préfixe `release-`, pas de suffixe `-final`.
-- **Annotation** — chaque étiquette est une étiquette annotée (`git tag -a -s`) qui porte le résumé des notes de publication dans le message de l'étiquette.
-- **Signature** — chaque étiquette est signée avec GPG. Le flux de travail de publication produit en outre une signature cosign Sigstore sans clé sur chaque artefact et un enregistrement de provenance SLSA-3, tous deux joints à la page GitHub Release.
+- **Format :** exactement `vMAJOR.MINOR.PATCH`, sur `main`. Ne poussez pas de tag
+  de version candidate comme `vX.Y.Z-rc.1` : il correspond au déclencheur `v*.*.*`
+  des workflows de publication, npm et VS Code, et `release.yml` marque comme
+  finale chaque version qu'il publie.
+- **Annoté et signé avec GPG :** `git tag -a -s`, avec le résumé de la version dans
+  le message.
+- **Ce qu'il déclenche :** `.github/workflows/release.yml` construit les artefacts,
+  signe chacun d'eux avec une signature cosign sans clé de Sigstore, génère le SBOM et
+  la preuve de provenance SLSA de niveau 3, et publie la GitHub Release.
 
 ### Modèle de publication : additif
 
-Les publications sont additives. Chaque publication ajoute un commit sur `main`
-et une étiquette ; `main` ne fait jamais l'objet d'un force-push, et aucun
-élément publié (étiquette, GitHub Release ou version npm) n'est supprimé,
-déplacé ni réutilisé. Chaque publication conserve son étiquette, son GitHub Release et sa version npm, et toutes restent publiées.
-Les versions npm sont immuables : un `name@version` publié ne peut jamais être
-remplacé, et un numéro dépublié ne peut jamais être réutilisé. Les installations
-épinglées et les compilations reproductibles dépendent de chaque étiquette
-publiée. Les runbooks de [cycle de publication](/docs/runbooks/release-cycle) et
-de [récupération de publication](/docs/runbooks/release-recovery) suivent tous
-deux ce modèle.
+Chaque publication ajoute un commit sur `main` et un tag. `main` n'est jamais
+poussée de force. Aucun tag, aucune GitHub Release ni aucune version npm publiés
+ne sont supprimés, déplacés ou réutilisés ; tous restent publiés. Les versions npm
+sont immuables : un `name@version` publié ne peut jamais être remplacé, et un numéro
+dépublié ne peut jamais resservir. Les installations épinglées et les builds
+reproductibles dépendent de chaque tag publié.
 
-La règle de façade de publication du dépôt (la section Release Facade des
-instructions destinées aux contributeurs) énonce ce modèle. Son exigence de
-n'afficher que la version courante, reprise dans la règle de façade de
-fraîcheur, porte sur ce qu'affichent les surfaces publiques. Elle ne limite pas
-les publications qui restent publiées.
+La règle sur la façade publique dans les instructions aux contributeurs énonce le même
+modèle. Son exigence de ne décrire que la version actuelle porte sur ce que disent les
+pages publiques, pas sur les versions qui restent publiées.
 
-## 3. Politique d'obsolescence
+## 3. Politique de dépréciation
 
-La ligne de support public actuelle est la dernière version mineure publiée.
-Lorsque le projet comporte plusieurs versions mineures publiques, la matrice des
-versions prises en charge de [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
-fait foi pour toute fenêtre de support supplémentaire
-limitée aux correctifs critiques.
+La ligne prise en charge est la dernière version mineure publiée. Le tableau de
+[SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
+fait foi pour toute autre version mineure prise en charge.
 
-Cadence d'obsolescence :
+1. **Annoncez** la dépréciation sous `### Deprecated` dans `CHANGELOG.md`, dans la
+   version qui la décide. Les notes de version la répètent.
+2. **Conservez** la fonctionnalité dépréciée pendant au moins un cycle mineur complet.
+3. **Supprimez-la** dans une version `MAJOR`, avec une ligne `### Removed` dans
+   `CHANGELOG.md` et une entrée de migration dans les
+   [guides pratiques](/docs/how-to-guides).
 
-- **Annonce** — un symbole ou un comportement obsolète est
-  annoncé dans la section `### Deprecated` du `CHANGELOG.md` de
-  la publication dans laquelle l'obsolescence intervient. Les notes de
-  publication reprennent l'annonce d'obsolescence.
-- **Fenêtre de grâce** — les symboles obsolètes restent disponibles pendant
-  au minimum un cycle mineur complet avant leur suppression.
-- **Suppression** — la suppression intervient lors d'un incrément `MAJOR`.
-  Chaque symbole supprimé porte une ligne `### Removed` dans `CHANGELOG.md` et
-  une entrée de guide de migration sous
-  [Guides pratiques](/docs/how-to-guides).
+### Versions d'exécution minimales
 
-### Planchers d'exécution
+Apothem en déclare deux : `requires-python = ">=3.10"` dans `pyproject.toml` et
+`"engines": {"node": ">=18"}` dans `package.json`.
 
-Apothem déclare deux planchers d'exécution : `requires-python = ">=3.10"` dans
-`pyproject.toml` et `"engines": {"node": ">=18"}` dans `package.json`.
+- **Chaque version minimale déclarée est testée.** La version minimale de Python est
+  exécutée dans la matrice `quality` de la CI et dans le workflow `CI Matrix`. Le
+  workflow `npm Shim` exécute le shim npm sur la version minimale de Node et sur
+  chaque version LTS majeure ultérieure : l'erreur de prérequis manquant,
+  `node bin/apothem.mjs --version`, une installation en simulation dans un dossier
+  personnel isolé et l'archive empaquetée via `npx`. Un runtime non testé n'est
+  pas déclaré.
+- **La fin de vie est signalée.** Quand une version minimale déclarée atteint sa fin
+  de vie en amont, le [guide d'installation](/docs/install#prerequisites-at-a-glance)
+  le dit et nomme les versions à préférer. Python 3.10 (2026-10-01), Node.js 18
+  (2025-04-30) et Node.js 20 (2026-04-30) l'ont atteinte et restent pris en charge.
+- **Relever une version minimale est une dépréciation.** Cela suit les trois étapes
+  ci-dessus, et l'ancienne version minimale reste testée jusqu'à la version qui la
+  relève. Cette version change ensemble `requires-python`, `engines.node`, les
+  contrôles de version des programmes d'installation et les matrices de CI.
 
-- **Chaque plancher déclaré est testé.** Le plancher Python s'exécute dans la
-  matrice CI `quality` et dans le flux de travail `CI Matrix`. Le flux de
-  travail `npm Shim` exécute le shim npm sur le plancher Node et sur chaque
-  version majeure LTS ultérieure : il vérifie l'erreur de prérequis manquant,
-  `node bin/apothem.mjs --version`, une installation à blanc dans un répertoire
-  personnel isolé, et l'archive tar empaquetée via `npx`. Un runtime qui n'est
-  pas testé n'est pas déclaré.
-- **La fin de vie est signalée.** Lorsqu'un runtime qui est encore un plancher
-  déclaré atteint sa fin de vie en amont, le
-  [guide d'installation](/docs/install#prerequisites-at-a-glance) l'indique et
-  nomme les versions à privilégier. Python 3.10 a atteint sa fin de vie le
-  2026-10-01 ; Node.js 18 et 20 le 2025-04-30 et le 2026-04-30. Les trois
-  restent des planchers pris en charge.
-- **Relever un plancher constitue une obsolescence.** Cela suit la cadence
-  ci-dessus : une annonce sous `### Deprecated`, au moins un cycle mineur
-  complet pendant lequel l'ancien plancher reste testé, puis la publication qui
-  le relève consigne le changement. `requires-python`, `engines.node`, les
-  sondes de version des installateurs et les matrices CI changent ensemble dans
-  cette publication.
+## 4. Politique des changements incompatibles
 
-## 4. Politique de changements incompatibles
+Un changement incompatible exige les quatre éléments suivants :
 
-Les changements incompatibles exigent :
+1. **Une issue RFC** qui décrit le changement, le chemin de migration et la
+   stratégie de retour en arrière.
+2. **Au moins 30 jours de commentaires** avant la fusion. Les mainteneurs peuvent
+   prolonger ce délai.
+3. **Un incrément MAJOR** dans la version qui l'introduit.
+4. **Un guide de migration** dans les [guides pratiques](/docs/how-to-guides).
 
-1. **Un ticket RFC** — ouvert avec l'étiquette de ticket `rfcs`, qui
-   décrit le changement incompatible, le chemin de migration et la
-   stratégie de retour arrière.
-2. **Une fenêtre de commentaires de 30 jours** — la RFC reste ouverte pendant au
-   moins 30 jours avant la fusion. Les mainteneurs peuvent prolonger la fenêtre
-   lorsque les retours le justifient.
-3. **Un incrément MAJOR** — la publication qui introduit le changement
-   incompatible incrémente le composant MAJOR.
-4. **Un guide de migration** — le changement est livré avec une
-   entrée de [Guides pratiques](/docs/how-to-guides) qui guide
-   l'opérateur tout au long de la migration.
+## 5. Politique de retour en arrière
 
-## 5. Politique de retour arrière
+Quand une version contient une régression qui empêche son adoption :
 
-Si une publication présente une régression qui bloque l'adoption :
+1. **Annulez** les commits fautifs sur `main`.
+2. **Publiez la version corrective suivante** avec l'annulation et les corrections.
+   La version défectueuse reste sur GitHub et npm ; marquez sa version npm avec
+   `npm deprecate` et ajoutez une note `### Yanked` à `CHANGELOG.md`.
+3. **Prévenez les utilisateurs :** un avis de sécurité si la sécurité est touchée,
+   sinon une issue GitHub épinglée.
 
-1. **Annulation** — le ou les commits fautifs sont annulés sur `main`.
-2. **Publication corrective vers l'avant** — une publication de suivi intervient
-   sous `vMAJOR.MINOR.PATCH+1` et porte l'annulation ainsi que toute
-   correction incrémentale. La précédente publication défectueuse n'est **pas**
-   supprimée de GitHub Releases, et sa version npm reste
-   publiée (les versions npm sont immuables) et est marquée avec
-   `npm deprecate`. Une annotation `### Yanked` dans `CHANGELOG.md`
-   documente la situation afin que les compilations reproductibles restent
-   ancrées.
-3. **Communication** — un avis security-advisories (lorsqu'il est pertinent pour
-   la sécurité) ou un ticket GitHub épinglé pour l'incident (lorsqu'il est
-   pertinent pour la fiabilité) accompagne le retour arrière.
-
-## Voir aussi
-
-- [CHANGELOG.md](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md)
-  — le registre canonique des publications.
-- [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
-  — la matrice des versions prises en charge et les canaux de signalement.
-- [cicd-pipeline.md](/docs/architecture/cicd-pipeline) — les classes de
-  vérifications CI qui contrôlent chaque publication.
-- [deployment-checklist.md](/docs/runbooks/deployment-checklist) — le balayage de
-  préparation à la production effectué pour chaque publication.
+La page [Récupération d'une publication](/docs/runbooks/release-recovery) donne les étapes, et
+[Cycle de publication](/docs/runbooks/release-cycle) la procédure normale.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the one-shot quality orchestrator.
 
 ``scripts/dev/audit_all.py`` runs the ruff / mypy / pytest / validator / chaos

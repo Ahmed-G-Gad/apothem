@@ -1,9 +1,8 @@
 #!/bin/bash -eu
-# SPDX-License-Identifier: MIT
 
 # Build every fuzz target under tests/fuzz/ into $OUT. compile_python_fuzzer
 # (from the OSS-Fuzz base image) freezes a target with PyInstaller; the extra
-# arguments let PyInstaller find apothem and its vendored dependencies in the
+# arguments let PyInstaller find Apothem and its vendored dependencies in the
 # checkout and bundle the package's data files (schemas, hook templates); the
 # hooks in pyinstaller-hooks/ adapt PyInstaller to the vendored copies. Each
 # target's seeds go next to it as <target>_seed_corpus.zip.

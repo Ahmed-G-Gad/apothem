@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """Robustness properties for the frontmatter parsers over malformed input.
 
@@ -55,7 +53,6 @@ _FRONTMATTER_TOKENS = (
     "---\n",
     "\n",
     "\r\n",
-    "<!-- SPDX-License-Identifier: MIT -->\n",
     "<!--",
     "-->",
     "name: x\n",

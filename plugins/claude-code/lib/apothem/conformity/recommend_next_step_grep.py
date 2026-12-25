@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify every command file carries a `## Recommended Next Step` block.
 
 Why this enforcement exists. Per `rules/recommend-next-step.md`, every
@@ -97,9 +95,9 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, files_inspected,
-        passed, findings}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, files_inspected, passed,
+            findings}``; each finding is flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -203,7 +201,12 @@ def _classify_command_file(path: Path, *, root: Path) -> Finding | None:
 
 
 def check(root: Path) -> GrepResult:
-    """Sweep every command and skill surface under root for the block."""
+    """Sweep every command and skill surface under root for the block.
+
+    Returns:
+        The report, with one finding per missing folder and per surface without the
+        block.
+    """
     findings: list[Finding] = []
     files_inspected = 0
 

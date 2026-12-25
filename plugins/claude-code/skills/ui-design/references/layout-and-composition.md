@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Layout and Composition
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file sets the canvas, the spacing, the section rules, the composition library, and responsive behavior for page scope. Which of its sections an app screen or a component skips is listed only in the [rule catalog](rule-catalog.md), "Flags and downgrades", under page-only layout sections and the component and app scopes. Rule ids and grades live in the [rule catalog](rule-catalog.md). A flag in this file that cites no id grades under the catch-all `lay-00.<heading>`, where the heading is the one it sits under, in kebab case. Hero rules live in [hero](hero.md); page structure lives in [page anatomy](page-anatomy.md) and [page shapes](page-shapes.md).

@@ -1,12 +1,11 @@
-# SPDX-License-Identifier: MIT
-
-"""The skill keys GitHub Copilot, Windsurf and Cursor read natively reach them.
+"""The skill keys GitHub Copilot, Windsurf and Grok Build read natively reach them.
 
 GitHub Copilot and Devin (Windsurf) read a skill's ``allowed-tools`` as tools
-that run without a permission prompt while the skill runs, and Cursor reads
-``disable-model-invocation: true`` as "only when invoked by ``/name``", the
-meanings Claude Code gives both keys (Copilot's CLI create-skills page, Devin's
-creating-skills page and Cursor's skills page, read 2026-11-29). The three
+that run without a permission prompt while the skill runs, and Copilot CLI and
+Grok Build read ``disable-model-invocation: true`` as "only when invoked by
+``/name``", the meanings Claude Code gives both keys (Copilot's CLI command
+reference, read 2026-12-22; Devin's creating-skills page and Grok Build's skills
+page, read 2026-11-29). The three
 adapters write skills to the shared ``~/.agents/skills/`` folder with the shared
 emission, so these tests render a command the way each install does and check
 that the key is written top-level with the source value, and that each
@@ -30,9 +29,13 @@ _COMMAND = _REPO / "src" / "apothem" / "commands" / "elevate.md"
 
 #: Harness package key, public id, and the source keys it reads natively.
 _NATIVE = [
-    ("github_copilot", "github-copilot", ("allowed-tools",)),
+    (
+        "github_copilot",
+        "github-copilot",
+        ("allowed-tools", "argument-hint", "disable-model-invocation"),
+    ),
     ("windsurf", "windsurf", ("allowed-tools", "argument-hint")),
-    ("cursor", "cursor", ("disable-model-invocation",)),
+    ("grok_build", "grok-build", ("disable-model-invocation",)),
 ]
 
 

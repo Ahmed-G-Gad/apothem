@@ -1,33 +1,49 @@
 ---
-title: "कमिट कन्वेंशन"
-description: "git आर्टिफ़ैक्ट और संस्करण नियंत्रण के लिए कमिट संदेश प्रारूप, रिलीज़ टैगिंग, केवल-मानव लेखकत्व अनुशासन, और प्रति-कार्य ताल स्थापित करें।"
+title: "Commit की परिपाटियाँ"
+description: "Apothem रिपॉज़िटरी के लिए कमिट संदेश का format, सिर्फ़ इंसानी लेखकत्व, रिलीज़ टैग और कमिट का समय, और हर एक की जाँच कौन करता है।"
 machineTranslated: true
-sourceHash: "133b64ee26335828"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **git कमिट संदेशों, रिलीज़ टैग, और लेखकत्व अनुशासन के लिए विहित संदर्भ।** [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions का सारांश इनलाइन घोषणा है; यह पृष्ठ वह स्वतंत्र संदर्भ है जिसे अनुप्रवाह योगदानकर्ता उद्धृत करते हैं।
-
+sourceHash: "6790e264d2764955"
 ---
 
-## 1. Conventional Commits
+## संदेश
 
-कमिट विषय **Conventional Commits** स्वरूप का अनुसरण करते हैं: `<type>(<scope>): <subject>`। बंद `<type>` समुच्चय `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}` है। `<scope>` वह सतह है जिसे कमिट छूता है (उदाहरण के लिए, `feat(conformity)`, `docs(adr)`, `fix(ci)`); scope केवल उन क्रॉस-कटिंग परिवर्तनों के लिए छोड़ा जाता है जो स्थानीयकृत नहीं होते।
+```text
+<type>(<scope>): <subject>
 
-विषय आज्ञार्थक भाव में है, type/scope कोलन के बाद छोटे अक्षरों में, बिना अंत में पूर्णविराम के, और 72 अक्षरों से कम। बॉडी — विषय से एक रिक्त पंक्ति द्वारा अलग — यह व्याख्या करती है कि परिवर्तन **क्यों** मौजूद है, न कि diff ने क्या बदला; diff स्वयं इस बात का विहित अभिलेख है कि क्या बदला।
+<why the change exists>
+```
 
-## 2. लेखकत्व अनुशासन (केवल-मानव)
+| हिस्सा | नियम |
+|---|---|
+| Type | `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `ci`, `build`, `style`, `revert` या `release` |
+| Scope | कमिट किसे छूता है, जैसे `conformity` या `adr`। इसे सिर्फ़ उस बदलाव के लिए छोड़ें जो पूरी रिपॉज़िटरी में फैला हो। |
+| Subject | आदेशात्मक रूप, colon के बाद छोटे अक्षर, आख़िर में पूर्ण विराम नहीं |
+| पहली पंक्ति | ज़्यादा से ज़्यादा 72 characters। merge पर पुल रिक्वेस्ट के शीर्षक के आगे ` (#<number>)` जुड़ता है, और वह भी गिना जाता है। |
+| Body | क्यों, क्या नहीं: क्या तो diff दिखाता है |
 
-प्रत्येक git आर्टिफ़ैक्ट में प्रत्येक लेखकत्व सतह (कमिट विषय, कमिट बॉडी, `Author:` फ़ील्ड, `Co-Authored-By:` ट्रेलर, `Signed-off-by:` ट्रेलर, ब्रांच नाम, टैग नाम, टैग एनोटेशन, stash नाम, git-notes बॉडी, PR शीर्षक, PR विवरण) **केवल मानव योगदानकर्ताओं** को नामित करती है। कोडिंग-सहायक रनटाइम कभी भी स्वयं को, अंतर्निहित भाषा मॉडल को, रनटाइम / परिवेश / IDE / एक्सटेंशन / विक्रेता को, या किसी अन्य स्वचालित उपकरण को, उन सतहों में से किसी एक को भी आरोपित नहीं करता। निषिद्ध पैटर्न में `Co-Authored-By: <model-name>`, `Co-Authored-By: <noreply@*-vendor.com>`, `generated with X` या `co-authored by an automated helper` जैसी बॉडी कथा, और गैर-मानव लेखकत्व का संकेत देने वाला कोई भी विषय-पंक्ति मार्कर शामिल है। पूर्ण विनिर्देश [`src/apothem/rules/production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) §6 में है; यांत्रिक प्रवर्तन [`src/apothem/hooks/messages/pretooluse-bash.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash.md) Scan 3 में है।
+## लेखकत्व
 
-## 3. रिलीज़ टैग (सिमेंटिक वर्जनिंग)
+सिर्फ़ इंसानी योगदानकर्ताओं के नाम होते हैं, हर उस जगह जहाँ git या GitHub लेखक या मुक्त टेक्स्ट दर्ज करता है: subject, body, `Author:`, `Co-Authored-By:`, `Signed-off-by:`, ब्रांच, टैग और उसका annotation, stash का नाम, note, पुल रिक्वेस्ट का शीर्षक और विवरण। कोई टूल, मॉडल, वेंडर या bot का पता नहीं, और "generated with X" जैसी कोई पंक्ति नहीं। किसी बदलाव के विषय के रूप में किसी उत्पाद का नाम लेना ठीक है। पूरा नियम [`production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) §6 में है।
 
-रिलीज़ टैग **सिमेंटिक वर्जनिंग** (`vMAJOR.MINOR.PATCH`) का अनुसरण करते हैं। ब्रेकिंग परिवर्तन MAJOR को बढ़ाते हैं, पश्च-संगत जोड़ MINOR को बढ़ाते हैं, और बग फ़िक्स PATCH को बढ़ाते हैं। टैग एनोटेटेड (`git tag -a`) है और [`site/content/docs/governance/release-engineering-policy.mdx`](/docs/governance/release-engineering-policy) के अनुसार प्रकाशन स्तर पर हस्ताक्षरित है। पैकेज संस्करण स्रोत मैनिफ़ेस्ट (`pyproject.toml` `version`) में है, और रनटाइम / संस्करण-वाहक सतहें उस पैकेज मेटाडेटा से व्युत्पन्न होती हैं।
+## रिलीज़ टैग
 
-## 4. प्रति-कार्य ताल
+रिलीज़ को `vMAJOR.MINOR.PATCH` टैग दें: असंगत बदलाव MAJOR बढ़ाता है, पीछे की ओर संगत जोड़ MINOR, सुधार PATCH। टैग annotated और हस्ताक्षरित होते हैं; [release engineering नीति](/docs/governance/release-engineering-policy) देखें। संस्करण खुद `pyproject.toml` में `version` है।
 
-कमिट SHARED+ गंभीरता पर प्रति-कार्य, PERSONAL_USE पर प्रति-चरण, और EXPLORING पर वैकल्पिक रूप से लैंड होते हैं। किसी कार्य का कमिट कार्य के सत्यापन गेट पास होने के तुरंत बाद लैंड होता है; स्थगित कमिट संदर्भ संचित करते हैं और दायरा खोने का जोखिम उठाते हैं। पूर्ण अनुशासन [`src/apothem/skills/plan-suite/master-template.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/plan-suite/master-template.md) (Granular Commits, TM-14/CM-13) में और [`src/apothem/commands/plan-execute.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-execute.md) के चरण 3.6 में है।
+## प्लान में कमिट कब करें
 
-## 5. वैलिडेटर
+टास्क की जाँचें पास होते ही कमिट करें, [गंभीरता स्तर](/docs/concepts/seriousness-tiers) के हिसाब से:
 
-[`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) पर pre-commit हुक श्रृंखला प्रति-लेखन गुणवत्ता गेट को लागू करती है। bash हुक पर लेखकत्व-अनुशासन प्रवर्तन (`src/apothem/hooks/messages/pretooluse-bash.md` का Scan 3) किसी भी git-लेखन ऑपरेशन के लैंड होने से पहले निषिद्ध ट्रेलर और बॉडी मार्कर पकड़ लेता है।
+| स्तर | Commit |
+|---|---|
+| `EXPLORING` | वैकल्पिक |
+| `PERSONAL_USE` | हर फ़ेज़ पर |
+| `SHARED`, `PUBLIC_LAUNCH` | हर टास्क पर |
+
+## जाँचें
+
+| जाँच | क्या देखती है |
+|---|---|
+| `conventional-pre-commit`, [`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) में `commit-msg` हुक | संदेश का format |
+| अनुरूपता गेट में `conventional-commit-grep` | Type, लंबाई, आख़िरी पूर्ण विराम, mood |
+| [`pr-title.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pr-title.yml) | merge subject की लंबाई, शीर्षक और संख्या मिलाकर |
+| [shell-कमांड हुक](/docs/reference/hooks) | attribution trailers, markers और bot के पते। यह कमांड चलने से पहले चेतावनी देता है और उसे रोकता नहीं। |

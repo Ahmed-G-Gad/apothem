@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The POSIX installers' inline interpreter probes skip Microsoft Store shims.
 
 ``scripts/installer/install.sh`` reuses the ``find-python.sh`` locator when it
@@ -34,6 +32,7 @@ SH: str = shutil.which("sh") or "sh"
 PROBE_NAMES: tuple[str, ...] = (
     "python3",
     "python",
+    "python3.15",
     "python3.14",
     "python3.13",
     "python3.12",
@@ -49,8 +48,8 @@ NO_PYTHON: str = "No Python >= 3.10 found in PATH"
 # empty directory the run passes.
 PAST_PROBE: dict[str, tuple[str, str]] = {
     "install.sh": ("stdout", "python3 ("),
-    "update.sh": ("stderr", "APOTHEM_SOURCE is not an apothem source tree"),
-    "uninstall.sh": ("stderr", "APOTHEM_SOURCE is not an apothem source tree"),
+    "update.sh": ("stderr", "APOTHEM_SOURCE is not an Apothem source tree"),
+    "uninstall.sh": ("stderr", "APOTHEM_SOURCE is not an Apothem source tree"),
 }
 
 pytestmark = pytest.mark.skipif(

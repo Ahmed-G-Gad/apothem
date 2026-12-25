@@ -1,0 +1,57 @@
+---
+title: "DeepSeek Harness"
+description: "Apothem 为 DeepSeek Harness 设置什么：一个指令区块和共享技能，各自放在哪里，它遵循哪些文件夹变量，以及它的指令大小上限。"
+machineTranslated: true
+sourceHash: "44e17f33f07c5461"
+---
+
+DeepSeek 的 `dsh` 命令会在其指令文件中得到一个 Apothem 区块，以及
+Apothem 的技能。此适配器为预览版。
+
+**DeepSeek Harness 本身也是开发者预览版。** 其 README 称会有破坏性变更。适配器跟随某一个候选版本，记录在
+`src/apothem/harnesses/deepseek_harness/STANDARD-CONVENTION-PIN.md` 中。之后的版本可能改变它读取的文件，因此本页面在每个版本时重新核对。
+
+## 安装
+
+```bash
+apothem install --harness deepseek-harness
+```
+
+## 写入的内容
+
+如果你[移动过它](#设置)，`~/.dsh/` 指实际使用的文件夹。
+
+| 路径 | 是什么 |
+| --- | --- |
+| `~/.dsh/AGENTS.md` | 一个 Apothem 区块：规则摘要、你的配置档案和支持文件的完整路径。每个会话中最先加载。它周围你的文字保持不变 |
+| `~/.dsh/.apothem/support/agents/`、`hooks/` | 子代理和钩子脚本，仅供参考 |
+| `~/.dsh/.apothem/` | 你的数据：`contexts/`、`learning/` 和 `memory/`。[计划](/docs/reference/plans-discipline)保留在各个项目中 |
+| `~/.agents/skills/` | [技能，以及作为技能的命令](/docs/harnesses#skills-in-your-user-home)。用 `/<name>` 运行 |
+| `~/.config/apothem/rules/`、`templates/` | 完整的规则和模板 |
+
+- **子代理和钩子不运行。** DeepSeek Harness 在插件代码中定义子代理，且没有钩子文件。
+- **技能键。** 它读取 `name`、`description`、`disable-model-invocation`、`user-invocable` 和 `metadata`。它不读取 `argument-hint` 或 `allowed-tools`，因此命令的提示和工具列表不起任何作用。模型不可启动的技能只有在你键入其名称时运行。
+- **让你自己的文字保持简短。** 默认情况下，它每条消息最多加载 65,536 字节的全局指令。当 `~/.dsh/AGENTS.md` 和 `~/.agents/AGENTS.md` 合计超过该值时，它会丢弃 `~/.dsh/AGENTS.md`，连同其中的 Apothem 区块。
+- **项目文件也会加载：** 从项目根目录到工作文件夹之间的 `AGENTS.md` 和 `CLAUDE.md`。因此它也会看到另一个安装写在那里的 Apothem 区块。
+- **MCP 服务器仍归你管理，** 位于 `~/.dsh/cordis.patch.yml` 和各 profile 的
+  `cordis.patch.yml` 中。它默认不启用任何服务器。
+- **省略的名称：** `goal`、`plan` 和 `research`。它们属于 DeepSeek Harness 或另一个读取 `~/.agents/skills/` 的工具。它的其他内置名称（`/compact`、`/export`、`/feedback`、`/permission`、`/timeline`，以及技能 `office` 和
+  `dsh-badge`）与任何内容都不冲突。
+
+**浏览器与桌面：** DeepSeek Harness 没有自带的浏览器或桌面工具；两者都来自你添加的 MCP 服务器。
+
+## 问题与解决办法
+
+| 现象 | 处理办法 |
+| --- | --- |
+| 安装时对 `DSH_AGENTS_HOME` 发出警告 | 取消设置，或将其设为 `~/.agents`。然后重新启动 DeepSeek Harness |
+| 技能没有出现 | 按上述方法检查 `DSH_AGENTS_HOME`，并确认你的版本是适配器所跟随的版本 |
+
+## 设置
+
+| 变量 | 默认值 | 作用 |
+| --- | --- | --- |
+| `DSH_HOME` | `~/.dsh` | DeepSeek Harness 文件夹。Apothem 以相同方式读取它：开头的 `~` 可用，相对路径取决于你所在的文件夹。如果路径在用户主目录内，却经由链接指向主目录之外，安装和卸载会在改动任何内容之前停止 |
+| `DSH_AGENTS_HOME` | `~/.agents` | DeepSeek Harness 查找 `skills/` 的位置。安装不跟随它：其他工具需要技能位于 `~/.agents/skills/` |
+
+所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

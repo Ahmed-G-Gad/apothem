@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared fixtures for the copilot-instructions-presence validator self-tests.
 
 Each test runs against an isolated fake-ecosystem rooted at ``tmp_path``.
@@ -28,22 +26,10 @@ _GREP_PATH: Final[Path] = (
     / "copilot_instructions_presence_grep.py"
 )
 
-CANONICAL_BANNER_LINES: Final[tuple[str, ...]] = (
-    "<!--",
-    "# SPDX-License-Identifier: MIT",
-    "#  Copyright (c) Ahmed G. Gad ----------------------  #",
-    "#      Website:   https://ahmedgad.com                #",
-    "#      Email:     mailto:me@ahmedgad.com              #",
-    "#      Github:    https://github.com/ahmed-g-gad      #",
-    "#  Licensed under MIT; see LICENSE for terms -------  #",
-    "-->",
-)
-CANONICAL_BANNER: Final[str] = "\n".join(CANONICAL_BANNER_LINES) + "\n"
-
 CANONICAL_SECTIONS: Final[tuple[str, ...]] = (
     "Project Context",
     "Coding Conventions",
-    "File Headers",
+    "Licensing",
     "Plans Discipline",
     "Structured Inquiry Behavior",
     "Forbidden Patterns",
@@ -68,7 +54,7 @@ def _load_grep_module() -> ModuleType:
 
 def _build_canonical_body(sections: tuple[str, ...] = CANONICAL_SECTIONS) -> str:
     """Render a well-formed Copilot-surface body."""
-    parts: list[str] = [CANONICAL_BANNER, "", "# GitHub Copilot Instructions", ""]
+    parts: list[str] = ["# GitHub Copilot Instructions", ""]
     for section in sections:
         parts.extend([f"## {section}", "", f"Body for {section}.", ""])
     return "\n".join(parts) + "\n"

@@ -1,10 +1,8 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 Dependency-manifest supply-chain guard (advisory).
 
 > Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI.
 
-Scope. Fires on Write/Edit to dependency manifests and their lockfiles: `pyproject.toml`, `requirements*.txt`, `package.json`, `Cargo.toml`, `go.mod`, `Gemfile`, and the matching lockfiles (`uv.lock`, `poetry.lock`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `Cargo.lock`, `go.sum`, `Gemfile.lock`). Non-matching paths pass unaffected.
+Scope. Fires on Write/Edit to the dependency manifests and lockfiles of the common package ecosystems. The full list is the _DEPENDENCY_FILES table in the hook module; examples are `pyproject.toml`, `requirements*.txt`, `uv.lock`, `package.json`, `package-lock.json`, `Cargo.toml`, `go.mod`, `Gemfile`, `pom.xml`, `build.gradle`, `gradle.lockfile`, `packages.lock.json`, `composer.json`, `pubspec.yaml`, `Package.swift` and `Package.resolved`. Non-matching paths pass unaffected.
 
 This guard protects the operator's supply-chain posture per `rules/production-ready-prs.md` §3. It is advisory — it never blocks a correct manifest; it surfaces a dependency the operator should ratify before it lands.
 
@@ -26,7 +24,7 @@ Non-matching paths. No action. The guard is scoped to the dependency-manifest an
 
 {path} is a dependency manifest or lockfile. Before the change lands, check each new or changed dependency: pinned the way its siblings are, from a source the manifest already trusts, and not a git or URL dependency. Ask the operator about any that is not (pin-to-exact is the recommended option).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** The advisory flag on a newly introduced or changed dependency line in a manifest or lockfile that is unpinned or from an untrusted source.
 - **Established by ↑** The PreToolUse Write and Edit registrations in `hooks/hooks.json` and the harness settings templates. `rules/production-ready-prs.md` §3 (the supply-chain posture it protects).

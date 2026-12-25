@@ -1,39 +1,50 @@
 ---
-title: "Apothem против ручной конфигурации Gemini CLI"
-description: "Ручное сопровождение файла правил GEMINI.md в Gemini CLI против его рендеринга из общего профиля Apothem."
+title: "Apothem или настройка Gemini CLI вручную"
+description: "Что вы пишете вручную для GEMINI.md и папки .gemini в Gemini CLI, что записывает Apothem и как перейти на него."
 machineTranslated: true
-sourceHash: "a2487246549d660a"
+sourceHash: "b08351b3a7d0b737"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Gemini CLI читает единственный файл правил `GEMINI.md`. Адаптер gemini-cli в
-Apothem рендерит его из общего профиля. Эта страница противопоставляет ручное
-сопровождение этой конфигурации управлению ею с помощью Apothem.
+Gemini CLI читает инструкции проекта из `GEMINI.md`
+([GEMINI.md](https://raw.githubusercontent.com/google-gemini/gemini-cli/fb972b2f87fe7d5b06d37eac711490162d98de2c/docs/cli/gemini-md.md)).
 
-> **Устаревший:** Gemini CLI получает от Apothem исправления, но не новые возможности. Google перевёл бесплатные учётные записи и индивидуальные подписки Pro и Ultra на Antigravity CLI 2026-06-18; учётные записи Gemini Code Assist Standard или Enterprise и платные ключи Gemini API сохраняют Gemini CLI. Новые пользователи выбирают вместо него [адаптер Antigravity](/docs/harnesses/antigravity).
+> **Устаревший:** Apothem исправляет поддержку Gemini CLI, но ничего нового в неё
+> не добавляет. 2026-06-18 Google перевела бесплатные аккаунты и индивидуальные
+> подписки Pro и Ultra на Antigravity CLI
+> ([объявление](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
+> Аккаунты Gemini Code Assist Standard или Enterprise и платные ключи Gemini API
+> сохраняют доступ к Gemini CLI. Если вы только начинаете, используйте
+> [Antigravity](/docs/harnesses/antigravity).
 
-## Сравнение усилий
+| Что | Вручную | С Apothem |
+| --- | --- | --- |
+| Инструкции | `GEMINI.md` в каждом проекте | Один помеченный блок в этом файле. Ваш текст вне блока остаётся |
+| Правила | Текст в `GEMINI.md` | Файлы в `.gemini/.apothem/support/rules/`, на которые указывает блок |
+| Навыки и команды | Файлы в `.gemini/skills/` и `.gemini/commands/` | Записываются в те же папки |
+| Помощники | Файлы в `.gemini/agents/` | Двенадцать файлов в этой папке, преобразованные |
+| Хуки | Объект `hooks` в `settings.json` | Не регистрируются. Скрипты сохраняются как справочные файлы |
 
-| Задача | Ручная конфигурация | Под управлением Apothem |
-| ---- | --------------- | --------------- |
-| Писать правила | Вручную редактировать один `GEMINI.md` | Отрендерено: указания для всего проекта в `GEMINI.md`; правила в `.gemini/.apothem/support/` |
-| Поддерживать правила согласованными с другими окружениями | Вручную, для каждого инструмента | Автоматически при `apothem update` |
-| Установка / удаление конфигурации | Записывать и удалять `GEMINI.md` вручную | `apothem install` / `apothem uninstall` |
-| Проверка корректности конфигурации | Ручная инспекция | `apothem verify --harness gemini-cli --project <path>` |
+Обновление, проверка и удаление для всех инструментов устроены одинаково: см.
+[Вручную или с Apothem](/docs/comparison#by-hand-or-with-apothem), где также
+сказано, когда достаточно писать файлы самостоятельно.
 
-## Чем управляет Apothem
+## Что остаётся вашим
 
-Адаптер gemini-cli записывает блок Apothem, ограниченный маркерами, в `<project>/GEMINI.md`: он содержит указания для всего проекта и ссылается на материалы Apothem. Правила, шаблоны и хуки помещаются в `<project>/.gemini/.apothem/support/` в виде файлов поддержки, а команды, навыки и агенты — в `<project>/.gemini/`. Gemini CLI документирует объект `hooks` в `settings.json`, который остаётся принадлежащим оператору, поэтому адаптер не регистрирует ни одного хука, а намерение защитных ограничений выражается в тексте правил, а не в точке перехвата вызова инструмента. Каждое изменение общих правил повторно отрендерит `GEMINI.md` при следующем `apothem update`.
+- `settings.json` с вашими хуками и MCP-серверами.
 
-## Путь миграции
+## Переход
 
-1. Выполните `apothem profile init`, чтобы создать общий профиль, если вы этого ещё не сделали.
-2. Перенесите правила из существующего `GEMINI.md` в общий корпус.
-3. Выполните `apothem install --harness gemini-cli --project <path>`, чтобы отрендерить и записать `GEMINI.md`.
-4. Выполните `apothem verify --harness gemini-cli --project <path>`, чтобы подтвердить, что конфигурация установлена.
-5. Для каждого последующего изменения используйте `apothem update --harness gemini-cli --project <path>`.
+Перенесите каждое правило, которому должны следовать все инструменты, под `rules:`
+в [вашем профиле](/docs/how-to/editing-the-profile), а остальное оставьте на
+месте. Затем:
 
-## Читать далее
+```bash
+apothem install --harness gemini-cli --project <path>
+apothem verify --harness gemini-cli --project <path>
+```
 
-- [Справка по адаптеру Gemini CLI](/docs/harnesses/gemini-cli)
-- [Обзор сравнения](/docs/comparison)
+Запускайте `apothem update --harness gemini-cli --project <path>` после изменения
+профиля или обновления Apothem.
+
+Все файлы, ограничения и известные проблемы — на странице
+[Gemini CLI](/docs/harnesses/gemini-cli).

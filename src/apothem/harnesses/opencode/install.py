@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the opencode harness adapter."""
 
 from __future__ import annotations
@@ -67,6 +65,14 @@ def install(
     OpenCode from loading the install as written (see
     :func:`~apothem.harnesses.opencode.materializer.install_notes`). The
     warnings change no file and no install record.
+
+    Args:
+        output_path: The ``opencode.json`` path; its folder is the config folder.
+        profile: The shared profile.
+        dry_run: Whether to report only, writing nothing.
+
+    Returns:
+        The run, those warnings first.
     """
     refuse_link_leaving_home(output_path, dry_run=dry_run)
     run = _install(output_path, profile, dry_run=dry_run)

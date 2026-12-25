@@ -1,78 +1,46 @@
 ---
 title: "/research-disseminate"
-description: "/research-disseminate — Impulsa la difusión y el impacto posteriores a la aceptación: anuncio del preprint, artefactos públicos, depósito de archivo FAIR, seguimiento de altmetrics, el bucle de réplica / revisión de los revisores y la ruta de la fase 2 del informe registrado — la etapa terminal del flujo /research, tras /research-publish."
+description: "Planifica cómo compartir un artículo aceptado: preprint, archivo, charlas e impacto. Tú publicas."
 machineTranslated: true
-sourceHash: "b4daf838ecb0e125"
+sourceHash: "565be5428a74fda9"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Investigador principal (difusión e impacto)
-- **Posición en el flujo:** terminal
+Etapa 13, la última. Planifica el anuncio del preprint, el archivo de datos y código, las charlas,
+pósteres y publicaciones, y cómo seguir el alcance del artículo. No publica nada por sí mismo. Un
+informe interno puede omitirla, con un motivo.
 
-Impulsa la difusión y el impacto posteriores a la aceptación. El operador realiza las acciones públicas; la etapa se detiene en un plan de difusión listo y nunca publica de forma automática.
+## Uso
 
-## Invocación canónica
-
-```bash
-/research-disseminate
-```
-
-Con argumentos:
-
-```bash
+```text
 /research-disseminate [--suite-name NAME] [--override] [--archive REPO] [--preprint SERVER]
 ```
 
-## Entradas
+| Argumento | Qué hace |
+| --- | --- |
+| `--archive REPO` | Dónde van los datos y el código. Se pregunta si falta. |
+| `--preprint SERVER` | Dónde va el preprint. Predeterminado: el del registro de publicación. |
 
-El `_outputs/publication-record.md` del conjunto (el paquete de la sede + el registro de envío producidos por `/research-publish`).
+Consulta las [reglas que comparten las etapas de investigación](/docs/pipeline#rules-the-research-stages-share) para `--suite-name` y `--override`.
+Necesita `_outputs/publication-record.md` con un veredicto `ready`, o tu aceptación de lo que
+está abierto. `--override` no omite esto.
 
-## Salidas
+## Qué esperar
 
-`_outputs/dissemination-plan.md` (el anuncio del preprint, el plan de artefactos públicos con la recogida de requisitos, el presupuesto de tiempo y la lista de preguntas y diapositivas de reserva de cada charla, el mapa de secciones de cada póster, una tabla de procedencia de las figuras y el resultado del artefacto compilado, el registro del depósito de archivo FAIR, el plan de altmetrics y seguimiento de impacto, el bucle de réplica / revisión y la ruta de la fase 2 del informe registrado).
+- Comprueba las reglas de la editorial sobre compartir, cualquier embargo y si ya se pueden
+  mostrar los nombres.
+- Confirmas el título, los autores y el resumen antes de que entren en una charla, un póster o una publicación.
+- Toda afirmación pública debe ser una que el artículo haga. Los DOI y las cifras de alcance nunca se
+  inventan.
+- Las figuras son las del propio artículo o se generan de nuevo a partir de los datos registrados, nunca se redibujan.
+- Para una charla, pregunta por la duración del espacio, la audiencia y el tiempo para preguntas.
+- Cuando el diseño fue un informe registrado (registered report), planifica el envío de la segunda etapa.
+- Las señales posteriores que requieren trabajo nuevo, como una replicación fallida, van a
+  `.apothem/signals.md`, que `/plan` y `/goal` ofrecen.
 
-## Aguas abajo
+## Qué escribe
 
-Terminal — el plan de difusión es el artefacto final de la canalización. El bucle de réplica del revisor y de revisión envía de nuevo el artículo revisado a través de `/research-review` para volver a verificar el rigor y, a continuación, vuelve a invocar `/research-publish` para reconstruir el paquete.
+- `_outputs/dissemination-plan.md`: el plan y su lista de comprobación.
+- Borradores de una charla, un póster o una publicación, donde tu proyecto guarda los documentos.
+- Opcional: `_inputs/dissemination-requirements.md`.
 
-## Fases del flujo de trabajo
-
-El comando sigue el flujo de trabajo estándar del flujo `/research`:
-
-1. **Cargar contexto** — Leer `_outputs/publication-record.md`, las reglas y cualquier estado existente del conjunto.
-2. **Planificar el preprint y los artefactos públicos** — Redactar el anuncio del preprint y planificar cada charla y póster según la recogida de requisitos, el presupuesto de tiempo, la lista de preguntas y diapositivas de reserva y la procedencia de las figuras, con una comprobación del PDF compilado de todo lo que se construya.
-3. **Registrar el depósito de archivo FAIR** — Planificar el depósito de datos + código en un repositorio FAIR con identificadores persistentes.
-4. **Configurar el seguimiento de impacto** — Planificar altmetrics y el seguimiento de impacto frente a la vía de impacto de la propuesta.
-5. **Preparar el bucle de réplica** — Leer las restricciones de la fase de respuesta del lugar de publicación en el registro de reglas del lugar de publicación del registro de publicación antes de redactar y, a continuación, redactar la réplica de los revisores y la ruta de la fase 2 del informe registrado cuando proceda.
-6. **Verificar y emitir** — Confirmar que el plan es accionable; emitir `_outputs/dissemination-plan.md` más el manifiesto de transferencia. El operador realiza las acciones públicas.
-
-## Umbral de rigor
-
-Los artefactos públicos llevan lenguaje natural del dominio; cuando la difusión precede a la desanonimización, la identidad del autor, la institución y el sistema se reservan para la etapa designada. El depósito FAIR es el paquete de evidencia de reproducibilidad duradero y citable, escalado a la ambición del lugar de publicación, que permite a una parte independiente reproducir el estudio.
-
-Las charlas y los pósteres se planifican a partir de su recogida de requisitos: la duración del turno, el tipo de charla, la audiencia y si las preguntas comparten el turno se preguntan, nunca se presuponen. Las secciones suman el tiempo de exposición, y el tiempo de exposición más las preguntas dentro del turno, las transiciones y la reserva suman el turno. Una figura de datos es el propio archivo del artículo o una regeneración a partir de los datos registrados, nunca redibujada a mano ni con una herramienta generativa. Una respuesta que incumple una restricción declarada del lugar de publicación (límite de longitud, anonimato de los archivos de respuesta, política de enlaces, admisión de nuevos resultados) no se considera lista.
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Sin registro de depósito FAIR | Se omitió el paso de archivo | Selecciona un repositorio FAIR (`--archive`) y registra el plan de depósito con identificadores persistentes |
-| El plan intenta publicar de forma automática | Se sobrepasó el límite de la etapa | Detente en el plan listo; el operador realiza cada acción pública |
-| Falta el registro de publicación | `/research-publish` aún no se ha ejecutado | Ejecuta `/research-publish` primero para producir el paquete de la sede |
-| Figura de datos redibujada en una charla o un póster | La figura se volvió a dibujar en lugar de reutilizarse | Usa el archivo del artículo, o regenérala a partir de los datos registrados |
-| El presupuesto de tiempo de la charla no cuadra | El turno, el tiempo de exposición, las preguntas o la reserva quedaron sin planificar | Pide la recogida de requisitos y dimensiona las secciones para que el presupuesto sume el turno |
-
-## Ejemplos
-
-```bash
-# Planificar la difusión tras la aceptación
-/research-disseminate --suite-name retrieval-latency
-
-# Fijar el servidor de preprint y el archivo FAIR
-/research-disseminate --preprint arXiv --archive Zenodo
-```
-
-## Referencias cruzadas
-
-- [Visión general del flujo](/docs/pipeline)
-- [Referencia de comandos](/docs/reference/commands)
+Siguiente: ejecuta el plan tú mismo.

@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: MIT
+// The Apothem logo, for navigation bars and footers.
 
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 
 /**
- * The apothem brand mark — the existing hexagon-with-apothem logo at
+ * The Apothem brand mark — the existing hexagon-with-apothem logo at
  * public/logo.svg. Both light- and dark-tuned files ship in public/; CSS
  * theme classes swap them so the mark stays legible on either surface
  * without a runtime theme read.

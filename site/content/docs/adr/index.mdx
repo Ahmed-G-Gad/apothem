@@ -2,51 +2,38 @@
 title: "Architecture decision records"
 description: "What an architecture decision record (ADR) is in Apothem, when one is written, how ADRs are numbered and marked, and the template every ADR follows."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-An architecture decision record (ADR) states one decision that shapes how
-Apothem is built or how contributors work on it: the problem it answers, what
-was decided, and what follows from it. The instruction files, rules and
-reference pages state these decisions as rules. The ADRs here say why each rule
-exists and where it is enforced, so a contributor can check a rule against its
-reason before changing it.
+An architecture decision record (ADR) holds one decision that shapes how Apothem
+is built or how contributors work on it: the problem, what was decided and what
+follows from it. The instruction files, rules and reference pages state each
+decision as a rule. The ADR says why the rule exists and where it is enforced, so
+read it before you change the rule.
 
-Every ADR on this site is drawn from the repository itself: its git history,
-the [changelog](/docs/changelog) and the existing documentation. An ADR records
-only what the repository shows was decided. When the repository does not show
-how a decision was reached, the ADR says so and does not fill the gap.
+An ADR records only what the repository shows: its git history, the
+[changelog](/docs/changelog) and the documentation. When those do not show how a
+decision was reached, the ADR says so.
 
 ## When an ADR is written
 
-An ADR is written in two cases.
+- **A plan settles a lasting decision.** Plans are working notes, not a
+  record, so the decision moves to a new ADR here, and the plan records its path
+  in `promotes-to` (see [plans discipline](/docs/reference/plans-discipline)).
+- **An instruction file must differ from the canonical one.** The file carries an
+  inline `<!-- coherence-override: <claim-id> -->` marker, and an ADR explains the
+  difference (see
+  [multi-surface harness conventions](/docs/reference/ai-conventions)). The
+  coherence validator warns when a marker is there and this folder holds no
+  numbered ADR.
+- **A decision recorded here is reversed or replaced.** The new ADR supersedes the
+  old one.
 
-- **A plan converges.** Plans are working notes kept in
-  `<project-root>/.apothem/plans/` and never committed. When a plan settles a
-  lasting decision, the decision is promoted to a new ADR here, and the plan
-  records the ADR's path in its `promotes-to` field. The
-  [plans discipline](/docs/reference/plans-discipline) describes the plan
-  lifecycle.
-- **An instruction file departs from the canonical one on purpose.** The
-  repository's instruction files mirror each other's shared claims (see
-  [multi-surface harness conventions](/docs/reference/ai-conventions)). A file
-  that must say something different carries an inline
-  `<!-- coherence-override: <claim-id> -->` marker, and the marker is paired
-  with an ADR here that explains the difference. The coherence validator
-  reports a warning when a marker is in place and this folder holds no
-  numbered ADR page.
-
-A change that only restates or tidies an existing rule needs no ADR. A change
-that reverses or replaces a decision recorded here needs a new ADR that
-supersedes the old one.
+A change that only restates or tidies a rule needs no ADR.
 
 ## Numbering and status
 
-ADRs are numbered in the order they are written, as four digits: `0001`,
-`0002` and so on. A number is never reused, and an ADR is never deleted. The
-page's file name is the number followed by a short kebab-case slug, for
-example `0001-project-local-plans.mdx`.
-
-Each ADR carries one status:
+ADRs are numbered in order with four digits. A number is never reused, and an ADR
+is never deleted. The file name is the number and a short kebab-case slug, such as
+`0001-project-local-plans.mdx`.
 
 | Status | Meaning |
 |---|---|
@@ -55,20 +42,21 @@ Each ADR carries one status:
 | Superseded | Replaced by a later ADR, which it names. The page stays as the record. |
 | Rejected | Considered and turned down. The page stays so the question is not reopened without new facts. |
 
-An ADR's date is the day the decision first appears in the repository. A
-decision that was already in force in the first release in this repository's
-history carries that release's date, 2026-07-07.
+An ADR's date is the day the decision first appears in the repository. A decision
+already in force in the first release has that release's date, 2026-07-07.
 
 ## Records
 
 | ADR | Decision | Status |
 |---|---|---|
-| [0001](/docs/adr/0001-project-local-plans) | Plans stay in the project and are never committed | Accepted |
-| [0002](/docs/adr/0002-one-line-spdx-header) | Each file carries a one-line SPDX header | Accepted |
+| [0001](/docs/adr/0001-project-local-plans) | Plans stay in the project and are never committed | Superseded |
+| [0002](/docs/adr/0002-licensing-declared-once) | Licensing is declared once | Accepted |
 | [0003](/docs/adr/0003-agents-md-canonical-surface) | `AGENTS.md` is the canonical instruction file | Accepted |
 | [0004](/docs/adr/0004-static-harness-registry) | The static harness registry is authoritative at runtime | Accepted |
 | [0005](/docs/adr/0005-apothem-owned-support-subtree) | Files with no native home install under an Apothem-owned support folder | Accepted |
 | [0006](/docs/adr/0006-additive-releases) | Releases are additive | Accepted |
+| [0007](/docs/adr/0007-skill-command-pillars) | Skills and commands are separate pillars | Accepted |
+| [0008](/docs/adr/0008-committable-workspace-state) | Plans stay in the project, and the state to resume from can be committed | Accepted |
 
 ## Template
 
@@ -81,7 +69,6 @@ page to the `adr` list in `site/scripts/author-ia.mjs`, run
 title: "ADR NNNN: One-line statement of the decision"
 description: "One sentence on what was decided and why it matters."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
 - **Status:** Proposed | Accepted | Superseded by [ADR NNNN](/docs/adr/NNNN-slug) | Rejected
 - **Date:** YYYY-MM-DD (the day the decision first appears in the repository)

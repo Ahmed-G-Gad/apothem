@@ -1,0 +1,106 @@
+---
+title: "Grok Build"
+description: "Apothem がプロジェクトの Grok Build デスクトップアプリとターミナルアプリ向けに設定するもの、各ファイルを読むアプリ、フックの信頼方法、ルールを読み込むほかのツール。"
+machineTranslated: true
+sourceHash: "55760db2d9c4b0a7"
+---
+
+SpaceX Super Intelligence LLC の Grok Build には、同じプロジェクトで使えるデスクトップアプリと、ターミナルアプリ `grok` があります。1 回のインストールで両方を設定します。プロジェクトにはルールファイル、サブエージェント、1 つのフックが入り、ホームフォルダーには Apothem のスキルが入ります。このアダプターは一般提供（GA）です。
+
+## インストール
+
+```bash
+apothem install --harness grok-build --project /path/to/project
+```
+
+**ターミナルアプリでは、次にプロジェクトを信頼してください。** `/hooks-trust` を入力するか、`grok --trust` で起動します。それまではプロジェクトのフックを実行しません。回答は `~/.grok/trusted_folders.toml` に保存されます。デスクトップアプリには手順も再起動も不要です。
+
+## 書き込まれるもの
+
+| パス | 内容 | デスクトップアプリ | ターミナルアプリ |
+| --- | --- | --- | --- |
+| `<project>/.cursor/rules/apothem-rules.mdc` | あなたのプロファイルとルールの要約を含む Apothem ブロック 1 つ。ブロックの後ろのあなたの文章は残ります | はい | はい |
+| `<project>/.cursor/agents/` | [サブエージェント](#サブエージェント)。サブエージェントごとに 1 ファイル | はい | いいえ |
+| `<project>/.grok/agents/` | 同じサブエージェント | サードパーティのインポートが有効な場合のみ | はい |
+| `<project>/.cursor/hooks.json` | 1 つの[フック](#フック)。あなたのフックに追加します | はい | 信頼後 |
+| `<project>/.apothem/` | `support/grok-build/hooks/` のフックスクリプトと、プロジェクトのデータ | フック経由 | フック経由 |
+| `~/.agents/skills/` | [スキルと、スキルとしてのコマンド](/docs/harnesses#skills-in-your-user-home) | はい | はい |
+| `~/.config/apothem/rules/`、`templates/` | ルールとテンプレートの全文 | ルールファイル経由 | ルールファイル経由 |
+
+**サードパーティのインポート**は、Settings の Third-Party Imports にあるデスクトップ設定 "Include Third-Party Plugins, Skills, and Other Configs" です。既定で有効です。
+
+- **ルールファイルは、両方のアプリですべてのセッションに読み込まれます**（`alwaysApply: true`）（[desktop rules](https://docs.grok.com/build/agents-window/rules)、[terminal rules](https://docs.grok.com/build/features/project-rules)）。ヘッダーは先頭に残してください。Grok Build はそこからルールの種類を読み取ります。
+- **スキルはこのマシンにとどまります。** Grok Build は `~/.agents/skills/` をクラウドやリモート SSH のセッションにコピーしません（[skills](https://docs.grok.com/build/agents-window/skills)）。
+- **スキルのキー。** `disable-model-invocation: true` のスキルは、名前を入力した場合にのみ実行されます。Grok Build は `allowed-tools` を文書化していないため、スキルのツール一覧があっても、確認なしで実行できるものはありません。一覧に載っていない `user-invocable`、`allowed-tools`、`argument-hint` の扱いを、Apothem は確認していません。
+- **含めない名前:** `goal`、`plan`、`research`。ターミナルアプリには独自の `/plan` と `/goal` があり（[commands](https://docs.grok.com/build/modes-and-commands)）、このフォルダーを読む別のツールには `/research` があります。
+- **MCP サーバーは変更されません。** 両方のアプリの `.cursor/mcp.json`、デスクトップアプリの `~/.cursor/mcp.json`、ターミナルアプリの `config.toml` 内の `[mcp_servers]` です。
+- **ユーザールールは変更されません。** デスクトップアプリの Customize ページにあります。
+
+**ブラウザーとデスクトップ:** ブラウザー操作はデスクトップアプリに組み込まれています（Browser ツール）。ターミナルアプリにはありません。デスクトップ操作は、あなたが追加する MCP サーバーで行います。
+
+### ほかの 2 つのツールもルールファイルを読み込みます
+
+インストールは、両方の名前を示す注記を表示します。ブロックに書かれたサブエージェントとフックの内容は、これらのツールには当てはまりません。
+
+- **[Devin Desktop](/docs/harnesses/windsurf)** は既定で `.cursor/rules/*.mdc` をインポートし、このルールファイルをすべてのセッションで有効にします。止めるには、プロジェクトの `.devin/config.json` か `~/.config/devin/config.json`（Windows では `%APPDATA%\devin\config.json`）の `"read_config_from"` に `"cursor": false` を設定してください。これで `.cursor/mcp.json` の MCP サーバーのインポートも止まります。
+- **[もう 1 つのツール](/docs/harnesses/hermes)** は、プロジェクトにそのツール独自の指示ファイルがなく、`AGENTS.override.md`、`AGENTS.md`、`CLAUDE.md` もない場合にのみ読み込みます。
+
+## サブエージェント
+
+git での扱いと、同じ名前のファイルがある場合については、[プロジェクト内のサブエージェントファイル](/docs/harnesses#helper-files-in-a-project)で説明しています。インストールは `~/.cursor/agents/` にも `~/.grok/agents/` にも何も書き込みません。
+
+**Grok Build は、サブエージェントのツールを制限できません。** 各サブエージェントは親が持つすべてのツールを使えます。制限は `readonly: true` だけで、ファイル編集と、何かを変更するシェルコマンドを禁止します（[subagents](https://docs.grok.com/build/agents-window/subagents)）。
+
+| サブエージェント | 結果 |
+| --- | --- |
+| `citation-auditor`、`convention-auditor`、`fact-checker`、`memory-auditor`、`research-scout` | 読み取り専用で、Grok Build が強制します |
+| `dependency-auditor`、`design-critic`、`prompt-evaluator`、`quality-gate`、`security-scanner` | **指示による読み取り専用のみです。** `readonly` はテストやリンターも止めてしまうため、設定していません。説明文は読み取り専用と書かなくなりましたが、指示には今もそう書かれていて、このファイルにはないツール制限にも触れています |
+| `mcp-builder`、`refactor-surgeon` | 意図どおりファイルを書き込みます |
+
+- **モデルとターン数の上限は書き込まない**ため、サブエージェントは親のモデルを使います。
+- **両方のフォルダーに同じ名前がある場合**、デスクトップアプリは `.cursor/agents/` のコピーを使います。もう一方も読み込むかどうかは、ドキュメントに書かれていません。
+- **デスクトップアプリは `.claude/agents/` と `~/.claude/agents/` も読み込みます。** Apothem の Claude Code インストールはどちらにも書き込まないため、そこから読み込まれるのはあなた自身のファイルだけです。
+- **ターミナルアプリのドキュメントはファイル形式を示していません。** Apothem はデスクトップのドキュメントが説明する形式を使います。
+
+## フック
+
+マシン固有のパス、拒否されるパス、あなた自身のフックについては、[プロジェクト内のフック](/docs/harnesses#hooks-in-a-project)で説明しています。両方のアプリが `.cursor/hooks.json` を読みます（[desktop](https://docs.grok.com/build/agents-window/hooks)、[terminal](https://docs.grok.com/build/features/hooks)）。
+
+フックは `sessionStart` の 1 つです。モデルに、セッションの詳細、スキル索引、メモリーとプランの要約、常設ルールを渡します。何もブロックせず、デスクトップアプリはフックの完了を待ちません。
+
+- **ターミナルアプリでは効果がない可能性があります。** そこでフックの出力がモデルに届くかどうかは、ドキュメントに書かれていません。
+- **クラウドセッションでは**、セッション開始時に実行されません。
+- **ほかには何も登録しません。** コンテキストサイズのカウンターは、そのテキストがモデルに届くことがテストで確認されるまで見送っています。書き込み、編集、シェルコマンド、質問のチェックと、セッション終了の手順は、ここでは実行されません。
+- **チームは `hooks.json` をコミットしますが、** Apothem のエントリーはあなたのマシン上のパスを指定します。チームで同じパスを使っている場合にのみコミットしてください。ほかの環境ではフックが失敗し、セッションはそのまま続きます。
+- **Windows ではコマンドが `& ` で始まります。** デスクトップアプリが PowerShell を使うためです。ターミナルアプリのドキュメントは、使うシェルを示していません。
+- **ファイルは素の JSON でなければなりません。** コメント、末尾のカンマ、誤った `hooks` の値があると、インストールは `config.unparseable` で停止し、そのファイルは変更せず、書き込みを始めていたプロジェクトファイルを削除します。
+
+### Claude Code と併用する場合
+
+サードパーティのインポートが有効な間、デスクトップアプリは `~/.claude/settings.json` と、プロジェクトの `.claude/settings.json` および `.claude/settings.local.json` のフックも実行します。Claude Code にも Apothem をインストールしている場合は、両方が実行されます。それでもセッション用のテキストが届くのは 1 回です。2 つのコピーは 10 秒以内に互いを確認し、コンパクション後などの後の開始では、もう一度テキストを届けます。Claude Code のコンテキストサイズのカウンターも実行されます。
+
+ここのフックだけを実行するには、サードパーティのインポートを無効にしてください。ほかのプラグイン、スキル、設定のインポートも止まります。
+
+{/* TODO(clarify): デスクトップアプリのフックの既定タイムアウト（エントリーは 30
+秒を設定）、ターミナルアプリがフックのコマンドを実行するシェル、そして
+session-start フックの出力がターミナルアプリでモデルに届くかどうか。
+src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md の Hooks 節を参照。 */}
+
+## 確認・更新・アンインストール
+
+3 つとも[共通の節](/docs/harnesses#check-update-and-uninstall)で説明しています。Grok Build の場合は次のとおりです。
+
+- **update** は、以前のリリースが `.apothem/support/` 配下の別のフォルダーに置いていたフックスクリプトも削除します。
+- **アンインストール**は、Apothem がルールファイルに書いたヘッダーも削除します。`hooks.json` にほかに何もなければ、あなたが作成したファイルであっても削除します。先にバックアップを保存します。
+
+## 問題と対処法
+
+| 症状 | 対処 |
+| --- | --- |
+| Grok Build が Apothem のサブエージェントを一覧に表示しない | `verify` はファイルがなくても合格するため、`apothem diff --harness grok-build --project /path/to/project` を実行してください。サブエージェントのフォルダーが表示されたら、同じオプションで `apothem update` を実行します。表示されなければ、プロジェクトがアプリで開かれていることを確認し、新しいチャットを開始してください |
+| ターミナルアプリでフックが実行されない | プロジェクトを信頼してください: `/hooks-trust` または `grok --trust` |
+| デスクトップアプリでフックが実行されない | Customize の Hooks タブか、Hooks の出力チャネルを確認してください。別のマシンから持ってきたファイルは、そのマシンの Python を指定しています。このマシンで `apothem update --harness grok-build --project /path/to/project` を実行してください |
+| `hooks.json` で `config.unparseable` | コメント、末尾のカンマ、または `hooks` の値を直して再インストールするか、`sessionStart` エントリーを自分で追加してください |
+| デスクトップアプリで Apothem のテキストが 2 回表示される | Claude Code のフックも実行されています。[サードパーティのインポートを無効にしてください](#claude-code-と併用する場合) |
+
+どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

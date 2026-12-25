@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag diagrams whose verification date is missing or stale.
 
 Why this enforcement exists. The visual-leverage rule M9 declares that
@@ -125,6 +123,9 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     Pre-conditions: `content` is the artifact body about to be emitted.
     Post-conditions: `result.passed` is True iff every Mermaid fence
     carries a verified-date marker no older than `STALENESS_THRESHOLD_DAYS`.
+
+    Returns:
+        The report, with one finding per diagram without a date or with one too old.
     """
     lines = content.splitlines()
     today = _today()

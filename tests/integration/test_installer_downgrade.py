@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The installers and updaters refuse to move APOTHEM_HOME to an older release.
 
 ``install.sh``, ``install.ps1``, ``update.sh`` and ``update.ps1`` read the

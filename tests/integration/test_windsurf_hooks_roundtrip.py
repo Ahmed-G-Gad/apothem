@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Windsurf (Devin Local) installs, verifies, updates and uninstalls its native hooks.
 
 Devin Local runs hook commands from the ``hooks`` key of its config files; the

@@ -1,78 +1,38 @@
 ---
 title: "/research-synthesis"
-description: "/research-synthesis — Mendamaikan sumber yang terkumpul menjadi peta mutakhir dan matriks literatur, memverifikasi setiap klaim secara adversarial, dan menyatakan celah penelitian yang eksplisit."
+description: "Mengubah sumber yang terkumpul menjadi peta tentang apa yang sudah diketahui dan celah yang tersisa."
 machineTranslated: true
-sourceHash: "c96532227837a5e2"
+sourceHash: "649b7b8a4311556c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Peneliti utama (sintesis)
-- **Posisi pipeline:** tengah rantai
+Tahap 5. Membandingkan sumber yang terkumpul, menilai seberapa pasti setiap temuan, dan menyatakan
+celahnya dalam satu kalimat. Untuk dokumen lepas tanpa suite riset, pakai skill
+`knowledge-wiki`.
 
-Mendamaikan sumber yang terkumpul menjadi peta mutakhir + matriks literatur dan menyatakan celah penelitian eksplisit yang ditangani oleh pekerjaan ini. Setiap klaim penopang diverifikasi secara adversarial terhadap dua sumber independen atau lebih, dengan menyangkal secara default.
+## Penggunaan
 
-## Pemanggilan kanonik
-
-```bash
-/research-synthesis
+```text
+/research-synthesis [--suite-name NAME] [--override] [--matrix-dimensions DIM,DIM,...]
 ```
 
-Dengan argumen:
+`--matrix-dimensions` mengatur kolom tabel perbandingan. Tanpa flag ini, perintah
+mengusulkannya dan Anda menyetujui.
+Lihat [aturan yang berlaku untuk semua tahap riset](/docs/pipeline#rules-the-research-stages-share) untuk `--suite-name` dan `--override`.
 
-```bash
-/research-synthesis [--suite-name NAME]
-```
+Tahap ini memerlukan `_inputs/source-ledger.md` dan catatan di `sources/`.
 
-## Masukan
+## Yang perlu Anda ketahui
 
-`_inputs/source-ledger.md` (indeks sumber yang diperingkat dan disaring) ditambah ekstraksi per sumber di bawah `sources/`.
+- Sebuah temuan dianggap terkuatkan hanya dengan dua sumber independen. Yang lain
+  ditandai diperdebatkan atau belum diverifikasi. Makalah yang berbagi studi atau datanya dihitung sebagai satu
+  sumber, dan makalah yang ditarik tidak dihitung.
+- Kepastian dinilai tinggi, sedang, rendah, atau sangat rendah.
+- Celah hanya mencakup pencarian yang dicatat, dan diperiksa terhadap karya terbaru
+  yang mungkin sudah menutupnya.
 
-## Keluaran
+## Yang ditulis
 
-`_inputs/synthesis.md` — peta mutakhir, matriks literatur, buku besar temuan yang diperdebatkan, dan pernyataan celah eksplisit dalam satu kalimat beserta cakupan pencarian yang menjadi landasannya. Sintesis ini melaporkan jumlah laporan sekaligus jumlah studi.
+`_inputs/synthesis.md`, dan untuk kumpulan yang besar `_inputs/synthesis-claims.md`.
 
-## Hilir
-
-/research-proposal (konsumen hilir)
-
-## Fase alur kerja
-
-Perintah ini mengikuti alur kerja pipeline `/research` standar:
-
-1. **Memuat konteks** — Membaca buku besar sumber dan ekstraksi per sumber.
-2. **Memverifikasi Gerbang Urutan** — Memastikan buku besar sumber ada; jika tidak, berhenti dengan `Blocked: run /research-sources first`.
-3. **Menyintesis** — Membangun peta mutakhir + matriks literatur, dengan membawa id studi, kelas bukti, dan status integritas setiap sumber dari buku besar; mendamaikan kesepakatan dan kontradiksi; menyatakan celah eksplisit dan menyebutkan cakupan pencarian yang menjadi landasannya.
-4. **Memverifikasi secara adversarial** — Setiap klaim penopang disangkal secara default terhadap dua studi independen atau lebih.
-5. **Memperbarui manifes serah terima** — Mencatat jalur sintesis dan buku besar klaim yang diperdebatkan.
-6. **Memancarkan sintesis** — `_inputs/synthesis.md`.
-
-## Landasan ketelitian
-
-Sebelum pernyataan celah difinalkan, sintesis mendamaikan terminologi, temuan, dan rekomendasinya terhadap korpus saudara terkait (koherensi lintas-korpus); sebuah konflik dicatat dalam buku besar temuan yang diperdebatkan, tidak pernah diselaraskan secara diam-diam. Celah harus terselesaikan menjadi kontribusi yang khas dan parsimonis — bukan yang sudah ditutup oleh klaim yang dikuatkan, dan tidak dapat diuraikan menjadi elemen-elemen tumpang tindih yang tidak khas.
-
-## Menghitung bukti
-
-- **Studi, bukan laporan.** Laporan yang berbagi id studi di buku besar, studi yang berbagi sampel yang dikumpulkan, dan sumber yang saling menyitasi dihitung sebagai satu sumber; dua makalah dari satu kelompok penulis diperiksa terlebih dahulu apakah berbagi data. Peringkat kepastian menghitung studi independen dengan cara yang sama.
-- **Integritas.** Sumber yang ditarik atau dicabut tidak dihitung sebagai penguatan, dan sumber yang status integritasnya `concern` tidak pernah menjadi satu-satunya penopang suatu klaim.
-- **Bukti yang berlawanan dan cakupan.** Sintesis terdahulu yang ditemukan dalam pencarian menunjukkan lokasi studi primer dan tidak dihitung di samping studi-studi itu. Ketika kelas bukti yang berlawanan tidak menyisakan apa pun, temuan dicatat sebagai `none found in the searches recorded`, tidak pernah sebagai konsensus, dan kalimat celah menyebutkan cakupannya dengan istilah yang sama: indeks, istilah dan rentang tanggal, tanggal terakhir dijalankan, dan setiap putaran yang ditandai `incomplete`.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Blocked: run /research-sources first | Tidak ada buku besar sumber | Jalankan `/research-sources` untuk menghasilkan `_inputs/source-ledger.md` |
-| Klaim bertahan tanpa ≥2 studi independen | Penguatan tidak memadai, atau sumber-sumbernya berbagi studi atau sampel | Tandai sebagai diperdebatkan atau tak terverifikasi; jangan menegaskan |
-| Celah dinyatakan sebagai ketiadaan di bidang tersebut | Kalimat celah tidak didukung cakupan pencarian | Sebutkan pencarian yang dicatat sebagai cakupannya; jangan pernah menegaskan ketiadaan di luar pencarian tersebut |
-| Tidak ada pernyataan celah eksplisit | Sintesis tidak memiliki target | Turunkan ulang celah satu kalimat yang ditangani penelitian |
-
-## Contoh
-
-```bash
-# Sintesiskan sumber yang terkumpul menjadi peta mutakhir + celah
-/research-synthesis --suite-name <name>
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Referensi perintah](/docs/reference/commands)
+Selanjutnya: [`/research-proposal`](/docs/pipeline/research-proposal), atau
+[`/research-design`](/docs/pipeline/research-design) bila tidak perlu proposal.

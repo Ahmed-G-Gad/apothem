@@ -1,63 +1,44 @@
 ---
-title: "Audit-Review-Sequenz"
-description: "Die Audit-Review-Sequenz aus elf Befehlen, die Apothem vor dem Release überprüft."
+title: "Audit-Review-Abfolge"
+description: "Die Abfolge aus neun Audit-Befehlen, die ein Projekt vor dem Release prüft."
 machineTranslated: true
-sourceHash: "2b1029dc646db101"
+sourceHash: "33938f07882258a7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Die Audit-Review-Sequenz ist der Qualitätssicherungs-Durchlauf aus elf Befehlen,
-der ein Projekt vor dem Release überprüft. Jeder Befehl auditiert einen
-Qualitätsbereich und gibt Befunde aus, die behoben oder ausdrücklich behandelt
-werden müssen.
+Neun Befehle prüfen je eine Seite eines Projekts und berichten, was sie finden. Keiner
+davon ändert Ihren Code. `/audit` führt alle neun aus, lässt jeden Befund von unabhängigen
+Reviewern prüfen und schreibt einen Bericht ohne Duplikate, nach Schweregrad geordnet. Sie
+können auch jeden einzeln ausführen.
 
-Zwei kanonische Orchestratoren treiben diese elf Dimensionen an. `/audit` führt
-sie parallel als einen einzigen Nur-Bericht-Durchlauf aus — es liefert einen
-deduplizierten, nach Schweregrad triagierten Befundbericht und ändert niemals
-Quellcode. `/fortress` ist die geschlossene Behebungsschleife (erkennen →
-verifizieren → beheben → erneut auditieren → Gate) , die ein Projekt zu einem
-release-gesicherten Zustand härtet. Jede Dimension bleibt zudem einzeln aufrufbar.
-
-## Die elf Audit-Bereiche
-
-| Befehl | Achse | Standard |
+| Befehl | Prüft | Anhand von |
 |---------|------|----------|
-| /code-review | Codequalität | Handwerksprüfung je Datei |
-| /code-audit | Code-Korpus | dateiübergreifende Forensik |
-| /security-audit | Sicherheit | OWASP ASVS v4 + Top 10 |
-| /perf-audit | Performance | Core Web Vitals + USE-Methode |
-| /architecture-review | Architektur | Konformität des Design-Artefakts |
-| /ux-review | Entwicklererfahrung | CLI-Ergonomie + Onboarding |
-| /a11y-audit | Barrierefreiheit | WCAG 2.2 AA |
-| /docs-review | Dokumentation | Zehn-Dimensionen-Qualität |
-| /dependency-audit | Abhängigkeiten | Lizenz + CVE + Aktualität |
-| /supply-chain-audit | Lieferkette | SLSA + Sigstore + SBOM |
-| /threat-model-audit | Bedrohungsmodell | STRIDE + PASTA |
+| `/code-audit` | Code | Probleme, die sich über mehrere Dateien erstrecken; mit `--lens craft` eine Datei nach der anderen |
+| `/security-audit` | Sicherheit | OWASP ASVS 5.0, OWASP Top 10 und CWE Top 25 |
+| `/architecture-review` | Architektur | Das eigene Entwurfsdokument des Projekts |
+| `/ux-review` | Entwicklererfahrung | Ergonomie der Befehlszeile und Einstieg |
+| `/a11y-audit` | Barrierefreiheit | WCAG 2.2 AA |
+| `/docs-review` | Dokumentation | Die zehn Qualitätsdimensionen |
+| `/dependency-audit` | Abhängigkeiten | Lizenzen, bekannte Schwachstellen und Alter |
+| `/supply-chain-audit` | Lieferkette | SLSA, Sigstore und SBOM |
+| `/threat-model-audit` | Bedrohungsmodell | STRIDE und PASTA |
 
-## Release-Bereitschafts-Gates
+Sie sind getrennt, weil ein einzelnes Review leicht übersieht, was zwischen zwei Bereiche
+fällt. Beheben Sie vor einem Release jeden Befund oder halten Sie schriftlich fest, warum
+Sie ihn akzeptieren.
 
-Die Sequenz trägt zu den Release-Bereitschafts-Gates bei:
+## Gefundenes beheben
 
-- **Lokales Gate:** Lokale Konformitätsprüfungen bestehen.
-- **GitHub-Gate** (vor dem Umstieg): GitHub-seitige Verifikation — CI-Workflows
-  grün bei jedem Commit, jeder Prüfung.
-- **Audit-Gate:** Vollständige Audit-Review-Sequenz abgeschlossen — alle elf Bereiche
-  auditiert, Befunde behandelt, Beobachtungspunkte dokumentiert.
+- `/elevate` führt die Audits aus, behebt die Befunde und führt die Audits erneut aus. Vor
+  jedem Löschen fragt es nach.
+- `/elevate --scope security` tut das für die Audits zu Sicherheit, Abhängigkeiten,
+  Lieferkette und Bedrohungsmodell. Es wiederholt das, bis kein Befund mit hohem
+  Schweregrad übrig ist, jeder mittlere behoben oder mit einer verantwortlichen Person
+  akzeptiert ist und `/release check` READY meldet. Nach `review.round_cap` Runden
+  (Standard 3, oder setzen Sie `--max-passes N`) hört es auf und listet auf, was offen
+  bleibt.
 
-## Behebungsschleife
+## Prüfen, ob Sie veröffentlichen können
 
-Die Audit-Befehle sind Nur-Bericht: Sie liefern Befunde, wenden aber niemals
-Korrekturen an. Die Behebung läuft über `/fortress`, die geschlossene Schleife,
-die dem Muster „iterieren bis grün" folgt — Befunde werden triagiert und
-verifiziert, Korrekturen an der jeweils besitzenden Oberfläche jedes Befunds
-angewendet, das Audit erneut ausgeführt, und die Schleife läuft weiter, bis die
-Befunde bereinigt sind und das Release-Gate besteht. Die projektweite Anhebung auf
-den aktuellen Stand der Technik läuft über `/elevate`.
-
-## Warum die Sequenz existiert
-
-Softwarequalität verfällt entlang mehrerer Dimensionen gleichzeitig. Eine einzige
-Prüfung kann Mängel übersehen, die zwischen Codequalität, Sicherheit, Performance,
-Architektur, Barrierefreiheit, Dokumentation, Abhängigkeitslage und
-Lieferkettenlage liegen. Die Audit-Review-Sequenz legt diese Brillen getrennt an, damit
-das Release-Gate das vollständige Risikoprofil sieht.
+`/release check` führt die projekteigenen Linter, Typprüfungen und Tests aus, betrachtet
+Risiken bei Abhängigkeiten und Lieferkette und gleicht Changelog, Version und Tags ab. Die
+Antwort ist READY oder BLOCKED, mit einer Liste dessen, was das Release blockiert.

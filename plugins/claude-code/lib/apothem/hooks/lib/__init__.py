@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared helpers consumed by the hook dispatcher and per-event emitters.
 
 Modules:

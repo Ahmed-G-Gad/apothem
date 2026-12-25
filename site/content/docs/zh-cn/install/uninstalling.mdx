@@ -1,70 +1,77 @@
 ---
 title: "卸载"
-description: "移除 Apothem 并清理工具配置。"
+description: "移除 Apothem，并清理各工具的配置。"
 machineTranslated: true
-sourceHash: "87f45aca877cf406"
+sourceHash: "7cacdec9360580d8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## 先移除工具配置
+先移除每个工具的配置，再移除 Apothem 本身。
 
-本页使用的裸 `apothem` 命令，是一键安装器（即[安装指南](/docs/install)中的第 3 个安装渠道）写入的垫片，该垫片所在目录位于 `PATH` 中之后即可运行。在其他安装渠道上，按照安装指南所述，把 `apothem` 替换为 `npx @ahmed-g-gad/apothem` 即可。
+## 移除工具中的文件
 
-在卸载 Apothem 之前，先移除每个工具适配器的配置，让你的工具回到干净的状态。运行 `apothem harnesses list` 查看当前已安装了哪些适配器，然后逐个移除，或使用覆盖整个注册表的选择器：
+`apothem harnesses list` 显示已安装的内容。可以逐个移除工具的文件，也可以一次全部移除：
 
 ```bash
 apothem uninstall --harness claude-code
-apothem uninstall --harness cursor --project /path/to/project
+apothem uninstall --harness grok-build --project /path/to/project
 apothem uninstall --harness all --project /path/to/project --yes
 ```
 
-传入 `--yes` 可跳过每个工具的确认提示。
+`--yes` 会跳过确认提示。如果没有用安装脚本安装，你的 `PATH` 上就没有 `apothem` 命令：改用 `npx @ahmed-g-gad/apothem`。
 
-## 移除引擎
+## 移除 Apothem 本身
 
-移除方式与你所使用的安装渠道相对应。渠道编号取自[安装渠道表](/docs/install#choose-a-channel)：
+按你[安装时用的方式](/docs/install#choose-a-channel)对照下表中的行：
 
-- **Claude Code 插件（渠道 1）**——在 Claude Code 内部移除该插件：`/plugin uninstall apothem@apothem`（插件市场条目可以通过 `/plugin marketplace remove apothem` 移除）。
-- **npx（渠道 2）**——无需移除任何内容；`npx` 从其缓存中运行。若要删除缓存副本，请使用 `npm cache clean --force` 清除缓存。
-- **一键安装器（渠道 3）**——从检出目录运行对应的卸载脚本：`scripts/installer/uninstall.sh`（POSIX）或 `scripts/installer/uninstall.ps1`（PowerShell）。每个脚本都会移除由 `--harness`（PowerShell 中为 `-Harness`）指定的工具；未指定时依次取 `APOTHEM_HARNESS`，最后默认为 Claude Code。它同时还会移除 `apothem` 命令垫片。源码取自 `APOTHEM_SOURCE`（若已设置），否则取自 `APOTHEM_HOME`（默认为 `$HOME/.apothem`）。除非传入 `--remove-source`（PowerShell 中为 `-RemoveSource`），否则源码会保留。该标志只删除 `APOTHEM_HOME` 处的受管克隆，且仅当其包含 `.git` 目录时才会删除。若使用默认位置，它还会删除 `~/.apothem/` 下的安装备份与台账。两者在删除工具配置与源码之前都会先请求确认。`--yes`（PowerShell 中为 `-Yes`）可跳过这些确认。两者都会拒绝不安全的目标。
-- **VS Code 系扩展（渠道 4）**——先从命令面板运行 **Apothem: Uninstall** 以移除工具配置，然后在扩展视图中移除该扩展，或使用 `code --uninstall-extension ahmed-g-gad.apothem-vscode` 移除（通过较早的 `apothem.vsix` 安装的副本，标识符为 `ahmed-g-gad.apothem`）。默认情况下，该扩展通过 `npx` 运行引擎，因此上面的 **npx** 条目已涵盖缓存。
-- **命令行引导入口（渠道 5–7）**——在工具配置被移除之后，使用其宿主工具移除该扩展或插件。各宿主如下：
+| 方式 | 移除方法 |
+| --- | --- |
+| 1. Claude Code 插件 | 在 Claude Code 中运行 `/plugin uninstall apothem@apothem`，再运行 `/plugin marketplace remove apothem` 移除插件市场条目。 |
+| 2. npx | 没有安装任何东西。`npm cache clean --force` 清除缓存的副本。 |
+| 3. 安装脚本 | 运行[卸载脚本](#卸载脚本)。 |
+| 4. VS Code 系列扩展 | 在命令面板中运行 **Apothem: Uninstall**，再运行 `code --uninstall-extension ahmed-g-gad.apothem-vscode`（用早期 `apothem.vsix` 安装的副本则是 `ahmed-g-gad.apothem`），或在扩展视图中移除。它通过 npx 运行，所以缓存按第 2 行清除。 |
+| 5–7. 命令行扩展和插件 | 用宿主工具移除：第 5 和第 6 项用下面的命令，第 7 项用插件浏览器。 |
+| 8. 源码检出目录 | 删除该克隆。 |
 
-  ```text
-  channel 5   Gemini CLI extension
-  channel 6   Qwen Code extension
-  channel 7   Codex plugin
-  ```
+```bash
+gemini extensions uninstall apothem   # method 5
+qwen extensions uninstall apothem     # method 6
+```
 
-  该引导入口只添加通过 `npx` 调用引擎的助手上下文（一个上下文文件、一条命令或一项技能），因此不会残留其他任何内容。渠道 5 和 6 的扩展宿主提供卸载命令；对于渠道 7 的插件宿主，请在其插件浏览器中卸载 `apothem`。
+### 卸载脚本
 
-  ```bash
-  gemini extensions uninstall apothem   # channel 5
-  qwen extensions uninstall apothem     # channel 6
-  ```
-- **直接引擎（渠道 8）**——无需卸载任何内容；在工具配置被移除之后，删除该克隆即可。
-- **备份与状态**——安装备份位于 `~/.apothem/backups/` 下，安装台账位于 `~/.apothem/state/` 下。两者的规模都保持有界：每次安装、卸载和回滚之后，Apothem 会为每个安装根目录保留最新的 10 条安装记录，为每个工具保留最新的 10 组备份，并且绝不删除某条被保留的记录仍需要的备份，因此最近 10 次安装仍可回滚。若要保留更少，运行 [`apothem backups prune --keep N`](/docs/cli-reference/backups)（加上 `--dry-run` 可先查看它将移除哪些内容）；它绝不会移除回滚某个工具最近一次安装时所要恢复的那份备份。一旦引擎已被移除，且你不再需要任何历史记录，删除 `~/.apothem/`。
+```bash title="macOS · Linux · WSL2 · BSD"
+sh ~/.apothem/scripts/installer/uninstall.sh --harness claude-code
+```
 
-## 不会被移除的内容
+```powershell title="Windows · PowerShell"
+pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\uninstall.ps1" -Harness claude-code
+```
 
-- 位于 `~/.config/apothem/profile.yaml` 或 `--profile PATH` 的共享配置档案 YAML 绝不会被 `apothem uninstall` 移除。
-- 工具目录中无关的、由操作者编写的文件会被保留。
-- 你添加到共享设置文件中的条目会被保留：你自己的权限规则、MCP 服务器和钩子处理程序都会保留。卸载只移除安装台账记录为属于 Apothem 的键和列表条目（参见[设置](/docs/reference/settings#merging-into-your-own-settings-file)）。
-- 安装根目录下 `.apothem/` 中的共享数据存储（`memory/`、`contexts/`、`learning/`）会保留，只要同一根目录下仍有另一个已安装的工具在使用它们。卸载该根目录下的最后一个工具时，会先将每个存储复制到 `~/.apothem/backups/` 中，然后将其连同其中的全部内容一并移除。
-- `<project>/.apothem/plans/`（以及旧版 `<project>/.plans/`）下的计划套件不受影响。
+它移除一个工具的文件和 `apothem` 命令。不加 `--harness` 时，它使用 `APOTHEM_HARNESS`，否则用 Claude Code。设置了 `APOTHEM_SOURCE` 时它从那里运行，否则从 `APOTHEM_HOME`（默认 `~/.apothem`）运行。除非传入 `--yes`（`-Yes`），它在移除任何内容前都会先询问；如果无法完整移除该工具，它会停下，命令仍然保留。
 
-## 目录
+Apothem 的源码会保留，除非加上 `--remove-source`（`-RemoveSource`）。这个选项删除位于 `APOTHEM_HOME` 的 git 克隆；如果用的是默认文件夹，你的备份和安装记录也会一起删除。它绝不删除 `APOTHEM_SOURCE` 指向的检出目录，也不删除用发布归档安装的副本（没有 `.git` 文件夹）：要移除这两者，自己删除该文件夹。
 
-卸载还会移除安装所创建的目录（例如首次安装之前并不存在的 `~/.claude/`），前提是这些目录已为空。仍存放着你的文件、或存放着另一个已安装工具所使用数据的目录会被保留。安装之前就已存在的目录绝不会被移除。
+### 备份和安装记录
 
-要彻底清理某个工具的根目录，请先确认你已备份所有想要保留的自定义规则、辅助器或配置档案文件，然后移除[工具参考页面](/docs/harnesses)上记录的工具原生路径。
+备份在 `~/.apothem/backups/`，安装记录在 `~/.apothem/state/`。Apothem 保留回滚最近 10 次安装所需的内容，[`apothem backups prune --keep N`](/docs/cli-reference/backups) 可以保留更少。Apothem 移除后，如果你不再需要它们，删除 `~/.apothem/`。
 
-## 如果卸载报告未完成
+## 会保留的内容
 
-卸载可能会中途停止，此时它会保留该安装的记录。消息取决于原因：
+- 你的配置档案 `~/.config/apothem/profile.yaml`。需要手动删除。
+- 你在工具配置文件夹中新增或编辑过的文件，以及你在共享设置文件中自己的条目，例如权限规则、MCP 服务器和钩子。
+- `<project>/.apothem/plans/`（或旧版的 `<project>/.plans/`）下的计划。
+- `memory/`、`contexts/` 和 `learning/` 文件夹（当安装在同一位置的另一个工具还在使用它们时）。最后一个工具移除时，它们会先复制到 `~/.apothem/backups/`，然后移除。
+- 安装前就已存在的文件夹，或仍包含文件的文件夹。安装时创建的空文件夹会被移除。
 
-- `✗ <harness> uninstall did not finish:` 指出它留在链接（符号链接或联接点）后面的 Apothem 文件、由较早版本的安装记录且与当前版本所写内容不同的文件、完全没有记录的安装的文件、在 Apothem 的标记之间包含两个不同块的文件、其标记行 Apothem 无法与你的文本区分开的文件，或报告了错误的移除步骤。对于链接、较早版本的文件、没有记录的安装，或包含两个块或此类标记行的文件，它还会给出它所留下的路径数量。在一次停止的卸载之后，关于链接、保留的文件和失败步骤的行会跟在下面两行之一的后面。
-- `✗ <harness> uninstall stopped after removing files:` 表示某个移除步骤在已移除部分文件、或已从 `openclaw.json` 等文件中取出 Apothem 的条目或块之后使卸载停止。
-- `✗ <harness> uninstall failed:` 表示某个移除步骤在更改任何内容之前使卸载停止，或者一个意外错误（异常，例如无法写入的备份）使 Open-Claw、Antigravity 或 Kimi Code 卸载的第一步停止，而该步骤不报告它所做的任何事情。
+[卸载命令参考](/docs/cli-reference/uninstall#what-an-uninstall-removes)列出完整规则，各[工具页面](/docs/harnesses)列出需要手动检查的文件夹。
 
-当它移除或更改了文件、将 Apothem 自己的文件留在链接后面、保留了较早版本的安装或没有记录的安装的文件、留下了在 Apothem 的标记之间包含两个不同块或其标记行 Apothem 无法与你的文本区分开的文件，或者另一个工具已被移除时，它以 `2` 退出；当它因任何其他原因在更改任何内容之前停止时，以 `1` 退出。该第一步中的意外错误以 `1` 退出（另一个工具已被移除时为 `2`），无论该步骤已更改了什么。修复消息所指出的问题，然后再次运行同一条 `apothem uninstall` 命令：它会移除第一次运行留下的内容。对于包含两个块的文件，或其标记行 Apothem 无法与你的文本区分开的文件，警告会给出编号修复，每种情形一个：选择其情形属实的那一个，并按给定的顺序执行其步骤，然后再运行卸载（参见[按编号修复操作](/docs/install/troubleshooting#follow-a-numbered-fix)）。不要为了保留你自己的标记对而删除 Apothem 的块，因为下一次卸载随后会把你的标记对取出。对于较早版本的安装或没有记录的安装，先复制你编辑或添加过的任何列出的文件，并按照警告所说修复每个被警告指出含有 Apothem 标记的文件，然后运行 `apothem update`，再运行卸载。在没有记录的情况下，`CLAUDE.md` 或配置档案文档中的 Apothem 块会保留，其警告会给出一个编号修复，如果你不再需要该块，可手动删除该块的各行（或者，当没有这样的修复能让你的各行读起来保持原样时，改为提示更改该文件中的每一条 Apothem 标记行）。当该文件包含两个或更多完整的块时，警告会指出每一个块，并改为以上述更新和卸载结束，随后卸载会在取出 Apothem 的块之前指出该块周围你自己的任何标记行。更新会保留没有 END 的 BEGIN 标记及其下方的文本，并且不会修复包含两个不同块的文件。[卸载参考](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)描述了每种情形，其[退出码](/docs/cli-reference/uninstall#exit-codes)表列出了 `1` 和 `2` 的含义。
+## 卸载没有完成时
+
+命令会说明原因；如果它移除了部分内容或不得不留下 Apothem 的某个文件，以 `2` 退出（什么都没改动时为 `1`），并保留安装记录。按提示解决问题，然后再次运行同一命令。
+
+有两种情况需要先做一步：
+
+- **某个文件含有 Apothem 无法理清的标记行**。按警告中的[带编号的修复步骤](/docs/install/troubleshooting#follow-a-numbered-fix)操作。不要为了保留自己的标记行而删除 Apothem 区块：否则下一次卸载会把你的内容移除。
+- **安装没有记录，或记录由更早的发布版本生成**。先复制出你编辑过的任何列出文件，运行 `apothem update --harness <name>`，然后重新卸载。
+
+[卸载没有完成](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)解释了每条消息和退出码。

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for `hooks.askuserquestion_validator`.
 
 Covers the call-time `(Recommended)`-marker validator: well-formed payloads
@@ -34,14 +32,33 @@ def _payload(*questions: dict[str, object]) -> dict[str, object]:
     }
 
 
+#: A description that names a concrete driver, so the reason nudge stays quiet
+#: in tests about the marker itself.
+_REASON = "Keeps the current API, so no caller has to change."
+
+
 def _question(*labels: str, multi_select: bool = False) -> dict[str, object]:
-    """Build one question dict from option labels."""
+    """Build one question dict from option labels, each with a real reason."""
     return {
         "header": "Test",
         "question": "Which option?",
         "multiSelect": multi_select,
-        "options": [{"label": lab} for lab in labels],
+        "options": [{"label": lab, "description": _REASON} for lab in labels],
     }
+
+
+def _described(*options: tuple[str, object]) -> dict[str, object]:
+    """Build one single-select question from ``(label, description)`` pairs.
+
+    A description of ``None`` leaves the key out of the option.
+    """
+    built: list[dict[str, object]] = []
+    for label, description in options:
+        option: dict[str, object] = {"label": label}
+        if description is not None:
+            option["description"] = description
+        built.append(option)
+    return {"header": "Test", "question": "Which option?", "options": built}
 
 
 def _kinds(result: aqv.ValidationResult) -> set[str]:
@@ -86,6 +103,74 @@ class TestWellFormed:
         # One substantive option + the implicit Other: no nudge (needs >= 2).
         result = aqv.validate_payload(_payload(_question("Proceed", "Other")))
         assert result.findings == []
+
+
+class TestRecommendedReason:
+    """A (Recommended) option's description must carry a concrete reason.
+
+    The check is advisory: a missing or hollow reason is a nudge, which never
+    blocks, even under the strict opt-in.
+    """
+
+    @pytest.mark.parametrize(
+        "description",
+        [
+            None,
+            "",
+            "   ",
+            "Safest.",
+            "The safest option",
+            "Most common approach",
+            "Recommended",
+            "best practice",
+            "Standard.",
+        ],
+    )
+    def test_missing_or_hollow_reason_is_nudged(self, description: object) -> None:
+        result = aqv.validate_payload(
+            _payload(_described(("Keep (Recommended)", description), ("Change", "x")))
+        )
+        assert [f.kind for f in result.nudges] == ["recommended-without-reason"]
+        assert result.nudges[0].label == "Keep (Recommended)"
+        assert result.wellformedness_findings == []
+
+    @pytest.mark.parametrize(
+        "description",
+        [
+            "Safest, because it keeps a backup of the old file.",
+            "Most common in this repo: 14 of 15 modules use it.",
+            "Avoids a schema migration.",
+        ],
+    )
+    def test_concrete_reason_passes(self, description: str) -> None:
+        result = aqv.validate_payload(
+            _payload(_described(("Keep (Recommended)", description), ("Change", "x")))
+        )
+        assert result.findings == []
+
+    def test_unmarked_option_needs_no_reason(self) -> None:
+        result = aqv.validate_payload(
+            _payload(
+                _described(
+                    ("Keep (Recommended)", "Avoids a migration."), ("Change", "")
+                )
+            )
+        )
+        assert result.findings == []
+
+    def test_string_options_are_not_checked(self) -> None:
+        question = {"question": "Which?", "options": ["Keep (Recommended)", "Change"]}
+        assert aqv.validate_payload(_payload(question)).findings == []
+
+    def test_hollow_reason_never_blocks_under_strict(self) -> None:
+        result = aqv.validate_payload(
+            _payload(_described(("Keep (Recommended)", "Safest"), ("Change", "x")))
+        )
+        envelope = aqv.build_envelope(result, strict=True)
+        specific = envelope["hookSpecificOutput"]
+        assert isinstance(specific, dict)
+        assert "permissionDecision" not in specific
+        assert "recommended-without-reason" in str(specific["additionalContext"])
 
 
 class TestWellFormednessFindings:

@@ -1,68 +1,47 @@
 ---
 title: "Conceitos"
-description: "Glossário que define perfis compartilhados, adaptadores de harness, regras, hooks, conformity gates, skills e trabalhadores delegados no Apothem."
+description: "Glossário que define perfis compartilhados, adaptadores de harness, regras, hooks, portões de conformidade, skills e auxiliares delegados no Apothem."
 machineTranslated: true
-sourceHash: "193a5b7bebde1a9c"
+sourceHash: "d4b1e5246f5b8eb2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Uma referência rápida para os termos que você encontrará ao longo da documentação do Apothem.
+Você escreve um único **perfil compartilhado**. Para cada **harness** (uma ferramenta de
+assistente de programação, como o Claude Code), um **adaptador** transforma o perfil e os
+arquivos que o Apothem traz na configuração própria dessa ferramenta. O
+[glossário](/docs/glossary) cobre os outros termos.
 
-## Perfil compartilhado
+## As peças com que você trabalha
 
-Um arquivo YAML validado por schema em `~/.config/apothem/profile.yaml` (substitua com `--profile PATH`).
-Ele é a única fonte da verdade para sua identidade, preferências e configuração; cada adaptador de
-harness o lê na instalação e deriva dele a configuração nativa desse harness.
+| Termo | O que é |
+| --- | --- |
+| Perfil compartilhado | Um arquivo YAML em `~/.config/apothem/profile.yaml` (ou `--profile PATH`) com sua identidade, suas preferências, suas regras e as configurações das ferramentas. Veja [Editar o perfil](/docs/how-to/editing-the-profile). |
+| Adaptador de harness | A parte do Apothem que grava os arquivos de uma ferramenta. São [vinte](/docs/harnesses). |
+| Escopo de usuário, escopo de projeto | Um harness de escopo de usuário é configurado na sua pasta do usuário; um de escopo de projeto, dentro de um projeto que você indica com `--project`. |
 
-## Adaptador de harness
+## O que uma instalação grava
 
-Um adaptador por plataforma que traduz o perfil compartilhado para o formato de configuração nativo de um
-harness específico. Os runtimes suportados estão listados em:
+| Item | O que faz |
+| --- | --- |
+| Regra | Um arquivo Markdown que diz ao assistente como se comportar. Cinco são carregadas em toda sessão, as outras só para certos arquivos. Veja [Como escrever regras](/docs/usage/writing-rules). |
+| Comando de barra | Uma tarefa com nome que você inicia digitando-o, como `/plan-spec`. Veja [Comandos de barra](/docs/reference/commands). |
+| Skill | Um arquivo `SKILL.md` com instruções para um tipo de tarefa, carregado quando a tarefa pede. Veja [Skills](/docs/reference/skills). |
+| Auxiliar delegado | Um auxiliar com instruções e limites de ferramentas próprios, como um verificador de fatos ou um analisador de segurança. Veja [Auxiliares delegados](/docs/reference/agents). |
+| Hook | Um script que o harness executa em um evento, como o início da sessão ou logo antes de um arquivo ser gravado. Por padrão, os hooks lembram e avisam. Veja [Hooks](/docs/reference/hooks). |
+| Estilo de saída | Uma escolha de voz e de formato de resposta. Veja [Estilos de saída](/docs/reference/output-styles). |
 
-```text
-Claude Code, Cursor, Gemini CLI, etc.
-```
+O que uma ferramenta não consegue carregar no próprio formato fica em uma pasta do Apothem
+e é citado no arquivo de instruções da ferramenta. Cada
+[página de harness](/docs/harnesses) lista o que vai para onde.
 
-Instalar o Apothem sempre significa: instalar o perfil compartilhado e então materializar um ou mais
-adaptadores.
+## Portão de conformidade
 
-## Regra comportamental
-
-Um arquivo Markdown sob src/apothem/rules/ que é carregado em toda interação (sempre ativo) ou
-apenas ao editar arquivos sob um caminho específico (filtrado por caminho). As regras codificam como o
-harness deve se comportar. Quatro regras são sempre ativas: `agnostic-posture`, `authority-inquiry`,
-`session-closure` e `context-management`. O índice de regras, `apothem-rule-index`, é carregado com
-elas e nomeia todas as outras regras e quando lê-las. Um harness que não delimita regras por
-caminho não carrega nenhuma das outras, então o índice é como uma sessão as encontra.
-
-## Hook
-
-Um script Python registrado na configuração de hooks de um harness (settings.json no Claude Code) que dispara em eventos do ciclo de vida, como PreToolUse, PostToolUse, SessionStart e Stop; alguns adaptadores também registram PreCompact e PostCompact. Os hooks impõem mandatos de conformidade em tempo real antes que a saída chegue ao disco. Adaptadores para harnesses sem mecanismo de hook o omitem.
-
-## Conformity gate
-
-A fração mecânica do portão de pré-emissão de quinze barras (M1-M15) — os validadores verificáveis por máquina
-que são executados antes de um artefato ser emitido; consultivos por padrão, bloqueantes
-sob `--strict`. O portão de pré-emissão é o piso de qualidade; o
-conformity gate executa suas barras verificáveis por máquina, e os hooks impõem barras individuais em tempo real.
+Verificações automáticas em arquivos antes de eles serem gravados ou entrarem em um commit,
+como um campo ausente em um arquivo de regra. Ele relata o que encontra e só bloqueia
+quando você adiciona `--strict`. Veja
+[Portão de conformidade](/docs/usage/conformity-gate).
 
 ## Suíte de planejamento
 
-Um diretório estruturado em &lt;project-root&gt;/.apothem/plans/&lt;suite-name&gt;/ contendo um spec, um plano mestre, arquivos
-PHASE.md por fase e artefatos de saída. O pipeline /plan gerencia suítes de planejamento.
-
-## Skill
-
-Uma técnica reutilizável, invocável por comando de barra, empacotada como um arquivo SKILL.md sob
-src/apothem/skills/&lt;name&gt;/. As skills estendem a superfície de comandos de barra além do pipeline
-/plan integrado.
-
-## Trabalhador delegado
-
-Um assistente persistente, de escopo definido, declarado no caminho canônico:
-
-```text
-src/apothem/agents/<name>.md
-```
-
-Os trabalhadores delegados cuidam de pesquisa, auditoria, verificação de qualidade e gerenciamento de memória.
+Uma pasta datada de arquivos de planejamento interligados em `<project>/.apothem/plans/`,
+que os comandos `/plan` criam e percorrem. Uma nova sessão pode retomá-la de onde a última
+parou. Veja [Como escrever planos](/docs/usage/authoring-plans).

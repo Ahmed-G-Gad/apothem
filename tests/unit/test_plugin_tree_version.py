@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for plugin-tree manifest version resolution.
 
 _resolve_version's precedence is explicit-arg -> repo pyproject -> installed

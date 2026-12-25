@@ -1,0 +1,53 @@
+---
+title: "DeepSeek Harness"
+description: "Apothem が DeepSeek Harness 向けに設定するもの: 指示ブロックと共有スキル、それぞれの置き場所、従うフォルダー変数、指示のサイズ上限。"
+machineTranslated: true
+sourceHash: "44e17f33f07c5461"
+---
+
+DeepSeek の `dsh` コマンドには、その指示ファイル内の Apothem ブロックと、Apothem のスキルが入ります。このアダプターはプレビュー版です。
+
+**DeepSeek Harness も開発者向けプレビュー版です。** その README には、破壊的変更が入ると書かれています。アダプターは 1 つのリリース候補に合わせてあり、そのバージョンは `src/apothem/harnesses/deepseek_harness/STANDARD-CONVENTION-PIN.md` に記載されています。後のバージョンでは読み込むファイルが変わる可能性があるため、このページはリリースのたびに再確認します。
+
+## インストール
+
+```bash
+apothem install --harness deepseek-harness
+```
+
+## 書き込まれるもの
+
+[フォルダーを移した](#設定)場合、`~/.dsh/` は使用中のフォルダーを指します。
+
+| パス | 内容 |
+| --- | --- |
+| `~/.dsh/AGENTS.md` | Apothem ブロック 1 つ: ルールの要約、あなたのプロファイル、サポートファイルの完全なパス。すべてのセッションで最初に読み込まれます。ブロックの周りのあなたの文章は残ります |
+| `~/.dsh/.apothem/support/agents/`、`hooks/` | サブエージェントとフックスクリプト。参照専用 |
+| `~/.dsh/.apothem/` | あなたのデータ: `contexts/`、`learning/`、`memory/`。[プラン](/docs/reference/plans-discipline)は各プロジェクトに残ります |
+| `~/.agents/skills/` | [スキルと、スキルとしてのコマンド](/docs/harnesses#skills-in-your-user-home)。`/<name>` で実行します |
+| `~/.config/apothem/rules/`、`templates/` | ルールとテンプレートの全文 |
+
+- **サブエージェントとフックは動きません。** DeepSeek Harness はサブエージェントをプラグインのコードで定義し、フックファイルはありません。
+- **スキルのキー。** `name`、`description`、`disable-model-invocation`、`user-invocable`、`metadata` を読みます。`argument-hint` と `allowed-tools` は読まないため、コマンドのヒントとツール一覧は何の効果もありません。モデルが開始できないスキルは、名前を入力した場合にのみ実行されます。
+- **自分の文章は短くしてください。** 既定では、メッセージごとに読み込むグローバル指示は最大 65,536 バイトです。`~/.dsh/AGENTS.md` と `~/.agents/AGENTS.md` の合計がこれを超えると、`~/.dsh/AGENTS.md` が Apothem ブロックごと除外されます。
+- **プロジェクトのファイルも読み込まれます。** プロジェクトのルートから作業フォルダーまでの `AGENTS.md` と `CLAUDE.md` です。そのため、別のインストールがそこに書き込んだ Apothem ブロックも読みます。
+- **MCP サーバーは変更されません。** `~/.dsh/cordis.patch.yml` と各プロファイルの `cordis.patch.yml` にあります。既定ではどれも有効になりません。
+- **含めない名前:** `goal`、`plan`、`research`。DeepSeek Harness、または `~/.agents/skills/` を読む別のツールの名前です。そのほかの組み込み名（`/compact`、`/export`、`/feedback`、`/permission`、`/timeline`、スキル `office` と `dsh-badge`）は何とも衝突しません。
+
+**ブラウザーとデスクトップ:** DeepSeek Harness には独自のブラウザーツールもデスクトップツールもありません。どちらも、あなたが追加する MCP サーバーで使います。
+
+## 問題と対処法
+
+| 症状 | 対処 |
+| --- | --- |
+| インストールが `DSH_AGENTS_HOME` について警告する | 未設定にするか、`~/.agents` に設定してください。その後、DeepSeek Harness を再起動します |
+| スキルが表示されない | 上のとおり `DSH_AGENTS_HOME` を確認し、使っているリリースがアダプターの対象バージョンであることを確認してください |
+
+## 設定
+
+| 変数 | 既定値 | 内容 |
+| --- | --- | --- |
+| `DSH_HOME` | `~/.dsh` | DeepSeek Harness のフォルダー。Apothem も同じように読み取ります。先頭の `~` は使え、相対パスは現在いるフォルダーによって変わります。ホームフォルダー内のパスでも、リンクによってホームフォルダーの外に出る場合、インストールとアンインストールは何も変更せずに停止します |
+| `DSH_AGENTS_HOME` | `~/.agents` | DeepSeek Harness が `skills/` を探す場所。インストールはこの変数に従いません。ほかのツールは `~/.agents/skills/` のスキルを必要とするためです |
+
+どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

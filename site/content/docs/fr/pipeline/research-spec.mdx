@@ -1,74 +1,47 @@
 ---
 title: "/research-spec"
-description: "/research-spec — Cadre une question de recherche en forme libre ou des notes brutes en une spécification de recherche de niveau spec (hypothèses falsifiables, portée, critères, métriques de réussite) prête pour /research-theory."
+description: "Transforme une question de recherche en une spécification testable avec un périmètre et des mesures de réussite."
 machineTranslated: true
-sourceHash: "b457ae02408082f7"
+sourceHash: "b421e95fdb4d18e6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Chercheur principal (cadrage)
-- **Position dans le pipeline :** intermédiaire
+Étape 2. Transforme une question ou des notes en hypothèses qui peuvent être réfutées, avec
+un périmètre, des règles sur ce qui compte comme source et des mesures de réussite. Pour des
+plans logiciels, utilisez [`/plan-spec`](/docs/pipeline/plan-spec).
 
-Cadre une question de recherche en forme libre ou des notes brutes en un `_spec/research-spec.md` de niveau spec — un ensemble d'hypothèses testables et falsifiables avec une portée explicite, des critères d'inclusion / exclusion et des métriques de réussite — prêt pour `/research-theory`.
+## Utilisation
 
-## Invocation canonique
-
-```bash
-/research-spec
+```text
+/research-spec [path/to/question-or-notes] [--suite-name NAME] [--refine-existing]
+               [--standalone] [--override] [--quick SLUG [--tag TAG]]
 ```
 
-Avec des arguments :
+| Argument | Effet |
+| --- | --- |
+| `path/to/question-or-notes` | Un fichier ou du texte collé. Obligatoire, sauf si `/research-ideate` a été exécuté. |
+| `--refine-existing` | Améliore la spécification existante de la suite. |
+| `--standalone` | Consigne qu'aucune autre étape ne suivra. |
+| `--quick SLUG` | Écrit une courte note au lieu d'une suite. Incompatible avec `--refine-existing`. |
+| `--tag TAG` | Ajoute une étiquette à une note rapide. Répétez l'option pour plusieurs étiquettes. |
 
-```bash
-/research-spec [path/to/question-or-notes] [--suite-name NAME] [--quick SLUG]
-```
+Ici, `--override` démarre sans l'étape d'idéation.
+Voir les [règles communes aux étapes de recherche](/docs/pipeline#rules-the-research-stages-share) pour `--suite-name` et `--override`.
 
-## Entrées
+## À quoi s'attendre
 
-Une question de recherche en forme libre ou des notes brutes (fournies par l'opérateur en ligne ou sous forme de chemin).
+- L'étape demande le type de contribution : méthode, mécanisme, résultat empirique, jeu de
+  données ou ressource, conception, preuve, interprétation, prise de position, synthèse ou
+  réplication. Pour une preuve ou une lecture de sources, elle consigne l'affirmation et ce
+  qui compterait contre elle.
+- Elle pose la question sur un domaine ou un périmètre peu clair au lieu d'en supposer un.
 
-## Sorties
+## Ce qui est écrit
 
-`_spec/research-spec.md` (question, hypothèses falsifiables, portée, critères d'inclusion / exclusion, métriques de réussite, glossaire) + `_inputs/handoff-manifest.yml`. `--quick` écrit à la place un brief de recherche léger et local au projet.
+- `_spec/research-spec.md` : la spécification, et `_spec/mission.md` : votre demande, mot
+  pour mot.
+- `_inputs/discipline-profile.md` : le domaine, les méthodes, la norme de présentation des
+  résultats et les étapes sautées, sur lesquels s'appuie chaque étape suivante.
+- Avec `--quick` : seulement `.apothem/plans/<YYYY-MM-DD>-<slug>/brief.md`, selon les mêmes
+  règles qu'un [plan rapide](/docs/pipeline/plan-spec#quick-plan).
 
-## En aval
-
-/research-theory (consommateur en aval)
-
-## Phases du flux de travail
-
-La commande suit le flux de travail standard du pipeline `/research` :
-
-1. **Charger le contexte** — Lire la question / les notes, les règles et tout état existant de la suite.
-2. **Cadrer la question** — Décomposer en hypothèses falsifiables avec une portée explicite et des critères d'inclusion / exclusion ; faire émerger chaque ambiguïté par le canal d'interrogation structurée.
-3. **Définir les métriques de réussite** — Énoncer les critères mesurables selon lesquels la recherche sera jugée.
-4. **Vérifier les sorties** — Confirmer que la spécification est définitive (toute lacune de données d'autorité résolue par le canal d'interrogation structurée, aucune laissée comme espace réservé de confirmation non rempli) et qu'elle passe le seuil du mandat de rigueur.
-5. **Mettre à jour le manifeste de transfert** — Enregistrer le chemin de la spécification et le décompte des enquêtes ouvertes / résolues.
-6. **Émettre la spécification** — `_spec/research-spec.md` plus le manifeste de transfert.
-
-## Seuil de rigueur
-
-Chaque contribution revendiquée est contrainte d'être distincte, substantielle et ablatable de manière indépendante, afin que son effet marginal puisse être isolé ultérieurement. La profondeur du seuil de rigueur requis évolue avec l'ambition du lieu de publication visé ; là où cette ambition n'est pas spécifiée, elle est confirmée par le canal d'interrogation structurée, jamais inventée.
-
-## Modes de défaillance
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Ambiguïté d'hypothèse non résolue | Question sous-spécifiée | Faire émerger par enquête structurée ; ne pas inventer de portée |
-| Aucune métrique de réussite mesurable | Objectif énoncé comme une activité, pas comme un résultat | Recadrer en un résultat testable et falsifiable |
-| Entrée de question manquante | Aucune prose / note fournie | Fournir la question de recherche en ligne ou sous forme de chemin |
-
-## Exemples
-
-```bash
-# Frame a question into a research spec
-/research-spec ~/notes/retrieval-latency-study.md --suite-name retrieval-latency
-
-# Lightweight project-local research brief
-/research-spec --quick retrieval-latency
-```
-
-## Renvois
-
-- [Aperçu du pipeline](/docs/pipeline)
-- [Référence des commandes](/docs/reference/commands)
+Étape suivante : [`/research-theory`](/docs/pipeline/research-theory).

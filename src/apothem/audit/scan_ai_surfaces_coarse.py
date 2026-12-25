@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Coarse map of AI-conventions surfaces present in the working tree.
 
 Why this scan exists. The ecosystem ships an AI-conventions surface
@@ -13,11 +11,11 @@ follow-up scan; this coarse pre-scan tells the deeper pass which
 surfaces exist before it begins its content walk.
 
 What this scan covers. Existence-and-presence checks for the
-candidate surface paths plus the four mandatory-behavior blocks
+candidate surface paths plus the three mandatory-behavior blocks
 that should appear inside ``AGENTS.md`` and mirror into ``CLAUDE.md``:
 
 - ``AGENTS.md`` / ``CLAUDE.md`` mandatory blocks: `structured inquiry` discipline,
-  Plans Discipline, Authorship Header, Multi-Surface AI Conventions.
+  Plans Discipline, Multi-Surface AI Conventions.
   Each block's presence is detected by header / phrase heuristics.
 - ``.github/copilot-instructions.md``: present / absent.
 - Optional surfaces: presence flags only (no content scan).
@@ -61,14 +59,9 @@ _MANDATORY_BLOCKS: Final[dict[str, list[str]]] = {
     "plans-discipline": [
         "plans-discipline",
         "Plans Discipline",
+        ".apothem/plans/",
         ".plans/ at",
         "no-global-plans",
-    ],
-    "authorship-header": [
-        "authorship-header",
-        "Authorship Header",
-        "authorship banner",
-        "five canonical lines",
     ],
     "multi-surface-AI-conventions": [
         "multi-surface",
@@ -133,8 +126,8 @@ def _scan_optional_surfaces(root: Path) -> list[Hit]:
                     remediation=(
                         "The deeper section-presence scan confirms"
                         " structure; the opt-in inquiry recovers the"
-                        " operator's ratification for keep / refit /"
-                        " remove."
+                        " operator's decision to keep, update or remove"
+                        " it."
                     ),
                 )
             )
@@ -147,6 +140,13 @@ def main(argv: list[str] | None = None) -> int:
     Probes AGENTS.md / CLAUDE.md (presence plus mandatory-block coverage), the
     Copilot instructions surface, and the opt-in surfaces; emits one hit per
     absence or partial-presence and prints a presence summary.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the output was written, whatever it holds; 1 when the inventory is
+        missing.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(

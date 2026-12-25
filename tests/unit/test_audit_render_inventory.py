@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the inventory Markdown renderer.
 
 ``apothem.audit.render_inventory`` turns the machine-readable
@@ -16,6 +14,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 from apothem.audit.render_inventory import (
     EXIT_ERROR,
@@ -40,7 +40,6 @@ def _record(
     *,
     lines: int | None = 10,
     sha: str = "abcdef0123456789",
-    header_status: str = "present",
     size: int = 100,
 ) -> dict[str, Any]:
     """Build one inventory file record."""
@@ -49,7 +48,6 @@ def _record(
         "class": cls,
         "line-count": lines,
         "sha256": sha,
-        "header-status": header_status,
         "size": size,
     }
 
@@ -61,22 +59,14 @@ def _inventory(
 ) -> dict[str, Any]:
     """Assemble an inventory payload with derived aggregate maps."""
     by_class: dict[str, int] = {}
-    by_header_status: dict[str, int] = {}
-    by_header_variant: dict[str, int] = {}
     for record in files:
         by_class[record["class"]] = by_class.get(record["class"], 0) + 1
-        by_header_status[record["header-status"]] = (
-            by_header_status.get(record["header-status"], 0) + 1
-        )
-        by_header_variant["spdx"] = by_header_variant.get("spdx", 0) + 1
     return {
         "root": "/repo",
         "generated-at": "2026-06-22T00:00:00+00:00",
         "total-files": len(files),
         "skipped-directories": skipped or [],
         "by-class": by_class,
-        "by-header-status": by_header_status,
-        "by-header-variant": by_header_variant,
         "files": files,
     }
 
@@ -98,12 +88,11 @@ class TestLoadInventory:
 class TestRenderAggregateSection:
     """Rendering the aggregate distribution tables.
 
-    Covers the three tables and their thousands separators, plus the omission
-    rules that keep zero-count rows — classes, header statuses, and variants —
-    out of the output rather than printing empty rows.
+    Covers the class table and its thousands separators, plus the omission
+    rule that keeps zero-count class rows out of the output.
     """
 
-    def test_emits_three_distribution_tables_with_thousands_separator(self) -> None:
+    def test_emits_class_table_with_thousands_separator(self) -> None:
         files = [_record(f"a{i}.md", "docs") for i in range(1500)]
         lines = render_aggregate_section(_inventory(files))
         body = "\n".join(lines)
@@ -111,8 +100,7 @@ class TestRenderAggregateSection:
         assert "## Aggregate stats" in body
         assert "**Root:** `/repo`" in body
         assert "### By class" in body
-        assert "### By header status" in body
-        assert "### By header variant" in body
+        assert "header" not in body
         # Thousand-separator formatting on the total.
         assert "1,500" in body
 
@@ -124,17 +112,6 @@ class TestRenderAggregateSection:
 
         assert "`docs`" in body
         assert "| `agent` |" not in body
-
-    def test_zero_count_header_status_and_variant_are_omitted(self) -> None:
-        inv = _inventory([_record("a.md", "docs", header_status="present")])
-        inv["by-header-status"]["absent"] = 0  # explicit zero -> skipped
-        inv["by-header-variant"]["legacy"] = 0  # explicit zero -> skipped
-
-        body = "\n".join(render_aggregate_section(inv))
-
-        assert "| `present` |" in body
-        assert "| `absent` |" not in body
-        assert "| `legacy` |" not in body
 
 
 class TestRenderPerClassSection:
@@ -188,11 +165,14 @@ class TestRenderAggregatedSection:
             _record("memory/topic-a.md", "memory"),
             _record("memory/topic-b.md", "memory"),
             _record(".plans/suite/PHASE.md", "plan-artifact"),
+            _record(".apothem/plans/other/PHASE.md", "plan-artifact"),
         ]
         body = "\n".join(render_aggregated_section(_inventory(files)))
 
         assert "### memory (2)" in body
-        assert "### plan-artifact (1)" in body
+        assert "### plan-artifact (2)" in body
+        assert "| `.plans/suite` | 1 |" in body
+        assert "| `.apothem/plans/other` | 1 |" in body
 
     def test_absent_large_class_is_omitted(self) -> None:
         body = "\n".join(
@@ -236,11 +216,12 @@ class TestRenderPlanSuitesSection:
     def test_no_plan_files_renders_nothing(self) -> None:
         assert render_plan_suites_section(_inventory([_record("a.md", "docs")])) == []
 
-    def test_enumerates_suites_with_counts_and_root_files(self) -> None:
+    @pytest.mark.parametrize("tree", [".apothem/plans", ".plans"])
+    def test_enumerates_suites_with_counts_and_root_files(self, tree: str) -> None:
         files = [
-            _record(".plans/alpha/PROGRESS.md", "plan-artifact", size=500),
-            _record(".plans/alpha/phases/01/PHASE.md", "plan-artifact", size=300),
-            _record(".plans/beta/MASTER-PLAN.md", "plan-artifact", size=200),
+            _record(f"{tree}/alpha/PROGRESS.md", "plan-artifact", size=500),
+            _record(f"{tree}/alpha/phases/01/PHASE.md", "plan-artifact", size=300),
+            _record(f"{tree}/beta/MASTER-PLAN.md", "plan-artifact", size=200),
         ]
         body = "\n".join(render_plan_suites_section(_inventory(files)))
 
@@ -250,7 +231,7 @@ class TestRenderPlanSuitesSection:
         assert "`alpha` | 2 | 800" in body
         # Root-file sub-table lists the depth-3 file, not the deep phase file.
         assert "Suite `alpha` — root files" in body
-        assert "PROGRESS.md" in body
+        assert "| `PROGRESS.md` |" in body
         assert "phases/01/PHASE.md" not in body
 
     def test_degenerate_plan_path_without_suite_is_skipped(self) -> None:

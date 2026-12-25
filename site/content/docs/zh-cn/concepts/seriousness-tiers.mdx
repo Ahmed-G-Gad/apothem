@@ -1,35 +1,36 @@
 ---
-title: "严肃度层级"
-description: "四个严肃度层级 —— Apothem 如何按投入程度扩展治理。"
+title: "严格级别"
+description: "四个严格级别：Apothem 如何按投入程度调整治理力度。"
 machineTranslated: true
-sourceHash: "0389cd4831c89c08"
+sourceHash: "b917528b5d7d70b5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 将治理开销按投入程度进行扩展。快速探索不需要签名提交；生产
-上线则需要。
+一次性实验需要的流程比公开发布少。你选定的级别告诉 Apothem 的规则和命令应用多少。默认级别是
+`PERSONAL_USE`。
 
-## 四个层级
+```bash
+apothem profile set seriousness SHARED
+apothem update --harness <name>
+```
 
-| 层级 | 何时使用 | 治理底线 |
-|------|-------------|-----------------|
-| **EXPLORING** | 原型、用后即弃的实验 | 代码检查 + 测试 + 核心戒律（批判性评估、最优解推理、直接坦诚） |
-| **PERSONAL_USE** | 个人工具、本地脚本 | + 类型检查 + 逐阶段提交 + PROGRESS.md |
-| **SHARED** | 团队项目、开源 | + 失败的检查阻断执行 + 逐任务提交 + 完整文档 + 并行审查 |
-| **PUBLIC_LAUNCH** | 生产服务、已发布的软件包 | + 安全扫描 + 签名提交 + 语义化版本 + 强制复审 |
+如果只为某一个计划选级别，使用 `/plan-generate --seriousness SHARED`。
 
-## 临时默认
+## 四个级别
 
-当未指定严肃度层级时，Apothem 默认采用 **PERSONAL_USE**。
+| 级别 | 用途 | 提交 | 每个阶段的报告 | 计划评审 |
+|------|-------------|---------|------|------|
+| `EXPLORING` | 原型、实验 | 可选 | 一行 | 不检查 |
+| `PERSONAL_USE` | 你自己的工具和脚本 | 每个阶段之后 | 简短 | 可选 |
+| `SHARED` | 团队和开源项目 | 每个任务之后 | 标准 | 构建无人评审过的计划前先询问你；评审未通过会停止构建，除非你给出理由覆盖 |
+| `PUBLIC_LAUNCH` | 生产服务、已发布的包 | 每个任务之后，GPG 签名（`git commit -S`） | 标准，附经验记录 | 计划获得完整评审前一直停止；评审未通过不可覆盖 |
 
-## 最小可行治理
+项目自己的检查在每个级别都运行；覆盖范围随级别增加。十项工作强制要求同样适用于每个级别，例如不明确时询问、寻找最佳方案、如实说明问题；级别越高，执行越严格。
 
-在 EXPLORING 层级，三条横切戒律无论层级如何均始终适用：
-- CM-1（批判性评估）
-- CM-5（最优解）
-- CM-10（残酷坦诚）
+许多规则带有一张“Seriousness Scaling”表，列出它们在各级别的要求。例如，Python 规则在
+`EXPLORING` 要求类型注解，在 `SHARED` 要求安全审计，在
+`PUBLIC_LAUNCH` 要求 `mypy --strict` 和依赖审计。
 
-## 层级升级
+## 提高级别
 
-严肃度层级可在项目进行中升级。当一个 PERSONAL_USE 项目晋升为 SHARED 时，
-请运行完整的本地发布就绪扫描，以捕捉在较低层级累积的任何治理缺口。
+你随时可以提高级别。当项目从 `PERSONAL_USE` 转到 `SHARED` 时，运行
+`/release check` 查出较低级别放过了什么。

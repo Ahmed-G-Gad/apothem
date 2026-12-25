@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Manifest parse is memoized; materializer installs call run_install once.
 
 Two performance/dedup invariants:

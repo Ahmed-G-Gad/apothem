@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Fuzz target: the install-ledger reader, :func:`install_ledger.read_records`.
 
 The ledger is the JSON-lines file an uninstall and a rollback trust to know

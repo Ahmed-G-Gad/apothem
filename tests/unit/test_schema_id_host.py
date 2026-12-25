@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Every packaged JSON schema resolves under the canonical ``$id`` host."""
 
 from __future__ import annotations

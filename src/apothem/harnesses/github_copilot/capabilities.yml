@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Per rules/agent-capability-discipline.md §1 / §3 / §7. GitHub Copilot
 # anchors project-scope .github/copilot-instructions.md; the vendor also
 # recognizes .github/instructions/*.instructions.md, AGENTS.md, and root
@@ -9,8 +7,8 @@
 # (a folder on the machine that GitHub-hosted surfaces do not read), and writes
 # Apothem's agents as custom agent profiles in .github/agents/*.agent.md
 # (project scope only; the repository commits them and the cloud agent reads
-# them). It registers two hooks, sessionStart and postToolUse (the events whose
-# additionalContext Copilot hands to the model), in the Apothem-owned
+# them). It registers three hooks, sessionStart, postToolUse and postToolUseFailure
+# (the events whose additionalContext Copilot hands to the model), in the Apothem-owned
 # .github/hooks/apothem.json with the scripts under
 # .apothem/support/github-copilot/hooks/; preToolUse is not registered because
 # Copilot reads only its permission fields. The cloud agent runs the bash
@@ -32,8 +30,8 @@ lsp_symbol_navigation: "tracked-gap-no-adapter-owned-LSP-surface"
 hook_learning_capture: "hooks/apothem.json-hooks"
 standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # web-fetch / browser-retrieval surface — the backing capability dimension for
-# rules/source-accessibility.md step 1 ("retrieve through the host's browser /
-# fetch capability"). Vendor-confirmed: GitHub Copilot CLI (the agent-invocable
+# rules/authoritative-referencing-access.md §2 step 1 ("a fetch or browser
+# capability"). Vendor-confirmed: GitHub Copilot CLI (the agent-invocable
 # surface, distinct from the IDE extension) ships a `web_fetch` tool. This row
 # reflects the Copilot CLI tool surface; the adapter itself materializes only
 # .github/copilot-instructions.md and authors no tool config. The evidence
@@ -51,27 +49,29 @@ agent_memory_surface: "n/a"
 # Commands ship as skills in ~/.agents/skills/ with the shared skill emission, so the
 # bytes are the same whichever adapter writes the folder: version, updated and
 # portability fold under the standard `metadata` map, and the other source keys
-# stay top-level. GitHub Copilot's CLI create-skills page (re-read 2026-11-29,
-# https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills)
+# stay top-level. GitHub Copilot's CLI add-skills page (re-read 2026-12-22,
+# https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)
 # lists name, description, license and allowed-tools, "the tools Copilot may use
 # without asking for confirmation each time", which is Claude Code's meaning, so
-# allowed-tools maps natively: the tools a skill lists run without a prompt. How
+# allowed-tools maps natively: the tools a skill lists run without a prompt. The
+# CLI command reference (read 2026-12-22,
+# https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)
+# lists argument-hint and disable-model-invocation too, so both map natively. How
 # Copilot matches the Claude Code tool names in the list, and how it treats the
-# keys it does not list, are the open questions recorded in
-# STANDARD-CONVENTION-PIN.md.
+# metadata map, are the open questions recorded in STANDARD-CONVENTION-PIN.md.
 conversion_losses:
   commands:
     name: "native:name"
     description: "native:description"
-    argument-hint: "ignored"
-    disable-model-invocation: "ignored"
+    argument-hint: "native:argument-hint"
+    disable-model-invocation: "native:disable-model-invocation"
     allowed-tools: "native:allowed-tools"
     version: "native:metadata.version"
     updated: "native:metadata.updated"
     portability: "native:metadata.portability"
 
 # Agents ship as custom agent profiles in <project>/.github/agents/<name>.agent.md
-# (see harnesses/_shared/install_driver_agent_copilot_cursor.py). Copilot
+# (see harnesses/_shared/install_driver_agent_copilot_grok_build.py). Copilot
 # documents name, description (required), tools, model and more. Its tools key is
 # an allowlist of tool aliases (execute, read, edit, search, agent, web, todo)
 # with no deny key, so the source tools minus disallowedTools compile to one
@@ -89,3 +89,11 @@ conversion_losses:
     version: "dropped"
     updated: "dropped"
     portability: "dropped"
+# Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
+# up by the user), via-mcp (no native tool; an MCP server the user adds can
+# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# "Browser and Computer Use".
+computer_use:
+  browser: "built-in"
+  desktop: "via-mcp"

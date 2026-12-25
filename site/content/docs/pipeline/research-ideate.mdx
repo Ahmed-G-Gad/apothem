@@ -1,68 +1,36 @@
 ---
 title: "/research-ideate"
-description: "/research-ideate — Formulates the problem space from a domain seed: opportunity-and-gap scanning, invalidated-prior-hypothesis scanning, and ranked candidate research-question generation — the head stage of the /research pipeline, feeding /research-spec."
+description: "Finds and ranks research questions in a field."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Principal Investigator (problem formulation)
-- **Pipeline position:** head
+Stage 1. Scans a field for gaps, drops ideas that earlier work already refuted, and
+ranks the questions that remain. Each one can be proved wrong.
 
-Formulates the problem space from zero — opportunity-and-gap scanning, invalidated-prior-hypothesis scanning, and candidate research-question generation with ranking — the entry stage of the `/research` pipeline. Every candidate is framed against an a-priori theoretical anchor, grounded in prior art, and stated in a falsifiable form, ready for `/research-spec`.
+## Usage
 
-## Canonical invocation
-
-```bash
-/research-ideate
-```
-
-With arguments:
-
-```bash
+```text
 /research-ideate [path/to/domain-notes] [--suite-name NAME] [--override] [--domain NAME]
 ```
 
-## Inputs
+| Argument | What it does |
+| --- | --- |
+| `path/to/domain-notes` | Notes on the field, as a file or pasted text. |
+| `--domain NAME` | The field, when you have no notes. |
 
-A domain seed — free-form domain notes (operator-supplied inline or as a path), or a bare `--domain` name when starting from scratch.
+It needs one of the two and asks when both are missing.
+See the [rules the research stages share](/docs/pipeline#rules-the-research-stages-share) for `--suite-name` and `--override`.
 
-## Outputs
+## What to expect
 
-`_inputs/ideation.md` (the framed problem space, the opportunity-and-gap scan, the invalidated-prior-hypothesis scan, and the ranked list of candidate questions) plus the Handoff Manifest at the research-suite folder.
+- Each question is checked against work from the last `research.recency_years` (5) years.
+- You approve the ranking criteria, such as novelty, feasibility and impact.
+- A refuted idea comes back only when you ask for a replication.
 
-## Downstream
+## What it writes
 
-/research-spec (downstream consumer — frames the chosen candidate into a falsifiable spec).
+- `_inputs/ideation.md`: the gaps, the refuted ideas and the ranked questions.
+- `_inputs/hypothesis-backlog.md`: the questions you did not choose.
+- The [`.gitignore` lines](/docs/reference/plans-discipline) for `.apothem/`, when they are
+  missing.
 
-## Workflow phases
-
-The command follows the standard `/research` pipeline workflow:
-
-1. **Load context** — Read the domain seed, the rules, and any existing suite state.
-2. **Scan the opportunity and gap space** — Map what is studied, what is contested, and what is unaddressed in the domain.
-3. **Scan invalidated priors** — Surface hypotheses already refuted by prior art so the list does not re-tread settled ground.
-4. **Generate and rank candidates** — Produce candidate research questions, each stated in a falsifiable form, ranked against operator-approved criteria (novelty, feasibility, impact, falsifiability-strength).
-5. **Verify outputs** — Confirm every candidate is grounded in primary prior art and refutable; resolve every ambiguity through the structured-inquiry channel.
-6. **Emit the ideation list** — `_inputs/ideation.md` plus the handoff manifest.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| No falsifiable candidate | Domain seed too broad or purely descriptive | Narrow the domain via structured inquiry; re-frame candidates as refutable questions |
-| Candidate restates an invalidated prior | Prior-art scan skipped | Run the invalidated-prior scan; drop or re-frame the overlapping candidate |
-| Missing domain seed | No notes or `--domain` supplied | Supply domain notes inline / as a path, or pass `--domain NAME` |
-
-## Examples
-
-```bash
-# Scan a domain and generate ranked candidate questions
-/research-ideate ~/notes/retrieval-systems.md --suite-name retrieval-latency
-
-# Start from a bare domain name
-/research-ideate --domain "vector-index recall under drift"
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Commands reference](/docs/reference/commands)
+Next: [`/research-spec`](/docs/pipeline/research-spec).

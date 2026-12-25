@@ -1,45 +1,37 @@
 ---
 title: "Apothem vs raw Trae config"
-description: "Hand-maintaining Trae's rules under .trae/rules/ versus rendering them from Apothem's shared profile."
+description: "What you write by hand for Trae's project rules and agents, what Apothem writes for you, and how to move over."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Trae reads rules from a `.trae/rules/` directory whose vendor anchors are
-`project_rules.md` and `user_rules.md`. Apothem's trae adapter renders a
-dedicated `apothem-rules.md` file in that directory from the shared profile.
-This page contrasts hand-maintaining that config against managing it with
-Apothem.
+Trae reads project rules from `.trae/rules/` and global rules from
+`~/.trae/user_rules` ([rules](https://docs.trae.ai/ide/rules)).
 
-## Effort comparison
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Instructions | Files in `.trae/rules/` | One file, `.trae/rules/apothem-rules.md`, beside yours |
+| Skills and commands | Folders in `~/.trae/skills/` | Written to that folder, one copy for every project |
+| Helpers | Files in `.trae/agents/` | Twelve files in that folder, converted |
+| Hooks | [`hooks.json`](https://docs.trae.ai/ide/hook-configuration-reference) in `.trae/` or `~/.trae/` | Not installed |
 
-| Task | Raw hand-config | Apothem-managed |
-| ---- | --------------- | --------------- |
-| Author rules | Hand-write each file under `.trae/rules/` | Rendered from the shared corpus |
-| Keep the Apothem surface separate | Remember not to overload `project_rules.md` | The adapter writes a dedicated `apothem-rules.md` |
-| Keep rules aligned with other harnesses | Manual, per tool | Automatic on `apothem update` |
-| Share reusable skills and commands | Hand-copy each skill folder into `~/.trae/skills/` and keep the copies current | Written to `~/.trae/skills/` by the adapter, one copy for every project, and refreshed on `apothem update` |
-| Verify the config is correct | Manual inspection | `apothem verify --harness trae --project <path>` |
+Updating, checking and removing work the same way for every tool: see
+[By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says
+when writing the files yourself is enough.
 
-## What Apothem manages
+## What stays yours
 
-The trae adapter renders the shared rules into a dedicated `apothem-rules.md`
-file under `.trae/rules/` and leaves the operator-owned `project_rules.md` and
-`user_rules.md` anchors untouched. Trae has no PreToolUse hook, so guardrail
-intent lives in the rule prose rather than a tool-call interception point.
-Every change to the shared rules re-renders the file on the next
-`apothem update`.
+- Your other rules files, your global rules, your hooks and your MCP servers.
 
-## Migration path
+## Move over
 
-1. Run `apothem profile init` to create the shared profile if you have not yet.
-2. Move the rules from your existing `.trae/rules/` files into the shared corpus.
-3. Run `apothem install --harness trae --project <path>` to render the
-   `apothem-rules.md` file.
-4. Run `apothem verify --harness trae --project <path>` to confirm the config
-   landed.
-5. Use `apothem update --harness trae --project <path>` for every later change.
+Put each rule that every tool should follow under `rules:` in
+[your profile](/docs/how-to/editing-the-profile), and leave the rest where it is. Then:
 
-## Read next
+```bash
+apothem install --harness trae --project <path>
+apothem verify --harness trae --project <path>
+```
 
-- [Trae adapter reference](/docs/harnesses/trae)
-- [Comparison overview](/docs/comparison)
+Run `apothem update --harness trae --project <path>` after you change the profile or
+update Apothem.
+
+The [Trae page](/docs/harnesses/trae) has every file, limit and known problem.

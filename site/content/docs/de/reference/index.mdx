@@ -1,26 +1,43 @@
 ---
 title: "Referenz"
-description: "Navigierbare Registry der Artefaktklassen mit Pfaden und Plattenlayouts für Regeln, Befehle, Skills, delegierte Worker, Hooks, MCP-Server, Einstellungen und Ausgabestile."
+description: "Befehle, Optionen, Profilschlüssel, ausgelieferte Artefakte, Dateiformate und die Konventionen für Mitwirkende nachschlagen."
 machineTranslated: true
-sourceHash: "93f0ade262ddea71"
+sourceHash: "418bcb9400114dd5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Referenz pro Artefaktklasse. Jede Seite beschreibt den Zweck der Klasse, ihr Plattenlayout, den Frontmatter-Vertrag und die Registry, die jede Instanz auflistet.
+## Apothem verwenden
 
-Unten werden repository-relative Pfade gezeigt; jeder Adapter materialisiert sie in sein natives Konfigurationsverzeichnis (z. B. `~/.claude/` für den Claude Code Adapter — siehe [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) für die jeweiligen Harness-Ziele).
+| Zum Nachschlagen | Seite |
+|---|---|
+| Jeder Befehl, jede Option und jeder Exit-Code | [Befehlszeile](/docs/reference/cli) |
+| Jeder Profilschlüssel, seine Werte und sein Standard | [Profilfelder](/docs/reference/profile-fields) |
+| Wo jeder Harness seine Dateien erhält | [Harness-Registry](/docs/reference/harness-registry) |
+| Auf welchem Modell eine Aufgabe läuft | [Modell-Routing](/docs/reference/model-routing) |
+| Berechtigungen und Hooks in der `settings.json` von Claude Code | [Einstellungen](/docs/reference/settings), [Einstellungsreferenz](/docs/reference/settings-reference) |
 
-| Klasse | Seite | Repository-relativer Quellpfad |
-|-------|------|--------------|
-| `CLAUDE.md` | [CLAUDE.md](/docs/reference/claude-md) | `CLAUDE.md` |
+## Was ausgeliefert wird, nach Klasse
+
+Pfade sind relativ zum Repository. Jede Installation wandelt die Dateien in das
+Format und den Ordner des jeweiligen Harness um.
+
+| Klasse | Seite | Quelle |
+|---|---|---|
 | Regeln | [Regeln](/docs/reference/rules) | `src/apothem/rules/` |
 | Befehle | [Befehle](/docs/reference/commands) | `src/apothem/commands/` |
 | Skills | [Skills](/docs/reference/skills) | `src/apothem/skills/` |
-| Delegierte Worker | [Referenzseite](/docs/reference/agents) | siehe canonical-paths-Block |
+| Helfer (Subagenten) | [Helfer](/docs/reference/agents) | `src/apothem/agents/` |
 | Hooks | [Hooks](/docs/reference/hooks) | `src/apothem/hooks/` |
-| MCP-Server | [MCP-Server](/docs/reference/mcp) | gemeinsames Profil — `mcp_servers` |
-| Einstellungen | [Einstellungen](/docs/reference/settings) | `src/apothem/harnesses/claude_code/templates/settings.json` |
 | Ausgabestile | [Ausgabestile](/docs/reference/output-styles) | `src/apothem/output-styles/` |
-| Harness-Registry | [Harness-Registry](/docs/reference/harness-registry) | `src/apothem/lib/harness_registry.py` |
+| MCP-Server | [MCP-Server](/docs/reference/mcp) | `mcp_servers` in Ihrem Profil |
 
-Die vollständige kanonische Registry erstreckt sich über die Artefaktkohorten (`rules/`, `commands/`, `skills/`, `agents/`, `hooks/`). Diese Seite spiegelt diese Registry in navigierbarer Form wider.
+[Artefaktverzeichnisse](/docs/reference/artifact-registries) zählt jede Klasse und
+sagt, welche Einträge nur Sie starten können.
+
+## Mitwirken
+
+| Thema | Seite |
+|---|---|
+| Frontmatter | [Pflichtschlüssel](/docs/reference/frontmatter-schema), [Vorlagen und Versionen](/docs/reference/artifact-schema) |
+| Stil | [Namen](/docs/reference/naming-conventions), [Markdown](/docs/reference/markdown-conventions), [Prosa](/docs/reference/prose-conventions), [Commits](/docs/reference/commit-conventions) |
+| Repository | [Verzeichnisbaum](/docs/reference/directory-tree), [`CLAUDE.md`](/docs/reference/claude-md), [Anweisungsdateien](/docs/reference/ai-conventions), [Lizenzierung](/docs/reference/licensing), [festgelegte Abhängigkeitsversionen](/docs/reference/dependency-pinning-manifest) |
+| Pläne | [Plan-Disziplin](/docs/reference/plans-discipline) |

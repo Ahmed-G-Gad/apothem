@@ -1,41 +1,40 @@
 ---
-title: "Registro de la puerta de pre-emisión — Comprobación obligatoria de quince barras"
-description: "Comprobación de conformidad obligatoria de quince barras, ejecutada antes de la emisión de un alcance significativo, con las asignaciones de acción ante fallo y el esquema del resultado de la puerta."
+title: "Registro del control previo a la entrega"
+description: "Las quince comprobaciones que pasa un cambio no trivial antes de escribirse, qué hacer cuando una falla y el formato del resultado registrado."
 machineTranslated: true
-sourceHash: "a481dacc5ea669f1"
+sourceHash: "4b711c27d3205b32"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Registro canónico de la puerta de pre-emisión de quince barras.** Este documento contiene la tabla completa de quince barras de la puerta y el bloque YAML del esquema del resultado de la puerta; la tabla sustantiva y el esquema viven aquí, operacionalizados por `src/apothem/rules/pre-emission-gate.md`.
+Antes de escribir cualquier cambio [no trivial](/docs/governance/outward-conformity-registry#1-trivial-vs-non-trivial-threshold), ejecuta estas quince comprobaciones. **Un solo fallo bloquea el cambio: corrige hasta que pasen todas y luego registra el resultado.** Después de `review.round_cap` rondas (3 por defecto), detente e informa `BLOCKED` con cada comprobación que falla, para que decida el usuario. La regla es `src/apothem/rules/pre-emission-gate.md`.
 
-Antes de cualquier emisión de artefacto de alcance significativo (según el umbral trivial frente a no trivial en `site/content/docs/governance/outward-conformity-registry.mdx` §1), ejecuta la puerta de pre-emisión de quince barras. Mecaniza mediante hooks PreToolUse donde sea posible (los greps mecánicos en `src/apothem/conformity/*_grep.py` orquestados por `src/apothem/conformity/gate.py`); razona donde la mecanización sea imposible. **El fallo de cualquier barra individual bloquea la emisión; revisa hasta que cada barra pase; emite con el resultado de la puerta registrado.**
+Una comprobación *mecánica* es un programa en `src/apothem/conformity/`, que ejecuta el [control de conformidad](/docs/usage/conformity-gate). Una comprobación *razonada* la juzga el asistente o el revisor. Una comprobación *mixta* es en parte programa y en parte juicio.
 
-| # | Barra | Tipo de comprobación | Fallo → acción |
+| # | Criterio | Tipo | Si falla |
 | - | --- | ---------- | ---------------- |
-| 1 | M1 agnosticismo del anfitrión | razonada | revisar para ajustarse a las convenciones del anfitrión |
-| 2 | M2 divulgación editorial | razonada | añadir el libro mayor de divulgación |
-| 3 | M3 diez dimensiones | mixta (mecánica + razonada) | revisar la dimensión que falla |
-| 4 | M4 autoaplicación | razonada (bloque de verificación presente) | registrar el bloque de verificación |
-| 5 | M5 autoridad | mecánica (grep del marcador de posición `<USER-CONFIRM:…>`) | reencaminar a la superficie de consulta |
-| 6 | M6 pericia | razonada (sección de carencias expuestas presente) | exponer las carencias; citar |
-| 7 | M7 anotación de opciones | mecánica (el conjunto de opciones lleva el marcador de recomendación) | anotar |
-| 8 | M8 carácter definitivo | mecánica (grep del vocabulario de vaguedad) | convertir las vaguedades en condicionales |
-| 9 | M9 aprovechamiento visual | mixta (mecánica: fecha de verificación del diagrama; razonada: existe un diagrama donde el contenido es estructural) | crear / actualizar el diagrama |
-| 10 | M10 vinculación bidireccional | mecánica (grep de reciprocidad de vínculos) | cerrar las semiaristas |
-| 11 | M11 sprints ágiles | razonada (aparato de sprints instanciado) | reestructurar en sprints |
-| 12 | M12 informes de fase y disposición | mecánica (grep de salidas huérfanas) + razonada | redactar el resumen consolidado; reubicar |
-| 13 | M13 oficio de código | mecánica (lint / formato / comprobación de tipos; grep de bare-except, número mágico y código comentado) | revisar |
-| 14 | M14 sistemicidad | mixta (mecánica: procedencia del productor; razonada: declara aguas arriba / aguas abajo / pares / aplicadores) | declarar; indexar |
-| 15 | M15 listo para producción | mecánica (grep de production-ready-pr) + razonada | añadir pruebas / documentación / CHANGELOG |
+| 1 | M1 agnosticismo respecto del anfitrión | razonada | ajústate a las convenciones del proyecto |
+| 2 | M2 declaración editorial | razonada | agrega una bitácora de declaraciones |
+| 3 | M3 diez dimensiones | mixta: las marcas y los enlaces se comprueban por programa | corrige la dimensión que falla |
+| 4 | M4 autoaplicación | razonada: el bloque de resultado está presente | registra el bloque de resultado |
+| 5 | M5 autoridad | mecánica: no queda ningún marcador de posición `<USER-CONFIRM:…>` | [pregunta al usuario](/docs/governance/authoritative-inquiry-registry) |
+| 6 | M6 pericia | razonada: se nombran los vacíos adyacentes | nombra los vacíos; cita las fuentes |
+| 7 | M7 anotación de opciones | mecánica: cada conjunto de opciones marca una recomendación | anota |
+| 8 | M8 definitividad | mecánica: sin palabras ambiguas | convierte las ambigüedades en condiciones |
+| 9 | M9 apoyo visual | mixta: la fecha de verificación del diagrama se comprueba por programa | dibuja o actualiza el diagrama |
+| 10 | M10 vinculación bidireccional | mecánica: cada vinculación se declara en ambos lados | agrega el lado que falta |
+| 11 | M11 sprints ágiles | razonada | reorganiza como sprints |
+| 12 | M12 informes de fase y estructura | mixta: un programa encuentra las salidas mal ubicadas | escribe el resumen consolidado; mueve el archivo |
+| 13 | M13 oficio del código | mecánica: `except` sin tipo, números mágicos, código comentado, secretos filtrados; las comprobaciones de lint, formato y tipos se ejecutan en pre-commit | corrige |
+| 14 | M14 sistemicidad | mixta: un productor con nombre se comprueba por programa | declara e indexa el componente |
+| 15 | M15 listo para producción | mixta: la forma del pull request, la estabilidad de las versiones, las acciones sin versión fijada y los secretos filtrados se comprueban por programa | agrega pruebas, documentación, CHANGELOG |
 
-## 1. Esquema del resultado de la puerta
+## 1. Esquema del resultado del control
 
-Cada ejecución de la puerta registra el resultado en la traza de trabajo del artefacto (un comentario oculto, un bloque de metadatos, un archivo de registro de emisión aparte — lo que permitan las convenciones del anfitrión):
+Registra el resultado junto con el trabajo: en el cuerpo del commit, en la descripción del pull request, en la bitácora de cambios o en un archivo aparte.
 
 ```yaml
 conformity-attestation:
   artifact: <path-or-identifier>
-  ecosystem-version: <git-commit-sha-or-equivalent ratifying the rule set in force>
+  ecosystem-version: <git-commit-sha-or-equivalent approving the rule set in force>
   bars:
     M1-host-agnosticism:        pass | n/a (with reason)
     M2-editorial-disclosure:    pass | n/a
@@ -46,9 +45,9 @@ conformity-attestation:
     M7-option-annotation:       pass | n/a (no option set)
     M8-definitiveness:          pass
     M9-visual-leverage:         pass | n/a (subject not structural)
-    M10-bidirectional-binding:  pass
+    M10-bidirectional-binding:  pass | n/a (subject not structural-multi-element)
     M11-agile-sprints:          pass | n/a (trivial work)
-    M12-phase-layout:           pass | n/a
+    M12-phase-layout:           pass | n/a (single-artifact emission)
     M13-code-craft:             pass | n/a (not code)
     M14-systemicity:            pass
     M15-production-ready:       pass | n/a (no host-public-surface change)
@@ -58,4 +57,4 @@ conformity-attestation:
   date: <ISO-8601>
 ```
 
-Las marcas `n/a` son explícitas y razonadas, nunca omisiones silenciosas. El campo `ecosystem-version` ancla el resultado de la puerta a un estado reproducible del ecosistema de ámbito de usuario (el commit de git del árbol de fuentes de Apothem activo cuando se ejecutó la puerta; p. ej., el checkout de `~/.claude/` para el adaptador de Claude Code), de modo que las auditorías futuras puedan repetir la puerta contra los mismos cuerpos de reglas.
+Da un motivo para cada `n/a`. Asigna a `ecosystem-version` el commit de Apothem contra cuyas reglas comprobaste, para que la comprobación se pueda repetir más adelante.

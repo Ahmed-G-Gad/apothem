@@ -1,51 +1,37 @@
 ---
-title: "Apothem बनाम कच्चा Windsurf कॉन्फ़िगरेशन"
-description: ".devin/rules/ के अंतर्गत Windsurf के नियमों को हाथ से अनुरक्षित करने बनाम उन्हें apothem की साझा प्रोफ़ाइल से रेंडर करने की तुलना।"
+title: "Apothem बनाम हाथ से रखा गया Windsurf कॉन्फ़िगरेशन"
+description: "Windsurf (Devin Desktop) के नियमों, सबएजेंट और हुक के लिए आप हाथ से क्या लिखते हैं, Apothem आपके लिए क्या लिखता है, और Apothem पर कैसे आएँ।"
 machineTranslated: true
-sourceHash: "8449f086072b1afe"
+sourceHash: "45b6dd46f8fea57c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Windsurf अब Devin Desktop है और `.devin/rules/` डायरेक्टरी से नियम पढ़ता है (यह
-पसंदीदा स्थान है, जो `.windsurf/rules/` फ़ॉलबैक पर प्राथमिकता पाता है)। Apothem का windsurf
-अडैप्टर डायरेक्टरी-आधारित नियमों को साझा प्रोफ़ाइल से रेंडर करता है। यह पृष्ठ उस
-कॉन्फ़िगरेशन को हाथ से अनुरक्षित करने की तुलना apothem से उसे प्रबंधित करने से
-करता है।
+Windsurf अब Devin Desktop है। यह `.devin/rules/` से नियम पढ़ता है, और पुराने `.windsurf/rules/` व `.windsurfrules` भी अब तक लोड करता है ([rule files](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files))।
 
-## प्रयास की तुलना
+| क्या | हाथ से | Apothem से |
+| --- | --- | --- |
+| निर्देश | `.devin/rules/` में फ़ाइलें | एक फ़ाइल, `.devin/rules/apothem-rules.md`, आपकी फ़ाइलों के साथ |
+| स्किल और कमांड | `~/.agents/skills/` में हर एक का एक फ़ोल्डर | `~/.agents/skills/` में लिखे जाते हैं, हर प्रोजेक्ट और उसे पढ़ने वाले हर टूल के लिए एक ही कॉपी |
+| सबएजेंट | `.devin/agents/` में फ़ाइलें, Devin के टूल नामों के साथ | उस फ़ोल्डर में नौ फ़ाइलें, रूपांतरित होकर। जिन तीन को वेब टूल चाहिए, वे तब तक छोड़ी जाती हैं जब तक Devin उन टूल नामों का दस्तावेज़ न दे |
+| हुक | Devin कॉन्फ़िग फ़ाइल की `hooks` कुंजी | `.devin/config.local.json` में दो: `SessionStart` और `PostToolUse`। टूल कॉल से पहले चलने वाला कोई गार्ड नहीं, और पुराने Cascade मोड के लिए कुछ नहीं, जो `hooks.json` पढ़ता है |
 
-| कार्य | हस्तचालित कॉन्फ़िग | Apothem-प्रबंधित |
-| ---- | --------------- | --------------- |
-| नियम लिखना | `.windsurf/rules/` के अंतर्गत हर फ़ाइल हाथ से लिखें | साझा कॉर्पस से रेंडर |
-| एक नियम प्रारूप बनाए रखना | `.windsurf/rules/` और एकल `.windsurfrules` फ़ाइल के बीच हाथ से चुनें | अडैप्टर केवल `.devin/rules/` लिखता है |
-| नियमों को अन्य हार्नेसों के साथ संरेखित रखना | मैनुअल, प्रति टूल | `apothem update` पर स्वचालित |
-| पुनः उपयोग योग्य स्किल और कमांड साझा करना | हर स्किल फ़ोल्डर को हाथ से `~/.agents/skills/` में कॉपी करें और प्रतियों को अद्यतन रखें | अडैप्टर द्वारा `~/.agents/skills/` में लिखा जाता है, सभी प्रोजेक्ट के लिए एक ही प्रति, और `apothem update` पर रिफ़्रेश होता है |
-| पुनः उपयोग योग्य सहायकों को सिंक में रखना | `.devin/agents/` के अंतर्गत हर Devin Local सबएजेंट फ़ाइल हाथ से लिखें और Devin के टूल नामों पर नज़र रखें | ग्यारह सहायक उनके टूल अनूदित करके `.devin/agents/` में लिखे जाते हैं, और `apothem update` पर रिफ़्रेश होते हैं |
-| कॉन्फ़िग सही है, यह सत्यापित करना | मैनुअल निरीक्षण | `apothem verify --harness windsurf --project <path>` |
+अपडेट, जाँच और हटाना हर टूल के लिए एक ही तरह से होता है: [हाथ से या Apothem से](/docs/comparison#by-hand-or-with-apothem) देखें, जिसमें यह भी बताया है कि फ़ाइलें खुद लिखना कब काफ़ी है।
 
-## apothem क्या प्रबंधित करता है
+## क्या आपका ही रहता है
 
-windsurf अडैप्टर साझा नियमों को एक फ़ाइल,
-`<project>/.devin/rules/apothem-rules.md`, में रेंडर करता है; यह एकल
-`.windsurfrules` फ़ाइल नहीं लिखता। यह Apothem के ग्यारह सहायकों को भी Devin Local
-सबएजेंट के रूप में `<project>/.devin/agents/` में लिखता है; जिन तीन को वेब टूल चाहिए,
-वे तब तक प्रतीक्षा करते हैं जब तक Devin उनके टूल नामों का दस्तावेज़ीकरण नहीं करता। यह
-दो Devin Local हुक, एक सत्र बूटस्ट्रैप और एक संदर्भ-आकार परामर्श,
-`<project>/.devin/config.local.json` में पंजीकृत करता है; पुराना Cascade मोड एक
-भिन्न हुक प्रारूप (`hooks.json`) पढ़ता है, जिसे अडैप्टर नहीं लिखता। यह कोई टूल-कॉल
-गार्ड पंजीकृत नहीं करता, इसलिए गार्डरेल का अभिप्राय किसी टूल-कॉल अवरोधन बिंदु के
-बजाय नियम के गद्य में रहता है। साझा नियमों में हर बदलाव अगले `apothem update` पर
-फ़ाइल को फिर से रेंडर करता है।
+- आपकी दूसरी नियम फ़ाइलें, आपके MCP सर्वर और साझा Devin कॉन्फ़िग।
+- `.devin/config.local.json` में आपकी अपनी प्रविष्टियाँ।
 
-## माइग्रेशन पथ
+## Apothem पर आएँ
 
-1. यदि आपने अभी तक साझा प्रोफ़ाइल नहीं बनाई है, तो `apothem profile init` चलाएँ।
-2. अपनी मौजूदा `.windsurf/rules/` (और कोई भी एकल-फ़ाइल `.windsurfrules`) के नियमों को साझा कॉर्पस में ले जाएँ।
-3. `.devin/rules/` डायरेक्टरी रेंडर करने के लिए `apothem install --harness windsurf --project <path>` चलाएँ।
-4. कॉन्फ़िग सही जगह पहुँची है, इसकी पुष्टि के लिए `apothem verify --harness windsurf --project <path>` चलाएँ।
-5. हर बाद के बदलाव के लिए `apothem update --harness windsurf --project <path>` का उपयोग करें।
+जिस नियम का हर टूल पालन करे, उसे [अपनी प्रोफ़ाइल](/docs/how-to/editing-the-profile) में `rules:` के नीचे रखें, और बाकी को वहीं रहने दें। फिर:
 
-## आगे पढ़ें
+```bash
+apothem install --harness windsurf --project <path>
+apothem verify --harness windsurf --project <path>
+```
 
-- [Windsurf अडैप्टर संदर्भ](/docs/harnesses/windsurf)
-- [तुलना अवलोकन](/docs/comparison)
+प्रोफ़ाइल बदलने या Apothem अपडेट करने के बाद `apothem update --harness windsurf --project <path>` चलाएँ।
+
+`.windsurf/rules/` या `.windsurfrules` में बचे नियम Apothem की फ़ाइल के साथ लोड होते रहते हैं, इसलिए वही बात कहने वाले नियम हटा दें।
+
+[Windsurf पेज](/docs/harnesses/windsurf) पर हर फ़ाइल, सीमा और ज्ञात समस्या दी गई है।

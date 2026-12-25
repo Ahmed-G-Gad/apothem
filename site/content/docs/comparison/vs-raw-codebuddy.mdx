@@ -1,52 +1,39 @@
 ---
-title: "Apothem vs. raw CodeBuddy rules"
-description: "Why route CodeBuddy's project rules through Apothem instead of hand-authoring .codebuddy/rules files per project."
+title: "Apothem vs raw CodeBuddy config"
+description: "What you write by hand in a project's .codebuddy folder, what Apothem writes for you, and how to move over."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-CodeBuddy Code reads project rules from `.codebuddy/rules/*.md`. You can author those
-files by hand, per project, forever. Apothem's codebuddy adapter renders one of
-them from the shared profile and keeps it consistent across every harness and
-every project. This page contrasts hand-maintaining that config against managing
-it with Apothem.
+CodeBuddy Code reads project rules from `.codebuddy/rules/`
+([memory and rules](https://www.codebuddy.ai/docs/cli/memory)).
 
-## Effort comparison
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Instructions | Files in `.codebuddy/rules/`, in every project | One file, `.codebuddy/rules/apothem-rules.md`, beside yours |
+| Skills and commands | Folders in `~/.codebuddy/skills/` | Written to that folder, one copy for every project |
+| Helpers | Files in `.codebuddy/agents/` | Twelve files in that folder, converted |
+| Hooks | The `hooks` key in a settings file | Two in `.codebuddy/settings.local.json`: `SessionStart` and `PostToolUse`. No guard before a tool call |
 
-| Task | Raw hand-config | Apothem-managed |
-| ---- | --------------- | --------------- |
-| Author rules | Copy-paste the same disciplines into `.codebuddy/rules/` per project | Rendered from one shared corpus |
-| Source of truth | Each project's own files | One canonical cohort |
-| Keep rules aligned across harnesses | Re-derive per tool | Projected automatically |
-| Update the rules | Hand-edit every project | `apothem update --harness codebuddy --project <path>` |
-| Remove the config | Manual delete | `apothem uninstall` with timestamped backup |
-| Share reusable skills and commands | Hand-copy each skill folder into `~/.codebuddy/skills/` and keep the copies current | Written to `~/.codebuddy/skills/` by the adapter, one copy for every project, and refreshed on `apothem update` |
+Updating, checking and removing work the same way for every tool: see
+[By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says
+when writing the files yourself is enough.
 
-## What Apothem manages
+## What stays yours
 
-The codebuddy adapter renders the shared rules into a dedicated
-`<project>/.codebuddy/rules/apothem-rules.md` file. It also writes two folders
-in your home directory that every project shares: the skills, and the commands
-wrapped as skills, go to `~/.codebuddy/skills/`, and the rules and templates
-those skills cite go to `~/.config/apothem/rules/` and
-`~/.config/apothem/templates/`. Your `CODEBUDDY.md` memory file, your
-`.codebuddy/settings.json` permissions and MCP servers, and any other rules files
-you author stay entirely operator-owned — the adapter recognises those surfaces
-but never edits them. Every change to the shared rules re-renders the rules file
-on the next `apothem update`.
+- `CODEBUDDY.md`, `.codebuddy/settings.json` with your permissions, your MCP servers
+  and your other rules files.
+- Your own entries in `.codebuddy/settings.local.json`.
 
-## Migration path
+## Move over
 
-1. Run `apothem profile init` to create the shared profile if you have not yet.
-2. Move the disciplines from your existing `.codebuddy/rules/` files into the
-   shared corpus.
-3. Run `apothem install --harness codebuddy --project <path>` to render the
-   `apothem-rules.md` file alongside your own untouched rules.
-4. Run `apothem verify --harness codebuddy --project <path>` to confirm the
-   config landed.
-5. Use `apothem update --harness codebuddy --project <path>` for every later
-   change.
+Put each rule that every tool should follow under `rules:` in
+[your profile](/docs/how-to/editing-the-profile), and leave the rest where it is. Then:
 
-## Read next
+```bash
+apothem install --harness codebuddy --project <path>
+apothem verify --harness codebuddy --project <path>
+```
 
-- [CodeBuddy adapter reference](/docs/harnesses/codebuddy)
-- [Comparison overview](/docs/comparison)
+Run `apothem update --harness codebuddy --project <path>` after you change the
+profile or update Apothem.
+
+The [CodeBuddy page](/docs/harnesses/codebuddy) has every file, limit and known problem.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Instruction anchors keep their operator notes to one sentence.
 
 Each single-file anchor loads into every session as model context. The
@@ -23,7 +21,7 @@ _HARNESSES: Final[Path] = (
 #: Every anchor template that carries an operator section, and its harness slug.
 ANCHORS: Final[dict[str, str]] = {
     "codebuddy/templates/apothem-rules.md": "codebuddy",
-    "cursor/templates/apothem-rules.mdc": "cursor",
+    "grok_build/templates/apothem-rules.mdc": "grok-build",
     "gemini_cli/templates/GEMINI.md": "gemini-cli",
     "github_copilot/templates/copilot-instructions.md": "github-copilot",
     "kimi_code/templates/AGENTS.md": "kimi-code",
@@ -61,8 +59,8 @@ def test_operator_section_is_one_sentence(relative: str) -> None:
     assert "backups" not in body, relative
 
 
-def test_cursor_anchor_drops_its_loading_note() -> None:
-    text = (_HARNESSES / "cursor/templates/apothem-rules.mdc").read_text(
+def test_grok_build_anchor_drops_its_loading_note() -> None:
+    text = (_HARNESSES / "grok_build/templates/apothem-rules.mdc").read_text(
         encoding="utf-8"
     )
     assert "## How this rule loads" not in text

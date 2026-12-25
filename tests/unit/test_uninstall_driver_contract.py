@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Uninstall-side contract regressions for the shared install driver.
 
 Two invariants pinned here:
@@ -91,6 +89,8 @@ def _wire_single_sentinel_uninstall(
             )
         ],
         exclude=[],
+        retired=[],
+        plugin=[],
     )
     monkeypatch.setattr(install_driver, "load_rules", lambda _n: rules)
     monkeypatch.setattr(lifecycle, "_rendered_template_text", lambda *a, **k: "")

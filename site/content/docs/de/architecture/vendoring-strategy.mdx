@@ -1,105 +1,65 @@
 ---
-title: "Strategie zur Abhängigkeits-Internalisierung"
-description: "Welche Drittanbieter-Pakete Apothem unter src/apothem/_vendor/ internalisiert, welche Systemvoraussetzungen bleiben und wie internalisierte Kopien aktualisiert werden."
+title: "Strategie zum Mitliefern von Abhängigkeiten"
+description: "Welche Drittanbieter-Pakete Apothem unter src/apothem/_vendor/ mitliefert, welche Systemvoraussetzung bleiben und wie mitgelieferte Kopien erneuert werden."
 machineTranslated: true
-sourceHash: "4c234e9bfc3b15d2"
+sourceHash: "7ab3f2385a3ea0db"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Richtlinie
+Apothem trägt seine Python-Pakete in seinem eigenen Quellbaum, bis auf zwei, die Ihr
+Python bereitstellen muss: `click` und `rich`.
 
-Die [eigenständige Laufzeit](/docs/architecture/self-contained-runtime)
-von Apothem erfordert, dass die Drittanbieter-Abhängigkeiten der Engine aus dem
-Quellbaum selbst importierbar sind. Jede Laufzeit-Abhängigkeit wird daher auf
-eine von drei Weisen behandelt:
+## Die zwei Pakete, die Sie brauchen: `click` und `rich`
 
-- **Als reiner Python-Quellcode internalisiert** unter `src/apothem/_vendor/`.
-  Der Bootstrap stellt dieses Verzeichnis dem `sys.path` voran, vor
-  site-packages, sodass die internalisierte Kopie das Rennen um die
-  Import-Auflösung gegen jede systemweit installierte Version gewinnt.
-- **Durch einen reinen Python-Shim ersetzt**, wenn die Upstream-Distribution
-  eine kompilierte Erweiterung mitbringt, die nicht als portabler Quellcode
-  reisen kann.
-- **Als dokumentierte Systemvoraussetzung beibehalten**, wenn die
-  Internalisierung mehr Oberfläche mit sich brächte, als sie einspart.
+Sie zeichnen die Befehlszeile und werden nicht mitgeliefert, weil sie groß und weithin
+verfügbar sind. Das Python, das Apothem ausführt, muss beide importieren können.
 
-Die Platzierungsregel ist strikt: Nur reine Python-Distributionen leben in
-`_vendor/`. Eine kompilierte Erweiterung (C, Rust/PyO3, Cython) ist plattform-
-und ABI-spezifisch und gehört dort nie hin. Jedes internalisierte Paket führt
-seine Upstream-Lizenzdatei neben dem Quellcode mit.
+- **Installationsskripte** prüfen zuerst. In einem Terminal bieten sie an, ein fehlendes
+  Paket zu installieren; sonst stoppen sie und geben den Befehl aus, der das tut. `--yes`
+  oder `APOTHEM_AUTO_INSTALL_DEPS=1` installiert es ohne Nachfrage.
+- **Jede andere Art, Apothem zu starten**, bricht mit einem Fehler ab, der den genauen
+  `pip`-Befehl für dieses Python nennt, und beendet sich mit 1. Mit `--json` lautet der
+  Fehlercode `runtime.dependency_missing`.
 
-## Was internalisiert wird
+Auf einem Python, das Ihr System verwaltet, kann `pip` die Installation verweigern. Legen
+Sie beide Pakete in eine virtuelle Umgebung und aktivieren Sie diese, bevor Sie Apothem
+ausführen (beim npm-Launcher setzen Sie `APOTHEM_PYTHON` auf ihren Interpreter), oder
+verwenden Sie die Pakete Ihrer Distribution.
 
-| Paket | Hinweise |
+## Was mitgeliefert wird
+
+Die Kopien liegen in `src/apothem/_vendor/`, jede mit ihrer Lizenzdatei. Sie haben Vorrang
+vor jeder auf dem Rechner installierten Version.
+
+| Paket | Wozu |
 |---|---|
-| `yaml` | Der reine Python-Parser/-Emitter. Die optionale libyaml-C-Erweiterung ist eine Beschleunigung, nie eine Voraussetzung, und wird nicht mitgeführt; die Imports bleiben `import yaml`. |
-| `jsonschema` | Der Schema-Validator, der für die Validierung von Profile, Konfiguration und Golden-Fixtures verwendet wird. |
-| `attrs` (und sein `attr`-Alias) | Von `jsonschema` benötigt. |
-| `referencing` | Von `jsonschema` benötigt. |
-| `jsonschema_specifications` | Von `jsonschema` benötigt. |
-| `rpds` | Ein reiner Python-Shim, nicht die Upstream-Distribution — siehe unten. |
-| `typing_extensions` | Von der internalisierten Validierungskette benötigt. |
+| `yaml` | Liest und schreibt YAML. Die optionale C-Erweiterung fehlt. |
+| `jsonschema` | Prüft das Profil und die anderen Dateien, die ein Schema haben. |
+| `attrs`, `attr`, `referencing`, `jsonschema_specifications`, `typing_extensions` | `jsonschema` und seine Teile brauchen sie. |
+| `rpds` | Ein für Apothem geschriebener Ersatz; siehe unten. |
 
-## Der `rpds`-Shim
+Nur reiner Python-Code kommt in `_vendor/`. Eine kompilierte Erweiterung funktioniert nur
+auf einer Plattform und mit einer Python-Version, daher gehört sie nie dorthin.
 
-Das Upstream-`jsonschema` hängt von `rpds-py` ab, einer in Rust (PyO3)
-implementierten Bibliothek für persistente Datenstrukturen, die eine kompilierte
-`.pyd`/`.so` mit nur einem dünnen `.py`-Wrapper ausliefert. Es gibt keinen
-portablen reinen Python-Quellcode zum Kopieren, daher kann es nicht
-internalisiert werden.
+`jsonschema` braucht normalerweise `rpds-py`, das aus Rust kompiliert wird. Apothems Paket
+`rpds` ersetzt den Teil, den `jsonschema` und `referencing` verwenden: `HashTrieMap`,
+`HashTrieSet` und `List`, aufgebaut auf den eigenen Typen von Python. Wie beim Original
+gibt eine Änderung ein neues Objekt zurück und lässt das alte unverändert; die Aufrufer
+verlassen sich darauf.
 
-Stattdessen ist `src/apothem/_vendor/rpds/` ein reiner Python-Shim, der genau die
-API-Teilmenge neu implementiert, die `jsonschema` und `referencing` nutzen —
-`HashTrieMap`, `HashTrieSet` und `List` —, gestützt auf die eingebauten Typen
-`dict` / `frozenset` / `tuple`. Der Shim hält den Upstream-Persistenzvertrag ein:
-mutierende Methoden geben eine neue Instanz zurück und lassen den Empfänger
-unverändert, worauf sich die Verbraucher verlassen, wenn sie diese Strukturen als
-Feld-Standardwerte eingefrorener Klassen speichern. Die Schemata von Apothem sind
-klein, daher ist der Performance-Unterschied gegenüber der Rust-Implementierung
-unerheblich.
+## Ein mitgeliefertes Paket erneuern
 
-## Was nicht internalisiert wird
+Erledigen Sie all dies in einer Änderung:
 
-- **`click`** — das CLI-Framework. Es ist groß, terminalseitig und weithin
-  verfügbar, daher bleibt es eine Systemvoraussetzung, die die Installer prüfen.
-- **`rich`** — die Terminal-Rendering-Bibliothek, aus denselben Gründen als
-  Systemvoraussetzung beibehalten.
-- **`rpds-py`** — kompiliert; durch den obigen Shim ersetzt.
-- **Die libyaml-C-Erweiterung** — optional; das internalisierte reine
-  Python-`yaml`-Paket benötigt sie nie.
+1. Holen Sie den Quellcode der neuen Version vom Upstream.
+2. Ersetzen Sie den Paketordner in `src/apothem/_vendor/` und seine Lizenzdatei.
+3. Aktualisieren Sie seine Zeile `name==version` in `src/apothem/_vendor/vendor.txt`. Hat
+   sich die Lizenz oder das Copyright geändert, aktualisieren Sie auch seinen Block
+   `[[annotations]]` in der `REUSE.toml` im Stammverzeichnis. Die Prüfungen der
+   Lieferkette und `reuse lint` lesen beide.
+4. Lassen Sie die Importe unverändert. Sie verwenden die normalen Paketnamen.
+5. Führen Sie die Testsuite und das Konformitäts-Gate aus.
 
-Die Installer prüfen, dass `click` und `rich` unter dem ausgewählten
-Interpreter importierbar sind, bevor sie irgendetwas tun; fehlt eines davon,
-nennen sie es und bieten an, es für dich zu installieren — mit deiner
-Bestätigung oder automatisch mit `--yes` / `APOTHEM_AUTO_INSTALL_DEPS=1`.
-
-## Ein internalisiertes Paket aktualisieren
-
-Um ein internalisiertes Paket auf eine neuere Upstream-Version zu aktualisieren:
-
-1. Hole die Upstream-Quelldistribution in der Zielversion.
-2. Kopiere das reine Python-Paketverzeichnis nach `src/apothem/_vendor/`, ersetze
-   die vorherige Kopie und aktualisiere die benachbarte Lizenzdatei.
-3. Aktualisiere `src/apothem/_vendor/vendor.txt` — den fixierten Abschluss —,
-   sodass seine `name==version`-Zeile für das Paket der neuen Upstream-Version
-   entspricht, und aktualisiere den `[[annotations]]`-Block des Pakets in der
-   `REUSE.toml`-Wurzeldatei, falls sich seine Upstream-Lizenz oder sein Copyright
-   geändert haben. Beides ist im **selben Änderungssatz** wie die Kopie
-   erforderlich (das Mandat lebender Abhängigkeiten); die
-   Lieferketten-Prüfinstanzen und der `reuse lint`-Gate lesen sie.
-4. Lasse die Importpfade unberührt — die Verbraucher importieren die kanonischen
-   Namen, und die `sys.path`-Vorrangstellung des Bootstraps erledigt den Rest.
-5. Führe die Testsuite und den Konformitäts-Gate aus; das Verhalten des
-   Validierungs-Stacks ist durch die Profile- und Schema-Validierungstests
-   abgedeckt.
-
-Der `rpds`-Shim wird anders aktualisiert: Er verfolgt die API-Teilmenge, die
-seine Verbraucher nutzen, sodass ein `jsonschema`/`referencing`-Update gegen die
-implementierte Oberfläche des Shims geprüft wird, und der Shim wächst nur, wenn
-eine neue Aufrufstelle auftaucht.
-
-## Empfohlener nächster Schritt
-
-**Lies die Seite zur [eigenständigen Laufzeit](/docs/architecture/self-contained-runtime)**,
-um zu sehen, wie der internalisierte Baum, das `PYTHONPATH=src`-Aufrufmodell und
-der Bootstrap des Plugin-Baums zur Laufzeit zusammenpassen.
+Der Ersatz `rpds` wird nicht auf diese Weise erneuert. Wenn Sie `jsonschema` oder
+`referencing` aktualisieren, prüfen Sie, ob er noch abdeckt, was diese aufrufen, und
+erweitern Sie ihn nur für einen neuen Aufruf. Lassen Sie seinen `rpds-py`-Pin in
+`vendor.txt` unverändert: Er hält die Version fest, deren Schnittstelle er nachbildet.

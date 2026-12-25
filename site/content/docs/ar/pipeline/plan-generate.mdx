@@ -1,69 +1,58 @@
 ---
-title: "\u2066/plan-generate\u2069"
-description: "\u200F\u2066/plan-generate\u2069 — يُولّد حزمة خطة رئيسية كاملة من ملف المواصفة المكتوب \u2066_spec/spec.md\u2069."
+title: "/plan-generate"
+description: "يحوّل المواصفة إلى حزمة أطوار، لكلٍّ منها مهام وفحوص."
 machineTranslated: true
-sourceHash: "1b246b14ee059aad"
+sourceHash: "f1b7354a074d0d07"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **الدور:** المُولِّد
-- **الموضع في خط المعالجة:** وسطي
+يقرأ `_spec/spec.md` في الحزمة، ولا يسأل إلا عن النقاط المفتوحة التي تغيّر
+الخطة، ويكتب خطة على أطوار. أما الباقي فيقرّره ويسجّل السبب. يتوقّف
+لتوافق ولا يبني شيئًا.
 
-يُولّد حزمة خطة رئيسية كاملة من ملف <bdi>`_spec/spec.md`</bdi> المكتوب.
+## الاستخدام
 
-## الاستدعاء المعياري
-
-```bash
-/plan-generate
+```text
+/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL]
+               [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
+               [--override]
 ```
 
-مع الوسائط:
+| الوسيطة | ما تفعله |
+| --- | --- |
+| `path/to/prose.md` | لا يُقرأ إلا مع `--override`. وإلا فأعطِ الملاحظات إلى `/plan-spec`. |
+| `--mode` | `NEW` لعمل جديد، و`OVERHAUL` لإعادة صياغة مشروع قائم. |
+| `--seriousness` | `EXPLORING` أو `PERSONAL_USE` أو `SHARED` أو `PUBLIC_LAUNCH`. انظر [مستويات الجدّية](/docs/concepts/seriousness-tiers). |
+| `--context`, `--mission`, `--domain` | حدِّدها مقدّمًا بدل أن تُسأل عنها. |
+| `--dry-run` | يعرض المجلد والأطوار والاعتماديات وأبرز المخاطر، ولا يكتب شيئًا. |
+| `--override` | يعمل حتى مع غياب المرحلة السابقة، ويسجّل ذلك في `PLAN-NOTES.md`. |
 
-```bash
-/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL] [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
-```
+## ما قد يفشل
 
-## المدخلات
+- **`Blocked: run /plan-spec first`.** ليس للحزمة مواصفة موافَق عليها، أو سجلها
+  غير مكتمل. المسوّدة في `_inputs/` لا تُحتسَب.
+- **الحزمة موجودة أصلًا.** يسألك: استئناف، أو إضافة لاحقة، أو توقّف، أو
+  كتابة فوقها. الكتابة فوقها تُزيل الأطوار والتقارير القديمة.
+- **فحص يظل يفشل.** بعد `review.round_cap` جولة (3)، يعرض عليك
+  ملاحظات التدقيق.
 
-ملف <bdi>`_spec/spec.md`</bdi> المكتوب + <bdi>`_inputs/handoff-manifest.yml`</bdi> الصادران من <bdi>`/plan-spec`</bdi> (يُرفَض النثر وحده: شغِّل <bdi>`/plan-spec`</bdi> لتأليف <bdi>`_spec/spec.md`</bdi>؛ و<bdi>`--override`</bdi> يتجاوز البوابة ويسجّل ملاحظةً في <bdi>PLAN-NOTES.md</bdi>).
+## ما يكتبه
 
-## المخرجات
+| الملف | ما يحويه |
+| --- | --- |
+| `PREAMBLE.md` | السياق والمعايير والأعراف |
+| `MASTER-PLAN.md` | القرارات والأطوار وترتيبها والمخاطر |
+| `PROGRESS.md` | الحالة، ومن أين تستأنف |
+| `PLAN-NOTES.md` | القرارات والأجوبة ونتائج الفحوص |
+| `phases/NN-topic/PHASE.md` | طور واحد: النطاق والمهام والمدخلات والمخرجات والفحوص |
 
-<bdi>`PREAMBLE.md`</bdi>، و<bdi>`MASTER-PLAN.md`</bdi>، و<bdi>`PROGRESS.md`</bdi>، و<bdi>`PLAN-NOTES.md`</bdi>، وملفات <bdi>`phases/**/PHASE.md`</bdi> لكل مرحلة، إضافةً إلى <bdi>`_inputs/handoff-manifest.yml`</bdi> المُعزَّز.
+يُقسَم الطور حين يتجاوز `plan.phase_max_tasks` (10) أو `plan.phase_max_files` (5
+ملفات غير مترابطة) أو `plan.phase_max_tokens` (2000). يختبر الطور الأخير النتيجة
+كلها. العمل المستبعَد من النطاق يذهب إلى حزمة `<suite>-maintenance` منفصلة.
 
-## المراحل اللاحقة
+تُعَدّ الحزمة متوسطة ابتداءً من `plan.phase_tiers.medium` (50 طورًا) أو
+`plan.spec_tiers.medium` (100 قسم في المواصفة)، وكبيرة ابتداءً من
+`plan.phase_tiers.large` (500) أو `plan.spec_tiers.large` (1000). تضيف الحزمة المتوسطة
+فهرسًا وجدول تتبّع، وتوزّع أطوارها على مجموعات من `plan.group_phases.min`
+إلى `plan.group_phases.max` (من 5 إلى 20). وتُقسَم الكبيرة إلى عدّة حزم مترابطة.
 
-<bdi>/plan-review</bdi> (المستهلِك اللاحق)؛ و<bdi>`/plan-execute`</bdi> فقط بعد وجود بطاقات المراجعة (أو مع <bdi>`--override`</bdi>)
-
-## مراحل سير العمل
-
-يُولّد الأمر حزمة خطة رئيسية كاملة من المواصفة المكتوبة:
-
-1. **استيعاب المتطلبات** — قراءة <bdi>`_spec/spec.md`</bdi> وبيان التسليم الأعلى منه؛ والرفض بـ<bdi>`Blocked: run /plan-spec first`</bdi> عند غياب المواصفة.
-2. **الاكتشاف** — تشغيل اكتشاف مُقاس بالجدّية مع المرشّحات الإدراكية الخمسة؛ وحسم كل فجوة بيانات موثوقة عبر قناة الاستفسار المُهيكَل.
-3. **التفكيك** — تجزئة العمل إلى رسم مراحل لا دوري بترتيب تبعية صريح.
-4. **إصدار الحزمة** — كتابة <bdi>`PREAMBLE.md`</bdi>، و<bdi>`MASTER-PLAN.md`</bdi>، و<bdi>`PROGRESS.md`</bdi>، و<bdi>`PLAN-NOTES.md`</bdi>، وكل <bdi>`phases/NN-topic/PHASE.md`</bdi>.
-5. **تشغيل بوّابة ما قبل الإصدار** — تشغيل المسح ذي الخمسة عشر شريطًا مقابل كل ناتج مُصدَر؛ والفشل يمنع موافقة المستخدم حتى الحلّ.
-
-## أنماط الفشل
-
-| العَرَض | السبب | المعالجة |
-|---------|-------|----------|
-| <bdi>Blocked: run /plan-spec first</bdi> | لا توجد <bdi>`_spec/spec.md`</bdi> مكتوبة | شغّل <bdi>`/plan-spec`</bdi> لكتابة المواصفة وإصدار البيان |
-| توليد مقابل ملف <bdi>`_inputs/`</bdi> | المواصفة لا تزال أثناء الاستنباط | رقِّ <bdi>`_inputs/forge.md`</bdi> إلى <bdi>`_spec/spec.md`</bdi> عبر <bdi>`/plan-spec`</bdi> أولًا |
-| يُخفِق شريط ما قبل الإصدار | ناتج مُصدَر يُخفِق في البوّابة | أصلح الشريط المُخفِق قبل موافقة المستخدم |
-
-## أمثلة
-
-```bash
-# تشغيل تجريبي لمعاينة رسم المراحل المُولَّد
-/plan-generate --dry-run
-
-# توليد حزمة من نثر مكتوب
-/plan-generate path/to/prose.md --mode NEW
-```
-
-## الإحالات المرجعية
-
-- [نظرة عامة على خط المعالجة](/docs/pipeline)
-- [مرجع الأوامر](/docs/reference/commands)
+التالي: [`/plan-review`](/docs/pipeline/plan-review).

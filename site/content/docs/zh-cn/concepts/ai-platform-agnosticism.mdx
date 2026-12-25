@@ -1,63 +1,54 @@
 ---
-title: "与宿主无关的姿态"
-description: "Apothem 如何通过共享配置档案和工具适配器实现与宿主无关的姿态。"
+title: "与具体工具无关的设计"
+description: "Apothem 如何通过共享配置档案和工具适配器做到与具体工具无关。"
 machineTranslated: true
-sourceHash: "13ce18f1ac65a634"
+sourceHash: "adb62841a45cf858"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 围绕一条原则而设计：你的治理配置应当比任何单一的工具活得更久。共享的 Apothem 配置档案是位于 `~/.config/apothem/profile.yaml` 或 `--profile PATH` 的经模式校验的 YAML 文件；打包的 Apothem 集合提供命令、规则、技能、钩子、模板、状态栏、输出样式和委托定义。`src/apothem/harnesses/<harness>/` 下按工具划分的适配器将这些输入转换为每个受支持工具所需的格式：
+你是谁、你希望助手怎样工作、它必须遵守哪些规则，都写在一个不属于任何工具的文件里：你的配置档案
+`~/.config/apothem/profile.yaml`。每个工具都从它生成自己的文件。你可以添加或弃用某个工具，而无需重新编写配置。
 
-```text
-Claude Code, Cursor, Gemini CLI, GitHub Copilot, Codex, Windsurf,
-OpenCode, Antigravity, Open-Claw, Hermes, Qwen Code,
-CodeBuddy, Kiro, Trae, Zed, GLM (Z.ai), Kimi Code
-```
+## 问题
 
-## 核心理念
-
-与宿主无关意味着你的*意图*——你是谁、你希望助手如何行为、它们必须遵循的规则——存在于一个不归任何单一工具所有的地方。各个工具是这一意图的可互换消费者。当一个新助手出现时，你通过添加一个适配器来采用它，而不是重新编写你的配置。当你曾使用的某个助手失宠时，你可以舍弃它，而不会丢失你已构建的治理。配置档案是资产；工具是渲染目标。工具可用于编程、聊天、协同工作、研究或写作——配置档案与工具的用途无关。
-
-这是一种刻意的反转。常见的做法是直接配置每个工具，这使你的投入被该工具的存续期和格式所挟持。Apothem 将配置视为可移植的资本，将工具视为一次性的终端。
-
-## 问题所在
-
-每个工具都有自己的配置格式：
+每个工具都有自己的格式，分开维护的文件会逐渐产生差异：
 
 ```text
 Claude Code:    CLAUDE.md + settings.json
-Cursor:         .cursor/rules/*.mdc
+Grok Build:     .cursor/rules/*.mdc
 GitHub Copilot: .github/copilot-instructions.md
 Windsurf:       .devin/rules/
 Codex:          AGENTS.md
 ```
 
-没有 Apothem，你将需要维护 N 个相互独立的配置文件，它们会随着时间推移而彼此偏离。
-
-## Apothem 的解决方案
+## Apothem 的做法
 
 ```text
-One shared Apothem profile (YAML) + packaged cohorts
-    identity.name
-    preferences.style
-    rules[]
+Your profile (YAML) + the rules, commands, skills and hooks Apothem ships
          |
          v
-    Adapter layer (HarnessAdapter protocol — src/apothem/harnesses/<harness>/)
+    one adapter per harness
          |
-         +---> Claude Code adapter   -> ~/.claude/
-         +---> Cursor adapter        -> .cursor/rules/*.mdc
-         +---> Copilot adapter       -> .github/copilot-instructions.md
-         +---> Windsurf adapter      -> .devin/rules/
+         +---> Claude Code   -> ~/.claude/
+         +---> Grok Build    -> .cursor/rules/*.mdc
+         +---> Copilot       -> .github/copilot-instructions.md
+         +---> Windsurf      -> .devin/rules/
          +---> ...
 ```
 
-你只需编辑一次共享配置档案，然后运行 `apothem update --harness <name>` 或 `apothem update --harness all --project <path>` 来传播变更。`apothem harnesses list` 会打印已注册的集合。
+你编辑一次配置档案，然后应用它：
 
-## 为何取名 "apothem"
+```bash
+apothem update --harness <name>
+apothem update --harness all --project <path>
+```
 
-这个名字将其架构编码于其中。在几何学中，*边心距*（apothem）是从正多边形的**中心**到**其某一条边的中点**的垂线——从核心到每条边的单一距离，沿每个方向都完全相同。这正是其设计：一个共享配置档案位于中心，十七个等距的工具位于周边，每一次具现化与可信来源之间都相隔相同的距离。当一条边发生变化时，核心不会改变；各条边与核心共享同一种关系。由于每个工具都派生自同一份配置档案，偏离是可检测的（`apothem status` 会报告它），也是可纠正的（`apothem update` 会重新具现化它）。
+`apothem status` 显示哪个工具已与配置档案不一致，`apothem update`
+修复它。`apothem harnesses list` 打印这二十个名称。配置档案中的任何内容都不取决于你用工具做什么：编程、聊天、研究还是写作。
 
-## 可移植性保证
+## 为什么叫“apothem”
 
-标记为 `portability: universal` 的命令与辅助器会转换到其注册表条目支持命令表面（经转换或经支持子树）的每个工具；没有此表面的工具不会收到任何命令。引擎不评估该标记。标记为 `portability: project-specific` 的命令与辅助器，可能需要在文件正文中提供按工具的覆盖文档。
+在几何学中，*apothem*（边心距）是从正多边形中心到某条边中点的线段。它到每条边的长度都相同。配置档案是中心，各个工具是边：每个工具都直接从配置档案生成，改动一个不会改变其他。
+
+## `portability` 标记的含义
+
+Apothem 随附的每个命令和子代理都标记为 `portability: universal`：其文本在任何能接收命令或子代理的工具中都适用，无论是以工具自己的格式还是以支持文件的形式。该标记是给读者看的；Apothem 不据此做任何事。没有地方放命令的工具就得不到命令。

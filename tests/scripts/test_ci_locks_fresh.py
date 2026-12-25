@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The hash-locked CI requirement files still satisfy their inputs.
 
 CI installs its Python dependencies from ``scripts/ci/requirements-ci-*.txt``
@@ -461,7 +459,6 @@ def test_lock_header_records_the_dates_the_licence_and_the_uv_version(
 ) -> None:
     text = _read_text(filename)
     assert "\r" not in text
-    assert text.startswith("# SPDX-License-" + "Identifier: MIT\n")
     header = refresh_ci_locks.parse_header(text)
     assert header.missing() == [], f"{filename} lacks a header line: {header.missing()}"
     assert header.locked_as_of is not None

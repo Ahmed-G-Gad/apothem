@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Under Git Bash, the sh installers keep the current folder off sys.path.
 
 The sh scripts ask the Python they run which PYTHONPATH form it reads. A

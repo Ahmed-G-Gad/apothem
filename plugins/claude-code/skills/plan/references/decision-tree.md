@@ -1,11 +1,9 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
-%% verified: 2026-06-16 %%
+%% verified: 2026-12-19 %%
 %% provenance: commands/plan.md §Workflow %%
-%% cross-reference: commands/workflow.md, commands/plan.md, commands/plan-spec.md, plan-generate.md, plan-review.md, plan-design.md, plan-execute.md, skills/workflow/SKILL.md, skills/plan-suite/SKILL.md %%
+%% cross-reference: rules/agent-orchestration-patterns.md, commands/plan.md, commands/plan-spec.md, plan-generate.md, plan-review.md, plan-design.md, plan-verify.md, plan-execute.md, plan-doc.md, skills/plan-suite/SKILL.md %%
 flowchart TD
     Start[/plan invoked/] --> Frame{Mission + entry point unambiguous?}
     Frame -->|no| Inquiry[Frame: structured-inquiry scope + entry set]
@@ -28,6 +26,6 @@ flowchart TD
     Halt --> Dispatch
     Survive -->|yes| More{more stages?}
     More -->|yes| Decompose
-    More -->|no| Synth[plan-execute final phase → COMPLETION.md · synthesize · workflow fifteen-bar gate]
+    More -->|no| Synth[plan-verify conformance → CONFORMS · plan-doc · plan-verify closing → CONFORMS · synthesize · workflow fifteen-bar gate]
     Synth --> Emit[Emit deterministic result + recommended next move]
 ```

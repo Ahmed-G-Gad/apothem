@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Power & Sample Size
 
 Reference surface for the [`research-suite`](../SKILL.md) skill, loaded by
@@ -18,11 +16,13 @@ size of interest (SESOI); the rules below fix what that sizing records and
 what it covers. Power is computed at design time, from the plan and the assumed
 effect.
 
+**Scope.** This surface applies to quantitative method families that size a sample for an inferential test. Qualitative, argument-based, formal and design studies record their sampling or coverage rationale instead (saturation, archive coverage, proof scope), per the method-family table in [`discipline-profile.md`](discipline-profile.md).
+
 ## Recorded Inputs
 
-- **Record every input.** The sizing MUST record the inferential goal, the SESOI and its provenance, the outcome variability and its provenance, the per-test threshold after any correction, the target power, the sidedness, the allocation ratio, the test family, the within-cluster correlation and loss rate where they apply, and the computing tool with its version. An input with no provenance is a `USER-CONFIRM` placeholder (the canonical `kind=`-tagged form) until supplied; none is invented (R7).
+- **Record every input.** The sizing MUST record the inferential goal, the SESOI and its provenance, the outcome variability and its provenance, the per-test threshold after any correction, the target power, the sidedness, the allocation ratio, the test family, the within-cluster correlation and loss rate where they apply, and the computing tool with its version. An input with no provenance is a `USER-CONFIRM` placeholder (the `kind=`-tagged form) until supplied; none is invented (R7).
 - **Declare the inferential goal and size for it.** Each primary claim is superiority, non-inferiority, or equivalence, stated with its margin. The sample size MUST be computed for that goal. A plan sized for superiority that later reads a null result through an equivalence test runs a test the study was never sized for. An equivalence claim is sized by the power of the equivalence procedure itself at the assumed true effect, which is recorded; the equivalence bounds are the SESOI (Lakens 2017, <https://doi.org/10.1177/1948550617697177>).
-- **Ratify sidedness.** Sidedness is ratified with the same weight as alpha. A one-sided test requires a written justification: the direction is fixed by theory before the data, and an effect in the opposite direction would lead to the same decision as no effect. A directional prediction in Phase 2 does not by itself justify a one-sided test.
+- **Ratify sidedness.** Sidedness is approved with the same weight as alpha. A one-sided test requires a written justification: the direction is fixed by theory before the data, and an effect in the opposite direction would lead to the same decision as no effect. A directional prediction in Phase 2 does not by itself justify a one-sided test.
 - **Carry the allocation ratio.** An unequal allocation ratio MUST be recorded and carried into the computation, and the per-arm counts reported. A computation that assumes equal arms while the design allocates unequally sizes the wrong study.
 
 ## Effect-Size Provenance
@@ -73,9 +73,9 @@ effect.
 - **Keep the looker independent of the effect.** In human-subject work an independent monitor sees the unmasked interim data and the investigators do not. Elsewhere a script applies the preregistered rule and no analyst reads the effect by arm.
 - **Re-estimate size without reading the effect.** A preregistered re-estimation of n uses pooled nuisance quantities (variability, loss rate) computed without arm labels, not the observed effect. A re-estimation that reads the effect is an adaptive design whose rule is simulated and preregistered.
 - **Enumerate the permitted adaptations.** Only the adaptations the preregistration lists — dropping an arm, enriching a subgroup, adaptive allocation, re-estimating n — are permitted, each with its rule. An unlisted adaptation is a disclosed deviation (R5).
-- Boundary derivations and package recipes for computing them are textbook content; the design cites the text it follows (Jennison and Turnbull, *Group Sequential Methods with Applications to Clinical Trials*, Chapman & Hall/CRC).
+- Boundary derivations and package recipes for computing them are textbook content; the design cites the text it follows (Jennison and Turnbull, *Group Sequential and Adaptive Methods for Clinical Trials*, 2nd ed., Chapman & Hall/CRC, <https://doi.org/10.1201/9781584888482>).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● The sample-size inputs, the effect sensitivity table, the clustering and attrition allowances, the simulation and sequential-look rules in `/research-design` (Phase 4), and the sizing and stopping-rule content frozen in the preregistration (Phase 5). ● The planned equivalence and interaction tests that `/research-analysis` (Phase 2) later runs.
 - **Satisfies →** ● The [`research-suite`](../SKILL.md) skill's reference-surface obligation (the power-and-sample-size rules load selectively, beside the router).

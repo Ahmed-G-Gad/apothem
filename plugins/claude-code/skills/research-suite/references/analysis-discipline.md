@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Analysis Discipline
 
 Reference surface for the [`research-suite`](../SKILL.md) skill, read by
@@ -19,27 +17,31 @@ entry-point stays tight.
 - [Reading a Null After the Data Are In](#reading-a-null-after-the-data-are-in)
 - [Bayesian Plans](#bayesian-plans)
 - [Result-Level Bias Appraisal](#result-level-bias-appraisal)
-- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+- [Bindings](#bindings)
 
 This surface adds operational detail to existing rigor mandates: it
-operationalizes **R7 — Statistical rigor**, with the fallback and missing-data
-rules serving **R5 — Preregistration discipline** and the dependence rule
+operationalizes **R7 — Evidence strength fits the contribution type**, with the fallback and missing-data
+rules serving **R5 — Plan frozen before evidence** and the dependence rule
 serving **R2 — Reproducibility**. It introduces no new R-mandate; R1–R10 is a
 closed set of ten. It names methods by family and fixes no numeric default; a
 threshold, a level or a count comes from the preregistration or the host's
-ratified toolchain, never from this file. Every test below reports its effect
+approved toolchain, never from this file. Every test below reports its effect
 with an interval, as R7 requires.
+
+**Scope.** This surface applies to inferential analyses. A contribution whose evidence is a proof, a reading of sources or a design evaluation is analysed by the evidence form its contribution type needs (R7; [`discipline-profile.md`](discipline-profile.md)), and the parts below that assume a statistical test do not apply.
 
 ## Test Selection by Design
 
-The preregistration MUST name the test family for each primary claim, ratified at
-design time. The table gives the default family for each design; a preregistration
-that departs from the default MUST state why.
+The preregistration MUST name the test family for each primary claim, approved at
+design time. The field's methods guidance, the reporting guideline and the venue's
+statistics instructions come first, cited with the date read. Where they are silent,
+the table gives the default family for each design. A preregistration that departs
+from both MUST state why.
 
 | Design and outcome | Default family |
 |--------------------|----------------|
 | Two independent groups, continuous outcome | A comparison of means that allows unequal variances |
-| More than two independent groups | An omnibus model that tolerates unequal variances, then the preregistered contrasts under the declared correction |
+| More than two independent groups | The preregistered contrasts, from a model that tolerates unequal variances, under the declared correction; an omnibus test comes first only when the claim is that some group differs, or when the correction in use requires it |
 | Paired or matched measurements | An analysis of the within-pair differences |
 | Factorial | One model that contains the interaction, with the primary term named in the plan; a main effect is read as an average over the other factor only where the interaction is negligible or that average is the estimand, otherwise the effects are reported as simple effects |
 | Repeated, longitudinal or nested | A model with the unit as a random effect, or aggregation to the unit (see [Unit of Analysis and Dependence](#unit-of-analysis-and-dependence)) |
@@ -205,7 +207,7 @@ Two principles govern how the table is used:
   same record [`search-record.md`](search-record.md) §12 keeps for each included
   source, applied here to the study's own results.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● The test family, fallback and unit of analysis frozen in `/research-design` (Phases 4 and 5). ● The tests, missing-data handling, null reading, Bayesian reporting and result-level bias judgements in `/research-analysis` (Phases 2, 3 and 4). ● The statistical-review axis of `/research-review`.
 - **Satisfies →** ● The [`research-suite`](../SKILL.md) skill's reference-surface obligation (the analysis-discipline floor loads selectively, beside the router).

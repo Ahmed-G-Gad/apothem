@@ -1,69 +1,52 @@
 ---
 title: "/plan-review"
-description: "/plan-review — Audit forensique d'une suite de planification existante — fidélité de la prose, cohérence, qualité."
+description: "Revoit une suite de planification ligne par ligne et n'applique que les corrections que vous approuvez."
 machineTranslated: true
-sourceHash: "e072f6f3237a3a1b"
+sourceHash: "2b65bd07010fbefc"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Auditeur
-- **Position dans le pipeline :** intermédiaire
+Vérifie une suite comme si personne ne l'avait encore vue : correspond-elle à la
+spécification, est-elle cohérente et tient-elle la route ? Vous décidez de chaque
+correction. Pour que les constats soient corrigés sans qu'on vous consulte sur
+chacun, utilisez [`/plan-audit`](/docs/pipeline/plan-audit).
 
-Audit forensique d'une suite de planification existante — fidélité de la prose, cohérence, qualité.
+## Utilisation
 
-## Invocation canonique
-
-```bash
-/plan-review
+```text
+/plan-review [path/to/plan-suite/] [--focus AREA] [--dry-run] [--override]
 ```
 
-Avec des arguments :
+| Argument | Effet |
+| --- | --- |
+| `path/to/plan-suite/` | La suite. Par défaut : [la plus récente](/docs/pipeline#rules-the-plan-commands-share). |
+| `--focus AREA` | `prose-fidelity`, `completeness`, `consistency`, `quality`, `risk`, `standards`, `domain`, `architecture` ou `all` (par défaut). |
+| `--dry-run` | Indique les notes et les constats, sans rien changer au plan. |
+| `--override` | S'exécute même quand l'étape antérieure manque, et le consigne dans `PLAN-NOTES.md`. |
 
-```bash
-/plan-review [path/to/plan-suite/] [--focus AREA] [--dry-run]
-```
+## À quoi s'attendre
 
-## Entrées
+- Chaque constat cite son fichier et sa section, avec une gravité et une correction
+  proposée.
+- La commande ne pose de question sur un constat que si la bonne correction n'est
+  pas claire. Les autres corrections sont listées avec leurs raisons.
+- La commande s'arrête et attend votre approbation avant de réviser, puis vérifie à
+  nouveau.
+- [`/plan-execute`](/docs/pipeline/plan-execute) a besoin des notes qu'elle écrit.
+  Après une revue avec `--focus`, les domaines laissés de côté sont listés ; au
+  niveau `PUBLIC_LAUNCH`, la construction attend alors une revue complète.
+- `Blocked: run /plan-generate first` signifie que la suite n'a pas encore de
+  phases.
 
-Suite de planification générée + `_inputs/handoff-manifest.yml` issu de `/plan-generate`.
+## Ce qui est écrit
 
-## Sorties
+- `PLAN-NOTES.md` : les notes sous `## Review Scorecards`, et ce que chaque
+  révision a touché. La vérification de cohérence échoue au moindre constat
+  Critical, ou s'il y a plus de constats Important que n'en autorise
+  `review.conditional_max_important` (3). Chaque constat est clos avant la
+  construction.
+- `PROGRESS.md` : un résumé.
+- `_outputs/` : les longs rapports.
 
-Fiches de score dans `PLAN-NOTES.md` (`## Review Scorecards`), un Résumé de relecture dans `PROGRESS.md`, des cartes d'impact de révision par constat dans `PLAN-NOTES.md` (les rapports volumineux durables dans `_outputs/`), et le `_inputs/handoff-manifest.yml` augmenté portant le verdict de relecture.
-
-## En aval
-
-`/plan-design` (conditionnel — suites portant une architecture uniquement) puis `/plan-execute` ; pour les suites sans architecture, `/plan-execute` consomme directement les Fiches de score pour conditionner l'exécution à partir de SHARED+.
-
-## Phases du flux de travail
-
-La commande exécute un audit forensique, à l'aveugle, ligne par ligne, puis affine via des questions-réponses interactives :
-
-1. **Charger le contexte** — Lire chaque fichier de la suite de planification (`phases/**/PHASE.md`, fichiers d'infrastructure, rapports) et le manifeste de transfert en amont ; refuser avec `Blocked: run /plan-generate first` lorsque la suite est absente.
-2. **Auditer** — Balayer les dimensions (fidélité de la prose, cohérence interne, complétude, qualité, risque, normes, domaine, architecture, qualité créative) sous le Mandat de relecture à l'aveugle.
-3. **Trier les constats** — Statuer sur chaque constat (accept · revise · reject · defer) via le canal d'interrogation structurée avec un décompte de gravité par constat.
-4. **Exécuter le portail de pré-émission** — Exécuter le portail à quinze barres sur le rapport de relecture et les fiches de score mises à jour ; un échec bloque la promotion.
-5. **Émettre la relecture** — Écrire les Fiches de score dans `PLAN-NOTES.md`, le Résumé de relecture dans `PROGRESS.md`, et le manifeste de transfert augmenté.
-
-## Modes de défaillance
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Blocked: run /plan-generate first | Aucune suite générée | Exécutez `/plan-generate` pour produire la suite que cette commande audite |
-| Des constats restent ouverts | L'audit a révélé des défauts non résolus | Statuez sur chaque constat (accept · revise · reject · defer) avant le verdict terminal |
-| Fiche de score FAIL | Une dimension passe sous le seuil CONDITIONAL | Traitez la dimension défaillante et relancez la relecture |
-
-## Exemples
-
-```bash
-# Dry-run pour prévisualiser la portée de l'audit
-/plan-review --dry-run
-
-# Auditer une suite de plan nommée, ciblée sur un domaine
-/plan-review path/to/plan-suite/ --focus architecture
-```
-
-## Références croisées
-
-- [Aperçu du pipeline](/docs/pipeline)
-- [Référence des commandes](/docs/reference/commands)
+Étape suivante : [`/plan-design`](/docs/pipeline/plan-design) quand le plan modifie
+l'architecture, sinon
+[`/plan-verify --mode readiness`](/docs/pipeline/plan-verify).

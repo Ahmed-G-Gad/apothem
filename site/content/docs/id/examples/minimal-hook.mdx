@@ -1,27 +1,32 @@
 ---
 title: "Hook minimal"
-description: "Contoh hook Apothem minimal — memicu sebuah pemeriksaan pada setiap penulisan berkas."
+description: "Contoh hook Apothem minimal — menjalankan pemeriksaan pada setiap penulisan berkas."
 machineTranslated: true
-sourceHash: "714a1269e07cc416"
+sourceHash: "325d5d9eb2945a7b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Contoh ini menunjukkan hook Apothem terkecil yang mungkin: sebuah hook PreToolUse
-yang dipicu sebelum setiap pemanggilan tool `Write` dan mencatat jalur target.
+Hook Anda sendiri untuk Claude Code: ia berjalan sebelum setiap pemanggilan alat `Write` dan
+menampilkan path berkasnya kepada Anda.
 
-## Skrip hook
+## Tulis skripnya
+
+Simpan ini di proyek Anda sebagai `.claude/hooks/log_writes.py`:
 
 ```python
-# src/apothem/hooks/log_writes.py
 import json, sys
 
 data = json.load(sys.stdin)
 path = data.get("tool_input", {}).get("file_path", "unknown")
-print(f"[apothem] Writing to: {path}", file=sys.stderr)
-sys.exit(0)  # always exit 0; block with the deny envelope below
+print(json.dumps({"systemMessage": f"Writing to: {path}"}))
 ```
 
-## Registrasi di settings.json
+Claude Code menampilkan `systemMessage` kepada Anda. Ia tidak menampilkan apa yang ditulis
+ke stderr oleh hook yang berhasil.
+
+## Daftarkan
+
+Tambahkan ini ke `.claude/settings.json` proyek. Di Windows, pakai `python` sebagai
+ganti `python3`:
 
 ```json
 {
@@ -32,7 +37,8 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
         "hooks": [
           {
             "type": "command",
-            "command": "python src/apothem/hooks/log_writes.py"
+            "command": "python3",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log_writes.py"]
           }
         ]
       }
@@ -41,16 +47,23 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
 }
 ```
 
-## Menguji hook
-
-Lakukan penulisan berkas apa pun di Claude Code dan amati keluaran stderr di
-panel jejak hook.
+`Write|Edit` sebagai matcher juga mencakup penyuntingan. `/hooks` di Claude Code mencantumkan
+hook yang dimuatnya. Minta Claude Code membuat sebuah berkas, dan pesannya akan muncul. Jika Python
+tidak bisa menemukan skripnya, ia keluar dengan 2, yang memblokir setiap penulisan: periksa path-nya.
 
 ## Memblokir penulisan
 
-Untuk memblokir penulisan, cetak amplop penolakan ke stdout dan tetap keluar dengan 0, sebagaimana hook Apothem sendiri melakukannya:
+Cetak ini sebagai gantinya, dan tetap keluar dengan 0. Claude Code menghentikan penulisan dan memberikan
+alasannya kepada model:
 
 ```python
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "blocked by log_writes"}}))
-sys.exit(0)
 ```
+
+Kode keluar 2 juga memblokir, dengan stderr sebagai alasannya. Setelah kesalahan lain apa pun,
+penulisan tetap berjalan.
+[Referensi hook Claude Code](https://code.claude.com/docs/en/hooks) mencantumkan setiap
+peristiwa dan bidang.
+
+Untuk menambahkan hook ke Apothem itu sendiri, lihat
+[Pengembangan hook](/docs/usage/hook-development).

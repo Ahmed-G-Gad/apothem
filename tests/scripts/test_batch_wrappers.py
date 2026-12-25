@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The CMD wrappers run the PowerShell script beside them, and only that one.
 
 ``install.bat``, ``update.bat`` and ``uninstall.bat`` start PowerShell by its

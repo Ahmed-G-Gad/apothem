@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Run a full security audit of this repository: committed secrets, injection, unsafe deserialization, path traversal and vulnerable dependencies. Write severity-ranked findings with a remediation recommendation for each, and fix nothing.

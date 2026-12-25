@@ -1,44 +1,39 @@
 ---
-title: "Apothem versus konfigurasi Trae manual"
-description: "Memelihara aturan Trae di bawah .trae/rules/ dengan tangan versus merendernya dari profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah Trae"
+description: "Yang Anda tulis manual untuk aturan proyek dan agen Trae, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "a74a13015bc510bf"
+sourceHash: "6170dc8950b6a55c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Trae membaca aturan dari direktori `.trae/rules/` yang jangkar vendornya adalah
-`project_rules.md` dan `user_rules.md`. Adapter trae milik Apothem merender file
-`apothem-rules.md` khusus di direktori itu dari profil bersama. Halaman ini
-mempertentangkan pemeliharaan konfigurasi itu dengan tangan terhadap pengelolaannya
-dengan Apothem.
+Trae membaca aturan proyek dari `.trae/rules/` dan aturan global dari
+`~/.trae/user_rules` ([aturan](https://docs.trae.ai/ide/rules)).
 
-## Perbandingan upaya
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | Berkas di `.trae/rules/` | Satu berkas, `.trae/rules/apothem-rules.md`, di samping milik Anda |
+| Skill dan perintah | Folder di `~/.trae/skills/` | Ditulis ke folder itu, satu salinan untuk setiap proyek |
+| Agen pembantu | Berkas di `.trae/agents/` | Dua belas berkas di folder itu, sudah dikonversi |
+| Hook | [`hooks.json`](https://docs.trae.ai/ide/hook-configuration-reference) di `.trae/` atau `~/.trae/` | Tidak dipasang |
 
-| Tugas | Konfigurasi manual | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis aturan | Menulis tiap file di bawah `.trae/rules/` dengan tangan | Dirender dari korpus bersama |
-| Menjaga permukaan Apothem tetap terpisah | Ingat untuk tidak membebani `project_rules.md` | Adapter menulis `apothem-rules.md` khusus |
-| Menjaga aturan selaras dengan harness lain | Manual, per alat | Otomatis pada `apothem update` |
-| Berbagi skill dan command yang dapat digunakan ulang | Menyalin tiap folder skill ke `~/.trae/skills/` dengan tangan dan menjaga salinannya tetap mutakhir | Ditulis ke `~/.trae/skills/` oleh adapter, satu salinan untuk semua proyek, dan disegarkan pada `apothem update` |
-| Memverifikasi konfigurasi sudah benar | Inspeksi manual | `apothem verify --harness trae --project <path>` |
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Apa yang dikelola Apothem
+## Yang tetap milik Anda
 
-Adapter trae merender aturan bersama menjadi file `apothem-rules.md` khusus di bawah
-`.trae/rules/` dan membiarkan jangkar `project_rules.md` dan `user_rules.md` milik
-operator tetap utuh. Trae tidak memiliki hook PreToolUse, sehingga niat pagar pengaman
-berdiam di dalam prosa aturan alih-alih di titik penyadapan panggilan alat. Setiap
-perubahan pada aturan bersama merender ulang file pada `apothem update` berikutnya.
+- Berkas aturan Anda yang lain, aturan global Anda, hook Anda, dan server MCP Anda.
 
-## Jalur migrasi
+## Beralih ke Apothem
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum memilikinya.
-2. Pindahkan aturan dari berkas `.trae/rules/` yang sudah ada ke korpus bersama.
-3. Jalankan `apothem install --harness trae --project <path>` untuk merender berkas `apothem-rules.md`.
-4. Jalankan `apothem verify --harness trae --project <path>` untuk memastikan konfigurasi sudah terpasang.
-5. Gunakan `apothem update --harness trae --project <path>` untuk setiap perubahan berikutnya.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Baca berikutnya
+```bash
+apothem install --harness trae --project <path>
+apothem verify --harness trae --project <path>
+```
 
-- [Referensi adapter Trae](/docs/harnesses/trae)
-- [Ikhtisar perbandingan](/docs/comparison)
+Jalankan `apothem update --harness trae --project <path>` setelah Anda mengubah profil atau
+memperbarui Apothem.
+
+[Halaman Trae](/docs/harnesses/trae) memuat setiap berkas, batas, dan masalah yang diketahui.

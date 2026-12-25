@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A write outside the protected plans-discipline regions passes through
 silently — under the Plans-Locality mandate the sole canonical destination
 for plan artifacts is ``<project-root>/.apothem/plans/``, and a legacy

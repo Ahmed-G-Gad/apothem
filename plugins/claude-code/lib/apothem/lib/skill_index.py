@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Session-start skill index: a compact, build-time list of the shipped skills.
 
 Claude Code lists every skill name in its context but drops descriptions once
@@ -20,7 +18,15 @@ Cues come from :data:`CATALOG_CUES`, a curated map of name to domain and cue,
 not from descriptions: descriptions are rewritten often, and the index must not
 change when they do. A catalog name with no entry fails generation, so a new
 skill cannot ship undiscoverable by omission. Stdlib-only apart from the
-frontmatter probe, so the generator runs from a bare checkout.
+frontmatter probe and the built-in name list, so the generator runs from a
+bare checkout.
+
+A name Claude Code uses for its own command or skill (``plan``,
+``goal``; :func:`apothem.lib.harness_builtin_names.builtin_names`) is
+listed in its namespaced form, ``apothem:<name>``, with ``manual`` in its cue
+when it runs only on request. Every install puts Apothem's copy under that
+form, and the bare name would reach Claude Code's own feature. The form
+carries no leading ``/``, so it is the same in every session.
 """
 
 from __future__ import annotations
@@ -30,12 +36,14 @@ from pathlib import Path
 from typing import Final
 
 from apothem.lib.frontmatter import field_value_in_text
+from apothem.lib.harness_builtin_names import builtin_names
 
 __all__ = [
     "CATALOG_CUES",
     "DOMAINS",
     "INDEX_MAX_CHARS",
     "INDEX_MESSAGE_REL",
+    "RESERVED_PREFIX",
     "IndexEntry",
     "SkillIndexError",
     "build_index_message",
@@ -47,19 +55,31 @@ __all__ = [
 INDEX_MESSAGE_REL: Final[Path] = Path("hooks") / "messages" / "skill-index.md"
 
 #: Ceiling on the model-facing index text, in characters. The index costs its
-#: size on every session start, so it stays near 400 tokens.
-INDEX_MAX_CHARS: Final[int] = 1600
+#: size on every session start, so it stays near 400 tokens. 1650 leaves room
+#: for the ``apothem:`` form of the names Claude Code uses itself.
+INDEX_MAX_CHARS: Final[int] = 1650
 
-#: Prefix a plugin-installed manual skill is typed with. The bootstrap rewrites
-#: it to a bare ``/`` when Apothem is installed through the engine, where the
-#: skills carry no plugin namespace.
+#: Prefix a manual plugin skill is typed with, on both install paths. The
+#: bootstrap rewrites it to a bare ``/`` only when no Claude Code settings file
+#: turns an Apothem plugin on, where the skills carry no plugin namespace.
 MANUAL_PREFIX: Final[str] = "/apothem:"
+
+#: Prefix of a name Claude Code uses for its own feature. It has no leading
+#: ``/``, so the bootstrap's rewrite of :data:`MANUAL_PREFIX` leaves it as is.
+RESERVED_PREFIX: Final[str] = "apothem:"
+
+
+def _reserved() -> frozenset[str]:
+    """Return the names Claude Code uses for its own commands and skills."""
+    return builtin_names("claude_code")
+
 
 #: Domain groups in render order: ``(key, label, cue)``. The cue is the 3-6
 #: word statement of what the group is for.
 DOMAINS: Final[tuple[tuple[str, str, str], ...]] = (
     ("planning", "Planning", "specs and phased plans"),
-    ("research", "Research", "question to paper"),
+    ("research", "Research", "question to findings"),
+    ("decisions", "Decisions", "choose, schedule, allocate"),
     ("review", "Review and audit", "find and rank defects"),
     ("engineering", "Engineering", "build, test, refactor"),
     ("authoring", "Authoring and design", "documents, diagrams, UI"),
@@ -68,7 +88,7 @@ DOMAINS: Final[tuple[tuple[str, str, str], ...]] = (
 
 #: Curated cue map: catalog name to ``(domain key, short cue)``. An empty cue
 #: means the name states its own purpose. Every shipped name needs an entry.
-#: Cues stay to a few words: the whole index shares a 1,600 character cap
+#: Cues stay to a few words: the whole index shares a 1,650 character cap
 #: across more than sixty names, so only names that do not explain themselves
 #: carry one. ``plan`` and ``research`` carry none: each stands beside its
 #: ``<family>-{...}`` stages, which marks it as the whole pipeline.
@@ -83,6 +103,8 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "plan-amend": ("planning", ""),
     "plan-status": ("planning", ""),
     "plan-execute": ("planning", "one phase"),
+    "plan-verify": ("planning", ""),
+    "plan-doc": ("planning", ""),
     # Research
     "research": ("research", ""),
     "research-ideate": ("research", ""),
@@ -98,31 +120,30 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "research-proposal": ("research", ""),
     "research-publish": ("research", ""),
     "research-disseminate": ("research", ""),
-    "multi-source-research": ("research", ""),
-    "source-synthesis": ("research", "given documents"),
-    "knowledge-wiki": ("research", ""),
-    "decision-matrix": ("research", ""),
+    "knowledge-wiki": ("research", "wiki, synthesis"),
     "paper-toolkit": ("research", ""),
-    "perspectives": ("research", ""),
+    # Decisions: choosing, scheduling and allocating come up in any task, not
+    # only in research, so they sit in their own group.
+    "decision-matrix": ("decisions", "few options"),
+    "optimize": ("decisions", "schedules, routes"),
+    "perspectives": ("decisions", "contested question"),
     # Review and audit
     "audit": ("review", "all areas"),
-    "code-audit": ("review", "cross-file"),
-    "code-review": ("review", "per file"),
+    "code-audit": ("review", "code"),
     "architecture-review": ("review", ""),
     "a11y-audit": ("review", ""),
     "dependency-audit": ("review", ""),
     "docs-review": ("review", ""),
-    # perf-audit and ecosystem-audit refuse any repository but an Apothem one,
-    # so their cues say so: a bare name would draw general audit requests.
-    "perf-audit": ("review", "Apothem budgets"),
     "security-audit": ("review", ""),
     "supply-chain-audit": ("review", ""),
     "threat-model-audit": ("review", ""),
-    "ux-review": ("review", "CLI and DX"),
-    "ecosystem-audit": ("review", "Apothem tree"),
+    "ux-review": ("review", "usability"),
+    # ecosystem-audit reviews the agent setup, not the project, so its cue
+    # keeps a general audit request on audit.
+    "ecosystem-audit": ("review", "agent config"),
     "vuln-triage": ("review", ""),
     # Engineering
-    "dev-toolkit": ("engineering", "debug, TDD"),
+    "dev-toolkit": ("engineering", "debug, specs"),
     "test-suite": ("engineering", ""),
     "test-authoring": ("engineering", ""),
     "surgical-guard": ("engineering", "minimal edit"),
@@ -136,20 +157,17 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "diagram-authoring": ("authoring", ""),
     "teaching-pack": ("authoring", ""),
     "ui-design": ("authoring", ""),
-    "projectify": ("authoring", "chat Projects"),
+    "projectify": ("authoring", "import, export chat projects"),
     # Operations and release
-    "release-readiness": ("operations", ""),
-    "github-deploy-fresh": ("operations", "first release"),
-    "github-deploy-next": ("operations", "next release"),
+    "release": ("operations", "check, ship"),
     "freshify": ("operations", "clean repo"),
-    "fortress": ("operations", "harden repo"),
-    "elevate": ("operations", "audit, critique"),
+    "elevate": ("operations", "fix, harden"),
     "incident-runbook": ("operations", ""),
     "issue-lifecycle": ("operations", ""),
     # security-audit's description says it looks for leaked secrets, so the
     # cue sends a leaked credential to the rotation instead.
     "secret-rotation": ("operations", "leaked key"),
-    "workflow": ("operations", "multi-agent"),
+    "goal": ("operations", ""),
 }
 
 
@@ -178,6 +196,12 @@ def collect_entries(src_root: Path) -> list[IndexEntry]:
     that is not user-invocable is a reference template read by path and is not
     listed. ``manual`` is true when the member sets
     ``disable-model-invocation: true``.
+
+    Args:
+        src_root: The folder that holds ``skills`` and ``commands``.
+
+    Returns:
+        One entry per shipped skill or command the model or a user can call by name.
 
     Raises:
         SkillIndexError: When a catalog directory is absent.
@@ -213,7 +237,14 @@ def collect_entries(src_root: Path) -> list[IndexEntry]:
 
 
 def _item(entry: IndexEntry, cue: str) -> str:
-    label = f"{MANUAL_PREFIX}{entry.name}" if entry.manual else entry.name
+    if entry.name in _reserved():
+        label = f"{RESERVED_PREFIX}{entry.name}"
+        if entry.manual:
+            cue = f"manual, {cue}" if cue else "manual"
+    elif entry.manual:
+        label = f"{MANUAL_PREFIX}{entry.name}"
+    else:
+        label = entry.name
     return f"{label} ({cue})" if cue else label
 
 
@@ -225,7 +256,11 @@ def _group_items(members: list[IndexEntry]) -> list[str]:
     repeated text in the index. Everything else renders one item per name, with
     manual names last.
     """
-    plain = [e for e in members if not e.manual and not CATALOG_CUES[e.name][1]]
+    plain = [
+        e
+        for e in members
+        if not e.manual and not CATALOG_CUES[e.name][1] and e.name not in _reserved()
+    ]
     families: dict[str, list[str]] = {}
     for entry in plain:
         family, sep, rest = entry.name.partition("-")
@@ -252,6 +287,9 @@ def render_index_body(entries: list[IndexEntry]) -> str:
 
     One line per domain group: the group label and cue, then its names with a
     short cue where the name does not explain itself. Manual names come last.
+
+    Returns:
+        The index text without a final newline.
 
     Raises:
         SkillIndexError: When a name has no cue-map entry, or the text exceeds
@@ -281,24 +319,31 @@ def render_index_body(entries: list[IndexEntry]) -> str:
 def build_index_message(src_root: Path) -> str:
     """Return the full text of ``hooks/messages/skill-index.md``.
 
-    The message keeps the file shape of the other hook messages: the license
-    line, the model-facing body, and a closing ``## Bindings`` section, with a
+    The message keeps the file shape of the other hook messages: the
+    model-facing body and a closing ``## Bindings`` section, with a
     generated-file notice between body and Bindings. The notice follows the body
     because the reference inventory takes a message's description from its first
-    line after the license comment. The emitters strip the comments and the
-    Bindings section before the text reaches the model.
+    line. The emitters strip the comments and the Bindings section before the
+    text reaches the model.
+
+    Args:
+        src_root: The folder that holds ``skills`` and ``commands``.
+
+    Returns:
+        The file's text, ending in a newline.
+
+    Raises:
+        SkillIndexError: A catalog folder is absent, a name has no cue, or the index is
+            over its size cap.
     """
     body = render_index_body(collect_entries(src_root))
-    # Split so REUSE does not parse this literal as a license expression.
-    header = "<!-- SPDX" + "-License-Identifier: MIT -->\n"
     return (
-        header + "\n"
         f"{body}\n"
         "\n"
         "<!-- Generated by scripts/dev/generate_skill_index.py from the skill and"
         " command catalog; do not edit by hand. -->\n"
         "\n"
-        "## Bindings (§0.j five-direction)\n"
+        "## Bindings\n"
         "\n"
         "- **Drives →** The session-start skill index: the shipped skills"
         " grouped by task, so discovery survives skill-listing truncation."

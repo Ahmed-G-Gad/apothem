@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A git command or validator that stalls ends in bounded time and never passes.
 
 Why these tests exist. A project can arrive with its ``.git`` folder from

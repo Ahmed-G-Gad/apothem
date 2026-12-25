@@ -1,62 +1,31 @@
 ---
 title: "/docs-review"
-description: "/docs-review — Passe de relecture de la documentation face aux conventions de prose et aux normes de qualité à dix dimensions."
+description: "Examine les pages de documentation : clarté, liens, couverture et faits que le code contredit."
 machineTranslated: true
-sourceHash: "4688ca106e57863b"
+sourceHash: "b9ca35ca368e70c3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Relecteur de documentation
-- **Position dans le pipeline :** forteresse
+Examine les pages Markdown du projet, ses fichiers à la racine (`README`,
+`CONTRIBUTING`, `CHANGELOG`, `SECURITY`, `SUPPORT`) et ses comptes rendus de
+décision. La commande cherche les passages peu clairs, les liens cassés, l'API non
+documentée, les faits que le code contredit, les étapes qui ne peuvent pas
+fonctionner et le frontmatter incorrect. Le guide de style de votre projet, s'il y en
+a un, décide de la voix et de la casse des titres. La commande ne réécrit pas les pages : utilisez
+[`/plan-doc`](/docs/pipeline/plan-doc) pour aligner la documentation sur le code.
 
-Passe de relecture de la documentation face aux conventions de prose et aux normes de qualité à dix dimensions.
+## Utilisation
 
-## Invocation canonique
-
-```bash
-/docs-review
+```text
+/docs-review path/to/repo/ or path/to/docs-source/ [--focus FILE_OR_DIR] [--dry-run]
 ```
 
-Avec des arguments :
+| Argument | Effet |
+| --- | --- |
+| `path` | Obligatoire. Le dépôt ou son dossier de documentation. La commande refuse quand il n'y a aucun fichier de documentation. |
+| `--focus FILE_OR_DIR` | Examine seulement ce fichier ou ce dossier. |
+| `--dry-run` | Indique ce qui serait vérifié, sans rien écrire. |
 
-```bash
-/docs-review [path/to/repo/ or path/to/docs-source/] [--focus FILE_OR_DIR] [--dry-run]
-```
+## Ce qui est écrit
 
-## Entrées
-
-Surface de documentation du dépôt hôte
-
-## Sorties
-
-Constats sur la documentation dans `_inputs/docs-review-findings.md`
-
-## En aval
-
-L'étape de relecture de la documentation de la Séquence de Relecture d'Audit
-
-## Phases du flux de travail
-
-La commande exécute cinq phases : ingestion des entrées, parcours page par page, tri constat par constat, émission des constats, et le portail de validation.
-
-## Modes d'échec
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Portail de qualité FAIL | La sortie ne respecte pas les normes | Corrigez la sortie et relancez |
-| Fichier d'entrée manquant | Aucun fichier de documentation n'est accessible au chemin indiqué | Passez une racine de dépôt ou un répertoire source de documentation qui contient des pages Markdown |
-
-## Exemples
-
-```bash
-# Dry-run to preview what would happen
-/docs-review --dry-run
-
-# Execute against a repository root
-/docs-review path/to/repo/
-```
-
-## Renvois
-
-- [Aperçu du pipeline](/docs/pipeline)
-- [Modèle de Suite de Plan Maître](/docs/reference/commands)
+`_inputs/docs-review-findings.md`. Voir les
+[règles communes aux audits](/docs/pipeline#rules-the-audits-share).

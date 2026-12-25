@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Files on which following a printed marker fix, or the run after it, went wrong.
 
 Each test is one class of break the change-only advice property run found
@@ -111,7 +109,7 @@ def test_the_strip_still_takes_out_apothem_s_own_frontmatter() -> None:
     assert remove_managed_block(merged) == _lines("My notes.")
 
 
-#: Cursor's rule-file head with its ``globs`` value edited to one Cursor reads
+#: Grok Build's rule-file head with its ``globs`` value edited to one Grok Build reads
 #: but YAML does not: ``*`` starts a YAML alias.
 _EDITED_HEAD = (
     "---",

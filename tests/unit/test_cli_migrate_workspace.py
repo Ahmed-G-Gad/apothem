@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """CLI tests for ``apothem migrate-workspace``."""
 
 from __future__ import annotations

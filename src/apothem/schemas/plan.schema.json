@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://apothem.ahmedgad.com/schemas/plan.schema.json",
   "title": "Plan",
-  "description": "Frontmatter schema for downstream-project plan files (per spec §3.3). Consumed by /plan-spec --quick to validate plan-frontmatter at authoring time.",
+  "description": "Frontmatter schema for downstream-project plan files. Consumed by /plan-spec --quick to validate plan-frontmatter at authoring time.",
   "type": "object",
   "required": ["title", "project", "created", "updated", "status", "tags", "supersedes", "promotes-to"],
   "additionalProperties": true,
@@ -46,6 +46,11 @@
       "type": "array",
       "items": { "type": "string" },
       "description": "Identifiers of downstream artifacts (typically ADRs) this plan promotes to on convergence."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["quick", "suite"],
+      "description": "What the plan folder holds. 'quick' marks a one-file quick plan (from /plan-spec --quick, /research-spec --quick or /research-review --paper); the /plan stages skip it when they pick a suite by default. 'suite' marks a quick plan that has grown into a full suite."
     }
   }
 }

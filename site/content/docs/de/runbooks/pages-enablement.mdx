@@ -1,351 +1,97 @@
 ---
-title: "Runbook zur Pages-Aktivierung"
-description: "Schritt-für-Schritt-Runbook zum Starten von GitHub Pages mit benutzerdefinierter Domain auf apothem.ahmedgad.com über CNAME-DNS-Konfiguration."
+title: "Runbook: Pages aktivieren"
+description: "Schritt-für-Schritt-Runbook, um GitHub Pages mit eigener Domain unter apothem.ahmedgad.com per CNAME-DNS-Eintrag in Betrieb zu nehmen."
 machineTranslated: true
-sourceHash: "4029b6bf004ea976"
+sourceHash: "9b34f345fe1887bd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Dieses Runbook führt `apothem.ahmedgad.com` von einer frischen
-GitHub-Pages-Konfiguration zu einer HTTPS-Landingpage mit `200 OK`. Die
-Prozedur ist für den Operator geschrieben, der `gh` und die Konsole eines
-DNS-Anbieters bedient; ein kompetenter neuer Mitwirkender folgt ihr ohne
-Vorwissen.
+Wie Sie `https://apothem.ahmedgad.com` aus GitHub Pages ausliefern und das Zertifikat am Leben halten. [Abschnitt 1](#1-die-site-prüfen) prüft, was jetzt läuft; der Rest richtet alles von Grund auf ein. Betroffen ist nur diese Subdomain: `ahmedgad.com` selbst ändert sich nicht.
 
-Das Runbook ist als **anbieterunabhängiger Kern** strukturiert (die
-GitHub-seitigen Schritte und DNS-Datensatzschritte, die jeder Anbieter teilt),
-gefolgt von **anbieterspezifischen Anhängen** für Namecheap, Cloudflare,
-Route53 und einen generischen DNS-Fallback. Führen Sie den Kern der Reihe nach
-aus; springen Sie zum Anhang, der zum Registrar der Root-Domain / zum DNS-Host
-passt; kehren Sie zur Verifizierung zum Kern zurück.
-
-Die Site wird aus dem öffentlichen Repository `ahmed-g-gad/apothem` über GitHub
-Pages gehostet, wobei der CNAME der benutzerdefinierten Domain auf
-`ahmed-g-gad.github.io` zeigt. Der Build der statischen Site gibt nach
-`site/dist/` aus; der Pages-Workflow hebt dieses Build-Artefakt bei jedem Push
-auf `main` auf die Live-Site.
-
-## 1. Voraussetzungen
-
-Der Operator bestätigt Folgendes, bevor er fortfährt:
-
-- **Repository-Zustand.** `ahmed-g-gad/apothem` ist öffentlich, hat Pages
-  aktiviert (Settings > Pages > Source: GitHub Actions) und der Workflow
-  `publish-static-site.yml` existiert unter
-  `.github/workflows/publish-static-site.yml`.
-- **DNS-Autorität.** Der Operator kontrolliert das DNS für `ahmedgad.com` beim
-  Registrar oder bei einem delegierten DNS-Host (Cloudflare, Route53 usw.).
-  Der DNS-Host wird über `dig NS ahmedgad.com +short` identifiziert.
-- **Werkzeuge.** `gh` (GitHub CLI) Version 2.40 oder neuer, gegen das Konto
-  `ahmed-g-gad` authentifiziert; `dig` (BIND-`dig` oder `drill`) für die
-  DNS-Verifizierung; ein Browser für die HTTPS-Inspektion.
-- **Root-Domain-Haltung.** Dieses Runbook konfiguriert ausschließlich die
-  **Subdomain** `apothem.ahmedgad.com`. Die Root-Domain `ahmedgad.com` bleibt
-  unangetastet. Ein CNAME auf der Root-Domain erfordert CNAME-Flattening
-  (Cloudflare) oder ALIAS-Datensätze (Route53); der Subdomain-Pfad vermeidet
-  beide Komplikationsklassen.
-
-## 2. Anbieterunabhängiger Kern
-
-### 2.1 Fügen Sie die benutzerdefinierte Domain zu Pages hinzu
+`publish-static-site.yml` baut die Site nach `site/dist/` und stellt sie bereit. Der Workflow läuft bei einem Push auf `main`, der `site/`, `scripts/installer/` oder `src/apothem/schemas/` ändert, und von Hand:
 
 ```bash
-gh api -X PUT \
-  /repos/ahmed-g-gad/apothem/pages \
-  -F cname=apothem.ahmedgad.com \
-  -F https_enforced=true
+gh workflow run publish-static-site.yml
 ```
 
-Verifizieren Sie, dass der Aufruf den neuen CNAME-Datensatz zurückgegeben hat:
+## 1. Die Site prüfen
 
 ```bash
-gh api /repos/ahmed-g-gad/apothem/pages \
-  --jq '.cname, .https_enforced, .status'
+gh api repos/ahmed-g-gad/apothem/pages \
+  --jq '.cname, .build_type, .https_enforced, .https_certificate.state, .https_certificate.expires_at'
+curl -sSI https://apothem.ahmedgad.com/ | head -n 1
+curl -sSI http://apothem.ahmedgad.com/ | head -n 1
+curl -sSI https://apothem.ahmedgad.com/docs/architecture | head -n 1
 ```
 
-Erwartete Ausgabe:
+Erwartet: `apothem.ahmedgad.com`, `workflow`, `true`, `approved` und ein Datum in der Zukunft; dann `200` für jede `https`-Adresse und `301` für die `http`-Adresse. Ein `status` von `null` in der vollständigen Antwort ist bei einer Site, die ein Workflow bereitstellt, normal.
 
-```text
-apothem.ahmedgad.com
-true
-built
-```
+## 2. Einrichten
 
-Der Status `built` bestätigt, dass der jüngste Pages-Build erfolgreich war.
-Ein Status `null` bedeutet, dass Pages seit der Anwendung des CNAME nicht
-gelaufen ist — pushen Sie einen No-op-Commit auf `main`, um den Build
-auszulösen.
+Sie brauchen das öffentliche Repository, die Kontrolle über das DNS von `ahmedgad.com` (`dig NS ahmedgad.com +short` nennt den DNS-Anbieter), `gh` 2.40 oder neuer, angemeldet als `ahmed-g-gad`, und `dig`.
 
-### 2.2 Bestätigen Sie die CNAME-Datei
-
-GitHub Pages empfängt `site/public/CNAME` bei jedem Deployment über das
-Build-Artefakt der statischen Site. Die Datei enthält die benutzerdefinierte
-Domain in einer einzelnen Zeile, ohne Schema, ohne abschließenden Schrägstrich:
-
-```text
-apothem.ahmedgad.com
-```
-
-Die Datei liegt unter `site/public/CNAME`. Verifizieren:
+**1. Schalten Sie Pages ein,** wenn die Prüfung oben 404 liefert:
 
 ```bash
-cat site/public/CNAME
+gh api -X POST repos/ahmed-g-gad/apothem/pages -f build_type=workflow
 ```
 
-Falls die Datei fehlt, erstellen Sie sie unter `site/public/CNAME` neu und
-committen Sie unter `chore: restore Pages CNAME`.
+**2. Geben Sie Pages die Domain.** Tun Sie das, bevor der DNS-Eintrag existiert, damit in der Zwischenzeit niemand sonst den Namen auf GitHub Pages beanspruchen kann.
 
-### 2.3 Fügen Sie den DNS-Datensatz hinzu
+```bash
+gh api -X PUT repos/ahmed-g-gad/apothem/pages -f cname=apothem.ahmedgad.com
+```
 
-Pages bedient die benutzerdefinierte Domain, wenn der DNS-Anbieter der
-Root-Domain eine von GitHubs vier IP-Adressen zurückgibt (für Root-Domains)
-oder einen CNAME, der auf `<owner>.github.io` zeigt (für Subdomains). Für
-`apothem.ahmedgad.com` ist die Datensatzklasse **CNAME**:
+Auf diese Einstellung kommt es an. GitHub ignoriert die Datei `site/public/CNAME` bei einer Site, die ein Workflow bereitstellt.
+
+**3. Fügen Sie bei Ihrem DNS-Anbieter den DNS-Eintrag hinzu:**
 
 | Feld | Wert |
-|-------|-------|
-| Typ  | `CNAME` |
-| Host  | `apothem` (nur Subdomain; der Registrar hängt die Root-Domain an) |
-| Wert | `ahmed-g-gad.github.io.` (abschließender Punkt, wenn der Registrar ihn verlangt) |
-| TTL   | `3600` (eine Stunde; niedriger für schnellere Propagierung während der Umstellung) |
+|---|---|
+| Typ | `CNAME` |
+| Name oder Host | `apothem` |
+| Ziel oder Wert | `ahmed-g-gad.github.io` |
+| TTL | `3600` oder während der Einrichtung niedriger |
 
-Der genaue UI-Ablauf zum Hinzufügen des Datensatzes variiert je Anbieter;
-springen Sie zum passenden Anhang unten und kehren Sie hierher zurück, sobald
-der Datensatz gespeichert ist.
-
-### 2.4 Warten Sie auf die DNS-Propagierung
-
-Die Propagierung ist bei Datensätzen mit niedriger TTL innerhalb von fünf
-Minuten und bei der Standard-TTL von 3600 Sekunden innerhalb einer Stunde
-abgeschlossen — Edge-Knoten des Anbieters können das Fenster während eines
-DNS-Zonentransfers verlängern. Verfolgen Sie den Fortschritt:
-
-```bash
-dig apothem.ahmedgad.com CNAME +short
-```
-
-Erwartete Ausgabe:
-
-```text
-ahmed-g-gad.github.io.
-```
-
-Eine leere Ausgabe bedeutet, dass sich der Datensatz noch nicht propagiert hat.
-Führen Sie alle 30 Sekunden erneut aus. Falls der Datensatz nach 30 Minuten
-nie erscheint, kehren Sie zum Anhang zurück, der zum DNS-Host passt, und
-verifizieren Sie, dass der Datensatz beim Anbieter festgeschrieben ist und
-nicht in einem Entwurfszustand aussteht.
-
-### 2.5 Verifizieren Sie HTTPS
-
-```bash
-curl -sSI https://apothem.ahmedgad.com/ | head -5
-```
-
-Erwartete Ausgabe:
-
-```text
-HTTP/2 200
-server: GitHub.com
-content-type: text/html; charset=utf-8
-strict-transport-security: max-age=31536000
-```
-
-`HTTP/2 200` und die Zeile `server: GitHub.com` bestätigen zusammen, dass
-Pages die Site unter einem gültigen TLS-Zertifikat bedient. Ein `301` zur
-HTTPS-URL bei einer reinen HTTP-Anfrage erfüllt das Gate ebenfalls;
-erzwungenes HTTPS ist aktiv.
-
-Wenn `curl` einen `526` (Cloudflare-spezifischer Code für ungültiges
-Zertifikat) oder einen `502` (Bad Gateway) zurückgibt, wurde das Zertifikat
-noch nicht ausgestellt. Pages stellt Let's-Encrypt-Zertifikate automatisch
-bereit, sobald der CNAME auflöst; rechnen Sie für die Erstausstellung mit bis
-zu 24 Stunden. Zur Diagnose:
-
-```bash
-gh api /repos/ahmed-g-gad/apothem/pages \
-  --jq '.https_certificate.state, .https_certificate.description'
-```
-
-`state: approved` bedeutet, dass die Ausstellung abgeschlossen ist.
-`state: requesting` bedeutet, dass die Ausstellung läuft; warten Sie. Jeder
-andere Zustand erfordert einen Pages-Neustart (schalten Sie die
-benutzerdefinierte Domain über die API aus und wieder ein).
-
-### 2.6 Verifizieren Sie Deep Links
-
-```bash
-curl -sSI https://apothem.ahmedgad.com/docs/architecture/ | head -3
-```
-
-Erwartete Ausgabe:
-
-```text
-HTTP/2 200
-server: GitHub.com
-content-type: text/html; charset=utf-8
-```
-
-Ein `404` auf einem Deep Link bedeutet, dass der Build der statischen Site die
-Seite nicht aufgenommen hat oder das Deployment nicht abgeschlossen ist. Lösen
-Sie über `gh workflow run publish-static-site.yml` einen Rebuild aus.
-
-### 2.7 Erfassen Sie die Verifizierung
-
-Hängen Sie eine Zeile an das Site-Status-Log des Operators an (oder an das
-Verifizierungsprotokoll dieses Runbooks, falls inline gepflegt) mit dem Datum,
-der Identität des Operators und der `gh api`-Pages-Statusausgabe. Das
-Verifizierungsprotokoll ist der Audit-Pfad — jede Pages-Konfigurationsänderung
-hinterlässt eine Zeile.
-
-## 3. Anbieter-Anhang — Namecheap
-
-Namecheap stellt DNS über den Tab „Advanced DNS" des Registrars bereit. Der
-Operator besitzt `ahmedgad.com` hier, wenn die NS-Datensätze des Registrars
-mit `dns1.registrar-servers.com` und `dns2.registrar-servers.com` (der
-Namecheap-Standard) übereinstimmen. Verifizieren Sie mit
-`dig NS ahmedgad.com +short`.
-
-Schritte:
-
-1. Melden Sie sich bei Namecheap an; öffnen Sie das Dashboard.
-2. Klicken Sie auf `Domain List` in der linken Navigation; suchen Sie
-   `ahmedgad.com`; klicken Sie auf `Manage`.
-3. Klicken Sie auf den Tab `Advanced DNS`.
-4. Klicken Sie auf `Add New Record`. Wählen Sie:
-   - Type: `CNAME Record`
-   - Host: `apothem` (keine Root-Domain, kein abschließender Punkt)
-   - Value: `ahmed-g-gad.github.io.` (mit abschließendem Punkt)
-   - TTL: `Automatic` (Namecheap-Standard; honoriert 1800 Sekunden)
-5. Klicken Sie auf das grüne Häkchen zum Speichern.
-6. Warten Sie 5 bis 10 Minuten auf Namecheaps Edge-Propagierung; kehren Sie
-   dann zum anbieterunabhängigen Kern §2.4 für die `dig`-Verifizierung zurück.
-
-Häufiger Fehler: Namecheaps UI weist CNAME-Datensätze stillschweigend zurück,
-wenn ein `A`-Datensatz bereits denselben Host belegt. Löschen Sie zuerst den
-konfliktierenden `A`-Datensatz; CNAME und A auf demselben Host schließen sich
-laut RFC 1034 gegenseitig aus.
-
-## 4. Anbieter-Anhang — Cloudflare
-
-Cloudflare DNS hostet die Root-Domain, wenn die NS-Datensätze des Registrars
-auf `*.ns.cloudflare.com` zeigen (der Cloudflare-Standard nach der
-Delegierung). Verifizieren Sie mit `dig NS ahmedgad.com +short`.
-
-Schritte:
-
-1. Melden Sie sich bei Cloudflare an; wählen Sie die Zone `ahmedgad.com`.
-2. Klicken Sie auf `DNS` -> `Records` in der linken Navigation.
-3. Klicken Sie auf `Add record`. Wählen Sie:
-   - Type: `CNAME`
-   - Name: `apothem` (Cloudflare hängt die Root-Domain automatisch an)
-   - Target: `ahmed-g-gad.github.io` (kein abschließender Punkt in Cloudflares UI)
-   - TTL: `Auto` (Cloudflare-Standard; routet über seine Edge)
-   - Proxy status: **DNS only** (graue Wolke, nicht orange)
-4. Klicken Sie auf `Save`.
-
-Die Wahl des Proxy-Status ist tragend. Den Cloudflare-Proxy einzuschalten
-(orange Wolke) routet den Verkehr über Cloudflares Edge, bevor er GitHub Pages
-erreicht; dies bricht die Let's-Encrypt-Ausstellung von Pages, weil Cloudflare
-sein eigenes Zertifikat präsentiert. Halten Sie den Proxy für die
-Erstkonfiguration aus; schalten Sie ihn erst später ein, nachdem Sie
-entschieden haben, ob das Zertifikat an Cloudflares Edge verwaltet werden soll.
-
-5. Warten Sie 1 bis 2 Minuten auf Cloudflares Edge-Propagierung; kehren Sie
-   dann zum anbieterunabhängigen Kern §2.4 zurück.
-
-Häufiger Fehler: Cloudflare entfernt den abschließenden Punkt von
-CNAME-Zielen stillschweigend. Das Zielfeld akzeptiert `ahmed-g-gad.github.io`
-ohne den abschließenden Punkt; der Resolver hängt den abschließenden Punkt zur
-Abfragezeit an. Tippen Sie den abschließenden Punkt nicht in Cloudflares UI —
-das erzeugt einen Doppelpunkt-Datensatz, der nicht auflöst.
-
-## 5. Anbieter-Anhang — Route53
-
-Route53 hostet die Zone, wenn die NS-Datensätze des Registrars auf vier
-`awsdns-*.com` / `awsdns-*.org` / `awsdns-*.co.uk` / `awsdns-*.net`-Server
-zeigen. Verifizieren Sie mit `dig NS ahmedgad.com +short`.
-
-Schritte:
-
-1. Öffnen Sie die AWS-Konsole; navigieren Sie zu Route53; klicken Sie auf
-   `Hosted zones`; wählen Sie die Zone `ahmedgad.com`.
-2. Klicken Sie auf `Create record`.
-3. Konfigurieren Sie:
-   - Record name: `apothem` (Route53 hängt die Root-Domain automatisch an)
-   - Record type: `CNAME`
-   - Value: `ahmed-g-gad.github.io` (kein abschließender Punkt)
-   - TTL: `300` (5 Minuten; Route53s Standardwerte sind höher; senken Sie die
-     TTL für schnellere Propagierung während der Umstellung)
-   - Routing policy: `Simple routing`
-4. Klicken Sie auf `Create records`.
-5. Warten Sie 1 bis 5 Minuten auf die Route53-Propagierung; kehren Sie zu §2.4
-   zurück.
-
-Route53 unterstützt **Alias-Datensätze**, die zur Abfragezeit ohne
-CNAME-Indirektion auflösen. Alias-Datensätze werden hier nicht verwendet, weil
-Alias-Ziele auf AWS-Ressourcen beschränkt sind (CloudFront, S3, ELB usw.) und
-`ahmed-g-gad.github.io` keine AWS-Ressource ist. CNAME ist korrekt.
-
-Häufiger Fehler: Route53s UI akzeptiert doppelte Datensatznamen mit
-unterschiedlichen Routing-Richtlinien; dies äußert sich als ein
-Healthcheck-artiges Failover-Routing statt eines einfachen CNAME. Bestätigen
-Sie, dass `Routing policy` `Simple routing` lautet, bevor Sie speichern.
-
-## 6. Anbieter-Anhang — Generisches DNS
-
-Für DNS-Hosts, die nicht von den benannten Anhängen abgedeckt sind (die
-Standard-DNS-Panels der meisten Registrare — GoDaddy, Hover, Gandi, OVH,
-Porkbun, Domains.google, Network Solutions), wenden Sie die
-anbieterunabhängige CNAME-Form an:
-
-| Feld | Wert |
-|-------|-------|
-| Typ  | `CNAME` |
-| Host  | `apothem` (nur Subdomain) |
-| Wert | `ahmed-g-gad.github.io.` (abschließender Punkt — die meisten generischen Panels akzeptieren ihn; einige verlangen ihn) |
-| TTL   | `3600` (oder der niedrigste verfügbare Wert des Panels während der Umstellung) |
-
-Die zwei Fehlerklassen, die über generische Panels hinweg wiederkehren:
-
-- **Inkonsistenz des abschließenden Punkts.** Einige Panels verlangen den
-  abschließenden Punkt; andere weisen ihn zurück; einige wenige akzeptieren
-  beides. Wenn sich der Datensatz nach 30 Minuten nicht propagiert,
-  schalten Sie den abschließenden Punkt um und speichern Sie erneut.
-- **Konfliktierender A-Datensatz auf demselben Host.** CNAME und A auf
-  demselben Host verstoßen gegen RFC 1034 (Domain Names — Concepts and
-  Facilities) Abschnitt drei über Domainnamen-Präferenzen. Löschen Sie den
-  konfliktierenden A-Datensatz, bevor Sie den CNAME hinzufügen.
-
-Nachdem der Datensatz gespeichert ist, kehren Sie zu §2.4 für die
-`dig`-Verifizierung zurück.
-
-## 7. Fehlerbehebung
-
-Die Prozedur zur Pages-Aktivierung hat vier dokumentierte Fehlermodi:
-
-| Fehler | Diagnose | Behebung |
+| DNS-Anbieter | Wo | Worauf achten |
 |---|---|---|
-| `gh api .../pages` gibt 404 zurück | Pages ist im Repository nicht aktiviert | `gh api -X POST /repos/ahmed-g-gad/apothem/pages -f build_type=workflow`, dann §2.1 erneut versuchen |
-| `dig` gibt nach 30 Minuten leer zurück | Der DNS-Datensatz ist beim Anbieter nicht gespeichert | Kehren Sie zum passenden Anhang des Anbieters zurück; prüfen Sie, dass der Datensatz gespeichert ist (nicht Entwurf / ausstehend); prüfen Sie das Panel auf einen übersehenen Schritt `Save` |
-| `https_certificate.state: errored` | Pages kann kein Zertifikat ausstellen | Schalten Sie die benutzerdefinierte Domain in den Pages-Einstellungen aus und wieder ein; das löst die Ausstellung erneut aus. Warten Sie bis zu 24 Stunden auf den neuen Versuch |
-| Deep-Link-404 nach dem Build | Der Build der statischen Site hat die Seite nicht enthalten | `gh workflow run publish-static-site.yml`; prüfen Sie nach Abschluss, dass `gh run list --workflow=publish-static-site.yml --limit=1 --json conclusion --jq '.[0].conclusion'` `success` zurückgibt |
+| Cloudflare | Die Zone, **DNS**, **Records** | Proxy-Status **DNS only** (graue Wolke), bis das Zertifikat genehmigt ist. Kein abschließender Punkt im Ziel. |
+| Namecheap | **Domain List**, **Manage**, **Advanced DNS** | Schreiben Sie das Ziel mit abschließendem Punkt. |
+| Route53 | **Hosted zones**, **Create record** | Routing-Richtlinie **Simple routing**. Verwenden Sie einen CNAME, keinen Alias: Aliase zeigen nur auf AWS-Ressourcen. |
+| Jeder andere | Seine Seite für DNS-Einträge | Manche verlangen den abschließenden Punkt, manche lehnen ihn ab. Erscheint nach 30 Minuten nichts, ändern Sie das und speichern erneut. |
 
-Wenn die Behebung nach einem Zyklus der passenden Diagnose fehlschlägt,
-eskalieren Sie zum Runbook zur Release-Wiederherstellung (ein erzwungener
-Push frischer Historie kann die Pages-Konfiguration in einem inkonsistenten
-Zustand hinterlassen haben).
+Löschen Sie zuerst jeden `A`-Eintrag mit demselben Namen. Ein Name kann nicht beides haben.
 
-## 8. Querverweise
+**4. Warten Sie auf den Eintrag.** Meist sind es Minuten; es kann bis zu 24 Stunden dauern:
 
-- **Spezifikationsquelle.** Spezifikation §2.5 listet dieses Runbook in den
-  Dokumentationsergebnissen von Cluster 4.
-- **Kanonischer CNAME-Speicherort.** Die CNAME-Datei liegt unter
-  `site/public/CNAME` und ist im Repository festgeschrieben; Pages liest sie
-  bei jedem Build.
-- **Wiederherstellungsfluss.** Das Runbook zur Release-Wiederherstellung
-  wendet die Pages-Konfiguration aus dem Wiederherstellungs-Snapshot erneut an,
-  wenn die Umstellungssequenz mitten im Vorgang fehlschlägt.
-- **Release-Zyklus.** Jeder Release-Lauf enthält einen Pages-Build-Job, der
-  verifiziert, dass die Site unter der benutzerdefinierten Domain gerendert
-  wird.
+```bash
+dig apothem.ahmedgad.com CNAME +short     # ahmed-g-gad.github.io.
+```
+
+**5. Warten Sie auf das Zertifikat und erzwingen Sie dann HTTPS.** GitHub fordert selbst eines bei Let's Encrypt an, sobald der Eintrag auflöst. Rechnen Sie mit einer Stunde und mit bis zu 24 Stunden, bevor sich HTTPS erzwingen lässt.
+
+```bash
+gh api repos/ahmed-g-gad/apothem/pages --jq '.https_certificate.state, .https_certificate.description'
+gh api -X PUT repos/ahmed-g-gad/apothem/pages -F https_enforced=true     # when the state is approved
+```
+
+**6. Stellen Sie** mit dem Workflow oben **bereit** und führen Sie dann erneut [Abschnitt 1](#1-die-site-prüfen) aus.
+
+## 3. Hinter dem Proxy von Cloudflare
+
+Der Eintrag liegt bei Cloudflare mit eingeschaltetem Proxy (orange Wolke). Besucher sehen daher das Zertifikat von Cloudflare und `server: cloudflare`, und `dig` liefert Cloudflare-Adressen statt des CNAME.
+
+- **Stellen Sie den SSL-Modus von Cloudflare auf Full oder Full (strict),** damit auch die Verbindung zu GitHub HTTPS verwendet.
+- **Das eigene Zertifikat von GitHub wird nicht erneuert, solange der Proxy an ist:** Die Erneuerung bleibt im Zustand `bad_authz` stehen, und das alte Zertifikat läuft an seinem Datum ab. Stellen Sie im Monat vor dem Datum `expires_at` aus Abschnitt 1 den Eintrag auf **DNS only**, warten Sie, bis der Zustand `approved` mit einem späteren Datum ist, und schalten Sie den Proxy dann wieder ein. Mit DNS only zeigt `dig` `ahmed-g-gad.github.io.` und die eigenen Adressen von GitHub.
+
+## 4. Wenn etwas scheitert
+
+| Symptom | Was zu tun ist |
+|---|---|
+| `gh api …/pages` liefert 404 | Pages ist aus. Führen Sie Schritt 1 aus Abschnitt 2 aus. |
+| `dig` gibt nach 30 Minuten nichts aus | Der Eintrag ist beim DNS-Anbieter nicht gespeichert. Mit eingeschaltetem Cloudflare-Proxy ist eine leere Antwort normal. |
+| Der Zertifikatszustand ist `bad_authz` | Eine Erneuerung ist gescheitert, weil der Proxy an ist. Siehe [Abschnitt 3](#3-hinter-dem-proxy-von-cloudflare). |
+| Der Zertifikatszustand ist `errored` oder wird nie `approved` | Hat die Domain einen `CAA`-Eintrag, muss er `letsencrypt.org` erlauben. Sonst entfernen Sie die eigene Domain unter **Settings**, **Pages** und fügen sie erneut hinzu, um die Anforderung neu zu starten. **In der Zwischenzeit ist die Site nicht unter der Domain erreichbar.** |
+| `526` oder `502` | Cloudflare kann das Zertifikat von GitHub nicht verwenden. Prüfen Sie, dass es `approved` und nicht abgelaufen ist. |
+| Eine Seite liefert 404, aber die Startseite funktioniert | Der Build hat sie nicht enthalten. Führen Sie den Workflow aus und prüfen Sie ihn mit `gh run list --workflow=publish-static-site.yml --limit=1`. |
+
+Quelle: GitHubs Seiten zu [eigenen Domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site), [HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https) und [Fehlerbehebung](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/troubleshooting-custom-domains-and-github-pages).

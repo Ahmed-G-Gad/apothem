@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the conformity-gate scope-aware short-circuit.
 
 The gate's ``--hook`` mode runs matchers only when the write target

@@ -1,33 +1,47 @@
 ---
 title: "命名規則"
-description: "kebab-case のファイル名、frontmatter キーの形式、タイプ接頭辞付きのブランチ命名、および順序付き成果物シーケンスの数字接頭辞のセマンティクスを規定します。"
+description: "Apothem リポジトリのファイル、フロントマターのキー、ブランチ、数字の接頭辞の命名ルールと、その例外、ルールを強制するチェックを説明します。"
 machineTranslated: true
-sourceHash: "7d2123c9c7fe25a0"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **エコシステム全体でのファイル名、識別子、ブランチ名の形に関する正規リファレンス。** [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions の要約はインライン宣言であり、本ページは下流のコントリビューターが引用する独立したリファレンスです。
-
+sourceHash: "251439e30392edc2"
 ---
 
-## 1. ファイルシステム名
+## ファイルとフォルダー
 
-ファイルとフォルダーはデフォルトで **kebab-case** を使用します。識別子にスペース、アンダースコア、キャメルケースは含めません。
+| 対象 | 形式 | 例 |
+|---|---|---|
+| ファイルとフォルダー | kebab-case: 小文字、数字、ハイフン | `plan-execute.md` |
+| Python のモジュールとパッケージフォルダー | snake_case。`_private` と `__init__` の形は可 | `naming_grep.py` |
+| 決定記録 | `NNNN-kebab-topic` | `0004-static-harness-registry.mdx` |
+| フェーズとサブフェーズのフォルダー | `NN-topic`、`NNL-topic` | `03-tests`、`03A-tests` |
+| 移行スクリプト | `NNNN_name` | `0002_add_users` |
 
-正規の大文字例外は、どのコントリビューターも初見で認識する公開表面のシングルトンファイルに予約されています。`CLAUDE.md`、`README.md`、`LICENSE`、`CHANGELOG.md`、`SECURITY.md`、`CODE_OF_CONDUCT.md`、`CONTRIBUTING.md`、およびプランスイートのシングルトン（`MASTER-PLAN.md`、`PROGRESS.md`、`PHASE.md`、`SKILL.md`、`VERSION`）です。その他のすべてのファイルは kebab-case を使用します。
+大文字を保つのは次の名前だけです。
 
-## 2. frontmatter キー
+- **リポジトリ:** `AGENTS.md`、`CLAUDE.md`、`GEMINI.md`、`QWEN.md`、`README.md`、`LICENSE`、`NOTICE`、`CHANGELOG.md`、`SECURITY.md`、`SUPPORT.md`、`CODE_OF_CONDUCT.md`、`CONTRIBUTING.md`、`MEMORY.md`、`SKILL.md`、`STANDARD-CONVENTION-PIN.md`、`VERSION`、`Makefile`。
+- **プランスイート:** `MASTER-PLAN.md`、`PREAMBLE.md`、`PROGRESS.md`、`PHASE.md`、`REPORT.md`、`PLAN-NOTES.md`、`COMPLETION.md`。
 
-コマンドの frontmatter のキーは `kebab-case` を使います（例：`argument-hint`、`disable-model-invocation`、`allowed-tools`）。スキルのキーは、ソースコーパスが使う camelCase の表記である `userInvocable` を除き、`kebab-case` を使います。Claude Code のインストールでは、これを `user-invocable` に名前変更します。ルールと委譲ワーカーのキーは camelCase です（例：`pathFilter`、`alwaysApply`、`maxTurns`、`disallowedTools`）。各クラスのキーは、[frontmatter スキーマ](/docs/reference/frontmatter-schema)の必須キー表に挙げられています。
+## 数字の接頭辞
 
-## 3. ブランチ名
+数字の接頭辞は、表の最後の 3 行のように、順序に意味がある場合にだけ使います。ルート直下に単独で置くファイルには付けません。数字があると、存在しない順序があるように見えるためです。[`canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1 を参照してください。
 
-ブランチは `<type>/<short-description>` に従い、タイプは閉集合 `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}` から取ります。説明は kebab-case で、50 文字未満です。
+## フロントマターのキー
 
-## 4. 数字接頭辞
+| 種類 | 大文字小文字の形式 | 例 |
+|---|---|---|
+| コマンド | kebab-case | `argument-hint`、`allowed-tools` |
+| スキル | kebab-case（`userInvocable` を除く） | `disable-model-invocation` |
+| ルール、サブエージェント | camelCase | `pathFilter`、`maxTurns` |
 
-ファイルシステムパス上の数字接頭辞（`NN-`）は順序を伝え、順序が本質的である場所——フェーズフォルダー、サブフェーズフォルダー、マイグレーションスクリプト、およびシーケンスが契約の一部であるその他の成果物クラス——にのみ適用されます。兄弟シーケンスを持たないルートレベルのシングルトンには数字接頭辞を付けません。付けると、存在しない順序関係を誤って示すことになります。完全な規律は [`src/apothem/rules/canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1 にあります。
+[フロントマターのスキーマ](/docs/reference/frontmatter-schema)にすべてのキーがあります。
 
-## 5. バリデーター
+## ブランチ
 
-`src/apothem/conformity/naming_grep.py` の naming-grep が機械的な強制実行表面です。CI は他のバリデーターとともに `python -m apothem.conformity.gate --all . --strict` でこれを実行します。ローカルでは `make validate` が同じチェックを実行します。
+ブランチ名は `<type>/<short-description>` とします。[コミットタイプ](/docs/reference/commit-conventions)の後に、50 文字未満の kebab-case の説明を続けます。
+
+## 名前を確認する
+
+```bash
+python -m apothem.conformity.gate --check naming-grep .
+```
+
+このチェックは `src/apothem/` を読み、`_vendor/` を飛ばします。`make validate` と CI は、ほかのバリデーターと一緒に実行します。

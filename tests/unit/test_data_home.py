@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the shared data-home resolver.
 
 The data home is collapsed across harnesses: every target sharing a base
@@ -82,6 +80,26 @@ def test_ensure_creates_the_tree_idempotently(tmp_path: Path) -> None:
         home.learning,
     ):
         assert directory.is_dir()
+
+
+def test_ensure_skips_plans_under_a_custom_directory_name(tmp_path: Path) -> None:
+    # Act: a project home under a non-default workspace.directory_name.
+    home = resolve_shared_data_home(base=tmp_path, directory_name=".workdir").ensure()
+
+    # Assert: the stores exist; no orphan plans/ folder that no command reads.
+    assert home.memory.is_dir()
+    assert home.contexts.is_dir()
+    assert home.learning.is_dir()
+    assert not home.plans.exists()
+
+
+def test_ensure_without_plans_skips_the_plans_child(tmp_path: Path) -> None:
+    # Act: a data home outside a project asks for no plans child.
+    home = resolve_shared_data_home(base=tmp_path).ensure(plans=False)
+
+    # Assert.
+    assert home.memory.is_dir()
+    assert not home.plans.exists()
 
 
 @pytest.mark.parametrize(

@@ -1,125 +1,71 @@
 ---
-title: "Diagramme du pipeline CI/CD"
-description: "Carte visuelle et décomposition par étapes des étapes du flux de travail de build, de test, de lint, de sécurité et de publication qui contrôlent chaque changement de code et chaque publication."
+title: "Schéma du pipeline CI/CD"
+description: "Schéma et détail des étapes de build, de test, de lint, de sécurité et de publication qui contrôlent chaque changement de code et chaque version."
 machineTranslated: true
-sourceHash: "1ef9396ab8be8f83"
+sourceHash: "c28aba59c4967ab4"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**La carte structurelle du flux de travail de build · validation · publication
-qui contrôle chaque changement de l'écosystème d'Apothem.** Ce document installe
-la surface de visualisation. Les fichiers de flux de travail GitHub Actions qu'il
-décrit se trouvent dans `.github/workflows/` (par exemple `ci.yml` et `release.yml`),
-et l'outillage de publication se trouve dans `scripts/release/`.
-
-## Forme du pipeline
+Une pull request et un push sur `main` lancent les vérifications. Un tag `vX.Y.Z` lance la
+publication. L'[index des workflows](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md)
+énumère chaque workflow avec ce qui le déclenche.
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-04-27 %%
-%% provenance: pyproject.toml + scripts/dev/validate_ecosystem.py + scripts/dev/validate_hooks.py %%
-%% cross-reference: site/content/docs/developer-guide.mdx (contributor workflow) %%
+%% verified: 2026-12-22 %%
+%% provenance: .github/workflows/ (ci.yml, license-audit.yml, reuse.yml, release.yml, publish-npm.yml, publish-vscode.yml, publish-static-site.yml) %%
+%% cross-reference: .github/workflows/README.md (workflow index) %%
 flowchart LR
     accTitle: CI/CD pipeline shape
-    accDescr: Left-to-right flowchart of the apothem CI CD pipeline showing build, test, lint, type-check, security scan, docs build, package, sign, and publish stages with branch protection gates between them.
-    subgraph Trigger["Trigger surface"]
-        PR["Pull request opened or updated"]
-        PUSH["Push to main"]
-        TAG["Tag release vX.Y.Z"]
+    accDescr: Left-to-right flowchart. A pull request or a push to main runs the code checks, the tests and the security checks. When the required checks pass, the pull request can merge. A push to main that touches the site also publishes the website. A version tag builds and signs the release, then publishes the GitHub Release, the npm package and the VS Code extension.
+    PR["Pull request to main"]
+    PUSH["Push to main"]
+    TAG["Tag vX.Y.Z"]
+    subgraph Checks["Checks"]
+        LINT["Code checks<br/>Ruff · mypy"]
+        TEST["Tests<br/>pytest · coverage floors · ecosystem validator<br/>conformity gate · chaos sweep"]
+        SEC["Security<br/>secrets · code · dependencies · licenses"]
     end
-    subgraph Static["Static analysis stage"]
-        LINT["Ruff lint + format check"]
-        TYPE["Mypy strict"]
-        FRONT["Frontmatter validator"]
+    subgraph Release["Release"]
+        BUILD["Build<br/>sdist · wheel · VS Code extension · SBOM<br/>platform archives"]
+        SIGN["cosign signatures<br/>SLSA provenance"]
+        GH["GitHub Release"]
     end
-    subgraph Test["Test stage"]
-        PYTEST["pytest tests/hooks"]
-        ECO["validate_ecosystem.py"]
-        CHAOS["chaos_pass.py (CI quality job)"]
-        BENCH["src/apothem/benchmarks/ (unit tests in CI, bench_hooks in metrics job)"]
-    end
-    subgraph Security["Security stage"]
-        SECRETS["Secret scan"]
-        SBOM["SBOM generation (tags only)"]
-        LICENSE["License audit"]
-    end
-    subgraph Publish["Publish stage (tags only)"]
-        SIGN["Signed-tag verification"]
-        ATTEST["Provenance attestation"]
-        RELEASE["Release notes from CHANGELOG.md"]
-    end
-    DOCS["Project website publish"]
-    PR --> Static
-    PR --> Test
-    PR --> Security
-    PUSH --> Static
-    PUSH --> Test
-    PUSH --> Security
-    PUSH --> DOCS
-    TAG --> Static
-    TAG --> Test
-    TAG --> Security
-    TAG --> Publish
-    Static --> GATE{All stages green?}
-    Test --> GATE
-    Security --> GATE
-    GATE -->|yes| MERGE[Merge / publish]
-    GATE -->|no| BLOCK[Block · surface failures · request fix]
-    Publish --> MERGE
+    PR --> Checks
+    PUSH --> Checks
+    Checks --> GATE{"Required checks pass?"}
+    GATE -->|yes| MERGE["Ready to merge"]
+    GATE -->|no| BLOCK["Merge blocked"]
+    PUSH --> SITE["Website publish"]
+    TAG --> BUILD --> SIGN --> GH
+    TAG --> NPM["npm package"]
+    TAG --> VSC["VS Code Marketplace"]
 ```
 
-## Rôles des étapes
+## Ce que vérifie chaque étape
 
-- **Étape d'analyse statique** — retour rapide. Ruff couvre le style Python et
-  un ensemble de règles sélectionnées ; mypy impose la discipline de typage en
-  mode strict ; le validateur de frontmatter contrôle la conformité des artefacts
-  au schéma pour les règles, les skills, les travailleurs délégués et les
-  commandes. markdownlint ne fait pas partie de cette étape : son hook de
-  pre-commit s'exécute dans la CI, via le flux de travail Markdown Lint,
-  lorsque des fichiers Markdown changent (voir
-  [Conventions Markdown](/docs/reference/markdown-conventions)).
-- **Étape de tests** — `pytest tests/hooks` exerce le runtime des hooks contre
-  la matrice complète des événements ; `validate_ecosystem.py` est le principal
-  portail structurel de la cohérence inter-artefacts ; `chaos_pass.py` s'exécute
-  dans le job qualité de la CI, sur les push et pull requests vers `main`
-  (filtrés par chemin), pour détecter la dégradation sous des entrées dégradées.
-  Les pilotes de benchmark par classe sous `src/apothem/benchmarks/` s'exécutent
-  en CI via la suite pytest et via le job `metrics`. Chaque exécution complète de
-  pytest en CI collecte `tests/unit/test_benchmarks.py`, qui appelle chaque
-  pilote sauf `bench_install.py`. Le job `metrics` exécute
-  `scripts/dev/collect_metrics.py`, qui lance `bench_hooks.py --json` et consigne
-  le résultat sous le nom `hook_e2e_ms`. `bench_tests.py` et `bench_install.py`
-  ne chronométrent de véritables exécutions que sous `make benchmarks`. Aucun
-  flux de travail n'exécute `make benchmarks`.
-- **Étape de sécurité** — gitleaks dans `ci.yml` repère les identifiants commités
-  par accident. L'audit de licences (`license-audit.yml`) échoue lorsqu'une
-  licence de dépendance ne figure pas dans sa liste d'autorisation. Il s'exécute
-  chaque semaine et lorsque les fichiers de dépendances ou de licences changent.
-  La porte REUSE (`reuse.yml`) s'exécute à chaque modification et échoue
-  lorsqu'un fichier n'a pas de ligne de licence ou qu'une expression SPDX ne
-  s'analyse pas.
-  `release.yml` génère le SBOM de chaque version étiquetée.
-- **Étape de publication** — les flux de travail de publication sont déclenchés
-  par les push de tags ; les publieurs npm et VS Code peuvent aussi être relancés
-  manuellement pour une étiquette existante. La vérification de l'étiquette
-  signée confirme la provenance de la branche de publication ; les notes de
-  publication dérivent du format Keep-A-Changelog de `CHANGELOG.md`. Le site web
-  du projet se publie depuis `site/dist/` vers la cible GitHub Pages lors des
-  push sur `main` qui touchent à ses entrées de compilation, ou sur déclenchement
-  manuel.
+- **Les vérifications du code et les tests** s'exécutent dans `ci.yml` sous Linux et Windows,
+  pour chaque version de Python prise en charge ; `ci-matrix.yml` ajoute macOS. Le job `quality`
+  exécute Ruff, mypy, toute la suite pytest, `scripts/dev/validate_ecosystem.py` (qui comprend
+  les schémas de frontmatter), le contrôle de conformité et `scripts/dev/chaos_pass.py`, qui
+  envoie des entrées invalides à chaque hook. D'autres jobs vérifient les seuils minimaux de
+  couverture, construisent la documentation et essaient les exemples. `ci.yml` ne s'exécute que
+  lorsqu'un chemin de code, de test, de site, de script ou de workflow change ;
+  `markdown-lint.yml` couvre le Markdown.
+- **Sécurité.** `ci.yml` recherche les secrets commités (gitleaks), le code dangereux
+  (Bandit) et les dépendances vulnérables (Trivy, pip-audit). `license-audit.yml` échoue si
+  une dépendance a une licence hors de sa liste d'autorisation ; il s'exécute chaque semaine et
+  quand un fichier de dépendances ou de licence change. `reuse.yml` s'exécute à chaque
+  changement et échoue quand `REUSE.toml` ne couvre pas un fichier.
+- **Publication.** Un tag lance `release.yml`, `publish-npm.yml` et `publish-vscode.yml`. Ils
+  ne refont pas les vérifications ci-dessus : ne poussez donc un tag que si les vérifications de
+  son commit sont au vert. Les notes de version viennent de la section correspondante de
+  `CHANGELOG.md`. Vous pouvez relancer à la main les workflows npm et VS Code pour un tag
+  existant.
+- **Site web.** `publish-static-site.yml` s'exécute quand un push sur `main` modifie `site/`,
+  les programmes d'installation ou les schémas, ou quand vous le lancez à la main.
 
-## Configuration concrète
+[La protection de branche](/docs/security/branch-protection-ruleset) énumère les vérifications
+qu'une pull request doit passer pour être fusionnée.
 
-Les fichiers de flux de travail réels (`.github/workflows/ci.yml`,
-`.github/workflows/release.yml`, etc.) se trouvent dans le dépôt. Ce diagramme
-définit la forme canonique que toute configuration future reflète.
-
-## Références croisées faisant autorité
-
-- `pyproject.toml` — source de vérité de la configuration Ruff / mypy / pytest.
-- `scripts/dev/validate_ecosystem.py` — le principal portail inter-artefacts.
-- `scripts/dev/validate_hooks.py` — validation structurelle spécifique aux hooks.
-- `scripts/dev/chaos_pass.py` — balayage adversarial de chaque hook configuré.
-- `src/apothem/benchmarks/` — vérificateurs du budget d'exécution par classe.
-- `site/content/docs/developer-guide.mdx` — le flux de travail du contributeur, destiné à l'opérateur.
-- `CHANGELOG.md` — source des notes de publication.
+Aucun workflow n'exécute `make benchmarks` ; lancez-le vous-même pour vérifier tous les budgets
+de temps. La CI enregistre seulement les durées des hooks, dans `metrics.json`.

@@ -1,40 +1,32 @@
 ---
 title: "Webhook 审计"
-description: "Apothem Webhook 审计——密钥轮换、范围最小化和 Scorecard Webhooks 检查证据。"
+description: "Apothem 没有 webhook；新增的 webhook 必须满足这些条件：密钥、签名校验、轮换，以及在本页登记。"
 machineTranslated: true
-sourceHash: "6289cbcd626ea521"
+sourceHash: "412294834aa5d9fd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-OpenSSF Scorecard 的 **Webhooks** 检查会验证仓库 webhook 是否使用共享密钥对投递表面进行身份验证——若没有密钥，知道 webhook URL 的攻击者就可以重放或伪造事件。
+**本仓库没有任何 webhook**（2026-12-22 从 GitHub API 读取）。仓库属于个人用户账户，因此也没有组织级 webhook。自动化在 GitHub Actions 中运行，OpenSSF Scorecard 的 **Webhooks** 检查不涵盖它。
 
-## Apothem 的 webhook 姿态
+用以下命令读取当前状态：
 
-| Webhook 表面 | 状态 | 密钥轮换周期 |
-|---|---|---|
-| **仓库 webhook** | 在仓库级别未配置任何项。 | 不适用 |
-| **组织 webhook** | 在组织级别未配置任何项。 | 不适用 |
-| **工作流事件** | 由 GitHub 管理；不受 Webhooks 检查约束。 | 不适用 |
+```bash
+gh api repos/ahmed-g-gad/apothem/hooks
+```
 
-Apothem 当前运行**零个外部 webhook 表面**。每个事件驱动的集成都使用 GitHub 原生工作流（CI、Scorecard、CodeQL、pip-audit），它们不受 Scorecard Webhooks 检查约束。
+## 添加 webhook 之前
 
-## 未来的 webhook 治理
+如果没有共享密钥，任何知道 webhook URL 的人都能伪造或重放事件。维护者必须：
 
-当 Apothem 增加 webhook 表面时（例如 Discord / Matrix 发布通知、下游消费者构建触发器），操作者**必须**：
+1. 生成至少 32 字节的密码学安全随机密钥。
+2. 把它存放在仓库的加密 secrets 中，绝不写进源码或工作流 YAML。
+3. 把它设置到 webhook 上，让 GitHub 用 `X-Hub-Signature-256` 标头为每次投递签名。
+4. 在接收端点用恒定时间比较来验证该签名。
+5. 每 12 个月轮换一次密钥；一旦怀疑泄露，在 24 小时内轮换。
+6. 在本页登记该 webhook，写明用途、接收端点和轮换日期。
 
-1. **生成高熵密钥**（≥ 32 字节，密码学随机）。
-2. **将密钥存储在仓库的加密机密表面中**——绝不放在源代码中，绝不放在工作流 YAML 中。
-3. **使用该密钥配置 webhook**，以便 GitHub 在每次投递时对 `X-Hub-Signature-256` 标头进行签名。
-4. **在接收端点上验证签名**，使用恒定时间比较。
-5. **轮换密钥**，每 12 个月一次，或在任何疑似泄露后 24 小时内。
-6. **在本审计文件中记录该 webhook**，包括其用途、接收端点和轮换日期。
-
-## 审计周期
-
-本文件在每次 `/security-audit` 通过时以及每个发布工程预切换检查点上接受审查。漂移（例如，引入了一个在此处没有条目的 webhook 表面）属于 HIGH 严重性发现。
+每次安全审计和每次发布之前，都要检查本页。未在此登记的 webhook 是一项高严重性发现项。
 
 ## 参考资料
 
-- [OpenSSF Scorecard — Webhooks 检查](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
-- [GitHub — Webhook 安全](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)
-- [Apothem 安全策略](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
+- [OpenSSF Scorecard：Webhooks 检查](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
+- [GitHub：Webhook 安全](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)

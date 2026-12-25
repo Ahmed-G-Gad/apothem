@@ -1,69 +1,96 @@
 ---
 title: "install"
-description: "Referencia de la CLI para el comando apothem install."
+description: "Referencia de la CLI del comando apothem install."
 machineTranslated: true
-sourceHash: "d8f52162347218a1"
+sourceHash: "58afdd1fbcd338c6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Instala la configuración de un adaptador de entorno a partir del perfil compartido.
+Escribe, a partir de tu perfil, la configuración de Apothem para una herramienta, o para cada herramienta que encuentre en tu
+máquina. Para volver a escribirla después de un cambio, usa
+[`update`](/docs/cli-reference/update).
 
 ## Sinopsis
 
 ```
 apothem install --harness NAME|all [--profile PATH] [--dry-run]
                  [--clean|--fresh] [--yes] [--project PATH]
-                 [--quiet|-q] [--verbose|-v]
+                 [--include-absent] [--quiet|-q] [--verbose|-v]
                  [--format plain|json] [--json] [--no-color]
 ```
 
-Carga y valida el perfil compartido, selecciona un adaptador por su nombre o el
-conjunto `all` de todo el registro, valida el plan de materialización y escribe
-la configuración nativa del entorno junto con las cohortes de soporte. Los
-adaptadores de alcance de proyecto requieren `--project PATH`. La carpeta se lee
-siguiendo sus enlaces y con `~` expandido, y el registro de la instalación la
-nombra de esa forma. Una instalación registrada con otra escritura de la
-carpeta, como un enlace que conservaba código de Python o una versión anterior,
-se traslada a esa escritura una vez que la instalación supera sus
-comprobaciones (consulta [`uninstall`](/docs/cli-reference/uninstall)).
+Empieza con `--dry-run`: hace las mismas comprobaciones, enumera cada archivo y no
+escribe nada. Algunos harnesses se configuran por proyecto y necesitan `--project PATH`;
+`apothem harnesses show NAME` dice cuáles. `--project` expande `~` y sigue los
+enlaces, y la instalación se anota bajo la carpeta que resulte.
 
-El alias en forma continua `apothem installing` (que también se acepta como
-`apothem Installing`) se resuelve en el mismo manejador.
+## Detección de herramientas
+
+`install` escribe la configuración de un harness solo cuando su herramienta está en esta máquina.
+Busca lo siguiente, en orden, sin iniciar ningún programa ni usar la red:
+
+1. el comando de la herramienta en `PATH`, por ejemplo `kiro-cli` o `claude`;
+2. en Windows, la carpeta de programas por usuario de Kiro, de Devin Desktop, de la aplicación
+   de escritorio de Grok Build y de Antigravity CLI;
+3. la carpeta o el archivo de configuración propio de la herramienta en tu carpeta personal, por ejemplo
+   `~/.kiro`, o la carpeta que indique la variable de entorno propia de la herramienta.
+
+Una aplicación de escritorio que instalaste pero nunca iniciaste puede no tener todavía esa carpeta, así que no
+se encuentra. [`apothem harnesses detect`](/docs/cli-reference/harnesses) muestra lo que se
+encuentra. En su JSON, `"fallback_only": true` marca una herramienta que no documenta ningún comando
+y se encontró por su carpeta; al instalar una por su nombre se imprime una nota que lo dice.
+
+| Selección | Cuando no se encuentra la herramienta |
+|---|---|
+| `--harness all` | Omite el harness, imprime una línea como `- Skipped kiro: Kiro not found (looked for kiro-cli on PATH; ~/.kiro)`, lo nombra otra vez en el resumen y sale con 0. |
+| `--harness all`, ninguna herramienta encontrada | Sale con 1 con `harness.none_present` y enumera lo que buscó. No escribe nada. |
+| `--harness NAME` | Sale con 1 con `harness.tool_absent`. No escribe nada: ni perfil inicial ni eliminación de `--clean`. |
+
+Un harness por proyecto omitido no necesita `--project`.
+[`apothem verify --harness all`](/docs/cli-reference/verify) cuenta un harness omitido como
+fallido, salvo que `exclude_harnesses` del perfil lo incluya.
+
+**GLM** es un proveedor de modelos, así que no hay herramienta que encontrar. Se instala solo cuando
+lo indicas por nombre (`--harness glm`) o desactivas la comprobación.
+
+**Para instalar de todos modos,** usa una de estas opciones. Gana la primera que esté definida:
+
+1. `--include-absent`;
+2. `APOTHEM_INCLUDE_ABSENT` con el valor `1`, `true`, `yes` u `on`, en mayúsculas o minúsculas;
+3. `install.include_absent: true` en el [perfil](/docs/reference/profile-fields).
+
+La opción y la clave del perfil imprimen un `Warning:` que nombra cada harness instalado
+sin su herramienta. La variable no imprime nada, así que sirve para scripts y CI. Para una herramienta
+instalada donde Apothem no busca, incluye su harness en `install.assume_present`
+del perfil: entonces siempre cuenta como encontrada.
 
 ## Primera ejecución sin perfil
 
-Cuando se omite `--profile` y no existe ningún perfil en la ruta predeterminada
-(`~/.config/apothem/profile.yaml`), `install` escribe primero allí el perfil
-inicial, imprime `Created a starter profile at <path>` y continúa. El perfil
-inicial lleva campos de identidad de marcador de posición, así que la instalación
-imprime también la nota de identidad de marcador de posición; personaliza el
-perfil y luego ejecuta [`update`](/docs/cli-reference/update) para aplicarlo. Con
-`--json`, la creación se informa como una entrada de `warnings` con
-`"operation": "profile_created"`.
+Sin `--profile` y sin un archivo en `~/.config/apothem/profile.yaml`, `install` crea
+ahí un perfil inicial y sigue. Su nombre y correo son marcadores de posición, y una nota
+lo dice. Edítalo y luego ejecuta [`update`](/docs/cli-reference/update).
 
-- `--dry-run` nunca escribe el perfil: la vista previa usa el perfil inicial en
-  memoria e informa `"operation": "profile_scaffold_preview"`.
-- Un `--profile PATH` explícito que no existe nunca se crea; el comando sale con
-  1 y `profile.not_found`.
+- `--dry-run` usa el perfil inicial en memoria y no lo crea.
+- Un `--profile PATH` que no existe nunca se crea. El comando sale con 1 con
+  `profile.not_found`.
+- Cuando `~/.config` es un enlace que apunta fuera de tu carpeta personal, la ejecución se detiene con
+  `Apothem could not create the starter profile`. Puedes
+  [guardar el perfil en otro lugar](/docs/cli-reference/profile#profiles-behind-a-link), pero una
+  instalación que escriba dentro de `~/.config` igual se detiene en ese enlace.
 
-## Vista previa del radio de impacto
+## Vista previa del alcance
 
-`install --harness all` se despliega en alcances mixtos: los adaptadores de alcance de proyecto escriben bajo la raíz `--project` proporcionada, mientras que los adaptadores de alcance de usuario escriben bajo tu directorio personal, fuera de esa raíz. Antes de que la instalación escriba cualquier archivo, el comando imprime los destinos concretos agrupados bajo dos encabezados: los que están dentro de la raíz del proyecto y los que están bajo tu directorio personal. Un tercer encabezado lista las carpetas compartidas de tu directorio personal que escriben los adaptadores de alcance de proyecto, fuera de `--project`: la carpeta de skills y `~/.config/apothem/` (consulta [Carpetas en tu directorio personal](#carpetas-en-tu-directorio-personal)). La única excepción es `--clean`: su paso de partida limpia se ejecuta antes de esta vista previa, escribe una copia de seguridad y elimina los destinos anteriores, tal como se describe más abajo.
+`--harness all` primero enumera las carpetas en las que escribirá: en tu proyecto, en tu carpeta
+personal y las [carpetas compartidas](#carpetas-en-tu-carpeta-personal) de tu carpeta
+personal que usan los harnesses por proyecto. En una terminal, luego pregunta antes de escribir
+fuera del proyecto. No pregunta con `--yes`, `--dry-run` o salida JSON, ni cuando no
+hay terminal; la salida JSON también omite la vista previa, y todos esos casos salvo `--dry-run`
+escriben a continuación.
 
-Cuando la selección escribe fuera de la raíz del proyecto, ya sea en la carpeta
-de un adaptador con raíz en el directorio personal o en una carpeta compartida,
-una confirmación interactiva protege las escrituras con raíz en el directorio
-personal. `--yes`,
-una shell no interactiva (sin TTY), `--dry-run` y `--format json` proceden cada
-uno sin preguntar. Solo `--dry-run` no escribe nada; `--format json` omite la
-vista previa y la solicitud de confirmación, pero aun así realiza las escrituras.
-Rechazar la solicitud del directorio personal aborta antes de las escrituras de
-la instalación. Con `--clean`, el paso de borrón y cuenta nueva se ejecuta
-primero bajo su propia confirmación por destino: escribe una copia de seguridad
-en `~/.apothem/backups` y elimina los destinos que confirma. Esas eliminaciones y
-la copia de seguridad se mantienen cuando se rechaza la solicitud de instalación.
-Los destinos son siempre las mismas cuatro carpetas de tu directorio personal,
-sea cual sea el entorno que nombre `--harness`:
+### Empezar desde cero
+
+`--clean` (o `--fresh`) hace una copia de seguridad de estas cuatro carpetas en `~/.apothem/backups/`, las
+elimina y luego instala. Son las mismas cuatro **sea cual sea el harness que indiques**, así que otras
+herramientas también pierden ahí sus archivos:
 
 ```text
 ~/.claude
@@ -72,336 +99,202 @@ sea cual sea el entorno que nombre `--harness`:
 ~/.config/apothem
 ```
 
-No se elimina ninguna otra carpeta, y el resto de `~/.config` se conserva.
-Un destino que es en sí mismo un enlace, incluida una unión de Windows, pierde
-solo el enlace, y un enlace dentro de un destino se elimina sin entrar en él.
-Cuando `~/.config` es un enlace que sale de tu directorio personal, el paso de
-borrón y cuenta nueva se detiene con `Clean-slate removal was refused` antes de
-hacer una copia de seguridad o eliminar nada, ya que eliminar
-`~/.config/apothem` borraría la carpeta al otro extremo de ese enlace. El error
-nombra el enlace: reemplázalo por una carpeta real o haz que lleve a una
-carpeta dentro de tu directorio personal. El paso también se detiene antes de
-cambiar nada, y antes de crear el perfil inicial, cuando tu directorio personal
-no es una ruta completa, es la raíz de una unidad o de un sistema de archivos,
-es un enlace o una unión que lleva a una, o se alcanza a través de un enlace que
-forma un bucle.
+- Pregunta por cada carpeta. Sin una terminal necesita `--yes`.
+- Se ejecuta antes de la vista previa. Si después rechazas la instalación, las carpetas
+  eliminadas siguen eliminadas; la copia de seguridad las tiene.
+- Una carpeta que `CLAUDE_CONFIG_DIR` o `CODEX_HOME` indique en lugar de la predeterminada se conserva.
+- Un destino que es un enlace pierde solo el enlace, y no se entra en los enlaces que haya
+  dentro de un destino.
+- Tu perfil predeterminado se vuelve a escribir después. Un `--profile PATH` que esté en otro lugar no
+  se toca.
 
-El paso de borrón y cuenta nueva elimina el perfil predeterminado,
-`~/.config/apothem/profile.yaml`, junto con `~/.config/apothem`, y lo vuelve a
-escribir después. Un perfil que no eliminó, como uno que pasas con
-`--profile PATH` desde otra carpeta, no se escribe en absoluto. La reescritura
-sigue la misma regla que cualquier otra escritura del perfil: se rechaza cuando
-un enlace la llevaría fuera de tu directorio personal. Cuando el perfil no se
-puede volver a escribir, el comando sale con 1 y el error nombra la copia de
-seguridad que lo contiene. El código de error es
-`clean_slate.profile_restore_refused` cuando un enlace rechazó la escritura, y
-`clean_slate.profile_restore_failed` cuando falló la propia escritura. Cuando
-una eliminación se detiene a medias, por ejemplo en un archivo que otro programa
-mantiene abierto, primero se vuelve a escribir el perfil. Después, el comando
-sale con 1 con el código de error `clean_slate.removal_failed`, y el error
-nombra la carpeta de copia de seguridad. Si el perfil no se puede volver a
-escribir, el error es en su lugar uno de los dos códigos de perfil anteriores.
+Cuando no puede terminar, sale con 1:
 
-## Carpetas en tu directorio personal
+| Código de error | Significado |
+|---|---|
+| `clean_slate.refused` | No se eliminó nada. `~/.config` apunta fuera de tu carpeta personal, tu carpeta personal es la raíz de una unidad o no se puede resolver, no se pudo escribir la copia de seguridad, o no había terminal ni `--yes`. |
+| `clean_slate.removal_failed` | Se detuvo a la mitad, por ejemplo en un archivo que otro programa mantiene abierto. Tu perfil está de vuelta y el error nombra la copia de seguridad. Cierra el programa y vuelve a ejecutarlo. |
+| `clean_slate.profile_restore_refused`, `clean_slate.profile_restore_failed` | No se pudo volver a escribir el perfil, por un enlace o una escritura fallida. El error nombra la copia guardada y qué hacer. |
 
-Siete adaptadores de alcance de proyecto escriben las skills de Apothem, y las
-reglas y plantillas que citan las skills, en carpetas de tu directorio personal:
+## La carpeta que lee una herramienta
+
+Un harness que no se configura por proyecto va a la carpeta propia de la herramienta. Cuando la
+variable de la herramienta mueve esa carpeta, como `CLAUDE_CONFIG_DIR` o `CODEX_HOME`, la
+instalación [la sigue](/docs/how-to/installer-environment-variables#variables-that-move-a-tools-folder).
+
+Para `CLAUDE_CONFIG_DIR` y `HERMES_HOME`, cada instalación y actualización:
+
+- imprime la carpeta y qué la definió, por ejemplo
+  `Claude Code folder: /home/you/claude-work (set by CLAUDE_CONFIG_DIR).`;
+- advierte sobre una ruta relativa, y se detiene cuando la carpeta es tu carpeta personal, una
+  carpeta superior a ella o una unidad completa.
+
+Una instalación en una carpeta que la variable ya no indica se queda ahí, con
+[una excepción en Windows](/docs/harnesses/hermes#an-old-hermes-install-on-windows).
+
+## Carpetas en tu carpeta personal
+
+Estos harnesses además escriben las skills de Apothem, y las reglas y plantillas que las skills
+citan, en carpetas que comparten varias instalaciones:
 
 ```text
-cursor, github-copilot, windsurf, zed  ->  ~/.agents/skills/ (codex writes it too)
-codebuddy                               ->  ~/.codebuddy/skills/
-kiro                                    ->  ~/.kiro/skills/
-trae                                    ->  ~/.trae/skills/
-all seven                               ->  ~/.config/apothem/rules/ and templates/ (codex uses them too)
+cline, codex, deepseek-harness, github-copilot,
+grok-build, muse-code, windsurf, zed             ->  ~/.agents/skills/
+codebuddy                                        ->  ~/.codebuddy/skills/
+kiro                                             ->  ~/.kiro/skills/
+trae                                             ->  ~/.trae/skills/
+all of them                                      ->  ~/.config/apothem/rules/ and templates/
+cline                                            ->  ~/.config/apothem/agents/
 ```
 
-- `--project` elige el archivo de reglas y el proyecto al que pertenece la
-  instalación. No cambia adónde van las skills: una instalación con
-  `--project A` y otra con `--project B` escriben las mismas carpetas.
-- Cada instalación que nombra una carpeta escribe los mismos archivos. Una
-  segunda instalación los encuentra e informa `unchanged`, y el orden en que
-  instalas no importa.
-- Las carpetas del directorio personal se escriben antes que nada en el
-  proyecto. Si una escritura allí falla, la instalación del adaptador se detiene
-  con el error y el proyecto queda sin cambios. El error nombra la ruta que
-  estorba, por ejemplo un archivo llamado `~/.agents` donde debería estar la
-  carpeta.
-- Cada carpeta de skill se escribe en una carpeta oculta
-  `.<name>.apothem-staging` junto a ella y se renombra a su lugar cuando está
-  completa, de modo que una escritura fallida o interrumpida nunca deja una
-  carpeta de skill a medio escribir con su nombre definitivo. Vuelve a ejecutar
-  la instalación para terminar; reemplaza cualquier carpeta de staging que haya
-  quedado.
-- Un enlace en una de estas carpetas o por encima de ella, como los que crean
-  los gestores de dotfiles para `~/.config` o `~/.agents`, se sigue cuando lleva
-  a algún lugar dentro de tu directorio personal. En Windows una unión cuenta
-  como enlace. Un enlace que sale de tu directorio personal detiene la
-  instalación con `target escapes the
-  allowed materialization root`, seguido del enlace, la carpeta a la que lleva y
-  la corrección: reemplazar el enlace por una carpeta real. Una carpeta de skill
-  que es en sí misma un enlace nunca se escribe a través de él: la instalación
-  la omite con una advertencia, o se detiene cuando Apothem ya escribió esa
-  skill allí antes. Un enlace dentro de una carpeta de skill que escribió
-  Apothem se reemplaza por una carpeta la próxima vez que la instalación
-  escribe esa skill.
-- Una carpeta de entorno bajo `~/.config`, como `~/.config/opencode/` de
-  OpenCode o un `CODEX_HOME` allí, también sigue un enlace en `~/.config` que
-  lleva a algún lugar dentro de tu directorio personal. Un enlace en `~/.config`
-  que sale de tu directorio personal detiene la instalación antes de que escriba
-  ningún archivo, y lo mismo ocurre con un enlace en una ruta que la instalación
-  escribe dentro de la carpeta del entorno. En una primera ejecución, el perfil
-  inicial, también bajo `~/.config`, tampoco se escribe a través de un enlace
-  que sale de tu directorio personal: la ejecución se detiene con `Apothem could
-  not create the starter profile`, como hacen `apothem quickstart`, `apothem profile
-  init`, `apothem profile set` y `apothem profile edit`. Para mantener el
-  perfil fuera de tu directorio personal, créalo primero allí con `apothem
-  profile init --profile PATH`, escribiendo PATH como su propia ruta fuera de tu
-  directorio personal, y pasa el mismo `--profile PATH` a cada comando. Eso solo
-  permite superar el paso del perfil: una instalación que escribe bajo
-  `~/.config` sigue deteniéndose en el enlace. Para OpenCode, establece también
-  `XDG_CONFIG_HOME` (consulta [OpenCode](/docs/harnesses/opencode)). Un entorno
-  cuya instalación siempre escribe `~/.config/apothem/` necesita en cambio que
-  el enlace lleve dentro de tu directorio personal; su página de entorno lo
-  indica.
-- Una carpeta personal que es en sí misma un enlace, como un perfil de usuario
-  de Windows trasladado a otra unidad detrás de una unión, se sigue: cada
-  escritura se queda dentro de la carpeta a la que lleva.
-- La instalación no añade ningún archivo de skill ni de regla a tu repositorio.
-  El proyecto recibe el archivo de reglas del adaptador, además de la carpeta de
-  datos `.apothem/` que crea toda instalación de proyecto.
-- Una carpeta de skill que tiene el nombre de una skill de Apothem y que Apothem
-  no escribió se omite. La instalación imprime una línea `Warning:` y el sobre de
-  `--format json` lleva una entrada de `warnings` con `"outcome": "warning"` y
-  `"operation": "skill_conflict"` que nombra la carpeta. Cámbiale el nombre a la
-  carpeta o muévela y luego ejecuta [`update`](/docs/cli-reference/update).
-- Esta regla cubre cada carpeta de skills compartida de la tabla anterior:
-  `~/.agents/skills/`, `~/.codebuddy/skills/`, `~/.kiro/skills/` y
-  `~/.trae/skills/`. Un registro de instalación demuestra que una carpeta de
-  skill allí es de Apothem mientras su carpeta de instalación (un proyecto o un
-  `CODEX_HOME`) está activa: existe y todavía contiene uno de los archivos que
-  esa instalación registró en ella, con el contenido de Apothem. Un archivo que
-  pertenece a Apothem cuenta mientras exista. Un archivo que es tuyo, como un
-  archivo de instrucciones al que Apothem añadió su bloque, cuenta solo mientras
-  siga conteniendo ese bloque o, para un archivo sin bloque, el contenido que
-  registró Apothem, de modo que un proyecto clonado de nuevo que conserva solo su
-  propia copia del archivo no está activo. Los archivos de soporte que una
-  instalación escribe bajo `.apothem/support/` cuentan; los almacenes de datos
-  bajo `.apothem/` (memoria, contextos, planes) no, y tampoco un archivo al que
-  se llega a través de un enlace dentro de la carpeta de instalación.
-- Cualquier otro registro, cuya carpeta de instalación ya no existe, no contiene
-  archivos de Apothem o no se puede leer (una unidad o un recurso compartido de
-  red que no responde, un error de permisos), demuestra que una carpeta de skill
-  es de Apothem solo mientras esa carpeta contenga exactamente los archivos que
-  esa instalación registró, sin cambios, sin ningún archivo añadido y sin ningún
-  enlace dentro. Una carpeta que ya contiene lo que escribe esta versión se
-  conserva tal cual, de modo que una carpeta sin editar escrita por una versión
-  anterior no se ve afectada mientras siga coincidiendo con lo que escribe esta
-  versión.
-- Las propias carpetas compartidas nunca cuentan como archivos de una carpeta de
-  instalación, de modo que un proyecto instalado en la carpeta personal no está
-  activo solo porque exista `~/.agents/skills/` o `~/.config/apothem/`.
-- Así, cuando solo esos registros listan una carpeta de skill, la instalación la
-  omite y la deja intacta en tres casos: pusiste allí tu propia skill, la
-  editaste (cambiaste, añadiste o eliminaste un archivo), o una versión anterior
-  que no registraba sus archivos la escribió y esta versión escribe algo
-  distinto. Lo mismo ocurre cuando solo la listaba una instalación anterior en la
-  misma carpeta: una instalación que omitió la carpeta no la lista, y sigue sin
-  estar demostrada a menos que contenga exactamente los archivos que registró
-  esa instalación anterior.
-  La advertencia de la instalación, la actualización y la ejecución en seco da
-  la causa y las dos formas de continuar, con las mismas palabras que
-  [`verify`](/docs/cli-reference/verify), que informa del entorno como no
-  verificado y nombra esas carpetas. Para conservar tu skill, déjala allí. Para
-  usar la versión de Apothem, mueve la carpeta fuera de la carpeta de skills y
-  luego ejecuta [`update`](/docs/cli-reference/update) para ese entorno (con
-  `--project` si es uno con alcance de proyecto).
-- Cada una de estas instalaciones, actualizaciones y ejecuciones en seco imprime
-  una `Note:` que nombra las carpetas que escribe fuera de `--project`. En el
-  sobre JSON es una entrada de `warnings` con `"operation": "user_level_write"` y
-  una lista `paths`.
+- **`--project` no cambia estas carpetas.** Solo dice adónde va el archivo de reglas.
+  Tu repositorio recibe ese archivo, los demás archivos de proyecto del harness y una carpeta
+  `.apothem/`, pero ninguna skill.
+- **El orden de las instalaciones no importa.** Cada una escribe los mismos archivos. La carpeta se conserva
+  hasta que se
+  [desinstala](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory) la última instalación que la usa.
+- **Se escriben primero.** Si eso falla, la instalación se detiene, nombra la ruta que estorba
+  y deja el proyecto sin cambios.
+- **Una escritura interrumpida no deja ninguna skill a medio escribir,** solo una carpeta oculta
+  `.<name>.apothem-staging`. Vuelve a ejecutar la instalación para terminar.
+- **Los enlaces** se siguen mientras lleven a algún lugar dentro de tu carpeta personal; uno que
+  apunte fuera detiene la instalación con `target escapes the folders Apothem may write to`. En una
+  carpeta de skill que sea ella misma un enlace nunca se escribe a través de él: la instalación la omite con una
+  advertencia, o se detiene cuando Apothem ya había escrito esa skill ahí. Consulta
+  [Qué enlaces sigue Apothem](/docs/security#which-links-apothem-follows).
+
+### Cuando se omite una carpeta de skill
+
+Apothem nunca reemplaza una carpeta de skill que no pueda demostrar que es suya. Omite la carpeta
+con un `Warning:` (`"operation": "skill_conflict"` en JSON), y `verify` informa que el
+harness no está verificado. Esto ocurre cuando:
+
+- **Apothem no escribió la carpeta** y tiene el nombre de una skill de Apothem. Cámbiale el nombre o
+  muévela, y luego ejecuta [`update`](/docs/cli-reference/update).
+- **Apothem no puede demostrar que la escribió.** Para conservar tu versión, déjala ahí. Para usar
+  la de Apothem, sácala de la carpeta de skills y luego ejecuta `update` para ese harness, con
+  `--project` en un harness por proyecto.
+
+Qué cuenta como prueba:
+
+- Una carpeta que ya coincide con esta versión siempre está bien.
+- Una carpeta que figura en un registro de instalación es de Apothem mientras esa instalación siga
+  en su lugar: su carpeta de proyecto o de herramienta existe y contiene un archivo de Apothem, o un archivo tuyo
+  que todavía tiene el bloque o el contenido de Apothem. Las carpetas de datos, como `.apothem/memory/`, no cuentan.
+- Cuando esa instalación ya no existe o su carpeta no se puede leer, como un proyecto eliminado o un
+  recurso compartido de red que no responde, la carpeta de skill debe contener exactamente los archivos que
+  enumera el registro, sin cambios, sin nada agregado y sin ningún enlace.
 
 ## Notas sobre capacidades
 
-Cada adaptador proyecta solo las capacidades que su entorno admite de forma
-nativa; las capacidades sin superficie nativa se informan, no se descartan en
-silencio. En modo plain, esto es una única nota agrupada por entorno (por ejemplo
-`Note: <harness> - 9 capabilities not projected; pass --verbose for detail`);
-con `--verbose`, cada capacidad imprime su propia línea de justificación.
-Cualquier otra advertencia del adaptador se imprime también en modo plain en su
-propia línea `Warning:`, por ejemplo la advertencia de Zed que nombra un archivo
-de instrucciones que el nuevo `.rules` oculta, y la advertencia que nombra un
-archivo que contiene un marcador BEGIN de Apothem sin END después: la
-instalación conserva el texto que sigue a ese marcador y escribe el bloque de
-Apothem aparte de él, así que la advertencia nombra la línea del marcador, da
-pasos numerados que cambian esa línea y cada una de las demás líneas de
-marcador BEGIN salvo la que abre el bloque de Apothem (también un marcador
-BEGIN que cites en código), e indica no volver a añadir el marcador END en su
-lugar, lo que dejaría entonces dos bloques de Apothem (consulta
-[Solución de problemas](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)).
-Lo mismo hacen la advertencia para un archivo que contiene dos o más bloques
-completos entre los marcadores de Apothem, que nombra cada bloque por sus
-líneas (consulta
-[Un archivo contiene dos bloques entre los marcadores de Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)),
-y la advertencia para un archivo en el que Apothem no puede distinguir su
-bloque de tu texto, que nombra cada par de marcadores y cómo corregirlo
-(consulta
-[Apothem no puede distinguir su bloque de tu texto](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)):
-la instalación deja ese archivo tal como está (para los pares de marcadores,
-mientras un registro de instalación liste el archivo; consulta
-[`update`](/docs/cli-reference/update)). Una instalación que deja ese archivo
-tal como está termina como parcial, ya que la herramienta no recibe ningún
-bloque actual de Apothem de ese archivo: en lugar de la línea `✓` imprime una
-línea `✗` en la salida de error estándar que nombra el archivo (así que
-`--quiet` la conserva), el `status` del sobre de `--format json` es
-`"partial"` y la advertencia de ese archivo lleva
-`"detail": {"left_as_is": "1"}`, y el código de salida es `2`. Cada
-instalación y actualización termina así hasta que corrijas las líneas de
-marcador que nombra la advertencia. Sin `--quiet`, una instalación así con
-`--harness all` termina con una línea de resumen que empieza con `!` en lugar
-de `✓` y cuenta los archivos que se dejaron tal como están:
-`! Installed <n> harnesses (<m> files written); <k> file(s) left as they are, named above.`
-Con `--clean`, una instalación así no imprime su siguiente paso,
-`apothem verify`, que falla hasta que corrijas el archivo. En una ejecución en
-seco, la advertencia para un archivo que se deja tal como está dice que Apothem
-"would leave the file as it is", y la ejecución sigue terminando con `status`
-`"dry_run"` y código de salida `0`. Una regla de tu perfil que abre un bloque
-de código y nunca lo cierra no oculta el marcador END del bloque que escribe la
-instalación: la instalación cierra ese bloque de código al final del bloque. Un
-bloque que una versión anterior escribió a partir de una regla así no tiene esa
-línea de cierre. Un bloque de código tuyo que se abre por encima del bloque de
-Apothem y nunca se cierra es un caso distinto: una línea de cierre dentro del
-bloque lo cierra, de modo que el bloque se lee como código. La instalación
-advierte sobre un bloque así en cuanto lo escribe, y la advertencia nombra el
-bloque de código que hay que cerrar por encima del marcador BEGIN (consulta
-[Apothem no puede distinguir su bloque de tu texto](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)).
-Una ejecución en seco lee el archivo antes de que se escriba nada, así que no
-muestra que el bloque se leería como código una vez escrito.
-El sobre de `--format json` siempre lleva la lista `warnings` completa,
-independientemente del nivel de detalle.
+Una instalación imprime dos tipos de líneas. Un `Warning:` nombra algo que hay que corregir. Un `Note:` es
+un aviso y nunca cambia lo que se escribe. La salida JSON lleva ambos en `warnings`;
+los avisos ahí tienen `"outcome": "advisory"`. Una de esas notas nombra
+[`migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)
+cuando la carpeta del proyecto contiene archivos de planes, especificaciones o notas sin terminar que git no rastrea.
 
-La instalación y la actualización también imprimen avisos como líneas `Note:`. Un
-aviso nunca cambia lo que escribe la instalación. Cuando una instalación escribe
-una raíz compartida, una ruta que otras herramientas también cargan (por ejemplo
-la carpeta de skills `~/.agents/skills/`), la nota nombra esas herramientas, y
-pone entre paréntesis una herramienta que carga la ruta solo bajo una condición,
-por ejemplo `Open-Claw (only under its default state
-directory)`. Una instalación que escribe una carpeta que otras instalaciones
-también escriben (el rol `holder`) indica que la carpeta se mantiene hasta que se
-desinstala la última instalación de Apothem que la usa, y nombra las
-instalaciones que la usan ahora. Cuando una instalación apunta a una herramienta
-que ya carga contenido de Apothem desde la raíz compartida de otra instalación, la
-nota nombra la instalación que lo colocó: el propietario registrado mientras siga
-usando la carpeta y, en caso contrario, la instalación más antigua que la use. En
-el sobre de `--format json`, cada aviso es una entrada de `warnings` con
-`"outcome": "advisory"` y `"operation": "shared_root"`; su `role` es `owner`,
-`holder` o `reader`, `holders` lista las instalaciones que usan la carpeta y
-`owner_of_record` nombra al propietario registrado.
+### Un archivo que se deja como está
 
-Una instalación que registra hooks también imprime notas sobre el archivo de
-hooks. Un aviso `hook_review` nombra el paso que la herramienta necesita antes de
-ejecutar los hooks (un reinicio y una revisión, o confiar en el espacio de
-trabajo), o el riesgo de un archivo de hooks que un repositorio incluye en sus
-commits y que nombra el intérprete de esta máquina. Un aviso `hook_import`
-aparece para una herramienta que también ejecuta los hooks de los archivos de
-configuración de Claude Code, como los que escribe la instalación de Apothem para
-Claude Code, y nombra el interruptor propio de la herramienta para desactivar esa
-importación y lo que ese interruptor detiene además. Cada uno es una entrada de
-`warnings` con `"outcome": "advisory"`, el `harness`, la `path` del archivo de
-hooks y un `message`.
+Cuando Apothem no puede distinguir su propio bloque de tu texto en un archivo, deja ese archivo
+como está, escribe lo demás y termina como **parcial**: una línea `✗` en la salida de error estándar nombra
+el archivo (también con `--quiet`), `status` es `"partial"` y el código de salida es `2`. En JSON,
+la advertencia de ese archivo tiene `"detail": {"left_as_is": "1"}`. Cada instalación y actualización termina
+así hasta que apliques la solución con pasos numerados de la advertencia:
 
-Un comando de hook lleva la ruta del proyecto y la ruta del intérprete entre
-comillas dobles, que `sh`, Git Bash y PowerShell leen por igual. Una ruta que
-contiene `$`, un acento grave, una comilla doble o una barra invertida haría que
-el comando ejecutara un archivo distinto, así que la instalación (y `--dry-run`)
-se detiene con un error que nombra la ruta y no escribe nada; mueve o cambia el
-nombre del proyecto y vuelve a ejecutarla. Un espacio o un apóstrofo en una ruta
-no son problema.
+- [Un archivo contiene dos bloques entre los marcadores de Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)
+- [Apothem no puede distinguir su bloque de tu texto](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)
 
-Algunas herramientas cargan solo el primer archivo con texto de una lista fija
-en una carpeta, de modo que un archivo tuyo que va antes del que escribe
-Apothem impide que la herramienta cargue el bloque de Apothem. Por ejemplo,
-[una herramienta compatible](/docs/harnesses/codex#compatibility-notes) lee un
-`AGENTS.override.md` que tiene texto en lugar del `AGENTS.md` que Apothem
-escribe junto a él en la carpeta personal de esa herramienta. La instalación y
-la actualización imprimen entonces una nota que nombra ese archivo, también en
-las ejecuciones en seco. Un archivo de anulación vacío se omite, y también un
-enlace simbólico a `AGENTS.md`; un enlace duro o una copia reciben la nota,
-porque una instalación que reescribe `AGENTS.md` lo deja como un archivo
-separado. OpenCode 1 funciona de otra manera: una lista `instructions` en un
-`opencode.jsonc`, incluso una vacía, reemplaza la lista que Apothem escribe en
-`opencode.json` en la misma carpeta. Un `config.json`, `opencode.json` u
-`opencode.jsonc` allí que no puede leer ni analizar, cuyo nivel superior no es
-un objeto, cuyo valor `instructions` no es una lista de texto, o con un
-`{file:path}` que nombra un archivo que no puede leer le impide cargar
-cualquier parte de su configuración, y lo mismo ocurre con una carpeta con uno
-de esos nombres. La instalación y la actualización imprimen también una nota
-`instruction_override` para cada uno de esos archivos, excepto un
-`opencode.json` que no pueden analizar ni siquiera como JSON5, que rechazan con
-un error `config.unparseable`
-([notas sobre OpenCode](/docs/harnesses/opencode#compatibility-notes)). La nota
-es una entrada de `warnings` con `"outcome": "advisory"` y `"operation": "instruction_override"`,
-el `harness`, la `path` del archivo al que se refiere la nota, el `target` que
-escribe la instalación y un `message`.
+Con `--harness all`, la línea de resumen empieza con `!` y termina en
+`<k> file(s) left as they are, named above.` Una simulación solo dice que Apothem "would leave the
+file as it is" y sale con `0`. No puede mostrar un bloque que terminaría dentro de un bloque
+de código tuyo que nunca se cierra.
 
-Los servidores MCP del perfil reciben tres avisos, cada uno de los cuales nombra
-el campo del perfil:
+Un [marcador BEGIN sin marcador END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
+no detiene la instalación. Escribe su bloque aparte de ese marcador y advierte.
 
-| Operación | Condición | Corrección |
-| --- | --- | --- |
-| `mcp_deprecated_transport` | `transport: sse` (la especificación de MCP declara obsoleto HTTP+SSE) | Usa `streamable-http` cuando el servidor lo admita. |
-| `mcp_plain_http` | una URL `http://` hacia un host que no es de loopback | Usa una URL `https://`. |
-| `mcp_literal_credential` | un valor de `headers` o `env` con forma de token (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`, `sk-`, `xoxa-`, `xoxb-`, `xoxo-`, `xoxp-`, `xoxr-`, `xoxs-` o `Bearer` con un token largo) | Guarda el secreto en una variable de entorno y escribe referencias del tipo `${GITHUB_TOKEN}`. |
+### Una instalación que falla a la mitad
 
-El aviso de credenciales nunca imprime el valor que encontró. Un valor que
-contiene una referencia `${...}` nunca se marca.
+Cuando falla una escritura, `install` y `update` deshacen lo que escribieron para ese harness: un archivo
+nuevo se elimina y uno cambiado recupera su contenido anterior. El error dice entonces
+`Files written: none.`, y el código de salida es `1`. El código es `2`, y `status` es
+`"partial"`, cuando algo que la ejecución escribió sigue ahí:
+
+- los harnesses que terminaron antes en la misma ejecución con `--harness all`; el error da su
+  número de archivos;
+- un archivo que no se pudo devolver a su estado anterior, por ejemplo uno que otro programa mantiene abierto, o una
+  carpeta de skill nueva que usa otra instalación. El error lo nombra después de `Files written:`;
+- todo lo que escribió la ejecución, cuando lo único que no se pudo escribir o activar fue el
+  plugin de Claude Code.
+
+En JSON, `files_written` y las filas `created` y `updated` enumeran solo lo que sigue
+ahí. Corrige lo que nombra el error y vuelve a ejecutar el comando.
+
+### Un archivo que Apothem no puede escribir
+
+Apothem no escribe a través de un enlace ni convierte un archivo que no es texto UTF-8, como
+uno guardado en UTF-16. Cuando un archivo que debe contener el bloque de Apothem es uno de
+estos, por ejemplo `CLAUDE.md`, `install` y `update` se detienen, también en una simulación. El
+archivo conserva su contenido, lo que escribió la ejecución se deshace como se explica arriba, y
+el error nombra el archivo y la solución: reemplaza el enlace por una copia del archivo al que
+apunta, o guarda el archivo en UTF-8. En cambio, un espacio de trabajo de OpenClaw detrás de un
+enlace [se omite con una advertencia](/docs/harnesses/open-claw).
+
+### Otras notas
+
+| `operation` | Qué te dice |
+| --- | --- |
+| `capability_projection` | Aquello para lo que la herramienta no tiene lugar. La salida de texto simple imprime un solo conteo, como `9 capabilities not projected`; `--verbose` enumera cada una. |
+| `user_level_write` | Las carpetas que una instalación de proyecto escribe fuera de `--project`, en `paths`. |
+| `shared_root` | Qué otras herramientas cargan una carpeta que esta instalación escribe, o qué instalación ya puso ahí los archivos de Apothem. `role` es `owner`, `holder` o `reader`, `holders` enumera las instalaciones que usan la carpeta y `owner_of_record` nombra a su propietaria. |
+| `hook_review` | Qué hacer antes de que la herramienta ejecute los hooks, como reiniciar o marcar el espacio de trabajo como de confianza, o el riesgo de hacer commit de un archivo de hooks que nombra el Python de esta máquina. |
+| `hook_import` | La herramienta también ejecuta los hooks de los archivos de ajustes de Claude Code. La nota nombra el ajuste que lo detiene y qué más detiene ese ajuste. |
+| `instruction_override` | Un archivo tuyo impide que la herramienta cargue lo que escribió Apothem: un [`AGENTS.override.md`](/docs/harnesses/codex#compatibility-notes) junto a `AGENTS.md`, o un [archivo de configuración de OpenCode](/docs/install/troubleshooting#opencode-does-not-load-the-apothem-rules). `path` es tu archivo y `target` es el de Apothem. |
+| `mcp_deprecated_transport` | Un servidor MCP de tu perfil usa `transport: sse`, que la especificación de MCP declara obsoleto. Usa `streamable-http` cuando el servidor lo admita. |
+| `mcp_plain_http` | Un servidor MCP tiene una URL `http://` hacia otra máquina. Usa `https://`. |
+| `mcp_literal_credential` | Un valor de `headers` o `env` parece un token: empieza con `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`, `sk-` o un prefijo `xox` de Slack, o es `Bearer` y un token largo. Apothem lo copia en cada configuración tal como está escrito, así que guárdalo en una variable de entorno y escribe `${GITHUB_TOKEN}`. La nota nunca imprime el valor, y un valor con una referencia `${...}` no recibe nota. |
+
+### Rutas que un hook no puede usar
+
+El comando de un hook contiene la ruta del proyecto y la ruta de Python entre comillas dobles. Cuando una
+de ellas contiene `$`, una comilla invertida, una comilla doble, una barra invertida o un carácter de control,
+la instalación se detiene y no escribe nada. Mueve el proyecto o cámbiale el nombre. Los espacios, los apóstrofos
+y la `\` entre carpetas de Windows no dan problemas.
 
 ## Configuraciones del operador con comentarios
 
-Algunas configuraciones de entorno son archivos que tú también editas, como
-`settings.json`, `opencode.json` (que puede ser JSONC), `openclaw.json` (JSON5)
-y `config.yaml`. La instalación fusiona sus claves en estos archivos y conserva
-cada clave que agregaste.
+La instalación fusiona sus claves en archivos que tú también editas, como `settings.json`,
+`opencode.json`, `openclaw.json` y `config.yaml`, y conserva todas tus claves. Una
+fusión reescribe el archivo como JSON o YAML simple, lo que eliminaría los comentarios, las comas
+finales y la sintaxis JSON5. Por eso se detiene en ese harness, no escribe nada y sale con 1 con
+`config.unparseable` cuando:
 
-Una fusión reescribe el archivo como JSON o YAML simple, lo que eliminaría los
-comentarios, las comas finales y la sintaxis JSON5. Por eso:
+- el archivo tiene comentarios o sintaxis JSON5, o no se puede analizar, y hay que cambiar un valor.
+  Agrega a mano las claves que nombra `fix`, o convierte el archivo a JSON o YAML simple;
+- una clave que debe contener una lista o un mapa, como `skills.external_dirs`, contiene
+  otra cosa en tu archivo. Cámbiala a la forma que nombra el error, o elimínala. Una
+  clave vacía se rellena.
 
-- Cuando la fusión no cambiaría ningún valor (por ejemplo, porque tú mismo ya
-  agregaste las claves de Apothem), el archivo se deja byte a byte como está.
-- Cuando la fusión debe cambiar un valor en un archivo que lleva comentarios o
-  sintaxis JSON5, o en un archivo que no se puede analizar en absoluto, la
-  instalación no escribe nada para ese entorno y sale con 1 y el código de error
-  `config.unparseable`. El campo `fix` nombra las claves que la instalación
-  agregaría, de modo que puedas convertir el archivo a JSON o YAML simple, o
-  agregar esas claves a mano y volver a ejecutar.
-- Cuando una clave que la instalación rellena con un mapeo o una lista (por
-  ejemplo `skills.external_dirs` en `config.yaml`) contiene en tu archivo un
-  valor escalar, o la otra forma de contenedor, la instalación no escribe nada
-  para ese entorno y sale con 1 y el mismo código de error, porque rellenar la
-  clave descartaría tu valor. El error nombra la clave; cámbiala a la forma que
-  nombra, o elimínala, y vuelve a ejecutar. Una clave que dejaste vacía
-  (`skills:` sin nada debajo) se rellena.
+Cuando no hay que cambiar ningún valor, el archivo queda igual byte por byte, comentarios incluidos.
 
 ## Opciones
 
 | Opción | Descripción |
 |---|---|
-| `--harness NAME` | Adaptador de entorno que se instala, o `all` para el conjunto de todo el registro (obligatorio). Con `all`, se omiten los entornos listados en `exclude_harnesses` del perfil, pero un entorno indicado explícitamente se instala aunque figure en la lista. Ejecuta `apothem harnesses list` para ver los nombres registrados. |
-| `--profile PATH` | Ruta al YAML del perfil compartido. Valor predeterminado: `~/.config/apothem/profile.yaml`. |
-| `--dry-run` | Previsualiza la instalación sin escribir archivos. |
-| `--clean`, `--fresh` | Borrón y cuenta nueva opcional: respalda y elimina las cuatro carpetas que lista [Vista previa del radio de impacto](#vista-previa-del-radio-de-impacto) antes de instalar, sea cual sea el entorno que nombre `--harness`. |
-| `--yes` | Omite la confirmación por destino durante una eliminación de borrón y cuenta nueva (obligatorio en ejecuciones no interactivas de `--clean`). |
-| `--project PATH` | Raíz del proyecto para los entornos con alcance de proyecto. |
-| `--quiet`, `-q` | Suprime la salida informativa; solo se emiten errores. |
-| `--verbose`, `-v` | Imprime la justificación de cada capacidad no proyectada en lugar de la nota agrupada por entorno. |
+| `--harness NAME` | Harness que se va a instalar, o `all` (obligatorio). `all` omite los de `exclude_harnesses` del perfil; un harness que indiques por nombre se instala aunque figure ahí. `apothem harnesses list` imprime los nombres. |
+| `--profile PATH` | Perfil que se va a usar (predeterminado: `~/.config/apothem/profile.yaml`). |
+| `--dry-run` | Previsualiza sin escribir archivos. |
+| `--clean`, `--fresh` | Primero hace una copia de seguridad y elimina [cuatro carpetas](#empezar-desde-cero) de tu carpeta personal, sea cual sea el harness que indiques. |
+| `--yes` | Omite las preguntas de `--clean` y `--harness all`. `--clean` la necesita cuando no hay terminal. |
+| `--project PATH` | Carpeta del proyecto. Obligatoria cuando se instala un harness por proyecto. |
+| `--include-absent` | Instala un harness aunque [no se encuentre su herramienta](#detección-de-herramientas). |
+| `--quiet`, `-q` | Imprime solo los errores. |
+| `--verbose`, `-v` | Enumera cada capacidad para la que la herramienta no tiene lugar. |
 | `--format plain\|json` | Formato de salida (predeterminado: `plain`). |
-| `--json` | Abreviatura de `--format json`. |
+| `--json` | Forma abreviada de `--format json`. |
 | `--no-color` | Desactiva los códigos de color ANSI en la salida. |
 | `-h`, `--help` | Muestra la ayuda y sale. |
 
 ## Salida JSON
-
-Cuando se proporciona `--json` (o `--format json`), se escribe un único
-documento JSON en stdout:
 
 ```json
 {
@@ -420,47 +313,22 @@ documento JSON en stdout:
 }
 ```
 
-Una instalación que dejó un archivo tal como está por sus líneas de marcador de
-Apothem tiene `status` `"partial"` y sale con el código `2` (consulta
-[Notas sobre capacidades](#notas-sobre-capacidades)).
-
-Con `--dry-run` no se escribe nada y `results` lista cada ruta que la
-instalación escribiría, cada una con el resultado que tendría (`created`,
-`updated` o `unchanged`) y, para un archivo que tú también editas, el diff
-unificado en `detail.diff` — el mismo plan que muestra
-[`apothem diff`](/docs/cli-reference/diff):
-
-```json
-{
-  "schema_version": 1,
-  "status": "dry_run",
-  "command": "install",
-  "action": "dry_run",
-  "harness": "claude-code",
-  "files_written": [],
-  "results": [
-    {
-      "harness": "claude-code",
-      "outcome": "created",
-      "operation": "write_text",
-      "path": "C:\\Users\\Example\\.claude\\settings.json",
-      "message": "dry run: no filesystem changes made"
-    }
-  ],
-  "warnings": [],
-  "error": null
-}
-```
-
-Un resultado rechazado en un enlace nombra el enlace en `detail.symlink` y la
-ruta a la que lleva en `detail.leads_to`. Un resultado rechazado porque un
-enlace lleva la carpeta de una herramienta fuera de tu directorio personal
-también lleva la corrección en `detail.fix`.
-
-Cuando se proporciona `--clean`, el sobre lleva además un objeto `clean` que
-describe la fase de eliminación — la lista de disposiciones por destino, si la
-ejecución fue una vista previa y el directorio de copia de seguridad con marca de
-tiempo (`null` en una ejecución en seco):
+- **Simulación.** `status` es `"dry_run"` y `files_written` está vacío. `results` tiene una fila
+  por cada ruta, con el `outcome` que tendría (`created`, `updated` o `unchanged`)
+  y, en un archivo que tú también editas, el diff unificado en `detail.diff`, como
+  muestra [`apothem diff`](/docs/cli-reference/diff).
+- **Un harness omitido** es una fila de `results` con `"outcome": "skipped"`,
+  `"operation": "tool_presence"` y un `message` que empieza con `skipped:`, o `would skip:`
+  en una simulación.
+- **Comprobación de herramientas desactivada** por la opción o el perfil: una entrada de `warnings` con
+  `"operation": "tool_presence_override"` enumera los `harnesses` instalados sin su
+  herramienta.
+- **Perfil inicial.** Una entrada de `warnings` tiene `"operation": "profile_created"`, o
+  `"profile_scaffold_preview"` en una simulación.
+- **Rechazo ante un enlace.** La fila nombra el enlace en `detail.symlink` y la ruta a la que
+  lleva en `detail.leads_to`. Cuando el enlace hace que la carpeta de una herramienta quede fuera de tu carpeta personal,
+  `detail.fix` tiene la solución.
+- **`--clean`** agrega un objeto `clean`:
 
 ```json
 {
@@ -479,25 +347,20 @@ tiempo (`null` en una ejecución en seco):
 }
 ```
 
-Una ejecución en seco con limpieza previsualiza ambas fases en un único
-documento: la vista previa de la eliminación bajo `clean` y la vista previa de la
-escritura nueva bajo `results`.
-
-Los errores de validación previstos usan el mismo sobre e incluyen un objeto de
-error:
+- **Un error previsto** tiene `"status": "error"` y un objeto `error`:
 
 ```json
 {
   "schema_version": 1,
   "status": "error",
   "command": "install",
-  "harness": "all",
+  "harness": "kiro",
   "files_written": [],
   "error": {
     "code": "project.required",
     "field": "project",
-    "reason": "project-scope harnesses require --project: cursor, gemini-cli, github-copilot, kimi-code, windsurf, codebuddy, kiro, trae, zed, glm.",
-    "fix": "Pass --project PATH or select only user-scope harnesses."
+    "reason": "project-scope harnesses require --project: kiro.",
+    "fix": "Pass --project PATH, or name a harness that installs into your home directory."
   }
 }
 ```
@@ -505,26 +368,25 @@ error:
 ## Ejemplos
 
 ```bash
-apothem install --harness claude-code
 apothem install --harness claude-code --dry-run
-apothem install --harness cursor --project . --profile ~/profile.yaml --json
-apothem install --harness all --project . --dry-run --json
-apothem installing --harness claude-code   # continuous-form alias
-apothem Installing --harness claude-code   # capitalized variant
+apothem install --harness claude-code
+apothem install --harness grok-build --project . --profile ~/profile.yaml --json
+apothem install --harness all --project .
+apothem install --harness zed --project . --include-absent
 ```
 
 ## Códigos de salida
 
 | Código | Significado |
 |---|---|
-| 0 | Adaptador instalado correctamente o ejecución en seco planificada sin problemas |
-| 1 | Error previsto de validación, de perfil, de entorno, de proyecto o de adaptador |
-| 2 | Parcial: un lote se detuvo después de al menos una escritura, o la instalación dejó tal como está un archivo en el que Apothem guarda su bloque por sus líneas de marcador de Apothem (consulta [Notas sobre capacidades](#notas-sobre-capacidades)); `status` es `"partial"` |
-| 64 | Error de uso: una opción o un comando desconocidos, o un valor de opción ausente o no válido. Con `--json`, el error es un sobre JSON con el código `cli.usage`. |
+| 0 | Instalado, o una simulación planificada sin problemas. |
+| 1 | Un error previsto en el perfil, el harness, el proyecto o el adaptador, una escritura que falló y se deshizo, o un `--clean` que no pudo terminar. También `harness.tool_absent` y `harness.none_present`. |
+| 2 | Parcial: la ejecución se detuvo y algo que escribió sigue ahí, o la instalación [dejó un archivo como estaba](#un-archivo-que-se-deja-como-está). Consulta [una instalación que falla a la mitad](#una-instalación-que-falla-a-la-mitad). |
+| 64 | Error de uso: una opción o un comando desconocidos, o un valor de opción que falta o no es válido. Con `--json`, el error es un sobre JSON con el código `cli.usage`. |
 
-## Véase también
+## Ver también
 
-- `apothem installing` — alias en forma continua de este comando (documentado aquí; la CLI acepta ambas formas)
-- [apothem update](/docs/cli-reference/update) — vuelve a aplicar el perfil actual a un entorno
-- [apothem verify](/docs/cli-reference/verify) — confirma que el adaptador está activo
-- [Primeros pasos](/docs/install) — guía de instalación completa
+- `apothem installing` y `apothem Installing`: alias de este comando
+- [apothem update](/docs/cli-reference/update): vuelve a escribir la configuración
+- [apothem verify](/docs/cli-reference/verify): comprueba una instalación
+- [Instalación](/docs/install): instala Apothem mismo

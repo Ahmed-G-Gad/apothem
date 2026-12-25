@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for `hooks.proactive_compaction_tracker`.
 
 Covers the per-session PostToolUse activity tracker: the counter increments per
@@ -419,3 +417,108 @@ class TestDispatchRouting:
         self._feed_stdin(monkeypatch, _payload())
         dispatch.dispatch("PostToolUse", "posttooluse-proactive-compaction", False)
         assert json.loads(capsys.readouterr().out) == {}
+
+
+def test_the_profile_sets_the_advisory_limits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import orchestration_settings as orch
+
+    profile = tmp_path / "profile.yaml"
+    profile.write_text(
+        "context:\n  advisory_limit: 1\n  advisory_tool_calls: 2\n"
+        "  advisory_output_bytes: 50\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(orch, "profile_path", lambda: profile)
+    for name in (pct.TOOL_THRESHOLD_ENV, pct.OUTPUT_THRESHOLD_ENV):
+        monkeypatch.delenv(name, raising=False)
+
+    assert pct.resolve_thresholds() == pct.Thresholds(tool_calls=2, output_bytes=50)
+    fired = [bool(pct.evaluate(_payload("limits"))) for _ in range(6)]
+    assert fired == [False, True, False, False, False, False]
+    monkeypatch.setenv(pct.TOOL_THRESHOLD_ENV, "7")
+    assert pct.resolve_thresholds().tool_calls == 7
+
+
+def test_unknown_window_sizes_are_given_by_the_caller() -> None:
+    sizes = {"save_state": 10, "compact": 20}
+    assert pct.advisory_level(9, None, 0, unknown_window=sizes) is None
+    assert pct.advisory_level(10, None, 0, unknown_window=sizes) == 1
+    assert pct.advisory_level(20, None, 0, unknown_window=sizes) == 2
+
+
+class TestMeasuredContextSettings:
+    """The ``context`` block reaching :func:`evaluate` with a measured size."""
+
+    @staticmethod
+    def _said(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, profile: str, sizes: list[int]
+    ) -> list[str]:
+        """Return which advisory each context size in *sizes* raised."""
+        import orchestration_settings as orch
+
+        path = tmp_path / "profile.yaml"
+        path.write_text(profile, encoding="utf-8")
+        monkeypatch.setattr(orch, "profile_path", lambda: path)
+        transcript = tmp_path / "t.jsonl"
+        payload = {**_payload("measured"), "transcript_path": str(transcript)}
+        said = []
+        for size in sizes:
+            record = {"type": "assistant", "message": {"usage": {"input_tokens": size}}}
+            transcript.write_text(
+                json.dumps(record, separators=(",", ":")) + "\n", encoding="utf-8"
+            )
+            message = str(pct.evaluate(payload).get("systemMessage", ""))
+            said.append(
+                "long"
+                if "session is long" in message
+                else "growing"
+                if "session is growing" in message
+                else ""
+            )
+        return said
+
+    @pytest.mark.parametrize(
+        ("limit", "expected"),
+        [
+            (1, ["growing", "", "", "", ""]),
+            (2, ["growing", "", "long", "", ""]),
+            (5, ["growing", "", "long", "", ""]),
+        ],
+    )
+    def test_the_long_session_advisory_is_never_repeated(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        limit: int,
+        expected: list[str],
+    ) -> None:
+        monkeypatch.setenv(pct.CONTEXT_WINDOW_ENV, "200000")
+        sizes = [110_000, 111_000, 160_000, 161_000, 162_000]
+        profile = f"context:\n  advisory_limit: {limit}\n"
+        assert self._said(tmp_path, monkeypatch, profile, sizes) == expected
+
+    def test_a_session_already_long_is_told_once(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv(pct.CONTEXT_WINDOW_ENV, "200000")
+        said = self._said(
+            tmp_path,
+            monkeypatch,
+            "context:\n  advisory_limit: 5\n",
+            [160_000, 161_000, 162_000],
+        )
+        assert said == ["long", "", ""]
+
+    def test_the_marks_for_an_unknown_window_come_from_the_profile(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        for name in (pct.CONTEXT_WINDOW_ENV, pct._HARNESS_WINDOW_ENV):
+            monkeypatch.delenv(name, raising=False)
+        profile = (
+            "context:\n  unknown_window_tokens:\n"
+            "    save_state: 1000\n    compact: 2000\n"
+        )
+        said = self._said(tmp_path, monkeypatch, profile, [900, 1000, 1500, 2000])
+        assert said == ["", "growing", "", "long"]

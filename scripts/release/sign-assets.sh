@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
 
 # Cosign keyless-OIDC sign-blob recipe for the GitHub Releases asset matrix.
 #

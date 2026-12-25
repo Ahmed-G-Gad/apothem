@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Run a program with a time limit that holds for every program it starts.
 
 Why this module exists. The conformity gate runs each standalone validator as a
@@ -735,6 +733,11 @@ def decode_output(data: bytes, *, file_names: bool = False) -> str:
     if file_names:
         return data.decode(_NAME_ENCODING, "surrogateescape")
     return data.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
+
+
+def encode_output(output: str) -> bytes:
+    """Return the bytes :func:`decode_output` read with *file_names* set."""
+    return output.encode(_NAME_ENCODING, "surrogateescape")
 
 
 def _stop(process: subprocess.Popen[bytes], job: _Job, *, group: bool) -> None:

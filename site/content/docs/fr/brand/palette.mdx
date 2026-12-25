@@ -1,43 +1,31 @@
 ---
-title: "Palette de marque"
-description: "Couleurs de marque principales d'Apothem et les quinze couleurs de marque des environnements, qui sont définies sur la page Couleurs des environnements. La source unique de vérité pour les couleurs principales est constituée des jetons de design canoniques dans assets/design-tokens.css ; le site reflète ces valeurs."
+title: "Palette de la marque"
+description: "Les couleurs de texte, d'accent et de fond d'Apothem en mode clair et en mode sombre, le token de chacune, et l'endroit où elles sont définies."
 machineTranslated: true
-sourceHash: "3bcc75f8676fd187"
+sourceHash: "8f035a360588024f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Palette principale
+| Rôle | Token | Mode clair | Mode sombre |
+|---|---|---|---|
+| Titres et texte principal | `--apothem-text` | slate-900 `#0f172a` | slate-50 `#f8fafc` |
+| Corps du texte | `--apothem-text-muted` | slate-600 `#475066` | slate-300 `#c2ccda` |
+| Liens et éléments sélectionnés | `--apothem-accent-text` | emerald-700 `#047857` | emerald-400 `#34d399` |
+| Icônes, bordures et contours de focus | `--apothem-accent-graphic` | emerald-600 `#059669` | emerald-400 `#34d399` |
+| Fond de page | `--apothem-surface` | slate-50 `#f8fafc` | slate-900 `#0f172a` |
+| Fond de l'en-tête et de la navigation | `--apothem-surface-sunken` | slate-100 `#eef2f7` | slate-950 `#080c15` |
 
-La palette canonique — la rampe neutre slate, la rampe d'accent emerald et les
-teintes sémantiques — appartient aux jetons de design définis dans
 [`assets/design-tokens.css`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/design-tokens.css)
-(et son miroir `assets/design-tokens.json`). Le thème du site dans
-[`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css)
-reformule les valeurs des jetons sémantiques en OKLCH dans les variables CSS que consomme le thème
-Fumadocs : les variables de fond de page, de texte, de couleur primaire, de bordure et d'anneau de focus
-se résolvent exactement sur les paliers des jetons (la vérification `lib/theme-tokens.test.mjs`
-impose ces paliers aux variables de fond, de premier plan, de couleur primaire et d'anneau). Les
-rampes `apothem-*`, `polygon-*` et `field-*` déclarées dans le même fichier sont des approximations
-dérivées des rampes de jetons, et non des copies, et ne font pas partie de la spécification. Chaque
-valeur ci-dessous est un palier de la rampe slate ou emerald des jetons de design ; un nom de palier
-tel que slate-600 renvoie à la valeur de cette rampe.
+définit ces valeurs, avec une copie pour les outils dans `design-tokens.json`.
+[`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md)
+donne chaque nuance d'ardoise et d'émeraude, les rapports de contraste, la typographie et
+l'espacement. Les couleurs des autres outils sont sur la page
+[Couleurs des harnais](/docs/brand/harness-colors).
 
-| Rôle | Jeton (CSS) | Mode clair | Mode sombre | Usage |
-|---|---|---|---|---|
-| Primaire | `--apothem-text` | slate-900 `#0f172a` | slate-50 `#f8fafc` | Titres, texte de navigation, surfaces de lecture principales. |
-| Accent | `--apothem-accent-text` | emerald-700 `#047857` | emerald-400 `#34d399` | Liens actifs, anneaux de focus, navigation sélectionnée. |
-| Texte du corps | `--apothem-text-muted` | slate-600 `#475066` | slate-300 `#c2ccda` | Texte de prose par défaut. |
-| Fond du corps | `--apothem-surface` | slate-50 `#f8fafc` | slate-900 `#0f172a` | Arrière-plan par défaut. |
-| Fond de navigation | `--apothem-surface-sunken` | slate-100 `#eef2f7` | slate-950 `#080c15` | Bandes d'en-tête et de navigation. |
+## Changer une couleur
 
-## Palette des environnements
-
-Les couleurs des environnements se trouvent dans [Couleurs des environnements](/docs/brand/harness-colors). La marque Apothem ne porte aucune couleur d'environnement ; son hexagone, son nœud central et ses nœuds terminaux sont décrits dans la section sur la marque de [`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md). Les couleurs des environnements sont définies sur cette page-là, et non dans les jetons de design ni dans [`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css), qui ne portent que la palette principale.
-
-## Usage dans la documentation
-
-La palette est reliée via la feuille de styles globale `site/app/global.css`, importée par la mise en page racine. Les variantes de mode clair et sombre basculent avec l'état de la classe `.dark` du thème.
-
-## Mises à jour
-
-La palette n'est mise à jour que lorsqu'une couleur principale change (slate / emerald) ou qu'un environnement ratifie un changement de couleur de marque en amont. Les changements par environnement se propagent de manière atomique à travers [Couleurs des environnements](/docs/brand/harness-colors) et chaque master SVG concerné sous `assets/src/`.
+Rien n'importe les tokens. Le site les répète, en OKLCH, dans
+[`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css) :
+changez donc les deux fichiers, cette page et chaque SVG de `assets/src/` qui utilise la couleur.
+`site/lib/theme-tokens.test.mjs` échoue quand la couleur de fond, de texte, principale ou de contour
+de focus du site diffère de son token. Les valeurs `apothem-*`, `polygon-*` et `field-*` de
+`global.css` sont des approximations et ne font pas partie de cette palette.

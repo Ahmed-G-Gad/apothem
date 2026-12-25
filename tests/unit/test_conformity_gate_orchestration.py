@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the conformity-gate orchestration hardening (C2 / C6).
 
 Covers:
@@ -27,8 +25,8 @@ from apothem.conformity._corpus import TrackedEntry
 def test_load_check_is_memoized_by_module_name() -> None:
     """Two loads of the same matcher return the identical callable object."""
     gate._load_check.cache_clear()
-    first = gate._load_check("file_header_grep")
-    second = gate._load_check("file_header_grep")
+    first = gate._load_check("hedging_grep")
+    second = gate._load_check("hedging_grep")
     assert first is second
     info = gate._load_check.cache_info()
     assert info.hits >= 1
@@ -138,7 +136,7 @@ def test_edit_payload_noop_emits_stderr_note(
 ) -> None:
     """A stale Edit payload (old_string absent) notes the reconstruction no-op."""
     target = tmp_path / "existing.py"
-    target.write_text("# SPDX-License-Identifier: MIT\n\nx = 1\n", encoding="utf-8")
+    target.write_text("x = 1\n", encoding="utf-8")
 
     payload = json.dumps(
         {

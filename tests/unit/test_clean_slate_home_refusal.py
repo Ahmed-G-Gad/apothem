@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``install --clean`` refuses a home directory it cannot safely work under.
 
 Every clean-slate target lies under the home, so the step stops before it

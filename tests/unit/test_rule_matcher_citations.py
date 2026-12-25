@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Matcher-citation resolution guard for shipped Markdown surfaces.
 
 Every ``conformity/<name>.py`` path cited in a shipped Markdown surface under

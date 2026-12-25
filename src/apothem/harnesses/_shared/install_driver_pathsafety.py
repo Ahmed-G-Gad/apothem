@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Path-escape / symlink / case-fold guards and write-root resolution."""
 
 from __future__ import annotations
@@ -287,13 +285,18 @@ def _skip_links_into(
 
     Copying a tree over a folder that still holds a link would write through
     the link. Paths are compared by name, never resolved, so a link is matched
-    as the entry it is rather than the folder it points to.
+    as the entry it is rather than the folder it points to. Each entry is also
+    checked on disk: a volume can ignore case where the names here do not.
     """
     kept = _lexical_set(links)
 
     def skip(folder: str, names: list[str]) -> set[str]:
         here = dest / Path(folder).relative_to(source)
-        return {name for name in names if _lexical_key(here / name) in kept}
+        return {
+            name
+            for name in names
+            if _lexical_key(here / name) in kept or _is_link(here / name)
+        }
 
     return skip
 
@@ -305,6 +308,22 @@ KEPT_LINKS = "kept_links"
 def kept_links_detail(links: list[Path]) -> dict[str, str]:
     """Return the ``detail`` entry that records the paths a removal left in place."""
     return {KEPT_LINKS: "\n".join(_path_text(link) for link in links)} if links else {}
+
+
+def kept_paths(result: MaterializationResult | None) -> list[Path]:
+    """Return the paths :func:`kept_links_detail` recorded on *result*.
+
+    Only ``\n`` separates them: a name may hold other line breaks (``U+2028``,
+    ``\x85``), which :meth:`str.splitlines` would split on.
+
+    Args:
+        result: The result of a removal, or ``None`` when none ran.
+
+    Returns:
+        The paths in the order recorded; empty when nothing stayed.
+    """
+    recorded = "" if result is None else result.detail.get(KEPT_LINKS, "")
+    return [Path(kept) for kept in recorded.split("\n") if kept]
 
 
 def _remove_tree_keeping_links(top: Path) -> list[Path]:
@@ -604,7 +623,7 @@ def _validate_target_path(
             "error",
             operation,
             target,
-            "target escapes the allowed materialization root",
+            "target escapes the folders Apothem may write to",
             detail=detail,
         )
     symlink = _unsafe_symlink(

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Knowledge-Wiki Page Templates
 
 Reference for the [`knowledge-wiki`](../SKILL.md) skill. Every file the skill writes into a base follows one of the shapes below. Placeholders in angle brackets are filled per page; everything else is literal, because the lint checks match on it.
@@ -56,6 +54,7 @@ One line per page, redirect and retired stubs included (their description starts
 
 - 2026-10-24 | create | vaswani-2017-attention | source page, status active
 - 2026-10-24 | ingest | vaswani-2017-attention | F1, basis full-text, focus: does attention replace recurrence
+- 2026-10-25 | create | new-id | renamed from old-id
 - 2026-10-25 | rename | old-id | now new-id, redirect stub left
 - 2026-10-25 | update | some-entity | relation added from vaswani-2017-attention#F1
 - 2026-10-26 | retire | some-id | withdrawn, reason in page
@@ -63,7 +62,7 @@ One line per page, redirect and retired stubs included (their description starts
 - 2026-10-27 | baseline | all | pages=41; last=2026-10-26|retire|some-id
 ```
 
-Each line is `- <date> | <operation> | <id or all> | <detail>`. Operations are `create` (a new page), `ingest` (a new focus block on a source page), `update` (an edit to an entity or synthesis page), `rename`, `retire`, `lint`, `baseline`. Lines are only ever appended; an earlier line is never edited or removed. A correction is a new line.
+Each line is `- <date> | <operation> | <id or all> | <detail>`. Operations are `create` (a new page, a renamed page's new ID included), `ingest` (a new focus block on a source page), `update` (an edit to an entity or synthesis page), `rename`, `retire`, `lint`, `baseline`. Lines are only ever appended; an earlier line is never edited or removed. A correction is a new line.
 
 ## Source page
 
@@ -176,7 +175,13 @@ created: "<date>"
 ## Disagreements
 
 - [[source-id#F1]] says X; [[other-source-id#F2]] says Y. Not resolved.
+
+## Gaps
+
+- <subject the sources leave open, or `none`>
 ```
+
+A synthesis saved from `--mode synthesize` keeps its four sections: Consensus becomes `Answer so far` plus `Evidence`, Contested becomes `Disagreements`, Singletons stay in `Evidence`, and Gaps keeps its own heading. Each `Evidence` line ends with its confidence label (`confirmed`, `single source`, `inferred`, or `gap`). A claim from a source that has no page in the base cites its source anchor (path plus heading, line range, or quoted span) instead of a block.
 
 ## Relation line grammar
 
@@ -202,7 +207,7 @@ redirect: "<new-id>"
 Moved to [[<new-id>]].
 ```
 
-Create the stub in the same directory as the original, update the index line for the old ID to say `redirect to [[new-id]]`, add the new page to the index, and log a `rename` line. Links to the old ID keep resolving; lint reports them as informational so they can be updated later.
+Create the stub in the same directory as the original, update the index line for the old ID to say `redirect to [[new-id]]`, add the new page to the index, and log a `create` line for the new ID, then a `rename` line for the old one. Links to the old ID keep resolving; lint reports them as informational so they can be updated later.
 
 ## Retired stub
 

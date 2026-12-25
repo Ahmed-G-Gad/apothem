@@ -1,37 +1,43 @@
 ---
-title: "Niveles de seriedad"
-description: "Los cuatro niveles de seriedad — cómo Apothem escala la gobernanza según el nivel de compromiso."
+title: "Niveles de rigor"
+description: "Los cuatro niveles de rigor: cómo Apothem ajusta la gobernanza al grado de compromiso."
 machineTranslated: true
-sourceHash: "0389cd4831c89c08"
+sourceHash: "b917528b5d7d70b5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem escala la carga de gobernanza según el nivel de compromiso. Una exploración
-rápida no necesita commits firmados; un lanzamiento a producción sí.
+Un experimento desechable necesita menos proceso que una publicación pública. El
+nivel que eliges indica a las reglas y los comandos de Apothem cuánto aplicar. El
+predeterminado es `PERSONAL_USE`.
+
+```bash
+apothem profile set seriousness SHARED
+apothem update --harness <name>
+```
+
+Para elegir un nivel solo para un plan, usa `/plan-generate --seriousness SHARED`.
 
 ## Los cuatro niveles
 
-| Nivel | Cuándo usarlo | Piso de gobernanza |
-|-------|---------------|--------------------|
-| **EXPLORING** | Prototipos, experimentos desechables | Lint + pruebas + los mandatos centrales (evaluación crítica, razonamiento de la mejor solución, honestidad directa) |
-| **PERSONAL_USE** | Herramientas personales, scripts locales | + Verificación de tipos + commits por fase + PROGRESS.md |
-| **SHARED** | Proyectos de equipo, código abierto | + las comprobaciones fallidas bloquean la ejecución + commits por tarea + documentación completa + revisión en paralelo |
-| **PUBLIC_LAUNCH** | Servicios en producción, paquetes publicados | + Escaneos de seguridad + commits firmados + semver + re-revisión obligatoria |
+| Nivel | Úsalo para | Commits | Informe de cada fase | Revisión del plan |
+|------|-------------|---------|------|------|
+| `EXPLORING` | Prototipos, experimentos | Opcionales | Una línea | No se comprueba |
+| `PERSONAL_USE` | Tus propias herramientas y scripts | Después de cada fase | Corto | Opcional |
+| `SHARED` | Proyectos de equipo y de código abierto | Después de cada tarea | Estándar | Te pregunta antes de construir un plan que nadie revisó; una revisión fallida detiene la construcción, salvo que la anules con un motivo |
+| `PUBLIC_LAUNCH` | Servicios en producción, paquetes publicados | Después de cada tarea, firmados con GPG (`git commit -S`) | Estándar, con lecciones aprendidas | Se detiene hasta que el plan tenga una revisión completa; una revisión fallida no se puede anular |
 
-## Valor predeterminado puntual
+Las comprobaciones del propio proyecto se ejecutan en todos los niveles; lo que
+cubren crece con el nivel. Las diez normas de trabajo obligatorias también se aplican
+en todos los niveles, como preguntar cuando algo no está claro, buscar la mejor
+solución y ser honesto sobre los problemas; los niveles más altos las exigen con
+más rigor.
 
-Cuando no se especifica un nivel de seriedad, Apothem usa por defecto **PERSONAL_USE**.
+Muchas reglas tienen una tabla "Seriousness Scaling" con lo que piden en cada nivel.
+Por ejemplo, la regla de Python pide anotaciones de tipos en `EXPLORING`, una
+auditoría de seguridad en `SHARED`, y `mypy --strict` y una auditoría de
+dependencias en `PUBLIC_LAUNCH`.
 
-## Gobernanza mínima viable
+## Subir de nivel
 
-En EXPLORING, tres mandatos transversales se aplican siempre independientemente del nivel:
-- CM-1 (Evaluación Crítica)
-- CM-5 (Mejor Solución)
-- CM-10 (Honestidad Brutal)
-
-## Escalada de nivel
-
-El nivel de seriedad puede escalarse a mitad de proyecto. Cuando un proyecto
-PERSONAL_USE asciende a SHARED, ejecuta el barrido local completo de preparación para
-el lanzamiento a fin de detectar cualquier brecha de gobernanza acumulada en el nivel
-inferior.
+Puedes subir el nivel en cualquier momento. Cuando un proyecto pasa de
+`PERSONAL_USE` a `SHARED`, ejecuta `/release check` para encontrar lo que el nivel
+inferior dejó pasar.

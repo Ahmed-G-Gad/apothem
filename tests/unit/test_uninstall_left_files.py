@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """An uninstall that cannot finish says so, and says what to do.
 
 A file Apothem wrote alone that another program holds open cannot be
@@ -35,7 +33,7 @@ def _install(project: Path, tmp_path: Path) -> None:
     installed = _cli(
         "install",
         "--harness",
-        "cursor",
+        "grok-build",
         "--project",
         str(project),
         "--profile",
@@ -85,7 +83,7 @@ def test_a_rules_file_that_is_not_utf8_gets_the_fix_not_a_decoding_error(
     rules.write_bytes(rules.read_bytes() + b"\nnotes in cp1252: caf\xe9\n")
 
     result = _cli(
-        "uninstall", "--harness", "cursor", "--project", str(project), "--yes"
+        "uninstall", "--harness", "grok-build", "--project", str(project), "--yes"
     )
 
     text = " ".join(result.output.split())
@@ -136,9 +134,9 @@ def test_the_no_record_note_quotes_the_folder_as_commands_do(
         "kept",
         detail={"kept_reason": "no-record"},
     )
-    run = MaterializationRun(harness="cursor", dry_run=False, results=(kept,))
+    run = MaterializationRun(harness="grok_build", dry_run=False, results=(kept,))
 
-    note = _no_record_message(run, "cursor", project=folder)
+    note = _no_record_message(run, "grok-build", project=folder)
 
     named = on_windows if os.name == "nt" else elsewhere
     assert note.endswith(
@@ -167,12 +165,14 @@ def test_the_no_record_note_puts_a_file_with_a_marker_left_first() -> None:
         "BEGIN marker with no END marker",
         detail={MARKER_LEFT: "1"},
     )
-    run = MaterializationRun(harness="cursor", dry_run=False, results=(kept, endless))
+    run = MaterializationRun(
+        harness="grok_build", dry_run=False, results=(kept, endless)
+    )
 
-    note = _no_record_message(run, "cursor", project=folder)
+    note = _no_record_message(run, "grok-build", project=folder)
     plain = _no_record_message(
-        MaterializationRun(harness="cursor", dry_run=False, results=(kept,)),
-        "cursor",
+        MaterializationRun(harness="grok_build", dry_run=False, results=(kept,)),
+        "grok-build",
         project=folder,
     )
 

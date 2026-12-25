@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 Dynamic-eval / unsafe-deserialization guard — advisory prompt-injection defense.
 
 > Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI.
@@ -44,7 +42,7 @@ No action. The guard is scoped to the dynamic-evaluation and unsafe-deserializat
 
 Dynamic evaluation or unsafe deserialization in {path}: {primitives}. If its input can come from a model, a tool result or the network, ask the operator before it lands; the recommended fix is a non-evaluating equivalent (dispatch table, argument-vector subprocess, safe loader).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** The advisory flag on dynamic evaluation or unsafe deserialization of untrusted or model-derived input in a Write, Edit, or Bash command.
 - **Established by ↑** The PreToolUse Write, Edit, and Bash registrations in `hooks/hooks.json` and the harness settings templates. `rules/code-craft-conventions.md` (M13.8 security-conscious code: no `eval` or `exec` on untrusted input).

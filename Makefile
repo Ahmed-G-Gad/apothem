@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-# Makefile — apothem build / validate / release runner.
+# Makefile — Apothem build / validate / release runner.
 #
 # Make is the canonical orchestration surface for every cross-tool target.
 # Each target invokes the tool
@@ -13,15 +11,14 @@ PIP          ?= $(PYTHON) -m pip
 PYTEST       ?= $(PYTHON) -m pytest
 RUFF         ?= $(PYTHON) -m ruff
 MYPY         ?= $(PYTHON) -m mypy
-INJECT       ?= $(PYTHON) scripts/inject-header.py
 CONFORMITY   ?= $(PYTHON) -m apothem.conformity.gate
 AUDIT_ALL    ?= $(PYTHON) scripts/dev/audit_all.py
 VALIDATE     ?= $(PYTHON) scripts/dev/validate_ecosystem.py
 
 .DEFAULT_GOAL := help
-.PHONY: help install uninstall update lint format test validate \
-        validate-ecosystem audit release plans-doctor headers-doctor \
-        headers-fix ai-surfaces-doctor benchmarks clean
+.PHONY: help install uninstall update lint format test test-fast validate \
+        validate-ecosystem audit release plans-doctor \
+        ai-surfaces-doctor benchmarks clean
 
 # ----- meta ----------------------------------------------------------
 
@@ -35,13 +32,12 @@ help:
 	@echo "  lint                   Run ruff check, ruff format --check, and mypy (strict, scoped)."
 	@echo "  format                 Run ruff format and ruff check --fix (both write); follow with lint to verify."
 	@echo "  test                   Run pytest across tests/."
+	@echo "  test-fast              Run pytest --fast, a quick local pass: every test but those tests/_shared/slow-tests.txt names."
 	@echo "  validate               Run the conformity gate --all --strict (every standalone validator; findings fail the run)."
 	@echo "  validate-ecosystem     Run validate_ecosystem.py (structural + frontmatter validator)."
 	@echo "  audit                  Run audit_all.py (drift / inventory / classification refresh)."
 	@echo ""
 	@echo "  plans-doctor           Check that no plans sit in a global folder and that the instruction files carry the plans rule."
-	@echo "  headers-doctor         Run inject-header.py --mode check across every applicable file (read-only check)."
-	@echo "  headers-fix            Run inject-header.py --mode fix-in-place across every applicable file."
 	@echo "  ai-surfaces-doctor     Run multi-surface-coherence + copilot-instructions-presence + license-author-consistency."
 	@echo ""
 	@echo "  benchmarks             Run src/apothem/benchmarks/ per-class budget verifiers."
@@ -73,6 +69,9 @@ format:
 test:
 	$(PYTEST)
 
+test-fast:
+	$(PYTEST) --fast
+
 # ----- conformity surface --------------------------------------------
 
 validate:
@@ -87,12 +86,6 @@ audit:
 plans-doctor:
 	$(CONFORMITY) --check plans-discipline-language
 	$(CONFORMITY) --check no-global-plans
-
-headers-doctor:
-	$(INJECT) --mode check .
-
-headers-fix:
-	$(INJECT) --mode fix-in-place .
 
 ai-surfaces-doctor:
 	$(CONFORMITY) --check copilot-instructions-presence

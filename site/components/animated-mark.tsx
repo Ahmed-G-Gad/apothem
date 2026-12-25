@@ -1,9 +1,9 @@
-// SPDX-License-Identifier: MIT
+// The animated Apothem mark of the landing page.
 
 import { cn } from '@/lib/utils';
 
 /**
- * The animated apothem mark for the landing hero. Each SVG in public/ carries
+ * The animated Apothem mark for the landing hero. Each SVG in public/ carries
  * its own internal CSS animation (the emerald apothem drawing from the center
  * to the top edge, then the five quiet apothems fanning out) and a
  * `prefers-reduced-motion` guard that holds the static mark for visitors who

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the token-efficiency-grep validator (qualifier carve-out).
 
 Regression focus: the bare word "rather" is a content-free qualifier as an

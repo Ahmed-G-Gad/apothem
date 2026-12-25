@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Defense-in-depth only: npm gives the package.json "files" allowlist
 # precedence over a root .npmignore, so paths matched by "files" cannot be
 # re-excluded here. The authoritative bytecode/cache excludes are the "!"

@@ -1,55 +1,30 @@
 ---
 title: "品牌指南"
-description: "Apothem 品牌命名规范、徽标变体、配色方案以及一致品牌应用的资产指南。"
+description: "如何书写 Apothem 名称和标语、徽标表示什么，以及颜色和文件在哪里。"
 machineTranslated: true
-sourceHash: "76ec7b92acca34f4"
+sourceHash: "dfd5cde32ae642ef"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 使用两种形态的品牌规范：
+## 名称
 
-| 形态 | 用法 | 示例 |
+| 写法 | 用于 | 示例 |
 |---|---|---|
-| **Apothem** | 展示形态——所有正文、标题、界面、文档 | Apothem vX.Y.Z、Install Apothem |
-| **apothem** | 标识符形态——CLI 命令、包名、文件路径 | npx @ahmed-g-gad/apothem、apothem install |
+| **Apothem** | 指产品，用于所有正文和标题 | Install Apothem |
+| `apothem` | 指命令、包、路径或仓库 | `apothem install`, `npx @ahmed-g-gad/apothem` |
 
-切勿使用：ApoThem（驼峰式大小写）、Apo-them（带连字符）、APOTHEM（全大写），或在正文中使用小写的 `apothem`。`Apothem` 是唯一的展示形态。
+正文中不要写成 ApoThem、Apo-them、APOTHEM 或小写的 apothem。
 
-## 标语
-
-> one profile, every harness
-
-标语以小写书写，与文字标志锁定版和社交卡片上所呈现的完全一致。
+标语始终小写：**one profile, every harness**。
 
 ## 徽标
 
-Apothem 标记是一个规则的平顶六边形：六条边心距（apothem）从共同的中心呈扇形伸向每条边的中点，
-一个内切圆穿过这六个中点，中心处有一个源节点。通向顶边的边心距为翡翠色，其余五条为板岩色；
-其几何规格见 [`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md)。
-浅色与深色变体可在 `assets/logo.svg` 和
-`assets/logo-dark.svg` 取得。横向锁定版位于 `assets/logo-wordmark.svg` 和
-`assets/logo-wordmark-dark.svg`。
+标志是一个六边形，有六条线从中心连到各边中点。在几何学中，这样的线叫作边心距（apothem）。指向顶边的线是翡翠绿色，其余五条是石板灰色。它们并不代表工具的数量。浏览器 favicon
+是一个简化版本，在 16 px 下仍然清晰。
 
-浏览器收藏夹图标特意使用紧凑的 `assets/favicon.svg` 字母组合标识，而非完整的
-标记；在 16px 下，字母组合在浏览器标签页和固定界面中更清晰。
-
-参见[徽标用法](/docs/brand/logo-usage)了解允许的用途和留白要求。
-
-## 配色
-
-参见[配色方案](/docs/brand/palette)了解完整的颜色规范。
-
-## 工具配色
-
-参见[工具配色](/docs/brand/harness-colors)了解用于 mermaid 图表、工具页面和适配器
-状态指示器的逐工具品牌色表。
-
-## 资产配色理念
-
-Apothem 标记上的外围节点是装饰性几何——它们唤起中心辐射式架构而不编码工具数量，
-因此随着适配器的增加，标记保持稳定。工具配色的颜色分配位于[工具配色](/docs/brand/harness-colors)；
-无障碍姿态和逐界面传播规则记录在该页面上。
-
-## 资产重建
-
-参见[重建配方](/docs/brand/rebuild-recipe)了解从主 SVG 重新生成栅格资产的说明。
+| 你需要 | 页面 |
+|---|---|
+| 徽标文件，以及可以怎样使用它 | [徽标使用](/docs/brand/logo-usage) |
+| 品牌颜色 | [调色板](/docs/brand/palette) |
+| 图示中每个工具的颜色 | [工具颜色](/docs/brand/harness-colors) |
+| 修改 SVG 后重新生成图片文件 | [重建方法](/docs/brand/rebuild-recipe) |
+| 几何、令牌、字体、间距和对比度 | [`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md) |

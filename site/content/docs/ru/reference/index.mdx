@@ -1,26 +1,43 @@
 ---
 title: "Справочник"
-description: "Навигируемый реестр классов артефактов с путями и дисковыми раскладками для правил, команд, навыков, делегированных работников, хуков, серверов MCP, настроек и output-стилей."
+description: "Команды, параметры, ключи профиля, поставляемые артефакты, форматы файлов и соглашения, которым следуют участники проекта."
 machineTranslated: true
-sourceHash: "93f0ade262ddea71"
+sourceHash: "418bcb9400114dd5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Справочник по классам артефактов. Каждая страница описывает назначение класса, дисковую раскладку, контракт frontmatter и реестр, перечисляющий каждый экземпляр.
+## Использование Apothem
 
-Ниже показаны пути относительно репозитория; каждый адаптер материализует их в свой нативный каталог конфигурации (напр. `~/.claude/` для адаптера Claude Code — см. [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) для назначений каждого окружения).
+| Что найти | Страница |
+|---|---|
+| Все команды, параметры и коды выхода | [Командная строка](/docs/reference/cli) |
+| Все ключи профиля, их значения и значения по умолчанию | [Поля профиля](/docs/reference/profile-fields) |
+| Куда каждый харнесс получает свои файлы | [Реестр харнессов](/docs/reference/harness-registry) |
+| На какой модели выполняется задача | [Маршрутизация моделей](/docs/reference/model-routing) |
+| Разрешения и хуки в `settings.json` для Claude Code | [Настройки](/docs/reference/settings), [Справочник настроек](/docs/reference/settings-reference) |
 
-| Класс | Страница | Путь к источнику относительно репозитория |
-|-------|------|--------------|
-| `CLAUDE.md` | [CLAUDE.md](/docs/reference/claude-md) | `CLAUDE.md` |
+## Что поставляется, по видам
+
+Пути указаны относительно репозитория. Каждая установка преобразует файлы в
+формат и папку самого харнесса.
+
+| Вид | Страница | Источник |
+|---|---|---|
 | Правила | [Правила](/docs/reference/rules) | `src/apothem/rules/` |
 | Команды | [Команды](/docs/reference/commands) | `src/apothem/commands/` |
 | Навыки | [Навыки](/docs/reference/skills) | `src/apothem/skills/` |
-| Делегированные работники | [справочная страница](/docs/reference/agents) | см. блок canonical-paths |
+| Помощники (субагенты) | [Помощники](/docs/reference/agents) | `src/apothem/agents/` |
 | Хуки | [Хуки](/docs/reference/hooks) | `src/apothem/hooks/` |
-| Серверы MCP | [Серверы MCP](/docs/reference/mcp) | общий профиль — `mcp_servers` |
-| Настройки | [Настройки](/docs/reference/settings) | `src/apothem/harnesses/claude_code/templates/settings.json` |
-| Output-стили | [Output-стили](/docs/reference/output-styles) | `src/apothem/output-styles/` |
-| Реестр окружений | [Реестр окружений](/docs/reference/harness-registry) | `src/apothem/lib/harness_registry.py` |
+| Стили вывода | [Стили вывода](/docs/reference/output-styles) | `src/apothem/output-styles/` |
+| MCP-серверы | [MCP-серверы](/docs/reference/mcp) | `mcp_servers` в вашем профиле |
 
-Полный канонический реестр живёт в группах артефактов (`rules/`, `commands/`, `skills/`, `agents/`, `hooks/`). Эта страница отражает этот реестр в навигируемой форме.
+На странице [реестров артефактов](/docs/reference/artifact-registries) подсчитаны
+элементы каждого вида и сказано, какие из них можете запустить только вы.
+
+## Участие в проекте
+
+| Тема | Страница |
+|---|---|
+| Frontmatter | [Обязательные ключи](/docs/reference/frontmatter-schema), [шаблоны и версии](/docs/reference/artifact-schema) |
+| Стиль | [Имена](/docs/reference/naming-conventions), [Markdown](/docs/reference/markdown-conventions), [тексты](/docs/reference/prose-conventions), [коммиты](/docs/reference/commit-conventions) |
+| Репозиторий | [Дерево каталогов](/docs/reference/directory-tree), [`CLAUDE.md`](/docs/reference/claude-md), [файлы инструкций](/docs/reference/ai-conventions), [лицензирование](/docs/reference/licensing), [фиксация версий зависимостей](/docs/reference/dependency-pinning-manifest) |
+| Планы | [Порядок работы с планами](/docs/reference/plans-discipline) |

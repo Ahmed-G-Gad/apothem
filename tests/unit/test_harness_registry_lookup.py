@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for harness-registry lookup + id-conversion helpers.
 
 ``get_harness_entry`` resolves a reference (public id OR package key) to its

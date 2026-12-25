@@ -1,55 +1,47 @@
 ---
-title: "Раскладка исходного кода"
-description: "Почему Apothem использует раскладку src/ и как организовано дерево."
+title: "Структура исходного кода"
+description: "Почему Apothem использует структуру src/ и как организовано дерево."
 machineTranslated: true
-sourceHash: "8626e36ce01afc61"
+sourceHash: "e5c021b414da1104"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem принял [src-layout от PyPA](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/), разместив весь импортируемый код на Python под `src/apothem/`.
-
-## Почему src-layout
-
-- **Изоляция импорта.** `import apothem` разрешается, только когда `src/` находится в пути
-  (движок запускается как `PYTHONPATH=src python -m apothem`), что предотвращает случайный
-  импорт рабочего дерева из постороннего каталога.
-- **Самодостаточная среда выполнения.** Apothem запускается прямо из чекаута, а его
-  зависимости вендорены под `src/apothem/_vendor/` — шаг установки не требуется.
-  src-layout чётко отделяет эту импортируемую поверхность от инструментария,
-  тестов и скриптов репозитория.
-- **Чистый дистрибутив.** Та же раскладка даёт корректно сформированные sdist и wheel
-  (и необязательную редактируемую установку `pip install -e .`), содержимое которых в точности
-  совпадает с тем, что поставляется, без просачивания посторонних модулей верхнего уровня.
+Всё, что поставляет Apothem, лежит в `src/apothem/` по
+[схеме src layout от PyPA](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/).
+`import apothem` работает, только когда `src/` есть в пути, поэтому посторонняя папка
+не импортирует рабочее дерево по ошибке, а sdist и wheel содержат только то, что
+поставляется.
 
 ## Структура дерева
 
 ```
 src/apothem/
-    _vendor/        vendored third-party dependencies
-    agents/         persistent agent definitions (*.md)
-    audit/          inventory and provenance tools
-    benchmarks/     performance benchmarks
-    cli/            Click CLI (top-level commands listed below the tree)
-    commands/       slash command definitions (*.md)
-    conformity/     mechanical gate checkers (*_grep.py)
-    harnesses/      one sub-package per harness adapter (17 adapters)
-    hooks/          hook dispatcher + message files
-    lib/            shared Python library
+    _vendor/        bundled third-party packages
+    agents/         helper definitions (*.md)
+    audit/          inventory and drift scanners
+    benchmarks/     performance benchmark drivers
+    cli/            the command line
+    commands/       slash-command definitions (*.md)
+    conformity/     the gate and its validators (*_grep.py)
+    harnesses/      one package per harness adapter (20)
+    hooks/          hook dispatcher, handlers and message files
+    lib/            shared code: profile, registry, install building blocks
     output-styles/  output-style definitions (*.md)
-    rules/          behavioral rules (*.md)
-    schemas/        YAML/JSON schemas
-    skills/         reusable skill templates (folder/SKILL.md)
+    rules/          rules (*.md)
+    schemas/        JSON schemas and their data files
+    skills/         skills, one folder each with a SKILL.md
     statuslines/    statusline definition and renderer
-    templates/      reusable template artifacts
+    templates/      plan and ledger templates
 ```
+
+Python-код находится в `audit/`, `benchmarks/`, `cli/`, `conformity/`, `harnesses/`,
+`hooks/`, `lib/` и `statuslines/`. В остальных папках лежит содержимое, которое
+устанавливают адаптеры. Как работать с каждой папкой, описано в её `README.md`.
 
 ### Команды CLI
 
-Приведённый ниже список генерируется из дерева команд Click.
-
 {/* apothem:generated-reference:start */}
 
-The `cli/` package registers 14 top-level commands:
+The `cli/` package registers 16 top-level commands:
 
 - [`apothem backups`](/docs/cli-reference/backups)
 - [`apothem completion`](/docs/cli-reference/completion)
@@ -57,26 +49,15 @@ The `cli/` package registers 14 top-level commands:
 - [`apothem doctor`](/docs/cli-reference/doctor)
 - [`apothem harnesses`](/docs/cli-reference/harnesses)
 - [`apothem install`](/docs/cli-reference/install)
+- [`apothem learning`](/docs/cli-reference/learning)
 - [`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace)
 - [`apothem profile`](/docs/cli-reference/profile)
 - [`apothem quickstart`](/docs/cli-reference/quickstart)
 - [`apothem rollback`](/docs/cli-reference/rollback)
+- [`apothem routing`](/docs/cli-reference/routing)
 - [`apothem status`](/docs/cli-reference/status)
 - [`apothem uninstall`](/docs/cli-reference/uninstall)
 - [`apothem update`](/docs/cli-reference/update)
 - [`apothem verify`](/docs/cli-reference/verify)
 
 {/* apothem:generated-reference:end */}
-
-## Импортируемые артефакты и артефакты конфигурации
-
-Многие элементы под `src/apothem/` — это конфигурационные артефакты в формате
-Markdown, а не модули Python. Импортируемая поверхность Python:
-
-- `src/apothem/cli/` (Click CLI, доступный как точка входа `apothem`)
-- `src/apothem/harnesses/` (17 суб-пакетов адаптеров окружений)
-- `src/apothem/lib/` (общая библиотека: профиль, реестр, материализатор, распространение)
-- `src/apothem/hooks/` (dispatch.py, lib/)
-- `src/apothem/conformity/` (механические grep-скрипты)
-- `src/apothem/audit/` (скрипты инвентаризации)
-- `src/apothem/benchmarks/` (драйверы тестов производительности)

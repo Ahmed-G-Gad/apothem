@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The compaction messages and memory rules say what the code does.
 
 These files are read by the model, so a wrong path in them sends work to the
@@ -56,12 +54,15 @@ def test_memory_rule_names_each_store() -> None:
     text = _flat(_RULES / "auto-memory.md")
     assert "`<project-root>/.apothem/memory/`" in text
     assert "records.json" in text
-    assert "no per-project memory folder" in text
+    assert "no project memory, or with it off" in text
+    assert "its own project memory that is on" in text
 
 
 def test_memory_topic_rule_names_the_fallback_tier() -> None:
-    text = _flat(_RULES / "auto-memory-topic-files.md")
+    # The topic-file guidance lives in the memory rule itself.
+    text = _flat(_RULES / "auto-memory.md")
     assert "`<project-root>/.apothem/memory/`" in text
+    assert "topic file" in text.lower()
 
 
 def _path_filter(path: Path) -> list[str]:
@@ -101,7 +102,8 @@ def test_plans_page_frontmatter_lists_the_schema_fields() -> None:
         (_SRC / "schemas" / "plan.schema.json").read_text(encoding="utf-8")
     )
     text = _PLANS_PAGE.read_text(encoding="utf-8")
-    block = text.split("Every plan file carries:", 1)[1].split("```", 2)[1]
+    anchor = "Every plan's entry file (for a quick plan, its `plan.md`) carries:"
+    block = text.split(anchor, 1)[1].split("```", 2)[1]
     fields = {line.split(":", 1)[0] for line in block.splitlines() if ":" in line}
     assert set(schema["required"]) <= fields
     assert "superseded" in block

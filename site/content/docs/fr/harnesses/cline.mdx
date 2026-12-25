@@ -1,0 +1,75 @@
+---
+title: "Cline"
+description: "Ce qu'Apothem met en place pour Cline : un fichier de règles global et des skills partagés pour la CLI, l'extension d'IDE et le SDK, où va chaque élément, et ce qui reste à vous."
+machineTranslated: true
+sourceHash: "cc1c9889f1113bf1"
+---
+
+Cline, l'assistant open source de Cline Bot, reçoit un fichier de règles qui s'applique
+dans chaque espace de travail, plus les skills d'Apothem. La CLI, l'extension d'IDE et le
+SDK les partagent. L'adaptateur est en disponibilité générale (GA).
+
+## Installer
+
+Installez d'abord la CLI de Cline : `npm install -g cline`, avec Node.js 20 ou plus récent
+([installation de Cline](https://docs.cline.bot/getting-started/installing-cline.md)). Puis :
+
+```bash
+apothem install --harness cline
+```
+
+## Ce qui est écrit
+
+| Chemin | Ce que c'est |
+| --- | --- |
+| `~/.cline/rules/apothem-rules.md` | Un bloc d'Apothem avec votre profil et les règles en bref. Votre texte autour reste |
+| `~/.cline/.apothem/` | Vos données : `contexts/`, `learning/` et `memory/` |
+| `~/.agents/skills/` | [Les skills, et les commandes sous forme de skills](/docs/harnesses#skills-in-your-user-home) |
+| `~/.config/apothem/rules/`, `templates/` | Les règles et modèles de fichiers complets que citent les skills |
+| `~/.config/apothem/agents/` | Les sous-agents d'Apothem, pour référence |
+
+- **Règles.** Le fichier n'a pas d'en-tête : Cline l'applique donc partout
+  ([rules](https://docs.cline.bot/customization/cline-rules.md)). Les autres fichiers de ce
+  dossier sont laissés tels quels. Cline lit aussi `.clinerules/`, `.cline/rules/` et
+  `AGENTS.md` dans un espace de travail, et une règle d'espace de travail l'emporte sur une
+  règle globale.
+- **Quels fichiers Cline lit à cet endroit.** Sa documentation ne le dit pas. Le code source
+  de la CLI, lu le 2026-12-21, lit les fichiers `.md`, `.markdown` et `.txt` à la racine du
+  dossier.
+- **Skills.** Cline en lance un quand votre demande correspond à sa description, ou quand
+  vous tapez `/` et le choisissez ([skills](https://docs.cline.bot/customization/skills.md)).
+  Apothem n'a pas confirmé ce que fait Cline d'une clé d'en-tête `SKILL.md` qu'il ne liste
+  pas.
+- **Sous-agents.** Cline ne documente aucun format de fichier pour son dossier `agents/`. Le
+  fichier de règles lui demande de lire le fichier d'un sous-agent et d'en donner le texte à
+  un sous-agent.
+- **Les hooks ne sont pas installés.** Cline les exécute comme du code dans un plugin
+  JavaScript ou TypeScript.
+- **MCP et paramètres restent à vous.** Apothem n'écrit ni `cline_mcp_settings.json` ni
+  `global-settings.json` dans `~/.cline/data/settings/`.
+- **Noms omis :** `goal`, `plan` et `research`. Cline n'en utilise aucun, mais d'autres
+  outils qui lisent `~/.agents/skills/` le font.
+
+**Navigateur et bureau :** Cline n'a pas d'outil de navigateur ni de bureau propre ; les deux viennent d'un serveur MCP que vous ajoutez.
+
+## Un autre dossier Cline
+
+Définissez `CLINE_DIR` : Cline et l'installation utilisent alors ce dossier au lieu de
+`~/.cline/` ([configuration](https://docs.cline.bot/getting-started/config.md)). Les skills
+et les fichiers de `~/.config/apothem/` ne bougent pas.
+
+- Définissez-la de la même façon là où vous exécutez Cline et là où vous exécutez Apothem.
+- Utilisez un chemin complet. Apothem ne développe pas un `~` en tête, et un chemin relatif
+  dépend du dossier où vous êtes.
+- Un chemin situé dans votre dossier personnel qu'un lien fait sortir de celui-ci arrête
+  l'installation et la désinstallation avant qu'elles ne changent quoi que ce soit.
+
+## Problèmes et solutions
+
+| Ce que vous voyez | Que faire |
+| --- | --- |
+| Le fichier de règles est dans le mauvais dossier | Vérifiez `CLINE_DIR`. Définissez-la comme Cline la voit, puis réinstallez |
+
+Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),
+[contrôle de conformité](/docs/harnesses#conformity-gate) et
+[problèmes courants](/docs/harnesses#common-problems).

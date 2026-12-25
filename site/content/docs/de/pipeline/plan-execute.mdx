@@ -1,71 +1,76 @@
 ---
 title: "/plan-execute"
-description: "/plan-execute — Führt eine bestimmte Phase aus einer Master-Plan-Suite mit Konformitätsprüfung aus."
+description: "Baut eine Phase eines geprüften Plans, testet sie, committet sie und prüft sie gegen die Spezifikation."
 machineTranslated: true
-sourceHash: "56c9471ef3c2050c"
+sourceHash: "8774e6e6fa4435bc"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Ausführer
-- **Pipeline-Position:** terminal
+Baut eine Phase einer Suite: Er erledigt ihre Aufgaben, committet unterwegs, führt die
+Prüfungen des Projekts aus, benutzt das Ergebnis wirklich und schreibt einen Bericht.
 
-Führt eine bestimmte Phase aus einer Master-Plan-Suite mit Konformitätsprüfung aus.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/plan-execute
+```text
+/plan-execute [path/to/plan-suite/] [phase-id] [--dry-run] [--no-pause] [--override]
 ```
 
-Mit Argumenten:
+Er startet nur, wenn Sie ihn eintippen.
 
-```bash
-/plan-execute [path/to/plan-suite/] [phase-id] [--dry-run]
-```
+| Argument | Was es tut |
+| --- | --- |
+| `path/to/plan-suite/` | Die Suite. Standard: [die neueste](/docs/pipeline#rules-the-plan-commands-share). |
+| `phase-id` | Eine Phase, etwa `03`; der Lauf endet nach ihr. Standard: die nächste offene Phase. |
+| `--dry-run` | Berichtet, was er bauen würde. Keine Dateien, keine Commits. |
+| `--no-pause` | Geht ohne Halt von Phase zu Phase. Ohne das Flag hält der Lauf nach jeder Phase. Die Profileinstellung `enforcement.continuous_execution: true` bewirkt dasselbe. |
+| `--override` | Überspringt die Prüfungen unten und vermerkt das. |
 
-## Eingaben
+## Bevor er baut
 
-Generierte + geprüfte Plan-Suite; geprüfte `_inputs/handoff-manifest.yml`
+| Er prüft | Wenn nicht |
+| --- | --- |
+| [`/plan-review`](/docs/pipeline/plan-review) hat die Suite bewertet, und ein Plan, dessen Teile zusammenpassen müssen, hat ein Design | `Blocked: run /plan-review first` |
+| Die Bereitschaft lautet `READY` und ist neuer als die letzte Änderung | `DIVERGES` oder `BLOCKED` stoppt den Lauf. Fehlt das Urteil oder ist es alt, empfiehlt er die Prüfung und fragt, ob er weitermachen soll. |
+| Die fertige Phase direkt davor lautet `CONFORMS` | Fehlt es oder ist es alt, führt er zuerst diese Prüfung aus. `DIVERGES` oder `BLOCKED` stoppt den Lauf. |
+| Die Phasen, von denen sie abhängt, sind abgeschlossen, und ihre Ausgaben existieren | Er hält an und fragt, wie es weitergehen soll. |
+| Das Projekt ist ein Git-Repository, bei einer Phase, die Dateien darin ändert | Er schlägt `git init` vor. Bei anderer Arbeit als Software dürfen Sie ablehnen; der Bericht führt dann jede Datei mit Zeitpunkt und Prüfsumme auf. |
 
-## Ausgaben
+Eine nicht bestandene Review-Bewertung stoppt den Build ab `SHARED`; bei `PUBLIC_LAUNCH`
+lässt sie sich nicht übergehen.
 
-REPORT.md-Dateien pro Phase, Codebasis-Artefakte, COMPLETION.md
+## Während und nach einer Phase
 
-## Nachgelagert
+- Jede Aufgabe, die Dateien im Projekt ändert, ist ein eigener Commit, ob die Arbeit nun
+  Code, ein Manuskript, ein Kurs oder ein Design ist; bei `PERSONAL_USE` darf eine Phase
+  ein einziger Commit sein. Die Dateien der Suite kommen nie in diese Commits. Haben sie
+  sich geändert, bietet er an, sie eigens zu committen, damit ein anderer Rechner von ihnen
+  aus weitermachen kann.
+- Hat sich die Arbeit weit von der Spezifikation entfernt, bietet er einen sauberen
+  Neustart an und wartet auf Ihre Antwort.
+- Anleitungen, die das Geänderte beschreiben, werden aktualisiert, und worauf die Arbeit
+  aufbaut (Pakete, Quellen, Datensätze, Genehmigungen, Lieferanten), wird geprüft.
+- `PROGRESS.md` wird nach jeder Aufgabe auf Stand gebracht und vollständig alle
+  `plan.progress_every_tasks` Aufgaben (Standard 3).
+- Eine fehlschlagende Prüfung bekommt `review.round_cap` (3) Korrekturrunden, dann fragt
+  er Sie.
+- Ist eine Phase blockiert, werden die von ihr abhängigen Phasen übersprungen, und der
+  Lauf geht zu einer, die nicht davon abhängt.
+- Jede Phase wird gegen die Spezifikation geprüft, bevor die nächste startet. Bei allem
+  außer `CONFORMS` stoppt der Lauf; beheben Sie die Befunde, führen Sie dann diese Phase
+  erneut aus und wählen Sie, sie noch einmal auszuführen.
+- Führen Sie ihn nach einer Unterbrechung erneut aus. Er vergleicht den gespeicherten
+  Stand mit git, macht weiter und fragt bei jeder nicht committeten Datei, bevor er sie
+  zurücksetzt.
 
-`/fortress` härtet die ausgeführte Arbeit in einem Aufruf bis zu einem durch Release-Bereitschafts-Gates abgesicherten Zustand (erkennen, prüfen, beheben, erneut auditieren, Gate). Standardmäßig pausiert der Befehl an jeder Rundengrenze zur Bestätigung; `--autonomous` führt die Runden ohne Pause aus. `/code-review` — der kanonische Einstiegspunkt der elf Befehle umfassenden Audit-Review-Sequenz, die die Kette jeweils Stufe für Stufe durchläuft. `/plan-execute` ist die terminale Stufe der *Plan*-Pipeline; wenn die finale Phase abgeschlossen ist, wird der gebaute Code zur Prüfung an die Audit-Review-Sequenz übergeben.
+## Was geschrieben wird
 
-## Workflow-Phasen
+- Die Arbeit selbst mit ihren Tests oder Prüfungen und die Dokumentation in Ihrem Projekt,
+  committet; ab `SHARED` auch `CHANGELOG.md`.
+- `phases/NN-topic/REPORT.md` für jede Phase und `COMPLETION.md` nach der letzten
+  (beides nicht bei `EXPLORING`).
+- `PROGRESS.md` und `_outputs/verify/conformance.md`.
+- `.apothem/open-items.md` und ein [Trace](/docs/reference/tracing) in
+  `.apothem/traces/`.
 
-Der Befehl folgt dem standardmäßigen `/plan`-Pipeline-Workflow:
-
-1. **Kontext laden** — Plan-Suite, Regeln und den Wiederaufnahme-Vertrag lesen.
-2. **Voraussetzungen prüfen** — Bestätigen, dass die Abhängigkeitsphasen abgeschlossen sind.
-3. **Aufgaben ausführen** — Die Mission des Befehls erfüllen.
-4. **Ausgaben prüfen** — Bestätigen, dass alle deklarierten Ausgaben existieren und die Qualitätstore bestehen.
-5. **REPORT.md ausgeben** — Das Gate-Ergebnis des Pre-Emission-Gates wird erfasst.
-6. **PROGRESS.md aktualisieren** — Verifizierte Ausgaben im Phasen-Ausgaberegister erfassen.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Voraussetzung unvollständig | Abhängige Phase nicht abgeschlossen | Schließe zuerst die vorgelagerte Phase ab |
-| Qualitätstor FAIL | Die Ausgabe erfüllt die Standards nicht | Behebe die Ausgabe und führe erneut aus |
-| Fehlende Eingabedatei | Plan-Suite-Datei fehlt | Führe `/plan-generate` aus, um sie zu erstellen |
-
-## Beispiele
-
-```bash
-# Dry-run to preview what would happen
-/plan-execute --dry-run
-
-# Execute against a named plan suite
-/plan-execute path/to/plan-suite/
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Befehlsreferenz](/docs/reference/commands)
-- [Audit-Festungs-Einstieg: `/code-review`](/docs/reference/commands) — die Audit-Review-Sequenz, in die der gebaute Code eintritt, sobald die Plan-Pipeline abgeschlossen ist
+Nächste Schritte nach der letzten Phase:
+[`/plan-verify --mode conformance`](/docs/pipeline/plan-verify), dann
+[`/plan-doc`](/docs/pipeline/plan-doc), dann `/plan-verify --mode closing`.

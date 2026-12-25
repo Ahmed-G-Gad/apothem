@@ -1,173 +1,143 @@
 ---
 title: "Dokumentasi settings.json"
-description: "Konfigurasikan eksekusi hook Claude Code, izin, event, timeout, runtime Python, validasi, dan presedensi pengaturan berlapis untuk ekosistem Apothem."
+description: "Entri izin dan hook yang ditulis apothem install ke settings.json Claude Code, cara menimpanya, serta cara menguji dan memecahkan masalah hook."
 machineTranslated: true
-sourceHash: "30f2c5d8f7bafd06"
+sourceHash: "84f60302cdf6793d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Cakupan.** Dokumen ini menjelaskan file pengabelan hook
-> (`settings.json`) milik **adapter Claude Code**. harness lain
-> menggunakan permukaan pengaturan native masing-masing — lihat
-> [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) untuk
-> titik masuk konfigurasi setara dari setiap adapter.
+Halaman ini membahas Claude Code. Setiap [halaman harness](/docs/harnesses) menyebutkan
+berkas pengaturan milik harness itu sendiri. [Pengaturan](/docs/reference/settings) menjelaskan
+cara entri digabungkan ke berkas Anda dan apa yang dibuang saat pencopotan.
 
-## Ikhtisar
+## Izin
 
-`settings.json` mengonfigurasi eksekusi hook Claude Code untuk ekosistem Apothem.
-File ini mendeklarasikan hook mana yang berjalan pada event mana, timeout-nya, dan permukaan
-izin tingkat atas. Apothem mengirimkan satu template kanonis karena Claude Code
-memuat `~/.claude/settings.json` di semua platform yang didukung.
+Claude Code sudah membaca berkas dan menjalankan perintah `git` hanya-baca di folder kerja Anda tanpa
+bertanya. Apothem mengizinkan pembacaan dua folder yang dipasangnya di `~/.claude`, yaitu `rules` dan
+`.apothem/support`, agar membuka sebuah aturan tidak meminta konfirmasi Anda setiap kali. Apothem menolak:
 
-## Runtime Khusus Python
+| Ditolak | Aturan |
+|---|---|
+| Membaca rahasia | Berkas `.env` di kedalaman mana pun, `~/.ssh/**` |
+| Menghapus folder akar atau folder home | `rm -rf /`, `/*`, `~`, dan `~/` di Bash |
+| Berjalan sebagai root atau mengevaluasi teks | `sudo`, `eval`, dan `exec` di Bash, `Invoke-Expression` di PowerShell |
+| Push paksa | `git push` dengan `--force`, `--force-with-lease`, atau `-f`, di Bash dan PowerShell |
 
-Setiap hook yang dikonfigurasi menggunakan bentuk perintah exec Claude Code. Templat yang dikirim membawa token `${PYTHON_BIN}` dan `${HARNESS_ROOT}`; `apothem install` mengganti `${PYTHON_BIN}` dengan interpreter absolut yang telah di-resolve:
+Untuk hal lainnya, bawaan Claude Code, aturan Anda, dan mode izin Anda yang menentukan.
+[Halaman Claude Code](/docs/harnesses/claude-code) mencantumkan hal yang tidak bisa ditangkap
+aturan ini.
+
+## Peristiwa hook
+
+| Peristiwa | Pencocok | Batas waktu | Yang berjalan |
+|---|---|---:|---|
+| `SessionStart` | `*` | 30 s | Memuat memori, status rencana, dan, setelah pemadatan (compaction), teks pemulihan |
+| `PreToolUse` | `Write`, `Edit` | masing-masing 30 s | Penjaga isi, lalu gerbang konformitas sebagai entri kedua |
+| `PreToolUse` | `NotebookEdit` | 30 s | Penjaga isi |
+| `PreToolUse` | `Bash\|PowerShell` | 30 s | Penjaga git, lokasi rencana, dan evaluasi dinamis |
+| `PreToolUse` | `AskUserQuestion` | 30 s | Pemeriksaan penanda `(Recommended)` |
+| `PreToolUse` | `*` | 30 s | Jeda pemakaian. Memerlukan baris status Apothem. |
+| `PostToolUse` | `*` | 30 s, di latar belakang | Saran ukuran konteks |
+| `PostToolUseFailure` | `*` | 30 s, di latar belakang | Mencatat pemanggilan yang gagal sebagai [sinyal eksekusi](/docs/reference/hooks#execution-signals); tidak menambahkan apa pun ke percakapan |
+| `Stop` | `*` | 60 s | Pengingat akhir sesi, nonaktif kecuali `APOTHEM_SESSION_END_ENABLED` diatur |
+
+`PreCompact` dan `PostCompact` tidak didaftarkan di Claude Code. Dispatcher juga menerima
+`UserPromptSubmit` dan `Notification`, yang tidak didaftarkan templat mana pun yang disertakan.
+[Hook](/docs/reference/hooks) menjelaskan setiap penjaga, pesannya, dan harness lain.
+
+## Entri hook
 
 ```json
 {
-  "type": "command",
-  "command": "${PYTHON_BIN}",
-  "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"]
+  "matcher": "Write",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "${PYTHON_BIN}",
+      "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"],
+      "timeout": 30,
+      "statusMessage": "Checking the write target and content"
+    }
+  ]
 }
 ```
 
-`apothem install` merender token tersebut menjadi jalur absolut akar harness
-(bentuk garis miring depan, valid di Windows, macOS, dan Linux), sehingga
-`settings.json` yang terpasang memanggil dispatcher yang dimaterialisasi di
-`~/.claude/.apothem/support/hooks/dispatch.py` secara langsung. Dispatcher dan
-gerbang konformitas (`~/.claude/.apothem/support/conformity/gate.py`, dengan fixture schema-nya
-di sebelahnya pada `~/.claude/.apothem/support/schemas/`) adalah skrip stdlib mandiri
-— tidak diperlukan paket `apothem` yang dapat diimpor di host, dan satu
-template melayani setiap platform. `-E -s` membuat Python mengabaikan `PYTHONPATH` dan
-variabel `PYTHON*` lainnya serta melewati site-packages pengguna, sehingga tidak ada isi
-proyek yang dibuka asisten yang dimuat ke dalam hook.
+| Bidang | Nilai |
+|---|---|
+| `matcher` | Nama alat atau pola; `*` untuk setiap alat |
+| `type` | `command` |
+| `command` | Interpreter Python. `apothem install` mengganti `${PYTHON_BIN}` dengan path absolutnya. |
+| `args` | `-E -s`, path absolut skrip, lalu argumennya: nama peristiwa dan pesan. `${HARNESS_ROOT}` menjadi folder `.claude` Anda, dengan garis miring maju. |
+| `timeout` | Detik sebelum Claude Code menghentikan hook |
+| `statusMessage` | Teks yang ditampilkan saat hook berjalan |
 
-## Schema Konfigurasi Hook
+`-E -s` menjaga `PYTHONPATH`, variabel `PYTHON*` lainnya, dan site-packages pengguna Anda tetap
+di luar hook, sehingga tidak ada apa pun di proyek yang Anda buka yang dimuat ke dalamnya.
+Skripnya, di bawah `~/.claude/.apothem/support/`, hanya memerlukan pustaka standar:
+tanpa paket `apothem` dan tanpa shell.
 
-### Izin
+## Berkas pengaturan dan urutan prioritas
 
-```json
-"permissions": {
-  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
-  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
-}
-```
+Claude Code membaca berkas berikut, prioritas tertinggi lebih dulu
+([sumber](https://code.claude.com/docs/en/settings)):
 
-Daftar `deny` di atas dipersingkat. Template juga menolak pembacaan folder cache,
-build, dan dependensi, `rm -rf` pada folder root atau home, `exec`, serta
-push paksa (termasuk `--force-with-lease`) dari Bash dan PowerShell.
+| Tingkat | Berkas |
+|---|---|
+| Terkelola | Diatur oleh organisasi Anda |
+| Baris perintah | `--settings`, untuk satu sesi |
+| Lokal proyek | `.claude/settings.local.json` di proyek; jaga tetap di luar git |
+| Proyek bersama | `.claude/settings.json` di proyek |
+| Pengguna | `~/.claude/settings.json`, tempat `apothem install` menulis |
 
-Tool yang tidak ada di `allow` memerlukan persetujuan eksplisit per-panggilan atau izin tingkat workspace.
-Tool read-only sudah disetujui sebelumnya; operasi tulis (`Write`, `Edit`, `NotebookEdit`,
-`Bash`) berjalan melalui validator `PreToolUse`.
+Tingkat yang lebih tinggi menang untuk nilai tunggal. Daftar seperti `permissions.allow` digabungkan.
+Untuk menimpa sesuatu di satu proyek, tambahkan kuncinya ke `.claude/settings.local.json` proyek itu;
+[`settings.local.example.json`](https://github.com/ahmed-g-gad/apothem/blob/main/examples/harnesses/claude-code/settings.local.example.json)
+dapat menjadi titik awal. Berkas harus berupa JSON yang valid.
 
-### Event Hook
+## Pemecahan masalah
 
-> **Nilai timeout mencerminkan anggaran hook-event kanonis** — tabel di bawah
-> mereproduksinya demi kemudahan pembaca; sumber kanonis yang berlaku.
-
-| Event | Pemicu | Timeout | Tujuan | Mandat |
-| ----- | ------- | ------- | ------- | ------- |
-| **SessionStart** | Sesi Claude Code baru | 30 detik | Inisialisasi konteks, baca memori, periksa status plan | CM-14 |
-| **PreToolUse** | Sebelum Write, Edit, NotebookEdit, Bash, PowerShell, dan AskUserQuestion | 10 detik | Pemeriksaan istilah plan, frontmatter, header, lokasi plan, dependensi, dan eval; gerbang konformitas pada Write dan Edit; pemeriksaan penanda `(Recommended)` pada pertanyaan | CM-7, CM-22 |
-| **PostToolUse** | Setelah setiap pemanggilan tool (matcher `*`) | 10 detik | Saran kompaksi proaktif | Manajemen konteks (kompaksi proaktif) |
-| **Stop** | Setiap akhir giliran | 60 detik | Pengingat akhir sesi, nonaktif kecuali `APOTHEM_SESSION_END_ENABLED` disetel | CM-14/CM-22/CM-24/CM-26 |
-
-Templat ini mendaftarkan empat peristiwa. Templat ini tidak mendaftarkan `PreCompact` atau `PostCompact`; templat Codex dan Qwen Code mendaftarkannya, dan [referensi hook](/docs/reference/hooks) mencantumkannya per harness.
-
-`dispatch.py` juga menerima `UserPromptSubmit` dan `Notification` pada daftar putih
-event-nya. Tidak satu pun yang dikabelkan di template yang dikirimkan; tambahkan blok matcher dengan pola
-locator + dispatch yang sama untuk mengaktifkannya.
-
-### Field Tingkat Atas
-
-| Field | Tujuan | Wajib |
-| ----- | ------- | -------- |
-| `permissions` | Objek dengan array `allow` yang mencantumkan nama tool yang disetujui sebelumnya (tool read-only secara default) | ya |
-| `hooks` | Peta nama event → array blok `{matcher, hooks[]}`; lihat **Event Hook** di bawah | ya |
-| `model` | Selektor model yang dapat diselesaikan host. Alias atau identifier lengkap dapat diterima saat operator memilih untuk menyetelnya. | opsional |
-| `defaultShell` | Shell default untuk panggilan tool `Bash`. Apothem tidak menyetel ini di template bersama. | opsional |
-| `autoUpdatesChannel` | Channel pembaruan Claude Code. Apothem tidak menyetel ini di template bersama. | opsional |
-| `effortLevel` | Upaya penalaran default (`low`, `medium`, `high`, `max`) | opsional |
-
-## Validasi
-
-Tiga validator mencakup permukaan hook, dengan kerigoran yang meningkat:
+### Menguji satu hook
 
 ```bash
-# Structural + Python-hygiene (fast, offline)
-python scripts/dev/validate_hooks.py
-
-# Full ecosystem (structure + frontmatter + delegated hook checks)
-python scripts/dev/validate_ecosystem.py
-
-# Adversarial sweep (storms every configured hook command with degraded inputs)
-python scripts/dev/chaos_pass.py
+echo '{}' | python -E -s ~/.claude/.apothem/support/hooks/dispatch.py SessionStart
 ```
 
-Ketiganya harus keluar dengan 0 sebelum melakukan commit perubahan hook atau pengaturan.
+Ganti `python` dengan path di `command` pada entri hook. Perintah ini mencetak satu baris JSON
+dengan `hookSpecificOutput`.
 
-Uji asap ad-hoc dari satu event:
+### SessionStart kehabisan waktu
+
+Jika uji di atas mencetak JSON, naikkan `timeout` entri itu. Jika gagal, interpreter yang disebut di
+`command` tidak ada atau rusak: pasang Python 3.10 atau yang lebih baru (di Windows, bukan stub
+Microsoft Store) lalu jalankan `apothem update --harness claude-code`.
+
+### Setiap Write atau Edit diblokir
+
+Hook hanya memberi saran, kecuali `APOTHEM_CONFORMITY_STRICT` bernilai `1`, `true`, `yes`, atau
+`on` di lingkungan tempat hook berjalan. Jika begitu, gerbang konformitas memblokir penulisan yang
+memiliki temuan. Perbaiki temuan yang disebutnya, atau hapus variabel itu.
+
+### Pengaturan tidak berpengaruh
+
+Jalankan `/status` di Claude Code untuk melihat berkas pengaturan mana yang dimuat, dan
+`apothem verify --harness claude-code` untuk memeriksa instalasi.
+
+### Hook tidak melakukan apa pun
+
+Hook yang gagal membiarkan pemanggilan alat berlanjut tanpa pesan. Jalankan uji di atas;
+[halaman Claude Code](/docs/harnesses/claude-code) menjelaskan cara memblokir saat gagal. Di checkout
+sumber, `chaos_pass.py` menjalankan setiap hook dengan masukan yang buruk.
+
+## Memeriksa perubahan pada hook
+
+Dari checkout sumber, ketiganya harus keluar dengan kode 0 sebelum Anda meng-commit:
 
 ```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
+python scripts/dev/validate_hooks.py       # settings shape, scripts, message files
+python scripts/dev/validate_ecosystem.py   # tree, frontmatter and the hook checks
+python scripts/dev/chaos_pass.py           # every hook, with bad input
 ```
 
-Keluaran yang diharapkan: amplop JSON satu baris yang berisi `hookSpecificOutput`.
-
-## Masalah Umum
-
-### SessionStart timeout
-
-Paling umum, locator `find-python` menemukan shim Microsoft Store dan
-gagal menyelesaikan interpreter sungguhan. Verifikasi:
-
-```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
-```
-
-Jika perintah mencetak amplop JSON yang valid tetapi panel Claude Code menampilkan timeout,
-naikkan `timeout` event tersebut di `settings.json`. Jika perintah gagal di tingkat shell,
-pasang CPython 3.10+ sungguhan dan pastikan ia ada di PATH atau dapat ditemukan oleh locator.
-
-### Setiap Write/Edit terblokir
-
-Hook hanya memberi saran. Penulisan hanya diblokir bila `APOTHEM_CONFORMITY_STRICT`
-disetel ke `1`, `true`, `yes`, atau `on` di lingkungan tempat hook berjalan. Dalam kondisi itu,
-gerbang konformitas memblokir penulisan yang memiliki temuan. Perbaiki temuan yang disebutkan
-gerbang, atau hapus variabel itu untuk kembali ke laporan saja.
-
-### settings.json tidak dimuat
-
-Claude Code membaca `~/.claude/settings.json`. Verifikasi Apothem terpasang ke
-akar harness yang diharapkan dan mulai ulang sesi setelah mengubah file.
-
-### Hook diam-diam tidak melakukan apa-apa
-
-Kontrak hook adalah "selalu keluar dengan 0, selalu memancarkan JSON yang valid". Jika interpreter tidak dapat
-ditemukan, locator mengembalikan kosong dan perintah menjadi no-op. Jalankan `chaos_pass.py`
-untuk memastikan setiap hook yang dikonfigurasi mengembalikan amplop yang valid — ia menangkap jalur resolusi
-terdegradasi yang akan disembunyikan oleh sesi langsung.
-
-## Presedensi Berlapis
-
-Claude Code menyelesaikan objek pengaturan efektif dengan menyusun tiga lapisan dalam
-urutan presedensi yang meningkat:
-
-| Tingkat | Lokasi | Di-commit? | Alasan |
-|------|----------|------------|-----------|
-| 1. **Sistem** | Default harness yang dikompilasi ke dalam Claude Code itu sendiri | t/a (dikendalikan vendor) | Lantai dasar; setiap operator mewarisi baseline yang sama. |
-| 2. **Proyek** | `<harness-root>/settings.json` | ✅ Di-commit | Konvensi bersama proyek: hook, izin, server MCP, pengabelan statusline. Templat sumber Apothem berada di dalam direktori templates adapter Claude Code. |
-| 3. **Lokal-pengguna** | `<harness-root>/settings.local.json` (gitignored) — berbentuk templat `settings.local.example.json` di bawah `examples/harnesses/claude-code/` | ❌ Gitignored | Override khusus operator: token API, jalur lokal mesin, fitur opt-in. |
-
-Nilai tingkat lebih tinggi mengesampingkan nilai tingkat lebih rendah **pada tingkat kunci-daun** — ketika
-baik lapisan proyek maupun lokal-pengguna mendeklarasikan entri `permissions.allow`, gabungan
-diambil; ketika keduanya mendeklarasikan skalar seperti `theme`, nilai lokal-pengguna menang. Semantik
-penggabungan per-kunci yang tepat dimiliki oleh harness Claude Code.
-
-### Membuat override lokal-pengguna
-
-1. Salin `examples/harnesses/claude-code/settings.local.example.json` ke `<harness-root>/settings.local.json`.
-   Nama berkas `settings.local.json` cocok dengan pola `.gitignore`, sehingga berkas tidak pernah masuk ke kontrol versi.
-2. Sunting salinan lokal — simpan hanya kunci yang akan di-override; harness menyusun lapisan-lapisan, sehingga kunci yang tidak ada diwarisi dari lapisan proyek.
-3. Verifikasi bahwa berkas dapat diurai sebagai JSON yang valid sebelum menyimpan — harness menolak JSON yang rusak saat sesi dimulai.
+`validate_hooks.py` memperingatkan bahwa `PreCompact` dan `PostCompact` tidak ada; itu memang
+diharapkan. Skrip ini gagal pada path pengguna yang ditulis tetap (hard-coded), dan pada berkas shell
+apa pun di bawah `src/apothem/hooks/` selain `bootstrap.sh`, `find-python.{ps1,sh}`, dan
+`find-pwsh.{ps1,sh}`.

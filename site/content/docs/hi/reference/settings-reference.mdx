@@ -1,176 +1,147 @@
 ---
-title: "settings.json दस्तावेज़ीकरण"
-description: "Apothem इकोसिस्टम के लिए Claude Code हुक निष्पादन, अनुमतियाँ, इवेंट, टाइमआउट, Python रनटाइम, सत्यापन और स्तरित सेटिंग्स प्राथमिकता कॉन्फ़िगर करें।"
+title: "settings.json दस्तावेज़"
+description: "apothem install Claude Code की settings.json में कौन-सी अनुमतियाँ और हुक प्रविष्टियाँ लिखता है, उन्हें कैसे ओवरराइड करें, और हुक को कैसे परखें और उनकी समस्या कैसे सुलझाएँ।"
 machineTranslated: true
-sourceHash: "30f2c5d8f7bafd06"
+sourceHash: "84f60302cdf6793d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **दायरा।** यह दस्तावेज़ **Claude Code अडैप्टर** की हुक
-> वायरिंग फ़ाइल (`settings.json`) का वर्णन करता है। अन्य harness
-> अपने स्वयं के नेटिव सेटिंग्स सरफ़ेस का उपयोग करते हैं — प्रत्येक अडैप्टर के
-> समतुल्य कॉन्फ़िगरेशन एंट्री पॉइंट के लिए
-> [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) देखें।
+यह पेज Claude Code के बारे में है। हर [हार्नेस पेज](/docs/harnesses) उस
+हार्नेस की अपनी सेटिंग्स फ़ाइल का नाम देता है। [सेटिंग्स](/docs/reference/settings) बताता है कि प्रविष्टियाँ
+आपकी फ़ाइल में कैसे मिलती हैं और अनइंस्टॉल क्या हटाता है।
 
-## अवलोकन
+## अनुमतियाँ
 
-`settings.json` Apothem इकोसिस्टम के लिए Claude Code हुक निष्पादन को कॉन्फ़िगर करती है।
-यह घोषित करती है कि कौन-से हुक किन इवेंट पर चलते हैं, उनके टाइमआउट, और शीर्ष-स्तरीय
-अनुमति सरफ़ेस। Apothem एक ही कैनोनिकल टेम्पलेट भेजता है क्योंकि Claude Code
-सभी समर्थित प्लेटफ़ॉर्म पर `~/.claude/settings.json` लोड करता है।
+Claude Code आपके वर्किंग फ़ोल्डरों में पहले से ही बिना पूछे फ़ाइलें पढ़ता है और सिर्फ़ पढ़ने वाले `git` कमांड
+चलाता है। Apothem उन दो फ़ोल्डरों को पढ़ने की अनुमति देता है जिन्हें वह `~/.claude` में इंस्टॉल करता है, `rules`
+और `.apothem/support`, ताकि कोई नियम खोलने पर हर बार आपसे न पूछा जाए। वह यह अस्वीकार करता है:
 
-## केवल-Python रनटाइम
+| अस्वीकृत | नियम |
+|---|---|
+| सीक्रेट पढ़ना | किसी भी गहराई पर `.env` फ़ाइलें, `~/.ssh/**` |
+| रूट या होम फ़ोल्डर हटाना | Bash में `rm -rf /`, `/*`, `~` और `~/` |
+| root के रूप में चलाना या टेक्स्ट का मूल्यांकन | Bash में `sudo`, `eval` और `exec`, PowerShell में `Invoke-Expression` |
+| ज़बरन push | Bash और PowerShell में `--force`, `--force-with-lease` या `-f` के साथ `git push` |
 
-हर कॉन्फ़िगर किया गया हुक Claude Code के exec-रूप कमांड आकार का उपयोग करता है। भेजे गए टेम्पलेट में `${PYTHON_BIN}` और `${HARNESS_ROOT}` टोकन होते हैं; `apothem install` `${PYTHON_BIN}` को हल किए गए पूर्ण इंटरप्रेटर पथ से बदल देता है:
+बाकी सब कुछ Claude Code के अपने डिफ़ॉल्ट, आपके नियम और आपका अनुमति मोड तय करते हैं।
+[Claude Code पेज](/docs/harnesses/claude-code) बताता है कि ये नियम क्या नहीं पकड़
+सकते।
+
+## हुक इवेंट
+
+| इवेंट | Matcher | टाइमआउट | क्या चलता है |
+|---|---|---:|---|
+| `SessionStart` | `*` | 30 s | मेमोरी, प्लान स्थिति और कम्पैक्शन के बाद रिकवरी टेक्स्ट लोड करता है |
+| `PreToolUse` | `Write`, `Edit` | हर एक 30 s | सामग्री के गार्ड, फिर दूसरी प्रविष्टि के रूप में अनुरूपता गेट |
+| `PreToolUse` | `NotebookEdit` | 30 s | सामग्री के गार्ड |
+| `PreToolUse` | `Bash\|PowerShell` | 30 s | git, प्लान-स्थान और डायनेमिक-eval के गार्ड |
+| `PreToolUse` | `AskUserQuestion` | 30 s | `(Recommended)` मार्कर की जाँच |
+| `PreToolUse` | `*` | 30 s | उपयोग-सीमा पर ठहराव। इसे Apothem की स्टेटस लाइन चाहिए। |
+| `PostToolUse` | `*` | 30 s, पृष्ठभूमि में | संदर्भ के आकार की सलाह |
+| `PostToolUseFailure` | `*` | 30 s, पृष्ठभूमि में | विफल कॉल को [निष्पादन संकेत](/docs/reference/hooks#execution-signals) के रूप में दर्ज करता है; बातचीत में कुछ नहीं जोड़ता |
+| `Stop` | `*` | 60 s | सत्र-समापन का रिमाइंडर, `APOTHEM_SESSION_END_ENABLED` सेट न हो तो बंद |
+
+Claude Code पर `PreCompact` और `PostCompact` पंजीकृत नहीं होते। डिस्पैचर
+`UserPromptSubmit` और `Notification` भी स्वीकार करता है, जिन्हें साथ आने वाला कोई टेम्पलेट पंजीकृत
+नहीं करता। [हुक](/docs/reference/hooks) हर गार्ड, संदेश और
+बाकी हार्नेस बताता है।
+
+## हुक प्रविष्टियाँ
 
 ```json
 {
-  "type": "command",
-  "command": "${PYTHON_BIN}",
-  "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"]
+  "matcher": "Write",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "${PYTHON_BIN}",
+      "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"],
+      "timeout": 30,
+      "statusMessage": "Checking the write target and content"
+    }
+  ]
 }
 ```
 
-`apothem install` इस टोकन को harness रूट के निरपेक्ष पथ
-(फ़ॉरवर्ड-स्लैश फ़ॉर्म, Windows, macOS और Linux पर मान्य) के रूप में रेंडर करता है, ताकि स्थापित
-`settings.json` `~/.claude/.apothem/support/hooks/dispatch.py` पर मटीरियलाइज़ किए गए
-डिस्पैचर को सीधे आह्वान करे। डिस्पैचर और
-कॉन्फ़ॉर्मिटी गेट (`~/.claude/.apothem/support/conformity/gate.py`, जिसके schema
-फ़िक्स्चर इसके बगल में `~/.claude/.apothem/support/schemas/` पर हैं) दोनों स्टैंडर्ड-लाइब्रेरी
-के स्वतंत्र स्क्रिप्ट हैं — होस्ट पर किसी इम्पोर्ट-योग्य `apothem` पैकेज की आवश्यकता नहीं है, और एक ही
-टेम्पलेट प्रत्येक प्लेटफ़ॉर्म की सेवा करता है। `-E -s` के कारण Python `PYTHONPATH` और
-अन्य `PYTHON*` वेरिएबल को अनदेखा करता है और उपयोगकर्ता के site-packages को छोड़ देता है, ताकि
-असिस्टेंट द्वारा खोले गए प्रोजेक्ट की कोई भी चीज़ किसी हुक में लोड न हो।
+| फ़ील्ड | मान |
+|---|---|
+| `matcher` | टूल का नाम या पैटर्न; हर टूल के लिए `*` |
+| `type` | `command` |
+| `command` | Python इंटरप्रेटर। `apothem install` `${PYTHON_BIN}` की जगह उसका पूरा पाथ लिखता है। |
+| `args` | `-E -s`, स्क्रिप्ट का पूरा पाथ, फिर उसके आर्ग्युमेंट: इवेंट और संदेश के नाम। `${HARNESS_ROOT}` आपका `.claude` फ़ोल्डर बन जाता है, forward slash के साथ। |
+| `timeout` | वे सेकंड जिनके बाद Claude Code हुक रोक देता है |
+| `statusMessage` | हुक चलते समय दिखने वाला टेक्स्ट |
 
-## हुक कॉन्फ़िगरेशन Schema
+`-E -s` `PYTHONPATH`, बाकी `PYTHON*` वेरिएबल और आपके उपयोगकर्ता
+site-packages को हुक से बाहर रखते हैं, ताकि आपके खोले प्रोजेक्ट का कुछ भी उसमें लोड न हो।
+`~/.claude/.apothem/support/` के नीचे की स्क्रिप्ट को सिर्फ़ standard library चाहिए:
+न `apothem` पैकेज, न शेल।
 
-### अनुमतियाँ
+## सेटिंग्स फ़ाइलें और प्राथमिकता
 
-```json
-"permissions": {
-  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
-  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
-}
-```
+Claude Code इन्हें पढ़ता है, सबसे ऊँची प्राथमिकता पहले
+([स्रोत](https://code.claude.com/docs/en/settings)):
 
-ऊपर दी गई `deny` सूची छोटी की गई है। टेम्पलेट कैश, बिल्ड और डिपेंडेंसी फ़ोल्डर पढ़ने,
-रूट या होम फ़ोल्डर पर `rm -rf`, `exec`, और Bash व PowerShell से
-फ़ोर्स पुश (`--force-with-lease` सहित) को भी मना करता है।
+| स्तर | फ़ाइल |
+|---|---|
+| Managed | आपका संगठन तय करता है |
+| कमांड लाइन | `--settings`, एक सत्र के लिए |
+| Project स्थानीय | प्रोजेक्ट में `.claude/settings.local.json`; इसे git से बाहर रखें |
+| साझा प्रोजेक्ट | प्रोजेक्ट में `.claude/settings.json` |
+| User | `~/.claude/settings.json`, जहाँ `apothem install` लिखता है |
 
-`allow` में नहीं आने वाले टूल को स्पष्ट प्रति-कॉल अनुमोदन या वर्कस्पेस-स्तरीय अनुमति की आवश्यकता होती है।
-केवल-पढ़ने वाले टूल पूर्व-अनुमोदित हैं; लेखन संचालन (`Write`, `Edit`, `NotebookEdit`,
-`Bash`) `PreToolUse` वैलिडेटर से होकर चलते हैं।
+किसी एक मान के लिए ऊँचा स्तर जीतता है। `permissions.allow` जैसी सूचियाँ जुड़ती हैं।
+किसी एक प्रोजेक्ट में कुछ ओवरराइड करने के लिए कुंजी उस प्रोजेक्ट की
+`.claude/settings.local.json` में जोड़ें;
+[`settings.local.example.json`](https://github.com/ahmed-g-gad/apothem/blob/main/examples/harnesses/claude-code/settings.local.example.json)
+से शुरुआत करें। फ़ाइल मान्य JSON होनी चाहिए।
 
-### हुक इवेंट
+## समस्या निवारण
 
-> **टाइमआउट मान कैनोनिकल हुक-इवेंट बजट को प्रतिबिंबित करते हैं** — नीचे दी गई तालिका
-> पाठक की सुविधा के लिए उन्हें पुनः प्रस्तुत करती है; कैनोनिकल स्रोत मान्य रहता है।
-
-| इवेंट | ट्रिगर | टाइमआउट | उद्देश्य | अधिदेश |
-| ----- | ------- | ------- | ------- | ------- |
-| **SessionStart** | नया Claude Code सत्र | 30 सेकंड | संदर्भ आरंभ करें, मेमोरी पढ़ें, प्लान स्थिति जाँचें | CM-14 |
-| **PreToolUse** | Write, Edit, NotebookEdit, Bash, PowerShell और AskUserQuestion से पहले | 10 सेकंड | प्लान-शब्द, frontmatter, हेडर, प्लान-स्थान, निर्भरता और eval जाँचें; Write और Edit पर अनुरूपता गेट; प्रश्नों पर `(Recommended)` चिह्न की जाँच | CM-7, CM-22 |
-| **PostToolUse** | हर टूल कॉल के बाद (मैचर `*`) | 10 सेकंड | प्रोएक्टिव संघनन सलाह | संदर्भ प्रबंधन (प्रोएक्टिव संघनन) |
-| **Stop** | हर टर्न के अंत में | 60 सेकंड | सत्र-अंत रिमाइंडर, जो `APOTHEM_SESSION_END_ENABLED` सेट न होने तक बंद रहता है | CM-14/CM-22/CM-24/CM-26 |
-
-यह टेम्पलेट चार इवेंट पंजीकृत करता है। यह `PreCompact` या `PostCompact` पंजीकृत नहीं करता; ऐसा Codex और Qwen Code टेम्पलेट करते हैं, और [हुक संदर्भ](/docs/reference/hooks) उन्हें प्रति हार्नेस सूचीबद्ध करता है।
-
-`dispatch.py` अपनी इवेंट व्हाइटलिस्ट पर अतिरिक्त रूप से `UserPromptSubmit` और `Notification` को
-स्वीकार करता है। भेजे गए टेम्पलेट में दोनों में से कोई वायर नहीं किया गया है; इसे सक्षम करने के लिए उसी
-लोकेटर + डिस्पैच पैटर्न के साथ एक matcher ब्लॉक जोड़ें।
-
-### शीर्ष-स्तरीय फ़ील्ड
-
-| फ़ील्ड | उद्देश्य | आवश्यक |
-| ----- | ------- | -------- |
-| `permissions` | `allow` ऐरे वाली ऑब्जेक्ट जो पूर्व-अनुमोदित टूल नामों (डिफ़ॉल्ट रूप से केवल-पढ़ने वाले टूल) को सूचीबद्ध करती है | हाँ |
-| `hooks` | इवेंट नाम → `{matcher, hooks[]}` ब्लॉक के ऐरे का मानचित्र; नीचे **हुक इवेंट** देखें | हाँ |
-| `model` | होस्ट-समाधेय मॉडल चयनकर्ता। जब ऑपरेटर एक सेट करना चुनता है, तो एक उपनाम या पूर्ण पहचानकर्ता स्वीकार्य है। | वैकल्पिक |
-| `defaultShell` | टूल `Bash` कॉल के लिए डिफ़ॉल्ट शेल। Apothem इसे साझा टेम्पलेट में सेट नहीं करता। | वैकल्पिक |
-| `autoUpdatesChannel` | Claude Code अपडेट चैनल। Apothem इसे साझा टेम्पलेट में सेट नहीं करता। | वैकल्पिक |
-| `effortLevel` | डिफ़ॉल्ट तर्क प्रयास (`low`, `medium`, `high`, `max`) | वैकल्पिक |
-
-## सत्यापन
-
-तीन वैलिडेटर बढ़ती कठोरता के साथ हुक सरफ़ेस को कवर करते हैं:
+### एक हुक परखें
 
 ```bash
-# Structural + Python-hygiene (fast, offline)
-python scripts/dev/validate_hooks.py
-
-# Full ecosystem (structure + frontmatter + delegated hook checks)
-python scripts/dev/validate_ecosystem.py
-
-# Adversarial sweep (storms every configured hook command with degraded inputs)
-python scripts/dev/chaos_pass.py
+echo '{}' | python -E -s ~/.claude/.apothem/support/hooks/dispatch.py SessionStart
 ```
 
-हुक या सेटिंग्स परिवर्तन कमिट करने से पहले तीनों को 0 के साथ निकलना चाहिए।
+`python` की जगह हुक प्रविष्टि के `command` में लिखा पाथ रखें। यह `hookSpecificOutput` वाली JSON की
+एक पंक्ति छापता है।
 
-किसी एकल इवेंट का तदर्थ स्मोक टेस्ट:
+### SessionStart का समय ख़त्म हो जाता है
+
+अगर ऊपर का परीक्षण JSON छापता है, तो उस प्रविष्टि का `timeout` बढ़ाएँ। अगर वह विफल हो, तो
+`command` में नामित इंटरप्रेटर गायब या खराब है: Python 3.10 या उसके बाद का संस्करण इंस्टॉल करें
+(Windows पर Microsoft Store वाला stub नहीं) और
+`apothem update --harness claude-code` चलाएँ।
+
+### हर Write या Edit रुक जाता है
+
+हुक सिर्फ़ सलाह देते हैं, जब तक उनके चलने वाले एनवायरनमेंट में `APOTHEM_CONFORMITY_STRICT` `1`, `true`, `yes` या
+`on` न हो। तब अनुरूपता गेट निष्कर्ष वाले लेखन को रोक देता
+है। उसका बताया निष्कर्ष ठीक करें, या वेरिएबल हटाएँ।
+
+### सेटिंग्स का कोई असर नहीं
+
+कौन-सी सेटिंग्स फ़ाइलें लोड हुईं, यह देखने के लिए Claude Code में `/status` चलाएँ, और
+इंस्टॉल जाँचने के लिए `apothem verify --harness claude-code`।
+
+### हुक कुछ नहीं करते
+
+विफल होने वाला हुक टूल कॉल को बिना किसी संदेश के आगे जाने देता है। ऊपर का परीक्षण
+चलाएँ; [Claude Code पेज](/docs/harnesses/claude-code) बताता है कि इसके बजाय विफलता पर
+कैसे रोकें। स्रोत चेकआउट में `chaos_pass.py` हर
+हुक को खराब इनपुट के साथ चलाता है।
+
+## हुक में किए बदलाव की जाँच करें
+
+स्रोत चेकआउट से, कमिट करने से पहले तीनों का एग्ज़िट कोड 0 होना चाहिए:
 
 ```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
+python scripts/dev/validate_hooks.py       # settings shape, scripts, message files
+python scripts/dev/validate_ecosystem.py   # tree, frontmatter and the hook checks
+python scripts/dev/chaos_pass.py           # every hook, with bad input
 ```
 
-अपेक्षित आउटपुट: `hookSpecificOutput` वाला एकल-पंक्ति JSON लिफ़ाफ़ा।
-
-## सामान्य समस्याएँ
-
-### SessionStart टाइमआउट हो जाता है
-
-सबसे आम तौर पर `find-python` लोकेटर Microsoft Store शिम खोज रहा होता है और
-एक वास्तविक इंटरप्रेटर हल करने में विफल हो रहा होता है। सत्यापित करें:
-
-```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
-```
-
-यदि कमांड एक वैध JSON लिफ़ाफ़ा प्रिंट करता है लेकिन Claude Code पैनल टाइमआउट दिखाता है,
-तो `settings.json` में इवेंट के `timeout` को बढ़ाएँ। यदि कमांड शेल स्तर पर विफल होता है,
-तो एक वास्तविक CPython 3.10+ स्थापित करें और सुनिश्चित करें कि यह PATH पर है या लोकेटर द्वारा खोज-योग्य है।
-
-### प्रत्येक Write/Edit अवरुद्ध है
-
-हुक केवल सलाह देते हैं। कोई लेखन तभी अवरुद्ध होता है जब हुक जिस एनवायरनमेंट में चलते हैं
-उसमें `APOTHEM_CONFORMITY_STRICT` को `1`, `true`, `yes` या `on` पर सेट किया गया हो। तब
-अनुरूपता गेट उस लेखन को रोकता है जिसमें कोई निष्कर्ष हो। गेट जिस निष्कर्ष का नाम बताता है उसे ठीक करें,
-या केवल रिपोर्ट पर लौटने के लिए वेरिएबल हटाएँ।
-
-### settings.json लोड नहीं हुई
-
-Claude Code `~/.claude/settings.json` पढ़ता है। सत्यापित करें कि Apothem अपेक्षित
-harness रूट में स्थापित हुआ है और फ़ाइल बदलने के बाद सत्र को पुनः आरंभ करें।
-
-### हुक चुपचाप no-op होते हैं
-
-हुक अनुबंध है "हमेशा 0 के साथ निकलें, हमेशा वैध JSON उत्सर्जित करें"। यदि इंटरप्रेटर का
-पता नहीं लगाया जा सकता तो लोकेटर खाली लौटाता है और कमांड no-op बन जाता है। यह पुष्टि करने के लिए
-`chaos_pass.py` चलाएँ कि प्रत्येक कॉन्फ़िगर किया गया हुक एक वैध लिफ़ाफ़ा लौटाता है — यह अवक्रमित
-समाधान पथों को पकड़ लेता है जिन्हें एक लाइव सत्र छिपा देगा।
-
-## स्तरित प्राथमिकता
-
-Claude Code बढ़ती प्राथमिकता के क्रम में तीन परतों को संयोजित करके प्रभावी सेटिंग्स ऑब्जेक्ट को
-हल करता है:
-
-| स्तर | स्थान | कमिट किया गया? | औचित्य |
-|------|----------|------------|-----------|
-| 1. **सिस्टम** | Claude Code में ही संकलित हार्नेस डिफ़ॉल्ट | लागू नहीं (विक्रेता-नियंत्रित) | निचला तल; हर ऑपरेटर समान आधाररेखा का उत्तराधिकारी होता है। |
-| 2. **प्रोजेक्ट** | `<harness-root>/settings.json` | ✅ कमिट किया गया | प्रोजेक्ट-साझा परिपाटियाँ: हुक, अनुमतियाँ, MCP सर्वर, स्टेटसलाइन वायरिंग। Apothem-स्रोत टेम्पलेट Claude Code अडैप्टर की टेम्पलेट डायरेक्टरी के भीतर रहता है। |
-| 3. **उपयोगकर्ता-लोकल** | `<harness-root>/settings.local.json` (gitignored) — `examples/harnesses/claude-code/` के अंतर्गत `settings.local.example.json` के रूप में टेम्पलेट किया गया | ❌ Gitignored | ऑपरेटर-विशिष्ट ओवरराइड: API टोकन, मशीन-लोकल पथ, ऑप्ट-इन सुविधाएँ। |
-
-उच्च-स्तरीय मान निम्न-स्तरीय मानों को **लीफ़-की स्तर पर** ओवरराइड करते हैं — जब
-प्रोजेक्ट और उपयोगकर्ता-लोकल दोनों परतें एक `permissions.allow` प्रविष्टि घोषित करती हैं, तो
-संघ लिया जाता है; जब दोनों `theme` जैसा कोई स्केलर घोषित करती हैं, तो उपयोगकर्ता-लोकल मान जीतता है।
-सटीक प्रति-की मर्ज सिमैंटिक्स का स्वामित्व Claude Code harness के पास है।
-
-### उपयोगकर्ता-लोकल ओवरराइड बनाना
-
-1. `examples/harnesses/claude-code/settings.local.example.json` को `<harness-root>/settings.local.json` में कॉपी करें।
-   `settings.local.json` फ़ाइलनाम `.gitignore` पैटर्न से मेल खाता है, इसलिए फ़ाइल कभी
-   संस्करण नियंत्रण में नहीं जाती।
-2. स्थानीय कॉपी संपादित करें — केवल ओवरराइड करने वाली कुंजियाँ रखें; हार्नेस परतों को संयोजित करता है,
-   इसलिए जो कुंजियाँ मौजूद नहीं हैं वे प्रोजेक्ट परत से उत्तराधिकार में मिलती हैं।
-3. सहेजने से पहले सत्यापित करें कि फ़ाइल मान्य JSON के रूप में पार्स होती है — हार्नेस सत्र शुरू होने पर
-   विकृत JSON को अस्वीकार करता है।
+`validate_hooks.py` चेतावनी देता है कि `PreCompact` और `PostCompact` गायब हैं; यह
+अपेक्षित है। यह हार्ड-कोड किए उपयोगकर्ता पाथ पर, और `src/apothem/hooks/` के नीचे
+`bootstrap.sh`, `find-python.{ps1,sh}` और
+`find-pwsh.{ps1,sh}` के अलावा किसी भी शेल फ़ाइल पर विफल होता है।

@@ -2,220 +2,207 @@
 title: "OpenSSF Best Practices badge"
 description: "Apothem's answers to the OpenSSF Best Practices passing criteria, with the evidence for each one and the gaps that remain."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-The [OpenSSF Best Practices badge](https://www.bestpractices.dev/) (formerly the CII Best Practices badge) is a self-assessment: a project answers a fixed list of criteria on bestpractices.dev, and the site awards the passing badge when every answer meets the rule for its level. OpenSSF Scorecard's CII-Best-Practices check reads the result, so this page also backs that row on the [Scorecard posture](/docs/security/openssf-scorecard-target) page.
+Apothem has held the [OpenSSF Best Practices](https://www.bestpractices.dev/) passing badge since 2026-11-08, as [project 16427](https://www.bestpractices.dev/en/projects/16427). The badge is a self-assessment. This page answers each of the 67 passing criteria; each answer links to its evidence.
 
-This page lists the answers to keep in Apothem's entry on bestpractices.dev: every passing-level criterion, the answer Apothem gives, a one-line justification, and the file or page that shows it. Every answer here has the same Met, N/A or Unmet status as the entry. Some justifications and evidence links here are newer than the entry's, and these are the ones to copy into it the next time the entry is edited. The criteria were taken from the [live passing criteria](https://www.bestpractices.dev/en/criteria/0) and the [criteria source](https://github.com/ossf/best-practices-badge/blob/main/criteria/criteria.yml) on 2026-11-07 and checked again on 2026-11-27: 67 criteria, of which 43 are MUST, 10 are SHOULD and 14 are SUGGESTED.
+The criteria come from the [live list](https://www.bestpractices.dev/en/criteria/0) and its [source](https://github.com/ossf/best-practices-badge/blob/main/criteria/criteria.yml), checked on 2026-11-27.
 
 ## Status
 
-Apothem is registered on bestpractices.dev as [project 16427](https://www.bestpractices.dev/en/projects/16427) and has held the passing badge since 2026-11-08; the README header shows the badge next to the Scorecard badge. The entry also counts 13% of the silver criteria as met. The answers below cover every passing criterion:
-
 | Level | Met | N/A | Unmet |
 |---|---|---|---|
-| MUST (43) | 39 | 4 | 0 |
+| MUST (43) | 40 | 3 | 0 |
 | SHOULD (10) | 8 | 1 | 1 |
 | SUGGESTED (14) | 13 | 1 | 0 |
 
-The passing badge needs every MUST criterion Met, every SHOULD criterion Met or Unmet with a reason, and every SUGGESTED criterion answered Met or Unmet. An N/A answer counts as Met, and only criteria that allow it take one; the one N/A among the SUGGESTED criteria, `dynamic_analysis_unsafe`, is one of them. With these answers the project holds the passing badge.
+A passing badge needs every MUST Met, every SHOULD Met or Unmet with a reason, and every SUGGESTED answered. N/A counts as Met where the criterion allows it.
 
-One MUST answer changes with the next release. `release_notes_vulns` is N/A today, because no published release has yet fixed a publicly known run-time vulnerability; earlier releases' notes name the build-tool and docs-site advisories they took. Once the next release and its three advisories are published, that answer becomes Met and the MUST row reads 40 Met, 3 N/A, 0 Unmet.
-
-Three MUST answers rest on facts only the maintainer can confirm, and they are marked "maintainer confirms" in the tables: `vulnerability_report_response` (no report arrived by email in the last 6 months) and `know_secure_design` and `know_common_errors` (the developers' own knowledge). The maintainer confirmed them when registering the project, from creating the entry on 2026-11-07 to reaching the passing badge on 2026-11-08, and re-confirms `vulnerability_report_response` whenever the entry is updated. They count in the table above as the answer shown. The one Unmet SHOULD criterion, `crypto_weaknesses`, carries its reason in the table and in [Remaining gaps](#remaining-gaps).
+- **One answer here is newer than the entry.** `release_notes_vulns` became Met with the release of 2026-11-28. The entry still showed N/A on 2026-12-22.
+- **Three answers rest on facts only the maintainer can confirm,** and say "maintainer confirms": `vulnerability_report_response`, `know_secure_design` and `know_common_errors`. The maintainer confirmed them at registration.
+- **One SHOULD is Unmet:** `crypto_weaknesses`. See [Remaining gaps](#remaining-gaps).
 
 ## Keep the entry current
 
-The project is registered as [project 16427](https://www.bestpractices.dev/en/projects/16427). To change an answer, the maintainer signs in with the GitHub account that owns the repository, opens the project's edit page, and changes the answer in the matching section (Basics, Change Control, Reporting, Quality, Security, Analysis). Eight Met answers must carry a URL in the justification text: `contribution`, `contribution_requirements`, `license_location`, `release_notes`, `report_process`, `report_archive`, `vulnerability_report_process` and `vulnerability_report_private`. Their justifications below already include it.
+Check this page when a change touches a linked file, when a release is published, and when bestpractices.dev changes its criteria. Then update the entry:
 
-1. When the next release and the advisories it fixes, GHSA-qpmp-8g2h-296c, GHSA-799g-h543-w5gg and GHSA-4rh9-7m5x-94j9, are published (no later than 2027-01-02, as the `vulnerabilities_fixed_60_days` answer explains), change `release_notes_vulns` from N/A to Met with the justification given for it in the table below. In the same change to this page, update that row's answer, the Status paragraph and the MUST row of the count table (40 Met, 3 N/A), and the release count in the `maintained` answer.
-2. Before saving, re-confirm that no vulnerability report reached the email address in SECURITY.md in the last 6 months. If one did, answer `vulnerability_report_response` Met and give the time to the first response, which must be 14 days or less.
+1. Sign in with the GitHub account that owns the repository and open the project's edit page.
+2. Before you save, confirm that no vulnerability report reached the address in SECURITY.md in the last 6 months. If one did, answer `vulnerability_report_response` Met and give the time to the first response, which must be 14 days or less.
+3. Copy each answer whose facts changed. These eight must keep a URL in the justification text: `contribution`, `contribution_requirements`, `license_location`, `release_notes`, `report_process`, `report_archive`, `vulnerability_report_process`, `vulnerability_report_private`.
 
-Scorecard reads the badge level through the bestpractices.dev API on each run and now reports the passing badge. Its CII-Best-Practices check scores a registered project that is still in progress at 2, a passing badge at 5, silver at 7 and gold at 10; gold needs more than one developer.
+Scorecard's [CII-Best-Practices check](https://github.com/ossf/scorecard/blob/main/docs/checks.md#cii-best-practices) reads the badge level on each run: in progress scores 2, passing 5, silver 7, gold 10. Gold needs more than one developer.
 
 ## Answers
 
 ### Basics: Basic project website content
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `description_good` | MUST | Met | The README opening paragraph and the docs home page say in plain terms that Apothem takes one shared profile of coding-assistant settings and writes it into the native configuration of each supported coding assistant, so users stop keeping hand-made copies in sync. | [README.md](https://github.com/ahmed-g-gad/apothem/blob/main/README.md) |
-| `interact` | MUST | Met | The README and the website explain how to install Apothem (the Install section and /docs/install), where to report bugs or request features (GitHub Issues, with GitHub Discussions open for questions), and how to contribute (CONTRIBUTING.md and the developer guide). | [/docs/community/discussions](/docs/community/discussions) |
-| `contribution` | MUST | Met | CONTRIBUTING.md describes the fork-and-pull-request workflow against main and the issue templates for bug reports and feature requests: https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#pull-request-submission | [CONTRIBUTING.md#pull-request-submission](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#pull-request-submission) |
-| `contribution_requirements` | SHOULD | Met | CONTRIBUTING.md lists what an acceptable contribution needs: Ruff lint and format, mypy, pytest, the conformity gate, tests for new functionality, Conventional Commits, DCO sign-off, and a PR description with what, why and verification: https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#routine-verification | [CONTRIBUTING.md#routine-verification](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#routine-verification) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `description_good` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/README.md) | The README and the docs home page say that Apothem takes one shared profile of coding-assistant settings and writes it into each supported assistant's own configuration. |
+| `interact` | MUST | [Met](/docs/community/discussions) | The README and the website say how to install Apothem, report bugs or request features (GitHub Issues, with Discussions for questions) and contribute (CONTRIBUTING.md and the developer guide). |
+| `contribution` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#pull-request-submission) | CONTRIBUTING.md describes the fork-and-pull-request workflow against main and the issue templates: https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#pull-request-submission |
+| `contribution_requirements` | SHOULD | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#routine-verification) | CONTRIBUTING.md lists what a contribution needs: Ruff lint and format, mypy, pytest, the conformity gate, tests for new functionality, Conventional Commits, DCO sign-off, and a PR description with what, why and verification: https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#routine-verification |
 
 ### Basics: FLOSS license
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `floss_license` | MUST | Met | Apothem is released under the MIT License, with vendored typing code under PSF-2.0, and both are OSI-approved free licenses. | [LICENSE](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) |
-| `floss_license_osi` | SUGGESTED | Met | Both licenses that apply to the distribution, MIT and PSF-2.0, are on the OSI approved list. | [pyproject.toml](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) |
-| `license_location` | MUST | Met | The license text is in the top-level LICENSE file (https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE), and REUSE-style copies are in the LICENSES/ directory (MIT.txt, PSF-2.0.txt). | [LICENSE](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `floss_license` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) | Apothem is released under the MIT License, with vendored typing code under PSF-2.0. |
+| `floss_license_osi` | SUGGESTED | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) | MIT and PSF-2.0 are both on the OSI approved list. |
+| `license_location` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) | The license text is in the top-level LICENSE file (https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE), with REUSE-style copies in LICENSES/ (MIT.txt, PSF-2.0.txt). |
 
 ### Basics: Documentation
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `documentation_basics` | MUST | Met | The docs site covers installing (/docs/install), a first run (quickstart and getting-started tutorial), day-to-day use (/docs/usage), and safe use (the installer trust model and signature checks on /docs/install, plus the trust boundaries on /docs/security). | [/docs/install](/docs/install) |
-| `documentation_interface` | MUST | Met | The CLI reference has one page per command, giving its synopsis, options, and output formats, and the profile-fields and settings reference pages document the input profile format. | [/docs/cli-reference](/docs/cli-reference) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `documentation_basics` | MUST | [Met](/docs/install) | The docs cover installing (/docs/install), a first run (quickstart and tutorial), daily use (/docs/usage) and safe use (the trust model on /docs/install, the threat model on /docs/security). |
+| `documentation_interface` | MUST | [Met](/docs/cli-reference) | The CLI reference has one page per command with its synopsis, options and output formats, and reference pages document the profile fields and settings. |
 
 ### Basics: Other
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `sites_https` | MUST | Met | The home page https://apothem.ahmedgad.com/ is served over HTTPS and its plain-HTTP address redirects to HTTPS (301); the repository is on github.com and the downloads come from GitHub Releases, npmjs.com, and https://apothem.ahmedgad.com/install.sh, all over HTTPS. | [/](https://apothem.ahmedgad.com/) |
-| `discussion` | MUST | Met | GitHub Issues, Pull Requests and GitHub Discussions are open to anyone with a free GitHub account; they are searchable, every topic has its own URL, and a browser is all that is needed. | [discussions](https://github.com/ahmed-g-gad/apothem/discussions) |
-| `english` | SHOULD | Met | The main documentation (README, CONTRIBUTING, SECURITY, the docs site) is written in English, with translations as extras, and issues and pull requests are taken and handled in English. | [/docs](/docs) |
-| `maintained` | MUST | Met | The project is active: nine releases between 2026-07-07 and 2026-10-28, with the next one prepared on main; pull requests have been merged every week since late September 2026; and SECURITY.md commits to acknowledging vulnerability reports within 48 hours. | [releases](https://github.com/ahmed-g-gad/apothem/releases) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `sites_https` | MUST | [Met](https://apothem.ahmedgad.com/) | https://apothem.ahmedgad.com/ is served over HTTPS and redirects plain HTTP (301). The repository and every download (GitHub Releases, npmjs.com, the installer scripts) use HTTPS too. |
+| `discussion` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/discussions) | GitHub Issues, Pull Requests and Discussions are open to anyone with a free account, searchable, give every topic a URL, and need only a browser. |
+| `english` | SHOULD | [Met](/docs) | The README, CONTRIBUTING, SECURITY and the docs are in English, with translations as extras, and issues and pull requests are handled in English. |
+| `maintained` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/releases) | The project is active: ten releases between 2026-07-07 and 2026-11-28, and pull requests merged on main since. SECURITY.md commits to acknowledging vulnerability reports within 48 hours. |
 
 ### Change Control: Public version-controlled source repository
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `repo_public` | MUST | Met | The source is in a public Git repository on GitHub. | [repository](https://github.com/ahmed-g-gad/apothem) |
-| `repo_track` | MUST | Met | Git history on GitHub records each commit's change, author and timestamp, for example bf371159 by Ahmed G. Gad on 2026-11-07. | [commits/main](https://github.com/ahmed-g-gad/apothem/commits/main) |
-| `repo_interim` | MUST | Met | The repository holds every interim commit and pull-request merge between releases, not only the release commits. | [commits/main](https://github.com/ahmed-g-gad/apothem/commits/main) |
-| `repo_distributed` | SUGGESTED | Met | The project uses Git, hosted on GitHub. | [repository](https://github.com/ahmed-g-gad/apothem) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `repo_public` | MUST | [Met](https://github.com/ahmed-g-gad/apothem) | The source is in a public Git repository on GitHub. |
+| `repo_track` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/commits/main) | Git history records each commit's change, author and time, for example bf371159 by Ahmed G. Gad on 2026-11-07. |
+| `repo_interim` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/commits/main) | The repository holds every commit and merge between releases. |
+| `repo_distributed` | SUGGESTED | [Met](https://github.com/ahmed-g-gad/apothem) | The project uses Git, hosted on GitHub. |
 
 ### Change Control: Unique version numbering
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `version_unique` | MUST | Met | Each release has its own version number, set in pyproject.toml and matched by a git tag and a GitHub Release. | [releases](https://github.com/ahmed-g-gad/apothem/releases) |
-| `version_semver` | SUGGESTED | Met | Releases use Semantic Versioning in the form vMAJOR.MINOR.PATCH, as the CHANGELOG states in its header and the release tags show. | [CHANGELOG.md](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md) |
-| `version_tags` | SUGGESTED | Met | Every release is marked with a git tag of the form vMAJOR.MINOR.PATCH that points at its release commit. | [tags](https://github.com/ahmed-g-gad/apothem/tags) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `version_unique` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/releases) | Each release has its own version number, set in pyproject.toml and matched by a git tag and a GitHub Release. |
+| `version_semver` | SUGGESTED | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md) | Releases use Semantic Versioning in the form vMAJOR.MINOR.PATCH, as the CHANGELOG header states. |
+| `version_tags` | SUGGESTED | [Met](https://github.com/ahmed-g-gad/apothem/tags) | Every release has a vMAJOR.MINOR.PATCH git tag that points at its release commit. |
 
 ### Change Control: Release notes
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `release_notes` | MUST | Met | CHANGELOG.md (https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md) and each GitHub Release have hand-written notes for every version, not raw git log output, grouped under headings such as Added and Security. | [CHANGELOG.md](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md) |
-| `release_notes_vulns` | MUST | N/A until the next release is published | No release so far has fixed a publicly known run-time vulnerability with a CVE or a published advisory; earlier releases' notes name the build-tool and docs-site advisories they took. Release notes will name the CVE or advisory ID of any that a future release fixes (https://github.com/ahmed-g-gad/apothem/security/advisories). Once the next release's GitHub Release and the three advisories are published, the answer becomes Met with: "The release notes name each advisory a release fixes: the CHANGELOG.md section (https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md) and the GitHub Release of the release that fixed GHSA-qpmp-8g2h-296c, GHSA-799g-h543-w5gg and GHSA-4rh9-7m5x-94j9 name all three." | [CHANGELOG.md](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `release_notes` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md) | CHANGELOG.md (https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md) and each GitHub Release have hand-written notes for every version, grouped under headings such as Added and Security. |
+| `release_notes_vulns` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md) | The release notes name each advisory a release fixes. For the release of 2026-11-28, the CHANGELOG.md section (https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md) and the GitHub Release (https://github.com/ahmed-g-gad/apothem/releases) name all three: GHSA-qpmp-8g2h-296c, GHSA-799g-h543-w5gg and GHSA-4rh9-7m5x-94j9. No earlier release fixed a publicly known run-time vulnerability. |
 
 ### Reporting: Bug-reporting process
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `report_process` | MUST | Met | Users report bugs through GitHub Issues with a bug-report form, and SUPPORT.md and CONTRIBUTING.md send bug reports there: https://github.com/ahmed-g-gad/apothem/blob/main/SUPPORT.md | [SUPPORT.md](https://github.com/ahmed-g-gad/apothem/blob/main/SUPPORT.md) |
-| `report_tracker` | SHOULD | Met | The project tracks individual issues in its public GitHub issue tracker, with issue forms for bugs, feature requests, documentation, and questions. | [issues](https://github.com/ahmed-g-gad/apothem/issues) |
-| `report_responses` | MUST | Met | No user outside the project has filed a bug report yet; the tracker holds only the maintainer's own issues and the scheduled vendor-address check's reports, and SUPPORT.md commits to triage within 7 days. | [issues?q=is%3Aissue](https://github.com/ahmed-g-gad/apothem/issues?q=is%3Aissue) |
-| `enhancement_responses` | SHOULD | Met | No enhancement request from outside the project has been filed yet, so none is unanswered; the feature-request form and the 7-day triage commitment are in place. | [issues?q=is%3Aissue](https://github.com/ahmed-g-gad/apothem/issues?q=is%3Aissue) |
-| `report_archive` | MUST | Met | The public GitHub issue tracker (https://github.com/ahmed-g-gad/apothem/issues?q=is%3Aissue) and GitHub Discussions keep every report and reply, including closed ones, and anyone can search them. | [issues?q=is%3Aissue](https://github.com/ahmed-g-gad/apothem/issues?q=is%3Aissue) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `report_process` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/SUPPORT.md) | Users report bugs through a GitHub Issues form, and SUPPORT.md and CONTRIBUTING.md send them there: https://github.com/ahmed-g-gad/apothem/blob/main/SUPPORT.md |
+| `report_tracker` | SHOULD | [Met](https://github.com/ahmed-g-gad/apothem/issues) | The public GitHub issue tracker has forms for bugs, feature requests, documentation and questions. |
+| `report_responses` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/issues?q=is%3Aissue) | No user outside the project has filed a bug report yet; the tracker holds only the maintainer's issues and an automated check's reports. SUPPORT.md commits to triage within 7 days. |
+| `enhancement_responses` | SHOULD | [Met](https://github.com/ahmed-g-gad/apothem/issues?q=is%3Aissue) | No one outside the project has filed an enhancement request yet. The feature-request form and the 7-day triage commitment are in place. |
+| `report_archive` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/issues?q=is%3Aissue) | The issue tracker (https://github.com/ahmed-g-gad/apothem/issues?q=is%3Aissue) and Discussions keep every report and reply, closed ones included, and anyone can search them. |
 
 ### Reporting: Vulnerability report process
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `vulnerability_report_process` | MUST | Met | The security page on the project site (https://apothem.ahmedgad.com/docs/security) tells reporters to use GitHub Private Vulnerability Reporting on the Security tab and links SECURITY.md, which gives the same channel and email to me@ahmedgad.com as a second one. | [/docs/security](/docs/security) |
-| `vulnerability_report_private` | MUST | Met | SECURITY.md (https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#reporting-a-vulnerability) tells reporters to send private reports through GitHub Private Vulnerability Reporting, a web form over HTTPS that opens a workspace only the reporter and the maintainer can see; the feature is turned on. | [SECURITY.md#reporting-a-vulnerability](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#reporting-a-vulnerability) |
-| `vulnerability_report_response` | MUST | N/A, maintainer confirms | No vulnerability report from outside the project reached GitHub Private Vulnerability Reporting in the last 6 months; the maintainer confirmed at registration that none arrived by email either, and re-confirms it whenever the entry is updated. SECURITY.md commits to acknowledging a report within 48 hours. | [SECURITY.md#response-timeline](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#response-timeline) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `vulnerability_report_process` | MUST | [Met](/docs/security) | The security page (https://apothem.ahmedgad.com/docs/security) sends reporters to GitHub Private Vulnerability Reporting and links SECURITY.md, which gives the same route and me@ahmedgad.com as the second one. |
+| `vulnerability_report_private` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#reporting-a-vulnerability) | SECURITY.md (https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#reporting-a-vulnerability) asks for private reports through GitHub Private Vulnerability Reporting, which is turned on: a web form over HTTPS that only the reporter and the maintainer can see. |
+| `vulnerability_report_response` | MUST | [N/A](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#response-timeline), maintainer confirms | No vulnerability report from outside the project reached GitHub Private Vulnerability Reporting in the last 6 months, and the maintainer confirmed at registration that none came by email. SECURITY.md commits to acknowledging one within 48 hours. |
 
 ### Quality: Working build system
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `build` | MUST | Met | The project builds its sdist and wheel from source with the setuptools backend declared in pyproject.toml, run as `python -m build` in the release workflow, and the Makefile wraps install, test and release steps. | [pyproject.toml](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) |
-| `build_common_tools` | SUGGESTED | Met | The build uses common Python tools (setuptools, pip, the PyPA build front end) and a GNU Make Makefile. | [Makefile](https://github.com/ahmed-g-gad/apothem/blob/main/Makefile) |
-| `build_floss_tools` | SHOULD | Met | Every build tool used (CPython, setuptools, pip, PyPA build, GNU Make, and Node/npm for the docs site and shim) is FLOSS, and no proprietary tool is needed to build from source. | [pyproject.toml](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `build` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) | `python -m build` builds the sdist and wheel with the setuptools backend declared in pyproject.toml, and the Makefile wraps the install, test and release steps. |
+| `build_common_tools` | SUGGESTED | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/Makefile) | The build uses setuptools, pip, the PyPA build front end and GNU Make. |
+| `build_floss_tools` | SHOULD | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) | Every build tool is FLOSS: CPython, setuptools, pip, PyPA build, GNU Make, and Node/npm for the docs site and shim. |
 
 ### Quality: Automated test suite
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `test` | MUST | Met | The MIT-licensed repository includes a pytest suite under tests/ (503 test_*.py files), and CONTRIBUTING.md and the CI workflow show how to run it (`make test` / `python -m pytest`). | [CONTRIBUTING.md#routine-verification](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#routine-verification) |
-| `test_invocation` | SHOULD | Met | The suite runs with the standard Python invocation `pytest` / `python -m pytest`, configured in pyproject.toml, and with `make test`. | [pyproject.toml](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) |
-| `test_most` | SUGGESTED | Met | CI measures line plus branch coverage and fails below set floors: 80% for the engine, 81% for the conformity package and 70% for the audit package, so most code and branches are exercised. | [/docs/developer-guide](/docs/developer-guide) |
-| `test_continuous_integration` | SUGGESTED | Met | GitHub Actions CI runs the pytest suite across an OS by Python 3.10-3.14 matrix plus a coverage job on pushes and pull requests to main that touch the source, tests, scripts, site or workflow paths, and its runs are public. | [.github/workflows/ci.yml](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `test` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#routine-verification) | The repository, under the MIT License, holds a pytest suite of more than 500 test files in tests/. CONTRIBUTING.md and the CI workflow show how to run it (`make test` or `python -m pytest`). |
+| `test_invocation` | SHOULD | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) | The suite runs with the standard `python -m pytest`, configured in pyproject.toml, or `make test`. |
+| `test_most` | SUGGESTED | [Met](/docs/developer-guide) | CI measures line and branch coverage and fails below 80% for the engine, 81% for the conformity package and 70% for the audit package. |
+| `test_continuous_integration` | SUGGESTED | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) | GitHub Actions runs the suite on several operating systems and Python 3.10-3.15, plus a coverage job, on pushes and pull requests to main that touch source, tests, scripts, site or workflows. The runs are public. |
 
 ### Quality: New functionality testing
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `test_policy` | MUST | Met | CONTRIBUTING.md requires every pull request that adds functionality to add tests for it in the same pull request, and every bug fix to add a regression test; the pull request template asks for the tests in its Test plan. | [CONTRIBUTING.md#tests-for-new-functionality](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#tests-for-new-functionality) |
-| `tests_are_added` | MUST | Met | Recent feature changes added tests with the code, for example the native hooks change (#156) and the native subagents change (#154). | [commit/e9b3b3db](https://github.com/ahmed-g-gad/apothem/commit/e9b3b3db) |
-| `tests_documented_added` | SUGGESTED | Met | The contribution guide states the test requirement, and the pull request template has a Test plan section that asks which tests were added. | [CONTRIBUTING.md#tests-for-new-functionality](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#tests-for-new-functionality) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `test_policy` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#tests-for-new-functionality) | CONTRIBUTING.md requires tests in the same pull request as new functionality, and a regression test with every bug fix. |
+| `tests_are_added` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/commit/e9b3b3db) | Recent features added tests with the code, for example native hooks (#156) and native subagents (#154). |
+| `tests_documented_added` | SUGGESTED | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md#tests-for-new-functionality) | The contribution guide states the test requirement, and the pull request template has a Test plan section. |
 
 ### Quality: Warning flags
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `warnings` | MUST | Met | The project runs the ruff linter with 17 rule families (including bugbear, bandit-style S checks and complexity) and mypy in strict mode on every CI run, plus shellcheck and PSScriptAnalyzer on the installer scripts and bandit and CodeQL for security analysis. | [pyproject.toml](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) |
-| `warnings_fixed` | MUST | Met | `ruff check .` and `mypy` run clean, and CI fails on any ruff or mypy finding; the remaining suppressions are per-file ignores in pyproject.toml, each with a written reason, and inline `noqa` or `type: ignore` markers that flag false positives in the source. | [pyproject.toml](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) |
-| `warnings_strict` | SUGGESTED | Met | The project runs mypy in strict mode, a wide ruff rule selection (annotations, security, bugbear, pathlib, return checks), a complexity limit that is only allowed to go down and that CI tightens to 15 for the CLI and install driver, and bandit plus CodeQL, which shows it turns on warnings wherever practical. | [pyproject.toml](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `warnings` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) | CI runs ruff with 17 rule families (bugbear, the bandit-style S checks and complexity among them), mypy in strict mode, shellcheck and PSScriptAnalyzer on the installers, bandit and CodeQL. |
+| `warnings_fixed` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) | CI fails on any ruff or mypy finding. What is suppressed is a per-file ignore in pyproject.toml with a written reason, or an inline `noqa` or `type: ignore` on a false positive. |
+| `warnings_strict` | SUGGESTED | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) | mypy runs in strict mode; ruff covers annotations, security, bugbear, pathlib and return checks; and the complexity limit only goes down (15 in CI for the CLI and install driver). |
 
 ### Security: Secure development knowledge
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `know_secure_design` | MUST | Met, maintainer confirms | The maintainer confirmed this at registration. The shipped design shows the principles: a threat model, a deny floor no allow-list widens, validation before any write, writes limited to harness directories, fail-closed signature checks, and read-only default workflow permissions. | [/docs/security#threat-model](/docs/security#threat-model) |
-| `know_common_errors` | MUST | Met, maintainer confirms | The maintainer confirmed this at registration. The code guards against the error classes that apply to a CLI that writes files: write targets are checked for path traversal and symlink crossings (with property tests), YAML is read with a safe loader, and diagnostics redact secret-like values; CI runs bandit, the ruff S rules and CodeQL security-extended. | [src/apothem/harnesses/_shared/install_driver_pathsafety.py](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/harnesses/_shared/install_driver_pathsafety.py) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `know_secure_design` | MUST | [Met](/docs/security#threat-model), maintainer confirms | The maintainer confirmed this at registration. The design shows it: a threat model, a deny floor no allow list widens, validation before any write, writes limited to harness directories, signature checks that fail closed, and read-only default workflow permissions. |
+| `know_common_errors` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/harnesses/_shared/install_driver_pathsafety.py), maintainer confirms | The maintainer confirmed this at registration. The code guards against the errors common in a CLI that writes files: path traversal and symlink checks on every target (with property tests), a safe YAML loader, and diagnostics that redact secret-like values. CI runs bandit, the ruff S rules and CodeQL. |
 
 ### Security: Use basic good cryptographic practices
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `crypto_published` | MUST | Met | The only cryptography the software relies on is published, expert-reviewed algorithms and protocols: SHA-256 through Python's hashlib, Sigstore signatures on the release SHA256SUMS checked by cosign in the installers, OpenPGP Ed25519 tag signatures checked by git verify-tag, SHA-1 in Git's object IDs (which link a signed tag to its commit and, on a clone install, to every checked-out file) and in the OpenPGP v4 fingerprint that pins the maintainer key, SHA-256 release checksums, and TLS made by curl, git, cosign, pip, npm, Invoke-WebRequest or Python's urllib. | [scripts/installer/install.sh](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/installer/install.sh) |
-| `crypto_call` | SHOULD | Met | Apothem implements no cryptographic primitive itself; it calls Python's hashlib, cosign, git (with GnuPG for tag signatures and `git hash-object` for blob IDs), sha256sum/shasum or Get-FileHash, and .NET's SHA1 and SHA256 classes in the PowerShell installers, and leaves TLS to curl, git, cosign, pip, npm, Invoke-WebRequest and Python's urllib. | [scripts/installer/install.sh](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/installer/install.sh) |
-| `crypto_floss` | MUST | Met | Every function that depends on cryptography can be built from FLOSS: CPython's hashlib and ssl modules with OpenSSL, git with GnuPG, coreutils sha256sum or Perl's shasum, curl, and Sigstore cosign for release signing and for checking release signatures. On Windows, install.ps1 hashes with PowerShell's Get-FileHash and downloads with Invoke-WebRequest, which call the operating system's crypto and TLS libraries, as git does when it is set to use SChannel; on Linux and macOS, install.sh does the same work with the FLOSS tools above. | [.github/workflows/release.yml](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/release.yml) |
-| `crypto_keylength` | MUST | Met | The software generates no keys. Every digest Apothem's own code computes is SHA-256 (256 bits, above the 224-bit minimum), except one: install.ps1 and update.ps1 hash each committed `.gitattributes` file they read as git hashes a blob, to check it against its object ID, and in this repository's SHA-1 object format that is a 160-bit SHA-1 hash. The release tags it verifies are signed with an Ed25519 key, and the Sigstore signatures cosign checks on SHA256SUMS use ECDSA P-256 (both above the 224-bit elliptic-curve minimum). Every release tag published so far is signed over a SHA-512 digest (OpenPGP digest algorithm 10, as `gpg --list-packets` shows for the tag's signature); the signer's GnuPG settings choose that digest, not the key. The installers' checks also rely on 160-bit SHA-1 hashes: Git's object IDs, which on a clone install reach every checked-out file, and the OpenPGP v4 fingerprint that pins the maintainer key. Git's object format and the OpenPGP key format set those sizes, not a setting in Apothem; the `crypto_weaknesses` answer covers this reliance, since that criterion names SHA-1. | [src/apothem/lib/propagation.py](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/lib/propagation.py) |
-| `crypto_working` | MUST | Met | No default mechanism uses a broken algorithm such as MD4, MD5, single DES or RC4, and the code uses no cipher modes. Apothem's own hashing is SHA-256, except that install.ps1 and update.ps1 recompute the git object ID of each committed `.gitattributes` file they read, which is SHA-1 in this repository. The installers' checks also rely on SHA-1, in Git's object IDs (on a clone install, for every checked-out file) and in the maintainer key's OpenPGP v4 fingerprint; the criteria name SHA-1, under `crypto_weaknesses`, as an algorithm with known serious weaknesses, not among the broken algorithms listed here. | [src/apothem/audit/build_inventory.py](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/audit/build_inventory.py) |
-| `crypto_weaknesses` | SHOULD | Unmet | Apothem's own hashing is SHA-256, except that install.ps1 and update.ps1 recompute the SHA-1 git object ID of each committed `.gitattributes` file they read, and the checks in its one-shot installers and update scripts still rest on SHA-1. By default, every network install through the installers and every update of an existing clone through the update scripts checks a maintainer-signed git tag, which names its commit by a SHA-1 object ID (the repository uses Git's SHA-1 object format), and the scripts pin the maintainer key by its OpenPGP v4 fingerprint, which is also a SHA-1 hash. An install without cosign, and every install or update over an existing Apothem clone, installs a checkout of that commit, so every installed file rests on SHA-1. With cosign installed and no existing Apothem clone, the installed files rest on SHA-256: cosign checks the Sigstore signature on the release SHA256SUMS and that its certificate was issued to a run on the tag's commit, and the installer then checks the archive's SHA-256. The link from the signed tag to that commit still rests on SHA-1; the collision detection in Git's default build lowers that risk but does not remove it. The npm shim and the plugin and extension channels run no signature or digest check of their own. | [scripts/installer/install.sh](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/installer/install.sh) |
-| `crypto_pfs` | SHOULD | N/A | Apothem implements no key agreement protocol; curl, git, cosign, pip, npm, Invoke-WebRequest and Python's urllib make its TLS connections, each through the TLS library it is built with or the operating system's. | [src/apothem/audit/check_links.py](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/audit/check_links.py) |
-| `crypto_password_storage` | MUST | N/A | Apothem is a local configuration CLI that does not authenticate external users and does not store passwords. | [README.md](https://github.com/ahmed-g-gad/apothem/blob/main/README.md) |
-| `crypto_random` | MUST | N/A | The software generates no cryptographic keys or nonces; it does not import random or secrets, and release signing uses short-lived Sigstore keys created by cosign in CI. | [.github/workflows/release.yml](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/release.yml) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `crypto_published` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/installer/install.sh) | Only published, expert-reviewed algorithms and protocols are used: SHA-256, Sigstore, OpenPGP Ed25519 tag signatures and TLS, and SHA-1 where Git and OpenPGP v4 fix it. |
+| `crypto_call` | SHOULD | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/installer/install.sh) | Apothem implements no cryptographic primitive. It calls Python's hashlib, cosign, git with GnuPG, sha256sum or shasum, Get-FileHash and .NET's SHA classes, and leaves TLS to the tools that download. |
+| `crypto_floss` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/release.yml) | All of it can be built from FLOSS: CPython with OpenSSL, git with GnuPG, coreutils or Perl's shasum, curl and cosign. On Windows, install.ps1 calls the operating system's libraries; install.sh does the same work with the tools above. |
+| `crypto_keylength` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/lib/propagation.py) | The software generates no keys. Its digests are SHA-256, above the 224-bit minimum; release tags use Ed25519 over a SHA-512 digest and Sigstore uses ECDSA P-256, both above the elliptic-curve minimum. Git object IDs, which install.ps1 and update.ps1 recompute for committed `.gitattributes` files, and the OpenPGP v4 fingerprint are 160-bit SHA-1, a size those formats set; see `crypto_weaknesses`. |
+| `crypto_working` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/audit/build_inventory.py) | No default uses a broken algorithm such as MD4, MD5, single DES or RC4, and the code uses no cipher modes. The criteria name SHA-1 under `crypto_weaknesses`, which covers its use in Git object IDs and the OpenPGP v4 fingerprint. |
+| `crypto_weaknesses` | SHOULD | [Unmet](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/installer/install.sh) | The installers and update scripts rest on SHA-1. By default they check a maintainer-signed git tag, which names its commit by a SHA-1 object ID, against a key pinned by its OpenPGP v4 fingerprint, also SHA-1. Without cosign, or over an existing clone, the installed files are a checkout of that commit. With cosign and no clone, they rest on SHA-256 (the signed SHA256SUMS and the archive digest), but the link from tag to commit is still SHA-1. Git's collision detection lowers that risk but does not remove it. npx, the plugins and the extensions check no signature or digest of their own. |
+| `crypto_pfs` | SHOULD | [N/A](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/audit/check_links.py) | Apothem implements no key agreement protocol; the tools it calls make its TLS connections. |
+| `crypto_password_storage` | MUST | [N/A](https://github.com/ahmed-g-gad/apothem/blob/main/README.md) | Apothem is a local configuration CLI. It authenticates no users and stores no passwords. |
+| `crypto_random` | MUST | [N/A](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/release.yml) | The software generates no keys or nonces and does not import random or secrets. Release signing uses short-lived Sigstore keys that cosign creates in CI. |
 
 ### Security: Secured delivery against man-in-the-middle (MITM) attacks
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `delivery_mitm` | MUST | Met | Every delivery channel uses HTTPS (the GitHub repo and Releases, npm, the Marketplace, and apothem.ahmedgad.com, which redirects http to https with a 301). Release artifacts carry cosign signatures, and the sdist, wheel, SBOM and VS Code package also carry SLSA provenance. The installers check the release tag's GPG signature against the pinned maintainer key and confirm that the signed tag is the one named for the release. When cosign is installed and the install folder is not already an Apothem git clone, they also check the cosign signature on SHA256SUMS from a run on that tag's commit. | [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) |
-| `delivery_unsigned` | MUST | Met | The installers fetch the release SHA256SUMS over HTTPS from GitHub Releases. With cosign installed and no existing Apothem clone, the default path accepts it only after the release tag's GPG signature and cosign's check of its Sigstore signature both pass; otherwise the default path checks the GPG tag signature and clones or fetches the tag instead, and only the opt-in checksum mode uses SHA256SUMS unsigned, and the installers run it only when APOTHEM_ALLOW_UNVERIFIED=1 is also set. Checksum mode does not verify the release. SHA256SUMS comes from the same release as the archive, so a match only shows the download isn't damaged; anyone who can change the release's files can change both. An existing clone is fetched and its tag is checked before the clone is checked out. | [scripts/installer/install.sh](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/installer/install.sh) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `delivery_mitm` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) | Every download uses HTTPS: GitHub, npm, the Marketplace and apothem.ahmedgad.com. Release artifacts carry cosign signatures, and the sdist, wheel, SBOM and VS Code package also carry SLSA provenance. The installers check that the pinned maintainer key signed the tag and that the tag names that release; with cosign and no existing clone, they also check that a run on the tag's commit signed SHA256SUMS. |
+| `delivery_unsigned` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/installer/install.sh) | The installers fetch SHA256SUMS over HTTPS and, by default, trust it only after the tag's GPG signature and cosign's check of the file's Sigstore signature both pass. Without cosign, or over an existing clone, they use a git checkout of the signed tag instead. Only checksum mode uses the file unsigned; it needs APOTHEM_ALLOW_UNVERIFIED=1, and the docs say that it does not verify the release, because anyone who can change the release's files can change both. |
 
 ### Security: Publicly known vulnerabilities fixed
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `vulnerabilities_fixed_60_days` | MUST | Met | No vulnerability of medium or higher severity has been publicly known and unpatched for more than 60 days. On 2026-11-27, Dependabot, code scanning and secret scanning show 0 open alerts. The project's own three advisories are fixed on main and ship in the next release. GHSA-qpmp-8g2h-296c (medium) was first described on 2026-11-03, in the pull request that fixed it and its changelog entry, so its 60 days end on 2027-01-02. GHSA-799g-h543-w5gg and GHSA-4rh9-7m5x-94j9 (high) were first described on 2026-11-08, in the follow-up list of the pull request that hardened the installer's signature check, so their 60 days end on 2027-01-07. These dates count from the first written description of each problem, the earliest date it could have been publicly known. The next release must be published no later than 2027-01-02 to keep this answer Met. | [security](https://github.com/ahmed-g-gad/apothem/security) |
-| `vulnerabilities_critical_fixed` | SHOULD | Met | Every critical alert so far concerned one of four advisories for Next.js, a dependency of the docs-site build, and each was fixed. Dependabot raised two of the advisories on 2026-09-11, each once for site/package.json and once for its lockfile, and they were fixed on 2026-09-29; it raised the other two on 2026-10-23, and they were fixed within two days, on 2026-10-25. Code scanning's Trivy alerts for the same advisories were closed on the same dates. No critical alert is open on 2026-11-27. | [security](https://github.com/ahmed-g-gad/apothem/security) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `vulnerabilities_fixed_60_days` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/security) | No vulnerability of medium or higher severity has been publicly known and unpatched for more than 60 days. The project's own three advisories were fixed in the release of 2026-11-28: GHSA-qpmp-8g2h-296c (medium), first described on 2026-11-03, and GHSA-799g-h543-w5gg and GHSA-4rh9-7m5x-94j9 (high), first described on 2026-11-08. On 2026-12-22, Dependabot and secret scanning show no open alert, and code scanning shows one: Scorecard's report of GHSA-rfgr-cjwv-66j6 (medium) in the node-semver build dependency, published on 2026-12-15, so its 60 days end on 2027-02-13. |
+| `vulnerabilities_critical_fixed` | SHOULD | [Met](https://github.com/ahmed-g-gad/apothem/security) | Every critical alert so far concerned one of four Next.js advisories in the docs-site build, and each was fixed: two raised on 2026-09-11 were fixed on 2026-09-29, and two raised on 2026-10-23 were fixed on 2026-10-25. No critical alert is open on 2026-12-22. |
 
 ### Security: Other security issues
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `no_leaked_credentials` | MUST | Met | Gitleaks runs in pre-commit and in CI, and GitHub secret scanning has no open alerts. Its only past alert was a placeholder Google-key-shaped test fixture (AIzaEXAMPLEFIXTURE plus zeros), which was resolved as used_in_tests. | [.pre-commit-config.yaml](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `no_leaked_credentials` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) | Gitleaks runs in pre-commit and in CI, and GitHub secret scanning has no open alert. Its only past alert was a placeholder test fixture shaped like a Google key, resolved as used_in_tests. |
 
 ### Analysis: Static code analysis
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `static_analysis` | MUST | Met | CodeQL (security-extended suite, Python and Actions), bandit, ruff with the flake8-bandit S rules, mypy and zizmor run in CI on pushes and pull requests to main that touch the listed source and workflow paths, so the code of every release commit is analyzed before the tag is pushed. | [.github/workflows/codeql.yml](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/codeql.yml) |
-| `static_analysis_common_vulnerabilities` | SUGGESTED | Met | CodeQL runs the security-extended query suite, and bandit plus ruff's S (flake8-bandit) rules check for common Python security flaws such as injection, unsafe subprocess calls and unsafe deserialization. | [.github/codeql/codeql-config.yml](https://github.com/ahmed-g-gad/apothem/blob/main/.github/codeql/codeql-config.yml) |
-| `static_analysis_fixed` | MUST | Met | No code-scanning alert is open on 2026-11-27; recent high and medium findings were fixed within two days. Four alerts are dismissed, each with a written reason, and none is a flaw in Apothem's code. Three concern how two workflows reference outside tools, a design choice recorded on the Scorecard posture page: the release workflow names the SLSA provenance generator by its release tag (one CodeQL alert and one Scorecard Pinned-Dependencies alert), and the evals workflow installs the Claude Code CLI at a version chosen per run (one Pinned-Dependencies alert). The fourth is Scorecard's Code-Review check, which needs a second maintainer to approve changes. Two more Scorecard alerts, Maintained and CII-Best-Practices, had been dismissed earlier with reasons that no longer held; on 2026-11-27 they were closed as fixed, because Scorecard no longer reports them. | [/docs/security/openssf-scorecard-target#score-interpretation](/docs/security/openssf-scorecard-target#score-interpretation) |
-| `static_analysis_often` | SUGGESTED | Met | Bandit, ruff and mypy run in CI on pushes and pull requests to main that touch the listed paths, and CodeQL runs on pushes and pull requests that touch src/ or the workflows, plus a weekly scheduled re-analysis. | [.github/workflows/ci.yml](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `static_analysis` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/codeql.yml) | CodeQL (security-extended, Python and Actions), bandit, ruff with the S rules, mypy and zizmor run in CI on pushes and pull requests to main that touch the source and workflow paths they watch, so every release commit's code is analyzed before its tag is pushed. |
+| `static_analysis_common_vulnerabilities` | SUGGESTED | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/.github/codeql/codeql-config.yml) | CodeQL's security-extended suite, bandit and ruff's S rules look for common Python flaws such as injection, unsafe subprocess calls and unsafe deserialization. |
+| `static_analysis_fixed` | MUST | [Met](/docs/security/openssf-scorecard-target#score-interpretation) | No static-analysis finding in Apothem's code is open on 2026-12-22; the one open code-scanning alert is Scorecard's dependency report described under `vulnerabilities_fixed_60_days`. Four alerts are dismissed, each with a written reason, and none is a flaw in Apothem's code: two on the SLSA generator named by its release tag (CodeQL and Scorecard Pinned-Dependencies), one on the Claude Code CLI that the evals workflow installs at a version chosen per run (Pinned-Dependencies), and Scorecard's Code-Review check, which needs a second maintainer. |
+| `static_analysis_often` | SUGGESTED | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) | Bandit, ruff and mypy run on pushes and pull requests to main that touch the paths they watch. CodeQL runs on those that touch src/ or the workflows, plus weekly. |
 
 ### Analysis: Dynamic code analysis
 
-| Criterion | Level | Answer | Justification | Evidence |
-|---|---|---|---|---|
-| `dynamic_analysis` | SUGGESTED | Met | CI runs the Hypothesis property-based tests in tests/property/, which execute the engine's parsers, merge, path-safety, settings ownership and profile loader with varied generated inputs, so the code of every release commit is dynamically analyzed before its tag is pushed. Since 2026-11-08, ClusterFuzzLite also fuzzes the five Atheris targets in tests/fuzz/ (the JSONC/JSON5 reader, the hook-file merge, the profile loader, the install ledger and the frontmatter probe) for five minutes on every pull request that touches the engine and for fifteen minutes every day. | [.github/workflows/fuzzing.yml](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/fuzzing.yml) |
-| `dynamic_analysis_unsafe` | SUGGESTED | N/A | Apothem is written in Python, with JavaScript for the npm shim and VS Code extension, and ships no C, C++ or other memory-unsafe code, including in its vendored pure-Python dependencies. | [tree/main/src/apothem](https://github.com/ahmed-g-gad/apothem/tree/main/src/apothem) |
-| `dynamic_analysis_enable_assertions` | SUGGESTED | Met | The pytest and Hypothesis suites run in CI on a normal Python interpreter without -O, with pytest assertion rewriting, so all assert-based checks in the tests and property tests are active, while production code carries no assert statements. | [pyproject.toml](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) |
-| `dynamic_analysis_fixed` | MUST | Met | No vulnerability of medium or higher severity found by the property tests, the ClusterFuzzLite fuzzing or any other test run is left unfixed; a pull request whose fuzzing run finds a crash fails until the crash is fixed. | [.github/workflows/fuzzing.yml](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/fuzzing.yml) |
+| Criterion | Level | Answer | Justification |
+|---|---|---|---|
+| `dynamic_analysis` | SUGGESTED | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/fuzzing.yml) | Before each release tag, CI runs the Hypothesis property tests in tests/property/ on the parsers, merge, path safety, settings ownership and profile loader. ClusterFuzzLite also fuzzes the five Atheris targets in tests/fuzz/ for five minutes on every pull request that touches `src/apothem/`, and for fifteen minutes every day. |
+| `dynamic_analysis_unsafe` | SUGGESTED | [N/A](https://github.com/ahmed-g-gad/apothem/tree/main/src/apothem) | Apothem is Python, with JavaScript for the npm shim and VS Code extension. It ships no memory-unsafe code, vendored dependencies included. |
+| `dynamic_analysis_enable_assertions` | SUGGESTED | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/pyproject.toml) | The pytest and Hypothesis suites run without -O, so every assertion in the tests is active. Production code carries no assert statements. |
+| `dynamic_analysis_fixed` | MUST | [Met](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/fuzzing.yml) | No vulnerability of medium or higher severity found by a test, property test or fuzzing run is left unfixed. A pull request whose fuzzing run finds a crash fails until it is fixed. |
 
 ## Remaining gaps
 
-This item is not a blocker for the passing badge, and it needs more than a statement in a repository file:
+**`crypto_weaknesses` (SHOULD, Unmet)** does not block the passing badge. Forging the pinned key fingerprint would take a SHA-1 second preimage, not a collision. Meeting the criterion needs all of:
 
-- **`crypto_weaknesses` (SHOULD, Unmet).** The signed tag that the one-shot installers and the update scripts check names the release commit by a SHA-1 object ID, because the repository uses Git's SHA-1 object format, and the scripts pin the maintainer key by its OpenPGP v4 fingerprint, a SHA-1 hash; forging that pin would take a SHA-1 second preimage, not a collision. An install without cosign, and every install or update over an existing Apothem clone, installs a checkout of that commit, where every installed file rests on SHA-1. With cosign installed and no existing Apothem clone, the installed files rest on SHA-256 (the signed `SHA256SUMS`, checked by cosign against the tag's commit, and the archive digest), but the link from the maintainer's signed tag to that commit still rests on SHA-1. The gap stays open because the scripts check no maintainer-signed SHA-256 digest when they install a checkout, and the repository still uses Git's SHA-1 object format. Meeting the criterion needs a SHA-256 digest that the maintainer signs, checked on every default path, or a repository in Git's SHA-256 object format on a host that offers one, together with a way to pin the maintainer key that does not rest on SHA-1.
-
-## Keep the answers current
-
-Re-check this page when a change touches one of the linked files, when a release is published, and when bestpractices.dev changes its passing criteria. Then copy any changed answer into the project's entry at https://www.bestpractices.dev/en/projects/16427 so the entry and this page match. The live criteria page and the [`criteria.yml` file](https://github.com/ossf/best-practices-badge/blob/main/criteria/criteria.yml) in the badge repository are the sources to compare against.
-
-## References
-
-- [OpenSSF Best Practices badge](https://www.bestpractices.dev/) — the site where projects register and answer the criteria
-- [Passing criteria](https://www.bestpractices.dev/en/criteria/0) — the live list for the passing level
-- [Criteria source](https://github.com/ossf/best-practices-badge/blob/main/criteria/criteria.yml) — the machine-readable list and its rules
-- [Apothem on bestpractices.dev](https://www.bestpractices.dev/en/projects/16427) — the project's registered entry and its passing badge
-- [Scorecard CII-Best-Practices check](https://github.com/ossf/scorecard/blob/main/docs/checks.md#cii-best-practices) — how Scorecard scores the badge level
+- a SHA-256 digest signed by the maintainer and checked on every default path, or a repository in Git's SHA-256 object format on a host that offers one;
+- a way to pin the maintainer key that does not rest on SHA-1.

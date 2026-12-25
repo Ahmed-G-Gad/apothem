@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Guard: no tracked text file holds a hidden bidirectional control.
 
 The embedding and override controls (U+202A to U+202E) and the isolate

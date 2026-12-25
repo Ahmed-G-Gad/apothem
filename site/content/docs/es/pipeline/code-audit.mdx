@@ -1,62 +1,49 @@
 ---
 title: "/code-audit"
-description: "/code-audit — Auditoría forense de código entre archivos a escala del corpus del repositorio."
+description: "Audita una base de código entre archivos, o archivo por archivo con --lens craft."
 machineTranslated: true
-sourceHash: "e3eda01338fca79b"
+sourceHash: "6d17ae91013f88b9"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Auditor
-- **Posición en la canalización:** fortaleza
+Encuentra problemas que un solo archivo no muestra: acoplamiento fuerte, capas rotas, código muerto o
+duplicado, huecos en tipos y pruebas, y errores de lógica que pasan todas las comprobaciones. Con
+`--lens craft` revisa los archivos uno por uno, para evaluar legibilidad, nombres, manejo de
+errores, complejidad y comentarios. Para cambios de los que no has hecho commit, usa la
+revisión de cambios propia de tu herramienta.
 
-Auditoría forense de código entre archivos a escala del corpus del repositorio.
+## Uso
 
-## Invocación canónica
-
-```bash
-/code-audit
+```text
+/code-audit path/to/repo/ [--lens forensic|craft|all] [--focus AREA_OR_PATH] [--dry-run]
 ```
 
-Con argumentos:
+| Argumento | Qué hace |
+| --- | --- |
+| `path/to/repo/` | Obligatorio. El repositorio. |
+| `--lens` | `forensic` (predeterminado) mira entre archivos, `craft` lee archivo por archivo, `all` hace ambas cosas. |
+| `--focus` | Para `forensic`: `type-hints`, `coverage`, `dead-code`, `duplicates`, `architecture`, `logic` o `all` (predeterminado). Para `craft`: un archivo o una carpeta. |
+| `--dry-run` | Informa qué comprobaría y no escribe nada. |
 
-```bash
-/code-audit [path/to/repo/] [--focus AREA] [--dry-run]
-```
+## Qué necesita
 
-## Entradas
+El enfoque `forensic` necesita:
 
-Repositorio anfitrión con una disposición de código fuente aprobada, una línea base de cobertura de pruebas y (en SHARED+) una puerta de CI superada
+- **CI en verde**, en el [nivel de rigor](/docs/concepts/seriousness-tiers) `SHARED`
+  y superiores. Corrige primero la CI que falla; en `PUBLIC_LAUNCH` esto no se puede omitir.
+- **Una línea base de cobertura de pruebas.** Te pregunta cómo continuar cuando no la hay.
 
-## Salidas
+## Límites que puedes definir
 
-Hallazgos a nivel de corpus en `_inputs/code-audit-findings.md`
+| Ajuste | Predeterminado | Qué señala |
+| --- | --- | --- |
+| `audit.coupling_hops` | 3 | Cadenas largas entre módulos |
+| `audit.duplicate_min_lines` | 6 | Bloques repetidos |
+| `audit.module_max_lines` | 500 | Archivos grandes |
+| `audit.class_max_lines` | 200 | Clases grandes |
+| `audit.feature_envy_calls` | 3 | Código que usa otra clase más que la propia |
 
-## Aguas abajo
+## Qué escribe
 
-La etapa de auditoría forense de código de la Secuencia de Auditoría de Revisión
-
-## Fases del flujo de trabajo
-
-El comando ejecuta seis fases forenses: ingesta de entradas, recorrido de dependencias entre archivos, auditoría de anotaciones de tipo y cobertura, detección de código muerto y duplicado, auditoría de integridad arquitectónica y emisión de hallazgos con la puerta de validación.
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Puerta de calidad FAIL | La salida no cumple los estándares | Corrige la salida y vuelve a ejecutar |
-| Falta un archivo de entrada | No hay ejecución de la puerta de CI ni línea base de cobertura de pruebas en SHARED+ | Ejecuta primero la canalización de CI del anfitrión y luego vuelve a ejecutar el comando |
-
-## Ejemplos
-
-```bash
-# Dry-run to preview what would happen
-/code-audit --dry-run
-
-# Execute against a repository root
-/code-audit path/to/repo/
-```
-
-## Referencias cruzadas
-
-- [Visión general de la canalización](/docs/pipeline)
-- [Plantilla de Suite de Plan Maestra](/docs/reference/commands)
+`_inputs/code-audit-findings.md`. Los hallazgos que una auditoría anterior ya informó quedan
+marcados, y pregunta antes de declarar muerto el código exportado. Consulta las
+[reglas que comparten las auditorías](/docs/pipeline#rules-the-audits-share).

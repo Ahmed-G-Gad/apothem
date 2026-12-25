@@ -1,45 +1,44 @@
 ---
-title: "Apothem versus konfigurasi Claude Code manual"
-description: "Memelihara seluruh pohon konfigurasi native Claude Code dengan tangan versus mengelolanya melalui profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah Claude Code"
+description: "Yang Anda tulis manual di folder ~/.claude milik Claude Code, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "71c12697cb396172"
+sourceHash: "6d962b37a20002d2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Claude Code (dari pembuat Anthropic) menyimpan konfigurasi native-nya di bawah
-`~/.claude/`. Adapter claude-code dari Apothem adalah adapter permukaan-penuh:
-ia menyebarkan korpus bersama langsung ke pohon itu. Halaman ini
-mempertentangkan pemeliharaan konfigurasi dengan tangan terhadap pengelolaannya
-dengan Apothem.
+Claude Code membaca pengaturan, aturan, skill, agen, dan gaya keluaran dari
+`~/.claude/`, atau folder yang disebut `CLAUDE_CONFIG_DIR`, serta dari plugin
+([pengaturan](https://code.claude.com/docs/en/settings)). Ini satu-satunya alat yang
+mendapatkan gaya keluaran dan baris status Apothem.
 
-## Perbandingan upaya
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | `~/.claude/CLAUDE.md` | Satu blok bertanda di berkas itu. Teks Anda di luar blok tetap ada |
+| Aturan | Berkas di `~/.claude/rules/` | Ditulis ke folder yang sama |
+| Skill dan perintah | Berkas di `~/.claude/skills/` dan `~/.claude/commands/` | Di plugin Apothem, sebagai `/apothem:<name>` |
+| Agen pembantu dan gaya keluaran | Berkas di `~/.claude/agents/` dan `~/.claude/output-styles/` | Di plugin Apothem |
+| Hook | Entri di `~/.claude/settings.json` | Entri untuk `SessionStart`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, dan `Stop` di berkas itu |
+| Baris status | `statusLine` di `settings.json` | Skripnya dipasang; Anda yang mengaktifkannya |
 
-| Tugas | Konfigurasi manual | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis aturan, agen, perintah, skill | Menyunting tiap permukaan di `~/.claude/` dengan tangan | Menulis sekali di korpus bersama |
-| Memelihara output-style dan statusline | Menyunting dengan tangan per permukaan | Disebarkan dari korpus bersama |
-| Mengonfigurasi hook | Menyunting entri hook `settings.json` dengan tangan | Disebarkan (PreToolUse/PostToolUse/Stop/SessionStart) |
-| Menjaga konfigurasi selaras dengan lingkungan lain | Manual, per alat | Otomatis saat `apothem update` |
-| Memverifikasi konfigurasi sudah benar | Inspeksi manual | `apothem verify --harness claude-code` |
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Apa yang dikelola Apothem
+## Yang tetap milik Anda
 
-Adapter menyebarkan aturan, agen, perintah, skill, output-style, statusline, dan
-`settings.json` ke `~/.claude/`. Hook native PreToolUse, PostToolUse, Stop, dan
-SessionStart dikonfigurasi dari korpus bersama.
+- Setiap `CLAUDE.md` proyek, dan berkas Anda sendiri di folder-folder di atas.
+- Server MCP Anda, serta model dan pengaturan lain yang tidak diatur Apothem.
 
-Apothem menulis satu blok terkelola yang dibatasi sentinel ke dalam `~/.claude/CLAUDE.md` di lingkup pengguna Anda. `apothem update` hanya menulis ulang blok tersebut dan mempertahankan teks Anda di luarnya. Berkas `CLAUDE.md` proyek tidak disentuh. Apothem mengatur permukaan yang disebarkan di sekitarnya.
+## Beralih ke Apothem
 
-## Jalur migrasi
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum memilikinya.
-2. Pindahkan aturan, agen, perintah, dan skill yang ada di `~/.claude/` ke korpus bersama.
-3. Biarkan `CLAUDE.md` di tempatnya. Apothem mempertahankan teks Anda di luar blok terkelolanya dan hanya menulis ulang blok tersebut.
-4. Jalankan `apothem install --harness claude-code` untuk menyebarkan korpus.
-5. Jalankan `apothem verify --harness claude-code` untuk memastikan konfigurasi sudah terpasang.
-6. Gunakan `apothem update --harness claude-code` untuk setiap perubahan berikutnya.
+```bash
+apothem install --harness claude-code
+apothem verify --harness claude-code
+```
 
-## Baca berikutnya
+Jalankan `apothem update --harness claude-code` setelah Anda mengubah profil atau memperbarui
+Apothem.
 
-- [Referensi adapter Claude Code](/docs/harnesses/claude-code)
-- [Ikhtisar perbandingan](/docs/comparison)
+[Halaman Claude Code](/docs/harnesses/claude-code) memuat setiap berkas, batas, dan masalah yang diketahui.

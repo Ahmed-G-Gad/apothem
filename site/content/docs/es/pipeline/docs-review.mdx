@@ -1,62 +1,30 @@
 ---
 title: "/docs-review"
-description: "/docs-review — Pasada de revisión de documentación frente a las convenciones de prosa y los estándares de calidad de diez dimensiones."
+description: "Revisa páginas de documentación en claridad, enlaces, cobertura y afirmaciones que el código contradice."
 machineTranslated: true
-sourceHash: "4688ca106e57863b"
+sourceHash: "b9ca35ca368e70c3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Revisor de documentación
-- **Posición en la canalización:** fortaleza
+Revisa las páginas Markdown del proyecto y sus archivos de la raíz (`README`, `CONTRIBUTING`,
+`CHANGELOG`, `SECURITY`, `SUPPORT`) y los registros de decisiones. Busca texto poco claro,
+enlaces rotos, API sin documentar, afirmaciones que el código contradice, pasos que no pueden funcionar
+y frontmatter incorrecto. La guía de estilo de tu proyecto, si la hay, decide la voz y el uso de
+mayúsculas en los títulos. No reescribe páginas: usa
+[`/plan-doc`](/docs/pipeline/plan-doc) para alinear la documentación con el código.
 
-Pasada de revisión de documentación frente a las convenciones de prosa y los estándares de calidad de diez dimensiones.
+## Uso
 
-## Invocación canónica
-
-```bash
-/docs-review
+```text
+/docs-review path/to/repo/ or path/to/docs-source/ [--focus FILE_OR_DIR] [--dry-run]
 ```
 
-Con argumentos:
+| Argumento | Qué hace |
+| --- | --- |
+| `path` | Obligatorio. El repositorio o su carpeta de documentación. Se niega cuando no hay archivos de documentación. |
+| `--focus FILE_OR_DIR` | Revisa solo este archivo o carpeta. |
+| `--dry-run` | Informa qué comprobaría y no escribe nada. |
 
-```bash
-/docs-review [path/to/repo/ or path/to/docs-source/] [--focus FILE_OR_DIR] [--dry-run]
-```
+## Qué escribe
 
-## Entradas
-
-Superficie de documentación del repositorio anfitrión
-
-## Salidas
-
-Hallazgos de documentación en `_inputs/docs-review-findings.md`
-
-## Aguas abajo
-
-La etapa de revisión de documentación de la Secuencia de Revisión de Auditoría
-
-## Fases del flujo de trabajo
-
-El comando ejecuta cinco fases: ingesta de entradas, recorrido por página, clasificación por hallazgo, emisión de hallazgos y la puerta de validación.
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Puerta de calidad FAIL | La salida no cumple los estándares | Corrige la salida y vuelve a ejecutar |
-| Falta un archivo de entrada | No hay archivos de documentación accesibles en la ruta | Indica una raíz de repositorio o un directorio de fuente de documentación que contenga páginas Markdown |
-
-## Ejemplos
-
-```bash
-# Dry-run to preview what would happen
-/docs-review --dry-run
-
-# Execute against a repository root
-/docs-review path/to/repo/
-```
-
-## Referencias cruzadas
-
-- [Visión general de la canalización](/docs/pipeline)
-- [Plantilla de Suite de Plan Maestra](/docs/reference/commands)
+`_inputs/docs-review-findings.md`. Consulta las
+[reglas que comparten las auditorías](/docs/pipeline#rules-the-audits-share).

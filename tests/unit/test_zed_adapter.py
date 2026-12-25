@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the zed harness adapter.
 
 Protocol-conformance and install-smoke tests for the adapter.

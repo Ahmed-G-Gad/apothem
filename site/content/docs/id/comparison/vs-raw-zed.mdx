@@ -1,44 +1,42 @@
 ---
-title: "Apothem versus konfigurasi Zed manual"
-description: "Memelihara file instruksi datar .rules Zed dengan tangan versus merendernya dari profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah Zed"
+description: "Yang Anda tulis manual untuk instruksi proyek dan skill Zed, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "693a56d0ed665ef9"
+sourceHash: "92d94b0e66c79dbe"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Zed membaca instruksi agen dari satu file datar `.rules` di akar proyek
-(berdampingan dengan keluarga `AGENTS.md` / `CLAUDE.md`). Adapter zed Apothem
-merender file itu dari profil bersama. Halaman ini mempertentangkan pemeliharaan
-konfigurasi itu dengan tangan terhadap pengelolaannya dengan Apothem.
+Zed membaca satu berkas instruksi proyek, dan `.rules` berada di urutan pertama daftarnya
+([instruksi](https://zed.dev/docs/ai/instructions)).
 
-## Perbandingan upaya
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | `.rules`, atau berkas lain di daftar | Satu blok bertanda di `.rules`. Teks Anda di luar blok tetap ada |
+| Skill dan perintah | Masing-masing satu folder di `~/.agents/skills/` | Ditulis ke `~/.agents/skills/`, satu salinan untuk setiap proyek dan setiap alat yang membacanya |
+| Agen pembantu dan hook | Disiapkan di Zed | Tidak dipasang |
 
-| Tugas | Konfigurasi manual | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis instruksi | Menulis berkas `.rules` dengan tangan | Dirender dari korpus bersama |
-| Mempertahankan `.rules` sebelumnya | Ingat untuk menyalinnya ke samping sendiri | Adapter mencadangkan berkas yang ada sebelum menggantinya |
-| Menjaga aturan selaras dengan harness lain | Manual, per alat | Otomatis pada `apothem update` |
-| Berbagi skill dan command yang dapat digunakan ulang | Menyalin tiap folder skill ke `~/.agents/skills/` dengan tangan dan menjaga salinannya tetap mutakhir | Ditulis ke `~/.agents/skills/` oleh adapter, satu salinan untuk semua proyek, dan disegarkan pada `apothem update` |
-| Memverifikasi konfigurasi sudah benar | Inspeksi manual | `apothem verify --harness zed --project <path>` |
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Apa yang dikelola Apothem
+## Yang tetap milik Anda
 
-Adapter zed merender aturan bersama ke dalam file datar `.rules` di akar proyek.
-Zed tidak memiliki hook PreToolUse, jadi maksud pagar pengaman hidup di dalam
-prosa aturan alih-alih di titik penyergapan panggilan alat. File instruksi global
-`~/.config/zed/AGENTS.md` dan blok server konteks MCP dari `.zed/settings.json`
-dimiliki operator dan dibiarkan tak tersentuh. Setiap perubahan pada aturan
-bersama merender ulang file pada `apothem update` berikutnya.
+- `~/.config/zed/AGENTS.md`, dan `.zed/settings.json` berisi server MCP Anda.
 
-## Jalur migrasi
+## Beralih ke Apothem
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum memilikinya.
-2. Pindahkan instruksi dari `.rules` yang sudah ada (dan konten `AGENTS.md` khusus proyek yang ingin Anda bagikan) ke korpus bersama.
-3. Jalankan `apothem install --harness zed --project <path>` untuk merender berkas `.rules`. `.rules` Anda sebelumnya dicadangkan terlebih dahulu.
-4. Jalankan `apothem verify --harness zed --project <path>` untuk memastikan konfigurasi sudah terpasang.
-5. Gunakan `apothem update --harness zed --project <path>` untuk setiap perubahan berikutnya.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Baca berikutnya
+```bash
+apothem install --harness zed --project <path>
+apothem verify --harness zed --project <path>
+```
 
-- [Referensi adapter Zed](/docs/harnesses/zed)
-- [Ikhtisar perbandingan](/docs/comparison)
+Jalankan `apothem update --harness zed --project <path>` setelah Anda mengubah profil atau
+memperbarui Apothem.
+
+`.rules` yang baru menyembunyikan `AGENTS.md`, `CLAUDE.md`, atau berkas lain yang sebelumnya dibaca Zed.
+Instalasi tidak mengubah berkas-berkas itu, dan memberi peringatan jika menyembunyikan salah satunya. Salin teks
+yang Anda perlukan ke `.rules`, di luar blok.
+
+[Halaman Zed](/docs/harnesses/zed) memuat setiap berkas, batas, dan masalah yang diketahui.

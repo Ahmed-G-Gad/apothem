@@ -1,44 +1,34 @@
 ---
-title: "Apothem बनाम कच्चा GitHub Copilot कॉन्फ़िगरेशन"
-description: "GitHub Copilot की copilot-instructions.md को हाथ से अनुरक्षित करने बनाम उसे Apothem की साझा प्रोफ़ाइल से रेंडर करने की तुलना।"
+title: "Apothem बनाम हाथ से रखा गया GitHub Copilot कॉन्फ़िगरेशन"
+description: "GitHub Copilot के रिपॉज़िटरी निर्देशों, एजेंट और हुक के लिए आप हाथ से क्या लिखते हैं, Apothem आपके लिए क्या लिखता है, और Apothem पर कैसे आएँ।"
 machineTranslated: true
-sourceHash: "ad741d397e5c9316"
+sourceHash: "71fb51b6e84e2ad7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-GitHub Copilot अपने निर्देश `.github/copilot-instructions.md` से पढ़ता है।
-Apothem का github-copilot अडैप्टर उस फ़ाइल को साझा प्रोफ़ाइल से रेंडर करता है। यह
-पृष्ठ उस कॉन्फ़िगरेशन को हाथ से अनुरक्षित करने की तुलना Apothem से उसे प्रबंधित
-करने से करता है।
+GitHub Copilot रिपॉज़िटरी के निर्देश `.github/copilot-instructions.md` से पढ़ता है ([repository instructions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions))।
 
-## प्रयास की तुलना
+| क्या | हाथ से | Apothem से |
+| --- | --- | --- |
+| निर्देश | `.github/copilot-instructions.md` | उस फ़ाइल में मार्कर वाला एक ब्लॉक। ब्लॉक के बाहर का आपका टेक्स्ट बना रहता है |
+| स्किल और कमांड | `~/.agents/skills/` में हर एक का एक फ़ोल्डर | `~/.agents/skills/` में लिखे जाते हैं, हर प्रोजेक्ट और उसे पढ़ने वाले हर टूल के लिए एक ही कॉपी |
+| सबएजेंट | `.github/agents/` में फ़ाइलें | उस फ़ोल्डर में बारह फ़ाइलें, रूपांतरित होकर |
+| हुक | `.github/hooks/` में JSON फ़ाइलें | `.github/hooks/apothem.json` में तीन: `sessionStart`, `postToolUse` और `postToolUseFailure`। टूल कॉल से पहले चलने वाला कोई गार्ड नहीं |
 
-| कार्य | हस्तचालित कॉन्फ़िग | Apothem-प्रबंधित |
-| ---- | --------------- | --------------- |
-| निर्देश लिखना | `.github/copilot-instructions.md` को हाथ से संपादित करें | रेंडर किया गया: साझा नियम फ़ाइल में अंतःस्थापित |
-| निर्देशों को अन्य हार्नेसों के साथ संरेखित रखना | मैनुअल, प्रति टूल | `apothem update` पर स्वचालित |
-| कॉन्फ़िग इंस्टॉल / हटाना | फ़ाइल को हाथ से लिखें और हटाएँ | `apothem install` / `apothem uninstall` |
-| पुनः उपयोग योग्य स्किल और कमांड साझा करना | हर स्किल फ़ोल्डर को हाथ से `~/.agents/skills/` में कॉपी करें और प्रतियों को अद्यतन रखें | अडैप्टर द्वारा `~/.agents/skills/` में लिखा जाता है, सभी प्रोजेक्ट के लिए एक ही प्रति, और `apothem update` पर रिफ़्रेश होता है |
-| कॉन्फ़िग सही है, यह सत्यापित करना | मैनुअल निरीक्षण | `apothem verify --harness github-copilot --project <path>` |
+अपडेट, जाँच और हटाना हर टूल के लिए एक ही तरह से होता है: [हाथ से या Apothem से](/docs/comparison#by-hand-or-with-apothem) देखें, जिसमें यह भी बताया है कि फ़ाइलें खुद लिखना कब काफ़ी है।
 
-## Apothem क्या प्रबंधित करता है
+## क्या आपका ही रहता है
 
-github-copilot अडैप्टर साझा नियमों को `.github/copilot-instructions.md` में
-अंतःस्थापित करता है। यह `.github/hooks/apothem.json` भी लिखता है।
-यह फ़ाइल एक हुक जोड़ती है जो सत्र शुरू होने पर चलता है और एक जो हर टूल कॉल के
-बाद चलता है। यह कोई ऐसा हुक नहीं जोड़ती जो टूल कॉल से पहले चले, इसलिए गार्डरेल
-रेंडर किए गए निर्देशों में ही रहते हैं। साझा नियमों में हर बदलाव अगले `apothem update` पर
-फ़ाइल को फिर से रेंडर करता है।
+- आपकी दूसरी हुक फ़ाइलें, आपके MCP सर्वर और आपकी Copilot सेटिंग्स।
 
-## माइग्रेशन पथ
+## Apothem पर आएँ
 
-1. यदि आपने अभी तक साझा प्रोफ़ाइल नहीं बनाई है, तो `apothem profile init` चलाएँ।
-2. अपनी मौजूदा `.github/copilot-instructions.md` की सामग्री को साझा कॉर्पस में ले जाएँ।
-3. निर्देश फ़ाइल रेंडर करने के लिए `apothem install --harness github-copilot --project <path>` चलाएँ।
-4. कॉन्फ़िग सही जगह पहुँची है, इसकी पुष्टि के लिए `apothem verify --harness github-copilot --project <path>` चलाएँ।
-5. हर बाद के बदलाव के लिए `apothem update --harness github-copilot --project <path>` का उपयोग करें।
+जिस नियम का हर टूल पालन करे, उसे [अपनी प्रोफ़ाइल](/docs/how-to/editing-the-profile) में `rules:` के नीचे रखें, और बाकी को वहीं रहने दें। फिर:
 
-## आगे पढ़ें
+```bash
+apothem install --harness github-copilot --project <path>
+apothem verify --harness github-copilot --project <path>
+```
 
-- [GitHub Copilot अडैप्टर संदर्भ](/docs/harnesses/github-copilot)
-- [तुलना अवलोकन](/docs/comparison)
+प्रोफ़ाइल बदलने या Apothem अपडेट करने के बाद `apothem update --harness github-copilot --project <path>` चलाएँ।
+
+[GitHub Copilot पेज](/docs/harnesses/github-copilot) पर हर फ़ाइल, सीमा और ज्ञात समस्या दी गई है।

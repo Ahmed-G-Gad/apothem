@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for antigravity — manifest-driven install.
 
-Materializes the apothem convention surface into the Antigravity harness
+Materializes the Apothem convention surface into the Antigravity harness
 target. Antigravity reads ``~/.gemini/GEMINI.md`` as global context and
 loads plugins from ``~/.gemini/config/plugins/<name>/`` (current CLI
 releases do, and the Antigravity App and IDE load the same folder); the CLI

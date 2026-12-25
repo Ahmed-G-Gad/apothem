@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for validate_ecosystem option-annotation per-option Recommended bind.
 
 The canonical postfix is capital ``(Recommended)`` per

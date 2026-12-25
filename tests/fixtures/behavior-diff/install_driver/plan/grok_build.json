@@ -1,0 +1,47 @@
+[
+  {
+    "mode": "merge_tree_entries",
+    "source": "<APOTHEM_SRC>/rules",
+    "target": "<HOME>/.config/apothem/rules"
+  },
+  {
+    "mode": "native_skills",
+    "source": "<APOTHEM_SRC>/skills",
+    "target": "<HOME>/.agents/skills"
+  },
+  {
+    "mode": "command_skills",
+    "source": "<APOTHEM_SRC>/commands",
+    "target": "<HOME>/.agents/skills"
+  },
+  {
+    "mode": "merge_tree_entries",
+    "source": "<APOTHEM_SRC>/templates",
+    "target": "<HOME>/.config/apothem/templates"
+  },
+  {
+    "mode": "sentinel_merge",
+    "source": "<APOTHEM_SRC>/harnesses/grok_build/templates/apothem-rules.mdc",
+    "target": "<ROOT>/.cursor/rules/apothem-rules.mdc"
+  },
+  {
+    "mode": "grok_build_agents",
+    "source": "<APOTHEM_SRC>/agents",
+    "target": "<ROOT>/.cursor/agents"
+  },
+  {
+    "mode": "grok_build_agents",
+    "source": "<APOTHEM_SRC>/agents",
+    "target": "<ROOT>/.grok/agents"
+  },
+  {
+    "mode": "merge_tree_entries",
+    "source": "<APOTHEM_SRC>/hooks",
+    "target": "<ROOT>/.apothem/support/grok-build/hooks"
+  },
+  {
+    "mode": "native_hooks",
+    "source": "<APOTHEM_SRC>/harnesses/grok_build/templates/apothem-hooks.json",
+    "target": "<ROOT>/.cursor/hooks.json"
+  }
+]

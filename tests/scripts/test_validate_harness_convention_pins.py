@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the harness convention pin validator."""
 
 from __future__ import annotations
@@ -31,9 +29,6 @@ def _pin_text(
         f"- Adapter source: `src/apothem/harnesses/test/`\n"
         "- Evidence level: adapter-local projection.\n"
         f"{source}"
-        "\n"
-        "## Recommended Postfix Rendering\n\n"
-        "- Status: supported as plain text.\n"
         "\n"
         "## Long Context and Compaction\n\n"
         "- Status: profile-managed.\n"
@@ -88,7 +83,7 @@ def test_current_pin_passes(tmp_path: Path) -> None:
 
 
 def test_stale_pin_returns_drift_payload(tmp_path: Path) -> None:
-    _write_harness(tmp_path, "cursor", "2026-01-01")
+    _write_harness(tmp_path, "grok-build", "2026-01-01")
     output = tmp_path / "report.json"
 
     rc = vhcp.main(
@@ -105,7 +100,7 @@ def test_stale_pin_returns_drift_payload(tmp_path: Path) -> None:
     payload = json.loads(output.read_text(encoding="utf-8"))
     assert rc == 2
     assert payload["passed"] is False
-    assert payload["drifted_harnesses"][0]["harness"] == "cursor"
+    assert payload["drifted_harnesses"][0]["harness"] == "grok-build"
     assert "older than 90 days" in payload["drifted_harnesses"][0]["reason"]
 
 
@@ -346,7 +341,7 @@ def test_repository_pins_pass_on_their_refresh_date(tmp_path: Path) -> None:
             "--harnesses-root",
             str(_REPO_ROOT / "src" / "apothem" / "harnesses"),
             "--today",
-            "2026-11-28",
+            "2026-12-22",
             "--output",
             str(tmp_path / "report.json"),
         ]

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Comparator Provenance
 
 Reference surface for the [`research-suite`](../SKILL.md) skill. Houses the
@@ -24,6 +22,8 @@ advance, drawn across the method families the field itself recognizes.
 - **State families in the field's own terms.** The comparator set MUST span the method families the field recognizes, named in the terms the field itself uses; this surface does not prescribe which families exist. A comparison set that omits a family the field treats as current is incomplete and MUST record the omission and its rationale.
 - **Prefer nearest-recent, authoritative-origin comparators.** Within each recognized family, selection SHOULD prefer the nearest-recent comparator of authoritative origin — the most current instance a competent reviewer would expect to see contested. A superseded comparator MAY be retained only when the field still treats it as a reference point, and the retention rationale is recorded.
 - **Fix the set at design time.** The comparison set SHOULD be fixed in the study design before data collection, so the selection cannot drift toward comparators that flatter the result. A comparator added or dropped after the set is fixed is a deviation and MUST be disclosed.
+- **Include the strongest current baselines.** The set MUST include the strongest current methods or results on the target test cases, found by a `baseline-scout` pass (a `research-scout` dispatch) over the last `research.recency_years` years (default 5), not only the classic ones. A strong recent baseline left out is disclosed with the reason (no artifact, out of scope, cannot be reproduced).
+- **Reproduce before building.** Each baseline is reproduced, at its reported setting, before the new method is built or tuned; the reproduced figure is recorded beside the reported one, and a gap between them is a finding the study explains before any comparison is claimed.
 
 ## Provenance Resolution
 
@@ -56,15 +56,15 @@ and fairly run.
 - **Confirmation status.** Whether the source resolved, is `cannot-confirm`, or is `cannot-fetch`.
 - **Fairness notes.** The tuning and budget-parity conditions under which the comparator was run — equal budget, equal tuning effort, and any asymmetry that a fair comparison must disclose.
 
-The comparison set is fixed in `/research-design`, and the ledger is populated
-in the comparator/baseline provenance pass of `/research-sources` (Phase 4b);
-it co-lands with the source ledger so a single retrievable record carries both
+The comparator/baseline provenance pass of `/research-sources` (Phase 4b) opens
+the ledger; `/research-design` fixes the comparison set from it and adds a
+record for any comparator it brings in. The ledger co-lands with the source ledger so a single retrievable record carries both
 the cited literature and the executed baselines. The `fact-checker` agent
 adversarially verifies each comparator source resolves — refute-by-default —
 before any comparator earns a place in a main claim; an entry the
 fact-checker cannot resolve is returned to a `cannot-confirm` state.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● The comparator-selection and provenance-ledger decisions in `/research-sources` (Phase 4b — the comparator/baseline provenance ledger). ● The comparison set fixed in `/research-design`.
 - **Satisfies →** ● The [`research-suite`](../SKILL.md) skill's reference-surface obligation (the comparator-provenance surface loads selectively, beside the router).

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the shared profile->harness projection seam.
 
 Exercises :func:`project` (managed-block body rendering) and the MCP-renderer
@@ -11,17 +9,49 @@ per-transport branches that the install-path integration tests
 
 from __future__ import annotations
 
+import importlib
+import re
+from pathlib import Path
 from typing import Any
 
 import pytest
 
+from apothem.harnesses.qwen_code.materializer import (
+    materialize_native_config as materialize_qwen_settings,
+)
+from apothem.lib.harness_registry import HarnessRegistryEntry, iter_harness_entries
+from apothem.lib.profile import validate_profile
 from apothem.lib.profile_projection import (
     ProjectedSurfaces,
+    has_session_start_hook,
     mcp_servers_for,
     project,
     render_mcp_opencode,
     render_mcp_standard,
 )
+
+#: A hook command, in a JSON file, that runs the dispatcher at session start.
+_SESSION_START_COMMAND = re.compile(
+    r"dispatch\.py(?:[^\n]*|\",\s*\")sessionstart\b", re.IGNORECASE
+)
+
+
+def _registers_session_start_hook(entry: HarnessRegistryEntry) -> bool:
+    """Return True when the files the adapter ships or renders register the hook.
+
+    Read from the JSON templates and the rendered native config, never from the
+    registry's capability values.
+    """
+    package = importlib.import_module(entry.adapter_module)
+    folder = Path(str(package.__file__)).parent
+    texts = [
+        path.read_text(encoding="utf-8")
+        for path in sorted((folder / "templates").glob("*.json"))
+    ]
+    if entry.public_id == "qwen-code":
+        # Its hooks are rendered into settings.json, not kept in a template.
+        texts.append(materialize_qwen_settings({}))
+    return any(_SESSION_START_COMMAND.search(text) for text in texts)
 
 
 def _full_profile() -> dict[str, Any]:
@@ -71,19 +101,22 @@ class TestProjectManagedBlock:
         assert "## Opted-in Behaviors" in body
         assert "Sprint apparatus for non-trivial multi-step work" in body
         assert "Continuous-learning capture and pattern promotion" in body
+        assert "read `learning/lessons/main.md` in the workspace folder" in body
         assert "Parallel multi-task execution" not in body
         # MCP server names, sorted, as instruction-context reference.
         assert "## MCP Servers" in body
         assert body.index("- alpha") < body.index("- zeta")
 
     def test_managed_block_carries_overwrite_warning(self) -> None:
-        body = project(_full_profile(), "cursor").managed_block_body
+        body = project(_full_profile(), "grok-build").managed_block_body
         assert "overwritten on the next `apothem install`" in body
 
     def test_minimal_profile_omits_optional_sections(self) -> None:
         body = project({"identity": {"name": "Bob"}}, "zed").managed_block_body
 
         assert "- **Name:** Bob" in body
+        assert "- **Role:**" not in body
+        assert "- **Primary language:**" not in body
         assert "- **Email:**" not in body
         assert "- **Website:**" not in body
         assert "- **GitHub:**" not in body
@@ -147,6 +180,21 @@ class TestRenderMcpStandard:
             {"s": {"transport": "streamable-http", "url": "https://s"}}
         )
         assert out["s"] == {"type": "http", "url": "https://s"}
+
+    def test_hermes_variant_writes_the_transport_key_only_for_sse(self) -> None:
+        out = render_mcp_standard(
+            {
+                "a": {"transport": "sse", "url": "https://a"},
+                "b": {"transport": "streamable-http", "url": "https://b"},
+                "c": {"transport": "http", "url": "https://c"},
+            },
+            variant="hermes",
+        )
+        assert out == {
+            "a": {"url": "https://a", "transport": "sse"},
+            "b": {"url": "https://b"},
+            "c": {"url": "https://c"},
+        }
 
     def test_bare_sse_is_back_compat_type_sse(self) -> None:
         # Deprecated sse is accepted for back-compat but distinguished as sse;
@@ -462,3 +510,34 @@ class TestMcpServersFor:
 
     def test_empty_when_no_servers(self) -> None:
         assert mcp_servers_for({}) == {}
+
+
+class TestSetupNoticeWithoutAHook:
+    """Where no hook can show the setup, the managed block asks the assistant."""
+
+    _LINE = "- **First reply of a session:**"
+
+    @staticmethod
+    def _body(harness_id: str, **orchestration: object) -> str:
+        profile = validate_profile(
+            {"identity": {"name": "Ada"}, "orchestration": orchestration}
+        )
+        return project(profile.for_harness(harness_id), harness_id).managed_block_body
+
+    @pytest.mark.parametrize("entry", iter_harness_entries(), ids=lambda e: e.public_id)
+    def test_line_only_where_no_session_start_hook_runs(
+        self, entry: HarnessRegistryEntry
+    ) -> None:
+        hooked = _registers_session_start_hook(entry)
+        assert has_session_start_hook(entry.public_id) is hooked
+        assert (self._LINE in self._body(entry.public_id)) is not hooked
+
+    def test_line_is_off_with_the_setting(self) -> None:
+        assert self._LINE not in self._body("zed", notify_setup=False)
+
+    def test_refinement_line_says_what_to_do_only_while_on(self) -> None:
+        assert "restate the goal, the deliverable" in self._body("claude-code")
+        assert "fit it to the model and effort in use" in self._body("claude-code")
+        off = self._body("claude-code", refine_prompts=False)
+        assert "restate the goal" not in off
+        assert "**prompt refinement:** off" in off

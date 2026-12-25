@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Directory tree replace / sweep / generated-directory write primitives.
 
 Also holds the skill-directory emission helpers the ``native_skills`` install
@@ -16,11 +14,13 @@ from pathlib import Path
 from .install_driver_backup import _replace_path, backup_existing, write_bytes_safely
 from .install_driver_converters import _native_skill_emission
 from .install_driver_pathsafety import (
+    _is_link,
     _remove_tree_keeping_links,
     _skip_links_into,
     _validate_target_path,
     _write_boundary,
     kept_links_detail,
+    kept_paths,
 )
 from .install_driver_types import (
     STAGING_SUFFIX,
@@ -30,6 +30,7 @@ from .install_driver_types import (
     _handle_rm_error,
     _is_excluded_path,
     _result,
+    note_write,
 )
 
 #: Decides whether a user-level skill folder must be left alone: called with the
@@ -81,7 +82,12 @@ def replace_tree(
     harness_name: str = "manual",
     allowed_root: Path | None = None,
 ) -> MaterializationResult:
-    """Replace ``dst/`` with a fresh copy of ``src/``, eliminating stale files."""
+    """Replace ``dst/`` with a fresh copy of ``src/``, eliminating stale files.
+
+    Returns:
+        ``skipped`` when *src* does not exist, ``unchanged`` when the copies match,
+        otherwise what the write did.
+    """
     if not src.is_dir():
         return _result(
             "skipped",
@@ -119,6 +125,8 @@ def replace_tree(
         # A link inside the old tree is the operator's: it stays, and the copy
         # goes around it.
         kept = _remove_tree_keeping_links(dst)
+    else:
+        note_write(dst)
     shutil.copytree(
         src, dst, ignore=_with_links_skipped(src, dst, kept, ignore), dirs_exist_ok=True
     )
@@ -126,16 +134,39 @@ def replace_tree(
         "updated" if existed else "created",
         "replace_tree",
         dst,
-        "copied directory tree"
-        + (
-            f"; left {len(kept)} path(s) in it in place and did not copy over them"
-            if kept
-            else ""
-        ),
+        "copied directory tree" + _kept_text(kept),
         detail=kept_links_detail(kept),
         source=src,
         backup_path=backup,
     )
+
+
+def _kept_text(kept: list[Path]) -> str:
+    """Return the end of a copy's message that counts the paths it went around."""
+    if not kept:
+        return ""
+    return f"; left {len(kept)} path(s) in it in place and did not copy over them"
+
+
+def copy_around_kept(
+    src: Path, dst: Path, removed: MaterializationResult | None, ignore: IgnoreFn
+) -> str:
+    """Copy *src* to *dst*, around each path *removed* left in the old folder.
+
+    *removed* is what :func:`_replace_path` returned for *dst*. The folder is
+    still there when it held a link: the link is the operator's, so nothing is
+    written over it or through it.
+
+    Returns:
+        The end of the result's message; empty when nothing was left.
+    """
+    kept = kept_paths(removed)
+    if removed is None:
+        note_write(dst)
+    shutil.copytree(
+        src, dst, ignore=_with_links_skipped(src, dst, kept, ignore), dirs_exist_ok=True
+    )
+    return _kept_text(kept)
 
 
 def _with_links_skipped(
@@ -241,8 +272,13 @@ def _write_generated_directory(
     )
     if removed is not None and removed.outcome == "error":
         return removed
+    if removed is None:
+        note_write(directory)
     for name in sorted(files):
         target = directory / name
+        inside = [target, *target.parents][: len(Path(name).parts)]
+        if any(_is_link(path) for path in inside):
+            continue  # the operator's link stays, and nothing goes through it
         target.parent.mkdir(parents=True, exist_ok=True)
         write_result = write_bytes_safely(
             target,
@@ -259,7 +295,8 @@ def _write_generated_directory(
         "updated" if removed else "created",
         operation,
         directory,
-        "wrote generated directory",
+        "wrote generated directory" + _kept_text(kept_paths(removed)),
+        detail=dict(removed.detail) if removed else None,
         source=source,
         backup_path=Path(removed.backup_path)
         if removed and removed.backup_path
@@ -302,7 +339,7 @@ def _write_staged_directory(
         if removed is not None and removed.outcome == "error":
             return removed
         try:
-            stage.replace(directory)
+            _move_into_place(stage, directory, removed)
         except OSError as exc:
             return _result(
                 "error",
@@ -320,11 +357,37 @@ def _write_staged_directory(
         "updated" if removed else "created",
         operation,
         directory,
-        "wrote generated directory",
+        "wrote generated directory" + _kept_text(kept_paths(removed)),
+        detail=dict(removed.detail) if removed else None,
         source=source,
         backup_path=Path(removed.backup_path)
         if removed and removed.backup_path
         else None,
+    )
+
+
+def _move_into_place(
+    stage: Path, directory: Path, removed: MaterializationResult | None
+) -> None:
+    """Rename *stage* to *directory*, or copy it in around what is left there.
+
+    A folder that held a link of the operator's, or a file another program
+    holds open, is still there after the removal, so nothing can be renamed
+    over it. The copy goes around each link and writes over anything else.
+    """
+    kept = kept_paths(removed)
+    if not kept:
+        stage.replace(directory)
+        if removed is None:
+            note_write(directory)
+        return
+    shutil.copytree(
+        stage,
+        directory,
+        ignore=_skip_links_into(
+            stage, directory, [path for path in kept if _is_link(path)]
+        ),
+        dirs_exist_ok=True,
     )
 
 
@@ -444,6 +507,9 @@ def preview_native_skills(
 
     A *guard* that objects to a folder keeps it out of the changes: the install
     would leave that folder alone.
+
+    Returns:
+        One outcome per skill folder.
     """
     outcomes: list[MaterializationOutcome] = []
     for source_path in _skill_children(src, ignore, exclude):
@@ -480,9 +546,11 @@ def remove_created_dirs(
     Deepest first, so a created parent goes once its created children have. A
     directory that still holds anything (operator content, or data another
     harness keeps) is left in place; so is one outside *allowed_root* or behind
-    a symlink. Returns one ``updated`` result per directory removed. The
-    result for a directory in *inherited*, which an earlier install created
-    rather than the one reversed, says so.
+    a symlink. The result for a directory in *inherited*, which an earlier
+    install created rather than the one reversed, says so.
+
+    Returns:
+        One ``updated`` result per directory removed, deepest folder first.
     """
     results: list[MaterializationResult] = []
     ordered = sorted(

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """FAIL fixture: repeated unnamed numeric literals (30, 100, 0.5)."""
 
 from __future__ import annotations

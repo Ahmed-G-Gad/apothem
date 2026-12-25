@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared hook stdin JSON reader.
 
 Four hook entry points read the harness's PreToolUse / PostToolUse /
@@ -41,6 +39,9 @@ def read_stdin_json() -> dict[str, object] | None:
     Returns the parsed object when stdin carries a JSON object, else ``None``
     (terminal stdin, read error, empty input, malformed JSON, or a non-object
     JSON value).
+
+    Returns:
+        The object, or ``None``.
     """
     try:
         if sys.stdin.isatty():

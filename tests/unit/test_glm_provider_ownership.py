@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The GLM provider file is the operator's once it exists.
 
 ``<project>/.apothem/providers/glm.toml`` is a TOML file Apothem cannot merge

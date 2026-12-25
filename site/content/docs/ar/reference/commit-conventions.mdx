@@ -1,33 +1,58 @@
 ---
-title: "اتفاقيات الالتزام (Commit)"
-description: "تُرسي تنسيق رسائل الالتزام، ووسم الإصدارات، وانضباط التأليف البشري حصرًا، والإيقاع لكل مهمة لمصنوعات git والتحكم في الإصدارات."
+title: "أعراف الإيداع"
+description: "صيغة رسالة الإيداع، وحصر التأليف في البشر، ووسوم الإصدار، وتوقيت الإيداع في مستودع Apothem، وما يفحص كلًّا منها."
 machineTranslated: true
-sourceHash: "133b64ee26335828"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **المرجع المعياري لرسائل التزام <bdi>git</bdi> ووسوم الإصدار وانضباط التأليف.** المُلخّص في <bdi>[`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md)</bdi> قسم <bdi>Coding Conventions</bdi> هو الإعلان السطري؛ وهذه الصفحة هي المرجع المستقلّ الذي يستشهد به المساهمون اللاحقون.
-
+sourceHash: "6790e264d2764955"
 ---
 
-## 1. <bdi>Conventional Commits</bdi>
+## الرسالة
 
-تتبع مواضيع الالتزام شكل **<bdi>Conventional Commits</bdi>**: <bdi>`<type>(<scope>): <subject>`</bdi>. مجموعة <bdi>`<type>`</bdi> المغلقة هي <bdi>`{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}`</bdi>. و<bdi>`<scope>`</bdi> هو السطح الذي يمسّه الالتزام (مثل <bdi>`feat(conformity)`</bdi>، و<bdi>`docs(adr)`</bdi>، و<bdi>`fix(ci)`</bdi>)؛ ويُحذف النطاق فقط للتغييرات الشاملة التي لا تتموضع في مكان محدّد.
+```text
+<type>(<scope>): <subject>
 
-الموضوع بصيغة الأمر، بأحرف صغيرة بعد نقطتي <bdi>type/scope</bdi>، دون نقطة في النهاية، وبأقل من 72 حرفًا. أمّا المتن — المفصول عن الموضوع بسطر فارغ — فيوضّح **لماذا** يوجد التغيير، لا ما الذي غيّره الـ<bdi>diff</bdi>؛ فالـ<bdi>diff</bdi> نفسه هو السجلّ المعياري لِما تغيّر.
+<why the change exists>
+```
 
-## 2. انضباط التأليف (البشري حصرًا)
+| الجزء | القاعدة |
+|---|---|
+| النوع | `feat` أو `fix` أو `chore` أو `docs` أو `refactor` أو `test` أو `perf` أو `ci` أو `build` أو `style` أو `revert` أو `release` |
+| النطاق | ما يمسّه الإيداع، مثل `conformity` أو `adr`. لا تتركه إلا لتغيير يعبر المستودع كله. |
+| الموضوع | بصيغة الأمر، بأحرف صغيرة بعد النقطتين، دون نقطة في آخره |
+| السطر الأول | 72 حرفًا على الأكثر. يُلحَق بعنوان طلب السحب ` (#<number>)` عند الدمج، ويُحتسَب ذلك. |
+| المتن | لماذا، لا ماذا: فالفرق يبيّن ماذا |
 
-كل سطح تأليف في كل مصنوعة <bdi>git</bdi> (موضوع الالتزام، ومتن الالتزام، وحقل <bdi>`Author:`</bdi>، وذيل <bdi>`Co-Authored-By:`</bdi>، وذيل <bdi>`Signed-off-by:`</bdi>، واسم الفرع، واسم الوسم، وتعليق الوسم، واسم الـ<bdi>stash</bdi>، ومتن <bdi>git-notes</bdi>، وعنوان طلب السحب، ووصف طلب السحب) يذكر **المساهمين البشريين فقط**. لا يَنسب وقتُ تشغيل إطار العمل نفسَه قط، ولا نموذجَ اللغة الأساسي، ولا وقتَ التشغيل / إطار العمل / بيئة التطوير المتكاملة / الإضافة / المورّد، ولا أي أداة آلية أخرى، إلى أيٍّ من تلك الأسطح. تشمل الأنماط المحظورة <bdi>`Co-Authored-By: <model-name>`</bdi>، و<bdi>`Co-Authored-By: <noreply@*-vendor.com>`</bdi>، وسردًا في المتن مثل <bdi>`generated with X`</bdi> أو <bdi>`co-authored by an automated helper`</bdi>، وأي علامة في سطر الموضوع تشير إلى تأليف غير بشري. تقيم المواصفة الكاملة في <bdi>[`src/apothem/rules/production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md)</bdi> §6؛ ويقيم التنفيذ الآلي في <bdi>[`src/apothem/hooks/messages/pretooluse-bash.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash.md) Scan 3</bdi>.
+## التأليف
 
-## 3. وسوم الإصدار (الإصدار الدلالي)
+لا يُسمَّى إلا المساهِمون من البشر، في كل موضع يسجّل فيه git أو GitHub
+مؤلفًا أو نصًا حرًّا: الموضوع، والمتن، و`Author:`، و`Co-Authored-By:`،
+و`Signed-off-by:`، والفرع، والوسم وتعليقه، واسم <bdi>stash</bdi>، والملاحظة، وعنوان طلب
+السحب ووصفه. لا أداة ولا نموذج ولا بائع ولا عنوان بوت، ولا سطر مثل
+«generated with X». تسمية منتج بوصفه موضوع تغيير مقبولة. القاعدة
+الكاملة في [`production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) §6.
 
-تتبع وسوم الإصدار **الإصدار الدلالي** (<bdi>`vMAJOR.MINOR.PATCH`</bdi>). فالتغييرات الكاسرة تزيد <bdi>MAJOR</bdi>، والإضافات المتوافقة مع الإصدارات السابقة تزيد <bdi>MINOR</bdi>، وإصلاحات العلل تزيد <bdi>PATCH</bdi>. الوسم مُعلَّق (<bdi>`git tag -a`</bdi>) ومُوقَّع على مستوى النشر وفقًا لـ<bdi>[`site/content/docs/governance/release-engineering-policy.mdx`](/docs/governance/release-engineering-policy)</bdi>. تقيم نسخة الحزمة في بيان المصدر (<bdi>`pyproject.toml`</bdi> الحقل <bdi>`version`</bdi>)، وتُشتقّ الأسطح الحاملة لزمن التشغيل / النسخة من بيانات الحزمة الوصفية تلك.
+## وسوم الإصدار
 
-## 4. الإيقاع لكل مهمة
+سِم الإصدارات `vMAJOR.MINOR.PATCH`: التغيير غير المتوافق يرفع MAJOR، والإضافة
+المتوافقة مع ما سبق ترفع MINOR، والإصلاح يرفع PATCH. الوسوم مشروحة وموقَّعة؛
+انظر [سياسة هندسة الإصدار](/docs/governance/release-engineering-policy).
+أما رقم الإصدار نفسه فهو `version` في `pyproject.toml`.
 
-تُسجَّل الالتزامات لكل مهمة عند جدّية <bdi>SHARED+</bdi>، ولكل مرحلة عند <bdi>PERSONAL_USE</bdi>، واختياريًّا عند <bdi>EXPLORING</bdi>. يُسجَّل التزام المهمة فور اجتياز بوّابات التحقّق الخاصة بها؛ فالالتزامات المؤجَّلة تُراكِم السياق وتُخاطِر بفقدان النطاق. يقيم الانضباط الكامل في <bdi>[`src/apothem/skills/plan-suite/master-template.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/plan-suite/master-template.md)</bdi> (قسم <bdi>Granular Commits</bdi>، <bdi>TM-14/CM-13</bdi>) وفي الخطوة <bdi>3.6</bdi> من <bdi>[`src/apothem/commands/plan-execute.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-execute.md)</bdi>.
+## متى تُودِع أثناء خطة
 
-## 5. المُتحقِّقات
+أودِع فور نجاح فحوص المهمة، بحسب
+[مستوى الجدّية](/docs/concepts/seriousness-tiers):
 
-تُنفِّذ سلسلة خطافات <bdi>pre-commit</bdi> في <bdi>[`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml)</bdi> بوّابات الجودة لكل عملية كتابة. ويلتقط تنفيذُ انضباط التأليف عند خطّاف <bdi>bash</bdi> (الفحص <bdi>Scan 3</bdi> من <bdi>`src/apothem/hooks/messages/pretooluse-bash.md`</bdi>) الذيولَ المحظورة وعلامات المتن قبل أن تُسجَّل أي عملية كتابة في <bdi>git</bdi>.
+| المستوى | الإيداع |
+|---|---|
+| `EXPLORING` | اختياري |
+| `PERSONAL_USE` | لكل طور |
+| `SHARED`, `PUBLIC_LAUNCH` | لكل مهمة |
+
+## الفحوص
+
+| الفحص | ما يغطّيه |
+|---|---|
+| `conventional-pre-commit`، خطّاف `commit-msg` في [`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) | صيغة الرسالة |
+| `conventional-commit-grep`، في بوابة المطابقة | النوع، والطول، والنقطة الأخيرة، وصيغة الفعل |
+| [`pr-title.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pr-title.yml) | طول موضوع الدمج، العنوان مع الرقم |
+| [خطّاف أوامر الصدفة](/docs/reference/hooks) | أسطر الإسناد وعلاماته وعناوين البوتات. يحذّر قبل تشغيل الأمر ولا يمنعه. |

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag stale agent-companion files under the root-only AGENTS.md convention.
 
 Why this enforcement exists. The repository carries a single agent-facing
@@ -198,10 +196,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, folders_inspected,
-        freshness_checked, passed, findings, advisory}``, plus
-        ``check_error`` when it is set; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, folders_inspected,
+            freshness_checked, passed, findings, advisory}``, plus ``check_error`` when
+            it is set; each finding is flattened through ``dataclasses.asdict``.
         """
         payload: dict[str, object] = {
             "grep": self.grep,
@@ -266,6 +264,9 @@ def meaningful_folders(root: Path) -> list[str]:
     never listed. Re-running over an unchanged tree yields the identical set —
     the enumeration is the single source of truth the presence/freshness check
     and the documentation convention both consume.
+
+    Returns:
+        The sorted folder paths, relative to *root*.
     """
     root_resolved = root.resolve()
     folders: set[str] = set()
@@ -510,6 +511,9 @@ def check(root: Path) -> GrepResult:
     unavailable. A git command past its time limit, or a git that refused the
     repository, is not missing history: ``passed`` is False and
     ``check_error`` names the command.
+
+    Returns:
+        The report; ``freshness_checked`` is False when there was no history to read.
     """
     folders = meaningful_folders(root)
     folder_set = frozenset(folders)

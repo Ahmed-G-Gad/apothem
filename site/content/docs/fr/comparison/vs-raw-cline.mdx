@@ -1,0 +1,42 @@
+---
+title: "Apothem et la configuration brute de Cline"
+description: "Ce que vous écrivez à la main pour les règles globales et les skills de Cline, ce qu'Apothem écrit pour vous et comment migrer."
+machineTranslated: true
+sourceHash: "e899ec3170f55830"
+---
+
+Cline lit les règles globales dans `~/.cline/rules/`, et les skills dans
+`~/.cline/skills/` et `~/.agents/skills/`
+([configuration](https://docs.cline.bot/getting-started/config.md)). Quand
+`CLINE_DIR` est défini, Cline utilise ce dossier à la place de `~/.cline/`, et
+Apothem aussi.
+
+| Élément | À la main | Avec Apothem |
+| --- | --- | --- |
+| Instructions | Des fichiers Markdown dans `~/.cline/rules/` | Un seul fichier, `~/.cline/rules/apothem-rules.md`, à côté des vôtres |
+| Skills et commandes | Un dossier chacun, avec `name` égal au nom du dossier | Écrits dans `~/.agents/skills/`, une copie pour tous les projets et tous les outils qui la lisent |
+| Sous-agents | Configurés dans Cline | Des fichiers de référence dans `~/.config/apothem/agents/` vers lesquels pointe le fichier de règles |
+| Hooks | Du code de plugin JavaScript ou TypeScript | Non installés |
+
+La mise à jour, la vérification et la suppression fonctionnent de la même façon pour
+tous les outils : voir
+[À la main ou avec Apothem](/docs/comparison#by-hand-or-with-apothem), qui indique
+aussi quand il suffit d'écrire les fichiers vous-même.
+
+## Ce qui reste à vous
+
+- `cline_mcp_settings.json`, `global-settings.json` et vos propres fichiers de règles.
+
+## Migrer
+
+Placez sous `rules:` dans [votre profil](/docs/how-to/editing-the-profile) chaque
+règle que tous les outils doivent suivre, et laissez le reste où il est. Puis :
+
+```bash
+apothem install --harness cline
+apothem verify --harness cline
+```
+
+Exécutez `apothem update --harness cline` après avoir modifié le profil ou mis à jour Apothem.
+
+La [page Cline](/docs/harnesses/cline) liste chaque fichier, limite et problème connu.

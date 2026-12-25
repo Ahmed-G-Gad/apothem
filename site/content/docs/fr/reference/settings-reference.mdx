@@ -1,171 +1,148 @@
 ---
 title: "Documentation de settings.json"
-description: "Configurez l'exécution des hooks de Claude Code, les permissions, les événements, les délais d'attente, le runtime Python, la validation et la précédence des réglages en couches pour l'écosystème Apothem."
+description: "Les autorisations et les entrées de hooks qu'apothem install écrit dans le settings.json de Claude Code, comment les remplacer, et comment tester et dépanner les hooks."
 machineTranslated: true
-sourceHash: "30f2c5d8f7bafd06"
+sourceHash: "84f60302cdf6793d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Portée.** Ce document décrit le fichier de câblage des hooks
-> (`settings.json`) de l'**adaptateur Claude Code**. Les autres environnements
-> utilisent leurs propres surfaces de réglages natives — voir
-> [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) pour le
-> point d'entrée de configuration équivalent de chaque adaptateur.
+Cette page couvre Claude Code. Chaque [page de harnais](/docs/harnesses) nomme le
+fichier de paramètres propre à ce harnais. [Paramètres](/docs/reference/settings) dit comment les
+entrées fusionnent dans votre fichier et ce que supprime la désinstallation.
 
-## Vue d'ensemble
+## Autorisations
 
-`settings.json` configure l'exécution des hooks de Claude Code pour l'écosystème Apothem.
-Il déclare quels hooks se déclenchent sur quels événements, leurs délais d'attente et la surface
-de permissions de premier niveau. Apothem livre un seul modèle canonique parce que Claude Code
-charge `~/.claude/settings.json` sur toutes les plateformes prises en charge.
+Claude Code lit déjà les fichiers et exécute les commandes `git` en lecture seule dans vos dossiers de
+travail sans demander. Apothem autorise la lecture des deux dossiers qu'il installe dans `~/.claude`,
+`rules` et `.apothem/support`, pour qu'ouvrir une règle ne vous demande pas confirmation à chaque fois.
+Il refuse :
 
-## Runtime Python uniquement
+| Refusé | Règles |
+|---|---|
+| Lire des secrets | Les fichiers `.env` à toute profondeur, `~/.ssh/**` |
+| Supprimer la racine ou le dossier personnel | `rm -rf /`, `/*`, `~` et `~/` dans Bash |
+| S'exécuter en root ou évaluer du texte | `sudo`, `eval` et `exec` dans Bash, `Invoke-Expression` dans PowerShell |
+| Les push forcés | `git push` avec `--force`, `--force-with-lease` ou `-f`, dans Bash et PowerShell |
 
-Chaque hook configuré utilise la forme de commande exec de Claude Code. Le modèle livré porte les jetons `${PYTHON_BIN}` et `${HARNESS_ROOT}` ; `apothem install` remplace `${PYTHON_BIN}` par l'interpréteur absolu résolu :
+Pour tout le reste, ce sont les valeurs par défaut de Claude Code, vos règles et votre mode d'autorisation
+qui décident. La [page Claude Code](/docs/harnesses/claude-code) énumère ce que ces règles ne peuvent pas
+intercepter.
+
+## Événements de hooks
+
+| Événement | Matcher | Délai | Ce qui s'exécute |
+|---|---|---:|---|
+| `SessionStart` | `*` | 30 s | Charge la mémoire, l'état des plans et, après une compaction, le texte de reprise |
+| `PreToolUse` | `Write`, `Edit` | 30 s chacun | Garde-fous sur le contenu, puis le contrôle de conformité comme seconde entrée |
+| `PreToolUse` | `NotebookEdit` | 30 s | Garde-fous sur le contenu |
+| `PreToolUse` | `Bash\|PowerShell` | 30 s | Garde-fous sur git, l'emplacement des plans et l'évaluation dynamique |
+| `PreToolUse` | `AskUserQuestion` | 30 s | Vérification du marqueur `(Recommended)` |
+| `PreToolUse` | `*` | 30 s | Pause d'utilisation. Elle a besoin de la barre d'état d'Apothem. |
+| `PostToolUse` | `*` | 30 s, en arrière-plan | Conseils sur la taille du contexte |
+| `PostToolUseFailure` | `*` | 30 s, en arrière-plan | Note l'appel en échec comme [signal d'exécution](/docs/reference/hooks#execution-signals) ; n'ajoute rien à la conversation |
+| `Stop` | `*` | 60 s | Rappel de fin de session, désactivé sauf si `APOTHEM_SESSION_END_ENABLED` est définie |
+
+`PreCompact` et `PostCompact` ne sont pas enregistrés sur Claude Code. Le répartiteur
+accepte aussi `UserPromptSubmit` et `Notification`, qu'aucun modèle fourni
+n'enregistre. [Hooks](/docs/reference/hooks) décrit chaque garde-fou, les messages et
+les autres harnais.
+
+## Entrées de hooks
 
 ```json
 {
-  "type": "command",
-  "command": "${PYTHON_BIN}",
-  "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"]
+  "matcher": "Write",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "${PYTHON_BIN}",
+      "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"],
+      "timeout": 30,
+      "statusMessage": "Checking the write target and content"
+    }
+  ]
 }
 ```
 
-`apothem install` rend le jeton sous la forme du chemin absolu de la racine de l'environnement
-(forme avec barre oblique, valide sous Windows, macOS et Linux), de sorte que le
-`settings.json` installé invoque directement le répartiteur matérialisé à
-`~/.claude/.apothem/support/hooks/dispatch.py`. Le répartiteur et le portail de conformité (`~/.claude/.apothem/support/conformity/gate.py`, avec ses fixtures de schéma
-à ses côtés à `~/.claude/.apothem/support/schemas/`) sont des scripts autonomes de la bibliothèque
-standard — aucun paquet `apothem` importable n'est requis sur l'hôte, et un seul
-modèle sert chaque plateforme. `-E -s` fait ignorer à Python `PYTHONPATH` et
-les autres variables `PYTHON*` et lui fait sauter les site-packages de l'utilisateur, de sorte que rien
-dans le projet ouvert par l'assistant ne se charge dans un hook.
+| Champ | Valeur |
+|---|---|
+| `matcher` | Nom ou motif d'outil ; `*` pour tous les outils |
+| `type` | `command` |
+| `command` | L'interpréteur Python. `apothem install` remplace `${PYTHON_BIN}` par son chemin absolu. |
+| `args` | `-E -s`, le chemin absolu du script, puis ses arguments : les noms de l'événement et du message. `${HARNESS_ROOT}` devient votre dossier `.claude`, avec des barres obliques. |
+| `timeout` | Nombre de secondes avant que Claude Code n'arrête le hook |
+| `statusMessage` | Texte affiché pendant que le hook s'exécute |
 
-## Schéma de configuration des hooks
+`-E -s` tiennent hors du hook `PYTHONPATH`, les autres variables `PYTHON*` et vos
+site-packages utilisateur : rien de ce que contient le projet que vous avez ouvert ne s'y charge.
+Les scripts, sous `~/.claude/.apothem/support/`, n'ont besoin que de la bibliothèque standard :
+ni paquet `apothem`, ni shell.
 
-### Permissions
+## Fichiers de paramètres et ordre de priorité
 
-```json
-"permissions": {
-  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
-  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
-}
-```
+Claude Code lit ceux-ci, du plus prioritaire au moins prioritaire
+([source](https://code.claude.com/docs/en/settings)) :
 
-La liste `deny` ci-dessus est abrégée. Le modèle refuse aussi la lecture des dossiers de cache,
-de build et de dépendances, `rm -rf` sur le dossier racine ou personnel, `exec` et
-les push forcés (`--force-with-lease` compris) depuis Bash et PowerShell.
+| Niveau | Fichier |
+|---|---|
+| Géré | Défini par votre organisation |
+| Ligne de commande | `--settings`, pour une session |
+| Local au projet | `.claude/settings.local.json` dans le projet ; gardez-le hors de git |
+| Projet partagé | `.claude/settings.json` dans le projet |
+| Utilisateur | `~/.claude/settings.json`, où écrit `apothem install` |
 
-Les outils absents de `allow` requièrent une approbation explicite par appel ou une permission au niveau de l'espace de travail.
-Les outils en lecture seule sont préapprouvés ; les opérations d'écriture (`Write`, `Edit`, `NotebookEdit`,
-`Bash`) passent par le validateur `PreToolUse`.
+Pour une valeur simple, le niveau supérieur l'emporte. Les listes comme `permissions.allow` se combinent.
+Pour remplacer quelque chose dans un seul projet, ajoutez la clé au
+`.claude/settings.local.json` de ce projet ;
+[`settings.local.example.json`](https://github.com/ahmed-g-gad/apothem/blob/main/examples/harnesses/claude-code/settings.local.example.json)
+est un point de départ. Le fichier doit être du JSON valide.
 
-### Événements de hooks
+## Dépannage
 
-> **Les valeurs de délai d'attente reflètent les budgets canoniques des événements de hook** — le tableau ci-dessous
-> les reproduit pour la commodité du lecteur ; la source canonique fait foi.
-
-| Événement | Déclencheur | Délai d'attente | Objet | Mandat |
-| ----- | ------- | ------- | ------- | ------- |
-| **SessionStart** | Nouvelle session Claude Code | 30 secondes | Initialiser le contexte, lire la mémoire, vérifier l'état du plan | CM-14 |
-| **PreToolUse** | Avant Write, Edit, NotebookEdit, Bash, PowerShell et AskUserQuestion | 10 secondes | Contrôles des termes de plan, du frontmatter, de l'en-tête, de l'emplacement des plans, des dépendances et des evals ; portail de conformité sur Write et Edit ; contrôle du marqueur `(Recommended)` sur les questions | CM-7, CM-22 |
-| **PostToolUse** | Après chaque appel d'outil (matcher `*`) | 10 secondes | Avis de compactage proactif | Gestion du contexte (compactage proactif) |
-| **Stop** | À chaque fin de tour | 60 secondes | Rappel de fin de session, désactivé sauf si `APOTHEM_SESSION_END_ENABLED` est défini | CM-14/CM-22/CM-24/CM-26 |
-
-Ce template enregistre quatre événements. Il n'enregistre ni `PreCompact` ni `PostCompact` ; les templates Codex et Qwen Code les enregistrent, et la [référence des hooks](/docs/reference/hooks) les répertorie par environnement.
-
-`dispatch.py` accepte en outre `UserPromptSubmit` et `Notification` dans sa liste
-blanche d'événements. Aucun n'est câblé dans les modèles livrés ; ajoutez un bloc matcher avec le même
-motif de localisateur + répartition pour l'activer.
-
-### Champs de premier niveau
-
-| Champ | Objet | Requis |
-| ----- | ------- | -------- |
-| `permissions` | Objet avec un tableau `allow` listant les noms d'outils préapprouvés (outils en lecture seule par défaut) | oui |
-| `hooks` | Carte de nom d'événement → tableau de blocs `{matcher, hooks[]}` ; voir **Événements de hooks** ci-dessous | oui |
-| `model` | Sélecteur de modèle résoluble par l'hôte. Un alias ou un identifiant complet est acceptable lorsque l'opérateur choisit d'en définir un. | optionnel |
-| `defaultShell` | Shell par défaut pour les appels à l'outil `Bash`. Apothem ne le définit pas dans le modèle partagé. | optionnel |
-| `autoUpdatesChannel` | Canal de mise à jour de Claude Code. Apothem ne le définit pas dans le modèle partagé. | optionnel |
-| `effortLevel` | Effort de raisonnement par défaut (`low`, `medium`, `high`, `max`) | optionnel |
-
-## Validation
-
-Trois validateurs couvrent la surface des hooks, par rigueur croissante :
+### Tester un hook
 
 ```bash
-# Structural + Python-hygiene (fast, offline)
-python scripts/dev/validate_hooks.py
-
-# Full ecosystem (structure + frontmatter + delegated hook checks)
-python scripts/dev/validate_ecosystem.py
-
-# Adversarial sweep (storms every configured hook command with degraded inputs)
-python scripts/dev/chaos_pass.py
+echo '{}' | python -E -s ~/.claude/.apothem/support/hooks/dispatch.py SessionStart
 ```
 
-Les trois doivent sortir avec 0 avant de valider des changements de hooks ou de réglages.
+Remplacez `python` par le chemin que donne `command` dans l'entrée du hook. Le test affiche une ligne de JSON
+avec `hookSpecificOutput`.
 
-Test de fumée ad hoc d'un seul événement :
+### SessionStart dépasse le délai
+
+Si le test ci-dessus affiche du JSON, augmentez le `timeout` de cette entrée. S'il échoue,
+l'interpréteur nommé dans `command` est absent ou cassé : installez Python 3.10 ou une version ultérieure
+(sous Windows, pas le raccourci du Microsoft Store) et exécutez
+`apothem update --harness claude-code`.
+
+### Chaque Write ou Edit est bloqué
+
+Les hooks ne font que conseiller, sauf si `APOTHEM_CONFORMITY_STRICT` vaut `1`, `true`, `yes` ou
+`on` dans l'environnement où ils s'exécutent. Le contrôle de conformité bloque alors une écriture qui
+donne lieu à un constat. Corrigez le constat qu'il nomme, ou annulez la définition de la variable.
+
+### Les paramètres n'ont aucun effet
+
+Exécutez `/status` dans Claude Code pour voir quels fichiers de paramètres se sont chargés, et
+`apothem verify --harness claude-code` pour vérifier l'installation.
+
+### Les hooks ne font rien
+
+Un hook qui échoue laisse passer l'appel d'outil sans message. Exécutez le test
+ci-dessus ; la [page Claude Code](/docs/harnesses/claude-code) dit comment bloquer plutôt en cas
+d'échec. Dans une copie du dépôt, `chaos_pass.py` exécute chaque
+hook avec une entrée incorrecte.
+
+## Vérifier un changement des hooks
+
+Depuis une copie du dépôt, les trois commandes doivent se terminer avec le code 0 avant que vous ne commitiez :
 
 ```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
+python scripts/dev/validate_hooks.py       # settings shape, scripts, message files
+python scripts/dev/validate_ecosystem.py   # tree, frontmatter and the hook checks
+python scripts/dev/chaos_pass.py           # every hook, with bad input
 ```
 
-Sortie attendue : une enveloppe JSON sur une seule ligne contenant `hookSpecificOutput`.
-
-## Problèmes courants
-
-### SessionStart dépasse le délai d'attente
-
-Le plus souvent, le localisateur `find-python` découvre le shim Microsoft Store et
-échoue à résoudre un interpréteur réel. Vérifiez :
-
-```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
-```
-
-Si la commande affiche une enveloppe JSON valide mais que le panneau Claude Code montre un dépassement de délai,
-augmentez le `timeout` de l'événement dans `settings.json`. Si la commande échoue au niveau du shell,
-installez un CPython 3.10+ réel et assurez-vous qu'il est sur le PATH ou détectable par le localisateur.
-
-### Chaque Write/Edit est bloqué
-
-Les hooks ne font que conseiller. Une écriture n'est bloquée que si `APOTHEM_CONFORMITY_STRICT`
-vaut `1`, `true`, `yes` ou `on` dans l'environnement où les hooks s'exécutent. Le
-portail de conformité bloque alors une écriture qui comporte un constat. Corrigez le constat que le portail
-indique, ou retirez la variable pour revenir aux seuls rapports.
-
-### settings.json non chargé
-
-Claude Code lit `~/.claude/settings.json`. Vérifiez qu'Apothem est installé dans la
-racine de l'environnement attendue et redémarrez la session après avoir modifié le fichier.
-
-### Les hooks ne font silencieusement rien
-
-Le contrat d'un hook est « toujours sortir avec 0, toujours émettre du JSON valide ». Si l'interpréteur ne peut
-être localisé, le localisateur renvoie du vide et la commande devient une non-opération. Exécutez `chaos_pass.py`
-pour confirmer que chaque hook configuré renvoie une enveloppe valide — il détecte les chemins de résolution
-dégradés qu'une session en direct masquerait.
-
-## Précédence en couches
-
-Claude Code résout l'objet de réglages effectif en composant trois couches par
-ordre croissant de précédence :
-
-| Niveau | Emplacement | Versionné ? | Justification |
-|------|----------|------------|-----------|
-| 1. **Système** | Valeurs par défaut de l'environnement compilées dans Claude Code lui-même | s.o. (contrôlé par le fournisseur) | Le plancher ; chaque opérateur hérite de la même base de référence. |
-| 2. **Projet** | `<harness-root>/settings.json` | ✅ Versionné | Conventions partagées du projet : hooks, permissions, serveurs MCP, câblage de la barre d'état. Le modèle des sources Apothem vit dans le répertoire templates de l'adaptateur Claude Code. |
-| 3. **Local utilisateur** | `<harness-root>/settings.local.json` (ignoré par git) — gabarit `settings.local.example.json` sous `examples/harnesses/claude-code/` | ❌ Ignoré par git | Surcharges propres à l'opérateur : jetons d'API, chemins propres à la machine, fonctionnalités opt-in. |
-
-Les valeurs de niveau supérieur surchargent les valeurs de niveau inférieur **au niveau de la clé-feuille** — lorsque
-les couches projet et local utilisateur déclarent toutes deux une entrée `permissions.allow`, l'union
-est prise ; lorsque toutes deux déclarent un scalaire comme `theme`, la valeur local utilisateur l'emporte. La sémantique
-exacte de fusion par clé appartient à l'environnement Claude Code.
-
-### Créer une surcharge local utilisateur
-
-1. Copiez `examples/harnesses/claude-code/settings.local.example.json` vers `<harness-root>/settings.local.json`. Le nom de fichier `settings.local.json` correspond au motif de `.gitignore`, de sorte que le fichier n'entre jamais dans le contrôle de version.
-2. Modifiez la copie locale — ne gardez que les clés à surcharger ; l'environnement compose les couches, donc les clés absentes héritent de la couche projet.
-3. Vérifiez que le fichier s'analyse comme du JSON valide avant de l'enregistrer — l'environnement rejette le JSON mal formé au démarrage de la session.
+`validate_hooks.py` avertit que `PreCompact` et `PostCompact` manquent ; c'est
+attendu. Il échoue sur un chemin utilisateur écrit en dur, et sur tout fichier shell sous
+`src/apothem/hooks/` autre que `bootstrap.sh`, `find-python.{ps1,sh}` et
+`find-pwsh.{ps1,sh}`.

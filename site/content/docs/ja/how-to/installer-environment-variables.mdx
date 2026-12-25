@@ -1,118 +1,119 @@
 ---
 title: "インストーラーの環境変数"
-description: "環境変数でスクリプトインストーラー（インストール先、ソース、ハーネス、プロファイル、検証）を制御します。"
+description: "スクリプトインストーラー（インストール先、ソース、ハーネス、プロファイル、verify）を環境変数で制御します。"
 machineTranslated: true
-sourceHash: "f5d1eb6e485611e5"
+sourceHash: "1e1428a21fa03fb1"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-目標: 実行前に環境変数を設定することで、スクリプトを編集せずに `install.sh` / `install.ps1` を操作します。
+インストールするもの、インストール先、ダウンロードの確認方法を変えるには、`install.sh` または `install.ps1` を実行する前に次の変数を設定します。[更新](/docs/install/updating#update-an-installer-setup)スクリプトと[アンインストール](/docs/install/uninstalling#remove-apothem-itself)スクリプトは、それぞれに関係する変数を読みます。
 
-## 前提条件
+## 変数を設定する
 
-- POSIX シェル（`bash`）または PowerShell 5.1+。以下の PowerShell の例は `pwsh`（PowerShell 7+）を実行します。Windows PowerShell 5.1 では、代わりに
-  `powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1` を実行します。
-- 変数はインストーラーの冒頭で一度だけ読み込まれるため、同じコマンド内で設定し（または先にエクスポートし）、それからインストーラーを実行します。
+macOS、Linux、WSL2、BSD では、どの POSIX シェルでも使えます。変数は同じコマンドに指定してください。パイプでは、`curl` の前ではなく `sh` の前に置きます。
+
+```bash
+APOTHEM_HARNESS=codex sh install.sh
+curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_HARNESS=codex sh
+```
+
+PowerShell 5.1 以降では、先に `$env:` で設定します。セッションを閉じるまで設定は残ります。
+
+```powershell
+$env:APOTHEM_HARNESS = 'codex'
+pwsh -NoProfile -File install.ps1
+```
+
+Windows PowerShell 5.1 には `pwsh` がありません。代わりに `powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1` を実行してください。
 
 ## インストーラーの変数
 
-| 変数 | 制御する対象 | デフォルト |
+| 変数 | 設定するもの | 既定値 |
 | --- | --- | --- |
-| `APOTHEM_HOME` | ソースツリーのインストール先。あなただけが書き込めるフォルダーでなければならず（後述）、他のユーザーがそこやその親フォルダーに書き込める場合、インストーラーは警告します | `$HOME/.apothem` |
-| `APOTHEM_REPO` | クローンする Git リモート。`-` で始まる値は拒否されます | `https://github.com/ahmed-g-gad/apothem` |
-| `APOTHEM_REF` | チェックアウトする Git ref。未設定の場合は、最新の署名付き `vMAJOR.MINOR.PATCH` タグを解決します。タグの値を指定するとそのタグに固定され、`main` は移動するブランチを選びます。`main` のような、タグではない ref は、`APOTHEM_ALLOW_UNVERIFIED=1` が設定されていない限り中止します。 | 未設定（最新の署名付きタグ） |
-| `APOTHEM_ALLOW_UNVERIFIED` | `1` に設定すると、クローン経路でのタグチェックの失敗を、致命的な中断から警告へ格下げし、`APOTHEM_VERIFY=checksum` を許可します。`release` 経路は決して格下げされず、署名付きタグがそのリリース用に名付けられたものであることのチェックは、どの設定でもスキップされません。ただし、この設定は署名のないタグや別の鍵で署名されたタグを通してしまうため、そのチェックが保護するのはメンテナー鍵の署名を持つタグだけです | `0`（検証する、フェイルクローズ） |
-| `APOTHEM_VERIFY` | `auto` は、`cosign` が `PATH` 上にあり、`APOTHEM_HOME` が git クローンでない場合は `release` を、それ以外の場合は `signature` を使います。`release` は、タグがメンテナー鍵の署名を持ち、リリースワークフローがタグのコミット上の実行で `SHA256SUMS` に署名したことを cosign が確認し、アーカイブの SHA-256 がそれと一致した後で、プラットフォーム用アーカイブをインストールします。`signature` は、リリースタグの GPG 署名を、固定されたメンテナー鍵と照合します。`checksum` は、SHA-256 チェックだけでアーカイブをインストールし、`APOTHEM_ALLOW_UNVERIFIED=1` を必要とします。チェックサムモードはリリースを検証しません。SHA256SUMS はアーカイブと同じリリースから取得されるため、一致してもダウンロードが破損していないことしか示せません。リリースのファイルを変更できる人は、その両方を変更できます。 | `auto` |
-| `APOTHEM_ALLOW_DOWNGRADE` | `1` にすると、`--allow-downgrade`（Windows では `-AllowDowngrade`）と同様に、インストーラーまたは更新スクリプトが `APOTHEM_HOME` を現在より古いリリースに移行できるようにします。[古いリリースへの移行](#moving-to-an-older-release) を参照 | `0`（古いリリースは拒否） |
-| `APOTHEM_RELEASE_BASE` | `release` モードと `checksum` モードのダウンロード基点 | `<APOTHEM_REPO>/releases/download` |
-| `APOTHEM_SOURCE` | クローンの代わりに使う、明示的なローカルソースツリー | 未設定（クローン） |
-| `APOTHEM_HARNESS` | インストールするユーザースコープのハーネス（`antigravity`、`claude-code`、`codex`、`hermes`、`open-claw`、`opencode`、`qwen-code`）。インストーラーは `--project` を渡さないため、プロジェクトスコープのハーネスは `project.required` で失敗します。それらは後から `apothem install --harness NAME --project PATH` でインストールしてください。 | `claude-code` |
-| `APOTHEM_PROFILE` | 共有プロファイル YAML へのパス | `$HOME/.config/apothem/profile.yaml` |
-| `APOTHEM_SKIP_VERIFY` | `1` に設定すると、インストール後の検証ステップをスキップします | `0`（検証を実行） |
-| `APOTHEM_AUTO_INSTALL_DEPS` | `1` に設定すると、不足している `click` / `rich` の前提条件を、確認なしで自動的にインストールします | `0`（確認する。非対話のパイプでは拒否する） |
-| `APOTHEM_BIN_DIR` | 配置される `apothem` コマンドのシムのディレクトリ | `$HOME/.local/bin`（POSIX）；`%LOCALAPPDATA%\Microsoft\WindowsApps`（Windows） |
-| `NO_COLOR` | 任意の値に設定すると、色付きの出力をオフにします（[no-color.org](https://no-color.org/)）。出力が端末ではない場合（パイプ、ファイル、CI ログ）も、色は常にオフになります | 未設定（対話型の端末でのみ色を付ける） |
+| `APOTHEM_HOME` | Apothem のソースツリーを置くフォルダー。書き込めるのはあなただけにしてください（[非公開にする](#apothem_home-を非公開にする)を参照）。 | `$HOME/.apothem` |
+| `APOTHEM_REF` | インストールするリリースタグ（[リリースページ](https://github.com/ahmed-g-gad/apothem/releases)のもの）。固定したタグも同じ方法で確認します。`main` は内容が変わり続けるブランチで、`APOTHEM_ALLOW_UNVERIFIED=1` が必要です。 | 未設定（最新の署名済み `vMAJOR.MINOR.PATCH` タグ） |
+| `APOTHEM_VERIFY` | リリースの確認方法: `auto`、`release`、`signature`、`checksum`（[リリースの確認方法を選ぶ](#リリースの確認方法を選ぶ)を参照）。 | `auto` |
+| `APOTHEM_ALLOW_UNVERIFIED` | `1` にすると、タグの確認の失敗が警告になり、`APOTHEM_REF=main` と `APOTHEM_VERIFY=checksum` を使えるようになります。 | `0` |
+| `APOTHEM_ALLOW_DOWNGRADE` | `1` にすると、`APOTHEM_HOME`（Apothem のインストール先フォルダー）にあるものより古いリリースを許可します。`--allow-downgrade`（Windows では `-AllowDowngrade`）と同じです（[古いリリースに戻す](#古いリリースに戻す)を参照）。 | `0` |
+| `APOTHEM_REPO` | インストール元の Git アドレス: `file`、`git`、`http`、`https`、`ssh`、またはローカルフォルダーや git bundle。相対パスは現在のフォルダーが起点です。`-` で始まる値は拒否します。 | `https://github.com/ahmed-g-gad/apothem` |
+| `APOTHEM_RELEASE_BASE` | リリースアーカイブのダウンロード元アドレス。 | `<APOTHEM_REPO>/releases/download` |
+| `APOTHEM_SOURCE` | ダウンロードの代わりに使うローカルのソースツリー（[ローカルのソースツリーからインストールする](#ローカルのソースツリーからインストールする)を参照）。 | 未設定 |
+| `APOTHEM_HARNESS` | インストールするユーザースコープのハーネス: `antigravity`、`claude-code`、`cline`、`codex`、`deepseek-harness`、`hermes`、`open-claw`、`opencode`、`qwen-code`。その他のハーネスはプロジェクトフォルダーが必要ですが、インストーラーは渡さないため、`project.required` で停止します。[後でインストールしてください](#インストール後)。 | `claude-code` |
+| `APOTHEM_INCLUDE_ABSENT` | `1` にすると、このマシンでツールが見つからなくても、ハーネスのファイルをインストールします。 | 未設定（スキップします） |
+| `APOTHEM_PROFILE` | 共有プロファイルのパス。 | `$HOME/.config/apothem/profile.yaml` |
+| `APOTHEM_SKIP_VERIFY` | `1` にすると、インストール後の確認を省きます。 | `0` |
+| `APOTHEM_AUTO_INSTALL_DEPS` | `1` にすると、足りない `click` や `rich` を確認なしで pip でインストールします。 | `0`（確認します。`curl ... \| sh` では確認できないため、停止して pip コマンドを表示します） |
+| `APOTHEM_BIN_DIR` | `apothem` コマンドを置くフォルダー。 | `$HOME/.local/bin`。Windows では `%LOCALAPPDATA%\Microsoft\WindowsApps` |
+| `NO_COLOR` | 空でない値を設定すると、[色付き出力がオフ](https://no-color.org/)になります。 | 未設定（対話型ターミナルでのみ色を付けます） |
 
-`APOTHEM_SOURCE` はクローンよりも優先されます。`src/apothem` を含むチェックアウトに設定されている場合、インストーラーはそれを直接使用し、`APOTHEM_REPO` / `APOTHEM_REF` には決して触れず、タグの解決と署名の検証をスキップします（検証対象として取得されるものが何もないためです）。
+## リリースの確認方法を選ぶ
 
-ローカルツリーを使う方法は、`APOTHEM_SOURCE` と、チェックアウト自身のインストーラースクリプトをそのパスで（どのフォルダーからでも）実行することの 2 つだけです。
-パイプで渡すワンライナー（`curl
-... | sh`、`irm ... | iex`）は決してローカルツリーを使いません。現在のフォルダーとその親フォルダーを無視し、リリースを取得して検証します。
-インストーラー、アップデーター、アンインストーラー、`apothem` シム、npm ランチャー、フック、コンフォーミティゲートのバリデータープロセスは、現在のフォルダーを Python のモジュール検索パスから外します。
-あなた自身が入力する `python -m apothem` コマンドはそうではありません。`-m` はまず現在のフォルダーからモジュールを読み込みます。
+`APOTHEM_VERIFY` は、`APOTHEM_HOME`（Apothem のインストール先フォルダー）の内容を変更する前に、何が成功する必要があるかを選びます。確認の内容は[信頼モデル](/docs/install#trust-model)で説明しています。最初の 3 つに必要なメンテナー鍵の取り込み方法は、[トラブルシューティング](/docs/install/troubleshooting#the-installer-stops-the-maintainer-public-key-is-not-in-the-local-keyring)を参照してください。
 
-あなた自身の `PYTHONPATH` にある空のエントリと相対パスのエントリは、どのランチャー（インストーラー、アップデーター、アンインストーラー、POSIX と Windows の `apothem` シム、npm ランチャー）もエンジンに渡しません。
-残すエントリはフルパスでなければなりません。Windows では `C:\lib` のようなドライブパスかネットワークパス、それ以外では `/` で始まるパスです。
-ルート相対の `\lib` やドライブ相対の `C:lib` は除外されます。
-sh スクリプトは、実行する Python にどちらの形式を読むかを問い合わせ、それらが書き込む `apothem` シムはその形式を保持します。
-Windows の Python（Git Bash 上で通常使われるもの）は、エンジンのパスを `;` で連結した Windows 形式で受け取り、あなたの `PYTHONPATH` のうちドライブパスとネットワークパスだけを保持します。
-POSIX の Python（Cygwin や MSYS2 自身の `python3` を含む）は、`:` で連結した POSIX パスを受け取り、`/` で始まるエントリだけを保持します。
-インストーラーの `git` コマンドのうちクローンを対象としないものは、現在のフォルダーにあるリポジトリを読みません。
+| 値 | 確認するもの | 必要なもの |
+| --- | --- | --- |
+| `auto` | `cosign` が `PATH` にあり、`APOTHEM_HOME` が git クローンでない場合は `release`、それ以外は `signature`。`main` のような ref は常に `signature` を使います。 | `gpg` |
+| `release` | タグの署名、リリースワークフローがタグのコミットの `SHA256SUMS` に署名したことを示す cosign の証明、アーカイブの SHA-256 | `gpg`、cosign、`vMAJOR.MINOR.PATCH` タグ |
+| `signature` | タグの署名をメンテナー鍵で確認 | `gpg` |
+| `checksum` | アーカイブの SHA-256 のみ | `APOTHEM_ALLOW_UNVERIFIED=1` と `vMAJOR.MINOR.PATCH` タグ |
 
-それらの `git` コマンドは、インストーラーがその実行のために作成する空の一時フォルダーから実行されるため、git の環境変数（`GIT_SSH`、`GIT_ASKPASS` など）にある相対パスは、以前と同じ場所を指さなくなります。
-それらの変数には絶対パスを使ってください。
-フォルダーやファイル（git バンドルなど）を指す相対パスの `APOTHEM_REPO` は、引き続き開始したフォルダーから解決されます。
+checksum モードは、リリースを検証しません。SHA256SUMS はアーカイブと同じリリースのものなので、一致してもダウンロードが壊れていないことしかわかりません。リリースのファイルを変更できる人は、両方を変更できます。
 
-インストーラーは git の参照先を変える git の環境変数（`GIT_DIR`、`GIT_WORK_TREE`、`GIT_INDEX_FILE` など）を無視し、`APOTHEM_REPO` が `-` で始まる場合は停止するため、値が git のオプションとして読まれることはありません。
+`APOTHEM_ALLOW_UNVERIFIED=1` は、署名のないタグや別の鍵で署名されたタグを、警告を出して通します。使うのは、ローカルやエアギャップ環境でのインストール、またはタグ署名を始める前のリリースに限ってください。`release` の確認は決して緩めないため、cosign があるマシンでは `APOTHEM_VERIFY=signature` も設定してください。
 
-インストーラーとアップデーターは、`GIT_CONFIG`、`GIT_CONFIG_GLOBAL`、`GIT_CONFIG_SYSTEM` もクリアするため、環境から引き継いだ値が git を別の設定ファイルに向けることはできません。また `GIT_ATTR_SOURCE` もクリアします。これは、チェックが読むワークツリーやインデックスとは別のツリーから git に属性を読ませるものです（同じ理由で、あなた自身の設定にある `attr.tree` はクローン上で実行されるすべての git コマンドで空にされ、`core.attributesFile` も同様です。そのため git は、それが指す属性ファイルも `~/.config/git/attributes` も読みません。それらのマクロは、チェックが見ないフィルターを指定し得るためです）。
-それらのいずれかを設定しても、インストーラーはそれを無視します。
-PowerShell スクリプトは実行終了時にそれを元に戻すため、`irm ... | iex` の実行はセッションを元のままにします。
-`GIT_CONFIG_NOSYSTEM` は設定したとおりに残ります。これは git がシステム設定を読むのを止めるだけです。
-git は引き続き、あなた自身のグローバル設定（`~/.gitconfig` または `$XDG_CONFIG_HOME/git/config`）とシステム設定を、いつもの場所から読み込みます。また `git`、`gpg`、`cosign` は、あなたの `PATH` が見つけるプログラムです。
-インストーラーはそれらを見つかったとおりに信頼するため、その設定も信頼します。
+```bash title="Continue past a failed tag check"
+APOTHEM_VERIFY=signature APOTHEM_ALLOW_UNVERIFIED=1 sh install.sh
+```
 
-インストーラーとアップデーターは、実行全体に対して 4 つの git 変数も設定します。
-`GIT_NO_REPLACE_OBJECTS=1` は、git が replace ref を通じてオブジェクトを別のものに差し替えるのを止めます。
-`GIT_NO_LAZY_FETCH=1` は、git がクローンを読む間に、欠けているオブジェクトをリモートから自動的に取得するのを止めます。
-`GIT_ALLOW_PROTOCOL=file:git:http:https:ssh` は、実行中のすべての git コマンドでこの 5 つのトランスポートだけを許可するため、環境にある値がこのリストを広げることはできず、アドレスが `ext::` のようなヘルパープログラムを git に実行させることもできません。
-`APOTHEM_REPO` はそのいずれかを使わなければなりません。ローカルパスは `file` とみなされます。
-`GIT_ATTR_NOSYSTEM=1` は、git がシステムの属性ファイルを読むのを止めます。そのマクロはフィルターを指定し得るためです。
-PowerShell スクリプトは、実行終了時に 4 つすべてを元に戻します。
-また、コンソールのコードページにかかわらず、実行中は git の出力を UTF-8 として読み、実行終了時にコンソールの設定を元に戻します。
+署名済みでも、別のリリース名を示すタグは、常にインストールを停止させます。この変数を設定している場合、この保護が効くのはメンテナー鍵で署名されたタグだけです。
 
-`APOTHEM_HOME` は、あなただけが書き込めるフォルダーでなければなりません。
-そこに書き込める人は誰でも、`apothem` コマンドが実行するコードを変更できます。
-Windows では、`C:\apothem` のようにドライブのルートに作られたフォルダーは、Windows のデフォルトのアクセス許可の下で、そのコンピューターにサインインするすべてのユーザーが変更できます。
-デフォルトと同じく、あなた自身のユーザーフォルダーの下に置いてください。
-インストールスクリプトと更新スクリプトは、ドライランも含め、他のユーザーが `APOTHEM_HOME` またはそれを含むフォルダーに書き込める場合、またはそのいずれかを所有している場合、停止せずに警告します。ローカルチェックアウトからのインストールと、`APOTHEM_SOURCE` を設定した更新は、このチェックをスキップします。
-Windows では、警告は `install.ps1` と `update.ps1` から出ます。`install.sh` と `update.sh` は Git Bash、MSYS2、Cygwin の下ではチェックしません。
-[トラブルシューティング](/docs/install/troubleshooting#the-installer-warns-other-users-can-change-apothem_home)で修正方法を説明しています。
+## ローカルのソースツリーからインストールする
 
-インストール、更新、アンインストールの各スクリプトの実行は、実行全体を通じてロック `<APOTHEM_HOME>.lock` を保持し、同じ `APOTHEM_HOME` での 2 つ目の実行は停止します。
-`APOTHEM_HOME` がシンボリックリンク（Windows ではジャンクションも）の場合、POSIX スクリプトと PowerShell スクリプトはどちらも、リンクの指す先のフォルダーの隣でロックを取得します。
-強制終了や電源断によって `APOTHEM_HOME` の隣にフォルダーが残ることがあり、次の取得型インストールはそれらを示し、何も変更する前に停止します。[トラブルシューティング](/docs/install/troubleshooting)を参照してください。
+`APOTHEM_SOURCE` に `src/apothem` を含むチェックアウトを指定するか、チェックアウト内のインストーラーをパスで実行します。何も取得しないため、何も検証せず、`APOTHEM_REPO` と `APOTHEM_REF` は無視します。
 
-`APOTHEM_HOME` が既存のディレクトリを指している場合、何が起きるかはその中身によって決まります。
+```bash
+APOTHEM_SOURCE=/work/apothem APOTHEM_PROFILE=/work/profile.yaml sh install.sh
+sh /work/apothem/scripts/installer/install.sh
+```
 
-- git クローンは、`auto` モードまたは `signature` モードで fetch されます。まず新しいタグがチェックされ、その後で初めてクローンがチェックアウトされます。チェックに失敗した場合、クローンは変更されず、追跡対象ファイルへの変更は失われる代わりに更新を停止させ、それらをコミットまたは stash するよう求めるメッセージが表示されます。
-  `main` のようなリリース以外の ref では、クローンは origin にあるそのブランチのコピーに従います。
-  `.git` ファイル（リンクされたワークツリー）もクローンとみなされます。
-  `release` と `checksum` は `--yes` なしではクローンを拒否し、`--yes` があっても、クローンがローカルの作業（変更、stash、プッシュされていないコミット、ソースツリー内の追跡されていないファイル）を保持している間は、ドライランでも拒否します。
-  `--yes` によってクローンが置き換えられる場合、クローン自身のツリーは削除されるのではなく、新しいフォルダー `<APOTHEM_HOME>.before-apothem-<time>` に元の名前のまま移されます。
-  fetch の前に、その場での更新は次の場合に停止します。ファイルが assume-unchanged または skip-worktree としてマークされている場合、クローンのワークツリーが `APOTHEM_HOME` ではない場合、クローンがサブモジュールや git が追跡していない git リポジトリを保持している場合（`backups` のようなエンジン自身のデータフォルダーの外）、`.git/info/attributes` がフィルターまたは diff ドライバーを指定している場合、クローンが別のリポジトリからオブジェクトを借用している場合、ワークツリー内の `.gitattributes` ファイルが追跡されていない、コミット済みのコピーと異なる、そのようなドライバーを指定している、または git が読めないコミット済みのコピーを持つ場合、`src` 配下に追跡されていないファイルがある場合、あるいはクローンの `.git/config` または `.git/config.worktree` が、完全なクローンのために `git clone` と `git init` がそこに書き込む設定、ブランチ設定（ブランチの `remote` と `pushremote` は `origin` でなければなりません）、`user.name`、`user.email`、`maintenance.auto`、`maintenance.strategy`、`pull.rebase`、`pull.ff` 以外の設定を保持している場合です
-  （[トラブルシューティング](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)にそれらを一覧しています）。更新中にクローンの git フックが実行されることはありません。
-  チェックアウトの後、更新はエンジンがクローンから実行される前に、`src` 配下の Python キャッシュフォルダー（`__pycache__`）を削除します。
-  Apothem のソースのクローンだけがクローンとみなされます。それ以外のもののクローンは、Apothem のインストールを含まないフォルダーとして扱われます。
-- 以前のリリースアーカイブによるインストールは、cosign がある状態の `auto` モード（または `release`、`checksum`）での再実行で更新されます。
-- Apothem のインストールを含まないフォルダーは拒否されます。それを別の場所へ移動するか、`APOTHEM_HOME` を別の場所に向けるか、`--yes`（Windows では `-Yes`）を渡してください。
-  `--yes` を付けると、インストーラーはフォルダー全体をそのまま新しいフォルダー `<APOTHEM_HOME>.before-apothem-<time>` に移し、新規にインストールします。
-- 古い空のディレクトリ、またはエンジン自身のデータ（`backups`、`state`、`plans`、`memory`、`contexts`、`learning`、`providers`）だけを含むディレクトリは、このフラグなしで更新され、そのデータは保持されます。
-- シンボリックリンク（Windows ではシンボリックリンクまたはジャンクション）は、インストールがそれを置き換えることになる場合は常に拒否されます。`APOTHEM_HOME` をリンクの指す先のフォルダーに向けてください。リンクの先にある既存の git クローンは、その場で更新されます。
-- Linux と macOS では、引き継ぐファイルやフォルダーの名前に空白やその他の特殊文字が含まれていると、インストールは停止します。先にそれを `APOTHEM_HOME` の外へ移してください。
+パイプで実行するワンライナー（`curl ... | sh`、`irm ... | iex`）は、実行するフォルダーやその上位にあるチェックアウトを使うことはありません。
 
-置き換えられる Apothem インストールについては、新しいソースは `APOTHEM_HOME` の隣のステージングフォルダーでチェックされ、すべてのチェックに合格した後で初めて入れ替えられます。
-エンジンのバックアップ、インストール台帳、プラン、メモリーを含め、古いインストールのうちソースツリーの一部ではないものはすべて保持されます。
-いずれかのステップが失敗した場合や、Ctrl+C または終了シグナルで実行が停止した場合、以前のインストールは変更されないまま元に戻されます。強制終了や電源断によって、次の取得型インストールが報告するフォルダーが `APOTHEM_HOME` の隣に残ることがあります。
-`--dry-run`（Windows では `-DryRun`）は一時フォルダーでチェックを行い、`APOTHEM_HOME` を変更しません。
-実際の実行と同じチェックを行いますが、既存のクローンへの fetch は行わないため、実際の更新が fetch の後に行う、追跡対象ファイルへの変更のチェックは行いません。
+## APOTHEM_HOME のフォルダーはどうなるか
 
-## 古いリリースへの移行 [#moving-to-an-older-release]
+| Apothem のインストール先フォルダーの中身 | インストーラーの動作 |
+| --- | --- |
+| Apothem の git クローン（リンクされたワークツリーも含む） | [更新を止めるもの](/docs/install/updating#what-stops-an-update-of-a-clone)がなければ、その場で更新します。`main` のような ref は、origin 側のブランチに追従します。`release` と `checksum` はクローンを置き換えます。置き換えるのは `--yes` がある場合だけで、ローカルの作業（変更、stash、未プッシュのコミット、未追跡のソースファイル）がある間は決して置き換えません。 |
+| リリースアーカイブからのインストール | cosign、`release`、または `checksum` で更新します。`--yes` がある場合、`signature` は[クローンに切り替えます](/docs/install/updating#update-a-release-archive-install)。 |
+| 何もないか、Apothem 自身のデータ（`backups`、`state`、`plans`、`memory`、`contexts`、`learning`、`providers`）だけ | インストールし、データは残します。 |
+| それ以外（別のプロジェクトのクローンを含む） | 拒否します。`--yes` がある場合は、フォルダー全体を変更せずに退避させ、新規にインストールします。 |
+| シンボリックリンク（Windows ではジャンクションも） | 拒否します。ただし、その場で更新するクローンを指す場合を除きます。`APOTHEM_HOME` にはフォルダー自体を指定してください。 |
 
-インストーラーと更新スクリプトは、何かを取得する前に、インストールしようとしている
-リリースタグを `APOTHEM_HOME` にある Apothem ツリーの `pyproject.toml` の
-バージョンと比較します。タグの方が古い場合は停止し、何も変更しません。意図して
-古いリリースに移行するには、フラグを渡すか変数を設定します。
+`--yes` は、Windows では `-Yes` です。置き換えられるクローン自身のツリー、または退避するフォルダーは、新しいフォルダー `<APOTHEM_HOME>.before-apothem-<time>` に移動します。リリースアーカイブからインストールした古いソースは、あなたが加えた編集も含めて削除されます。
+
+置き換える内容は、まず `APOTHEM_HOME` の隣で準備して確認してから、入れ替えます。バックアップ、インストール記録、プラン、メモリーなど、リリースに含まれないものはすべて残ります。手順が失敗するか、Ctrl+C を押すと、以前のインストールを元に戻します。強制終了や停電の後は、次のインストールが[残されたフォルダー](/docs/install/troubleshooting#the-installer-stops-an-earlier-run-left-folders-beside-apothem_home)を示します。Linux と macOS では、名前に空白やその他の特殊文字があるあなたのファイルやフォルダーは、インストールを停止させるため、先に `APOTHEM_HOME`（Apothem のインストール先フォルダー）の外へ移動してください。
+
+`--dry-run`（`-DryRun`）は同じ確認を行い、何も変更しません。既存のクローンには取得を行わないため、追跡されているファイルへの変更は確認できません。プロファイルがない場合は、サンプルのプロファイルを使ってプレビューします。
+
+### APOTHEM_HOME を非公開にする
+
+`APOTHEM_HOME`（Apothem のインストール先フォルダー）に書き込める人は、`apothem` コマンドがあなたの権限で実行するコードを変更できます。既定と同じく、自分のユーザーフォルダー内に置いてください。Windows では、`C:\apothem` のようにドライブのルートに作ったフォルダーは、サインインするすべてのユーザーが変更できます。インストールと更新のスクリプトは[警告して直し方を示します](/docs/install/troubleshooting#the-installer-warns-other-users-can-change-apothem_home)が、停止はしません。
+
+### ツールのフォルダーを移動する変数
+
+一部のツールは、ツール固有のフォルダーを移動する変数を読みます。インストーラーとすべての `apothem` コマンドもこの変数を読み、指定されたフォルダーにインストールします。
+
+| 変数 | ツール | 既定のフォルダー |
+| --- | --- | --- |
+| `CLAUDE_CONFIG_DIR` | [Claude Code](/docs/harnesses/claude-code) | `~/.claude` |
+| `CLINE_DIR` | [Cline](/docs/harnesses/cline) | `~/.cline` |
+| `CODEX_HOME` | [Codex](/docs/harnesses/codex) | `~/.codex` |
+| `DSH_HOME` | [DeepSeek Harness](/docs/harnesses/deepseek-harness) | `~/.dsh` |
+| `HERMES_HOME` | [Hermes](/docs/harnesses/hermes) | `~/.hermes`。Windows では `%LOCALAPPDATA%\hermes` |
+
+ツールや Apothem を実行するすべてのシェルで、この変数を設定してください。値の読み方は、各ハーネスのページで説明しています。
+
+## 古いリリースに戻す
+
+インストーラーと更新スクリプトは、インストールしようとするタグが、`APOTHEM_HOME`（Apothem のインストール先フォルダー）の `pyproject.toml` にあるバージョンより古い場合、何も取得する前に停止します。意図して戻すには、次のようにします。
 
 ```bash
 APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
@@ -123,118 +124,38 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` はどのスクリプトでも同じ効果があります。この
-チェックはリリースタグだけを比較します。`main` のような ref、`APOTHEM_SOURCE` の
-ツリー、`pyproject.toml` に単純な `MAJOR.MINOR.PATCH` のバージョンがない
-フォルダーは比較しません。[`apothem rollback`](/docs/cli-reference/rollback) は
-影響を受けません。記録されたインストールの前の状態に、そのインストールが作成した
-バックアップからハーネスを戻すもので、ソースツリーを別のリリースに移すものでは
-ありません。
+`APOTHEM_ALLOW_DOWNGRADE=1` は、これらすべてで同じ働きをします。古いリリースには、後のリリースで修正されたバグが含まれることがあります。`APOTHEM_REF` を設定していないのにこの停止が起きる場合は、インストール元のアドレスに、あなたのものと同じくらい新しいタグがありません。
 
-`APOTHEM_REF` が未設定のときに比較されるタグは、リモートが一覧に出す最新のタグです。そのため、このとき拒否されるのは、手元のリリースと同じかそれより新しいタグをリモートが一覧に出していないということで、新しいタグを隠すリモートでそうなります。署名済みの古いリリースには後のリリースで直されたバグが残っていることがあるため、共有環境に固定されたまま残った `APOTHEM_REF` も、そのようなリモートも、フラグなしでは古いリリースに戻せません。
+`main` のような ref、`APOTHEM_SOURCE` のツリー、単純な `MAJOR.MINOR.PATCH` 形式のバージョンがないインストール先フォルダーは、比較しません。[`apothem rollback`](/docs/cli-reference/rollback) は別の機能です。1 つのハーネスのファイルをバックアップから復元し、リリースは変更しません。
 
-## 信頼モデル
+## スクリプトが変更する git と Python の設定
 
-`APOTHEM_REF` が設定されていない場合、インストーラーは最新のリリースを解決し、いずれかの構成をマテリアライズする前にそれをチェックします。
-リリースタグは常に `git verify-tag` で検証され、署名は SECURITY.md で公開されているメンテナー鍵によるものでなければなりません。署名されていないタグ、改ざんされたタグ、他の鍵で署名されたタグはインストールを中断させ、そのリリース用に名付けられたものではない署名付きタグオブジェクト（別のリリースの署名付きタグをこの名前に付け替えたもの）も同様です。
-`cosign` が `PATH` 上にある場合、インストーラーは続いて、リリースワークフローが `SHA256SUMS` に署名したこと、そしてその `--certificate-github-workflow-sha` チェックを通じて、検証した証明書がタグのコミット上の実行に発行されたものであることを cosign が確認し、アーカイブの SHA-256 がそれと一致した時点で、リリースアーカイブをインストールします。
-この経路には `gpg` と cosign が必要です。
-既存の git クローンの場合、インストーラーはクローンをチェックアウトする前にタグを fetch してチェックするため、チェックに失敗してもクローンは元のままです。
-メンテナーの公開鍵がローカルのキーリングにない署名付きタグの場合は、代わりに鍵のインポート手順を案内して中断します — 鍵をインポートし、そのフィンガープリントを [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) で公開されている値と照合してください。
-既知のリリースを固定するには `APOTHEM_REF=<tag>` を使い、タグは[リリースページ](https://github.com/ahmed-g-gad/apothem/releases)から取得します。固定したタグも同じ方法で検証されます。
-移動するブランチを選ぶには、`APOTHEM_REF=main` に加えて `APOTHEM_ALLOW_UNVERIFIED=1` を指定します。このインストールは検証されません。`main` だけを指定すると、ブランチは署名付きタグではないため中止します。
-タグチェックの失敗を警告付きで通過させるには、`APOTHEM_ALLOW_UNVERIFIED=1` を設定します（エアギャップ環境、ローカル、または署名付きリリース以前の用途）。
-これはクローン経路にのみ適用され、cosign 経路には決して適用されないため、cosign のあるホストでは、これと一緒に `APOTHEM_VERIFY=signature` を設定してください。
+**git。** インストーラーと更新スクリプトは、`PATH` 上の `git`、`gpg`、`cosign` と、あなたの git 設定とシステムの git 設定を信頼します。実行中は次のようにします。
 
-```bash title="Pinned, verified install"
-APOTHEM_REF=vMAJOR.MINOR.PATCH bash install.sh
-```
+- git を別のリポジトリ、設定ファイル、属性の組に向ける変数を無視します: `GIT_DIR`、`GIT_WORK_TREE`、`GIT_INDEX_FILE` などと、`GIT_CONFIG`、`GIT_CONFIG_GLOBAL`、`GIT_CONFIG_SYSTEM`、`GIT_ATTR_SOURCE`。`GIT_CONFIG_NOSYSTEM` は引き続き有効です。
+- `GIT_NO_REPLACE_OBJECTS=1`、`GIT_NO_LAZY_FETCH=1`、`GIT_ATTR_NOSYSTEM=1`、`GIT_ALLOW_PROTOCOL=file:git:http:https:ssh` を設定し、git がオブジェクトを差し替える、足りないオブジェクトを勝手に取得する、クローンの外の属性を読む、`ext::` のようなヘルパープログラムを実行する、といったことができないようにします。同じ理由で、git 設定の `attr.tree` と `core.attributesFile` も無視します。
+- 一部の git コマンドは空の一時フォルダーから実行するため、`GIT_SSH` や `GIT_ASKPASS` などの変数には完全なパスを指定してください。
 
-```bash title="Require the tag check and the cosign check"
-APOTHEM_VERIFY=release bash install.sh
-```
+PowerShell スクリプトは、終了時にこれらの変数とコンソールの文字エンコードを元に戻します。
 
-チェックサムモードはリリースを検証しません。
-SHA256SUMS はアーカイブと同じリリースから取得されるため、一致してもダウンロードが破損していないことしか示せません。リリースのファイルを変更できる人は、その両方を変更できます。
-インストーラーは、`APOTHEM_ALLOW_UNVERIFIED=1` も設定されている場合にのみこれを実行します。
+**Python。** スクリプト、`apothem` コマンド、`npx`、フック、コンフォーミティゲートのバリデーターが、現在のフォルダーからモジュールを読み込むことはありません。`python -m apothem` は読み込むため、信頼できるフォルダーからのみ実行してください。`PYTHONPATH` のうち引き継がれるのは、完全なパスだけです。Windows では `C:\lib` やネットワークパス、それ以外では `/` で始まるパスです。`\lib`、`C:lib`、`.` などのエントリーは除外します。Git Bash では、[見つかった Python が読める形式](/docs/install/troubleshooting#git-bash-my-c-pythonpath-entries-are-ignored)で書いてください。
 
-```bash title="Check the archive digest alone (no cosign, no gpg; does not verify the release)"
-APOTHEM_VERIFY=checksum APOTHEM_ALLOW_UNVERIFIED=1 bash install.sh
-```
+## インストール後
 
-```bash title="Proceed past a failed tag check (interim / air-gapped)"
-APOTHEM_VERIFY=signature APOTHEM_ALLOW_UNVERIFIED=1 bash install.sh
-```
+インストーラーは `✓ Harness <name> installed`、続いて `✓ verify passed` と表示します。確認の失敗は警告になるだけです。ハーネスのツールがこのマシンにない場合は `<name> not found; skipped` と表示します。ツールをインストールしてから、`apothem quickstart` を実行してください。`APOTHEM_HARNESS` に Apothem の知らないハーネス名を指定すると、インストーラーは名前の一覧を表示して停止します。
 
-## 手順（POSIX bash）
-
-1. デフォルト以外のユーザースコープのハーネスをインストールします。
-
-   ```bash
-   APOTHEM_HARNESS=codex bash install.sh
-   ```
-
-2. インストール先を固定し、移動する `main` ブランチを選択します。ブランチは署名付きタグではないため、インストーラーには `APOTHEM_ALLOW_UNVERIFIED=1` も必要です。
-
-   ```bash
-   APOTHEM_REF=main APOTHEM_ALLOW_UNVERIFIED=1 APOTHEM_HOME="$HOME/tools/apothem" bash install.sh
-   ```
-
-3. ローカルチェックアウトとカスタムプロファイルを使用し、検証をスキップします。
-
-   ```bash
-   APOTHEM_SOURCE=/work/apothem \
-   APOTHEM_PROFILE=/work/profile.yaml \
-   APOTHEM_SKIP_VERIFY=1 \
-   bash install.sh
-   ```
-
-## 手順（PowerShell）
-
-インストーラーを実行する前に、各変数を `$env:` に設定します。
-
-```powershell
-$env:APOTHEM_HARNESS = 'codex'
-pwsh -NoProfile -File install.ps1
-```
-
-```powershell
-$env:APOTHEM_ALLOW_UNVERIFIED = '1'
-$env:APOTHEM_REF = 'main'
-$env:APOTHEM_HOME = "$HOME\tools\apothem"
-pwsh -NoProfile -File install.ps1
-```
-
-```powershell
-$env:APOTHEM_SOURCE = 'C:\work\apothem'
-$env:APOTHEM_PROFILE = 'C:\work\profile.yaml'
-$env:APOTHEM_SKIP_VERIFY = '1'
-pwsh -NoProfile -File install.ps1
-```
-
-## 検証
-
-インストーラーは `✓ Harness <name> installed` を出力し、続いて（`APOTHEM_SKIP_VERIFY=1` でない限り）`✓ verify passed` を出力します。
-インストーラーとは別に確認するには、次を実行します。
+プロファイルがない場合、インストーラーはまずサンプルから作成します。名前とメールアドレスはプレースホルダーで、サンプルのルール、サンプルの MCP サーバー 2 つ、一部のハーネスの設定が含まれます。編集して不要なものを削除してから、反映してください。
 
 ```bash
-apothem verify --harness codex
+apothem profile edit
+apothem update --harness codex
 ```
 
-Cursor のようなプロジェクトスコープのハーネスでは、インストーラーの後に、インストールと検証を `--project` を付けて自分で実行します。
+プロジェクトフォルダーが必要なハーネスは、自分でインストールしてください。
 
 ```bash
-apothem install --harness cursor --project /path/to/project
-apothem verify --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
+apothem verify --harness grok-build --project /path/to/project
 ```
 
-プロファイルがまだ存在しなかった場合、インストーラーはサンプルからプロファイルを作成し、同じ実行の中でそのままインストールと検証に進みます。
-サンプルの識別情報フィールドはプレースホルダーであるため、インストールは注意書きを出力します。
-サンプルにはサンプルのルール、2 つのサンプル MCP サーバー、ハーネスごとのオーバーライドも含まれており、OpenCode のようにプロファイルから MCP サーバーを受け取るハーネスには、両方のサーバーが入ります。
-`$APOTHEM_PROFILE` を編集して不要なものを削除してから、`apothem update --harness <name>` を実行して適用してください。
-プロファイルがない状態での `--dry-run` は、サンプルをその代わりとして用いてプレビューし、何も書き込みません。
-
-## 関連
-
-- [インストール](/docs/install)では、ワンショットのネットワークインストールを扱います。
-- [ハーネスを追加する](/docs/how-to/adding-a-harness)では、初回インストール後に CLI を通じてハーネスを追加する方法を扱います。
+すべての手順は[ハーネスを追加する](/docs/how-to/adding-a-harness)にあります。

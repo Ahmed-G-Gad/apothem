@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Purpose: Locate a real PowerShell >= 7 on PATH for any PowerShell-side
 # surface that needs to spawn a pwsh subprocess, rejecting Microsoft Store
 # launcher shims (zero-byte stubs at AppData\Local\Microsoft\WindowsApps
@@ -15,6 +13,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Return the path of the first PowerShell at or above $MinMajor, or $null.
 function Find-RealPwsh {
     [CmdletBinding()]
     [OutputType([string])]

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Integration-suite fixtures.
 
 The suite-wide ``sys.path`` bootstrap and the autouse install-ledger
@@ -81,8 +79,12 @@ def install_into_sandbox(
     # real config basename so the manifest's ``${HARNESS_ROOT}/<basename>``
     # target coincides with the monkeypatched ``output_path`` — the harness root
     # becomes ``sandbox`` and the primary file lands where the lifecycle methods
-    # look for it.
-    target = sandbox / adapter.output_path.name
+    # look for it. An adapter that answers ``harness_root_for`` keeps its file
+    # deeper (cline's ``rules/apothem-rules.md``), so that depth is kept too.
+    output_path = adapter.output_path
+    root_for = getattr(adapter, "harness_root_for", None)
+    root = root_for(output_path) if callable(root_for) else output_path.parent
+    target = sandbox / output_path.relative_to(root)
     monkeypatch.setattr(type(adapter), "output_path", property(lambda self: target))
     adapter.install({} if profile is None else profile)
     return {}, sandbox

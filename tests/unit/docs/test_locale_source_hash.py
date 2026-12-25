@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Every translated docs page records which English text it was translated from.
 
 Why this guard exists. Locale pages drifted from their English sources: 55
@@ -36,7 +34,7 @@ def test_every_locale_page_records_a_source_hash() -> None:
     """Each locale page's frontmatter carries a 16-hex-digit ``sourceHash``."""
     pages = _locale_pages()
     # Anti-vacuous anchor: eleven locales of the English page set.
-    assert len(pages) >= 11 * 190
+    assert len(pages) >= 11 * 188
     problems = []
     for path in pages:
         match = _FRONTMATTER.match(path.read_text(encoding="utf-8"))

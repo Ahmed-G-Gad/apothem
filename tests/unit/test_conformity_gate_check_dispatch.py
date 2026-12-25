@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the conformity-gate ``--check`` validator-name resolution.
 
 The gate exposes two validator registries: ``GREP_MODULES`` (per-Write
@@ -37,18 +35,16 @@ from apothem.conformity import gate
             id="standalone-multi-hyphen",
         ),
         pytest.param(
-            "file-header-grep",
-            ("file_header_grep", False),
+            "hedging-grep",
+            ("hedging_grep", False),
             id="per-write-hyphenated",
         ),
         pytest.param(
-            "file_header_grep",
-            ("file_header_grep", False),
+            "hedging_grep",
+            ("hedging_grep", False),
             id="per-write-underscored",
         ),
-        pytest.param(
-            "file_header", ("file_header_grep", False), id="per-write-short-form"
-        ),
+        pytest.param("hedging", ("hedging_grep", False), id="per-write-short-form"),
     ],
 )
 def test_resolve_validator_maps_to_canonical(
@@ -141,7 +137,7 @@ def test_main_list_enumerates_both_registries(
     assert exit_code == gate.EXIT_PASS
     payload = json.loads(capsys.readouterr().out)
     assert "naming-grep" in payload["standalone_validators"]
-    assert "file_header_grep" in payload["per_write_greps"]
+    assert "hedging_grep" in payload["per_write_greps"]
     assert payload["total"] == len(gate.GREP_MODULES) + len(gate.STANDALONE_MODULES)
 
 

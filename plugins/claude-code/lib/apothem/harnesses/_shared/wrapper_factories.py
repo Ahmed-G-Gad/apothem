@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Factories for the thin per-adapter wrapper shims.
 
 Every harness adapter's ``update.py`` / ``verify.py`` (and the project-scope
@@ -28,7 +26,15 @@ from pathlib import Path
 from typing import Any
 
 from apothem.lib import home_write_guard, install_ledger
-from apothem.lib.harness_registry import package_key_for_public_id
+from apothem.lib.agent_turns import (
+    agent_turn_limits,
+    profile_turn_limits,
+    unknown_agent_problems,
+)
+from apothem.lib.harness_registry import (
+    package_key_for_public_id,
+    public_id_for_package_key,
+)
 from apothem.lib.install_ledger import (
     OwnedEntry,
     install_spelling,
@@ -38,6 +44,7 @@ from apothem.lib.install_ledger import (
 )
 from apothem.lib.profile import (
     ProfileValidationError,
+    coerce_profile,
     load_profile_file,
     resolve_profile_path,
 )
@@ -51,9 +58,12 @@ from .install_driver import (
 )
 from .install_driver_backup import refuse_bookkeeping_in_real_home
 from .install_driver_blocks import stray_begin_install_warnings
+from .install_driver_materialize import raise_on_error
 from .install_driver_outcome import record_uninstall
 from .install_driver_ownership import RelocatedFn
+from .install_driver_reversal import removing_new_dirs_on_error
 from .install_driver_shared import shared_scope
+from .install_driver_types import _result, resolve_source
 from .install_driver_written import kept_file_warnings
 
 # Lifecycle-delegate closure signatures shared by the class factories below.
@@ -76,6 +86,18 @@ _ProjectScopePlan = Callable[..., list[dict[str, str]]]
 _MaterializeFn = Callable[[dict[str, Any]], str]
 _RetiredFn = Callable[[dict[str, Any]], tuple[OwnedEntry, ...]]
 _MaterializeAtFn = Callable[[Path, dict[str, Any]], str]
+#: Maps a user-scope adapter's anchor path to its harness root.
+RootOf = Callable[[Path], Path]
+
+
+def anchor_parent(output_path: Path) -> Path:
+    """Return the folder holding *output_path*: the default user-scope root.
+
+    Most user-scope adapters keep their anchor at the top of their harness
+    folder (``~/.claude/CLAUDE.md``). An adapter whose anchor sits deeper
+    passes its own :data:`RootOf` to the factories below.
+    """
+    return output_path.parent
 
 
 @dataclass(frozen=True)
@@ -86,8 +108,9 @@ class ExtraWrites:
     write, so the directories it creates on the way are recorded and an
     uninstall removes them again. ``apply`` writes them (or, with ``dry_run``,
     reports what it would write) and returns one result per file plus any
-    warnings. The writes run inside the install's backup session, before the
-    install is finalized, so the install record lists them.
+    warnings. The install calls it with ``dry_run`` before its first write and
+    stops on an error. The writes run inside the install pass, so the install
+    record lists them and an error one of them returns undoes the pass.
     """
 
     targets: Callable[[Path], tuple[Path, ...]]
@@ -111,6 +134,9 @@ def make_update(install_fn: _UserScopeInstall) -> _UserScopeUpdate:
 
     The returned closure has the identical contract and behavior as the
     hand-written user-scope ``update`` it replaces: ``return install(...)``.
+
+    Returns:
+        A function of the output path and the profile; it returns *install_fn*'s run.
     """
 
     def update(output_path: Path, profile: dict[str, Any]) -> MaterializationRun:
@@ -126,6 +152,10 @@ def make_update_project(install_fn: _ProjectScopeInstall) -> _ProjectScopeUpdate
     The returned closure threads the operator-supplied ``project`` keyword
     through to *install_fn*, matching the hand-written project-scope shim;
     the install records the folder resolved (see :func:`install_spelling`).
+
+    Returns:
+        A function of the output path, the profile and the ``project`` keyword; it
+        returns *install_fn*'s run.
     """
 
     def update(
@@ -209,12 +239,21 @@ _UNINSTALL_DOC_NATIVE = """Remove the rendered native config and the manifest su
     Returns the run; a step that reports an error is an ``error`` result in it."""
 
 
-def make_verify_harness_root(harness_name: str) -> _UserScopeVerify:
-    """Return a user-scope ``verify`` shim for the harness-root cluster."""
+def make_verify_harness_root(
+    harness_name: str, *, root_of: RootOf = anchor_parent
+) -> _UserScopeVerify:
+    """Return a user-scope ``verify`` shim for the harness-root cluster.
+
+    *root_of* maps the anchor path to the harness root (see :data:`RootOf`).
+
+    Returns:
+        The ``verify`` function, ``True`` when every manifest target is present and
+        valid.
+    """
 
     def verify(output_path: Path) -> bool:
         return install_driver.verify_install(
-            harness_name, harness_root=output_path.parent
+            harness_name, harness_root=root_of(output_path)
         )
 
     verify.__doc__ = _VERIFY_DOC
@@ -222,7 +261,14 @@ def make_verify_harness_root(harness_name: str) -> _UserScopeVerify:
 
 
 def make_verify_project(harness_name: str) -> _ProjectScopeVerify:
-    """Return a project-scope ``verify`` shim for the project-scope cluster."""
+    """Return a project-scope ``verify`` shim for the project-scope cluster.
+
+    Args:
+        harness_name: The harness's package name.
+
+    Returns:
+        The ``verify`` function, which returns ``False`` without a project.
+    """
 
     def verify(output_path: Path, *, project: Path | None = None) -> bool:
         del output_path  # the manifest walk resolves targets from the project root
@@ -237,7 +283,14 @@ def make_verify_project(harness_name: str) -> _ProjectScopeVerify:
 
 
 def make_verify_native_config(harness_name: str) -> _UserScopeVerify:
-    """Return a verify shim for the native-config (materializer) cluster."""
+    """Return a verify shim for the native-config (materializer) cluster.
+
+    Args:
+        harness_name: The harness's package name.
+
+    Returns:
+        The ``verify`` function, which also checks the rendered config file.
+    """
 
     def verify(output_path: Path) -> bool:
         return install_driver.verify_install(
@@ -250,7 +303,9 @@ def make_verify_native_config(harness_name: str) -> _UserScopeVerify:
     return verify
 
 
-def make_user_scope_install(harness_name: str) -> _UserScopeInstall:
+def make_user_scope_install(
+    harness_name: str, *, root_of: RootOf = anchor_parent
+) -> _UserScopeInstall:
     """Return a user-scope ``install`` shim for the raw-propagation cluster.
 
     Builds the byte-identical ``finalize_install(run_install(...))`` install
@@ -264,15 +319,22 @@ def make_user_scope_install(harness_name: str) -> _UserScopeInstall:
     a hand-rolled managed-block anchor write and a hook-interpreter resolution
     between ``run_install`` and ``finalize_install``, so it keeps a bespoke
     install body.
+
+    *root_of* maps the anchor path to the harness root (see :data:`RootOf`).
+
+    Returns:
+        The ``install`` function. It returns the run it recorded in the ledger; with
+        ``dry_run`` it writes nothing and returns what the install would do.
     """
 
     def install(
         output_path: Path, profile: dict[str, Any], *, dry_run: bool = False
     ) -> MaterializationRun:
+        root = root_of(output_path)
         if dry_run:
             return install_driver.run_install(
                 harness_name,
-                harness_root=output_path.parent,
+                harness_root=root,
                 profile=profile,
                 dry_run=True,
             )
@@ -280,37 +342,46 @@ def make_user_scope_install(harness_name: str) -> _UserScopeInstall:
         # no-op for a harness with no user-level entry).
         with shared_scope(harness_name):
             missing = install_driver.capture_missing_dirs(
-                harness_name, harness_root=output_path.parent, profile=profile
+                harness_name, harness_root=root, profile=profile
             )
+            with removing_new_dirs_on_error(missing, harness_root=root):
+                run = install_driver.run_install(
+                    harness_name, harness_root=root, profile=profile
+                )
             return install_driver.finalize_install(
-                install_driver.run_install(
-                    harness_name, harness_root=output_path.parent, profile=profile
-                ),
-                root=output_path.parent,
-                missing_before=missing,
+                run, root=root, missing_before=missing
             )
 
     install.__doc__ = _INSTALL_DOC
     return install
 
 
-def make_plan_harness_root(harness_name: str) -> _ProjectPlanFn:
+def make_plan_harness_root(
+    harness_name: str, *, root_of: RootOf = anchor_parent
+) -> _ProjectPlanFn:
     """Return a user-scope ``plan`` shim for the harness-root cluster.
 
     Builds the byte-identical ``build_plan`` body the user-scope adapters
     (antigravity, claude_code, codex) each hand-rolled: materialize the
     manifest install list against the harness root resolved as
-    ``output_path.parent`` without writing anything.
+    ``output_path.parent`` (or *root_of* the anchor) without writing anything.
+
+    Returns:
+        The ``plan`` function; it returns the manifest's install list as mappings.
     """
 
     def plan(output_path: Path) -> list[dict[str, str]]:
-        return install_driver.build_plan(harness_name, harness_root=output_path.parent)
+        return install_driver.build_plan(
+            harness_name, harness_root=root_of(output_path)
+        )
 
     plan.__doc__ = _PLAN_DOC
     return plan
 
 
-def make_uninstall(harness_name: str) -> _NativeUninstallFn:
+def make_uninstall(
+    harness_name: str, *, root_of: RootOf = anchor_parent
+) -> _NativeUninstallFn:
     """Return a user-scope ``uninstall`` shim for the harness-root cluster.
 
     Builds the byte-identical ``run_uninstall`` delegation the user-scope
@@ -318,6 +389,11 @@ def make_uninstall(harness_name: str) -> _NativeUninstallFn:
     remove *harness_name*'s manifest targets under the harness root resolved as
     ``output_path.parent`` — the shared driver strips only Apothem's managed
     block / keys and backs each target up under the Apothem backup root.
+    *root_of* maps the anchor path to the harness root (see :data:`RootOf`).
+
+    Returns:
+        The ``uninstall`` function. Its run holds one result per removal, then a
+        warning for each path it kept.
     """
 
     def uninstall(output_path: Path) -> MaterializationRun:
@@ -326,7 +402,7 @@ def make_uninstall(harness_name: str) -> _NativeUninstallFn:
             dry_run=False,
             results=tuple(
                 install_driver.run_uninstall(
-                    harness_name, harness_root=output_path.parent
+                    harness_name, harness_root=root_of(output_path)
                 )
             ),
         )
@@ -345,6 +421,7 @@ def make_user_scope_adapter(
     update_fn: _UserScopeInstall,
     verify_fn: _NativeVerifyFn,
     class_name: str,
+    root_of: RootOf = anchor_parent,
 ) -> type:
     """Return a user-scope ``<Name>Adapter`` class exposing ``plan()``.
 
@@ -364,10 +441,16 @@ def make_user_scope_adapter(
       HOME-isolation could redirect it).
     - *class_name*: the ``__name__`` / ``__qualname__`` the returned class
       carries so entry-point and discovery resolution find ``<Name>Adapter``.
+    - *root_of*: maps the anchor to the harness root (``output_path.parent``
+      by default). The class exposes it as ``harness_root_for``, which the CLI
+      reads (see ``apothem.cli._helpers._adapter_harness_root``).
 
     Behavior is identical to the hand-written classes: same ``name``, same
     ``output_path``, same method delegation and argument order, including the
     ``plan(output_path or self.output_path)`` fallback.
+
+    Returns:
+        The class, not an instance of it.
     """
     _name = name
 
@@ -381,10 +464,15 @@ def make_user_scope_adapter(
         def output_path(self) -> Path:
             """Return the always-propagated singleton config file path.
 
-            The adapter resolves the harness root as ``output_path.parent``;
-            ``is_installed()`` / ``verify()`` resolve against this anchor.
+            The adapter resolves the harness root from this anchor (see
+            :meth:`harness_root_for`); ``is_installed()`` / ``verify()``
+            resolve against it.
             """
             return target_factory()
+
+        def harness_root_for(self, output_path: Path) -> Path:
+            """Return the harness root for the anchor *output_path*."""
+            return root_of(output_path)
 
         def install(self, profile: dict[str, Any]) -> MaterializationRun:
             """Materialize the harness configuration from the shared profile."""
@@ -410,7 +498,7 @@ def make_user_scope_adapter(
             """Return True if this harness root carries an Apothem install."""
             return install_driver.detect_install(
                 package_key_for_public_id(_name),
-                harness_root=self.output_path.parent,
+                harness_root=root_of(self.output_path),
             )
 
         def verify(self) -> bool:
@@ -445,9 +533,9 @@ def call_operator(*, windows: bool) -> str:
     PowerShell reads a line that starts with a quoted string as an expression, so
     ``"C:/py/python.exe" "script.py"`` is a parse error and ``& "C:/py/python.exe"
     "script.py"`` runs the program. ``sh`` reads that call operator as a syntax
-    error, so the prefix is added only for a Windows host: Cursor's desktop app
-    runs hook commands through PowerShell there
-    (https://cursor.com/docs/hooks, retrieved 2026-10-28).
+    error, so the prefix is added only for a Windows host: the Grok Build desktop
+    app runs hook commands through PowerShell there
+    (https://docs.grok.com/build/agents-window/hooks, retrieved 2026-12-21).
     """
     return "& " if windows else ""
 
@@ -461,7 +549,7 @@ def python_call_tokens() -> dict[str, str]:
     """Return ``${PYTHON_BIN}`` and the ``${CALL_OP}`` that precedes it on this host.
 
     For a harness whose hook file holds a single command string that its Windows
-    build hands to PowerShell (Cursor). The two tokens are rendered once per
+    build hands to PowerShell (Grok Build). The two tokens are rendered once per
     install, so the file is written in its final form for the host that wrote it,
     as the interpreter path is.
     """
@@ -489,6 +577,7 @@ def make_project_scope_install(
     *,
     error_message: str,
     content_tokens: ContentTokens | None = None,
+    agents_operation: str | None = None,
 ) -> _ProjectScopeInstall:
     """Return a project-scope ``install`` shim for the rules-only cluster.
 
@@ -500,6 +589,13 @@ def make_project_scope_install(
     rendered into every template the install writes. The adapter's ``update``
     is built on this install, so it renders the same tokens. Left ``None``,
     the install is unchanged.
+
+    *agents_operation*, for a harness whose agent files have a turn limit, is the
+    manifest operation that writes them. The install then renders the profile's
+    ``agents.max_turns`` limits and reports an entry that names no shipped agent.
+
+    Returns:
+        The ``install`` function, which raises ``ValueError`` without a project.
     """
 
     def install(
@@ -512,6 +608,24 @@ def make_project_scope_install(
         del output_path  # resolved per-entry from manifest + project root
         if project is None:
             raise ValueError(error_message)
+        if agents_operation is None:
+            return write(profile, project=project, dry_run=dry_run)
+        limits = profile_turn_limits(
+            coerce_profile(profile).for_harness(public_id_for_package_key(harness_name))
+        )
+        with agent_turn_limits(limits):
+            run = write(profile, project=project, dry_run=dry_run)
+        agents_dir = resolve_source("agents")
+        return run.extend(
+            [
+                _result("warning", agents_operation, agents_dir, message)
+                for message in unknown_agent_problems(agents_dir, limits)
+            ]
+        )
+
+    def write(
+        profile: dict[str, Any], *, project: Path, dry_run: bool
+    ) -> MaterializationRun:
         # A Python caller passes the folder as typed (a link, ``~``); the CLI
         # passes it resolved. A preview reads the install record under the
         # spelling it has; an install writes and records the folder resolved,
@@ -538,15 +652,15 @@ def make_project_scope_install(
                 missing = install_driver.capture_missing_dirs(
                     harness_name, project_root=project, profile=profile
                 )
-                return install_driver.finalize_install(
-                    install_driver.run_install(
+                with removing_new_dirs_on_error(missing, project_root=project):
+                    run = install_driver.run_install(
                         harness_name,
                         project_root=project,
                         profile=profile,
                         before_writes=move,
-                    ),
-                    root=project,
-                    missing_before=missing,
+                    )
+                return install_driver.finalize_install(
+                    run, root=project, missing_before=missing
                 )
 
     install.__doc__ = _INSTALL_DOC_PROJECT
@@ -554,7 +668,14 @@ def make_project_scope_install(
 
 
 def make_project_scope_plan(harness_name: str) -> _ProjectScopePlan:
-    """Return a project-scope ``plan`` shim for the rules-only cluster."""
+    """Return a project-scope ``plan`` shim for the rules-only cluster.
+
+    Args:
+        harness_name: The harness's package name.
+
+    Returns:
+        The ``plan`` function; without a project its targets keep the placeholder.
+    """
 
     def plan(output_path: Path, *, project: Path | None = None) -> list[dict[str, str]]:
         del output_path  # resolved per-entry from manifest + project root
@@ -572,8 +693,8 @@ def make_project_scope_uninstall(
     """Return a project-scope ``uninstall`` shim for the rules-only cluster.
 
     Builds the ``run_uninstall`` delegation the project-scope adapters
-    (codebuddy, cursor, gemini_cli, github_copilot, glm, kiro, trae, windsurf,
-    zed) each hand-rolled. The project root passes through when the CLI supplied
+    (codebuddy, gemini_cli, github_copilot, glm, grok_build, kiro, trae,
+    windsurf, zed) each hand-rolled. The project root passes through when the CLI supplied
     it; on a direct module call without ``project`` the root is derived from the
     adapter's declared *relative_target* — the same sentinel path the adapter's
     ``resolve_output_path`` joins onto the project root — by ascending exactly as
@@ -587,6 +708,10 @@ def make_project_scope_uninstall(
     wrong root. Either root is then spelled as the install record spells it,
     after an install recorded under another spelling of the folder is moved
     to the folder resolved (see :func:`uninstall_spelling`).
+
+    Returns:
+        The ``uninstall`` function. Its run holds one result per removal, then a
+        warning for each path it kept.
     """
     _depth = len(relative_target.parts) - 1
 
@@ -702,6 +827,7 @@ def make_native_config_uninstall(
     apothem_keys: frozenset[str] = frozenset(),
     retired_fn: _RetiredFn | None = None,
     relocated_fn: RelocatedFn | None = None,
+    materialize_at: _MaterializeAtFn | None = None,
     before_fn: Callable[[Path], tuple[MaterializationResult, ...]] | None = None,
 ) -> _NativeUninstallFn:
     """Return a native-config (materializer) ``uninstall`` shim.
@@ -723,6 +849,8 @@ def make_native_config_uninstall(
     :func:`_retired_at_uninstall` for the profile they are rendered from).
     *relocated_fn* returns where the harness may have moved the entries the
     install record says Apothem owns (opencode); they are removed too.
+    *materialize_at* renders that contribution from the config path as well, for
+    a config that names its own folder (hermes); it replaces *materialize_fn*.
     *before_fn* removes files written beside the native config (open_claw's
     workspace rules files) first. When it reports an ``error`` (something the
     operator has to clear by hand), the uninstall records itself unfinished,
@@ -748,6 +876,10 @@ def make_native_config_uninstall(
     they are. An exception inside *before_fn* itself records nothing: the files
     it changed before it keep their backups, but no record names them. A backup
     root or ledger in a protected folder is refused before *before_fn* runs.
+
+    Returns:
+        The ``uninstall`` function. Its run holds what *before_fn* did, then the
+        native config's result, then those of the support files.
     """
 
     @install_driver.backup_session()
@@ -781,7 +913,9 @@ def make_native_config_uninstall(
         try:
             native = install_driver.surgically_remove_materialized_config(
                 output_path,
-                materialize_fn({}),
+                materialize_at(output_path, {})
+                if materialize_at is not None
+                else materialize_fn({}),
                 install_root=output_path.parent,
                 harness_name=harness_name,
                 allowed_root=_native_allowed_root(output_path),
@@ -832,8 +966,8 @@ def make_native_config_install(
 
     The pipeline is identical for every native-config adapter: materialize the
     native config, project capability warnings, apply the operator-owned write,
-    raise on a write error, run the support install, drop ``warning`` results,
-    project the profile document, and finalize. Per-adapter deltas:
+    raise on a write error, run the support install, drop its copies of the
+    capability warnings, project the profile document, and finalize. Per-adapter deltas:
 
     - *render_tokens*: when True, the materialized content is passed through
       :func:`install_driver.render_content_tokens` against the harness root
@@ -848,9 +982,10 @@ def make_native_config_install(
       place (opencode).
     - *materialize_at*: when given, renders the native config from the config
       path as well as the profile, so the content can depend on what the
-      operator's file already holds (open_claw). It replaces *materialize_fn*
-      for the install; *materialize_fn* still names Apothem's structural
-      contribution elsewhere.
+      operator's file already holds (open_claw, qwen_code) or on the folder it
+      is in (hermes). It replaces
+      *materialize_fn* for the install; *materialize_fn* still names Apothem's
+      structural contribution elsewhere.
     - *extra_writes*: files written beside the native config (open_claw's
       workspace rules files); see :class:`ExtraWrites`.
 
@@ -859,6 +994,14 @@ def make_native_config_install(
     profile document and the data stores, each classified against disk.
     The whole install runs in one :func:`~install_driver.backup_session`, so
     the native config, support tree and profile document back up into one set.
+    A profile document or an extra file Apothem may not write (a link, a file that
+    is not UTF-8 text) stops the install before anything is written; a write of
+    one that fails later undoes the whole pass, the folders it created included.
+
+    Returns:
+        The ``install`` function, which holds the user-level lock except on a dry
+        run. Its run holds the native config's result before those of the support
+        files, and those of *extra_writes* last.
     """
 
     @install_driver.backup_session()
@@ -885,44 +1028,68 @@ def make_native_config_install(
                 content, harness_root=output_path.parent
             )
         capability_warnings = install_driver.capability_projection_results(harness_name)
-        native_result = install_driver.apply_operator_owned_content(
-            output_path,
-            content,
-            install_root=output_path.parent,
-            harness_name=harness_name,
-            allowed_root=_native_allowed_root(output_path),
-            retired=retired_fn(profile) if retired_fn is not None else (),
-            relocated=relocated_fn,
-            dry_run=dry_run,
-        )
-        if native_result.outcome == "error":
-            raise MaterializationError(
-                f"materialization write failed: {native_result.message}",
-                MaterializationRun(
-                    harness=harness_name,
-                    dry_run=dry_run,
-                    results=(*capability_warnings, native_result),
+
+        def profile_document(preview: bool) -> MaterializationResult:
+            return install_driver.project_profile_document(
+                output_path.parent,
+                harness_id=harness_id,
+                harness_name=harness_name,
+                profile=profile,
+                dry_run=preview,
+            )
+
+        def closing_writes() -> tuple[MaterializationResult, ...]:
+            written = profile_document(dry_run)
+            return (
+                written,
+                # The support run already lists the notes for its own files.
+                *stray_begin_install_warnings([written], dry_run=dry_run),
+                *(
+                    extra_writes.apply(output_path, profile, dry_run)
+                    if extra_writes
+                    else ()
                 ),
             )
-        support_run = install_driver.run_install(
-            harness_name,
-            harness_root=output_path.parent,
-            profile=profile if support_profile else None,
-            dry_run=dry_run,
-            prior_results=(native_result,),
-        )
+
+        raise_on_error(harness_name, [profile_document(True)], dry_run=dry_run)
+        if extra_writes is not None:
+            previewed = extra_writes.apply(output_path, profile, True)
+            refused = [item for item in previewed if item.outcome == "error"]
+            raise_on_error(harness_name, refused, dry_run=dry_run)
+        with removing_new_dirs_on_error(
+            () if dry_run else missing, harness_root=output_path.parent
+        ):
+            native_result = install_driver.apply_operator_owned_content(
+                output_path,
+                content,
+                install_root=output_path.parent,
+                harness_name=harness_name,
+                allowed_root=_native_allowed_root(output_path),
+                retired=retired_fn(profile) if retired_fn is not None else (),
+                relocated=relocated_fn,
+                dry_run=dry_run,
+            )
+            if native_result.outcome == "error":
+                raise MaterializationError(
+                    f"install stopped: {native_result.message}",
+                    MaterializationRun(
+                        harness=harness_name,
+                        dry_run=dry_run,
+                        results=(*capability_warnings, native_result),
+                    ),
+                )
+            support_run = install_driver.run_install(
+                harness_name,
+                harness_root=output_path.parent,
+                profile=profile if support_profile else None,
+                dry_run=dry_run,
+                prior_results=(native_result,),
+                closing_writes=closing_writes,
+            )
         support_results = tuple(
-            result for result in support_run.results if result.outcome != "warning"
-        )
-        profile_result = install_driver.project_profile_document(
-            output_path.parent,
-            harness_id=harness_id,
-            harness_name=harness_name,
-            profile=profile,
-            dry_run=dry_run,
-        )
-        extra_results = (
-            extra_writes.apply(output_path, profile, dry_run) if extra_writes else ()
+            result
+            for result in support_run.results
+            if result.operation != "capability_projection"
         )
         run = MaterializationRun(
             harness=harness_name,
@@ -931,12 +1098,6 @@ def make_native_config_install(
                 *capability_warnings,
                 native_result,
                 *support_results,
-                profile_result,
-                # The support run's own warnings are dropped above.
-                *stray_begin_install_warnings(
-                    [*support_results, profile_result], dry_run=dry_run
-                ),
-                *extra_results,
             ),
         )
         if dry_run:
@@ -972,8 +1133,8 @@ def make_project_scope_adapter(
     """Return a project-scope ``<Name>Adapter`` class.
 
     Builds the byte-identical project-scope adapter class every
-    project-scope harness shares (codebuddy, cursor, gemini_cli,
-    github_copilot, glm, kimi_code, kiro, trae, windsurf, zed). The class
+    project-scope harness shares (codebuddy, gemini_cli, github_copilot,
+    glm, grok_build, kimi_code, kiro, trae, windsurf, zed). The class
     opts into the ``requires_project`` contract, resolves its on-disk target
     under the operator-supplied ``--project`` root, and delegates every
     lifecycle method to the per-adapter sibling functions passed in.
@@ -992,6 +1153,9 @@ def make_project_scope_adapter(
     Behavior is identical to the hand-written classes: same ``name``, same
     resolved output paths, same ``requires_project`` flag, same method
     delegation and argument order.
+
+    Returns:
+        The class, not an instance of it.
     """
     _relative = relative_target
     _error = error_label
@@ -1113,6 +1277,9 @@ def make_native_config_adapter(
 
     Behavior is identical to the hand-written classes: same ``name``, same
     ``output_path``, same method delegation and argument order.
+
+    Returns:
+        The class, not an instance of it.
     """
     _name = name
 

@@ -1,65 +1,41 @@
 ---
 title: "/security-audit"
-description: "/security-audit——OWASP ASVS 4.0 以降および OWASP Top 10 に照らした、包括的なセキュリティ態勢監査。"
+description: "OWASP ASVS 5.0、OWASP Top 10、CWE Top 25 に照らしてリポジトリを監査します。"
 machineTranslated: true
-sourceHash: "b290645873a5fae6"
+sourceHash: "7c0de1c3efe3f97c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **役割：** セキュリティ監査者
-- **パイプライン位置：** フォートレス
+漏えいしたシークレット、インジェクション、安全でないコード、脆弱な依存関係を探します。コミットしていない変更には、使っているツール自体のセキュリティレビューを使ってください。設計に対する脅威には [`/threat-model-audit`](/docs/pipeline/threat-model-audit) を使ってください。
 
-OWASP ASVS 4.0 以降および OWASP Top 10 に照らした、包括的なセキュリティ態勢監査です。
+## 使い方
 
-このコマンドが参照する下限は、ASVS 4.0 の最終パッチリリースです。このコマンドは、より新しい ASVS リリースを自分では照会しません。指摘事項は、ASVS の章を番号と短い見出しで引用します。例として、V5（Validation, Sanitization, Encoding）、V12（File and Resources）、V14（Configuration）があります。
-
-## 正規の呼び出し
-
-```bash
-/security-audit
+```text
+/security-audit path/to/repo/ [--focus CATEGORY] [--dry-run]
 ```
 
-引数付き：
+| 引数 | 動作 |
+| --- | --- |
+| `path/to/repo/` | 必須。git の作業ツリー。 |
+| `--focus CATEGORY` | 下の表の 1 つのカテゴリーを確認します。 |
+| `--dry-run` | 確認する内容を報告し、何も書き込みません。 |
 
-```bash
-/security-audit [path/to/repo/] [--focus CATEGORY] [--dry-run]
-```
+| カテゴリー | 対象 |
+| --- | --- |
+| `secrets` | ファイルと git の全履歴にある、漏えいした鍵とパスワード |
+| `injection` | インジェクション、入力の検証、テンプレート、正規表現、動的読み込み |
+| `deserialization` | 安全でないデータの読み込み |
+| `path-traversal` | フォルダーの外に出るパス |
+| `dependencies` | 脆弱なパッケージ |
+| `codeql` | プロジェクトが使う静的解析ツールのレポート |
+| `permissions` | 広すぎる権限 |
 
-## 入力
+## 想定される動作
 
-固定された git コミットにあるホストリポジトリ
+- 指摘事項には、基準の要件と、監査したコミットを示します。ASVS 5.0、Top 10:2025、2026 年の CWE Top 25、またはそれより新しい版を使い、版の名前を示します。
+- シークレットはレポートで伏せます。まだ有効かを試す前には確認を求めます。
+- 静的解析ツールのないプロジェクトには、MEDIUM の指摘事項を出します。
+- コードをテストしてよいかが明らかでない場合は拒否します。
 
-## 出力
+## 書き込まれるもの
 
-セキュリティの所見（`_inputs/security-audit-findings.md`）
-
-## 下流
-
-監査レビューシーケンスの security-audit ステージ
-
-## ワークフローのフェーズ
-
-このコマンドは 6 つの監査フェーズを実行します。入力の取り込み、シークレットと権限、入力検証とインジェクション、デシリアライズとパストラバーサル、依存関係の CVE と CodeQL、そして検証ゲートを伴う所見の出力です。
-
-## 失敗モード
-
-| 症状 | 原因 | 復旧 |
-|---------|-------|----------|
-| 前提条件が未完了 | 依存フェーズが終わっていない | まず上流のフェーズを完了させる |
-| 品質ゲート FAIL | 出力が基準を満たさない | 出力を修正して再実行する |
-| 対象が拒否される | パスが git の作業ツリーではない | リポジトリルートをパスとして渡す |
-
-## 例
-
-```bash
-# Dry-run to preview what would happen
-/security-audit --dry-run
-
-# Execute against a host repository
-/security-audit path/to/repo/
-```
-
-## 相互参照
-
-- [パイプラインの概要](/docs/pipeline)
-- [マスタープランスイートテンプレート](/docs/reference/commands)
+`_inputs/security-audit-findings.md`、または指定したパスです。[各監査に共通するルール](/docs/pipeline#rules-the-audits-share)を参照してください。

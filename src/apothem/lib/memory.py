@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Agnostic, operator-portable memory surface for the durable knowledge store.
 
 The memory surface holds durable knowledge records — stable facts, ratified

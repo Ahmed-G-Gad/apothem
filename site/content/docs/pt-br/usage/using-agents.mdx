@@ -1,24 +1,18 @@
 ---
-title: "Usando trabalhadores delegados"
-description: "Defina e invoque trabalhadores delegados persistentes para tarefas especializadas."
+title: "Como usar auxiliares delegados"
+description: "Defina e acione auxiliares delegados persistentes para tarefas especializadas."
 machineTranslated: true
-sourceHash: "37cb8e7a6535e923"
+sourceHash: "f22ed58cabe63884"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Os trabalhadores delegados do Apothem são definições de trabalhadores
-persistentes e reutilizáveis armazenadas sob a árvore `src/apothem/` (o diretório
-canônico é mostrado abaixo — o nome é preservado por compatibilidade com o
-carregador do runtime):
+Um auxiliar delegado, ou auxiliar, faz um tipo de tarefa no próprio contexto e retorna um
+resumo. Cada um é um arquivo em:
 
 ```text
 src/apothem/agents/
 ```
 
-Cada trabalhador delegado codifica um papel especializado, sinais de detecção e
-um conjunto de ferramentas permitidas.
-
-## Estrutura do arquivo do trabalhador delegado
+## Escreva um
 
 ```markdown
 ---
@@ -39,22 +33,58 @@ Matched when: ...
 ...
 ```
 
-## Exemplos de trabalhadores delegados integrados
+`tools` lista tudo o que ele pode usar. O
+[guia do desenvolvedor](/docs/developer-guide#add-a-helper) traz os outros campos e os passos.
 
-A tabela mostra quatro dos trabalhadores distribuídos. A
-[referência de Auxiliares](/docs/reference/agents) lista todos eles, com sua
-descrição e seu arquivo de origem.
+## Envie trabalho a ele
 
-| Trabalhador delegado | Propósito |
-|-------|---------|
-| `codebase-explorer` | Exploração profunda da base de código |
-| `convention-auditor` | Verificação de nomenclatura e formatação |
-| `memory-auditor` | Verificação da exatidão da memória |
-| `quality-gate` | Lint, testes, verificação de tipos, varredura de segurança |
+A maioria dos harnesses escolhe um auxiliar quando seu pedido corresponde à descrição dele. Você
+também pode citá-lo pelo nome no pedido. A instalação do Claude Code nomeia os auxiliares como
+`apothem:<name>`.
 
-## Invocando trabalhadores delegados
+O Apothem traz auxiliares como `convention-auditor` (nomes e formatação), `memory-auditor`
+(se as notas salvas ainda são verdadeiras) e `quality-gate` (lint, testes, tipos e segurança).
+A [referência de auxiliares](/docs/reference/agents) lista todos eles.
 
-Os trabalhadores delegados são despachados pelo orquestrador por meio da
-ferramenta de delegação que o runtime do host expõe. O orquestrador seleciona o
-trabalhador correspondente com base na descrição da tarefa e nos sinais de
-detecção.
+## Dê mais turnos a ele
+
+Um auxiliar para depois do número de turnos definido no próprio arquivo, 15 ou 20. Se um deles esgotar os turnos
+antes de terminar, aumente o limite dele e depois atualize a sua ferramenta:
+
+```bash
+apothem profile set agents.max_turns.quality-gate 30
+apothem update --harness claude-code
+```
+
+Isso funciona nas ferramentas cujos auxiliares têm limite de turnos:
+[Auxiliares](/docs/reference/agents#what-each-harness-enforces) lista quais são.
+
+## Ensine-o com suas correções
+
+Com `enforcement.learning_loop` ativado (vem desativado por padrão), uma correção que você faz,
+uma abordagem que você confirma e uma falha que se repete são salvas como sinais curtos na pasta
+`.apothem/learning/` do projeto:
+
+```bash
+apothem profile set enforcement.learning_loop true
+apothem learning review
+```
+
+A revisão transforma os sinais em arquivos de lições em `.apothem/learning/lessons/`: `main.md`
+para a conversa principal e um por auxiliar, com o nome dele. Com a configuração ativada, cada
+sessão começa com uma linha `Lessons` que indica os arquivos que existem. A conversa principal lê
+primeiro o dela, e um auxiliar lê o que tem o nome dele. Uma lição com apoio suficiente vira um rascunho de skill em
+`.apothem/learning/skills/`. Leia um rascunho antes de usá-lo: mova-o para a pasta de skills da
+sua ferramenta para mantê-lo, ou exclua-o. Nada o instala por você.
+
+O assistente salva um sinal com o comando citado na linha `Learning capture` do início da
+sessão, que é adequado à sua instalação. Onde o pacote `apothem` está instalado, você também
+pode executá-lo por conta própria:
+
+```bash
+python -m apothem.lib.learning record --kind correction --topic <short-name> --summary "<one sentence>" --agent <helper-name>
+```
+
+Em uma instalação apenas pelo plugin, peça ao assistente que o registre para você.
+
+Veja [`apothem learning`](/docs/cli-reference/learning).

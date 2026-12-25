@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Hook interpreter starts load nothing from the opened folder or the environment.
 
 A hook runs in whatever folder the harness opened, on every tool call. An empty

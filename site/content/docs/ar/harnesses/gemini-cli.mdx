@@ -1,29 +1,19 @@
 ---
 title: "Gemini CLI"
-description: "محوّل إطار عمل Apothem لـ Gemini CLI (قديم؛ يختار المستخدمون الجدد Antigravity)."
+description: "ما يُعدّه Apothem لأداة Gemini CLI في مشروع، ومن لا يزال يستطيع استعمال تلك الأداة، وكيف تعمل حدود أدوات المساعِدين المفوَّضين ومنح MCP، وما يطلبه تحديث الامتداد."
 machineTranslated: true
-sourceHash: "d7d509c46fab4a3f"
+sourceHash: "8edb04122641fb4d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **المورّد:** <bdi>Google</bdi>
-- **اسم التثبيت:** <bdi>`gemini-cli`</bdi>
-- **الحالة:** قديم (صيانة فقط)
-- **الإعداد الأصلي:** <bdi>`GEMINI.md`</bdi> و<bdi>`.gemini/`</bdi> المحلّيان للمشروع
+تحصل <bdi>Gemini CLI</bdi> من Google على كتلة تعليمات وأوامر ومهارات ومساعِدين مفوَّضين في
+مشروعك. هذا المحوِّل قديم: يتلقّى إصلاحات لا ميزات جديدة.
 
-**محوّل قديم.** أوقفت Google تقديم Gemini CLI للحسابات المجانية ولاشتراكات
-Pro وUltra الفردية في 2026-06-18 ونقلت هؤلاء المستخدمين إلى Antigravity CLI
-([Google Developers Blog، 2026-05-19](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
-تحتفظ حسابات Gemini Code Assist Standard أو Enterprise ومفاتيح Gemini API
-المدفوعة بـ Gemini CLI، ولا تزال Google تنشر إصداراته
-([الإصدارات](https://github.com/google-gemini/gemini-cli/releases)، بتاريخ 2026-11-28). يُبقي Apothem هذا المحوّل قابلًا للتثبيت
-ويصلح عيوبه لتلك الحسابات، لكنه لا يضيف إليه ميزات جديدة. إذا كنت جديدًا على
-Apothem، أو تستخدم حسابًا مجانيًا أو اشتراك Pro أو Ultra فرديًا، فثبّت بدلًا منه
-[محوّل Antigravity](/docs/harnesses/antigravity):
-
-```bash
-apothem install --harness antigravity
-```
+**ينبغي لمعظم المستخدمين الأفراد أن يثبِّتوا [Antigravity](/docs/harnesses/antigravity)
+بدلًا منه.** في 2026-06-18 أوقفت Google خدمة <bdi>Gemini CLI</bdi> للحسابات المجانية ولاشتراكَي
+<bdi>Pro</bdi> و<bdi>Ultra</bdi> الفرديين، ونقلت هؤلاء المستخدمين إلى <bdi>Antigravity CLI</bdi>
+([<bdi>Google Developers Blog</bdi>، 2026-05-19](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
+وتحتفظ بها حسابات <bdi>Gemini Code Assist Standard</bdi> و<bdi>Enterprise</bdi> ومفاتيح <bdi>Gemini API</bdi> المدفوعة، ولا تزال Google تنشر [إصدارات](https://github.com/google-gemini/gemini-cli/releases)
+(قُرئت في 2026-12-22).
 
 ## التثبيت
 
@@ -31,156 +21,71 @@ apothem install --harness antigravity
 apothem install --harness gemini-cli --project /path/to/project
 ```
 
-المحوّل مقصور على نطاق المشروع. يثبّت ملف <bdi>`GEMINI.md`</bdi> الخاص بالمشروع،
-ويحوّل أوامر <bdi>Apothem</bdi> إلى أوامر شرطة مائلة بصيغة <bdi>TOML</bdi> خاصة بـ
-<bdi>Gemini</bdi>، ويُوحِّد تعريفات المساعِدات المحلّية، ويضع حزم الدعم غير الأصلية
-تحت <bdi>`.gemini/.apothem/support/`</bdi>.
-تقرأ أدوات برمجة أخرى أيضًا ملف <bdi>`GEMINI.md`</bdi> الخاص بالمشروع، لذا تُكتَب كتلة
-<bdi>Apothem</bdi> فيه بوصفها إرشادات على مستوى المشروع لا تُسمّي أداة واحدة بعينها
-قارئًا لها.
+## ما يكتبه
 
-**الملفات المكتوبة:**
+يذهب كل شيء إلى المشروع. لا يُكتَب شيء في `~/.gemini/`.
 
-```text
-GEMINI.md
-.gemini/commands/*.toml
-.gemini/agents/*.md
-.gemini/skills/
-.gemini/.apothem/support/
-```
+| في المشروع | ما هو |
+| --- | --- |
+| `GEMINI.md` | كتلة Apothem واحدة فيها ملفك التعريفي والقواعد باختصار. ويبقى نصّك حولها |
+| `.gemini/commands/*.toml` | الأوامر. لا تشغّل <bdi>Gemini CLI</bdi> أمرًا إلا عندما تكتبه |
+| `.gemini/skills/` | المهارات |
+| `.gemini/agents/*.md` | [المساعِدون المفوَّضون](#المساعِدون-المفوَّضون) |
+| `.gemini/.apothem/support/` | القواعد والقوالب وملفات الخطّافات، للرجوع إليها |
+| `.apothem/` | بيانات المشروع: `contexts/` و`learning/` و`memory/` و`plans/` |
 
-ويحصل المشروع أيضًا على مجلّد البيانات الذي ينشئه كل تثبيت على مستوى المشروع،
-وهو <bdi>`.apothem/`</bdi> افتراضيًا، وفيه <bdi>`contexts/`</bdi>، و<bdi>`learning/`</bdi>، و<bdi>`memory/`</bdi>،
-و<bdi>`plans/`</bdi>.
+- **يمكن إيداع `GEMINI.md` بأمان.** ليس فيه أي مسار من جهازك. وتقرؤه أدوات أخرى
+  أيضًا، لذلك لا تسمّي الكتلة أداة بعينها قارئةً لها.
+- **تفقد الأوامر حقول ترويستها،** مثل قائمة الأدوات وتلميح الوسائط. ولا ينتقل إلا
+  الوصف والتعليمات.
+- **لا تُسجَّل الخطّافات.** لا يُمسّ `settings.json` لديك.
+- **اسم مستبعَد:** `plan`. تستعمل <bdi>Gemini CLI</bdi> الأمر `/plan` وتعيد تسمية أمر المشروع الذي
+  يأخذ اسمًا مدمجًا.
 
-## تعيين الملف التعريفي إلى الإعداد الأصلي
+**المتصفّح وسطح المكتب:** التحكّم بالمتصفّح مدمج عبر مساعِد المتصفّح فيها، ويحتاج إلى <bdi>Chrome 144</bdi> أو أحدث ويطلب موافقتك في المرة الأولى. أما التحكّم بسطح المكتب فيأتي من خادم MCP تضيفه أنت.
 
-يقرأ المحوّل حزم <bdi>Apothem</bdi> المشتركة ويوجّه كل واحدة منها عبر سطح متوافق مع
-<bdi>Gemini</bdi>. تبقى قواعد <bdi>Markdown</bdi> والقوالب ومادّة الخطّافات تحت
-<bdi>`.gemini/.apothem/support/`</bdi> لأنها مادّة دعم، لا دليل قواعد أصلي لـ
-<bdi>Gemini</bdi>.
-تنتهي كتلة <bdi>Apothem</bdi> في <bdi>`GEMINI.md`</bdi> بقسم ملفات دعم
-<bdi>Apothem</bdi> الذي يُسمّي، نسبةً إلى جذر المشروع، الدليل الواقع تحت
-<bdi>`.gemini/.apothem/support/`</bdi> الذي تُحَلّ نسبةً إليه كل إحالة بأسلوب المستودع
-(<bdi>`rules/<name>.md`</bdi>، و<bdi>`templates/...`</bdi>، و<bdi>`hooks/...`</bdi>).
-المسارات نسبية بحيث لا يحمل ملف <bdi>`GEMINI.md`</bdi> المُودَع في المستودع أي مسار
-خاص بجهاز بعينه.
+### تقرأ أيضًا موضعين في مجلدك الرئيسي [#it-also-reads-two-folders-in-your-home]
 
-يحمل كل أمر مُحوَّل في <bdi>`.gemini/commands/`</bdi> الحقلين <bdi>`description`</bdi>
-و<bdi>`prompt`</bdi>. لا تحوي المطالبة سوى تعليمات الأمر؛ وتُستبعَد بيانات
-<bdi>Apothem</bdi> الوصفية في أعلى ملف المصدر (النسخة، وقائمة الأدوات، والحقول
-المشابهة)، بحيث لا يقرؤها النموذج أبدًا بوصفها تعليمات. لا يُشغِّل <bdi>Gemini</bdi>
-أمرًا مخصّصًا إلا حين تكتبه.
+تحمّل <bdi>Gemini CLI</bdi> المجلد `~/.agents/skills/` والملف `~/.gemini/GEMINI.md`، حيث
+[تكتب تثبيتات Apothem أخرى](/docs/reference/harness-registry#shared-roots). وإذا كان في أيٍّ
+منهما محتوى Apothem أصلًا، يطبع التثبيت ملاحظة تسمّي الموضع والتثبيت الذي كتبه.
 
-تحتفظ تعريفات المساعِدات في <bdi>`.gemini/agents/`</bdi> بحدود أدواتها وحدّ أدوارها:
-تصبح منحة <bdi>`tools`</bdi> في المصدر، مطروحًا منها <bdi>`disallowedTools`</bdi>،
-قائمة سماح <bdi>`tools`</bdi> في <bdi>Gemini</bdi> مؤلّفة من أسماء أدوات
-<bdi>Gemini</bdi>، ويصبح <bdi>`maxTurns`</bdi> هو <bdi>`max_turns`</bdi>. لذا لا يحصل
-المساعِد المقصور على القراءة على أداة <bdi>`write_file`</bdi> أو <bdi>`replace`</bdi>.
-لا يُضبَط أي نموذج، لذا يرث كل مساعِد نموذج الجلسة.
+### المساعِدون المفوَّضون
 
-والمساعِد الذي يسرده المفتاح <bdi>`agent_mcp_servers`</bdi> في الملف التعريفي يحصل أيضًا على
-مُدخلة <bdi>`mcp_<server>_*`</bdi> واحدة لكل خادم مُسمّى في قائمة السماح <bdi>`tools`</bdi>
-الخاصة به، بحيث يستطيع استدعاء أدوات ذلك الخادم دون أدوات أي خادم آخر؛ ومن دون
-المفتاح يحتفظ كل مساعِد بقائمة السماح العادية (راجع
-[خوادم <bdi>MCP</bdi>](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)). ولا يكتب
-<bdi>Apothem</bdi> منحةً هنا إلا لاسم خادم مؤلَّف من حروف وأرقام و<bdi>`-`</bdi>، لأن
-<bdi>`Gemini CLI`</bdi> لا يستطيع مخاطبة اسم فيه شرطة سفلية؛ وأي اسم آخر يُتخطّى ويُبلَّغ
-عنه، وكذلك المنحة لمساعِد يصل بالفعل إلى كل خادم <bdi>MCP</bdi>.
+يحتفظ المساعِد المفوَّض بحدوده. تصير أدواته المسموحة، بعد طرح المرفوضة، قائمة
+بأسماء أدوات <bdi>Gemini</bdi>، فلا يكون للمساعِد المفوَّض المقتصر على القراءة `write_file` ولا `replace`. ويصير حدّ أدواره
+`max_turns`، ويغيّره `agents.max_turns` في الملف التعريفي. لا يُضبط نموذج، فيستعمل نموذج الجلسة.
 
-## ملاحظات التوافق
+لتمكّن مساعِدًا مفوَّضًا من استعمال خادم MCP، سمِّ كليهما في
+[`agent_mcp_servers`](/docs/reference/mcp#give-a-helper-access-to-mcp-servers) في الملف التعريفي. فيحصل عندئذ
+على أدوات ذلك الخادم ولا أدوات أي خادم آخر. لا يجوز أن يحوي اسم الخادم إلا الحروف والأرقام و`-`، لأن <bdi>Gemini CLI</bdi> لا تستطيع مخاطبة خادم في اسمه شرطة سفلية. يتخطّى التثبيت ويبلّغ عن
+أي اسم آخر، وعن منحٍ لمساعِد مفوَّض يصل أصلًا إلى كل خادم.
 
-يبقى <bdi>`~/.gemini/`</bdi> منطقة على نطاق المستخدم للأدوات التي تستخدم ملفًا
-تعريفيًا عامًّا لـ <bdi>Gemini</bdi>. لا يكتب محوّل <bdi>Gemini CLI</bdi> إلا في
-المشروع المُمرَّر عبر <bdi>`--project`</bdi>.
+## الامتداد
 
-ويُحمِّل <bdi>Gemini CLI</bdi> أيضًا موضعين في دليلك المنزلي تكتبهما تثبيتات أخرى لـ
-<bdi>Apothem</bdi>: <bdi>`~/.agents/skills/`</bdi>، وهو جزء من طبقة مهارات المستخدم لديه، حيث تكتب
-عدّة تثبيتات مهارات <bdi>Apothem</bdi> (يسردها
-[سجلّ أُطُر العمل](/docs/reference/harness-registry#shared-roots))، و<bdi>`~/.gemini/GEMINI.md`</bdi>،
-حيث يكتب تثبيت [<bdi>Antigravity</bdi>](/docs/harnesses/antigravity) كتلة لـ <bdi>Apothem</bdi>.
-وحين يحوي أيٌّ من الموضعين محتوى <bdi>Apothem</bdi> بالفعل، يطبع تثبيت <bdi>`gemini-cli`</bdi>
-ملاحظة تسمّيه وتسمّي التثبيت الذي كتبه.
+يضيف [امتداد Gemini CLI](/docs/install) أمرًا واحدًا، `/apothem`، يشغّل هذا
+التثبيت.
 
-## التحقّق
+- **قد يخفق `/apothem` في بيئة معزولة داخل حاوية.** يحتاج إلى `npx`، وصورة البيئة المعزولة الافتراضية
+  لا تحويه في الإصدارات منذ 15 ديسمبر 2026. شغِّله خارج البيئة المعزولة، أو استعمل
+  صورة فيها `npx` ([العزل](https://geminicli.com/docs/cli/sandbox/)).
+- **يطلب كل تحديث موافقتك.** تسألك الإصدارات منذ 8 ديسمبر 2026 من جديد عندما يتغيّر محتوى
+  امتداد، وكل إصدار من Apothem يغيّر `/apothem`. وإذا رفضت،
+  تحتفظ بالإصدار الذي لديك
+  ([مرجع الامتدادات](https://geminicli.com/docs/extensions/reference/)).
 
-```bash
-apothem verify --harness gemini-cli --project /path/to/project
-```
+## إذا اختفى ملف `skills/AGENTS.md`
 
-يؤكّد أمر التحقّق ما يلي:
+كانت الإصدارات السابقة تُزيل ملف `skills/AGENTS.md` الخاص بالمشروع (في جذر المشروع، لا تحت
+`.gemini/`) عند كل تثبيت وتحديث. ويتركه هذا الإصدار كما هو. وكانت تُحفظ أولًا نسخة
+تحت `~/.apothem/backups/<timestamp>/gemini_cli/`.
 
-1. الإعداد الأصلي موجود في المسار المتوقَّع.
-2. كل هدف مُدار موجود؛ والملفات المُدارة غير فارغة، وتُحلَّل إعدادات <bdi>JSON</bdi>
-   أو <bdi>YAML</bdi>. أضِف <bdi>`--profile PATH`</bdi> لتتحقّق كذلك من أن الملفات
-   المثبّتة تطابق ذلك الملف التعريفي.
-3. روتين التحقّق الخاص بالمحوّل يُبلِغ عن النجاح.
+1. انسخ `~/.apothem/backups/` إلى مكان آخر قبل أن تشغّل Apothem مرة أخرى.
+2. انسخ الملف يدويًا من هناك إلى المشروع.
 
-## التحديث
+يسمّي [سجل التغييرات](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
+الإصدارات المعنية.
 
-```bash
-apothem update --harness gemini-cli --project /path/to/project
-```
-
-يُحدِّث <bdi>`GEMINI.md`</bdi>، والأوامر المُحوَّلة، وتعريفات المساعِدات المحلّية،
-والمهارات المُثبَّتة، وشجرة الدعم <bdi>`.gemini/.apothem/support/`</bdi>.
-
-## إلغاء التثبيت
-
-```bash
-apothem uninstall --harness gemini-cli --project /path/to/project
-```
-
-يُزيل كتلة <bdi>Apothem</bdi> من <bdi>`<project>/GEMINI.md`</bdi> ويُبقي أي نص آخر
-فيه. ولا يُحذَف الملف إلا عندما لا يبقى فيه شيء آخر. ويُزيل كذلك ملفات
-<bdi>Apothem</bdi> في <bdi>`<project>/.gemini/commands/`</bdi>،
-و<bdi>`<project>/.gemini/skills/`</bdi>، و<bdi>`<project>/.gemini/agents/`</bdi>،
-و<bdi>`<project>/.gemini/.apothem/support/`</bdi>؛ وتبقى الملفات الأخرى في تلك
-المجلدات. قبل التغيير، تُحفَظ نسخة مختومة بالوقت من كل ملف تحت
-<bdi>`~/.apothem/backups/`</bdi>؛ ولا يُترَك أي ملف نسخة احتياطية في المشروع. لا يتأثّر
-ملف <bdi>YAML</bdi> الخاص بالملف التعريفي المشترك ولا محرّك <bdi>Apothem</bdi>.
-
-وقد كانت إصدارات سابقة (يسمّيها [سجلّ التغييرات](/docs/changelog)) تُزيل أيضًا ملف
-<bdi>`skills/AGENTS.md`</bdi> الخاص بالمشروع (في جذر المشروع، لا تحت <bdi>`.gemini/`</bdi>)
-في كل تثبيت وتحديث، بعد
-نسخه إلى مجموعة نسخ احتياطية تحت <bdi>`~/.apothem/backups/<timestamp>/gemini_cli/`</bdi>.
-ويترك الإصدار الحالي ذلك الملف كما هو. ولاستعادته، انسخ
-<bdi>`~/.apothem/backups/`</bdi> إلى مكان آخر قبل أن تشغّل <bdi>Apothem</bdi> مرة أخرى، ثم انسخ
-الملف من تلك النسخة يدويًا إلى المشروع. ويضمّ
-[سجلّ التغييرات](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-خطوات الاستعادة الكاملة.
-
-## بوابة المطابقة
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-شغّله من مجلّد مشروعك. وعلى <bdi>Windows</bdi>، استخدم <bdi>`python`</bdi> بدلًا من
-<bdi>`python3`</bdi> واستخدم المسار الكامل، لأن <bdi>Windows PowerShell</bdi> و<bdi>cmd</bdi> لا يوسّعان
-<bdi>`~`</bdi>:
-<bdi>`$HOME\.apothem\src\apothem\conformity\gate.py`</bdi> في <bdi>PowerShell</bdi>، أو
-<bdi>`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`</bdi> في <bdi>cmd</bdi>. والمسار هو
-الموضع الذي يضع فيه المُثبِّت المحرّك، ويُبقي <bdi>`-E -s`</bdi> متغيّر <bdi>`PYTHONPATH`</bdi> وحزم
-<bdi>site-packages</bdi> الخاصة بالمستخدم خارج البوابة؛ ويشرح [بوابة المطابقة](/docs/conformity-gate)
-كليهما والتثبيتات الأخرى.
-
-## استكشاف الأخطاء وإصلاحها
-
-| العَرَض | الإصلاح |
-|---------|-----|
-| ملف الإعداد غير موجود | أعد تشغيل <bdi>`apothem install --harness gemini-cli --project /path/to/project`</bdi> |
-| فشل التحقّق | شغّل <bdi>`apothem update --harness gemini-cli --project /path/to/project`</bdi>، ثم تحقّق مجدّدًا |
-| محتوى إعداد غير متوقَّع | افحص <bdi>`~/.config/apothem/profile.yaml`</bdi> أو <bdi>`--profile PATH`</bdi>، ثم أعد تشغيل <bdi>`apothem update --harness gemini-cli --project /path/to/project`</bdi> |
-
-## مفاتيح الضبط
-
-| الراية | القيمة الافتراضية | الوصف |
-|------|---------|-------------|
-| <bdi>`--dry-run`</bdi> | <bdi>`false`</bdi> | معاينة التثبيت دون كتابة ملفات. |
-
-## انظر أيضًا
-
-- [كل أُطُر العمل](/docs/harnesses) — الفهرس الكامل للأدوات المدعومة
-- [دليل التثبيت](/docs/install) — ثبّت <bdi>Apothem</bdi> في إطار العمل هذا
-- [مرجع <bdi>`apothem harnesses`</bdi>](/docs/cli-reference/harnesses) — اسرد المحوّلات وافحصها من واجهة سطر الأوامر
+ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،
+و[بوابة المطابقة](/docs/harnesses#conformity-gate)
+و[المشكلات الشائعة](/docs/harnesses#common-problems).

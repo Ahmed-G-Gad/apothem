@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem.lib.home_write_guard`` sees every spelling of a protected folder.
 
 A folder swapped for a link during a test (before or after the protected

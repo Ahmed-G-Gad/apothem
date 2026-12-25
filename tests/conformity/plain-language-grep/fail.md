@@ -1,9 +1,7 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Apothem — AI Configuration Manager
 
 Apothem is an AI configuration manager. It targets every popular agent
-runtime including claude-code, cursor, gemini, and copilot.
+runtime including claude-code, grok-build, gemini, and copilot.
 
 ## How the LLM integration works
 

@@ -1,44 +1,39 @@
 ---
-title: "Apothem vs konfigurasi GitHub Copilot mentah"
-description: "Memelihara copilot-instructions.md GitHub Copilot secara manual versus merendernya dari profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah GitHub Copilot"
+description: "Yang Anda tulis manual untuk instruksi repositori, agen, dan hook GitHub Copilot, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "ad741d397e5c9316"
+sourceHash: "71fb51b6e84e2ad7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-GitHub Copilot membaca instruksinya dari `.github/copilot-instructions.md`.
-Adaptor github-copilot Apothem merender berkas itu dari profil bersama. Halaman
-ini mengontraskan pemeliharaan manual konfigurasi tersebut dengan mengelolanya
-melalui Apothem.
+GitHub Copilot membaca instruksi repositori dari `.github/copilot-instructions.md`
+([instruksi repositori](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions)).
 
-## Perbandingan upaya
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | `.github/copilot-instructions.md` | Satu blok bertanda di berkas itu. Teks Anda di luar blok tetap ada |
+| Skill dan perintah | Masing-masing satu folder di `~/.agents/skills/` | Ditulis ke `~/.agents/skills/`, satu salinan untuk setiap proyek dan setiap alat yang membacanya |
+| Agen pembantu | Berkas di `.github/agents/` | Dua belas berkas di folder itu, sudah dikonversi |
+| Hook | Berkas JSON di `.github/hooks/` | Tiga di `.github/hooks/apothem.json`: `sessionStart`, `postToolUse`, dan `postToolUseFailure`. Tidak ada penjaga sebelum pemanggilan alat |
 
-| Tugas | Konfigurasi manual mentah | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis instruksi | Menyunting `.github/copilot-instructions.md` dengan tangan | Dirender: aturan bersama disematkan ke dalam berkas |
-| Menjaga instruksi selaras dengan harness lain | Manual, per alat | Otomatis pada `apothem update` |
-| Memasang / menghapus konfigurasi | Menulis dan menghapus berkas dengan tangan | `apothem install` / `apothem uninstall` |
-| Berbagi skill dan command yang dapat digunakan ulang | Menyalin tiap folder skill ke `~/.agents/skills/` dengan tangan dan menjaga salinannya tetap mutakhir | Ditulis ke `~/.agents/skills/` oleh adapter, satu salinan untuk semua proyek, dan disegarkan pada `apothem update` |
-| Memverifikasi konfigurasi sudah benar | Inspeksi manual | `apothem verify --harness github-copilot --project <path>` |
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Apa yang dikelola Apothem
+## Yang tetap milik Anda
 
-Adaptor github-copilot menyematkan aturan bersama ke
-`.github/copilot-instructions.md`. Adaptor ini juga menulis
-`.github/hooks/apothem.json`. Berkas itu menambahkan satu hook yang berjalan saat sesi dimulai
-dan satu hook yang berjalan setelah setiap panggilan alat. Berkas itu tidak menambahkan hook
-yang berjalan sebelum panggilan alat, jadi pagar pengaman dibawa oleh instruksi yang dirender. Setiap perubahan pada aturan bersama
-merender ulang berkas pada `apothem update` berikutnya.
+- Berkas hook Anda yang lain, server MCP Anda, dan pengaturan Copilot Anda.
 
-## Jalur migrasi
+## Beralih ke Apothem
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum memilikinya.
-2. Pindahkan isi `.github/copilot-instructions.md` yang sudah ada ke korpus bersama.
-3. Jalankan `apothem install --harness github-copilot --project <path>` untuk merender berkas instruksi.
-4. Jalankan `apothem verify --harness github-copilot --project <path>` untuk memastikan konfigurasi sudah terpasang.
-5. Gunakan `apothem update --harness github-copilot --project <path>` untuk setiap perubahan berikutnya.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Baca berikutnya
+```bash
+apothem install --harness github-copilot --project <path>
+apothem verify --harness github-copilot --project <path>
+```
 
-- [Referensi adaptor GitHub Copilot](/docs/harnesses/github-copilot)
-- [Ikhtisar perbandingan](/docs/comparison)
+Jalankan `apothem update --harness github-copilot --project <path>` setelah Anda mengubah
+profil atau memperbarui Apothem.
+
+[Halaman GitHub Copilot](/docs/harnesses/github-copilot) memuat setiap berkas, batas, dan masalah yang diketahui.

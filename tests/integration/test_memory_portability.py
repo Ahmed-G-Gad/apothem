@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Integration test for agnostic memory portability between two harnesses.
 
 Covers Phase 00I task 6: exporting one harness's memory and importing it into

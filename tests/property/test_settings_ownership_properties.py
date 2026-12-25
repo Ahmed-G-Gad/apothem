@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Property tests: operator entries in settings files survive the lifecycle.
 
 For every adapter that merges into a settings file the operator also edits
@@ -180,6 +178,7 @@ def _run_lifecycle(harness_id: str, seed: dict[str, Any]) -> None:
         mp.setenv("HOME", str(home))
         mp.setenv("USERPROFILE", str(home))
         mp.delenv("CODEX_HOME", raising=False)
+        mp.setenv("HERMES_HOME", str(home / ".hermes"))
         mp.setattr(install_driver, "load_rules", _settings_only)
         mp.setattr(install_driver, "BACKUP_ROOT", Path(scratch) / "backups")
         mp.setattr(install_ledger, "STATE_ROOT", Path(scratch) / "state")

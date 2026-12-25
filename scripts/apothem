@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
 
-# Purpose: apothem CLI binary. Dispatches `apothem <subcommand>` to
+# Purpose: the Apothem command-line launcher. Dispatches `apothem <subcommand>` to
 #          the matching shell script in the release-archive root first
 #          (install.sh, update.sh, uninstall.sh), then falls back to
 #          scripts/installer/ inside a source checkout. Two metadata
@@ -23,11 +22,11 @@ usage() {
 Usage: apothem <subcommand> [options]
 
 Subcommands:
-  install       Install or re-install apothem (idempotent)
-  update        Check for upstream updates; --apply to fast-forward
-  uninstall     Uninstall apothem (with confirmation prompt and timestamped backup default)
-  --help        Show this help text
-  --version     Show installed version
+  install       Install Apothem, or install it again
+  update        Check for a newer version; add --apply to install it
+  uninstall     Uninstall Apothem; it asks first and keeps a backup
+  --help        Show this help
+  --version     Show the installed version
 
 Documentation: https://apothem.ahmedgad.com
 Source: https://github.com/ahmed-g-gad/apothem
@@ -37,12 +36,12 @@ EOF
 print_version() {
     local version
     if [ ! -r "${PYPROJECT}" ]; then
-        printf 'apothem: pyproject.toml unreadable at %s\n' "${PYPROJECT}" >&2
+        printf 'apothem: cannot read %s. Download the Apothem release again: https://github.com/ahmed-g-gad/apothem/releases\n' "${PYPROJECT}" >&2
         exit 2
     fi
     version="$(awk -F'"' '/^version *= *"/ {print $2; exit}' "${PYPROJECT}")"
     if [ -z "${version}" ]; then
-        printf 'apothem: version field absent from %s\n' "${PYPROJECT}" >&2
+        printf 'apothem: %s names no version. Download the Apothem release again: https://github.com/ahmed-g-gad/apothem/releases\n' "${PYPROJECT}" >&2
         exit 2
     fi
     printf 'apothem %s\n' "${version}"
@@ -56,7 +55,7 @@ dispatch() {
         target="${REPO_ROOT}/scripts/installer/${script}"
     fi
     if [ ! -x "${target}" ] && [ ! -r "${target}" ]; then
-        printf 'apothem: %s missing at %s\n' "${script}" "${target}" >&2
+        printf 'apothem: %s is missing at %s. Download the Apothem release again: https://github.com/ahmed-g-gad/apothem/releases\n' "${script}" "${target}" >&2
         exit 2
     fi
     exec bash "${target}" "$@"

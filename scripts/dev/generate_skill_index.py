@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Generate the session-start skill index message.
 
 The SessionStart hook injects a compact index of the shipped skills so a model

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 Git write guard: plan-internal isolation, numeric-prefix discipline, human-only authorship.
 
 Trigger. Bash command contains any of `git commit`, `git checkout -b`, `git branch`, `git tag`, `git merge -m`, `git rebase --exec`, `git stash push -m`, `git notes add`, `git mv`, `git rm`.
@@ -18,7 +16,7 @@ On hit: STOP. Rewrite the message in natural domain language describing the WHAT
 
 Scan the path argument of `git mv`, `git rm`, and any path appearing in the commit message body (referenced files, renames). Detect candidate violations:
 
-- A target path matching `<plans-root>/{suite}/00-<NAME>.md` (or any `0[0-9]-<NAME>.md` at the suite root, not inside `phases/`), where `<plans-root>` is the active plan-suite root — `<project-root>/.apothem/plans/` in host projects, and the apothem-source-repo plan-suite tree during ecosystem authoring (the legacy `.plans/` tree resolves to `~/.claude/.plans/` for Claude Code users) — the `NN-` numeric prefix is forbidden on suite-root infrastructure files per `rules/canonical-layout.md` §2.1. Numeric prefixes apply only where ordering is intrinsic (phase folders, sub-phase folders, host-discovered ordinal naming schemes).
+- A target path matching `<plans-root>/{suite}/00-<NAME>.md` (or any `0[0-9]-<NAME>.md` at the suite root, not inside `phases/`), where `<plans-root>` is the active plan-suite root — `<project-root>/.apothem/plans/` in host projects, and the apothem-source-repo plan-suite tree during ecosystem authoring — the `NN-` numeric prefix is forbidden on suite-root infrastructure files per `rules/canonical-layout.md` §2.1. Numeric prefixes apply only where ordering is intrinsic (phase folders, sub-phase folders, host-discovered ordinal naming schemes).
 - A new file class introduced at any root level whose first instance carries a numeric prefix without sibling-set evidence that ordering is intrinsic — the prefix mis-signals an ordering relationship that does not exist.
 
 On hit: STOP. Re-issue the operation against an unprefixed target path. Existing prefixed instances at suite roots that pre-date this discipline are migrated through a normal rename change-set, not silently overwritten.
@@ -44,9 +42,9 @@ No action. The hook is scoped to the ten git-write triggers above; other Bash co
 
 <!-- The only text this guard injects when it fires; placeholders are filled by hooks/emit_hook_context.py. -->
 
-Git write check: {findings}. Fix the cause and re-issue the command; rewrite rather than strip, and keep authorship to the operator's own identity.
+Git write check: {findings}. Fix the cause and re-issue the command; rewrite rather than strip, and keep authorship to the operator's own identity. If the tool adds its own attribution line to every commit, tell the operator once that the tool's attribution setting turns it off.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** The three scans on commit, branch, tag, and move commands: plan-internal isolation, numeric-prefix discipline, and human-only authorship.
 - **Established by ↑** The PreToolUse Bash registration in `hooks/hooks.json` and the harness settings templates. `rules/operational-mandates.md` (plan-internal isolation). `rules/canonical-layout.md` (the numeric-prefix discipline). `rules/production-ready-prs.md` (human-only authorship).

@@ -1,0 +1,34 @@
+---
+title: "素の Cline 設定と Apothem の比較"
+description: "Cline のグローバルルールとスキルのために手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
+machineTranslated: true
+sourceHash: "e899ec3170f55830"
+---
+
+Cline は、グローバルルールを `~/.cline/rules/` から、スキルを `~/.cline/skills/` と `~/.agents/skills/` から読み込みます（[configuration](https://docs.cline.bot/getting-started/config.md)）。`CLINE_DIR` が設定されている場合、Cline は `~/.cline/` の代わりにそのフォルダーを使います。Apothem も同じです。
+
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| 指示 | `~/.cline/rules/` 内の Markdown ファイル | あなたのファイルと並ぶ 1 つのファイル `~/.cline/rules/apothem-rules.md` |
+| スキルとコマンド | 1 つにつき 1 フォルダー、`name` はフォルダー名と同じ | `~/.agents/skills/` に書き込みます。すべてのプロジェクトと、そこを読むすべてのツールで 1 つのコピーを共有 |
+| サブエージェント | Cline で設定 | ルールファイルが参照する `~/.config/apothem/agents/` 内の参照ファイル |
+| フック | JavaScript または TypeScript のプラグインコード | インストールしません |
+
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
+
+## そのまま残るもの
+
+- `cline_mcp_settings.json`、`global-settings.json`、あなた自身のルールファイル。
+
+## 乗り換え
+
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
+
+```bash
+apothem install --harness cline
+apothem verify --harness cline
+```
+
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness cline` を実行してください。
+
+すべてのファイル、制限、既知の問題は [Cline のページ](/docs/harnesses/cline)にあります。

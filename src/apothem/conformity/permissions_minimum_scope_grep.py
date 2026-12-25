@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify every GitHub Actions workflow declares a minimum-scope ``permissions:`` block.
 
 Why this enforcement exists. GitHub Actions workflows inherit a
@@ -117,9 +115,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, workflows_dir,
-        workflow_count, not_yet_materialised, passed, findings}``; each finding
-        is flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, workflows_dir,
+            workflow_count, not_yet_materialised, passed, findings}``; each finding is
+            flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -263,6 +262,9 @@ def check(root: Path) -> GrepResult:
     tolerated). Post-conditions: ``result.passed`` is True iff every
     workflow carries a top-level ``permissions:`` block that is not
     ``write-all``; advisory findings do not affect ``passed``.
+
+    Returns:
+        The report, with blocking and advisory findings together.
     """
     workflows_dir = root / ".github" / "workflows"
     if not is_project_dir(root, workflows_dir):

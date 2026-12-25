@@ -1,198 +1,305 @@
 ---
-title: "Discipline des plans — Mémoire de travail éphémère et locale au projet"
-description: "Gérez la mémoire de travail éphémère et locale au projet dans .apothem/plans/ (un arbre hérité .plans/ se met à niveau via apothem migrate-workspace) avec un schéma de frontmatter, des transitions de cycle de vie, la promotion vers des ADR et l'application via des hooks et des validateurs."
+title: "Discipline des plans : une mémoire de travail propre au projet"
+description: "Où se trouvent les plans (.apothem/plans/ dans le projet), ce que git garde et ignore, ce que contient un dossier de plan, son frontmatter, son cycle de vie, et les vérifications qui les y gardent."
 machineTranslated: true
-sourceHash: "8226e7d96c17a416"
+sourceHash: "218bb8671a5c6a09"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Référence normative canonique pour les contributeurs en aval.** Ce document est la référence autonome de la Discipline des plans, livrée avec le dépôt publié. La discipline introduite ici est fondamentale ; chaque directive ci-dessous est un `MUST` (DOIT) sauf mention explicite contraire. La décision qui la fonde est consignée dans l'[ADR 0001](/docs/adr/0001-project-local-plans).
-
----
+Les plans se trouvent dans le projet qu'ils concernent, sous `<project-root>/.apothem/plans/`. Ils
+peuvent être commités, pour qu'une session sur une autre machine puisse reprendre ; l'état privé, non. Chaque
+directive de cette page est un MUST, sauf indication contraire.
+[ADR 0008](/docs/adr/0008-committable-workspace-state) en donne la raison.
 
 ## 1. Définition et limites
 
-Un **plan** est tout artefact de travail délibéré et transitoire produit lors du raisonnement sur un projet, y compris mais sans s'y limiter :
+Un **plan** est tout ce qui est écrit pour réfléchir, et non pour être livré : une ébauche de conception, un
+découpage en tâches, une séquence de migration ou de déploiement, un journal de débogage, des notes
+d'exploration, un brouillon de prompt, une transcription conservée.
 
-- Esquisses d'architecture, déroulés de conception de système, décompositions de composants.
-- Structures de découpage du travail, listes de tâches à plusieurs étapes, arbres de décomposition.
-- Stratégies de refactorisation, déroulés de migration, séquences de déploiement.
-- Journaux de débogage, registres d'hypothèses, notes de reproduction.
-- Notes d'exploration, comptes rendus de spike, brouillons de prompt, transcriptions de l'environnement conservées pour un usage ultérieur.
-- Tout document écrit *pour penser avec*, non *pour livrer*.
-
-Les plans sont catégoriquement distincts de ces classes adjacentes :
-
-| Artefact | Cycle de vie | Emplacement | Versionné ? |
+| Artefact | Cycle de vie | Emplacement | Commité ? |
 |---|---|---|---|
-| **Plan** | Mémoire de travail transitoire | `<project-root>/.apothem/plans/` (seul emplacement canonique) — un arbre hérité `<project-root>/.plans/` se met à niveau via `apothem migrate-workspace` | **Jamais** (gitignored) |
-| **ADR** (Enregistrement de Décision d'Architecture) | Permanent, décisif | répertoire d'ADR ratifié par le projet | Toujours |
-| **Description d'Issue / PR** | Liée au suivi | GitHub / équivalent | s/o (suivi) |
-| **Fichier d'instructions de l'environnement** (nom de fichier canonique par environnement) | Configuration de comportement durable | `<harness-config-root>/` (local au projet ou de portée utilisateur selon l'environnement) | Toujours (dans le dépôt) |
-| **Code** | Résultat exécuté d'un plan | où que vive le code | Toujours |
+| **Plan** | Temporaire | `<project-root>/.apothem/plans/` | Quand vous le demandez (§2) |
+| **Compte rendu de décision (ADR)** | Permanent | Le dossier d'ADR du projet | Toujours |
+| **Description d'issue ou de PR** | Lié à l'outil de suivi | GitHub ou équivalent | s.o. |
+| **Fichier d'instructions du harnais** | Durable | Là où le harnais le lit | Celui du projet : toujours |
+| **Code** | Le résultat d'un plan | Là où se trouve le code | Toujours |
 
-Les plans précèdent les ADR. Lorsqu'un plan converge vers une décision durable, la décision est **promue** en ADR (§4 Cycle de vie) ; le plan lui-même est archivé ou abandonné.
+Quand un plan arrête une décision durable, la décision est promue en ADR (§4).
 
----
+## 2. Emplacement, visibilité et nommage
 
-## 2. Emplacement, visibilité et nomenclature
+- **Chemin.** `<project-root>/.apothem/plans/` est le seul emplacement : ni un dossier de configuration de
+  harnais (comme `~/.claude/plans/` ou `~/.codex/.plans/`), ni un dossier de notes, ni le bureau, ni un dossier temporaire.
+  Un ancien `<project-root>/.plans/` se déplace avec `apothem migrate-workspace` (§5).
+- **Le mode plan propre à un outil.** Le brouillon que le mode plan d'un outil écrit pour lui-même (Claude Code
+  dans `~/.claude/plans`, Gemini CLI dans son dossier temporaire, Grok Build dans votre dossier personnel) reste
+  là où l'outil le met, et Apothem ne change aucun paramètre pour lui. Ce n'est pas un plan au sens de cette page
+  tant que vous ne le gardez pas : un plan qui doit survivre à la session est enregistré sous `.apothem/plans/`.
+  Quand vous utilisez les spécifications propres à votre outil pour un travail, comme `.kiro/specs/` de Kiro,
+  gardez-y ce travail ; Apothem n'écrit pas de second plan pour lui.
+- **L'état privé hors de git.** Le `.gitignore` du projet contient les lignes du §6. `/plan-spec`,
+  `/plan-generate`, `/research-ideate`, `/research-spec` et les commandes de revue les ajoutent quand elles manquent.
+- **Un dossier par plan,** `<YYYY-MM-DD>-<kebab-case-slug>/` : la date UTC de son début et un
+  nom court. Il contient de petits fichiers, un sujet chacun, reliés entre eux par des chemins relatifs,
+  jamais un seul gros fichier. Un grand espace de travail peut les regrouper sous la forme
+  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`. Les plans portant l'ancien nom de fichier unique
+  (`YYYY-MM-DD--<slug>.md`) continuent de fonctionner.
+- **Plan rapide.** Un court fichier d'entrée marqué `kind: quick` (§3) : `plan.md` avec
+  `/plan-spec --quick <slug>`, `brief.md` avec `/research-spec --quick <slug>`, ou `review.md`
+  avec `/research-review --paper` (dossier `<YYYY-MM-DD>-review-<paper-slug>/`). Pour transformer sur place
+  un `plan.md` en suite, exécutez `/plan-spec` sur son dossier.
+- **Suite complète.** `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`,
+  `phases/NN-topic/`, `_spec/`, `_inputs/` et `_outputs/`.
+- **`_spec/`** a `spec.md` comme entrée : les exigences, les critères d'acceptation et un tableau
+  qui nomme tous les autres fichiers. À côté : `mission.md` (la demande, mot pour mot) ; un fichier par
+  annexe (`consideration-log.md`, `potency-map.md`, `preservation-audit.md`,
+  `expertise-gap-log.md`, `question-resolution-audit.md`) ; toute section devenue trop grande pour `spec.md` ;
+  et les dossiers facultatifs `mockups/`, `diagrams/`, `supporting/` et `citations/`. Les fichiers sont
+  du Markdown en kebab-case ; la vérification des suites de planification signale un fichier que `spec.md`
+  ne nomme pas.
+- **`_inputs/` accepte tout type de fichier.** Ce que vous fournissez y va sans changement. Les documents
+  confidentiels ou sous licence, et tout ce qui est trop gros pour git, vont dans `_inputs/private/`.
+- **Dossier de revue.** Une commande d'audit, de revue, de test, d'évaluation ou d'amélioration lancée sans suite
+  crée `<YYYY-MM-DD>-review-<slug>/`, avec les constats et les notes dans `_inputs/` et les rapports dans
+  `_outputs/`. Les commandes suivantes de la même revue utilisent le même dossier. La commande ajoute d'abord les
+  lignes du §6 au `.gitignore` quand elles manquent. Les étapes `/plan` ne le prennent jamais pour un plan.
+- **Suite de recherche.** `_spec/mission.md`, `_spec/research-spec.md`, et les mêmes `_inputs/` et
+  `_outputs/`. Sa première étape (`/research-ideate` ou `/research-spec`) crée le dossier daté.
+  Les commandes de recherche suivantes qui reçoivent `--suite-name <slug>` utilisent le dossier dont le nom
+  est une date suivie de `-<slug>`, n'en créent jamais un autre, et demandent quand plusieurs correspondent.
+- **Choix d'une suite.** Une étape `/plan` sans chemin prend la suite modifiée le plus récemment. Elle
+  ignore tous les dossiers marqués `kind: quick`, et ne compte que les dossiers qui contiennent
+  `MASTER-PLAN.md` ou `_spec/spec.md` : une suite de recherche n'est donc jamais choisie.
+- **Archive.** Les plans convergés ou abandonnés vont dans `.apothem/plans/_archive/`. Rien n'est
+  supprimé sans votre confirmation. Un `.apothem/plans/INDEX.md` facultatif est à tenir par vous, à la main.
 
-- **Chemin.** `<project-root>/.apothem/plans/` est le seul emplacement canonique. Un arbre hérité `<project-root>/.plans/` n'est plus canonique — mettez-le à niveau avec `apothem migrate-workspace` (§5). **Pas** un répertoire de configuration de l'environnement (par exemple `~/.claude/plans/`, `~/.claude/.plans/` ou `~/.codex/.plans/`). **Pas** un dossier de brouillons du bureau. **Pas** `~/notes/`. **Pas** `tmp/plans/`.
-- **Visibilité.** Le dossier est enregistré dans le `.gitignore` du projet selon l'extrait canonique de §6. L'environnement **DOIT** vérifier que cette entrée est présente avant toute écriture ; si elle est absente, il ajoute l'entrée avec un commentaire d'en-tête d'une ligne et le lien vers ce document.
-- **Convention de nom de fichier.** `YYYY-MM-DD--<kebab-case-slug>.md`. Pour les espaces de travail plus grands, sous-catégorisez sous `.apothem/plans/<area>/YYYY-MM-DD--<slug>.md`.
-  - Exemples : `.apothem/plans/2026-04-30--auth-refactor-strategy.md`, `.apothem/plans/api/2026-04-30--rate-limit-rollout.md`.
-- **Index.** Un `.apothem/plans/INDEX.md` optionnel (également gitignored) peut agréger des liens et des statuts. Aucun outil ne le crée ni ne le met à jour ; qui en tient un le met à jour à la main.
-- **Archivage.** Les plans convergés ou abandonnés sont déplacés vers `.apothem/plans/_archive/`. Jamais supprimés sans confirmation explicite par enquête structurée.
-- **En-tête de paternité sur les plans.** Les plans sont **exemptés** de la ligne SPDX d'en-tête de paternité (selon [`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) §Liste d'exceptions). Ce sont des éphémères gitignored ; appliquer un marqueur de provenance permanent à une mémoire de travail transitoire est une erreur de catégorie. Le frontmatter (§3) porte la provenance du plan.
+### L'espace de travail `.apothem/`
 
----
+Les commandes de planification, de recherche, d'objectif et de documentation gardent leur état de travail ici
+et nulle part ailleurs. Ce qu'elles construisent va à sa place habituelle dans le projet : le code, la
+documentation, et les dossiers `paper/`, `data/` et `analysis/figures/` d'une suite de recherche.
 
-## 3. Schéma de frontmatter (validé)
+```text
+<project-root>/.apothem/
+  plans/                          plans, one dated folder each
+    <YYYY-MM-DD>-<slug>/
+      PREAMBLE.md  MASTER-PLAN.md  PROGRESS.md  PLAN-NOTES.md
+      COMPLETION.md               written by the final phase
+      MASTER-INDEX.md  TRACE-MATRIX.md
+                                  large suites: phase index, requirement coverage
+      README.md                   optional overview
+      phases/NN-topic/            PHASE.md and REPORT.md per phase, with the
+                                  scripts and evidence of that phase
+      _spec/                      spec.md (entry), mission.md, the five appendix
+                                  files, topic files, mockups/ and other folders
+      _inputs/                    any file type: concept-brief.md, discipline-profile.md,
+                                  forge.md, handoff-manifest.yml, design.md, audit
+                                  findings, user files
+      _outputs/                   any file type: audit-report-<date>.md, model.md (what the
+                                  working model showed), design/ (design artifacts and
+                                  their index.md), phase report mirrors, research results, verify/findings.md,
+                                  verify/readiness.md, verify/conformance.md
+                                  and verify/closing.md
+      sources/<id>.md             research suites: one extract per source
+    <YYYY-MM-DD>-<slug>/plan.md   a quick plan (kind: quick)
+    <YYYY-MM-DD>-review-<slug>/   a review with no suite: _inputs/ and _outputs/
+    _archive/                     converged or abandoned plans
+  goals/<slug>/
+    spec.md                       the requirements a /goal run works through
+    state.md                      checklist, status, evidence, next action
+  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  handoffs/<slug>.md              one handoff note per child session
+  signals.md                      dated signals that may start new work
+  open-items.md                   open items carried between runs
+  traces/<run_id>.jsonl           one trace per run: the plan's folder name, or
+                                  goal-<slug> for a goal
+  docs/coverage.md                /plan-doc's map of public surfaces to doc pages
+  routing/signals.jsonl           tool-call records for the routing check
+  memory/  contexts/  learning/   shared memory, context and learning data
+  support/  providers/  backups/  ui-design/
+                                  installed support files, provider configs,
+                                  migration backups, design records
+  private/                        your notes that must never be committed
+```
 
-Tout fichier de plan porte :
+Une suite ne contient que les fichiers et dossiers montrés ici. Les décisions vont dans `PLAN-NOTES.md`, les
+preuves dans `_inputs/` ou dans le dossier de la phase qui les a produites, et un script auxiliaire dans le
+dossier de la phase qui l'utilise. `workspace-tree-grep` signale tout le reste au premier niveau de `.apothem/`.
+`plan-suite-structure-grep` vérifie comment les dossiers d'une suite sont nommés et placés et ce que contient
+`_spec/` ; elle ne signale pas chaque fichier en trop.
+
+| Chemin | Écrit par | Contient |
+|---|---|---|
+| `plans/<suite>/_spec/` | `/plan-spec` | La spécification |
+| `plans/<suite>/_inputs/handoff-manifest.yml` | Chaque étape | Un bloc par étape : ce qu'elle a lu, ce qu'elle a écrit, son verdict. Une étape ultérieure lit les blocs qui précèdent le sien |
+| `plans/<suite>/_outputs/verify/readiness.md` | `/plan-verify --mode readiness` | Le verdict que lit `/plan-execute` |
+| `plans/<suite>/_outputs/verify/conformance.md` | `/plan-verify --mode conformance`, et `/plan-execute` entre les phases | Le verdict que lit `/plan-doc` |
+| `plans/<suite>/_outputs/verify/closing.md` | `/plan-verify --mode closing` | Le plan est terminé quand il indique `CONFORMS`. Il ne remplace jamais le verdict de conformité : il peut donc être relancé après une correction |
+| `goals/<slug>/` | `/goal` | `spec.md`, les exigences quand elles sont données sous forme de texte, et `state.md`, enregistré après chaque élément pour qu'une nouvelle session puisse reprendre |
+| `traces/` | `/plan`, `/goal` | Un enregistrement de [trace](/docs/reference/tracing) par étape ou élément |
+| `signals.md` | Toute session qui repère un nouveau travail, et les vérifications faites après la sortie d'une version ou une publication | Des signaux datés. Le hook de début de session liste ceux qui sont ouverts ; `/plan` et `/goal` le lisent au démarrage et proposent chacun de ceux qui sont ouverts, et une exécution sans surveillance que vous avez activée prend en charge le plus ancien ([fichiers d'étape](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/stage-files.md)) |
+| `open-items.md` | Toute session, à sa clôture | Les points laissés ouverts, avec leurs responsables |
+| `handoffs/<slug>.md` | Une session qui démarre une session enfant | Ce dont l'enfant a besoin pour commencer |
+| `routing/signals.jsonl` | Le hook d'appel d'outil | Un [signal d'exécution](/docs/reference/hooks#execution-signals) par appel d'outil |
+| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | Des copies d'un travail antérieur, avec un `REPORT.md` |
+| `docs/coverage.md` | `/plan-doc` | Quelle page documente chaque surface publique, les faits vérifiés et les lacunes éventuelles |
+
+**Ce qui est commité.** Une étape commite ce qu'elle livre dans le projet : le code et les tests, la
+documentation, un ADR, l'entrée du journal des modifications, le relevé de version. Elle ne commite jamais
+d'elle-même les fichiers de cet espace. Quand vous le demandez, ils ont leur propre commit.
+
+| État | Dans git | Pourquoi |
+|---|---|---|
+| `plans/`, `goals/`, `docs/`, `handoffs/`, `open-items.md`, `signals.md`, les fichiers Markdown de `memory/` | Peut être commité | Une session ultérieure, un coéquipier ou une copie dans le cloud reprend à partir d'eux |
+| `private/`, ici ou dans l'un des dossiers ci-dessus | Ignoré | Vos notes privées, des sources confidentielles, des données personnelles |
+| Les constats et les rapports d'audit, d'après leur nom | Ignoré | Ils peuvent décrire une faiblesse avant qu'elle soit corrigée |
+| `adopted/`, `contexts/`, `learning/`, `traces/`, `routing/`, les données JSON de `memory/` | Ignoré | Des copies de mémoires privées, ou des relevés propres à une machine |
+| `support/`, `providers/`, `backups/`, `ui-design/` | Ignoré | Des chemins de la machine, des copies installées, des fichiers volumineux |
+
+Avant de commiter cet état, relisez-le pour y chercher des faits privés, des identifiants secrets et des chemins
+de votre machine, puis exécutez
+`python -m apothem.conformity.gate --check no-global-plans --strict .` Dans un dépôt public, tout le monde peut
+le lire, et supprimer un fichier plus tard ne le retire pas de l'historique. Un projet qui ignore tout
+`.apothem/` fonctionne comme avant ; mettez les lignes du §6 à la place quand vous voulez commiter des plans.
+
+**Où vont les dossiers de données.** `apothem install` crée aussi `memory/`, `contexts/` et
+`learning/`, partagés entre les harnais. Deux paramètres du profil les déplacent, et eux seuls :
+
+| Paramètre | Valeurs | Effet |
+|---|---|---|
+| `workspace.scope` | `project-local` (par défaut), `user-home` | `project-local` : sous le projet pour une installation avec `--project PATH`, ou sous le dossier de configuration du harnais pour une installation de portée utilisateur. `user-home` : sous votre dossier personnel. Les installations pour Claude Code, Hermes, OpenClaw et OpenCode créent leurs dossiers dans celui de l'outil, quoi que dise ce paramètre |
+| `workspace.directory_name` | Un nom de dossier, `.apothem` par défaut | Le dossier qui les contient, avec les quatre mêmes exceptions |
+
+Une installation ne crée `plans/` que pour un projet, avec les deux paramètres à leur valeur par défaut. Avec
+un autre `directory_name`, ajoutez `<directory_name>/*` au `.gitignore` pour garder les données hors de git.
+
+Un harnais installé avec `--project PATH` écrit aussi sa propre configuration dans le projet,
+et peut garder des fichiers annexes dans `.apothem/support/`. C'est de la configuration, pas un état de travail.
+
+## 3. Schéma du frontmatter (validé)
+
+Le fichier d'entrée de chaque plan (pour un plan rapide, son `plan.md`) contient :
 
 ```yaml
 ---
 title: <human-readable title>
-project: <git-remote-url-or-canonical-local-path>
+project: <git-remote-url-or-project-name>
 created: <YYYY-MM-DD>
 updated: <YYYY-MM-DD>
 status: draft | in-progress | converged | abandoned | superseded
 tags: [<kebab>, ...]
 supersedes: [<prior-plan-relative-path>, ...]  # [] when none
 promotes-to: [<ADR path>, ...]  # [] when none
+kind: quick | suite  # quick plans only; see below
 ---
 ```
 
-Un JSON Schema pour les plans vit dans [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json), et chaque champ ci-dessus est obligatoire. La commande `/plan-spec --quick` écrit un frontmatter qui lui est conforme. Rien ne vérifie les fichiers de plan par rapport au schéma après leur écriture : les plans sont gitignored, donc aucune vérification de CI ne les voit.
+`kind` est le seul marqueur que teste chaque étape `/plan`. Il vaut `quick` dans un plan rapide et
+`suite` une fois que ce plan est devenu une suite ; les fichiers propres à une suite complète l'omettent. Tous les autres
+champs sont exigés par le schéma,
+[`plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json).
+`/plan-spec --quick` écrit un frontmatter qui y correspond. Rien ne vérifie le frontmatter
+après cela. `project` ne contient jamais un chemin de votre machine ni une adresse distante qui renferme un
+identifiant secret.
 
----
+## 4. Cycle de vie et promotion
 
-## 4. Cycle de vie et flux de promotion
+| Statut | Quand | Que faire |
+|---|---|---|
+| `draft` | Le plan est créé | |
+| `in-progress` | On y travaille | Actualisez `updated` à chaque vraie modification |
+| `converged` | Une décision durable est arrêtée | Écrivez la décision dans un nouvel ADR, mettez son chemin dans `promotes-to`, puis archivez le plan si vous voulez |
+| `abandoned` | La piste est abandonnée | Archivez-le ; ne le jetez que si vous le confirmez |
+| `superseded` | Un plan plus récent le remplace | Mettez le chemin de ce plan dans le `supersedes` du plus récent |
 
-1. **Brouillon (Draft)** — création initiale ; `status: draft`.
-2. **En cours (In-progress)** — itéré activement ; `status: in-progress` ; `updated` rafraîchi à chaque modification substantielle.
-3. **Convergence (Convergence)** — une décision durable se cristallise :
-   1. Extrayez la décision vers un nouvel ADR à l'emplacement d'ADR ratifié par le projet.
-   2. Définissez le `promotes-to` du plan sur le chemin de l'ADR.
-   3. Définissez `status: converged`.
-   4. Optionnellement, déplacez vers `.apothem/plans/_archive/`.
-4. **Abandon (Abandonment)** — direction abandonnée ; `status: abandoned` ; archivez ou, avec une enquête structurée explicite, abandonnez.
-5. **Remplacement (Supersession)** — lorsqu'un nouveau plan remplace un plus ancien, définissez le `supersedes` du nouveau plan sur le chemin de l'ancien plan, et définissez le `status` de l'ancien plan en conséquence.
+La promotion est la seule façon dont le contenu d'un plan devient une trace durable. Un plan commité reste
+une note de travail, et il n'est jamais copié en entier dans les sources ni dans la documentation du projet.
 
-La promotion est le *seul* chemin par lequel le contenu d'un plan devient durable, versionné et visible pour les coéquipiers. **Aucun plan ne migre jamais intégralement dans le code source versionné.**
+## 5. Importer d'anciens plans
 
----
+**Depuis `.plans/` ou des dossiers propres à un harnais dans le projet :** exécutez
+[`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace), d'abord avec `--dry-run` pour
+voir ce qui serait déplacé. La commande sauvegarde ce qu'elle prend et n'écrase jamais un enregistrement en conflit.
 
-## 5. Protocole de migration — Unique, d'un répertoire de plans de l'environnement vers un `.apothem/plans/` par projet
+**Depuis le dossier de plans propre à un harnais** (comme `~/.claude/plans/`) : aucune commande ne le fait. À la main :
 
-> **Note.** Ce protocole s'applique aux projets en aval adoptant la Discipline des plans pour la première fois, où les artefacts de planification antérieurs vivent à l'intérieur d'un répertoire de configuration de l'environnement (par exemple `~/.claude/plans/`, `~/.claude/.plans/` ou le chemin équivalent pour un autre environnement). Le cas récursif pour l'écosystème lui-même est résolu en faisant gitignore de l'état de plans local à l'environnement plutôt qu'en le migrant physiquement dans le code source.
+1. Copiez d'abord le dossier entier en lieu sûr.
+2. Décidez à quel projet appartient chaque plan ; son champ `project`, les adresses de dépôts et les chemins
+   sont les indices. Mettez de côté ceux que vous ne pouvez pas situer.
+3. Dans chaque projet, ajoutez les lignes du §6 au `.gitignore`, et vérifiez que git ne suit pas déjà
+   quelque chose de privé dans `.apothem/`.
+4. Copiez chaque plan vers `<YYYY-MM-DD>-<slug>/plan.md` avec le frontmatter du §3 et `kind: quick`. Quand
+   le nom est pris, utilisez-en un autre ; n'écrasez jamais.
+5. Comparez les copies aux originaux avant de supprimer le moindre original.
 
-> **Outillage.** Pour les projets déjà sur la disposition héritée — un arbre `<project-root>/.plans/` frère plus des magasins `<project-root>/.apothem/<harness>/{memory,contexts,learning}` par environnement — la commande `apothem migrate-workspace` regroupe les deux dans le répertoire de travail partagé `<project-root>/.apothem/{plans,memory,learning,contexts}`. La commande est idempotente et non destructive : elle sauvegarde chaque source qu'elle consomme, déplace `.plans/` vers `.apothem/plans/`, fusionne par union les magasins de mémoire et de contexte par environnement, concatène et déduplique les signaux d'apprentissage, et n'écrase jamais un enregistrement en conflit. Exécutez `apothem migrate-workspace --dry-run` pour prévisualiser d'abord les déplacements.
+## 6. Extrait `.gitignore` pour les projets (canonique, à copier-coller)
 
-La migration est idempotente et réversible jusqu'au moment de la suppression du répertoire de plans local à l'environnement (après quoi une archive tar de sauvegarde dans `./.audit/plans-backup-<timestamp>.tar.gz` fournit l'artefact de rollback). Les exemples ci-dessous utilisent `~/.claude/plans/` ; substituez le chemin équivalent pour l'environnement actif.
-
-**Étape 1 — Inventaire.** Chaque fichier sous le répertoire de plans local à l'environnement est énuméré et classé `plan-artifact (quarantined)`.
-
-**Étape 2 — Carte de provenance.** Un enregistrement de provenance est construit pour chaque plan, avec un projet de destination inféré et un score de confiance dérivé du champ `project` du frontmatter, de signaux d'analyse du corps (URL de dépôts, noms de paquets, chemins absolus) et d'indices contextuels.
-
-**Étape 3 — Confirmation du mappage.** La carte complète est présentée à l'opérateur sous la forme d'une unique enquête structurée consolidée (ou d'une séquence étroitement regroupée lorsque le nombre de fichiers dépasse une taille confortable pour un seul prompt). Pour chaque plan, l'opérateur choisit parmi :
-
-- **Confirmer (Confirm)** le projet de destination inféré.
-- **Réaffecter (Reassign)** à un projet différent (l'option présente la liste des projets connus de l'opérateur).
-- **Reporter (Defer)** — déplacer vers `~/.claude/.audit/orphan-plans/<original-name>` pour un tri ultérieur.
-- **Abandonner (Discard)** — uniquement avec une enquête structurée explicite et confirmée séparément (c'est destructif).
-
-Lorsque la confiance est `high` pour de nombreux plans, le prompt offre une commodité de *confirmer-tous-ceux-à-haute-confiance* pour comprimer les allers-retours tout en exposant chaque décision individuelle dans le journal.
-
-**Étape 4 — Préparation du projet avant le déplacement.** Pour chaque projet de destination unique :
-
-1. Vérifiez que la racine du projet existe et est lisible.
-2. Vérifiez qu'il s'agit d'un dépôt git (pour les racines non git, exposez via le canal d'interrogation structurée s'il faut continuer, initialiser ou ignorer).
-3. Assurez-vous que `<project-root>/.apothem/plans/` existe ; créez-le avec `mkdir -p` sinon.
-4. Vérifiez que le `.gitignore` du projet contient l'extrait canonique de §6 ; s'il est absent, ajoutez-le avec un commentaire d'en-tête créditant cette migration.
-5. Vérifiez que `<project-root>/.apothem/plans/` n'est pas déjà suivi par git ; s'il l'est (une erreur d'un contributeur antérieur), exposez via le canal d'interrogation structurée avec les options *cesser-le-suivi-et-conserver*, *cesser-le-suivi-et-retirer-de-l'historique*, *abandonner*.
-
-**Étape 5 — Déplacement.** Pour chaque appariement confirmé plan → destination :
-
-1. Calculez le nom de fichier de destination : si la source a un frontmatter, normalisez selon §3 ; sinon, enveloppez le corps d'un frontmatter (statut `draft`, champ project défini, created à partir du mtime, tags `[migrated]`) et renommez en `YYYY-MM-DD--<slug>.md`.
-2. S'il existe une collision de noms à la destination, ajoutez `-imported-<unix-timestamp>` et journalisez le renommage.
-3. Copiez le fichier (en préservant le mtime), vérifiez que le SHA-256 correspond à la destination, puis dissociez la source.
-4. Ajoutez une entrée à `<project-root>/.apothem/plans/_migration-manifest.md` (également gitignored) consignant : le chemin original local à l'environnement, le chemin de destination, le SHA-256 original, l'horodatage et la réponse d'enquête structurée qui a autorisé ce déplacement.
-
-**Étape 6 — Vérification.** Après tous les déplacements :
-
-1. Confirmez que le répertoire de plans local à l'environnement est vide (les plans orphelins, s'il y en a, se trouvent à l'intérieur du répertoire d'audit/quarantaine de cet environnement, en dehors du répertoire bientôt supprimé).
-2. Confirmez que chaque projet de destination dispose d'un `.apothem/plans/` peuplé et d'un manifeste.
-3. Vérifiez par échantillonnage via SHA-256 que le contenu migré correspond aux originaux.
-
-**Étape 7 — Archive tar et suppression.** Créez `./.audit/plans-backup-<ISO-timestamp>.tar.gz` contenant l'intégralité de l'arborescence de plans local à l'environnement avant le déplacement (extraite d'un instantané temporaire pris à l'Étape 1). Puis, via une enquête structurée finale confirmant la disposition, supprimez le répertoire de plans local à l'environnement désormais vide.
-
-**Étape 8 — Enregistrement d'audit.** Émettez `./.audit/plans-migration.md` résumant chaque déplacement, chaque fichier reporté, chaque abandon, chaque renommage par collision et chaque ajout au gitignore.
-
----
-
-## 6. Extrait `.gitignore` en aval (canonique, copier-coller)
-
-Tout projet qui adopte cet écosystème **DOIT** ajouter le bloc suivant à son `.gitignore` :
+Chaque projet qui utilise Apothem doit (MUST) contenir ce bloc dans son `.gitignore` :
 
 ```text
-# Apothem working directory (project-local shared state: plans, memory,
-# learning, contexts; gitignored — never committed). The sole canonical plans
-# home is `.apothem/plans/`.
+# Apothem workspace: the state a later session resumes from can be committed;
+# everything else stays on this machine. The last matching line decides, so
+# keep the order.
 # See: <repo-url>/blob/main/site/content/docs/reference/plans-discipline.mdx
-# Ignore the CONTENTS of this directory (not the directory) so the
-# `.keep` negation below can take effect.
 .apothem/*
 !.apothem/.keep
+!.apothem/plans/
+!.apothem/goals/
+!.apothem/docs/
+!.apothem/handoffs/
+!.apothem/memory/
+!.apothem/open-items.md
+!.apothem/signals.md
+# Never committed, even inside the folders above.
+.apothem/memory/*
+!.apothem/memory/*.md
+.apothem/**/private/
+.apothem/**/*-audit-findings.md
+.apothem/**/audit-report-*.md
+.apothem/**/elevate-*.md
+.apothem/**/.env*
+.apothem/**/*.pem
+.apothem/**/*.key
+.apothem/**/*.log
 ```
 
-L'exemption optionnelle `.keep` préserve l'existence du répertoire dans les outils qui élaguent les chemins vides, sans fuite de contenu. L'inclusion de `.keep` est décidée par projet via le canal d'interrogation structurée à la première invocation de `/plan`. Les lignes `.apothem/*` + `!.apothem/.keep` sont l'extrait canonique ; un projet qui conserve encore un arbre hérité `<project-root>/.plans/` exécute `apothem migrate-workspace` (§5) pour le mettre à niveau vers `.apothem/plans/`.
+La première ligne ignore tout ce que contient le dossier, et chaque ligne `!` y laisse rentrer une chose : un
+nouveau type de fichier reste donc dehors tant que vous ne le nommez pas. Git ne peut pas réintégrer un fichier
+quand son dossier est ignoré : c'est pourquoi la première ligne est `.apothem/*` et non `.apothem/`. Pour tout
+garder hors de git, n'utilisez que `.apothem/*` et `!.apothem/.keep`. Le fichier `.keep` est facultatif : vide,
+il fait exister le dossier dans un clone neuf.
 
----
+## 7. Mécanismes qui font respecter la règle
 
-## 7. Mécanismes d'auto-application
+- **Instructions.** `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` et
+  `src/apothem/output-styles/baseline.md` énoncent la règle ; la vérification
+  `plans-discipline-language-grep` échoue quand l'un d'eux l'omet. Le style baseline envoie les réponses en
+  forme de plan dans un fichier de plan et demande où planifier quand il ne trouve aucun projet.
+- **`/plan-spec --quick <slug>`** écrit le plan au bon endroit et refuse un dossier de configuration
+  de harnais.
+- **Le garde-fou d'écriture des plans,** un [hook](/docs/reference/hooks) sur les écritures de fichiers et
+  les commandes shell, ajoute une remarque quand un plan arriverait hors du `.apothem/plans/` du projet. Il
+  signale l'écriture et ne la bloque jamais.
+- **`no-global-plans-grep`,** dans le [contrôle de conformité](/docs/conformity-gate), échoue quand git suit
+  dans `.apothem/` un état privé ou propre à la machine, ou un type connu d'identifiant secret, ou quand un
+  dossier de plans se trouve ailleurs que dans `<project-root>/.apothem/plans/`.
 
-La discipline doit survivre à chaque session future. Les surfaces d'application suivantes sont obligatoires et sont encodées dans l'écosystème publié :
+## 8. Anti-modèles (strictement interdits)
 
-1. **`AGENTS.md` et surfaces d'instruction miroir** — bloc de comportement obligatoire de niveau supérieur déclarant : *« Les artefacts de planification sont écrits dans `<project-root>/.apothem/plans/` — le seul emplacement canonique des plans. Un arbre hérité `<project-root>/.plans/` n'est plus canonique ; les opérateurs mettent à niveau un arbre existant via `apothem migrate-workspace`. Ils ne sont jamais écrits dans un répertoire de configuration de l'environnement (par exemple `~/.codex/` ou `~/.claude/`) ni à un emplacement global. Cette règle n'est pas négociable ; le §2 de `site/content/docs/reference/plans-discipline.mdx` l'énonce en entier. »* Ce bloc est détecté par le validateur `plans-discipline-language`.
-2. **Fichier d'instructions dans le dépôt par environnement** — reflète la même directive dans le cadrage approprié à la surface d'instruction de cet environnement (§4 *Discipline des plans*) ; détecté par le même validateur sur chaque surface d'environnement enregistrée.
-3. **Output-style par défaut** — lorsqu'une réponse produirait un contenu en forme de plan (stratégie à plusieurs étapes, décomposition, déroulé de conception, journal de débogage), le style achemine l'artefact vers une écriture `.apothem/plans/` locale au projet plutôt que de l'imprimer-et-le-jeter en ligne. Le style instruit explicitement : *« Si aucune racine de projet n'est repérable, arrêtez-vous avec une enquête structurée demandant à l'opérateur où planifier. »*
-4. **Chaque prompt de travailleur délégué** — porte une strophe *Surface de sortie* nommant `.apothem/plans/` comme destination de tout artefact de planification, et une strophe *Anti-pattern* nommant les répertoires de plans locaux à l'environnement comme interdits.
-5. **Une commande de plan rapide, `/plan-spec --quick <slug>`** — écrit `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md` avec le frontmatter du §3, s'assure que le `.gitignore` du projet contient l'extrait du §6, et refuse d'écrire dans des chemins de harness-config-root. (`/plan` lui-même exécute le pipeline de planification complet.)
-6. **Un hook `pre-tool-use` — `plan-write-guard`** — inspecte chaque appel d'outil d'écriture de fichier et chaque commande shell. Si le chemin cible correspond à un emplacement de plans local à l'environnement (par exemple `~/.claude/plans/...` ou `~/.codex/.plans/...`) ou à tout autre chemin global de l'écosystème que l'heuristique identifie comme en forme de plan, le hook ajoute à la session une note recommandant une enquête structurée qui propose une redirection vers le `.apothem/plans/` du projet courant. Le hook est consultatif : il signale l'écriture et ne la bloque jamais. Les validateurs de CI ci-dessous font respecter la règle.
-7. **Validateurs CI** — `no-global-plans` fait échouer la build si une mémoire de travail de plans versionnée réapparaît dans l'arborescence publiée ; `plans-discipline-language` échoue si la directive canonique disparaît d'un fichier d'instructions d'environnement enregistré ou de l'output-style par défaut. Les surfaces cibles canoniques du validateur (préservées comme contrats du système de fichiers) sont listées dans le bloc clôturé ci-dessous.
-
-```text
-AGENTS.md
-CLAUDE.md
-src/apothem/output-styles/default.md
-.github/copilot-instructions.md
-```
-
-8. **Hooks de pre-commit** — reflètent ce qui précède localement afin que la discipline soit appliquée avant qu'un commit n'atterrisse.
-
----
-
-## 8. Anti-patterns (catégoriquement interdits)
-
-- Écrire des plans à l'intérieur d'un répertoire de configuration de l'environnement (par exemple `~/.claude/plans/` ou `~/.codex/.plans/`) ou de tout autre emplacement global.
-- Versionner des plans dans l'historique git d'un projet (les hooks de commit devraient le rejeter).
-- Mélanger des plans avec des ADR (cycles de vie différents, emplacements différents, statut de versionnement différent).
-- Plans sans frontmatter, plans sans noms de fichier préfixés par la date, plans sans champ `project`.
-- Plans inter-projets (un plan, deux projets). Scindez-les — un plan par projet.
-- Partager des plans entre machines via une synchronisation de configuration de l'environnement (p. ex. `~/.claude` pour Claude Code) — un argument structurel pour garder les plans locaux au projet : le dépôt du projet *est* le mécanisme de synchronisation, dans les rares occasions où les plans méritent d'être partagés — et ce mérite est lui-même un signal que le contenu devrait être promu en ADR.
-- Contenu de plan intégré dans des prompts de travailleurs délégués, des corps de compétences ou des output-styles. Ces surfaces sont une *configuration de comportement durable* ; les plans sont une *mémoire de travail transitoire*.
-- Appliquer la ligne SPDX d'en-tête de paternité à un fichier de plan (les plans sont exemptés par conception — §2, [`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) §Liste d'exceptions).
-
----
+- Un plan dans un dossier de configuration de harnais ou tout autre emplacement global.
+- Un état privé, un identifiant secret ou un chemin de votre machine dans un plan commité.
+- L'état de l'espace de travail et une modification du produit dans un même commit.
+- Un plan mélangé à un ADR.
+- Un plan sans frontmatter, sans champ `project` ou sans dossier daté.
+- Un seul gros fichier à la place d'un dossier de petits fichiers reliés.
+- Un seul plan pour deux projets : écrivez-en un par projet.
+- Des plans partagés entre machines en synchronisant un dossier de configuration de harnais. Commitez plutôt
+  le plan avec son projet.
+- Du contenu de plan dans le prompt d'un sous-agent, un skill ou un style de sortie. Ce sont des
+  configurations durables ; un plan est temporaire.
 
 ## Voir aussi
 
-- [ADR 0001](/docs/adr/0001-project-local-plans) — le registre de décision sur les plans locaux au projet ; les [registres de décisions](/docs/adr) listent chaque ADR et le modèle.
-- [`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) — la discipline de la ligne SPDX d'en-tête de paternité (les plans sont catégoriquement exemptés).
-- La page des conventions de l'environnement — conventions multi-surfaces de l'environnement (la Discipline des plans apparaît comme une affirmation partagée dans chaque fichier d'instructions d'environnement enregistré et dans chaque surface optionnelle retenue). Chemin :
-
-```text
-site/content/docs/reference/ai-conventions.mdx
-```
+- [Comptes rendus de décision](/docs/adr) : tous les ADR, et le modèle
+- [Arborescence des dossiers](/docs/reference/directory-tree#the-project-workspace) : l'espace de travail en un coup d'œil
+- [Conventions d'IA](/docs/reference/ai-conventions) : les affirmations que partage chaque fichier d'instructions

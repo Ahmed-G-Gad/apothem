@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """validate_ecosystem's binding-five-direction check inspects the real corpus.
 
 The check used to glob ``<repo>/rules`` while the corpus lives under

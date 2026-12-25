@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """YAML frontmatter field probing and value extraction for ecosystem files.
 
 Provides three layers of inspection:
@@ -41,7 +39,7 @@ def split_frontmatter(text: str) -> tuple[str, str] | None:
     """Split *text* into its byte-0 frontmatter block and the remainder.
 
     Unlike :func:`extract_frontmatter`, nothing may precede the opening
-    ``---``: this is the strict shape harnesses such as Kiro and Cursor require
+    ``---``: this is the strict shape harnesses such as Kiro and Grok Build require
     for a rule file's activation keys. The returned block keeps both delimiter
     lines and the closing line's newline, so ``block + rest == text``.
 
@@ -58,8 +56,7 @@ def split_frontmatter(text: str) -> tuple[str, str] | None:
 def extract_frontmatter(path: Path) -> str | None:
     """Return the raw YAML block at the top of ``path``, or ``None``.
 
-    A leading HTML-comment block (the canonical SPDX header line injected
-    ecosystem-wide above the YAML frontmatter on every Markdown file) is
+    A leading HTML-comment block (such as a managed-block sentinel) is
     skipped before matching the frontmatter delimiter so the probe sees
     the YAML block at the correct anchor.
 

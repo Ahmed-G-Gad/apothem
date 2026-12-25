@@ -1,62 +1,36 @@
 ---
 title: "/dependency-audit"
-description: "/dependency-audit — Pasada de auditoría por dependencia (directas + transitivas) para licencia, CVE y frescura."
+description: "Audita dependencias directas e indirectas en busca de vulnerabilidades, licencias y versiones sin fijar."
 machineTranslated: true
-sourceHash: "c7c3ce46115ddc31"
+sourceHash: "f6b5b8eaac5c064a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Auditor de dependencias
-- **Posición en la canalización:** fortaleza
+Comprueba cada dependencia, directa e indirecta, en busca de vulnerabilidades conocidas, paquetes
+maliciosos, conflictos de licencias, versiones obsoletas o retiradas y versiones sin fijar. Para
+un CVE concreto, usa la skill `vuln-triage`; para firmas y procedencia, usa
+[`/supply-chain-audit`](/docs/pipeline/supply-chain-audit).
 
-Pasada de auditoría por dependencia (directas + transitivas) para licencia, CVE y frescura.
+## Uso
 
-## Invocación canónica
-
-```bash
-/dependency-audit
+```text
+/dependency-audit path/to/repo/ [--focus MANIFEST_OR_DEP] [--dry-run]
 ```
 
-Con argumentos:
+| Argumento | Qué hace |
+| --- | --- |
+| `path/to/repo/` | Obligatorio. El repositorio. |
+| `--focus` | Comprueba un manifiesto o una dependencia. |
+| `--dry-run` | Informa qué comprobaría y no escribe nada. |
 
-```bash
-/dependency-audit [path/to/repo/] [--focus MANIFEST_OR_DEP] [--dry-run]
-```
+## Qué puede fallar
 
-## Entradas
+- **Se niega a empezar sin un archivo de bloqueo actualizado.** Crea o renueva el
+  archivo de bloqueo y vuelve a ejecutarlo. Los proyectos de Go usan `go list -m all` en su lugar.
+- **Pregunta qué licencias aceptas** cuando el proyecto no lo dice.
+- **Un analizador no está instalado.** Esa comprobación se registra como no ejecutada.
 
-Manifiestos de dependencias del repositorio anfitrión
+## Qué escribe
 
-## Salidas
-
-Hallazgos de dependencias en `_inputs/dependency-audit-findings.md`
-
-## Aguas abajo
-
-La etapa dependency-audit de la Secuencia de Revisión de Auditoría
-
-## Fases del flujo de trabajo
-
-El comando ejecuta cinco fases: ingesta de entradas, recorrido por dependencia, clasificación por hallazgo, emisión de hallazgos y la puerta de validación.
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Puerta de calidad FAIL | La salida no cumple los estándares | Corrige la salida y vuelve a ejecutar |
-| Falta un archivo de entrada | Ningún manifiesto de dependencias se resuelve en la raíz del repositorio | Indica una raíz de repositorio que contenga un manifiesto de dependencias |
-
-## Ejemplos
-
-```bash
-# Dry-run to preview what would happen
-/dependency-audit --dry-run
-
-# Execute against a repository root
-/dependency-audit path/to/repo/
-```
-
-## Referencias cruzadas
-
-- [Visión general de la canalización](/docs/pipeline)
-- [Plantilla de Suite de Plan Maestra](/docs/reference/commands)
+`_inputs/dependency-audit-findings.md`. Un paquete malicioso, una puntuación CVSS de 7.0 o
+más, o una vulnerabilidad que se sabe que está siendo explotada es siempre HIGH. Consulta las
+[reglas que comparten las auditorías](/docs/pipeline#rules-the-audits-share).

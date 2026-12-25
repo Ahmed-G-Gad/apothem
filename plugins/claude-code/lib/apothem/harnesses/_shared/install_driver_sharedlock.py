@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The lock that spans a user-level write and its ledger record.
 
 Holders of a user-level folder are read from the install ledger, so the write
@@ -29,7 +27,11 @@ _LOCK_TIMEOUT: Final[float] = 120.0
 
 
 def rules_for(harness_name: str) -> HarnessRules | None:
-    """Return *harness_name*'s rules through the driver, or ``None`` when it has none."""
+    """Return *harness_name*'s rules through the driver, or ``None`` when it has none.
+
+    Returns:
+        The rules, or ``None``.
+    """
     from apothem.harnesses._shared import install_driver
 
     try:
@@ -39,7 +41,11 @@ def rules_for(harness_name: str) -> HarnessRules | None:
 
 
 def writes_user_level(harness_name: str) -> bool:
-    """Return True when *harness_name*'s manifest has a user-level install entry."""
+    """Return True when *harness_name*'s manifest has a user-level install entry.
+
+    Returns:
+        ``False`` also for a harness the manifest does not list.
+    """
     rules = rules_for(harness_name)
     return rules is not None and any(entry.user_level for entry in rules.install)
 
@@ -54,6 +60,12 @@ def shared_scope(harness_name: str) -> AbstractContextManager[None]:
     outermost lock, before the per-(harness, root) install lock. It is not
     re-entrant: do not take it again inside. A harness with no user-level entry
     gets a no-op scope.
+
+    Args:
+        harness_name: The harness's package name.
+
+    Returns:
+        A context manager that holds the lock while it is open.
     """
     if not writes_user_level(harness_name):
         return contextlib.nullcontext()
@@ -66,7 +78,11 @@ _F = TypeVar("_F", bound=Callable[..., Any])
 
 
 def locked_for_harness(func: _F) -> _F:
-    """Run *func* inside :func:`shared_scope` of its ``harness_name`` argument."""
+    """Run *func* inside :func:`shared_scope` of its ``harness_name`` argument.
+
+    Returns:
+        The wrapped function, with the same signature.
+    """
     signature = inspect.signature(func)
 
     @functools.wraps(func)

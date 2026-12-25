@@ -1,0 +1,87 @@
+# Apothem install sources: the members an earlier release shipped that this
+# release does not.
+#
+# An install or update removes the copy an earlier release wrote of each
+# member listed here, and an uninstall removes it too, but only as far as the
+# latest install record at that root shows Apothem wrote it, with the content
+# it recorded (see src/apothem/harnesses/_shared/install_driver_retire.py). A
+# file the user wrote or changed under the same name stays.
+#
+# Schema:
+#   sources:
+#     <source folder>:   A manifest install source, relative to the package
+#                        root (src/apothem/), without its trailing slash.
+#       - <member>       A top-level member of that folder as it was shipped:
+#                        a file name with its extension (`fortress.md`) or a
+#                        folder name (`workflow`). Each install entry, and
+#                        each manifest `retired` entry, whose source is that
+#                        folder maps the member to the path it wrote, the
+#                        way it maps a member it ships now (a command becomes
+#                        `<name>/` as a skill, `<name>.toml` for Gemini CLI;
+#                        an agent becomes `<name>.toml` for Codex,
+#                        `<name>.agent.md` for GitHub Copilot).
+#
+# The list is every member of an install source folder in a release tag
+# (git tag -l 'v*') that the same folder no longer holds. A member may still
+# ship from another folder: `projectify` was a command and a skill and is now a
+# command. Where the harness has a commands folder, its old skill folder is
+# removed; where a command becomes a skill folder, the install still writes
+# that path, so an update leaves it to the install.
+# tests/unit/test_retired_name_cleanup.py checks the list against those tags
+# when the checkout has them, and checks that no listed member ships again
+# from the folder it is listed under.
+#
+# harnesses:
+#   <harness>:       A manifest harness key (src/apothem/lib/
+#                    propagation-manifest.yaml).
+#     - <name>       A name an earlier release recorded that harness's
+#                    installs under: the folder of its install ledger under
+#                    ~/.apothem/state/. The ledger reads those records as the
+#                    harness's oldest, so an update, uninstall or rollback
+#                    through the harness finds such an install and removes
+#                    what it wrote, as far as the record shows Apothem wrote
+#                    it (see src/apothem/lib/install_ledger.py). A name is
+#                    listed under one harness only and is not itself a key.
+
+sources:
+  agents:
+    - codebase-explorer.md
+    - test-runner.md
+  commands:
+    - code-review.md
+    - fortress.md
+    - github-deploy-fresh.md
+    - github-deploy-next.md
+    - perf-audit.md
+    - release-readiness.md
+    - workflow.md
+  conformity:
+    - file_header_grep.py
+  output-styles:
+    - concise-engineer.md
+    - default.md
+  rules:
+    - auto-memory-topic-files.md
+    - context-management-budget.md
+    - determinism.md
+    - large-file-generation.md
+    - large-file-reading.md
+    - multi-agent-workflow-shape.md
+    - multi-agent-workflow.md
+    - option-annotation-form.md
+    - option-annotation.md
+    - source-accessibility-scaling-tells.md
+    - source-accessibility.md
+  schemas:
+    - authorship-header.txt
+    - header-exceptions.txt
+    - header-visibility.yaml
+  skills:
+    - multi-source-research
+    - projectify
+    - source-synthesis
+    - workflow
+
+harnesses:
+  grok_build:
+    - cursor

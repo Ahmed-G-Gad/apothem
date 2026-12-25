@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The write-boundary check is case-fold-aware on case-insensitive volumes.
 
 On a case-insensitive filesystem (the macOS default; Windows), a target that
@@ -71,4 +69,4 @@ def test_case_variant_within_root_classified_per_filesystem(tmp_path: Path) -> N
     else:
         assert result is not None
         assert result.outcome == "error"
-        assert "escapes the allowed materialization root" in result.message
+        assert "escapes the folders Apothem may write to" in result.message

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem verify`` — verify a harness adapter installation."""
 
 from __future__ import annotations
@@ -25,6 +23,7 @@ from apothem.cli._helpers import (
     _EXIT_EXPECTED,
     _Adapter,
     _adapter_failure_result,
+    _adapter_harness_root,
     _adapter_resolve_output_path,
     _CliUserError,
     _drift_state,
@@ -39,8 +38,13 @@ from apothem.cli._helpers import (
     _project_option,
     _resolve_profile_path,
     _resolve_project_root,
+    _run_step,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._missing_block_report import (
+    missing_block_paths,
+    missing_block_text,
+)
 from apothem.cli._stray_begin_report import (
     record_lists,
     size_limited,
@@ -49,6 +53,7 @@ from apothem.cli._stray_begin_report import (
 )
 from apothem.cli._user_level_report import is_project_scope, verify_hint
 from apothem.lib.install_advisories import instruction_override_advisories
+from apothem.lib.next_command import inline_command
 from apothem.lib.profile import ProfileValidationError
 from apothem.lib.propagation import user_home
 
@@ -68,12 +73,11 @@ def verify(
     no_color: bool,
     json_flag: bool,
 ) -> None:
-    """Verify a harness adapter installation.
+    """Check that a harness's installed files are in place.
 
-    Without ``--profile`` the check is structural: every managed target must be
-    present and valid. With ``--profile`` the check additionally requires
-    profile fidelity, so a present-but-drifted install fails verify — answering
-    "is THIS profile faithfully installed?" rather than merely "does it exist?".
+    Without --profile, verify checks that every file Apothem manages is present
+    and valid. With --profile it also checks that they match that profile, so an
+    install that has drifted from it fails.
     """
     fmt = resolve_format(output_format, json_flag)
     con = get_console(no_color=no_color, quiet=quiet)
@@ -130,6 +134,7 @@ def verify(
         no_color=no_color,
         project_root=project_root,
         shared_profile=shared_profile,
+        profile_path=profile_path,
     )
     results: list[dict[str, object]] = []
     warnings: list[dict[str, object]] = (
@@ -195,13 +200,17 @@ def _excludes_profile(
 
 @dataclass(frozen=True)
 class _VerifySweep:
-    """The fixed inputs every verify row is computed against."""
+    """The fixed inputs every verify row is computed against.
+
+    ``shared_profile`` and ``profile_path`` are set together, by ``--profile``.
+    """
 
     fmt: str
     con: Console
     no_color: bool
     project_root: Path | None
     shared_profile: dict[str, Any] | None
+    profile_path: Path | None = None
 
 
 def _verify_row(
@@ -213,6 +222,7 @@ def _verify_row(
     yields an error row with ``verified`` false rather than aborting the batch.
     """
     project_root = sweep.project_root
+    project = project_root if is_project_scope(adapter) else None
     try:
         installed = bool(
             _invoke_with_project(adapter.is_installed, project=project_root)
@@ -234,7 +244,8 @@ def _verify_row(
             failure["drift"] = "error"
         if sweep.fmt != "json":
             get_error_console(no_color=sweep.no_color).print(
-                f"[red]✗[/] [cyan]{harness_id}[/] verify failed: {escape(str(exc))}"
+                f"[red]✗[/] [cyan]{harness_id}[/] verify failed: "
+                f"{escape(str(exc) + _run_step('for the fix', 'doctor', project=project_root))}"
             )
         return failure
     # With --profile the verdict is structural presence AND profile
@@ -264,6 +275,7 @@ def _verify_row(
             sweep.project_root,
             output_path,
             installed=installed,
+            profile=sweep.profile_path,
         )
     )
     if sweep.fmt != "json":
@@ -273,7 +285,15 @@ def _verify_row(
             output_path,
             verified_struct,
             drift,
-            names_files="stray_begin" in row,
+            names_files="stray_begin" in row or "missing_block" in row,
+            repair=_repair_step(
+                harness_id,
+                project,
+                sweep.profile_path,
+                installed=installed,
+                notes=notes,
+                drifted=verified_struct,
+            ),
         )
         for note in notes:
             sweep.con.print(f"  [yellow]Note:[/] {escape(note)}")
@@ -288,13 +308,16 @@ def _failure_notes(
     output_path: Path,
     *,
     installed: bool,
+    profile: Path | None = None,
 ) -> list[str]:
     """Add why the structural check failed to *row*; return the notes to print.
 
     Says it where the cause is one the operator can act on, so the fix is not a
     guess: ``user_level`` names the user-home folders that are missing or not
     Apothem's, or that Apothem cannot prove it wrote (see
-    :func:`_user_level_hint`), and ``stray_begin`` names each file that holds a
+    :func:`_user_level_hint`), ``missing_block`` names each file that lost
+    Apothem's block (see :func:`_missing_block_note`), and ``stray_begin``
+    names each file that holds a
     BEGIN marker with no END marker, two or more whole blocks, or marker pairs
     no rule can place, such as Apothem's block inside a code block of the
     operator's (install and update keep such a marker, leave a file with two
@@ -303,14 +326,34 @@ def _failure_notes(
     """
     notes: list[str] = []
     hint = _user_level_hint(
-        harness_id, adapter, project_root, output_path, installed=installed
+        harness_id,
+        adapter,
+        project_root,
+        output_path,
+        installed=installed,
+        profile=profile,
     )
     if hint is not None:
         row["user_level"] = hint
         notes.append(str(hint["message"]))
-    stray, note = _stray_begin_note(harness_id, adapter, project_root)
+    stray, note = _stray_begin_note(harness_id, adapter, project_root, profile)
     if stray:
         row["stray_begin"] = {"files": [str(path) for path in stray], "message": note}
+        notes.append(note)
+    missing, note = _missing_block_note(
+        harness_id,
+        adapter,
+        project_root,
+        output_path,
+        profile,
+        stray=stray,
+        installed=installed,
+    )
+    if missing:
+        row["missing_block"] = {
+            "files": [str(path) for path in missing],
+            "message": note,
+        }
         notes.append(note)
     if notes:
         row["message"] = "; ".join([str(row["message"]), *notes])
@@ -346,28 +389,39 @@ def _user_level_hint(
     output_path: Path,
     *,
     installed: bool,
+    profile: Path | None = None,
 ) -> dict[str, object] | None:
     """Return why a failed verify points at the user-home folders, or ``None``.
 
     The install root is the one the adapter's ``verify`` checks: the
-    ``--project`` root of a project-scope harness, the folder that holds the
-    output path of a user-scope one. For a harness that is not installed
+    ``--project`` root of a project-scope harness, the harness folder of a
+    user-scope one. For a harness that is not installed
     there, the unproven and unlisted pass is skipped (its update would install
     a harness the operator did not choose); the missing-folder note stays as
     it was.
     """
     try:
+        project = project_root if is_project_scope(adapter) else None
         if not installed:
-            return verify_hint(harness_id)
+            return verify_hint(harness_id, installed=False)
         if is_project_scope(adapter):
-            return verify_hint(harness_id, project_root=project_root)
-        return verify_hint(harness_id, harness_root=output_path.parent)
+            return verify_hint(
+                harness_id, project_root=project_root, project=project, profile=profile
+            )
+        return verify_hint(
+            harness_id,
+            harness_root=_adapter_harness_root(adapter, output_path),
+            profile=profile,
+        )
     except OSError:
         return None
 
 
 def _stray_begin_note(
-    harness_id: str, adapter: _Adapter, project_root: Path | None
+    harness_id: str,
+    adapter: _Adapter,
+    project_root: Path | None,
+    profile: Path | None = None,
 ) -> tuple[list[Path], str]:
     """Return the files whose markers fail *harness_id*'s verify, and the note.
 
@@ -384,13 +438,56 @@ def _stray_begin_note(
     stray = stray_begin_paths(entry, adapter, project_root)
     if not stray:
         return [], ""
+    project = project_root if is_project_scope(adapter) else None
+    update, verify = (
+        inline_command(action, harness=harness_id, project=project, profile=profile)
+        for action in ("update", "verify")
+    )
     note = stray_begin_note(
         stray,
-        then="run apothem update and apothem verify again",
+        then=f"run {update}, then {verify}",
         listed=record_lists(entry, adapter, project_root),
         limited=size_limited(entry),
     )
     return stray, note
+
+
+def _missing_block_note(
+    harness_id: str,
+    adapter: _Adapter,
+    project_root: Path | None,
+    output_path: Path,
+    profile: Path | None = None,
+    *,
+    stray: list[Path],
+    installed: bool,
+) -> tuple[list[Path], str]:
+    """Return the files that lost Apothem's block, and the note that says so.
+
+    The note ends with the update that writes the block back. A missing file
+    at *output_path* is left out, because the harness's own line already names
+    it with that command, and so are the *stray* files, which have a note of
+    their own. No files and an empty note for a harness id the registry does
+    not know (a test double), or when no file lost its block.
+    """
+    try:
+        entry = _pkg.get_harness_entry(harness_id)
+    except KeyError:
+        return [], ""
+    found = missing_block_paths(
+        entry, adapter, project_root, stray=stray, installed=installed
+    )
+    missing = [path for path in found if path != output_path or path.exists()]
+    if not missing:
+        return [], ""
+    note = missing_block_text(missing, entry, adapter, project_root) + _run_step(
+        "to write the block back and keep your own text",
+        "update",
+        harness=harness_id,
+        project=project_root if is_project_scope(adapter) else None,
+        profile=profile,
+    )
+    return missing, note
 
 
 def _verify_message(
@@ -406,6 +503,37 @@ def _verify_message(
     return "managed targets verified"
 
 
+def _repair_step(
+    harness_id: str,
+    project: Path | None,
+    profile: Path | None,
+    *,
+    installed: bool,
+    notes: list[str],
+    drifted: bool = False,
+) -> str:
+    """Return the ending of a failed verify line that says what to do.
+
+    The update names *project*, the folder of a project-scope harness, and
+    *profile*, the one ``--profile`` gave, so it applies the profile that was
+    checked. *drifted* says that the files are in place but hold another profile.
+    A harness that is not installed gets no command, because an update would
+    install a harness the operator may not want. A failure with notes gets
+    nothing here: the notes under the line give the steps.
+    """
+    if notes:
+        return ""
+    if not installed:
+        return "; it is not installed"
+    return _run_step(
+        "to apply the profile" if drifted else "to repair it",
+        "update",
+        harness=harness_id,
+        project=project,
+        profile=profile,
+    )
+
+
 def _print_verify_line(
     con: Console,
     harness_id: str,
@@ -414,11 +542,13 @@ def _print_verify_line(
     drift: str | None,
     *,
     names_files: bool = False,
+    repair: str = "",
 ) -> None:
     """Print one harness's verify verdict (plain mode).
 
     With *names_files* the failure is printed without the adapter's output path:
     the note under the line names the files to fix, which can be other files.
+    *repair* ends any other failing line (see :func:`_repair_step`).
     """
     if verified_struct and drift != "drift":
         con.print(
@@ -428,12 +558,12 @@ def _print_verify_line(
     elif verified_struct:
         con.print(
             f"[red]✗[/] [cyan]{harness_id}[/] is installed but drifted "
-            f"from the profile at {escape(str(output_path))}"
+            f"from the profile at {escape(str(output_path) + repair)}"
         )
     elif names_files:
         con.print(f"[red]✗[/] [cyan]{harness_id}[/] is NOT verified")
     else:
         con.print(
             f"[red]✗[/] [cyan]{harness_id}[/] is NOT verified "
-            f"(expected path: {escape(str(output_path))})"
+            f"(expected path: {escape(str(output_path))}){escape(repair)}"
         )

@@ -1,6 +1,4 @@
-// SPDX-License-Identifier: MIT
-
-// Build llms.txt and llms-full.txt for the apothem documentation site.
+// Build llms.txt and llms-full.txt for the Apothem documentation site.
 //
 // Walks site/content/docs/**/*.{md,mdx}, then emits two artifacts into
 // site/public/:
@@ -135,7 +133,7 @@ function parseDoc(raw) {
 		}
 		text = text.slice(fmMatch[0].length);
 	}
-	// Strip a leading SPDX banner if present, in either the Markdown HTML-comment
+	// Strip a leading comment block if present, in either the Markdown HTML-comment
 	// form (`<!-- ... -->`) or the MDX expression-comment form (`{/* ... */}`)
 	// that MDX content pages carry.
 	text = text.replace(/^\s*<!--[\s\S]*?-->\s*/, '');
@@ -143,6 +141,7 @@ function parseDoc(raw) {
 	return { frontmatter: fm, body: text.trim() };
 }
 
+// The value without the quotes around it.
 function unquote(v) {
 	if (
 		(v.startsWith('"') && v.endsWith('"')) ||
@@ -168,6 +167,7 @@ function topSegment(absPath) {
 	return rel.length > 1 ? rel[0] : '';
 }
 
+// The page's text without code blocks and imports.
 function plainTextBody(body) {
 	// Remove fenced code blocks and reduce remaining lines to plain prose.
 	return body
@@ -178,6 +178,7 @@ function plainTextBody(body) {
 		.trim();
 }
 
+// Write both files from the English pages.
 function main() {
 	assertLocaleParity();
 	const files = walk(DOCS_ROOT);
@@ -202,9 +203,9 @@ function main() {
 	// The llmstxt.org format expects the summary as a blockquote immediately
 	// after the H1.
 	compact.push(
-		'> apothem is a host-agnostic AI-harness configuration manager. It reads ' +
+		'> Apothem is a host-agnostic AI-harness configuration manager. It reads ' +
 			'one shared profile and materializes harness-native configuration for ' +
-			'Claude Code, Cursor, Gemini CLI, GitHub Copilot, and every other ' +
+			'Claude Code, Grok Build, Gemini CLI, GitHub Copilot, and every other ' +
 			'registered adapter. This file indexes the primary documentation pages.',
 	);
 	compact.push('');
@@ -247,6 +248,7 @@ function main() {
 	);
 }
 
+// A title made from the file name, for a page that declares none.
 function basenameTitle(absPath) {
 	const base = absPath.split(sep).pop().replace(/\.(md|mdx)$/i, '');
 	return base.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());

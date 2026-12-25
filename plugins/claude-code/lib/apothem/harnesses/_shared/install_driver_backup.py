@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Backup capture, atomic write, restore, and install-ledger projection."""
 
 from __future__ import annotations
@@ -24,9 +22,7 @@ from .install_driver_pathsafety import (
     _normalized,
     _remove_tree_keeping_links,
     _root_for,
-    _skip_links_into,
     _validate_target_path,
-    _within_allowed_root,
     _write_boundary,
     kept_links_detail,
 )
@@ -36,6 +32,7 @@ from .install_driver_types import (
     MaterializationResult,
     MaterializationRun,
     _result,
+    note_write,
 )
 
 
@@ -146,7 +143,11 @@ def _replace_path(
 
 
 def backup_file_to_sibling(target: Path) -> Path | None:
-    """Rename *target* to a timestamped sibling backup when it is a file."""
+    """Rename *target* to a timestamped sibling backup when it is a file.
+
+    Returns:
+        The backup's path, or ``None`` when *target* is not a file.
+    """
     if not target.is_file():
         return None
     home_write_guard.refuse_real_home_write(target, operation="rename")
@@ -245,6 +246,9 @@ def backup_existing(
     :func:`restore_backup` reconstructs against. While a pytest test runs, a
     backup root in the account's real home is refused before any folder is made
     (see :mod:`apothem.lib.home_write_guard`).
+
+    Returns:
+        The backup's path, or ``None`` when there is nothing at *target*.
     """
     from apothem.harnesses._shared import install_driver
 
@@ -264,6 +268,7 @@ def backup_existing(
     else:
         backup = _reserve_unique_backup(base, is_dir=False)
         shutil.copy2(target, backup)
+    note_write(target, backup=backup)
     return backup
 
 
@@ -287,7 +292,24 @@ def write_bytes_safely(
     source: Path | None = None,
     allowed_root: Path | None = None,
 ) -> MaterializationResult:
-    """Write bytes with no-op detection, backup-before-replace, and atomic swap."""
+    """Write bytes with no-op detection, backup-before-replace, and atomic swap.
+
+    Args:
+        target: The file to write.
+        content: Its new bytes.
+        install_root: The folder being installed into.
+        harness_name: The harness the backup is filed under.
+        operation: The operation name the result carries.
+        source: The file the bytes came from, for the result.
+        allowed_root: The folder writes must stay in, *install_root* by default.
+
+    Returns:
+        ``created``, ``updated``, or ``unchanged`` when the file already holds
+        *content*; ``error`` when the target is refused or the system refuses the write.
+
+    Raises:
+        RealHomeWriteError: When a test would write into the real home.
+    """
     from apothem.harnesses._shared import install_driver
 
     target_error = _validate_target_path(
@@ -354,6 +376,8 @@ def write_bytes_safely(
             source=source,
             backup_path=backup,
         )
+    if not existed:
+        note_write(target)
     return _result(
         "updated" if existed else "created",
         operation,
@@ -415,52 +439,6 @@ def _install_lock_path(harness_name: str, root: Path) -> Path:
     return install_ledger.STATE_ROOT / harness_name / f"{digest}.install.lock"
 
 
-def _compensating_rollback(
-    results: list[MaterializationResult], *, allowed_root: Path
-) -> None:
-    """Undo the on-disk writes recorded in *results* (newest first).
-
-    Reverses a partially-applied install pass: a target with a captured backup is
-    restored from it (the operator's prior bytes or tree); a target written fresh
-    (no backup) is removed (its pre-install state was absence). Targets outside
-    *allowed_root*, and targets the real-home guard refuses during a test (see
-    :func:`apothem.lib.home_write_guard.would_refuse`), are skipped defensively.
-    Best-effort and exception-safe — it
-    runs from an ``except`` handler that re-raises the original failure, so it must
-    not raise itself.
-    """
-    for result in reversed(results):
-        if result.outcome not in {"created", "updated"}:
-            continue
-        target = Path(result.path)
-        if (
-            _is_link(target)
-            or not _within_allowed_root(_normalized(target), _normalized(allowed_root))
-            or home_write_guard.would_refuse(target)
-        ):
-            continue
-        # A link inside a folder being put back is the operator's: it stays,
-        # and the copy goes around it rather than through it.
-        with contextlib.suppress(OSError):
-            if result.backup_path:
-                backup = Path(result.backup_path)
-                if backup.is_dir():
-                    kept = _remove_tree_keeping_links(target) if target.is_dir() else []
-                    shutil.copytree(
-                        backup,
-                        target,
-                        dirs_exist_ok=True,
-                        ignore=_skip_links_into(backup, target, kept),
-                    )
-                elif backup.is_file():
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(backup, target)
-            elif target.is_dir():
-                _remove_tree_keeping_links(target)
-            elif target.exists():
-                target.unlink()
-
-
 def _written_data_home(run: MaterializationRun) -> str | None:
     """Return the shared data home *run* wrote its data stores under, if any.
 
@@ -506,6 +484,9 @@ def record_install(
     uninstall can remove them once empty. A dry-run pass records nothing
     (returns ``None``); a pass that wrote nothing still records an empty-target
     install marker so the harness+root has a latest record.
+
+    Returns:
+        The record appended, or ``None`` for a dry run.
     """
     if run.dry_run:
         return None
@@ -542,6 +523,9 @@ def finalize_install(
     plugin shim, a direct adapter call) writes the ledger record uniformly at the
     one layer that sees the complete run — manifest targets, the projected
     instruction anchor, and any materializer-rendered native config alike.
+
+    Returns:
+        *run* itself.
     """
     record_install(run, root=root, missing_before=missing_before)
     return run
@@ -587,6 +571,10 @@ def restore_backup(
     a restore must never write there. Nothing in the CLI calls this function
     today (rollback restores each recorded ``backup_ref`` directly); a caller
     that adds one must pass the root the original install used.
+
+    Returns:
+        One result per file restored; one ``skipped`` result when there is no such
+        backup set.
 
     Raises:
         ValueError: When neither *harness_root* nor *project_root* is supplied.

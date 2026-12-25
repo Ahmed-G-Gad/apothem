@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """On a hook error, the plan-write-guard runtime is advisory (fail-OPEN).
 
 The EN-1 ratified posture

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Regenerate, or verify, the hash-locked requirement files CI installs.
 
 CI installs its Python dependencies from the files in ``scripts/ci/`` with
@@ -87,7 +85,6 @@ TABLE_RELPATH = "scripts/dev/ci_lock_table.py"
 # release has been public at least this long.
 DEFAULT_COOLDOWN_DAYS = 7
 
-_SPDX = "SPDX-License-" + "Identifier: MIT"
 _LOCKED_AS_OF_PREFIX = "# Locked as of: "
 _COOLDOWN_PREFIX = "# Cooldown: "
 _CUTOFF_PREFIX = "# Cutoff: "
@@ -118,7 +115,11 @@ class ParsedHeader:
     uv_version: str | None = None
 
     def missing(self) -> list[str]:
-        """Return the labels of the header lines the file does not carry."""
+        """Return the labels of the header lines the file does not carry.
+
+        Returns:
+            The labels, in the order the header writes them.
+        """
         found = {
             "Locked as of": self.locked_as_of,
             "Cooldown": self.cooldown_days,
@@ -136,6 +137,19 @@ def timestamp_for_date(date_text: str) -> str:
 
     A full UTC timestamp is recorded because uv reads a bare date in the host's
     local time zone.
+
+    Args:
+        date_text: The date.
+
+    Returns:
+        The timestamp.
+
+    Raises:
+        ValueError: *date_text* has another shape, or is no calendar date.
+
+    Example:
+        >>> timestamp_for_date("2026-03-01")
+        '2026-03-01T00:00:00Z'
     """
     if not _DATE_RE.match(date_text):
         raise ValueError(f"lock date {date_text!r} is not YYYY-MM-DD")
@@ -151,6 +165,17 @@ def cutoff_timestamp(locked_as_of: str, cooldown_days: int) -> str:
 
     ``locked_as_of`` is a lock-date timestamp from ``timestamp_for_date``; the
     result is the same kind of timestamp, ``cooldown_days`` earlier.
+
+    Returns:
+        The timestamp.
+
+    Raises:
+        ValueError: The cooldown is negative or too long, or *locked_as_of* has another
+            shape.
+
+    Example:
+        >>> cutoff_timestamp("2026-03-01T00:00:00Z", 7)
+        '2026-02-22T00:00:00Z'
     """
     if cooldown_days < 0:
         raise ValueError(f"cooldown {cooldown_days} is negative; use 0 or more days")
@@ -170,7 +195,14 @@ def today_utc() -> str:
 
 
 def uv_version_from_output(output: str) -> str:
-    """Return the version in ``uv --version`` output such as ``uv 0.11.14 (...)``."""
+    """Return the version in ``uv --version`` output such as ``uv 0.11.14 (...)``.
+
+    Returns:
+        The version alone.
+
+    Raises:
+        ValueError: *output* does not start with ``uv`` and a version.
+    """
     match = _UV_VERSION_RE.match(output.strip())
     if match is None:
         raise ValueError(f"cannot read a uv version from {output!r}")
@@ -178,11 +210,17 @@ def uv_version_from_output(output: str) -> str:
 
 
 def render_header(lock: Lock, stamp: Stamp) -> str:
-    """Return the comment header written above the compiled requirements."""
+    """Return the comment header written above the compiled requirements.
+
+    Args:
+        lock: The row of the lock table the file belongs to.
+        stamp: The dates and the uv version to record.
+
+    Returns:
+        The comment lines, ending in a newline.
+    """
     days = f"{stamp.cooldown_days} day" + ("" if stamp.cooldown_days == 1 else "s")
     lines = [
-        f"# {_SPDX}",
-        "",
         *_wrap_comment(f"Hash-locked requirements for CI: {lock.purpose}."),
         *_wrap_comment(f"Installed by {lock.installed_by}. Install command:"),
         f"#   python -m pip install --require-hashes -r {lock.relpath}",
@@ -196,8 +234,8 @@ def render_header(lock: Lock, stamp: Stamp) -> str:
             f"One universal lock for Python {lock.python_floor} and later on every "
             "platform: a line that carries an environment marker applies only where "
             "the marker is true. Every package carries the hashes of all its files, "
-            "wheels and sdist, so an interpreter without a wheel yet (the advisory "
-            "pre-release cell) builds from the hashed sdist; pip prefers a wheel "
+            "wheels and sdist, so an interpreter that a package has no wheel for "
+            "builds it from the hashed sdist; pip prefers a wheel "
             "wherever one exists. pip checks hashes only when it downloads: a runner "
             'that already has a version reports "Requirement already satisfied" and '
             "verifies nothing."
@@ -266,6 +304,12 @@ def parse_header(text: str) -> ParsedHeader:
     """Return the dates and the uv version recorded in a lock header.
 
     A line that is missing, or whose value is malformed, reads as ``None``.
+
+    Args:
+        text: The lock file's text.
+
+    Returns:
+        The recorded values.
     """
     locked_as_of: str | None = None
     cooldown_days: int | None = None
@@ -295,6 +339,9 @@ def requirement_entries(text: str) -> dict[str, tuple[str, ...]]:
     Comments and blank lines are ignored and ``\\`` continuations are joined, so
     two files with the same requirements compare equal whatever their header.
     The key is the text before the first ``--hash``, whitespace-normalised.
+
+    Returns:
+        Requirement -> its hashes.
     """
     entries: dict[str, tuple[str, ...]] = {}
     pending: list[str] = []
@@ -327,6 +374,9 @@ def diff_summary(committed: str, fresh: str) -> list[str]:
     Returns an empty list when the requirement lines and their hashes agree.
     A package is identified by its name and marker, so a version change reads as
     one line and a package present on one side only reads as added or removed.
+
+    Returns:
+        One message per package that differs.
     """
     old = {
         _slot(key): (key, hashes)
@@ -363,7 +413,16 @@ def _slot(key: str) -> tuple[str, str]:
 
 
 def compose_lock(lock: Lock, body: str, stamp: Stamp) -> str:
-    """Return the full file text: the header, a blank line and the requirements."""
+    """Return the full file text: the header, a blank line and the requirements.
+
+    Args:
+        lock: The row of the lock table the file belongs to.
+        body: The requirements uv compiled.
+        stamp: The dates and the uv version to record.
+
+    Returns:
+        The text, with LF line endings.
+    """
     normalised = body.replace("\r\n", "\n").lstrip("\n")
     if not normalised.endswith("\n"):
         normalised += "\n"
@@ -380,6 +439,9 @@ def compile_command(
     ``requirements-ci-pip.txt`` and replace it on install. Each cooldown exception
     of the row goes to uv as ``--exclude-newer-package``; ``refresh`` and ``check``
     refuse one the cutoff has passed before they get here.
+
+    Returns:
+        The command as a list, ready to run without a shell.
     """
     command = [
         uv,
@@ -424,7 +486,14 @@ def _find_uv() -> str:
 
 
 def read_uv_version(uv: str) -> str:
-    """Return the version of the ``uv`` executable."""
+    """Return the version of the ``uv`` executable.
+
+    Returns:
+        The version alone.
+
+    Raises:
+        RuntimeError: ``uv --version`` failed.
+    """
     result = subprocess.run(  # noqa: S603 - fixed argv: uv resolved by shutil.which
         [uv, "--version"], capture_output=True, text=True, check=False
     )
@@ -441,6 +510,12 @@ def compile_lock(
     The output path is new on every call, so uv has no earlier pins to reuse as
     preferences and resolves every package to the newest release uploaded before
     ``cutoff``.
+
+    Returns:
+        The requirements, without a header.
+
+    Raises:
+        RuntimeError: uv could not resolve them.
     """
     output = work_dir / lock.filename
     command = compile_command(lock, cutoff, output, uv=uv)
@@ -477,7 +552,15 @@ def refresh(
     uv: str,
     cooldown_days: int = DEFAULT_COOLDOWN_DAYS,
 ) -> list[Path]:
-    """Compile every lock as of ``date_text`` less the cooldown and write it."""
+    """Compile every lock as of ``date_text`` less the cooldown and write it.
+
+    Returns:
+        The files written.
+
+    Raises:
+        RuntimeError: A cooldown exception is out of date, or uv failed; no file was
+            written.
+    """
     locked_as_of = timestamp_for_date(date_text)
     cutoff = cutoff_timestamp(locked_as_of, cooldown_days)
     for lock in LOCKS:
@@ -555,7 +638,15 @@ def _recorded_stamp(lock: Lock, text: str) -> Stamp | str:
 
 
 def check(repo_root: Path, uv: str) -> list[str]:
-    """Return one message per committed lock that differs from a fresh compile."""
+    """Return one message per committed lock that differs from a fresh compile.
+
+    Args:
+        repo_root: The repository root.
+        uv: The path of the ``uv`` executable.
+
+    Returns:
+        The messages; empty when every lock is current.
+    """
     problems: list[str] = []
     uv_version = read_uv_version(uv)
     with tempfile.TemporaryDirectory(prefix="apothem-ci-locks-") as tmp:
@@ -605,7 +696,15 @@ def check(repo_root: Path, uv: str) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the refresh (default) or the ``--check`` comparison."""
+    """Run the refresh (default) or the ``--check`` comparison.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 on success, 1 when a lock differs or uv failed, 2 for a value that cannot be
+        used.
+    """
     parser = argparse.ArgumentParser(
         description="Regenerate the hash-locked CI requirement files in scripts/ci/.",
     )

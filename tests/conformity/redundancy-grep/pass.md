@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Fixture: pass
 
 This fixture demonstrates a single Markdown file whose prose carries

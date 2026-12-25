@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify logic for the github-copilot harness adapter."""
 
 from __future__ import annotations

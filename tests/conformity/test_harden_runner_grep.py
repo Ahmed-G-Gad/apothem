@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Regression tests for harden-runner egress-policy resolution.
 
 A reusable workflow may parameterize ``egress-policy`` via a

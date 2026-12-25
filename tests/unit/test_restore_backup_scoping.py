@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Rollback must restore only the record's own backups, not a sibling pass's.
 
 Regression guard for the ``restore_backup`` ``only_refs`` scoping. The backup

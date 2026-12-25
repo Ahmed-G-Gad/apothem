@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # cross-platform-matrix-grep — fail fixture
 
 CI workflow with two drift classes: the OS axis omits `macos-latest`

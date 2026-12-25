@@ -1,0 +1,183 @@
+# Cloud copy: after each push to the default branch, copy the repository's files
+# to cloud storage that you own. The copy is one-way; nothing is read back.
+#
+# The job does nothing until you set it up:
+#   1. Make a remote named "dest" with `rclone config` (https://rclone.org).
+#      Any provider rclone supports works. Give it the narrowest access it offers.
+#   2. In the repository settings, create the environment "cloud-copy" and let
+#      only the default branch use it. Save the text of the rclone configuration
+#      file in it, as the secret CLOUD_COPY_RCLONE_CONF.
+#   3. Set the repository variable CLOUD_COPY_READY to "true".
+#   4. Start the workflow by hand. That run is a dry run unless you untick the box.
+#
+# The push trigger below names "main". If the default branch has another name,
+# put that name there; the job itself runs only on the default branch.
+#
+# Optional repository variables:
+#   CLOUD_COPY_PATH          folder inside the remote; default: the repository name
+#   CLOUD_COPY_DELETE_LIMIT  most files one run may remove from the copy; default: 200
+#   CLOUD_COPY_HISTORY       "true" also keeps the full Git history as one bundle file
+#
+# In that folder:
+#   current/          the files of the last copied commit
+#   removed/<run>/    what a run replaced or removed; the job never empties it
+#   history/          the bundle, when it is on
+#   copied-from.txt   the commit that current/ holds
+#
+# The job compares files by checksum. It stops on a remote that reports none, such
+# as an rclone "crypt" remote, before it changes anything.
+#
+# Only tracked files are copied, and a tracked file is copied whatever it holds,
+# so keep secrets out of the repository. The job adds no encryption of its own.
+
+name: Cloud copy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Show what would change, and change nothing
+        type: boolean
+        default: true
+      delete_limit:
+        description: Most files this run may remove from the copy (empty uses the usual limit)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# A newer push replaces a copy in progress. The next run finishes what an
+# interrupted one left, because it compares both sides again. A dry run changes
+# nothing, so it has a group of its own and never stops a copy.
+concurrency:
+  group: cloud-copy-${{ github.ref }}${{ inputs.dry_run && '-dry-run' || '' }}
+  cancel-in-progress: true
+
+jobs:
+  copy:
+    name: Copy to cloud storage
+    # Never on a fork, never from another branch, never before set-up.
+    if: >-
+      vars.CLOUD_COPY_READY == 'true'
+      && github.event.repository.fork == false
+      && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: cloud-copy
+      deployment: false
+    steps:
+      - name: Harden runner
+        # Its free tier covers public repositories only.
+        if: github.event.repository.private == false
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ vars.CLOUD_COPY_HISTORY == 'true' && '0' || '1' }}
+
+      - name: Install rclone
+        env:
+          # To update: take the linux-amd64.zip line from SHA256SUMS on the
+          # release page, and change both values together.
+          RCLONE_RELEASE: v1.76.1
+          RCLONE_SHA256: 76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31
+        run: |
+          set -euo pipefail
+          name="rclone-${RCLONE_RELEASE}-linux-amd64"
+          curl --retry 5 --retry-delay 2 --retry-all-errors -sSfL \
+            -o "${RUNNER_TEMP}/rclone.zip" \
+            "https://github.com/rclone/rclone/releases/download/${RCLONE_RELEASE}/${name}.zip"
+          echo "${RCLONE_SHA256}  ${RUNNER_TEMP}/rclone.zip" | sha256sum --check --strict
+          mkdir -p "${RUNNER_TEMP}/bin"
+          unzip -p "${RUNNER_TEMP}/rclone.zip" "${name}/rclone" > "${RUNNER_TEMP}/bin/rclone"
+          chmod 0755 "${RUNNER_TEMP}/bin/rclone"
+
+      - name: Copy
+        env:
+          DEST_CONF: ${{ secrets.CLOUD_COPY_RCLONE_CONF }}
+          DEST_PATH: ${{ vars.CLOUD_COPY_PATH || github.event.repository.name }}
+          DELETE_LIMIT: ${{ inputs.delete_limit || vars.CLOUD_COPY_DELETE_LIMIT || '200' }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          HISTORY: ${{ vars.CLOUD_COPY_HISTORY }}
+          # Fewer listing requests, where the provider can do it.
+          RCLONE_FAST_LIST: "true"
+        run: |
+          set -euo pipefail
+          umask 077
+          stop() { echo "::error::$1"; exit 1; }
+
+          [[ "${DELETE_LIMIT}" =~ ^[0-9]+$ ]] || stop "The delete limit must be a whole number."
+          # Read it as decimal: a leading zero would mean octal in the test below.
+          DELETE_LIMIT=$((10#${DELETE_LIMIT}))
+          [[ "${DEST_PATH}" =~ ^[A-Za-z0-9._\ /-]+$ && ! "${DEST_PATH}" =~ (^|/)\.\.?(/|$) ]] \
+            || stop "CLOUD_COPY_PATH may hold letters, digits, spaces and . _ - / only."
+          grep -q '^\[dest\]' <<< "${DEST_CONF}" \
+            || stop "The secret CLOUD_COPY_RCLONE_CONF is missing, or has no remote named dest."
+
+          work="$(mktemp -d "${RUNNER_TEMP}/cloud-copy.XXXXXX")"
+          trap 'rm -rf "${work}"' EXIT
+          printf '%s\n' "${DEST_CONF}" > "${work}/rclone.conf"
+          # Hide each credential on its own as well as the secret as a whole.
+          { sed -nE 's/^[a-z_]*(token|secret|pass|key|credentials)[a-z_]*[[:space:]]*=[[:space:]]*(.{8,})$/\2/p' "${work}/rclone.conf"
+            sed -nE 's/.*"refresh_token":"([^"]+)".*/\1/p' "${work}/rclone.conf"
+          } | while IFS= read -r value; do echo "::add-mask::${value}"; done
+          unset DEST_CONF
+
+          rc() { "${RUNNER_TEMP}/bin/rclone" --config "${work}/rclone.conf" "$@"; }
+          base="dest:${DEST_PATH}"
+          tree=(--links --exclude "/.git/**")
+
+          # What is here, and what is there. Exit code 3 means that the folder
+          # does not exist yet; any other failure stops before a change is made.
+          rc lsf -R --files-only "${tree[@]}" "${GITHUB_WORKSPACE}" | LC_ALL=C sort > "${work}/here"
+          [[ -s "${work}/here" ]] || stop "The checkout holds no files, so nothing was copied."
+          code=0
+          rc lsf -R --files-only "${base}/current" > "${work}/listed" || code=$?
+          [[ "${code}" == 0 || "${code}" == 3 ]] || stop "Could not list the copy (rclone exit code ${code})."
+          LC_ALL=C sort "${work}/listed" > "${work}/there"
+
+          LC_ALL=C comm -13 "${work}/here" "${work}/there" > "${work}/gone"
+          gone="$(wc -l < "${work}/gone")"
+          echo "Files here: $(wc -l < "${work}/here"). In the copy: $(wc -l < "${work}/there"). To remove: ${gone}."
+          if (( gone > DELETE_LIMIT )); then
+            head -n 20 "${work}/gone"
+            stop "This run would remove ${gone} files; the limit is ${DELETE_LIMIT}. Nothing was changed. If that is right, start the workflow by hand with a higher limit."
+          fi
+
+          # Compare content, because a checkout gives every file a new date.
+          rc backend features dest: | jq -e '(.Hashes // []) | length > 0' > /dev/null \
+            || stop "This remote reports no checksums, so changed files cannot be told apart. Use a remote that reports them."
+
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            rc sync "${tree[@]}" --checksum --dry-run --stats-one-line \
+              "${GITHUB_WORKSPACE}" "${base}/current"
+            echo "Dry run: nothing was changed." | tee -a "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          fi
+
+          removed="${base}/removed/$(date -u +%Y-%m-%dT%H-%M-%SZ)-${GITHUB_SHA::12}"
+          code=0
+          rc sync "${tree[@]}" --checksum --backup-dir "${removed}" --delete-after \
+            --max-duration 20m --stats 1m --stats-one-line \
+            "${GITHUB_WORKSPACE}" "${base}/current" || code=$?
+          [[ "${code}" != 10 ]] || stop "Time ran out before the copy was complete. Run the workflow again: it continues from here."
+          [[ "${code}" == 0 ]] || stop "The copy failed (rclone exit code ${code}). Run the workflow again: it continues from here."
+
+          rc check "${tree[@]}" "${GITHUB_WORKSPACE}" "${base}/current"
+
+          if [[ "${HISTORY}" == "true" ]]; then
+            git -C "${GITHUB_WORKSPACE}" bundle create "${work}/history.bundle" HEAD "${GITHUB_REF_NAME}" --tags
+            rc copyto "${work}/history.bundle" "${base}/history/${GITHUB_REPOSITORY##*/}.bundle"
+          fi
+          printf '%s\n%s\n%s\n' "${GITHUB_REPOSITORY}" "${GITHUB_SHA}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            | rc rcat "${base}/copied-from.txt"
+          echo "Copied ${GITHUB_SHA} and checked it. Files no longer in the repository, moved to removed/: ${gone}." \
+            | tee -a "${GITHUB_STEP_SUMMARY}"

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Hermetic git environment for test subprocesses.
 
 A test that runs git, directly or through a script under test, inherits the

@@ -1,43 +1,34 @@
 ---
-title: "Apothem बनाम हस्तचालित Trae कॉन्फ़िगरेशन"
-description: ".trae/rules/ के अंतर्गत Trae के नियमों को हाथ से बनाए रखना बनाम उन्हें Apothem के साझा प्रोफ़ाइल से रेंडर करना।"
+title: "Apothem बनाम हाथ से रखा गया Trae कॉन्फ़िगरेशन"
+description: "Trae के प्रोजेक्ट नियमों और एजेंट के लिए आप हाथ से क्या लिखते हैं, Apothem आपके लिए क्या लिखता है, और Apothem पर कैसे आएँ।"
 machineTranslated: true
-sourceHash: "a74a13015bc510bf"
+sourceHash: "6170dc8950b6a55c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Trae एक `.trae/rules/` डायरेक्टरी से नियम पढ़ता है जिसके वेंडर एंकर `project_rules.md`
-और `user_rules.md` हैं। Apothem का trae अडैप्टर साझा प्रोफ़ाइल से उस डायरेक्टरी में एक
-समर्पित `apothem-rules.md` फ़ाइल रेंडर करता है। यह पृष्ठ उस कॉन्फ़िग को हाथ से बनाए
-रखने की तुलना Apothem से प्रबंधित करने से करता है।
+Trae प्रोजेक्ट के नियम `.trae/rules/` से और ग्लोबल नियम `~/.trae/user_rules` से पढ़ता है ([rules](https://docs.trae.ai/ide/rules))।
 
-## प्रयास तुलना
+| क्या | हाथ से | Apothem से |
+| --- | --- | --- |
+| निर्देश | `.trae/rules/` में फ़ाइलें | एक फ़ाइल, `.trae/rules/apothem-rules.md`, आपकी फ़ाइलों के साथ |
+| स्किल और कमांड | `~/.trae/skills/` में फ़ोल्डर | उसी फ़ोल्डर में लिखे जाते हैं, हर प्रोजेक्ट के लिए एक ही कॉपी |
+| सबएजेंट | `.trae/agents/` में फ़ाइलें | उस फ़ोल्डर में बारह फ़ाइलें, रूपांतरित होकर |
+| हुक | `.trae/` या `~/.trae/` में [`hooks.json`](https://docs.trae.ai/ide/hook-configuration-reference) | इंस्टॉल नहीं होते |
 
-| कार्य | हस्तचालित कॉन्फ़िग | Apothem-प्रबंधित |
-| ---- | --------------- | --------------- |
-| नियम लिखना | `.trae/rules/` के अंतर्गत हर फ़ाइल हाथ से लिखें | साझा कॉर्पस से रेंडर |
-| Apothem सतह को अलग रखना | `project_rules.md` को अतिभारित न करना याद रखें | अडैप्टर एक समर्पित `apothem-rules.md` लिखता है |
-| नियमों को अन्य हार्नेसों के साथ संरेखित रखना | मैनुअल, प्रति टूल | `apothem update` पर स्वचालित |
-| पुनः उपयोग योग्य स्किल और कमांड साझा करना | हर स्किल फ़ोल्डर को हाथ से `~/.trae/skills/` में कॉपी करें और प्रतियों को अद्यतन रखें | अडैप्टर द्वारा `~/.trae/skills/` में लिखा जाता है, सभी प्रोजेक्ट के लिए एक ही प्रति, और `apothem update` पर रिफ़्रेश होता है |
-| कॉन्फ़िग सही है, यह सत्यापित करना | मैनुअल निरीक्षण | `apothem verify --harness trae --project <path>` |
+अपडेट, जाँच और हटाना हर टूल के लिए एक ही तरह से होता है: [हाथ से या Apothem से](/docs/comparison#by-hand-or-with-apothem) देखें, जिसमें यह भी बताया है कि फ़ाइलें खुद लिखना कब काफ़ी है।
 
-## Apothem क्या प्रबंधित करता है
+## क्या आपका ही रहता है
 
-trae अडैप्टर साझा नियमों को `.trae/rules/` के अंतर्गत एक समर्पित `apothem-rules.md`
-फ़ाइल में रेंडर करता है और ऑपरेटर-स्वामित्व वाले `project_rules.md` और `user_rules.md`
-एंकर को अछूता छोड़ देता है। Trae में कोई PreToolUse हुक नहीं है, इसलिए गार्डरेल का
-आशय किसी टूल-कॉल अवरोधन बिंदु के बजाय नियम के गद्य में रहता है। साझा नियमों में हर बदलाव
-अगले `apothem update` पर फ़ाइल को फिर से रेंडर करता है।
+- आपकी दूसरी नियम फ़ाइलें, आपके ग्लोबल नियम, आपके हुक और आपके MCP सर्वर।
 
-## माइग्रेशन पथ
+## Apothem पर आएँ
 
-1. यदि आपने अभी तक साझा प्रोफ़ाइल नहीं बनाई है, तो `apothem profile init` चलाएँ।
-2. अपनी मौजूदा `.trae/rules/` फ़ाइलों के नियमों को साझा कॉर्पस में ले जाएँ।
-3. `apothem-rules.md` फ़ाइल रेंडर करने के लिए `apothem install --harness trae --project <path>` चलाएँ।
-4. कॉन्फ़िग सही जगह पहुँची है, इसकी पुष्टि के लिए `apothem verify --harness trae --project <path>` चलाएँ।
-5. हर बाद के बदलाव के लिए `apothem update --harness trae --project <path>` का उपयोग करें।
+जिस नियम का हर टूल पालन करे, उसे [अपनी प्रोफ़ाइल](/docs/how-to/editing-the-profile) में `rules:` के नीचे रखें, और बाकी को वहीं रहने दें। फिर:
 
-## आगे पढ़ें
+```bash
+apothem install --harness trae --project <path>
+apothem verify --harness trae --project <path>
+```
 
-- [Trae अडैप्टर संदर्भ](/docs/harnesses/trae)
-- [तुलना अवलोकन](/docs/comparison)
+प्रोफ़ाइल बदलने या Apothem अपडेट करने के बाद `apothem update --harness trae --project <path>` चलाएँ।
+
+[Trae पेज](/docs/harnesses/trae) पर हर फ़ाइल, सीमा और ज्ञात समस्या दी गई है।

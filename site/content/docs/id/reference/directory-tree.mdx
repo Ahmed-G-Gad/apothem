@@ -1,66 +1,101 @@
 ---
-title: "Pohon Hierarki Direktori"
-description: "Peta visual struktur pohon sumber Apothem yang menampilkan artefak konfigurasi ekosistem, tingkatan runtime, serta lokasi aturan, perintah, keterampilan, pekerja terdelegasi, hook, dan berkas pendukung."
+title: "Pohon hierarki direktori"
+description: "Isi setiap folder repositori Apothem, dan apa ditaruh di mana dalam folder .apothem/ sebuah proyek."
 machineTranslated: true
-sourceHash: "845fc88a31063c08"
+sourceHash: "db6611a05e1dfa67"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**Peta struktural kanonik dari pohon sumber Apothem yang dirender sebagai
-graf Mermaid.** Setiap adaptor per-harness di bawah
-`src/apothem/harnesses/<harness>/` memproyeksikan pohon ini ke dalam direktori
-konfigurasi native milik harness (mis. `~/.claude/` untuk Claude Code). Kelas
-artefak utama yang dikirimkan Apothem (aturan, perintah, keterampilan, pekerja
-terdelegasi, hook, dan berkas pendukung) memiliki tempatnya di sini. Direktori
-state runtime (lokal-mesin, di-gitignore) disertakan untuk orientasi tetapi
-tidak pernah berisi artefak konfigurasi ekosistem.
+## Repositori
 
-## Tata Letak
+Sebagian besar folder memiliki `README.md` yang menjelaskan cara bekerja di dalamnya.
 
-```mermaid
-%%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-06-22 %%
-%% provenance: README.md (Quick Start · Location) %%
-%% cross-reference: site/content/docs/architecture/source-layout.mdx (Directory Layout summary) %%
-graph TD
-    accTitle: Apothem repository layout tree
-    accDescr: Top-down tree showing every top-level directory of the apothem repository with its purpose and key contents as a comprehensive navigation reference for contributors.
-    ROOT["apothem source tree<br/>(materializes into the harness config<br/>directory — e.g. ~/.claude/ for Claude Code)"]
-    ROOT --> CONFIG_FILES["Config files<br/>CLAUDE.md · README.md · CHANGELOG.md<br/>settings.json<br/>pyproject.toml · .gitignore · .markdownlint.json"]
-    ROOT --> RULES["src/apothem/rules/<br/>(.md files)"]
-    ROOT --> COMMANDS["commands/<br/>(slash-command bodies)"]
-    ROOT --> SKILLS["src/apothem/skills/<br/>{skill}/SKILL.md"]
-    ROOT --> AGENTS["src/apothem/agents/<br/>(flat *.md entry points)"]
-    ROOT --> HOOKS["src/apothem/hooks/"]
-    HOOKS --> HOOKS_LIB["lib/<br/>bootstrap.sh<br/>find-python.{ps1,sh} · find-pwsh.{ps1,sh}<br/>resolve_root.py"]
-    HOOKS --> HOOKS_MSGS["messages/<br/>(static context per event)"]
-    HOOKS --> HOOKS_PY["dispatch.py<br/>session_start_bootstrap.py<br/>emit_hook_context.py"]
-    ROOT --> TOOLS["scripts/dev/<br/>validate_hooks.py · validate_ecosystem.py<br/>chaos_pass.py · audit_all.py<br/>src/apothem/benchmarks/ · lib/"]
-    ROOT --> TESTS["tests/<br/>unit/ · integration/ · conformity/<br/>commands/ · packaging/ · property/ · hooks/"]
-    ROOT --> DOCS["site/content/docs/<br/>reference/ · architecture/<br/>governance/ · harnesses/<br/>runbooks/ · developer-guide.mdx"]
-    ROOT --> MEMORY["memory/<br/>MEMORY.md (index)<br/>promotion-ledger.md<br/>expertise-gap-log.md<br/>{topic}.md files"]
-    ROOT --> PLANS["plans/<br/>(per-suite folders<br/>PREAMBLE · MASTER-PLAN<br/>per-phase directories<br/>_spec/ · _inputs/ scratch tiers)"]
-    ROOT --> PROJECTS["projects/<br/>{hash}/<br/>memory/ · sessions/<br/>(per-project runtime state)"]
-    ROOT --> RUNTIME["runtime-data/<br/>history.jsonl · backups/<br/>(machine-local · gitignored)"]
-    classDef cfg fill:#fff5d6,stroke:#aa8800
-    classDef runtime fill:#e8f0ff,stroke:#3366aa,stroke-dasharray: 4 2
-    class CONFIG_FILES,RULES,COMMANDS,SKILLS,AGENTS,HOOKS,HOOKS_LIB,HOOKS_MSGS,HOOKS_PY,TOOLS,TESTS,DOCS,MEMORY cfg
-    class PLANS,PROJECTS,RUNTIME runtime
+| Folder | Isi |
+| --- | --- |
+| `src/apothem/` | Semua yang disertakan Apothem: aturan, perintah, skill, agen pembantu, hook, adapter harness, dan engine ([tata letak sumber](/docs/architecture/source-layout)) |
+| `plugins/`, `commands/`, `qwen-commands/`, `vscode-extension/` | Paket untuk sistem plugin atau ekstensi setiap alat, dibangun di sekitar `src/apothem/`; sunting sumbernya, bukan `plugins/claude-code/` |
+| `bin/` | Peluncur npm |
+| `scripts/` | Skrip instalasi, rilis, CI, dan pengembangan |
+| `tools/` | Alat npm yang dipin yang dipasang CI |
+| `tests/`, `evals/` | Rangkaian pengujian, dan pemeriksaan tentang perilaku konten di dalam asisten |
+| `examples/` | Contoh minimal setiap jenis berkas |
+| `site/` | Situs web ini; halamannya ada di bawah `site/content/docs/` |
+| `assets/` | Logo, ikon, dan token desain |
+
+## Ruang kerja proyek
+
+Dalam proyek yang memakai Apothem, `<project-root>/.apothem/` adalah satu-satunya folder untuk
+berkas kerja Apothem. Setiap jenis berkas punya satu tempat, dan tidak ada yang berserakan di
+sebelah folder-folder ini; `workspace-tree-grep` di
+[gerbang konformitas](/docs/conformity-gate) melaporkan apa pun lain yang ditemukannya.
+
+```text
+<project-root>/.apothem/
+  plans/<YYYY-MM-DD>-<slug>/   one plan
+  plans/<YYYY-MM-DD>-review-<slug>/
+                               one review or audit run with no plan
+  goals/<slug>/                one /goal run: spec.md and state.md
+  docs/                        documentation coverage notes
+  open-items.md                open items carried from session to session
+  signals.md                   dated signals that may start new work
+  traces/<run_id>.jsonl        one trace record per step of a run
+  handoffs/<slug>.md           one handoff note per child session
+  routing/signals.jsonl        one execution signal per tool call
+  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  memory/ contexts/ learning/  shared data stores
+  support/ providers/ backups/ ui-design/
+                               installed support files, provider configs,
+                               migration backups, design records
+  private/                     your notes that must never be committed
 ```
 
-## Membaca Diagram
+Rencana, goal, catatan serah terima, catatan cakupan, butir terbuka, sinyal, dan berkas Markdown di `memory/`
+bisa di-commit; git mengabaikan sisanya setelah
+[baris `.gitignore`](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+terpasang.
 
-- **Node kuning solid** adalah konfigurasi ekosistem: berada di bawah kontrol
-  versi, tervalidasi, ditulis secara sengaja.
-- **Node biru putus-putus** adalah tingkatan runtime: state lokal-mesin dan
-  artefak per-suite / per-project yang mengikuti konvensi struktural tetapi
-  bukan bagian dari konfigurasi yang dikirimkan.
-- Arah panah menunjukkan pewadahan, bukan aliran data. Setiap anak adalah
-  subdirektori langsung dari induknya.
+[Disiplin rencana](/docs/reference/plans-discipline#the-apothem-workspace) menyebutkan
+perintah mana yang menulis masing-masing dan apa isi folder rencana.
 
-## Referensi Silang Otoritatif
+`open-items.md` adalah daftar Markdown, satu butir per baris, yang menyebut siapa pemiliknya dan sejak kapan:
 
-- `CLAUDE.md` Source Layout — daftar direktori sumber lengkap.
-- `README.md` di setiap folder tingkat atas di bawah `src/apothem/` (kecuali `_vendor/`) — apa isi folder tersebut dan, untuk folder konten yang dikirimkan, bagaimana berkas-berkasnya didaftarkan.
-- `site/content/docs/architecture/source-layout.mdx` — ringkasan direktori naratif.
-- `README.md` Quick Start — gambaran umum berorientasi operator.
+```markdown
+- [ ] Confirm the release date with the docs team — owner: user — since: 2026-12-22
+- [ ] Add the retry test for the upload client — owner: agent — since: 2026-12-20
+```
+
+Sebuah butir tetap ada sampai selesai; lalu kotaknya dicentang atau barisnya dibuang.
+Sesi membaca berkas itu saat dimulai dan setelah konteksnya dipadatkan, serta
+menambahkan apa yang ditinggalkannya terbuka saat ditutup.
+
+### Memori proyek bersama
+
+`memory/MEMORY.md` memuat fakta proyek yang perlu ikut bersama repositori. Memori proyek milik alat Anda
+sendiri menyimpan sisanya. Di tempat [hook awal sesi](/docs/reference/hooks) Apothem berjalan, setiap sesi
+baru mendapat ringkasan berkas ini, juga ketika alat itu punya memorinya sendiri. Ringkasan itu menampilkan
+paragraf pertama di bawah `## Project Overview`, baris `**Latest:**`, dan butir-butir pertama di bawah
+`## Topic Files` dan `## Key Conventions`, masing-masing dipotong pada 400 karakter, lalu menyebut berkasnya
+untuk selebihnya. Alat tanpa hook membaca berkas itu di awal sesi ketika berkas instruksi yang dipasang
+Apothem memintanya, seperti di Cline, Hermes, Kimi Code, Open-Claw, Trae, dan Zed. Di Antigravity
+dan OpenCode, minta asisten membacanya.
+
+### Folder memori
+
+[`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)
+menyalin memori yang disimpan harness untuk proyek tersebut:
+
+| Harness | Folder yang dibaca | Dipindahkan oleh |
+| --- | --- | --- |
+| Claude Code | `~/.claude/projects/<project-path>/memory/` | `CLAUDE_CONFIG_DIR` |
+| Gemini CLI | `~/.gemini/tmp/<project>/memory/`, dengan nama yang diambil dari `~/.gemini/projects.json` | `GEMINI_CLI_HOME` |
+| Qwen Code | `~/.qwen/projects/<project>/memory/` | `QWEN_HOME`, `QWEN_RUNTIME_DIR`, `QWEN_CODE_MEMORY_BASE_DIR` |
+
+- **Claude Code:** subfolder dan worktree sebuah repositori git memakai folder milik checkout
+  utama. Folder yang diatur lewat `autoMemoryDirectory` atau `CLAUDE_CODE_PROJECT_DIR_NAME`
+  tidak dibaca.
+- **Qwen Code:** folder yang diatur lewat `runtimeOutputDir` tidak dibaca, begitu pula
+  `<project>/.qwen/memory/`, yang dipilih oleh `QWEN_CODE_MEMORY_LOCAL=1`.
+
+CodeBuddy, Codex, Kimi Code, dan DeepSeek Harness menyimpan memori proyek di berkas instruksi
+milik proyek, dan Kiro di berkas steering-nya; semua itu tetap di tempatnya. Hermes menyimpan satu
+memori untuk semua proyek dan OpenClaw satu per ruang kerja agen, sehingga keduanya tidak disalin. Tidak ada
+folder memori per proyek yang didokumentasikan untuk yang lain.

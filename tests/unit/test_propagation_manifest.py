@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the propagation-manifest loader + manifest-driven adapter.
 
 The manifest at ``src/apothem/lib/propagation-manifest.yaml`` is the
@@ -72,14 +70,17 @@ def test_instruction_anchors_are_operator_owned_sentinel_merges() -> None:
     """The Markdown instruction anchors merge as operator-owned sentinel blocks."""
     rules = propagation.load_manifest()
     anchors = {
+        ("cline", "${HARNESS_ROOT}/rules/apothem-rules.md"),
         ("codex", "${HARNESS_ROOT}/AGENTS.md"),
+        ("deepseek_harness", "${HARNESS_ROOT}/AGENTS.md"),
         ("antigravity", "${HARNESS_ROOT}/GEMINI.md"),
         ("gemini_cli", "${PROJECT_ROOT}/GEMINI.md"),
         ("github_copilot", "${PROJECT_ROOT}/.github/copilot-instructions.md"),
         ("windsurf", "${PROJECT_ROOT}/.devin/rules/apothem-rules.md"),
-        ("cursor", "${PROJECT_ROOT}/.cursor/rules/apothem-rules.mdc"),
+        ("grok_build", "${PROJECT_ROOT}/.cursor/rules/apothem-rules.mdc"),
         ("qwen_code", "${HARNESS_ROOT}/QWEN.md"),
         ("kimi_code", "${PROJECT_ROOT}/AGENTS.md"),
+        ("muse_code", "${PROJECT_ROOT}/.agents/AGENTS.md"),
         ("codebuddy", "${PROJECT_ROOT}/.codebuddy/rules/apothem-rules.md"),
         ("kiro", "${PROJECT_ROOT}/.kiro/steering/apothem-rules.md"),
         ("trae", "${PROJECT_ROOT}/.trae/rules/apothem-rules.md"),
@@ -182,10 +183,11 @@ def test_manifest_excludes_documentation_companions_everywhere() -> None:
 
 
 def test_manifest_install_covers_every_claude_code_cohort() -> None:
-    """The manifest's install entries cover every Claude Code cohort."""
+    """The install entries and the plugin cover every Claude Code cohort."""
     rules = propagation.load_manifest()
     claude_code = rules["claude_code"]
     sources = {entry.source.rstrip("/") for entry in claude_code.install}
+    sources |= {source.rstrip("/") for source in claude_code.plugin}
     for convention in (
         "agents",
         "commands",
@@ -301,8 +303,15 @@ def test_manifest_never_sweeps_config_files_no_release_wrote() -> None:
     assert "../.open-claw/config.yaml" not in rules["open_claw"].stale_sweep
 
 
-def test_claude_code_settings_declares_context_ignore_equivalent() -> None:
-    """Claude Code noise reduction is emitted through settings permissions.deny."""
+def test_claude_code_settings_leave_the_users_folders_to_claude_code() -> None:
+    """The template denies secrets and nothing a project works in.
+
+    A ``Read`` deny rule also blocks Edit and Write on the path and cannot be
+    carved out by an allow rule, so a rule on ``build/`` or ``dist/`` would stop
+    every project from using its own folder. Reads in the working directories
+    need no allow rule, and a bare ``Read`` would approve every read outside
+    them, so only the installed rule and support folders are allowed.
+    """
     settings_path = (
         _REPO_ROOT
         / "src"
@@ -313,18 +322,19 @@ def test_claude_code_settings_declares_context_ignore_equivalent() -> None:
         / "settings.json"
     )
     settings = json.loads(settings_path.read_text(encoding="utf-8"))
-    deny = set(settings["permissions"]["deny"])
-    for pattern in (
-        "Read(**/.audit/**)",
-        "Read(**/.ruff_cache/**)",
-        "Read(**/.venv/**)",
-        "Read(**/node_modules/**)",
-        "Read(**/site/dist/**)",
-    ):
-        assert pattern in deny
-    # The deny scope is the generated site build output only; the authored
-    # site source tree stays readable.
-    assert "Read(**/site/**)" not in deny
+    assert settings["permissions"]["allow"] == [
+        "Read(/rules/**)",
+        "Read(/.apothem/support/**)",
+    ]
+    denied_reads = {
+        rule for rule in settings["permissions"]["deny"] if rule.startswith("Read(")
+    }
+    assert denied_reads == {
+        "Read(.env*)",
+        "Read(**/.env)",
+        "Read(**/.env.*)",
+        "Read(~/.ssh/**)",
+    }
 
 
 def test_claude_code_settings_hook_args_carry_harness_root_tokens() -> None:

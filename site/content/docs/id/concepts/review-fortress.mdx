@@ -1,62 +1,40 @@
 ---
 title: "Urutan tinjauan audit"
-description: "Urutan audit sebelas-command yang memeriksa Apothem sebelum rilis."
+description: "Urutan audit sembilan perintah yang memeriksa proyek sebelum rilis."
 machineTranslated: true
-sourceHash: "2b1029dc646db101"
+sourceHash: "33938f07882258a7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Urutan tinjauan audit adalah sapuan penjaminan-mutu sebelas-command
-yang memeriksa sebuah proyek sebelum rilis. Setiap command mengaudit satu area mutu dan
-memunculkan temuan yang harus diperbaiki atau ditangani secara eksplisit.
+Sembilan perintah masing-masing memeriksa satu sisi proyek dan melaporkan temuannya. Tidak satu pun
+mengubah kode Anda. `/audit` menjalankan kesembilannya, meminta peninjau independen memeriksa setiap temuan, dan
+menulis satu laporan tanpa duplikat, diurutkan menurut tingkat keparahan. Anda juga bisa menjalankan salah satunya sendiri.
 
-Dua orkestrator kanonik menggerakkan kesebelas dimensi ini. `/audit` menjalankannya
-secara paralel sebagai satu lintasan hanya-laporan — ia menghasilkan laporan temuan
-yang terdeduplikasi dan tertriase menurut tingkat keparahan, dan tidak pernah
-menyunting kode sumber. `/fortress` adalah loop remediasi tertutup (deteksi →
-verifikasi → remediasi → audit-ulang → gerbang) yang mengeraskan proyek hingga
-keadaan yang diatur gerbang-rilis. Setiap dimensi juga tetap dapat dipanggil secara
-terpisah.
-
-## Sebelas area audit
-
-| Command | Sumbu | Standar |
+| Perintah | Yang diperiksa | Terhadap |
 |---------|------|----------|
-| /code-review | Kualitas kode | Tinjauan kriya per-berkas |
-| /code-audit | Korpus kode | Forensik lintas-berkas |
-| /security-audit | Keamanan | OWASP ASVS v4 + Top 10 |
-| /perf-audit | Performa | Core Web Vitals + metode USE |
-| /architecture-review | Arsitektur | Kesesuaian artefak desain |
-| /ux-review | Pengalaman pengembang | Ergonomi CLI + onboarding |
-| /a11y-audit | Aksesibilitas | WCAG 2.2 AA |
-| /docs-review | Dokumentasi | Mutu sepuluh-dimensi |
-| /dependency-audit | Dependensi | Lisensi + CVE + kesegaran |
-| /supply-chain-audit | Rantai pasok | SLSA + Sigstore + SBOM |
-| /threat-model-audit | Model ancaman | STRIDE + PASTA |
+| `/code-audit` | Kode | Masalah yang melintasi banyak berkas; satu berkas demi satu dengan `--lens craft` |
+| `/security-audit` | Keamanan | OWASP ASVS 5.0, OWASP Top 10, dan CWE Top 25 |
+| `/architecture-review` | Arsitektur | Dokumen desain proyek itu sendiri |
+| `/ux-review` | Pengalaman pengembang | Ergonomi baris perintah dan orientasi awal |
+| `/a11y-audit` | Aksesibilitas | WCAG 2.2 AA |
+| `/docs-review` | Dokumentasi | Sepuluh dimensi mutu |
+| `/dependency-audit` | Dependensi | Lisensi, kerentanan yang diketahui, dan usia |
+| `/supply-chain-audit` | Rantai pasok | SLSA, Sigstore, dan SBOM |
+| `/threat-model-audit` | Model ancaman | STRIDE dan PASTA |
 
-## Gerbang kesiapan-rilis
+Perintah-perintah itu terpisah karena satu tinjauan cenderung melewatkan hal yang jatuh di antara dua bidang. Sebelum
+rilis, perbaiki setiap temuan atau tuliskan alasan Anda menerimanya.
 
-Urutan ini berkontribusi pada gerbang kesiapan-rilis:
+## Perbaiki temuannya
 
-- **Gerbang lokal:** Pemeriksaan kesesuaian lokal lolos.
-- **Gerbang GitHub** (pra-cutover): Verifikasi sisi-GitHub — alur kerja CI hijau pada setiap
-  commit, setiap pemeriksaan.
-- **Gerbang audit:** Urutan peninjauan penuh selesai — kesebelas area
-  diaudit, temuan ditangani, butir pengawasan terdokumentasi.
+- `/elevate` menjalankan audit, memperbaiki temuan, lalu menjalankan audit lagi. Perintah ini bertanya sebelum
+  menghapus apa pun.
+- `/elevate --scope security` melakukan hal ini untuk audit keamanan, dependensi, rantai pasok, dan
+  model ancaman. Perintah ini mengulang sampai tidak ada lagi temuan berkeparahan tinggi, setiap temuan sedang
+  diperbaiki atau diterima dengan seorang penanggung jawab, dan `/release check` menyatakan READY. Perintah ini berhenti setelah
+  `review.round_cap` putaran (bawaan 3, atau atur `--max-passes N`) dan mencantumkan yang tersisa.
 
-## Loop remediasi
+## Periksa bahwa Anda bisa merilis
 
-Command audit bersifat hanya-laporan: ia memunculkan temuan, tidak pernah
-menerapkan perbaikan. Remediasi berjalan melalui `/fortress`, loop tertutup yang
-mengikuti pola iterasi-hingga-hijau: temuan ditriase dan diverifikasi, perbaikan
-diterapkan pada permukaan pemilik setiap temuan, audit dijalankan ulang, dan loop
-berlanjut sampai temuan bersih dan gerbang rilis lolos. Elevasi seluruh-repositori
-ke praktik-terbaik saat ini berjalan melalui `/elevate`.
-
-## Mengapa urutan ini ada
-
-Mutu perangkat lunak menurun di sepanjang beberapa dimensi sekaligus. Satu peninjauan tunggal
-dapat melewatkan cacat yang berada di antara kualitas kode, keamanan, performa,
-arsitektur, aksesibilitas, dokumentasi, postur dependensi, dan postur rantai
-pasok. Urutan audit menerapkan lensa-lensa itu secara terpisah sehingga
-gerbang rilis melihat profil risiko secara penuh.
+`/release check` menjalankan linter, pemeriksaan tipe, dan pengujian milik proyek sendiri, melihat risiko dependensi
+dan rantai pasok, serta membandingkan catatan perubahan, versi, dan tag. Jawabannya READY
+atau BLOCKED, dengan daftar hal yang menghalangi rilis.

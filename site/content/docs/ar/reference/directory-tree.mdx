@@ -1,63 +1,100 @@
 ---
-title: "شجرة هرمية الأدلّة"
-description: "خريطة بصرية لبنية شجرة مصدر Apothem تُظهر أدوات تهيئة المنظومة، وطبقات وقت-التشغيل، وموقع القواعد والأوامر والمهارات والعاملين المُفوَّضين والخطّافات وملفات الدعم."
+title: "شجرة المجلدات"
+description: "ما يحويه كل مجلد في مستودع Apothem، وما يذهب إلى أين في مجلد .apothem/ داخل المشروع."
 machineTranslated: true
-sourceHash: "845fc88a31063c08"
+sourceHash: "db6611a05e1dfa67"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**الخريطة البنيوية الكنسية لشجرة مصدر <bdi>Apothem</bdi> المُصيَّرة كرسم بياني <bdi>Mermaid</bdi>.**
-كل مُحوِّل <bdi>per-harness</bdi> تحت <bdi>`src/apothem/harnesses/<harness>/`</bdi> يُسقِط هذه
-الشجرة في دليل التهيئة الأصلي الخاص بإطار العمل (مثلًا <bdi>`~/.claude/`</bdi> لِـ
-<bdi>Claude Code</bdi>). أصناف الأدوات الرئيسية التي يشحنها <bdi>Apothem</bdi> (القواعد،
-الأوامر، المهارات، العاملون المُفوَّضون، الخطّافات، وملفات الدعم) لها موطنها هنا.
-أدلّة حالة وقت-التشغيل (محلّية-للجهاز، مُدرَجة في <bdi>gitignore</bdi>) مُضمَّنة لأغراض
-التوجيه ولكنها لا تحتوي أبدًا على أدوات تهيئة المنظومة.
+## المستودع
 
-## التخطيط
+في معظم المجلدات ملف `README.md` يذكر كيف تعمل فيها.
 
-```mermaid
-%%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-06-22 %%
-%% provenance: README.md (Quick Start · Location) %%
-%% cross-reference: site/content/docs/architecture/source-layout.mdx (Directory Layout summary) %%
-graph TD
-    accTitle: Apothem repository layout tree
-    accDescr: Top-down tree showing every top-level directory of the apothem repository with its purpose and key contents as a comprehensive navigation reference for contributors.
-    ROOT["apothem source tree<br/>(materializes into the harness config<br/>directory — e.g. ~/.claude/ for Claude Code)"]
-    ROOT --> CONFIG_FILES["Config files<br/>CLAUDE.md · README.md · CHANGELOG.md<br/>settings.json<br/>pyproject.toml · .gitignore · .markdownlint.json"]
-    ROOT --> RULES["src/apothem/rules/<br/>(.md files)"]
-    ROOT --> COMMANDS["commands/<br/>(slash-command bodies)"]
-    ROOT --> SKILLS["src/apothem/skills/<br/>{skill}/SKILL.md"]
-    ROOT --> AGENTS["src/apothem/agents/<br/>(flat *.md entry points)"]
-    ROOT --> HOOKS["src/apothem/hooks/"]
-    HOOKS --> HOOKS_LIB["lib/<br/>bootstrap.sh<br/>find-python.{ps1,sh} · find-pwsh.{ps1,sh}<br/>resolve_root.py"]
-    HOOKS --> HOOKS_MSGS["messages/<br/>(static context per event)"]
-    HOOKS --> HOOKS_PY["dispatch.py<br/>session_start_bootstrap.py<br/>emit_hook_context.py"]
-    ROOT --> TOOLS["scripts/dev/<br/>validate_hooks.py · validate_ecosystem.py<br/>chaos_pass.py · audit_all.py<br/>src/apothem/benchmarks/ · lib/"]
-    ROOT --> TESTS["tests/<br/>unit/ · integration/ · conformity/<br/>commands/ · packaging/ · property/ · hooks/"]
-    ROOT --> DOCS["site/content/docs/<br/>reference/ · architecture/<br/>governance/ · harnesses/<br/>runbooks/ · developer-guide.mdx"]
-    ROOT --> MEMORY["memory/<br/>MEMORY.md (index)<br/>promotion-ledger.md<br/>expertise-gap-log.md<br/>{topic}.md files"]
-    ROOT --> PLANS["plans/<br/>(per-suite folders<br/>PREAMBLE · MASTER-PLAN<br/>per-phase directories<br/>_spec/ · _inputs/ scratch tiers)"]
-    ROOT --> PROJECTS["projects/<br/>{hash}/<br/>memory/ · sessions/<br/>(per-project runtime state)"]
-    ROOT --> RUNTIME["runtime-data/<br/>history.jsonl · backups/<br/>(machine-local · gitignored)"]
-    classDef cfg fill:#fff5d6,stroke:#aa8800
-    classDef runtime fill:#e8f0ff,stroke:#3366aa,stroke-dasharray: 4 2
-    class CONFIG_FILES,RULES,COMMANDS,SKILLS,AGENTS,HOOKS,HOOKS_LIB,HOOKS_MSGS,HOOKS_PY,TOOLS,TESTS,DOCS,MEMORY cfg
-    class PLANS,PROJECTS,RUNTIME runtime
+| المجلد | ما يحويه |
+| --- | --- |
+| `src/apothem/` | كل ما يشحنه Apothem: القواعد والأوامر والمهارات والمساعِدون المفوَّضون والخطّافات ومحوِّلات المساعدات البرمجية والمحرّك ([تخطيط المصدر](/docs/architecture/source-layout)) |
+| `plugins/`, `commands/`, `qwen-commands/`, `vscode-extension/` | حزم نظام الإضافات أو الامتدادات في كل أداة، مبنية حول `src/apothem/`؛ عدّل المصدر، لا `plugins/claude-code/` |
+| `bin/` | مشغِّل npm |
+| `scripts/` | سكربتات التثبيت والإصدار وCI والتطوير |
+| `tools/` | أدوات npm مثبَّتة النسخ يثبِّتها CI |
+| `tests/`, `evals/` | مجموعة الاختبارات، وفحوص سلوك المحتوى داخل المساعد |
+| `examples/` | مثال أدنى لكل نوع من الملفات |
+| `site/` | هذا الموقع؛ والصفحات تحت `site/content/docs/` |
+| `assets/` | الشعارات والأيقونات ورموز التصميم |
+
+## مساحة عمل المشروع
+
+في مشروع يستعمل Apothem، يكون `<project-root>/.apothem/` المجلد الوحيد
+لملفات عمل Apothem. لكل نوع من الملفات مكان واحد، ولا يوجد شيء سائب بجانب
+هذه المجلدات؛ ويبلِّغ `workspace-tree-grep` في
+[بوابة المطابقة](/docs/conformity-gate) عن أي شيء آخر يجده.
+
+```text
+<project-root>/.apothem/
+  plans/<YYYY-MM-DD>-<slug>/   one plan
+  plans/<YYYY-MM-DD>-review-<slug>/
+                               one review or audit run with no plan
+  goals/<slug>/                one /goal run: spec.md and state.md
+  docs/                        documentation coverage notes
+  open-items.md                open items carried from session to session
+  signals.md                   dated signals that may start new work
+  traces/<run_id>.jsonl        one trace record per step of a run
+  handoffs/<slug>.md           one handoff note per child session
+  routing/signals.jsonl        one execution signal per tool call
+  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  memory/ contexts/ learning/  shared data stores
+  support/ providers/ backups/ ui-design/
+                               installed support files, provider configs,
+                               migration backups, design records
+  private/                     your notes that must never be committed
 ```
 
-## قراءة المخطّط
+يمكن إيداع الخطط والأهداف وملاحظات التسليم وملاحظات التغطية والبنود المفتوحة والإشارات وملفات Markdown في
+`memory/`؛ ويتجاهل git الباقي متى كانت
+[أسطر `.gitignore`](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+في مكانها.
 
-- **العُقَد الصفراء المُصمَتة** هي تهيئة المنظومة — خاضعة للتحكّم في الإصدارات، مُتحقَّق
-  منها، مكتوبة بقصدٍ.
-- **العُقَد الزرقاء المتقطّعة** هي طبقات وقت-التشغيل — حالة محلّية-للجهاز وأدوات
-  <bdi>per-suite</bdi> / <bdi>per-project</bdi> تتّبع الأعراف البنيوية لكنها ليست جزءًا من التهيئة المُسلَّمة.
-- اتجاه السهم يُظهر الاحتواء لا تدفّق البيانات. كل طفل هو دليل فرعي مباشر لأبيه.
+يذكر [انضباط الخطط](/docs/reference/plans-discipline#the-apothem-workspace) أي
+أمر يكتب كلًّا منها وما يحويه مجلد الخطة.
 
-## الإحالات المرجعية المعتمَدة
+`open-items.md` قائمة Markdown، بند واحد في كل سطر، تذكر من يملكه ومنذ متى:
 
-- <bdi>`CLAUDE.md` Source Layout</bdi> — قائمة أدلّة المصدر الكاملة.
-- ملف <bdi>`README.md`</bdi> في كل مجلد من المستوى الأعلى تحت <bdi>`src/apothem/`</bdi> (باستثناء <bdi>`_vendor/`</bdi>) — ما يحتويه ذلك المجلد، وكيف تُسجَّل ملفاته في مجلدات المحتوى المشحونة.
-- <bdi>`site/content/docs/architecture/source-layout.mdx`</bdi> — ملخّص أدلّة سردي.
-- <bdi>`README.md` Quick Start</bdi> — نظرة عامة موجَّهة للمُشغِّل.
+```markdown
+- [ ] Confirm the release date with the docs team — owner: user — since: 2026-12-22
+- [ ] Add the retry test for the upload client — owner: agent — since: 2026-12-20
+```
+
+يبقى البند حتى يُنجَز؛ ثم يُعلَّم مربعه أو يُزال السطر.
+تقرأ الجلسة الملف حين تبدأ وبعد ضغط سياقها، وتضيف
+ما تتركه مفتوحًا حين تُختَم.
+
+### ذاكرة المشروع المشتركة
+
+يحوي `memory/MEMORY.md` حقائق المشروع التي ينبغي أن تنتقل مع المستودع. وتحتفظ ذاكرة المشروع
+الخاصة بأداتك بالباقي. وحيث يعمل [خطّاف بدء الجلسة](/docs/reference/hooks) من Apothem، تتلقّى كل
+جلسة جديدة ملخّصًا لهذا الملف، حتى حين تحتفظ الأداة بذاكرتها الخاصة. يعرض الملخّص الفقرة الأولى
+تحت `## Project Overview`، وسطر `**Latest:**`، والبنود الأولى تحت `## Topic Files`
+و`## Key Conventions`، ويُقتطَع كلٌّ منها عند 400 محرف، ثم يسمّي الملف لقراءة الباقي. والأداة التي
+ليس لها خطّاف تقرأ الملف عند بدء الجلسة حين يطلب ذلك ملف التعليمات الذي يثبّته Apothem، كما في
+<bdi>Cline</bdi> و<bdi>Hermes</bdi> و<bdi>Kimi Code</bdi> و<bdi>Open-Claw</bdi> و<bdi>Trae</bdi> و<bdi>Zed</bdi>. أما في <bdi>Antigravity</bdi>
+و<bdi>OpenCode</bdi> فاطلب من المساعد أن يقرأه.
+
+### مجلدات الذاكرة
+
+ينسخ [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)
+الذكريات التي يحفظها المساعد البرمجي للمشروع:
+
+| المساعد البرمجي | المجلد المقروء | ينقله |
+| --- | --- | --- |
+| <bdi>Claude Code</bdi> | `~/.claude/projects/<project-path>/memory/` | `CLAUDE_CONFIG_DIR` |
+| <bdi>Gemini CLI</bdi> | `~/.gemini/tmp/<project>/memory/`، مع أخذ الاسم من `~/.gemini/projects.json` | `GEMINI_CLI_HOME` |
+| <bdi>Qwen Code</bdi> | `~/.qwen/projects/<project>/memory/` | `QWEN_HOME`, `QWEN_RUNTIME_DIR`, `QWEN_CODE_MEMORY_BASE_DIR` |
+
+- **<bdi>Claude Code</bdi>:** تستعمل المجلدات الفرعية وأشجار العمل (worktrees) لمستودع git مجلد النسخة
+  المحلية الرئيسية. لا يُقرأ مجلد مضبوط عبر `autoMemoryDirectory` أو `CLAUDE_CODE_PROJECT_DIR_NAME`.
+- **<bdi>Qwen Code</bdi>:** لا يُقرأ مجلد مضبوط عبر `runtimeOutputDir`، ولا
+  `<project>/.qwen/memory/` الذي يختاره `QWEN_CODE_MEMORY_LOCAL=1`.
+
+تحفظ <bdi>CodeBuddy</bdi> و<bdi>Codex</bdi> و<bdi>Kimi Code</bdi> و<bdi>DeepSeek Harness</bdi> ذاكرة المشروع في
+ملف تعليمات المشروع نفسه، و<bdi>Kiro</bdi> في ملفات steering؛ وتبقى تلك حيث هي. يحفظ <bdi>Hermes</bdi> ذاكرة
+واحدة لكل المشاريع و<bdi>OpenClaw</bdi> واحدة لكل مساحة عمل وكيل، فلا تُنسَخ أيّ منهما. ولا يوثَّق
+لدى البقية مجلد ذاكرة لكل مشروع.

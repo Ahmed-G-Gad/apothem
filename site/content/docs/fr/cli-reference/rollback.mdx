@@ -1,13 +1,13 @@
 ---
 title: "rollback"
-description: "Référence de la CLI pour la commande apothem rollback."
+description: "Référence CLI de la commande apothem rollback."
 machineTranslated: true
-sourceHash: "2c1da9f4bae720f3"
+sourceHash: "e7d2291dd2429cc2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Restaure un environnement dans l'état où il se trouvait avant son installation
-enregistrée.
+Remettez un harnais dans l'état où il était avant une installation : la plus récente encore en
+place, ou celle que vous nommez avec `--install-id`. Relancer la commande annule l'installation
+qui précédait celle-ci.
 
 ## Synopsis
 
@@ -18,150 +18,87 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
                  [--format plain|json] [--json] [--no-color]
 ```
 
-`rollback` ramène chaque environnement sélectionné à l'état où il se trouvait
-avant la passe d'installation enregistrée — par défaut la plus récente encore
-en place, ou celle nommée par `--install-id`. Un second `rollback` annule donc
-l'installation qui précède celle que le premier a annulée. Un `--install-id`
-qui nomme une installation qu'un rollback ou une désinstallation a déjà
-annulée est refusé avec `rollback.already_reversed` (code de sortie 1), et rien
-ne change. En parcourant l'enregistrement de cette
-installation dans le journal, du changement le plus récent au plus ancien,
-elle :
+- Elle demande avant chaque harnais, sauf si vous passez `--yes`. Quand elle ne peut pas demander
+  (sortie JSON, ou pas de terminal), elle s'arrête avec `rollback.confirmation_required` (code
+  de sortie `1`) tant que vous ne passez pas `--yes`.
+- `--harness all` couvre tous les harnais enregistrés, y compris ceux que les
+  `exclude_harnesses` du profil font ignorer lors d'une installation. Un harnais sans installation
+  enregistrée compte comme un échec, et l'exécution continue avec les autres.
+- Une installation peut être annulée tant que son relevé fait partie des 10 plus récents pour ce
+  dossier d'installation. [`apothem backups prune`](/docs/cli-reference/backups) peut abaisser
+  ce nombre ponctuellement. Un identifiant plus ancien signale `rollback.no_record` ; copiez ses
+  fichiers à la main depuis le jeu de sauvegardes si vous l'avez encore.
 
-- restaure chaque fichier et chaque répertoire que l'installation a écrasés, à
-  partir de la sauvegarde que l'installation a capturée, à leur chemin
-  enregistré (un répertoire que l'installation a remplacé est restauré à
-  l'identique, sans les fichiers que l'installation y a ajoutés) ;
-- supprime chaque fichier et chaque répertoire que l'installation a créés,
-  tant qu'il porte encore le contenu que cette installation a écrit : un
-  fichier que vous avez créé à ce chemin depuis, ou que vous avez modifié, est
-  conservé avec une ligne `Warning:` (une entrée `warnings` sous `--json`), de
-  même que le dossier qui le contient. Un dossier vide situé dans un dossier
-  que l'installation a créé est supprimé, y compris un dossier que vous avez
-  créé. La ligne liste chaque fichier conservé, y compris les fichiers d'un
-  dossier conservé, qu'une restauration ait échoué ou non, et l'entrée
-  `warnings` les liste sous `files`. Une installation enregistrée par une
-  publication antérieure n'indique pas ce qu'elle a écrit, et rollback ne
-  compare rien avec cette publication ; ce qu'elle a créé reste donc en place :
-  chacun de ces chemins reçoit une ligne `Warning:` indiquant que rollback ne
-  peut pas savoir s'il appartient à Apothem. Elle remet aussi en place tout
-  chemin de la disposition héritée que l'installation a balayé.
-  Un chemin que la publication actuelle ne balaie plus (un dossier qui peut
-  contenir vos propres fichiers) n'est restauré que là où des fichiers
-  manquent : chaque fichier présent est conservé, et la sortie nomme la
-  sauvegarde utilisée. Un fichier qu'elle ne peut pas écrire est listé pour que
-  vous le copiiez à la main, et le rollback se termine alors avec le code 2
-  (partiel) lorsqu'il a écrit un autre fichier.
-  Un chemin qui est désormais un lien (un lien symbolique ou une jonction
-  Windows), ou un fichier là où la sauvegarde contient un dossier, ou
-  l'inverse, n'est jamais écrit à travers. Rien n'y est restauré, et rien n'est
-  restauré non plus lorsque la sauvegarde du chemin a disparu. Le rollback se
-  termine tout de même avec le code 0 et affiche une ligne `Warning:` (une
-  entrée `warnings` sous `--json`) qui nomme la sauvegarde à partir de laquelle
-  copier à la main. Rollback n'atteint cette installation que tant que son
-  enregistrement fait partie des 10 plus récents conservés (voir ci-dessous).
-  `apothem backups prune --keep N` élague à `N` une seule fois ; l'installation,
-  la mise à jour, la désinstallation ou le rollback suivant élague de nouveau
-  à 10. Le jeu de sauvegarde lui-même reste même après la disparition de
-  l'enregistrement ; copier ses fichiers à la main est donc le moyen fiable de
-  revenir en arrière ;
-- supprime les magasins de données partagés (`memory`, `contexts`, `learning`)
-  que l'installation a créés, sauf si un autre environnement installé les
-  utilise encore ;
-- supprime les répertoires que l'installation a créés, une fois qu'ils sont
-  vides.
+## Ce que change un retour en arrière
 
-Un fichier ou un dossier de votre répertoire personnel que d'autres
-installations utilisent aussi (un dossier de skills, ou `~/.config/apothem/`)
-est traité comme les magasins de données partagés : rollback le conserve tant
-qu'une autre installation le liste encore, et ne le restaure ou ne le supprime
-que pour la dernière installation qui l'utilise. Un dossier que cette
-installation a trouvé déjà en place (un second outil installé après le premier)
-disparaît avec la dernière installation qui l'utilise lorsqu'il a été créé par
-une installation qui l'a depuis abandonné ; annuler chaque outil ne laisse donc
-rien derrière, même lorsque l'outil qui a créé le dossier a été réinstallé ou
-mis à jour entre-temps. Un dossier qu'Apothem a supprimé et que vous avez remis
-en place vous-même, à partir d'une sauvegarde par exemple, vous appartient : un
-rollback le conserve. Un rollback n'annule que l'installation enregistrée avec
-votre répertoire personnel écrit tel qu'il l'est au moment du rollback.
-Lorsque le même outil a aussi été installé avec votre répertoire personnel
-écrit autrement (via un lien vers celui-ci, ou avec une autre casse sous
-Windows ou macOS), cette installation utilise encore les dossiers partagés et
-les conserve. Les fichiers du dossier propre à l'outil sont traités un par
-un : annuler l'installation qui les a écrits en premier supprime ceux que
-l'autre installation a laissés tels quels, comme ses scripts de hook, et
-conserve avec un avertissement ceux que l'autre installation a réécrits, comme
-son fichier d'instructions. Lancez ensuite `apothem update` avec votre
-répertoire personnel écrit de l'autre façon, afin que cette installation passe
-de nouveau `apothem verify`. Un rollback lancé avec votre répertoire personnel
-écrit de cette façon annule aussi cette installation. Lorsque l'enregistrement
-d'une installation susceptible d'utiliser le dossier ne peut pas être lu,
-rollback s'arrête avec une erreur avant de modifier quoi que ce soit et
-n'écrit aucun enregistrement `rollback` ; réparez l'enregistrement, puis
-relancez la commande.
+- **Les fichiers que l'installation a écrasés** reviennent de la sauvegarde qu'elle a faite. Un
+  dossier qu'elle a remplacé revient à l'identique, sans les fichiers que l'installation a ajoutés.
+- **Les fichiers que l'installation a créés** sont supprimés tant qu'ils ont encore le contenu
+  qu'elle a écrit. Un fichier que vous avez modifié, ou créé depuis à cet emplacement, reste avec
+  une ligne `Warning:`, de même que le dossier qui le contient.
+- **`memory/`, `contexts/` et `learning/`** disparaissent quand l'installation les a créés,
+  qu'aucun autre harnais installé ne les utilise et qu'ils sont encore vides. Un dossier qui contient
+  des entrées à vous reste avec une ligne `Warning:`, et l'installation suivante l'utilise.
+- **Les dossiers que l'installation a créés** disparaissent une fois vides. Un dossier vide que vous
+  avez créé dans un skill ou un autre dossier qu'elle a copié disparaît aussi.
+- **Les dossiers d'une ancienne organisation** que l'installation a retirés reviennent. Un dossier
+  qui peut contenir vos propres fichiers ne récupère que les fichiers qui manquent maintenant. Un
+  fichier que la commande ne peut pas écrire est listé pour que vous le copiiez à la main, et le
+  retour en arrière se termine avec le code `2` (`1` s'il n'a rien changé d'autre). Rien n'est
+  restauré là où le chemin est maintenant un lien, là où un fichier se trouve à la place d'un
+  dossier (ou l'inverse), ni là où la sauvegarde a disparu : une ligne `Warning:` nomme la
+  sauvegarde à partir de laquelle copier.
 
-Un rollback s'arrête aussi avant de modifier quoi que ce soit, et n'écrit aucun
-enregistrement `rollback`, lorsqu'un lien mène le dossier de l'outil hors de
-votre répertoire personnel : un `CODEX_HOME` ou un `XDG_CONFIG_HOME` écrit à
-l'intérieur de votre répertoire personnel, comme `~/work/tool`, où `~/work` est
-devenu un lien vers un autre disque après l'installation. Sous Windows, une
-jonction compte comme un lien. L'erreur se lit `rollback
-refused: target path crosses a link` et nomme le lien et le dossier vers lequel
-il mène, et la commande se termine avec le code 1 sans demander de
-confirmation au préalable. Faites pointer le lien vers un dossier situé dans
-votre répertoire personnel, ou remplacez-le par le dossier lui-même, puis
-relancez le rollback. Un dossier que vous écrivez comme un chemin situé hors de
-votre répertoire personnel est suivi.
+Tout ce que la commande supprime ou remplace est d'abord copié dans `~/.apothem/backups/` : vous
+pouvez donc annuler un retour en arrière à la main.
 
-Tout ce que rollback supprime ou remplace est d'abord copié dans la racine de
-sauvegarde d'Apothem (`~/.apothem/backups/`) ; un rollback peut donc lui-même
-être annulé à la main. Le rollback ajoute ensuite un enregistrement `rollback`
-au journal de l'environnement. Annuler une installation plus ancienne ne
-restaure ou ne supprime que les cibles enregistrées par cette installation
-plus ancienne, et retire chaque installation qui l'a suivie des installations
-actives du journal, à la même racine. Les fichiers qu'une installation
-ultérieure a ajoutés en dehors de ces cibles restent en place.
+Annuler une installation plus ancienne ne touche que ce que cette installation a enregistré, et
+retire aussi de la liste des installations actives toutes celles faites plus tard dans le même
+dossier. Les fichiers qu'une installation plus récente a ajoutés ailleurs restent.
 
-Le journal conserve les 10 enregistrements d'installation les plus récents par
-racine d'installation (avec les sauvegardes qu'ils référencent) ; une
-installation plus ancienne ne peut plus être annulée par son id et signale
-`rollback.no_record`. [`apothem backups prune`](/docs/cli-reference/backups)
-abaisse cette limite à la demande, et ne supprime jamais la sauvegarde à partir
-de laquelle la dernière installation est restaurée.
+Une installation faite par une version antérieure peut ne pas dire ce qu'elle a écrit. Le retour en
+arrière restaure alors les fichiers qu'elle a écrasés et laisse ceux qu'elle a créés, avec une ligne
+`Warning:` quand il peut les nommer.
 
-Un enregistrement d'installation d'une publication antérieure qui n'indique pas
-les fichiers que l'installation a créés est annulé en restaurant uniquement
-les fichiers écrasés.
+### Dossiers partagés dans votre dossier personnel
 
-La confirmation est demandée pour chaque environnement, sauf si `--yes` est
-fourni. Lorsqu'aucune invite n'est possible — `--format json` (le texte de
-l'invite corromprait l'unique document JSON) ou un shell non interactif (sans
-TTY) —, la commande refuse d'emblée avec une erreur structurée
-`rollback.confirmation_required` (code de sortie 1), sauf si `--yes` est
-fourni. `--install-id` et `--last` sélectionnent la passe d'installation et
-s'excluent mutuellement.
+Un dossier de skills, ou `~/.config/apothem/`, reste tant qu'une autre installation le liste, et est
+restauré ou supprimé avec la dernière installation qui l'utilise. Un dossier que vous avez remis
+vous-même est à vous et reste.
 
-Un rollback `--harness all` est délibérément exhaustif : il couvre chaque environnement enregistré, y compris ceux que le champ `exclude_harnesses` du profil ignore lors de l'installation. Restaurer l'état antérieur à l'installation est une opération de nettoyage ; elle atteint donc les enregistrements qu'une installation antérieure plus large a pu laisser. Un environnement sans installation enregistrée échoue sous la forme d'une ligne `"outcome": "error"` dans `results` (voir la sortie JSON), et l'exécution se poursuit avec les environnements restants. La commande se termine ensuite avec le code 1 si aucune cible n'a été annulée, ou avec le code 2 (résultat partiel) lorsqu'au moins une cible a été annulée et qu'un échec a également été enregistré.
+Un outil installé deux fois, avec votre dossier personnel écrit de deux façons (par exemple à travers
+un lien), compte ici comme deux installations. En annuler une peut supprimer des fichiers dont l'autre
+a encore besoin. Ensuite, avec votre dossier personnel écrit de l'autre façon, exécutez
+`apothem update` pour réparer cette installation, ou `apothem rollback` pour l'annuler aussi.
+
+### Quand la commande s'arrête avant de changer quoi que ce soit
+
+- `rollback refused: target path crosses a link` (code de sortie `1`) : un lien fait sortir le
+  dossier de l'outil de votre dossier personnel, par exemple un `CODEX_HOME` réglé sur
+  `~/work/tool` avec `~/work` lié à un autre lecteur. Sous Windows, une jonction
+  compte comme un lien. Faites mener le lien vers un dossier situé dans votre dossier personnel, ou
+  remplacez-le par le dossier lui-même, puis relancez la commande. Un dossier que vous écrivez comme
+  un chemin hors de votre dossier personnel est suivi.
+- Le relevé d'une installation qui pourrait utiliser un dossier partagé ne peut pas être lu. Réparez
+  le relevé, puis relancez la commande.
 
 ## Options
 
 | Option | Description |
 |---|---|
-| `--harness NAME` | Adaptateur d'environnement à restaurer, ou `all` pour l'ensemble couvrant tout le registre (obligatoire). |
-| `--install-id ULID` | Annule la passe d'installation nommée, si elle est encore en place. Par défaut : l'installation la plus récente encore en place. |
-| `--last` | Annule l'installation la plus récente encore en place (la valeur par défaut, sous sa forme explicite). Mutuellement exclusif avec `--install-id`. |
-| `--yes` | Ignore l'invite de confirmation par environnement. |
-| `--project PATH` | Racine de projet pour les environnements à portée de projet. Obligatoire lorsque l'ensemble sélectionné inclut des adaptateurs à portée de projet. |
-| `--quiet`, `-q` | Supprime la sortie informative ; seules les erreurs sont émises. |
-| `--verbose`, `-v` | Accepté par cohérence avec les autres commandes ; cette commande n'affiche aucune sortie supplémentaire. |
+| `--harness NAME` | Harnais pour lequel revenir en arrière, ou `all` (obligatoire). |
+| `--install-id ULID` | Annule cette installation, si elle est encore en place. |
+| `--last` | Annule l'installation la plus récente encore en place (comportement par défaut). Ne peut pas être combinée avec `--install-id`. |
+| `--yes` | Ne demande pas de confirmation. |
+| `--project PATH` | Dossier du projet. Obligatoire quand un harnais de projet est sélectionné, donc aussi avec `all`. |
+| `--quiet`, `-q` | N'affiche que les erreurs. |
+| `--verbose`, `-v` | Acceptée par cohérence ; n'affiche rien de plus. |
 | `--format plain\|json` | Format de sortie (par défaut : `plain`). |
-| `--json` | Raccourci de `--format json`. |
+| `--json` | Raccourci pour `--format json`. |
 | `--no-color` | Désactive les codes de couleur ANSI dans la sortie. |
 | `-h`, `--help` | Affiche l'aide et quitte. |
 
 ## Sortie JSON
-
-L'exemple présente l'enveloppe d'un seul environnement nommé. Avec `--harness all`, `harness` vaut `all`, `output_path` vaut `null`, et `results` contient les lignes de chaque environnement sélectionné.
 
 ```json
 {
@@ -180,59 +117,48 @@ L'exemple présente l'enveloppe d'un seul environnement nommé. Avec `--harness 
 }
 ```
 
-Chaque cible restaurée ou supprimée apparaît dans `results` avec
-`"operation": "rollback"` et un `outcome` valant `created` ou `updated` (ainsi
-que dans `files_written`) ; le `message` indique si le chemin a été restauré ou
-supprimé. Une restauration en échec (par exemple, une sauvegarde qui a été
-supprimée) vaut `"outcome": "error"`. Une installation qui n'a enregistré aucun
-changement est signalée avec `"outcome": "skipped"`. Un chemin balayé où rien
-n'a été restauré (il est désormais un lien, un fichier se trouve là où la
-sauvegarde contient un dossier ou l'inverse, ou sa sauvegarde a disparu) est
-une ligne `skipped` dans `results` et aussi une entrée dans `warnings`, et le
-rollback se termine tout de même avec le code 0 :
+Avec `--harness all`, `harness` vaut `"all"` et `output_path` vaut `null`. Chaque
+chemin a une ligne `results` avec `"operation": "rollback"` :
 
-```json
-{
-  "harness": "claude-code",
-  "outcome": "advisory",
-  "operation": "rollback",
-  "path": "C:\\Users\\Example\\.claude\\commands",
-  "message": "left in place: C:\\Users\\Example\\.claude\\commands is now a link, so nothing was restored there; copy what you need from C:\\Users\\Example\\.apothem\\backups\\20261001T000000Z\\claude_code\\.claude\\commands"
-}
-```
+| `outcome` | Signification |
+| --- | --- |
+| `created`, `updated` | Restauré ou supprimé, comme le dit `message`. Le chemin est aussi dans `files_written`. |
+| `skipped` | L'installation n'a enregistré aucun changement, ou rien n'a été restauré à ce chemin. Le second cas a aussi une entrée `warnings`. |
+| `error` | Une restauration a échoué, par exemple parce que sa sauvegarde a disparu. |
 
-Un résultat refusé à un lien nomme le lien dans `detail.symlink` et le dossier
-vers lequel il mène dans `detail.leads_to`, comme dans
-[`apothem install`](/docs/cli-reference/install#json-output).
+Un chemin gardé avec un avertissement est une entrée `warnings` qui liste les `files` gardés. Un
+refus dû à un lien nomme le lien dans `detail.symlink` et le dossier où il mène
+dans `detail.leads_to`.
 
-Lorsqu'aucun enregistrement d'installation correspondant n'existe pour un seul
-environnement nommé, la commande signale une erreur `rollback.no_record` avec
-`"status": "error"`, et un `--install-id` d'une installation déjà annulée ou
-désinstallée signale `rollback.already_reversed`. Une fois que le journal a
-élagué cet enregistrement (voir ci-dessus), un tel id signale
-`rollback.no_record` à la place. Sous `--harness all`, un environnement sans enregistrement
-correspondant est plutôt une ligne `"outcome": "error"` dans `results`.
+Codes d'erreur pour un seul harnais :
+
+| Code | Signification |
+| --- | --- |
+| `rollback.no_record` | Aucune installation correspondante n'est enregistrée. |
+| `rollback.already_reversed` | Cet `--install-id` a déjà été annulé ou désinstallé. Rien ne change. |
+| `rollback.ledger_corrupt` | Le relevé d'installation du harnais ne peut pas être lu. |
+| `rollback.conflicting_selectors` | Vous avez passé à la fois `--install-id` et `--last`. |
+| `rollback.confirmation_required` | La commande ne pouvait pas demander, et `--yes` n'a pas été passé. |
 
 ## Exemples
 
 ```bash
 apothem rollback --harness claude-code --last
 apothem rollback --harness claude-code --install-id 01J9Z… --yes
-apothem rollback --harness cursor --project . --last --json
+apothem rollback --harness grok-build --project . --last --json
 ```
 
 ## Codes de sortie
 
 | Code | Signification |
 |---|---|
-| 0 | Annulation réussie, ou rien à annuler (l'installation n'a enregistré aucun changement) ; également lorsqu'un chemin balayé a été laissé en place avec une ligne `Warning:` (une entrée `warnings` sous `--json`) |
-| 1 | Erreur attendue — aucun enregistrement d'installation, sélecteurs en conflit, environnement inconnu, racine de projet manquante, ou confirmation refusée ou impossible (mode non interactif ou JSON sans `--yes`) |
-| 2 | Résultat partiel — au moins une cible a été annulée et un échec a aussi été enregistré (une restauration en échec ou, sous `--harness all`, un environnement sans enregistrement d'installation) |
-| 64 | Erreur d'utilisation : une option ou une commande inconnue, ou une valeur d'option manquante ou invalide. Sous `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
+| 0 | Retour en arrière effectué, ou l'installation n'avait enregistré aucun changement. Aussi quand un chemin a été laissé en place avec une ligne `Warning:`. |
+| 1 | Rien n'a été annulé : pas de relevé d'installation, sélecteurs en conflit, harnais inconnu, dossier du projet absent, lien refusé, ou confirmation refusée ou impossible. |
+| 2 | Partiel : une partie a été annulée et une autre a échoué, comme une restauration ou, avec `all`, un harnais sans relevé d'installation. |
+| 64 | Erreur d'utilisation : option ou commande inconnue, ou valeur d'option manquante ou non valide. Avec `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
 
 ## Voir aussi
 
-- [apothem install](/docs/cli-reference/install) — installe une configuration d'environnement
-- [apothem update](/docs/cli-reference/update) — réinstalle à partir du profil partagé actuel
-- [apothem uninstall](/docs/cli-reference/uninstall) — supprime une configuration d'environnement
-- [apothem status](/docs/cli-reference/status) — signale l'état d'installation, de vérification et de dérive
+- [apothem backups](/docs/cli-reference/backups) : supprimer d'anciens jeux de sauvegardes
+- [apothem uninstall](/docs/cli-reference/uninstall) : supprimer la configuration d'un harnais
+- [apothem status](/docs/cli-reference/status) : état d'installation, de vérification et de dérive

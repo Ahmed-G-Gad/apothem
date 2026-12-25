@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — Synthetic Hardcoded Secrets
 
 This fixture is the FAIL case for `secret-leak-grep`. Each value below

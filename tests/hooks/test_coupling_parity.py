@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Parity tests pinning the four MUST-NOT-DIVERGE hook couplings.
 
 ``askuserquestion_validator.py`` documents (near its ``STRICT_ENV`` declaration)

@@ -1,86 +1,43 @@
 ---
 title: "harnesses"
-description: "apothem harnesses कमांड समूह के लिए CLI संदर्भ।"
+description: "apothem harnesses कमांड समूह का CLI रेफ़रेंस।"
 machineTranslated: true
-sourceHash: "5a91f98922422cf9"
+sourceHash: "3734b614dc00674b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-पंजीकृत हार्नेस अडैप्टरों को सूचीबद्ध करें और उनका निरीक्षण करें।
-
-`harnesses` दो सबकमांड वाला एक कमांड समूह है: `list` और `show`।
+Apothem के समर्थित हार्नेस की सूची देखें, जाँचें कि उनमें से किनके टूल इस
+मशीन पर हैं, या किसी एक का ब्योरा देखें।
 
 ## सारांश
 
 ```
 apothem harnesses list [--quiet|-q] [--verbose|-v]
                        [--format plain|json] [--json] [--no-color]
+apothem harnesses detect [--harness NAME|all]
+                       [--quiet|-q] [--verbose|-v]
+                       [--format plain|json] [--json] [--no-color]
 apothem harnesses show NAME
                        [--quiet|-q] [--verbose|-v]
                        [--format plain|json] [--json] [--no-color]
 ```
 
-## सबकमांड
-
-### `harnesses list`
-
-सभी पंजीकृत हार्नेस अडैप्टरों को सूचीबद्ध करें।
-
-हर JSON पंक्ति में `lifecycle` होता है, `active` या `legacy`। तालिका के नीचे,
-सादा आउटपुट हर पुराने एडैप्टर के लिए एक पंक्ति जोड़ता है, जिसमें विक्रेता की
-ओर से स्थिति और वह एडैप्टर होता है जिसे नए उपयोगकर्ताओं को चुनना चाहिए।
-
-| विकल्प | विवरण |
-|---|---|
-| `--quiet`, `-q` | सूचनात्मक आउटपुट दबाता है; केवल त्रुटियाँ उत्सर्जित होती हैं। |
-| `--verbose`, `-v` | अन्य कमांड के साथ एकरूपता के लिए स्वीकार किया जाता है; यह कमांड कोई अतिरिक्त आउटपुट नहीं दिखाता। |
-| `--format plain\|json` | आउटपुट प्रारूप (डिफ़ॉल्ट: `plain`)। |
-| `--json` | `--format json` का संक्षिप्त रूप। |
-| `--no-color` | आउटपुट में ANSI रंग कोड अक्षम करता है। |
-| `-h`, `--help` | सहायता दिखाता है और बाहर निकलता है। |
-
-### `harnesses show NAME`
-
-किसी विशिष्ट हार्नेस अडैप्टर का विवरण दिखाएँ। `NAME` kebab-case हार्नेस
-पहचानकर्ता है; उपलब्ध पहचानकर्ता देखने के लिए `apothem harnesses list` चलाएँ।
-
-JSON आउटपुट में `lifecycle` और `successor` (जिस एडैप्टर को चुनना है, या
-`null`) होते हैं; पुराने एडैप्टर के लिए सादा आउटपुट एक Status पंक्ति जोड़ता
-है।
-
-| विकल्प | विवरण |
-|---|---|
-| `NAME` | निरीक्षण करने के लिए हार्नेस अडैप्टर (आवश्यक स्थितीय आर्ग्युमेंट)। |
-| `--quiet`, `-q` | सूचनात्मक आउटपुट दबाता है; केवल त्रुटियाँ उत्सर्जित होती हैं। |
-| `--verbose`, `-v` | अन्य कमांड के साथ एकरूपता के लिए स्वीकार किया जाता है; यह कमांड कोई अतिरिक्त आउटपुट नहीं दिखाता। |
-| `--format plain\|json` | आउटपुट प्रारूप (डिफ़ॉल्ट: `plain`)। |
-| `--json` | `--format json` का संक्षिप्त रूप। |
-| `--no-color` | आउटपुट में ANSI रंग कोड अक्षम करता है। |
-| `-h`, `--help` | सहायता दिखाता है और बाहर निकलता है। |
-
-## उदाहरण
-
-```bash
-apothem harnesses list
-apothem harnesses list --json
-apothem harnesses show claude-code
-apothem harnesses show claude-code --json
-```
-
-पंजीकृत हार्नेस ID ये हैं:
+हार्नेस के नाम ये हैं:
 
 ```text
 antigravity
 claude-code
+cline
 codebuddy
 codex
-cursor
+deepseek-harness
 gemini-cli
 github-copilot
 glm
+grok-build
 hermes
 kimi-code
 kiro
+muse-code
 open-claw
 opencode
 qwen-code
@@ -89,16 +46,81 @@ windsurf
 zed
 ```
 
-## निकास कोड
+## सबकमांड
+
+### `harnesses list`
+
+हर हार्नेस की सूची, उसके लिए Apothem इंस्टॉल है या नहीं, उसका टूल इस
+मशीन पर है या नहीं, और Apothem कहाँ लिखता है। तालिका के नीचे की एक पंक्ति हर पुराने (legacy)
+अडैप्टर का नाम, वेंडर की स्थिति, और उसकी जगह चुनने वाला अडैप्टर बताती है।
+
+JSON में हर प्रविष्टि में `name`, `installed`, `output_path`, `lifecycle` (`active`
+या `legacy`), `tool_present` और `tool_signal` होते हैं: `executable`, `app`,
+`config-home`, `not-applicable`, या टूल न मिलने पर `null`।
+
+### `harnesses detect`
+
+जाँचें कि हर हार्नेस का टूल इस मशीन पर है या नहीं, जैसे
+[`install`](/docs/cli-reference/install#tool-detection) करता है: `PATH` पर उसका कमांड,
+फिर उसका कॉन्फ़िगरेशन फ़ोल्डर या फ़ाइल। यह कोई प्रोग्राम शुरू नहीं करता और कुछ
+नहीं लिखता। सादा आउटपुट हर हार्नेस की एक पंक्ति छापता है:
+
+```text
+✓ kiro: found (kiro-cli on PATH (…))
+✗ kiro: Kiro not found (looked for kiro-cli on PATH; ~/.kiro)
+```
+
+नाम वाला टूल मिलने पर (`all` के साथ, कोई भी मिलने पर) यह `0` के साथ बाहर निकलता है, और
+न मिलने पर `1`, ताकि कोई स्क्रिप्ट इसे `install` से पहले चला सके। अनजान नाम पर एग्ज़िट कोड `64` होता है। दो मामले
+अलग हैं:
+
+- GLM में पता लगाने के लिए कोई टूल नहीं है। नाम लेने पर वह मिला हुआ गिना जाता है; `all` के साथ
+  नहीं गिना जाता।
+- `APOTHEM_INCLUDE_ABSENT` के `1`, `true`, `yes` या `on` पर सेट होने पर यह हर हाल में `0` देता है,
+  चाहे जो मिले, क्योंकि तब `install` कुछ नहीं छोड़ता।
+
+JSON में हर प्रविष्टि में `name`, `display_name`, `present`, `signal`, `detail`,
+`looked_for` (हर जगह जहाँ इसने देखा) और `fallback_only` होते हैं (`true` जब बिना दस्तावेज़ वाले कमांड के
+टूल के लिए सिर्फ़ कॉन्फ़िगरेशन फ़ोल्डर मिला हो)।
+
+### `harnesses show NAME`
+
+एक हार्नेस का नाम, scope (आपका होम फ़ोल्डर या कोई प्रोजेक्ट), उसके लिए
+Apothem इंस्टॉल है या नहीं, और Apothem कहाँ लिखता है, दिखाएँ। पुराने (legacy) अडैप्टर में
+एक Status पंक्ति भी होती है। JSON में `lifecycle` `active` या `legacy` होता है, और `successor`
+उसकी जगह चुनने वाला अडैप्टर, या `null`।
+
+## विकल्प
+
+| विकल्प | विवरण |
+|---|---|
+| `NAME` | दिखाने वाला हार्नेस (सिर्फ़ `show`; ज़रूरी)। |
+| `--harness NAME` | जाँचने वाला हार्नेस, या `all` (सिर्फ़ `detect`; डिफ़ॉल्ट: `all`)। |
+| `--quiet`, `-q` | सिर्फ़ त्रुटियाँ छापें। |
+| `--verbose`, `-v` | एकरूपता के लिए स्वीकार; कुछ अतिरिक्त नहीं छापता। |
+| `--format plain\|json` | आउटपुट फ़ॉर्मेट (डिफ़ॉल्ट: `plain`)। |
+| `--json` | `--format json` का छोटा रूप। |
+| `--no-color` | आउटपुट में ANSI रंग कोड बंद करें। |
+| `-h`, `--help` | मदद दिखाकर बाहर निकलें। |
+
+## उदाहरण
+
+```bash
+apothem harnesses list
+apothem harnesses detect --harness claude-code --json
+apothem harnesses show claude-code
+```
+
+## एग्ज़िट कोड
 
 | कोड | अर्थ |
 |---|---|
-| 0 | सफलता |
-| 1 | हार्नेस नहीं मिला (अज्ञात `NAME` के साथ `harnesses show`), या हर अडैप्टर लोड होने या रिपोर्ट करने में विफल रहा (`harnesses list`) |
-| 2 | कम से कम एक अडैप्टर सूचीबद्ध हुआ, लेकिन कम से कम एक रिपोर्ट करने में विफल रहा (`harnesses list`) |
-| 64 | उपयोग त्रुटि: कोई अज्ञात विकल्प या कमांड, या कोई लुप्त या अमान्य विकल्प मान। `--json` के अंतर्गत त्रुटि `cli.usage` कोड वाला एक JSON एनवेलप होती है। |
+| 0 | सफल। |
+| 1 | अनजान `NAME` (`show`), टूल नहीं मिला (`detect`), या कोई अडैप्टर रिपोर्ट नहीं कर सका (`list`)। |
+| 2 | कुछ अडैप्टर सूचीबद्ध हुए और कम से कम एक रिपोर्ट करने में विफल रहा (`list`)। |
+| 64 | `--harness` में अनजान नाम (`detect`, `--json` के साथ कोड `harness.unknown`)। उपयोग त्रुटि: अनजान विकल्प या कमांड, या विकल्प का गायब या अमान्य मान। `--json` के साथ त्रुटि `cli.usage` कोड वाला JSON एनवेलप होती है। |
 
 ## यह भी देखें
 
-- [apothem doctor](/docs/cli-reference/doctor) — सिस्टम-व्यापी इंस्टॉल निदान चलाएँ
-- [apothem verify](/docs/cli-reference/verify) — किसी हार्नेस अडैप्टर इंस्टॉलेशन को सत्यापित करें
+- [हार्नेस अडैप्टर](/docs/harnesses): हर हार्नेस का एक पेज
+- [apothem status](/docs/cli-reference/status): क्या इंस्टॉल है, और वह आपकी प्रोफ़ाइल से मेल खाता है या नहीं

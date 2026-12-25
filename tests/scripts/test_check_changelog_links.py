@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/dev/check_changelog_links.py.
 
 Keep a Changelog expects every version heading to resolve to a link and the

@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Unit test for the URL-path locale lookup. Client components that render
 // above the per-locale I18nProvider (the search dialog, mounted by the root
 // provider) cannot read the locale from context, so they derive it from the

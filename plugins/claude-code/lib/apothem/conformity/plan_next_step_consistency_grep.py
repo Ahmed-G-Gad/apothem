@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Advisory: flag plan-suite infra files whose Recommended-Next-Step footer
 drifts from the suite's recorded next pipeline stage.
 
@@ -95,11 +93,12 @@ INFRA_FILENAMES: Final[tuple[str, ...]] = (
 
 # A pipeline-stage token in either written form: the canonical first-class
 # command form `/plan-<stage>` or the legacy space-separated dispatch form
-# `/plan <stage>`. The stage word is captured from the closed seven-stage set
-# so backticks and trailing punctuation are never captured. Matches are
-# normalized to the canonical `/plan-<stage>` form before comparison.
+# `/plan <stage>`. The stage word is captured from the closed nine-stage set
+# (the pipeline stages plus the orthogonal `audit` and `status`) so backticks
+# and trailing punctuation are never captured. Matches are normalized to the
+# canonical `/plan-<stage>` form before comparison.
 _STAGE_RE: Final[re.Pattern[str]] = re.compile(
-    r"/plan[ -](spec|generate|design|review|audit|execute|status)\b"
+    r"/plan[ -](spec|generate|design|review|verify|audit|execute|doc|status)\b"
 )
 
 # Tracker section headings. The canonical template uses `## Phase Tracker`; the
@@ -161,9 +160,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, suites_inspected,
-        files_inspected, passed, advisory, findings, notes}``; each finding is
-        flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, suites_inspected,
+            files_inspected, passed, advisory, findings, notes}``; each finding is
+            flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -421,6 +421,9 @@ def check(root: Path) -> GrepResult:
     ``<root>/.apothem/plans``; a legacy ``<root>/.plans`` tree is no longer
     canonical — operators upgrade it via ``apothem migrate-workspace``. Suites
     under the canonical tree are inspected for footer drift.
+
+    Returns:
+        The report; it is advisory, and a project without plan suites passes.
     """
     plans_dirs = (root.joinpath(*APOTHEM_PLANS_RELPATH),)
     findings: list[Finding] = []
@@ -475,8 +478,8 @@ def _read_input(argv: list[str]) -> tuple[Path, bool]:
 def _main(argv: list[str]) -> int:
     root, strict = _read_input(argv)
     result = check(root)
-    # Plan suites live under the gitignored ``.apothem/plans/`` tree, so a
-    # clean checkout legitimately carries none: an empty scope is expected.
+    # Plan suites are optional working state under ``.apothem/plans/``, so a
+    # checkout legitimately carries none: an empty scope is expected.
     return finish_root_report(
         result.to_json(),
         passed=result.passed,

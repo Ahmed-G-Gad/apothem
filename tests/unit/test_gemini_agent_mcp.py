@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Gemini CLI subagents reach an MCP server only when the profile grants it.
 
 A Gemini CLI subagent with a ``tools`` list reaches one MCP server's tools through

@@ -1,78 +1,63 @@
 ---
 title: "Warna merek harness"
-description: "Palet warna per harness yang digunakan di seluruh situs web proyek Apothem dan di setiap diagram arsitektur. Satu sumber kebenaran: satu warna per harness, satu hub apothem."
+description: "Warna setiap harness di diagram Apothem, warna label yang tetap terbaca di atasnya, dan contoh Mermaid untuk disalin."
 machineTranslated: true
-sourceHash: "1bade22f201192d7"
+sourceHash: "3d12a88568d9681c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Enumerasi kanonik nama merek × kode warna di bawah ini dibungkus dalam fence `text` untuk mempertahankan pengidentifikasi per harness secara verbatim, sebagaimana dibutuhkan oleh tujuan katalog palet ini.
+Gunakan warna ini untuk membedakan harness dalam diagram. Lambang Apothem sendiri hanya memakai
+warna di halaman [palet](/docs/brand/palette).
 
-## Inti Apothem
+## Apothem
 
-| Token | Terang | Gelap | Penggunaan |
-|---|---|---|---|
-| `apothem-hub` | `#0F172A` | `#F1F5F9` | Simpul distribusi pusat ("apothem") di setiap diagram arsitektur. |
-| `shared-profile` | `#10B981` | `#34D399` | Profil sumber kebenaran yang memasok inti apothem. |
+| Token | Terang | Gelap | Label pada terang | Penggunaan |
+|---|---|---|---|---|
+| `apothem-hub` | `#0F172A` | `#F1F5F9` | Putih | Simpul Apothem |
+| `shared-profile` | `#10B981` | `#34D399` | Gelap | Profil yang memasoknya |
 
-## Palet harness
+## Harness
 
-Lima belas dari tujuh belas harness diberi warna yang sesuai dengan identitas
-merek utamanya, sehingga pembaca dapat membedakan alat-alat tersebut dalam
-sebuah diagram. Tanda Apothem sendiri hanya menggunakan warna slate dan emerald
-pada halaman [palet](/docs/brand/palette); tanda tersebut tidak membawa warna
-harness apa pun. Dua sisanya — `glm` dan `kimi-code` — belum memiliki warna merek
-yang ditetapkan; baris keduanya ditambahkan setelah warna merek di hulu
-ditetapkan, sesuai langkah propagasi di bawah [Pembaruan](#pembaruan).
+Setiap token adalah nama yang Anda berikan ke `--harness`. "Teks putih" adalah kontras teks
+putih pada warna terang; WCAG 2.2 AA memerlukan 4.5 : 1. "Label" adalah warna teks yang dipakai:
+putih, atau gelap (`#0F172A`), yang terukur setidaknya 4.63 : 1 di mana pun disebut.
 
 ```text
-| Token             | Light     | Dark      | Source                                                                                                                                              |
-|-------------------|-----------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
-| `antigravity`     | `#7C3AED` | `#9F67FF` | Google Antigravity deep-purple.                                                                                                                     |
-| `claude-code`     | `#CC785C` | `#E89378` | Anthropic terracotta-orange.                                                                                                                        |
-| `codebuddy`       | `#0052D9` | `#5E8EF7` | Tencent CodeBuddy blue.                                                                                                                             |
-| `codex`           | `#10A37F` | `#19C796` | OpenAI signature teal.                                                                                                                              |
-| `cursor`          | `#6E56CF` | `#9B85E3` | Cursor brand purple.                                                                                                                                |
-| `gemini-cli`      | `#4285F4` | `#6BA4F7` | Google blue.                                                                                                                                        |
-| `github-copilot`  | `#0A3069` | `#5B8FE3` | GitHub Mona deep-blue.                                                                                                                              |
-| `hermes`          | `#71717A` | `#A1A1AA` | Community silver-grey.                                                                                                                              |
-| `kiro`            | `#790ECB` | `#A862DD` | Kiro violet.                                                                                                                                        |
-| `open-claw`       | `#DC2626` | `#F87171` | Community red-orange.                                                                                                                               |
-| `opencode`        | `#F59E0B` | `#FBBF24` | Community amber.                                                                                                                                    |
-| `qwen-code`       | `#FF6A00` | `#FF8C40` | Alibaba Qwen orange.                                                                                                                                |
-| `trae`            | `#FF0066` | `#FF599C` | ByteDance Trae magenta.                                                                                                                             |
-| `windsurf`        | `#0EA5E9` | `#38BDF8` | Windsurf sky-blue.                                                                                                                                  |
-| `zed`             | `#084CCF` | `#5E8BE0` | Zed Industries blue.                                                                                                                                |
+Token           Light    Dark     White text  Label  Source
+--------------  -------  -------  ----------  -----  ------
+antigravity     #7C3AED  #9F67FF  5.70 : 1    white  Google Antigravity deep-purple.
+claude-code     #CC785C  #E89378  3.28 : 1    dark   Anthropic terracotta-orange.
+codebuddy       #0052D9  #5E8EF7  6.54 : 1    white  Tencent CodeBuddy blue.
+codex           #10A37F  #19C796  3.20 : 1    dark   OpenAI signature teal.
+gemini-cli      #4285F4  #6BA4F7  3.56 : 1    dark   Google blue.
+github-copilot  #0A3069  #5B8FE3  12.81 : 1   white  GitHub Mona deep-blue.
+grok-build      #6E56CF  #9B85E3  5.39 : 1    white  Apothem palette purple. TODO(clarify): Apothem has not confirmed a published Grok Build brand color.
+hermes          #71717A  #A1A1AA  4.83 : 1    white  Community silver-grey.
+kiro            #790ECB  #A862DD  7.67 : 1    white  Kiro violet.
+open-claw       #DC2626  #F87171  4.83 : 1    white  Community red-orange.
+opencode        #F59E0B  #FBBF24  2.15 : 1    dark   Community amber.
+qwen-code       #FF6A00  #FF8C40  2.87 : 1    dark   Alibaba Qwen orange.
+trae            #FF0066  #FF599C  3.86 : 1    dark   ByteDance Trae magenta.
+windsurf        #0EA5E9  #38BDF8  2.77 : 1    dark   Windsurf sky-blue.
+zed             #084CCF  #5E8BE0  7.13 : 1    white  Zed Industries blue.
 ```
-## Merek dagang
 
-Nama harness, nama produk, dan warna merek di halaman ini dan di seluruh situs
-adalah milik pemiliknya dan merupakan merek dagang dari pemiliknya
-masing-masing. Apothem menyebut sebuah alat hanya untuk menyatakan alat mana
-yang dikonfigurasinya, dan menggunakan warna sebuah alat hanya untuk
-membedakannya dalam diagram. Apothem adalah proyek independen; Apothem tidak
-berafiliasi dengan, tidak disponsori oleh, dan tidak didukung oleh perusahaan
-atau proyek mana pun di antara mereka, dan Apothem tidak menyertakan satu pun
-logo mereka.
+Kolom gelap ditujukan untuk latar gelap; teks putih tidak mencapai 4.5 : 1 pada satu pun di antaranya.
 
-## Alasan penamaan
+Lima harness belum memiliki warna: Cline, DeepSeek Harness, GLM, Kimi Code, dan
+Muse Code.
 
-- **`apothem-hub`** — pusat geometris yang dibangkitkan oleh nama ini (apotema sebuah poligon beraturan mengarah ke dalam, menuju intinya).
-- **`shared-profile`** — sumber di hulu, berbeda dari warna harness tunggal mana pun sehingga terbaca sebagai panah "masukan" di setiap diagram.
-- **Token per harness** mencerminkan slug harness yang digunakan di seluruh basis kode (`harnesses/<slug>/`, kunci entry-point, argumen CLI `--harness <slug>`). Satu kata per konsep; string yang sama di mana-mana.
-
-## Penggunaan Mermaid
+## Contoh Mermaid
 
 ```mermaid
 graph LR
-    P["shared profile"]:::shared-profile --> A["apothem"]:::apothem-hub
+    P["shared profile"]:::shared-profile --> A["Apothem"]:::apothem-hub
     A --> AG["Antigravity"]:::antigravity
     A --> CC["Claude Code"]:::claude-code
     A --> CB["CodeBuddy"]:::codebuddy
     A --> CO["Codex"]:::codex
-    A --> CU["Cursor"]:::cursor
     A --> GE["Gemini CLI"]:::gemini-cli
     A --> GC["GitHub Copilot"]:::github-copilot
+    A --> GB["Grok Build"]:::grok-build
     A --> HE["Hermes"]:::hermes
     A --> KI["Kiro"]:::kiro
     A --> OW["Open-Claw"]:::open-claw
@@ -83,39 +68,35 @@ graph LR
     A --> ZE["Zed"]:::zed
 
     classDef apothem-hub fill:#0F172A,stroke:#0F172A,color:#FFFFFF
-    classDef shared-profile fill:#10B981,stroke:#10B981,color:#FFFFFF
+    classDef shared-profile fill:#10B981,stroke:#10B981,color:#0F172A
     classDef antigravity fill:#7C3AED,stroke:#7C3AED,color:#FFFFFF
-    classDef claude-code fill:#CC785C,stroke:#CC785C,color:#FFFFFF
+    classDef claude-code fill:#CC785C,stroke:#CC785C,color:#0F172A
     classDef codebuddy fill:#0052D9,stroke:#0052D9,color:#FFFFFF
-    classDef codex fill:#10A37F,stroke:#10A37F,color:#FFFFFF
-    classDef cursor fill:#6E56CF,stroke:#6E56CF,color:#FFFFFF
-    classDef gemini-cli fill:#4285F4,stroke:#4285F4,color:#FFFFFF
+    classDef codex fill:#10A37F,stroke:#10A37F,color:#0F172A
+    classDef gemini-cli fill:#4285F4,stroke:#4285F4,color:#0F172A
     classDef github-copilot fill:#0A3069,stroke:#0A3069,color:#FFFFFF
+    classDef grok-build fill:#6E56CF,stroke:#6E56CF,color:#FFFFFF
     classDef hermes fill:#71717A,stroke:#71717A,color:#FFFFFF
     classDef kiro fill:#790ECB,stroke:#790ECB,color:#FFFFFF
     classDef open-claw fill:#DC2626,stroke:#DC2626,color:#FFFFFF
-    classDef opencode fill:#F59E0B,stroke:#F59E0B,color:#FFFFFF
-    classDef qwen-code fill:#FF6A00,stroke:#FF6A00,color:#FFFFFF
-    classDef trae fill:#FF0066,stroke:#FF0066,color:#FFFFFF
-    classDef windsurf fill:#0EA5E9,stroke:#0EA5E9,color:#FFFFFF
+    classDef opencode fill:#F59E0B,stroke:#F59E0B,color:#0F172A
+    classDef qwen-code fill:#FF6A00,stroke:#FF6A00,color:#0F172A
+    classDef trae fill:#FF0066,stroke:#FF0066,color:#0F172A
+    classDef windsurf fill:#0EA5E9,stroke:#0EA5E9,color:#0F172A
     classDef zed fill:#084CCF,stroke:#084CCF,color:#FFFFFF
 ```
-## Aksesibilitas
 
-Setiap token mode terang di halaman ini, baik inti maupun harness, mempertahankan warna mereknya tanpa distorsi, sehingga delapan di antaranya berada di bawah kontras WCAG 2.2 AA terhadap teks putih (≥4.5 : 1). Token mode terang lainnya memenuhinya. Kedelapan token tersebut, beserta kontrasnya terhadap warna putih:
+## Merek dagang
 
-```text
-shared-profile   2.54 : 1
-claude-code      3.28 : 1
-codex            3.20 : 1
-gemini-cli       3.56 : 1
-opencode         2.15 : 1
-qwen-code        2.87 : 1
-trae             3.86 : 1
-windsurf         2.77 : 1
-```
-Kolom mode gelap dimaksudkan untuk digunakan pada latar belakang gelap, dan tidak ada satu pun tokennya yang mencapai 4.5 : 1 terhadap teks putih. Contoh Mermaid di atas menetapkan teks putih pada setiap isian, sehingga labelnya pada kedelapan isian itu tidak mencapai 4.5 : 1. Diagram yang membutuhkan kontras teks-pada-warna WCAG AA pada salah satu dari kedelapan isian itu HARUS menggunakan teks gelap (`#0F172A`, yang terukur 4.63 : 1 hingga 8.31 : 1 pada isian tersebut) sebagai ganti teks putih.
+Nama harness, nama produk, dan warna merek di halaman ini dan di seluruh
+situs adalah milik pemiliknya masing-masing dan merupakan merek dagang pemiliknya.
+Apothem menyebut sebuah alat hanya untuk mengatakan alat mana yang dikonfigurasinya, dan memakai warna
+suatu alat hanya untuk membedakannya dalam diagram. Apothem adalah proyek independen; ia
+tidak berafiliasi dengan, disponsori, atau didukung oleh perusahaan atau proyek mana pun
+di atas, dan tidak mengirimkan logo mereka.
 
 ## Pembaruan
 
-Palet diperbarui hanya ketika sebuah harness meratifikasi perubahan merek di hulu. Warna harness didefinisikan di halaman ini, bukan di `assets/design-tokens.css` atau `site/app/global.css`. Perubahan merek per harness merambat secara atomik di halaman ini dan di setiap master SVG terdampak di bawah `assets/src/`.
+Halaman ini adalah satu-satunya tempat warna harness didefinisikan; warna itu tidak ada di
+`assets/design-tokens.css` atau `site/app/global.css`. Ubah salah satunya ketika harness mengganti
+mereknya, dan perbarui diagram yang memakainya dalam perubahan yang sama.

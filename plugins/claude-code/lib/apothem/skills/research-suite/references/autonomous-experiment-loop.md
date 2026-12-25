@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Autonomous Experiment Loop
 
 Reference surface for the [`research-suite`](../SKILL.md) skill. Houses the
@@ -22,29 +20,31 @@ selectively, beside `SKILL.md`, so the router's entry-point stays tight.
 - [Results journal — the auditable runbook](#results-journal--the-auditable-runbook)
 - [Idea generation when the queue empties](#idea-generation-when-the-queue-empties)
 - [Close-out record](#close-out-record)
-- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+- [Bindings](#bindings)
 
 This surface adds operational detail to existing rigor mandates — it
-operationalizes R2 (reproducibility), R5 (preregistration discipline), and R7
-(statistical rigor) for the autonomous-campaign case, and applies R3
+operationalizes R2 (reproducibility), R5 (plan frozen before evidence), and R7
+(evidence strength) for the autonomous-campaign case, and applies R3
 (falsifiability) to every trial's prediction and journal row — and introduces
 **no new R-mandate**: R1–R10 is a closed set of ten, catalogued at
 [`references/rigor-mandates.md`](rigor-mandates.md). The loop is a mode of
 executing an already-designed study, not a new obligation.
 
+**Scope.** This loop applies where a run is cheap, repeatable and scored by a frozen harness — typically computational work. It is distinct from the bounded `/research` improvement loop, which routes back to design or experiment until the acceptance criteria pass or the `research.max_rounds` setting (default 3) is reached; this loop is opt-in and default-off.
+
 ## Opt-in, default-off posture
 
 The autonomous loop is **opt-in and default-off**. A clean run **MUST NOT**
-auto-invoke it; the loop is entered only on explicit operator opt-in through
+auto-invoke it; the loop is entered only on explicit user opt-in through
 the `/research-experiment` autonomous mode (Phase 2), consistent with the
-opt-in default-off posture specified at `rules/multi-agent-workflow.md`. A
+opt-in default-off posture specified at `rules/agent-orchestration-patterns.md`. A
 stage that silently escalates a designed study into a non-stopping campaign is
 a structural failure.
 
 ## One confirmation gate, then non-stopping
 
 Entry is confirmation-gated **exactly once**. Before the loop starts, the
-operator **MUST** confirm these surfaces:
+user **MUST** confirm these surfaces:
 
 - **The single mutable target.** The one artifact the loop is permitted to
   change.
@@ -60,30 +60,30 @@ operator **MUST** confirm these surfaces:
 - **The acceptance rule.** The repetitions per trial and the noise margin a
   trial MUST clear, as defined under "Noise-aware acceptance rule" below.
 - **The per-trial budget.** The fixed resource ceiling every trial runs under.
-- **The campaign workspace.** The isolated branch and working tree, under an
-  operator-agreed tag, the campaign runs on.
+- **The campaign workspace.** The isolated branch and working tree, under a
+  user-agreed tag, the campaign runs on.
 
-The operator **MAY** also fix **campaign stop criteria** at the same gate: a
+The user **MAY** also fix **campaign stop criteria** at the same gate: a
 cumulative-spend ceiling, a trial-count ceiling, a **no-gain window** (the
 number of consecutive trials without a retained gain after which the loop
 stops), or any combination. No default value is set for any of them; the
-operator names the number or omits the criterion. A retained simplification
+user names the number or omits the criterion. A retained simplification
 that only ties does not reset a no-gain window.
 
 After that single confirmation the loop runs **non-stopping**. It **MUST NOT**
 re-ask each iteration; re-confirming per trial defeats the autonomous posture
-the operator opted into. The stops are exactly three: the operator's interrupt,
+the user opted into. The stops are exactly three: the user's interrupt,
 an exhausted idea queue after the renewal steps below, and a stop criterion the
-operator fixed at the gate. A stop criterion that is reached is a
+user fixed at the gate. A stop criterion that is reached is a
 pre-authorized stop, not a question: the loop writes the close-out record
 (see "Close-out record" below) and ends. With no criterion fixed, the
-loop runs until the operator interrupts. A change in the frozen-harness stamp
-(see the results journal) is an integrity halt, not a stop the operator chose.
+loop runs until the user interrupts. A change in the frozen-harness stamp
+(see the results journal) is an integrity halt, not a stop the user chose.
 
 ## Isolated campaign workspace — version control as ledger
 
 Each campaign runs on its **own isolated branch and working tree** under the
-operator-agreed tag, starting from a **clean tip**. Version control **IS** the
+user-agreed tag, starting from a **clean tip**. Version control **IS** the
 experiment ledger:
 
 - **A trial is one commit.** Each proposed change lands as a single commit so
@@ -293,9 +293,9 @@ the noise every later trial is measured against. A row whose frozen-harness
 stamp differs from the baseline row's is not comparable to it: the harness has
 moved. The loop **MUST** halt, **MUST NOT** journal that trial as a keep, **MUST
 NOT** read the untouched set, and reports the integrity failure to the
-operator.
+user.
 
-The journal is **campaign-local working state** (gitignored) and **IS the
+The journal is **campaign-local working state** and **IS the
 auditable runbook** of the advancement gate — the same runbook discipline
 specified at [`references/advancement-gate.md`](advancement-gate.md),
 materialized as the loop's trial log.
@@ -357,15 +357,15 @@ campaign workspace is left. The record carries:
 
 The record **MUST** be entered in the experiment log (`/research-experiment`
 §3 Trials & Observations), and the journal **MUST** be copied unaltered to the
-raw-data destination, so that every discarded and crashed trial survives the
-gitignored workspace (R3). A loop-selected number counts as pre-specified only
+raw-data destination, so that every discarded and crashed trial outlives the
+working files (R3). A loop-selected number counts as pre-specified only
 through the single untouched-set evaluation and only when the frozen
 preregistration named that evaluation; every other loop-selected number is
 exploratory by construction (R5).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● The opt-in autonomous experiment mode of `/research-experiment` (Phase 2 iterate-and-decide loop). ● The close-out record that `/research-analysis` (Phase 4) reads to classify a loop-selected result.
 - **Satisfies →** ● The [`research-suite`](../SKILL.md) skill's reference-surface obligation (the autonomous-experiment-loop surface loads selectively, beside the router).
 - **Established by ↑** ● [`research-suite/SKILL.md`](../SKILL.md) (the knowledge surface this reference extends). ● [`references/rigor-mandates.md`](rigor-mandates.md) (the R2 / R5 / R7 mandates this surface operationalizes, and the R3 mandate it applies per trial).
-- **Cross-bound with ↔** ↔ [`references/advancement-gate.md`](advancement-gate.md) (the runbook and decision discipline the journal materializes). ↔ [`references/compute-utilization.md`](compute-utilization.md) (the fixed per-trial budget and hard timeout the loop runs under, and the disjoint-split discipline the three evaluation sets extend). ↔ [`references/empirical-comparison-rigor.md`](empirical-comparison-rigor.md) (the Repetition Regime floor the gate screens against and the close-out re-measures under). ↔ [`references/power-and-sample-size.md`](power-and-sample-size.md) (the sizing of the untouched set). ↔ `commands/research-analysis.md` (the pre-specified-versus-exploratory split the close-out record feeds). ↔ `rules/multi-agent-workflow.md` (the opt-in default-off posture the loop inherits).
+- **Cross-bound with ↔** ↔ [`references/advancement-gate.md`](advancement-gate.md) (the runbook and decision discipline the journal materializes). ↔ [`references/compute-utilization.md`](compute-utilization.md) (the fixed per-trial budget and hard timeout the loop runs under, and the disjoint-split discipline the three evaluation sets extend). ↔ [`references/empirical-comparison-rigor.md`](empirical-comparison-rigor.md) (the Repetition Regime floor the gate screens against and the close-out re-measures under). ↔ [`references/power-and-sample-size.md`](power-and-sample-size.md) (the sizing of the untouched set). ↔ `commands/research-analysis.md` (the pre-specified-versus-exploratory split the close-out record feeds). ↔ `rules/agent-orchestration-patterns.md` (the opt-in default-off posture the loop inherits).

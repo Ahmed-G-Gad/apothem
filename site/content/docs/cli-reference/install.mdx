@@ -2,70 +2,93 @@
 title: "install"
 description: "CLI reference for the apothem install command."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Install a harness adapter configuration from the shared profile.
+Write Apothem's configuration for one tool, or for every tool found on your
+machine, from your profile. To write it again after a change, use
+[`update`](/docs/cli-reference/update).
 
 ## Synopsis
 
 ```
 apothem install --harness NAME|all [--profile PATH] [--dry-run]
                  [--clean|--fresh] [--yes] [--project PATH]
-                 [--quiet|-q] [--verbose|-v]
+                 [--include-absent] [--quiet|-q] [--verbose|-v]
                  [--format plain|json] [--json] [--no-color]
 ```
 
-Loads and validates the shared profile, selects a named adapter or the
-registry-wide `all` set, validates the materialization plan, and writes
-harness-native configuration plus support cohorts. Project-scope adapters
-require `--project PATH`. The folder is read with its links followed and `~`
-expanded, and the install record names it that way. An install recorded under
-another spelling of the folder, such as a link that Python code or an earlier
-release kept, is moved to that spelling once the install passes its checks
-(see [`uninstall`](/docs/cli-reference/uninstall)).
+Start with `--dry-run`: it makes the same checks, lists every file and writes
+nothing. Some harnesses are set up per project and need `--project PATH`;
+`apothem harnesses show NAME` says which. `--project` expands `~` and follows
+links, and the install is recorded under the folder that gives.
 
-The continuous-form alias `apothem installing` (also accepted as
-`apothem Installing`) resolves to the same handler.
+## Tool detection
+
+`install` writes a harness's configuration only when its tool is on this machine.
+It looks for these, in order, and starts no program and uses no network:
+
+1. the tool's command on `PATH`, for example `kiro-cli` or `claude`;
+2. on Windows, the per-user program folder of Kiro, Devin Desktop, Grok Build's
+   desktop app and Antigravity CLI;
+3. the tool's own configuration folder or file in your home directory, for example
+   `~/.kiro`, or the folder that the tool's own environment variable names.
+
+A desktop app you installed but never started may have no such folder yet, so it is
+not found. [`apothem harnesses detect`](/docs/cli-reference/harnesses) shows what is
+found. In its JSON, `"fallback_only": true` marks a tool that documents no command
+and was found by its folder; installing one by name prints a note that says so.
+
+| Selection | When the tool is not found |
+|---|---|
+| `--harness all` | Skips the harness, prints a line such as `- Skipped kiro: Kiro not found (looked for kiro-cli on PATH; ~/.kiro)`, names it again in the summary and exits 0. |
+| `--harness all`, no tool found | Exits 1 with `harness.none_present` and lists what it looked for. Writes nothing. |
+| `--harness NAME` | Exits 1 with `harness.tool_absent`. Writes nothing: no starter profile, and no `--clean` removal. |
+
+A skipped project harness does not need `--project`.
+[`apothem verify --harness all`](/docs/cli-reference/verify) counts a skipped harness as
+failed unless the profile's `exclude_harnesses` lists it.
+
+**GLM** is a model provider, so there is no tool to find. It is installed only when
+you name it (`--harness glm`) or turn the check off.
+
+**To install anyway,** use one of these. The first one set wins:
+
+1. `--include-absent`;
+2. `APOTHEM_INCLUDE_ABSENT` set to `1`, `true`, `yes` or `on`, in any case;
+3. `install.include_absent: true` in the [profile](/docs/reference/profile-fields).
+
+The flag and the profile key print a `Warning:` that names each harness installed
+without its tool. The variable prints nothing, so it suits scripts and CI. For a tool
+installed where Apothem does not look, list its harness in the profile's
+`install.assume_present`: it then always counts as found.
 
 ## First run without a profile
 
-When `--profile` is omitted and no profile exists at the default path
-(`~/.config/apothem/profile.yaml`), `install` writes the starter profile there
-first, prints `Created a starter profile at <path>`, and continues. The starter
-profile carries placeholder identity fields, so the install also prints the
-placeholder-identity note; personalize the profile, then run
-[`update`](/docs/cli-reference/update) to apply it. Under `--json` the creation
-is reported as a `warnings` entry with `"operation": "profile_created"`.
+With no `--profile` and no file at `~/.config/apothem/profile.yaml`, `install` creates
+a starter profile there and goes on. Its name and email are placeholders, and a note
+says so. Edit it, then run [`update`](/docs/cli-reference/update).
 
-- `--dry-run` never writes the profile: the preview uses the starter profile in
-  memory and reports `"operation": "profile_scaffold_preview"`.
-- An explicit `--profile PATH` that does not exist is never created; the command
-  exits 1 with `profile.not_found`.
+- `--dry-run` uses the starter profile in memory and does not create it.
+- A `--profile PATH` that does not exist is never created. The command exits 1 with
+  `profile.not_found`.
+- When `~/.config` is a link that leads out of your home directory, the run stops with
+  `Apothem could not create the starter profile`. You can
+  [keep the profile elsewhere](/docs/cli-reference/profile#profiles-behind-a-link), but an
+  install that writes below `~/.config` still stops at that link.
 
 ## Blast-radius preview
 
-`install --harness all` fans out into mixed scopes: project-scope adapters write
-under the supplied `--project` root, while user-scope adapters write under your
-home directory — outside that root. Before the install writes any file, the command
-prints the concrete targets grouped under two headings: those inside the project
-root and those under your home directory. A third heading lists the shared
-folders in your home directory that the project-scope adapters write, outside
-`--project`: the skills folder and `~/.config/apothem/` (see
-[Folders in your home directory](#folders-in-your-home-directory)). The one
-exception is `--clean`: its clean-slate step runs before this preview and writes
-a backup and removes prior targets, as described below.
+`--harness all` first lists the folders it will write: in your project, in your home
+directory, and the [shared folders](#folders-in-your-home-directory) in your home
+directory that project harnesses use. In a terminal it then asks before it writes
+outside the project. It does not ask with `--yes`, `--dry-run` or JSON output, or when
+there is no terminal; JSON output leaves out the preview too, and all but `--dry-run`
+then write.
 
-When the selection writes outside the project root, whether to a home-rooted
-adapter's folder or to a shared folder, an interactive confirmation guards the
-home-rooted writes. `--yes`, a non-interactive shell (no TTY),
-`--dry-run`, and `--format json` each proceed without prompting. Only `--dry-run`
-writes nothing; `--format json` skips the preview and the confirmation prompt but
-still performs the writes. Declining the home-directory prompt aborts before the install writes. With
-`--clean`, the clean-slate step runs first under its own per-target confirmation:
-it writes a backup under `~/.apothem/backups` and removes the targets it confirms.
-Those removals and the backup stay in place when the install prompt is declined.
-The targets are always the same four folders in your home directory, whichever
-harness `--harness` names:
+### Clean slate
+
+`--clean` (or `--fresh`) backs up these four folders to `~/.apothem/backups/`, removes
+them, then installs. They are the same four **whichever harness you name**, so other
+tools lose their files there too:
 
 ```text
 ~/.claude
@@ -74,305 +97,202 @@ harness `--harness` names:
 ~/.config/apothem
 ```
 
-No other folder is removed, and the rest of `~/.config` stays.
-A target that is itself a link, a Windows junction included, loses only the
-link, and a link inside a target is removed without being entered. When
-`~/.config` is a link that leads out of your home directory, the clean-slate
-step stops with `Clean-slate removal was refused` before it backs up or removes
-anything, since removing `~/.config/apothem` would delete the folder at the far
-end of that link. The error names the link: replace it with a real folder, or
-make it lead to a folder inside your home directory. The step also stops before
-it changes anything, and before it creates the starter profile, when your home
-directory is not a full path, is the root of a drive or file system, is a link
-or a junction that leads to one, or is reached through a link that loops.
+- It asks about each folder. Without a terminal it needs `--yes`.
+- It runs before the preview. If you decline the install after that, the removed
+  folders stay removed; the backup has them.
+- A folder that `CLAUDE_CONFIG_DIR` or `CODEX_HOME` names instead of the default stays.
+- A target that is a link loses only the link, and links inside a target are not
+  entered.
+- Your default profile is written back afterwards. A `--profile PATH` elsewhere is not
+  touched.
 
-The clean-slate step removes the default profile,
-`~/.config/apothem/profile.yaml`, with `~/.config/apothem`, and writes it back
-afterwards. A profile it did not remove, such as one you pass with
-`--profile PATH` from another folder, is not written at all. The write back
-follows the same rule as every other profile write: it is refused when a link
-would lead it out of your home directory. When the profile cannot be written
-back, the command exits 1 and the error names the backup copy that holds it.
-The error code is `clean_slate.profile_restore_refused` when a link refused the
-write, and `clean_slate.profile_restore_failed` when the write itself failed.
-When a removal stops partway, for example on a file another program holds open,
-the profile is written back first. The command then exits 1 with the error code
-`clean_slate.removal_failed`, and the error names the backup folder. If the
-profile cannot be written back, the error is one of the two profile codes above
-instead.
+When it cannot finish, it exits 1:
+
+| Error code | Meaning |
+|---|---|
+| `clean_slate.refused` | Nothing was removed. `~/.config` leads out of your home directory, your home directory is a drive root or cannot be resolved, the backup could not be written, or there was no terminal and no `--yes`. |
+| `clean_slate.removal_failed` | It stopped partway, for example on a file another program holds open. Your profile is back, and the error names the backup. Close the program and run it again. |
+| `clean_slate.profile_restore_refused`, `clean_slate.profile_restore_failed` | The profile could not be written back, because of a link or a failed write. The error names the saved copy and what to do. |
+
+## The folder a tool reads
+
+A harness that is not set up per project goes into the tool's own folder. When the
+tool's variable moves that folder, such as `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, the
+install [follows it](/docs/how-to/installer-environment-variables#variables-that-move-a-tools-folder).
+
+For `CLAUDE_CONFIG_DIR` and `HERMES_HOME`, every install and update:
+
+- prints the folder and what set it, for example
+  `Claude Code folder: /home/you/claude-work (set by CLAUDE_CONFIG_DIR).`;
+- warns about a relative path, and stops when the folder is your home directory, a
+  folder above it or a whole drive.
+
+An install in a folder the variable no longer names stays there, with
+[one exception on Windows](/docs/harnesses/hermes#an-old-hermes-install-on-windows).
 
 ## Folders in your home directory
 
-Seven project-scope adapters write Apothem's skills, and the rules and
-templates the skills cite, to folders in your user home:
+These harnesses also write Apothem's skills, and the rules and templates the skills
+cite, to folders that several installs share:
 
 ```text
-cursor, github-copilot, windsurf, zed  ->  ~/.agents/skills/ (codex writes it too)
-codebuddy                               ->  ~/.codebuddy/skills/
-kiro                                    ->  ~/.kiro/skills/
-trae                                    ->  ~/.trae/skills/
-all seven                               ->  ~/.config/apothem/rules/ and templates/ (codex uses them too)
+cline, codex, deepseek-harness, github-copilot,
+grok-build, muse-code, windsurf, zed             ->  ~/.agents/skills/
+codebuddy                                        ->  ~/.codebuddy/skills/
+kiro                                             ->  ~/.kiro/skills/
+trae                                             ->  ~/.trae/skills/
+all of them                                      ->  ~/.config/apothem/rules/ and templates/
+cline                                            ->  ~/.config/apothem/agents/
 ```
 
-- `--project` selects the rules file and the project the install belongs to. It
-  does not change where the skills go: an install with `--project A` and one
-  with `--project B` write the same folders.
-- Every install that names a folder writes the same files. A second install
-  finds them and reports `unchanged`, and the order you install in does not
-  matter.
-- The home folders are written before anything in the project. If a write there
-  fails, the adapter's install stops with the error and the project is
-  unchanged. The error names the path in the way, for example a file called
-  `~/.agents` where the folder belongs.
-- Each skill folder is written to a hidden `.<name>.apothem-staging` folder
-  beside it and renamed into place when complete, so a failed or interrupted
-  write never leaves a half-written skill folder under its final name. Run the
-  install again to finish; it replaces a leftover staging folder.
-- A link at or above one of these folders, as dotfile managers create for
-  `~/.config` or `~/.agents`, is followed when it leads to somewhere inside
-  your home directory. On Windows a junction counts as a link. A link that
-  leaves your home directory stops the install with `target escapes the
-  allowed materialization root`, followed by the link, the folder it leads
-  to and the fix: replace the link with a real folder. A skill folder that is
-  itself a link is never written through: the install skips it with a
-  warning, or stops when Apothem wrote that skill there before. A link inside
-  a skill folder Apothem wrote is replaced by a folder the next time the
-  install writes that skill.
-- A harness folder below `~/.config`, such as OpenCode's `~/.config/opencode/`
-  or a `CODEX_HOME` there, also follows a link at `~/.config` that leads
-  somewhere inside your home directory. A link at `~/.config` that leaves your
-  home directory stops the install before it writes any file, and so does a
-  link on a path the install writes inside the harness folder. On a first run
-  the starter profile, also below `~/.config`, is not written through a link
-  that leaves your home directory either: the run stops with `Apothem could
-  not create the starter profile`, as `apothem quickstart`, `apothem profile
-  init`, `apothem profile set` and `apothem profile edit` do. To keep the
-  profile outside your home directory, create it there first with `apothem
-  profile init --profile PATH`, spelling PATH as its own path outside your
-  home directory, and pass the same `--profile PATH` to each command. That only
-  gets past the profile step: an install that writes below `~/.config` still
-  stops at the link. For OpenCode, also set `XDG_CONFIG_HOME` (see
-  [OpenCode](/docs/harnesses/opencode)). A harness whose install always
-  writes `~/.config/apothem/` needs the link to lead inside your home
-  directory instead; its harness page says so.
-- A home folder that is itself a link, such as a Windows user profile moved
-  to another drive behind a junction, is followed: every write stays inside
-  the folder it leads to.
-- The install adds no skill or rule file to your repository. The project gets
-  the adapter's rules file, plus the `.apothem/` data folder every project
-  install creates.
-- A skill folder that has an Apothem skill's name and that Apothem did not write
-  is skipped. The install prints a `Warning:` line and the `--format json`
-  envelope carries a `warnings` entry with `"outcome": "warning"` and
-  `"operation": "skill_conflict"` that names the folder. Rename or move the
-  folder, then run [`update`](/docs/cli-reference/update).
-- This rule covers every shared skills folder in the table above:
-  `~/.agents/skills/`, `~/.codebuddy/skills/`, `~/.kiro/skills/` and
-  `~/.trae/skills/`. An install record shows that a skill folder there is
-  Apothem's while its install folder (a project, or a `CODEX_HOME`) is live:
-  it is there and still holds one of the files that install recorded in it,
-  with Apothem's content. A file Apothem owns counts while it is there. A file
-  that is yours, such as an instruction file Apothem added its block to,
-  counts only while it still holds that block or, for a file without a block,
-  the content Apothem recorded, so a re-cloned project that keeps only its own
-  copy of the file is not live. The support files an install writes under
-  `.apothem/support/` count; the data stores under `.apothem/` (memory,
-  contexts, plans) do not, and neither does a file reached through a link
-  inside the install folder.
-- Any other record, whose install folder no longer exists, holds no Apothem
-  files, or cannot be read (a drive or network share that does not answer, a
-  permission error), shows a skill folder is Apothem's only while that folder
-  holds exactly the files that install recorded, unchanged, with no file added
-  and no link inside. A folder that already holds what this release writes is
-  kept as it is, so an unedited folder written by an earlier release is not
-  affected while it still matches what this release writes.
-- The shared folders themselves never count as an install folder's files,
-  so a project installed at the home folder is not live just because
-  `~/.agents/skills/` or `~/.config/apothem/` is there.
-- So when only such records list a skill folder, the install skips it and
-  leaves it untouched in three cases: you put your own skill there, you
-  edited it (changed, added or removed a file), or an earlier release that did
-  not record its files wrote it and this release writes something different.
-  The same holds when only an earlier install in the same folder listed it: an
-  install that skipped the folder does not list it, and it is still not proven
-  unless it holds exactly the files that earlier install recorded.
-  The install, update and dry-run warning gives the cause and the two ways on,
-  in the same words as [`verify`](/docs/cli-reference/verify), which reports
-  the harness as not
-  verified and names those folders. To keep your skill, leave it there. To use
-  Apothem's version, move the folder out of the skills folder, then run
-  [`update`](/docs/cli-reference/update) for that harness (with `--project`
-  for a project-scope one).
-- Every such install, update, and dry run prints a `Note:` that names the
-  folders it writes outside `--project`. In the JSON envelope it is a `warnings`
-  entry with `"operation": "user_level_write"` and a `paths` list.
+- **`--project` does not change these folders.** It only says where the rules file goes.
+  Your repository gets that file, the harness's other project files and an `.apothem/`
+  folder, but no skills.
+- **The order of installs does not matter.** Each writes the same files. The folder stays
+  until the last install that uses it is
+  [uninstalled](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory).
+- **They are written first.** If that fails, the install stops, names the path in the way
+  and leaves the project unchanged.
+- **An interrupted write leaves no half-written skill,** only a hidden
+  `.<name>.apothem-staging` folder. Run the install again to finish.
+- **Links** are followed while they lead somewhere inside your home directory; one that
+  leads out stops the install with `target escapes the folders Apothem may write to`. A
+  skill folder that is itself a link is never written through: the install skips it with a
+  warning, or stops when Apothem wrote that skill there before. See
+  [Which links Apothem follows](/docs/security#which-links-apothem-follows).
+
+### When a skill folder is skipped
+
+Apothem never replaces a skill folder it cannot show is its own. It skips the folder
+with a `Warning:` (`"operation": "skill_conflict"` in JSON), and `verify` reports the
+harness as not verified. This happens when:
+
+- **Apothem did not write the folder** and it has an Apothem skill's name. Rename or move
+  it, then run [`update`](/docs/cli-reference/update).
+- **Apothem cannot prove it wrote it.** To keep your version, leave it there. To use
+  Apothem's, move it out of the skills folder, then run `update` for that harness, with
+  `--project` for a project harness.
+
+What counts as proof:
+
+- A folder that already matches this release is always fine.
+- A folder that an install record lists is Apothem's while that install is still in
+  place: its project or tool folder exists and holds an Apothem file, or a file of yours
+  that still has Apothem's block or content. Data folders such as `.apothem/memory/` do not count.
+- When that install is gone or its folder cannot be read, such as a deleted project or a
+  network share that does not answer, the skill folder must hold exactly the files the
+  record lists, unchanged, with nothing added and no link.
 
 ## Capability notes
 
-Each adapter projects only the capabilities its harness supports natively;
-capabilities with no native surface are reported, not silently dropped. In plain
-mode this is a single grouped note per harness (for example
-`Note: <harness> - 9 capabilities not projected; pass --verbose for detail`);
-under `--verbose` each capability prints its own rationale line. Any other
-adapter warning prints on its own `Warning:` line in plain mode too, for example
-the Zed warning that names an instruction file the new `.rules` hides, and the
-warning that names a file holding an Apothem BEGIN marker with no END after it:
-the install keeps the text after that marker and writes Apothem's block apart
-from it, so the warning names the marker's line, gives numbered steps that
-change that line and every other BEGIN marker line but the one that opens
-Apothem's block (a BEGIN marker you quote in code too), and says not to add
-the END marker back instead, which
-would then leave two Apothem blocks (see
-[Troubleshooting](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)).
-So do the warning for a file that holds two or more whole blocks between
-Apothem's markers, which names each block by its lines (see
-[A file holds two blocks between Apothem's markers](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)),
-and the warning for a file where Apothem cannot tell its block from your
-text, which names each marker pair and how to fix it (see
-[Apothem cannot tell its block from your text](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)):
-the install leaves such a file as it is (for marker pairs, while an install
-record lists the file; see [`update`](/docs/cli-reference/update)). An install
-that leaves such a file as it is ends as partial, since the tool gets no
-current Apothem block from that file: in place of the `✓` line it prints a
-`✗` line on standard error that names the file (so `--quiet` keeps it), the
-`--format json` envelope's `status` is `"partial"` and that file's warning
-carries `"detail": {"left_as_is": "1"}`, and the exit code is `2`. Every
-install and update ends that way until you fix the marker lines the warning
-names. Without `--quiet`, such an install with `--harness all` ends with a
-summary line that starts with `!` in place of `✓` and counts the files left
-as they are:
-`! Installed <n> harnesses (<m> files written); <k> file(s) left as they are, named above.`
-With `--clean`, such an install does not print its next step,
-`apothem verify`, which fails until you fix the file. In a dry run, the
-warning for a file left as it is says that Apothem
-"would leave the file as it is", and the run still ends with `status`
-`"dry_run"` and exit code `0`. A rule in your profile that opens a code block and never
-closes it does not hide the END marker of the block the install writes: the
-install closes that code block at the end of the block. A block an earlier
-release wrote from such a rule has no such closing line. A code block of yours
-that opens above Apothem's block and never closes is a different case: a
-closing line in the block closes it, so the block reads as code. The install
-warns about such a block as soon as it writes it, and the warning names the
-code block to close above the BEGIN marker (see
-[Apothem cannot tell its block from your text](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)).
-A dry run reads the file before anything is written, so it does not show that
-the block would read as code once written.
-The `--format json` envelope always carries the full `warnings` array regardless
-of verbosity.
+An install prints two kinds of lines. A `Warning:` names something to fix. A `Note:` is
+advice and never changes what is written. JSON output carries both in `warnings`;
+advice there has `"outcome": "advisory"`. One such note names
+[`migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)
+when the project folder holds unfinished plan, spec or notes files that git does not track.
 
-Install and update also print advisories as `Note:` lines. An advisory never
-changes what the install writes. When an install writes a shared root, a path
-other tools also load (for example the skills folder `~/.agents/skills/`),
-the note names those tools, and puts a tool that loads the path only under a
-condition in parentheses, for example `Open-Claw (only under its default state
-directory)`. An install that writes a folder other installs write too (the
-`holder` role) says the folder stays until the last Apothem install that uses
-it is uninstalled, and names the installs that use it now. When an install
-targets a tool that already loads Apothem content from another install's shared
-root, the note names the install that placed it: the registered owner while it
-still uses the folder, otherwise the oldest install that does. In the
-`--format json` envelope each advisory is a `warnings` entry with
-`"outcome": "advisory"` and `"operation": "shared_root"`; its `role` is `owner`,
-`holder`, or `reader`, `holders` lists the installs using the folder, and
-`owner_of_record` names the owner of record.
+### A file left as it is
 
-An install that registers hooks also prints notes about the hook file. A
-`hook_review` advisory names the step the tool needs before it runs the hooks (a
-restart and a review, or trusting the workspace), or the hazard of a hook file
-that a repository commits and that names this machine's interpreter. A
-`hook_import` advisory appears for a tool that also runs the hooks in Claude Code's
-settings files, such as those the Apothem install for Claude Code writes, and names
-the tool's own switch for turning that import off and what the switch also stops. Each is a `warnings` entry with
-`"outcome": "advisory"`, the `harness`, the `path` of the hook file and a
-`message`.
+When Apothem cannot tell its own block from your text in a file, it leaves that file
+as it is, writes the rest and ends as **partial**: a `✗` line on standard error names
+the file (with `--quiet` too), `status` is `"partial"` and the exit code is `2`. In JSON
+that file's warning has `"detail": {"left_as_is": "1"}`. Every install and update ends
+this way until you do the numbered fix in the warning:
 
-A hook command holds the project path and the interpreter path inside double
-quotes, which `sh`, Git Bash and PowerShell each read. A path that contains `$`, a
-backtick, a double quote or a backslash would make the command run a different
-file, so the install (and `--dry-run`) stops with an error that names the path and
-writes nothing; move or rename the project and run it again. A space or an
-apostrophe in a path is fine.
+- [A file holds two blocks between Apothem's markers](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)
+- [Apothem cannot tell its block from your text](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)
 
-Some tools load only the first file with text from a fixed list in a folder, so
-a file of yours ahead of the one Apothem writes keeps the tool from loading the
-Apothem block. For example,
-[one supported tool](/docs/harnesses/codex#compatibility-notes) reads an
-`AGENTS.override.md` that has text instead of the `AGENTS.md` Apothem writes
-beside it in that tool's home folder. Install and update then print a note that
-names that file, dry runs included. An empty override is skipped, and so is
-a symbolic link to `AGENTS.md`; a hard link or a copy gets the note, because an
-install that rewrites `AGENTS.md` leaves it a separate file. OpenCode 1 works
-differently: an `instructions` list in an `opencode.jsonc`, even an empty one,
-replaces the list Apothem writes to `opencode.json` in the same folder. A
-`config.json`, `opencode.json` or `opencode.jsonc` there that it cannot read or
-parse, whose top level is not an object, whose `instructions` value is not a
-list of text, or with a `{file:path}` naming a file it cannot read stops it from
-loading any of its configuration, and so does a folder with one of those
-names. Install and update print an
-`instruction_override` note for each such file too, except an `opencode.json`
-they cannot parse even as JSON5, which they refuse with a `config.unparseable`
-error
-([OpenCode notes](/docs/harnesses/opencode#compatibility-notes)). The note is a
-`warnings` entry with `"outcome": "advisory"` and `"operation": "instruction_override"`,
-the `harness`, the `path` of the file the note is about, the `target` the
-install writes, and a `message`.
+With `--harness all`, the summary line starts with `!` and ends
+`<k> file(s) left as they are, named above.` A dry run only says Apothem "would leave the
+file as it is" and exits `0`. It cannot show a block that would end up inside a code
+block of yours that is never closed.
 
-The profile's MCP servers get three advisories, each naming the profile field:
+A [BEGIN marker with no END marker](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
+does not stop the install. It writes its block apart from that marker and warns.
 
-| Operation | Condition | Fix |
-| --- | --- | --- |
-| `mcp_deprecated_transport` | `transport: sse` (the MCP specification deprecates HTTP+SSE) | Use `streamable-http` when the server supports it. |
-| `mcp_plain_http` | an `http://` URL to a host that is not loopback | Use an `https://` URL. |
-| `mcp_literal_credential` | a `headers` or `env` value shaped like a token (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`, `sk-`, `xoxa-`, `xoxb-`, `xoxo-`, `xoxp-`, `xoxr-`, `xoxs-`, or `Bearer` with a long token) | Keep the secret in an environment variable and write `${GITHUB_TOKEN}`-style references. |
+### An install that fails partway
 
-The credential advisory never prints the value it found. A value that contains
-a `${...}` reference is never flagged.
+When a write fails, `install` and `update` undo what they wrote for that harness: a new
+file goes, a changed one gets its earlier content back. The error then says
+`Files written: none.`, and the exit code is `1`. The code is `2`, and `status` is
+`"partial"`, when something the run wrote is still there:
+
+- harnesses that finished earlier in the same `--harness all` run; the error gives their
+  file count;
+- a file the undo could not put back, for example one another program holds open, or a
+  new skill folder another install uses. The error names it after `Files written:`;
+- everything the run wrote, when only the Claude Code plugin could not be written or
+  turned on.
+
+In JSON, `files_written` and the `created` and `updated` rows list only what is still
+there. Fix what the error names, then run the command again.
+
+### A file Apothem may not write
+
+Apothem does not write through a link, and it does not convert a file that is not UTF-8
+text, such as one saved as UTF-16. When a file that must hold Apothem's block is one of
+these, for example `CLAUDE.md`, `install` and `update` stop, a dry run included. The file
+keeps its content, what the run wrote is undone as above, and the error names the file
+and the fix: replace the link with a copy of the file it leads to, or save the file as
+UTF-8. An OpenClaw workspace behind a link is
+[skipped with a warning](/docs/harnesses/open-claw) instead.
+
+### Other notes
+
+| `operation` | What it tells you |
+| --- | --- |
+| `capability_projection` | What the tool has no place for. Plain output prints one count, such as `9 capabilities not projected`; `--verbose` lists each one. |
+| `user_level_write` | The folders a project install writes outside `--project`, in `paths`. |
+| `shared_root` | Which other tools load a folder this install writes, or which install already put Apothem's files there. `role` is `owner`, `holder` or `reader`, `holders` lists the installs that use the folder, and `owner_of_record` names its owner. |
+| `hook_review` | What to do before the tool runs the hooks, such as a restart or trusting the workspace, or the risk of committing a hook file that names this machine's Python. |
+| `hook_import` | The tool also runs the hooks in Claude Code's settings files. The note names the switch that stops it, and what else the switch stops. |
+| `instruction_override` | A file of yours keeps the tool from loading what Apothem wrote: an [`AGENTS.override.md`](/docs/harnesses/codex#compatibility-notes) beside `AGENTS.md`, or an [OpenCode configuration file](/docs/install/troubleshooting#opencode-does-not-load-the-apothem-rules). `path` is your file and `target` is Apothem's. |
+| `mcp_deprecated_transport` | An MCP server in your profile uses `transport: sse`, which the MCP specification deprecates. Use `streamable-http` when the server supports it. |
+| `mcp_plain_http` | An MCP server has an `http://` URL to another machine. Use `https://`. |
+| `mcp_literal_credential` | A `headers` or `env` value looks like a token: it starts with `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`, `sk-` or a Slack `xox` prefix, or is `Bearer` and a long token. Apothem copies it into each config as written, so keep it in an environment variable and write `${GITHUB_TOKEN}`. The note never prints the value, and a value with a `${...}` reference gets none. |
+
+### Paths a hook cannot use
+
+A hook command holds the project path and the Python path in double quotes. When one
+of them contains `$`, a backtick, a double quote, a backslash or a control character,
+the install stops and writes nothing. Move or rename the project. Spaces, apostrophes
+and the `\` between Windows folders are fine.
 
 ## Operator configs with comments
 
-Some harness configs are files you also edit, such as `settings.json`,
-`opencode.json` (which may be JSONC), `openclaw.json` (JSON5), and
-`config.yaml`. Install merges its keys into these files and keeps every key you
-added.
+Install merges its keys into files you also edit, such as `settings.json`,
+`opencode.json`, `openclaw.json` and `config.yaml`, and keeps every key of yours. A
+merge rewrites the file as plain JSON or YAML, which would drop comments, trailing
+commas and JSON5 syntax. So it stops for that harness, writes nothing and exits 1 with
+`config.unparseable` when:
 
-A merge rewrites the file as plain JSON or YAML, which would drop comments,
-trailing commas, and JSON5 syntax. So:
+- the file has comments or JSON5 syntax, or does not parse, and a value must change.
+  Add the keys that `fix` names by hand, or convert the file to plain JSON or YAML;
+- a key that must hold a list or a mapping, such as `skills.external_dirs`, holds
+  something else in your file. Change it to the shape the error names, or remove it. An
+  empty key is filled.
 
-- When the merge would not change any value (for example, you already added
-  Apothem's keys yourself), the file is left byte-for-byte as it is.
-- When the merge must change a value in a file that carries comments or JSON5
-  syntax, or in a file that does not parse at all, install writes nothing for
-  that harness and exits 1 with the error code `config.unparseable`. The
-  `fix` field names the keys install would add, so you can convert the file
-  to plain JSON or YAML, or add those keys by hand and re-run.
-- When a key install fills with a mapping or a list (for example
-  `skills.external_dirs` in `config.yaml`) holds a scalar value, or the other
-  container shape, in your file, install writes nothing for that harness and
-  exits 1 with the same error code, because filling the key would discard your
-  value. The error names the key; change it to the shape it names, or remove it,
-  and re-run. A key you left empty (`skills:` with nothing under it) is filled.
+When no value has to change, the file stays byte for byte as it is, comments included.
 
 ## Options
 
 | Option | Description |
 |---|---|
-| `--harness NAME` | Harness adapter to install, or `all` for the registry-wide set (required). With `all`, harnesses listed in the profile's `exclude_harnesses` are skipped, but a harness named explicitly is installed even when listed. Run `apothem harnesses list` for registered names. |
-| `--profile PATH` | Path to shared profile YAML. Defaults to `~/.config/apothem/profile.yaml`. |
-| `--dry-run` | Preview install without writing files. |
-| `--clean`, `--fresh` | Opt-in clean slate: back up and remove the four folders listed under [Blast-radius preview](#blast-radius-preview) before installing, whichever harness `--harness` names. |
-| `--yes` | Skip per-target confirmation during a clean-slate removal (required for non-interactive `--clean` runs). |
-| `--project PATH` | Project root for project-scope harnesses. |
-| `--quiet`, `-q` | Suppress informational output; only errors are emitted. |
-| `--verbose`, `-v` | Print each non-projected capability's rationale instead of the grouped per-harness note. |
+| `--harness NAME` | Harness to install, or `all` (required). `all` skips the profile's `exclude_harnesses`; a harness you name is installed even when listed there. `apothem harnesses list` prints the names. |
+| `--profile PATH` | Profile to use (default: `~/.config/apothem/profile.yaml`). |
+| `--dry-run` | Preview without writing files. |
+| `--clean`, `--fresh` | Back up and remove [four folders](#clean-slate) in your home directory first, whichever harness you name. |
+| `--yes` | Skip the questions of `--clean` and `--harness all`. `--clean` needs it when there is no terminal. |
+| `--project PATH` | Project folder. Required when a project harness is installed. |
+| `--include-absent` | Install a harness even when its [tool is not found](#tool-detection). |
+| `--quiet`, `-q` | Print only errors. |
+| `--verbose`, `-v` | List each capability the tool has no place for. |
 | `--format plain\|json` | Output format (default: `plain`). |
 | `--json` | Shorthand for `--format json`. |
 | `--no-color` | Disable ANSI color codes in output. |
 | `-h`, `--help` | Show help and exit. |
 
 ## JSON output
-
-When `--json` (or `--format json`) is supplied, a single JSON document
-is written to stdout:
 
 ```json
 {
@@ -391,45 +311,22 @@ is written to stdout:
 }
 ```
 
-An install that left a file as it is because of its Apothem marker lines has
-`status` `"partial"` and exits with code `2` (see
-[Capability notes](#capability-notes)).
-
-For `--dry-run`, nothing is written and `results` lists every path the install
-would write, each with the outcome it would have (`created`, `updated` or
-`unchanged`) and, for a file you also edit, the unified diff in
-`detail.diff` — the same plan [`apothem diff`](/docs/cli-reference/diff)
-shows:
-
-```json
-{
-  "schema_version": 1,
-  "status": "dry_run",
-  "command": "install",
-  "action": "dry_run",
-  "harness": "claude-code",
-  "files_written": [],
-  "results": [
-    {
-      "harness": "claude-code",
-      "outcome": "created",
-      "operation": "write_text",
-      "path": "C:\\Users\\Example\\.claude\\settings.json",
-      "message": "dry run: no filesystem changes made"
-    }
-  ],
-  "warnings": [],
-  "error": null
-}
-```
-
-A result refused at a link names the link in `detail.symlink` and the path
-it leads to in `detail.leads_to`. A result refused because a link leads a
-tool's folder out of your home directory also carries the fix in `detail.fix`.
-
-When `--clean` is supplied, the envelope additionally carries a `clean` object
-describing the removal phase — the per-target disposition list, whether the run
-was a preview, and the timestamped backup directory (`null` in a dry run):
+- **Dry run.** `status` is `"dry_run"` and `files_written` is empty. `results` has one row
+  for each path, with the `outcome` it would have (`created`, `updated` or `unchanged`)
+  and, for a file you also edit, the unified diff in `detail.diff`, as
+  [`apothem diff`](/docs/cli-reference/diff) shows.
+- **A skipped harness** is a `results` row with `"outcome": "skipped"`,
+  `"operation": "tool_presence"` and a `message` that starts `skipped:`, or `would skip:`
+  in a dry run.
+- **Tool check turned off** by the flag or the profile: a `warnings` entry with
+  `"operation": "tool_presence_override"` lists the `harnesses` installed without their
+  tool.
+- **Starter profile.** A `warnings` entry has `"operation": "profile_created"`, or
+  `"profile_scaffold_preview"` in a dry run.
+- **Refused at a link.** The row names the link in `detail.symlink` and the path it leads
+  to in `detail.leads_to`. When the link leads a tool's folder out of your home directory,
+  `detail.fix` has the fix.
+- **`--clean`** adds a `clean` object:
 
 ```json
 {
@@ -448,23 +345,20 @@ was a preview, and the timestamped backup directory (`null` in a dry run):
 }
 ```
 
-A clean dry run previews both phases in one document: the removal preview under
-`clean` and the fresh-write preview under `results`.
-
-Expected validation errors use the same envelope and include an error object:
+- **An expected error** has `"status": "error"` and an `error` object:
 
 ```json
 {
   "schema_version": 1,
   "status": "error",
   "command": "install",
-  "harness": "all",
+  "harness": "kiro",
   "files_written": [],
   "error": {
     "code": "project.required",
     "field": "project",
-    "reason": "project-scope harnesses require --project: cursor, gemini-cli, github-copilot, kimi-code, windsurf, codebuddy, kiro, trae, zed, glm.",
-    "fix": "Pass --project PATH or select only user-scope harnesses."
+    "reason": "project-scope harnesses require --project: kiro.",
+    "fix": "Pass --project PATH, or name a harness that installs into your home directory."
   }
 }
 ```
@@ -472,26 +366,25 @@ Expected validation errors use the same envelope and include an error object:
 ## Examples
 
 ```bash
-apothem install --harness claude-code
 apothem install --harness claude-code --dry-run
-apothem install --harness cursor --project . --profile ~/profile.yaml --json
-apothem install --harness all --project . --dry-run --json
-apothem installing --harness claude-code   # continuous-form alias
-apothem Installing --harness claude-code   # capitalized variant
+apothem install --harness claude-code
+apothem install --harness grok-build --project . --profile ~/profile.yaml --json
+apothem install --harness all --project .
+apothem install --harness zed --project . --include-absent
 ```
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| 0 | Adapter installed successfully or dry-run planned cleanly |
-| 1 | Expected validation, profile, harness, project, or adapter error |
-| 2 | Partial: a batch stopped after at least one write, or the install left a file Apothem keeps its block in as it is because of its Apothem marker lines (see [Capability notes](#capability-notes)); `status` is `"partial"` |
+| 0 | Installed, or a dry run planned cleanly. |
+| 1 | An expected error in the profile, harness, project or adapter, a write that failed and was undone, or a `--clean` that could not finish. Also `harness.tool_absent` and `harness.none_present`. |
+| 2 | Partial: the run stopped and something it wrote is still there, or the install [left a file as it is](#a-file-left-as-it-is). See [an install that fails partway](#an-install-that-fails-partway). |
 | 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 
 ## See also
 
-- `apothem installing` — continuous-form alias for this command (documented here; the CLI accepts both forms)
-- [apothem update](/docs/cli-reference/update) — re-apply current profile to a harness
-- [apothem verify](/docs/cli-reference/verify) — confirm adapter is live
-- [Getting Started](/docs/install) — full installation guide
+- `apothem installing` and `apothem Installing`: aliases of this command
+- [apothem update](/docs/cli-reference/update): write the configuration again
+- [apothem verify](/docs/cli-reference/verify): check an install
+- [Installation](/docs/install): install Apothem itself

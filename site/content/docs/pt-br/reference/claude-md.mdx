@@ -1,40 +1,25 @@
 ---
 title: "CLAUDE.md"
-description: "A configuração de projeto sempre carregada, que dá a cada interação o seu contexto de base: seções em prosa que cobrem o cânone das superfícies de IA, o ciclo operacional, a finalidade e as disciplinas, com os mandatos transversais operacionalizados no cohort de regras."
+description: "O que o CLAUDE.md do repositório contém, onde cada diretriz obrigatória numerada é definida e o que significam os prefixos CM, TM, CP e M."
 machineTranslated: true
-sourceHash: "46b0a717cf6b3ba5"
+sourceHash: "c83e3a170ff6f247"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`CLAUDE.md` é a configuração de projeto sempre carregada. O harness anfitrião o carrega em cada interação, então o seu conteúdo é o *contexto de base* que todos os demais artefatos estendem. Ele permanece coerente com o `AGENTS.md` (a superfície canônica de instruções para agentes) e com o `.github/copilot-instructions.md`, que espelham as mesmas disciplinas.
+O Claude Code carrega o `CLAUDE.md` da raiz em toda sessão neste repositório. Ele
+diz o que é o projeto e como trabalhar nele. Ele espelha o `AGENTS.md`, que prevalece
+em qualquer conflito (veja [Arquivos de instruções](/docs/reference/ai-conventions)).
+Ele não repete as diretrizes obrigatórias numeradas; as regras e os comandos abaixo
+as definem.
 
-## O que ele contém
+| Identificador | Significa | Definido em |
+|---|---|---|
+| `CM-1` a `CM-10` | Diretriz obrigatória de configuração | `src/apothem/rules/operational-mandates.md` |
+| `CM-11` em diante | Diretriz obrigatória de configuração | A regra ou o comando que a indica, como `rules/context-management.md` para `CM-24` |
+| `M1` a `M15` | Os critérios do portão de pré-emissão | `src/apothem/rules/pre-emission-gate.md` e `pre-emission-gate-bars.md` |
+| `TM-N` | Diretriz de modelo de uma suíte de planejamento | `src/apothem/skills/plan-suite/master-template.md` §4 |
+| `CP-N` | Princípio central de uma suíte de planejamento | O mesmo modelo, §6 |
 
-O `CLAUDE.md` do projeto é escrito em seções de prosa — o cânone de superfícies de IA, o ciclo operacional plan → harden → ship, a finalidade do projeto e o layout do código-fonte, as disciplinas de planos, de release e de cabeçalho de arquivos, o tratamento de ambiguidades, e as convenções de código e de adaptadores de harness. Ele declara *o que o projeto é* e *como trabalhar nele*; não reafirma os mandatos de governança, que vivem no cohort de regras e são expostos ao runtime como arquivos de regra.
-
-| Superfície de governança | Onde fica |
-|---|---|
-| Mandatos transversais (CM-N) | `src/apothem/rules/operational-mandates.md` e os arquivos de regra por mandato |
-| Os quinze mandatos de produção (M-N) | os arquivos de regra por mandato (`definitiveness.md`, `pre-emission-gate.md`, `production-ready-prs.md`, …) |
-| Identidade cognitiva e postura de arquitetura | `src/apothem/rules/cognitive-identity.md` |
-| Governança escalada por seriedade | a seção *Seriousness Scaling* de cada regra |
-| O pipeline `/plan` | os comandos `/plan-*` e `src/apothem/skills/plan-suite/` |
-| Diretórios de artefatos | o layout do código-fonte — `rules/`, `commands/`, `skills/`, `agents/`, `hooks/` |
-
-## Convenções de identificadores de mandato
-
-Três prefixos têm significados distintos:
-
-- **CM-N** — mandato de configuração, definido no cohort de regras
-  (`src/apothem/rules/operational-mandates.md` e os arquivos de regra por mandato).
-- **TM-N** — mandato de modelo, definido em
-  `src/apothem/skills/plan-suite/master-template.md` §4.
-- **CP-N** — princípio central, definido no mesmo modelo, §6.
-
-O modelo da suíte de planejamento é o registro canônico de TM/CP; as etapas do pipeline `/plan` resolvem as referências cruzadas por meio desse arquivo.
-
-## Veja também
-
-- [Regras](/docs/reference/rules) — os arquivos de regra que operacionalizam os mandatos transversais.
-- [Comandos](/docs/reference/commands) — as etapas do pipeline `/plan`.
-- [Hooks](/docs/reference/hooks) — a camada de hooks que aplica os mandatos de produto coerente, de convenções e de gestão de contexto.
+Como uma diretriz muda com o [nível de rigor](/docs/concepts/seriousness-tiers) está
+na seção *Seriousness Scaling* das regras que têm uma. Para o frontmatter
+obrigatório do arquivo, veja
+[Schema de artefatos](/docs/reference/artifact-schema#claudemd).

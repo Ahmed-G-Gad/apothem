@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Characterization coverage for the plan-suite provenance builder.
 
 ``apothem.audit.build_plans_provenance`` attributes every file in a legacy

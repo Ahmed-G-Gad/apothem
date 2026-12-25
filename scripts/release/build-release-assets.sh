@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
 
-# Build the full GitHub Releases asset matrix for a apothem version tag.
+# Build the full GitHub Releases asset matrix for an Apothem version tag.
 #
 # Emits the following into dist/release-assets/:
 #   apothem-v<VERSION>-darwin.tar.gz runtime tarball (re-uses scripts/build_release_tarball.py)

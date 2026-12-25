@@ -1,45 +1,33 @@
 ---
 title: "/projectify"
-description: "Reference for the /projectify command: invocation, arguments, inputs and outputs."
+description: "Moves knowledge between a chat-app Project and your coding tool, in either direction."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-{/* apothem:generated-page — generated from src/apothem/commands; edit the command definition and rerun site/scripts/update-reference-inventory.mjs */}
+Turns a Project from a chat app into skills, agents, commands or instructions for your
+coding tool, or turns a repository or subject into instructions and knowledge files
+for a chat-app Project. It never signs in to a chat app: you export and upload.
 
-{/* apothem:generated-reference:start */}
-
-Writes instructions and knowledge files for a chat-app Project or custom assistant. Use for 'projectify this'.
-
-## Invocation
+## Usage
 
 ```text
-/projectify [project subject] [--platform claude|chatgpt|gemini] [--autonomous]
+/projectify [import|export] [export folder | subject] [--platform NAME] [--autonomous]
 ```
 
-## Pipeline position
+| Argument | What it does |
+| --- | --- |
+| `import` or `export` | The direction. Worked out from the rest, or asked. |
+| `export folder` or `subject` | Required. For `import`, the folder you exported, or pasted text. For `export`, what the Project is about. |
+| `--platform NAME` | For `import`, the coding tool to write for (default: the one you are using). For `export`, the chat app; asked when missing. |
+| `--autonomous` | Writes many files without confirming each main decision. |
 
-Standalone chat-app-Project authoring surface. It consumes a Project subject + target platform and emits the three Project deliverables; it owns no downstream pipeline artifact.
+## What it writes
 
-## Inputs
+**Import** writes files where your tool loads them, or to a path you name, plus a list
+of what became what. Nothing is dropped or merged without your approval, and it asks
+about contradictions. Then open one converted skill in your tool to confirm that it loads.
 
-The operator's Project subject, the `--platform` selection (elicited when unstated), the `--autonomous` opt-in, and any operator-supplied source material for the knowledge files.
-
-| Argument | Type | Required | Description |
-| -------- | ---- | -------- | ----------- |
-| `[project subject]` | String | Yes | The Project's subject / purpose in natural language. |
-| `--platform claude\|chatgpt\|gemini` | Enum | No | The target chat-app platform. When unstated, elicited via inquiry (it determines the context budget + convention set). |
-| `--autonomous` | Flag | No | Opt into continuous multi-step elaboration (default: elicit + confirm at each major decision). |
-
-## Outputs
-
-The three deliverables — Description, Instruction, knowledge Files — plus the SLO computation (token-sum ÷ discovered platform limit ≤ 0.02 with provenance) and the fifteen-bar gate attestation.
-
-## Next step
-
-Invoke `/projectify <subject> --platform <claude|chatgpt|gemini>`; answer the scope + platform inquiries, review the three deliverables and the SLO ratio, then paste them into your chat-app Project. Re-run with refined answers to iterate the Description / Instruction / knowledge-file partition.
-
-## Source
-
-Generated from [`src/apothem/commands/projectify.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/projectify.md). The skill [`src/apothem/skills/projectify/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/projectify/SKILL.md) has the same name. Where an install puts commands and skills under one name (the Claude Code plugin, and the engine installs that turn commands into skills), the skill runs; installs that keep commands and skills apart ship both.
-
-{/* apothem:generated-reference:end */}
+**Export** writes a description, instructions and knowledge files, to a path you name or
+the suite's `_inputs/`. Upload them yourself. When they would fill more than
+`document.projectify_budget_ratio` (0.02) of the app's context window, it asks whether
+to merge, split or drop some. Then ask the Project one question its instructions should
+answer.

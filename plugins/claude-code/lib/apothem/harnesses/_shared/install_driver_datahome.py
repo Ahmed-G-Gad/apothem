@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Where an install's shared data stores live, as recorded on its ledger record.
 
 Uninstall, rollback and the last-harness guard read the data home an install
@@ -9,6 +7,7 @@ recorded, so they reverse the stores where the install actually wrote them.
 from __future__ import annotations
 
 import os
+from collections.abc import Collection
 from pathlib import Path
 
 from apothem.lib import home_write_guard, install_ledger
@@ -18,13 +17,15 @@ from apothem.lib.shell_quote import shell_quoted
 
 from .install_driver_backup import backup_existing
 from .install_driver_pathsafety import (
+    _is_link,
     _normalized,
     _remove_tree_keeping_links,
     _validate_target_path,
+    _walk_without_links,
     _within_allowed_root,
     kept_links_detail,
 )
-from .install_driver_types import MaterializationResult, _result
+from .install_driver_types import KEPT_REASON, MaterializationResult, _result
 
 
 def _same_path(left: Path, right: Path) -> bool:
@@ -238,12 +239,65 @@ def _release_steps(home: Path, package_key: str, root: str) -> str:
     )
 
 
+def holds_no_entry(data: bytes) -> bool:
+    """Return True for a store file with no entry in it, as an install creates it."""
+    return data.strip() in {b"", b"[]"}
+
+
+def _has_entries(path: Path) -> bool:
+    """Return True for a store file with an entry in it, or one that cannot be read."""
+    try:
+        return not holds_no_entry(path.read_bytes())
+    except OSError:
+        return True
+
+
+def stores_with_entries(home: Path) -> tuple[Path, ...]:
+    """Return the data stores in *home* that hold something the user put there.
+
+    That is any file with an entry in it (see :func:`holds_no_entry`), at any
+    depth. A folder or file that cannot be read counts, so doubt keeps a store.
+    A link is not followed.
+
+    Returns:
+        Some of the memory, contexts and learning folders, in that order; empty when
+        none holds an entry.
+    """
+    spec = DataHome.from_root(home)
+    found: list[Path] = []
+    for store in (spec.memory, spec.contexts, spec.learning):
+        if _is_link(store) or not store.is_dir():
+            continue
+        walk = _walk_without_links(store)
+        if walk.unreadable or any(_has_entries(path) for path in walk.files):
+            found.append(store)
+    return tuple(found)
+
+
+def kept_stores_warning(home: Path, kept: Collection[Path]) -> MaterializationResult:
+    """Return the warning that names the stores of *home* a rollback *kept*.
+
+    Returns:
+        A warning on *home* that names each kept store and says how to delete them.
+    """
+    names = ", ".join(store.name for store in kept)
+    return _result(
+        "warning",
+        "remove_data_home",
+        home,
+        f"kept your entries in {home} ({names}); the next install there uses "
+        "them. Delete them if you do not want them.",
+        detail={KEPT_REASON: "store-entries"},
+    )
+
+
 def _remove_data_home(
     harness_name: str,
     *,
     root: Path,
     allowed_root: Path,
     home: Path | None = None,
+    keep: Collection[Path] = (),
 ) -> MaterializationResult | None:
     """Back up and remove the shared data home only when it is last-referenced.
 
@@ -265,6 +319,9 @@ def _remove_data_home(
       Apothem-materialized config — and the working directory itself is left
       in place so any operator ``plans/`` survives. Each removed child is copied
       into the Apothem backup root first, so the data stays recoverable.
+      A store listed in *keep* is left as it is: a rollback passes the ones with
+      entries of the user's (see :func:`stores_with_entries`); an uninstall
+      passes none.
 
     Returns ``None`` when no data store exists (nothing to remove) or the home
     path falls outside the write boundary (see :func:`_store_boundary`).
@@ -309,7 +366,7 @@ def _remove_data_home(
 
     backups: list[Path] = []
     kept: list[Path] = []
-    present = _refuse_store_removal(home)
+    present = _refuse_store_removal(home, keep)
     if not present:
         return None
     for child in present:
@@ -326,7 +383,9 @@ def _remove_data_home(
         "updated",
         "remove_data_home",
         home,
-        "removed shared data stores (memory, contexts, learning); plans retained",
+        "removed shared data stores (memory, contexts, learning)"
+        + (f", except {', '.join(path.name for path in keep)}" if keep else "")
+        + "; plans retained",
         backup_path=backups[0] if backups else None,
         detail=kept_links_detail(kept),
     )
@@ -356,14 +415,14 @@ def _retained(harness_name: str, *, root: Path, home: Path) -> bool:
         return True
 
 
-def _refuse_store_removal(home: Path) -> list[Path]:
-    """Return the data stores present in *home*, refusing them in the real home.
+def _refuse_store_removal(home: Path, keep: Collection[Path]) -> list[Path]:
+    """Return the stores to remove from *home*, refusing them in the real home.
 
-    ``plans/`` is never among them: operator planning state is never removed.
+    Those are the ones present and not in *keep*. ``plans/`` is never among them: operator planning state is never removed.
     """
     spec = DataHome.from_root(home)
     stores = (spec.memory, spec.contexts, spec.learning)
-    present = [child for child in stores if child.exists()]
+    present = [child for child in stores if child not in keep and child.exists()]
     if present:
         home_write_guard.refuse_real_home_write(
             *present, operation="apply 'remove_data_home' to", tree=True
@@ -375,18 +434,23 @@ def _refuse_store_removal(home: Path) -> list[Path]:
 
 
 def refuse_data_home_removal(
-    harness_name: str, *, root: Path, allowed_root: Path, home: Path
+    harness_name: str,
+    *,
+    root: Path,
+    allowed_root: Path,
+    home: Path,
+    keep: Collection[Path] = (),
 ) -> None:
     """Raise the refusal :func:`_remove_data_home` would raise, changing nothing.
 
     A pass that removes the stores last (rollback) calls this before its first
     change, so a refusal of the real-home guard comes before anything changes.
     A home that is absent, out of bounds or kept for another harness raises
-    nothing, as its removal would not.
+    nothing, as its removal would not, and neither does a store in *keep*.
     """
     if not home.exists():
         return
     if _removable(home, _store_boundary(home, allowed_root=allowed_root)) and not (
         _retained(harness_name, root=root, home=home)
     ):
-        _refuse_store_removal(home)
+        _refuse_store_removal(home, keep)

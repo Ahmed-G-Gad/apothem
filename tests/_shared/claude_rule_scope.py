@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """When Claude Code loads a rule file, and which paths a rule glob matches.
 
 Two behaviors of Claude Code decide what a ``~/.claude/rules/*.md`` copy costs a

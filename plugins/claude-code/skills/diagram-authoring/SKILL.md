@@ -1,115 +1,112 @@
 ---
 name: "diagram-authoring"
-description: "Draws and renders diagrams and charts to SVG, PNG or PDF. Use for 'draw a diagram' or 'render this Mermaid'. Research models: research-theory; UI: ui-design."
+description: "Draws and renders diagrams and charts. Use for 'draw a diagram' or 'chart this'. Research models: research-theory; UI: ui-design."
 user-invocable: true
 argument-hint: "[diagram subject] [--notation auto|declarative|data-driven] [--format svg|png|pdf]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, WebSearch"
-metadata:
-  version: "0.1.0"
-  updated: "2026-11-28"
-  archetype: "authoring-template"
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 ## Purpose
 
-Author a structural picture — a flowchart, sequence, state machine, class / ER model, gantt, mindmap, or a data-driven visualization (bar, line, scatter, network, hierarchy, geographic) — and render it to a shareable image through one deterministic pipeline:
+Author a picture that answers a question (a flowchart, sequence, state machine, class or entity model, timeline, mind map, or a data-driven chart such as bar, line, scatter, network, hierarchy, or map) and render it to a shareable image through one pipeline:
 
-**pick the notation from the subject → author the source → validate the syntax → render → export.**
+**decide whether a picture helps → pick the type from the question → write a typed source → validate → render → look at the result → export.**
 
-The skill unifies declarative diagram authoring and data-driven visualization behind a single procedure and a single validate-then-render contract, so a diagram is **correct-by-construction** (validated before render) and **portable** (exported to SVG / PNG / PDF) regardless of which notation the subject called for.
+A diagram is validated before it renders and checked after, so a broken or unreadable image never replaces a good one, and it is exported in both vector and raster form so it travels into any document.
 
 ## Detection Signal
 
-The operator asks to "draw / author a diagram", names a diagram class (flowchart, sequence, state, class, ER, gantt, mindmap, architecture), asks for a "data visualization" / "chart" / "graph" of a dataset, asks to "render" diagram source to an image, or asks to "export" a diagram to a file format. A request to embed a diagram inside a structural document also routes here (the `document-authoring` skill consumes this skill's render output).
+The user asks to draw or author a diagram, names a diagram type (flowchart, sequence, state, class, entity, timeline, mind map, architecture), asks for a chart or graph of a dataset, asks to render diagram source to an image, or asks to export a diagram to a file format. A figure for a document also routes here; `document-authoring` embeds the result.
 
 ## Non-Goals
 
-- **Not a bundled rendering server.** A deterministic procedure that invokes whatever diagram renderer the host makes available (a headless diagram CLI, a headless browser, or a render service in the MCP inventory) — it ships or assumes no specific vendor's server. The renderer is discovered, not bundled.
-- **Not a notation monoculture.** It selects the right notation for the subject — declarative diagram grammar for relationship / flow / state pictures, a data-viz grammar for quantitative pictures — never forcing one notation onto every subject.
-- **Not an unvalidated emitter.** Diagram source is syntax-validated before render; a render of invalid source is a failure surfaced with the offending construct, not a silently-broken image.
+- **Not a bundled renderer.** It drives whatever renderer the host provides (a command-line diagram tool, a headless browser, or a render service), found per `rules/host-discovery.md`; where none exists the gap is reported.
+- **Not one notation for everything.** A declarative diagram grammar suits relationships, flows, and states; a data-chart grammar suits quantities.
+- **Not a chart style guide when the host has one.** When the host offers a built-in chart or data-visualization skill, hand palette, marks, and layout choices to it and keep the validation, accessibility, and export steps here; otherwise use the style guidance below.
+- **Not an unvalidated emitter.** Source that fails validation is reported with the offending construct, never rendered into a broken image.
 - **When not to use.** A research conceptual model belongs to research-theory; interface design to ui-design.
 
-## Conformity Posture
+## Before Drawing
 
-- **Discover-don't-assume preamble (M1).** Discover the host's available diagram renderer and its invocation (a headless diagram CLI on PATH, a headless browser, or an MCP-registered render service) per `rules/host-discovery.md`, and the host's diagram-asset directory convention. Record each with provenance. The renderer is never assumed — it is discovered, and where absent the gap is surfaced.
-- **Visual-leverage alignment (M9).** Authored diagrams carry the provenance + `verified:` date metadata per `rules/visual-leverage.md`, so the picture reflects current reality, not aspirational or stale state.
+- **Discover** the host's renderer, its invocation, any built-in chart skill, and the project's figure folder per `rules/host-discovery.md`, recording where each was found.
+- **Keep diagrams current.** Each diagram source carries its source of truth and a verification date per `rules/visual-leverage.md`, so the picture reflects the current state, not a planned or stale one.
 
 ## Procedure
 
-### 1. Frame the Subject & Pick the Notation
+### 1. Decide Whether a Picture Helps
 
-Read the subject and classify it:
+Ask first whether a table or a sentence would serve better. A comparison of a few items across a few attributes is a table; a single relationship is a sentence. Draw only when the reader needs to see structure, flow, change, or distribution at a glance.
 
-| Subject class | Notation family | Members |
-|---------------|-----------------|---------|
-| relationship / flow / state / structure | declarative diagram grammar | flowchart, sequence, state, class, ER, gantt, mindmap |
-| quantitative / dataset | data-viz grammar | bar, line, scatter, network, hierarchy, geographic |
+### 2. Pick the Type From the Question
 
-Under `--notation auto` (default) the classification is by subject; when ambiguous, inquire. Record the chosen notation and why.
+| The question the reader asks | Type |
+|------------------------------|------|
+| What happens, in what order, and who does it? | Sequence or flowchart |
+| What states can it be in, and what moves it between them? | State diagram |
+| What parts exist and how do they relate? | Class, entity, or architecture diagram |
+| When does each thing happen? | Timeline |
+| How do ideas branch from one topic? | Mind map |
+| How do values compare, change, or spread? | Bar, line, scatter, or distribution chart |
+| How are many items connected or nested? | Network or hierarchy chart |
+| Where are things? | Map |
 
-### 2. Author the Diagram Source
+Under `--notation auto` (default) the type follows the question; when two fit, ask. Record the choice and why.
 
-Author the source in the chosen notation, derived from the subject's intent (the structure to depict, the data to plot). For data-driven visualizations, bind the supplied / discovered dataset to the visual encoding (axes, scales, marks, color) **deterministically** — the same dataset produces the same picture. A data-driven chart meets `skills/research-suite/references/figure-integrity.md` (baselines, named intervals, raw observations, gaps, colour scales, non-colour cues) before it renders. Keep the source human-readable and diffable (text source over binary where the notation permits).
+### 3. Write a Typed Source
 
-### 3. Validate Before Render
+Write the source in a text notation that can be validated and diffed. For a data chart, bind the supplied or discovered dataset to axes, scales, marks, and colour so the same data always yields the same picture, and meet `skills/research-suite/references/figure-integrity.md` (baselines, named intervals, raw observations, gaps, colour scales, non-colour cues) before rendering. A figure that illustrates rather than measures is labelled as illustrative. Give every figure an accessible title and a one-sentence description of what it shows.
 
-Validate the source syntax before any render — parse the declarative grammar or the data-viz spec. On a parse error, surface the offending construct and halt; never render invalid source into a broken image. This validate-then-render contract is the skill's robustness floor.
+Use one shared style helper per project (fonts, sizes, palette, line weights) so every figure matches; create it once if the project has none.
 
-### 4. Render & Export
+### 4. Validate, Then Render
 
-Render the validated source to an image via the discovered renderer; export to the requested `--format`:
+Parse the source before any render. On an error, report the offending construct and stop. Render with the discovered renderer. When the render reports a recoverable error (a layout overflow, an unsupported construct), repair and re-render up to the `diagram.repair_rounds` setting (default 1) times, then report the failure. A failed render never overwrites an earlier good image.
 
-- **SVG** (default) — scalable, diffable.
-- **PNG** — raster embedding.
-- **PDF** — print.
+### 5. Look at the Result
 
-When the render reports a *recoverable* error (a layout overflow, an unsupported construct), apply **one** corrective pass (adjust the construct → re-validate → re-render) before surfacing failure — a bounded validate→correct→re-render loop, never unbounded retry.
+Open the rendered image in a browser or image viewer and check it at full size and at the small size it will appear in the document: labels readable, nothing clipped or overlapping, colour not the only cue. Fix what the look reveals before export.
 
-### 5. Self-Check & Emit
+### 6. Export and Emit
 
-Attach the provenance + `verified:` metadata. Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against the emitted source + image. Emit the diagram source, the rendered image, and the single recommended next move.
+Export vector (SVG or PDF) and raster (PNG) unless `--format` names one. Run the pre-emission gate per `rules/pre-emission-gate.md` against the source and image. Emit the source, the images, the type choice with its reason, and the recommended next move.
 
 ## Arguments
 
-- `[diagram subject]` — the structure or dataset to depict, in natural language.
-- `--notation auto|declarative|data-driven` — notation family (default: `auto`, classified by subject).
-- `--format svg|png|pdf` — export format (default: `svg`).
+- `[diagram subject]` — the structure or dataset to depict, in plain words.
+- `--notation auto|declarative|data-driven` — notation family (default: `auto`, chosen from the question).
+- `--format svg|png|pdf` — export format (default: vector plus raster).
 
 ## Return Contract
 
-The diagram **source** (text, diffable, with provenance + `verified:` metadata), the rendered **image** at the chosen format, the **notation choice + rationale**, and a single `## Recommended Next Step`. Deterministic per `rules/determinism.md`: the same subject + dataset + notation produces byte-stable source and a reproducible render. The rendered binary's exact bytes may vary with the discovered renderer version — the declared non-deterministic element, stamped with the renderer + version.
+The diagram **source** (text, diffable, with its source of truth and verification date), the rendered **images**, the **type choice and reason**, the **look check** result at both sizes, and a single `## Recommended Next Step`. The same subject, dataset, and notation give the same source per `rules/dynamism.md`; the rendered bytes may vary with the renderer version, which is recorded.
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
-
 ### Refusal & Escalation
 
-REFUSE any request beyond authoring and rendering a diagram — name what was refused, name the boundary crossed, surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md`. REFUSE emitting an image from source that failed syntax validation — surface the validation error and the offending construct instead. When the subject is ambiguous between two notations, surface the choice; never guess.
+REFUSE work beyond authoring and rendering a diagram: name what was refused and the boundary crossed, and offer a way forward through the structured-inquiry channel per `rules/interactive-questions.md`. REFUSE to emit an image from source that failed validation. REFUSE to invent the data a chart plots.
 
 ### Output Surface
 
-Diagram source and rendered images land at the operator's chosen location (a structural document's asset directory, a plan suite's working surface, or an operator-named path) per host-discovery and the suite-locality invariant at `rules/context-management.md` §2.6.1. Diagram source carries a provenance + verification-date comment per `rules/visual-leverage.md` so the rendered picture is auditable against the reality it abstracts. Per CM-7, the diagram describes its subject in natural domain language.
+Diagram source and images land where the user names, or in the project's figure folder, or a plan suite's working folder, per `rules/host-discovery.md` and `rules/context-management-scratch.md` §2. The diagram describes its subject in the project's own domain language per `rules/operational-mandates.md` "Coherent Product".
 
-### File-Authoring Contract
+### New Files
 
-A diagram-source file (a `.mmd` / `.svg` / data-viz spec) authored as a host-project artifact follows the project's own header and license convention, found per `rules/host-discovery.md`, or carries no header when the project has none. In a user project the skill MUST NOT stamp the Apothem SPDX header or run Apothem scripts; inside the Apothem repository, a new file gets the canonical header through `scripts/inject-header.py`. Rendered binary images (`.png` / `.pdf`) carry no header. Edits preserve any existing header.
+A new file follows the project's own conventions, found per `rules/host-discovery.md`; the skill runs the project's own tools, never Apothem's.
 
 ### Structured Inquiry on Ambiguity
 
-When the notation, the diagram class, the dataset shape, the target format, or the rendering surface is ambiguous, route the resolution through the structured-inquiry channel with the three-segment option annotation per `rules/interactive-questions.md` §3. NEVER fabricate the data a visualization plots — the dataset is supplied or discovered, never invented.
+An unclear diagram type, dataset shape, target format, or rendering surface goes to the structured-inquiry channel with a rationale, a recommendation, and a default pointer per `rules/interactive-questions.md` §3. The dataset is supplied or discovered, never invented.
 
 ## Recommended Next Step
 
-**Invoke the `diagram-authoring` skill via the Skill tool** with `<subject> --notation auto --format svg` — review the validated source and the rendered SVG, then embed the source (not just the image) in the consuming document so the picture stays diffable and re-renderable. Re-run with `--notation` set explicitly when the subject spans both a structural and a quantitative view.
+**Embed the diagram's source, not only its image,** in the document that uses it, so the picture stays diffable and can be re-rendered when the subject changes.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
-- **Drives →** ● Every authored-and-rendered diagram across the host's structural artifacts. ● The validate-then-render contract that gates every image emission. ◐ The document-authoring skill, which consumes this skill's render output for embedded figures.
-- **Satisfies →** ● `skills/README.md` registry row "diagram-authoring" (skills/ class). ● The elevation dimension **structural novelty** (one unified author→validate→render→export pipeline across declarative + data-driven notation — a shape no single source capability carries alone). ● `rules/visual-leverage.md` (M9 diagram provenance + verification-date discipline).
-- **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` class). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication). ● `rules/own-voice-reimplementation.md` (zero-verbatim own-voice; `reference-token-grep` = 0). ● `rules/agnostic-posture.md` (17-harness agnostic floor).
-- **Gated by ←** ● A discovered diagram renderer (the gap is surfaced where absent). ● The host's structured-inquiry + Edit + Write + Bash tool surface. ● A statable subject (and, for data-viz, a supplied / discovered dataset — never invented).
-- **Cross-bound with ↔** ↔ `rules/visual-leverage.md` (M9 — provenance + `verified:` metadata; this skill is the authoring instrument for the diagrams that rule mandates). ↔ `rules/own-voice-reimplementation.md` + `rules/agnostic-posture.md` (own-voice + agnostic floors). ↔ `rules/determinism.md` (deterministic pipeline). ↔ `skills/research-suite/references/figure-integrity.md` (the honesty and accessibility floor a data-driven chart meets before it renders). ↔ `skills/document-authoring/SKILL.md` (sibling own-voice authoring skill; consumes this skill's render output for embedded figures).
+- **Drives →** ● Every diagram and chart authored and rendered in the project. ● The validate-then-render-then-look contract that gates every image. ◐ The document-authoring skill, which embeds this skill's output.
+- **Satisfies →** ● `skills/README.md` registry row "diagram-authoring" (skills/ class). ● `rules/visual-leverage.md` (diagrams carry their source of truth and a verification date).
+- **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` class). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over invention). ● `rules/agnostic-posture.md` (no harness-specific defaults).
+- **Gated by ←** ● A discovered renderer (a missing one is reported). ● The host's inquiry, edit, and shell tools. ● A stated subject, and for a chart, a supplied or discovered dataset.
+- **Cross-bound with ↔** ↔ `rules/visual-leverage.md` (when a picture helps, and keeping it current). ↔ `rules/dynamism.md` (same input, same source). ↔ `skills/research-suite/references/figure-integrity.md` (the honesty and accessibility floor for data charts). ↔ `skills/document-authoring/SKILL.md` (embeds this skill's output). ↔ `skills/ui-design/SKILL.md` (interface mockups, not diagrams).

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The VS Code extension runs a user-scoped runner, quoted, for a chosen harness.
 
 The extension read ``apothem.runner`` with no scope (a cloned repository's
@@ -187,12 +185,12 @@ def test_user_runner_value_is_used(tmp_path: Path) -> None:
 
 
 def test_install_asks_for_a_harness_and_offers_the_editor_first(tmp_path: Path) -> None:
-    record = _run(tmp_path, "apothem.install", appName="Cursor", pick="cursor")
+    record = _run(tmp_path, "apothem.install", appName="Grok Build", pick="grok-build")
     (labels,) = record["quickPick"]
-    assert labels[0] == "cursor"
+    assert labels[0] == "grok-build"
     assert "all" in labels
     argv = _argv(record)
-    assert argv[argv.index("--harness") + 1] == "cursor"
+    assert argv[argv.index("--harness") + 1] == "grok-build"
     assert "all" not in argv
 
 

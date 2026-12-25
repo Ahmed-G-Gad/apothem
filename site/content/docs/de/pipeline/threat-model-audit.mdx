@@ -1,68 +1,37 @@
 ---
 title: "/threat-model-audit"
-description: "/threat-model-audit — Audit-Durchlauf zur Bedrohungsmodellierung gegen die Methodiken STRIDE + PASTA."
+description: "Erstellt für ein Repository ein Bedrohungsmodell mit STRIDE, PASTA und einer Karte seiner Vertrauensgrenzen."
 machineTranslated: true
-sourceHash: "b37737d629f69239"
+sourceHash: "dcb05ce3e2833e82"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Bedrohungsmodellierer
-- **Pipeline-Position:** Festung
+Erfasst, wo sich in einem System das Vertrauen ändert, und listet auf, wie jeder Teil
+angegriffen werden könnte. Es verwendet STRIDE und PASTA mit OWASP Threat Modeling und
+MITRE ATT&CK, bei Systemen auf Basis von Sprachmodellen außerdem MITRE ATLAS und Prompt
+Injection. Angreifer werden nach der projekteigenen Liste von Angreifertypen eingeordnet oder,
+wenn es keine gibt, nach einer Standardliste.
 
-Audit-Durchlauf zur Bedrohungsmodellierung gegen die Methodiken STRIDE + PASTA.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/threat-model-audit
+```text
+/threat-model-audit path/to/repo/ [--focus BOUNDARY_OR_ACTOR] [--dry-run]
 ```
 
-Mit Argumenten:
+| Argument | Was es tut |
+| --- | --- |
+| `path/to/repo/` | Erforderlich. Das Repository. |
+| `--focus` | Behandelt eine Vertrauensgrenze oder eine Art von Angreifer. |
+| `--dry-run` | Berichtet, was geprüft würde, und schreibt nichts. |
 
-```bash
-/threat-model-audit [path/to/target/] [--dry-run]
-```
+## Was Sie erwartet
 
-## Eingaben
+- Es liest die Befunde zu Sicherheit, Abhängigkeiten und Lieferkette, wenn sie vorhanden
+  sind, führen Sie also diese Audits zuerst aus.
+- Es lehnt ab, wenn es nicht erkennen kann, wo die Vertrauensgrenzen liegen.
 
-Architektur und Datenflüsse des Host-Repositorys.
+## Was geschrieben wird
 
-## Ausgaben
-
-Ein deduplizierter, nach Schweregrad triagierter Bedrohungsmodell-Befundbericht (nur Bericht; die Behebung leitet zu `/fortress` / `/elevate`).
-
-## Nachgelagert
-
-Die Bedrohungsmodell-Dimension der Audit-Review-Sequenz — parallel von `/audit` durchlaufen und von `/fortress` behoben.
-
-## Workflow-Phasen
-
-Der Befehl führt einen Audit-Durchlauf zur Bedrohungsmodellierung über das Host-Repository aus:
-
-1. **Die Oberfläche kartieren** — Die Architektur, Einstiegspunkte, Vertrauensgrenzen und Datenflüsse aufzählen.
-2. **Bedrohungen modellieren** — Die Methodiken STRIDE + PASTA auf jede Grenze und jedes Asset anwenden.
-3. **Befunde triagieren** — Jede Bedrohung nach Schweregrad mit einer Begründung mit konkretem Treiber einstufen.
-4. **Den Bericht ausgeben** — Die deduplizierten, nach Schweregrad triagierten Befunde synthetisieren (nur Bericht).
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Keine Architekturoberfläche | Das Ziel hat keine auffindbaren Datenfluss-Grenzen | Das Audit auf ein Repository mit kartierbaren Einstiegspunkten und Vertrauensgrenzen richten |
-| Nicht verorteter Befund | Bedrohung ohne Locus behauptet | Das betroffene Asset / die Grenze und die Methodik-Zelle anhängen, an der es scheitert |
-| Behebung erwartet | Das Audit ist nur Bericht | Die Befunde an `/fortress` (Behebung) oder `/elevate` leiten |
-
-## Beispiele
-
-```bash
-# Dry-run zur Vorschau des Audit-Umfangs
-/threat-model-audit --dry-run
-
-# Ein Ziel-Repository auditieren
-/threat-model-audit path/to/target/
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Befehlsreferenz](/docs/reference/commands)
+`_inputs/threat-model-audit-findings.md` mit einem Diagramm der Vertrauensgrenzen. Es ist
+das letzte Audit der Reihenfolge; danach kommt
+[`/release check`](/docs/pipeline/release). Siehe die
+[gemeinsamen Regeln der Audits](/docs/pipeline#rules-the-audits-share).

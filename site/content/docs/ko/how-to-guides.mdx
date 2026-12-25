@@ -1,96 +1,58 @@
 ---
-title: "작성 및 파이프라인 사용법"
-description: "콘텐츠를 명세로 다듬고, 플랜 스위트를 생성하고, 플랜을 검토하고, 페이즈를 실행하고, 아티팩트를 추가하고, 품질 게이트를 실행하는 작업 중심 안내서입니다."
+title: "작성과 파이프라인 사용 방법"
+description: "내용을 명세로 다듬고, 계획 스위트를 생성하고, 계획을 검토하고, 페이즈를 실행하고, 산출물을 추가하고, 품질 게이트를 실행하는 작업 중심 안내."
 machineTranslated: true
-sourceHash: "51dd595a3c38f228"
+sourceHash: "20e1140cf44795b7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**Apothem 아티팩트 작성 및 플랜 파이프라인 구동**을 위한 작업 중심 안내입니다.
-각 가이드는 하나의 구체적인 질문에 답합니다.
+어떤 질문에 어떤 명령이나 페이지가 답하는지 정리했습니다. 설정 작업은
+[사용 방법 레시피](/docs/how-to)를 참고하세요.
 
-최초 실행 설정 레시피(하니스 추가, 프로필 편집, 설치 프로그램 구동)는 대신 [사용법 레시피](/docs/how-to) 섹션을 참조하십시오.
+## 작업 계획 세우기
 
-## 플랜 스위트 파이프라인
+하니스에 다음을 입력하세요. `/plan-review`, `/plan-verify`, `/plan-execute`,
+`/plan-status`는 계획 폴더를 인수로 받거나, 마지막으로 변경한 계획을 사용합니다.
 
-### 원시 콘텐츠를 명세로 어떻게 다듬나요?
+| 하려는 일 | 실행할 명령 |
+| --- | --- |
+| 메모를 명세로 바꾸기 | `/plan-spec notes.md --suite-name my-feature` |
+| 명세를 계획으로 바꾸기 | `/plan-generate <plan folder>/_spec/spec.md` |
+| 계획 검토하기 | `/plan-review` |
+| 구현할 준비가 되었는지 확인하기 | `/plan-verify --mode readiness` |
+| 다음 페이즈 또는 지정한 페이즈 구현하기 | `/plan-execute`, `/plan-execute <plan folder> <phase-id>` |
+| 구현한 것을 명세와 대조해 확인하기 | `/plan-verify --mode conformance` |
+| 프로젝트 문서 업데이트하기 | `/plan-doc` |
+| 계획의 진행 상황 보기 | `/plan-status --verbose` |
 
-원시 콘텐츠를 입력으로 하여 `/plan-spec`을 호출하십시오. Forge 역할은 여섯 개의 변환 단계(Discovery, Meticulous Consideration, Potency Mapping, Preservation Verification, Expertise Application, Question-Resolution Sweep)를 실행하고 통합된 명세를 `.apothem/plans/{suite}/_spec/spec.md`에 내보냅니다. 전체 프로토콜은 `src/apothem/commands/plan-spec.md`를 참조하십시오.
+`SHARED`나 `PUBLIC_LAUNCH` 심각도 등급에서는 검토가 실패하면 고칠 때까지 구현이 멈춥니다.
+순서는 [계획 작성하기](/docs/usage/authoring-plans)에서 설명하며,
+[계획 따라 하기](/docs/examples/plan-walkthrough)에서 예시 하나를 실행해 볼 수 있습니다.
 
-### 명세로부터 플랜 스위트를 어떻게 생성하나요?
+## Apothem에 추가하기
 
-`/plan-spec`이 명세를 작성한 뒤에는 `/plan-generate .apothem/plans/{suite}/_spec/spec.md`를 호출하십시오. 생성기는 정식 인프라 파일과 단계별 `phases/NN-kebab-topic/PHASE.md` 파일을 내보냅니다. `src/apothem/commands/plan-generate.md`를 참조하십시오.
+아래 작업은 Apothem 자체의 소스를 변경하므로 체크아웃에서 작업하세요. 자신만을 위한 규칙을
+추가하려면 [사용자 정의 규칙](/docs/examples/custom-rule)을 참고하세요.
 
-### 생성된 플랜을 어떻게 검토하나요?
+| 추가할 것 | 위치 | 절차 |
+| --- | --- | --- |
+| 규칙 | `src/apothem/rules/<name>.md` | [규칙 추가](/docs/developer-guide#add-a-rule) |
+| 슬래시 명령 | `src/apothem/commands/<name>.md` | [명령 추가](/docs/developer-guide#add-a-command) |
+| 위임 작업자 | `src/apothem/agents/<name>.md` | [도우미 추가](/docs/developer-guide#add-a-helper) |
+| 스킬 | `src/apothem/skills/<name>/SKILL.md` | [스킬 추가](/docs/developer-guide#add-a-skill) |
+| 훅 | `src/apothem/hooks/`, 그 폴더의 `hooks.json`에 등록 | [훅 추가 또는 변경](/docs/developer-guide#add-or-change-a-hook) |
+| 하니스 어댑터 | `src/apothem/harnesses/<name>/` | [하니스 어댑터 작성하기](/docs/examples/authoring-a-harness-adapter) |
 
-`/plan-review path/to/plan-suite/`를 호출하십시오. 검토기는 아홉 가지 플래닝 기법을 적용하고 스코어카드를 내보냅니다. 실패한 스코어카드는 해결될 때까지 SHARED+에서 실행을 차단합니다. `src/apothem/commands/plan-review.md`를 참조하십시오.
+이름은 kebab-case를 씁니다. 어댑터 폴더만 밑줄을 씁니다. 절차에는 새 파일마다 행이 필요한
+`README.md` 표와, 모든 규칙을 나열하는 색인이 포함됩니다.
 
-### 플랜을 어떻게 실행하나요?
-
-`/plan-execute path/to/plan-suite/ [phase-id]`를 호출하십시오. `phase-id`를 지정하지 않으면 다음 대기 중인 단계가 실행됩니다. 특정 id를 지정하면 그 단계만 실행됩니다. `src/apothem/commands/plan-execute.md`를 참조하십시오.
-
-### 플랜 상태를 어떻게 확인하나요?
-
-`/plan-status path/to/plan-suite/ [--verbose]`를 호출하십시오. 읽기 전용 보고서입니다. `src/apothem/commands/plan-status.md`를 참조하십시오.
-
-## 아티팩트 작성
-
-### 새 규칙을 어떻게 추가하나요?
-
-1. `src/apothem/rules/` 아래에 kebab-case 파일 이름을 고르십시오. 예:
-   `src/apothem/rules/my-new-rule.md`.
-2. 프런트매터(`name`, `description`, `pathFilter`,
-   `alwaysApply`)를 작성하십시오.
-3. 정식 섹션으로 본문을 작성하십시오: Purpose,
-   Obligations, Seriousness Scaling, Anti-Patterns, Enforcement,
-   Bindings.
-4. `python scripts/dev/validate_ecosystem.py --check
-   frontmatter-cohort`를 실행하여 검증하십시오.
-
-규칙 로더는 glob 기반입니다. `src/apothem/rules/*.md`와 일치하는 모든 파일을 집어 들므로 레지스트리 항목은 필요하지 않습니다. 정식 이름의 파일을 디렉터리에 넣는 것이 등록의 전부입니다.
-
-### 새 위임된 워커를 어떻게 추가하나요?
-
-아래에 표시된 디렉터리 아래에 `my-worker.md` 형식의 kebab-case 파일 이름을 고르십시오:
-
-```text
-src/apothem/agents/
-src/apothem/agents/my-worker.md
-```
-
-그런 다음:
-
-1. 프런트매터를 작성하십시오. 여기에는 `name`, `version`, `updated`,
-   `description`, `tools`, `disallowedTools`, `maxTurns`, `effort`가 포함됩니다.
-
-2. 본문으로 시스템 프롬프트를 작성하십시오.
-
-위임된 워커 코호트는 `src/apothem/agents/*.md`에서 glob으로 로드되므로, 정식 이름의 파일은 배치하는 순간 선택됩니다. 편집할 레지스트리 표는 없습니다.
-
-### 새 훅을 어떻게 추가하나요?
-
-1. `src/apothem/hooks/messages/<event>-<scope>.md` 아래에 컨텍스트 메시지를 작성하십시오.
-2. `settings.json`에서 훅을 연결하십시오.
-3. 훅 파이프라인을 업데이트하십시오.
-4. `python scripts/dev/validate_ecosystem.py`를 실행하십시오.
-
-## 품질 게이트
-
-### 로컬 품질 게이트를 어떻게 실행하나요?
+## 변경 사항 확인하기
 
 ```bash
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy
-python -m pytest -q
-python scripts/dev/validate_ecosystem.py
-python scripts/dev/chaos_pass.py
-```
-
-CI 파이프라인은 같은 집합을 병렬로 실행합니다.
-
-### 단일 아티팩트 클래스의 프런트매터를 어떻게 확인하나요?
-
-```bash
 python scripts/dev/validate_ecosystem.py --check frontmatter-cohort
 ```
+
+마지막 명령은 프런트매터만 검사합니다. `--check` 없이 실행하면 모든 것을 검사합니다. 나머지는
+[작업 확인하기](/docs/developer-guide#check-your-work)에 있습니다.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Execution-path coverage for the previously-uncovered in-scope runtime modules.
 
 The hooks and statuslines modules are already covered by the bootstrap-wiring,
@@ -32,13 +30,13 @@ def test_reference_export_cli_is_sorted_and_introspects_real_tree() -> None:
     assert reference_export.export_cli() == payload
 
 
-def test_reference_export_harnesses_lists_all_seventeen() -> None:
+def test_reference_export_harnesses_lists_all_twenty() -> None:
     """export_harnesses emits every registered adapter with the full record."""
     payload = reference_export.export_harnesses()
     assert payload["kind"] == "harnesses"
     ids = [str(entry["id"]) for entry in payload["harnesses"]]
     assert ids == sorted(ids)
-    assert len(ids) == 17
+    assert len(ids) == 20
     assert "claude-code" in ids
     for entry in payload["harnesses"]:
         assert {

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the canonical shared-profile model and schema contract."""
 
 from __future__ import annotations
@@ -37,11 +35,9 @@ def test_minimal_profile_applies_schema_aligned_defaults(tmp_path) -> None:
 
     normalized = load_profile_file(profile).to_dict()
 
-    assert normalized["identity"] == {
-        "name": "Example User",
-        "role": "senior software engineer",
-    }
-    assert normalized["preferences"] == {"language": "python", "style": "concise"}
+    # No role and no language is assumed for a user who names neither.
+    assert normalized["identity"] == {"name": "Example User"}
+    assert normalized["preferences"] == {"style": "concise"}
     assert normalized["rules"] == []
     assert normalized["seriousness"] == "PERSONAL_USE"
     assert normalized["harnesses"] == {}
@@ -100,14 +96,14 @@ def test_per_harness_enforcement_override_deep_merges() -> None:
         {
             "identity": {"name": "Example User"},
             "enforcement": {"sprints": True},
-            "harnesses": {"cursor": {"enforcement": {"agent_teams": True}}},
+            "harnesses": {"grok-build": {"enforcement": {"agent_teams": True}}},
         }
     )
 
-    cursor = profile.for_harness("cursor")
+    grok_build = profile.for_harness("grok-build")
 
-    assert cursor["enforcement"]["sprints"] is True
-    assert cursor["enforcement"]["agent_teams"] is True
+    assert grok_build["enforcement"]["sprints"] is True
+    assert grok_build["enforcement"]["agent_teams"] is True
 
 
 def test_normalization_is_deterministic() -> None:
@@ -117,10 +113,10 @@ def test_normalization_is_deterministic() -> None:
         "rules": ["first\r\nrule", "second rule"],
         "seriousness": "SHARED",
         "harnesses": {
-            "cursor": {"preferences": {"style": "verbose"}},
+            "grok-build": {"preferences": {"style": "verbose"}},
             "claude-code": {"seriousness": "PUBLIC_LAUNCH"},
         },
-        "exclude_harnesses": ["cursor", "antigravity"],
+        "exclude_harnesses": ["grok-build", "antigravity"],
     }
 
     first = validate_profile(source).to_dict()
@@ -129,7 +125,7 @@ def test_normalization_is_deterministic() -> None:
     assert first == second
     assert first["identity"]["role"] == "Engineer\nLead"
     assert first["preferences"]["language"] == "python"
-    assert first["exclude_harnesses"] == ["antigravity", "cursor"]
+    assert first["exclude_harnesses"] == ["antigravity", "grok-build"]
 
 
 def test_harness_override_deep_merges_over_shared_profile() -> None:
@@ -138,15 +134,15 @@ def test_harness_override_deep_merges_over_shared_profile() -> None:
             "identity": {"name": "Example User"},
             "preferences": {"language": "python", "style": "concise"},
             "harnesses": {
-                "cursor": {"preferences": {"style": "verbose"}},
+                "grok-build": {"preferences": {"style": "verbose"}},
             },
         }
     )
 
-    cursor = profile.for_harness("cursor")
+    grok_build = profile.for_harness("grok-build")
 
-    assert cursor["identity"]["name"] == "Example User"
-    assert cursor["preferences"] == {"language": "python", "style": "verbose"}
+    assert grok_build["identity"]["name"] == "Example User"
+    assert grok_build["preferences"] == {"language": "python", "style": "verbose"}
 
 
 def test_unknown_harness_override_is_validation_error() -> None:
@@ -320,7 +316,7 @@ def test_per_harness_mcp_override_unions_by_name() -> None:
             "identity": {"name": "Example User"},
             "mcp_servers": {"shared": {"transport": "stdio", "command": "s"}},
             "harnesses": {
-                "cursor": {
+                "grok-build": {
                     "mcp_servers": {
                         "extra": {
                             "transport": "http",
@@ -332,11 +328,11 @@ def test_per_harness_mcp_override_unions_by_name() -> None:
         }
     )
 
-    cursor = profile.for_harness("cursor")
+    grok_build = profile.for_harness("grok-build")
 
-    assert set(cursor["mcp_servers"]) == {"shared", "extra"}
-    assert cursor["mcp_servers"]["shared"]["command"] == "s"
-    assert cursor["mcp_servers"]["extra"]["url"] == "https://mcp.example.invalid/x"
+    assert set(grok_build["mcp_servers"]) == {"shared", "extra"}
+    assert grok_build["mcp_servers"]["shared"]["command"] == "s"
+    assert grok_build["mcp_servers"]["extra"]["url"] == "https://mcp.example.invalid/x"
 
 
 def test_stdio_mcp_server_without_command_is_validation_error() -> None:
@@ -506,9 +502,9 @@ def test_workspace_is_stripped_from_per_harness_projection() -> None:
         }
     )
 
-    cursor = profile.for_harness("cursor")
+    grok_build = profile.for_harness("grok-build")
 
-    assert "workspace" not in cursor
+    assert "workspace" not in grok_build
 
 
 def test_schema_and_runtime_share_workspace_defaults() -> None:

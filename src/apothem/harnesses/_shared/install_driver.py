@@ -1,23 +1,21 @@
-# SPDX-License-Identifier: MIT
-
 """Shared propagation driver for harness adapters.
 
-Every harness adapter's ``install.py`` propagates the apothem convention
+Every harness adapter's ``install.py`` propagates the Apothem convention
 surface by the same recipe: load the harness's rules from the canonical
 manifest, sweep stale top-level paths from earlier install layouts, then
 apply each install entry in declaration order (``write_text`` entries write
-a single template with backup/merge safeguards; ``replace_tree`` entries refresh a directory
-under the manifest's exclude globs and per-directory filename filter). This
-module carries that recipe once so the adapters hold only their
+a single template with backup/merge safeguards; ``replace_tree`` entries
+refresh a directory under the manifest's exclude globs and per-directory
+filename filter). This module carries that recipe once so the adapters hold only their
 harness-specific identity (the manifest key) and scope (user-scope harness
 root vs. project-scope project root).
 
 Scope is expressed by which keyword the caller supplies:
 
-- **User-scope** adapters (claude_code, codex, antigravity) pass
+- **User-scope** adapters (claude_code and codex, for example) pass
   ``harness_root`` — the harness's configuration root (e.g. ``~/.claude``).
   The root is created if absent.
-- **Project-scope** adapters (cursor, github_copilot, gemini_cli, windsurf)
+- **Project-scope** adapters (github_copilot and windsurf, for example)
   pass ``project_root`` — the operator-supplied project directory. The root
   is assumed to exist; only per-entry target parents are created.
 
@@ -50,7 +48,6 @@ from .install_driver_apply import apply_write_text as apply_write_text
 from .install_driver_backup import _LEDGER_OUTCOMES as _LEDGER_OUTCOMES
 from .install_driver_backup import _NON_LEDGER_OPERATIONS as _NON_LEDGER_OPERATIONS
 from .install_driver_backup import _backup_relative_path as _backup_relative_path
-from .install_driver_backup import _compensating_rollback as _compensating_rollback
 from .install_driver_backup import _guarded_unlink as _guarded_unlink
 from .install_driver_backup import _install_lock_path as _install_lock_path
 from .install_driver_backup import _ledger_targets as _ledger_targets
@@ -254,6 +251,7 @@ from .install_driver_types import backup_session as backup_session
 from .install_driver_types import operation_label as operation_label
 from .install_driver_types import preview_status as preview_status
 from .install_driver_types import resolve_source as resolve_source
+from .install_driver_undo import _compensating_rollback as _compensating_rollback
 
 # Earlier private spellings of names now public above, kept resolvable for
 # consumers that still reach them through this module.

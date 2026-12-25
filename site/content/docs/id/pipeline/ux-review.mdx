@@ -1,63 +1,35 @@
 ---
 title: "/ux-review"
-description: "/ux-review — Tinjauan pengalaman pengembang atas ergonomi CLI, dokumentasi, dan orientasi awal."
+description: "Meninjau baris perintah, pesan kesalahan, instalasi, dan dokumentasi seperti yang dialami pengguna pertama kali."
 machineTranslated: true
-sourceHash: "4d56cada634c8904"
+sourceHash: "a879ff17fb92778e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Peninjau UX
-- **Posisi pipeline:** benteng
+Mencoba sebuah proyek seperti yang dilakukan pendatang baru dan melaporkan apa yang menghambat. Perintah ini mengikuti
+clig.dev, heuristik Nielsen Norman Group, dan standar GNU. Untuk kritik atas
+layar, minta `design-critic` sebagai gantinya.
 
-Tinjauan pengalaman pengembang atas ergonomi CLI, dokumentasi, dan orientasi awal.
+## Penggunaan
 
-## Pemanggilan kanonis
-
-```bash
-/ux-review
+```text
+/ux-review path/to/repo/ [--focus SURFACE] [--dry-run]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/repo/` | Wajib. Repositorinya. |
+| `--focus SURFACE` | `cli`, `install`, `docs`, `errors`, atau `all` (bawaan). |
+| `--dry-run` | Melaporkan apa yang akan diperiksa, dan tidak menulis apa pun. |
 
-```bash
-/ux-review [path/to/repo/] [--focus SURFACE] [--dry-run]
-```
+## Yang perlu Anda ketahui
 
-## Masukan
+- Perintah memerlukan satu hal yang disentuh pengguna: baris perintah, skrip instalasi, atau situs dokumentasi. README
+  yang tidak ada merupakan temuan. Begitu juga perangkat lunak tanpa cara terdokumentasi untuk memasang,
+  memperbarui, atau mencopotnya; manajer paket dihitung sebagai cara seperti itu.
+- Perintah menjalankan perintah atau membuka halaman yang sebenarnya bila bisa. Jika tidak, perintah membaca sumbernya dan
+  menyatakannya.
 
-Repositori host yang sudah di-deploy dengan README, skrip pemasangan, dan titik masuk CLI
+## Yang ditulis
 
-## Keluaran
-
-Temuan UX di `_inputs/ux-review-findings.md`
-
-## Hilir
-
-Tahap tinjauan UX dari Urutan Tinjauan Audit
-
-## Fase alur kerja
-
-Perintah ini menjalankan lima fase: penyerapan masukan, penelusuran ergonomi CLI, audit alur pemasangan dan pemulihan galat, sapuan keterjangkauan dokumentasi, dan emisi temuan dengan gerbang validasi.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Prasyarat belum lengkap | Fase dependen belum selesai | Selesaikan dulu fase hulu |
-| Gerbang kualitas FAIL | Keluaran tidak memenuhi standar | Perbaiki keluaran dan jalankan ulang |
-| Target belum di-deploy | Target tidak memiliki permukaan yang menghadap operator | Berikan root repositori yang sudah di-deploy |
-
-## Contoh
-
-```bash
-# Dry-run to preview what would happen
-/ux-review --dry-run
-
-# Execute against a host repository
-/ux-review path/to/repo/
-```
-
-## Referensi silang
-
-- [Gambaran umum pipeline](/docs/pipeline)
-- [Templat Master Plan Suite](/docs/reference/commands)
+`_inputs/ux-review-findings.md`. Lihat
+[aturan yang berlaku untuk semua audit](/docs/pipeline#rules-the-audits-share).

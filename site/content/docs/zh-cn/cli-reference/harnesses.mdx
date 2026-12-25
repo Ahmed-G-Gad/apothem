@@ -2,82 +2,41 @@
 title: "harnesses"
 description: "apothem harnesses 命令组的 CLI 参考。"
 machineTranslated: true
-sourceHash: "5a91f98922422cf9"
+sourceHash: "3734b614dc00674b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-列出并查看已注册的工具适配器。
+列出 Apothem 支持的工具、检查其中哪些的程序在本机上，或显示某一个的详细信息。
 
-`harnesses` 是一个命令组，包含两个子命令：`list` 和 `show`。
-
-## 概要
+## 语法概要
 
 ```
 apothem harnesses list [--quiet|-q] [--verbose|-v]
+                       [--format plain|json] [--json] [--no-color]
+apothem harnesses detect [--harness NAME|all]
+                       [--quiet|-q] [--verbose|-v]
                        [--format plain|json] [--json] [--no-color]
 apothem harnesses show NAME
                        [--quiet|-q] [--verbose|-v]
                        [--format plain|json] [--json] [--no-color]
 ```
 
-## 子命令
-
-### `harnesses list`
-
-列出所有已注册的工具适配器。
-
-每一行 JSON 都带有 `lifecycle`，值为 `active` 或 `legacy`。纯文本输出会在
-表格下方为每个旧版适配器加一行，说明供应商方面的状态以及新用户应改选的适配器。
-
-| 选项 | 描述 |
-|---|---|
-| `--quiet`, `-q` | 抑制信息性输出；只输出错误。 |
-| `--verbose`, `-v` | 为与其他命令保持一致而接受；此命令不会输出额外信息。 |
-| `--format plain\|json` | 输出格式（默认：`plain`）。 |
-| `--json` | `--format json` 的简写。 |
-| `--no-color` | 在输出中禁用 ANSI 颜色代码。 |
-| `-h`, `--help` | 显示帮助并退出。 |
-
-### `harnesses show NAME`
-
-显示特定工具适配器的详细信息。`NAME` 是 kebab-case 形式的工具标识符；运行 `apothem harnesses list` 可查看可用的标识符。
-
-JSON 输出带有 `lifecycle` 和 `successor`（应改选的适配器，或 `null`）；
-对于旧版适配器，纯文本输出会加一行 Status。
-
-| 选项 | 描述 |
-|---|---|
-| `NAME` | 要查看的工具适配器（必需的位置参数）。 |
-| `--quiet`, `-q` | 抑制信息性输出；只输出错误。 |
-| `--verbose`, `-v` | 为与其他命令保持一致而接受；此命令不会输出额外信息。 |
-| `--format plain\|json` | 输出格式（默认：`plain`）。 |
-| `--json` | `--format json` 的简写。 |
-| `--no-color` | 在输出中禁用 ANSI 颜色代码。 |
-| `-h`, `--help` | 显示帮助并退出。 |
-
-## 示例
-
-```bash
-apothem harnesses list
-apothem harnesses list --json
-apothem harnesses show claude-code
-apothem harnesses show claude-code --json
-```
-
-已注册的工具 ID 如下：
+工具名称如下：
 
 ```text
 antigravity
 claude-code
+cline
 codebuddy
 codex
-cursor
+deepseek-harness
 gemini-cli
 github-copilot
 glm
+grok-build
 hermes
 kimi-code
 kiro
+muse-code
 open-claw
 opencode
 qwen-code
@@ -86,16 +45,72 @@ windsurf
 zed
 ```
 
+## 子命令
+
+### `harnesses list`
+
+列出所有工具：是否已为它安装 Apothem、该工具是否在本机上，以及 Apothem 写入何处。表格下方的文字会逐一列出每个旧版适配器、厂商的现状，以及应改选的适配器。
+
+在 JSON 中，每个条目有 `name`、`installed`、`output_path`、`lifecycle`（`active`
+或 `legacy`）、`tool_present` 和 `tool_signal`：`executable`、`app`、`config-home`、`not-applicable`，或在未找到工具时为 `null`。
+
+### `harnesses detect`
+
+检查每个工具是否在本机上，方式与
+[`install`](/docs/cli-reference/install#tool-detection) 相同：先查 `PATH`
+上的命令，再查其配置文件夹或配置文件。它不启动任何程序，也不写入任何内容。纯文本输出中每个工具占一行：
+
+```text
+✓ kiro: found (kiro-cli on PATH (…))
+✗ kiro: Kiro not found (looked for kiro-cli on PATH; ~/.kiro)
+```
+
+找到指定的工具时退出码为 `0`（用 `all` 时只要找到任意一个即可），否则为 `1`，因此脚本可以在
+`install` 之前运行它。未知的名称以 `64` 退出。有两种情况不同：
+
+- GLM 没有可检测的程序。指名检测时视为已找到；用 `all` 时它不计入。
+- 当 `APOTHEM_INCLUDE_ABSENT` 设为 `1`、`true`、`yes` 或 `on` 时，无论找到什么都以 `0`
+  退出，因为此时 `install` 不跳过任何工具。
+
+在 JSON 中，每个条目有 `name`、`display_name`、`present`、`signal`、`detail`、`looked_for`（它查找过的所有位置）和 `fallback_only`（对于没有文档记载命令的工具，仅找到配置文件夹时为
+`true`）。
+
+### `harnesses show NAME`
+
+显示某个工具的名称、作用域（你的用户主目录或某个项目）、是否已为它安装 Apothem，以及 Apothem 写入何处。旧版适配器还会多一行 Status。在 JSON 中，`lifecycle` 为 `active` 或 `legacy`，`successor`
+是应改选的适配器，或为 `null`。
+
+## 选项
+
+| 选项 | 说明 |
+|---|---|
+| `NAME` | 要显示的工具（仅 `show`；必填）。 |
+| `--harness NAME` | 要检查的工具，或 `all`（仅 `detect`；默认：`all`）。 |
+| `--quiet`, `-q` | 只打印错误。 |
+| `--verbose`, `-v` | 为保持一致而接受；不多打印任何内容。 |
+| `--format plain\|json` | 输出格式（默认：`plain`）。 |
+| `--json` | `--format json` 的简写。 |
+| `--no-color` | 禁用输出中的 ANSI 颜色代码。 |
+| `-h`, `--help` | 显示帮助并退出。 |
+
+## 示例
+
+```bash
+apothem harnesses list
+apothem harnesses detect --harness claude-code --json
+apothem harnesses show claude-code
+```
+
 ## 退出码
 
 | 代码 | 含义 |
 |---|---|
-| 0 | 成功 |
-| 1 | 未找到工具（`harnesses show` 使用了未知的 `NAME`），或者每个适配器都未能加载或报告（`harnesses list`） |
-| 2 | 至少列出了一个适配器，但至少有一个未能报告（`harnesses list`） |
-| 64 | 用法错误：未知的选项或命令，或者缺失或无效的选项值。在 `--json` 下，该错误是一个代码为 `cli.usage` 的 JSON 信封。 |
+| 0 | 成功。 |
+| 1 | 未知的 `NAME`（`show`）、未找到工具（`detect`），或没有任何适配器能给出报告（`list`）。 |
+| 2 | 列出了部分适配器，且至少有一个未能给出报告（`list`）。 |
+| 64 | 未知的 `--harness` 名称（`detect`，使用 `--json` 时代码为 `harness.unknown`）。用法错误：未知的选项或命令，或者选项值缺失或无效。使用 `--json` 时，错误是一个代码为 `cli.usage` 的 JSON 信封。 |
 
 ## 另请参阅
 
-- [apothem doctor](/docs/cli-reference/doctor)——运行系统级的安装诊断
-- [apothem verify](/docs/cli-reference/verify)——验证工具适配器的安装
+- [工具适配器](/docs/harnesses)：每个工具一页
+- [apothem status](/docs/cli-reference/status)：已安装什么，以及是否与你的配置档案一致

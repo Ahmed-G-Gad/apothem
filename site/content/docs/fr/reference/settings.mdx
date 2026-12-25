@@ -1,63 +1,33 @@
 ---
 title: "Paramètres"
-description: "Configuration de l'environnement Claude Code dans settings.json : permissions des outils et câblage des hooks."
+description: "Ce qu'apothem install ajoute au settings.json de Claude Code, comment ces entrées fusionnent avec les vôtres, et ce que supprime la désinstallation."
 machineTranslated: true
-sourceHash: "5e0246ae26324b2a"
+sourceHash: "abe6cf50a05da8a8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`settings.json` porte la configuration de l'environnement Claude Code qu'Apothem fusionne
-dans votre fichier : permissions des outils et câblage des hooks.
+`apothem install --harness claude-code` ajoute ceci à
+`~/.claude/settings.json` : `permissions` (les outils à autoriser et à refuser), `hooks`,
+`attribution` (Claude Code n'ajoute aucune ligne sur lui-même aux commits et aux pull requests),
+les entrées `extraKnownMarketplaces` et `enabledPlugins` du plugin Apothem, et
+l'indication `$schema` pour l'éditeur. La commande ne définit aucune autre clé : des clés comme `env` restent donc à vous. La barre d'état est
+[à activer par vous](/docs/harnesses/claude-code).
+[Référence des paramètres](/docs/reference/settings-reference) énumère toutes les entrées.
 
-La référence canonique complète se trouve dans
-[settings-reference.md](/docs/reference/settings-reference). Cette page résume le contrat
-et renvoie à la référence détaillée.
+## Fusion dans votre propre fichier de paramètres
 
-## Sections
+L'installation fusionne ses entrées dans votre fichier au lieu de le remplacer, et note
+ce qu'elle a ajouté dans `~/.apothem/state/<harness>/ledger.jsonl`.
 
-| Section | Objet |
-|---------|---------|
-| `$schema` | URL du schéma que les éditeurs utilisent pour vérifier le fichier |
-| `permissions` | Listes blanches et listes noires d'outils par matcher |
-| `hooks` | Table des commandes de hook indexée par événement (le câblage canonique) |
+- **Autorisations :** `allow` et `deny` deviennent une union, vos règles en premier. Une règle deny
+  que vous avez écrite survit toujours, et Claude Code applique deny avant allow.
+- **Hooks :** vos gestionnaires restent. Un gestionnaire ne compte comme celui d'Apothem que s'il exécute
+  un script qu'Apothem a installé sous la racine du harnais : un gestionnaire qui appelle un autre
+  `hooks/dispatch.py` est donc à vous.
+- **Réinstallation ou mise à jour :** ne remplace que ce qu'Apothem a ajouté la fois précédente. Une entrée
+  qu'Apothem ne fournit plus disparaît ; une entrée que vous avez ajoutée reste.
+- **Désinstallation :** ne supprime que les entrées notées. Une règle à vous identique
+  à l'une de celles d'Apothem, comme `Bash(sudo:*)` dans `deny` avant la première installation, reste.
+  Le fichier n'est supprimé que si Apothem l'a créé et qu'il n'y reste rien à vous.
 
-Le modèle d'Apothem ne définit aucune autre clé, de sorte que des clés comme `env` et `statusLine`
-restent les vôtres. Le moteur de rendu de la ligne d'état est copié dans `~/.claude/.apothem/support/statuslines/`
-mais n'est pas câblé ; la [page Claude Code](/docs/harnesses/claude-code) montre
-l'entrée `statusLine` à ajouter vous-même.
-
-## Invariant du modèle unique
-
-L'adaptateur Claude Code livre un seul modèle `settings.json`. Les commandes de
-hook utilisent la forme exec (`command` plus `args`) au lieu de chaînes de
-commande propres à un shell, de sorte que le comportement multi-OS est revu dans
-un seul fichier. Les nouvelles entrées de permissions et les nouveaux événements
-de hook arrivent dans ce fichier de façon atomique.
-
-## Fusion dans votre propre fichier de settings
-
-`settings.json` est aussi votre fichier. L'installation y fusionne le modèle
-plutôt que de le remplacer, et consigne dans le journal d'installation
-(`~/.apothem/state/<harness>/ledger.jsonl`) exactement quelles clés et quelles
-entrées de liste elle a ajoutées :
-
-- `permissions.allow` et `permissions.deny` sont fusionnés par union : vos règles
-  restent en premier et celles d'Apothem sont ajoutées à la suite. Une règle de
-  refus que vous avez écrite est toujours conservée, et Claude Code applique les
-  règles de refus avant les règles d'autorisation.
-- Vos propres gestionnaires de hook restent en place. Un gestionnaire n'est
-  considéré comme appartenant à Apothem que lorsqu'il exécute un script
-  qu'Apothem a installé sous la racine de l'environnement ; un gestionnaire qui
-  appelle un autre `hooks/dispatch.py` est donc le vôtre.
-- Une réinstallation ne remplace que ce qu'Apothem a ajouté la fois précédente :
-  une entrée que le modèle abandonne est supprimée, et une entrée que vous avez
-  ajoutée est conservée.
-- La désinstallation ne supprime que les entrées que le journal enregistre comme
-  appartenant à Apothem. Une règle qui se trouve être identique à l'une de celles
-  d'Apothem (par exemple `Read` dans votre propre liste `allow` avant la première
-  installation) reste en place. Le fichier n'est supprimé que si Apothem l'a créé
-  et qu'il n'y reste plus rien qui vous appartienne.
-
-Les mêmes règles s'appliquent aux autres fichiers de settings dans lesquels
-Apothem fusionne son contenu, comme les tables de serveurs MCP du `settings.json`
-de Qwen Code et de l'`opencode.json` d'OpenCode.
+Les mêmes règles valent pour les autres fichiers de paramètres où Apothem fusionne ses entrées, comme les
+tables de serveurs MCP dans le `settings.json` de Qwen Code et le `opencode.json` d'OpenCode.

@@ -1,34 +1,32 @@
 ---
 title: "أنماط الإخراج"
-description: "ملفات تعريفية لنبرة المُشغِّل (المهندس المعماري الأول، والمهندس المُوجَز، والمدقّق الجنائي) تُفعَّل لكل جلسة عبر الأمر \u2066/output-style\u2069."
+description: "أنماط الإخراج الخمسة التي يشحنها Apothem لأداة Claude Code، وكيف تنتقل إلى أحدها، وكيف تكتب نمطك الخاص."
 machineTranslated: true
-sourceHash: "10398ef985dd81e8"
+sourceHash: "1ac6304ef42dd84c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-تقع الملفات التعريفية لأنماط الإخراج تحت <bdi>`src/apothem/output-styles/`</bdi> وتحمل
-إرشادات نبرة المُشغِّل الخاصة بكل نمط. ويُفعِّل إطار العمل المضيف نمطًا لكل جلسة
-على حدة عبر <bdi>`/output-style <name>`</bdi>.
+يحدّد نمط الإخراج كيف يعرض <bdi>Claude Code</bdi> إجاباته طوال الجلسة.
+بدِّل بالأمر `/output-style <name>`؛ و`/output-style` وحده يسرد الأسماء.
 
-## الملفات التعريفية المرجعية
+| النمط | استعمله في | المصدر، تحت `src/apothem/output-styles/` |
+|---|---|---|
+| Baseline | الأعراف التي تبني عليها الأنماط الأخرى | `baseline.md` |
+| <bdi>Default Architect</bdi> | العمل المعماري: تحليلي، بدليل على كل ادّعاء | `default-architect.md` |
+| <bdi>Code First</bdi> | الإجابات الهندسية التي تبدأ بالشيفرة | `code-first.md` |
+| <bdi>Direct Specialist</bdi> | نثر بين الأقران، والجواب المباشر أولًا، وترقيم يتبع دليل جهة النشر | `direct-specialist.md` |
+| <bdi>Forensic Auditor</bdi> | المراجعات وعمليات التدقيق، ملاحظةً ملاحظة | `forensic-auditor.md` |
 
-| الملف التعريفي | الملف | النبرة |
-|---------|------|------|
-| الافتراضي | <bdi>`src/apothem/output-styles/default.md`</bdi> | النبرة الأساسية التي يُكمِّلها كل نمط آخر |
-| المهندس المعماري الافتراضي | <bdi>`src/apothem/output-styles/default-architect.md`</bdi> | نبرة مهندس برمجيات معماري أول |
-| المهندس المُوجَز | <bdi>`src/apothem/output-styles/concise-engineer.md`</bdi> | نبرة هندسية مختصرة |
-| المدقّق الجنائي | <bdi>`src/apothem/output-styles/forensic-auditor.md`</bdi> | نبرة تدقيق نتيجةً بنتيجة |
+لا يحصل على هذه الأنماط إلا <bdi>Claude Code</bdi>. ويسلّمها التثبيت من مدير الإضافات
+و`apothem install --harness claude-code` كلاهما داخل إضافة Apothem.
+لا يشارك أيٌّ منها اسمَ نمط يشحنه <bdi>Claude Code</bdi> نفسه: فإن أردت قيمه الافتراضية أو
+إجاباته القصيرة فاختر نمطه المدمج <bdi>Default</bdi> أو <bdi>Concise</bdi>.
+لا يكتب `apothem install` شيئًا إلى `~/.claude/output-styles/`؛ بل يُزيل من هناك ملفات
+الأنماط التي يُظهر سجل التثبيت أن Apothem كتبها، ويُبقي ما غيّرته منها.
 
-## أين تُثبَّت الأنماط
+## اكتب نمطًا
 
-ينسخ <bdi>`apothem install --harness claude-code`</bdi> الأنماط إلى
-<bdi>`~/.claude/output-styles/`</bdi>. وتشحن إضافة <bdi>Claude Code</bdi> الملفات نفسها في
-مجلد <bdi>`output-styles/`</bdi> الخاص بها، الذي يمسحه <bdi>Claude Code</bdi> بحثًا عن أنماط
-إخراج الإضافات ([مرجع الإضافات](https://code.claude.com/docs/en/plugins-reference))، لذا
-يمكن اختيار الأنماط بتثبيت الإضافة وحدها. ولا يملك أي إطار عمل آخر سطحًا لأنماط
-الإخراج، لذا لا يشحنها أي تثبيت آخر.
-
-## عقد البيانات الأمامية
+احفظ `<name>.md` في `~/.claude/output-styles/` لنفسك، أو في
+`src/apothem/output-styles/` لتضيف نمطًا إلى Apothem:
 
 ```yaml
 ---
@@ -38,17 +36,8 @@ keep-coding-instructions: true
 ---
 ```
 
-<bdi>`name`</bdi> و<bdi>`description`</bdi> مطلوبان. ويضبط كل نمط مشحون أيضًا
-<bdi>`keep-coding-instructions: true`</bdi>. يُسقِط <bdi>Claude Code</bdi> تعليماته المُدمَجة
-الخاصة بهندسة البرمجيات (كيفية تحديد نطاق التغييرات، وكتابة التعليقات، والتحقّق من
-العمل) من أي نمط إخراج مخصّص ما لم تكن قيمة هذا المفتاح <bdi>`true`</bdi>؛ وقيمته
-الافتراضية <bdi>`false`</bdi>. تُغيِّر أنماط <bdi>Apothem</bdi> طريقة عرض العمل، لا طريقة
-إنجازه، لذا تحتفظ بتلك التعليمات. راجع
-[مرجع أنماط الإخراج في <bdi>Claude Code</bdi>](https://code.claude.com/docs/en/output-styles).
-
-## تأليف ملف تعريفي جديد
-
-أنشئ ملفًا جديدًا <bdi>`<name>.md`</bdi> تحت <bdi>`src/apothem/output-styles/`</bdi> بالبيانات
-الأمامية المرجعية، بما فيها <bdi>`keep-coding-instructions: true`</bdi> ما لم يكن النمط غير
-مُعَدّ للعمل الهندسي، وأعلِن النبرة في المتن، وصادِق عليه باستدعاء
-<bdi>`/output-style <name>`</bdi> في بداية جلستك التالية.
+يشترط Apothem المفتاحين `name` و`description`. قيمة `keep-coding-instructions` الافتراضية
+`false`، وعندئذ يُسقط <bdi>Claude Code</bdi> تعليماته المدمجة في هندسة البرمجيات: كيف يحدّد
+نطاق التغييرات ويكتب التعليقات ويتحقّق من العمل. يضبطه كل نمط مشحون على `true`؛ ولا تتركه
+إلا في نمط ليس للهندسة. أعِد تشغيل <bdi>Claude Code</bdi> بعد إضافة ملف نمط أو تعديله. انظر
+[صفحة أنماط الإخراج في <bdi>Claude Code</bdi>](https://code.claude.com/docs/en/output-styles).

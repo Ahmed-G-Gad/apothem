@@ -1,12 +1,10 @@
-# SPDX-License-Identifier: MIT
-
-"""Write a CycloneDX SBOM describing the built apothem distributions.
+"""Write a CycloneDX SBOM describing the built Apothem distributions.
 
 Why this script exists. The release SBOM was produced by scanning the
 repository checkout. It listed the docs site's npm packages and the build
 toolchain as if they shipped, and none of the third-party code the wheel
 actually carries under ``apothem/_vendor``: the vendored trees have no
-``*.dist-info``, so a scanner cannot see them. It also had no apothem root
+``*.dist-info``, so a scanner cannot see them. It also had no Apothem root
 component. A vulnerability scanner reading it missed PyYAML, jsonschema and
 the rest.
 
@@ -61,8 +59,8 @@ VENDORED: dict[str, tuple[str, tuple[str, ...]] | None] = {
     "referencing": ("MIT", ("referencing/",)),
     "typing-extensions": ("PSF-2.0", ("typing_extensions.py",)),
     "pyyaml": ("MIT", ("yaml/",)),
-    # The rpds module is an apothem-authored shim; its pin only records the
-    # upstream rpds-py API it mirrors. It is apothem code, not a dependency.
+    # The rpds module is Apothem's own shim; its pin only records the
+    # upstream rpds-py API it mirrors. It is Apothem code, not a dependency.
     "rpds-py": None,
 }
 
@@ -80,7 +78,14 @@ def normalize(name: str) -> str:
 
 
 def parse_pins(text: str) -> dict[str, str]:
-    """Return ``{normalized name: version}`` for every ``name==version`` line."""
+    """Return ``{normalized name: version}`` for every ``name==version`` line.
+
+    Args:
+        text: The contents of ``vendor.txt``.
+
+    Returns:
+        The pins; any other line is skipped.
+    """
     pins: dict[str, str] = {}
     for line in text.splitlines():
         match = _PIN.match(line.strip())
@@ -148,7 +153,16 @@ def _library(name: str, version: str | None, **extra: object) -> dict[str, Any]:
 
 
 def build_sbom(dist: Path, vendor_txt: Path | None = None) -> dict[str, Any]:
-    """Return the CycloneDX document for the distributions in *dist*."""
+    """Return the CycloneDX document for the distributions in *dist*.
+
+    Returns:
+        The document, ready to be written as JSON.
+
+    Raises:
+        SbomError: The wheel is missing or not the only one, its metadata cannot be
+            read, no ``vendor.txt`` is found, a pinned package is not described in
+            ``VENDORED``, or the wheel lacks a file it names.
+    """
     wheel = _single(dist, "*.whl")
     facts, names = _wheel_facts(wheel)
     # The sdist matching the wheel; platform archives (apothem-vX.Y.Z-*.tar.gz)
@@ -259,7 +273,14 @@ def build_sbom(dist: Path, vendor_txt: Path | None = None) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point. Returns the process exit code."""
+    """CLI entry point. Returns the process exit code.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the SBOM was written, 1 when it could not be built.
+    """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--dist",

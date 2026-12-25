@@ -1,157 +1,73 @@
 ---
 title: "Eigenständige Laufzeit"
-description: "Wie Apothems Engine aus jedem Checkout läuft — gevendorte Abhängigkeiten, das Aufrufmodell PYTHONPATH=src und der Bootstrap des Plugin-Baums."
+description: "Wie Apothems Engine aus jedem Checkout läuft – mitgelieferte Abhängigkeiten, der Aufruf mit PYTHONPATH=src und der Bootstrap im Plugin-Baum."
 machineTranslated: true
-sourceHash: "dc1f19f84eb15409"
+sourceHash: "46860b35d872748c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothems Engine ist eine eigenständige Laufzeit: Sie läuft ohne Registry,
-direkt aus jedem Checkout oder abgelegten Quellbaum, weil ihre
-Drittanbieter-Abhängigkeiten mit ihr reisen. Zwei Bausteine machen das möglich —
-ein gevendorter Abhängigkeitsbaum und ein `python -m`-Aufrufmodell, das keine
-installierten Konsolenskripte benötigt.
+Die Engine ist das Python-Paket `apothem`. Sie läuft direkt aus ihrem Quellbaum: In
+Python wird nichts installiert außer zwei Paketen, `click` und `rich`, die Sie haben
+müssen. [Strategie zum Mitliefern von Abhängigkeiten](/docs/architecture/vendoring-strategy)
+behandelt diese zwei und die Pakete, die Apothem mitbringt.
 
-## Gevendorter Abhängigkeitsbaum
-
-Der Validierungs- und Serialisierungs-Stack ist als reiner Python-Quellcode
-unter `src/apothem/_vendor/` gevendort, jedes Paket neben seiner
-Upstream-Lizenzdatei:
-
-- `yaml` (der reine Python-Parser/-Emitter; die optionale C-Erweiterung libyaml
-  wird nicht mitgeführt)
-- `jsonschema` mit seiner Abhängigkeitskette `attrs` (und dessen Alias `attr`),
-  `referencing` und `jsonschema_specifications`
-- `rpds` — ein reiner Python-Shim, der die von `jsonschema` und `referencing`
-  verwendete Oberfläche aus `HashTrieMap`, `HashTrieSet` und `List` auf Basis
-  eingebauter Typen neu implementiert, sodass der Stack ohne jede kompilierte
-  Erweiterung läuft
-- `typing_extensions`
-
-Gevendorte Kopien haben Vorrang vor jeder systemweit installierten Version: Der
-Plugin-Bootstrap, der npm-Shim, die Installer und der Einstiegspunkt
-`python -m apothem` selbst stellen das Vendor-Verzeichnis jeweils vor
-site-packages in den `sys.path`. Die Auswahlrichtlinie — was gevendort wird, was
-nicht und wie gevendorte Pakete aufgefrischt werden — ist in der
-[Strategie für das Vendoring von Abhängigkeiten](/docs/architecture/vendoring-strategy)
-dokumentiert.
-
-Zwei Abhängigkeiten bleiben außerhalb des Baums: **`click`** und **`rich`**, die
-terminalseitigen Bibliotheken, die die CLI importiert. Sie müssen unter dem
-Interpreter importierbar sein, der die Engine ausführt; die Installer prüfen
-beide, nennen jede fehlende und bieten an, sie für Sie zu installieren — mit
-Ihrer Bestätigung oder automatisch mit `--yes` / `APOTHEM_AUTO_INSTALL_DEPS=1`.
-Auf jedem anderen Kanal prüft der Einstiegspunkt beide mit der
-Standardbibliothek, bevor er die CLI importiert, und eine fehlende stoppt ihn
-mit einem Fehler, der den exakten `pip`-Befehl für den laufenden Interpreter
-nennt (unter `--json` ein JSON-Umschlag mit dem Code
-`runtime.dependency_missing`).
-
-## Das `python -m`-Aufrufmodell
-
-Apothem deklariert absichtlich keine Konsolenskripte in `pyproject.toml` —
-Konsolenskripte existieren nur, wenn ein Paketmanager sie auf den `PATH` legt,
-und die eigenständige Laufzeit setzt niemals einen voraus. Die Engine hat
-stattdessen zwei Aufrufoberflächen:
-
-| Oberfläche | Aufruf | Kontext |
-| ------- | ---------- | ------- |
-| Engine-CLI | `apothem <command>`; aus einem Checkout `PYTHONPATH=src python -m apothem <command>` | Der `apothem`-Shim der Installer und der npm-Starter führen das Paket aus seinem Quellbaum aus und halten dabei den aktuellen Ordner aus dem `sys.path` heraus; die `-m`-Form ist für einen Checkout gedacht, dem Sie vertrauen |
-| Hook-Laufzeit | `<resolved CPython> -E -s "<harness-root>/.apothem/support/hooks/dispatch.py" <event>` | Die Materialisierung für Claude Code: die Kopie im gemeinsamen Baum `.apothem/support/` der Harness-Wurzel, per absolutem Pfad |
-
-- Der Einstiegspunkt der Engine, `src/apothem/__main__.py`, nimmt
-  `src/apothem/_vendor` in den `sys.path` auf, prüft, dass `click` und
-  `rich` importierbar sind, und ruft dann `apothem.cli:main` auf — die
-  Click-Befehlsgruppe. `python -m apothem` führt ihn direkt aus. Die
-  `apothem`-Shims und der npm-Starter führen ihn über `runpy` aus einem
-  `-c`-Programm aus, das zuerst den aktuellen Ordner aus dem `sys.path`
-  entfernt.
-- Hook-Einträge in der materialisierten `settings.json` / `hooks.json` rufen
-  den Dispatcher (und, für Claude Code, das Konformitäts-Gate unter
-  `<harness-root>/.apothem/support/conformity/gate.py`) per absolutem
-  Skriptpfad auf und starten Python mit `-E -s`, sodass weder eine
-  `PYTHON*`-Variable noch die site-packages des Benutzers den Hook erreichen.
-  Beide sind eigenständige stdlib-Skripte, die ihren eigenen
-  `sys.path` bootstrappen, und die Schema-Fixtures des Gates liegen neben ihm
-  unter `<harness-root>/.apothem/support/schemas/`, sodass Hooks **ohne
-  importierbares `apothem`-Paket auf dem Host** laufen. Die Templates tragen ein
-  `${HARNESS_ROOT}`-Token, das `apothem install` zum tatsächlichen
-  Harness-Wurzelpfad in Schreibweise mit Vorwärtsschrägstrichen rendert.
-- Aus einem Quell-Checkout führen die Modulformen
-  `python -m apothem.hooks.dispatch` und
-  `python -m apothem.conformity.gate` denselben Code für die Entwicklung aus.
-
-In einem Checkout wird das Paketverzeichnis importierbar, indem das
-`src/`-Verzeichnis des Checkouts dem `PYTHONPATH` vorangestellt wird:
+So prüfen Sie, ob ein Checkout läuft, vom Stammverzeichnis aus:
 
 ```bash
-PYTHONPATH=src python -m apothem <command>    # from the checkout root
+PYTHONPATH=src python -m apothem --help
 ```
 
-`-m` liest Module zuerst aus dem aktuellen Ordner, führen Sie diese Form daher
-nur aus der Checkout-Wurzel oder einem anderen Ordner aus, dem Sie vertrauen.
+`python -m` liest Module zuerst aus dem aktuellen Ordner, verwenden Sie diese Form daher
+nur in einem Ordner, dem Sie vertrauen.
 
-Die Installer geben nie einen `-m`-Befehl aus. Liegt der Befehl `apothem` bei
-Abschluss nicht im `PATH`, geben `install.sh` und `install.ps1` den vollständigen
-Pfad des `apothem`-Shims aus, den sie abgelegt haben. Konnte kein Shim abgelegt
-werden, geben sie stattdessen einen eigenständigen Befehl aus. `install.sh` gibt
-`PYTHONSAFEPATH=1 PYTHONPATH='<vendor>:<src>' '<CPython>' -c '<program>'` aus,
-gefolgt vom Befehl. `install.ps1` gibt einen PowerShell-Block aus, der
-`PYTHONSAFEPATH` und `PYTHONPATH` (das gevendorte und das `src/`-Verzeichnis,
-mit `;` verbunden) für einen Lauf von `& '<CPython>' -c "<program>"` setzt und
-beide danach zurücksetzt. Das Programm entfernt den aktuellen Ordner aus dem
-`sys.path` und führt das Paket `apothem` aus; `PYTHONSAFEPATH=1` verhindert, dass
-Python 3.11 und neuer diesen Ordner überhaupt erst hinzufügt.
+## Wie jeder Teil Python startet
 
-## Bootstrap des Plugin-Baums
+| Teil | Wie er läuft |
+| ---- | ----------- |
+| `apothem`-Befehl | Der `apothem`-Befehl, den die Installationsskripte anlegen, und der npm-Launcher führen das Paket aus seinem Quellbaum aus und halten den aktuellen Ordner aus `sys.path` heraus. |
+| Ein Checkout | `PYTHONPATH=src python -m apothem <command>` |
+| Hooks, die `apothem install` schreibt | `<python> -E -s <harness-root>/.apothem/support/hooks/dispatch.py <event>` |
+| Konformitäts-Gate in Claude Code | `<python> -E -s <harness-root>/.apothem/support/conformity/gate.py` |
+| Hooks im Claude-Code-Plugin | `hooks/lib/bootstrap.sh` im Plugin findet Python und führt die mitgelieferte `dispatch.py` aus |
 
-Das Claude Code-Plugin bündelt die Engine unter `<plugin_root>/lib/apothem`,
-statt sich auf `PYTHONPATH` zu verlassen. Das Bootstrap-Modul
-`apothem.lib.plugin_bootstrap` stellt `bootstrap_syspath` bereit, das
-idempotent `<plugin_root>/lib` und das Vendor-Verzeichnis dem `sys.path`
-voranstellt, sodass `import apothem` und jede gevendorte Abhängigkeit aus dem
-Plugin-Baum aufgelöst werden. Ein fehlerhafter Baum (fehlendes `lib/`) löst
-`PluginBootstrapError` aus, statt stillschweigend eine veraltete Systemkopie zu
-importieren.
+- `src/apothem/__main__.py` ist der Einstiegspunkt. Er setzt die mitgelieferten Pakete an
+  den Anfang von `sys.path`, prüft auf `click` und `rich` und startet dann die
+  Befehlszeile.
+- `pyproject.toml` deklariert kein Konsolenskript, daher legt `pip install` keinen
+  `apothem`-Befehl an.
+- Der Hook-Dispatcher und das Gate verwenden nur die Standardbibliothek und finden ihre
+  eigenen Dateien, sodass sie ohne importierbares `apothem`-Paket laufen. `-E -s` hält
+  `PYTHON*`-Variablen und Ihre Benutzer-Site-Packages heraus. In einem Checkout führen
+  `python -m apothem.hooks.dispatch` und `python -m apothem.conformity.gate` denselben
+  Code aus.
+- Die Vorlage für die Hook-Einstellungen enthält ein `${HARNESS_ROOT}`-Token, das
+  `apothem install` durch den echten Pfad ersetzt, geschrieben mit Schrägstrichen.
+- Wenn das Installationsskript `apothem` nicht in Ihren `PATH` legen kann, gibt es den
+  vollständigen Befehl aus, den Sie stattdessen verwenden.
 
-## Was der Installer auf dem Datenträger ablegt
+Das Claude-Code-Plugin bringt die Engine unter `<plugin_root>/lib/apothem` mit. Für
+Python-Code, der sie von dort importiert, setzt `bootstrap_syspath` in
+`apothem.lib.plugin_bootstrap` `lib/` und die mitgelieferten Pakete an den Anfang von
+`sys.path`. Die Funktion löst `PluginBootstrapError` aus, wenn das Plugin keinen
+`lib/`-Ordner hat, statt eine andere Kopie von Apothem auf dem Rechner zu verwenden.
 
-Die Skript-Installer legen einen git-Klon des Quellbaums unter `~/.apothem` ab
-(überschreibbar mit `APOTHEM_HOME`) und führen die Engine daraus aus — über das
-optionale Angebot der Voraussetzungen `click` / `rich` hinaus werden keine
-Python-Pakete in `site-packages` installiert. Der Klon ist das vollständige
-Repository, einschließlich der Testsuite und der Dokumentationsseite, die die
-Laufzeit niemals importiert, und zwar aus zwei bewussten Gründen: Die Engine
-**materialisiert ihre Kohorten** — Regeln, Skills, Befehle und Templates —
-direkt aus dem Baum in jeden Harness, sodass der Baum die lebendige Quelle der
-Wahrheit ist und nicht nur eine Laufzeit; und das `.git`-Verzeichnis bleibt an
-Ort und Stelle, sodass `apothem update` den Release-Tag im bestehenden Klon
-auscheckt, statt neu herunterzuladen.
+## Was das Installationsskript auf die Festplatte schreibt
 
-Dieses Layout der Ausführung aus dem Quellcode ist dasselbe Muster, das
-Werkzeuge wie `nvm`, `pyenv` und `oh-my-zsh` verwenden — wenige Megabyte
-Quellcode plus Verlauf, in einem Schritt mit dem Deinstallationsprogramm
-entfernbar (es gibt keinen Systemzustand, der rückgängig zu machen wäre). Ein
-schlankerer Fußabdruck — ein flacher oder spärlicher Checkout, der `tests/` und
-`site/` weglässt — ist möglich, würde aber den direkt vor Ort ausgeführten,
-signaturgeprüften, `git`-basierten Aktualisierungspfad preisgeben; das aktuelle
-Layout bevorzugt eine einfache, verifizierbare Aktualisierung gegenüber
-minimalem Speicherbedarf.
+Die Installationsskripte legen den Quellbaum unter `~/.apothem` ab (ändern Sie das mit
+`APOTHEM_HOME`), als Git-Klon des Release-Tags oder als Release-Archiv, wenn die
+Installation
+[mit cosign geprüft](/docs/install#trust-model) wurde. Der Klon ist das vollständige
+Repository; im Archiv fehlen die Tests und die Website. `apothem install` kopiert die
+Regeln, Skills und Befehle aus diesem Baum in jeden Harness, behalten Sie ihn also.
 
-## Wie die Laufzeit Python findet
+## Wie Apothem Python findet
 
-Die Ein-Schritt-Installer und der npx-Shim sondieren unterschiedliche Namen und
-wenden dieselben Regeln an. Die Installer sondieren `python3`, `python` und die
-versionierten Namen (`python3.14` bis `python3.10`). Der npx-Shim sondiert
-`APOTHEM_PYTHON`, wenn die Variable gesetzt ist, danach `python3`, `python` und
-`py -3`; er hat keine versionierten Namen. Beide weisen Launcher-Shims des
-Microsoft Store zurück und akzeptieren den ersten Kandidaten, der Version 3.10
-oder neuer meldet. Bei Ausführung aus einem Quellbaum verwenden die Installer
-den gebündelten Locator `hooks/lib/find-python` wieder, der dieselbe Untergrenze
-anwendet.
+Es nimmt das erste Python 3.10 oder neuer, das es findet, und überspringt unter Windows
+die Stubs des Microsoft Store.
 
-## Empfohlener nächster Schritt
+| Gestartet durch | Probiert, der Reihe nach |
+| --- | --- |
+| Installationsskripte | `python3`, `python`, dann `python3.15` abwärts bis `python3.10` |
+| npm-Launcher | `APOTHEM_PYTHON`, falls gesetzt, dann `python3`, `python`, `py -3` |
 
-**Führen Sie `PYTHONPATH=src python -m apothem --help` aus**, und zwar aus der
-Wurzel eines Apothem-Checkouts, um zu bestätigen, dass der Pfad der
-eigenständigen CLI auf Ihrem Host aufgelöst wird.
+Aus einem Checkout gestartet, verwenden die Installationsskripte zuerst das eigene Skript
+`find-python` der Hooks.

@@ -1,65 +1,44 @@
 ---
-title: "Secuencia de revisión de auditoría"
-description: "La secuencia de auditoría de once comandos que revisa Apothem antes del lanzamiento."
+title: "Secuencia de revisión con auditorías"
+description: "La secuencia de auditorías de nueve comandos que revisa un proyecto antes de publicarlo."
 machineTranslated: true
-sourceHash: "2b1029dc646db101"
+sourceHash: "33938f07882258a7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-La secuencia de revisión y auditoría es el barrido de aseguramiento de calidad de
-once comandos que revisa un proyecto antes del lanzamiento. Cada comando audita un
-área de calidad y emite hallazgos que deben corregirse o resolverse de forma
-explícita.
+Nueve comandos revisan cada uno un aspecto de un proyecto e informan lo que
+encuentran. Ninguno cambia tu código. `/audit` ejecuta los nueve, hace que revisores
+independientes comprueben cada hallazgo y escribe un solo informe sin duplicados,
+ordenado por gravedad. También puedes ejecutar cualquiera por separado.
 
-Dos orquestadores canónicos impulsan estas once dimensiones. `/audit` las ejecuta
-en paralelo como una sola pasada de solo-informe — produce un informe de hallazgos
-deduplicado y clasificado por severidad, y nunca edita el código fuente.
-`/fortress` es el bucle cerrado de remediación (detectar → verificar → remediar →
-reauditar → puerta) que endurece un proyecto hasta un estado regido por la
-puerta de lanzamiento. Cada dimensión también sigue siendo invocable por
-separado.
+| Comando | Revisa | Contra |
+|---------|------|----------|
+| `/code-audit` | Código | Problemas que abarcan varios archivos; un archivo a la vez con `--lens craft` |
+| `/security-audit` | Seguridad | OWASP ASVS 5.0, OWASP Top 10 y CWE Top 25 |
+| `/architecture-review` | Arquitectura | El documento de diseño del propio proyecto |
+| `/ux-review` | Experiencia del desarrollador | Ergonomía de la línea de comandos e incorporación de nuevos usuarios |
+| `/a11y-audit` | Accesibilidad | WCAG 2.2 AA |
+| `/docs-review` | Documentación | Las diez dimensiones de calidad |
+| `/dependency-audit` | Dependencias | Licencias, vulnerabilidades conocidas y antigüedad |
+| `/supply-chain-audit` | Cadena de suministro | SLSA, Sigstore y SBOM |
+| `/threat-model-audit` | Modelo de amenazas | STRIDE y PASTA |
 
-## Las once áreas de auditoría
+Están separados porque una sola revisión suele pasar por alto lo que queda entre dos
+áreas. Antes de publicar, corrige cada hallazgo o anota por qué lo aceptas.
 
-| Comando | Eje | Estándar |
-|---------|-----|----------|
-| /code-review | Calidad del código | Revisión de oficio por archivo |
-| /code-audit | Corpus de código | Análisis forense entre archivos |
-| /security-audit | Seguridad | OWASP ASVS v4 + Top 10 |
-| /perf-audit | Rendimiento | Core Web Vitals + método USE |
-| /architecture-review | Arquitectura | Conformidad con el artefacto de diseño |
-| /ux-review | Experiencia de desarrollo | Ergonomía de la CLI + incorporación |
-| /a11y-audit | Accesibilidad | WCAG 2.2 AA |
-| /docs-review | Documentación | Calidad en diez dimensiones |
-| /dependency-audit | Dependencias | Licencia + CVE + frescura |
-| /supply-chain-audit | Cadena de suministro | SLSA + Sigstore + SBOM |
-| /threat-model-audit | Modelo de amenazas | STRIDE + PASTA |
+## Corrige lo que encuentren
 
-## Puertas de preparación para el lanzamiento
+- `/elevate` ejecuta las auditorías, corrige los hallazgos y las vuelve a ejecutar.
+  Pregunta antes de eliminar algo.
+- `/elevate --scope security` hace esto con las auditorías de seguridad,
+  dependencias, cadena de suministro y modelo de amenazas. Repite hasta que no
+  quede ningún hallazgo de gravedad alta, cada uno de gravedad media esté corregido
+  o aceptado con un responsable, y `/release check` diga READY. Se detiene después
+  de `review.round_cap` rondas (3 de forma predeterminada, o define
+  `--max-passes N`) y lista lo que queda.
 
-La secuencia contribuye a las puertas de preparación para el lanzamiento:
+## Comprueba que puedes publicar
 
-- **Puerta local:** las comprobaciones locales de conformidad pasan.
-- **Puerta de GitHub** (previa al corte): verificación del lado de GitHub —
-  flujos de trabajo de CI en verde en cada commit, en cada comprobación.
-- **Puerta de auditoría:** secuencia de revisión completa — las once áreas
-  auditadas, hallazgos resueltos, elementos a vigilar documentados.
-
-## Ciclo de remediación
-
-Los comandos de auditoría son de solo-informe: presentan hallazgos, nunca aplican
-correcciones. La remediación se ejecuta a través de `/fortress`, el bucle cerrado
-que sigue el patrón de iterar-hasta-verde: los hallazgos se clasifican y verifican,
-las correcciones se aplican en la superficie propietaria de cada hallazgo, se vuelve
-a ejecutar la auditoría y el ciclo continúa hasta que los hallazgos se resuelven y
-la puerta de lanzamiento pasa. La elevación de todo el repositorio al mejor
-estándar actual se ejecuta a través de `/elevate`.
-
-## Por qué existe la secuencia
-
-La calidad del software se degrada a lo largo de varias dimensiones a la vez. Una
-sola revisión puede pasar por alto defectos que se sitúan entre la calidad del
-código, la seguridad, el rendimiento, la arquitectura, la accesibilidad, la
-documentación, la postura de dependencias y la postura de la cadena de suministro. La
-secuencia de auditoría aplica esas lentes por separado para que la puerta de
-lanzamiento vea el perfil de riesgo completo.
+`/release check` ejecuta los linters, las comprobaciones de tipos y las pruebas del
+propio proyecto, revisa el riesgo de las dependencias y de la cadena de suministro,
+y compara el registro de cambios, la versión y las etiquetas. Responde READY o
+BLOCKED, con una lista de lo que bloquea la publicación.

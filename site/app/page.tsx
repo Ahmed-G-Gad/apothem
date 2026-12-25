@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The English landing page.
 
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Terminal } from 'lucide-react';
@@ -16,7 +16,8 @@ import { LandingFooter } from '@/components/landing-footer';
 // Supported harnesses, named in a supported-tools context.
 const supportedTools = [
   'Claude Code',
-  'Cursor',
+  'Cline',
+  'Grok Build',
   'Gemini CLI',
   'GitHub Copilot',
   'Codex',
@@ -31,7 +32,9 @@ const supportedTools = [
   'Hermes',
   'Open-Claw',
   'Kimi Code',
+  'Muse Code',
   'GLM (Z.ai)',
+  'DeepSeek Harness',
 ];
 
 const installLines = [
@@ -49,6 +52,7 @@ const installLines = [
   },
 ];
 
+/** The landing page at `/`. */
 export default function HomePage() {
   // Version is read from the package manifest at build time — never a literal.
   const version = pkg.version;
@@ -76,7 +80,7 @@ export default function HomePage() {
 
             <div className="flex flex-col items-center gap-5">
               <Badge variant="accent" className="font-mono">
-                One profile · seventeen harnesses
+                One profile · twenty harnesses
               </Badge>
               <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-7xl">
                 Apothem
@@ -85,10 +89,10 @@ export default function HomePage() {
                 One profile, every harness.
               </p>
               <p className="max-w-2xl text-pretty text-lg leading-relaxed text-[var(--muted-foreground)]">
-                Write your rules, skills, hooks, and commands once in a single
-                shared profile — Apothem renders them into the native
-                configuration of seventeen harnesses, each in the exact format
-                that tool reads.
+                Write your rules, skills, hooks and commands once. Apothem puts
+                them into the configuration of twenty AI coding tools, each in
+                the format that tool reads. Its planning and research commands
+                serve software, studies, writing, teaching and events alike.
               </p>
             </div>
 
@@ -121,7 +125,7 @@ export default function HomePage() {
               id="supported-tools-label"
               className="mb-4 text-center text-xs font-medium tracking-wide text-[var(--muted-foreground)] uppercase"
             >
-              Renders native config for
+              Works with
             </p>
             <ul
               aria-labelledby="supported-tools-label"
@@ -143,11 +147,10 @@ export default function HomePage() {
         <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              One source of truth, kept honest
+              What you get
             </h2>
             <p className="mt-3 text-[var(--muted-foreground)]">
-              The synced unit is wider than rules alone, and the discipline to
-              keep it correct ships in the box.
+              More than rules, with the checks that keep every tool the same.
             </p>
             <div className="apothem-rule mx-auto mt-6 w-24" />
           </div>
@@ -162,8 +165,7 @@ export default function HomePage() {
                 How Apothem compares
               </h2>
               <p className="mt-3 text-[var(--muted-foreground)]">
-                The category is contested, not empty. Here is where Apothem
-                sits against the tools operators reach for first.
+                Next to general dotfile managers and rule-sync tools.
               </p>
             </div>
             <FeatureMatrix />
@@ -181,12 +183,11 @@ export default function HomePage() {
         {/* Closing CTA */}
         <section className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 sm:py-24">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Configure once. Carry it everywhere.
+            Set it up once, use it everywhere
           </h2>
           <div className="apothem-rule mx-auto mt-6 w-24" />
           <p className="mx-auto mt-6 max-w-xl text-[var(--muted-foreground)]">
-            Install in one command and preview every file each tool will write
-            before anything lands.
+            Install with one command. Preview every file before it is written.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg">

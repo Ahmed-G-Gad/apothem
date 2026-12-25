@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag hedging vocabulary in prescriptive contexts.
 
 Why this enforcement exists. The definitiveness rule M8 requires every
@@ -144,6 +142,13 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     Pre-conditions: `content` is the artifact body about to be emitted.
     Post-conditions: `result.passed` is True iff zero hedges were found
     outside fenced code blocks and inline-code spans.
+
+    Returns:
+        The report, with one finding per hedge.
+
+    Example:
+        >>> check("The gate usually passes.").findings[0].match
+        'usually'
     """
     findings: list[Finding] = []
     # ``iter_prose_lines`` walks the fence-toggle loop and blanks inline-code

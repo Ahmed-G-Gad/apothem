@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the agnostic memory surface."""
 
 from __future__ import annotations

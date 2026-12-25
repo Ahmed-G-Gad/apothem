@@ -5,5 +5,5 @@
     "all"
   ],
   "exit_code": 1,
-  "stdout": "Error: Apothem validation failed.\nField: project\nReason: project-scope harnesses require --project: cursor, gemini-cli, github-copilot, kimi-code, windsurf, codebuddy, kiro, trae, zed, glm.\nFix: Pass --project PATH or select only user-scope harnesses.\nFiles written: none.\n"
+  "stdout": "Error: A project folder is needed.\nField: project\nReason: project-scope harnesses require --project: gemini-cli, github-copilot, grok-build, kimi-code, muse-code, windsurf, codebuddy, kiro, trae, zed, glm.\nFix: Pass --project PATH, or name a harness that installs into your home directory.\nFiles written: none.\n"
 }

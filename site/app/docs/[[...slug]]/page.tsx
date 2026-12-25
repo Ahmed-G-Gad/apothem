@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// One English docs page.
 
 import { source } from '@/lib/source';
 import { DocsBody, DocsDescription, DocsTitle } from 'fumadocs-ui/page';
@@ -38,6 +38,7 @@ export default async function Page(props: {
   );
 }
 
+/** One page per English slug. */
 export function generateStaticParams() {
   // Only the English (default) locale is emitted from this root route; the
   // generated params carry the `slug` only (no `lang`), so URLs stay at
@@ -48,6 +49,7 @@ export function generateStaticParams() {
     .map(({ slug }) => ({ slug }));
 }
 
+/** The page's title, description and alternate-language links. */
 export async function generateMetadata(props: {
   params: Promise<{ slug?: string[] }>;
 }): Promise<Metadata> {
@@ -81,7 +83,7 @@ export async function generateMetadata(props: {
           url: '/og-banner-1200x630.png',
           width: 1200,
           height: 630,
-          alt: 'Apothem — one profile, seventeen harnesses',
+          alt: 'Apothem — one profile, twenty harnesses',
         },
       ],
     },

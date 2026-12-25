@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""Ecosystem-wide structural and frontmatter validator for the apothem tree.
+"""Ecosystem-wide structural and frontmatter validator for the Apothem tree.
 
 Checks performed:
 
@@ -57,7 +55,7 @@ _CLAUDE_MD: Final[str] = "CLAUDE.md"
 # ``<root>/.plans/`` tree predates the migration and is upgraded via
 # ``apothem migrate-workspace``; it is honored as a fallback during the
 # migration window so suite-scoped checks still resolve on an un-migrated
-# workspace. Both trees are gitignored and absent from a fresh checkout.
+# workspace. A fresh checkout may hold neither tree.
 _CANONICAL_PLANS_RELPATH: Final[tuple[str, ...]] = (".apothem", "plans")
 _LEGACY_PLANS_RELPATH: Final[tuple[str, ...]] = (".plans",)
 
@@ -88,7 +86,7 @@ _REQUIRED_DIRS: Final[tuple[str, ...]] = (
     "hooks",
 )
 # Repo-infrastructure directories live at the repository root, not under the
-# content root (``src/apothem`` when validating the apothem source repo).
+# content root (``src/apothem`` when validating the Apothem source repo).
 _REQUIRED_ROOT_DIRS: Final[tuple[str, ...]] = (
     "site",
     "scripts",
@@ -248,6 +246,14 @@ def validate_frontmatter(
     Presence is checked for every required field; in addition, the universal
     fields ``version``, ``updated``, and ``name`` (when present) are checked
     for semver / ISO 8601 / kebab-case shape respectively.
+
+    Args:
+        files: The Markdown files to check.
+        required_fields: The fields each one must declare.
+        label: What the files are, for the messages.
+        root: The folder the reported paths start from.
+        reporter: Collects the results.
+        name_exempt: A ``name`` value allowed to break the kebab-case rule.
     """
     for path in files:
         rel = path.relative_to(root)
@@ -297,9 +303,11 @@ def validate_frontmatter(
 # * Claude Code (https://code.claude.com/docs/en/skills): each listing entry is
 #   cut at 1,536 characters, and the whole listing fits 1% of the context
 #   window; past that it drops descriptions, least-used skills first.
-# * Codex (https://learn.chatgpt.com/docs/build-skills): the first skill list
-#   uses at most 2% of the context window, or 8,000 characters, and shortens
-#   descriptions first.
+# * Codex (https://learn.chatgpt.com/docs/build-skills, read 2026-12-22): from
+#   CLI 0.176.0 the first skill list holds names and locations only, unless
+#   ``omit_skill_descriptions = false`` puts the descriptions back. The list
+#   uses at most 2% of the context window, or 8,000 characters when the window
+#   is unknown, and shortens any descriptions first.
 # * Gemini CLI loads every enabled skill's name and description at session
 #   start and states no length limit; GitHub Copilot custom agents state none
 #   for the description either.
@@ -373,7 +381,13 @@ def validate_description_length(content_root: Path, reporter: Reporter) -> None:
 
 
 def validate_rule_bind(files: list[Path], root: Path, reporter: Reporter) -> None:
-    """Verify the bidirectional bind alwaysApply IFF pathFilter is empty."""
+    """Verify the bidirectional bind alwaysApply IFF pathFilter is empty.
+
+    Args:
+        files: The rule files.
+        root: The folder the reported paths start from.
+        reporter: Collects the results; a rule without both fields adds none.
+    """
     for path in files:
         rel = path.relative_to(root)
         path_filter = field_value(path, "pathFilter")
@@ -411,6 +425,10 @@ def validate_registries(root: Path, reporter: Reporter) -> None:
     sweep stays focused on the registry-vs-disk parity invariant. Anchor-only
     references (``#anchor``), absolute URLs, and external-host references are
     skipped.
+
+    Args:
+        root: The folder that holds ``CLAUDE.md``.
+        reporter: Collects one result per target.
     """
     claude_md = root / _CLAUDE_MD
     if not claude_md.is_file():
@@ -470,6 +488,10 @@ def validate_authority_hygiene(root: Path, reporter: Reporter) -> None:
     (``c--users-<name>--claude``). Owners listed in the fixture allowlist
     (``test-user``, ``alice``, ``bob``, ``example``, etc.) are exempt because
     they declare themselves as test fixtures, not personal data.
+
+    Args:
+        root: The repository root.
+        reporter: Collects one failure per literal found.
     """
     files = _iter_authority_scope_files(root)
     hits = 0
@@ -518,6 +540,10 @@ def validate_expertise_coverage(root: Path, reporter: Reporter) -> None:
     `memory/expertise-gap-log.md` tracker is optional (the memory tier is
     user-specific and may be absent in fresh checkouts), but when present it
     MUST also enumerate every axis.
+
+    Args:
+        root: The folder that holds ``rules/`` and ``memory/``.
+        reporter: Collects the results.
     """
     rule = root / "rules" / "cognitive-identity.md"
     if not rule.is_file():
@@ -553,7 +579,12 @@ _BENCH_ENTRY_POINTS: Final[tuple[str, ...]] = (
 
 
 def validate_perf_budgets(root: Path, reporter: Reporter) -> None:
-    """Verify the performance-discipline rule and benchmark scaffold are in place."""
+    """Verify the performance-discipline rule and benchmark scaffold are in place.
+
+    Args:
+        root: The folder that holds ``rules/`` and ``benchmarks/``.
+        reporter: Collects the results.
+    """
     rule = root / "rules" / "performance-discipline.md"
     if not rule.is_file():
         reporter.fail("performance-discipline rule missing")
@@ -715,15 +746,18 @@ def validate_code_craft(root: Path, reporter: Reporter) -> None:
 
 
 def validate_self_application(root: Path, reporter: Reporter) -> None:
-    """Verify any plan-suite present honors the suite-locality invariant.
+    """Check that each plan folder holds what a plan command writes there.
 
-    The plan-suite tier is gitignored and may be absent in a fresh checkout. When
+    The plan-suite tier is optional and may be absent in a fresh checkout. When
     absent, the gate is vacuously PASS. When present, every suite under the plans
     tree (canonical ``.apothem/plans/``, legacy ``.plans/`` as a migration-window
-    fallback) MUST carry at least one of the two canonical artifact directories
-    (``_inputs/`` for in-flight elicitation, ``_spec/`` for the authoritative
-    spec). Either state is admissible — the forge→spec promotion arc allows a
-    suite to live in ``_inputs/forge.md`` until promotion to ``_spec/spec.md``.
+    fallback) MUST hold at least one of ``_inputs/`` (the draft in
+    ``_inputs/forge.md``), ``_spec/`` (the approved ``_spec/spec.md``) and
+    ``plan.md`` (the one file ``/plan-spec --quick`` writes).
+
+    Args:
+        root: The project root.
+        reporter: Collects the result.
     """
     plans_dir = _resolve_plans_dir(root)
     if not plans_dir.is_dir():
@@ -738,12 +772,13 @@ def validate_self_application(root: Path, reporter: Reporter) -> None:
     malformed: list[str] = []
     for suite in sorted(suite_dirs):
         has_inputs = (suite / "_inputs").is_dir()
-        has_prose = (suite / "_prose").is_dir()
-        if not (has_inputs or has_prose):
+        has_spec = (suite / "_spec").is_dir()
+        has_quick_plan = (suite / "plan.md").is_file()
+        if not (has_inputs or has_spec or has_quick_plan):
             malformed.append(suite.name)
     if malformed:
         reporter.fail(
-            "suites missing both _inputs/ and _spec/: " + ", ".join(malformed)
+            "suites without _inputs/, _spec/ or plan.md: " + ", ".join(malformed)
         )
     else:
         reporter.ok(f"self-application clean across {len(suite_dirs)} suite(s)")
@@ -882,6 +917,10 @@ def validate_option_annotation(root: Path, reporter: Reporter) -> None:
     sub-rule, the operational-mandates rule, and the two ratified skill
     surfaces are skipped because their structured-inquiry citations are
     definitional self-citations rather than live invocations.
+
+    Args:
+        root: The repository root.
+        reporter: Collects the results.
     """
     files = _iter_option_annotation_files(root)
     h4_hits: list[str] = []
@@ -993,11 +1032,6 @@ _UDA_LINE_ALLOWLIST: Final[frozenset[tuple[str, str]]] = frozenset(
             "src/apothem/rules/cognitive-identity.md",
             "Imagine how the idea could fail",
         ),
-        # Counterfactual: "could not determine" is the gap-reporting predicate.
-        (
-            "src/apothem/agents/codebase-explorer.md",
-            "Anything you could not determine",
-        ),
         # Worked-example scenario: tooling components admissible at release.
         (
             "src/apothem/rules/interactive-questions.md",
@@ -1089,13 +1123,17 @@ def _uda_line_is_definitional(line: str) -> bool:
 
 
 def validate_uda_airtightness(root: Path, reporter: Reporter) -> None:
-    """Sweep the governed-core tree for §0.h forbidden hedges.
+    """Sweep the governed-core tree for forbidden hedges.
 
     The sweep flags every line that contains a hedge-lexicon match outside
     declared exclusion zones: fenced code blocks, YAML frontmatter, quoted
     hedge-token contexts, DON'T anti-pattern bullets, forbidden-phrase lists,
     and the per-line allowlist for counterfactual-conditional and
     instructional-thought-experiment usages. A clean sweep returns PASS.
+
+    Args:
+        root: The repository root.
+        reporter: Collects the results.
     """
     files = _iter_uda_scope_files(root)
     hits: list[str] = []
@@ -1217,7 +1255,7 @@ def _phase_has_sub_phase_content(phase_folder: Path) -> bool:
     A phase folder with only ``PHASE.md`` (and no sub-phase folders or aggregate
     files) marks a wave that has not yet entered execution. The verifier exempts
     such folders from the rollup-presence requirement under the forward-resolvable
-    convention declared at the §0.l two-tier reporting discipline.
+    convention declared by the two-tier reporting discipline.
     """
     for child in phase_folder.iterdir():
         if child.name == "PHASE.md":
@@ -1238,7 +1276,7 @@ def validate_phase_rollup_completeness(
 ) -> None:
     """Sweep every plan-suite phase folder for the rollup ``REPORT.md`` artifact.
 
-    The §0.l two-tier reporting discipline requires every closed phase to carry
+    The two-tier reporting discipline requires every closed phase to carry
     a phase-level rollup ``REPORT.md`` at its root, alongside per-sub-phase
     ``REPORT.md`` files inside its sub-phase folders. Phases that have not yet
     entered execution (no descendant content beyond ``PHASE.md``) are exempt
@@ -1287,7 +1325,14 @@ def validate_phase_rollup_completeness(
 
 
 def collect_frontmatter_targets(root: Path) -> dict[str, list[Path]]:
-    """Return the four sets of markdown files needing frontmatter checks."""
+    """Return the four sets of markdown files needing frontmatter checks.
+
+    Args:
+        root: The folder that holds the four artifact folders.
+
+    Returns:
+        ``rules``, ``commands``, ``agents`` and ``skills``, each with its sorted files.
+    """
     rules = sorted((root / "rules").glob("*.md"))
     commands = sorted((root / "commands").glob("*.md"))
     agents = sorted((root / "agents").glob("*.md"))
@@ -1306,7 +1351,15 @@ def run(
     content_root: Path | None = None,
     suite_name: str | None = None,
 ) -> None:
-    """Execute the ecosystem validation stages in order."""
+    """Execute the ecosystem validation stages in order.
+
+    Args:
+        root: The repository root.
+        reporter: Collects the results.
+        content_root: The folder that holds the rules, commands, agents and skills; None
+            means *root*.
+        suite_name: The plan suite to check; None checks every one.
+    """
     cr = content_root if content_root is not None else root
     reporter.info(f"Root: {root}")
     if cr != root:
@@ -1443,7 +1496,7 @@ _SYSTEMICITY_FORBIDDEN_SYNONYMS: Final[tuple[tuple[str, str], ...]] = (
 
 
 def validate_systemicity(root: Path, reporter: Reporter) -> None:
-    """Verify the §0.n Ecosystem Systemicity invariants.
+    """Verify the ecosystem systemicity invariants.
 
     The check enforces three independent properties:
 
@@ -1458,11 +1511,15 @@ def validate_systemicity(root: Path, reporter: Reporter) -> None:
        stage commands) — forbidden synonyms return zero hits.
 
     Publish-checkout guard: properties 1 and 2 govern local development tree
-    state (the plans tree and the ``memory/`` tree, both gitignored from the
+    state (the plans tree and the ``memory/`` tree, both left out of the
     publish surface). When BOTH are absent, the publish surface is in scope
     but the systemicity invariants apply only to local trees — the property
     1 / 2 checks pass-through silently and only property 3 (the vocabulary
     sweep against ``commands/``) runs.
+
+    Args:
+        root: The project root.
+        reporter: Collects the results.
     """
     memory_dir = root / "memory"
     plans_dir = _resolve_plans_dir(root)
@@ -1565,7 +1622,14 @@ _CHECK_CHOICES: Final[tuple[str, ...]] = (
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse CLI arguments."""
+    """Parse CLI arguments.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        The parsed options.
+    """
     parser = argparse.ArgumentParser(prog="validate_ecosystem")
     parser.add_argument("--root", type=Path, default=None)
     parser.add_argument(
@@ -1575,7 +1639,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=(
             "Directory where ecosystem content dirs (rules, commands, agents, "
             "skills, hooks) live. Defaults to --root. Use src/apothem when "
-            "running against the apothem source repository."
+            "running against the Apothem source repository."
         ),
     )
     parser.add_argument(
@@ -1603,11 +1667,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point. Returns 0 when all checks pass, 1 otherwise."""
+    """Run the check ``--check`` names, or all of them, and print the results.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when every check passes, 1 when one fails or the root is not found.
+    """
     args = parse_args(argv)
     root = args.root or resolve_project_root(Mode.MARKER, script_path=Path(__file__))
     if root is None:
-        print("[FAIL] Cannot resolve apothem ecosystem root")
+        print("[FAIL] Cannot resolve the Apothem ecosystem root")
         return 1
 
     content_root = args.content_root or default_content_root(root)

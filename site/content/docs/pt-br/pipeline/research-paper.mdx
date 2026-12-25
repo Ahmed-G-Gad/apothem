@@ -1,79 +1,51 @@
 ---
 title: "/research-paper"
-description: "/research-paper — Monta um rascunho de artigo de primeira linha (do resumo à conclusão, mais as referências) a partir da síntese, do projeto e da análise, com cada citação verificada para resolver."
+description: "Escreve o rascunho do artigo a partir da suíte e confere cada referência."
 machineTranslated: true
-sourceHash: "d06ed2ae16d3e572"
+sourceHash: "b671d0fb189a6ebb"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Função:** Pesquisador principal (redação)
-- **Posição no pipeline:** intermediária
+Etapa 10. Escreve o artigo do resumo às referências, usando apenas os resultados e
+as fontes da própria suíte. Para uma tese ou um relatório longo, use a skill
+`document-authoring`.
 
-Monta um rascunho de artigo de primeira linha a partir da síntese, do projeto e da análise — resumo, introdução, trabalhos relacionados, método, resultados, discussão, limitações, conclusão, referências. Cada citação é verificada para resolver a uma fonte real; sem citações fantasmas.
-
-## Invocação canônica
-
-```bash
-/research-paper
-```
-
-Com argumentos:
-
-```bash
-/research-paper [--suite-name NAME]
-```
-
-## Entradas
-
-`_inputs/synthesis.md` (mapa SOTA + lacuna), `_inputs/study-design.md` (método) e `_outputs/analysis.md` (resultados).
-
-## Saídas
-
-O entregável do artigo em um local natural do host (`paper/`) — resumo, introdução, trabalhos relacionados, método, resultados, discussão, limitações, conclusão, referências.
-
-A etapa também grava o registro do portão de validação. Ele registra o resultado
-de cada referência e a contagem de citações resolvidas em comparação com a
-contagem declarada:
+## Uso
 
 ```text
+/research-paper [--suite-name NAME] [--override] [--venue STYLE] [--anonymized]
+```
+
+| Argumento | O que faz |
+| --- | --- |
+| `--venue STYLE` | O estilo de citação e de layout, como `acm`, `ieee`, `apa` ou `nature`. É perguntado quando o projeto não o indica. |
+| `--anonymized` | Oculta autores, afiliações, financiamento e o nome do seu sistema, para revisão duplo-cega. Os detalhes ocultados são guardados para serem restaurados depois. |
+
+Veja as [regras comuns às etapas de pesquisa](/docs/pipeline#rules-the-research-stages-share) para `--suite-name` e `--override`.
+Ela precisa da síntese, do desenho do estudo e da análise. Uma revisão narrativa pode
+pular o desenho e a análise, com o motivo registrado.
+
+## O que esperar
+
+- Você aprova o esboço de cada seção antes que ela seja escrita e fornece os dados
+  dos autores.
+- O rascunho é em LaTeX quando o projeto tem arquivos `.tex` ou um modelo do veículo;
+  caso contrário, em Markdown.
+- As afirmações se apoiam em resultados confirmados. Resultados nulos e frágeis são
+  incluídos e rotulados.
+- As figuras são feitas a partir dos dados registrados e têm texto alternativo.
+- Cada referência é pesquisada. Uma que não existe ou não sustenta a frase é
+  corrigida ou removida. Uma declaração sem sustentação é marcada com
+  `[citation needed]`.
+
+## O que ela grava
+
+- O artigo, em `paper/` ou onde seu projeto o guarda.
+- As referências, o resultado de cada verificação e, para um artigo longo, o esboço:
+
+```text
+_inputs/reference-ledger.md
 _outputs/paper-attestation.md
+_inputs/paper-outline.md
 ```
 
-## A jusante
-
-/research-review (consumidor a jusante)
-
-## Fases do fluxo de trabalho
-
-O comando segue o fluxo de trabalho padrão do pipeline `/research`:
-
-1. **Carregar o contexto** — Ler a síntese, o projeto do estudo e a análise.
-2. **Verificar o Portão de Sequência** — Confirmar que `_outputs/analysis.md` existe; caso contrário, parar com `Blocked: run /research-analysis first`.
-3. **Montar o rascunho** — Compor do resumo à conclusão; a introdução e os trabalhos relacionados baseiam-se na síntese, o método no projeto, os resultados na análise.
-4. **Verificar as citações** — Cada referência resolve a uma fonte real.
-5. **Atualizar o manifesto de repasse** — Registrar o caminho do entregável do artigo.
-6. **Emitir o artigo** — o manuscrito no local natural do host `paper/`.
-
-## Piso de rigor
-
-Sob um veículo de revisão duplo-cega, o manuscrito carrega apenas o que a política de anonimato permite: autor, instituição, financiamento e o sistema em estudo são descritos em linguagem natural do domínio sem nomeá-los, reservados a metadados submetidos separadamente para um estágio designado de desanonimização. A profundidade do relato de reprodutibilidade e estatístico escala conforme a ambição do veículo-alvo.
-
-## Modos de falha
-
-| Sintoma | Causa | Recuperação |
-|---------|-------|----------|
-| Blocked: run /research-analysis first | Sem análise | Execute `/research-analysis` para produzir `_outputs/analysis.md` |
-| Citação fantasma | A referência não resolve | Remova ou corrija a citação; nunca fabrique uma fonte |
-| Resultados exagerados | A discussão excede a análise | Restrinja as afirmações aos tamanhos de efeito analisados + ICs |
-
-## Exemplos
-
-```bash
-# Montar o rascunho do artigo a partir de síntese + projeto + análise
-/research-paper --suite-name <name>
-```
-
-## Referências cruzadas
-
-- [Visão geral do pipeline](/docs/pipeline)
-- [Referência de comandos](/docs/reference/commands)
+Próximos passos: [`/research-review`](/docs/pipeline/research-review).

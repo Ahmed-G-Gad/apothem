@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The link of translated pages: it keeps the reader in their language.
 
 import type { ComponentProps } from 'react';
 import defaultMdxComponents from 'fumadocs-ui/mdx';

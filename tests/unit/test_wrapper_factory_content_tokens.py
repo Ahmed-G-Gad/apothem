@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the install-time tokens a project-scope install can render.
 
 ``make_project_scope_install`` takes an optional ``content_tokens`` resolver. It

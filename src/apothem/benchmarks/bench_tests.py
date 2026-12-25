@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Test-suite runtime benchmark per the per-suite budgets in
 `src/apothem/rules/performance-discipline.md` §1.
 
@@ -57,13 +55,14 @@ def _time_invocation(target: Path, *, single_module: bool) -> float:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the test-suite benchmark for one module; return the exit code.
+    """Time one test module, or the whole suite; return the exit code.
 
     Pre-conditions: ``argv`` is the argument vector without the program name
-    (``None`` reads ``sys.argv``); it must select one ``--module`` to time.
+    (``None`` reads ``sys.argv``); without ``--module`` the
+    full suite runs under the full-suite budget.
 
-    Post-conditions: returns ``0`` when the module's suite finishes inside the
-    per-module budget, non-zero when it exceeds it.
+    Returns:
+        0 inside the budget, 1 over it, 2 when the target is missing or the run failed.
     """
     parser = argparse.ArgumentParser(prog="bench_tests")
     parser.add_argument(

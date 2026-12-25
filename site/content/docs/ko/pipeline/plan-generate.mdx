@@ -1,69 +1,57 @@
 ---
 title: "/plan-generate"
-description: "/plan-generate — 작성된 명세 파일 _spec/spec.md로부터 완전한 마스터 플랜 스위트를 생성합니다."
+description: "명세를 작업과 검사가 있는 페이즈 스위트로 바꿉니다."
 machineTranslated: true
-sourceHash: "1b246b14ee059aad"
+sourceHash: "f1b7354a074d0d07"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **역할:** 생성자
-- **파이프라인 위치:** 중간
+스위트의 `_spec/spec.md`를 읽고, 정해지지 않은 것 중 계획을 바꿀 만한 것만 묻고, 페이즈로 나눈
+계획을 씁니다. 나머지는 스스로 정하고 이유를 기록합니다. 승인을 기다리며 멈추고, 아무것도 빌드하지 않습니다.
 
-작성된 `_spec/spec.md`로부터 완전한 마스터 플랜 스위트를 생성합니다.
+## 사용법
 
-## 표준 호출
-
-```bash
-/plan-generate
+```text
+/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL]
+               [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
+               [--override]
 ```
 
-인수와 함께:
+| 인수 | 하는 일 |
+| --- | --- |
+| `path/to/prose.md` | `--override`와 함께일 때만 읽습니다. 그 밖에는 메모를 `/plan-spec`에 주세요. |
+| `--mode` | 새 작업은 `NEW`, 기존 프로젝트를 재작업하려면 `OVERHAUL`. |
+| `--seriousness` | `EXPLORING`, `PERSONAL_USE`, `SHARED`, `PUBLIC_LAUNCH`. [심각도 등급](/docs/concepts/seriousness-tiers)을 참고하세요. |
+| `--context`, `--mission`, `--domain` | 질문을 받는 대신 미리 알려 줍니다. |
+| `--dry-run` | 폴더, 페이즈, 의존 관계, 주요 위험을 보여 주고 아무것도 쓰지 않습니다. |
+| `--override` | 앞 단계가 없어도 실행하고, 이를 `PLAN-NOTES.md`에 기록합니다. |
 
-```bash
-/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL] [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
-```
+## 잘못될 수 있는 것
 
-## 입력
+- **`Blocked: run /plan-spec first`.** 스위트에 승인된 명세가 없거나 기록이 불완전합니다.
+  `_inputs/`의 초안은 인정되지 않습니다.
+- **스위트가 이미 있는 경우.** 이어서 할지, 접미사를 붙일지, 중단할지, 덮어쓸지 묻습니다.
+  덮어쓰면 이전 페이즈와 보고서가 제거됩니다.
+- **검사가 계속 실패하는 경우.** `review.round_cap` 라운드(3) 뒤에 발견 사항을 보여
+  줍니다.
 
-`/plan-spec`이 작성한 `_spec/spec.md`와 `_inputs/handoff-manifest.yml`입니다(산문만으로는 거부됩니다. `_spec/spec.md`를 작성하려면 `/plan-spec`을 실행하세요. `--override`는 게이트를 우회하며, PLAN-NOTES.md에 발견 사항을 기록합니다).
+## 작성하는 파일
 
-## 출력
+| 파일 | 담는 내용 |
+| --- | --- |
+| `PREAMBLE.md` | 배경, 표준, 규약 |
+| `MASTER-PLAN.md` | 결정, 페이즈, 순서, 위험 |
+| `PROGRESS.md` | 상태, 재개 지점 |
+| `PLAN-NOTES.md` | 결정, 답변, 검사 결과 |
+| `phases/NN-topic/PHASE.md` | 페이즈 하나: 범위, 작업, 입력, 산출물, 검사 |
 
-`PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`, 그리고 페이즈별 `phases/**/PHASE.md` 파일, 더불어 보강된 `_inputs/handoff-manifest.yml`.
+페이즈가 `plan.phase_max_tasks` (10), `plan.phase_max_files` (서로 관련 없는 파일 5개),
+`plan.phase_max_tokens` (2000)를 넘으면 나눕니다. 마지막 페이즈는 전체 결과를 테스트합니다.
+범위에서 뺀 작업은 별도의 `<suite>-maintenance` 스위트로 옮깁니다.
 
-## 하류
+스위트는 `plan.phase_tiers.medium` (페이즈 50개)이나 `plan.spec_tiers.medium` (명세 섹션
+100개)부터 중간 규모로, `plan.phase_tiers.large` (500)나 `plan.spec_tiers.large` (1000)부터
+대규모로 봅니다. 중간 규모 스위트에는 색인과 추적 표가 추가되고, 페이즈를
+`plan.group_phases.min`~`plan.group_phases.max` (5~20)개씩 그룹으로 묶습니다. 대규모 스위트는
+서로 연결된 여러 스위트로 나눕니다.
 
-/plan-review (하류); 검토 점수표가 있은 뒤에만 `/plan-execute`를 실행합니다(또는 `--override`와 함께).
-
-## 워크플로 페이즈
-
-이 명령은 작성된 명세로부터 완전한 마스터 플랜 스위트를 생성합니다:
-
-1. **요구 사항 수집** — `_spec/spec.md`와 상류 핸드오프 매니페스트를 읽습니다. 명세가 없으면 `Blocked: run /plan-spec first`로 거부합니다.
-2. **발견** — 다섯 가지 인지 필터로 심각도에 맞춰 발견을 실행합니다. 모든 권위 데이터 공백을 구조화 질의 채널을 통해 해소합니다.
-3. **분해** — 작업을 명시적 의존 순서를 갖춘 비순환 페이즈 그래프로 나눕니다.
-4. **스위트 발행** — `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`, 그리고 모든 `phases/NN-topic/PHASE.md`를 작성합니다.
-5. **사전 방출 게이트 실행** — 발행된 모든 아티팩트에 대해 15바 스윕을 실행합니다. 실패 시 해소될 때까지 사용자 승인이 차단됩니다.
-
-## 실패 모드
-
-| 증상 | 원인 | 복구 |
-|---------|-------|----------|
-| Blocked: run /plan-spec first | 작성된 `_spec/spec.md` 없음 | `/plan-spec`을 실행해 명세를 작성하고 매니페스트를 발행 |
-| `_inputs/` 파일에 대한 생성 | 명세가 아직 도출 중 | 먼저 `/plan-spec`으로 `_inputs/forge.md`를 `_spec/spec.md`로 승격 |
-| 사전 방출 바 실패 | 발행된 아티팩트가 게이트에 실패 | 사용자 승인 전에 실패한 바를 수정 |
-
-## 예시
-
-```bash
-# Dry-run to preview the generated phase graph
-/plan-generate --dry-run
-
-# Generate a suite from authored prose
-/plan-generate path/to/prose.md --mode NEW
-```
-
-## 상호 참조
-
-- [파이프라인 개요](/docs/pipeline)
-- [명령 참조](/docs/reference/commands)
+다음 단계: [`/plan-review`](/docs/pipeline/plan-review).

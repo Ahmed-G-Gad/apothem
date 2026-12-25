@@ -1,62 +1,36 @@
 ---
 title: "/dependency-audit"
-description: "/dependency-audit — 라이선스, CVE, 신선도에 대한 의존성별 감사 패스(직접 + 전이)."
+description: "직접 및 간접 종속성의 취약점, 라이선스, 느슨한 버전 고정을 감사합니다."
 machineTranslated: true
-sourceHash: "c7c3ce46115ddc31"
+sourceHash: "f6b5b8eaac5c064a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **역할:** 의존성 감사자
-- **파이프라인 위치:** 포트리스
+직접과 간접을 가리지 않고 모든 종속성을 검사합니다. 알려진 취약점, 악성 패키지,
+라이선스 충돌, 지원 중단 예정이거나 철회된 버전, 누락된 버전 고정을 찾습니다. 특정 CVE
+하나는 `vuln-triage` 스킬을, 서명과 출처 증명은
+[`/supply-chain-audit`](/docs/pipeline/supply-chain-audit)를 사용하세요.
 
-라이선스, CVE, 신선도에 대한 의존성별 감사 패스(직접 + 전이).
+## 사용법
 
-## 표준 호출
-
-```bash
-/dependency-audit
+```text
+/dependency-audit path/to/repo/ [--focus MANIFEST_OR_DEP] [--dry-run]
 ```
 
-인수와 함께:
+| 인수 | 하는 일 |
+| --- | --- |
+| `path/to/repo/` | 필수. 저장소. |
+| `--focus` | 매니페스트 하나 또는 종속성 하나만 검사합니다. |
+| `--dry-run` | 검사할 대상을 보고하고 아무것도 쓰지 않습니다. |
 
-```bash
-/dependency-audit [path/to/repo/] [--focus MANIFEST_OR_DEP] [--dry-run]
-```
+## 잘못될 수 있는 것
 
-## 입력
+- **최신 잠금 파일이 없으면 시작을 거부합니다.** 잠금 파일을 만들거나 갱신한 뒤 다시
+  실행하세요. Go 프로젝트는 대신 `go list -m all`을 사용합니다.
+- **프로젝트에 명시되어 있지 않으면 허용하는 라이선스를 묻습니다.**
+- **스캐너가 설치되어 있지 않은 경우.** 그 검사는 실행하지 않은 것으로 기록합니다.
 
-호스트 리포지토리의 의존성 매니페스트
+## 작성하는 파일
 
-## 출력
-
-의존성 발견 사항: `_inputs/dependency-audit-findings.md`
-
-## 하류
-
-감사 검토 시퀀스의 dependency-audit 단계
-
-## 워크플로 페이즈
-
-이 명령은 다섯 단계를 실행합니다. 입력 수집, 의존성별 순회, 발견 사항별 분류, 발견 사항 출력, 그리고 검증 게이트입니다.
-
-## 실패 모드
-
-| 증상 | 원인 | 복구 |
-|---------|-------|----------|
-| 품질 게이트 FAIL | 출력이 기준을 충족하지 않음 | 출력을 수정하고 다시 실행한다 |
-| 입력 파일 누락 | 저장소 루트에서 의존성 매니페스트를 찾을 수 없음 | 의존성 매니페스트를 포함한 저장소 루트를 전달한다 |
-
-## 예시
-
-```bash
-# Dry-run to preview what would happen
-/dependency-audit --dry-run
-
-# Execute against a repository root
-/dependency-audit path/to/repo/
-```
-
-## 상호 참조
-
-- [파이프라인 개요](/docs/pipeline)
-- [마스터 플랜 스위트 템플릿](/docs/reference/commands)
+`_inputs/dependency-audit-findings.md`. 악성 패키지, CVSS 점수 7.0 이상, 실제 악용이
+알려진 취약점은 항상 HIGH입니다.
+[감사 공통 규칙](/docs/pipeline#rules-the-audits-share)을 참고하세요.

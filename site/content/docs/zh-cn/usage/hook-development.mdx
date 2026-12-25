@@ -1,53 +1,44 @@
 ---
 title: "钩子开发"
-description: "在 Apothem 钩子流水线中编写并注册钩子。"
+description: "为 Apothem 本身添加钩子：钩子如何运行、有哪些事件、消息文件，以及如何注册和检查钩子。"
 machineTranslated: true
-sourceHash: "3f0b73e4a7f319cb"
+sourceHash: "f3fa0647b620027c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-钩子是在工具事件上触发的 shell 命令。它们无需操作者介入即可执行合规检查、注入
-上下文并运行质量闸门。
+钩子是工具在某个事件发生时运行的命令，例如在工具调用之前。Apothem 的钩子向助手提供上下文和警告；除了少数几种[会中止工具调用的应答](/docs/reference/hooks#hook-limits-by-harness)之外，它们从不阻断。
 
-## 钩子事件
+本页讲如何向 Apothem 添加钩子。如果要编写自己的钩子，按[最小钩子示例](/docs/examples/minimal-hook)操作。
 
-| 事件 | 触发时机 |
+## 事件
+
+| 事件 | 在 Claude Code 上何时触发 |
 |-------|--------------|
-| `PreToolUse` | 每次工具调用之前 |
-| `PostToolUse` | 每次工具调用之后 |
-| `SessionStart` | 会话引导启动时 |
-| `PreCompact` | 上下文压缩之前 |
-| `PostCompact` | 上下文压缩之后 |
-| `Stop` | 会话结束时 |
+| `SessionStart` | 会话启动、恢复或清除时，以及上下文压缩之后 |
+| `PreToolUse` | 工具调用之前 |
+| `PostToolUse` | 成功的工具调用之后 |
+| `PostToolUseFailure` | 失败的工具调用之后 |
+| `Stop` | 助手每次结束一轮回复时 |
 
-## 钩子消息文件
+有些工具还有在上下文压缩前后触发的 `PreCompact` 和 `PostCompact`。Apothem 只注册 `PostCompact`，而且只在 Kiro 上注册，因为 Kiro 会把它的文本传给助手。[钩子](/docs/reference/hooks)列出了 Apothem 为每个工具注册的内容及时间限制。
 
-每个钩子在 `src/apothem/hooks/messages/<event>-<name>.md` 都有一个对应的消息
-文件，它会在钩子触发的那一刻向助手提供上下文。
+## 添加一个钩子
 
-## 注册钩子
+1. **编写文本或处理程序**。大多数钩子只发送文本：`src/apothem/hooks/messages/` 中的一个消息文件，命名为 `<event>-<name>.md`，全部小写。需要做判断的钩子还要在 `src/apothem/hooks/` 中提供一个只使用标准库的 Python 处理程序，并在 `dispatch.py` 中添加指向它的路由。
+2. **为 Claude Code 注册**。两种安装路径读取不同的文件，钩子只在注册过的地方运行。照抄已有条目的格式。[开发者指南](/docs/developer-guide#add-or-change-a-hook)解释了这两处，以及为什么必须保留 `-E -s`。
 
-将钩子命令添加到 `settings.json`：
+   ```text
+   src/apothem/harnesses/claude_code/templates/settings.json   apothem install
+   src/apothem/hooks/hooks.json                                the Claude Code plugin
+   ```
 
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python src/apothem/hooks/my-check.py"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
+3. **重新构建插件并检查**。插件附带一份 `src/apothem/` 的副本，副本过期时 CI 会失败：
 
-## 钩子分发器
+   ```bash
+   python scripts/dev/assemble_plugin_tree.py
+   python scripts/dev/validate_hooks.py
+   python -m pytest tests/hooks
+   ```
 
-所有钩子都经由 `src/apothem/hooks/dispatch.py` 路由，它会将任何钩子错误转换为
-失败开放（fail-open）信封，从而使钩子永不阻塞工具。
+除合规闸门的钩子外，所有钩子都由 `src/apothem/hooks/dispatch.py` 运行。它总是以 0 退出，并把错误转成一条消息，因此出故障的处理程序绝不会阻断工具。`APOTHEM_HOOKS_DISABLE=1` 让所有钩子静默，包括闸门的钩子。
+
+各工具的约定以及新增事件的步骤，见[钩子的 README](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/README.md)。

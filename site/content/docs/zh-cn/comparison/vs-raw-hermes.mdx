@@ -1,38 +1,42 @@
 ---
-title: "Apothem 对比手工 Hermes 配置"
-description: "手工维护 Hermes 配置，与通过 Apothem 的共享配置档案管理它的对比。"
+title: "Apothem 与手工配置 Hermes 的对比"
+description: "在 Hermes 的 config.yaml 和技能文件夹中手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "c84a80aba06cd6d1"
+sourceHash: "c8b1fba2318b1968"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Hermes 读取 `~/.hermes/config.yaml`。Apothem 写入原生 YAML 配置（将配置档案的 MCP 清单投射到 `mcp_servers` 中），并在 `~/.hermes/.apothem/support/skills/` 下安装共享的命令集合和技能集合，并把该目录列在 `skills.external_dirs` 下，以便 Hermes 加载它们。Hermes 自己的 `skills.config` 保存逐技能的设置，因此 Apothem 不编写它。
+Hermes 读取其主文件夹中的 `config.yaml`：主文件夹是 `~/.hermes/`，在 Windows 上是
+`%LOCALAPPDATA%\hermes\`，或 `HERMES_HOME` 指定的文件夹。本页用
+`~/.hermes/` 表示它（[配置](https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/configuration.md)）。Apothem 对它的支持处于预览阶段。
 
-## 状态
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 技能和命令 | `~/.hermes/skills/` 中的文件夹 | 位于 `~/.hermes/.apothem/support/skills/`，安装时把它加入 `skills.external_dirs` |
+| 每个会话的指令 | `SOUL.md`，或你列在 `skills.auto_load` 中的技能 | `apothem-disciplines` 技能，安装时把它加入 `skills.auto_load`。不改动 `SOUL.md` |
+| MCP 服务器 | `config.yaml` 中的 `mcp_servers` | 从你的配置档案写入其中 |
+| 规则、子代理和钩子 | 在 Hermes 中设置 | `~/.hermes/.apothem/support/` 中的参考文件；不注册任何一项 |
 
-**预览。** Hermes 适配器面向当前有文档记载的配置文件和技能发现表面。非技能集合仍作为 Apothem 支持材料。
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## 工作量对比
+## 仍归你管理的内容
 
-| 任务 | 手工配置 | Apothem 托管 |
-| ---- | --------------- | --------------- |
-| 编写可复用技能 | 手工编辑配置和技能目录 | 在共享语料中编写一次 |
-| 让集合与其他工具保持一致 | 手动，逐个工具 | 在 `apothem update` 时自动完成 |
-| 安装 / 移除配置 | 手动 | `apothem install` / `apothem uninstall` |
-| 验证配置是否正确 | 手动检查 | `apothem verify --harness hermes` |
+- `config.yaml` 中的所有其他键，包括 `skills.config`。
+- `SOUL.md`，以及你自己在 `skills.auto_load` 中的条目。
+- 与某个 Apothem 技能同名的你的技能：`skills.external_dirs`
+  在 Hermes 的顺序中排在最后，因此你的技能会遮蔽 Apothem 的副本，Hermes
+  会把该副本记录为被遮蔽。项目中或 `skills.create_dir` 中的技能也是如此。
+- 不要把自己的文件放在 `~/.hermes/apothem/rules/` 中：每次安装和更新都会先备份、再删除其中不是
+  Apothem 放进去的内容。
 
-## Apothem 管理什么
+## 迁移过来
 
-Hermes 适配器写入 `config.yaml`，将 Apothem 斜杠命令封装为技能，将 Apothem 技能复制到支持目录中，并将规则、模板、代理和钩子材料保留在 Apothem 支持子树下。它还会把 `~/.hermes/.apothem/support/skills` 添加到 `config.yaml` 中的 `skills.external_dirs`，以便 Hermes 加载这些技能。该列表在 Hermes 有文档记载的优先级顺序中排在最后，因此你项目中或 `~/.hermes/skills/` 中的同名技能很可能优先于 Apothem 的副本；所查阅的 Hermes 文档并未说明冲突规则。
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-## 迁移路径
+```bash
+apothem install --harness hermes
+apothem verify --harness hermes
+```
 
-1. 如果你尚未创建共享配置档案，运行 `apothem profile init` 来创建它。
-2. 将可复用的 Hermes 技能或命令提示词移入共享语料。
-3. 运行 `apothem install --harness hermes`，以渲染原生配置（它会把支持技能目录列在 `skills.external_dirs` 下）并安装技能。`apothem update` 会保留你添加到 `config.yaml` 的键。
-4. 运行 `apothem verify --harness hermes`，以确认配置已落地。
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness hermes`。
 
-## 接下来阅读
-
-- [Hermes 适配器参考](/docs/harnesses/hermes)
-- [对比概览](/docs/comparison)
+[Hermes 页面](/docs/harnesses/hermes)列出了所有文件、限制和已知问题。

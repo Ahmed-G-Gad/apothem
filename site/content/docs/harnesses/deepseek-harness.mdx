@@ -1,0 +1,68 @@
+---
+title: "DeepSeek Harness"
+description: "What Apothem sets up for DeepSeek Harness: an instruction block and shared skills, where each goes, the folder variables it follows, and its instruction size limit."
+---
+
+DeepSeek's `dsh` command gets an Apothem block in its instruction file, plus
+Apothem's skills. The adapter is a preview.
+
+**DeepSeek Harness is a developer preview too.** Its README says that breaking
+changes will come. The adapter follows one release candidate, named in
+`src/apothem/harnesses/deepseek_harness/STANDARD-CONVENTION-PIN.md`. A later one
+can change the files it reads, so this page is checked again for each release.
+
+## Install
+
+```bash
+apothem install --harness deepseek-harness
+```
+
+## What it writes
+
+`~/.dsh/` means the folder in use, if you [moved it](#settings).
+
+| Path | What it is |
+| --- | --- |
+| `~/.dsh/AGENTS.md` | One Apothem block: the rules in short, your profile and the full paths of the support files. Loaded first in every session. Your text around it stays |
+| `~/.dsh/.apothem/support/agents/`, `hooks/` | Helpers and hook scripts, for reference only |
+| `~/.dsh/.apothem/` | Your data: `contexts/`, `learning/` and `memory/`. [Plans](/docs/reference/plans-discipline) stay in each project |
+| `~/.agents/skills/` | [Skills, and commands as skills](/docs/harnesses#skills-in-your-user-home). Run one as `/<name>` |
+| `~/.config/apothem/rules/`, `templates/` | The full rules and templates |
+
+- **Helpers and hooks do not run.** DeepSeek Harness defines subagents in plugin code and
+  has no hook file.
+- **Skill keys.** It reads `name`, `description`, `disable-model-invocation`,
+  `user-invocable` and `metadata`. It does not read `argument-hint` or `allowed-tools`, so
+  a command's hint and tool list do nothing. A skill the model may not start runs only when
+  you type its name.
+- **Keep your own text short.** It loads at most 65,536 bytes of your global instructions
+  per message by default. When `~/.dsh/AGENTS.md` and `~/.agents/AGENTS.md` together pass
+  that, it drops `~/.dsh/AGENTS.md`, with the Apothem block in it.
+- **Project files load too:** `AGENTS.md` and `CLAUDE.md`, from the project root down to the
+  working folder. So it also sees an Apothem block another install wrote there.
+- **MCP servers stay yours,** in `~/.dsh/cordis.patch.yml` and each profile's
+  `cordis.patch.yml`. It turns none on by default.
+- **Names left out:** `goal`, `plan` and `research`. They belong to DeepSeek Harness or to
+  another tool that reads `~/.agents/skills/`. Its other built-in names (`/compact`,
+  `/export`, `/feedback`, `/permission`, `/timeline`, and the skills `office` and
+  `dsh-badge`) clash with nothing.
+
+**Browser and desktop:** DeepSeek Harness has no browser or desktop tool of its own; both come from an MCP server you add.
+
+## Problems and fixes
+
+| What you see | What to do |
+| --- | --- |
+| The install warns about `DSH_AGENTS_HOME` | Unset it, or set it to `~/.agents`. Then start DeepSeek Harness again |
+| Skills do not appear | Check `DSH_AGENTS_HOME` as above, and that your release is the one the adapter follows |
+
+## Settings
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `DSH_HOME` | `~/.dsh` | The DeepSeek Harness folder. Apothem reads it the same way: a leading `~` works, and a relative path depends on the folder you are in. A path inside your home directory that a link leads out of it stops the install and the uninstall before they change anything |
+| `DSH_AGENTS_HOME` | `~/.agents` | Where DeepSeek Harness looks for `skills/`. The install does not follow it: other tools need the skills in `~/.agents/skills/` |
+
+The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),
+[conformity gate](/docs/harnesses#conformity-gate) and
+[common problems](/docs/harnesses#common-problems).

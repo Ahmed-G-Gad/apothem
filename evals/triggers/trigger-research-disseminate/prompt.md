@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
-Our paper was accepted. Plan the dissemination: the preprint announcement, archiving the data and code in a citable FAIR repository, how we track impact over time, and the reviewer rebuttal loop.
+Our paper was accepted. Plan the dissemination: the preprint announcement, archiving the data and code in a citable FAIR repository, a conference talk, and how we track impact over time.

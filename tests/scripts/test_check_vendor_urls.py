@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the vendor URL checker over harness pins and templates."""
 
 from __future__ import annotations

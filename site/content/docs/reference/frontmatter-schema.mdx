@@ -1,42 +1,62 @@
 ---
 title: "Frontmatter Schema"
-description: "Reference guide for YAML frontmatter block structure, per-class required keys, and validator enforcement rules across artifact classes."
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Canonical reference for YAML frontmatter on every artifact class.** The per-class JSON Schemas at [`src/apothem/schemas/`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas) (`additionalProperties: false` in the skill and command schemas rejects unknown keys; the agent, output-style, and plan schemas set `additionalProperties: true`) are the machine-readable contract and win on any disagreement. This page is the required-key index, and [`artifact-schema.mdx`](/docs/reference/artifact-schema) carries the per-class templates and worked examples — both are human-readable projections of those schemas.
-
+description: "Required YAML frontmatter keys for each class of file Apothem ships, what an install renames, and the checks that read them."
 ---
 
-## 1. Frontmatter Block Shape
+Every shipped Markdown file opens with a YAML block between `---` lines. Quote a
+value that contains a colon, a hash mark or another YAML character.
+[Artifact schema](/docs/reference/artifact-schema) has a template for each class
+and says what each key means.
 
-Every artifact carries YAML frontmatter at the head, delimited by `---` lines. On Markdown-family files the frontmatter is the first content of the file, and the canonical SPDX header line per [`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) follows the closing `---`.
+| Class | Required keys | Optional |
+|---|---|---|
+| Rule, `src/apothem/rules/*.md` | `name`, `description`, `pathFilter`, `alwaysApply` | None |
+| Command, `src/apothem/commands/*.md` | `name`, `version`, `updated`, `description`, `argument-hint`, `disable-model-invocation`, `portability`, `allowed-tools` | None: unknown keys are rejected |
+| Skill, `src/apothem/skills/*/SKILL.md` | `name`, `version`, `updated`, `description`, `archetype`, `userInvocable`, `disable-model-invocation`, `allowed-tools` | `argument-hint`; other keys are rejected |
+| Helper, `src/apothem/agents/*.md` | `name`, `description`. Shipped helpers also set `version`, `updated`, `tools`, `disallowedTools`, `maxTurns` and `portability`. | `memory` and Claude Code's other [subagent fields](https://code.claude.com/docs/en/sub-agents) |
+| Output style, `src/apothem/output-styles/*.md` | `name`, `description`. Every shipped style also sets `keep-coding-instructions: true`. | `id`, `applies-to`, `version`, `last-reviewed` |
+| Hook message, `src/apothem/hooks/messages/*.md` | `description` | |
+| Root `CLAUDE.md` | `name`, `version`, `updated`, `description`, `scope`, `portability` | |
+| Plan files | See [Plans discipline](/docs/reference/plans-discipline) | |
 
-Command keys use `kebab-case`. Skill keys use `kebab-case` except `userInvocable`, the camelCase spelling the source corpus uses (the Claude Code install renames it to `user-invocable`). The Claude Code install and plugin also move the Apothem-only keys (`version`, `updated`, `archetype`, `portability`) of a skill or command under a trailing `metadata:` map of quoted strings, in that fixed order, because Claude Code ignores unknown top-level keys and the Agent Skills standard keeps extras in `metadata`; the source files and every other harness keep them at the top level, except the shared user-level skill folders (`~/.agents/skills/` and the `~/.codebuddy/skills/`, `~/.kiro/skills/`, and `~/.trae/skills/` folders), which fold them the same way. Rule and delegated-worker keys are camelCase, as the required-key table in section 2 lists. Scalar values are either bare or double-quoted; string values containing colons, hash marks, or other YAML-significant characters are quoted.
+A helper that omits `tools` inherits every tool. To give a helper that lists
+`tools` an MCP server, use
+[`agent_mcp_servers`](/docs/reference/mcp#give-a-helper-access-to-mcp-servers) in
+the profile.
 
-## 2. Per-Class Required Fields
+## Limits
 
-The required-key set varies by artifact class. The authoritative shape is enforced by `scripts/dev/validate_ecosystem.py` and the per-class JSON Schemas under the `src/apothem/schemas/` directory. The helper, skill, command, output-style, and plan classes each have one schema file, listed below; the `CLAUDE.md` and rule classes have none, and `validate_ecosystem.py` checks their keys. Plan files are not in the table below; their keys are listed in [Plans discipline](/docs/reference/plans-discipline).
+| Key | Limit |
+|---|---|
+| `description` of a skill, command or helper | 250 characters. The skill and command schemas alone allow 1,024, the [Agent Skills](https://agentskills.io/specification) maximum. |
+| `name` | kebab-case |
+| `version` | `MAJOR.MINOR.PATCH` |
+| `updated` | `YYYY-MM-DD` |
+| `archetype` | kebab-case, ending in `-template` |
+| `allowed-tools` | Read-only tools. Rejected: `*`, and `Bash`, `PowerShell`, `Write`, `Edit`, `NotebookEdit` or `WebFetch` without a scope such as `Bash(git log *)` |
 
-```text
-src/apothem/schemas/agent.schema.json
-src/apothem/schemas/skill.schema.json
-src/apothem/schemas/command.schema.json
-src/apothem/schemas/output-style.schema.json
-src/apothem/schemas/plan.schema.json
-```
+## What an install renames
 
-| Class | Required keys |
-|-------|---------------|
-| `CLAUDE.md` (root config) | `name`, `version`, `updated`, `description`, `scope`, `portability` |
-| Rules (`src/apothem/rules/*.md`) | `name`, `description`, `pathFilter`, `alwaysApply` |
-| Commands (`src/apothem/commands/*.md`) | `name`, `version`, `updated`, `description`, `argument-hint`, `disable-model-invocation`, `portability`, `allowed-tools` |
-| Helpers, also called delegated workers (`src/apothem/agents/*.md`) | `name`, `version`, `updated`, `description`, `tools` (optional: a helper that omits it inherits every tool; to give a helper that lists `tools` an MCP server, name the server in the profile's `agent_mcp_servers` key), `disallowedTools`, `maxTurns`; `effort` is optional, and no shipped helper sets it, so each helper uses the session's effort level |
-| Skills (`src/apothem/skills/*/SKILL.md`) | `name`, `version`, `updated`, `description`, `archetype`, `userInvocable`, `disable-model-invocation`, `allowed-tools`; the Claude Code install and plugin, and the shared user-level skill folders, rename `userInvocable` to `user-invocable`, and the schema requires each skill to carry exactly one of the two spellings, never both; the `Qwen Code` install writes `allowed-tools` as an `allowedTools` list, the key and shape `Qwen Code` reads |
-| Output styles (`src/apothem/output-styles/*.md`) | `name`, `description`; every shipped style also sets `keep-coding-instructions: true` so Claude Code keeps its software engineering instructions |
+Source files keep the spellings above. These installs change them:
 
-Per-class schemas at [`src/apothem/schemas/`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas) carry the full constraint set including type, format, enum, and pattern restrictions, and length limits: a skill or command `description` is at most 1,024 characters, the [Agent Skills](https://agentskills.io/specification) limit.
+| Key | Written as | Where |
+|---|---|---|
+| `userInvocable` | `user-invocable` | Claude Code, and the shared skill folders `~/.agents/skills/`, `~/.codebuddy/skills/`, `~/.kiro/skills/` and `~/.trae/skills/` |
+| `version`, `updated`, `archetype`, `portability` | Quoted strings under a `metadata:` map at the end of the block | The same places |
+| `allowed-tools` | An `allowedTools` list | Qwen Code |
 
-## 3. Validators
+A skill carries one spelling of `userInvocable`, never both. Claude Code ignores
+unknown top-level keys, which is why the extras move to `metadata`.
 
-The per-class JSON Schemas listed above define each class's keys. Some require fewer keys than the table lists: the helper schema requires only `name` and `description`. `scripts/dev/validate_ecosystem.py` checks the `CLAUDE.md` keys. The `frontmatter-grep` check at `src/apothem/conformity/frontmatter_grep.py` runs in the conformity gate and checks a smaller set: `name` and `description` on rules, helpers, skills, commands and output styles, `alwaysApply` on rules, and `description` on hook messages.
+## Schemas and checks
+
+The JSON Schemas in
+[`src/apothem/schemas/`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas)
+win over this page: `command`, `skill`, `agent`, `output-style` and `plan`, each
+`<class>.schema.json`. Rules and `CLAUDE.md` have none.
+
+| Check | Verifies |
+|---|---|
+| `frontmatter-grep` | `name` and `description` on rules, commands, skills, helpers and output styles; `alwaysApply` on rules; `description` on hook messages. Reports only. |
+| `frontmatter-value-grep` | Allowed values and patterns on commands, skills and helpers. Fails under `--strict`. |
+| `scripts/dev/validate_ecosystem.py` | The `CLAUDE.md` keys and the 250-character limit. Fails. |

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Folders a stopped install left beside APOTHEM_HOME stop the next one.
 
 install.sh builds the new source in a folder beside APOTHEM_HOME
@@ -86,7 +84,7 @@ def _report(home: Path, *lines: str) -> str:
             *(f"    {line}" for line in lines),
             f"    Nothing was changed. If {home} is missing, move the earlier "
             "install back to it first. Then move every entry listed above as "
-            "moved into a new source back into the home it came from, remove "
+            "moved into a new source back into the Apothem folder it came from, remove "
             "the folders listed above, and re-run.",
         ]
     )

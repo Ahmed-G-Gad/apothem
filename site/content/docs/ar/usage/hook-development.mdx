@@ -1,55 +1,60 @@
 ---
 title: "تطوير الخطّافات"
-description: "أنشئ الخطّافات وسجّلها في خط أنابيب خطّافات Apothem."
+description: "أضف خطّافًا إلى Apothem نفسه: كيف يعمل الخطّاف، والأحداث، وملفات الرسائل، وكيف تسجّله وتفحصه."
 machineTranslated: true
-sourceHash: "3f0b73e4a7f319cb"
+sourceHash: "f3fa0647b620027c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-الخطّافات هي أوامر <bdi>shell</bdi> تُطلَق عند أحداث إطار العمل. وهي
-تفرض المطابقة، وتحقن السياق، وتُشغِّل بوابات الجودة دون تدخّل المُشغِّل.
+الخطّاف أمر يشغّله المساعد البرمجي عند حدث، مثلًا قبل استدعاء أداة. تعطي
+خطّافات Apothem المساعدَ سياقًا وتحذيرات؛ وباستثناء
+[الأجوبة القليلة التي توقف استدعاء أداة](/docs/reference/hooks#hook-limits-by-harness)، فهي
+لا تمنع أبدًا.
 
-## أحداث الخطّاف
+هذه الصفحة لإضافة خطّاف إلى Apothem. أما لخطّاف خاص بك، فاتّبع
+[خطّاف بالحدّ الأدنى](/docs/examples/minimal-hook).
 
-| الحدث | متى يُطلَق |
+## الأحداث
+
+| الحدث | متى يُطلَق في <bdi>Claude Code</bdi> |
 |-------|--------------|
-| <bdi>`PreToolUse`</bdi> | قبل كلّ استدعاء أداة |
-| <bdi>`PostToolUse`</bdi> | بعد كلّ استدعاء أداة |
-| <bdi>`SessionStart`</bdi> | عند تمهيد الجلسة |
-| <bdi>`PreCompact`</bdi> | قبل ضغط السياق |
-| <bdi>`PostCompact`</bdi> | بعد ضغط السياق |
-| <bdi>`Stop`</bdi> | عند نهاية الجلسة |
+| `SessionStart` | عند بدء جلسة أو استئنافها أو مسحها، وبعد ضغط السياق |
+| `PreToolUse` | قبل استدعاء أداة |
+| `PostToolUse` | بعد استدعاء أداة نجح |
+| `PostToolUseFailure` | بعد استدعاء أداة فشل |
+| `Stop` | كل مرة يُنهي فيها المساعد دورًا |
 
-## ملفّات رسائل الخطّاف
+لدى بعض المساعدات البرمجية أيضًا `PreCompact` و`PostCompact`، قبل ضغط السياق وبعده. ولا يسجّل Apothem
+إلا `PostCompact`، وعلى <bdi>Kiro</bdi> وحده، فهو يمرّر نصه إلى المساعد.
+وتسرد [الخطّافات](/docs/reference/hooks) ما يسجّله Apothem لكل مساعد برمجي، مع حدود
+الزمن.
 
-لكلّ خطّاف ملفّ رسالة مقابِل في
-<bdi>`src/apothem/hooks/messages/<event>-<name>.md`</bdi> يوفّر السياق للمساعد في
-اللحظة التي يُطلَق فيها الخطّاف.
+## أضف خطّافًا
 
-## تسجيل خطّاف
+1. **اكتب النص أو المعالج.** معظم الخطّافات لا يرسل إلا نصًا: ملف رسالة في
+   `src/apothem/hooks/messages/`، اسمه `<event>-<name>.md` بأحرف صغيرة. أما الخطّاف الذي عليه
+   أن يقرر شيئًا فيحتاج أيضًا إلى معالج Python في `src/apothem/hooks/`، يستعمل
+   المكتبة القياسية فقط، وإلى مسار إليه في `dispatch.py`.
+2. **سجِّله لأداة <bdi>Claude Code</bdi>.** طريقتا التثبيت تقرآن ملفات مختلفة، ولا يعمل الخطّاف
+   إلا حيث يُسجَّل. انسخ شكل المُدخَلات الموجودة. ويشرح
+   [دليل المطوِّر](/docs/developer-guide#add-or-change-a-hook) كلتيهما، ولماذا يجب أن يبقى `-E -s`.
 
-أضف أمر الخطّاف إلى <bdi>`settings.json`</bdi>:
+   ```text
+   src/apothem/harnesses/claude_code/templates/settings.json   apothem install
+   src/apothem/hooks/hooks.json                                the Claude Code plugin
+   ```
 
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python src/apothem/hooks/my-check.py"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
+3. **أعد بناء الإضافة وافحص.** تشحن الإضافة نسخة من `src/apothem/`، ويفشل CI
+   حين تكون تلك النسخة قديمة:
 
-## موزِّع الخطّافات
+   ```bash
+   python scripts/dev/assemble_plugin_tree.py
+   python scripts/dev/validate_hooks.py
+   python -m pytest tests/hooks
+   ```
 
-تُوجَّه كلّ الخطّافات عبر <bdi>`src/apothem/hooks/dispatch.py`</bdi>، الذي يحوّل
-أيّ خطأ في الخطّاف إلى مغلّف <bdi>fail-open</bdi> كي لا تحجب الخطّافات إطارَ العمل
-أبدًا.
+يشغّل `src/apothem/hooks/dispatch.py` كل خطّاف ما عدا خطّاف بوابة المطابقة. وهو يخرج دائمًا بالرمز 0
+ويحوّل الخطأ إلى رسالة، فلا يمنع معالجٌ معطوب المساعدَ البرمجي أبدًا.
+ويُسكتها `APOTHEM_HOOKS_DISABLE=1` كلها، ومنها خطّاف البوابة.
+
+وفي [ملف README للخطّافات](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/README.md)
+العقد الخاص بكل مساعد برمجي وخطوات إضافة حدث جديد.

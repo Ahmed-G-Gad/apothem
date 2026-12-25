@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Pre-Delivery Checklist
 
 Reference for the [`ui-design`](../SKILL.md) skill. `SKILL.md`, section "Reference loading", sets when it loads: before the hero stage, which uses its budget and its review inputs, or at Step 0 of a redesign or an audit, for the sweep in before mode (section 1). It holds the sweep, the verification budget, the inputs for the two fresh-context reviews and what to do with their verdicts, the manual passes, and the polish list. Rule ids, bands, grades, and check classes live in the [rule catalog](rule-catalog.md). This file says how each check is made and how results are reported. It does not repeat the thresholds held in the topic files.
@@ -116,14 +114,14 @@ This budget is the only one. [Hero](hero.md), section 9, cites it and does not r
 
 ## 3. Fresh-context reviews
 
-The thread that built a page is its weakest critic. Two reviews therefore run in a context that carries none of the build conversation:
+The thread that built a page is its weakest critic. By default, two reviews therefore run in a context that carries none of the build conversation:
 
 - **Hero review.** After the nav and hero are built and pass their checks, before anything below the fold is written ([hero](hero.md), section 9). It runs only where the catalog's hero stage runs ([rule catalog](rule-catalog.md), section "Flags and downgrades").
 - **Finish review.** After the full page has had its sweep and its fix batch.
 
 Component and app scope have no hero stage. They run the finish review alone and write `hero not run (scope)` in the record's `review:` field. A redesign at `depth: restyle` or `depth: polish` also has no hero stage and writes `hero not run (depth)`, and a repair of an outside page runs only its one finish review. The budget in section 2 then counts one review.
 
-Each review runs through the [`design-critic`](../../../agents/design-critic.md) subagent in review mode, in the foreground, because the build waits on the verdict. The reviewer follows [review protocols](review-protocols.md). The builder MUST NOT load that file: it passes only the inputs below, so it cannot write toward the questions. The input lists below are the only home of each review's inputs.
+Unless it takes the same-thread route below, each review runs through the [`design-critic`](../../../agents/design-critic.md) subagent in review mode, in the foreground, because the build waits on the verdict. The reviewer follows [review protocols](review-protocols.md). The builder MUST NOT load that file: it passes only the inputs below, so it cannot write toward the questions. The input lists below are the only home of each review's inputs.
 
 Every review's inputs open with a mode line: `review: hero`, `review: finish`, or `review: finish (outside page)`. Two absolute paths follow it: the installed `review-protocols.md` and the installed `rule-catalog.md`. Build both from the base directory the host reports when it loads the skill, never from the project's working directory. The builder passes the protocol's path without reading the file.
 
@@ -131,7 +129,7 @@ When the host reports no base directory, ask the user once for the skill's insta
 
 Captures reach the reviewer as the absolute paths of the PNG files saved in section 1. A subagent cannot see images that stay in the builder's context. When the host cannot save captures, pass the source instead and record `input: source-only` for that review.
 
-When the host has no subagents, or no `design-critic` agent, or no folder is known, the building thread loads the review protocols only at the review point, after its fix batch. It looks at the captures afresh, answers the questions, and records `via: same-thread` for that review in the record's `review:` field.
+The same-thread route is for a small job (one component, or a `restyle`, `polish` or repair that changes only a few elements), and for a host that has no subagents, no `design-critic` agent, or no known folder. There the building thread loads the review protocols only at the review point, after its fix batch. It looks at the captures afresh, answers the questions, and records `via: same-thread` for that review in the record's `review:` field.
 
 ### Hero review inputs
 

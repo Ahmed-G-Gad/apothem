@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Detect references to a global user-scope plans directory as a write target.
 
 Why this scan exists. The harness-agnostic plans discipline forbids any
@@ -93,7 +91,9 @@ _DISCIPLINE_DOC_PATHS: Final[frozenset[str]] = frozenset(
 
 
 def _is_discipline_doc(rel: str) -> bool:
-    return rel in _DISCIPLINE_DOC_PATHS or rel.startswith(".plans/")
+    return rel in _DISCIPLINE_DOC_PATHS or rel.startswith(
+        (".apothem/plans/", ".plans/")
+    )
 
 
 def _scan_file(rel: str, content: str) -> list[Hit]:
@@ -150,6 +150,13 @@ def main(argv: list[str] | None = None) -> int:
     Loads the inventory, flags every mention of a user-scope plans path
     (HIGH when a write-intent verb is adjacent, MEDIUM otherwise, tagging
     discipline-doc context), emits the envelope, and prints a summary.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the output was written, whatever it holds; 1 when the inventory is
+        missing.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(

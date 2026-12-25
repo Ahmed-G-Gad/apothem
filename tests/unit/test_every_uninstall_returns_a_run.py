@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Every registered adapter's uninstall returns a ``MaterializationRun``.
 
 ``apothem uninstall`` reports the run's warnings and fails a harness on its

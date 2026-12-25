@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``--version`` and ``--help`` start without the materialization stack.
 
 Importing ``apothem.cli`` used to import every command module, the install

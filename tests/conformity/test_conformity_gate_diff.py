@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavior contract for the conformity-gate differential-gating layer.
 
 Tests cover the deferred matcher fix at the orchestrator: pre-existing

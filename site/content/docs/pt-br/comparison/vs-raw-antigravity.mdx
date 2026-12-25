@@ -1,41 +1,42 @@
 ---
-title: "Apothem versus a configuração manual do Antigravity"
-description: "Manutenção manual do contexto global e dos arquivos de plugin do Antigravity CLI, em comparação com gerenciá-los pelo perfil compartilhado do Apothem."
+title: "Apothem comparado à configuração direta do Antigravity"
+description: "O que você escreve à mão nas instruções globais e nos arquivos de plugin do Antigravity, o que o Apothem grava por você e como fazer a migração."
 machineTranslated: true
-sourceHash: "84f7e66d51e66adc"
+sourceHash: "0ff6961d062d3138"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-O Antigravity é um harness de propagação por manifesto de Classe I: o Apothem grava a âncora de contexto global `~/.gemini/GEMINI.md` e instala um plugin do Apothem em `~/.gemini/config/plugins/apothem/`. Esta página compara manter esse layout à mão com gerenciá-lo com o Apothem.
+O Antigravity lê instruções globais de `~/.gemini/GEMINI.md` e plugins de
+`~/.gemini/config/plugins/` ([regras](https://antigravity.google/docs/rules),
+[plugins](https://antigravity.google/docs/plugins)). O suporte do Apothem está em
+versão prévia.
 
-## Status
+| O quê | À mão | Com o Apothem |
+| --- | --- | --- |
+| Instruções | `~/.gemini/GEMINI.md` | Um bloco marcado nesse arquivo. Seu texto fora do bloco permanece |
+| Regras | Um arquivo para cada uma em um plugin, cada qual com um `trigger` válido | No plugin do Apothem, `~/.gemini/config/plugins/apothem/`, com o gatilho definido |
+| Skills e comandos | Pastas de skill em um plugin | No plugin do Apothem; os comandos viram skills |
+| Auxiliares | Arquivos de agente em um plugin | No plugin do Apothem, convertidos |
+| Hooks | `hooks.json` | Não são registrados. Os scripts são mantidos como arquivos de referência |
 
-**Prévia.** O adaptador do Antigravity tem como alvo a âncora de contexto `GEMINI.md` documentada atualmente e a superfície de plugins da CLI do Antigravity. Os cohorts sem superfície nativa continuam sendo material de suporte do Apothem.
+Atualizar, verificar e remover funcionam do mesmo jeito em todas as ferramentas:
+veja [À mão ou com o Apothem](/docs/comparison#by-hand-or-with-apothem), que também
+diz quando basta escrever os arquivos você mesmo.
 
-## Comparação de esforço
+## O que continua sendo seu
 
-| Tarefa | Configuração manual | Gerenciada pelo Apothem |
-| ---- | --------------- | --------------- |
-| Escrever regras | Escrever à mão cada arquivo de regra do plugin | Escrever uma vez no corpus compartilhado |
-| Preservar prompts reutilizáveis | Copiar à mão os prompts de comando e as skills para os arquivos do plugin | Convertidos ou copiados como skills do plugin |
-| Preservar o material de suporte de hooks | Copiar à mão as referências de hooks sem ligação ativa | Copiados sob a subárvore de suporte do plugin do Apothem |
-| Manter as regras alinhadas com outros harnesses | Manual, por ferramenta | Automático no `apothem update` |
-| Instalar / remover a configuração | Copiar e apagar arquivos à mão | `apothem install` / `apothem uninstall` |
-| Verificar se a configuração está correta | Inspeção manual | `apothem verify --harness antigravity` |
+- O `hooks.json`, seus servidores MCP e seus outros plugins.
 
-## O que o Apothem gerencia
+## Faça a migração
 
-O Apothem gerencia o arquivo de contexto global do Antigravity, os metadados do plugin, as skills de comando convertidas, as skills reutilizáveis, os agentes convertidos, as regras, os templates e o material de suporte de hooks. Os arquivos de hook são mantidos como material de suporte; o Apothem não registra eventos de hook ativos do Antigravity até que o adaptador possua uma camada de tradução de esquema para o `hooks.json` do Antigravity.
+Coloque em `rules:`, no [seu perfil](/docs/how-to/editing-the-profile), cada regra
+que todas as ferramentas devem seguir e deixe o resto onde está. Depois:
 
-## Caminho de migração
+```bash
+apothem install --harness antigravity
+apothem verify --harness antigravity
+```
 
-1. Execute `apothem profile init` para criar o perfil compartilhado, se você ainda não tiver um.
-2. Mova suas regras do Antigravity escritas à mão para o corpus compartilhado.
-3. Execute `apothem install --harness antigravity` para propagar o corpus.
-4. Execute `apothem verify --harness antigravity` para confirmar que a configuração foi aplicada.
-5. Use `apothem update --harness antigravity` para cada mudança posterior.
+Execute `apothem update --harness antigravity` depois de mudar o perfil ou de
+atualizar o Apothem.
 
-## Leia a seguir
-
-- [Referência do adaptador Antigravity](/docs/harnesses/antigravity)
-- [Visão geral da comparação](/docs/comparison)
+A [página do Antigravity](/docs/harnesses/antigravity) traz todos os arquivos, limites e problemas conhecidos.

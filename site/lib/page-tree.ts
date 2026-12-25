@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The sidebar clean-up the content loader applies.
 
 import type { Folder, Node, Root } from 'fumadocs-core/page-tree';
 import { HIDDEN_ROOT_PAGES } from './hidden-pages.mjs';
@@ -30,6 +30,7 @@ export function isHiddenFromSidebar(slugs: readonly string[]): boolean {
   return slugs.length === 1 && HIDDEN_ROOT_PAGES.includes(slugs[0]);
 }
 
+/** Turn each folder that holds only its own page into a plain link. */
 function flattenNodes(nodes: Node[]): Node[] {
   return nodes.map((node) => {
     if (node.type !== 'folder') return node;

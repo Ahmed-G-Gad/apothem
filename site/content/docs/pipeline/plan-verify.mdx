@@ -1,0 +1,70 @@
+---
+title: "/plan-verify"
+description: "Checks that a plan can be built, that built work matches its spec, and that the plan is done."
+---
+
+The check before building, after each phase, and at the very end. It agrees each fix
+with you, applies only those, and checks again.
+
+## Usage
+
+```text
+/plan-verify [path/to/plan-suite/] [--mode readiness|conformance|closing|both] [--max-rounds N]
+             [--override]
+```
+
+| Argument | What it does |
+| --- | --- |
+| `path/to/plan-suite/` | The suite. Default: [the most recent one](/docs/pipeline#rules-the-plan-commands-share). |
+| `--mode` | One of the modes below. `both` (default) runs readiness, then conformance for every built phase. |
+| `--max-rounds N` | Rounds before it stops as BLOCKED. Default: `review.round_cap` (3). |
+| `--override` | Runs even when the earlier stage is missing, and records that in `PLAN-NOTES.md`. |
+
+| Mode | When | What it asks | Good verdict |
+| --- | --- | --- | --- |
+| `readiness` | Before building | Can someone build every task from the suite alone, and tell when it is done? | `READY` |
+| `conformance` | After a phase is built | Does the work match the spec? It runs the project's build, tests and lint, and uses the result as a user would. | `CONFORMS` |
+| `closing` | Last, after [`/plan-doc`](/docs/pipeline/plan-doc) | Do all the phases and the documentation match the spec, with every open item resolved or given an owner? Does the result do what its users need? | `CONFORMS` |
+
+Readiness finds a task nobody could build from the suite alone, a done-condition that
+cannot be checked, an open choice, a clash between files, unclear or unnatural wording,
+an outdated fact, padding, and a plan that would not reach its aim. When the work is a
+text, readiness and closing also hold it to a
+[quality checklist](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/document-authoring/references/quality-dimensions.md):
+correct, deep enough, worth its length, clear and uniform.
+
+Any mode can also end in `DIVERGES` (findings remain) or `BLOCKED`. Fix the findings and
+run the same mode again. After a closing check, run `/plan-doc` again only when the fix
+changed something the documentation describes.
+
+## Built right, and the right thing
+
+Work can match its spec and still miss the need, when the spec was wrong. So `closing`
+also tries the finished work in the setting it is for, with one of its users or your
+reviewer where possible. If no person could try it, the verdict says so and leaves
+the trial with a person as an open item. Where safety, health, money or a legal duty
+depends on it, the plan stays `BLOCKED` until a person confirms it works.
+
+## When a verdict expires
+
+A verdict counts as missing when it is older than:
+
+- the suite's last [`/plan-amend`](/docs/pipeline/plan-amend);
+- for `conformance`, the end of the phase it covers;
+- for `closing`, any built phase, the last conformance check, or the documentation run.
+
+## What can go wrong
+
+- **`Blocked: run /plan-doc first`.** `closing` needs a conformance verdict, and a
+  documentation run after it.
+- **Conformance runs readiness instead.** No phase is complete yet.
+
+## What it writes
+
+In `_outputs/verify/`: `findings.md`, and one verdict file per mode (`readiness.md`,
+`conformance.md`, `closing.md`). It also adds a dated row to `PROGRESS.md`. A closing
+check moves what stays open to `.apothem/open-items.md`.
+
+Next: after `READY`, [`/plan-execute`](/docs/pipeline/plan-execute). After the last
+phase conforms, `/plan-doc`. After closing,
+[`/elevate --scope security`](/docs/pipeline/elevate).

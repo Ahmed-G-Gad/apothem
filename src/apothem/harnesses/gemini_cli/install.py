@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the gemini-cli harness adapter.
 
-Materializes the apothem convention surface into the operator-supplied
+Materializes the Apothem convention surface into the operator-supplied
 project root. The gemini-cli adapter is project-scope only: user-scope
 ``~/.gemini/`` is reserved for the antigravity adapter, which owns
 ``~/.gemini/GEMINI.md``. The gemini-cli adapter avoids the shared
@@ -11,7 +9,7 @@ namespace by materialising under ``<project>/`` exclusively.
 Vendor-canonical project-context surface is ``<project>/GEMINI.md``
 (analogous to project CLAUDE.md per
 https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md
-commit 792654c). The apothem convention cohort propagates under
+commit 792654c). The Apothem convention cohort propagates under
 ``<project>/.gemini/{commands,skills,agents}/`` plus
 ``<project>/.gemini/.apothem/support/rules/`` for Markdown rules and
 ``<project>/.gemini/.apothem/support/{templates,hooks}/`` for the template and
@@ -63,6 +61,7 @@ _HARNESS_ID: str = "gemini-cli"
 _install = make_project_scope_install(
     _HARNESS_NAME,
     error_message="gemini_cli adapter requires --project <path>; CLI must thread it through",
+    agents_operation="gemini_agents",
 )
 
 plan = make_project_scope_plan(_HARNESS_NAME)
@@ -75,6 +74,13 @@ def grant_problems(agents_dir: Path, raw: object) -> list[str]:
     every MCP server (no ``tools`` list, or one carrying ``mcp_*``), a server the
     agent's own ``disallowedTools`` denies, or a server name Apothem does not
     write as ``mcp_<server>_*``.
+
+    Args:
+        agents_dir: The folder that holds the source agents.
+        raw: The profile's ``agent_mcp_servers`` value, not yet checked.
+
+    Returns:
+        The messages; empty when every grant takes effect.
     """
     problems: list[str] = []
     for agent, servers in normalize_grants(raw).items():
@@ -115,6 +121,9 @@ def install(
     Delegates to the manifest-driven project-scope install with the profile's
     ``agent_mcp_servers`` grants active, then reports each grant that cannot take
     effect as a warning on the agents cohort.
+
+    Returns:
+        The run, with those warnings last.
     """
     if project is None:
         return _install(output_path, profile, project=project, dry_run=dry_run)

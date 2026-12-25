@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Per-vendor hook contracts for the dispatcher (``dispatch.py --contract <id>``).
 
 The handlers speak Claude Code's contract: stdin carries ``hook_event_name``,
@@ -29,14 +27,14 @@ or message file changes per vendor:
 The dispatcher stays advisory. Every shape carries context only: no shape
 emits a permission, a decision, a block or a rewritten tool input.
 
-Sessions. Cursor and Devin Local also import the Claude Code settings file, so
+Sessions. Grok Build and Devin Local also import the Claude Code settings file, so
 one session start can reach the model twice: once from the vendor's own
-registration (``--contract cursor`` or ``--contract devin``, which sets
+registration (``--contract grok-build`` or ``--contract devin``, which sets
 ``dedupe_session_start``) and once from the Claude Code copy in
 ``~/.claude/settings.json``, which is the default command line. Both copies pass
 through :func:`first_session_start`, which keeps one marker per (session, source)
 in the per-user hook state directory, so whichever copy runs second is silent. The
-default command line takes part only when the process environment names Cursor or
+default command line takes part only when the process environment names Grok Build or
 Devin (:data:`HOST_CONTRACT_BY_ENV`, through :func:`run_session_start_once`); under
 Claude Code, Codex and Qwen Code it never reads the marker. The marker silences a
 repeat for :data:`_DUPLICATE_WINDOW_SECONDS` only, so a later start of the same
@@ -45,7 +43,7 @@ key is the normalised ``session_id``, so a vendor that sends ``conversation_id``
 ``sessionId`` shares one marker per conversation, and a payload with no id at all
 is never suppressed. The source is part of the key because a session reuses its id
 across a compaction, and the bootstrap delivers its recovery context on that
-firing; a missing source and ``startup`` are the same first start, because Cursor's
+firing; a missing source and ``startup`` are the same first start, because Grok Build's
 payload has no source and the Claude Code copy may send one. The PostToolUse
 counters are not de-duplicated.
 
@@ -55,18 +53,26 @@ marked 2026-10-27 (the refuted and confirmed claims of the design note):
 * codebuddy: https://www.codebuddy.ai/docs/cli/hooks and /hooks-guide. Claude's
   shape. ``additionalContext`` is documented for SessionStart,
   UserPromptSubmit and PostToolUse; PreToolUse documents only the permission
-  fields and ``modifiedInput``.
+  fields and a rewritten tool input. That page names the input key
+  ``modifiedInput``; the IDE reads only ``updatedInput`` from 5.0
+  (https://www.codebuddy.ai/docs/ide/Features/hooks, 2026-12-22). No shape here
+  writes either key.
 * devin (Windsurf, Devin Local): https://docs.devin.ai/cli/extensibility/hooks/overview.md.
   Claude's shape. ``additionalContext`` is documented for UserPromptSubmit,
   SessionStart and PostToolUse; tool names are lowercase. The stdin payload has no
   working directory; ``DEVIN_PROJECT_DIR`` is the project root.
-* cursor: https://cursor.com/docs/hooks (2026-10-28), /docs/reference/third-party-hooks
-  (2026-10-27). camelCase events; sessionStart reads ``{env, additional_context}``.
-  The Environment Variables table lists ``CURSOR_PROJECT_DIR``, ``CURSOR_VERSION``
-  and the ``CLAUDE_PROJECT_DIR`` alias as always set for a hook command.
+* grok-build: https://docs.grok.com/build/agents-window/hooks and
+  /build/agents-window/reference/third-party-hooks (both 2026-12-21). The desktop
+  app's ``.cursor/hooks.json``: camelCase events; sessionStart reads
+  ``{env, additional_context}``. The Environment Variables table lists
+  ``CURSOR_PROJECT_DIR``, ``CURSOR_VERSION`` and the ``CLAUDE_PROJECT_DIR`` alias as
+  always set for a hook command. The terminal app reads the same file
+  (https://docs.grok.com/build/features/hooks, 2026-12-21).
 * copilot: https://docs.github.com/en/copilot/reference/hooks-reference. A
   camelCase event name selects camelCase stdin and a flat ``additionalContext``;
-  the PascalCase spelling selects Claude-shaped stdin.
+  the PascalCase spelling selects Claude-shaped stdin. postToolUseFailure fires
+  after a tool call that failed; its stdin has no tool result but an ``error``
+  text, and its ``additionalContext`` reaches the model (2026-12-23).
 * kiro: https://kiro.dev/docs/hooks/ and /hooks/types/ (2026-10-27; the
   compaction triggers 2026-11-29). Plain stdout joins the context for
   SessionStart and UserPromptSubmit, and a PostCompact hook's output is added to
@@ -75,13 +81,15 @@ marked 2026-10-27 (the refuted and confirmed claims of the design note):
   before compaction (CLI V3), when the model gets no turn to act on it, so the
   contract does not deliver PreCompact.
 
-TODO(clarify): whether Cursor and Devin Local set ``CURSOR_PROJECT_DIR``,
+TODO(clarify): whether Grok Build and Devin Local set ``CURSOR_PROJECT_DIR``,
 ``CURSOR_VERSION`` and ``DEVIN_PROJECT_DIR`` for a hook they import from
 ``~/.claude/settings.json``; their pages state the variables for hooks without
 naming the source. Where they are not set, the Claude Code copy runs unmarked and
 the bootstrap can be delivered twice.
-TODO(clarify): Cursor's page lists ``additional_context`` for postToolUse, which
-the 2026-10-27 refuter did not confirm; the contract delivers SessionStart only.
+TODO(clarify): the Grok Build hooks page lists ``additional_context`` for
+postToolUse, which the 2026-10-27 refuter did not confirm; the contract delivers
+SessionStart only. The terminal app's page does not say what it does with a
+sessionStart command's output.
 TODO(clarify): whether Copilot reads ``additionalContext`` from a PascalCase
 event's output is unconfirmed (design note section 6).
 
@@ -133,10 +141,10 @@ _MARKER_SCAN_LIMIT: Final[int] = 200
 #: The environment variables a vendor sets for the hook commands it runs, mapped to
 #: its contract id. They name the host that also runs the Claude Code copy of the
 #: SessionStart command, so the default command line can take part in the marker.
-#: ``CLAUDE_PROJECT_DIR`` is no signal: Cursor exports it as an alias.
+#: ``CLAUDE_PROJECT_DIR`` is no signal: Grok Build exports it as an alias.
 HOST_CONTRACT_BY_ENV: Final[Mapping[str, str]] = {
-    "CURSOR_PROJECT_DIR": "cursor",
-    "CURSOR_VERSION": "cursor",
+    "CURSOR_PROJECT_DIR": "grok-build",
+    "CURSOR_VERSION": "grok-build",
     "DEVIN_PROJECT_DIR": "devin",
 }
 
@@ -161,6 +169,10 @@ class Contract:
         """Return the Claude spelling of the vendor tool *name*."""
         return self.tools.get(name, name)
 
+
+#: Key the contract shim adds to the payload it hands a handler, naming the
+#: contract (read by ``session_start_bootstrap.user_sees_system_message``).
+CONTRACT_PAYLOAD_KEY: Final[str] = "apothem_contract"
 
 _CLAUDE_TOOLS: Final[dict[str, str]] = {}
 
@@ -197,21 +209,22 @@ _KIRO_TOOLS: Final[dict[str, str]] = {
     "grep_search": "Grep",
 }
 
-#: Cursor matches preToolUse and postToolUse on the tool type (Shell, Read,
+#: Grok Build matches preToolUse and postToolUse on the tool type (Shell, Read,
 #: Write, Grep, Delete, Task, MCP:<tool_name>).
-_CURSOR_TOOLS: Final[dict[str, str]] = {"Shell": "Bash"}
+_GROK_BUILD_TOOLS: Final[dict[str, str]] = {"Shell": "Bash"}
 
 _COPILOT_EVENTS: Final[dict[str, str]] = {
     "sessionStart": "SessionStart",
     "preToolUse": "PreToolUse",
     "postToolUse": "PostToolUse",
+    "postToolUseFailure": "PostToolUseFailure",
     "userPromptSubmitted": "UserPromptSubmit",
     "agentStop": "Stop",
     "preCompact": "PreCompact",
     "notification": "Notification",
 }
 
-_CURSOR_EVENTS: Final[dict[str, str]] = {
+_GROK_BUILD_EVENTS: Final[dict[str, str]] = {
     "sessionStart": "SessionStart",
     "preToolUse": "PreToolUse",
     "postToolUse": "PostToolUse",
@@ -237,6 +250,7 @@ CONTRACTS: Final[Mapping[str, Contract]] = {
                 "PostCompact",
                 "PreToolUse",
                 "PostToolUse",
+                "PostToolUseFailure",
                 "UserPromptSubmit",
                 "Stop",
                 "Notification",
@@ -254,18 +268,20 @@ CONTRACTS: Final[Mapping[str, Contract]] = {
         dedupe_session_start=True,
         project_dir_env="DEVIN_PROJECT_DIR",
     ),
-    "cursor": Contract(
-        "cursor",
+    "grok-build": Contract(
+        "grok-build",
         SNAKE,
         frozenset({"SessionStart"}),
-        events=_CURSOR_EVENTS,
-        tools=_CURSOR_TOOLS,
+        events=_GROK_BUILD_EVENTS,
+        tools=_GROK_BUILD_TOOLS,
         dedupe_session_start=True,
     ),
     "copilot": Contract(
         "copilot",
         FLAT,
-        frozenset({"SessionStart", "PostToolUse", "Notification"}),
+        frozenset(
+            {"SessionStart", "PostToolUse", "PostToolUseFailure", "Notification"}
+        ),
         events=_COPILOT_EVENTS,
         tools=_COPILOT_TOOLS,
     ),
@@ -280,6 +296,12 @@ CONTRACTS: Final[Mapping[str, Contract]] = {
 
 def get_contract(contract_id: str) -> Contract:
     """Return the contract named *contract_id*.
+
+    Args:
+        contract_id: A key of :data:`CONTRACTS`.
+
+    Returns:
+        The contract registered under that id.
 
     Raises:
         ValueError: When no contract has that id. The dispatcher converts it to
@@ -334,6 +356,14 @@ def normalise_payload(
 
     Keys the vendor already spells the Claude way win; the vendor spellings
     only fill a missing key, and every other key passes through untouched.
+
+    Args:
+        contract: The contract of the vendor that sent the payload.
+        payload: The payload as the vendor sent it.
+        event: The Claude name of the event.
+
+    Returns:
+        A new mapping; *payload* itself is not changed.
     """
     out: dict[str, object] = dict(payload)
     out["hook_event_name"] = event
@@ -396,6 +426,14 @@ def shape_output(contract: Contract, event: str, captured: str) -> str:
     The ``envelope`` shape returns *captured* unchanged. The other shapes carry
     the advice only, and return ``""`` (no output) when there is none, so a
     silent guard stays silent on every vendor.
+
+    Args:
+        contract: The contract of the vendor that reads the output.
+        event: The Claude name of the event.
+        captured: What the handler wrote.
+
+    Returns:
+        The text to write, or ``""`` for no output.
     """
     shape = contract.output
     if shape == ENVELOPE:
@@ -441,6 +479,12 @@ def first_session_start(payload: Mapping[str, object] | None) -> bool:
     session's, so it always delivers. Any failure to record returns True: a
     missing marker costs one repeated advisory, and a suppressed session start
     would cost the whole bootstrap.
+
+    Args:
+        payload: The normalised payload, or ``None`` when there was none.
+
+    Returns:
+        False only for the second copy of a start inside the window.
     """
     from state_dir import hook_state_dir, session_key
 
@@ -448,7 +492,7 @@ def first_session_start(payload: Mapping[str, object] | None) -> bool:
     session = _text(data.get("session_id"))
     if not session:
         return True
-    # Cursor's sessionStart carries no source, and the Claude Code copy may send
+    # Grok Build's sessionStart carries no source, and the Claude Code copy may send
     # "startup": both are the first start of the session, so they share a key.
     reason = _text(data.get("source"))
     source = "start" if reason in {"", "startup"} else session_key(reason)
@@ -477,7 +521,14 @@ def first_session_start(payload: Mapping[str, object] | None) -> bool:
 
 
 def host_contract_id(environ: Mapping[str, str] | None = None) -> str:
-    """Return the contract id of the vendor whose hook environment this is, or ``""``."""
+    """Return the contract id of the vendor whose hook environment this is.
+
+    Args:
+        environ: The environment to read; ``None`` reads the process's own.
+
+    Returns:
+        The contract id, or ``""`` when no vendor's variable is set.
+    """
     env = os.environ if environ is None else environ
     for name, contract_id in HOST_CONTRACT_BY_ENV.items():
         if env.get(name, "").strip():
@@ -550,6 +601,10 @@ def run_contracted(
         and not first_session_start(normalised)
     ):
         return
+    if normalised is not None:
+        # Names the contract to the handler, so session start can tell whether
+        # the host shows the operator a system message (it relays one if not).
+        normalised[CONTRACT_PAYLOAD_KEY] = contract.contract_id
     try:
         text = json.dumps(normalised) if normalised is not None else raw
     except (TypeError, ValueError):
@@ -573,7 +628,7 @@ def run_session_start_once(run: Callable[[], None]) -> None:
     """Run the default SessionStart handler *run* unless this start was just delivered.
 
     The default command line is what the Claude Code adapter writes to
-    ``~/.claude/settings.json`` and what Cursor and Devin Local import from it.
+    ``~/.claude/settings.json`` and what Grok Build and Devin Local import from it.
     Under either host (:func:`host_contract_id`) the vendor's own registration
     delivers the same start, so the pair share one marker (see
     :func:`first_session_start`) and the second to run is silent. The payload is

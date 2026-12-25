@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the github-copilot harness adapter.
 
 Protocol-conformance and install-smoke tests for the adapter.

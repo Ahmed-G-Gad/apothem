@@ -1,73 +1,63 @@
 ---
 title: "/research-publish"
-description: "/research-publish — Formats the paper to the venue template and assembles the submission package (supplementary, data/code availability, cover letter, ethics/COI), with a preprint/DOI plan."
+description: "Builds the submission package for a reviewed paper. You submit it."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Principal Investigator (publication)
-- **Pipeline position:** mid-chain
+Stage 12. Puts the reviewed paper into the venue's template and prepares everything the
+venue asks for. It changes no claim and never submits.
 
-Formats the paper to the venue template and assembles the submission package — supplementary materials, data / code-availability statement, cover letter, ethics and conflict-of-interest declarations — plus a preprint / archival plan with a DOI and a submission checklist. The operator submits the package; the terminal successor is `/research-disseminate`, which carries the published work to its audience.
+## Usage
 
-## Canonical invocation
-
-```bash
-/research-publish
+```text
+/research-publish [--suite-name NAME] [--override] [--venue NAME] [--template PATH]
+                  [--preprint SERVER]
 ```
 
-With arguments:
+It starts only when you type it.
 
-```bash
-/research-publish [--suite-name NAME]
-```
+| Argument | What it does |
+| --- | --- |
+| `--venue NAME` | The journal, conference or archive. Asked when the suite does not say. |
+| `--template PATH` | The venue's template. Default: the one in the suite, or on the venue's author page. |
+| `--preprint SERVER` | Where a preprint goes. Asked when missing. |
 
-## Inputs
+See the [rules the research stages share](/docs/pipeline#rules-the-research-stages-share) for `--suite-name` and `--override`.
 
-The paper deliverable and `_outputs/review-report.md` (the peer-review revisions and its not-judged list).
+## What it needs
 
-## Outputs
+- The paper and `_outputs/review-report.md`, with every HIGH finding resolved or accepted
+  by you. `--override` does not skip this.
+- Facts only you have: authors, affiliations, ethics approval, funding and conflicts of
+  interest. A missing one stops the package.
+- Your choice of open-access route and licenses.
 
-The venue-formatted submission package at a host-natural location (the formatted manuscript + supplementary materials + data / code-availability statement + cover letter + ethics / COI declarations) + `_outputs/publication-record.md` (including the dated venue-rule register: each rule with its official source page, read date, and submission stage) + a submission checklist.
+## What to expect
 
-## Downstream
+- It first scores whether the paper is ready (`research.readiness_weights` and
+  `research.readiness_bands`), and sends a weak one back.
+- Each venue rule is recorded with its official page and the date it was read. Rules from
+  another year or track do not count. A rule without an official page is asked of you
+  and marked as not verified.
+- The venue's template files are left as they are, and pages and words are counted the
+  venue's way.
+- For a double-blind venue, it removes names from the paper, supplement and links, and keeps
+  them for the final version.
+- It drafts a statement of which tools and models were used, from the suite's records. You
+  confirm it.
+- One citation that does not resolve, or one unmet item on the checklist, keeps the package
+  `not-ready`.
 
-/research-disseminate (downstream consumer) — the operator performs the submission, then `/research-disseminate` carries the published work to its audience. When the venue returns revisions, re-run `/research-review` against the revised paper before rebuilding the package.
+## What it writes
 
-## Workflow phases
+- The package, in `paper/submission/` or where your project keeps it: paper, supplement,
+  a cover letter where the venue takes one, and the statements on data and code, ethics, conflicts, author roles and
+  tool use.
+- Beside it, the plan for the preprint and archive, with the reserved DOI.
+- `_outputs/publication-record.md`: venue rules, contents, checklist and verdict.
+- Optional: `_inputs/venue-requirements.md`.
 
-The command follows the standard `/research` pipeline workflow:
-
-1. **Load context** — Read the paper and the review report; pin the venue, cycle, track, and article type, and record each venue rule with its official source page, read date, and submission stage.
-2. **Verify the Sequence Gate** — Confirm `_outputs/review-report.md` exists and its HIGH-severity revisions are resolved (or the operator has explicitly accepted the residual risk); otherwise halt with `Blocked: run /research-review first`.
-3. **Format & package** — Carry each venue rule with its source page, read date and submission stage, build on the venue's untouched template, count pages and words the venue's way, and inspect the compiled PDF; then assemble supplementary, data/code availability, cover letter, ethics / COI declarations.
-4. **Plan the preprint / archival** — Record the preprint and DOI plan; build the submission checklist.
-5. **Update the handoff manifest** — Record the submission package and the publication record.
-6. **Emit the package** — the venue-formatted submission package + `_outputs/publication-record.md`.
-
-## Rigor floor
-
-Formatting honors staged disclosure: for a double-blind venue, author, institution, and system identity are stripped to separately-submitted metadata and restored only at the designated camera-ready stage. The archival deposit carries the venue-scaled reproducibility-evidence package (data, code, pinned environment, seeds, hardware log, per-instance results, and figures). For a double-blind venue the supplementary archive and every linked repository or dataset are inspected for identity, not only the manuscript.
-
-Venue rules are sourced and staged. Only the target's own official pages count: a neighboring venue, an earlier cycle, or a sibling track is never a substitute, and a rebuild for a revision or for camera-ready enforces that stage's limits, not the initial-submission ones. A rule with no official page behind it is asked of the operator and marked not verified against the venue. The venue's template files stay as issued, so a locally written starting file is reported as such. Pages and words are counted the venue's way, with the excluded sections recorded, and each figure and table is checked at the size and format the venue receives.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Blocked: run /research-review first | No review report, or open HIGH-severity revisions | Run `/research-review` to produce `_outputs/review-report.md`, or resolve the open HIGH revisions and re-run `/research-review`, or explicitly accept the residual risk |
-| Unaddressed HIGH revision | Review finding skipped | Address the revision and re-run `/research-review` |
-| Missing data/code availability | Reproducibility surface absent | Add the data / code-availability statement before submission |
-| Venue rule without a source | The rule comes from another cycle, track, or neighboring venue, or from memory | Pin the target; record the official page, read date, and stage for the rule, or ask the operator and mark it not verified |
-| Template altered | A local edit changes the venue's page geometry or type settings | Restore the venue's files and change the layout only through options the template documents |
-
-## Examples
-
-```bash
-# Assemble the venue submission package
-/research-publish --suite-name <name>
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Commands reference](/docs/reference/commands)
+Next: submit it yourself, then run
+[`/research-disseminate`](/docs/pipeline/research-disseminate). When the venue asks for
+changes, run
+[`/research-review --rebuttal`](/docs/pipeline/research-review#answer-reviewers), then this
+command again.

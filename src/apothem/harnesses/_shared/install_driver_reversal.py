@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Rollback of a recorded install pass, and the created-directory record.
 
 An install record lists every target the pass wrote, with the pass outcome and
@@ -11,7 +9,8 @@ first:
   inside it go too);
 * a target the pass created is removed;
 * a legacy layout the pass swept away is restored from its backup;
-* the data stores the pass seeded are removed when no other harness uses them;
+* the data stores the pass seeded are removed when no other harness uses them
+  and they hold no entry of the user's;
 * the directories the pass created are removed once empty, deepest first.
 
 Every file rollback removes or replaces is first copied into the Apothem backup
@@ -24,8 +23,9 @@ stores the ones the pass then created on the ledger record.
 
 from __future__ import annotations
 
+import contextlib
 import shutil
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -44,7 +44,9 @@ from .install_driver_backup import (
 from .install_driver_datahome import (
     _data_home_for,
     _remove_data_home,
+    kept_stores_warning,
     refuse_data_home_removal,
+    stores_with_entries,
 )
 from .install_driver_keys import made_dirs
 from .install_driver_pathsafety import (
@@ -101,6 +103,9 @@ def capture_missing_dirs(
     that boundary and not present yet are returned. After the pass, the ones that now exist are the
     directories it created. A user-level target is bounded by the user home, so
     the directories on the way to it (``~/.agents``) are covered too.
+
+    Returns:
+        The missing directories; those that exist already are left out.
     """
     from apothem.harnesses._shared import install_driver
 
@@ -125,6 +130,36 @@ def capture_missing_dirs(
     # harness root is ``~/.config/opencode``).
     candidates.append(_normalized(boundary))
     return frozenset(path for path in candidates if not path.exists())
+
+
+@contextlib.contextmanager
+def removing_new_dirs_on_error(
+    missing: Iterable[Path],
+    *,
+    harness_root: Path | None = None,
+    project_root: Path | None = None,
+) -> Iterator[None]:
+    """Remove the folders an install created when the pass inside fails.
+
+    *missing* comes from :func:`capture_missing_dirs`, taken before the pass. The
+    undo of a failed pass takes its files out; this removes the folders that are
+    empty after it. A folder that holds anything stays. The error still goes out.
+
+    Returns:
+        A context manager.
+
+    Raises:
+        BaseException: The error of the pass, unchanged.
+    """
+    try:
+        yield
+    except BaseException:
+        with contextlib.suppress(Exception):
+            boundary = _allowed_write_root(harness_root, project_root)
+            inside = {path for path in missing if _within_allowed_root(path, boundary)}
+            remove_created_dirs(inside, allowed_root=boundary)
+            remove_created_dirs(set(missing) - inside, allowed_root=user_home())
+        raise
 
 
 def _restore_directory(
@@ -510,6 +545,8 @@ def rollback_install(
     after ``~/a`` became a link to a folder outside the home): the one result
     is a ``rollback_refused`` error naming the link (see
     :func:`~.install_driver_homelink.link_leaving_home_refusal`).
+    A data store this install created stays, with a warning, once it holds an
+    entry of the user's (see :func:`~.install_driver_datahome.stores_with_entries`).
     The rollback holds the user-level lock (see ``shared_scope``). A project
     root that is the account home is refused first while a pytest test runs
     (see :func:`apothem.lib.home_write_guard.refuse_project_root_at_home`).
@@ -519,6 +556,9 @@ def rollback_install(
     tidy last, or one above it in the home (see :func:`_home_folders`), and
     a backup root or ledger in a protected folder: no rollback stops partway
     with its reversals unrecorded.
+
+    Returns:
+        One result per change, or the refusal alone when nothing may change.
     """
     if project_root is not None:
         home_write_guard.refuse_project_root_at_home(
@@ -548,6 +588,8 @@ def rollback_install(
     home = _data_home_for(record, root=root)
     stores = DataHome.from_root(home)
     seeded = bool(created & {stores.memory, stores.contexts, stores.learning})
+    # What the user has put in them since is not the install's to take back.
+    keep = stores_with_entries(home) if seeded else ()
     home_write_guard.refuse_real_home_write(
         *(target.path for target in record.targets),
         *created,
@@ -557,7 +599,7 @@ def rollback_install(
     refuse_bookkeeping_in_real_home(harness_name, operation="roll back")
     if seeded:
         refuse_data_home_removal(
-            harness_name, root=root, allowed_root=allowed_root, home=home
+            harness_name, root=root, allowed_root=allowed_root, home=home, keep=keep
         )
     results: list[MaterializationResult] = []
     for recorded in reversed(record.targets):
@@ -607,10 +649,13 @@ def rollback_install(
             results.append(result)
     if seeded:
         removal = _remove_data_home(
-            harness_name, root=root, home=home, allowed_root=allowed_root
+            harness_name, root=root, home=home, allowed_root=allowed_root, keep=keep
         )
         if removal is not None and removal.outcome != "unchanged":
             results.append(removal)
+        # Any other outcome keeps the whole home for another install.
+        if keep and (removal is None or removal.outcome == "updated"):
+            results.append(kept_stores_warning(home, keep))
     # Once empty, the user-level folders an install that has let go of them
     # created go too: tidy leaves them here when the boundary is the home.
     made = made_dirs(gate.bases.values(), {record.install_id}, boundary=allowed_root)

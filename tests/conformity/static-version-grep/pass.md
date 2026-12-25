@@ -1,7 +1,4 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 <!--
-SPDX-License-Identifier: MIT
 Test fixture for static-version-grep: PASS case.
 Demonstrates a shields.io dynamic badge URL and a dynamic
 runtime __version__ resolution. The validator should report

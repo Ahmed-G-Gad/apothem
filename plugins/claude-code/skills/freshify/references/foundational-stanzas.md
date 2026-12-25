@@ -1,8 +1,6 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
+These sections apply to every run.
 
 ### Refusal & Escalation
 
@@ -10,11 +8,11 @@ REFUSE any task whose scope exceeds this command's mission (freshening a target 
 
 ### Output Surface
 
-The freshened tree is modified in place by default. The freshening report lands at the consuming suite's `_outputs/freshify-report.md` per the suite-locality invariant at `rules/canonical-layout.md` §2.2; an optional sweep inventory lands at `_inputs/freshify-inventory.md`. Plan-internal files are header-exempt per the `.apothem/**` exception class enumerated at `src/apothem/schemas/header-exceptions.txt`; the injector at `scripts/inject-header.py` is therefore NOT invoked on the report. Host source files the command freshens keep their existing header; a new one follows the project's own header convention per `rules/host-discovery.md`, never the Apothem SPDX header. NEVER write the report outside the suite folder; NEVER write to a global plans directory under any harness's config root; NEVER write to any other global-ecosystem location.
+The freshened tree is modified in place by default. The freshening report lands at the consuming suite's `_outputs/freshify-report.md` per the suite-locality invariant at `rules/canonical-layout.md` §2.2; an optional sweep inventory lands at `_inputs/freshify-inventory.md`. With no suite (none named, and none this session is working in), the review folder `<project-root>/.apothem/plans/<YYYY-MM-DD>-review-<slug>/` stands for the suite: create it with `_inputs/` and `_outputs/`, or reuse the one this review already has. In a git project, before the first write, run `git check-ignore -q .apothem/private` at the project root; when it fails, add the `.gitignore` block of `rules/canonical-layout.md` §8, which a read-only command may do too, and tell the user. NEVER write the report outside the suite folder; NEVER write to a global plans directory under any harness's config root; NEVER write to any other global-ecosystem location.
 
 ### File-Authoring Contract
 
-When the command edits a host source file in place, it preserves the host's ratified idioms per `rules/host-discovery.md` and the canonical SPDX header per the discovered comment family. The freshening report is header-exempt per the `.apothem/**` exception class; the command never invokes the authorship-header injector on its own emissions. When a removal cites a surface, the citation is documentary (`file:line`); a removed back-reference is named before deletion.
+When the command edits a host source file in place, it preserves the host's adopted idioms per `rules/host-discovery.md`. When a removal cites a surface, the citation is documentary (`file:line`); a removed back-reference is named before deletion.
 
 ### Structured Inquiry on Ambiguity
 

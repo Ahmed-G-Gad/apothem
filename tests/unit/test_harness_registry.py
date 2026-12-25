@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Contract tests for the central harness registry."""
 
 from __future__ import annotations
@@ -35,7 +33,6 @@ _REQUIRED_PIN_FIELDS = (
     "- Snapshot date:",
     "- Adapter source:",
     "- Evidence level:",
-    "## Recommended Postfix Rendering",
     "## Long Context and Compaction",
     "## Large-Codebase Practice Projection",
 )
@@ -77,8 +74,8 @@ def _site_supported_tools() -> list[str]:
     return re.findall(r"'([^']+)'", block.group("body"))
 
 
-def test_registry_has_exactly_seventeen_unique_harnesses() -> None:
-    assert len(HARNESS_REGISTRY) == SUPPORTED_HARNESS_COUNT == 17
+def test_registry_has_exactly_twenty_unique_harnesses() -> None:
+    assert len(HARNESS_REGISTRY) == SUPPORTED_HARNESS_COUNT == 20
     assert len(set(SUPPORTED_HARNESS_IDS)) == SUPPORTED_HARNESS_COUNT
     assert len(set(SUPPORTED_PACKAGE_KEYS)) == SUPPORTED_HARNESS_COUNT
 
@@ -156,7 +153,7 @@ def test_capabilities_files_agree_with_registry_contract() -> None:
 
         # capabilities.yml mcp_servers lists the harness's native MCP *surface*
         # (where MCP lives) — present whenever a file MCP surface exists, whether
-        # apothem authors it ('native': opencode/qwen-code/hermes) or only names
+        # Apothem authors it ('native': opencode/qwen-code/hermes) or only names
         # the operator-owned surface ('discovery-pending'). It is empty only when
         # there is no file MCP surface at all (service/CLI state → unsupported /
         # not-applicable).

@@ -1,179 +1,144 @@
 ---
-title: "跨主机同步验证清单"
-description: "用于在全新主机上确认 Claude Code 适配器能够正确安装、校验并卸载的验证流程，包含完整的可移植性检查。"
+title: "跨机器同步验证清单"
+description: "在全新主机上确认 Claude Code 适配器能够正确安装、验证和卸载并做完整可移植性检查的验证步骤。"
 machineTranslated: true
-sourceHash: "b241d44d7e0005f9"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **范围。** 本清单用于在全新的第二台主机上验证 **Claude Code 适配器** 的安装 / 卸载可移植性层。其他工具的逐主机验证方案记录在 [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) 下。
-
-> **两条路径，两种角色。** 阅读本清单时请将二者区分开来。`$HOME/.apothem` 是 **引擎主目录**——源码树克隆至此，安装器也从此处读取，可通过 `APOTHEM_HOME` 覆盖。`~/.claude/` 是 **Claude Code 配置根目录**——适配器的输出表面，物化后的 `settings.json` 与支持子树落在此处。引擎绝不会安装到 `~/.claude/` 中；在验证其他工具时，请替换为该适配器原生的输出路径。
-
-> **由操作员驱动，在全新的第二台主机上验证安装 / 卸载可移植性层。** 发布层级（`vX.Y.Z`）是在单台 Windows 主机上编写的；可移植性声明（`CLAUDE.md` `portability: universal`）需要在第二台主机上完成端到端演练，多主机不变量才具有分量。本清单即标准的第二台主机验证方案（Claude Code 适配器）。
-
+sourceHash: "785544f6b6b279c8"
 ---
 
-## 1. 第二台主机的前置条件
+在另一台全新机器上运行本清单，检查 Apothem 能否在那里安装、通过检查并卸载。本清单针对 Claude Code 适配器；其他工具要检查什么，见[工具页面](/docs/harnesses)。
 
-在开始验证之前，请先在第二台主机上运行：
+有两个文件夹容易混淆：
 
-| 项目 | 命令 | 预期 |
-|------|---------|----------|
-| 已安装 Git | `git --version` | Git 2.40+ |
-| 可用的 Python 3.10+ | `python3 --version`（POSIX）或 `py -3 --version`（Windows） | 3.10 / 3.11 / 3.12 / 3.13 |
-| GitHub 认证（可选，用于经认证的克隆 / API 检查） | `gh auth status` | 使用经认证的工作流时，以仓库授权账户登录 |
-| 可用的 Shell | `bash --version`（POSIX）或 `pwsh --version`（Windows） | Bash 4+ 或 PowerShell 7+ |
-| 不存在已有的引擎主目录 | `ls "$HOME/.apothem" 2>&1` | "No such file or directory" — 如果存在，请先备份再继续 |
+- `$HOME/.apothem` 是存放源码树的 Apothem 安装文件夹。`APOTHEM_HOME` 可以移动它。
+- `~/.claude/` 是 Claude Code 读取配置的地方，也是适配器写入的地方。绝不要克隆到这里。
 
-## 2. 克隆并安装验证
+## 1. 开始之前
 
-在第二台主机上执行：
+| 需要 | 检查方式 | 预期结果 |
+|---|---|---|
+| Git | `git --version` | 打印版本号 |
+| Python | `python3 --version`，Windows 上用 `py -3 --version` | 3.10 到 3.15 |
+| shell | `bash --version` 或 `$PSVersionTable.PSVersion` | 任意 `sh`；PowerShell 5.1 或更高版本 |
+| Claude Code | `claude --version` | 已安装，或设置 `APOTHEM_INCLUDE_ABSENT=1` 跳过工具检查 |
+| `gpg` 和[维护者密钥](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) | `gpg --list-keys` | 仅第 3 节需要 |
+| 没有先前的安装 | `ls "$HOME/.apothem"` | “No such file or directory”。如果该 Apothem 安装文件夹已存在，先备份。 |
+
+## 2. 从克隆目录安装
+
+在克隆目录内按路径运行安装脚本，会安装该克隆。它不查找发布版本，也不检查签名。
 
 ```bash
-# Clone the published repo to the engine home. This is NOT ~/.claude — that
-# is the Claude Code configuration root the adapter writes into, and cloning
-# a source tree on top of it would bury the harness's own config.
 git clone https://github.com/ahmed-g-gad/apothem.git "$HOME/.apothem"
 cd "$HOME/.apothem"
 
-# (POSIX path) Run scripts/installer/install.sh dry-run first
-bash scripts/installer/install.sh --dry-run                                    # exit 0; prints Dry-run complete — no changes were made.
+# Linux and macOS
+bash scripts/installer/install.sh --dry-run     # exit 0, ends with: Dry-run complete — no changes were made.
+bash scripts/installer/install.sh               # exit 0
 
-# (POSIX path) Run scripts/installer/install.sh for real
-bash scripts/installer/install.sh                                               # exit 0; idempotent
-
-# (Windows path) PowerShell parallel
-pwsh -File scripts/installer/install.ps1 -DryRun                                # exit 0; prints Dry-run complete - no changes were made.
-pwsh -File scripts/installer/install.ps1                                        # exit 0
+# Windows
+pwsh -File scripts/installer/install.ps1 -DryRun
+pwsh -File scripts/installer/install.ps1
 ```
 
-记录每条命令的退出码与标准输出横幅，并记录到 `<second-host>/.audit/cross-machine-clone-install.md`。
-
-## 3. 四要素纪律（依据 `src/apothem/rules/production-ready-prs.md`）
-
-在第二台主机上逐项验证以下四条不变量：
-
-### 3.1 既有目标安全
+**连续再运行五次：**
 
 ```bash
-# Re-run installer at the same destination.
-bash scripts/installer/install.sh                                               # POSIX
-pwsh -File scripts/installer/install.ps1                                        # Windows
+for i in 1 2 3 4 5; do bash scripts/installer/install.sh; done        # Linux and macOS
+1..5 | ForEach-Object { pwsh -File scripts/installer/install.ps1 }    # Windows
 ```
 
-**预期：** 安装器检测到已存在的引擎主目录，在其中检出发布标签，而非重新安装或重复安装；退出码 0。
+每次运行都以 0 退出，第一次之后不改动任何内容，也不留下重复文件。安装脚本从不编辑你的 shell 配置文件。
 
-### 3.2 前置条件已检查
+## 3. 安装发布版本
+
+放在任何克隆之外的安装脚本副本会获取最新发布版本并检查其签名。用它测试发布路径，而不触碰 `~/.apothem` 中的源码树：
 
 ```bash
-# Run from a copy outside any checkout, with git not on PATH.
-d="$(mktemp -d)" && cp scripts/installer/install.sh "$d/" && PATH=<directory holding python3, click, rich and coreutils, but no git> /bin/sh "$d/install.sh"                            # POSIX (no git)
+d="$(mktemp -d)" && cp scripts/installer/install.sh "$d/"
+APOTHEM_HOME="$d/apothem" bash "$d/install.sh"      # exit 0; the source tree is in $d/apothem
+APOTHEM_HOME="$d/apothem" bash "$d/install.sh"      # exit 0; the same folder, updated in place
 ```
 
-**预期：** 安装器拒绝运行，并输出明确的 "git not found" 诊断信息；退出码非零。
+```powershell
+$d = Join-Path $env:TEMP "apothem-check"; New-Item -ItemType Directory $d
+Copy-Item scripts/installer/install.ps1 $d
+$env:APOTHEM_HOME = "$d\apothem"; pwsh -File "$d\install.ps1"
+Remove-Item Env:APOTHEM_HOME
+```
 
-### 3.3 幂等重复运行
+此时 `apothem` 命令运行的是这份副本：再运行一次第 2 节的安装脚本，让它重新指向克隆目录。无论 `APOTHEM_HOME` 是什么，备份和安装记录都写入 `~/.apothem`。其余变量见[安装脚本环境变量](/docs/how-to/installer-environment-variables)。
+
+**没有 git 时，安装脚本必须拒绝执行：**
 
 ```bash
-# Run installer N times back-to-back.
-for i in 1 2 3 4 5; do bash scripts/installer/install.sh; done                  # POSIX
-1..5 | ForEach-Object { pwsh -File scripts/installer/install.ps1 }              # Windows
+PATH=<folder with python3, click, rich and coreutils, but no git> /bin/sh "$d/install.sh"
 ```
 
-**预期：** 每次调用都以退出码 0 结束；首次调用之后无副作用；无重复文件；不会重复写入 shell 配置文件（RC）。
+预期结果：`git not found in PATH`，且退出码非零。
 
-### 3.4 可通过环境变量配置
+## 4. 运行检查
 
-```bash
-# Install to a non-default engine home. APOTHEM_HOME is the destination
-# override the installers actually read; see the installer-environment-variables
-# reference for the full set.
-APOTHEM_HOME=/tmp/alt-apothem bash scripts/installer/install.sh                 # POSIX
-$env:APOTHEM_HOME='C:\tmp\alt-apothem'; pwsh -File scripts/installer/install.ps1   # Windows
-```
-
-**预期：** 安装器遵循该环境变量；默认的 `$HOME/.apothem` 不会被创建；备用目标位置包含预期的布局。
-
-## 4. 校验器套件验证（安装后）
+这些检查需要开发工具：在虚拟环境中执行 `pip install -e ".[dev]"`。
 
 ```bash
 cd "$HOME/.apothem"
-make validate                                                 # conformity gate --all --strict; exit 0
-make headers-doctor                                           # file-header-grep → passed:true
-make ai-surfaces-doctor                                       # multi-surface-coherence → passed:true
-make plans-doctor                                             # no-global-plans + plans-discipline-language
-make lint                                                     # ruff check + ruff format --check + mypy
-make test                                                     # exit 0, no failures
+make validate               # the conformity gate, strict
+make ai-surfaces-doctor     # instruction files agree with each other
+make plans-doctor           # plans location and wording
+make lint                   # ruff check, ruff format --check, mypy
+make test                   # the whole test suite
 ```
 
-**预期：** 每道闸门均通过。记录退出码与摘要行。
+每条命令都以 0 退出。
 
-## 5. 卸载验证
+## 5. 卸载
 
-请在 `$HOME/.apothem`（第 4 节切换进入的文件夹）中运行这些命令。卸载会移除 `apothem` shim，因此 `verify` 这几行通过 `python3 -m` 从保留的源码启动引擎，而它会先从当前文件夹读取模块：只能在该文件夹或你信任的其他文件夹中运行它们。
+从 `$HOME/.apothem`（Apothem 安装文件夹）运行这些命令。卸载会移除 `apothem` 命令，因此 `verify` 用 `python3 -m` 从保留的源码启动，而它会优先从当前文件夹读取模块：只能使用这个文件夹或另一个你信任的文件夹。
 
 ```bash
-# POSIX path — interactive uninstall
-bash scripts/installer/uninstall.sh                           # answers: "y" to confirm
-PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code    # reports the harness as not installed
+bash scripts/installer/uninstall.sh             # answer y
+PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code
 
-# Re-install from the kept checkout, then uninstall non-interactively
-bash scripts/installer/install.sh
-bash scripts/installer/uninstall.sh --yes
-PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code    # reports the harness as not installed
+bash scripts/installer/install.sh               # install again from the kept clone
+bash scripts/installer/uninstall.sh --yes       # no question this time
+PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code
 ```
 
-**预期：** 交互式流程会给出提示；`--yes` 在批量运行时跳过提示；两种流程之后，Claude Code 配置根目录中都不再残留 Apothem 物化的文件；`apothem` 垫片会被移除（`~/.local/bin/apothem`；`%LOCALAPPDATA%\Microsoft\WindowsApps` 中的 `apothem.cmd` 垫片仅由 `uninstall.ps1` 移除）。
+每次卸载之后：
 
-## 6. 安全护栏验证
+- `verify` 以 1 退出，并说明该工具为 `NOT verified`。
+- `~/.claude/` 中没有任何 Apothem 写入的文件。
+- 命令已移除：`~/.local/bin/apothem`，或 Windows 上 `%LOCALAPPDATA%\Microsoft\WindowsApps` 中的 `apothem.cmd`，后者只由 `uninstall.ps1` 移除。
 
-卸载程序的护栏是源码树形状检查，而非哨兵文件：只有当目标同时包含 `src/apothem/` 以及 `pyproject.toml` 或 `.claude-plugin/` 之一时，才会继续执行。请使用 `APOTHEM_HOME` 驱动这些探针——即脚本所读取的变量。若探针针对的是脚本会忽略的变量，它便无法检验护栏，反而会针对你的真实安装运行卸载程序。
+## 6. 检查卸载脚本是否拒绝错误的文件夹
+
+它只在含有 `src/apothem/`，且含有 `pyproject.toml` 或 `.claude-plugin/` 的文件夹上运行。
+
+**严格按所示设置变量**。当 `APOTHEM_HOME` 为空或拼写错误时，脚本会使用 `~/.apothem`，从而卸载你真正的安装。
 
 ```bash
-# Run uninstall against a directory that is not an apothem source tree.
-mkdir -p /tmp/not-an-apothem-install
-APOTHEM_HOME=/tmp/not-an-apothem-install bash scripts/installer/uninstall.sh --yes
+e="$(mktemp -d)"
+APOTHEM_HOME="$e" bash scripts/installer/uninstall.sh --yes
+APOTHEM_SOURCE="$e" bash scripts/installer/uninstall.sh --yes
+APOTHEM_HOME="$HOME" bash scripts/installer/uninstall.sh --yes
+APOTHEM_HOME=/ bash scripts/installer/uninstall.sh --yes
 ```
 
-**预期：** 卸载程序拒绝执行，并输出 `No apothem source found at /tmp/not-an-apothem-install — nothing to uninstall`；退出码非零。该路径未被触碰。
+每一项都以 1 退出且不移除任何内容：
 
-```bash
-# Run uninstall against $HOME and /.
-APOTHEM_HOME=$HOME bash scripts/installer/uninstall.sh --yes 2>&1 | tail -3
-APOTHEM_HOME=/ bash scripts/installer/uninstall.sh --yes 2>&1 | tail -3
-```
+| 探测 | 消息 |
+|---|---|
+| `APOTHEM_HOME` 指向空文件夹 | `No Apothem source found at <folder> — nothing to uninstall` |
+| `APOTHEM_SOURCE` 指向空文件夹 | `APOTHEM_SOURCE is not an Apothem source tree: <folder>` |
+| `APOTHEM_HOME` 指向你的用户主目录或 `/` | 第一条消息；当你无法在该文件夹旁写入时为 `Could not create the lock` |
 
-**预期：** `APOTHEM_HOME=$HOME` 与 `APOTHEM_HOME=/` 均以 `No apothem source found at …` 诊断拒绝执行，且二者都不会触碰文件系统。空的 `APOTHEM_HOME` 有意不纳入此检查：它会回退到 `~/.apothem`，而真实安装可能就位于该处。
+## 7. 记录结果
 
-```bash
-# An explicit APOTHEM_SOURCE that is not a source tree is rejected separately.
-APOTHEM_SOURCE=/tmp/not-an-apothem-install bash scripts/installer/uninstall.sh --yes
-```
+- [ ] 第 1 节：所需条件齐备
+- [ ] 第 2 节：从克隆目录安装成功，再次运行不改动任何内容
+- [ ] 第 3 节：发布版本安装到 `APOTHEM_HOME`，没有 git 的机器被拒绝
+- [ ] 第 4 节：每项检查都以 0 退出
+- [ ] 第 5 节：两次卸载都不留下任何内容
+- [ ] 第 6 节：每个错误的文件夹都被拒绝
 
-**预期：** 以 `APOTHEM_SOURCE is not an apothem source tree: /tmp/not-an-apothem-install` 拒绝执行；退出码非零。
-
-## 7. 报告
-
-完成第二台主机上的运行后，请将结果记录到：
-
-- `<second-host>/.audit/cross-machine-clone-install.md`（克隆与安装命令的结果）
-- `<second-host>/.audit/cross-machine-validators.md`（第 4 节校验器结果）
-- `<second-host>/.audit/cross-machine-uninstall.md`（第 5–6 节卸载与安全结果）
-
-向维护者反馈发现的问题：
-
-- ✅ 四要素纪律的全部不变量成立，全部校验器闸门均通过，且全部卸载安全护栏均拒绝了不安全的目标 → 发布的 `portability: universal` 声明已完成端到端验证
-- ❌ 任何失败 → 请在 `https://github.com/ahmed-g-gad/apothem/issues/new` 提交工单，附上失败的章节与捕获的输出；由维护者分诊
-
-## 8. 验收标准
-
-- [ ] §1 前置条件已满足
-- [ ] §2 克隆并安装在 POSIX 与 Windows 两种 Shell 上均成功
-- [ ] §3 四要素纪律成立（既有目标安全；前置条件已检查；幂等；可通过环境变量配置）
-- [ ] §4 每道校验器闸门均通过
-- [ ] §5 交互式卸载成功；`--yes` 无需提示即可成功
-- [ ] §6 每一道安全护栏的拒绝均被触发
-- [ ] §7 结果已记录至文档中的审计路径
-
-当上述每一项在全新的第二台主机上都被勾选后，跨机器同步验证即告完成，`portability: universal` 声明即已完成端到端验证。
+在 Windows 上做一次，在 Linux 或 macOS 上做一次。保留每条命令的退出码和最后几行输出；克隆目录中的 `.audit/` 文件夹被 git 忽略。如果某一步失败，[提交 issue](https://github.com/ahmed-g-gad/apothem/issues/new)，附上章节和输出。

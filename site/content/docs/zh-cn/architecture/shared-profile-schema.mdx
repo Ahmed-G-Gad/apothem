@@ -2,107 +2,42 @@
 title: "共享配置档案模式"
 description: "Apothem 共享配置档案 YAML 的模式。"
 machineTranslated: true
-sourceHash: "cdd83bde9f17392d"
+sourceHash: "b988a29dfa6ccf33"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 的共享配置档案是一个位于
-`~/.config/apothem/profile.yaml` 的 YAML 文件，或位于以
-`--profile PATH` 提供的路径。它是身份、偏好、共享规则、每个工具的覆盖项以及工具排除项在语义层面的权威来源。
-适配器从该配置文件以及打包的 Apothem 载荷集合派生出每个工具专属的文件。
+你的配置档案是一个 YAML 文件：`~/.config/apothem/profile.yaml`，或你用 `--profile PATH`
+指定的文件。每个工具的配置都由它以及 Apothem 发布的规则、技能和命令生成。
 
-运行时模型是 `src/apothem/lib/profile.py`；JSON 模式是
-`src/apothem/schemas/profile.schema.json`。
+- [编辑配置档案](/docs/how-to/editing-the-profile)说明如何修改某个键。
+- [配置档案字段](/docs/reference/profile-fields)列出每个键的类型、默认值和含义。
+- 模式是 `src/apothem/schemas/profile.schema.json`；由 `src/apothem/lib/profile.py`
+  应用。
 
-## 最小有效配置文件
-
-唯一必填字段是 `identity.name`：
+只有 `identity.name` 是必填项。注释让你的编辑器指向该模式：
 
 ```yaml
+# yaml-language-server: $schema=https://apothem.ahmedgad.com/schemas/profile.schema.json
 identity:
   name: "Example User"
 ```
 
-## `profile init` 写入的脚手架
+`apothem profile init` 会写入这两项，外加 `schema_version` 以及示例 `email` 和 `github`
+值。如果安装时示例身份还在，`install` 和 `update` 会打印一条提示并继续。
 
-`apothem profile init` 写入一个略为完整的脚手架——操作者应当个性化的占位身份字段——并在报告成功之前对其进行校验：
+## 检查哪些内容
 
-```yaml
-# yaml-language-server: $schema=https://apothem.ahmedgad.com/schemas/profile.schema.json
-schema_version: 1
-identity:
-  name: Example User
-  email: dev@example.invalid
-  github: example-user
-```
+出现以下任一情况时，`install` 和 `update` 在写入任何内容之前就停止：未知的顶层键或工具名称、类型错误、同一工具被排除两次、身份信息格式错误，或 `schema_version` 高于你的 Apothem 所支持的版本。错误信息会指出字段、原因和修复方法，并隐藏看似机密的值。
 
-第一行让支持 YAML 的编辑器指向该模式；`schema_version: 1` 是配置档案模式的版本。该命令会打印一条个性化提示，点名这些身份字段。若一个仍为占位的身份稍后到达 `install` 或 `update`，那些命令会打印一条提示性说明并继续——Apothem 绝不臆造，也绝不因占位身份而阻塞。
+有两类值会被规整而不是拒绝：`preferences.language` 转为小写，`rules` 中的换行符转为 LF。
 
-## 规范字段
+## 工作设置
 
-| 字段 | 必填 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `schema_version` | 否 | 按 `1` 读取 | 配置档案模式版本；`profile init` 写入 `1`。比引擎所支持版本更新的版本会被拒绝。 |
-| `identity.name` | 是 | 无 | 非空的操作者显示名称。 |
-| `identity.role` | 否 | `senior software engineer` | 共享角色文本。 |
-| `identity.email` | 否 | 省略 | 存在时必须为电子邮件格式。 |
-| `identity.website` | 否 | 省略 | 存在时必须为 URI 格式。 |
-| `identity.github` | 否 | 省略 | 不含 `@` 的 GitHub 用户名。 |
-| `preferences.language` | 否 | `python` | 归一化为小写。 |
-| `preferences.style` | 否 | `concise` | `concise`、`verbose`、`balanced` 三者之一。 |
-| `preferences.formatter` | 否 | 省略 | 存在时为非空字符串。 |
-| `preferences.test_framework` | 否 | 省略 | 存在时为非空字符串。 |
-| `rules` | 否 | `[]` | 唯一的非空字符串；换行符归一化为 LF。 |
-| `seriousness` | 否 | `PERSONAL_USE` | `EXPLORING`、`PERSONAL_USE`、`SHARED`、`PUBLIC_LAUNCH` 之一。 |
-| `enforcement.*` | 否 | 均为 `false` | 可选开关：`sprints`、`agent_teams`、`multitasking`、`continuous_execution`、`learning_loop`。 |
-| `mcp_servers` | 否 | `{}` | 以服务器名称为键的 MCP 服务器。每个服务器设置 `transport`（`stdio`、`http`、`sse` 或 `streamable-http`）：`stdio` 服务器需要 `command`，其他服务器需要 `url`。 |
-| `agent_mcp_servers` | 否 | `{}` | 以辅助器名称为键，列出每个辅助器可以调用的 MCP 服务器。由 Claude Code 和 Gemini CLI 的安装读取。 |
-| `harnesses` | 否 | `{}` | 以受支持的工具 ID 为键的每个工具覆盖项。 |
-| `exclude_harnesses` | 否 | `[]` | 从 `--harness all` 中排除的受支持的工具 ID。 |
-| `workspace.directory_name` | 否 | `.apothem` | 共享工作文件夹的名称；单个路径组成部分。 |
-| `workspace.scope` | 否 | `project-local` | `project-local`（位于项目根目录下）或 `user-home`（位于你的主目录下）。 |
+规则、命令、技能和子代理按名称引用自己的限值，例如“the
+`review.round_cap` setting (default 3)”。省略某个键即保留其默认值。对含多个条目的设置项，例如
+`agents.return_contract_tokens`，你设置的条目会覆盖在默认值之上。`install` 和 `update`
+会在写入各工具指令文件的区块中列出你改过的值。
 
-## 工具键
+## 从配置档案字段到原生文件
 
-模式恰好接受以下十七个工具 ID：
-
-```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
-```
-
-未知的顶层字段、未知的工具键、错误的值类型、重复的排除项以及格式不当的身份字段，都会在 install 或 update 写入之前失败。预期错误包括字段、原因、修复方法、有用时经过编辑的安全值，以及校验失败时的 `files_written: []`。
-
-## 从配置文件字段到原生文件
-
-配置文件是*要做什么*；适配器是*怎么做*。理解这条端到端的流程，便能解释为何对单个 YAML 文件的一次编辑，就能重塑每一个已安装的工具。
-
-配置文件字段承载的是语义意图，而非字面的配置片段。
-`identity.name` 是“操作者是谁”，而不是一行 JSON。打包的载荷集合（`commands`、`rules`、`skills`、`hooks`、`templates`、`statuslines`、`output-styles`、`agents`）以 Apothem 自有的中立格式承载行为内容。无论是字段还是集合，都不知道任何工具的配置长什么样——这份知识只属于适配器。
-
-当你运行 `apothem update` 时，流程是：
-
-1. **加载并校验**配置文件，对照 JSON 模式。在整个配置文件有效之前，不会写入任何内容，因此一个笔误绝不会半途安装。
-2. 通过中央注册表为所选工具（或 `all`，减去任何
-   `exclude_harnesses`）**解析适配器**。
-3. **物化**——每个适配器读取相同的配置文件和相同的集合，然后将它们转译为各自工具的方言。像
-   `preferences.style` 这样的字段，在一个工具中成为原生配置值，在另一个中成为渲染出来的指令上下文；`rules[]` 中的一条规则，对 Cursor 而言成为一个
-   `.mdc` 文件，对 Copilot 而言成为仓库范围指令的一节，或者在工具没有原生规则面时成为支持树中的一个条目。
-4. **写入**原生文件——一份渲染出的单一配置、一个转换后的集合，或一棵从工具原生锚点引用的支持子树。
-
-同一份配置文件驱动每个工具，因此各物化结果在意图上不会彼此矛盾。工具不支持（或仍处于待发现状态）的能力单元，会在任何写入之前以结构化警告的形式浮现，而不是被臆造进一个并不存在的供应商面。这正是“一次编辑、惠及多个工具”这一保证得以成真的原因：配置文件只被编辑一次，而每个适配器都从这唯一的来源重新派生其原生文件。
+配置档案的键表达你的意图，而不是文件里写什么。每个适配器把同一个键转换成其工具自己的形式：`preferences.style` 在一个工具里是配置值，在另一个工具里是一行指令；你的 `rules` 进入
+Grok Build 的 `.mdc` 文件或 GitHub Copilot 的指令文件。因此改一处，再运行 `apothem update`，你安装过的每个工具都会随之改变。工具不支持的内容以警告形式报告。

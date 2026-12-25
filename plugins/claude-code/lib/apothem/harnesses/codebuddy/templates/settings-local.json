@@ -18,7 +18,7 @@
           {
             "type": "command",
             "command": "\"${PYTHON_BIN}\" -E -s \"${PROJECT_ROOT}/.apothem/support/hooks/dispatch.py\" --contract codebuddy PostToolUse posttooluse-proactive-compaction",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       }

@@ -2,85 +2,41 @@
 title: "harnesses"
 description: "apothem harnesses コマンドグループの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "5a91f98922422cf9"
+sourceHash: "3734b614dc00674b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-登録済みのハーネスアダプターを一覧表示し、検査します。
+Apothem が対応するハーネスの一覧表示、このマシンにどのツールがあるかの確認、1 つのハーネスの詳細の表示を行います。
 
-`harnesses` は、`list` と `show` の 2 つのサブコマンドを持つコマンドグループです。
-
-## 構文
+## 書式
 
 ```
 apothem harnesses list [--quiet|-q] [--verbose|-v]
+                       [--format plain|json] [--json] [--no-color]
+apothem harnesses detect [--harness NAME|all]
+                       [--quiet|-q] [--verbose|-v]
                        [--format plain|json] [--json] [--no-color]
 apothem harnesses show NAME
                        [--quiet|-q] [--verbose|-v]
                        [--format plain|json] [--json] [--no-color]
 ```
 
-## サブコマンド
-
-### `harnesses list`
-
-登録済みのすべてのハーネスアダプターを一覧表示します。
-
-JSON の各行には `lifecycle`（`active` または `legacy`）が含まれます。テキスト
-出力では、表の下にレガシーアダプターごとに 1 行、ベンダーでの状況と新規ユーザーが
-代わりに選ぶべきアダプターが表示されます。
-
-| オプション | 説明 |
-|---|---|
-| `--quiet`, `-q` | 情報出力を抑制し、エラーのみを出力します。 |
-| `--verbose`, `-v` | 他のコマンドとの一貫性のために受け付けます。このコマンドは追加の出力を表示しません。 |
-| `--format plain\|json` | 出力形式（デフォルト: `plain`）。 |
-| `--json` | `--format json` の短縮形です。 |
-| `--no-color` | 出力中の ANSI カラーコードを無効にします。 |
-| `-h`, `--help` | ヘルプを表示して終了します。 |
-
-### `harnesses show NAME`
-
-特定のハーネスアダプターの詳細を表示します。
-`NAME` は kebab-case のハーネス識別子です。利用可能な識別子を確認するには、`apothem harnesses list` を実行します。
-
-JSON 出力には `lifecycle` と `successor`（代わりに選ぶアダプター、または
-`null`）が含まれます。テキスト出力では、レガシーアダプターの場合に Status 行が
-追加されます。
-
-| オプション | 説明 |
-|---|---|
-| `NAME` | 検査するハーネスアダプター（必須の位置引数）。 |
-| `--quiet`, `-q` | 情報出力を抑制し、エラーのみを出力します。 |
-| `--verbose`, `-v` | 他のコマンドとの一貫性のために受け付けます。このコマンドは追加の出力を表示しません。 |
-| `--format plain\|json` | 出力形式（デフォルト: `plain`）。 |
-| `--json` | `--format json` の短縮形です。 |
-| `--no-color` | 出力中の ANSI カラーコードを無効にします。 |
-| `-h`, `--help` | ヘルプを表示して終了します。 |
-
-## 例
-
-```bash
-apothem harnesses list
-apothem harnesses list --json
-apothem harnesses show claude-code
-apothem harnesses show claude-code --json
-```
-
-登録済みのハーネス ID は次のとおりです。
+ハーネス名は次のとおりです。
 
 ```text
 antigravity
 claude-code
+cline
 codebuddy
 codex
-cursor
+deepseek-harness
 gemini-cli
 github-copilot
 glm
+grok-build
 hermes
 kimi-code
 kiro
+muse-code
 open-claw
 opencode
 qwen-code
@@ -89,16 +45,65 @@ windsurf
 zed
 ```
 
+## サブコマンド
+
+### `harnesses list`
+
+すべてのハーネスについて、Apothem がインストール済みか、そのツールがこのマシンにあるか、Apothem の書き込み先を一覧表示します。表の下の行には、各レガシーアダプター、ベンダー側の状況、代わりに選ぶアダプターが示されます。
+
+JSON では、各エントリーに `name`、`installed`、`output_path`、`lifecycle`（`active` または `legacy`）、`tool_present`、`tool_signal` があります。後者の値は `executable`、`app`、`config-home`、`not-applicable` のいずれかで、ツールが見つからなかった場合は `null` です。
+
+### `harnesses detect`
+
+[`install`](/docs/cli-reference/install#tool-detection) と同じ方法で、各ハーネスのツールがこのマシンにあるかを確認します。まず `PATH` 上のコマンドを、次に設定フォルダーや設定ファイルを調べます。プログラムは起動せず、何も書き込みません。プレーン出力では、ハーネスごとに 1 行を出力します。
+
+```text
+✓ kiro: found (kiro-cli on PATH (…))
+✗ kiro: Kiro not found (looked for kiro-cli on PATH; ~/.kiro)
+```
+
+指定したツールが見つかると（`all` の場合はいずれか 1 つが見つかると）終了コードは `0`、見つからなければ `1` なので、スクリプトで `install` の前に実行できます。不明な名前の場合、終了コードは `64` です。次の 2 つは例外です。
+
+- GLM には検出するツールがありません。名前を指定した場合は見つかったものとして扱い、`all` の場合は数えません。
+- `APOTHEM_INCLUDE_ABSENT` を `1`、`true`、`yes`、`on` のいずれかに設定すると、`install` は何もスキップしないため、何が見つかっても終了コードは `0` です。
+
+JSON では、各エントリーに `name`、`display_name`、`present`、`signal`、`detail`、`looked_for`（調べたすべての場所）、`fallback_only`（文書化されたコマンドのないツールで、設定フォルダーだけが見つかった場合は `true`）があります。
+
+### `harnesses show NAME`
+
+1 つのハーネスの名前、スコープ（ホームフォルダーまたはプロジェクト）、Apothem がインストール済みか、Apothem の書き込み先を表示します。レガシーアダプターには Status の行も表示されます。JSON では、`lifecycle` は `active` または `legacy` で、`successor` は代わりに選ぶアダプター、または `null` です。
+
+## オプション
+
+| オプション | 説明 |
+|---|---|
+| `NAME` | 表示するハーネス（`show` のみ、必須）。 |
+| `--harness NAME` | 確認するハーネス、または `all`（`detect` のみ、既定値: `all`）。 |
+| `--quiet`, `-q` | エラーだけを出力します。 |
+| `--verbose`, `-v` | 一貫性のために受け付けます。追加の出力はありません。 |
+| `--format plain\|json` | 出力形式（既定値: `plain`）。 |
+| `--json` | `--format json` の短縮形。 |
+| `--no-color` | 出力の ANSI カラーコードを無効にします。 |
+| `-h`, `--help` | ヘルプを表示して終了します。 |
+
+## 例
+
+```bash
+apothem harnesses list
+apothem harnesses detect --harness claude-code --json
+apothem harnesses show claude-code
+```
+
 ## 終了コード
 
 | コード | 意味 |
 |---|---|
-| 0 | 成功 |
-| 1 | ハーネスが見つからない（不明な `NAME` を指定した `harnesses show`）、またはすべてのアダプターが読み込みまたは報告に失敗した（`harnesses list`） |
-| 2 | 少なくとも 1 つのアダプターが一覧表示されたが、少なくとも 1 つが報告に失敗した（`harnesses list`） |
-| 64 | 使用法エラー: 不明なオプションまたはコマンド、あるいは欠落した、または無効なオプション値。`--json` の下では、エラーはコード `cli.usage` を持つ JSON エンベロープになります。 |
+| 0 | 成功。 |
+| 1 | 不明な `NAME`（`show`）、ツールが見つからない（`detect`）、またはどのアダプターも報告できない（`list`）。 |
+| 2 | 一部のアダプターを一覧表示し、少なくとも 1 つが報告に失敗した（`list`）。 |
+| 64 | 不明な `--harness` 名（`detect`。`--json` ではコード `harness.unknown`）。使用法エラー: 不明なオプションやコマンド、またはオプション値の欠落や不正。`--json` では、エラーはコード `cli.usage` の JSON エンベロープになります。 |
 
 ## 関連項目
 
-- [apothem doctor](/docs/cli-reference/doctor) — システム全体のインストール診断を実行する
-- [apothem verify](/docs/cli-reference/verify) — ハーネスアダプターのインストールを検証する
+- [ハーネスアダプター](/docs/harnesses): ハーネスごとのページ
+- [apothem status](/docs/cli-reference/status): インストール済みの内容と、プロファイルとの一致

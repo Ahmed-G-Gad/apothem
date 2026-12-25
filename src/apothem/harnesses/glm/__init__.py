@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for glm — project-scope backend-provider config.
 
 GLM (Z.ai) is configured here as a **model backend**. Z.ai also ships a

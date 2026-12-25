@@ -1,8 +1,6 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 Codebase isolation + frontmatter compliance.
 
-Scope. Triggered on every Write. The codebase-isolation scan covers the project's own files only: a target outside the project root (the active harness's config root such as `~/.claude/`, its memory, the session scratchpad) or inside the project's gitignored Apothem working tree (`.apothem/`: plans, memory, scratch) is where plan terms belong and is skipped. Public identifiers that share the id shape (`UTF-8`, `SHA-256`, `ISO-8601`, `CVE-...`, `RFC-...`) are not plan terms.
+Scope. Triggered on every Write. The codebase-isolation scan covers the project's own files only: a target outside the project root (the active harness's config root such as `~/.claude/`, its memory, the session scratchpad) or inside the project's Apothem working tree (`.apothem/`: plans, memory, scratch) is where plan terms belong and is skipped. Public identifiers that share the id shape (`UTF-8`, `SHA-256`, `ISO-8601`, `CVE-...`, `RFC-...`) are not plan terms.
 
 Codebase-isolation scan. Reject content that leaks plan-internal terminology into a product artifact: bracketed task/mandate identifiers of the shape `<1-3 uppercase letters>-<number>`, phase-campaign names (`Phase-B`, `AD-1`), plan-suite folder names, and internal launch/cleanup narrative. On hit: STOP. Rewrite the offending passage in natural domain language and re-issue the Write — do not silently strip the term, since the surrounding sentence binds to the term and breaks when the term is excised without restructuring.
 
@@ -26,7 +24,7 @@ Non-matching paths (anything that is not a scratch or prose path): no action. Th
 
 Plan-internal identifier(s) {terms} in {path}. Product files must not carry plan, task or phase ids: rewrite the passage in plain domain language (do not just delete the id, the sentence depends on it) and re-issue the write.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** The codebase-isolation scan, the frontmatter and always-on budget checks, and the scratch path check on every Write. `conformity/always_on_budget_grep.py` (the budget measurement it relies on).
 - **Established by ↑** The PreToolUse Write registration in `hooks/hooks.json` and the harness settings templates. `rules/operational-mandates.md` (plan-internal isolation). `rules/token-budget-discipline.md` (the always-on budget).

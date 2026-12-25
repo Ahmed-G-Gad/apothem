@@ -1,0 +1,42 @@
+---
+title: "Apothem مقارنةً بتهيئة DeepSeek Harness الخام"
+description: "ما تكتبه يدويًا لملف AGENTS.md ومهارات DeepSeek Harness، وما يكتبه Apothem لك، وكيف تنتقل."
+machineTranslated: true
+sourceHash: "9bad317695b2c101"
+---
+
+يقرأ <bdi>DeepSeek Harness</bdi> التعليمات من `$DSH_HOME/AGENTS.md`، وهو افتراضيًا
+`~/.dsh/AGENTS.md`، والمهارات من `~/.agents/skills/`
+([التعليمات](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md)،
+[المهارات](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/skill/skill-filesystem/README.md)).
+وهو إصدار معاينة للمطوّرين.
+
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | `$DSH_HOME/AGENTS.md` | كتلة واحدة بين علامتين في ذلك الملف. ويبقى نصك خارج الكتلة |
+| المهارات والأوامر | مجلد لكل منها في `~/.agents/skills/` | تُكتَب في `~/.agents/skills/`، نسخة واحدة لكل المشاريع ولكل أداة تقرؤها. ويحذّر التثبيت حين يسمّي `DSH_AGENTS_HOME` مجلدًا آخر |
+| المساعِدون المفوَّضون | شيفرة إضافة | ملفات مرجعية في `$DSH_HOME/.apothem/support/` |
+| الخطّافات | شيفرة إضافة | ملفات مرجعية في المجلد نفسه؛ ولا يُسجَّل أي منها |
+
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
+
+## ما يبقى لك
+
+- ملفات `cordis.patch.yml`، بما فيها خوادم MCP وإعدادات الإضافات لديك.
+
+## الانتقال من إعدادك الحالي
+
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
+
+```bash
+apothem install --harness deepseek-harness
+apothem verify --harness deepseek-harness
+```
+
+شغِّل `apothem update --harness deepseek-harness` بعد أن تغيّر الملف التعريفي أو
+تحدِّث Apothem.
+
+تجد في [صفحة DeepSeek Harness](/docs/harnesses/deepseek-harness) كل ملف وكل قيد وكل مشكلة معروفة.

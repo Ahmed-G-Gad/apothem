@@ -1,48 +1,42 @@
 ---
 title: "Apothem vs raw Claude Code config"
-description: "Hand-maintaining Claude Code's full native config tree versus managing it through Apothem's shared profile."
+description: "What you write by hand in Claude Code's ~/.claude folder, what Apothem writes for you, and how to move over."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Claude Code (vendor Anthropic) keeps its native config under `~/.claude/`.
-Apothem's claude-code adapter is the full-surface adapter: it propagates the
-shared corpus straight into that tree. This page contrasts hand-maintaining the
-config against managing it with Apothem.
+Claude Code reads its settings, rules, skills, agents and output styles from
+`~/.claude/`, or the folder `CLAUDE_CONFIG_DIR` names, and from plugins
+([settings](https://code.claude.com/docs/en/settings)). It is the only tool that
+gets Apothem's output styles and status line.
 
-## Effort comparison
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Instructions | `~/.claude/CLAUDE.md` | One marked block in that file. Your text outside the block stays |
+| Rules | Files in `~/.claude/rules/` | Written to the same folder |
+| Skills and commands | Files in `~/.claude/skills/` and `~/.claude/commands/` | In the Apothem plugin, as `/apothem:<name>` |
+| Helpers and output styles | Files in `~/.claude/agents/` and `~/.claude/output-styles/` | In the Apothem plugin |
+| Hooks | Entries in `~/.claude/settings.json` | Entries for `SessionStart`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure` and `Stop` in that file |
+| Status line | `statusLine` in `settings.json` | The script is installed; you turn it on |
 
-| Task | Raw hand-config | Apothem-managed |
-| ---- | --------------- | --------------- |
-| Author rules, agents, commands, skills | Edit each surface in `~/.claude/` by hand | Write once in the shared corpus |
-| Maintain output-styles and statuslines | Hand-edit per surface | Propagated from the shared corpus |
-| Configure hooks | Hand-edit `settings.json` hook entries | Propagated (PreToolUse/PostToolUse/Stop/SessionStart) |
-| Keep config aligned with other harnesses | Manual, per tool | Automatic on `apothem update` |
-| Verify the config is correct | Manual inspection | `apothem verify --harness claude-code` |
+Updating, checking and removing work the same way for every tool: see
+[By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says
+when writing the files yourself is enough.
 
-## What Apothem manages
+## What stays yours
 
-The adapter propagates rules, agents, commands, skills, output-styles,
-statuslines, and `settings.json` into `~/.claude/`.
-The native PreToolUse, PostToolUse, Stop, and SessionStart hooks are configured
-from the shared corpus.
+- Every project `CLAUDE.md`, and your own files in the folders above.
+- Your MCP servers, and the model and other settings that Apothem does not set.
 
-Apothem writes one sentinel-delimited managed block into your user-scope
-`~/.claude/CLAUDE.md`. `apothem update` rewrites only that block and keeps your
-text outside it. Project `CLAUDE.md` files are not touched. Apothem governs the
-propagated surfaces around it.
+## Move over
 
-## Migration path
+Put each rule that every tool should follow under `rules:` in
+[your profile](/docs/how-to/editing-the-profile), and leave the rest where it is. Then:
 
-1. Run `apothem profile init` to create the shared profile if you have not yet.
-2. Move your existing `~/.claude/` rules, agents, commands, and skills into the
-   shared corpus.
-3. Leave `CLAUDE.md` in place. Apothem keeps your text outside its managed block
-   and rewrites only that block.
-4. Run `apothem install --harness claude-code` to propagate the corpus.
-5. Run `apothem verify --harness claude-code` to confirm the config landed.
-6. Use `apothem update --harness claude-code` for every later change.
+```bash
+apothem install --harness claude-code
+apothem verify --harness claude-code
+```
 
-## Read next
+Run `apothem update --harness claude-code` after you change the profile or update
+Apothem.
 
-- [Claude Code adapter reference](/docs/harnesses/claude-code)
-- [Comparison overview](/docs/comparison)
+The [Claude Code page](/docs/harnesses/claude-code) has every file, limit and known problem.

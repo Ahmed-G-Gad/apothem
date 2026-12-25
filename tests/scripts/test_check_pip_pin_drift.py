@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/dev/check_pip_pin_drift.py.
 
 CI installs pip from one hash-locked file, ``scripts/ci/requirements-ci-pip.txt``,
@@ -26,8 +24,7 @@ import check_pip_pin_drift  # noqa: E402
 LOCK = check_pip_pin_drift.LOCK_RELPATH
 HASH_A = "a" * 64
 HASH_B = "b" * 64
-# Built in two pieces so the REUSE parser does not read this literal as a licence tag.
-SPDX_LINE = "# SPDX-License-" + "Identifier: MIT"
+FIRST_LINE = "# Hash-locked requirements for CI: pip."
 GOOD_INSTALL = f"python -m pip install --require-hashes -r {LOCK}"
 
 
@@ -36,7 +33,7 @@ def _lock_text(
     hashes: tuple[str, ...] = (HASH_A, HASH_B),
     extra: str = "",
 ) -> str:
-    lines = [SPDX_LINE, "", "# a comment", f"{requirement} \\"]
+    lines = [FIRST_LINE, "", "# a comment", f"{requirement} \\"]
     for index, digest in enumerate(hashes):
         tail = " \\" if index < len(hashes) - 1 else ""
         lines.append(f"    --hash=sha256:{digest}{tail}")
@@ -150,7 +147,7 @@ def test_lock_with_two_requirements_is_reported(tmp_path: Path) -> None:
 
 
 def test_empty_lock_is_reported(tmp_path: Path) -> None:
-    root = _build_tree(tmp_path, SPDX_LINE + "\n# only comments\n", {})
+    root = _build_tree(tmp_path, FIRST_LINE + "\n# only comments\n", {})
     assert any("0 requirement lines" in problem for problem in _problems(root))
 
 

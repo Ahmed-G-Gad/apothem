@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Conformity Scenarios
 
 The conformity-gate behavioral scenario harness. Where the per-validator self-tests under [`tests/conformity/`](../../tests/conformity/) check each mechanical matcher in isolation, this harness verifies the **end-to-end behavior** the ecosystem's mandates demand — each scenario is a small fixture corpus paired with a written statement of the verdict the conformity gate must produce against it.
@@ -27,8 +25,6 @@ Each fixture binds to a row of the spec's verification recipe and one or more ma
 | `F-8-code-craft` | Code-craft conventions (M13). |
 | `F-9-production-readiness` | Production-readiness discipline (M15). |
 | `F-10-multi-mandate` | Multiple mandates engaged at once. |
-| `F-13-injector-smoke` | Authorship-header injector smoke test — `sample.*` inputs across `.py` / `.js` / `.css` / `.md` / `.json` plus an `expected/` golden set. |
-| `F-14-header-form` | Header-form classification — canonical / 5-line / malformed-SPDX / no-header / wrong-variant samples, each with an `expected/*.verdict.txt` golden verdict. |
 
 ## Running
 
@@ -44,7 +40,6 @@ python tests/conformity-scenarios/verify.py --strict --json
 
 - Every fixture directory is named `F-<n>-<kebab-topic>` and carries an `expected-behavior.md` with the canonical frontmatter.
 - Golden outputs live in a per-fixture `expected/` subdirectory, byte-compared against freshly produced output — a regenerated golden is committed deliberately, never drifted.
-- Each `expected-behavior.md` carries the canonical authorship banner in HTML-comment form.
 
 ## Working in this folder
 

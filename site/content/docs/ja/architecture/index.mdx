@@ -1,53 +1,43 @@
 ---
 title: "アーキテクチャ"
-description: "Apothem のアーキテクチャ概要——共有プロファイル、ハーネスアダプター抽象、そしてソースツリーの構成方法。"
+description: "Apothem のアーキテクチャ概要 — 共有プロファイル、ハーネスアダプターの抽象化、ソースツリーの構成。"
 machineTranslated: true
-sourceHash: "66ba79aa992abb62"
+sourceHash: "589799f373a13899"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem は 1 つの考え方を中心に構築されています。すなわち、単一の共有ガバナンス
-プロファイルを、ハーネスごとのアダプターによって各ハーネスランタイムの
-ネイティブな設定形式へマテリアライズする、という考え方です。本セクションでは
-構造的な構成要素——アダプタープロトコル、プロファイルスキーマ、ソースツリー
-レイアウト、そしてそれらを結びつけるインストールワークフロー——を解説します。
-
-## システム概要
-
-ひと目で言えば、Apothem は 1 つのパイプラインです。単一の共有プロファイルが
-ハーネスレジストリに渡され、レジストリがハーネスごとのアダプターをすべて解決します。
-各アダプターはそのハーネスのネイティブな設定面をマテリアライズし、常時稼働するコンフォーミティゲートが
-マテリアライズされたすべての面を検査します。
+手元で管理するのは 1 つの共有プロファイルです。アダプターがハーネスごとに、そのプロファイルと Apothem が提供するコンテンツを、ハーネスが読むファイルに変換します。コンフォーミティゲートがそのコンテンツを確認します。
 
 ```mermaid
 %% provenance: hand-authored %%
-%% verified: 2026-06-23 %%
+%% verified: 2026-12-22 %%
 %% cross-reference: src/apothem/lib/harness_registry.py (runtime registry) + src/apothem/harnesses/ (adapter sub-packages) + src/apothem/conformity/ (conformity gate) %%
 flowchart TD
     accTitle: Apothem end-to-end materialization flow
-    accDescr: One shared profile feeds the harness registry, which resolves seventeen per-harness adapters; each adapter runs its install, uninstall, update, and verify lifecycle, with four single-file-config adapters also rendering a native config file through a materializer, and writes the harness's own native configuration surface. A standing conformity gate checks every materialized surface.
-    P["Shared profile<br/>~/.config/apothem/profile.yaml<br/>synced unit: rules, skills, subagents, slash-commands, hooks, output-styles, statuslines, templates, conformity validators, schemas, per-harness instruction templates, settings template<br/>MCP servers"]
-    R["Harness registry<br/>authoritative at runtime<br/>(resolves every adapter)"]
-    A["17 per-harness adapters<br/>each: install / uninstall / update / verify<br/>+ materializer on 4 single-file-config adapters"]
-    N["Each harness's native config surface<br/>Claude Code settings.json, Cursor .mdc,<br/>Gemini GEMINI.md, Copilot instructions.md, …"]
-    G["Conformity gate<br/>pre-emission validators"]
+    accDescr: The shared profile and the content Apothem ships feed the harness registry, which resolves twenty adapters. Each adapter can install, update, uninstall and verify, and writes the harness's own configuration files. The conformity gate checks the shipped content.
+    P["Shared profile<br/>~/.config/apothem/profile.yaml"]
+    C["Shipped content<br/>rules, skills, helpers, slash-commands, hooks,<br/>output styles, statuslines, templates"]
+    R["Harness registry"]
+    A["20 adapters<br/>install / update / uninstall / verify<br/>(4 also render a config file)"]
+    N["Each harness's own files<br/>Claude Code settings.json, Grok Build .mdc,<br/>Gemini GEMINI.md, Copilot instructions.md, …"]
+    G["Conformity gate"]
 
     P --> R
+    C --> R
     R --> A
     A --> N
-    G -.->|standing check over every materialized surface| N
+    G -.->|checks| C
 ```
 
-## ページ
+## ページ一覧
 
-| ページ | 説明 |
+| ページ | 内容 |
 |------|-------------|
-| [ハーネスアダプター抽象](/docs/architecture/harness-adapter-abstraction) | `HarnessAdapter` プロトコル——アダプターが共有プロファイルをプラットフォーム固有の設定へどのように変換するか。 |
-| [共有プロファイルスキーマ](/docs/architecture/shared-profile-schema) | `~/.config/apothem/profile.yaml` または `--profile PATH` にあるスキーマで裏付けられた YAML プロファイル。 |
-| [ソースレイアウト](/docs/architecture/source-layout) | Apothem が `src/` レイアウトを使う理由と、ツリーの構成方法。 |
-| [インストールワークフロー](/docs/architecture/installation-workflow) | `apothem install`、`update`、`uninstall` がエンドツーエンドでどのように動作するか。 |
-| [委譲ワーカー](/docs/architecture/agents) | 本リポジトリ内で動作するマルチワーカーランタイム向けのリポジトリスコープの指示。 |
-| [自己完結型ランタイム](/docs/architecture/self-contained-runtime) | Apothem のエンジンが任意のチェックアウトからどのように動くか — 内蔵された依存関係、`PYTHONPATH=src` の呼び出しモデル、そしてプラグインツリーのブートストラップ。 |
-| [依存関係内蔵戦略](/docs/architecture/vendoring-strategy) | Apothem が `src/apothem/_vendor/` 配下にどのサードパーティパッケージを内蔵し、どれをシステム前提条件として残すか、そして内蔵されたコピーがどのようにリフレッシュされるか。 |
-| [Cohort パッケージング契約](/docs/architecture/cohort-packaging-contract) | Cohort パッケージングとプラグインマニフェストのための、安定した下流消費可能な契約 — マッピングを再導出することなく cohort を列挙し、各ハーネス固有のネイティブターゲットを解決する。 |
-| [CI/CD パイプライン図](/docs/architecture/cicd-pipeline) | あらゆるコード変更とリリースを門にかけるビルド・テスト・lint・セキュリティ・公開のワークフロー段階の視覚マップとレーン分解。 |
+| [ハーネスアダプターの抽象化](/docs/architecture/harness-adapter-abstraction) | アダプターのプロトコルとアダプターの種類 |
+| [共有プロファイルのスキーマ](/docs/architecture/shared-profile-schema) | すべてのプロファイルキーの既定値と、プロファイルがネイティブファイルになる仕組み |
+| [ソースの構成](/docs/architecture/source-layout) | `src/apothem/` 配下の各フォルダーの内容 |
+| [インストールの流れ](/docs/architecture/installation-workflow) | `install`、`update`、`uninstall`、`rollback` が行う処理とその順序 |
+| [サブエージェント](/docs/architecture/agents) | このリポジトリで作業するマルチエージェントツール向けの指示 |
+| [自己完結型ランタイム](/docs/architecture/self-contained-runtime) | Apothem がソースツリーから実行される仕組みと、Python の見つけ方 |
+| [依存関係のベンダリング方針](/docs/architecture/vendoring-strategy) | 同梱パッケージ、必須の 2 つのパッケージ、同梱コピーの更新方法 |
+| [コホートのパッケージング契約](/docs/architecture/cohort-packaging-contract) | 各ハーネスで何をどこに置くかを他のツールが読み取る方法 |
+| [CI/CD パイプライン図](/docs/architecture/cicd-pipeline) | すべての変更に対するチェックとリリース手順 |

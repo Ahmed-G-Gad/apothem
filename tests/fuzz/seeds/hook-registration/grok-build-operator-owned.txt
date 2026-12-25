@@ -1,0 +1,1 @@
+5{"version": 1, "hooks": {"sessionStart": [{"command": "\"/usr/bin/python3\" \"/old/root/.apothem/support/grok-build/hooks/dispatch.py\" --contract grok-build sessionStart"}, {"command": "./mine.sh"}]}}

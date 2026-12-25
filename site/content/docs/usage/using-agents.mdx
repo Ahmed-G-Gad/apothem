@@ -2,20 +2,15 @@
 title: "Using delegated workers"
 description: "Define and invoke persistent delegated workers for specialized tasks."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem delegated workers are persistent, reusable worker definitions stored under
-the `src/apothem/` tree (canonical directory shown below — name
-preserved for compatibility with the runtime loader):
+A delegated worker, or helper, does one kind of task in its own context and returns a
+summary. Each is one file in:
 
 ```text
 src/apothem/agents/
 ```
 
-Each delegated worker encodes a
-specialized role, detection signals, and an allowed-tools set.
-
-## Delegated-worker file structure
+## Write one
 
 ```markdown
 ---
@@ -36,21 +31,57 @@ Matched when: ...
 ...
 ```
 
-## Examples of built-in delegated workers
+`tools` lists all it may use. The
+[developer guide](/docs/developer-guide#add-a-helper) has the other fields and the steps.
 
-The table shows four of the shipped workers. The
-[Helpers reference](/docs/reference/agents) lists every one, with its
-description and source file.
+## Send it work
 
-| Delegated worker | Purpose |
-|-------|---------|
-| `codebase-explorer` | Deep codebase exploration |
-| `convention-auditor` | Naming and formatting verification |
-| `memory-auditor` | Memory accuracy verification |
-| `quality-gate` | Lint, test, type-check, security scan |
+Most harnesses pick a helper when your request matches its description. You can also name it
+in your request. The Claude Code install names helpers `apothem:<name>`.
 
-## Invoking delegated workers
+Apothem ships helpers such as `convention-auditor` (naming and formatting), `memory-auditor`
+(whether saved notes are still true) and `quality-gate` (lint, tests, types and security).
+The [Helpers reference](/docs/reference/agents) lists all of them.
 
-Delegated workers are dispatched by the orchestrator via the delegation
-tool exposed by the harness runtime. The orchestrator
-selects the matching worker based on the task description and detection signals.
+## Give it more turns
+
+A helper stops after the number of turns in its own file, 15 or 20. If one runs out before it finishes, raise
+its limit, then update your tool:
+
+```bash
+apothem profile set agents.max_turns.quality-gate 30
+apothem update --harness claude-code
+```
+
+This works in the tools whose helpers have a turn limit:
+[Helpers](/docs/reference/agents#what-each-harness-enforces) lists them.
+
+## Teach it from your corrections
+
+With `enforcement.learning_loop` on (it is off by default), a correction you make, an
+approach you confirm and a failure that repeats are saved as short signals in the project's
+`.apothem/learning/` folder:
+
+```bash
+apothem profile set enforcement.learning_loop true
+apothem learning review
+```
+
+The review turns the signals into lessons files in `.apothem/learning/lessons/`: `main.md` for
+the main conversation, and one per helper, named after it. With the setting on, each session
+starts with a `Lessons` line that names the files that exist. The main conversation reads its own
+first, and a helper reads the one named after it. A lesson with enough support becomes a draft skill under
+`.apothem/learning/skills/`. Read a draft before you use it: move it into your tool's skills
+folder to keep it, or delete it. Nothing installs it for you.
+
+The assistant saves a signal with the command named in its session-start `Learning capture`
+line, which fits your install. Where the `apothem` package is installed, you can also run it
+yourself:
+
+```bash
+python -m apothem.lib.learning record --kind correction --topic <short-name> --summary "<one sentence>" --agent <helper-name>
+```
+
+On a plugin-only install, ask the assistant to record it for you.
+
+See [`apothem learning`](/docs/cli-reference/learning).

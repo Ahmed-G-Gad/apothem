@@ -1,45 +1,49 @@
 ---
 title: "分支保护"
-description: "main 上的 Apothem 分支保护：当前生效的保护规则、其必需状态检查，以及待添加的检查。"
+description: "Apothem main 分支的保护：现行设置、必需状态检查，以及尚待添加的检查。"
 machineTranslated: true
-sourceHash: "ba617c87452fda60"
+sourceHash: "ca05f9ce8f0c39cf"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 的 `main` 分支受一条经典的 GitHub 分支保护规则保护。该仓库没有规则集。该保护强制执行 `rules/production-ready-prs.md` 中声明的变更集纪律，并为 OpenSSF Scorecard 的 **Branch-Protection** 和 **Code-Review** 检查提供输入。
+`main` 由经典的 GitHub 分支保护规则保护；仓库没有任何 ruleset。下面的设置是现行设置，于 2026-12-22 从 GitHub API 读取。已计划但未应用的设置只出现在[待维护者处理的变更](#待维护者处理的变更)下。
 
-本页准确记录当前生效的设置，以 2026-10-07 最后一次从 GitHub API 读取的结果为准。维护者打算应用但尚未应用的设置只出现在[待维护者实施的变更](#待维护者实施的变更)之下。
+你可以用以下命令自行读取：
+
+```bash
+gh api repos/ahmed-g-gad/apothem/branches/main/protection
+gh api repos/ahmed-g-gad/apothem/rulesets
+```
 
 ## 保护设置
 
-| 设置 | API 字段 | 当前值 | 效果 |
+GitHub 在 [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) 中解释了每项设置。
+
+| 设置项 | API 字段 | 现行值 | 效果 |
 |---|---|---|---|
-| **合并前要求拉取请求** | `required_pull_request_reviews`（存在） | ✅ | 变更通过拉取请求进入 `main`。 |
-| **所需批准评审数** | `required_approving_review_count` | **0** | 拉取请求无需批准评审即可合并。参见[单人维护者模型](#单人维护者模型)。 |
-| **有新提交时撤销过时的批准** | `dismiss_stale_reviews` | ✅ | 在一次新的推送之前给出的批准不再计数。 |
-| **要求来自 Code Owners 的评审** | `require_code_owner_reviews` | ❌ | 在第二位维护者加入之前启用此项，会使单人维护者的拉取请求陷入死锁。 |
-| **要求对最近一次可评审推送进行批准** | `require_last_push_approval` | ❌ | GitHub 要求该批准来自推送者以外的人，而单人维护者无法提供。 |
-| **要求状态检查通过** | `required_status_checks` | ✅ | [必需状态检查](#必需状态检查)下列出的 12 个上下文必须通过。 |
-| **要求分支在合并前保持最新** | `required_status_checks.strict` | ❌ | 当拉取请求的必需检查是针对较旧的 `main` 通过的时，它仍可以合并。随后，在推送到 `main` 时运行的工作流会测试合并后的结果。 |
-| **要求在合并前解决对话** | `required_conversation_resolution` | ✅ | 未解决的评审讨论串会阻止合并。 |
-| **要求签名提交** | `required_signatures` | ❌ | 发布提交以 squash 合并的形式进入 `main`，由 GitHub 用自己的密钥签名；维护者的签名位于发布标签上。强制执行要等到贡献者入门文档说明 SSH 或 GPG 签名设置之后。 |
-| **要求线性历史** | `required_linear_history` | ✅ | 使 `main` 的公开历史保持为一条直线。 |
-| **锁定分支** | `lock_branch` | ❌ | `main` 接受合并。 |
-| **不允许绕过上述设置** | `enforce_admins` | ❌ | 上述设置不约束仓库管理员。管理员可以在没有必需检查的情况下合并，或直接推送到 `main`。 |
-| **允许强制推送** | `allow_force_pushes` | ❌ | 对 `main` 的强制推送对所有人都被阻止，包括管理员。 |
-| **允许删除** | `allow_deletions` | ❌ | 任何人都不能删除 `main`，包括管理员。 |
+| **Require a pull request before merging** | `required_pull_request_reviews`（存在） | ✅ | 改动通过拉取请求进入 `main`。 |
+| **Required approving reviews** | `required_approving_review_count` | **0** | 拉取请求无需审批即可合并。见[单一维护者模式](#单一维护者模式)。 |
+| **Dismiss stale approvals on new commits** | `dismiss_stale_reviews` | ✅ | 在新推送之前给出的审批不再计数。 |
+| **Require review from Code Owners** | `require_code_owner_reviews` | ❌ | 只有一位维护者时，它会阻止维护者的每个拉取请求。 |
+| **Require approval of the most recent reviewable push** | `require_last_push_approval` | ❌ | 审批必须来自推送者以外的人。 |
+| **Require status checks to pass** | `required_status_checks` | ✅ | 12 项[必需状态检查](#必需状态检查)必须通过。 |
+| **Require branches to be up to date before merging** | `required_status_checks.strict` | ❌ | 检查可能是针对较旧的 `main` 通过的。在推送到 `main` 时运行的工作流会测试合并结果。 |
+| **Require conversation resolution before merging** | `required_conversation_resolution` | ✅ | 未解决的评审讨论会阻止合并。 |
+| **Require signed commits** | `required_signatures` | ❌ | 压缩合并由 GitHub 签名；维护者的签名在发布标签上。等贡献者指南覆盖 SSH 或 GPG 签名后才强制执行。 |
+| **Require linear history** | `required_linear_history` | ✅ | `main` 保持单一线性历史。 |
+| **Lock branch** | `lock_branch` | ❌ | `main` 接受合并。 |
+| **Do not allow bypassing the above settings** | `enforce_admins` | ❌ | 仓库管理员可以在没有必需检查的情况下合并，或直接推送到 `main`。 |
+| **Allow force pushes** | `allow_force_pushes` | ❌ | 对所有人阻止，包括管理员。 |
+| **Allow deletions** | `allow_deletions` | ❌ | 对所有人阻止，包括管理员。 |
 
-## 单人维护者模型
+## 单一维护者模式
 
-该仓库只有一位维护者。GitHub 声明：“拉取请求作者不能批准自己的拉取请求。”因此，大于 0 的所需批准数会阻止维护者的每一个拉取请求。当前生效的规则要求通过拉取请求合并、所需批准数为 0，并让 `enforce_admins` 保持关闭。
+该仓库只有一位维护者，而 GitHub 不允许作者[批准自己的拉取请求](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)。任何必需审批都会阻止维护者的每个拉取请求，因此规则要求 0 个审批并关闭 `enforce_admins`。
 
-对于没有管理员权限的任何人，合并仍然需要必需状态检查为绿色、评审对话已解决以及线性历史。对 `main` 的强制推送和删除对每个账户都保持阻止。
-
-当第二位维护者加入时，更强的设置是：至少一个必需批准、最新推送批准、CODEOWNERS 评审，以及开启 `enforce_admins`。[单人维护者合并仪式](/docs/runbooks/solo-maintainer-merge)仅适用于要求一次批准并对管理员强制执行的保护。
+当第二位维护者加入时，设置改为：至少一个审批、最新推送审批、CODEOWNERS 评审，并开启 `enforce_admins`。[单一维护者合并流程](/docs/runbooks/solo-maintainer-merge)仅适用于要求审批且对管理员强制执行的规则。
 
 ## 必需状态检查
 
-以下 12 个上下文中的每一个都是必需的，其来源为 GitHub Actions（应用 ID `15368`）：
+下列 12 个上下文每一个都是必需的，来源为 GitHub Actions（应用 ID `15368`）：
 
 ```text
 quality / ubuntu-latest / py3.10
@@ -56,77 +60,29 @@ coverage
 Require Signed-off-by
 ```
 
-| 上下文 | 工作流和作业 | 如何在每个拉取请求上报告 |
+| 上下文 | 工作流和作业 | 为什么每个拉取请求都会报告它 |
 |---|---|---|
-| `quality / <os> / py<ver>`（10 个） | `ci.yml`，`ubuntu-latest` 使用作业 `quality`；`windows-latest` 使用作业 `quality-windows` | 当拉取请求触及代码或配置路径时，`ci.yml` 会运行。在仅涉及文档的拉取请求上，`ci-docs-stub.yml` 会报告相同的上下文。 |
+| `quality / <os> / py<ver>`（10 个） | `ci.yml`，`ubuntu-latest` 用作业 `quality`，`windows-latest` 用作业 `quality-windows` | 当代码或配置路径变化时运行 `ci.yml`。仅改文档的拉取请求由 `ci-docs-stub.yml` 报告同样的上下文。 |
 | `coverage` | `ci.yml`，作业 `coverage` | 与 `quality` 相同。 |
-| `Require Signed-off-by` | `dco.yml`，作业 `dco` | 其拉取请求触发器没有 `paths` 过滤器，因此它会在每个指向 `main` 的拉取请求上运行。 |
+| `Require Signed-off-by` | `dco.yml`，作业 `dco` | 没有 `paths` 过滤器。 |
 
-在 Windows 上，`quality` 作业将每个 Python 版本的测试分成两半运行，即单元 `quality / windows-latest / py<ver> / shard 1 of 2` 和 `shard 2 of 2`。这些单元不是必需的。`quality-windows` 作业报告必需的 `quality / windows-latest / py<ver>` 上下文，每个上下文仅在所有 `quality` 单元都通过时才通过，因此任何一个单元失败都会使全部五个 Windows 上下文变红。
+在 Windows 上，`quality` 把每个 Python 版本的测试分成两半运行：`quality / windows-latest / py<ver> / shard 1 of 2` 和 `shard 2 of 2`。这两半本身不是必需项：`quality-windows` 报告必需上下文，且只有当每个 `quality` 单元格都通过时才通过，因此一个单元格失败就会让全部六个 Windows 上下文变红。
 
-`quality / ubuntu-latest / py3.15` 预发布单元在 `ci.yml` 中以 `continue-on-error` 运行，且不是必需的。任何其他工作流，包括 CodeQL、Scorecard 和 pip-audit，都可以报告状态，但除非其上下文被添加到此列表中，否则其结果不会对合并构成门禁。
+没有其他东西能卡住合并，包括 CodeQL、Scorecard 和 pip-audit。
 
-## 待维护者实施的变更
+## 待维护者处理的变更
 
-维护者打算将以下 25 个上下文添加到必需列表中。每个工作流的头部都声明该作业为必需检查，且其拉取请求触发器没有 `paths` 过滤器，因此它会在每个指向 `main` 的拉取请求上运行。在某个上下文被添加之前，它的失败不会阻止合并。
+维护者打算再要求 30 个上下文。它们已经在每个指向 `main` 的拉取请求上报告：`ci.yml` 的那些方式与其必需上下文相同，其他的则因为它们的工作流没有 `paths` 过滤器。在某个上下文被添加之前，它的失败本身不会阻止合并。Python 3.15 单元格失败则已经会阻止，因为它让必需的 Windows 上下文变红。
 
-`clean-install-gate.yml`，7 个上下文：
+| 工作流 | 上下文 |
+|---|---|
+| `ci.yml`（2 个） | `quality / ubuntu-latest / py3.15` 和 `quality / windows-latest / py3.15` |
+| `clean-install-gate.yml`（7 个） | `ubuntu-latest`、`macos-latest`、`windows-latest` 的 `installer-shell-compat / <os>`；`ubuntu-latest`、`windows-latest` 的 `clean-install-gate / <os>` 和 `wheel-smoke / <os>` |
+| `harness-matrix.yml`（20 个） | `matrix (<adapter>)`，作业矩阵中的每个适配器一个 |
+| `installer-lint.yml`（1 个） | `installer-lint` |
 
-```text
-installer-shell-compat / ubuntu-latest
-installer-shell-compat / macos-latest
-installer-shell-compat / windows-latest
-clean-install-gate / ubuntu-latest
-clean-install-gate / windows-latest
-wheel-smoke / ubuntu-latest
-wheel-smoke / windows-latest
-```
-
-`harness-matrix.yml`，17 个上下文，作业矩阵中的每个适配器各对应一个 `matrix (<adapter>)`：
-
-```text
-matrix (antigravity)
-matrix (claude-code)
-matrix (codebuddy)
-matrix (codex)
-matrix (cursor)
-matrix (gemini-cli)
-matrix (github-copilot)
-matrix (glm)
-matrix (hermes)
-matrix (kimi-code)
-matrix (kiro)
-matrix (open-claw)
-matrix (opencode)
-matrix (qwen-code)
-matrix (trae)
-matrix (windsurf)
-matrix (zed)
-```
-
-`installer-lint.yml`，1 个上下文：
-
-```text
-installer-lint
-```
-
-一旦 `harness-matrix.yml` 的上下文成为必需，注册一个新适配器就会添加一个 `matrix (<adapter>)` 上下文，而必需列表会在同一变更中加入它。“要求分支在合并前保持最新”保持关闭。当某项待定变更被应用时，在同一变更中将其移入上方记录当前生效设置的各节。
+一旦 `harness-matrix.yml` 的上下文成为必需项，注册适配器的改动也要把其上下文添加到必需列表。“Require branches to be up to date before merging”保持关闭。应用某项待处理变更时，在同一次改动中把它移到上面的现行章节。
 
 ## 审计节奏
 
-本文件在每次安全审计时以及每个发布工程检查点都会被审查。本文件与实际分支保护配置之间的偏差属于高严重性发现。使用以下命令读取当前生效的配置：
-
-```bash
-gh api repos/ahmed-g-gad/apothem/branches/main/protection
-gh api repos/ahmed-g-gad/apothem/rulesets
-```
-
-## 参考资料
-
-- [OpenSSF Scorecard — Branch-Protection 检查](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection)
-- [GitHub — 关于受保护分支](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-- [GitHub — 管理分支保护规则](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
-- [GitHub — 批准需要评审的拉取请求](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)
-- [Apothem CODEOWNERS](https://github.com/ahmed-g-gad/apothem/blob/main/.github/CODEOWNERS)——按路径划分的评审所有权
-- [Apothem CI 工作流](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md)——每个必需上下文所来自的工作流
-- `rules/production-ready-prs.md` §1——本保护所强制执行的同一变更集纪律
+在每次安全审计和每次发布之前，将本页与现行规则对照。任何差异都是高严重性发现项。

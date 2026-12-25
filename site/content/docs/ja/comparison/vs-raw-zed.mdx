@@ -1,44 +1,35 @@
 ---
-title: "Apothem と手作業の Zed 構成の比較"
-description: "Zed の扁平な .rules 指示ファイルを手作業で維持するのと、Apothem の共有プロファイルから生成するのとの比較。"
+title: "素の Zed 設定と Apothem の比較"
+description: "Zed のプロジェクト指示とスキルのために手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "693a56d0ed665ef9"
+sourceHash: "92d94b0e66c79dbe"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Zed はプロジェクトルートにある単一の扁平な `.rules` ファイルからエージェント指示を
-読み込みます（`AGENTS.md` / `CLAUDE.md` 系列の隣）。Apothem の zed アダプターは
-そのファイルを共有プロファイルから生成します。本ページは、その構成を手作業で維持
-するのと Apothem で管理するのとを対比します。
+Zed は、プロジェクトの指示ファイルを 1 つだけ読み込みます。その候補の一覧で最初にあるのが `.rules` です（[instructions](https://zed.dev/docs/ai/instructions)）。
 
-## 労力の比較
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| 指示 | `.rules`、または一覧にある別のファイル | `.rules` 内のマーカーで囲んだ 1 つのブロック。ブロック外のあなたの文章は残ります |
+| スキルとコマンド | `~/.agents/skills/` 内に 1 つにつき 1 フォルダー | `~/.agents/skills/` に書き込みます。すべてのプロジェクトと、そこを読むすべてのツールで 1 つのコピーを共有 |
+| サブエージェントとフック | Zed で設定 | インストールしません |
 
-| タスク | 手作業の構成 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| 指示を書く | `.rules` ファイルを手で書く | 共有コーパスからレンダリング |
-| 以前の `.rules` を保持する | 自分でわきへコピーするのを忘れないようにする | アダプターが、置き換え前に既存ファイルをバックアップする |
-| ルールを他のハーネスと揃えて保つ | 手作業、ツールごと | `apothem update` で自動 |
-| 再利用可能なスキルとコマンドを共有する | 各スキルフォルダーを `~/.agents/skills/` へ手でコピーし、コピーを最新に保つ | アダプターが `~/.agents/skills/` に書き込み、すべてのプロジェクトで 1 つのコピーを共有し、`apothem update` で更新 |
-| 構成が正しいか検証する | 手作業での確認 | `apothem verify --harness zed --project <path>` |
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 
-## Apothem が管理するもの
+## そのまま残るもの
 
-zed アダプターは共有ルールをプロジェクトルートの扁平な `.rules` ファイルへ生成します。
-Zed には PreToolUse フックがないため、ガードレールの意図はツール呼び出しの傍受点では
-なくルール本文の中に存在します。グローバルの `~/.config/zed/AGENTS.md` 指示ファイルと
-`.zed/settings.json` の MCP コンテキストサーバーブロックはオペレーター所有であり、
-手を加えられません。共有ルールへの変更はすべて、次の `apothem update` 時にファイルを
-再生成します。
+- `~/.config/zed/AGENTS.md` と、MCP サーバーを含む `.zed/settings.json`。
 
-## 移行手順
+## 乗り換え
 
-1. まだ作成していなければ、`apothem profile init` を実行して共有プロファイルを作成します。
-2. 既存の `.rules` の指示（および共有したいプロジェクト固有の `AGENTS.md` の内容）を、共有コーパスへ移します。
-3. `apothem install --harness zed --project <path>` を実行して `.rules` ファイルをレンダリングします。以前の `.rules` は、先にバックアップされます。
-4. `apothem verify --harness zed --project <path>` を実行して、構成が配置されたことを確認します。
-5. 以降の変更には毎回 `apothem update --harness zed --project <path>` を使います。
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
 
-## 次に読む
+```bash
+apothem install --harness zed --project <path>
+apothem verify --harness zed --project <path>
+```
 
-- [Zed アダプターのリファレンス](/docs/harnesses/zed)
-- [比較の概要](/docs/comparison)
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness zed --project <path>` を実行してください。
+
+新しい `.rules` は、それまで Zed が読み込んでいた `AGENTS.md`、`CLAUDE.md` などのファイルを隠します。インストールはそれらのファイルを変更せず、隠れるファイルがあれば警告します。必要な文章は `.rules` のブロックの外にコピーしてください。
+
+すべてのファイル、制限、既知の問題は [Zed のページ](/docs/harnesses/zed)にあります。

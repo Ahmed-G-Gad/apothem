@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
 
-# Purpose: bash bootstrap stub for apothem hook events. Resolves the
+# Purpose: bash bootstrap stub for Apothem hook events. Resolves the
 # installed tree it ships in, locates a real CPython >= 3.10 via find-python.sh, then
 # execs hooks/dispatch.py with the event name (and optional context-file
 # relative to project root).
@@ -78,6 +77,43 @@ if [ "$event" = "Stop" ] && [ "$#" -eq 1 ] && [ -z "${APOTHEM_SESSION_END_ENABLE
                 *) printf '{}\n' ;;
             esac
             exit 0
+            ;;
+    esac
+fi
+
+# --- Usage pause with no usage record -----------------------------------------
+# The usage pause runs before every tool call, and it can only act on the usage
+# file the status line writes (hooks/usage_pause.py). When that file does not
+# exist, answer here, before an interpreter starts. The state root mirrors
+# the shared root of hooks/lib/state_dir.py, which skips CLAUDE_PLUGIN_DATA:
+# the status line that writes the file runs without it. When the root cannot
+# be told without Python, the shortcut is skipped and the handler decides.
+if [ "$event" = "PreToolUse" ] && [ "$#" -eq 1 ]; then
+    case "$1" in
+        pretooluse-usage-pause.md | */pretooluse-usage-pause.md | *\\pretooluse-usage-pause.md)
+            state_root=""
+            if [ -n "${APOTHEM_HOOK_STATE_DIR:-}" ]; then
+                state_root="$APOTHEM_HOOK_STATE_DIR"
+            elif [ -n "${XDG_STATE_HOME:-}" ]; then
+                state_root="$XDG_STATE_HOME/apothem"
+            elif [ "${OS:-}" = "Windows_NT" ]; then
+                if [ -n "${LOCALAPPDATA:-}" ]; then
+                    state_root="$LOCALAPPDATA/apothem/state"
+                fi
+            elif [ -n "${HOME:-}" ]; then
+                state_root="$HOME/.local/state/apothem"
+            fi
+            case "$state_root" in
+                "~" | "~/"*) state_root="" ;;
+            esac
+            if [ -n "$state_root" ] && [ ! -e "$state_root/usage/rate-limits.json" ]; then
+                while IFS= read -r _line; do :; done
+                case "${APOTHEM_HOOKS_DISABLE:-}" in
+                    1 | [Tt][Rr][Uu][Ee] | [Yy][Ee][Ss] | [Oo][Nn]) ;;
+                    *) printf '{}\n' ;;
+                esac
+                exit 0
+            fi
             ;;
     esac
 fi

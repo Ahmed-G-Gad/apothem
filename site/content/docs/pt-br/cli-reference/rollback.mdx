@@ -2,13 +2,14 @@
 title: "rollback"
 description: "Referência da CLI para o comando apothem rollback."
 machineTranslated: true
-sourceHash: "2c1da9f4bae720f3"
+sourceHash: "e7d2291dd2429cc2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Restaura um harness ao estado anterior à sua instalação registrada.
+Volta um harness ao estado em que estava antes de uma instalação: a instalação mais recente
+ainda em vigor ou a que você indicar com `--install-id`. Executá-lo de novo desfaz
+a instalação anterior a essa.
 
-## Sinopse
+## Sintaxe
 
 ```
 apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
@@ -17,148 +18,86 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
                  [--format plain|json] [--json] [--no-color]
 ```
 
-`rollback` devolve cada harness selecionado ao estado em que ele estava antes da
-passagem de instalação registrada — por padrão a instalação mais recente ainda
-em vigor, ou a indicada por `--install-id`. Um segundo `rollback`, portanto,
-desfaz a instalação anterior àquela que o primeiro desfez. Um `--install-id` que
-nomeia uma instalação que um rollback ou uma desinstalação já reverteu é recusado
-com `rollback.already_reversed` (saída 1), e nada muda. Percorrendo o registro do
-ledger dessa instalação, da alteração mais recente para a mais antiga, ele:
+- Ele pergunta antes de cada harness, a menos que você passe `--yes`. Quando não pode perguntar (saída
+  JSON ou sem terminal), para com `rollback.confirmation_required` (código de
+  saída `1`) até você passar `--yes`.
+- `--harness all` abrange todos os harnesses registrados, incluídos os que
+  `exclude_harnesses` do perfil pula durante uma instalação. Um harness sem instalação registrada
+  conta como falha, e a execução continua com os demais.
+- Uma instalação pode ser revertida enquanto o registro dela estiver entre os 10 mais recentes daquela
+  pasta de instalação. [`apothem backups prune`](/docs/cli-reference/backups) pode reduzir
+  esse número uma vez. Um id mais antigo informa `rollback.no_record`; copie os arquivos dele à
+  mão do conjunto de backup, se você ainda o tiver.
 
-- restaura cada arquivo e cada diretório que a instalação sobrescreveu a partir
-  do backup que a instalação capturou, no caminho registrado (um diretório que a
-  instalação substituiu é restaurado exatamente, sem os arquivos que a
-  instalação adicionou a ele);
-- remove cada arquivo e cada diretório que a instalação criou, desde que ainda
-  tenha o conteúdo que essa instalação gravou: um arquivo que você criou nesse
-  caminho desde então, ou um que você editou, permanece com uma linha `Warning:`
-  (uma entrada `warnings` com `--json`), assim como uma pasta que o contém. Uma
-  pasta vazia dentro de uma pasta que a instalação criou é removida, incluindo
-  uma que você criou. A linha lista cada arquivo que foi mantido, incluindo os
-  arquivos dentro de uma pasta mantida, quer uma restauração tenha falhado ou
-  não, e a entrada `warnings` os lista como `files`. Uma instalação registrada por
-  um lançamento anterior não diz o que gravou, e o rollback não compara nada com
-  este lançamento, então o que ela criou permanece: cada um desses caminhos
-  recebe uma linha `Warning:` dizendo que o rollback não consegue saber se ele é
-  do Apothem. Ele também recoloca qualquer caminho do layout legado que a
-  instalação tenha removido. Um caminho que o lançamento atual não remove mais
-  (uma pasta que pode conter seus próprios arquivos) é restaurado apenas onde
-  faltam arquivos: todo arquivo que está lá agora é mantido, e a saída nomeia o
-  backup usado. Um arquivo que ele não consegue gravar é listado para você copiar
-  manualmente, e o rollback então sai com 2 (parcial) quando gravou qualquer
-  outro arquivo.
-  Um caminho que agora é um link (um link simbólico ou uma junção do Windows), ou
-  um arquivo onde o backup tem uma pasta ou o contrário, nunca é gravado através
-  dele. Nada é restaurado ali, e nada é restaurado também quando o backup do
-  caminho não existe mais. O rollback ainda sai com 0 e imprime uma linha
-  `Warning:` (uma entrada `warnings` com `--json`) que nomeia o backup do qual
-  copiar manualmente. O rollback alcança essa instalação apenas enquanto o
-  registro dela estiver entre os 10 mais recentes mantidos (abaixo).
-  `apothem backups prune --keep N` reduz para `N` uma vez; a próxima instalação,
-  atualização, desinstalação ou rollback reduz para 10 novamente. O próprio
-  conjunto de backup permanece mesmo depois que o registro sai, então copiar os
-  arquivos dele manualmente é o caminho de volta confiável;
-- remove os armazenamentos de dados compartilhados (`memory`, `contexts`,
-  `learning`) que a instalação criou, a menos que outro harness instalado ainda
-  os use;
-- remove os diretórios que a instalação criou, assim que estiverem vazios.
+## O que uma reversão muda
 
-Um arquivo ou uma pasta no seu diretório pessoal que outras instalações também
-usam (uma pasta de skills, ou `~/.config/apothem/`) é tratado como os
-armazenamentos de dados compartilhados: o rollback o mantém enquanto outra
-instalação ainda o lista, e o restaura ou remove somente para a última instalação
-que o usa. Uma pasta que esta instalação encontrou já existente (uma segunda
-ferramenta instalada depois da primeira) sai com a última instalação que a usa
-quando quem a criou foi uma instalação que desde então deixou de usá-la, de modo
-que reverter todas as ferramentas não deixa nada para trás, mesmo quando a
-ferramenta que criou a pasta foi instalada novamente ou atualizada nesse meio
-tempo. Uma pasta que o Apothem removeu e que você mesmo recolocou, a partir de um
-backup, por exemplo, é sua: um rollback a mantém. Um rollback reverte apenas a
-instalação registrada com a sua pasta pessoal escrita como ela está quando o
-rollback é executado. Quando a mesma ferramenta também foi instalada com a sua
-pasta pessoal escrita de outra forma (através de um link para ela, ou com outra
-combinação de maiúsculas e minúsculas no Windows ou no macOS), essa instalação
-ainda usa as pastas compartilhadas e as mantém. Os arquivos na própria pasta da
-ferramenta são tratados um a um: reverter a instalação que os gravou primeiro
-remove os que a outra instalação deixou como estavam, como seus scripts de hook,
-e mantém com um aviso os que a outra instalação regravou, como seu arquivo de
-instruções. Execute `apothem update` com a sua pasta pessoal escrita da outra
-forma em seguida, para que essa instalação passe novamente no `apothem verify`.
-Um rollback executado com a sua pasta pessoal escrita dessa forma também reverte
-essa instalação. Quando o registro de uma instalação que poderia usar a pasta não
-pode ser lido, o rollback para com um erro antes de alterar qualquer coisa e não
-grava nenhum registro `rollback`; repare o registro e execute-o novamente.
+- **Arquivos que a instalação sobrescreveu** voltam a partir do backup que ela fez. Uma pasta que ela
+  substituiu volta exatamente como era, sem os arquivos que a instalação adicionou.
+- **Arquivos que a instalação criou** são removidos enquanto ainda têm o conteúdo que ela
+  gravou. Um arquivo que você editou, ou criou nesse caminho depois, permanece com uma linha
+  `Warning:`, assim como a pasta que o contém.
+- **`memory/`, `contexts/` e `learning/`** são removidas quando a instalação as criou, nenhum
+  outro harness instalado as usa e elas ainda estão vazias. Uma que contém
+  entradas suas permanece com uma linha `Warning:`, e a próxima instalação a usa.
+- **Pastas que a instalação criou** são removidas quando ficam vazias. Uma pasta vazia que você
+  criou dentro de uma skill ou de outra pasta que ela copiou também é removida.
+- **Pastas de um layout antigo** que a instalação apagou voltam. Uma que possa
+  conter arquivos seus recebe de volta apenas os arquivos que agora faltam. Um arquivo que ela não
+  consegue gravar é listado para você copiar à mão, e a reversão sai com `2` (`1`
+  quando não mudou mais nada). Nada é restaurado onde o caminho agora é um
+  link, onde há um arquivo no lugar de uma pasta (ou o contrário) ou
+  onde o backup não existe mais: um `Warning:` indica o backup de onde copiar.
 
-Um rollback também para antes de alterar qualquer coisa, e não grava nenhum
-registro `rollback`, quando um link leva a pasta da ferramenta para fora do seu
-diretório pessoal: um `CODEX_HOME` ou `XDG_CONFIG_HOME` escrito dentro do seu
-diretório pessoal, como `~/work/tool`, em que `~/work` se tornou um link para
-outra unidade depois da instalação. No Windows, uma junção conta como um link. O
-erro diz `rollback
-refused: target path crosses a link` e nomeia o link e a pasta para a qual ele
-leva, e o comando sai com 1 sem pedir confirmação antes. Faça o link levar a uma
-pasta dentro do seu diretório pessoal, ou substitua-o pela própria pasta, e
-execute o rollback novamente. Uma pasta que você escreve como um caminho fora do
-seu diretório pessoal é seguida.
+Tudo o que ela remove ou substitui é copiado antes para `~/.apothem/backups/`, portanto
+você pode desfazer uma reversão à mão.
 
-Tudo o que o rollback remove ou substitui é primeiro copiado para a raiz de
-backup do Apothem (`~/.apothem/backups/`), de modo que o próprio rollback pode
-ser desfeito manualmente. Em seguida, o rollback anexa um registro `rollback` ao
-ledger do harness. Reverter uma instalação mais antiga restaura ou remove apenas
-os destinos que essa instalação mais antiga registrou e descarta todas as
-instalações posteriores a ela das instalações ativas do ledger, na mesma raiz.
-Os arquivos que uma instalação posterior adicionou fora desses destinos
-permanecem no lugar.
+Reverter uma instalação mais antiga toca apenas no que aquela instalação registrou e também
+retira das instalações ativas todas as posteriores na mesma pasta. Os arquivos que uma instalação
+posterior adicionou em outros lugares permanecem.
 
-O ledger mantém os 10 registros de instalação mais recentes por raiz de
-instalação (com os backups que eles referenciam); uma instalação mais antiga não
-pode mais ser revertida por id e relata `rollback.no_record`.
-[`apothem backups prune`](/docs/cli-reference/backups) reduz esse limite sob
-demanda e nunca remove o backup a partir do qual a instalação mais recente
-restaura.
+Uma instalação feita por uma versão anterior pode não informar o que gravou. A reversão então
+restaura os arquivos que ela sobrescreveu e deixa os que ela criou, com um `Warning:`
+onde consegue citá-los.
 
-Um registro de instalação de um lançamento anterior que não marca quais arquivos
-a instalação criou é revertido restaurando apenas os arquivos sobrescritos.
+### Pastas compartilhadas na sua pasta do usuário
 
-A confirmação é solicitada por harness, a menos que `--yes` seja fornecido.
-Quando nenhum prompt é possível — `--format json` (o texto do prompt
-corromperia o documento JSON único) ou um shell não interativo (sem TTY) —, o
-comando recusa de antemão com um erro estruturado
-`rollback.confirmation_required` (saída 1), a menos que `--yes` seja fornecido.
-`--install-id` e `--last` selecionam a passagem de instalação e são mutuamente
-exclusivos.
+Uma pasta de skills, ou `~/.config/apothem/`, permanece enquanto outra instalação a listar,
+e é restaurada ou removida com a última instalação que a usa. Uma pasta que você mesmo colocou
+de volta é sua e permanece.
 
-Um rollback com `--harness all` é deliberadamente exaustivo: ele cobre todos os
-harnesses registrados, incluindo os que o `exclude_harnesses` do perfil pula durante
-a instalação. Restaurar o estado anterior à instalação é uma operação de limpeza,
-então ele alcança registros que uma instalação anterior mais ampla possa ter
-deixado. Um harness sem nenhuma instalação registrada falha como uma linha
-`"outcome": "error"` em `results` (consulte a saída JSON), e a execução continua com
-os demais harnesses. Em seguida, o comando sai com código 1 quando nada foi revertido,
-ou com código 2 (resultado parcial) quando pelo menos um destino foi revertido e
-uma falha também foi registrada.
+Uma ferramenta instalada duas vezes, com a sua pasta do usuário escrita de duas formas (por meio de um link para
+ela, por exemplo), conta aqui como duas instalações. Reverter uma pode remover arquivos de que a
+outra ainda precisa. Depois disso, com a sua pasta do usuário escrita da outra forma, execute
+`apothem update` para reparar essa instalação, ou `apothem rollback` para revertê-la também.
+
+### Quando ela para antes de mudar qualquer coisa
+
+- `rollback refused: target path crosses a link` (código de saída `1`): um link leva a
+  pasta da ferramenta para fora da sua pasta do usuário, como um `CODEX_HOME` em
+  `~/work/tool` com `~/work` ligado a outra unidade. No Windows, uma junção
+  conta como link. Faça o link apontar para uma pasta dentro da sua pasta do usuário, ou
+  substitua-o pela própria pasta, e execute de novo. Uma pasta que você escreve como um
+  caminho fora da sua pasta do usuário é seguida.
+- O registro de uma instalação que poderia usar uma pasta compartilhada não pode ser lido. Repare
+  o registro e execute de novo.
 
 ## Opções
 
 | Opção | Descrição |
 |---|---|
-| `--harness NAME` | Adaptador de harness a reverter, ou `all` para o conjunto de todo o registro (obrigatório). |
-| `--install-id ULID` | Reverte a passagem de instalação indicada, se ela ainda estiver em vigor. Padrão: a instalação mais recente ainda em vigor. |
-| `--last` | Reverte a instalação mais recente ainda em vigor (o padrão; a forma explícita). Mutuamente exclusivo com `--install-id`. |
-| `--yes` | Pula o prompt de confirmação por harness. |
-| `--project PATH` | Raiz do projeto para os harnesses com escopo de projeto. Obrigatório quando o conjunto selecionado inclui adaptadores com escopo de projeto. |
-| `--quiet`, `-q` | Suprime a saída informativa; apenas erros são emitidos. |
-| `--verbose`, `-v` | Aceito por consistência com os outros comandos; este comando não imprime saída adicional. |
+| `--harness NAME` | Harness a reverter, ou `all` (obrigatório). |
+| `--install-id ULID` | Reverte esta instalação, se ela ainda estiver em vigor. |
+| `--last` | Reverte a instalação mais recente ainda em vigor (o padrão). Não pode ser combinada com `--install-id`. |
+| `--yes` | Pula o pedido de confirmação. |
+| `--project PATH` | Pasta do projeto. Obrigatória quando um harness de projeto é selecionado, portanto também com `all`. |
+| `--quiet`, `-q` | Imprime apenas erros. |
+| `--verbose`, `-v` | Aceita por consistência; não imprime nada a mais. |
 | `--format plain\|json` | Formato de saída (padrão: `plain`). |
-| `--json` | Abreviação de `--format json`. |
+| `--json` | Atalho para `--format json`. |
 | `--no-color` | Desativa os códigos de cor ANSI na saída. |
 | `-h`, `--help` | Mostra a ajuda e sai. |
 
 ## Saída JSON
-
-O exemplo é o envelope de um único harness nomeado. Com `--harness all`,
-`harness` é `all`, `output_path` é `null`, e `results` traz as linhas de cada
-harness selecionado.
 
 ```json
 {
@@ -177,59 +116,48 @@ harness selecionado.
 }
 ```
 
-Cada alvo restaurado ou removido aparece em `results` com
-`"operation": "rollback"` e um `outcome` de `created` ou `updated` (e em
-`files_written`); a `message` informa se o caminho foi restaurado ou removido.
-Uma restauração com falha (por exemplo, um backup que foi excluído) é
-`"outcome": "error"`. Uma instalação que não registrou nenhuma alteração é
-relatada com `"outcome": "skipped"`. Um caminho removido onde nada foi
-restaurado (agora é um link, um arquivo está onde o backup tem uma pasta ou o
-contrário, ou o backup dele não existe mais) é uma linha `skipped` em `results` e
-também uma entrada em `warnings`, e o rollback ainda sai com 0:
+Com `--harness all`, `harness` é `"all"` e `output_path` é `null`. Cada
+caminho tem uma linha em `results` com `"operation": "rollback"`:
 
-```json
-{
-  "harness": "claude-code",
-  "outcome": "advisory",
-  "operation": "rollback",
-  "path": "C:\\Users\\Example\\.claude\\commands",
-  "message": "left in place: C:\\Users\\Example\\.claude\\commands is now a link, so nothing was restored there; copy what you need from C:\\Users\\Example\\.apothem\\backups\\20261001T000000Z\\claude_code\\.claude\\commands"
-}
-```
+| `outcome` | Significado |
+| --- | --- |
+| `created`, `updated` | Restaurado ou removido, como `message` informa. O caminho também está em `files_written`. |
+| `skipped` | A instalação não registrou mudanças, ou nada foi restaurado nesse caminho. O segundo caso também tem uma entrada em `warnings`. |
+| `error` | Uma restauração falhou, por exemplo porque o backup dela não existe mais. |
 
-Um resultado recusado em um link nomeia o link em `detail.symlink` e a pasta para
-a qual ele leva em `detail.leads_to`, como no
-[`apothem install`](/docs/cli-reference/install#json-output).
+Um caminho mantido com um aviso é uma entrada de `warnings` que lista os `files` mantidos. Uma
+recusa em um link indica o link em `detail.symlink` e a pasta para onde ele leva
+em `detail.leads_to`.
 
-Quando não existe nenhum registro de
-instalação correspondente para um único harness nomeado, o comando relata um
-erro `rollback.no_record` com `"status": "error"`, e um `--install-id` de uma
-instalação já revertida ou desinstalada relata `rollback.already_reversed`.
-Depois que o ledger descartou esse registro (veja acima), esse id relata
-`rollback.no_record` em vez disso. Com `--harness all`, um
-harness sem nenhum registro correspondente é, em vez disso, uma linha
-`"outcome": "error"` em `results`.
+Códigos de erro para um único harness:
+
+| Código | Significado |
+| --- | --- |
+| `rollback.no_record` | Não há instalação correspondente registrada. |
+| `rollback.already_reversed` | Aquele `--install-id` já foi revertido ou desinstalado. Nada muda. |
+| `rollback.ledger_corrupt` | O registro de instalação do harness não pode ser lido. |
+| `rollback.conflicting_selectors` | Você passou `--install-id` e `--last` juntas. |
+| `rollback.confirmation_required` | O comando não pôde perguntar, e `--yes` não foi passada. |
 
 ## Exemplos
 
 ```bash
 apothem rollback --harness claude-code --last
 apothem rollback --harness claude-code --install-id 01J9Z… --yes
-apothem rollback --harness cursor --project . --last --json
+apothem rollback --harness grok-build --project . --last --json
 ```
 
 ## Códigos de saída
 
 | Código | Significado |
 |---|---|
-| 0 | Revertido com sucesso, ou nada a reverter (a instalação não registrou nenhuma alteração); também quando um caminho removido foi deixado no lugar com uma linha `Warning:` (uma entrada `warnings` com `--json`) |
-| 1 | Erro esperado — nenhum registro de instalação, seletores conflitantes, harness desconhecido, raiz do projeto ausente, ou confirmação recusada ou indisponível (modo não interativo ou JSON sem `--yes`) |
-| 2 | Resultado parcial — pelo menos um destino foi revertido e uma falha também foi registrada (uma restauração com falha ou, com `--harness all`, um harness sem registro de instalação) |
-| 64 | Erro de uso: uma opção ou um comando desconhecido, ou um valor de opção ausente ou inválido. Com `--json`, o erro é um envelope JSON com o código `cli.usage`. |
+| 0 | Revertido, ou a instalação não registrou mudanças. Também quando um caminho foi deixado no lugar com uma linha `Warning:`. |
+| 1 | Nada foi revertido: sem registro de instalação, seletores em conflito, harness desconhecido, pasta de projeto ausente, um link recusado, ou confirmação negada ou indisponível. |
+| 2 | Feito em parte: algo foi revertido e algo falhou, como uma restauração ou, com `all`, um harness sem registro de instalação. |
+| 64 | Erro de uso: opção ou comando desconhecido, ou valor de opção ausente ou inválido. Com `--json`, o erro é um envelope JSON com o código `cli.usage`. |
 
 ## Veja também
 
-- [apothem install](/docs/cli-reference/install) — instala uma configuração de harness
-- [apothem update](/docs/cli-reference/update) — reinstala a partir do perfil compartilhado atual
-- [apothem uninstall](/docs/cli-reference/uninstall) — remove uma configuração de harness
-- [apothem status](/docs/cli-reference/status) — relata o estado de instalação, de verificação e de desvio
+- [apothem backups](/docs/cli-reference/backups): apagar conjuntos de backup antigos
+- [apothem uninstall](/docs/cli-reference/uninstall): remover a configuração de um harness
+- [apothem status](/docs/cli-reference/status): estado de instalação, verificação e divergência

@@ -1,10 +1,9 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # CodeBuddy Standard Convention Pin
 
 ## Snapshot
 
-- Snapshot date: 2026-11-28
+- Snapshot date: 2026-12-22
+- Snapshot note (IDE 5.0, 2026-12-22): the vendor pages under Vendor Sources were read again on 2026-12-22, except the Chinese mirror of the hooks page. CodeBuddy Code is at 2.191.3 (2026-12-15), and the IDE reached 5.0.0 on 2026-12-04, with its Rules, Subagents and hooks pages rewritten and a new upgrade page (<https://www.codebuddy.ai/docs/ide/Getting-Started/Upgrade-5.0>). The IDE now documents flat `.md` rule files, the `disallowedTools` and `maxTurns` agent keys, what a removed tool name does and what `tools: []` means, so two open questions close and two narrow. The two products differ on the key a PreToolUse hook rewrites input with (see Hooks). IDE 5.0 also rejects an imported skill without valid YAML, `name` and `description`, ignores `disable: true` in a `SKILL.md`, and may run commands on Windows through PowerShell instead of `Bash`, which matters to any later `Bash` matcher or an agent whose only shell tool is `Bash`. In CodeBuddy Code, 2.181.0 renamed plugin MCP tools, so older hook matchers no longer match them (Apothem ships no CodeBuddy plugin), and 2.188.0 stopped losing plain-text SessionStart and UserPromptSubmit output. The changelog and the IDE release notes were searched by keyword, not read in full, and neither product was run. Previous 2026-11-28.
 - Snapshot note (full re-read): every vendor page listed under Vendor Sources was re-read on 2026-11-28, through the vendor site and, for the hooks page, its official Chinese mirror. Every claim below still holds, with these corrections and additions: the hooks page gives a stdin example for its ten matrix events but an exit-code row for nine (PostCompact is observational and has none); the plugins-reference event table now lists 26 events with a one-line trigger each (the hooks overview still names 27, adding `Setup`); the hooks page's frontmatter section names four hook types (`command`, `prompt`, `agent`, `http`) and limits `prompt` to Stop, UserPromptSubmit and PreToolUse; `disableAllHooks` is documented on the Settings page, not the hooks page; CodeBuddy adds `.codebuddy/settings.local.json` to `.gitignore` itself; the memory page also documents user rules in `~/.codebuddy/rules/*.md` and a `CODEBUDDY.local.md`; the sub-agents page adds `Defer(X)`/`NoDefer(X)` tool modifiers and shows `tools` as a YAML list in some examples; the Settings page's tool table makes WebFetch and WebSearch documented vendor tools (see Web-Fetch Surface). The old `/docs/ide/Rules` address still answers 200 with the same 3,920-byte shell every unknown `/docs/` address gets. Previous 2026-11-03.
 - Snapshot note (rules page): the IDE Rules page moved to `/docs/ide/User-guide/Rules` and was re-read there on 2026-11-03, together with the rules section of the CLI memory page. The old address still answers 200 with the same empty page that every unknown address under `/docs/` gets, and only a browser script sends it on to the new one. Where the vendor URL check can reach `www.codebuddy.ai` (not from GitHub's runners, which it reports as unroutable) it therefore counts any `/docs/` address as fine, so the move was found by hand. The IDE page describes one folder per rule holding a `RULE.mdc` file; the flat `.codebuddy/rules/*.md` layout the adapter writes is the one the CLI memory page documents (see Official Surface Refresh). Previous 2026-10-28.
 - Snapshot note (hooks): the adapter now registers hooks. The CLI hooks and hooks-guide pages were re-read on 2026-10-28 (the hooks page through its official Chinese mirror, as raw Markdown, and through the vendor site) to settle which events deliver `additionalContext`. Previous 2026-10-27.
@@ -13,7 +12,7 @@
 - Snapshot note (skills): the adapter now installs skills and command skills at CodeBuddy's own `~/.codebuddy/skills/` and the rules and templates corpus at `~/.config/apothem/`. The CodeBuddy skills page was read on 2026-10-24.
 - Snapshot note: refreshed against `www.codebuddy.ai/docs`. Correction: MCP servers live in `.mcp.json` at the project root and `~/.codebuddy/.mcp.json`, not in `.codebuddy/settings.json` as the earlier pin said. CodeBuddy Code also reads `AGENTS.md` as project memory when no `CODEBUDDY.md` exists. Previous 2026-06-25.
 - Adapter source: `src/apothem/harnesses/codebuddy/`
-- Evidence level: vendor-doc pinned (living docs; no-immutable-source exception). Every page under Vendor Sources was re-read on 2026-11-28. No CodeBuddy source code was read, so runtime behavior the docs do not state is unverified. No vendor-native UI claim is made here.
+- Evidence level: vendor-doc pinned (living docs; no-immutable-source exception). Each entry under Vendor Sources gives the date it was last read. No CodeBuddy source code was read, so runtime behavior the docs do not state is unverified. No vendor-native UI claim is made here.
 
 ## Official Surface Refresh
 
@@ -30,17 +29,20 @@
   in `~/.codebuddy/rules/*.md`, loaded before project rules so project rules
   win; the adapter writes none. The adapter writes only this
   dedicated file and never clobbers operator rules.
-- IDE rules layout: the IDE Rules page (`#project-rules`, re-read 2026-11-28)
-  says "Each rule corresponds to a folder containing a `RULE.mdc` file", and
-  its rule types table (`#rule-types`) says Always rules apply to every chat
-  session. The page does not say whether the IDE also loads a plain `.md` file
-  in `.codebuddy/rules/`.
-- TODO(clarify): whether the CodeBuddy IDE loads the flat
-  `.codebuddy/rules/apothem-rules.md` the install writes, or only
-  `.codebuddy/rules/<name>/RULE.mdc` folders. The docs do not settle it and no
-  IDE run has checked it; the CLI memory page's IDE compatibility section
-  (`#compatibility-with-codebuddy-ide`) says both products support rules and
-  names no file layout. The install keeps the layout CodeBuddy Code documents.
+- IDE rules layout: the IDE Rules page (`#rule-file-format`, read 2026-12-22)
+  says rules are `.md` files (`.mdc` is also supported) in `.codebuddy/rules/`,
+  subfolders allowed, so it covers the flat `apothem-rules.md` the install
+  writes. The IDE treats a missing `alwaysApply` as `false`, where CodeBuddy
+  Code defaults to `true`; Apothem's template writes `true`, which the page
+  calls an Always rule, loaded in full in every conversation. The page shows a
+  reminder when one rule passes 10,000 characters; the rendered file is under
+  7,000 bytes. This is read from the docs; no IDE run has checked it. The IDE page
+  documents `description` (read 2026-12-24): what the rule is for, required for
+  the Agent Requested type. The CLI memory page lists only `enabled`,
+  `alwaysApply` and `paths` for a rule. Apothem's rule carries a `description`
+  and is an Always rule, so nothing depends on it. The CLI
+  memory page's compatibility section
+  (`#compatibility-with-codebuddy-code-ide`) says both products support rules.
 - Memory: `CODEBUDDY.md` or `.codebuddy/CODEBUDDY.md` (project) and
   `~/.codebuddy/CODEBUDDY.md` (user), plus a personal `CODEBUDDY.local.md` the
   page says is added to `.gitignore` automatically. When a project has no `CODEBUDDY.md`,
@@ -93,7 +95,7 @@
   `allowUntrustedFrontmatterHooks` is on.
 - Agent tools (re-read 2026-11-28): the sub-agents page says a sub-agent can use
   any of CodeBuddy Code's internal tools and points to the Settings page for the
-  complete list. That page's "Tools Available to CodeBuddy" table names
+  complete list. That page's "Tools Available to CodeBuddy Code" table names
   AskUserQuestion, Bash, Edit, ExitPlanMode, Glob, Grep, LSP, MultiEdit,
   NotebookEdit, Read, Skill, SlashCommand, Task, TaskCreate, TaskGet, TaskList,
   TaskOutput, TaskStop, TaskUpdate, WebFetch, WebSearch and Write (TaskOutput
@@ -103,7 +105,7 @@
   is in that vocabulary, in the source order, so PowerShell, Monitor, Artifact
   and TodoWrite, which neither page names, are left out. A source denial of
   MultiEdit and NotebookEdit (citation-auditor and research-scout) and of
-  TaskCreate and TaskUpdate (twelve of the fourteen agents) is carried. A source tool
+  TaskCreate and TaskUpdate (ten of the twelve agents) is carried. A source tool
   with a pattern, such as `Bash(rm *)`, has no form in a comma list: as a grant it
   is left out, and as a denial it denies the whole tool. A source with `tools` is
   never widened: the allowlist stays, and an allowlist that loses every name is
@@ -113,27 +115,30 @@
   `.claude-plugin/`, beside `.workbuddy-plugin/`, behind the preferred
   `.codebuddy-plugin/`), so the Claude Code adapter's agents do not reach it and the
   native folder is the only route.
-- The IDE Subagents page uses the same two folders but its example shows the
-  keys `agentMode`, `enabled` and `enabledAutoRun` (re-read 2026-11-28), and none of `permissionMode`,
-  `skills`, `mcpServers` or `disallowedTools`. The adapter writes the CLI keys.
+- The IDE Subagents page (read 2026-12-22) uses the same two folders and
+  documents `disallowedTools`, `maxTurns`, `permissionMode`, `skills` and
+  `mcpServers`, so it covers every key the adapter writes. `agentMode`,
+  `enabled` and `enabledAutoRun` no longer take effect (upgrade page). Agents a
+  user starts by hand live in `.codebuddy/manual-agents/`, which the IDE's
+  Settings page manages; the adapter writes none there.
 - The vendor also documents slash commands and plugins. The adapter authors
   neither. It does author hooks (next section). The Mods middleware layer is a
   separate TypeScript surface that Apothem does not write.
 - TODO(clarify): how CodeBuddy treats an agent-file frontmatter key it does not
   list is not documented.
-- TODO(clarify): whether the IDE accepts the CLI keys the adapter writes
-  (`disallowedTools` and `maxTurns`) is not documented; its Subagents page shows
-  no `disallowedTools`.
-- TODO(clarify): the docs do not say whether an unknown name in `tools` or
+- Unknown tool names: IDE 5.0 ignores a removed tool in `tools`, and an agent
+  whose list resolves to nothing cannot start (upgrade page, read 2026-12-22).
+- TODO(clarify): the CLI docs do not say whether an unknown name in `tools` or
   `disallowedTools` is ignored or rejected; the adapter writes only the names the
   Settings and sub-agents pages show for that reason.
-- TODO(clarify): the docs do not say what an empty `tools` string means. The
-  adapter writes it only when a source allowlist loses every name, which no
-  current Apothem agent does.
+- TODO(clarify): the docs do not say what an empty `tools` string means. Both
+  products document the list form, `tools: []`, as granting no built-in tools
+  (read 2026-12-22). The adapter writes the empty string only when a source
+  allowlist loses every name, which no current Apothem agent does.
 
 ## Hooks
 
-Re-read 2026-11-28 (<https://www.codebuddy.ai/docs/cli/hooks>,
+Re-read 2026-12-22 (<https://www.codebuddy.ai/docs/cli/hooks>,
 <https://www.codebuddy.ai/docs/cli/hooks-guide>). Hooks are Beta and need
 CodeBuddy Code v1.16.0 or later.
 
@@ -150,7 +155,9 @@ CodeBuddy Code v1.16.0 or later.
   `http`. The page documents a single `command`
   string and no `args` array, so the adapter writes the command form only, with
   no `statusMessage` and no `async`. The default timeout is 60 s, and `timeout`
-  is in seconds. Identical commands are deduplicated. `disableAllHooks` in the
+  is in seconds. Apothem gives both of its entries 30 s, the limit its other
+  foreground hooks use: the vendor documents no lower cap, and the handler's own
+  10 s target leaves room inside it for a slow first interpreter start. Identical commands are deduplicated. `disableAllHooks` in the
   settings turns every hook off (the Settings page documents it; the hooks page
   does not name it); it is the vendor's kill switch, beside
   Apothem's `APOTHEM_HOOKS_DISABLE=1`.
@@ -172,13 +179,20 @@ CodeBuddy Code v1.16.0 or later.
 - Where `additionalContext` reaches the model: SessionStart, UserPromptSubmit
   and PostToolUse document `hookSpecificOutput.additionalContext`. PreToolUse
   documents only `permissionDecision` (`allow`, `deny` or `ask`),
-  `permissionDecisionReason` and `modifiedInput` (re-read 2026-11-28 on the
-  vendor page and the Chinese mirror), so a guard that speaks through `additionalContext` there is
-  not known to be delivered. Apothem registers SessionStart (the bootstrap) and
+  `permissionDecisionReason` and `modifiedInput` (re-read 2026-12-22), so a
+  guard that speaks through `additionalContext` there is not known to be
+  delivered. PostToolUse also documents `updatedToolOutput`, which replaces the
+  tool result. Apothem registers SessionStart (the bootstrap) and
   PostToolUse (the proactive-compaction tracker), and registers no PreToolUse
   guard, no Stop gate, no compaction hook, no NotebookEdit or AskUserQuestion
   guard and no conformity-gate hook. The envelope the dispatcher writes is
   Claude's, which CodeBuddy reads (`--contract codebuddy` changes no byte of it).
+- Rewritten tool input: the products name the PreToolUse key differently. The
+  IDE hooks page says a hook should return `hookSpecificOutput.updatedInput` and
+  that `modifiedInput` does not rewrite arguments in 5.0. The CLI hooks page
+  shows only `modifiedInput`, while the CLI changelog for 2.184.0 (2026-11-13)
+  names `updatedInput`. No Apothem hook rewrites tool input, so the dispatcher
+  writes neither key; one that ever does should write `updatedInput`.
 - Matcher: a case-sensitive regex over the tool name for PreToolUse and
   PostToolUse; `*`, an empty string or an omitted field matches all tools. The
   adapter writes `"matcher": "*"` for PostToolUse and omits the field for
@@ -201,7 +215,7 @@ CodeBuddy Code v1.16.0 or later.
   not settings files.
 - Files the adapter writes: the dispatcher tree at
   `<project>/.apothem/support/hooks/` (Apothem-owned; the project's
-  `.gitignore` snippet ignores `.apothem/*`) and the registration in the
+  `.gitignore` snippet ignores `.apothem/support/`) and the registration in the
   uncommitted `<project>/.codebuddy/settings.local.json`, key-merged: the
   operator's own hooks and keys stay, and an uninstall removes only the handlers
   that tells Apothem's entry apart by what its command runs (the `.apothem/support/<harness>/hooks/dispatch.py` path with a `--contract` argument, read from the command text alone, so the project path it was written under does not matter and an operator's own `hooks/dispatch.py` or `python -m apothem.conformity.gate` is never taken for Apothem's). An uninstall that finds the file unreadable (comments, trailing commas) while it still names the dispatcher leaves it as it is and reports the entry as skipped, with the reason, instead of a success. `verify` requires the file to hold at least one such entry. A project or interpreter path holding `$`, a backtick, a double quote, a backslash or a control character is refused at install (the plan validation reports it before anything is written): one escape rule cannot serve `sh`, Git Bash and PowerShell, and inside the quoted command such a path runs a different file. Each command
@@ -216,13 +230,16 @@ CodeBuddy Code v1.16.0 or later.
 - TODO(clarify): whether PreToolUse consumes `additionalContext` is not
   documented; until a probe shows it does, the PreToolUse guards stay
   unregistered.
-- TODO(clarify): the matcher for a sub-agent spawn is `Task` on the hooks page
-  and the spawning tool is named `Agent` on the sub-agents page; no sub-agent
-  matcher is registered.
+- TODO(clarify): the matcher for a sub-agent spawn is `Task` on the CLI hooks
+  page, while the CLI sub-agents page names the tool `Agent`; IDE 5.0 renamed the
+  matcher from `Task` to `Agent` (IDE hooks page). No sub-agent matcher is
+  registered.
 - TODO(clarify): the payload, matcher and blocking behavior of the seventeen
-  name-only events, and whether the IDE (which documents seven events and says
-  project configuration overrides user configuration, against the CLI's
-  "merged") reads a CLI settings file the same way.
+  name-only events, and whether the IDE reads a CLI settings file the same way.
+  The IDE hooks page describes seven events, names Notification and SubagentStop
+  as well in its 5.0 section, and contradicts itself on scopes: it says project
+  configuration "overrides" user configuration, and in the 5.0 section that
+  configurations are "merged by event" (read 2026-12-22).
 - TODO(clarify): whether CodeBuddy trims or caps `additionalContext` is not
   documented; the SessionStart bootstrap is a few kilobytes.
 - TODO(clarify): the support tree at `<project>/.apothem/support/hooks/` is the
@@ -232,7 +249,7 @@ CodeBuddy Code v1.16.0 or later.
   so one uninstall would remove the other's dispatcher. Either give the shared
   project tree ledger-counted sharing, as the `${USER_HOME}` folders have, or nest
   one tree per harness, before another adapter targets this path.
-- TODO(clarify): Apothem's `.gitignore` snippet ignores `.apothem/*` but not
+- TODO(clarify): Apothem's `.gitignore` snippet ignores `.apothem/support/` but not
   `.codebuddy/settings.local.json`. CodeBuddy's directory-structure page says
   CodeBuddy Code adds that file to `.gitignore` itself (re-read 2026-11-28), and
   the Settings page says it configures git to ignore it; the install does not
@@ -244,54 +261,73 @@ CodeBuddy Code v1.16.0 or later.
 
 ## Web-Fetch Surface
 
-Read 2026-11-28 (<https://www.codebuddy.ai/docs/cli/settings>). The Settings
-page's "Tools Available to CodeBuddy" table lists `WebFetch` and `WebSearch`
+Read 2026-12-22 (<https://www.codebuddy.ai/docs/cli/settings>). The Settings
+page's "Tools Available to CodeBuddy Code" table lists `WebFetch` and `WebSearch`
 as built-in tools, both marked as needing permission; network reach under
 the sandbox is governed by WebFetch permission rules, and there is no
 separate settings key for it. `capabilities.yml` records `web_fetch: "yes"`
 (changed 2026-11-29 from `discovery-pending`, together with the sweep state
 in `rules/agent-capability-discipline-matrix.md`).
 
+## Tool Presence Signals
+
+- Executable: the npm package `@tencent-ai/codebuddy-code` installs the commands `codebuddy` and `cbc`, among others (registry `bin` map; 2.191.3 read 2026-12-22). `apothem install` looks for either on PATH before `~/.codebuddy`.
+- Evidence: <https://registry.npmjs.org/@tencent-ai%2fcodebuddy-code/latest> and <https://www.codebuddy.ai/docs/cli/installation>, read 2026-12-22.
+
+## Browser and Computer Use
+
+- Capability: `computer_use` = browser **via-mcp**, desktop **via-mcp**.
+  The backing dimension for `rules/tool-use-discipline.md` §4 (the most
+  direct tool first; desktop control only where nothing else reaches).
+- Browser and desktop, via MCP: the Settings page's table of tools has WebFetch and WebSearch but no browser or desktop tool; an MCP server in `.mcp.json` can add one.
+- Evidence: <https://www.codebuddy.ai/docs/cli/settings> (living docs, no-immutable-source exception), read 2026-12-22.
+
+## Commit Attribution
+
+- Vendor-confirmed: `includeCoAuthoredBy` (boolean, default `true`) adds a `co-authored-by CodeBuddy` line to git commits and pull requests. The Settings page lists it in the `settings.json` options table without a scope; its command example, `codebuddy config set -g includeCoAuthoredBy false`, sits under the comment "Set global-only configuration (requires -g flag)", which points to the user file `~/.codebuddy/settings.json`.
+- Not set by the adapter: the only settings file Apothem writes is the project's `.codebuddy/settings.local.json` (its hooks); it leaves `.codebuddy/settings.json` to the operator, and under `~/.codebuddy/` it writes only `skills/`, never the user settings file. Whether a project-level value of this key is honored is unconfirmed.
+- Decision: the install does not write it. The key belongs to the operator's own settings file, which the adapter never touches; the docs page tells the operator how to turn the line off.
+- Evidence: <https://www.codebuddy.ai/docs/cli/settings> (living docs, no-immutable-source exception), read 2026-12-22.
+
 ## Vendor Sources
 
 Each entry gives its retrieval date.
 
-- <https://www.codebuddy.ai/docs/ide/User-guide/Rules#project-rules> (IDE project rules: one folder per rule holding a `RULE.mdc` file, the rule types, user rules; retrieved 2026-11-28. It moved from `/docs/ide/Rules`, which now serves an empty page that only a browser script redirects)
-- <https://www.codebuddy.ai/docs/cli/memory> (memory files, the `.codebuddy/rules/*.md` layout and rules frontmatter, `AGENTS.md` fallback, user rules; retrieved 2026-11-28)
-- <https://www.codebuddy.ai/docs/cli/skills> (skills; retrieved 2026-11-28)
-- <https://www.codebuddy.ai/docs/cli/mcp> (`.mcp.json` locations; retrieved 2026-11-28)
-- <https://www.codebuddy.ai/docs/cli/hooks> (hook files, schema, events, command contract, matcher, Windows shell, `additionalContext` per event, frontmatter-hooks gate, hook types; retrieved 2026-11-28)
-- <https://www.codebuddy.ai/docs/cli/hooks-guide> (the `/hooks` panel review of externally edited files, the `python3` and `$CODEBUDDY_PROJECT_DIR` command forms; retrieved 2026-11-28)
+- <https://www.codebuddy.ai/docs/ide/User-guide/Rules#rule-file-format> (IDE project rules: `.md` files in `.codebuddy/rules/`, `.mdc` also supported, the rule types, the frontmatter fields; retrieved 2026-12-22. It moved from `/docs/ide/Rules`, which now serves an empty page that only a browser script redirects)
+- <https://www.codebuddy.ai/docs/cli/memory> (memory files, the `.codebuddy/rules/*.md` layout and rules frontmatter, `AGENTS.md` fallback, user rules; retrieved 2026-12-22)
+- <https://www.codebuddy.ai/docs/cli/skills> (skills; retrieved 2026-12-22)
+- <https://www.codebuddy.ai/docs/cli/mcp> (`.mcp.json` locations; retrieved 2026-12-22)
+- <https://www.codebuddy.ai/docs/cli/hooks> (hook files, schema, events, command contract, matcher, Windows shell, `additionalContext` per event, frontmatter-hooks gate, hook types; retrieved 2026-12-22)
+- <https://www.codebuddy.ai/docs/cli/hooks-guide> (the `/hooks` panel review of externally edited files, the `python3` and `$CODEBUDDY_PROJECT_DIR` command forms; retrieved 2026-12-22)
 - <https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/hooks.md> (the official project mirror of the hooks page, raw Markdown in Chinese, re-read 2026-11-28 for the `additionalContext` rules; corroboration only)
-- <https://www.codebuddy.ai/docs/ide/Features/hooks> (the IDE hooks page, seven events, project configuration "overrides" user configuration; retrieved 2026-11-28)
-- <https://www.codebuddy.ai/docs/cli/sub-agents> (sub-agent folders, frontmatter keys, precedence, model fallback; retrieved 2026-11-28)
-- <https://www.codebuddy.ai/docs/cli/settings> (the "Tools Available to CodeBuddy" table, the complete tool list the sub-agents page points to, `disableAllHooks` and `allowUntrustedFrontmatterHooks`, the web-fetch tools; retrieved 2026-11-28)
-- <https://www.codebuddy.ai/docs/cli/codebuddy-dir> (project and user `agents/` folders and the project-over-user rule, `settings.local.json` auto-ignored; retrieved 2026-11-28)
-- <https://www.codebuddy.ai/docs/cli/plugins-reference> (fields a plugin agent accepts and the `.claude-plugin/` compatibility note, the 26-event table; retrieved 2026-11-28)
-- <https://www.codebuddy.ai/docs/ide/Features/Subagents> (IDE Subagents page, same two folders; retrieved 2026-11-28)
-- <https://www.codebuddy.ai/docs/cli/installation> (install methods: the npm package `@tencent-ai/codebuddy-code`, a Homebrew tap, and a native binary in beta; retrieved 2026-11-28)
+- <https://www.codebuddy.ai/docs/ide/Features/hooks> (the IDE hooks page, the 5.0 changes: `updatedInput`, the `Agent` matcher, configurations merged by event; retrieved 2026-12-22)
+- <https://www.codebuddy.ai/docs/cli/sub-agents> (sub-agent folders, frontmatter keys, precedence, model fallback; retrieved 2026-12-22)
+- <https://www.codebuddy.ai/docs/cli/settings> (the "Tools Available to CodeBuddy Code" table, the complete tool list the sub-agents page points to, `disableAllHooks` and `allowUntrustedFrontmatterHooks`, the web-fetch tools; retrieved 2026-12-22)
+- <https://www.codebuddy.ai/docs/cli/codebuddy-dir> (project and user `agents/` folders and the project-over-user rule, `settings.local.json` auto-ignored; retrieved 2026-12-22)
+- <https://www.codebuddy.ai/docs/cli/plugins-reference> (fields a plugin agent accepts and the `.claude-plugin/` compatibility note, the 26-event table; retrieved 2026-12-22)
+- <https://www.codebuddy.ai/docs/ide/Features/Subagents> (IDE Subagents page: same two folders, the agent keys, `tools: []`; retrieved 2026-12-22)
+- <https://www.codebuddy.ai/docs/ide/Getting-Started/Upgrade-5.0> (IDE 5.0: agent keys that no longer work, removed tools, skill import; retrieved 2026-12-22)
+- <https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/CHANGELOG.md> (the CodeBuddy Code changelog, in Chinese; searched by keyword 2026-12-22)
+- <https://www.codebuddy.ai/docs/cli/installation> (install methods: the npm package `@tencent-ai/codebuddy-code`, a Homebrew tap, and a native binary in beta; retrieved 2026-12-22)
+
+## Usage Signals
+
+- Usage signal: **none usable**, so Apothem registers no [usage pause](https://apothem.ahmedgad.com/docs/reference/hooks/#usage-pause) here; the save-state guidance in `rules/context-management.md` is the fallback.
+- What exists: the status line's JSON has the session, model, cost and `context_window`; no hook input has a quota field.
+- Evidence: <https://www.codebuddy.ai/docs/cli/statusline> and <https://www.codebuddy.ai/docs/cli/hooks>, read 2026-12-23.
 
 ## Discovery Targets
 
 - Discovery target: mcp_servers by 2027-04-15 — re-review whether Apothem should render the profile's MCP inventory into the project `.mcp.json` or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 
-## Recommended Postfix Rendering
-
-- Status: supported as plain text.
-- Mechanism: Apothem emits the literal ` (Recommended)` suffix in the option label. CodeBuddy rule templates preserve that suffix as authored.
-- Boundary: this pin does not claim a harness-native recommended-option widget. It only pins the text-rendered convention used by `rules/interactive-questions.md`.
-
 ## Long Context and Compaction
 
-- Status: profile-managed.
-- Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed, and restoring via the Blind Bootstrap sequence.
-- Boundary: this pin does not claim vendor-native autocompaction or a long-context size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
+- Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
+- Vendor compaction: automatic while `autoCompactEnabled` is on; `autoCompactWindow` (100,000 to 1,000,000 tokens) or `CODEBUDDY_AUTO_COMPACT_WINDOW` narrows the window it measures against. The page gives no default for the switch. The adapter sets none of them. Evidence: <https://www.codebuddy.cn/docs/cli/settings> (the vendor's Chinese site), read 2026-12-25.
 
 ## Large-Codebase Practice Projection
 
-- Layered context: declared in `capabilities.yml` under `layered_context_surface`; no vendor-native hierarchy is claimed beyond the adapter's documented file/template surface.
-- LSP symbol navigation: `tracked-gap` until a vendor-ratified plugin or tool surface is pinned.
-- Hook learning capture: routed through the `persistent-conventions-vigilance` artifact-evolution cycle; pass-class hooks stay silent and recurring findings become rule, skill, hook, or documentation updates.
+- Layered context, LSP navigation and hook learning: the [shared state](../README.md#what-every-pin-shares).
 
 ## Plugin-alone Persistence
 

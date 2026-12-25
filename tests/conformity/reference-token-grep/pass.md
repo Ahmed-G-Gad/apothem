@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Clean Fixture
 
 This page describes the product in its own voice. It references the

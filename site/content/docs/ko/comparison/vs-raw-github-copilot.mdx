@@ -1,43 +1,40 @@
 ---
-title: "Apothem 대 원시 GitHub Copilot 구성"
-description: "GitHub Copilot의 copilot-instructions.md를 직접 손으로 유지하는 것과 Apothem의 공유 프로필에서 렌더링하는 것의 비교."
+title: "Apothem과 GitHub Copilot 원본 구성 비교"
+description: "GitHub Copilot의 저장소 지침, 에이전트, 훅에 손으로 작성하는 것, Apothem이 대신 작성하는 것, 옮겨 오는 방법."
 machineTranslated: true
-sourceHash: "ad741d397e5c9316"
+sourceHash: "71fb51b6e84e2ad7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-GitHub Copilot은 `.github/copilot-instructions.md`에서 지침을 읽습니다. Apothem의
-github-copilot 어댑터는 그 파일을 공유 프로필에서 렌더링합니다. 이 페이지는 그
-구성을 직접 손으로 유지하는 것과 Apothem으로 관리하는 것을 대비합니다.
+GitHub Copilot은 `.github/copilot-instructions.md`에서 저장소 지침을 읽습니다
+([저장소 지침](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions)).
 
-## 노력 비교
+| 항목 | 손으로 | Apothem으로 |
+| --- | --- | --- |
+| 지침 | `.github/copilot-instructions.md` | 그 파일에 마커로 표시한 블록 하나. 블록 밖의 텍스트는 그대로 남음 |
+| 스킬과 명령 | `~/.agents/skills/`에 각각 폴더 하나 | `~/.agents/skills/`에 작성. 모든 프로젝트와 이 폴더를 읽는 모든 도구가 사본 하나를 함께 사용 |
+| 도우미 | `.github/agents/`의 파일 | 그 폴더에 변환한 파일 12개 |
+| 훅 | `.github/hooks/`의 JSON 파일 | `.github/hooks/apothem.json`에 세 개: `sessionStart`, `postToolUse`, `postToolUseFailure`. 도구 호출 전 가드는 없음 |
 
-| 작업 | 수동 구성 | Apothem 관리 |
-| ---- | --------------- | --------------- |
-| 지침 작성 | `.github/copilot-instructions.md`를 직접 편집 | 렌더링: 공유 규칙이 파일에 내장됨 |
-| 다른 하니스와 지침을 일치 상태로 유지 | 수동, 도구별 | `apothem update` 시 자동 |
-| 구성 설치 / 제거 | 파일을 직접 작성하고 삭제 | `apothem install` / `apothem uninstall` |
-| 재사용 가능한 스킬과 커맨드 공유 | 각 스킬 폴더를 `~/.agents/skills/`에 직접 복사하고 사본을 최신 상태로 유지 | 어댑터가 `~/.agents/skills/`에 모든 프로젝트용 사본 하나로 작성하고, `apothem update` 시 갱신 |
-| 구성이 올바른지 검증 | 수동 검사 | `apothem verify --harness github-copilot --project <path>` |
+업데이트, 확인, 제거는 모든 도구에서 같은 방식으로 합니다.
+[손으로 할 때와 Apothem을 쓸 때](/docs/comparison#by-hand-or-with-apothem)를
+참고하세요. 파일을 직접 작성하는 것으로 충분한 경우도 거기에서 설명합니다.
 
-## Apothem이 관리하는 것
+## 그대로 유지되는 것
 
-github-copilot 어댑터는 공유 규칙을 `.github/copilot-instructions.md`에
-내장합니다. 또한 `.github/hooks/apothem.json`도
-작성합니다. 이 파일은 세션이 시작될 때 실행되는 훅 하나와 각 도구 호출 후에 실행되는 훅
-하나를 추가합니다. 도구 호출 전에 실행되는 훅은 추가하지 않으므로, 가드레일은 렌더링된
-지침이 담당합니다. 공유 규칙에 대한 모든
-변경은 다음 `apothem update` 시 파일을 다시 렌더링합니다.
+- 다른 훅 파일, MCP 서버, Copilot 설정.
 
-## 마이그레이션 경로
+## 옮겨 오기
 
-1. 아직 공유 프로필을 만들지 않았다면 `apothem profile init`을 실행합니다.
-2. 기존 `.github/copilot-instructions.md`의 내용을 공유 코퍼스로 옮깁니다.
-3. `apothem install --harness github-copilot --project <path>`를 실행해 지침 파일을 렌더링합니다.
-4. `apothem verify --harness github-copilot --project <path>`를 실행해 구성이 반영되었는지 확인합니다.
-5. 이후의 모든 변경에는 `apothem update --harness github-copilot --project <path>`를 사용합니다.
+모든 도구가 따라야 하는 규칙은 [프로필](/docs/how-to/editing-the-profile)의
+`rules:` 아래에 넣고, 나머지는 있던 자리에 두세요. 그런 다음 실행합니다.
 
-## 다음으로 읽기
+```bash
+apothem install --harness github-copilot --project <path>
+apothem verify --harness github-copilot --project <path>
+```
 
-- [GitHub Copilot 어댑터 참조](/docs/harnesses/github-copilot)
-- [비교 개요](/docs/comparison)
+프로필을 바꾸거나 Apothem을 업데이트한 뒤에는
+`apothem update --harness github-copilot --project <path>`를 실행하세요.
+
+모든 파일, 제한, 알려진 문제는
+[GitHub Copilot 페이지](/docs/harnesses/github-copilot)에 있습니다.

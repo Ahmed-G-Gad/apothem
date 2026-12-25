@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The Python API and the CLI read and write one install record per project.
 
 The CLI resolves ``--project`` before it reads or writes an install record;
@@ -38,11 +36,12 @@ from apothem.harnesses._shared import (
 from apothem.harnesses._shared.install_driver_keys import same_folder_roots
 from apothem.harnesses._shared.install_driver_shared import holder_index, path_key
 from apothem.harnesses._shared.install_driver_types import MaterializationError, _result
-from apothem.harnesses.cursor import CursorAdapter
-from apothem.harnesses.cursor.install import install as cursor_install
+from apothem.harnesses.grok_build import GrokBuildAdapter
+from apothem.harnesses.grok_build.install import install as grok_build_install
 from apothem.harnesses.kimi_code.install import install as kimi_install
 from apothem.harnesses.kimi_code.uninstall import uninstall as kimi_uninstall
 from apothem.lib import install_ledger
+from apothem.lib.next_command import inline_command
 from apothem.lib.propagation import user_home
 from apothem.lib.shell_quote import shell_quoted
 from tests._shared.case_sensitive import case_sensitive_folder
@@ -92,9 +91,9 @@ def _install_as_typed(
     """Install through the API the way an earlier release did: as typed."""
     with monkeypatch.context() as patch:
         _as_typed(patch)
-        run = cursor_install(project / ".cursor", profile, project=project)
+        run = grok_build_install(project / ".cursor", profile, project=project)
     assert not run.errors, [error.message for error in run.errors]
-    assert install_ledger.latest_record("cursor").root == str(project)
+    assert install_ledger.latest_record("grok_build").root == str(project)
 
 
 def _files(folder: Path) -> list[Path]:
@@ -110,10 +109,10 @@ def test_a_new_api_install_through_a_link_records_the_folder_resolved(
 ) -> None:
     project, outside = linked
 
-    run = cursor_install(project / ".cursor", profile, project=project)
+    run = grok_build_install(project / ".cursor", profile, project=project)
 
     assert not run.errors, [error.message for error in run.errors]
-    assert install_ledger.latest_record("cursor").root == str(outside)
+    assert install_ledger.latest_record("grok_build").root == str(outside)
     assert _files(outside)
 
 
@@ -128,28 +127,28 @@ def test_the_cli_uninstalls_an_api_install_made_through_a_link(
     if earlier_release:
         _install_as_typed(monkeypatch, project, profile)
     else:
-        run = cursor_install(project / ".cursor", profile, project=project)
+        run = grok_build_install(project / ".cursor", profile, project=project)
         assert not run.errors
     assert _files(outside)
 
     status = _cli("status", "--project", str(project))
     result = _cli(
-        "uninstall", "--harness", "cursor", "--project", str(project), "--yes"
+        "uninstall", "--harness", "grok-build", "--project", str(project), "--yes"
     )
 
     assert any(
-        "cursor" in line and "installed=True" in line
+        "grok-build" in line and "installed, " in line
         for line in status.output.splitlines()
     ), status.output
     assert result.exit_code == 0, result.output
     assert "were kept" not in result.output, result.output
     assert _files(outside) == []
-    latest = install_ledger.latest_record("cursor", kind=None)
+    latest = install_ledger.latest_record("grok_build", kind=None)
     assert latest is not None
     assert latest.kind == "uninstall"
     # An install recorded under the link is moved to the folder first.
     assert latest.root == str(outside)
-    assert install_ledger.active_install_records("cursor", root=project) == []
+    assert install_ledger.active_install_records("grok_build", root=project) == []
     # The notes on the shared folders read the same record.
     assert "no other Apothem install uses it" in " ".join(result.output.split())
 
@@ -161,7 +160,7 @@ def test_the_api_finds_an_install_recorded_as_typed(
 ) -> None:
     project, outside = linked
     _install_as_typed(monkeypatch, project, profile)
-    adapter = CursorAdapter()
+    adapter = GrokBuildAdapter()
 
     found = adapter.is_installed(project=outside)
     verified = adapter.verify(project=outside)
@@ -171,11 +170,11 @@ def test_the_api_finds_an_install_recorded_as_typed(
     assert verified
     assert not run.errors, [error.message for error in run.errors]
     assert _files(outside) == []
-    latest = install_ledger.latest_record("cursor", kind=None)
+    latest = install_ledger.latest_record("grok_build", kind=None)
     assert latest is not None
     # The uninstall moved the install from the link to the folder first.
     assert (latest.kind, latest.root) == ("uninstall", str(outside))
-    assert install_ledger.active_install_records("cursor", root=project) == []
+    assert install_ledger.active_install_records("grok_build", root=project) == []
 
 
 def test_rollback_finds_an_api_install_recorded_as_typed(
@@ -186,21 +185,23 @@ def test_rollback_finds_an_api_install_recorded_as_typed(
     project, outside = linked
     _install_as_typed(monkeypatch, project, profile)
 
-    result = _cli("rollback", "--harness", "cursor", "--project", str(project), "--yes")
+    result = _cli(
+        "rollback", "--harness", "grok-build", "--project", str(project), "--yes"
+    )
 
     assert result.exit_code == 0, result.output
     # The data folders the install made (memory, learning, contexts) hold the
     # operator's data, which a rollback keeps.
     assert _files(outside / ".cursor") == []
     assert _files(outside / ".apothem" / "support") == []
-    latest = install_ledger.latest_record("cursor", kind=None)
+    latest = install_ledger.latest_record("grok_build", kind=None)
     assert latest is not None
     assert (latest.kind, latest.root) == ("rollback", str(project))
 
 
 def _record(root: Path) -> install_ledger.LedgerRecord:
     return install_ledger.LedgerRecord.create(
-        harness="cursor", root=root, kind="install", targets=()
+        harness="grok_build", root=root, kind="install", targets=()
     )
 
 
@@ -211,24 +212,24 @@ def test_the_spelling_rule_prefers_the_spelling_a_record_uses(
     other = outside.parent / "other"
     other.mkdir()
 
-    assert install_ledger.recorded_root("cursor", project) == outside
+    assert install_ledger.recorded_root("grok_build", project) == outside
     install_ledger.append_record(_record(outside))
-    assert install_ledger.recorded_root("cursor", project) == outside
+    assert install_ledger.recorded_root("grok_build", project) == outside
     install_ledger.append_record(_record(project))
-    assert install_ledger.recorded_root("cursor", project) == project
-    assert install_ledger.recorded_root("cursor", outside) == outside
-    assert install_ledger.recorded_root("cursor", other) == other.resolve()
+    assert install_ledger.recorded_root("grok_build", project) == project
+    assert install_ledger.recorded_root("grok_build", outside) == outside
+    assert install_ledger.recorded_root("grok_build", other) == other.resolve()
 
 
 def test_a_corrupt_ledger_gives_the_folder_resolved(
     linked: tuple[Path, Path],
 ) -> None:
     project, outside = linked
-    ledger = install_ledger.ledger_path("cursor")
+    ledger = install_ledger.ledger_path("grok_build")
     ledger.parent.mkdir(parents=True)
     ledger.write_bytes(b"not json\n{}\n")
 
-    assert install_ledger.recorded_root("cursor", project) == outside
+    assert install_ledger.recorded_root("grok_build", project) == outside
 
 
 def test_kimi_code_uninstall_finds_an_install_recorded_as_typed(
@@ -271,11 +272,11 @@ def test_a_relative_record_does_not_capture_the_cli_folder(
     project = Path(typed).expanduser().absolute()
     project.mkdir()
 
-    assert install_ledger.recorded_root("cursor", project) == project.resolve()
+    assert install_ledger.recorded_root("grok_build", project) == project.resolve()
     installed = _cli(
         "install",
         "--harness",
-        "cursor",
+        "grok-build",
         "--project",
         str(project),
         "--profile",
@@ -283,15 +284,15 @@ def test_a_relative_record_does_not_capture_the_cli_folder(
         "--yes",
     )
     assert installed.exit_code == 0, installed.output
-    assert install_ledger.latest_record("cursor").root == str(project.resolve())
+    assert install_ledger.latest_record("grok_build").root == str(project.resolve())
     assert _files(project / ".cursor")
     removed = _cli(
-        "uninstall", "--harness", "cursor", "--project", str(project), "--yes"
+        "uninstall", "--harness", "grok-build", "--project", str(project), "--yes"
     )
 
     assert removed.exit_code == 0, removed.output
     assert _files(project / ".cursor") == []
-    records = install_ledger.read_records("cursor")
+    records = install_ledger.read_records("grok_build")
     assert [(r.kind, r.root) for r in records if r.root == str(Path(typed))] == [
         ("install", str(Path(typed)))
     ]
@@ -303,7 +304,7 @@ def _install_cli(project: Path, tmp_path: Path, profile: Path | None = None) -> 
     result = _cli(
         "install",
         "--harness",
-        "cursor",
+        "grok-build",
         "--project",
         str(project),
         "--profile",
@@ -338,8 +339,12 @@ def test_a_case_only_sibling_is_another_folder_on_uninstall(
     upper, lower = case_pair
     installed = _files(upper)
 
-    assert str(install_ledger.recorded_root("cursor", lower)) == str(lower.resolve())
-    result = _cli("uninstall", "--harness", "cursor", "--project", str(lower), "--yes")
+    assert str(install_ledger.recorded_root("grok_build", lower)) == str(
+        lower.resolve()
+    )
+    result = _cli(
+        "uninstall", "--harness", "grok-build", "--project", str(lower), "--yes"
+    )
 
     assert result.exit_code == 0, result.output
     assert "Uninstalled" not in result.output, result.output
@@ -347,7 +352,7 @@ def test_a_case_only_sibling_is_another_folder_on_uninstall(
     assert "Note:" not in result.output, result.output
     assert _files(upper) == installed
     assert _files(lower) == [lower / "notes.md"]
-    latest = install_ledger.latest_record("cursor", kind=None)
+    latest = install_ledger.latest_record("grok_build", kind=None)
     assert latest is not None
     assert (latest.kind, latest.root) == ("install", str(upper.resolve()))
 
@@ -363,7 +368,7 @@ def test_a_case_only_sibling_is_another_folder_on_install(
 
     assert edited.read_text(encoding="utf-8") == "edited in Proj"
     assert (lower / ".cursor" / "agents" / "fact-checker.md").is_file()
-    roots = [record.root for record in install_ledger.read_records("cursor")]
+    roots = [record.root for record in install_ledger.read_records("grok_build")]
     assert roots == [str(upper.resolve()), str(lower.resolve())]
 
 
@@ -379,25 +384,27 @@ def test_a_live_install_wins_over_an_uninstalled_spelling(
     folder.mkdir(parents=True)
     _install_cli(folder, tmp_path)
     removed = _cli(
-        "uninstall", "--harness", "cursor", "--project", str(folder), "--yes"
+        "uninstall", "--harness", "grok-build", "--project", str(folder), "--yes"
     )
     assert removed.exit_code == 0, removed.output
     link = tmp_path / "l1"
     _link(link, folder)
     _install_as_typed(monkeypatch, link, profile)
 
-    assert install_ledger.recorded_root("cursor", folder) == link
-    assert install_ledger.recorded_root("cursor", link) == link
-    result = _cli("uninstall", "--harness", "cursor", "--project", str(link), "--yes")
+    assert install_ledger.recorded_root("grok_build", folder) == link
+    assert install_ledger.recorded_root("grok_build", link) == link
+    result = _cli(
+        "uninstall", "--harness", "grok-build", "--project", str(link), "--yes"
+    )
 
     assert result.exit_code == 0, result.output
     assert "were kept" not in result.output, result.output
     assert _files(folder) == []
     # The folder's own install was removed, so the link's moved onto it.
-    latest = install_ledger.latest_record("cursor", kind=None)
+    latest = install_ledger.latest_record("grok_build", kind=None)
     assert latest is not None
     assert (latest.kind, latest.root) == ("uninstall", str(folder))
-    assert install_ledger.active_install_records("cursor", root=link) == []
+    assert install_ledger.active_install_records("grok_build", root=link) == []
 
 
 def _record_with_file(root: Path, name: str) -> install_ledger.LedgerRecord:
@@ -408,7 +415,7 @@ def _record_with_file(root: Path, name: str) -> install_ledger.LedgerRecord:
         digest="0" * 64,
     )
     return install_ledger.LedgerRecord.create(
-        harness="cursor", root=root, kind="install", targets=(target,)
+        harness="grok_build", root=root, kind="install", targets=(target,)
     )
 
 
@@ -428,9 +435,9 @@ def test_the_install_whose_files_are_in_the_folder_wins(tmp_path: Path) -> None:
     install_ledger.append_record(_record_with_file(first, "b.md"))
     install_ledger.append_record(_record_with_file(second, "a.md"))
 
-    assert install_ledger.recorded_root("cursor", folder.resolve()) == first
+    assert install_ledger.recorded_root("grok_build", folder.resolve()) == first
     (folder / ".cursor" / "a.md").write_text("a", encoding="utf-8")
-    assert install_ledger.recorded_root("cursor", folder.resolve()) == second
+    assert install_ledger.recorded_root("grok_build", folder.resolve()) == second
 
 
 def test_an_install_with_none_of_its_files_in_the_folder_is_not_taken(
@@ -443,10 +450,10 @@ def test_an_install_with_none_of_its_files_in_the_folder_is_not_taken(
     _link(link, folder)
     install_ledger.append_record(_record_with_file(link, "a.md"))
 
-    assert install_ledger.recorded_root("cursor", folder) == folder.resolve()
+    assert install_ledger.recorded_root("grok_build", folder) == folder.resolve()
     (folder / ".cursor").mkdir()
     (folder / ".cursor" / "a.md").write_text("a", encoding="utf-8")
-    assert install_ledger.recorded_root("cursor", folder) == link
+    assert install_ledger.recorded_root("grok_build", folder) == link
 
 
 def test_a_file_id_of_zero_does_not_join_two_folders(
@@ -476,7 +483,7 @@ def test_a_file_id_of_zero_does_not_join_two_folders(
     monkeypatch.setattr(Path, "stat", stat)
 
     assert os.path.samestat(first.stat(), second.stat())
-    assert install_ledger.recorded_root("cursor", second) == second.resolve()
+    assert install_ledger.recorded_root("grok_build", second) == second.resolve()
 
 
 @pytest.mark.skipif(
@@ -498,7 +505,7 @@ def test_a_record_on_another_network_share_is_not_looked_up(
 
     monkeypatch.setattr(Path, "resolve", resolve)
 
-    assert install_ledger.recorded_root("cursor", folder) == folder.resolve()
+    assert install_ledger.recorded_root("grok_build", folder) == folder.resolve()
 
 
 def test_the_retention_note_names_the_case_only_sibling(
@@ -512,7 +519,7 @@ def test_the_retention_note_names_the_case_only_sibling(
     result = _cli(
         "uninstall",
         "--harness",
-        "cursor",
+        "grok-build",
         "--project",
         str(lower),
         "--yes",
@@ -531,15 +538,17 @@ def test_the_retention_note_names_the_case_only_sibling(
         assert f"{os.sep}{upper.name})" in note, note
         assert f"{os.sep}{lower.name})" not in note, note
     # The folders are kept, not only said to be: Proj still uses them.
-    assert CursorAdapter().verify(project=upper.resolve())
-    assert install_ledger.current_install_record("cursor", root=str(upper.resolve()))
+    assert GrokBuildAdapter().verify(project=upper.resolve())
+    assert install_ledger.current_install_record(
+        "grok_build", root=str(upper.resolve())
+    )
 
 
 def _uninstall_without_record(folder: Path, tmp_path: Path, fmt: str) -> Result:
     """Install into *folder*, delete the ledger, then uninstall in *fmt*."""
     _install_cli(folder, tmp_path)
-    install_ledger.ledger_path("cursor").unlink()
-    args = ["uninstall", "--harness", "cursor", "--project", str(folder), "--yes"]
+    install_ledger.ledger_path("grok_build").unlink()
+    args = ["uninstall", "--harness", "grok-build", "--project", str(folder), "--yes"]
     return _cli(*args, *(["--format", "json"] if fmt == "json" else []))
 
 
@@ -563,7 +572,11 @@ def test_an_uninstall_that_matches_no_record_does_not_say_uninstalled(
         assert rows[0]["detail"] == {"kept_reason": "no-record"}
         message = rows[0]["message"]
         assert "first copy any listed file you edited or added" in message
-        assert "then run apothem update, then apothem uninstall again" in message
+        update, uninstall = (
+            inline_command(action, harness="grok-build", project=folder)
+            for action in ("update", "uninstall")
+        )
+        assert f"then run {update}, then {uninstall} again" in message
         assert "; no install record matched" in message
         assert (
             "2 Apothem-only files and the memory, contexts and learning stores "
@@ -579,12 +592,12 @@ def test_an_uninstall_that_matches_no_record_does_not_say_uninstalled(
         assert "apothem install" not in message
     else:
         text = " ".join(result.output.split())
-        assert "Uninstalled cursor" not in text
-        assert "cursor uninstall did not finish" in text
+        assert "Uninstalled grok-build" not in text
+        assert "grok-build uninstall did not finish" in text
         # The grouped warning line lists the kept paths; the Note line adds
         # what was left in the home folder and what was still removed.
         assert "paths were kept: no install record shows whether Apothem" in text
-        assert "Note: cursor - no install record matched" in text
+        assert "Note: grok-build - no install record matched" in text
 
 
 def test_a_quiet_uninstall_that_matches_no_record_still_says_so(
@@ -593,16 +606,16 @@ def test_a_quiet_uninstall_that_matches_no_record_still_says_so(
     folder = tmp_path / "X"
     folder.mkdir()
     _install_cli(folder, tmp_path)
-    install_ledger.ledger_path("cursor").unlink()
+    install_ledger.ledger_path("grok_build").unlink()
 
     result = _cli(
-        "uninstall", "--harness", "cursor", "--project", str(folder), "--yes", "-q"
+        "uninstall", "--harness", "grok-build", "--project", str(folder), "--yes", "-q"
     )
 
     assert result.exit_code == 2, result.output
     words = " ".join(result.output.split())
-    assert "cursor uninstall did not finish" in words
-    assert "Note: cursor - no install record matched" in words
+    assert "grok-build uninstall did not finish" in words
+    assert "Note: grok-build - no install record matched" in words
 
 
 def test_a_failing_uninstall_that_matches_no_record_still_says_so(
@@ -611,7 +624,7 @@ def test_a_failing_uninstall_that_matches_no_record_still_says_so(
     folder = tmp_path / "X"
     folder.mkdir()
     _install_cli(folder, tmp_path)
-    install_ledger.ledger_path("cursor").unlink()
+    install_ledger.ledger_path("grok_build").unlink()
     real_unlink = Path.unlink
 
     def unlink(self: Path, missing_ok: bool = False) -> None:
@@ -620,19 +633,21 @@ def test_a_failing_uninstall_that_matches_no_record_still_says_so(
         real_unlink(self, missing_ok=missing_ok)
 
     monkeypatch.setattr(Path, "unlink", unlink)
-    args = ["uninstall", "--harness", "cursor", "--project", str(folder), "--yes"]
+    args = ["uninstall", "--harness", "grok-build", "--project", str(folder), "--yes"]
     text = _cli(*args)
     data = _cli(*args, "--format", "json")
     quiet = _cli(*args, "-q")
 
     assert text.exit_code == 2, text.output
     words = " ".join(text.output.split())
-    assert "Note: cursor - no install record matched" in words
+    assert "Note: grok-build - no install record matched" in words
     assert "paths were kept: no install record shows whether Apothem" in words
     # The earlier runs removed the rest, so this one removed nothing; the
     # paths kept for want of a record still make it partial: exit 2.
     assert quiet.exit_code == 2, quiet.output
-    assert "Note: cursor - no install record matched" in " ".join(quiet.output.split())
+    assert "Note: grok-build - no install record matched" in " ".join(
+        quiet.output.split()
+    )
     rows = json.loads(data.output)["results"]
     assert rows[0]["outcome"] == "error", rows
     assert rows[0]["detail"]["kept_reason"] == "no-record"
@@ -645,7 +660,7 @@ def test_an_uninstall_that_matches_no_record_and_removes_nothing(
     folder = tmp_path / "X"
     folder.mkdir()
     _install_cli(folder, tmp_path)
-    install_ledger.ledger_path("cursor").unlink()
+    install_ledger.ledger_path("grok_build").unlink()
     (folder / ".cursor" / "rules" / "apothem-rules.mdc").unlink()
     (folder / ".cursor" / "hooks.json").unlink()
     for store in ("contexts", "learning", "memory"):
@@ -655,7 +670,7 @@ def test_an_uninstall_that_matches_no_record_and_removes_nothing(
     result = _cli(
         "uninstall",
         "--harness",
-        "cursor",
+        "grok-build",
         "--project",
         str(folder),
         "--yes",
@@ -670,10 +685,12 @@ def test_an_uninstall_that_matches_no_record_and_removes_nothing(
     assert " were removed" not in rows[0]["message"], rows[0]["message"]
     assert " was removed" not in rows[0]["message"], rows[0]["message"]
     assert _files(folder) == installed
-    text = _cli("uninstall", "--harness", "cursor", "--project", str(folder), "--yes")
+    text = _cli(
+        "uninstall", "--harness", "grok-build", "--project", str(folder), "--yes"
+    )
     words = " ".join(text.output.split())
-    assert "Uninstalled cursor" not in words
-    assert "Note: cursor - no install record matched" in words
+    assert "Uninstalled grok-build" not in words
+    assert "Note: grok-build - no install record matched" in words
 
 
 @pytest.mark.parametrize("fmt", ["text", "quiet", "json"])
@@ -689,18 +706,18 @@ def test_a_stopped_uninstall_that_matches_no_record_still_says_so(
     folder = tmp_path / "X"
     folder.mkdir()
     _install_cli(folder, tmp_path)
-    install_ledger.ledger_path("cursor").unlink()
+    install_ledger.ledger_path("grok_build").unlink()
 
     def broken(*args: object, **kwargs: object) -> list[object]:
         raise OSError("listing failed")
 
     monkeypatch.setattr(install_driver_lifecycle, "left_behind", broken)
-    args = ["uninstall", "--harness", "cursor", "--project", str(folder), "--yes"]
+    args = ["uninstall", "--harness", "grok-build", "--project", str(folder), "--yes"]
     extra = {"text": [], "quiet": ["-q"], "json": ["--format", "json"]}[fmt]
     result = _cli(*args, *extra)
 
     assert result.exit_code == 2, result.output
-    note = "Note: cursor - no install record matched"
+    note = "Note: grok-build - no install record matched"
     check = "is the folder you installed into"
     if fmt == "json":
         rows = json.loads(result.output)["results"]
@@ -720,7 +737,7 @@ def test_a_stopped_uninstall_that_matches_no_record_still_says_so(
         assert note in words, result.output
         assert check in words, result.output
         failed = " ".join(result.stderr.split())
-        assert "cursor uninstall stopped after removing files" in failed
+        assert "grok-build uninstall stopped after removing files" in failed
 
 
 def _unlink_folder_link(link: Path) -> None:
@@ -745,22 +762,22 @@ def test_an_install_moves_a_record_kept_under_a_link_to_the_folder(
 
     _install_cli(outside, tmp_path)
 
-    assert install_ledger.active_install_records("cursor", root=project) == []
-    active = install_ledger.active_install_records("cursor", root=outside)
+    assert install_ledger.active_install_records("grok_build", root=project) == []
+    active = install_ledger.active_install_records("grok_build", root=outside)
     assert len(active) == 2
     below_link = str(project) + os.sep
     assert not any(t.path.startswith(below_link) for r in active for t in r.targets)
     _unlink_folder_link(project)
     result = _cli(
-        "uninstall", "--harness", "cursor", "--project", str(outside), "--yes"
+        "uninstall", "--harness", "grok-build", "--project", str(outside), "--yes"
     )
 
     assert result.exit_code == 0, result.output
     assert "Uninstalled" in result.output, result.output
     assert "were kept" not in result.output, result.output
     assert _files(outside) == []
-    for root in {record.root for record in install_ledger.read_records("cursor")}:
-        assert install_ledger.active_install_records("cursor", root=root) == []
+    for root in {record.root for record in install_ledger.read_records("grok_build")}:
+        assert install_ledger.active_install_records("grok_build", root=root) == []
 
 
 def test_moving_an_install_moves_its_paths_and_unfinished_uninstall(
@@ -781,7 +798,7 @@ def test_moving_an_install_moves_its_paths_and_unfinished_uninstall(
         ownership_class="apothem-owned",
     )
     record = install_ledger.LedgerRecord.create(
-        harness="cursor",
+        harness="grok_build",
         root=project,
         kind="install",
         targets=(inside, shared),
@@ -791,17 +808,17 @@ def test_moving_an_install_moves_its_paths_and_unfinished_uninstall(
     install_ledger.append_record(record)
     install_ledger.append_record(
         install_ledger.LedgerRecord.create(
-            harness="cursor",
+            harness="grok_build",
             root=project,
             kind="uninstall-incomplete",
             install_id=record.install_id,
         )
     )
 
-    assert install_ledger.install_spelling("cursor", project) == (outside, project)
-    install_ledger.move_install("cursor", project, outside)
+    assert install_ledger.install_spelling("grok_build", project) == (outside, project)
+    install_ledger.move_install("grok_build", project, outside)
 
-    (moved,) = install_ledger.active_install_records("cursor", root=outside)
+    (moved,) = install_ledger.active_install_records("grok_build", root=outside)
     assert moved.install_id == record.install_id
     assert [t.path for t in moved.targets] == [
         str(outside / ".cursor" / "a.md"),
@@ -809,12 +826,12 @@ def test_moving_an_install_moves_its_paths_and_unfinished_uninstall(
     ]
     assert moved.created_dirs == (str(outside / ".cursor"),)
     assert moved.data_home == str(outside / ".apothem")
-    assert install_ledger.unfinished_uninstall("cursor", root=outside) is not None
-    assert install_ledger.active_install_records("cursor", root=project) == []
-    count = len(install_ledger.read_records("cursor"))
-    assert install_ledger.install_spelling("cursor", project) == (outside, None)
-    install_ledger.move_install("cursor", project, outside)
-    assert len(install_ledger.read_records("cursor")) == count
+    assert install_ledger.unfinished_uninstall("grok_build", root=outside) is not None
+    assert install_ledger.active_install_records("grok_build", root=project) == []
+    count = len(install_ledger.read_records("grok_build"))
+    assert install_ledger.install_spelling("grok_build", project) == (outside, None)
+    install_ledger.move_install("grok_build", project, outside)
+    assert len(install_ledger.read_records("grok_build")) == count
 
 
 def _user_level_paths(harness: str) -> list[str]:
@@ -847,19 +864,19 @@ def test_an_uninstall_through_the_folder_releases_the_shared_folders(
     if both:
         _install_cli(outside, tmp_path)
     _install_as_typed(monkeypatch, project, profile)
-    shared = _user_level_paths("cursor")
+    shared = _user_level_paths("grok_build")
     assert shared
     assert all(Path(path).exists() for path in shared)
     if both:
-        assert same_folder_roots("cursor", outside) == (str(project),)
+        assert same_folder_roots("grok_build", outside) == (str(project),)
         view = LedgerView.load()
         assert view is not None
-        own = view.find("cursor", outside)
+        own = view.find("grok-build", outside)
         assert own is not None
-        assert [i for i in view.others(own) if i.harness == "cursor"] == []
+        assert [i for i in view.others(own) if i.harness == "grok-build"] == []
 
     result = _cli(
-        "uninstall", "--harness", "cursor", "--project", str(outside), "--yes"
+        "uninstall", "--harness", "grok-build", "--project", str(outside), "--yes"
     )
 
     assert result.exit_code == 0, result.output
@@ -871,9 +888,9 @@ def test_an_uninstall_through_the_folder_releases_the_shared_folders(
     assert [path for path in shared if index.holders_of(path)] == []
     view = LedgerView.load()
     assert view is not None
-    assert [i.root for i in view.installs if i.harness == "cursor"] == []
-    for root in {record.root for record in install_ledger.read_records("cursor")}:
-        assert install_ledger.active_install_records("cursor", root=root) == []
+    assert [i.root for i in view.installs if i.harness == "grok-build"] == []
+    for root in {record.root for record in install_ledger.read_records("grok_build")}:
+        assert install_ledger.active_install_records("grok_build", root=root) == []
 
 
 def test_an_install_keeps_a_live_relative_record_as_given(tmp_path: Path) -> None:
@@ -881,11 +898,11 @@ def test_an_install_keeps_a_live_relative_record_as_given(tmp_path: Path) -> Non
     # call ran, so it cannot be moved; that caller keeps writing under it.
     install_ledger.append_record(_record(Path("proj")))
 
-    assert install_ledger.install_spelling("cursor", Path("proj")) == (
+    assert install_ledger.install_spelling("grok_build", Path("proj")) == (
         Path("proj"),
         None,
     )
-    assert len(install_ledger.read_records("cursor")) == 1
+    assert len(install_ledger.read_records("grok_build")) == 1
 
 
 def test_a_python_reinstall_through_a_link_records_the_folder_resolved(
@@ -897,13 +914,13 @@ def test_a_python_reinstall_through_a_link_records_the_folder_resolved(
     # new install records the folder resolved.
     project, outside = linked
     _install_as_typed(monkeypatch, project, profile)
-    removed = CursorAdapter().uninstall(project=project)
+    removed = GrokBuildAdapter().uninstall(project=project)
     assert not removed.errors, [error.message for error in removed.errors]
 
-    run = cursor_install(project / ".cursor", profile, project=project)
+    run = grok_build_install(project / ".cursor", profile, project=project)
 
     assert not run.errors, [error.message for error in run.errors]
-    assert install_ledger.latest_record("cursor").root == str(outside)
+    assert install_ledger.latest_record("grok_build").root == str(outside)
 
 
 def test_an_unfinished_uninstall_under_a_link_is_still_found(tmp_path: Path) -> None:
@@ -916,16 +933,16 @@ def test_an_unfinished_uninstall_under_a_link_is_still_found(tmp_path: Path) -> 
     record = _record_with_file(link, "a.md")
     install_ledger.append_record(record)
 
-    assert install_ledger.recorded_root("cursor", folder) == folder.resolve()
+    assert install_ledger.recorded_root("grok_build", folder) == folder.resolve()
     install_ledger.append_record(
         install_ledger.LedgerRecord.create(
-            harness="cursor",
+            harness="grok_build",
             root=link,
             kind="uninstall-incomplete",
             install_id=record.install_id,
         )
     )
-    assert install_ledger.recorded_root("cursor", folder) == link
+    assert install_ledger.recorded_root("grok_build", folder) == link
 
 
 def test_an_unfinished_uninstall_through_a_link_finishes_on_the_next_run(
@@ -946,7 +963,7 @@ def test_an_unfinished_uninstall_through_a_link_finishes_on_the_next_run(
             raise PermissionError(13, "The file is in use")
         real_unlink(self, missing_ok=missing_ok)
 
-    args = ("uninstall", "--harness", "cursor", "--project", str(outside), "--yes")
+    args = ("uninstall", "--harness", "grok-build", "--project", str(outside), "--yes")
     with monkeypatch.context() as patch:
         patch.setattr(Path, "unlink", unlink)
         first = _cli(*args)
@@ -988,23 +1005,23 @@ def test_an_unfinished_uninstall_finishes_once_the_link_is_removed(
     # still finds the install and finishes it.
     project, outside = linked
     _install_as_typed(monkeypatch, project, profile)
-    installed = install_ledger.latest_record("cursor")
+    installed = install_ledger.latest_record("grok_build")
     assert installed is not None
     stuck = (
         outside / ".cursor" / "rules" / "apothem-rules.mdc"
         if held == "rules"
         else sorted((Path.home() / ".agents" / "skills").glob("*/SKILL.md"))[0]
     )
-    args = ("uninstall", "--harness", "cursor", "--project", str(outside), "--yes")
+    args = ("uninstall", "--harness", "grok-build", "--project", str(outside), "--yes")
     with monkeypatch.context() as patch:
         _hold(patch, stuck)
         first = _cli(*args)
     assert first.exit_code == 2, first.output
     assert stuck.exists()
     # The install moved with its id, so a rollback by install id still works.
-    (moved,) = install_ledger.active_install_records("cursor", root=outside)
+    (moved,) = install_ledger.active_install_records("grok_build", root=outside)
     assert moved.install_id == installed.install_id
-    assert install_ledger.unfinished_uninstall("cursor", root=outside) is not None
+    assert install_ledger.unfinished_uninstall("grok_build", root=outside) is not None
     _unlink_folder_link(project)
 
     second = _cli(*args)
@@ -1014,8 +1031,8 @@ def test_an_unfinished_uninstall_finishes_once_the_link_is_removed(
     assert "Uninstalled" in second.output, second.output
     assert not stuck.exists()
     assert _files(outside) == []
-    for root in {record.root for record in install_ledger.read_records("cursor")}:
-        assert install_ledger.active_install_records("cursor", root=root) == []
+    for root in {record.root for record in install_ledger.read_records("grok_build")}:
+        assert install_ledger.active_install_records("grok_build", root=root) == []
 
 
 def test_a_kimi_code_uninstall_finishes_once_the_link_is_removed(
@@ -1078,12 +1095,12 @@ def test_the_install_with_more_files_in_the_folder_wins(tmp_path: Path) -> None:
     )
     install_ledger.append_record(
         install_ledger.LedgerRecord.create(
-            harness="cursor", root=first, kind="install", targets=targets
+            harness="grok_build", root=first, kind="install", targets=targets
         )
     )
     install_ledger.append_record(_record_with_file(second, "a.md"))
 
-    assert install_ledger.recorded_root("cursor", folder.resolve()) == first
+    assert install_ledger.recorded_root("grok_build", folder.resolve()) == first
 
 
 def test_a_cloned_volume_is_not_the_same_folder(
@@ -1114,9 +1131,9 @@ def test_a_cloned_volume_is_not_the_same_folder(
         lambda path: "B" if "B" in Path(path).name else "A",
     )
 
-    assert install_ledger.recorded_root("cursor", second) == second.resolve()
+    assert install_ledger.recorded_root("grok_build", second) == second.resolve()
     monkeypatch.setattr(install_ledger, "_volume_name", lambda path: None)
-    assert install_ledger.recorded_root("cursor", second) == first
+    assert install_ledger.recorded_root("grok_build", second) == first
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="volume names are Windows names")
@@ -1146,7 +1163,7 @@ def test_a_share_spelled_in_another_case_is_the_same_share(
     monkeypatch.setattr(Path, "resolve", resolve)
 
     # Text, not Path equality, which ignores case on Windows.
-    assert str(install_ledger.recorded_root("cursor", folder)) == str(recorded)
+    assert str(install_ledger.recorded_root("grok_build", folder)) == str(recorded)
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="drive letters are Windows paths")
@@ -1170,7 +1187,7 @@ def test_a_record_on_a_mapped_drive_is_not_looked_up_from_elsewhere(
 
     monkeypatch.setattr(Path, "resolve", resolve)
 
-    assert install_ledger.recorded_root("cursor", resolved) == resolved
+    assert install_ledger.recorded_root("grok_build", resolved) == resolved
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="drive letters are Windows paths")
@@ -1191,7 +1208,7 @@ def test_a_record_on_a_mapped_drive_is_found_from_its_share(
 
     monkeypatch.setattr(Path, "resolve", resolve)
 
-    assert str(install_ledger.recorded_root("cursor", folder)) == str(recorded)
+    assert str(install_ledger.recorded_root("grok_build", folder)) == str(recorded)
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="long paths are Windows paths")
@@ -1202,7 +1219,7 @@ def test_an_extended_length_record_is_not_taken_for_a_share(tmp_path: Path) -> N
     recorded = Path("\\\\?\\" + str(folder))
     install_ledger.append_record(_record_with_file(recorded, "a.md"))
 
-    assert install_ledger.recorded_root("cursor", folder) == recorded
+    assert install_ledger.recorded_root("grok_build", folder) == recorded
 
 
 def test_a_refused_install_leaves_the_record_where_it_was(
@@ -1214,7 +1231,7 @@ def test_a_refused_install_leaves_the_record_where_it_was(
     # validation, so an install that is refused changes nothing.
     project, outside = linked
     _install_as_typed(monkeypatch, project, profile)
-    before = install_ledger.read_records("cursor")
+    before = install_ledger.read_records("grok_build")
     refusal = _result("error", "install", outside, "refused for the test")
     with monkeypatch.context() as patch:
         patch.setattr(
@@ -1223,13 +1240,13 @@ def test_a_refused_install_leaves_the_record_where_it_was(
             lambda *_args, **_kwargs: [refusal],
         )
         with pytest.raises(MaterializationError):
-            cursor_install(project / ".cursor", profile, project=project)
+            grok_build_install(project / ".cursor", profile, project=project)
 
-    assert install_ledger.read_records("cursor") == before
-    run = cursor_install(project / ".cursor", profile, project=project)
+    assert install_ledger.read_records("grok_build") == before
+    run = grok_build_install(project / ".cursor", profile, project=project)
     assert not run.errors, [error.message for error in run.errors]
-    assert install_ledger.active_install_records("cursor", root=project) == []
-    assert len(install_ledger.active_install_records("cursor", root=outside)) == 2
+    assert install_ledger.active_install_records("grok_build", root=project) == []
+    assert len(install_ledger.active_install_records("grok_build", root=outside)) == 2
 
 
 def test_a_declined_uninstall_leaves_the_record_where_it_was(
@@ -1241,18 +1258,18 @@ def test_a_declined_uninstall_leaves_the_record_where_it_was(
     # ahead, so an uninstall declined at its question changes no record.
     project, outside = linked
     _install_as_typed(monkeypatch, project, profile)
-    ledger = install_ledger.ledger_path("cursor")
+    ledger = install_ledger.ledger_path("grok_build")
     before = ledger.read_bytes()
     monkeypatch.setattr("apothem.cli._stdin_is_interactive", lambda: True)
 
     result = CliRunner().invoke(
         main,
-        ["uninstall", "--harness", "cursor", "--project", str(outside)],
+        ["uninstall", "--harness", "grok-build", "--project", str(outside)],
         input="n\n",
     )
 
     assert result.exit_code != 0, result.output
-    assert "Remove cursor configuration" in result.output, result.output
+    assert "Remove grok-build configuration" in result.output, result.output
     assert ledger.read_bytes() == before
     assert _files(outside)
 
@@ -1276,8 +1293,8 @@ def test_an_install_through_a_disk_only_alias_keeps_the_recorded_spelling(
         lambda left, right: {str(left), str(right)} == one,
     )
 
-    assert install_ledger.recorded_root("cursor", alias) == folder
-    assert install_ledger.install_spelling("cursor", alias) == (folder, None)
+    assert install_ledger.recorded_root("grok_build", alias) == folder
+    assert install_ledger.install_spelling("grok_build", alias) == (folder, None)
 
 
 def test_an_install_through_a_link_to_an_installed_folder_moves_nothing(
@@ -1292,11 +1309,11 @@ def test_an_install_through_a_link_to_an_installed_folder_moves_nothing(
     install_ledger.append_record(_record_with_file(folder, "b.md"))
     install_ledger.append_record(_record_with_file(link, "a.md"))
 
-    assert install_ledger.recorded_root("cursor", link) == link
-    assert install_ledger.install_spelling("cursor", link) == (folder, None)
+    assert install_ledger.recorded_root("grok_build", link) == link
+    assert install_ledger.install_spelling("grok_build", link) == (folder, None)
     # An uninstall through the link moves nothing either: it removes the
     # install recorded under the link, as before.
-    assert install_ledger.uninstall_spelling("cursor", link) == (link, None)
+    assert install_ledger.uninstall_spelling("grok_build", link) == (link, None)
 
 
 def test_a_move_onto_a_folder_installed_since_appends_nothing(
@@ -1307,13 +1324,13 @@ def test_a_move_onto_a_folder_installed_since_appends_nothing(
     # then would put the link's older install after that newer one.
     project, outside = linked
     install_ledger.append_record(_record(project))
-    assert install_ledger.install_spelling("cursor", project) == (outside, project)
+    assert install_ledger.install_spelling("grok_build", project) == (outside, project)
     install_ledger.append_record(_record(outside))
-    before = install_ledger.read_records("cursor")
+    before = install_ledger.read_records("grok_build")
 
-    install_ledger.move_install("cursor", project, outside)
+    install_ledger.move_install("grok_build", project, outside)
 
-    assert install_ledger.read_records("cursor") == before
+    assert install_ledger.read_records("grok_build") == before
 
 
 def test_an_uninstall_looks_the_folder_up_once(
@@ -1334,7 +1351,7 @@ def test_an_uninstall_looks_the_folder_up_once(
 
     monkeypatch.setattr(install_ledger, "recorded_root", recorded_root)
 
-    assert install_ledger.uninstall_spelling("cursor", project) == (outside, None)
+    assert install_ledger.uninstall_spelling("grok_build", project) == (outside, None)
     assert looked_up == [project]
 
 
@@ -1353,7 +1370,7 @@ def test_a_second_record_of_the_folder_does_not_keep_its_data_stores(
     assert (outside / ".apothem" / "memory").is_dir()
 
     result = _cli(
-        "uninstall", "--harness", "cursor", "--project", str(outside), "--yes"
+        "uninstall", "--harness", "grok-build", "--project", str(outside), "--yes"
     )
 
     assert result.exit_code == 0, result.output
@@ -1379,7 +1396,7 @@ def test_a_case_only_sibling_keeps_a_data_home_both_use(
     stores = Path.home() / ".apothem"
     assert (stores / "memory").is_dir()
 
-    run = CursorAdapter().uninstall(project=lower.resolve())
+    run = GrokBuildAdapter().uninstall(project=lower.resolve())
 
     (kept,) = [r for r in run.results if r.operation == "remove_data_home"]
     assert kept.outcome == "unchanged", kept.message
@@ -1396,7 +1413,7 @@ def test_a_case_only_sibling_keeps_its_own_data_stores_apart(
     upper, lower = case_pair
     _install_cli(lower, tmp_path)
 
-    run = CursorAdapter().uninstall(project=lower.resolve())
+    run = GrokBuildAdapter().uninstall(project=lower.resolve())
 
     assert not run.errors, [error.message for error in run.errors]
     for store in ("memory", "contexts", "learning"):
@@ -1414,7 +1431,9 @@ def test_a_case_only_copy_with_no_record_gets_no_notes(
     shutil.rmtree(lower)
     shutil.copytree(upper, lower)
 
-    result = _cli("uninstall", "--harness", "cursor", "--project", str(lower), "--yes")
+    result = _cli(
+        "uninstall", "--harness", "grok-build", "--project", str(lower), "--yes"
+    )
 
     # No record matches proj, so the uninstall does not finish (exit 2); its
     # only note is the no-record one, never a retention note about Proj's.
@@ -1423,7 +1442,7 @@ def test_a_case_only_copy_with_no_record_gets_no_notes(
     assert all("no install record matched" in note for note in notes), notes
     assert "still used by" not in result.output, result.output
     assert "no other Apothem install uses it" not in result.output, result.output
-    assert CursorAdapter().verify(project=upper.resolve())
+    assert GrokBuildAdapter().verify(project=upper.resolve())
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="admin shares are Windows paths")
@@ -1443,17 +1462,19 @@ def test_an_install_through_the_local_share_keeps_the_folder_removable(
     _cli(
         "install",
         "--harness",
-        "cursor",
+        "grok-build",
         "--project",
         str(share),
         "--profile",
         str(tmp_path / "prof" / "profile.yaml"),
         "--yes",
     )
-    result = _cli("uninstall", "--harness", "cursor", "--project", str(folder), "--yes")
+    result = _cli(
+        "uninstall", "--harness", "grok-build", "--project", str(folder), "--yes"
+    )
 
     assert result.exit_code == 0, result.output
     assert "Uninstalled" in result.output, result.output
     assert _files(folder) == []
-    for root in {record.root for record in install_ledger.read_records("cursor")}:
-        assert install_ledger.active_install_records("cursor", root=root) == []
+    for root in {record.root for record in install_ledger.read_records("grok_build")}:
+        assert install_ledger.active_install_records("grok_build", root=root) == []

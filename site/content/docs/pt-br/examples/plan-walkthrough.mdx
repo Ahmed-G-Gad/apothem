@@ -1,60 +1,65 @@
 ---
 title: "Passo a passo de um plano"
-description: "Passo a passo de ponta a ponta do pipeline /plan para uma tarefa real."
+description: "Passo a passo completo do fluxo /plan em uma tarefa real."
 machineTranslated: true
-sourceHash: "474f591d305c3c7e"
+sourceHash: "7abb84ab64ba2272"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Este exemplo percorre o pipeline `/plan` completo para uma tarefa simples: adicionar um novo subcomando da CLI ao Apothem.
+Leve uma pequena tarefa, um novo comando de exportação para sua própria ferramenta,
+pelos comandos `/plan`. Digite cada um no seu harness, na pasta do projeto. Para
+saber o que cada etapa faz e as opções dela, veja
+[Criar planos](/docs/usage/authoring-plans).
 
-## Passo 1: Escrever requisitos em prosa
+## 1. Escreva o que você quer
 
-Crie `prose.md`:
+Salve isto como `notes.md`:
 
 ```markdown
-Add a `apothem status` subcommand that prints the current apothem
-version, installed harnesses, and the result of `apothem verify`.
-The output should be machine-parseable (JSON with --json flag) and
-human-readable by default.
+Add an `export` command that writes the current report to a file.
+It should print a readable summary by default, and JSON with --json.
 ```
 
-## Passo 2: Refinar para especificação
+## 2. Transforme em uma especificação
 
-```bash
-/plan-spec prose.md --suite-name apothem-status-command
+```text
+/plan-spec notes.md --suite-name export-command
 ```
 
-Isso executa o Forge de seis fases, fazendo perguntas de esclarecimento e produzindo `.apothem/plans/apothem-status-command/_spec/spec.md`.
+Ele faz perguntas a você, compara duas ou três abordagens e mostra um rascunho.
+Depois que você o aceita, a especificação fica em
+`.apothem/plans/<YYYY-MM-DD>-export-command/_spec/spec.md`, com a data UTC de hoje.
 
-## Passo 3: Gerar o plano
+## 3. Gere e revise o plano
 
-```bash
+```text
 /plan-generate
-```
-
-Produz PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md e os arquivos PHASE.md de cada fase em `.apothem/plans/apothem-status-command/phases/`.
-
-## Passo 4: Revisar o plano
-
-```bash
 /plan-review
+/plan-verify --mode readiness
 ```
 
-Auditoria forense com pontuações de fidelidade à prosa, consistência e qualidade. Corrija qualquer achado FAIL antes de prosseguir.
+O `/plan-generate` grava `MASTER-PLAN.md`, `PROGRESS.md` e uma pasta de tarefas por
+fase nessa mesma pasta do plano. Corrija todo FAIL que a revisão relatar.
+O `/plan-verify` deve responder `READY`: o `/plan-execute` se recusa a construir com
+`DIVERGES` ou `BLOCKED` e pergunta antes quando não há uma resposta atual. Se a
+tarefa mudar a arquitetura, execute `/plan-design` antes do `/plan-verify`.
 
-## Passo 5: Executar as fases
+## 4. Construa
 
-```bash
-/plan-execute    # executes the first phase, then pauses
-/plan-execute    # executes the next phase, then pauses
-...
+```text
+/plan-execute
 ```
 
-## Passo 6: Verificar o progresso
+Ele constrói uma fase, confere-a em relação à especificação e para. Execute-o de
+novo para a fase seguinte. O `/plan-status` mostra onde você está e o que vem
+depois.
 
-```bash
-/plan-status
+## 5. Conclua
+
+```text
+/plan-verify --mode conformance
+/plan-doc
 ```
 
-Relata a fase atual, as saídas verificadas e a próxima ação.
+O primeiro confere se tudo o que foi construído corresponde à especificação e
+responde `CONFORMS` quando corresponde. O segundo atualiza a documentação do
+projeto.

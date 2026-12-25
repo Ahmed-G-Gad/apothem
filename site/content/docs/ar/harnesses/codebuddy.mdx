@@ -1,15 +1,13 @@
 ---
 title: "CodeBuddy"
-description: "محوّل إطار عمل Apothem لـ Tencent CodeBuddy (إتاحة عامة)."
+description: "ما يُعدّه Apothem لأداة Tencent CodeBuddy في مشروع: ملف قواعد، ووكلاء فرعيون، وخطّافان تراجعهما، ومهارات مشتركة، مع موضع كل منها وما قد يفشل."
 machineTranslated: true
-sourceHash: "325f29aff29de35e"
+sourceHash: "277254e8f729ccfd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **المورّد:** <bdi>Tencent</bdi>
-- **اسم التثبيت:** <bdi>`codebuddy`</bdi>
-- **الحالة:** إتاحة عامة
-- **الإعداد الأصلي:** <bdi>`<project>/.codebuddy/rules/apothem-rules.md`</bdi>
+تحصل <bdi>CodeBuddy</bdi> من Tencent على ملف قواعد ووكلاء فرعيين وخطّافين في مشروعك، إضافةً إلى
+مهارات Apothem في مجلدك الرئيسي. تقرأ <bdi>CodeBuddy Code</bdi> (أداة سطر الأوامر) و<bdi>CodeBuddy
+IDE</bdi> مجلدَي القواعد والوكلاء الفرعيين أنفسهما. المحوِّل متاح للعموم (GA).
 
 ## التثبيت
 
@@ -17,331 +15,92 @@ sourceHash: "325f29aff29de35e"
 apothem install --harness codebuddy --project /path/to/project
 ```
 
-يكتب المحوّل ملف قواعد واحدًا بنطاق المشروع من سطح القواعد والحوكمة المشترك في
-<bdi>Apothem</bdi>، ويكتب مساعِدات <bdi>Apothem</bdi> بوصفها عوامل فرعية لـ <bdi>CodeBuddy</bdi>
-في المشروع (راجع [العوامل الفرعية](#العوامل-الفرعية))، وخطّافين (راجع
-[الخطّافات](#الخطّافات)).
+ثم أعِد تشغيل <bdi>CodeBuddy</bdi>، وافتح `/hooks` وأكّد مُدخَلتَي Apothem. تقرأ <bdi>CodeBuddy</bdi>
+إعداداتها عند بدء تشغيلها، ولا تشغّل الخطّافات التي أضافها برنامج آخر إلا بعد أن
+تراجعها هناك.
 
-ويكتب أيضًا مهارات <bdi>Apothem</bdi>، والقواعد والقوالب التي تستشهد بها، في دليلك
-المنزلي، قبل أن يمسّ المشروع (راجع
-[الملفات خارج المشروع](#الملفات-خارج-المشروع)).
+## ما يكتبه
 
-**الملفات المكتوبة:**
-
-- <bdi>`<project>/.codebuddy/rules/apothem-rules.md`</bdi>، ملف القواعد.
-- <bdi>`<project>/.codebuddy/agents/<name>.md`</bdi> لكل مساعِد من مساعِدات <bdi>Apothem</bdi>، في المشروع.
-- <bdi>`<project>/.codebuddy/settings.local.json`</bdi>، تسجيل الخطّافات، في المشروع. وتبقى مُدخلاتك الخاصة فيه.
-- <bdi>`<project>/.apothem/support/hooks/`</bdi>، سكربتات الخطّافات، في المشروع.
-- <bdi>`~/.codebuddy/skills/<name>/SKILL.md`</bdi> لكل مهارة وأمر من <bdi>Apothem</bdi>، في دليلك المنزلي.
-- <bdi>`~/.config/apothem/rules/`</bdi> و<bdi>`~/.config/apothem/templates/`</bdi>، في دليلك المنزلي.
-
-## الملفات خارج المشروع
-
-يكتب التثبيت أيضًا مهارات <bdi>Apothem</bdi> في دليلك المنزلي، قبل أن يغيّر أي شيء
-في المشروع:
-
-| المجلّد | ما يكتبه <bdi>Apothem</bdi> فيه |
+| المسار | ما هو |
 | --- | --- |
-| <bdi>`~/.codebuddy/skills/`</bdi> | لكل مهارة من <bdi>Apothem</bdi> مجلّد واحد يحوي <bdi>`SKILL.md`</bdi>، ولكل أمر من <bdi>Apothem</bdi> مجلّد (يصبح الأمر مهارة بالاسم نفسه). |
-| <bdi>`~/.config/apothem/rules/`</bdi>، <bdi>`~/.config/apothem/templates/`</bdi> | القواعد والقوالب التي تُحيل إليها المهارات وملف القواعد. |
+| `<project>/.codebuddy/rules/apothem-rules.md` | كتلة Apothem واحدة فيها ملفك التعريفي والقواعد باختصار. ويبقى نصّك الذي بعدها |
+| `<project>/.codebuddy/agents/` | [الوكلاء الفرعيون](#الوكلاء-الفرعيون)، ملف لكل مساعِد مفوَّض |
+| `<project>/.codebuddy/settings.local.json` | [خطّافان](#الخطّافات)، يُضافان إلى خطّافاتك |
+| `<project>/.apothem/` | سكربتات الخطّافات، في `support/hooks/`، وبيانات المشروع |
+| `~/.codebuddy/skills/` | [المهارات، والأوامر على هيئة مهارات](/docs/harnesses#skills-in-your-user-home). لا يقرأ هذا المجلد سوى <bdi>CodeBuddy</bdi> |
+| `~/.config/apothem/rules/`، `templates/` | القواعد والقوالب الكاملة التي تستشهد بها المهارات |
 
-هذه المجلّدات مشتركة، وليست خاصة بالمشروع:
+- **يُحمَّل ملف القواعد في كل جلسة** (`alwaysApply: true`). لا تقرأ <bdi>CodeBuddy Code</bdi>
+  قواعد المشروع إلا من المجلد الذي تبدأ فيه، فابدأها في جذر المشروع، وأعِد
+  تشغيلها بعد كل تثبيت أو تحديث
+  ([الذاكرة](https://www.codebuddy.ai/docs/cli/memory#modular-rules-with-codebuddy-rules)).
+  وتحمّل <bdi>IDE</bdi> الملف في كل محادثة
+  ([القواعد](https://www.codebuddy.ai/docs/ide/User-guide/Rules#rule-file-format)).
+- **هذه تبقى لك:** `CODEBUDDY.md` و`.codebuddy/settings.json` و`.mcp.json`
+  الخاص بالمشروع وملفات قواعدك الأخرى.
+- **قد يُحمَّل `AGENTS.md` أيضًا.** تقرؤه <bdi>CodeBuddy Code</bdi> عندما لا يكون في المشروع
+  `CODEBUDDY.md`، مع أي كتلة Apothem كتبها هناك تثبيت آخر.
+- **أسماء مستبعَدة:** `plan` و`goal`، وهما أمران من أوامر <bdi>CodeBuddy</bdi> نفسها.
+- **مفاتيح المهارات.** تسرد <bdi>CodeBuddy</bdi> المفاتيح `disable-model-invocation` و`user-invocable` و`allowed-tools`. ولا تسرد `metadata` ولا `argument-hint`، ولم يتأكد Apothem
+  من أنها تقبلهما.
+- **أسطر المؤلّف المشارك.** تضيف <bdi>CodeBuddy</bdi> افتراضيًا سطر `co-authored-by CodeBuddy` إلى الإيداعات وطلبات السحب، ولا يغيّر التثبيت ذلك. لإيقافه، شغِّل
+  `codebuddy config set -g includeCoAuthoredBy false`
+  ([الإعدادات](https://www.codebuddy.ai/docs/cli/settings)، قُرئت في 2026-12-22).
 
-- كل مشروع تثبّت فيه <bdi>`codebuddy`</bdi> يستخدم النسخة نفسها من <bdi>`~/.codebuddy/skills/`</bdi>، ويكتب التثبيت فيها الملفات نفسها في كل مرة. و<bdi>CodeBuddy</bdi> هو الأداة الوحيدة التي تقرأ ذلك المجلّد. أما القواعد والقوالب تحت <bdi>`~/.config/apothem/`</bdi> فتكتبها كذلك تثبيتات الأدوات الأخرى، بالملفات نفسها.
-- يختار <bdi>`--project`</bdi> ملف القواعد الذي يُكتَب والمشروعَ الذي ينتمي إليه
-  التثبيت. ولا يغيّر المكان الذي تذهب إليه المهارات.
-- لا يضيف التثبيت أي ملف مهارة أو قاعدة إلى مستودعك. ويحصل المشروع على ملف
-  القواعد، وملفات العوامل الفرعية في <bdi>`.codebuddy/agents/`</bdi>، وتسجيل الخطّافات
-  في <bdi>`.codebuddy/settings.local.json`</bdi>، إضافةً إلى المجلّد <bdi>`.apothem/`</bdi> الذي
-  يُنشئه كل تثبيت على مستوى المشروع، والذي يحوي أيضًا سكربتات الخطّافات.
-- تُكتَب المجلّدات المنزلية أولًا. فإن فشل ذلك، مثلًا لأن مجلّدًا في المسار رابطٌ
-  يخرج من دليلك المنزلي (أما الرابط الذي يبقى داخله فيُتَّبَع) أو لا يمكن الكتابة فيه،
-  يتوقّف التثبيت مع الخطأ قبل أن يتغيّر أي شيء في المشروع.
-- مجلّد المهارة الذي يحمل اسم مهارة من <bdi>Apothem</bdi> ولم يكتبه <bdi>Apothem</bdi>
-  يُترَك كما هو، ويطبع التثبيت تحذيرًا يسمّيه. أعد تسميته أو انقله، ثم شغّل
-  <bdi>`apothem update`</bdi>. ويفشل <bdi>`apothem verify`</bdi> ما دام ذلك الاسم محجوزًا.
-- يبلغ مجموع الملفات بضعة ميغابايتات.
+**المتصفّح وسطح المكتب:** ليست في <bdi>CodeBuddy</bdi> أداة متصفّح ولا سطح مكتب خاصة بها؛ كلتاهما تأتي من خادم MCP تضيفه أنت.
 
-يطبع التثبيت ملاحظة تسمّي المجلّدات التي يكتبها خارج <bdi>`--project`</bdi>، ويسردها
-<bdi>`--dry-run`</bdi>.
+## الوكلاء الفرعيون
 
-## العوامل الفرعية
+يغطي [ملفات المساعِدين المفوَّضين في المشروع](/docs/harnesses#helper-files-in-a-project) أمر git والملفات التي تحمل الاسم نفسه. لا يكتب التثبيت شيئًا في `~/.codebuddy/agents/`. ابدأ
+جلسة جديدة لتحميل الملفات (<bdi>[CodeBuddy Code](https://www.codebuddy.ai/docs/cli/sub-agents)</bdi>،
+[IDE](https://www.codebuddy.ai/docs/ide/Features/Subagents)).
 
-يقرأ <bdi>CodeBuddy</bdi> العامل الفرعي من ملف <bdi>Markdown</bdi> في <bdi>`<project>/.codebuddy/agents/`</bdi>
-(عوامل المشروع) أو <bdi>`~/.codebuddy/agents/`</bdi> (عوامل المستخدم)، وفق
-[وثائق العوامل الفرعية في <bdi>CodeBuddy</bdi>](https://www.codebuddy.ai/docs/cli/sub-agents).
-ويكتب التثبيت ملفًا واحدًا لكل مساعِد من مساعِدات <bdi>Apothem</bdi> في مجلّد المشروع فقط، ولا
-يكتب شيئًا في <bdi>`~/.codebuddy/agents/`</bdi>.
-
-يُبقي كل ملف تعليمات المساعِد دون تغيير ويحمل مفاتيح البيانات الأمامية
-التالية:
-
-| المفتاح | ما يكتبه <bdi>Apothem</bdi> |
+| المفتاح | ما يكتبه Apothem |
 | --- | --- |
-| <bdi>`name`</bdi>، <bdi>`description`</bdi> | اسم المساعِد ووصفه. |
-| <bdi>`tools`</bdi> | الأدوات المسموح بها للمساعِد، بوصفها سلسلة نصية واحدة مفصولة بفواصل. |
-| <bdi>`disallowedTools`</bdi> | الأدوات المحظورة على المساعِد، بوصفها سلسلة نصية واحدة مفصولة بفواصل. ويُحذَف حين لا يكون للمساعِد أيٌّ منها. |
-| <bdi>`maxTurns`</bdi> | حدّ الأدوار الخاص بالمساعِد. |
+| `name`، `description` | اسم المساعِد المفوَّض ووصفه |
+| `tools` | الأدوات التي يجوز له استعمالها، في سلسلة واحدة مفصولة بفواصل |
+| `disallowedTools` | الأدوات التي لا يجوز له استعمالها، مكتوبة بالطريقة نفسها. تُحذف إذا لم يكن منها شيء |
+| `maxTurns` | حدّ أدواره؛ ويغيّره `agents.max_turns` في الملف التعريفي |
 
-لا تُكتَب إلا أسماء الأدوات التي تُظهرها وثائق <bdi>CodeBuddy</bdi>. إذ تسرد
-[صفحة الإعدادات](https://www.codebuddy.ai/docs/cli/settings) فيها الأدوات، وتسمّي
-صفحة العوامل الفرعية أداة إضافية واحدة، تتضمّنها القائمة أدناه:
-
-```text
-Read, Grep, Glob, Bash, Edit, Write, MultiEdit, NotebookEdit, WebFetch, WebSearch,
-Agent, Task, TaskCreate, TaskGet, TaskList, TaskOutput, TaskStop, TaskUpdate,
-AskUserQuestion, ExitPlanMode, LSP, Skill, SlashCommand
-```
-
-الأداة التي يسمّيها المصدر وليست في تلك القائمة (مثل <bdi>`PowerShell`</bdi> أو
-<bdi>`TodoWrite`</bdi>) تُستبعَد من الحقلين كليهما. والأداة ذات النمط، مثل
-<bdi>`Bash(rm *)`</bdi>، ليس لها شكل في قائمة مفصولة بفواصل: فبوصفها أداة مسموحًا بها تُستبعَد،
-وبوصفها أداة محظورة تحظر الأداة كلها. والمساعِد الذي لا يستطيع تعديل الملفات يُبقي
-ذلك القيد: فلا يسرد <bdi>`Write`</bdi> أو <bdi>`Edit`</bdi> بين أدواته ويحظرهما كليهما. ولا
-يكتب التثبيت أي مفتاح <bdi>`model`</bdi>، لذا يعمل المساعِد على النموذج الذي يختاره
-<bdi>CodeBuddy</bdi>، ولا يكتب مفتاح <bdi>`permissionMode`</bdi> ولا <bdi>`hooks`</bdi>.
-
-أمور ينبغي معرفتها:
-
-- ملفات العوامل الفرعية ملفات مشروع عادية. أودِعها مع المشروع أو
-  أدرِج <bdi>`.codebuddy/agents/`</bdi> في <bdi>`.gitignore`</bdi>؛ ولا يختار <bdi>Apothem</bdi> نيابةً عنك.
-- يُحمِّل <bdi>CodeBuddy</bdi> ملفات العوامل الفرعية المضافة يدويًا في بداية الجلسة التالية، لذا
-  ابدأ جلسة جديدة بعد التثبيت.
-- الملف الخاص بك الذي يحمل اسم مساعِد من <bdi>Apothem</bdi> يُحفَظ تحت
-  <bdi>`~/.apothem/backups/`</bdi> ثم يُستبدَل. ولا يُعيده إلغاء التثبيت.
-  ولا تُمَسّ الملفات ذات الأسماء الأخرى أبدًا.
-- تُظهر صفحة <bdi>Subagents</bdi> الخاصة ببيئة التطوير (<bdi>IDE</bdi>) في <bdi>CodeBuddy</bdi> مفاتيح لا تسردها
-  صفحة واجهة سطر الأوامر، ولم يتحقّق <bdi>Apothem</bdi> من أن بيئة التطوير تقبل <bdi>`disallowedTools`</bdi> أو
-  <bdi>`maxTurns`</bdi>.
+- **المساعِد المفوَّض الذي لا يستطيع تعديل الملفات يبقى كذلك:** `Write` و`Edit` غائبان من
+  `tools` ومدرَجان في `disallowedTools`.
+- **لا تُكتَب إلا أسماء الأدوات التي توثّقها CodeBuddy.** أما غيرها، مثل `PowerShell` و`TodoWrite`، فتُترَك خارج القائمتين.
+- **لا تتسع القائمة للأنماط.** يُترَك `Bash(git status)` المسموح. أما `Bash(rm *)`
+  المرفوض فيرفض `Bash` كله.
+- **لا يُكتَب مفتاح `model` ولا `permissionMode` ولا `hooks`،** فتختار <bdi>CodeBuddy</bdi> النموذج.
 
 ## الخطّافات
 
-يُشغِّل <bdi>CodeBuddy</bdi> الخطّافات من المفتاح <bdi>`hooks`</bdi> في ملفات إعداداته، وفق
-[وثائق الخطّافات في <bdi>CodeBuddy</bdi>](https://www.codebuddy.ai/docs/cli/hooks)، التي
-تصف الخطّافات بأنها تجريبية (<bdi>Beta</bdi>). ويسجّل التثبيت خطّافين:
+يغطي [الخطّافات في المشروع](/docs/harnesses#hooks-in-a-project) مسارات الجهاز وخطّافاتك
+وكيف توقف خطّافات Apothem. وتصنّف <bdi>CodeBuddy</bdi> الخطّافات على أنها <bdi>Beta</bdi>
+([الخطّافات](https://www.codebuddy.ai/docs/cli/hooks)).
 
 | الحدث | ما يُشغَّل |
 | --- | --- |
-| <bdi>`SessionStart`</bdi> | تمهيد الجلسة: البيانات الوصفية للجلسة، وفهرس المهارات، وملخّصات الذاكرة والخطط، والوضعية الدائمة، تُضاف إلى سياق النموذج. |
-| <bdi>`PostToolUse`</bdi> (كل أداة) | متتبّع الضغط الاستباقي. يَعُدّ النشاط، ويطلب من النموذج، مرتين على الأكثر في كل دورة ضغط، أن يحفظ حالته أو يضغط السياق. ويبقى صامتًا فيما عدا ذلك. |
+| `SessionStart` | يعطي النموذج تفاصيل الجلسة، وفهرس المهارات، وملخّصًا للذاكرة والخطط، والقواعد الدائمة |
+| `PostToolUse`، لكل أداة | يعدّ النشاط ويطلب من النموذج حفظ حالته أو ضغط السياق، بحدّ أقصى `context.advisory_limit` من المرات (الافتراضي 2) في كل دورة ضغط |
 
-كلاهما يضيف سياقًا للنموذج. ولا يحجب أيٌّ منهما استدعاء أداة أو جلسة.
+- **لا يمنع أيٌّ منهما شيئًا.**
+- **لا يعمل أي حارس قبل أداة.** لا توثّق <bdi>CodeBuddy</bdi> أن خطّاف `PreToolUse` يستطيع
+  تمرير نص إلى النموذج، وهي طريقة عمل حرّاس Apothem. فلا تعمل هنا فحوص الكتابة والتعديل
+  وأوامر الصدفة والأسئلة، ولا بروتوكول نهاية الجلسة.
+- **توضع الخطّافات في ملف الإعدادات المحلي** لأنها تسمّي مسارات على جهازك.
+  يقول توثيق <bdi>CodeBuddy</bdi> إنها تضيف `.codebuddy/settings.local.json` إلى `.gitignore` بنفسها.
+  تحقّق من ذلك، ومن أن `.apothem/` مدرَج.
+- **على Windows تشغّل CodeBuddy الخطّافات عبر <bdi>Git Bash</bdi>،** لا عبر cmd ولا PowerShell. ثبِّت <bdi>Git
+  for Windows</bdi> إن طلبته.
+- **بعد التحديث، تحقّق من `/hooks` مرة أخرى.** لا يقول التوثيق هل يحتاج الخطّاف المتغيّر
+  إلى مراجعة جديدة.
+- **إعداد `disableAllHooks` في CodeBuddy** يوقف كل الخطّافات، خطّافاتك أيضًا.
 
-لا يسجّل <bdi>Apothem</bdi> أي حارس <bdi>`PreToolUse`</bdi> على <bdi>CodeBuddy</bdi>. إذ تسرد وثائق
-<bdi>CodeBuddy</bdi> الحقل <bdi>`additionalContext`</bdi> (الحقل الذي تتحدّث عبره حُرّاس <bdi>Apothem</bdi>)
-للأحداث <bdi>`SessionStart`</bdi> و<bdi>`UserPromptSubmit`</bdi> و<bdi>`PostToolUse`</bdi>، ولا تسرد
-للحدث <bdi>`PreToolUse`</bdi> إلا حقول الأذونات والمُدخَلات. والحارس المسجَّل هناك
-سيكلّف بدء عملية في كل استدعاء أداة وقد لا يوصل شيئًا، لذا تبقى حُرّاس الكتابة
-والتعديل والصدفة، وفحص <bdi>`AskUserQuestion`</bdi>، وبروتوكول نهاية الجلسة، على الأدوات
-التي توصلها. وسيسجّل <bdi>Apothem</bdi> حارسًا على حدث في <bdi>CodeBuddy</bdi> حالما تُظهر
-الوثائق، أو اختبار استقصائي، أنه يصل إلى النموذج.
+## المشكلات وحلولها
 
-**أين تذهب الملفات**
-
-| الملف | ما يحويه |
+| ما تراه | ما تفعله |
 | --- | --- |
-| <bdi>`<project>/.codebuddy/settings.local.json`</bdi> | تسجيلا الخطّافين، مدمجَين في المفتاح <bdi>`hooks`</bdi> في الملف. يوثّق <bdi>CodeBuddy</bdi> هذا الملف بوصفه محلّيًا خاصًا بك ولا يُودَع. |
-| <bdi>`<project>/.apothem/support/hooks/`</bdi> | سكربت المُوزِّع، ووحداته المساعدة، وملفات رسائله. |
+| لا تسرد <bdi>CodeBuddy</bdi> مساعِدًا مفوَّضًا من Apothem | ابدأ جلسة جديدة |
+| لا تعمل الخطّافات | أعِد تشغيل <bdi>CodeBuddy</bdi>، وافتح `/hooks` وأكّد مُدخَلات Apothem. وعلى Windows، تحقّق من تثبيت <bdi>Git Bash</bdi> |
+| `config.unparseable` للملف `settings.local.json` | في الملف تعليقات أو صياغة أخرى تضيع بإعادة كتابته، فتُرك كما هو. أزِلها وثبِّت من جديد، أو أضِف المُدخَلتين بنفسك |
 
-يسمّي كل أمر مسجَّل المُفسِّر الذي عثر عليه <bdi>Apothem</bdi> حين عمل، والمسار المطلق
-للمشروع، لذا فهو خاص بالجهاز. ولهذا يكتب التثبيت الملف المحلّي ولا يكتب أبدًا الملف
-المُودَع <bdi>`<project>/.codebuddy/settings.json`</bdi>. ولا يعدّل التثبيت
-<bdi>`.gitignore`</bdi>: تأكّد من أن ملفك يسرد <bdi>`.codebuddy/settings.local.json`</bdi>
-و<bdi>`.apothem/`</bdi>، حتى لا تتلقّى النسخة المسحوبة لدى زميلك أوامر تشير إلى
-جهازك.
-
-**مسارات قد تسيء الصدفة قراءتها.** يُرفَض مسار المشروع أو المُفسِّر الذي يحوي
-<bdi>`$`</bdi>، أو علامة اقتباس مائلة (<bdi>backtick</bdi>)، أو علامة اقتباس مزدوجة، أو شرطة
-مائلة عكسية، قبل كتابة أي شيء: فداخل الأمر المقتبس سيُشغِّل ملفًا مختلفًا، أو يكسر
-<bdi>JSON</bdi> الذي يُكتَب فيه الأمر. ويسمّي الخطأ المسار؛ انقل المشروع أو أعد تسميته
-ثم شغّل التثبيت مجدّدًا. والمسافة أو الفاصلة العليا في المسار لا تضرّ.
-
-يبدو الأمر هكذا، مع المُفسِّر ومسار المشروع لديك في موضع
-المسارين:
-
-```text
-"/path/to/python" -E -s "/path/to/project/.apothem/support/hooks/dispatch.py" --contract codebuddy SessionStart
-```
-
-يجعل <bdi>`-E -s`</bdi> لغة <bdi>Python</bdi> تتجاهل <bdi>`PYTHONPATH`</bdi> ومتغيّرات <bdi>`PYTHON*`</bdi> الأخرى،
-وتتخطّى حِزَم <bdi>site-packages</bdi> الخاصّة بمستخدمك، فلا يمكن لأي ملف في المشروع أن يُحمَّل داخل
-الخطّاف.
-
-لا يغيّر <bdi>`--contract codebuddy`</bdi> شيئًا في المُخرَج: إذ يقرأ <bdi>CodeBuddy</bdi> المغلّف
-نفسه الذي يقرؤه <bdi>Claude Code</bdi>. ويُشغِّل <bdi>CodeBuddy</bdi> أوامر الخطّافات عبر الصدفة لديك،
-وعبر <bdi>Git Bash</bdi> على <bdi>Windows</bdi> (فهو لا يدعم <bdi>cmd.exe</bdi> ولا <bdi>PowerShell</bdi>)، لذا
-تستخدم الأوامر اقتباس <bdi>bash</bdi> ومسار مُفسِّر بشرطات مائلة أمامية. ثبّت
-<bdi>Git for Windows</bdi> إن طلبه <bdi>CodeBuddy</bdi>.
-
-**راجِع الخطّافات بعد أن يعمل التثبيت.** يلتقط <bdi>CodeBuddy</bdi> لقطة من
-إعداداته عند بدء التشغيل، ولا يُحمِّل فوريًا ملف إعدادات كتبته أداة أخرى، ولا
-يطبّق الخطّافات المضافة من الخارج إلا بعد أن تراجعها في لوحة <bdi>`/hooks`</bdi>
-الخاصة به. وبعد <bdi>`apothem install`</bdi> (وبعد أي تحديث يغيّر الخطّافات)،
-أعد تشغيل <bdi>CodeBuddy</bdi> وأكّد مُدخلات <bdi>Apothem</bdi> في <bdi>`/hooks`</bdi>. ويطبع التثبيت
-هذا بوصفه ملاحظة. ولا تقول الوثائق ما إذا كانت المراجعة تتكرّر
-بعد كل تغيير، لذا افتح <bdi>`/hooks`</bdi> مجدّدًا بعد أي تحديث.
-
-**خطّافاتك الخاصة.** يُدمَج التسجيل في ملفك حسب المفتاح. وتبقى الخطّافات والمفاتيح
-الأخرى التي كتبتها كما كانت، ويبقى معالِج خاص بك تحت الحدث والمُطابِق نفسيهما بجوار
-معالِج <bdi>Apothem</bdi>، ولا يستبدل التحديث إلا المعالِجات التي يُشغِّل أمرها مُوزِّع
-<bdi>Apothem</bdi> (<bdi>`.apothem/support/hooks/dispatch.py`</bdi> مع
-<bdi>`--contract codebuddy`</bdi>، أيًّا كان مسار المشروع الذي كُتِب تحته). والخطّاف الخاص بك
-الذي يشاركه الاسم فقط، مثل <bdi>`tools/hooks/dispatch.py`</bdi> في مشروعك، أو الذي
-يُشغِّل <bdi>`python -m apothem.conformity.gate`</bdi>، لا يُعَدّ أبدًا خطّافًا لـ <bdi>Apothem</bdi>.
-والملف الذي يحوي تعليقات أو صياغة <bdi>JSON5</bdi> أخرى لا يمكن إعادة كتابته دون فقدانها،
-لذا يُبلِغ التثبيت عن خطأ <bdi>`config.unparseable`</bdi> لذلك الملف ويتركه دون مساس:
-أزِل التعليقات، أو أضِف المُدخلتين بنفسك.
-
-**إيقاف الخطّافات.** اضبط <bdi>`APOTHEM_HOOKS_DISABLE=1`</bdi> في بيئة <bdi>CodeBuddy</bdi>
-لإسكات خطّافات <bdi>Apothem</bdi>، أو اضبط الإعداد <bdi>`disableAllHooks`</bdi> الخاص بـ
-<bdi>CodeBuddy</bdi> نفسه لتعطيل كل الخطّافات.
-
-## تعيين الملف التعريفي إلى الإعداد الأصلي
-
-يقرأ المحوّل الملف التعريفي المشترك لـ <bdi>Apothem</bdi> ويُجسِّد ملف قواعد المشروع
-في كل تشغيل لـ <bdi>`apothem install`</bdi> أو <bdi>`apothem update`</bdi>. يقرأ
-<bdi>CodeBuddy Code</bdi> كل ملف <bdi>`*.md`</bdi> تحت <bdi>`.codebuddy/rules/`</bdi>، بما في ذلك المجلّدات الفرعية،
-بوصفه <bdi>Markdown</bdi> مع بيانات أمامية <bdi>YAML</bdi> اختيارية
-(<bdi>`alwaysApply`</bdi>، و<bdi>`paths`</bdi>، و<bdi>`enabled`</bdi>) وفق
-[وثائق الذاكرة في <bdi>CodeBuddy</bdi>](https://www.codebuddy.ai/docs/cli/memory#modular-rules-with-codebuddy-rules)؛ ويحمل
-ملف <bdi>Apothem</bdi> القيمة <bdi>`alwaysApply: true`</bdi>، لذا يُحمِّله <bdi>CodeBuddy Code</bdi> في
-كل جلسة يبدؤها في المجلّد الجذر للمشروع. وهو لا يقرأ قواعد المشروع إلا من المجلّد الذي يبدأ فيه،
-ولا يقرأ ملف قواعد أضافه التثبيت أو غيّره إلا بعد إعادة التشغيل. البيانات الأمامية هي أول محتوى في الملف، وتليها الكتلة التي يديرها
-<bdi>Apothem</bdi>؛ ويُحتفَظ بالنص الذي تضيفه بعد الكتلة في كل مزامنة. الملف التعريفي
-المشترك هو مصدر الحقيقة؛ وتُنسَخ التعديلات المحلية للمشروع على الملف المُولَّد
-احتياطيًا قبل أن تستبدل المزامنة التالية المحتوى الذي يديره <bdi>Apothem</bdi>.
-
-## ملاحظات التوافق
-
-سطح القواعد في <bdi>CodeBuddy</bdi> مقصور على نطاق المشروع تحت
-<bdi>`.codebuddy/rules/`</bdi>. يكتب المحوّل ملفًا مخصّصًا هو
-<bdi>`apothem-rules.md`</bdi> يتعايش مع أي ملفات قواعد يؤلّفها المُشغِّل في الدليل
-نفسه. وتصف [صفحة القواعد](https://www.codebuddy.ai/docs/ide/User-guide/Rules#project-rules)
-في بيئة التطوير <bdi>CodeBuddy IDE</bdi> مجلّدًا لكل قاعدة، يحوي كلٌّ منها ملف <bdi>`RULE.mdc`</bdi>، بدلًا من
-ملف <bdi>`.md`</bdi> عادي كملف <bdi>Apothem</bdi>. ولا تذكر الصفحة ما إذا كانت بيئة التطوير تُحمِّل أيضًا
-ملف <bdi>`.md`</bdi> عاديًا، ولم يتحقّق <bdi>Apothem</bdi> من أنها تفعل ذلك. ملف ذاكرة المشروع <bdi>`CODEBUDDY.md`</bdi>، والملف المُودَع <bdi>`.codebuddy/settings.json`</bdi>،
-و<bdi>`.mcp.json`</bdi> الخاص بالمشروع (خوادم <bdi>MCP</bdi>) ملك للمُشغِّل؛ ولا
-يكتبها <bdi>Apothem</bdi>. يوثّق <bdi>CodeBuddy</bdi> أيضًا أوامر الشرطة المائلة؛ ولا يكتب
-المحوّل أيًّا منها، بل يُشير إلى تلك الانضباطات داخل ملف القواعد بدلًا من ذلك. لكنه
-يكتب فعلًا عوامل فرعية وخطّافين في المشروع (راجع [العوامل الفرعية](#العوامل-الفرعية)
-و[الخطّافات](#الخطّافات))، ويكتب المهارات، وأوامر <bdi>Apothem</bdi> بوصفها
-مهارات، في مجلّد المستخدم لديك (راجع
-[الملفات خارج المشروع](#الملفات-خارج-المشروع)). حين لا يحتوي مشروع على
-<bdi>`CODEBUDDY.md`</bdi>، يقرأ <bdi>CodeBuddy Code</bdi> الملف <bdi>`AGENTS.md`</bdi>
-بوصفه ذاكرة المشروع، لذا يصل إلى <bdi>CodeBuddy</bdi> أيضًا أي ملف <bdi>`AGENTS.md`</bdi> يكتبه محوّل آخر،
-وتُسمّي ملاحظة التثبيت الخاصة بذلك المحوّل <bdi>CodeBuddy</bdi> مع هذا الشرط. اصطلاحات سطح المورّد التي يعتمد عليها
-المحوّل مُثبَّتة في
-<bdi>`src/apothem/harnesses/codebuddy/STANDARD-CONVENTION-PIN.md`</bdi>، ملتقَطة
-بوصفها لقطة مقابل وثائق <bdi>CodeBuddy</bdi> الحيّة.
-
-يوثّق <bdi>CodeBuddy</bdi> المجلّد <bdi>`~/.codebuddy/skills/`</bdi> لمهارات المستخدم ولا يذكر
-<bdi>`~/.agents/skills/`</bdi>، لذا يكتب التثبيت مجلّد <bdi>CodeBuddy</bdi> لا المجلّد المشترك
-بين الأدوات. ولا يقرأ ذلك المجلّدَ إلا <bdi>CodeBuddy</bdi>. وتسرد صفحة المهارات فيه
-<bdi>`disable-model-invocation`</bdi>، و<bdi>`user-invocable`</bdi>، و<bdi>`allowed-tools`</bdi>، ولا تسرد
-أي مفتاح <bdi>`metadata`</bdi> أو <bdi>`argument-hint`</bdi>؛ ولم يتحقّق <bdi>Apothem</bdi> من أن
-<bdi>CodeBuddy</bdi> يقبلهما.
-
-## التحقّق
-
-```bash
-apothem verify --harness codebuddy --project /path/to/project
-```
-
-يؤكّد أمر التحقّق ما يلي:
-
-1. الإعداد الأصلي موجود في المسار المتوقَّع.
-2. ملف القواعد المُدار موجود وغير فارغ.
-3. تسجيل الخطّافات <bdi>`.codebuddy/settings.local.json`</bdi> موجود، وغير فارغ،
-   ويُحلَّل بوصفه <bdi>JSON</bdi>، وسكربتات الخطّافات موجودة في
-   <bdi>`.apothem/support/hooks/`</bdi>. ويجب أن يحوي الملف معالِجًا يُشغِّل مُوزِّع
-   <bdi>Apothem</bdi> (لا يُشغِّله الفحص)، لذا فإن الملف الذي أُعيد إلى حالته السابقة أو
-   أُفرِغ لم يعد يجتاز التحقّق.
-4. المجلّد <bdi>`.codebuddy/agents/`</bdi> موجود. والفحص على المجلّد، لا على
-   كل ملف مساعِد فيه؛ ويسرد الأمر
-   <bdi>`apothem diff --harness codebuddy --project /path/to/project`</bdi> ملفات
-   المساعِدات المفقودة أو القديمة.
-5. كل مجلّد مهارة من <bdi>Apothem</bdi> في مكانه ومعه <bdi>`SKILL.md`</bdi>، أيًّا كان
-   التثبيت الذي كتبه، ولا يوجد مجلّد مهارة يحمل اسمًا من <bdi>Apothem</bdi> ويعود إلى
-   شيء لم يكتبه <bdi>Apothem</bdi>. ويسمّي الفحص الفاشل المجلّدات المفقودة أو
-   الدخيلة.
-6. روتين التحقّق الخاص بالمحوّل يُبلِغ عن النجاح.
-
-## التحديث
-
-```bash
-apothem update --harness codebuddy --project /path/to/project
-```
-
-يُعيد اشتقاق ملف قواعد المشروع من الحالة الراهنة للملف التعريفي المشترك.
-<bdi>`install`</bdi> و<bdi>`update`</bdi> عمليتان لا يتغيّر أثرهما بالتكرار — إذ تكتب
-إعادة التشغيل فوق الملف المُدار بأحدث محتوى مُجسَّد.
-
-ويُعيد التحديث أيضًا كتابة أي مجلّد مهارة تختلف ملفاته عن الملفات الحالية.
-وإن كنت قد ثبّتّ بإصدار سابق لم يكتب أي مهارات، فإن التحديث يضيفها.
-ويُعيد كتابة ملفات العوامل الفرعية التي تختلف عن الحالية، ويضيف أي ملفات مفقودة منها.
-ويُحدِّث كذلك سكربتات الخطّافات ومعالِجات <bdi>Apothem</bdi> في
-<bdi>`.codebuddy/settings.local.json`</bdi>، تاركًا مُدخلاتك الخاصة دون مساس؛ أعد تشغيل
-<bdi>CodeBuddy</bdi> وافحص <bdi>`/hooks`</bdi> مجدّدًا بعد ذلك.
-
-## إلغاء التثبيت
-
-```bash
-apothem uninstall --harness codebuddy --project /path/to/project
-```
-
-يُزيل الكتلة الخاصة بـ <bdi>Apothem</bdi> من <bdi>`apothem-rules.md`</bdi> ويُبقي أي نصّ آخر فيه. ولا يُحذف الملف إلا إذا لم يبقَ فيه شيء آخر. وقبل التغيير تُحفَظ نسخة من الملف بطابع زمني تحت <bdi>`~/.apothem/backups/`</bdi>، ولا تبقى أي نسخة احتياطية في المشروع. ولا يتأثّر ملف <bdi>YAML</bdi> الخاص بالملف التعريفي المشترك ولا محرّك <bdi>Apothem</bdi>.
-
-ويُزيل إلغاء التثبيت أيضًا ملفات العوامل الفرعية التي كتبها في <bdi>`<project>/.codebuddy/agents/`</bdi>
-ويُبقي أي ملف آخر هناك؛ ويُزال المجلّد حين يبقى فارغًا.
-ويُزيل معالِجات خطّافات <bdi>Apothem</bdi> من <bdi>`<project>/.codebuddy/settings.local.json`</bdi>،
-متعرّفًا عليها من مسار المُوزِّع في أمرها، ويُبقي خطّافاتك ومفاتيحك الخاصة. ولا يُحذَف
-الملف إلا حين يكون <bdi>Apothem</bdi> قد أنشأه ولا يتبقى فيه شيء آخر. وتُزال كذلك سكربتات
-الخطّافات في <bdi>`<project>/.apothem/support/hooks/`</bdi>.
-ويُزيل مجلّدات المهارات التي كتبها في <bdi>`~/.codebuddy/skills/`</bdi>
-والقواعد والقوالب في <bdi>`~/.config/apothem/`</bdi>، ولكن فقط حين لا يعود أي تثبيت آخر لـ <bdi>Apothem</bdi>
-يستخدمها. فقد يستخدمها مشروع آخر، أو أداة أخرى تشارك
-المجلّد. وفي تلك الحالة يُبقي إلغاء التثبيت المجلّدات، ويطبع التثبيت
-الذي يستخدمها، ويُزيلها آخر إلغاء تثبيت. وتبقى الملفات التي أضفتها إلى تلك
-المجلّدات، ويُزال المجلّد الذي يبقى فارغًا. ويُنسَخ كل
-مجلّد احتياطيًا تحت <bdi>`~/.apothem/backups/`</bdi> قبل إزالته.
-
-## بوابة المطابقة
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-شغّله من مجلّد مشروعك. وعلى <bdi>Windows</bdi>، استخدم <bdi>`python`</bdi> بدلًا من
-<bdi>`python3`</bdi> والمسار الكامل، لأن <bdi>Windows PowerShell</bdi> و<bdi>cmd</bdi> لا يوسّعان
-<bdi>`~`</bdi>:
-<bdi>`$HOME\.apothem\src\apothem\conformity\gate.py`</bdi> في <bdi>PowerShell</bdi>، أو
-<bdi>`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`</bdi> في <bdi>cmd</bdi>. هذا المسار هو
-الموضع الذي يضع فيه المُثبِّت المحرّك، ويُبقي <bdi>`-E -s`</bdi> متغيّر <bdi>`PYTHONPATH`</bdi> لديك وحِزَم
-<bdi>site-packages</bdi> الخاصّة بالمستخدم خارج البوابة؛ وتشرح صفحة [بوابة المطابقة](/docs/conformity-gate)
-كليهما وطرق التثبيت الأخرى.
-
-## استكشاف الأخطاء وإصلاحها
-
-| العَرَض | الإصلاح |
-|---------|-----|
-| ملف الإعداد غير موجود | أعد تشغيل <bdi>`apothem install --harness codebuddy --project /path/to/project`</bdi> |
-| فشل التحقّق | شغّل <bdi>`apothem update --harness codebuddy --project /path/to/project`</bdi>، ثم تحقّق مجدّدًا |
-| لا يسرد <bdi>CodeBuddy</bdi> أحد مساعِدات <bdi>Apothem</bdi> | يُحمِّل <bdi>CodeBuddy</bdi> ملفات العوامل الفرعية في بداية الجلسة. ابدأ جلسة جديدة |
-| لا تعمل خطّافات <bdi>Apothem</bdi> | لا يطبّق <bdi>CodeBuddy</bdi> الخطّافات التي كتبتها أداة أخرى إلا بعد إعادة التشغيل والمراجعة في لوحة <bdi>`/hooks`</bdi> الخاصة به. أعد تشغيل <bdi>CodeBuddy</bdi>، وافتح <bdi>`/hooks`</bdi> وأكّد مُدخلات <bdi>Apothem</bdi>. وعلى <bdi>Windows</bdi> يحتاج <bdi>CodeBuddy</bdi> إلى <bdi>Git Bash</bdi> |
-| يُبلِغ التثبيت عن <bdi>`config.unparseable`</bdi> للملف <bdi>`settings.local.json`</bdi> | يحوي الملف تعليقات أو صياغة أخرى ستفقدها إعادة الكتابة. أزِل التعليقات وثبّت مجدّدًا، أو أضِف مُدخلتَي خطّافات <bdi>Apothem</bdi> بنفسك |
-| يسمّي <bdi>`apothem verify`</bdi> مجلّد مهارة مفقودًا | شغّل <bdi>`apothem install --harness codebuddy --project /path/to/project`</bdi>؛ فهو يستعيد المجلّد |
-| يحذّر تثبيت أو تحديث من أنه تخطّى مجلّد مهارة | يوجد بالفعل في مجلّد المهارات مجلّد يحمل اسم مهارة من <bdi>Apothem</bdi> ولم يكتبه <bdi>Apothem</bdi>. أعد تسميته أو انقله، ثم شغّل <bdi>`apothem update`</bdi> |
-| يتوقّف التثبيت قبل أن يغيّر المشروع | فشلت عملية كتابة في دليلك المنزلي. اقرأ الخطأ، وأصلح المجلّد الذي يسمّيه (رابط يخرج من دليلك المنزلي، أو ملف في موضع مجلّد، أو مجلّد للقراءة فقط)، ثم ثبّت مجدّدًا |
-| محتوى إعداد غير متوقَّع | افحص <bdi>`~/.config/apothem/profile.yaml`</bdi> أو <bdi>`--profile PATH`</bdi>، ثم أعد تشغيل <bdi>`apothem update --harness codebuddy --project /path/to/project`</bdi> |
-
-## مفاتيح الضبط
-
-| الراية | القيمة الافتراضية | الوصف |
-|------|---------|-------------|
-| <bdi>`--dry-run`</bdi> | <bdi>`false`</bdi> | معاينة التثبيت دون كتابة ملفات. |
-
-## انظر أيضًا
-
-- [كل أُطُر العمل](/docs/harnesses) — الفهرس الكامل للأدوات المدعومة
-- [دليل التثبيت](/docs/install) — ثبّت <bdi>Apothem</bdi> في إطار العمل هذا
-- [مرجع <bdi>`apothem harnesses`</bdi>](/docs/cli-reference/harnesses) — اسرد المحوّلات وافحصها من واجهة سطر الأوامر
+ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،
+و[بوابة المطابقة](/docs/harnesses#conformity-gate)
+و[المشكلات الشائعة](/docs/harnesses#common-problems).

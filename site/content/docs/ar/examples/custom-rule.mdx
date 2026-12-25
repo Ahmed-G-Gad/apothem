@@ -1,14 +1,16 @@
 ---
 title: "قاعدة مخصّصة"
-description: "تأليف قاعدة دائمة مخصّصة لمشروعك."
+description: "كتابة قاعدة مخصّصة دائمة التشغيل لمشروعك."
 machineTranslated: true
-sourceHash: "b10860a1d73b6100"
+sourceHash: "d203ad296a59deab"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يُضيف هذا المثال قاعدة دائمة التفعيل خاصّة بالمشروع تفرض اصطلاح تسمية على جميع الملفات.
+أضِف قاعدة خاصة بك يحمّلها <bdi>Claude Code</bdi> في كل جلسة. تطلب هذه
+أسماء ملفات بصيغة <bdi>kebab-case</bdi>.
 
-## ملف القاعدة
+## اكتب القاعدة
+
+احفظ هذا باسم `~/.claude/rules/kebab-filenames.md`:
 
 ```markdown
 ---
@@ -30,11 +32,10 @@ no camelCase, no PascalCase).
 When in doubt, err on the side of more hyphens.
 ```
 
-احفظ هذا في <bdi>`rules/kebab-filenames.md`</bdi> داخل جذر تثبيت إطار العمل لديك (<bdi>`~/.claude/`</bdi> لمحوّل <bdi>Claude Code</bdi>؛ وفي الحالات الأخرى استبدل المسار الأصلي لإطار العمل).
+## تحقّق منه
 
-## التحقّق من أن القاعدة سليمة البنية
-
-شغّل مدقّق <bdi>frontmatter</bdi> على ملف القاعدة الذي كتبته للتوّ. استخدم الأمر الأول من جذر نسخة <bdi>Apothem</bdi> مسحوبة من المستودع، حيث يجعل <bdi>`PYTHONPATH=src`</bdi> الحزمةَ قابلةً للاستيراد (يقرأ <bdi>`python -m`</bdi> الوحدات من المجلد الحالي أولًا، لذا استخدم مجلدًا تثق به). واستخدم الأمر الثاني بعد التثبيت عبر السكربت، حيث يعيش المصدر تحت <bdi>`$HOME/.apothem/src`</bdi> وتعمل البوابة عبر مسار السكربت الخاصّ بها مع <bdi>`-E -s`</bdi>، فلا يصل إليها <bdi>`PYTHONPATH`</bdi> ولا حِزَم <bdi>site-packages</bdi> الخاصّة بمستخدمك:
+استعمل الأمر الأول من جذر نسخة محلية من مستودع Apothem، أو الثاني بعد
+التثبيت بالسكربت:
 
 ```bash
 # From an Apothem checkout
@@ -44,21 +45,20 @@ PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep ~/.cla
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep ~/.claude/rules/kebab-filenames.md
 ```
 
-تُبلغ القاعدة السليمة البنية عن اجتياز نظيف:
+القاعدة ذات الترويسة الصالحة تطبع `"passed": true`. ويحمّل `python -m` الوحدات
+من المجلد الحالي أولًا، فشغِّل الأمر الأول فقط من مجلد
+تثق به.
 
-```json
-{
-  "orchestrator": "conformity-gate",
-  "passed": true,
-  "grep_count": 1
-}
-```
+تبيّن صفحة [كتابة القواعد](/docs/usage/writing-rules) كيف تُحمَّل قاعدة
+لملفات معيّنة فقط.
 
-## الوصول إلى أُطُر العمل الأخرى
+## استعملها في أدواتك الأخرى
 
-يقرأ <bdi>Claude Code</bdi> الملف من <bdi>`~/.claude/rules/`</bdi> مباشرةً. لا ينسخه <bdi>`apothem update`</bdi> إلى أُطُر العمل الأخرى، لأنه ينسخ فقط القواعد التي تأتي مع <bdi>Apothem</bdi>. لتطبيق القاعدة نفسها في كل مكان، أضف نسخة من سطر واحد منها إلى قائمة <bdi>`rules:`</bdi> في <bdi>`~/.config/apothem/profile.yaml`</bdi>. ثم شغّل أمر التحديث مرة واحدة لكل إطار عمل مثبّت:
+لا ينسخ `apothem update` إلا القواعد المشحونة مع Apothem، فيبقى هذا الملف
+مع <bdi>Claude Code</bdi>. ولكي تعطي كل أداة القاعدة، أضِف نسخة من سطر واحد إلى `rules:`
+في `~/.config/apothem/profile.yaml`، ثم حدِّث كل مساعد برمجي ثبّتَّه:
 
 ```bash
 apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
+apothem update --harness grok-build --project /path/to/project
 ```

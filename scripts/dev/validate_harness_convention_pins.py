@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
 
 """Validate harness standard-convention pin coverage and freshness.
 
 The adapter count is derived dynamically from ``_harness_dirs`` — this script
 never hardcodes it. NOTE(dynamism): the harness-registry docs page narrates
-this count in hand-authored prose ("the registry still enumerates seventeen
+this count in hand-authored prose ("the registry still enumerates twenty
 adapters") at ``site/content/docs/reference/harness-registry.mdx``. That prose
 lives outside the generated reference block, so it must be bumped by hand when
 the registry grows; a follow-up could surface the live count from this module
@@ -35,7 +34,6 @@ _REQUIRED_PIN_FIELDS: Final[tuple[str, ...]] = (
     "- Snapshot date:",
     "- Adapter source:",
     "- Evidence level:",
-    "## Recommended Postfix Rendering",
     "## Long Context and Compaction",
     "## Large-Codebase Practice Projection",
 )
@@ -400,7 +398,15 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point."""
+    """CLI entry point.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when every pin is current, 2 when one is missing or out of date, 1 for an
+        option or folder that cannot be used.
+    """
     args = _parse_args(argv)
     harnesses_root: Path = args.harnesses_root
     today: date = args.today or date.today()

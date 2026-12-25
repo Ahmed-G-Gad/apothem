@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """The always-on rule set is four core rules plus the rule index, and no more.
 
@@ -27,6 +25,7 @@ from pathlib import Path
 from typing import Final
 
 import pytest
+import yaml
 
 from apothem.conformity import always_on_budget_grep as budget
 from apothem.harnesses._shared.install_driver import apply_claude_rules
@@ -34,6 +33,7 @@ from apothem.harnesses._shared.install_driver_converters import (
     _antigravity_rule_text,
     _claude_rule_text,
 )
+from apothem.lib.harness_registry import SUPPORTED_PACKAGE_KEYS
 from apothem.lib.propagation import InstallEntry
 from tests._shared.claude_rule_scope import (
     loads_at_launch_text,
@@ -68,13 +68,10 @@ DEMOTED: Final[tuple[str, ...]] = (
     "freshness-facade",
     "host-discovery",
     "interactive-questions",
-    "multi-agent-workflow",
     "operational-mandates",
-    "option-annotation",
     "persistent-conventions-vigilance",
     "pre-emission-gate",
     "production-ready-prs",
-    "source-accessibility",
     "systemic-participation",
     "ten-dimension-check",
     "tool-use-discipline",
@@ -121,13 +118,10 @@ INTENDED_PATH: Final[dict[str, str]] = {
     "freshness-facade": "README.md",
     "host-discovery": "pyproject.toml",
     "interactive-questions": ".claude/commands/ship.md",
-    "multi-agent-workflow": ".claude/commands/workflow.md",
     "operational-mandates": ".claude/agents/reviewer.md",
-    "option-annotation": ".claude/output-styles/terse.md",
     "persistent-conventions-vigilance": ".claude/hooks/notes.md",
     "pre-emission-gate": ".claude/skills/review/SKILL.md",
     "production-ready-prs": "CHANGELOG.md",
-    "source-accessibility": "site/content/docs/index.mdx",
     "systemic-participation": "src/pkg/__init__.py",
     "ten-dimension-check": ".claude/commands/ship.md",
     "tool-use-discipline": ".claude/agents/reviewer.md",
@@ -216,7 +210,7 @@ def test_core_and_index_carry_no_path_scope() -> None:
 
 def test_demoted_list_names_existing_scoped_parents() -> None:
     stems = _stems()
-    assert len(set(DEMOTED)) == len(DEMOTED) == 24
+    assert len(set(DEMOTED)) == len(DEMOTED) == 21
     for stem in DEMOTED:
         assert stem in stems, stem
         assert _is_parent(stem, stems), stem
@@ -266,8 +260,7 @@ FORMER_CATCH_ALL: Final[dict[str, str]] = {
     "propagation": ".claude-plugin/plugin.json",
     "surgical-manipulation": ".cursor/rules/apothem-rules.mdc",
     "code-craft-markdown": "docs/guide.md",
-    "large-file-generation": ".apothem/plans/suite/MASTER-PLAN.md",
-    "large-file-reading": ".apothem/plans/suite/PROGRESS.md",
+    "large-files": ".apothem/plans/suite/MASTER-PLAN.md",
     "authority-inquiry-categories": ".github/CODEOWNERS",
     "bidirectional-binding": "docs/adr/0001-record.md",
     "visual-leverage": "docs/architecture.md",
@@ -313,8 +306,9 @@ OFF_ANCHOR_AND_DOCS: Final[tuple[str, ...]] = (
     "etc-extension",
     "expertise-posture",
     "interactive-questions",
+    "human-sign-off",
+    "logic-vigilance",
     "operational-mandates",
-    "option-annotation",
     "persistent-conventions-vigilance",
     "pre-emission-gate",
     "systemic-participation",
@@ -358,12 +352,70 @@ def test_path_loaded_ceiling_is_the_reviewed_value() -> None:
 
 
 def test_code_craft_conventions_is_scoped_and_covers_its_ui_companion() -> None:
+    # The universal floor: it loads on source files of every language, Python
+    # and shell included (their language rules add bindings on top), and stays
+    # off prose and docs.
     globs = _globs("code-craft-conventions")
     assert set(_globs("code-craft-ui")) <= set(globs)
-    for path in ("src/app/main.py", "scripts/build.sh", "docs/guide.md", "README.md"):
+    for path in ("docs/guide.md", "README.md", "notes.md", "CHANGELOG.md"):
         assert not matches(globs, path), path
-    for path in ("web/app.ts", "cmd/main.go", "src/lib.rs", "Cargo.toml", "ui/App.tsx"):
+    for path in (
+        "web/app.ts",
+        "cmd/main.go",
+        "src/lib.rs",
+        "Cargo.toml",
+        "ui/App.tsx",
+        "src/app/main.py",
+        "scripts/build.sh",
+        "scripts/build.ps1",
+        "pyproject.toml",
+    ):
         assert matches(globs, path), path
+
+
+def test_language_rules_cover_only_their_language() -> None:
+    # Language rules hold bindings for their own language only.
+    python = _globs("code-craft-python")
+    shell = _globs("code-craft-shell")
+    assert matches(python, "src/app/main.py")
+    assert matches(shell, "scripts/build.sh")
+    for path in ("web/app.ts", "cmd/main.go", "scripts/build.sh"):
+        assert not matches(python, path), path
+    for path in ("web/app.ts", "cmd/main.go", "src/app/main.py"):
+        assert not matches(shell, path), path
+
+
+#: Parent rules added for any kind of work, each with one path it must match
+#: and generic reads it must not load on.
+NEW_PARENT_PATHS: Final[dict[str, str]] = {
+    "large-files": ".apothem/plans/suite/PROGRESS.md",
+    "logic-vigilance": ".claude/commands/ship.md",
+    "stage-files": ".apothem/work/01-intent.md",
+    "human-sign-off": ".claude/skills/release/SKILL.md",
+    "user-experience-first": ".claude/output-styles/terse.md",
+    "code-craft-comments": "src/app/main.py",
+}
+
+
+@pytest.mark.parametrize("stem", sorted(NEW_PARENT_PATHS))
+def test_new_parent_rules_are_scoped_and_match_their_surface(stem: str) -> None:
+    stems = _stems()
+    assert stem in stems, stem
+    assert _is_parent(stem, stems), stem
+    globs = _globs(stem)
+    assert matches(globs, NEW_PARENT_PATHS[stem]), stem
+    for path in ("README.md", "notes.md", "CLAUDE.md", "AGENTS.md", "package.json"):
+        assert not matches(globs, path), (stem, path)
+
+
+def test_merged_companions_stay_inside_their_parents() -> None:
+    for parent, companion in (
+        ("interactive-questions", "interactive-questions-detail"),
+        ("authoritative-referencing", "authoritative-referencing-access"),
+        ("visual-leverage", "visual-leverage-math"),
+    ):
+        assert set(_globs(companion)) <= set(_globs(parent)), companion
+    assert matches(_globs("visual-leverage-math"), "paper/manuscript/main.tex")
 
 
 def test_installer_scripts_still_match_production_ready_prs() -> None:
@@ -428,13 +480,34 @@ def test_index_names_only_rules_that_exist() -> None:
     assert not named - stems, f"the index names missing rules: {sorted(named - stems)}"
 
 
+#: The one companion the index names itself: prompt refinement and the
+#: loop-until-dry check are situations of their own, and a reader sent to the
+#: parent would load a rule that holds neither procedure.
+INDEXED_COMPANIONS: Final[frozenset[str]] = frozenset({"agent-orchestration-patterns"})
+
+
 def test_index_names_no_companion() -> None:
     stems = _stems()
     named = set(re.findall(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`", _index_body()))
-    companions = {s for s in named if not _is_parent(s, stems)}
+    companions = {s for s in named if not _is_parent(s, stems)} - INDEXED_COMPANIONS
     assert not companions, (
         f"companions are opened from their parent: {sorted(companions)}"
     )
+
+
+def test_index_points_refinement_and_convergence_at_their_procedures() -> None:
+    line = next(row for row in _index_body().splitlines() if "Refining a prompt" in row)
+    assert "`agent-orchestration-patterns` (§3.4, §7.7)" in line
+    patterns = _read("agent-orchestration-patterns")
+    assert "**3.4 — Prompt refinement.**" in patterns
+    assert "**7.7 — Loop until dry.**" in patterns
+
+
+def test_index_has_a_row_for_committing_and_publishing() -> None:
+    line = next(row for row in _index_body().splitlines() if "**Committing" in row)
+    assert "human authors only" in line
+    assert "`production-ready-prs`" in line
+    assert "`human-sign-off`" in line
 
 
 def test_index_names_the_core_rules() -> None:
@@ -461,6 +534,44 @@ def test_index_is_harness_neutral() -> None:
 
 
 # --- what each harness loads ---------------------------------------------
+
+#: Provider files that carry no Apothem rule text at all.
+NO_RULE_TEXT: Final[frozenset[str]] = frozenset({"glm"})
+
+
+def test_core_states_the_definite_and_reasoned_floor() -> None:
+    text = _read("authority-inquiry")
+    assert 'every "done" or "pass" names what was checked' in text
+    assert 'say "I cannot confirm this" and what would confirm it' in text
+    assert "label code you did not run as untested" in text
+    assert "(Recommended) states its reason and the evidence behind it" in text
+
+
+def test_every_rule_carrying_harness_gets_the_definite_floor() -> None:
+    # A harness gets the sentence from the shared disciplines section in its
+    # anchor, or from the core rules it installs (loaded at launch, or read on
+    # the instruction of the rule index it is pointed at).
+    harnesses = _REPO / "src" / "apothem" / "harnesses"
+    disciplines = (harnesses / "_shared" / "disciplines.md").read_text(encoding="utf-8")
+    assert 'every "done" or "pass" names what was checked' in disciplines
+    assert "An option marked (Recommended) states why it is preferred" in disciplines
+    manifest = yaml.safe_load(
+        (_REPO / "src/apothem/lib/propagation-manifest.yaml").read_text(
+            encoding="utf-8"
+        )
+    )["harnesses"]
+    for package in sorted(set(SUPPORTED_PACKAGE_KEYS) - NO_RULE_TEXT):
+        carries_section = any(
+            "## Engineering disciplines in force"
+            in path.read_text(encoding="utf-8", errors="replace")
+            for path in (harnesses / package / "templates").glob("*")
+            if path.is_file()
+        )
+        installs_core = any(
+            entry.get("source") == "rules/"
+            for entry in manifest[package].get("install", [])
+        )
+        assert carries_section or installs_core, package
 
 
 def test_claude_copy_scopes_every_rule_but_the_core_and_index() -> None:

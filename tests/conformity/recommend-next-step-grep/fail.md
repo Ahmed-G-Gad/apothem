@@ -3,8 +3,6 @@ name: sample-command-broken
 description: Sample command fixture exercising the multi-action `## Next Steps` block with zero Recommended markers (FAIL case).
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # /sample-command-broken
 
 A sample command fixture used by `recommend-next-step-grep` to exercise

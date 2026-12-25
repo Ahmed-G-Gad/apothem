@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared fixtures and markers for the unit suite.
 
 Two duplication seams are hoisted here so the per-file copies collapse to a

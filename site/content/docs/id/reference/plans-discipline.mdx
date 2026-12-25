@@ -1,198 +1,307 @@
 ---
-title: "Disiplin Plan — Memori Kerja Efemeral Lokal-Proyek"
-description: "Mengelola memori kerja efemeral lokal-proyek di .apothem/plans/ (pohon warisan .plans/ ditingkatkan melalui apothem migrate-workspace) dengan skema frontmatter, transisi siklus hidup, promosi ke ADR, dan penegakan melalui hook dan validator."
+title: "Disiplin rencana — memori kerja lokal proyek"
+description: "Tempat rencana berada (.apothem/plans/ di proyek), apa yang disimpan dan diabaikan git, isi folder rencana, frontmatter-nya, siklus hidupnya, dan pemeriksaan yang menjaganya tetap di sana."
 machineTranslated: true
-sourceHash: "8226e7d96c17a416"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Referensi normatif kanonis untuk kontributor hilir.** Dokumen ini adalah referensi mandiri untuk Disiplin Rencana dan dikirim bersama repo yang dipublikasikan. Disiplin yang diperkenalkan di sini bersifat fondasional; setiap arahan di bawah ini bersifat `MUST` (HARUS) kecuali ditandai secara eksplisit sebaliknya. Keputusan yang mendasarinya dicatat di [ADR 0001](/docs/adr/0001-project-local-plans).
-
+sourceHash: "218bb8671a5c6a09"
 ---
 
-## 1. Definisi & Batasan
+Rencana berada di proyek yang dibahasnya, di bawah `<project-root>/.apothem/plans/`. Rencana bisa
+di-commit, sehingga sesi di mesin lain dapat melanjutkannya; status pribadi tidak bisa. Setiap ketentuan
+di halaman ini bersifat MUST kecuali dinyatakan lain.
+[ADR 0008](/docs/adr/0008-committable-workspace-state) mencatat alasannya.
 
-Sebuah **rencana** adalah setiap artefak kerja sementara yang disengaja dan dihasilkan selama penalaran tentang suatu proyek, termasuk namun tidak terbatas pada:
+## 1. Definisi dan batasan
 
-- Sketsa arsitektur, penelusuran desain sistem, dan dekomposisi komponen.
-- Struktur pemecahan kerja, daftar tugas multi-langkah, dan pohon dekomposisi.
-- Strategi refaktor, penelusuran migrasi, dan urutan rollout.
-- Jurnal debugging, log hipotesis, dan catatan reproduksi.
-- Catatan eksplorasi, tulisan spike, draf prompt, dan transkrip asisten yang disimpan untuk digunakan nanti.
-- Dokumen apa pun yang ditulis *untuk berpikir*, bukan *untuk dikirim*.
-
-Rencana secara kategoris berbeda dari kelas-kelas berdampingan berikut:
+**Rencana** adalah apa pun yang ditulis untuk membantu berpikir, bukan untuk dikirimkan: sketsa
+desain, pemecahan tugas, urutan migrasi atau peluncuran, jurnal debugging, catatan eksplorasi, draf
+prompt, transkrip yang disimpan.
 
 | Artefak | Siklus hidup | Lokasi | Di-commit? |
 |---|---|---|---|
-| **Rencana** | Memori kerja sementara | `<project-root>/.apothem/plans/` (satu-satunya rumah kanonis) — pohon `<project-root>/.plans/` warisan ditingkatkan melalui `apothem migrate-workspace` | **Tidak pernah** (di-gitignore) |
-| **ADR** (Architecture Decision Record) | Permanen, menentukan | direktori ADR yang diratifikasi proyek | Selalu |
-| **Issue / deskripsi PR** | Terikat pelacak | GitHub / setara | n/a (pelacak) |
-| **Berkas instruksi harness** (nama berkas kanonis per-harness) | Konfigurasi perilaku yang tahan lama | `<harness-config-root>/` (lokal-proyek atau lingkup-pengguna, bergantung pada harness) | Selalu (di repo) |
-| **Kode** | Hasil eksekusi sebuah rencana | di mana pun kode berada | Selalu |
+| **Rencana** | Sementara | `<project-root>/.apothem/plans/` | Bila Anda memintanya (§2) |
+| **Catatan keputusan (ADR)** | Permanen | Folder ADR proyek | Selalu |
+| **Deskripsi issue atau PR** | Terikat ke pelacak | GitHub atau yang setara | n/a |
+| **Berkas instruksi harness** | Tahan lama | Tempat harness membacanya | Milik proyek sendiri: selalu |
+| **Kode** | Hasil sebuah rencana | Di mana pun kode berada | Selalu |
 
-Rencana mendahului ADR. Ketika sebuah rencana mengerucut menjadi keputusan yang tahan lama, keputusan itu **dipromosikan** menjadi ADR (§4 Siklus Hidup); rencana itu sendiri diarsipkan atau dibuang.
+Saat sebuah rencana menetapkan keputusan yang bertahan lama, keputusan itu dipromosikan menjadi ADR (§4).
 
----
+## 2. Lokasi, visibilitas, dan penamaan
 
-## 2. Lokasi, Visibilitas & Penamaan
+- **Path.** `<project-root>/.apothem/plans/` adalah satu-satunya tempatnya: bukan folder konfigurasi
+  harness (seperti `~/.claude/plans/` atau `~/.codex/.plans/`), bukan folder catatan, desktop, atau
+  sementara. `<project-root>/.plans/` yang lama dipindahkan dengan `apothem migrate-workspace` (§5).
+- **Mode rencana milik alat.** Draf yang ditulis mode rencana sebuah alat untuk dirinya sendiri (Claude Code di
+  `~/.claude/plans`, Gemini CLI di folder sementaranya, Grok Build di folder home Anda) tetap berada di tempat
+  alat itu menaruhnya, dan Apothem tidak mengubah pengaturan apa pun untuknya. Draf itu belum menjadi rencana
+  dalam arti halaman ini sampai Anda menyimpannya: rencana yang harus bertahan melewati sesi disimpan di bawah
+  `.apothem/plans/`. Bila Anda memakai spesifikasi milik alat Anda sendiri untuk suatu pekerjaan, seperti
+  `.kiro/specs/` milik Kiro, simpan pekerjaan itu di sana; Apothem tidak menulis rencana kedua untuknya.
+- **Status pribadi di luar git.** `.gitignore` proyek memuat baris di §6. `/plan-spec`,
+  `/plan-generate`, `/research-ideate`, `/research-spec`, dan perintah tinjauan menambahkannya jika belum ada.
+- **Satu folder per rencana,** `<YYYY-MM-DD>-<kebab-case-slug>/`: tanggal UTC saat rencana dimulai dan
+  nama singkat. Folder itu berisi berkas kecil, satu topik per berkas, yang saling menaut dengan path
+  relatif, tidak pernah satu berkas besar. Ruang kerja yang besar boleh mengelompokkannya sebagai
+  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`. Rencana dengan nama lama berupa satu berkas
+  (`YYYY-MM-DD--<slug>.md`) tetap berfungsi.
+- **Rencana cepat.** Satu berkas masukan pendek bertanda `kind: quick` (§3): `plan.md` dari
+  `/plan-spec --quick <slug>`, `brief.md` dari `/research-spec --quick <slug>`, atau `review.md`
+  dari `/research-review --paper` (folder `<YYYY-MM-DD>-review-<paper-slug>/`). Untuk mengembangkan
+  `plan.md` menjadi suite di tempat yang sama, jalankan `/plan-spec` pada foldernya.
+- **Suite lengkap.** `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`,
+  `phases/NN-topic/`, `_spec/`, `_inputs/`, dan `_outputs/`.
+- **`_spec/`** memiliki `spec.md` sebagai pintu masuknya: persyaratan, kriteria penerimaan, dan tabel
+  yang menyebut setiap berkas lain. Di sampingnya: `mission.md` (permintaan, kata demi kata); satu
+  berkas per lampiran (`consideration-log.md`, `potency-map.md`, `preservation-audit.md`,
+  `expertise-gap-log.md`, `question-resolution-audit.md`); bagian mana pun yang terlalu besar untuk
+  `spec.md`; serta folder opsional `mockups/`, `diagrams/`, `supporting/`, dan `citations/`. Berkasnya
+  Markdown berformat kebab-case; pemeriksaan suite rencana melaporkan berkas yang tidak disebut `spec.md`.
+- **`_inputs/` menerima jenis berkas apa pun.** Apa pun yang Anda berikan masuk ke sana tanpa diubah.
+  Bahan rahasia atau berlisensi, dan apa pun yang terlalu besar untuk git, masuk ke `_inputs/private/`.
+- **Folder tinjauan.** Perintah audit, tinjauan, pengujian, evaluasi, atau peningkatan yang dimulai tanpa suite
+  membuat `<YYYY-MM-DD>-review-<slug>/`, dengan temuan dan catatan di `_inputs/` dan laporan di
+  `_outputs/`. Perintah berikutnya dari tinjauan yang sama memakai folder yang sama. Perintah itu lebih dulu
+  menambahkan baris §6 ke `.gitignore` jika belum ada. Tahap `/plan` tidak pernah memilihnya sebagai rencana.
+- **Suite riset.** `_spec/mission.md`, `_spec/research-spec.md`, serta `_inputs/` dan `_outputs/` yang
+  sama. Tahap pertamanya (`/research-ideate`, atau `/research-spec`) membuat folder bertanggal.
+  Perintah riset berikutnya yang diberi `--suite-name <slug>` memakai folder yang namanya berupa
+  tanggal diikuti `-<slug>`, tidak pernah membuat folder lain, dan bertanya jika lebih dari satu cocok.
+- **Memilih suite.** Tahap `/plan` yang tidak diberi path mengambil suite yang paling baru diubah.
+  Tahap itu melewati setiap folder bertanda `kind: quick`, dan hanya menghitung folder yang memuat
+  `MASTER-PLAN.md` atau `_spec/spec.md`, sehingga suite riset tidak pernah dipilih.
+- **Arsip.** Rencana yang sudah konvergen atau ditinggalkan dipindahkan ke `.apothem/plans/_archive/`.
+  Tidak ada yang dihapus kecuali Anda mengonfirmasinya. `.apothem/plans/INDEX.md` opsional boleh Anda
+  rawat secara manual.
 
-- **Path.** `<project-root>/.apothem/plans/` adalah satu-satunya rumah kanonis. Pohon `<project-root>/.plans/` warisan tidak lagi kanonis — tingkatkan dengan `apothem migrate-workspace` (§5). **Bukan** direktori konfigurasi harness (misalnya `~/.claude/plans/`, `~/.claude/.plans/`, atau `~/.codex/.plans/`). **Bukan** folder scratch desktop. **Bukan** `~/notes/`. **Bukan** `tmp/plans/`.
-- **Visibilitas.** Folder didaftarkan di `.gitignore` proyek sesuai snippet kanonis pada §6. Harness HARUS memverifikasi keberadaan entri ini sebelum penulisan apa pun; jika tidak ada, ia menambahkan entri dengan komentar header satu baris dan tautan ke dokumen ini.
-- **Konvensi nama berkas.** `YYYY-MM-DD--<kebab-case-slug>.md`. Untuk ruang kerja yang lebih besar, kelompokkan di bawah `.apothem/plans/<area>/YYYY-MM-DD--<slug>.md`.
-  - Contoh: `.apothem/plans/2026-04-30--auth-refactor-strategy.md`, `.apothem/plans/api/2026-04-30--rate-limit-rollout.md`.
-- **Indeks.** `.apothem/plans/INDEX.md` opsional (juga di-gitignore) dapat mengagregasi tautan dan status. Tidak ada alat yang membuat atau memperbaruinya; siapa pun yang menyimpannya memperbaruinya secara manual.
-- **Arsip.** Rencana yang mengerucut atau ditinggalkan dipindahkan ke `.apothem/plans/_archive/`. Tidak pernah dihapus tanpa konfirmasi pertanyaan terstruktur yang eksplisit.
-- **Header penulis pada rencana.** Rencana **dikecualikan** dari baris SPDX header penulis (sesuai [`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) §Daftar Pengecualian). Rencana adalah artefak sementara yang di-gitignore; menerapkan penanda provenans permanen pada memori kerja sementara adalah kesalahan kategori. Frontmatter (§3) membawa provenans rencana.
+### Ruang kerja `.apothem/`
 
----
+Perintah perencanaan, riset, goal, dan dokumentasi menyimpan status kerjanya di sini dan tidak di
+tempat lain. Yang mereka bangun masuk ke tempat biasanya di proyek: kode, dokumentasi, serta `paper/`,
+`data/`, dan `analysis/figures/` milik suite riset.
 
-## 3. Skema Frontmatter (tervalidasi)
+```text
+<project-root>/.apothem/
+  plans/                          plans, one dated folder each
+    <YYYY-MM-DD>-<slug>/
+      PREAMBLE.md  MASTER-PLAN.md  PROGRESS.md  PLAN-NOTES.md
+      COMPLETION.md               written by the final phase
+      MASTER-INDEX.md  TRACE-MATRIX.md
+                                  large suites: phase index, requirement coverage
+      README.md                   optional overview
+      phases/NN-topic/            PHASE.md and REPORT.md per phase, with the
+                                  scripts and evidence of that phase
+      _spec/                      spec.md (entry), mission.md, the five appendix
+                                  files, topic files, mockups/ and other folders
+      _inputs/                    any file type: concept-brief.md, discipline-profile.md,
+                                  forge.md, handoff-manifest.yml, design.md, audit
+                                  findings, user files
+      _outputs/                   any file type: audit-report-<date>.md, model.md (what the
+                                  working model showed), design/ (design artifacts and
+                                  their index.md), phase report mirrors, research results, verify/findings.md,
+                                  verify/readiness.md, verify/conformance.md
+                                  and verify/closing.md
+      sources/<id>.md             research suites: one extract per source
+    <YYYY-MM-DD>-<slug>/plan.md   a quick plan (kind: quick)
+    <YYYY-MM-DD>-review-<slug>/   a review with no suite: _inputs/ and _outputs/
+    _archive/                     converged or abandoned plans
+  goals/<slug>/
+    spec.md                       the requirements a /goal run works through
+    state.md                      checklist, status, evidence, next action
+  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  handoffs/<slug>.md              one handoff note per child session
+  signals.md                      dated signals that may start new work
+  open-items.md                   open items carried between runs
+  traces/<run_id>.jsonl           one trace per run: the plan's folder name, or
+                                  goal-<slug> for a goal
+  docs/coverage.md                /plan-doc's map of public surfaces to doc pages
+  routing/signals.jsonl           tool-call records for the routing check
+  memory/  contexts/  learning/   shared memory, context and learning data
+  support/  providers/  backups/  ui-design/
+                                  installed support files, provider configs,
+                                  migration backups, design records
+  private/                        your notes that must never be committed
+```
 
-Setiap berkas rencana memuat:
+Sebuah suite hanya memuat berkas dan folder yang ditampilkan di sini. Keputusan masuk ke
+`PLAN-NOTES.md`, bukti ke `_inputs/` atau folder fase yang menghasilkannya, dan skrip pembantu ke
+folder fase yang memakainya. `workspace-tree-grep` melaporkan hal lain apa pun di tingkat teratas
+`.apothem/`. `plan-suite-structure-grep` memeriksa cara folder suite dinamai dan ditempatkan serta isi
+`_spec/`; pemeriksaan itu tidak melaporkan setiap berkas tambahan.
+
+| Path | Ditulis oleh | Isi |
+|---|---|---|
+| `plans/<suite>/_spec/` | `/plan-spec` | Spesifikasi |
+| `plans/<suite>/_inputs/handoff-manifest.yml` | Setiap tahap | Satu blok per tahap: apa yang dibaca, apa yang ditulis, dan putusannya. Tahap berikutnya membaca blok sebelum bloknya sendiri |
+| `plans/<suite>/_outputs/verify/readiness.md` | `/plan-verify --mode readiness` | Putusan yang dibaca `/plan-execute` |
+| `plans/<suite>/_outputs/verify/conformance.md` | `/plan-verify --mode conformance`, dan `/plan-execute` di antara fase | Putusan yang dibaca `/plan-doc` |
+| `plans/<suite>/_outputs/verify/closing.md` | `/plan-verify --mode closing` | Rencana selesai saat berkas ini berbunyi `CONFORMS`. Berkas ini tidak pernah menggantikan putusan konformansi, sehingga bisa dijalankan lagi setelah perbaikan |
+| `goals/<slug>/` | `/goal` | `spec.md`, persyaratan jika diberikan sebagai teks, dan `state.md`, disimpan setelah tiap butir agar sesi baru bisa melanjutkan |
+| `traces/` | `/plan`, `/goal` | Satu catatan [jejak (trace)](/docs/reference/tracing) per tahap atau butir |
+| `signals.md` | Sesi apa pun yang menemukan pekerjaan baru, dan pemeriksaan setelah rilis atau publikasi | Sinyal bertanggal. Hook awal sesi mencantumkan yang masih terbuka; `/plan` dan `/goal` membacanya saat mulai dan menawarkan setiap sinyal yang terbuka, dan eksekusi tanpa pengawasan, jika Anda sudah mengaktifkannya, mengerjakan sinyal yang paling lama ([berkas tahap](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/stage-files.md)) |
+| `open-items.md` | Sesi apa pun saat penutupannya | Butir yang dibiarkan terbuka, beserta pemiliknya |
+| `handoffs/<slug>.md` | Sesi yang memulai sesi anak | Yang dibutuhkan anak untuk memulai |
+| `routing/signals.jsonl` | Hook pemanggilan alat | Satu [sinyal eksekusi](/docs/reference/hooks#execution-signals) per pemanggilan alat |
+| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | Salinan pekerjaan terdahulu, dengan `REPORT.md` |
+| `docs/coverage.md` | `/plan-doc` | Halaman mana yang mendokumentasikan tiap permukaan publik, fakta yang diperiksa, dan celah apa pun |
+
+**Yang di-commit.** Sebuah tahap meng-commit hasil yang diserahkannya ke proyek: kode dan pengujian,
+dokumentasi, ADR, entri catatan perubahan, catatan rilis. Tahap itu tidak pernah meng-commit berkas di sini
+dengan sendirinya. Bila Anda memintanya, berkas itu mendapat commit tersendiri.
+
+| Status | Di git | Alasan |
+|---|---|---|
+| `plans/`, `goals/`, `docs/`, `handoffs/`, `open-items.md`, `signals.md`, berkas Markdown di `memory/` | Bisa di-commit | Sesi berikutnya, rekan tim, atau checkout cloud melanjutkan dari sana |
+| `private/`, di sini atau di dalam folder mana pun di atas | Diabaikan | Catatan pribadi Anda, sumber rahasia, data pribadi |
+| Temuan audit dan laporan audit, berdasarkan nama | Diabaikan | Isinya bisa menjelaskan kelemahan sebelum diperbaiki |
+| `adopted/`, `contexts/`, `learning/`, `traces/`, `routing/`, penyimpanan JSON di `memory/` | Diabaikan | Salinan memori pribadi, atau catatan satu mesin |
+| `support/`, `providers/`, `backups/`, `ui-design/` | Diabaikan | Path mesin, salinan terpasang, berkas besar |
+
+Sebelum meng-commit status, baca dulu untuk mencari fakta pribadi, kredensial, dan path dari mesin Anda, lalu
+jalankan `python -m apothem.conformity.gate --check no-global-plans --strict .` Di repositori publik semua
+orang bisa membacanya, dan menghapus berkas kemudian tidak menghilangkannya dari riwayat. Proyek yang
+mengabaikan seluruh `.apothem/` berfungsi seperti sebelumnya; ganti dengan baris §6 bila Anda ingin
+meng-commit rencana.
+
+**Tempat penyimpanan data.** `apothem install` juga membuat `memory/`, `contexts/`, dan `learning/`,
+yang dibagikan antar-harness. Dua pengaturan profil memindahkan ketiganya, dan hanya ketiganya:
+
+| Pengaturan | Nilai | Efek |
+|---|---|---|
+| `workspace.scope` | `project-local` (bawaan), `user-home` | `project-local`: di bawah proyek untuk instalasi dengan `--project PATH`, atau di bawah folder konfigurasi harness untuk instalasi cakupan pengguna. `user-home`: di bawah folder home Anda. Instalasi Claude Code, Hermes, OpenClaw, dan OpenCode membuat penyimpanannya di folder milik alat, apa pun nilai pengaturan ini |
+| `workspace.directory_name` | Satu nama folder, bawaan `.apothem` | Folder yang menampungnya, dengan empat pengecualian yang sama |
+
+Instalasi membuat `plans/` hanya untuk proyek, dengan kedua pengaturan pada nilai bawaannya. Dengan
+`directory_name` lain, tambahkan `<directory_name>/*` ke `.gitignore` agar penyimpanan tetap di luar git.
+
+Harness yang dipasang dengan `--project PATH` juga menulis konfigurasinya sendiri ke proyek, dan bisa
+menyimpan berkas pendukung di `.apothem/support/`. Itu konfigurasi, bukan status kerja.
+
+## 3. Skema frontmatter (tervalidasi)
+
+Berkas masukan setiap rencana (untuk rencana cepat, `plan.md`-nya) memuat:
 
 ```yaml
 ---
 title: <human-readable title>
-project: <git-remote-url-or-canonical-local-path>
+project: <git-remote-url-or-project-name>
 created: <YYYY-MM-DD>
 updated: <YYYY-MM-DD>
 status: draft | in-progress | converged | abandoned | superseded
 tags: [<kebab>, ...]
 supersedes: [<prior-plan-relative-path>, ...]  # [] when none
 promotes-to: [<ADR path>, ...]  # [] when none
+kind: quick | suite  # quick plans only; see below
 ---
 ```
 
-Skema JSON untuk rencana ada di [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json), dan setiap field di atas wajib. Perintah `/plan-spec --quick` menulis frontmatter yang sesuai dengan skema itu. Tidak ada yang memeriksa berkas rencana terhadap skema setelah ditulis: rencana di-gitignore, sehingga tidak ada pemeriksaan CI yang melihatnya.
+`kind` adalah satu-satunya penanda yang diuji setiap tahap `/plan`. Nilainya `quick` di rencana cepat
+dan `suite` setelah rencana itu berkembang menjadi suite; berkas milik suite lengkap tidak memuatnya.
+Semua bidang lain diwajibkan oleh skema,
+[`plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json).
+`/plan-spec --quick` menulis frontmatter yang sesuai dengannya. Tidak ada yang memeriksa frontmatter
+setelah itu. `project` tidak pernah memuat path dari mesin Anda atau alamat remote yang berisi kredensial.
 
----
+## 4. Siklus hidup dan alur promosi
 
-## 4. Siklus Hidup & Alur Kerja Promosi
+| Status | Kapan | Lakukan |
+|---|---|---|
+| `draft` | Rencana dibuat | |
+| `in-progress` | Sedang dikerjakan | Perbarui `updated` pada setiap penyuntingan nyata |
+| `converged` | Keputusan yang bertahan lama sudah ditetapkan | Tulis keputusan itu sebagai ADR baru, masukkan path-nya ke `promotes-to`, lalu arsipkan rencana jika Anda mau |
+| `abandoned` | Arahnya ditinggalkan | Arsipkan; buang hanya jika Anda mengonfirmasi |
+| `superseded` | Rencana yang lebih baru menggantikannya | Masukkan path rencana ini ke `supersedes` milik rencana yang lebih baru |
 
-1. **Draf** — pembuatan awal; `status: draft`.
-2. **Sedang dikerjakan** — sedang diiterasi secara aktif; `status: in-progress`; `updated` disegarkan pada setiap suntingan material.
-3. **Konvergensi** — sebuah keputusan tahan lama mengkristal:
-   1. Ekstrak keputusan itu menjadi ADR baru di lokasi ADR yang diratifikasi proyek.
-   2. Atur `promotes-to` rencana ke path ADR.
-   3. Atur `status: converged`.
-   4. Opsional, pindahkan ke `.apothem/plans/_archive/`.
-4. **Pengabaian** — arah ditinggalkan; `status: abandoned`; arsipkan atau, dengan pertanyaan terstruktur yang eksplisit, buang.
-5. **Penggantian** — ketika rencana baru menggantikan yang lama, atur `supersedes` rencana baru ke path rencana lama, dan atur `status` rencana lama sesuai.
+Promosi adalah satu-satunya cara isi rencana menjadi catatan yang bertahan lama. Rencana yang di-commit
+tetap merupakan catatan kerja, dan tidak pernah disalin utuh ke kode sumber atau dokumentasi proyek.
 
-Promosi adalah *satu-satunya* jalur yang membuat konten rencana menjadi tahan lama, terkendali versi, dan terlihat oleh rekan tim. **Tidak ada rencana yang pernah bermigrasi utuh ke dalam sumber yang di-commit.**
+## 5. Memindahkan rencana lama
 
----
+**Dari `.plans/` atau penyimpanan per harness di proyek:** jalankan
+[`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace), dengan `--dry-run` dulu untuk
+melihat apa yang akan dipindahkan. Perintah ini mencadangkan yang diambilnya dan tidak pernah menimpa
+catatan yang bertentangan.
 
-## 5. Protokol Migrasi — Sekali Saja, Dari Direktori Rencana Harness ke `.apothem/plans/` Per-Proyek
+**Dari folder rencana milik harness** (seperti `~/.claude/plans/`): tidak ada perintah yang melakukannya.
+Secara manual:
 
-> **Catatan.** Protokol ini berlaku untuk proyek hilir yang mengadopsi Disiplin Rencana untuk pertama kali, ketika artefak perencanaan sebelumnya berada di dalam direktori konfigurasi harness (misalnya `~/.claude/plans/`, `~/.claude/.plans/`, atau path setara untuk harness lain). Kasus rekursif untuk ekosistem itu sendiri diselesaikan dengan men-gitignore status rencana lokal-harness alih-alih memindahkannya secara fisik ke dalam sumber.
+1. Salin dulu seluruh folder ke tempat yang aman.
+2. Tentukan proyek tiap rencana; bidang `project`, alamat repositori, dan path-nya menjadi petunjuk.
+   Sisihkan yang tidak bisa Anda tentukan.
+3. Di tiap proyek, tambahkan baris §6 ke `.gitignore`, lalu periksa bahwa git belum melacak
+   apa pun yang bersifat pribadi di `.apothem/`.
+4. Salin tiap rencana ke `<YYYY-MM-DD>-<slug>/plan.md` dengan frontmatter §3 dan `kind: quick`. Jika
+   namanya sudah dipakai, gunakan nama lain; jangan pernah menimpa.
+5. Bandingkan salinan dengan aslinya sebelum Anda membuang berkas asli mana pun.
 
-> **Perkakas.** Untuk proyek yang sudah berada pada tata letak warisan — pohon `<project-root>/.plans/` bersaudara ditambah penyimpanan per-harness `<project-root>/.apothem/<harness>/{memory,contexts,learning}` — perintah `apothem migrate-workspace` menggabungkan keduanya ke dalam direktori kerja bersama `<project-root>/.apothem/{plans,memory,learning,contexts}`. Perintah ini idempoten dan tidak merusak: ia mencadangkan setiap sumber yang dikonsumsi, memindahkan `.plans/` ke `.apothem/plans/`, menggabungkan penyimpanan memori dan konteks per-harness secara union, menggabungkan sinyal pembelajaran dengan concatenate lalu dedup, dan tidak pernah menimpa catatan yang bertentangan. Jalankan `apothem migrate-workspace --dry-run` untuk melihat pratinjau pemindahan terlebih dahulu.
+## 6. Cuplikan `.gitignore` untuk proyek hilir (kanonis, salin-tempel)
 
-Migrasi bersifat idempoten dan dapat dibalik hingga saat direktori rencana lokal-harness dihapus (setelah itu, tarball cadangan di `./.audit/plans-backup-<timestamp>.tar.gz` menjadi artefak rollback). Contoh di bawah menggunakan `~/.claude/plans/`; ganti dengan path yang setara untuk harness yang aktif.
-
-**Langkah 1 — Inventaris.** Setiap berkas di bawah direktori rencana lokal-harness dienumerasi dan diklasifikasikan sebagai `plan-artifact (quarantined)`.
-
-**Langkah 2 — Peta provenans.** Sebuah catatan provenans dibangun untuk setiap rencana, dengan proyek tujuan yang disimpulkan dan skor kepercayaan yang diturunkan dari field `project` pada frontmatter, sinyal pemindaian badan (URL repo, nama paket, path absolut), dan isyarat kontekstual.
-
-**Langkah 3 — Konfirmasi pemetaan.** Peta lengkap disajikan kepada operator sebagai satu pertanyaan terstruktur yang terkonsolidasi (atau urutan yang dikelompokkan rapat ketika jumlah berkas melampaui ukuran satu prompt yang nyaman). Untuk setiap rencana, operator memilih di antara:
-
-- **Konfirmasi** proyek tujuan yang disimpulkan.
-- **Tetapkan ulang** ke proyek lain (opsi ini menampilkan daftar proyek yang diketahui operator).
-- **Tunda** — pindahkan ke `~/.claude/.audit/orphan-plans/<original-name>` untuk diurutkan nanti.
-- **Buang** — hanya dengan pertanyaan terstruktur yang eksplisit dan dikonfirmasi terpisah (tindakan ini bersifat destruktif).
-
-Ketika kepercayaan bernilai `high` untuk banyak rencana, prompt menawarkan fasilitas *confirm-all-high-confidence* untuk memadatkan bolak-balik sekaligus tetap menampilkan setiap keputusan individual dalam log.
-
-**Langkah 4 — Persiapan proyek sebelum pemindahan.** Untuk setiap proyek tujuan yang unik:
-
-1. Verifikasi bahwa root proyek ada dan dapat dibaca.
-2. Verifikasi bahwa itu adalah repositori git (untuk root non-git, tampilkan melalui saluran pertanyaan terstruktur apakah akan dilanjutkan, diinisialisasi, atau dilewati).
-3. Pastikan `<project-root>/.apothem/plans/` ada; buat dengan `mkdir -p` jika belum.
-4. Verifikasi bahwa `.gitignore` proyek memuat snippet kanonis dari §6; jika belum ada, tambahkan dengan komentar header yang mengakui migrasi ini.
-5. Verifikasi bahwa `<project-root>/.apothem/plans/` belum dilacak oleh git; jika sudah (kesalahan kontributor sebelumnya), tampilkan melalui saluran pertanyaan terstruktur dengan opsi *untrack-and-keep*, *untrack-and-remove-from-history*, *abort*.
-
-**Langkah 5 — Pindahkan.** Untuk setiap pasangan rencana → tujuan yang telah dikonfirmasi:
-
-1. Hitung nama berkas tujuan: jika sumber memiliki frontmatter, normalkan sesuai §3; jika tidak, bungkus badan dengan frontmatter (status `draft`, field project diisi, created diambil dari mtime, tags `[migrated]`) lalu ganti nama menjadi `YYYY-MM-DD--<slug>.md`.
-2. Jika ada tabrakan nama di tujuan, tambahkan `-imported-<unix-timestamp>` dan catat penggantian nama tersebut.
-3. Salin berkas (mempertahankan mtime), verifikasi bahwa SHA-256 cocok di tujuan, lalu hapus tautan sumber (unlink).
-4. Tambahkan entri ke `<project-root>/.apothem/plans/_migration-manifest.md` (juga di-gitignore) yang mencatat: path lokal-harness asli, path tujuan, SHA-256 asli, timestamp, dan jawaban pertanyaan terstruktur yang mengotorisasi pemindahan ini.
-
-**Langkah 6 — Verifikasi.** Setelah semua pemindahan selesai:
-
-1. Pastikan direktori rencana lokal-harness kosong (rencana yatim, jika ada, berada di dalam direktori audit/karantina harness tersebut di luar direktori yang akan dihapus).
-2. Pastikan setiap proyek tujuan memiliki `.apothem/plans/` yang terisi dan sebuah manifest.
-3. Periksa sampel dengan SHA-256 bahwa konten yang dimigrasikan cocok dengan aslinya.
-
-**Langkah 7 — Tarball dan penghapusan.** Buat `./.audit/plans-backup-<ISO-timestamp>.tar.gz` yang berisi seluruh pohon rencana lokal-harness sebelum pemindahan (diekstrak dari snapshot sementara yang diambil pada Langkah 1). Kemudian, melalui pertanyaan terstruktur final yang mengonfirmasi kesiapan, hapus direktori rencana lokal-harness yang kini kosong.
-
-**Langkah 8 — Rekam audit.** Hasilkan `./.audit/plans-migration.md` yang merangkum setiap pemindahan, setiap berkas yang ditunda, setiap pembuangan, setiap penggantian nama karena tabrakan, dan setiap penambahan gitignore.
-
----
-
-## 6. Snippet `.gitignore` Hilir (kanonis, salin-tempel)
-
-Setiap proyek yang mengadopsi ekosistem ini HARUS menambahkan blok berikut ke `.gitignore`-nya:
+Setiap proyek yang memakai Apothem MUST memuat blok ini di `.gitignore`-nya:
 
 ```text
-# Apothem working directory (project-local shared state: plans, memory,
-# learning, contexts; gitignored — never committed). The sole canonical plans
-# home is `.apothem/plans/`.
+# Apothem workspace: the state a later session resumes from can be committed;
+# everything else stays on this machine. The last matching line decides, so
+# keep the order.
 # See: <repo-url>/blob/main/site/content/docs/reference/plans-discipline.mdx
-# Ignore the CONTENTS of this directory (not the directory) so the
-# `.keep` negation below can take effect.
 .apothem/*
 !.apothem/.keep
+!.apothem/plans/
+!.apothem/goals/
+!.apothem/docs/
+!.apothem/handoffs/
+!.apothem/memory/
+!.apothem/open-items.md
+!.apothem/signals.md
+# Never committed, even inside the folders above.
+.apothem/memory/*
+!.apothem/memory/*.md
+.apothem/**/private/
+.apothem/**/*-audit-findings.md
+.apothem/**/audit-report-*.md
+.apothem/**/elevate-*.md
+.apothem/**/.env*
+.apothem/**/*.pem
+.apothem/**/*.key
+.apothem/**/*.log
 ```
 
-Pengecualian `.keep` yang opsional mempertahankan keberadaan direktori pada alat yang memangkas path kosong, tanpa membocorkan konten. Apakah akan menyertakan `.keep` diputuskan per proyek melalui saluran pertanyaan terstruktur pada pemanggilan pertama `/plan`. Baris `.apothem/*` + `!.apothem/.keep` adalah snippet kanonis; proyek yang masih memuat pohon `<project-root>/.plans/` warisan menjalankan `apothem migrate-workspace` (§5) untuk meningkatkannya menjadi `.apothem/plans/`.
+Baris pertama mengabaikan semua isi folder, dan setiap baris `!` mengizinkan satu hal masuk kembali, sehingga
+jenis berkas baru tetap di luar sampai Anda menyebutnya. Git tidak bisa memasukkan kembali sebuah berkas bila
+foldernya diabaikan; karena itu baris pertamanya `.apothem/*`, bukan `.apothem/`. Untuk menjaga semuanya di luar
+git, pakai hanya `.apothem/*` dan `!.apothem/.keep`. Berkas `.keep` bersifat opsional: berkas kosong itu membuat
+folder tersebut ada di klon baru.
 
----
+## 7. Mekanisme penegakan mandiri
 
-## 7. Mekanisme Penegakan-Sendiri
+- **Instruksi.** `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, dan
+  `src/apothem/output-styles/baseline.md` menyatakan aturan ini; pemeriksaan
+  `plans-discipline-language-grep` gagal jika salah satunya menghilangkannya. Gaya baseline mengirim
+  jawaban berbentuk rencana ke berkas rencana, dan bertanya di mana harus merencanakan saat tidak
+  menemukan proyek.
+- **`/plan-spec --quick <slug>`** menulis rencana di tempat yang benar dan menolak folder konfigurasi
+  harness.
+- **Penjaga penulisan rencana,** sebuah [hook](/docs/reference/hooks) pada penulisan berkas dan
+  perintah shell, menambahkan catatan saat sebuah rencana akan jatuh di luar `.apothem/plans/` milik
+  proyek. Penjaga ini melaporkan penulisan itu dan tidak pernah memblokirnya.
+- **`no-global-plans-grep`,** di [gerbang konformitas](/docs/conformity-gate), gagal saat git melacak
+  status pribadi atau status khusus mesin, atau jenis kredensial yang dikenal, di `.apothem/`, atau saat
+  folder rencana berada di mana pun selain `<project-root>/.apothem/plans/`.
 
-Disiplin ini harus bertahan di setiap sesi mendatang. Permukaan penegakan berikut bersifat wajib dan terkode dalam ekosistem yang dipublikasikan:
+## 8. Anti-pola (dilarang secara mutlak)
 
-1. **`AGENTS.md` dan permukaan instruksi cermin** — blok perilaku wajib tingkat-atas yang menyatakan: *"Artefak perencanaan ditulis ke `<project-root>/.apothem/plans/` — satu-satunya rumah rencana kanonis. Pohon `<project-root>/.plans/` warisan tidak lagi kanonis; operator meningkatkan pohon yang sudah ada melalui `apothem migrate-workspace`. Artefak ini tidak pernah ditulis ke direktori konfigurasi harness mana pun (misalnya `~/.codex/` atau `~/.claude/`) dan tidak pernah ke lokasi global. Aturan ini tidak dapat ditawar; §2 dari `site/content/docs/reference/plans-discipline.mdx` menyatakannya secara lengkap."* Blok ini dideteksi oleh validator `plans-discipline-language`.
-2. **Berkas instruksi dalam-repo per-harness** — mencerminkan direktif yang sama dalam bingkai yang sesuai dengan permukaan instruksi harness tersebut (§4 *Plans Discipline*); dideteksi oleh validator yang sama pada setiap permukaan harness yang terdaftar.
-3. **Output-style default** — ketika sebuah respons akan menghasilkan konten berbentuk rencana (strategi multi-langkah, dekomposisi, penelusuran desain, jurnal debugging), style merutekan artefak ke penulisan `.apothem/plans/` lokal-proyek alih-alih mencetaknya inline lalu membuangnya. Style secara eksplisit menginstruksikan: *"Jika root proyek tidak dapat ditemukan, hentikan dengan pertanyaan terstruktur yang menanyakan kepada operator di mana harus membuat rencana."*
-4. **Setiap prompt pekerja terdelegasi** — membawa stanza *Output Surface* yang menamai `.apothem/plans/` sebagai tujuan untuk artefak perencanaan apa pun, dan stanza *Anti-Pattern* yang menamai direktori rencana lokal-harness sebagai terlarang.
-5. **Perintah rencana cepat, `/plan-spec --quick <slug>`** — menulis `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md` dengan frontmatter §3, memastikan `.gitignore` proyek memuat cuplikan §6, dan menolak menulis ke path root konfigurasi harness. (`/plan` sendiri menjalankan pipeline perencanaan lengkap.)
-6. **Hook `pre-tool-use` — `plan-write-guard`** — memeriksa setiap pemanggilan alat penulisan berkas dan setiap perintah shell. Jika path target cocok dengan lokasi rencana lokal-harness (misalnya `~/.claude/plans/...` atau `~/.codex/.plans/...`) atau path ekosistem global lain yang diidentifikasi secara heuristik sebagai berbentuk rencana, hook menambahkan catatan ke sesi yang menyarankan pertanyaan terstruktur yang mengusulkan pengalihan ke `.apothem/plans/` proyek saat ini. Hook ini hanya memberi saran: ia melaporkan penulisan dan tidak pernah memblokirnya. Validator CI di bawah menegakkan aturannya.
-7. **Validator CI** — `no-global-plans` menggagalkan build jika memori kerja rencana yang di-commit muncul kembali dalam pohon yang dipublikasikan; `plans-discipline-language` gagal jika direktif kanonis hilang dari berkas instruksi harness terdaftar mana pun atau dari output-style default. Permukaan target kanonis validator (dipertahankan sebagai kontrak sistem berkas) tercantum dalam blok berpagar di bawah.
+- Rencana di folder konfigurasi harness atau lokasi global lain.
+- Status pribadi, kredensial, atau path dari mesin Anda dalam rencana yang di-commit.
+- Status ruang kerja dan perubahan pada produk dalam satu commit.
+- Rencana yang dicampur ke dalam ADR.
+- Rencana tanpa frontmatter, tanpa bidang `project`, atau tanpa folder bertanggal.
+- Satu berkas besar sebagai pengganti folder berisi berkas-berkas kecil yang saling tertaut.
+- Satu rencana untuk dua proyek: tulis satu per proyek.
+- Rencana yang dibagikan antarmesin dengan menyinkronkan folder konfigurasi harness. Sebagai gantinya,
+  commit rencana bersama proyeknya.
+- Isi rencana di dalam prompt agen pembantu, skill, atau gaya keluaran. Semua itu konfigurasi yang
+  bertahan lama; rencana bersifat sementara.
 
-```text
-AGENTS.md
-CLAUDE.md
-src/apothem/output-styles/default.md
-.github/copilot-instructions.md
-```
+## Lihat juga
 
-8. **Pre-commit hooks** — mencerminkan hal di atas secara lokal sehingga disiplin ditegakkan sebelum commit apa pun masuk.
-
----
-
-## 8. Anti-Pola (terlarang secara kategoris)
-
-- Menulis rencana di dalam direktori konfigurasi harness (misalnya `~/.claude/plans/` atau `~/.codex/.plans/`) atau lokasi global lain mana pun.
-- Meng-commit rencana ke riwayat git proyek (hook saat-commit seharusnya menolak ini).
-- Mencampur rencana dengan ADR (siklus hidup berbeda, lokasi berbeda, status commit berbeda).
-- Rencana tanpa frontmatter, rencana tanpa nama berkas berawalan tanggal, atau rencana tanpa field `project`.
-- Rencana lintas-proyek (satu rencana, dua proyek). Pisahkan — satu rencana per proyek.
-- Berbagi rencana antar mesin melalui sinkronisasi konfigurasi harness (misalnya `~/.claude` untuk Claude Code) — argumen struktural untuk menjaga rencana tetap lokal-proyek: repo proyek *adalah* mekanisme sinkronisasi, pada kesempatan langka ketika rencana perlu dibagikan — dan pembenaran itu sendiri merupakan sinyal bahwa konten tersebut harus dipromosikan menjadi ADR.
-- Konten rencana yang disisipkan ke dalam prompt pekerja terdelegasi, badan skill, atau output-style. Permukaan tersebut adalah *konfigurasi perilaku yang tahan lama*; rencana adalah *memori kerja sementara*.
-- Menerapkan baris SPDX header penulis ke berkas rencana (rencana dikecualikan secara desain — §2, [`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) §Daftar Pengecualian).
-
----
-
-## Lihat Juga
-
-- [ADR 0001](/docs/adr/0001-project-local-plans) — catatan keputusan tentang rencana yang lokal di proyek; [Catatan keputusan](/docs/adr) mencantumkan setiap ADR dan templatnya.
-- [`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) — disiplin baris SPDX header penulis (rencana dikecualikan secara kategoris).
-- Halaman konvensi harness — konvensi harness multi-permukaan (Disiplin Rencana muncul sebagai klaim bersama di setiap berkas instruksi harness terdaftar dan setiap permukaan opsional yang diikuti). Path:
-
-```text
-site/content/docs/reference/ai-conventions.mdx
-```
+- [Catatan keputusan](/docs/adr): setiap ADR, beserta templatnya
+- [Pohon direktori](/docs/reference/directory-tree#the-project-workspace): ruang kerja secara sekilas
+- [Konvensi AI](/docs/reference/ai-conventions): klaim yang dibagikan setiap berkas instruksi

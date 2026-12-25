@@ -1,68 +1,66 @@
 ---
 title: "/plan-spec"
-description: "/plan-spec — Refines free-form prose or raw notes into a spec-grade specification, saved as _spec/spec.md and ready for the /plan-generate command."
+description: "Turns notes or rough requirements into a spec that keeps your wording."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Forge
-- **Pipeline position:** head
+Interviews you, compares two or three approaches, tests the one you choose, and writes
+a spec in your own words. To frame a research question, use
+[`/research-spec`](/docs/pipeline/research-spec).
 
-Refines free-form prose or raw notes into a spec-grade `_spec/spec.md` specification ready for `/plan-generate`.
+## Usage
 
-## Canonical invocation
-
-```bash
-/plan-spec
+```text
+/plan-spec path/to/notes [--suite-name NAME] [--refine-existing] [--standalone]
+           [--no-brief] [--no-draft-review] [--quick SLUG [--tag TAG]]
 ```
 
-With arguments:
+| Argument | What it does |
+| --- | --- |
+| `path/to/notes` | Required, except with `--quick`. A file, a folder or pasted text. You can also put files of any type in the suite's `_inputs/`. |
+| `--suite-name NAME` | The suite's name, in lowercase words joined by hyphens. Asked when missing. |
+| `--refine-existing` | Improves the suite's existing spec. Also skips the brief. |
+| `--no-brief` | Skips the interview and the comparison of approaches, when the approach is settled. |
+| `--no-draft-review` | Accepts the draft without waiting for your approval. |
+| `--standalone` | Records that no plan will follow. |
+| `--quick SLUG` | Writes a [quick plan](#quick-plan) instead. Not with `--refine-existing`. |
+| `--tag TAG` | Tags a quick plan. Repeat it for more tags. |
 
-```bash
-/plan-spec [path/to/prose-source] [--suite-name NAME] [--refine-existing] [--standalone] [--quick SLUG [--tag TAG]]
-```
+## What to expect
 
-## Inputs
+1. **Brief.** You answer a few questions and pick an approach; the cheapest test that
+   could prove it wrong runs first. For work with an interface, you choose between
+   mockups (`ui.mockup_variants` sets how many). With
+   `orchestration.interactive_planning` off, there are no questions: the brief comes from
+   your notes, with each assumption marked. A `concept-brief.md` you already put in
+   `_inputs/` is used as it is.
+2. **Spec.** It keeps your phrases and turns each requirement into something that can
+   be checked. It asks about contradictions rather than choosing, and about a
+   requirement that is unclear, impossible within your limits, or not needed. What
+   your notes or project already settle, it decides, and it lists each choice with
+   its reason. A closing question comes only when something is still open.
+3. **Draft review.** You read the draft and approve it or list changes. Nothing becomes
+   the spec before you approve it.
 
-Free-form prose, raw notes, or ad-hoc requirements (operator-supplied inline or as a path).
+## Quick plan
 
-## Outputs
+`/plan-spec --quick my-feature` skips all of that and writes one short file,
+`.apothem/plans/<YYYY-MM-DD>-my-feature/plan.md`. It adds the
+[`.gitignore` lines](/docs/reference/plans-discipline) when they are missing.
 
-`_spec/spec.md` (the promoted spec) + `_inputs/handoff-manifest.yml`. `--quick` instead writes a single project-local lightweight plan file at `<project-root>/.apothem/plans/<YYYY-MM-DD>--<kebab-slug>.md`.
+- Outside a git repository, it asks which folder to use.
+- It refuses a tool's configuration folder or another global location.
+- It never overwrites: when the folder exists, it asks for another name.
+- To grow a quick plan into a full suite, run `/plan-spec` on its folder.
 
-## Downstream
+## What it writes
 
-/plan-generate (downstream consumer)
+| File | Holds |
+| --- | --- |
+| `_spec/spec.md` | The spec, and a list of the other files |
+| `_spec/mission.md` | Your request, word for word |
+| Five logs in `_spec/` | How your wording was kept, and every question asked or decided for you |
+| `_spec/mockups/` | The mockups you chose, if any |
+| `_inputs/concept-brief.md` | The approaches and your choice |
+| `_inputs/discipline-profile.md` | The field, tools, checks and reviewer later stages use |
 
-## Workflow phases
-
-The Forge runs six transformation phases (the spec is promoted from `_inputs/forge.md` to `_spec/spec.md` at G4):
-
-1. **Discovery & Extraction** — Read the prose / notes and extract every requirement, decision, and constraint.
-2. **Meticulous Consideration** — Reason through each surface; surface every contradiction via the structured-inquiry channel.
-3. **Potency Mapping** — Map each requirement to its downstream leverage.
-4. **Preservation Verification** — Run the fifteen-bar pre-emission gate (G4) against the candidate spec before promotion.
-5. **Expertise Application** — Apply domain expertise; log expertise-gap findings.
-6. **Question-Resolution Sweep** — Resolve every open inquiry across gates G0–G5, then emit `_spec/spec.md` plus the Handoff Manifest.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Missing prose input | No prose / notes supplied | Supply the free-form prose inline or as a path |
-| Unresolved contradiction | Prose carries conflicting requirements | Halt at G3 (Pre-amendment); resolve via structured inquiry, never silently |
-| Spec fails the gate | A pre-emission bar fails at G4 | Fix the failing bar before promotion from `_inputs/forge.md` |
-
-## Examples
-
-```bash
-# Forge raw notes into a spec-grade specification
-/plan-spec ~/notes/feature.md --suite-name my-feature
-
-# Lightweight project-local plan file (bypasses Forge elicitation)
-/plan-spec --quick my-feature
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Command reference](/docs/reference/commands)
+Next: [`/plan-generate`](/docs/pipeline/plan-generate).

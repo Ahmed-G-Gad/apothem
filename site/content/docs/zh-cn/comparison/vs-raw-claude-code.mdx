@@ -1,43 +1,37 @@
 ---
-title: "Apothem 对比手工 Claude Code 配置"
-description: "手工维护 Claude Code 的整棵原生配置树，对比通过 Apothem 的共享配置档案来管理它。"
+title: "Apothem 与手工配置 Claude Code 的对比"
+description: "在 Claude Code 的 ~/.claude 文件夹中手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "71c12697cb396172"
+sourceHash: "6d962b37a20002d2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Claude Code（厂商为 Anthropic）将其原生配置保存在 `~/.claude/` 下。Apothem 的
-claude-code 适配器是全表面适配器：它把共享语料库直接传播到那棵树中。本页将手工
-维护配置与用 Apothem 管理它作对比。
+Claude Code 从 `~/.claude/`（或 `CLAUDE_CONFIG_DIR` 指定的文件夹）以及插件中读取设置、规则、技能、代理和输出样式（[设置](https://code.claude.com/docs/en/settings)）。它是唯一获得 Apothem 输出样式和状态栏的工具。
 
-## 工作量对比
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | `~/.claude/CLAUDE.md` | 该文件中的一个带标记的区块。区块外你的文本保持不变 |
+| 规则 | `~/.claude/rules/` 中的文件 | 写入同一文件夹 |
+| 技能和命令 | `~/.claude/skills/` 和 `~/.claude/commands/` 中的文件 | 位于 Apothem 插件中，以 `/apothem:<name>` 调用 |
+| 子代理和输出样式 | `~/.claude/agents/` 和 `~/.claude/output-styles/` 中的文件 | 位于 Apothem 插件中 |
+| 钩子 | `~/.claude/settings.json` 中的条目 | 该文件中的 `SessionStart`、`PreToolUse`、`PostToolUse`、`PostToolUseFailure` 和 `Stop` 条目 |
+| 状态栏 | `settings.json` 中的 `statusLine` | 安装脚本；由你开启 |
 
-| 任务 | 手工配置 | Apothem 托管 |
-| ---- | --------------- | --------------- |
-| 编写规则、代理、命令、技能 | 在 `~/.claude/` 中手工编辑每个表面 | 在共享语料库中写一次 |
-| 维护输出样式和状态栏 | 逐表面手工编辑 | 从共享语料库传播 |
-| 配置钩子 | 手工编辑 `settings.json` 钩子条目 | 传播（PreToolUse/PostToolUse/Stop/SessionStart） |
-| 让配置与其他工具保持对齐 | 手工，逐工具 | 在 `apothem update` 时自动完成 |
-| 验证配置是否正确 | 手工检查 | `apothem verify --harness claude-code` |
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## Apothem 管理什么
+## 仍归你管理的内容
 
-适配器会把规则、代理、命令、技能、输出样式、状态栏以及 `settings.json` 传播到
-`~/.claude/`。原生的 PreToolUse、PostToolUse、Stop 和 SessionStart 钩子从共享
-语料库配置而来。
+- 每个项目的 `CLAUDE.md`，以及上述文件夹中你自己的文件。
+- 你的 MCP 服务器，以及 Apothem 未设置的模型和其他设置项。
 
-Apothem 会在你的用户作用域 `~/.claude/CLAUDE.md` 中写入一个由哨兵标记界定的受管块。`apothem update` 只重写该块，并保留块外的你的文本。项目中的 `CLAUDE.md` 文件不会被触及。Apothem 治理的是它周围被传播的表面。
+## 迁移过来
 
-## 迁移路径
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-1. 如果你还没有创建共享配置档案，运行 `apothem profile init` 来创建它。
-2. 把现有 `~/.claude/` 中的规则、代理、命令和技能迁入共享语料库。
-3. 保留 `CLAUDE.md` 原处。Apothem 会保留块外的你的文本，并且只重写该受管块。
-4. 运行 `apothem install --harness claude-code` 来传播语料库。
-5. 运行 `apothem verify --harness claude-code` 来确认配置已落地。
-6. 之后的每次更改都使用 `apothem update --harness claude-code`。
+```bash
+apothem install --harness claude-code
+apothem verify --harness claude-code
+```
 
-## 接下来阅读
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness claude-code`。
 
-- [Claude Code 适配器参考](/docs/harnesses/claude-code)
-- [对比概览](/docs/comparison)
+[Claude Code 页面](/docs/harnesses/claude-code)列出了所有文件、限制和已知问题。

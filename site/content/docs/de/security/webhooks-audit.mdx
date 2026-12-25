@@ -1,40 +1,32 @@
 ---
-title: "Webhooks-Audit"
-description: "Apothem-Webhooks-Audit — Secret-Rotation, Geltungsbereich-Minimierung und Nachweis der Scorecard-Webhooks-Prüfung."
+title: "Webhook-Audit"
+description: "Apothem hat keine Webhooks. Was ein neuer erfüllen muss: ein Secret, Signaturprüfungen, Rotation und einen Eintrag auf dieser Seite."
 machineTranslated: true
-sourceHash: "6289cbcd626ea521"
+sourceHash: "412294834aa5d9fd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Die **Webhooks**-Prüfung von OpenSSF Scorecard verifiziert, dass Repository-Webhooks ein gemeinsam genutztes Secret verwenden, um die Zustellungsoberfläche zu authentifizieren — ohne ein solches kann ein Angreifer, der die Webhook-URL kennt, Ereignisse wiederholen oder fälschen.
+**Das Repository hat keine Webhooks** (am 2026-12-22 aus der GitHub-API gelesen). Es gehört zu einem Benutzerkonto, daher gibt es auch keine Organisations-Webhooks. Die Automatisierung läuft in GitHub Actions, was die Prüfung **Webhooks** des OpenSSF Scorecard nicht abdeckt.
 
-## Apothems Webhook-Haltung
+Den aktuellen Stand lesen Sie mit:
 
-| Webhook-Oberfläche | Status | Secret-Rotationskadenz |
-|---|---|---|
-| **Repository-Webhooks** | Auf Repository-Ebene keine konfiguriert. | n. z. |
-| **Organisations-Webhooks** | Auf Organisationsebene keine konfiguriert. | n. z. |
-| **Workflow-Ereignisse** | GitHub-verwaltet; nicht der Webhooks-Prüfung unterworfen. | n. z. |
+```bash
+gh api repos/ahmed-g-gad/apothem/hooks
+```
 
-Apothem betreibt derzeit **null externe Webhook-Oberflächen**. Jede ereignisgesteuerte Integration verwendet GitHub-native Workflows (CI, Scorecard, CodeQL, pip-audit), die nicht der Scorecard-Webhooks-Prüfung unterliegen.
+## Bevor Sie einen Webhook hinzufügen
 
-## Künftige Webhook-Governance
+Ohne gemeinsames Secret kann jede Person, die die URL eines Webhooks erfährt, Ereignisse fälschen oder erneut abspielen. Der Maintainer MUST:
 
-Wenn Apothem Webhook-Oberflächen hinzufügt (z. B. Discord-/Matrix-Release-Benachrichtigungen, Build-Trigger nachgelagerter Verbraucher), MUSS der Operator:
+1. Ein kryptografisch zufälliges Secret von mindestens 32 Byte erzeugen.
+2. Es in den verschlüsselten Secrets des Repositorys speichern, niemals im Quellcode oder im Workflow-YAML.
+3. Es am Webhook hinterlegen, damit GitHub jede Zustellung mit dem Header `X-Hub-Signature-256` signiert.
+4. Diese Signatur am empfangenden Endpunkt mit einem Vergleich in konstanter Zeit verifizieren.
+5. Das Secret alle 12 Monate rotieren, und innerhalb von 24 Stunden bei jedem Verdacht auf eine Kompromittierung.
+6. Den Webhook mit Zweck, empfangendem Endpunkt und Rotationsdatum auf dieser Seite eintragen.
 
-1. **Ein Secret mit hoher Entropie generieren** (≥ 32 Byte, kryptografisch zufällig).
-2. **Das Secret in der verschlüsselten Secrets-Oberfläche des Repositorys speichern** — niemals im Quellcode, niemals im Workflow-YAML.
-3. **Den Webhook mit dem Secret konfigurieren**, sodass GitHub bei jeder Zustellung den `X-Hub-Signature-256`-Header signiert.
-4. **Die Signatur am empfangenden Endpunkt verifizieren** mithilfe eines Vergleichs in konstanter Zeit.
-5. **Das Secret rotieren** alle 12 Monate ODER innerhalb von 24 Stunden nach jedem Verdacht auf Kompromittierung.
-6. **Den Webhook in dieser Audit-Datei dokumentieren** mit seinem Zweck, dem empfangenden Endpunkt und dem Rotationsdatum.
-
-## Audit-Kadenz
-
-Diese Datei wird bei jedem `/security-audit`-Durchlauf und an jedem Prüfpunkt vor dem Cutover der Release-Engineering überprüft. Drift (z. B. eine ohne Eintrag hier eingeführte Webhook-Oberfläche) ist ein Befund der Schwere HIGH.
+Prüfen Sie diese Seite bei jedem Sicherheitsaudit und vor jedem Release. Ein Webhook, der hier nicht eingetragen ist, ist ein Befund mit hohem Schweregrad.
 
 ## Referenzen
 
-- [OpenSSF Scorecard — Webhooks-Prüfung](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
-- [GitHub — Webhook-Sicherheit](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)
-- [Apothem-Sicherheitsrichtlinie](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
+- [OpenSSF Scorecard: Prüfung Webhooks](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
+- [GitHub: Sicherheit von Webhooks](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)

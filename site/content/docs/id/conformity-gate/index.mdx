@@ -1,53 +1,80 @@
 ---
 title: "Gerbang konformitas"
-description: "Gerbang konformitas Apothem — bagian mekanis dari gerbang pra-emisi lima-belas-bar (M1-M15) yang harus dilalui setiap artefak yang dipancarkan."
+description: "Yang diperiksa gerbang konformitas Apothem: standar mutu mana yang bisa dinilai program, setiap validator, dan apa yang membuat proses mode ketat gagal."
 machineTranslated: true
-sourceHash: "828b0fa782853525"
+sourceHash: "49df6b61d089c5b4"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Lima belas bar
+Gerbang konformitas adalah sekumpulan validator: program kecil yang memeriksa berkas
+terhadap bagian dari lima belas standar mutu Apothem yang bisa dinilai program. Halaman
+ini menjelaskan apa yang diperiksa gerbang dan apa yang membuatnya gagal.
+[Menjalankan gerbang konformitas](/docs/usage/conformity-gate) berisi perintah,
+kode keluar, penyiapan hook, batasan, dan bidang laporan.
 
-| Bar | ID | Mandat | Kelas pemeriksaan | Kegagalan → tindakan |
-|---|---|---|---|---|
-| 1 | M1 | Agnostisisme Proyek-Inang | Bernalar | Revisi agar sesuai dengan konvensi inang |
-| 2 | M2 | Disiplin Editorial (buku besar pengungkapan) | Bernalar | Tambahkan penanda pengungkapan |
-| 3 | M3 | Sepuluh Dimensi Kualitas | Mekanis + bernalar | Revisi pada dimensi yang gagal |
-| 4 | M4 | Penerapan-diri (blok verifikasi hadir) | Bernalar | Catat blok verifikasi |
-| 5 | M5 | Prinsip Otoritas (tanpa identitas / endpoint / rahasia yang dikarang) | Mekanis | Arahkan ke inkuiri |
-| 6 | M6 | Penggabungan Keahlian (celah yang dimunculkan) | Bernalar | Munculkan celah; kutip penyempurnaan |
-| 7 | M7 | Anotasi Opsi (penanda Recommended + alasan pendorong) | Mekanis | Anotasikan himpunan opsi |
-| 8 | M8 | Ketegasan (tanpa pengelakan dalam prosa preskriptif) | Mekanis | Ubah pengelakan menjadi kondisional |
-| 9 | M9 | Daya Ungkit Visual (subjek struktural membawa diagram) | Mekanis + bernalar | Buat / segarkan diagram |
-| 10 | M10 | Pengikatan Dua Arah (penunjuk balik timbal balik tertutup) | Mekanis | Tutup separuh-tepi |
-| 11 | M11 | Sprint Agile (Tujuan / Backlog / DoR / DoD / Tinjauan / Retrospektif) | Bernalar | Strukturkan ulang sebagai sprint |
-| 12 | M12 | Pelaporan Fase & Tata Letak Kanonik | Mekanis + bernalar | Buat rekapitulasi; pindahkan ke tata letak kanonik |
-| 13 | M13 | Kriya Kode (lint / format / pemeriksaan tipe; angka ajaib; bare-except) | Mekanis | Terapkan aturan kriya kode per bahasa |
-| 14 | M14 | Sistemisitas (mendeklarasikan hulu / hilir / sejawat / penegak) | Mekanis + bernalar | Deklarasikan; indeks di registri |
-| 15 | M15 | Siap Produksi (tes + dokumen + CHANGELOG + commit yang patuh + CI hijau + stabilitas semver) | Mekanis + bernalar | Tambahkan permukaan yang hilang |
+## Lima belas standar
 
-Gerbang hanya menjalankan validator yang dapat diperiksa mesin. Pertimbangan bernalar yang dituntut oleh bar Bernalar, beserta separuh bernalar dari setiap bar Mekanis + bernalar, dievaluasi dalam tinjauan.
+[Registri konformitas keluar](/docs/governance/outward-conformity-registry) menjelaskan tuntutan tiap
+standar, M1 sampai M15.
+[Registri gerbang](/docs/governance/pre-emission-gate-registry) menjelaskan apa yang harus dilakukan jika salah satunya gagal dan
+cara mencatat hasilnya.
 
-## Tingkat keparahan
+- **Diperiksa program:** M5, M7, M8, M10, dan M13.
+- **Sebagian oleh program, sebagian dalam tinjauan:** M3, M9, M12, M14, dan M15.
+- **Dinilai hanya dalam tinjauan:** M1, M2, M4, M6, dan M11.
 
-Gerbang ini tidak memiliki tingkat Kritis, Penting, atau Advisori dan tidak memiliki ambang dua-temuan. Tanpa `--strict` (atau `APOTHEM_CONFORMITY_STRICT=1`), gerbang melaporkan temuan dan keluar dengan `0`. Dengan `--strict`, pemeriksaan berkas-tunggal atau hook keluar dengan `2` ketika matcher mana pun gagal, dan eksekusi korpus (`--all` atau `--all-perwrite`) keluar dengan `2` ketika validator atau matcher pemblokir gagal; temuan advisori hanya dilaporkan. Eksekusi `--all-perwrite` yang tidak membaca berkas apa pun, menemukan entri indeks yang keluar dari proyek, atau menemukan berkas yang tidak dapat dibacanya atau berkas teks yang melebihi batas ukurannya, melaporkan `passed: false`, dengan `check_error` ketika daftar berkas yang dilacak tidak dapat dibaca (misalnya di folder di luar work tree git), sehingga dengan `--strict` eksekusi itu juga keluar dengan `2`. Hook Write/Edit yang terpasang tidak menyertakan `--strict`, sehingga ia melaporkan temuan dan penulisan tetap dilanjutkan kecuali `APOTHEM_CONFORMITY_STRICT=1` disetel di lingkungannya.
+## Yang membuat proses gagal
 
-Dalam eksekusi `--all` dan `--check`, validator standalone yang tidak dapat selesai juga tidak lolos. Validator yang masih berjalan setelah 10 menit dihentikan, dan validator yang perintah `git`-nya sendiri berjalan melewati batas waktunya, atau gagal di checkout yang ditemukannya, melaporkan hal itu; kedua hasil membawa `passed: false` dan `check_error` yang menyebutkan alasannya, sehingga dengan `--strict` eksekusi itu juga keluar dengan `2`. [Menjalankan gerbang konformitas](/docs/usage/conformity-gate) mencantumkan batas-batasnya.
+Secara bawaan gerbang hanya memberi saran: ia melaporkan temuan dan keluar dengan `0`. Dengan
+`--strict`, atau `APOTHEM_CONFORMITY_STRICT=1` di lingkungan, ia keluar dengan `2`
+jika sebuah proses tidak lulus:
+
+| Proses | Tidak lulus jika |
+|---|---|
+| Satu berkas, atau pemanggilan hook (`--hook`) | Ada validator per penulisan yang memiliki temuan. |
+| Satu validator (`--check <name>`) | Validator itu gagal, kecuali ia bersifat saran. |
+| `--all-perwrite` | `binding-reciprocity-grep`, `completion-claim-grep`, `option-annotation-grep`, atau `unpinned-action-grep` memiliki temuan. Validator per penulisan lainnya hanya melaporkan. |
+| `--all` | Validator mandiri (standalone) yang berlaku untuk proyek itu gagal, kecuali ia bersifat saran. [Validator mana yang berlaku](/docs/usage/conformity-gate#check-a-project-other-than-apothem) bergantung pada proyeknya. |
+
+Validator mandiri berikut bersifat saran, sehingga temuannya hanya dilaporkan:
+
+```text
+agents-md-coverage-grep
+docstring-sections-grep
+field-convention-grep
+freshness-token-grep
+gate-evidence-grep
+plan-next-step-consistency-grep
+reference-token-grep
+workspace-tree-grep
+```
+
+Pemeriksaan yang tidak bisa melakukan tugasnya juga tidak lulus, baik bersifat saran maupun tidak: validator
+yang kehabisan waktu, tidak menemukan apa pun untuk diperiksa padahal mengharapkan
+sesuatu, atau tidak bisa membaca repositori, dan proses `--all-perwrite` yang
+tidak membaca berkas apa pun atau menemui berkas yang tidak bisa dibacanya. Pengecualiannya adalah validator per penulisan
+yang crash: ia dihitung lulus. Laporan JSON untuk satu berkas memuat
+kesalahannya di `error`; `--all-perwrite` dan pemanggilan `--hook` biasa tidak menampilkannya. Tidak
+ada tingkat keparahan dan tidak ada ambang jumlah temuan.
 
 ## Validator
 
-Bagian mekanis berada di [`src/apothem/conformity/`](https://github.com/ahmed-g-gad/apothem/tree/main/src/apothem/conformity), diorkestrasi oleh [`src/apothem/conformity/gate.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/gate.py).
-Setiap validator berjalan dengan salah satu dari tiga cara:
+Kodenya ada di [`src/apothem/conformity/`](https://github.com/ahmed-g-gad/apothem/tree/main/src/apothem/conformity),
+dan [`gate.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/gate.py)
+menjalankannya. Setiap validator berjalan dengan salah satu dari tiga cara:
 
-- **per-write**: pada setiap penulisan yang tertunda (`--hook`), atau pada setiap berkas yang dilacak dengan `--all-perwrite`, yang hanya membaca berkas reguler di dalam proyek dan menghitung jalur yang dilewatinya (tautan, named pipe, perangkat, entri yang keluar dari proyek).
-- **standalone**: di seluruh repositori dengan `--all`, atau satu per satu dengan `--check <name>`.
-- **change-set**: terhadap diff yang di-stage, dijalankan langsung dari root checkout sebagai `PYTHONPATH=src python -m apothem.conformity.semver_stability_grep --staged`, bukan melalui gerbang.
+- **per-write**: pada satu berkas, pada setiap penulisan yang tertunda (`--hook`), atau pada setiap
+  berkas yang dilacak (`--all-perwrite`).
+- **standalone**: pada seluruh proyek (`--all`), atau satu per satu
+  (`--check <name>`).
+- **change-set**: pada diff yang di-stage, oleh
+  [perintahnya sendiri](/docs/usage/conformity-gate#check-a-staged-change), tidak
+  lewat gerbang.
 
-Tabel di bawah ini dihasilkan dari modul validator.
+Tabel ini dibuat dari modul validator.
 
 {/* apothem:generated-reference:start */}
 
-The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 change-set. The gate registers the per-write and standalone ones.
+The conformity package ships 57 validators: 21 per-write, 35 standalone and 1 change-set. The gate registers the per-write and standalone ones.
 
 | Validator | Runs | Rule anchor | What it checks |
 | --- | --- | --- | --- |
@@ -60,16 +87,18 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `binding-reciprocity-corpus-grep` | standalone | M10 bidirectional-binding §2 (↔ self-reciprocal) | Cross-file binding-reciprocity corpus walk — the ↔-symmetric half-edge check. |
 | `binding-reciprocity-grep` | per-write | M10 bidirectional-binding §Notation | Flag binding declarations using non-canonical arrow notation. |
 | `brand-mark-grep` | per-write | rules/plain-language.md (brand-mark display/identifier casing) | Flag brand-mark display/identifier form drift on brand-touched surfaces. |
+| `cited-path-grep` | standalone | rules/code-craft-markdown.md §6 Link Discipline | Flag a cited rule, command, agent or skill path or section that is absent. |
 | `commented-out-code-grep` | per-write | M13.1 why-not-what comments | Flag substantial commented-out code blocks left in source. |
 | `completion-claim-grep` | per-write | rules/session-closure.md (verifiable-close output honesty) | Flag unsupported completion / guarantee claims in cohort prose. |
 | `conventional-commit-grep` | standalone | CLAUDE.md Coding Conventions — Conventional Commits | Flag HEAD commit messages that drift from the Conventional-Commits grammar. |
 | `copilot-instructions-presence-grep` | per-write | — | GitHub Copilot surface presence check. |
 | `cross-platform-matrix-grep` | standalone | cross-platform OS x Python CI matrix | Verify CI declares a cross-platform OS x Python matrix. |
-| `determinism-grep` | standalone | rules/determinism.md | Prove every command and skill surface has a deterministic output shape. |
+| `determinism-grep` | standalone | rules/dynamism.md §4 | Prove every command and skill surface has a deterministic output shape. |
 | `diagram-staleness-grep` | per-write | M9 visual-leverage §Fidelity | Flag diagrams whose verification date is missing or stale. |
+| `docstring-sections-grep` | standalone | rules/code-craft-comments.md §2 (the documentation block) | Report public Python units whose docstring lacks the required sections. |
 | `dynamism-grep` | standalone | rules/dynamism.md (static-version embeds) | Flag static-string version embeds in dynamism-required surfaces. |
 | `editorconfig-presence-grep` | standalone | supply-chain SOTA-rigor §editorconfig | Verify a canonical .editorconfig is present at the project root. |
-| `file-header-grep` | per-write | — | Authorship-header presence and canonical-form check. |
+| `field-convention-grep` | standalone | rules/host-discovery.md (the project's convention first) | Report writing, style and format bans that state no default and no reason. |
 | `freshness-token-grep` | standalone | rules/freshness-facade.md | Flag freshness-narrative phrases on shipped public surfaces. |
 | `frontmatter-grep` | per-write | the per-class frontmatter JSON Schemas (src/apothem/schemas/) | Validate per-artifact-class YAML frontmatter against required-key sets. |
 | `frontmatter-value-grep` | standalone | per-class JSON Schema enum/pattern value constraints | Validate frontmatter VALUES against the per-class JSON Schema enum/pattern constraints. |
@@ -82,10 +111,10 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `magic-number-grep` | per-write | M13.10 magic numbers | Flag magic numbers in source code. |
 | `multi-surface-coherence-grep` | per-write | — | Shared-claim coherence across AI-conventions surfaces. |
 | `naming-grep` | standalone | CLAUDE.md Coding Conventions (kebab-case naming) | Validate filesystem paths against the canonical naming convention. |
-| `no-global-plans-grep` | standalone | CLAUDE.md Plans Discipline (no global plans) | Walk the git index for tracked plans paths; fail when found. |
+| `no-global-plans-grep` | standalone | CLAUDE.md Plans Discipline (no global plans) | Check the git index and the disk for misplaced plans and private state. |
 | `no-toplevel-docs-grep` | standalone | single-source-of-truth (docs live in site/, not root docs/) | Fail when a top-level ``docs/`` directory exists at the repository root. |
 | `oidc-trusted-publishing-grep` | standalone | OIDC trusted publishing | Verify release workflows use OIDC trusted publishing. |
-| `option-annotation-grep` | per-write | M7 option-annotation (H6 per-option bind) | Enforce the per-option Recommended label-to-body bind (H6). |
+| `option-annotation-grep` | per-write | rules/interactive-questions-detail.md §Option annotation (H6 per-option bind) | Enforce the per-option Recommended label-to-body bind (H6). |
 | `orphan-output-grep` | per-write | M12 canonical-layout + M14 systemicity | Flag artifacts emitted to non-canonical locations or without provenance. |
 | `permissions-minimum-scope-grep` | standalone | minimum-scope workflow permissions | Verify every GitHub Actions workflow declares a minimum-scope ``permissions:`` block. |
 | `plain-language-grep` | standalone | rules/plain-language.md — user-facing prose | Flag mechanistic / harness-internal vocabulary in user-facing prose. |
@@ -94,7 +123,7 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `plans-discipline-language-grep` | standalone | CLAUDE.md Plans Discipline (multi-surface language) | Verify the canonical Plans Discipline language reaches every required surface. |
 | `production-ready-pr-grep` | per-write | M15 production-ready §Same-change-set | Flag commits whose change-set lacks the production-ready four-class shape. |
 | `recommend-next-step-grep` | standalone | rules/recommend-next-step.md | Verify every command file carries a `## Recommended Next Step` block. |
-| `redundancy-grep` | standalone | rules/operational-mandates.md §CM-7 coherent-product non-redundancy | Flag substantively-duplicated paragraphs across the governed corpus. |
+| `redundancy-grep` | standalone | rules/operational-mandates.md §CM-4 one copy of everything | Flag substantively-duplicated paragraphs across the governed corpus. |
 | `reference-token-grep` | standalone | rules/own-voice-reimplementation.md | Flag leaked reference-platform branding tokens on authored surfaces. |
 | `registry-capability-consistency-grep` | standalone | rules/agent-capability-discipline.md — registry capability cells backed by evidence | Flag registry capability cells not backed by install / materializer / projection evidence. |
 | `secret-leak-grep` | per-write | M13.8 security + M15 production-ready | Block emission of artifacts containing hardcoded credentials. |
@@ -105,83 +134,35 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `unpinned-action-grep` | per-write | M15 production-ready §Supply-chain | Flag GitHub Actions workflows that pin actions to mutable refs. |
 | `user-confirm-grep` | per-write | M5 authority-inquiry §10 | Block emission of artifacts containing unresolved authority placeholders. |
 | `workflow-concurrency-grep` | standalone | workflow concurrency + per-job timeouts | Enforce concurrency + per-job timeout discipline on GitHub workflows. |
+| `workspace-tree-grep` | standalone | rules/canonical-layout.md §8 (sole structured workspace) | Check the whole ``.apothem/`` workspace tree against the canonical layout. |
 
 {/* apothem:generated-reference:end */}
 
-## Menjalankan gerbang
+## Mengapa path skrip beserta flag-nya
 
-Pada harness yang terpasang, gerbang berjalan secara otomatis: `settings.json`
-milik Claude Code merangkainya sebagai hook `PreToolUse` yang memanggil salinan
-termaterialisasi di `~/.claude/.apothem/support/conformity/gate.py` sebelum
-setiap Write/Edit. Gerbang kemudian hanya memeriksa penulisan yang berada di
-bawah cakupan hook-nya, dan penulisan di luar cakupan itu lolos secara
-diam-diam; [Menjalankan gerbang konformitas](/docs/usage/conformity-gate)
-mencantumkan cakupannya.
+Setelah instalasi lewat skrip, gerbang berada di `~/.apothem/src/apothem/conformity/gate.py`
+(di Windows, `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`). Di sebuah
+checkout, lokasinya `src/apothem/conformity/gate.py`. Jalankan berkas itu dengan `-E -s`, bukan
+`python -m apothem.conformity.gate`, setiap kali Anda memeriksa berkas yang tidak Anda percayai.
 
-Jalankan gerbang melalui jalur skripnya dengan `-E -s`, seperti contoh di bawah
-ini, dan bukan sebagai `python -m apothem.conformity.gate`. Proyek yang Anda
-periksa mungkin memuat berkas yang bernama seperti salah satu modul gerbang, dan
-Python tidak boleh memuatnya. `-m` menaruh folder saat ini di urutan pertama
-jalur pencarian modul Python; menjalankan skrip menaruh folder skrip itu sendiri
-di sana sebagai gantinya. Itu saja belum cukup: entri kosong atau relatif di
-`PYTHONPATH` juga menunjuk folder saat ini. `-E` membuat Python mengabaikan
-`PYTHONPATH` dan variabel `PYTHON*` lainnya, dan `-s` mengecualikan
-site-packages pengguna Anda. Gerbang tidak memerlukan apa pun dari keduanya.
-Flag ini hanya menjauhkan berkas proyek dari kode Python milik gerbang sendiri;
-`git` yang dijalankan gerbang dibahas di bawah. Setelah
-pemasangan melalui skrip, skripnya adalah
-`~/.apothem/src/apothem/conformity/gate.py` (di Windows,
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`, dijalankan dengan
-`python` sebagai pengganti `python3`); di checkout, skripnya adalah
-`src/apothem/conformity/gate.py`. Gerbang memulai setiap validator standalone
-dalam prosesnya sendiri, juga dengan `-E -s` dan dengan folder saat ini dijauhkan
-dari jalur pencarian. Gerbang bersifat advisori secara default: gerbang
-melaporkan temuan dan keluar dengan `0`. Tambahkan `--strict` untuk keluar
-dengan `2` pada temuan yang memblokir. Nama validator yang tidak dikenal keluar
-dengan `3`.
+Proyek bisa saja berisi berkas yang namanya sama dengan salah satu modul gerbang, dan Python
+tidak boleh memuatnya:
 
-`--all`, `--all-perwrite`, tiga validator standalone, dan pemeriksaan change-set
-`--staged` menjalankan `git` di proyek yang diperiksanya. Masing-masing memulai
-git hanya dari entri jalur lengkap di `PATH` Anda, dengan setiap pengaturan di
-`.git/config` repositori itu yang diketahui memulai program dimatikan dan dengan
-pengambilan objek yang hilang diblokir, sehingga proyek yang datang bersama
-folder `.git` dari orang lain tidak dapat membuatnya memulai program melalui
-pengaturan tersebut.
-[Menjalankan gerbang konformitas](/docs/usage/conformity-gate) mencantumkan
-pengaturan itu dan dua batasan yang masih ada: git tetap dapat membaca jalur yang
-disebutkan repositori di pengaturan atau berkas mana pun (`include.path`,
-`core.worktree`, baris `gitdir:` di berkas `.git`, dan lainnya), dan rilis git
-yang lebih baru dapat menambahkan pengaturan baru.
+- `-m` menaruh folder saat ini di urutan pertama jalur pencarian modul Python. Menjalankannya sebagai skrip
+  menaruh folder skrip itu sendiri di sana.
+- `-E` mengabaikan `PYTHONPATH`, yang entri kosong atau relatifnya juga menunjuk folder
+  saat ini, serta variabel `PYTHON*` lainnya.
+- `-s` mengecualikan site-packages pengguna Anda.
 
-```shell
-gate=~/.apothem/src/apothem/conformity/gate.py   # or src/apothem/conformity/gate.py
+Gerbang menjalankan setiap validator mandiri dengan cara yang sama.
 
-# Every standalone validator across the repository:
-python3 -E -s "$gate" --all .
+Flag itu hanya melindungi Python. Beberapa pemeriksaan, di antaranya `--all-perwrite`, juga menjalankan
+`git` di proyek; gerbang mematikan pengaturan di `.git/config` proyek
+yang diketahui menjalankan program.
+[Memeriksa proyek yang berasal dari orang lain](/docs/usage/conformity-gate#check-a-project-that-came-from-someone-else)
+memuat rinciannya dan batasan yang tersisa.
 
-# The same sweep, failing on a blocking finding (the CI form):
-python3 -E -s "$gate" --all --strict .
+## Terkait
 
-# Every per-write validator against every tracked file:
-python3 -E -s "$gate" --all-perwrite .
-
-# One validator by name (names come from --list):
-python3 -E -s "$gate" --check naming-grep .
-
-# List every registered validator as JSON:
-python3 -E -s "$gate" --list
-
-# Single-file dispatch (mimics the PreToolUse hook; add --json for the full report):
-echo '{"tool_input": {"file_path": "path/to/file", "content": "..."}}' \
-    | python3 -E -s "$gate" --hook
-```
-
-`python3 -E -s "$gate" --help` mencetak ringkasan penggunaan.
-Lihat [Menjalankan gerbang konformitas](/docs/usage/conformity-gate) untuk prosedur lengkapnya.
-
-## Referensi
-
-- [Registri gerbang pra-emisi](/docs/governance/pre-emission-gate-registry) — definisi bar kanonik
-- [Registri konformitas ke luar](/docs/governance/outward-conformity-registry) — semantik terperinci M1-M15
-- [Mandat lintas-bidang](/docs/governance/cross-cutting-mandates) — sumber kebenaran mandat
-- [Disiplin kinerja](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/performance-discipline.md) — anggaran runtime per kelas
+- [Ketentuan wajib lintas bidang](/docs/governance/cross-cutting-mandates): ketentuan di balik standar
+- [Disiplin kinerja](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/performance-discipline.md): anggaran waktu berjalan

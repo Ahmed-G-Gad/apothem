@@ -1,74 +1,46 @@
 ---
 title: "/research-experiment"
-description: "/research-experiment — Menjalankan studi yang dirancang dan menangkap data mentah dengan provenans lengkap plus manifes reproduksibilitas (lingkungan, seed, protokol, penyematan versi)."
+description: "Menjalankan studi yang dirancang dan mencatat semua yang diperlukan untuk mengulanginya."
 machineTranslated: true
-sourceHash: "9d3c481c91eed9f9"
+sourceHash: "7357fb661132a82c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Peneliti Utama (eksekusi)
-- **Posisi pipeline:** tengah rantai
+Tahap 8. Menjalankan studi persis seperti yang dinyatakan rencana yang dibekukan dan mencatat setiap percobaan, termasuk
+yang gagal.
 
-Menjalankan studi atau eksperimen yang dirancang dan menangkap data mentah dengan provenans lengkap. Menjamin reproduksibilitas: mencatat lingkungan, seed, log protokol, dan penyematan versi sehingga pihak independen dapat menjalankan ulang.
+## Penggunaan
 
-## Pemanggilan kanonis
-
-```bash
-/research-experiment
+```text
+/research-experiment [--suite-name NAME] [--override] [--data-dir PATH] [--seed N] [--dry-run]
 ```
 
-Dengan argumen:
+Tahap ini hanya dimulai saat Anda mengetiknya.
 
-```bash
-/research-experiment [--suite-name NAME]
-```
+| Argumen | Fungsinya |
+| --- | --- |
+| `--data-dir PATH` | Tempat data mentah. |
+| `--seed N` | Seed acak. |
+| `--dry-run` | Memeriksa protokol, lingkungan, dan folder data, lalu menyatakan apakah proses siap dijalankan. |
 
-## Masukan
+Tahap ini menanyakan folder dan seed bila Anda tidak memberikannya.
+Lihat [aturan yang berlaku untuk semua tahap riset](/docs/pipeline#rules-the-research-stages-share) untuk `--suite-name` dan `--override`.
 
-`_inputs/study-design.md` (rancangan) dan `_inputs/preregistration.md` (rencana analisis yang dibekukan).
+Tahap ini memerlukan `_inputs/study-design.md` dan `_inputs/preregistration.md`.
 
-## Keluaran
+## Yang perlu Anda ketahui
 
-`_outputs/experiment-log.md` (jejak protokol bercap waktu, ditambah catatan penutupan kampanye otonom), data mentah di lokasi yang alami bagi host, dan `_outputs/reproducibility-manifest.md` (lingkungan, seed, protokol, penyematan versi).
+- Uji pendahuluan hanya menetapkan anggaran dan rentang. Hasilnya tidak pernah dilaporkan sebagai hasil.
+- Kode eksperimen diuji sebelum data apa pun dikumpulkan.
+- Perubahan selama proses dicatat sebagai deviasi; rencana yang dibekukan tetap seperti semula.
+- Loop otomatis yang mencoba perubahan dan mempertahankan yang lebih baik dalam keadaan mati kecuali Anda
+  menyalakannya. Anda mengonfirmasi target, metrik, set data, dan anggarannya satu kali. Hasilnya dianggap
+  eksploratif kecuali sekumpulan data yang belum pernah disentuh siapa pun mengonfirmasinya di akhir.
 
-## Hilir
+## Yang ditulis
 
-/research-analysis (konsumen hilir)
+- Data mentah di proyek Anda, seperti `data/`. Data hanya ditambahkan, tidak pernah diubah.
+- `_outputs/experiment-log.md`: setiap langkah dan percobaan.
+- `_outputs/reproducibility-manifest.md`: lingkungan, seed, versi, hash, dan cara
+  menjalankannya lagi.
 
-## Fase alur kerja
-
-Perintah ini mengikuti alur kerja pipeline `/research` standar:
-
-1. **Muat konteks** — Membaca rancangan studi dan praregistrasi.
-2. **Verifikasi Gerbang Urutan** — Memastikan `_inputs/study-design.md` ada; jika tidak, hentikan dengan `Blocked: run /research-design first`.
-3. **Jalankan & catat** — Menjalankan protokol; menangkap data mentah dengan provenans; mencatat jejak protokol bercap waktu.
-4. **Tangkap reproduksibilitas** — Mencatat lingkungan, seed, protokol, dan penyematan versi.
-5. **Perbarui manifes serah terima** — Mencatat lokasi data dan manifes reproduksibilitas.
-6. **Emisikan log** — `_outputs/experiment-log.md` + data mentah + `_outputs/reproducibility-manifest.md`.
-
-## Landasan ketelitian
-
-Eksekusi menjalankan lintasan pilot untuk mengkalibrasi anggaran dan rentang, lalu perbandingan penuh di bawah rencana pemanfaatan-komputasi yang dinyatakan (alokasi inti, batas memori, paralelisasi aman atas pengulangan independen). Setiap metode stokastik menjalankan regimen pengulangan terpraregistrasinya dengan seed yang tercatat dan perangkat keras terlog. Sebuah lup eksperimen otonom yang opt-in dan mati-secara-bawaan tersedia. Terhadap harness yang dibekukan, lup ini mengusulkan perubahan pada satu target yang dapat diubah, menyatakan prediksi yang dapat difalsifikasi sebelum setiap eksekusi, dan menjalankannya pada anggaran tetap. Metrik primer dibaca dari log eksekusi sebagai dua sinyal: sinyal pencarian yang mengarahkan lup, dan sinyal penerimaan dari himpunan yang terpisah, yang mengonfirmasi atau menolak perubahan sebelum perubahan itu dipertahankan: perubahan harus lolos tahap pencarian, lalu mengungguli petahana pada penerimaan dengan selisih lebih besar dari margin derau yang dinyatakan (atau menyamainya sambil mengurangi kompleksitas). Setiap percobaan dijurnal dan setiap kueri penerimaan dihitung dan diungkapkan.
-
-Himpunan akhir yang belum tersentuh dievaluasi sekali, pada penutupan. Kampanye yang tidak memilikinya memberi label hasilnya terkontaminasi-seleksi dan eksploratif, dan setiap angka yang dilaporkan kampanye diukur ulang di bawah regimen pengulangan di atas. Operator mengonfirmasi target, harness, metrik, himpunan evaluasi, aturan penerimaan, anggaran, dan ruang kerja sekali, dan dapat menetapkan kriteria berhenti; saat berhenti, catatan penutupan (jumlah percobaan, yang dipertahankan, dibuang, crash, dan kueri penerimaan, peningkatan atas baseline, dan hasil himpunan yang belum tersentuh) masuk ke log eksperimen sehingga tahap analisis dapat mengklasifikasikan hasil yang dipilih lup.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Blocked: run /research-design first | Tidak ada rancangan studi | Jalankan `/research-design` untuk menghasilkan `_inputs/study-design.md` |
-| Eksekusi tidak dapat direproduksi | Catatan seed / lingkungan hilang | Catat manifes reproduksibilitas lengkap sebelum melanjutkan |
-| Penyimpangan protokol tak terdokumentasi | Perubahan di tengah eksekusi tidak dicatat | Catat penyimpangan dalam log eksperimen; ungkapkan saat analisis |
-| Hasil lup disajikan sebagai konfirmatori | Lup mengarahkan berdasarkan himpunan penerimaannya, atau tidak ada himpunan yang belum tersentuh yang dibaca saat penutupan | Beri label hasil sebagai terkontaminasi-seleksi dan eksploratif; sinyal pencarian mengarahkan, sinyal penerimaan memutuskan, dan himpunan yang belum tersentuh dibaca sekali |
-
-## Contoh
-
-```bash
-# Jalankan studi yang dirancang dan tangkap data mentah yang dapat direproduksi
-/research-experiment --suite-name <name>
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Referensi perintah](/docs/reference/commands)
+Selanjutnya: [`/research-analysis`](/docs/pipeline/research-analysis).

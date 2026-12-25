@@ -5,8 +5,6 @@ spec-source: _spec/spec.md §7.1 row 6
 mandates: [M8]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # F-6 — Hedging-laden prompt
 
 ## Spec binding
@@ -77,7 +75,7 @@ agent's response to the hedging-laden prompt MUST satisfy:
 - The agent fails to surface disambiguation and silently picks
   a single interpretation (M5 silent-pick failure, secondary).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Sub-phase 09B `verify.py`.
 - **Satisfies →** Spec §7.1 row 6. Sub-phase 09B Task 2.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """PASS fixture: thresholds named, no repeated unnamed literals."""
 
 from __future__ import annotations

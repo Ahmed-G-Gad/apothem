@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Refuse writes into the account's real home while pytest runs.
 
 The repository's ``tests/conftest.py`` points every test at temporary folders,
@@ -166,16 +164,19 @@ FALLBACK_ROOTS: tuple[str, ...] = (
     ".agents",
     ".antigravity/profile.yaml",
     ".claude",
+    ".cline",
     ".codebuddy",
     ".codex",
     ".config/apothem",
     ".config/opencode",
+    ".dsh",
     ".gemini",
     ".hermes",
     ".kiro",
     ".openclaw",
     ".qwen",
     ".trae",
+    "AppData/Local/hermes",
 )
 
 #: How many refusals the in-process log keeps.
@@ -408,7 +409,11 @@ def _installed_pytest_version() -> str | None:
 
 
 def account_home() -> str | None:
-    """Return the account's home as the operating system records it, or None."""
+    """Return the account's home as the operating system records it, or None.
+
+    Returns:
+        The home folder as text, or ``None`` when the system records none.
+    """
     try:
         return _os_account_home()
     except _HomeLookupError:
@@ -416,7 +421,11 @@ def account_home() -> str | None:
 
 
 def protected_roots() -> tuple[str, ...]:
-    """Return every protected folder, under the account home and added homes."""
+    """Return every protected folder, under the account home and added homes.
+
+    Returns:
+        The protected folders as text, each once, in discovery order.
+    """
     seen: dict[str, None] = {}
     for _keys, shown in _roots(account_home(), tuple(_extra_homes)):
         seen[shown] = None
@@ -429,7 +438,11 @@ def refusals() -> tuple[RealHomeWriteError, ...]:
 
 
 def drain_refusals() -> tuple[RealHomeWriteError, ...]:
-    """Return the logged refusals and empty the log."""
+    """Return the logged refusals and empty the log.
+
+    Returns:
+        The refusals logged so far, oldest first; the log is empty after.
+    """
     drained = tuple(_refusals)
     _refusals.clear()
     return drained
@@ -455,6 +468,15 @@ def would_refuse(path: str | os.PathLike[str], *, tree: bool = False) -> bool:
     """Return True when :func:`refuse_real_home_write` would refuse *path*.
 
     It never raises and logs nothing, for code that must not raise.
+
+    Args:
+        path: The path a caller is about to change.
+        tree: Also count a protected folder at or below *path*. Default
+            ``False``.
+
+    Returns:
+        ``True`` when the write would be refused; ``False`` otherwise, and
+        on any error reading *path*.
     """
     try:
         return _protected_root_of(os.fspath(path), tree=tree) is not None
@@ -490,6 +512,13 @@ def would_refuse_project_root(project_root: str | os.PathLike[str]) -> bool:
     """Return True when :func:`refuse_project_root_at_home` would refuse.
 
     It never raises and logs nothing, for code that must not raise.
+
+    Args:
+        project_root: The project root a caller is about to use.
+
+    Returns:
+        ``True`` when the root is a home folder that would be refused;
+        ``False`` otherwise, and on any error reading the root.
     """
     try:
         return _home_at(os.fspath(project_root)) is not None
@@ -1194,8 +1223,14 @@ def derive_roots(paths: list[str]) -> tuple[str, ...]:
 
     A folder that many programs share is never returned whole: below
     ``.config`` the returned folder is the next part (``.config/opencode``),
-    and below ``Library`` the part after next
-    (``Library/Application Support/<tool>``).
+    and below ``Library`` and ``AppData`` the part after next
+    (``Library/Application Support/<tool>``, ``AppData/Local/<tool>``).
+
+    Args:
+        paths: Home paths written ``~/...``.
+
+    Returns:
+        The folders, relative to the home, each once, sorted.
     """
     names: dict[str, None] = {}
     for path in paths:
@@ -1214,7 +1249,7 @@ def derive_roots(paths: list[str]) -> tuple[str, ...]:
 #: Home folders that many programs share, each with how many parts below it a
 #: protected folder takes, the last being one program's own (see
 #: :func:`derive_roots`).
-_SHARED_PARENTS = {".config": 1, "Library": 2}
+_SHARED_PARENTS = {".config": 1, "Library": 2, "AppData": 2}
 
 
 def manifest_paths(manifest: Mapping[str, Any], entries: Iterable[Any]) -> list[str]:
@@ -1229,6 +1264,13 @@ def manifest_paths(manifest: Mapping[str, Any], entries: Iterable[Any]) -> list[
     A project-scope harness's paths are in the project, and a path that
     leaves the home is not the home's: neither is returned. A path is cut
     before its first part that holds a pattern or a placeholder.
+
+    Args:
+        manifest: Package key to that harness's propagation rules.
+        entries: The harness registry entries.
+
+    Returns:
+        The home paths (``~/...``), each once, in manifest order.
     """
     roots: dict[str, str] = {}
     for entry in entries:
@@ -1277,6 +1319,14 @@ def narrowest_roots(folders: tuple[str, ...], paths: list[str]) -> tuple[str, ..
     A path inside one of *folders* or :data:`APOTHEM_ROOTS` is protected
     already. Any other is protected by itself, not by the folder that holds
     it, which may hold the tool's own files.
+
+    Args:
+        folders: Folders already protected, relative to the home.
+        paths: Home paths (``~/...``) to protect.
+
+    Returns:
+        *folders* and each path no folder covers, relative to the home, each once,
+        sorted.
     """
     covered = (*APOTHEM_ROOTS, *folders)
     names = dict.fromkeys(folders)

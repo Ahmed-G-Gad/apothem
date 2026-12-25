@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """verify and doctor name the file a stray Apothem BEGIN marker fails them in.
 
 A BEGIN marker that starts no whole block (its END marker is gone) fails verify
@@ -64,6 +62,7 @@ from apothem.lib.harness_materializer import (
 )
 from apothem.lib.harness_registry import HARNESS_REGISTRY, HarnessRegistryEntry
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
+from apothem.lib.next_command import inline_command
 from apothem.schemas import profile_minimal_path
 from tests.unit.test_marker_fix_steps import _check, _fixes, _follow
 
@@ -82,6 +81,7 @@ class _Sandbox:
         mp.setenv("HOME", str(self.home))
         mp.setenv("USERPROFILE", str(self.home))
         mp.delenv("CODEX_HOME", raising=False)
+        mp.setenv("HERMES_HOME", str(self.home / ".hermes"))
         mp.delenv("XDG_CONFIG_HOME", raising=False)
 
     def scope(self) -> list[str]:
@@ -573,8 +573,8 @@ def test_the_install_warning_names_every_pair_and_conditions_each_fix(
     ) in message
     assert _holds(_EXAMPLE_ABOVE, message) == 1
     assert message.endswith(
-        "Then run apothem update again. apothem verify fails for this tool until "
-        "you fix the file."
+        "Then run apothem update --harness <name> again. apothem verify fails for "
+        "this tool until you fix the file."
     )
 
 
@@ -607,8 +607,8 @@ def test_the_rule_3_warning_names_the_begin_and_the_later_pair(
     assert message.endswith(
         "Until you fix these marker lines as this text says, install and update "
         "leave this file as it is and end as partial (exit code 2). Then run "
-        "apothem update again. apothem verify fails for this tool until you fix "
-        "the file."
+        "apothem update --harness <name> again. apothem verify fails for this "
+        "tool until you fix the file."
     )
     assert message.count("may be Apothem's block") == 1
     assert _holds(_RESIDUAL, message) == 2
@@ -979,8 +979,8 @@ def test_a_write_whose_block_reads_as_code_names_it_and_the_code_block(
         f"{_OLD_TEXT}"
     ) in warning.message
     assert warning.message.endswith(
-        "Then run apothem update again. apothem verify fails for this tool until "
-        "you fix the file."
+        "Then run apothem update --harness <name> again. apothem verify fails for "
+        "this tool until you fix the file."
     )
     assert _holds(_HIDDEN_BLOCK, warning.message) == 1
 
@@ -1560,8 +1560,8 @@ def test_a_file_with_two_whole_blocks_names_each_block(
     ) in warning.message
     assert (
         "In a file that starts with Apothem's frontmatter, Apothem's block is the "
-        "one right below it. Then run apothem update again. apothem verify fails "
-        "for this tool until you fix the file."
+        "one right below it. Then run apothem update --harness <name> again. "
+        "apothem verify fails for this tool until you fix the file."
     ) in warning.message
     assert "code block" not in warning.message
     assert _holds(_TWO_BLOCKS, warning.message) == 2
@@ -1701,7 +1701,8 @@ def test_a_marker_pair_of_yours_above_the_block_is_not_written_over(
     line = (
         "✗ codex update left 1 file(s) as they are, without Apothem's current "
         "block, because of their Apothem marker lines; fix those lines as each "
-        "warning says, keeping your own text, then run apothem update again"
+        "warning says, keeping your own text, then run "
+        f"{inline_command('update', harness='codex', profile=Path(profile))} again"
     )
     named = os.path.normcase(f"{line}\n    {anchor}")
     assert named in os.path.normcase(_flat_lines(output)), output
@@ -1776,7 +1777,7 @@ def test_the_uninstall_puts_a_pair_of_yours_first_and_finishes_once_you_fix_it(
     assert (
         "fix each as its warning says, keeping your own text (follow one of its "
         "numbered fixes, which change marker lines in place), then run apothem "
-        "uninstall again"
+        f"uninstall --harness {harness_id} again"
     ) in failure
     assert "keep one block" not in failure.lower()
     assert again == 0, again_output
@@ -2254,7 +2255,11 @@ _UNLISTED_END = (
 
 #: The same when it holds two or more whole blocks: the update and the
 #: uninstall that the failure line asks for.
-_UNLISTED_AGAIN = " Then run apothem update, then apothem uninstall again."
+_UNLISTED_STEP = (
+    "run apothem update --harness claude-code, then apothem uninstall --harness "
+    "claude-code again"
+)
+_UNLISTED_AGAIN = f" Then {_UNLISTED_STEP}."
 
 
 def _unrecorded_uninstall(
@@ -2326,7 +2331,7 @@ def test_with_no_record_a_pair_of_yours_in_claude_md_gets_the_two_block_text(
     )
     assert "delete Apothem's block by hand" not in warning["message"]
     assert "detail" not in warning
-    assert "then run apothem update, then apothem uninstall again" in failure
+    assert f"then {_UNLISTED_STEP}" in failure
     assert "two different blocks" not in failure
     assert not _names(failure, anchor)
     assert anchor.read_bytes().decode("utf-8").strip() == unmarked.strip()
@@ -2379,7 +2384,7 @@ def test_with_no_record_the_two_block_text_keeps_your_lines_around_the_block(
     assert warning["message"].endswith(
         f"Apothem's block is the one right below it.{_UNLISTED_AGAIN}"
     )
-    assert "then run apothem update, then apothem uninstall again" in failure
+    assert f"then {_UNLISTED_STEP}" in failure
     assert updated == 0, update_output
     assert again == 2, again_output
     assert (
@@ -2495,7 +2500,7 @@ def test_with_no_record_claude_md_names_the_marker_lines_around_apothem_s_block(
     ) in warning["message"]
     assert warning["message"].endswith(_UNLISTED_END)
     assert "detail" not in warning
-    assert "then run apothem update, then apothem uninstall again" in failure
+    assert f"then {_UNLISTED_STEP}" in failure
     assert "two different blocks" not in failure
     assert not _names(failure, anchor)
     assert anchor.read_bytes().decode("utf-8") == (
@@ -2751,8 +2756,8 @@ def test_a_plain_quickstart_over_a_file_it_leaves_prints_its_next_steps(
     left = output.find("✗ codex install left 1 file(s) as they are")
     assert -1 < left < output.find("Recommended next step:"), output
     assert (
-        "Fix the files it left: follow each file's warning, then run apothem "
-        "update --harness codex\n"
+        "Fix the files it left: follow each file's warning, then run "
+        f"{inline_command('update', harness='codex', profile=profile_minimal_path())}\n"
     ) in output
     assert "Confirm the install" not in output
     assert "Check system health: apothem doctor" in output
@@ -2781,7 +2786,14 @@ def test_a_clean_install_names_the_verify_step_only_when_it_left_no_file(
     flat = _flat_lines(output)
     assert code == (2 if left else 0), output
     assert ("✗ gemini-cli install left 1 file(s) as they are" in flat) is left
-    step = "Next step: confirm the fresh install with apothem verify"
+    assert box.project is not None
+    verify = inline_command(
+        "verify",
+        harness="gemini-cli",
+        project=box.project,
+        profile=profile_minimal_path(),
+    )
+    step = f"Next step: confirm the fresh install with {verify}"
     assert (step in flat) is not left, output
 
 

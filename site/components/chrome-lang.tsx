@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-
 'use client';
+
+// Marks interface text that stays English on a translated page.
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
@@ -66,10 +66,15 @@ const ENGLISH_CHROME = new Set([
 
 const LOCALE_BY_LABEL = new Map(COHORT_LOCALES.map((locale) => [locale.label, locale.code]));
 
+/** Set `lang` on an element that has none. */
 function mark(element: Element | null, lang: string): void {
   if (element && !element.hasAttribute('lang')) element.setAttribute('lang', lang);
 }
 
+/**
+ * Mark language names, and on a translated page the English interface text,
+ * with their language.
+ */
 function markChrome(englishChrome: boolean): void {
   if (englishChrome) {
     for (const element of document.querySelectorAll('[aria-label], [placeholder]')) {
@@ -87,6 +92,10 @@ function markChrome(englishChrome: boolean): void {
   }
 }
 
+/**
+ * Keeps `lang` right on interface text in another language than the page, so a
+ * screen reader pronounces it correctly. Renders nothing.
+ */
 export function ChromeLang() {
   const pathname = usePathname();
   useEffect(() => {

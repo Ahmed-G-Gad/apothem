@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Click group plumbing that loads without the materialization stack.
 
 ``apothem --version`` and ``apothem --help`` import only this module, Click,
@@ -161,7 +159,7 @@ _UNINSTALL = "apothem.cli._cmd_uninstall"
 ROOT_COMMANDS: Mapping[str, LazyCommand] = {
     "backups": LazyCommand(
         "apothem.cli._cmd_backups",
-        "Manage the install backups and ledger history Apothem keeps.",
+        "Manage Apothem's install backups and install records.",
     ),
     "completion": LazyCommand(
         "apothem.cli._cmd_completion",
@@ -169,59 +167,56 @@ ROOT_COMMANDS: Mapping[str, LazyCommand] = {
     ),
     "diff": LazyCommand(
         "apothem.cli._cmd_diff",
-        "Preview the pending configuration changes for a single harness.",
+        "Preview what an install would change for one harness.",
     ),
     "doctor": LazyCommand(
         "apothem.cli._cmd_doctor",
-        "Check the installed harnesses and the shared profile; exit 1 on any failure.",
+        "Check the installed harnesses and the shared profile.",
     ),
     "harnesses": LazyCommand(
         "apothem.cli._cmd_harnesses",
-        "List and inspect registered harness adapters.",
+        "List the supported harnesses and show their details.",
     ),
-    "install": LazyCommand(_INSTALL, "Install a harness adapter configuration."),
+    "install": LazyCommand(_INSTALL, "Install Apothem's configuration for a harness."),
     "quickstart": LazyCommand(
         _INSTALL,
-        "Guided first run: ensure a profile, preview the writes, then install.",
+        "Guided first run: create a profile, preview, install.",
     ),
-    "Installing": LazyCommand(
-        _INSTALL, "Alias for install (continuous form).", hidden=True
-    ),
-    "installing": LazyCommand(
-        _INSTALL, "Alias for install (continuous form).", hidden=True
+    "Installing": LazyCommand(_INSTALL, "Same as install.", hidden=True),
+    "installing": LazyCommand(_INSTALL, "Same as install.", hidden=True),
+    "learning": LazyCommand(
+        "apothem.cli._cmd_learning",
+        "Review what the opt-in learning loop captured.",
     ),
     "migrate-workspace": LazyCommand(
         "apothem.cli._cmd_migrate_workspace",
-        "Migrate a legacy per-harness workspace into the shared ``.apothem`` layout.",
+        "Move an older workspace to the .apothem/ layout.",
     ),
     "profile": LazyCommand(
         "apothem.cli._cmd_profile", "Manage the shared Apothem profile."
     ),
+    "routing": LazyCommand(
+        "apothem.cli._cmd_routing",
+        "Check the model-routing settings against real sessions.",
+    ),
     "rollback": LazyCommand(
-        _UPDATE, "Restore a harness to the state before its recorded install."
+        _UPDATE, "Restore a harness to its state before an install."
     ),
     "status": LazyCommand(
         "apothem.cli._cmd_status",
-        "Report install, verify, and drift state for every registered harness.",
+        "Show what is installed, verified and drifted.",
     ),
-    "uninstall": LazyCommand(_UNINSTALL, "Remove a harness adapter configuration."),
-    "Uninstalling": LazyCommand(
-        _UNINSTALL, "Alias for uninstall (continuous form).", hidden=True
+    "uninstall": LazyCommand(
+        _UNINSTALL, "Remove Apothem's configuration from a harness."
     ),
-    "uninstalling": LazyCommand(
-        _UNINSTALL, "Alias for uninstall (continuous form).", hidden=True
-    ),
-    "update": LazyCommand(
-        _UPDATE, "Re-install a harness adapter configuration from the current profile."
-    ),
-    "Updating": LazyCommand(
-        _UPDATE, "Alias for update (continuous form).", hidden=True
-    ),
-    "updating": LazyCommand(
-        _UPDATE, "Alias for update (continuous form).", hidden=True
-    ),
+    "Uninstalling": LazyCommand(_UNINSTALL, "Same as uninstall.", hidden=True),
+    "uninstalling": LazyCommand(_UNINSTALL, "Same as uninstall.", hidden=True),
+    "update": LazyCommand(_UPDATE, "Reapply the current profile to a harness."),
+    "Updating": LazyCommand(_UPDATE, "Same as update.", hidden=True),
+    "updating": LazyCommand(_UPDATE, "Same as update.", hidden=True),
     "verify": LazyCommand(
-        "apothem.cli._cmd_verify", "Verify a harness adapter installation."
+        "apothem.cli._cmd_verify",
+        "Check that a harness's installed files are in place.",
     ),
 }
 

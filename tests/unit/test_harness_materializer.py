@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the shared per-harness materializer helpers.
 
 Covers ``extract_markdown_fields`` and ``build_yaml_managed_config``, the
@@ -358,8 +356,8 @@ class TestExtractMarkdownFields:
         f = extract_markdown_fields({})
         assert isinstance(f, MarkdownProfileFields)
         assert f.name == ""
-        assert f.role == "senior software engineer"
-        assert f.language == "python"
+        assert f.role is None
+        assert f.language is None
         assert f.rules == []
         assert f.seriousness == "PERSONAL_USE"
         assert f.extra_rules_block == ""
@@ -381,16 +379,14 @@ class TestExtractMarkdownFields:
         assert "- no asserts in prod" in f.extra_rules_block
         assert "- explicit returns only" in f.extra_rules_block
 
-    def test_missing_identity_falls_back_per_key(self):
-        # Identity subdict present but missing the role key — role defaults.
+    def test_missing_role_stays_unset(self):
         f = extract_markdown_fields({"identity": {"name": "Bob"}})
         assert f.name == "Bob"
-        assert f.role == "senior software engineer"
+        assert f.role is None
 
-    def test_missing_preferences_falls_back_to_python(self):
-        # Preferences subdict absent — language defaults to the semantic value.
+    def test_missing_language_stays_unset(self):
         f = extract_markdown_fields({"identity": {"name": "Carol"}})
-        assert f.language == "python"
+        assert f.language is None
 
     def test_empty_rules_yields_empty_block(self):
         f = extract_markdown_fields({"rules": []})
@@ -418,6 +414,15 @@ class TestBuildYamlManagedConfig:
     behaviour as the Markdown projection.
     """
 
+    def test_a_set_role_and_language_are_written(self):
+        profile = {
+            "identity": {"name": "Ada", "role": "biologist"},
+            "preferences": {"language": "R"},
+        }
+        parsed = yaml.safe_load(build_yaml_managed_config(profile, ""))
+        assert parsed["identity"]["role"] == "biologist"
+        assert parsed["preferences"] == {"language": "r", "style": "concise"}
+
     def test_header_prefixes_yaml_body(self):
         header = "# foo configuration — managed by Apothem\n"
         out = build_yaml_managed_config({}, header)
@@ -432,12 +437,8 @@ class TestBuildYamlManagedConfig:
     def test_empty_profile_yields_canonical_defaults(self):
         out = build_yaml_managed_config({}, "# header\n")
         parsed = yaml.safe_load(out[len("# header\n") :])
-        assert parsed["identity"] == {
-            "name": "",
-            "role": "senior software engineer",
-            "email": "",
-        }
-        assert parsed["preferences"] == {"language": "python", "style": "concise"}
+        assert parsed["identity"] == {"name": "", "email": ""}
+        assert parsed["preferences"] == {"style": "concise"}
         assert parsed["seriousness"] == "PERSONAL_USE"
         assert "rules" not in parsed  # absent when input rules is empty
 
@@ -472,7 +473,7 @@ class TestCrossAdapterParity:
 
     Guards against import-error regressions in the shared modules landing
     silently. The Class I raw-propagation adapters (claude_code, codex,
-    cursor, gemini_cli, github_copilot, windsurf, antigravity) are not
+    grok-build, gemini_cli, github_copilot, windsurf, antigravity) are not
     covered here per the §2.1 convergence-design floor: they propagate
     raw templates plus the convention dirs and render no file from the
     shared profile, so they carry no materializer module.
@@ -495,6 +496,7 @@ class TestCrossAdapterParity:
 
     def test_hermes_yaml_adapter_renders_non_empty(self):
         from apothem.harnesses.hermes.materializer import (
+            DISCIPLINES_SKILL,
             SKILLS_DIRECTORY,
         )
         from apothem.harnesses.hermes.materializer import (
@@ -503,10 +505,16 @@ class TestCrossAdapterParity:
 
         out = hm(self._profile())
         assert len(out) > 0, "hermes produced empty output"
-        # The one skills key Apothem authors is skills.external_dirs, pointed at
-        # the support skills directory; skills.config holds per-skill settings
-        # the operator owns. A no-MCP profile renders that key and nothing else.
-        assert yaml.safe_load(out) == {"skills": {"external_dirs": [SKILLS_DIRECTORY]}}
+        # Apothem authors skills.external_dirs, pointed at the support skills
+        # directory, and skills.auto_load, which names the disciplines skill;
+        # skills.config holds per-skill settings the operator owns. A no-MCP
+        # profile renders those keys and nothing else.
+        assert yaml.safe_load(out) == {
+            "skills": {
+                "external_dirs": [SKILLS_DIRECTORY],
+                "auto_load": [DISCIPLINES_SKILL],
+            }
+        }
 
     def test_json_adapters_render_vendor_shaped_config(self):
         import json
@@ -563,8 +571,11 @@ class TestCrossAdapterParity:
         qwen_out = qwen(profile)
         assert len(qwen_out) > 0, "qwen-code produced empty output"
         qwen_parsed = json.loads(qwen_out)
-        assert qwen_parsed["context"]["fileName"] == "QWEN.md"
-        assert qwen_parsed["hooks"]["PreToolUse"][0]["matcher"] == "^run_shell_command$"
+        assert "context" not in qwen_parsed
+        assert (
+            qwen_parsed["hooks"]["PreToolUse"][0]["matcher"]
+            == "^(run_shell_command|Bash)$"
+        )
 
     def test_profile_mcp_renders_into_each_writable_config(self):
         """The 3 MCP-writable config adapters render a declared server natively."""

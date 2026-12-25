@@ -1,78 +1,56 @@
 ---
-title: "إضافة بيئة"
-description: "فعّل محوّل بيئة لكي تُجسَّد تهيئتها الأصلية من الملف التعريفي المشترك."
+title: "أضف مساعدًا برمجيًا"
+description: "فعِّل محوِّل مساعد برمجي لكي تُولَّد تهيئته الأصلية من الملف التعريفي المشترك."
 machineTranslated: true
-sourceHash: "d42e0475934c3217"
+sourceHash: "b4ad5f859d89f61c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-الهدف: فعّل إطار عمل إضافيًا لكي يُجسِّد <bdi>Apothem</bdi> تهيئته الأصلية من ملفك التعريفي
-المشترك.
+هيِّئ أداة أخرى من ملفك التعريفي المشترك. تحتاج إلى ملف تعريفي
+(ينشئه `apothem profile init`) وإلى الأمر `apothem`: إذا لم يكن في
+`PATH`، فاستعمل `~/.local/bin/apothem` أو `npx @ahmed-g-gad/apothem`.
 
-## المتطلّبات المسبقة
+## ثبِّته
 
-- ملف تعريفي مشترك في <bdi>`~/.config/apothem/profile.yaml`</bdi> (أنشئ واحدًا عبر
-  <bdi>`apothem profile init`</bdi> إن لم يكن موجودًا بعد).
-- واجهة <bdi>`apothem`</bdi> على <bdi>`PATH`</bdi> لديك. إذا ثبّتّ شجرة المصدر القائمة بذاتها
-  ولم يكن مجلّدها على <bdi>`PATH`</bdi> بعد، فشغّل الغلاف بمساره الكامل
-  (<bdi>`~/.local/bin/apothem`</bdi> افتراضيًا) أو انسخ الأمر الذي طبعه المُثبِّت
-  — أو استخدم <bdi>`npx @ahmed-g-gad/apothem`</bdi>.
-
-## الخطوات
-
-1. اسرد أُطُر العمل المُسجَّلة وانظر أيّها مثبَّت بالفعل:
+1. اعرف اسم المساعد البرمجي، وانظر ما هو مثبَّت:
 
    ```bash
    apothem harnesses list
    ```
 
-   يطبع <bdi>`apothem harnesses list`</bdi> كل مُعرّف مدعوم؛ والمجموعة ذاتها موجودة في
-   [قائمة أُطُر العمل](/docs/harnesses) و[سجلّ أُطُر العمل](/docs/reference/harness-registry)
-   المُولّد من المصدر. اختر مُعرّف أداتك بدلًا من تثبيت القائمة هنا — فهي
-   تنمو مع إضافة المحوّلات.
-
-2. افحص إطار العمل المستهدف لتأكيد نطاقه ومسار مُخرَجه:
+2. تحقّق من نطاقه. `Scope: project` يعني أن كل أمر أدناه يحتاج إلى
+   `--project PATH`؛ و`Scope: user` يعني أنه يكتب في مجلدك الرئيسي:
 
    ```bash
-   apothem harnesses show cursor
+   apothem harnesses show grok-build
    ```
 
-   سطر <bdi>`Scope: project`</bdi> يعني أن المحوّل يُجسِّد في شجرة مشروع
-   ويتطلّب <bdi>`--project PATH`</bdi>؛ بينما <bdi>`Scope: user`</bdi> يُجسِّد في دليل تهيئة
-   بنطاق المستخدم ولا يحتاج إلى راية مشروع.
-
-3. عاين التثبيت دون كتابة ملفات:
+3. عاين التثبيت. لا يكتب هذا شيئًا:
 
    ```bash
-   apothem install --harness cursor --project /path/to/project --dry-run
+   apothem install --harness grok-build --project /path/to/project --dry-run
    ```
 
-4. ثبّت إطار العمل. لإطار عمل بنطاق المستخدم:
+4. ثبِّته، ثم تأكّد من أن ملفاته موجودة وتُحلَّل بلا خطأ:
 
    ```bash
-   apothem install --harness claude-code
+   apothem install --harness grok-build --project /path/to/project
+   apothem verify --harness grok-build --project /path/to/project
    ```
 
-   لإطار عمل بنطاق المشروع، مرّر جذر المشروع:
+   السطر الذي ينتهي بالعبارة `is verified` ومسار يعني أنه نجح.
 
-   ```bash
-   apothem install --harness cursor --project /path/to/project
-   ```
+يثبِّت `--harness all` كل مساعد برمجي أداته على جهازك، ما عدا
+ما في `exclude_harnesses` في الملف التعريفي. ويحتاج إلى `--project` أيضًا.
 
-   ثبّت كل إطار عمل مدعوم دفعة واحدة عبر <bdi>`--harness all`</bdi> (لا تزال أُطُر العمل بنطاق المشروع تحتاج إلى <bdi>`--project`</bdi>؛ وتُتخطّى المُعرّفات المدرجة في
-   <bdi>`exclude_harnesses`</bdi> في الملف التعريفي).
+## إذا لم توجد الأداة
 
-## التحقق
+لا يهيّئ Apothem مساعدًا برمجيًا إلا حين تكون أداته على هذا الجهاز. وإلا فإن المساعد البرمجي
+المسمّى يتوقف برسالة `harness.tool_absent`، ويتخطّاه `--harness all`. اعرف
+ما يجده بواسطة `apothem harnesses detect`، أو أضف `--include-absent`
+للتثبيت على أي حال (راجع
+[اكتشاف الأدوات](/docs/cli-reference/install#tool-detection)).
 
-```bash
-apothem verify --harness cursor --project /path/to/project
-```
+## التالي
 
-سطر <bdi>`✓ <harness-id> is verified`</bdi> يؤكّد أن الأهداف المُدارة موجودة وقابلة للتحليل.
-يقدّم <bdi>`apothem doctor`</bdi> رؤية النظام بأكمله عبر كل إطار عمل.
-
-## ذات صلة
-
-- [حرّر الملف التعريفي](/docs/how-to/editing-the-profile) لتغيير ما
-  يُجسّده المحوّل، ثم أعد تشغيل <bdi>`apothem update`</bdi>.
-- يغطّي [التثبيت](/docs/install) تثبيت أول تشغيل.
+[عدِّل الملف التعريفي](/docs/how-to/editing-the-profile)، ثم شغِّل
+`apothem update --harness <name>` لتطبيق التغيير.

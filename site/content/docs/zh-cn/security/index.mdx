@@ -1,67 +1,66 @@
 ---
 title: "安全"
-description: "Apothem 的安全态势——OpenSSF Scorecard 目标、漏洞报告、加固表面。"
+description: "如何报告漏洞、验证 Apothem 发布版本，以及 Apothem 会和不会在你的机器上写入什么。"
 machineTranslated: true
-sourceHash: "2f2dd415ec82a4f5"
+sourceHash: "32904c21434d3521"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 的安全态势建立在五大支柱之上：供应链加固、漏洞响应、分支保护、发布签名以及持续安全分析。本章节记录每个表面。
+**报告漏洞**请通过仓库 Security 标签页上的 [Private Vulnerability Reporting](https://github.com/ahmed-g-gad/apothem/security)，绝不要在公开 issue 中报告。[`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) 中有邮箱地址、响应时间、受支持版本和维护者的签名密钥。
+
+| 页面 | 涵盖内容 |
+|---|---|
+| [分支保护](/docs/security/branch-protection-ruleset) | `main` 上的现行规则及其必需检查 |
+| [OpenSSF Scorecard 现状](/docs/security/openssf-scorecard-target) | 每项检查靠什么支撑；[实时评分](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem) |
+| [OpenSSF Best Practices 徽章](/docs/security/openssf-best-practices) | 每条 passing 级标准的回答和证据 |
+| [二进制产物清查](/docs/security/binary-artifacts-sweep) | 如何检查源码中不含二进制文件 |
+| [Webhook 审计](/docs/security/webhooks-audit) | Apothem 没有任何 webhook；添加 webhook 的规则 |
 
 ## 威胁模型
 
-Apothem 是一个配置物化器。它读取一份共享配置档案，并将工具原生配置文件写入每个工具所读取的目录。这一单一功能界定了它信任什么、不信任什么。
+Apothem 读取一个共享配置档案，并把配置文件写到各工具查找它们的位置。
 
-- **Apothem 信任什么。** 你编写的共享配置档案，以及由安装器放置的捆绑源码树。配置档案是你声明的意图；引擎在模式校验通过后将其视为权威输入。
-- **Apothem 不信任什么。** 配置档案的内容只有在校验之后才会到达文件系统：模式校验失败、未知的工具 ID、不安全的项目路径、缺失的清单来源、目标路径穿越以及符号链接穿越，全部会在任何写入之前停止，并返回带有 `files_written: []` 的结构化诊断信息。例外是 dotfile 管理器在 `~/.config` 处、或在共享技能、规则或模板文件夹处或其上层创建的链接，只要它们通向你主目录之内的某处，就会被跟随。在 Windows 上，联接点也算作链接。
-- **物化输出绝不携带什么。** 不携带任何机密。配置档案诊断在输出到纯文本、JSON、日志、文档片段或测试之前，会对类似机密的键与形似令牌的值进行脱敏；公开示例使用虚构的占位身份与域名。物化后的配置旨在被提交与共享，其中不携带任何凭据。
-- **通用拒绝底线。** Apothem 物化的 Claude Code `settings.json` 无论任何按工具设置的允许列表如何，都带有一条不可协商的拒绝底线；在其他工具上，同一底线则是物化规则中的策略文本，而非设置级的拒绝列表——涵盖机密路径（`.env*`、`~/.ssh/**`、凭据存储）、破坏性 shell 操作（`rm -rf`、`sudo`、向受保护分支强制推送），以及执行不可信输入。任何允许列表都不会悄然放宽这条底线。
-- **影响范围。** 写入被限定在工具目录与 Apothem 自有的支持子树之内。现有的受管目标在替换前会先备份，共享发现目录则按子项逐一合并，因此无关的、由操作者编写的文件会保留在原位。
+- **它信任**你编写的配置档案和安装脚本放置的源码树。
+- **它先验证再写入**。模式错误、未知工具、不安全的项目路径、缺失的源文件、逃出目标文件夹的路径，或[它不跟随的链接](#apothem-跟随哪些链接)，都会让命令在任何写入之前停止。`--dry-run` 做同样的检查且不写入任何内容。
+- **它不添加任何自己的密钥**。你放在 MCP 服务器 `env` 或 `headers` 中的令牌会原样复制进工具的配置，并附[一条提示](/docs/cli-reference/install#other-notes)。应改为写 `${GITHUB_TOKEN}` 之类的引用。配置档案错误在纯文本输出、JSON 和日志中会隐藏形似密钥的键和形似令牌的值。
+- **它保留你的文件**。写入限于各工具的文件夹和 Apothem 自己的支持文件夹。由 Apothem 管理的文件在被替换前会备份，共享文件夹逐项合并。
+- **它默认在 Claude Code 中拒绝最危险的操作**。Apothem 写入的 `settings.json` 拒绝读取 `.env` 文件和 `~/.ssh/`、对 `/` 或你的用户主目录执行 `rm -rf`、`sudo`、强制推送、`eval`、`exec` 以及 PowerShell 的 `Invoke-Expression`，无论允许列表怎么写。拒绝规则[并不能拦住一切](/docs/harnesses/claude-code#permission-rule-limits)。在其他工具上，同样的底线只是规则中的文字，而不是会阻断的设置。
 
-## 运行时安全态势
+### Apothem 跟随哪些链接
 
-工具生命周期命令和配置档案写入命令会在写入之前进行校验。配置档案 schema 校验失败、未知的工具 ID、不安全的项目路径、缺失的清单来源、目标路径遍历以及符号链接穿越，都会在文件系统写入之前停止，并返回带有 `files_written: []` 的结构化诊断信息。Windows 联接点算作符号链接。例外是位于 `~/.config`、或位于共享技能、规则或模板文件夹处或其上层、且停留在你主目录之内的链接，以及本身就是链接的主文件夹。链接绝不会把对你主目录中某个工具文件夹或对配置档案的写入带出你的主目录，除非你自己指定了主目录之外的文件夹：通过拼写为主目录之外路径的 `XDG_CONFIG_HOME` 或 `CODEX_HOME`，或者对于配置档案，通过同样拼写的 `--profile PATH`。这样拼写的路径会被跟随到其链接所通向的任何地方。项目文件夹遵循其自己的规则，见下文。该链接规则适用于安装、更新、卸载、`apothem rollback` 和 `apothem profile` 命令（包括覆盖现有配置档案的 `profile set` 和 `profile init --force`），也适用于 `install --clean` 写回的配置档案。当 `~/.config` 是一个通向你主目录之外的链接时，`install --clean` 会在备份或移除任何内容之前停止，并且它会将本身就是链接的目标作为链接移除，而不进入其中。因此在 Windows 上，位于某个工具文件夹处或其内部的联接点会使安装停止，即使它通向你主目录之内的某处也是如此；请将它替换为文件夹本身。
+Windows 联接点（junction）算作链接。这些规则适用于安装、更新、卸载、`apothem rollback` 以及对配置档案的每次写入。
 
-你用 `--project` 指定的文件夹会被跟随到它所通向的任何地方，其上层的链接也是如此。当该文件夹本身就是链接（包括 `~/.config`）时，以及当该链接通向你主目录之外时，这同样成立，因为是你指定了该文件夹。项目文件夹内部、位于安装在那里写入的路径上的链接会使安装停止。当该链接通回项目文件夹时，以及当 `--project` 指定的是你的主目录时，这同样成立。同时也在你主目录中写入的工具（例如写入 `~/.config/apothem`）会按上述主目录规则检查这些路径。因此，即使 `--project` 指定的是 `~/.config`，一个通向你主目录之外的 `~/.config` 链接也会使该工具的安装停止。
+- **在 `~/.config` 处，以及在共享技能、规则或模板文件夹处及其上层**，只要链接指向你的用户主目录内某处，就会跟随它。指向用户主目录之外的链接会让命令停止。用户主目录本身是链接则没有问题。
+- **位于工具文件夹（例如 `~/.claude`）本身或其内部的任何其他链接**都会让经由它写入的安装或更新停止，即使它指向你的用户主目录内部。请用真实的文件夹或文件替换它。
+- **你指定的用户主目录之外的文件夹，无论指向何处都会跟随**：`XDG_CONFIG_HOME`、`CODEX_HOME`、`CLAUDE_CONFIG_DIR`、`HERMES_HOME` 或 `--profile PATH`，且写成用户主目录之外的路径。在 Windows 上未设置 `HERMES_HOME` 时，`LOCALAPPDATA` 同样如此，因为该工具的默认文件夹位于它指定的文件夹内。项目的 `.envrc` 或你 source 的脚本可以设置这些变量，因此在非你编写的项目中运行 Apothem 之前要检查它们。
+- **使用 `--project` 时**，你指定的文件夹及其上层链接无论指向何处都会跟随。项目内部、位于安装写入路径上的链接会让安装停止，即使它指回项目内部，或 `--project` 指定的是你的用户主目录。同一工具保存在你用户主目录中的文件遵循主目录规则。
+- **`install --clean`** 当 `~/.config` 指向你的用户主目录之外时，在备份或移除任何内容之前就停止。本身是链接的目标按链接移除，不会进入其中。
+- **`~/.apothem` 不做检查**。它存放备份和安装记录。如果你把它做成链接，Apothem 会写到它指向的任何位置，`apothem backups prune` 和自动清理也会删除那里的旧备份。
 
-`XDG_CONFIG_HOME` 和 `CODEX_HOME` 可能来自项目的 `.envrc` 或你 source 的脚本，而不仅仅来自你的 shell 配置文件。当其中任何一个指定了你主目录之外的文件夹时，Apothem 会更改那里的文件，因为那就是它所指定的文件夹。
+## 验证发布版本
 
-Apothem 自己的文件夹 `~/.apothem` 不会以这种方式检查。它存放备份、安装台账及其锁文件；当它是一个链接时，每个在那里写入的命令都会跟随它到它所通向的任何地方，而 `apothem backups
-prune` 和自动备份保留会删除该链接另一端的旧备份组。
+每个 GitHub Release 都带有 [cosign 签名和 SLSA level 3 构建来源证明](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#release-signing)以及一份 CycloneDX SBOM（`sbom.cdx.json`：软件包本身、每个内置软件包及其许可证、运行时依赖要求，以及每个发行包的 SHA-256）。npm 软件包有自己的来源证明声明。
 
-安装和更新操作通过在替换之前备份现有的受管目标来保留它们。共享发现目录按子项逐一合并，因此无关的、由操作者编写的文件会保留原位。`--dry-run` 执行相同的校验并报告计划中的结果，而不创建任何目录或文件。
+首先[导入维护者的密钥](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key)，并检查其指纹为 `5C8998F9F241720445D3F28B70396FED9C634163`。
 
-配置档案诊断在到达纯文本输出、JSON 输出、日志、文档片段或测试之前，会对类似机密的键和形似令牌的值进行脱敏。公开示例使用虚构的占位身份和域名。
+### 用一条命令
 
-## 快速链接
+在克隆目录中，并已把发布版本下载到一个空文件夹：
 
-- [**OpenSSF Scorecard 态势**](/docs/security/openssf-scorecard-target)——逐项检查证据与已知的平台限制
-- [<strong>OpenSSF 最佳实践徽章</strong>](/docs/security/openssf-best-practices)——对通过级标准的回答，附带证据与尚存的差距
-- [**Webhook 审计**](/docs/security/webhooks-audit)——webhook 密钥卫生证据
-- [**分支保护**](/docs/security/branch-protection-ruleset)——拉取请求要求、必需状态检查，以及对强制推送与删除的阻止
-- [**二进制制品扫描**](/docs/security/binary-artifacts-sweep)——源码树不含二进制文件的证据
-- [安全策略](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)——漏洞报告与受支持版本
-- [OpenSSF Scorecard 徽章](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem)——实时分数
+```bash
+gh release download vX.Y.Z --repo ahmed-g-gad/apothem --dir <download-dir>
+bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>
+```
 
-## 报告漏洞
+它检查标签签名、针对已签名标签对应提交的每个 cosign bundle、`SHA256SUMS`，以及 wheel、sdist、`apothem.vsix` 和 SBOM 的 SLSA 来源证明。先检查你的 [cosign 版本](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#minimum-cosign-version)：旧版本可能接受伪造的 bundle。在 Windows 上，使用带 `-Tag` 和 `-RequireAll` 的 `verify-provenance.ps1`。
 
-使用仓库 Security 标签页上的[私有漏洞报告](https://github.com/ahmed-g-gad/apothem/security)。完整策略、受支持版本矩阵和响应时间线位于 [`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)。
+**只有 `chain OK (4 of 4 layers verified: ...)` 表示发布版本已验证**。以 `partial check` 开头的行表示缺少某个工具（`git`、`cosign`、`slsa-verifier`）或 `SHA256SUMS`，并列出跳过了什么。带 `--require-all` 时，部分检查以 1 退出；不带时以 0 退出。
 
-## 供应链发布证据
+- 始终传入 `--tag`。不传时脚本从 wheel 的文件名读取标签，这只能说明这些文件自称属于哪个发布版本。
+- 标签检查需要 `gpg` 和网络。安装了 `git` 时，缺少任一项检查就失败。离线时，用 `--git-repo` 传入含有该标签的本地克隆。
 
-每个 GitHub Release 都携带以下证据。每一项所覆盖的文件各不相同：
+### 手动验证
 
-- <strong>Sigstore 签名</strong>，通过 [`sigstore/cosign-installer`](https://github.com/sigstore/cosign-installer) 生成，覆盖每个分发的文件：sdist、wheel、VS Code 软件包 `apothem.vsix`、SBOM `sbom.cdx.json`、三个平台归档以及 `SHA256SUMS`。每个文件都有自己的 `<file>.cosign.bundle`。出处溯源文件 `provenance.intoto.jsonl` 没有 cosign 签名包；SLSA 生成器在其自己的 DSSE 信封中对它签名。
-- <strong>SLSA-3 构建出处溯源</strong>，通过 [`slsa-framework/slsa-github-generator`](https://github.com/slsa-framework/slsa-github-generator) 生成，位于 `provenance.intoto.jsonl` 中，覆盖四个文件：sdist、wheel、`apothem.vsix` 和 `sbom.cdx.json`。发布工作流还会请求 GitHub 为相同的文件保留其自己的构建出处溯源记录，这是一份独立于该文件的记录；该步骤不会把关发布，因此某个发布可能缺少它。平台归档和 `SHA256SUMS` 没有 SLSA 出处溯源；它们的 cosign 签名和已签名的发布标签覆盖了它们。
-- **CycloneDX SBOM**，覆盖所发布的 wheel 和 sdist，由 `scripts/release/generate_sbom.py` 写入：包括 apothem 包、`apothem/_vendor` 下 vendored 的每个包及其许可证、已声明的运行时依赖要求，以及每个分发包的 SHA-256。SBOM 与分发包一样经过签名，并受构建出处溯源覆盖
-- **npm 出处溯源声明**，通过 `@ahmed-g-gad/apothem` 上的受信任发布 OIDC 生成
-- **GPG 签名的 git 标签**（EDDSA 密钥 `70396FED9C634163`）
-
-## 验证发布
-
-将某个发布的所有资产下载到一个空目录，然后检查发布标签、签名和构建来源。
-把 `vX.Y.Z` 和 `X.Y.Z` 替换为你想下载的发布。先按 `SECURITY.md` 所示导入维护者
-签名密钥，并确认其指纹为 `5C8998F9F241720445D3F28B70396FED9C634163`。
+在一个空文件夹中运行。把 `vX.Y.Z` 和 `X.Y.Z` 换成你本来要下载的发布版本，把 `<commit>` 换成 `git rev-parse` 打印的提交。
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
@@ -82,49 +81,28 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`git verify-tag --raw` 会输出一行 `VALIDSIG`，其最后一个字段是维护者密钥的
-指纹；任何其他密钥的签名都不算数，即使你的密钥环信任该密钥。`git cat-file tag` 会输出已签名标签对象的头部：其中必须显示 `type commit` 和 `tag vX.Y.Z`。出现任何其他标签名，都说明有人把 `vX.Y.Z` 指向了一个更旧的已签名标签对象，此时应停止。用 `git rev-parse`
-输出的提交替换 `<commit>`。`cosign` 会输出 `Verified OK`，`slsa-verifier` 会输出
-`PASSED: SLSA verification passed`。对其他任何资产，用它的
-`<asset>.cosign.bundle` 重复 `cosign` 命令（早期发布把平台归档和 `SHA256SUMS`
-的捆绑包命名为 `<asset>.sig`）。darwin 和 linux 归档是同一组字节的两个名字，
-因此 `SHA256SUMS` 会把同一个摘要列出两次。
+| 命令 | 必须看到的内容 |
+|---|---|
+| `git verify-tag --raw` | 一行 `VALIDSIG`，其最后一个字段是上面的指纹。来自其他密钥的签名不算，即使你的密钥环信任它。 |
+| `git cat-file tag` | `type commit` 和 `tag vX.Y.Z`。任何其他标签名都表示 `vX.Y.Z` 指向了一个更旧的已签名标签：停止。 |
+| `cosign verify-blob` | `Verified OK`。对每个文件及其 `<asset>.cosign.bundle` 重复执行（1.1 及之前的发布版本中，归档文件和 `SHA256SUMS` 用 `<asset>.sig`）。 |
+| `slsa-verifier` | `PASSED: SLSA verification passed` |
 
-仅凭 cosign 和 SLSA 检查，不能说明这些文件是维护者发布的。发布工作流会为推送到
-仓库的任何标签的文件签名，所以维护者从未签名的标签同样会得到有效的 cosign
-捆绑包和 SLSA 来源。标签上的维护者签名，以及把每个捆绑包绑定到该签名标签所指
-提交的 `--certificate-github-workflow-sha`，填补了这个缺口。
+**检查标签，而不只是 cosign 和 SLSA**。发布工作流会为任何推送的标签的文件签名，因此维护者从未签名的标签也能得到有效的 bundle 和来源证明。标签上维护者的签名以及 `--certificate-github-workflow-sha` 弥补了这一缺口。
 
-在克隆中运行
-`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
-会一次完成四项检查：标签上的维护者签名（它只获取该标签；`--git-repo` 可改为
-指向本地克隆）、绑定到签名标签所指提交的每个 cosign 捆绑包、`SHA256SUMS`
-清单，以及 wheel、sdist、`apothem.vsix` 和已签名 SBOM 的 SLSA 来源。它只在
-cosign 检查过清单的签名之后才检查清单，并且只打开发布自身的归档名称，从不打开
-清单中写出的路径。缺少工具（`git`、`cosign`、`slsa-verifier`）或文件
-（`SHA256SUMS`）的检查会被跳过，最后一行会列出运行了的检查和跳过的检查。例外是 `git` 在 `PATH` 中时的标签检查：缺少 `gpg` 或无法连接远程仓库时，它会失败而不是被跳过，因此离线检查时请给 `--git-repo` 传入一个包含该标签的本地克隆。只有
-`chain OK (4 of 4 layers verified: ...)` 表示发布已验证；以 `partial check`
-开头的行不表示已验证。使用 `--require-all`（`verify-provenance.ps1` 用
-`-RequireAll`）时，部分检查以退出码 1 结束，并且运行需要 `--tag`（`-Tag`）：
-没有它时，脚本从 wheel 的文件名读取标签，而文件名只能说明这些文件自称是哪个
-发布。不使用 `--require-all` 时，部分检查以退出码 0 结束。
+**所有者要写成 `Ahmed-G-Gad`**。身份检查区分大小写，小写的所有者名会让两个工具都失败。
 
-有两个细节决定了验证是否有意义：
+**使用确切的身份**。要接受任意发布版本标签，需在模式两端加锚点。没有锚点时，它还会匹配仅包含该文本的伪造主体，例如另一个仓库中的工作流：
 
-- **所有者大小写。** 身份检查区分大小写，而证书按照 GitHub 报告的形式携带所有者：`Ahmed-G-Gad`。小写的所有者会使两个工具都验证失败。
-- **确切身份。** 优先使用带有上述完整主体的 `--certificate-identity`。若要接受任意发布标签，将模式的两端都锚定：
+```bash
+--certificate-identity-regexp '^https://github\.com/Ahmed-G-Gad/apothem/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
+```
 
-  ```bash
-  --certificate-identity-regexp '^https://github\.com/Ahmed-G-Gad/apothem/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
-  ```
+darwin 和 linux 归档文件是字节相同、名称不同的两个文件，因此 `SHA256SUMS` 中同一摘要出现两次。
 
-  未锚定的模式（例如 `github.com/Ahmed-G-Gad/apothem`）也会匹配仅包含该文本的伪造主体，例如另一个仓库中、位于以本仓库命名的分支上的某个工作流。
+### 重新构建发布版本并比对
 
-[发布周期操作手册](/docs/runbooks/release-cycle)将相同的命令记录为维护者的发布后检查。
-
-### 重新构建发布并比较
-
-wheel 和 sdist 是可复现的：使用发布工具链重新构建该标签，会得到已发布的 SHA-256 摘要。与发布流程一样，在 Linux 上使用 Python 3.12：
+wheel 和 sdist 是可复现的。像发布时那样，在 Linux 上用 Python 3.12 重新构建该标签，并将摘要与已发布文件比对：
 
 ```bash
 git clone https://github.com/ahmed-g-gad/apothem && cd apothem
@@ -137,4 +115,4 @@ python scripts/release/normalize_sdist.py dist/*.tar.gz
 sha256sum dist/*
 ```
 
-将这些摘要与已发布的 wheel 和 sdist 进行比较。构建使用 `pyproject.toml` 固定的哈希锁定 setuptools，而 `normalize_sdist.py` 会从 sdist 中移除构建时间、文件所有者和检出时间戳。
+`normalize_sdist.py` 从 sdist 中去除构建时间、文件所有者和检出时间戳。

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Uninstall logic for the open-claw harness adapter."""
 
 from __future__ import annotations
@@ -55,6 +53,12 @@ def uninstall(output_path: Path) -> MaterializationRun:
     that stops with a :class:`MaterializationError` has the warnings in the
     run it carries marked the same way, against openclaw.json as the stop
     left it.
+
+    Returns:
+        The run with every removal.
+
+    Raises:
+        MaterializationError: When the uninstall stops partway.
     """
     try:
         run = _remove(output_path)

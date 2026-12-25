@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the frontmatter-grep validator."""
 
 from __future__ import annotations
@@ -9,6 +7,8 @@ import sys
 from pathlib import Path
 from types import ModuleType
 from typing import Final
+
+import pytest
 
 _REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[3]
 _GREP_PATH: Final[Path] = (
@@ -99,3 +99,50 @@ alwaysApply: false
 """
     result = _MOD.check(body, Path("src/apothem/rules/example.md"))
     assert result.passed, result.findings
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "",
+        " ",
+        ' ""',
+        " ''",
+        " null",
+        " ~",
+        " []",
+        " {}",
+        " # later",
+        "\n  # todo",
+        " |",
+        " >-\n  ",
+    ],
+)
+def test_an_empty_required_field_is_a_finding(value: str) -> None:
+    text = f"---\nname: x\ndescription:{value}\nalwaysApply: true\n---\n"
+    result = _MOD.check(text, Path("src/apothem/rules/x.md"))
+    assert [f.detail for f in result.findings] == [
+        "required key 'description' is empty in 'rules' frontmatter"
+    ]
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        " Text.",
+        ' "Text # with a hash."',
+        " |\n  Text.",
+        " >-\n  # Not a comment: folded text.",
+        "\n  Text on the next line.",
+        "\n  # A note.\n  Text below the note.",
+        " no",
+    ],
+)
+def test_a_filled_required_field_passes(value: str) -> None:
+    text = f"---\nname: x\ndescription:{value}\nalwaysApply: false\n---\n"
+    assert _MOD.check(text, Path("src/apothem/rules/x.md")).passed
+
+
+def test_an_empty_optional_field_passes() -> None:
+    text = '---\nname: x\ndescription: d\npathFilter: ""\nalwaysApply: true\n---\n'
+    assert _MOD.check(text, Path("src/apothem/rules/x.md")).passed

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for `hooks.lib.resolve_root`.
 
 Covers all four resolution levels, both marker modes, and negative cases

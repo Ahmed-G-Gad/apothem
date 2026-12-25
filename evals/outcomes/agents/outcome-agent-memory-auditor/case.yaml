@@ -1,0 +1,4 @@
+schema_version: '1.1'
+name: outcome-agent-memory-auditor
+context:
+  scaffold_script: scaffold.sh

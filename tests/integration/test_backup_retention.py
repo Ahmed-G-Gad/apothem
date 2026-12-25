@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Backups and the install ledger stay bounded across repeated installs.
 
 Every install that changes a file, every uninstall and every rollback adds a
@@ -58,7 +56,7 @@ def test_thirty_installs_keep_bounded_history_and_still_reverse(
     project.mkdir()
     before = _snapshot(project)
     rules = project / ".cursor" / "rules" / "apothem-rules.mdc"
-    common = ["--harness", "cursor", "--project", str(project)]
+    common = ["--harness", "grok-build", "--project", str(project)]
     profile = ["--profile", str(profile_minimal_path())]
 
     end = "<!-- END APOTHEM MANAGED BLOCK -->"
@@ -74,9 +72,9 @@ def test_thirty_installs_keep_bounded_history_and_still_reverse(
     _cli("install", *common, *profile)
 
     keep = install_driver.BACKUP_KEEP
-    sets = list(install_driver.BACKUP_ROOT.glob("*/cursor"))
+    sets = list(install_driver.BACKUP_ROOT.glob("*/grok_build"))
     assert len(sets) <= keep, len(sets)
-    records = install_ledger.read_records("cursor")
+    records = install_ledger.read_records("grok_build")
     assert len(records) <= keep, len(records)
 
     # The latest install still rolls back to the operator's edited anchor ...

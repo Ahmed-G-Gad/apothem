@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Gate post-release follow-up work (Windows / PowerShell counterpart of
 # check-release-ready.sh). The script is intentionally small and strict:
 # follow-up steps must target an existing non-draft release and every
@@ -87,7 +85,7 @@ foreach ($workflow in $requiredWorkflows) {
 # name into dist/release-assets/, the path checked here: download the
 # published asset there (see the release-cycle runbook) or build it first.
 # The required names must stay in step with VENDORED in
-# scripts/release/generate_sbom.py (rpds-py is apothem-authored and absent).
+# scripts/release/generate_sbom.py (rpds-py is Apothem's own code and absent).
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path -Path $PSScriptRoot -ChildPath '..' '..')).Path
 $SbomPath = Join-Path -Path $RepoRoot -ChildPath 'dist' 'release-assets' 'sbom.cdx.json'
 if (-not (Test-Path -LiteralPath $SbomPath)) {
