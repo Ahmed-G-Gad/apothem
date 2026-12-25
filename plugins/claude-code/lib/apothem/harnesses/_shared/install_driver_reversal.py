@@ -517,6 +517,23 @@ def _home_folders(gate: UserLevelGate) -> list[Path]:
     return sorted(folder for folder in folders if folder.is_dir())
 
 
+def _link_refusal(harness_root: Path | None) -> MaterializationResult | None:
+    """Return the refusal for a link that leads *harness_root* out of the home."""
+    if harness_root is None:
+        return None
+    refusal = install_driver_homelink.link_leaving_home_refusal(
+        harness_root, operation="rollback_refused"
+    )
+    if refusal is None:
+        return None
+    message = (
+        f"rollback refused: {refusal.message} "
+        f"{install_driver_homelink.link_refusal_text(refusal)}; nothing was changed. "
+        f"{refusal.detail['fix']}"
+    )
+    return replace(refusal, message=message)
+
+
 @locked_for_harness
 @backup_session()
 def rollback_install(
@@ -564,17 +581,9 @@ def rollback_install(
         home_write_guard.refuse_project_root_at_home(
             project_root, operation="roll back"
         )
-    if harness_root is not None:
-        refusal = install_driver_homelink.link_leaving_home_refusal(
-            harness_root, operation="rollback_refused"
-        )
-        if refusal is not None:
-            message = (
-                f"rollback refused: {refusal.message} "
-                f"{install_driver_homelink.link_refusal_text(refusal)}; nothing was changed. "
-                f"{refusal.detail['fix']}"
-            )
-            return [replace(refusal, message=message)]
+    refusal = _link_refusal(harness_root)
+    if refusal is not None:
+        return [refusal]
     root = _root_for(harness_root, project_root)
     allowed_root = _allowed_write_root(harness_root, project_root)
     gate = UserLevelGate.for_harness(

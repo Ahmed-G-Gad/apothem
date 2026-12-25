@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import contextlib
 import functools
+from collections.abc import Callable
 from pathlib import Path
 
 from apothem.lib import home_write_guard
 from apothem.lib import install_ledger as install_ledger
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.propagation import (
+    HarnessRules,
     InstallEntry,
     resolve_target,
 )
@@ -237,6 +239,36 @@ def run_uninstall(
     return [*results, *kept]
 
 
+def _remove_retired(
+    rules: HarnessRules,
+    remove: Callable[[Path], MaterializationResult | None],
+    handled: set[str],
+    results: list[MaterializationResult],
+    *,
+    roots: tuple[Path | None, Path | None],
+) -> None:
+    """Remove what the retired entries name, adding to *results* and *handled*.
+
+    A retired entry is no longer installed, but an earlier release wrote it and
+    an install since then may not have run: the record decides what of it goes,
+    as for the install entries.
+    """
+    harness_root, project_root = roots
+    for entry in rules.retired:
+        for target in _generated_targets_for_entry(
+            entry,
+            harness_root=harness_root,
+            project_root=project_root,
+            exclude=rules.exclude,
+        ):
+            if _path_text(target) in handled:
+                continue
+            removal = remove(target)
+            if removal is not None:
+                results.append(removal)
+            handled.add(_path_text(target))
+
+
 def _remove_installed(
     harness_name: str,
     record: LedgerRecord | None,
@@ -368,22 +400,13 @@ def _remove_installed(
                 results.append(removal)
             handled.add(_path_text(target))
 
-    # What a retired entry names is no longer installed, but an earlier release
-    # wrote it and an install since then may not have run: the record decides
-    # what of it goes, as for the install entries.
-    for entry in rules.retired:
-        for target in _generated_targets_for_entry(
-            entry,
-            harness_root=harness_root,
-            project_root=project_root,
-            exclude=rules.exclude,
-        ):
-            if _path_text(target) in handled:
-                continue
-            removal = remove(target, allowed_root=allowed_root)
-            if removal is not None:
-                results.append(removal)
-            handled.add(_path_text(target))
+    _remove_retired(
+        rules,
+        functools.partial(remove, allowed_root=allowed_root),
+        handled,
+        results,
+        roots=(harness_root, project_root),
+    )
     # What an earlier release wrote for a member that no longer ships.
     results += remove_unshipped(
         [entry for entry in (*rules.install, *rules.retired) if not entry.user_level],

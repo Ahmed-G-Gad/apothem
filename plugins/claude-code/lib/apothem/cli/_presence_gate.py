@@ -194,6 +194,21 @@ def _is_installed(harness_id: str, project_root: Path | None) -> bool | None:
         return None
 
 
+def _present_notes(
+    presence: ToolPresence, harness_id: str, verb: str, is_batch: bool
+) -> list[dict[str, object]]:
+    """Return what to tell the user about a harness whose tool was found."""
+    if verb == "update" and is_batch:
+        message = f"newly detected ({presence.detail}); this update installs it."
+    elif presence.fallback_only and not is_batch:
+        message = f"detected by {presence.detail} only."
+    else:
+        return []
+    return [
+        _advisory(harness_id, "tool_presence", f"{_display_name(harness_id)} {message}")
+    ]
+
+
 def _gate_selection(
     ids: list[str],
     verb: str,
@@ -246,24 +261,9 @@ def _gate_selection(
                 continue
         if presence.present:
             outcome.kept.append(harness_id)
-            if verb == "update" and is_batch:
-                outcome.warnings.append(
-                    _advisory(
-                        harness_id,
-                        "tool_presence",
-                        f"{_display_name(harness_id)} newly detected "
-                        f"({presence.detail}); this update installs it.",
-                    )
-                )
-            elif presence.fallback_only and not is_batch:
-                outcome.warnings.append(
-                    _advisory(
-                        harness_id,
-                        "tool_presence",
-                        f"{_display_name(harness_id)} detected by "
-                        f"{presence.detail} only.",
-                    )
-                )
+            outcome.warnings.extend(
+                _present_notes(presence, harness_id, verb, is_batch)
+            )
             continue
         if policy.include_absent:
             outcome.kept.append(harness_id)

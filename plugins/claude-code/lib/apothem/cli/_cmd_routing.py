@@ -92,6 +92,41 @@ def _rate(value: float | None) -> str:
     return "n/a" if value is None else f"{value * 100:.1f}%"
 
 
+def _print_usage(con: Console, report: RoutingReport, baseline: str) -> None:
+    """Print the tokens and cost of each tier, and the total against *baseline*."""
+    table = Table(title="Token use by tier", header_style="bold cyan")
+    table.add_column("Tier", style="cyan", no_wrap=True)
+    table.add_column("Model ids")
+    table.add_column("Messages", justify="right")
+    for name in TOKEN_FIELDS:
+        table.add_column(_COLUMN_LABELS[name], justify="right")
+    table.add_column("Relative cost", justify="right")
+    table.add_column("Success", justify="right")
+    for name, usage in report.tiers.items():
+        if not usage.messages and not usage.succeeded + usage.failed:
+            continue
+        price = (
+            report.relative_cost[baseline]
+            if name == UNMAPPED
+            else report.relative_cost[name]
+        )
+        table.add_row(
+            name,
+            escape(", ".join(sorted(usage.models))),
+            f"{usage.messages:,}",
+            *(f"{usage.tokens[field]:,}" for field in TOKEN_FIELDS),
+            f"{usage.total * price:,.0f}",
+            _rate(usage.success_rate),
+        )
+    con.print(table)
+    con.print(f"Routed cost: {report.routed_cost:,.0f}")
+    con.print(f"Baseline cost (every token on {baseline}): {report.baseline_cost:,.0f}")
+    saving = report.saving_percent
+    if saving is not None:
+        word = "saved" if saving >= 0 else "extra"
+        con.print(f"Routing {word}: {abs(saving):.1f}% of the baseline cost")
+
+
 def _print_outcomes(con: Console, report: RoutingReport, baseline: str) -> None:
     """Print the success rates of the routed run and of any baseline run."""
     counted = report.succeeded + report.failed
@@ -264,37 +299,7 @@ def routing_evaluate(
         )
         return
 
-    table = Table(title="Token use by tier", header_style="bold cyan")
-    table.add_column("Tier", style="cyan", no_wrap=True)
-    table.add_column("Model ids")
-    table.add_column("Messages", justify="right")
-    for name in TOKEN_FIELDS:
-        table.add_column(_COLUMN_LABELS[name], justify="right")
-    table.add_column("Relative cost", justify="right")
-    table.add_column("Success", justify="right")
-    for name, usage in report.tiers.items():
-        if not usage.messages and not usage.succeeded + usage.failed:
-            continue
-        price = (
-            report.relative_cost[baseline]
-            if name == UNMAPPED
-            else report.relative_cost[name]
-        )
-        table.add_row(
-            name,
-            escape(", ".join(sorted(usage.models))),
-            f"{usage.messages:,}",
-            *(f"{usage.tokens[field]:,}" for field in TOKEN_FIELDS),
-            f"{usage.total * price:,.0f}",
-            _rate(usage.success_rate),
-        )
-    con.print(table)
-    con.print(f"Routed cost: {report.routed_cost:,.0f}")
-    con.print(f"Baseline cost (every token on {baseline}): {report.baseline_cost:,.0f}")
-    saving = report.saving_percent
-    if saving is not None:
-        word = "saved" if saving >= 0 else "extra"
-        con.print(f"Routing {word}: {abs(saving):.1f}% of the baseline cost")
+    _print_usage(con, report, baseline)
     _print_outcomes(con, report, baseline)
     if signals_ignored:
         con.print(

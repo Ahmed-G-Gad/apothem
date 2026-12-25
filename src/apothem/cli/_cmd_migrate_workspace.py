@@ -333,6 +333,23 @@ def _report_adopt_dry_run(
             con.print(f"  {_shown(item.source)}")
 
 
+def _survey_workspace(
+    base: Path, patterns: tuple[str, ...]
+) -> tuple[AdoptionSurvey, WorkspaceAdoptionError | None]:
+    """Return what adoption would copy, and why the workspace cannot hold it.
+
+    Raises:
+        OSError: When the project or the workspace cannot be read.
+    """
+    survey = survey_adoptable(base, patterns=patterns)
+    if survey.items:
+        try:
+            check_workspace(base)
+        except WorkspaceAdoptionError as exc:
+            return survey, exc
+    return survey, None
+
+
 def _run_adopt(
     con: Console,
     base: Path,
@@ -352,15 +369,8 @@ def _run_adopt(
     the copies is refused before the legacy migration runs.
     """
     detected = detect_legacy_layout(base)
-    refusal: OSError | None = None
     try:
-        survey = survey_adoptable(base, patterns=patterns)
-        items = survey.items
-        if items:
-            try:
-                check_workspace(base)
-            except WorkspaceAdoptionError as exc:
-                refusal = exc
+        survey, refusal = _survey_workspace(base, patterns)
     except OSError as exc:
         _emit_expected_error(
             command="migrate-workspace",
@@ -368,7 +378,7 @@ def _run_adopt(
             error=_adoption_error(base, exc).to_dict(),
         )
         return
-    movable = [item for item in items if item.kind == "file"]
+    movable = [item for item in survey.items if item.kind == "file"]
     if dry_run:
         _report_adopt_dry_run(
             con, base, survey, refusal, fmt=fmt, detected=detected, move=move
