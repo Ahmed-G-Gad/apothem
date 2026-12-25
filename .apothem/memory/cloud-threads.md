@@ -28,8 +28,8 @@ split it by folder under `tests/`, and give each `pytest` run its own `--basetem
 `tests/conftest.py` keeps them out of the real home folder.
 
 **Limits seen on 2026-12-25.** The cloud GitHub access serves REST through `gh api`; `gh pr`, `gh run` and GraphQL
-are refused. It also refuses repository settings (description, topics), Pages status and deleting refs outside
-`refs/heads/`. It adds an AI credit footer to any pull request text it writes. The maintainer does those steps.
+are refused. It also refuses repository settings (description, topics), Pages status and deleting a branch or
+another ref. It adds an AI credit footer to any pull request text it writes. The maintainer does those steps.
 The Google Drive connector takes files up to about 7 MB.
 
 **Nothing uncommitted survives.** Push work in progress to the thread's branch. State goes in `.apothem/`, and is
