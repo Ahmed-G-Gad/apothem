@@ -27,6 +27,10 @@ shared profile and writes the native configuration of each registered harness.
 - **Session closure.** Every session ends with a formal, verifiable close: a
   Recommended Next Step, a done / deferred ledger, and an attestation of what
   was checked.
+- **Cloud threads.** A cloud session starts from a fresh clone. GitHub holds the
+  working copy and its history; Google Drive is storage only, for files that
+  must not be public. At the start, read `.apothem/memory/MEMORY.md` and
+  `.apothem/open-items.md`. Push work in progress to the session's branch.
 - **Releases.** Public surfaces, the Pages deployment included, stay
   current-version-only. Releases are additive: a published release tag, GitHub
   Release or npm version is never deleted, moved or reused. Install paths
