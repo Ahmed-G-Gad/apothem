@@ -1,7 +1,7 @@
 {
   "name": "apothem",
   "displayName": "Apothem",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "description": "Planning, research, review and audit commands, helper agents, reusable skills, safety hooks and working rules for Claude Code, with the Apothem engine that sets up the same profile in 20 AI coding tools.",
   "author": {
     "name": "Ahmed G. Gad",

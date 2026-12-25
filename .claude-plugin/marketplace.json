@@ -6,10 +6,10 @@
     "url": "https://github.com/ahmed-g-gad"
   },
   "description": "Marketplace for the Apothem plugin. Planning, research, review and audit commands, helper agents, reusable skills, safety hooks and working rules for Claude Code, with the Apothem engine that sets up the same profile in 20 AI coding tools.",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "metadata": {
     "description": "Marketplace for the Apothem plugin. Planning, research, review and audit commands, helper agents, reusable skills, safety hooks and working rules for Claude Code, with the Apothem engine that sets up the same profile in 20 AI coding tools.",
-    "version": "1.6.0"
+    "version": "2.0.0"
   },
   "plugins": [
     {

@@ -15,10 +15,10 @@ Run Apothem with `npx` (needs Node.js, and Python 3.10+ with
 the `click` and `rich` packages, on the `PATH`):
 
 ```bash
-npx @ahmed-g-gad/apothem@1.6.0 install   --harness gemini-cli --project .
-npx @ahmed-g-gad/apothem@1.6.0 verify    --harness gemini-cli --project .
-npx @ahmed-g-gad/apothem@1.6.0 update    --harness gemini-cli --project .
-npx @ahmed-g-gad/apothem@1.6.0 uninstall --harness gemini-cli --project .
+npx @ahmed-g-gad/apothem@2.0.0 install   --harness gemini-cli --project .
+npx @ahmed-g-gad/apothem@2.0.0 verify    --harness gemini-cli --project .
+npx @ahmed-g-gad/apothem@2.0.0 update    --harness gemini-cli --project .
+npx @ahmed-g-gad/apothem@2.0.0 uninstall --harness gemini-cli --project .
 ```
 
 `install` materializes the profile into this project's `GEMINI.md` and

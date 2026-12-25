@@ -1,7 +1,7 @@
 {
   "title": "ब्लॉग",
   "pages": [
-    "posts/v1-6-0-release",
+    "posts/v2-0-0-release",
     "posts/multi-harness-adapter-design",
     "posts/cross-harness-convention-convergence",
     "!posts",
