@@ -18,12 +18,6 @@
 #     build-system pin (tests/scripts/test_normalize_sdist.py). The single-
 #     package pip lock beside it (scripts/ci/requirements-ci-pip.txt) is the
 #     opposite case and is Dependabot's: one pin, rewritten with its hashes.
-#     docutils is held at 0.22.4 (2026-12-24). 0.23.1 fixes CVE-2026-144963 and
-#     CVE-2026-144966, which need an attacker's reStructuredText; the release
-#     job renders only this repository's Markdown readme. Dependency review
-#     rejects 0.23.1 because its detected licenses include GPL. To take it, the
-#     maintainer first adds pkg:pypi/docutils to allow-dependencies-licenses in
-#     dependency-review.yml: it is a build tool and ships in no package.
 #   - scripts/ci/requirements-ci-{dev,runtime,test,prereqs}.txt and the five
 #     tool locks beside them, requirements-ci-{ruff,bandit,pip-audit,
 #     pip-licenses,pre-commit}.txt: closures that CI installs with

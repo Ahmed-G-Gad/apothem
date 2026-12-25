@@ -129,6 +129,12 @@ jobs:
           # wcwidth, which prettytable brings into the pip-licenses lock,
           # declares MIT, but GitHub's licence detection reports
           # `HPND-Markus-Kuhn AND MIT` for it.
+          #
+          # Fourth named exception: docutils, which twine brings into the
+          # release build lock (scripts/release/requirements-build-linux.txt)
+          # through readme-renderer. It is mostly public domain and BSD, with
+          # one GPL file, so its detected licences include the GPL. The
+          # release job runs it to check the readme, and no package ships it.
           allow-dependencies-licenses: >-
             pkg:npm/%40img/sharp-libvips-darwin-arm64,
             pkg:npm/%40img/sharp-libvips-darwin-x64,
@@ -178,6 +184,7 @@ jobs:
             pkg:npm/typed-rest-client,
             pkg:npm/version-range,
             pkg:npm/xmlbuilder,
+            pkg:pypi/docutils,
             pkg:pypi/wcwidth
           comment-summary-in-pr: never
 
