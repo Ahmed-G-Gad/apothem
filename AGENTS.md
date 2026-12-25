@@ -198,6 +198,16 @@ not a release surface. Plan state transitions are `draft -> in-progress ->
 converged` (promote to ADR, filed under `site/content/docs/adr/`) or
 `abandoned`.
 
+## Cloud Threads
+
+A cloud session starts from a fresh clone, so this repository is its whole
+context. GitHub holds the working copy and its history. Google Drive is storage
+only, for files that must not be public, such as source PDFs and private notes;
+open it only when a task needs such a file. At the start, read
+`.apothem/memory/MEMORY.md` and `.apothem/open-items.md`; the setup commands are
+in `.apothem/memory/cloud-threads.md`. Push work in progress to the session's
+branch, because uncommitted changes can be lost.
+
 ## Release Facade
 
 Public release surfaces must remain fresh and current-version-only in their

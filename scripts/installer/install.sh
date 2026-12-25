@@ -2520,12 +2520,14 @@ set --
 [ "$ASSUME_YES" = "1" ] && set -- "$@" --yes
 # Exit code 2 (partial, see Contract) goes on as on success, and the tool
 # check's 1 (tool not found) skips the install; any other code ends the run.
+# A release without the tool check (its --help fails) installs without it.
+engine() { PYTHONSAFEPATH=1 PYTHONPATH="$(engine_pythonpath)" "$PY" -c "$ENGINE_PROGRAM" "$@"; }
 ENGINE_CODE=0 SKIP=0
-PYTHONSAFEPATH=1 PYTHONPATH="$(engine_pythonpath)" "$PY" -c "$ENGINE_PROGRAM" \
-    harnesses detect --harness "$HARNESS" || SKIP=$?
+if engine harnesses detect --help >/dev/null 2>&1; then
+    engine harnesses detect --harness "$HARNESS" || SKIP=$?
+fi
 case "$SKIP" in 0 | 1) ;; *) exit "$SKIP" ;; esac
-[ "$SKIP" = 1 ] || PYTHONSAFEPATH=1 PYTHONPATH="$(engine_pythonpath)" \
-    "$PY" -c "$ENGINE_PROGRAM" install --harness "$HARNESS" --profile "$ENGINE_PROFILE" "$@" \
+[ "$SKIP" = 1 ] || engine install --harness "$HARNESS" --profile "$ENGINE_PROFILE" "$@" \
     || ENGINE_CODE=$?
 if [ "$ENGINE_CODE" = "2" ]; then
     warn "The engine ended as partial (exit code 2): its messages above name the files it left as they are, or the error that stopped it. Fix what they name, then run 'apothem update --harness ${HARNESS}' again."
@@ -2553,8 +2555,7 @@ elif [ "${APOTHEM_SKIP_VERIFY:-0}" = "1" ]; then
     warn "APOTHEM_SKIP_VERIFY=1 — skipping verification"
 else
     bold "Verifying installation"
-    if PYTHONSAFEPATH=1 PYTHONPATH="$(engine_pythonpath)" \
-        "$PY" -c "$ENGINE_PROGRAM" verify --harness "$HARNESS"; then
+    if engine verify --harness "$HARNESS"; then
         ok "verify passed"
     else
         warn "verify reported issues — run the verify command below for details"

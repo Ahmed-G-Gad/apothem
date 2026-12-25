@@ -29,6 +29,10 @@ three files must stay semantically equivalent. Each one is short here;
   state, which lives in `.apothem/private/`. State is committed only on the
   maintainer's word, as a commit of its own. A plan goes from draft to
   in-progress to converged (promote to ADR) or abandoned.
+- **Cloud threads.** A cloud session starts from a fresh clone. GitHub holds the
+  working copy and its history; Google Drive is storage only, for files that
+  must not be public. At the start, read `.apothem/memory/MEMORY.md` and
+  `.apothem/open-items.md`. Push work in progress to the session's branch.
 - **Licensing.** The root `LICENSE`, `LICENSES/` and `REUSE.toml` declare it
   once; files carry no per-file license line.
 - **Ambiguity.** Never fabricate identity, scope, preference, security,

@@ -153,6 +153,7 @@ Keep each of these where it is, for the reason given.
 | `gemini-extension.json`, `commands/` | Gemini CLI installs the repository as the extension and reads both from its root. |
 | `qwen-extension.json`, `qwen-commands/` | Qwen Code does the same. Its manifest names `qwen-commands/`, because `commands/` holds the Gemini TOML form. |
 | `.claude-plugin/`, `.agents/`, `.cursor-plugin/`, `plugins/` | The marketplace files point at `plugins/` by a path from the root. |
+| `.apothem/` | Project memory, open items and handoff notes that a later session resumes from. Release archives leave it out. |
 | `vscode-extension/` | It is published on its own, with its own manifest, readme and license. The release and publish workflows name this path. |
 | `tools/` | Lockfiles for the npm tools CI installs. Dependabot cannot update them under `.github/`; the workflows and `dependabot.yml` name this path. See `tools/README.md`. |
 | `.clusterfuzzlite/` | ClusterFuzzLite looks for its build files in this folder. |

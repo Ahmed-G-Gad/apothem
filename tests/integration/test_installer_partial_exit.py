@@ -61,6 +61,11 @@ with open(os.environ["APOTHEM_TEST_RECORD"], "a", encoding="utf-8") as record:
 if sys.argv[1:2] in (["install"], ["update"]):
     sys.exit(int(os.environ["APOTHEM_TEST_ENGINE_EXIT"]))
 if sys.argv[1:3] == ["harnesses", "detect"]:
+    if os.environ.get("APOTHEM_TEST_NO_DETECT"):
+        print("Error: No such command 'detect'.", file=sys.stderr)
+        sys.exit(64)
+    if "--help" in sys.argv:
+        sys.exit(0)
     code = int(os.environ.get("APOTHEM_TEST_DETECT_EXIT", "0"))
     if code not in (0, 1):
         print("Error: unknown harness", file=sys.stderr)
@@ -748,6 +753,28 @@ def test_a_failed_tool_check_stops_the_install(
     assert _engine_runs(tmp_path) == [], out
     assert not _shim(tmp_path, script).exists(), out
     _assert_lock_released(tmp_path, out)
+
+
+@_install_script()
+def test_a_release_without_the_tool_check_installs(
+    tmp_path: Path, script: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The site serves the installer of ``main``, which installs the latest
+    release. That release can be older than the tool check, and
+    ``APOTHEM_REF`` can name one: the install goes on without the check."""
+    env_of = _test_env
+    monkeypatch.setattr(
+        sys.modules[__name__],
+        "_test_env",
+        lambda path, code: {**env_of(path, code), "APOTHEM_TEST_NO_DETECT": "1"},
+    )
+    result = _run_install(tmp_path, script)
+
+    out = _output(result)
+    assert result.returncode == 0, out
+    assert "No such command" not in out, out
+    assert [run[0] for run in _engine_runs(tmp_path)] == ["install", "verify"], out
+    assert _shim(tmp_path, script).is_file(), out
 
 
 def _with_detect_exit(

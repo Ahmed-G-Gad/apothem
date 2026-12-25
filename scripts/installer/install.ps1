@@ -3227,11 +3227,24 @@ try {
     $env:PYTHONSAFEPATH = '1'
     # detect exits 1 when the tool is absent and APOTHEM_INCLUDE_ABSENT is off;
     # any other non-zero code (64 for an unknown harness name) stops the run.
-    & $PY -c $EngineProgram harnesses detect --harness $Harness
-    if ($LASTEXITCODE -notin 0, 1) {
-        Write-Fail "Could not check whether $Harness is on this machine: see the error above."
+    # A release without the tool check (its --help fails) installs without it.
+    # 'Continue': under 'Stop' Windows PowerShell 5.1 ends on native stderr.
+    $SkipHarness = $false
+    $prior = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & $PY -c $EngineProgram harnesses detect --help *> $null
+        $HasToolCheck = $LASTEXITCODE -eq 0
+    } finally {
+        $ErrorActionPreference = $prior
     }
-    $SkipHarness = $LASTEXITCODE -eq 1
+    if ($HasToolCheck) {
+        & $PY -c $EngineProgram harnesses detect --harness $Harness
+        if ($LASTEXITCODE -notin 0, 1) {
+            Write-Fail "Could not check whether $Harness is on this machine: see the error above."
+        }
+        $SkipHarness = $LASTEXITCODE -eq 1
+    }
 
     if ($SkipHarness) {
         Write-Warn "$Harness not found; skipped. Install it, then run apothem quickstart."

@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EXPECTED = frozenset(
     {
         ".agents",
+        ".apothem",
         ".claude-plugin",
         ".clusterfuzzlite",
         ".cursor-plugin",
