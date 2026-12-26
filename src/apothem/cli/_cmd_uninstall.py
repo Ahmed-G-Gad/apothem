@@ -40,7 +40,7 @@ from apothem.cli._helpers import (
     kept_paths,
 )
 from apothem.cli._json_formatter import emit_json
-from apothem.cli._ledger_state import unreadable_ledger_row
+from apothem.cli._ledger_state import ledger_problem_row
 from apothem.cli._user_level_report import (
     existing_user_level_dirs,
     is_project_scope,
@@ -1047,8 +1047,13 @@ def _uninstall_impl(
                         f"[dim]{harness_id} is not installed; nothing to remove.[/]"
                     )
                 continue
-            unreadable = unreadable_ledger_row(
-                harness_id, "uninstall", output_path, fmt=fmt, no_color=no_color
+            unreadable = ledger_problem_row(
+                harness_id,
+                "uninstall",
+                output_path,
+                writing=True,
+                fmt=fmt,
+                no_color=no_color,
             )
             if unreadable is not None:
                 errored = True

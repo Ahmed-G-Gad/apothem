@@ -21,7 +21,8 @@ Durability model (mirrors :mod:`apothem.lib.atomic_io`):
   crash-during-append model can produce — so every complete prior record stays
   recoverable. A malformed line anywhere earlier cannot be a tear; it means the
   uninstall source of truth is corrupted and raises :class:`LedgerError` rather
-  than being silently skipped.
+  than being silently skipped. A torn line that is the only one raises too: the
+  install it records would otherwise read as no install.
 
 Earlier names. An earlier release may have recorded a harness's installs under
 another name. The ``harnesses`` table of ``retired-names.yaml`` lists those
@@ -42,6 +43,7 @@ import ctypes
 import functools
 import json
 import os
+import stat
 import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, replace
@@ -633,16 +635,20 @@ def read_records(harness: str, *, state_root: Path | None = None) -> list[Ledger
     carrying the required fields (a strict prefix of a one-line JSON object
     never parses, so a complete-but-invalid line is not a tear) — means the
     uninstall source of truth is corrupted and raises instead of being
-    silently skipped. An absent ledger yields an empty list.
+    silently skipped. So does a torn line with no complete record before it: the
+    one install it stood for would read as no install. An absent ledger yields
+    an empty list.
 
     Returns:
         The records, oldest first.
 
     Raises:
-        LedgerError: When the file is not UTF-8 text, when a non-final line is
-            not valid JSON (nesting too deep to parse counts as invalid), or
-            when any line parses to a non-object or to an object missing a
-            required record field.
+        LedgerError: When the path is not a file, when the file is not UTF-8
+            text, when a non-final line is not valid JSON (nesting too deep to
+            parse counts as invalid), when the only line is torn, or when any
+            line parses to a non-object or to an object missing a required
+            record field.
+        OSError: When the system will not open the file.
     """
     records: list[LedgerRecord] = []
     for name in earlier_names(harness):
@@ -654,16 +660,34 @@ def read_records(harness: str, *, state_root: Path | None = None) -> list[Ledger
     return records
 
 
+def require_writable(harness: str, *, state_root: Path | None = None) -> None:
+    """Raise when the system will not let a record be added to *harness*'s ledger.
+
+    Opens the file as an append does and writes nothing, so a caller learns
+    before its first write that it could not record what it is about to do. An
+    absent ledger passes: the append creates it.
+
+    Raises:
+        OSError: When the file cannot be opened for writing.
+    """
+    path = ledger_path(harness, state_root=state_root)
+    if os.path.lexists(path):
+        with path.open("ab"):
+            pass
+
+
 def _read_ledger(path: Path) -> list[LedgerRecord]:
     """Return every complete record of the ledger file at *path*, oldest first.
 
     See :func:`read_records` for the torn-line policy and the errors raised.
     """
-    if not path.is_file():
-        return []
     records: list[LedgerRecord] = []
     try:
+        if not stat.S_ISREG(path.stat().st_mode):
+            raise LedgerError(f"{path} is not a file")
         text = path.read_text(encoding="utf-8")
+    except (FileNotFoundError, NotADirectoryError):
+        return []
     except UnicodeDecodeError as exc:
         # Apothem writes ASCII-only lines (json.dumps escapes the rest), so a
         # byte that is not UTF-8 is damage, not a torn append.
@@ -680,7 +704,11 @@ def _read_ledger(path: Path) -> list[LedgerRecord]:
         except (ValueError, RecursionError) as exc:
             # Only the final line can be a torn crash-mid-append artifact.
             if index == len(lines) - 1:
-                break
+                if records:
+                    break
+                raise LedgerError(
+                    f"{path}: its only record is cut off before the end"
+                ) from exc
             raise LedgerError(
                 f"{path}: line {index + 1} is not valid JSON: {exc}"
             ) from exc
@@ -1341,6 +1369,23 @@ def created_here(target: LedgerTarget) -> bool:
     return target.outcome == "created" or target.created is True
 
 
+#: The modes by which a rollback record says it put back what an install wrote.
+PUT_BACK_MODES: frozenset[str] = frozenset({"restore_removed", "restore_shared"})
+
+#: What an uninstall or rollback record says of a target it backed up but
+#: did not change.
+_LEFT_AS_IT_WAS = frozenset({"skipped", "error"})
+
+
+def reversal_changed(target: LedgerTarget) -> bool:
+    """Return True when the uninstall or rollback record listing *target* changed it.
+
+    Not when it left the path as it was, nor when it put back what an install
+    wrote: such a path is Apothem's own again.
+    """
+    return target.outcome not in _LEFT_AS_IT_WAS and target.mode not in PUT_BACK_MODES
+
+
 def _endings(records: list[LedgerRecord]) -> dict[int, int]:
     """Map each install in one root's *records* that a later record ended to it.
 
@@ -1381,15 +1426,28 @@ def _with_dirs(record: LedgerRecord, dirs: Iterable[str]) -> LedgerRecord:
     return replace(record, created_dirs=tuple(sorted(known | added)))
 
 
-def _provenance(records: list[LedgerRecord], before: int) -> dict[int, LedgerRecord]:
+def _content(target: LedgerTarget) -> tuple[object, ...]:
+    """Return the path of *target* with the content its install left there."""
+    files = None if target.files is None else tuple(sorted(target.files.items()))
+    return target.path, target.digest, files
+
+
+def _provenance(
+    records: list[LedgerRecord],
+    before: int,
+    replaced: Callable[[LedgerTarget], bool] | None = None,
+) -> dict[int, LedgerRecord]:
     """Return the records before position *before* that say what Apothem made.
 
     *records* are one root's. Each install ended before *before* that made a
     file (see :func:`created_here`) its ending record did not change is kept,
     cut down to those files, with the record that ended it, and for a rollback
     the install it names, so the kept records still replay to nothing in
-    place. A file a later kept install made is left out of an earlier one. No
-    kept record references a backup set. A shared folder another install kept
+    place. A file a later kept install made with the same content is left out
+    of an earlier one. A target *replaced* passes is kept too, with its backup: a shared folder this
+    install changed that still stands, so the last holder's rollback can put
+    back what stood there before. No other kept record references a backup set.
+    A shared folder another install kept
     is then still known as made by Apothem, so the last holder's rollback
     removes it (see ``UserLevelGate.inherited``). The kept install keeps the
     directories its pass created, so once such a folder is gone the last
@@ -1407,10 +1465,17 @@ def _provenance(records: list[LedgerRecord], before: int) -> dict[int, LedgerRec
     ended = _endings(records)
     kept: dict[int, LedgerRecord] = {}
     claimed: dict[str, int] = {}  # each file a kept install made, to its position
+    listed: set[tuple[object, ...]] = set()  # each kept without a backup, by content
     for position in sorted((p for p in ended if p < before), reverse=True):
         record, end = records[position], records[ended[position]]
-        changed = {target.path for target in end.targets}
-        mine = [t for t in record.targets if created_here(t) and t.path not in changed]
+        changed = {t.path for t in end.targets if reversal_changed(t)}
+        left = [t for t in record.targets if t.path not in changed]
+        mine = [t for t in left if created_here(t)]
+        before_it = (
+            {t.path for t in left if t.backup_ref is not None and replaced(t)}
+            if replaced is not None
+            else set()
+        )
         heirs = {
             claimed[target.path]
             for target in mine
@@ -1418,15 +1483,17 @@ def _provenance(records: list[LedgerRecord], before: int) -> dict[int, LedgerRec
         }
         for heir in heirs:
             kept[heir] = _with_dirs(kept[heir], record.created_dirs)
-        made = tuple(
-            replace(target, backup_ref=None)
-            for target in mine
-            if target.path not in claimed
-        )
-        if not made:
+        made = {t.path for t in mine if _content(t) not in listed}
+        if not made and not before_it:
             continue
-        claimed.update(dict.fromkeys((target.path for target in made), position))
-        kept[position] = replace(record, targets=made, removed=None)
+        listed.update(_content(t) for t in mine if t.path not in before_it)
+        claimed.update(dict.fromkeys(made, position))
+        targets = tuple(
+            t if t.path in before_it else replace(t, backup_ref=None)
+            for t in left
+            if t.path in made or t.path in before_it
+        )
+        kept[position] = replace(record, targets=targets, removed=None)
         kept[ended[position]] = _without_backups(end)
         if end.kind == "rollback":
             named = next(
@@ -1454,6 +1521,7 @@ def _retained(
     records: list[LedgerRecord],
     keep_installs: int,
     still_there: Callable[[LedgerTarget], bool] | None = None,
+    replaced: Callable[[LedgerTarget], bool] | None = None,
 ) -> list[LedgerRecord]:
     """Return the records retention keeps, per root, in ledger order.
 
@@ -1493,7 +1561,8 @@ def _retained(
         # Provenance is judged against the last record, not the tail start: a
         # file an install in the tail made is claimed there, so an earlier
         # install that made it too is not kept for it.
-        for position, record in _provenance(group, indices.index(settled)).items():
+        made = _provenance(group, indices.index(settled), replaced)
+        for position, record in made.items():
             kept[indices[position]] = record
         for index in indices:
             if index >= start:
@@ -1530,6 +1599,7 @@ def compact_records(
     state_root: Path | None = None,
     dry_run: bool = False,
     still_there: Callable[[LedgerTarget], bool] | None = None,
+    replaced: Callable[[LedgerTarget], bool] | None = None,
 ) -> list[LedgerRecord]:
     """Drop *harness* ledger records retention no longer needs; return the rest.
 
@@ -1548,6 +1618,8 @@ def compact_records(
         dry_run: True to work out the result and write nothing.
         still_there: Tells whether a target only a dropped install lists still holds
             what Apothem wrote; the oldest install kept then lists it.
+        replaced: Tells whether a target of an ended install is a shared path that
+            still stands and whose backup says what stood there before.
 
     Returns:
         The records kept, in ledger order.
@@ -1560,12 +1632,13 @@ def compact_records(
             read_records(harness, state_root=state_root),
             max(1, keep_installs),
             still_there,
+            replaced,
         )
     path = ledger_path(harness, state_root=state_root)
     lock = path.with_name(path.name + _LOCK_SUFFIX)
     with atomic_io.advisory_lock(lock):
         records = read_records(harness, state_root=state_root)
-        kept = _retained(records, max(1, keep_installs), still_there)
+        kept = _retained(records, max(1, keep_installs), still_there, replaced)
         earlier = [
             old
             for name in earlier_names(harness)
@@ -1619,6 +1692,7 @@ __all__ = [
     "EARLIER_NAMES_FILENAME",
     "LEDGER_FILENAME",
     "OWNED_KINDS",
+    "PUT_BACK_MODES",
     "RECORD_KINDS",
     "STATE_ROOT",
     "LedgerError",
@@ -1644,6 +1718,8 @@ __all__ = [
     "parse_earlier_names",
     "read_records",
     "recorded_root",
+    "require_writable",
+    "reversal_changed",
     "unfinished_uninstall",
     "uninstall_spelling",
 ]

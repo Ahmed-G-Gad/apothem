@@ -27,6 +27,7 @@ from apothem.lib.install_ledger import (
     latest_record,
     ledger_path,
     read_records,
+    require_writable,
 )
 
 
@@ -428,6 +429,33 @@ def test_final_line_nested_too_deep_reads_as_a_torn_append(tmp_path: Path) -> No
     assert [r.install_id for r in read_records("codex", state_root=state)] == [
         record.install_id
     ]
+
+
+def test_a_ledger_whose_only_record_is_cut_off_is_damaged(tmp_path: Path) -> None:
+    """Reading it as empty would let an install start over a record that is lost."""
+    path = ledger_path("codex", state_root=tmp_path)
+    path.parent.mkdir(parents=True)
+    path.write_text('{"harness": "codex", "ro', encoding="utf-8")
+    with pytest.raises(LedgerError, match="only record is cut off"):
+        read_records("codex", state_root=tmp_path)
+
+
+def test_a_folder_at_the_ledger_path_is_damage(tmp_path: Path) -> None:
+    ledger_path("codex", state_root=tmp_path).mkdir(parents=True)
+    with pytest.raises(LedgerError, match="is not a file"):
+        read_records("codex", state_root=tmp_path)
+
+
+def test_require_writable_writes_nothing(tmp_path: Path) -> None:
+    require_writable("codex", state_root=tmp_path)  # absent: the append makes it
+    assert not ledger_path("codex", state_root=tmp_path).exists()
+    record = LedgerRecord.create(harness="codex", root="/r", kind="install")
+    append_record(record, state_root=tmp_path)
+    before = ledger_path("codex", state_root=tmp_path).read_bytes()
+
+    require_writable("codex", state_root=tmp_path)
+
+    assert ledger_path("codex", state_root=tmp_path).read_bytes() == before
 
 
 def test_an_install_record_keeps_the_interpreter_it_wrote_into_hooks() -> None:

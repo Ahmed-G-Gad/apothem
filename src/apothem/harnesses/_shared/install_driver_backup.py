@@ -30,6 +30,7 @@ from .install_driver_pathsafety import (
 from .install_driver_retention import apply_retention
 from .install_driver_shared import HOME_BACKUP_SEGMENT, home_backup_relative
 from .install_driver_types import (
+    MaterializationError,
     MaterializationResult,
     MaterializationRun,
     _result,
@@ -528,8 +529,32 @@ def finalize_install(
 
     Returns:
         *run* itself.
+
+    Raises:
+        MaterializationError: When the record cannot be written, though the
+            install found the ledger ready before its first write (a full disk,
+            say). Its run lists the files, which stay as they were written.
+        RealHomeWriteError: When a test would write the ledger in the real home.
     """
-    record_install(run, root=root, missing_before=missing_before)
+    try:
+        record_install(run, root=root, missing_before=missing_before)
+    except home_write_guard.RealHomeWriteError:
+        raise
+    except (OSError, install_ledger.LedgerError) as exc:
+        unrecorded = _result(
+            "error",
+            "record_install",
+            install_ledger.ledger_path(run.harness),
+            f"the files were written, but the install could not be recorded ({exc})",
+            detail={
+                "fix": "Fix what stopped the record (a full disk or a missing "
+                "permission, say), then run the command again. Until then an "
+                "uninstall or a rollback does not know these files."
+            },
+        )
+        raise MaterializationError(
+            f"install not recorded: {exc}", run.extend([unrecorded])
+        ) from exc
     return run
 
 

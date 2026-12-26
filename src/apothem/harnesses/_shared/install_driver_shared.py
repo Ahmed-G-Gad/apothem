@@ -406,6 +406,17 @@ class UserLevelGate:
         holders = index.holders_of(path)
         return retained_result(path, holders) if holders else None
 
+    def users(self, path: str | Path) -> tuple[str, ...]:
+        """Return the label of each other install that holds *path*.
+
+        Returns:
+            The labels; empty when none holds it or the ledger cannot be read.
+        """
+        index = self._holders()
+        if index is None:
+            return ()
+        return tuple(holder.label for holder in index.holders_of(path))
+
     def recorded_elsewhere(
         self, path: str | Path
     ) -> tuple[tuple[str, LedgerTarget], ...]:

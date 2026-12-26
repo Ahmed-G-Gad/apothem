@@ -377,6 +377,9 @@ def run_install(
     raises undoes the whole pass. Its results come last. On a dry run it is
     called too and must only preview.
 
+    The harness's ledger is opened for writing before the first write, so an
+    install that could not be recorded stops with nothing written.
+
     A project root that is the account home is refused before anything is
     written while a pytest test runs (see
     :func:`apothem.lib.home_write_guard.refuse_project_root_at_home`).
@@ -388,6 +391,7 @@ def run_install(
         MaterializationError: When validation finds an error, before anything is
             written, or when a write fails, after the writes were undone. Its
             ``run`` lists a write as made only when the undo left it in place.
+        OSError: When the system refuses the ledger, before anything is written.
     """
     from apothem.harnesses._shared import install_driver
 
@@ -463,6 +467,7 @@ def run_install(
         atomic_io.advisory_lock(_install_lock_path(harness_name, root)),
         recording_writes() as pending,  # the writes *results* does not list yet
     ):
+        install_ledger.require_writable(harness_name)
         if harness_root is not None:
             not_made = _ensure_directory(harness_root, operation="harness_root")
             raise_on_error(harness_name, () if not_made is None else (not_made,))

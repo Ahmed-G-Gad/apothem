@@ -33,7 +33,7 @@ from apothem.cli._helpers import (
     _with_commands,
 )
 from apothem.cli._json_formatter import emit_json
-from apothem.cli._ledger_state import require_readable_ledger
+from apothem.cli._ledger_state import require_ledger
 from apothem.cli._materialize import print_adapter_warnings
 from apothem.harnesses._shared.install_driver import (
     MaterializationError,
@@ -101,7 +101,7 @@ def diff(
         return
 
     try:
-        require_readable_ledger(harness_id)
+        require_ledger(harness_id, writing=False)
         run = _with_commands(
             _dry_run_plan(entry, adapter, project_root, shared_profile),
             harness_id,

@@ -492,7 +492,7 @@ def rollback_install(
             harness_name, root=root, allowed_root=allowed_root, home=home, keep=keep
         )
     results: list[MaterializationResult] = []
-    sharing = SharedReversal(gate, prior)
+    sharing = SharedReversal(gate, record, prior)
     for recorded in reversed(record.targets):
         result: MaterializationResult | None = None
         if recorded.mode == "sweep_stale" and not _still_swept(
@@ -537,6 +537,8 @@ def rollback_install(
                     allowed_root=target_root,
                     recorded=recorded,
                 )
+        if shared:
+            sharing.note_unused(recorded, result)
         if result is not None:
             results.append(result)
     results.extend(

@@ -57,7 +57,7 @@ from apothem.harnesses._shared.install_driver_sharedback import (
 )
 from apothem.harnesses._shared.install_driver_written import kept_file_warnings
 from apothem.harnesses._shared.user_setting import remove_user_setting
-from apothem.lib import install_ledger
+from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.install_ledger import LedgerRecord
 
 
@@ -325,22 +325,36 @@ def _report_unsettled(run: _RollbackRun, tally: _RollbackTally) -> None:
 
     A file one harness could not put back, or kept because another one uses it,
     comes back or goes when that one is rolled back too, in the same run or not.
+    So a path is reported once, as the last harness that kept it left it, and
+    not at all when another warning of the run names it.
     """
     settled = {
         os.path.normpath(str(row["path"]))
-        for row in tally.results
-        if row.get("outcome") in {"created", "updated"}
+        for row in (*tally.results, *tally.warnings)
+        if row.get("outcome") in {"created", "updated", "advisory", "warning"}
     }
-    for harness_id, result in tally.unsettled:
-        paths = result.detail.get(SHARED_PATHS, result.path).split("\n")
-        left = [path for path in paths if os.path.normpath(path) not in settled]
+    listed = [
+        result.detail.get(SHARED_PATHS, result.path).split("\n")
+        for _, result in tally.unsettled
+    ]
+    last = {
+        os.path.normpath(path): index
+        for index, paths in enumerate(listed)
+        for path in paths
+    }
+    for index, (harness_id, result) in enumerate(tally.unsettled):
+        paths = listed[index]
+        left = [
+            path
+            for path in paths
+            if (key := os.path.normpath(path)) not in settled and last[key] == index
+        ]
         if not left:
             continue
         warning = result
         if SHARED_PATHS in result.detail and len(left) < len(paths):
-            warning = (
-                kept_version_warning(left, result.detail.get(SHARED_USERS)) or result
-            )
+            users = result.detail.get(SHARED_USERS, "").splitlines()
+            warning = kept_version_warning(left, users) or result
         tally.warnings.append(_advisory(harness_id, warning))
         if run.fmt != "json":
             _print_left(run, harness_id, warning)
@@ -471,21 +485,55 @@ def _rollback_harness(
     if not stopped and callable(after_rollback) and harness_root is not None:
         after = after_rollback(record, harness_root=harness_root)
     if not stopped:
-        install_ledger.append_record(
-            LedgerRecord.create(
-                harness=entry.package_key,
-                root=install_root,
-                kind="rollback",
-                targets=install_driver.backup_ledger_targets(target_results),
-                install_id=record.install_id,
-            )
-        )
+        target_results = [
+            *target_results,
+            *_end_install(entry.package_key, install_root, record, target_results),
+        ]
         install_driver.apply_retention(entry.package_key)
         # Once no project has the harness any more, the setting goes too.
         after = [*after, *remove_user_setting(entry.package_key)]
     _record_rollback_results(run, tally, harness_id, record, target_results)
     _record_after_rollback(run, tally, harness_id, after)
     return True
+
+
+def _end_install(
+    package_key: str,
+    install_root: Path,
+    record: LedgerRecord,
+    target_results: list[MaterializationResult],
+) -> list[MaterializationResult]:
+    """Append the rollback of *record* to the ledger, which ends that install.
+
+    Returns:
+        The error to report when the record could not be written (a disk that
+        filled up, say); the files are rolled back either way.
+    """
+    entry = LedgerRecord.create(
+        harness=package_key,
+        root=install_root,
+        kind="rollback",
+        targets=install_driver.backup_ledger_targets(target_results),
+        install_id=record.install_id,
+    )
+    try:
+        install_ledger.append_record(entry)
+    except home_write_guard.RealHomeWriteError:
+        raise
+    except OSError as exc:
+        return [
+            MaterializationResult(
+                outcome="error",
+                operation="record_rollback",
+                path=str(install_ledger.ledger_path(package_key)),
+                message=(
+                    "the files are rolled back, but the rollback could not be "
+                    f"recorded ({exc}). Fix what stopped it, then run the command "
+                    "again"
+                ),
+            )
+        ]
+    return []
 
 
 def _record_after_rollback(
@@ -547,8 +595,8 @@ def _rollback_record(
     reversed is refused: reversing it again would remove what came after.
 
     Raises:
-        _RollbackRefusedError: When the ledger is corrupted, holds no such
-            record, or the record was already reversed.
+        _RollbackRefusedError: When the ledger is corrupted, cannot be read or
+            added to, holds no such record, or the record was already reversed.
     """
     install_id = run.install_id
     try:
@@ -582,12 +630,7 @@ def _rollback_record(
             "is damaged; run 'apothem doctor' for the fix.",
         ) from exc
     except OSError as exc:
-        closed = ledger_error(harness_id, exc)
-        raise _RollbackRefusedError(
-            closed,
-            f"[red]✗[/] {harness_id} rollback failed: {escape(closed.reason)} "
-            f"{escape(closed.fix)}",
-        ) from exc
+        raise _closed_ledger(harness_id, exc) from exc
 
     if record is None:
         reason = (
@@ -609,7 +652,23 @@ def _rollback_record(
         raise _RollbackRefusedError(
             no_record, f"[red]✗[/] {harness_id} rollback failed: {escape(reason)}."
         )
+    try:
+        install_ledger.require_writable(package_key)
+    except OSError as exc:
+        raise _closed_ledger(harness_id, exc, writing=True) from exc
     return record
+
+
+def _closed_ledger(
+    harness_id: str, exc: OSError, *, writing: bool = False
+) -> _RollbackRefusedError:
+    """Return the refusal for a ledger the system would not open."""
+    closed = ledger_error(harness_id, exc, writing=writing)
+    return _RollbackRefusedError(
+        closed,
+        f"[red]✗[/] {harness_id} rollback failed: {escape(closed.reason)} "
+        f"{escape(closed.fix)}",
+    )
 
 
 def _kept_by_rollback(

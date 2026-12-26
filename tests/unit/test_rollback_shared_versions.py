@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 import shutil
 from pathlib import Path
 
@@ -18,16 +19,19 @@ from click.testing import CliRunner
 
 from apothem.cli import main
 from apothem.harnesses._shared import install_driver
+from apothem.harnesses._shared.install_driver_sharedback import kept_version_warning
+from apothem.harnesses._shared.install_driver_types import (
+    RESTORE_REMOVED,
+    RESTORE_SHARED,
+)
 from apothem.lib import install_ledger
 
 _SKILL = "optimize"
 
 
-@pytest.fixture
-def earlier(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Return an earlier release's source: one skill has other text and one file more."""
-    monkeypatch.setattr(install_driver, "BACKUP_ROOT", tmp_path / "backups")
-    source = tmp_path / "earlier" / "apothem"
+def _release(base: Path, name: str) -> Path:
+    """Return the source of a release *name*: one skill has other text and a file more."""
+    source = base / name / "apothem"
     shutil.copytree(
         install_driver.APOTHEM_SRC,
         source,
@@ -35,14 +39,30 @@ def earlier(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     )
     skill = source / "skills" / _SKILL
     text = (skill / "SKILL.md").read_text(encoding="utf-8")
-    (skill / "SKILL.md").write_text(text + "\nearlier\n", encoding="utf-8")
+    (skill / "SKILL.md").write_text(f"{text}\n{name}\n", encoding="utf-8")
     (skill / "scripts").mkdir(exist_ok=True)
-    (skill / "scripts" / "earlier.py").write_text("earlier\n", encoding="utf-8")
+    (skill / "scripts" / f"{name}.py").write_text(f"{name}\n", encoding="utf-8")
     return source
 
 
+@pytest.fixture(scope="module")
+def releases(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    """Return the sources of two releases before this one, the older first."""
+    base = tmp_path_factory.mktemp("releases")
+    return _release(base, "earlier"), _release(base, "middle")
+
+
+@pytest.fixture
+def earlier(
+    releases: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Path:
+    """Return the older source, with the backups in a folder of the test's own."""
+    monkeypatch.setattr(install_driver, "BACKUP_ROOT", tmp_path / "backups")
+    return releases[0]
+
+
 class _Machine:
-    """A home with Codex and one Windsurf project, both able to use ~/.agents/skills."""
+    """A home with Codex and one project, both able to use ~/.agents/skills."""
 
     def __init__(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         self._patch = monkeypatch
@@ -64,7 +84,8 @@ class _Machine:
         """Roll *harness* back through the CLI; return its output on one line."""
         args = ["rollback", "--harness", harness, "--project", str(self.project)]
         result = CliRunner().invoke(main, [*args, "--yes", *extra])
-        assert result.exit_code == 0, result.output
+        # With "all", the tools that have no install here fail one by one.
+        assert result.exit_code == (2 if harness == "all" else 0), result.output
         return result.output.replace("\n", " ") if not extra else result.output
 
     @staticmethod
@@ -221,3 +242,146 @@ def test_a_tool_whose_record_has_no_digests_keeps_the_version_there(
 
     shared = f".agents/skills/{_SKILL}/SKILL.md"
     assert machine.snapshot()[shared] == current[shared]
+
+
+@pytest.mark.parametrize("back", [*_ORDERS, ("all",)], ids="-".join)
+def test_a_skill_the_user_edited_comes_back(
+    machine: _Machine, back: tuple[str, ...]
+) -> None:
+    """The first update backs the edit up; no install records what it holds."""
+    machine.skill.joinpath("SKILL.md").write_text("mine\n", encoding="utf-8")
+    machine.skill.joinpath("notes.md").write_text("notes\n", encoding="utf-8")
+    before = machine.snapshot()
+    for harness in ("codex", "windsurf"):
+        machine.install(harness)
+    assert machine.snapshot() != before
+
+    outputs = [machine.rollback(harness) for harness in back]
+
+    assert machine.snapshot() == before
+    assert "Warning" not in outputs[-1]
+
+
+@pytest.mark.parametrize("back", _ORDERS, ids="-".join)
+def test_a_version_whose_install_is_reversed_is_passed_over(
+    machine: _Machine, releases: tuple[Path, Path], back: tuple[str, str]
+) -> None:
+    before = machine.snapshot()
+    machine.install("codex", releases[1])
+    machine.install("windsurf")
+
+    for harness in back:
+        output = machine.rollback(harness)
+
+    assert machine.snapshot() == before
+    assert "Warning" not in output
+
+
+@pytest.mark.parametrize("back", _ORDERS, ids="-".join)
+def test_first_installs_leave_nothing_in_either_order(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    earlier: Path,
+    back: tuple[str, str],
+) -> None:
+    """Codex creates every shared path; Windsurf finds them in place."""
+    machine = _Machine(tmp_path, monkeypatch)
+    for harness in ("codex", "windsurf"):
+        machine.install(harness, earlier)
+
+    for harness in back:
+        output = machine.rollback(harness)
+
+    assert machine.snapshot() == {}
+    assert "Warning" not in output
+
+
+def test_a_skill_apothem_found_in_place_stays_with_a_warning(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, earlier: Path
+) -> None:
+    """The same files were there before any install, so they may be the user's."""
+    machine = _Machine(tmp_path, monkeypatch)
+    machine.install("codex", earlier)
+    # The copy stays while the record that Apothem made it goes.
+    kept = tmp_path / "kept"
+    shutil.copytree(machine.skill, kept)
+    machine.rollback("codex")
+    shutil.copytree(kept, machine.skill)
+    machine.install("windsurf", earlier)
+
+    output = machine.rollback("windsurf")
+
+    assert machine.skill.is_dir()
+    assert "stays, though no install uses it now" in output
+    assert "Delete it if you do not want it" in output
+
+
+@pytest.mark.parametrize("gone", ["deleted", "linked"])
+def test_a_shared_skill_that_is_gone_gets_no_advice_about_its_version(
+    machine: _Machine, tmp_path: Path, gone: str
+) -> None:
+    """The path no longer holds the update's version, so nothing keeps it."""
+    for harness in ("codex", "windsurf"):
+        machine.install(harness)
+    shutil.rmtree(machine.skill)
+    if gone == "linked":
+        elsewhere = tmp_path / "elsewhere"
+        elsewhere.mkdir()
+        machine.skill.symlink_to(elsewhere, target_is_directory=True)
+
+    output = machine.rollback("codex")
+
+    assert "keeps the version the update wrote" not in output
+
+
+@pytest.mark.parametrize(
+    ("users", "said"),
+    [
+        (["a"], "because a uses it. Roll that install back too"),
+        (["a", "b"], "because a and b use it. Roll those installs back too"),
+        (["a", "b", "c"], "because a, b and c use it. Roll those installs back too"),
+        (["a", "b", "c", "d", "e"], "because a, b, c and 2 more use it."),
+    ],
+    ids=["one", "two", "three", "five"],
+)
+def test_the_warning_names_the_installs_in_a_sentence(
+    users: list[str], said: str
+) -> None:
+    row = kept_version_warning(["/home/me/skill"], users)
+
+    assert row is not None
+    assert said in row.message
+
+
+def test_the_ledger_knows_each_way_a_rollback_puts_a_path_back() -> None:
+    """The ledger names the modes itself, because it may not import the driver."""
+    assert {RESTORE_REMOVED, RESTORE_SHARED} == install_ledger.PUT_BACK_MODES
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_reversing_a_run_of_installs_restores_what_was_there(
+    seed: int,
+    releases: tuple[Path, Path],
+    earlier: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Whatever installs a seed draws, their rollbacks in any order undo them all."""
+    draw = random.Random(seed)  # noqa: S311 - a repeatable choice, not a secret
+    machine = _Machine(tmp_path, monkeypatch)
+    tools = ("codex", "windsurf", "zed")
+    for harness in draw.choices(tools, k=draw.randint(0, 2)):
+        machine.install(harness, earlier)
+    if machine.skill.is_dir() and draw.random() < 0.6:
+        machine.skill.joinpath("SKILL.md").write_text("mine\n", encoding="utf-8")
+    before = machine.snapshot()
+    updates = draw.choices(tools, k=draw.randint(1, 3))
+    for harness, source in zip(updates, (releases[1], None, None), strict=False):
+        machine.install(harness, source)
+    draw.shuffle(updates)
+
+    for harness in updates:
+        output = machine.rollback(harness)
+
+    assert machine.snapshot() == before
+    assert "Warning" not in output
