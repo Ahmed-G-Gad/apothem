@@ -69,7 +69,7 @@ nothing.
 | `true`, `false` | A boolean. `false` on a usage window, such as `orchestration.limits.pause_at_spend_percent`, means never ask for it. |
 | `[...]`, `{...}` | A list or a map. |
 | A number, where the schema wants one (`orchestration.*` limits, `review.round_cap`) | A number. |
-| `null` or `~`, where the schema allows it | Null, which turns a limit off or clears a cap, a tier model or `document.default_format`. |
+| `null` or `~`, where the schema allows it | Null, which turns a limit off or clears a cap, a tier model or `document.default_format`, or turns `instructions.file` off. |
 
 ```bash
 apothem profile set orchestration.blender false
@@ -96,9 +96,12 @@ apothem profile instructions
 ```
 
 An empty text, one that is not UTF-8 or is larger than 256 KiB, and one that
-holds Apothem's own marker lines are refused with `instructions.not_saved`. With
-`--json`, `tools` lists each harness with its `files`, the `update` commands it
-needs, and its `state`:
+holds Apothem's own marker lines are refused with `instructions.not_saved`. So is
+any text while `instructions.file` is `null`. With `--json`, `tools` lists each
+harness except GLM: its `harness` id and `name`, its `files`, the `update` commands
+it needs, `cut` (`true` when the text was shortened to the tool's size limit), and
+its `state`. A tool that several projects have is `old` when one of them needs an
+update:
 
 | `state` | Meaning |
 |---|---|
@@ -106,6 +109,8 @@ needs, and its `state`:
 | `old` | It has an earlier version, text you have since removed, or none. Run its `update` commands. |
 | `pointer` | It has no private copy; the project's file tells it where your file is. |
 | `none` | You have no text for this tool, and it holds none. |
+| `unread` | OpenClaw only: no workspace has Apothem's rules file, so the text is not loaded. |
+| `leftover` | Apothem is not installed in that tool any more, but a private copy is still there. `update` has the uninstall command that takes it out. |
 | `not-installed` | Apothem is not installed in that tool. |
 
 [Personal instructions](/docs/reference/personal-instructions) says where each
@@ -140,7 +145,12 @@ Every command that reads the profile checks it and reports all problems at once.
   suggested value.
 - **JSON output** gives the first problem in `error`, and all of them in its
   `errors` array (`code`, `field`, `reason`, `fix`, `safe_value`).
-- **`profile.managed_block_marker`** means a key or a value contains
+- **`profile.instructions_unreadable`** means the file with your
+  [standing instructions](/docs/reference/personal-instructions) cannot be read, or
+  the one `instructions.file` names is missing. Correct the file, or set the key to
+  `null`.
+- **`profile.managed_block_marker`** means a key, a value or your standing
+  instructions contain
   `<!-- BEGIN APOTHEM MANAGED BLOCK -->` or `<!-- END APOTHEM MANAGED BLOCK -->`.
   Apothem puts those lines around its text in instruction files, so remove them
   from the profile. `field` says where, for example `rules.2`. The value is not

@@ -33,6 +33,9 @@ An install records the SHA-256 of every file it writes in the install record,
   a settings file or a hooks file, which it backs up first;
 - the `memory/`, `contexts/` and `learning/` folders under `.apothem/`, when no
   other install uses them (see [Data folders](#data-folders));
+- the private copy of your
+  [standing instructions](/docs/reference/personal-instructions) in your home
+  directory, when no other project has that harness;
 - the folders the install created, and any folder inside a skill or another
   folder Apothem copied, once they are empty.
 
@@ -40,8 +43,8 @@ Everything else stays. A `Warning:` line lists each Apothem file you edited, eac
 file of yours under an Apothem name or inside a folder Apothem copied, and
 anything behind a link. A file you put directly in a folder such as
 `.apothem/support/hooks/` stays without a warning, and while it is there the
-harness still reads as installed. The `plans/` folder and your profile are never
-removed. To take out a BEGIN marker whose END marker is gone, which the
+harness still reads as installed. The `plans/` folder, your profile and the file with your
+standing instructions are never removed. To take out a BEGIN marker whose END marker is gone, which the
 uninstall also leaves, see
 [Troubleshooting](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker).
 

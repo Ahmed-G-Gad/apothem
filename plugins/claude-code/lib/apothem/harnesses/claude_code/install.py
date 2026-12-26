@@ -387,7 +387,7 @@ def install(
     # CLAUDE.md is the instruction file this install writes, so it also names
     # where the install placed the support files the corpus cites.
     body = with_support_announcement(
-        project(for_harness, _HARNESS_ID).managed_block_body,
+        project(for_harness, _HARNESS_ID, harness_root).managed_block_body,
         _HARNESS_NAME,
         harness_root,
     )

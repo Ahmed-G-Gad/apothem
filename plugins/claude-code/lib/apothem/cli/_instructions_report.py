@@ -16,9 +16,14 @@ from rich.markup import escape
 from apothem.cli._helpers import _CliUserError, _write_profile_text_safely
 from apothem.cli._json_formatter import emit_json
 from apothem.harnesses._shared.install_driver_types import MaterializationRun
-from apothem.harnesses._shared.install_driver_verify import profile_anchor_targets
-from apothem.harnesses._shared.user_file import install_roots
-from apothem.harnesses._shared.user_instructions_copy import check_user_instructions
+from apothem.harnesses._shared.install_driver_verify import (
+    block_carries,
+    profile_anchor_targets,
+)
+from apothem.harnesses._shared.user_instructions_copy import (
+    check_user_instructions,
+    leftover_copy,
+)
 from apothem.lib import install_ledger
 from apothem.lib.harness_instruction_files import INSTRUCTION_FILES
 from apothem.lib.harness_materializer import (
@@ -28,7 +33,8 @@ from apothem.lib.harness_materializer import (
     remove_managed_block,
 )
 from apothem.lib.harness_registry import HarnessRegistryEntry, get_harness_entry
-from apothem.lib.next_command import inline_command
+from apothem.lib.next_command import command_parts, inline_command
+from apothem.lib.private_folder import active_roots
 from apothem.lib.profile import (
     coerce_profile,
     load_profile_file,
@@ -62,9 +68,12 @@ __all__ = [
 
 #: ``current``: the file holds this version. ``old``: another version, or none
 #: yet. ``pointer``: the project's file says where the user's own is. ``none``:
-#: the text has nothing for this tool. ``not-installed``: Apothem is not
-#: installed for it.
-State = Literal["current", "old", "pointer", "none", "not-installed"]
+#: the text has nothing for this tool. ``unread``: no file the tool loads could
+#: be written, as for OpenClaw without a workspace. ``leftover``: Apothem is not installed for
+#: it, but a private copy is still there. ``not-installed``: neither is.
+State = Literal[
+    "current", "old", "pointer", "none", "unread", "leftover", "not-installed"
+]
 
 
 @dataclass(frozen=True)
@@ -77,7 +86,8 @@ class ToolReport:
     files: tuple[str, ...] = ()
     #: The tool's size limit left part of the text out.
     cut: bool = False
-    #: The commands that bring an ``old`` tool up to date.
+    #: The commands that bring an ``old`` or ``unread`` tool up to date, or take a ``leftover``
+    #: copy out.
     update: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, object]:
@@ -122,16 +132,6 @@ class _Tool:
         old: list[Path] | None = None,
     ) -> ToolReport:
         """Return the row; *old* names the roots that need an update."""
-        in_project = INSTRUCTION_FILES[self.entry.public_id].carrier != "anchor"
-        commands = [
-            inline_command(
-                "update",
-                harness=self.entry.public_id,
-                project=root if in_project else None,
-                profile=self.profile_path,
-            )
-            for root in old or ()
-        ]
         return ToolReport(
             self.entry.public_id,
             self.entry.display_name,
@@ -139,59 +139,98 @@ class _Tool:
             tuple(str(path) for path in files or ()),
             cut=state == "current"
             and any(CUT_MARK in _block(path) for path in files or ()),
-            update=tuple(commands),
+            update=tuple(self._update(root) for root in old or ()),
         )
+
+    def _update(self, root: Path) -> str:
+        """Return the command that updates the install in *root*."""
+        file = INSTRUCTION_FILES[self.entry.public_id]
+        in_home = file.carrier == "anchor"
+        command, words = command_parts(
+            "update",
+            harness=self.entry.public_id,
+            project=None if in_home else root,
+            profile=self.profile_path,
+        )
+        extra = [words] if words else []
+        if in_home and file.root_variable and file.moved(root):
+            extra.append(f"{file.root_variable} set to {root}")
+        return f"{command} with {' and '.join(extra)}" if extra else command
 
 
 def _home_report(tool: _Tool) -> ToolReport:
     """Return the row of a tool whose own instruction file carries the text."""
-    root = tool.roots[-1]
-    files = profile_anchor_targets(
-        tool.entry.package_key, harness_root=root, project_root=None
-    )
-    blocks = [_block(path) for path in files]
+    key, harness_id = tool.entry.package_key, tool.entry.public_id
     config = coerce_profile(tool.for_tool).instructions
-    holds_text = any(HEADING in block for block in blocks)
-    if not for_harness(config, tool.entry.public_id):
-        if holds_text:
-            return tool.report("old", files, old=[root])
+    nothing = not for_harness(config, harness_id)
+    files: list[Path] = []
+    old: list[Path] = []
+    named = False
+    for root in tool.roots:
+        anchors = profile_anchor_targets(key, harness_root=root, project_root=None)
+        files.extend(anchors)
+        blocks = [_block(path) for path in anchors]
+        wanted = project(tool.for_tool, harness_id, root).standing_instructions.strip()
+        if nothing:
+            held = not any(HEADING in block for block in blocks)
+        else:
+            held = bool(blocks) and all(
+                block_carries(key, block, wanted) for block in blocks
+            )
+        old.extend([] if held else [root])
+        named = named or digest_in(wanted) is None
+    if old:
+        return tool.report("old", files, old=old)
+    if nothing:
         return tool.report("none")
-    wanted = project(tool.for_tool, tool.entry.public_id).standing_instructions
-    if blocks and all(wanted in block for block in blocks):
-        return tool.report("current", files)
-    return tool.report("old", files, old=[root])
+    loaded = INSTRUCTION_FILES[harness_id].file().name
+    if loaded not in {path.name for path in files}:
+        return tool.report("unread", files, old=[tool.roots[-1]])
+    return tool.report("pointer" if named else "current", files)
 
 
 def _project_report(tool: _Tool) -> ToolReport:
-    """Return the row of a tool that is installed per project."""
-    copies = check_user_instructions(tool.entry.package_key, tool.profile)
-    if copies:
-        files = [Path(copy.target) for copy in copies]
-        if all(copy.status == "faithful" for copy in copies):
-            return tool.report("current", files)
-        return tool.report("old", files, old=[tool.roots[-1]])
+    """Return the row of a tool that is installed per project.
+
+    Its private copy counts, and so does the line in each project's file.
+    """
+    key = tool.entry.package_key
     config = coerce_profile(tool.for_tool).instructions
-    if not for_harness(config, tool.entry.public_id):
-        return tool.report("none")
-    names: list[Path] = []
-    silent: list[Path] = []
+    wanted = bool(for_harness(config, tool.entry.public_id))
+    copies = check_user_instructions(key, tool.profile)
+    held = [Path(copy.target) for copy in copies]
+    named: list[Path] = []
+    old: list[Path] = []
     for root in tool.roots:
-        files = profile_anchor_targets(
-            tool.entry.package_key, harness_root=None, project_root=root
-        )
-        named = bool(files) and all(HEADING in _block(path) for path in files)
-        names.extend(files)
-        silent.extend([] if named else [root])
-    return tool.report("old" if silent else "pointer", names, old=silent)
+        files = profile_anchor_targets(key, harness_root=None, project_root=root)
+        says = [HEADING in _block(path) for path in files]
+        if files and (all(says) if wanted else not any(says)):
+            named.extend(files)
+        else:
+            old.append(root)
+            held.extend(files)
+    if not old and any(copy.status != "faithful" for copy in copies):
+        old = [tool.roots[-1]]
+    if old:
+        return tool.report("old", held, old=old)
+    if not wanted:
+        return tool.report("none")
+    return tool.report("current", held) if copies else tool.report("pointer", named)
 
 
 def _report(
     harness_id: str, profile: dict[str, object], profile_path: Path | None
 ) -> ToolReport:
     entry = get_harness_entry(harness_id)
-    roots = tuple(install_roots(entry.package_key))
+    roots = tuple(active_roots(entry.package_key))
     if not roots:
-        return ToolReport(harness_id, entry.display_name, "not-installed")
+        left = leftover_copy(entry.package_key)
+        if left is None:
+            return ToolReport(harness_id, entry.display_name, "not-installed")
+        take_out = inline_command("uninstall", harness=harness_id, project=Path())
+        return ToolReport(
+            harness_id, entry.display_name, "leftover", (str(left),), update=(take_out,)
+        )
     tool = _Tool(entry, profile, roots, profile_path)
     try:
         if INSTRUCTION_FILES[harness_id].carrier == "anchor":
@@ -278,10 +317,8 @@ def repeated_text_advisories(
     if not config.text:
         return []
     notes: list[dict[str, object]] = []
-    for item in run.results:
-        if item.operation not in _BLOCK_WRITES:
-            continue
-        path = Path(item.path)
+    written = [item.path for item in run.results if item.operation in _BLOCK_WRITES]
+    for path in map(Path, dict.fromkeys(written)):
         text = _read(path)
         if digest_in(extract_managed_block(text) or "") is None:
             continue
@@ -343,8 +380,8 @@ def save_instructions(raw: bytes, profile_path: Path) -> Path:
     except _CliUserError as exc:
         raise _refused(
             exc.reason,
-            f"Check that you can write to {path} and that no link leads it out of your"
-            " home folder, or name another file with: apothem profile set"
+            f"Check that you can write to {path} and that it is a file, not a link. To"
+            " keep the text elsewhere, name that file with: apothem profile set"
             " instructions.file PATH",
         ) from exc
     return path
@@ -365,6 +402,8 @@ _STATE_TEXT: Final[dict[State, str]] = {
     "old": "Need an update",
     "pointer": "Read your file, as the project's file asks",
     "none": "Get none of it, as only_for says",
+    "unread": "Load none of it yet, as no workspace has Apothem's rules file",
+    "leftover": "Not installed any more, but a copy is still there",
     "not-installed": "Not installed",
 }
 
@@ -407,6 +446,12 @@ def show_instructions(
         con.print(
             f"{verb} [cyan]{escape(config.path)}[/] ({len(config.text):,} characters)"
         )
+    elif config.file is None:
+        con.print(
+            "Your standing instructions are off: instructions.file is null in the"
+            " profile. To use them, run: apothem profile set instructions.file"
+            f" {DEFAULT_FILE}"
+        )
     else:
         con.print(
             "You have no standing instructions yet. Save the text you want every"
@@ -427,7 +472,8 @@ def _print_tools(con: Console, reports: list[ToolReport], *, has_text: bool) -> 
         ]
         if state == "old" and not has_text:
             label = "Still hold an earlier text"
-        if names and state != "not-installed" and (has_text or state == "old"):
+        shown = state in {"old", "leftover"} or (has_text and state != "not-installed")
+        if names and shown:
             con.print(f"  {label}: {', '.join(names)}")
     commands = [command for report in reports for command in report.update]
     if commands:

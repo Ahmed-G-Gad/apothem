@@ -170,13 +170,14 @@ def _add(harness: str, setting: UserSetting, *, dry_run: bool) -> Results:
     return (result,)
 
 
-def remove_user_setting(harness: str) -> Results:
+def remove_user_setting(harness: str, *, gone: Path | None = None) -> Results:
     """Take out the setting an install added, once no project needs it.
 
     Call it after the uninstall or rollback was recorded in the ledger.
 
     Args:
         harness: The harness's package key.
+        gone: A project where the harness was found not to be installed.
 
     Returns:
         The write's or removal's result; empty when there is nothing to do.
@@ -188,13 +189,13 @@ def remove_user_setting(harness: str) -> Results:
         _OPERATION,
         setting.file(),
         _record_path(harness),
-        lambda: _remove(harness, setting),
+        lambda: _remove(harness, setting, gone),
     )
 
 
-def _remove(harness: str, setting: UserSetting) -> Results:
+def _remove(harness: str, setting: UserSetting, gone: Path | None) -> Results:
     added = _read_record(harness)
-    if added is None or user_file.still_installed(harness):
+    if added is None or user_file.still_installed(harness, gone=gone):
         return ()
     results = _take_out(harness, setting, added)
     if not any(result.outcome == "warning" for result in results):

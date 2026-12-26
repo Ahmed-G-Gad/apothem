@@ -29,18 +29,21 @@ Nothing changes in your tools until the file exists.
 
 ## What a tool gets
 
-The text goes at the end of Apothem's block in the tool's own instruction file, under the
-heading "The user's standing instructions". Your own text around the block stays; if it
-did not end with a line break, one is added. Four things are adapted:
+The text goes into Apothem's block in the tool's own instruction file, after your profile,
+under the heading "The user's standing instructions". Your own text around the block
+stays; if it did not end with a line break, one is added. Four things are adapted:
 
 - **Headings** move down as many levels as they need to sit under that heading.
 - **The order of precedence** is stated: what you say in the conversation comes first,
   then this text, then Apothem's own rules and defaults.
 - **Names of other tools.** Where a line names a model, command or setting this tool does
   not have, the assistant is told to keep its intent and use what the tool has.
-- **The size limit** of the tool, where its vendor names one. What you keep in that file
-  yourself counts too. A text that does not fit is cut at a section, and a line above it
-  tells the assistant which sections to read from your file.
+- **The size limit** of the tool, where its vendor names one. Apothem's own lines and what
+  you keep in that file yourself count too. That leaves your text at most about 19,000
+  bytes in Antigravity, 41,000 bytes in DeepSeek Harness, 12,000 characters in OpenClaw
+  and 19,500 bytes in Trae. A text that does not fit is cut at a section, or inside a long
+  one at a blank line or a list item. A line above it tells the assistant to read the rest
+  in your file and names up to eight of the missing sections.
 
 To give a section to some tools only, name its heading in the profile:
 
@@ -53,12 +56,14 @@ instructions:
       - codex
 ```
 
+A section starts with a heading, underlined ones too, or with a `<tag>` alone on its line.
 A title that names no section is reported when you install, update or run
 `apothem profile instructions`. A section left out of a tool is not kept secret from it:
 the assistant can still open your file.
 
-`file` can name another file: a relative path starts at the profile's folder. Set it to
-`null` to turn the feature off.
+`file` can name another file: a relative path starts at the profile's folder. That file must
+exist, or every command that reads the profile stops and says so. Set `file` to `null` to
+turn the feature off.
 
 ## Where each tool reads them
 
@@ -66,8 +71,11 @@ A tool that Apothem installs in your home folder has the text in the file that t
 writes there. A tool that Apothem installs in a project gets a private copy in your home
 folder, because a project's files may be shared or committed. The project's file only
 says where such a file is by default, in the same words for everyone who works on the
-project. Muse Code documents no private file, so that line is all it gets, and the
-assistant opens your file itself.
+project. An update by someone who has no standing instructions takes that line out again.
+
+The copy is written only when the tool's own folder, such as `~/.copilot`, is there. Until
+then the line in the project's file sends the assistant to your file. Run the update again
+once you have used the tool. Windsurf's copy is always written.
 
 | Harness | How it gets the text | File | Size limit | Read |
 | --- | --- | --- | --- | --- |
@@ -92,53 +100,84 @@ assistant opens your file itself.
 | [Zed](https://zed.dev/docs/ai/instructions) | Private copy | `~/.config/zed/AGENTS.md` | — | 2026-12-26 |
 
 The date is the day the linked page was read. A `—` means that Apothem found no limit that
-cuts this file. Some tools warn about a long one: Claude Code and Kiro over 40,000
-characters, Kimi Code over 32 KiB. GLM (Z.ai) runs inside other tools and has no
-instruction file of its own.
+cuts this file. Some tools warn about a long one: Kiro over 40,000 characters, Kimi Code
+over 32 KiB, and Claude Code over 40,000 characters with a 200K context window or 150,000
+and more with a 1M one. GLM (Z.ai) runs inside other tools and has no instruction file of
+its own.
 
 - **On Windows** Zed's file is `%APPDATA%\Zed\AGENTS.md`.
-- **`COPILOT_HOME` and `KIMI_CODE_HOME`** move the copy with the tool's folder. A value
-  that is not a full path, or that leads into a project, gives no copy, so the text cannot
-  be committed by mistake.
+- **A variable that moves a tool's folder,** such as `CLAUDE_CONFIG_DIR`, `CODEX_HOME`,
+  `COPILOT_HOME` or `KIMI_CODE_HOME`, moves the text with it
+  ([the list](/docs/how-to/installer-environment-variables#variables-that-move-a-tools-folder)).
+  When it leads into a project or a repository, or is not a full path, the tool gets only
+  the line that names your file, so the text is not committed by mistake. A tool's default
+  folder that you keep in Git yourself is not checked.
 - **Gemini CLI, GitHub Copilot, Grok Build, Kimi Code and Zed** keep one personal file.
-  Text you already have there stays, and Apothem adds its block to it.
+  Text you already have there stays, and Apothem adds its block to it. If a private copy's
+  file or its folder is a link, Apothem leaves it alone and says that the tool gets no copy.
+- **Hermes** does not load the file by itself. Its `apothem-disciplines` skill, which every
+  session loads, tells the assistant to read it first.
+- **Muse Code's** documentation names no path for a private file. It gets the line in the
+  project's file, and the assistant opens your file itself.
+- **OpenClaw** has the file in each workspace that exists. With a lower
+  `bootstrapMaxChars`, a long text can keep Apothem's whole rules file out
+  ([size limits](/docs/harnesses/open-claw#size-limits)).
 - **Grok Build's desktop app** documents no personal file, and only the terminal app reads
   the copy. The desktop app gets the line in the project's rules file.
 - **Gemini CLI and Antigravity** read the same file. With Apothem installed for both, the
-  file has one block, which the Antigravity install writes and removes.
-- **Devin Local** also reads `~/.claude/CLAUDE.md` unless its settings turn that off, so
-  with Claude Code installed it can see the text twice.
+  file has one block, which the Antigravity install writes and removes. After you uninstall
+  Antigravity, update Gemini CLI to give it a block of its own. An `only_for` choice for
+  one of the two decides what both read.
+- **Devin Local, OpenCode and Muse Code** can also read `~/.claude/CLAUDE.md`
+  ([when](/docs/reference/harness-registry#when-a-reader-loads-the-path)). With Apothem
+  installed for Claude Code, Muse Code gets the text that way, and the other two can see it
+  twice.
 
 ## Stay current
 
 - **After you edit the file,** run `apothem profile instructions`, then the commands it
-  names. Until then, a new session in a tool with Apothem's session-start hook is told
-  that its copy is old and reads your file.
+  names. Until then, a new session in Claude Code, Codex, CodeBuddy, GitHub Copilot, Grok
+  Build, Kiro, Qwen Code or Windsurf (Devin Local) is told that its copy is old and reads
+  your file. The other tools follow the old copy.
+- **With only the Claude Code plugin** no copy is written. Each new session is told to read
+  your file.
 - **When you tell the assistant a lasting preference,** it offers the exact edit to your
   file and makes it only if you say yes. The same holds for a project's instructions and
   its goal. The `auto-memory` rule says what is refreshed, when, and who approves.
 - **A chat app keeps its own copy.** Change it there too; no tool can do that for you.
 - **To check one tool,** run `apothem verify --harness NAME --profile PATH`, with your
   profile's path, and `--project PATH` for a tool that is installed in a project. It fails
-  when that tool's copy is old or was changed by hand.
+  when that tool's copy is old or was changed by hand. In Claude Code, Hermes, OpenClaw and
+  OpenCode more of Apothem's own lines follow the text in the block. `verify` does not
+  notice a line added there; `apothem diff` does.
 
 ## Privacy
 
-The text stays on your computer. Apothem never sends it anywhere, never writes it into a
-project, and leaves it out of every report, preview and diff it prints. Do not put
-passwords or access tokens in it, because every tool's model reads it:
-`apothem profile instructions` warns when something looks like one.
+Apothem keeps the text on your computer. It never sends it anywhere, never writes it into a
+project, and leaves it out of every report, preview and diff it prints. Each tool does send
+it to its model in every session, so do not put passwords or access tokens in it.
+`apothem profile instructions` warns about text in the form of a well-known access token. It
+does not recognize a password or any other secret.
 
 ## Remove them
 
 Delete `~/.config/apothem/user-instructions.md`, or set `instructions.file` to `null`,
-then run `apothem profile instructions` and the commands it names. `apothem uninstall`
-takes the text out of a tool together with the rest of Apothem's block, and a private copy
-goes when no project has that tool any more. Your own file stays where it is, also after
+then run `apothem profile instructions` and the commands it names. The tools keep the text
+until you do. When `instructions.file` names another file, set it to `null` before you
+delete that file.
+
+`apothem uninstall` takes the text out of a tool together with the rest of Apothem's block,
+and a private copy goes when no project has that tool any more. When you delete a project
+without an uninstall, `apothem profile instructions` lists the copy that is left and the
+command that takes it out. Your own file stays where it is, also after
 `apothem install --clean`.
 
 Before Apothem changes a file, it keeps a copy of it in `~/.apothem/backups`, so an earlier
-text can still stand there. `apothem backups prune` deletes the older copies.
+text can still stand there. `apothem backups prune --keep 1` deletes all but each tool's
+newest set and the sets a rollback still needs. It never deletes earlier versions of your
+own file in `~/.apothem/backups/<time>/profile/`, or a `clean-slate-<time>` folder. Delete
+those by hand.
 
-A copy you once pasted into a tool's file by hand is not removed. Apothem warns that the
-same text stands there twice, and you decide which one goes.
+A copy you once pasted into a tool's file by hand is not removed. When a paragraph of 60
+characters or more stands there word for word, install and update print a note that names
+the file, and you decide which copy goes. A shorter or changed text gets no note.

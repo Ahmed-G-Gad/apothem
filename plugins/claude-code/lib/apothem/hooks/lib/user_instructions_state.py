@@ -13,6 +13,7 @@ here to ``apothem.lib.user_instructions`` and
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import os
 import re
@@ -27,12 +28,17 @@ _DEFAULT_FILE: Final[str] = "user-instructions.md"
 _MAX_BYTES: Final[int] = 256 * 1024
 _BLOCK: Final[str] = "instructions"
 _BEGIN: Final[str] = "<!-- BEGIN APOTHEM MANAGED BLOCK -->"
+_END: Final[str] = "<!-- END APOTHEM MANAGED BLOCK -->"
 _HEADING: Final[str] = "# The user's standing instructions"
+#: The version of a copy, and whether it follows another profile (``--profile``).
 _MARKER: Final[re.Pattern[str]] = re.compile(
-    r"^<!-- user-instructions: ([0-9a-f]{12}) -->$", re.MULTILINE
+    r"^<!-- user-instructions: ([0-9a-f]{12})(, from another profile)? -->$",
+    re.MULTILINE,
 )
-#: The file a written copy says it came from, below the home.
-_SOURCE: Final[re.Pattern[str]] = re.compile(r"offer to add it to `~/([^`\n]+)`")
+#: A quoted YAML string.
+_QUOTED: Final[re.Pattern[str]] = re.compile(
+    r"""(?:"(?:[^"\\]|\\.)*"|'(?:[^']|'')*')(?=[ \t]*(?:#|$))"""
+)
 
 #: Contract id -> where a tool that runs Apothem's hooks from a project has the
 #: text: the variable that moves the tool's folder in the home, if any, that
@@ -97,6 +103,11 @@ def _read(path: Path) -> str:
         return ""
 
 
+def _block(text: str) -> str:
+    """Return Apothem's block in *text*; the user's own text around it is not read."""
+    return text.partition(_BEGIN)[2].partition(_END)[0]
+
+
 def _named_file() -> str | None:
     """Return the file the profile names, or ``None`` when that is off or unclear.
 
@@ -107,11 +118,13 @@ def _named_file() -> str | None:
         return _DEFAULT_FILE
     if path.stat().st_size > _MAX_BYTES:
         return None
-    lines = iter(path.read_text(encoding="utf-8-sig").splitlines())
+    text = path.read_text(encoding="utf-8-sig")
+    lines = iter(text.splitlines())
     head = next((ln for ln in lines if re.match(rf"{_BLOCK}\s*:", ln)), None)
     if head is None:
-        return _DEFAULT_FILE
-    values = parse_block(head, _BLOCK) or {}
+        # A quoted key, or a profile on one line, is not read here.
+        return None if re.search(rf"['\"{{,]\s*{_BLOCK}\b", text) else _DEFAULT_FILE
+    named = (parse_block(head, _BLOCK) or {}).get("file", _DEFAULT_FILE)
     indent = ""
     for line in lines:
         if not line.strip() or line.lstrip().startswith("#"):
@@ -119,29 +132,55 @@ def _named_file() -> str | None:
         indent = indent or line[: len(line) - len(line.lstrip())]
         if not indent or not line.startswith(indent):
             break
+        if line.lstrip().startswith("{"):
+            return None  # the block's value starts on its own line
         if key := re.match(rf"{indent}(['\"]?)file\1\s*:(.*)$", line):
-            values = parse_block(f"{_BLOCK}:\n  file:{key.group(2)}", _BLOCK) or {}
+            named = _string(key.group(2))
             break
-    named = values.get("file", _DEFAULT_FILE)
     return named.strip() if isinstance(named, str) and named.strip() else None
+
+
+def _string(value: str) -> str | None:
+    """Return the YAML string *value* holds, or ``None`` for null or another shape."""
+    value = value.strip()
+    if value[:1] in {'"', "'"}:
+        found = _QUOTED.match(value)
+        if found is None:
+            return None
+        if value[0] == "'":
+            return found.group()[1:-1].replace("''", "'")
+        text = ast.literal_eval(found.group())
+        return text if isinstance(text, str) else None
+    bare = re.split(r"\s#", value, maxsplit=1)[0].rstrip()
+    other = bare[:1] in {*"&*!|>{}[],%@`#"} or bare in {"null", "Null", "NULL", "~"}
+    return None if other else bare
+
+
+def _may_be_withheld() -> bool:
+    """Say whether the profile limits a section of the text to some tools."""
+    try:
+        return "only_for" in profile_path().read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return False
 
 
 def _project_tool_text(contract: str, hooks_dir: Path) -> str | None:
     """Return the text a tool that is installed per project loads.
 
     Its private copy; without one, an empty string when the project's file does
-    not say where the user's file is, and ``None`` when it does.
+    not say where the user's file is, and ``None`` when it does or when the text
+    may have nothing for this tool.
     """
     variable, folder, name, project_file = COPIES[contract]
     moved = os.environ.get(variable, "").strip() if variable else ""
     root = Path(moved).expanduser() if moved else Path.home() / folder
-    text = _read(root / name)
+    text = _block(_read(root / name))
     if _MARKER.search(text):
         return text
     for parent in hooks_dir.parents:
-        text = _read(parent / project_file)
+        text = _block(_read(parent / project_file))
         if text:
-            return None if _HEADING in text else ""
+            return None if _HEADING in text or _may_be_withheld() else ""
     return None
 
 
@@ -156,8 +195,8 @@ def _anchor_text(hooks_dir: Path) -> str:
         if folder in (home, home.resolve()):
             break
         for name in _ANCHORS:
-            text = _read(folder / name)
-            if _BEGIN in text:
+            text = _block(_read(folder / name))
+            if text:
                 return text
     return ""
 
@@ -169,26 +208,13 @@ def _tool_text(contract: str, hooks_dir: Path) -> str | None:
     if os.environ.get("CLAUDE_PLUGIN_ROOT", "").strip():
         override = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
         root = Path(override).expanduser() if override else Path.home() / ".claude"
-        return _read(root / "CLAUDE.md")
-    text = _anchor_text(hooks_dir)
-    if not text or (_HEADING in text and not _MARKER.search(text)):
-        # No install to compare with, or a file that names the user's file.
-        return None
-    return text
-
-
-def _from_another_file(text: str, path: Path) -> bool:
-    """Return True when *text* was copied from a file that is not *path*.
-
-    So it is after an install with another profile (``--profile``): its copy
-    follows that profile's file, not this one. A file that is gone was moved.
-    """
-    home = Path.home()
-    named = _SOURCE.search(text)
-    if named is None:
-        return path.is_relative_to(home)
-    other = home / named.group(1)
-    return other.is_file() and not other.samefile(path)
+        text = _block(_read(root / "CLAUDE.md"))
+    else:
+        text = _anchor_text(hooks_dir)
+        if not text:
+            return None  # no install to compare with
+    # A file in a project says only where the user's file is.
+    return None if _HEADING in text and not _MARKER.search(text) else text
 
 
 def instructions_notice(contract: str, hooks_dir: Path) -> str:
@@ -209,13 +235,13 @@ def instructions_notice(contract: str, hooks_dir: Path) -> str:
         if not path.is_file() or path.stat().st_size > _MAX_BYTES:
             return ""
         wanted = text_digest(path.read_bytes())
-    except (OSError, ValueError, RuntimeError):
+    except (OSError, ValueError, RuntimeError, SyntaxError):
         return ""
     text = _tool_text(contract, hooks_dir) if wanted else None
     if text is None:
         return ""
     held = _MARKER.search(text)
-    if held and (held.group(1) == wanted or _from_another_file(text, path)):
+    if held and (held.group(1) == wanted or held.group(2)):
         return ""
     state = (
         "changed since this tool's copy was written"

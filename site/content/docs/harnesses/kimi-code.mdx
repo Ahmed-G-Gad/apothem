@@ -4,7 +4,7 @@ description: "What Apothem sets up for Kimi Code: a block in the project's AGENT
 ---
 
 Moonshot's Kimi Code gets a block in the project's `AGENTS.md`, plus Apothem's skills,
-commands and helpers, all inside the project. Its adapter is generally available (GA).
+commands and helpers, all inside the project except your standing instructions. Its adapter is generally available (GA).
 
 ## Install
 
@@ -25,7 +25,7 @@ Give the repository root as `--project`. Kimi Code takes the nearest folder with
 | `.kimi-code/.apothem/support/` | Rules, templates and hook scripts. Kimi Code does not load them. The `AGENTS.md` block points to them |
 | `.apothem/` | Your data and plans |
 
-In your home, `~/.kimi-code/AGENTS.md` gets your [standing instructions](/docs/reference/personal-instructions), once you save some. The rest of
+In your home, `~/.kimi-code/AGENTS.md`, or `AGENTS.md` in the folder `KIMI_CODE_HOME` names, gets your [standing instructions](/docs/reference/personal-instructions), once you save some. The rest of
 that file stays yours.
 
 - **Other tools read `AGENTS.md` too,** so the block names no single tool. The install

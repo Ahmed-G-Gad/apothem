@@ -10,7 +10,7 @@ Apothem propagates a shared governance and convention surface across every suppo
 - **Skills and commands** — Apothem's skills and slash-style command prompts are installed as skills in `~/.agents/skills/`, in your user home. That folder is one copy for every project and for every tool that reads it, so it is not part of this project. Open the `SKILL.md` of a skill there when a task calls for it.
 - **Agents and hooks** — Apothem's sub-agent definitions and hook helpers are not installed by the Zed adapter.
 - **Context servers (MCP)** — Zed's MCP surface (`.zed/settings.json` `context_servers`) is operator-owned, not apothem-managed.
-- **Global instructions** — Zed's global instruction surface (`~/.config/zed/AGENTS.md`) is operator-owned, not apothem-managed.
+- **Global instructions** — Zed's global instruction file (`~/.config/zed/AGENTS.md`) is the user's. Apothem adds only one marked block there, with the user's standing instructions when there are any.
 
 ## Engineering disciplines in force
 

@@ -42,7 +42,16 @@ def problem(operation: str, path: Path, message: str) -> Results:
 
 
 def left_alone(operation: str, path: Path, reason: str) -> Results:
-    """Return the advisory for a file that could not be written, with a next step."""
+    """Return the advisory for a file that could not be written, with a next step.
+
+    Args:
+        operation: The name the result carries, such as ``user_instructions``.
+        path: The file.
+        reason: Why it was not written.
+
+    Returns:
+        One advisory, so the run still succeeds.
+    """
     message = (
         f"{path} was left as it was: {reason.rstrip('.')}. Check that it is a plain"
         " text file in a folder you can write to, then run the command again."

@@ -974,12 +974,17 @@ def _read_instructions(
     No file at the default place means the user has no standing instructions.
     A file the profile names must be there.
     """
-    if config.file is None:
+    file = config.file
+    if file is None:
         return config
-    path = Path(config.file)
+    default = os.path.realpath(resolve_profile_path(None))
+    config = dataclasses.replace(
+        config, another_profile=os.path.realpath(profile_path) != default
+    )
+    path = Path(file)
     try:
-        path = locate(config.file, profile_path)
-        if not path.exists() and config.file == DEFAULT_FILE:
+        path = locate(file, profile_path)
+        if file == DEFAULT_FILE and not os.path.lexists(path):
             return dataclasses.replace(config, path=str(path))
         text = read_text(path)
     except InstructionsFileError as exc:
@@ -1697,6 +1702,7 @@ def coerce_profile(profile: Mapping[str, Any]) -> CanonicalProfile:
             },
             text=str(instructions.get("text") or ""),
             path=str(instructions.get("path") or ""),
+            another_profile=instructions.get("another_profile") is True,
         ),
         settings=coerce_settings(profile),
     )

@@ -112,7 +112,47 @@ def trailing_fence(text: str) -> tuple[int, str] | None:
     fence = state.fence
     if fence is None:
         return None
-    return fence.line + 1, f"{' ' * fence.column}{fence.char * fence.length}"
+    return fence.line + 1, _closer(fence)
+
+
+def plain_lines(text: str) -> dict[int, str]:
+    """Return the lines of *text* that are in no code fence and no HTML comment.
+
+    Fences are read as :func:`trailing_fence` reads them, list items included.
+    A comment that never ends is text.
+
+    Args:
+        text: Markdown.
+
+    Returns:
+        Each such line's 0-based number, with the line that closes the fence a
+        text cut just before it would leave open: the end of a list item ends the
+        fence in it. Empty for any other line.
+    """
+    lines = _Lines(text)
+    state = _MarkdownState(lines, None)
+    ends = [index for index, line in enumerate(lines.texts) if "-->" in line]
+    plain: dict[int, str] = {}
+    in_comment = False
+    for index, line in enumerate(lines.texts):
+        if in_comment:
+            in_comment = "-->" not in line
+            state.can_interrupt = True
+            continue
+        fence = state.fence
+        kind = state.step(index)
+        if state.fence is not None or (fence is not None and kind is _Kind.CODE):
+            continue
+        opens = line.lstrip().startswith("<!--") and "-->" not in line
+        if opens and ends and index < ends[-1]:
+            in_comment = True
+        else:
+            plain[index] = "" if fence is None else _closer(fence)
+    return plain
+
+
+def _closer(fence: _Fence) -> str:
+    return f"{' ' * fence.column}{fence.char * fence.length}"
 
 
 _SENTINELS: Final[tuple[str, str]] = (APOTHEM_BLOCK_BEGIN, APOTHEM_BLOCK_END)
@@ -195,6 +235,9 @@ _MAX_MISSES: Final = 8
 _CODE_INDENT: Final = 4
 #: The widest gap after a list bullet that still sets the item's content column.
 _MAX_ITEM_GAP: Final = 4
+#: The deepest nesting of list items read. CommonMark sets no limit; without one,
+#: a line of thousands of bullets takes minutes.
+_MAX_ITEMS: Final[int] = 100
 #: The paragraph column of a block quote's paragraph (see
 #: :class:`_MarkdownState`): no line without the quote's ">" stays in it.
 _QUOTED: Final = 1 << 30
@@ -856,7 +899,8 @@ class _MarkdownState:
         """
         rest = content
         while (
-            not _THEMATIC_BREAK.match(rest)
+            len(self.items) < _MAX_ITEMS
+            and not _THEMATIC_BREAK.match(rest)
             and (match := _LIST_ITEM.match(rest)) is not None
         ):
             after = rest[match.end() :]

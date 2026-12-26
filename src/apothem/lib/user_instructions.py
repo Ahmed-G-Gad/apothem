@@ -210,7 +210,15 @@ def digest(text: str) -> str:
 
 
 def version_line(config: InstructionsConfig) -> str:
-    """Return the comment that names the version of the text a file carries."""
+    """Return the comment that names the version of the text a file carries.
+
+    Args:
+        config: The user's instructions.
+
+    Returns:
+        The comment. It also says when the text belongs to another profile than the
+        default one.
+    """
     origin = _ANOTHER_PROFILE if config.another_profile else ""
     return _MARKER.format(digest=digest(config.text), origin=origin)
 

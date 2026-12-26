@@ -20,6 +20,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Final
 
 from apothem.lib.harness_instruction_files import INSTRUCTION_FILES
@@ -32,6 +33,7 @@ from apothem.lib.harness_registry import get_harness_entry
 from apothem.lib.profile import ROUTING_TIERS, setting_changes
 from apothem.lib.user_instructions import (
     InstructionsConfig,
+    for_harness,
     instruction_lines,
     pointer_lines,
     size,
@@ -71,9 +73,9 @@ class ProjectedSurfaces:
 
     ``managed_block_body`` is the Markdown folded into an instruction anchor
     (identity / preferences / rules / opted-in behaviors / an MCP-server
-    reference list / the user's standing instructions). The MCP inventory is *materialized* into native config only
-    by the adapters that render their own config file (opencode, qwen_code,
-    hermes), via the ``mcp_servers_for`` / ``render_mcp_*`` helpers; for every
+    reference list / the user's standing instructions). The MCP inventory is
+    *materialized* into native config only by the adapters that render their own
+    config file (opencode, qwen_code, hermes), via the ``mcp_servers_for`` / ``render_mcp_*`` helpers; for every
     other adapter it appears as instruction-context reference in this block.
     ``standing_instructions`` is the end of that body: the section with the user's
     own text, or empty.
@@ -83,14 +85,17 @@ class ProjectedSurfaces:
     standing_instructions: str = ""
 
 
-def project(profile_for_harness: dict[str, Any], harness_id: str) -> ProjectedSurfaces:
+def project(
+    profile_for_harness: dict[str, Any], harness_id: str, root: Path | None = None
+) -> ProjectedSurfaces:
     """Project a per-harness-resolved profile into the managed-block surface.
 
     *profile_for_harness* is the output of ``CanonicalProfile.for_harness(...)``:
     a merged dict carrying identity / preferences / rules / seriousness /
     enforcement / mcp_servers. *harness_id* is the public adapter id: on a
     harness where Apothem registers no session-start hook, the body asks the
-    assistant to state the setup itself (:func:`has_session_start_hook`).
+    assistant to state the setup itself (:func:`has_session_start_hook`). *root* is
+    the folder an install in the home writes in; by default, the one in use.
 
     Returns:
         The surfaces, holding the body of the managed block without its markers.
@@ -103,7 +108,7 @@ def project(profile_for_harness: dict[str, Any], harness_id: str) -> ProjectedSu
         session_hook=has_session_start_hook(harness_id),
         controls=control_lines(harness_id),
     )
-    standing = _standing_instructions(fields.instructions, harness_id, body)
+    standing = _standing_instructions(fields.instructions, harness_id, body, root)
     return ProjectedSurfaces(
         "\n".join([body, "", *standing]) if standing else body,
         "\n".join(standing),
@@ -111,30 +116,35 @@ def project(profile_for_harness: dict[str, Any], harness_id: str) -> ProjectedSu
 
 
 def _standing_instructions(
-    config: InstructionsConfig, harness_id: str, body: str
+    config: InstructionsConfig, harness_id: str, body: str, root: Path | None
 ) -> list[str]:
     """Return the section with the user's own instructions, after *body*.
 
     It comes last, so a long text hides none of the short settings before it.
-    A harness installed in a project gets the line that names the user's file.
-    One that no section is for gets only the version, so its copy counts as current.
+    A file inside a project gets the line that says where the user's file is, or
+    nothing when no section is for the harness. A home file that no section is for
+    gets only the version, so its copy counts as current.
     """
     entry = INSTRUCTION_FILES.get(harness_id)
-    if entry is None:
+    if entry is None or not config.text:
         return []
+    wanted = for_harness(config, harness_id)
     if entry.carrier != "anchor":
+        return pointer_lines(config) if wanted else []
+    if not wanted:
+        return [version_line(config)]
+    if entry.misplaced(root) is not None:
         return pointer_lines(config)
-    limit = entry.room() if config.text else None
+    limit = entry.room(root)
     if limit is not None:
         limit = max(limit - size(body, entry.unit), 0)
-    lines = instruction_lines(
+    return instruction_lines(
         config,
         harness_id,
         get_harness_entry(harness_id).display_name,
         limit=limit,
         unit=entry.unit,
     )
-    return lines or ([version_line(config.text)] if config.text else [])
 
 
 def has_session_start_hook(harness_id: str) -> bool:
