@@ -26,7 +26,7 @@ from apothem.lib.propagation import USER_LEVEL_PREFIXES, user_home
 
 from .install_driver_pathsafety import _normalized
 from .install_driver_sharedlock import writes_user_level
-from .install_driver_types import RESTORE_REMOVED
+from .install_driver_types import RESTORE_REMOVED, RESTORE_SHARED
 
 
 def _folded(path: str | Path) -> str:
@@ -407,6 +407,9 @@ def one_install(harness: str, root: Path) -> tuple[list[LedgerRecord], tuple[str
 #: did not change.
 _LEFT_AS_IT_WAS = frozenset({"skipped", "error"})
 
+#: The operations by which a rollback put back what an install wrote.
+_PUT_BACK = frozenset({RESTORE_REMOVED, RESTORE_SHARED})
+
 
 def _user_level_ledgers() -> list[list[LedgerRecord]]:
     """Return the records of each harness that writes a user-level folder.
@@ -428,7 +431,8 @@ def _changes(ledgers: list[list[LedgerRecord]], memo: dict[str, str]) -> dict[st
     Such a record lists what its pass backed up before changing or removing
     it, so a folder Apothem made, then removed, and someone put back shows
     here with the time it was removed. A folder a rollback put back after an
-    update removed it is Apothem's own again, so that row does not count.
+    update removed or changed it is Apothem's own again, so that row does not
+    count.
     """
     changed: dict[str, str] = {}
     for records in ledgers:
@@ -438,7 +442,7 @@ def _changes(ledgers: list[list[LedgerRecord]], memo: dict[str, str]) -> dict[st
             for target in record.targets:
                 if (
                     target.outcome not in _LEFT_AS_IT_WAS
-                    and target.mode != RESTORE_REMOVED
+                    and target.mode not in _PUT_BACK
                 ):
                     key = path_key(target.path, memo)
                     changed[key] = max(changed.get(key, ""), record.timestamp)

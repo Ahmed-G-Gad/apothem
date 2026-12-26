@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -48,6 +49,11 @@ from apothem.harnesses._shared.install_driver_homelink import (
     link_leaving_home_refusal,
 )
 from apothem.harnesses._shared.install_driver_reversal import LEFT_IN_PLACE
+from apothem.harnesses._shared.install_driver_sharedback import (
+    SHARED_PATHS,
+    SHARED_USERS,
+    kept_version_warning,
+)
 from apothem.harnesses._shared.install_driver_written import kept_file_warnings
 from apothem.harnesses._shared.user_setting import remove_user_setting
 from apothem.lib import install_ledger
@@ -178,6 +184,10 @@ def _record_harness_error(
     return False
 
 
+#: The reasons for a path left as it is that rolling another harness back can settle.
+_SETTLED_ELSEWHERE = frozenset({"in-use", "no-backup"})
+
+
 @dataclass(frozen=True)
 class _RollbackRun:
     """The fixed inputs of one rollback run, shared by every harness it visits."""
@@ -203,6 +213,9 @@ class _RollbackTally:
     #: Swept paths left in place because something else now stands there, so
     #: nothing was restored at them (``nothing was restored there``).
     warnings: list[dict[str, object]] = field(default_factory=list)
+    #: Warnings that rolling another harness back can settle, held until the run
+    #: ends (see :func:`_report_unsettled`), each with its harness.
+    unsettled: list[tuple[str, MaterializationResult]] = field(default_factory=list)
 
     def exit_code(self) -> int:
         """0 when clean; partial when something was restored; else expected-error."""
@@ -274,9 +287,12 @@ def _rollback_impl(
         solo=len(selected) == 1,
     )
     tally = _RollbackTally()
-    for harness_id in selected:
-        if not _rollback_harness(run, tally, harness_id):
-            return
+    try:
+        for harness_id in selected:
+            if not _rollback_harness(run, tally, harness_id):
+                return
+    finally:  # a declined prompt ends the run, not the report of what it did
+        _report_unsettled(run, tally)
 
     exit_code = tally.exit_code()
     if fmt == "json":
@@ -301,6 +317,59 @@ def _rollback_impl(
         )
     if exit_code:
         sys.exit(exit_code)
+
+
+def _report_unsettled(run: _RollbackRun, tally: _RollbackTally) -> None:
+    """Report each warning in *tally* that no later harness of the run settled.
+
+    A file one harness could not put back, or kept because another one uses it,
+    comes back or goes when that one is rolled back too, in the same run or not.
+    """
+    settled = {
+        os.path.normpath(str(row["path"]))
+        for row in tally.results
+        if row.get("outcome") in {"created", "updated"}
+    }
+    for harness_id, result in tally.unsettled:
+        paths = result.detail.get(SHARED_PATHS, result.path).split("\n")
+        left = [path for path in paths if os.path.normpath(path) not in settled]
+        if not left:
+            continue
+        warning = result
+        if SHARED_PATHS in result.detail and len(left) < len(paths):
+            warning = (
+                kept_version_warning(left, result.detail.get(SHARED_USERS)) or result
+            )
+        tally.warnings.append(_advisory(harness_id, warning))
+        if run.fmt != "json":
+            _print_left(run, harness_id, warning)
+
+
+def _advisory(harness_id: str, result: MaterializationResult) -> dict[str, object]:
+    """Return the JSON ``warnings`` entry for a path left as it is."""
+    entry: dict[str, object] = {
+        "harness": harness_id,
+        "outcome": "advisory",
+        "operation": "rollback",
+        "path": result.path,
+        "message": result.message,
+    }
+    if SHARED_PATHS in result.detail:
+        entry["files"] = result.detail[SHARED_PATHS].split("\n")
+    return entry
+
+
+def _print_left(
+    run: _RollbackRun,
+    harness_id: str,
+    result: MaterializationResult,
+    label: str = "Warning",
+) -> None:
+    """Print the line for a path the rollback left as it is."""
+    run.con.print(
+        f"[yellow]{label}:[/] {harness_id} - {escape(str(result.path))} "
+        f"{escape(str(result.message))}"
+    )
 
 
 def _rollback_harness(
@@ -577,16 +646,10 @@ def _record_rollback_results(
     for result in target_results:
         if result.outcome in {"created", "updated"}:
             tally.restored_any = True
+        elif result.detail.get(LEFT_IN_PLACE) in _SETTLED_ELSEWHERE:
+            tally.unsettled.append((harness_id, result))
         elif LEFT_IN_PLACE in result.detail:
-            tally.warnings.append(
-                {
-                    "harness": harness_id,
-                    "outcome": "advisory",
-                    "operation": "rollback",
-                    "path": result.path,
-                    "message": result.message,
-                }
-            )
+            tally.warnings.append(_advisory(harness_id, result))
         elif result.outcome == "error":
             tally.errored = True
             harness_failures.append(result)
@@ -624,21 +687,15 @@ def _record_rollback_results(
     # A swept or removed path is restored only where files are missing (see
     # ``rollback_install``); say what was kept and where the backup is.
     for kept in target_results:
-        if kept.outcome != "error" and (
-            LEFT_IN_PLACE in kept.detail
-            or (
-                kept.operation == "restore_backup"
-                and (
-                    "missing file" in kept.message
-                    or kept.message.startswith("left in place")
-                )
-            )
+        reason = kept.detail.get(LEFT_IN_PLACE)
+        if kept.outcome == "error" or reason in _SETTLED_ELSEWHERE:
+            continue
+        if reason is not None:
+            _print_left(run, harness_id, kept)
+        elif kept.operation == "restore_backup" and (
+            "missing file" in kept.message or kept.message.startswith("left in place")
         ):
-            label = "Warning" if LEFT_IN_PLACE in kept.detail else "Note"
-            run.con.print(
-                f"[yellow]{label}:[/] {harness_id} - {escape(str(kept.path))} "
-                f"{escape(str(kept.message))}"
-            )
+            _print_left(run, harness_id, kept, "Note")
 
 
 @main.command(epilog=_EP_ROLLBACK)

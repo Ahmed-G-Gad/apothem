@@ -20,6 +20,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   reported success. It now restores them from the backup the update took, also for an update
   made by 2.0.0. That release kept no backup of Claude Code's old `~/.claude/statuslines/`
   files, so a rollback names each of those in a warning instead.
+- **`apothem rollback` restores the files two tools share.** After an update of two tools that
+  use one folder, such as `~/.agents/skills`, rolling both back left the updated skills there
+  and gave no warning. Now the earlier versions come back once no install uses the updated
+  ones, and a warning names what stays until then.
 
 ## [2.0.0] - 2026-12-26
 

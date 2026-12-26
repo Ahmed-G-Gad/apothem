@@ -73,6 +73,7 @@ from .install_driver_removed import (
     still_missing,
 )
 from .install_driver_shared import UserLevelGate, entry_write_root, locked_for_harness
+from .install_driver_sharedback import SharedReversal
 from .install_driver_treeops import remove_created_dirs
 from .install_driver_types import (
     MaterializationResult,
@@ -425,8 +426,10 @@ def rollback_install(
     files it created are not known, so they stay.
 
     A target in a user-level folder (``~/.agents/skills/``) is reversed within
-    the home, and only when no other install still lists it: a ``created`` flag
-    alone is not enough, because a later install may have claimed the target.
+    the home, and stays while another install lists the version there: a
+    ``created`` flag alone is not enough, because a later install may have
+    claimed the target. Once none does, the version the remaining installs
+    record comes back (see :class:`~.install_driver_sharedback.SharedReversal`).
     A target this install only found in place goes too when an install that has
     let go of it created it (:meth:`UserLevelGate.inherited`), and so, once
     empty, do the folders that install created to hold it (see
@@ -489,6 +492,7 @@ def rollback_install(
             harness_name, root=root, allowed_root=allowed_root, home=home, keep=keep
         )
     results: list[MaterializationResult] = []
+    sharing = SharedReversal(gate, prior)
     for recorded in reversed(record.targets):
         result: MaterializationResult | None = None
         if recorded.mode == "sweep_stale" and not _still_swept(
@@ -508,7 +512,7 @@ def rollback_install(
         shared = gate.covers(recorded.path)
         target_root = gate.boundary if shared else allowed_root
         if shared:
-            result = gate.retained(recorded.path)
+            result, recorded = sharing.settle(recorded)
             if result is not None:
                 results.append(result)
                 continue
@@ -520,6 +524,7 @@ def rollback_install(
                     harness_name=harness_name,
                     allowed_root=target_root,
                 )
+                result = sharing.named(result) if shared else result
             elif recorded.outcome == "created" or (
                 shared
                 and recorded.outcome == "unchanged"
@@ -544,6 +549,7 @@ def rollback_install(
         )
     )
     results.extend(still_missing(record, prior, results))
+    results.extend(sharing.warnings())
     if seeded:
         removal = _remove_data_home(
             harness_name, root=root, home=home, allowed_root=allowed_root, keep=keep

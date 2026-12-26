@@ -69,12 +69,14 @@ where it can name them.
 
 ### Shared folders in your home directory
 
-A skills folder, or `~/.config/apothem/`, stays while another install lists it,
-and is restored or removed with the last install that uses it. A folder you put
-back yourself is yours and stays.
+Several tools use the same skills folders and `~/.config/apothem/`. A file or folder there
+stays as it is while another install uses that version of it. When you updated two tools and
+roll one back, a `Warning:` names what stays and the install that uses it. Roll that install
+back too, and the earlier versions come back, whichever of the two updates backed them up.
+The last install that uses a file or folder takes it out.
 
-So when you updated two tools that share a folder and roll both back, the files an update
-removed come back, but the skills it changed there stay as the update wrote them.
+Where the backup of an earlier version is gone, or you edited a file since, it stays as it is,
+with a `Warning:`. A folder you put back yourself is yours and stays.
 
 A tool installed twice, with your home folder spelled two ways (through a link to
 it, say), counts as two installs here. Rolling back one can remove files the
