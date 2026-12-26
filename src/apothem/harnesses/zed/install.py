@@ -83,7 +83,8 @@ def _has_operator_text(path: Path) -> bool:
     if not path.is_file():
         return False
     try:
-        text = path.read_text(encoding="utf-8")
+        # A byte order mark some editors save is not text of the operator's.
+        text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
         return False
     return bool(without_block(path, text).strip())
