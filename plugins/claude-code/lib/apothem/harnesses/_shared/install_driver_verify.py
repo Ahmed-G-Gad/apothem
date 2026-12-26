@@ -214,6 +214,14 @@ def profile_anchor_targets(
     ``CLAUDE.md`` only for claude_code: at a project root it is the project's
     own file, which no other tool's install writes. An adapter that projects
     no profile content (GLM) has no anchors.
+
+    Args:
+        harness_name: The harness's package key.
+        harness_root: The home-scope install's root, or ``None``.
+        project_root: The project-scope install's root, or ``None``.
+
+    Returns:
+        The files, each once; none for an adapter that projects no block.
     """
     root = _root_for(harness_root, project_root)
     targets = manifest_block_files(

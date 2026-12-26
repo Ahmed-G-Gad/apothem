@@ -41,7 +41,11 @@ def problem(operation: str, path: Path, message: str) -> Results:
 
 
 def boundary(path: Path) -> Path:
-    """Return the folder a write to *path* must stay in: the home, if it is there."""
+    """Return the folder a write to *path* must stay in.
+
+    Returns:
+        The home when *path* is in it, else the file's own folder.
+    """
     home = _normalized(user_home())
     return home if _within_allowed_root(_normalized(path), home) else path.parent
 
@@ -49,7 +53,14 @@ def boundary(path: Path) -> Path:
 def guarded(
     operation: str, path: Path, record: Path, step: Callable[[], Results]
 ) -> Results:
-    """Run *step* under the record's lock, reporting a system error as a note."""
+    """Run *step* under the record's lock, reporting a system error as a note.
+
+    Returns:
+        The step's results, or one advisory that names the error.
+
+    Raises:
+        RealHomeWriteError: A test tried to write in the account's own home.
+    """
     try:
         with (
             home_namespace(path.parent, None),
@@ -63,7 +74,11 @@ def guarded(
 
 
 def install_made(harness: str, folder: Path) -> bool:
-    """Return True when the ledger says an install of *harness* made *folder*."""
+    """Say whether an install of *harness* made *folder*.
+
+    Returns:
+        True when the ledger lists the folder; False when it cannot be read.
+    """
     try:
         records = install_ledger.read_records(harness)
     except install_ledger.LedgerError:
@@ -75,7 +90,8 @@ def install_made(harness: str, folder: Path) -> bool:
 def still_installed(harness: str) -> bool:
     """Return True while a project that still exists has *harness* installed.
 
-    A ledger that cannot be read counts as installed: what was added stays.
+    Returns:
+        True also when the ledger cannot be read, so what was added stays.
     """
     try:
         records = install_ledger.read_records(harness)
@@ -97,6 +113,9 @@ def delete_own_file(
 
     A backup is taken first. *folders* are the folders Apothem made for it,
     deepest first; each goes once it is empty.
+
+    Returns:
+        The removal's result, then one for each folder removed.
     """
     home_write_guard.refuse_real_home_write(path, operation="remove")
     backup = backup_existing(

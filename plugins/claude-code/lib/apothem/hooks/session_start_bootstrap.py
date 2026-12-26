@@ -1757,6 +1757,12 @@ def read_instructions_notice(payload: dict[str, object] | None) -> str:
 
     Shown whenever a session starts or continues, because a compaction drops
     the text a session read itself. Any error gives ``""``.
+
+    Args:
+        payload: The event payload, which names the hook contract if any.
+
+    Returns:
+        One line, or ``""`` when the tool's copy is current.
     """
     try:
         from user_instructions_state import instructions_notice

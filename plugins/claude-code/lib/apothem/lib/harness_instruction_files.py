@@ -80,7 +80,11 @@ class InstructionFile:
         return expand_path(raw, home=user_home(), env=os.environ)
 
     def tool_folder(self) -> Path:
-        """Return the tool's own folder, which holds the file."""
+        """Return the tool's own folder, which holds the file.
+
+        Returns:
+            The folder an install of the tool itself makes.
+        """
         below_root = len(Path(self.path).parts) - len(Path(self.root or "~").parts)
         return self.file().parents[below_root - 1]
 

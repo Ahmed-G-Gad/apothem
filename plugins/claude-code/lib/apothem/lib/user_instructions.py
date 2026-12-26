@@ -114,7 +114,12 @@ class InstructionsConfig:
         return display_path(Path(self.path), user_home())
 
     def to_dict(self) -> dict[str, Any]:
-        """Return the block as plain values; the text only when there is one."""
+        """Return the block as plain values.
+
+        Returns:
+            ``file`` and ``only_for``, with ``text`` and ``path`` once a file
+            was read.
+        """
         block: dict[str, Any] = {
             "file": self.file,
             "only_for": {
@@ -156,7 +161,11 @@ class Cut:
 
 
 def normalized(text: str) -> str:
-    """Return *text* with LF line ends and no blank lines around it."""
+    """Return *text* with LF line ends and no blank lines around it.
+
+    Returns:
+        The text every copy and every digest is made from.
+    """
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     return "\n".join(line.rstrip() for line in lines).strip("\n")
 
@@ -176,7 +185,14 @@ def version_line(text: str) -> str:
 
 
 def digest_in(content: str) -> str | None:
-    """Return the version an instruction file carries, or ``None`` without one."""
+    """Return the version an instruction file carries.
+
+    Args:
+        content: The instruction file's text.
+
+    Returns:
+        The digest in the version comment, or ``None`` without one.
+    """
     found = _MARKER_RE.search(content)
     return found.group(1) if found else None
 
@@ -191,6 +207,9 @@ def display_path(path: Path, home: Path) -> str:
 
     A path outside the home, which may hold a user or server name, is described
     instead: the text can end up in a file that is shared.
+
+    Returns:
+        The path below ``~`` as code, or a phrase that says where to find it.
     """
     try:
         return f"`~/{path.resolve().relative_to(home.resolve()).as_posix()}`"
@@ -200,6 +219,9 @@ def display_path(path: Path, home: Path) -> str:
 
 def read_text(path: Path) -> str:
     """Return the instructions at *path*, normalized.
+
+    Returns:
+        The text, empty for an empty file.
 
     Raises:
         InstructionsFileError: The file is too large, not UTF-8, or unreadable.
@@ -217,6 +239,9 @@ def read_text(path: Path) -> str:
 
 def decode(raw: bytes) -> str:
     """Return the instructions in *raw*, normalized.
+
+    Returns:
+        The text, empty for empty bytes.
 
     Raises:
         InstructionsFileError: They are too large, or not UTF-8.
@@ -269,6 +294,9 @@ def sections(text: str) -> tuple[Section, ...]:
     A heading's section runs to the next heading of its level or above, or to
     the end of the ``<tag>`` block around it. A tag's section runs from
     ``<name>`` to ``</name>``, each alone on its line.
+
+    Returns:
+        The sections; one inside another follows it.
     """
     lines = text.split("\n")
     open_: list[tuple[str, int, int]] = []
@@ -309,13 +337,28 @@ def _key(title: str) -> str:
 
 
 def unknown_titles(config: InstructionsConfig) -> tuple[str, ...]:
-    """Return the ``only_for`` titles that name no section of the text."""
+    """Return the ``only_for`` titles that name no section of the text.
+
+    Args:
+        config: The profile's instructions, with their text.
+
+    Returns:
+        The titles as the profile spells them.
+    """
     present = {_key(section.title) for section in sections(config.text)}
     return tuple(title for title in config.only_for if _key(title) not in present)
 
 
 def for_harness(config: InstructionsConfig, harness_id: str) -> str:
-    """Return the text without the sections meant only for other harnesses."""
+    """Return the text without the sections meant only for other harnesses.
+
+    Args:
+        config: The profile's instructions, with their text.
+        harness_id: The harness's public id.
+
+    Returns:
+        The text for that harness; empty when every section is for others.
+    """
     withheld = {
         _key(title) for title, ids in config.only_for.items() if harness_id not in ids
     }
@@ -327,7 +370,7 @@ def for_harness(config: InstructionsConfig, harness_id: str) -> str:
         if _key(section.title) in withheld:
             drop.update(range(section.start, section.end))
     kept = "\n".join(line for index, line in enumerate(lines) if index not in drop)
-    return re.sub(r"\n{3,}", "\n\n", kept).strip("\n") if drop else config.text
+    return kept.strip("\n")
 
 
 def nest(text: str, *, below: int) -> str:
@@ -335,6 +378,9 @@ def nest(text: str, *, below: int) -> str:
 
     Relative levels are kept, down to level 6. Headings underlined with ``===``
     or ``---`` stay as written.
+
+    Returns:
+        The text with its headings moved; unchanged when none has to move.
     """
     lines = text.split("\n")
     found = [
@@ -360,6 +406,9 @@ def fit(text: str, limit: int, *, unit: str = "characters") -> Cut:
     """Cut *text* to at most *limit*: at a section, a blank line or a list item.
 
     Never cuts inside a code fence. An open ``<tag>`` block is closed again.
+
+    Returns:
+        The text, whether it is whole, and the titles of what was left out.
     """
     if size(text, unit) <= limit:
         return Cut(text)
@@ -477,6 +526,13 @@ def pointer_lines(config: InstructionsConfig, *, level: int = 2) -> list[str]:
 
     Such a file may be committed and read by other people, each with their own
     instructions, so it names the user's file and says nothing of its content.
+
+    Args:
+        config: The profile's instructions, with their text.
+        level: The heading level the section starts at.
+
+    Returns:
+        The section's lines; none when there is no text.
     """
     if not config.text:
         return []
