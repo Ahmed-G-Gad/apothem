@@ -195,7 +195,7 @@ class FidelityResult:
     status: Literal["faithful", "drifted", "missing"]
 
 
-def _profile_anchor_targets(
+def profile_anchor_targets(
     harness_name: str,
     *,
     harness_root: Path | None,
@@ -268,7 +268,7 @@ def check_fidelity(
         (_projected_profile_body(harness_name, profile) or "").strip()
     )
     results: list[FidelityResult] = []
-    for target in _profile_anchor_targets(
+    for target in profile_anchor_targets(
         harness_name, harness_root=harness_root, project_root=project_root
     ):
         if not target.is_file():
@@ -303,6 +303,6 @@ def fidelity_is_faithful(results: list[FidelityResult]) -> bool:
     No results means the adapter projects no profile content (GLM, a model
     backend): there is nothing to drift, so it is faithful. A projecting
     adapter whose anchor is gone yields a ``missing`` result, not an empty
-    list (see :func:`_profile_anchor_targets`).
+    list (see :func:`profile_anchor_targets`).
     """
     return all(result.status == "faithful" for result in results)

@@ -81,7 +81,10 @@ def _write_record(harness: str, copy: _Copy) -> None:
 
 def _entry(harness: str) -> tuple[str, str, InstructionFile] | None:
     """Return the public id, the display name and the file of *harness*."""
-    registered = get_harness_entry(harness)
+    try:
+        registered = get_harness_entry(harness)
+    except KeyError:
+        return None  # an adapter the registry does not list keeps no copy
     entry = copies().get(registered.public_id)
     if entry is None:
         return None

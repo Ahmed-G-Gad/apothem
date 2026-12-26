@@ -17,7 +17,7 @@ from rich.markup import escape
 from apothem.cli._helpers import _CliUserError, _write_profile_text_safely
 from apothem.cli._json_formatter import emit_json
 from apothem.harnesses._shared.install_driver_types import MaterializationRun
-from apothem.harnesses._shared.install_driver_verify import _profile_anchor_targets
+from apothem.harnesses._shared.install_driver_verify import profile_anchor_targets
 from apothem.harnesses._shared.user_file import still_installed
 from apothem.lib import install_ledger
 from apothem.lib.harness_instruction_files import INSTRUCTION_FILES
@@ -88,7 +88,7 @@ def _files(harness_id: str) -> list[Path]:
         return [entry.file()]
     package_key = get_harness_entry(harness_id).package_key
     records = install_ledger.read_records(package_key)
-    return _profile_anchor_targets(
+    return profile_anchor_targets(
         package_key, harness_root=Path(records[-1].root), project_root=None
     )
 
