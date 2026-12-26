@@ -13,7 +13,8 @@
 # v1 hook file) with the scripts under .apothem/support/kiro/hooks/; Kiro adds a
 # hook's stdout to the context for SessionStart and UserPromptSubmit, and a
 # PostCompact hook's output to the conversation after compaction (IDE 1.4.121,
-# CLI 3.1.0), and ignores it for tool events, so no tool-event hook is
+# CLI 3.1.0), and ignores plain output of tool events (a PostToolUse finding
+# reaches the model only from CLI 3.10.3 and IDE 1.7.25), so no tool-event hook is
 # registered. PreCompact is not registered: its stdout reaches the summarizer
 # (IDE) or the context just before compaction (CLI V3), when the model has no
 # turn to act on it. Kiro CLI V3, the default harness since CLI
@@ -40,7 +41,7 @@ standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # from a URL) and remote_web_search (shown as web_search) tools on the IDE, CLI,
 # Web and Mobile; enterprise administrators can turn web tools off. Evidence:
 # vendor-doc-url https://kiro.dev/docs/tools/web/ (and https://kiro.dev/docs/tools/);
-# snapshot-id living docs; snapshot-date 2026-11-28 (canonical home:
+# snapshot-id living docs; snapshot-date 2026-12-26 (canonical home:
 # STANDARD-CONVENTION-PIN.md).
 web_fetch: "yes"
 tool_surface_restrictions:
@@ -48,7 +49,7 @@ tool_surface_restrictions:
   - destructive-shell-ops
   - network-write-unsigned
 system_prompt_template_path: "templates/apothem-rules.md"
-agent_memory_surface: "per-account memories on the machine (vendor-managed, off by default in the IDE)"
+agent_memory_surface: "per-account memories on the machine (vendor-managed, off by default)"
 
 # Commands ship as skills in ~/.kiro/skills/ with the shared skill emission, so the
 # bytes are the same whichever adapter writes the folder: version, updated and
