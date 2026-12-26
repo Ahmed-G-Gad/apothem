@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Was Apothem für Claude Code einrichtet: das Plugin mit Skills und Helfern, Regeln, Hooks, Berechtigungen und Statuszeile, wohin alles kommt und was schiefgehen kann."
 machineTranslated: true
-sourceHash: "97d5dd95e0a2934c"
+sourceHash: "ddd88e6027e92aec"
 ---
 
 Anthropics Claude Code erhält den vollständigen Apothem-Satz: Skills, Helfer und Ausgabestile
@@ -201,6 +201,15 @@ stattdessen zu blockieren, fügen Sie den `PreToolUse`-Einträgen in
 `settings.json` `"onFailure": "block"` hinzu und prüfen Sie nach jeder Aktualisierung, ob es noch da ist. Die
 [Hooks-Referenz](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 nennt das erste Claude-Code-Release, das dies liest.
+
+### Cloud-Sitzungen
+
+Eine Cloud-Sitzung läuft auf einem anderen Rechner und
+[liest Ihr `~/.claude/` nicht](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup).
+Das Plugin, die Regeln, die Berechtigungen und der `CLAUDE.md`-Block, die `apothem install`
+dort geschrieben hat, fehlen ihr. Um Apothem in einer Cloud-Sitzung zu haben, fügen Sie das
+veröffentlichte Plugin auf der [Plugin-Seite](https://claude.ai/customize/plugins) Ihres
+Claude-Kontos aus dem Marketplace `ahmed-g-gad/apothem` hinzu und starten Sie dann eine neue Sitzung. Sie erhalten, was die [Installation über den Plugin-Manager](#was-jeder-installationsweg-schreibt) liefert.
 
 ### Grenzen der Berechtigungsregeln
 

@@ -62,7 +62,7 @@ Four numbered, independently-verifiable steps. The change's *content* is supplie
 
 ### 1. Locate the Anchor
 
-Locate the precise mutation site — a managed-block sentinel region, an anchor-bounded span, or the smallest contiguous range the change requires. Read only that range plus a tight buffer (locate before reading, per `rules/large-files.md`). The anchor is the scope contract: the edit touches it and nothing else.
+Locate the precise mutation site — a managed-block sentinel region, an anchor-bounded span, or the smallest contiguous range the change requires. Read only that range plus a tight buffer (locate before reading, per `rules/large-files.md`). The anchor is the scope contract: the edit touches it and nothing else. When the user points at the place with a marked-up picture or a selection, name the element under each mark before changing it, ask when a mark fits two, and leave every unmarked part as it is.
 
 ### 2. Mutate Surgically
 

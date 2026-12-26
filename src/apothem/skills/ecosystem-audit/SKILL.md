@@ -1,7 +1,7 @@
 ---
 name: "ecosystem-audit"
 version: "0.2.0"
-updated: "2026-12-25"
+updated: "2026-12-26"
 description: "Audits your agent setup: stale, conflicting or dangling rules, unused tools. Use for 'audit my agent config'."
 archetype: "audit-template"
 userInvocable: true
@@ -49,10 +49,13 @@ The user asks to audit, clean up, or check their agent setup: "check my instruct
 |---------------|---------------|
 | Stale | A rule names a file, command, tool, version, or person that no longer exists or no longer holds |
 | Contradictory | Two instructions, in one file or across tools, require incompatible behaviour |
-| Duplicated | The same instruction appears in several places, or repeats a tool's own built-in behaviour |
+| Duplicated | The same instruction appears in several places, or repeats a tool's own built-in behaviour, or what the project's files already show (a folder tour, a dependency list) |
 | Dangling | A reference to a rule, skill, agent, or path that does not resolve |
 | Unused tool | A configured tool, server, or permission that nothing in the setup or recent work uses |
 | Preference-only hook | A hook that enforces a matter of taste rather than a check that prevents a defect; it may belong in instruction text instead |
+| Unenforced must-hold | A rule whose breach cannot be undone, or that was broken after it was written down, held by text alone; propose the firmest form the harness has, on the terms of `rules/persistent-conventions-vigilance-checklist.md` §2 |
+| Rule without a reason | An `always` or `never` that does not say when it applies and why, or that leans on capitals for weight; propose the missing reason, and ask the user whether a rule nobody can explain still holds |
+| Outgrown workaround | An instruction written for what an earlier model did badly; propose the test in `skills/prompt-engineering/SKILL.md` "When the model changes", which never removes a safety, privacy or governance rule |
 | Repeated correction | A correction the user has had to give twice (in memory files, notes, or the request itself); propose a permanent rule so it does not need a third time |
 | Missing helper | A step done by hand again and again, or an outside system whose data is copied in by hand, that a rule, skill, hook, connector, tool or extension would cover; classify it CONSIDER and propose it on the terms of `rules/persistent-conventions-vigilance-checklist.md` §2 |
 | Bloat | An always-loaded file so long that its rules compete for attention; propose moving detail to files read on demand |

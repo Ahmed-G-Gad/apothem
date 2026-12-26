@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Что Apothem настраивает для Claude Code: плагин с навыками и помощниками, правила, хуки, разрешения и строку состояния, куда всё это попадает и что может пойти не так."
 machineTranslated: true
-sourceHash: "97d5dd95e0a2934c"
+sourceHash: "ddd88e6027e92aec"
 ---
 
 Claude Code от Anthropic получает полный набор Apothem: навыки, помощников и
@@ -217,6 +217,16 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 в `settings.json` и после каждого обновления проверяйте, что это осталось на
 месте. [Справочник по хукам](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 называет первый релиз Claude Code, который это читает.
+
+### Облачные сессии
+
+Облачная сессия работает на другой машине и
+[не читает ваш `~/.claude/`](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup).
+В ней нет плагина, правил, разрешений и блока в `CLAUDE.md`, которые записала туда
+`apothem install`. Чтобы Apothem был в облачной сессии, добавьте опубликованный плагин на
+[странице плагинов](https://claude.ai/customize/plugins) своей учётной записи Claude
+из маркетплейса `ahmed-g-gad/apothem`, затем начните новую сессию. Вы получите то же, что даёт
+[установка через менеджер плагинов](#что-записывает-каждый-способ-установки).
 
 ### Ограничения правил разрешений
 
