@@ -48,8 +48,9 @@ advisory or requesting a CVE.
 
 ## Due dates
 
-- **2027-02-15:** the first harness discovery target (Antigravity, `mcp_servers`) is overdue after this day.
-- **2027-02-26:** the last day five harness pins read on 2026-11-28 are within the 90-day limit. The others were
-  read on 2026-12-21 and 2026-12-22.
+- **2027-03-15:** the first harness discovery target (Claude Code, `mcp_servers`) is overdue after this day, and CI
+  fails until it is renewed.
+- **2027-03-21:** the last day four harness pins read on 2026-12-21 are within the 90-day limit. The others were read
+  on 2026-12-22 and 2026-12-26.
 - Check any date: `python scripts/dev/validate_harness_convention_pins.py --harnesses-root src/apothem/harnesses
   --today YYYY-MM-DD`.

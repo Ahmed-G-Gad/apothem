@@ -7,9 +7,9 @@ metadata:
 
 # Cloud threads
 
-**Roles.** GitHub holds the working copy and its history. Google Drive is storage only, for files that must not be
-public: source PDFs, private notes, sensitive files. Read or write Drive only when a task needs such a file. A
-thread that finds private material in a tracked file moves it out before it commits.
+**Roles.** GitHub holds the only working copy and its history. A file that must not be public, such as a source PDF
+or a private note, stays out of it: ask the maintainer when a task needs one. A thread that finds private material in
+a tracked file moves it out before it commits.
 
 **Setup.** A cloud clone is shallow and has almost no release tags. Some tests compare the tree with release tags,
 so fetch them. Tested on a fresh clone on 2026-12-25 (about 15 seconds):
@@ -30,7 +30,6 @@ split it by folder under `tests/`, and give each `pytest` run its own `--basetem
 **Limits seen on 2026-12-25.** The cloud GitHub access serves REST through `gh api`; `gh pr`, `gh run` and GraphQL
 are refused. It also refuses repository settings (description, topics), Pages status and deleting a branch or
 another ref. It adds an AI credit footer to any pull request text it writes. The maintainer does those steps.
-The Google Drive connector takes files up to about 7 MB.
 
 **Nothing uncommitted survives.** Push work in progress to the thread's branch. State goes in `.apothem/`, and is
 committed only when the maintainer says so.
