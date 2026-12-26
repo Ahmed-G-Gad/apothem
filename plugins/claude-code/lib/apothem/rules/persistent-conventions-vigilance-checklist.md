@@ -47,12 +47,24 @@ Beyond refining existing artifacts (parent §2 Proactive Evolution), notice when
 | **Extension** | Several of these that belong together, or a published one that fits | Install or package it for the harness in use |
 | **Principles file** | Product, design or security decisions explained again, or judged by guesswork | A short file for each that the project's instruction file points to, filled in with the user's own answers |
 | **Run-and-check path** | No written way to start the real product and try it end to end, or the steps are worked out anew each time | One skill, script or command, whichever is native, that starts it, exercises it as its user would and shows the outcome; for non-software work, the equivalent trial of the deliverable |
-| **Scheduled upkeep** | The same maintenance comes round: documents that drift from the product, unused code or files, outdated dependencies, slow checks | A scheduled job that reports or opens a proposed change, on the project's own scheduler; the user approves its schedule, access and cost |
+| **Scheduled upkeep** | The same maintenance comes round: documents that drift from the product, unused code or files, outdated dependencies, slow checks | A scheduled job that reports or opens a proposed change, on the project's own scheduler; the user approves its schedule, access and cost. Start with one chore whose result is quick to review; a run that finds nothing says so and opens nothing |
 | **Config freshness** | An instruction or settings reference that no longer holds | Update the reference |
 
 **In a `/plan` stage that ends with this evaluation,** it is mandatory at SHARED and above, runs after a correction at PERSONAL_USE, and is optional at EXPLORING.
 
 **Before adding a rule after a mistake,** also try it on cases that already went well. A rule that would have spoiled one is narrowed or dropped. Remove a rule whose reason no longer holds.
+
+**Ask what was missing.** When a correction comes back, ask what the work needed to see to be right the first time. Where that is a fact, a file or an example, supply it instead of a rule.
+
+**Hold a rule as firmly as its breach costs.** Ask first: if this goes wrong once, can it be undone?
+
+- **No:** hold it outside the agent's judgment, by an access the agent does not have, a permission rule or hook that blocks, or a required check on the shared branch.
+- **Yes, and a machine can decide it:** a test, a linter or a CI check. The text then shrinks to a pointer or goes.
+- **Yes, and it takes judgment:** an instruction that says when it applies and why, or a question the reviewer answers.
+
+A review remark that comes back in a second change moves up to a check. Loosening what decides a pass (an existing test, check settings, permissions, review instructions) needs the user's approval, because whoever edits the check can pass it. A hook sees only the calls it is registered for, and a shell command can make the same change, so a must-hold also has a check outside the session.
+
+**A hook that keeps work going until a check passes** starts from a passing state, runs the quick part of the checks, counts its own attempts, and after a few gives up with a report. The harness's own limit does not replace that count (*example mapping:* on the claude_code harness, a `Stop` hook sends the work back with exit code 2, exit code 1 lets the turn end, and the built-in limit of eight continuations in a row starts again after every tool call).
 
 **Use the harness's own form.** Find its format, location and creation command per `rules/host-discovery.md`. Where the harness saves skills by itself and that is on, propose no second copy. Where it lacks a class, propose the nearest one it has.
 

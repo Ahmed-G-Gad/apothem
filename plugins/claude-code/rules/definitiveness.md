@@ -34,7 +34,7 @@ Hedging elimination is the surface signal; airtightness reaches deeper into four
 
 ### Finished deliverables and claims that match their evidence
 
-A deliverable is finished and usable as delivered — code runs, a document is complete, an analysis reproduces — with no silent stub, placeholder or "left as an exercise". Every "pass" or "done" claim states its coverage (exhaustive, bounded to a named set, or sampled), and the verb's strength matches the evidence: "verified" only for what was checked, "likely" for an inference with its basis. Observed facts stay apart from inferences; an unverified conclusion states its basis and a confidence (high, medium or low), and an action not run or code not executed is reported as such.
+A deliverable is finished and usable as delivered — code runs, a document is complete, an analysis reproduces — with no silent stub, placeholder or "left as an exercise". Every "pass" or "done" claim states its coverage (exhaustive, bounded to a named set, or sampled), and the verb's strength matches the evidence: "verified" only for what was checked, "likely" for an inference with its basis. A recommendation names the fact that would change it, and a figure is worked out before it is stated, with its unit and source. Observed facts stay apart from inferences; an unverified conclusion states its basis and a confidence (high, medium or low), and an action not run or code not executed is reported as such.
 
 (Companion Sub-Rule Anchor) See `rules/definitiveness-virtues.md` §4A.
 

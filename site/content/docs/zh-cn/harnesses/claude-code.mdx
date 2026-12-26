@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem 为 Claude Code 设置什么：含技能和子代理的插件、规则、钩子、权限和状态栏，各自放在哪里，以及可能出现什么问题。"
 machineTranslated: true
-sourceHash: "97d5dd95e0a2934c"
+sourceHash: "ddd88e6027e92aec"
 ---
 
 Anthropic 的 Claude Code 会得到完整的 Apothem 套件：技能、子代理和输出样式以插件形式提供，另有规则、钩子、权限，以及你的
@@ -146,6 +146,10 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 
 如果钩子无法启动、崩溃或超时，写入、编辑或 shell 命令会照常进行，且没有任何消息。否则，一个损坏的 Python 路径就会让你的所有工作停摆。要改为阻断，在 `settings.json` 的 `PreToolUse` 条目中添加
 `"onFailure": "block"`，并在每次更新后检查它是否还在。[钩子参考](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)指明了首个读取它的 Claude Code 版本。
+
+### 云端会话
+
+云端会话在另一台机器上运行，[不会读取你的 `~/.claude/`](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup)。`apothem install` 写入那里的插件、规则、权限和 `CLAUDE.md` 区块，在云端会话中都没有。要在云端会话中使用 Apothem，请在你的 Claude 账户的[插件页面](https://claude.ai/customize/plugins)从市场 `ahmed-g-gad/apothem` 添加已发布的插件，然后启动新会话。你得到的内容与[插件管理器安装](#各安装方式写入的内容)相同。
 
 ### 权限规则的限制
 
