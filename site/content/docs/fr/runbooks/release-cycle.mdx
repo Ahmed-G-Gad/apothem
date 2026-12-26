@@ -32,6 +32,7 @@ Chacun s'arrête avant de publier et attend votre approbation dans l'environneme
 - [ ] **Le journal des modifications est prêt.** Les entrées se trouvent sous `## [Unreleased]`.
 - [ ] **Aucun binaire ne s'est glissé dans le dépôt.** Exécutez la commande de [Recherche d'artefacts binaires](/docs/security/binary-artifacts-sweep). Elle n'affiche rien.
 - [ ] **Les pages de sécurité sont exactes.** Comparez [Protection de branche](/docs/security/branch-protection-ruleset) et [Audit des webhooks](/docs/security/webhooks-audit) aux réglages en vigueur.
+- [ ] **Les sources des éditeurs sont à jour.** Exécutez `gh workflow run harness-convention-monitor.yml --ref main` et attendez la fin. L'exécution échoue quand une page d'éditeur a changé d'adresse ou qu'un outil a une version majeure à examiner, et ouvre un ticket qui les liste. Réglez chaque point, puis relancez-la jusqu'à ce qu'elle réussisse.
 
 ## 2. Créer le tag et déclencher
 

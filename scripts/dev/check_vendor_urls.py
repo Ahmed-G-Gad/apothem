@@ -31,7 +31,8 @@ it:
   check.
 
 The report is JSON. The exit code is 2 when any URL is ``moved`` or ``dead``,
-0 otherwise. The harness-convention monitor runs this weekly.
+0 otherwise. The harness-convention monitor runs this before each
+release.
 """
 
 from __future__ import annotations
