@@ -135,7 +135,7 @@ def profile_document_body(
     from apothem.lib.profile_projection import project
 
     for_harness = coerce_profile(profile).for_harness(harness_id)
-    body = project(for_harness, harness_id).managed_block_body
+    body = project(for_harness, harness_id, harness_root).managed_block_body
     if announces_in_profile_document(harness_name):
         body = with_support_announcement(body, harness_name, harness_root)
     return body

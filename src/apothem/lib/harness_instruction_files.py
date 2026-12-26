@@ -11,6 +11,7 @@ page to this table.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import sys
 from collections.abc import Mapping
@@ -20,6 +21,7 @@ from types import MappingProxyType
 from typing import Final, Literal
 
 from apothem.lib.harness_materializer import remove_managed_block
+from apothem.lib.private_folder import project_around
 from apothem.lib.propagation import user_home
 from apothem.lib.tool_presence import expand_path
 from apothem.lib.user_instructions import size
@@ -49,7 +51,8 @@ class InstructionFile:
     page: str
     #: The file on Windows, when the tool keeps it elsewhere there.
     windows_path: str | None = None
-    #: An environment variable that moves the tool's folder, and that folder.
+    #: An environment variable that moves the tool's folder, and that folder. For
+    #: an ``anchor``, the folder is the one an install in the home writes in.
     root_variable: str | None = None
     root: str | None = None
     #: Front matter that makes the tool load a ``copy`` in every session.
@@ -64,20 +67,28 @@ class InstructionFile:
     #: is measured (:meth:`room`).
     reserve: int = 0
 
-    def file(self, *, windows: bool | None = None) -> Path:
+    def file(self, *, root: Path | None = None, windows: bool | None = None) -> Path:
         """Return the file on this machine; it need not exist.
 
         Args:
+            root: The folder the tool uses; by default, the one its variable or
+                its documentation names.
             windows: Answer for Windows or not; by default, for this machine.
 
         Returns:
-            The file's path.
+            The file's path; relative when the variable holds no full path.
         """
+        below_root = self.path.removeprefix(f"{self.root}/")
+        if root is not None and self.root:
+            return root / below_root
         on_windows = sys.platform == "win32" if windows is None else windows
         moved = os.environ.get(self.root_variable, "") if self.root_variable else ""
         if moved.strip() and self.root:
-            folder = Path(moved.strip()).expanduser()
-            return folder / self.path.removeprefix(f"{self.root}/")
+            folder = Path(moved.strip())
+            # The home of a user who does not exist leaves the path as it is.
+            with contextlib.suppress(RuntimeError):
+                folder = folder.expanduser()
+            return folder / below_root
         raw = self.windows_path if on_windows and self.windows_path else self.path
         return expand_path(raw, home=user_home(), env=os.environ)
 
@@ -90,11 +101,41 @@ class InstructionFile:
         below_root = len(Path(self.path).parts) - len(Path(self.root or "~").parts)
         return self.file().parents[below_root - 1]
 
-    def room(self) -> int | None:
+    def moved(self, root: Path) -> bool:
+        """Say whether *root* is not the folder the tool uses by default."""
+        if self.root is None:
+            return False
+        default = expand_path(self.root, home=user_home(), env=os.environ)
+        return os.path.realpath(root) != os.path.realpath(default)
+
+    def misplaced(self, root: Path | None = None) -> str | None:
+        """Say why the text must not be written in the tool's folder.
+
+        A variable can put that folder in a project, where the file may be
+        committed. The default folder is the user's own, also when they keep it
+        under version control.
+
+        Args:
+            root: The tool's folder; by default, the one in use.
+
+        Returns:
+            The reason, or ``None`` for a folder of the user's own.
+        """
+        path = self.file(root=root)
+        folder = self.tool_folder() if root is None else root
+        if not path.is_absolute():
+            return f"{path}, where the tool looks for it, is not a full path"
+        project = project_around(folder) if self.moved(folder) else None
+        return None if project is None else f"{path} is inside the project {project}"
+
+    def room(self, root: Path | None = None) -> int | None:
         """Return the size the user's instructions and profile may take in the file.
 
         The user's own text in the file, outside Apothem's block, is taken off, so
         the tool reads the whole of both.
+
+        Args:
+            root: The tool's folder; by default, the one in use.
 
         Returns:
             The room in :attr:`unit`, zero or more; ``None`` when no page names a
@@ -103,7 +144,8 @@ class InstructionFile:
         if self.limit is None:
             return None
         try:
-            text = self.file().read_bytes().decode("utf-8", errors="replace")
+            data = self.file(root=root).read_bytes()
+            text = data.decode("utf-8", errors="replace")
         except OSError:
             text = ""
         own = size(remove_managed_block(text), self.unit)
@@ -127,6 +169,7 @@ INSTRUCTION_FILES: Final[Mapping[str, InstructionFile]] = MappingProxyType(
             "~/.gemini/GEMINI.md",
             _READ,
             "https://antigravity.google/docs/rules/",
+            root="~/.gemini",
             limit=24_000,
             unit="bytes",
             reserve=5_000,
@@ -136,12 +179,16 @@ INSTRUCTION_FILES: Final[Mapping[str, InstructionFile]] = MappingProxyType(
             "~/.claude/CLAUDE.md",
             _READ,
             "https://code.claude.com/docs/en/memory",
+            root_variable="CLAUDE_CONFIG_DIR",
+            root="~/.claude",
         ),
         "cline": InstructionFile(
             "anchor",
             "~/.cline/rules/apothem-rules.md",
             _READ,
             "https://docs.cline.bot/customization/cline-rules",
+            root_variable="CLINE_DIR",
+            root="~/.cline",
         ),
         "codebuddy": InstructionFile(
             "copy",
@@ -156,6 +203,8 @@ INSTRUCTION_FILES: Final[Mapping[str, InstructionFile]] = MappingProxyType(
             "~/.codex/AGENTS.md",
             _READ,
             "https://developers.openai.com/codex/guides/agents-md",
+            root_variable="CODEX_HOME",
+            root="~/.codex",
         ),
         "deepseek-harness": InstructionFile(
             "anchor",
@@ -164,6 +213,8 @@ INSTRUCTION_FILES: Final[Mapping[str, InstructionFile]] = MappingProxyType(
             "https://github.com/deepseek-ai/deepseek-harness/blob/"
             "22a53e17f6b4c38096bfa655da76c46f2f9887b3/"
             "packages/context/agent-instructions/README.md",
+            root_variable="DSH_HOME",
+            root="~/.dsh",
             limit=65_536,
             unit="bytes",
             reserve=24_000,
@@ -200,6 +251,8 @@ INSTRUCTION_FILES: Final[Mapping[str, InstructionFile]] = MappingProxyType(
             "~/.hermes/apothem/rules/00-apothem-profile.md",
             "2026-12-25",
             "https://hermesagent.com/docs/user-guide/features/personality",
+            root_variable="HERMES_HOME",
+            root="~/.hermes",
         ),
         "kimi-code": InstructionFile(
             "copy",
@@ -228,6 +281,7 @@ INSTRUCTION_FILES: Final[Mapping[str, InstructionFile]] = MappingProxyType(
             "~/.openclaw/workspace/apothem/AGENTS.md",
             "2026-11-09",
             "https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap",
+            root="~/.openclaw",
             limit=20_000,
             reserve=8_000,
         ),
@@ -236,12 +290,15 @@ INSTRUCTION_FILES: Final[Mapping[str, InstructionFile]] = MappingProxyType(
             "~/.config/opencode/apothem/rules/00-apothem-profile.md",
             _READ,
             "https://opencode.ai/docs/instructions/",
+            root_variable="OPENCODE_CONFIG_DIR",
+            root="~/.config/opencode",
         ),
         "qwen-code": InstructionFile(
             "anchor",
             "~/.qwen/QWEN.md",
             _READ,
             "https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/",
+            root="~/.qwen",
         ),
         "trae": InstructionFile(
             "copy",

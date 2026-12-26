@@ -314,7 +314,11 @@ def profile_set(
             # sort_keys=False preserves the operator's hand-authored key order,
             # matching the scaffold writer (_helpers.py); the default True would
             # alphabetize and silently reformat the whole profile on every set.
-            yaml.safe_dump(data, sort_keys=False),
+            # Values stay on one line and as written, so the hooks, which read
+            # the profile without a YAML library, can read them too.
+            yaml.safe_dump(
+                data, sort_keys=False, allow_unicode=True, width=float("inf")
+            ),
             operation="profile_set",
         )
     except _CliUserError as exc:

@@ -14,6 +14,7 @@ from pathlib import Path
 
 from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.atomic_io import advisory_lock
+from apothem.lib.private_folder import active_roots
 from apothem.lib.propagation import user_home
 
 from .install_driver_backup import backup_existing
@@ -38,6 +39,15 @@ def note(operation: str, path: Path, message: str) -> Results:
 def problem(operation: str, path: Path, message: str) -> Results:
     """Return a problem as an advisory, so the run still succeeds."""
     return (_result("warning", operation, path, message, detail={ADVISORY: "1"}),)
+
+
+def left_alone(operation: str, path: Path, reason: str) -> Results:
+    """Return the advisory for a file that could not be written, with a next step."""
+    message = (
+        f"{path} was left as it was: {reason.rstrip('.')}. Check that it is a plain"
+        " text file in a folder you can write to, then run the command again."
+    )
+    return problem(operation, path, message)
 
 
 def boundary(path: Path) -> Path:
@@ -70,7 +80,7 @@ def guarded(
     except home_write_guard.RealHomeWriteError:
         raise
     except OSError as exc:  # TimeoutError included
-        return problem(operation, path, f"{path} was left as it was: {exc}")
+        return left_alone(operation, path, str(exc))
 
 
 def install_made(harness: str, folder: Path) -> bool:
@@ -87,8 +97,13 @@ def install_made(harness: str, folder: Path) -> bool:
     return _normalized(folder) in made
 
 
-def still_installed(harness: str) -> bool:
+def still_installed(harness: str, *, gone: Path | None = None) -> bool:
     """Return True while a project that still exists has *harness* installed.
+
+    Args:
+        harness: The harness's package key.
+        gone: A project where the harness was found not to be installed, whatever
+            the ledger says.
 
     Returns:
         True also when the ledger cannot be read, so what was added stays.
@@ -97,28 +112,10 @@ def still_installed(harness: str) -> bool:
         install_ledger.read_records(harness)
     except (OSError, install_ledger.LedgerError):
         return True
-    return bool(install_roots(harness))
-
-
-def install_roots(harness: str) -> list[Path]:
-    """Return the folders that still exist and have *harness* installed.
-
-    Returns:
-        The folders, the one installed or updated last at the end; none when the
-        ledger cannot be read.
-    """
-    try:
-        records = install_ledger.read_records(harness)
-    except (OSError, install_ledger.LedgerError):
-        return []
-    by_root: dict[str, list[install_ledger.LedgerRecord]] = {}
-    for record in records:
-        by_root[record.root] = [*by_root.pop(record.root, []), record]
-    return [
-        Path(root)
-        for root, own in by_root.items()
-        if install_ledger.active_install_ids(own) and Path(root).exists()
-    ]
+    return any(
+        gone is None or _normalized(root) != _normalized(gone)
+        for root in active_roots(harness)
+    )
 
 
 def delete_own_file(
@@ -159,7 +156,7 @@ __all__ = [
     "delete_own_file",
     "guarded",
     "install_made",
-    "install_roots",
+    "left_alone",
     "note",
     "problem",
     "record_path",

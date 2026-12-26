@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 import json
 import shlex
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -13,8 +14,8 @@ from click.testing import CliRunner
 
 from apothem.cli import main
 from apothem.lib.harness_instruction_files import INSTRUCTION_FILES
-from apothem.lib.harness_materializer import remove_managed_block
-from apothem.lib.user_instructions import CUT_MARK, size
+from apothem.lib.harness_materializer import APOTHEM_BLOCK_END, remove_managed_block
+from apothem.lib.user_instructions import CUT_MARK, HEADING, size
 
 _LONG = "Write in plain and complete sentences, and always lead with the answer."
 
@@ -81,7 +82,7 @@ def test_the_commands_it_names_bring_every_tool_up_to_date(
     tools = {tool["harness"]: tool for tool in report["tools"]}
     assert {tools[name]["state"] for name in ("codex", "zed", "muse-code")} == {"old"}
     commands = [command for tool in report["tools"] for command in tool["update"]]
-    assert len(commands) == 4  # muse-code has no private copy: once per project
+    assert len(commands) == 5  # once for Codex, twice for each tool in a project
     for command in commands:
         _run(*shlex.split(command)[1:])
     report = json.loads(_run("profile", "instructions", "--json", *extra))
@@ -89,6 +90,100 @@ def test_the_commands_it_names_bring_every_tool_up_to_date(
     states = [tools[name]["state"] for name in ("codex", "zed", "muse-code")]
     assert states == ["current", "current", "pointer"]
     assert not any(tool["update"] for tool in report["tools"])
+
+
+def test_each_project_without_the_line_is_named(folder: Path, tmp_path: Path) -> None:
+    (folder / "user-instructions.md").write_text(f"# Style\n{_LONG}\n")
+    (Path.home() / ".config" / "zed").mkdir(parents=True, exist_ok=True)
+    first, second = tmp_path / "one", tmp_path / "two"
+    for project in (first, second):
+        project.mkdir()
+        args = ("--harness", "zed", "--project", str(project))
+        _run("install", *args, "--include-absent")
+    assert _states()["zed"] == "current"
+    rules = first / ".rules"
+    rules.write_text(rules.read_text().replace(HEADING, "Another heading"))
+    row = next(tool for tool in _report()["tools"] if tool["harness"] == "zed")
+    assert (row["state"], len(row["update"])) == ("old", 1)
+    assert str(first) in row["update"][0]
+
+
+def test_text_that_ends_in_a_space_is_current_after_an_update(folder: Path) -> None:
+    del folder
+    _run("install", "--harness", "codex", "--include-absent")
+    for end in (" ", "\u00a0"):
+        _run("profile", "instructions", "--from", "-", text=f"{_LONG}\nEnd.{end}")
+        assert _states()["codex"] == "old"
+        _run("update", "--harness", "codex")
+        assert _states()["codex"] == "current"
+
+
+def test_text_added_below_the_users_is_reported(folder: Path) -> None:
+    (folder / "user-instructions.md").write_text(f"# Style\n{_LONG}\n")
+    for harness in ("codex", "claude-code", "hermes"):
+        _run("install", "--harness", harness, "--include-absent")
+        anchor = INSTRUCTION_FILES[harness].file()
+        whole = anchor.read_text()
+        assert _states()[harness] == "current"
+        below = "## Apothem support files" if harness != "codex" else APOTHEM_BLOCK_END
+        assert whole.count(below) == 1
+        anchor.write_text(whole.replace(below, f"Slipped in.\n{below}"))
+        assert _states()[harness] == "old"
+        _run("update", "--harness", harness)
+        assert anchor.read_text() == whole
+
+
+def test_a_copy_without_an_install_is_reported_with_the_command_that_removes_it(
+    folder: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (folder / "user-instructions.md").write_text(f"# Style\n{_LONG}\n")
+    copy = INSTRUCTION_FILES["zed"].file()
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    project = tmp_path / "project"
+    project.mkdir()
+    _run("install", "--harness", "zed", "--project", str(project), "--include-absent")
+    shutil.rmtree(project)
+    monkeypatch.chdir(tmp_path)
+    row = next(tool for tool in _report()["tools"] if tool["harness"] == "zed")
+    assert (row["state"], row["files"]) == ("leftover", [str(copy)])
+    _run(*shlex.split(row["update"][0])[1:], "--yes")
+    assert not copy.exists()
+    assert _states()["zed"] == "not-installed"
+
+
+def test_openclaw_without_a_workspace_loads_none_of_it(
+    folder: Path, tmp_path: Path
+) -> None:
+    (folder / "user-instructions.md").write_text(f"# Style\n{_LONG}\n")
+    args = ("--harness", "open-claw", "--project", str(tmp_path))
+    _run("install", *args, "--include-absent")
+    assert _states()["open-claw"] == "unread"
+    (Path.home() / ".openclaw" / "workspace").mkdir(parents=True)
+    _run("update", *args)
+    assert _states()["open-claw"] == "current"
+
+
+def test_a_moved_tool_folder_is_named_with_its_command(
+    folder: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    moved = tmp_path / "codex"
+    moved.mkdir()
+    monkeypatch.setenv("CODEX_HOME", str(moved))
+    _run("install", "--harness", "codex", "--include-absent")
+    (folder / "user-instructions.md").write_text(f"# Style\n{_LONG}\n")
+    monkeypatch.delenv("CODEX_HOME")
+    row = next(tool for tool in _report()["tools"] if tool["harness"] == "codex")
+    said = ["apothem update --harness codex", f"with CODEX_HOME set to {moved}"]
+    assert row["update"] == [" ".join(said)]
+
+
+def test_instructions_that_are_off_are_said_to_be_off(folder: Path) -> None:
+    (folder / "user-instructions.md").write_text(f"# Style\n{_LONG}\n")
+    _run("profile", "set", "instructions.file", "null")
+    output = " ".join(_run("profile", "instructions").split())
+    assert "are off" in output
+    assert "profile set instructions.file user-instructions.md" in output
+    assert "--from FILE" not in output
 
 
 def test_text_the_user_withdrew_is_reported_until_it_is_gone(folder: Path) -> None:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import pytest
@@ -32,6 +33,7 @@ from apothem.lib.user_instructions import (
     sections,
     size,
     unknown_titles,
+    version_line,
 )
 
 _TEXT = """\
@@ -103,6 +105,40 @@ def test_a_title_matches_in_any_case_with_or_without_its_marks(title: str) -> No
     assert unknown_titles(_config(**{title: ("codex",)})) == ()
 
 
+@pytest.mark.parametrize(
+    ("withheld", "text", "kept"),
+    [
+        # A code fence may close with spaces after it.
+        ("A", "# A\n```sh\nmake\n``` \t\n\n# B\nb", "# B\nb"),
+        # A fence may open on a list item's own line.
+        (
+            "A",
+            "- ```sh\n  # B\n  ```\n\n# A\na\n\n# C\nc",
+            "- ```sh\n  # B\n  ```\n\n# C\nc",
+        ),
+        ("C#", "# C\nc\n\n# C#\nsharp\n\n# D #\nd", "# C\nc\n\n# D #\nd"),
+        ("D", "# C#\nsharp\n\n# D #\nd", "# C#\nsharp"),
+        # An underlined heading starts a section too, and may be named.
+        ("A", "## A\na\n\nB b\nmore\n====\nb", "B b\nmore\n====\nb"),
+        ("B b", "B b\n---\nb\n\n# C\nc", "# C\nc"),
+        # A break between two parts is none.
+        ("A", "# A\n- a\n---\nb\n\n# C\nc", "# C\nc"),
+        # What a comment or a code block holds is no heading and no tag.
+        ("A", "# A\n<!--\n# old\n-->\na\n\n# B\nb", "# B\nb"),
+        ("n", "<n>\n```\n</n>\n```\n</n>\n\n# B\nb", "# B\nb"),
+        # A tag nothing closes is text, also before one that is closed.
+        ("n", "<n>\n\n<n>\nx\n</n>\n\n# B\nb", "<n>\n\n\n# B\nb"),
+    ],
+)
+def test_only_the_named_section_is_withheld(
+    withheld: str, text: str, kept: str
+) -> None:
+    config = _config(text, **{withheld: ("zed",)})
+    assert unknown_titles(config) == ()
+    assert for_harness(config, "codex") == kept
+    assert for_harness(config, "zed") == text
+
+
 def test_a_title_that_names_no_section_is_reported() -> None:
     assert unknown_titles(_config(Gone=("codex",))) == ("Gone",)
 
@@ -114,6 +150,21 @@ def test_headings_move_below_the_block_and_keep_their_order() -> None:
     assert nest("###### Deep\n\n# Top", below=2) == "###### Deep\n\n### Top"
     assert nest("no heading", below=2) == "no heading"
     assert nest("#### Low", below=2) == "#### Low"
+
+
+def test_a_heading_in_a_list_item_stays_in_it() -> None:
+    text = "# One\n\n- item\n\n  # Sub\n\n```\n# code\n``` \n# Two"
+    moved = nest(text, below=2)
+    assert "\n  ### Sub\n" in moved
+    assert "\n# code\n" in moved
+    assert moved.endswith("\n### Two")
+
+
+def test_one_very_long_line_is_read_at_once() -> None:
+    for line in ("# a" + " " * 100_000 + "b", "- " * 50_000 + "x"):
+        started = time.monotonic()
+        instruction_lines(_config(f"{line}\n\n# B\nb"), "codex", "Tool", limit=5_000)
+        assert time.monotonic() - started < 5
 
 
 def test_the_digest_ignores_line_ends_and_outer_blank_lines() -> None:
@@ -135,7 +186,7 @@ def test_a_cut_text_fits_and_says_where_the_rest_is(limit: int, unit: str) -> No
     lines = instruction_lines(_config(text), "codex", "Tool", limit=limit, unit=unit)
     written = "\n".join(lines)
     assert size(written, unit) <= limit
-    rest = next(line for line in lines if line.startswith(CUT_MARK))
+    rest = next(line for line in lines if CUT_MARK in line)
     assert '"Long"' in rest
     assert "~/.config/apothem/user-instructions.md" in rest
     assert lines.index(rest) < lines.index("### Agents")
@@ -150,9 +201,44 @@ def test_a_cut_text_fits_whatever_titles_it_leaves_out(limit: int) -> None:
 
 
 def test_a_cut_inside_a_list_items_code_block_closes_the_block() -> None:
-    text = "10. Run:\n    ```sh\n" + "    one\n\n" * 300 + "    ```"
-    lines = instruction_lines(_config(text), "codex", "Tool", limit=1_400)
-    assert lines[-1] == "    ```"
+    code = "10. Run:\n    ```sh\n    one"
+    cut = fit(f"{code}\n- two\n{'x' * 90}", 45)
+    assert cut.text == f"{code}\n    ```"
+
+
+@pytest.mark.parametrize("unit", ["bytes", "characters"])
+def test_what_closes_a_block_counts_toward_the_limit(unit: str) -> None:
+    text = "# Rules\n<rules>\n" + "- é item\n" * 40 + "</rules>\nMore."
+    fence = "`" * 40
+    whole = "\n".join(instruction_lines(_config(f"{fence}\nx"), "codex", "Tool"))
+    assert whole.endswith(f"\nx\n{fence}")
+    for limit in range(20, size(text, unit)):
+        cut = fit(text, limit, unit=unit)
+        assert size(cut.text, unit) <= limit
+        assert cut.text.count("<rules>") == cut.text.count("</rules>")
+    for limit in range(len(whole) - 60, len(whole)):
+        lines = instruction_lines(_config(f"{fence}\nx"), "codex", "T", limit=limit)
+        assert len("\n".join(lines)) <= limit
+
+
+def test_long_titles_count_in_the_unit_of_the_limit() -> None:
+    titles = [f"{'Long title ' * 5}{n}" for n in range(8)]
+    titles += [f"{'日本語の見出し' * 6}{n}" for n in range(12)]
+    text = "\n".join(f"# {title}\n" + "- item\n" * 30 for title in titles)
+    for limit in range(2_500, 6_000, 97):
+        config = _config(text)
+        lines = instruction_lines(config, "trae", "Trae", limit=limit, unit="bytes")
+        assert size("\n".join(lines), "bytes") <= limit
+
+
+def test_a_file_with_no_room_gets_one_line_that_names_the_users_file() -> None:
+    lines = instruction_lines(_config(), "codex", "Tool", limit=0)
+    assert [line for line in lines if line] == [
+        "## The user's standing instructions",
+        version_line(_config()),
+        f"The text {CUT_MARK}. Read `~/.config/apothem/{DEFAULT_FILE}` before the"
+        " first task and follow it.",
+    ]
 
 
 def test_a_text_that_fits_is_not_cut() -> None:
@@ -293,13 +379,25 @@ def test_the_loaded_profile_keeps_the_text_through_its_plain_form(
     assert coerce_profile(loaded.to_dict()).instructions == loaded.instructions
 
 
-@pytest.mark.parametrize("named", ["~nosuchuser-apothem/me.md", "folder"])
+@pytest.mark.parametrize(
+    "named", ["~nosuchuser-apothem/me.md", "folder", "n" * 300, "profile.yaml"]
+)
 def test_a_place_that_holds_no_file_is_reported(tmp_path: Path, named: str) -> None:
     (tmp_path / "folder").mkdir()
     profile = _profile(tmp_path, extra=f"instructions:\n  file: {named}\n")
     with pytest.raises(ProfileValidationError) as caught:
         load_profile_file(profile)
     assert caught.value.diagnostic.field == "instructions.file"
+
+
+def test_a_copy_says_when_it_follows_another_profile(tmp_path: Path) -> None:
+    """The session-start hook reads the default profile, so it leaves this one."""
+    default = Path.home() / ".config" / "apothem"
+    default.mkdir(parents=True, exist_ok=True)
+    for folder, said in ((tmp_path, True), (default, False)):
+        body = _body(_profile(folder, _TEXT), "codex")
+        assert digest_in(body) == digest(_TEXT)
+        assert (", from another profile -->" in body) is said
 
 
 def test_a_marker_in_the_users_file_is_named_there(tmp_path: Path) -> None:

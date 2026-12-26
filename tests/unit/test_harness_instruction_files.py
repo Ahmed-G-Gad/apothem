@@ -6,13 +6,17 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from click.testing import CliRunner
 
+from apothem.cli import main
+from apothem.harnesses._shared.install_driver_verify import profile_anchor_targets
 from apothem.lib.harness_instruction_files import (
     HOME_PATHS,
     INSTRUCTION_FILES,
     copies,
 )
-from apothem.lib.harness_registry import iter_harness_entries
+from apothem.lib.harness_registry import get_harness_entry, iter_harness_entries
+from apothem.lib.private_folder import active_roots
 
 _REPO = Path(__file__).resolve().parents[2]
 _PAGE = (
@@ -73,3 +77,40 @@ def test_the_copies_are_the_home_paths_an_install_may_write() -> None:
     assert set(copies()) == expected
     for harness_id in expected:
         assert INSTRUCTION_FILES[harness_id].path in HOME_PATHS
+
+
+@pytest.mark.parametrize(
+    "harness_id",
+    [name for name, entry in INSTRUCTION_FILES.items() if entry.carrier == "anchor"],
+)
+def test_a_moved_tool_folder_holds_the_file_an_install_writes(harness_id: str) -> None:
+    """The size limit and the check of the folder look at the file at that root."""
+    entry = INSTRUCTION_FILES[harness_id]
+    (Path.home() / ".openclaw" / "workspace").mkdir(parents=True, exist_ok=True)
+    result = CliRunner().invoke(
+        main, ["install", "--harness", harness_id, "--include-absent"]
+    )
+    assert result.exit_code == 0, result.output
+    key = get_harness_entry(harness_id).package_key
+    root = active_roots(key)[-1]
+    assert entry.file(root=root) == entry.file()
+    assert not entry.moved(root)
+    assert entry.file(root=root) in profile_anchor_targets(
+        key, harness_root=root, project_root=None
+    )
+
+
+def test_a_variable_moves_the_file_and_is_told_from_the_default(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for entry in INSTRUCTION_FILES.values():
+        if entry.root_variable is None:
+            continue
+        monkeypatch.setenv(entry.root_variable, str(tmp_path))
+        assert entry.file().is_relative_to(tmp_path)
+        assert entry.tool_folder() == tmp_path
+        assert entry.moved(tmp_path)
+        assert entry.misplaced() is None
+        (tmp_path / ".git").mkdir(exist_ok=True)
+        assert str(tmp_path) in (entry.misplaced() or "")
+        (tmp_path / ".git").rmdir()

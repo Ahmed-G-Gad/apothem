@@ -6,6 +6,7 @@ an isolated home, for every tool whose vendor documents a personal file.
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import pytest
@@ -20,7 +21,7 @@ from apothem.lib.harness_instruction_files import (
 )
 from apothem.lib.harness_materializer import APOTHEM_BLOCK_END
 from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS, get_harness_entry
-from apothem.lib.user_instructions import digest, digest_in
+from apothem.lib.user_instructions import HEADING, digest, digest_in
 
 _WORDS = "Prefer the violet teapot."
 
@@ -249,7 +250,10 @@ def test_an_edit_inside_the_block_is_reported_and_replaced(
     assert path.read_text(encoding="utf-8") == written
 
 
-@pytest.mark.parametrize("where", ["in the project", "relative", "another project"])
+@pytest.mark.parametrize(
+    "where",
+    ["in the project", "relative", "another project", "a repository", "no such user"],
+)
 def test_no_copy_is_written_where_it_could_be_committed(
     source: Path,
     project: Path,
@@ -267,8 +271,13 @@ def test_no_copy_is_written_where_it_could_be_committed(
     other = tmp_path / "other"
     (other / ".copilot").mkdir(parents=True)
     (project / ".copilot").mkdir()
+    repository = tmp_path / "repository"
+    (repository / ".git").mkdir(parents=True)
+    (repository / "tools" / ".copilot").mkdir(parents=True)
     monkeypatch.chdir(project)
     folder = {
+        "a repository": repository / "tools" / ".copilot",
+        "no such user": Path("~nosuchuser-apothem") / ".copilot",
         "in the project": project / ".copilot",
         "relative": Path(".copilot"),
         "another project": project / ".copilot",
@@ -279,9 +288,148 @@ def test_no_copy_is_written_where_it_could_be_committed(
     output = _run("install", "github-copilot", target, "--include-absent")
     assert "gets no copy" in " ".join(output.split())
     assert not old.exists()
-    for path in (*project.rglob("*"), *other.rglob("*")):
+    for path in tmp_path.rglob("*"):
         assert not path.is_file() or _WORDS.encode() not in path.read_bytes(), path
     assert _verify("github-copilot", target) == 0
+
+
+@pytest.mark.parametrize("harness_id", ["claude-code", "codex", "hermes"])
+def test_a_home_tool_moved_into_a_repository_gets_only_the_path(
+    source: Path,
+    project: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    harness_id: str,
+) -> None:
+    del source
+    folder = tmp_path / "repository" / "tool"
+    folder.mkdir(parents=True)
+    (tmp_path / "repository" / ".git").mkdir()
+    monkeypatch.setenv(str(INSTRUCTION_FILES[harness_id].root_variable), str(folder))
+    _run("install", harness_id, project, "--include-absent")
+    written = _file(harness_id).read_text(encoding="utf-8")
+    assert "~/.config/apothem/user-instructions.md" in written
+    for path in tmp_path.rglob("*"):
+        assert not path.is_file() or _WORDS.encode() not in path.read_bytes(), path
+    assert _verify(harness_id, project) == 0
+
+
+def test_a_copy_goes_when_its_project_was_deleted(
+    source: Path, project: Path, tmp_path: Path
+) -> None:
+    del source
+    _file("zed").parent.mkdir(parents=True, exist_ok=True)
+    _run("install", "zed", project, "--include-absent")
+    shutil.rmtree(project)
+    asked = CliRunner().invoke(
+        main, ["uninstall", "--harness", "zed", "--project", str(tmp_path)], input="n\n"
+    )
+    assert asked.exit_code != 0
+    assert _file("zed").exists()
+    output = _run("uninstall", "zed", tmp_path, "--yes")
+    assert str(_file("zed")) in output.replace("\n", "")
+    assert not _file("zed").exists()
+    assert not _record("zed").exists()
+
+
+def test_a_deleted_project_does_not_take_another_projects_copy(
+    source: Path, project: Path, tmp_path: Path
+) -> None:
+    del source
+    second = tmp_path / "second"
+    second.mkdir()
+    _file("zed").parent.mkdir(parents=True, exist_ok=True)
+    for folder in (project, second):
+        _run("install", "zed", folder, "--include-absent")
+    shutil.rmtree(project)
+    _run("uninstall", "zed", tmp_path, "--yes")
+    assert _WORDS in _file("zed").read_text(encoding="utf-8")
+
+
+def test_a_copy_another_install_brought_back_can_still_go(
+    source: Path, project: Path
+) -> None:
+    """A rollback of Antigravity restores the block Gemini CLI had there."""
+    del source
+    shared = _file("gemini-cli")
+    shared.parent.mkdir(parents=True, exist_ok=True)
+    _run("install", "gemini-cli", project, "--include-absent")
+    first = shared.read_text(encoding="utf-8")
+    _run("install", "antigravity", project, "--include-absent")
+    _run("update", "gemini-cli", project)
+    _run("rollback", "antigravity", project, "--yes")
+    assert shared.read_text(encoding="utf-8") == first
+    _run("uninstall", "gemini-cli", project, "--yes")
+    assert not shared.exists()
+
+
+def test_a_preview_says_what_the_run_will_do(
+    harness: str, source: Path, project: Path
+) -> None:
+    _run("install", harness, project, "--include-absent")
+    path = _file(harness)
+    path.write_text(
+        path.read_text(encoding="utf-8").replace(APOTHEM_BLOCK_END, ""),
+        encoding="utf-8",
+    )
+    source.write_text("New words.\n", encoding="utf-8")
+    said = " ".join(_run("update", harness, project, "--dry-run").split())
+    assert "marker lines whose place is unclear" in said
+
+
+def test_a_folder_that_is_gone_leaves_no_copy_behind(
+    source: Path, project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    del source
+    first = tmp_path / "one"
+    first.mkdir()
+    monkeypatch.setenv("COPILOT_HOME", str(first))
+    _run("install", "github-copilot", project, "--include-absent")
+    monkeypatch.setenv("COPILOT_HOME", str(tmp_path / "not there"))
+    assert _verify("github-copilot", project) != 0
+    _run("update", "github-copilot", project)
+    assert not (first / "copilot-instructions.md").exists()
+    assert _verify("github-copilot", project) == 0
+
+
+def test_a_tool_with_no_text_gets_no_line_either(
+    harness: str, source: Path, project: Path
+) -> None:
+    with source.with_name("profile.yaml").open("a", encoding="utf-8") as profile:
+        profile.write("instructions:\n  only_for: {Style: [codex]}\n")
+    _run("install", harness, project, "--include-absent")
+    assert not _file(harness).exists()
+    line = f"## {HEADING}\n"
+    for path in project.rglob("*"):
+        assert not path.is_file() or line.encode() not in path.read_bytes(), path
+
+
+def test_verify_names_the_file_that_differs(source: Path, project: Path) -> None:
+    del source
+    path = _file("zed")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    _run("install", "zed", project, "--include-absent")
+    path.write_text(path.read_text().replace(_WORDS, "Other words."))
+    profile = str(Path.home() / ".config" / "apothem" / "profile.yaml")
+    args = ("--harness", "zed", "--project", str(project), "--profile", profile)
+    output = CliRunner().invoke(main, ["verify", *args]).output.replace("\n", "")
+    assert str(path) in output
+    assert str(project / ".rules") not in output
+
+
+def test_the_preview_of_all_tools_lists_the_personal_files(
+    source: Path, project: Path
+) -> None:
+    del source
+    for name in ("zed", "kiro"):
+        INSTRUCTION_FILES[name].tool_folder().mkdir(parents=True, exist_ok=True)
+    output = CliRunner().invoke(
+        main, ["install", "--harness", "all", "--project", str(project), "--dry-run"]
+    )
+    shown = output.output.split("Shared folders")[0].replace("\n", "")
+    for name in ("zed", "kiro"):
+        assert str(_file(name)) in shown
+    assert str(_file("grok-build")) not in shown
 
 
 def test_a_file_two_tools_read_keeps_one_block(source: Path, project: Path) -> None:

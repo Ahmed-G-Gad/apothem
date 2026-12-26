@@ -17,7 +17,7 @@ import hashlib
 import os
 import re
 from collections import Counter
-from collections.abc import Iterator, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final
@@ -80,22 +80,28 @@ _ANY_USERS_FILE: Final[str] = (
     f"`~/.config/apothem/{DEFAULT_FILE}`, or {_ELSEWHERE} when it names another"
 )
 
-#: How the line that names the rest of a cut text starts.
-CUT_MARK: Final[str] = "The rest does not fit this tool's size limit"
+#: What the line that names the rest of a cut text always says.
+CUT_MARK: Final[str] = "does not fit this tool's size limit"
 
-_MARKER: Final[str] = "<!-- user-instructions: {digest} -->"
+#: The version a copy was made from. ``hooks/lib/user_instructions_state.py``
+#: leaves a copy that follows another profile (``--profile``) to that profile.
+_MARKER: Final[str] = "<!-- user-instructions: {digest}{origin} -->"
+_ANOTHER_PROFILE: Final[str] = ", from another profile"
 _MARKER_RE: Final[re.Pattern[str]] = re.compile(
-    r"^<!-- user-instructions: ([0-9a-f]{12}) -->$", re.MULTILINE
+    rf"^<!-- user-instructions: ([0-9a-f]{{12}})(?:{_ANOTHER_PROFILE})? -->$",
+    re.MULTILINE,
 )
 
-_FENCE: Final[re.Pattern[str]] = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
-_ATX: Final[re.Pattern[str]] = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$")
+_ATX: Final[re.Pattern[str]] = re.compile(r"^( {0,3})(#{1,6})(?:[ \t](.*))?$")
+_UNDERLINE: Final[re.Pattern[str]] = re.compile(r"^ {0,3}(?:=+|-+)[ \t]*$")
 _TAG: Final[re.Pattern[str]] = re.compile(r"^[ \t]*<(/?)([A-Za-z][\w-]*)>[ \t]*$")
 _ITEM: Final[re.Pattern[str]] = re.compile(r"^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]")
 _MAX_LEVEL: Final[int] = 6
 
-#: How many left-out sections a cut names before it stops listing them.
+#: How many left-out sections a cut names before it stops listing them, and how
+#: much of a title it gives.
 _NAMED_SECTIONS: Final[int] = 8
+_TITLE_CHARS: Final[int] = 60
 
 #: A cut at a section start is kept when it fills this share of the room; else
 #: the text is cut at a later blank line or list item.
@@ -116,12 +122,14 @@ class InstructionsConfig:
         text: The file's text; empty when there is no file, or no text in it.
         path: Where the file is, or would be; empty when *file* is ``None`` or the
             profile did not come from a file.
+        another_profile: The profile is not the default one, which hooks read.
     """
 
     file: str | None = DEFAULT_FILE
     only_for: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     text: str = ""
     path: str = ""
+    another_profile: bool = False
 
     @property
     def source(self) -> str:
@@ -132,8 +140,8 @@ class InstructionsConfig:
         """Return the block as plain values.
 
         Returns:
-            ``file`` and ``only_for``, with ``text`` and ``path`` once the loader
-            looked for the file.
+            ``file`` and ``only_for``, with the rest once the loader looked for
+            the file.
         """
         block: dict[str, Any] = {
             "file": self.file,
@@ -142,7 +150,11 @@ class InstructionsConfig:
             },
         }
         if self.path:
-            block |= {"text": self.text, "path": self.path}
+            block |= {
+                "text": self.text,
+                "path": self.path,
+                "another_profile": self.another_profile,
+            }
         return block
 
 
@@ -197,9 +209,10 @@ def digest(text: str) -> str:
     return hashlib.sha256(normalized(text).encode("utf-8")).hexdigest()[:12]
 
 
-def version_line(text: str) -> str:
+def version_line(config: InstructionsConfig) -> str:
     """Return the comment that names the version of the text a file carries."""
-    return _MARKER.format(digest=digest(text))
+    origin = _ANOTHER_PROFILE if config.another_profile else ""
+    return _MARKER.format(digest=digest(config.text), origin=origin)
 
 
 def digest_in(content: str) -> str | None:
@@ -265,15 +278,22 @@ def locate(file: str, profile_path: Path) -> Path:
         The path; nothing need be there.
 
     Raises:
-        InstructionsFileError: It starts with the home of a user who does not exist.
+        InstructionsFileError: It starts with the home of a user who does not exist,
+            or it is the profile itself.
     """
     try:
-        return profile_path.parent / Path(file).expanduser()
+        path = profile_path.parent / Path(file).expanduser()
     except RuntimeError as exc:
         raise InstructionsFileError(
             f"the home folder in {file} cannot be found",
             "Set instructions.file to a full path, or to one that starts with ~/.",
         ) from exc
+    if os.path.realpath(path) == os.path.realpath(profile_path):
+        raise InstructionsFileError(
+            "instructions.file names the profile itself",
+            f"Run: apothem profile set instructions.file {DEFAULT_FILE}",
+        )
+    return path
 
 
 def display_path(path: Path, home: Path) -> str:
@@ -340,19 +360,61 @@ def decode(raw: bytes) -> str:
         ) from exc
 
 
-def _outside_fences(lines: list[str]) -> Iterator[tuple[int, str]]:
-    """Yield ``(index, line)`` for each line that is not in a code fence."""
-    fence = ""
-    for index, line in enumerate(lines):
-        found = _FENCE.match(line)
-        if fence:
-            if found and found.group(1).startswith(fence) and not found.group(2):
-                fence = ""
-            continue
-        if found and not (found.group(1)[0] == "`" and "`" in found.group(2)):
-            fence = found.group(1)
-            continue
-        yield index, line
+def _plain_lines(text: str) -> dict[int, str]:
+    # Imported here, not at module load: harness_materializer imports this module.
+    from apothem.lib.harness_materializer import plain_lines
+
+    return plain_lines(text)
+
+
+def _without_closing_marks(title: str) -> str:
+    """Return a heading's text without the ``#`` marks that may close it.
+
+    A space comes before those: the title of ``# C#`` is ``C#``.
+    """
+    title = title.strip()
+    bare = title.rstrip("#")
+    return bare.rstrip() if not bare or bare[-1] in " \t" else title
+
+
+def _underlined_heading(
+    lines: list[str], plain: Mapping[int, str], index: int
+) -> int | None:
+    """Return the first line of the heading that line *index* underlines, if any."""
+    if not _UNDERLINE.match(lines[index]):
+        return None
+    first = index
+    while first - 1 in plain and _is_paragraph(lines[first - 1]):
+        first -= 1
+    above = lines[first - 1] if first - 1 in plain else ""
+    if first == index or lines[first].startswith("    ") or _goes_on(above):
+        return None  # a break between two parts, not an underline
+    return first
+
+
+def _goes_on(line: str) -> bool:
+    """Say whether the text below *line* may belong to its list item or quote."""
+    return bool(_ITEM.match(line)) or line.lstrip().startswith(">")
+
+
+def _is_paragraph(line: str) -> bool:
+    """Say whether *line* is plain text, which an underline makes a heading."""
+    return bool(line.strip()) and not (
+        _goes_on(line) or _ATX.match(line) or _TAG.match(line) or _UNDERLINE.match(line)
+    )
+
+
+def _closed_tags(lines: list[str], plain: Mapping[int, str]) -> set[int]:
+    """Return the lines whose ``<name>`` a later ``</name>`` closes."""
+    open_: dict[str, list[int]] = {}
+    closed: set[int] = set()
+    for index in plain:
+        tag = _TAG.match(lines[index])
+        if tag and not tag[1]:
+            open_.setdefault(tag[2], []).append(index)
+        elif tag and open_.get(tag[2]):
+            closed.add(open_[tag[2]].pop())
+    return closed
 
 
 def sections(text: str) -> tuple[Section, ...]:
@@ -360,13 +422,15 @@ def sections(text: str) -> tuple[Section, ...]:
 
     A heading's section runs to the next heading of its level or above, or to
     the end of the ``<tag>`` block around it. A tag's section runs from
-    ``<name>`` to ``</name>``, each alone on its line.
+    ``<name>`` to ``</name>``, each alone on its line. A heading or tag in code
+    or in an HTML comment is none.
 
     Returns:
         The sections; one inside another follows it.
     """
     lines = text.split("\n")
-    ends = {tag.group(2) for line in lines if (tag := _TAG.match(line)) and tag[1]}
+    plain = _plain_lines(text)
+    paired = _closed_tags(lines, plain)
     open_: list[tuple[str, int, int]] = []
     open_tags: Counter[str] = Counter()
     done: list[Section] = []
@@ -377,24 +441,29 @@ def sections(text: str) -> tuple[Section, ...]:
             open_tags[title] -= level == 0
             done.append(Section(title, level, start, index))
 
-    for index, line in _outside_fences(lines):
-        heading = _ATX.match(line)
+    def heading(title: str, level: int, index: int) -> None:
+        keep = len(open_)
+        while keep and open_[keep - 1][1] >= level:
+            keep -= 1
+        close(index, keep)
+        open_.append((title, level, index))
+
+    for index in plain:
+        line = lines[index]
         tag = _TAG.match(line)
-        if heading:
-            level = len(heading.group(1))
-            keep = len(open_)
-            while keep and open_[keep - 1][1] >= level:
-                keep -= 1
-            close(index, keep)
-            title = (heading.group(2) or "").rstrip("#").rstrip()
-            open_.append((title, level, index))
-        elif tag and not tag.group(1):
-            if tag.group(2) in ends:
-                open_.append((tag.group(2), 0, index))
-                open_tags[tag.group(2)] += 1
-        elif tag and open_tags[tag.group(2)]:
+        if marked := _ATX.match(line):
+            title = _without_closing_marks(marked[3] or "")
+            heading(title, len(marked[2]), index)
+        elif (first := _underlined_heading(lines, plain, index)) is not None:
+            title = " ".join(part.strip() for part in lines[first:index])
+            heading(title, 1 if "=" in line else 2, first)
+        elif tag and not tag[1]:
+            if index in paired:
+                open_.append((tag[2], 0, index))
+                open_tags[tag[2]] += 1
+        elif tag and open_tags[tag[2]]:
             for at in range(len(open_) - 1, -1, -1):
-                if open_[at][:2] == (tag.group(2), 0):
+                if open_[at][:2] == (tag[2], 0):
                     close(index, at + 1)
                     close(index + 1, at)
                     break
@@ -403,8 +472,13 @@ def sections(text: str) -> tuple[Section, ...]:
 
 
 def _key(title: str) -> str:
-    """Return *title* for comparison: no ``#``, no ``<>``, any case or spacing."""
-    return " ".join(title.strip().strip("#<>").split()).casefold()
+    """Return *title* for comparison: no heading marks, no ``<>``, any case."""
+    title = title.strip()
+    if marked := _ATX.match(title):
+        title = _without_closing_marks(marked[3] or "")
+    if title.startswith("<") and title.endswith(">"):
+        title = title[1:-1]
+    return " ".join(title.split()).casefold()
 
 
 def unknown_titles(config: InstructionsConfig) -> tuple[str, ...]:
@@ -455,16 +529,17 @@ def nest(text: str, *, below: int) -> str:
     """
     lines = text.split("\n")
     found = [
-        (index, len(match.group(1)))
-        for index, line in _outside_fences(lines)
-        if (match := _ATX.match(line))
+        (index, match)
+        for index in _plain_lines(text)
+        if (match := _ATX.match(lines[index]))
     ]
-    shift = below + 1 - min((level for _, level in found), default=below + 1)
+    highest = min((len(match[2]) for _, match in found), default=below + 1)
+    shift = below + 1 - highest
     if shift <= 0:
         return text
-    for index, level in found:
-        body = lines[index].lstrip().lstrip("#")
-        lines[index] = "#" * min(level + shift, _MAX_LEVEL) + body
+    for index, match in found:
+        marks = "#" * min(len(match[2]) + shift, _MAX_LEVEL)
+        lines[index] = match[1] + marks + lines[index][match.end(2) :]
     return "\n".join(lines)
 
 
@@ -476,7 +551,9 @@ def size(text: str, unit: str) -> int:
 def fit(text: str, limit: int, *, unit: str = "characters") -> Cut:
     """Cut *text* to at most *limit*: at a section, a blank line or a list item.
 
-    Never cuts inside a code fence. An open ``<tag>`` block is closed again.
+    A first paragraph that does not fit is cut at a line end. Never cuts inside a
+    code fence or an HTML comment. An open ``<tag>`` block, or a fence that ends
+    with its list item, is closed again.
 
     Returns:
         The text, whether it is whole, and the titles of what was left out.
@@ -486,26 +563,27 @@ def fit(text: str, limit: int, *, unit: str = "characters") -> Cut:
     lines = text.split("\n")
     found = sections(text)
     starts = {section.start for section in found}
-    best = best_start = used = 0
-    outside = dict(_outside_fences(lines))
-    for index, line in enumerate(lines):
-        if used > limit:
-            break
-        if index in outside and (index in starts or not line or _ITEM.match(line)):
-            best = index
-            best_start = index if index in starts else best_start
-        used += size(line, unit) + 1
-    room = size("\n".join(lines[:best_start]), unit)
-    stop = best_start if room >= limit * _SECTION_CUT_SHARE else best
-    closing: list[str] = []
-    for section in found:
-        if section.level == 0 and section.start < stop < section.end:
-            closing.insert(0, f"</{section.title}>")
-    kept = "\n".join(lines[:stop]).rstrip()
-    while closing and size("\n".join([kept, *closing]), unit) > limit:
-        closing.pop(0)
-    left_out = tuple(s.title for s in found if s.end > stop and s.title)
-    return Cut("\n".join([kept, *closing]).strip("\n"), False, left_out)
+    plain = _plain_lines(text)
+    before = [0]  # the size of the lines before each line
+    for line in lines:
+        before.append(before[-1] + size(line, unit) + 1)
+    ends = [index for index in plain if index and before[index] <= limit + 1]
+    breaks = [i for i in ends if i in starts or not lines[i] or _ITEM.match(lines[i])]
+    share = limit * _SECTION_CUT_SHARE
+    full = [index for index in breaks if index in starts and before[index] >= share]
+    for stop in (*reversed(full), *reversed(breaks), *reversed(ends)):
+        closing = [plain[stop]] if plain[stop] else []
+        closing += [
+            f"</{section.title}>"
+            for section in reversed(found)
+            if section.level == 0 and section.start < stop < section.end
+        ]
+        if before[stop] - 1 + sum(size(line, unit) + 1 for line in closing) > limit:
+            continue
+        kept = "\n".join(["\n".join(lines[:stop]).rstrip(), *closing]).strip("\n")
+        left_out = tuple(s.title for s in found if s.end > stop and s.title)
+        return Cut(kept, False, left_out)
+    return Cut("", False, tuple(section.title for section in found if section.title))
 
 
 def _paragraphs(text: str) -> set[str]:
@@ -533,13 +611,23 @@ def _lead(tool: str, source: str) -> str:
 
 
 def _rest_line(cut: Cut, source: str) -> str:
-    named = [f'"{title}"' for title in cut.left_out]
+    """Return the line that says what *cut* left out, and where to read it."""
+    if not cut.text:
+        return (
+            f"The text {CUT_MARK}. Read {source} before the first task and follow it."
+        )
+    named = [f'"{_shortened(title)}"' for title in cut.left_out]
     listed = ", ".join(named[:_NAMED_SECTIONS])
     more = len(named) - _NAMED_SECTIONS
     if more > 0:
         listed += f" and {more} more"
     what = f" ({listed})" if listed else ""
-    return f"{CUT_MARK}{what}. Read {source} before the first task."
+    return f"The rest {CUT_MARK}{what}. Read {source} before the first task."
+
+
+def _shortened(title: str) -> str:
+    whole = len(title) <= _TITLE_CHARS
+    return title if whole else f"{title[: _TITLE_CHARS - 1].rstrip()}…"
 
 
 def instruction_lines(
@@ -570,31 +658,25 @@ def instruction_lines(
     text = for_harness(config, harness_id)
     if not text:
         return []
-    head = [
-        f"{'#' * level} {HEADING}",
-        "",
-        version_line(config.text),
-        "",
-        _lead(tool, config.source),
-        "",
-    ]
-    cut = Cut(nest(text, below=level))
-    if limit is not None:
-        room = limit - size("\n".join([*head, ""]), unit)
-        if size(cut.text, unit) > room:
-            # The line that names the rest needs room too. Which sections it
-            # names depends on the cut, so allow for the longest titles.
-            titles = sorted((s.title for s in sections(text)), key=len, reverse=True)
-            longest = _rest_line(Cut("", False, tuple(titles)), config.source)
-            room -= size(longest, unit) + 2
-            cut = fit(cut.text, max(room, 0), unit=unit)
-    if not cut.whole:
-        # Above the text, so a tool that cuts the file again still shows it.
-        head += [_rest_line(cut, config.source), ""]
-    lines = [*head, *cut.text.split("\n")]
-    if fence := trailing_fence(cut.text):
-        lines.append(fence[1])
-    return lines
+    text = nest(text, below=level)
+    if fence := trailing_fence(text):
+        text += f"\n{fence[1]}"
+    top = [f"{'#' * level} {HEADING}", "", version_line(config), ""]
+    head = [*top, _lead(tool, config.source), ""]
+    if limit is None or size("\n".join([*head, text]), unit) <= limit:
+        return [*head, *text.split("\n")]
+    # The line that names the rest needs room too. Which sections it names
+    # depends on the cut, so allow for the longest titles.
+    titles = [_shortened(section.title) for section in sections(text)]
+    titles.sort(key=lambda title: size(title, unit), reverse=True)
+    longest = _rest_line(Cut("-", False, tuple(titles)), config.source)
+    room = limit - size("\n".join([*head, longest, "", ""]), unit)
+    cut = fit(text, max(room, 0), unit=unit)
+    # Above the text, so a tool that cuts the file again still shows it.
+    rest = _rest_line(cut, config.source)
+    if not cut.text:
+        return [*(head if room > 0 else top), rest]
+    return [*head, rest, "", *cut.text.split("\n")]
 
 
 def pointer_lines(config: InstructionsConfig, *, level: int = 2) -> list[str]:

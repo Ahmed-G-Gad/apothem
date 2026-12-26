@@ -37,6 +37,7 @@ from apothem.cli._group import _usage_failure as _usage_failure
 from apothem.cli._json_formatter import emit_json
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver import (
+    FidelityResult,
     MaterializationError,
     MaterializationResult,
     MaterializationRun,
@@ -1244,14 +1245,24 @@ def _drift_state(
     """
     if not installed:
         return "absent"
+    results = _fidelity(entry, adapter, project_root, shared_profile)
+    return "in-sync" if fidelity_is_faithful(results) else "drift"
+
+
+def _fidelity(
+    entry: HarnessRegistryEntry,
+    adapter: _Adapter,
+    project_root: Path | None,
+    shared_profile: dict[str, Any],
+) -> list[FidelityResult]:
+    """Compare each file that carries the profile with *shared_profile*."""
     harness_root, scoped_project = _harness_roots(entry, adapter, project_root)
-    results = check_fidelity(
+    return check_fidelity(
         entry.package_key,
         harness_root=harness_root,
         project_root=scoped_project,
         profile=shared_profile,
     )
-    return "in-sync" if fidelity_is_faithful(results) else "drift"
 
 
 def _dry_run_plan(

@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from click.testing import CliRunner
 
 _HOOKS_DIR = Path(__file__).resolve().parents[2] / "src" / "apothem" / "hooks"
 for _path in (_HOOKS_DIR, _HOOKS_DIR / "lib"):
@@ -17,6 +18,7 @@ import session_start_bootstrap as ssb  # noqa: E402
 import user_instructions_state as state  # noqa: E402
 from vendor_contract import CONTRACTS  # noqa: E402
 
+from apothem.cli import main  # noqa: E402
 from apothem.harnesses._shared.install_driver_verify import (  # noqa: E402
     profile_anchor_targets,
 )
@@ -152,10 +154,73 @@ def test_a_block_that_cannot_be_read_means_no_line(home: Path) -> None:
 
 def test_a_copy_that_follows_another_profile_is_left_to_it(home: Path) -> None:
     _save(home)
-    hooks = _codex(home, _block("Other."))
-    assert state.instructions_notice("", hooks)
-    (home / "me.md").write_text("Other.\n", encoding="utf-8")
-    assert state.instructions_notice("", hooks) == ""
+    config = InstructionsConfig(text="Other.", path="x", another_profile=True)
+    block = wrap_managed_block("\n".join(instruction_lines(config, "codex", "Codex")))
+    assert state.instructions_notice("", _codex(home, block)) == ""
+
+
+def test_a_new_file_beside_the_old_one_sends_the_session_to_it(home: Path) -> None:
+    _save(home)
+    (home / "mine.md").write_text("New words.\n", encoding="utf-8")
+    profile = home / ".config/apothem/profile.yaml"
+    profile.write_text("instructions:\n  file: ~/mine.md\n", encoding="utf-8")
+    line = state.instructions_notice("", _codex(home, _block()))
+    assert "changed since" in line
+    assert "mine.md" in line
+
+
+def test_the_users_own_text_around_the_block_is_not_read(home: Path) -> None:
+    _save(home)
+    pasted = "<!-- user-instructions: 0123456789ab -->\n"
+    content = f"{pasted}\n{_block()}\n{pasted}"
+    assert state.instructions_notice("", _codex(home, content)) == ""
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["é.md", "漢字/a b.md", "it's.md", "me: a.md", "a #1.md", f"{'long ' * 30}.md"],
+)
+def test_a_name_the_profile_command_writes_is_read(home: Path, name: str) -> None:
+    folder = home / ".config" / "apothem"
+    (folder / "profile.yaml").write_text("identity:\n  name: Ada\n", encoding="utf-8")
+    (folder / name).parent.mkdir(exist_ok=True)
+    (folder / name).write_text(_TEXT, encoding="utf-8")
+    result = CliRunner().invoke(main, ["profile", "set", "instructions.file", name])
+    assert result.exit_code == 0, result.output
+    hooks = _codex(home, _block("Older words."))
+    assert name in state.instructions_notice("", hooks)
+
+
+@pytest.mark.parametrize(
+    ("value", "name"),
+    [
+        ("'it''s.md'", "it's.md"),
+        ('"\\xE9.md"  # mine', "é.md"),
+        ("me.md # mine", "me.md"),
+        ("me#1.md", "me#1.md"),
+        ("~", None),
+        (">-", None),
+        ("&name me.md", None),
+        ('"no end', None),
+        ("", None),
+    ],
+)
+def test_a_value_is_read_as_yaml_or_not_at_all(value: str, name: str | None) -> None:
+    assert (state._string(f" {value}") or None) == name
+
+
+@pytest.mark.parametrize(
+    "profile",
+    [
+        '"instructions":\n  file: null\n',
+        "instructions:\n  {file: me.md, only_for: {Style: [codex, zed]}}\n",
+        "{identity: {name: Ada}, instructions: {file: null}}\n",
+    ],
+)
+def test_a_profile_that_cannot_be_read_means_no_line(home: Path, profile: str) -> None:
+    _save(home)
+    (home / ".config/apothem/profile.yaml").write_text(profile, encoding="utf-8")
+    assert state.instructions_notice("", _codex(home, _block("Other."))) == ""
 
 
 @pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="named pipes are POSIX")
@@ -194,6 +259,19 @@ def test_a_tool_in_a_project_is_checked_by_its_private_copy(
     assert "changed since" in state.instructions_notice(contract, hooks)
     copy.write_text(_block(), encoding="utf-8")
     assert state.instructions_notice(contract, hooks) == ""
+
+
+def test_a_tool_whose_text_may_be_withheld_gets_no_line(
+    home: Path, tmp_path: Path
+) -> None:
+    _save(home)
+    profile = "instructions:\n  only_for: {Style: [codex]}\n"
+    (home / ".config/apothem/profile.yaml").write_text(profile, encoding="utf-8")
+    own = tmp_path / "project" / state.COPIES["kiro"][3]
+    own.parent.mkdir(parents=True)
+    own.write_text(wrap_managed_block("# Profile"), encoding="utf-8")
+    hooks = tmp_path / "project" / ".apothem" / "support" / "hooks"
+    assert state.instructions_notice("kiro", hooks) == ""
 
 
 def test_a_plugin_alone_gets_the_line_until_the_tool_has_the_text(
