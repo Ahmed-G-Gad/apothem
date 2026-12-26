@@ -162,7 +162,7 @@ def test_one_run_over_both_tools_warns_of_nothing(machine: _Machine) -> None:
 
     assert machine.snapshot() == before
     assert "Warning" not in result.output
-    assert "Rolled back codex" in result.output
+    assert "Rolled back codex to the state before install" in result.output
     assert "Rolled back windsurf" in result.output
 
 

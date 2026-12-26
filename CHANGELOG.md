@@ -40,6 +40,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   you left open. It also names an older block of Apothem's in a code block that the new one
   repeats, and a numbered fix says when to delete the closing line it had you add.
 - **`apothem diff` prints the warnings of the install it previews.** Only its JSON listed them.
+- **A file where an install needs a folder is named.** With a file at `~/.apothem`, at a tool's
+  own folder or at its agents folder, `install` ended in a traceback. It now says which file to
+  move.
+- **A failed install takes the tool's configuration file back out.** For Hermes, OpenClaw,
+  OpenCode and Qwen Code, an install that stopped at its first check left that file behind and
+  said it wrote nothing.
+- **The message after `apothem rollback` says which install it undid.** It read as if the files
+  were now those of that install.
 - **Kiro counts as a reader of `~/.agents/skills/`.** Kiro CLI 3.7.1 and later loads that folder,
   so the note an install prints about a shared skills folder now names Kiro too.
 

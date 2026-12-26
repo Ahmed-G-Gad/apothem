@@ -29,7 +29,6 @@ from .install_driver_pathsafety import (
     _allowed_write_root,
     _prepare_target_directory,
     _root_for,
-    _validate_target_path,
 )
 from .install_driver_shared import emission_name, entry_write_root
 from .install_driver_skillguard import SkillGuard
@@ -504,14 +503,11 @@ def _apply_rendered_cohort(
             )
         ]
     allowed_root = _allowed_write_root(harness_root, project_root)
-    target_error = _validate_target_path(
-        dst,
-        allowed_root=allowed_root,
-        operation=operation,
+    target_error = _prepare_target_directory(
+        dst, allowed_root=allowed_root, operation=operation
     )
     if target_error is not None:
         return [target_error]
-    dst.mkdir(parents=True, exist_ok=True)
     root = _root_for(harness_root, project_root)
     results: list[MaterializationResult] = []
     for source_path in _cohort_members(src, exclude):

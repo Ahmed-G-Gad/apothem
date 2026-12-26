@@ -685,8 +685,8 @@ def _record_rollback_results(
         )
     if not harness_failures:
         run.con.print(
-            f"[green]✓[/] Rolled back [cyan]{harness_id}[/] to install "
-            f"[dim]{escape(str(record.install_id))}[/]"
+            f"[green]✓[/] Rolled back [cyan]{harness_id}[/] to the state before "
+            f"install [dim]{escape(str(record.install_id))}[/]"
         )
     # What the rollback kept is listed whether or not a restore failed.
     for warning in kept_here:
