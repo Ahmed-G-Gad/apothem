@@ -42,11 +42,11 @@ from apothem.harnesses._shared.install_driver import (
     MaterializationResult,
     MaterializationRun,
 )
+from apothem.harnesses._shared.install_driver_blockfiles import without_block
 from apothem.harnesses._shared.wrapper_factories import (
     make_project_scope_install,
     make_project_scope_plan,
 )
-from apothem.lib.harness_materializer import remove_managed_block
 
 # Manifest harness key for this adapter.
 _HARNESS_NAME: str = "zed"
@@ -86,7 +86,7 @@ def _has_operator_text(path: Path) -> bool:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return False
-    return bool(remove_managed_block(text).strip())
+    return bool(without_block(path, text).strip())
 
 
 def _shadowing_warning(

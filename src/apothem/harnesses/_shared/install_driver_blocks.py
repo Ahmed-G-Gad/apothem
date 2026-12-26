@@ -35,7 +35,6 @@ from apothem.lib.harness_materializer import (
     has_stray_begin,
     lone_begins,
     numbered_lines,
-    remove_managed_block,
     uncertain_block,
     uncertain_pairs,
     whole_blocks,
@@ -46,6 +45,7 @@ from apothem.lib.next_command import ANY_UPDATE
 from .install_driver_blockfiles import (
     manifest_block_files,
     recorded_block_files,
+    without_block,
     without_repeats,
 )
 from .install_driver_blockfiles import text_at as text_at
@@ -456,7 +456,7 @@ def another_block_at(path: Path) -> bool:
         return False
     if not _copies_only(text):
         return True
-    return complete_managed_block(remove_managed_block(text)) is not None
+    return complete_managed_block(without_block(path, text)) is not None
 
 
 def _copies_only(text: str) -> bool:
