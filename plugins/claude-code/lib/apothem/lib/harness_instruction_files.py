@@ -102,7 +102,11 @@ class InstructionFile:
         return self.file().parents[below_root - 1]
 
     def moved(self, root: Path) -> bool:
-        """Say whether *root* is not the folder the tool uses by default."""
+        """Say whether *root* is not the folder the tool uses by default.
+
+        Returns:
+            True when a variable moved the folder; False for a tool without one.
+        """
         if self.root is None:
             return False
         default = expand_path(self.root, home=user_home(), env=os.environ)

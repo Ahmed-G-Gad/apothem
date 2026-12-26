@@ -98,9 +98,9 @@ apothem profile instructions
 An empty text, one that is not UTF-8 or is larger than 256 KiB, and one that
 holds Apothem's own marker lines are refused with `instructions.not_saved`. So is
 any text while `instructions.file` is `null`. With `--json`, `tools` lists each
-harness except GLM: its `harness` id and `name`, its `files`, the `update` commands
-it needs, `cut` (`true` when the text was shortened to the tool's size limit), and
-its `state`. A tool that several projects have is `old` when one of them needs an
+harness that reads instructions: its `harness` id and `name`, its `files`, the
+`update` commands it needs, `cut` (`true` when the text was shortened to the tool's
+size limit), and its `state`. A tool that several projects have is `old` when one of them needs an
 update:
 
 | `state` | Meaning |

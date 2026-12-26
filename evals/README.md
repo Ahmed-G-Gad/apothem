@@ -25,17 +25,17 @@
 
 | Tag | Cases |
 | --- | --- |
-| `trigger` | 83 |
-| `no-trigger` | 74 |
+| `trigger` | 84 |
+| `no-trigger` | 75 |
 | `no-auto-trigger` | 12 |
-| `outcome` | 113 |
+| `outcome` | 114 |
 | `rule-effect` | 118 |
 | `pipeline:plan` | 12 |
 | `pipeline:research` | 18 |
 | `pipeline:audit` | 10 |
 | `pipeline:goal` | 2 |
 | `class:command` | 8 |
-| `class:skill` | 23 |
+| `class:skill` | 24 |
 | `class:agent` | 12 |
 | `class:hook` | 14 |
 | `class:setting` | 6 |

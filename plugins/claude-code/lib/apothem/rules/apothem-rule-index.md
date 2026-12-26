@@ -22,7 +22,7 @@ A step that cites a rule as its procedure (`per rules/<name>.md`) MUST have that
 - **Writing or changing code.** `code-craft-conventions` (every language), `code-craft-comments`, `code-craft-python`, `code-craft-shell`, `code-craft-ui`, `clean-architecture-layers`, `refactoring-discipline`, `surgical-manipulation`, `performance-discipline`.
 - **Before emitting any artifact into a host project.** `host-discovery`, `systemic-participation`, `propagation`, `production-ready-prs`, `clean-room-generation`, `own-voice-reimplementation`, `pre-emission-gate`, `ten-dimension-check`, `disclosure-ledger`.
 - **Judging output, wording prose, setting depth.** `operational-mandates`, `logic-vigilance`, `cognitive-identity`, `expertise-posture`, `definitiveness`, `user-experience-first`, `code-craft-markdown`, `visual-leverage`, `token-efficiency-rewrite`.
-- **Writing mathematics, figures, examples or LaTeX.** `visual-leverage`, `authoritative-referencing`.
+- **Writing mathematics, figures, examples or LaTeX; planning video, animation or audio.** `visual-leverage`, `authoritative-referencing`.
 - **Asking the user, deciding whether to stop for sign-off, or closing a turn.** `interactive-questions`, `human-sign-off`, `recommend-next-step`.
 - **Planning or executing phases, choosing a method, depth or process, adopting existing work, or tracking open items.** `planning-techniques`, `stage-files` (intent to signal, Model stage included), `goal-plan-action`, `dynamism` (adaptive decisions), `agile-sprints`, `canonical-layout`.
 - **Spawning agents or child sessions, running unattended, facing a costly or twice-failed step, or changing an adapter.** `agent-orchestration`, `goal-plan-action`, `agent-capability-discipline`, `harness-adapter-shape`.
@@ -32,7 +32,7 @@ A step that cites a rule as its procedure (`per rules/<name>.md`) MUST have that
 - **Editing CLAUDE.md, AGENTS.md or another instruction file.** `agents-md-convention`, `host-discovery`, `clean-room-generation`, `definitiveness`, `pre-emission-gate`, `plain-language`.
 - **Editing docs, README, AGENTS.md, site, or other public surfaces.** `living-docs`, `agents-md-convention`, `freshness-facade`, `plain-language`, `dynamism`, `sota-elevation`, `i18n-discipline`.
 - **Citing a claim, reaching a source, reporting statistics, claiming novelty, choosing a venue.** `authoritative-referencing`.
-- **Writing memory, a lasting preference, editing the rule corpus, or seeing a step recur.** `auto-memory`, `persistent-conventions-vigilance`, `bidirectional-binding`, `token-budget-discipline`.
+- **Writing memory or a lasting preference, editing rules, or seeing a step recur.** `auto-memory`, `persistent-conventions-vigilance`, `bidirectional-binding`, `token-budget-discipline`.
 
 ## Bindings
 

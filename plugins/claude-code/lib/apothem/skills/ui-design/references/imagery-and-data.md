@@ -275,7 +275,7 @@ Real geometry stays allowed: diagrams, charts, an animated line.
 ### Video
 
 - Use footage the user owns.
-- A video that explains or introduces something is made to be watched once: two or three ideas, plain spoken words, few big lines (`rules/visual-leverage.md` §1A).
+- A video that explains or introduces something is made to be watched once: two or three ideas, plain spoken words, few big lines (`rules/visual-leverage.md` §1A). `skills/media-authoring/SKILL.md` makes, edits and checks the file itself, with its sound, captions and transcript. This section places it on the page.
 - A background loop is `muted loop playsinline` with a `poster`, and it carries no `autoplay` attribute. The poster shows by default. Script calls `play()` only when `prefers-reduced-motion` is `no-preference` and the video is in the viewport, and it shows the play and pause button at the same moment. Without script, the poster shows, or the video offers native `controls` (`acc-11`).
 - Video that plays on its own meets the baseline rule `acc-11`, and video that carries information meets `acc-23`. The [rule catalog](rule-catalog.md) rows state what each requires.
 - Serve AV1 or VP9 in WebM first, then H.264 in MP4. Keep under 2MB per 10 seconds.
