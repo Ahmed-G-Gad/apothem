@@ -1,7 +1,7 @@
 {
   "changed": true,
   "counts": {
-    "created": 184,
+    "created": 185,
     "error": 0,
     "skipped": 0,
     "unchanged": 0,
@@ -134,6 +134,7 @@
     "<HOME>/.trae/skills/incident-runbook",
     "<HOME>/.trae/skills/issue-lifecycle",
     "<HOME>/.trae/skills/knowledge-wiki",
+    "<HOME>/.trae/skills/media-authoring",
     "<HOME>/.trae/skills/optimize",
     "<HOME>/.trae/skills/paper-toolkit",
     "<HOME>/.trae/skills/perspectives",

@@ -49,6 +49,8 @@ _ROUTES: tuple[tuple[str, str], ...] = (
     ("security-audit", "threat-model-audit"),
     ("diagram-authoring", "research-theory"),
     ("diagram-authoring", "ui-design"),
+    ("media-authoring", "ui-design"),
+    ("media-authoring", "diagram-authoring"),
     ("research-theory", "diagram-authoring"),
     ("research-analysis", "research-design"),
     ("docs-review", "document-authoring"),

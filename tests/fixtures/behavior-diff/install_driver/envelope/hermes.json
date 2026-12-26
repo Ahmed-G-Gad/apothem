@@ -1,7 +1,7 @@
 {
   "changed": true,
   "counts": {
-    "created": 192,
+    "created": 193,
     "error": 0,
     "skipped": 0,
     "unchanged": 4,
@@ -148,6 +148,7 @@
     "<ROOT>/.apothem/support/skills/incident-runbook",
     "<ROOT>/.apothem/support/skills/issue-lifecycle",
     "<ROOT>/.apothem/support/skills/knowledge-wiki",
+    "<ROOT>/.apothem/support/skills/media-authoring",
     "<ROOT>/.apothem/support/skills/optimize",
     "<ROOT>/.apothem/support/skills/paper-toolkit",
     "<ROOT>/.apothem/support/skills/perspectives",

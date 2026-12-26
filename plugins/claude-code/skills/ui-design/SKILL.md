@@ -198,4 +198,4 @@ Brand identity, target audience, supported devices, framework, and accessibility
 - **Satisfies →** ● `skills/README.md` registry. ● The lists in `rules/code-craft-ui.md`.
 - **Established by ↑** ● `CLAUDE.md` Ambiguity Handling. ● `skills/README.md`.
 - **Gated by ←** ● A statable brief. ● The host's read, search, fetch, and subagent tools.
-- **Cross-bound with ↔** `rules/code-craft-ui.md` (baseline), `rules/host-discovery.md`, `rules/interactive-questions.md`, `agents/design-critic.md` (reviewer), `skills/dev-toolkit/SKILL.md` (routes `mockup` mode here), and every file in the Reference loading table.
+- **Cross-bound with ↔** `rules/code-craft-ui.md` (baseline), `rules/host-discovery.md`, `rules/interactive-questions.md`, `agents/design-critic.md` (reviewer), `skills/dev-toolkit/SKILL.md` (routes `mockup` mode here), `skills/media-authoring/SKILL.md` (makes the video, animation and audio files a page carries), and every file in the Reference loading table.
