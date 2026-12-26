@@ -27,6 +27,10 @@ Use this template in one of two ways:
   and the upstream/downstream edges.
 - **Leave out** volatile inventory counts (e.g., "12 files"); they go stale.
   Describe the operating contract, which is stable.
+- **Leave out** what the files already show: a folder tour, a dependency list, what a
+  function does. Write what a newcomer gets wrong without being told: the command that
+  checks a change, the trap, the decision and its reason.
+- **Say when a rule applies and why,** so the reader can tell when it does not.
 - **Stay agnostic.** Privilege no single harness, model, or tool; pre-set no
   model or effort preference. A folder describing one harness adapter names it
   by its catalog slug, never by a privileging brand phrase.

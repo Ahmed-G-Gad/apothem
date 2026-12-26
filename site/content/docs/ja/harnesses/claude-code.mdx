@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem が Claude Code 向けに設定するもの: スキルとサブエージェントを含むプラグイン、ルール、フック、権限、ステータスライン、それぞれの置き場所と起こりうる問題。"
 machineTranslated: true
-sourceHash: "97d5dd95e0a2934c"
+sourceHash: "ddd88e6027e92aec"
 ---
 
 Anthropic の Claude Code には、Apothem の全セットが入ります。スキル、サブエージェント、出力スタイルはプラグインとして、加えてルール、フック、権限、そしてあなたの `CLAUDE.md` 内のブロックです。このアダプターは一般提供（GA）です。
@@ -120,6 +120,10 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 ### ガードを実行できない場合
 
 フックが起動できない、クラッシュする、またはタイムアウトした場合、書き込み、編集、シェルコマンドはメッセージなしでそのまま実行されます。そうしないと、Python のパスが 1 つ壊れただけで作業がすべて止まってしまうためです。代わりにブロックするには、`settings.json` の `PreToolUse` エントリーに `"onFailure": "block"` を追加し、更新のたびに残っていることを確認してください。この指定を読み取る最初の Claude Code リリースは[フックのリファレンス](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)に記載されています。
+
+### クラウドセッション
+
+クラウドセッションは別のマシンで動き、[手元の `~/.claude/` を読みません](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup)。`apothem install` がそこに書き込んだプラグイン、ルール、権限、`CLAUDE.md` のブロックは、クラウドセッションにはありません。クラウドセッションで Apothem を使うには、Claude アカウントの[プラグインページ](https://claude.ai/customize/plugins)でマーケットプレイス `ahmed-g-gad/apothem` の公開プラグインを追加し、新しいセッションを開始してください。使えるのは、[プラグインマネージャーでのインストール](#各インストール方法で書き込まれるもの)で入るものと同じです。
 
 ### 権限ルールの限界
 

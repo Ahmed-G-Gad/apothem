@@ -33,10 +33,12 @@ Each check runs while the work runs, not only at the end:
 |---|---|---|
 | **Input** | Before a step | Missing or stale inputs; a step that no longer serves the goal |
 | **Output** | After a step | A result that fails its check (a failing test, a missing file, an unsupported claim) |
-| **Progress** | Every few steps | Repeated failures on one step, a loop, a step count far past the plan |
+| **Progress** | Every few steps | Repeated failures on one step, a loop, rounds that move nothing, a step count far past the plan |
 | **Goal** | Before claiming done | A criterion of done not yet met |
 
-A failed check stops the step. First say where the failure came from: the setup (a service that is not running, a missing credential, a busy or full machine, an absent file or tool) or the work itself. Repair a broken setup and run the check again before changing the work; when the cause is unclear, say so. The next move is one of: fix and re-check, re-plan the remaining steps, or ask the user when the fix needs their decision (`rules/authority-inquiry.md`). Retries on one step stop at the profile's `orchestration.retry_cap`; past it the step is recorded as `blocked`, not retried again.
+A failed check stops the step. First say where the failure came from: the setup (a service that is not running, a missing credential, a busy or full machine, an absent file or tool) or the work itself. Repair a broken setup and run the check again before changing the work; when the cause is unclear, say so. The next move is one of: fix and re-check, re-plan the remaining steps, or ask the user when the fix needs their decision (`rules/authority-inquiry.md`). Retries on one step stop at the profile's `orchestration.retry_cap`; past it the step is recorded as `blocked`, not retried again. Each new attempt starts from the exact failure (the command, the failing case, its message), not a summary of it.
+
+Stop on a stall, not only at the cap. When a second round in a row leaves the measure, or the set of failing checks, where it was, the approach or the check is wrong: change one of them or ask, even with retries left. A time, turn or cost limit that matters is held outside the model (a timeout, a turn cap, a spending limit), because a limit written in a prompt is only a request.
 
 Match a check to what changed. A check that passed is not repeated until something it covers changes; when unsure what it covers, run it. Work that touched only one part runs that part's checks as it goes. The **Goal** check and every closing gate still run in full, once, against the criteria of done. More passes over work that already met them, a reviewer on every small step, or an order to write out one's reasoning add cost, not evidence; the one independent review that non-trivial work gets stays.
 
@@ -57,7 +59,7 @@ Work that gathers information across web search, code or file search, and docume
 
 ## Failure tells
 
-A run with no stated goal or criteria of done. A plan step with no check. Several actions run before any check. A failure found only at the end. A requirement quietly changed to match the result. Work rewritten to fix a failure the setup caused. A retry loop with no cap. A run that cannot say which step failed because no trace was written. A retrieval that used whatever came back first.
+A run with no stated goal or criteria of done. A plan step with no check. Several actions run before any check. A failure found only at the end. A requirement quietly changed to match the result. Work rewritten to fix a failure the setup caused. A retry loop with no cap, or one that goes on after two rounds that moved nothing. A run that cannot say which step failed because no trace was written. A retrieval that used whatever came back first.
 
 ## Bindings
 
