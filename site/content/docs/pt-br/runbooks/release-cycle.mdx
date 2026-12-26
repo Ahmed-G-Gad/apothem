@@ -32,6 +32,7 @@ Cada um para antes de publicar e espera sua aprovação no ambiente `release`.
 - [ ] **O registro de alterações está pronto.** As entradas ficam em `## [Unreleased]`.
 - [ ] **Nenhum binário entrou.** Execute o comando de [Varredura de artefatos binários](/docs/security/binary-artifacts-sweep). Ele não imprime nada.
 - [ ] **As páginas de segurança são verdadeiras.** Compare [Proteção de branch](/docs/security/branch-protection-ruleset) e [Auditoria de webhooks](/docs/security/webhooks-audit) com as configurações em vigor.
+- [ ] **As fontes dos fornecedores estão atuais.** Execute `gh workflow run harness-convention-monitor.yml --ref main` e espere terminar. A execução falha quando uma página de fornecedor mudou de lugar ou uma ferramenta tem uma versão principal para revisar, e abre uma issue com a lista. Resolva cada item e execute de novo até passar.
 
 ## 2. Criar a tag e disparar
 

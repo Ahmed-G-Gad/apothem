@@ -32,6 +32,7 @@ Masing-masing berhenti sebelum menerbitkan dan menunggu persetujuan Anda di envi
 - [ ] **Catatan perubahan siap.** Entrinya berada di bawah `## [Unreleased]`.
 - [ ] **Tidak ada biner yang menyelinap.** Jalankan perintah di [Penyisiran artefak biner](/docs/security/binary-artifacts-sweep). Perintah itu tidak mencetak apa pun.
 - [ ] **Halaman keamanan benar.** Bandingkan [Proteksi branch](/docs/security/branch-protection-ruleset) dan [Audit webhook](/docs/security/webhooks-audit) dengan pengaturan yang aktif.
+- [ ] **Sumber vendor masih terkini.** Jalankan `gh workflow run harness-convention-monitor.yml --ref main` dan tunggu sampai selesai. Proses ini gagal bila halaman vendor berpindah atau ada rilis mayor alat yang perlu ditinjau, lalu membuat issue berisi daftarnya. Selesaikan setiap temuan, lalu jalankan lagi sampai lulus.
 
 ## 2. Tag dan pemicu
 

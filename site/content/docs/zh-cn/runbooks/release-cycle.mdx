@@ -32,6 +32,7 @@ sourceHash: "f88dd19cae911d74"
 - [ ] **变更日志就绪**。条目位于 `## [Unreleased]` 下。
 - [ ] **没有混入二进制文件**。运行[二进制产物清查](/docs/security/binary-artifacts-sweep)页面上的命令。它应当什么也不打印。
 - [ ] **安全页面属实**。将[分支保护](/docs/security/branch-protection-ruleset)和[Webhook 审计](/docs/security/webhooks-audit)与线上设置对照。
+- [ ] **厂商来源保持最新**。运行 `gh workflow run harness-convention-monitor.yml --ref main` 并等待完成。如果某个厂商页面已迁移，或某个工具有待审查的主版本发布，它会失败，并提交一个列出各项的 issue。处理每一项，然后重新运行，直到通过。
 
 ## 2. 打标签并触发
 

@@ -30,6 +30,7 @@ Each one stops before it publishes and waits for your approval in the `release` 
 - [ ] **The changelog is ready.** The entries sit under `## [Unreleased]`.
 - [ ] **No binary slipped in.** Run the command on [Binary artifacts sweep](/docs/security/binary-artifacts-sweep). It prints nothing.
 - [ ] **The security pages are true.** Compare [Branch protection](/docs/security/branch-protection-ruleset) and [Webhooks audit](/docs/security/webhooks-audit) with the live settings.
+- [ ] **The vendor sources are current.** Run `gh workflow run harness-convention-monitor.yml --ref main` and wait for it. It fails when a vendor page moved or a tool has a major release to review, and files an issue that lists each one. Settle every finding, then run it again until it passes.
 
 ## 2. Tag and trigger
 

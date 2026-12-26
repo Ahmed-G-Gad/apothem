@@ -32,6 +32,7 @@ Cada uno se detiene antes de publicar y espera tu aprobación en el entorno `rel
 - [ ] **El registro de cambios está listo.** Las entradas están bajo `## [Unreleased]`.
 - [ ] **No se coló ningún binario.** Ejecuta el comando de [Barrido de artefactos binarios](/docs/security/binary-artifacts-sweep). No imprime nada.
 - [ ] **Las páginas de seguridad dicen la verdad.** Compara [Protección de ramas](/docs/security/branch-protection-ruleset) y [Auditoría de webhooks](/docs/security/webhooks-audit) con los ajustes en vivo.
+- [ ] **Las fuentes de los proveedores están al día.** Ejecuta `gh workflow run harness-convention-monitor.yml --ref main` y espera a que termine. Falla cuando una página de proveedor cambió de lugar o una herramienta tiene una versión mayor por revisar, y abre un issue con la lista. Resuelve cada hallazgo y vuelve a ejecutarlo hasta que pase.
 
 ## 2. Etiquetar y disparar
 

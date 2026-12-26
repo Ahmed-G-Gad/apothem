@@ -32,6 +32,7 @@ sourceHash: "f88dd19cae911d74"
 - [ ] **変更履歴の準備ができている。** エントリーは `## [Unreleased]` の下にある。
 - [ ] **バイナリが紛れ込んでいない。** [バイナリ成果物の点検](/docs/security/binary-artifacts-sweep)のコマンドを実行する。何も表示されないこと。
 - [ ] **セキュリティのページが事実と合っている。** [ブランチ保護](/docs/security/branch-protection-ruleset)と[Webhook の監査](/docs/security/webhooks-audit)を、実際の設定と比較する。
+- [ ] **ベンダーの情報源が最新である。** `gh workflow run harness-convention-monitor.yml --ref main` を実行し、完了を待つ。ベンダーのページが移動した場合や、確認が必要なツールのメジャーリリースがある場合は失敗し、それらを一覧にした issue が作成される。すべての指摘に対応し、成功するまで再実行する。
 
 ## 2. タグ付けと実行の開始
 

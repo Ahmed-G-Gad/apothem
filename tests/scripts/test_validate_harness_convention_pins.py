@@ -335,7 +335,7 @@ def test_dated_claim_within_the_window_before_the_snapshot_passes(
 def test_repository_pins_pass_on_their_refresh_date(tmp_path: Path) -> None:
     # The committed pins pass the vendor-URL and discovery-target checks.
     # The date is fixed so this test never ages; CI runs the validator with
-    # the real date on every pull request, weekly, and before a release.
+    # the real date on every pull request and before a release.
     rc = vhcp.main(
         [
             "--harnesses-root",

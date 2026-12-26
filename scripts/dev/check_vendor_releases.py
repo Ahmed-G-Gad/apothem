@@ -65,7 +65,8 @@ in its pin and names the channel, and a version or target reviewed from the
 pin appears in it. The report is JSON. The exit code is 2 when a channel
 drifted or is missing; 1 when the file or its evidence is wrong, or when the
 check stops on an error, and the report then lists each problem; and 0
-otherwise. The harness-convention monitor runs this weekly.
+otherwise. The harness-convention monitor runs this before each
+release.
 """
 
 from __future__ import annotations

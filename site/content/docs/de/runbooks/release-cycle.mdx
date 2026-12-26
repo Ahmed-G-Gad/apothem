@@ -32,6 +32,7 @@ Jeder hält vor dem Veröffentlichen an und wartet auf Ihre Genehmigung in der U
 - [ ] **Der Changelog ist bereit.** Die Einträge stehen unter `## [Unreleased]`.
 - [ ] **Keine Binärdatei ist hineingerutscht.** Führen Sie den Befehl unter [Suche nach Binärartefakten](/docs/security/binary-artifacts-sweep) aus. Er gibt nichts aus.
 - [ ] **Die Sicherheitsseiten stimmen.** Vergleichen Sie [Branch-Schutz](/docs/security/branch-protection-ruleset) und [Webhook-Audit](/docs/security/webhooks-audit) mit den aktiven Einstellungen.
+- [ ] **Die Herstellerquellen sind aktuell.** Führen Sie `gh workflow run harness-convention-monitor.yml --ref main` aus und warten Sie das Ergebnis ab. Der Lauf schlägt fehl, wenn eine Herstellerseite umgezogen ist oder ein Major-Release eines Tools zu prüfen ist, und legt ein Issue an, das alles auflistet. Klären Sie jeden Befund und wiederholen Sie den Lauf, bis er durchläuft.
 
 ## 2. Taggen und auslösen
 
