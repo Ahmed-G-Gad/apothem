@@ -7,14 +7,15 @@ metadata:
 
 # Releases
 
-**State on 2026-12-25:** the latest release is v1.6.0 (2026-11-28). `main` holds a large unreleased change set
-(#348). The next version is not decided; see `../open-items.md`.
+**State on 2026-12-26:** the latest release is v2.0.0 (2026-12-26), on GitHub, npm and the Visual Studio
+Marketplace. The channel smoke test passed on every channel. #355 and #356 followed it.
 
 The runbook is `site/content/docs/runbooks/release-cycle.mdx`. These steps come on top of it.
 
 ## Cutting
 
-1. Read the open Dependabot alerts.
+1. Read the open Dependabot alerts. Run the Harness Convention Monitor and settle what it reports: it has no weekly
+   schedule, so nothing else runs it.
 2. On a `release/vX.Y.Z` branch, run `scripts/release/bump_version.py X.Y.Z --date YYYY-MM-DD`. It needs
    `npm ci --prefix site`. In `SECURITY.md`, add by hand the tag-table row and the previous minor's support row.
    Earlier releases also had a blog post, blog index entries in 12 languages, and updates to `CITATION.cff` and
@@ -31,11 +32,13 @@ The `release` environment holds three jobs. The maintainer approves each one, fo
 
 1. When CI, Clean Install Gate, Harness Matrix and Conformity are green, approve the GitHub Release job.
 2. Download the SBOM and its bundle into `dist/release-assets/`, with the maintainer's OK.
-3. Run `scripts/release/check-release-ready.sh vX.Y.Z`.
+3. Run `scripts/release/check-release-ready.sh vX.Y.Z`. It calls `gh release view` and `gh run list`, which a cloud
+   session is refused, so the maintainer runs it or the session reads the same facts through `gh api`.
 4. Approve npm and VS Code.
 5. Dispatch `badges.yml`, wait for it, then dispatch `publish-static-site.yml`. The other order leaves the README
    badge one release behind.
-6. When npm and the Marketplace serve the version, dispatch `channel-smoke.yml` and expect every channel to pass.
+6. When npm and the Marketplace serve the version (about six minutes for 2.0.0), dispatch `channel-smoke.yml` and
+   expect every channel to pass.
 7. Merge a pull request that updates `_LATEST_RELEASE` and `_LATEST_RELEASE_DIGESTS` in
    `tests/unit/test_template_digests.py`. Until then `release-preflight` fails every other pull request.
 

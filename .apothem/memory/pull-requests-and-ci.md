@@ -62,6 +62,12 @@ metadata:
 - The build lockfile `scripts/release/requirements-build-linux.txt` is audited too. A new advisory there fails every
   pull request at once.
 
+## Run times
+
+`CI` and `CI Matrix` on `main`, successful push runs. Six runs before #348 (4 to 13 December 2026) took about 1,430
+job-minutes together and 82 minutes until both ended. The two runs after 2.0.0 (26 December) took about 1,010
+job-minutes and 69 minutes. Compare a later change with these numbers.
+
 ## Known runner trouble
 
 Find the cause first; re-run a job once at most, and only when the log shows runner trouble.
