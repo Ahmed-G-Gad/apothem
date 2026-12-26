@@ -11,6 +11,7 @@ syntax.
 
 from __future__ import annotations
 
+import contextlib
 import re
 from pathlib import Path
 from typing import Final, TypeGuard
@@ -422,19 +423,31 @@ def _merged_bytes(target: Path, before: str | None, merged: str) -> bytes:
     nothing, the target's own bytes are returned, so the no-op check sees the
     file as it is and leaves the operator's line endings alone. They are
     returned only while they still read as *before*: a file changed after it
-    was read gets the merged text.
+    was read gets the merged text, in the file's own line endings (see
+    :func:`in_own_newlines`).
     """
-    if before is None or merged != before:
-        return merged.encode("utf-8")
+    if before is not None and merged == before:
+        with contextlib.suppress(OSError, UnicodeDecodeError):
+            current = target.read_bytes()
+            if _universal_newlines(current.decode("utf-8")) == before:
+                return current
+    return in_own_newlines(target, merged)
+
+
+def in_own_newlines(target: Path, text: str) -> bytes:
+    """Return *text* as bytes, ending its lines as the file at *target* does.
+
+    CRLF when every line of the file ends in it, so a write into a file saved on
+    Windows changes only the lines it is about. LF otherwise: for a file that
+    mixes the two, and for one that is absent or cannot be read.
+    """
     try:
         current = target.read_bytes()
     except OSError:
-        return merged.encode("utf-8")
-    try:
-        unchanged = _universal_newlines(current.decode("utf-8")) == before
-    except UnicodeDecodeError:
-        unchanged = False
-    return current if unchanged else merged.encode("utf-8")
+        return text.encode("utf-8")
+    if (ends := current.count(b"\n")) and current.count(b"\r\n") == ends:
+        text = _universal_newlines(text).replace("\n", "\r\n")
+    return text.encode("utf-8")
 
 
 def _universal_newlines(text: str) -> str:

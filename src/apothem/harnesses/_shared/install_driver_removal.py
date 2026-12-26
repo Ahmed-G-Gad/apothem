@@ -21,6 +21,7 @@ from .install_driver_blocks import sentinel_refusal
 from .install_driver_jsonmerge import (
     _leading_comment_block,
     _LossyRewriteError,
+    in_own_newlines,
     is_apothem_hook,
     is_handler_map,
 )
@@ -507,7 +508,7 @@ def _surgical_remove_from_target(
     else:
         result = write_bytes_safely(
             target,
-            remainder.encode("utf-8"),
+            in_own_newlines(target, remainder),
             install_root=install_root,
             harness_name=harness_name,
             operation="surgical_uninstall",
