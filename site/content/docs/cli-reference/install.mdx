@@ -208,7 +208,8 @@ file as it is" and exits `0`. It cannot show a block that would end up inside a 
 block of yours that is never closed.
 
 A [BEGIN marker with no END marker](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
-does not stop the install. It writes its block apart from that marker and warns.
+does not stop the install. It writes its block apart from that marker and warns. It also
+warns when [a viewer shows its block as code](/docs/install/troubleshooting#a-viewer-shows-apothems-block-as-code).
 
 ### An install that fails partway
 
@@ -278,7 +279,8 @@ commas and JSON5 syntax. So it stops for that harness, writes nothing and exits 
   something else in your file. Change it to the shape the error names, or remove it. An
   empty key is filled.
 
-When no value has to change, the file stays byte for byte as it is, comments included.
+When no value has to change, the file stays byte for byte as it is, comments included. A
+file whose lines all end in CRLF keeps those line endings when a value changes.
 
 ## Options
 

@@ -714,7 +714,8 @@ file up, so the line numbers stay right as you go.
 - An END marker with no BEGIN marker above it marks nothing, so no step changes
   one.
 - Any old Apothem text below a line you changed, down to its END marker line, is
-  yours to delete by hand.
+  yours to delete by hand. If the code block that an added closing line closes starts
+  in that text, delete the added line too, since alone it would open a code block.
 - The `Below line N` step closes a code block of yours that runs to the end of
   the file, so that the block Apothem writes there is not read as code.
 
@@ -723,6 +724,18 @@ a code block, when closing it at the end of the file might not work in every
 Markdown viewer. Edit the file so that the line opens no code block, or close
 the code block where your viewer shows it ends. The next warning then gives
 numbered steps.
+
+### A viewer shows Apothem's block as code
+
+The install wrote its block, and a warning names what the text around it does to it.
+The install itself is complete.
+
+- "Line 3 opens a code block that no line closes before Apothem's block": Apothem reads
+  past that line, but a Markdown viewer shows everything below it as code, Apothem's rules
+  included. Add the closing line the warning gives, above the line it names.
+- "Lines 6 to 38 hold another block of Apothem's in a code block": an install that had no
+  record of that block could not tell it from an example of yours, so it wrote a second
+  one. Delete the lines the warning names. Keep them if you quote that block on purpose.
 
 ### Hooks not firing in Claude Code
 

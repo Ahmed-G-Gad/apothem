@@ -29,6 +29,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   another program held open, `install`, `update`, `diff` and `rollback` ended in a traceback. They
   and `uninstall` now stop before they change a file, `verify` fails, and the error names the file
   and what to do.
+- **An install no longer writes a second block beside one that sits in a code block of yours.** It
+  now reads every install record of the file, also one made under another path to the same folder,
+  and keeps the record of each file that still holds Apothem's block.
+- **An uninstall keeps the frontmatter of a file you own.** It took out frontmatter right above
+  Apothem's block, also in a file such as `AGENTS.md` where Apothem writes none.
+- **A file saved with CRLF line endings keeps them.** An install, update or uninstall that changed
+  such a file rewrote every line of it with LF.
+- **An install warns when a viewer would show its block as code.** That happens below a code block
+  you left open. It also names an older block of Apothem's in a code block that the new one
+  repeats, and a numbered fix says when to delete the closing line it had you add.
+- **`apothem diff` prints the warnings of the install it previews.** Only its JSON listed them.
 
 ## [2.0.0] - 2026-12-26
 
