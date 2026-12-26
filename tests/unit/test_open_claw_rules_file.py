@@ -665,6 +665,7 @@ def test_cleaning_a_moved_workspace_keeps_the_operators_text(
     assert target.read_text(encoding="utf-8").strip() == "My own note."
 
 
+@pytest.mark.parametrize("newline", ["\n", "\r\n"], ids=["lf", "crlf"])
 @pytest.mark.parametrize("note", ["", "\nMy own note.\n"], ids=["alone", "with-text"])
 @pytest.mark.parametrize("recorded", [True, False], ids=["recorded", "from-2.0.0"])
 def test_a_rollback_puts_the_block_back_in_the_workspace_an_update_left(
@@ -673,6 +674,7 @@ def test_a_rollback_puts_the_block_back_in_the_workspace_an_update_left(
     monkeypatch: pytest.MonkeyPatch,
     note: str,
     recorded: bool,
+    newline: str,
 ) -> None:
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", home.parent / "backups")
     old = _workspace(home / "ws-a")
@@ -681,7 +683,8 @@ def test_a_rollback_puts_the_block_back_in_the_workspace_an_update_left(
     adapter.install({})
     target = old / RULES_FILE_RELATIVE
     before = target.read_text(encoding="utf-8") + note
-    target.write_text(before, encoding="utf-8")
+    target.write_text(before, encoding="utf-8", newline=newline)
+    before_bytes = target.read_bytes()
     _move_default_workspace(home, "~/ws-b")
     time.sleep(1.1)  # a backup folder is stamped to the second
     adapter.update({})
@@ -695,7 +698,7 @@ def test_a_rollback_puts_the_block_back_in_the_workspace_an_update_left(
         record, harness_name="open_claw", harness_root=harness_root
     )
 
-    assert target.read_text(encoding="utf-8") == before
+    assert target.read_bytes() == before_bytes
 
 
 def test_a_dry_run_reports_a_cleanup_and_writes_nothing(

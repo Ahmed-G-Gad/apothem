@@ -486,20 +486,24 @@ def _holds(backup: Path, target: LedgerTarget) -> bool:
     """Return True when *backup* is a copy of what an install wrote as *target*.
 
     One recorded file must match. A file with a managed block may also hold the
-    user's text, so where the file is still there, a block in the backup is
-    enough: the restore then compares the text around it.
+    user's text or other line endings, so a block in the backup is enough where
+    the restore can compare the text around it with the file still there, or
+    where the backup holds no other text.
     """
     if any(
         file_digest(backup / name if name else backup) == digest
         for name, digest in (_proof(target) or {}).items()
     ):
         return True
-    if target.mode != _BLOCK_MODE or not Path(target.path).is_file():
+    if target.mode != _BLOCK_MODE:
         return False
     try:
-        return bool(whole_blocks(backup.read_text(encoding="utf-8")))
+        text = backup.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return False
+    return bool(whole_blocks(text)) and (
+        Path(target.path).is_file() or not remove_managed_block(text).strip()
+    )
 
 
 __all__ = [
