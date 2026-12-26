@@ -246,11 +246,20 @@ def same_folder_roots(harness: str, root: Path) -> tuple[str, ...]:
     """
     if not writes_user_level(harness):
         return ()
-    own = str(root)
     try:
-        records = install_ledger.read_records(harness)
+        return _other_spellings(harness, root)
     except (install_ledger.LedgerError, OSError):
         return ()
+
+
+def _other_spellings(harness: str, root: Path) -> tuple[str, ...]:
+    """Return the other spellings of *root*'s folder an install of *harness* has.
+
+    See :func:`same_folder_roots`, which asks only for a harness that writes the
+    shared folders.
+    """
+    own = str(root)
+    records = install_ledger.read_records(harness)
     by_root: dict[str, list[install_ledger.LedgerRecord]] = {}
     for record in records:
         by_root.setdefault(record.root, []).append(record)
@@ -353,6 +362,25 @@ def _with_provenance(target: LedgerTarget, maker: LedgerTarget | None) -> Ledger
         files=maker.files if target.files is None else target.files,
         owned=owned,
     )
+
+
+def recorded_files(harness: str, root: Path) -> set[str]:
+    """Return every path the installs of *harness* in *root*'s folder list.
+
+    Those in place at *root* and under each other spelling of its folder, each
+    path spelled under *root*, whether or not an install at *root* is recorded.
+
+    Raises:
+        apothem.lib.install_ledger.LedgerError: The ledger is damaged.
+        OSError: The ledger cannot be opened.
+    """
+    records = install_ledger.active_install_records(harness, root=root)
+    for spelling in _other_spellings(harness, root):
+        records += [
+            _respelled_record(record, root)
+            for record in install_ledger.active_install_records(harness, root=spelling)
+        ]
+    return {target.path for record in records for target in record.targets}
 
 
 def one_install(harness: str, root: Path) -> tuple[list[LedgerRecord], tuple[str, ...]]:

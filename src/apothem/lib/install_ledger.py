@@ -43,7 +43,7 @@ import functools
 import json
 import os
 import time
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from importlib.resources import as_file, files
@@ -1442,14 +1442,27 @@ def _provenance(records: list[LedgerRecord], before: int) -> dict[int, LedgerRec
     return kept
 
 
-def _retained(records: list[LedgerRecord], keep_installs: int) -> list[LedgerRecord]:
+def _with_targets(record: LedgerRecord, found: list[LedgerTarget]) -> LedgerRecord:
+    """Return *record* with each of *found* added, as a file it did not change."""
+    if not found:
+        return record
+    carried = (replace(one, backup_ref=None, outcome="unchanged") for one in found)
+    return replace(record, targets=(*record.targets, *carried))
+
+
+def _retained(
+    records: list[LedgerRecord],
+    keep_installs: int,
+    still_there: Callable[[LedgerTarget], bool] | None = None,
+) -> list[LedgerRecord]:
     """Return the records retention keeps, per root, in ledger order.
 
     For each root the kept records are a contiguous tail starting at the
     oldest of the newest *keep_installs* active installs, so replaying the tail
     gives the same active installs as replaying the whole history. The
     directories older dropped installs created are folded into the first kept
-    install, so uninstall still removes them. A root with no active install
+    install, so uninstall still removes them, and so is each target of theirs
+    no kept install lists that *still_there* passes. A root with no active install
     keeps every record from its last finished uninstall on (its last record
     when none finished), so the next uninstall there still finds that
     finished one behind the unfinished ones that follow it. Before the tail
@@ -1492,6 +1505,21 @@ def _retained(records: list[LedgerRecord], keep_installs: int) -> list[LedgerRec
             for path in records[index].created_dirs
         }
         kept[start] = _with_dirs(kept[start], dropped_dirs)
+        if still_there is not None and active_positions:
+            listed = {
+                target.path
+                for index in active_positions
+                if index >= start
+                for target in records[index].targets
+            }
+            dropped = {
+                target.path: target
+                for index in active_positions
+                if index < start
+                for target in records[index].targets
+                if target.path not in listed and still_there(target)
+            }
+            kept[start] = _with_targets(kept[start], list(dropped.values()))
     return [kept[index] for index in sorted(kept)]
 
 
@@ -1501,6 +1529,7 @@ def compact_records(
     keep_installs: int,
     state_root: Path | None = None,
     dry_run: bool = False,
+    still_there: Callable[[LedgerTarget], bool] | None = None,
 ) -> list[LedgerRecord]:
     """Drop *harness* ledger records retention no longer needs; return the rest.
 
@@ -1517,6 +1546,8 @@ def compact_records(
         keep_installs: Active installs to keep per root; a value under 1 counts as 1.
         state_root: The folder that holds the ledgers; None means :data:`STATE_ROOT`.
         dry_run: True to work out the result and write nothing.
+        still_there: Tells whether a target only a dropped install lists still holds
+            what Apothem wrote; the oldest install kept then lists it.
 
     Returns:
         The records kept, in ledger order.
@@ -1526,13 +1557,15 @@ def compact_records(
     """
     if dry_run:
         return _retained(
-            read_records(harness, state_root=state_root), max(1, keep_installs)
+            read_records(harness, state_root=state_root),
+            max(1, keep_installs),
+            still_there,
         )
     path = ledger_path(harness, state_root=state_root)
     lock = path.with_name(path.name + _LOCK_SUFFIX)
     with atomic_io.advisory_lock(lock):
         records = read_records(harness, state_root=state_root)
-        kept = _retained(records, max(1, keep_installs))
+        kept = _retained(records, max(1, keep_installs), still_there)
         earlier = [
             old
             for name in earlier_names(harness)

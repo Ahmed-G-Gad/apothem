@@ -28,7 +28,7 @@ from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.propagation import InstallEntry, resolve_target
 
 from .install_driver_blocks import markers_left
-from .install_driver_keys import one_install
+from .install_driver_keys import one_install, recorded_files
 from .install_driver_outcome import end_other_spellings, last_uninstall_finished
 from .install_driver_ownership import LEGACY_OWNERSHIP, PriorOwnership, prior_ownership
 from .install_driver_pathsafety import _APOTHEM_SUBTREE, _holds_content
@@ -64,11 +64,12 @@ def _native_config_parses(target: Path) -> bool:
 
 
 def listed_in_record(harness_name: str, root: Path, target: Path) -> bool:
-    """Return True when the current install record at *root* lists *target*.
+    """Return True when an install record in place at *root* lists *target*.
 
-    The install is the one the uninstall removes (see :func:`one_install`), so
-    a file its records under the folder's other spellings list counts too, as
-    the uninstall then reads it as recorded. An unreadable ledger reads as
+    A record under another spelling of the folder counts, also before the first
+    install under *root*'s own (see :func:`recorded_files`), and so does an
+    older record of an install in place: a later install can have left a file
+    out that still holds Apothem's block. An unreadable ledger reads as
     listed, as :func:`install_driver_blocks.install_may_be_open` reads it as
     open: nothing then shows that the install is gone, so the file's marker
     pair keeps counting, and the uninstall reaches the ledger and reports it
@@ -78,11 +79,9 @@ def listed_in_record(harness_name: str, root: Path, target: Path) -> bool:
         Whether the record lists it; ``True`` also when the ledger cannot be read.
     """
     try:
-        active = one_install(harness_name, root)[0]
+        return str(target) in recorded_files(harness_name, root)
     except (install_ledger.LedgerError, OSError):
         return True
-    wanted = str(target)
-    return bool(active) and any(entry.path == wanted for entry in active[-1].targets)
 
 
 def block_prior(harness_name: str, root: Path, target: Path) -> PriorOwnership:
@@ -92,10 +91,10 @@ def block_prior(harness_name: str, root: Path, target: Path) -> PriorOwnership:
     :func:`install_driver_ownership.fold_block`) is whether an install
     record lists the file, and it reads that as detection and the uninstall
     do (:func:`listed_in_record`): under every spelling of the folder, an
-    unreadable ledger counting as a record. Otherwise an install under a
-    spelling whose newest record leaves the file out would read a marker
-    pair in code there as text of the operator's and add a second block,
-    while the uninstall takes that pair for Apothem's block.
+    unreadable ledger counting as a record. Otherwise an install that no
+    record at *root* precedes, or whose newest record leaves the file out,
+    would read a marker pair in code there as text of the operator's and add a
+    second block, while the uninstall takes that pair for Apothem's block.
     :data:`LEGACY_OWNERSHIP` stands for a record that lists the file.
     """
     return LEGACY_OWNERSHIP if listed_in_record(harness_name, root, target) else ()

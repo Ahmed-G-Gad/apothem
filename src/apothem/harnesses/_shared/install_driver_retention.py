@@ -20,7 +20,7 @@ from typing import Final
 
 from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.harness_materializer import extract_managed_block, whole_blocks
-from apothem.lib.install_ledger import LedgerRecord
+from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 from apothem.lib.next_command import ANY_UNINSTALL, ANY_UPDATE
 
 from .install_driver_blockfiles import BOLT_ON_ANCHORS as BOLT_ON_ANCHORS
@@ -28,6 +28,8 @@ from .install_driver_blocks import (
     another_block_at,
     another_block_report,
     endless_block_warning,
+    markers_left,
+    whole_block_left,
 )
 from .install_driver_blocktext import unlisted_block_report
 from .install_driver_types import (
@@ -333,6 +335,18 @@ def _latest_installs(records: list[LedgerRecord]) -> list[LedgerRecord]:
     return list(latest.values())
 
 
+def _block_left(entry: LedgerTarget) -> bool:
+    """Return True when *entry* is a file that still holds Apothem's managed block.
+
+    An update that could not take the block out of a file it no longer writes
+    leaves the file to a later one. Once the installs that list the file are
+    dropped, nothing else says the block is Apothem's.
+    """
+    return entry.mode == "sentinel_merge" and (
+        whole_block_left(entry) or markers_left(entry)
+    )
+
+
 def prune_history(
     harness_name: str, *, keep: int = BACKUP_KEEP, dry_run: bool = False
 ) -> RetentionReport:
@@ -358,7 +372,10 @@ def prune_history(
 
     before = install_ledger.read_records(harness_name)
     kept_records = install_ledger.compact_records(
-        harness_name, keep_installs=keep, dry_run=dry_run
+        harness_name,
+        keep_installs=keep,
+        dry_run=dry_run,
+        still_there=_block_left,
     )
     referenced = _referenced_timestamps(kept_records) | _referenced_timestamps(
         _latest_installs(before)
