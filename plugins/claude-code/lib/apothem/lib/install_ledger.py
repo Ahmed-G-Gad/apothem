@@ -363,6 +363,11 @@ class LedgerRecord:
             the install's own interpreter from one a changed hook file names.
             Set on install records whose pass rendered it; ``None`` otherwise
             and for records written before the field existed.
+        removed: What an install pass took out because the release no longer
+            writes it there, each with its backup, so rollback can put it
+            back. Kept apart from *targets*, which lists what is installed.
+            Set on install records only; ``None`` for other kinds and for
+            records written before the field existed.
     """
 
     install_id: str
@@ -374,6 +379,7 @@ class LedgerRecord:
     created_dirs: tuple[str, ...] = ()
     data_home: str | None = None
     python_bin: str | None = None
+    removed: tuple[LedgerTarget, ...] | None = None
 
     @classmethod
     def create(
@@ -387,6 +393,7 @@ class LedgerRecord:
         created_dirs: tuple[str, ...] = (),
         data_home: str | None = None,
         python_bin: str | None = None,
+        removed: tuple[LedgerTarget, ...] | None = None,
     ) -> LedgerRecord:
         """Build a record, stamping a fresh ULID and UTC timestamp.
 
@@ -402,6 +409,7 @@ class LedgerRecord:
             created_dirs: The folders the pass created.
             data_home: The data folder the install used; None or empty records none.
             python_bin: The Python the installed hooks run; None or empty records none.
+            removed: What an install pass took out; None records nothing about it.
 
         Returns:
             The record, not yet written; :func:`append_record` writes it.
@@ -421,6 +429,7 @@ class LedgerRecord:
             created_dirs=tuple(created_dirs),
             data_home=data_home or None,
             python_bin=python_bin or None,
+            removed=removed,
         )
 
     def to_json_line(self) -> str:
@@ -446,6 +455,8 @@ class LedgerRecord:
             payload["data_home"] = self.data_home
         if self.python_bin is not None:
             payload["python_bin"] = self.python_bin
+        if self.removed is not None:
+            payload["removed"] = [target.to_dict() for target in self.removed]
         return json.dumps(payload, sort_keys=True, separators=(",", ":"))
 
     @classmethod
@@ -462,13 +473,7 @@ class LedgerRecord:
         Raises:
             KeyError: When a required field is missing.
         """
-        raw_targets = data.get("targets")
-        entries = raw_targets if isinstance(raw_targets, list) else []
-        targets = tuple(
-            LedgerTarget.from_dict(entry)
-            for entry in entries
-            if isinstance(entry, dict)
-        )
+        raw_removed = data.get("removed")
         raw_dirs = data.get("created_dirs")
         created_dirs = (
             tuple(str(entry) for entry in raw_dirs)
@@ -485,11 +490,22 @@ class LedgerRecord:
             harness=str(data["harness"]),
             root=str(data["root"]),
             kind=str(data["kind"]),
-            targets=targets,
+            targets=_targets_from(data.get("targets")),
             created_dirs=created_dirs,
             data_home=data_home,
             python_bin=python_bin,
+            removed=(
+                _targets_from(raw_removed) if isinstance(raw_removed, list) else None
+            ),
         )
+
+
+def _targets_from(value: object) -> tuple[LedgerTarget, ...]:
+    """Return the targets a parsed record lists; empty when *value* is not a list."""
+    entries = value if isinstance(value, list) else []
+    return tuple(
+        LedgerTarget.from_dict(entry) for entry in entries if isinstance(entry, dict)
+    )
 
 
 def _is_plain_name(value: object) -> bool:
@@ -1084,10 +1100,14 @@ def _rebased(record: LedgerRecord, old: str, new: Path) -> LedgerRecord:
         except ValueError:
             return path
 
+    def rebased(targets: tuple[LedgerTarget, ...]) -> tuple[LedgerTarget, ...]:
+        return tuple(replace(t, path=moved(t.path)) for t in targets)
+
     return replace(
         record,
         root=str(new),
-        targets=tuple(replace(t, path=moved(t.path)) for t in record.targets),
+        targets=rebased(record.targets),
+        removed=None if record.removed is None else rebased(record.removed),
         created_dirs=tuple(moved(path) for path in record.created_dirs),
         data_home=None if record.data_home is None else moved(record.data_home),
     )
@@ -1346,7 +1366,9 @@ def _endings(records: list[LedgerRecord]) -> dict[int, int]:
 def _without_backups(record: LedgerRecord) -> LedgerRecord:
     """Return *record* with no backup set referenced, so retention pins none."""
     return replace(
-        record, targets=tuple(replace(t, backup_ref=None) for t in record.targets)
+        record,
+        targets=tuple(replace(t, backup_ref=None) for t in record.targets),
+        removed=None,
     )
 
 
@@ -1404,7 +1426,7 @@ def _provenance(records: list[LedgerRecord], before: int) -> dict[int, LedgerRec
         if not made:
             continue
         claimed.update(dict.fromkeys((target.path for target in made), position))
-        kept[position] = replace(record, targets=made)
+        kept[position] = replace(record, targets=made, removed=None)
         kept[ended[position]] = _without_backups(end)
         if end.kind == "rollback":
             named = next(
@@ -1413,7 +1435,10 @@ def _provenance(records: list[LedgerRecord], before: int) -> dict[int, LedgerRec
                 if records[index].kind == "install"
                 and records[index].install_id == end.install_id
             )
-            kept.setdefault(named, replace(records[named], targets=(), created_dirs=()))
+            kept.setdefault(
+                named,
+                replace(records[named], targets=(), created_dirs=(), removed=None),
+            )
     return kept
 
 

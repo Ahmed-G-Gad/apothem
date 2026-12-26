@@ -12,12 +12,15 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import time
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 
 import pytest
 
+from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver import (
     MaterializationResult,
     check_fidelity,
@@ -660,6 +663,39 @@ def test_cleaning_a_moved_workspace_keeps_the_operators_text(
     adapter.update({})
 
     assert target.read_text(encoding="utf-8").strip() == "My own note."
+
+
+@pytest.mark.parametrize("note", ["", "\nMy own note.\n"], ids=["alone", "with-text"])
+@pytest.mark.parametrize("recorded", [True, False], ids=["recorded", "from-2.0.0"])
+def test_a_rollback_puts_the_block_back_in_the_workspace_an_update_left(
+    adapter: OpenClawAdapter,
+    home: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    note: str,
+    recorded: bool,
+) -> None:
+    monkeypatch.setattr(install_driver, "BACKUP_ROOT", home.parent / "backups")
+    old = _workspace(home / "ws-a")
+    _workspace(home / "ws-b")
+    _write_config(home, {"agents": {"defaults": {"workspace": "~/ws-a"}}})
+    adapter.install({})
+    target = old / RULES_FILE_RELATIVE
+    before = target.read_text(encoding="utf-8") + note
+    target.write_text(before, encoding="utf-8")
+    _move_default_workspace(home, "~/ws-b")
+    time.sleep(1.1)  # a backup folder is stamped to the second
+    adapter.update({})
+    harness_root = _config_path(home).parent
+    record = install_ledger.current_install_record("open_claw", root=harness_root)
+    assert record is not None
+    if not recorded:
+        record = replace(record, removed=None)
+
+    install_driver.rollback_install(
+        record, harness_name="open_claw", harness_root=harness_root
+    )
+
+    assert target.read_text(encoding="utf-8") == before
 
 
 def test_a_dry_run_reports_a_cleanup_and_writes_nothing(

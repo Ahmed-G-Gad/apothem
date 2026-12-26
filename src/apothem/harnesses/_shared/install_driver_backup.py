@@ -16,6 +16,7 @@ from .install_driver_digests import _LEDGER_OUTCOMES as _LEDGER_OUTCOMES
 from .install_driver_digests import _NON_LEDGER_OPERATIONS as _NON_LEDGER_OPERATIONS
 from .install_driver_digests import _ledger_targets as _ledger_targets
 from .install_driver_digests import backup_ledger_targets as backup_ledger_targets
+from .install_driver_digests import removed_targets
 from .install_driver_pathsafety import (
     _allowed_write_root,
     _is_link,
@@ -504,6 +505,7 @@ def record_install(
         ),
         data_home=_written_data_home(run),
         python_bin=_rendered_python_bin(),
+        removed=removed_targets(run),
     )
     install_ledger.append_record(record)
     apply_retention(run.harness)

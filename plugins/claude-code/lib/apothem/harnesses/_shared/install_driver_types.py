@@ -125,6 +125,7 @@ OPERATION_LABELS: Final[dict[str, str]] = {
     "surgical_uninstall": "Remove file",
     "remove_existing": "Replace existing target",
     "restore_backup": "Restore backup",
+    "restore_removed": "Restore removed file",
     "remove_created": "Remove created file",
     "remove_directory": "Remove empty directory",
     "remove_data_home": "Remove data directory",
@@ -393,6 +394,12 @@ def _handle_rm_error(
     """Best-effort error handler for ``shutil.rmtree`` — ignore stale handles."""
     return
 
+
+#: The operation of a row about a path the install removed. It is not
+#: ``restore_backup``, so a shared folder that came back still counts as made by
+#: Apothem, and the last install that uses it removes it (see
+#: :func:`~.install_driver_keys.made_keys`).
+RESTORE_REMOVED: Final[str] = "restore_removed"
 
 #: The backup timestamp an operation pinned with :func:`backup_session`.
 _SESSION_SLUG: ContextVar[str | None] = ContextVar(

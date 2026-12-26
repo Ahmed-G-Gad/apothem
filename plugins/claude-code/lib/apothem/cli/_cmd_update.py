@@ -350,7 +350,7 @@ def _rollback_harness(
         tally.errored = True
         return True
 
-    if not record.targets and not record.created_dirs:
+    if not record.targets and not record.created_dirs and not record.removed:
         tally.results.append(
             {
                 "harness": harness_id,
@@ -621,19 +621,24 @@ def _record_rollback_results(
     for warning in kept_here:
         listed = kept_listing(warning.message, kept_paths(warning), warning.path)
         run.con.print(f"[yellow]Warning:[/] {harness_id} - {escape(listed)}")
-    if not harness_failures:
-        # A swept path is restored only where files are missing (see
-        # ``rollback_install``); say what was kept and where the backup is.
-        for kept in target_results:
-            if kept.operation == "restore_backup" and (
-                "missing file" in kept.message
-                or kept.message.startswith("left in place")
-            ):
-                label = "Warning" if LEFT_IN_PLACE in kept.detail else "Note"
-                run.con.print(
-                    f"[yellow]{label}:[/] {harness_id} - {escape(str(kept.path))} "
-                    f"{escape(str(kept.message))}"
+    # A swept or removed path is restored only where files are missing (see
+    # ``rollback_install``); say what was kept and where the backup is.
+    for kept in target_results:
+        if kept.outcome != "error" and (
+            LEFT_IN_PLACE in kept.detail
+            or (
+                kept.operation == "restore_backup"
+                and (
+                    "missing file" in kept.message
+                    or kept.message.startswith("left in place")
                 )
+            )
+        ):
+            label = "Warning" if LEFT_IN_PLACE in kept.detail else "Note"
+            run.con.print(
+                f"[yellow]{label}:[/] {harness_id} - {escape(str(kept.path))} "
+                f"{escape(str(kept.message))}"
+            )
 
 
 @main.command(epilog=_EP_ROLLBACK)
