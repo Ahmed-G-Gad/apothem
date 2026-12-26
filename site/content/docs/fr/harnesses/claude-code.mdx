@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Ce qu'Apothem met en place pour Claude Code : le plugin avec ses skills et sous-agents, les règles, hooks, autorisations et barre d'état, où va chaque élément, et ce qui peut mal tourner."
 machineTranslated: true
-sourceHash: "97d5dd95e0a2934c"
+sourceHash: "ddd88e6027e92aec"
 ---
 
 Claude Code d'Anthropic reçoit l'ensemble complet d'Apothem : les skills, sous-agents et
@@ -207,6 +207,16 @@ tout votre travail. Pour bloquer à la place, ajoutez `"onFailure": "block"` aux
 toujours. La
 [référence des hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 nomme la première version de Claude Code qui le lit.
+
+### Sessions cloud
+
+Une session cloud s'exécute sur une autre machine et
+[ne lit pas votre `~/.claude/`](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup).
+Il lui manque le plugin, les règles, les autorisations et le bloc `CLAUDE.md` que
+`apothem install` y a écrits. Pour avoir Apothem dans une session cloud, ajoutez le
+plugin publié sur la [page des plugins](https://claude.ai/customize/plugins) de votre compte
+Claude, depuis la marketplace `ahmed-g-gad/apothem`, puis démarrez une nouvelle session. Vous obtenez ce que donne
+l'[installation par le gestionnaire de plugins](#ce-quécrit-chaque-voie-dinstallation).
 
 ### Limites des règles d'autorisation
 

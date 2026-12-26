@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem Claude Code के लिए क्या सेट अप करता है: स्किल और सबएजेंट वाला प्लगइन, नियम, हुक, अनुमतियाँ और स्टेटस लाइन, हर एक कहाँ जाता है, और क्या गड़बड़ हो सकती है।"
 machineTranslated: true
-sourceHash: "97d5dd95e0a2934c"
+sourceHash: "ddd88e6027e92aec"
 ---
 
 Anthropic के Claude Code को Apothem का पूरा सेट मिलता है: स्किल, सबएजेंट और आउटपुट
@@ -199,6 +199,15 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 `"onFailure": "block"` जोड़ें, और हर अपडेट के बाद जाँचें कि वह अब भी वहाँ है।
 [hooks reference](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 में लिखा है कि इसे पढ़ने वाली पहली Claude Code रिलीज़ कौन-सी है।
+
+### क्लाउड सत्र
+
+क्लाउड सत्र दूसरी मशीन पर चलता है और
+[आपका `~/.claude/` नहीं पढ़ता](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup)।
+`apothem install` ने वहाँ जो प्लगइन, नियम, अनुमतियाँ और `CLAUDE.md` ब्लॉक लिखे थे, वे उसमें नहीं होते।
+क्लाउड सत्र में Apothem पाने के लिए, अपने Claude खाते के [प्लगइन पेज](https://claude.ai/customize/plugins)
+पर मार्केटप्लेस `ahmed-g-gad/apothem` से प्रकाशित प्लगइन जोड़ें, फिर नया सत्र शुरू करें।
+आपको वही मिलता है जो [प्लगइन मैनेजर से इंस्टॉल](#इंस्टॉल-का-हर-तरीका-क्या-लिखता-है) देता है।
 
 ### अनुमति नियमों की सीमाएँ
 

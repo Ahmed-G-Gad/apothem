@@ -60,8 +60,9 @@ MODEL_CONTROLS: Final[Mapping[str, ModelControls]] = MappingProxyType(
             choice="`opusplan`: a stronger model in plan mode, a cheaper one after it",
             subagent="the call's `model`, else the agent file's, else"
             " `CLAUDE_CODE_SUBAGENT_MODEL`, else the model in use;"
-            " effort: the call's `effort`, else the agent file's, else"
-            " `CLAUDE_CODE_SUBAGENT_EFFORT`",
+            " `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` puts that variable"
+            " first; effort: the call's `effort`, else the agent file's,"
+            " else `CLAUDE_CODE_SUBAGENT_EFFORT`; `/tasks` shows both",
             read="2026-12-26",
             page="https://code.claude.com/docs/en/model-config",
         ),
@@ -74,11 +75,17 @@ MODEL_CONTROLS: Final[Mapping[str, ModelControls]] = MappingProxyType(
             page="https://docs.cline.bot/features/plan-and-act",
         ),
         "codebuddy": ModelControls(
-            effort="`effort` in an agent file",
-            planning=None,
-            choice=None,
-            subagent="the agent file's `model`",
-            read="2026-11-28",
+            effort="`/model` with the left and right arrows, `reasoningEffort`"
+            " in the settings; `effort` in an agent file",
+            planning="Plan mode, switched with Shift+Tab; `--permission-mode plan`",
+            choice="the names `lite` and `reasoning`, each mapped to a model"
+            " with `/model:lite` and `/model:reasoning`",
+            subagent="`CODEBUDDY_CODE_SUBAGENT_MODEL`, else the call's `model`,"
+            " else `subagents.agents.<name>.model` (`/agents`), else the"
+            " agent's own, which is `lite` for Explore, else the model"
+            " in use; effort: the agent file's, else the one in use",
+            read="2026-12-26",
+            page="https://www.codebuddy.cn/docs/cli/sub-agents",
         ),
         "codex": ModelControls(
             effort="`/model`; `model_reasoning_effort`, also in an agent file",

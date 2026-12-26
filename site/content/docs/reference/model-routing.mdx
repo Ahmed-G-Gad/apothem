@@ -46,7 +46,8 @@ the class still sets how much context and how many tool calls the task gets.
   tier, reviews four moments: a choice that is costly to reverse, `fix_attempts` failed
   tries at one problem, dropping a plan halfway, and calling complex or security-sensitive
   work done. It returns a recommendation and its findings with a severity each; the
-  assistant checks them against the sources.
+  assistant checks them against the sources. When your conversation itself runs on the
+  `peak` model, the last moment counts for security-sensitive work only.
 - **Cost:** counted per finished task, never at the price of quality. Model, effort,
   speed and tools are settled when a task starts, because a change mid-task can
   discard the prompt cache. Work a check can grade runs on the cheaper tier first,
@@ -84,8 +85,11 @@ is Apothem's suggestion.
 | Claude Code | `haiku` | `sonnet` | `opus` | `fable` | In the call, or the agent file |
 | Gemini CLI | `flash-lite` | `flash` | `pro` | — | In the agent file or `agents.overrides` |
 | Antigravity | `flash` | `flash` | `pro` | — | In the agent file |
+| CodeBuddy | `lite` | — | `reasoning` | — | In the call, `/agents` or the agent file |
 | Windsurf (Devin Local) | `swe` | `sonnet` | `opus` | — | In the agent file |
 
+- **CodeBuddy:** `lite` and `reasoning` are names you map to models with `/model:lite` and
+  `/model:reasoning`. For `balanced`, copy a model id from `/model`.
 - **Gemini CLI:** its pages differ on which release `flash` and `flash-lite` stand for, so
   check which model ran.
 - **Windsurf (Devin Local):** its pages define these short names for the `--model` flag, and
@@ -172,13 +176,13 @@ file, so the assistant knows its switches.
 
 | Harness | Effort or thinking | Planning mode | Automatic or paired models | Subagent model and effort | Read |
 | --- | --- | --- | --- | --- | --- |
-| [Claude Code](https://code.claude.com/docs/en/model-config) | `/effort`, `--effort`, `effortLevel`; `effort` in an agent file | Plan mode, `/plan` | `opusplan`: a stronger model in plan mode, a cheaper one after it | The call's `model`, else the agent file's, else `CLAUDE_CODE_SUBAGENT_MODEL`, else the model in use; effort: the call's `effort`, else the agent file's, else `CLAUDE_CODE_SUBAGENT_EFFORT` | 2026-12-26 |
+| [Claude Code](https://code.claude.com/docs/en/model-config) | `/effort`, `--effort`, `effortLevel`; `effort` in an agent file | Plan mode, `/plan` | `opusplan`: a stronger model in plan mode, a cheaper one after it | The call's `model`, else the agent file's, else `CLAUDE_CODE_SUBAGENT_MODEL`, else the model in use; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` puts that variable first; effort: the call's `effort`, else the agent file's, else `CLAUDE_CODE_SUBAGENT_EFFORT`; `/tasks` shows both | 2026-12-26 |
 | [Codex](https://learn.chatgpt.com/docs/config-file/config-reference) | `/model`; `model_reasoning_effort`, also in an agent file | Plan mode, `/plan`, with `plan_mode_reasoning_effort` | — | The agent file's `model` and `model_reasoning_effort`, else the call's, else `agents.default_subagent_model` and `agents.default_subagent_reasoning_effort`, else the model and effort in use | 2026-12-26 |
 | [Gemini CLI](https://geminicli.com/docs/core/subagents/) | A thinking level or budget in a model's `thinkingConfig` | Plan Mode, `/plan` | Auto in `/model`, which the vendor recommends | The agent file's `model` or `agents.overrides`, which `/model` does not override, else the model in use | 2026-12-26 |
 | [Qwen Code](https://github.com/QwenLM/qwen-code/blob/main/docs/users/configuration/settings.md) | `/effort`, `model.reasoningEffort` | Plan Mode, `/plan` | — | The agent file's `model` (`inherit`, `fast` or a model id), else the grade the call names from `agents.modelGrades`, else the model in use; `agents.builtin.exploreModel` for Explore | 2026-12-26 |
 | [GitHub Copilot](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) | `/model`, `--effort`; `reasoningEffort` in an agent file (`reasoning-effort` in VS Code) | Plan mode, `/plan` | Auto, with the tiers Efficiency, Balance and Intelligence, or Copilot Fusion where the picker shows it | Model and effort: the call's, else the `/subagents` setting, else the agent file's, else those in use; under Auto, the model in use | 2026-12-26 |
 | [Muse Code](https://dev.meta.ai/docs/muse-code/configuration.md) | `/effort`, `--reasoning-effort`; `effort` in an agent definition | `/plan` | — | The agent definition's `model`, an exact id, and its `effort`, else those in use | 2026-12-26 |
-| CodeBuddy | `effort` in an agent file | — | — | The agent file's `model` | 2026-11-28 |
+| [CodeBuddy](https://www.codebuddy.cn/docs/cli/sub-agents) | `/model` with the left and right arrows, `reasoningEffort` in the settings; `effort` in an agent file | Plan mode, switched with Shift+Tab; `--permission-mode plan` | The names `lite` and `reasoning`, each mapped to a model with `/model:lite` and `/model:reasoning` | `CODEBUDDY_CODE_SUBAGENT_MODEL`, else the call's `model`, else `subagents.agents.<name>.model` (`/agents`), else the agent's own, which is `lite` for Explore, else the model in use; effort: the agent file's, else the one in use | 2026-12-26 |
 | [OpenClaw](https://docs.openclaw.ai/tools/thinking) | `/think` | — | — | The call's `model` and `thinking`, else the agent's `subagents` block, else `agents.defaults.subagents`, else the model in use | 2026-12-26 |
 | [Grok Build](https://docs.grok.com/build/settings/reference) | `/effort`, `default_reasoning_effort`; `[effort=…]` after the model id in an agent file (desktop) | Plan mode, `/plan` | Auto, with the modes Cost, Balance and Intelligence (desktop) | The agent file's `model` (default `inherit`); the desktop's Explore agent uses a faster model | 2026-12-26 |
 | [Windsurf (Devin Local)](https://docs.devin.ai/cli/subagents.md) | A thinking level in the model picker, or Alt+T | Plan mode | Fusion, `/fusion`: a lead model plans, a cheaper one carries it out | The model in use for `subagent_general`; for the others the agent file's `model`, else `agent.subagent_model`, else a routed model; the call takes a profile, not a model | 2026-12-26 |

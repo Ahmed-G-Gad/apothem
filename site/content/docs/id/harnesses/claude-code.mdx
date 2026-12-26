@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Yang disiapkan Apothem untuk Claude Code: plugin dengan skill dan agen pembantunya, aturan, hook, izin, dan baris status, tempat masing-masing, serta apa yang bisa salah."
 machineTranslated: true
-sourceHash: "97d5dd95e0a2934c"
+sourceHash: "ddd88e6027e92aec"
 ---
 
 Claude Code milik Anthropic mendapat set lengkap Apothem: skill, agen pembantu, dan gaya
@@ -201,6 +201,16 @@ memblokir, tambahkan `"onFailure": "block"` pada entri `PreToolUse` di
 `settings.json`, dan periksa setelah setiap pembaruan bahwa baris itu masih ada.
 [Referensi hook](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 menyebut rilis Claude Code pertama yang membacanya.
+
+### Sesi cloud
+
+Sesi cloud berjalan di mesin lain dan
+[tidak membaca `~/.claude/` Anda](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup).
+Plugin, aturan, izin, dan blok `CLAUDE.md` yang ditulis `apothem install` di sana tidak ada di
+dalamnya. Agar Apothem ada di sesi cloud, tambahkan plugin yang diterbitkan di
+[halaman plugin](https://claude.ai/customize/plugins) akun Claude Anda, dari marketplace
+`ahmed-g-gad/apothem`, lalu mulai sesi baru. Anda mendapat apa yang diberikan
+[instalasi lewat pengelola plugin](#yang-ditulis-tiap-jalur-instalasi).
 
 ### Batas aturan izin
 
