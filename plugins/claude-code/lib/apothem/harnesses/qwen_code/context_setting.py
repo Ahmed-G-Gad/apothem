@@ -21,7 +21,10 @@ from pathlib import Path
 from typing import Final
 
 from apothem.harnesses._shared.install_driver_backup import write_bytes_safely
-from apothem.harnesses._shared.install_driver_jsonmerge import is_apothem_hook
+from apothem.harnesses._shared.install_driver_jsonmerge import (
+    in_own_newlines,
+    is_apothem_hook,
+)
 from apothem.harnesses._shared.install_driver_pathsafety import _allowed_write_root
 from apothem.harnesses._shared.install_driver_preview import prospective_result
 from apothem.harnesses._shared.install_driver_prior import current_target
@@ -184,7 +187,7 @@ def restore_replaced_file_name(
     else:
         result = write_bytes_safely(
             config_path,
-            text.encode("utf-8"),
+            in_own_newlines(config_path, text),
             install_root=config_path.parent,
             harness_name=_HARNESS_NAME,
             operation=_OPERATION,

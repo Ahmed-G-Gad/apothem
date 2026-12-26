@@ -63,7 +63,9 @@ from apothem.lib.propagation import InstallEntry, resolve_target
 from .install_driver_backup import _guarded_unlink, backup_existing, write_bytes_safely
 from .install_driver_jsonmerge import (
     _LossyRewriteError,
+    _merged_bytes,
     _refused_result,
+    in_own_newlines,
     is_apothem_contract_command,
     mentions_native_dispatcher,
 )
@@ -400,7 +402,7 @@ def apply_native_hooks(
     root = _root_for(harness_root, project_root)
     detail = {"ownership_class": entry.ownership_class}
     try:
-        merged, _before = _merged_text(entry, target, text)
+        merged, before = _merged_text(entry, target, text)
     except _LossyRewriteError as refusal:
         return [
             _refused_result(
@@ -409,7 +411,7 @@ def apply_native_hooks(
         ]
     result = write_bytes_safely(
         target,
-        merged.encode("utf-8"),
+        _merged_bytes(target, before, merged),
         install_root=root,
         harness_name=harness_name,
         operation=entry.mode,
@@ -513,7 +515,7 @@ def release_native_hooks(
     else:
         result = write_bytes_safely(
             target,
-            remainder.encode("utf-8"),
+            in_own_newlines(target, remainder),
             install_root=root,
             harness_name=harness_name,
             operation="surgical_uninstall",

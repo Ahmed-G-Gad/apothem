@@ -57,6 +57,7 @@ from apothem.harnesses._shared.install_driver_converters import (
     _installed_reference_note,
 )
 from apothem.harnesses._shared.install_driver_datahome import _data_home_for
+from apothem.harnesses._shared.install_driver_jsonmerge import in_own_newlines
 from apothem.harnesses._shared.install_driver_layout import REFERENCE_NOTE_HEADING
 from apothem.harnesses._shared.install_driver_types import (
     NOTICE,
@@ -520,7 +521,7 @@ def _write_settings(
     )
     text = json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
-    write_bytes_atomically(path, text.encode("utf-8"))
+    write_bytes_atomically(path, in_own_newlines(path, text))
     return backup
 
 

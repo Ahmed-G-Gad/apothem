@@ -31,7 +31,7 @@ standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # and the browser page a browser subagent gated by execute_url. The evidence
 # triple: vendor-doc-url https://antigravity.google/docs/permissions (with
 # https://antigravity.google/docs/browser), snapshot-id living docs (no
-# immutable source), snapshot-date 2026-11-28. Its canonical home is the pin's
+# immutable source), snapshot-date 2026-12-26. Its canonical home is the pin's
 # "Web fetch" entry in STANDARD-CONVENTION-PIN.md, per
 # rules/agent-capability-discipline-matrix.md §1A.
 web_fetch: "yes"

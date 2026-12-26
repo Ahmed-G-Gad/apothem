@@ -27,6 +27,7 @@ from apothem.lib.propagation import user_home
 from apothem.lib.user_settings import USER_SETTINGS, UserSetting
 
 from .install_driver_backup import backup_existing, write_bytes_safely
+from .install_driver_jsonmerge import in_own_newlines
 from .install_driver_pathsafety import _normalized, _within_allowed_root
 from .install_driver_preview import prospective_result
 from .install_driver_shared import home_namespace
@@ -86,10 +87,9 @@ def _read_settings(path: Path) -> tuple[dict[str, object], str] | None:
     return (parsed, text) if isinstance(parsed, dict) else None
 
 
-def _dump(settings: dict[str, object], before: str) -> str:
-    """Return *settings* as JSON text with the line ends *before* uses."""
-    text = json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
-    return text.replace("\n", "\r\n") if "\r\n" in before else text
+def _dump(settings: dict[str, object]) -> str:
+    """Return *settings* as JSON text."""
+    return json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
 
 
 def _by_hand(setting: UserSetting, path: Path) -> str:
@@ -120,7 +120,7 @@ def _boundary(path: Path) -> Path:
 def _write(harness: str, path: Path, text: str) -> MaterializationResult:
     return write_bytes_safely(
         path,
-        text.encode("utf-8"),
+        in_own_newlines(path, text),
         install_root=path.parent,
         harness_name=harness,
         operation=_OPERATION,
@@ -174,7 +174,7 @@ def _add(harness: str, setting: UserSetting, *, dry_run: bool) -> _Results:
     settings, before = read
     if setting.key in settings:
         return ()
-    text = _dump({**settings, setting.key: setting.value}, before)
+    text = _dump({**settings, setting.key: setting.value})
     if dry_run:
         return (
             prospective_result(
@@ -270,12 +270,12 @@ def _take_out(harness: str, setting: UserSetting, added: _Added) -> _Results:
             f'{path} is not plain JSON, so "{setting.key}" stays in it. '
             "Delete that line if you no longer want it.",
         )
-    settings, before = read
+    settings, _ = read
     if settings.get(setting.key) is not setting.value:
         return ()
     del settings[setting.key]
     if settings or not added.created:
-        result = _write(harness, path, _dump(settings, before))
+        result = _write(harness, path, _dump(settings))
         if result.outcome == "error":
             return _problem(path, result.message)
         return (result,)

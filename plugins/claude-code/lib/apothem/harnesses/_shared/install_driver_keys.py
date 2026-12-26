@@ -26,7 +26,7 @@ from apothem.lib.propagation import USER_LEVEL_PREFIXES, user_home
 
 from .install_driver_pathsafety import _normalized
 from .install_driver_sharedlock import writes_user_level
-from .install_driver_types import RESTORE_REMOVED
+from .install_driver_types import RESTORE_REMOVED, RESTORE_SHARED
 
 
 def _folded(path: str | Path) -> str:
@@ -246,11 +246,20 @@ def same_folder_roots(harness: str, root: Path) -> tuple[str, ...]:
     """
     if not writes_user_level(harness):
         return ()
-    own = str(root)
     try:
-        records = install_ledger.read_records(harness)
+        return _other_spellings(harness, root)
     except (install_ledger.LedgerError, OSError):
         return ()
+
+
+def _other_spellings(harness: str, root: Path) -> tuple[str, ...]:
+    """Return the other spellings of *root*'s folder an install of *harness* has.
+
+    See :func:`same_folder_roots`, which asks only for a harness that writes the
+    shared folders.
+    """
+    own = str(root)
+    records = install_ledger.read_records(harness)
     by_root: dict[str, list[install_ledger.LedgerRecord]] = {}
     for record in records:
         by_root.setdefault(record.root, []).append(record)
@@ -355,6 +364,25 @@ def _with_provenance(target: LedgerTarget, maker: LedgerTarget | None) -> Ledger
     )
 
 
+def recorded_files(harness: str, root: Path) -> set[str]:
+    """Return every path the installs of *harness* in *root*'s folder list.
+
+    Those in place at *root* and under each other spelling of its folder, each
+    path spelled under *root*, whether or not an install at *root* is recorded.
+
+    Raises:
+        apothem.lib.install_ledger.LedgerError: The ledger is damaged.
+        OSError: The ledger cannot be opened.
+    """
+    records = install_ledger.active_install_records(harness, root=root)
+    for spelling in _other_spellings(harness, root):
+        records += [
+            _respelled_record(record, root)
+            for record in install_ledger.active_install_records(harness, root=spelling)
+        ]
+    return {target.path for record in records for target in record.targets}
+
+
 def one_install(harness: str, root: Path) -> tuple[list[LedgerRecord], tuple[str, ...]]:
     """Return *harness*'s install at *root*, with its records under other spellings.
 
@@ -407,6 +435,9 @@ def one_install(harness: str, root: Path) -> tuple[list[LedgerRecord], tuple[str
 #: did not change.
 _LEFT_AS_IT_WAS = frozenset({"skipped", "error"})
 
+#: The operations by which a rollback put back what an install wrote.
+_PUT_BACK = frozenset({RESTORE_REMOVED, RESTORE_SHARED})
+
 
 def _user_level_ledgers() -> list[list[LedgerRecord]]:
     """Return the records of each harness that writes a user-level folder.
@@ -428,7 +459,8 @@ def _changes(ledgers: list[list[LedgerRecord]], memo: dict[str, str]) -> dict[st
     Such a record lists what its pass backed up before changing or removing
     it, so a folder Apothem made, then removed, and someone put back shows
     here with the time it was removed. A folder a rollback put back after an
-    update removed it is Apothem's own again, so that row does not count.
+    update removed or changed it is Apothem's own again, so that row does not
+    count.
     """
     changed: dict[str, str] = {}
     for records in ledgers:
@@ -438,7 +470,7 @@ def _changes(ledgers: list[list[LedgerRecord]], memo: dict[str, str]) -> dict[st
             for target in record.targets:
                 if (
                     target.outcome not in _LEFT_AS_IT_WAS
-                    and target.mode != RESTORE_REMOVED
+                    and target.mode not in _PUT_BACK
                 ):
                     key = path_key(target.path, memo)
                     changed[key] = max(changed.get(key, ""), record.timestamp)

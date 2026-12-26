@@ -2,25 +2,23 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-11-28
-- Snapshot note: refreshed against the Z.ai ZCode guide at `docs.z.ai/devpack/tool/zcode` and the Z.ai Claude Code guide at `docs.z.ai/devpack/tool/claude`. The 2026-11-28 refresh re-read every vendor source: the Claude Code guide, the Coding Plan quick-start, the model-switching guide and `@z_ai/coding-helper` 0.2.1 (the three endpoints and the model mapping; see Vendor Sources), and the ZCode guide and the `zai-org/ZCode` repository (see Official Surface Refresh). It found one new statement, the model-switching guide's mapping of all three roles to `glm-5.4[1m]` (see Model Mapping Conflict). The 2026-10-24 refresh covered three facts only: ZCode is a first-party Z.ai coding tool, Z.ai's documentation calls it an "Agentic Development Environment", and the Claude Code guide's model mapping and compaction window disagree with other Z.ai statements (see Model Mapping Conflict). The 2026-10-03 refresh, against the same Claude Code guide, found the Anthropic-compatible base URL `https://api.z.ai/api/anthropic`, the `ANTHROPIC_AUTH_TOKEN` / `ANTHROPIC_BASE_URL` / `API_TIMEOUT_MS` variables, and the `ANTHROPIC_DEFAULT_OPUS_MODEL` / `ANTHROPIC_DEFAULT_SONNET_MODEL` / `ANTHROPIC_DEFAULT_HAIKU_MODEL` variable names on the page. The adapter pins no model id. Previous 2026-10-24, 2026-10-03.
+- Snapshot date: 2026-12-26
+- Snapshot note: every source under Vendor Sources was re-read on 2026-12-26, except the `zai-org/ZCode` repository, last read on 2026-11-28. Every claim below holds as written, and the ZCode documentation site now answers where ZCode keeps its own configuration (see Official Surface Refresh).
 - Adapter source: `src/apothem/harnesses/glm/`
 - Evidence level: adapter-local projection; no vendor-native coding-tool UI claim is made here. The adapter configures GLM as a model backend. ZCode, Z.ai's first-party coding tool, is recorded as vendor context only and is not an adapter target.
 
 ## Official Surface Refresh
 
-- Refreshed 2026-10-24 (ZCode and model mapping; see the Snapshot note) and
-  2026-10-03 (the rest) against the Z.ai documentation (`docs.z.ai`). Every
-  source was re-read on 2026-11-28: the backend endpoints and the model mapping
-  against the Claude Code guide, the Coding Plan quick-start and the
-  model-switching guide, and ZCode against its guide and repository (see
-  Vendor Sources). No
+- Read on 2026-12-26 against the Z.ai documentation (`docs.z.ai`): the backend
+  endpoints and the model mapping against the Claude Code guide, the Coding Plan
+  quick-start and the model-switching guide, and ZCode against its guide and its
+  documentation site (see Vendor Sources). No
   immutable version pin is exposed (mutable docs site), so every captured
   convention carries a no-immutable-source exception.
 - Z.ai ships a first-party coding tool, **ZCode**. Z.ai's ZCode guide calls it
   an "Agentic Development Environment", and its source is published in Z.ai's
   GitHub organization at `zai-org/ZCode` under the Apache-2.0 license
-  (re-read 2026-11-28: not archived, v4.0.0 dated 2026-11-23). That
+  (read 2026-11-28: not archived, v4.0.0 dated 2026-11-23). That
   repository's English README calls it an "AI coding workspace" with desktop,
   browser and terminal interfaces, and the repository description calls it
   "Z.ai's coding agent harness", so the "Agentic Development Environment"
@@ -31,18 +29,23 @@
   the endpoints below. This adapter
   does not configure ZCode. Every statement below that GLM is a model backend
   describes what this adapter configures, not ZCode.
-- TODO(clarify): ZCode's own configuration surface (config format, paths,
-  rules, skills, hooks, MCP servers) is still unexamined. The ZCode guide
-  re-read on 2026-11-28 documents only the Model Providers settings page, and
-  the repository README documents build and runtime settings (`.env` files,
-  `ZCODE_BUILTIN_PROVIDER_CONFIG_FILE`, `ZCODE_DATA_BASE_DIR` with data under
-  `.zcode/`, the `~/.zcode/runtime` CLI install directory), not user-facing
-  rules, skills, commands, agents, hooks or MCP servers. So this pin records
-  none and the adapter targets none. Decide
-  whether ZCode needs an adapter target once that surface is checked.
-- Template text: the `glm.toml` template changed on 2026-11-28 (the OpenAI
-  Responses backend and the current mapping in the `TODO(clarify)`), and before
-  that on 2026-10-24 (ZCode context and the mapping `TODO(clarify)`). The
+- ZCode's own configuration (read 2026-12-26, `zcode.z.ai/en/docs/`; vendor
+  context, not an adapter target):
+  - Skills: `~/.zcode/skills/` and the project's `.zcode/skills/`, and also
+    `.agents/skills/`. Commands: `~/.zcode/commands/` and `.zcode/commands/`, and
+    also `.agents/commands/`. Subagents: `~/.zcode/agents/` and `.zcode/agents/`.
+  - Instructions: `~/.zcode/AGENTS.md` and the `AGENTS.md` at the project root
+    only: no subfolders, no `@import` and no `CLAUDE.md`.
+  - Hooks: `~/.zcode/cli/config.json`, and `.zcode/config.json` or `zcode.json` in
+    the project, plus a plugin's `hooks/hooks.json`. Hooks in
+    `.claude/settings.json` are shown and not run. MCP servers sit under
+    `mcp.servers` in the same configuration files.
+  - Plugins: `.zcode-plugin/plugin.json`, then `.claude-plugin/plugin.json`.
+    Memory: `~/.zcode/cli/memories/projects/<project>/memory/`, off by default.
+- TODO(clarify): whether Apothem should have a ZCode adapter. The surfaces above
+  would carry rules, skills, commands, agents and hooks; it is a scope decision
+  for the maintainer.
+- Template text: the
   uninstall deletes an unedited file Apothem created when it equals the current
   template or matches a digest in the manifest entry's `earlier_digests` list,
   which holds the SHA-256 digest of each earlier shipped template (v1.0.1 to
@@ -57,7 +60,7 @@
   `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, and
   `ANTHROPIC_DEFAULT_HAIKU_MODEL`.
 - OpenAI-compatible backends: the Coding Plan quick-start's endpoint table
-  (retrieved 2026-11-28) lists two OpenAI protocols. OpenAI Chat Completions
+  (retrieved 2026-12-26) lists two OpenAI protocols. OpenAI Chat Completions
   uses the base URL `https://api.z.ai/api/coding/paas/v4`, and OpenAI Responses
   uses `https://api.z.ai/api/v1`; the model-switching guide names the
   Responses URL for Codex and the Chat Completions URL for other
@@ -80,24 +83,23 @@
 
 Z.ai's statements about the Anthropic-compatible role-to-model mapping and the
 compaction window disagree. The pin records all four and claims none (re-read
-2026-11-28):
+2026-12-26):
 
 - The manual `settings.json` example on `docs.z.ai/devpack/tool/claude` maps
   opus and sonnet to `glm-5.4[1m]` and haiku to `glm-5.3-flash[1m]`, and sets
   `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to `1000000`. A tip at the top of the page
-  points to the model-switching guide for GLM-5.4. On 2026-10-24 the same
-  example mapped opus and sonnet to `glm-5.3[1m]`.
+  points to the model-switching guide for GLM-5.4.
 - The same page's default mapping lists `GLM-5.3-Flash` for all three roles
   (opus, sonnet, haiku).
 - The model-switching guide at `docs.z.ai/devpack/latest-model` maps all
   three roles, haiku included, to `glm-5.4[1m]` and sets
-  `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to `1000000` (first recorded 2026-11-28).
+  `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to `1000000`.
 - Z.ai's `@z_ai/coding-helper` 0.2.1 (npm, published 2026-11-23) defaults to
   `glm-5.3-flash` for all three roles and appends `[1m]` to each. Its model
   registry treats every known GLM model as a 1,000,000-token window and writes
   `CLAUDE_CODE_AUTO_COMPACT_WINDOW` as `1000000`, except `512000` for
   `glm-5.4`, which disagrees with the manual example's `1000000` for that
-  model. Version 0.1.1 wrote 1048576.
+  model.
 
 Z.ai's Chinese-language page for the Claude Code guide repeats the first two
 statements; it is the same vendor, not an independent source. The template
@@ -113,14 +115,15 @@ above them, and the operator decides which mapping to use.
 
 ## Vendor Sources
 
-Retrieved 2026-11-28 unless marked.
+Retrieved 2026-12-26 unless marked.
 
 - <https://docs.z.ai/devpack/tool/claude> (Anthropic-compatible setup and model mapping)
 - <https://docs.z.ai/devpack/quick-start> (the Coding Plan endpoint table: Anthropic Messages, OpenAI Chat Completions, OpenAI Responses)
 - <https://docs.z.ai/devpack/latest-model> (switching to GLM-5.4: the role-to-model mapping and compaction window it gives; which base URL Codex and other OpenAI-compatible tools use)
 - <https://cdn.jsdelivr.net/npm/@z_ai/coding-helper@0.2.1/dist/lib/model-registry.js> and <https://cdn.jsdelivr.net/npm/@z_ai/coding-helper@0.2.1/dist/lib/claude-code-manager.js> (`@z_ai/coding-helper` 0.2.1 as published to npm: the default models, the `[1m]` suffix and the compaction windows)
 - <https://docs.z.ai/devpack/tool/zcode> (ZCode, Z.ai's first-party coding tool, and its Model Providers settings)
-- <https://github.com/zai-org/ZCode> (ZCode source repository, license, README and description)
+- <https://zcode.z.ai/en/docs/configuration>, <https://zcode.z.ai/en/docs/skill>, <https://zcode.z.ai/en/docs/commands>, <https://zcode.z.ai/en/docs/subagents>, <https://zcode.z.ai/en/docs/agents>, <https://zcode.z.ai/en/docs/hooks>, <https://zcode.z.ai/en/docs/mcp-services>, <https://zcode.z.ai/en/docs/plugin> and <https://zcode.z.ai/en/docs/memory> (ZCode's own configuration folders and files)
+- <https://github.com/zai-org/ZCode> (ZCode source repository, license, README and description; read 2026-11-28)
 
 ## Discovery Targets
 
@@ -153,7 +156,7 @@ Retrieved 2026-11-28 unless marked.
 ## Plugin-alone Persistence
 
 The GLM backend exposes **no vendor plugin or extension install surface** that
-Apothem ships; ZCode's was not examined (see the `TODO(clarify)` above). The adapter is project-scope and writes a single Apothem-owned
+Apothem ships; ZCode's plugins are recorded above and not targeted. The adapter is project-scope and writes a single Apothem-owned
 provider config file at `<project>/.apothem/providers/glm.toml`. There is no
 standalone-installable bundle; the file is written only by the
 `apothem install --harness glm --project <path>` engine run.
@@ -161,7 +164,7 @@ standalone-installable bundle; the file is written only by the
 | Artifact class | Persists standalone? | Mechanism / limit |
 |---|---|---|
 | Provider config | No — requires `apothem install` | The `glm.toml` backend-provider file is written only by the engine into `<project>/.apothem/providers/`. Nothing persists before that run. |
-| Commands / Skills / Agents / Rules / Hooks | No — platform limit | The GLM backend exposes no coding-agent primitive Apothem targets, and ZCode's primitives were not examined (see the `TODO(clarify)` above), so these cohorts are not materialized for this harness. |
+| Commands / Skills / Agents / Rules / Hooks | No — platform limit | The GLM backend exposes no coding-agent primitive Apothem targets, and ZCode is not an adapter target (see the `TODO(clarify)` above), so these cohorts are not materialized for this harness. |
 | Auth / model mapping | Operator-owned | The auth token and model ids are operator placeholders; Apothem never writes a real secret or pins a version-volatile model id. |
 
 The GLM backend has no plugin surface for Apothem to ship, so the

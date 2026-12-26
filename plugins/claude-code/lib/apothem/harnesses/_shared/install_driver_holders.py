@@ -17,6 +17,7 @@ from apothem.lib.harness_registry import (
     SUPPORTED_PACKAGE_KEYS,
     public_id_for_package_key,
 )
+from apothem.lib.install_ledger import LedgerTarget
 
 from .install_driver_keys import path_key
 from .install_driver_sharedlock import (
@@ -51,6 +52,11 @@ class HolderIndex:
     #: The folders resolved while the index was built (see :func:`path_key`),
     #: reused by its lookups; it lives as long as this index.
     memo: dict[str, str] = field(default_factory=dict, compare=False, repr=False)
+    #: What each live holder's record says stands at the path, with the time of
+    #: that record; a rollback reads it to tell which version a holder has.
+    recorded: dict[str, tuple[tuple[str, LedgerTarget], ...]] = field(
+        default_factory=dict, repr=False
+    )
 
     def lists(self, path: str | Path) -> bool:
         """Return True when any active record, stale roots included, lists *path*."""
@@ -99,6 +105,7 @@ def holder_index(
             prove unheld.
     """
     by_path: dict[str, list[Holder]] = {}
+    recorded: dict[str, list[tuple[str, LedgerTarget]]] = {}
     stale: list[Holder] = []
     memo = {} if memo is None else memo  # one pass: each folder resolved once
     left_out = set() if exclude is None else {str(exclude[1]), *also}
@@ -120,9 +127,13 @@ def holder_index(
             if holder.stale:
                 stale.append(holder)
             for target in record.targets:
-                by_path.setdefault(path_key(target.path, memo), []).append(holder)
+                key = path_key(target.path, memo)
+                by_path.setdefault(key, []).append(holder)
+                if not holder.stale:
+                    recorded.setdefault(key, []).append((record.timestamp, target))
     return HolderIndex(
         by_path={key: tuple(found) for key, found in by_path.items()},
         stale=tuple(stale),
         memo=memo,
+        recorded={key: tuple(found) for key, found in recorded.items()},
     )

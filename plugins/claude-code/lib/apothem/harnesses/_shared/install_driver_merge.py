@@ -22,6 +22,7 @@ from .install_driver_jsonmerge import (
     _overlay_json_settings,
     _read_existing,
     _refused_result,
+    in_own_newlines,
 )
 from .install_driver_layout import (
     announces_in_profile_document,
@@ -76,8 +77,8 @@ def apply_managed_block_anchor(
     backup-before-replace + no-op detection. This is the reusable projection
     write path every instruction-anchor adapter shares: the profile-projection
     seam renders *body*, this helper lands it in the harness's Markdown anchor.
-    An anchor whose block is already current keeps its own bytes, line endings
-    included (see :func:`_merged_bytes`). An anchor that cannot be read as UTF-8
+    The anchor keeps its own line endings, and one whose block is already current
+    keeps its own bytes (see :func:`_merged_bytes`). An anchor that cannot be read as UTF-8
     text is refused with a ``config.unparseable`` error and left untouched,
     and so is one reached through a link, with the write guard's error.
     With *dry_run*, nothing is written and the prospective result is returned;
@@ -218,17 +219,18 @@ def write_text_safely(
     )
     if target_error is not None:
         return target_error
-    output = content
+    output = content.encode("utf-8")
     if target.suffix.lower() == ".json" and target.exists():
         with contextlib.suppress(json.JSONDecodeError):
-            output = _merged_json_text(
+            merged = _merged_json_text(
                 target,
                 content,
                 prefer_existing=prefer_existing_json_values,
             )
+            output = in_own_newlines(target, merged)
     return write_bytes_safely(
         target,
-        output.encode("utf-8"),
+        output,
         install_root=install_root,
         harness_name=harness_name,
         operation="write_text",

@@ -848,6 +848,11 @@ def _stray_reason(path: Path, text: str) -> str:
         change = f"change {where} by adding a word inside its comment"
     closing = [closing_clause(step) for step in fix.steps if step.fence]
     steps = f"{closing[0]}, {change}, and" if closing else f"{change} and"
+    closer = (
+        " (and the line you added, when the code block it closes starts in that text)"
+        if closing
+        else ""
+    )
     if len(strays) > 1:
         them, gone = "them", "their END markers are gone, or the markers are yours"
         verb = "start"
@@ -858,8 +863,8 @@ def _stray_reason(path: Path, text: str) -> str:
     return (
         f"{path} holds {subject} that {verb} no whole block ({gone}), and the old "
         f"Apothem text below {them} counts against the limit: {steps} delete "
-        "that old text by hand, keeping your own text, or shorten the profile's "
-        "custom rules, or raise the limit."
+        f"that old text by hand, keeping your own text{closer}, or shorten the "
+        "profile's custom rules, or raise the limit."
     )
 
 

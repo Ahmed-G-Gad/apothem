@@ -30,6 +30,28 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   reported success. It now restores them from the backup the update took, also for an update
   made by 2.0.0. That release kept no backup of Claude Code's old `~/.claude/statuslines/`
   files, so a rollback names each of those in a warning instead.
+- **`apothem rollback` restores the files two tools share.** After an update of two tools that
+  use one folder, such as `~/.agents/skills`, rolling both back left the updated skills there
+  and gave no warning. Now the earlier versions come back once no install uses the updated
+  ones, and a warning names what stays until then.
+- **An install record Apothem cannot read stops the command with the fix.** With a damaged record,
+  `install` and `update` wrote files no later command could remove, and `verify` passed. With one
+  another program held open, `install`, `update`, `diff` and `rollback` ended in a traceback. They
+  and `uninstall` now stop before they change a file, `verify` fails, and the error names the file
+  and what to do.
+- **An install no longer writes a second block beside one that sits in a code block of yours.** It
+  now reads every install record of the file, also one made under another path to the same folder,
+  and keeps the record of each file that still holds Apothem's block.
+- **An uninstall keeps the frontmatter of a file you own.** It took out frontmatter right above
+  Apothem's block, also in a file such as `AGENTS.md` where Apothem writes none.
+- **A file saved with CRLF line endings keeps them.** An install, update or uninstall that changed
+  such a file rewrote every line of it with LF.
+- **An install warns when a viewer would show its block as code.** That happens below a code block
+  you left open. It also names an older block of Apothem's in a code block that the new one
+  repeats, and a numbered fix says when to delete the closing line it had you add.
+- **`apothem diff` prints the warnings of the install it previews.** Only its JSON listed them.
+- **Kiro counts as a reader of `~/.agents/skills/`.** Kiro CLI 3.7.1 and later loads that folder,
+  so the note an install prints about a shared skills folder now names Kiro too.
 
 ## [2.0.0] - 2026-12-26
 

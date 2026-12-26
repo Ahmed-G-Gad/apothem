@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Final
 
 from apothem.lib import install_ledger
-from apothem.lib.install_ledger import LedgerRecord
+from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 from apothem.lib.propagation import (
     SHARED_EMISSION,
     HarnessRules,
@@ -405,6 +405,19 @@ class UserLevelGate:
             return _unreadable_result(path)
         holders = index.holders_of(path)
         return retained_result(path, holders) if holders else None
+
+    def recorded_elsewhere(
+        self, path: str | Path
+    ) -> tuple[tuple[str, LedgerTarget], ...]:
+        """Return what the other installs that hold *path* recorded there, with the times.
+
+        Returns:
+            One entry per holder; empty when none holds it or the ledger cannot be read.
+        """
+        index = self._holders()
+        if index is None:
+            return ()
+        return index.recorded.get(path_key(path, self._memo), ())
 
     def ledger_blocked(
         self, paths: Iterable[str | Path]

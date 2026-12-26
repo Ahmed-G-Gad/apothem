@@ -21,13 +21,14 @@ from pathlib import Path
 from typing import Final
 
 from apothem.lib import home_write_guard, install_ledger
-from apothem.lib.harness_materializer import remove_managed_block, whole_blocks
+from apothem.lib.harness_materializer import whole_blocks
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 
 from .install_driver_backup import (
     _backup_relative_path,
     write_bytes_safely,
 )
+from .install_driver_blockfiles import without_block
 from .install_driver_digests import file_digest, folder_digests
 from .install_driver_pathsafety import (
     _is_link,
@@ -364,7 +365,7 @@ def _as_left(target: LedgerTarget, backup: Path) -> LedgerTarget:
     elif path.is_file() and target.mode == _BLOCK_MODE:
         with contextlib.suppress(OSError, UnicodeDecodeError):
             before = backup.read_text(encoding="utf-8")
-            if path.read_text(encoding="utf-8") == remove_managed_block(before):
+            if path.read_text(encoding="utf-8") == without_block(path, before):
                 digest = file_digest(path)
     return LedgerTarget(
         path=target.path,
@@ -502,7 +503,8 @@ def _holds(backup: Path, target: LedgerTarget) -> bool:
     except (OSError, UnicodeDecodeError):
         return False
     return bool(whole_blocks(text)) and (
-        Path(target.path).is_file() or not remove_managed_block(text).strip()
+        Path(target.path).is_file()
+        or not without_block(Path(target.path), text).strip()
     )
 
 
