@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "apothem uninstall 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "842b3954a2ad6fa8"
+sourceHash: "f358a07649bd03e3"
 ---
 
 移除 Apothem 为某一个工具或全部工具安装的内容。你添加或编辑过的文件会保留，但有[一个例外](#卸载移除什么)。
@@ -231,7 +231,7 @@ apothem uninstall --harness grok-build --project A --yes   # removes it: no inst
 | 代码 | 含义 |
 |---|---|
 | 0 | 已卸载，或本来就未安装。 |
-| 1 | 什么都没移除：工具未知、确认被拒绝或无法询问、某个链接指向用户主目录之外，或每个卸载都在改动任何内容之前失败。还包括 `Ctrl+C`，以及 Open-Claw、Antigravity 或 Kimi Code 第一步中的意外错误，无论此时已经移除了什么。 |
+| 1 | 什么都没移除：工具未知、确认被拒绝或无法询问、某个链接指向用户主目录之外、[安装记录读不了](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)，或每个卸载都在改动任何内容之前失败。还包括 `Ctrl+C`，以及 Open-Claw、Antigravity 或 Kimi Code 第一步中的意外错误，无论此时已经移除了什么。 |
 | 2 | 部分完成：某个卸载在移除或改动文件后停止、一个工具已移除而另一个失败，或有本应移除的内容留了下来（见[未完成的卸载](#未完成的卸载)）。在你修复之前，第二次运行会以同样方式结束。 |
 | 64 | 用法错误：未知的选项或命令，或者选项值缺失或无效。使用 `--json` 时，错误是一个代码为 `cli.usage` 的 JSON 信封。 |
 

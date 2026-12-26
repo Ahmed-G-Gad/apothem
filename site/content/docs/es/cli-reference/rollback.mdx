@@ -2,7 +2,7 @@
 title: "rollback"
 description: "Referencia de la CLI del comando apothem rollback."
 machineTranslated: true
-sourceHash: "e7d2291dd2429cc2"
+sourceHash: "7b51138d63e9992c"
 ---
 
 Devuelve un harness al estado en que estaba antes de una instalación: la instalación más reciente
@@ -47,6 +47,18 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
   cuando no cambió nada más). No se restaura nada donde la ruta ahora es un
   enlace, donde un archivo ocupa el lugar de una carpeta (o al revés), o
   donde la copia de seguridad ya no existe: un `Warning:` nombra la copia de seguridad desde la que copiar.
+- **Los archivos que eliminó una actualización**, porque su versión ya no los incluye,
+  vuelven desde la copia de seguridad que hizo, una carpeta con todos los archivos que tenía
+  entonces. Un archivo o una carpeta que pusiste después en esa ruta se queda, con una
+  `Warning:` que nombra la copia. Una `Warning:` nombra también cada archivo que no tiene
+  copia en esta actualización. La primera versión 2.0 no guardó ninguno de los antiguos
+  archivos `~/.claude/statuslines/` de Claude Code. Cuando dos herramientas comparten una
+  carpeta de skills, la última que se actualizó eliminó la skill, así que revierte también
+  esa herramienta.
+
+Revertir cambia los archivos, no la versión de Apothem que ejecutas. El siguiente
+`apothem update` vuelve a eliminar esos archivos. Para quedarte en una versión anterior,
+sigue [Pasar a la versión 2](/docs/how-to/updating-to-2#go-back-to-16).
 
 Todo lo que elimina o reemplaza se copia primero en `~/.apothem/backups/`, así que
 puedes deshacer una reversión a mano.
@@ -61,9 +73,16 @@ donde puede nombrarlos.
 
 ### Carpetas compartidas en tu carpeta personal
 
-Una carpeta de skills, o `~/.config/apothem/`, se queda mientras otra instalación la tenga en su lista,
-y se restaura o elimina con la última instalación que la usa. Una carpeta que volviste
-a poner tú es tuya y se queda.
+Varias herramientas usan las mismas carpetas de skills y `~/.config/apothem/`. Un archivo o
+una carpeta de ahí queda como está mientras otra instalación use esa versión. Cuando
+actualizaste dos herramientas y reviertes una, una `Warning:` nombra lo que se queda y la
+instalación que lo usa. Revierte también esa instalación y vuelven las versiones anteriores,
+sin importar cuál de las dos actualizaciones las respaldó. La última instalación que usa un
+archivo o una carpeta es la que lo quita.
+
+Si la copia de seguridad de una versión anterior ya no está, o editaste un archivo desde
+entonces, queda como está, con una `Warning:`. Una carpeta que volviste a poner tú es tuya y
+se queda.
 
 Una herramienta instalada dos veces, con tu carpeta personal escrita de dos formas (a través de un enlace a
 ella, por ejemplo), cuenta aquí como dos instalaciones. Revertir una puede eliminar archivos que la
@@ -135,7 +154,8 @@ Códigos de error para un solo harness:
 | --- | --- |
 | `rollback.no_record` | No hay ninguna instalación registrada que coincida. |
 | `rollback.already_reversed` | Ese `--install-id` ya se revirtió o se desinstaló. No cambia nada. |
-| `rollback.ledger_corrupt` | No se puede leer el registro de instalación del harness. |
+| `rollback.ledger_corrupt` | El registro de instalación del harness está dañado. |
+| `ledger.unreadable` | El sistema no abre el registro de instalación del harness. |
 | `rollback.conflicting_selectors` | Pasaste a la vez `--install-id` y `--last`. |
 | `rollback.confirmation_required` | El comando no pudo preguntar, y no se pasó `--yes`. |
 
@@ -152,7 +172,7 @@ apothem rollback --harness grok-build --project . --last --json
 | Código | Significado |
 |---|---|
 | 0 | Revertido, o la instalación no anotó cambios. También cuando una ruta se dejó en su lugar con una línea `Warning:`. |
-| 1 | No se revirtió nada: no hay registro de instalación, selectores en conflicto, harness desconocido, falta la carpeta del proyecto, un enlace rechazado, o la confirmación se rechazó o no estaba disponible. |
+| 1 | No se revirtió nada: no hay registro de instalación, [un registro de instalación que Apothem no puede leer](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), selectores en conflicto, harness desconocido, falta la carpeta del proyecto, un enlace rechazado, o la confirmación se rechazó o no estaba disponible. |
 | 2 | Hecho en parte: algo se revirtió y algo falló, como una restauración o, con `all`, un harness sin registro de instalación. |
 | 64 | Error de uso: una opción o un comando desconocidos, o un valor de opción que falta o no es válido. Con `--json`, el error es un sobre JSON con el código `cli.usage`. |
 

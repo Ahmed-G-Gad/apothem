@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Apothem 为 Kiro 配置的内容：一个 steering 文件、自定义代理文件、两个钩子和技能，Kiro 为什么需要受信任的工作区，以及可能出现的问题。"
 machineTranslated: true
-sourceHash: "c7ba603aca942ceb"
+sourceHash: "1e795e07e59ff585"
 ---
 
 AWS 的 Kiro 会得到一个 steering 文件、以自定义代理文件形式提供的 Apothem 子代理、两个钩子和
@@ -57,7 +57,7 @@ Kiro 只有一个工具列表，因此允许和禁止的工具都换算为类别
 - **如果某个类别包含子代理被禁止的工具，它就不会得到该类别。** 只有 `mcp-builder` 和
   `refactor-surgeon` 得到 `write`。没有对应类别的工具（如 `TodoWrite`、`Monitor` 或某个 MCP
   条目）会被省略。什么都不剩的子代理得到 `tools: []`，而不是所有工具。
-- **在 CLI 上 `read` 仍能修改文件。** 该[类别](https://kiro.dev/docs/tools/)包含 `code` 工具，它在 CLI 上可以按模式改写代码。重命名或格式化文件前它会先询问（[代码智能](https://kiro.dev/docs/tools/code-intelligence/)，读取于 2026-11-28）。`read` 还包含 `introspect`，用于回答有关 Kiro 的问题。
+- **在 CLI 上 `read` 仍能修改文件。** 该[类别](https://kiro.dev/docs/tools/)包含 `code` 工具，它在 CLI 上可以按模式改写代码。重命名或格式化文件前它会先询问（[代码智能](https://kiro.dev/docs/tools/code-intelligence/)，读取于 2026-12-26）。`read` 还包含 `introspect`，用于回答有关 Kiro 的问题。
 - **模型。** 不写入 `model` 键，因此子代理运行在 Kiro 选定的模型上。也不写入
   `permissions`、`excludedTools`、`resources`、`mcpServers` 或 `hooks`。
 - **子代理中的技能和 steering。** Kiro 的各页面说法不一。技能页面说自定义代理需要一个
@@ -78,8 +78,7 @@ Kiro 运行 `.kiro/hooks/` 中的钩子（[Kiro hooks](https://kiro.dev/docs/hoo
   钩子的所有其他修改。
 - **不是纯 JSON 的钩子文件会被替换，** 替换前会复制一份到 `~/.apothem/backups/`。只要
   `apothem.json` 是有效的 JSON，你添加到其中的钩子就会保留。
-- **没有写入、编辑或 shell 的防护检查。** Kiro 只在 `SessionStart`、`UserPromptSubmit` 和
-  `PostCompact` 时把钩子输出交给模型，所以工具调用上的防护检查什么也传达不了。`PreCompact` 的输出到达时，模型已无法据此行动。
+- **没有写入、编辑或 shell 的防护检查。** Kiro 在 `SessionStart`、`UserPromptSubmit` 和 `PostCompact` 时把钩子输出交给模型，而工具之后运行的钩子只有较新的版本才会这样做，所以工具调用之前的防护检查什么也传达不了。`PreCompact` 的输出到达时，模型已无法据此行动。
 - **在 Windows 上，** Kiro 没有说明用哪个 shell 运行钩子命令。Apothem 的命令按 `sh` 和
   `cmd.exe` 编写。如果你的环境用 PowerShell 运行它们，在每条命令前加上 `&`；每次更新都会重写命令，之后要再加一次。
 - **未确认：** IDE 是否运行此文件中的 `PostCompact`，以及较旧的 Kiro 是否会跳过该条目并照常运行 `SessionStart`。
@@ -93,7 +92,7 @@ Kiro 运行 `.kiro/hooks/` 中的钩子（[Kiro hooks](https://kiro.dev/docs/hoo
 
 ## Kiro 中的技能
 
-- **文件夹。** Kiro 的文档记载的是 `~/.kiro/skills/`，而不是共享的 `~/.agents/skills/`。同名时，工作区技能优先于用户主目录中的技能。
+- **文件夹。** 安装写入 `~/.kiro/skills/`，IDE 和 CLI 都读取它。自 2026 年 11 月下旬起的 CLI 版本还读取共享的 `~/.agents/skills/`。两者有同名技能时，以 `~/.kiro/skills/` 中的为准。工作区技能优先于两者。
 - **还有一个编辑器也读取此文件夹，** 条件是它的 `read_config_from.kiro` 设置项开启，而这是默认值（[工具注册表](/docs/reference/harness-registry#skills-listed-twice)）。
 - **名称。** Kiro CLI 自带 `/plan`、`/goal` 和 `/workflow`，而 Kiro 没有说明技能同名时运行哪一个。安装时省略 `plan` 和 `goal`（[各安装方式下的名称](/docs/reference/harness-registry#command-names-on-each-install-path)）。
 - **未确认：** Kiro 如何处理它未列出的 `SKILL.md` 头部键。

@@ -2,7 +2,7 @@
 title: "install"
 description: "apothem install 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "58afdd1fbcd338c6"
+sourceHash: "d4d5f29519c66313"
 ---
 
 根据你的配置档案，为某一个工具或在本机找到的所有工具写入 Apothem 的配置。改动之后要重新写入，使用
@@ -168,7 +168,7 @@ Apothem 绝不替换它无法证明属于自己的技能文件夹。它跳过该
 `<k> file(s) left as they are, named above.` 结尾。试运行只说 Apothem “would leave the
 file as it is”，退出码为 `0`。它无法显示区块最终会落在你某个未闭合代码块内部的情况。
 
-[有 BEGIN 标记而没有 END 标记](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)不会使安装停止。它把区块写在与该标记分开的位置，并发出警告。
+[有 BEGIN 标记而没有 END 标记](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)不会使安装停止。它把区块写在与该标记分开的位置，并发出警告。当[查看器把它的区块显示为代码](/docs/install/troubleshooting#a-viewer-shows-apothems-block-as-code)时，它也会发出警告。
 
 ### 中途失败的安装
 
@@ -184,6 +184,10 @@ file as it is”，退出码为 `0`。它无法显示区块最终会落在你某
 ### Apothem 不能写入的文件
 
 Apothem 不会通过链接写入，也不会转换不是 UTF-8 文本的文件，例如以 UTF-16 保存的文件。如果必须含有 Apothem 区块的文件（例如 `CLAUDE.md`）属于这种情况，`install` 和 `update` 会停止，试运行也不例外。该文件内容不变，本次运行写入的内容按上文所述撤销，错误信息会指出该文件和修复方法：把链接换成它所指向文件的副本，或把文件另存为 UTF-8。位于链接之后的 OpenClaw 工作区则会[跳过并给出警告](/docs/harnesses/open-claw)。
+
+### 它读不了的安装记录
+
+当所选工具的安装记录已损坏或无法打开时，`install` 和 `update`（包括试运行）会在改动任何文件之前停止。错误代码是 `ledger.unreadable`，错误信息会指出文件和修复方法（见[故障排查](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)）。
 
 ### 其他说明
 
@@ -213,7 +217,7 @@ JSON5 语法。因此在以下情况下，它对该工具停止，不写入任�
   JSON 或 YAML；
 - 某个必须是列表或映射的键（例如 `skills.external_dirs`），在你的文件中是别的东西。把它改成错误信息指出的结构，或删除它。空键会被填充。
 
-当没有任何值需要改变时，文件逐字节保持原样，注释也在内。
+当没有任何值需要改变时，文件逐字节保持原样，注释也在内。如果文件的每一行都以 CRLF 结尾，值改变时它会保留这些行尾。
 
 ## 选项
 

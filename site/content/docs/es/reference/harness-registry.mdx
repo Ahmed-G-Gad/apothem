@@ -2,7 +2,7 @@
 title: "Registro de harnesses"
 description: "Referencia técnica del registro de los adaptadores de harnesses integrados en Apothem."
 machineTranslated: true
-sourceHash: "dad991f106e4c181"
+sourceHash: "f4def97f95bc5e1f"
 ---
 
 Los veinte harnesses en los que Apothem instala: dónde recibe cada uno sus archivos, qué pasa
@@ -117,7 +117,7 @@ no agrega nada a la carpeta.
 
 | Ruta | Propietario | Coinstaladores | Lectores |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | Ninguno: las skills y los archivos de instrucciones instalados citan estos archivos |
 | `~/.kiro/skills/` | Kiro | Ninguno | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | Ninguno | Muse Code, OpenCode, Windsurf |
@@ -143,6 +143,7 @@ Un lector que no está aquí carga la ruta siempre.
 | Ruta | Lector | Condición |
 | --- | --- | --- |
 | `~/.agents/skills/` | Antigravity | En las versiones publicadas de la CLI y la App desde finales de noviembre de 2026 |
+| | Kiro | En las versiones de la CLI desde finales de noviembre de 2026. Su documentación no nombra ninguna versión del IDE |
 | | Open-Claw | No cuando `OPENCLAW_STATE_DIR` nombra otro directorio de estado |
 | | DeepSeek Harness | No cuando `DSH_AGENTS_HOME` nombra otra carpeta |
 | `~/.kiro/skills/` | Windsurf | Mientras `read_config_from.kiro` esté activado, que es lo predeterminado |
@@ -173,13 +174,16 @@ Zed carga el primero de `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules
   está en su plugin. Su documentación da dos formas para el nombre de una skill de plugin:
   `apothem:<skill>`, que enumera cada skill dos veces, y `/<skill>`, que da a ambas
   copias un mismo nombre sin decir cuál se ejecuta. El texto es el mismo en las dos.
+- **Kiro con una instalación que escribe `~/.agents/skills/`:** Kiro enumera cada skill una
+  vez. Gana su propia copia en `~/.kiro/skills/`.
 
 ### Carpetas que no se comparten
 
-- `~/.codebuddy/skills/`, `~/.trae/skills/` y `~/.codex/agents/`: solo las carga la herramienta
-  que es su propietaria. CodeBuddy, Kiro y Trae reciben su propia carpeta de skills
-  porque su documentación no dice que carguen `~/.agents/skills/` de forma predeterminada.
-  Trae carga el `.agents/skills/` de un proyecto solo después de que actives un ajuste.
+- `~/.codebuddy/skills/`, `~/.trae/skills/` y `~/.codex/agents/`: solo las carga la
+  herramienta que es su propietaria. CodeBuddy y Trae reciben su propia carpeta de skills
+  porque su documentación no dice que carguen `~/.agents/skills/` de forma predeterminada, y
+  Kiro porque su documentación lo dice solo para su CLI. Trae carga el `.agents/skills/` de
+  un proyecto solo después de que actives un ajuste.
 - `~/.config/apothem/agents/`: archivos de referencia que solo escribe la instalación de Cline.
 - `~/.claude/skills/` y `~/.claude/agents/`: OpenCode lee la primera y Grok
   Build ambas, pero la instalación de Claude Code no escribe ninguna.

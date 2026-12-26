@@ -2,7 +2,7 @@
 title: "rollback"
 description: "CLI-Referenz für den Befehl apothem rollback."
 machineTranslated: true
-sourceHash: "e7d2291dd2429cc2"
+sourceHash: "7b51138d63e9992c"
 ---
 
 Setzt einen Harness auf den Stand vor einer Installation zurück: vor der neuesten noch
@@ -53,6 +53,18 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
   geändert hat). Nichts wird wiederhergestellt, wo der Pfad jetzt ein Link ist, wo eine
   Datei anstelle eines Ordners steht (oder umgekehrt) oder wo die Sicherung fehlt: Eine
   `Warning:` nennt die Sicherung, aus der Sie kopieren.
+- **Dateien, die eine Aktualisierung entfernt hat,** weil ihr Release sie nicht mehr
+  enthält, kommen aus der Sicherung zurück, die sie angelegt hat, ein Ordner mit allen
+  Dateien, die er damals enthielt. Eine Datei oder ein Ordner, den Sie seitdem an diesen
+  Pfad gelegt haben, bleibt, und eine `Warning:` nennt die Sicherung. Eine `Warning:` nennt
+  auch jede Datei, für die diese Aktualisierung keine Sicherung hat. Das erste 2.0-Release
+  hat von den alten `~/.claude/statuslines/`-Dateien von Claude Code keine gesichert. Teilen
+  sich zwei Werkzeuge einen Skills-Ordner, hat das zuletzt aktualisierte den Skill entfernt.
+  Setzen Sie also auch dieses zurück.
+
+Ein Zurücksetzen ändert die Dateien, nicht das Apothem-Release, das Sie ausführen. Das
+nächste `apothem update` entfernt diese Dateien wieder. Um bei einem früheren Release zu
+bleiben, folgen Sie [Auf Version 2 umsteigen](/docs/how-to/updating-to-2#go-back-to-16).
 
 Alles, was es entfernt oder ersetzt, wird zuerst nach `~/.apothem/backups/` kopiert, sodass
 Sie ein Rollback von Hand rückgängig machen können.
@@ -67,9 +79,17 @@ angelegten stehen, mit einer `Warning:`, wo es sie benennen kann.
 
 ### Gemeinsame Ordner in Ihrem Home-Verzeichnis
 
-Ein Skills-Ordner oder `~/.config/apothem/` bleibt, solange eine andere Installation ihn
-aufführt, und wird mit der letzten Installation, die ihn verwendet, wiederhergestellt oder
-entfernt. Ein Ordner, den Sie selbst zurückgelegt haben, gehört Ihnen und bleibt.
+Mehrere Werkzeuge verwenden dieselben Skills-Ordner und `~/.config/apothem/`. Eine Datei
+oder ein Ordner dort bleibt unverändert, solange eine andere Installation diese Fassung
+verwendet. Haben Sie zwei Werkzeuge aktualisiert und setzen eines zurück, nennt eine
+`Warning:`, was bleibt und welche Installation es verwendet. Setzen Sie auch diese
+Installation zurück, dann kommen die früheren Fassungen wieder, ganz gleich, welche der
+beiden Aktualisierungen sie gesichert hat. Die letzte Installation, die eine Datei oder
+einen Ordner verwendet, entfernt sie.
+
+Ist die Sicherung einer früheren Fassung nicht mehr da oder haben Sie eine Datei seitdem
+bearbeitet, bleibt sie, wie sie ist, mit einer `Warning:`. Ein Ordner, den Sie selbst
+zurückgelegt haben, gehört Ihnen und bleibt.
 
 Ein zweimal installiertes Werkzeug, bei dem Ihr Home-Verzeichnis auf zwei Arten
 geschrieben ist (etwa durch einen Link darauf), zählt hier als zwei Installationen. Das
@@ -145,7 +165,8 @@ Fehlercodes für einen einzelnen Harness:
 | --- | --- |
 | `rollback.no_record` | Keine passende Installation ist protokolliert. |
 | `rollback.already_reversed` | Dieses `--install-id` wurde bereits zurückgesetzt oder deinstalliert. Nichts ändert sich. |
-| `rollback.ledger_corrupt` | Das Installationsprotokoll des Harness kann nicht gelesen werden. |
+| `rollback.ledger_corrupt` | Das Installationsprotokoll des Harness ist beschädigt. |
+| `ledger.unreadable` | Das System öffnet das Installationsprotokoll des Harness nicht. |
 | `rollback.conflicting_selectors` | Sie haben sowohl `--install-id` als auch `--last` angegeben. |
 | `rollback.confirmation_required` | Der Befehl konnte nicht fragen, und `--yes` wurde nicht angegeben. |
 
@@ -162,7 +183,7 @@ apothem rollback --harness grok-build --project . --last --json
 | Code | Bedeutung |
 |---|---|
 | 0 | Zurückgesetzt, oder die Installation hat keine Änderungen protokolliert. Auch wenn ein Pfad mit einer `Warning:`-Zeile an Ort und Stelle blieb. |
-| 1 | Nichts wurde zurückgesetzt: kein Installationsprotokoll, widersprüchliche Auswahloptionen, unbekannter Harness, fehlender Projektordner, ein verweigerter Link oder eine abgelehnte oder nicht mögliche Bestätigung. |
+| 1 | Nichts wurde zurückgesetzt: kein Installationsprotokoll, [ein Installationsprotokoll, das Apothem nicht lesen kann](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), widersprüchliche Auswahloptionen, unbekannter Harness, fehlender Projektordner, ein verweigerter Link oder eine abgelehnte oder nicht mögliche Bestätigung. |
 | 2 | Teilweise erledigt: Etwas wurde zurückgesetzt und etwas ist fehlgeschlagen, etwa eine Wiederherstellung oder, mit `all`, ein Harness ohne Installationsprotokoll. |
 | 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl oder ein fehlender oder ungültiger Optionswert. Mit `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
 

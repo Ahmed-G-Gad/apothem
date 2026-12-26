@@ -2,7 +2,7 @@
 title: "rollback"
 description: "Referência da CLI para o comando apothem rollback."
 machineTranslated: true
-sourceHash: "e7d2291dd2429cc2"
+sourceHash: "7b51138d63e9992c"
 ---
 
 Volta um harness ao estado em que estava antes de uma instalação: a instalação mais recente
@@ -47,6 +47,17 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
   quando não mudou mais nada). Nada é restaurado onde o caminho agora é um
   link, onde há um arquivo no lugar de uma pasta (ou o contrário) ou
   onde o backup não existe mais: um `Warning:` indica o backup de onde copiar.
+- **Arquivos que uma atualização removeu**, porque a versão dela não os inclui mais, voltam
+  da cópia de segurança que ela fez, uma pasta com todos os arquivos que tinha na época. Um
+  arquivo ou uma pasta que você colocou depois nesse caminho fica, com um `Warning:` que
+  indica a cópia. Um `Warning:` também indica cada arquivo que não tem cópia nesta
+  atualização. A primeira versão 2.0 não guardou nenhum dos antigos arquivos
+  `~/.claude/statuslines/` do Claude Code. Quando duas ferramentas compartilham uma pasta de
+  skills, a última atualizada removeu a skill, então reverta essa ferramenta também.
+
+Reverter muda os arquivos, não a versão do Apothem que você executa. O próximo
+`apothem update` remove esses arquivos de novo. Para ficar em uma versão anterior, siga
+[Passar para a versão 2](/docs/how-to/updating-to-2#go-back-to-16).
 
 Tudo o que ela remove ou substitui é copiado antes para `~/.apothem/backups/`, portanto
 você pode desfazer uma reversão à mão.
@@ -61,8 +72,14 @@ onde consegue citá-los.
 
 ### Pastas compartilhadas na sua pasta do usuário
 
-Uma pasta de skills, ou `~/.config/apothem/`, permanece enquanto outra instalação a listar,
-e é restaurada ou removida com a última instalação que a usa. Uma pasta que você mesmo colocou
+Várias ferramentas usam as mesmas pastas de skills e `~/.config/apothem/`. Um arquivo ou uma
+pasta ali fica como está enquanto outra instalação usar essa versão. Quando você atualizou
+duas ferramentas e reverte uma, um `Warning:` indica o que fica e a instalação que o usa.
+Reverta também essa instalação, e as versões anteriores voltam, seja qual for a atualização
+que fez a cópia delas. A última instalação que usa um arquivo ou uma pasta é a que o retira.
+
+Quando a cópia de segurança de uma versão anterior não existe mais, ou você editou um
+arquivo desde então, ele fica como está, com um `Warning:`. Uma pasta que você mesmo colocou
 de volta é sua e permanece.
 
 Uma ferramenta instalada duas vezes, com a sua pasta do usuário escrita de duas formas (por meio de um link para
@@ -135,7 +152,8 @@ Códigos de erro para um único harness:
 | --- | --- |
 | `rollback.no_record` | Não há instalação correspondente registrada. |
 | `rollback.already_reversed` | Aquele `--install-id` já foi revertido ou desinstalado. Nada muda. |
-| `rollback.ledger_corrupt` | O registro de instalação do harness não pode ser lido. |
+| `rollback.ledger_corrupt` | O registro de instalação do harness está danificado. |
+| `ledger.unreadable` | O sistema não abre o registro de instalação do harness. |
 | `rollback.conflicting_selectors` | Você passou `--install-id` e `--last` juntas. |
 | `rollback.confirmation_required` | O comando não pôde perguntar, e `--yes` não foi passada. |
 
@@ -152,7 +170,7 @@ apothem rollback --harness grok-build --project . --last --json
 | Código | Significado |
 |---|---|
 | 0 | Revertido, ou a instalação não registrou mudanças. Também quando um caminho foi deixado no lugar com uma linha `Warning:`. |
-| 1 | Nada foi revertido: sem registro de instalação, seletores em conflito, harness desconhecido, pasta de projeto ausente, um link recusado, ou confirmação negada ou indisponível. |
+| 1 | Nada foi revertido: sem registro de instalação, [um registro de instalação que o Apothem não consegue ler](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), seletores em conflito, harness desconhecido, pasta de projeto ausente, um link recusado, ou confirmação negada ou indisponível. |
 | 2 | Feito em parte: algo foi revertido e algo falhou, como uma restauração ou, com `all`, um harness sem registro de instalação. |
 | 64 | Erro de uso: opção ou comando desconhecido, ou valor de opção ausente ou inválido. Com `--json`, o erro é um envelope JSON com o código `cli.usage`. |
 

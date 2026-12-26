@@ -2,7 +2,7 @@
 title: "Solución de problemas"
 description: "Soluciones para fallas comunes de instalación y problemas de ejecución de Apothem en las vías del plugin, npx y el instalador."
 machineTranslated: true
-sourceHash: "a4868d787327c175"
+sourceHash: "2d93a8de2729884b"
 ---
 
 Busca en esta página las palabras del mensaje que ves. Las rutas suponen el valor
@@ -521,6 +521,21 @@ cuando el mensaje nombra líneas marcadoras:
 | "holds 2 whole blocks between Apothem's markers" | [Un archivo contiene dos bloques entre los marcadores de Apothem](#un-archivo-contiene-dos-bloques-entre-los-marcadores-de-apothem) |
 | "Apothem cannot tell whether the marker lines in this file mark its block or text of yours" | [Apothem no puede distinguir su bloque de tu texto](#apothem-no-puede-distinguir-su-bloque-de-tu-texto) |
 
+### Apothem no puede leer el registro de instalación
+
+Cada harness tiene un registro de instalación, `~/.apothem/state/<harness>/ledger.jsonl`.
+Anota lo que escribió cada instalación, para que una desinstalación o una reversión pueda
+quitarlo. Cuando Apothem no puede leerlo, `install`, `update`, `diff`, `rollback` y
+`uninstall` se detienen antes de cambiar un archivo, y `verify` y `doctor` fallan para ese
+harness. El error nombra el archivo.
+
+- **El archivo está dañado.** Muévelo a otra carpeta y ejecuta
+  `apothem update --harness <name>`, con `--project <path>` para un harness de proyecto. La
+  actualización empieza un registro nuevo. Ya no se puede revertir a una instalación del
+  antiguo.
+- **El sistema no abre el archivo.** Cierra el programa que lo mantiene abierto, o da acceso
+  a tu cuenta, y vuelve a ejecutar el comando.
+
 ### Qué lee Apothem como sus marcadores
 
 En un archivo que comparte contigo, Apothem mantiene su texto en un solo bloque, desde una
@@ -699,7 +714,9 @@ los números de línea siguen siendo correctos a medida que avanzas.
   solución propia.
 - Un marcador END sin un marcador BEGIN encima no marca nada, así que ningún paso cambia uno.
 - Cualquier texto antiguo de Apothem debajo de una línea que cambiaste, hasta su línea de
-  marcador END, lo debes borrar tú a mano.
+  marcador END, lo debes borrar tú a mano. Si el bloque de código que cierra una línea de
+  cierre añadida empieza en ese texto, borra también la línea añadida, porque sola abriría
+  un bloque de código.
 - El paso `Below line N` cierra un bloque de código tuyo que llega hasta el final del archivo,
   para que el bloque que Apothem escriba allí no se lea como código.
 
@@ -708,6 +725,20 @@ así, cuando cerrarlo al final del archivo podría no funcionar en todos los vis
 Markdown. Edita el archivo para que la línea no abra ningún bloque de código, o cierra el
 bloque de código donde tu visor muestre que termina. La siguiente advertencia dará entonces
 pasos numerados.
+
+### Un visor muestra el bloque de Apothem como código
+
+La instalación escribió su bloque, y una advertencia dice qué le hace el texto que lo rodea.
+La instalación en sí está completa.
+
+- "Line 3 opens a code block that no line closes before Apothem's block": Apothem lee más
+  allá de esa línea, pero un visor de Markdown muestra como código todo lo que hay debajo,
+  incluidas las reglas de Apothem. Añade la línea de cierre que da la advertencia, encima de
+  la línea que nombra.
+- "Lines 6 to 38 hold another block of Apothem's in a code block": una instalación sin
+  registro de ese bloque no pudo distinguirlo de un ejemplo tuyo, así que escribió un
+  segundo. Borra las líneas que nombra la advertencia. Consérvalas si citas ese bloque a
+  propósito.
 
 ### Los hooks no se disparan en Claude Code
 

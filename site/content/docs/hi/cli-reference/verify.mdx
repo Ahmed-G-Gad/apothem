@@ -2,7 +2,7 @@
 title: "verify"
 description: "apothem verify कमांड का CLI रेफ़रेंस।"
 machineTranslated: true
-sourceHash: "c34e2dd71b18f9c8"
+sourceHash: "a4aa1bfd9caf6711"
 ---
 
 जाँचें कि Apothem ने किसी हार्नेस के लिए जो इंस्टॉल किया, वह मौजूद और वैध है। 0 पर तभी बाहर निकलता है जब चुना गया हर हार्नेस पास हो।
@@ -115,7 +115,7 @@ apothem verify --harness all --project . --json
 | कोड | अर्थ |
 |---|---|
 | 0 | चुना गया हर हार्नेस पास हुआ। |
-| 1 | कोई हार्नेस विफल हुआ, या किसी अपेक्षित त्रुटि ने जाँच रोक दी। |
+| 1 | कोई हार्नेस विफल हुआ, [ऐसे इंस्टॉल रिकॉर्ड के कारण भी जिसे Apothem पढ़ नहीं सकता](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), या किसी अपेक्षित त्रुटि ने जाँच रोक दी। |
 | 64 | उपयोग त्रुटि: अनजान विकल्प या कमांड, या विकल्प का मान गायब या अमान्य। `--json` के साथ त्रुटि `cli.usage` कोड वाला JSON एनवेलप होती है। |
 
 ## यह भी देखें

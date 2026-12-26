@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "CLI-Referenz für den Befehl apothem uninstall."
 machineTranslated: true
-sourceHash: "842b3954a2ad6fa8"
+sourceHash: "f358a07649bd03e3"
 ---
 
 Entfernt, was Apothem für einen oder für alle Harnesses installiert hat. Dateien, die Sie
@@ -317,7 +317,7 @@ apothem uninstall --harness grok-build --project A --yes   # removes it: no inst
 | Code | Bedeutung |
 |---|---|
 | 0 | Deinstalliert, oder war nicht installiert. |
-| 1 | Nichts wurde entfernt: Der Harness ist unbekannt, die Bestätigung wurde abgelehnt oder konnte nicht erfragt werden, ein Link führt aus Ihrem Home-Verzeichnis hinaus, oder jede Deinstallation schlug fehl, bevor sie etwas geändert hat. Auch `Ctrl+C` und ein unerwarteter Fehler im ersten Schritt von Open-Claw, Antigravity oder Kimi Code, was auch immer bis dahin entfernt worden war. |
+| 1 | Nichts wurde entfernt: Der Harness ist unbekannt, die Bestätigung wurde abgelehnt oder konnte nicht erfragt werden, ein Link führt aus Ihrem Home-Verzeichnis hinaus, [ein Installationsprotokoll kann nicht gelesen werden](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), oder jede Deinstallation schlug fehl, bevor sie etwas geändert hat. Auch `Ctrl+C` und ein unerwarteter Fehler im ersten Schritt von Open-Claw, Antigravity oder Kimi Code, was auch immer bis dahin entfernt worden war. |
 | 2 | Teilweise erledigt: Eine Deinstallation stoppte, nachdem sie Dateien entfernt oder geändert hatte, ein Harness wurde entfernt und ein anderer schlug fehl, oder etwas ist geblieben, das weg muss (siehe [Eine Deinstallation, die nicht abgeschlossen wurde](#eine-deinstallation-die-nicht-abgeschlossen-wurde)). Ein zweiter Lauf endet genauso, bis Sie es beheben. |
 | 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl oder ein fehlender oder ungültiger Optionswert. Mit `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
 

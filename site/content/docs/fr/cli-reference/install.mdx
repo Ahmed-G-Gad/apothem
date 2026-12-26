@@ -2,7 +2,7 @@
 title: "install"
 description: "Référence CLI de la commande apothem install."
 machineTranslated: true
-sourceHash: "58afdd1fbcd338c6"
+sourceHash: "d4d5f29519c66313"
 ---
 
 Écrivez la configuration d'Apothem pour un outil, ou pour chaque outil trouvé sur votre machine, à
@@ -213,8 +213,11 @@ Avec `--harness all`, la ligne de résumé commence par `!` et se termine par
 file as it is » et se termine avec le code `0`. Elle ne peut pas montrer un bloc qui se retrouverait
 dans un de vos blocs de code jamais refermé.
 
-Un [marqueur BEGIN sans marqueur END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
-n'arrête pas l'installation. Elle écrit son bloc à l'écart de ce marqueur et avertit.
+Un
+[marqueur BEGIN sans marqueur END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
+n'arrête pas l'installation. Elle écrit son bloc à l'écart de ce marqueur et avertit. Elle
+avertit aussi quand
+[un afficheur montre son bloc comme du code](/docs/install/troubleshooting#a-viewer-shows-apothems-block-as-code).
 
 ### Une installation qui échoue en cours de route
 
@@ -243,6 +246,13 @@ simulation. Le fichier garde son contenu, ce que l'exécution a écrit est annul
 l'erreur nomme le fichier et la correction : remplacer le lien par une copie du fichier auquel il
 mène, ou enregistrer le fichier en UTF-8. Un espace de travail OpenClaw placé derrière un lien est
 plutôt [ignoré avec un avertissement](/docs/harnesses/open-claw).
+
+### Un relevé d'installation qu'elle ne peut pas lire
+
+`install` et `update`, simulation comprise, s'arrêtent avant de changer un fichier quand le
+relevé d'installation d'un harnais sélectionné est abîmé ou ne s'ouvre pas. Le code d'erreur
+est `ledger.unreadable`, et l'erreur nomme le fichier et la solution (voir
+[Dépannage](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)).
 
 ### Autres remarques
 
@@ -280,7 +290,9 @@ avec le code 1 et `config.unparseable` quand :
   contient autre chose dans votre fichier. Donnez-lui la forme que nomme l'erreur, ou retirez-la. Une
   clé vide est remplie.
 
-Quand aucune valeur n'a à changer, le fichier reste identique à l'octet près, commentaires compris.
+Quand aucune valeur n'a à changer, le fichier reste identique à l'octet près, commentaires
+compris. Un fichier dont toutes les lignes finissent par CRLF garde ces fins de ligne quand
+une valeur change.
 
 ## Options
 

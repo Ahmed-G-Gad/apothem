@@ -2,7 +2,7 @@
 title: "verify"
 description: "apothem verify 명령의 CLI 레퍼런스."
 machineTranslated: true
-sourceHash: "c34e2dd71b18f9c8"
+sourceHash: "a4aa1bfd9caf6711"
 ---
 
 Apothem이 하니스용으로 설치한 항목이 있고 올바른지 확인합니다. 선택한 모든
@@ -149,7 +149,7 @@ apothem verify --harness all --project . --json
 | 코드 | 의미 |
 |---|---|
 | 0 | 선택한 모든 하니스가 통과했습니다. |
-| 1 | 하니스가 실패했거나 예상된 오류 때문에 검사가 중단되었습니다. |
+| 1 | 하니스가 실패했거나([Apothem이 읽을 수 없는 설치 기록](/docs/install/troubleshooting#apothem-cannot-read-the-install-record) 때문인 경우 포함) 예상된 오류 때문에 검사가 중단되었습니다. |
 | 64 | 사용법 오류: 알 수 없는 옵션이나 명령, 또는 빠졌거나 잘못된 옵션 값. `--json`에서는 코드 `cli.usage`가 담긴 JSON 객체로 오류를 출력합니다. |
 
 ## 함께 보기

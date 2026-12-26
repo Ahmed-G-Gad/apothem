@@ -2,7 +2,7 @@
 title: "rollback"
 description: "apothem rollback 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "e7d2291dd2429cc2"
+sourceHash: "7b51138d63e9992c"
 ---
 
 把某个工具恢复到某次安装之前的状态：仍然生效的最新一次安装，或你用 `--install-id`
@@ -35,6 +35,9 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
 - 安装清除过的**旧布局文件夹**会恢复。可能含有你自己文件的文件夹只补回当前缺失的文件。无法写入的文件会列出，供你手动复制，回滚退出码为
   `2`（其他什么都没改时为 `1`）。当路径现在是链接、文件占了文件夹的位置（或反过来），或备份已经不在时，不做任何恢复：`Warning:`
   会指出可以从哪个备份复制。
+- **更新移除的文件**：它的发布版本不再包含这些文件，它们会从更新时所做的备份中恢复，文件夹则连同当时包含的所有文件一起恢复。你之后放在该路径的文件或文件夹会保留，并有一条 `Warning:` 指出备份。对于这次更新中没有备份的每个文件，也会有一条 `Warning:` 指出它。2.0 的首个发布版本没有保留 Claude Code 旧的 `~/.claude/statuslines/` 文件中的任何一个。当两个工具共用一个技能文件夹时，是最后更新的那个移除了技能，所以也要回滚那个工具。
+
+回滚改变的是文件，而不是你运行的 Apothem 版本。下一次 `apothem update` 会再次移除这些文件。要停留在较早的版本，请按照[迁移到版本 2](/docs/how-to/updating-to-2#go-back-to-16) 操作。
 
 它移除或替换的所有内容都会先复制到 `~/.apothem/backups/`，因此你可以手动撤销回滚。
 
@@ -45,7 +48,9 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
 
 ### 用户主目录中的共享文件夹
 
-技能文件夹或 `~/.config/apothem/` 在仍有其他安装列出它时保留，随使用它的最后一个安装一起恢复或移除。你自己放回的文件夹属于你，会保留。
+多个工具共用同样的技能文件夹和 `~/.config/apothem/`。只要另一个安装还在使用其中某个文件或文件夹的这个版本，它就保持原样。如果你更新了两个工具而只回滚其中一个，会有一条 `Warning:` 指出保留了什么，以及哪个安装在使用它。把那个安装也回滚，较早的版本就会恢复，不论是两次更新中的哪一次备份了它们。最后一个使用某个文件或文件夹的安装会把它移除。
+
+如果较早版本的备份已不存在，或你在此之后编辑过某个文件，它会保持原样，并给出 `Warning:`。你自己放回的文件夹属于你，会保留。
 
 同一个工具安装两次，而你的用户主目录用了两种写法（例如通过指向它的链接），在这里算两次安装。回滚其中一次可能移除另一次仍需要的文件。之后，用主目录的另一种写法运行
 `apothem update` 修复那次安装，或运行 `apothem rollback` 把它也撤销。
@@ -110,7 +115,8 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
 | --- | --- |
 | `rollback.no_record` | 没有记录到匹配的安装。 |
 | `rollback.already_reversed` | 该 `--install-id` 已经回滚或卸载。什么都不改变。 |
-| `rollback.ledger_corrupt` | 该工具的安装记录读不了。 |
+| `rollback.ledger_corrupt` | 该工具的安装记录已损坏。 |
+| `ledger.unreadable` | 系统无法打开该工具的安装记录。 |
 | `rollback.conflicting_selectors` | 你同时传入了 `--install-id` 和 `--last`。 |
 | `rollback.confirmation_required` | 命令无法询问，且未传入 `--yes`。 |
 
@@ -127,7 +133,7 @@ apothem rollback --harness grok-build --project . --last --json
 | 代码 | 含义 |
 |---|---|
 | 0 | 已回滚，或该安装没有记录任何变更。有路径保留在原处并给出 `Warning:` 行时也是如此。 |
-| 1 | 什么都没回滚：没有安装记录、选择参数冲突、未知工具、缺少项目文件夹、链接被拒绝，或确认被拒绝或无法进行。 |
+| 1 | 什么都没回滚：没有安装记录、[Apothem 读不了的安装记录](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)、选择参数冲突、未知工具、缺少项目文件夹、链接被拒绝，或确认被拒绝或无法进行。 |
 | 2 | 部分完成：有内容已回滚，也有内容失败，例如某项恢复，或使用 `all` 时某个工具没有安装记录。 |
 | 64 | 用法错误：未知的选项或命令，或者选项值缺失或无效。使用 `--json` 时，错误是一个代码为 `cli.usage` 的 JSON 信封。 |
 

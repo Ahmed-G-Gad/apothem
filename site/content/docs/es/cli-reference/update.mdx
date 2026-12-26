@@ -2,7 +2,7 @@
 title: "update"
 description: "Referencia de la CLI para el comando apothem update."
 machineTranslated: true
-sourceHash: "89bfe068fabf7ca4"
+sourceHash: "44dcc166ae826184"
 ---
 
 Vuelve a escribir la configuración de un harness a partir de tu perfil actual.
@@ -65,8 +65,11 @@ Un marcador BEGIN sin marcador END no detiene la actualización. Escribe el bloq
 de Apothem aparte de ese marcador y avisa (consulta
 [Solución de problemas](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)).
 
-En cambio, un archivo enlazado, o uno que no es texto UTF-8, detiene la actualización: consulta
+En cambio, un archivo enlazado, o uno que no es texto UTF-8, detiene la actualización:
+consulta
 [Un archivo que Apothem no puede escribir](/docs/cli-reference/install#a-file-apothem-may-not-write).
+También lo hace
+[un registro de instalación que no puede leer](/docs/cli-reference/install#an-install-record-it-cannot-read).
 
 ## Detección de herramientas
 

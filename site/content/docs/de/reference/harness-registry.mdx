@@ -2,7 +2,7 @@
 title: "Harness-Registry"
 description: "Technische Referenz der Registry der eingebauten Harness-Adapter von Apothem."
 machineTranslated: true
-sourceHash: "dad991f106e4c181"
+sourceHash: "f4def97f95bc5e1f"
 ---
 
 Die zwanzig Harnesses, in die Apothem installiert: wohin jeder seine Dateien bekommt, was
@@ -119,7 +119,7 @@ Leser; die Installation eines Lesers fügt dem Ordner nichts hinzu.
 
 | Pfad | Eigentümer | Mitinstallierer | Leser |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | Keine: Die installierten Skills und Anweisungsdateien verweisen auf diese Dateien |
 | `~/.kiro/skills/` | Kiro | Keine | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | Keine | Muse Code, OpenCode, Windsurf |
@@ -146,6 +146,7 @@ Ein Leser, der hier nicht steht, lädt den Pfad immer.
 | Pfad | Leser | Bedingung |
 | --- | --- | --- |
 | `~/.agents/skills/` | Antigravity | In CLI- und App-Releases ab Ende November 2026 |
+| | Kiro | In CLI-Releases ab Ende November 2026. Die Dokumentation nennt kein IDE-Release |
 | | Open-Claw | Nicht, wenn `OPENCLAW_STATE_DIR` ein anderes Zustandsverzeichnis nennt |
 | | DeepSeek Harness | Nicht, wenn `DSH_AGENTS_HOME` einen anderen Ordner nennt |
 | `~/.kiro/skills/` | Windsurf | Solange `read_config_from.kiro` aktiv ist, der Standard |
@@ -177,14 +178,16 @@ Seine Installation schreibt `.rules`, deshalb lädt es in diesem Projekt keine a
   eines Plugin-Skills: `apothem:<skill>`, das jeden Skill zweimal aufführt, und `/<skill>`,
   das beiden Kopien einen Namen gibt, ohne zu sagen, welche läuft. Der Text ist in beiden
   gleich.
+- **Kiro mit einer Installation, die `~/.agents/skills/` schreibt:** Kiro führt jeden Skill
+  einmal auf. Seine eigene Kopie in `~/.kiro/skills/` hat Vorrang.
 
 ### Nicht gemeinsam genutzte Ordner
 
 - `~/.codebuddy/skills/`, `~/.trae/skills/` und `~/.codex/agents/`: Nur das Werkzeug, dem
-  sie gehören, lädt sie. CodeBuddy, Kiro und Trae bekommen einen eigenen Skills-Ordner,
-  weil ihre Dokumentation nicht sagt, dass sie `~/.agents/skills/` standardmäßig laden.
-  Trae lädt die `.agents/skills/` eines Projekts erst, nachdem Sie eine Einstellung
-  eingeschaltet haben.
+  sie gehören, lädt sie. CodeBuddy und Trae bekommen einen eigenen Skills-Ordner, weil ihre
+  Dokumentation nicht sagt, dass sie `~/.agents/skills/` standardmäßig laden, und Kiro, weil
+  seine Dokumentation das nur für seine CLI sagt. Trae lädt die `.agents/skills/` eines
+  Projekts erst, nachdem Sie eine Einstellung eingeschaltet haben.
 - `~/.config/apothem/agents/`: Referenzdateien, die nur die Cline-Installation schreibt.
 - `~/.claude/skills/` und `~/.claude/agents/`: OpenCode liest den ersten und Grok Build
   beide, aber die Claude-Code-Installation schreibt keinen davon.

@@ -2,7 +2,7 @@
 title: "Pemecahan masalah"
 description: "Solusi untuk kegagalan instalasi dan masalah runtime Apothem yang umum pada jalur plugin, npx, dan pemasang."
 machineTranslated: true
-sourceHash: "a4868d787327c175"
+sourceHash: "2d93a8de2729884b"
 ---
 
 Cari kata-kata dari pesan yang Anda lihat di halaman ini. Path mengasumsikan `APOTHEM_HOME`
@@ -524,6 +524,21 @@ membantu bila pesannya menyebut baris penanda:
 | "holds 2 whole blocks between Apothem's markers" | [Sebuah berkas memuat dua blok di antara penanda Apothem](#sebuah-berkas-memuat-dua-blok-di-antara-penanda-apothem) |
 | "Apothem cannot tell whether the marker lines in this file mark its block or text of yours" | [Apothem tidak bisa membedakan bloknya dari teks Anda](#apothem-tidak-bisa-membedakan-bloknya-dari-teks-anda) |
 
+### Apothem tidak dapat membaca catatan instalasi
+
+Setiap harness punya catatan instalasi, `~/.apothem/state/<harness>/ledger.jsonl`. Catatan
+itu menyebut apa yang ditulis setiap instalasi, agar pencopotan atau rollback dapat
+menariknya kembali. Bila Apothem tidak dapat membacanya, `install`, `update`, `diff`,
+`rollback`, dan `uninstall` berhenti sebelum mengubah berkas, dan `verify` serta `doctor`
+gagal untuk harness itu. Kesalahannya menyebut berkas itu.
+
+- **Berkasnya rusak.** Pindahkan ke folder lain, lalu jalankan
+  `apothem update --harness <name>`, dengan `--project <path>` untuk harness proyek.
+  Pembaruan itu memulai catatan baru. Rollback ke instalasi yang ada di catatan lama tidak
+  lagi mungkin.
+- **Sistem tidak mau membuka berkas itu.** Tutup program yang menahannya, atau beri akun
+  Anda akses ke berkas itu, lalu jalankan lagi perintahnya.
+
 ### Apa yang dibaca Apothem sebagai penandanya
 
 Dalam berkas yang dibaginya dengan Anda, Apothem menyimpan teksnya dalam satu blok, dari
@@ -703,7 +718,9 @@ berkas ke atas, sehingga nomor baris tetap benar selama Anda mengerjakannya.
 - Penanda END tanpa penanda BEGIN di atasnya tidak menandai apa pun, sehingga tidak ada langkah yang mengubah
   satu pun.
 - Teks Apothem lama apa pun di bawah baris yang Anda ubah, sampai baris penanda END-nya,
-  Anda hapus sendiri secara manual.
+  Anda hapus sendiri secara manual. Bila blok kode yang ditutup baris penutup tambahan
+  bermula di teks itu, hapus juga baris tambahan tersebut, karena sendirian ia akan membuka
+  blok kode.
 - Langkah `Below line N` menutup blok kode milik Anda yang berlanjut sampai akhir
   berkas, agar blok yang ditulis Apothem di sana tidak terbaca sebagai kode.
 
@@ -712,6 +729,20 @@ kode semacam itu, bila menutupnya di akhir berkas mungkin tidak berhasil di seti
 penampil Markdown. Sunting berkas agar baris itu tidak membuka blok kode, atau tutup
 blok kode di tempat penampil Anda menunjukkan akhirnya. Peringatan berikutnya lalu memberi
 langkah bernomor.
+
+### Sebuah penampil menampilkan blok Apothem sebagai kode
+
+Instalasi sudah menulis bloknya, dan sebuah peringatan menyebut apa akibat teks di
+sekitarnya. Instalasinya sendiri sudah lengkap.
+
+- "Line 3 opens a code block that no line closes before Apothem's block": Apothem membaca
+  melewati baris itu, tetapi penampil Markdown menampilkan semua di bawahnya sebagai kode,
+  termasuk aturan Apothem. Tambahkan baris penutup yang diberikan peringatan itu, di atas
+  baris yang disebutnya.
+- "Lines 6 to 38 hold another block of Apothem's in a code block": instalasi tanpa catatan
+  tentang blok itu tidak dapat membedakannya dari contoh milik Anda, jadi ia menulis blok
+  kedua. Hapus baris yang disebut peringatan itu. Pertahankan bila Anda memang sengaja
+  mengutip blok itu.
 
 ### Hook tidak berjalan di Claude Code
 

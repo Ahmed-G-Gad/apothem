@@ -2,7 +2,7 @@
 title: "verify"
 description: "apothem verify コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "c34e2dd71b18f9c8"
+sourceHash: "a4aa1bfd9caf6711"
 ---
 
 ハーネス向けに Apothem がインストールしたものが存在し、有効であることを確認します。選択したすべてのハーネスが合格した場合にのみ、終了コード 0 で終了します。
@@ -115,7 +115,7 @@ apothem verify --harness all --project . --json
 | コード | 意味 |
 |---|---|
 | 0 | 選択したすべてのハーネスが合格した。 |
-| 1 | ハーネスが失敗した、または想定内のエラーで確認が停止した。 |
+| 1 | ハーネスが失敗した（[Apothem が読めないインストール記録](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)による失敗を含む）、または想定内のエラーで確認が停止した。 |
 | 64 | 使用法エラー: 不明なオプションやコマンド、またはオプションの値の欠落や不正。`--json` を指定した場合、エラーはコード `cli.usage` を持つ JSON エンベロープになります。 |
 
 ## 関連項目

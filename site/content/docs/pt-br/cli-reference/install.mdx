@@ -2,7 +2,7 @@
 title: "install"
 description: "Referência da CLI para o comando apothem install."
 machineTranslated: true
-sourceHash: "58afdd1fbcd338c6"
+sourceHash: "d4d5f29519c66313"
 ---
 
 Grava a configuração do Apothem para uma ferramenta, ou para todas as ferramentas encontradas na sua
@@ -209,8 +209,11 @@ Com `--harness all`, a linha de resumo começa com `!` e termina com
 file as it is" e sai com `0`. Ela não consegue mostrar um bloco que acabaria dentro de um bloco de
 código seu que nunca é fechado.
 
-Uma [linha de marcação BEGIN sem a linha END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
-não interrompe a instalação. Ela grava o bloco separado dessa linha e avisa.
+Uma
+[linha de marcação BEGIN sem a linha END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
+não interrompe a instalação. Ela grava o bloco separado dessa linha e avisa. Ela também
+avisa quando
+[um visualizador mostra o bloco dela como código](/docs/install/troubleshooting#a-viewer-shows-apothems-block-as-code).
 
 ### Uma instalação que falha no meio do caminho
 
@@ -238,6 +241,13 @@ conteúdo, o que a execução gravou é desfeito como descrito acima, e o erro i
 correção: substitua o link por uma cópia do arquivo para o qual ele aponta, ou salve o arquivo
 em UTF-8. Já um workspace do OpenClaw atrás de um link é
 [ignorado com um aviso](/docs/harnesses/open-claw).
+
+### Um registro de instalação que ele não consegue ler
+
+`install` e `update`, inclusive em simulação, param antes de mudar um arquivo quando o
+registro de instalação de um harness selecionado está danificado ou não pode ser aberto. O
+código de erro é `ledger.unreadable`, e o erro indica o arquivo e a correção (veja
+[Solução de problemas](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)).
 
 ### Outras notas
 
@@ -274,7 +284,9 @@ finais e sintaxe JSON5. Por isso ela para naquele harness, não grava nada e sai
   outra coisa no seu arquivo. Mude-a para o formato que o erro indica ou remova-a. Uma
   chave vazia é preenchida.
 
-Quando nenhum valor precisa mudar, o arquivo permanece byte a byte como está, comentários incluídos.
+Quando nenhum valor precisa mudar, o arquivo permanece byte a byte como está, comentários
+incluídos. Um arquivo cujas linhas terminam todas em CRLF mantém essas terminações de linha
+quando um valor muda.
 
 ## Opções
 

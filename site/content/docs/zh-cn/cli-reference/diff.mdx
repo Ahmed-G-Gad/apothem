@@ -2,7 +2,7 @@
 title: "diff"
 description: "apothem diff 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "4ab9d72cd05f8cae"
+sourceHash: "e258fce12c0ddeac"
 ---
 
 显示此刻对某个工具运行 `apothem install` 会改动什么。它不写入任何内容。
@@ -23,7 +23,7 @@ update` 或 `would remove`。对于在 Apothem 区块旁保存着你自己文字
 - 该计划涵盖安装会写入的所有路径，包括你用户主目录中的技能文件夹和 `.apothem/`
   下的数据文件夹。它与 `apothem install --dry-run` 显示的计划相同。
 - 刚安装完时，`diff` 不报告任何内容。此时再次安装不写入任何内容，也不做备份。
-- 不是由 Apothem 写入的技能文件夹会显示为 `skill_conflict` 警告。
+- 列表之后是安装会显示的警告。例如，不是由 Apothem 写入的技能文件夹会给出 `skill_conflict` 警告。
 - 它不列出 [`update`](/docs/cli-reference/update#what-an-update-changes)
   会移除的早期发布版本的文件。
 
@@ -85,7 +85,7 @@ apothem diff --harness grok-build --project . --json
 | 代码 | 含义 |
 |---|---|
 | 0 | 计划已显示，无论有无变更。 |
-| 1 | 配置档案、工具或项目中的预期内错误。 |
+| 1 | 配置档案、工具或项目中的预期内错误，或 [Apothem 读不了的安装记录](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)。 |
 | 64 | 用法错误：未知的选项或命令，或者选项值缺失或无效。使用 `--json` 时，错误是一个代码为 `cli.usage` 的 JSON 信封。 |
 
 ## 另请参阅

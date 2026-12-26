@@ -2,7 +2,7 @@
 title: "verify"
 description: "Referensi CLI untuk perintah apothem verify."
 machineTranslated: true
-sourceHash: "c34e2dd71b18f9c8"
+sourceHash: "a4aa1bfd9caf6711"
 ---
 
 Memeriksa bahwa yang dipasang Apothem untuk sebuah harness ada dan valid. Keluar dengan 0
@@ -149,7 +149,7 @@ apothem verify --harness all --project . --json
 | Kode | Arti |
 |---|---|
 | 0 | Setiap harness yang dipilih lulus. |
-| 1 | Ada harness yang gagal, atau kesalahan yang sudah diantisipasi menghentikan pemeriksaan. |
+| 1 | Ada harness yang gagal, juga karena [catatan instalasi yang tidak dapat dibaca Apothem](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), atau kesalahan yang sudah diantisipasi menghentikan pemeriksaan. |
 | 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, atau nilai opsi hilang atau tidak valid. Dengan `--json`, kesalahan berupa amplop JSON dengan kode `cli.usage`. |
 
 ## Lihat juga

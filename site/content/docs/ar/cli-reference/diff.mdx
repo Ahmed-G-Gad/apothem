@@ -2,7 +2,7 @@
 title: "diff"
 description: "مرجع سطر الأوامر لأمر apothem diff."
 machineTranslated: true
-sourceHash: "4ab9d72cd05f8cae"
+sourceHash: "e258fce12c0ddeac"
 ---
 
 يعرض ما سيغيّره `apothem install` في مساعد برمجي واحد الآن. ولا يكتب
@@ -27,7 +27,8 @@ Apothem، يطبع `diff` أيضًا الأسطر التي ستتغيّر. أم�
   يعرضها `apothem install --dry-run`.
 - بعد التثبيت مباشرةً لا يبلّغ `diff` بشيء. والتثبيت مرة أخرى لا يكتب
   حينئذ شيئًا ولا يأخذ نسخة احتياطية.
-- مجلد المهارة الذي لم يكتبه Apothem يظهر بتحذير `skill_conflict`.
+- تلي القائمةَ التحذيراتُ التي سيطبعها التثبيت. فمجلد المهارة الذي لم يكتبه Apothem، مثلًا،
+  يعطي تحذير `skill_conflict`.
 - ولا يسرد ملفات إصدار سابق التي
   يزيلها [`update`](/docs/cli-reference/update#what-an-update-changes).
 
@@ -90,7 +91,7 @@ apothem diff --harness grok-build --project . --json
 | الرمز | المعنى |
 |---|---|
 | 0 | عُرضت الخطة، مع تغييرات أو دونها. |
-| 1 | خطأ متوقَّع في الملف التعريفي أو المساعد البرمجي أو المشروع. |
+| 1 | خطأ متوقَّع في الملف التعريفي أو المساعد البرمجي أو المشروع، أو [سجل تثبيت لا يستطيع Apothem قراءته](/docs/install/troubleshooting#apothem-cannot-read-the-install-record). |
 | 64 | خطأ في استعمال الأمر: خيار أو أمر غير معروف، أو قيمة خيار ناقصة أو غير صالحة. ومع `--json` يكون الخطأ مغلّف JSON برمز `cli.usage`. |
 
 ## انظر أيضًا
