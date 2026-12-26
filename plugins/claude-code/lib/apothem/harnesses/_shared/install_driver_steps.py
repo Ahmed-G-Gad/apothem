@@ -412,6 +412,9 @@ def open_code_above(text: str, begin: int) -> tuple[int, str] | None:
     ``a line of 3 backticks``. ``None`` also when a Markdown viewer may read
     that opener otherwise (see :func:`_viewer_may_differ`): the closing line could
     then open a code block.
+
+    Returns:
+        The opening line and the closing step, or ``None``.
     """
     layout = _Layout("\n".join(split_lines(text)[: begin - 1]))
     found = layout.trailing(())

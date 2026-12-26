@@ -2,7 +2,7 @@
 title: "故障排查"
 description: "插件、npx 和安装脚本三种途径中常见的 Apothem 安装失败和运行时问题的解决办法。"
 machineTranslated: true
-sourceHash: "2d93a8de2729884b"
+sourceHash: "01f0d986ce63675f"
 ---
 
 在本页搜索你看到的消息中的文字。路径按默认的 `APOTHEM_HOME`（即 `~/.apothem`）书写；如果你设置了自己的值，换成你的文件夹。
@@ -364,7 +364,7 @@ Git Bash 找到的 Python 通常是 Windows 版，它把 `PYTHONPATH` 当作以 
 
 ### Apothem 读不了安装记录
 
-每个工具都有一份安装记录 `~/.apothem/state/<harness>/ledger.jsonl`，文件夹名使用下划线（`claude_code`）。它记下每次安装写入了什么，以便卸载或回滚能够撤除。当 Apothem 读不了它或无法向它写入时，`install`、`update`、`rollback` 和 `uninstall` 会在改动任何文件之前停止。`diff`、`verify` 和 `doctor` 只读取它，读不了时判为失败。错误信息会指出文件。
+每个工具都有一份安装记录 `~/.apothem/state/<harness>/ledger.jsonl`，文件夹名使用下划线（`qwen_code`）。它记下每次安装写入了什么，以便卸载或回滚能够撤除。当 Apothem 读不了它或无法向它写入时，`install`、`update`、`rollback` 和 `uninstall` 会在改动任何文件之前停止。`diff`、`verify` 和 `doctor` 只读取它，读不了时判为失败。错误信息会指出文件。
 
 - **文件已损坏。** 把它移到另一个文件夹，然后运行 `apothem update --harness <name>`，项目级工具还要加上 `--project <path>`。更新会开始一份新的记录。之后无法再回滚到旧记录中的安装。
 - **系统无法打开该文件。** 关闭占用它的程序，或让你的账户有权访问它，然后重新运行命令。

@@ -191,14 +191,18 @@ def restore_removed(
 
     A path with nothing at it gets its backup whole. A folder the pass left
     there, because it held files of the user's, gets only the files it lacks;
-    one made there since stays as it is, with a warning. A file that is there is replaced only while
-    it still has the content the pass left (the user's text around a managed
-    block it took out); one changed since stays, with a warning that names the
-    backup. A path that cannot be restored is an error, and the rest still go
-    back.
+    one made there since stays as it is, with a warning. A file that is there
+    is replaced only while it still has the content the pass left (the user's
+    text around a managed block it took out); one changed since stays, with a
+    warning that names the backup. A path that cannot be restored is an error,
+    and the rest still go back.
 
     Returns:
         The results, in the order the paths were handled.
+
+    Raises:
+        apothem.lib.home_write_guard.RealHomeWriteError: A write to the real home
+            folder is refused under test.
     """
     results: list[MaterializationResult] = []
     for recorded in reversed(tuple(removed)):
@@ -414,7 +418,12 @@ def still_missing(
 
 
 def install_before(record: LedgerRecord) -> LedgerRecord | None:
-    """Return the install in place before *record* at its root, if any."""
+    """Return the install in place before *record* at its root, if any.
+
+    Returns:
+        That install, or ``None`` when *record* is the first or no longer in
+        place, or when the ledger cannot be read.
+    """
     try:
         active = install_ledger.active_install_records(record.harness, root=record.root)
     except (OSError, install_ledger.LedgerError):

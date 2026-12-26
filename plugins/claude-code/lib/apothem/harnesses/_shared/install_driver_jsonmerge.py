@@ -440,6 +440,9 @@ def in_own_newlines(target: Path, text: str) -> bytes:
     CRLF when every line of the file ends in it, so a write into a file saved on
     Windows changes only the lines it is about. LF otherwise: for a file that
     mixes the two, and for one that is absent or cannot be read.
+
+    Returns:
+        The bytes to write to *target*.
     """
     try:
         current = target.read_bytes()

@@ -374,6 +374,9 @@ def recorded_files(harness: str, root: Path) -> set[str]:
     Those in place at *root* and under each other spelling of its folder, each
     path spelled under *root*, whether or not an install at *root* is recorded.
 
+    Returns:
+        The recorded paths, empty when no install is in place.
+
     Raises:
         apothem.lib.install_ledger.LedgerError: The ledger is damaged.
         OSError: The ledger cannot be opened.

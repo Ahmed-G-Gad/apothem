@@ -525,7 +525,7 @@ not help when the message names marker lines:
 ### Apothem cannot read the install record
 
 Each harness has an install record, `~/.apothem/state/<harness>/ledger.jsonl`, with underscores in the
-folder name (`claude_code`). It says what every install wrote, so an uninstall or a rollback can take
+folder name (`qwen_code`). It says what every install wrote, so an uninstall or a rollback can take
 that back. When Apothem cannot read it or write to it, `install`, `update`, `rollback` and `uninstall`
 stop before they change a file. `diff`, `verify` and `doctor` only read it, and fail when they cannot.
 The error names the file.

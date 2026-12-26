@@ -1183,6 +1183,9 @@ def quoted_blocks(text: str) -> list[tuple[int, int]]:
     Such a pair is text the operator quotes, or a block of Apothem's that no
     install record led to. Empty when *text* holds no whole block (see
     :func:`uncertain_pairs`).
+
+    Returns:
+        The BEGIN and END line of each such pair, in ascending order.
     """
     if not (whole := whole_blocks(text)):
         return []
@@ -1350,7 +1353,11 @@ def extract_managed_block(text: str) -> str | None:
 
 
 def split_bom(text: str) -> tuple[str, str]:
-    """Return *text*'s byte order mark at offset 0 (or ``""``) and the rest."""
+    """Split *text* into its byte order mark at offset 0 and the rest.
+
+    Returns:
+        The mark, or ``""`` when *text* starts with none, and what follows it.
+    """
     if text.startswith(_BOM):
         return _BOM, text[len(_BOM) :]
     return "", text

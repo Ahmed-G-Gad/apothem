@@ -2,7 +2,7 @@
 title: "문제 해결"
 description: "플러그인, npx, 설치 스크립트 경로에서 자주 발생하는 Apothem 설치 실패와 실행 중 문제의 해결 방법."
 machineTranslated: true
-sourceHash: "2d93a8de2729884b"
+sourceHash: "01f0d986ce63675f"
 ---
 
 화면에 보이는 메시지의 단어로 이 페이지를 검색하세요. 경로는 기본 `APOTHEM_HOME`인
@@ -492,7 +492,7 @@ Git Bash가 찾는 Python은 보통 Windows용이며, `PYTHONPATH`를 `;`로 구
 
 ### Apothem이 설치 기록을 읽을 수 없음
 
-하니스마다 설치 기록 `~/.apothem/state/<harness>/ledger.jsonl`이 있으며, 폴더 이름에는 밑줄을 씁니다(`claude_code`). 각 설치가 쓴 것을
+하니스마다 설치 기록 `~/.apothem/state/<harness>/ledger.jsonl`이 있으며, 폴더 이름에는 밑줄을 씁니다(`qwen_code`). 각 설치가 쓴 것을
 기록해, 제거나 롤백이 그것을 거둬들일 수 있게 합니다. Apothem이 이 기록을 읽지 못하거나 이 기록에 쓰지 못하면 `install`, `update`,
 `rollback`, `uninstall`은 파일을 바꾸기 전에 멈춥니다. `diff`, `verify`, `doctor`는 이 기록을 읽기만 하며, 읽지 못하면 실패합니다. 오류가
 파일을 알려 줍니다.
