@@ -160,8 +160,7 @@ def _parse_tier_overrides(values: tuple[str, ...]) -> dict[str, str]:
                 field="--tier",
                 reason=f"{value!r} is not TIER=MODEL with TIER one of "
                 + ", ".join(ROUTING_TIERS),
-                fix="Pass --tier fast=<model id>, --tier balanced=<model id> or "
-                "--tier deep=<model id>.",
+                fix="Pass --tier <tier>=<model id>, for example --tier deep=<model id>.",
             )
         overrides[tier] = model
     return overrides

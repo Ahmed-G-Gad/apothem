@@ -121,6 +121,7 @@ Re-read 2026-12-22 unless marked.
 
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic at `agent.auto_compact` (default 90% of the window). Evidence: <https://zed.dev/docs/ai/agent-settings.md>, read 2026-12-25.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://zed.dev/docs/ai/agent-settings.md> and <https://zed.dev/docs/ai/models.md>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

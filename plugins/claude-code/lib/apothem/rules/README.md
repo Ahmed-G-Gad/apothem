@@ -105,7 +105,7 @@ Every rule closes with a `## Bindings` section declaring its place in the rule g
 | Rule | Concern |
 |------|---------|
 | `agent-orchestration.md` · `agent-orchestration-patterns.md` | When to delegate and how — the delegation gate, agent briefs, return contracts, separate roles, and the opt-in independent-critique workflow. |
-| `model-routing.md` | Per-task model tier (`fast` / `balanced` / `deep`) and effort while the profile's `orchestration.blender` is on: task classes, the execution signal, the composite strategy, and effort-first escalation. Names no vendor model. |
+| `model-routing.md` | Per-task model tier (`fast` / `balanced` / `deep` / `peak`) and effort while the profile's `orchestration.blender` is on: task classes, how a tier becomes a model, the execution signal, the composite strategy, and effort-first escalation. Names no vendor model. |
 | `agent-capability-discipline.md` · `agent-capability-discipline-matrix.md` | Per-harness agentic-capability matrix across the 20-harness cohort — MCP support, sub-agent dispatch, tool-surface restriction, agent-memory convention, output-style / custom-command / hooks / skills surfaces. |
 | `tool-use-discipline.md` · `tool-use-discipline-failure-tells.md` | Ordinary tool use as a disciplined loop — independent calls batched, observe → decide → act, a verifiable exit — and the home for tool choice, tool output as data, safe retries, and environment variables and secrets. |
 | `interactive-questions.md` · `interactive-questions-detail.md` · `interactive-questions-canonical-shapes.md` · `interactive-questions-sweep-matchers.md` | The structured-inquiry channel — when to ask, option annotation with the reason behind a recommendation, standard shapes, sweep matchers. |

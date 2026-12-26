@@ -405,6 +405,7 @@ page URL with `.md` appended). The date in brackets is the earlier read.
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic near the model's limit, at 80% by default in the CLI, which also has `/compact`; the IDE has no manual command. Evidence: <https://kiro.dev/docs/compaction.md>, read 2026-12-25.
 - Vendor memory: kept on the machine per user account, not per project; off by default in the IDE. Steering is a separate surface. Evidence: <https://kiro.dev/docs/memory.md>, read 2026-12-25.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://kiro.dev/docs/models.md>, <https://kiro.dev/docs/models/effort.md>, <https://kiro.dev/docs/custom-agents/configuration-reference.md> and <https://kiro.dev/docs/custom-agents/subagents.md>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

@@ -22,6 +22,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - **The convention monitor runs before each release instead of every week.** It checks
   the vendor pages and release channels Apothem follows; section 1 of the release-cycle
   runbook now starts it. CI still checks the pin dates on every pull request.
+- **Model routing says which model each helper runs on.** A model or tier you name comes
+  first, then your tool's automatic choice. With no tier set, a helper's work goes to a
+  cheaper model family that fits it, where your tool offers one and lets the assistant pick
+  it; before, no model was passed. A model that costs more than the one you use runs only
+  when you name it. Effort is now a step relative to the model's own default. The new
+  optional `peak` tier takes independent reviews and problems the `deep` tier failed on;
+  with it unset, `deep` takes them. The instruction block Apothem writes names the tool's
+  own effort, planning and model settings, as far as its vendor documents them
+  (see [Model routing](https://apothem.ahmedgad.com/docs/reference/model-routing)).
 
 ### Fixed
 

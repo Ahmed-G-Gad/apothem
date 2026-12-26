@@ -19,6 +19,7 @@ import pytest
 from apothem.harnesses.qwen_code.materializer import (
     materialize_native_config as materialize_qwen_settings,
 )
+from apothem.lib.harness_model_controls import control_lines
 from apothem.lib.harness_registry import HarnessRegistryEntry, iter_harness_entries
 from apothem.lib.profile import validate_profile
 from apothem.lib.profile_projection import (
@@ -140,13 +141,15 @@ class TestProjectManagedBlock:
 
         assert "## Opted-in Behaviors" not in body
 
-    def test_harness_id_does_not_change_the_body(self) -> None:
+    def test_harness_id_changes_only_the_lines_on_its_own_controls(self) -> None:
         profile = _full_profile()
 
-        first = project(profile, "claude-code").managed_block_body
-        second = project(profile, "windsurf").managed_block_body
+        def shared_lines(harness_id: str) -> list[str]:
+            body = project(profile, harness_id).managed_block_body
+            own = control_lines(harness_id)
+            return [line for line in body.splitlines() if line not in own]
 
-        assert first == second
+        assert shared_lines("claude-code") == shared_lines("windsurf")
 
 
 class TestRenderMcpStandard:

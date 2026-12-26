@@ -452,7 +452,7 @@
     "tierModel": {
       "type": ["string", "null"],
       "minLength": 1,
-      "description": "The harness's own model id for this tier, or null to leave the harness's choice alone."
+      "description": "The harness's own model name for this tier, or null to name none."
     },
     "tierCost": {
       "type": "number",
@@ -468,7 +468,7 @@
         "orchestrator": {
           "type": "boolean",
           "default": true,
-          "description": "Keep the main thread lean: hand searches, reviews and parallel work to subagents."
+          "description": "Keep the main thread lean: hand broad searches, independent reviews and separable work to subagents, and do small work directly."
         },
         "blender": {
           "type": "boolean",
@@ -528,13 +528,14 @@
             },
             "tiers": {
               "type": "object",
-              "description": "Generic tier to the harness's own model id. null leaves the harness's choice alone.",
+              "description": "Generic tier to the harness's own model name, cheapest first. null names no model: a null peak takes the deep entry; any other work runs on a family the harness offers for it when that costs less than the model in use, else on the harness's default.",
               "additionalProperties": false,
               "default": {},
               "properties": {
                 "fast": {"$ref": "#/$defs/tierModel", "default": null},
                 "balanced": {"$ref": "#/$defs/tierModel", "default": null},
-                "deep": {"$ref": "#/$defs/tierModel", "default": null}
+                "deep": {"$ref": "#/$defs/tierModel", "default": null},
+                "peak": {"$ref": "#/$defs/tierModel", "default": null}
               }
             },
             "relative_cost": {
@@ -545,7 +546,8 @@
               "properties": {
                 "fast": {"$ref": "#/$defs/tierCost", "default": 1},
                 "balanced": {"$ref": "#/$defs/tierCost", "default": 5},
-                "deep": {"$ref": "#/$defs/tierCost", "default": 25}
+                "deep": {"$ref": "#/$defs/tierCost", "default": 25},
+                "peak": {"$ref": "#/$defs/tierCost", "default": 50}
               }
             }
           }
