@@ -58,6 +58,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Final, NamedTuple
 
+from apothem.lib.harness_materializer import split_bom
 from apothem.lib.propagation import InstallEntry, resolve_target
 
 from .install_driver_backup import _guarded_unlink, backup_existing, write_bytes_safely
@@ -260,12 +261,14 @@ def merge_registration(
     Raises:
         _UnmergeableError: Only with *operator_owned*, as described above.
     """
-    if existing is None or not existing.strip():
+    bom, existing = split_bom(existing or "")
+    if not existing.strip():
         return rendered
     if operator_owned:
         incoming = json.loads(rendered)
         if isinstance(incoming, dict) and "hooks" in incoming:
-            return _merge_operator_file(existing, rendered, incoming)
+            merged = _merge_operator_file(existing, rendered, incoming)
+            return rendered if merged == rendered else bom + merged
         return rendered
     try:
         parsed = json.loads(existing)
@@ -282,7 +285,7 @@ def merge_registration(
     if type(doc.get("hooks")) is not type(incoming.get("hooks")):
         # The operator's file is the other vendor shape; nothing of it fits.
         return rendered
-    return _dump(_combine(doc, incoming))
+    return bom + _dump(_combine(doc, incoming))
 
 
 def strip_registration(existing: str) -> str | None:
@@ -295,8 +298,9 @@ def strip_registration(existing: str) -> str | None:
     Returns:
         The text to write back, or ``None``.
     """
+    bom, text = split_bom(existing)
     try:
-        before = json.loads(existing)
+        before = json.loads(text)
     except (ValueError, RecursionError):
         return existing
     stripped = _without_ours(before)
@@ -307,7 +311,7 @@ def strip_registration(existing: str) -> str | None:
         return existing
     if remaining == 0 and set(doc) <= {"version", "hooks"}:
         return None
-    return _dump(doc)
+    return bom + _dump(doc)
 
 
 def _unreadable_with_dispatcher(text: str) -> bool:
@@ -315,7 +319,7 @@ def _unreadable_with_dispatcher(text: str) -> bool:
     if not mentions_native_dispatcher(text):
         return False
     try:
-        return _without_ours(json.loads(text)) is None
+        return _without_ours(json.loads(split_bom(text)[1])) is None
     except (ValueError, RecursionError):
         return True
 

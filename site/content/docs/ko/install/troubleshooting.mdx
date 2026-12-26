@@ -492,13 +492,16 @@ Git Bash가 찾는 Python은 보통 Windows용이며, `PYTHONPATH`를 `;`로 구
 
 ### Apothem이 설치 기록을 읽을 수 없음
 
-하니스마다 설치 기록 `~/.apothem/state/<harness>/ledger.jsonl`이 있습니다. 각 설치가 쓴 것을 기록해, 제거나 롤백이 그것을
-거둬들일 수 있게 합니다. Apothem이 이 기록을 읽지 못하면 `install`, `update`, `diff`, `rollback`, `uninstall`은
-파일을 바꾸기 전에 멈추고, `verify`와 `doctor`는 그 하니스에 대해 실패합니다. 오류가 파일을 알려 줍니다.
+하니스마다 설치 기록 `~/.apothem/state/<harness>/ledger.jsonl`이 있으며, 폴더 이름에는 밑줄을 씁니다(`claude_code`). 각 설치가 쓴 것을
+기록해, 제거나 롤백이 그것을 거둬들일 수 있게 합니다. Apothem이 이 기록을 읽지 못하거나 이 기록에 쓰지 못하면 `install`, `update`,
+`rollback`, `uninstall`은 파일을 바꾸기 전에 멈춥니다. `diff`, `verify`, `doctor`는 이 기록을 읽기만 하며, 읽지 못하면 실패합니다. 오류가
+파일을 알려 줍니다.
 
 - **파일이 손상되었습니다.** 파일을 다른 폴더로 옮긴 다음 `apothem update --harness <name>`을 실행하세요. 프로젝트 하니스라면
   `--project <path>`를 붙이세요. 업데이트가 새 기록을 시작합니다. 옛 기록에 있는 설치로는 더 이상 롤백할 수 없습니다.
 - **시스템이 파일을 열지 못합니다.** 파일을 열어 둔 프로그램을 닫거나 여러분의 계정에 접근 권한을 준 다음, 명령을 다시 실행하세요.
+- **메시지가 다른 도구의 기록을 가리킵니다.** 그 도구가 같은 공유 폴더를 쓸 수 있으므로, 파일이 누구의 것인지 알 수 없으면 Apothem은 스킬을 그대로 두거나
+  제거를 멈춥니다. 그 기록을 고치거나, 다른 곳으로 옮기고 그 도구에 대해 `apothem update`를 실행한 다음, 원래 명령을 다시 실행하세요.
 
 ### Apothem이 마커로 읽는 것
 

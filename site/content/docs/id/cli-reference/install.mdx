@@ -221,15 +221,19 @@ baru dibuang, berkas yang diubah mendapatkan kembali isi sebelumnya. Kesalahanny
 `Files written: none.`, dan kode keluarnya `1`. Kodenya `2`, dan `status` adalah
 `"partial"`, ketika sesuatu yang ditulis proses itu masih ada:
 
-- harness yang sudah selesai lebih dulu dalam proses `--harness all` yang sama; kesalahannya memberikan jumlah
-  berkasnya;
-- berkas yang tidak dapat dikembalikan oleh pembatalan itu, misalnya berkas yang sedang dibuka program lain, atau
-  folder skill baru yang dipakai instalasi lain. Kesalahannya menyebut berkas itu setelah `Files written:`;
+- harness yang sudah selesai lebih dulu dalam proses `--harness all` yang sama; kesalahannya
+  memberikan jumlah berkasnya;
+- berkas yang tidak dapat dikembalikan oleh pembatalan itu, misalnya berkas yang sedang
+  dibuka program lain, atau folder skill baru yang dipakai instalasi lain. Kesalahannya
+  menyebut berkas itu setelah `Files written:`;
 - semua yang ditulis proses itu, ketika hanya plugin Claude Code yang tidak dapat ditulis atau
-  diaktifkan.
+  diaktifkan, atau ketika instalasinya tidak dapat dicatat, misalnya karena disk penuh.
+  Proses berikutnya mencatat berkas-berkas itu.
 
 Dalam JSON, `files_written` serta baris `created` dan `updated` hanya mencantumkan yang masih
-ada. Perbaiki apa yang disebut kesalahannya, lalu jalankan perintah itu lagi.
+ada. Perbaiki apa yang disebut kesalahannya, lalu jalankan perintah itu lagi. `--dry-run` dan
+[`apothem diff`](/docs/cli-reference/diff) sudah melaporkan berkas yang berada di tempat yang
+membutuhkan folder.
 
 ### Berkas yang tidak boleh ditulis Apothem
 

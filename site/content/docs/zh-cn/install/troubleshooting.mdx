@@ -364,10 +364,11 @@ Git Bash 找到的 Python 通常是 Windows 版，它把 `PYTHONPATH` 当作以 
 
 ### Apothem 读不了安装记录
 
-每个工具都有一份安装记录 `~/.apothem/state/<harness>/ledger.jsonl`。它记下每次安装写入了什么，以便卸载或回滚能够撤除。当 Apothem 读不了它时，`install`、`update`、`diff`、`rollback` 和 `uninstall` 会在改动任何文件之前停止，`verify` 和 `doctor` 对该工具判为失败。错误信息会指出文件。
+每个工具都有一份安装记录 `~/.apothem/state/<harness>/ledger.jsonl`，文件夹名使用下划线（`claude_code`）。它记下每次安装写入了什么，以便卸载或回滚能够撤除。当 Apothem 读不了它或无法向它写入时，`install`、`update`、`rollback` 和 `uninstall` 会在改动任何文件之前停止。`diff`、`verify` 和 `doctor` 只读取它，读不了时判为失败。错误信息会指出文件。
 
 - **文件已损坏。** 把它移到另一个文件夹，然后运行 `apothem update --harness <name>`，项目级工具还要加上 `--project <path>`。更新会开始一份新的记录。之后无法再回滚到旧记录中的安装。
 - **系统无法打开该文件。** 关闭占用它的程序，或让你的账户有权访问它，然后重新运行命令。
+- **信息中指出的是另一个工具的记录。** 那个工具可能使用同样的共享文件夹，因此当 Apothem 无法判断文件属于谁时，它会让技能保持原样，或停止卸载。修复那份记录，或把它移到别处并对那个工具运行 `apothem update`，然后重新运行你的命令。
 
 ### Apothem 把什么视为它的标记
 

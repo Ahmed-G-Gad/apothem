@@ -25,6 +25,7 @@ from apothem.cli._helpers import (
     _profile_error,
     _profile_option,
     _project_option,
+    _refused_by_system,
     _resolve_profile_path,
     _resolve_project_root,
     _result_dicts,
@@ -33,7 +34,7 @@ from apothem.cli._helpers import (
     _with_commands,
 )
 from apothem.cli._json_formatter import emit_json
-from apothem.cli._ledger_state import require_readable_ledger
+from apothem.cli._ledger_state import require_ledger
 from apothem.cli._materialize import print_adapter_warnings
 from apothem.harnesses._shared.install_driver import (
     MaterializationError,
@@ -41,6 +42,7 @@ from apothem.harnesses._shared.install_driver import (
     operation_label,
     preview_status,
 )
+from apothem.lib import home_write_guard
 from apothem.lib.profile import ProfileValidationError
 
 
@@ -101,7 +103,7 @@ def diff(
         return
 
     try:
-        require_readable_ledger(harness_id)
+        require_ledger(harness_id, writing=False)
         run = _with_commands(
             _dry_run_plan(entry, adapter, project_root, shared_profile),
             harness_id,
@@ -126,6 +128,18 @@ def diff(
             profile_path=profile_path,
             project_root=project_root,
             error=exc.to_dict(),
+        )
+        return
+    except home_write_guard.RealHomeWriteError:
+        raise
+    except OSError as exc:
+        _emit_expected_error(
+            command="diff",
+            fmt=fmt,
+            harness=harness,
+            profile_path=profile_path,
+            project_root=project_root,
+            error=_refused_by_system(exc, writing=False),
         )
         return
 

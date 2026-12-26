@@ -77,12 +77,14 @@ Beberapa alat memakai folder skill yang sama dan `~/.config/apothem/`. Berkas at
 sana tetap seperti adanya selama instalasi lain memakai versi itu. Bila Anda memperbarui dua
 alat lalu me-rollback salah satunya, sebuah `Warning:` menyebut apa yang tetap ada dan
 instalasi yang memakainya. Rollback juga instalasi itu, dan versi sebelumnya kembali,
-pembaruan mana pun dari keduanya yang mencadangkannya. Instalasi terakhir yang memakai
+pembaruan mana pun dari keduanya yang mencadangkannya. Skill yang Anda sunting sebelum
+pembaruan itu kembali dengan suntingan Anda. Instalasi terakhir yang memakai
 sebuah berkas atau folder yang membuangnya.
 
 Bila cadangan versi sebelumnya sudah tidak ada, atau Anda menyunting sebuah berkas sejak
 itu, berkas itu tetap seperti adanya, dengan sebuah `Warning:`. Folder yang Anda kembalikan
-sendiri adalah milik Anda dan tetap ada.
+sendiri adalah milik Anda dan tetap ada. Begitu pula folder yang sudah ada sebelum instalasi
+pertama, dan sebuah `Warning:` menyebut bahwa tidak ada instalasi yang memakainya sekarang.
 
 Alat yang dipasang dua kali, dengan folder home Anda dieja dalam dua cara (melalui tautan ke
 sana, misalnya), dihitung sebagai dua instalasi di sini. Melakukan rollback salah satunya bisa membuang berkas yang
@@ -97,8 +99,12 @@ masih diperlukan yang lain. Sesudahnya, dengan home Anda dieja dengan cara lain,
   dihitung sebagai tautan. Buat tautan itu mengarah ke folder di dalam direktori home Anda, atau
   ganti dengan foldernya sendiri, lalu jalankan lagi. Folder yang Anda eja sebagai
   path di luar direktori home Anda diikuti.
-- Catatan instalasi yang dapat memakai folder bersama tidak bisa dibaca. Perbaiki
-  catatan itu, lalu jalankan lagi.
+- Catatan instalasi yang dapat memakai folder bersama tidak bisa dibaca. Kesalahannya
+  menyebut catatan itu. Perbaiki
+  [catatannya](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), lalu
+  jalankan lagi.
+- Sistem tidak mau membuka folder bersama. Beri akun Anda akses ke folder itu, lalu
+  jalankan lagi.
 
 ## Opsi
 
@@ -155,7 +161,7 @@ Kode kesalahan untuk satu harness:
 | `rollback.no_record` | Tidak ada instalasi yang cocok yang tercatat. |
 | `rollback.already_reversed` | `--install-id` itu sudah di-rollback atau dicopot. Tidak ada yang berubah. |
 | `rollback.ledger_corrupt` | Catatan instalasi harness rusak. |
-| `ledger.unreadable` | Sistem tidak mau membuka catatan instalasi harness. |
+| `ledger.unreadable` | Sistem tidak mau membuka catatan instalasi harness, atau tidak mengizinkan Apothem menambahkan isinya. |
 | `rollback.conflicting_selectors` | Anda memberikan `--install-id` dan `--last` sekaligus. |
 | `rollback.confirmation_required` | Perintah tidak dapat bertanya, dan `--yes` tidak diberikan. |
 

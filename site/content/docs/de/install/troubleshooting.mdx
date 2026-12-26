@@ -537,11 +537,12 @@ nicht, wenn die Meldung Markierungszeilen nennt:
 
 ### Apothem kann das Installationsprotokoll nicht lesen
 
-Jeder Harness hat ein Installationsprotokoll, `~/.apothem/state/<harness>/ledger.jsonl`. Es
-hält fest, was jede Installation geschrieben hat, damit eine Deinstallation oder ein
-Zurücksetzen es wieder entfernen kann. Kann Apothem es nicht lesen, brechen `install`,
-`update`, `diff`, `rollback` und `uninstall` ab, bevor sie eine Datei ändern, und `verify`
-und `doctor` schlagen für diesen Harness fehl. Der Fehler nennt die Datei.
+Jeder Harness hat ein Installationsprotokoll, `~/.apothem/state/<harness>/ledger.jsonl`; der
+Ordnername hat Unterstriche (`claude_code`). Es hält fest, was jede Installation geschrieben
+hat, damit eine Deinstallation oder ein Zurücksetzen es wieder entfernen kann. Kann Apothem
+es nicht lesen oder nicht hineinschreiben, brechen `install`, `update`, `rollback` und
+`uninstall` ab, bevor sie eine Datei ändern. `diff`, `verify` und `doctor` lesen es nur und
+schlagen fehl, wenn das nicht geht. Der Fehler nennt die Datei.
 
 - **Die Datei ist beschädigt.** Verschieben Sie sie in einen anderen Ordner und führen Sie
   dann `apothem update --harness <name>` aus, bei einem Projekt-Harness mit
@@ -549,6 +550,11 @@ und `doctor` schlagen für diesen Harness fehl. Der Fehler nennt die Datei.
   eine Installation aus dem alten ist nicht mehr möglich.
 - **Das System öffnet die Datei nicht.** Schließen Sie das Programm, das sie offen hält,
   oder geben Sie Ihrem Konto Zugriff darauf, und führen Sie den Befehl erneut aus.
+- **Die Meldung nennt das Protokoll eines anderen Werkzeugs.** Dieses Werkzeug kann dieselben
+  gemeinsamen Ordner verwenden. Kann Apothem nicht erkennen, wem die Dateien gehören, lässt es
+  einen Skill deshalb unverändert oder bricht eine Deinstallation ab. Reparieren Sie dieses
+  Protokoll, oder verschieben Sie es und führen Sie `apothem update` für dieses Werkzeug aus,
+  und führen Sie dann Ihren Befehl erneut aus.
 
 ### Was Apothem als seine Markierungen liest
 

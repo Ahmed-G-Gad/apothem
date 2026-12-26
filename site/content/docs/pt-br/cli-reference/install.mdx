@@ -222,15 +222,18 @@ novo é removido, e um alterado recebe de volta o conteúdo anterior. O erro ent
 `Files written: none.`, e o código de saída é `1`. O código é `2`, e `status` é
 `"partial"`, quando algo que a execução gravou ainda está lá:
 
-- harnesses que terminaram antes na mesma execução com `--harness all`; o erro informa a quantidade de
-  arquivos deles;
+- harnesses que terminaram antes na mesma execução com `--harness all`; o erro informa a
+  quantidade de arquivos deles;
 - um arquivo que não foi possível restaurar, por exemplo um que outro programa mantém aberto, ou uma
   pasta de skill nova que outra instalação usa. O erro o indica depois de `Files written:`;
 - tudo o que a execução gravou, quando só o plugin do Claude Code não pôde ser gravado ou
-  ativado.
+  ativado, ou quando a instalação não pôde ser registrada, por exemplo com o disco cheio. A
+  próxima execução registra os arquivos.
 
 Em JSON, `files_written` e as linhas `created` e `updated` listam apenas o que ainda está
-lá. Corrija o que o erro indica e execute o comando de novo.
+lá. Corrija o que o erro indica e execute o comando de novo. O `--dry-run` e o
+[`apothem diff`](/docs/cli-reference/diff) já avisam de um arquivo que está onde é preciso uma
+pasta.
 
 ### Um arquivo que o Apothem não pode gravar
 

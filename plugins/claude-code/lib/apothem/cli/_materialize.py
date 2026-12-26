@@ -51,7 +51,7 @@ from apothem.cli._helpers import (
     kept_listing,
 )
 from apothem.cli._json_formatter import emit_json
-from apothem.cli._ledger_state import require_readable_ledger
+from apothem.cli._ledger_state import require_ledger
 from apothem.cli._presence_gate import NO_TOOL_REASON, GateOutcome, resolve_policy
 from apothem.cli._user_level_report import (
     is_project_scope,
@@ -289,8 +289,9 @@ def _load_run_inputs(
     check and the adapter load. On a first run the gate runs before the
     starter profile is written (with the profile's defaults), so a refusal
     writes nothing. Every selected harness must have an install ledger that
-    can be read, before the clean-slate removal and the first write. Returns
-    ``None`` after emitting the expected error when any step fails.
+    can be read and added to, before the clean-slate removal and the first
+    write to that harness's files. Returns ``None`` after emitting the expected
+    error when any step fails.
     """
     first_run_entry: dict[str, object] | None = None
     try:
@@ -312,7 +313,7 @@ def _load_run_inputs(
             for harness_id in gate.kept
         ]
         for harness_id in gate.kept:
-            require_readable_ledger(harness_id)
+            require_ledger(harness_id, writing=True)
     except ProfileValidationError as exc:
         run.fail(_profile_error(exc))
         return None
@@ -511,7 +512,8 @@ def _materialize_harness(
     except home_write_guard.RealHomeWriteError:
         raise
     except OSError as exc:
-        # A folder or lock the run needs before its first write.
+        # A folder, lock or ledger the system refused; the pass wrote nothing or
+        # undid its writes.
         _fail_with_totals(run, totals, _refused_by_system(exc), project_root)
         return False
 

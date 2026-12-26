@@ -15,6 +15,7 @@ from typing import Any, Final
 
 from apothem.lib.data_home import resolve_install_data_home
 
+from .install_driver_folders import blocked_folder
 from .install_driver_types import (
     MaterializationOutcome,
     MaterializationResult,
@@ -42,8 +43,12 @@ def prospective_result(
     *before* is the current text (``None`` when the file does not exist).
 
     Returns:
-        ``created``, ``updated`` or ``unchanged``, with *detail* attached.
+        ``created``, ``updated`` or ``unchanged``, with *detail* attached; the
+        error of the write when a file is in the way of the target's folder.
     """
+    blocked = blocked_folder(target.parent, operation=operation)
+    if blocked is not None:
+        return blocked
     outcome: MaterializationOutcome
     if before is None:
         outcome = "created"

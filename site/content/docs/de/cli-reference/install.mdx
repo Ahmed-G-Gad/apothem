@@ -251,10 +251,13 @@ hat, noch da ist:
   geöffnet hält, oder ein neuer Skill-Ordner, den eine andere Installation verwendet. Der
   Fehler nennt sie nach `Files written:`;
 - alles, was der Lauf geschrieben hat, wenn sich nur das Claude-Code-Plugin nicht schreiben
-  oder aktivieren ließ.
+  oder aktivieren ließ oder wenn die Installation nicht verzeichnet werden konnte, etwa bei
+  voller Festplatte. Der nächste Lauf verzeichnet die Dateien.
 
 In JSON führen `files_written` und die Zeilen mit `created` und `updated` nur auf, was noch
-da ist. Beheben Sie, was der Fehler nennt, und führen Sie dann den Befehl erneut aus.
+da ist. Beheben Sie, was der Fehler nennt, und führen Sie dann den Befehl erneut aus. `--dry-run`
+und [`apothem diff`](/docs/cli-reference/diff) melden eine Datei, die dort steht, wo ein
+Ordner nötig ist, schon vorher.
 
 ### Eine Datei, in die Apothem nicht schreiben darf
 

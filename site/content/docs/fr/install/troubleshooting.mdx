@@ -526,11 +526,12 @@ sert à rien quand le message nomme des lignes de marqueur :
 
 ### Apothem ne peut pas lire le relevé d'installation
 
-Chaque harnais a un relevé d'installation, `~/.apothem/state/<harness>/ledger.jsonl`. Il
-note ce que chaque installation a écrit, pour qu'une désinstallation ou une annulation
-puisse le retirer. Quand Apothem ne peut pas le lire, `install`, `update`, `diff`,
-`rollback` et `uninstall` s'arrêtent avant de changer un fichier, et `verify` et `doctor`
-échouent pour ce harnais. L'erreur nomme le fichier.
+Chaque harnais a un relevé d'installation, `~/.apothem/state/<harness>/ledger.jsonl`, avec des
+tirets bas dans le nom du dossier (`claude_code`). Il note ce que chaque installation a
+écrit, pour qu'une désinstallation ou une annulation puisse le retirer. Quand Apothem ne peut
+pas le lire ou y écrire, `install`, `update`, `rollback` et `uninstall` s'arrêtent avant de
+changer un fichier. `diff`, `verify` et `doctor` ne font que le lire, et échouent quand ils
+ne le peuvent pas. L'erreur nomme le fichier.
 
 - **Le fichier est abîmé.** Déplacez-le dans un autre dossier, puis exécutez
   `apothem update --harness <name>`, avec `--project <path>` pour un harnais de projet. La
@@ -538,6 +539,10 @@ puisse le retirer. Quand Apothem ne peut pas le lire, `install`, `update`, `diff
   installation de l'ancien.
 - **Le système n'ouvre pas le fichier.** Fermez le programme qui le garde ouvert, ou
   donnez-y accès à votre compte, puis relancez la commande.
+- **Le message nomme le relevé d'un autre outil.** Cet outil peut utiliser les mêmes dossiers
+  partagés. Apothem laisse donc un skill tel quel, ou arrête une désinstallation, quand il ne
+  peut pas savoir à qui sont les fichiers. Réparez ce relevé, ou déplacez-le et lancez
+  `apothem update` pour cet outil, puis relancez votre commande.
 
 ### Ce qu'Apothem lit comme ses marqueurs
 

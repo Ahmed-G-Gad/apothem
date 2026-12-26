@@ -521,11 +521,11 @@ ajuda quando a mensagem indica linhas de marcação:
 
 ### O Apothem não consegue ler o registro de instalação
 
-Cada harness tem um registro de instalação, `~/.apothem/state/<harness>/ledger.jsonl`. Ele
-anota o que cada instalação gravou, para que uma desinstalação ou uma reversão possa retirar
-isso. Quando o Apothem não consegue lê-lo, `install`, `update`, `diff`, `rollback` e
-`uninstall` param antes de mudar um arquivo, e `verify` e `doctor` falham para esse harness.
-O erro indica o arquivo.
+Cada harness tem um registro de instalação, `~/.apothem/state/<harness>/ledger.jsonl`, com
+sublinhados no nome da pasta (`claude_code`). Ele anota o que cada instalação gravou, para
+que uma desinstalação ou uma reversão possa retirar isso. Quando o Apothem não consegue lê-lo
+ou gravar nele, `install`, `update`, `rollback` e `uninstall` param antes de mudar um arquivo.
+`diff`, `verify` e `doctor` só o leem, e falham quando não conseguem. O erro indica o arquivo.
 
 - **O arquivo está danificado.** Mova-o para outra pasta e execute
   `apothem update --harness <name>`, com `--project <path>` para um harness de projeto. A
@@ -533,6 +533,11 @@ O erro indica o arquivo.
   antigo.
 - **O sistema não abre o arquivo.** Feche o programa que o mantém aberto, ou dê acesso à sua
   conta, e execute o comando de novo.
+- **A mensagem indica o registro de outra ferramenta.** Essa ferramenta pode usar as mesmas
+  pastas compartilhadas, então o Apothem deixa um skill como está, ou interrompe uma
+  desinstalação, quando não consegue saber de quem são os arquivos. Repare esse registro, ou
+  mova-o para outro lugar e execute `apothem update` para essa ferramenta, e depois execute seu
+  comando de novo.
 
 ### O que o Apothem lê como linhas de marcação
 

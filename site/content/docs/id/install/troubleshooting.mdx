@@ -526,11 +526,12 @@ membantu bila pesannya menyebut baris penanda:
 
 ### Apothem tidak dapat membaca catatan instalasi
 
-Setiap harness punya catatan instalasi, `~/.apothem/state/<harness>/ledger.jsonl`. Catatan
-itu menyebut apa yang ditulis setiap instalasi, agar pencopotan atau rollback dapat
-menariknya kembali. Bila Apothem tidak dapat membacanya, `install`, `update`, `diff`,
-`rollback`, dan `uninstall` berhenti sebelum mengubah berkas, dan `verify` serta `doctor`
-gagal untuk harness itu. Kesalahannya menyebut berkas itu.
+Setiap harness punya catatan instalasi, `~/.apothem/state/<harness>/ledger.jsonl`, dengan garis
+bawah pada nama foldernya (`claude_code`). Catatan itu menyebut apa yang ditulis setiap
+instalasi, agar pencopotan atau rollback dapat menariknya kembali. Bila Apothem tidak dapat
+membacanya atau menulis ke dalamnya, `install`, `update`, `rollback`, dan `uninstall` berhenti
+sebelum mengubah berkas. `diff`, `verify`, dan `doctor` hanya membacanya, dan gagal bila tidak
+bisa. Kesalahannya menyebut berkas itu.
 
 - **Berkasnya rusak.** Pindahkan ke folder lain, lalu jalankan
   `apothem update --harness <name>`, dengan `--project <path>` untuk harness proyek.
@@ -538,6 +539,10 @@ gagal untuk harness itu. Kesalahannya menyebut berkas itu.
   lagi mungkin.
 - **Sistem tidak mau membuka berkas itu.** Tutup program yang menahannya, atau beri akun
   Anda akses ke berkas itu, lalu jalankan lagi perintahnya.
+- **Pesannya menyebut catatan alat lain.** Alat itu dapat memakai folder bersama yang sama, jadi
+  Apothem membiarkan sebuah skill, atau menghentikan pencopotan, bila tidak dapat mengetahui
+  milik siapa berkasnya. Perbaiki catatan itu, atau pindahkan lalu jalankan `apothem update`
+  untuk alat itu, kemudian jalankan lagi perintah Anda.
 
 ### Apa yang dibaca Apothem sebagai penandanya
 

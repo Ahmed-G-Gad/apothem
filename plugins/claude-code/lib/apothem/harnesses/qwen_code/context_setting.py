@@ -34,6 +34,7 @@ from apothem.harnesses._shared.install_driver_types import (
     _result,
 )
 from apothem.lib import install_ledger
+from apothem.lib.harness_materializer import split_bom
 
 _HARNESS_NAME: Final[str] = "qwen_code"
 
@@ -52,7 +53,7 @@ _OPERATION: Final[str] = "context_file_name"
 def _strict_settings(path: Path) -> dict[str, object] | None:
     """Return the settings at *path*, or ``None`` when they are not plain JSON."""
     try:
-        parsed = json.loads(path.read_text(encoding="utf-8"))
+        parsed = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return None
     return parsed if isinstance(parsed, dict) else None
@@ -172,7 +173,9 @@ def restore_replaced_file_name(
     if not isinstance(section, dict):  # pragma: no cover - _file_name read it
         return ()
     section[CONTEXT_FILE_PATH[1]] = value
+    before = config_path.read_text(encoding="utf-8")
     text = json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
+    text = split_bom(before)[0] + text
     message = (
         f"{dotted} set back to {json.dumps(value, ensure_ascii=False)}, the value "
         "an earlier Apothem install had replaced."
@@ -180,7 +183,7 @@ def restore_replaced_file_name(
     if dry_run:
         result = prospective_result(
             config_path,
-            before=config_path.read_text(encoding="utf-8"),
+            before=before,
             after=text,
             operation=_OPERATION,
         )

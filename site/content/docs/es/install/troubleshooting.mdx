@@ -523,11 +523,12 @@ cuando el mensaje nombra líneas marcadoras:
 
 ### Apothem no puede leer el registro de instalación
 
-Cada harness tiene un registro de instalación, `~/.apothem/state/<harness>/ledger.jsonl`.
-Anota lo que escribió cada instalación, para que una desinstalación o una reversión pueda
-quitarlo. Cuando Apothem no puede leerlo, `install`, `update`, `diff`, `rollback` y
-`uninstall` se detienen antes de cambiar un archivo, y `verify` y `doctor` fallan para ese
-harness. El error nombra el archivo.
+Cada harness tiene un registro de instalación, `~/.apothem/state/<harness>/ledger.jsonl`, con
+guiones bajos en el nombre de la carpeta (`claude_code`). Anota lo que escribió cada
+instalación, para que una desinstalación o una reversión pueda quitarlo. Cuando Apothem no
+puede leerlo o escribir en él, `install`, `update`, `rollback` y `uninstall` se detienen antes
+de cambiar un archivo. `diff`, `verify` y `doctor` solo lo leen, y fallan cuando no pueden. El
+error nombra el archivo.
 
 - **El archivo está dañado.** Muévelo a otra carpeta y ejecuta
   `apothem update --harness <name>`, con `--project <path>` para un harness de proyecto. La
@@ -535,6 +536,11 @@ harness. El error nombra el archivo.
   antiguo.
 - **El sistema no abre el archivo.** Cierra el programa que lo mantiene abierto, o da acceso
   a tu cuenta, y vuelve a ejecutar el comando.
+- **El mensaje nombra el registro de otra herramienta.** Esa herramienta puede usar las mismas
+  carpetas compartidas, así que Apothem deja un skill como está, o detiene una
+  desinstalación, cuando no puede saber de quién son los archivos. Repara ese registro, o
+  muévelo a otro sitio y ejecuta `apothem update` para esa herramienta, y vuelve a ejecutar tu
+  comando.
 
 ### Qué lee Apothem como sus marcadores
 

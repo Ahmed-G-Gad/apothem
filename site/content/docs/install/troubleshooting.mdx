@@ -524,16 +524,20 @@ not help when the message names marker lines:
 
 ### Apothem cannot read the install record
 
-Each harness has an install record, `~/.apothem/state/<harness>/ledger.jsonl`. It says what every
-install wrote, so an uninstall or a rollback can take that back. When Apothem cannot read it, `install`,
-`update`, `diff`, `rollback` and `uninstall` stop before they change a file, and `verify` and `doctor`
-fail for that harness. The error names the file.
+Each harness has an install record, `~/.apothem/state/<harness>/ledger.jsonl`, with underscores in the
+folder name (`claude_code`). It says what every install wrote, so an uninstall or a rollback can take
+that back. When Apothem cannot read it or write to it, `install`, `update`, `rollback` and `uninstall`
+stop before they change a file. `diff`, `verify` and `doctor` only read it, and fail when they cannot.
+The error names the file.
 
 - **The file is damaged.** Move it to another folder, then run `apothem update --harness <name>`, with
   `--project <path>` for a project harness. The update starts a new record. A rollback to an install in
   the old one is no longer possible.
 - **The system will not open the file.** Close the program that holds it, or give your account access to
   it, then run the command again.
+- **The message names the record of another tool.** That tool can use the same shared folders, so
+  Apothem leaves a skill alone, or stops an uninstall, when it cannot tell whose the files are. Repair
+  that record, or move it away and run `apothem update` for that tool, then run your command again.
 
 ### What Apothem reads as its markers
 

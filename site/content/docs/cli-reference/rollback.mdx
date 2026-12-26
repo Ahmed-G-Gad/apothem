@@ -73,10 +73,12 @@ Several tools use the same skills folders and `~/.config/apothem/`. A file or fo
 stays as it is while another install uses that version of it. When you updated two tools and
 roll one back, a `Warning:` names what stays and the install that uses it. Roll that install
 back too, and the earlier versions come back, whichever of the two updates backed them up.
-The last install that uses a file or folder takes it out.
+A skill you had edited before the updates comes back with your edits. The last install that
+uses a file or folder takes it out.
 
 Where the backup of an earlier version is gone, or you edited a file since, it stays as it is,
-with a `Warning:`. A folder you put back yourself is yours and stays.
+with a `Warning:`. A folder you put back yourself is yours and stays. So does one that was there
+before the first install, and a `Warning:` says that no install uses it now.
 
 A tool installed twice, with your home folder spelled two ways (through a link to
 it, say), counts as two installs here. Rolling back one can remove files the
@@ -91,8 +93,11 @@ other still needs. Afterwards, with your home spelled the other way, run
   counts as a link. Make the link lead to a folder inside your home directory, or
   replace it with the folder itself, then run it again. A folder you spell as a
   path outside your home directory is followed.
-- The record of an install that could use a shared folder cannot be read. Repair
-  the record, then run it again.
+- The record of an install that could use a shared folder cannot be read. The error
+  names it. Repair [the record](/docs/install/troubleshooting#apothem-cannot-read-the-install-record),
+  then run it again.
+- The system will not open a shared folder. Give your account access to it, then run
+  it again.
 
 ## Options
 
@@ -149,7 +154,7 @@ Error codes for a single harness:
 | `rollback.no_record` | No matching install is recorded. |
 | `rollback.already_reversed` | That `--install-id` was already rolled back or uninstalled. Nothing changes. |
 | `rollback.ledger_corrupt` | The harness's install record is damaged. |
-| `ledger.unreadable` | The system will not open the harness's install record. |
+| `ledger.unreadable` | The system will not open the harness's install record, or let Apothem add to it. |
 | `rollback.conflicting_selectors` | You passed both `--install-id` and `--last`. |
 | `rollback.confirmation_required` | The command could not ask, and `--yes` was not passed. |
 

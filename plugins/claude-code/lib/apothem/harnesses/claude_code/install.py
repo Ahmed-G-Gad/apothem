@@ -153,7 +153,7 @@ def _recorded_statusline_digests(folder: Path) -> dict[str, set[str]]:
 def _statusline_command(harness_root: Path) -> str:
     """Return the ``statusLine`` command of the user's settings, or ``""``."""
     try:
-        settings = json.loads((harness_root / "settings.json").read_text("utf-8"))
+        settings = json.loads((harness_root / "settings.json").read_text("utf-8-sig"))
     except (OSError, ValueError):
         return ""
     status = settings.get("statusLine") if isinstance(settings, dict) else None

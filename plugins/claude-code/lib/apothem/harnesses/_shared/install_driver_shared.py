@@ -266,12 +266,15 @@ def retained_result(
     )
 
 
-def _unreadable_result(target: Path | str) -> MaterializationResult:
+def _unreadable_result(
+    target: Path | str, fault: Exception | None
+) -> MaterializationResult:
     return _result(
         "unchanged",
         "shared_retained",
         Path(target),
-        "kept: the install ledger could not be read, so other installs may use it",
+        f"kept: an install ledger could not be read ({fault}), so other installs "
+        "may use it",
     )
 
 
@@ -296,6 +299,7 @@ class UserLevelGate:
     bases: dict[str, Path] = field(default_factory=dict)
     same_install: tuple[str, ...] = ()  # see holder_index's *also*
     _index: HolderIndex | None = None
+    _fault: Exception | None = None  # why the ledgers could not be read
     _loaded: bool = False
     _released: set[str] = field(default_factory=set)
     _memo: dict[str, str] = field(default_factory=dict)  # see path_key
@@ -387,8 +391,8 @@ class UserLevelGate:
                     also=self.same_install,
                     memo=self._memo,
                 )
-            except (install_ledger.LedgerError, OSError, ValueError):
-                self._index = None
+            except (install_ledger.LedgerError, OSError, ValueError) as exc:
+                self._fault = exc
         return self._index
 
     def retained(self, path: str | Path) -> MaterializationResult | None:
@@ -402,9 +406,20 @@ class UserLevelGate:
         """
         index = self._holders()
         if index is None:
-            return _unreadable_result(path)
+            return _unreadable_result(path, self._fault)
         holders = index.holders_of(path)
         return retained_result(path, holders) if holders else None
+
+    def users(self, path: str | Path) -> tuple[str, ...]:
+        """Return the label of each other install that holds *path*.
+
+        Returns:
+            The labels; empty when none holds it or the ledger cannot be read.
+        """
+        index = self._holders()
+        if index is None:
+            return ()
+        return tuple(holder.label for holder in index.holders_of(path))
 
     def recorded_elsewhere(
         self, path: str | Path
@@ -433,16 +448,16 @@ class UserLevelGate:
             The error, or ``None`` when the caller may go on.
         """
         covered = [path for path in paths if self.covers(path)]
-        if not covered or self._holders() is not None:
+        if not covered or self._holders() is not None or self._fault is None:
             return None
         return _result(
             "error",
             "shared_retained",
             Path(covered[0]),
-            "stopped before changing anything: the install ledger could not be "
-            "read, so Apothem cannot tell whether other installs use the shared "
-            "folders in your home; repair or move the unreadable ledger, then run "
-            "the command again",
+            "stopped before changing anything: an install ledger could not be read "
+            f"({self._fault}), so Apothem cannot tell whether other installs use the "
+            f"shared folders in your home; {install_ledger.way_out(self._fault)}, "
+            "then run the command again",
         )
 
     def inherited(self, path: str | Path, record: LedgerRecord) -> bool:

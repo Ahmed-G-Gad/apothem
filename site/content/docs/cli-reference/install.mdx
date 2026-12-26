@@ -223,10 +223,13 @@ file goes, a changed one gets its earlier content back. The error then says
 - a file the undo could not put back, for example one another program holds open, or a
   new skill folder another install uses. The error names it after `Files written:`;
 - everything the run wrote, when only the Claude Code plugin could not be written or
-  turned on.
+  turned on, or when the install could not be recorded, for example on a full disk. The
+  next run records the files.
 
 In JSON, `files_written` and the `created` and `updated` rows list only what is still
-there. Fix what the error names, then run the command again.
+there. Fix what the error names, then run the command again. `--dry-run` and
+[`apothem diff`](/docs/cli-reference/diff) already report a file that stands where a
+folder is needed.
 
 ### A file Apothem may not write
 

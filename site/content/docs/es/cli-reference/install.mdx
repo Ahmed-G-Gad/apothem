@@ -224,13 +224,17 @@ nuevo se elimina y uno cambiado recupera su contenido anterior. El error dice en
 
 - los harnesses que terminaron antes en la misma ejecución con `--harness all`; el error da su
   número de archivos;
-- un archivo que no se pudo devolver a su estado anterior, por ejemplo uno que otro programa mantiene abierto, o una
-  carpeta de skill nueva que usa otra instalación. El error lo nombra después de `Files written:`;
+- un archivo que no se pudo devolver a su estado anterior, por ejemplo uno que otro programa
+  mantiene abierto, o una carpeta de skill nueva que usa otra instalación. El error lo
+  nombra después de `Files written:`;
 - todo lo que escribió la ejecución, cuando lo único que no se pudo escribir o activar fue el
-  plugin de Claude Code.
+  plugin de Claude Code, o cuando la instalación no se pudo registrar, por ejemplo con el
+  disco lleno. La siguiente ejecución registra los archivos.
 
 En JSON, `files_written` y las filas `created` y `updated` enumeran solo lo que sigue
-ahí. Corrige lo que nombra el error y vuelve a ejecutar el comando.
+ahí. Corrige lo que nombra el error y vuelve a ejecutar el comando. `--dry-run` y
+[`apothem diff`](/docs/cli-reference/diff) ya avisan de un archivo que está donde hace falta una
+carpeta.
 
 ### Un archivo que Apothem no puede escribir
 

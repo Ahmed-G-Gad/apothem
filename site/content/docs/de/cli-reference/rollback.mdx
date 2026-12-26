@@ -84,12 +84,15 @@ oder ein Ordner dort bleibt unverändert, solange eine andere Installation diese
 verwendet. Haben Sie zwei Werkzeuge aktualisiert und setzen eines zurück, nennt eine
 `Warning:`, was bleibt und welche Installation es verwendet. Setzen Sie auch diese
 Installation zurück, dann kommen die früheren Fassungen wieder, ganz gleich, welche der
-beiden Aktualisierungen sie gesichert hat. Die letzte Installation, die eine Datei oder
+beiden Aktualisierungen sie gesichert hat. Ein Skill, den Sie vor den Aktualisierungen
+bearbeitet hatten, kommt mit Ihren Änderungen zurück. Die letzte Installation, die eine Datei oder
 einen Ordner verwendet, entfernt sie.
 
 Ist die Sicherung einer früheren Fassung nicht mehr da oder haben Sie eine Datei seitdem
 bearbeitet, bleibt sie, wie sie ist, mit einer `Warning:`. Ein Ordner, den Sie selbst
-zurückgelegt haben, gehört Ihnen und bleibt.
+zurückgelegt haben, gehört Ihnen und bleibt. Dasselbe gilt für einen Ordner, der schon vor
+der ersten Installation da war; eine `Warning:` sagt dann, dass ihn keine Installation mehr
+verwendet.
 
 Ein zweimal installiertes Werkzeug, bei dem Ihr Home-Verzeichnis auf zwei Arten
 geschrieben ist (etwa durch einen Link darauf), zählt hier als zwei Installationen. Das
@@ -108,8 +111,11 @@ machen.
   dann den Befehl erneut aus. Einem Ordner, den Sie als Pfad außerhalb Ihres
   Home-Verzeichnisses schreiben, wird gefolgt.
 - Das Protokoll einer Installation, die einen gemeinsamen Ordner verwenden könnte, kann
-  nicht gelesen werden. Reparieren Sie das Protokoll und führen Sie dann den Befehl erneut
-  aus.
+  nicht gelesen werden. Der Fehler nennt es. Reparieren Sie [das
+  Protokoll](/docs/install/troubleshooting#apothem-cannot-read-the-install-record) und
+  führen Sie dann den Befehl erneut aus.
+- Das System öffnet einen gemeinsamen Ordner nicht. Geben Sie Ihrem Konto Zugriff darauf und
+  führen Sie dann den Befehl erneut aus.
 
 ## Optionen
 
@@ -166,7 +172,7 @@ Fehlercodes für einen einzelnen Harness:
 | `rollback.no_record` | Keine passende Installation ist protokolliert. |
 | `rollback.already_reversed` | Dieses `--install-id` wurde bereits zurückgesetzt oder deinstalliert. Nichts ändert sich. |
 | `rollback.ledger_corrupt` | Das Installationsprotokoll des Harness ist beschädigt. |
-| `ledger.unreadable` | Das System öffnet das Installationsprotokoll des Harness nicht. |
+| `ledger.unreadable` | Das System öffnet das Installationsprotokoll des Harness nicht oder lässt Apothem nichts hinzufügen. |
 | `rollback.conflicting_selectors` | Sie haben sowohl `--install-id` als auch `--last` angegeben. |
 | `rollback.confirmation_required` | Der Befehl konnte nicht fragen, und `--yes` wurde nicht angegeben. |
 

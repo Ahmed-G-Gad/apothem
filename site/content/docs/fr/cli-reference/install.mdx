@@ -228,14 +228,17 @@ nouveau fichier disparaît, un fichier modifié retrouve son contenu antérieur.
 
 - des harnais terminés plus tôt dans la même exécution avec `--harness all` ; l'erreur donne leur
   nombre de fichiers ;
-- un fichier que l'annulation n'a pas pu remettre en place, par exemple un fichier qu'un autre
-  programme garde ouvert, ou un nouveau dossier de skill qu'une autre installation utilise. L'erreur le
-  nomme après `Files written:` ;
+- un fichier que l'annulation n'a pas pu remettre en place, par exemple un fichier qu'un
+  autre programme garde ouvert, ou un nouveau dossier de skill qu'une autre installation
+  utilise. L'erreur le nomme après `Files written:` ;
 - tout ce que l'exécution a écrit, quand seul le plugin Claude Code n'a pas pu être écrit ou
-  activé.
+  activé, ou quand l'installation n'a pas pu être consignée, par exemple sur un disque plein.
+  L'exécution suivante consigne les fichiers.
 
 En JSON, `files_written` et les lignes `created` et `updated` ne listent que ce qui est encore
-là. Corrigez ce que nomme l'erreur, puis relancez la commande.
+là. Corrigez ce que nomme l'erreur, puis relancez la commande. `--dry-run` et
+[`apothem diff`](/docs/cli-reference/diff) signalent déjà un fichier qui se trouve là où il faut
+un dossier.
 
 ### Un fichier qu'Apothem ne peut pas écrire
 

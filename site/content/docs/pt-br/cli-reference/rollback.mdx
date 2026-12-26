@@ -76,11 +76,13 @@ Várias ferramentas usam as mesmas pastas de skills e `~/.config/apothem/`. Um a
 pasta ali fica como está enquanto outra instalação usar essa versão. Quando você atualizou
 duas ferramentas e reverte uma, um `Warning:` indica o que fica e a instalação que o usa.
 Reverta também essa instalação, e as versões anteriores voltam, seja qual for a atualização
-que fez a cópia delas. A última instalação que usa um arquivo ou uma pasta é a que o retira.
+que fez a cópia delas. Um skill que você tinha editado antes das atualizações volta com as
+suas edições. A última instalação que usa um arquivo ou uma pasta é a que o retira.
 
 Quando a cópia de segurança de uma versão anterior não existe mais, ou você editou um
 arquivo desde então, ele fica como está, com um `Warning:`. Uma pasta que você mesmo colocou
-de volta é sua e permanece.
+de volta é sua e permanece. A que já estava lá antes da primeira instalação também permanece, e um
+`Warning:` diz que nenhuma instalação a usa agora.
 
 Uma ferramenta instalada duas vezes, com a sua pasta do usuário escrita de duas formas (por meio de um link para
 ela, por exemplo), conta aqui como duas instalações. Reverter uma pode remover arquivos de que a
@@ -95,8 +97,11 @@ outra ainda precisa. Depois disso, com a sua pasta do usuário escrita da outra 
   conta como link. Faça o link apontar para uma pasta dentro da sua pasta do usuário, ou
   substitua-o pela própria pasta, e execute de novo. Uma pasta que você escreve como um
   caminho fora da sua pasta do usuário é seguida.
-- O registro de uma instalação que poderia usar uma pasta compartilhada não pode ser lido. Repare
-  o registro e execute de novo.
+- O registro de uma instalação que poderia usar uma pasta compartilhada não pode ser lido. O
+  erro indica qual é. Repare [o
+  registro](/docs/install/troubleshooting#apothem-cannot-read-the-install-record) e execute
+  de novo.
+- O sistema não abre uma pasta compartilhada. Dê acesso à sua conta e execute de novo.
 
 ## Opções
 
@@ -153,7 +158,7 @@ Códigos de erro para um único harness:
 | `rollback.no_record` | Não há instalação correspondente registrada. |
 | `rollback.already_reversed` | Aquele `--install-id` já foi revertido ou desinstalado. Nada muda. |
 | `rollback.ledger_corrupt` | O registro de instalação do harness está danificado. |
-| `ledger.unreadable` | O sistema não abre o registro de instalação do harness. |
+| `ledger.unreadable` | O sistema não abre o registro de instalação do harness, ou não deixa o Apothem acrescentar nada a ele. |
 | `rollback.conflicting_selectors` | Você passou `--install-id` e `--last` juntas. |
 | `rollback.confirmation_required` | O comando não pôde perguntar, e `--yes` não foi passada. |
 

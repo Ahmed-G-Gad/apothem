@@ -78,11 +78,13 @@ ou un dossier qui s'y trouve reste tel quel tant qu'une autre installation en ut
 version. Quand vous avez mis à jour deux outils et que vous en annulez un, une `Warning:`
 nomme ce qui reste et l'installation qui l'utilise. Annulez aussi cette installation, et les
 versions antérieures reviennent, quelle que soit celle des deux mises à jour qui les a
-sauvegardées. La dernière installation qui utilise un fichier ou un dossier le retire.
+sauvegardées. Un skill que vous aviez modifié avant les mises à jour revient avec vos
+modifications. La dernière installation qui utilise un fichier ou un dossier le retire.
 
 Quand la sauvegarde d'une version antérieure a disparu, ou que vous avez modifié un fichier
 depuis, il reste tel quel, avec une `Warning:`. Un dossier que vous avez remis vous-même est
-à vous et reste.
+à vous et reste. Celui qui était là avant la première installation reste aussi, et une
+`Warning:` dit qu'aucune installation ne l'utilise maintenant.
 
 Un outil installé deux fois, avec votre dossier personnel écrit de deux façons (par exemple à travers
 un lien), compte ici comme deux installations. En annuler une peut supprimer des fichiers dont l'autre
@@ -97,8 +99,12 @@ a encore besoin. Ensuite, avec votre dossier personnel écrit de l'autre façon,
   compte comme un lien. Faites mener le lien vers un dossier situé dans votre dossier personnel, ou
   remplacez-le par le dossier lui-même, puis relancez la commande. Un dossier que vous écrivez comme
   un chemin hors de votre dossier personnel est suivi.
-- Le relevé d'une installation qui pourrait utiliser un dossier partagé ne peut pas être lu. Réparez
-  le relevé, puis relancez la commande.
+- Le relevé d'une installation qui pourrait utiliser un dossier partagé ne peut pas être lu.
+  L'erreur le nomme. Réparez [le
+  relevé](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), puis
+  relancez la commande.
+- Le système n'ouvre pas un dossier partagé. Donnez-y accès à votre compte, puis relancez la
+  commande.
 
 ## Options
 
@@ -155,7 +161,7 @@ Codes d'erreur pour un seul harnais :
 | `rollback.no_record` | Aucune installation correspondante n'est enregistrée. |
 | `rollback.already_reversed` | Cet `--install-id` a déjà été annulé ou désinstallé. Rien ne change. |
 | `rollback.ledger_corrupt` | Le relevé d'installation du harnais est abîmé. |
-| `ledger.unreadable` | Le système n'ouvre pas le relevé d'installation du harnais. |
+| `ledger.unreadable` | Le système n'ouvre pas le relevé d'installation du harnais, ou ne laisse pas Apothem y ajouter une ligne. |
 | `rollback.conflicting_selectors` | Vous avez passé à la fois `--install-id` et `--last`. |
 | `rollback.confirmation_required` | La commande ne pouvait pas demander, et `--yes` n'a pas été passé. |
 

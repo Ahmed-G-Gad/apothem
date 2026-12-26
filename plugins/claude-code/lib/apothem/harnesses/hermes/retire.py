@@ -73,7 +73,7 @@ def _only_apothems(config: Path, target: install_ledger.LedgerTarget) -> bool:
     if target.owned is None:
         return False
     try:
-        text = config.read_text(encoding="utf-8")
+        text = config.read_text(encoding="utf-8-sig")
         header = _leading_comment_block(materialize_at(config, {}))
         if _yaml_has_operator_comments(text, header):
             return False

@@ -12,6 +12,7 @@ take, and a managed block in a file no install record lists.
 from __future__ import annotations
 
 import contextlib
+import os
 import shutil
 from collections.abc import Collection
 from dataclasses import dataclass
@@ -22,6 +23,7 @@ from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.harness_materializer import extract_managed_block, whole_blocks
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 from apothem.lib.next_command import ANY_UNINSTALL, ANY_UPDATE
+from apothem.lib.propagation import USER_LEVEL_PREFIXES, user_home
 
 from .install_driver_blockfiles import BOLT_ON_ANCHORS as BOLT_ON_ANCHORS
 from .install_driver_blocks import (
@@ -32,6 +34,7 @@ from .install_driver_blocks import (
     whole_block_left,
 )
 from .install_driver_blocktext import unlisted_block_report
+from .install_driver_pathsafety import _is_lexically_within
 from .install_driver_types import (
     MaterializationResult,
     _handle_rm_error,
@@ -347,6 +350,25 @@ def _block_left(entry: LedgerTarget) -> bool:
     )
 
 
+def _shared_and_replaced(entry: LedgerTarget) -> bool:
+    """Return True when *entry* is a shared path in the home whose backup is there.
+
+    An install that is reversed leaves such a path as it wrote it while another
+    install uses it. What stood there before is then only in this backup, so it
+    stays for the last of them to put back. Once the path is gone, nothing is
+    left to put back.
+    """
+    return (
+        entry.backup_ref is not None
+        and any(
+            _is_lexically_within(Path(entry.path), user_home() / prefix)
+            for prefix in USER_LEVEL_PREFIXES
+        )
+        and os.path.lexists(entry.path)
+        and os.path.lexists(entry.backup_ref)
+    )
+
+
 def prune_history(
     harness_name: str, *, keep: int = BACKUP_KEEP, dry_run: bool = False
 ) -> RetentionReport:
@@ -376,6 +398,7 @@ def prune_history(
         keep_installs=keep,
         dry_run=dry_run,
         still_there=_block_left,
+        replaced=_shared_and_replaced,
     )
     referenced = _referenced_timestamps(kept_records) | _referenced_timestamps(
         _latest_installs(before)

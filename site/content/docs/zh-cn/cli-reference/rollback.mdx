@@ -48,9 +48,9 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
 
 ### 用户主目录中的共享文件夹
 
-多个工具共用同样的技能文件夹和 `~/.config/apothem/`。只要另一个安装还在使用其中某个文件或文件夹的这个版本，它就保持原样。如果你更新了两个工具而只回滚其中一个，会有一条 `Warning:` 指出保留了什么，以及哪个安装在使用它。把那个安装也回滚，较早的版本就会恢复，不论是两次更新中的哪一次备份了它们。最后一个使用某个文件或文件夹的安装会把它移除。
+多个工具共用同样的技能文件夹和 `~/.config/apothem/`。只要另一个安装还在使用其中某个文件或文件夹的这个版本，它就保持原样。如果你更新了两个工具而只回滚其中一个，会有一条 `Warning:` 指出保留了什么，以及哪个安装在使用它。把那个安装也回滚，较早的版本就会恢复，不论是两次更新中的哪一次备份了它们。你在更新之前编辑过的技能会连同你的改动一起恢复。最后一个使用某个文件或文件夹的安装会把它移除。
 
-如果较早版本的备份已不存在，或你在此之后编辑过某个文件，它会保持原样，并给出 `Warning:`。你自己放回的文件夹属于你，会保留。
+如果较早版本的备份已不存在，或你在此之后编辑过某个文件，它会保持原样，并给出 `Warning:`。你自己放回的文件夹属于你，会保留。第一次安装之前就在那里的文件夹也会保留，并有一条 `Warning:` 说明现在没有安装在使用它。
 
 同一个工具安装两次，而你的用户主目录用了两种写法（例如通过指向它的链接），在这里算两次安装。回滚其中一次可能移除另一次仍需要的文件。之后，用主目录的另一种写法运行
 `apothem update` 修复那次安装，或运行 `apothem rollback` 把它也撤销。
@@ -60,7 +60,8 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
 - `rollback refused: target path crosses a link`（退出码 `1`）：某个链接使该工具的配置文件夹指向你用户主目录之外，例如
   `CODEX_HOME` 为 `~/work/tool`，而 `~/work` 链接到另一个驱动器。在 Windows
   上，联接点（junction）算作链接。让链接指向用户主目录内部的文件夹，或用该文件夹本身替换链接，然后重新运行。你直接写成用户主目录之外路径的文件夹会被跟随。
-- 某个可能使用共享文件夹的安装的记录读不了。修复该记录，然后重新运行。
+- 某个可能使用共享文件夹的安装的记录读不了。错误信息会指出它。修复[该记录](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)，然后重新运行。
+- 系统无法打开某个共享文件夹。让你的账户有权访问它，然后重新运行。
 
 ## 选项
 
@@ -116,7 +117,7 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
 | `rollback.no_record` | 没有记录到匹配的安装。 |
 | `rollback.already_reversed` | 该 `--install-id` 已经回滚或卸载。什么都不改变。 |
 | `rollback.ledger_corrupt` | 该工具的安装记录已损坏。 |
-| `ledger.unreadable` | 系统无法打开该工具的安装记录。 |
+| `ledger.unreadable` | 系统无法打开该工具的安装记录，或不允许 Apothem 向其中添加内容。 |
 | `rollback.conflicting_selectors` | 你同时传入了 `--install-id` 和 `--last`。 |
 | `rollback.confirmation_required` | 命令无法询问，且未传入 `--yes`。 |
 

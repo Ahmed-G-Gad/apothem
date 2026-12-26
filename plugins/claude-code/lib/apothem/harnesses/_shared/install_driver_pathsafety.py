@@ -423,47 +423,6 @@ def _leads_to(link: Path) -> str:
         return _path_text(link)
 
 
-def blocking_file(path: Path) -> Path | None:
-    """Return the nearest of *path* and its parents that exists and is no folder."""
-    chain = (path, *path.parents)
-    return next((item for item in chain if item.exists() and not item.is_dir()), None)
-
-
-def _ensure_directory(path: Path, *, operation: str) -> MaterializationResult | None:
-    """Create *path* and its parents; return an error result when that is impossible.
-
-    The result names the existing path that is not a folder (``~/.agents``
-    left as a file, say) when that is what blocks the install, so the operator
-    sees which path to move.
-    """
-    try:
-        path.mkdir(parents=True, exist_ok=True)
-    except OSError as exc:
-        blocker = blocking_file(path)
-        reason = (
-            f"{blocker} exists and is not a folder; move it, then run the command again"
-            if blocker is not None
-            else str(exc)
-        )
-        return _result(
-            "error",
-            operation,
-            path,
-            f"could not create {path}: {reason}",
-            detail={"blocking_path": _path_text(blocker)} if blocker else None,
-        )
-    return None
-
-
-def _prepare_target_directory(
-    path: Path, *, allowed_root: Path, operation: str
-) -> MaterializationResult | None:
-    """Validate *path* against *allowed_root*, then create it; an error result if either fails."""
-    return _validate_target_path(
-        path, allowed_root=allowed_root, operation=operation
-    ) or _ensure_directory(path, operation=operation)
-
-
 def _root_for(harness_root: Path | None, project_root: Path | None) -> Path:
     """Return the active install root, preferring the user-scope harness root."""
     root = harness_root if harness_root is not None else project_root

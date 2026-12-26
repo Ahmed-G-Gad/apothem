@@ -233,7 +233,7 @@ def _remove_skeleton(
 def _skeleton(config: Path) -> bool:
     """Return True when *config* holds only Apothem's ``$schema`` and no entries."""
     try:
-        document = json.loads(config.read_text(encoding="utf-8"))
+        document = json.loads(config.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return False
     if not isinstance(document, dict) or not set(document) <= {
