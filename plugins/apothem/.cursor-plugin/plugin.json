@@ -1,6 +1,6 @@
 {
   "name": "apothem",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "description": "Install and manage the Apothem shared profile from Grok Build: one source for rules, commands, skills, hooks and helper agents across twenty AI coding tools.",
   "author": {
     "name": "Ahmed G. Gad",

@@ -15,10 +15,10 @@ Run Apothem with `npx` (needs Node.js, and Python 3.10+ with
 the `click` and `rich` packages, on the `PATH`):
 
 ```bash
-npx @ahmed-g-gad/apothem@1.6.0 install   --harness qwen-code
-npx @ahmed-g-gad/apothem@1.6.0 verify    --harness qwen-code
-npx @ahmed-g-gad/apothem@1.6.0 update    --harness qwen-code
-npx @ahmed-g-gad/apothem@1.6.0 uninstall --harness qwen-code
+npx @ahmed-g-gad/apothem@2.0.0 install   --harness qwen-code
+npx @ahmed-g-gad/apothem@2.0.0 verify    --harness qwen-code
+npx @ahmed-g-gad/apothem@2.0.0 update    --harness qwen-code
+npx @ahmed-g-gad/apothem@2.0.0 uninstall --harness qwen-code
 ```
 
 `install` materializes the profile into Qwen Code's user-global configuration

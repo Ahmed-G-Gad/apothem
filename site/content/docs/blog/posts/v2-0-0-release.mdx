@@ -1,0 +1,59 @@
+---
+title: "Apothem v2.0.0: any field, twenty tools, less text"
+description: "Apothem v2.0.0 adds four tools, a goal command, plans that are checked against the need, research for any discipline, and settings for its limits. Sessions start with far less text. Some names you type have changed."
+---
+
+Apothem v2.0.0, released on 2026-12-26, supports twenty AI coding assistants, makes its
+planning, research and review commands fit any field, and turns many fixed limits into
+settings. Some names changed, so it is a major version.
+
+**Coming from 1.x?** [Move to version 2](/docs/how-to/updating-to-2) has the steps, the names to
+type now, and how to go back.
+
+## Four more tools
+
+[Grok Build](/docs/harnesses/grok-build), [Cline](/docs/harnesses/cline),
+[Muse Code](/docs/harnesses/muse-code) and
+[DeepSeek Harness](/docs/harnesses/deepseek-harness) (preview) join the list. `install` now writes
+only for the tools it finds on your machine, and
+[`apothem harnesses detect`](/docs/cli-reference/harnesses) shows which those are.
+
+## From an idea to checked work
+
+- **[`/goal`](/docs/pipeline/goal)** runs a long task to a verified finish. It turns a spec into a
+  counted checklist, gives evidence for every item, and can resume.
+- **[`/plan`](/docs/pipeline/plan)** starts from a short brief you review. `/plan-verify` checks
+  that the plan is ready and that the built work matches it, and `/plan-doc` documents the result.
+- **[`/plan-design`](/docs/pipeline/plan-design)** can make a prototype, drawing, simulation or
+  storyboard when a question needs one.
+- **[`/research`](/docs/pipeline/research)** follows the field you name: its kinds of evidence, its
+  forms, and work that tests no hypothesis.
+- **Your project's conventions come first.** Apothem's own choices are stated defaults.
+
+## Work that another session can pick up
+
+Plans, goals, open items and shared memory can now be
+[committed with your project](/docs/reference/plans-discipline), so a session on another machine or in
+the cloud can go on from them. Private folders and audit findings stay out of git, and nothing is
+committed unless you say so.
+
+## Less text, more settings
+
+- **Rules load only for the files they govern.** Reading `CLAUDE.md` loads about 30 KB of rules
+  instead of 300 KB (see [When a rule loads](/docs/reference/rules#when-a-rule-loads)).
+- **Limits are [profile fields](/docs/reference/profile-fields)**, such as the number of review
+  rounds, the turns a helper may take, and when to pause near your usage limit.
+- **Apothem leaves more to the tool itself**: its own compaction, response style, memory and
+  built-in commands.
+- **AI co-author lines are off** in Claude Code, CodeBuddy, Devin and Qwen Code, unless you set
+  them yourself.
+
+## Security
+
+- The installers refuse a release older than the one you have, unless you ask for it.
+- [Release verification](/docs/security#verify-a-release) checks the maintainer's signature on the tag
+  and ties every file to that tag's commit.
+- The bundled PyYAML fixes
+  [CVE-2026-142207](https://github.com/advisories/GHSA-q489-h3j7-j39m).
+
+The [changelog](/docs/changelog) lists every change.

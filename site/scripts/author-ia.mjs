@@ -101,7 +101,7 @@ const sections = {
   ]],
   tutorials: ['Tutorials', ['index', 'getting-started']],
   'how-to': ['How-to guides', [
-    'index', 'editing-the-profile', 'adding-a-harness',
+    'index', 'updating-to-2', 'editing-the-profile', 'adding-a-harness',
     'installer-environment-variables', 'evals', 'cloud-copy',
   ]],
   harnesses: ['Harnesses', [
@@ -176,7 +176,7 @@ const sections = {
   // also appending the `posts` folder, which showed every post a second time
   // inside an extra "Posts" folder.
   blog: ['Blog', [
-    'index', 'posts/v1-6-0-release', 'posts/multi-harness-adapter-design',
+    'index', 'posts/v2-0-0-release', 'posts/multi-harness-adapter-design',
     'posts/cross-harness-convention-convergence', '!posts',
   ]],
   'conformity-gate': ['Conformity gate', ['index']],

@@ -1,6 +1,6 @@
 {
   "name": "@ahmed-g-gad/apothem",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "description": "Host-agnostic AI-harness configuration manager: one profile of rules, commands, skills, hooks and settings for software, research, writing and teaching, written into the native configs of twenty AI harnesses, with a conformity gate and signed releases.",
   "keywords": [
     "agent",

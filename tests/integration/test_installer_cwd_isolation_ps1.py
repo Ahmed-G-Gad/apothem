@@ -612,8 +612,8 @@ def test_a_relative_apothem_home_gives_the_shim_full_engine_paths(
     assert _ran(marks) == []
     engine_paths = [str(home / "src" / "apothem" / "_vendor"), str(home / "src")]
     runs = _engine_paths(env)
-    # The tool check, install, verify, doctor and uninstall.
-    assert len(runs) == 5, runs
+    # The tool check and its --help probe, install, verify, doctor and uninstall.
+    assert len(runs) == 6, runs
     assert all(path[:2] == engine_paths for path in runs), runs
 
 

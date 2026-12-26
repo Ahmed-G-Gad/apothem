@@ -46,6 +46,11 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
   link, where a file stands in place of a folder (or the other way round), or
   where the backup is gone: a `Warning:` names the backup to copy from.
 
+**Files an update removed do not come back.** An update removes the files that its release no
+longer has, and a rollback leaves them out. They are in that update's backup set. To return to an
+earlier release, uninstall and install instead: [Move to version 2](/docs/how-to/updating-to-2#go-back-to-16)
+has the steps.
+
 Everything it removes or replaces is copied to `~/.apothem/backups/` first, so
 you can undo a rollback by hand.
 

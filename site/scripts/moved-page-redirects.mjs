@@ -17,6 +17,7 @@ import { redirectStubHtml } from './trailing-slash-redirects.mjs';
 /** Old route -> route of the page that replaces it, both without the locale. */
 export const MOVED_PAGES = {
 	'docs/blog/posts/v1-0-1-release': 'docs/blog',
+	'docs/blog/posts/v1-6-0-release': 'docs/blog',
 	'docs/reference/authorship-header': 'docs/reference/licensing',
 	'docs/adr/0002-one-line-spdx-header': 'docs/adr/0002-licensing-declared-once',
 };

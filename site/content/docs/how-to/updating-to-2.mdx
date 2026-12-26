@@ -1,0 +1,115 @@
+---
+title: "Move to version 2"
+description: "Update an Apothem 1.x install to 2.0: save backups, refresh each tool, change the names you type, check the result, and go back if you need to."
+---
+
+Version 2.0 changes some of the names you type and where Claude Code finds them.
+Your profile keeps working as it is. Plan a few minutes for each tool you use.
+
+## Update
+
+1. **Copy your backups.** If you come from 1.5 or earlier, copy `~/.apothem/backups/`
+   somewhere else first. The
+   [changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) says why.
+2. **Update Apothem** the way you installed it (see [Updating](/docs/install/updating)).
+   `apothem --version` then prints a version that starts with `2`.
+3. **Preview the change.** This writes nothing:
+
+   ```bash
+   apothem update --harness all --project /path/to/project --dry-run
+   ```
+
+4. **Refresh the files of each tool.** Run it once for each project:
+
+   ```bash
+   apothem update --harness all --project /path/to/project
+   ```
+
+   It writes the new files and removes unchanged ones an earlier release wrote. A
+   file you changed stays, with a warning.
+5. **Check each tool you use.** It should print `is verified`:
+
+   ```bash
+   apothem verify --harness claude-code
+   apothem verify --harness grok-build --project /path/to/project
+   ```
+
+   With `--harness all`, tools you do not have show as not installed and the exit code is `1`.
+
+6. **Restart your tools**, so that they load the new files.
+
+## Type the new names
+
+| Before | Type now |
+| --- | --- |
+| `/code-review` | `/code-audit --lens craft` |
+| `/fortress` | `/elevate --scope security` |
+| `/release-readiness` | `/release check` |
+| `/github-deploy-fresh` | `/release first` |
+| `/github-deploy-next` | `/release next` |
+| `/workflow` | Your request in words, such as "use several helpers for this" |
+| `/perf-audit` | `make benchmarks`, in an Apothem checkout |
+| `multi-source-research` | `/research --depth light` |
+| `source-synthesis` | `knowledge-wiki --mode synthesize` |
+| `projectify` for a chat Project | `/projectify export` |
+| `/research --quick` | `/research --depth light` |
+| `dev-toolkit --mode tdd` | `dev-toolkit --mode check` |
+| `incident-runbook --service` | `incident-runbook --system` |
+| `codebase-explorer` subagent | Your tool's own way to explore code |
+| `test-runner` subagent | `quality-gate` |
+| Output styles Default, Concise Engineer | Baseline, Code First |
+
+## Check these if they apply to you
+
+- **Claude Code:** the names start with `apothem:`. `/plan` is Claude Code's own plan mode, and
+  Apothem's is `/apothem:plan`. Subagents and output styles are `apothem:<name>` too, so pick
+  your output style again. If you also added the plugin from the marketplace,
+  [keep one of the two](/docs/install/updating#update-the-claude-code-plugin).
+- **Your own `statusLine`:** if it runs a script from `~/.claude/statuslines/`, point it at
+  `~/.claude/.apothem/support/statuslines/`.
+- **`CLAUDE_CONFIG_DIR`:** Apothem now installs into that folder. An install already in
+  `~/.claude` stays until you remove it
+  (see [Claude Code](/docs/harnesses/claude-code#another-configuration-folder)).
+- **Role and language:** set `identity.role` and `preferences.language` in your profile if you
+  relied on the defaults. With neither set, Apothem writes neither.
+- **Scripts and CI that install:** `install` writes only for tools it finds. Set
+  `APOTHEM_INCLUDE_ABSENT=1` to install for others
+  (see [Tool detection](/docs/cli-reference/install#tool-detection)).
+- **Scripts that run the conformity gate with `--check`:** compare the names with the
+  [list of checks](/docs/conformity-gate#validators). An unknown name exits `3`.
+- **Scripts that verify a release:** `--require-all` now needs `--tag`
+  (see [Verify a release](/docs/security#verify-a-release)).
+
+## Go back to 1.6
+
+Use uninstall and install here, not `apothem rollback`: a rollback does not put back the files
+that 2.0 removed.
+
+1. While 2.0 is still installed, uninstall it from each tool. Add `--project` for a project
+   install. Files you added or changed stay:
+
+   ```bash
+   apothem uninstall --harness claude-code
+   ```
+
+2. Install the older release on purpose. This also writes its files for Claude Code, or for the
+   tool you name in `APOTHEM_HARNESS`:
+
+   ```bash
+   APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
+   ```
+
+   Put the tag of the last 1.x release from the
+   [release list](https://github.com/ahmed-g-gad/apothem/releases) in place of `vMAJOR.MINOR.PATCH`.
+
+   [Moving to an older release](/docs/how-to/installer-environment-variables#moving-to-an-older-release)
+   has the Windows command. With npx, `@1` picks the last 1.x release:
+
+   ```bash
+   npx @ahmed-g-gad/apothem@1 install --harness claude-code
+   ```
+
+3. Run `apothem install --harness <name>` for each other tool, then `apothem verify`.
+
+If something does not work, [open an issue](https://github.com/ahmed-g-gad/apothem/issues) with
+the output of `apothem doctor`.
