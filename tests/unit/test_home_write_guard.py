@@ -49,7 +49,7 @@ _ROOTS = (
     ".config/devin/config.json",
     ".config/opencode",
     ".config/zed/AGENTS.md",
-    ".copilot/instructions/apothem-user.instructions.md",
+    ".copilot/copilot-instructions.md",
     ".devin/rules/apothem-user-instructions.md",
     ".dsh",
     ".gemini",

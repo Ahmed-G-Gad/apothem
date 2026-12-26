@@ -18,6 +18,7 @@ from apothem.lib.harness_instruction_files import (
     INSTRUCTION_FILES,
     copies,
 )
+from apothem.lib.harness_materializer import APOTHEM_BLOCK_END
 from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS, get_harness_entry
 from apothem.lib.user_instructions import digest, digest_in
 
@@ -64,6 +65,13 @@ def _run(command: str, harness: str, project: Path, *more: str) -> str:
     )
     assert result.exit_code == 0, result.output
     return result.output
+
+
+def _verify(harness: str, project: Path) -> int:
+    profile = Path.home() / ".config" / "apothem" / "profile.yaml"
+    tool = ("--harness", harness, "--project", str(project))
+    result = CliRunner().invoke(main, ["verify", *tool, "--profile", str(profile)])
+    return result.exit_code
 
 
 def test_the_text_reaches_the_home_and_never_the_project(
@@ -169,6 +177,165 @@ def test_another_profile_without_instructions_leaves_the_copy(
     (other / "profile.yaml").write_text("identity:\n  name: Bo\n", encoding="utf-8")
     _run("update", harness, project, "--profile", str(other / "profile.yaml"))
     assert _WORDS in _file(harness).read_text(encoding="utf-8")
+
+
+def test_the_line_ends_of_the_users_own_file_stay(
+    harness: str, source: Path, project: Path
+) -> None:
+    del source
+    path = _file(harness)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"One.\r\nTwo.\r\n")
+    _run("install", harness, project, "--include-absent")
+    written = path.read_bytes()
+    assert _WORDS.encode() in written
+    assert written.count(b"\n") == written.count(b"\r\n")
+    assert _verify(harness, project) == 0
+    _run("update", harness, project)
+    assert path.read_bytes() == written
+    _run("uninstall", harness, project, "--yes")
+    assert path.read_bytes() == b"One.\r\nTwo.\r\n"
+
+
+@pytest.mark.parametrize("how", ["emptied", "withheld", "off"])
+def test_text_the_user_withdraws_leaves_the_tool(
+    harness: str, source: Path, project: Path, how: str
+) -> None:
+    _run("install", harness, project, "--include-absent")
+    profile = source.with_name("profile.yaml")
+    if how == "emptied":
+        source.write_text("\n", encoding="utf-8")
+    else:
+        value = "file: null" if how == "off" else "only_for: {Style: [codex]}"
+        with profile.open("a", encoding="utf-8") as file:
+            file.write(f"instructions:\n  {value}\n")
+    assert _verify(harness, project) != 0
+    _run("update", harness, project, "--dry-run")
+    assert _file(harness).exists()
+    _run("update", harness, project)
+    assert not _file(harness).exists()
+    assert not _record(harness).exists()
+    assert _verify(harness, project) == 0
+
+
+def test_a_copy_that_lost_its_end_line_is_not_written_twice(
+    harness: str, source: Path, project: Path
+) -> None:
+    _run("install", harness, project, "--include-absent")
+    path = _file(harness)
+    broken = path.read_text(encoding="utf-8").replace(APOTHEM_BLOCK_END, "")
+    path.write_text(broken, encoding="utf-8")
+    source.write_text("New words.\n", encoding="utf-8")
+    output = _run("update", harness, project)
+    assert "marker lines" in " ".join(output.split())
+    assert path.read_text(encoding="utf-8") == broken
+    assert _verify(harness, project) != 0
+    _run("uninstall", harness, project, "--yes")
+    assert path.read_text(encoding="utf-8") == broken
+    assert _record(harness).exists()
+
+
+def test_an_edit_inside_the_block_is_reported_and_replaced(
+    harness: str, source: Path, project: Path
+) -> None:
+    del source
+    _run("install", harness, project, "--include-absent")
+    path = _file(harness)
+    written = path.read_text(encoding="utf-8")
+    edited = written.replace(APOTHEM_BLOCK_END, f"Slipped in.\n{APOTHEM_BLOCK_END}")
+    path.write_text(edited, encoding="utf-8")
+    assert _verify(harness, project) != 0
+    _run("update", harness, project)
+    assert path.read_text(encoding="utf-8") == written
+
+
+@pytest.mark.parametrize("where", ["in the project", "relative", "another project"])
+def test_no_copy_is_written_where_it_could_be_committed(
+    source: Path,
+    project: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    where: str,
+) -> None:
+    del source
+    before = tmp_path / "before"
+    before.mkdir()
+    monkeypatch.setenv("COPILOT_HOME", str(before))
+    _run("install", "github-copilot", project, "--include-absent")
+    old = before / "copilot-instructions.md"
+    assert _WORDS in old.read_text(encoding="utf-8")
+    other = tmp_path / "other"
+    (other / ".copilot").mkdir(parents=True)
+    (project / ".copilot").mkdir()
+    monkeypatch.chdir(project)
+    folder = {
+        "in the project": project / ".copilot",
+        "relative": Path(".copilot"),
+        "another project": project / ".copilot",
+    }[where]
+    monkeypatch.setenv("COPILOT_HOME", str(folder))
+    target = other if where == "another project" else project
+    assert _verify("github-copilot", project) != 0
+    output = _run("install", "github-copilot", target, "--include-absent")
+    assert "gets no copy" in " ".join(output.split())
+    assert not old.exists()
+    for path in (*project.rglob("*"), *other.rglob("*")):
+        assert not path.is_file() or _WORDS.encode() not in path.read_bytes(), path
+    assert _verify("github-copilot", target) == 0
+
+
+def test_a_file_two_tools_read_keeps_one_block(source: Path, project: Path) -> None:
+    """Gemini CLI and Antigravity both read ~/.gemini/GEMINI.md."""
+    shared = _file("gemini-cli")
+    shared.parent.mkdir(parents=True, exist_ok=True)
+    _run("install", "gemini-cli", project, "--include-absent")
+    assert _WORDS in shared.read_text(encoding="utf-8")
+    _run("install", "antigravity", project, "--include-absent")
+    written = shared.read_text(encoding="utf-8")
+    assert written.count(_WORDS) == written.count(APOTHEM_BLOCK_END) == 1
+    output = _run("update", "gemini-cli", project)
+    assert "another tool's Apothem install" in " ".join(output.split())
+    assert shared.read_text(encoding="utf-8") == written
+    assert _verify("gemini-cli", project) == _verify("antigravity", project) == 0
+    source.write_text("New words.\n", encoding="utf-8")
+    _run("uninstall", "gemini-cli", project, "--yes")
+    assert shared.read_text(encoding="utf-8") == written
+
+
+#: A tool per way of carrying the text, native config and profile document.
+_CANARY_TOOLS = ("claude-code", "codex", "hermes", "opencode", "kimi-code", "zed")
+
+
+@pytest.mark.parametrize("harness_id", _CANARY_TOOLS)
+def test_no_command_prints_the_text(
+    harness_id: str, source: Path, project: Path
+) -> None:
+    INSTRUCTION_FILES[harness_id].tool_folder().mkdir(parents=True, exist_ok=True)
+    tool = ("--harness", harness_id, "--project", str(project))
+    profile = ("--profile", str(source.with_name("profile.yaml")))
+    lifecycle = [
+        ("install", *tool, "--include-absent", "--dry-run"),
+        ("install", *tool, "--include-absent"),
+        ("update", *tool, "--dry-run"),
+        ("diff", *tool),
+        ("update", *tool),
+        ("verify", *tool, *profile),
+        ("status",),
+        ("doctor",),
+        ("backups", "prune", "--dry-run"),
+        ("harnesses", "list"),
+        ("profile", "show"),
+        ("profile", "instructions"),
+        ("rollback", *tool, "--yes"),
+        ("install", *tool, "--include-absent"),
+        ("uninstall", *tool, "--yes"),
+    ]
+    for form in ((), ("--json",)):
+        for number, args in enumerate(lifecycle):
+            source.write_text(f"# Style\n{_WORDS}\nVersion {number}.\n")
+            result = CliRunner().invoke(main, [*args, *form])
+            assert result.exit_code != 64, (args, result.output)
+            assert "violet" not in result.output, (args, form)
 
 
 def test_a_tool_that_is_not_set_up_gets_no_folder(source: Path, project: Path) -> None:

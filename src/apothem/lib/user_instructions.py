@@ -14,7 +14,9 @@ a line that names the user's file (:func:`pointer_lines`), never the text.
 from __future__ import annotations
 
 import hashlib
+import os
 import re
+from collections import Counter
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -31,6 +33,7 @@ __all__ = [
     "InstructionsConfig",
     "InstructionsFileError",
     "Section",
+    "covered",
     "decode",
     "digest",
     "digest_in",
@@ -66,6 +69,12 @@ _ELSEWHERE: Final[str] = (
     "the file that `instructions.file` in `~/.config/apothem/profile.yaml` names"
 )
 
+#: Where a file inside a project says they are: the same words for every user of
+#: the project, so the file names no private folder and does not change hands.
+_ANY_USERS_FILE: Final[str] = (
+    f"`~/.config/apothem/{DEFAULT_FILE}`, or {_ELSEWHERE} when it names another"
+)
+
 #: How the line that names the rest of a cut text starts.
 CUT_MARK: Final[str] = "The rest does not fit this tool's size limit"
 
@@ -99,8 +108,9 @@ class InstructionsConfig:
     Attributes:
         file: The file, relative to the profile's folder, or ``None`` for off.
         only_for: Section title to the harness ids that get that section.
-        text: The file's text; empty when there is no file.
-        path: Where the text was read from; empty when there is no file.
+        text: The file's text; empty when there is no file, or no text in it.
+        path: Where the file is, or would be; empty when *file* is ``None`` or the
+            profile did not come from a file.
     """
 
     file: str | None = DEFAULT_FILE
@@ -117,8 +127,8 @@ class InstructionsConfig:
         """Return the block as plain values.
 
         Returns:
-            ``file`` and ``only_for``, with ``text`` and ``path`` once a file
-            was read.
+            ``file`` and ``only_for``, with ``text`` and ``path`` once the loader
+            looked for the file.
         """
         block: dict[str, Any] = {
             "file": self.file,
@@ -126,7 +136,7 @@ class InstructionsConfig:
                 title: list(ids) for title, ids in sorted(self.only_for.items())
             },
         }
-        if self.text:
+        if self.path:
             block |= {"text": self.text, "path": self.path}
         return block
 
@@ -163,11 +173,14 @@ class Cut:
 def normalized(text: str) -> str:
     """Return *text* with LF line ends and no blank lines around it.
 
+    A line of spaces counts as blank. Spaces at the end of other lines stay:
+    two of them break a line in Markdown.
+
     Returns:
         The text every copy and every digest is made from.
     """
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    return "\n".join(line.rstrip() for line in lines).strip("\n")
+    return "\n".join(line if line.strip() else "" for line in lines).strip("\n")
 
 
 def digest(text: str) -> str:
@@ -197,24 +210,84 @@ def digest_in(content: str) -> str | None:
     return found.group(1) if found else None
 
 
+def covered(content: str, end: str) -> str:
+    """Return *content* with the instructions it carries replaced by one line.
+
+    For a diff that is printed or logged: the text is the user's own, and a diff
+    of it says nothing they did not write themselves. The line counts and names
+    what it stands for, so a change still shows.
+
+    Args:
+        content: An instruction file's text.
+        end: The marker line that ends Apothem's block.
+
+    Returns:
+        The text, unchanged when it carries no instructions.
+    """
+    shown: list[str] = []
+    hidden: list[str] | None = None
+
+    def cover() -> None:
+        if hidden and (text := normalized("".join(hidden))):
+            count = text.count("\n") + 1
+            shown.append(
+                f"[your standing instructions, not shown: {count} lines,"
+                f" sha256 {digest(text)}]\n"
+            )
+
+    for line in content.splitlines(keepends=True):
+        if hidden is None:
+            shown.append(line)
+            hidden = [] if _MARKER_RE.match(line.rstrip("\r\n")) else None
+        elif line.strip() == end:
+            cover()
+            shown.append(line)
+            hidden = None
+        else:
+            hidden.append(line)
+    cover()
+    return "".join(shown)
+
+
 def locate(file: str, profile_path: Path) -> Path:
-    """Return the instructions file *file* names, beside *profile_path*."""
-    return profile_path.parent / Path(file).expanduser()
+    """Return the instructions file *file* names, beside *profile_path*.
+
+    Args:
+        file: The profile's ``instructions.file``; ``~`` is the home.
+        profile_path: The profile.
+
+    Returns:
+        The path; nothing need be there.
+
+    Raises:
+        InstructionsFileError: It starts with the home of a user who does not exist.
+    """
+    try:
+        return profile_path.parent / Path(file).expanduser()
+    except RuntimeError as exc:
+        raise InstructionsFileError(
+            f"the home folder in {file} cannot be found",
+            "Set instructions.file to a full path, or to one that starts with ~/.",
+        ) from exc
 
 
 def display_path(path: Path, home: Path) -> str:
     """Return *path* as text for an instruction file, without a machine path.
 
     A path outside the home, which may hold a user or server name, is described
-    instead: the text can end up in a file that is shared.
+    instead. A link is named as the user spells it, not by where it leads.
 
     Returns:
         The path below ``~`` as code, or a phrase that says where to find it.
     """
-    try:
-        return f"`~/{path.resolve().relative_to(home.resolve()).as_posix()}`"
-    except (OSError, ValueError):
-        return _ELSEWHERE
+    real = Path(os.path.realpath(path.parent)) / path.name
+    for file, root in (
+        (Path(os.path.normpath(path.absolute())), home),
+        (real, Path(os.path.realpath(home))),
+    ):
+        if file.is_relative_to(root):
+            return f"`~/{file.relative_to(root).as_posix()}`"
+    return _ELSEWHERE
 
 
 def read_text(path: Path) -> str:
@@ -224,9 +297,11 @@ def read_text(path: Path) -> str:
         The text, empty for an empty file.
 
     Raises:
-        InstructionsFileError: The file is too large, not UTF-8, or unreadable.
+        InstructionsFileError: It is not a file, too large, not UTF-8, or unreadable.
     """
     try:
+        if path.exists() and not path.is_file():
+            raise InstructionsFileError("it is not a file", "Name a text file.")
         raw = path.read_bytes()
     except FileNotFoundError as exc:
         raise InstructionsFileError("the file does not exist", "Create it.") from exc
@@ -275,19 +350,6 @@ def _outside_fences(lines: list[str]) -> Iterator[tuple[int, str]]:
         yield index, line
 
 
-def _open_fence(lines: list[str]) -> str:
-    """Return the fence *lines* leave open, or an empty string."""
-    fence = ""
-    for line in lines:
-        found = _FENCE.match(line)
-        if fence:
-            if found and found.group(1).startswith(fence) and not found.group(2):
-                fence = ""
-        elif found and not (found.group(1)[0] == "`" and "`" in found.group(2)):
-            fence = found.group(1)
-    return fence
-
-
 def sections(text: str) -> tuple[Section, ...]:
     """Return the text's sections, in order of their first line.
 
@@ -299,12 +361,15 @@ def sections(text: str) -> tuple[Section, ...]:
         The sections; one inside another follows it.
     """
     lines = text.split("\n")
+    ends = {tag.group(2) for line in lines if (tag := _TAG.match(line)) and tag[1]}
     open_: list[tuple[str, int, int]] = []
+    open_tags: Counter[str] = Counter()
     done: list[Section] = []
 
     def close(index: int, keep: int) -> None:
         while len(open_) > keep:
             title, level, start = open_.pop()
+            open_tags[title] -= level == 0
             done.append(Section(title, level, start, index))
 
     for index, line in _outside_fences(lines):
@@ -319,9 +384,10 @@ def sections(text: str) -> tuple[Section, ...]:
             title = (heading.group(2) or "").rstrip("#").rstrip()
             open_.append((title, level, index))
         elif tag and not tag.group(1):
-            if re.search(rf"^[ \t]*</{tag.group(2)}>[ \t]*$", text, re.MULTILINE):
+            if tag.group(2) in ends:
                 open_.append((tag.group(2), 0, index))
-        elif tag:
+                open_tags[tag.group(2)] += 1
+        elif tag and open_tags[tag.group(2)]:
             for at in range(len(open_) - 1, -1, -1):
                 if open_[at][:2] == (tag.group(2), 0):
                     close(index, at + 1)
@@ -456,7 +522,8 @@ def _lead(tool: str, source: str) -> str:
         f" defaults. Where a line names a tool, model, command or setting that"
         f" {tool} does not have, keep its intent and use what {tool} has. When the"
         " user states a new standing preference, offer to add it to"
-        f" {source}; `apothem update` then carries it into every tool."
+        f" {source}; `apothem profile instructions` then names the command that"
+        " brings each tool up to date."
     )
 
 
@@ -492,6 +559,9 @@ def instruction_lines(
     Returns:
         The lines, empty when the user has no instructions for this harness.
     """
+    # Imported here, not at module load: harness_materializer imports this module.
+    from apothem.lib.harness_materializer import trailing_fence
+
     text = for_harness(config, harness_id)
     if not text:
         return []
@@ -508,16 +578,17 @@ def instruction_lines(
         room = limit - size("\n".join([*head, ""]), unit)
         if size(cut.text, unit) > room:
             # The line that names the rest needs room too. Which sections it
-            # names depends on the cut, so allow for the longest it can be.
-            every = Cut("", False, tuple(s.title for s in sections(text)))
-            room -= size(_rest_line(every, config.source), unit) + 2
+            # names depends on the cut, so allow for the longest titles.
+            titles = sorted((s.title for s in sections(text)), key=len, reverse=True)
+            longest = _rest_line(Cut("", False, tuple(titles)), config.source)
+            room -= size(longest, unit) + 2
             cut = fit(cut.text, max(room, 0), unit=unit)
-    lines = [*head, *cut.text.split("\n")]
-    fence = _open_fence(cut.text.split("\n"))
-    if fence:
-        lines.append(fence)
     if not cut.whole:
-        lines += ["", _rest_line(cut, config.source)]
+        # Above the text, so a tool that cuts the file again still shows it.
+        head += [_rest_line(cut, config.source), ""]
+    lines = [*head, *cut.text.split("\n")]
+    if fence := trailing_fence(cut.text):
+        lines.append(fence[1])
     return lines
 
 
@@ -525,7 +596,8 @@ def pointer_lines(config: InstructionsConfig, *, level: int = 2) -> list[str]:
     """Return the section for a file inside a project, without the text.
 
     Such a file may be committed and read by other people, each with their own
-    instructions, so it names the user's file and says nothing of its content.
+    instructions, so it reads the same for all of them: it says where the file is
+    by default, not which one this user's profile names.
 
     Args:
         config: The profile's instructions, with their text.
@@ -540,7 +612,7 @@ def pointer_lines(config: InstructionsConfig, *, level: int = 2) -> list[str]:
         f"{'#' * level} {HEADING}",
         "",
         "Each user of this project may keep standing instructions in a private"
-        f" file, {config.source}. Unless this session already shows them, read"
+        f" file: {_ANY_USERS_FILE}. Unless this session already shows them, read"
         " that file before the first task and follow it: what the user says in the"
         " conversation comes first, then that file, then Apothem's own rules and"
         " defaults. Skip this when the file does not exist, and never copy its"

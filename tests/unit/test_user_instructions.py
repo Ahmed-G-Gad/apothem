@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from apothem.lib.harness_materializer import (
+    APOTHEM_BLOCK_END,
     extract_managed_block,
     merge_managed_block,
     remove_managed_block,
@@ -14,9 +15,11 @@ from apothem.lib.harness_materializer import (
 from apothem.lib.profile import ProfileValidationError, load_profile_file
 from apothem.lib.profile_projection import project
 from apothem.lib.user_instructions import (
+    CUT_MARK,
     DEFAULT_FILE,
     MAX_BYTES,
     InstructionsConfig,
+    covered,
     digest,
     digest_in,
     display_path,
@@ -132,8 +135,24 @@ def test_a_cut_text_fits_and_says_where_the_rest_is(limit: int, unit: str) -> No
     lines = instruction_lines(_config(text), "codex", "Tool", limit=limit, unit=unit)
     written = "\n".join(lines)
     assert size(written, unit) <= limit
-    assert '"Long"' in lines[-1]
-    assert "~/.config/apothem/user-instructions.md" in lines[-1]
+    rest = next(line for line in lines if line.startswith(CUT_MARK))
+    assert '"Long"' in rest
+    assert "~/.config/apothem/user-instructions.md" in rest
+    assert lines.index(rest) < lines.index("### Agents")
+
+
+@pytest.mark.parametrize("limit", range(1_500, 3_000, 100))
+def test_a_cut_text_fits_whatever_titles_it_leaves_out(limit: int) -> None:
+    short = "\n".join(f"# S{n}\nWords.\n" for n in range(40))
+    long = "\n".join(f"# {'Long title ' * 5}{n}\nWords.\n" for n in range(10))
+    lines = instruction_lines(_config(short + long), "codex", "Tool", limit=limit)
+    assert len("\n".join(lines)) <= limit
+
+
+def test_a_cut_inside_a_list_items_code_block_closes_the_block() -> None:
+    text = "10. Run:\n    ```sh\n" + "    one\n\n" * 300 + "    ```"
+    lines = instruction_lines(_config(text), "codex", "Tool", limit=1_400)
+    assert lines[-1] == "    ```"
 
 
 def test_a_text_that_fits_is_not_cut() -> None:
@@ -168,6 +187,39 @@ def test_a_block_with_unusual_markdown_still_comes_out_whole(text: str) -> None:
     assert text.split("\n", maxsplit=1)[0] in (extract_managed_block(first) or "")
     assert merge_managed_block(first, body) == first
     assert remove_managed_block(first) == "Mine\n"
+
+
+def test_a_line_break_made_of_two_spaces_stays() -> None:
+    assert normalized("one  \r\n   \r\ntwo") == "one  \n\ntwo"
+
+
+def test_many_unclosed_tags_take_no_longer_than_they_should() -> None:
+    names = [f"<t{n}>" for n in range(40_000)]
+    assert sections("\n".join(names)) == ()
+    assert len(sections("\n".join([*names[:5], *["<b>", "</b>"] * 20_000]))) == 20_000
+
+
+def test_a_diff_shows_that_the_text_changed_and_not_what_it_says() -> None:
+    section = "\n".join(instruction_lines(_config(), "codex", "Tool"))
+    written = merge_managed_block("Mine\n", f"# Profile\n\n{section}") + "\nBelow\n"
+    for content in (written, written.replace("\n", "\r\n")):
+        shown = covered(content, APOTHEM_BLOCK_END)
+        assert "Plain words" not in shown
+        assert "# Profile" in shown
+        assert digest(_TEXT) in shown
+        assert "Below" in shown
+    edited = written.replace("Plain words", "Fancy words")
+    assert covered(edited, APOTHEM_BLOCK_END) != covered(written, APOTHEM_BLOCK_END)
+    assert covered("Mine\n", APOTHEM_BLOCK_END) == "Mine\n"
+
+
+def test_a_link_is_named_as_the_user_spells_it(tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    (home / "private").mkdir(parents=True)
+    (home / "private" / "real.md").write_text("x")
+    link = home / "me.md"
+    link.symlink_to(home / "private" / "real.md")
+    assert display_path(link, home) == "`~/me.md`"
 
 
 def test_a_path_outside_the_home_is_not_named(tmp_path: Path) -> None:
@@ -239,6 +291,27 @@ def test_the_loaded_profile_keeps_the_text_through_its_plain_form(
 
     loaded = load_profile_file(_profile(tmp_path, _TEXT))
     assert coerce_profile(loaded.to_dict()).instructions == loaded.instructions
+
+
+@pytest.mark.parametrize("named", ["~nosuchuser-apothem/me.md", "folder"])
+def test_a_place_that_holds_no_file_is_reported(tmp_path: Path, named: str) -> None:
+    (tmp_path / "folder").mkdir()
+    profile = _profile(tmp_path, extra=f"instructions:\n  file: {named}\n")
+    with pytest.raises(ProfileValidationError) as caught:
+        load_profile_file(profile)
+    assert caught.value.diagnostic.field == "instructions.file"
+
+
+def test_a_marker_in_the_users_file_is_named_there(tmp_path: Path) -> None:
+    profile = _profile(tmp_path, f"One\n{APOTHEM_BLOCK_END}\n")
+    with pytest.raises(ProfileValidationError) as caught:
+        load_profile_file(profile)
+    assert str(tmp_path / DEFAULT_FILE) in caught.value.diagnostic.fix
+
+
+def test_a_project_file_reads_the_same_for_every_user() -> None:
+    mine = InstructionsConfig(text="x", path=str(Path.home() / "secret-club" / "me.md"))
+    assert pointer_lines(mine) == pointer_lines(_config())
 
 
 def test_the_line_in_a_project_file_says_nothing_of_the_text() -> None:

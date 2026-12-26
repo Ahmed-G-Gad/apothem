@@ -10,8 +10,10 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Final
 
+from apothem.lib.harness_materializer import APOTHEM_BLOCK_END
 from apothem.lib.install_ledger import OwnedEntry
 from apothem.lib.propagation import InstallEntry, resolve_target
+from apothem.lib.user_instructions import covered
 
 from .install_driver_backup import write_bytes_safely
 from .install_driver_evidence import block_prior, entry_prior
@@ -343,11 +345,15 @@ def apply_operator_owned_content(
 
 
 def _unified_diff(before: str, after: str, target: Path) -> str:
-    """Return a unified diff from *before* to *after* for *target*."""
+    """Return a unified diff from *before* to *after* for *target*.
+
+    It is printed and goes into the JSON output, so the user's standing
+    instructions are left out of it (:func:`~apothem.lib.user_instructions.covered`).
+    """
     return "".join(
         difflib.unified_diff(
-            before.splitlines(keepends=True),
-            after.splitlines(keepends=True),
+            covered(before, APOTHEM_BLOCK_END).splitlines(keepends=True),
+            covered(after, APOTHEM_BLOCK_END).splitlines(keepends=True),
             fromfile=f"a/{target.name}",
             tofile=f"b/{target.name}",
         )

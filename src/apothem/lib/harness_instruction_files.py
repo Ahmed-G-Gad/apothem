@@ -19,8 +19,10 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Final, Literal
 
+from apothem.lib.harness_materializer import remove_managed_block
 from apothem.lib.propagation import user_home
 from apothem.lib.tool_presence import expand_path
+from apothem.lib.user_instructions import size
 
 __all__ = [
     "HOME_PATHS",
@@ -58,8 +60,8 @@ class InstructionFile:
     #: The most the tool reads of the file; ``None`` when no page names one.
     limit: int | None = None
     unit: str = "characters"
-    #: Room in the file for what is not the profile's block: the text around
-    #: it, and what the user keeps there.
+    #: Room for what else Apothem writes in the file. What the user keeps there
+    #: is measured (:meth:`room`).
     reserve: int = 0
 
     def file(self, *, windows: bool | None = None) -> Path:
@@ -87,6 +89,25 @@ class InstructionFile:
         """
         below_root = len(Path(self.path).parts) - len(Path(self.root or "~").parts)
         return self.file().parents[below_root - 1]
+
+    def room(self) -> int | None:
+        """Return the size the user's instructions and profile may take in the file.
+
+        The user's own text in the file, outside Apothem's block, is taken off, so
+        the tool reads the whole of both.
+
+        Returns:
+            The room in :attr:`unit`, zero or more; ``None`` when no page names a
+            limit.
+        """
+        if self.limit is None:
+            return None
+        try:
+            text = self.file().read_bytes().decode("utf-8", errors="replace")
+        except OSError:
+            text = ""
+        own = size(remove_managed_block(text), self.unit)
+        return max(self.limit - self.reserve - own, 0)
 
     def takes_copy(self) -> bool:
         """Return True when an install may write a private copy on this machine."""
@@ -147,21 +168,25 @@ INSTRUCTION_FILES: Final[Mapping[str, InstructionFile]] = MappingProxyType(
             unit="bytes",
             reserve=24_000,
         ),
+        # Antigravity reads this file too. Where Apothem is installed for it, that
+        # install's block is there already, and the copy leaves it alone.
         "gemini-cli": InstructionFile(
-            "pointer",
-            "<project>/GEMINI.md",
+            "copy",
+            "~/.gemini/GEMINI.md",
             _READ,
             "https://geminicli.com/docs/cli/gemini-md/",
+            root="~/.gemini",
         ),
+        # Not a file in ~/.copilot/instructions/: Copilot CLI loads one of those
+        # only once it works with a file that its ``applyTo`` matches.
         "github-copilot": InstructionFile(
             "copy",
-            "~/.copilot/instructions/apothem-user.instructions.md",
+            "~/.copilot/copilot-instructions.md",
             _READ,
             "https://docs.github.com/en/copilot/how-tos/copilot-cli/"
             "customize-copilot/add-custom-instructions",
             root_variable="COPILOT_HOME",
             root="~/.copilot",
-            front_matter='---\napplyTo: "**"\n---\n',
         ),
         "grok-build": InstructionFile(
             "copy",

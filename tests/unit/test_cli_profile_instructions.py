@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import shlex
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,9 @@ import pytest
 from click.testing import CliRunner
 
 from apothem.cli import main
+from apothem.lib.harness_instruction_files import INSTRUCTION_FILES
+from apothem.lib.harness_materializer import remove_managed_block
+from apothem.lib.user_instructions import CUT_MARK, size
 
 _LONG = "Write in plain and complete sentences, and always lead with the answer."
 
@@ -40,7 +44,7 @@ def _states() -> dict[str, str]:
 def test_with_no_text_it_says_how_to_save_one(folder: Path) -> None:
     del folder
     assert "--from FILE" in _run("profile", "instructions")
-    assert _report()["tools"] == []
+    assert set(_states().values()) == {"not-installed"}
 
 
 def test_saved_text_reaches_a_tool_with_the_next_update(folder: Path) -> None:
@@ -48,18 +52,107 @@ def test_saved_text_reaches_a_tool_with_the_next_update(folder: Path) -> None:
     output = _run("profile", "instructions", "--from", "-", text=f"# Style\n{_LONG}")
     assert (folder / "user-instructions.md").read_text() == f"# Style\n{_LONG}\n"
     assert "Need an update: Codex" in output
-    assert "apothem update" in output
+    assert "apothem update --harness codex" in output
     _run("update", "--harness", "codex")
     states = _states()
     assert states["codex"] == "current"
     assert states["zed"] == "not-installed"
 
 
+@pytest.mark.parametrize("own_profile", [False, True])
+def test_the_commands_it_names_bring_every_tool_up_to_date(
+    folder: Path, tmp_path: Path, own_profile: bool
+) -> None:
+    profile = folder / "profile.yaml"
+    if own_profile:
+        profile = tmp_path / "other" / "profile.yaml"
+        profile.parent.mkdir()
+        profile.write_text("identity:\n  name: Bo\n", encoding="utf-8")
+    extra = ("--profile", str(profile)) if own_profile else ()
+    (Path.home() / ".config" / "zed").mkdir(parents=True, exist_ok=True)
+    projects = [tmp_path / "one", tmp_path / "the second"]
+    for project in projects:
+        project.mkdir()
+        for harness in ("codex", "zed", "muse-code"):
+            args = ("--harness", harness, "--project", str(project), *extra)
+            _run("install", *args, "--include-absent")
+    _run("profile", "instructions", "--from", "-", *extra, text=f"# Style\n{_LONG}")
+    report = json.loads(_run("profile", "instructions", "--json", *extra))
+    tools = {tool["harness"]: tool for tool in report["tools"]}
+    assert {tools[name]["state"] for name in ("codex", "zed", "muse-code")} == {"old"}
+    commands = [command for tool in report["tools"] for command in tool["update"]]
+    assert len(commands) == 4  # muse-code has no private copy: once per project
+    for command in commands:
+        _run(*shlex.split(command)[1:])
+    report = json.loads(_run("profile", "instructions", "--json", *extra))
+    tools = {tool["harness"]: tool for tool in report["tools"]}
+    states = [tools[name]["state"] for name in ("codex", "zed", "muse-code")]
+    assert states == ["current", "current", "pointer"]
+    assert not any(tool["update"] for tool in report["tools"])
+
+
+def test_text_the_user_withdrew_is_reported_until_it_is_gone(folder: Path) -> None:
+    source = folder / "user-instructions.md"
+    source.write_text(f"# Style\n{_LONG}\n")
+    _run("install", "--harness", "codex", "--include-absent")
+    for text, extra in (("\n", ""), (None, "  only_for: {Style: [zed]}\n")):
+        if text is not None:
+            source.write_text(text)
+        else:
+            source.write_text(f"# Style\n{_LONG}\n")
+            _run("update", "--harness", "codex")
+            with (folder / "profile.yaml").open("a") as profile:
+                profile.write(f"instructions:\n{extra}")
+        assert _states()["codex"] == "old"
+        assert "apothem update --harness codex" in _run("profile", "instructions")
+        _run("update", "--harness", "codex")
+        assert _LONG not in (Path.home() / ".codex" / "AGENTS.md").read_text()
+        assert _states()["codex"] == "none"
+
+
+def test_an_edit_inside_the_block_makes_the_copy_old(folder: Path) -> None:
+    (folder / "user-instructions.md").write_text(f"# Style\n{_LONG}\n")
+    _run("install", "--harness", "codex", "--include-absent")
+    anchor = Path.home() / ".codex" / "AGENTS.md"
+    anchor.write_text(anchor.read_text().replace(_LONG, "Something else."))
+    assert _states()["codex"] == "old"
+
+
+@pytest.mark.parametrize(
+    "harness", [name for name, entry in INSTRUCTION_FILES.items() if entry.limit]
+)
+def test_the_users_own_text_counts_toward_the_size_limit(
+    folder: Path, tmp_path: Path, harness: str
+) -> None:
+    entry = INSTRUCTION_FILES[harness]
+    long_text = "\n\n".join(f"# Part {n}\n\n{_LONG} é" for n in range(1_000))
+    (folder / "user-instructions.md").write_text(long_text, encoding="utf-8")
+    path = entry.file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    own = "My own line, é.\n" * 400
+    path.write_text(own, encoding="utf-8")
+    args = ("--harness", harness, "--project", str(tmp_path))
+    _run("install", *args, "--include-absent")
+    written = path.read_text(encoding="utf-8")
+    assert own in written
+    assert size(written, entry.unit) <= (entry.limit or 0)
+    assert size(written, entry.unit) > (entry.limit or 0) / 2
+    assert written.index(CUT_MARK) < written.index("Part 0")
+    profile = str(folder / "profile.yaml")
+    assert _run("verify", *args, "--profile", profile)
+    before = remove_managed_block(written)
+    _run("update", *args)
+    assert path.read_text(encoding="utf-8") == written
+    assert remove_managed_block(path.read_text(encoding="utf-8")) == before
+
+
 def test_a_section_for_other_tools_only_is_reported(folder: Path) -> None:
     (folder / "user-instructions.md").write_text(f"# Style\n{_LONG}\n")
     with (folder / "profile.yaml").open("a") as profile:
         profile.write("instructions:\n  only_for:\n    Style: [zed]\n    Gone: [zed]\n")
-    _run("install", "--harness", "codex", "--include-absent")
+    installed = _run("install", "--harness", "codex", "--include-absent", "--json")
+    notes = [item["message"] for item in json.loads(installed)["warnings"]]
+    assert ["Gone" in note for note in notes if "only_for" in note] == [True]
     report = _report()
     assert _states()["codex"] == "none"
     assert ["Gone" in note for note in report["warnings"]] == [True]
@@ -82,6 +175,38 @@ def test_text_that_cannot_be_used_is_not_saved(
     output = _run("profile", "instructions", "--from", str(source), code=1)
     assert reason in output
     assert not (folder / "user-instructions.md").exists()
+
+
+@pytest.mark.parametrize(
+    "profile", [b"identity: [", b"- a\n- b\n", b"identity:\n  name: \xff\n", None]
+)
+def test_nothing_is_saved_beside_a_profile_that_cannot_be_used(
+    folder: Path, profile: bytes | None
+) -> None:
+    path = folder / "profile.yaml"
+    path.unlink()
+    if profile is not None:
+        path.write_bytes(profile)
+    args = ("profile", "instructions", "--from", "-", "--json")
+    error = json.loads(_run(*args, code=1, text=_LONG))["error"]
+    assert error["code"].startswith("profile.")
+    assert not (folder / "user-instructions.md").exists()
+
+
+def test_the_first_text_may_go_to_a_file_the_profile_names(folder: Path) -> None:
+    with (folder / "profile.yaml").open("a") as profile:
+        profile.write("instructions:\n  file: ~/notes/me.md\n")
+    _run("profile", "instructions", "--from", "-", text=_LONG)
+    assert (Path.home() / "notes" / "me.md").read_text() == f"{_LONG}\n"
+
+
+def test_a_failed_save_speaks_of_the_instructions_file(folder: Path) -> None:
+    (folder / "user-instructions.md").mkdir()
+    args = ("profile", "instructions", "--from", "-", "--json")
+    error = json.loads(_run(*args, code=1, text=_LONG))["error"]
+    assert error["code"] == "instructions.not_saved"
+    assert "user-instructions.md" in error["fix"]
+    assert "--profile" not in error["fix"]
 
 
 def test_a_token_in_the_text_is_pointed_out(folder: Path) -> None:
@@ -139,3 +264,26 @@ def test_a_clean_slate_keeps_the_text(folder: Path) -> None:
     _run(*args)
     assert source.read_text() == f"{_LONG}\n"
     assert _LONG in (Path.home() / ".codex" / "AGENTS.md").read_text()
+
+
+def test_a_clean_slate_keeps_text_the_profile_turned_off(folder: Path) -> None:
+    source = folder / "user-instructions.md"
+    source.write_text(f"{_LONG}\n")
+    with (folder / "profile.yaml").open("a") as profile:
+        profile.write("instructions:\n  file: null\n")
+    args = ("install", "--harness", "codex", "--include-absent", "--clean", "--yes")
+    _run(*args)
+    assert source.read_text() == f"{_LONG}\n"
+    assert _LONG not in (Path.home() / ".codex" / "AGENTS.md").read_text()
+
+
+def test_a_clean_slate_keeps_a_linked_file_a_link(folder: Path) -> None:
+    real = Path.home() / "dotfiles" / "me.md"
+    real.parent.mkdir(exist_ok=True)
+    real.write_text(f"{_LONG}\n")
+    source = folder / "user-instructions.md"
+    source.symlink_to(real)
+    args = ("install", "--harness", "codex", "--include-absent", "--clean", "--yes")
+    _run(*args)
+    assert source.is_symlink()
+    assert source.read_text() == real.read_text() == f"{_LONG}\n"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -16,8 +17,12 @@ import session_start_bootstrap as ssb  # noqa: E402
 import user_instructions_state as state  # noqa: E402
 from vendor_contract import CONTRACTS  # noqa: E402
 
+from apothem.harnesses._shared.install_driver_verify import (  # noqa: E402
+    profile_anchor_targets,
+)
 from apothem.lib.harness_instruction_files import INSTRUCTION_FILES  # noqa: E402
 from apothem.lib.harness_materializer import wrap_managed_block  # noqa: E402
+from apothem.lib.harness_registry import get_harness_entry  # noqa: E402
 from apothem.lib.user_instructions import (  # noqa: E402
     InstructionsConfig,
     digest,
@@ -28,6 +33,7 @@ from apothem.lib.user_instructions import (  # noqa: E402
 _TEXT = "# Style\nPlain words.\n"
 #: The hook contract that runs under each tool with a private copy.
 _CONTRACT_OF = {"github-copilot": "copilot", "windsurf": "devin"}
+_HARNESS_OF = {contract: harness for harness, contract in _CONTRACT_OF.items()}
 
 
 @pytest.fixture(autouse=True)
@@ -58,13 +64,13 @@ def _codex(home: Path, content: str) -> Path:
     return hooks
 
 
-@pytest.mark.parametrize("raw", ["", "\n\n", _TEXT, "\ufeffa  \r\nb\r\n\r\n", "é\n"])
+@pytest.mark.parametrize("raw", ["", "\n\n", _TEXT, "\ufeffa  \r\nb\r\n \r\n", "é\n"])
 def test_the_digest_is_the_one_the_install_writes(raw: str) -> None:
     text = raw.removeprefix("\ufeff")
     assert state.text_digest(raw.encode()) == (digest(text) if text.strip() else "")
 
 
-def test_the_copies_are_the_ones_the_install_writes(home: Path) -> None:
+def test_the_copies_are_the_ones_the_install_writes(home: Path, tmp_path: Path) -> None:
     expected = {
         _CONTRACT_OF.get(harness, harness): entry.path
         for harness, entry in INSTRUCTION_FILES.items()
@@ -72,8 +78,14 @@ def test_the_copies_are_the_ones_the_install_writes(home: Path) -> None:
     }
     assert {
         contract: f"~/{folder}/{name}"
-        for contract, (_, folder, name) in state.COPIES.items()
+        for contract, (_, folder, name, _) in state.COPIES.items()
     } == expected
+    for contract, (*_, project_file) in state.COPIES.items():
+        harness = _HARNESS_OF.get(contract, contract)
+        root = tmp_path / "project"
+        assert root / project_file in profile_anchor_targets(
+            get_harness_entry(harness).package_key, harness_root=None, project_root=root
+        )
     del home
 
 
@@ -114,6 +126,60 @@ def test_the_profile_may_name_another_file(home: Path) -> None:
     assert "me.md" in state.instructions_notice("", _codex(home, _block("Other.")))
 
 
+@pytest.mark.parametrize(
+    "block",
+    [
+        "  only_for:\n    Style:\n      - codex\n      - zed\n  file: me.md\n",
+        "  only_for:\n    Style:\n    - codex\n  'file': me.md  # mine\n",
+        "  file: me.md\n  only_for: {Style: [codex, zed]}\n",
+    ],
+)
+def test_the_rest_of_the_block_may_have_any_shape(home: Path, block: str) -> None:
+    folder = home / ".config" / "apothem"
+    (folder / "me.md").write_text(_TEXT, encoding="utf-8")
+    _save(home, "Not this one.\n")
+    profile = f"identity:\n  name: Ada\ninstructions:\n{block}rules: []\n"
+    (folder / "profile.yaml").write_text(profile, encoding="utf-8")
+    assert "me.md" in state.instructions_notice("", _codex(home, _block("Other.")))
+
+
+def test_a_block_that_cannot_be_read_means_no_line(home: Path) -> None:
+    _save(home)
+    profile = "instructions: {file: me.md, only_for: {Style: [codex, zed]}}\n"
+    (home / ".config/apothem/profile.yaml").write_text(profile, encoding="utf-8")
+    assert state.instructions_notice("", _codex(home, _block("Other."))) == ""
+
+
+def test_a_copy_that_follows_another_profile_is_left_to_it(home: Path) -> None:
+    _save(home)
+    hooks = _codex(home, _block("Other."))
+    assert state.instructions_notice("", hooks)
+    (home / "me.md").write_text("Other.\n", encoding="utf-8")
+    assert state.instructions_notice("", hooks) == ""
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="named pipes are POSIX")
+def test_a_named_pipe_does_not_stop_the_session(home: Path) -> None:
+    os.mkfifo(home / ".config" / "apothem" / "user-instructions.md")
+    assert state.instructions_notice("", _codex(home, _block())) == ""
+
+
+@pytest.mark.parametrize("contract", sorted(state.COPIES))
+def test_a_project_file_without_the_line_sends_the_session_to_the_file(
+    home: Path, contract: str, tmp_path: Path
+) -> None:
+    _save(home)
+    project = tmp_path / "project"
+    own = project / state.COPIES[contract][3]
+    own.parent.mkdir(parents=True)
+    own.write_text(wrap_managed_block("# Profile"), encoding="utf-8")
+    hooks = project / ".apothem" / "support" / "hooks"
+    assert "not in this tool's" in state.instructions_notice(contract, hooks)
+    config = InstructionsConfig(text=_TEXT, path="x")
+    own.write_text(wrap_managed_block("\n".join(pointer_lines(config))))
+    assert state.instructions_notice(contract, hooks) == ""
+
+
 @pytest.mark.parametrize("contract", sorted(state.COPIES))
 def test_a_tool_in_a_project_is_checked_by_its_private_copy(
     home: Path, contract: str, tmp_path: Path
@@ -121,7 +187,7 @@ def test_a_tool_in_a_project_is_checked_by_its_private_copy(
     _save(home)
     hooks = tmp_path / "project" / ".apothem" / "support" / "hooks"
     assert state.instructions_notice(contract, hooks) == ""
-    _, folder, name = state.COPIES[contract]
+    _, folder, name, _ = state.COPIES[contract]
     copy = home / folder / name
     copy.parent.mkdir(parents=True)
     copy.write_text(_block("Older words."), encoding="utf-8")

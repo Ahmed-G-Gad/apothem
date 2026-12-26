@@ -14,6 +14,7 @@ that stops partway. Patchable-helper call sites resolve through the
 from __future__ import annotations
 
 import os
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -253,15 +254,50 @@ def _restore_profile(
     return True
 
 
+@dataclass(frozen=True)
+class _Kept:
+    """A file the removal may take: its bytes, and where it led as a link."""
+
+    path: Path
+    content: bytes
+    link: str | None = None
+
+    @classmethod
+    def read(cls, path: Path) -> _Kept:
+        """Return the file at *path*, read before the removal."""
+        link = str(path.readlink()) if path.is_symlink() else None
+        return cls(path, path.read_bytes(), link)
+
+    def link_again(self) -> bool:
+        """Make the link again; False for a plain file, or when it cannot be made."""
+        if self.link is None:
+            return False
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.symlink_to(self.link)
+            if self.path.read_bytes() == self.content:
+                return True
+            self.path.unlink()
+        except OSError:
+            self.path.unlink(missing_ok=True)
+        return False
+
+
 def _restore_instructions(
-    run: _RunContext, path: Path, content: bytes, clean_result: CleanSlateResult
+    run: _RunContext, kept: _Kept, clean_result: CleanSlateResult
 ) -> bool:
     """Write the removed instructions back; return False once an error is emitted.
 
-    The same link check and atomic write as the profile's. The fix is the
-    command that saves the text again from the copy in the backup.
+    A link to a file elsewhere, such as one in a dotfiles folder, is made again,
+    so that file stays the one the user edits. The same link check and atomic
+    write as the profile's otherwise. The fix is the command that saves the text
+    again from the copy in the backup.
     """
+    path, content = kept.path, kept.content
     try:
+        home_write_guard.refuse_real_home_write(path, operation="write")
+        if kept.link_again():
+            return True
         _refuse_profile_outside_home(path)
         write_bytes_atomically(path, content)
     except home_write_guard.RealHomeWriteError:
@@ -289,26 +325,22 @@ def _restore_instructions(
 
 
 def _restore(
-    run: _RunContext,
-    kept: list[tuple[Path, bytes]],
-    clean_result: CleanSlateResult,
+    run: _RunContext, kept: list[_Kept], clean_result: CleanSlateResult
 ) -> bool:
     """Write back each kept file the removal took; False once an error is emitted."""
-    for path, content in kept:
-        if os.path.lexists(path):
+    for item in kept:
+        if os.path.lexists(item.path):
             continue
-        if path == run.profile_path:
-            restored = _restore_profile(run, content, clean_result)
+        if item.path == run.profile_path:
+            restored = _restore_profile(run, item.content, clean_result)
         else:
-            restored = _restore_instructions(run, path, content, clean_result)
+            restored = _restore_instructions(run, item, clean_result)
         if not restored:
             return False
     return True
 
 
-def _removal_failed(
-    run: _RunContext, exc: RemovalError, kept: list[tuple[Path, bytes]]
-) -> None:
+def _removal_failed(run: _RunContext, exc: RemovalError, kept: list[_Kept]) -> None:
     """Emit the error for a removal that stopped partway (a locked file, say).
 
     The profile and the standing instructions are written back first when the
@@ -336,7 +368,7 @@ def _removal_failed(
 
 
 def _clean_slate_phase(
-    run: _RunContext, *, assume_yes: bool, instructions: Path | None = None
+    run: _RunContext, *, assume_yes: bool, instructions: tuple[Path, ...] = ()
 ) -> tuple[bool, CleanSlateResult | None]:
     """Run the opt-in clean-slate removal, then restore the user's own files.
 
@@ -348,14 +380,14 @@ def _clean_slate_phase(
     backup preserves every removed target for recovery. A profile the removal
     left in place (a ``--profile PATH`` elsewhere, or a removal declined at the
     prompt) is not written at all; a removal that stops partway still writes
-    it back (see :func:`_removal_failed`). *instructions*, the file with the
-    user's standing instructions, is kept in the same way. Returns
+    it back (see :func:`_removal_failed`). *instructions*, the files with the
+    user's standing instructions, are kept in the same way. Returns
     ``(proceed, result)``; *proceed* is false once an error has been emitted.
     """
     kept = [
-        (path, path.read_bytes())
-        for path in (run.profile_path, instructions)
-        if path is not None and path.is_file()
+        _Kept.read(path)
+        for path in dict.fromkeys((run.profile_path, *instructions))
+        if path.is_file()
     ]
     try:
         clean_result = run_clean_slate(
