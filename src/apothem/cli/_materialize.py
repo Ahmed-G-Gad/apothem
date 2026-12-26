@@ -619,7 +619,9 @@ def _print_harness_outcome(
     # trusted markup: a bracketed path segment would otherwise crash
     # or restyle the Rich rendering.
     if materialization is not None and materialization.warnings:
-        _print_adapter_warnings(run, harness_id, materialization)
+        print_adapter_warnings(
+            run.con, harness_id, materialization, verbose=run.verbose
+        )
     if materialization is not None:
         # A line the operator needs on a normal run, carried by a result with
         # a normal outcome so it stays out of the JSON warnings array.
@@ -654,8 +656,8 @@ def _print_harness_outcome(
         )
 
 
-def _print_adapter_warnings(
-    run: _RunContext, harness_id: str, materialization: MaterializationRun
+def print_adapter_warnings(
+    con: Console, harness_id: str, run: MaterializationRun, *, verbose: bool
 ) -> None:
     """Print an adapter's warnings: each one under --verbose, else grouped.
 
@@ -667,17 +669,17 @@ def _print_adapter_warnings(
     install advisories do.
     """
     capability_count = 0
-    for warning in materialization.warnings:
+    for warning in run.warnings:
         if warning.detail.get(ADVISORY):
-            run.con.print(f"[yellow]Note:[/] {harness_id} - {escape(warning.message)}")
+            con.print(f"[yellow]Note:[/] {harness_id} - {escape(warning.message)}")
             continue
-        if not run.verbose and warning.operation == "capability_projection":
+        if not verbose and warning.operation == "capability_projection":
             capability_count += 1
             continue
-        run.con.print(f"[yellow]Warning:[/] {harness_id} - {escape(warning.message)}")
+        con.print(f"[yellow]Warning:[/] {harness_id} - {escape(warning.message)}")
     if capability_count:
         noun = "capability" if capability_count == 1 else "capabilities"
-        run.con.print(
+        con.print(
             f"[dim]Note:[/] {harness_id} - {capability_count} {noun} "
             "not installed; pass --verbose for detail"
         )
