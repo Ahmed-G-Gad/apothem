@@ -31,7 +31,6 @@ Every change MUST preserve the host's supply-chain posture:
 - **No permission escalation.** CI workflow permission scopes MUST NOT widen without explicit justification; existing minimum-scope `permissions:` blocks are preserved.
 - **Pinned actions.** GitHub Actions `uses:` references are pinned to commit SHAs (with version-tag comments) per the host's agreed policy. The `unpinned-action-grep` matcher at `conformity/unpinned_action_grep.py` operationalizes the check.
 - **No unsigned release artifact** where the host's release policy requires signing (Sigstore cosign, GPG, SLSA provenance).
-- **Copy to cloud storage, only when the user asks.** `templates/cloud-copy-workflow.yml` is a ready GitHub Actions job that copies the repository to the user's own storage after each push. Keep its guards: off until switched on, no forks, a dry run first, a limit on removals, the narrowest login. On another forge, build the same guards in its own automation. The user makes the login and saves the secret; the agent never asks for it in the conversation.
 
 ### 3. Release-Engineering Invariants
 

@@ -20,6 +20,7 @@ export const MOVED_PAGES = {
 	'docs/blog/posts/v1-6-0-release': 'docs/blog',
 	'docs/reference/authorship-header': 'docs/reference/licensing',
 	'docs/adr/0002-one-line-spdx-header': 'docs/adr/0002-licensing-declared-once',
+	'docs/how-to/cloud-copy': 'docs/how-to',
 };
 
 /**
