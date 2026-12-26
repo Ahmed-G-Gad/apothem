@@ -229,6 +229,7 @@ def test_codex_owns_the_shared_agents_skills_root() -> None:
         "antigravity",
         "gemini-cli",
         "kimi-code",
+        "kiro",
         "open-claw",
         "opencode",
         "qwen-code",
@@ -288,8 +289,9 @@ def test_support_roots_are_written_by_the_user_scope_and_rules_adapters() -> Non
 def test_own_skill_folders_are_written_by_their_own_adapter_only(
     public_id: str, folder: str
 ) -> None:
-    # CodeBuddy, Kiro and Trae document their own user folder and not
-    # ~/.agents/skills, so each writes its own folder and no other adapter does.
+    # CodeBuddy and Trae document their own user folder and not ~/.agents/skills,
+    # and only Kiro's CLI loads the shared one, so each writes its own folder and
+    # no other adapter does.
     assert _written_paths()[folder] == [public_id]
 
 
@@ -310,11 +312,11 @@ def test_only_the_kiro_skills_folder_has_a_reader_besides_its_own_tool() -> None
 
 
 def test_agents_skills_root_lists_no_tool_the_vendor_docs_leave_open() -> None:
-    # Kiro, CodeBuddy and Trae do not document a default load of
-    # ~/.agents/skills, and Hermes names it only as a skills.external_dirs
-    # example. Add one only with a vendor page that shows the load.
+    # CodeBuddy and Trae do not document a default load of ~/.agents/skills, and
+    # Hermes names it only as a skills.external_dirs example. Add one only with a
+    # vendor page that shows the load.
     root = _DECLARED["~/.agents/skills"]
-    open_gaps = {"codebuddy", "hermes", "kiro", "trae"}
+    open_gaps = {"codebuddy", "hermes", "trae"}
     assert open_gaps.isdisjoint(root.readers)
 
 
@@ -327,6 +329,16 @@ def test_antigravity_reads_agents_skills_from_the_releases_that_added_it() -> No
         "only in CLI 1.5.16, App 2.36.0 or later"
     )
     assert "https://antigravity.google/docs/changelog" in root.evidence
+
+
+def test_kiro_reads_agents_skills_from_the_cli_release_that_added_it() -> None:
+    # The Kiro skills page: "In Kiro CLI 3.7.1 or later, Kiro also loads skills
+    # from .agents/skills/ in the workspace and ~/.agents/skills/ in your home
+    # directory"; it names no IDE release.
+    root = _DECLARED["~/.agents/skills"]
+    assert "kiro" in root.readers
+    assert root.reader_conditions["kiro"] == "only in Kiro CLI 3.7.1 or later"
+    assert "https://kiro.dev/docs/skills/" in root.evidence
 
 
 def test_open_claw_reads_agents_skills_only_under_its_default_state_dir() -> None:

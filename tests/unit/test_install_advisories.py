@@ -685,7 +685,7 @@ def test_windsurf_names_the_switch_that_stops_the_claude_code_hooks_running_too(
     assert "whichever runs second is silent" in message
     assert "separate command" not in message
     assert "PostToolUse counter runs in both places" in message
-    assert "rules, skills, commands and MCP servers" in message
+    assert "Claude Code's rules, skills and MCP servers" in message
 
 
 def test_grok_build_names_the_switch_that_stops_the_claude_code_hooks_running_too(

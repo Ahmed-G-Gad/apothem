@@ -1392,7 +1392,7 @@ harnesses:
     # src/apothem/harnesses/kiro/ opts into the project-scope contract
     # (requires_project = True). Skills and command skills install at Kiro's
     # user-level skills folder ~/.kiro/skills/ (https://kiro.dev/docs/skills/;
-    # Kiro does not document ~/.agents/skills/), and the rules and templates
+    # ~/.agents/skills/ loads only in the CLI, from 3.7.1), and the rules and templates
     # corpus at ~/.config/apothem/, ahead of the project steering file.
     install:
       # User-level entries run first, so a failure writing the user home
@@ -1448,8 +1448,9 @@ harnesses:
       # SessionStart and PostCompact: Kiro adds a command's stdout to the context
       # for SessionStart and UserPromptSubmit, adds a PostCompact hook's output to
       # the conversation after compaction (https://kiro.dev/docs/hooks/types/,
-      # read 2026-11-29), and ignores it for the tool events, so a PreToolUse or
-      # PostToolUse hook could deliver nothing. PreCompact output reaches the
+      # read 2026-12-26), and ignores plain output of the tool events. A
+      # PostToolUse finding reaches the model only from CLI 3.10.3 and IDE 1.7.25,
+      # so no tool hook is registered. PreCompact output reaches the
       # summarizer or the context just before compaction, so it is not
       # registered. The user folder ~/.kiro/hooks/ is not written. The command names the install-resolved
       # interpreter and the project path, which are machine-specific, in a file

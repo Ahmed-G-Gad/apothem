@@ -40,6 +40,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   you left open. It also names an older block of Apothem's in a code block that the new one
   repeats, and a numbered fix says when to delete the closing line it had you add.
 - **`apothem diff` prints the warnings of the install it previews.** Only its JSON listed them.
+- **Kiro counts as a reader of `~/.agents/skills/`.** Kiro CLI 3.7.1 and later loads that folder,
+  so the note an install prints about a shared skills folder now names Kiro too.
 
 ## [2.0.0] - 2026-12-26
 
