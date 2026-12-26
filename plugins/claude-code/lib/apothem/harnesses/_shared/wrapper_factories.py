@@ -645,7 +645,9 @@ def make_project_scope_install(
                 return preview.extend(
                     [
                         *add_user_setting(harness_name, dry_run=True),
-                        *sync_user_instructions(harness_name, profile, dry_run=True),
+                        *sync_user_instructions(
+                            harness_name, profile, project=project, dry_run=True
+                        ),
                     ]
                 )
             project, moving = install_spelling(harness_name, project)
@@ -674,7 +676,7 @@ def make_project_scope_install(
             return run.extend(
                 [
                     *add_user_setting(harness_name),
-                    *sync_user_instructions(harness_name, profile),
+                    *sync_user_instructions(harness_name, profile, project=project),
                 ]
             )
 

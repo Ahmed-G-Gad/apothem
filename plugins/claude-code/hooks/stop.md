@@ -10,7 +10,7 @@ Session-end protocol: externalize state; evaluate memory and artifacts.
 
 **Phase B — Evaluation** (skip only on immediate-exit signal)
 
-1. Memory evaluation (`rules/auto-memory.md` §5): scan session for stable patterns / preferences / architectural decisions / debugging insights; write or update memory entries; prune any entry this session contradicted. When this session made a standing text wrong (§7: personal instructions, project instructions, the project's goal), show the user the exact edit and make it only on their yes.
+1. Memory evaluation (`rules/auto-memory.md` §5): scan session for stable patterns / preferences / architectural decisions / debugging insights; write or update memory entries; prune any entry this session contradicted. When this session made a standing text wrong (§7: personal instructions, project instructions, the project's goal), show the user the exact edit and make it only on their yes; a line the requested change itself made wrong is part of that change.
 2. Artifact evolution (`rules/persistent-conventions-vigilance-checklist.md` §2): when a pattern came back this session, suggest the one rule, skill, command, agent, hook, connector, tool or extension that would help most. Suggest only; create nothing unasked.
 3. Convention sweep: verify cross-references still resolve, no orphan artifacts were created, naming remains consistent.
 

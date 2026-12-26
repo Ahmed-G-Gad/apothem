@@ -263,8 +263,9 @@ Examples:
   pbpaste | apothem profile instructions --from -
   apothem profile instructions --json
 
-The text stays on this machine: a file inside a project never gets it, only a
-line that names your file. In the profile, instructions.only_for gives a
+The report names the command that updates each tool with an old copy. The text
+stays on this machine: a file inside a project never gets it, only a line that
+says where your file is. In the profile, instructions.only_for gives a
 section to some tools alone, and instructions.file names another file.
 
 Related commands:

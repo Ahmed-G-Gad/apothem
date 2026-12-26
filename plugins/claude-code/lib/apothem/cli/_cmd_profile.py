@@ -45,7 +45,6 @@ from apothem.lib import home_write_guard
 from apothem.lib.profile import (
     PROFILE_NOT_FOUND_FIX,
     ProfileValidationError,
-    coerce_profile,
     current_schema_version,
     validate_profile,
 )
@@ -355,7 +354,8 @@ def profile_instructions(
 
     The text is what you want every assistant to follow, such as the personal
     instructions you keep in a chat app. It is saved as user-instructions.md
-    beside the profile, and apothem update carries it into each tool.
+    beside the profile. The report names the update command that carries it into
+    each tool.
     """
     fmt = resolve_format(output_format, json_flag)
     con = get_console(no_color=no_color, quiet=quiet)
@@ -364,13 +364,13 @@ def profile_instructions(
     try:
         if source is not None:
             saved = save_instructions(source.read(), profile_path)
-        config = coerce_profile(_load_profile(profile_path)).instructions
+        loaded = _load_profile(profile_path)
     except ProfileValidationError as exc:
         error = _profile_error(exc)
     except _CliUserError as exc:
         error = exc.to_dict()
     else:
-        show_instructions(con, fmt, profile_path, config, saved)
+        show_instructions(con, fmt, profile_path, loaded, saved)
         return
     _emit_expected_error(
         command="profile instructions",

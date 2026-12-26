@@ -21,7 +21,9 @@
   (global), Markdown with optional front matter controlling inclusion
   (`inclusion: always | fileMatch | manual | auto`; `fileMatchPattern` for
   `fileMatch`, description matching for `auto`). The adapter writes only
-  `<project>/.kiro/steering/apothem-rules.md` with `inclusion: always`, so it
+  `<project>/.kiro/steering/apothem-rules.md` and, for the user's standing
+  instructions, `~/.kiro/steering/apothem-user-instructions.md`
+  (`lib/harness_instruction_files.py`), both with `inclusion: always`, so it
   never clobbers the operator's foundation files (`product.md`, `tech.md`,
   `structure.md`).
   (Read 2026-11-28.) Global steering applies in the IDE and the CLI, not on Web or

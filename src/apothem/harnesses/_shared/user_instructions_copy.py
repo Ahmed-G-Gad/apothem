@@ -35,7 +35,11 @@ from apothem.lib.harness_materializer import (
 from apothem.lib.harness_registry import get_harness_entry
 from apothem.lib.next_command import ANY_UPDATE, inline_command
 from apothem.lib.profile import coerce_profile
-from apothem.lib.user_instructions import InstructionsConfig, instruction_lines
+from apothem.lib.user_instructions import (
+    COPY_ORIGIN,
+    InstructionsConfig,
+    instruction_lines,
+)
 
 from . import user_file
 from .install_driver_backup import write_bytes_safely
@@ -47,8 +51,6 @@ from .user_file import Results
 
 _OPERATION: Final[str] = "user_instructions"
 _RECORD_NAME: Final[str] = "user-instructions.json"
-#: How a copy's block starts. Another block in the same file is not a copy.
-_ORIGIN: Final[str] = "Managed by Apothem from "
 
 
 @dataclass(frozen=True)
@@ -119,7 +121,7 @@ def _body(
     if not lines:
         return ""
     origin = (
-        f"{_ORIGIN}{config.source}. Edit that file, then run `apothem profile"
+        f"{COPY_ORIGIN}{config.source}. Edit that file, then run `apothem profile"
         " instructions` for the command that updates this copy; an edit between"
         " these markers is lost."
     )
@@ -144,7 +146,7 @@ def _block_at(path: Path) -> str | None:
 
 
 def _is_copy(block: str) -> bool:
-    return block.removeprefix(APOTHEM_BLOCK_BEGIN).lstrip().startswith(_ORIGIN)
+    return block.removeprefix(APOTHEM_BLOCK_BEGIN).lstrip().startswith(COPY_ORIGIN)
 
 
 def _real(path: Path) -> Path:

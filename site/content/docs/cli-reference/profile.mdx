@@ -86,24 +86,26 @@ apothem profile set rules '["Use fake placeholders in examples."]'
 Save your standing instructions, the text you want every assistant to follow,
 and show which tools have it. `--from FILE` writes the text to
 `user-instructions.md` beside the profile, or to the file that
-`instructions.file` names. Without `--from`, the command changes nothing.
+`instructions.file` names. The profile must exist and be valid, or nothing is
+saved. Without `--from`, the command changes nothing. For each tool that needs
+the text, the report prints the `apothem update` command to run.
 
 ```bash
 apothem profile instructions --from my-instructions.md
-apothem update --harness all --project /path/to/project
 apothem profile instructions
 ```
 
 An empty text, one that is not UTF-8 or is larger than 256 KiB, and one that
 holds Apothem's own marker lines are refused with `instructions.not_saved`. With
-`--json`, `tools` lists each harness with its `state`:
+`--json`, `tools` lists each harness with its `files`, the `update` commands it
+needs, and its `state`:
 
 | `state` | Meaning |
 |---|---|
 | `current` | The tool has this version of the text. |
-| `old` | It has an earlier version or none. Run `apothem update`. |
-| `pointer` | It reads your file, which the project's file names. |
-| `none` | Every section is limited to other tools. |
+| `old` | It has an earlier version, text you have since removed, or none. Run its `update` commands. |
+| `pointer` | It has no private copy; the project's file tells it where your file is. |
+| `none` | You have no text for this tool, and it holds none. |
 | `not-installed` | Apothem is not installed in that tool. |
 
 [Personal instructions](/docs/reference/personal-instructions) says where each

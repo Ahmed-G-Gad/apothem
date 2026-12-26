@@ -25,6 +25,7 @@ from typing import Any, Final
 from apothem.lib.propagation import user_home
 
 __all__ = [
+    "COPY_ORIGIN",
     "CUT_MARK",
     "DEFAULT_FILE",
     "HEADING",
@@ -63,6 +64,10 @@ MAX_BYTES: Final[int] = 256 * 1024
 
 #: The heading the text sits under in every file Apothem writes.
 HEADING: Final[str] = "The user's standing instructions"
+
+#: How the block of a private copy starts. A block that starts otherwise was
+#: written by a tool's own install.
+COPY_ORIGIN: Final[str] = "Managed by Apothem from "
 
 #: Where the instructions are said to be when their path would name a machine.
 _ELSEWHERE: Final[str] = (

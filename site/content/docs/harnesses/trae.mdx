@@ -23,13 +23,13 @@ Chinese page, updated later, says it is usually on.
 | `<project>/.trae/rules/apothem-rules.md` | The rules. Text you add below Apothem's block stays |
 | `<project>/.trae/agents/<name>.md` | One [subagent](#subagents) per Apothem helper |
 | `~/.trae/skills/` | Apothem's skills and commands, [in your home](/docs/harnesses#skills-in-your-user-home), with the rules and templates they cite. Only Trae reads this folder |
+| `~/.trae/user_rules/apothem-user-instructions.md` | Your [standing instructions](/docs/reference/personal-instructions), once you save some |
 
 - **The rules always apply.** The file starts with `alwaysApply: true` and a
   `description`, which is Trae's Always Apply mode
   ([Trae rules](https://docs.trae.ai/ide/rules)).
-- **The rest is yours:** other files in `.trae/rules/`, global rules in
-  `~/.trae/user_rules`, project skills in `.trae/skills/`, and MCP servers in
-  `.trae/mcp.json`. Trae also has hooks (`.trae/hooks.json`) and its own command files
+- **The rest is yours:** other files in `.trae/rules/` and `~/.trae/user_rules/`,
+  project skills in `.trae/skills/`, and MCP servers in `.trae/mcp.json`. Trae also has hooks (`.trae/hooks.json`) and its own command files
   (`.trae/commands/`). Apothem writes neither: its commands arrive as skills.
 
 **Browser and desktop:** browser control is built in once Settings > Browser lets Trae control its built-in browser. Desktop control comes from an MCP server you add.

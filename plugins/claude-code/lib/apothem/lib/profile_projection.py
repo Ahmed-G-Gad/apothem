@@ -75,9 +75,12 @@ class ProjectedSurfaces:
     by the adapters that render their own config file (opencode, qwen_code,
     hermes), via the ``mcp_servers_for`` / ``render_mcp_*`` helpers; for every
     other adapter it appears as instruction-context reference in this block.
+    ``standing_instructions`` is the end of that body: the section with the user's
+    own text, or empty.
     """
 
     managed_block_body: str
+    standing_instructions: str = ""
 
 
 def project(profile_for_harness: dict[str, Any], harness_id: str) -> ProjectedSurfaces:
@@ -101,7 +104,10 @@ def project(profile_for_harness: dict[str, Any], harness_id: str) -> ProjectedSu
         controls=control_lines(harness_id),
     )
     standing = _standing_instructions(fields.instructions, harness_id, body)
-    return ProjectedSurfaces("\n".join([body, "", *standing]) if standing else body)
+    return ProjectedSurfaces(
+        "\n".join([body, "", *standing]) if standing else body,
+        "\n".join(standing),
+    )
 
 
 def _standing_instructions(
@@ -118,9 +124,9 @@ def _standing_instructions(
         return []
     if entry.carrier != "anchor":
         return pointer_lines(config)
-    limit = entry.limit
+    limit = entry.room() if config.text else None
     if limit is not None:
-        limit = max(limit - entry.reserve - size(body, entry.unit), 0)
+        limit = max(limit - size(body, entry.unit), 0)
     lines = instruction_lines(
         config,
         harness_id,

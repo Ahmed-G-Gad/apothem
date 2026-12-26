@@ -343,7 +343,7 @@
     },
     "instructions": {
       "type": "object",
-      "description": "The user's own standing instructions: the text every assistant should follow, kept once in a Markdown file. Install and update carry it into each harness's instruction file. A harness installed in a project gets a private copy in the home where its vendor documents one; the project's files only name the user's file.",
+      "description": "The user's own standing instructions: the text every assistant should follow, kept once in a Markdown file. Install and update carry it into each harness's instruction file. A harness installed in a project gets a private copy in the home where its vendor documents one; the project's files only say where the user's file is.",
       "additionalProperties": false,
       "default": {},
       "properties": {

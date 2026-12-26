@@ -14,32 +14,33 @@ Copy the text from the chat app, or write it in any editor, then save it:
 
 ```bash
 apothem profile instructions --from my-instructions.md
-apothem update --harness all --project /path/to/project
 ```
 
 Apothem cannot read the settings of a chat app, so the first copy is yours to make. In
 the Claude app the text is under **Settings > Your Claude > Instructions**.
 
-The first command writes `~/.config/apothem/user-instructions.md`. `--from -` reads the
-text from standard input. You can also edit that file directly; an update carries the
-change. The second command puts the text into every tool, and
-`apothem profile instructions` with no option shows which tools have the current text.
+The command writes `~/.config/apothem/user-instructions.md` and then lists the tools that
+need an update, with the `apothem update` command for each. Run those commands to put the
+text into the tools. `--from -` reads the text from standard input. You can also edit the
+file directly. `apothem profile instructions` with no option shows at any time which tools
+have the current text and what to run for the others.
 
 Nothing changes in your tools until the file exists.
 
 ## What a tool gets
 
 The text goes at the end of Apothem's block in the tool's own instruction file, under the
-heading "The user's standing instructions". Your own text around the block stays as it
-is. Four things are adapted:
+heading "The user's standing instructions". Your own text around the block stays; if it
+did not end with a line break, one is added. Four things are adapted:
 
 - **Headings** move down as many levels as they need to sit under that heading.
 - **The order of precedence** is stated: what you say in the conversation comes first,
   then this text, then Apothem's own rules and defaults.
 - **Names of other tools.** Where a line names a model, command or setting this tool does
   not have, the assistant is told to keep its intent and use what the tool has.
-- **The size limit** of the tool, where its vendor names one. A text that does not fit is
-  cut at a section, and the assistant is told to read the rest from your file.
+- **The size limit** of the tool, where its vendor names one. What you keep in that file
+  yourself counts too. A text that does not fit is cut at a section, and a line above it
+  tells the assistant which sections to read from your file.
 
 To give a section to some tools only, name its heading in the profile:
 
@@ -52,6 +53,10 @@ instructions:
       - codex
 ```
 
+A title that names no section is reported when you install, update or run
+`apothem profile instructions`. A section left out of a tool is not kept secret from it:
+the assistant can still open your file.
+
 `file` can name another file: a relative path starts at the profile's folder. Set it to
 `null` to turn the feature off.
 
@@ -60,8 +65,9 @@ instructions:
 A tool that Apothem installs in your home folder has the text in the file that the install
 writes there. A tool that Apothem installs in a project gets a private copy in your home
 folder, because a project's files may be shared or committed. The project's file only
-names your file. For the tools with no such private file, that line is all they get, and
-the assistant opens your file itself.
+says where such a file is by default, in the same words for everyone who works on the
+project. Muse Code documents no private file, so that line is all it gets, and the
+assistant opens your file itself.
 
 | Harness | How it gets the text | File | Size limit | Read |
 | --- | --- | --- | --- | --- |
@@ -70,8 +76,8 @@ the assistant opens your file itself.
 | [Cline](https://docs.cline.bot/customization/cline-rules) | In the installed file | `~/.cline/rules/apothem-rules.md` | — | 2026-12-26 |
 | [Codex](https://developers.openai.com/codex/guides/agents-md) | In the installed file | `~/.codex/AGENTS.md` | — | 2026-12-26 |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md) | In the installed file | `~/.dsh/AGENTS.md` | 65,536 bytes | 2026-12-21 |
-| [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/) | Named in the project's file | `GEMINI.md` | — | 2026-12-26 |
-| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) | Private copy | `~/.copilot/instructions/apothem-user.instructions.md` | — | 2026-12-26 |
+| [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/) | Private copy | `~/.gemini/GEMINI.md` | — | 2026-12-26 |
+| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) | Private copy | `~/.copilot/copilot-instructions.md` | — | 2026-12-26 |
 | [Grok Build](https://docs.grok.com/build/features/project-rules) | Private copy | `~/.grok/AGENTS.md` | — | 2026-12-26 |
 | [Hermes](https://hermesagent.com/docs/user-guide/features/personality) | In the installed file | `~/.hermes/apothem/rules/00-apothem-profile.md` | — | 2026-12-25 |
 | [Kimi Code](https://moonshotai.github.io/kimi-code/en/customization/agents) | Private copy | `~/.kimi-code/AGENTS.md` | — | 2026-12-26 |
@@ -91,35 +97,48 @@ characters, Kimi Code over 32 KiB. GLM (Z.ai) runs inside other tools and has no
 instruction file of its own.
 
 - **On Windows** Zed's file is `%APPDATA%\Zed\AGENTS.md`.
-- **`COPILOT_HOME` and `KIMI_CODE_HOME`** move the copy with the tool's folder.
-- **Grok Build, Kimi Code and Zed** keep one personal file. Text you already have there
-  stays, and Apothem adds its block to it.
+- **`COPILOT_HOME` and `KIMI_CODE_HOME`** move the copy with the tool's folder. A value
+  that is not a full path, or that leads into a project, gives no copy, so the text cannot
+  be committed by mistake.
+- **Gemini CLI, GitHub Copilot, Grok Build, Kimi Code and Zed** keep one personal file.
+  Text you already have there stays, and Apothem adds its block to it.
+- **Grok Build's desktop app** documents no personal file, and only the terminal app reads
+  the copy. The desktop app gets the line in the project's rules file.
+- **Gemini CLI and Antigravity** read the same file. With Apothem installed for both, the
+  file has one block, which the Antigravity install writes and removes.
 - **Devin Local** also reads `~/.claude/CLAUDE.md` unless its settings turn that off, so
   with Claude Code installed it can see the text twice.
 
 ## Stay current
 
-- **After you edit the file,** run `apothem update`. Until then, a new session in a tool
-  with Apothem's session-start hook is told that its copy is old and reads your file.
+- **After you edit the file,** run `apothem profile instructions`, then the commands it
+  names. Until then, a new session in a tool with Apothem's session-start hook is told
+  that its copy is old and reads your file.
 - **When you tell the assistant a lasting preference,** it offers the exact edit to your
   file and makes it only if you say yes. The same holds for a project's instructions and
   its goal. The `auto-memory` rule says what is refreshed, when, and who approves.
 - **A chat app keeps its own copy.** Change it there too; no tool can do that for you.
 - **To check one tool,** run `apothem verify --harness NAME --profile PATH`, with your
-  profile's path. It fails when that tool's copy is old or was changed by hand.
+  profile's path, and `--project PATH` for a tool that is installed in a project. It fails
+  when that tool's copy is old or was changed by hand.
 
 ## Privacy
 
-The text stays on your computer. Apothem never sends it anywhere and never writes it into
-a project. Do not put passwords or access tokens in it, because every tool's model reads
-it: `apothem profile instructions` warns when something looks like one.
+The text stays on your computer. Apothem never sends it anywhere, never writes it into a
+project, and leaves it out of every report, preview and diff it prints. Do not put
+passwords or access tokens in it, because every tool's model reads it:
+`apothem profile instructions` warns when something looks like one.
 
 ## Remove them
 
 Delete `~/.config/apothem/user-instructions.md`, or set `instructions.file` to `null`,
-then run `apothem update`. `apothem uninstall` takes the text out of a tool together with
-the rest of Apothem's block, and a private copy goes when no project has that tool any
-more. Your own file stays where it is, also after `apothem install --clean`.
+then run `apothem profile instructions` and the commands it names. `apothem uninstall`
+takes the text out of a tool together with the rest of Apothem's block, and a private copy
+goes when no project has that tool any more. Your own file stays where it is, also after
+`apothem install --clean`.
+
+Before Apothem changes a file, it keeps a copy of it in `~/.apothem/backups`, so an earlier
+text can still stand there. `apothem backups prune` deletes the older copies.
 
 A copy you once pasted into a tool's file by hand is not removed. Apothem warns that the
 same text stands there twice, and you decide which one goes.

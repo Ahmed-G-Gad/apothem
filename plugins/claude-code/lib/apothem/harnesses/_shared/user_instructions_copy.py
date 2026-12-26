@@ -5,9 +5,11 @@ user's standing instructions. Where the tool's vendor documents a personal
 file, the install keeps a copy there, in Apothem's managed block
 (:mod:`apothem.lib.harness_instruction_files` names the files):
 
-* The user's own text in that file, outside the block, is never changed.
-* Every install and update brings the copy up to date, and an update after the
-  user deleted their instructions takes it out.
+* The user's own text in that file, outside the block, stays as it is, line ends
+  included. A block that another tool's install wrote there stays too.
+* No copy is written inside a project, where it might be committed.
+* Every install and update brings the copy up to date, and takes it out once the
+  user's file has no text for the tool.
 * It goes once no project has the harness installed any more. A rollback of one
   project leaves it: it follows the user's file, not a project's history.
 """
@@ -15,6 +17,7 @@ file, the install keeps a copy there, in Apothem's managed block
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -23,16 +26,24 @@ from typing import Any, Final
 from apothem.lib.atomic_io import write_bytes_atomically
 from apothem.lib.harness_instruction_files import InstructionFile, copies
 from apothem.lib.harness_materializer import (
-    defuse_sentinels,
-    extract_managed_block,
+    APOTHEM_BLOCK_BEGIN,
+    complete_managed_block,
+    merge_managed_block,
     remove_managed_block,
+    wrap_managed_block,
 )
 from apothem.lib.harness_registry import get_harness_entry
+from apothem.lib.next_command import ANY_UPDATE, inline_command
 from apothem.lib.profile import coerce_profile
-from apothem.lib.user_instructions import InstructionsConfig, instruction_lines
+from apothem.lib.user_instructions import (
+    COPY_ORIGIN,
+    InstructionsConfig,
+    instruction_lines,
+)
 
 from . import user_file
 from .install_driver_backup import write_bytes_safely
+from .install_driver_blocks import markers_to_fix_at
 from .install_driver_merge import apply_managed_block_anchor
 from .install_driver_types import MaterializationResult
 from .install_driver_verify import FidelityResult
@@ -104,14 +115,15 @@ def _body(
         harness_id,
         tool,
         level=1,
-        limit=None if entry.limit is None else entry.limit - entry.reserve,
+        limit=entry.room(),
         unit=entry.unit,
     )
     if not lines:
         return ""
     origin = (
-        f"Managed by Apothem from {config.source}. Edit that file, then run"
-        " `apothem update`; an edit between these markers is lost."
+        f"{COPY_ORIGIN}{config.source}. Edit that file, then run `apothem profile"
+        " instructions` for the command that updates this copy; an edit between"
+        " these markers is lost."
     )
     return "\n".join([f"{entry.front_matter}{origin}", "", *lines])
 
@@ -124,14 +136,64 @@ def _text_at(path: Path) -> str | None:
         return None
 
 
+def _block_at(path: Path) -> str | None:
+    """Return the whole block at *path* with LF line ends, or ``None``."""
+    try:
+        text = _text_at(path) or ""
+    except (OSError, UnicodeDecodeError):
+        return None
+    return complete_managed_block(text.replace("\r\n", "\n"))
+
+
+def _is_copy(block: str) -> bool:
+    return block.removeprefix(APOTHEM_BLOCK_BEGIN).lstrip().startswith(COPY_ORIGIN)
+
+
+def _real(path: Path) -> Path:
+    return Path(os.path.realpath(path))
+
+
+def _no_place(
+    harness: str, entry: InstructionFile, project: Path | None = None
+) -> str | None:
+    """Say why *harness* has no place for a private copy; ``None`` when it has one.
+
+    A tool's environment variable can put its folder inside a project, where the
+    copy might be committed.
+    """
+    path = entry.file()
+    if not path.is_absolute():
+        return f"{path}, where the tool looks for it, is not a full path"
+    projects = user_file.install_roots(harness)
+    for root in [*projects, *([] if project is None else [project])]:
+        if _real(path).is_relative_to(_real(root)):
+            return f"{path} is inside the project {root}"
+    return None
+
+
+def _is_leftover(copy: _Copy | None, config: InstructionsConfig) -> bool:
+    """Say whether *copy* holds text that *config* no longer has for the tool.
+
+    Not so for the run of another profile that has no instructions: it says
+    nothing about the file this copy follows.
+    """
+    return copy is not None and (
+        config.file is None
+        or bool(config.text)
+        or copy.source == config.path
+        or not Path(copy.source).exists()
+    )
+
+
 def sync_user_instructions(
-    harness: str, profile: dict[str, Any], *, dry_run: bool = False
+    harness: str, profile: dict[str, Any], *, project: Path, dry_run: bool = False
 ) -> Results:
     """Bring *harness*'s private copy of the instructions up to date.
 
     Args:
         harness: The harness's package key.
         profile: The profile of this run, with the instructions' text.
+        project: The project this run installs in.
         dry_run: Return what would happen without writing anything.
 
     Returns:
@@ -143,32 +205,54 @@ def sync_user_instructions(
         return ()
     harness_id, tool, entry = found
     config = _config(harness_id, profile)
+    copy = _read_record(harness)
     body = _body(config, harness_id, tool, entry)
     path = entry.file()
     if not body:
-        copy = _read_record(harness)
-        # Another profile's run says nothing about the file this copy follows.
-        if copy is None or (config.file is not None and Path(copy.source).exists()):
+        if not _is_leftover(copy, config):
             return ()
-        return () if dry_run else _guarded(harness, path, lambda: _drop(harness))
+        return _withdraw(harness, copy, dry_run=dry_run)
+    refused = _no_place(harness, entry, project)
+    if refused is not None:
+        return _withdraw(harness, copy, dry_run=dry_run) + user_file.note(
+            _OPERATION,
+            path,
+            f"{tool} gets no copy of your standing instructions: {refused}. Its"
+            " project file says where they are.",
+        )
     if not entry.takes_copy():
+        command = inline_command("update", harness=harness_id, project=project)
         return user_file.note(
             _OPERATION,
             path,
             f"{tool} has no folder at {entry.tool_folder()} yet, so it gets no copy"
-            " of your standing instructions; its project file names your file."
-            f" Once {tool} is set up, run apothem update --harness {harness_id}.",
+            " of your standing instructions; its project file says where they are."
+            f" Once {tool} is set up, run {command}.",
         )
     if dry_run:
-        results: Results = (_apply(harness, path, body, dry_run=True),)
+        block = _block_at(path)
+        if block is not None and not _is_copy(block):
+            return ()
+        results: Results = (_preview(harness, path, body),)
     else:
         results = _guarded(
             harness, path, lambda: _put(harness, entry, body, config.path)
         )
-    if results[-1].outcome in {"unchanged", "warning", "error"}:
+    if not results or results[-1].outcome in {"unchanged", "warning", "error"}:
         return results
     said = f"{tool} reads your standing instructions from a private copy at {path}."
     return results + user_file.note(_OPERATION, path, said)
+
+
+def _withdraw(harness: str, copy: _Copy | None, *, dry_run: bool) -> Results:
+    """Take *copy* out, or say that a run would."""
+    if copy is None:
+        return ()
+    path = Path(copy.path)
+    if dry_run:
+        said = f"The copy of your standing instructions at {path} would go."
+        return user_file.note(_OPERATION, path, said)
+    return _guarded(harness, path, lambda: _drop(harness))
 
 
 def _guarded(harness: str, path: Path, step: Callable[[], Results]) -> Results:
@@ -180,28 +264,38 @@ def _guarded(harness: str, path: Path, step: Callable[[], Results]) -> Results:
         )
 
 
-def _apply(
-    harness: str, path: Path, body: str, *, dry_run: bool
-) -> MaterializationResult:
+def _preview(harness: str, path: Path, body: str) -> MaterializationResult:
     return apply_managed_block_anchor(
         path,
         body,
         install_root=path.parent,
         harness_name=harness,
         allowed_root=user_file.boundary(path),
-        dry_run=dry_run,
+        dry_run=True,
     )
 
 
-def _holds(path: Path, entry: InstructionFile, body: str) -> bool | None:
-    """Return True when the block at *path* is *body*; ``None`` without a block."""
-    try:
-        block = extract_managed_block((_text_at(path) or "").replace("\r\n", "\n"))
-    except (OSError, UnicodeDecodeError):
-        return None
-    if block is None:
-        return None
-    return defuse_sentinels(body.removeprefix(entry.front_matter)).strip() in block
+def _write(harness: str, path: Path, text: str, before: str) -> Results:
+    """Write *text*, with the line ends the file had as *before*."""
+    if "\r\n" in before and "\n" not in before.replace("\r\n", ""):
+        text = text.replace("\n", "\r\n")
+    result = write_bytes_safely(
+        path,
+        text.encode("utf-8"),
+        install_root=path.parent,
+        harness_name=harness,
+        operation=_OPERATION,
+        allowed_root=user_file.boundary(path),
+    )
+    if result.outcome == "error":
+        return user_file.problem(_OPERATION, path, result.message)
+    return (result,)
+
+
+def _holds(path: Path, entry: InstructionFile, body: str) -> bool:
+    """Return True when the block at *path* is *body* and nothing more."""
+    wanted = wrap_managed_block(body.removeprefix(entry.front_matter))
+    return _block_at(path) == wanted.strip() and not markers_to_fix_at(path)
 
 
 def _put(harness: str, entry: InstructionFile, body: str, source: str) -> Results:
@@ -211,7 +305,21 @@ def _put(harness: str, entry: InstructionFile, body: str, source: str) -> Result
     if earlier is not None and Path(earlier.path) != path:
         # The tool's folder moved (its environment variable changed).
         moved = _drop(harness)
+        if _read_record(harness) is not None:
+            return moved  # still there: the record of it must not be lost
         earlier = None
+    if markers_to_fix_at(path):
+        return moved + _unclear(path)
+    block = _block_at(path)
+    if block is not None and not _is_copy(block):
+        _record_path(harness).unlink(missing_ok=True)
+        return moved + user_file.note(
+            _OPERATION,
+            path,
+            f"{path} holds the block of another tool's Apothem install, which"
+            " carries your standing instructions, so it was left as it was.",
+        )
+    before = _text_at(path) or ""
     boundary = user_file.boundary(path)
     made = tuple(
         str(folder)
@@ -234,17 +342,18 @@ def _put(harness: str, entry: InstructionFile, body: str, source: str) -> Result
             ),
         ),
     )
-    result = _apply(harness, path, body, dry_run=False)
-    if result.outcome == "error":
-        return moved + user_file.problem(_OPERATION, path, result.message)
-    if not _holds(path, entry, body):
-        return moved + user_file.problem(
-            _OPERATION,
-            path,
-            f"{path} holds Apothem marker lines whose place is unclear, so it was"
-            " left as it was. Delete those lines, then run apothem update.",
-        )
-    return (*moved, result)
+    merged = merge_managed_block(before.replace("\r\n", "\n"), body)
+    return moved + _write(harness, path, merged, before)
+
+
+def _unclear(path: Path) -> Results:
+    return user_file.problem(
+        _OPERATION,
+        path,
+        f"{path} holds Apothem marker lines whose place is unclear, so it was left"
+        " as it was. Delete those lines and any old copy of your instructions"
+        f" between them, then run {ANY_UPDATE}.",
+    )
 
 
 def remove_user_instructions(harness: str) -> Results:
@@ -282,23 +391,16 @@ def _take_out(harness: str, copy: _Copy) -> Results:
     before = _text_at(path)
     if before is None:
         return ()
-    after = remove_managed_block(before)
-    if after == before:
+    if markers_to_fix_at(path):
+        return _unclear(path)
+    block = _block_at(path)
+    if block is None or not _is_copy(block):
         return ()
+    after = remove_managed_block(before.replace("\r\n", "\n"))
     if not after and copy.created:
         folders = [Path(folder) for folder in copy.folders]
         return user_file.delete_own_file(harness, _OPERATION, path, folders)
-    result = write_bytes_safely(
-        path,
-        after.encode("utf-8"),
-        install_root=path.parent,
-        harness_name=harness,
-        operation=_OPERATION,
-        allowed_root=user_file.boundary(path),
-    )
-    if result.outcome == "error":
-        return user_file.problem(_OPERATION, path, result.message)
-    return (result,)
+    return _write(harness, path, after, before)
 
 
 def check_user_instructions(
@@ -311,19 +413,28 @@ def check_user_instructions(
         profile: The profile to compare with.
 
     Returns:
-        One result; none for a harness that keeps no copy, or with no text.
+        One result; none for a harness that keeps no copy, or with no text for it.
     """
     found = _entry(harness)
     if found is None:
         return []
     harness_id, tool, entry = found
-    body = _body(_config(harness_id, profile), harness_id, tool, entry)
-    if not body or not entry.takes_copy():
-        return []
+    config = _config(harness_id, profile)
+    copy = _read_record(harness)
+    body = _body(config, harness_id, tool, entry)
     path = entry.file()
-    holds = _holds(path, entry, body)
-    if holds is None:
+    if not body or _no_place(harness, entry) is not None:
+        if copy is not None and (body or _is_leftover(copy, config)):
+            return [FidelityResult(copy.path, "drifted")]
+        return []
+    if not entry.takes_copy():
+        return []
+    block = _block_at(path)
+    if block is None and not markers_to_fix_at(path):
         return [FidelityResult(str(path), "missing")]
+    if block is not None and not _is_copy(block):
+        return []  # the other tool's own check covers it
+    holds = _holds(path, entry, body)
     return [FidelityResult(str(path), "faithful" if holds else "drifted")]
 
 

@@ -844,11 +844,15 @@ def resolve_profile_path(profile: str | Path | None) -> Path:
     return Path(os.path.abspath(selected.expanduser()))  # noqa: PTH100
 
 
-def load_profile_file(profile_path: Path) -> CanonicalProfile:
+def load_profile_file(
+    profile_path: Path, *, instructions: bool = True
+) -> CanonicalProfile:
     """Read, validate, and normalize a profile YAML file.
 
     Args:
         profile_path: The YAML file to read; ``~`` is expanded.
+        instructions: Read the file with the user's standing instructions too. A
+            caller that is about to write that file passes ``False``.
 
     Returns:
         The validated profile with every default filled in.
@@ -955,6 +959,8 @@ def load_profile_file(profile_path: Path) -> CanonicalProfile:
         )
 
     profile = validate_profile(raw_profile, profile_path=resolved)
+    if not instructions:
+        return profile
     return dataclasses.replace(
         profile, instructions=_read_instructions(profile.instructions, resolved)
     )
@@ -970,10 +976,11 @@ def _read_instructions(
     """
     if config.file is None:
         return config
-    path = locate(config.file, profile_path)
-    if not path.exists() and config.file == DEFAULT_FILE:
-        return config
+    path = Path(config.file)
     try:
+        path = locate(config.file, profile_path)
+        if not path.exists() and config.file == DEFAULT_FILE:
+            return dataclasses.replace(config, path=str(path))
         text = read_text(path)
     except InstructionsFileError as exc:
         raise ProfileValidationError(
@@ -989,7 +996,15 @@ def _read_instructions(
         ) from exc
     problems = _managed_block_marker_problems({"instructions": text}, path)
     if problems:
-        raise ProfileValidationError(problems[0])
+        raise ProfileValidationError(
+            dataclasses.replace(
+                problems[0],
+                message="The user's standing instructions cannot be used.",
+                field="instructions.file",
+                fix=f"Take that marker line out of {path}: keep your own text there,"
+                " not a file Apothem wrote.",
+            )
+        )
     return dataclasses.replace(config, text=text, path=str(path))
 
 

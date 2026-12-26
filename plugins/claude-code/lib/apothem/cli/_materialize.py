@@ -49,7 +49,10 @@ from apothem.cli._helpers import (
     _write_profile_text_safely,
     kept_listing,
 )
-from apothem.cli._instructions_report import repeated_text_advisories
+from apothem.cli._instructions_report import (
+    repeated_text_advisories,
+    text_advisories,
+)
 from apothem.cli._json_formatter import emit_json
 from apothem.cli._presence_gate import NO_TOOL_REASON, GateOutcome, resolve_policy
 from apothem.cli._user_level_report import (
@@ -79,9 +82,11 @@ from apothem.lib.next_command import inline_command
 from apothem.lib.profile import (
     ProfileValidationError,
     coerce_profile,
+    resolve_profile_path,
     validate_profile,
 )
 from apothem.lib.propagation import user_home
+from apothem.lib.user_instructions import DEFAULT_FILE
 
 
 @dataclass(frozen=True)
@@ -244,11 +249,18 @@ def _materialize(
 
     clean_result: CleanSlateResult | None = None
     if clean:
-        own_text = inputs.shared_profile.get("instructions", {}).get("path")
+        named = inputs.shared_profile.get("instructions", {}).get("path")
+        # The default files are kept too when this profile turns them off or
+        # names another: they hold the user's own words.
+        own_texts = {
+            path.with_name(DEFAULT_FILE)
+            for path in (run.profile_path, resolve_profile_path(None))
+        }
+        own_texts |= {Path(named)} if named else set()
         proceed, clean_result = _clean_slate_phase(
             run,
             assume_yes=assume_yes,
-            instructions=Path(own_text) if own_text else None,
+            instructions=tuple(sorted(own_texts)),
         )
         if not proceed:
             return
@@ -426,7 +438,10 @@ def _record_run_advisories(
     # a remote host, or a literal credential in headers/env would be copied into
     # every harness config that takes MCP servers. Advisory only, printed once.
     # An install also names the dry run that brings unfinished work in.
+    # The same goes for the user's standing instructions: a token in the text, or a
+    # section title that names nothing.
     notes = mcp_profile_advisories(inputs.shared_profile, run.profile_path)
+    notes.extend(text_advisories(coerce_profile(inputs.shared_profile).instructions))
     if run.verb_present == "install":
         notes.extend(adoption_advisories(inputs.project_root))
     for advisory in notes:

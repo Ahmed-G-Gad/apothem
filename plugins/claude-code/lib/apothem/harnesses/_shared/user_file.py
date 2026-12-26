@@ -94,16 +94,31 @@ def still_installed(harness: str) -> bool:
         True also when the ledger cannot be read, so what was added stays.
     """
     try:
-        records = install_ledger.read_records(harness)
+        install_ledger.read_records(harness)
     except (OSError, install_ledger.LedgerError):
         return True
+    return bool(install_roots(harness))
+
+
+def install_roots(harness: str) -> list[Path]:
+    """Return the folders that still exist and have *harness* installed.
+
+    Returns:
+        The folders, the one installed or updated last at the end; none when the
+        ledger cannot be read.
+    """
+    try:
+        records = install_ledger.read_records(harness)
+    except (OSError, install_ledger.LedgerError):
+        return []
     by_root: dict[str, list[install_ledger.LedgerRecord]] = {}
     for record in records:
-        by_root.setdefault(record.root, []).append(record)
-    return any(
-        install_ledger.active_install_ids(own) and Path(root).exists()
+        by_root[record.root] = [*by_root.pop(record.root, []), record]
+    return [
+        Path(root)
         for root, own in by_root.items()
-    )
+        if install_ledger.active_install_ids(own) and Path(root).exists()
+    ]
 
 
 def delete_own_file(
@@ -144,6 +159,7 @@ __all__ = [
     "delete_own_file",
     "guarded",
     "install_made",
+    "install_roots",
     "note",
     "problem",
     "record_path",

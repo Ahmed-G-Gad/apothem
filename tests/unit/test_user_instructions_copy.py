@@ -361,6 +361,28 @@ def test_a_moved_tool_folder_moves_the_copy(
     assert _WORDS in (second / "AGENTS.md").read_text(encoding="utf-8")
 
 
+def test_an_unclear_copy_in_the_earlier_folder_is_not_forgotten(
+    source: Path, project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    del source
+    first, second = tmp_path / "one", tmp_path / "two"
+    for folder in (first, second):
+        folder.mkdir()
+    monkeypatch.setenv("KIMI_CODE_HOME", str(first))
+    _run("install", "kimi-code", project, "--include-absent")
+    copy = first / "AGENTS.md"
+    whole = copy.read_text(encoding="utf-8")
+    copy.write_text(whole.replace(APOTHEM_BLOCK_END, ""), encoding="utf-8")
+    monkeypatch.setenv("KIMI_CODE_HOME", str(second))
+    output = _run("update", "kimi-code", project)
+    assert "marker lines" in " ".join(output.split())
+    assert str(first) in _record("kimi-code").read_text(encoding="utf-8")
+    copy.write_text(whole, encoding="utf-8")
+    _run("update", "kimi-code", project)
+    assert not copy.exists()
+    assert _WORDS in (second / "AGENTS.md").read_text(encoding="utf-8")
+
+
 def test_a_file_that_is_not_text_is_left_alone(source: Path, project: Path) -> None:
     del source
     path = _file("zed")
