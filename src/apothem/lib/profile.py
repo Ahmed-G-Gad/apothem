@@ -36,6 +36,13 @@ from jsonschema.exceptions import ValidationError
 
 from apothem.lib.claude_agent_mcp import normalize_grants
 from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS, current_harness_id
+from apothem.lib.user_instructions import (
+    DEFAULT_FILE,
+    InstructionsConfig,
+    InstructionsFileError,
+    locate,
+    read_text,
+)
 from apothem.schemas import profile_schema_path
 
 DEFAULT_PROFILE_PATH = Path("~/.config/apothem/profile.yaml")
@@ -612,6 +619,8 @@ class CanonicalProfile:
         install: Whether install writes a harness whose tool was not found.
         workspace: Workspace and plans configuration.
         orchestration: Delegation, model routing and limit settings.
+        instructions: The user's standing instructions and which harness gets
+            which section (:mod:`apothem.lib.user_instructions`).
         settings: The work-setting blocks (:data:`SETTING_BLOCKS`), each key
             at its value or schema default; serialized as top-level keys.
     """
@@ -628,6 +637,9 @@ class CanonicalProfile:
     exclude_harnesses: tuple[str, ...] = ()
     install: InstallPolicy = InstallPolicy()
     workspace: WorkspaceConfig = WorkspaceConfig()
+    instructions: InstructionsConfig = dataclasses.field(
+        default_factory=InstructionsConfig
+    )
     settings: Mapping[str, Mapping[str, Any]] = dataclasses.field(
         default_factory=setting_defaults
     )
@@ -662,6 +674,7 @@ class CanonicalProfile:
             "exclude_harnesses": list(self.exclude_harnesses),
             "install": self.install.to_dict(),
             "workspace": self.workspace.to_dict(),
+            "instructions": self.instructions.to_dict(),
         }
         for block in SETTING_BLOCKS:
             payload[block] = copy.deepcopy(dict(self.settings.get(block) or {}))
@@ -941,7 +954,43 @@ def load_profile_file(profile_path: Path) -> CanonicalProfile:
             )
         )
 
-    return validate_profile(raw_profile, profile_path=resolved)
+    profile = validate_profile(raw_profile, profile_path=resolved)
+    return dataclasses.replace(
+        profile, instructions=_read_instructions(profile.instructions, resolved)
+    )
+
+
+def _read_instructions(
+    config: InstructionsConfig, profile_path: Path
+) -> InstructionsConfig:
+    """Return *config* with the text of the file it names.
+
+    No file at the default place means the user has no standing instructions.
+    A file the profile names must be there.
+    """
+    if config.file is None:
+        return config
+    path = locate(config.file, profile_path)
+    if not path.exists() and config.file == DEFAULT_FILE:
+        return config
+    try:
+        text = read_text(path)
+    except InstructionsFileError as exc:
+        raise ProfileValidationError(
+            ProfileDiagnostic(
+                code="profile.instructions_unreadable",
+                message="The user's standing instructions cannot be read.",
+                profile_path=str(path),
+                field="instructions.file",
+                reason=exc.reason,
+                fix=f"{exc.fix} To go without it, run: "
+                "apothem profile set instructions.file null",
+            )
+        ) from exc
+    problems = _managed_block_marker_problems({"instructions": text}, path)
+    if problems:
+        raise ProfileValidationError(problems[0])
+    return dataclasses.replace(config, text=text, path=str(path))
 
 
 def current_schema_version() -> int:
@@ -1556,6 +1605,7 @@ def coerce_profile(profile: Mapping[str, Any]) -> CanonicalProfile:
     workspace = _mapping(profile.get("workspace"))
     harnesses = _mapping(profile.get("harnesses"))
     install = _mapping(profile.get("install"))
+    instructions = _mapping(profile.get("instructions"))
 
     normalized_harnesses: dict[str, Mapping[str, Any]] = {}
     for harness_id in sorted(harnesses, key=_harness_sort_key):
@@ -1624,6 +1674,15 @@ def coerce_profile(profile: Mapping[str, Any]) -> CanonicalProfile:
             or DEFAULT_WORKSPACE_DIRECTORY_NAME,
             scope=_normalize_scalar(workspace.get("scope")) or DEFAULT_WORKSPACE_SCOPE,
         ),
+        instructions=InstructionsConfig(
+            file=_optional_scalar(instructions.get("file", DEFAULT_FILE)),
+            only_for={
+                str(title): tuple(normalize_harness_id(item) for item in _sequence(ids))
+                for title, ids in _mapping(instructions.get("only_for")).items()
+            },
+            text=str(instructions.get("text") or ""),
+            path=str(instructions.get("path") or ""),
+        ),
         settings=coerce_settings(profile),
     )
 
@@ -1636,6 +1695,11 @@ def normalize_harness_id(value: object) -> str:
 def normalize_language(value: object) -> str | None:
     """Return the language preference in lower case, or None when it is empty."""
     return _normalize_scalar(value).lower() or DEFAULT_LANGUAGE
+
+
+def token_shaped(text: str) -> bool:
+    """Return True when *text* holds a string shaped like an access token."""
+    return any(pattern.search(text) for pattern in _TOKEN_PATTERNS)
 
 
 def redact_value(value: object, *, field_path: tuple[object, ...] = ()) -> object:

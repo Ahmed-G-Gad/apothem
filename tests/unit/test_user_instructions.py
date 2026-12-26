@@ -1,0 +1,246 @@
+"""The text work on the user's standing instructions."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from apothem.lib.harness_materializer import (
+    extract_managed_block,
+    merge_managed_block,
+    remove_managed_block,
+)
+from apothem.lib.profile import ProfileValidationError, load_profile_file
+from apothem.lib.profile_projection import project
+from apothem.lib.user_instructions import (
+    DEFAULT_FILE,
+    MAX_BYTES,
+    InstructionsConfig,
+    digest,
+    digest_in,
+    display_path,
+    fit,
+    for_harness,
+    instruction_lines,
+    nest,
+    normalized,
+    pointer_lines,
+    sections,
+    size,
+    unknown_titles,
+)
+
+_TEXT = """\
+<scope>
+Apply these in every conversation.
+</scope>
+
+# Agents
+
+## Routing
+Use the cheap one first.
+
+```sh
+# not a heading
+```
+
+## Review
+Ask for a second look.
+
+# Writing
+Plain words."""
+
+
+def _config(text: str = _TEXT, **only_for: tuple[str, ...]) -> InstructionsConfig:
+    return InstructionsConfig(
+        text=text,
+        path=str(Path.home() / ".config/apothem/user-instructions.md"),
+        only_for=only_for,
+    )
+
+
+def _profile(folder: Path, text: str | None = None, extra: str = "") -> Path:
+    path = folder / "profile.yaml"
+    path.write_text(f"identity:\n  name: Ada\n{extra}", encoding="utf-8")
+    if text is not None:
+        (folder / DEFAULT_FILE).write_text(text, encoding="utf-8")
+    return path
+
+
+def _body(profile: Path, harness: str) -> str:
+    return project(
+        load_profile_file(profile).for_harness(harness), harness
+    ).managed_block_body
+
+
+def test_sections_follow_headings_and_tags_but_not_code() -> None:
+    found = [(item.title, item.level) for item in sections(_TEXT)]
+    assert found == [
+        ("scope", 0),
+        ("Agents", 1),
+        ("Routing", 2),
+        ("Review", 2),
+        ("Writing", 1),
+    ]
+
+
+def test_a_section_for_other_tools_is_left_out_with_all_it_holds() -> None:
+    config = _config(Agents=("claude-code",), scope=("codex",))
+    assert for_harness(config, "claude-code").startswith("# Agents\n\n## Routing")
+    assert for_harness(config, "codex") == (
+        "<scope>\nApply these in every conversation.\n</scope>\n\n"
+        "# Writing\nPlain words."
+    )
+    assert for_harness(config, "zed") == "# Writing\nPlain words."
+
+
+@pytest.mark.parametrize("title", ["agents", "# Agents", " AGENTS ", "<scope>"])
+def test_a_title_matches_in_any_case_with_or_without_its_marks(title: str) -> None:
+    assert unknown_titles(_config(**{title: ("codex",)})) == ()
+
+
+def test_a_title_that_names_no_section_is_reported() -> None:
+    assert unknown_titles(_config(Gone=("codex",))) == ("Gone",)
+
+
+def test_headings_move_below_the_block_and_keep_their_order() -> None:
+    nested = nest(_TEXT, below=2)
+    assert "\n### Agents\n\n#### Routing\n" in nested
+    assert "\n# not a heading\n" in nested
+    assert nest("###### Deep\n\n# Top", below=2) == "###### Deep\n\n### Top"
+    assert nest("no heading", below=2) == "no heading"
+    assert nest("#### Low", below=2) == "#### Low"
+
+
+def test_the_digest_ignores_line_ends_and_outer_blank_lines() -> None:
+    assert digest(_TEXT) == digest("\r\n" + _TEXT.replace("\n", "\r\n") + "\r\n\r\n")
+    assert digest(_TEXT) != digest(_TEXT + " Changed")
+
+
+def test_the_written_section_carries_the_digest_of_the_whole_file() -> None:
+    config = _config(Agents=("claude-code",))
+    for harness in ("claude-code", "codex"):
+        lines = instruction_lines(config, harness, "Tool")
+        assert digest_in("\n".join(lines)) == digest(_TEXT)
+
+
+@pytest.mark.parametrize("unit", ["bytes", "characters"])
+@pytest.mark.parametrize("limit", [900, 1_500, 4_000])
+def test_a_cut_text_fits_and_says_where_the_rest_is(limit: int, unit: str) -> None:
+    text = _TEXT + "\n\n# Long\n" + "\n".join(f"- élément {n}" for n in range(400))
+    lines = instruction_lines(_config(text), "codex", "Tool", limit=limit, unit=unit)
+    written = "\n".join(lines)
+    assert size(written, unit) <= limit
+    assert '"Long"' in lines[-1]
+    assert "~/.config/apothem/user-instructions.md" in lines[-1]
+
+
+def test_a_text_that_fits_is_not_cut() -> None:
+    whole = "\n".join(instruction_lines(_config(), "codex", "Tool"))
+    assert whole == "\n".join(
+        instruction_lines(_config(), "codex", "Tool", limit=len(whole))
+    )
+
+
+def test_a_cut_never_splits_a_code_block_or_leaves_a_tag_open() -> None:
+    text = "<rules>\n- one\n\n```\n" + "x\n" * 50 + "```\n- two\n</rules>"
+    cut = fit(text, 60)
+    assert cut.text == "<rules>\n- one\n</rules>"
+    assert not cut.whole
+    assert cut.left_out == ("rules",)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "```\nnever closed",
+        "<!-- never closed",
+        "Text\n\n---\n\nMore",
+        "- list\n\n    <!-- in a list -->",
+        "<div>\nraw",
+    ],
+)
+def test_a_block_with_unusual_markdown_still_comes_out_whole(text: str) -> None:
+    """The end marker must stay readable, or an update would add a second block."""
+    body = "\n".join(["# Profile", "", *instruction_lines(_config(text), "codex", "T")])
+    first = merge_managed_block("Mine\n", body)
+    assert text.split("\n", maxsplit=1)[0] in (extract_managed_block(first) or "")
+    assert merge_managed_block(first, body) == first
+    assert remove_managed_block(first) == "Mine\n"
+
+
+def test_a_path_outside_the_home_is_not_named(tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    assert display_path(home / "notes" / "me.md", home) == "`~/notes/me.md`"
+    elsewhere = display_path(tmp_path / "server" / "me.md", home)
+    assert "server" not in elsewhere
+    assert "instructions.file" in elsewhere
+
+
+def test_no_file_changes_nothing(tmp_path: Path) -> None:
+    body = _body(_profile(tmp_path), "claude-code")
+    assert "standing instructions" not in body
+    empty = _body(_profile(tmp_path, "\n\n"), "claude-code")
+    assert empty == body
+
+
+def test_a_home_tool_gets_the_text_and_a_project_tool_only_the_path(
+    tmp_path: Path,
+) -> None:
+    profile = _profile(tmp_path, _TEXT)
+    assert "Ask for a second look." in _body(profile, "claude-code")
+    for harness in ("gemini-cli", "github-copilot", "kiro", "zed"):
+        body = _body(profile, harness)
+        assert "second look" not in body
+        assert "The user's standing instructions" in body
+        assert str(tmp_path) not in body
+
+
+def test_the_profile_names_another_file_or_none(tmp_path: Path) -> None:
+    (tmp_path / "me.md").write_text("Other words.", encoding="utf-8")
+    named = _profile(tmp_path, _TEXT, "instructions:\n  file: me.md\n")
+    assert load_profile_file(named).instructions.text == "Other words."
+    off = _profile(tmp_path, _TEXT, "instructions:\n  file: null\n")
+    assert load_profile_file(off).instructions.text == ""
+
+
+@pytest.mark.parametrize(
+    ("raw", "extra", "reason"),
+    [
+        (None, "instructions:\n  file: gone.md\n", "does not exist"),
+        (b"caf\xe9", "", "not valid UTF-8"),
+        (b"x" * (MAX_BYTES + 1), "", "limit"),
+        (b"<!-- END APOTHEM MANAGED BLOCK -->", "", "reserves"),
+    ],
+)
+def test_a_file_that_cannot_be_used_is_reported(
+    tmp_path: Path, raw: bytes | None, extra: str, reason: str
+) -> None:
+    profile = _profile(tmp_path, extra=extra)
+    if raw is not None:
+        (tmp_path / DEFAULT_FILE).write_bytes(raw)
+    with pytest.raises(ProfileValidationError, match=reason) as caught:
+        load_profile_file(profile)
+    assert caught.value.diagnostic.fix
+
+
+def test_a_windows_file_reads_the_same(tmp_path: Path) -> None:
+    profile = _profile(tmp_path)
+    raw = b"\xef\xbb\xbf" + _TEXT.replace("\n", "\r\n").encode()
+    (tmp_path / DEFAULT_FILE).write_bytes(raw)
+    assert load_profile_file(profile).instructions.text == normalized(_TEXT)
+
+
+def test_the_loaded_profile_keeps_the_text_through_its_plain_form(
+    tmp_path: Path,
+) -> None:
+    from apothem.lib.profile import coerce_profile
+
+    loaded = load_profile_file(_profile(tmp_path, _TEXT))
+    assert coerce_profile(loaded.to_dict()).instructions == loaded.instructions
+
+
+def test_the_line_in_a_project_file_says_nothing_of_the_text() -> None:
+    assert pointer_lines(_config("")) == []
+    assert "second look" not in "\n".join(pointer_lines(_config()))

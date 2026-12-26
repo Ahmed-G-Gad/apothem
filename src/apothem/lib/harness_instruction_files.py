@@ -1,0 +1,263 @@
+"""Which file gives each harness the user's standing instructions.
+
+A harness installed in the home carries the text in the instruction file its
+install already writes. A harness installed in a project must not: that file
+may be committed. Where its vendor documents a personal file, the install
+writes a private copy there (``harnesses/_shared/user_instructions.py``); where
+none does, the project's file names the user's own file and the assistant reads
+it. ``tests/unit/test_harness_instruction_files.py`` holds the documentation
+page to this table.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from types import MappingProxyType
+from typing import Final, Literal
+
+from apothem.lib.propagation import user_home
+from apothem.lib.tool_presence import expand_path
+
+__all__ = [
+    "HOME_PATHS",
+    "INSTRUCTION_FILES",
+    "InstructionFile",
+    "copies",
+]
+
+#: ``anchor``: the install's own instruction file in the home. ``copy``: a
+#: private file in the home, beside an install inside a project. ``pointer``:
+#: no private file; the project's file names the user's own.
+Carrier = Literal["anchor", "copy", "pointer"]
+
+
+@dataclass(frozen=True)
+class InstructionFile:
+    """How one harness gets the user's standing instructions."""
+
+    carrier: Carrier
+    #: The file, starting with a token :func:`expand_path` knows.
+    path: str
+    #: The day the vendor page was read, as an ISO date.
+    read: str
+    page: str
+    #: The file on Windows, when the tool keeps it elsewhere there.
+    windows_path: str | None = None
+    #: An environment variable that moves the tool's folder, and that folder.
+    root_variable: str | None = None
+    root: str | None = None
+    #: Front matter that makes the tool load a ``copy`` in every session.
+    front_matter: str = ""
+    #: Write a ``copy`` only where the tool's own folder exists: for a folder
+    #: whose presence tells Apothem the tool is there (``harness-presence.yaml``).
+    needs_folder: bool = True
+    #: The most the tool reads of the file; ``None`` when no page names one.
+    limit: int | None = None
+    unit: str = "characters"
+    #: Room in the file for what is not the profile's block: the text around
+    #: it, and what the user keeps there.
+    reserve: int = 0
+
+    def file(self, *, windows: bool | None = None) -> Path:
+        """Return the file on this machine; it need not exist.
+
+        Args:
+            windows: Answer for Windows or not; by default, for this machine.
+
+        Returns:
+            The file's path.
+        """
+        on_windows = sys.platform == "win32" if windows is None else windows
+        moved = os.environ.get(self.root_variable, "") if self.root_variable else ""
+        if moved.strip() and self.root:
+            folder = Path(moved.strip()).expanduser()
+            return folder / self.path.removeprefix(f"{self.root}/")
+        raw = self.windows_path if on_windows and self.windows_path else self.path
+        return expand_path(raw, home=user_home(), env=os.environ)
+
+    def tool_folder(self) -> Path:
+        """Return the tool's own folder, which holds the file."""
+        below_root = len(Path(self.path).parts) - len(Path(self.root or "~").parts)
+        return self.file().parents[below_root - 1]
+
+    def takes_copy(self) -> bool:
+        """Return True when an install may write a private copy on this machine."""
+        return self.carrier == "copy" and (
+            not self.needs_folder or self.tool_folder().is_dir()
+        )
+
+
+_READ: Final[str] = "2026-12-26"
+
+#: Each harness that takes instructions, by public id. ``glm`` is a model
+#: backend and takes none.
+INSTRUCTION_FILES: Final[Mapping[str, InstructionFile]] = MappingProxyType(
+    {
+        "antigravity": InstructionFile(
+            "anchor",
+            "~/.gemini/GEMINI.md",
+            _READ,
+            "https://antigravity.google/docs/rules/",
+            limit=24_000,
+            unit="bytes",
+            reserve=5_000,
+        ),
+        "claude-code": InstructionFile(
+            "anchor",
+            "~/.claude/CLAUDE.md",
+            _READ,
+            "https://code.claude.com/docs/en/memory",
+        ),
+        "cline": InstructionFile(
+            "anchor",
+            "~/.cline/rules/apothem-rules.md",
+            _READ,
+            "https://docs.cline.bot/customization/cline-rules",
+        ),
+        "codebuddy": InstructionFile(
+            "copy",
+            "~/.codebuddy/rules/apothem-user-instructions.md",
+            _READ,
+            "https://www.codebuddy.cn/docs/cli/memory",
+            root="~/.codebuddy",
+            front_matter="---\nalwaysApply: true\n---\n",
+        ),
+        "codex": InstructionFile(
+            "anchor",
+            "~/.codex/AGENTS.md",
+            _READ,
+            "https://developers.openai.com/codex/guides/agents-md",
+        ),
+        "deepseek-harness": InstructionFile(
+            "anchor",
+            "~/.dsh/AGENTS.md",
+            "2026-12-21",
+            "https://github.com/deepseek-ai/deepseek-harness/blob/"
+            "22a53e17f6b4c38096bfa655da76c46f2f9887b3/"
+            "packages/context/agent-instructions/README.md",
+            limit=65_536,
+            unit="bytes",
+            reserve=24_000,
+        ),
+        "gemini-cli": InstructionFile(
+            "pointer",
+            "<project>/GEMINI.md",
+            _READ,
+            "https://geminicli.com/docs/cli/gemini-md/",
+        ),
+        "github-copilot": InstructionFile(
+            "copy",
+            "~/.copilot/instructions/apothem-user.instructions.md",
+            _READ,
+            "https://docs.github.com/en/copilot/how-tos/copilot-cli/"
+            "customize-copilot/add-custom-instructions",
+            root_variable="COPILOT_HOME",
+            root="~/.copilot",
+            front_matter='---\napplyTo: "**"\n---\n',
+        ),
+        "grok-build": InstructionFile(
+            "copy",
+            "~/.grok/AGENTS.md",
+            _READ,
+            "https://docs.grok.com/build/features/project-rules",
+            root="~/.grok",
+        ),
+        "hermes": InstructionFile(
+            "anchor",
+            "~/.hermes/apothem/rules/00-apothem-profile.md",
+            "2026-12-25",
+            "https://hermesagent.com/docs/user-guide/features/personality",
+        ),
+        "kimi-code": InstructionFile(
+            "copy",
+            "~/.kimi-code/AGENTS.md",
+            _READ,
+            "https://moonshotai.github.io/kimi-code/en/customization/agents",
+            root_variable="KIMI_CODE_HOME",
+            root="~/.kimi-code",
+        ),
+        "kiro": InstructionFile(
+            "copy",
+            "~/.kiro/steering/apothem-user-instructions.md",
+            _READ,
+            "https://kiro.dev/docs/steering/",
+            root="~/.kiro",
+            front_matter="---\ninclusion: always\n---\n",
+        ),
+        "muse-code": InstructionFile(
+            "pointer",
+            "<project>/.agents/AGENTS.md",
+            _READ,
+            "https://dev.meta.ai/docs/muse-code/configuration",
+        ),
+        "open-claw": InstructionFile(
+            "anchor",
+            "~/.openclaw/workspace/apothem/AGENTS.md",
+            "2026-11-09",
+            "https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap",
+            limit=20_000,
+            reserve=8_000,
+        ),
+        "opencode": InstructionFile(
+            "anchor",
+            "~/.config/opencode/apothem/rules/00-apothem-profile.md",
+            _READ,
+            "https://opencode.ai/docs/instructions/",
+        ),
+        "qwen-code": InstructionFile(
+            "anchor",
+            "~/.qwen/QWEN.md",
+            _READ,
+            "https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/",
+        ),
+        "trae": InstructionFile(
+            "copy",
+            "~/.trae/user_rules/apothem-user-instructions.md",
+            _READ,
+            "https://www.trae.ai/blog/trae_tutorial_0825",
+            root="~/.trae",
+            front_matter="---\nalwaysApply: true\n---\n",
+            limit=20_000,
+            unit="bytes",
+            reserve=500,
+        ),
+        "windsurf": InstructionFile(
+            "copy",
+            "~/.devin/rules/apothem-user-instructions.md",
+            _READ,
+            "https://docs.devin.ai/cli/extensibility/rules",
+            root="~/.devin",
+            needs_folder=False,
+            front_matter="---\ntrigger: always_on\n---\n",
+        ),
+        "zed": InstructionFile(
+            "copy",
+            "~/.config/zed/AGENTS.md",
+            _READ,
+            "https://zed.dev/docs/ai/instructions",
+            windows_path="%APPDATA%/Zed/AGENTS.md",
+            root="~/.config/zed",
+        ),
+    }
+)
+
+
+def copies() -> dict[str, InstructionFile]:
+    """Return the harnesses whose install writes a private copy in the home."""
+    return {
+        harness: entry
+        for harness, entry in INSTRUCTION_FILES.items()
+        if entry.carrier == "copy"
+    }
+
+
+#: The private copies, relative to the home, for the real-home guard. The
+#: Windows one is where ``%APPDATA%`` points by default.
+HOME_PATHS: Final[tuple[str, ...]] = (
+    *(entry.path for entry in copies().values()),
+    "~/AppData/Roaming/Zed/AGENTS.md",
+)

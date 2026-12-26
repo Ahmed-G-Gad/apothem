@@ -11,7 +11,7 @@ Follow these in every session, unless the user says otherwise.
 Paths below are relative to this skill's directory:
 
 - A cited `rules/<name>.md` is `../../rules/<name>.md`. `../../rules/apothem-rule-index.md` names every rule and when to read it.
-- The user's profile, with every setting named below, is `../../../../apothem/rules/00-apothem-profile.md`.
+- The user's profile, with every setting named below and the user's own standing instructions, is `../../../../apothem/rules/00-apothem-profile.md`. Read it before the first task and follow those instructions.
 
 ## Engineering disciplines in force
 

@@ -256,7 +256,8 @@ def check_fidelity(
     LF endings, and an update that leaves the block as it is keeps those
     endings. This is what makes the CLI
     ``verify`` answer "is the profile faithfully installed?" rather than merely
-    "does a file exist".
+    "does a file exist". A private copy of the user's standing instructions in
+    the home comes last.
 
     Returns:
         One result per anchor, in manifest order.
@@ -290,7 +291,10 @@ def check_fidelity(
             results.append(FidelityResult(_path_text(target), "faithful"))
         else:
             results.append(FidelityResult(_path_text(target), "drifted"))
-    return results
+    # Imported here: that module writes through this package's own steps.
+    from .user_instructions_copy import check_user_instructions
+
+    return [*results, *check_user_instructions(harness_name, profile)]
 
 
 def fidelity_is_faithful(results: list[FidelityResult]) -> bool:

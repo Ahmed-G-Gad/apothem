@@ -5,7 +5,7 @@ two surfaces a harness adapter materializes:
 
 - a Markdown *managed-block body* (identity / preferences / rules / seriousness
   / opted-in behaviors / orchestration / work settings changed from their
-  defaults) folded into an instruction anchor via the sentinel merge
+  defaults / the user's standing instructions) folded into an instruction anchor via the sentinel merge
   primitives, and
 - a *native-config fragment* (MCP server inventory + preferences) for the
   adapters that render their own config file and own a file MCP surface.
@@ -22,6 +22,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
+from apothem.lib.harness_instruction_files import INSTRUCTION_FILES
 from apothem.lib.harness_materializer import (
     MarkdownProfileFields,
     extract_markdown_fields,
@@ -29,6 +30,13 @@ from apothem.lib.harness_materializer import (
 from apothem.lib.harness_model_controls import control_lines
 from apothem.lib.harness_registry import get_harness_entry
 from apothem.lib.profile import ROUTING_TIERS, setting_changes
+from apothem.lib.user_instructions import (
+    InstructionsConfig,
+    instruction_lines,
+    pointer_lines,
+    size,
+    version_line,
+)
 
 # Human-readable label per enforcement flag, mirroring the schema descriptions.
 # Default-off flags emit no prose, so a clean install renders no behaviors block.
@@ -63,7 +71,7 @@ class ProjectedSurfaces:
 
     ``managed_block_body`` is the Markdown folded into an instruction anchor
     (identity / preferences / rules / opted-in behaviors / an MCP-server
-    reference list). The MCP inventory is *materialized* into native config only
+    reference list / the user's standing instructions). The MCP inventory is *materialized* into native config only
     by the adapters that render their own config file (opencode, qwen_code,
     hermes), via the ``mcp_servers_for`` / ``render_mcp_*`` helpers; for every
     other adapter it appears as instruction-context reference in this block.
@@ -86,14 +94,41 @@ def project(profile_for_harness: dict[str, Any], harness_id: str) -> ProjectedSu
     """
     fields = extract_markdown_fields(profile_for_harness)
     mcp_names = sorted((profile_for_harness.get("mcp_servers") or {}).keys())
-    return ProjectedSurfaces(
-        managed_block_body=_render_managed_block_body(
-            fields,
-            mcp_names,
-            session_hook=has_session_start_hook(harness_id),
-            controls=control_lines(harness_id),
-        ),
+    body = _render_managed_block_body(
+        fields,
+        mcp_names,
+        session_hook=has_session_start_hook(harness_id),
+        controls=control_lines(harness_id),
     )
+    standing = _standing_instructions(fields.instructions, harness_id, body)
+    return ProjectedSurfaces("\n".join([body, "", *standing]) if standing else body)
+
+
+def _standing_instructions(
+    config: InstructionsConfig, harness_id: str, body: str
+) -> list[str]:
+    """Return the section with the user's own instructions, after *body*.
+
+    It comes last, so a long text hides none of the short settings before it.
+    A harness installed in a project gets the line that names the user's file.
+    One that no section is for gets only the version, so its copy counts as current.
+    """
+    entry = INSTRUCTION_FILES.get(harness_id)
+    if entry is None:
+        return []
+    if entry.carrier != "anchor":
+        return pointer_lines(config)
+    limit = entry.limit
+    if limit is not None:
+        limit = max(limit - entry.reserve - size(body, entry.unit), 0)
+    lines = instruction_lines(
+        config,
+        harness_id,
+        get_harness_entry(harness_id).display_name,
+        limit=limit,
+        unit=entry.unit,
+    )
+    return lines or ([version_line(config.text)] if config.text else [])
 
 
 def has_session_start_hook(harness_id: str) -> bool:

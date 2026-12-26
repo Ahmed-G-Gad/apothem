@@ -123,6 +123,10 @@
       "$ref": "#/$defs/install",
       "default": {}
     },
+    "instructions": {
+      "$ref": "#/$defs/instructions",
+      "default": {}
+    },
     "workspace": {
       "$ref": "#/$defs/workspace",
       "default": {}
@@ -334,6 +338,33 @@
           "type": "boolean",
           "default": false,
           "description": "Opt in to continuous-learning capture and pattern promotion."
+        }
+      }
+    },
+    "instructions": {
+      "type": "object",
+      "description": "The user's own standing instructions: the text every assistant should follow, kept once in a Markdown file. Install and update carry it into each harness's instruction file. A harness installed in a project gets a private copy in the home where its vendor documents one; the project's files only name the user's file.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "file": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "default": "user-instructions.md",
+          "description": "The Markdown file with the instructions. A relative path starts at the profile's folder. Without the default file there are no instructions; a file named here must exist. null carries none."
+        },
+        "only_for": {
+          "type": "object",
+          "description": "Section title -> the harnesses that get that section; every other section goes to all. A title is the text of a heading, or the name of a <tag> that is alone on its line, in any letter case.",
+          "default": {},
+          "propertyNames": {"minLength": 1},
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/harnessId"
+            },
+            "uniqueItems": true
+          }
         }
       }
     },

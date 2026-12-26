@@ -256,6 +256,27 @@ Exit codes:
   64 Usage error: unknown option or command, or a missing or invalid value
 """
 
+_EP_PROFILE_INSTRUCTIONS = """
+Examples:
+  apothem profile instructions
+  apothem profile instructions --from my-instructions.md
+  pbpaste | apothem profile instructions --from -
+  apothem profile instructions --json
+
+The text stays on this machine: a file inside a project never gets it, only a
+line that names your file. In the profile, instructions.only_for gives a
+section to some tools alone, and instructions.file names another file.
+
+Related commands:
+  update        Carry the saved text into an installed tool
+  profile show  Display the shared profile
+
+Exit codes:
+  0  Text saved, or report shown
+  1  The text cannot be used, or the profile is missing or invalid
+  64 Usage error: unknown option or command, or a missing or invalid value
+"""
+
 _EP_LEARNING_REVIEW = """
 Examples:
   apothem learning review
