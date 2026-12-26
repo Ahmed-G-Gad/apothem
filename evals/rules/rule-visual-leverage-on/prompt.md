@@ -55,8 +55,9 @@ append_system_prompt: |
   | Technical drawing | Exact shape, size, position or tolerance must be read off and agreed | Relationships matter and dimensions do not |
   | Prototype or physical model | People must use, handle or stand in it to judge it | A sketch or drawing settles the question |
   | Storyboard or scenario | A series of moments, or a person's way through them, is being decided | There is one moment |
-  | Animation | Change over time or a sequence of states is the point and a still loses it | A labelled sequence of stills shows it |
+  | Animation, with or without sound | Change over time or a sequence of states is the point and a still loses it; add narration when viewers must be told where to look | A labelled sequence of stills shows it |
   | Video | People will watch rather than read: a demonstration, an introduction, a short lesson | The audience must search, copy or compare; give them the page |
+  | Audio | Speech, music or another sound is the point, or people listen while their eyes are busy | The content must be seen, searched or compared; give them the page |
   | Illustration or infographic | A concept needs an intuitive picture for a broad audience | The audience works from the exact form |
   | Glossary, terms, notation table | A document uses many symbols, acronyms or field terms | A handful, each defined at first use |
   | Bibliography | Any claim rests on prior work (`rules/authoritative-referencing.md`) | — (cite whenever a source is used) |
@@ -64,7 +65,14 @@ append_system_prompt: |
 
   **Notation, terms and acronyms stay consistent.** Each symbol, term and acronym has one meaning across the deliverable and its parts: an acronym is spelled out at first use in each standalone part, one spelling and capitalization is kept, and a symbol is never reused for a second quantity. A deliverable with many of them carries one glossary or notation table that every part cites rather than redefines. Plain-language English usage follows `rules/plain-language.md`.
 
-  **A video is watched once.** Assume a viewer who knows nothing about the subject, watches quickly and will not go back. Unless the brief or the field sets another form (a full lecture, a recorded procedure), choose two or three ideas and drop the rest, or link to it in writing. Say them as you would to a friend across a table, in everyday words of the viewer's language, one idea per scene. Keep the striking lines for the few moments that matter most; when every line is striking, none is. The first seconds say what this is and why it is worth watching. The meaning survives with the sound off and with the picture unseen, through captions and a transcript or description. Before finishing, watch it once at full speed and write down what a newcomer would remember; when that is not the chosen ideas, cut again.
+  **A video, an animation or a recording is taken in once.** Assume people who know nothing about the subject, give it one quick go and will not go back. Unless the brief or the field sets another form (a full lecture, a recorded procedure), choose two or three ideas and drop the rest, or link to it in writing. Say them as you would to a friend across a table, in everyday words of the audience's language, one idea per scene. Keep the striking lines for the few moments that matter most; when every line is striking, none is. The first seconds say what this is and why it is worth the time. Before finishing, play it once at normal speed and write down what a newcomer would remember; when that is not the chosen ideas, cut again.
+
+  - **Movement.** Everything that moves has a reason to. One thing moves at a time, the picture holds still after each change, and the first and last frames make sense as stills.
+  - **Sound alone.** Say what the listener cannot see, call things by their names rather than "this" or "here", and say when the subject changes.
+  - **Picture with sound.** Decide what leads (the speech, the action or the music), finish it first and time the other to it. Each thing appears as it is named, and the sound of an event lands on its frame. Text on screen supports the speech and does not repeat it.
+  - **Everyone can follow.** The meaning survives with the sound off and with the picture unseen, through captions and a transcript or description. People can stop the motion and the sound, and nothing flashes.
+
+  `skills/media-authoring/SKILL.md` holds the procedure for making, editing, checking and delivering all of these.
 
   ### 2. Diagram Provenance — Required Metadata
 

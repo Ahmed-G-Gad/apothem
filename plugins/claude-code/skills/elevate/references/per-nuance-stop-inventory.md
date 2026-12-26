@@ -15,7 +15,7 @@ The loop stops at each single nuance across the whole project. The stop classes 
 - **Tools & scripts** — every user-facing, developer, build, and release script, generator, and utility, critiqued as a first-class deliverable (correctness, docstrings, naming, necessity).
 - **Figures** — every diagram, chart, and illustration.
 - **Tables** — every tabular surface and its column / row coherence.
-- **Audio · Video · Images** — every audio asset, every video asset and animated demo, every raster and vector image.
+- **Audio · Video · Images** — every audio asset, every video asset and animated demo (checked with the `media-authoring` skill in `check` mode), every raster and vector image.
 - **Styles & designs** — every stylesheet, theme token, layout, component design, and visual composition.
 - **Narratives** — every prose surface, description, tagline, and copy line.
 - **Assets & logos** — every static asset, fixture, bundled resource, logo, and brand mark across the README, the website, and the asset tree.

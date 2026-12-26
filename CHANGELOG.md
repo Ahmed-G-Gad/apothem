@@ -7,6 +7,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- **A `media-authoring` skill for video, animation and audio.** The guidance used to be one
+  paragraph on keeping a video short, plus notes on placing one in a page. The skill now covers
+  the whole job for each medium, alone or together: script and storyboard, filming, screen
+  recording and generated clips, animation, speech and music, editing, timing sound to picture,
+  loudness, captions, transcript and description, reduced motion, checking the finished file,
+  and delivery. It works with the tools you have, includes tested FFmpeg commands, and reports
+  what was measured, seen, heard or left for a person. The rule on choosing a visual form now has
+  a row for audio and short guidance for movement, for sound, and for the two together, and
+  `/plan-design` sends such work to the skill.
+
 ### Changed
 
 - **The convention monitor runs before each release instead of every week.** It checks
