@@ -37,14 +37,17 @@ _STRUCTURED_SUFFIXES = {".json", ".yaml", ".yml"}
 #: template as that release shipped it, keyed by (harness, manifest source).
 #: Refresh both when a release is cut; the git-backed test below checks every
 #: digest here against the tag.
-_LATEST_RELEASE = "v1.6.0"
+_LATEST_RELEASE = "v2.0.0"
 _LATEST_RELEASE_DIGESTS = {
     ("glm", "harnesses/glm/templates/glm.toml"): (
-        "bbea03200583fb815a36c50fd0b093ea120b1bdcf7e79d85fbf404b2ff261a31"
+        "347e0bacbed33e837227cc93fc02d09d1fb8517c114cde3d73ede8b840b711f2"
     ),
 }
 
-#: The last release whose glm.toml differs from the current template, and that
+#: The digest of the glm.toml that v1.3.0 through v1.6.0 shipped.
+_GLM_V1_6_DIGEST = "bbea03200583fb815a36c50fd0b093ea120b1bdcf7e79d85fbf404b2ff261a31"
+
+#: An earlier release whose glm.toml differs from the current template, and that
 #: copy's digest. The GLM uninstall tests write this copy, so they keep testing
 #: an earlier text when the latest release ships the current one.
 _GLM_EARLIER_RELEASE = "v1.2.2"
@@ -357,7 +360,7 @@ def test_glm_records_the_digests_of_every_earlier_release() -> None:
     assert entry.earlier_digests == (
         "6cb35635c4b74bf83c4f0abd1800a4676ffba5d4c8165e18e73c53dc4cad787d",
         _GLM_EARLIER_DIGEST,
-        _LATEST_RELEASE_DIGESTS[("glm", "harnesses/glm/templates/glm.toml")],
+        _GLM_V1_6_DIGEST,
     )
 
 
