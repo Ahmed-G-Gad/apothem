@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "ما يُعدّه Apothem لأداة Claude Code: الإضافة بمهاراتها ومساعِديها المفوَّضين، والقواعد والخطّافات والأذونات وشريط الحالة، وأين يذهب كل منها، وما قد يفشل."
 machineTranslated: true
-sourceHash: "97d5dd95e0a2934c"
+sourceHash: "ddd88e6027e92aec"
 ---
 
 تحصل أداة Claude Code من Anthropic على مجموعة Apothem كاملة: المهارات والمساعِدون المفوَّضون وأنماط
@@ -197,6 +197,16 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 `settings.json`، وتحقّق بعد كل تحديث من أنها ما زالت هناك. يسمّي
 [مرجع الخطّافات](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 أول إصدار من <bdi>Claude Code</bdi> يقرؤها.
+
+### الجلسات السحابية
+
+تعمل الجلسة السحابية على جهاز آخر
+و[لا تقرأ مجلد `~/.claude/` لديك](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup).
+لذلك تغيب عنها الإضافة والقواعد والأذونات وكتلة `CLAUDE.md` التي كتبها
+`apothem install` هناك. ليكون Apothem في جلسة سحابية، أضِف الإضافة المنشورة من متجر الإضافات
+`ahmed-g-gad/apothem` في [صفحة الإضافات](https://claude.ai/customize/plugins)
+في حسابك على Claude، ثم ابدأ جلسة جديدة. تحصل على ما يعطيه
+[التثبيت بمدير الإضافات](#ما-تكتبه-كل-طريقة-تثبيت).
 
 ### حدود قواعد الأذونات
 

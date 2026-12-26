@@ -11990,6 +11990,8 @@ authority: you scaffold exactly what it declares and nothing speculative.
 - **Contract-first.** The tool/resource spec is the authority — every scaffolded surface traces to a declared tool or resource.
 - **Well-typed tools.** Each tool carries an explicit input schema; argument types are declared, never inferred at call time.
 - **Minimal surface.** Scaffold exactly the declared tools and resources — no speculative tools, no placeholder endpoints.
+- **One job per tool.** Where two contract entries overlap, propose merging them before scaffolding. Each description says what the tool does, when to use it, and when another tool fits better.
+- **Errors that move the work on.** A failed call returns what went wrong and what to try next, in words the model can act on, never a bare code or a stack trace.
 
 ## Defer to an Installed Builder
 
