@@ -1177,6 +1177,23 @@ def uncertain_pairs(text: str) -> list[UncertainPair]:
     ]
 
 
+def quoted_blocks(text: str) -> list[tuple[int, int]]:
+    """Return the 1-based lines of each marker pair in code beside a whole block.
+
+    Such a pair is text the operator quotes, or a block of Apothem's that no
+    install record led to. Empty when *text* holds no whole block (see
+    :func:`uncertain_pairs`).
+    """
+    if not (whole := whole_blocks(text)):
+        return []
+    _, pairs, _ = _read(text)
+    return [
+        (begin + 1, end + 1)
+        for begin, end in sorted(pairs.items())
+        if (begin + 1, end + 1) not in whole
+    ]
+
+
 def lone_begins(text: str) -> list[int]:
     """Return the 1-based lines of the BEGIN markers outside code that start no pair.
 
