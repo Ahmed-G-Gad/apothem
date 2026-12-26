@@ -200,6 +200,16 @@ block instead, add `"onFailure": "block"` to the `PreToolUse` entries in
 [hooks reference](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 names the first Claude Code release that reads it.
 
+### Cloud sessions
+
+A cloud session runs on another machine and
+[does not read your `~/.claude/`](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup).
+The plugin, rules, permissions and `CLAUDE.md` block that `apothem install` wrote
+there are missing from it. To have Apothem in a cloud session, add the published
+plugin on the [plugins page](https://claude.ai/customize/plugins) of your Claude
+account, from the marketplace `ahmed-g-gad/apothem`, then start a new session. You
+get what the [plugin manager install](#what-each-install-path-writes) gives.
+
 ### Permission rule limits
 
 The install denies `Read` on secret paths, `.env*` and `~/.ssh/**`. Claude Code

@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "O que o Apothem configura no Claude Code: o plugin com skills e auxiliares, regras, hooks, permissões e linha de status, onde vai cada um e o que pode dar errado."
 machineTranslated: true
-sourceHash: "97d5dd95e0a2934c"
+sourceHash: "ddd88e6027e92aec"
 ---
 
 O Claude Code, da Anthropic, recebe o conjunto completo do Apothem: skills, auxiliares
@@ -202,6 +202,16 @@ interromperia todo o seu trabalho. Para bloquear em vez disso, acrescente
 atualização se ela continua lá. A
 [referência de hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 indica a primeira versão do Claude Code que a lê.
+
+### Sessões na nuvem
+
+Uma sessão na nuvem é executada em outra máquina e
+[não lê o seu `~/.claude/`](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup).
+Faltam nela o plugin, as regras, as permissões e o bloco no `CLAUDE.md` que o
+`apothem install` gravou ali. Para ter o Apothem em uma sessão na nuvem, adicione o plugin
+publicado na [página de plugins](https://claude.ai/customize/plugins) da sua conta Claude,
+a partir do marketplace `ahmed-g-gad/apothem`, e depois inicie uma nova sessão. Você recebe o que a
+[instalação pelo gerenciador de plugins](#o-que-cada-método-de-instalação-grava) entrega.
 
 ### Limites das regras de permissão
 
