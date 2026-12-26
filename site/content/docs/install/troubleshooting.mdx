@@ -522,6 +522,19 @@ not help when the message names marker lines:
 | "holds 2 whole blocks between Apothem's markers" | [A file holds two blocks between Apothem's markers](#a-file-holds-two-blocks-between-apothems-markers) |
 | "Apothem cannot tell whether the marker lines in this file mark its block or text of yours" | [Apothem cannot tell its block from your text](#apothem-cannot-tell-its-block-from-your-text) |
 
+### Apothem cannot read the install record
+
+Each harness has an install record, `~/.apothem/state/<harness>/ledger.jsonl`. It says what every
+install wrote, so an uninstall or a rollback can take that back. When Apothem cannot read it, `install`,
+`update`, `diff`, `rollback` and `uninstall` stop before they change a file, and `verify` and `doctor`
+fail for that harness. The error names the file.
+
+- **The file is damaged.** Move it to another folder, then run `apothem update --harness <name>`, with
+  `--project <path>` for a project harness. The update starts a new record. A rollback to an install in
+  the old one is no longer possible.
+- **The system will not open the file.** Close the program that holds it, or give your account access to
+  it, then run the command again.
+
 ### What Apothem reads as its markers
 
 In a file it shares with you, Apothem keeps its text in one block, from a

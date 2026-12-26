@@ -41,6 +41,7 @@ from apothem.cli._helpers import (
     _run_step,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._ledger_state import unreadable_ledger_row
 from apothem.cli._missing_block_report import (
     missing_block_paths,
     missing_block_text,
@@ -248,6 +249,13 @@ def _verify_row(
                 f"{escape(str(exc) + _run_step('for the fix', 'doctor', project=project_root))}"
             )
         return failure
+    if installed:
+        # The files may be whole, but no update, rollback or uninstall can run.
+        unreadable = unreadable_ledger_row(
+            harness_id, "verify", output_path, fmt=sweep.fmt, no_color=sweep.no_color
+        )
+        if unreadable is not None:
+            return {**unreadable, "installed": True, "verified": False}
     # With --profile the verdict is structural presence AND profile
     # fidelity: a present-but-drifted install fails verify so a chosen
     # profile is confirmed faithfully installed, not merely present.

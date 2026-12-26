@@ -148,7 +148,8 @@ Error codes for a single harness:
 | --- | --- |
 | `rollback.no_record` | No matching install is recorded. |
 | `rollback.already_reversed` | That `--install-id` was already rolled back or uninstalled. Nothing changes. |
-| `rollback.ledger_corrupt` | The harness's install record cannot be read. |
+| `rollback.ledger_corrupt` | The harness's install record is damaged. |
+| `ledger.unreadable` | The system will not open the harness's install record. |
 | `rollback.conflicting_selectors` | You passed both `--install-id` and `--last`. |
 | `rollback.confirmation_required` | The command could not ask, and `--yes` was not passed. |
 
@@ -165,7 +166,7 @@ apothem rollback --harness grok-build --project . --last --json
 | Code | Meaning |
 |---|---|
 | 0 | Rolled back, or the install recorded no changes. Also when a path was left in place with a `Warning:` line. |
-| 1 | Nothing was rolled back: no install record, conflicting selectors, unknown harness, missing project folder, a refused link, or confirmation declined or unavailable. |
+| 1 | Nothing was rolled back: no install record, [an install record Apothem cannot read](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), conflicting selectors, unknown harness, missing project folder, a refused link, or confirmation declined or unavailable. |
 | 2 | Partly done: something was rolled back and something failed, such as one restore or, with `all`, a harness with no install record. |
 | 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 

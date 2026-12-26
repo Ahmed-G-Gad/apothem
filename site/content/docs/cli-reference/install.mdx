@@ -237,6 +237,12 @@ and the fix: replace the link with a copy of the file it leads to, or save the f
 UTF-8. An OpenClaw workspace behind a link is
 [skipped with a warning](/docs/harnesses/open-claw) instead.
 
+### An install record it cannot read
+
+`install` and `update`, a dry run included, stop before they change a file when a selected harness's
+install record is damaged or cannot be opened. The error code is `ledger.unreadable`, and the error names
+the file and the fix (see [Troubleshooting](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)).
+
 ### Other notes
 
 | `operation` | What it tells you |

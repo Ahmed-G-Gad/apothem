@@ -24,6 +24,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   use one folder, such as `~/.agents/skills`, rolling both back left the updated skills there
   and gave no warning. Now the earlier versions come back once no install uses the updated
   ones, and a warning names what stays until then.
+- **An install record Apothem cannot read stops the command with the fix.** With a damaged record,
+  `install` and `update` wrote files no later command could remove, and `verify` passed. With one
+  another program held open, `install`, `update`, `diff` and `rollback` ended in a traceback. They
+  and `uninstall` now stop before they change a file, `verify` fails, and the error names the file
+  and what to do.
 
 ## [2.0.0] - 2026-12-26
 

@@ -42,6 +42,7 @@ from apothem.cli._helpers import (
     kept_paths,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._ledger_state import ledger_error
 from apothem.cli._materialize import _materialize
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver import MaterializationResult
@@ -579,6 +580,13 @@ def _rollback_record(
             corrupt,
             f"[red]✗[/] {harness_id} rollback failed: its install ledger "
             "is damaged; run 'apothem doctor' for the fix.",
+        ) from exc
+    except OSError as exc:
+        closed = ledger_error(harness_id, exc)
+        raise _RollbackRefusedError(
+            closed,
+            f"[red]✗[/] {harness_id} rollback failed: {escape(closed.reason)} "
+            f"{escape(closed.fix)}",
         ) from exc
 
     if record is None:
