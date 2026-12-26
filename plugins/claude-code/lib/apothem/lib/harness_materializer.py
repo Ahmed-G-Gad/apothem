@@ -25,6 +25,7 @@ from apothem.lib.profile import (
     SETTING_BLOCKS,
     coerce_profile,
 )
+from apothem.lib.user_instructions import InstructionsConfig
 
 # Canonical sentinel pair delimiting the Apothem-managed block inside an
 # operator-owned Markdown instruction anchor (AGENTS.md, GEMINI.md, QWEN.md,
@@ -1562,7 +1563,8 @@ class MarkdownProfileFields:
     Carries the full identity (name/role/email/website/github), both
     preference scalars (language/style), the seriousness band, the rules
     list (+ its pre-rendered block), the opted-in enforcement flags, the
-    orchestration block and the work-setting blocks. The
+    orchestration block, the work-setting blocks and the user's standing
+    instructions. The
     optional fields default to absent so an empty profile renders cleanly; the
     projection seam omits any field with no value.
     """
@@ -1580,6 +1582,7 @@ class MarkdownProfileFields:
     enforcement: Mapping[str, bool] = field(default_factory=dict)
     orchestration: Mapping[str, Any] = field(default_factory=dict)
     settings: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
+    instructions: InstructionsConfig = field(default_factory=InstructionsConfig)
 
 
 def extract_markdown_fields(profile: dict[str, Any]) -> MarkdownProfileFields:
@@ -1612,6 +1615,7 @@ def extract_markdown_fields(profile: dict[str, Any]) -> MarkdownProfileFields:
         enforcement=dict(normalized["enforcement"]),
         orchestration=dict(normalized["orchestration"]),
         settings={block: dict(normalized[block]) for block in SETTING_BLOCKS},
+        instructions=canonical.instructions,
     )
 
 

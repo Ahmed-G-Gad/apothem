@@ -49,6 +49,7 @@ from apothem.cli._helpers import (
     _write_profile_text_safely,
     kept_listing,
 )
+from apothem.cli._instructions_report import repeated_text_advisories
 from apothem.cli._json_formatter import emit_json
 from apothem.cli._presence_gate import NO_TOOL_REASON, GateOutcome, resolve_policy
 from apothem.cli._user_level_report import (
@@ -75,7 +76,11 @@ from apothem.lib.install_advisories import (
     shared_root_advisories,
 )
 from apothem.lib.next_command import inline_command
-from apothem.lib.profile import ProfileValidationError, validate_profile
+from apothem.lib.profile import (
+    ProfileValidationError,
+    coerce_profile,
+    validate_profile,
+)
 from apothem.lib.propagation import user_home
 
 
@@ -239,7 +244,12 @@ def _materialize(
 
     clean_result: CleanSlateResult | None = None
     if clean:
-        proceed, clean_result = _clean_slate_phase(run, assume_yes=assume_yes)
+        own_text = inputs.shared_profile.get("instructions", {}).get("path")
+        proceed, clean_result = _clean_slate_phase(
+            run,
+            assume_yes=assume_yes,
+            instructions=Path(own_text) if own_text else None,
+        )
         if not proceed:
             return
 
@@ -541,6 +551,15 @@ def _materialize_harness(
     shared_advisories.extend(
         instruction_override_advisories(harness_id, home=user_home())
     )
+    # The user's own older copy of their instructions in the same file.
+    if materialization is not None:
+        shared_advisories.extend(
+            repeated_text_advisories(
+                harness_id,
+                coerce_profile(inputs.shared_profile).instructions,
+                materialization,
+            )
+        )
     totals.warnings.extend(shared_advisories)
     if run.fmt != "json":
         _print_harness_outcome(

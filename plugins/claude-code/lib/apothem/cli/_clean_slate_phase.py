@@ -1,7 +1,8 @@
 """The ``install --clean`` phase: clean-slate removal, then the profile restore.
 
 ``_clean_slate_phase`` runs the bounded clean-slate removal before a fresh
-install and writes the shared profile back when that removal took it. The
+install and writes the shared profile, and the user's standing instructions
+beside it, back when that removal took them. The
 restore is checked like every other profile write: it is never written through
 a link that leads out of the home (see ``_refuse_profile_outside_home``), and a
 profile the removal did not take is left as it is. A restore that cannot be
@@ -79,13 +80,13 @@ def _refuse_unsafe_home(run: _RunContext) -> bool:
     return True
 
 
-def _profile_copy(
-    profile_path: Path, profile_bytes: bytes, clean_result: CleanSlateResult
+def _saved_copy(
+    path: Path, content: bytes, clean_result: CleanSlateResult
 ) -> Path | None:
-    """Return a file that holds the profile the restore did not write back.
+    """Return a file that holds the *content* the restore did not write back.
 
-    The clean-slate backup copied the profile under its path relative to the
-    home. When that copy is missing or differs (the profile was reached
+    The clean-slate backup copied the file at *path* under its path relative to the
+    home. When that copy is missing or differs (the file was reached
     through another spelling), the bytes read before the removal are written
     beside the backup instead. ``None`` when neither is possible.
     """
@@ -93,15 +94,15 @@ def _profile_copy(
     if backup_dir is None:
         return None
     try:
-        copy = backup_dir / profile_path.relative_to(Path.home())
-        held = copy.read_bytes() == profile_bytes
+        copy = backup_dir / path.relative_to(Path.home())
+        held = copy.read_bytes() == content
     except (OSError, ValueError):
         held = False
     if held:
         return copy
-    spare = backup_dir / f"{profile_path.name}.not-restored"
+    spare = backup_dir / f"{path.name}.not-restored"
     try:
-        write_bytes_atomically(spare, profile_bytes)
+        write_bytes_atomically(spare, content)
     except OSError:
         return None
     return spare
@@ -186,7 +187,7 @@ def _restore_failed(
     not told to copy the profile back to its path: that copy would go through
     the same link.
     """
-    copy = _profile_copy(run.profile_path, profile_bytes, clean_result)
+    copy = _saved_copy(run.profile_path, profile_bytes, clean_result)
     if copy is None:
         fix = (
             "Restore the profile from the clean-slate backup directory reported above."
@@ -252,23 +253,72 @@ def _restore_profile(
     return True
 
 
+def _restore_instructions(
+    run: _RunContext, path: Path, content: bytes, clean_result: CleanSlateResult
+) -> bool:
+    """Write the removed instructions back; return False once an error is emitted.
+
+    The same link check and atomic write as the profile's. The fix is the
+    command that saves the text again from the copy in the backup.
+    """
+    try:
+        _refuse_profile_outside_home(path)
+        write_bytes_atomically(path, content)
+    except home_write_guard.RealHomeWriteError:
+        raise  # a refusal during a test, not a failed restore
+    except (_CliUserError, OSError) as exc:
+        copy = _saved_copy(path, content, clean_result)
+        run.fail(
+            _CliUserError(
+                code="clean_slate.instructions_restore_failed",
+                message="Clean-slate removal ran, but your standing instructions "
+                "could not be written back.",
+                field="clean",
+                reason=exc.reason if isinstance(exc, _CliUserError) else str(exc),
+                fix=(
+                    f"Correct the reason above, then run: apothem profile "
+                    f'instructions --from "{copy}"'
+                    if copy
+                    else "Restore them from the clean-slate backup directory "
+                    "reported above."
+                ),
+            ).to_dict()
+        )
+        return False
+    return True
+
+
+def _restore(
+    run: _RunContext,
+    kept: list[tuple[Path, bytes]],
+    clean_result: CleanSlateResult,
+) -> bool:
+    """Write back each kept file the removal took; False once an error is emitted."""
+    for path, content in kept:
+        if os.path.lexists(path):
+            continue
+        if path == run.profile_path:
+            restored = _restore_profile(run, content, clean_result)
+        else:
+            restored = _restore_instructions(run, path, content, clean_result)
+        if not restored:
+            return False
+    return True
+
+
 def _removal_failed(
-    run: _RunContext, exc: RemovalError, profile_bytes: bytes | None
+    run: _RunContext, exc: RemovalError, kept: list[tuple[Path, bytes]]
 ) -> None:
     """Emit the error for a removal that stopped partway (a locked file, say).
 
-    The profile is written back first when the removal already took it, so
-    the error never leaves the operator without it; a restore that fails
-    emits its own error, which names the copy.
+    The profile and the standing instructions are written back first when the
+    removal already took them, so the error never leaves the operator without
+    them; a restore that fails emits its own error, which names the copy.
     """
     partial = CleanSlateResult(
         dry_run=False, backup_dir=exc.backup_dir, dispositions=()
     )
-    if (
-        profile_bytes is not None
-        and not os.path.lexists(run.profile_path)
-        and not _restore_profile(run, profile_bytes, partial)
-    ):
+    if not _restore(run, kept, partial):
         return
     run.fail(
         _CliUserError(
@@ -286,9 +336,9 @@ def _removal_failed(
 
 
 def _clean_slate_phase(
-    run: _RunContext, *, assume_yes: bool
+    run: _RunContext, *, assume_yes: bool, instructions: Path | None = None
 ) -> tuple[bool, CleanSlateResult | None]:
-    """Run the opt-in clean-slate removal, then restore the profile file.
+    """Run the opt-in clean-slate removal, then restore the user's own files.
 
     It runs after the profile is loaded into memory and before any fresh
     materialization. The default profile is inside one of the bounded removal
@@ -298,11 +348,15 @@ def _clean_slate_phase(
     backup preserves every removed target for recovery. A profile the removal
     left in place (a ``--profile PATH`` elsewhere, or a removal declined at the
     prompt) is not written at all; a removal that stops partway still writes
-    it back (see :func:`_removal_failed`). Returns ``(proceed, result)``;
-    *proceed* is false once an error has been emitted.
+    it back (see :func:`_removal_failed`). *instructions*, the file with the
+    user's standing instructions, is kept in the same way. Returns
+    ``(proceed, result)``; *proceed* is false once an error has been emitted.
     """
-    profile_path = run.profile_path
-    profile_bytes = profile_path.read_bytes() if profile_path.is_file() else None
+    kept = [
+        (path, path.read_bytes())
+        for path in (run.profile_path, instructions)
+        if path is not None and path.is_file()
+    ]
     try:
         clean_result = run_clean_slate(
             Path.home(),
@@ -315,7 +369,7 @@ def _clean_slate_phase(
             echo=(run.con.print if run.fmt != "json" else None),
         )
     except RemovalError as exc:
-        _removal_failed(run, exc, profile_bytes)
+        _removal_failed(run, exc, kept)
         return False, None
     except CleanSlateError as exc:
         run.fail(_refused_error(exc))
@@ -324,6 +378,6 @@ def _clean_slate_phase(
     # operation previews both phases (removals, then fresh writes), and JSON
     # mode keeps its single-envelope contract — the removal preview rides the
     # envelope's "clean" key instead of truncating the run.
-    if run.dry_run or profile_bytes is None or os.path.lexists(profile_path):
+    if run.dry_run:
         return True, clean_result
-    return _restore_profile(run, profile_bytes, clean_result), clean_result
+    return _restore(run, kept, clean_result), clean_result

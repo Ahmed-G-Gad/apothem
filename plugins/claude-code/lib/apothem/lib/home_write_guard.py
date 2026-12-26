@@ -170,14 +170,20 @@ FALLBACK_ROOTS: tuple[str, ...] = (
     ".config/apothem",
     ".config/devin/config.json",
     ".config/opencode",
+    ".config/zed/AGENTS.md",
+    ".copilot/instructions/apothem-user.instructions.md",
+    ".devin/rules/apothem-user-instructions.md",
     ".dsh",
     ".gemini",
+    ".grok/AGENTS.md",
     ".hermes",
+    ".kimi-code/AGENTS.md",
     ".kiro",
     ".openclaw",
     ".qwen",
     ".trae",
     "AppData/Local/hermes",
+    "AppData/Roaming/Zed/AGENTS.md",
     "AppData/Roaming/devin/config.json",
 )
 
@@ -1204,8 +1210,9 @@ def _derived_roots() -> tuple[str, ...]:
     """Return the protected home folders and paths, read once from the sources.
 
     The folders come from the registry (:func:`derive_roots`), the paths
-    outside them from the manifest (:func:`manifest_paths`) and the table of
-    user settings (:mod:`apothem.lib.user_settings`). ``lru_cache`` keeps no
+    outside them from the manifest (:func:`manifest_paths`) and the tables of
+    user settings (:mod:`apothem.lib.user_settings`) and of private instruction
+    files (:mod:`apothem.lib.harness_instruction_files`). ``lru_cache`` keeps no
     failure.
     """
     registry = importlib.import_module("apothem.lib.harness_registry_data")
@@ -1219,7 +1226,8 @@ def _derived_roots() -> tuple[str, ...]:
     )
     paths = manifest_paths(propagation.load_manifest(), entries)
     settings = importlib.import_module("apothem.lib.user_settings")
-    return narrowest_roots(folders, [*paths, *settings.HOME_PATHS])
+    files = importlib.import_module("apothem.lib.harness_instruction_files")
+    return narrowest_roots(folders, [*paths, *settings.HOME_PATHS, *files.HOME_PATHS])
 
 
 def derive_roots(paths: list[str]) -> tuple[str, ...]:

@@ -3,7 +3,7 @@
 A harness installed in the home carries the text in the instruction file its
 install already writes. A harness installed in a project must not: that file
 may be committed. Where its vendor documents a personal file, the install
-writes a private copy there (``harnesses/_shared/user_instructions.py``); where
+writes a private copy there (``harnesses/_shared/user_instructions_copy.py``); where
 none does, the project's file names the user's own file and the assistant reads
 it. ``tests/unit/test_harness_instruction_files.py`` holds the documentation
 page to this table.

@@ -1,0 +1,125 @@
+---
+title: "Personal instructions"
+description: "Write your standing instructions once and have every tool follow them: where the text lives, how each tool gets it, and how it stays current."
+---
+
+Your standing instructions are what you want every assistant to follow in every
+session: how to write to you, what to check, when to ask. Many people keep them in a
+chat app's settings, where their coding tools never see them. Apothem keeps one copy
+beside your profile and carries it into each tool you installed.
+
+## Set them once
+
+Copy the text from the chat app, or write it in any editor, then save it:
+
+```bash
+apothem profile instructions --from my-instructions.md
+apothem update --harness all --project /path/to/project
+```
+
+Apothem cannot read the settings of a chat app, so the first copy is yours to make. In
+the Claude app the text is under **Settings > Your Claude > Instructions**.
+
+The first command writes `~/.config/apothem/user-instructions.md`. `--from -` reads the
+text from standard input. You can also edit that file directly; an update carries the
+change. The second command puts the text into every tool, and
+`apothem profile instructions` with no option shows which tools have the current text.
+
+Nothing changes in your tools until the file exists.
+
+## What a tool gets
+
+The text goes at the end of Apothem's block in the tool's own instruction file, under the
+heading "The user's standing instructions". Your own text around the block stays as it
+is. Four things are adapted:
+
+- **Headings** move down as many levels as they need to sit under that heading.
+- **The order of precedence** is stated: what you say in the conversation comes first,
+  then this text, then Apothem's own rules and defaults.
+- **Names of other tools.** Where a line names a model, command or setting this tool does
+  not have, the assistant is told to keep its intent and use what the tool has.
+- **The size limit** of the tool, where its vendor names one. A text that does not fit is
+  cut at a section, and the assistant is told to read the rest from your file.
+
+To give a section to some tools only, name its heading in the profile:
+
+```yaml
+instructions:
+  file: user-instructions.md
+  only_for:
+    "Release checklist":
+      - claude-code
+      - codex
+```
+
+`file` can name another file: a relative path starts at the profile's folder. Set it to
+`null` to turn the feature off.
+
+## Where each tool reads them
+
+A tool that Apothem installs in your home folder has the text in the file that the install
+writes there. A tool that Apothem installs in a project gets a private copy in your home
+folder, because a project's files may be shared or committed. The project's file only
+names your file. For the tools with no such private file, that line is all they get, and
+the assistant opens your file itself.
+
+| Harness | How it gets the text | File | Size limit | Read |
+| --- | --- | --- | --- | --- |
+| [Antigravity](https://antigravity.google/docs/rules/) | In the installed file | `~/.gemini/GEMINI.md` | 24,000 bytes | 2026-12-26 |
+| [Claude Code](https://code.claude.com/docs/en/memory) | In the installed file | `~/.claude/CLAUDE.md` | — | 2026-12-26 |
+| [Cline](https://docs.cline.bot/customization/cline-rules) | In the installed file | `~/.cline/rules/apothem-rules.md` | — | 2026-12-26 |
+| [Codex](https://developers.openai.com/codex/guides/agents-md) | In the installed file | `~/.codex/AGENTS.md` | — | 2026-12-26 |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md) | In the installed file | `~/.dsh/AGENTS.md` | 65,536 bytes | 2026-12-21 |
+| [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/) | Named in the project's file | `GEMINI.md` | — | 2026-12-26 |
+| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) | Private copy | `~/.copilot/instructions/apothem-user.instructions.md` | — | 2026-12-26 |
+| [Grok Build](https://docs.grok.com/build/features/project-rules) | Private copy | `~/.grok/AGENTS.md` | — | 2026-12-26 |
+| [Hermes](https://hermesagent.com/docs/user-guide/features/personality) | In the installed file | `~/.hermes/apothem/rules/00-apothem-profile.md` | — | 2026-12-25 |
+| [Kimi Code](https://moonshotai.github.io/kimi-code/en/customization/agents) | Private copy | `~/.kimi-code/AGENTS.md` | — | 2026-12-26 |
+| [Muse Code](https://dev.meta.ai/docs/muse-code/configuration) | Named in the project's file | `.agents/AGENTS.md` | — | 2026-12-26 |
+| [OpenClaw](https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap) | In the installed file | `~/.openclaw/workspace/apothem/AGENTS.md` | 20,000 characters | 2026-11-09 |
+| [OpenCode](https://opencode.ai/docs/instructions/) | In the installed file | `~/.config/opencode/apothem/rules/00-apothem-profile.md` | — | 2026-12-26 |
+| [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/) | In the installed file | `~/.qwen/QWEN.md` | — | 2026-12-26 |
+| [Windsurf (Devin Local)](https://docs.devin.ai/cli/extensibility/rules) | Private copy | `~/.devin/rules/apothem-user-instructions.md` | — | 2026-12-26 |
+| [CodeBuddy](https://www.codebuddy.cn/docs/cli/memory) | Private copy | `~/.codebuddy/rules/apothem-user-instructions.md` | — | 2026-12-26 |
+| [Kiro](https://kiro.dev/docs/steering/) | Private copy | `~/.kiro/steering/apothem-user-instructions.md` | — | 2026-12-26 |
+| [Trae](https://www.trae.ai/blog/trae_tutorial_0825) | Private copy | `~/.trae/user_rules/apothem-user-instructions.md` | 20,000 bytes | 2026-12-26 |
+| [Zed](https://zed.dev/docs/ai/instructions) | Private copy | `~/.config/zed/AGENTS.md` | — | 2026-12-26 |
+
+The date is the day the linked page was read. A `—` means that Apothem found no limit that
+cuts this file. Some tools warn about a long one: Claude Code and Kiro over 40,000
+characters, Kimi Code over 32 KiB. GLM (Z.ai) runs inside other tools and has no
+instruction file of its own.
+
+- **On Windows** Zed's file is `%APPDATA%\Zed\AGENTS.md`.
+- **`COPILOT_HOME` and `KIMI_CODE_HOME`** move the copy with the tool's folder.
+- **Grok Build, Kimi Code and Zed** keep one personal file. Text you already have there
+  stays, and Apothem adds its block to it.
+- **Devin Local** also reads `~/.claude/CLAUDE.md` unless its settings turn that off, so
+  with Claude Code installed it can see the text twice.
+
+## Stay current
+
+- **After you edit the file,** run `apothem update`. Until then, a new session in a tool
+  with Apothem's session-start hook is told that its copy is old and reads your file.
+- **When you tell the assistant a lasting preference,** it offers the exact edit to your
+  file and makes it only if you say yes. The same holds for a project's instructions and
+  its goal. The `auto-memory` rule says what is refreshed, when, and who approves.
+- **A chat app keeps its own copy.** Change it there too; no tool can do that for you.
+- **To check one tool,** run `apothem verify --harness NAME --profile PATH`, with your
+  profile's path. It fails when that tool's copy is old or was changed by hand.
+
+## Privacy
+
+The text stays on your computer. Apothem never sends it anywhere and never writes it into
+a project. Do not put passwords or access tokens in it, because every tool's model reads
+it: `apothem profile instructions` warns when something looks like one.
+
+## Remove them
+
+Delete `~/.config/apothem/user-instructions.md`, or set `instructions.file` to `null`,
+then run `apothem update`. `apothem uninstall` takes the text out of a tool together with
+the rest of Apothem's block, and a private copy goes when no project has that tool any
+more. Your own file stays where it is, also after `apothem install --clean`.
+
+A copy you once pasted into a tool's file by hand is not removed. Apothem warns that the
+same text stands there twice, and you decide which one goes.

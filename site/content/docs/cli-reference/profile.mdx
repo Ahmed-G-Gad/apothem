@@ -18,6 +18,9 @@ apothem profile show [--profile PATH] [--quiet|-q] [--verbose|-v]
 apothem profile set KEY VALUE
                      [--profile PATH] [--quiet|-q] [--verbose|-v]
                      [--format plain|json] [--json] [--no-color]
+apothem profile instructions [--from FILE|-]
+                     [--profile PATH] [--quiet|-q] [--verbose|-v]
+                     [--format plain|json] [--json] [--no-color]
 apothem profile edit [--profile PATH] [--quiet|-q] [--verbose|-v]
                      [--format plain|json] [--json] [--no-color]
 ```
@@ -28,6 +31,7 @@ apothem profile edit [--profile PATH] [--quiet|-q] [--verbose|-v]
 |---|---|
 | `--profile PATH` | Profile to use (default: `~/.config/apothem/profile.yaml`). |
 | `--force` | Overwrite an existing profile (`init` only). |
+| `--from FILE` | Save this file as your standing instructions; `-` reads standard input (`instructions` only). |
 | `--quiet`, `-q` | Print only errors. |
 | `--verbose`, `-v` | Accepted for consistency; prints nothing extra. |
 | `--format plain\|json` | Output format (default: `plain`). |
@@ -77,6 +81,34 @@ apothem profile set agents.max_turns.quality-gate 30
 apothem profile set rules '["Use fake placeholders in examples."]'
 ```
 
+### `profile instructions`
+
+Save your standing instructions, the text you want every assistant to follow,
+and show which tools have it. `--from FILE` writes the text to
+`user-instructions.md` beside the profile, or to the file that
+`instructions.file` names. Without `--from`, the command changes nothing.
+
+```bash
+apothem profile instructions --from my-instructions.md
+apothem update --harness all --project /path/to/project
+apothem profile instructions
+```
+
+An empty text, one that is not UTF-8 or is larger than 256 KiB, and one that
+holds Apothem's own marker lines are refused with `instructions.not_saved`. With
+`--json`, `tools` lists each harness with its `state`:
+
+| `state` | Meaning |
+|---|---|
+| `current` | The tool has this version of the text. |
+| `old` | It has an earlier version or none. Run `apothem update`. |
+| `pointer` | It reads your file, which the project's file names. |
+| `none` | Every section is limited to other tools. |
+| `not-installed` | Apothem is not installed in that tool. |
+
+[Personal instructions](/docs/reference/personal-instructions) says where each
+tool keeps the text.
+
 ### `profile edit`
 
 Open the profile in the editor that `VISUAL` or `EDITOR` names, or else in your
@@ -125,4 +157,5 @@ A profile without `schema_version` is read as version `1`.
 ## See also
 
 - [Profile fields](/docs/reference/profile-fields): every key and its values
+- [Personal instructions](/docs/reference/personal-instructions): one text for every tool
 - [apothem doctor](/docs/cli-reference/doctor): checks of the whole setup

@@ -46,6 +46,7 @@ Only `identity` is required.
 | `identity` | `name`, and optionally `role`, `email`, `website` and `github`; what you leave out is not written |
 | `preferences` | `language` (none unless you set one), `style` (`concise`, `verbose` or `balanced`), `formatter`, `test_framework` |
 | `rules` | Your own rules, one string each, for every harness that can take them |
+| `instructions` | The file with your standing instructions, `user-instructions.md` unless you name another, and which sections go to some tools only (see [Personal instructions](/docs/reference/personal-instructions)) |
 | `seriousness` | `EXPLORING`, `PERSONAL_USE` (default), `SHARED` or `PUBLIC_LAUNCH` (see [Seriousness tiers](/docs/concepts/seriousness-tiers)) |
 | `enforcement` | Behaviors that are off until you turn them on: `sprints`, `agent_teams`, `multitasking`, `continuous_execution`, `learning_loop` |
 | `orchestration` | How work is delegated and which model runs it, with context and usage limits. `orchestrator` and `blender` are on by default. |
