@@ -38,6 +38,7 @@ EXPECTED_MODULES = {
     "install_driver_outcome",
     "install_driver_evidence",
     "install_driver_expected",
+    "install_driver_folders",
     "install_driver_converters",
     "install_driver_hookfile",
     "install_driver_layout",

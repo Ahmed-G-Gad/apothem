@@ -20,6 +20,7 @@ from .install_driver_converters import (
     _native_markdown_command_text,
     _opencode_rule_text,
 )
+from .install_driver_folders import prepare_target_directory
 from .install_driver_merge import (
     _apply_operator_owned_file,
     render_content_tokens,
@@ -27,7 +28,6 @@ from .install_driver_merge import (
 )
 from .install_driver_pathsafety import (
     _allowed_write_root,
-    _prepare_target_directory,
     _root_for,
 )
 from .install_driver_shared import emission_name, entry_write_root
@@ -183,7 +183,7 @@ def apply_merge_tree_entries(
             )
         ]
     allowed_root = entry_write_root(entry, harness_root, project_root)
-    target_error = _prepare_target_directory(
+    target_error = prepare_target_directory(
         dst, allowed_root=allowed_root, operation="merge_tree_entries"
     )
     if target_error is not None:
@@ -293,7 +293,7 @@ def apply_command_skills(
             )
         ]
     allowed_root = entry_write_root(entry, harness_root, project_root)
-    target_error = _prepare_target_directory(
+    target_error = prepare_target_directory(
         dst, allowed_root=allowed_root, operation="command_skills"
     )
     if target_error is not None:
@@ -376,7 +376,7 @@ def apply_native_skills(
             )
         ]
     allowed_root = entry_write_root(entry, harness_root, project_root)
-    target_error = _prepare_target_directory(
+    target_error = prepare_target_directory(
         dst, allowed_root=allowed_root, operation="native_skills"
     )
     if target_error is not None:
@@ -503,7 +503,7 @@ def _apply_rendered_cohort(
             )
         ]
     allowed_root = _allowed_write_root(harness_root, project_root)
-    target_error = _prepare_target_directory(
+    target_error = prepare_target_directory(
         dst, allowed_root=allowed_root, operation=operation
     )
     if target_error is not None:

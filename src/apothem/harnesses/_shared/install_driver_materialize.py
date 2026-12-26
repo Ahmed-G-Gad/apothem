@@ -32,13 +32,13 @@ from .install_driver_backup import (
     backup_ledger_targets,
 )
 from .install_driver_blocks import stray_begin_install_warnings
+from .install_driver_folders import ensure_directory
 from .install_driver_hookfile import HOOK_FILE_MODE, apply_native_hooks
 from .install_driver_merge import (
     apply_sentinel_merge,
 )
 from .install_driver_pathsafety import (
     _allowed_write_root,
-    _ensure_directory,
     _root_for,
 )
 from .install_driver_planvalidation import (
@@ -469,7 +469,7 @@ def run_install(
     ):
         install_ledger.require_writable(harness_name)
         if harness_root is not None:
-            not_made = _ensure_directory(harness_root, operation="harness_root")
+            not_made = ensure_directory(harness_root, operation="harness_root")
             raise_on_error(harness_name, () if not_made is None else (not_made,))
         if before_writes is not None:
             before_writes()

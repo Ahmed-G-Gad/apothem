@@ -44,11 +44,14 @@ from apothem.harnesses._shared.install_driver import (
     fidelity_is_faithful,
     write_bytes_safely,
 )
+from apothem.harnesses._shared.install_driver_folders import (
+    FILE_IN_THE_WAY,
+    blocking_file,
+)
 from apothem.harnesses._shared.install_driver_homelink import (
     link_leaving_home_refusal,
     link_refusal_reason_and_fix,
 )
-from apothem.harnesses._shared.install_driver_pathsafety import blocking_file
 from apothem.harnesses._shared.install_driver_types import ADVISORY
 from apothem.lib import home_write_guard
 from apothem.lib.harness_registry import (
@@ -1319,21 +1322,23 @@ def _materialization_error(
     ).to_dict()
 
 
-def _refused_by_system(exc: OSError) -> dict[str, object]:
+def _refused_by_system(exc: OSError, *, writing: bool = True) -> dict[str, object]:
     """Convert an error the system raised to the CLI diagnostic contract.
 
     A file that stands where Apothem needs a folder (``~/.apothem`` left as a
-    file, say) is named, so the user sees which path to move.
+    file, say) is named, so the user sees which path to move. A command that
+    only looks passes *writing* as False.
     """
-    path = Path(exc.filename) if isinstance(exc.filename, str) else None
-    blocker = None if path is None else blocking_file(path)
+    named = isinstance(exc.filename, str) and isinstance(exc, FILE_IN_THE_WAY)
+    blocker = blocking_file(Path(exc.filename)) if named else None
+    do = "write" if writing else "read"
     return _CliUserError(
         code="materialization.failed",
-        message="Apothem could not write the configuration.",
+        message=f"Apothem could not {do} the configuration.",
         field="materialization",
         reason=str(exc) if blocker is None else f"{blocker} is not a folder.",
-        fix="Check that the path above exists and that you can write to it, "
-        "then run the command again."
+        fix="Check that the path above exists and that you can "
+        f"{'write to' if writing else 'read'} it, then run the command again."
         if blocker is None
         else f"Move {blocker} to another place, then run the command again.",
     ).to_dict()

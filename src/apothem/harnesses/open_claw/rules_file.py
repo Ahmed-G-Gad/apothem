@@ -228,7 +228,7 @@ def editable(config: Path) -> bool:
         ``True`` for plain JSON and for a file nothing can parse.
     """
     try:
-        json.loads(config.read_text(encoding="utf-8"))
+        json.loads(config.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return read_config(config) is None
     return True
@@ -271,10 +271,8 @@ def json5_leftovers(config: Path) -> tuple[MaterializationResult, ...]:
             operation=RETIRE,
             path=str(config),
             message=(
-                "openclaw.json holds comments, a byte-order mark or other JSON5 "
-                "syntax, which Apothem "
-                "cannot keep when it rewrites the file, so it leaves its "
-                "entries "
+                "openclaw.json holds comments or other JSON5 syntax, which Apothem "
+                "cannot keep when it rewrites the file, so it leaves its entries "
                 f"there. Remove {' and '.join(left)} by hand, then run the uninstall "
                 "again."
             ),

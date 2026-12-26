@@ -25,6 +25,7 @@ from apothem.cli._helpers import (
     _profile_error,
     _profile_option,
     _project_option,
+    _refused_by_system,
     _resolve_profile_path,
     _resolve_project_root,
     _result_dicts,
@@ -41,6 +42,7 @@ from apothem.harnesses._shared.install_driver import (
     operation_label,
     preview_status,
 )
+from apothem.lib import home_write_guard
 from apothem.lib.profile import ProfileValidationError
 
 
@@ -126,6 +128,18 @@ def diff(
             profile_path=profile_path,
             project_root=project_root,
             error=exc.to_dict(),
+        )
+        return
+    except home_write_guard.RealHomeWriteError:
+        raise
+    except OSError as exc:
+        _emit_expected_error(
+            command="diff",
+            fmt=fmt,
+            harness=harness,
+            profile_path=profile_path,
+            project_root=project_root,
+            error=_refused_by_system(exc, writing=False),
         )
         return
 

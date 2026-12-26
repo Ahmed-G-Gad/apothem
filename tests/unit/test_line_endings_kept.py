@@ -1,12 +1,14 @@
-"""A file of yours that Apothem writes into keeps its line endings.
+"""A file of yours that Apothem writes into keeps its line endings and its mark.
 
-An editor on Windows saves a file with CRLF line endings. An install and an
-uninstall change only the lines they are about, so the rest of the file stays
-byte for byte as it was and no version-control tool shows it as changed.
+An editor on Windows saves a file with CRLF line endings, and some put a UTF-8
+byte order mark at its start. An install and an uninstall change only the lines
+they are about, so the rest of the file stays byte for byte as it was and no
+version-control tool shows it as changed.
 """
 
 from __future__ import annotations
 
+import codecs
 import json
 from pathlib import Path
 
@@ -77,6 +79,33 @@ def test_a_crlf_file_stays_crlf(
 
     _run("uninstall", harness, project, "--yes")
     assert target.read_bytes() == _crlf(text)
+
+
+@pytest.mark.parametrize(("harness", "name", "text"), _FILES)
+def test_a_byte_order_mark_stays(
+    tmp_path: Path, harness: str, name: str, text: str
+) -> None:
+    """The file is merged as one without the mark is, and the mark stays first."""
+    project = tmp_path / "project"
+    project.mkdir()
+    target = (Path.home() if name[0] == "~" else project) / name[2:]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    before = codecs.BOM_UTF8 + text.encode("utf-8")
+    target.write_bytes(before)
+
+    _run("install", harness, project, "--yes", "--include-absent")
+
+    installed = target.read_bytes()
+    assert installed != before, "the install left this file alone"
+    assert installed.startswith(codecs.BOM_UTF8)
+    assert installed.count(codecs.BOM_UTF8) == 1
+
+    _run("verify", harness, project)
+    _run("install", harness, project, "--yes", "--include-absent")
+    assert target.read_bytes() == installed
+
+    _run("uninstall", harness, project, "--yes")
+    assert target.read_bytes() == before
 
 
 @pytest.mark.parametrize(

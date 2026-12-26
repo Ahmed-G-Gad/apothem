@@ -23,6 +23,7 @@ from typing import Final
 
 from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.atomic_io import advisory_lock, write_bytes_atomically
+from apothem.lib.harness_materializer import split_bom
 from apothem.lib.propagation import user_home
 from apothem.lib.user_settings import USER_SETTINGS, UserSetting
 
@@ -81,7 +82,7 @@ def _read_settings(path: Path) -> tuple[dict[str, object], str] | None:
     """Return the settings at *path* and their text, ``None`` when not plain JSON."""
     try:
         text = path.read_bytes().decode("utf-8")
-        parsed = json.loads(text)
+        parsed = json.loads(split_bom(text)[1])
     except (OSError, ValueError):
         return None
     return (parsed, text) if isinstance(parsed, dict) else None
@@ -174,7 +175,7 @@ def _add(harness: str, setting: UserSetting, *, dry_run: bool) -> _Results:
     settings, before = read
     if setting.key in settings:
         return ()
-    text = _dump({**settings, setting.key: setting.value})
+    text = split_bom(before)[0] + _dump({**settings, setting.key: setting.value})
     if dry_run:
         return (
             prospective_result(
@@ -270,12 +271,12 @@ def _take_out(harness: str, setting: UserSetting, added: _Added) -> _Results:
             f'{path} is not plain JSON, so "{setting.key}" stays in it. '
             "Delete that line if you no longer want it.",
         )
-    settings, _ = read
+    settings, before = read
     if settings.get(setting.key) is not setting.value:
         return ()
     del settings[setting.key]
     if settings or not added.created:
-        result = _write(harness, path, _dump(settings))
+        result = _write(harness, path, split_bom(before)[0] + _dump(settings))
         if result.outcome == "error":
             return _problem(path, result.message)
         return (result,)

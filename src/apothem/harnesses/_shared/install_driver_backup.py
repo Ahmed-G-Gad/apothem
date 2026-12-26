@@ -17,6 +17,7 @@ from .install_driver_digests import _NON_LEDGER_OPERATIONS as _NON_LEDGER_OPERAT
 from .install_driver_digests import _ledger_targets as _ledger_targets
 from .install_driver_digests import backup_ledger_targets as backup_ledger_targets
 from .install_driver_digests import removed_targets
+from .install_driver_folders import ensure_directory
 from .install_driver_pathsafety import (
     _allowed_write_root,
     _is_link,
@@ -321,18 +322,9 @@ def write_bytes_safely(
     )
     if target_error is not None:
         return target_error
-    try:
-        target.parent.mkdir(parents=True, exist_ok=True)
-    except home_write_guard.RealHomeWriteError:
-        raise
-    except OSError as exc:
-        return _result(
-            "error",
-            operation,
-            target,
-            f"could not create target directory: {exc}",
-            source=source,
-        )
+    not_made = ensure_directory(target.parent, operation=operation)
+    if not_made is not None:
+        return not_made
     existed = target.exists()
     backup: Path | None = None
     if existed:

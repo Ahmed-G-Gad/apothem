@@ -266,6 +266,38 @@ def test_another_tools_ledger_does_not_stop_an_install(
     assert CliRunner().invoke(main, ["verify", *codex]).exit_code == 0
 
 
+@_FAULTS
+def test_another_tools_ledger_is_named_where_it_leaves_a_skill_unknown(
+    fault: Callable[[Path, pytest.MonkeyPatch], None],
+    fix: str,
+    project: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Only that ledger can say who wrote the skill, so the way out starts there."""
+    codex = ["--harness", "codex", "--include-absent"]
+    assert CliRunner().invoke(main, ["install", *codex, "--yes"]).exit_code == 0
+    skill = Path.home() / ".agents" / "skills" / "optimize" / "SKILL.md"
+    skill.write_text("another version\n", encoding="utf-8")
+    ledger = install_ledger.ledger_path("windsurf")
+    fault(ledger, monkeypatch)
+
+    updated = CliRunner().invoke(main, ["update", *codex, "--format", "json"])
+    removed = CliRunner().invoke(
+        main, ["uninstall", "--harness", "codex", "--yes", "--format", "json"]
+    )
+
+    (warning,) = [
+        item["message"]
+        for item in json.loads(updated.stdout)["warnings"]
+        if "optimize" in str(item)
+    ]
+    assert skill.read_text(encoding="utf-8") == "another version\n"
+    for said in (warning, removed.stdout):
+        assert str(ledger) in said
+        assert "not one Apothem wrote" not in said
+    assert removed.exit_code != 0
+
+
 def _full(record: object, **_kwargs: object) -> None:
     raise OSError(28, "No space left on device")
 

@@ -676,6 +676,17 @@ def require_writable(harness: str, *, state_root: Path | None = None) -> None:
             pass
 
 
+def way_out(exc: Exception) -> str:
+    """Return what to do about another tool's ledger whose reading raised *exc*.
+
+    Returns:
+        A clause to put before "then run the command again".
+    """
+    if isinstance(exc, OSError):
+        return "close any program that has it open, or give your account access to it"
+    return "repair it, or move it to another folder and update the tool it belongs to"
+
+
 def _read_ledger(path: Path) -> list[LedgerRecord]:
     """Return every complete record of the ledger file at *path*, oldest first.
 

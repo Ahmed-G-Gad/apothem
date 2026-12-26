@@ -1349,7 +1349,7 @@ def extract_managed_block(text: str) -> str | None:
     return text[begins[0] :] if begins else None
 
 
-def _split_bom(text: str) -> tuple[str, str]:
+def split_bom(text: str) -> tuple[str, str]:
     """Return *text*'s byte order mark at offset 0 (or ``""``) and the rest."""
     if text.startswith(_BOM):
         return _BOM, text[len(_BOM) :]
@@ -1402,7 +1402,7 @@ def merge_managed_block(existing: str, body: str, *, recorded: bool = False) -> 
         >>> remove_managed_block(text)
         '# Mine\\n'
     """
-    bom, rest = _split_bom(existing)
+    bom, rest = split_bom(existing)
     return bom + _merge_block(rest, body, recorded=recorded)
 
 
@@ -1535,7 +1535,7 @@ def remove_managed_block(existing: str, *, own_head: bool = True) -> str:
         The operator's text, ``""`` when nothing else is left, or *existing* itself when
         it holds no whole block.
     """
-    bom, rest = _split_bom(existing)
+    bom, rest = split_bom(existing)
     first = complete_managed_block(rest)
     if first is None:
         return existing

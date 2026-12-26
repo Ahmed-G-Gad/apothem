@@ -69,6 +69,7 @@ from apothem.lib.atomic_io import write_bytes_atomically
 from apothem.lib.claude_agent_mcp import agent_mcp_grants, claude_agent_text
 from apothem.lib.claude_config_dir import default_claude_dir
 from apothem.lib.claude_skill_frontmatter import drop_apothem_keys
+from apothem.lib.harness_materializer import split_bom
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.plugin_tree import (
     PLUGIN_AUTHOR,
@@ -452,7 +453,7 @@ def _read_settings(path: Path) -> dict[str, Any] | None:
     if not path.exists():
         return {}
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(split_bom(path.read_text(encoding="utf-8"))[1])
     except (OSError, ValueError):
         return None
     return data if isinstance(data, dict) else None
@@ -519,7 +520,8 @@ def _write_settings(
         harness_name="claude_code",
         allowed_root=harness_root.parent,
     )
-    text = json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
+    bom = split_bom(path.read_text(encoding="utf-8"))[0] if path.exists() else ""
+    text = bom + json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
     write_bytes_atomically(path, in_own_newlines(path, text))
     return backup

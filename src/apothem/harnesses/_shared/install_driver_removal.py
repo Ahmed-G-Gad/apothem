@@ -11,6 +11,7 @@ import yaml
 
 from apothem.lib.harness_materializer import (
     extract_managed_block,
+    split_bom,
 )
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget, OwnedEntry
 from apothem.lib.propagation import text_digest
@@ -435,6 +436,8 @@ def _surgical_remove_from_target(
     suffix = target.suffix.lower()
     remainder: str | None
     structured = suffix in {".json", ".yaml", ".yml"}
+    # The parsers take no byte order mark; the rest of the file gets it back.
+    bom, existing = split_bom(existing) if structured else ("", existing)
     if mode == "sentinel_merge":
         stripped = without_block(target, existing)
         remainder = None if not stripped.strip() else stripped
@@ -508,7 +511,7 @@ def _surgical_remove_from_target(
     else:
         result = write_bytes_safely(
             target,
-            in_own_newlines(target, remainder),
+            in_own_newlines(target, bom + remainder),
             install_root=install_root,
             harness_name=harness_name,
             operation="surgical_uninstall",

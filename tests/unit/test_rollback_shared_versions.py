@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import random
 import shutil
 from pathlib import Path
@@ -385,3 +386,29 @@ def test_reversing_a_run_of_installs_restores_what_was_there(
 
     assert machine.snapshot() == before
     assert "Warning" not in output
+
+
+def test_a_shared_folder_apothem_may_not_open_stops_the_rollback_first(
+    machine: _Machine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = machine.snapshot()
+    skills = machine.skill.parent
+    real = os.scandir
+
+    def scandir(path: str | os.PathLike[str] = ".") -> object:
+        if Path(path) == skills:
+            raise PermissionError(13, "Permission denied", str(path))
+        return real(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "scandir", scandir)
+        args = ["rollback", "--harness", "codex", "--yes"]
+        stopped = CliRunner().invoke(main, args)
+
+    assert stopped.exit_code == 1, stopped.output
+    said = stopped.output.replace("\n", " ")
+    assert str(skills) in said
+    assert "nothing was changed" in said
+    assert machine.snapshot() == before
+    # The install stays recorded, so the command works once the folder opens.
+    machine.rollback("codex")
