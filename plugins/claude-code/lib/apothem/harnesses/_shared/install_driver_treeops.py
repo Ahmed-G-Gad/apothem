@@ -14,6 +14,7 @@ from pathlib import Path
 from .install_driver_backup import _replace_path, backup_existing, write_bytes_safely
 from .install_driver_converters import _native_skill_emission
 from .install_driver_pathsafety import (
+    _ensure_directory,
     _is_link,
     _remove_tree_keeping_links,
     _skip_links_into,
@@ -279,7 +280,9 @@ def _write_generated_directory(
         inside = [target, *target.parents][: len(Path(name).parts)]
         if any(_is_link(path) for path in inside):
             continue  # the operator's link stays, and nothing goes through it
-        target.parent.mkdir(parents=True, exist_ok=True)
+        not_made = _ensure_directory(target.parent, operation=operation)
+        if not_made is not None:
+            return not_made
         write_result = write_bytes_safely(
             target,
             files[name],
@@ -426,7 +429,9 @@ def _write_single_file_directory(
     )
     if removed is not None and removed.outcome == "error":
         return removed
-    directory.mkdir(parents=True, exist_ok=True)
+    not_made = _ensure_directory(directory, operation=operation)
+    if not_made is not None:
+        return not_made
     write_result = write_bytes_safely(
         directory / filename,
         content.encode("utf-8"),

@@ -40,6 +40,7 @@ from apothem.cli._helpers import (
     _profile_error,
     _profile_scaffold_text,
     _refuse_profile_outside_home,
+    _refused_by_system,
     _render_blast_radius,
     _resolve_profile_path,
     _resolve_project_root,
@@ -506,6 +507,10 @@ def _materialize_harness(
         return False
     except _CliUserError as exc:
         _fail_with_totals(run, totals, exc.to_dict(), project_root)
+        return False
+    except OSError as exc:
+        # A folder or lock the run needs before its first write.
+        _fail_with_totals(run, totals, _refused_by_system(exc), project_root)
         return False
 
     if materialization is not None:

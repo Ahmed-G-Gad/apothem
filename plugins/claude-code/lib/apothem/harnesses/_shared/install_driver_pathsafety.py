@@ -423,6 +423,12 @@ def _leads_to(link: Path) -> str:
         return _path_text(link)
 
 
+def blocking_file(path: Path) -> Path | None:
+    """Return the nearest of *path* and its parents that exists and is no folder."""
+    chain = (path, *path.parents)
+    return next((item for item in chain if item.exists() and not item.is_dir()), None)
+
+
 def _ensure_directory(path: Path, *, operation: str) -> MaterializationResult | None:
     """Create *path* and its parents; return an error result when that is impossible.
 
@@ -433,14 +439,7 @@ def _ensure_directory(path: Path, *, operation: str) -> MaterializationResult | 
     try:
         path.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
-        blocker = next(
-            (
-                item
-                for item in (path, *path.parents)
-                if item.exists() and not item.is_dir()
-            ),
-            None,
-        )
+        blocker = blocking_file(path)
         reason = (
             f"{blocker} exists and is not a folder; move it, then run the command again"
             if blocker is not None

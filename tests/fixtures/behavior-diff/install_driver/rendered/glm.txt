@@ -53,7 +53,7 @@ ANTHROPIC_AUTH_TOKEN = "<YOUR_ZAI_API_KEY>"
 API_TIMEOUT_MS = "<TIMEOUT_MS>"
 # TODO(clarify): Z.ai's own statements disagree on this role-to-model mapping,
 # so the three values stay placeholders and the operator chooses (statements
-# checked 2026-11-28; see STANDARD-CONVENTION-PIN.md):
+# checked 2026-12-26; see STANDARD-CONVENTION-PIN.md):
 #   - The manual settings.json example at https://docs.z.ai/devpack/tool/claude
 #     maps opus and sonnet to glm-5.4[1m] and haiku to glm-5.3-flash[1m], and
 #     sets CLAUDE_CODE_AUTO_COMPACT_WINDOW to 1000000.
