@@ -11,10 +11,10 @@ from pathlib import Path
 
 from rich.markup import escape
 
-import apothem.cli as _pkg
 from apothem.cli._common_flags import get_error_console
 from apothem.cli._helpers import _CliUserError
 from apothem.lib import install_ledger
+from apothem.lib.harness_registry import package_key_for_public_id
 
 
 def ledger_error(harness_id: str, exc: Exception) -> _CliUserError:
@@ -53,7 +53,7 @@ def ledger_problem(harness_id: str) -> _CliUserError | None:
         The error of :func:`ledger_error`, or ``None``.
     """
     try:
-        key = _pkg.get_harness_entry(harness_id).package_key
+        key = package_key_for_public_id(harness_id)
     except KeyError:
         return None
     try:

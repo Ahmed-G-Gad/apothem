@@ -508,6 +508,8 @@ def _materialize_harness(
     except _CliUserError as exc:
         _fail_with_totals(run, totals, exc.to_dict(), project_root)
         return False
+    except home_write_guard.RealHomeWriteError:
+        raise
     except OSError as exc:
         # A folder or lock the run needs before its first write.
         _fail_with_totals(run, totals, _refused_by_system(exc), project_root)
