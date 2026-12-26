@@ -454,6 +454,31 @@ class TestStatuslineLayout:
         assert str(tmp_path / "settings.json") in notice[0]
         assert ".apothem/support/statuslines/render.py" in notice[0]
 
+    def test_a_rollback_restores_the_copies_the_update_removed(
+        self,
+        adapter: ClaudeCodeAdapter,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        from apothem.harnesses._shared import install_driver
+        from apothem.lib import install_ledger
+
+        monkeypatch.setattr(install_driver, "BACKUP_ROOT", tmp_path / "backups")
+        legacy = self._legacy(
+            tmp_path, {"render.py": "old renderer\n", "statusline.md": "old doc\n"}
+        )
+        self._install(adapter, tmp_path, monkeypatch)
+        assert not legacy.exists()
+        record = install_ledger.current_install_record("claude_code", root=tmp_path)
+        assert record is not None
+
+        install_driver.rollback_install(
+            record, harness_name="claude_code", harness_root=tmp_path
+        )
+
+        assert (legacy / "render.py").read_text(encoding="utf-8") == "old renderer\n"
+        assert (legacy / "statusline.md").read_text(encoding="utf-8") == "old doc\n"
+
     def test_a_changed_copy_or_a_wired_one_stays_with_a_warning(
         self,
         adapter: ClaudeCodeAdapter,

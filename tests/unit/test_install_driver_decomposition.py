@@ -47,6 +47,7 @@ EXPECTED_MODULES = {
     "install_driver_ownership",
     "install_driver_prior",
     "install_driver_removal",
+    "install_driver_removed",
     "install_driver_reversal",
     "install_driver_retention",
     "install_driver_replaced",

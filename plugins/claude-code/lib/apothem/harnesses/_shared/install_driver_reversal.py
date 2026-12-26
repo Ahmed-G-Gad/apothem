@@ -9,6 +9,8 @@ first:
   inside it go too);
 * a target the pass created is removed;
 * a legacy layout the pass swept away is restored from its backup;
+* what the pass removed because its release no longer writes it is put back
+  (see :mod:`~.install_driver_removed`);
 * the data stores the pass seeded are removed when no other harness uses them
   and they hold no entry of the user's;
 * the directories the pass created are removed once empty, deepest first.
@@ -61,6 +63,14 @@ from .install_driver_pathsafety import (
     _walk_without_links,
     _within_allowed_root,
     kept_links_detail,
+)
+from .install_driver_removed import LEFT_IN_PLACE as LEFT_IN_PLACE
+from .install_driver_removed import _restore_missing as _restore_missing
+from .install_driver_removed import (
+    install_before,
+    removed_by,
+    restore_removed,
+    still_missing,
 )
 from .install_driver_shared import UserLevelGate, entry_write_root, locked_for_harness
 from .install_driver_treeops import remove_created_dirs
@@ -360,141 +370,6 @@ def _still_swept(recorded_path: str, harness_name: str, *, root: Path) -> bool:
     )
 
 
-#: Detail key on a ``restore_backup`` row that restored nothing because the
-#: path is in the way or its backup is gone; the CLI reports it as a warning.
-LEFT_IN_PLACE = "left_in_place"
-
-
-def _restore_missing(
-    recorded: LedgerTarget, *, root: Path, harness_name: str, allowed_root: Path
-) -> list[MaterializationResult]:
-    """Copy back each file of a swept path's backup that is missing now.
-
-    Releases 1.0.1 to 1.5.0 swept folders that held a user's own files
-    (``~/.claude/commands``, ``~/.codex/rules``). Rolling such an install back
-    writes every file the sweep took that is not there now, atomically, and
-    keeps every file that is, so nothing on disk is replaced. Each file written
-    is its own ``created`` row, so a partly failed restore counts as a partial
-    rollback and names what it wrote. A file that cannot be written (the path
-    is unsafe, a file stands where a folder was, no permission) is listed in a
-    closing ``error`` row; the others are still restored. Every row names the
-    backup, so the rollback record keeps it referenced.
-    """
-    target = Path(recorded.path)
-    backup = Path(str(recorded.backup_ref)) if recorded.backup_ref else None
-    if backup is None or not backup.exists():
-        return [
-            _result(
-                "skipped",
-                "restore_backup",
-                target,
-                "left in place: Apothem no longer sweeps this path and its "
-                "backup is gone, so nothing was restored there",
-                detail={LEFT_IN_PLACE: "backup-gone"},
-            )
-        ]
-    in_the_way = _in_the_way(target, backup)
-    if in_the_way is not None:
-        return [
-            _result(
-                "skipped",
-                "restore_backup",
-                target,
-                f"left in place: {target} is now {in_the_way}, so nothing was "
-                f"restored there; copy what you need from {backup}",
-                backup_path=backup,
-                detail={LEFT_IN_PLACE: in_the_way},
-            )
-        ]
-    files = (
-        [backup]
-        if backup.is_file()
-        else sorted(path for path in backup.rglob("*") if path.is_file())
-    )
-    rows: list[MaterializationResult] = []
-    failed: list[str] = []
-    for source in files:
-        destination = (
-            target if source == backup else target / source.relative_to(backup)
-        )
-        if destination.exists() or _is_link(destination):
-            continue
-        try:
-            written = write_bytes_safely(
-                destination,
-                source.read_bytes(),
-                install_root=root,
-                harness_name=harness_name,
-                operation="restore_backup",
-                source=source,
-                allowed_root=allowed_root,
-            )
-        except home_write_guard.RealHomeWriteError:
-            raise  # a refusal is not a file that could not be written
-        except OSError:
-            failed.append(str(destination))
-            continue
-        if written.outcome == "error":
-            failed.append(str(destination))
-        else:
-            rows.append(
-                _result(
-                    "created",
-                    "restore_backup",
-                    destination,
-                    f"restored from {source}",
-                    source=source,
-                    backup_path=backup,
-                )
-            )
-    restored = len(rows)
-    if failed:
-        rows.append(
-            _result(
-                "error",
-                "restore_backup",
-                target,
-                f"restored {restored} missing file(s) from {backup}; could not "
-                f"write {', '.join(failed)}; copy them from the backup by hand",
-                source=backup,
-                backup_path=backup,
-                detail={"failed": ", ".join(failed)},
-            )
-        )
-        return rows
-    message = (
-        f"restored {restored} missing file(s) from {backup}; kept what is there now"
-        if restored
-        else f"left in place: everything in {backup} is still there"
-    )
-    rows.append(
-        _result(
-            "unchanged",
-            "restore_backup",
-            target,
-            message,
-            source=backup,
-            backup_path=backup,
-        )
-    )
-    return rows
-
-
-def _in_the_way(target: Path, backup: Path) -> str | None:
-    """Name what now stands at *target* that a restore of *backup* must not touch.
-
-    A link (symlink or junction) is never written through. A folder backup
-    cannot land on a file, nor a file backup on a folder.
-    """
-    if _is_link(target):
-        return "a link"
-    if backup.is_dir() and target.is_file():
-        return "a file"
-    if backup.is_file() and target.is_dir():
-        return "a folder"
-    return None
-
-
 def _home_folders(gate: UserLevelGate) -> list[Path]:
     """Return the folders in the home a rollback may tidy last, as they are now.
 
@@ -562,6 +437,7 @@ def rollback_install(
     after ``~/a`` became a link to a folder outside the home): the one result
     is a ``rollback_refused`` error naming the link (see
     :func:`~.install_driver_homelink.link_leaving_home_refusal`).
+    What the pass removed goes back last, wherever nothing newer stands.
     A data store this install created stays, with a warning, once it holds an
     entry of the user's (see :func:`~.install_driver_datahome.stores_with_entries`).
     The rollback holds the user-level lock (see ``shared_scope``). A project
@@ -589,7 +465,9 @@ def rollback_install(
     gate = UserLevelGate.for_harness(
         harness_name, root=root, harness_root=harness_root, project_root=project_root
     )
-    blocked = gate.ledger_blocked(target.path for target in record.targets)
+    prior = install_before(record)
+    removed = removed_by(record, prior, gate=gate, allowed_root=allowed_root)
+    blocked = gate.ledger_blocked(target.path for target in (*record.targets, *removed))
     if blocked is not None:
         return [blocked]
     created = {Path(path) for path in record.created_dirs}
@@ -600,7 +478,7 @@ def rollback_install(
     # What the user has put in them since is not the install's to take back.
     keep = stores_with_entries(home) if seeded else ()
     home_write_guard.refuse_real_home_write(
-        *(target.path for target in record.targets),
+        *(target.path for target in (*record.targets, *removed)),
         *created,
         *_home_folders(gate),
         operation="roll back",
@@ -656,6 +534,16 @@ def rollback_install(
                 )
         if result is not None:
             results.append(result)
+    results.extend(
+        restore_removed(
+            removed,
+            gate=gate,
+            root=root,
+            harness_name=harness_name,
+            allowed_root=allowed_root,
+        )
+    )
+    results.extend(still_missing(record, prior, results))
     if seeded:
         removal = _remove_data_home(
             harness_name, root=root, home=home, allowed_root=allowed_root, keep=keep

@@ -45,11 +45,16 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
   when it changed nothing else). Nothing is restored where the path is now a
   link, where a file stands in place of a folder (or the other way round), or
   where the backup is gone: a `Warning:` names the backup to copy from.
+- **Files an update removed**, because its release no longer has them, come back from
+  the backup it took, a folder with all the files it held then. A file or folder you put
+  at that path since stays, with a `Warning:` that names the backup. A `Warning:` also names
+  each file that has no backup in this update. The first 2.0 release kept none of Claude
+  Code's old `~/.claude/statuslines/` files. Where two tools share a skills folder, the last
+  one updated removed the skill, so roll that tool back too.
 
-**Files an update removed do not come back.** An update removes the files that its release no
-longer has, and a rollback leaves them out. They are in that update's backup set. To return to an
-earlier release, uninstall and install instead: [Move to version 2](/docs/how-to/updating-to-2#go-back-to-16)
-has the steps.
+A rollback changes the files, not the Apothem release you run. The next `apothem update`
+removes those files again. To stay on an earlier release, follow
+[Move to version 2](/docs/how-to/updating-to-2#go-back-to-16).
 
 Everything it removes or replaces is copied to `~/.apothem/backups/` first, so
 you can undo a rollback by hand.
@@ -67,6 +72,9 @@ where it can name them.
 A skills folder, or `~/.config/apothem/`, stays while another install lists it,
 and is restored or removed with the last install that uses it. A folder you put
 back yourself is yours and stays.
+
+So when you updated two tools that share a folder and roll both back, the files an update
+removed come back, but the skills it changed there stay as the update wrote them.
 
 A tool installed twice, with your home folder spelled two ways (through a link to
 it, say), counts as two installs here. Rolling back one can remove files the

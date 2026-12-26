@@ -199,7 +199,7 @@ def _referenced_timestamps(records: list[LedgerRecord]) -> set[str]:
     backup_root = install_driver.BACKUP_ROOT.resolve()
     stamps: set[str] = set()
     for record in records:
-        for target in record.targets:
+        for target in (*record.targets, *(record.removed or ())):
             if not target.backup_ref:
                 continue
             try:

@@ -123,7 +123,10 @@ _LEDGER_OUTCOMES: frozenset[str] = frozenset({"created", "updated", "unchanged"}
 # result a copy a manifest ``retired`` entry names, and a
 # ``retire_unshipped_name`` result one an earlier install wrote for a member
 # this release no longer ships, each removed or kept by the install (see
-# ``install_driver_retire``): none of them is installed either.
+# ``install_driver_retire``), and a ``retire_statusline_copy`` result a status
+# line file an earlier Claude Code install wrote: none of them is installed
+# either. What such a result took out is recorded apart, as ``removed`` (see
+# ``install_driver_removed``), so rollback can put it back.
 _NON_LEDGER_OPERATIONS: frozenset[str] = frozenset(
     {
         "data_surface",
@@ -131,6 +134,7 @@ _NON_LEDGER_OPERATIONS: frozenset[str] = frozenset(
         "retire_anchor",
         "retire_builtin_name",
         "retire_entry",
+        "retire_statusline_copy",
         "retire_unshipped_name",
     }
 )
@@ -199,6 +203,47 @@ def _ledger_targets(
             )
         )
     return tuple(targets)
+
+
+#: The operations that take out, or take Apothem's block out of, a file an
+#: earlier install wrote and this one does not.
+_REMOVAL_OPERATIONS: frozenset[str] = frozenset(
+    op for op in _NON_LEDGER_OPERATIONS if op.startswith("retire_")
+)
+
+
+def removed_targets(run: MaterializationRun) -> tuple[LedgerTarget, ...]:
+    """Project what *run* removed to the ``removed`` list of its install record.
+
+    One :class:`LedgerTarget` per removal that changed the path and backed it
+    up, one that stopped partway included. ``digest`` or ``files`` is what the
+    pass left at the path, when something is still there. Duplicate paths keep the first backup.
+
+    Returns:
+        The targets, in the order the pass removed them.
+    """
+    targets: dict[str, LedgerTarget] = {}
+    for result in run.results:
+        if (
+            result.operation not in _REMOVAL_OPERATIONS
+            or result.outcome not in {"updated", "error"}
+            or result.backup_path is None
+        ):
+            continue
+        path = Path(result.path)
+        targets.setdefault(
+            result.path,
+            LedgerTarget(
+                path=result.path,
+                mode=result.operation,
+                ownership_class=result.detail.get("ownership_class", "apothem-owned"),
+                backup_ref=result.backup_path,
+                outcome=result.outcome,
+                digest=file_digest(path) if path.is_file() else None,
+                files=folder_digests(path) if path.is_dir() else None,
+            ),
+        )
+    return tuple(targets.values())
 
 
 def backup_ledger_targets(

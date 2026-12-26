@@ -49,6 +49,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -73,7 +74,7 @@ from apothem.harnesses._shared.install_driver_types import (
     resolve_source,
 )
 from apothem.harnesses.claude_code import plugin as claude_plugin
-from apothem.lib import install_ledger
+from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.agent_turns import (
     agent_turn_limits,
     profile_turn_limits,
@@ -167,7 +168,7 @@ def _retire_legacy_statusline(harness_root: Path) -> list[MaterializationResult]
     it, so a file the user changed or added stays. ``render.py`` also stays while
     the ``statusLine`` command in the user's ``settings.json`` still runs it;
     other settings files are not read, so removing it is reported with the new
-    path. Each kept file is reported with what to do; the folder goes once it is
+    path. Each removed copy is backed up first. Each kept file is reported with what to do; the folder goes once it is
     empty.
     """
     folder = harness_root / "statuslines"
@@ -196,8 +197,31 @@ def _retire_legacy_statusline(harness_root: Path) -> list[MaterializationResult]
                 )
             )
         elif file_digest(path) in recorded.get(name, set()):
-            removed = install_driver._guarded_unlink(
-                path, allowed_root=harness_root, operation=_RETIRE_OPERATION
+            try:
+                backup = install_driver.backup_existing(
+                    path,
+                    install_root=harness_root,
+                    harness_name=_HARNESS_NAME,
+                    allowed_root=harness_root.parent,
+                )
+            except home_write_guard.RealHomeWriteError:
+                raise
+            except OSError as exc:
+                results.append(
+                    _result(
+                        "warning",
+                        _RETIRE_OPERATION,
+                        path,
+                        f"kept {path}: it could not be backed up ({exc}). The next "
+                        "update tries again.",
+                    )
+                )
+                continue
+            removed = replace(
+                install_driver._guarded_unlink(
+                    path, allowed_root=harness_root, operation=_RETIRE_OPERATION
+                ),
+                backup_path=None if backup is None else str(backup),
             )
             results.append(removed)
             if name == "render.py" and removed.changed:
@@ -439,6 +463,9 @@ def install(
     )
     if dry_run:
         return run.extend(_folder_results(harness_root))
+    # Before the record, which lists what this removes apart from what is
+    # installed, so a rollback can put it back.
+    run = run.extend(_retire_legacy_statusline(harness_root))
     # The record keeps the interpreter this pass wrote into hook commands.
     with install_driver.content_tokens(PYTHON_BIN=python_bin):
         finished = install_driver.finalize_install(
@@ -446,11 +473,7 @@ def install(
             root=harness_root,
             missing_before=missing,
         )
-    # After the record: the copies an earlier release left are not this
-    # install's files, so they stay out of its record.
-    return finished.extend(
-        [*_retire_legacy_statusline(harness_root), *_folder_results(harness_root)]
-    )
+    return finished.extend(_folder_results(harness_root))
 
 
 def plan(output_path: Path) -> list[dict[str, str]]:

@@ -13,6 +13,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   the vendor pages and release channels Apothem follows; section 1 of the release-cycle
   runbook now starts it. CI still checks the pin dates on every pull request.
 
+### Fixed
+
+- **`apothem rollback` puts back the files an update removed.** An update removes files its
+  release no longer has, such as renamed skills and agents. A rollback left them out and still
+  reported success. It now restores them from the backup the update took, also for an update
+  made by 2.0.0. That release kept no backup of Claude Code's old `~/.claude/statuslines/`
+  files, so a rollback names each of those in a warning instead.
+
 ## [2.0.0] - 2026-12-26
 
 ### Before you update
