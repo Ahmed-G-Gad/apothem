@@ -176,7 +176,7 @@ def test_the_held_back_agents_are_exactly_those_that_grant_a_web_tool() -> None:
     assert web == _HELD_BACK
 
 
-# --- Kimi Code ---------------------------------------------------------------
+# Kimi Code
 
 
 @pytest.mark.parametrize("source", _SOURCES, ids=lambda p: p.stem)
@@ -334,7 +334,7 @@ def test_the_kimi_name_falls_back_to_the_file_stem(tmp_path: Path) -> None:
     assert 'name: "probe-agent"\n' in kimi_agent_text(source)
 
 
-# --- Devin Local -------------------------------------------------------------
+# Devin Local
 
 
 @pytest.mark.parametrize("source", _SOURCES, ids=lambda p: p.stem)
@@ -499,7 +499,7 @@ def test_the_devin_name_falls_back_to_the_file_stem(tmp_path: Path) -> None:
     assert 'name: "probe-agent"\n' in devin_agent_text(source)
 
 
-# --- Registry ---------------------------------------------------------------
+# Registry
 
 
 @pytest.mark.parametrize(

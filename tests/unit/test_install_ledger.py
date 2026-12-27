@@ -34,6 +34,7 @@ from apothem.lib.install_ledger import (
 def _target(
     path: str, *, mode: str = "write_text", backup: str | None = None
 ) -> LedgerTarget:
+    """Return a recorded file of the user's at *path*."""
     return LedgerTarget(
         path=path,
         mode=mode,

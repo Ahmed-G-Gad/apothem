@@ -71,6 +71,7 @@ def linked(tmp_path: Path) -> tuple[Path, Path]:
 
 @pytest.fixture
 def profile(tmp_path: Path) -> dict[str, Any]:
+    """Write the default profile through the CLI and return its content."""
     path = tmp_path / "prof" / "profile.yaml"
     made = CliRunner().invoke(main, ["profile", "init", "--profile", str(path)])
     assert made.exit_code == 0, made.output
@@ -301,6 +302,7 @@ def test_a_relative_record_does_not_capture_the_cli_folder(
 
 
 def _install_cli(project: Path, tmp_path: Path, profile: Path | None = None) -> None:
+    """Install Grok Build into *project* through the CLI; it must exit 0."""
     result = _cli(
         "install",
         "--harness",
@@ -408,6 +410,7 @@ def test_a_live_install_wins_over_an_uninstalled_spelling(
 
 
 def _record_with_file(root: Path, name: str) -> install_ledger.LedgerRecord:
+    """Return an install record of Grok Build whose one file is *name*."""
     target = install_ledger.LedgerTarget(
         path=str(root / ".cursor" / name),
         mode="write",

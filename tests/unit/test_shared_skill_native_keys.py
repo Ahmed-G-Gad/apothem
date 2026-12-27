@@ -47,6 +47,7 @@ def _frontmatter(text: str) -> dict[str, object]:
 
 
 def _rendered(package_key: str) -> dict[str, object]:
+    """Return the frontmatter of the sample command as a skill for *package_key*."""
     entry = next(
         e for e in load_manifest()[package_key].install if e.mode == "command_skills"
     )

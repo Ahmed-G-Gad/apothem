@@ -56,6 +56,7 @@ def _rule(
     always: bool = True,
     name: str = "r",
 ) -> Path:
+    """Write a rule with *body* and the given loading fields, and return its path."""
     path = tmp_path / f"{name}.md"
     path.write_text(
         "---\n"
@@ -88,9 +89,7 @@ def _real_bindings_headings(text: str) -> list[str]:
     return found
 
 
-# --------------------------------------------------------------------------
 # The pure emission
-# --------------------------------------------------------------------------
 
 
 def test_the_bindings_section_is_dropped_and_the_body_kept(tmp_path: Path) -> None:
@@ -172,9 +171,7 @@ def test_antigravity_and_opencode_copies_drop_the_section_too(tmp_path: Path) ->
     assert _real_bindings_headings(_opencode_rule_text(shipped)) == []
 
 
-# --------------------------------------------------------------------------
 # Every shipped rule
-# --------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("path", _SHIPPED, ids=lambda p: p.stem)
@@ -193,13 +190,12 @@ def test_every_shipped_rule_renders_without_its_bindings(path: Path) -> None:
     assert ("paths" in _frontmatter(rendered)) is scoped
 
 
-# --------------------------------------------------------------------------
 # A real install
-# --------------------------------------------------------------------------
 
 
 @pytest.fixture(scope="module")
 def claude_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Install Claude Code's files once and return their folder."""
     root = tmp_path_factory.mktemp("home") / ".claude"
     with pytest.MonkeyPatch.context() as patch:
         # Keep the install's backups out of the real home directory.
@@ -255,9 +251,7 @@ def test_the_launch_set_fits_the_byte_ceiling(claude_root: Path) -> None:
     assert sizes["apothem-rule-index"] <= budget.MAX_INDEX_LOADED_BYTES, sizes
 
 
-# --------------------------------------------------------------------------
 # Pointers that survive the Bindings cut
-# --------------------------------------------------------------------------
 
 
 def _parent_of(stem: str, stems: list[str]) -> str | None:
@@ -284,9 +278,7 @@ def test_every_companion_is_still_named_in_its_parents_claude_copy() -> None:
     )
 
 
-# --------------------------------------------------------------------------
 # Migration: a reinstall over what an earlier release wrote
-# --------------------------------------------------------------------------
 
 
 def _earlier_release_text(source: Path) -> str:

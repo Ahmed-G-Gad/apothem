@@ -111,7 +111,7 @@ def _messages(run: object) -> list[str]:
     return [result.message for result in run.results if result.outcome == "warning"]  # type: ignore[attr-defined]
 
 
-# --- install ---------------------------------------------------------------------
+# Install
 
 
 def test_install_writes_the_rules_file_and_leaves_the_workspace_alone(
@@ -220,7 +220,7 @@ def test_update_restores_an_edited_block(adapter: OpenClawAdapter, home: Path) -
     assert target.read_text(encoding="utf-8") == original
 
 
-# --- the hook entry and the operator's config ------------------------------------
+# The hook entry and the operator's config
 
 
 _OPERATOR_HOOKS: dict[str, object] = {
@@ -385,7 +385,7 @@ def test_only_an_event_to_list_map_is_a_hook_handler_map() -> None:
     assert not is_handler_map({"internal": {"entries": {}}})
 
 
-# --- OpenClaw's size limits --------------------------------------------------------
+# OpenClaw's size limits
 
 
 def test_a_file_over_the_per_file_limit_is_neither_written_nor_registered(
@@ -490,7 +490,7 @@ def test_size_is_counted_in_utf16_units_as_openclaw_counts() -> None:
     assert chars("a\U0001f600") == 3
 
 
-# --- verify ---------------------------------------------------------------------
+# Verify
 
 
 def test_verify_reports_a_missing_rules_file_and_update_repairs_it(
@@ -529,7 +529,7 @@ def test_verify_reports_a_removed_registration(
     assert not adapter.verify()
 
 
-# --- workspace resolution ----------------------------------------------------------
+# Workspace resolution
 
 
 def test_workspaces_follow_openclaws_resolution(home: Path) -> None:
@@ -602,7 +602,7 @@ def test_a_workspace_path_that_is_a_file_is_skipped(
     assert any("is not a folder" in message for message in _messages(run))
 
 
-# --- workspaces that move, links, drift, commented configs ------------------------
+# Workspaces that move, links, drift, commented configs
 
 
 def _move_default_workspace(home: Path, to: str) -> None:
@@ -806,7 +806,7 @@ def test_a_commented_config_with_the_entry_added_by_hand_verifies(
     assert adapter.verify()
 
 
-# --- findings from the adversarial verification ----------------------------------
+# Findings from the adversarial verification
 
 
 def test_a_failed_cleanup_is_reported_and_retried_at_uninstall(
@@ -1093,7 +1093,7 @@ def test_a_workspace_inside_another_never_gets_its_own_agents_file_changed(
     assert (inner / RULES_FILE_RELATIVE).is_file()
 
 
-# --- second verification round ------------------------------------------------------
+# Second verification round
 
 
 def test_an_absolute_or_drive_pattern_does_not_crash_the_install(
@@ -1206,7 +1206,7 @@ def test_the_limit_message_names_the_operators_own_text(
     assert any("text you keep beside the Apothem block" in m for m in _messages(run))
 
 
-# --- second review ----------------------------------------------------------------
+# Second review
 
 
 def test_the_uninstall_command_fails_when_a_rules_file_cannot_be_cleaned(
@@ -1377,7 +1377,7 @@ def test_a_linked_rules_file_emptied_by_hand_no_longer_blocks_uninstall(
     )
 
 
-# --- third verification round -------------------------------------------------------
+# Third verification round
 
 
 def test_a_commented_config_stops_uninstall_before_any_rules_file_changes(
@@ -1461,7 +1461,7 @@ def test_the_warning_for_an_apothem_entry_without_the_path_does_not_say_add_entr
     assert "paths" in (registration.reason or "")
 
 
-# --- third review nits ----------------------------------------------------------------
+# Third review nits
 
 
 def test_an_array_in_the_list_roster_counts_as_an_entry(home: Path) -> None:
@@ -1529,7 +1529,7 @@ def test_an_install_recorded_without_digests_still_uninstalls_cleanly(
     assert install_ledger.read_records("open_claw")[-1].kind == "uninstall"
 
 
-# --- follow-up to the #228 merge review ------------------------------------------------
+# Follow-up to the #228 merge review
 
 
 def _linked_old_workspace(adapter: OpenClawAdapter, home: Path) -> Path:
@@ -1549,6 +1549,7 @@ def _linked_old_workspace(adapter: OpenClawAdapter, home: Path) -> Path:
 
 
 def _uninstall_cli() -> tuple[int, str]:
+    """Uninstall through the CLI and return the exit code and the text."""
     from click.testing import CliRunner
 
     from apothem.cli import main
@@ -1720,6 +1721,7 @@ def _unlink_folder(link: Path) -> None:
 
 
 def _uninstall_json() -> tuple[int, dict[str, object]]:
+    """Uninstall through the CLI and return the exit code and the JSON report."""
     from click.testing import CliRunner
 
     from apothem.cli import main
@@ -1964,6 +1966,7 @@ def test_a_preview_names_a_rules_file_whose_block_lost_its_end(
 
 
 def _blocked_run(home: Path) -> object:
+    """Return a run that met a link on the way to the old rules file."""
     from apothem.harnesses._shared.install_driver import MaterializationRun
 
     warning = MaterializationResult(
@@ -2114,6 +2117,7 @@ def test_an_update_that_retires_a_file_names_a_begin_marker_it_leaves(
 
 
 def _update_json() -> tuple[int, dict[str, object]]:
+    """Update through the CLI and return the exit code and the JSON report."""
     from click.testing import CliRunner
 
     from apothem.cli import main
@@ -2229,10 +2233,11 @@ def test_a_preview_says_it_would_leave_a_rules_file_it_cannot_retire(
     assert "left the file" not in named[0].message
 
 
-# --- a rules file whose block lost its END marker -------------------------------
+# A rules file whose block lost its END marker
 
 
 def _verify_json() -> tuple[int, dict[str, object]]:
+    """Verify through the CLI and return the exit code and the JSON report."""
     from click.testing import CliRunner
 
     from apothem.cli import main
@@ -2408,7 +2413,7 @@ def test_verify_names_an_earlier_rules_file_an_update_cannot_retire(
     assert _stray_files(payload) == [target]
 
 
-# --- a pair of yours below an END marker you quote ----------------------------
+# A pair of yours below an END marker you quote
 
 
 def _note(envelope: dict[str, object], target: Path) -> str:
@@ -2482,10 +2487,11 @@ def test_a_rules_file_with_your_pair_below_a_quoted_end_keeps_it_to_the_end(
     assert verified == 0, payload
 
 
-# --- the shared disciplines section ------------------------------------------------
+# The shared disciplines section
 
 
 def _sync_script() -> ModuleType:
+    """Load the script that keeps the instruction templates in step."""
     path = (
         Path(__file__).resolve().parents[2] / "scripts/dev/sync_anchor_disciplines.py"
     )

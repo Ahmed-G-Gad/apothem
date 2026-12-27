@@ -51,6 +51,7 @@ def _rollback(harness_id: str, *extra: str) -> dict[str, object]:
 
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Point every home variable at an empty folder and return it."""
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))

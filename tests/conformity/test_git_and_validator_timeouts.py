@@ -103,7 +103,7 @@ _NEEDS_PROC = pytest.mark.skipif(
 )
 
 
-# --- Fixture repositories ----------------------------------------------------
+# Fixture repositories
 
 
 @pytest.fixture(autouse=True)
@@ -337,7 +337,7 @@ def _assert_check_error(
     assert what in check_error, check_error
 
 
-# --- Each validator's git call: a time limit that does not pass --------------
+# Each validator's git call: a time limit that does not pass
 
 
 def test_commit_subject_timeout_does_not_pass(
@@ -761,7 +761,7 @@ def test_semver_staged_file_read_timeout_does_not_pass(
     _assert_check_error(payload, "git cat-file")
 
 
-# --- A git that refuses the checkout does not pass ---------------------------
+# A git that refuses the checkout does not pass
 
 
 def test_commit_subject_check_fails_when_git_refuses_the_repository(
@@ -889,7 +889,7 @@ def test_staged_checks_still_pass_outside_a_checkout(
     assert CHECK_ERROR_KEY not in _printed_payload(capsys)
 
 
-# --- The gate's own limit on each standalone validator -----------------------
+# The gate's own limit on each standalone validator
 
 
 _SLEEPING_LAUNCHER = f"import time\ntime.sleep({_SLEEP_SECONDS})\n"
@@ -1097,7 +1097,7 @@ def test_interrupt_ends_the_gate_with_one_line(
     assert capsys.readouterr().err.strip() == "conformity-gate: interrupted"
 
 
-# --- A real repository whose configuration makes git wait (POSIX) ------------
+# A real repository whose configuration makes git wait (POSIX)
 
 
 @_POSIX_ONLY
@@ -1357,7 +1357,7 @@ def test_signal_to_the_gate_ends_the_validator_and_its_git(
             _release_fifo(fifo)
 
 
-# --- A real repository whose configuration makes git wait (Windows) ----------
+# A real repository whose configuration makes git wait (Windows)
 
 
 @_WINDOWS_ONLY

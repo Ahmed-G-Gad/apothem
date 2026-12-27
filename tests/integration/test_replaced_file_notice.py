@@ -30,6 +30,7 @@ def _default_homes(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _run(harness: str, *args: str) -> Result:
+    """Install *harness* through the CLI, which must exit 0; return the result."""
     result = CliRunner().invoke(
         main,
         [

@@ -250,6 +250,7 @@ def test_settings_template_declares_the_schemastore_schema() -> None:
 
 
 def _frontmatter(path: Path) -> dict[str, object]:
+    """Return the frontmatter of *path*, or an empty mapping when it has none."""
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---\n"):
         return {}
@@ -380,6 +381,7 @@ class TestStatuslineLayout:
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
     ) -> MaterializationRun:
+        """Install Claude Code with its settings file in *tmp_path*."""
         target = tmp_path / "settings.json"
         monkeypatch.setattr(type(adapter), "output_path", property(lambda self: target))
         return adapter.install({})

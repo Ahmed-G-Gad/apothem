@@ -15,6 +15,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file as ``plans_discipline_language_grep``."""
     spec = importlib.util.spec_from_file_location(
         "plans_discipline_language_grep", _GREP_PATH
     )

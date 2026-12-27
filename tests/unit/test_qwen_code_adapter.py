@@ -339,6 +339,7 @@ def _earlier_config(profile: dict[str, object]) -> str:
 def _install_earlier_release(
     adapter: QwenCodeAdapter, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Install with the settings an earlier release wrote."""
     with monkeypatch.context() as patch:
         patch.setattr(qwen_install, "materialize_native_config", _earlier_config)
         patch.setattr(qwen_install, "restore_replaced_file_name", lambda *_, **__: ())
@@ -347,6 +348,7 @@ def _install_earlier_release(
 
 @pytest.fixture
 def settings_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Point the adapter at a settings file in an empty folder; return its path."""
     target = tmp_path / ".qwen" / "settings.json"
     target.parent.mkdir()
     monkeypatch.setattr(

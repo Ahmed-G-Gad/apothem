@@ -116,7 +116,7 @@ def test_capabilities_declare_native_mcp_and_subagent_dispatch() -> None:
     assert capabilities["system_prompt_template_path"] == "n/a"
 
 
-# --- Always-on instruction scope -------------------------------------------
+# Always-on instruction scope
 #
 # OpenCode combines every file its ``instructions`` list resolves to into every
 # session (https://opencode.ai/docs/instructions/). Only the projected profile document
@@ -290,7 +290,7 @@ def test_uninstall_removes_the_legacy_glob(
     }
 
 
-# --- Rules that moved from always-on to on-demand ---------------------------
+# Rules that moved from always-on to on-demand
 #
 # The four core rules and the rule index are the only rules whose frontmatter
 # sets ``alwaysApply: true``. OpenCode scopes no rule by path, so every other

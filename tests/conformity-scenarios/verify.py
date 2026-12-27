@@ -327,6 +327,7 @@ def render_summary(
 
 
 def main(argv: list[str]) -> int:
+    """Run the scenarios *argv* asks for and return the exit code."""
     parser = argparse.ArgumentParser(
         description="Conformity-fixture verification driver."
     )

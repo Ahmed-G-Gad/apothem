@@ -20,6 +20,7 @@ def _validator() -> Draft202012Validator:
 
 
 def _example_findings() -> dict:
+    """Return a valid report with one finding."""
     return {
         "strict": False,
         "findings": [

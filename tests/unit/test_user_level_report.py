@@ -103,6 +103,7 @@ def test_the_write_note_names_each_folder_without_the_home_path(
 
 
 def _use(**overrides: object) -> report.FolderUse:
+    """Return a shared folder's use, with *overrides* applied."""
     values: dict[str, object] = {
         "folder": user_home() / ".agents" / "skills",
         "total": 4,

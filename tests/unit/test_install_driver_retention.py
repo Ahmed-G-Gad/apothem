@@ -30,6 +30,7 @@ def _backup_set(stamp: str) -> Path:
 
 
 def _install(root: Path, backup: Path | None) -> LedgerRecord:
+    """Return an install record whose one file has *backup*."""
     target = LedgerTarget(
         path=str(root / "rules.mdc"),
         mode="write_text",

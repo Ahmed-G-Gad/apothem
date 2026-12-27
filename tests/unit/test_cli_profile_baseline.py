@@ -27,6 +27,7 @@ _GROK_BUILD_SENTINEL = Path(".cursor") / "rules" / "apothem-rules.mdc"
 
 
 def _write_profile(path: Path, *, name: str) -> Path:
+    """Write a profile for the user *name* and return its path."""
     path.write_text(
         f"identity:\n  name: {name}\n"
         "preferences:\n  language: python\n"
@@ -37,6 +38,7 @@ def _write_profile(path: Path, *, name: str) -> Path:
 
 
 def _install_grok_build(runner: CliRunner, profile: Path, project: Path) -> None:
+    """Install Grok Build into *project* with *profile*; it must exit 0."""
     result = runner.invoke(
         main,
         [
@@ -53,9 +55,7 @@ def _install_grok_build(runner: CliRunner, profile: Path, project: Path) -> None
     assert (project / _GROK_BUILD_SENTINEL).is_file()
 
 
-# -----------------------------------------------------------------------
 # verify --profile (fidelity opt-in)
-# -----------------------------------------------------------------------
 
 
 def test_verify_profile_faithful_passes(runner: CliRunner, tmp_path: Path) -> None:
@@ -150,9 +150,7 @@ def test_verify_explicit_bad_profile_errors(runner: CliRunner, tmp_path: Path) -
     assert "profile" in result.output.lower()
 
 
-# -----------------------------------------------------------------------
 # status --profile (drift baseline)
-# -----------------------------------------------------------------------
 
 
 def test_status_profile_baseline_in_sync(runner: CliRunner, tmp_path: Path) -> None:

@@ -31,7 +31,7 @@ def _no_sibling_bak(directory: Path) -> bool:
     return not list(directory.rglob("*.bak"))
 
 
-# --- sentinel anchor: codex AGENTS.md --------------------------------------
+# Sentinel anchor: codex AGENTS.md
 
 
 def test_codex_anchor_keeps_operator_prose_and_removes_block(
@@ -83,7 +83,7 @@ def test_codex_apothem_only_anchor_is_deleted(
     assert _no_sibling_bak(codex_root)
 
 
-# --- operator-owned JSON: claude_code settings.json ------------------------
+# Operator-owned JSON: claude_code settings.json
 
 
 def test_claude_settings_keeps_operator_key_and_permission(
@@ -197,7 +197,7 @@ def test_claude_settings_operator_scalar_override_is_kept(
     assert _no_sibling_bak(claude_root)
 
 
-# --- operator-owned YAML: hermes config.yaml -------------------------------
+# Operator-owned YAML: hermes config.yaml
 
 
 def test_hermes_config_keeps_operator_keys_and_removes_apothem(
@@ -254,7 +254,7 @@ def test_hermes_apothem_only_config_is_deleted(
     assert _no_sibling_bak(hermes_root)
 
 
-# --- backup-before-mutation is preserved under the Apothem backup root ------
+# Backup-before-mutation is preserved under the Apothem backup root
 
 
 def test_surgical_uninstall_backs_target_up_under_backup_root(
@@ -283,7 +283,7 @@ def test_surgical_uninstall_backs_target_up_under_backup_root(
     assert _no_sibling_bak(claude_root)
 
 
-# --- open_claw materializer config round-trip ------------------------------
+# Open_claw materializer config round-trip
 
 
 def test_open_claw_keeps_operator_keys(

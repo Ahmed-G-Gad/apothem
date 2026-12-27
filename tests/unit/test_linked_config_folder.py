@@ -355,6 +355,7 @@ def test_config_root_never_raises(home: Path, monkeypatch: pytest.MonkeyPatch) -
 
 
 def _read_only_commands_exit_zero() -> None:
+    """Check that each command that only reads ends without an error."""
     runner = CliRunner()
     for args in (
         ["status"],

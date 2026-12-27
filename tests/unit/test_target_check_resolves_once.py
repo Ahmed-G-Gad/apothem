@@ -60,6 +60,7 @@ def _record_resolves(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str]]:
 
 
 def _check(target: Path, root: Path) -> pathsafety.MaterializationResult | None:
+    """Run the check that a write to *target* passes before it touches the disk."""
     return pathsafety._validate_target_path(
         target,
         allowed_root=pathsafety._allowed_write_root(root, None),

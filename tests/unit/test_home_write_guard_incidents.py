@@ -207,7 +207,7 @@ def test_the_pytester_cases_pass(tmp_path: Path) -> None:
     assert f"{len(cases)} passed" in done.stdout, report
 
 
-# --- In the case session --------------------------------------------------------
+# In the case session
 
 
 @pytest.fixture
@@ -254,6 +254,7 @@ def _run(pytester: pytest.Pytester, *args: str) -> pytest.RunResult:
 
 
 def _snapshot(folder: Path) -> dict[str, bytes | None]:
+    """Return the bytes of each file under *folder*, and None for each folder."""
     return {
         path.relative_to(folder).as_posix(): (
             path.read_bytes() if path.is_file() else None
@@ -263,6 +264,7 @@ def _snapshot(folder: Path) -> dict[str, bytes | None]:
 
 
 def _untouched() -> dict[str, bytes | None]:
+    """Return the snapshot of a fake home that no probe wrote to."""
     return {
         ".config": None,
         ".config/apothem": None,
@@ -272,6 +274,7 @@ def _untouched() -> dict[str, bytes | None]:
 
 
 def _assert_refused(result: pytest.RunResult, home: Path) -> None:
+    """Check that the guard failed the one probe and left the fake home as it was."""
     # First: a guard that let the install through shows up as files here.
     written = sorted(set(_snapshot(home)) - set(_untouched()))
     assert written == [], f"the probe wrote into the fake home: {written[:5]}"

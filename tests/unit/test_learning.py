@@ -85,7 +85,7 @@ def test_signals_raises_learning_error_for_mid_file_corruption(
         store.signals()
 
 
-# --- task 7: capture gate -------------------------------------------------
+# Task 7: capture gate
 
 
 def test_capture_with_flag_off_writes_nothing(tmp_path: Path) -> None:
@@ -139,7 +139,7 @@ def test_capture_with_flag_on_appends_jsonl_lines(tmp_path: Path) -> None:
     assert {signal.id for signal in store.signals()} == {"sig-1", "sig-2"}
 
 
-# --- store seeding: ensure_initialized -------------------------------------
+# Store seeding: ensure_initialized
 
 
 def test_ensure_initialized_seeds_empty_store(tmp_path: Path) -> None:
@@ -173,7 +173,7 @@ def test_ensure_initialized_is_idempotent_and_non_destructive(tmp_path: Path) ->
     assert store.signals()[0].id == "sig-1"
 
 
-# --- task 8: confidence-scored extraction ---------------------------------
+# Task 8: confidence-scored extraction
 
 
 def test_extract_patterns_returns_patterns_with_clamped_confidence(
@@ -216,7 +216,7 @@ def test_extract_patterns_empty_input_returns_empty(tmp_path: Path) -> None:
     assert patterns == []
 
 
-# --- task 9: promotion to skill -------------------------------------------
+# Task 9: promotion to skill
 
 
 def test_promote_at_threshold_writes_valid_skill(tmp_path: Path) -> None:

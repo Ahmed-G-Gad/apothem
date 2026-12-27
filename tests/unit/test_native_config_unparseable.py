@@ -53,6 +53,7 @@ _INCOMING_OPENCODE = json.dumps(
 
 
 def _apply(target: Path, content: str) -> install_driver.MaterializationResult:
+    """Write *content* to a config file of the user's, as an install does."""
     return install_driver.apply_operator_owned_content(
         target,
         content,

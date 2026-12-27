@@ -25,6 +25,7 @@ _MAIN_ONLY = "github.ref == 'refs/heads/main'"
 
 
 def _jobs() -> dict:
+    """Return the workflow's jobs, each with the permissions it runs under."""
     assert _WORKFLOW.is_file(), f"missing workflow: {_WORKFLOW}"
     doc = yaml.safe_load(_WORKFLOW.read_text(encoding="utf-8"))
     # A job without its own `permissions:` inherits the workflow-level grant.
@@ -36,6 +37,7 @@ def _jobs() -> dict:
 
 
 def _condition(job: dict) -> str | None:
+    """Return the job's ``if:`` text without ``${{ }}`` and extra blanks, or None."""
     raw = job.get("if")
     if raw is None:
         return None
@@ -48,6 +50,7 @@ def _condition(job: dict) -> str | None:
 
 
 def _publishes_to_pages(job: dict) -> bool:
+    """Return True when the job targets the Pages environment or may write to Pages."""
     environment = job.get("environment")
     if isinstance(environment, dict):
         environment = environment.get("name")

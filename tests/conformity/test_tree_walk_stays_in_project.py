@@ -203,9 +203,7 @@ def test_named_pipes_and_device_links_are_not_yielded(tmp_path: Path) -> None:
     assert _walk(root, ".md") == ["README.md"]
 
 
-# ---------------------------------------------------------------------------
 # The checks the validators use for fixed paths and folder listings
-# ---------------------------------------------------------------------------
 
 
 def test_the_project_checks_fail_closed_outside_the_root(tmp_path: Path) -> None:
@@ -258,9 +256,7 @@ def test_list_real_entries_leaves_links_and_special_files_out(tmp_path: Path) ->
     assert sorted(p.name for p in list_real_entries(root)) == ["a.md", "sub"]
 
 
-# ---------------------------------------------------------------------------
 # The stray-plans sweep, a walk of its own
-# ---------------------------------------------------------------------------
 
 
 def test_the_stray_plans_sweep_does_not_follow_a_folder_link(tmp_path: Path) -> None:
@@ -340,9 +336,7 @@ def test_the_stray_plans_sweep_reports_a_plans_location_that_is_a_link(
     assert [finding.path for finding in findings] == [reported]
 
 
-# ---------------------------------------------------------------------------
 # A forbidden name is checked by name, link or not
-# ---------------------------------------------------------------------------
 
 
 def test_a_top_level_docs_link_is_still_a_finding(tmp_path: Path) -> None:
@@ -366,9 +360,7 @@ def test_a_top_level_docs_file_is_not_a_finding(tmp_path: Path) -> None:
     assert no_toplevel_docs_grep.check(root).findings == []
 
 
-# ---------------------------------------------------------------------------
 # A link never hides a file without a trace
-# ---------------------------------------------------------------------------
 
 
 def test_the_report_lists_a_skipped_link(
@@ -392,9 +384,7 @@ def test_the_report_lists_a_skipped_link(
     assert report["findings"] == []
 
 
-# ---------------------------------------------------------------------------
 # A fixed file that links to another file in the project still counts
-# ---------------------------------------------------------------------------
 
 
 def _symlink_file_or_skip(link: Path, target: str) -> None:
@@ -546,9 +536,7 @@ def test_a_junction_to_a_file_is_not_read_as_that_file(tmp_path: Path) -> None:
     assert project_file_target(root, root / "CLAUDE.md") is None
 
 
-# ---------------------------------------------------------------------------
 # Review round 4: Win32 names, link names, typed roots, linked folders
-# ---------------------------------------------------------------------------
 
 _WINDOWS_ONLY = pytest.mark.skipif(
     os.name != "nt", reason="Win32 rewrites trailing dots and spaces only on Windows"
@@ -711,9 +699,7 @@ def test_a_readme_link_inside_the_project_counts_for_coverage(tmp_path: Path) ->
     assert "other" not in folders
 
 
-# ---------------------------------------------------------------------------
 # Review round 5: ".." above the root, the typed root, skip-log traces
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -912,10 +898,8 @@ def test_the_walk_names_a_link_with_a_pruned_name(tmp_path: Path) -> None:
     assert take_skipped_paths() == ["node_modules"]
 
 
-# ---------------------------------------------------------------------------
 # Review round 7: the root under another spelling, drive parts, ASCII case,
 # git through a linked .git per caller, listing notes, used links
-# ---------------------------------------------------------------------------
 
 
 def _git(cwd: Path, *args: str) -> None:

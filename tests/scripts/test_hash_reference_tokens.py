@@ -26,6 +26,8 @@ _TOKENS = ("quill-mark", "skivorn", "skivorn.example", "quimble")
 
 
 class _Terminal(io.StringIO):
+    """A text stream that says it is a terminal."""
+
     def isatty(self) -> bool:
         return True
 

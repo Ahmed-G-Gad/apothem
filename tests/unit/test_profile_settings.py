@@ -442,6 +442,7 @@ _WORD_DEFAULTS: dict[str, object] = {"unset": None, "true": True, "false": False
 
 
 def _number(text: str) -> object:
+    """Return the value a page writes as *text*, as a number when it is one."""
     if text in _WORD_DEFAULTS:
         return _WORD_DEFAULTS[text]
     cleaned = text.replace(",", "").rstrip(".")

@@ -487,6 +487,7 @@ class TestCrossAdapterParity:
 
     @staticmethod
     def _profile() -> dict[str, object]:
+        """Return a profile with a value in each field the adapters render."""
         return {
             "identity": {"name": "Eve", "role": "auditor"},
             "preferences": {"language": "TypeScript", "style": "concise"},

@@ -65,7 +65,7 @@ import pytest
 
 from apothem.conformity import frontmatter_grep
 
-# --- Repository anchors (this file lives at tests/unit/docs/) ---------------
+# Repository anchors (this file lives at tests/unit/docs/)
 _REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 _DOCS_ROOT = _REPO_ROOT / "site" / "content" / "docs"
 _AGENTS_ROOT = _REPO_ROOT / "src" / "apothem" / "agents"
@@ -146,7 +146,7 @@ class _Example(NamedTuple):
     body: str  # the raw code-block body (a "---"-delimited frontmatter doc)
 
 
-# --- Parsing helpers --------------------------------------------------------
+# Parsing helpers
 
 
 def _iter_code_blocks(text: str) -> Iterator[tuple[str | None, list[str]]]:
@@ -301,7 +301,7 @@ def _collect_examples() -> list[_Example]:
     return examples
 
 
-# --- Derived contracts and example corpus (built once at collection) --------
+# Derived contracts and example corpus (built once at collection)
 
 # Rules: required keys (from the validator) plus the one allow-listed rule key.
 _RULE_ALLOWED = frozenset(frontmatter_grep.REQUIRED_KEYS["rules"]) | {"pathFilter"}
@@ -329,7 +329,7 @@ def _ids(examples: list[_Example]) -> list[str]:
     return [f"{ex.page_rel}::block{ex.block_index}" for ex in examples]
 
 
-# --- Tests ------------------------------------------------------------------
+# Tests
 
 
 def test_pathfilter_is_an_allowed_rule_key() -> None:

@@ -264,6 +264,7 @@ class TestPathCandidates:
 
     @staticmethod
     def _make_executable(directory: Path, name: str) -> Path:
+        """Write a file large enough to pass for a real Python and return its path."""
         directory.mkdir(parents=True, exist_ok=True)
         suffix = ".exe" if os.name == "nt" else ""
         binary = directory / f"{name}{suffix}"

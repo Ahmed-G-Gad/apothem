@@ -786,7 +786,7 @@ def _report_real_home_refusals() -> Iterator[None]:
         )
 
 
-# --- Shards -----------------------------------------------------------------
+# Shards
 #
 # ``--shard=K/N`` runs one of N disjoint parts of the suite. The
 # ``coverage-shard`` job in ``.github/workflows/ci.yml`` runs two in parallel,
@@ -930,7 +930,7 @@ def _deselect_shard(config: pytest.Config, items: list[pytest.Item]) -> None:
         items[:] = keep
 
 
-# --- Real-home guard --------------------------------------------------------
+# Real-home guard
 #
 # ``real_home_guard`` is the plugin object pytest calls; importing this module
 # registers it with the session that imports it (see the end of this file). The
@@ -950,6 +950,7 @@ _ISOLATION_FIXTURES = (
 
 
 def _isolation_message(missing: list[str]) -> str:
+    """Return the text that stops a test the isolation fixtures do not reach."""
     return (
         "real-home guard: stopped before any fixture was set up, because the "
         "isolation fixtures of tests/conftest.py do not apply to this test.\n"
@@ -1043,6 +1044,7 @@ def _setup_order_problems(item: pytest.Item) -> list[str]:
 
 
 def _setup_order_message(problems: list[str]) -> str:
+    """Return the text that stops a test whose fixture would run too early."""
     lines = "\n".join(f"  - {problem}" for problem in problems)
     return (
         "real-home guard: stopped before any fixture was set up, because a "
@@ -1434,6 +1436,7 @@ def _real_home_findings(locations: Iterable[tuple[str, str | None]]) -> list[str
 
 
 def _guard_message(findings: list[str]) -> str:
+    """Return the text that stops a test in which Apothem would use the real home."""
     lines = "\n".join(f"  - {finding}" for finding in findings)
     return (
         "real-home guard: stopped before the test body ran, because Apothem "

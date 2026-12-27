@@ -357,7 +357,7 @@ def _move_long_tree_out(base: Path, long_path: str) -> None:
         first.rename(base / "z")
 
 
-# install.ps1 ----------------------------------------------------------------
+# Install.ps1
 
 
 @pytest.mark.parametrize("shell", POWERSHELLS)
@@ -452,7 +452,7 @@ def test_install_ps1_removes_the_earlier_tree_it_replaced_past_the_path_limit(
     assert _leftovers(base) == [], output
 
 
-# update.ps1 -----------------------------------------------------------------
+# Update.ps1
 
 
 @pytest.mark.parametrize("shell", POWERSHELLS)
@@ -479,7 +479,7 @@ def test_update_ps1_updates_a_clone_to_a_release_past_the_path_limit(
         _move_long_tree_out(base, long_path)
 
 
-# install.sh under Git Bash ---------------------------------------------------
+# Install.sh under Git Bash
 
 
 @requires_git_bash

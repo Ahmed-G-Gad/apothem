@@ -76,6 +76,7 @@ _LOWERCASE_NAME_IN_PROSE = re.compile(r"(?<![/@`\w-])apothem(?![/`\w.-])")
 
 
 def _paeth(left: int, up: int, up_left: int) -> int:
+    """Return the byte that PNG's Paeth filter predicts from three neighbours."""
     estimate = left + up - up_left
     to_left, to_up, to_up_left = (
         abs(estimate - left),
@@ -133,6 +134,7 @@ def _decode_rgba(path: Path) -> tuple[int, int, list[bytes]]:
 
 
 def _assert_opaque_dark_tile(path: Path, min_size: int) -> None:
+    """Check that the icon is square, large enough, opaque and on the dark tile."""
     width, height, rows = _decode_rgba(path)
     assert width == height, f"{path.name} is {width}x{height}, not square"
     assert width >= min_size, f"{path.name} is {width}px, below {min_size}px"
@@ -164,6 +166,7 @@ def _manifest() -> dict[str, object]:
 
 
 def _any_purpose_icons() -> list[tuple[str, int]]:
+    """Return the file name and size of each manifest icon for any purpose."""
     icons = _manifest()["icons"]
     assert isinstance(icons, list)
     found = []

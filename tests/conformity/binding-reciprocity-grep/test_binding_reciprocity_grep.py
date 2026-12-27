@@ -23,6 +23,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``binding_reciprocity_grep``."""
     spec = importlib.util.spec_from_file_location(
         "binding_reciprocity_grep", _GREP_PATH
     )

@@ -25,6 +25,7 @@ from apothem.schemas import profile_minimal_path
 
 
 def _snapshot(root: Path) -> dict[str, str]:
+    """Return each path below *root* with the hash of its bytes, or ``dir``."""
     return {
         str(path.relative_to(root)): (
             "dir" if path.is_dir() else hashlib.sha256(path.read_bytes()).hexdigest()

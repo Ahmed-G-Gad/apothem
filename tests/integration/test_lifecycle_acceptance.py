@@ -79,6 +79,7 @@ class _Sandbox:
         return []
 
     def run(self, *args: str) -> dict[str, Any]:
+        """Run a command for this harness and scope and return its JSON report."""
         result = CliRunner().invoke(
             main, [*args, "--harness", self.entry.public_id, *self.scope(), "--json"]
         )

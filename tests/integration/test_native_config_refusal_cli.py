@@ -35,6 +35,7 @@ _JSON5_OPENCLAW_LISTED = (
 
 
 def _install(harness: str) -> tuple[int, dict[str, object]]:
+    """Install *harness* through the CLI; return the exit code and the JSON report."""
     result = CliRunner().invoke(
         main,
         [

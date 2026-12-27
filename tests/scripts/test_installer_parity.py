@@ -2468,6 +2468,7 @@ LEFTOVER_LAYOUT: dict[str, str] = {
 
 
 def _plant_leftovers(parent: Path) -> None:
+    """Write what a stopped run leaves beside the home, under *parent*."""
     for rel, text in LEFTOVER_LAYOUT.items():
         target = parent / rel
         if rel.endswith("/"):
@@ -2672,6 +2673,7 @@ CASE_LAYOUT: dict[str, str] = {
 
 
 def _case_lines(parent: str) -> list[str]:
+    """Return the report for leftovers whose names differ from the home in case."""
     extract = f"{parent}/.apothem-extract.APOTHEM-Home.Ab12Cd"
     aside = f"{parent}/APOTHEM-Home.before-apothem-20261101000000"
     home = f"{parent}/apothem-home"
@@ -2684,6 +2686,7 @@ def _case_lines(parent: str) -> list[str]:
 
 
 def _plant(parent: Path, layout: dict[str, str]) -> None:
+    """Write *layout* under *parent*; a name that ends in ``/`` is a folder."""
     for rel, text in layout.items():
         target = parent / rel
         if rel.endswith("/"):
@@ -2742,6 +2745,7 @@ KEPT_CLONE_LAYOUT: dict[str, str] = {
 
 
 def _kept_clone_lines(parent: str) -> list[str]:
+    """Return the report for a stopped run that was keeping an earlier clone."""
     old = f"{parent}/.apothem-old.apothem-home.Kp00Kp"
     extract = f"{parent}/.apothem-extract.apothem-home.Ex00Ex"
     return _report_lines(
@@ -2788,6 +2792,7 @@ STRAY_OLD_HOME_LAYOUT: dict[str, str] = {
 
 
 def _stray_old_home_lines(parent: str) -> list[str]:
+    """Return the report for a set-aside folder that holds no Apothem install."""
     old = f"{parent}/.apothem-old.apothem-home.St00St"
     return _report_lines(
         f"{parent}/apothem-home",
@@ -2995,6 +3000,7 @@ def test_powershell_reads_a_clones_attributes_as_sh_does(
 
 
 def _git(*args: str, cwd: Path | None = None) -> None:
+    """Run git with an identity of the test's own and without the host's settings."""
     subprocess.run(
         ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
         cwd=cwd,
@@ -3330,6 +3336,7 @@ def _sh_check_program(sh_name: str, call: str) -> str:
 def _run_sh_check(
     sh_name: str, call: str, home: str, **env: str
 ) -> subprocess.CompletedProcess[str]:
+    """Run *call* with every function of the shell script *sh_name* defined."""
     assert _SH is not None
     # In a file: the whole script's functions pass Windows' command-line limit.
     program = Path(home).parent / f"check-{sh_name}"
@@ -3360,6 +3367,7 @@ def _ps1_define_functions(*variables: str) -> tuple[str, ...]:
 def _run_ps1_check(
     ps1_name: str, call: str, home: str, *, shell: str | None = None, **env: str
 ) -> subprocess.CompletedProcess[str]:
+    """Run *call* with every function of the PowerShell script *ps1_name* defined."""
     program = "; ".join(
         (
             *_ps1_define_functions("$GitNoProgram", "$CloneConfigAllow"),
@@ -5085,7 +5093,7 @@ def test_git_fetches_no_missing_object_under_the_sh_scripts_environment(
     assert not marker.exists(), result.stdout + result.stderr
 
 
-# --- the warning when others can write to APOTHEM_HOME ----------------------
+# The warning when others can write to APOTHEM_HOME
 
 #: Each script family's home-access functions, byte-identical between the
 #: install and the update script of that family.

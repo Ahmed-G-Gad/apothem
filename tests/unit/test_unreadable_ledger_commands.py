@@ -106,6 +106,7 @@ def project(tmp_path: Path) -> Path:
 
 
 def _files(*roots: Path) -> dict[Path, bytes]:
+    """Return the bytes of every file under *roots*."""
     return {
         path: path.read_bytes()
         for root in roots

@@ -29,6 +29,7 @@ UV = "0.11.14"
 
 
 def _body(version: str = "1.0.0", digest: str = HASH_A) -> str:
+    """Return a lock body that pins ``click`` at *version*."""
     return (
         f"click=={version} \\\n"
         f"    --hash=sha256:{digest} \\\n"
@@ -38,7 +39,7 @@ def _body(version: str = "1.0.0", digest: str = HASH_A) -> str:
     )
 
 
-# --- refresh and --check with a stubbed compile -------------------------------
+# Refresh and --check with a stubbed compile
 
 
 @pytest.fixture
@@ -267,7 +268,7 @@ def test_check_reports_a_missing_lock_and_a_missing_date(
     assert any("Locked as of" in problem for problem in problems)
 
 
-# --- cooldown exceptions --------------------------------------------------------
+# Cooldown exceptions
 
 EXCEPTION_LINE = (
     "# Cooldown exception: click, files uploaded before 2026-10-23T00:00:00Z"

@@ -45,6 +45,8 @@ class _GoodAdapter:
 
 
 def _make_faulty(fault: str) -> object:
+    """Return an adapter double that raises from the step named *fault*."""
+
     class _FaultyAdapter:
         """Adapter double that raises from the one lifecycle call named by *fault*.
 

@@ -28,6 +28,7 @@ _GATE_PATH: Final[Path] = _CONFORMITY_DIR / "gate.py"
 
 
 def _load(name: str, path: Path) -> ModuleType:
+    """Load the file at *path* as the module *name*."""
     spec = importlib.util.spec_from_file_location(name, path)
     assert spec is not None
     assert spec.loader is not None

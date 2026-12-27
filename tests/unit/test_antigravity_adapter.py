@@ -203,10 +203,8 @@ def test_uninstall_strips_block_and_keeps_operator_prose(
     assert not list(tmp_path.glob("GEMINI.md.*.bak"))
 
 
-# ---------------------------------------------------------------------------
 # the plugin's move from ~/.gemini/antigravity-cli/plugins/ to
 # ~/.gemini/config/plugins/
-# ---------------------------------------------------------------------------
 
 
 def test_update_moves_the_plugin_out_of_the_old_folder_after_a_backup(

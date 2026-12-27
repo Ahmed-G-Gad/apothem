@@ -32,6 +32,7 @@ _GATE_PATH: Final[Path] = _REPO_ROOT / "src" / "apothem" / "conformity" / "gate.
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``conformity_gate``."""
     spec = importlib.util.spec_from_file_location("conformity_gate", _GATE_PATH)
     assert spec is not None
     assert spec.loader is not None

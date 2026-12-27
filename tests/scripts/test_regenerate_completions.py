@@ -39,6 +39,7 @@ _Runner = Callable[[Path, dict[str, str]], subprocess.CompletedProcess[str]]
 
 
 def _run_sh(script: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run the shell script with only *env* as its variables."""
     assert _BASH is not None
     return subprocess.run(
         [_BASH, str(script)],
@@ -53,6 +54,7 @@ def _run_sh(script: Path, env: dict[str, str]) -> subprocess.CompletedProcess[st
 
 
 def _run_ps1(script: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run the PowerShell script with only *env* as its variables."""
     assert _PWSH is not None
     return subprocess.run(
         [

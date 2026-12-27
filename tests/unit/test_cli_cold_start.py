@@ -30,6 +30,7 @@ _HEAVY_MODULES = (
 
 
 def _imported_modules(args: list[str]) -> set[str]:
+    """Return the modules that a run of the CLI with *args* imports."""
     env = dict(os.environ, PYTHONPATH=str(_SRC))
     result = subprocess.run(
         [sys.executable, "-X", "importtime", "-m", "apothem", *args],

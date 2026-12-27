@@ -44,6 +44,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``no_global_plans_grep``."""
     spec = importlib.util.spec_from_file_location("no_global_plans_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -57,6 +58,7 @@ _MOD: Final[ModuleType] = _load()
 
 
 def _git_init(repo: Path) -> None:
+    """Start a git repository in *repo* that can commit without the host's identity."""
     subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
     subprocess.run(
         ["git", "config", "user.email", "test@example.com"], cwd=repo, check=True
@@ -72,7 +74,7 @@ def _commit_all(repo: Path, message: str) -> None:
     )
 
 
-# --- (i) project-local .apothem/plans ACCEPTED (sole canonical) --------------
+# (i) project-local .apothem/plans ACCEPTED (sole canonical)
 
 
 def test_case_i_project_local_apothem_plans_accepted(tmp_path: Path) -> None:
@@ -93,7 +95,7 @@ def test_case_i_project_local_apothem_plans_accepted(tmp_path: Path) -> None:
     assert result.findings == []
 
 
-# --- (ii) legacy project-local .plans FLAGGED (no longer canonical) ----------
+# (ii) legacy project-local .plans FLAGGED (no longer canonical)
 
 
 def test_case_ii_legacy_project_local_dot_plans_flagged(tmp_path: Path) -> None:
@@ -117,7 +119,7 @@ def test_case_ii_legacy_project_local_dot_plans_flagged(tmp_path: Path) -> None:
     assert any(".plans" in path for path in flagged)
 
 
-# --- (iii) global .plans STILL FLAGGED ---------------------------------------
+# (iii) global .plans STILL FLAGGED
 
 
 def test_case_iii_global_dot_plans_still_flagged(tmp_path: Path) -> None:
@@ -139,7 +141,7 @@ def test_case_iii_global_dot_plans_still_flagged(tmp_path: Path) -> None:
     assert "fake-harness-config-root/.plans/" in flagged
 
 
-# --- (iv) global .apothem/plans STILL FLAGGED --------------------------------
+# (iv) global .apothem/plans STILL FLAGGED
 
 
 def test_case_iv_global_apothem_plans_still_flagged(tmp_path: Path) -> None:
@@ -179,7 +181,7 @@ def test_global_deny_intact_with_canonical_present(tmp_path: Path) -> None:
     assert ".apothem/plans/" not in flagged
 
 
-# --- stray-sweep helper isolation (no git) -----------------------------------
+# Stray-sweep helper isolation (no git)
 
 
 def test_sweep_helper_accepts_canonical_flags_legacy_and_strays(

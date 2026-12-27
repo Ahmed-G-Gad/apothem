@@ -126,6 +126,7 @@ _FILE_SUFFIXES = (".py", ".md", ".yaml")
 
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Return an empty home, with each tool's own folder variable unset or in it."""
     folder = tmp_path / "home"
     folder.mkdir()
     monkeypatch.setenv("HOME", str(folder))
@@ -151,6 +152,7 @@ def _plant(root: Path, entries: tuple[str, ...]) -> dict[Path, bytes]:
 
 
 def _runner(public_id: str, project: Path) -> tuple[Callable[[str], object], bool]:
+    """Return a function that runs an adapter's step, and whether it needs a project."""
     adapter = load_adapter_class(get_harness_entry(public_id))()
     scoped = _FORMER[public_id][0] == "project"
 

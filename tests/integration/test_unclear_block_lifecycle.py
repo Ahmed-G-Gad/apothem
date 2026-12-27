@@ -171,6 +171,7 @@ def _fence_around_the_block(anchor: Path, *, edit: bool) -> int:
 
 
 def _warnings_naming(payload: dict[str, Any], anchor: Path, line: int) -> list[str]:
+    """Return the warnings about *anchor* and the code block that opens at *line*."""
     return [
         str(warning["message"])
         for warning in payload["warnings"]
@@ -363,7 +364,7 @@ def test_an_anchor_saved_with_cr_endings_shows_no_drift(
     assert again == 0, again_output
 
 
-# --- following the uninstall's text ---------------------------------------------
+# Following the uninstall's text
 
 B = APOTHEM_BLOCK_BEGIN
 E = APOTHEM_BLOCK_END

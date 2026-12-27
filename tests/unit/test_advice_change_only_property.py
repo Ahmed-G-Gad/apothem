@@ -168,7 +168,7 @@ INSTALL_BODY = "Apothem rule one.\nRun:\n```sh\nmake test\n```"
 #: What the OpenClaw retire path gives as the step after a fix.
 _RETRY = "the next install, update or uninstall then takes Apothem's block out"
 
-# -- The printed text, read with this test's own patterns -------------------
+# The printed text, read with this test's own patterns
 
 _HEADER = re.compile(r"Fix (?P<id>[A-Z]+)(?:, (?P<case>[^:]+))?: ")
 _NUMBER = re.compile(r"(?<![\w\\/])(?P<id>[A-Z]+)(?P<n>\d+)\.(?=\s)")
@@ -372,7 +372,7 @@ def prose_steps(message: str) -> list[Step]:
     return steps + [Step("change", line) for line in sorted(lines, reverse=True)]
 
 
-# -- Applying steps, and reading lines as a viewer does ----------------------
+# Applying steps, and reading lines as a viewer does
 
 
 def split(text: str) -> tuple[list[str], bool]:
@@ -442,6 +442,11 @@ def roles(text: str) -> list[str]:
 
 @functools.lru_cache(maxsize=4096)
 def _roles(text: str) -> tuple[str, ...]:
+    """Return what a Markdown viewer reads each line of *text* as.
+
+    Returns:
+        One word per line, such as ``code``, ``opener``, ``html`` or ``blank``.
+    """
     lines, newline = split(text)
     found = ["blank" if not line.strip() else "none" for line in lines]
     # A fence closed on the last line counts its lines the same with or
@@ -469,7 +474,7 @@ def _roles(text: str) -> tuple[str, ...]:
     return tuple(found)
 
 
-# -- Checking one fix --------------------------------------------------------
+# Checking one fix
 
 
 def _line_of_end(text: str) -> int:
@@ -519,6 +524,16 @@ def check_fix(
 
 
 def _promise(fix: Fix) -> tuple[str, tuple[int, int] | None]:
+    """Return what *fix* promises, and the lines of the block it promises to keep.
+
+    Returns:
+        The kind is ``keep``, ``none`` or ``fits``. The lines are None when the fix
+        names none.
+
+    Raises:
+        BrokenFixError: The promise has an unknown form, or it keeps a block that the
+            case says is the user's.
+    """
     for pattern, kind in _PROMISES:
         found = pattern.fullmatch(fix.promise)
         if found is None:
@@ -550,6 +565,15 @@ def _check_promise(
     *,
     info: dict[str, int],
 ) -> None:
+    """Check that *fixed* holds what *fix* promises, then update and uninstall it.
+
+    Each update runs with and without an install record. *info* counts what is
+    worth a note but breaks no promise.
+
+    Raises:
+        BrokenFixError: The steps, an update or an uninstall leave another result than
+            the promise.
+    """
     blocks = whole_blocks(fixed)
     if kind == "keep" and (
         len(blocks) != 1 or (span is not None and blocks[0] != span)
@@ -618,6 +642,16 @@ def _check_merged(
     where: str,
     info: dict[str, int],
 ) -> None:
+    """Check that an update of *fixed* left one block and every other line as it was.
+
+    *keep* is the first and last line of the block the update replaces, or None
+    when it adds one at the end. *info* counts what is worth a note but breaks
+    no promise.
+
+    Raises:
+        BrokenFixError: The update changed a line of the user's, or a later update or
+            uninstall then fails.
+    """
     blocks = whole_blocks(merged)
     if len(blocks) != 1 or has_stray_begin(merged) or uncertain_pairs(merged):
         raise BrokenFixError(
@@ -684,7 +718,7 @@ def _check_kept(
         raise BrokenFixError("line-gone", f"{where}: a line of yours is gone")
 
 
-# -- Messages from every caller ----------------------------------------------
+# Messages from every caller
 
 
 @dataclass
@@ -861,10 +895,11 @@ def check_message(
     return len(fixes)
 
 
-# -- Generated files ---------------------------------------------------------
+# Generated files
 
 
 def _fence(rng: random.Random, opener: str | None = None) -> list[str]:
+    """Return a code fence that is closed as usual, closed oddly or left open."""
     indent = " " * rng.choice([0, 0, 0, 1, 2, 3])
     mark = opener or rng.choice(["```", "~~~", "````"])
     info = rng.choice(["", "", "sh", "md", "text title"])
@@ -882,6 +917,7 @@ def _fence(rng: random.Random, opener: str | None = None) -> list[str]:
 
 
 def _end_marker(rng: random.Random) -> list[str]:
+    """Return an END marker: plain, indented, with text after it, in code or absent."""
     roll = rng.random()
     if roll < 0.6:
         return [E]
@@ -895,6 +931,7 @@ def _end_marker(rng: random.Random) -> list[str]:
 
 
 def _pair(rng: random.Random) -> list[str]:
+    """Return a BEGIN marker, up to three pieces of text and an END marker line."""
     lines = [" " * rng.choice([0, 0, 0, 1, 3]) + B]
     for _ in range(rng.randint(0, 3)):
         roll = rng.random()
@@ -1242,7 +1279,7 @@ def test_the_uninstall_summary_names_no_line_edit() -> None:
         assert not _NUMBER.search(text), text
 
 
-# -- Timing ------------------------------------------------------------------
+# Timing
 
 #: A paragraph, a list and a closed code block, about 100 bytes.
 _FILLER = (
@@ -1401,7 +1438,7 @@ def test_a_command_on_a_1_mb_file_with_one_block_reads_it_as_fast_as_on_main(
     assert not slow, f"seconds per command: {took}; of which {parts}"
 
 
-# -- The reader itself -------------------------------------------------------
+# The reader itself
 
 
 def test_the_reader_flags_a_step_it_cannot_read() -> None:

@@ -27,6 +27,7 @@ def _source_body() -> str:
 
 
 def _page_parts() -> tuple[str, str, str]:
+    """Return the page's text before, between and after its two markers."""
     text = _PAGE.read_text(encoding="utf-8")
     assert text.count(_START) == 1, "roadmap page lacks its start marker"
     assert text.count(_END) == 1, "roadmap page lacks its end marker"

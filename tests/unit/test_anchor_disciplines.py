@@ -44,6 +44,7 @@ REQUIRED_PHRASES: Final[tuple[str, ...]] = (
 
 
 def _load() -> ModuleType:
+    """Load the script from its file, as the module ``sync_anchor_disciplines``."""
     spec = importlib.util.spec_from_file_location("sync_anchor_disciplines", _SCRIPT)
     assert spec is not None
     assert spec.loader is not None

@@ -122,7 +122,7 @@ def _first_named(home: Path, names: set[str]) -> str:
     return next(name for name in listed if name in names)
 
 
-# Item 1: git fetches a missing object by running a command --------------------
+# Item 1: git fetches a missing object by running a command
 
 
 @pytest.mark.parametrize(
@@ -169,7 +169,7 @@ def test_a_clone_that_would_fetch_a_missing_object_through_a_command_is_refused(
     assert _head(home) == old_commit, plain
 
 
-# Item 2: a setting name that holds a carriage return --------------------------
+# Item 2: a setting name that holds a carriage return
 
 
 @pytest.mark.parametrize("script", ["install.ps1", "update.ps1"])
@@ -237,6 +237,7 @@ def _ps1_define(script: str, names: tuple[str, ...], body: str) -> str:
 def _run_shell(
     shell: str, program: str, **env: str
 ) -> subprocess.CompletedProcess[str]:
+    """Run *program* in *shell* without the host's git settings, with *env* added."""
     return subprocess.run(
         [
             shell,
@@ -381,7 +382,7 @@ def test_the_config_check_reads_names_and_branch_remotes_as_git_writes_them(
     assert result.stdout.strip() == expected, result.stdout + result.stderr
 
 
-# Item 3: transports from the calling shell ------------------------------------
+# Item 3: transports from the calling shell
 
 
 @pytest.mark.parametrize("script", ["install.ps1", "update.ps1"])
@@ -408,7 +409,7 @@ def test_a_transport_list_in_the_calling_shell_does_not_reach_git(
     assert _head(home) == old_commit, plain
 
 
-# Item 4: a .gitattributes in the work tree ------------------------------------
+# Item 4: a .gitattributes in the work tree
 
 UNTRACKED_ATTRIBUTES = (
     "{home} has a .gitattributes file that git does not track, at {home}/{path}. "
@@ -523,7 +524,7 @@ def test_a_tracked_gitattributes_file_that_matches_lets_the_update_go_on(
     assert _head(home) == _head(repo), plain
 
 
-# Item 5: objects borrowed from another repository -----------------------------
+# Item 5: objects borrowed from another repository
 
 
 @pytest.mark.parametrize(
@@ -563,7 +564,7 @@ def test_a_clone_that_borrows_objects_from_another_repository_is_refused(
     assert _head(home) == old_commit, plain
 
 
-# Item 6: files under src that git does not track ------------------------------
+# Item 6: files under src that git does not track
 
 
 def _assert_untracked_src_listed(

@@ -68,6 +68,7 @@ def install_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, 
 
 
 def _install(runner: CliRunner, profile: Path, project: Path, *flags: str) -> list[str]:
+    """Install every harness and return the lines it prints."""
     result = runner.invoke(
         main,
         [

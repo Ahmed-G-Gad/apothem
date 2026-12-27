@@ -26,6 +26,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``secret_leak_grep``."""
     spec = importlib.util.spec_from_file_location("secret_leak_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None

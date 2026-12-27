@@ -102,7 +102,7 @@ def _run_hook(
     return exit_code, json.loads(captured.out), captured.err
 
 
-# --- _is_harness_state_path unit tests --------------------------------------
+# _is_harness_state_path unit tests
 
 
 def test_is_harness_state_path_recognises_project_memory_subtree(
@@ -140,7 +140,7 @@ def test_is_harness_state_path_rejects_none_and_out_of_scope(
     assert gate._is_harness_state_path(outside, (scope,)) is False
 
 
-# --- --hook end-to-end behaviour --------------------------------------------
+# --hook end-to-end behaviour
 
 
 def test_hook_silent_passes_memory_index_under_projects(
@@ -242,7 +242,7 @@ def test_hook_strict_exits_non_zero_on_managed_config_findings(
     assert "blocked the write" not in stderr
 
 
-# --- fail-open isolation -----------------------------------------------------
+# Fail-open isolation
 
 
 def test_run_orchestrator_fails_open_on_matcher_error(

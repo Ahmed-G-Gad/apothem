@@ -30,6 +30,7 @@ _SKILLS = InstallEntry(
 
 
 def _target(path: Path | str) -> LedgerTarget:
+    """Return the record of a shared skill at *path*."""
     return LedgerTarget(
         path=str(path),
         mode="native_skills",
@@ -39,6 +40,7 @@ def _target(path: Path | str) -> LedgerTarget:
 
 
 def _install(harness: str, root: Path, *paths: Path | str) -> LedgerRecord:
+    """Record an install of *harness* that created *paths*, and return the record."""
     root.mkdir(parents=True, exist_ok=True)
     record = LedgerRecord.create(
         harness=harness,
@@ -51,6 +53,7 @@ def _install(harness: str, root: Path, *paths: Path | str) -> LedgerRecord:
 
 
 def _end(kind: str, record: LedgerRecord) -> None:
+    """Record the end of the install in *record*, with *kind* saying how it ended."""
     install_ledger.append_record(
         LedgerRecord.create(
             harness=record.harness,
@@ -155,6 +158,7 @@ def test_holder_labels_name_the_harness_and_root(tmp_path: Path, skill: Path) ->
 
 
 def _gate(root: Path) -> UserLevelGate:
+    """Return the gate that decides on shared skills for a Grok Build project."""
     return UserLevelGate.build(
         HarnessRules(install=[_SKILLS], exclude=[], stale_sweep=[]),
         harness_name="grok_build",

@@ -68,6 +68,7 @@ def _agent(
     permission_mode: str = "default",
     memory: str = '"project"',
 ) -> str:
+    """Return an agent file that passes, unless an argument sets a bad value."""
     return _AGENT_FM.format(
         name=name,
         version=version,
@@ -84,10 +85,11 @@ def _skill(
     archetype: str = "audit-template",
     effort: str = "high",
 ) -> str:
+    """Return a skill file that passes, unless an argument sets a bad value."""
     return _SKILL_FM.format(name=name, archetype=archetype, effort=effort)
 
 
-# --- Schema-driven branch logic against the real shipped schemas ------------
+# Schema-driven branch logic against the real shipped schemas
 
 
 def _agent_property(key: str) -> dict[str, object]:
@@ -200,7 +202,7 @@ def test_command_wildcard_is_flagged(tmp_path: Path) -> None:
     assert {f.key for f in result.findings} == {"allowed-tools"}
 
 
-# --- check(root) walk against synthetic cohort trees ------------------------
+# Check(root) walk against synthetic cohort trees
 
 
 def test_clean_agent_corpus_passes(tmp_path: Path) -> None:
@@ -333,7 +335,7 @@ def test_multiple_violations_across_classes_aggregate(tmp_path: Path) -> None:
     assert result.files_inspected == 2
 
 
-# --- Gate registration ------------------------------------------------------
+# Gate registration
 
 
 def test_matcher_registered_as_standalone() -> None:

@@ -225,6 +225,7 @@ def _strip_exec_bits(root: Path) -> None:
 
 
 def _isolated_env(home: Path, **extra: str) -> dict[str, str]:
+    """Return the host's variables with *home* as the home and no tool settings."""
     env = {
         key: value
         for key, value in os.environ.items()
@@ -242,6 +243,7 @@ def _isolated_env(home: Path, **extra: str) -> dict[str, str]:
 def _payload(
     event: str, matcher: str, project: Path, session: str
 ) -> dict[str, object]:
+    """Return the JSON a harness sends for *event* and a tool *matcher* accepts."""
     base: dict[str, object] = {
         "session_id": session,
         "hook_event_name": event,
@@ -306,6 +308,7 @@ def _payload(
 def _run(
     entry: HookEntry, payload: dict[str, object], env: dict[str, str], cwd: Path
 ) -> tuple[subprocess.CompletedProcess[str], float]:
+    """Run one hook as its harness does; return the process and the seconds it took."""
     started = time.perf_counter()
     result = subprocess.run(
         list(entry.argv),
@@ -357,6 +360,7 @@ def _by_surface(entries: list[HookEntry]) -> list[list[HookEntry]]:
 
 
 def _parse(stdout: str) -> dict[str, object]:
+    """Return the hook's answer; an empty answer is an empty mapping."""
     text = stdout.strip()
     if not text:
         return {}
@@ -366,6 +370,7 @@ def _parse(stdout: str) -> dict[str, object]:
 
 
 def _strings(obj: object) -> Iterator[str]:
+    """Yield every string inside a JSON value, at any depth."""
     if isinstance(obj, str):
         yield obj
     elif isinstance(obj, dict):
@@ -390,6 +395,7 @@ def _context_chars(output: dict[str, object]) -> int:
 
 
 def _plugin_entries(plugin_root: Path) -> list[HookEntry]:
+    """Return every hook the Claude Code plugin registers."""
     hooks_json = plugin_root / "lib" / "apothem" / "hooks" / "hooks.json"
     data = json.loads(hooks_json.read_text(encoding="utf-8"))
     entries: list[HookEntry] = []
@@ -436,6 +442,7 @@ def _apothem(home: Path, *argv: str) -> None:
 
 
 def _settings_entries(surface: str, config: Path) -> list[HookEntry]:
+    """Return every hook an installed settings file registers."""
     data = json.loads(config.read_text(encoding="utf-8"))
     entries: list[HookEntry] = []
     for event, groups in data.get("hooks", {}).items():
@@ -495,6 +502,7 @@ def workspace(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
 
 
 def _all_entries(ws: dict[str, Path]) -> list[HookEntry]:
+    """Return every hook that the plugin and the four installed harnesses register."""
     home = ws["home"]
     entries = _plugin_entries(ws["plugin"])
     entries += _settings_entries("claude-engine", home / ".claude" / "settings.json")
@@ -513,6 +521,7 @@ def _is_engine_gate(entry: HookEntry) -> bool:
 def _env_for(
     entry: HookEntry, ws: dict[str, Path], project: Path, **extra: str
 ) -> dict[str, str]:
+    """Return the environment the harness of *entry* gives its hook."""
     env = _isolated_env(ws["home"], CLAUDE_PROJECT_DIR=str(project), **extra)
     if entry.surface == "plugin":
         env["CLAUDE_PLUGIN_ROOT"] = str(ws["plugin"])

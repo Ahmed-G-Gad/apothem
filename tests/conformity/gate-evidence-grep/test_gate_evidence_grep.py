@@ -110,9 +110,7 @@ def _missing(result: grep.GrepResult) -> list[list[str]]:
     return [f.missing for f in result.findings]
 
 
-# ---------------------------------------------------------------------------
 # Gate claims: what counts as evidence
-# ---------------------------------------------------------------------------
 
 
 def test_full_evidence_table_passes(tmp_path: Path) -> None:
@@ -330,9 +328,7 @@ Ran `pytest -q`, exit 0: tests PASS.
     assert _missing(result) == [["sha"]]
 
 
-# ---------------------------------------------------------------------------
 # Gate claims: what is not a claim
-# ---------------------------------------------------------------------------
 
 
 def test_phase_status_rows_are_not_gate_claims(tmp_path: Path) -> None:
@@ -389,9 +385,7 @@ def test_gate_names_inside_paths_are_not_gates(tmp_path: Path) -> None:
     assert _report(tmp_path, body).claims_inspected == 0
 
 
-# ---------------------------------------------------------------------------
 # Roll-ups, nesting and headings
-# ---------------------------------------------------------------------------
 
 
 def test_ticked_rollup_is_supported_by_a_complete_record(tmp_path: Path) -> None:
@@ -612,9 +606,7 @@ def test_table_row_columns_supply_evidence(tmp_path: Path) -> None:
     assert result.findings[0].missing == ["output"]
 
 
-# ---------------------------------------------------------------------------
 # Attestation blocks
-# ---------------------------------------------------------------------------
 
 RUN_RECORD = (
     f"Ran `python -m apothem.conformity.gate --all --strict .` at HEAD {HEAD}: "
@@ -759,9 +751,7 @@ def test_manifest_gate_block_is_inspected(tmp_path: Path) -> None:
     assert [f.kind for f in result.findings] == ["rollup-claim"]
 
 
-# ---------------------------------------------------------------------------
 # Scope, roots and reporting
-# ---------------------------------------------------------------------------
 
 
 def test_only_report_progress_completion_and_attestation_files_are_read(
@@ -866,9 +856,7 @@ def test_json_report_shape(tmp_path: Path) -> None:
     assert "commands/plan-execute.md" in payload["findings"][0]["rule"]
 
 
-# ---------------------------------------------------------------------------
 # Command line and gate registration
-# ---------------------------------------------------------------------------
 
 
 def test_cli_is_advisory_by_default(

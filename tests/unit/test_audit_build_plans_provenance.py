@@ -34,7 +34,7 @@ from apothem.audit.build_plans_provenance import (
     _suite_of,
 )
 
-# --- suite resolution -------------------------------------------------------
+# Suite resolution
 
 
 def test_suite_of_reads_the_directory_under_the_legacy_plans_root() -> None:
@@ -58,7 +58,7 @@ def test_suite_of_returns_empty_outside_the_legacy_root() -> None:
     assert _suite_of(".apothem/plans/my-suite/PROGRESS.md") == ""
 
 
-# --- known-projects registry ------------------------------------------------
+# Known-projects registry
 
 
 def test_load_known_projects_absent_file_yields_no_entries(tmp_path: Path) -> None:

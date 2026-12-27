@@ -33,6 +33,7 @@ def _lock_text(
     hashes: tuple[str, ...] = (HASH_A, HASH_B),
     extra: str = "",
 ) -> str:
+    """Return a lock file that pins *requirement* with *hashes*."""
     lines = [FIRST_LINE, "", "# a comment", f"{requirement} \\"]
     for index, digest in enumerate(hashes):
         tail = " \\" if index < len(hashes) - 1 else ""
@@ -43,6 +44,7 @@ def _lock_text(
 
 
 def _workflow_text(install_line: str) -> str:
+    """Return a workflow whose one step runs *install_line*."""
     return (
         "name: sample\n"
         "on: push\n"
@@ -61,6 +63,7 @@ def _build_tree(
     lock: str | None = None,
     workflows: dict[str, str] | None = None,
 ) -> Path:
+    """Write *lock* and *workflows* where the check looks for them; return *root*."""
     if lock is not None:
         path = root / LOCK
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -128,7 +131,7 @@ def test_main_prints_the_summary_and_exits_zero(
     assert captured.err == ""
 
 
-# --- rule (a): the lock file -------------------------------------------------
+# Rule (a): the lock file
 
 
 def test_missing_lock_file_is_reported(tmp_path: Path) -> None:
@@ -195,7 +198,7 @@ def test_cve_floor_constant_is_26_2() -> None:
     assert check_pip_pin_drift.PIP_CVE_FLOOR == (26, 2)
 
 
-# --- rule (b): the retired env pin --------------------------------------------
+# Rule (b): the retired env pin
 
 
 def test_retired_env_name_in_a_workflow_is_reported(tmp_path: Path) -> None:
@@ -221,7 +224,7 @@ def test_retired_env_name_in_a_readme_is_not_scanned(tmp_path: Path) -> None:
     assert _problems(root) == []
 
 
-# --- rule (c): pip installs go through the lock ------------------------------
+# Rule (c): pip installs go through the lock
 
 
 @pytest.mark.parametrize(
@@ -365,7 +368,7 @@ def test_missing_workflow_directory_is_reported(tmp_path: Path) -> None:
     assert "workflow directory not found" in problems[0]
 
 
-# --- rule (d): installs are pinned the way Scorecard counts them -------------
+# Rule (d): installs are pinned the way Scorecard counts them
 
 INSTALL_PREFIX = "python -m pip install --require-hashes -r scripts/ci/"
 DEV_LOCK_INSTALL = f"{INSTALL_PREFIX}requirements-ci-dev.txt"

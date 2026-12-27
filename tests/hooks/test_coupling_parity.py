@@ -94,6 +94,7 @@ class TestBashGitTriggerCoupling:
     """Coupling 3: ``_BASH_GIT_TRIGGERS`` mirror the message's trigger list."""
 
     def _triggers_from_message(self) -> set[str]:
+        """Return the git commands the reminder's own text names as its trigger."""
         message = (_HOOKS_DIR / "messages" / "pretooluse-bash.md").read_text(
             encoding="utf-8"
         )

@@ -31,6 +31,7 @@ _BUILT_IN_STYLES = frozenset(
 
 
 def _frontmatter(path: Path) -> dict[str, object]:
+    """Return the frontmatter of *path*, which must open the file."""
     text = path.read_text(encoding="utf-8")
     assert text.startswith("---\n"), f"{path.name}: frontmatter must open at byte 0"
     block = text.split("---", 2)[1]

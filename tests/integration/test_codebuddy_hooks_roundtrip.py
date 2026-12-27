@@ -57,6 +57,7 @@ def _expected_text(project: Path) -> str:
 
 
 def _commands(settings: dict[str, object]) -> list[str]:
+    """Return the command of every hook in the settings."""
     hooks = settings["hooks"]
     assert isinstance(hooks, dict)
     return [
@@ -68,6 +69,7 @@ def _commands(settings: dict[str, object]) -> list[str]:
 
 
 def _write_operator_file(project: Path) -> dict[str, object]:
+    """Write a settings file with the user's own permissions and hooks; return it."""
     operator: dict[str, object] = {
         "permissions": {"allow": ["Bash(ls:*)"]},
         "hooks": {

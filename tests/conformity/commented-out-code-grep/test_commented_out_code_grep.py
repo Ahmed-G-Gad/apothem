@@ -23,6 +23,7 @@ _FIXTURE_DIR: Final[Path] = Path(__file__).resolve().parent
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``commented_out_code_grep``."""
     spec = importlib.util.spec_from_file_location("commented_out_code_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -49,7 +50,7 @@ def test_fail_fixture_is_flagged() -> None:
     assert result.findings
 
 
-# --- C5 precision: prose runs (single-axis) are not commented-out code ------
+# C5 precision: prose runs (single-axis) are not commented-out code
 
 
 def test_prose_run_with_incidental_keywords_passes() -> None:
@@ -80,7 +81,7 @@ def test_prose_parenthetical_alone_is_not_a_call() -> None:
     assert result.passed
 
 
-# --- C5 precision: real commented-out code (multi-axis) is still flagged ----
+# C5 precision: real commented-out code (multi-axis) is still flagged
 
 
 def test_real_commented_code_block_is_flagged() -> None:

@@ -67,6 +67,7 @@ def new_box(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 
 def _link_to_mine(path: Path, real: Path) -> None:
+    """Replace *path* by a link to *real*, a file of the user's."""
     real.write_text(_MINE, encoding="utf-8")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.unlink(missing_ok=True)

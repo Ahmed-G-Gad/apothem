@@ -236,6 +236,7 @@ def _run(
     env: dict[str, str],
     stdin_file: Path | None = None,
 ) -> subprocess.CompletedProcess[str]:
+    """Run a script with an empty standard input, or with *stdin_file* on it."""
     if stdin_file is None:
         return subprocess.run(
             args,
@@ -262,6 +263,7 @@ def _run(
 
 @pytest.fixture(autouse=True)
 def _require_click_and_rich() -> None:
+    """Skip when the interpreter lacks the two packages the installer needs."""
     probe = subprocess.run(
         [sys.executable, "-c", "import click, rich"],
         capture_output=True,
@@ -272,7 +274,7 @@ def _require_click_and_rich() -> None:
         pytest.skip(f"{sys.executable} cannot import click and rich")
 
 
-# --- a local tree from the current folder (GHSA-799g-h543-w5gg) -----------
+# A local tree from the current folder (GHSA-799g-h543-w5gg)
 
 
 def _piped_release_env(tmp_path: Path) -> dict[str, str]:
@@ -412,7 +414,7 @@ def test_apothem_source_still_names_a_local_tree_for_a_piped_run(
     assert [call["argv"][:1] for call in _engine_calls(tmp_path)] == [["install"]]
 
 
-# --- modules from the current folder (GHSA-4rh9-7m5x-94j9) -------------------
+# Modules from the current folder (GHSA-4rh9-7m5x-94j9)
 
 
 @pytest.mark.parametrize("pythonpath", USER_PYTHONPATHS)
@@ -1096,7 +1098,7 @@ def test_uninstall_keeps_an_apothem_command_it_did_not_write(tmp_path: Path) -> 
     assert own.is_file()
 
 
-# --- the PYTHONPATH form follows the chosen Python, not the shell -----------
+# The PYTHONPATH form follows the chosen Python, not the shell
 #
 # Under Git Bash, MSYS or Cygwin, uname says MINGW, MSYS or CYGWIN whether the
 # Python the script runs is a Windows one (";" and Windows paths) or Cygwin's
@@ -1142,6 +1144,7 @@ def _stub_dir(tmp_path: Path, **stubs: str) -> Path:
 def _run_helper(
     shell: str, program: str, args: list[str], env: dict[str, str]
 ) -> subprocess.CompletedProcess[str]:
+    """Run *program*, a function cut from a script, in *shell* with *args*."""
     return subprocess.run(
         [shell, "-c", program, "helper", *args],
         env=env,
@@ -1155,6 +1158,7 @@ def _run_helper(
 def _run_keep_helper(
     tmp_path: Path, script: Path, shell: str, py_windows: str, value: str
 ) -> str:
+    """Return what the script's ``keep_full_pythonpath`` prints for *value*."""
     # uname reports Git Bash in every case: the filter must not read it.
     stub = _stub_dir(tmp_path, uname=_GIT_BASH_UNAME)
     program = (

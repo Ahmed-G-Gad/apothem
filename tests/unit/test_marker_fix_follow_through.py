@@ -66,7 +66,7 @@ def _strip_within(text: str, seconds: float = 5.0) -> str | None:
     return found[0] if found else None
 
 
-# -- strip-hangs -------------------------------------------------------------
+# Strip-hangs
 
 
 def test_the_strip_returns_when_a_copy_of_the_block_sits_after_frontmatter() -> None:
@@ -85,7 +85,7 @@ def test_the_strip_returns_when_a_copy_of_the_block_sits_after_frontmatter() -> 
     assert lines[-2] == B
 
 
-# -- line-gone ---------------------------------------------------------------
+# Line-gone
 
 
 def test_the_strip_keeps_your_opening_lines_that_are_no_frontmatter_mapping() -> None:
@@ -158,7 +158,7 @@ def test_every_rule_file_template_key_counts_as_apothem_s() -> None:
                 assert materializer._TEMPLATE_KEY.match(line), (template, line)
 
 
-# -- following a printed fix -------------------------------------------------
+# Following a printed fix
 
 _CHANGE = re.compile(r"Change line (\d+): add a word inside its comment\.")
 
@@ -180,7 +180,7 @@ def _follow(text: str, lines: list[int]) -> str:
     return "\n".join(split)
 
 
-# -- pair-in-code-left -------------------------------------------------------
+# Pair-in-code-left
 
 
 def test_a_fix_that_keeps_no_block_changes_the_begin_line_of_a_pair_in_code() -> None:
@@ -200,7 +200,7 @@ def test_a_fix_that_keeps_no_block_changes_the_begin_line_of_a_pair_in_code() ->
     assert merge_managed_block(fixed, "Rule.", recorded=True) != fixed
 
 
-# -- promise-remove ----------------------------------------------------------
+# Promise-remove
 
 
 def test_a_fix_that_keeps_a_block_leaves_no_marker_for_the_uninstall_to_show() -> None:
@@ -237,7 +237,7 @@ def test_a_fix_that_keeps_a_block_leaves_no_marker_for_the_uninstall_to_show() -
     assert not has_stray_begin(removed)
 
 
-# -- promise-refusal ---------------------------------------------------------
+# Promise-refusal
 
 
 def _size_refusal(tmp_path: Path, text: str) -> str:
@@ -286,7 +286,7 @@ def test_the_size_refusal_for_one_stray_marker_still_names_its_line(
     ) in reason
 
 
-# -- close-reads-opener ------------------------------------------------------
+# Close-reads-opener
 
 
 _NO_STEPS = "Apothem cannot give numbered steps for this fix."
@@ -347,7 +347,7 @@ def test_a_marker_line_in_an_html_block_still_reads_as_a_marker() -> None:
     assert whole_blocks(_lines("<pre>", "```", B, "rule", E, "</pre>")) == [(3, 5)]
 
 
-# -- timing ------------------------------------------------------------------
+# Timing
 
 #: A paragraph, a list and a closed code block, about 100 bytes.
 _FILLER = (

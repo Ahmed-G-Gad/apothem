@@ -43,6 +43,7 @@ def _send_no_request(*_args: object, **_kwargs: object) -> object:
 
 
 def _harness(root: Path, name: str, pin: str, template: str | None = None) -> None:
+    """Write a harness folder with the text *pin* and, if given, one template."""
     folder = root / name
     folder.mkdir()
     (folder / "STANDARD-CONVENTION-PIN.md").write_text(pin, encoding="utf-8")

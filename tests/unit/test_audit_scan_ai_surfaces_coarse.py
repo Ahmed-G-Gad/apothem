@@ -30,7 +30,7 @@ from apothem.audit.scan_ai_surfaces_coarse import (
     _scan_optional_surfaces,
 )
 
-# --- _scan_instruction_surface ----------------------------------------------
+# _scan_instruction_surface
 
 
 def test_empty_surface_reports_every_mandatory_block_missing() -> None:
@@ -107,7 +107,7 @@ def test_a_surface_that_names_the_plans_home_has_the_plans_block() -> None:
         assert "instruction-surface-missing-block: plans-discipline" not in signals
 
 
-# --- _scan_optional_surfaces ------------------------------------------------
+# _scan_optional_surfaces
 
 
 def test_no_optional_surfaces_on_disk_yields_no_hits(tmp_path: Path) -> None:

@@ -25,6 +25,8 @@ from apothem.harnesses._shared.install_driver_types import _result
 
 
 class _Adapter:
+    """An adapter double whose uninstall removes its file and meets one link."""
+
     name = "alpha"
 
     def __init__(self, outcome: str) -> None:
@@ -97,6 +99,8 @@ def test_an_error_after_removals_makes_the_uninstall_partial(
 
 
 class _ManyLinked(_Adapter):
+    """An uninstall that leaves three files behind one link."""
+
     def uninstall(self) -> MaterializationRun:
         kept = tuple(
             _result(

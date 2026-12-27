@@ -20,6 +20,7 @@ VALIDATOR = REPO_ROOT / "scripts" / "dev" / "validate_ecosystem.py"
 
 
 def _run(root: Path) -> subprocess.CompletedProcess[str]:
+    """Run only the binding check on *root*."""
     return subprocess.run(
         [
             sys.executable,

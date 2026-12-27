@@ -91,6 +91,7 @@ _FOREIGN_HANDLER = {
 
 @st.composite
 def _operator_config(draw: st.DrawFn, harness_id: str) -> dict[str, Any]:
+    """Draw a settings file the user wrote, in the shape *harness_id* reads."""
     config: dict[str, Any] = {}
     for key in draw(st.lists(_SCALAR_KEYS, unique=True, max_size=2)):
         config[key] = draw(_SCALARS)
@@ -170,6 +171,7 @@ _ORIGINAL_LOAD_RULES = install_driver.load_rules
 
 
 def _run_lifecycle(harness_id: str, seed: dict[str, Any]) -> None:
+    """Install, update, uninstall and roll back over *seed*, which must survive."""
     relative, fmt = _TARGETS[harness_id]
     entry = get_harness_entry(harness_id)
     seed_text = _dump(seed, fmt)

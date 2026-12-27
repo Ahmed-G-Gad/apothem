@@ -122,6 +122,7 @@ class Case:
 
 
 def _load_cases() -> list[Case]:
+    """Return every eval case with its prompt, its fields and its graders."""
     cases = []
     for directory in sorted(
         {p.parent for p in _EVALS.rglob("prompt.md")}
@@ -157,6 +158,7 @@ def _frontmatter_of(path: Path) -> dict[str, Any]:
 
 
 def _model_invocable() -> set[str]:
+    """Return the commands, skills and agents a model may start by itself."""
     names = set()
     for path in (_CORPUS / "commands").glob("*.md"):
         fields = _frontmatter_of(path)

@@ -62,6 +62,7 @@ _ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
 
 def _zip_bytes(*, root: str | None) -> bytes:
+    """Return a release archive of version 9.9.9, with *root* as its top folder."""
     prefix = f"{root}/" if root else ""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:

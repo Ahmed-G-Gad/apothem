@@ -41,7 +41,7 @@ def _write(tmp_path: Path, name: str, content: str) -> Path:
     return path
 
 
-# --- config scanning --------------------------------------------------------
+# Config scanning
 
 
 def test_scan_config_parses_yaml(tmp_path: Path) -> None:
@@ -76,7 +76,7 @@ def test_audit_clean_config_reports_zero(tmp_path: Path) -> None:
     assert result.present is False
 
 
-# --- secret detection -------------------------------------------------------
+# Secret detection
 
 
 def test_detect_secrets_reports_planted_token_with_location(tmp_path: Path) -> None:
@@ -149,7 +149,7 @@ def test_detect_secrets_entropy_suppresses_placeholder(tmp_path: Path) -> None:
     assert detect_secrets(cfg, cfg.read_text(encoding="utf-8")) == []
 
 
-# --- conformance ------------------------------------------------------------
+# Conformance
 
 
 @pytest.mark.parametrize(
@@ -174,7 +174,7 @@ def test_run_conformance_clean_config_reports_zero(tmp_path: Path) -> None:
     assert findings == []
 
 
-# --- finding schema + output contract ---------------------------------------
+# Finding schema + output contract
 
 
 def test_audit_output_validates_against_schema(tmp_path: Path) -> None:
@@ -239,7 +239,7 @@ def test_every_finding_carries_next_step(tmp_path: Path) -> None:
     assert all(f.next_step.strip() for f in result.findings)
 
 
-# --- secret catalog closed set ----------------------------------------------
+# Secret catalog closed set
 
 
 def test_secret_catalog_is_closed_and_well_formed() -> None:
@@ -257,7 +257,7 @@ def test_secret_catalog_na_attestation_present() -> None:
     assert all(isinstance(item, str) and item for item in SECRET_PATTERNS_NA)
 
 
-# --- advisory / strict semantics --------------------------------------------
+# Advisory / strict semantics
 
 
 def test_resolve_strict_flag_wins(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -282,7 +282,7 @@ def test_audit_results_are_deterministically_ordered(tmp_path: Path) -> None:
     assert first == second
 
 
-# --- directory expansion + pr_audit -----------------------------------------
+# Directory expansion + pr_audit
 
 
 def test_audit_expands_directories(tmp_path: Path) -> None:
@@ -301,7 +301,7 @@ def test_pr_audit_delegates_to_audit(tmp_path: Path) -> None:
     validate_findings(result.to_dict())
 
 
-# --- standalone CLI ---------------------------------------------------------
+# Standalone CLI
 
 
 def test_cli_advisory_exits_zero_with_findings(

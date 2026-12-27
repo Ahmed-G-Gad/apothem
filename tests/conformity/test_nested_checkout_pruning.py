@@ -80,9 +80,7 @@ def _rel(root: Path, raw: str) -> str:
     return path.as_posix()
 
 
-# ---------------------------------------------------------------------------
 # The tree walk
-# ---------------------------------------------------------------------------
 
 
 def test_has_git_entry_accepts_file_and_directory(tmp_path: Path) -> None:
@@ -205,9 +203,7 @@ def test_iter_tree_files_does_not_enter_symlinked_directories(tmp_path: Path) ->
     assert list(iter_tree_files(tmp_path, (".md",))) == [real]
 
 
-# ---------------------------------------------------------------------------
 # The validators that walk the tree
-# ---------------------------------------------------------------------------
 
 
 def _plant_nested(root: Path, parent: Path, relative_file: str, text: str) -> list[str]:

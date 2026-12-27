@@ -64,6 +64,7 @@ def _diff(golden: bytes, actual: bytes, name: str) -> str:
 def _assert_files_match(
     actual: Mapping[str, bytes], golden: Mapping[str, bytes], label: str
 ) -> None:
+    """Fail with a diff when the two sets of files differ in names or content."""
     assert actual.keys() == golden.keys(), (
         f"{label}: file-set drift — "
         f"only-actual={sorted(actual.keys() - golden.keys())[:10]} "

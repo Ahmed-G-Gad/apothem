@@ -96,6 +96,7 @@ class _Sandbox:
         return result.exit_code, result.output
 
     def install(self) -> dict[str, Any]:
+        """Install the harness, which must exit 0, and return the JSON report."""
         code, output = self.invoke(
             "install", "--profile", str(profile_minimal_path()), "--json"
         )
@@ -156,7 +157,7 @@ def _names(text: str, path: Path) -> bool:
     return os.path.normcase(str(path)) in os.path.normcase(text)
 
 
-# --- verify ------------------------------------------------------------------
+# Verify
 
 
 @pytest.mark.parametrize("harness_id", ["codex", "gemini-cli"])
@@ -230,7 +231,7 @@ def test_a_project_claude_md_with_a_begin_marker_does_not_fail_a_tool_without_a_
     assert json.loads(output)["verified"] is True
 
 
-# --- doctor ------------------------------------------------------------------
+# Doctor
 
 
 def test_doctor_names_the_marked_file_in_its_fix_and_still_starts_the_hooks(
@@ -258,7 +259,7 @@ def test_doctor_names_the_marked_file_in_its_fix_and_still_starts_the_hooks(
     assert row["hooks"]["failed"] == []
 
 
-# --- the files stray_begin_files looks at ------------------------------------
+# The files stray_begin_files looks at
 
 
 def _marked(path: Path) -> Path:
@@ -335,7 +336,7 @@ def test_a_project_file_of_its_own_is_not_looked_at_without_a_record(
     assert found == []
 
 
-# --- what the messages say ---------------------------------------------------
+# What the messages say
 
 
 def test_the_install_warning_says_to_change_the_marker_line(
@@ -402,7 +403,7 @@ def test_the_report_module_imports_in_a_fresh_interpreter() -> None:
     assert result.returncode == 0, result.stderr
 
 
-# --- a byte order mark, CRLF endings, a project's own CLAUDE.md --------------
+# A byte order mark, CRLF endings, a project's own CLAUDE.md
 
 
 def _resave_with_a_bom(anchor: Path) -> None:
@@ -470,7 +471,7 @@ def test_a_project_claude_md_shows_no_drift_for_a_tool_without_a_record(
     assert code == 0, output
 
 
-# --- a marker pair no rule can place -----------------------------------------
+# A marker pair no rule can place
 
 B = APOTHEM_BLOCK_BEGIN
 E = APOTHEM_BLOCK_END
@@ -752,7 +753,7 @@ def test_the_verify_note_names_every_pair_with_its_fix(tmp_path: Path) -> None:
     assert _holds(_EXAMPLE_ABOVE, note) == 1
 
 
-# --- the BEGIN markers a fix must take along ----------------------------------
+# The BEGIN markers a fix must take along
 
 
 def test_the_uninstall_text_for_a_split_pair_names_your_begin_marker(
@@ -901,7 +902,7 @@ def test_begin_markers_that_start_no_pair_are_named_together(tmp_path: Path) -> 
     assert _holds(text, message) == 1
 
 
-# --- a write that leaves the pair rule 3 fires on -----------------------------
+# A write that leaves the pair rule 3 fires on
 
 
 def _profile(tmp_path: Path, name: str, rules: list[str]) -> str:
@@ -1429,7 +1430,7 @@ def test_doctor_reports_a_ledger_it_cannot_open_beside_an_unclear_block(
     )
 
 
-# --- a BEGIN marker whose END marker came back: two whole blocks -------------
+# A BEGIN marker whose END marker came back: two whole blocks
 
 
 def test_the_stray_warning_says_not_to_put_the_end_marker_back(tmp_path: Path) -> None:
@@ -1719,7 +1720,7 @@ def _flat_lines(text: str) -> str:
     )
 
 
-# --- an uninstall over two blocks: following its text keeps your pair --------
+# An uninstall over two blocks: following its text keeps your pair
 
 #: A marker pair of yours outside code: how Apothem wraps its rules.
 _EXAMPLE = (
@@ -2244,7 +2245,7 @@ def test_the_two_block_step_keeps_a_line_of_yours_inside_an_older_block(
     assert verify == 0, verify_output
 
 
-# --- with no install record, CLAUDE.md gets the same two-block text -----------
+# With no install record, CLAUDE.md gets the same two-block text
 
 #: How the warning for a file no install record lists ends, after the fix,
 #: when its second block shows only once Apothem's is out.
@@ -2509,7 +2510,7 @@ def test_with_no_record_claude_md_names_the_marker_lines_around_apothem_s_block(
     )
 
 
-# --- what an uninstall says about a BEGIN marker it leaves --------------------
+# What an uninstall says about a BEGIN marker it leaves
 
 
 def test_the_uninstall_names_the_old_text_below_a_lone_begin_marker(
@@ -2544,7 +2545,7 @@ def test_the_uninstall_names_the_old_text_below_a_lone_begin_marker(
     assert "verify" not in warning.message
 
 
-# --- a preview says what the run would do --------------------------------------
+# A preview says what the run would do
 
 
 def _block_file(box: _Sandbox) -> Path:
@@ -2580,7 +2581,7 @@ def test_a_dry_run_says_it_would_leave_an_unclear_file_as_it_is(
     assert "left the file" not in message
 
 
-# --- a recorded file whose block lost its END above a quoted pair -------------
+# A recorded file whose block lost its END above a quoted pair
 
 
 def test_a_recorded_lost_end_above_a_quoted_pair_names_the_begin_marker_first(
@@ -2610,7 +2611,7 @@ def test_a_recorded_lost_end_above_a_quoted_pair_names_the_begin_marker_first(
     ) in message
 
 
-# --- a marker example of yours in a recorded file ------------------------------
+# A marker example of yours in a recorded file
 
 #: A section of yours that quotes Apothem's two marker lines in a code block.
 _DOCUMENTED = (
@@ -2838,7 +2839,7 @@ def test_a_batch_that_leaves_a_file_counts_it_in_the_summary_line(
     assert anchor.read_bytes() == _TWO_BLOCKS.encode()
 
 
-# --- the code block around Apothem's block, closed below it ---------------------
+# The code block around Apothem's block, closed below it
 
 
 def _code_text(text: str) -> str:
@@ -2990,7 +2991,7 @@ def test_no_step_deletes_a_closing_line_by_a_number_an_earlier_step_moved(
     assert _holds(text, message) == 1
 
 
-# --- the record a hold-back reads ---------------------------------------------
+# The record a hold-back reads
 
 #: Apothem's block inside a code block of yours that a later fence closes.
 _FENCED = f"Intro\n```\ncode\n\n{OLD}New:\n```bash\nnpm ci\n```\n"
@@ -3127,7 +3128,7 @@ def test_the_hold_back_reads_an_unreadable_ledger_as_a_record(tmp_path: Path) ->
     assert written.outcome == "unchanged"
 
 
-# --- the hold the text claims ---------------------------------------------------
+# The hold the text claims
 
 #: The sentence that says install and update leave a file as it is, and the
 #: one that says a marker example of yours in code does the same.

@@ -14,6 +14,7 @@ VALIDATOR = Path(__file__).resolve().parents[2] / "scripts/dev/validate_ecosyste
 
 
 def _load() -> ModuleType:
+    """Load the script from its file, as the module ``validate_ecosystem``."""
     spec = importlib.util.spec_from_file_location("validate_ecosystem", VALIDATOR)
     assert spec is not None
     assert spec.loader is not None

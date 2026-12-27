@@ -99,6 +99,7 @@ def runner() -> CliRunner:
 
 @pytest.fixture
 def mock_adapter(tmp_path: Path) -> MagicMock:
+    """Return an adapter double that is installed and whose every step succeeds."""
     a = MagicMock()
     a.name = "test-harness"
     a.output_path = tmp_path / "test_config.json"

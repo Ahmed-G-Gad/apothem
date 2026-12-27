@@ -73,7 +73,7 @@ def resolve(
     )
 
 
-# --- signal scanning --------------------------------------------------------
+# Signal scanning
 
 
 def test_scan_signals_reads_the_body_not_the_frontmatter() -> None:
@@ -123,7 +123,7 @@ def test_scan_signals_counts_ecosystem_hits_without_deduplicating() -> None:
     assert doubled == single * 2
 
 
-# --- suite-name hints -------------------------------------------------------
+# Suite-name hints
 
 
 def test_suite_name_hint_maps_a_known_prefix_to_its_project() -> None:
@@ -142,7 +142,7 @@ def test_suite_name_hint_returns_none_for_an_unrecognized_name() -> None:
     assert _suite_name_hint("some-other-suite") is None
 
 
-# --- aggregation ------------------------------------------------------------
+# Aggregation
 
 
 def test_aggregate_suite_unions_urls_and_paths_across_files() -> None:
@@ -176,7 +176,7 @@ def test_aggregate_suite_of_no_files_is_zero_density_not_a_crash() -> None:
     assert _aggregate_suite("s", []) == ([], [], 0.0)
 
 
-# --- resolution steps, in precedence order ----------------------------------
+# Resolution steps, in precedence order
 
 
 def test_recursive_self_suite_outranks_every_other_signal() -> None:
@@ -311,7 +311,7 @@ def test_every_verdict_carries_the_aggregates_it_was_given() -> None:
     assert verdict.file_count == 3
 
 
-# --- record filtering -------------------------------------------------------
+# Record filtering
 
 
 def test_filter_plan_records_keeps_every_plan_artifact_class() -> None:

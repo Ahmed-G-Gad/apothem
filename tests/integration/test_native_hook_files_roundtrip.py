@@ -158,7 +158,7 @@ def _write_sibling(spec: Spec, project: Path) -> bytes:
     return sibling.read_bytes()
 
 
-# --- what is written -------------------------------------------------------------
+# What is written
 
 
 @SPECS
@@ -366,7 +366,7 @@ def test_the_registered_commands_stay_silent_and_fail_open(
         assert disabled.stdout == ""
 
 
-# --- the operator's files and entries ---------------------------------------------
+# The operator's files and entries
 
 
 @SPECS
@@ -516,7 +516,7 @@ def test_an_edited_file_is_backed_up_before_it_is_replaced(
     assert _load(spec, project)["hooks"]
 
 
-# --- preview and verify ------------------------------------------------------------
+# Preview and verify
 
 
 @SPECS
@@ -560,7 +560,7 @@ def test_verify_reads_the_registration(spec: Spec, tmp_path: Path) -> None:
     assert adapter.verify(project=project) is False
 
 
-# --- the manifest ------------------------------------------------------------------
+# The manifest
 
 
 @SPECS

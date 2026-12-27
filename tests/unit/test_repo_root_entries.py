@@ -81,6 +81,7 @@ EXPECTED = frozenset(
 
 
 def _tracked_root_entries() -> set[str]:
+    """Return the names at the repository's root that git tracks."""
     git = shutil.which("git")
     if git is None or not (ROOT / ".git").exists():
         pytest.skip("not a git checkout")

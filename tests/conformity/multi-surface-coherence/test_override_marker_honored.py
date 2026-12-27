@@ -39,6 +39,7 @@ def test_override_marker_exempts_surface(
 
 
 def _seed_override(write_surface: Callable[[str, str], Path]) -> None:
+    """Write three instruction files, of which the third overrides the claim."""
     affirmative = (
         "# Stub Surface\n\n"
         "Every applicable new file begins with the canonical banner.\n"

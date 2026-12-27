@@ -54,6 +54,7 @@ exit "${{FAKE_{name}_EXIT:-0}}"
 
 
 def _fake_bin(tmp_path: Path) -> tuple[Path, Path]:
+    """Write a fake ``cosign`` and ``slsa-verifier``; return their folder and log."""
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
     log = tmp_path / "calls.log"
@@ -111,6 +112,7 @@ MISSING_KEY_STATUS = (
 
 
 def _git(args: list[str], cwd: Path) -> str:
+    """Run git in *cwd* without the host's settings and return what it printed."""
     result = subprocess.run(
         ["git", *args],
         cwd=str(cwd),
@@ -212,6 +214,10 @@ def _run(
     tags: dict[str, str] | None = None,
     **env_extra: str,
 ) -> subprocess.CompletedProcess[str]:
+    """Run the shell script on *assets* with the fake tools first on ``PATH``.
+
+    A repository with *tags* is made once per test, beside the assets.
+    """
     bash = find_test_bash()
     if bash is None:
         pytest.skip(SKIP_REASON)
@@ -475,7 +481,7 @@ def test_no_tag_derivable_fails(tmp_path: Path) -> None:
     assert "--tag" in result.stderr
 
 
-# --- layer 1: the maintainer's tag signature ---------------------------------
+# Layer 1: the maintainer's tag signature
 
 
 def test_cosign_is_bound_to_the_signed_tags_commit(tmp_path: Path) -> None:
@@ -543,7 +549,7 @@ def test_a_tag_missing_from_the_repository_fails(tmp_path: Path) -> None:
     assert "could not fetch the v9.9.7 tag" in result.stderr
 
 
-# --- layer 3: the manifest names only this release's archives ----------------
+# Layer 3: the manifest names only this release's archives
 
 
 def test_cosign_checks_the_manifest_before_it_is_read(tmp_path: Path) -> None:
@@ -582,7 +588,7 @@ def test_a_manifest_for_another_release_fails(tmp_path: Path) -> None:
     assert "does not name a v9.9.8 platform archive" in result.stderr
 
 
-# --- documented identity patterns --------------------------------------------
+# Documented identity patterns
 
 _DOCS = (
     REPO_ROOT / "site" / "content" / "docs" / "runbooks" / "release-cycle.mdx",
@@ -646,7 +652,7 @@ def test_ps1_sibling_matches_the_posix_contract() -> None:
         assert f"$layersOk.Add('{name}')" in text, name
 
 
-# --- the PowerShell sibling, executed ----------------------------------------
+# The PowerShell sibling, executed
 
 _FAKE_PS_TOOL = """Add-Content -LiteralPath '{log}' -Value ($args -join ' ')
 exit $(if ($env:FAKE_{name}_EXIT) {{ [int]$env:FAKE_{name}_EXIT }} else {{ 0 }})
@@ -672,6 +678,7 @@ def _run_ps(
     status: str = GOOD_STATUS,
     tags: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
+    """Run the PowerShell script on *assets* with the fake tools first on ``PATH``."""
     pwsh = shutil.which("pwsh")
     if pwsh is None:
         pytest.skip("pwsh is not on PATH")

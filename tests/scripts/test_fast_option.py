@@ -26,6 +26,7 @@ def _entries() -> list[str]:
 
 
 def _collect(*args: str) -> set[str]:
+    """Return the ids of the tests that pytest would run with *args*."""
     env = {
         name: value
         for name, value in os.environ.items()

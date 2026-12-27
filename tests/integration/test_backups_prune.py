@@ -37,6 +37,7 @@ def _rules(project: Path) -> Path:
 
 
 def _install(project: Path) -> None:
+    """Install Grok Build into *project* through the CLI."""
     _cli(
         "install",
         "--harness",
@@ -111,6 +112,7 @@ def two_projects(
 
 
 def _latest_install_sets(project: Path) -> set[str]:
+    """Return the backup sets that the last install of *project* can roll back to."""
     record = install_ledger.latest_record("grok_build", root=project)
     assert record is not None
     root = install_driver.BACKUP_ROOT.resolve()

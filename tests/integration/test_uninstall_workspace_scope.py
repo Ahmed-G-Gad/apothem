@@ -48,6 +48,7 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def _record(record_id: str) -> MemoryRecord:
+    """Return a memory record with the id *record_id*, as the user would write it."""
     return MemoryRecord(
         id=record_id,
         title="operator record",

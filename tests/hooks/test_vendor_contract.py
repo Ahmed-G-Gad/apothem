@@ -55,6 +55,7 @@ def project(tmp_path: Path) -> Path:
 
 
 def _env(tmp_path: Path, extra: dict[str, str] | None = None) -> dict[str, str]:
+    """Return the host's variables with a state folder of the test's own."""
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
     env["APOTHEM_HOOK_STATE_DIR"] = str(tmp_path / "state")
@@ -73,6 +74,7 @@ def _run(
     payload: dict[str, object] | str,
     env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
+    """Run ``dispatch.py`` with *args* and *payload*, a mapping or raw text."""
     text = payload if isinstance(payload, str) else json.dumps(payload)
     return subprocess.run(
         [sys.executable, str(_DISPATCH), *args],
@@ -87,6 +89,7 @@ def _run(
 
 
 def _keys(value: object) -> set[str]:
+    """Return every key inside a JSON value, at any depth."""
     if isinstance(value, dict):
         found = set(value)
         for child in value.values():
@@ -98,6 +101,7 @@ def _keys(value: object) -> set[str]:
 
 
 def _git_commit(project: Path, tool: str, event: str) -> dict[str, object]:
+    """Return the payload of a commit that the plan reminder reacts to."""
     return {
         "session_id": "s-pre",
         "hook_event_name": event,
@@ -582,6 +586,7 @@ def test_a_payload_with_no_session_id_is_never_suppressed(
 def _record_starts(
     monkeypatch: pytest.MonkeyPatch, payload: dict[str, object], contract_id: str
 ) -> int:
+    """Run a sessionStart hook in this process and return how often it did its work."""
     calls: list[str] = []
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(payload)))
     vc.run_contracted(contract_id, "sessionStart", calls.append)
@@ -708,6 +713,7 @@ def test_the_default_command_line_never_imports_the_shim(
 
 
 def _imports_shim(project: Path, tmp_path: Path, argv: str, env: dict[str, str]):
+    """Tell whether running the hook with *argv* loads ``vendor_contract``."""
     code = (
         f"import sys; sys.path.insert(0, {str(_HOOKS_DIR)!r}); import dispatch; "
         f"dispatch.main({argv}); print('vendor_contract' in sys.modules)"

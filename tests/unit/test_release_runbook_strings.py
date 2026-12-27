@@ -23,6 +23,7 @@ _RUNBOOK = _REPO_ROOT / "site" / "content" / "docs" / "runbooks" / "release-cycl
 
 
 def _cli_version_line() -> str:
+    """Return the line that ``apothem --version`` prints from this checkout."""
     env = {**os.environ, "PYTHONPATH": str(_REPO_ROOT / "src")}
     completed = subprocess.run(
         [sys.executable, "-m", "apothem", "--version"],

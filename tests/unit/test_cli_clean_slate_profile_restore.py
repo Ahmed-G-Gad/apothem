@@ -61,6 +61,7 @@ def profile(home: Path) -> Path:
 
 
 def _install_clean(runner: CliRunner, profile: Path, *extra: str) -> object:
+    """Run a clean install of Claude Code with *profile* and return the result."""
     return runner.invoke(
         main,
         [

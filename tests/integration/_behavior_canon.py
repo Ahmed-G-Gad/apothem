@@ -97,6 +97,7 @@ def canon_render(raw: bytes) -> bytes:
 
 
 def _deep_sort(obj: Any) -> Any:  # noqa: ANN401  # Any: recurses over arbitrary JSON-like structures
+    """Return a JSON value with its keys and its lists in one fixed order."""
     if isinstance(obj, dict):
         return {key: _deep_sort(value) for key, value in obj.items()}
     if isinstance(obj, list):

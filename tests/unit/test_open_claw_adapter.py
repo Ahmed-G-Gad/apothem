@@ -129,7 +129,7 @@ def test_capabilities_declare_subagent_dispatch_and_no_mcp_file() -> None:
     assert capabilities["custom_command_support"] == "skills-extraDirs"
 
 
-# --- skills.load.extraDirs ---------------------------------------------------
+# Skills.load.extraDirs
 #
 # OpenClaw reads skills from several roots and, when one skill name appears in
 # more than one, uses the highest source; skills.load.extraDirs comes after the
@@ -197,6 +197,7 @@ def _skill_roots(home: Path, workspace: Path) -> list[Path]:
 
 
 def _winner(name: str, roots: list[Path]) -> Path | None:
+    """Return the skill file that a reader of *roots*, in order, takes for *name*."""
     return next(
         (
             root / name / _SKILL_FILE

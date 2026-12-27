@@ -47,6 +47,7 @@ def _hook_file(project: Path) -> Path:
 
 
 def _commands(project: Path) -> list[str]:
+    """Return the command of every Apothem hook in the project's hook file."""
     doc = json.loads(_hook_file(project).read_text(encoding="utf-8"))
     return [
         str(hook["command"])

@@ -65,6 +65,7 @@ def _load(project: Path) -> dict[str, object]:
 
 
 def _commands(config: dict[str, object]) -> list[str]:
+    """Return the command of every hook in *config*."""
     hooks = config["hooks"]
     assert isinstance(hooks, dict)
     return [
@@ -76,6 +77,7 @@ def _commands(config: dict[str, object]) -> list[str]:
 
 
 def _write_operator_file(project: Path) -> dict[str, object]:
+    """Write a hook file with the user's own permissions and two hooks; return it."""
     operator: dict[str, object] = {
         "permissions": {"allow": ["read(./docs)"]},
         "hooks": {
@@ -106,7 +108,7 @@ def _run(command: str, payload: dict[str, object], project: Path, state: Path) -
     return done.stdout
 
 
-# --- what is written -------------------------------------------------------------
+# What is written
 
 
 def test_install_writes_the_exact_registration(tmp_path: Path) -> None:
@@ -188,7 +190,7 @@ def test_the_hook_files_stay_out_of_the_shared_config(tmp_path: Path) -> None:
     assert _config(project).is_file()
 
 
-# --- the commands, run the way Devin runs them -----------------------------------
+# The commands, run the way Devin runs them
 
 
 def test_the_registered_commands_work_when_run_the_way_devin_runs_them(
@@ -299,7 +301,7 @@ def test_the_registered_commands_stay_silent_and_fail_open(tmp_path: Path) -> No
         assert disabled.stdout == ""
 
 
-# --- the operator's entries ------------------------------------------------------
+# The operator's entries
 
 
 def test_operator_hooks_and_keys_survive_install_update_and_uninstall(
@@ -411,7 +413,7 @@ def test_a_registration_that_cannot_be_rewritten_losslessly_is_refused(
     assert _config(project).read_text(encoding="utf-8") == commented
 
 
-# --- the support trees of the adapters that share a project ----------------------
+# The support trees of the adapters that share a project
 
 
 def test_each_adapter_keeps_its_own_support_tree(tmp_path: Path) -> None:
@@ -432,7 +434,7 @@ def test_each_adapter_keeps_its_own_support_tree(tmp_path: Path) -> None:
     assert _adapter("kiro").is_installed(project=project) is True
 
 
-# --- preview and verify ------------------------------------------------------------
+# Preview and verify
 
 
 def test_dry_run_writes_nothing_and_previews_the_rendered_registration(
@@ -462,7 +464,7 @@ def test_verify_reads_the_registration(tmp_path: Path) -> None:
     assert adapter.verify(project=project) is False
 
 
-# --- the manifest ------------------------------------------------------------------
+# The manifest
 
 
 def test_the_manifest_entries_for_hooks() -> None:

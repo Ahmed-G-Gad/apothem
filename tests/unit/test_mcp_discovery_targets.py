@@ -20,6 +20,7 @@ _TARGET = re.compile(
 
 
 def _targets() -> dict[str, tuple[str, str]]:
+    """Return the re-review date and the decision each harness's pin file records."""
     found: dict[str, tuple[str, str]] = {}
     for pin in sorted(_HARNESSES.glob("*/STANDARD-CONVENTION-PIN.md")):
         match = _TARGET.search(pin.read_text(encoding="utf-8"))

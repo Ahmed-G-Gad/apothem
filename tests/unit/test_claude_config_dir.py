@@ -50,6 +50,7 @@ def _tree_bytes(root: Path) -> dict[str, bytes]:
 
 
 def _set(monkeypatch: pytest.MonkeyPatch, value: str | None, folder: Path) -> None:
+    """Set ``CLAUDE_CONFIG_DIR``: *folder* stands for ``absolute``, None unsets it."""
     if value is None:
         monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
     else:

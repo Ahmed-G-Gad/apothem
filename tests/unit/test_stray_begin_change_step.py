@@ -80,7 +80,7 @@ def _lines(text: str) -> list[str]:
     return text.split("\n")[:-1]
 
 
-# --- each caller names the line and gives the CHANGE step ---------------------
+# Each caller names the line and gives the CHANGE step
 
 
 def test_the_install_warning_changes_the_marker_line_it_names(tmp_path: Path) -> None:
@@ -243,7 +243,7 @@ def test_the_end_marker_warning_says_why_not_to_add_it_back_instead(
     )
 
 
-# --- following the printed step through the CLI -------------------------------
+# Following the printed step through the CLI
 
 
 def _update(box: _Sandbox) -> tuple[int, dict[str, Any]]:

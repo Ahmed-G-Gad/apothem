@@ -58,7 +58,7 @@ _SINGLE_FILE_MODES = {"write_text", "sentinel_merge", "native_hooks"}
 _HARNESSES = ("claude_code", "gemini_cli", "codex")
 
 
-# --- an earlier release's source tree ------------------------------------------
+# An earlier release's source tree
 
 
 def _with_name(text: str, name: str) -> str:
@@ -113,7 +113,7 @@ def earlier_src(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return src
 
 
-# --- installs ------------------------------------------------------------------
+# Installs
 
 
 def _roots(harness: str, base: Path) -> dict[str, Path | None]:
@@ -226,7 +226,7 @@ def _expected(harness: str, base: Path) -> set[Path]:
     }
 
 
-# --- update and uninstall --------------------------------------------------------
+# Update and uninstall
 
 
 def test_claude_code_finds_its_earlier_members_through_retired_entries(
@@ -430,7 +430,7 @@ def test_a_shared_folder_stays_while_another_install_lists_it(
     assert not shared.exists()
 
 
-# --- the data file ---------------------------------------------------------------
+# The data file
 
 
 def test_no_listed_member_ships() -> None:
@@ -478,6 +478,7 @@ def test_an_update_never_walks_a_path_the_install_writes(
 
 
 def _git(*args: str) -> str:
+    """Run git in this repository, which must succeed, and return what it printed."""
     return subprocess.run(
         ["git", "-C", str(_REPO), *args],
         capture_output=True,

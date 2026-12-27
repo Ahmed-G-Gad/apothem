@@ -112,7 +112,7 @@ def test_the_tables_cover_exactly_the_agent_corpus() -> None:
     assert not _GROK_BUILD_READONLY & _GROK_BUILD_UNLABELLED
 
 
-# --- GitHub Copilot ---------------------------------------------------------
+# GitHub Copilot
 
 
 @pytest.mark.parametrize("source", _SOURCES, ids=lambda p: p.stem)
@@ -333,7 +333,7 @@ def test_each_edit_tool_grant_alone_is_the_edit_alias(
     assert copilot_tool_aliases(source) == ["edit"]
 
 
-# --- Grok Build -----------------------------------------------------------------
+# Grok Build
 
 
 @pytest.mark.parametrize("source", _SOURCES, ids=lambda p: p.stem)
@@ -497,7 +497,7 @@ def test_an_upper_case_source_name_is_written_in_lower_case(
     assert 'name: "probe-agent"\n' in render(source)
 
 
-# --- Registry ---------------------------------------------------------------
+# Registry
 
 
 @pytest.mark.parametrize(

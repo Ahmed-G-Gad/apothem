@@ -216,6 +216,7 @@ def project_requirements(extra: str | None = None) -> list[Requirement]:
 
 
 def _stale(filename: str, problems: list[str]) -> str:
+    """Return the failure message for a lock file and the command that refreshes it."""
     detail = "\n  - ".join(sorted(set(problems)))
     return (
         f"scripts/ci/{filename} no longer satisfies its inputs (pyproject.toml, or "
@@ -251,7 +252,7 @@ def assert_satisfies(
     assert not problems, _stale(filename, problems)
 
 
-# --- the project locks hold to pyproject.toml --------------------------------
+# The project locks hold to pyproject.toml
 
 
 def test_dev_lock_satisfies_runtime_and_dev_requirements() -> None:
@@ -304,7 +305,7 @@ def test_every_runtime_pin_matches_in_the_other_locks() -> None:
                 )
 
 
-# --- the tool locks hold to the table ----------------------------------------
+# The tool locks hold to the table
 
 
 @pytest.mark.parametrize("filename", TOOL_LOCKS)
@@ -372,7 +373,7 @@ def test_a_lock_with_a_raised_floor_is_never_installed_below_it(filename: str) -
     )
 
 
-# --- pip belongs to requirements-ci-pip.txt ----------------------------------
+# Pip belongs to requirements-ci-pip.txt
 
 
 def assert_no_pip_pin(filename: str) -> None:
@@ -402,7 +403,7 @@ def test_the_pip_lock_stays_out_of_the_table() -> None:
     assert [pin.name for pin in load_pins(PIP_LOCK)] == ["pip"]
 
 
-# --- the locks agree where they overlap ---------------------------------------
+# The locks agree where they overlap
 
 
 def test_locks_agree_on_a_package_wherever_two_of_them_install_it() -> None:
@@ -435,7 +436,7 @@ def test_locks_agree_on_a_package_wherever_two_of_them_install_it() -> None:
     )
 
 
-# --- the shape of every lock ---------------------------------------------------
+# The shape of every lock
 
 
 @pytest.mark.parametrize("filename", ALL_LOCKS)
@@ -564,10 +565,11 @@ def test_table_matches_the_files_on_disk() -> None:
     assert table == on_disk
 
 
-# --- the test itself catches a stale lock --------------------------------------
+# The test itself catches a stale lock
 
 
 def _mini_lock(version: str) -> list[Pin]:
+    """Return a lock that pins only ``click`` at *version*."""
     line = f"click=={version} --hash=sha256:{'a' * 64}"
     return [
         Pin(

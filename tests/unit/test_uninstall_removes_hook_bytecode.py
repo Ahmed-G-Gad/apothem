@@ -39,6 +39,7 @@ def _uninstall() -> tuple[int, dict]:  # type: ignore[type-arg]
 
 
 def _plant(folder: Path, *names: str) -> list[Path]:
+    """Write cached bytecode files under *folder* and return their paths."""
     cache = folder / "__pycache__"
     cache.mkdir(exist_ok=True)
     planted = [cache / name for name in names]

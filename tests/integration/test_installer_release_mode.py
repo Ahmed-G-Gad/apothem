@@ -248,6 +248,7 @@ def _seed_earlier_install(home: Path) -> None:
 
 
 def _seed_engine_data(home: Path) -> None:
+    """Create the backups, state and plans that a replaced checkout must keep."""
     (home / "backups" / "claude-code").mkdir(parents=True)
     (home / "backups" / "claude-code" / "set.json").write_text(
         '{"set": 1}\n', encoding="utf-8"
@@ -326,6 +327,7 @@ def _engine_data(home: Path) -> dict[str, bytes | str]:
 
 
 def _assert_engine_data_kept(home: Path) -> None:
+    """Fail when a file of :func:`_seed_engine_data` is gone or changed."""
     assert (home / "backups" / "claude-code" / "set.json").read_text(
         encoding="utf-8"
     ) == '{"set": 1}\n'
@@ -431,7 +433,7 @@ def _run(
     )
 
 
-# --- the cosign check -------------------------------------------------------
+# The cosign check
 
 
 def test_release_mode_has_cosign_check_the_identity_and_the_tag_commit(
@@ -556,7 +558,7 @@ def test_release_mode_without_cosign_fails_before_downloading(tmp_path: Path) ->
     assert list((tmp_path / "temp").iterdir()) == [], combined
 
 
-# --- the tag check ----------------------------------------------------------
+# The tag check
 
 
 @pytest.mark.parametrize(
@@ -639,7 +641,7 @@ def test_a_missing_gpg_is_named(tmp_path: Path) -> None:
     assert "gpg not found" in combined, combined
 
 
-# --- mode selection ---------------------------------------------------------
+# Mode selection
 
 
 def test_auto_mode_keeps_an_existing_clone_on_the_clone_path(tmp_path: Path) -> None:
@@ -691,7 +693,7 @@ def test_auto_mode_without_cosign_takes_the_tag_check(tmp_path: Path) -> None:
     ), combined
 
 
-# --- what happens to APOTHEM_HOME -------------------------------------------
+# What happens to APOTHEM_HOME
 
 
 def test_an_archive_install_records_its_source_entries(tmp_path: Path) -> None:
@@ -906,7 +908,7 @@ def test_a_symlinked_apothem_home_is_refused(
     _assert_no_staging(tmp_path)
 
 
-# --- the dry run ------------------------------------------------------------
+# The dry run
 
 
 def test_dry_run_leaves_apothem_home_and_its_parent_alone(tmp_path: Path) -> None:
@@ -980,7 +982,7 @@ def test_a_dry_run_refuses_what_the_real_run_refuses(
     assert list((tmp_path / "temp").iterdir()) == []
 
 
-# --- a failed swap ----------------------------------------------------------
+# A failed swap
 
 # The new tree, as it sits in its staging folder beside APOTHEM_HOME.
 _NEW_TREE = f"*/.apothem-extract.*/{ARCHIVE_ROOT}"
@@ -1173,7 +1175,7 @@ def test_an_interrupted_set_aside_puts_the_folder_back(
     _assert_no_staging(tmp_path)
 
 
-# --- engine data, local work, and names -------------------------------------
+# Engine data, local work, and names
 
 LOCAL_WORK_MARKER = (
     "is a git clone with local work that replacing it would lose (changes, "
@@ -1336,7 +1338,7 @@ def test_an_entry_with_a_special_name_stops_the_update(
     _assert_no_staging(tmp_path)
 
 
-# --- the tag object and the environment --------------------------------------
+# The tag object and the environment
 
 
 def _tag_a_tree(repo: Path, tag: str) -> None:
@@ -1423,7 +1425,7 @@ def test_git_location_variables_do_not_reach_the_installer(tmp_path: Path) -> No
     assert git(["for-each-ref"], elsewhere) == "", combined
 
 
-# --- clones of other things, taken names, and what a failure reports --------
+# Clones of other things, taken names, and what a failure reports
 
 
 def _foreign_clone(tmp_path: Path, home: Path) -> None:
@@ -1706,7 +1708,7 @@ def test_an_unreadable_home_is_refused(tmp_path: Path) -> None:
     _assert_no_staging(tmp_path)
 
 
-# --- replacing a clone: its own settings and its owner ----------------------
+# Replacing a clone: its own settings and its owner
 
 
 def test_replacing_a_clone_never_runs_its_fsmonitor(tmp_path: Path) -> None:
@@ -1852,7 +1854,7 @@ def test_replacing_a_clone_never_runs_git_inside_a_nested_repository(
     assert not marker.exists(), combined
 
 
-# --- the warning when others can write to APOTHEM_HOME ------------------------
+# The warning when others can write to APOTHEM_HOME
 
 # A fake engine and example profile, so a run gets past the engine call
 # and ends with exit 0.

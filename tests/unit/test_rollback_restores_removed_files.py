@@ -95,6 +95,7 @@ def _install(
 
 
 def _removed_paths(base: Path) -> tuple[Path, Path, Path]:
+    """Return the skill, the agent and the rule that the update removes."""
     home = Path.home()
     return (
         home / ".agents" / "skills" / _SKILL,

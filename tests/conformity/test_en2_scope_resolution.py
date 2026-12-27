@@ -23,7 +23,7 @@ from apothem.conformity import (
     multi_surface_coherence_grep as msc,
 )
 
-# --- the three sibling matchers: visible skip, not silent pass (30.2) -------
+# The three sibling matchers: visible skip, not silent pass (30.2)
 
 
 def test_multi_surface_emits_visible_skip_out_of_anchor() -> None:

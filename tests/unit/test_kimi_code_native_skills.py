@@ -56,6 +56,7 @@ def _skill_files(project: Path) -> list[Path]:
 
 
 def _add_operator_skill(project: Path) -> Path:
+    """Write a skill of the user's into the project and return its path."""
     skill = project / _NATIVE_SKILLS / _OPERATOR_SKILL / "SKILL.md"
     skill.parent.mkdir(parents=True)
     skill.write_text(
@@ -117,9 +118,7 @@ def project(tmp_path: Path) -> Path:
     return root
 
 
-# ---------------------------------------------------------------------------
 # install
-# ---------------------------------------------------------------------------
 
 
 def test_install_writes_the_native_layout(
@@ -244,9 +243,7 @@ def test_install_is_idempotent(adapter: KimiCodeAdapter, project: Path) -> None:
     assert second == first
 
 
-# ---------------------------------------------------------------------------
 # update: migration from the support-tree layout
-# ---------------------------------------------------------------------------
 
 
 def test_update_migrates_support_tree_skills_to_the_native_directory(
@@ -284,9 +281,7 @@ def test_update_backs_up_the_swept_support_tree_skills(
     assert backups, "the swept directory must be backed up first"
 
 
-# ---------------------------------------------------------------------------
 # uninstall
-# ---------------------------------------------------------------------------
 
 
 def test_uninstall_removes_the_native_skills_and_keeps_operator_skills(
@@ -359,9 +354,7 @@ def test_uninstall_is_a_noop_for_a_project_without_an_install(
     assert sorted(path.name for path in project.iterdir()) == ["notes.txt"]
 
 
-# ---------------------------------------------------------------------------
 # verify and detection
-# ---------------------------------------------------------------------------
 
 
 def test_verify_passes_after_install_and_fails_without_the_skills(
@@ -401,9 +394,7 @@ def test_preview_reports_the_native_directory_and_writes_nothing(
     assert any(target.startswith(native) for target in targets)
 
 
-# ---------------------------------------------------------------------------
 # manifest and registry
-# ---------------------------------------------------------------------------
 
 
 def test_manifest_targets_the_native_skills_directory() -> None:

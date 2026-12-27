@@ -95,6 +95,7 @@ def _write(tmp_path: Path, payload: bytes) -> Path:
 
 
 def _check_field_probe(path: Path) -> None:
+    """Check that the field readers give a one-line text or None, and agree."""
     block = extract_frontmatter(path)
     assert block is None or isinstance(block, str)
     values = {}

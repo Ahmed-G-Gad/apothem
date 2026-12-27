@@ -115,6 +115,7 @@ requires_windows = pytest.mark.skipif(
 
 
 def _zip_bytes() -> bytes:
+    """Return a release archive of version 9.9.9."""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(f"{ARCHIVE_ROOT}/src/apothem/__init__.py", "")
@@ -451,7 +452,7 @@ def _make_junction(link: Path, target: Path) -> None:
     )
 
 
-# Release mode ---------------------------------------------------------------
+# Release mode
 
 
 def test_release_mode_checks_the_exact_workflow_identity_and_the_tag_commit(
@@ -654,7 +655,7 @@ def test_dry_run_leaves_apothem_home_alone(
     assert _leftovers(tmp_path) == []
 
 
-# What a swap does with what is at APOTHEM_HOME ------------------------------
+# What a swap does with what is at APOTHEM_HOME
 
 
 def test_an_earlier_install_is_updated_without_yes_and_keeps_engine_data(
@@ -931,7 +932,7 @@ def test_a_failed_swap_puts_the_earlier_install_back(
     assert _leftovers(tmp_path) == []
 
 
-# The clone path -------------------------------------------------------------
+# The clone path
 
 
 @pytest.mark.parametrize("allow", [False, True], ids=["default", "allow-unverified"])
@@ -1328,7 +1329,7 @@ def test_yes_switches_an_archive_install_to_a_clone_and_keeps_engine_data(
     assert _leftovers(tmp_path) == []
 
 
-# The updater ----------------------------------------------------------------
+# The updater
 
 
 def test_the_updater_checks_out_the_tag_not_a_branch_of_the_same_name(
@@ -1408,7 +1409,7 @@ def test_the_updater_leaves_the_clone_put_when_it_cannot_update(
         assert (home / "new-file.txt").read_text(encoding="utf-8") == edited
 
 
-# Round-three checks ---------------------------------------------------------
+# Round-three checks
 
 
 def _tag_a_tree(repo: Path) -> None:
@@ -1445,6 +1446,7 @@ def _worktree_snapshot(root: Path) -> dict[str, str]:
 
 
 def _commit_in(repo: Path, message: str) -> None:
+    """Commit every change in *repo* with an identity of the test's own."""
     git(
         [
             "-c",

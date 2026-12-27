@@ -70,6 +70,7 @@ def _arrange_home(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def _isolated_env(home: Path, apothem_home: Path) -> dict[str, str]:
+    """Return the host's environment with its own home and Apothem home."""
     env = dict(os.environ)
     env.pop("PYTHONPATH", None)
     env["PYTHONPATH"] = str(SRC_DIR)
@@ -82,6 +83,7 @@ def _isolated_env(home: Path, apothem_home: Path) -> dict[str, str]:
 def _run_install(
     home: Path, profile: Path, apothem_home: Path, *flags: str
 ) -> subprocess.CompletedProcess[str]:
+    """Run the install command in its own process, as a user does."""
     return subprocess.run(
         [
             sys.executable,

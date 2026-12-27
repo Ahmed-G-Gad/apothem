@@ -118,6 +118,7 @@ def _advisory_matchers(payload: dict[str, object]) -> set[str]:
 
 
 def _advisory_files(payload: dict[str, object], matcher: str) -> list[str]:
+    """Return the files the report lists for *matcher*, or an empty list."""
     advisory = payload["advisory"]
     assert isinstance(advisory, list)
     for entry in advisory:
@@ -126,7 +127,7 @@ def _advisory_files(payload: dict[str, object], matcher: str) -> list[str]:
     return []
 
 
-# --- Aggregate strict verdict: FAIL on a blocking finding -------------------
+# Aggregate strict verdict: FAIL on a blocking finding
 
 
 def test_strict_fail_on_blocking_violation(tmp_path: Path) -> None:
@@ -156,7 +157,7 @@ def test_strict_exit_nonzero_on_blocking_violation(tmp_path: Path) -> None:
     assert exit_code == gate.EXIT_FAIL
 
 
-# --- Representative advisory violations are reported (never silent) ----------
+# Representative advisory violations are reported (never silent)
 
 
 def test_advisory_violations_reported_not_gating(
@@ -194,7 +195,7 @@ def test_advisory_violations_reported_not_gating(
     assert payload["advisory_findings_present"] is True
 
 
-# --- Per-suffix scoping invariant -------------------------------------------
+# Per-suffix scoping invariant
 
 
 def test_per_suffix_scoping_md_not_bare_except_scanned(tmp_path: Path) -> None:
@@ -226,7 +227,7 @@ def test_matcher_applies_to_honors_suffix_map() -> None:
     assert gate._matcher_applies_to("hedging_grep", Path("x.md")) is True
 
 
-# --- Clean-tree case: PASS --------------------------------------------------
+# Clean-tree case: PASS
 
 
 def test_clean_tree_passes_strict(tmp_path: Path) -> None:
@@ -246,7 +247,7 @@ def test_clean_tree_passes_strict(tmp_path: Path) -> None:
     assert exit_code == gate.EXIT_PASS
 
 
-# --- Exemptions: .apothem/plans/ and conformity fixtures not corpus-scanned -
+# Exemptions: .apothem/plans/ and conformity fixtures not corpus-scanned -
 
 
 def test_plan_suite_and_fixture_paths_exempt(tmp_path: Path) -> None:
@@ -266,7 +267,7 @@ def test_plan_suite_and_fixture_paths_exempt(tmp_path: Path) -> None:
     assert "bare_except_grep" not in _advisory_matchers(payload)
 
 
-# --- Classification integrity -----------------------------------------------
+# Classification integrity
 
 
 def test_blocking_and_advisory_partition_grep_modules() -> None:
@@ -304,7 +305,7 @@ def test_blocking_matchers_green_over_clean_tree(tmp_path: Path, matcher: str) -
     assert matcher not in flagged
 
 
-# --- the strict split — advisory drift is load-bearing but non-gating -------
+# The strict split — advisory drift is load-bearing but non-gating
 
 
 def test_advisory_findings_present_reads_payload_flag() -> None:

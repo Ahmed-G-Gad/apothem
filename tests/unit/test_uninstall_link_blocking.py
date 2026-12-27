@@ -44,6 +44,7 @@ def claude(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def _link_folder(link: Path, target: Path) -> None:
+    """Make *link* lead to the folder *target*; on Windows it is a junction."""
     if sys.platform == "win32":
         import _winapi
 

@@ -22,6 +22,7 @@ def _run_hook(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> tuple[int, str]:
+    """Run the gate's hook on a write it warns about; return its code and output."""
     target = tmp_path / "rules" / "r.md"
     payload = {
         "tool_name": "Write",

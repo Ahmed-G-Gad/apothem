@@ -28,6 +28,7 @@ _SENTINEL = Path(".cursor") / "rules" / "apothem-rules.mdc"
 
 @pytest.fixture
 def profile(tmp_path: Path) -> Path:
+    """Write a small valid profile and return its path."""
     path = tmp_path / "profile.yaml"
     path.write_text(
         "identity:\n  name: Test User\n"

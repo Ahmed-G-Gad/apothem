@@ -29,6 +29,7 @@ _MCP_PROFILE: dict[str, Any] = {
 def _adapter(
     harness_id: str, home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> HarnessAdapter:
+    """Return the adapter of *harness_id* with *home* as the user's home."""
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.setenv("HERMES_HOME", str(home / ".hermes"))

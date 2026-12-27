@@ -176,6 +176,7 @@ _INSTALL_RUN = re.compile(
 
 
 def _install_steps() -> list[tuple[str, str, dict]]:
+    """Return each workflow step that installs Apothem: file, job and step."""
     found: list[tuple[str, str, dict]] = []
     for workflow in sorted((_REPO_ROOT / ".github" / "workflows").glob("*.yml")):
         doc = yaml.safe_load(workflow.read_text(encoding="utf-8"))

@@ -59,6 +59,7 @@ def _source_keys(cohort: str) -> set[str]:
 
 
 def _converted() -> list[tuple[str, str, Path]]:
+    """Return each converted harness and content kind, with its record's path."""
     rows = []
     for entry in iter_harness_entries():
         for cohort, status in sorted(entry.capability_status.items()):
@@ -100,6 +101,7 @@ _PLUGIN_MODES = {("claude_code", "commands"): "plugin_command_skills"}
 
 
 def _mode(harness: str, cohort: str) -> str:
+    """Return the install mode that puts *cohort* in place for *harness*."""
     rules = load_manifest()[harness]
     for entry in rules.install:
         if entry.source == _COHORT_SOURCES[cohort]:

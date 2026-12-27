@@ -19,6 +19,7 @@ _ROW = re.compile(r"^\| `/([a-z0-9-]+)` \| `(true|false)` \|", re.MULTILINE)
 
 
 def _table() -> dict[str, str]:
+    """Return the ``disable-model-invocation`` value the README gives each command."""
     readme = (_COMMANDS / "README.md").read_text(encoding="utf-8")
     start = readme.index("## Model invocation")
     end = readme.find("\n## ", start + 1)

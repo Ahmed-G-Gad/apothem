@@ -361,6 +361,7 @@ def _stage_installer(env: dict[str, str], installer: Path = INSTALLER) -> Path:
 
 
 def _run_installer(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run a copy of ``install.sh`` that sits outside a checkout."""
     installer_copy = _stage_installer(env)
     return subprocess.run(
         ["bash", str(installer_copy), "--yes"],
@@ -415,6 +416,7 @@ def _prepare_update(env: dict[str, str]) -> None:
 
 
 def _run_updater_sh(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run ``update.sh`` on an installed checkout."""
     _prepare_update(env)
     return subprocess.run(
         ["sh", str(UPDATER_SH)],
@@ -429,6 +431,7 @@ def _run_updater_sh(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
 
 
 def _run_updater_ps1(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run ``update.ps1`` on an installed checkout."""
     _prepare_update(env)
     assert _PWSH is not None
     return subprocess.run(
@@ -1071,7 +1074,7 @@ def test_updater_sends_an_archive_install_back_to_the_installer(
     assert f"Re-run {installer} with cosign and gpg on PATH" in plain, plain
 
 
-# --- an existing clone: fetch, check the tag, and only then check it out ----
+# An existing clone: fetch, check the tag, and only then check it out
 
 # A file the next fixture release adds, so a checkout of it shows.
 NEW_FILE = "new-in-release.txt"
@@ -1767,7 +1770,7 @@ def test_an_apothem_repo_that_reads_as_an_option_is_refused(
     assert not planted.exists(), plain
 
 
-# --- an existing clone that is not safe to update in place --------------------
+# An existing clone that is not safe to update in place
 
 
 def _assert_refused_before_fetch(
@@ -1777,6 +1780,7 @@ def _assert_refused_before_fetch(
     marker: str,
     env: dict[str, str],
 ) -> None:
+    """Fail unless the run stopped with *marker* before it fetched or moved a thing."""
     combined = result.stdout + result.stderr
     plain = _plain(combined)
     assert result.returncode != 0, combined
@@ -2439,7 +2443,7 @@ def test_the_commit_checked_out_is_the_one_whose_tag_was_checked(
     assert not (home / "planted.txt").exists(), combined
 
 
-# --- submodules, git's own programs, and the dry run ---------------------------
+# Submodules, git's own programs, and the dry run
 
 _COMMIT_AS = ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
 

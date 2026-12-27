@@ -439,7 +439,7 @@ def test_capabilities_yml_agrees_with_registry_matrix(
     )
 
 
-# --- CT-2: profile-fidelity verify (faithful vs drifted vs missing) ----------
+# CT-2: profile-fidelity verify (faithful vs drifted vs missing)
 
 _FIDELITY_PROFILE: dict = {
     "identity": {"name": "Ada Lovelace"},

@@ -74,6 +74,7 @@ class Setup:
 
 
 def _setup(surface: Surface, tmp_path: Path) -> Setup:
+    """Return the adapter, its scope and the file its hooks are registered in."""
     adapter = load_adapter_class(get_harness_entry(surface.public_id))()
     if surface.project_scope:
         project = tmp_path / "project"
@@ -118,6 +119,7 @@ def _signatures(handlers: list[dict[str, Any]]) -> list[str]:
 
 
 def _shell_isolated(command: str) -> bool:
+    """Tell whether a hook command starts Python with ``-E -s``."""
     tokens = shlex.split(command.removeprefix("& "))
     script = next(
         index

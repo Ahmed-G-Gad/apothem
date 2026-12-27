@@ -402,9 +402,7 @@ def test_a_name_in_another_letter_case_opens_as_the_host_does(project: Path) -> 
             read_project_bytes(project, upper)
 
 
-# ---------------------------------------------------------------------------
 # Reparse points that are not links (Windows)
-# ---------------------------------------------------------------------------
 
 
 @_WINDOWS_ONLY
@@ -560,9 +558,7 @@ def test_a_file_system_without_the_128_bit_id_gives_the_64_bit_index(
     assert volume == info.st_dev & 0xFFFFFFFF
 
 
-# ---------------------------------------------------------------------------
 # Handles: no folder stays open
-# ---------------------------------------------------------------------------
 
 
 def _count_handles(monkeypatch: pytest.MonkeyPatch) -> tuple[list[str], list[int]]:

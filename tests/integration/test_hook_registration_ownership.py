@@ -123,6 +123,7 @@ def _lookalikes(project: Path) -> list[str]:
 
 
 def _operator_doc(harness: Harness, project: Path) -> dict[str, object]:
+    """Return a hook file whose commands only look like Apothem's."""
     first, second, third, fourth = _lookalikes(project)
     if harness.shape == "claude":
 
@@ -184,7 +185,7 @@ def _empty_registration(harness: Harness) -> dict[str, object]:
     return {"hooks": {}} if harness.shape == "claude" else {"version": 1, "hooks": {}}
 
 
-# --- an operator's lookalike hooks ---------------------------------------------------
+# An operator's lookalike hooks
 
 
 @ALL
@@ -208,7 +209,7 @@ def test_an_operators_lookalike_hooks_inside_the_project_survive_every_step(
     assert _apothems(_load(harness, project)) == []
 
 
-# --- a renamed, moved or cloned project --------------------------------------------
+# A renamed, moved or cloned project
 
 
 @ALL
@@ -253,7 +254,7 @@ def test_a_teammates_entry_in_a_committed_file_is_replaced_not_added_to(
     assert "/home/mate/work/app" not in target.read_text(encoding="utf-8")
 
 
-# --- verify -------------------------------------------------------------------------
+# Verify
 
 
 @ALL
@@ -279,7 +280,7 @@ def test_verify_fails_once_apothems_entries_are_gone(
     assert adapter.verify(project=project) is True
 
 
-# --- an uninstall that cannot read the file -------------------------------------------
+# An uninstall that cannot read the file
 
 
 @ALL
@@ -303,10 +304,11 @@ def test_an_uninstall_that_cannot_read_the_file_says_so(
         assert "by hand" in result.message
 
 
-# --- paths the shell would misread ------------------------------------------------------
+# Paths the shell would misread
 
 
 def _try_mkdir(parent: Path, name: str) -> Path:
+    """Create a folder, or skip the test when the file system refuses its name."""
     path = parent / name
     try:
         path.mkdir()
@@ -388,7 +390,7 @@ def test_an_interpreter_path_the_shell_would_misread_is_refused(
     assert not (project / ".kiro").exists()
 
 
-# --- backups and an emptied file ---------------------------------------------------------
+# Backups and an emptied file
 
 
 @NATIVE_FILES
@@ -430,10 +432,11 @@ def test_a_grok_build_file_the_operator_left_with_nothing_in_it_is_deleted_after
     assert Path(result.backup_path).read_bytes() == before
 
 
-# --- the Windows forms ---------------------------------------------------------------------
+# The Windows forms
 
 
 def _pwsh() -> str:
+    """Return the path of PowerShell 7, or skip the test when it does not start."""
     exe = shutil.which("pwsh")
     if exe is None:
         pytest.skip("PowerShell 7 (pwsh) is not installed")
@@ -449,6 +452,7 @@ def _pwsh() -> str:
 
 
 def _run_in(shell: list[str], tmp_path: Path, project: Path, payload: object) -> str:
+    """Run a hook's command line through *shell* and return its output."""
     done = subprocess.run(
         shell,
         input=json.dumps(payload),

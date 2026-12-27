@@ -140,6 +140,7 @@ def test_explicit_project_takes_precedence_over_derivation(
 
 
 def _refusal(path: Path) -> MaterializationResult:
+    """Return the result of an uninstall that stopped at a link on the way to *path*."""
     return MaterializationResult(
         outcome="error",
         operation="surgical_uninstall",

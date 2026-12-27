@@ -32,6 +32,11 @@ _VERSION_TOKEN: Final[re.Pattern[str]] = re.compile(
 
 
 def _source_payloads() -> set[str]:
+    """List the source files a built distribution must carry.
+
+    One file stands for each kind of content. The files each harness names in
+    the registry and the vendored schema data are listed in full.
+    """
     required = {
         "src/apothem/agents/README.md",
         "src/apothem/commands/plan-spec.md",
@@ -67,6 +72,7 @@ def _wheel_payload_name(source_path: str) -> str:
 
 
 def _sdist_member_names(sdist: Path) -> set[str]:
+    """List the members of *sdist* without their leading release folder."""
     with tarfile.open(sdist, "r:gz") as archive:
         names = set()
         for name in archive.getnames():
@@ -77,6 +83,7 @@ def _sdist_member_names(sdist: Path) -> set[str]:
 
 
 def _build_dist(tmp_path: Path) -> Path:
+    """Build the wheel and the sdist from this checkout and return their folder."""
     if importlib.util.find_spec("build") is None:
         pytest.skip("python build module unavailable on this host")
     out = tmp_path / "dist-build"

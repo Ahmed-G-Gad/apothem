@@ -30,6 +30,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``conventional_commit_grep``."""
     spec = importlib.util.spec_from_file_location(
         "conventional_commit_grep", _GREP_PATH
     )
@@ -106,6 +107,8 @@ def test_genuine_non_imperative_still_flagged(subject: str) -> None:
 
 
 def _init_git_repo(root: Path, subject: str) -> None:
+    """Start a repository in *root* with one commit whose subject is *subject*."""
+
     # Host git config stays out: a signing setting or a global commit-msg
     # hook would break the commit, the drifting subjects most of all.
     def _git(*args: str) -> None:
@@ -145,6 +148,7 @@ def test_check_repo_fails_on_drifting_head(tmp_path: Path) -> None:
 
 
 def _hermetic_check_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Give the check an environment without the host's git settings."""
     # git in the check reads os.environ: give it the shared hermetic
     # environment, so the host's git configuration cannot change the result.
     env = hermetic_git_env()
@@ -156,6 +160,7 @@ def _hermetic_check_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _git_in(root: Path, *args: str) -> None:
+    """Run git in *root* without the host's settings; a failure raises."""
     subprocess.run(
         ["git", *args],
         cwd=str(root),

@@ -71,9 +71,7 @@ def test_the_corpus_has_42_emitted_command_skills() -> None:
     assert len(_EMITTED) == 42
 
 
-# --------------------------------------------------------------------------
 # The pure emission
-# --------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("path", _EMITTED[::6], ids=lambda p: p.stem)
@@ -150,9 +148,7 @@ def test_the_note_reserve_covers_a_140_character_root() -> None:
     assert len(note.encode("utf-8")) <= split_mod.NOTE_RESERVE_BYTES
 
 
-# --------------------------------------------------------------------------
 # A real install
-# --------------------------------------------------------------------------
 
 
 def test_plan_execute_is_a_slim_skill_with_step_files(claude_root: Path) -> None:

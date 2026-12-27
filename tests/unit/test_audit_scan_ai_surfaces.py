@@ -73,7 +73,7 @@ def _section(
     )
 
 
-# --- parse_headings ---------------------------------------------------------
+# Parse_headings
 
 
 def test_parse_headings_empty_content_yields_nothing() -> None:
@@ -117,7 +117,7 @@ def test_parse_headings_line_numbers_are_one_based() -> None:
     assert blocks[0].line_start == 2
 
 
-# --- heading_text_matches ---------------------------------------------------
+# Heading_text_matches
 
 
 def test_heading_text_matches_is_case_insensitive_substring() -> None:
@@ -135,7 +135,7 @@ def test_heading_text_matches_empty_keywords_never_matches() -> None:
     assert not heading_text_matches("Anything", ())
 
 
-# --- body_signature_count ---------------------------------------------------
+# Body_signature_count
 
 
 def test_body_signature_count_is_case_sensitive() -> None:
@@ -153,7 +153,7 @@ def test_body_signature_count_counts_distinct_signatures_not_occurrences() -> No
     assert body_signature_count("MUST and SHOULD", ("MUST", "SHOULD")) == 2
 
 
-# --- detect_section_presence ------------------------------------------------
+# Detect_section_presence
 
 
 def test_detect_presence_heading_keyword_wins() -> None:
@@ -224,7 +224,7 @@ def test_detect_presence_on_empty_document_is_absent() -> None:
     assert detect_section_presence(_section(), [], "") == PRESENCE_ABSENT
 
 
-# --- scan_surface -----------------------------------------------------------
+# Scan_surface
 
 
 def _descriptor(path: str = "AGENTS.md") -> SurfaceDescriptor:
@@ -294,7 +294,7 @@ def test_scan_surface_digest_is_content_addressed(tmp_path: Path) -> None:
     assert first.sha256 == second.sha256
 
 
-# --- coherence --------------------------------------------------------------
+# Coherence
 
 
 def _scan(content: str, path: str = "AGENTS.md") -> SurfaceScan:
@@ -419,7 +419,7 @@ def test_build_coherence_map_keys_each_unordered_pair_once() -> None:
     assert "AGENTS.md__vs__CLAUDE.md" in coherence
 
 
-# --- build_authoring_plan ---------------------------------------------------
+# Build_authoring_plan
 
 
 def _absent_scan(path: str, *, mandatory: bool) -> SurfaceScan:

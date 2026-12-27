@@ -24,6 +24,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``no_global_plans_grep``."""
     spec = importlib.util.spec_from_file_location("no_global_plans_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -37,6 +38,7 @@ _MOD: Final[ModuleType] = _load()
 
 
 def _git_init(repo: Path) -> None:
+    """Start a git repository in *repo* that can commit without the host's identity."""
     subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
     subprocess.run(
         ["git", "config", "user.email", "test@example.com"], cwd=repo, check=True

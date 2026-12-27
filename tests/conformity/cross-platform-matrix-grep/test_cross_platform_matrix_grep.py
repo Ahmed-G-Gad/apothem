@@ -25,6 +25,7 @@ _FIXTURE_DIR: Final[Path] = Path(__file__).resolve().parent
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file as ``cross_platform_matrix_grep``."""
     spec = importlib.util.spec_from_file_location(
         "cross_platform_matrix_grep", _GREP_PATH
     )

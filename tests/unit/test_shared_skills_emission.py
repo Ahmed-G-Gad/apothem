@@ -59,6 +59,7 @@ def _sources() -> dict[str, Path]:
 
 
 def _frontmatter(path: Path) -> dict[str, object]:
+    """Return the frontmatter of *path*, which must have one."""
     parts = split_frontmatter(path.read_text(encoding="utf-8"))
     assert parts is not None, path
     block = "\n".join(parts[0].strip().split("\n")[1:-1])
@@ -77,6 +78,8 @@ def _digests(root: Path) -> dict[str, str]:
 
 @dataclass(frozen=True)
 class _Installed:
+    """The homes in which the two tools were installed."""
+
     codex: Path
     grok_build: Path
 

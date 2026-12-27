@@ -44,6 +44,7 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
 
 
 def _argvs(world: dict[str, Path]) -> list[list[str]]:
+    """Return one ``--json`` call per command, in an order that lets each run."""
     project = str(world["project"])
     return [
         ["harnesses", "show", "claude-code", "--json"],

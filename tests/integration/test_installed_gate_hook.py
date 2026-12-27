@@ -31,6 +31,7 @@ pytestmark = pytest.mark.skipif(
 
 
 def _engine_env(home: Path) -> dict[str, str]:
+    """Return the environment for the CLI, with *home* as the home."""
     env = {
         key: value
         for key, value in os.environ.items()
@@ -43,6 +44,7 @@ def _engine_env(home: Path) -> dict[str, str]:
 
 
 def _engine(home: Path, *args: str) -> None:
+    """Run an ``apothem`` command that must succeed."""
     completed = subprocess.run(
         [sys.executable, "-m", "apothem", *args],
         env=_engine_env(home),
@@ -64,6 +66,7 @@ def installed_home(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def _gate_command(home: Path, matcher: str) -> list[str]:
+    """Return the command line the install registered for *matcher*."""
     settings = json.loads((home / ".claude" / "settings.json").read_text("utf-8"))
     for group in settings["hooks"]["PreToolUse"]:
         if group["matcher"] != matcher:
@@ -78,6 +81,7 @@ def _gate_command(home: Path, matcher: str) -> list[str]:
 def _run_hook(
     home: Path, argv: list[str], payload: dict[str, object]
 ) -> subprocess.CompletedProcess[str]:
+    """Run the registered command as Claude Code does, with *home* as the home."""
     env = {
         key: value
         for key, value in os.environ.items()

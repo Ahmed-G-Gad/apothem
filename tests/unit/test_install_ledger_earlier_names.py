@@ -28,6 +28,7 @@ from apothem.lib.install_ledger import (
 
 
 def _record(harness: str, root: Path, path: str) -> LedgerRecord:
+    """Return an install record of *harness* with one file."""
     return LedgerRecord.create(
         harness=harness,
         root=root,

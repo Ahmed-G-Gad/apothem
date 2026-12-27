@@ -22,6 +22,7 @@ CONTENT_ROOT = REPO_ROOT / "src" / "apothem"
 
 
 def _load() -> ModuleType:
+    """Load the script from its file, as the module ``validate_ecosystem``."""
     spec = importlib.util.spec_from_file_location("validate_ecosystem", VALIDATOR)
     assert spec is not None
     assert spec.loader is not None
@@ -42,6 +43,7 @@ def _check(content_root: Path) -> tuple[int, int, str]:
 
 
 def _artifact(root: Path, rel: str, description: str) -> None:
+    """Write a file at *rel* whose frontmatter has *description*."""
     path = root / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
@@ -55,6 +57,7 @@ def test_cap_is_250() -> None:
 
 
 def _shipped_artifact_count() -> int:
+    """Count the shipped skills, commands and agents that have frontmatter."""
     paths = (
         list(CONTENT_ROOT.glob("skills/*/SKILL.md"))
         + list(CONTENT_ROOT.glob("commands/*.md"))

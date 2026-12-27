@@ -15,7 +15,7 @@ import pytest
 
 from apothem.lib import atomic_io
 
-# --- write_bytes_atomically --------------------------------------------------
+# Write_bytes_atomically
 
 
 def test_write_bytes_atomically_writes_and_creates_parents(tmp_path: Path) -> None:
@@ -77,7 +77,7 @@ def test_new_file_is_created_owner_only(tmp_path: Path) -> None:
     assert stat.S_IMODE(target.stat().st_mode) == 0o600
 
 
-# --- _replace_with_retry (win32 transient PermissionError) --------------------
+# _replace_with_retry (win32 transient PermissionError)
 
 
 def test_replace_retries_transient_permission_error_on_win32(
@@ -158,7 +158,7 @@ def test_replace_does_not_retry_on_posix(
     assert target.read_bytes() == b"ORIGINAL"
 
 
-# --- append_line_durably -----------------------------------------------------
+# Append_line_durably
 
 
 def test_append_line_durably_appends_records(tmp_path: Path) -> None:
@@ -196,7 +196,7 @@ def test_concurrent_appends_under_lock_do_not_interleave(tmp_path: Path) -> None
     )
 
 
-# --- advisory_lock -----------------------------------------------------------
+# Advisory_lock
 
 
 def test_advisory_lock_serializes_contending_threads(tmp_path: Path) -> None:

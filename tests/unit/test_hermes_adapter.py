@@ -260,7 +260,7 @@ def test_uninstall_without_a_shared_profile_leaves_the_legacy_block(
     assert yaml.safe_load(legacy_install.read_text(encoding="utf-8")) == doc
 
 
-# --- remote MCP servers -------------------------------------------------------
+# Remote MCP servers
 
 _REMOTE_PROFILE: dict[str, Any] = {
     "mcp_servers": {
@@ -314,7 +314,7 @@ def test_update_replaces_the_type_key_an_earlier_install_wrote(
     assert _config(home) == {"mcp_servers": mine}
 
 
-# --- skills.external_dirs ----------------------------------------------------
+# Skills.external_dirs
 #
 # Hermes lists skills.external_dirs last in its precedence order (project
 # skills, then ~/.hermes/skills/, then skills.create_dir, then the external
@@ -663,7 +663,7 @@ def test_install_refuses_a_skills_value_of_the_wrong_shape(
     assert _config_path(home).read_bytes() == before
 
 
-# --- skills.auto_load -----------------------------------------------------------
+# Skills.auto_load
 #
 # Hermes loads every skill the list names in full at the start of each new session
 # (https://hermesagent.com/docs/user-guide/cli, read 2026-12-25). The adapter names

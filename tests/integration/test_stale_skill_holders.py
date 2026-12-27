@@ -80,7 +80,7 @@ def _conflicts(run) -> list[Path]:  # the run type is internal
     return [Path(r.path) for r in run.results if r.operation == "skill_conflict"]
 
 
-# --- an install folder that exists but holds no Apothem files ---------------
+# An install folder that exists but holds no Apothem files
 
 
 def test_an_emptied_project_counts_as_gone(tmp_path: Path) -> None:
@@ -261,7 +261,7 @@ def test_a_root_whose_files_cannot_be_read_is_not_live(
     assert conflict.operation == "skill_conflict"
 
 
-# --- a drive or share that does not answer ----------------------------------
+# A drive or share that does not answer
 
 
 def _stat_raising(monkeypatch: pytest.MonkeyPatch, path: Path, error: OSError) -> None:
@@ -344,7 +344,7 @@ def test_an_unreachable_root_still_vouches_for_a_folder_as_it_wrote_it(
     assert "New body." in (_skills() / "alpha" / "SKILL.md").read_text("utf-8")
 
 
-# --- what "exactly as recorded" means ---------------------------------------
+# What "exactly as recorded" means
 
 
 def test_a_file_added_to_the_folder_makes_it_unproven(
@@ -397,7 +397,7 @@ def test_a_link_inside_the_skill_folder_makes_it_unproven(
     assert "Body of alpha." in (folder / "SKILL.md").read_text("utf-8")
 
 
-# --- a project at the home folder, and one installed again in place ----------
+# A project at the home folder, and one installed again in place
 
 
 def test_a_project_at_the_home_folder_does_not_stay_live_through_shared_folders(

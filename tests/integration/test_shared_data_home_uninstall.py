@@ -32,6 +32,7 @@ def _isolate_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _record(record_id: str) -> MemoryRecord:
+    """Return a memory record with the id *record_id*."""
     return MemoryRecord(
         id=record_id,
         title="shared record",

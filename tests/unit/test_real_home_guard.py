@@ -162,7 +162,7 @@ _UNDERSCORE_EXPORTS = {
 #: The functions the pytester session collects, and the suite does not.
 _CASE_PREFIX = "case_"
 
-# --- The probe folder the cases build ----------------------------------------
+# The probe folder the cases build
 
 #: Puts the repo root on ``sys.path`` for the import that follows it.
 _REPO_ON_PATH = f"""\
@@ -476,7 +476,7 @@ _ROOT_NAMES = {
     "the backup root (install_driver.BACKUP_ROOT)",
 }
 
-# --- In the suite -------------------------------------------------------------
+# In the suite
 
 
 def _suite_conftest(config: pytest.Config) -> ModuleType:
@@ -1537,7 +1537,7 @@ def test_the_pytester_cases_pass(tmp_path: Path) -> None:
     assert f"{len(cases)} passed" in done.stdout, report
 
 
-# --- In the pytester session --------------------------------------------------
+# In the pytester session
 
 
 @pytest.fixture
@@ -1622,6 +1622,7 @@ def _assert_stopped_at_setup(
     pytester: pytest.Pytester,
     missing: tuple[str, ...] = _ISOLATION,
 ) -> None:
+    """Check that the guard stopped both probes for want of the fixtures *missing*."""
     _assert_stopped_at_setup_by(
         result, pytester, f"missing isolation fixtures: {', '.join(missing)}"
     )
@@ -1630,6 +1631,7 @@ def _assert_stopped_at_setup(
 def _assert_stopped_at_setup_by(
     result: pytest.RunResult, pytester: pytest.Pytester, line: str
 ) -> None:
+    """Check that both probes stopped with *line* before any fixture ran."""
     result.assert_outcomes(errors=2)
     assert _written(pytester, _FIXTURE_SENTINELS) == []
     assert _written(pytester, _SENTINELS) == []

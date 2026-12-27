@@ -113,6 +113,7 @@ _HELP_COMMANDS = (
 
 
 def _path_variants(value: Path) -> set[str]:
+    """Return every spelling of a path that the CLI's output can hold."""
     bases = {str(value), str(value.resolve())}
     variants: set[str] = set()
     for base in bases:
@@ -129,6 +130,7 @@ def _path_variants(value: Path) -> set[str]:
 
 
 def _normalize_text(text: str, *, home: Path) -> str:
+    """Return *text* with each path of this machine replaced by its token."""
     # Three machine-specific roots are tokenized: the scratch home, the temp
     # root, and the apothem package source root (embedded in plan `source`
     # fields that `diff` echoes). They can nest — the scratch home always sits
@@ -306,6 +308,7 @@ def _pinned_tool_probe(scratch: Path, home: Path) -> Iterator[None]:
 
 @contextlib.contextmanager
 def _isolated_home() -> Iterator[Path]:
+    """Yield an empty home that Apothem uses until the block ends."""
     scratch = Path(tempfile.mkdtemp(prefix="dx2-cli-"))
     home = scratch / "home"
     home.mkdir(parents=True, exist_ok=True)

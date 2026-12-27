@@ -132,6 +132,10 @@ class _Doc:
 
 @st.composite
 def _documents(draw: st.DrawFn) -> _Doc:
+    """Draw a file with text, markers in code and, at times, a real block.
+
+    A real block is written as release 1.5.0 wrote it.
+    """
     plain_only = draw(st.booleans())
     pool = _PLAIN if plain_only else _PLAIN + _CODE
     before = draw(st.lists(st.sampled_from(pool), max_size=5))
@@ -207,6 +211,11 @@ def _pairable(text: str) -> bool:
 
 
 def _check_merge(doc: _Doc, out: str, body: str, *, recorded: bool) -> None:
+    """Check that a merge kept the file, replaced its block or added one at the end.
+
+    It may add one only when the file has no block of its own, or has no install
+    record and gets a new rule body.
+    """
     if out == doc.text:
         return
     if doc.real is None:

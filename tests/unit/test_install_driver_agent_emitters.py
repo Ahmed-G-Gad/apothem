@@ -131,6 +131,7 @@ def _register(
     remove_stale_markdown: bool = False,
     exclude: frozenset[str] = frozenset(),
 ) -> tuple[AgentEmitter, InstallEntry]:
+    """Register an agent writer for the test; return it and an entry that uses it."""
     emitter = AgentEmitter(
         "probe_agents",
         lambda path: f"native {path.stem}\n",

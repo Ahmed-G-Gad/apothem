@@ -339,6 +339,7 @@ class TestEvalGuardPredicate:
 
     @staticmethod
     def _command_values(command: str) -> dict[str, str] | None:
+        """Return the values the dynamic-evaluation guard finds in a shell command."""
         payload: dict[str, object] = {
             "cwd": str(_HOOKS_DIR),
             "tool_name": "Bash",

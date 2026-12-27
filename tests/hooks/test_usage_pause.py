@@ -40,6 +40,7 @@ def profile(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
 
 
 def _status(five_hour: float, *, resets_at: float = _NOW + 3600) -> dict[str, object]:
+    """Return the status-line payload with *five_hour* percent of the limit used."""
     return {
         "rate_limits": {
             "five_hour": {"used_percentage": five_hour, "resets_at": resets_at},

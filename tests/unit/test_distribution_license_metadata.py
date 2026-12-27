@@ -24,6 +24,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _vendored_license_ids() -> set[str]:
+    """Return the license ids that ``REUSE.toml`` gives the vendored packages."""
     tomllib = pytest.importorskip("tomllib")
     reuse = tomllib.loads((_REPO_ROOT / "REUSE.toml").read_text(encoding="utf-8"))
     ids: set[str] = set()

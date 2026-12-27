@@ -97,6 +97,7 @@ def _folders(directory: Path) -> set[str]:
 
 
 def _source_files(cohort: str) -> set[str]:
+    """List the files of *cohort* that an install ships, relative to its folder."""
     root = install_driver.APOTHEM_SRC / cohort
     return {
         path.relative_to(root).as_posix()

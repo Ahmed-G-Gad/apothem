@@ -52,6 +52,7 @@ def _computer_use(harness_id: str) -> dict[str, str]:
 
 
 def _pin_section(harness_id: str) -> str:
+    """Return the computer-use section of a harness's pin file."""
     pin = (_package(harness_id) / "STANDARD-CONVENTION-PIN.md").read_text(
         encoding="utf-8"
     )

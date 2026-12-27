@@ -17,6 +17,7 @@ VALIDATOR = REPO_ROOT / "scripts" / "dev" / "validate_ecosystem.py"
 
 
 def _run_option_annotation(root: Path) -> subprocess.CompletedProcess[str]:
+    """Run only the option-annotation check on *root*."""
     return subprocess.run(
         [
             sys.executable,

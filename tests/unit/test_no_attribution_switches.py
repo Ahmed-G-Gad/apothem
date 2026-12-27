@@ -23,6 +23,7 @@ from apothem.harnesses.qwen_code.materializer import materialize_native_config
 def _adapter(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> tuple[QwenCodeAdapter, Path]:
+    """Return a Qwen Code adapter whose settings file is in *tmp_path*."""
     adapter = QwenCodeAdapter()
     target = tmp_path / "settings.json"
     monkeypatch.setattr(type(adapter), "output_path", property(lambda self: target))

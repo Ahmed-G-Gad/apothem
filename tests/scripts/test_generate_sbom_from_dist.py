@@ -60,6 +60,7 @@ Requires-Dist: pytest>=9; extra == "dev"
 
 
 def _dist(tmp_path: Path, *, vendored: tuple[str, ...] = VENDORED_PATHS) -> Path:
+    """Return a folder with a small wheel and sdist that carry *vendored*."""
     dist = tmp_path / "dist"
     dist.mkdir()
     with zipfile.ZipFile(dist / f"apothem-{VERSION}-py3-none-any.whl", "w") as wheel:

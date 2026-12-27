@@ -28,6 +28,10 @@ pytestmark = pytest.mark.skipif(
 
 
 def _env(tmp_path: Path, *, no_color: bool) -> dict[str, str]:
+    """Return variables that make the script stop early, at a source it refuses.
+
+    The source is an empty folder, so nothing is downloaded or installed.
+    """
     empty = tmp_path / "not-a-source"
     empty.mkdir(exist_ok=True)
     env = {
@@ -46,6 +50,7 @@ def _env(tmp_path: Path, *, no_color: bool) -> dict[str, str]:
 
 
 def _run_piped(script: str, env: dict[str, str]) -> str:
+    """Run *script* with its output in a pipe and return that output."""
     result = subprocess.run(
         ["sh", str(_INSTALLER_DIR / script), "--yes"],
         stdin=subprocess.DEVNULL,
@@ -60,6 +65,7 @@ def _run_piped(script: str, env: dict[str, str]) -> str:
 
 
 def _run_on_terminal(script: str, env: dict[str, str]) -> str:
+    """Run *script* with its output on a pseudo-terminal and return that output."""
     import pty
 
     leader, follower = pty.openpty()

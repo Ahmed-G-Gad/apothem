@@ -165,7 +165,7 @@ def test_capabilities_sub_agent_dispatch_is_false() -> None:
     assert capabilities["sub_agent_dispatch"] is False
 
 
-# --- ZCode and the model-mapping conflict -----------------------------------
+# ZCode and the model-mapping conflict
 #
 # Z.ai ships a first-party coding tool, ZCode, which its documentation calls an
 # "Agentic Development Environment". The adapter configures GLM as a model

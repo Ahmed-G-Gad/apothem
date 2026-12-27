@@ -63,7 +63,7 @@ def _isolate_backup_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", tmp_path / "apothem-backups")
 
 
-# --- 20.2 record-on-install --------------------------------------------------
+# 20.2 record-on-install
 
 
 def test_record_on_install_single_file_adapter(
@@ -157,7 +157,7 @@ def test_two_profiles_produce_two_install_records(
     assert len(install_records) == 2
 
 
-# --- 20.3 drift --------------------------------------------------------------
+# 20.3 drift
 
 
 def test_uninstall_under_manifest_drift_neither_strands_nor_over_removes(
@@ -236,7 +236,7 @@ def test_uninstall_under_manifest_drift_neither_strands_nor_over_removes(
     assert "keep operator prose" in remaining
 
 
-# --- 20.4 no-residue across all 20 adapters ----------------------------------
+# 20.4 no-residue across all 20 adapters
 
 
 def _is_project_scope(entry: HarnessRegistryEntry) -> bool:
@@ -343,7 +343,7 @@ def _load_adapter_class(entry: HarnessRegistryEntry) -> type[HarnessAdapter]:
     return getattr(module, entry.adapter_class_name)
 
 
-# --- ledger durability (failure injection) -----------------------------------
+# Ledger durability (failure injection)
 
 
 def test_read_records_skips_truncated_trailing_fragment(tmp_path: Path) -> None:

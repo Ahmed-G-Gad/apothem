@@ -118,7 +118,7 @@ def test_the_pytester_cases_pass(tmp_path: Path) -> None:
     assert f"{len(cases)} passed" in done.stdout, report
 
 
-# --- In the pytester session --------------------------------------------------
+# In the pytester session
 
 
 @pytest.fixture

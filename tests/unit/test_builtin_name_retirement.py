@@ -50,6 +50,7 @@ def _earlier_qwen_install(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _earlier_claude_install(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Install Claude Code as a release that still had the colliding names did."""
     current = load_manifest()["claude_code"]
     earlier = replace(current, install=[*current.install, *current.retired], retired=[])
     with monkeypatch.context() as patch:

@@ -93,6 +93,7 @@ def _lines(anchor: Path) -> list[str]:
 
 
 def _message(payload: dict[str, Any], anchor: Path) -> str:
+    """Return the one warning about *anchor* that says how to fix its markers."""
     [message] = [
         str(warning["message"])
         for warning in payload["warnings"]

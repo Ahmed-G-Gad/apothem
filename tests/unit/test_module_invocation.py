@@ -112,9 +112,7 @@ def test_hooks_dispatch_importable_with_main() -> None:
     assert "ok" in result.stdout
 
 
-# -----------------------------------------------------------------------
 # Host prerequisites and the vendored dependency path.
-# -----------------------------------------------------------------------
 
 #: Packages the engine imports from the host interpreter (not vendored), and
 #: the third-party modules ``rich`` itself needs at import time.

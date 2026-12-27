@@ -40,6 +40,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``semver_stability_grep``."""
     spec = importlib.util.spec_from_file_location("semver_stability_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -155,6 +156,7 @@ def _init_text(version: str) -> bytes:
 
 
 def _hermetic_git(monkeypatch: pytest.MonkeyPatch, global_config: Path) -> None:
+    """Hide the host's git settings from the check, bar those in *global_config*."""
     # git in the check reads os.environ: give it the shared hermetic
     # environment, with a temp global config in place of the null device.
     env = hermetic_git_env()
@@ -200,6 +202,7 @@ def _package_below_top(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def _stage(repo: Path) -> None:
+    """Add every file in *repo* to git's index."""
     subprocess.run(
         ["git", "add", "."],
         cwd=str(repo),

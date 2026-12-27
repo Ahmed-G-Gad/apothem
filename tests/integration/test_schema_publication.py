@@ -31,6 +31,7 @@ def _workflow() -> dict:
 
 
 def _schema_step() -> dict:
+    """Return the one build step that copies the schemas into the built site."""
     steps = _workflow()["jobs"]["build"]["steps"]
     matches = [
         step for step in steps if "site/dist/schemas" in str(step.get("run", ""))

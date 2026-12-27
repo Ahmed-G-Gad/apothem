@@ -91,6 +91,7 @@ def _ours(doc: dict[str, object]) -> list[str]:
 
 
 def _write_operator_file(project: Path) -> dict[str, object]:
+    """Write a hook file with hooks and a key of the user's own, and return it."""
     operator: dict[str, object] = {
         "version": 1,
         "x-team": {"owner": "platform"},
@@ -134,6 +135,7 @@ def _run(command: str, payload: dict[str, object], project: Path, state: Path) -
 
 
 def _start_payload(project: Path, conversation: str = "c-1") -> dict[str, object]:
+    """Return what Grok Build sends when a session starts."""
     return {
         "conversation_id": conversation,
         "session_id": conversation,
@@ -145,7 +147,7 @@ def _start_payload(project: Path, conversation: str = "c-1") -> dict[str, object
     }
 
 
-# --- what is written -------------------------------------------------------------
+# What is written
 
 
 def test_install_writes_the_exact_registration(tmp_path: Path) -> None:
@@ -239,7 +241,7 @@ def test_no_user_level_hook_file_is_written(tmp_path: Path) -> None:
     assert not (project / ".claude").exists()
 
 
-# --- the command, run the way Grok Build runs it -------------------------------------
+# The command, run the way Grok Build runs it
 
 
 def test_the_registered_command_works_when_run_the_way_grok_build_runs_it(
@@ -304,7 +306,7 @@ def test_the_registered_command_stays_silent_and_fails_open(tmp_path: Path) -> N
     assert disabled.stdout == ""
 
 
-# --- the operator's file ---------------------------------------------------------
+# The operator's file
 
 
 def test_operator_entries_and_keys_survive_install_update_and_uninstall(
@@ -495,7 +497,7 @@ def test_the_refusal_shows_in_a_dry_run(tmp_path: Path) -> None:
     assert _file(project).read_text(encoding="utf-8") == commented
 
 
-# --- the support trees of the adapters that share a project ----------------------
+# The support trees of the adapters that share a project
 
 
 def test_each_adapter_keeps_its_own_support_tree(tmp_path: Path) -> None:
@@ -515,7 +517,7 @@ def test_each_adapter_keeps_its_own_support_tree(tmp_path: Path) -> None:
     assert _adapter("windsurf").is_installed(project=project) is True
 
 
-# --- preview and verify ------------------------------------------------------------
+# Preview and verify
 
 
 def test_dry_run_writes_nothing_and_previews_the_rendered_registration(
@@ -557,7 +559,7 @@ def test_verify_reads_the_registration(tmp_path: Path) -> None:
     assert adapter.verify(project=project) is False
 
 
-# --- the manifest ------------------------------------------------------------------
+# The manifest
 
 
 def test_the_manifest_entries_for_hooks() -> None:

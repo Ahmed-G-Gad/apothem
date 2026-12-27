@@ -56,6 +56,7 @@ def claude(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def _link_folder(link: Path, target: Path) -> None:
+    """Make *link* lead to the folder *target*; on Windows it is a junction."""
     if sys.platform == "win32":
         import _winapi
 
@@ -2722,7 +2723,7 @@ def test_each_warning_for_a_marker_left_in_a_file_carries_marker_left(
     assert blocks.endless_block_warning(whole, "surgical_uninstall") is None
 
 
-# --- the marker caveat on every path, and the grade of a retry ---------------
+# The marker caveat on every path, and the grade of a retry
 
 _FIX_MARKED_FIRST = (
     "Before you run apothem update, fix the 1 file(s) whose warnings name a "
@@ -3007,7 +3008,7 @@ def test_the_update_step_says_to_remove_another_block_first_not_that_it_is_kept(
     assert f"Before you run apothem update, {another}" in str(kept["message"])
 
 
-# --- a marker pair no rule can place ------------------------------------------
+# A marker pair no rule can place
 
 _SPLIT = (
     f"{APOTHEM_BLOCK_BEGIN}\nop text A\n```\n{APOTHEM_BLOCK_END}\n```\nop text B\n\n"

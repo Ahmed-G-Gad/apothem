@@ -40,6 +40,7 @@ _PROFILE = (
 
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Return a home that holds only a profile, and work in the folder above it."""
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
@@ -896,6 +897,7 @@ def _fake_install(
 def _read_hooks(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, windows: bool = False
 ) -> _doctor_hooks.RegisteredHooks:
+    """Return the Copilot hooks found in *tmp_path*, as read on the given system."""
     monkeypatch.setattr(_doctor_hooks, "_on_windows", lambda: windows)
     hooks = _doctor_hooks.registered_hooks(
         "github_copilot", root=tmp_path, project=True
@@ -3054,6 +3056,7 @@ class TestPluginHookShell:
 
     @pytest.fixture
     def claude_dir(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+        """Return a Claude folder with the plugin on and no Git Bash to be found."""
         folder = tmp_path / "claude"
         folder.mkdir()
         (folder / "settings.json").write_text(

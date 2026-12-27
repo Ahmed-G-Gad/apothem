@@ -28,6 +28,7 @@ from apothem.schemas import skill_schema_path
 
 
 def _write_profile(tmp_path: Path) -> Path:
+    """Write a profile that turns learning on, with thresholds one session can reach."""
     path = tmp_path / "profile.yaml"
     path.write_text(
         "identity:\n"

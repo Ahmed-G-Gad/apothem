@@ -28,6 +28,7 @@ _FOREIGN_SCRIPT = {"type": "command", "command": "/usr/local/bin/my-guard.sh"}
 
 
 def _seed(harness_root: Path, legacy_handler: dict[str, object]) -> Path:
+    """Write settings with three hooks of the user's and one old hook of Apothem's."""
     harness_root.mkdir(parents=True)
     settings = harness_root / "settings.json"
     settings.write_text(

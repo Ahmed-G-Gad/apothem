@@ -17,6 +17,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``link_check``."""
     spec = importlib.util.spec_from_file_location("link_check", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -97,7 +98,7 @@ def test_bodies_without_links_pass(tmp_path: Path, body: str) -> None:
     assert result.external_count == 0
 
 
-# --- Fumadocs /docs site-route resolution -----------------------------------
+# Fumadocs /docs site-route resolution
 #
 # Root-absolute ``/docs/<path>`` and ``/<locale>/docs/<path>`` links resolve
 # against the on-disk page set under ``site/content/docs/``. The page root is
@@ -193,7 +194,7 @@ def test_dead_docs_route_fixture_fails() -> None:
     assert any("does-not-exist" in f.destination for f in result.findings)
 
 
-# --- C5: LINK_RE hardening (angle-bracket dests, single-quoted/paren titles)
+# C5: LINK_RE hardening (angle-bracket dests, single-quoted/paren titles)
 
 
 def test_angle_bracket_destination_resolves(tmp_path: Path) -> None:

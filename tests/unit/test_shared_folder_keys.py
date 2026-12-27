@@ -84,6 +84,7 @@ def _files(folder: Path) -> list[str]:
 
 
 def _record(harness: str, root: Path, *paths: Path | str) -> None:
+    """Record an install of *harness* that created *paths*."""
     root.mkdir(parents=True, exist_ok=True)
     install_ledger.append_record(
         LedgerRecord.create(
@@ -1024,7 +1025,7 @@ def test_only_a_path_in_a_user_level_folder_is_resolved(
         assert path_key(linked / prefix / "x") == path_key(real / prefix / "x")
 
 
-# --- compaction keeps who created a shared folder ---------------------------------
+# Compaction keeps who created a shared folder
 
 
 def _skill(path: Path, outcome: str, *, created: bool | None = None) -> LedgerTarget:
@@ -1039,6 +1040,7 @@ def _skill(path: Path, outcome: str, *, created: bool | None = None) -> LedgerTa
 
 
 def _install_record(root: Path, outcome: str) -> LedgerRecord:
+    """Record a Codex install of one shared skill with *outcome* and return it."""
     skill = user_home() / ".agents" / "skills" / "alpha"
     record = LedgerRecord.create(
         harness="codex", root=root, kind="install", targets=(_skill(skill, outcome),)
@@ -1266,7 +1268,7 @@ def test_compaction_gives_the_folders_to_the_pass_kept_for_the_same_files(
     assert _made_dirs([skills]) == made
 
 
-# --- the folders an install that has let go of them made -------------------------
+# The folders an install that has let go of them made
 
 
 def _made_dirs(bases: list[Path], ending: Collection[str] = ()) -> set[Path]:
@@ -1441,6 +1443,10 @@ def test_a_refused_ending_is_raised_not_a_warning(
 
 
 def _unfinished_with_nothing_left(tmp_path: Path) -> Path:
+    """Record an install whose uninstall stopped after it removed every file.
+
+    A check closes such an install.
+    """
     # An install whose uninstall stopped, with none of its files left, so a
     # check closes it.
     root = tmp_path / "home" / ".codex"

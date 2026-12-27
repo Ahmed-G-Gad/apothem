@@ -27,6 +27,7 @@ _HARNESS = (
 
 
 def _hooks() -> list[dict[str, object]]:
+    """Return every hook that the Claude Code settings template registers."""
     settings = json.loads((_HARNESS / "templates" / "settings.json").read_text("utf-8"))
     return [
         hook

@@ -79,6 +79,7 @@ _VALIDATE_SNIPPET: Final[str] = (
 
 
 def _build_wheel(tmp_path: Path) -> Path:
+    """Build the wheel from this checkout and return its path."""
     if importlib.util.find_spec("build") is None:
         pytest.skip("python build module unavailable on this host")
     out = tmp_path / "dist"

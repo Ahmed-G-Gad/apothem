@@ -85,6 +85,7 @@ def _install(profile: Path, harness: str, project: Path | None = None) -> None:
 def _advisories(
     payload: dict[str, object], operation: str, **match: object
 ) -> list[dict[str, object]]:
+    """Return the warnings of *operation* whose fields equal every one of *match*."""
     warnings = payload["warnings"]
     assert isinstance(warnings, list)
     return [
@@ -96,6 +97,7 @@ def _advisories(
 
 
 def _uninstall(harness: str, project: Path | None = None) -> dict[str, object]:
+    """Uninstall *harness* through the CLI, which must exit 0; return the report."""
     args = ["uninstall", "--harness", harness, "--yes"]
     if project is not None:
         args += ["--project", str(project)]
@@ -104,7 +106,7 @@ def _uninstall(harness: str, project: Path | None = None) -> dict[str, object]:
     return payload
 
 
-# --- install, update and dry run ---------------------------------------------
+# Install, update and dry run
 
 
 def test_an_install_names_the_folders_it_writes_outside_the_project(
@@ -236,7 +238,7 @@ def test_a_foreign_skill_folder_is_reported_as_a_warning(
     assert "Warning: grok-build - skipped" in " ".join(plain.output.split())
 
 
-# --- uninstall ---------------------------------------------------------------
+# Uninstall
 
 
 def test_uninstalling_the_registered_owner_says_what_another_install_keeps(
@@ -349,7 +351,7 @@ def test_an_uninstall_without_an_install_record_says_nothing(
     assert report.preview_uninstall("claude-code", project) is None
 
 
-# --- verify ------------------------------------------------------------------
+# Verify
 
 
 def test_verify_names_a_missing_skill_folder(profile: Path, tmp_path: Path) -> None:

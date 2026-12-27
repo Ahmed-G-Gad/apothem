@@ -18,6 +18,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``no_global_plans_grep``."""
     spec = importlib.util.spec_from_file_location("no_global_plans_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None

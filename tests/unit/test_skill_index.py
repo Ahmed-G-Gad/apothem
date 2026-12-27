@@ -37,6 +37,7 @@ def _group_lines(body: str) -> list[str]:
 
 
 def _write_member(root: Path, kind: str, name: str, frontmatter: str) -> None:
+    """Write a skill or a command with *frontmatter* under *root*."""
     if kind == "skill":
         path = root / "skills" / name / "SKILL.md"
     else:

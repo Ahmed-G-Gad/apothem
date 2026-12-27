@@ -37,6 +37,7 @@ _SKILLS = '"${USER_HOME}/.agents/skills/"'
 
 
 def _block(*entries: str, project: bool = False) -> str:
+    """Return a manifest with *entries* and, for a *project*, a file in the project."""
     anchor = (
         "      - source: harnesses/x/templates/a.md\n"
         '        target: "${PROJECT_ROOT}/a.md"\n'
@@ -49,6 +50,7 @@ def _block(*entries: str, project: bool = False) -> str:
 
 
 def _entry(target: str, mode: str, source: str, owner: str = "apothem-owned") -> str:
+    """Return one install entry as the manifest writes it."""
     return (
         f"      - source: {source}\n"
         f"        target: {target}\n"

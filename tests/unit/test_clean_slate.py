@@ -57,7 +57,7 @@ def _backups(home: Path) -> Path:
     return home / "backups"
 
 
-# --- closed target set ------------------------------------------------
+# Closed target set
 
 
 def test_bounded_targets_is_the_closed_set_in_order(tmp_path: Path) -> None:
@@ -71,7 +71,7 @@ def test_bounded_targets_is_the_closed_set_in_order(tmp_path: Path) -> None:
     ]
 
 
-# --- dry-run preview --------------------------------------------------
+# Dry-run preview
 
 
 def test_dry_run_previews_targets_and_removes_nothing(tmp_path: Path) -> None:
@@ -111,7 +111,7 @@ def test_dry_run_marks_absent_targets(tmp_path: Path) -> None:
     assert by_name["apothem"] is False
 
 
-# --- backup before removal -------------------------------------------
+# Backup before removal
 
 
 def test_backup_precedes_removal_and_captures_each_target(tmp_path: Path) -> None:
@@ -161,7 +161,7 @@ def test_backup_failure_aborts_before_any_removal(tmp_path: Path) -> None:
         assert path.exists()
 
 
-# --- per-target confirmation -----------------------------------------
+# Per-target confirmation
 
 
 def test_per_target_confirmation_skips_only_declined_targets(tmp_path: Path) -> None:
@@ -204,7 +204,7 @@ def test_assume_yes_bypasses_confirmation(tmp_path: Path) -> None:
     assert len(result.removed) == 4
 
 
-# --- non-interactive override ----------------------------------------
+# Non-interactive override
 
 
 def test_non_interactive_without_yes_refuses(tmp_path: Path) -> None:
@@ -234,7 +234,7 @@ def test_non_interactive_with_yes_proceeds(tmp_path: Path) -> None:
     assert len(result.removed) == 4
 
 
-# --- unsafe-root guard -----------------------------------------------
+# Unsafe-root guard
 
 
 def test_guard_refuses_empty_home() -> None:
@@ -271,7 +271,7 @@ def test_guard_refuses_filesystem_root_as_target(tmp_path: Path) -> None:
         run_clean_slate(home, targets=[Path(Path.cwd().anchor)], assume_yes=True)
 
 
-# --- ~/.config preservation boundary ---------------------------------
+# ~/.config preservation boundary
 
 
 def test_guard_refuses_entire_config_directory(tmp_path: Path) -> None:
@@ -310,7 +310,7 @@ def test_unrelated_config_apps_are_untouched(tmp_path: Path) -> None:
     assert (home / ".config").exists()
 
 
-# --- absent targets and symlinks ----------------------------------------------
+# Absent targets and symlinks
 
 
 def test_absent_targets_are_skipped_cleanly(tmp_path: Path) -> None:
@@ -352,7 +352,7 @@ def test_symlink_target_is_removed_without_following(tmp_path: Path) -> None:
     assert (outside / "precious.txt").read_text() == "do not delete"
 
 
-# --- private helpers + edge branches ----------------------------------
+# Private helpers + edge branches
 
 
 def test_utcnow_returns_aware_utc_datetime() -> None:
@@ -445,7 +445,7 @@ def test_remove_tree_retries_after_clearing_readonly(tmp_path: Path) -> None:
     assert not target.exists()
 
 
-# --- links that lead out of the home --------------------------------------
+# Links that lead out of the home
 
 
 def _dir_link(link: Path, target: Path) -> None:

@@ -604,6 +604,7 @@ class TestBuildContext:
     def _project_with_both_indexes(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shared_text: str
     ) -> Path:
+        """Create a project with Claude Code's own memory index and the shared one."""
         config = tmp_path / "config"
         monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(config))
         monkeypatch.delenv("CLAUDE_PLUGIN_ROOT", raising=False)
@@ -891,6 +892,7 @@ class TestPostureScope:
 
     @staticmethod
     def _project_with_suite(tmp_path: Path) -> Path:
+        """Create a project with one plan suite that is under way."""
         project = tmp_path / "project"
         suite = project / ".apothem" / "plans" / "suite"
         suite.mkdir(parents=True)
@@ -1008,6 +1010,7 @@ class TestSkillIndex:
 
     @staticmethod
     def _tree(tmp_path: Path, text: str | None) -> Path:
+        """Return an installed tree whose skill index holds *text*, or has none."""
         installed = tmp_path / "installed"
         messages = installed / "hooks" / "messages"
         messages.mkdir(parents=True)
@@ -1019,6 +1022,7 @@ class TestSkillIndex:
     def _claude_env(
         monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *, plugin: bool
     ) -> None:
+        """Set the variables of a Claude Code session; *plugin* makes it a plugin's."""
         monkeypatch.delenv("CLAUDE_PLUGIN_ROOT", raising=False)
         monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
         monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
@@ -1819,6 +1823,7 @@ class TestMemoryUpkeep:
 
     @pytest.fixture
     def index(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+        """Return a project's shared memory index with one note."""
         monkeypatch.setenv("APOTHEM_HOOK_STATE_DIR", str(tmp_path / "state"))
         monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "harness"))
         path = tmp_path / "p" / ".apothem" / "memory" / "MEMORY.md"

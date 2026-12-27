@@ -55,6 +55,7 @@ def _user_only(path: Path) -> bool:
 
 @pytest.fixture(scope="module")
 def codex_home(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
+    """Install Codex once into a home of its own and give that home to the tests."""
     # The skills go to the user home, not beside the Codex root. A module-scoped
     # fixture runs before the per-test home isolation, so it pins its own home.
     home = tmp_path_factory.mktemp("home")

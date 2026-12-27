@@ -40,6 +40,7 @@ def _frontmatter(text: str) -> dict[str, object]:
 
 
 def _rule(tmp_path: Path, path_filter: str, always: bool) -> Path:
+    """Write a rule with the given loading fields and return its path."""
     path = tmp_path / "r.md"
     path.write_text(
         "---\n"

@@ -140,6 +140,7 @@ def _installs_directory(entry: HarnessRegistryEntry, prefix: str) -> bool:
 
 
 def _citations(bodies: list[Path], anchor: Path) -> list[str]:
+    """Return each support file that *bodies* cite, leaving out those of *anchor*."""
     found: list[str] = []
     for body in bodies:
         if body == anchor:
@@ -227,7 +228,7 @@ def test_citations_resolve_against_the_announced_directories(
     )
 
 
-# --- The rule-index sentence -------------------------------------------------
+# The rule-index sentence
 
 
 def _rules_layout(base: Path | None = None) -> CorpusLayout:

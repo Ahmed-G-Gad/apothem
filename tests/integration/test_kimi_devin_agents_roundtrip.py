@@ -257,7 +257,7 @@ def test_windsurf_never_touches_an_operator_agent_with_a_held_back_name(
     assert sorted(p.name for p in agents.iterdir()) == ["research-scout.md"]
 
 
-# --- Kimi Code: the move out of the support tree ------------------------------
+# Kimi Code: the move out of the support tree
 
 
 def _revert_agents_to_the_support_tree(project: Path) -> Path:

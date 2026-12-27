@@ -159,7 +159,7 @@ def _index_body() -> str:
     return budget.strip_bindings_section(budget.parse_frontmatter(_read(INDEX))[1])
 
 
-# --- the always-on set --------------------------------------------------
+# The always-on set
 
 
 def test_always_on_set_is_the_core_plus_the_index() -> None:
@@ -205,7 +205,7 @@ def test_core_and_index_carry_no_path_scope() -> None:
         assert fields.get("alwaysApply", "").lower() == "true", stem
 
 
-# --- the demoted rules' filters ------------------------------------------
+# The demoted rules' filters
 
 
 def test_demoted_list_names_existing_scoped_parents() -> None:
@@ -456,7 +456,7 @@ def test_glob_helper_uses_gitignore_semantics_for_bare_patterns() -> None:
     assert not unconditional(["/update.*"])
 
 
-# --- the rule index ------------------------------------------------------
+# The rule index
 
 
 def test_index_names_every_parent_rule() -> None:
@@ -533,7 +533,7 @@ def test_index_is_harness_neutral() -> None:
         assert brand not in text, brand
 
 
-# --- what each harness loads ---------------------------------------------
+# What each harness loads
 
 #: Provider files that carry no Apothem rule text at all.
 NO_RULE_TEXT: Final[frozenset[str]] = frozenset({"glm"})

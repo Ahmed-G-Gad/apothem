@@ -271,6 +271,15 @@ Plant = Callable[[Path, _Programs, Path], None]
 
 @dataclass(frozen=True)
 class _Scenario:
+    """One way a project's git settings can run a program.
+
+    Attributes:
+        name: The test's id.
+        plant: Writes the setting into the repository.
+        control: The git arguments that run the program without the guard, or None when
+            only a terminal shows it.
+    """
+
     name: str
     plant: Plant
     # Plain git arguments that run the planted program today; None when no
@@ -297,6 +306,8 @@ def _fsmonitor_worktree(repo: Path, programs: _Programs, outside: Path) -> None:
 
 
 def _signature(fmt: str, key: str) -> Plant:
+    """Return a plant that signs the last commit and names a program to check it."""
+
     def plant(repo: Path, programs: _Programs, outside: Path) -> None:
         _sign_head(repo, fmt)
         _config(repo, "log.showSignature", "true")
@@ -313,6 +324,8 @@ def _signature(fmt: str, key: str) -> Plant:
 
 
 def _lazy_fetch(kind: str) -> Plant:
+    """Return a plant that makes git fetch a missing object with its own program."""
+
     def plant(repo: Path, programs: _Programs, outside: Path) -> None:
         _config(repo, "core.repositoryformatversion", "1")
         _config(repo, "extensions.partialClone", "origin")
@@ -336,6 +349,7 @@ def _lazy_fetch(kind: str) -> Plant:
 
 
 def _hooks_folder(repo: Path, programs: _Programs, outside: Path) -> None:
+    """Put the program in the repository's own hooks folder, under each hook name."""
     hooks = repo / ".git" / "hooks"
     hooks.mkdir(exist_ok=True)
     source = Path(programs("hook"))
@@ -345,6 +359,7 @@ def _hooks_folder(repo: Path, programs: _Programs, outside: Path) -> None:
 
 
 def _hooks_path(repo: Path, programs: _Programs, outside: Path) -> None:
+    """Put the program in a folder that ``core.hooksPath`` names."""
     hooks = outside / "hooks"
     hooks.mkdir()
     source = Path(programs("hook"))

@@ -380,6 +380,7 @@ def test_every_fix_for_generated_files_holds_when_followed(removes: bool):
 def _report(
     lines: list[str], outcome: str | None = REPLACES, *, held: bool = False
 ) -> str:
+    """Return the message a user gets for a file with *lines*."""
     text = _text(lines)
     pairs = uncertain_pairs(text)
     return unclear_block_report(

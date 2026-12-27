@@ -130,6 +130,7 @@ _CLEAN_ENV = {
 
 
 def _git(repo: Path, *args: str) -> str:
+    """Run git in *repo* without the host's settings and return what it printed."""
     return subprocess.run(
         ["git", "-C", str(repo), *args],
         check=True,
@@ -142,6 +143,7 @@ def _git(repo: Path, *args: str) -> str:
 
 @pytest.fixture
 def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Return a repository with one changelog commit, which the check then reads."""
     if shutil.which("git") is None:
         pytest.skip("git is not installed")
     root = tmp_path / "repo"
@@ -164,6 +166,7 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def _commit_edit(repo: Path, message: str, old: str = "- **Old fix.** Text.\n") -> None:
+    """Reword one changelog entry and commit it."""
     path = repo / "CHANGELOG.md"
     text = path.read_text(encoding="utf-8")
     path.write_text(

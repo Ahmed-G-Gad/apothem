@@ -37,6 +37,7 @@ _GIT_ENV = {
 
 
 def _git(root: Path, *args: str) -> str:
+    """Run git in *root*, which must succeed, and return what it printed."""
     completed = subprocess.run(
         ["git", *args],
         cwd=root,
@@ -81,6 +82,7 @@ def _set_version(root: Path, source: str, version: str) -> None:
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
+    """Return a repository whose first commit has a plugin at version 1.0.0."""
     root = tmp_path / "repo"
     root.mkdir()
     _git(root, "init", "-q", "-b", "main")

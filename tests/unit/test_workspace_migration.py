@@ -32,6 +32,7 @@ def _legacy_home(base: Path, package_key: str) -> DataHome:
 
 
 def _memory_record(record_id: str, body: str = "A durable fact.") -> MemoryRecord:
+    """Return a memory record with the id *record_id*."""
     return MemoryRecord(
         id=record_id,
         title="a fact",
@@ -42,6 +43,7 @@ def _memory_record(record_id: str, body: str = "A durable fact.") -> MemoryRecor
 
 
 def _fragment(fragment_id: str) -> ContextFragment:
+    """Return a context fragment with the id *fragment_id*."""
     return ContextFragment(
         id=fragment_id,
         name="a fragment",
@@ -51,6 +53,7 @@ def _fragment(fragment_id: str) -> ContextFragment:
 
 
 def _signal(signal_id: str) -> LearningSignal:
+    """Return a learning signal with the id *signal_id*."""
     return LearningSignal(
         id=signal_id,
         kind="observation",

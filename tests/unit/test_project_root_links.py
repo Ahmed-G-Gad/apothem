@@ -33,6 +33,7 @@ from apothem.harnesses._shared.install_driver_written import remove_written
 
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Return an empty home, with Apothem's own folder and its backups beside it."""
     folder = tmp_path / "home"
     folder.mkdir()
     monkeypatch.setenv("HOME", str(folder))
@@ -66,7 +67,7 @@ def _check_project(project: Path, target: Path) -> MaterializationResult | None:
     )
 
 
-# -- the Python API -----------------------------------------------------------
+# The Python API
 
 
 def test_a_project_root_that_leads_out_of_the_home_is_followed(
@@ -394,7 +395,7 @@ def test_the_sweep_and_uninstall_checks_name_a_link_inside_the_project(
     assert (rules / "a.md").exists()
 
 
-# -- the CLI ------------------------------------------------------------------
+# The CLI
 
 
 def _profile(tmp_path: Path) -> Path:
@@ -430,6 +431,7 @@ def test_install_follows_a_project_folder_that_leads_out_of_the_home(
 
 
 def _install_grok_build(project: Path, profile: Path) -> Result:
+    """Install Grok Build into *project* with *profile* and return the result."""
     return CliRunner().invoke(
         main,
         [

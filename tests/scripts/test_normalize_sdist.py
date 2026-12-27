@@ -37,6 +37,7 @@ FILES = {
 def _sdist(
     path: Path, *, mtime: int, uid: int, order: list[str], gzip_mtime: int
 ) -> None:
+    """Write an sdist to *path* with the given times, owner and member order."""
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as archive:
         directory = tarfile.TarInfo("apothem-9.9.9")
@@ -160,10 +161,11 @@ def test_refuses_unsafe_member_names(
     assert normalize_sdist.main([str(sdist)]) == 1
 
 
-# --- build-backend pin ----------------------------------------------------------
+# Build-backend pin
 
 
 def _toolchain_setuptools() -> str:
+    """Return the setuptools version that the release build pins."""
     text = (
         REPO_ROOT / "scripts" / "release" / "requirements-build-linux.txt"
     ).read_text(encoding="utf-8")

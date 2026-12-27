@@ -16,6 +16,7 @@ _FIXTURE_DIR: Final[Path] = Path(__file__).resolve().parent
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``magic_number_grep``."""
     spec = importlib.util.spec_from_file_location("magic_number_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -75,7 +76,7 @@ def test_finding_records_every_occurrence_line() -> None:
     assert len(finding_30.occurrences) >= 2
 
 
-# --- C5: base-prefixed literals match as whole literals (docstring truth-up)
+# C5: base-prefixed literals match as whole literals (docstring truth-up)
 
 
 def test_hex_literal_matches_whole_value() -> None:
@@ -104,7 +105,7 @@ def test_hex_literal_not_split_into_bare_zero() -> None:
     assert "0" not in {f.value for f in result.findings}
 
 
-# --- C5: binary-minus symmetry ---------------------------------------------
+# C5: binary-minus symmetry
 
 
 def test_binary_minus_is_symmetric_across_spacing() -> None:
