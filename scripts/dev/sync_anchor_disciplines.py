@@ -81,7 +81,15 @@ def section_text() -> str:
 
 
 def synced(anchor: str, insert_before: str | None, section: str) -> str:
-    """Return *anchor* text with the shared section in place.
+    """Put the shared section into the text of one anchor.
+
+    A section that is there is replaced in place.
+
+    Args:
+        anchor: The anchor's text.
+        insert_before: The heading to put a new section before; None, or a heading the
+            anchor does not have, puts it at the end.
+        section: The section, from :func:`section_text`.
 
     Returns:
         The whole new text; *anchor* unchanged when the section is already current.

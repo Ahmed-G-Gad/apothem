@@ -175,6 +175,7 @@ class _Checker:
         return self._bodies[key]
 
     def run(self) -> None:
+        """Check every page; the results are in :attr:`findings` and :attr:`counts`."""
         for key, page in self.pages.items():
             built = self.body(key)
             if built is None:
@@ -213,6 +214,13 @@ class _Checker:
         )
 
     def _check(self, page: Page, built: Body, href: str) -> None:
+        """Check where one link of a built page leads.
+
+        A link to the page itself needs an element with that id. A link to
+        another docs page must open the reader's own language where the site has
+        it, a page that exists, and an element with that id when it names one.
+        Links that leave the docs are not looked at.
+        """
         path, _, fragment = href.partition("#")
         wanted = unquote(fragment)
         if not path and fragment:
@@ -271,7 +279,12 @@ class _Checker:
 def check_dist(
     dist: Path, pages: dict[PageKey, Page], locales: Sequence[str]
 ) -> tuple[list[Finding], Counter[str]]:
-    """Check the built site under *dist* against the pages it was built from.
+    """Check the built site against the pages it was built from.
+
+    Args:
+        dist: The folder the site was exported to.
+        pages: The pages :func:`check_site_anchor_links.load_pages` returned.
+        locales: The translated locales.
 
     Returns:
         The findings, and how many pages and links of each kind were looked at.

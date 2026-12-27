@@ -25,7 +25,7 @@ the cutoff recorded in the committed file, and exits 1 with a summary of the
 differing packages when a committed file does not match. It also reports a header
 whose cutoff is not its lock date minus its cooldown, or whose cooldown
 exceptions differ from the table's. ``--check`` needs uv and network access, so
-it is an operator command and does not run in the required CI jobs.
+it is run by hand and not in the required CI jobs.
 ``tests/scripts/test_ci_locks_fresh.py`` is the offline test that holds each
 lock to its inputs.
 
@@ -97,7 +97,14 @@ _UV_VERSION_RE = re.compile(r"^uv (?P<version>\S+)")
 
 @dataclass(frozen=True)
 class Stamp:
-    """When and how a lock was compiled: the facts its header records."""
+    """When and how a lock was compiled, as its header records it.
+
+    Attributes:
+        locked_as_of: The lock date, as a timestamp at midnight UTC.
+        cooldown_days: How many days a release must have been public.
+        cutoff: The lock date less the cooldown. Files uploaded later are not used.
+        uv_version: The uv version that compiled the lock.
+    """
 
     locked_as_of: str
     cooldown_days: int
@@ -107,7 +114,14 @@ class Stamp:
 
 @dataclass(frozen=True)
 class ParsedHeader:
-    """The header facts read back from a lock file; ``None`` marks a missing line."""
+    """The same facts read back from a lock file. A line that is missing gives None.
+
+    Attributes:
+        locked_as_of: The lock date.
+        cooldown_days: The cooldown in days.
+        cutoff: The recorded cutoff.
+        uv_version: The uv version.
+    """
 
     locked_as_of: str | None = None
     cooldown_days: int | None = None
@@ -129,7 +143,7 @@ class ParsedHeader:
         return [label for label, value in found.items() if value is None]
 
 
-# --- pure helpers -------------------------------------------------------------
+# Pure helpers
 
 
 def timestamp_for_date(date_text: str) -> str:
@@ -161,10 +175,14 @@ def timestamp_for_date(date_text: str) -> str:
 
 
 def cutoff_timestamp(locked_as_of: str, cooldown_days: int) -> str:
-    """Return the ``--exclude-newer`` timestamp: the lock date minus the cooldown.
+    """Compute the time before which a file must have been uploaded to be locked.
 
-    ``locked_as_of`` is a lock-date timestamp from ``timestamp_for_date``; the
-    result is the same kind of timestamp, ``cooldown_days`` earlier.
+    It is the lock date less the cooldown, and uv takes it as
+    ``--exclude-newer``.
+
+    Args:
+        locked_as_of: The lock date, from :func:`timestamp_for_date`.
+        cooldown_days: How many days a release must have been public.
 
     Returns:
         The timestamp.
@@ -195,7 +213,10 @@ def today_utc() -> str:
 
 
 def uv_version_from_output(output: str) -> str:
-    """Return the version in ``uv --version`` output such as ``uv 0.11.14 (...)``.
+    """Read the version from the output of ``uv --version``.
+
+    Args:
+        output: The output, such as ``uv 0.11.14 (...)``.
 
     Returns:
         The version alone.
@@ -334,14 +355,18 @@ def parse_header(text: str) -> ParsedHeader:
 
 
 def requirement_entries(text: str) -> dict[str, tuple[str, ...]]:
-    """Map each requirement line (name, version, marker) to its sorted hashes.
+    """Collect the requirements of a lock file, each with its hashes.
 
-    Comments and blank lines are ignored and ``\\`` continuations are joined, so
-    two files with the same requirements compare equal whatever their header.
-    The key is the text before the first ``--hash``, whitespace-normalised.
+    Comments and blank lines do not count, and continued lines are joined, so
+    two files with the same requirements compare equal whatever their headers
+    say.
+
+    Args:
+        text: The lock file's text.
 
     Returns:
-        Requirement -> its hashes.
+        Requirement -> its sorted hashes. The requirement is the text before the first
+        ``--hash``: name, version and marker.
     """
     entries: dict[str, tuple[str, ...]] = {}
     pending: list[str] = []
@@ -369,14 +394,17 @@ def _split_key(key: str) -> tuple[str, str, str]:
 
 
 def diff_summary(committed: str, fresh: str) -> list[str]:
-    """Describe how the requirements of ``committed`` differ from ``fresh``.
+    """Say how the requirements of two locks differ.
 
-    Returns an empty list when the requirement lines and their hashes agree.
-    A package is identified by its name and marker, so a version change reads as
-    one line and a package present on one side only reads as added or removed.
+    A package is known by its name and its marker, so a new version reads as one
+    line, and a package on one side only as added or removed.
+
+    Args:
+        committed: The text of the committed lock.
+        fresh: The text of a fresh compile.
 
     Returns:
-        One message per package that differs.
+        One message per package that differs; empty when both agree.
     """
     old = {
         _slot(key): (key, hashes)
@@ -432,13 +460,19 @@ def compose_lock(lock: Lock, body: str, stamp: Stamp) -> str:
 def compile_command(
     lock: Lock, cutoff: str, output: Path, *, uv: str = "uv"
 ) -> list[str]:
-    """Return the ``uv pip compile`` command line for ``lock``.
+    """Build the ``uv pip compile`` command for one lock.
 
-    ``--no-emit-package pip`` keeps pip out of every closure: pip-api, a
-    dependency of pip-audit, would otherwise pin a pip of its own beside
-    ``requirements-ci-pip.txt`` and replace it on install. Each cooldown exception
-    of the row goes to uv as ``--exclude-newer-package``; ``refresh`` and ``check``
-    refuse one the cutoff has passed before they get here.
+    ``--no-emit-package pip`` keeps pip out of the result: a dependency of
+    pip-audit would otherwise pin a second pip beside
+    ``requirements-ci-pip.txt`` and replace that one on install. Each cooldown
+    exception goes to uv as ``--exclude-newer-package``. The callers refuse one
+    the cutoff has passed.
+
+    Args:
+        lock: The row of the lock table.
+        cutoff: The time from :func:`cutoff_timestamp`.
+        output: The file uv writes.
+        uv: The ``uv`` program.
 
     Returns:
         The command as a list, ready to run without a shell.
@@ -469,10 +503,11 @@ def compile_command(
     return command
 
 
-# --- uv and the file system --------------------------------------------------
+# uv and the file system
 
 
 def _find_uv() -> str:
+    """Return the path of ``uv``, or stop with the way to install it."""
     uv = shutil.which("uv")
     if uv is None:
         print(
@@ -486,7 +521,10 @@ def _find_uv() -> str:
 
 
 def read_uv_version(uv: str) -> str:
-    """Return the version of the ``uv`` executable.
+    """Ask a ``uv`` program for its version.
+
+    Args:
+        uv: The program's path.
 
     Returns:
         The version alone.
@@ -505,11 +543,17 @@ def read_uv_version(uv: str) -> str:
 def compile_lock(
     lock: Lock, cutoff: str, uv: str, work_dir: Path, repo_root: Path
 ) -> str:
-    """Compile ``lock`` into a fresh file under ``work_dir`` and return its text.
+    """Compile one lock in a temporary folder and return its text.
 
-    The output path is new on every call, so uv has no earlier pins to reuse as
-    preferences and resolves every package to the newest release uploaded before
-    ``cutoff``.
+    The output file is new each time, so uv finds no pins to keep and takes the
+    newest release of every package that the cutoff allows.
+
+    Args:
+        lock: The row of the lock table.
+        cutoff: The time from :func:`cutoff_timestamp`.
+        uv: The ``uv`` program.
+        work_dir: The temporary folder.
+        repo_root: The repository root, where the sources are.
 
     Returns:
         The requirements, without a header.
@@ -541,7 +585,12 @@ def compile_lock(
 
 
 def write_lf(path: Path, text: str) -> None:
-    """Write ``text`` as UTF-8 with LF line endings, whatever the platform."""
+    """Write a text file as UTF-8 with LF line endings, whatever the platform.
+
+    Args:
+        path: The file to write. Its folder is created when missing.
+        text: The text.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(text.replace("\r\n", "\n").encode("utf-8"))
 
@@ -552,7 +601,13 @@ def refresh(
     uv: str,
     cooldown_days: int = DEFAULT_COOLDOWN_DAYS,
 ) -> list[Path]:
-    """Compile every lock as of ``date_text`` less the cooldown and write it.
+    """Compile every lock for one date and write them all, or none.
+
+    Args:
+        repo_root: The repository root.
+        date_text: The lock date, as ``YYYY-MM-DD``.
+        uv: The ``uv`` program.
+        cooldown_days: How many days a release must have been public.
 
     Returns:
         The files written.
@@ -580,6 +635,7 @@ def refresh(
 
 
 def _stale_message(lock: Lock, stale: list[str], cutoff: str) -> str:
+    """Say which cooldown exceptions of a lock have run out, and how to remove them."""
     return (
         f"{lock.relpath} lists a cooldown exception for {', '.join(stale)}, but the "
         f"cutoff {cutoff} already reaches its timestamp: the exception lifts nothing "

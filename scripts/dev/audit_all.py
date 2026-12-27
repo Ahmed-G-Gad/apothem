@@ -31,7 +31,14 @@ _ECOSYSTEM_ROOT: Final[Path] = Path(__file__).resolve().parent.parent.parent
 
 @dataclass(frozen=True)
 class Stage:
-    """A single audit stage."""
+    """One check of the run.
+
+    Attributes:
+        slug: The name in the ``--no-<slug>`` flag that skips it.
+        title: The heading printed above its output.
+        command: The command to run.
+        suite_aware: Whether the command takes ``--suite``.
+    """
 
     slug: str
     title: str
@@ -41,7 +48,12 @@ class Stage:
 
 @dataclass
 class StageResult:
-    """Outcome of running a :class:`Stage`."""
+    """What one stage's command returned.
+
+    Attributes:
+        stage: The stage.
+        returncode: The command's exit code.
+    """
 
     stage: Stage
     returncode: int
@@ -90,7 +102,13 @@ def _stage_slugs() -> list[str]:
 
 
 def run_stage(stage: Stage, cwd: Path, suite_name: str | None = None) -> StageResult:
-    """Execute ``stage`` under ``cwd`` and return its result.
+    """Print the stage's title and run its command.
+
+    Args:
+        stage: The stage to run.
+        cwd: The folder to run it in.
+        suite_name: The plan suite to pass on to a stage that takes one; None passes
+            nothing.
 
     Returns:
         The stage with the exit code its command gave.
@@ -194,6 +212,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _select_stages(args: argparse.Namespace) -> list[Stage]:
+    """Return the stages whose ``--no-<slug>`` flag was not given, in their order."""
     selected: list[Stage] = []
     for stage in _STAGES:
         flag = "no_" + stage.slug.replace("-", "_")

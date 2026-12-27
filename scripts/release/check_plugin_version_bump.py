@@ -48,7 +48,13 @@ class CheckError(RuntimeError):
 
 @dataclass(frozen=True)
 class Plugin:
-    """One marketplace entry resolved at one ref."""
+    """One marketplace entry, as it stands at one revision.
+
+    Attributes:
+        name: The plugin's name.
+        source: Its folder, relative to the repository root.
+        version: The version in its manifest, or None when there is none.
+    """
 
     name: str
     source: str
@@ -58,6 +64,7 @@ class Plugin:
 def _git(
     root: Path, *args: str, check: bool = True
 ) -> subprocess.CompletedProcess[str]:
+    """Run git in the repository; with *check*, a failure raises :class:`CheckError`."""
     git = shutil.which("git")
     if git is None:
         raise CheckError("git is not on PATH")
@@ -113,7 +120,11 @@ def _read(root: Path, ref: str | None, rel: str) -> str | None:
 
 
 def plugins_at(root: Path, ref: str | None) -> dict[str, Plugin]:
-    """Resolve every marketplace plugin at *ref* (``None`` = working tree).
+    """Read the marketplace's plugins at one revision.
+
+    Args:
+        root: The repository root.
+        ref: The revision; None reads the working tree.
 
     Returns:
         Plugin name -> its source folder and version. Empty when there is no marketplace

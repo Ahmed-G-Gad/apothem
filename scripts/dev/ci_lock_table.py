@@ -51,12 +51,17 @@ _EXCEPTION_TIMESTAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 class Lock:
     """One lock file: where it lands, what it resolves and who installs it."""
 
+    # The file's name in ``scripts/ci/``.
     filename: str
+    # What the lock resolves, as its header says it.
     purpose: str
+    # Which workflows install it, as its header says it.
     installed_by: str
     # Positional inputs for `uv pip compile`; "-" reads `stdin_requirements`.
     sources: tuple[str, ...]
+    # The extras of ``pyproject.toml`` it takes in.
     extras: tuple[str, ...] = ()
+    # The requirements for the ``-`` source, one per entry.
     stdin_requirements: tuple[str, ...] = ()
     # Why the lock exists beside the others, one sentence for the header.
     note: str = ""
@@ -236,7 +241,10 @@ LOCKS: tuple[Lock, ...] = (
 
 
 def lock_by_filename(filename: str) -> Lock:
-    """Return the table row for ``filename``; raise ``KeyError`` when absent.
+    """Return the row of :data:`LOCKS` for one file.
+
+    Args:
+        filename: The file's name, without a folder.
 
     Returns:
         The row.

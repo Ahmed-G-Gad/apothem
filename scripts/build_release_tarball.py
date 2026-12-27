@@ -1,14 +1,12 @@
 """Cross-platform release-runtime archive builder.
 
-Packages the source-of-truth tree plus a normalized ``bin/`` launcher layout
-into a platform-specific archive (tar.gz for darwin / linux; zip for windows)
-used by the release workflow's tag-push job. Excludes the test suite,
-plan-suite ephemera, vendored caches, CI metadata, non-runtime trees, and
-version-control internals.
+It packs the repository's files, with the launchers under ``bin/``, into one
+archive for one platform: ``.tar.gz`` for macOS and Linux, ``.zip`` for
+Windows. The release workflow runs it for each pushed tag. The tests, the plan
+files, the caches, the CI files and git's own data stay out.
 
-Emits the archive's SHA-256 digest to stdout in the canonical
-``<digest>  <archive.name>`` form so the caller can aggregate digests
-into a signed manifest.
+It prints ``<digest>  <archive.name>``, the SHA-256 digest in the format of
+``sha256sum``, so the workflow can collect the digests in one signed list.
 """
 
 from __future__ import annotations
@@ -28,9 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-# stdlib hash factory aliased so the identifier carrying the digit suffix
-# only appears on this named-constant line; downstream call sites use
-# the alias and remain free of bare digits.
+# The digest of the archives, named once.
 _DIGEST_FACTORY: Final = hashlib.sha256
 
 DEFAULT_EXCLUDE_DIRS: Final[tuple[str, ...]] = (
@@ -49,9 +45,8 @@ DEFAULT_EXCLUDE_DIRS: Final[tuple[str, ...]] = (
     "dist",
     "build",
     ".audit",
-    # Both plans trees: ".apothem" is the canonical workspace and ".plans" the
-    # legacy one an unmigrated checkout may still carry. Excluding only the
-    # legacy name would ship a current operator's plan-product in the tarball.
+    # Both folders that can hold plans: ".apothem", and ".plans" in a checkout
+    # that `apothem migrate-workspace` has not upgraded.
     ".apothem",
     ".plans",
     "_inputs",
@@ -98,7 +93,14 @@ ARCHIVE_COMPRESS_LEVEL: Final[int] = 6
 
 @dataclass(frozen=True, slots=True)
 class ArchiveMember:
-    """One physical source file emitted at one archive-relative path."""
+    """One file of the archive.
+
+    Attributes:
+        source: The file on disk.
+        arcname: Its path below the archive's top folder.
+        executable: Whether it is packed with mode ``0o755``; the others get ``0o644``.
+        content: The bytes git holds for it, or None to read *source*.
+    """
 
     source: Path
     arcname: Path
@@ -113,6 +115,7 @@ def _glob_match(name: str, pattern: str) -> bool:
 
 
 def _is_excluded(rel: Path) -> bool:
+    """Tell whether the archive leaves out the file at *rel*, relative to the root."""
     parts = rel.parts
     if parts and parts[0] in ROOT_EXCLUDE_DIRS:
         return True
@@ -256,6 +259,11 @@ def collect_archive_members(root: Path) -> list[ArchiveMember]:
 
 
 def _source_date_epoch() -> int:
+    """Read ``SOURCE_DATE_EPOCH``, or fall back to the fixed default.
+
+    A value that is not a number gives the default too, and a negative one gives
+    0.
+    """
     raw = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
     if not raw:
         return SOURCE_DATE_EPOCH_DEFAULT
@@ -277,6 +285,7 @@ def _archive_root(name: str, version: str) -> str:
 def _tar_info_for(
     size: int, arcname: str, mtime: int, executable: bool
 ) -> tarfile.TarInfo:
+    """Build a tar header that says nothing about the machine: no owner, a fixed time."""
     tar_info = tarfile.TarInfo(arcname)
     tar_info.size = size
     tar_info.mtime = mtime
@@ -402,6 +411,7 @@ def compute_digest(path: Path) -> str:
 
 
 def _parse_args(argv: list[str]) -> argparse.Namespace:
+    """Read the folders, and the archive's name, version and platform."""
     parser = argparse.ArgumentParser(
         prog="build_release_tarball",
         description="Build a platform-specific release archive and emit its SHA-256 digest.",
@@ -423,17 +433,14 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Build the release tarball and print its digest; return the exit code.
+    """Build the archive and print its digest.
 
-    Pre-conditions: ``argv`` is the argument vector without the program name
-    (``None`` reads ``sys.argv[1:]``), supplying the source root, output
-    directory, archive name, version, and target platform.
+    The line printed is ``<digest> <filename>``. The two blanks are the format
+    of ``sha256sum``, so the output can go straight into a ``.sha256`` file that
+    ``sha256sum -c`` reads.
 
-    Post-conditions: the archive is written under the resolved output
-    directory and one ``<digest>  <filename>`` line is written to stdout — the
-    two-space separator matches the ``sha256sum`` checksum-file format, so the
-    output can be redirected straight into a ``.sha256`` companion that
-    ``sha256sum -c`` verifies.
+    Args:
+        argv: The arguments without the program name; None reads the command line.
 
     Returns:
         0; a failed build raises instead.

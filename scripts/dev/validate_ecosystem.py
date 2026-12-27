@@ -51,11 +51,10 @@ from apothem.conformity import binding_five_direction_grep  # noqa: E402
 
 _CLAUDE_MD: Final[str] = "CLAUDE.md"
 
-# The canonical plans home is ``<root>/.apothem/plans/``. A legacy
-# ``<root>/.plans/`` tree predates the migration and is upgraded via
-# ``apothem migrate-workspace``; it is honored as a fallback during the
-# migration window so suite-scoped checks still resolve on an un-migrated
-# workspace. A fresh checkout may hold neither tree.
+# Plans live in ``<root>/.apothem/plans/``. A project that
+# ``apothem migrate-workspace`` has not upgraded holds them in
+# ``<root>/.plans/``, which is read when the first folder is absent. A fresh
+# checkout may hold neither.
 _CANONICAL_PLANS_RELPATH: Final[tuple[str, ...]] = (".apothem", "plans")
 _LEGACY_PLANS_RELPATH: Final[tuple[str, ...]] = (".plans",)
 
@@ -179,12 +178,18 @@ _AUTHORITY_TEXT_SUFFIXES: Final[frozenset[str]] = frozenset(
 
 
 def validate_directories(content_root: Path, root: Path, reporter: Reporter) -> None:
-    """Assert required directories exist.
+    """Check that the required folders exist.
 
     Content directories (``rules``, ``commands``, ``agents``, ``skills``,
     ``hooks``) are resolved under ``content_root``; repo-infrastructure
     directories (``docs``, ``scripts``) are resolved under the repository
     ``root``.
+
+    Args:
+        content_root: The folder that holds ``rules``, ``commands``, ``agents``,
+            ``skills`` and ``hooks``.
+        root: The repository root, which holds ``site`` and ``scripts``.
+        reporter: Collects the results.
     """
     for name in _REQUIRED_DIRS:
         if (content_root / name).is_dir():
@@ -199,7 +204,12 @@ def validate_directories(content_root: Path, root: Path, reporter: Reporter) -> 
 
 
 def validate_core_files(root: Path, reporter: Reporter) -> None:
-    """Assert every required core file exists under ``root``."""
+    """Check that the required files exist.
+
+    Args:
+        root: The repository root.
+        reporter: Collects the results.
+    """
     for rel in _REQUIRED_FILES:
         if (root / rel).is_file():
             reporter.ok(f"File exists: {rel}")
@@ -337,14 +347,15 @@ def _description_of(path: Path) -> str | None:
 
 
 def validate_description_length(content_root: Path, reporter: Reporter) -> None:
-    """Fail every skill, command or agent description over the 250-character cap.
+    """Check that no skill, command or agent has a description over the limit.
 
-    Reads ``skills/*/SKILL.md``, ``commands/*.md`` and ``agents/*.md`` under
-    *content_root* (``src/apothem`` in this repository); folder READMEs carry no
-    frontmatter and are skipped. A file whose frontmatter does not parse, or
-    has no description field, fails, so it cannot pass by being unreadable.
-    Fails when no artifact is found, so a wrong content root cannot pass by
-    checking nothing.
+    The limit is :data:`_DESCRIPTION_MAX_CHARS`. A file whose frontmatter cannot
+    be read, or has no description, fails. So does a run that finds no file at
+    all, because a wrong *content_root* must not pass.
+
+    Args:
+        content_root: The folder that holds ``skills``, ``commands`` and ``agents``.
+        reporter: Collects the results.
     """
     paths = (
         sorted(content_root.glob("skills/*/SKILL.md"))
@@ -678,17 +689,17 @@ def _python_has_silent_swallow(path: Path) -> tuple[bool, int]:
 
 
 def validate_code_craft(root: Path, reporter: Reporter) -> None:
-    """Verify the code-craft enforcement surface is in place across the code tree.
+    """Check the repository's setup for clean code, and the code for silent handlers.
 
-    Three concurrent assertions:
+    Three things must hold. ``.shellcheckrc`` exists, and ``pyproject.toml`` has
+    a ``[tool.ruff]`` section. Each shell script the hooks use starts with a
+    header that names its purpose, its contract and its sibling files. No Python
+    file drops an exception silently: a bare ``except:``, or an ``except
+    Exception:`` without the marker of an outermost boundary, fails.
 
-    * ``.shellcheckrc`` exists at the ecosystem root and the ``[tool.ruff]``
-      block in ``pyproject.toml`` declares the project-wide style ratification.
-    * Every shell wrapper under ``src/apothem/hooks/lib/`` carries the purpose / contract /
-      sibling-files header tokens at file head.
-    * No Python artifact swallows exceptions silently — a bare ``except:`` or
-      a bare ``except Exception:`` without the outermost-boundary marker is a
-      hard fail.
+    Args:
+        root: The repository root.
+        reporter: Collects the results.
     """
     shellcheck_rc = root / ".shellcheckrc"
     if shellcheck_rc.is_file():
@@ -1187,16 +1198,16 @@ def validate_uda_airtightness(root: Path, reporter: Reporter) -> None:
 
 
 def validate_binding_five_direction(root: Path, reporter: Reporter) -> None:
-    """Sweep the content strata for the five-direction Bindings section.
+    """Check that every rule, command, agent and skill has its ``## Bindings``.
 
-    Every rule, command, agent, and skill MUST close with a ``## Bindings``
-    section carrying Drives, Satisfies, Established by, Gated by, and
-    Cross-bound with; hook-message contexts carry the Drives, Established by,
-    and Cross-bound subset. ``root`` is the content root (``src/apothem`` in
-    the repository) or a project root above it. The walk is the conformity
-    gate's ``binding-five-direction-grep``, so the developer check and the
-    gate cannot disagree. A root holding no artifact to inspect is a failure,
-    never a clean pass across zero files.
+    The section names what the file drives, satisfies, is established by, is
+    gated by and is bound with. A hook message needs only the first, the third
+    and the last of these. The search is the conformity gate's own validator, so
+    the two cannot disagree. A folder with nothing to check fails.
+
+    Args:
+        root: The content folder, or a project root above it.
+        reporter: Collects the results.
     """
     result = binding_five_direction_grep.check(root)
     if result.inspected == 0:
@@ -1274,18 +1285,16 @@ def validate_phase_rollup_completeness(
     reporter: Reporter,
     suite_name: str | None = None,
 ) -> None:
-    """Sweep every plan-suite phase folder for the rollup ``REPORT.md`` artifact.
+    """Check that every phase of a plan suite that has begun has a ``REPORT.md``.
 
-    The two-tier reporting discipline requires every closed phase to carry
-    a phase-level rollup ``REPORT.md`` at its root, alongside per-sub-phase
-    ``REPORT.md`` files inside its sub-phase folders. Phases that have not yet
-    entered execution (no descendant content beyond ``PHASE.md``) are exempt
-    under the forward-resolvable convention.
+    The report stands at the root of the phase's folder, beside those of its
+    sub-phases. A phase that holds nothing but ``PHASE.md`` has not begun and is
+    counted apart.
 
-    Pass criteria: every closed phase folder has ``REPORT.md`` at its root.
-    Exempt: phase folders carrying only ``PHASE.md`` (wave-execution pending).
-    When ``suite_name`` is given, only that suite is swept; otherwise every
-    suite under the plans tree contributes.
+    Args:
+        root: The project root.
+        reporter: Collects the results.
+        suite_name: Check this suite alone; None checks them all.
     """
     folders = _iter_phase_folders(root, suite_name=suite_name)
     if not folders:

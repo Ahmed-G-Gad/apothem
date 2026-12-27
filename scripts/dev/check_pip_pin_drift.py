@@ -128,7 +128,16 @@ _LOCAL_PATH_RE = re.compile(r"^(?:\.{1,2}(?:$|[/\\\[])|/)")
 
 @dataclass
 class Report:
-    """Outcome of one check: the problems found and the facts for the summary."""
+    """What one run found, and the counts for its last line.
+
+    Attributes:
+        problems: One message per problem, with the file and the fix.
+        version: The pip version the lock pins, or None when it could not be read.
+        hash_count: How many hashes the lock holds for it.
+        install_sites: How many workflow lines install pip itself.
+        judged_installs: How many other ``pip install`` commands were held to rule (d).
+        exempt_installs: How many of those :data:`ENGINE_PREREQUISITE_INSTALLS` allows.
+    """
 
     problems: list[str] = field(default_factory=list)
     version: str | None = None
@@ -241,7 +250,14 @@ def _uses_lock(rest: str) -> bool:
 
 @dataclass(frozen=True)
 class _Install:
-    """The parts of one ``pip install`` command that decide whether it is pinned."""
+    """The parts of one ``pip install`` command that decide whether it is pinned.
+
+    Attributes:
+        positional: The requirements named on the command line.
+        editable: The targets of ``-e``.
+        flags: Every other option, without the ones that take a value.
+        has_requirement_file: Whether ``-r`` is there.
+    """
 
     positional: tuple[str, ...]
     editable: tuple[str, ...]
@@ -382,18 +398,16 @@ def _check_workflows(repo_root: Path, report: Report) -> None:
 
 
 def check(repo_root: Path) -> Report:
-    """Check the lock file and the workflows under ``repo_root``.
+    """Check the lock file and the workflows of a checkout.
 
-    Post-conditions: ``Report.problems`` is empty exactly when the lock file
-    pins one hashed ``pip==X.Y.Z`` at or above ``PIP_CVE_FLOOR``, no workflow
-    mentions ``PIP_PIN_VERSION``, and every workflow line that installs pip
-    itself uses ``--require-hashes -r scripts/ci/requirements-ci-pip.txt``,
-    and every other command-position ``pip install`` is Scorecard-pinned or
-    the exempt engine-prerequisite install. Each problem names the file and the
-    change that fixes it.
+    The rules are (a) to (d) of the module docstring.
+
+    Args:
+        repo_root: The checkout to check.
 
     Returns:
-        The report, with the counts :func:`main` prints.
+        The report. Its ``problems`` are empty exactly when every rule holds; each one
+        names the file and the change that fixes it.
     """
     report = Report()
     _check_lock(repo_root / LOCK_RELPATH, report)

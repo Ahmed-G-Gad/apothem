@@ -2,14 +2,10 @@
 
 """Regenerate Apothem raster assets from SVG masters.
 
-Tooling:
+It needs two tools:
 
-    resvg  (single Rust binary, no install) — SVG -> PNG
-    Pillow (pip-installable)                — PNG composition / ICO
-
-The output set is byte-equivalent for SVG rendering (resvg follows the
-same SVG 1.1 + 2 spec ImageMagick honours via librsvg/MagickWand) and
-identical for the multi-resolution favicon.ico container.
+    resvg    a single program without an installer; it turns SVG into PNG
+    Pillow   a Python package; it composes PNG files and writes the ICO
 
 Usage:
     python scripts/dev/rebuild-assets-resvg.py [--resvg /path/to/resvg.exe]
@@ -50,22 +46,19 @@ SOURCE_HASH_KEY = "Source-SHA256"
 
 
 def find_resvg(operator_override: str | None) -> Path:
-    """Resolve the ``resvg`` binary, preferring the operator's explicit choice.
+    """Find the ``resvg`` program, the user's choice first.
 
-    Pre-conditions: ``operator_override`` is the ``--resvg`` value, or ``None``
-    to auto-detect.
+    A path the user gave must exist: another copy is not used in its place.
+    Without one, ``PATH`` is searched, and then ``~/.local/bin``.
 
-    Post-conditions: an explicit override that does not resolve to a file
-    raises ``SystemExit`` rather than silently falling back — an operator who
-    named a binary meant that one. Auto-detection searches ``PATH`` first, then
-    the conventional per-user install locations, covering both the POSIX and
-    the Windows executable names.
+    Args:
+        operator_override: The value of ``--resvg``, or None to look for the program.
 
     Returns:
-        The path of the binary.
+        The path of the program.
 
     Raises:
-        SystemExit: The given path is not a file, or no binary was found.
+        SystemExit: The given path is not a file, or no program was found.
     """
     if operator_override:
         path = Path(operator_override)
@@ -91,7 +84,14 @@ def find_resvg(operator_override: str | None) -> Path:
 
 
 def render_png(resvg: Path, svg: Path, png: Path, size: int) -> None:
-    """Render `svg` to `png` at `size`x`size` pixels via resvg."""
+    """Render an SVG file as a square PNG.
+
+    Args:
+        resvg: The ``resvg`` program.
+        svg: The file to render.
+        png: The file to write. Its folder is created when missing.
+        size: The width and height in pixels.
+    """
     png.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(  # noqa: S603 -- resvg path resolved from PATH or ~/.local/bin only; argv elements are internally-derived constants (no untrusted input flows through); developer-only script not shipped at runtime
         [str(resvg), "--width", str(size), "--height", str(size), str(svg), str(png)],
@@ -101,7 +101,15 @@ def render_png(resvg: Path, svg: Path, png: Path, size: int) -> None:
 
 
 def render_banner(resvg: Path, svg: Path, png: Path, width: int, height: int) -> None:
-    """Render `svg` to `png` at exact `width`x`height` (rectangular)."""
+    """Render an SVG file as a PNG of an exact width and height.
+
+    Args:
+        resvg: The ``resvg`` program.
+        svg: The file to render.
+        png: The file to write. Its folder is created when missing.
+        width: The width in pixels.
+        height: The height in pixels.
+    """
     png.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(  # noqa: S603 -- resvg path resolved from PATH or ~/.local/bin only; argv elements are internally-derived constants (no untrusted input flows through); developer-only script not shipped at runtime
         [
@@ -230,13 +238,10 @@ def mirror_site_public() -> None:
 
 
 def main() -> int:
-    """Re-render the raster asset set from the SVG masters.
+    """Render every raster asset again from its SVG source.
 
-    Post-conditions: ``--check-only`` verifies the toolchain is resolvable and
-    returns without writing any file, so CI can assert the renderer is
-    available without regenerating committed assets. Otherwise every raster is
-    re-rendered from its SVG master, keeping the binary assets derivable rather
-    than hand-maintained.
+    With ``--check-only`` it only looks for the renderer and writes nothing, so
+    CI can tell that the assets could be rendered.
 
     Returns:
         0; a failure raises or exits instead.

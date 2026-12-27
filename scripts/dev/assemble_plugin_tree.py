@@ -8,11 +8,11 @@ Neither is plugin content. Claude Code clones a marketplace locally and applies
 no file cap, so a marketplace whose plugin ``source`` is the repository root
 installs there and fails in Cowork.
 
-There is no exclusion mechanism for plugin packages — no ``.pluginignore``, no
-``exclude`` manifest field — so the only remedy is to give the plugin a root
-that holds plugin content and nothing else. This script materializes that root
-from :mod:`apothem.lib.plugin_tree`, whose assembled layout (catalog at the
-root, verbatim engine copy under ``lib/apothem``) is exactly that package.
+A plugin package has no way to leave files out: there is no ``.pluginignore``
+and no ``exclude`` field in the manifest. So the plugin needs a root that holds
+plugin content and nothing else. This script writes that root with
+:mod:`apothem.lib.plugin_tree`: the catalog at the top, and an exact copy of the
+engine under ``lib/apothem``.
 
 The output is committed so a git-source marketplace can resolve
 ``"source": "./plugins/claude-code"`` directly from a clone. ``--check`` re-runs

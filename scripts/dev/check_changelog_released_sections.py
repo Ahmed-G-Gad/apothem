@@ -2,10 +2,9 @@
 
 Why this check exists. A release renames ``## [Unreleased]`` to
 ``## [x.y.z] - date``. A branch cut before the release has its entry in the
-old ``[Unreleased]`` section, and when the branch later merges the release
-in, git can apply that entry without a conflict inside the released section.
-Nothing failed: after v1.6.0, five open pull requests would have put their
-entries in the 1.6.0 notes this way.
+``[Unreleased]`` section of that time, and when the branch later merges the
+release in, git can put that entry into the released section without a
+conflict. The notes of a published version would then change unnoticed.
 
 The check compares ``CHANGELOG.md`` at a base revision with the working
 tree. Every ``## [x.y.z]`` section the base already has must be present and
@@ -130,6 +129,12 @@ def find_problems(base_text: str, head_text: str) -> list[str]:
 
 
 def _git(*args: str) -> str:
+    """Run git on this repository and return what it printed.
+
+    The user's settings for signatures and encoding are overridden, and
+    variables that name another repository are left out. A command that fails
+    raises a :class:`RuntimeError` with git's message.
+    """
     git = shutil.which("git")
     if git is None:
         raise RuntimeError("git is not on PATH")
@@ -155,7 +160,10 @@ def _git(*args: str) -> str:
 
 
 def allowed_versions(base: str) -> dict[str, str]:
-    """Map each version a ``base..HEAD`` trailer allows to its reason.
+    """Read the trailers of ``base..HEAD`` that allow an edit of released notes.
+
+    Args:
+        base: The revision the change starts from.
 
     Returns:
         Version -> the reason given, or ``""`` when the trailer gave none.

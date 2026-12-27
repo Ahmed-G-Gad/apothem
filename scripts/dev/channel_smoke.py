@@ -1,10 +1,9 @@
 """Run every documented install channel the way an anonymous new user would.
 
 Why this check exists. The README and the install pages promise eight install
-channels. Nothing checked that a person without access to this repository can
-follow them: a private repository, an unpublished listing, or a missing signing
-key each turns a documented command into a failure that only a new user sees.
-This driver runs each channel's documented commands in an isolated home
+channels to people without access to this repository. A private repository, an
+unpublished listing or a missing signing key turns a documented command into a
+failure that only a new user sees. This driver runs each channel's documented commands in an isolated home
 directory, with credentials removed from the environment and Git prompts
 disabled, and reports which channels work.
 
@@ -76,9 +75,12 @@ _CREDENTIAL_EXACT = frozenset(
 class Step:
     """One command a channel runs.
 
-    ``argv`` is executed directly unless ``interpreter`` names a shell, in
-    which case ``argv[0]`` is the documented command line passed to it. ``cwd`` is relative to
-    the channel's working directory.
+    Attributes:
+        argv: The command and its arguments. With *interpreter*, only the first entry
+            counts: the documented command line.
+        interpreter: ``sh`` or ``pwsh``, the shell that gets the command line; None runs
+            *argv* directly.
+        cwd: Where to run it, relative to the channel's working folder.
     """
 
     argv: tuple[str, ...]
@@ -88,7 +90,17 @@ class Step:
 
 @dataclass(frozen=True)
 class Channel:
-    """A documented install channel and the commands that prove it works."""
+    """One documented install channel, and the commands that prove it works.
+
+    Attributes:
+        id: The name on the command line and in the report.
+        title: The number and name in the documentation.
+        documented: The command lines a reader finds in the documentation.
+        requires: The commands that must be on ``PATH``.
+        steps: What to run, in order.
+        runner: The GitHub Actions runner the channel needs.
+        notes: How the steps differ from the documented lines.
+    """
 
     id: str
     title: str
@@ -392,7 +404,14 @@ def _stop_gpg_agents(env: dict[str, str]) -> None:
 def run_channel(
     channel: Channel, *, allow_missing_tools: bool = False
 ) -> dict[str, object]:
-    """Run one channel in a fresh temporary home and return its result record.
+    """Run one channel in a new temporary home.
+
+    The run stops at the first command that fails or takes too long.
+
+    Args:
+        channel: The channel to run.
+        allow_missing_tools: Report a channel whose commands are not all on ``PATH`` as
+            skipped; False reports it as failed.
 
     Returns:
         The channel's ``status``, with a ``reason`` when it could not start and one
