@@ -264,9 +264,11 @@ def _validate_install_plan(
 
 
 def _projected_profile_body(
-    harness_name: str, profile: dict[str, Any] | None
+    harness_name: str, profile: dict[str, Any] | None, root: Path | None = None
 ) -> str | None:
     """Return the projected managed-block body for *profile*, or None.
+
+    *root* is the folder an install in the home writes in.
 
     Resolves the manifest *harness_name* to its public adapter id, applies the
     per-harness override, and renders the shared profile's managed block. None
@@ -283,7 +285,7 @@ def _projected_profile_body(
     except KeyError:
         public_id = harness_name.replace("_", "-")
     for_harness = coerce_profile(profile).for_harness(public_id)
-    return project(for_harness, public_id).managed_block_body
+    return project(for_harness, public_id, root).managed_block_body
 
 
 _DRY_RUN_MESSAGE: Final[str] = DRY_RUN_MESSAGE

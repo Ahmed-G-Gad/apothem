@@ -79,8 +79,10 @@ says so. Edit it, then run [`update`](/docs/cli-reference/update).
 
 `--harness all` first lists the folders it will write: in your project, in your home
 directory, and the [shared folders](#folders-in-your-home-directory) in your home
-directory that project harnesses use. In a terminal it then asks before it writes
-outside the project. It does not ask with `--yes`, `--dry-run` or JSON output, or when
+directory that project harnesses use. Under your home directory it also names each file
+that gets a private copy of your
+[standing instructions](/docs/reference/personal-instructions). In a terminal it then asks
+before it writes outside the project. It does not ask with `--yes`, `--dry-run` or JSON output, or when
 there is no terminal; JSON output leaves out the preview too, and all but `--dry-run`
 then write.
 
@@ -103,16 +105,17 @@ tools lose their files there too:
 - A folder that `CLAUDE_CONFIG_DIR` or `CODEX_HOME` names instead of the default stays.
 - A target that is a link loses only the link, and links inside a target are not
   entered.
-- Your default profile is written back afterwards. A `--profile PATH` elsewhere is not
-  touched.
+- Your default profile and your [standing instructions](/docs/reference/personal-instructions)
+  are written back afterwards. A `--profile PATH` elsewhere is not touched.
 
 When it cannot finish, it exits 1:
 
 | Error code | Meaning |
 |---|---|
 | `clean_slate.refused` | Nothing was removed. `~/.config` leads out of your home directory, your home directory is a drive root or cannot be resolved, the backup could not be written, or there was no terminal and no `--yes`. |
-| `clean_slate.removal_failed` | It stopped partway, for example on a file another program holds open. Your profile is back, and the error names the backup. Close the program and run it again. |
+| `clean_slate.removal_failed` | It stopped partway, for example on a file another program holds open. Your profile and standing instructions are back, and the error names the backup. Close the program and run it again. |
 | `clean_slate.profile_restore_refused`, `clean_slate.profile_restore_failed` | The profile could not be written back, because of a link or a failed write. The error names the saved copy and what to do. |
+| `clean_slate.instructions_restore_failed` | Your standing instructions could not be written back. The error names the saved copy and the command that saves it again. |
 
 ## The folder a tool reads
 
@@ -252,7 +255,8 @@ the file and the fix (see [Troubleshooting](/docs/install/troubleshooting#apothe
 | `operation` | What it tells you |
 | --- | --- |
 | `capability_projection` | What the tool has no place for. Plain output prints one count, such as `9 capabilities not projected`; `--verbose` lists each one. |
-| `user_level_write` | The folders a project install writes outside `--project`, in `paths`. |
+| `user_level_write` | The shared folders a project install writes outside `--project`, in `paths`. |
+| `user_instructions` | Which private file holds a project tool's copy of your [standing instructions](/docs/reference/personal-instructions), or why it got none. |
 | `shared_root` | Which other tools load a folder this install writes, or which install already put Apothem's files there. `role` is `owner`, `holder` or `reader`, `holders` lists the installs that use the folder, and `owner_of_record` names its owner. |
 | `hook_review` | What to do before the tool runs the hooks, such as a restart or trusting the workspace, or the risk of committing a hook file that names this machine's Python. |
 | `hook_import` | The tool also runs the hooks in Claude Code's settings files. The note names the switch that stops it, and what else the switch stops. |

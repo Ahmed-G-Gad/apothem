@@ -25,6 +25,7 @@ from apothem.lib.profile import (
     SETTING_BLOCKS,
     coerce_profile,
 )
+from apothem.lib.user_instructions import InstructionsConfig
 
 # Canonical sentinel pair delimiting the Apothem-managed block inside an
 # operator-owned Markdown instruction anchor (AGENTS.md, GEMINI.md, QWEN.md,
@@ -111,7 +112,47 @@ def trailing_fence(text: str) -> tuple[int, str] | None:
     fence = state.fence
     if fence is None:
         return None
-    return fence.line + 1, f"{' ' * fence.column}{fence.char * fence.length}"
+    return fence.line + 1, _closer(fence)
+
+
+def plain_lines(text: str) -> dict[int, str]:
+    """Return the lines of *text* that are in no code fence and no HTML comment.
+
+    Fences are read as :func:`trailing_fence` reads them, list items included.
+    A comment that never ends is text.
+
+    Args:
+        text: Markdown.
+
+    Returns:
+        Each such line's 0-based number, with the line that closes the fence a
+        text cut just before it would leave open: the end of a list item ends the
+        fence in it. Empty for any other line.
+    """
+    lines = _Lines(text)
+    state = _MarkdownState(lines, None)
+    ends = [index for index, line in enumerate(lines.texts) if "-->" in line]
+    plain: dict[int, str] = {}
+    in_comment = False
+    for index, line in enumerate(lines.texts):
+        if in_comment:
+            in_comment = "-->" not in line
+            state.can_interrupt = True
+            continue
+        fence = state.fence
+        kind = state.step(index)
+        if state.fence is not None or (fence is not None and kind is _Kind.CODE):
+            continue
+        opens = line.lstrip().startswith("<!--") and "-->" not in line
+        if opens and ends and index < ends[-1]:
+            in_comment = True
+        else:
+            plain[index] = "" if fence is None else _closer(fence)
+    return plain
+
+
+def _closer(fence: _Fence) -> str:
+    return f"{' ' * fence.column}{fence.char * fence.length}"
 
 
 _SENTINELS: Final[tuple[str, str]] = (APOTHEM_BLOCK_BEGIN, APOTHEM_BLOCK_END)
@@ -127,8 +168,8 @@ _BOM: Final[str] = "\ufeff"
 _FENCE_OPEN: Final = re.compile(r"(`{3,}|~{3,})(.*)\Z", re.DOTALL)
 _FENCE_CLOSE: Final = re.compile(r"(`{3,}|~{3,})[ \t]*\Z")
 _LIST_ITEM: Final = re.compile(r"(?:[-+*]|[0-9]{1,9}[.)])(?=[ \t]|\Z)")
-#: A thematic break such as ``***`` or ``- - -`` (CommonMark): it is not a list.
-_THEMATIC_BREAK: Final = re.compile(r"([-*_])(?:[ \t]*\1){2,}[ \t]*\Z")
+#: The fewest marks that make a thematic break.
+_BREAK_MARKS: Final = 3
 #: A setext heading's underline: under a paragraph line it makes a heading.
 _SETEXT_UNDERLINE: Final = re.compile(r"(?:-+|=+)[ \t]*\Z")
 #: An ATX heading such as ``# Notes``: no paragraph goes on after it.
@@ -194,6 +235,9 @@ _MAX_MISSES: Final = 8
 _CODE_INDENT: Final = 4
 #: The widest gap after a list bullet that still sets the item's content column.
 _MAX_ITEM_GAP: Final = 4
+#: The deepest nesting of list items read. CommonMark sets no limit; without one,
+#: a line of thousands of bullets takes minutes.
+_MAX_ITEMS: Final[int] = 100
 #: The paragraph column of a block quote's paragraph (see
 #: :class:`_MarkdownState`): no line without the quote's ">" stays in it.
 _QUOTED: Final = 1 << 30
@@ -740,7 +784,7 @@ class _MarkdownState:
         # line ends a paragraph as a blank line does.
         self.can_interrupt = (
             not rest.strip()
-            or bool(_THEMATIC_BREAK.match(rest) or _ATX_HEADING.match(rest))
+            or bool(_is_thematic_break(rest) or _ATX_HEADING.match(rest))
             or self._html_line(rest, open_paragraph=open_paragraph)
         )
         if self.can_interrupt:
@@ -855,7 +899,8 @@ class _MarkdownState:
         """
         rest = content
         while (
-            not _THEMATIC_BREAK.match(rest)
+            len(self.items) < _MAX_ITEMS
+            and not _is_thematic_break(rest)
             and (match := _LIST_ITEM.match(rest)) is not None
         ):
             after = rest[match.end() :]
@@ -873,6 +918,20 @@ class _MarkdownState:
             self.items.append(columns)
             rest = after[gap_chars:]
         return rest
+
+
+def _is_thematic_break(text: str) -> bool:
+    """Return True for a CommonMark break such as ``***`` or ``- - -``: not a list.
+
+    A pattern would read a long line of bullets again, one character at a time,
+    for each item on it.
+    """
+    mark = text[:1]
+    return (
+        mark in {"-", "*", "_"}
+        and not text.strip(f"{mark} \t")
+        and text.count(mark) >= _BREAK_MARKS
+    )
 
 
 def _may_interrupt(bullet: str, after: str) -> bool:
@@ -1588,7 +1647,8 @@ class MarkdownProfileFields:
     Carries the full identity (name/role/email/website/github), both
     preference scalars (language/style), the seriousness band, the rules
     list (+ its pre-rendered block), the opted-in enforcement flags, the
-    orchestration block and the work-setting blocks. The
+    orchestration block, the work-setting blocks and the user's standing
+    instructions. The
     optional fields default to absent so an empty profile renders cleanly; the
     projection seam omits any field with no value.
     """
@@ -1606,6 +1666,7 @@ class MarkdownProfileFields:
     enforcement: Mapping[str, bool] = field(default_factory=dict)
     orchestration: Mapping[str, Any] = field(default_factory=dict)
     settings: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
+    instructions: InstructionsConfig = field(default_factory=InstructionsConfig)
 
 
 def extract_markdown_fields(profile: dict[str, Any]) -> MarkdownProfileFields:
@@ -1638,6 +1699,7 @@ def extract_markdown_fields(profile: dict[str, Any]) -> MarkdownProfileFields:
         enforcement=dict(normalized["enforcement"]),
         orchestration=dict(normalized["orchestration"]),
         settings={block: dict(normalized[block]) for block in SETTING_BLOCKS},
+        instructions=canonical.instructions,
     )
 
 

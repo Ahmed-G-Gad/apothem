@@ -1,6 +1,9 @@
-"""``apothem profile`` group — show / init / set / edit the shared profile."""
+"""``apothem profile`` group — show / init / set / instructions / edit the shared profile."""
 
 from __future__ import annotations
+
+from pathlib import Path
+from typing import BinaryIO
 
 import click
 from rich.markup import escape
@@ -14,6 +17,7 @@ from apothem.cli._common_flags import (
 from apothem.cli._epilogs import (
     _EP_PROFILE_EDIT,
     _EP_PROFILE_INIT,
+    _EP_PROFILE_INSTRUCTIONS,
     _EP_PROFILE_SET,
     _EP_PROFILE_SHOW,
 )
@@ -35,6 +39,7 @@ from apothem.cli._helpers import (
     _set_nested,
     _write_profile_text_safely,
 )
+from apothem.cli._instructions_report import save_instructions, show_instructions
 from apothem.cli._json_formatter import emit_json
 from apothem.lib import home_write_guard
 from apothem.lib.error_text import error_text
@@ -93,6 +98,9 @@ def profile_show(
             error=_profile_error(exc),
         )
         return
+    # The document is the profile's own keys, not the text of the file one names.
+    instructions = data["instructions"]
+    data["instructions"] = {key: instructions[key] for key in ("file", "only_for")}
     if fmt == "json":
         # The document is a profile, so its schema_version is the profile
         # schema version (the JSON contract's rule for versioned artifacts).
@@ -310,7 +318,11 @@ def profile_set(
             # sort_keys=False preserves the operator's hand-authored key order,
             # matching the scaffold writer (_helpers.py); the default True would
             # alphabetize and silently reformat the whole profile on every set.
-            yaml.safe_dump(data, sort_keys=False),
+            # Values stay on one line and as written, so the hooks, which read
+            # the profile without a YAML library, can read them too.
+            yaml.safe_dump(
+                data, sort_keys=False, allow_unicode=True, width=float("inf")
+            ),
             operation="profile_set",
         )
     except _CliUserError as exc:
@@ -326,6 +338,54 @@ def profile_set(
         emit_json({"action": "set", "key": key, "value": parsed})
     else:
         con.print(f"[green]✓[/] Set [cyan]{escape(key)}[/] = {escape(repr(parsed))}")
+
+
+@profile.command("instructions", epilog=_EP_PROFILE_INSTRUCTIONS)
+@click.option(
+    "--from",
+    "source",
+    type=click.File("rb"),
+    help="Save this file, or - for standard input, as your standing instructions.",
+)
+@_profile_option
+@common_options
+def profile_instructions(
+    source: BinaryIO | None,
+    profile: str | None,
+    quiet: bool,
+    verbose: bool,
+    output_format: str,
+    no_color: bool,
+    json_flag: bool,
+) -> None:
+    """Save your standing instructions, and show which tools have them.
+
+    The text is what you want every assistant to follow, such as the personal
+    instructions you keep in a chat app. It is saved as user-instructions.md
+    beside the profile. The report names the update command that carries it into
+    each tool.
+    """
+    fmt = resolve_format(output_format, json_flag)
+    con = get_console(no_color=no_color, quiet=quiet)
+    profile_path = _resolve_profile_path(profile)
+    saved: Path | None = None
+    try:
+        if source is not None:
+            saved = save_instructions(source.read(), profile_path)
+        loaded = _load_profile(profile_path)
+    except ProfileValidationError as exc:
+        error = _profile_error(exc)
+    except _CliUserError as exc:
+        error = exc.to_dict()
+    else:
+        show_instructions(con, fmt, profile_path, loaded, saved)
+        return
+    _emit_expected_error(
+        command="profile instructions",
+        fmt=fmt,
+        profile_path=profile_path,
+        error=error,
+    )
 
 
 @profile.command("edit", epilog=_EP_PROFILE_EDIT)

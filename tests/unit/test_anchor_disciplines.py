@@ -24,11 +24,11 @@ _HARNESSES: Final[Path] = _REPO / "src" / "apothem" / "harnesses"
 _SCRIPT: Final[Path] = _REPO / "scripts" / "dev" / "sync_anchor_disciplines.py"
 
 #: Ceiling on the shared section, in UTF-8 bytes: it loads every session. The
-#: section measured 4,174 B on 2026-12-22, after it gained the ownership,
-#: prompt-refinement and open-items lines: a harness that loads neither the
-#: rules nor a session-start hook reads them nowhere else. Raising it is a
-#: decision.
-MAX_SECTION_BYTES: Final[int] = 4_250
+#: section measured 4,566 B on 2026-12-26, after it gained the ownership,
+#: prompt-refinement, open-items and living-instructions lines: a harness that
+#: loads neither the rules nor a session-start hook reads them nowhere else.
+#: Raising it is a decision.
+MAX_SECTION_BYTES: Final[int] = 4_600
 
 #: What a harness that loads only this section must still be told.
 REQUIRED_PHRASES: Final[tuple[str, ...]] = (
@@ -38,6 +38,7 @@ REQUIRED_PHRASES: Final[tuple[str, ...]] = (
     'every "done" or "pass" names what was checked',
     "An option marked (Recommended) states why it is preferred and the evidence",
     "`.apothem/open-items.md`",
+    "make it only on their yes",
     "apothem migrate-workspace --adopt --dry-run",
 )
 

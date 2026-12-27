@@ -42,6 +42,11 @@ Also written, but not in that list: Open-Claw's `<workspace>/apothem/AGENTS.md`,
 which its `bootstrap-extra-files` hook loads. `CLINE_DIR` moves Cline's folder, and
 `DSH_HOME` moves DeepSeek Harness's. DeepSeek Harness is a developer preview.
 
+A project harness also writes a private copy of your standing instructions in your home
+folder once you save some.
+[Personal instructions](/docs/reference/personal-instructions#where-each-tool-reads-them)
+lists the files.
+
 ## What happens to each kind of content
 
 | Value | Meaning |
@@ -111,7 +116,9 @@ test renders each converted file and compares it with the map.
 
 Some tools load files that Apothem installed for another tool. Installing an owner
 or a co-installer puts Apothem content in front of every reader; installing a reader
-adds nothing to the folder.
+adds nothing to the folder, except that Gemini CLI puts your
+[standing instructions](/docs/reference/personal-instructions) in `~/.gemini/GEMINI.md` while
+Antigravity's block is not there.
 
 | Path | Owner | Co-installers | Readers |
 | --- | --- | --- | --- |

@@ -1640,6 +1640,10 @@ def build_context(
     if meta_lines:
         blocks.append(["Session bootstrap:", *meta_lines])
 
+    instructions_line = read_instructions_notice(payload)
+    if instructions_line:
+        blocks.append([instructions_line])
+
     if meta.source == "compact":
         recovery = read_compaction_recovery(root)
         if recovery:
@@ -1728,6 +1732,12 @@ _SYSTEM_MESSAGE_CONTRACTS: Final[frozenset[str]] = frozenset(
 RELAY_PREFIX: Final[str] = "Tell the user this once, in your first reply: "
 
 
+def _contract_name(payload: dict[str, object] | None) -> str:
+    """Return the id of the hook contract *payload* came through, or ``""``."""
+    contract = payload.get(CONTRACT_PAYLOAD_KEY) if isinstance(payload, dict) else None
+    return contract.strip() if isinstance(contract, str) else ""
+
+
 def user_sees_system_message(payload: dict[str, object] | None) -> bool:
     """Return True when the host shows the operator a hook's system message.
 
@@ -1738,15 +1748,34 @@ def user_sees_system_message(payload: dict[str, object] | None) -> bool:
     Returns:
         False for a contract that is not known to show it.
     """
-    contract = payload.get(CONTRACT_PAYLOAD_KEY) if isinstance(payload, dict) else None
-    name = contract.strip() if isinstance(contract, str) else ""
-    return name in _SYSTEM_MESSAGE_CONTRACTS
+    return _contract_name(payload) in _SYSTEM_MESSAGE_CONTRACTS
 
 
 def _continues_a_session(payload: dict[str, object] | None) -> bool:
     """Return True when the payload's ``source`` continues an earlier session."""
     source = payload.get("source") if isinstance(payload, dict) else None
     return isinstance(source, str) and source.strip().casefold() in _CONTINUED_SOURCES
+
+
+def read_instructions_notice(payload: dict[str, object] | None) -> str:
+    """Return the line about an old copy of the user's instructions, or ``""``.
+
+    Shown whenever a session starts or continues, because a compaction drops
+    the text a session read itself. Any error gives ``""``.
+
+    Args:
+        payload: The event payload, which names the hook contract if any.
+
+    Returns:
+        One line, or ``""`` when the tool's copy is current.
+    """
+    try:
+        from user_instructions_state import instructions_notice
+
+        return instructions_notice(_contract_name(payload), _HOOKS_DIR)
+    except Exception:  # noqa: BLE001, RUF100 - a notice never breaks session start
+        _logger.debug("user instructions notice skipped")
+        return ""
 
 
 def read_setup_notice(payload: dict[str, object] | None = None) -> str:

@@ -52,6 +52,10 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
   Code's old `~/.claude/statuslines/` files. Where two tools share a skills folder, the last
   one updated removed the skill, so roll that tool back too.
 
+The private copy of your [standing instructions](/docs/reference/personal-instructions)
+in your home directory does not go back to an earlier text. It follows your own file, so
+change that file and run `apothem update`.
+
 A rollback changes the files, not the Apothem release you run. The next `apothem update`
 removes those files again. To stay on an earlier release, follow
 [Move to version 2](/docs/how-to/updating-to-2#go-back-to-16).
