@@ -35,6 +35,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema.exceptions import ValidationError
 
 from apothem.lib.claude_agent_mcp import normalize_grants
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS, current_harness_id
 from apothem.schemas import profile_schema_path
 
@@ -878,7 +879,7 @@ def load_profile_file(profile_path: Path) -> CanonicalProfile:
                 message="The profile cannot be read.",
                 profile_path=str(resolved),
                 field="profile",
-                reason=str(exc),
+                reason=error_text(exc),
                 fix="Check the profile path and file permissions.",
             )
         ) from exc

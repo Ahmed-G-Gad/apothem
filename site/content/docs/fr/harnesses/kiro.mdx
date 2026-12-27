@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Ce qu'Apothem met en place pour Kiro : un fichier de pilotage, des fichiers de sous-agents personnalisés, deux hooks et des skills, pourquoi Kiro a besoin d'un espace de travail approuvé, et ce qui peut mal tourner."
 machineTranslated: true
-sourceHash: "c7ba603aca942ceb"
+sourceHash: "1e795e07e59ff585"
 ---
 
 Kiro d'AWS reçoit un fichier de pilotage (steering), les sous-agents d'Apothem sous forme de fichiers
@@ -70,7 +70,7 @@ Kiro n'a qu'une liste d'outils : les outils autorisés et refusés deviennent do
 - **`read` peut quand même changer des fichiers dans la CLI.** Cette
   [catégorie](https://kiro.dev/docs/tools/) comprend l'outil `code`, qui dans la CLI peut
   réécrire du code par motif. Il demande avant de renommer ou de formater un fichier
-  ([intelligence du code](https://kiro.dev/docs/tools/code-intelligence/), page lue le 28 novembre 2026).
+  ([intelligence du code](https://kiro.dev/docs/tools/code-intelligence/), page lue le 26 décembre 2026).
   `read` comprend aussi `introspect`, qui répond à des questions sur Kiro.
 - **Modèle.** Aucune clé `model` n'est écrite : un sous-agent utilise donc le modèle que choisit Kiro.
   `permissions`, `excludedTools`, `resources`, `mcpServers` et `hooks` ne sont pas écrits non plus.
@@ -103,10 +103,11 @@ appel d'outil, une compaction ou une session.
 - **Un fichier de hooks qui n'est pas du JSON simple est remplacé,** après copie dans
   `~/.apothem/backups/`. Les hooks que vous ajoutez à `apothem.json` restent tant qu'il est du JSON
   valide.
-- **Pas de garde-fou sur l'écriture, la modification ou le shell.** Kiro ne transmet au modèle la sortie
-  d'un hook que pour `SessionStart`, `UserPromptSubmit` et `PostCompact` : un garde-fou sur un appel
-  d'outil ne dirait donc rien. La sortie de `PreCompact` arrive quand le modèle ne peut plus en tenir
-  compte.
+- **Pas de garde-fou sur l'écriture, la modification ou le shell.** Kiro transmet au modèle
+  la sortie d'un hook pour `SessionStart`, `UserPromptSubmit` et `PostCompact`, et seulement
+  dans les versions récentes celle d'un hook qui s'exécute après un outil : un garde-fou
+  avant un appel d'outil ne dirait donc rien. La sortie de `PreCompact` arrive quand le
+  modèle ne peut plus en tenir compte.
 - **Sous Windows,** Kiro ne documente aucun shell pour les commandes de hook. Celles d'Apothem sont
   écrites pour `sh` et `cmd.exe`. Si le vôtre les exécute dans PowerShell, mettez `&` devant chaque
   commande, et recommencez après chaque mise à jour, qui réécrit les commandes.
@@ -122,8 +123,10 @@ Les commandes, avec deux chemins à remplacer par les vôtres :
 
 ## Les skills dans Kiro
 
-- **Dossier.** Kiro documente `~/.kiro/skills/` et non le dossier partagé `~/.agents/skills/`. Un
-  skill de l'espace de travail portant le même nom l'emporte sur celui de votre dossier personnel.
+- **Dossier.** L'installation écrit `~/.kiro/skills/`, que l'IDE et la CLI lisent. Les
+  versions de la CLI à partir de fin novembre 2026 lisent aussi le dossier partagé
+  `~/.agents/skills/`. Quand les deux contiennent un skill du même nom, celui de
+  `~/.kiro/skills/` l'emporte. Un skill de l'espace de travail l'emporte sur les deux.
 - **Un autre éditeur lit aussi ce dossier,** tant que son paramètre `read_config_from.kiro` est
   activé, ce qui est le cas par défaut
   ([registre](/docs/reference/harness-registry#skills-listed-twice)).

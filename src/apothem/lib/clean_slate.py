@@ -37,6 +37,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from apothem.lib import home_write_guard
+from apothem.lib.error_text import error_text
 from apothem.lib.links import is_link
 
 __all__ = [
@@ -381,7 +382,9 @@ def _backup_targets(
             else:
                 shutil.copy2(src, dest, follow_symlinks=False)
     except OSError as exc:
-        raise BackupError(f"backup write failed under {backup_dir}: {exc}") from exc
+        raise BackupError(
+            f"backup write failed under {backup_dir}: {error_text(exc)}"
+        ) from exc
     return backup_dir
 
 
@@ -593,7 +596,7 @@ def run_clean_slate(
             raise  # a refusal is not a removal that stopped partway
         except OSError as exc:
             raise RemovalError(
-                f"could not remove {target}: {exc}", backup_dir=backup_dir
+                f"could not remove {target}: {error_text(exc)}", backup_dir=backup_dir
             ) from exc
         dispositions_built.append(
             TargetDisposition(path=target, present=True, removed=True)

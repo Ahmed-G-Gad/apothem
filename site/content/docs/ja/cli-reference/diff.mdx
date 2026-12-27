@@ -2,7 +2,7 @@
 title: "diff"
 description: "apothem diff コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "4ab9d72cd05f8cae"
+sourceHash: "e258fce12c0ddeac"
 ---
 
 1 つのハーネスに対して、今 `apothem install` を実行すると何が変わるかを表示します。何も書き込みません。
@@ -19,7 +19,7 @@ apothem diff --harness NAME [--profile PATH] [--project PATH]
 
 - このプランは、インストールが書き込むすべてのパスを対象にします。ホームフォルダー内のスキルフォルダーと、`.apothem/` 配下のデータフォルダーも含みます。これは `apothem install --dry-run` が表示するプランと同じです。
 - インストール直後は、`diff` は何も報告しません。もう一度インストールしても何も書き込まず、バックアップも取りません。
-- Apothem が書き込んでいないスキルフォルダーは、`skill_conflict` の警告として表示されます。
+- 一覧の後には、インストール時に表示される警告が続きます。たとえば、Apothem が書き込んでいないスキルフォルダーがあると、`skill_conflict` の警告が出ます。
 - [`update`](/docs/cli-reference/update#what-an-update-changes) が削除する、以前のリリースのファイルは列挙しません。
 
 ## オプション
@@ -79,7 +79,7 @@ apothem diff --harness grok-build --project . --json
 | コード | 意味 |
 |---|---|
 | 0 | プランを表示しました（変更の有無にかかわらず）。 |
-| 1 | プロファイル、ハーネス、またはプロジェクトの想定内のエラー。 |
+| 1 | プロファイル、ハーネス、またはプロジェクトの想定内のエラー、または [Apothem が読めないインストール記録](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)。 |
 | 64 | 使用法エラー: 不明なオプションやコマンド、またはオプション値の欠落や不正。`--json` では、エラーはコード `cli.usage` の JSON エンベロープになります。 |
 
 ## 関連項目

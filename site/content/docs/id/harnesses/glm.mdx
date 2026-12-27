@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "Cara mengarahkan alat pengodean yang kompatibel ke model GLM milik Z.ai dengan berkas yang ditulis Apothem: tiga endpoint-nya, variabel yang harus diatur, dan pilihan model yang diserahkan kepada Anda."
 machineTranslated: true
-sourceHash: "9d4c6182cc88b67a"
+sourceHash: "3ad57e24c7e2ffea"
 ---
 
 GLM adalah keluarga model dari Z.ai, bukan alat yang ditambahi skill atau aturan oleh Apothem.
@@ -11,7 +11,7 @@ pengodean yang kompatibel untuk memakai GLM. Adapter-nya sudah tersedia umum (GA
 
 Z.ai juga punya alat pengodean buatan sendiri, ZCode, yang
 [dokumentasinya](https://docs.z.ai/devpack/tool/zcode) sebut sebagai "Agentic Development
-Environment". Apothem tidak menyiapkan ZCode dan belum memeriksa berkas mana yang dibacanya.
+Environment". Apothem tidak menyiapkan ZCode.
 
 ## Instalasi
 
@@ -44,7 +44,7 @@ menerima id model secara langsung, berkas itu juga punya tabel `[models]` berisi
 
 `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, dan
 `ANTHROPIC_DEFAULT_HAIKU_MODEL` menyatakan model GLM mana yang mengisi tiap peran. Pernyataan Z.ai sendiri
-saling bertentangan (dibaca 2026-11-28), jadi Apothem tidak memilih di antaranya dan berkas itu berisi
+saling bertentangan (dibaca 2026-12-26), jadi Apothem tidak memilih di antaranya dan berkas itu berisi
 placeholder:
 
 | Sumber | Opus dan sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |

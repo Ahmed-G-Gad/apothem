@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Yang disiapkan Apothem untuk Kiro: berkas steering, berkas agen kustom, dua hook dan skill, mengapa Kiro memerlukan ruang kerja tepercaya, dan apa yang bisa salah."
 machineTranslated: true
-sourceHash: "c7ba603aca942ceb"
+sourceHash: "1e795e07e59ff585"
 ---
 
 Kiro dari AWS mendapat satu berkas steering, agen pembantu Apothem sebagai berkas agen kustom, dua hook, dan
@@ -70,7 +70,7 @@ Kiro punya satu daftar alat, sehingga alat yang diizinkan dan ditolak menjadi ka
 - **`read` masih bisa mengubah berkas di CLI.**
   [Kategori](https://kiro.dev/docs/tools/) itu mencakup alat `code`, yang di CLI dapat
   menulis ulang kode berdasarkan pola. Ia meminta konfirmasi sebelum mengganti nama atau memformat berkas
-  ([code intelligence](https://kiro.dev/docs/tools/code-intelligence/), dibaca 2026-11-28).
+  ([code intelligence](https://kiro.dev/docs/tools/code-intelligence/), dibaca 2026-12-26).
   `read` juga mencakup `introspect`, yang menjawab pertanyaan tentang Kiro.
 - **Model.** Tidak ada kunci `model` yang ditulis, sehingga agen pembantu berjalan dengan model yang dipilih Kiro. Tidak ada
   `permissions`, `excludedTools`, `resources`, `mcpServers`, atau `hooks` yang ditulis juga.
@@ -101,9 +101,11 @@ alat, pemadatan (compaction), atau sesi.
   semua suntingan lain pada hook Apothem.
 - **Berkas hook yang bukan JSON biasa akan diganti,** setelah salinannya masuk ke
   `~/.apothem/backups/`. Hook yang Anda tambahkan ke `apothem.json` tetap ada selama berkasnya JSON yang valid.
-- **Tanpa penjaga tulis, sunting, atau shell.** Kiro memberikan keluaran hook kepada model hanya untuk
-  `SessionStart`, `UserPromptSubmit`, dan `PostCompact`, sehingga penjaga pada pemanggilan alat
-  tidak akan menyampaikan apa pun. Keluaran `PreCompact` datang ketika model sudah tidak bisa menindaklanjutinya.
+- **Tanpa penjaga tulis, sunting, atau shell.** Kiro memberikan keluaran hook kepada model
+  untuk `SessionStart`, `UserPromptSubmit`, dan `PostCompact`, dan hanya pada rilis yang
+  lebih baru untuk hook yang berjalan setelah sebuah alat, sehingga penjaga sebelum
+  pemanggilan alat tidak akan menyampaikan apa pun. Keluaran `PreCompact` datang ketika
+  model sudah tidak bisa menindaklanjutinya.
 - **Di Windows** Kiro tidak mendokumentasikan shell untuk perintah hook. Perintah Apothem ditulis untuk
   `sh` dan `cmd.exe`. Jika milik Anda menjalankannya di PowerShell, taruh `&` di depan setiap perintah,
   dan lakukan lagi setelah setiap pembaruan, yang menulis ulang perintahnya.
@@ -119,8 +121,10 @@ Perintahnya, dengan dua path Anda sendiri:
 
 ## Skill di Kiro
 
-- **Folder.** Kiro mendokumentasikan `~/.kiro/skills/`, bukan folder bersama `~/.agents/skills/`. Skill
-  ruang kerja dengan nama yang sama mengalahkan yang ada di direktori home Anda.
+- **Folder.** Instalasi menulis `~/.kiro/skills/`, yang dibaca IDE dan CLI. Rilis CLI sejak
+  akhir November 2026 juga membaca folder bersama `~/.agents/skills/`. Bila keduanya memuat
+  skill dengan nama yang sama, yang ada di `~/.kiro/skills/` menang. Skill ruang kerja
+  mengalahkan keduanya.
 - **Satu editor lain juga membaca folder ini,** selama pengaturan `read_config_from.kiro` miliknya
   aktif, yang merupakan bawaan
   ([registri](/docs/reference/harness-registry#skills-listed-twice)).

@@ -60,6 +60,7 @@ from apothem.cli._stray_begin_report import (
     stray_begin_note,
     stray_begin_paths,
 )
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import HarnessRegistryEntry
 from apothem.lib.install_ledger import LedgerError, ledger_path
 from apothem.lib.profile import ProfileValidationError, load_profile_file
@@ -181,7 +182,7 @@ def _probe_harness(
     try:
         adapter = _pkg._load_adapter_for_entry(entry)
     except Exception as exc:
-        row.update(status="error", error=f"{type(exc).__name__}: {exc}")
+        row.update(status="error", error=f"{type(exc).__name__}: {error_text(exc)}")
         checks.append(
             _check(
                 "harness.load_failed",
@@ -205,7 +206,7 @@ def _probe_harness(
             return row
         verified = bool(_invoke_with_project(adapter.verify, project=project_root))
     except Exception as exc:
-        row.update(status="error", error=f"{type(exc).__name__}: {exc}")
+        row.update(status="error", error=f"{type(exc).__name__}: {error_text(exc)}")
         checks.append(
             _check(
                 "harness.probe_failed",
@@ -354,7 +355,7 @@ def _probe_registered_hooks(
                 "hook.unchecked",
                 "info",
                 f"{name}: doctor could not finish checking the hook commands "
-                f"({exc}), so they were not checked.",
+                f"({error_text(exc)}), so they were not checked.",
                 harness=name,
                 fix=f"Make {exc.filename} readable, then run doctor again."
                 if exc.filename
@@ -449,7 +450,7 @@ def _ledger_unreadable(
     return _check(
         "ledger.unreadable",
         "fail",
-        f"{name}: the install ledger cannot be read ({exc}).",
+        f"{name}: the install ledger cannot be read ({error_text(exc)}).",
         harness=name,
         fix=fix,
     )

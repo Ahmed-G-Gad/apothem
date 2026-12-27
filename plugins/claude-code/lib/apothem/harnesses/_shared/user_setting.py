@@ -23,10 +23,13 @@ from typing import Final
 
 from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.atomic_io import advisory_lock, write_bytes_atomically
+from apothem.lib.error_text import error_text
+from apothem.lib.harness_materializer import split_bom
 from apothem.lib.propagation import user_home
 from apothem.lib.user_settings import USER_SETTINGS, UserSetting
 
 from .install_driver_backup import backup_existing, write_bytes_safely
+from .install_driver_jsonmerge import in_own_newlines
 from .install_driver_pathsafety import _normalized, _within_allowed_root
 from .install_driver_preview import prospective_result
 from .install_driver_shared import home_namespace
@@ -80,16 +83,15 @@ def _read_settings(path: Path) -> tuple[dict[str, object], str] | None:
     """Return the settings at *path* and their text, ``None`` when not plain JSON."""
     try:
         text = path.read_bytes().decode("utf-8")
-        parsed = json.loads(text)
+        parsed = json.loads(split_bom(text)[1])
     except (OSError, ValueError):
         return None
     return (parsed, text) if isinstance(parsed, dict) else None
 
 
-def _dump(settings: dict[str, object], before: str) -> str:
-    """Return *settings* as JSON text with the line ends *before* uses."""
-    text = json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
-    return text.replace("\n", "\r\n") if "\r\n" in before else text
+def _dump(settings: dict[str, object]) -> str:
+    """Return *settings* as JSON text."""
+    return json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
 
 
 def _by_hand(setting: UserSetting, path: Path) -> str:
@@ -120,7 +122,7 @@ def _boundary(path: Path) -> Path:
 def _write(harness: str, path: Path, text: str) -> MaterializationResult:
     return write_bytes_safely(
         path,
-        text.encode("utf-8"),
+        in_own_newlines(path, text),
         install_root=path.parent,
         harness_name=harness,
         operation=_OPERATION,
@@ -140,7 +142,7 @@ def _guarded(
     except home_write_guard.RealHomeWriteError:
         raise
     except OSError as exc:  # TimeoutError included
-        return _problem(path, f"{path} was left as it is: {exc}")
+        return _problem(path, f"{path} was left as it is: {error_text(exc)}")
 
 
 def add_user_setting(harness: str, *, dry_run: bool = False) -> _Results:
@@ -174,7 +176,7 @@ def _add(harness: str, setting: UserSetting, *, dry_run: bool) -> _Results:
     settings, before = read
     if setting.key in settings:
         return ()
-    text = _dump({**settings, setting.key: setting.value}, before)
+    text = split_bom(before)[0] + _dump({**settings, setting.key: setting.value})
     if dry_run:
         return (
             prospective_result(
@@ -275,7 +277,7 @@ def _take_out(harness: str, setting: UserSetting, added: _Added) -> _Results:
         return ()
     del settings[setting.key]
     if settings or not added.created:
-        result = _write(harness, path, _dump(settings, before))
+        result = _write(harness, path, split_bom(before)[0] + _dump(settings))
         if result.outcome == "error":
             return _problem(path, result.message)
         return (result,)

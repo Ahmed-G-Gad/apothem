@@ -38,6 +38,7 @@ from apothem.cli._helpers import (
     _run_step,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import HarnessRegistryEntry, iter_harness_entries
 from apothem.lib.profile import ProfileValidationError
 
@@ -169,7 +170,7 @@ def _status_row(
         if sweep.fmt != "json":
             get_error_console(no_color=sweep.no_color).print(
                 f"[red]✗[/] [cyan]{harness_id}[/] failed to load: "
-                f"{escape(str(exc) + _run_step('for the fix', 'doctor', project=sweep.project_root))}"
+                f"{escape(error_text(exc) + _run_step('for the fix', 'doctor', project=sweep.project_root))}"
             )
         return failure, True
 
@@ -198,7 +199,7 @@ def _status_row(
         if sweep.fmt != "json":
             get_error_console(no_color=sweep.no_color).print(
                 f"[red]✗[/] [cyan]{harness_id}[/] status failed: "
-                f"{escape(str(exc) + _run_step('for the fix', 'doctor', project=sweep.project_root))}"
+                f"{escape(error_text(exc) + _run_step('for the fix', 'doctor', project=sweep.project_root))}"
             )
         return failure, True
 

@@ -2,7 +2,7 @@
 title: "diff"
 description: "Referensi CLI untuk perintah apothem diff."
 machineTranslated: true
-sourceHash: "4ab9d72cd05f8cae"
+sourceHash: "e258fce12c0ddeac"
 ---
 
 Menampilkan apa yang akan diubah `apothem install` untuk satu harness saat ini. Perintah ini
@@ -27,7 +27,8 @@ bertuliskan `no change` dan hanya ditampilkan dengan `--verbose`.
   `apothem install --dry-run`.
 - Tepat setelah instalasi, `diff` tidak melaporkan apa pun. Memasang lagi kemudian
   tidak menulis apa pun dan tidak mengambil cadangan.
-- Folder skill yang tidak ditulis Apothem muncul sebagai peringatan `skill_conflict`.
+- Peringatan yang akan dicetak sebuah instalasi menyusul setelah daftar itu. Folder skill
+  yang tidak ditulis Apothem, misalnya, menghasilkan peringatan `skill_conflict`.
 - Perintah ini tidak mencantumkan berkas dari rilis sebelumnya yang dibuang
   [`update`](/docs/cli-reference/update#what-an-update-changes).
 
@@ -90,7 +91,7 @@ apothem diff --harness grok-build --project . --json
 | Kode | Arti |
 |---|---|
 | 0 | Rencana ditampilkan, dengan atau tanpa perubahan. |
-| 1 | Kesalahan yang dapat diperkirakan pada profil, harness, atau proyek. |
+| 1 | Kesalahan yang dapat diperkirakan pada profil, harness, atau proyek, atau [catatan instalasi yang tidak dapat dibaca Apothem](/docs/install/troubleshooting#apothem-cannot-read-the-install-record). |
 | 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, atau nilai opsi hilang atau tidak valid. Dengan `--json`, kesalahannya berupa amplop JSON dengan kode `cli.usage`. |
 
 ## Lihat juga

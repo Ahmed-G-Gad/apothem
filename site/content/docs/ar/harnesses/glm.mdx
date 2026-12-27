@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "كيف توجّه أداة برمجة متوافقة إلى نماذج GLM من Z.ai بالملف الذي يكتبه Apothem: نقاط النهاية الثلاث، والمتغيرات التي تضبطها، واختيار النموذج المتروك لك."
 machineTranslated: true
-sourceHash: "9d4c6182cc88b67a"
+sourceHash: "3ad57e24c7e2ffea"
 ---
 
 <bdi>GLM</bdi> عائلة نماذج من <bdi>Z.ai</bdi>، وليست أداة يضيف إليها Apothem مهارات أو قواعد. يكتب
@@ -11,7 +11,7 @@ sourceHash: "9d4c6182cc88b67a"
 
 ولدى <bdi>Z.ai</bdi> أيضًا أداة برمجة من صنعها، <bdi>ZCode</bdi>، يسمّيها
 [توثيقها](https://docs.z.ai/devpack/tool/zcode) «<bdi>Agentic Development
-Environment</bdi>». لا يُعدّ Apothem أداة <bdi>ZCode</bdi> ولم يتحقّق من الملفات التي تقرؤها.
+Environment</bdi>». لا يُعدّ Apothem أداة <bdi>ZCode</bdi>.
 
 ## التثبيت
 
@@ -42,7 +42,7 @@ apothem install --harness glm --project /path/to/project
 ## اختيار النماذج
 
 يقول `ANTHROPIC_DEFAULT_OPUS_MODEL` و`ANTHROPIC_DEFAULT_SONNET_MODEL` و`ANTHROPIC_DEFAULT_HAIKU_MODEL` أي نموذج <bdi>GLM</bdi> يملأ كل دور. وتتعارض تصريحات <bdi>Z.ai</bdi>
-نفسها (قُرئت في 2026-11-28)، فلا يختار Apothem بينها ويحوي الملف
+نفسها (قُرئت في 2026-12-26)، فلا يختار Apothem بينها ويحوي الملف
 قيمًا مؤقتة:
 
 | المصدر | <bdi>Opus</bdi> و<bdi>sonnet</bdi> | <bdi>Haiku</bdi> | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |

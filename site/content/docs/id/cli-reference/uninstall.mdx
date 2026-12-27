@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "Referensi CLI untuk perintah apothem uninstall."
 machineTranslated: true
-sourceHash: "842b3954a2ad6fa8"
+sourceHash: "f358a07649bd03e3"
 ---
 
 Membuang apa yang dipasang Apothem untuk satu harness, atau untuk semuanya. Berkas yang Anda
@@ -306,7 +306,7 @@ apothem uninstall --harness grok-build --project A --yes   # removes it: no inst
 | Kode | Arti |
 |---|---|
 | 0 | Sudah dicopot, atau memang tidak terpasang. |
-| 1 | Tidak ada yang dibuang: harness tidak dikenal, konfirmasi ditolak atau tidak dapat diminta, tautan mengarah ke luar direktori home Anda, atau setiap pencopotan gagal sebelum mengubah apa pun. Juga `Ctrl+C`, dan kesalahan tak terduga pada langkah pertama Open-Claw, Antigravity, atau Kimi Code, apa pun yang sudah dibuang saat itu. |
+| 1 | Tidak ada yang dibuang: harness tidak dikenal, konfirmasi ditolak atau tidak dapat diminta, tautan mengarah ke luar direktori home Anda, [catatan instalasi tidak dapat dibaca](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), atau setiap pencopotan gagal sebelum mengubah apa pun. Juga `Ctrl+C`, dan kesalahan tak terduga pada langkah pertama Open-Claw, Antigravity, atau Kimi Code, apa pun yang sudah dibuang saat itu. |
 | 2 | Selesai sebagian: sebuah pencopotan berhenti setelah membuang atau mengubah berkas, satu harness dicopot dan yang lain gagal, atau ada yang tertinggal padahal harus dibuang (lihat [Pencopotan yang tidak selesai](#pencopotan-yang-tidak-selesai)). Proses kedua berakhir sama sampai Anda memperbaikinya. |
 | 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, atau nilai opsi hilang atau tidak valid. Dengan `--json`, kesalahannya berupa amplop JSON dengan kode `cli.usage`. |
 

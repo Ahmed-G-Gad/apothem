@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "Comment pointer un outil de codage compatible vers les modèles GLM de Z.ai avec le fichier qu'Apothem écrit : ses trois points de terminaison, les variables à définir, et le choix des modèles qui vous revient."
 machineTranslated: true
-sourceHash: "9d4c6182cc88b67a"
+sourceHash: "3ad57e24c7e2ffea"
 ---
 
 GLM est une famille de modèles de Z.ai, et non un outil auquel Apothem ajoute des skills ou
@@ -12,7 +12,7 @@ est en disponibilité générale (GA).
 
 Z.ai a aussi son propre outil de codage, ZCode, que sa
 [documentation](https://docs.z.ai/devpack/tool/zcode) appelle un « Agentic Development
-Environment ». Apothem ne configure pas ZCode et n'a pas vérifié quels fichiers il lit.
+Environment ». Apothem ne configure pas ZCode.
 
 ## Installer
 
@@ -45,7 +45,7 @@ outil qui prend directement un identifiant de modèle, le fichier contient aussi
 
 `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` et
 `ANTHROPIC_DEFAULT_HAIKU_MODEL` disent quel modèle GLM remplit chaque rôle. Les déclarations
-de Z.ai se contredisent (lu le 2026-11-28) ; Apothem ne tranche donc pas entre elles et le
+de Z.ai se contredisent (lu le 2026-12-26) ; Apothem ne tranche donc pas entre elles et le
 fichier contient des valeurs fictives :
 
 | Source | Opus et sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |

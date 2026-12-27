@@ -31,6 +31,7 @@ from apothem.lib.agent_turns import (
     profile_turn_limits,
     unknown_agent_problems,
 )
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import (
     package_key_for_public_id,
     public_id_for_package_key,
@@ -942,7 +943,9 @@ def make_native_config_uninstall(
             # with the error, as run_uninstall does for its own pass. Every
             # ordinary error goes out this way, so the same error reads the
             # same whether or not before_fn found something.
-            raise MaterializationError(f"uninstall stopped: {exc}", stopped) from exc
+            raise MaterializationError(
+                f"uninstall stopped: {error_text(exc)}", stopped
+            ) from exc
         prior = (*before, *((native,) if native is not None else ()))
         removed = install_driver.run_uninstall(
             harness_name, harness_root=output_path.parent, prior_results=prior
@@ -969,10 +972,10 @@ def make_native_config_install(
 ) -> _UserScopeInstall:
     """Return a native-config (materializer) ``install`` shim.
 
-    The pipeline is identical for every native-config adapter: materialize the
-    native config, project capability warnings, apply the operator-owned write,
-    raise on a write error, run the support install, drop its copies of the
-    capability warnings, project the profile document, and finalize. Per-adapter deltas:
+    The pipeline is identical for every native-config adapter: render the native
+    config, check the profile document, run one install pass that writes the
+    native config first and the profile document last, and finalize. Per-adapter
+    deltas:
 
     - *render_tokens*: when True, the materialized content is passed through
       :func:`install_driver.render_content_tokens` against the harness root
@@ -1032,7 +1035,20 @@ def make_native_config_install(
             content = install_driver.render_content_tokens(
                 content, harness_root=output_path.parent
             )
-        capability_warnings = install_driver.capability_projection_results(harness_name)
+
+        def native_config() -> tuple[MaterializationResult, ...]:
+            return (
+                install_driver.apply_operator_owned_content(
+                    output_path,
+                    content,
+                    install_root=output_path.parent,
+                    harness_name=harness_name,
+                    allowed_root=_native_allowed_root(output_path),
+                    retired=retired_fn(profile) if retired_fn is not None else (),
+                    relocated=relocated_fn,
+                    dry_run=dry_run,
+                ),
+            )
 
         def profile_document(preview: bool) -> MaterializationResult:
             return install_driver.project_profile_document(
@@ -1064,47 +1080,14 @@ def make_native_config_install(
         with removing_new_dirs_on_error(
             () if dry_run else missing, harness_root=output_path.parent
         ):
-            native_result = install_driver.apply_operator_owned_content(
-                output_path,
-                content,
-                install_root=output_path.parent,
-                harness_name=harness_name,
-                allowed_root=_native_allowed_root(output_path),
-                retired=retired_fn(profile) if retired_fn is not None else (),
-                relocated=relocated_fn,
-                dry_run=dry_run,
-            )
-            if native_result.outcome == "error":
-                raise MaterializationError(
-                    f"install stopped: {native_result.message}",
-                    MaterializationRun(
-                        harness=harness_name,
-                        dry_run=dry_run,
-                        results=(*capability_warnings, native_result),
-                    ),
-                )
-            support_run = install_driver.run_install(
+            run = install_driver.run_install(
                 harness_name,
                 harness_root=output_path.parent,
                 profile=profile if support_profile else None,
                 dry_run=dry_run,
-                prior_results=(native_result,),
+                opening_writes=native_config,
                 closing_writes=closing_writes,
             )
-        support_results = tuple(
-            result
-            for result in support_run.results
-            if result.operation != "capability_projection"
-        )
-        run = MaterializationRun(
-            harness=harness_name,
-            dry_run=dry_run,
-            results=(
-                *capability_warnings,
-                native_result,
-                *support_results,
-            ),
-        )
         if dry_run:
             return run
         return install_driver.finalize_install(

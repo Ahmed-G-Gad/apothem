@@ -252,10 +252,11 @@ def test_agents_skills_writers_are_the_registered_co_installers() -> None:
     assert root.co_installers == tuple(
         sorted(("deepseek-harness", *_SHARED_AGENTS_SKILLS))
     )
-    # CodeBuddy, Kiro and Trae document their own folders and not this one.
-    assert {"codebuddy", "kiro", "trae"}.isdisjoint(
-        {*root.readers, *root.co_installers}
-    )
+    # CodeBuddy and Trae document their own folders and not this one. Kiro's CLI
+    # reads it, but its install writes the Kiro folder that its IDE reads too.
+    assert {"codebuddy", "trae"}.isdisjoint({*root.readers, *root.co_installers})
+    assert "kiro" in root.readers
+    assert "kiro" not in root.co_installers
 
 
 def test_the_shared_emission_fits_a_catalog_of_fifty_thousand_bytes() -> None:

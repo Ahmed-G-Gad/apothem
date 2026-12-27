@@ -2,7 +2,7 @@
 title: "install"
 description: "Referensi CLI untuk perintah apothem install."
 machineTranslated: true
-sourceHash: "58afdd1fbcd338c6"
+sourceHash: "dba59d66d1c97437"
 ---
 
 Menulis konfigurasi Apothem untuk satu alat, atau untuk setiap alat yang ditemukan di
@@ -210,7 +210,9 @@ file as it is" dan keluar dengan `0`. Ia tidak dapat menunjukkan blok yang akan 
 kode milik Anda yang tidak pernah ditutup.
 
 [Penanda BEGIN tanpa penanda END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
-tidak menghentikan instalasi. Ia menulis bloknya terpisah dari penanda itu dan memperingatkan.
+tidak menghentikan instalasi. Ia menulis bloknya terpisah dari penanda itu dan
+memperingatkan. Ia juga memperingatkan bila
+[sebuah penampil menampilkan bloknya sebagai kode](/docs/install/troubleshooting#a-viewer-shows-apothems-block-as-code).
 
 ### Instalasi yang gagal di tengah jalan
 
@@ -219,15 +221,19 @@ baru dibuang, berkas yang diubah mendapatkan kembali isi sebelumnya. Kesalahanny
 `Files written: none.`, dan kode keluarnya `1`. Kodenya `2`, dan `status` adalah
 `"partial"`, ketika sesuatu yang ditulis proses itu masih ada:
 
-- harness yang sudah selesai lebih dulu dalam proses `--harness all` yang sama; kesalahannya memberikan jumlah
-  berkasnya;
-- berkas yang tidak dapat dikembalikan oleh pembatalan itu, misalnya berkas yang sedang dibuka program lain, atau
-  folder skill baru yang dipakai instalasi lain. Kesalahannya menyebut berkas itu setelah `Files written:`;
+- harness yang sudah selesai lebih dulu dalam proses `--harness all` yang sama; kesalahannya
+  memberikan jumlah berkasnya;
+- berkas yang tidak dapat dikembalikan oleh pembatalan itu, misalnya berkas yang sedang
+  dibuka program lain, atau folder skill baru yang dipakai instalasi lain. Kesalahannya
+  menyebut berkas itu setelah `Files written:`;
 - semua yang ditulis proses itu, ketika hanya plugin Claude Code yang tidak dapat ditulis atau
-  diaktifkan.
+  diaktifkan, atau ketika instalasinya tidak dapat dicatat, misalnya karena disk penuh.
+  Proses berikutnya mencatat berkas-berkas itu.
 
 Dalam JSON, `files_written` serta baris `created` dan `updated` hanya mencantumkan yang masih
-ada. Perbaiki apa yang disebut kesalahannya, lalu jalankan perintah itu lagi.
+ada. Perbaiki apa yang disebut kesalahannya, lalu jalankan perintah itu lagi. `--dry-run` dan
+[`apothem diff`](/docs/cli-reference/diff) sudah melaporkan berkas yang berada di tempat yang
+membutuhkan folder.
 
 ### Berkas yang tidak boleh ditulis Apothem
 
@@ -238,6 +244,13 @@ itu tetap, apa yang ditulis proses itu dibatalkan seperti di atas, dan kesalahan
 serta perbaikannya: ganti tautan dengan salinan berkas yang ditujunya, atau simpan berkas sebagai
 UTF-8. Ruang kerja OpenClaw di balik tautan justru
 [dilewati dengan peringatan](/docs/harnesses/open-claw).
+
+### Catatan instalasi yang tidak dapat dibacanya
+
+`install` dan `update`, termasuk uji coba, berhenti sebelum mengubah berkas bila catatan
+instalasi harness yang dipilih rusak atau tidak dapat dibuka. Kode kesalahannya
+`ledger.unreadable`, dan kesalahan itu menyebut berkas dan perbaikannya (lihat
+[Pemecahan masalah](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)).
 
 ### Catatan lain
 
@@ -274,7 +287,9 @@ di akhir, dan sintaks JSON5. Karena itu ia berhenti untuk harness tersebut, tida
   sesuatu yang lain di berkas Anda. Ubah ke bentuk yang disebut pesan kesalahan, atau buang.
   Kunci kosong akan diisi.
 
-Ketika tidak ada nilai yang harus berubah, berkas tetap sama byte demi byte, termasuk komentarnya.
+Ketika tidak ada nilai yang harus berubah, berkas tetap sama byte demi byte, termasuk
+komentarnya. Berkas yang semua barisnya berakhir dengan CRLF mempertahankan akhir baris itu
+ketika sebuah nilai berubah.
 
 ## Opsi
 

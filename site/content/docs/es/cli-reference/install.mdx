@@ -2,7 +2,7 @@
 title: "install"
 description: "Referencia de la CLI del comando apothem install."
 machineTranslated: true
-sourceHash: "58afdd1fbcd338c6"
+sourceHash: "dba59d66d1c97437"
 ---
 
 Escribe, a partir de tu perfil, la configuración de Apothem para una herramienta, o para cada herramienta que encuentre en tu
@@ -209,8 +209,11 @@ Con `--harness all`, la línea de resumen empieza con `!` y termina en
 file as it is" y sale con `0`. No puede mostrar un bloque que terminaría dentro de un bloque
 de código tuyo que nunca se cierra.
 
-Un [marcador BEGIN sin marcador END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
-no detiene la instalación. Escribe su bloque aparte de ese marcador y advierte.
+Un
+[marcador BEGIN sin marcador END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
+no detiene la instalación. Escribe su bloque aparte de ese marcador y advierte. También
+advierte cuando
+[un visor muestra su bloque como código](/docs/install/troubleshooting#a-viewer-shows-apothems-block-as-code).
 
 ### Una instalación que falla a la mitad
 
@@ -221,13 +224,17 @@ nuevo se elimina y uno cambiado recupera su contenido anterior. El error dice en
 
 - los harnesses que terminaron antes en la misma ejecución con `--harness all`; el error da su
   número de archivos;
-- un archivo que no se pudo devolver a su estado anterior, por ejemplo uno que otro programa mantiene abierto, o una
-  carpeta de skill nueva que usa otra instalación. El error lo nombra después de `Files written:`;
+- un archivo que no se pudo devolver a su estado anterior, por ejemplo uno que otro programa
+  mantiene abierto, o una carpeta de skill nueva que usa otra instalación. El error lo
+  nombra después de `Files written:`;
 - todo lo que escribió la ejecución, cuando lo único que no se pudo escribir o activar fue el
-  plugin de Claude Code.
+  plugin de Claude Code, o cuando la instalación no se pudo registrar, por ejemplo con el
+  disco lleno. La siguiente ejecución registra los archivos.
 
 En JSON, `files_written` y las filas `created` y `updated` enumeran solo lo que sigue
-ahí. Corrige lo que nombra el error y vuelve a ejecutar el comando.
+ahí. Corrige lo que nombra el error y vuelve a ejecutar el comando. `--dry-run` y
+[`apothem diff`](/docs/cli-reference/diff) ya avisan de un archivo que está donde hace falta una
+carpeta.
 
 ### Un archivo que Apothem no puede escribir
 
@@ -238,6 +245,14 @@ archivo conserva su contenido, lo que escribió la ejecución se deshace como se
 el error nombra el archivo y la solución: reemplaza el enlace por una copia del archivo al que
 apunta, o guarda el archivo en UTF-8. En cambio, un espacio de trabajo de OpenClaw detrás de un
 enlace [se omite con una advertencia](/docs/harnesses/open-claw).
+
+### Un registro de instalación que no puede leer
+
+`install` y `update`, incluida una ejecución de prueba, se detienen antes de cambiar un
+archivo cuando el registro de instalación de un harness seleccionado está dañado o no se
+puede abrir. El código de error es `ledger.unreadable`, y el error nombra el archivo y la
+solución (consulta
+[Solución de problemas](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)).
 
 ### Otras notas
 
@@ -274,7 +289,9 @@ finales y la sintaxis JSON5. Por eso se detiene en ese harness, no escribe nada 
   otra cosa en tu archivo. Cámbiala a la forma que nombra el error, o elimínala. Una
   clave vacía se rellena.
 
-Cuando no hay que cambiar ningún valor, el archivo queda igual byte por byte, comentarios incluidos.
+Cuando no hay que cambiar ningún valor, el archivo queda igual byte por byte, comentarios
+incluidos. Un archivo cuyas líneas terminan todas en CRLF conserva esos finales de línea
+cuando cambia un valor.
 
 ## Opciones
 

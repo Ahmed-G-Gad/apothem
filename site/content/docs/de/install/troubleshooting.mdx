@@ -2,7 +2,7 @@
 title: "Fehlerbehebung"
 description: "Lösungen für häufige Installationsfehler und Laufzeitprobleme von Apothem, für die Wege über Plugin, npx und Installationsskript."
 machineTranslated: true
-sourceHash: "a4868d787327c175"
+sourceHash: "01f0d986ce63675f"
 ---
 
 Durchsuchen Sie diese Seite nach den Worten der Meldung, die Sie sehen. Die Pfade gehen vom
@@ -535,6 +535,27 @@ nicht, wenn die Meldung Markierungszeilen nennt:
 | "holds 2 whole blocks between Apothem's markers" | [Eine Datei enthält zwei Blöcke zwischen Apothems Markierungen](#eine-datei-enthält-zwei-blöcke-zwischen-apothems-markierungen) |
 | "Apothem cannot tell whether the marker lines in this file mark its block or text of yours" | [Apothem kann seinen Block nicht von Ihrem Text unterscheiden](#apothem-kann-seinen-block-nicht-von-ihrem-text-unterscheiden) |
 
+### Apothem kann das Installationsprotokoll nicht lesen
+
+Jeder Harness hat ein Installationsprotokoll, `~/.apothem/state/<harness>/ledger.jsonl`; der
+Ordnername hat Unterstriche (`qwen_code`). Es hält fest, was jede Installation geschrieben
+hat, damit eine Deinstallation oder ein Zurücksetzen es wieder entfernen kann. Kann Apothem
+es nicht lesen oder nicht hineinschreiben, brechen `install`, `update`, `rollback` und
+`uninstall` ab, bevor sie eine Datei ändern. `diff`, `verify` und `doctor` lesen es nur und
+schlagen fehl, wenn das nicht geht. Der Fehler nennt die Datei.
+
+- **Die Datei ist beschädigt.** Verschieben Sie sie in einen anderen Ordner und führen Sie
+  dann `apothem update --harness <name>` aus, bei einem Projekt-Harness mit
+  `--project <path>`. Die Aktualisierung beginnt ein neues Protokoll. Ein Zurücksetzen auf
+  eine Installation aus dem alten ist nicht mehr möglich.
+- **Das System öffnet die Datei nicht.** Schließen Sie das Programm, das sie offen hält,
+  oder geben Sie Ihrem Konto Zugriff darauf, und führen Sie den Befehl erneut aus.
+- **Die Meldung nennt das Protokoll eines anderen Werkzeugs.** Dieses Werkzeug kann dieselben
+  gemeinsamen Ordner verwenden. Kann Apothem nicht erkennen, wem die Dateien gehören, lässt es
+  einen Skill deshalb unverändert oder bricht eine Deinstallation ab. Reparieren Sie dieses
+  Protokoll, oder verschieben Sie es und führen Sie `apothem update` für dieses Werkzeug aus,
+  und führen Sie dann Ihren Befehl erneut aus.
+
 ### Was Apothem als seine Markierungen liest
 
 In einer Datei, die es mit Ihnen teilt, hält Apothem seinen Text in einem Block, von einer Zeile
@@ -713,7 +734,9 @@ Datei von unten nach oben, deshalb stimmen die Zeilennummern unterwegs weiterhin
 - Eine END-Markierung ohne BEGIN-Markierung darüber markiert nichts, deshalb ändert kein Schritt
   eine solche.
 - Alten Apothem-Text unter einer Zeile, die Sie geändert haben, bis hin zu seiner
-  END-Markierungszeile, löschen Sie von Hand.
+  END-Markierungszeile, löschen Sie von Hand. Beginnt der Codeblock, den eine hinzugefügte
+  Schlusszeile schließt, in diesem Text, löschen Sie auch die hinzugefügte Zeile, denn
+  allein würde sie einen Codeblock öffnen.
 - Der Schritt `Below line N` schließt einen Codeblock von Ihnen, der bis zum Ende der Datei
   läuft, damit der Block, den Apothem dort schreibt, nicht als Code gelesen wird.
 
@@ -722,6 +745,20 @@ Datei von unten nach oben, deshalb stimmen die Zeilennummern unterwegs weiterhin
 funktioniert. Bearbeiten Sie die Datei so, dass die Zeile keinen Codeblock öffnet, oder
 schließen Sie den Codeblock dort, wo Ihr Betrachter sein Ende zeigt. Die nächste Warnung gibt
 dann nummerierte Schritte an.
+
+### Ein Anzeigeprogramm zeigt Apothems Block als Code
+
+Die Installation hat ihren Block geschrieben, und eine Warnung nennt, was der Text darum
+herum mit ihm macht. Die Installation selbst ist vollständig.
+
+- "Line 3 opens a code block that no line closes before Apothem's block": Apothem liest über
+  diese Zeile hinweg, aber ein Markdown-Anzeigeprogramm zeigt alles darunter als Code, auch
+  Apothems Regeln. Fügen Sie die Schlusszeile, die die Warnung angibt, über der Zeile ein,
+  die sie nennt.
+- "Lines 6 to 38 hold another block of Apothem's in a code block": Eine Installation ohne
+  Eintrag zu diesem Block konnte ihn nicht von einem Beispiel von Ihnen unterscheiden und
+  hat deshalb einen zweiten geschrieben. Löschen Sie die Zeilen, die die Warnung nennt.
+  Behalten Sie sie, wenn Sie den Block absichtlich zitieren.
 
 ### Hooks lösen in Claude Code nicht aus
 

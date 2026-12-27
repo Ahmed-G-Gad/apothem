@@ -208,7 +208,8 @@ file as it is" and exits `0`. It cannot show a block that would end up inside a 
 block of yours that is never closed.
 
 A [BEGIN marker with no END marker](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
-does not stop the install. It writes its block apart from that marker and warns.
+does not stop the install. It writes its block apart from that marker and warns. It also
+warns when [a viewer shows its block as code](/docs/install/troubleshooting#a-viewer-shows-apothems-block-as-code).
 
 ### An install that fails partway
 
@@ -222,10 +223,13 @@ file goes, a changed one gets its earlier content back. The error then says
 - a file the undo could not put back, for example one another program holds open, or a
   new skill folder another install uses. The error names it after `Files written:`;
 - everything the run wrote, when only the Claude Code plugin could not be written or
-  turned on.
+  turned on, or when the install could not be recorded, for example on a full disk. The
+  next run records the files.
 
 In JSON, `files_written` and the `created` and `updated` rows list only what is still
-there. Fix what the error names, then run the command again.
+there. Fix what the error names, then run the command again. `--dry-run` and
+[`apothem diff`](/docs/cli-reference/diff) already report a file that stands where a
+folder is needed.
 
 ### A file Apothem may not write
 
@@ -236,6 +240,12 @@ keeps its content, what the run wrote is undone as above, and the error names th
 and the fix: replace the link with a copy of the file it leads to, or save the file as
 UTF-8. An OpenClaw workspace behind a link is
 [skipped with a warning](/docs/harnesses/open-claw) instead.
+
+### An install record it cannot read
+
+`install` and `update`, a dry run included, stop before they change a file when a selected harness's
+install record is damaged or cannot be opened. The error code is `ledger.unreadable`, and the error names
+the file and the fix (see [Troubleshooting](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)).
 
 ### Other notes
 
@@ -272,7 +282,8 @@ commas and JSON5 syntax. So it stops for that harness, writes nothing and exits 
   something else in your file. Change it to the shape the error names, or remove it. An
   empty key is filled.
 
-When no value has to change, the file stays byte for byte as it is, comments included.
+When no value has to change, the file stays byte for byte as it is, comments included. A
+file whose lines all end in CRLF keeps those line endings when a value changes.
 
 ## Options
 

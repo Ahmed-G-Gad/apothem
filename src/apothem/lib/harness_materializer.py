@@ -1177,6 +1177,26 @@ def uncertain_pairs(text: str) -> list[UncertainPair]:
     ]
 
 
+def quoted_blocks(text: str) -> list[tuple[int, int]]:
+    """Return the 1-based lines of each marker pair in code beside a whole block.
+
+    Such a pair is text the operator quotes, or a block of Apothem's that no
+    install record led to. Empty when *text* holds no whole block (see
+    :func:`uncertain_pairs`).
+
+    Returns:
+        The BEGIN and END line of each such pair, in ascending order.
+    """
+    if not (whole := whole_blocks(text)):
+        return []
+    _, pairs, _ = _read(text)
+    return [
+        (begin + 1, end + 1)
+        for begin, end in sorted(pairs.items())
+        if (begin + 1, end + 1) not in whole
+    ]
+
+
 def lone_begins(text: str) -> list[int]:
     """Return the 1-based lines of the BEGIN markers outside code that start no pair.
 
@@ -1332,8 +1352,12 @@ def extract_managed_block(text: str) -> str | None:
     return text[begins[0] :] if begins else None
 
 
-def _split_bom(text: str) -> tuple[str, str]:
-    """Return *text*'s byte order mark at offset 0 (or ``""``) and the rest."""
+def split_bom(text: str) -> tuple[str, str]:
+    """Split *text* into its byte order mark at offset 0 and the rest.
+
+    Returns:
+        The mark, or ``""`` when *text* starts with none, and what follows it.
+    """
     if text.startswith(_BOM):
         return _BOM, text[len(_BOM) :]
     return "", text
@@ -1385,7 +1409,7 @@ def merge_managed_block(existing: str, body: str, *, recorded: bool = False) -> 
         >>> remove_managed_block(text)
         '# Mine\\n'
     """
-    bom, rest = _split_bom(existing)
+    bom, rest = split_bom(existing)
     return bom + _merge_block(rest, body, recorded=recorded)
 
 
@@ -1488,7 +1512,7 @@ def _merge_frontmatter_block(
     return emitted
 
 
-def remove_managed_block(existing: str) -> str:
+def remove_managed_block(existing: str, *, own_head: bool = True) -> str:
     """Return *existing* with the Apothem managed block surgically removed.
 
     The inverse of :func:`merge_managed_block`: strips the managed block (and the
@@ -1504,7 +1528,9 @@ def remove_managed_block(existing: str) -> str:
     ending in a single newline, merged-then-removed, returns the original.
 
     For the frontmatter-first shape (Apothem's frontmatter directly followed by
-    the block), the frontmatter is removed together with the block. The first
+    the block), the frontmatter is removed together with the block, unless
+    *own_head* is false: Apothem writes frontmatter only into its own rules
+    files, so above a block in any other file it is the operator's. The first
     whole block goes, and so does each later exact copy of it (a block pasted
     in twice); any other whole block, such as a marker pair the operator
     quotes, stays. A copy the strip cannot take out (one right after what
@@ -1516,27 +1542,27 @@ def remove_managed_block(existing: str) -> str:
         The operator's text, ``""`` when nothing else is left, or *existing* itself when
         it holds no whole block.
     """
-    bom, rest = _split_bom(existing)
+    bom, rest = split_bom(existing)
     first = complete_managed_block(rest)
     if first is None:
         return existing
-    text = _remove_block(rest)
+    text = _remove_block(rest, own_head=own_head)
     while complete_managed_block(text) == first:
-        shorter = _remove_block(text)
+        shorter = _remove_block(text, own_head=own_head)
         if shorter == text:
             break
         text = shorter
     return bom + text if text else ""
 
 
-def _remove_block(existing: str) -> str:
+def _remove_block(existing: str, *, own_head: bool = True) -> str:
     """Return *existing* without its first whole block.
 
     Only the first whole block goes (see :func:`complete_managed_block`); the
     frontmatter merge uses it so a second block, or a marker pair the
     operator quotes, stays. See :func:`remove_managed_block`.
     """
-    owned = _owned_frontmatter_split(existing)
+    owned = _owned_frontmatter_split(existing) if own_head else None
     if owned is not None:
         rest = _remove_block(owned[1])
         # No block to take out after Apothem's frontmatter: keep the file whole.

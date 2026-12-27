@@ -186,7 +186,7 @@ _FIRST_PARTY_SOURCES = (
     _DOCS_PAGE,
 )
 # The three vendor statements that disagree, as they must appear in the
-# template's TODO(clarify) comment and on the docs page (re-read 2026-11-28:
+# template's TODO(clarify) comment and on the docs page (re-read 2026-12-26:
 # the manual example maps opus and sonnet to glm-5.4[1m], and
 # @z_ai/coding-helper 0.2.1 writes a 512000 compaction window for glm-5.4).
 _CONFLICTING_VALUES = (

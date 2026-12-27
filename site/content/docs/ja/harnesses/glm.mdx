@@ -2,12 +2,12 @@
 title: "GLM (Z.ai)"
 description: "Apothem が書き込むファイルを使い、互換性のあるコーディングツールを Z.ai の GLM モデルに向ける方法: 3 つのエンドポイント、設定する変数、あなたに任されるモデルの選択。"
 machineTranslated: true
-sourceHash: "9d4c6182cc88b67a"
+sourceHash: "3ad57e24c7e2ffea"
 ---
 
 GLM は Z.ai のモデル群で、Apothem がスキルやルールを追加するツールではありません。インストールは、互換性のあるコーディングツールが GLM を使うために必要なアドレスと設定を書いたファイルを、プロジェクトに 1 つ書き込みます。このアダプターは一般提供（GA）です。
 
-Z.ai にはファーストパーティのコーディングツール ZCode もあり、その[ドキュメント](https://docs.z.ai/devpack/tool/zcode)は "Agentic Development Environment" と呼んでいます。Apothem は ZCode を設定せず、ZCode がどのファイルを読むかも確認していません。
+Z.ai にはファーストパーティのコーディングツール ZCode もあり、その[ドキュメント](https://docs.z.ai/devpack/tool/zcode)は "Agentic Development Environment" と呼んでいます。Apothem は ZCode を設定しません。
 
 ## インストール
 
@@ -33,7 +33,7 @@ Z.ai はこれらを [quick-start](https://docs.z.ai/devpack/quick-start) に掲
 
 ## モデルを選ぶ
 
-`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL` は、各役割を担う GLM モデルを指定します。Z.ai 自身の記述は食い違っているため（2026-11-28 閲覧）、Apothem はどれかを選ばず、ファイルにはプレースホルダーを入れています。
+`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL` は、各役割を担う GLM モデルを指定します。Z.ai 自身の記述は食い違っているため（2026-12-26 閲覧）、Apothem はどれかを選ばず、ファイルにはプレースホルダーを入れています。
 
 | 情報源 | Opus と sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |
 | --- | --- | --- | --- |

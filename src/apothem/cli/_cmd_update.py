@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -41,6 +42,7 @@ from apothem.cli._helpers import (
     kept_paths,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._ledger_state import ledger_error
 from apothem.cli._materialize import _materialize
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver import MaterializationResult
@@ -48,9 +50,15 @@ from apothem.harnesses._shared.install_driver_homelink import (
     link_leaving_home_refusal,
 )
 from apothem.harnesses._shared.install_driver_reversal import LEFT_IN_PLACE
+from apothem.harnesses._shared.install_driver_sharedback import (
+    SHARED_PATHS,
+    SHARED_USERS,
+    kept_version_warning,
+)
 from apothem.harnesses._shared.install_driver_written import kept_file_warnings
 from apothem.harnesses._shared.user_setting import remove_user_setting
-from apothem.lib import install_ledger
+from apothem.lib import home_write_guard, install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord
 
 
@@ -178,6 +186,10 @@ def _record_harness_error(
     return False
 
 
+#: The reasons for a path left as it is that rolling another harness back can settle.
+_SETTLED_ELSEWHERE = frozenset({"in-use", "no-backup"})
+
+
 @dataclass(frozen=True)
 class _RollbackRun:
     """The fixed inputs of one rollback run, shared by every harness it visits."""
@@ -203,6 +215,9 @@ class _RollbackTally:
     #: Swept paths left in place because something else now stands there, so
     #: nothing was restored at them (``nothing was restored there``).
     warnings: list[dict[str, object]] = field(default_factory=list)
+    #: Warnings that rolling another harness back can settle, held until the run
+    #: ends (see :func:`_report_unsettled`), each with its harness.
+    unsettled: list[tuple[str, MaterializationResult]] = field(default_factory=list)
 
     def exit_code(self) -> int:
         """0 when clean; partial when something was restored; else expected-error."""
@@ -274,9 +289,12 @@ def _rollback_impl(
         solo=len(selected) == 1,
     )
     tally = _RollbackTally()
-    for harness_id in selected:
-        if not _rollback_harness(run, tally, harness_id):
-            return
+    try:
+        for harness_id in selected:
+            if not _rollback_harness(run, tally, harness_id):
+                return
+    finally:  # a declined prompt ends the run, not the report of what it did
+        _report_unsettled(run, tally)
 
     exit_code = tally.exit_code()
     if fmt == "json":
@@ -301,6 +319,73 @@ def _rollback_impl(
         )
     if exit_code:
         sys.exit(exit_code)
+
+
+def _report_unsettled(run: _RollbackRun, tally: _RollbackTally) -> None:
+    """Report each warning in *tally* that no later harness of the run settled.
+
+    A file one harness could not put back, or kept because another one uses it,
+    comes back or goes when that one is rolled back too, in the same run or not.
+    So a path is reported once, as the last harness that kept it left it, and
+    not at all when another warning of the run names it.
+    """
+    settled = {
+        os.path.normpath(str(row["path"]))
+        for row in (*tally.results, *tally.warnings)
+        if row.get("outcome") in {"created", "updated", "advisory", "warning"}
+    }
+    listed = [
+        result.detail.get(SHARED_PATHS, result.path).split("\n")
+        for _, result in tally.unsettled
+    ]
+    last = {
+        os.path.normpath(path): index
+        for index, paths in enumerate(listed)
+        for path in paths
+    }
+    for index, (harness_id, result) in enumerate(tally.unsettled):
+        paths = listed[index]
+        left = [
+            path
+            for path in paths
+            if (key := os.path.normpath(path)) not in settled and last[key] == index
+        ]
+        if not left:
+            continue
+        warning = result
+        if SHARED_PATHS in result.detail and len(left) < len(paths):
+            users = result.detail.get(SHARED_USERS, "").splitlines()
+            warning = kept_version_warning(left, users) or result
+        tally.warnings.append(_advisory(harness_id, warning))
+        if run.fmt != "json":
+            _print_left(run, harness_id, warning)
+
+
+def _advisory(harness_id: str, result: MaterializationResult) -> dict[str, object]:
+    """Return the JSON ``warnings`` entry for a path left as it is."""
+    entry: dict[str, object] = {
+        "harness": harness_id,
+        "outcome": "advisory",
+        "operation": "rollback",
+        "path": result.path,
+        "message": result.message,
+    }
+    if SHARED_PATHS in result.detail:
+        entry["files"] = result.detail[SHARED_PATHS].split("\n")
+    return entry
+
+
+def _print_left(
+    run: _RollbackRun,
+    harness_id: str,
+    result: MaterializationResult,
+    label: str = "Warning",
+) -> None:
+    """Print the line for a path the rollback left as it is."""
+    run.con.print(
+        f"[yellow]{label}:[/] {harness_id} - {escape(str(result.path))} "
+        f"{escape(str(result.message))}"
+    )
 
 
 def _rollback_harness(
@@ -401,21 +486,55 @@ def _rollback_harness(
     if not stopped and callable(after_rollback) and harness_root is not None:
         after = after_rollback(record, harness_root=harness_root)
     if not stopped:
-        install_ledger.append_record(
-            LedgerRecord.create(
-                harness=entry.package_key,
-                root=install_root,
-                kind="rollback",
-                targets=install_driver.backup_ledger_targets(target_results),
-                install_id=record.install_id,
-            )
-        )
+        target_results = [
+            *target_results,
+            *_end_install(entry.package_key, install_root, record, target_results),
+        ]
         install_driver.apply_retention(entry.package_key)
         # Once no project has the harness any more, the setting goes too.
         after = [*after, *remove_user_setting(entry.package_key)]
     _record_rollback_results(run, tally, harness_id, record, target_results)
     _record_after_rollback(run, tally, harness_id, after)
     return True
+
+
+def _end_install(
+    package_key: str,
+    install_root: Path,
+    record: LedgerRecord,
+    target_results: list[MaterializationResult],
+) -> list[MaterializationResult]:
+    """Append the rollback of *record* to the ledger, which ends that install.
+
+    Returns:
+        The error to report when the record could not be written (a disk that
+        filled up, say); the files are rolled back either way.
+    """
+    entry = LedgerRecord.create(
+        harness=package_key,
+        root=install_root,
+        kind="rollback",
+        targets=install_driver.backup_ledger_targets(target_results),
+        install_id=record.install_id,
+    )
+    try:
+        install_ledger.append_record(entry)
+    except home_write_guard.RealHomeWriteError:
+        raise
+    except OSError as exc:
+        return [
+            MaterializationResult(
+                outcome="error",
+                operation="record_rollback",
+                path=str(install_ledger.ledger_path(package_key)),
+                message=(
+                    "the files are rolled back, but the rollback could not be "
+                    f"recorded ({error_text(exc)}). Fix what stopped it, then run the command "
+                    "again"
+                ),
+            )
+        ]
+    return []
 
 
 def _record_after_rollback(
@@ -477,8 +596,8 @@ def _rollback_record(
     reversed is refused: reversing it again would remove what came after.
 
     Raises:
-        _RollbackRefusedError: When the ledger is corrupted, holds no such
-            record, or the record was already reversed.
+        _RollbackRefusedError: When the ledger is corrupted, cannot be read or
+            added to, holds no such record, or the record was already reversed.
     """
     install_id = run.install_id
     try:
@@ -511,6 +630,8 @@ def _rollback_record(
             f"[red]✗[/] {harness_id} rollback failed: its install ledger "
             "is damaged; run 'apothem doctor' for the fix.",
         ) from exc
+    except OSError as exc:
+        raise _closed_ledger(harness_id, exc) from exc
 
     if record is None:
         reason = (
@@ -532,7 +653,23 @@ def _rollback_record(
         raise _RollbackRefusedError(
             no_record, f"[red]✗[/] {harness_id} rollback failed: {escape(reason)}."
         )
+    try:
+        install_ledger.require_writable(package_key)
+    except OSError as exc:
+        raise _closed_ledger(harness_id, exc, writing=True) from exc
     return record
+
+
+def _closed_ledger(
+    harness_id: str, exc: OSError, *, writing: bool = False
+) -> _RollbackRefusedError:
+    """Return the refusal for a ledger the system would not open."""
+    closed = ledger_error(harness_id, exc, writing=writing)
+    return _RollbackRefusedError(
+        closed,
+        f"[red]✗[/] {harness_id} rollback failed: {escape(closed.reason)} "
+        f"{escape(closed.fix)}",
+    )
 
 
 def _kept_by_rollback(
@@ -577,16 +714,10 @@ def _record_rollback_results(
     for result in target_results:
         if result.outcome in {"created", "updated"}:
             tally.restored_any = True
+        elif result.detail.get(LEFT_IN_PLACE) in _SETTLED_ELSEWHERE:
+            tally.unsettled.append((harness_id, result))
         elif LEFT_IN_PLACE in result.detail:
-            tally.warnings.append(
-                {
-                    "harness": harness_id,
-                    "outcome": "advisory",
-                    "operation": "rollback",
-                    "path": result.path,
-                    "message": result.message,
-                }
-            )
+            tally.warnings.append(_advisory(harness_id, result))
         elif result.outcome == "error":
             tally.errored = True
             harness_failures.append(result)
@@ -614,8 +745,8 @@ def _record_rollback_results(
         )
     if not harness_failures:
         run.con.print(
-            f"[green]✓[/] Rolled back [cyan]{harness_id}[/] to install "
-            f"[dim]{escape(str(record.install_id))}[/]"
+            f"[green]✓[/] Rolled back [cyan]{harness_id}[/] to the state before "
+            f"install [dim]{escape(str(record.install_id))}[/]"
         )
     # What the rollback kept is listed whether or not a restore failed.
     for warning in kept_here:
@@ -624,21 +755,15 @@ def _record_rollback_results(
     # A swept or removed path is restored only where files are missing (see
     # ``rollback_install``); say what was kept and where the backup is.
     for kept in target_results:
-        if kept.outcome != "error" and (
-            LEFT_IN_PLACE in kept.detail
-            or (
-                kept.operation == "restore_backup"
-                and (
-                    "missing file" in kept.message
-                    or kept.message.startswith("left in place")
-                )
-            )
+        reason = kept.detail.get(LEFT_IN_PLACE)
+        if kept.outcome == "error" or reason in _SETTLED_ELSEWHERE:
+            continue
+        if reason is not None:
+            _print_left(run, harness_id, kept)
+        elif kept.operation == "restore_backup" and (
+            "missing file" in kept.message or kept.message.startswith("left in place")
         ):
-            label = "Warning" if LEFT_IN_PLACE in kept.detail else "Note"
-            run.con.print(
-                f"[yellow]{label}:[/] {harness_id} - {escape(str(kept.path))} "
-                f"{escape(str(kept.message))}"
-            )
+            _print_left(run, harness_id, kept, "Note")
 
 
 @main.command(epilog=_EP_ROLLBACK)

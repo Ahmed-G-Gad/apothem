@@ -401,6 +401,10 @@ def _handle_rm_error(
 #: :func:`~.install_driver_keys.made_keys`).
 RESTORE_REMOVED: Final[str] = "restore_removed"
 
+#: The operation of a row that put the version an install wrote back at a shared
+#: path. It counts as made by Apothem for the same reason.
+RESTORE_SHARED: Final[str] = "restore_shared"
+
 #: The backup timestamp an operation pinned with :func:`backup_session`.
 _SESSION_SLUG: ContextVar[str | None] = ContextVar(
     "apothem_backup_session_slug", default=None

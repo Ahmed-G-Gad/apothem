@@ -2,7 +2,7 @@
 title: "verify"
 description: "Referencia de la CLI para el comando apothem verify."
 machineTranslated: true
-sourceHash: "c34e2dd71b18f9c8"
+sourceHash: "a4aa1bfd9caf6711"
 ---
 
 Verifica que lo que Apothem instaló para un harness esté presente y sea válido.
@@ -156,7 +156,7 @@ apothem verify --harness all --project . --json
 | Código | Significado |
 |---|---|
 | 0 | Pasaron todos los harnesses seleccionados. |
-| 1 | Un harness falló, o un error esperado detuvo la comprobación. |
+| 1 | Un harness falló, también por [un registro de instalación que Apothem no puede leer](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), o un error esperado detuvo la comprobación. |
 | 64 | Error de uso: una opción o un comando desconocido, o un valor de opción que falta o no es válido. Con `--json`, el error es un sobre JSON con el código `cli.usage`. |
 
 ## Ver también

@@ -57,6 +57,7 @@ from apothem.harnesses._shared.install_driver_converters import (
     _installed_reference_note,
 )
 from apothem.harnesses._shared.install_driver_datahome import _data_home_for
+from apothem.harnesses._shared.install_driver_jsonmerge import in_own_newlines
 from apothem.harnesses._shared.install_driver_layout import REFERENCE_NOTE_HEADING
 from apothem.harnesses._shared.install_driver_types import (
     NOTICE,
@@ -68,6 +69,8 @@ from apothem.lib.atomic_io import write_bytes_atomically
 from apothem.lib.claude_agent_mcp import agent_mcp_grants, claude_agent_text
 from apothem.lib.claude_config_dir import default_claude_dir
 from apothem.lib.claude_skill_frontmatter import drop_apothem_keys
+from apothem.lib.error_text import error_text
+from apothem.lib.harness_materializer import split_bom
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.plugin_tree import (
     PLUGIN_AUTHOR,
@@ -232,7 +235,7 @@ def _run(args: list[str], env: dict[str, str]) -> tuple[int, str]:
             check=False,
         )
     except (OSError, subprocess.SubprocessError) as exc:
-        return 1, str(exc)
+        return 1, error_text(exc)
     return done.returncode, (done.stdout + done.stderr).strip()
 
 
@@ -451,7 +454,7 @@ def _read_settings(path: Path) -> dict[str, Any] | None:
     if not path.exists():
         return {}
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(split_bom(path.read_text(encoding="utf-8"))[1])
     except (OSError, ValueError):
         return None
     return data if isinstance(data, dict) else None
@@ -518,9 +521,10 @@ def _write_settings(
         harness_name="claude_code",
         allowed_root=harness_root.parent,
     )
-    text = json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
+    bom = split_bom(path.read_text(encoding="utf-8"))[0] if path.exists() else ""
+    text = bom + json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
-    write_bytes_atomically(path, text.encode("utf-8"))
+    write_bytes_atomically(path, in_own_newlines(path, text))
     return backup
 
 
@@ -700,7 +704,7 @@ def install(
                 "error",
                 OPERATION,
                 marketplace,
-                f"could not write the Apothem plugin: {exc}",
+                f"could not write the Apothem plugin: {error_text(exc)}",
             )
         ]
     staged = _result(

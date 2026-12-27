@@ -35,6 +35,7 @@ from apothem.cli._helpers import (
 from apothem.cli._json_formatter import emit_json
 from apothem.cli._presence_gate import is_detected, not_found_message
 from apothem.lib import tool_presence
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS
 from apothem.lib.tool_presence import ToolPresence
 
@@ -114,7 +115,7 @@ def harnesses_list(
                 {
                     "name": name,
                     "outcome": "error",
-                    "message": f"{type(exc).__name__}: {exc}",
+                    "message": f"{type(exc).__name__}: {error_text(exc)}",
                 }
             )
 
@@ -297,7 +298,7 @@ def harnesses_show(
                 code="harness.load_failed",
                 message="Apothem could not check the harness.",
                 field="harness",
-                reason=f"{entry.public_id}: {type(exc).__name__}: {exc}",
+                reason=f"{entry.public_id}: {type(exc).__name__}: {error_text(exc)}",
                 fix="Reinstall Apothem, then run the command again.",
             ).to_dict(),
         )

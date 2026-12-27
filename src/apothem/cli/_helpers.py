@@ -44,12 +44,17 @@ from apothem.harnesses._shared.install_driver import (
     fidelity_is_faithful,
     write_bytes_safely,
 )
+from apothem.harnesses._shared.install_driver_folders import (
+    FILE_IN_THE_WAY,
+    blocking_file,
+)
 from apothem.harnesses._shared.install_driver_homelink import (
     link_leaving_home_refusal,
     link_refusal_reason_and_fix,
 )
 from apothem.harnesses._shared.install_driver_types import ADVISORY
 from apothem.lib import home_write_guard
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import (
     SUPPORTED_HARNESS_IDS,
     HarnessRegistryEntry,
@@ -404,7 +409,7 @@ def _exclusions_unavailable_entry(
         code, reason, fix = diagnostic.code, diagnostic.reason, diagnostic.fix
     else:
         code = "profile.unreadable"
-        reason = str(exc)
+        reason = error_text(exc)
         fix = "Make the profile readable so its exclusions apply."
     return {
         "harness": None,
@@ -460,7 +465,10 @@ def _all_adapters() -> tuple[list[_Adapter], list[dict[str, str]]]:
             adapters.append(cast(_Adapter, load_adapter_class(entry)()))
         except _ADAPTER_LOAD_ERRORS as exc:
             failures.append(
-                {"name": entry.public_id, "error": f"{type(exc).__name__}: {exc}"}
+                {
+                    "name": entry.public_id,
+                    "error": f"{type(exc).__name__}: {error_text(exc)}",
+                }
             )
     return adapters, failures
 
@@ -938,7 +946,7 @@ def _adapter_failure_result(
         "outcome": "error",
         "operation": operation,
         "path": str(output_path) if output_path is not None else None,
-        "message": f"{type(exc).__name__}: {exc}",
+        "message": f"{type(exc).__name__}: {error_text(exc)}",
     }
 
 
@@ -951,7 +959,7 @@ def _load_adapter_for_entry(entry: HarnessRegistryEntry) -> _Adapter:
             code="harness.load_failed",
             message="Apothem could not load a harness adapter.",
             field="harness",
-            reason=f"{entry.public_id}: {exc}",
+            reason=f"{entry.public_id}: {error_text(exc)}",
             fix="Reinstall Apothem, then run the command again.",
         ) from exc
 
@@ -1299,7 +1307,7 @@ def _materialization_error(
     detail = first.detail if first is not None else {}
     named = link_refusal_reason_and_fix(first) if first is not None else None
     reason, fix = named or (
-        first.message if first is not None else str(exc),
+        first.message if first is not None else error_text(exc),
         detail.get(
             "fix",
             "Check that the path above exists and that you can write to it, "
@@ -1315,4 +1323,26 @@ def _materialization_error(
         reason=reason,
         fix=fix,
         files_written=tuple(files_written),
+    ).to_dict()
+
+
+def _refused_by_system(exc: OSError, *, writing: bool = True) -> dict[str, object]:
+    """Convert an error the system raised to the CLI diagnostic contract.
+
+    A file that stands where Apothem needs a folder (``~/.apothem`` left as a
+    file, say) is named, so the user sees which path to move. A command that
+    only looks passes *writing* as False.
+    """
+    named = isinstance(exc.filename, str) and isinstance(exc, FILE_IN_THE_WAY)
+    blocker = blocking_file(Path(exc.filename)) if named else None
+    do = "write" if writing else "read"
+    return _CliUserError(
+        code="materialization.failed",
+        message=f"Apothem could not {do} the configuration.",
+        field="materialization",
+        reason=error_text(exc) if blocker is None else f"{blocker} is not a folder.",
+        fix="Check that the path above exists and that you can "
+        f"{'write to' if writing else 'read'} it, then run the command again."
+        if blocker is None
+        else f"Move {blocker} to another place, then run the command again.",
     ).to_dict()

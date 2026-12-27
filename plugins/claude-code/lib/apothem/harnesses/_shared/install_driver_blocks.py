@@ -35,7 +35,6 @@ from apothem.lib.harness_materializer import (
     has_stray_begin,
     lone_begins,
     numbered_lines,
-    remove_managed_block,
     uncertain_block,
     uncertain_pairs,
     whole_blocks,
@@ -46,11 +45,13 @@ from apothem.lib.next_command import ANY_UPDATE
 from .install_driver_blockfiles import (
     manifest_block_files,
     recorded_block_files,
+    without_block,
     without_repeats,
 )
 from .install_driver_blockfiles import text_at as text_at
 from .install_driver_blocktext import (
     begin_left_report,
+    block_place_report,
     endless_block_report,
     stray_install_report,
     two_blocks_report,
@@ -282,7 +283,9 @@ def _install_warning(
     """Return the install or update warning for the managed-block file *path*.
 
     See :func:`stray_begin_install_warnings`; ``None`` when it needs none.
-    With the text comes whether the merge left the file as it is because of
+    A file whose one whole block sits right, but below an open code block or
+    beside another block of Apothem's in code, gets the text of
+    :func:`block_place_report`. With the text comes whether the merge left the file as it is because of
     its markers: two or more whole blocks, or marker pairs no rule can place.
     """
     target = Path(path)
@@ -313,9 +316,10 @@ def _install_warning(
             wrote=not unchanged and not dry_run,
         )
         return f"{report}{_UPDATE_AGAIN}", unchanged
-    if not has_stray_begin(text):
-        return None
-    return stray_install_report(path, text), False
+    if has_stray_begin(text):
+        return stray_install_report(path, text), False
+    note = block_place_report(path, text, blocks[0]) if blocks else ""
+    return (note, False) if note else None
 
 
 def whole_block_left(entry: LedgerTarget) -> bool:
@@ -456,7 +460,7 @@ def another_block_at(path: Path) -> bool:
         return False
     if not _copies_only(text):
         return True
-    return complete_managed_block(remove_managed_block(text)) is not None
+    return complete_managed_block(without_block(path, text)) is not None
 
 
 def _copies_only(text: str) -> bool:

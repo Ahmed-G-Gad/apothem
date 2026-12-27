@@ -26,6 +26,7 @@ stores the ones the pass then created on the ledger record.
 from __future__ import annotations
 
 import contextlib
+import os
 import shutil
 from collections.abc import Iterable, Iterator
 from dataclasses import replace
@@ -34,6 +35,7 @@ from typing import Any
 
 from apothem.lib import home_write_guard
 from apothem.lib.data_home import DataHome, resolve_install_data_home
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 from apothem.lib.propagation import resolve_target, user_home
 
@@ -73,6 +75,7 @@ from .install_driver_removed import (
     still_missing,
 )
 from .install_driver_shared import UserLevelGate, entry_write_root, locked_for_harness
+from .install_driver_sharedback import SharedReversal
 from .install_driver_treeops import remove_created_dirs
 from .install_driver_types import (
     MaterializationResult,
@@ -392,6 +395,32 @@ def _home_folders(gate: UserLevelGate) -> list[Path]:
     return sorted(folder for folder in folders if folder.is_dir())
 
 
+def _closed_folder(
+    gate: UserLevelGate, record: LedgerRecord
+) -> MaterializationResult | None:
+    """Return the refusal for a folder in the home the system will not open.
+
+    Every user-level folder *record* wrote into is read first, so a missing
+    permission stops the rollback before it has changed anything.
+    """
+    paths = [Path(target.path) for target in record.targets if gate.covers(target.path)]
+    for folder in dict.fromkeys(path.parent for path in paths):
+        try:
+            with os.scandir(folder):
+                pass
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        except OSError as exc:
+            return _result(
+                "error",
+                "rollback_refused",
+                folder,
+                f"rollback refused: {error_text(exc)}; nothing was changed. Give your account "
+                "access to that folder, then run the command again",
+            )
+    return None
+
+
 def _link_refusal(harness_root: Path | None) -> MaterializationResult | None:
     """Return the refusal for a link that leads *harness_root* out of the home."""
     if harness_root is None:
@@ -407,6 +436,59 @@ def _link_refusal(harness_root: Path | None) -> MaterializationResult | None:
         f"{refusal.detail['fix']}"
     )
     return replace(refusal, message=message)
+
+
+def _reverse_target(
+    recorded: LedgerTarget,
+    *,
+    record: LedgerRecord,
+    sharing: SharedReversal,
+    gate: UserLevelGate,
+    root: Path,
+    harness_name: str,
+    allowed_root: Path,
+) -> list[MaterializationResult]:
+    """Reverse what the install *record* describes did at one path it lists.
+
+    Returns:
+        One result per change; empty when the path stays with nothing to say.
+    """
+    if recorded.mode == "sweep_stale" and not _still_swept(
+        recorded.path, harness_name, root=root
+    ):
+        # The path left the stale-sweep list, so it was the user's: put back
+        # what is missing, never over what is there now.
+        return _restore_missing(
+            recorded, root=root, harness_name=harness_name, allowed_root=allowed_root
+        )
+    result: MaterializationResult | None = None
+    shared = gate.covers(recorded.path)
+    target_root = gate.boundary if shared else allowed_root
+    if shared:
+        result, recorded = sharing.settle(recorded)
+        if result is not None:
+            return [result]
+    with gate.scope_for(recorded.path):
+        if recorded.backup_ref:
+            result = _restore_target(
+                recorded, root=root, harness_name=harness_name, allowed_root=target_root
+            )
+            result = sharing.named(result) if shared else result
+        elif recorded.outcome == "created" or (
+            shared
+            and recorded.outcome == "unchanged"
+            and gate.inherited(recorded.path, record)
+        ):
+            result = _remove_created(
+                Path(recorded.path),
+                root=root,
+                harness_name=harness_name,
+                allowed_root=target_root,
+                recorded=recorded,
+            )
+    if shared:
+        sharing.note_unused(recorded, result)
+    return [] if result is None else [result]
 
 
 @locked_for_harness
@@ -425,8 +507,10 @@ def rollback_install(
     files it created are not known, so they stay.
 
     A target in a user-level folder (``~/.agents/skills/``) is reversed within
-    the home, and only when no other install still lists it: a ``created`` flag
-    alone is not enough, because a later install may have claimed the target.
+    the home, and stays while another install lists the version there: a
+    ``created`` flag alone is not enough, because a later install may have
+    claimed the target. Once none does, the version the remaining installs
+    record comes back (see :class:`~.install_driver_sharedback.SharedReversal`).
     A target this install only found in place goes too when an install that has
     let go of it created it (:meth:`UserLevelGate.inherited`), and so, once
     empty, do the folders that install created to hold it (see
@@ -436,7 +520,8 @@ def rollback_install(
     user-scope root spelled inside the home out of it (``CODEX_HOME=~/a/b/codex``
     after ``~/a`` became a link to a folder outside the home): the one result
     is a ``rollback_refused`` error naming the link (see
-    :func:`~.install_driver_homelink.link_leaving_home_refusal`).
+    :func:`~.install_driver_homelink.link_leaving_home_refusal`), and so does a
+    user-level folder the system will not open (see :func:`_closed_folder`).
     What the pass removed goes back last, wherever nothing newer stands.
     A data store this install created stays, with a warning, once it holds an
     entry of the user's (see :func:`~.install_driver_datahome.stores_with_entries`).
@@ -465,6 +550,9 @@ def rollback_install(
     gate = UserLevelGate.for_harness(
         harness_name, root=root, harness_root=harness_root, project_root=project_root
     )
+    closed = _closed_folder(gate, record)
+    if closed is not None:
+        return [closed]
     prior = install_before(record)
     removed = removed_by(record, prior, gate=gate, allowed_root=allowed_root)
     blocked = gate.ledger_blocked(target.path for target in (*record.targets, *removed))
@@ -489,51 +577,19 @@ def rollback_install(
             harness_name, root=root, allowed_root=allowed_root, home=home, keep=keep
         )
     results: list[MaterializationResult] = []
+    sharing = SharedReversal(gate, record, prior)
     for recorded in reversed(record.targets):
-        result: MaterializationResult | None = None
-        if recorded.mode == "sweep_stale" and not _still_swept(
-            recorded.path, harness_name, root=root
-        ):
-            # The path left the stale-sweep list, so it was the user's: put back
-            # what is missing, never over what is there now.
-            results.extend(
-                _restore_missing(
-                    recorded,
-                    root=root,
-                    harness_name=harness_name,
-                    allowed_root=allowed_root,
-                )
+        results.extend(
+            _reverse_target(
+                recorded,
+                record=record,
+                sharing=sharing,
+                gate=gate,
+                root=root,
+                harness_name=harness_name,
+                allowed_root=allowed_root,
             )
-            continue
-        shared = gate.covers(recorded.path)
-        target_root = gate.boundary if shared else allowed_root
-        if shared:
-            result = gate.retained(recorded.path)
-            if result is not None:
-                results.append(result)
-                continue
-        with gate.scope_for(recorded.path):
-            if recorded.backup_ref:
-                result = _restore_target(
-                    recorded,
-                    root=root,
-                    harness_name=harness_name,
-                    allowed_root=target_root,
-                )
-            elif recorded.outcome == "created" or (
-                shared
-                and recorded.outcome == "unchanged"
-                and gate.inherited(recorded.path, record)
-            ):
-                result = _remove_created(
-                    Path(recorded.path),
-                    root=root,
-                    harness_name=harness_name,
-                    allowed_root=target_root,
-                    recorded=recorded,
-                )
-        if result is not None:
-            results.append(result)
+        )
     results.extend(
         restore_removed(
             removed,
@@ -544,6 +600,7 @@ def rollback_install(
         )
     )
     results.extend(still_missing(record, prior, results))
+    results.extend(sharing.warnings())
     if seeded:
         removal = _remove_data_home(
             harness_name, root=root, home=home, allowed_root=allowed_root, keep=keep

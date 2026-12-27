@@ -1392,7 +1392,7 @@ harnesses:
     # src/apothem/harnesses/kiro/ opts into the project-scope contract
     # (requires_project = True). Skills and command skills install at Kiro's
     # user-level skills folder ~/.kiro/skills/ (https://kiro.dev/docs/skills/;
-    # Kiro does not document ~/.agents/skills/), and the rules and templates
+    # ~/.agents/skills/ loads only in the CLI, from 3.7.1), and the rules and templates
     # corpus at ~/.config/apothem/, ahead of the project steering file.
     install:
       # User-level entries run first, so a failure writing the user home
@@ -1448,8 +1448,9 @@ harnesses:
       # SessionStart and PostCompact: Kiro adds a command's stdout to the context
       # for SessionStart and UserPromptSubmit, adds a PostCompact hook's output to
       # the conversation after compaction (https://kiro.dev/docs/hooks/types/,
-      # read 2026-11-29), and ignores it for the tool events, so a PreToolUse or
-      # PostToolUse hook could deliver nothing. PreCompact output reaches the
+      # read 2026-12-26), and ignores plain output of the tool events. A
+      # PostToolUse finding reaches the model only from CLI 3.10.3 and IDE 1.7.25,
+      # so no tool hook is registered. PreCompact output reaches the
       # summarizer or the context just before compaction, so it is not
       # registered. The user folder ~/.kiro/hooks/ is not written. The command names the install-resolved
       # interpreter and the project path, which are machine-specific, in a file
@@ -1630,11 +1631,12 @@ harnesses:
         ownership_class: operator-owned
         # Earlier releases' copies of glm.toml, so uninstall also removes an
         # unedited file those releases wrote: v1.0.1 to v1.1.0, then v1.2.0
-        # to v1.2.2, then v1.3.0 to v1.6.0.
+        # to v1.2.2, then v1.3.0 to v1.6.0, then v2.0.0.
         earlier_digests:
           - "6cb35635c4b74bf83c4f0abd1800a4676ffba5d4c8165e18e73c53dc4cad787d"
           - "12b32d3e8dfb53d85b8ac702e6d335a6617a140bf66015cc2f18a7a4a302fc10"
           - "bbea03200583fb815a36c50fd0b093ea120b1bdcf7e79d85fbf404b2ff261a31"
+          - "347e0bacbed33e837227cc93fc02d09d1fb8517c114cde3d73ede8b840b711f2"
 
     exclude:
       - "__pycache__"

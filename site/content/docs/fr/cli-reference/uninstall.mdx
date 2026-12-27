@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "Référence CLI de la commande apothem uninstall."
 machineTranslated: true
-sourceHash: "842b3954a2ad6fa8"
+sourceHash: "f358a07649bd03e3"
 ---
 
 Supprimez ce qu'Apothem a installé pour un harnais, ou pour tous. Les fichiers que vous avez
@@ -305,7 +305,7 @@ apothem uninstall --harness grok-build --project A --yes   # removes it: no inst
 | Code | Signification |
 |---|---|
 | 0 | Désinstallé, ou n'était pas installé. |
-| 1 | Rien n'a été supprimé : le harnais est inconnu, la confirmation a été refusée ou n'a pas pu être demandée, un lien sort de votre dossier personnel, ou toutes les désinstallations ont échoué avant de changer quoi que ce soit. Aussi `Ctrl+C`, et une erreur inattendue dans la première étape d'Open-Claw, d'Antigravity ou de Kimi Code, quoi qu'il ait été supprimé jusque-là. |
+| 1 | Rien n'a été supprimé : le harnais est inconnu, la confirmation a été refusée ou n'a pas pu être demandée, un lien sort de votre dossier personnel, [un relevé d'installation ne peut pas être lu](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), ou toutes les désinstallations ont échoué avant de changer quoi que ce soit. Aussi `Ctrl+C`, et une erreur inattendue dans la première étape d'Open-Claw, d'Antigravity ou de Kimi Code, quoi qu'il ait été supprimé jusque-là. |
 | 2 | Partiel : une désinstallation s'est arrêtée après avoir supprimé ou changé des fichiers, un harnais a été supprimé et un autre a échoué, ou il reste quelque chose qui doit disparaître (voir [Une désinstallation qui ne s'est pas terminée](#une-désinstallation-qui-ne-sest-pas-terminée)). Une seconde exécution se termine de la même façon tant que vous n'avez pas corrigé le problème. |
 | 64 | Erreur d'utilisation : option ou commande inconnue, ou valeur d'option manquante ou non valide. Avec `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
 

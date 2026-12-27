@@ -115,7 +115,7 @@ adds nothing to the folder.
 
 | Path | Owner | Co-installers | Readers |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | None: the installed skills and instruction files cite these files |
 | `~/.kiro/skills/` | Kiro | None | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | None | Muse Code, OpenCode, Windsurf |
@@ -141,6 +141,7 @@ A reader that is not here loads the path always.
 | Path | Reader | Condition |
 | --- | --- | --- |
 | `~/.agents/skills/` | Antigravity | In CLI and App releases from late November 2026 |
+| | Kiro | In CLI releases from late November 2026. Its documentation names no IDE release |
 | | Open-Claw | Not when `OPENCLAW_STATE_DIR` names another state directory |
 | | DeepSeek Harness | Not when `DSH_AGENTS_HOME` names another folder |
 | `~/.kiro/skills/` | Windsurf | While `read_config_from.kiro` is on, the default |
@@ -171,12 +172,15 @@ Zed loads the first of `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`
   copy is in its plugin. Its documentation gives two forms for a plugin skill's name:
   `apothem:<skill>`, which lists each skill twice, and `/<skill>`, which gives both
   copies one name without saying which runs. The text is the same in both.
+- **Kiro with an install that writes `~/.agents/skills/`:** Kiro lists each skill once.
+  Its own copy in `~/.kiro/skills/` wins.
 
 ### Folders that are not shared
 
 - `~/.codebuddy/skills/`, `~/.trae/skills/` and `~/.codex/agents/`: only the tool
-  that owns them loads them. CodeBuddy, Kiro and Trae get their own skills folder
-  because their documentation does not say they load `~/.agents/skills/` by default.
+  that owns them loads them. CodeBuddy and Trae get their own skills folder because
+  their documentation does not say they load `~/.agents/skills/` by default, and Kiro
+  because its documentation says so only for its CLI.
   Trae loads a project's `.agents/skills/` only after you turn a setting on.
 - `~/.config/apothem/agents/`: reference files that only the Cline install writes.
 - `~/.claude/skills/` and `~/.claude/agents/`: OpenCode reads the first and Grok

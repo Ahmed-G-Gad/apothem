@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Was Apothem für Kiro einrichtet: eine Steering-Datei, Custom-Agent-Dateien, zwei Hooks und Skills, warum Kiro einen vertrauenswürdigen Workspace braucht und was schiefgehen kann."
 machineTranslated: true
-sourceHash: "c7ba603aca942ceb"
+sourceHash: "1e795e07e59ff585"
 ---
 
 AWS' Kiro erhält eine Steering-Datei, Apothems Helfer als Custom-Agent-Dateien, zwei Hooks und
@@ -72,7 +72,7 @@ Kategorien:
 - **`read` kann in der CLI trotzdem Dateien ändern.** Diese
   [Kategorie](https://kiro.dev/docs/tools/) enthält das Werkzeug `code`, das in der CLI Code
   nach Mustern umschreiben kann. Es fragt nach, bevor es eine Datei umbenennt oder formatiert
-  ([Code Intelligence](https://kiro.dev/docs/tools/code-intelligence/), gelesen am 2026-11-28).
+  ([Code Intelligence](https://kiro.dev/docs/tools/code-intelligence/), gelesen am 2026-12-26).
   `read` enthält außerdem `introspect`, das Fragen zu Kiro beantwortet.
 - **Modell.** Es wird kein `model`-Schlüssel geschrieben, ein Helfer läuft also auf dem Modell,
   das Kiro auswählt. Auch `permissions`, `excludedTools`, `resources`, `mcpServers` oder
@@ -107,9 +107,10 @@ blockiert einen Werkzeugaufruf, eine Kompaktierung oder eine Sitzung.
   `~/.apothem/backups/` gegangen ist. Hooks, die Sie zu `apothem.json` hinzufügen, bleiben,
   solange die Datei gültiges JSON ist.
 - **Keine Schutz-Hooks für Schreiben, Bearbeiten oder Shell.** Kiro gibt die Ausgabe eines
-  Hooks nur bei `SessionStart`, `UserPromptSubmit` und `PostCompact` an das Modell weiter,
-  ein Schutz bei einem Werkzeugaufruf würde also nichts sagen. Die Ausgabe von `PreCompact`
-  kommt erst, wenn das Modell nicht mehr darauf reagieren kann.
+  Hooks bei `SessionStart`, `UserPromptSubmit` und `PostCompact` an das Modell weiter und
+  nur in neueren Releases auch bei einem Hook, der nach einem Werkzeug läuft. Ein Schutz vor
+  einem Werkzeugaufruf würde also nichts sagen. Die Ausgabe von `PreCompact` kommt erst,
+  wenn das Modell nicht mehr darauf reagieren kann.
 - **Unter Windows** dokumentiert Kiro keine Shell für Hook-Befehle. Die von Apothem sind für
   `sh` und `cmd.exe` geschrieben. Wenn Ihr Kiro sie in PowerShell ausführt, setzen Sie vor
   jeden Befehl ein `&`, und das nach jeder Aktualisierung erneut, denn sie schreibt die Befehle
@@ -126,8 +127,10 @@ Die Befehle, mit Ihren eigenen zwei Pfaden:
 
 ## Skills in Kiro
 
-- **Ordner.** Kiro dokumentiert `~/.kiro/skills/`, nicht das gemeinsame `~/.agents/skills/`.
-  Ein Workspace-Skill mit demselben Namen hat Vorrang vor dem in Ihrem Home-Verzeichnis.
+- **Ordner.** Die Installation schreibt `~/.kiro/skills/`, das die IDE und die CLI lesen.
+  CLI-Releases ab Ende November 2026 lesen auch das gemeinsame `~/.agents/skills/`.
+  Enthalten beide einen Skill mit demselben Namen, hat der in `~/.kiro/skills/` Vorrang. Ein
+  Workspace-Skill hat Vorrang vor beiden.
 - **Ein anderer Editor liest diesen Ordner ebenfalls,** solange seine Einstellung
   `read_config_from.kiro` eingeschaltet ist, was der Standard ist
   ([Registry](/docs/reference/harness-registry#skills-listed-twice)).

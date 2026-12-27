@@ -2,7 +2,7 @@
 title: "install"
 description: "apothem install コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "58afdd1fbcd338c6"
+sourceHash: "dba59d66d1c97437"
 ---
 
 プロファイルから、1 つのツール向け、またはマシンで見つかったすべてのツール向けに、Apothem の設定を書き込みます。変更後に書き直すには、[`update`](/docs/cli-reference/update) を使います。
@@ -140,7 +140,7 @@ Apothem は、自分のものだと示せないスキルフォルダーを置き
 
 `--harness all` の場合、要約の行は `!` で始まり、`<k> file(s) left as they are, named above.` で終わります。ドライランは Apothem が "would leave the file as it is" と示すだけで、終了コードは `0` です。閉じられていないあなたのコードブロックの中にブロックが入ってしまう場合は、ドライランでは示せません。
 
-[END マーカーのない BEGIN マーカー](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)があっても、インストールは停止しません。そのマーカーとは離れた場所にブロックを書き込み、警告します。
+[END マーカーのない BEGIN マーカー](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)があっても、インストールは停止しません。そのマーカーとは離れた場所にブロックを書き込み、警告します。[ビューアーがブロックをコードとして表示する](/docs/install/troubleshooting#a-viewer-shows-apothems-block-as-code)場合にも警告します。
 
 ### 途中で失敗したインストール
 
@@ -148,13 +148,17 @@ Apothem は、自分のものだと示せないスキルフォルダーを置き
 
 - 同じ `--harness all` の実行で、先に完了したハーネス。エラーがそのファイル数を示します。
 - 取り消しで元に戻せなかったファイル。たとえば、別のプログラムが開いているファイルや、別のインストールが使っている新しいスキルフォルダーです。エラーは `Files written:` の後にその名前を示します。
-- Claude Code プラグインだけを書き込めなかった、または有効にできなかった場合に、その実行で書き込んだものすべて。
+- Claude Code プラグインだけを書き込めなかった、または有効にできなかった場合や、ディスクがいっぱいなどの理由でインストールを記録できなかった場合に、その実行で書き込んだものすべて。次の実行がそのファイルを記録します。
 
-JSON では、`files_written` と、`created` と `updated` の行に、まだ残っているものだけが載ります。エラーが示す問題を直してから、コマンドをもう一度実行してください。
+JSON では、`files_written` と、`created` と `updated` の行に、まだ残っているものだけが載ります。エラーが示す問題を直してから、コマンドをもう一度実行してください。フォルダーが必要な場所にファイルがある場合は、`--dry-run` と [`apothem diff`](/docs/cli-reference/diff) の時点で報告されます。
 
 ### Apothem が書き込まないファイル
 
 Apothem はリンクの先に書き込みません。また、UTF-16 で保存されたファイルなど、UTF-8 テキストでないファイルを変換することもありません。`CLAUDE.md` のように Apothem のブロックが必要なファイルがこのどちらかに当たると、`install` と `update` は停止します。ドライランでも同じです。ファイルの内容はそのまま残り、その実行で書き込んだものは上記のとおり取り消されます。エラーはファイル名と直し方を示します。リンクを、リンク先のファイルのコピーに置き換えるか、ファイルを UTF-8 で保存してください。リンクの先にある OpenClaw のワークスペースは、停止せずに[警告を表示してスキップします](/docs/harnesses/open-claw)。
+
+### 読めないインストール記録
+
+選択したハーネスのインストール記録が壊れているか開けない場合、`install` と `update` は、ドライランも含めて、ファイルを変更する前に停止します。エラーコードは `ledger.unreadable` で、エラーがファイルと対処方法を示します（[トラブルシューティング](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)を参照）。
 
 ### その他の注記
 
@@ -181,7 +185,7 @@ Apothem はリンクの先に書き込みません。また、UTF-16 で保存�
 - ファイルにコメントや JSON5 の構文がある、または解析できず、値を変える必要がある。`fix` が示すキーを手で追加するか、ファイルを素の JSON か YAML に変換してください。
 - `skills.external_dirs` のようにリストやマッピングを持つべきキーに、あなたのファイルでは別のものが入っている。エラーが示す形に直すか、削除してください。空のキーは埋められます。
 
-値を変える必要がない場合、ファイルはコメントを含めてバイト単位でそのまま残ります。
+値を変える必要がない場合、ファイルはコメントを含めてバイト単位でそのまま残ります。すべての行が CRLF で終わるファイルは、値が変わってもその改行コードを保ちます。
 
 ## オプション
 

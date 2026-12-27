@@ -29,6 +29,7 @@ from apothem.cli._helpers import (
     _resolve_project_root,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.lib.error_text import error_text
 from apothem.lib.workspace_adoption import (
     DEFAULT_PATTERNS,
     AdoptionItem,
@@ -241,7 +242,7 @@ def _adoption_error(base: Path, exc: OSError) -> _CliUserError:
         if refused
         else "Adopting unfinished work failed.",
         field="project",
-        reason=str(exc) if refused else f"{base}: {exc}",
+        reason=error_text(exc) if refused else f"{base}: {error_text(exc)}",
         fix="Fix the cause above, then re-run "
         "'apothem migrate-workspace --adopt'; adopted files are skipped.",
     )

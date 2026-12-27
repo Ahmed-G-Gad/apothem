@@ -2,7 +2,7 @@
 title: "Реестр харнессов"
 description: "Технический справочник по реестру встроенных адаптеров харнессов Apothem."
 machineTranslated: true
-sourceHash: "dad991f106e4c181"
+sourceHash: "f4def97f95bc5e1f"
 ---
 
 Двадцать харнессов, в которые устанавливает Apothem: куда каждый получает свои
@@ -121,7 +121,7 @@ DeepSeek Harness. DeepSeek Harness — это предварительная в�
 
 | Путь | Владелец | Соустановщики | Читатели |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | Нет: на эти файлы ссылаются установленные навыки и файлы инструкций |
 | `~/.kiro/skills/` | Kiro | Нет | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | Нет | Muse Code, OpenCode, Windsurf |
@@ -148,6 +148,7 @@ DeepSeek Harness. DeepSeek Harness — это предварительная в�
 | Путь | Читатель | Условие |
 | --- | --- | --- |
 | `~/.agents/skills/` | Antigravity | В релизах CLI и App с конца ноября 2026 года |
+| | Kiro | В релизах CLI с конца ноября 2026 года. Документация не называет релиз IDE |
 | | Open-Claw | Не загружает, когда `OPENCLAW_STATE_DIR` называет другой каталог состояния |
 | | DeepSeek Harness | Не загружает, когда `DSH_AGENTS_HOME` называет другую папку |
 | `~/.kiro/skills/` | Windsurf | Пока включён `read_config_from.kiro` (по умолчанию) |
@@ -180,14 +181,16 @@ Zed загружает первый из файлов `.rules`, `.cursorrules`, 
   имени навыка плагина: `apothem:<skill>`, при которой каждый навык показывается
   дважды, и `/<skill>`, при которой обе копии получают одно имя и не сказано, какая
   запускается. Текст в обеих одинаковый.
+- **Kiro вместе с установкой, которая пишет в `~/.agents/skills/`:** Kiro показывает каждый
+  навык один раз. Приоритет у его собственной копии в `~/.kiro/skills/`.
 
 ### Папки, которые не являются общими
 
-- `~/.codebuddy/skills/`, `~/.trae/skills/` и `~/.codex/agents/`: их загружает
-  только инструмент, которому они принадлежат. CodeBuddy, Kiro и Trae получают свои
-  папки навыков, потому что в их документации не сказано, что они загружают
-  `~/.agents/skills/` по умолчанию. Trae загружает `.agents/skills/` проекта только
-  после того, как вы включите настройку.
+- `~/.codebuddy/skills/`, `~/.trae/skills/` и `~/.codex/agents/`: их загружает только
+  инструмент, которому они принадлежат. CodeBuddy и Trae получают свои папки навыков, потому
+  что в их документации не сказано, что они загружают `~/.agents/skills/` по умолчанию, а
+  Kiro — потому что в его документации это сказано только о CLI. Trae загружает
+  `.agents/skills/` проекта только после того, как вы включите настройку.
 - `~/.config/apothem/agents/`: справочные файлы, которые записывает только
   установка Cline.
 - `~/.claude/skills/` и `~/.claude/agents/`: первую читает OpenCode, а Grok Build —

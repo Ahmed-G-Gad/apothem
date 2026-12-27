@@ -2,7 +2,7 @@
 title: "ハーネスレジストリ"
 description: "組み込みの Apothem ハーネスアダプターの技術リファレンス。"
 machineTranslated: true
-sourceHash: "dad991f106e4c181"
+sourceHash: "f4def97f95bc5e1f"
 ---
 
 Apothem がインストール先とする 20 のハーネスについて、各ハーネスのファイルの置き場所、内容の種類ごとの扱い、複数のツールが読み取るフォルダー、コマンド名の違いを説明します。各ハーネスには[専用のページ](/docs/harnesses)もあります。
@@ -101,7 +101,7 @@ Apothem がインストール先とする 20 のハーネスについて、各�
 
 | パス | 所有者 | 共同インストーラー | 読み取り側 |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline、DeepSeek Harness、GitHub Copilot、Grok Build、Muse Code、Windsurf、Zed | Antigravity、Gemini CLI、Kimi Code、Open-Claw、OpenCode、Qwen Code |
+| `~/.agents/skills/` | Codex | Cline、DeepSeek Harness、GitHub Copilot、Grok Build、Muse Code、Windsurf、Zed | Antigravity、Gemini CLI、Kimi Code、Kiro、Open-Claw、OpenCode、Qwen Code |
 | `~/.config/apothem/rules/`、`~/.config/apothem/templates/` | Codex | Cline、CodeBuddy、DeepSeek Harness、GitHub Copilot、Grok Build、Kiro、Muse Code、Trae、Windsurf、Zed | なし: インストールされたスキルと指示ファイルがこれらのファイルを参照します |
 | `~/.kiro/skills/` | Kiro | なし | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | なし | Muse Code、OpenCode、Windsurf |
@@ -123,6 +123,7 @@ Apothem がインストール先とする 20 のハーネスについて、各�
 | パス | 読み取り側 | 条件 |
 | --- | --- | --- |
 | `~/.agents/skills/` | Antigravity | 2026 年 11 月下旬以降の CLI と App のリリース |
+| | Kiro | 2026 年 11 月下旬以降の CLI のリリース。ドキュメントに IDE のリリースの記載はありません |
 | | Open-Claw | `OPENCLAW_STATE_DIR` が別の状態ディレクトリを指定している場合は読み込みません |
 | | DeepSeek Harness | `DSH_AGENTS_HOME` が別のフォルダーを指定している場合は読み込みません |
 | `~/.kiro/skills/` | Windsurf | `read_config_from.kiro` が有効な間（既定） |
@@ -146,10 +147,11 @@ Zed は、`.rules`、`.cursorrules`、`.windsurfrules`、`.clinerules`、`.githu
 
 - **Kiro と併用する Windsurf:** Devin は各スキルを `/agents:<name>` と `/kiro:<name>` として表示します。Kiro の取り込みを無効にする方法は、[Windsurf のページ](/docs/harnesses/windsurf)にあります。
 - **`~/.agents/skills/` に書き込むインストールがある Antigravity:** Antigravity 自身のコピーはそのプラグイン内にあります。そのドキュメントには、プラグインのスキル名の形式が 2 つ示されています。`apothem:<skill>` では各スキルが 2 回表示され、`/<skill>` では両方のコピーが同じ名前になり、どちらが実行されるかは示されません。どちらも本文は同じです。
+- **`~/.agents/skills/` に書き込むインストールがある Kiro:** Kiro は各スキルを 1 回だけ表示します。`~/.kiro/skills/` にある Kiro 自身のコピーが優先されます。
 
 ### 共有されないフォルダー
 
-- `~/.codebuddy/skills/`、`~/.trae/skills/`、`~/.codex/agents/`: 所有するツールだけが読み込みます。CodeBuddy、Kiro、Trae は、ドキュメントに `~/.agents/skills/` を既定で読み込むとは書かれていないため、独自のスキルフォルダーを使います。Trae がプロジェクトの `.agents/skills/` を読み込むのは、設定を有効にした後だけです。
+- `~/.codebuddy/skills/`、`~/.trae/skills/`、`~/.codex/agents/`: 所有するツールだけが読み込みます。CodeBuddy と Trae は、ドキュメントに `~/.agents/skills/` を既定で読み込むとは書かれていないため、独自のスキルフォルダーを使います。Kiro が独自のフォルダーを使うのは、ドキュメントにそう書かれているのが CLI についてだけだからです。Trae がプロジェクトの `.agents/skills/` を読み込むのは、設定を有効にした後だけです。
 - `~/.config/apothem/agents/`: Cline のインストールだけが書き込む参考ファイル。
 - `~/.claude/skills/` と `~/.claude/agents/`: OpenCode は前者を、Grok Build は両方を読みますが、Claude Code のインストールはどちらも書き込みません。
 

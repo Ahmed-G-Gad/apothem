@@ -27,6 +27,7 @@ from .install_driver_converters import (
     _gemini_command_text,
     _native_markdown_command_text,
 )
+from .install_driver_jsonmerge import in_own_newlines
 from .install_driver_merge import (
     _merged_json_text,
     render_content_tokens,
@@ -252,10 +253,12 @@ def _prospective_entry_outcome(
             harness_root=harness_root,
             project_root=project_root,
         )
+        output = content.encode("utf-8")
         if target.suffix.lower() == ".json" and target.exists():
             with contextlib.suppress(json.JSONDecodeError, OSError):
-                content = _merged_json_text(target, content, prefer_existing=True)
-        return _prospective_file_outcome(target, content.encode("utf-8"))
+                merged = _merged_json_text(target, content, prefer_existing=True)
+                output = in_own_newlines(target, merged)
+        return _prospective_file_outcome(target, output)
     if entry.mode == "replace_tree":
         if target.exists() and _directory_contents_equal(src, target, ignore):
             return "unchanged"

@@ -2,7 +2,7 @@
 title: "verify"
 description: "apothem verify 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "c34e2dd71b18f9c8"
+sourceHash: "a4aa1bfd9caf6711"
 ---
 
 检查 Apothem 为某个工具安装的内容是否存在且有效。只有当所有选中的工具都通过时才以
@@ -130,7 +130,7 @@ apothem verify --harness all --project . --json
 | 代码 | 含义 |
 |---|---|
 | 0 | 所有选中的工具都通过。 |
-| 1 | 某个工具未通过，或预期内的错误中止了检查。 |
+| 1 | 某个工具未通过（包括因为 [Apothem 读不了的安装记录](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)），或预期内的错误中止了检查。 |
 | 64 | 用法错误：未知的选项或命令，或者缺少选项值、选项值无效。使用 `--json` 时，错误以代码为 `cli.usage` 的 JSON 封装返回。 |
 
 ## 另请参阅

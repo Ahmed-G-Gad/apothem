@@ -37,6 +37,7 @@ from apothem.cli._helpers import (
 )
 from apothem.cli._json_formatter import emit_json
 from apothem.lib import home_write_guard
+from apothem.lib.error_text import error_text
 from apothem.lib.profile import (
     PROFILE_NOT_FOUND_FIX,
     ProfileValidationError,
@@ -163,7 +164,7 @@ def profile_init(
                 code="profile.write_failed",
                 message="Apothem could not create the profile.",
                 field="profile",
-                reason=str(exc),
+                reason=error_text(exc),
                 fix="Check that you can write to the profile's folder, or pass "
                 "--profile PATH.",
             ).to_dict(),
@@ -263,7 +264,10 @@ def profile_set(
             with profile_path.open(encoding="utf-8") as fh:
                 data = yaml.safe_load(fh) or {}
         except (yaml.YAMLError, OSError) as exc:
-            data, load_error = {}, f"existing profile is not valid YAML: {exc}"
+            data, load_error = (
+                {},
+                f"existing profile is not valid YAML: {error_text(exc)}",
+            )
         if load_error is None and not isinstance(data, dict):
             load_error = "existing profile is not a YAML mapping"
         if load_error is not None:

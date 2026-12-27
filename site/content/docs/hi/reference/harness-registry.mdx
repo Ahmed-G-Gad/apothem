@@ -2,7 +2,7 @@
 title: "हार्नेस रजिस्ट्री"
 description: "Apothem के साथ आने वाले हार्नेस अडैप्टरों का तकनीकी रजिस्ट्री रेफ़रेंस।"
 machineTranslated: true
-sourceHash: "dad991f106e4c181"
+sourceHash: "f4def97f95bc5e1f"
 ---
 
 वे बीस हार्नेस जिनमें Apothem इंस्टॉल करता है: हर एक को अपनी फ़ाइलें कहाँ मिलती हैं, हर तरह की सामग्री का क्या होता है, कौन-से फ़ोल्डर कई टूल पढ़ते हैं, और कमांड के नाम कैसे अलग होते हैं। हर हार्नेस का [अपना एक पेज](/docs/harnesses) भी है।
@@ -101,7 +101,7 @@ sourceHash: "dad991f106e4c181"
 
 | पाथ | मालिक | सह-इंस्टॉलर | पढ़ने वाले |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | कोई नहीं: इंस्टॉल की गई स्किल और निर्देश फ़ाइलें इन फ़ाइलों का हवाला देती हैं |
 | `~/.kiro/skills/` | Kiro | कोई नहीं | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | कोई नहीं | Muse Code, OpenCode, Windsurf |
@@ -123,6 +123,7 @@ sourceHash: "dad991f106e4c181"
 | पाथ | पढ़ने वाला | शर्त |
 | --- | --- | --- |
 | `~/.agents/skills/` | Antigravity | नवंबर 2026 के आख़िर से CLI और App की रिलीज़ में |
+| | Kiro | नवंबर 2026 के आख़िर से CLI की रिलीज़ में। उसके दस्तावेज़ किसी IDE रिलीज़ का नाम नहीं लेते |
 | | Open-Claw | तब नहीं जब `OPENCLAW_STATE_DIR` कोई दूसरी state डायरेक्टरी बताए |
 | | DeepSeek Harness | तब नहीं जब `DSH_AGENTS_HOME` कोई दूसरा फ़ोल्डर बताए |
 | `~/.kiro/skills/` | Windsurf | जब तक `read_config_from.kiro` चालू है, जो डिफ़ॉल्ट है |
@@ -146,10 +147,16 @@ Zed इनमें से पहली फ़ाइल लोड करता �
 
 - **Kiro के साथ Windsurf:** Devin हर स्किल को `/agents:<name>` और `/kiro:<name>` के रूप में गिनाता है। [Windsurf पेज](/docs/harnesses/windsurf) दिखाता है कि Kiro का import कैसे बंद करें।
 - **Antigravity के साथ ऐसा इंस्टॉल जो `~/.agents/skills/` लिखता है:** Antigravity की अपनी कॉपी उसके प्लगइन में है। उसके दस्तावेज़ प्लगइन स्किल के नाम के दो रूप देते हैं: `apothem:<skill>`, जो हर स्किल को दो बार गिनाता है, और `/<skill>`, जो दोनों कॉपियों को एक नाम देता है और नहीं बताता कि कौन-सी चलती है। दोनों में टेक्स्ट एक ही है।
+- **Kiro के साथ ऐसा इंस्टॉल जो `~/.agents/skills/` लिखता है:** Kiro हर स्किल को एक बार
+  गिनाता है। `~/.kiro/skills/` में उसकी अपनी कॉपी मानी जाती है।
 
 ### फ़ोल्डर जो साझा नहीं हैं
 
-- `~/.codebuddy/skills/`, `~/.trae/skills/` और `~/.codex/agents/`: इन्हें सिर्फ़ वही टूल लोड करता है जो इनका मालिक है। CodeBuddy, Kiro और Trae को अपना स्किल फ़ोल्डर इसलिए मिलता है कि उनके दस्तावेज़ यह नहीं कहते कि वे `~/.agents/skills/` डिफ़ॉल्ट रूप से लोड करते हैं। Trae प्रोजेक्ट की `.agents/skills/` तभी लोड करता है जब आप एक सेटिंग चालू करें।
+- `~/.codebuddy/skills/`, `~/.trae/skills/` और `~/.codex/agents/`: इन्हें सिर्फ़ वही टूल लोड
+  करता है जो इनका मालिक है। CodeBuddy और Trae को अपना स्किल फ़ोल्डर इसलिए मिलता है कि उनके
+  दस्तावेज़ यह नहीं कहते कि वे `~/.agents/skills/` डिफ़ॉल्ट रूप से लोड करते हैं, और Kiro को
+  इसलिए कि उसके दस्तावेज़ यह सिर्फ़ उसके CLI के लिए कहते हैं। Trae किसी प्रोजेक्ट का
+  `.agents/skills/` तभी लोड करता है जब आप एक सेटिंग चालू करें।
 - `~/.config/apothem/agents/`: रेफ़रेंस फ़ाइलें जिन्हें सिर्फ़ Cline का इंस्टॉल लिखता है।
 - `~/.claude/skills/` और `~/.claude/agents/`: OpenCode पहला पढ़ता है और Grok Build दोनों, पर Claude Code का इंस्टॉल इनमें से किसी में नहीं लिखता।
 
