@@ -118,7 +118,10 @@ def _mismatches(path: Path) -> Iterator[str]:
     [path for path in _sources() if ">>> " in path.read_text(encoding="utf-8")],
     ids=_name,
 )
-def test_examples_run_as_shown(path: Path) -> None:
+def test_examples_run_as_shown(path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    if PACKAGE_ROOT not in path.parents:
+        # Python does the same when it runs a script, so it finds its neighbors.
+        monkeypatch.syspath_prepend(path.parent)
     result = doctest.testmod(_load(path))
     assert result.attempted > 0, "the file shows >>> outside a docstring"
     assert result.failed == 0, "an example's output differs; see the captured output"
