@@ -14,12 +14,14 @@ from __future__ import annotations
 import contextlib
 import os
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from types import MappingProxyType
 from typing import Final, Literal
 
+from apothem.lib.atomic_io import has_crlf
 from apothem.lib.harness_materializer import remove_managed_block
 from apothem.lib.private_folder import project_around
 from apothem.lib.propagation import user_home
@@ -144,15 +146,14 @@ class InstructionFile:
         """Return the size the user's instructions and profile may take in the file.
 
         The user's own text in the file, outside Apothem's block, is taken off, so
-        the tool reads the whole of both. A line end counts as one character: a
-        file saved on Windows has the same room before and after an install.
+        the tool reads the whole of both.
 
         Args:
             root: The tool's folder; by default, the one in use.
 
         Returns:
-            The room in :attr:`unit`, zero or more; ``None`` when no page names a
-            limit.
+            The room as :meth:`measure` counts it, zero or more; ``None`` when no
+            page names a limit.
         """
         if self.limit is None:
             return None
@@ -160,8 +161,20 @@ class InstructionFile:
             text = self.file(root=root).read_text(encoding="utf-8", errors="replace")
         except OSError:
             text = ""
-        own = size(remove_managed_block(text), self.unit)
+        own = self.measure(root)(remove_managed_block(text))
         return max(self.limit - self.reserve - own, 0)
+
+    def measure(self, root: Path | None = None) -> Callable[[str], int]:
+        """Return what counts a text the way the tool reads it from the file.
+
+        Args:
+            root: The tool's folder; by default, the one in use.
+
+        Returns:
+            A function from a text with ``\\n`` line ends to its size in
+            :attr:`unit`, once written with the line ends the file has.
+        """
+        return partial(size, unit=self.unit, crlf=has_crlf(self.file(root=root)))
 
     def takes_copy(self) -> bool:
         """Return True when an install may write a private copy on this machine."""

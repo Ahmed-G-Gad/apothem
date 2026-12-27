@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -179,13 +180,19 @@ def test_the_written_section_carries_the_digest_of_the_whole_file() -> None:
         assert digest_in("\n".join(lines)) == digest(_TEXT)
 
 
+@pytest.mark.parametrize("crlf", [False, True])
 @pytest.mark.parametrize("unit", ["bytes", "characters"])
 @pytest.mark.parametrize("limit", [900, 1_500, 4_000])
-def test_a_cut_text_fits_and_says_where_the_rest_is(limit: int, unit: str) -> None:
+def test_a_cut_text_fits_and_says_where_the_rest_is(
+    limit: int, unit: str, crlf: bool
+) -> None:
+    measure = partial(size, unit=unit, crlf=crlf)
     text = _TEXT + "\n\n# Long\n" + "\n".join(f"- élément {n}" for n in range(400))
-    lines = instruction_lines(_config(text), "codex", "Tool", limit=limit, unit=unit)
+    lines = instruction_lines(
+        _config(text), "codex", "Tool", limit=limit, measure=measure
+    )
     written = "\n".join(lines)
-    assert size(written, unit) <= limit
+    assert measure(written) <= limit
     rest = next(line for line in lines if CUT_MARK in line)
     assert '"Long"' in rest
     assert "~/.config/apothem/user-instructions.md" in rest
@@ -206,15 +213,17 @@ def test_a_cut_inside_a_list_items_code_block_closes_the_block() -> None:
     assert cut.text == f"{code}\n    ```"
 
 
+@pytest.mark.parametrize("crlf", [False, True])
 @pytest.mark.parametrize("unit", ["bytes", "characters"])
-def test_what_closes_a_block_counts_toward_the_limit(unit: str) -> None:
+def test_what_closes_a_block_counts_toward_the_limit(unit: str, crlf: bool) -> None:
+    measure = partial(size, unit=unit, crlf=crlf)
     text = "# Rules\n<rules>\n" + "- é item\n" * 40 + "</rules>\nMore."
     fence = "`" * 40
     whole = "\n".join(instruction_lines(_config(f"{fence}\nx"), "codex", "Tool"))
     assert whole.endswith(f"\nx\n{fence}")
-    for limit in range(20, size(text, unit)):
-        cut = fit(text, limit, unit=unit)
-        assert size(cut.text, unit) <= limit
+    for limit in range(20, measure(text)):
+        cut = fit(text, limit, measure=measure)
+        assert measure(cut.text) <= limit
         assert cut.text.count("<rules>") == cut.text.count("</rules>")
     for limit in range(len(whole) - 60, len(whole)):
         lines = instruction_lines(_config(f"{fence}\nx"), "codex", "T", limit=limit)
@@ -227,7 +236,9 @@ def test_long_titles_count_in_the_unit_of_the_limit() -> None:
     text = "\n".join(f"# {title}\n" + "- item\n" * 30 for title in titles)
     for limit in range(2_500, 6_000, 97):
         config = _config(text)
-        lines = instruction_lines(config, "trae", "Trae", limit=limit, unit="bytes")
+        lines = instruction_lines(
+            config, "trae", "Trae", limit=limit, measure=partial(size, unit="bytes")
+        )
         assert size("\n".join(lines), "bytes") <= limit
 
 

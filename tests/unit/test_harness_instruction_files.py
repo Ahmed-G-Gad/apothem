@@ -128,14 +128,15 @@ def test_hermes_on_windows_has_its_folder_where_the_install_writes(
     assert entry.moved(Path.home() / ".hermes")
 
 
-def test_line_ends_of_windows_leave_the_same_room() -> None:
+def test_windows_line_ends_take_their_room() -> None:
     entry = INSTRUCTION_FILES["antigravity"]
     path = entry.file()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(b"My own line.\n" * 400)
-    room = entry.room()
+    room = entry.room() or 0
     path.write_bytes(b"My own line.\r\n" * 400)
-    assert entry.room() == room
+    assert entry.room() == room - 400
+    assert entry.measure()("a\nb") == 4
 
 
 def test_a_variable_moves_the_file_and_is_told_from_the_default(

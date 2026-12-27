@@ -36,7 +36,6 @@ from apothem.lib.user_instructions import (
     for_harness,
     instruction_lines,
     pointer_lines,
-    size,
     version_line,
 )
 
@@ -135,15 +134,15 @@ def _standing_instructions(
         return [version_line(config)]
     if entry.misplaced(root) is not None:
         return pointer_lines(config)
-    limit = entry.room(root)
+    limit, measure = entry.room(root), entry.measure(root)
     if limit is not None:
-        limit = max(limit - size(body, entry.unit), 0)
+        limit = max(limit - measure(body), 0)
     return instruction_lines(
         config,
         harness_id,
         get_harness_entry(harness_id).display_name,
         limit=limit,
-        unit=entry.unit,
+        measure=measure,
     )
 
 

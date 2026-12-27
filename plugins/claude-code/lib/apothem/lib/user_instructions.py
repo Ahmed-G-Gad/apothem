@@ -17,7 +17,7 @@ import hashlib
 import os
 import re
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final
@@ -551,12 +551,17 @@ def nest(text: str, *, below: int) -> str:
     return "\n".join(lines)
 
 
-def size(text: str, unit: str) -> int:
-    """Return the length of *text* in ``bytes`` or ``characters``."""
-    return len(text.encode("utf-8")) if unit == "bytes" else len(text)
+def size(text: str, unit: str, *, crlf: bool = False) -> int:
+    """Return the length of *text* in ``bytes`` or ``characters``.
+
+    With *crlf*, count each line end as the two characters it is written as in a
+    file with Windows line ends.
+    """
+    length = len(text.encode("utf-8")) if unit == "bytes" else len(text)
+    return length + text.count("\n") if crlf else length
 
 
-def fit(text: str, limit: int, *, unit: str = "characters") -> Cut:
+def fit(text: str, limit: int, *, measure: Callable[[str], int] = len) -> Cut:
     """Cut *text* to at most *limit*: at a section, a blank line or a list item.
 
     A first paragraph that does not fit is cut at a line end. Never cuts inside a
@@ -566,7 +571,7 @@ def fit(text: str, limit: int, *, unit: str = "characters") -> Cut:
     Returns:
         The text, whether it is whole, and the titles of what was left out.
     """
-    if size(text, unit) <= limit:
+    if measure(text) <= limit:
         return Cut(text)
     lines = text.split("\n")
     found = sections(text)
@@ -574,8 +579,9 @@ def fit(text: str, limit: int, *, unit: str = "characters") -> Cut:
     plain = _plain_lines(text)
     before = [0]  # the size of the lines before each line
     for line in lines:
-        before.append(before[-1] + size(line, unit) + 1)
-    ends = [index for index in plain if index and before[index] <= limit + 1]
+        before.append(before[-1] + measure(f"{line}\n"))
+    line_end = measure("\n")
+    ends = [index for index in plain if index and before[index] <= limit + line_end]
     breaks = [i for i in ends if i in starts or not lines[i] or _ITEM.match(lines[i])]
     share = limit * _SECTION_CUT_SHARE
     full = [index for index in breaks if index in starts and before[index] >= share]
@@ -586,7 +592,8 @@ def fit(text: str, limit: int, *, unit: str = "characters") -> Cut:
             for section in reversed(found)
             if section.level == 0 and section.start < stop < section.end
         ]
-        if before[stop] - 1 + sum(size(line, unit) + 1 for line in closing) > limit:
+        added = sum(measure(f"{line}\n") for line in closing)
+        if before[stop] - line_end + added > limit:
             continue
         kept = "\n".join(["\n".join(lines[:stop]).rstrip(), *closing]).strip("\n")
         left_out = tuple(s.title for s in found if s.end > stop and s.title)
@@ -645,7 +652,7 @@ def instruction_lines(
     *,
     level: int = 2,
     limit: int | None = None,
-    unit: str = "characters",
+    measure: Callable[[str], int] = len,
 ) -> list[str]:
     """Return the instructions as the lines of one Markdown section.
 
@@ -655,7 +662,7 @@ def instruction_lines(
         tool: That harness's display name.
         level: The section heading's level.
         limit: The most room the whole section may take.
-        unit: What *limit* counts, ``bytes`` or ``characters``.
+        measure: Returns the size of a text in what *limit* counts.
 
     Returns:
         The lines, empty when the user has no instructions for this harness.
@@ -671,15 +678,15 @@ def instruction_lines(
         text += f"\n{fence[1]}"
     top = [f"{'#' * level} {HEADING}", "", version_line(config), ""]
     head = [*top, _lead(tool, config.source), ""]
-    if limit is None or size("\n".join([*head, text]), unit) <= limit:
+    if limit is None or measure("\n".join([*head, text])) <= limit:
         return [*head, *text.split("\n")]
     # The line that names the rest needs room too. Which sections it names
     # depends on the cut, so allow for the longest titles.
     titles = [_shortened(section.title) for section in sections(text)]
-    titles.sort(key=lambda title: size(title, unit), reverse=True)
+    titles.sort(key=measure, reverse=True)
     longest = _rest_line(Cut("-", False, tuple(titles)), config.source)
-    room = limit - size("\n".join([*head, longest, "", ""]), unit)
-    cut = fit(text, max(room, 0), unit=unit)
+    room = limit - measure("\n".join([*head, longest, "", ""]))
+    cut = fit(text, max(room, 0), measure=measure)
     # Above the text, so a tool that cuts the file again still shows it.
     rest = _rest_line(cut, config.source)
     if not cut.text:

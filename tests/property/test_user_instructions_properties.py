@@ -14,6 +14,7 @@ says so. Over texts made of headings, tags, comments, code fences and lists:
 from __future__ import annotations
 
 import re
+from functools import partial
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -42,12 +43,18 @@ _SETTINGS = settings(max_examples=400, deadline=None, derandomize=True)
 
 
 @_SETTINGS
-@given(text=_TEXTS, limit=st.integers(0, 200), unit=st.sampled_from(["bytes", "chars"]))
+@given(
+    text=_TEXTS,
+    limit=st.integers(0, 200),
+    unit=st.sampled_from(["bytes", "chars"]),
+    crlf=st.booleans(),
+)
 def test_a_cut_is_a_beginning_that_fits_and_is_closed(
-    text: str, limit: int, unit: str
+    text: str, limit: int, unit: str, crlf: bool
 ) -> None:
-    cut = fit(text, limit, unit=unit)
-    assert size(cut.text, unit) <= limit
+    measure = partial(size, unit=unit, crlf=crlf)
+    cut = fit(text, limit, measure=measure)
+    assert measure(cut.text) <= limit
     if cut.whole or not cut.text:
         assert cut.text in {text, ""}
         return

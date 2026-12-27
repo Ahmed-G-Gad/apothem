@@ -117,7 +117,7 @@ def _body(
         tool,
         level=1,
         limit=entry.room(),
-        unit=entry.unit,
+        measure=entry.measure(),
     )
     if not lines:
         return ""

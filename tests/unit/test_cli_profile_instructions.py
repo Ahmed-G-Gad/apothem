@@ -252,7 +252,9 @@ def test_the_users_own_text_counts_toward_the_size_limit(
     _run("install", *args, "--include-absent")
     written = path.read_text(encoding="utf-8")
     assert own in written
-    assert size(written, entry.unit) <= (entry.limit or 0)
+    whole = path.read_bytes().decode("utf-8")
+    assert ("\r\n" in whole) == (line_end == "\r\n")
+    assert size(whole, entry.unit) <= (entry.limit or 0)
     assert size(written, entry.unit) > (entry.limit or 0) / 2
     assert written.index(CUT_MARK) < written.index("Part 0")
     profile = str(folder / "profile.yaml")
