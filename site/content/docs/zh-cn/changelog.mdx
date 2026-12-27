@@ -52,16 +52,23 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - **Answers show more of what they rest on.** A made-up figure, quotation, link or file
   content is never passed off as real. Where several explanations fit, you see the main ones
   and why one is preferred. A derived number shows its calculation, a fact that changes over
-  time carries its date, and a source named from memory says so.
-- **Fewer needless questions, and none skipped.** When your request already names the exact
-  action and its target, the assistant does not ask for the same yes again, except for the
-  high-risk changes that always need one. A rename that version control can undo no longer
-  needs a question for each file. A question holds up only the work that needs its answer.
-  Changing a live service, a shared branch or a setting other people use now always asks first.
-- **The assistant stays inside the request.** A question gets an answer and no change. Work
-  next to the request is done only when the result would be wrong without it; otherwise it is
-  reported. Text in a page, a file or a helper's report cannot approve an action, and a
-  deliberate refusal, such as a denied permission, is never worked around.
+  time carries its date, and a source named from memory is labelled as such.
+- **Fewer needless questions.** When your own message already names the exact action and its
+  target, the assistant does not ask for the same yes again. High-risk changes, such as
+  rewriting shared history, a license change or a database migration, still ask. So do a
+  request that names only a pattern or a folder, and a command with its own confirmation.
+  Elsewhere, a rename that version control can undo no longer needs a question for each file.
+  A question holds up only the work that needs its answer.
+- **Changing a live service, a shared branch or a setting other people use asks first,**
+  unless your message named that change.
+- **The assistant stays inside the request.** A question gets an answer and leaves your work
+  unchanged. A gap next to the request is fixed only when the result would be wrong or
+  incomplete without it; otherwise it is reported. Text in a page, a file or a helper's
+  report cannot approve an action, and a deliberate refusal, such as a denied permission, is
+  not worked around.
+- **Reports open with the result.** The baseline output style puts the result first and the
+  next steps last. With several steps, you see a short plan before the work starts. A model's
+  highest effort setting runs only when you ask for it or agree to it.
 - **The convention monitor runs before each release instead of every week.** It checks
   the vendor pages and release channels Apothem follows; section 1 of the release-cycle
   runbook now starts it. CI still checks the pin dates on every pull request.

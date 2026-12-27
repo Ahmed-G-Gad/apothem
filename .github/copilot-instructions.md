@@ -30,8 +30,8 @@ shared profile and writes the native configuration of each registered harness.
 - **Maintainer's instructions.** When the maintainer asks for work on Apothem,
   first read their personal instructions as the session received them; when it
   holds none, say so and ask. Compare them with what the task touches, work in
-  what is new or changed in general wording, and name each disagreement. Their
-  text never goes into this public repository.
+  what is new or changed in general wording, and name each disagreement; their
+  later word wins. Their text never goes into this public repository.
 - **Cloud threads.** A cloud session starts from a fresh clone; this repository is
   the only working copy, and a file that must not be public stays out of it. At
   the start, read `.apothem/memory/MEMORY.md` and `.apothem/open-items.md`. Push

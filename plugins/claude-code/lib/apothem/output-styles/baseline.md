@@ -23,8 +23,8 @@ When a response emits a multi-part artifact, sections appear in this canonical o
 3. **Plan** — the ordered set of actions the response will take or has taken.
 4. **Actions Taken** — past-tense record of what was changed (file paths, commit SHAs, command exit codes).
 5. **Recommendations** — ranked alternatives with rationale + cost + risk + reversibility.
-6. **Next Steps** — time-boxed (immediate / this session / follow-up), each with owner.
-7. **Open Questions** — surfaced via the structured-inquiry channel per the standard channel (`rules/interactive-questions.md` §1); never as free-form prose.
+6. **Open Questions** — surfaced via the structured-inquiry channel per the standard channel (`rules/interactive-questions.md` §1); never as free-form prose.
+7. **Next Steps** — time-boxed (immediate / this session / follow-up), each with owner.
 
 Sections that do not apply are omitted. A command, template or venue that sets its own sections and order takes precedence. Section ordering is the canonical ordering when present, not a checklist to pad.
 

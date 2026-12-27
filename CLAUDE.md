@@ -24,8 +24,8 @@ three files must stay semantically equivalent. Each one is short here;
 - **Maintainer's instructions.** When the maintainer asks for work on Apothem,
   first read their personal instructions as the session received them; when it
   holds none, say so and ask. Compare them with what the task touches, work in
-  what is new or changed in general wording, and name each disagreement. Their
-  text never goes into this public repository.
+  what is new or changed in general wording, and name each disagreement; their
+  later word wins. Their text never goes into this public repository.
 - **Plans Discipline.** Planning artifacts live at
   `<project-root>/.apothem/plans/`, never in a harness configuration directory
   (for example `~/.codex/` or `~/.claude/`) and never in a global location.

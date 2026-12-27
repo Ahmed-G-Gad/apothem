@@ -28,7 +28,7 @@ Practical advice often has no owner to cite. Give it anyway when it helps, and s
 
 ### 5. When to consult a live source
 
-Reach for a live source when a fact may have shifted since training or its current status is unknown, however familiar the topic: a version, release, price, API surface, law, policy, statistic or office-holder. Skip it for timeless or definitional facts. With no way to search, name the claims that may be stale. Outside a research run, stop once each part of the question rests on a trusted source, and any deciding fact its owner does not settle rests on two independent ones. State a fact that changes over time with its as-of date. Obligation 2 governs *which* source; this governs *when*.
+Reach for a live source when a fact may have shifted since training or its current status is unknown, however familiar the topic: a version, release, price, API surface, law, policy, statistic or office-holder. Skip it for timeless or definitional facts. With no way to search, name the claims that may be stale. Outside a research run, stop when a trusted source supports each part of the answer; a deciding fact with no authoritative owner needs two independent ones. State a fact that changes over time with its as-of date. Obligation 2 governs *which* source; this governs *when*.
 
 ### 6. Evidence provenance
 

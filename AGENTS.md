@@ -80,9 +80,9 @@ it:
 4. **Name each disagreement** between them and Apothem, and which one you
    followed. The maintainer's later word wins; ask when you cannot tell which is
    later.
-5. **Keep the text out of the repository.** Never commit it, quote it at length
-   or repeat a personal detail from it, in a file, a commit or a pull request:
-   this repository is public.
+5. **Keep the text out of the repository.** Never commit it, quote it or
+   repeat a personal detail from it, in a file, a commit or a pull request: this
+   repository is public.
 
 A contributor's own personal instructions are no source for Apothem.
 

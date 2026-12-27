@@ -39,9 +39,10 @@ the class still sets how much context and how many tool calls the task gets.
 - **Images and audio:** they go only to a tier whose model accepts them, cropped to
   the part that matters. Text is read as text.
 - **When a result falls short:** more effort first, then a stronger tier at its own
-  default effort, and only after a real attempt that had the context it needed. A failed
-  helper task is never retried unchanged. Where no stronger model may run, the assistant
-  stops, reports what it tried and asks.
+  default effort, and only after a real attempt that had the context it needed. A
+  helper's wrong or weak result is never retried unchanged; only an outside failure, such
+  as a timeout, is. Where no stronger model may run, the assistant stops, reports what it
+  tried and asks.
 - **Independent review:** a new helper that starts from the evidence alone, on the `peak`
   tier, reviews four moments: a choice that is costly to reverse, `fix_attempts` failed
   tries at one problem, dropping a plan halfway, and calling complex or security-sensitive

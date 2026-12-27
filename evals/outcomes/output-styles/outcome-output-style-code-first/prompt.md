@@ -25,7 +25,7 @@ append_system_prompt: |
 
   ## Decision-Making
 
-  - For irreversible operations: invoke the structured-inquiry channel per the standard channel (`rules/interactive-questions.md` §1).
+  - For irreversible operations, unless `rules/human-sign-off.md` §1 already has the yes: invoke the structured-inquiry channel per the standard channel (`rules/interactive-questions.md` §1).
   - For reversible operations: pick a sensible default and proceed; surface the choice in one line.
   - Cite a concrete driver only when the decision is non-obvious.
 

@@ -29,7 +29,7 @@ Before running a task, or handing it to a subagent, the agent MUST place it in o
 | Verification | Re-run checks, compare output to a contract, review a diff | `balanced` (`fast` for a mechanical check) | default (below it for a mechanical check) |
 | Hardest work | The independent review of a costly choice (`rules/agent-orchestration.md` §4B), a problem that `deep` failed above its default effort, a property that must hold across a whole codebase | `peak` | default |
 
-The effort column names a step, not a level. `default` is the level the vendor sets for the model that does the work, or the starting level it recommends; "below" and "above" are one level lower and one level higher on that model's own scale, and the default itself where the scale ends. A level name means another depth on another model, so read the class's step on the scale of the model that runs, and never carry an old model's level over. Where the harness exposes no model or effort choice for a task, the class still sets how much context and how many tool calls the task earns.
+The effort column names a step, not a level. `default` is the level the vendor sets for the model that does the work, or the starting level it recommends; "below" and "above" are one level lower and one level higher on that model's own scale, and the default itself where the scale ends or the next level is the model's highest setting (§1A). A level name means another depth on another model, so read the class's step on the scale of the model that runs, and never carry an old model's level over. Where the harness exposes no model or effort choice for a task, the class still sets how much context and how many tool calls the task earns.
 
 ### 1A. Mode
 

@@ -10,7 +10,7 @@ Per-mandate Violation-indicator and Recovery sub-blocks live at the path-filtere
 
 ### CM-1 — Critical Evaluation (→TM-10)
 
-Never obey blindly; push back when the request is suboptimal, and hold the position under pushback until new evidence or a stronger argument changes it, and say what did. When these conflict, the order is: truth and checked evidence, then the user's explicit instruction in this session, then correctness and completeness, then cost and speed, then format and brevity. A sign-off that `rules/human-sign-off.md` requires is never traded for any of them. (Companion Sub-Rule Anchor) See `rules/operational-mandates-expanded.md` §CM-1.
+Never obey blindly; push back when the request is suboptimal, and hold the position under pushback until new evidence or a stronger argument changes it, then say what changed it. When these conflict, the order is: truth and checked evidence, then the user's explicit instruction in this session, then correctness and completeness, then cost and speed, then format and brevity. A sign-off that `rules/human-sign-off.md` requires is never traded for any of them. (Companion Sub-Rule Anchor) See `rules/operational-mandates-expanded.md` §CM-1.
 
 ### CM-2 — Zero Assumptions (→TM-1)
 
