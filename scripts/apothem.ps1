@@ -1,16 +1,20 @@
 <#
 .SYNOPSIS
-    Apothem — PowerShell subcommand router (paired with scripts/apothem POSIX sibling).
+    The Apothem command-line launcher for PowerShell.
 
 .DESCRIPTION
-    Dispatches `apothem <subcommand>` to the matching PowerShell script
-    in the release-archive root first, then falls back to scripts/installer/
-    inside a source checkout. Two metadata subcommands are served inline:
-    --help and --version.
+    Runs `apothem <subcommand>` through the matching script (install.ps1,
+    update.ps1, uninstall.ps1): the one in the root of a release archive, else
+    the one in scripts/installer/ of a source checkout. Answers --help and
+    --version itself.
+
+    Exit codes: the script's own code; 0 for --help, --version and no
+    subcommand; 64 for an unknown subcommand. A missing file of the release, or
+    a pyproject.toml that names no version, ends the run with an error.
 
 .NOTES
-    Cross-shell parity: scripts/apothem (POSIX bash) and scripts/apothem.cmd
-    (CMD wrapper) are the parallel siblings.
+    Siblings: scripts/apothem (bash) and scripts/apothem.cmd (the wrapper that
+    starts this script from cmd.exe).
 #>
 
 #Requires -Version 5.1
@@ -27,7 +31,7 @@ if ($PSScriptRoot) {
 $Script:RepoRoot  = Split-Path -Path $Script:ScriptDir -Parent
 $Script:PyProject = Join-Path -Path $Script:RepoRoot -ChildPath 'pyproject.toml'
 
-# Print the usage text.
+# Show-Usage - print the help text.
 function Show-Usage {
     @'
 Usage: apothem <subcommand> [options]
@@ -44,7 +48,8 @@ Source: https://github.com/ahmed-g-gad/apothem
 '@
 }
 
-# Print "apothem <version>" from pyproject.toml; exit 2 when it has none.
+# Get-ProjectVersion - print "apothem <version>" from pyproject.toml; stop with an
+# error when the file is missing or names no version.
 function Get-ProjectVersion {
     if (-not (Test-Path -LiteralPath $Script:PyProject)) {
         Write-Error -Message "apothem: cannot read $($Script:PyProject). Download the Apothem release again: https://github.com/ahmed-g-gad/apothem/releases" -Category ResourceUnavailable
@@ -59,8 +64,9 @@ function Get-ProjectVersion {
     Write-Output "apothem $version"
 }
 
-# Run one installer script from the repository root or scripts/installer, with
-# the arguments passed on; exit 2 when it is missing.
+# Invoke-Subscript SCRIPTNAME ARGS - run SCRIPTNAME with ARGS and exit with its code.
+# SCRIPTNAME comes from the release root, else from scripts/installer; stop with an
+# error when neither holds it.
 function Invoke-Subscript {
     param(
         [Parameter(Mandatory=$true)][string]$ScriptName,
@@ -80,7 +86,7 @@ function Invoke-Subscript {
     exit $LASTEXITCODE
 }
 
-# Route the first argument to its script or to the usage text.
+# Invoke-Main ARGV - route the first argument to its script, or to the help text.
 function Invoke-Main {
     param([string[]]$Argv)
     if ($null -eq $Argv -or $Argv.Count -eq 0) {

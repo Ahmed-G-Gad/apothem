@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 
-# Purpose: the Apothem command-line launcher. Dispatches `apothem <subcommand>` to
-#          the matching shell script in the release-archive root first
-#          (install.sh, update.sh, uninstall.sh), then falls back to
-#          scripts/installer/ inside a source checkout. Two metadata
-#          subcommands are served inline: --help and --version.
+# Purpose: the Apothem command-line launcher. Runs `apothem <subcommand>` through
+#          the matching script (install.sh, update.sh, uninstall.sh): the one in
+#          the root of a release archive, else the one in scripts/installer/ of a
+#          source checkout. Answers --help and --version itself.
+# Usage:   apothem <subcommand> [options]
+# Exit codes: the script's own code; 0 for --help, --version and no subcommand;
+#          2 when a file of the release is missing or names no version;
+#          64 for an unknown subcommand.
 # Sibling: scripts/apothem.ps1 (PowerShell parity); scripts/apothem.cmd
 #          (Windows CMD wrapper that delegates to the PowerShell sibling).
 
@@ -17,6 +20,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 readonly REPO_ROOT
 readonly PYPROJECT="${REPO_ROOT}/pyproject.toml"
 
+# usage — print the help text.
 usage() {
     cat <<'EOF'
 Usage: apothem <subcommand> [options]
@@ -33,6 +37,8 @@ Source: https://github.com/ahmed-g-gad/apothem
 EOF
 }
 
+# print_version — print "apothem <version>" from pyproject.toml; exit 2 when the
+# file cannot be read or names no version.
 print_version() {
     local version
     if [ ! -r "${PYPROJECT}" ]; then
@@ -47,6 +53,9 @@ print_version() {
     printf 'apothem %s\n' "${version}"
 }
 
+# dispatch SCRIPT ARGS — replace this process with SCRIPT, run with ARGS. SCRIPT
+# comes from the release root, else from scripts/installer/; exit 2 when neither
+# holds it.
 dispatch() {
     local script="$1"
     shift
@@ -61,6 +70,7 @@ dispatch() {
     exec bash "${target}" "$@"
 }
 
+# main ARGS — route the first argument to its script, or to the help text.
 main() {
     if [ "$#" -eq 0 ]; then
         usage
