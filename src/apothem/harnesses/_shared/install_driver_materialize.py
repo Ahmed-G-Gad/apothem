@@ -399,7 +399,7 @@ def run_install(
     if project_root is not None and not dry_run:
         home_write_guard.refuse_project_root_at_home(project_root, operation="install")
     rules = install_driver.load_rules(harness_name)
-    profile_body = _projected_profile_body(harness_name, profile, harness_root)
+    profile_body = _projected_profile_body(harness_name, profile)
     root = _root_for(harness_root, project_root)
     results = capability_projection_results(harness_name)
     errors = _validate_install_plan(

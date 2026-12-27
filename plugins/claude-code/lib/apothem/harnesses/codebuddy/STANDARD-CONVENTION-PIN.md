@@ -27,9 +27,8 @@
   `#basic-structure`, `#subdirectories`, `#rule-control-fields` and
   `#cache-and-reload`, re-read 2026-11-28. The same page documents user rules
   in `~/.codebuddy/rules/*.md`, loaded before project rules so project rules
-  win. The adapter writes this dedicated project file and, for the user's
-  standing instructions, `~/.codebuddy/rules/apothem-user-instructions.md`
-  (`lib/harness_instruction_files.py`), and never clobbers operator rules.
+  win; the adapter writes none. The adapter writes only this
+  dedicated file and never clobbers operator rules.
 - IDE rules layout: the IDE Rules page (`#rule-file-format`, read 2026-12-22)
   says rules are `.md` files (`.mdc` is also supported) in `.codebuddy/rules/`,
   subfolders allowed, so it covers the flat `apothem-rules.md` the install

@@ -28,6 +28,8 @@ the library functions an install, update and uninstall use:
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from apothem.lib import harness_materializer
@@ -617,6 +619,17 @@ def _quote_stays(text: str, quote: str) -> None:
             OLD, NEW
         ), recorded
     assert quote in remove_managed_block(text)
+
+
+def test_one_very_long_line_of_bullets_is_read_at_once() -> None:
+    """The time grows with the line, not with its square."""
+    text = "- " * 50_000 + "x\n\n" + OLD
+    started = time.monotonic()
+
+    merged = merge_managed_block(text, "new body", recorded=True)
+
+    assert merged == text.replace(OLD, NEW)
+    assert time.monotonic() - started < 5
 
 
 @pytest.mark.parametrize("item", ["10.\t", "10. ", "2. ", "10)\t"])

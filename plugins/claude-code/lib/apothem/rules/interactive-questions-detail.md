@@ -13,7 +13,7 @@ Carry the demand-load detail for the parent `rules/interactive-questions.md`: ho
 
 ## When to ask
 
-Ask only when the answer is genuinely uncertain and the choice matters: the evidence does not settle it, a wrong guess is costly or hard to undo, or the decision belongs to the user (scope, naming, identity, preference). When the project's own files, a setting or a prior decision answers the question, use that answer and say where it came from. When the answer is uncertain but a wrong guess is cheap and easy to undo, decide, say what was decided and why, and record it. A question asked where the evidence already decides, or as a routine close, is noise. This never removes a required inquiry (`rules/authority-inquiry.md`) or a confirmation before a hard-to-undo act (`rules/human-sign-off.md`).
+Ask only when the answer is genuinely uncertain and the choice matters: the evidence does not settle it, a wrong guess is costly or hard to undo, or the decision belongs to the user (scope, naming, identity, preference). When the project's own files, a setting or a prior decision answers the question, use that answer and say where it came from. When the answer is uncertain but a wrong guess is cheap and easy to undo, decide, say what was decided and why, and record it. A question holds up only the work that needs its answer; finish the rest and deliver it with the question. A question asked where the evidence already decides, or as a routine close, is noise. This never removes a required inquiry (`rules/authority-inquiry.md`) or a confirmation before a hard-to-undo act (`rules/human-sign-off.md`).
 
 ## Authoring Discipline
 

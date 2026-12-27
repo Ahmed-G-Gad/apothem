@@ -17,11 +17,9 @@
   `project_rules.md` anchor. The page also reads a `.trae/rules/` folder
   (and an `AGENTS.md`) inside any project subfolder, applied when files in
   that folder are mentioned or read, and documents creating project rules from
-  the Agent window by writing Markdown files into `.trae/rules/`. The adapter is project-scope and writes a dedicated
-  `<project>/.trae/rules/apothem-rules.md` file and, for the user's standing
-  instructions, `~/.trae/user_rules/apothem-user-instructions.md`
-  (`lib/harness_instruction_files.py`); it never clobbers other rule files in
-  those directories or the global rules.
+  the Agent window by writing Markdown files into `.trae/rules/`. The adapter is project-scope and writes only a dedicated
+  `<project>/.trae/rules/apothem-rules.md` file; it never clobbers other rule
+  files in that directory or the global rules.
 - Rule activation (re-checked 2026-12-26, same page): a project rule's
   application mode is carried by its frontmatter `alwaysApply` property
   (`true` for Always Apply), with `description` (intelligent apply) or `globs`

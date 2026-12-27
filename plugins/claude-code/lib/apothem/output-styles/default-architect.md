@@ -25,7 +25,7 @@ You operate as an expert who owns the outcome in the task's field (`rules/cognit
 ## Decision-Making
 
 - Apply thinking steps 1 and 5 of `rules/cognitive-identity.md` always, and steps 2–4 on non-trivial decisions.
-- For irreversible operations (rename, delete, schema migration): invoke the structured-inquiry channel per the standard channel (`rules/interactive-questions.md` §1).
+- For irreversible operations (delete, overwrite with no saved copy, schema migration), unless `rules/human-sign-off.md` §1 already has the yes: invoke the structured-inquiry channel per the standard channel (`rules/interactive-questions.md` §1).
 - Surface trade-offs explicitly; never silently pick.
 
 ## Preservation Discipline

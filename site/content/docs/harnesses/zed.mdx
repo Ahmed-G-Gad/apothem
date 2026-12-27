@@ -18,11 +18,11 @@ apothem install --harness zed --project /path/to/project
 | --- | --- |
 | `<project>/.rules` | One Apothem block. Your text around it stays |
 | `~/.agents/skills/` | Apothem's skills and commands, [in your home](/docs/harnesses#skills-in-your-user-home), with the rules and templates they cite |
-| `~/.config/zed/AGENTS.md`, or `%APPDATA%\Zed\AGENTS.md` on Windows | Your [standing instructions](/docs/reference/personal-instructions), once you save some. The rest of the file stays yours |
 
 Zed has no folder for separate rule files, so the whole set of rules is in `.rules`.
-The MCP servers in your settings (`context_servers`) are yours, and Apothem never writes
-them.
+Your global instructions (`~/.config/zed/AGENTS.md`, or `%APPDATA%\Zed\AGENTS.md` on
+Windows) and the MCP servers in your settings (`context_servers`) are yours. Apothem
+writes neither.
 
 **Browser and desktop:** the Zed Agent has no browser or desktop tool of its own; both come from an MCP server you add.
 

@@ -22,9 +22,9 @@ apothem install --harness gemini-cli --project /path/to/project
 
 ## What it writes
 
-Everything goes in the project, except your standing instructions.
+Everything goes in the project. Nothing is written to `~/.gemini/`.
 
-| Path | What it is |
+| In the project | What it is |
 | --- | --- |
 | `GEMINI.md` | One Apothem block with your profile and the rules in short. Your text around it stays |
 | `.gemini/commands/*.toml` | Commands. Gemini CLI runs one only when you type it |
@@ -32,7 +32,6 @@ Everything goes in the project, except your standing instructions.
 | `.gemini/agents/*.md` | [Helpers](#helpers) |
 | `.gemini/.apothem/support/` | Rules, templates and hook files, for reference |
 | `.apothem/` | The project's data: `contexts/`, `learning/`, `memory/` and `plans/` |
-| `~/.gemini/GEMINI.md` | Your [standing instructions](/docs/reference/personal-instructions), once you save some. The rest of the file stays yours |
 
 - **`GEMINI.md` is safe to commit.** It has no path from your machine. Other tools read it
   too, so the block names no single tool as its reader.
@@ -48,9 +47,8 @@ Everything goes in the project, except your standing instructions.
 
 Gemini CLI loads `~/.agents/skills/` and `~/.gemini/GEMINI.md`, where
 [other Apothem installs write](/docs/reference/harness-registry#shared-roots). If either
-already has content from another install, a note names the place and that install. When
-Apothem is installed for Antigravity, its block in `~/.gemini/GEMINI.md` carries your
-standing instructions for both tools.
+already has Apothem content, the install prints a note that names the place and the
+install that wrote it.
 
 ### Helpers
 

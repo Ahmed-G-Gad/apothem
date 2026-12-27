@@ -28,7 +28,7 @@ you choose in the conversation always wins.
 
 The effort column names a step, not a level: `default` is the level the vendor sets for
 the model that does the work, and "below" and "above" are one level lower and higher on
-that model's own scale. A level name means another depth on another model, so a change of
+that model's own scale, never up to its highest setting unless you agree. A level name means another depth on another model, so a change of
 model never carries the old level over. Where a harness offers no model or effort choice,
 the class still sets how much context and how many tool calls the task gets.
 
@@ -39,9 +39,10 @@ the class still sets how much context and how many tool calls the task gets.
 - **Images and audio:** they go only to a tier whose model accepts them, cropped to
   the part that matters. Text is read as text.
 - **When a result falls short:** more effort first, then a stronger tier at its own
-  default effort, and only after a real attempt that had the context it needed. A failed
-  helper task is never retried unchanged. Where no stronger model may run, the assistant
-  stops, reports what it tried and asks.
+  default effort, and only after a real attempt that had the context it needed. A
+  helper's wrong or weak result is never retried unchanged; only an outside failure, such
+  as a timeout, is. Where no stronger model may run, the assistant stops, reports what it
+  tried and asks.
 - **Independent review:** a new helper that starts from the evidence alone, on the `peak`
   tier, reviews four moments: a choice that is costly to reverse, `fix_attempts` failed
   tries at one problem, dropping a plan halfway, and calling complex or security-sensitive
@@ -176,7 +177,7 @@ file, so the assistant knows its switches.
 
 | Harness | Effort or thinking | Planning mode | Automatic or paired models | Subagent model and effort | Read |
 | --- | --- | --- | --- | --- | --- |
-| [Claude Code](https://code.claude.com/docs/en/model-config) | `/effort`, `--effort`, `effortLevel`; `effort` in an agent file | Plan mode, `/plan` | `opusplan`: a stronger model in plan mode, a cheaper one after it | The call's `model`, else the agent file's, else `CLAUDE_CODE_SUBAGENT_MODEL`, else the model in use; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` puts that variable first; effort: the call's `effort`, else the agent file's, else `CLAUDE_CODE_SUBAGENT_EFFORT`; `/tasks` shows both | 2026-12-26 |
+| [Claude Code](https://code.claude.com/docs/en/model-config) | `/effort`, `--effort`, `effortLevel`; `effort` in an agent file | Plan mode, `/plan` | `opusplan`: a stronger model in plan mode, a cheaper one after it | The call's `model`, else the agent file's, else `CLAUDE_CODE_SUBAGENT_MODEL` (not for the built-in Explore and Plan), else the model in use; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` puts that variable first; effort: the call's `effort`, else the agent file's, else `CLAUDE_CODE_SUBAGENT_EFFORT`; `/tasks` shows both | 2026-12-26 |
 | [Codex](https://learn.chatgpt.com/docs/config-file/config-reference) | `/model`; `model_reasoning_effort`, also in an agent file | Plan mode, `/plan`, with `plan_mode_reasoning_effort` | — | The agent file's `model` and `model_reasoning_effort`, else the call's, else `agents.default_subagent_model` and `agents.default_subagent_reasoning_effort`, else the model and effort in use | 2026-12-26 |
 | [Gemini CLI](https://geminicli.com/docs/core/subagents/) | A thinking level or budget in a model's `thinkingConfig` | Plan Mode, `/plan` | Auto in `/model`, which the vendor recommends | The agent file's `model` or `agents.overrides`, which `/model` does not override, else the model in use | 2026-12-26 |
 | [Qwen Code](https://github.com/QwenLM/qwen-code/blob/main/docs/users/configuration/settings.md) | `/effort`, `model.reasoningEffort` | Plan Mode, `/plan` | — | The agent file's `model` (`inherit`, `fast` or a model id), else the grade the call names from `agents.modelGrades`, else the model in use; `agents.builtin.exploreModel` for Explore | 2026-12-26 |

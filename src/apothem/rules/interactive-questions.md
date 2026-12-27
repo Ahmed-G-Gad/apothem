@@ -43,7 +43,7 @@ When the harness exposes neither direct nor deferred structured inquiry, the pro
 
 ### 6. Per-File Destructive-Op Confirmation (Companion Sub-Rule Anchor)
 
-Every destructive op (delete, rename, move, overwrite, revert-uncommitted) **MUST** route through the channel per file — never batched. Every option carries `default-pointer: no-default: user decision required`; `multiSelect: true` is non-compliant; ` (Recommended)` **MUST NOT** mark a destructive option.
+Every destructive op that `rules/human-sign-off.md` §1 sends to a person (deleting anything but your own scratch file, or an overwrite, rename, move or revert with no saved copy to return to) **MUST** route through the channel per file, never batched, unless that section already has the yes for it. Every option carries `default-pointer: no-default: user decision required`; `multiSelect: true` is non-compliant; ` (Recommended)` **MUST NOT** mark a destructive option.
 
 (Companion Sub-Rule Anchor) See `rules/interactive-questions-canonical-shapes.md` §5 for the standard option-sets (Delete / Rename / Move / Revert) and invariants.
 
@@ -80,7 +80,7 @@ Applies whenever the user is asked for input. Implements CM-2 extension. Detail-
 
 ## Bindings
 
-- **Drives →** ● Every structured-inquiry invocation across the ecosystem (every command, rule, skill, agent, hook surface that solicits user input routes through the structured channel). ● The three-segment option-annotation schema (every option's `description` carries `rationale:`, `recommendation:`, `default-pointer:`). ● The per-file destructive-op confirmation floor (§6 — every delete / rename / move / overwrite / revert routes through the structured-inquiry channel per-file). ● The fallback prose shape (§5 — the sole permitted free-form-looking prompt outside the structured channel). ◐ The `(Recommended)` label postfix bidirectional bind with body `recommendation: recommended`.
+- **Drives →** ● Every structured-inquiry invocation across the ecosystem (every command, rule, skill, agent, hook surface that solicits user input routes through the structured channel). ● The three-segment option-annotation schema (every option's `description` carries `rationale:`, `recommendation:`, `default-pointer:`). ● The per-file destructive-op confirmation floor (§6 — every destructive op that needs a person's yes routes through the structured-inquiry channel per-file). ● The fallback prose shape (§5 — the sole permitted free-form-looking prompt outside the structured channel). ◐ The `(Recommended)` label postfix bidirectional bind with body `recommendation: recommended`.
 - **Satisfies →** ● CM-2 extension (the structured-inquiry surface CM-2 delegates to). ● Option Annotation Discipline (the mandate this rule's annotation schema enforces).
 - **Established by ↑** ● CM-2 (Zero Assumptions — this rule is the structured-inquiry extension). ● Option Annotation Discipline. ● Authority Hygiene (per-file destructive-op confirmation operationalizes the no-silent-substitution invariant).
 - **Gated by ←** ● This rule's `pathFilter` and `rules/apothem-rule-index.md` (the loading surfaces). ● `rules/operational-mandates.md` (CM-2 inline definition delegates the structured-inquiry surface here).
