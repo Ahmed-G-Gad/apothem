@@ -1,7 +1,7 @@
 """Why this module exists — turning resolved records into documents.
 
 The provenance pipeline ends with two artifacts: a JSON envelope the
-migration-confirmation pass reads, and a markdown mirror an operator reads.
+migration-confirmation pass reads, and a markdown mirror a user reads.
 Both are built from the same resolved records, and neither decision about
 *what* a record says belongs here — by the time these functions run, every
 verdict is settled.

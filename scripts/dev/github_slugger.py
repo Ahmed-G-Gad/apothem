@@ -46,7 +46,10 @@ def _removed_ranges() -> tuple[tuple[int, ...], tuple[int, ...]]:
 
 @cache
 def is_removed(code_point: int) -> bool:
-    """True when github-slugger deletes *code_point* from a heading.
+    """Tell whether github-slugger deletes a character from a heading.
+
+    Args:
+        code_point: The character's number in Unicode.
 
     Returns:
         True for a character that does not reach the id.
@@ -57,7 +60,10 @@ def is_removed(code_point: int) -> bool:
 
 
 def slug(value: str) -> str:
-    """Return the id github-slugger makes from *value*, ignoring repeats.
+    """Return the id github-slugger makes from a text, repeats left aside.
+
+    Args:
+        value: The heading's text.
 
     Returns:
         The id.
@@ -77,7 +83,10 @@ class Slugger:
         self._occurrences: dict[str, int] = {}
 
     def slug(self, value: str) -> str:
-        """Return the id for the next heading whose text is *value*.
+        """Return the id of the page's next heading.
+
+        Args:
+            value: The heading's text.
 
         Returns:
             The id, with ``-1``, ``-2`` and so on added to a repeated one.

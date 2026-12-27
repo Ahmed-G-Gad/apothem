@@ -28,6 +28,9 @@ def is_link(path: Path) -> bool:
     name-surrogate bit names another location and counts too. A path that
     cannot be read is not a link.
 
+    Args:
+        path: The path to look at. What it leads to is not followed.
+
     Returns:
         False also for a path that does not exist.
     """

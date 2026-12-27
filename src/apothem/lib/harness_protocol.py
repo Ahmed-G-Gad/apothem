@@ -42,6 +42,9 @@ class HarnessAdapter(Protocol):
     def install(self, profile: dict[str, Any]) -> object:
         """Materialize the harness configuration from the shared profile dict.
 
+        Args:
+            profile: The shared profile, validated, as a plain mapping.
+
         Returns:
             The run's result. Shipped adapters return a ``MaterializationRun``; the
             protocol leaves the type open.
@@ -50,6 +53,9 @@ class HarnessAdapter(Protocol):
 
     def update(self, profile: dict[str, Any]) -> object:
         """Re-materialize the harness configuration from the updated profile.
+
+        Args:
+            profile: The shared profile as it is now, in the form :meth:`install` takes.
 
         Returns:
             The run's result, of the same type :meth:`install` returns.

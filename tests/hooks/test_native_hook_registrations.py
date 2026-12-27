@@ -136,7 +136,7 @@ def test_the_dispatcher_stays_advisory_for_both_vendors() -> None:
         assert contract.output in {vc.PLAIN, vc.FLAT}
 
 
-# --- Grok Build (a flat map) and Devin Local (Claude-shaped), the other two vendors ----
+# Grok Build (a flat map) and Devin Local (Claude-shaped), the other two vendors
 
 _GROK_BUILD = _SRC / "harnesses" / "grok_build" / "templates" / "apothem-hooks.json"
 _DEVIN = _SRC / "harnesses" / "windsurf" / "templates" / "config-local.json"

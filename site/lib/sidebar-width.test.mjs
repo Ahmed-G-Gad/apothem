@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 
+/** The compiled sidebar module of the installed Fumadocs package. */
 function fumadocsSidebarSource() {
   const pkg = dirname(require.resolve('fumadocs-ui/package.json'));
   return readFileSync(join(pkg, 'dist', 'layouts', 'docs', 'slots', 'sidebar.js'), 'utf8');

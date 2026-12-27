@@ -186,7 +186,14 @@ MERGE_PREFIXES: Final[tuple[str, ...]] = (
 
 @dataclass(frozen=True)
 class Drift:
-    """One drift class detected on the HEAD commit subject."""
+    """One way the HEAD commit subject drifts from the grammar.
+
+    Attributes:
+        klass: The kind of drift.
+        detail: What is wrong, in one sentence.
+        subject: The subject line.
+        rule: The rule the finding cites.
+    """
 
     klass: str
     detail: str
@@ -198,10 +205,15 @@ class Drift:
 class GrepResult:
     """Aggregated result for a single HEAD-commit-subject check."""
 
+    # The validator's name.
     grep: str
+    # The verdict.
     passed: bool
+    # ``ok`` when a subject was read, else why none was.
     status: str
+    # The HEAD commit's subject line, when one was read.
     subject: str | None = None
+    # One entry per kind of drift.
     drifts: list[Drift] = field(default_factory=list)
     # Why the check could not finish (``git-timeout`` or ``git-failed``);
     # None otherwise.
@@ -296,7 +308,7 @@ def _tracks_a_file_in(root: Path, prefix: str) -> bool:
     # ``top`` reads it from the top, where ``icase`` covers every part of it.
     # ``literal`` is a guard only: git compares the path as plain text first,
     # and the trailing "/" keeps a "*" or "[" in a name from matching another
-    # folder, so it changes no result today.
+    # folder, so it changes no result.
     return _lists_a_file(root, f":(top,icase,literal){prefix}")
 
 
@@ -502,20 +514,21 @@ def _classify_drift(subject: str) -> list[Drift]:
 def check_repo(root: Path) -> GrepResult:
     """Inspect ``root``'s HEAD commit; return a structured result.
 
-    Pre-conditions: ``root`` is a folder; git reads the repository it is in,
-    which can be in a folder above it.
-    Post-conditions: ``result.passed`` is True iff HEAD is conformant or the
-    repository state is informationally exempt: no ``.git`` entry in ``root``
-    or above it (as far as git's own search goes), a repository above
-    ``root`` that tracks no file in it, or no commits yet. A ``.git`` entry
-    git cannot open (an empty ``.git`` folder, say) is not exempt: when git
-    finds no repository it can use, it fails and the status is
-    ``git-failed``. A ``.git`` entry on git's search path that is a link
-    gives ``not-a-git-repo`` with ``passed`` False and a ``check_error``
-    that names the link. A git command
-    past ``GIT_TIMEOUT_SECONDS`` gives status ``git-timeout``, and a git that
-    refused the repository gives ``git-failed``: both have ``passed`` False
-    and a ``check_error`` that names the command.
+    The report passes when HEAD follows the grammar, and when there is nothing
+    to judge: no ``.git`` entry in *root* or above it (as far as git's own
+    search goes), a repository above *root* that tracks no file in it, no
+    commits yet, or no git to read them with.
+
+    A repository git cannot use is not exempt, and fails with a ``check_error``
+    that names the cause. The status is ``git-timeout`` for a command past
+    ``GIT_TIMEOUT_SECONDS``, ``git-failed`` for a git that refused the
+    repository or a ``.git`` entry it cannot open (an empty ``.git`` folder,
+    say), and ``not-a-git-repo`` for a ``.git`` entry on git's search path that
+    is a link.
+
+    Args:
+        root: A folder. Git reads the repository it is in, which can be in a folder
+            above it.
 
     Returns:
         The report; ``status`` is ``ok`` when a subject was read, and names the reason
@@ -554,6 +567,7 @@ def check_repo(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     # Imported here, not at module top, so the module itself imports without
     # the package.
     from apothem.conformity._grep_base import finish_root_report, parse_root_args

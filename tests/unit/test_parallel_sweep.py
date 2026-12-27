@@ -2,9 +2,8 @@
 
 The module backs the multi-file conformity-sweep that runs as a PreToolUse
 hook on every Write/Edit. Both the sequential fallback and the
-ProcessPoolExecutor path are exercised here; the previously-uncovered
-binary/non-UTF-8 read path is locked in by
-``test_binary_file_lossy_decodes``.
+ProcessPoolExecutor path are exercised here, and
+``test_binary_file_lossy_decodes`` covers the binary/non-UTF-8 read path.
 """
 
 from __future__ import annotations

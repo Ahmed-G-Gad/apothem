@@ -21,6 +21,7 @@ _VENDOR_URL = "https://docs.vendor-tool.dev/config"
 def _pin_text(
     snapshot_date: str, extra: str = "", vendor_url: str | None = _VENDOR_URL
 ) -> str:
+    """Return a pin file with *snapshot_date* and, if given, a vendor address."""
     source = f"- Vendor source: <{vendor_url}>\n" if vendor_url else ""
     return (
         "# Pin\n\n"
@@ -46,6 +47,7 @@ def _write_harness(
     *,
     pin_text: str | None = None,
 ) -> None:
+    """Write a harness folder; without a *snapshot_date* it has no pin file."""
     harness = root / name
     harness.mkdir()
     harness.joinpath("capabilities.yml").write_text(
@@ -189,6 +191,7 @@ def test_missing_root_returns_error(tmp_path: Path) -> None:
 
 
 def _run(tmp_path: Path, pin_text: str, today: str = "2026-05-23") -> tuple[int, dict]:
+    """Check one harness that has *pin_text*; return the exit code and the report."""
     _write_harness(tmp_path, "codex", "2026-05-22", pin_text=pin_text)
     output = tmp_path / "report.json"
     rc = vhcp.main(

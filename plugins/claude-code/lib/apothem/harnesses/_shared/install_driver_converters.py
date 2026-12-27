@@ -197,13 +197,16 @@ def claude_code_skill_text(skill_text: str) -> str:
 def claude_code_command_skill_files(
     source_text: str, *, note: str = ""
 ) -> dict[str, str]:
-    """Return a command's Claude Code skill directory as path -> text.
+    """Return the files of the skill that a command becomes in Claude Code.
 
-    The command is folded and split (:func:`split_command_skill`): ``SKILL.md``
-    keeps the procedure and points at ``references/`` files for the rest. *note*
-    is the install root's ``## Installed Reference Paths`` note, appended last;
-    the plugin tree ships no note. A command with nothing to move yields a
-    ``SKILL.md`` that differs from the source only by the frontmatter fold.
+    ``SKILL.md`` keeps the procedure and points to files under ``references/``
+    for the rest (see :func:`split_command_skill`). When nothing can move there,
+    it differs from the source only in its frontmatter.
+
+    Args:
+        source_text: The command file's text.
+        note: The ``## Installed Reference Paths`` note of the install root, which goes
+            last. The plugin has none.
 
     Returns:
         Each file's path below the skill folder mapped to its text; ``SKILL.md`` is
@@ -552,14 +555,14 @@ def _opencode_permission_lines(source_path: Path) -> str:
 
     OpenCode allows every tool by default and asks before reading ``.env`` and
     ``.env.*`` files. A helper's rules come after those defaults and after the
-    operator's own ``permission`` config, and the last matching rule wins
+    user's own ``permission`` config, and the last matching rule wins
     (v1.19.5 ``packages/opencode/src/agent/agent.ts:119-135,293`` and
     ``packages/opencode/src/permission/index.ts:28-32``; v2.2.5
     ``packages/schema/src/agent.ts:46-51``,
     ``packages/core/src/config/plugin/agent.ts:121`` and
     ``packages/core/src/permission.ts:86-90``). So an ``allow`` here could
     never narrow access: ``read: allow`` would switch the ``.env`` question
-    off, and any other ``allow`` would override a stricter operator rule such
+    off, and any other ``allow`` would override a stricter user rule such
     as a global ``bash: ask``. The source ``tools`` grant is therefore not
     carried over; only ``disallowedTools`` is, as ``deny``.
     """

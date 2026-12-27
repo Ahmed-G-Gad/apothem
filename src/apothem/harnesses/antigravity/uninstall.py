@@ -17,9 +17,9 @@ def uninstall(output_path: Path) -> install_driver.MaterializationRun:
     """Remove the Apothem install from the Antigravity harness root.
 
     The ``GEMINI.md`` anchor is a ``sentinel_merge`` manifest target, so the
-    shared driver strips only Apothem's managed block (operator prose survives)
+    shared driver strips only Apothem's managed block (user prose survives)
     and backs the file up under the Apothem backup root; no whole-file ``.bak``
-    sibling is left beside the operator's file. Apothem's files in the plugin
+    sibling is left beside the user's file. Apothem's files in the plugin
     under ``~/.gemini/config/plugins/apothem/`` are removed.
 
     The shared uninstall reverses only the layout the current manifest declares.

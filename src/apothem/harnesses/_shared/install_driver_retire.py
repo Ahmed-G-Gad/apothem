@@ -166,15 +166,21 @@ def load_retired_names() -> Mapping[str, tuple[str, ...]]:
 
 
 def member_targets(entry: InstallEntry, folder: Path, member: str) -> list[Path]:
-    """Return the paths *entry* writes in *folder* for the source *member*.
+    """Return the paths an entry writes for one member of its source.
 
-    The same mapping the install, plan and uninstall use for a member that
-    ships (see :func:`~.install_driver_planvalidation.generated_targets_for_entry`).
-    A ``replace_tree`` entry gives nothing: it replaces its whole folder, so a
-    member it no longer ships goes with the old tree.
+    The mapping is the one that install, preview and uninstall use for a member
+    that ships (see
+    :func:`~.install_driver_planvalidation.generated_targets_for_entry`). A
+    ``replace_tree`` entry gives nothing: it replaces its whole folder, so a
+    member that no longer ships goes with the old one.
+
+    Args:
+        entry: The manifest entry to apply.
+        folder: The folder it writes into.
+        member: The member's name in the source.
 
     Returns:
-        The paths, first the one a release writes now; empty when *entry* does not write
+        The paths, first the one this release writes; empty when *entry* does not write
         such a member.
     """
     path = folder / member
@@ -206,10 +212,16 @@ def unshipped_targets(
     harness_root: Path | None,
     project_root: Path | None,
 ) -> list[Path]:
-    """Return the paths *entry* wrote for members this release no longer ships.
+    """Return the paths an entry wrote for members that no longer ship.
 
     *entry* is an install entry or a manifest ``retired`` entry: either maps
     a member the same way.
+
+    Args:
+        entry: An install entry or a ``retired`` one of the manifest; both map a member
+            the same way.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
 
     Returns:
         The paths, without repeats; empty when every member still ships.
@@ -234,12 +246,17 @@ def written_targets(
     harness_root: Path | None,
     project_root: Path | None,
 ) -> set[str]:
-    """Return the path of each member the install entries of *rules* write now.
+    """Return the path of each member a harness's install entries write now.
 
-    The keys are the ones an install record uses. A command or skill the
-    install leaves out for *harness_name* (see
+    A command or skill the install leaves out for the harness (see
     :func:`~.install_driver_types.names_left_out`) is not among them, and
     neither is the target of an entry that writes a single file.
+
+    Args:
+        rules: The harness's part of the manifest.
+        harness_name: The adapter's folder name.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
 
     Returns:
         The paths as text, as an install record spells them.
@@ -268,7 +285,7 @@ def remove_unshipped(
     *,
     roots: tuple[Path | None, Path | None],
 ) -> list[MaterializationResult]:
-    """Remove, for an uninstall, what *entries* wrote for members that no longer ship.
+    """Remove, for an uninstall, what was written for members that no longer ship.
 
     *remove* removes a path as far as the install record shows Apothem wrote
     it. Only a path *recorded_paths* lists is walked: one it does not list is
@@ -276,6 +293,15 @@ def remove_unshipped(
     is skipped, and each path walked is added to it; the caller has put there
     every path the install entries write now. *roots* is the
     ``(harness_root, project_root)`` pair the targets resolve against.
+
+    Args:
+        entries: The manifest entries.
+        remove: Removes a path as far as the install record shows that Apothem wrote it.
+        recorded_paths: The paths the record lists. Only these are looked at, because
+            any other is the user's. None, without a record, looks at none.
+        handled: Paths to skip, which starts with every path the install entries write
+            now. Each path looked at is added.
+        roots: The harness folder and the project folder of the install.
 
     Returns:
         One result per path removed or kept; a path with nothing at it gives none.
@@ -358,17 +384,22 @@ def retire_earlier_names(
     harness_root: Path | None,
     project_root: Path | None,
 ) -> list[MaterializationResult]:
-    """Remove what the latest install wrote at a path this release does not write.
+    """Remove what the latest install wrote where this release writes nothing.
 
-    That is each member of a ``retired`` entry, each member of an install
-    entry under a name *harness_name* keeps for its own feature, and each
-    path either kind of entry wrote for a member this release no longer
-    ships, except one the install entries write now.
+    These are the members of a ``retired`` entry, those of an install entry
+    whose name the harness uses for its own feature, and those that no longer
+    ship. A path the install entries write now stays.
+
+    Args:
+        rules: The harness's part of the manifest.
+        harness_name: The adapter's folder name.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
 
     Returns:
         One result per such path the latest install record lists, plus a warning for
-        each folder in which it kept a file of the user's; empty when no install is
-        in place or its record cannot be read.
+        each folder in which it kept a file of the user's; empty when no install is in
+        place or its record cannot be read.
     """
     root = _root_for(harness_root, project_root)
     try:
@@ -427,13 +458,15 @@ _SUPPORT_PARTS: Final[tuple[str, str]] = (".apothem", "support")
 
 
 def remove_emptied_support_folders(target: Path) -> None:
-    """Remove the folders a retired entry's removal left empty, up to the support folder.
+    """Remove the empty folders that a retired entry's removal left.
 
-    Walks up from the folder that held *target*, which no longer exists,
-    removing each folder that is empty, and stops at the first folder that
-    still holds anything, at a link, or at the ``.apothem/support/`` folder
-    itself, which stays. Nothing is removed for a *target* that is not below
-    a ``.apothem/support/`` folder, or that is still there.
+    It walks up from the folder that held the removed path and removes each
+    empty one. It stops at the first folder that holds anything, at a link, or
+    at ``.apothem/support/`` itself, which stays.
+
+    Args:
+        target: The removed path. Nothing happens when it is still there or not below a
+            ``.apothem/support/`` folder.
     """
     if os.path.lexists(target):
         return

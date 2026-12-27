@@ -43,6 +43,7 @@ _PIN = (
 
 
 def _channel(**overrides: object) -> dict[str, object]:
+    """Return one npm channel; an override of None removes that field."""
     entry: dict[str, object] = {
         "registry": "npm",
         "name": "tool-cli",
@@ -57,6 +58,7 @@ def _channel(**overrides: object) -> dict[str, object]:
 
 
 def _github(**overrides: object) -> dict[str, object]:
+    """Return one GitHub release channel, with *overrides* applied."""
     entry: dict[str, object] = {
         "registry": "github",
         "name": "acme/tool",
@@ -69,6 +71,7 @@ def _github(**overrides: object) -> dict[str, object]:
 
 
 def _redirect(**overrides: object) -> dict[str, object]:
+    """Return one install-address channel, with *overrides* applied."""
     entry: dict[str, object] = {
         "registry": "redirect",
         "name": "get.acme.dev/install",
@@ -117,6 +120,7 @@ def _send_no_request(
 def _setup(
     tmp_path: Path, harnesses: Mapping[str, object], pin_text: str = _PIN
 ) -> tuple[Path, Path]:
+    """Write each harness's pin and the channels file, and return their paths."""
     root = tmp_path / "harnesses"
     for name in harnesses:
         folder = root / name
@@ -138,6 +142,10 @@ def _run(
     fetcher: cvr.Fetcher,
     pin_text: str = _PIN,
 ) -> tuple[int, dict[str, object]]:
+    """Run the check on made-up harnesses; return its exit code and its report.
+
+    The report is empty when the check wrote none.
+    """
     root, channels = _setup(tmp_path, harnesses, pin_text)
     output = tmp_path / "report.json"
     rc = cvr.main(
@@ -513,6 +521,11 @@ def _real_answers(overrides: Mapping[str, str]) -> cvr.Fetcher:
 def _run_repository(
     tmp_path: Path, overrides: Mapping[str, str]
 ) -> tuple[int, dict[str, dict[str, object]]]:
+    """Run the check on the real channels, with the versions in *overrides* changed.
+
+    Returns:
+        The exit code, and each channel's result by harness and channel name.
+    """
     output = tmp_path / "report.json"
     rc = cvr.main(["--output", str(output)], fetcher=_real_answers(overrides))
     payload = json.loads(output.read_text(encoding="utf-8"))
@@ -945,6 +958,7 @@ class _ServeOneRedirect(urllib.request.HTTPSHandler):
         self.seen: list[str] = []
 
     def https_open(self, req: urllib.request.Request) -> urllib.response.addinfourl:
+        """Note the requested address and answer it with the redirect."""
         self.seen.append(req.full_url)
         headers = Message()
         if self.location is not None:

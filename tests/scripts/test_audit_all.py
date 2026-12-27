@@ -127,7 +127,7 @@ class TestRunPolicy:
     """Fail-fast versus continue-on-error sequencing.
 
     Covers that fail-fast stops after the first failure while continue-on-error
-    runs every stage, so an operator can choose between a fast signal and a
+    runs every stage, so a user can choose between a fast signal and a
     complete report.
     """
 

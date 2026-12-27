@@ -1,16 +1,14 @@
-"""UX-1 regression: the capability-warning plain-mode downgrade.
+"""How plain mode groups the capability warnings.
 
 Install/update materialization emits one capability-projection warning per
 registry cell that is ``unsupported``/``discovery-pending`` for a harness —
-83 across the twenty adapters. The pre-UX-1 plain-text render printed one
-``Warning:`` line per cell, a flood that buried the ``✓`` success lines on a
-plain ``install --harness all``.
+83 across the twenty adapters. One ``Warning:`` line per cell would bury the
+``✓`` success lines of a plain ``install --harness all``.
 
-UX-1 reclassifies that flood: in plain mode each warned harness collapses to a
-single grouped ``Note:`` line (count + a pointer to ``--verbose``); the full
-per-cell detail prints only under ``--verbose``; and the ``--format json``
-lifecycle envelope keeps every warning regardless of verbosity, so machine
-consumers are unaffected.
+So in plain mode each warned harness collapses to a single grouped ``Note:``
+line (count + a pointer to ``--verbose``); the full per-cell detail prints only
+under ``--verbose``; and the ``--format json`` lifecycle envelope keeps every
+warning regardless of verbosity, for the programs that read it.
 
 Advisories (``outcome: "advisory"``, such as the shared-root advisory that names
 the other tools loading a path an install writes) are not capability cells.
@@ -68,6 +66,7 @@ def install_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, 
 
 
 def _install(runner: CliRunner, profile: Path, project: Path, *flags: str) -> list[str]:
+    """Install every harness and return the lines it prints."""
     result = runner.invoke(
         main,
         [

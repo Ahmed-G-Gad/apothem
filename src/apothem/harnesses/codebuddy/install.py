@@ -1,11 +1,11 @@
 """Install logic for the codebuddy harness adapter.
 
-Materializes the Apothem CodeBuddy rules surface into the operator-supplied
+Materializes the Apothem CodeBuddy rules surface into the user-supplied
 project root. CodeBuddy Code's rules surface is the project-scope
 multi-file format at ``<project>/.codebuddy/rules/*.md``, per the CLI memory
 page (https://www.codebuddy.ai/docs/cli/memory, section "Modular Rules with
 .codebuddy/rules/"). The adapter writes a dedicated ``apothem-rules.md`` file
-so the operator's own rules files are never clobbered. The ``CODEBUDDY.md`` memory file and ``.codebuddy/settings.json``
+so the user's own rules files are never clobbered. The ``CODEBUDDY.md`` memory file and ``.codebuddy/settings.json``
 permissions/MCP surface are operator-owned and out of Apothem's adapter
 scope. In the user's own ``~/.codebuddy/settings.json`` the install adds one key,
 where it is not set (see :mod:`apothem.lib.user_settings`).
@@ -22,7 +22,7 @@ preceded by the user-level entries that
 install the skills in ``~/.codebuddy/skills/`` and the rules and templates corpus in
 ``~/.config/apothem/``) and applied by the
 shared driver at ``apothem.harnesses._shared.install_driver``. The
-``${PROJECT_ROOT}`` placeholder is substituted with the operator-supplied
+``${PROJECT_ROOT}`` placeholder is substituted with the user-supplied
 ``--project <path>`` value the CLI threads through; absence of
 ``--project`` is rejected upstream at ``apothem.cli._materialize`` via the
 ``requires_project`` opt-in. The ``${USER_HOME}`` placeholder is the user home, and
@@ -35,7 +35,7 @@ command runs the dispatcher with the install-resolved interpreter, the
 ``${PYTHON_BIN}`` token, which :func:`python_bin_tokens` resolves once, before
 anything is written, so a host with no usable CPython aborts the install with
 nothing on disk. The update inherits the same rendering. CodeBuddy does not
-hot-load an edited settings file; the operator restarts it and reviews the
+hot-load an edited settings file; the user restarts it and reviews the
 entries in its ``/hooks`` panel (see
 :mod:`apothem.lib.install_advisories`).
 """

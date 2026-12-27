@@ -1,7 +1,6 @@
-"""Module-boundary pin for the cli/__init__.py decomposition.
+"""How the command line is split into modules.
 
-Asserts the structural shape the decomposition established and that later
-edits must preserve:
+Asserts the structural shape that every edit must preserve:
 
 - ``cli/__init__.py`` is a thin assembly (a line-count ceiling; no
   ``@main.command`` command *bodies* live there — only the ``main`` group and
@@ -9,12 +8,12 @@ edits must preserve:
 - Every expected ``cli/_cmd_*.py`` per-command module exists.
 - The full command set (visible commands + hidden continuous-form aliases +
   the ``profile`` / ``harnesses`` sub-groups) is registered on ``main``.
-- ``harness_registry.py`` re-exports its full public surface after the
-  data/logic split.
+- ``harness_registry.py`` re-exports its full public surface, whichever of its
+  modules holds the data or the logic.
 
-The behavior-preservation guarantee itself lives in
-``tests/integration/test_cli_behavior_diff.py``; this test pins the structure so
-a future regression that re-monolithizes the CLI or drops a command is caught.
+What the commands print is held by ``tests/integration/test_cli_behavior_diff.py``.
+This module holds the structure, so an edit that puts the CLI back in one file or
+drops a command is caught.
 """
 
 from __future__ import annotations
@@ -27,8 +26,8 @@ from apothem.lib import harness_registry
 
 _CLI_PKG = Path(__file__).resolve().parents[2] / "src" / "apothem" / "cli"
 
-# Generous ceiling: the thin assembly is ~230 lines today (down from ~3315).
-# The ceiling guards against re-monolithization, not against small edits.
+# Generous ceiling: the thin assembly has about 230 lines. The ceiling keeps
+# command code out of it and leaves room for small edits.
 _THIN_INIT_CEILING = 400
 
 _EXPECTED_CMD_MODULES = (

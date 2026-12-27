@@ -361,6 +361,7 @@ def _stage_installer(env: dict[str, str], installer: Path = INSTALLER) -> Path:
 
 
 def _run_installer(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run a copy of ``install.sh`` that sits outside a checkout."""
     installer_copy = _stage_installer(env)
     return subprocess.run(
         ["bash", str(installer_copy), "--yes"],
@@ -403,7 +404,7 @@ def _run_installer_ps1(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
 
 
 def _prepare_update(env: dict[str, str]) -> None:
-    """Give an updater what a prior install leaves behind.
+    """Give an updater what an install leaves behind.
 
     The updaters re-check-out an existing clone at APOTHEM_HOME, so this
     clones the fixture there.
@@ -415,6 +416,7 @@ def _prepare_update(env: dict[str, str]) -> None:
 
 
 def _run_updater_sh(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run ``update.sh`` on an installed checkout."""
     _prepare_update(env)
     return subprocess.run(
         ["sh", str(UPDATER_SH)],
@@ -429,6 +431,7 @@ def _run_updater_sh(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
 
 
 def _run_updater_ps1(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run ``update.ps1`` on an installed checkout."""
     _prepare_update(env)
     assert _PWSH is not None
     return subprocess.run(
@@ -1071,7 +1074,7 @@ def test_updater_sends_an_archive_install_back_to_the_installer(
     assert f"Re-run {installer} with cosign and gpg on PATH" in plain, plain
 
 
-# --- an existing clone: fetch, check the tag, and only then check it out ----
+# An existing clone: fetch, check the tag, and only then check it out
 
 # A file the next fixture release adds, so a checkout of it shows.
 NEW_FILE = "new-in-release.txt"
@@ -1318,7 +1321,7 @@ def test_an_update_checks_out_the_tag_not_a_branch_of_the_same_name(
 def _wrap_git(env: dict[str, str], after_checkout: str) -> None:
     """Put a git wrapper first on the scripts' PATH that runs the real git
     and, after a checkout succeeds, runs AFTER_CHECKOUT (sh, with $real
-    naming the real git). The clone's own hooks no longer run during an
+    naming the real git). The clone's own hooks do not run during an
     update, so this stands in for a hook that changes the checkout."""
     real = shutil.which("git", path=env["PATH"])
     assert real is not None
@@ -1767,7 +1770,7 @@ def test_an_apothem_repo_that_reads_as_an_option_is_refused(
     assert not planted.exists(), plain
 
 
-# --- an existing clone that is not safe to update in place --------------------
+# An existing clone that is not safe to update in place
 
 
 def _assert_refused_before_fetch(
@@ -1777,6 +1780,7 @@ def _assert_refused_before_fetch(
     marker: str,
     env: dict[str, str],
 ) -> None:
+    """Fail unless the run stopped with *marker* before it fetched or moved a thing."""
     combined = result.stdout + result.stderr
     plain = _plain(combined)
     assert result.returncode != 0, combined
@@ -2087,7 +2091,7 @@ def test_a_clone_of_something_else_is_not_updated(tmp_path: Path, script: Path) 
     assert (home / "notes.txt").read_text(encoding="utf-8") == "mine\n"
 
 
-# --- settings the clone's own check used to miss, and the inherited git config
+# Settings a check of the clone alone can miss, and the inherited git config
 
 
 def _program(path: Path, body: str) -> Path:
@@ -2310,9 +2314,9 @@ def test_an_inherited_config_file_variable_is_ignored(
 def test_git_config_in_the_environment_cannot_hide_the_clones_settings(
     tmp_path: Path, script: Path
 ) -> None:
-    """GIT_CONFIG made `git config --local` fail ("only one config file at
-    a time"), which hid the clone's own settings from the check. The check
-    now reads each file with `git config --file`, which GIT_CONFIG does not
+    """GIT_CONFIG makes `git config --local` fail ("only one config file at
+    a time"), which would hide the clone's own settings from the check. The
+    check reads each file with `git config --file`, which GIT_CONFIG does not
     change, so a gpg.program in the clone's config is still refused and
     never runs. That the scripts also clear GIT_CONFIG is guarded by
     test_every_script_clears_the_git_environment_and_checks_the_repo in
@@ -2439,7 +2443,7 @@ def test_the_commit_checked_out_is_the_one_whose_tag_was_checked(
     assert not (home / "planted.txt").exists(), combined
 
 
-# --- submodules, git's own programs, and the dry run ---------------------------
+# Submodules, git's own programs, and the dry run
 
 _COMMIT_AS = ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
 

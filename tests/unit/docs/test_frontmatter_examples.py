@@ -1,14 +1,12 @@
 """Guard docs frontmatter examples against the real artifact frontmatter contract.
 
-Why this guard exists. The docs site teaches operators to author their own
+Why this guard exists. The docs site teaches users to author their own
 rules and agents by showing copy-paste frontmatter examples inside fenced
 ``yaml`` / ``markdown`` code blocks. When those examples drift from the keys a
-real shipped artifact actually carries, an operator who copies them produces an
-artifact the conformity gate rejects. That exact drift was just repaired across
-``usage/writing-rules.mdx``, ``examples/custom-rule.mdx``, and
-``usage/using-agents.mdx`` (invented ``scope`` / ``path-filter`` / ``portability``
-on rules; ``model`` / ``allowed-tools`` on agents). This test is the regression
-guard for that class.
+real shipped artifact actually carries, a user who copies them produces an
+artifact the conformity gate rejects. The likely drift is a key that looks right
+and does not exist: ``scope``, ``path-filter`` or ``portability`` on a rule,
+``model`` or ``allowed-tools`` on an agent.
 
 What the contract is, and where it comes from. The guard does not hard-code key
 literals — it derives the contract from the canonical sources so it tracks them
@@ -65,7 +63,7 @@ import pytest
 
 from apothem.conformity import frontmatter_grep
 
-# --- Repository anchors (this file lives at tests/unit/docs/) ---------------
+# Repository anchors (this file lives at tests/unit/docs/)
 _REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 _DOCS_ROOT = _REPO_ROOT / "site" / "content" / "docs"
 _AGENTS_ROOT = _REPO_ROOT / "src" / "apothem" / "agents"
@@ -146,7 +144,7 @@ class _Example(NamedTuple):
     body: str  # the raw code-block body (a "---"-delimited frontmatter doc)
 
 
-# --- Parsing helpers --------------------------------------------------------
+# Parsing helpers
 
 
 def _iter_code_blocks(text: str) -> Iterator[tuple[str | None, list[str]]]:
@@ -301,7 +299,7 @@ def _collect_examples() -> list[_Example]:
     return examples
 
 
-# --- Derived contracts and example corpus (built once at collection) --------
+# Derived contracts and example corpus (built once at collection)
 
 # Rules: required keys (from the validator) plus the one allow-listed rule key.
 _RULE_ALLOWED = frozenset(frontmatter_grep.REQUIRED_KEYS["rules"]) | {"pathFilter"}
@@ -329,7 +327,7 @@ def _ids(examples: list[_Example]) -> list[str]:
     return [f"{ex.page_rel}::block{ex.block_index}" for ex in examples]
 
 
-# --- Tests ------------------------------------------------------------------
+# Tests
 
 
 def test_pathfilter_is_an_allowed_rule_key() -> None:

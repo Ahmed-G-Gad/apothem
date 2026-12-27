@@ -1,7 +1,7 @@
 """CLI-surface tests for the project-scope --project lifecycle.
 
 The project-scope adapters (the ten adapters whose registry scope is
-project-rooted) materialize into an operator-supplied project tree.
+project-rooted) materialize into a user-supplied project tree.
 Every lifecycle command — install, verify, uninstall, update — must
 accept --project and thread it to the adapter; commands invoked against
 a project-scope adapter without --project must fail with a clear error
@@ -28,6 +28,7 @@ _SENTINEL = Path(".cursor") / "rules" / "apothem-rules.mdc"
 
 @pytest.fixture
 def profile(tmp_path: Path) -> Path:
+    """Write a small valid profile and return its path."""
     path = tmp_path / "profile.yaml"
     path.write_text(
         "identity:\n  name: Test User\n"

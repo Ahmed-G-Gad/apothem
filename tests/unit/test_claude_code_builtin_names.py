@@ -190,6 +190,7 @@ CLAUDE_CODE_SKIPPED: frozenset[str] = frozenset({"goal", "plan"})
 
 
 def _catalog_names() -> set[str]:
+    """Return the name of every skill and command that Claude Code would load."""
     # Every skill folder is written, a reference template that is not
     # user-invocable among them, and a personal skill shadows a bundled one of
     # the same name whatever its flags, so none is left out.

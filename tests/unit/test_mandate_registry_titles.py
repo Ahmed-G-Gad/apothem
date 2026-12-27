@@ -38,6 +38,7 @@ def _registry_titles() -> dict[str, str]:
 
 
 def _corpus_titles() -> list[tuple[str, str, str]]:
+    """Return each mandate title that a shipped page gives, with its file and id."""
     found: list[tuple[str, str, str]] = []
     for path in sorted(_CORPUS.rglob("*.md")):
         if "_vendor" in path.parts:

@@ -69,17 +69,16 @@ Register-ArgumentCompleter -Native -CommandName %(prog_name)s -ScriptBlock {
 """
 
     def get_completion_args(self) -> tuple[list[str], str]:
-        """Return ``(args, incomplete)`` parsed from the PowerShell handshake.
+        """Read the words typed so far from the script's variables.
 
-        Pre-conditions: the completion script exports ``COMP_WORDS`` (the whole
-        command line) and ``COMP_CWORD`` (the cursor offset). A missing or
-        non-integer ``COMP_CWORD`` falls back to end-of-line, so completion
-        degrades to whole-line parsing rather than raising.
+        The script sets ``COMP_WORDS`` to the whole line and ``COMP_CWORD`` to
+        the cursor's place in it. A place that is missing or not a number counts
+        as the end of the line.
 
-        Post-conditions: ``args`` excludes the program name. The final token
-        becomes ``incomplete`` only when the cursor sits directly against it —
-        a trailing space means the operator finished that word and wants the
-        next argument's candidates instead.
+        Returns:
+            The words after the program's name, and the word being typed. That one is
+            empty when the cursor stands behind a blank, since the next word has not
+            begun.
         """
         command_line = os.environ.get("COMP_WORDS", "")
         try:
@@ -95,10 +94,10 @@ Register-ArgumentCompleter -Native -CommandName %(prog_name)s -ScriptBlock {
         return args, incomplete
 
     def format_completion(self, item: CompletionItem) -> str:
-        """Render one completion candidate as a single comma-joined line.
+        """Return one candidate as ``type,value,help``.
 
-        Post-conditions: returns ``type,value,help`` with an empty trailing
-        field when the item carries no help text.
+        Args:
+            item: The candidate; without a help text the last field is empty.
         """
         # One completion per line; the script splits on the first two commas,
         # so a help text containing commas survives intact.

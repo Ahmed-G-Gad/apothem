@@ -7,8 +7,8 @@ via :mod:`apothem.harnesses.open_claw.materializer`. The one config key Apothem
 authors is ``skills.load.extraDirs``, which lists the support skills directory
 so OpenClaw loads the installed skills after the agent's other skill sources.
 OpenClaw's ``agents.defaults.skills`` allowlist and ``agents.entries.<id>.skills``
-lists are the operator's, and MCP servers live in the ``mcp.servers`` block the
-operator manages with the ``openclaw mcp`` CLI, so Apothem authors neither; the
+lists are the user's, and MCP servers live in the ``mcp.servers`` block the
+user manages with the ``openclaw mcp`` CLI, so Apothem authors neither; the
 shared cohorts (rules, agents, skills, hooks, templates) land as individual
 files under ``~/.openclaw/.apothem/support/``. The profile's managed block goes
 to ``~/.openclaw/apothem/rules/00-apothem-profile.md``, which OpenClaw does not
@@ -17,7 +17,7 @@ it does: the install registers that path with OpenClaw's bundled
 ``bootstrap-extra-files`` hook (:mod:`apothem.harnesses.open_claw.rules_file`).
 The block names the rule index under the support tree, and in the workspace
 files it also holds the shared disciplines section. The workspace's own
-``AGENTS.md`` and the other bootstrap files stay the operator's.
+``AGENTS.md`` and the other bootstrap files stay the user's.
 """
 
 from __future__ import annotations

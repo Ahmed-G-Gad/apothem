@@ -97,12 +97,14 @@ _USER_AGENT: Final[str] = (
 class FetchResult:
     """What one request for a URL returned."""
 
+    #: The HTTP status, or None when there was no answer.
     status: int | None
+    #: The address after redirects, or None.
     final_url: str | None
+    #: Why there was no answer, or None.
     error: str | None = None
-    #: True when no request reached the page for a reason that does not clear
-    #: up on its own: the host name no longer resolves, or its certificate
-    #: fails verification.
+    #: True when the page cannot be reached and waiting does not help: the host
+    #: name does not resolve, or its certificate fails verification.
     lasting: bool = False
     #: The addresses the host name resolved to, set when no server can hold
     #: any of them, in which case no request was sent.
@@ -111,7 +113,16 @@ class FetchResult:
 
 @dataclass(frozen=True)
 class UrlReport:
-    """The classification of one cited URL and the files that cite it."""
+    """One cited address, how it was classified and which files cite it.
+
+    Attributes:
+        url: The address.
+        outcome: What :func:`classify` returned.
+        status: The HTTP status, or None without an answer.
+        final_url: The address after redirects, or None.
+        cited_in: The files that cite it.
+        error: Why there was no answer, or None.
+    """
 
     url: str
     outcome: str
@@ -129,6 +140,7 @@ def _clean(url: str) -> str:
 
 
 def _is_placeholder(url: str) -> bool:
+    """Tell whether *url* is an example or a setting, and not a page to visit."""
     host = urlsplit(url).hostname or ""
     return (
         any(token in url for token in ("${", "{", "<", "..."))
@@ -139,7 +151,10 @@ def _is_placeholder(url: str) -> bool:
 
 
 def cited_files(harnesses_root: Path) -> list[Path]:
-    """Return the pin and template files under *harnesses_root*.
+    """List every harness's pin and the files in its ``templates`` folder.
+
+    Args:
+        harnesses_root: The folder that holds one folder per harness.
 
     Returns:
         The files, harness by harness in name order.
@@ -162,10 +177,14 @@ def cited_files(harnesses_root: Path) -> list[Path]:
 
 
 def collect_urls(files: Iterable[Path], root: Path) -> dict[str, list[str]]:
-    """Map each cited document URL to the files that cite it.
+    """Collect the addresses a set of files cites.
+
+    Args:
+        files: The files to read. One that cannot be read is skipped.
+        root: The folder the names of the citing files start from.
 
     Returns:
-        URL -> the citing files, sorted by URL. A file that cannot be read is skipped.
+        Address -> the files that cite it, sorted by address.
     """
     cited: dict[str, list[str]] = {}
     for path in files:
@@ -194,6 +213,11 @@ def _normalized(url: str) -> str:
 
 
 def _benign_redirect(url: str, final_url: str) -> bool:
+    """Tell whether a redirect leaves the citation correct.
+
+    It does from a site's root to a page of the same site, and between two hosts
+    of :data:`_ACCEPTED_REDIRECTS` with the same path.
+    """
     start, end = urlsplit(url), urlsplit(final_url)
     start_host, end_host = start.hostname or "", end.hostname or ""
     if start_host == end_host and start.path.strip("/") == "":
@@ -203,13 +227,18 @@ def _benign_redirect(url: str, final_url: str) -> bool:
 
 
 def classify(url: str, result: FetchResult) -> str:
-    """Return the outcome for *result*.
+    """Name the outcome of one request.
 
     One of ``ok``, ``moved``, ``dead``, ``blocked``, ``unreachable`` or
     ``unroutable``; the module docstring defines each.
 
+    Args:
+        url: The address as cited.
+        result: What the request returned.
+
     Returns:
-        The outcome's name.
+        ``ok``, ``moved``, ``dead``, ``blocked``, ``unreachable`` or ``unroutable``; the
+        module docstring defines each.
     """
     if result.unroutable:
         return "unroutable"
@@ -263,7 +292,12 @@ def _unroutable_addresses(host: str) -> list[str]:
 
 
 def fetch(url: str, *, attempts: int = 3, timeout: float = 30.0) -> FetchResult:
-    """GET *url*, following redirects, with retries on network errors.
+    """Visit one address, follow its redirects, and try again after a network error.
+
+    Args:
+        url: The address, ``http`` or ``https``.
+        attempts: How many times to try.
+        timeout: The seconds each attempt has.
 
     Returns:
         The final status and address, or the error of the last attempt.
@@ -305,10 +339,14 @@ def fetch(url: str, *, attempts: int = 3, timeout: float = 30.0) -> FetchResult:
 
 
 def check(cited: dict[str, list[str]], fetcher: Fetcher) -> list[UrlReport]:
-    """Fetch and classify every cited URL.
+    """Visit and classify every cited address.
+
+    Args:
+        cited: Address -> citing files, from :func:`collect_urls`.
+        fetcher: What visits an address; a test passes its own.
 
     Returns:
-        One report per URL, in the order of *cited*.
+        One report per address, in the order of *cited*.
     """
     reports: list[UrlReport] = []
     for url, sources in cited.items():
@@ -327,6 +365,7 @@ def check(cited: dict[str, list[str]], fetcher: Fetcher) -> list[UrlReport]:
 
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
+    """Read the harness folder, the report's path and ``--list``."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--harnesses-root",

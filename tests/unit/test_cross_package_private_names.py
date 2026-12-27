@@ -50,6 +50,11 @@ def _is_module(name: str, src_root: Path) -> bool:
 
 
 def _resolve_from(node: ast.ImportFrom, current: str, is_package: bool) -> str | None:
+    """Return the full name of the module that a ``from`` import names.
+
+    *current* is the module that has the import. When it is a package, one dot
+    names the package itself.
+    """
     if node.level == 0:
         return node.module
     base = current.split(".")
@@ -63,6 +68,7 @@ def _resolve_from(node: ast.ImportFrom, current: str, is_package: bool) -> str |
 
 
 def _import_module_target(node: ast.Assign) -> str | None:
+    """Return the Apothem module that an ``import_module`` assignment loads, or None."""
     call = node.value
     if not (
         isinstance(call, ast.Call)
@@ -80,6 +86,7 @@ def _import_module_target(node: ast.Assign) -> str | None:
 def _module_aliases(
     tree: ast.AST, current: str, is_package: bool, src_root: Path
 ) -> dict[str, str]:
+    """Return the Apothem module each name in *tree* stands for."""
     aliases: dict[str, str] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -109,6 +116,7 @@ def _module_aliases(
 
 
 def _attribute_target(node: ast.Attribute, aliases: dict[str, str]) -> str | None:
+    """Return the full dotted name that *node* reads, or None if no module owns it."""
     chain: list[str] = []
     value = node.value
     while isinstance(value, ast.Attribute):

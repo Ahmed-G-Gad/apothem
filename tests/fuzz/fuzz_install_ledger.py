@@ -1,7 +1,7 @@
 """Fuzz target: the install-ledger reader, :func:`install_ledger.read_records`.
 
 The ledger is the JSON-lines file an uninstall and a rollback trust to know
-what an install wrote. It lives in the operator's state folder, so a crash, a
+what an install wrote. It lives in the user's state folder, so a crash, a
 full disk or a hand edit can leave it torn or damaged. The input bytes are the
 ledger. Invariants:
 

@@ -1,20 +1,20 @@
 """Ownership of the native hook registrations, across all five adapters.
 
 CodeBuddy, Devin Local (the Windsurf adapter), Grok Build, Kiro and GitHub Copilot
-each register Apothem's hooks in a project file the operator can also edit. An
+each register Apothem's hooks in a project file the user can also edit. An
 entry is Apothem's when its command runs ``.apothem/support/[<harness>/]hooks/
 dispatch.py --contract <id>``, whichever project path it was written under. These
 tests drive the real manifest with the user home isolated per test
 (``tests/conftest.py``) and assert that:
 
-* an operator's own hook, even one that shares the dispatcher's file name inside
+* a user's own hook, even one that shares the dispatcher's file name inside
   the project or runs ``python -m apothem.conformity.gate``, survives install,
   update and uninstall;
 * a project that is renamed, moved or cloned again keeps one set of entries;
 * ``verify`` fails once Apothem's entries are gone;
 * an uninstall that cannot read the file says so instead of reporting success;
 * a path the shell would misread is refused before anything is written;
-* an uninstall backs up an operator's file before it edits it, and a registration
+* an uninstall backs up a user's file before it edits it, and a registration
   file left with nothing in it is deleted, after that backup;
 * the Windows (PowerShell) forms run the dispatcher the same way the bash forms do.
 """
@@ -38,13 +38,22 @@ from apothem.lib.harness_registry import get_harness_entry, load_adapter_class
 
 @dataclass(frozen=True)
 class Harness:
-    """What differs between the five registrations."""
+    """What differs between the five registrations.
+
+    Attributes:
+        public_id: The adapter's public id.
+        package_key: Its key in the propagation manifest.
+        file: The hook file, relative to the project.
+        shape: The file's shape: ``claude`` (nested handlers), ``grok-build``, ``kiro``
+            (a list) or ``copilot``.
+        apothem_commands: How many command strings one install puts in the file.
+    """
 
     public_id: str
     package_key: str
     file: str
-    shape: str  # claude (nested handlers) | grok-build | kiro (list) | copilot
-    apothem_commands: int  # command strings one install puts in the file
+    shape: str
+    apothem_commands: int
 
     @property
     def is_native_hooks_mode(self) -> bool:
@@ -110,19 +119,20 @@ def _apothems(node: object) -> list[str]:
 
 
 def _lookalikes(project: Path) -> list[str]:
-    """Return hooks an operator may have written that are not Apothem's."""
+    """Return hooks a user may have written that are not Apothem's."""
     root = project.resolve().as_posix()
     return [
-        # The dispatcher's file name, inside the project, in the operator's own tree.
+        # The dispatcher's file name, inside the project, in the user's own tree.
         f'"python3" "{root}/tools/hooks/dispatch.py" team-start',
         f'"python3" "{root}/scripts/conformity/gate.py" --check',
-        # The module spellings the operator runs on purpose.
+        # The module spellings the user runs on purpose.
         "python -m apothem.conformity.gate --all --strict .",
         "python -m apothem.hooks.dispatch SessionStart",
     ]
 
 
 def _operator_doc(harness: Harness, project: Path) -> dict[str, object]:
+    """Return a hook file whose commands only look like Apothem's."""
     first, second, third, fourth = _lookalikes(project)
     if harness.shape == "claude":
 
@@ -184,7 +194,7 @@ def _empty_registration(harness: Harness) -> dict[str, object]:
     return {"hooks": {}} if harness.shape == "claude" else {"version": 1, "hooks": {}}
 
 
-# --- an operator's lookalike hooks ---------------------------------------------------
+# A user's lookalike hooks
 
 
 @ALL
@@ -208,7 +218,7 @@ def test_an_operators_lookalike_hooks_inside_the_project_survive_every_step(
     assert _apothems(_load(harness, project)) == []
 
 
-# --- a renamed, moved or cloned project --------------------------------------------
+# A renamed, moved or cloned project
 
 
 @ALL
@@ -253,7 +263,7 @@ def test_a_teammates_entry_in_a_committed_file_is_replaced_not_added_to(
     assert "/home/mate/work/app" not in target.read_text(encoding="utf-8")
 
 
-# --- verify -------------------------------------------------------------------------
+# Verify
 
 
 @ALL
@@ -271,7 +281,7 @@ def test_verify_fails_once_apothems_entries_are_gone(
     )
     assert adapter.verify(project=project) is False
 
-    # An operator's lookalike hooks are not Apothem's either.
+    # A user's lookalike hooks are not Apothem's either.
     _seed(harness, project)
     assert adapter.verify(project=project) is False
 
@@ -279,7 +289,7 @@ def test_verify_fails_once_apothems_entries_are_gone(
     assert adapter.verify(project=project) is True
 
 
-# --- an uninstall that cannot read the file -------------------------------------------
+# An uninstall that cannot read the file
 
 
 @ALL
@@ -287,7 +297,7 @@ def test_an_uninstall_that_cannot_read_the_file_says_so(
     harness: Harness, tmp_path: Path
 ) -> None:
     project = _project(tmp_path)
-    _seed(harness, project)  # the operator's own entries keep the file in play
+    _seed(harness, project)  # the user's own entries keep the file in play
     _adapter(harness).install({}, project=project)
     target = _file(harness, project)
     edited = "// edited by hand\n" + target.read_text(encoding="utf-8")
@@ -303,10 +313,11 @@ def test_an_uninstall_that_cannot_read_the_file_says_so(
         assert "by hand" in result.message
 
 
-# --- paths the shell would misread ------------------------------------------------------
+# Paths the shell would misread
 
 
 def _try_mkdir(parent: Path, name: str) -> Path:
+    """Create a folder, or skip the test when the file system refuses its name."""
     path = parent / name
     try:
         path.mkdir()
@@ -388,7 +399,7 @@ def test_an_interpreter_path_the_shell_would_misread_is_refused(
     assert not (project / ".kiro").exists()
 
 
-# --- backups and an emptied file ---------------------------------------------------------
+# Backups and an emptied file
 
 
 @NATIVE_FILES
@@ -430,10 +441,11 @@ def test_a_grok_build_file_the_operator_left_with_nothing_in_it_is_deleted_after
     assert Path(result.backup_path).read_bytes() == before
 
 
-# --- the Windows forms ---------------------------------------------------------------------
+# The Windows forms
 
 
 def _pwsh() -> str:
+    """Return the path of PowerShell 7, or skip the test when it does not start."""
     exe = shutil.which("pwsh")
     if exe is None:
         pytest.skip("PowerShell 7 (pwsh) is not installed")
@@ -449,6 +461,7 @@ def _pwsh() -> str:
 
 
 def _run_in(shell: list[str], tmp_path: Path, project: Path, payload: object) -> str:
+    """Run a hook's command line through *shell* and return its output."""
     done = subprocess.run(
         shell,
         input=json.dumps(payload),

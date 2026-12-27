@@ -299,7 +299,7 @@ def _skipped(payload: dict[str, object]) -> dict[str, int]:
     return {reason: count for reason, count in skipped.items() if count}
 
 
-# --- Paths that leave the project -------------------------------------------
+# Paths that leave the project
 
 
 def test_index_entries_outside_the_project_are_not_read(tmp_path: Path) -> None:
@@ -451,7 +451,7 @@ def test_folder_link_on_the_way_to_a_tracked_file_is_not_followed(
     _assert_only_clean_file_read(_run(repo))
 
 
-# --- Paths that are not regular files ----------------------------------------
+# Paths that are not regular files
 
 
 @_POSIX_ONLY
@@ -479,7 +479,7 @@ def test_tracked_link_to_a_device_is_not_read(tmp_path: Path) -> None:
     _assert_only_clean_file_read(_run_in_child(repo))
 
 
-# --- The git ls-files timeout ------------------------------------------------
+# The git ls-files timeout
 
 
 def _timing_out_run(
@@ -661,7 +661,7 @@ def test_corpus_listing_that_waits_on_its_configuration_ends(
     assert "did not finish" in str(payload["check_error"])
 
 
-# --- A run that reads no file does not pass ----------------------------------
+# A run that reads no file does not pass
 
 
 def test_folder_outside_a_git_work_tree_does_not_pass(
@@ -692,7 +692,7 @@ def test_run_that_reads_no_file_does_not_pass(tmp_path: Path) -> None:
     _assert_exit_codes_for_a_run_that_did_not_pass(repo)
 
 
-# --- What the report says about paths it did not read --------------------------
+# What the report says about paths it did not read
 
 
 def test_paths_the_run_did_not_read_are_counted_by_reason(tmp_path: Path) -> None:
@@ -740,7 +740,7 @@ def test_index_modes_for_links_and_submodules_are_skipped(tmp_path: Path) -> Non
     assert _skipped(payload) == {"link": 1, "submodule": 1}
 
 
-# --- When the file list cannot be read ------------------------------------------
+# When the file list cannot be read
 
 
 def _assert_exit_codes_for_a_run_that_did_not_pass(root: Path) -> None:
@@ -815,7 +815,7 @@ def test_corrupt_index_reports_a_check_error(tmp_path: Path) -> None:
     assert str(payload["check_error"]).startswith(_GIT_FAILED)
 
 
-# --- Links inside file content --------------------------------------------------
+# Links inside file content
 
 
 @pytest.mark.parametrize(
@@ -1040,7 +1040,7 @@ def test_tracked_file_next_to_its_trailing_dot_names_is_still_read(
     assert _skipped(payload) == expected
 
 
-# --- Review of 2026-11-24 ----------------------------------------------------
+# Review of 2026-11-24
 
 
 def test_link_through_a_folder_link_is_not_looked_up_in_a_corpus_run(
@@ -1506,6 +1506,7 @@ class _RecordingHandle:
 def _record_opens(
     monkeypatch: pytest.MonkeyPatch, name: str, fail_read: int | None = None
 ) -> list[_RecordingHandle]:
+    """Record each open of a file called *name*; read number *fail_read* fails."""
     real_open = _corpus_module().open_project_file
     handles: list[_RecordingHandle] = []
 

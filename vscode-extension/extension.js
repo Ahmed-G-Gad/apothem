@@ -107,6 +107,12 @@ function buildInvocation(tokens, subcommand, harness, workspaceFolder) {
   return { command: tokens[0], args };
 }
 
+/**
+ * Run an `apothem` subcommand as a VS Code task in the first workspace folder.
+ *
+ * A subcommand that needs a harness asks for one first, and nothing runs when the user
+ * closes that question. Each argument is quoted, so a path with spaces stays whole.
+ */
 async function run(subcommand) {
   let harness;
   if (HARNESS_SUBCOMMANDS.has(subcommand)) {
@@ -133,6 +139,10 @@ async function run(subcommand) {
   await vscode.tasks.executeTask(task);
 }
 
+/**
+ * Register one VS Code command per entry of SUBCOMMANDS. VS Code calls this when the
+ * extension starts.
+ */
 function activate(context) {
   for (const [command, subcommand] of Object.entries(SUBCOMMANDS)) {
     context.subscriptions.push(
@@ -141,6 +151,7 @@ function activate(context) {
   }
 }
 
+/** VS Code calls this when the extension stops; there is nothing to clean up. */
 function deactivate() {}
 
 module.exports = { activate, deactivate, buildInvocation };

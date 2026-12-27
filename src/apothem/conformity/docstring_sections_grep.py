@@ -60,9 +60,12 @@ from apothem.conformity._grep_base import (
 )
 from apothem.conformity._safe_open import read_project_text
 
+# What the report names as its source, and the rule each finding cites.
 GREP_NAME: Final[str] = "docstring-sections-grep"
 RULE_ANCHOR: Final[str] = "rules/code-craft-comments.md §2 (the documentation block)"
 
+# The exit codes every validator shares: nothing blocking found, and a blocking
+# finding.
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
 
@@ -72,6 +75,8 @@ SCOPE_DIRS: Final[tuple[str, ...]] = ("src", "scripts")
 #: Most findings listed in the report; ``finding_count`` is always the total.
 SAMPLE_CAP: Final[int] = 200
 
+# A section heading in the Google or NumPy spelling, alone on its line or
+# followed by text, or the Sphinx field that stands for it.
 _ARGS: Final[re.Pattern[str]] = re.compile(
     r"^\s*(?:Args|Arguments|Parameters|Params|Keyword Args|Keyword Arguments)\s*(?::.*)?$"
     r"|:param\b",
@@ -86,7 +91,7 @@ _RAISES: Final[re.Pattern[str]] = re.compile(
     re.MULTILINE,
 )
 
-
+# Nodes whose body is not part of the function that holds them.
 _NESTED_SCOPES: Final = (
     ast.FunctionDef,
     ast.AsyncFunctionDef,
@@ -97,13 +102,23 @@ _NESTED_SCOPES: Final = (
 #: ``try`` and, from Python 3.11, ``try`` with ``except*``.
 _TRY_NODES: Final = (ast.Try, getattr(ast, "TryStar", ast.Try))
 
+# Decorator names, without the module they come from.
 _OVERLOAD: Final[frozenset[str]] = frozenset({"overload"})
 _CLICK: Final[frozenset[str]] = frozenset({"command", "group"})
 
 
 @dataclass(frozen=True)
 class Finding:
-    """One public unit missing a part of its documentation block."""
+    """One public unit missing a part of its documentation block.
+
+    Attributes:
+        path: The file, relative to the root, with ``/`` separators.
+        line: The line the unit starts on; 1 for a module.
+        unit: The function, class or ``Class.method``; ``<module>`` for a module.
+        kind: What is missing: ``missing-docstring``, ``missing-args``,
+            ``missing-returns`` or ``missing-raises``.
+        rule: The rule section the finding cites.
+    """
 
     path: str
     line: int
@@ -114,7 +129,18 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """The result of one corpus sweep."""
+    """The result of one corpus sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder that was swept.
+        files_inspected: How many Python files were read. One that does not
+            parse counts here, but its units do not.
+        units_inspected: How many public units were checked, modules included.
+        passed: True when there are no findings.
+        findings: Every finding, in file order. The report lists only the first
+            :data:`SAMPLE_CAP`.
+    """
 
     grep: str
     root: str
@@ -148,10 +174,12 @@ class GrepResult:
 
 
 def _public_module(path: Path) -> bool:
+    """Return True unless the file name marks the module as private."""
     return not path.stem.startswith("_") or path.stem in {"__init__", "__main__"}
 
 
 def _params(node: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
+    """Return the names of *node*'s parameters, without ``self`` and ``cls``."""
     arguments = node.args
     names = [
         a.arg
@@ -169,6 +197,11 @@ def _params(node: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
 
 
 def _returns_value(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    """Return True when *node* is annotated to return something to document.
+
+    ``None``, ``NoReturn`` and ``Never`` are nothing to document, and neither is
+    a missing annotation. An annotation written as a string is read by its text.
+    """
     annotation = node.returns
     if annotation is None:
         return False
@@ -230,10 +263,16 @@ def _raises(node: ast.AST, handlers: tuple[ast.ExceptHandler, ...] = ()) -> bool
 def _decorated(
     node: ast.FunctionDef | ast.AsyncFunctionDef, names: frozenset[str]
 ) -> bool:
+    """Return True when a decorator of *node* ends in one of *names*."""
     return any(_last_name(decorator) in names for decorator in node.decorator_list)
 
 
 def _trivial(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    """Return True for a unit whose summary line is its whole documentation.
+
+    That is a property, its setter, getter or deleter, or a function whose body
+    is one ``return`` statement after the docstring.
+    """
     for decorator in node.decorator_list:
         name = decorator.id if isinstance(decorator, ast.Name) else None
         if name in {"property", "cached_property"}:
@@ -260,6 +299,11 @@ def _check_function(
     rel: str,
     findings: list[Finding],
 ) -> None:
+    """Add to *findings* each part of the block that *node* needs and lacks.
+
+    *qualname* is the name to report and *rel* the file. A unit with no
+    docstring gets that one finding, not one for each section as well.
+    """
     if _decorated(node, _OVERLOAD):
         return
     doc = ast.get_docstring(node)
@@ -330,8 +374,13 @@ def check_source(source: str, rel: str) -> tuple[int, list[Finding]]:
 def check(root: Path) -> GrepResult:
     """Sweep the Python files under ``src/`` and ``scripts/`` of *root*.
 
+    A file that cannot be read or decoded is left out of the counts.
+
+    Args:
+        root: The project folder. A missing scope folder is skipped.
+
     Returns:
-        The :class:`GrepResult`.
+        The counts and every finding.
     """
     findings: list[Finding] = []
     files = 0
@@ -363,6 +412,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Sweep the root *argv* names, print the report and return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

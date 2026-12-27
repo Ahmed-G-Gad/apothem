@@ -230,22 +230,24 @@ IDENTIFIER_FORM: Final[str] = "apothem"
 class Finding:
     """One brand-mark form-drift occurrence."""
 
+    # The line, counted from 1.
     line: int
+    # The form of the name that was found.
     match: str
     # "display-form-on-identifier-surface", "identifier-form-on-display-surface"
     # or "identifier-form-in-prose".
     drift: str
+    # The first 200 characters of the line.
     context: str
+    # The rule the finding cites.
     rule: str = RULE_ANCHOR
 
 
 def _in_scope(path: Path | None) -> bool:
-    """Decide whether the path is a brand-touched surface.
+    """Return True when *path* is a file that shows the brand name.
 
-    Pre-conditions: `path` is the artifact's emission destination (or
-    None when scanning stdin without a target path).
-    Post-conditions: returns True iff the path matches an in-scope
-    prefix or an in-scope bare filename.
+    Files are in scope by a folder prefix or by their name. Text from stdin,
+    without a path, is judged by its content alone, so it always is.
     """
     if path is None:
         return True  # CLI use without a target path; classify by content alone.

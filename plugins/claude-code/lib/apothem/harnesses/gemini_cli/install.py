@@ -1,6 +1,6 @@
 """Install logic for the gemini-cli harness adapter.
 
-Materializes the Apothem convention surface into the operator-supplied
+Materializes the Apothem convention surface into the user-supplied
 project root. The gemini-cli adapter is project-scope only: user-scope
 ``~/.gemini/`` is reserved for the antigravity adapter, which owns
 ``~/.gemini/GEMINI.md``. The gemini-cli adapter avoids the shared
@@ -116,14 +116,19 @@ def install(
     project: Path | None = None,
     dry_run: bool = False,
 ) -> MaterializationRun:
-    """Install the convention surface into *project*, with the profile's MCP grants.
+    """Install Apothem into a project for Gemini CLI.
 
-    Delegates to the manifest-driven project-scope install with the profile's
-    ``agent_mcp_servers`` grants active, then reports each grant that cannot take
-    effect as a warning on the agents cohort.
+    The agents get the MCP servers that the profile's ``agent_mcp_servers`` key
+    gives them.
+
+    Args:
+        output_path: Not used; the manifest's targets are found from *project*.
+        profile: The shared profile.
+        project: The project folder.
+        dry_run: True for a preview, which writes nothing.
 
     Returns:
-        The run, with those warnings last.
+        The run, with a warning for each such grant that cannot take effect last.
     """
     if project is None:
         return _install(output_path, profile, project=project, dry_run=dry_run)

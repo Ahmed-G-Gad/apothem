@@ -2,7 +2,7 @@
 
 ``scripts/build_release_tarball.py`` packages the source tree (plus the
 normalized ``bin/`` launcher aliases) into the platform archive the release
-workflow signs and publishes. Its correctness is load-bearing: a wrong
+workflow signs and publishes. Its correctness matters: a wrong
 exclusion ships the wrong files to every downloader, and a non-reproducible
 build breaks the signed-digest guarantee. These tests exercise the exclusion
 logic, deterministic naming/timestamps, member collection, and an end-to-end

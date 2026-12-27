@@ -19,7 +19,7 @@ convention every plan under ``.apothem/plans/`` uses: one dated folder,
 A few small decisions make that up, and the pipeline needs the answer
 without needing the reasoning behind it.
 
-The title precedence is the load-bearing part. A declared frontmatter title
+The order in which titles are tried matters most. A declared frontmatter title
 outranks the rendered H1, because frontmatter is an explicit authoring
 decision while a heading is a rendering detail that may have drifted from
 it. The filename stem is the last resort, because it is the very thing
@@ -41,16 +41,16 @@ _DATED_FOLDER_RE: Final[re.Pattern[str]] = re.compile(r"^\d{4}-\d{2}-\d{2}-")
 
 
 def kebab_slug(text: str) -> str:
-    """Reduce free text to a filename-safe kebab-case slug.
+    """Turn a title into a short name with hyphens, fit for a file name.
 
-    Punctuation is dropped rather than transliterated, runs of whitespace
-    and underscores collapse to a single hyphen, and the result is cut at
-    60 characters so a verbose title cannot produce an unwieldy filename.
-    Text that reduces to nothing comes back empty; the caller decides the
-    fallback.
+    Punctuation is dropped, and blanks and underscores become one hyphen. The
+    caller decides what to do with an empty result.
+
+    Args:
+        text: The title.
 
     Returns:
-        At most 60 characters, or ``""``.
+        At most 60 characters, or ``""`` when nothing is left.
 
     Example:
         >>> kebab_slug("Ship v2: the_new CLI!")
@@ -124,12 +124,15 @@ def suite_folder_name(
 ) -> str:
     """Return the dated ``<date>-<slug>`` name for a suite folder.
 
-    A suite folder whose name already opens with a ``YYYY-MM-DD-`` date
-    keeps that name. Otherwise the earliest full date among *dates* (one per
-    file of the suite, from :func:`plan_date`) leads, then the suite name as
-    a slug; a name that reduces to no slug is kept as it is. When no file
-    yields a full date, *fallback_date* leads (today's UTC date when it is
-    not given), so the name never opens with a bare hyphen.
+    A name that already starts with a ``YYYY-MM-DD-`` date is kept. Otherwise
+    the earliest full date leads, then the suite's name as a slug, or the name
+    itself when it gives no slug.
+
+    Args:
+        suite: The suite folder's present name.
+        dates: The start date of each file of the suite, from :func:`plan_date`.
+        fallback_date: The date to use when *dates* holds no full one; None means today
+            in UTC.
 
     Returns:
         The folder's name.
@@ -146,14 +149,16 @@ def suite_folder_name(
 
 
 def proposed_suite_path(suite_folder: str, rel_in_suite: str) -> str:
-    """Compose the proposed path for a file that lives inside a suite.
+    """Return the new path of a file that lives inside a suite.
 
-    The file keeps its path within the suite under the dated
-    *suite_folder*. The result is relative to the plans root and always
-    uses ``/`` as the separator.
+    The file keeps its place within the suite.
+
+    Args:
+        suite_folder: The name :func:`suite_folder_name` gave the suite.
+        rel_in_suite: The file's path within the suite; backslashes are accepted.
 
     Returns:
-        The path under the plans root.
+        The path under the plans root, with ``/`` as the separator.
     """
     inner = rel_in_suite.replace("\\", "/")
     return f"{suite_folder}/{inner}"
@@ -166,20 +171,22 @@ def proposed_filename(
     h1: str | None,
     fallback_date: str | None = None,
 ) -> str:
-    """Compose the canonical ``<date>-<slug>/plan.md`` path for a loose plan.
+    """Return the new ``<date>-<slug>/plan.md`` path of a plan that is one file.
 
-    Use this for a plan file that is a whole plan on its own; a file inside
-    a suite folder takes :func:`proposed_suite_path` instead. The result is
-    relative to the plans root and always uses ``/`` as the separator, so
-    the proposal reads the same on every platform.
+    A file inside a suite folder takes :func:`proposed_suite_path` instead. The
+    slug comes from the frontmatter title, then the first heading, then the
+    file's name.
 
-    The date follows :func:`plan_date`; when that yields no full date,
-    *fallback_date* takes its place (today's UTC date when it is not given).
-    The slug follows the title precedence
-    described in the module docstring.
+    Args:
+        path: The plan file; only its name is used.
+        mtime_iso: Its modification time in ISO 8601 form, or ``""``.
+        fm_fields: The fields :func:`parse_frontmatter` returned.
+        h1: What :func:`h1_of` returned.
+        fallback_date: The date to use when the file gives no full one; None means today
+            in UTC.
 
     Returns:
-        The path under the plans root.
+        The path under the plans root, with ``/`` as the separator on every system.
     """
     date = plan_date(mtime_iso, fm_fields)
     if not is_full_date(date):

@@ -9,15 +9,14 @@
 #
 # Two views of the same dependencies, on purpose. CI installs the locked
 # versions as of the lock date (scripts/ci/README.md), so a green CI run says
-# nothing about a newer release. The resolved-latest audit keeps the early
-# warning that CI used to give by resolving "latest on the day": it asks
-# pip-audit to resolve `.[dev]` itself (requirements mode, below) instead of
-# running a `pip install`, which OpenSSF Scorecard's Pinned-Dependencies check
-# would flag. The lock audit then covers the versions CI actually installs.
-# Each lock holds the releases that were at least seven days old on its lock
-# date, so a fix younger than that reaches CI with the next refresh of the
-# locks (`--cooldown-days 0`, or a cooldown exception for one package, for an
-# urgent one; scripts/ci/README.md).
+# nothing about a newer release. The resolved-latest audit gives that early
+# warning: it asks pip-audit to resolve `.[dev]` itself (requirements mode,
+# below) instead of running a `pip install`, which OpenSSF Scorecard's
+# Pinned-Dependencies check would flag. The lock audit then covers the versions
+# CI actually installs. Each lock holds the releases that were at least seven
+# days old on its lock date, so a fix younger than that reaches CI with the
+# next refresh of the locks (`--cooldown-days 0`, or a cooldown exception for
+# one package, for an urgent one; scripts/ci/README.md).
 #
 # Every audit asks the OSV service (`-s osv`) instead of pip-audit's default,
 # the PyPI advisory feed. OSV carries the GitHub advisories that Dependabot
@@ -29,8 +28,8 @@
 # marker against the runner's interpreter, so the lock audits skip the lines
 # that apply only below Python 3.11 (exceptiongroup, hypothesis, rpds-py,
 # stevedore, tomli). Three of those pin the last release that supports Python
-# 3.10, so a fix released only for 3.11 or later cannot reach them. That is how
-# filelock 4.1.0 collected seventeen advisories, and why the pip-audit lock is
+# 3.10, so a fix released only for 3.11 or later cannot reach them. filelock
+# 4.1.0 is such a release, with seventeen advisories, so the pip-audit lock is
 # compiled for 3.11 and pins no filelock below 4.2. Dependabot alerts,
 # Dependency review and Scorecard still read the below-3.11 lines.
 #

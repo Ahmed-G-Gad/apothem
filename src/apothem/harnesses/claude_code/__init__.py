@@ -15,7 +15,7 @@ and invoked by absolute path from ``settings.json``; no pip-installed
 package is required. No ``src/apothem/`` mirror is produced; flat-copied
 source trees found at the harness root are swept on every install per the
 propagation manifest's stale-sweep list. The shared profile is projected into
-``~/.claude/CLAUDE.md`` as a sentinel-delimited Apothem managed block — operator
+``~/.claude/CLAUDE.md`` as a sentinel-delimited Apothem managed block — user
 prose outside the sentinels is preserved verbatim — so the Apothem governance
 surface reaches Claude Code through that managed block, the propagated ``rules/``
 tree, and the SessionStart hook. Delegates install logic to
@@ -56,8 +56,7 @@ split:
   setting, which the install never writes), and the
   ``CLAUDE.md`` managed-block projection are CLI-install surfaces with no
   plugin manifest field.
-* **Not shipped today.** No MCP server is bundled, so no MCP tools surface
-  from the plugin alone.
+* **Not shipped.** The plugin bundles no MCP server, so it brings no MCP tools.
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """Integration tests for the ``apothem rollback`` CLI command.
 
 Drives the command end-to-end through Click's runner: a real install (which
-backs up the pre-existing operator anchor and writes a ledger record), then a
+backs up the pre-existing user anchor and writes a ledger record), then a
 rollback that restores the recorded backup. Covers the success envelope, the
 unknown-install-id structured error, and the conflicting-selector guard.
 """
@@ -27,7 +27,7 @@ _OPERATOR_ANCHOR = "# Operator notes\n\nKeep me across install and rollback.\n"
 def _install_with_backed_up_anchor(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> tuple[Path, Path]:
-    """Install claude-code over a pre-existing operator ``CLAUDE.md``.
+    """Install claude-code over a pre-existing user ``CLAUDE.md``.
 
     Redirects the adapter output path and the backup root into *tmp_path* (the
     ledger is isolated by the autouse conftest fixture). Returns the harness root
@@ -53,7 +53,7 @@ def test_rollback_last_restores_pre_install_state(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _, anchor = _install_with_backed_up_anchor(tmp_path, monkeypatch)
-    # Install folded the managed block into the operator anchor.
+    # Install folded the managed block into the user anchor.
     assert anchor.read_text(encoding="utf-8") != _OPERATOR_ANCHOR
     # Drift the file further to prove rollback restores the recorded bytes.
     anchor.write_text("clobbered\n", encoding="utf-8")
@@ -69,7 +69,7 @@ def test_rollback_last_restores_pre_install_state(
     assert envelope["command"] == "rollback"
     assert envelope["error"] is None
     assert any(r["operation"] == "rollback" for r in envelope["results"])
-    # The operator's pre-install anchor is restored byte-for-byte.
+    # The user's pre-install anchor is restored byte-for-byte.
     assert anchor.read_text(encoding="utf-8") == _OPERATOR_ANCHOR
 
 
@@ -151,8 +151,8 @@ def test_rollback_conflicting_selectors_is_rejected(
 
 
 # Native-config (materializer) adapters: each renders its config file from the
-# profile and merges it into the operator's existing file. The seed below is an
-# operator config the merge must rewrite (so the install captures a backup);
+# profile and merges it into the user's existing file. The seed below is a
+# user config the merge must rewrite (so the install captures a backup);
 # rollback must put those exact bytes back at the config's real path.
 _NATIVE_CONFIG_SEEDS: dict[str, tuple[str, str]] = {
     "hermes": (".hermes/config.yaml", "model:\n  default: operator-model\n"),
@@ -204,7 +204,7 @@ def test_rollback_restores_native_config_in_place(
     )
 
     assert result.exit_code == 0, result.output
-    # The operator's config is back, byte-for-byte, at its real path ...
+    # The user's config is back, byte-for-byte, at its real path ...
     assert config.read_text(encoding="utf-8") == seed
     # ... and no copy of it landed one directory too high.
     assert not (config.parent.parent / config.name).exists()

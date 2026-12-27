@@ -1,12 +1,9 @@
 [build-system]
-# Modern setuptools builds wheels natively; a separate "wheel" requirement is
-# no longer part of the recommended configuration on packaging.python.org.
-# Pinned to the setuptools that scripts/release/requirements-build-linux.txt
-# hash-locks: the release builds with --no-isolation from that environment, so
-# the backend that produced a release is the reviewed one. A range here let an
-# isolated build fetch whatever PyPI served (the 1.1.0 wheel says setuptools
-# 84.0.0 while the toolchain pinned 83.0.0). tests/scripts/test_normalize_sdist.py
-# holds the two pins together.
+# setuptools builds wheels itself, so no separate "wheel" requirement is listed. Pinned
+# to the setuptools that scripts/release/requirements-build-linux.txt hash-locks: the
+# release builds with --no-isolation from that environment, so the backend that produced
+# a release is the reviewed one. A range here would let an isolated build fetch whatever
+# PyPI serves. tests/scripts/test_normalize_sdist.py holds the two pins together.
 requires      = ["setuptools==84.1.0"]
 build-backend = "setuptools.build_meta"
 
@@ -114,10 +111,10 @@ where = ["src"]
 # version-bearing surface derives from it dynamically: the runtime
 # ``apothem.__version__`` resolves it via ``importlib.metadata.version`` at
 # import time, README badges via the shields.io GitHub-release endpoint, and
-# the docs site via its build-time export. A prior ``dynamic = ["version"]`` + ``attr =
-# "apothem.__version__"`` wiring was circular (the build attribute pointed at
-# a runtime ``importlib.metadata`` lookup that is unresolvable in an isolated
-# build env, producing ``0.0.0+unknown`` artifacts).
+# the docs site via its build-time export. A ``dynamic = ["version"]`` field with
+# ``attr = "apothem.__version__"`` would be circular: the build attribute would point at a
+# runtime ``importlib.metadata`` lookup that an isolated build env cannot resolve, and
+# the artifacts would carry ``0.0.0+unknown``.
 
 [tool.setuptools.package-data]
 # Bundle non-Python schema and fixture files with the wheel so runtime
@@ -131,20 +128,19 @@ where = ["src"]
 # wheel carries the same hook corpus as the npm package and the plugin tree.
 "apothem.hooks"       = ["hooks.json", "*.md", "lib/*.sh", "lib/*.ps1", "lib/*.md", "messages/*.md"]
 # Statusline renderer ships the shell shims plus the conformity-posture
-# data file and the operator-facing reference Markdown.
+# data file and the user-facing reference Markdown.
 "apothem.statuslines" = ["*.sh", "*.ps1", "*.md", "*.json"]
 # Shared lib package ships the propagation manifest YAML so harness adapters
 # can load it via importlib.resources regardless of install location.
 "apothem.lib"         = ["*.yaml"]
-# Vendored runtime data (critical C5). The jsonschema validator loads the
-# meta-schemas at runtime to validate the profile schema: the per-draft
-# metaschema.json AND the EXTENSIONLESS vocabulary files under
-# schemas/<draft>/vocabularies/ (e.g. .../draft202012/vocabularies/core). Both
-# the recursive `schemas/**/*` glob and these globs reach the non-package
-# `schemas/` subtree from its parent package, so a built wheel/sdist ships them
-# — without them a manual `pip install <wheel>` crashes on first profile
-# validation. Upstream LICENSE files and typing stubs ship alongside for
-# license compliance and type completeness.
+# Vendored runtime data. The jsonschema validator loads the meta-schemas at runtime to
+# validate the profile schema: the per-draft metaschema.json AND the EXTENSIONLESS
+# vocabulary files under schemas/<draft>/vocabularies/ (e.g.
+# .../draft202012/vocabularies/core). Both the recursive `schemas/**/*` glob and these
+# globs reach the non-package `schemas/` subtree from its parent package, so a built
+# wheel/sdist ships them — without them a manual `pip install <wheel>` crashes on first
+# profile validation. Upstream LICENSE files and typing stubs ship alongside for license
+# compliance and type completeness.
 "apothem._vendor"                           = ["*.LICENSE", ".keep"]
 "apothem._vendor.jsonschema_specifications" = ["schemas/**/*"]
 # The vendored jsonschema benchmark corpus (benchmarks/**/*.json) is upstream
@@ -205,8 +201,7 @@ dev = [
     # scripts/dev/ci_lock_table.py) and the dev lock carry the same version, and
     # tests/scripts/test_ci_tool_locks.py fails when one differs, so move them
     # together. The release must be older than the lock cooldown
-    # (scripts/ci/README.md). 0.15.17 added rule RUF076 and 0.15.20 removed it, so
-    # a pin past the removal keeps selector behavior stable.
+    # (scripts/ci/README.md).
     "ruff==0.17.1",
     # Pinned exactly so a contributor install, the pre-commit hook and CI
     # type-check with one mypy. The mirrors-mypy rev in .pre-commit-config.yaml
@@ -386,9 +381,9 @@ warn_return_any = false
 [tool.coverage.run]
 # Engine-scoped: the runtime surface the tool actually executes (CLI + the
 # twenty harness adapters + the lib core + the hook/statusline runtime). Conformity
-# matchers and the audit/reference dev-tools are deliberately out of scope so the
-# coverage figure is the honest engine signal, not one inflated by the
-# heavily-fixtured conformity self-test corpora.
+# matchers and the audit/reference dev-tools are deliberately out of scope, so the
+# coverage figure measures the engine and the large conformity self-test corpora do not
+# raise it.
 source = [
     "src/apothem/cli",
     "src/apothem/harnesses",

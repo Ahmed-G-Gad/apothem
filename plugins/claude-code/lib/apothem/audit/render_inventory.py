@@ -2,7 +2,7 @@
 
 Why this renderer exists. The machine-readable inventory drives every
 downstream tool, but humans audit the working tree by reading prose.
-This renderer produces ``inventory.md`` so the operator can answer
+This renderer produces ``inventory.md`` so the user can answer
 questions like "what scaffolding files do we ship?" or "which agents
 exist?" without parsing JSON.
 
@@ -362,7 +362,10 @@ def render_skipped_section(inventory: dict[str, object]) -> list[str]:
 
 
 def render_inventory(inventory: dict[str, object]) -> str:
-    """Compose the complete Markdown document from the inventory payload.
+    """Render the whole inventory as a Markdown document.
+
+    Args:
+        inventory: The payload :func:`load_inventory` returned.
 
     Returns:
         The document, ending in a newline.

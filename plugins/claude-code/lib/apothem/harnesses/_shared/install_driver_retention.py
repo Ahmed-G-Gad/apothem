@@ -147,25 +147,30 @@ def _holds_retired_sweep(stamp: str, harness_name: str) -> bool:
 
 @dataclass(frozen=True)
 class RetentionReport:
-    """What one retention pass over a harness kept, removed, and protected.
+    """What one pass over a harness's ledger and backups kept and removed.
 
-    Backup sets are named by their ``BACKUP_ROOT/<timestamp>/`` directory.
-    *pruned* lists the sets the pass removed (for a dry run, the sets a real
-    pass would remove); *protected* the sets beyond the newest *keep* that
-    stay because a ledger record still references them; *failed* the
-    pruned sets that could not be fully removed.
+    Backup sets are named by their folder, ``BACKUP_ROOT/<timestamp>/``.
     """
 
+    #: The harness.
     harness: str
+    #: How many of the newest installs and sets the pass keeps.
     keep: int
+    #: Whether it was a preview, which removes nothing.
     dry_run: bool
+    #: The newest sets.
     kept: tuple[str, ...]
+    #: The sets it removed, or would remove in a preview.
     pruned: tuple[str, ...]
+    #: Older sets that stay because a ledger record still refers to them.
     protected: tuple[str, ...]
     #: The *protected* sets kept because they hold a path in RETIRED_SWEEPS.
     retired: tuple[str, ...]
+    #: The pruned sets that could not be removed whole.
     failed: tuple[str, ...]
+    #: The ledger's records before the pass.
     records_before: int
+    #: Its records after it.
     records_after: int
 
     @property
@@ -175,12 +180,13 @@ class RetentionReport:
 
 
 def list_backup_timestamps(harness_name: str | None = None) -> list[str]:
-    """Return available backup timestamps under the Apothem backup root.
+    """List the backup sets, oldest first.
 
-    Each timestamp is a ``~/.apothem/backups/<timestamp>/`` directory created
-    before a mutating install pass. When *harness_name* is given, only
-    timestamps carrying a backup set for that harness are returned. Results are
-    sorted oldest-to-newest (the timestamp slug sorts lexically by time).
+    Each is a folder ``~/.apothem/backups/<timestamp>/`` made before an install
+    pass changed anything. The names sort by time.
+
+    Args:
+        harness_name: List only sets with backups of this harness; None lists all.
 
     Returns:
         The timestamps; empty when there is no backup.
@@ -220,10 +226,15 @@ def _referenced_timestamps(records: list[LedgerRecord]) -> set[str]:
 def unrecorded_warning(
     record: LedgerRecord, error: Exception, *, finished: bool
 ) -> MaterializationResult:
-    """Return the warning for an uninstall *record* the ledger may not hold.
+    """Warn about an uninstall that the ledger may not hold.
 
-    It names the ledger and the backup sets *record* references: with no kept
-    record that references them, retention may delete them.
+    The warning names the ledger and the backup sets the record refers to, since
+    these may be deleted when no kept record refers to them.
+
+    Args:
+        record: The uninstall's record.
+        error: Why it could not be written.
+        finished: Whether the uninstall finished.
 
     Returns:
         The warning, whose path is the ledger file.
@@ -260,7 +271,7 @@ _UNLISTED_THEN = (
 
 #: The same for such a file that holds two or more whole blocks: the update,
 #: then the uninstall again. The text names each whole block, not a BEGIN
-#: marker of the operator's above Apothem's block and an END marker below it:
+#: marker of the user's above Apothem's block and an END marker below it:
 #: once Apothem's block was deleted by hand, those two would make one block,
 #: and the next update would replace the lines between them. Once the update
 #: has recorded the file, the uninstall run again names them first (see
@@ -271,34 +282,43 @@ _UNLISTED_AGAIN = f"then run {ANY_UPDATE}, then {ANY_UNINSTALL} again"
 def unlisted_block_warnings(
     root: Path, *, skip: Collection[str] = ()
 ) -> list[MaterializationResult]:
-    """Return a warning for each bolt-on anchor at *root* that holds a managed block.
+    """Warn about each known instruction file with a block no record lists.
 
-    For an uninstall with no install record in place: nothing shows which
-    install wrote the block, so the file is left as it is, and the warning
-    names it without stopping the uninstall. A block that lost its END marker
-    gets the warning for that instead (see
-    :func:`install_driver_blocks.endless_block_warning`): no line shows where
-    it ends. A BEGIN marker outside code whose END marker reads as code, with
-    another pair after it (rule 3), gets the warning that names each marker
-    pair instead (see :func:`install_driver_blocks.unclear_block_warning`):
-    either pair may be Apothem's block. A file with two or more whole blocks,
-    or with a second block that shows only once Apothem's is out, gets the
-    text that names each block and how to fix the file (see
-    :func:`install_driver_blocks.another_block_report`): deleting the lines
-    from the first BEGIN marker to the next END marker there would take out a
-    marker pair of the operator's, or their text between two marker lines
-    around Apothem's block. With two or more whole blocks, that text ends
-    with the update and the uninstall again, not with deleting Apothem's
-    block by hand (see :data:`_UNLISTED_AGAIN`). A file with one whole block
-    and no other gets a numbered step that deletes that block by its lines,
-    checked on the file first, or the text that numbers no edit when the
-    check fails (see :func:`install_driver_blocktext.unlisted_block_report`).
-    Like that text, the two-block text carries no ``detail``, so it changes
-    nothing else the uninstall does. A path in *skip* (one the uninstall handled
-    already) and a file that cannot be read are passed over.
+    This is for an uninstall without an install record in place. Nothing shows
+    which install wrote the block, so the file stays as it is, and the warning
+    names it without stopping the uninstall. The text depends on what the file
+    holds:
+
+    (1) A block that lost its END marker gets the warning for that (see
+    :func:`install_driver_blocks.endless_block_warning`), since no line shows
+    where it ends.
+
+    (2) A BEGIN marker outside code whose END marker reads as code, with another
+    pair after it (rule 3), gets the warning that names each pair (see
+    :func:`install_driver_blocks.unclear_block_warning`). Either pair may be
+    Apothem's block.
+
+    (3) Several whole blocks, or a second one that shows only once Apothem's is
+    out, get the text that names each and how to fix the file (see
+    :func:`install_driver_blocks.another_block_report`). Deleting the lines from
+    the first BEGIN marker to the next END marker could take out a pair of the
+    user's, or their text between two marker lines. With several whole blocks
+    the text ends with the update and the uninstall again, not with deleting a
+    block by hand (see :data:`_UNLISTED_AGAIN`).
+
+    (4) One whole block gets a numbered step that deletes it by its lines,
+    checked on the file first, or a text without numbered edits when the check
+    fails (see :func:`install_driver_blocktext.unlisted_block_report`).
+
+    The texts of (3) and (4) carry no ``detail``, so they change nothing else
+    the uninstall does. A file that cannot be read is passed over.
+
+    Args:
+        root: The folder the harness is installed in.
+        skip: Paths the uninstall has handled already.
 
     Returns:
-        The warnings; empty when no anchor holds a block.
+        The warnings; empty when no such file holds a block.
     """
     warnings: list[MaterializationResult] = []
     for relative in BOLT_ON_ANCHORS:
@@ -373,15 +393,18 @@ def _shared_and_replaced(entry: LedgerTarget) -> bool:
 def prune_history(
     harness_name: str, *, keep: int = BACKUP_KEEP, dry_run: bool = False
 ) -> RetentionReport:
-    """Bound *harness_name*'s ledger and backup sets to the newest *keep*.
+    """Trim a harness's ledger and backup sets to the newest ones.
 
-    Compacts the ledger (see :func:`install_ledger.compact_records`), then
-    removes the harness's backup sets under ``BACKUP_ROOT/<timestamp>/`` beyond
-    the newest *keep*. A set is never removed while a kept ledger record, or
-    the latest install record of any install root, references it, so every
-    kept install, and the latest one in particular, can still be rolled back.
-    A timestamp directory left empty is removed too. With *dry_run* nothing
-    is changed and the report says what a real pass would do.
+    The ledger is compacted first (see :func:`install_ledger.compact_records`).
+    Then the harness's older backup sets under ``BACKUP_ROOT/<timestamp>/`` are
+    removed, and a timestamp folder that this leaves empty. A set stays while a
+    kept ledger record, or the latest install record of any root, refers to it,
+    so every kept install can still be rolled back.
+
+    Args:
+        harness_name: The harness.
+        keep: How many of the newest to keep.
+        dry_run: True to change nothing and report what a real pass would do.
 
     Returns:
         What was kept and what was removed, or would be.
@@ -437,11 +460,14 @@ def prune_history(
 
 
 def apply_retention(harness_name: str, *, keep: int = BACKUP_KEEP) -> None:
-    """Bound *harness_name*'s ledger and backup sets to the newest *keep*.
+    """Trim a harness's ledger and backup sets, without ever failing.
 
-    The automatic pass after every install, uninstall and rollback: it runs
-    :func:`prune_history` and is best-effort, so a retention failure never
-    fails the install, uninstall or rollback that triggered it.
+    It runs :func:`prune_history` after every install, uninstall and rollback,
+    whose own result a failure here must not change.
+
+    Args:
+        harness_name: The harness.
+        keep: How many of the newest to keep.
     """
     with contextlib.suppress(OSError, install_ledger.LedgerError):
         prune_history(harness_name, keep=keep)

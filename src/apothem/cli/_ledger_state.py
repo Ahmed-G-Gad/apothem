@@ -22,15 +22,17 @@ from apothem.lib.harness_registry import package_key_for_public_id
 def ledger_error(
     harness_id: str, exc: Exception, *, writing: bool = False
 ) -> _CliUserError:
-    """Return the error for a ledger that raised *exc* when it was read.
+    """Describe an install ledger that cannot be used.
 
-    With *writing*, the ledger reads well and *exc* came from opening it to add
-    a record.
-
-    A damaged ledger has to be moved away before anything can record an install
+    A damaged ledger has to be moved away before an install can be recorded
     again. One the system will not open is not damaged: another program holds
-    it, or a permission is missing. *exc* names the file, which can be the one an
-    earlier release kept under another name for the harness.
+    it, or a permission is missing. The error names the file, which may be the
+    one an earlier release kept under another name.
+
+    Args:
+        harness_id: The harness, as the user types it.
+        exc: What reading or opening the ledger raised.
+        writing: Whether it could be read but not opened to add a record.
 
     Returns:
         The error, which names the file and says what to do.
@@ -53,10 +55,11 @@ def ledger_error(
 
 
 def ledger_problem(harness_id: str, *, writing: bool) -> _CliUserError | None:
-    """Return the error for *harness_id*'s ledger, or ``None`` when it can be used.
+    """Check whether a harness's ledger can be used.
 
-    *writing* says whether the command adds a record to it. An id the registry
-    does not know has no ledger.
+    Args:
+        harness_id: The harness, as the user types it. An unknown one has no ledger.
+        writing: Whether the command will add a record.
 
     Returns:
         The error of :func:`ledger_error`, or ``None``.
@@ -78,7 +81,11 @@ def ledger_problem(harness_id: str, *, writing: bool) -> _CliUserError | None:
 
 
 def require_ledger(harness_id: str, *, writing: bool) -> None:
-    """Raise when *harness_id*'s ledger cannot be used (see :func:`ledger_problem`).
+    """Stop the command when a harness's ledger cannot be used.
+
+    Args:
+        harness_id: The harness, as the user types it.
+        writing: Whether the command will add a record.
 
     Raises:
         _CliUserError: The ledger is damaged or cannot be opened.
@@ -97,10 +104,18 @@ def ledger_problem_row(
     fmt: str,
     no_color: bool,
 ) -> dict[str, object] | None:
-    """Return the failed row of a command that reports each harness by itself.
+    """Return the failed row of a command that goes on with the next harness.
 
-    ``verify`` and ``uninstall`` go on with the next harness. In plain output the
-    failure prints on standard error first.
+    ``verify`` and ``uninstall`` report each harness by itself. In plain output
+    the failure is printed on stderr first.
+
+    Args:
+        harness_id: The harness, as the user types it.
+        operation: The command's name, for the row.
+        output_path: Where the harness keeps its configuration, for the row.
+        writing: Whether the command will add a record.
+        fmt: The output format, ``plain`` or ``json``.
+        no_color: Whether to print without color.
 
     Returns:
         The ``results`` row, or ``None`` when the ledger can be used.

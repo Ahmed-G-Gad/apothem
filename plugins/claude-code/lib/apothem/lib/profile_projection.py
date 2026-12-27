@@ -11,8 +11,7 @@ two surfaces a harness adapter materializes:
   adapters that render their own config file and own a file MCP surface.
 
 Every adapter install path routes through :func:`project` so the shared profile
-genuinely reaches harness output — the fix for the core-thesis gap where the
-profile was validated and then discarded.
+reaches what the harness reads.
 """
 
 from __future__ import annotations
@@ -61,12 +60,14 @@ _MANAGED_BLOCK_NOTE = (
 class ProjectedSurfaces:
     """The surfaces a harness adapter materializes from the shared profile.
 
-    ``managed_block_body`` is the Markdown folded into an instruction anchor
-    (identity / preferences / rules / opted-in behaviors / an MCP-server
-    reference list). The MCP inventory is *materialized* into native config only
-    by the adapters that render their own config file (opencode, qwen_code,
-    hermes), via the ``mcp_servers_for`` / ``render_mcp_*`` helpers; for every
-    other adapter it appears as instruction-context reference in this block.
+    The MCP inventory is *materialized* into native config only by the adapters
+    that render their own config file (opencode, qwen_code, hermes), via the
+    ``mcp_servers_for`` / ``render_mcp_*`` helpers. For every other adapter it
+    appears as an instruction-context reference in the managed block.
+
+    Attributes:
+        managed_block_body: The Markdown folded into an instruction anchor: identity,
+            preferences, rules, opted-in behaviors and a list of the MCP servers.
     """
 
     managed_block_body: str
@@ -75,11 +76,13 @@ class ProjectedSurfaces:
 def project(profile_for_harness: dict[str, Any], harness_id: str) -> ProjectedSurfaces:
     """Project a per-harness-resolved profile into the managed-block surface.
 
-    *profile_for_harness* is the output of ``CanonicalProfile.for_harness(...)``:
-    a merged dict carrying identity / preferences / rules / seriousness /
-    enforcement / mcp_servers. *harness_id* is the public adapter id: on a
-    harness where Apothem registers no session-start hook, the body asks the
-    assistant to state the setup itself (:func:`has_session_start_hook`).
+    Args:
+        profile_for_harness: The output of ``CanonicalProfile.for_harness(...)``: a
+            merged dict of identity, preferences, rules, seriousness, enforcement and
+            mcp_servers.
+        harness_id: The public adapter id. On a harness where Apothem registers no
+            session-start hook, the body asks the assistant to state the setup itself
+            (:func:`has_session_start_hook`).
 
     Returns:
         The surfaces, holding the body of the managed block without its markers.
@@ -221,14 +224,18 @@ def orchestration_lines(
 ) -> list[str]:
     """Render the orchestration settings as the managed block's bullet lines.
 
-    *orchestration* is ``OrchestrationConfig.to_dict()``. The lines carry the
-    values the rules read (``model-routing``, ``agent-orchestration``,
-    ``context-management-protocol``), so the agent never has to guess them.
-    Without a *session_hook* no hook can show the setup, so while
-    ``notify_setup`` is on one line asks the assistant to state it. *controls* are
-    the harness's lines from
-    :func:`~apothem.lib.harness_model_controls.control_lines`, shown while the
-    blender is on.
+    The lines carry the values the rules read (``model-routing``,
+    ``agent-orchestration``, ``context-management-protocol``), so the agent
+    never has to guess them.
+
+    Args:
+        orchestration: ``OrchestrationConfig.to_dict()``.
+        session_hook: The harness runs Apothem's session-start hook, which shows the
+            setup. Without it no hook can, so while ``notify_setup`` is on one line asks
+            the assistant to state it.
+        controls: The harness's lines from
+            :func:`~apothem.lib.harness_model_controls.control_lines`, shown while the
+            blender is on.
 
     Returns:
         Markdown bullet lines, without newlines.
@@ -301,6 +308,7 @@ def orchestration_lines(
 
 
 def _setting_value(value: object) -> str:
+    """Return one setting's value as the managed block writes it."""
     if value is None:
         return "none"
     if isinstance(value, bool):
@@ -508,6 +516,10 @@ def render_mcp_opencode(
       OpenCode sets for an ``opencode`` command stays rather than the entry's
       value (v1.19.5 ``packages/opencode/src/mcp/index.ts:354``; v2.2.6
       ``packages/core/src/mcp/client.ts:334-337``).
+
+    Args:
+        servers: Server name -> the profile's entry, as ``McpServer.to_dict()`` gives
+            it.
 
     Returns:
         Server name -> native entry, in the order given.

@@ -1,8 +1,6 @@
 # Makefile — Apothem build / validate / release runner.
 #
-# Make is the canonical orchestration surface for every cross-tool target.
-# Each target invokes the tool
-# in scripts/ or pytest at the canonical entry point.
+# Each target runs the script in scripts/, or pytest, that owns the work.
 #
 # Usage: `make <target>`. Run `make help` for a rendered target list.
 
@@ -20,7 +18,7 @@ VALIDATE     ?= $(PYTHON) scripts/dev/validate_ecosystem.py
         validate-ecosystem audit release plans-doctor \
         ai-surfaces-doctor benchmarks clean
 
-# ----- meta ----------------------------------------------------------
+# Meta
 
 help:
 	@echo "apothem — Make targets"
@@ -44,7 +42,7 @@ help:
 	@echo "  release                Extract release notes for the current tag."
 	@echo "  clean                  Remove __pycache__ / .pytest_cache / .mypy_cache / .ruff_cache / .hypothesis / *.egg-info caches."
 
-# ----- install / uninstall / update (delegate to host-OS scripts) ----
+# Install / uninstall / update (delegate to host-OS scripts)
 
 install:
 	@if command -v bash >/dev/null 2>&1; then bash scripts/installer/install.sh; else pwsh -NoProfile -File scripts/installer/install.ps1; fi
@@ -55,7 +53,7 @@ uninstall:
 update:
 	@if command -v bash >/dev/null 2>&1; then bash scripts/installer/update.sh; else pwsh -NoProfile -File scripts/installer/update.ps1; fi
 
-# ----- code-craft surface --------------------------------------------
+# Code-craft surface
 
 lint:
 	$(RUFF) check .
@@ -72,7 +70,7 @@ test:
 test-fast:
 	$(PYTEST) --fast
 
-# ----- conformity surface --------------------------------------------
+# Conformity surface
 
 validate:
 	$(CONFORMITY) --all --strict
@@ -101,7 +99,7 @@ benchmarks:
 	$(PYTHON) src/apothem/benchmarks/bench_tests.py
 	$(PYTHON) src/apothem/benchmarks/bench_install.py
 
-# ----- release -------------------------------------------------------
+# Release
 
 # Release version is read from the single source of truth (pyproject.toml);
 # override on demand with `make release VERSION=X.Y.Z`. Mirrors the CI
@@ -114,7 +112,7 @@ release:
 		--changelog CHANGELOG.md \
 		--output release-notes.md
 
-# ----- maintenance ---------------------------------------------------
+# Maintenance
 
 clean:
 	@find . -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true

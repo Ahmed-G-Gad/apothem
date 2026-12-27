@@ -90,7 +90,10 @@ def _quoted(path: str) -> str:
 
 
 def dependency_error(missing: list[tuple[str, str]]) -> dict[str, object]:
-    """Build the structured error object for missing host prerequisites.
+    """Describe the missing packages as a structured error.
+
+    Args:
+        missing: The import name and the pip requirement of each package.
 
     Returns:
         The error object that JSON output carries under ``error``.
@@ -121,7 +124,11 @@ def dependency_error(missing: list[tuple[str, str]]) -> dict[str, object]:
 def report_missing_prerequisites(
     missing: list[tuple[str, str]], argv: list[str]
 ) -> int:
-    """Print the missing-prerequisite error in the requested format; return the exit code.
+    """Print the error in the format *argv* asks for; return the exit code.
+
+    Args:
+        missing: The import name and the pip requirement of each package.
+        argv: The command line, which may ask for JSON.
 
     Returns:
         The exit code for an expected error.

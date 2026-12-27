@@ -107,8 +107,8 @@ class TestDetectOrphans:
         assert detect_orphans(graph) == {}
 
     def test_unbound_hook_with_no_inbound_edge_is_orphan(self) -> None:
-        # A hook bound to no event and referenced by nothing is a genuine
-        # Refine/Remove candidate — the signal the report is meant to surface.
+        # A hook bound to no event and referenced by nothing is a Refine/Remove
+        # candidate, which is what the report is meant to surface.
         hook = {
             "id": "hooks/messages/dead.md",
             "kind": KIND_HOOK,

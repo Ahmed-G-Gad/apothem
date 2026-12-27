@@ -1,10 +1,10 @@
 """oidc-trusted-publishing-grep against its documented fixtures.
 
 The fail fixture's README documents four drift classes for the npm workflow,
-including ``legacy-token-secret-reference`` for ``secrets.NPM_TOKEN``, but the
-validator only implemented the token check for PyPI, and no test ran the
-fixtures, so the gap went unnoticed while the live npm workflow kept a
-``NODE_AUTH_TOKEN`` path beside OIDC trusted publishing.
+including ``legacy-token-secret-reference`` for ``secrets.NPM_TOKEN``. Running the
+fixtures shows that the validator implements each class for npm as well as for
+PyPI, so a workflow that keeps a ``NODE_AUTH_TOKEN`` path beside OIDC trusted
+publishing is reported.
 """
 
 from __future__ import annotations

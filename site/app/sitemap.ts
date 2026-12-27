@@ -10,28 +10,16 @@ import {
 } from '@/lib/i18n';
 import { authoredSlugs } from '@/lib/translated-pages';
 
-/**
- * Sitemap generator for the Apothem documentation site.
- *
- * Next.js App Router emits this as `/sitemap.xml` (the `Sitemap:` line in
- * `public/robots.txt` points here). The file enumerates every routed page —
- * the landing page, the docs index, and every authored docs page across the
- * routed locales — as an absolute URL under `SITE_URL`.
- *
- * The enumeration deliberately mirrors the routing strategy in `lib/source.ts`
- * + `lib/translated-pages.ts`: English pages come from `source.getPages()`
- * (the source-locale tree), while non-default locales contribute ONLY their
- * genuinely-authored translations via `authoredSlugs()`. Using
- * `source.getPages('<locale>')` directly would enumerate the entire English
- * fallback tree for each seeded locale and flood the sitemap with locale URLs
- * that have no real translation — the EN-only-drift the i18n discipline
- * forbids. Each entry carries `alternates.languages` (hreflang) derived from
- * `buildAlternates`, so search engines see the symmetric cross-locale cluster.
- */
+// Next.js writes the result to `/sitemap.xml`, which `public/robots.txt` names. It
+// lists the landing pages, the docs index and every docs page, as absolute URLs
+// under `SITE_URL`.
+//
+// English pages come from the content loader. Another language's pages come from its
+// files (`authoredSlugs()`), because `source.getPages('<locale>')` also returns the
+// English page for each one that has no translation. Each entry carries the page's
+// alternate-language links from `buildAlternates`.
 
-// The site builds with `output: export` (static HTML export), so the sitemap
-// route must be statically generated at build time rather than served
-// dynamically. This emits a single `/sitemap.xml` into the export output.
+/** A static export needs the sitemap built with the site, not on request. */
 export const dynamic = 'force-static';
 
 /** The locale-agnostic docs paths that are not real indexable routes. */
@@ -61,9 +49,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   add('/');
   add('/docs');
 
-  // 1b. Every localized landing page — app/[lang]/page.tsx statically generates
-  //     one per routed non-default locale at `/<lang>`. Without these the
-  //     localized homepages (reachable, HTTP 200) are invisible to crawlers.
+  // 1b. The landing page of every other language, at `/<lang>`
+  //     (app/[lang]/page.tsx).
   for (const lang of ROUTED_NON_DEFAULT_LOCALES) {
     add(`/${lang}`);
   }
@@ -75,8 +62,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     add(page.url);
   }
 
-  // 3. Every authored non-default-locale docs page, by its routed URL. Only
-  //    genuinely-translated slugs are emitted (no English-fallback duplicates).
+  // 3. Every translated docs page, by its own URL; a page that falls back to
+  //    English is left out.
   for (const lang of ROUTED_NON_DEFAULT_LOCALES) {
     for (const slug of authoredSlugs(lang)) {
       const page = source.getPage(slug, lang);

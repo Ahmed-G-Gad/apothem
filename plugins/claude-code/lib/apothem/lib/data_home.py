@@ -1,7 +1,7 @@
 """Shared data-home resolution for the memory, contexts, learning, and plans surfaces.
 
 Every base directory receives ONE Apothem-owned working directory shared across
-every installation target. The operator's durable memory records, injectable
+every installation target. The user's durable memory records, injectable
 context fragments, and captured learning signals live in that single home — a
 write under one harness is visible to every other harness sharing the base. This
 module derives the home deterministically from a base directory and the
@@ -260,7 +260,7 @@ def plans_root(*, base: Path, directory_name: str = ".apothem") -> Path:
 
     Consumed by the statusline renderer (:mod:`apothem.statuslines.render`) to
     resolve the plans tree; a legacy ``<project-root>/.plans`` tree is no longer
-    canonical — operators upgrade it via ``apothem migrate-workspace``.
+    canonical — users upgrade it via ``apothem migrate-workspace``.
 
     Args:
         base: The base directory the working directory sits beneath — the

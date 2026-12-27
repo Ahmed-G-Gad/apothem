@@ -1,19 +1,18 @@
-"""Clean-env built-wheel install + profile-validation smoke test (C5 / PK-4).
+"""Clean-env built-wheel install + profile-validation smoke test.
 
 Builds the wheel, installs it into an isolated fresh venv with NO source tree on
 the path, then validates a real profile end-to-end (loads the packaged profile
 schema, runs the jsonschema validator with a FormatChecker, crawling the
-draft-2020-12 meta-schema). This is the regression guard that the distributed
-wheel is genuinely installable + functional from a clean environment — catching
-missing packaged schema data, broken entry points, or unresolved deps that the
-source-tree clean-install gate (which runs with the source on the path) cannot.
+draft-2020-12 meta-schema). It shows that the distributed wheel installs and
+works from a clean environment, and it catches missing packaged schema data,
+broken entry points, or unresolved deps that the source-tree clean-install gate
+(which runs with the source on the path) cannot.
 
-Note on C5 scope: a pip-installed wheel resolves ``import jsonschema`` to the
-DECLARED ``jsonschema`` dependency (a real third-party package), not ``apothem._vendor``
+A pip-installed wheel resolves ``import jsonschema`` to the DECLARED ``jsonschema`` dependency (a real third-party package), not ``apothem._vendor``
 (which is only used via the npx ``PYTHONPATH=[_vendor, src]`` path, off the
 source tree — never the wheel). So validation here does not crash on missing
 vendored data; vendored-data *completeness* in the artifact is guarded by
-``test_wheel_payload`` (archive membership) instead. See PLAN-NOTES PK-4.D1.
+``test_wheel_payload`` (archive membership) instead.
 """
 
 from __future__ import annotations
@@ -79,6 +78,7 @@ _VALIDATE_SNIPPET: Final[str] = (
 
 
 def _build_wheel(tmp_path: Path) -> Path:
+    """Build the wheel from this checkout and return its path."""
     if importlib.util.find_spec("build") is None:
         pytest.skip("python build module unavailable on this host")
     out = tmp_path / "dist"

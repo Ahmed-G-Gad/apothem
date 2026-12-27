@@ -36,6 +36,7 @@ _FULL_BINDINGS = """
 
 
 def _gate(*args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
+    """Run the gate as a user does, in advisory mode whatever the host's setting is."""
     env = dict(os.environ, PYTHONPATH=str(_REPO_ROOT / "src"))
     env.pop("APOTHEM_CONFORMITY_STRICT", None)
     return subprocess.run(

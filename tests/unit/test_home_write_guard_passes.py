@@ -230,7 +230,7 @@ def test_a_tmp_path_write_and_the_checkout_stay_allowed_beside_the_retired_file(
 def test_an_open_claw_uninstall_is_refused_before_a_workspace_outside_its_folder(
     home: Path, profile: Path
 ) -> None:
-    """A workspace the operator moved out of ``~/.openclaw`` keeps its rules file.
+    """A workspace the user moved out of ``~/.openclaw`` keeps its rules file.
 
     The uninstall strips Apothem's block from each workspace's rules file before
     it changes ``openclaw.json``. With the native config protected, it is refused

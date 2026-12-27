@@ -77,22 +77,47 @@ _DOC_FILES = frozenset({"README.md", "AGENTS.md"})
 
 @dataclass(frozen=True)
 class Row:
-    """The measurements of one command."""
+    """What was measured of one command.
+
+    Attributes:
+        name: The command.
+        shadowed: Whether a native skill of the same name ships in its place.
+        source_bytes: The size of the command's source file.
+        plugin_bytes: The size of its ``SKILL.md`` in the plugin tree, which has no note
+            about the install's folders.
+        engine_bytes: The size of its ``SKILL.md`` in the plugin copy ``apothem
+            install`` writes, with that note.
+        reference_bytes: The size of its reference files together.
+        reference_count: How many reference files it has.
+        step_files: How many steps were moved into such files.
+        moved_sections: The sections that were moved.
+        budget_bytes: The size the split may use for ``SKILL.md``.
+        headroom_bytes: The budget less *plugin_bytes*; negative when it is over.
+        headroom_warning: Whether fewer than :data:`HEADROOM_WARN_BYTES` are left.
+        fits_cap: Whether *engine_bytes* is within the cap.
+        fits_cap_long_root: The same for an install folder whose path is
+            :data:`CHECK_ROOT_LENGTH` characters long.
+        est_tokens: The estimated number of tokens of the installed file.
+        fits_window: Whether that is within what stays after a context compaction.
+        lines: The number of lines of ``SKILL.md``.
+        restore_ok: Whether the split files give back the source.
+        unfold_ok: Whether the header lost only Apothem's own fields.
+    """
 
     name: str
-    shadowed: bool  # a native skill of the same name is what ships
+    shadowed: bool
     source_bytes: int
-    plugin_bytes: int  # SKILL.md in the plugin tree (no note)
-    engine_bytes: int  # SKILL.md in the CLI install's plugin copy (with the note)
+    plugin_bytes: int
+    engine_bytes: int
     reference_bytes: int
     reference_count: int
     step_files: int
     moved_sections: tuple[str, ...]
     budget_bytes: int
-    headroom_bytes: int  # budget minus plugin_bytes; negative means over budget
+    headroom_bytes: int
     headroom_warning: bool
-    fits_cap: bool  # engine_bytes within the cap
-    fits_cap_long_root: bool  # the same under a 120-character install root
+    fits_cap: bool
+    fits_cap_long_root: bool
     est_tokens: int
     fits_window: bool
     lines: int
@@ -102,14 +127,23 @@ class Row:
 
 @dataclass(frozen=True)
 class NativeRow:
-    """A native skill, listed for information."""
+    """What was measured of one native skill.
+
+    Attributes:
+        name: The skill.
+        bytes: The size of its ``SKILL.md``.
+        lines: Its number of lines.
+        ceiling: The size it is allowed above the cap, or None without an exception.
+        over_cap: Whether it is over the cap.
+        ok: Whether it is within the cap, or over it and within its ceiling.
+    """
 
     name: str
     bytes: int
     lines: int
-    ceiling: int | None  # the pinned over-cap ceiling, when there is one
+    ceiling: int | None
     over_cap: bool
-    ok: bool  # within the cap, or over it within its pinned ceiling
+    ok: bool
 
 
 def _size(text: str) -> int:
@@ -264,6 +298,7 @@ def problems(
 
 
 def _table(rows: Sequence[Row], natives: Sequence[NativeRow], limit: int) -> str:
+    """Render the rows as a text table, largest command first, with the totals below."""
     out = [
         f"{'command':22s} {'source':>7s} {'plugin':>7s} {'cli':>7s} "
         f"{'refs B':>7s} {'refs':>4s} {'steps':>5s} {'room':>6s} {'tok':>5s} "

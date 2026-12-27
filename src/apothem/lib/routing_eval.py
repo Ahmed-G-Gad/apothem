@@ -81,7 +81,13 @@ _FAILURE: Final[str] = "error"
 
 @dataclass(frozen=True)
 class UsageRecord:
-    """One assistant message's token use; ``message_id`` is None when unnamed."""
+    """One assistant message's token use.
+
+    Attributes:
+        model: The model id the transcript names.
+        tokens: The count for each of :data:`TOKEN_FIELDS`.
+        message_id: The message's id, or None when the transcript gives none.
+    """
 
     model: str
     tokens: Mapping[str, int]
@@ -97,9 +103,13 @@ class UsageRecord:
 class Outcome:
     """One finished step: the model or tier that ran it, and whether it worked.
 
-    ``key`` deduplicates the same step seen in two files (a tool call id, or an
-    execution signal's ``id``); ``None`` counts every time. ``session`` is the
-    harness session the step ran in, when known.
+    Attributes:
+        succeeded: True when the step worked.
+        model: The model that ran it, when known.
+        tier: The tier that ran it, when the source names tiers and no models.
+        key: What deduplicates the same step seen in two files (a tool call id, or an
+            execution signal's ``id``); ``None`` counts every time.
+        session: The harness session the step ran in, when known.
     """
 
     succeeded: bool
@@ -111,7 +121,15 @@ class Outcome:
 
 @dataclass
 class TierUsage:
-    """Token totals and outcomes for one tier (or the unmapped bucket)."""
+    """Token totals and outcomes for one tier (or the unmapped bucket).
+
+    Attributes:
+        messages: How many assistant messages ran on the tier.
+        tokens: The total for each of :data:`TOKEN_FIELDS`.
+        models: The model ids seen.
+        succeeded: How many steps worked.
+        failed: How many did not.
+    """
 
     messages: int = 0
     tokens: dict[str, int] = field(
@@ -133,14 +151,22 @@ class TierUsage:
         return self.succeeded / counted if counted else None
 
     def count(self, outcome: Outcome) -> None:
-        """Count *outcome* in this bucket."""
+        """Count *outcome* in this bucket.
+
+        Args:
+            outcome: A step that ran on this tier.
+        """
         if outcome.succeeded:
             self.succeeded += 1
         else:
             self.failed += 1
 
     def add(self, record: UsageRecord) -> None:
-        """Count *record* in this bucket."""
+        """Count *record* in this bucket.
+
+        Args:
+            record: A message that ran on this tier.
+        """
         self.messages += 1
         self.models.add(record.model)
         for name, value in record.tokens.items():
@@ -161,7 +187,15 @@ class TierUsage:
 
 @dataclass(frozen=True)
 class BaselineRun:
-    """A run made on one model, read to compare outcomes with the routed run."""
+    """A run made on one model, read to compare outcomes with the routed run.
+
+    Attributes:
+        files: The transcripts read.
+        total_tokens: All their tokens together.
+        cost: What those tokens cost at the baseline tier.
+        succeeded: How many steps worked.
+        failed: How many did not.
+    """
 
     files: tuple[str, ...]
     total_tokens: int
@@ -189,7 +223,25 @@ class BaselineRun:
 
 @dataclass(frozen=True)
 class RoutingReport:
-    """The comparison for one set of transcripts."""
+    """The comparison for one set of transcripts.
+
+    Costs are relative, in the unit the profile's ``relative_cost`` uses, not in
+    money.
+
+    Attributes:
+        files: The transcripts read.
+        tiers: Tier -> its use. :data:`UNMAPPED` holds the models no tier names.
+        relative_cost: The cost of one token on each tier, as given.
+        baseline_tier: The tier the comparison prices every token at.
+        routed_cost: The cost with each message on the tier that ran it.
+        baseline_cost: The cost with every message on the baseline tier.
+        skipped_lines: Lines that could not be read.
+        repeated_messages: Messages seen again in another file and counted once.
+        signal_files: The execution-signal files read.
+        overlapping_signals: Signals for a step the transcripts already gave.
+        other_session_signals: Signals left out because they belong to another session.
+        baseline_run: The single-model run to compare with, when one was given.
+    """
 
     files: tuple[str, ...]
     tiers: Mapping[str, TierUsage]
@@ -257,6 +309,9 @@ def expand_paths(paths: Iterable[Path]) -> list[Path]:
     A folder is searched recursively, so a session's subagent transcripts are
     included. The result is sorted and has no duplicates.
 
+    Args:
+        paths: Transcript files, folders, or both.
+
     Returns:
         The files in path order; a path that does not exist adds nothing.
     """
@@ -270,6 +325,7 @@ def expand_paths(paths: Iterable[Path]) -> list[Path]:
 
 
 def _usage_tokens(usage: Mapping[str, object]) -> dict[str, int]:
+    """Return each of :data:`TOKEN_FIELDS` from *usage*, 0 for a missing or bad one."""
     tokens: dict[str, int] = {}
     for name in TOKEN_FIELDS:
         value = usage.get(name)
@@ -358,6 +414,10 @@ def tier_for_model(model: str, tiers: Mapping[str, str | None]) -> str:
     the id (a dated model id under an undated alias), or when the id is a
     family alias made of whole parts of the model id (see :func:`_names_model`).
     The longest matching id wins, so a specific id beats a shorter alias.
+
+    Args:
+        model: The model id a transcript names.
+        tiers: Tier -> model id or alias, or None for a tier that names none.
 
     Returns:
         A name from :data:`ROUTING_TIERS`, or :data:`UNMAPPED`.
@@ -486,6 +546,9 @@ def read_execution_signals(path: Path) -> tuple[list[Outcome], int]:
 
 def read_session_ids(paths: Iterable[Path]) -> frozenset[str]:
     """Return every ``sessionId`` named in the transcripts at *paths*.
+
+    Args:
+        paths: The transcript files. A line that is not JSON is passed over.
 
     Returns:
         The distinct ids; empty when no line names one.
@@ -637,15 +700,23 @@ def evaluate(
 
     A model no tier names is priced at the baseline tier in both columns, so it
     neither adds nor removes a saving; the report lists it under
-    :data:`UNMAPPED` so the map can be completed. A message id seen in more
-    than one file counts once (see the module docstring). Tool results in the
-    transcripts and the outcomes in *signals* (execution-signal files) are
-    counted per tier, a signal only for a step the transcripts did not give
-    (see :func:`_new_signals`); *baseline_run* names transcripts of a
-    single-model run whose cost and success rate are reported next to the routed
-    run's, and whose sessions' signals are never counted for the routed run. With
-    *only_transcript_sessions*, a signal counts only when its session is in the
-    given transcripts: pass it for a file that holds every session of a project.
+    :data:`UNMAPPED` so the map can be completed. A message id seen in more than
+    one file counts once (see the module docstring).
+
+    Args:
+        paths: The routed run's transcripts. Their tool results are counted as outcomes
+            per tier.
+        tiers: Tier -> model id or alias, or None for a tier that names none.
+        relative_cost: The cost of one token on each tier.
+        baseline_tier: The tier to compare with.
+        signals: Execution-signal files, whose outcomes are counted per tier. A signal
+            counts only for a step the transcripts did not give (see
+            :func:`_new_signals`).
+        baseline_run: Transcripts of a single-model run whose cost and success rate are
+            reported next to the routed run's. Its sessions' signals are never counted
+            for the routed run.
+        only_transcript_sessions: Count a signal only when its session is in the given
+            transcripts: pass it for a file that holds every session of a project.
 
     Returns:
         The token counts, costs and success rates per tier, with the counts of what was

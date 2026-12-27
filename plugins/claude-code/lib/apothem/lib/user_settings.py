@@ -23,8 +23,11 @@ from apothem.lib.tool_presence import expand_path
 class UserSetting:
     """One top-level key of a tool's user settings file, and the value to give it."""
 
+    #: The tool's name, for messages.
     tool: str
+    #: The setting's name.
     key: str
+    #: The value an install writes.
     value: bool
     #: The settings file, starting with a token :func:`expand_path` knows.
     path: str

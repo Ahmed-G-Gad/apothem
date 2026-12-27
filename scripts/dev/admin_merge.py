@@ -151,6 +151,7 @@ def admin_merge(pr_number: int, repo: str | None = None) -> None:
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Read the pull request's number and, optionally, the repository."""
     parser = argparse.ArgumentParser(
         description="Solo-maintainer self-merge ceremony (temp-toggle).",
     )

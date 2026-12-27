@@ -87,7 +87,7 @@ def _rendered_template_text(
     ``${PROJECT_ROOT}`` tokens exactly as the install pass did, so the
     surgical uninstall can recognize Apothem's on-disk contribution
     byte-for-byte. Returns ``""`` when the source is absent (nothing for the
-    structured stripper to match — operator content is then preserved).
+    structured stripper to match — user content is then preserved).
     """
     src = resolve_source(entry.source)
     if not src.is_file():
@@ -110,68 +110,68 @@ def run_uninstall(
     project_root: Path | None = None,
     prior_results: tuple[MaterializationResult, ...] = (),
 ) -> list[MaterializationResult]:
-    """Remove Apothem-generated targets declared for *harness_name*.
+    """Remove what Apothem installed for a harness.
 
-    ``write_text`` / ``sentinel_merge`` operator-owned targets are cleaned
-    surgically: only Apothem's contribution is stripped (the managed block of
-    a Markdown anchor; Apothem's keys / hook handlers in JSON and YAML), the
-    operator's prose and keys survive, and a file left with Apothem-only
-    content is deleted. The file is backed up first, never to a ``.bak``
-    sibling. Directory surfaces are cleaned child by child, each only as far
-    as the install record shows Apothem wrote it (see :func:`remove_written`):
-    a file goes only while it has the recorded SHA-256, so one the operator
-    added or changed stays, with a warning.
+    A file of the user's, written with ``write_text`` or ``sentinel_merge``,
+    loses only Apothem's part: the managed block of a Markdown file, Apothem's
+    keys and hook handlers in JSON and YAML. The user's text and keys stay, and
+    a file left with nothing else is deleted. Each file is backed up first,
+    under the backup root and never as a ``.bak`` next to it. A folder is
+    cleaned child by child, each only as far as the install record shows that
+    Apothem wrote it (see :func:`remove_written`): a file goes only while it has
+    the recorded SHA-256, so one the user added or changed stays, with a
+    warning.
 
-    The pass is ledger-driven: the latest install record for this harness+root
-    is the source of truth for which single-file targets were actually written,
-    so manifest drift after install cannot strand or over-remove them (a target
-    added to the manifest later is untouched; a recorded target removed from the
-    manifest is still cleaned). Tree/discovery surfaces are enumerated from the
-    manifest's install and ``retired`` entries and the source, plus what an
-    earlier release wrote for a member that no longer ships (see
-    :func:`~.install_driver_retire.remove_unshipped`); a child the record
-    does not list stays. A record
-    written before file digests existed, or no record at all (a pre-ledger
-    install), proves nothing about the files, so those children stay too (see
-    :func:`remove_written` for when that leaves the uninstall unfinished). The
-    shared data home (memory / contexts / learning) is backed up and removed
-    only when last-referenced, at the home the latest install recorded (see
-    :func:`_data_home_for`). The directories the installs since the last
-    uninstall created are removed once empty. This harness's records under
-    another spelling of the root's folder are this install too (see
-    :func:`one_install`): what they list goes, and they end.
+    The latest install record for the harness and root says which single files
+    were written, so a manifest that changed since then neither strands nor
+    over-removes them. Folders come from the manifest's install and ``retired``
+    entries and the source, plus what an earlier release wrote for a member that
+    no longer ships (see :func:`~.install_driver_retire.remove_unshipped`); a
+    child the record does not list stays. A record without file digests, or no
+    record at all, proves nothing about the files, so those stay too (see
+    :func:`remove_written` for when that leaves the uninstall unfinished). This
+    harness's records under another spelling of the folder belong to the install
+    (see :func:`one_install`): what they list goes, and they end.
 
-    A ``kind="uninstall"`` record is appended only when
-    no removal errored and nothing Apothem wrote stays behind a link;
-    otherwise, and when the pass raises, an ``uninstall-incomplete`` record is
-    appended instead (see :func:`record_uninstall`): the install stays
-    active, so verify, status, rollback and a second uninstall keep operating
-    against it. A pass stopped by an error or Ctrl-C appends that record
-    even when it had changed nothing (a refusal, below, does not). A
-    native-config uninstall stopped at its settings-file step, before this
-    pass, appends one only when the step before it changed or backed up a
-    file, and one whose first step reports an error appends one in any case
-    (see :func:`~.wrapper_factories.make_native_config_uninstall`); the
-    install stays active either way. Either record references every backup
-    the uninstall took, including those in *prior_results*: removals the
-    caller made just before this pass, such as a native config stripped of
-    Apothem's keys. An error in *prior_results* also makes the uninstall
-    unfinished. An ordinary error that stops the pass is raised as a
-    :class:`MaterializationError`, with the error as its cause, whose ``run``
-    holds *prior_results*, this pass's results and what its removals kept
-    (see :func:`~.install_driver_outcome.left_before_a_stop`): the CLI then
-    reports what the caller's steps and this pass did before it stopped, a
-    file behind a link that a step before it found included.
+    The shared data home (memory, contexts, learning) is backed up and removed
+    only when no other harness uses it, at the place the latest install recorded
+    (see :func:`_data_home_for`). The folders that the installs since the last
+    uninstall created are removed once empty.
+
+    The pass ends with an ``uninstall`` record only when no removal failed and
+    nothing Apothem wrote stays behind a link. Otherwise, and when the pass
+    raises, it is ``uninstall-incomplete`` (see :func:`record_uninstall`): the
+    install stays active, so verify, status, rollback and a second uninstall
+    still work on it. A pass stopped by an error or Ctrl-C appends that record
+    even when it had changed nothing; a refusal, below, does not. For a harness
+    with a native configuration, a stop at the settings-file step before this
+    pass appends it only when the step before changed or backed up a file, or
+    itself reported an error (see
+    :func:`~.wrapper_factories.make_native_config_uninstall`). Either record
+    references every backup the uninstall took.
+
+    An ordinary error that stops the pass is raised as a
+    :class:`MaterializationError` caused by it. Its ``run`` holds the caller's
+    results, this pass's and what its removals kept (see
+    :func:`~.install_driver_outcome.left_before_a_stop`), so the command line
+    can report all of it.
 
     A refusal of the real-home guard (see :mod:`apothem.lib.home_write_guard`)
-    is raised as it is: it changed nothing in the protected folder. When the
-    pass, or the caller just before it, had already removed files elsewhere,
-    an ``uninstall-incomplete`` record is appended first, so their backups
-    stay referenced; a refusal before any removal records nothing, and a
-    failure to write that record does not replace the refusal (see
-    :func:`~.install_driver_outcome.record_before_refusal`). A project root
-    that is the account home is refused before the pass starts, and so is a
-    backup root or ledger in a protected folder.
+    is raised as it is, since it changed nothing in the protected folder. When
+    files elsewhere were already removed, an ``uninstall-incomplete`` record is
+    appended first, so that their backups stay referenced; a failure to write
+    that record does not replace the refusal (see
+    :func:`~.install_driver_outcome.record_before_refusal`). A project root that
+    is the account home is refused before the pass starts, and so is a backup
+    root or ledger in a protected folder.
+
+    Args:
+        harness_name: The adapter's folder name.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        prior_results: What the caller removed just before this pass, such as Apothem's
+            keys in a native configuration. Their backups are recorded with this pass's,
+            and an error among them leaves the uninstall unfinished.
 
     Returns:
         One result per removal, then a warning for each path the uninstall kept.
@@ -376,7 +376,7 @@ def _remove_installed(
             handled.add(_path_text(target))
             continue
         # Tree/discovery surfaces are reversed child-by-child against the Apothem
-        # source enumeration so operator-authored siblings survive — a path list
+        # source enumeration so user-authored siblings survive — a path list
         # cannot express that, so these stay manifest+source-driven. A name the
         # install filters out of this folder (statuslines/__init__.py) was never
         # Apothem's to write, so a file of that name is the user's and stays.
@@ -444,7 +444,7 @@ def _remove_installed(
 
     # Remove the directories the installs since the last uninstall created,
     # now that their contents are gone — only the empty ones, deepest first, so
-    # a directory still holding operator content or another harness's data
+    # a directory still holding user content or another harness's data
     # stays. The user-level folders an install that has let go of them created
     # go the same way: tidy leaves them here when the boundary is the home.
     created = {Path(path) for install in active for path in install.created_dirs}
@@ -467,16 +467,24 @@ def build_plan(
     harness_root: Path | None = None,
     project_root: Path | None = None,
 ) -> list[dict[str, str]]:
-    """Return *harness_name*'s propagation plan without writing anything.
+    """Return what an install of a harness would write, without writing.
 
     Each entry carries ``source`` (resolved on-disk path), ``target``
     (resolved against the supplied root), and ``mode``. When the relevant
     root is ``None`` the corresponding placeholder stays literal in the
-    target string so the operator sees the unresolved template form instead
+    target string so the user sees the unresolved template form instead
     of a misleading absolute path.
 
+    Args:
+        harness_name: The adapter's folder name.
+        harness_root: The harness folder. Without the root a target needs, its
+            placeholder stays in the text, so the reader sees the unfilled form instead
+            of a wrong absolute path.
+        project_root: The project folder.
+
     Returns:
-        One mapping per manifest entry, in the order they are applied.
+        One mapping per manifest entry, in the order they are applied, with ``source``
+        (its path on disk), ``target`` and ``mode``.
     """
     rules = _load_rules(harness_name)
     return [

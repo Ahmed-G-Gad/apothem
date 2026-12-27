@@ -84,6 +84,7 @@ def _current_digest(entry: propagation.InstallEntry) -> str:
 
 
 def _git(*args: str) -> subprocess.CompletedProcess[bytes] | None:
+    """Run git in this repository; return None when it cannot start."""
     try:
         return subprocess.run(  # fixed argv, no shell
             ["git", *args],  # git on PATH
@@ -129,6 +130,7 @@ def _require_release_tags() -> list[str]:
 
 
 def _target(*, created: bool | None) -> LedgerTarget:
+    """Return the record of a file, with *created* saying whether Apothem made it."""
     return LedgerTarget(
         path="/p/file.toml",
         mode="write_text",
@@ -138,6 +140,7 @@ def _target(*, created: bool | None) -> LedgerTarget:
 
 
 def _manifest(entry_fields: str) -> str:
+    """Return a manifest with one install entry and *entry_fields* added to it."""
     return (
         "harnesses:\n"
         "  demo:\n"
@@ -147,7 +150,7 @@ def _manifest(entry_fields: str) -> str:
     )
 
 
-# --- loader ---------------------------------------------------------------
+# Loader
 
 
 def test_text_digest_ignores_line_ending_style() -> None:
@@ -221,7 +224,7 @@ def test_earlier_digests_only_belong_to_operator_owned_write_text(fields: str) -
         )
 
 
-# --- removal --------------------------------------------------------------
+# Removal
 
 
 def test_current_template_copy_is_deleted() -> None:
@@ -421,7 +424,7 @@ def test_glm_uninstall_keeps_an_earlier_copy_without_an_install_record(
 def test_glm_second_uninstall_keeps_an_earlier_copy_the_operator_placed(
     tmp_path: Path,
 ) -> None:
-    # The first uninstall keeps the operator's file and closes the record, so
+    # The first uninstall keeps the user's file and closes the record, so
     # a second one runs without a record and must keep it too.
     old = _glm_earlier_text()
     project = tmp_path / "project"
@@ -452,7 +455,7 @@ def test_glm_uninstall_keeps_an_edited_earlier_copy(tmp_path: Path) -> None:
     assert provider.read_text(encoding="utf-8") == edited
 
 
-# --- guard: a shipped template change records the previous digest ----------
+# Guard: a shipped template change records the previous digest
 
 
 def test_plain_file_templates_carry_no_path_token() -> None:

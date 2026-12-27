@@ -78,7 +78,7 @@ def verdict(
     )
 
 
-# --- JSON envelope ----------------------------------------------------------
+# JSON envelope
 
 
 def test_emit_json_creates_its_own_output_directory(tmp_path: Path) -> None:
@@ -170,7 +170,7 @@ def test_record_to_dict_renames_fields_to_the_json_envelope_keys() -> None:
     assert payload["signals"]["eco_path_hits"] == 0
 
 
-# --- markdown mirror --------------------------------------------------------
+# Markdown mirror
 
 
 def test_emit_markdown_creates_its_own_output_directory(tmp_path: Path) -> None:
@@ -267,7 +267,7 @@ def test_emit_markdown_states_the_absence_of_recursive_and_orphan_cases(
 def test_emit_markdown_lists_unmappable_records_as_orphan_candidates(
     tmp_path: Path,
 ) -> None:
-    """Unmappable files are named individually for operator disposition."""
+    """Unmappable files are named individually for user disposition."""
     out = tmp_path / "provenance.md"
     orphan = record(path=".plans/s/lost.md", confidence=CONFIDENCE_UNMAPPABLE)
 

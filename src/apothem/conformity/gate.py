@@ -207,7 +207,7 @@ SCOPE_ENV_VAR: Final[str] = "APOTHEM_CONFORMITY_SCOPE"
 
 # Hooks-wide kill switch, shared with hooks/dispatch.py. The CLI install
 # registers this gate's --hook mode beside the dispatcher-routed hooks, so a
-# truthy value silences it too and an operator troubleshooting hooks turns
+# truthy value silences it too and a user troubleshooting hooks turns
 # every Apothem hook off with one variable.
 HOOKS_DISABLE_ENV: Final[str] = "APOTHEM_HOOKS_DISABLE"
 _TRUTHY: Final[frozenset[str]] = frozenset({"1", "true", "yes", "on"})
@@ -266,7 +266,7 @@ def _path_in_scope(target: Path | None, scope: Path) -> bool:
     Resolves *target* to its absolute canonical form, then walks up its
     parent chain looking for *scope*. When *target* is None (no write
     target supplied — e.g., a CLI mode invocation), returns True so the
-    matchers run as today; the short-circuit fires only on hook-mode
+    matchers run; the short-circuit fires only on hook-mode
     invocations with a resolvable out-of-scope target.
     """
     if target is None:
@@ -321,16 +321,16 @@ def scope_relative_path(target: Path) -> tuple[Path, Path] | None:
 
 
 # Harness runtime-state subtrees. Under each hook-capable harness root, these
-# top-level subtrees hold the harness's OWN operator-facing state, NOT
+# top-level subtrees hold the harness's OWN user-facing state, NOT
 # apothem-managed config:
 #   - ``projects/<hash>/`` --- per-project state: project-scoped auto-memory
 #     (``memory/MEMORY.md`` plus topic files), session transcripts, todo lists.
 #   - ``memory/`` --- the global (cross-project) auto-memory tier.
-# Both are owned by the operator and the harness; Apothem never materializes or
+# Both are owned by the user and the harness; Apothem never materializes or
 # manages them (Apothem's managed config lives in sibling subtrees: ``rules/``,
 # ``skills/``, ``agents/``, ``commands/``, ``hooks/``, ``output-styles/``,
 # ``statuslines/``, ``settings.json``). The hook exempts these subtrees so
-# per-Write dispatch does not block the operator's memory writes --- a
+# per-Write dispatch does not block the user's memory writes --- a
 # ``MEMORY.md`` index is provenance-less and frontmatter-less by the auto-memory
 # convention and would otherwise fail-close on ``orphan-output-grep`` /
 # ``frontmatter-grep``.
@@ -384,13 +384,15 @@ class _CheckCallable(Protocol):
         content: str,
         path: Path | None = None,
     ) -> Any:  # noqa: ANN401  # GrepResult instances are duck-typed across modules.
-        """Scan *content* and return that module's result dataclass.
+        """Scan *content* and return the module's own report.
 
-        Pre-conditions: ``content`` is the artifact body; ``path`` is its
-        location, or ``None`` when the body arrived over stdin and no path
-        context is available. Post-conditions: the return carries at least
-        ``passed`` and ``findings``; its concrete type varies per module, which
-        is why the annotation stays ``Any``.
+        Args:
+            content: The file's text.
+            path: Where the file is, or None when the text came over stdin.
+
+        Returns:
+            A report with at least ``passed`` and ``findings``. Its type differs per
+            module, so the annotation is ``Any``.
         """
         ...
 
@@ -540,7 +542,7 @@ EXIT_INTERRUPTED: Final[int] = 130
 _PERWRITE_FILE_SAMPLE_CAP: Final[int] = 10
 
 # Where the grep modules live. The orchestrator resolves them relative
-# to its own location so the hook works regardless of the operator's
+# to its own location so the hook works regardless of the user's
 # current working directory and of the layout the package is mounted in
 # (repo checkout ``src/apothem/conformity/`` or installed
 # ``<install-root>/apothem/conformity/`` — the modules and their
@@ -569,7 +571,7 @@ PROG: Final[str] = "conformity-gate"
 STRICT_ENV: Final[str] = "APOTHEM_CONFORMITY_STRICT"
 _STRICT_TRUTHY: Final[frozenset[str]] = frozenset({"1", "true", "yes", "on"})
 
-# --- Corpus per-Write runner: blocking vs advisory classification -----------
+# Corpus per-Write runner: blocking vs advisory classification
 #
 # The ``--all-perwrite`` mode routes every git-tracked file through every
 # per-Write matcher in ``GREP_MODULES`` (the corpus counterpart to the
@@ -579,7 +581,7 @@ _STRICT_TRUTHY: Final[frozenset[str]] = frozenset({"1", "true", "yes", "on"})
 # classified into exactly one of two disjoint sets:
 #
 #   - BLOCKING (``_BLOCKING_PER_WRITE_GREPS``): deterministic, low-false-
-#     positive matchers that are GREEN over the live tracked corpus today.
+#     positive matchers that are GREEN over the live tracked corpus.
 #     A finding from one of these under ``--strict`` fails the corpus run.
 #     The posture's governing principle: a matcher is blocking ONLY once it
 #     is green over the tracked corpus — never blocking-AND-failing.
@@ -587,14 +589,14 @@ _STRICT_TRUTHY: Final[frozenset[str]] = frozenset({"1", "true", "yes", "on"})
 #   - ADVISORY (``_ADVISORY_PER_WRITE_GREPS``): matchers whose findings are
 #     reported (so the drift is never silent) but do NOT gate, because they
 #     are high-false-positive against the shipped prose / code / config /
-#     docs corpus today. Each carries a one-line note in ``_ADVISORY_RATIONALE``
+#     docs corpus. Each carries a one-line note in ``_ADVISORY_RATIONALE``
 #     naming the work that would let it gate, so the classification is visible
 #     and testable. ``hedging`` stays advisory until the shipped rule and doc
 #     prose is rewritten; the remaining advisory
 #     members are matchers whose own ``check()`` fires structurally against
 #     legitimate non-target content the corpus enumerates (lockfile entropy,
 #     frontmatter-first Markdown, design-token literals, documented pattern
-#     references), not against a genuine defect a fix could clear here.
+#     references), not against a defect that a fix could clear.
 #
 # The two sets PARTITION ``GREP_MODULES`` — every per-Write matcher is in
 # exactly one, verified by ``_assert_perwrite_partition`` at import time so a
@@ -806,12 +808,17 @@ _CORPUS_BINARY_SUFFIXES: Final[frozenset[str]] = frozenset(
 
 @dataclass(frozen=True)
 class GrepInvocation:
-    """One grep's result plus its wall-clock timing.
+    """One validator's result, with the time it took.
 
-    ``error`` is non-None only when the matcher's load or ``check()`` raised;
-    such an invocation is recorded ``passed=True`` (fail-open isolation) so one
-    matcher's internal bug never fail-closes the operator's write, while the
-    error text is preserved in the report for diagnosis rather than swallowed.
+    Attributes:
+        grep: The validator's name.
+        passed: The verdict.
+        findings: Each finding as a mapping.
+        elapsed_seconds: How long the check ran.
+        over_budget: True when that is longer than its budget.
+        error: Set only when loading the validator or its ``check()`` raised. Such a run
+            is recorded as passed, so an internal bug never blocks the user's write,
+            and the error text stays in the report for diagnosis.
     """
 
     grep: str
@@ -824,11 +831,15 @@ class GrepInvocation:
 
 @dataclass(frozen=True)
 class OrchestratorReport:
-    """Aggregate result of one conformity-gate run.
+    """The result of one conformity-gate run.
 
-    Carries the overall pass verdict, the scanned path (``None`` in
-    corpus mode), the grep / pass / fail counts, and the per-grep
-    :class:`GrepInvocation` records.
+    Attributes:
+        passed: The verdict on the whole run.
+        path: The file scanned, or None in corpus mode.
+        grep_count: How many validators ran.
+        pass_count: How many passed.
+        fail_count: How many did not.
+        invocations: One entry per validator.
     """
 
     passed: bool
@@ -862,7 +873,7 @@ class OrchestratorReport:
 def _load_check(module_name: str) -> _CheckCallable:
     """Load `module_name.check` via importlib (memoized per module name).
 
-    Memoization is load-bearing for the corpus and per-file dispatch cost:
+    The cache keeps the corpus run and the per-file run affordable:
     ``run_orchestrator`` runs every matcher for a single write, and
     ``_run_all_perwrite`` runs every matcher against every tracked file, so an
     un-memoized loader re-executes each matcher module once per (file, matcher)
@@ -907,7 +918,7 @@ def _is_plan_suite_path(path: Path | None) -> bool:
 
     The sole canonical project-local plans location is ``.apothem/plans/`` (the
     shared Apothem working directory's plans child); a legacy ``.plans/`` tree
-    is no longer canonical — operators upgrade it via ``apothem
+    is no longer canonical — users upgrade it via ``apothem
     migrate-workspace``.
 
     Plan-suite artifacts are working state under ``.apothem/plans/**``
@@ -934,9 +945,9 @@ def _is_plan_suite_path(path: Path | None) -> bool:
     granularity by the directory-walking ``plan-suite-structure-grep``
     standalone validator, which runs over the whole tree in ``--all`` repo
     sweeps (CI + pre-commit). A directory-walker is the right shape for
-    suite-structure invariants; the per-Write content matcher is not. When a
-    per-Write plans matcher whose rule genuinely governs scratch-tier
-    content lands, this short-circuit can be narrowed reversibly.
+    suite-structure invariants; the per-Write content matcher is not. A
+    per-Write matcher whose rule does govern scratch content would need an
+    exception here.
     """
     if path is None:
         return False
@@ -944,7 +955,7 @@ def _is_plan_suite_path(path: Path | None) -> bool:
     # The sole canonical project-local plans home is ``.apothem/plans`` (the
     # shared Apothem working directory's plans child). Match the two-segment
     # adjacency, never a lone ``.apothem`` part — ``.apothem`` also holds
-    # operator memory/learning/contexts data, which is NOT plan-suite content.
+    # user memory/learning/contexts data, which is NOT plan-suite content.
     return any(
         parts[i] == ".apothem" and parts[i + 1] == "plans"
         for i in range(len(parts) - 1)
@@ -1003,7 +1014,7 @@ def run_orchestrator(
         try:
             check = _load_check(module_name)
             result = check(content, path)
-        except Exception as exc:  # noqa: BLE001, RUF100 - fail-open isolation boundary: one matcher's internal error (load failure or check() raise) must never fail-close the operator's write; the error is recorded on the invocation and surfaced, not swallowed silently
+        except Exception as exc:  # noqa: BLE001, RUF100 - fail-open isolation boundary: one matcher's internal error (load failure or check() raise) must never fail-close the user's write; the error is recorded on the invocation and surfaced, not swallowed silently
             error = f"{type(exc).__name__}: {exc}"
         elapsed = round(time.perf_counter() - start, 4)
         if error is not None:
@@ -1187,7 +1198,7 @@ def advisory_findings_present(payload: dict[str, object]) -> bool:
 
     Both ``--all`` (standalone validators) and ``--all-perwrite`` (per-Write
     corpus) emit this top-level boolean: True iff an advisory validator / matcher
-    reported a finding. The flag is the load-bearing handle a consumer reads to
+    reported a finding. A caller reads the flag to
     surface advisory drift WITHOUT consulting the gating verdict; it is kept
     separate from ``passed`` precisely because advisory drift is non-gating.
     """
@@ -1206,8 +1217,8 @@ def _strict_exit_with_advisory(
     fixes the strict split: under ``--strict`` the BLOCKING verdict gates (a
     blocking finding exits non-zero), and ADVISORY drift is surfaced but
     **never gates** — a leaked reference-token / stale-AGENTS advisory does NOT
-    fail the strict step. This helper makes ``advisory_present`` load-bearing by
-    threading it through the strict decision explicitly: the gating exit code is
+    fail the strict step. This helper takes ``advisory_present`` as part of
+    the strict decision: the gating exit code is
     derived from ``blocking_passed`` alone, while ``advisory_present`` is
     surfaced on stderr (so the drift is never silent) and intentionally does not
     alter the exit code. The choice is pinned by a test so promotion of any
@@ -1858,7 +1869,7 @@ def _hook_answer(report: OrchestratorReport, *, strict: bool) -> int:
     Claude Code reads a ``PreToolUse`` hook's stdout as a JSON envelope and
     drops the stderr of a hook that exits 0. So an advisory finding goes on
     stdout as ``hookSpecificOutput.additionalContext`` (what the model reads),
-    with a one-line ``systemMessage`` for the operator, and the write proceeds.
+    with a one-line ``systemMessage`` for the user, and the write proceeds.
     A pass prints ``{}``. Under strict mode a finding exits non-zero with the
     summary on stderr, the channel Claude Code shows for a blocking exit.
     """
@@ -2016,7 +2027,7 @@ def _strict_enabled(flag: bool) -> bool:
     """Return True when ``--strict`` or a truthy ``APOTHEM_CONFORMITY_STRICT`` is set.
 
     The gate is advisory by default: findings are reported but never block,
-    abort, or force a non-zero exit. Strict mode is opt-in — the operator
+    abort, or force a non-zero exit. Strict mode is opt-in — the user
     enables it with the ``--strict`` flag or a truthy ``APOTHEM_CONFORMITY_STRICT``
     environment variable (e.g., a CI job that wants findings to fail the build).
     """
@@ -2027,31 +2038,26 @@ def _strict_enabled(flag: bool) -> bool:
 def main(argv: list[str] | None = None) -> int:
     """Dispatch one gate invocation and return its process exit code.
 
-    Pre-conditions: ``argv`` is a full argument vector including the program
-    name (``None`` reads ``sys.argv``). ``--strict`` may appear anywhere;
-    ``APOTHEM_CONFORMITY_STRICT`` sets the same posture from the environment.
-
-    Post-conditions: returns :data:`EXIT_PASS` when no blocking finding was
-    raised, or when findings exist but strict mode is off — the advisory
-    default reports without failing a build. Returns the findings-block code
-    under ``--strict`` for a blocking finding, and for an ``--all-perwrite`` run
-    that did not pass because it read no file, met an index entry that
-    leaves the root, or met a file it could not read or a text file over
-    the size limit; and the usage-error code :data:`EXIT_USAGE` for an
-    unknown flag or validator name, a conflicting flag pair, a file that does
-    not exist, or a root that is not an existing directory — kept distinct so
-    a caller can tell a misspelled selector or path from a real finding.
-    ``--help`` prints usage and returns 0. An interrupt (Ctrl+C) prints one
-    line and returns 130, after the running validator has been stopped; a
-    ``SIGTERM`` or ``SIGHUP`` while a validator runs returns 128 plus the
-    signal number the same way.
+    ``--strict`` may appear anywhere; ``APOTHEM_CONFORMITY_STRICT`` sets the
+    same posture from the environment. An interrupt (Ctrl+C) prints one line,
+    after the running validator has been stopped; a ``SIGTERM`` or ``SIGHUP``
+    while a validator runs is handled the same way.
 
     Args:
-        argv: The full argument vector. Default ``None`` reads
-            :data:`sys.argv`.
+        argv: The full argument vector, the program name included. Default ``None``
+            reads :data:`sys.argv`.
 
     Returns:
-        The process exit code, as described above.
+        :data:`EXIT_PASS` when no blocking finding was raised, or when one was and
+        strict mode is off: the advisory default reports without failing a build. The
+        findings-block code under ``--strict`` for a blocking finding, and for an
+        ``--all-perwrite`` run that did not pass because it read no file, met an index
+        entry that leaves the root, or met a file it could not read or a text file over
+        the size limit. :data:`EXIT_USAGE` for an unknown flag or validator name, a
+        conflicting flag pair, a file that does not exist, or a root that is not an
+        existing directory, so a caller can tell a misspelled name or path from a real
+        finding. 0 for ``--help``, 130 for an interrupt, and 128 plus the signal number
+        for a signal.
     """
     if argv is None:
         argv = sys.argv
@@ -2096,8 +2102,8 @@ def _read_hook_input(*, as_json: bool) -> tuple[str, Path, str | None] | int:
         return _silent_pass(path, as_json=as_json)
     # Harness runtime-state short-circuit: the harness's own ``projects/``
     # (per-project state incl. project memory) and ``memory/`` (global
-    # memory) subtrees are operator/harness-owned state, not apothem-managed
-    # config. Skip the matcher chain so the operator's memory writes ---
+    # memory) subtrees are user/harness-owned state, not apothem-managed
+    # config. Skip the matcher chain so the user's memory writes ---
     # provenance-less and frontmatter-less by the auto-memory convention ---
     # are not fail-closed.
     if _is_harness_state_path(path, scopes):
@@ -2199,7 +2205,7 @@ def _force_utf8_streams() -> None:
     non-ASCII punctuation. On Windows a pipe-attached stream defaults to the
     console code page (cp1252), so an em-dash leaves the process as byte 0x97
     rather than its UTF-8 encoding — a UTF-8-reading consumer (the harness that
-    surfaces the hook's stderr to the operator, or a test that captures it) then
+    surfaces the hook's stderr to the user, or a test that captures it) then
     fails to decode it. The harness writes its payload to stdin as UTF-8 JSON,
     and the hook command starts Python with ``-E``, which ignores
     ``PYTHONUTF8`` and ``PYTHONIOENCODING``, so stdin is read as UTF-8 here too

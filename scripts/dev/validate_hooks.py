@@ -212,7 +212,12 @@ def validate_messages(messages_dir: Path, reporter: Reporter) -> None:
 
 
 def validate_no_hardcoded_paths(hooks_dir: Path, reporter: Reporter) -> None:
-    """Scan every `.py` file under hooks_dir for absolute user paths."""
+    """Check that no hook script holds a path into some user's home folder.
+
+    Args:
+        hooks_dir: The folder that holds the hook scripts.
+        reporter: Collects the results.
+    """
     import re
 
     pattern = re.compile(_HARDCODED_USER_PATTERN)

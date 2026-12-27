@@ -18,6 +18,7 @@ after(() => {
 	for (const root of roots) rmSync(root, { recursive: true, force: true });
 });
 
+/** An empty export folder, removed after the tests. */
 function emptyExport() {
 	const root = mkdtempSync(join(tmpdir(), 'moved-pages-'));
 	roots.push(root);

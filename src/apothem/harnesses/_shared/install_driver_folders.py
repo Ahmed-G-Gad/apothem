@@ -26,12 +26,16 @@ FILE_IN_THE_WAY: Final[tuple[type[OSError], ...]] = (
 
 
 def blocking_file(path: Path) -> Path | None:
-    """Return the nearest of *path* and its parents that exists and is no folder.
+    """Return the file that keeps a folder from being made.
 
     A path the system does not let Apothem look at is passed over.
 
+    Args:
+        path: The folder to make.
+
     Returns:
-        The path in the way, or ``None`` when a folder can stand at *path*.
+        The nearest of *path* and its parents that exists and is no folder, or None when
+        a folder can stand there.
     """
     for item in (path, *path.parents):
         # Path.is_dir raises for a missing permission before Python 3.14.
@@ -41,10 +45,14 @@ def blocking_file(path: Path) -> Path | None:
 
 
 def blocked_folder(path: Path, *, operation: str) -> MaterializationResult | None:
-    """Return the error for a folder *path* that a file is in the way of.
+    """Return the error for a folder that a file is in the way of.
+
+    Args:
+        path: The folder to make.
+        operation: The step's name, for the result.
 
     Returns:
-        The error, which names the file to move, or ``None`` when none is.
+        The error, which names the file to move, or None when none is.
     """
     blocker = blocking_file(path)
     if blocker is None:
@@ -62,10 +70,14 @@ def blocked_folder(path: Path, *, operation: str) -> MaterializationResult | Non
 
 
 def ensure_directory(path: Path, *, operation: str) -> MaterializationResult | None:
-    """Create *path* and its parents.
+    """Create a folder and its parents.
+
+    Args:
+        path: The folder.
+        operation: The step's name, for the result.
 
     Returns:
-        ``None``, or the error when that is impossible (see :func:`blocked_folder`).
+        None, or the error when that is impossible (see :func:`blocked_folder`).
     """
     try:
         path.mkdir(parents=True, exist_ok=True)

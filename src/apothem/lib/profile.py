@@ -72,8 +72,8 @@ _CURRENT_SCHEMA_VERSION: Final[int] = 1
 # the JSON ``errors`` array always carries all of them.
 PLAIN_PROBLEM_LIMIT: Final[int] = 10
 
-# Version a profile without ``schema_version`` is read as. Versioning began at
-# 1 and every scaffold now stamps the version, so a version-less profile is a
+# Version a profile without ``schema_version`` is read as. Versions start at
+# 1 and every scaffold stamps the version, so a version-less profile is a
 # v1 profile: pinned as a literal, never "whatever the engine supports", so a
 # future v1->v2 migration still runs on it.
 _UNVERSIONED_PROFILE_VERSION: Final[int] = 1
@@ -115,7 +115,15 @@ _TOKEN_PATTERNS = (
 
 @dataclass(frozen=True)
 class IdentityProfile:
-    """Operator identity fields carried by the shared profile."""
+    """User identity fields carried by the shared profile.
+
+    Attributes:
+        name: The user's name, as answers and documents write it.
+        role: What the user does.
+        email: The address for contact lines and authorship.
+        website: The user's website.
+        github: The user's GitHub account.
+    """
 
     name: str
     role: str | None = DEFAULT_ROLE
@@ -144,7 +152,14 @@ class IdentityProfile:
 
 @dataclass(frozen=True)
 class PreferenceProfile:
-    """Workflow and interaction defaults shared across harnesses."""
+    """Workflow and interaction defaults shared across harnesses.
+
+    Attributes:
+        language: The main programming language, in lower case. ``None`` writes none.
+        style: The style of the assistant's answers.
+        formatter: The code formatter to use.
+        test_framework: The test framework to use.
+    """
 
     language: str | None = DEFAULT_LANGUAGE
     style: str = DEFAULT_STYLE
@@ -171,13 +186,19 @@ class PreferenceProfile:
 class EnforcementFlags:
     """Opt-in toggles for shipped behaviors that ship default-off.
 
-    Every flag defaults ``False``: a clean install imposes no sprint
-    ceremony, no agent dispatch, no parallel-task expectation, no
-    continuous multi-step advancement, and no learning capture. Each
-    behavior's machinery stays preserved and invokable; setting a flag
-    ``True`` opts the operator into that behavior explicitly, never the
-    reverse. Preferences carried as toggles live here; effort and model
-    selection are absent-by-default frontmatter resolved per request.
+    Every flag defaults ``False``. Each behavior's machinery stays preserved and
+    invokable; setting a flag ``True`` opts the user into that behavior
+    explicitly, never the reverse. Preferences carried as toggles live here;
+    effort and model selection are absent-by-default frontmatter resolved per
+    request.
+
+    Attributes:
+        sprints: Run work of several steps in sprints.
+        agent_teams: Send work that splits well to a team of parallel agents.
+        multitasking: Run several tasks at once.
+        continuous_execution: Go on to the next step without stopping at each natural
+            boundary.
+        learning_loop: Capture patterns from sessions and offer them as lessons.
     """
 
     sprints: bool = False
@@ -201,10 +222,14 @@ class EnforcementFlags:
 class InstallPolicy:
     """How ``apothem install`` treats a harness whose tool was not found.
 
-    ``include_absent`` installs every selected harness whether or not its tool
-    was found; ``assume_present`` lists harness ids counted as found in every
-    case (a tool installed where the probes do not look). Both are lifecycle
-    selectors like ``exclude_harnesses``, never projected into a harness.
+    Both settings are lifecycle selectors like ``exclude_harnesses``, never
+    projected into a harness.
+
+    Attributes:
+        include_absent: Install every selected harness, whether or not its tool was
+            found.
+        assume_present: Harness ids counted as found in every case (a tool installed
+            where the probes do not look).
     """
 
     include_absent: bool = False
@@ -283,12 +308,16 @@ SETTING_BLOCKS: Final[tuple[str, ...]] = (
 class RoutingConfig:
     """How work is matched to a model tier and an effort level.
 
-    ``tiers`` maps each generic tier to the harness's own model name, or ``None``
-    to name none (the ``model-routing`` rule says what runs then).
-    ``relative_cost`` is the cost of one token on each tier relative to the
-    others; it is read only when a run is compared against a single-tier
-    baseline. ``failure_streak`` is how many failures of one tool in a row bring
-    up the escalation advice; ``None`` turns the advice off.
+    Attributes:
+        strategy: What picks the tier, one of :data:`ROUTING_STRATEGIES`.
+        escalation: What is raised first when the work fails, one of
+            :data:`ROUTING_ESCALATIONS`.
+        tiers: Each generic tier with the harness's own model name, or ``None`` to name
+            none (the ``model-routing`` rule says what runs then).
+        relative_cost: The cost of one token on each tier relative to the others. It is
+            read only when a run is compared against a single-tier baseline.
+        failure_streak: How many failures of one tool in a row bring up the escalation
+            advice; ``None`` turns the advice off.
     """
 
     strategy: str = DEFAULT_ROUTING_STRATEGY
@@ -319,12 +348,19 @@ class RoutingConfig:
 class LimitsConfig:
     """Context and usage points, in percent; ``None`` turns that point off.
 
-    ``save_state_at_percent`` and ``compact_at_percent`` are shares of the
-    context window. ``pause_at_usage_percent`` is a share of the harness's
-    usage allowance (the five-hour, weekly and spend windows where the harness
-    reports them). The three window points after it take a percent of their
-    own, ``None`` for ``pause_at_usage_percent``, or ``False`` never to pause on
-    that window.
+    The first two points are shares of the context window. The others are shares
+    of the harness's usage allowance, in a harness that reports it.
+
+    Attributes:
+        save_state_at_percent: Where the agent writes its working state to files.
+        compact_at_percent: Where it compacts the conversation. This is above
+            ``save_state_at_percent``.
+        pause_at_usage_percent: Where it stops and asks, for every usage window that has
+            no point of its own.
+        pause_at_five_hour_percent: The point for the five-hour window. ``None`` uses
+            ``pause_at_usage_percent``, and ``False`` never pauses on this window.
+        pause_at_seven_day_percent: The same for the weekly window.
+        pause_at_spend_percent: The same for the spend window.
     """
 
     save_state_at_percent: int | None = DEFAULT_SAVE_STATE_AT_PERCENT
@@ -350,11 +386,36 @@ class LimitsConfig:
 class OrchestrationConfig:
     """How the agent runs work: delegation, model routing and limits.
 
-    Unlike :class:`EnforcementFlags`, two behaviors here are on by default:
-    ``orchestrator`` (keep the main thread lean by handing searches, reviews
-    and parallel work to subagents) and ``blender`` (pick a model tier and
-    effort per task). Every value is a profile setting the operator can change
-    with ``apothem profile set orchestration.<key> <value>``.
+    Unlike :class:`EnforcementFlags`, some behaviors here are on by default.
+    Every value is a profile setting the user can change with ``apothem
+    profile set orchestration.<key> <value>``.
+
+    Attributes:
+        orchestrator: Keep the main thread lean by handing searches, reviews and
+            parallel work to subagents.
+        blender: Pick a model tier and effort per task.
+        max_parallel_agents: The most subagents running at once; ``None`` is as many as
+            the task needs.
+        max_agent_depth: How many levels deep agents may start further agents. 1 means
+            only the main thread starts agents, and ``None`` is the harness's own limit.
+        interactive_planning: Interview the user before writing a large plan.
+        auto_skill_building: Save a task that passed and was tested again as a reusable
+            skill.
+        refine_prompts: Restate each request for its intent before acting on it.
+        routing: How a task is matched to a model tier and an effort level.
+        limits: The context and usage points.
+        notify_setup: Show the active setup once at session start.
+        parallel_threshold: The fewest independent units of work that run as a parallel
+            team.
+        retry_cap: Retries for a failed agent result or tool call before the work moves
+            on or escalates.
+        team_failure_threshold: Failed agents in one team, after retries, at which its
+            result is reported as degraded.
+        failure_escalation: Failures in one session, of any kind, after which the agent
+            stops and asks.
+        fix_attempts: Failed attempts at the same fix before the agent gets a review.
+        trace_exporter: Where run traces go: ``none`` keeps them in the workspace,
+            ``otlp`` also exports them over OpenTelemetry.
     """
 
     orchestrator: bool = True
@@ -400,15 +461,15 @@ class OrchestrationConfig:
 class WorkspaceConfig:
     """Where an install keeps its shared data stores.
 
-    ``directory_name`` names the single working directory (default
-    ``.apothem``); ``scope`` roots it project-local (under the install root:
-    the project root for a project install, the harness configuration folder
-    for a user-scope install; the default) or in the user home (``~/…``).
-    Plans stay in ``<project-root>/.apothem/`` whatever these say. A
-    profile that omits ``workspace`` resolves to a project-local
-    ``.apothem``. ``data_home.py``
-    consumes these fields to resolve the shared data home; they define the
-    layout contract for callers that relocate the working directory.
+    Plans stay in ``<project-root>/.apothem/`` whatever these say.
+    ``data_home.py`` consumes these fields to resolve the shared data home; they
+    define the layout contract for callers that relocate the working directory.
+
+    Attributes:
+        directory_name: The name of the single working directory.
+        scope: Where that directory is. ``project-local`` puts it under the install
+            root: the project root for a project install, the harness configuration
+            folder for a user-scope install. ``user-home`` puts it in the user's home.
     """
 
     directory_name: str = ".apothem"
@@ -470,6 +531,9 @@ def coerce_settings(profile: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
     laid over its default, so a profile that sets one entry keeps the others.
     A value that fails, which only an unvalidated profile can hold, falls back
     to its default.
+
+    Args:
+        profile: A raw profile, validated or not.
 
     Returns:
         Every block of :data:`SETTING_BLOCKS` with every key present.
@@ -536,23 +600,28 @@ def setting_changes(
 class McpServer:
     """One MCP server entry from the shared profile's portability inventory.
 
-    stdio servers carry a ``command`` (and optional ``args``); http/sse/
-    streamable-http servers carry a ``url``. ``env`` is an optional string map
-    passed to the server process; ``headers`` is an optional string map of HTTP
-    request headers for remote (http-family) transports — the surface for
-    Bearer / API-key auth against a remote MCP endpoint. The shape mirrors the
-    schema's ``mcpServer`` ``$def`` and its transport-conditional required keys.
+    The shape mirrors the schema's ``mcpServer`` ``$def`` and its
+    transport-conditional required keys.
 
     Secret VALUES in ``env`` or ``headers`` SHOULD be written as
     environment-variable references (``${VAR}`` — e.g. ``${GITHUB_TOKEN}``).
     Such a reference passes through to native config verbatim, except in the
     OpenCode config, which substitutes only ``{env:VAR}``: its renderer writes
-    each ``${VAR}`` in that form, and leaves out an ``env`` entry such as
-    ``FOO: ${FOO}``, which the server inherits. Apothem never resolves a
-    reference at render time, so no raw secret literal is materialized into a
-    committable scope.
-    ``sse`` is accepted for back-compat but deprecated; prefer
-    ``streamable-http`` (see ``MCP_TRANSPORTS``).
+    each ``${VAR}`` in that form, and leaves out an ``env`` entry such as ``FOO:
+    ${FOO}``, which the server inherits. Apothem never resolves a reference at
+    render time, so no raw secret literal is materialized into a committable
+    scope.
+
+    Attributes:
+        transport: How the harness reaches the server: ``stdio``, ``http``,
+            ``streamable-http`` or ``sse``. ``sse`` is accepted but deprecated; prefer
+            ``streamable-http`` (see ``MCP_TRANSPORTS``).
+        command: The program to start, for ``stdio``.
+        args: Its arguments.
+        url: The server's address, for the other transports.
+        env: The environment variables the started program gets.
+        headers: The HTTP request headers a remote server gets, which carry Bearer or
+            API-key authentication.
     """
 
     transport: str
@@ -597,7 +666,7 @@ class CanonicalProfile:
     named harness's override onto the base profile.
 
     Attributes:
-        identity: Operator identity (name, email, handles).
+        identity: User identity (name, email, handles).
         preferences: Language and response-style preferences.
         rules: Ordered behavioral-rule identifiers.
         seriousness: Governance seriousness level.
@@ -702,10 +771,16 @@ class CanonicalProfile:
 class ProfileDiagnostic:
     """Actionable profile validation error suitable for plain or JSON output.
 
-    ``safe_value`` is the offending input, redacted, never a suggested
-    replacement. ``problems`` holds every schema error found in one pass
-    (this diagnostic is the first of them), so an operator can fix them all
-    in one edit instead of one per run.
+    Attributes:
+        code: A stable name for the kind of error, such as ``profile.required``.
+        message: What is wrong, in one sentence.
+        profile_path: The profile file.
+        field: The setting at fault, as a dotted path.
+        reason: The validator's own words.
+        fix: What to change.
+        safe_value: The offending input, redacted. It is never a suggested replacement.
+        problems: Every schema error found in one pass (this diagnostic is the first of
+            them), so a user can fix them all in one edit instead of one per run.
     """
 
     code: str
@@ -804,13 +879,13 @@ class ProfileValidationError(ValueError):
     def __init__(self, diagnostic: ProfileDiagnostic) -> None:
         """Raise from a structured diagnostic, keeping both renderings usable.
 
-        Pre-conditions: ``diagnostic`` carries the full failure record — code,
-        offending field, reason, and suggested fix.
+        Its plain-text rendering becomes the exception message, so an uncaught
+        error still prints the user-facing block. The object itself stays in
+        :attr:`diagnostic`, so a JSON-mode caller emits the machine-readable
+        form and does not parse that text.
 
-        Post-conditions: the plain-text rendering becomes the exception message,
-        so an uncaught error still prints the operator-facing block; the
-        ``diagnostic`` object stays attached so a JSON-mode caller can emit the
-        machine-readable form instead of re-parsing that text.
+        Args:
+            diagnostic: The full failure record.
         """
         super().__init__(diagnostic.format_plain())
         self.diagnostic = diagnostic
@@ -1224,7 +1299,7 @@ def _managed_block_marker_problems(
     instruction files (AGENTS.md, GEMINI.md, rule files). Profile text reaches
     that block verbatim, so a marker in it would end the block early or open
     a second one. The materializer neutralizes any marker that still gets
-    through; rejecting it here tells the operator at load time instead. The
+    through; rejecting it here tells the user at load time instead. The
     diagnostic names the field path and the marker, never the value, which
     may be a credential.
     """
@@ -1643,13 +1718,18 @@ def redact_value(value: object, *, field_path: tuple[object, ...] = ()) -> objec
     """Return *value* with secret-like keys and token-shaped strings redacted.
 
     A value collapses to ``"<redacted>"`` on either of two independent triggers:
-    its ``field_path`` ends in a sensitive key part (``_SENSITIVE_KEY_PARTS`` —
-    token, secret, password, credential, ...), or, for a string, it matches a
-    known token shape (``_TOKEN_PATTERNS``). Mappings and lists are walked
-    recursively with the key or index appended to ``field_path``, so a nested
-    secret is caught by its path even when the value itself is not token-shaped.
-    This is a defense boundary, not a formatting nicety: it gates every value a
-    ``ProfileDiagnostic`` echoes, so no raw secret reaches plain or JSON output.
+    its path ends in a sensitive key part (``_SENSITIVE_KEY_PARTS`` — token,
+    secret, password, credential, ...), or, for a string, it matches a known
+    token shape (``_TOKEN_PATTERNS``). Mappings and lists are walked
+    recursively, so a nested secret is caught by its path even when the value
+    itself is not token-shaped. This is a defense boundary, not a formatting
+    nicety: it gates every value a ``ProfileDiagnostic`` echoes, so no raw
+    secret reaches plain or JSON output.
+
+    Args:
+        value: A value from the profile, of any type.
+        field_path: The keys and indexes that lead to *value*. The default is the
+            profile's top level. Each level of the walk appends its own key or index.
 
     Returns:
         A redacted copy of a mapping or list; any other value as it is or
@@ -1681,6 +1761,7 @@ def redact_value(value: object, *, field_path: tuple[object, ...] = ()) -> objec
 def _diagnostic_from_validation_error(
     error: ValidationError, profile_path: str | Path
 ) -> ProfileDiagnostic:
+    """Return the diagnostic for one schema *error*, with its value redacted."""
     field = _format_field_path(error.absolute_path)
     return ProfileDiagnostic(
         code=_error_code(error.validator),
@@ -1721,6 +1802,7 @@ def _offending_value(error: ValidationError) -> object:
 
 
 def _error_code(validator_name: object) -> str:
+    """Return the diagnostic code for the schema keyword that failed."""
     if not isinstance(validator_name, str):
         return "profile.validation_failed"
     return {
@@ -1735,6 +1817,7 @@ def _error_code(validator_name: object) -> str:
 
 
 def _suggest_fix(error: ValidationError) -> str:
+    """Return one sentence that says how to correct the field *error* is about."""
     if error.validator == "required":
         return "Add the missing required field."
     if error.validator == "additionalProperties":
@@ -1798,6 +1881,7 @@ def _normalize_newlines(value: str) -> str:
 
 
 def _normalize_rules(value: object) -> list[str]:
+    """Return *value* as a list of rule texts, without blank ones."""
     normalized: list[str] = []
     for item in _sequence(value):
         rule = _normalize_scalar(item)
@@ -1891,6 +1975,7 @@ def _deep_merge(base: Mapping[str, Any], override: Mapping[str, Any]) -> dict[st
 
 
 def _stable_mapping(value: Mapping[str, Any]) -> dict[str, Any]:
+    """Return *value* with its keys sorted, at every level, so output is repeatable."""
     stable: dict[str, Any] = {}
     for key in sorted(value):
         item = value[key]

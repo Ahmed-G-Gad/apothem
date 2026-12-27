@@ -1,13 +1,13 @@
 # Reusable Python setup + run workflow.
 #
-# DRY-out for the canonical Python-setup + dependency-install block that
-# every quality / coverage / docs / publish workflow in this repository
-# would otherwise duplicate. Callers invoke this workflow at the job
-# level via `uses: ./.github/workflows/reusable-python-setup.yml` and
-# supply the setup dimensions plus the post-setup command to execute.
+# The one home of the Python setup and dependency install that a quality,
+# coverage, docs or publish workflow in this repository would otherwise repeat.
+# Callers invoke this workflow at the job level via
+# `uses: ./.github/workflows/reusable-python-setup.yml` and supply the setup
+# dimensions plus the post-setup command to execute.
 #
 # Inputs
-# ------
+#
 #   python-version       Python interpreter version to set up (e.g. "3.12").
 #                        Required. Forwarded to actions/setup-python.
 #   cache-key-suffix     Optional discriminator appended to the pip cache key
@@ -29,7 +29,7 @@
 #                        to "block" once the audit window closes.
 #
 # Outputs
-# -------
+#
 #   python-path          Absolute path to the resolved interpreter, surfaced
 #                        from actions/setup-python so callers chaining
 #                        downstream jobs can reuse the same toolchain.

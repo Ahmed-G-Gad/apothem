@@ -1,39 +1,24 @@
-/**
- * Locale-cohort declaration for the Apothem documentation site.
- *
- * This module is the single source of truth for the site's internationalization
- * posture. It declares the Modern Dev Cohort (twelve locales), the source
- * locale, the per-locale BCP-47 codes, label, and text direction, and which
- * locales carry authored content.
- *
- * The site is built on Next.js App Router + Fumadocs. Every cohort locale is
- * machine-seeded from the English page set under `content/docs/<locale>/`, so
- * all twelve are wired into routing via ROUTED_LOCALES and each is navigable
- * from its own content. The seeded set tracks the English tree closely; the
- * loader's `fallbackLanguage: 'en'` covers any page a locale has not yet
- * authored, so a locale is navigable across the whole site rather than only
- * its seeded pages. The hreflang / `lang` mechanism (see `lib/hreflang.ts` and
- * `app/layout.tsx`) emits alternate-language links resolved per-file from the
- * filesystem (see `lib/translated-pages.ts`).
- *
- * Per-page seed state is internal review-tracking metadata, carried by the
- * `machineTranslated` frontmatter flag (see `source.config.ts`), never a
- * shipped per-page status badge. The seeded pages are machine-translated;
- * per-locale human review attestation is in progress. The shipped translated
- * facade is current-version-only per the i18n-discipline and
- * freshness-naturalism rules, so this registry carries no per-locale lifecycle
- * label.
- *
- * The cohort and per-locale rationale are governed by the i18n-discipline rule
- * set; amendments to the cohort route through structured inquiry, never a
- * silent edit here.
- */
+// The site's languages: the twelve locales, their BCP-47 codes, names and text
+// direction, and which of them have routes.
+//
+// This is the one place that declares them. Each language other than English has
+// machine-translated pages under `content/docs/<locale>/`, and the loader's
+// `fallbackLanguage: 'en'` serves the English text of a page it lacks. The
+// alternate-language links name only the pages a language has (see `lib/hreflang.ts`
+// and `lib/translated-pages.ts`).
+//
+// The `machineTranslated` frontmatter field marks a page no person has reviewed (see
+// `source.config.ts`). No page shows it and nothing here records it.
+//
+// src/apothem/rules/i18n-discipline-locale-cohorts.md says why these twelve. A change
+// of the set is a decision to put to the maintainer first.
 
 import type { I18nConfig } from 'fumadocs-core/i18n';
 
 /** Text direction for a locale's pages. */
 export type LocaleDirection = 'ltr' | 'rtl';
 
+/** One language of the site. */
 export interface CohortLocale {
   /** BCP-47 language tag used in `hreflang` and `<html lang>` (e.g. `zh-CN`). */
   readonly code: string;
@@ -51,15 +36,7 @@ export const SITE_URL = 'https://apothem.ahmedgad.com';
 /** The source locale. English is served at the site root (no path prefix). */
 export const DEFAULT_LOCALE = 'en';
 
-/**
- * The Modern Dev Cohort — twelve locales. EN is the source; the eleven targets
- * are each machine-seeded from the English page set under
- * `content/docs/<locale>/`, with `fallbackLanguage: 'en'` covering any
- * not-yet-authored page. Per-page seed state is tracked by the
- * `machineTranslated` frontmatter flag (see `source.config.ts`), not here.
- * Per-locale selection rationale lives in the i18n-discipline locale-cohort
- * rule.
- */
+/** The twelve languages of the site: English, the source, and eleven translations. */
 export const COHORT_LOCALES: readonly CohortLocale[] = [
   { code: 'en', path: '', label: 'English', dir: 'ltr' },
   { code: 'zh-CN', path: 'zh-cn', label: '简体中文', dir: 'ltr' },
@@ -71,22 +48,19 @@ export const COHORT_LOCALES: readonly CohortLocale[] = [
   { code: 'ko', path: 'ko', label: '한국어', dir: 'ltr' },
   { code: 'ru', path: 'ru', label: 'Русский', dir: 'ltr' },
   { code: 'id', path: 'id', label: 'Bahasa Indonesia', dir: 'ltr' },
-  // Arabic is the cohort's sole RTL locale; `dir: 'rtl'` drives the per-locale
-  // `<html dir>` RTL rendering (see app/layout.tsx head script, export-to-dist.mjs
-  // and components/document-locale.tsx).
+  // The one right-to-left language. `dir` ends up in `<html dir>` (see the head
+  // script in app/layout.tsx, export-to-dist.mjs and
+  // components/document-locale.tsx).
   { code: 'ar', path: 'ar', label: 'العربية', dir: 'rtl' },
   { code: 'hi', path: 'hi', label: 'हिन्दी', dir: 'ltr' },
 ] as const;
 
 /**
- * The locales wired into the live Fumadocs routing. All twelve cohort locales
- * are routed: each is machine-seeded from the English page set under
- * `content/docs/<code>/`, with `fallbackLanguage: 'en'` covering any
- * not-yet-authored page.
- * `en` is the source locale, served at the site root. Each routed entry is the
- * locale's URL-path / content-directory segment (`zh-cn`, `pt-br`), which
- * equals the Fumadocs language key for that locale's `content/docs/<segment>/`
- * tree.
+ * The locales that have routes, all twelve.
+ *
+ * Each entry is the locale's path segment (`zh-cn`), which is also its content
+ * folder and its Fumadocs language key. `en` is served at the site root, without a
+ * prefix.
  */
 export const ROUTED_LOCALES: readonly string[] = ['en', 'es', 'zh-cn', 'pt-br', 'fr', 'de', 'ja', 'ko', 'ru', 'id', 'hi', 'ar'] as const;
 

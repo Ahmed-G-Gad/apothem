@@ -34,6 +34,7 @@ _LIMITS = {
 
 @pytest.fixture
 def env(tmp_path: Path) -> dict[str, str]:
+    """Return variables for a project and a home of its own, with none of the host's."""
     project = tmp_path / "project"
     (project / ".apothem").mkdir(parents=True)
     home = tmp_path / "home"
@@ -63,6 +64,7 @@ def _run(
     *,
     contract: str | None = None,
 ) -> dict[str, object]:
+    """Run a hook as a harness does, within the time limit it is registered with."""
     prefix = ["--contract", contract] if contract else []
     limit = _LIMITS[args[0]]
     started = time.monotonic()

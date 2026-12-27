@@ -259,7 +259,7 @@ def _removal_failed(
     """Emit the error for a removal that stopped partway (a locked file, say).
 
     The profile is written back first when the removal already took it, so
-    the error never leaves the operator without it; a restore that fails
+    the error never leaves the user without it; a restore that fails
     emits its own error, which names the copy.
     """
     partial = CleanSlateResult(
@@ -294,7 +294,7 @@ def _clean_slate_phase(
     It runs after the profile is loaded into memory and before any fresh
     materialization. The default profile is inside one of the bounded removal
     targets (``~/.config/apothem``), so its bytes are captured here and written
-    back when the removal took them: the shared profile is the operator's
+    back when the removal took them: the shared profile is the user's
     identity source of truth, not stale install state, and the timestamped
     backup preserves every removed target for recovery. A profile the removal
     left in place (a ``--profile PATH`` elsewhere, or a removal declined at the

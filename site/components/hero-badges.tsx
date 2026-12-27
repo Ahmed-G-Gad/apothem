@@ -1,10 +1,7 @@
-/**
- * Hero badge row. Each badge is a shields.io endpoint that resolves its value
- * live against the upstream service (GitHub Actions, npm, Codecov, OSSF
- * Scorecard) at request time — no value is baked into source, so the row
- * stays current without a code change. The version and downloads badges read
- * the published npm package coordinates, never a literal version string.
- */
+// The badge row under the landing title.
+//
+// Each badge is a shields.io image that reads its value from GitHub Actions, npm,
+// Codecov or OSSF Scorecard when the page loads, so no value is written here.
 
 const REPO = 'ahmed-g-gad/apothem';
 // npm-scoped package name, URL-encoded for shields.io (@ -> %40, / -> %2F).
@@ -12,9 +9,10 @@ const NPM_PKG = '%40ahmed-g-gad%2Fapothem';
 const NPM_URL = 'https://www.npmjs.com/package/@ahmed-g-gad/apothem';
 const STYLE = 'flat-square';
 
+/** One badge: a shields.io image that links to the page behind its value. */
 type BadgeLink = {
   label: string;
-  /** shields.io image URL — value resolved live by shields/upstream. */
+  /** The image's address on shields.io. */
   img: string;
   href: string;
   alt: string;

@@ -187,7 +187,12 @@ class SkillIndexError(RuntimeError):
 
 @dataclass(frozen=True)
 class IndexEntry:
-    """One shipped skill as the index sees it."""
+    """One shipped skill as the index sees it.
+
+    Attributes:
+        name: The name the skill or command ships under.
+        manual: Whether it runs only when the user types its name.
+    """
 
     name: str
     manual: bool
@@ -247,6 +252,7 @@ def collect_entries(src_root: Path) -> list[IndexEntry]:
 
 
 def _item(entry: IndexEntry, cue: str) -> str:
+    """Return the name as the index prints it, with *cue* in parentheses."""
     if entry.name in _reserved():
         label = f"{RESERVED_PREFIX}{entry.name}"
         if entry.manual:
@@ -317,6 +323,9 @@ def render_index_body(entries: list[IndexEntry]) -> str:
 
     One line per domain group: the group label and cue, then its names with a
     short cue where the name does not explain itself. Manual names come last.
+
+    Args:
+        entries: The shipped skills and commands.
 
     Returns:
         The index text without a final newline.

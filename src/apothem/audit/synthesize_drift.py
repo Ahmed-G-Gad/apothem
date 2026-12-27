@@ -46,11 +46,15 @@ _SEVERITY_ORDER: Final[list[str]] = ["HIGH", "MEDIUM", "LOW"]
 
 @dataclass(frozen=True)
 class Finding:
-    """One drift finding lifted from a single scanner's JSON output.
+    """One problem, with the scanner that reported it.
 
-    Flattens a scan hit into the fields the synthesis ranks and groups by:
-    originating ``scanner``, ``file`` / ``line``, the ``signal`` text, its
-    ``severity``, and the remediation hint.
+    Attributes:
+        scanner: The scanner's name.
+        file: The file, relative to the root.
+        line: The line, counted from 1; 0 when the scanner gave none.
+        signal: What was found, as text.
+        severity: ``HIGH``, ``MEDIUM`` or ``LOW``.
+        remediation: What to do about it.
     """
 
     scanner: str
@@ -86,6 +90,7 @@ def _load_scan(scanner: str, path: Path) -> tuple[list[Finding], dict[str, Any]]
 
 
 def _gather(audit_root: Path) -> tuple[list[Finding], list[dict[str, Any]]]:
+    """Read each scanner's report; return the problems and one summary per report."""
     all_findings: list[Finding] = []
     envelopes: list[dict[str, Any]] = []
     for scanner, rel_path in _SCAN_FILES:
@@ -98,6 +103,7 @@ def _gather(audit_root: Path) -> tuple[list[Finding], list[dict[str, Any]]]:
 def _group_by_severity(
     findings: Iterable[Finding],
 ) -> dict[str, list[Finding]]:
+    """Group the findings by severity, each group in the order of *findings*."""
     by_sev: dict[str, list[Finding]] = defaultdict(list)
     for f in findings:
         by_sev[f.severity].append(f)
@@ -107,6 +113,7 @@ def _group_by_severity(
 def _group_by_scanner(
     findings: Iterable[Finding],
 ) -> dict[str, list[Finding]]:
+    """Group the findings by scanner, each group in the order of *findings*."""
     by_scanner: dict[str, list[Finding]] = defaultdict(list)
     for f in findings:
         by_scanner[f.scanner].append(f)
@@ -118,6 +125,7 @@ def _emit_markdown(
     envelopes: list[dict[str, Any]],
     out_path: Path,
 ) -> None:
+    """Write the findings as a Markdown document, the most severe first."""
     by_sev = _group_by_severity(findings)
     by_scanner = _group_by_scanner(findings)
     lines: list[str] = []

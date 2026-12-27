@@ -3,14 +3,13 @@
 // Next's static export (without `trailingSlash`) writes `/docs/install` as
 // `docs/install.html`. A static host such as GitHub Pages serves that file for
 // `/docs/install`, but answers `/docs/install/` from `docs/install/index.html`,
-// which the export never writes, so every URL with a trailing slash returned
-// 404. Turning `trailingSlash` on would move every page and every canonical,
-// hreflang, sitemap and search URL, and the per-locale search route handlers
-// along with them. This step leaves the export as built and adds one small stub
-// per page instead: `docs/install/index.html` redirects to the canonical
+// which the export never writes, so a URL with a trailing slash is a 404. Turning
+// `trailingSlash` on would change the address of every page, with its canonical,
+// hreflang, sitemap and search URLs. This step leaves the export as built and adds
+// one small stub per page instead: `docs/install/index.html` redirects to
 // `/docs/install`, keeping the query string and fragment when script runs and
-// falling back to a meta refresh without it. The stub names the canonical URL
-// and is marked noindex, so search engines index only the real page.
+// falling back to a meta refresh without it. The stub names the page as its
+// canonical URL and is marked noindex, so search engines index only the page.
 //
 // `export-to-dist.mjs` calls `writeTrailingSlashRedirects` after it bakes the
 // per-locale `lang`/`dir` into the export; the stub carries the same values.

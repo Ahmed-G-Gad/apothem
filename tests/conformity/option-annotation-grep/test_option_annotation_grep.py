@@ -16,6 +16,7 @@ _FIXTURE_DIR: Final[Path] = Path(__file__).resolve().parent
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``option_annotation_grep``."""
     spec = importlib.util.spec_from_file_location("option_annotation_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None

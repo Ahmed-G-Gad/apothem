@@ -1,35 +1,24 @@
 """Report files a folder ships that its own README never names.
 
-Why this check exists. The per-folder README is the folder's operating
-contract — `AGENTS.md` makes it the surface that serves both the human and the
-agent reader. Its file table is therefore load-bearing: a reader who cannot
-find a module in the table concludes it does not exist, or that it is
-incidental. Nothing enforced that table against the folder's actual contents,
-and the drift is invisible from either side. You do not notice a missing row
-while reading the README, and you do not think about the README while adding
-a file.
-
-The gap is real and recurring. A repo-wide audit found the skills and
-conformity tables each missing entries; a thirteen-module refactor of the
-audit package added every one of them without touching that package's README.
-Three independent occurrences of one defect class is the point at which the
-check should be mechanical rather than remembered.
+Why this check exists. Each folder's README is its contract, for people and for
+agents (`AGENTS.md`). A reader who does not find a module in its file table
+takes it for missing or unimportant. A missing row is easy to overlook from
+both sides: nobody sees it while reading the README, and few think of the
+README while adding a file.
 
 A folder with no README of its own is indexed by the README above it:
 ``scripts/README.md`` names the files of ``scripts/release/``. Its source
-modules are therefore checked against the nearest README above it; checking
-only the folder a README sits in let a new release script and two test helpers
-go unnamed. When two files that one README indexes share a name (the four
-``page.tsx`` routes under ``site/app/``), the bare name no longer tells them
-apart, so each such file must be named by its path from the README's folder.
+modules are therefore checked against the nearest README above it. When two
+files that one README indexes share a name (the four ``page.tsx`` routes under
+``site/app/``), the bare name does not tell them apart, so each such file must
+be named by its path from the README's folder.
 Whether a folder has a README is read from the git-tracked set, like the files
 themselves, so an untracked local README cannot change the result.
 
-What it does NOT check. Whether a described row is *accurate* — only whether a
-shipped file is named at all. Presence is what drifts silently; a wrong
-description tends to be noticed when read. `agents_md_coverage_grep.py` in the
-conformity package covers the neighbouring question of whether a folder has a
-README at all.
+It does not check whether a row is accurate, only whether each file is named: a
+reader notices a wrong description, but not a missing one. Whether a folder has
+a README at all is the question of `agents_md_coverage_grep.py` in the
+conformity package.
 
 Advisory by default: findings print and the command exits 0. Pass ``--strict``
 to exit non-zero on any finding, which is how a CI or pre-commit step should
@@ -153,13 +142,15 @@ GENERATED_TREES = frozenset({Path("plugins/claude-code")})
 
 
 def is_excluded(path: Path) -> bool:
-    """Return True when the path sits in a tree the contract does not govern.
+    """Tell whether the check skips *path*.
 
-    Three classes: the excluded trees named above, the generated distribution
-    trees (matched by path prefix), and the conformity fixture corpora: the
-    ``tests/conformity/*/pass|fail/`` folders, whose READMEs describe what the
-    corpus proves rather than indexing each fixture file, and the single-file
-    ``pass.py`` / ``fail.py`` fixtures a validator's test folder carries.
+    It skips the folders in :data:`EXCLUDED_PARTS`, the trees in
+    :data:`GENERATED_TREES`, and the validators' test cases: the ``pass`` and
+    ``fail`` folders, whose README says what the cases prove instead of naming
+    each file, and the single ``pass.py`` and ``fail.py`` files.
+
+    Args:
+        path: The file or folder, relative to the root.
 
     Returns:
         True for a path the check skips.
@@ -175,12 +166,13 @@ def is_excluded(path: Path) -> bool:
 
 
 def tracked_files(root: Path) -> set[Path]:
-    """Return every git-tracked file, as paths relative to the root.
+    """List every file git tracks.
 
-    Walking the working tree instead would pick up build output and anything
-    else the repo deliberately ignores — an earlier draft of this check
-    reported a gitignored ``tsconfig.tsbuildinfo`` as an undocumented file.
-    The tracked set is the honest definition of what the repo ships.
+    Walking the folder instead would also find build output and other files git
+    ignores, which the repository does not ship.
+
+    Args:
+        root: The checkout to list.
 
     Returns:
         The paths, relative to *root*.
@@ -224,16 +216,17 @@ def shipped_files(folder: Path, root: Path, tracked: set[Path]) -> list[Path]:
 
 
 def nearest_ancestor_readme(folder: Path, tracked: set[Path]) -> Path | None:
-    """Return the tracked README of the nearest folder above ``folder``.
+    """Find the README of the nearest folder above *folder*.
 
-    ``folder`` and the result are relative to the repository root; the walk
-    stops at the root, and the result is ``None`` when no folder on the way
-    carries a tracked README. Presence is read from the tracked set rather than
-    the disk, so an untracked local README cannot make the check skip a folder
-    that CI still checks.
+    It is looked up among the tracked files and not on disk, so a local README
+    that is not tracked cannot make the check skip a folder that CI checks.
+
+    Args:
+        folder: The folder to start from, relative to the root.
+        tracked: The paths :func:`tracked_files` returned.
 
     Returns:
-        The README's path, or None.
+        The README's path, or None when no folder up to the root has one.
     """
     for ancestor in folder.parents:
         candidate = ancestor / "README.md"
@@ -312,13 +305,16 @@ def subfolder_findings(root: Path, tracked: set[Path]) -> dict[Path, list[str]]:
 
 
 def named_in(readme_text: str, filename: str) -> bool:
-    """Return True when the README names the file.
+    """Tell whether a README names a file.
 
-    Matches the bare filename anywhere in the prose, not only inside a table
-    row: some folders describe a file in a paragraph rather than a table, and
-    that is still a reader finding it. The stem is accepted too, because a
-    table sometimes writes ``install`` for ``install.sh`` where the folder
-    ships several extensions of one recipe.
+    The name may stand anywhere, because some folders describe a file in a
+    sentence and not in a table. The name without its ending counts too when it
+    stands in backticks: a table may write ``install`` for a script that comes
+    in several languages.
+
+    Args:
+        readme_text: The README's text.
+        filename: The file's name, without a folder.
 
     Returns:
         True when the name, or its stem in backticks, occurs in the text.
@@ -340,13 +336,16 @@ _PLACEHOLDER_SEGMENT = r"(?:<[^<>`/\s]+>|\*)"
 
 
 def path_named_in(readme_text: str, relative: str) -> bool:
-    """Return True when the README names the file by its relative path.
+    """Tell whether a README names a file by its path.
 
-    ``relative`` is the file's path from the README's folder, such as
-    ``app/[lang]/page.tsx``. The path must not continue a longer path to its
-    left, so ``docs/page.tsx`` is not named by ``app/docs/page.tsx``. Any folder
-    segment may be written as a placeholder (``<adapter>`` or ``*``); the file
-    name itself must be literal.
+    The path must not be the end of a longer one: ``app/docs/page.tsx`` does not
+    name ``docs/page.tsx``. A folder in it may be a placeholder, ``<adapter>``
+    or ``*``. The file's own name must be written out.
+
+    Args:
+        readme_text: The README's text.
+        relative: The file's path from the README's folder, such as
+            ``app/[lang]/page.tsx``.
 
     Returns:
         True when the text names that path.
@@ -363,10 +362,7 @@ def path_named_in(readme_text: str, relative: str) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Walk every folder with a README and report the files it never names.
-
-    Post-conditions: prints one line per unnamed file, grouped by folder, and
-    a total. Exits 0 unless ``--strict`` was passed and findings exist.
+    """Print the files that no README names, folder by folder, and how many there are.
 
     Args:
         argv: The arguments without the program name; None reads the command line.

@@ -25,6 +25,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``plan_suite_structure_grep``."""
     spec = importlib.util.spec_from_file_location(
         "plan_suite_structure_grep", _GREP_PATH
     )
@@ -62,7 +63,7 @@ def _make_conformant_suite(root: Path, name: str = "demo-suite") -> Path:
     return suite
 
 
-# --- Pass cases -------------------------------------------------------------
+# Pass cases
 
 
 def test_no_plans_dir_passes_vacuously(tmp_path: Path) -> None:
@@ -102,7 +103,7 @@ def test_underscore_dir_outside_vocab_not_flagged(tmp_path: Path) -> None:
     assert result.passed is True, [str(f) for f in result.findings]
 
 
-# --- Suite-locality fail cases ----------------------------------------------
+# Suite-locality fail cases
 
 
 def test_artifact_dir_at_plans_root_fails(tmp_path: Path) -> None:
@@ -126,7 +127,7 @@ def test_nested_artifact_dir_fails(tmp_path: Path) -> None:
     assert "nested artifact-class directory" in issues
 
 
-# --- Disjoint-vocabulary fail cases -----------------------------------------
+# Disjoint-vocabulary fail cases
 
 
 def test_spec_md_in_inputs_fails(tmp_path: Path) -> None:
@@ -287,7 +288,7 @@ def test_spec_disallowed_subdir_fails(tmp_path: Path) -> None:
     assert "non-vocab _spec subdirectory" in issues
 
 
-# --- _outputs purpose fail cases --------------------------------------------
+# _outputs purpose fail cases
 
 
 def test_outputs_kebab_topic_passes(tmp_path: Path) -> None:
@@ -308,7 +309,7 @@ def test_outputs_non_kebab_name_fails(tmp_path: Path) -> None:
     assert "non-vocab _outputs filename" in issues
 
 
-# --- Numeric-prefix fail cases ----------------------------------------------
+# Numeric-prefix fail cases
 
 
 def test_phase_folder_without_prefix_fails(tmp_path: Path) -> None:
@@ -367,7 +368,7 @@ def test_root_prefix_with_sibling_sequence_passes(tmp_path: Path) -> None:
     assert "decorative numeric prefix on suite-root file" not in issues
 
 
-# --- CLI entry-point cases --------------------------------------------------
+# CLI entry-point cases
 
 
 def test_main_cli_returns_exit_zero_on_pass(tmp_path: Path) -> None:

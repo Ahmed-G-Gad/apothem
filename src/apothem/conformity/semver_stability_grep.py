@@ -90,13 +90,13 @@ INIT_PATH = Path("src/apothem/__init__.py")
 
 @dataclass(frozen=True)
 class Finding:
-    """One public-surface change weighed against the declared version bump.
+    """One change of the public surface that the version number must reflect.
 
-    Pre-conditions: ``severity`` grades the break; ``bar`` names the stability
-    bar the change crossed (a removed or renamed public symbol, a narrowed
-    signature, a changed default); ``path`` locates the surface; ``message``
-    states the observed break in operator-facing prose. Post-conditions: the
-    finding is frozen and serialised through :meth:`as_dict`.
+    Attributes:
+        severity: How much the change breaks.
+        bar: The stability rule it crosses.
+        path: The file that changed.
+        message: The change, in one sentence.
     """
 
     severity: str
@@ -105,15 +105,7 @@ class Finding:
     message: str
 
     def as_dict(self) -> dict[str, Any]:
-        """Return this finding as a plain mapping.
-
-        Carries an explicit serialiser rather than relying on
-        ``dataclasses.asdict`` because the enclosing report composes findings
-        into a bespoke payload.
-
-        Post-conditions: the mapping carries ``{severity, bar, path,
-        message}``.
-        """
+        """Return the finding as a mapping with the same four keys."""
         return {
             "severity": self.severity,
             "bar": self.bar,
@@ -124,10 +116,13 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated breaking-change verdict for a single semver-stability sweep."""
+    """The report on one change set."""
 
+    # The validator's name.
     grep: str
+    # The verdict.
     passed: bool
+    # One entry per breaking change.
     findings: list[Finding] = field(default_factory=list)
     # Why the change-set check could not finish (a git command ran past
     # ``GIT_TIMEOUT_SECONDS``, or git refused the checkout); None otherwise.
@@ -154,7 +149,13 @@ class GrepResult:
 
 @dataclass(frozen=True)
 class PublicSurface:
-    """Public-API symbol inventory for a single Python module."""
+    """The public names of one Python module.
+
+    Attributes:
+        functions: Name -> the function's syntax tree.
+        classes: Name -> the class's syntax tree.
+        all_list: The names in ``__all__``, when the module has one.
+    """
 
     functions: dict[str, ast.FunctionDef | ast.AsyncFunctionDef] = field(
         default_factory=dict
@@ -229,7 +230,12 @@ def _signature_required_params(
 def compare_surfaces(
     old: PublicSurface, new: PublicSurface, path: str
 ) -> list[Finding]:
-    """Return findings for public functions or classes removed between *old* and *new* (breaking changes).
+    """Find what a module's new version takes away from its callers.
+
+    Args:
+        old: The public names before the change.
+        new: The public names after it.
+        path: The module's file, for the findings.
 
     Returns:
         One finding per breaking change; empty when the new surface keeps every promise
@@ -313,10 +319,11 @@ def current_version() -> str | None:
 def is_v0(version: str) -> bool:
     """Return True when *version* is in the ``0.x`` initial-development series.
 
-    Pre-conditions: ``version`` is a dotted SemVer string. Post-conditions:
-    returns ``True`` iff the major component is ``0``. Callers use this to relax
-    the breaking-change bars, because SemVer §4 exempts ``0.y.z`` from the
-    stability guarantee that governs ``1.0.0`` and later.
+    SemVer §4 exempts ``0.y.z`` from the stability that governs ``1.0.0`` and
+    later, so callers relax the bars for breaking changes there.
+
+    Args:
+        version: A SemVer string.
 
     Returns:
         True for a ``0.x`` version.
@@ -331,6 +338,10 @@ def is_v0(version: str) -> bool:
 
 def major_bumped(staged_version: str, prior_version: str) -> bool:
     """Return True when *staged_version*'s major component exceeds *prior_version*'s.
+
+    Args:
+        staged_version: The version the change set declares.
+        prior_version: The version before it.
 
     Returns:
         True when the major number grew.
@@ -634,6 +645,7 @@ def _read_hook_findings() -> list[Finding]:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the staged changes or a hook payload, print the report, return the code."""
     # Imported here, not at module top, so the module stays stdlib-only for
     # every caller except the command-line entry.
     from apothem.conformity._grep_base import GitCheckError, make_parser

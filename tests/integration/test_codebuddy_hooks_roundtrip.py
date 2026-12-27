@@ -5,7 +5,7 @@ install registers Apothem's SessionStart and PostToolUse in the uncommitted
 ``<project>/.codebuddy/settings.local.json`` and puts the dispatcher in the
 support tree under ``<project>/.apothem/support/hooks/``. These tests drive the
 real manifest with the user home isolated per test (``tests/conftest.py``) and
-assert the exact bytes written, that the operator's own entries survive every
+assert the exact bytes written, that the user's own entries survive every
 step, and that an uninstall removes the Apothem handlers by what their command
 runs, with or without an install record.
 """
@@ -57,6 +57,7 @@ def _expected_text(project: Path) -> str:
 
 
 def _commands(settings: dict[str, object]) -> list[str]:
+    """Return the command of every hook in the settings."""
     hooks = settings["hooks"]
     assert isinstance(hooks, dict)
     return [
@@ -68,6 +69,7 @@ def _commands(settings: dict[str, object]) -> list[str]:
 
 
 def _write_operator_file(project: Path) -> dict[str, object]:
+    """Write a settings file with the user's own permissions and hooks; return it."""
     operator: dict[str, object] = {
         "permissions": {"allow": ["Bash(ls:*)"]},
         "hooks": {
@@ -167,7 +169,7 @@ def test_operator_hooks_and_keys_survive_install_update_and_uninstall(
     _adapter().install({}, project=project)
     merged = json.loads(_settings(project).read_text(encoding="utf-8"))
     assert merged["permissions"] == operator["permissions"]
-    # The operator's handler stays first under its matcher; Apothem's follows it.
+    # The user's handler stays first under its matcher; Apothem's follows it.
     post = merged["hooks"]["PostToolUse"]
     assert [g["matcher"] for g in post] == ["*"]
     assert post[0]["hooks"][0] == _OPERATOR_HOOK
@@ -184,7 +186,7 @@ def test_operator_hooks_and_keys_survive_install_update_and_uninstall(
     _adapter().uninstall(project=project)
     assert json.loads(_settings(project).read_text(encoding="utf-8")) == operator
     assert not _support(project).exists()
-    # The operator's file is restored to the keys it had; only whitespace may differ.
+    # The user's file is restored to the keys it had; only whitespace may differ.
     assert (
         original.decode("utf-8").split()
         == _settings(project).read_text(encoding="utf-8").split()

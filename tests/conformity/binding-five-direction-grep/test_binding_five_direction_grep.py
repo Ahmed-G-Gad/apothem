@@ -131,7 +131,7 @@ def test_direction_outside_the_section_does_not_count(repo: Path) -> None:
     assert [f.path for f in result.findings] == ["rules/prose-label.md"]
 
 
-# --- The shipped form of an installed tree --------------------------------
+# The shipped form of an installed tree
 #
 # The Claude Code install writes its rule copies and command-skill copies
 # without the Bindings section. An installed tree is a flat root that also holds

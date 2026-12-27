@@ -183,7 +183,7 @@ def test_install_update_verify_and_uninstall_round_trip(
     project = _project(tmp_path)
     adapter = _adapter(public_id)
     agents = _agents_dir(project, public_id)
-    # Files the operator already keeps there: one an Apothem agent will replace,
+    # Files the user already keeps there: one an Apothem agent will replace,
     # one it never touches.
     agents.mkdir(parents=True)
     (agents / "quality-gate.md").write_text("operator quality-gate\n", encoding="utf-8")
@@ -196,7 +196,7 @@ def test_install_update_verify_and_uninstall_round_trip(
         Path(r.path).name: r.outcome for r in first.results if r.operation == mode
     }
     assert len(outcomes) == len(_names(public_id))
-    assert outcomes["quality-gate.md"] == "updated"  # the operator's, backed up
+    assert outcomes["quality-gate.md"] == "updated"  # the user's, backed up
     assert (agents / "my-agent.md").read_text(encoding="utf-8") == (
         "operator my-agent\n"
     )
@@ -219,7 +219,7 @@ def test_install_update_verify_and_uninstall_round_trip(
     adapter.update({}, project=project)
     assert (agents / "memory-auditor.md").read_bytes().startswith(b"---\nname:")
 
-    # The uninstall removes Apothem's files and keeps the operator's.
+    # The uninstall removes Apothem's files and keeps the user's.
     adapter.uninstall(project=project)
     assert adapter.is_installed(project=project) is False
     assert sorted(p.name for p in agents.iterdir()) == ["my-agent.md"]
@@ -257,7 +257,7 @@ def test_windsurf_never_touches_an_operator_agent_with_a_held_back_name(
     assert sorted(p.name for p in agents.iterdir()) == ["research-scout.md"]
 
 
-# --- Kimi Code: the move out of the support tree ------------------------------
+# Kimi Code: the move out of the support tree
 
 
 def _revert_agents_to_the_support_tree(project: Path) -> Path:

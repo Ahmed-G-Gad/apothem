@@ -17,7 +17,7 @@ using Jaccard similarity. Two paragraphs above ``--threshold`` (default
 0.80) AND carrying at least 40 substantive tokens are reported as a
 duplication finding with the participating file paths and a suggested
 canonical home (the file whose path prefix sorts earliest, as a
-deterministic-but-reviewable hint — the operator picks the real
+deterministic-but-reviewable hint — the user picks the real
 canonical home).
 
 Scope carve-outs. Lines opening with ``(Companion Sub-Rule Anchor)`` are
@@ -32,7 +32,7 @@ Heuristic-status disclaimer. Jaccard on tokenised paragraphs is a
 heuristic. False positives are expected on canonical templates (banner
 lines, gate attestation skeletons, common preambles). The reasons that
 allow a repeat are listed at ``rules/operational-mandates.md`` CM-4. The
-operator triages each finding; the threshold flag exists so a tighter or
+user triages each finding; the threshold flag exists so a tighter or
 looser gate can be tuned per corpus state without code changes.
 
 Exit semantics. Exits 0 when no findings; exits 2 on any finding.
@@ -77,7 +77,7 @@ DEFAULT_THRESHOLD: Final[float] = 0.80
 
 # Minimum substantive token count for a paragraph to enter comparison.
 # Shorter paragraphs (headings, one-liners, brief bullets) carry too
-# little signal for Jaccard to discriminate genuine duplication from
+# little signal for Jaccard to tell duplication from
 # coincidental phrase overlap.
 MIN_SUBSTANTIVE_TOKENS: Final[int] = 40
 
@@ -105,7 +105,7 @@ _HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 # voice / contract / pipeline-position prose appears uniformly across
 # every audit-fortress and plan-pipeline command and across every
 # dependency-guard hook message, per `skills/ecosystem-audit/SKILL.md`
-# Audit-Fortress Phase Skeleton and the operator-ratified canonical
+# Audit-Fortress Phase Skeleton and the user-ratified canonical
 # scaffolding pattern. Generic redundancy-grep flagging would force
 # stripping the uniformity that the canonical scaffolding requires.
 # Match is case-insensitive substring.
@@ -144,15 +144,16 @@ _PUNCT_RE: Final[re.Pattern[str]] = re.compile(r"[^\w\s]+")
 
 @dataclass(frozen=True)
 class Finding:
-    """One near-duplicate prose block spanning two or more documents.
+    """One block of prose that two or more documents share.
 
-    Pre-conditions: ``files`` lists every path carrying the duplicated block;
-    ``similarity`` is the measured ratio that crossed the sweep's threshold;
-    ``suggested_canonical_home`` names the single file the block should live in
-    so the others can cross-reference it instead of restating it. ``issue`` and
-    ``detail`` carry the operator-facing classification and excerpt.
-    Post-conditions: ``rule`` defaults to :data:`RULE_ANCHOR`, citing the
-    non-redundancy discipline the duplication violates.
+    Attributes:
+        issue: The kind of duplication.
+        detail: An excerpt, for the reader.
+        files: Every path that holds the block.
+        similarity: The measured ratio, from 0 to 1, that crossed the threshold.
+        suggested_canonical_home: The one file the block should live in, so the others
+            can point to it instead of repeating it.
+        rule: The rule the finding cites.
     """
 
     issue: str
@@ -165,14 +166,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Matcher report for a single sweep of this validator.
+    """The report on the whole corpus.
 
-    Carries its own result shape rather than reusing the shared base because
-    the payload adds ``threshold``, ``paragraph_count``.
-
-    Pre-conditions: ``findings`` holds this module's frozen ``Finding``
-    dataclasses. Post-conditions: ``passed`` is ``True`` exactly when
-    ``findings`` is empty; :meth:`to_json` emits the serialised payload.
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        threshold: The similarity from which two paragraphs count as duplicates.
+        paragraph_count: How many paragraphs it compared.
+        passed: The verdict.
+        findings: One entry per problem.
     """
 
     grep: str
@@ -301,6 +303,7 @@ def _tokenise(paragraph: str) -> frozenset[str]:
 
 
 def _jaccard(a: frozenset[str], b: frozenset[str]) -> float:
+    """Return the share of words *a* and *b* have in common, 0 when one is empty."""
     if not a or not b:
         return 0.0
     inter = len(a & b)
@@ -367,7 +370,12 @@ def _are_sibling_variants(path_a: Path, path_b: Path) -> bool:
 
 
 def check_corpus(root: Path, threshold: float = DEFAULT_THRESHOLD) -> GrepResult:
-    """Walk the corpus; report duplicated paragraphs above ``threshold``.
+    """Find paragraphs that two files of the corpus share.
+
+    Args:
+        root: The repository root, or another folder to inspect.
+        threshold: The similarity, from 0 to 1, from which two paragraphs count as
+            duplicates.
 
     Returns:
         The report, with one finding per pair of paragraphs from different files.
@@ -458,6 +466,8 @@ def check_corpus(root: Path, threshold: float = DEFAULT_THRESHOLD) -> GrepResult
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
+
     def _configure(parser: argparse.ArgumentParser) -> None:
         parser.add_argument(
             "--threshold",

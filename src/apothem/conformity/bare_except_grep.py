@@ -5,7 +5,7 @@ Why this enforcement exists. The code-craft rule M13.3 forbids bare
 Caught exceptions are typed and either handled with rationale or
 re-raised with context. The pre-emission gate's mechanical bar 13 (M13 code craft)
 catches both bare-clause shapes and the broad-Exception form (without
-re-raise) and surfaces each occurrence so the operator either narrows
+re-raise) and surfaces each occurrence so the user either narrows
 the type or adds a `raise` so the failure propagates.
 
 Detection strategy. The grep walks Python source for `except:` (no
@@ -68,13 +68,14 @@ RULE_ANCHOR: Final[str] = "M13.3 error handling"
 
 @dataclass(frozen=True)
 class Finding:
-    """One swallowing exception clause on the inspected file.
+    """One exception clause that swallows what it catches.
 
-    Pre-conditions: ``line`` is the 1-based line of the offending clause;
-    ``form`` names the clause shape that matched (a bare ``except:`` or a
-    catch-all ``except Exception``); ``detail`` states why the clause swallows
-    rather than propagates. Post-conditions: ``rule`` defaults to
-    :data:`RULE_ANCHOR` so every finding cites its governing discipline.
+    Attributes:
+        line: The line of the ``except``, counted from 1.
+        form: The shape that matched: a bare ``except:``, or a catch-all such as
+            ``except Exception``.
+        detail: Why the clause swallows rather than passes the error on.
+        rule: The rule the finding cites.
     """
 
     line: int
@@ -146,7 +147,11 @@ def _match_lines(blanked_lines: list[str]) -> list[tuple[str, int]]:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find the ``except`` clauses in *content* that swallow every error.
+
+    Args:
+        content: The Python source.
+        path: The file the text belongs to, or None for stdin.
 
     Returns:
         The report, with one finding per clause, at the line of its ``except``.

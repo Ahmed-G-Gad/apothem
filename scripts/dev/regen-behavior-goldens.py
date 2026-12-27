@@ -22,11 +22,10 @@ tokenizes the JSON- and markup-escaped spellings of those paths, spells the
 relative adapter paths ``harnesses list`` prints with forward slashes, pins
 Rich's rendering (no legacy-Windows box substitution, no color, a fixed width,
 table cells measured after tokenization), skips Click's probe of the host's
-bash, and ignores the operator's ``CODEX_HOME``. A capture taken on Windows or
-Linux is therefore byte-identical, and this script is safe to run from a
-Windows checkout. The comparison layer (``_behavior_canon``) additionally
-collapses box-drawing, padding, separators, and array order, so the tests also
-accept a corpus captured before those pins existed.
+bash, and ignores the user's ``CODEX_HOME``. A capture taken on Windows and one
+taken on Linux therefore hold the same bytes, so the script can run on either.
+The comparison (``_behavior_canon``) also evens out box drawing, padding,
+separators and the order of arrays.
 
 Before it captures anything, the script stops when the result would depend on
 the machine rather than the source: an interpreter started with ``-OO`` or
@@ -227,21 +226,25 @@ def installed_source_roots(repo_root: Path) -> list[PurePosixPath]:
 
 
 def stray_source_paths(repo_root: Path, roots: list[PurePosixPath]) -> list[str] | None:
-    """Return the ignored entries in *roots* that an install would copy.
+    """List what an install would copy although git does not keep it.
 
-    The installer copies every file a source directory holds, minus the
-    manifest's exclude list, without consulting git. A file git ignores (a
-    Finder ``.DS_Store``, an editor ``~`` or ``.swp`` file, a mergetool
-    ``.orig``) and a directory holding no file git would keep (left with only
-    ``__pycache__`` after a branch switch, or emptied by a plain ``rm``)
-    therefore reach the ledger and envelope goldens although ``git status``
-    shows nothing. Returns the repository-relative POSIX paths, directories
-    with a trailing ``/``, sorted. Returns ``None`` when git is not on PATH or
-    *repo_root* has no ``.git``; raises :class:`SourceCheckError` with git's
-    message when git fails on the work tree.
+    The installer copies every file of a source folder that the manifest does
+    not exclude, without asking git. A file git ignores, such as an editor's
+    backup, would therefore reach the goldens while ``git status`` shows
+    nothing. The same goes for a folder that is empty or holds only
+    ``__pycache__``.
+
+    Args:
+        repo_root: The repository root.
+        roots: The folders the installer copies from, from
+            :func:`installed_source_roots`.
 
     Returns:
-        The paths, or None when git cannot be asked.
+        The paths from the root, sorted, a folder with a trailing ``/``. None when git
+        is not installed or this is no checkout.
+
+    Raises:
+        SourceCheckError: git could not list the files; the message is git's own.
     """
     git = shutil.which("git")
     if git is None or not (repo_root / ".git").exists():
@@ -293,21 +296,22 @@ _SUBTREES = ("install_driver", "cli")
 def capture_staged(
     dest: Path, install_oracle: ModuleType, cli_oracle: ModuleType
 ) -> int:
-    """Capture both corpora into a staging directory and swap them in by rename.
+    """Capture both corpora beside the committed ones, then swap them in.
 
-    Each oracle clears its output directory before it captures, so capturing
-    straight into the committed corpus left it deleted whenever a capture
-    raised. The staging directory sits inside *dest* (resolved), so every
-    swap is a rename on one file system even when *dest* is a symlink, a
-    junction or a mount point. Each committed subtree is renamed aside before
-    its replacement is renamed in; any failure, an interrupt included, renames
-    the committed subtrees back before the error propagates. The staging
-    directory is removed afterwards, unless that rollback itself failed, in
-    which case it is kept and named so nothing is lost. Returns the number of
-    CLI captures.
+    An oracle clears its output folder before it captures, so a capture straight
+    into the corpus would leave it empty after an error. The temporary folder
+    lies inside *dest*, so each swap is a rename on one file system even when
+    *dest* is a link or a mount point. An error, or an interrupt, puts the
+    committed files back. Only when that fails too does the temporary folder
+    stay, and its name is printed.
+
+    Args:
+        dest: The folder that holds the corpora.
+        install_oracle: The module that captures the installs.
+        cli_oracle: The module that captures the command line.
 
     Returns:
-        The number of CLI captures.
+        The number of command-line captures.
 
     Raises:
         BaseException: Whatever stopped the capture or the swap, after the old files
@@ -351,20 +355,12 @@ def capture_staged(
 
 
 def main() -> int:
-    """Recapture both golden corpora from the oracles.
+    """Capture both golden corpora again from the current source.
 
-    Pre-conditions: the ``apothem`` package must be importable — either the
-    dedicated virtualenv install or a ``PYTHONPATH=src`` invocation satisfies
-    this; the function inserts the checkout's ``src`` onto ``sys.path`` when it
-    is absent. The interpreter, library, and source-tree checks above must
-    pass; otherwise the function names each problem and stops without
-    touching the destination.
-
-    Post-conditions: both subtrees are rewritten from the current source, so
-    the corpus reflects it exactly rather than accumulating stale entries; a
-    failed capture or swap leaves the destination unchanged. ``--dest`` redirects the
-    write to an alternate root, leaving the committed corpus untouched for a
-    diff-only comparison.
+    It first checks the interpreter, the rendering libraries and the source
+    folders (see the module docstring), and stops without touching the corpus
+    when one of them would change the result. With ``--dest`` it writes to
+    another folder, for a comparison.
 
     Returns:
         0 after both corpora are captured, 1 when a check failed.

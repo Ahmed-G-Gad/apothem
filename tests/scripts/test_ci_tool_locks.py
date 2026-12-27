@@ -114,7 +114,7 @@ def _setup_python_steps(job: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
-# --- where ruff and mypy are pinned ---------------------------------------------
+# Where ruff and mypy are pinned
 
 RUFF_HOOK = "/astral-sh/ruff-pre-commit"
 MYPY_HOOK = "/pre-commit/mirrors-mypy"
@@ -138,6 +138,7 @@ def _dev_extra_pin(name: str) -> str:
 
 
 def _hook_repo(suffix: str) -> dict[str, Any]:
+    """Return the one pre-commit repository whose address ends with *suffix*."""
     config = yaml.safe_load(
         (REPO_ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
     )
@@ -214,7 +215,7 @@ def test_dependabot_leaves_the_ruff_and_mypy_hooks_to_the_lockstep() -> None:
         )
 
 
-# --- ruff has one version -------------------------------------------------------
+# Ruff has one version
 
 
 def _table_version() -> str:
@@ -271,7 +272,7 @@ def test_a_ruff_version_that_differs_in_one_place_is_reported() -> None:
     assert_one_ruff_version({"a": "0.17.1", "b": "0.17.1"})
 
 
-# --- mypy and its hook dependencies match the dev lock --------------------------
+# Mypy and its hook dependencies match the dev lock
 
 MYPY_FIX = (
     "The dev lock is the reference. To move mypy, change the exact pin in "
@@ -362,7 +363,7 @@ def test_a_mypy_hook_library_repeats_only_with_a_marker_on_each_entry() -> None:
         _mypy_hook_pins([old, split[1]])
 
 
-# --- the workflows install each lock the way the lock expects -------------------
+# The workflows install each lock the way the lock expects
 
 
 @pytest.mark.parametrize("filename", [lock.filename for lock in TOOL_LOCKS])
@@ -459,7 +460,7 @@ def test_markdown_lint_stays_on_a_python_that_pre_commit_supports() -> None:
     assert version >= (3, 11)
 
 
-# --- a change to a lock starts the workflow that installs it -------------------
+# A change to a lock starts the workflow that installs it
 
 
 def _glob_to_regex(pattern: str) -> re.Pattern[str]:
@@ -515,7 +516,7 @@ def test_a_tool_lock_change_starts_each_workflow_that_installs_it(
             )
 
 
-# --- the pip cache is keyed on the locks the job installs -----------------------
+# The pip cache is keyed on the locks the job installs
 
 
 def _cache_paths(step: dict[str, Any]) -> list[str]:
@@ -559,7 +560,7 @@ def test_the_conformity_cache_is_keyed_on_the_ruff_lock() -> None:
     assert _cache_paths(step) == ["scripts/ci/requirements-ci-ruff.txt"]
 
 
-# --- pip-audit.yml audits every lock --------------------------------------------
+# Pip-audit.yml audits every lock
 
 _AUDIT_RE = re.compile(
     r"pip-audit -s osv --desc --disable-pip -r (scripts/ci/requirements-ci-[a-z-]+\.txt)"
@@ -680,7 +681,7 @@ def test_pip_audit_surfaces_the_failure_of_every_audit_step() -> None:
     assert len(audit_ids) >= 8 + len(TOOL_LOCKS)
 
 
-# --- Dependabot stays limited to pip --------------------------------------------
+# Dependabot stays limited to pip
 
 
 def test_dependabot_limits_the_ci_folder_to_the_one_pip_dependency() -> None:

@@ -14,7 +14,7 @@
 
 schema_version: 1
 
-# --- Status vocabulary -------------------------------------------------------
+# Status vocabulary
 # Each entry is a distinct status surface with its own closed value set. They
 # are not unified into one global enum because they answer different questions
 # (a plan's lifecycle, a review's verdict, a propagation write's outcome, a
@@ -51,7 +51,7 @@ status_vocabulary:
     controlled_by: src/apothem/conformity/gate.py
     scope: the mechanical pass/fail surface of every conformity validator
 
-# --- Severity vocabulary -----------------------------------------------------
+# Severity vocabulary
 # Two distinct, orthogonal severity surfaces; neither subsumes the other.
 severity_vocabulary:
   questionable_priority:
@@ -66,14 +66,14 @@ severity_vocabulary:
       (license-author-consistency, multi-surface-coherence); validators without
       a tier surface the binary pass/fail of `gate_result` instead
 
-# --- Ownership classes -------------------------------------------------------
+# Ownership classes
 # Propagation write-planning classes; gate destructive writes to operator-owned
 # and refuse vendor-reserved / immutable targets.
 ownership_classes:
   values: [apothem-owned, generated, immutable, operator-owned, vendor-reserved]
   controlled_by: src/apothem/lib/propagation.py
 
-# --- Frontmatter / native metadata -------------------------------------------
+# Frontmatter / native metadata
 # Two-tier model. The mechanical floor is the fast per-Write presence check the
 # conformity grep enforces on every cohort file; the authoritative contract is
 # the full per-cohort required-key set the JSON schema enforces at validation
@@ -137,7 +137,7 @@ frontmatter:
     optional: [agents, output-styles]
     absent: [hooks-messages, plan, rules]
 
-# --- Output-contract field shapes --------------------------------------------
+# Output-contract field shapes
 # The JSON envelope shapes the repo emits. Validators and consumers bind to
 # these keys; a new emitter reuses one of these shapes rather than inventing a
 # field set.
@@ -161,7 +161,7 @@ output_contract_fields:
     keys: [changed, counts, dry_run, files_written, harness, results]
     controlled_by: src/apothem/harnesses/_shared/install_driver.py
 
-# --- Exemption markers -------------------------------------------------------
+# Exemption markers
 exemption_markers:
   option_annotation_definitional_exclusions:
     controlled_by: src/apothem/conformity/option_annotation_grep.py

@@ -7,7 +7,7 @@ underlying structure. A diagram without the marker, or with a marker more
 than ninety days old, is structurally untrusted — readers cannot tell
 whether the depiction reflects current reality or aspirational state.
 The pre-emission gate's mechanical bar 9 (M9 visual leverage) catches both the missing marker
-and the stale marker so the operator either refreshes the verification
+and the stale marker so the user either refreshes the verification
 or marks the diagram aspirational explicitly.
 
 Detection strategy. The grep walks every Mermaid fence (between
@@ -59,7 +59,7 @@ VERIFIED_DATE_RE: Final[re.Pattern[str]] = re.compile(
 )
 
 # Freshness threshold per the visual-leverage rule's staleness clause. A
-# diagram older than this is flagged unless the operator has marked it
+# diagram older than this is flagged unless the user has marked it
 # aspirational explicitly. Ninety days matches the rule's recommended
 # refresh cadence for structural artifacts.
 STALENESS_THRESHOLD_DAYS: Final[int] = 90
@@ -70,7 +70,14 @@ RULE_ANCHOR: Final[str] = "M9 visual-leverage §Fidelity"
 
 @dataclass(frozen=True)
 class Finding:
-    """One stale or missing-verification diagram occurrence."""
+    """One diagram whose verified date is missing or too old.
+
+    Attributes:
+        line: The line the diagram opens on, counted from 1.
+        issue: Which of the two it is.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     line: int
     issue: str
@@ -112,17 +119,19 @@ def _verified_date(fence_body: list[str]) -> date | None:
             return date.fromisoformat(match.group(1))
         except ValueError:
             # The marker present but date unparseable — treated as missing
-            # so the operator re-emits the marker in the canonical shape.
+            # so the user re-emits the marker in the canonical shape.
             return None
     return None
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find the Mermaid diagrams in *content* without a recent verified date.
 
-    Pre-conditions: `content` is the artifact body about to be emitted.
-    Post-conditions: `result.passed` is True iff every Mermaid fence
-    carries a verified-date marker no older than `STALENESS_THRESHOLD_DAYS`.
+    A date is recent for ``STALENESS_THRESHOLD_DAYS`` days.
+
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, or None for stdin.
 
     Returns:
         The report, with one finding per diagram without a date or with one too old.

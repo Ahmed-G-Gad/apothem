@@ -1,12 +1,11 @@
-"""Uninstall must not delete an operator's comment-only YAML config.
+"""Uninstall must not delete a user's comment-only YAML config.
 
 Regression guard for ``_strip_apothem_yaml``: ``yaml.safe_load`` maps both an
 empty document and a comment-only document to ``None``. The strip inverse must
-distinguish them — a comment-only file is pure operator content (Apothem only
+distinguish them — a comment-only file is pure user content (Apothem only
 ever contributes value keys, never bare comments) and must survive uninstall,
-while a genuinely empty document is deletable. The prior code returned ``None``
-(delete) for any ``None`` parse, silently destroying an operator's annotated
-config. This mirrors the JSON sibling's "never destroy content the inverse
+while an empty document is deletable. Returning ``None`` (delete) for any ``None``
+parse would destroy a user's annotated config with no word. This mirrors the JSON sibling's "never destroy content the inverse
 cannot reason about" contract.
 """
 
@@ -35,6 +34,6 @@ def test_whitespace_only_operator_yaml_is_deleted() -> None:
 
 def test_unparseable_operator_yaml_is_preserved() -> None:
     # A mapping-value-after-mapping-value error — the inverse cannot reason
-    # about it, so the operator content is preserved untouched.
+    # about it, so the user content is preserved untouched.
     broken = "a: b: c\n"
     assert _strip(broken, _TEMPLATE) == broken

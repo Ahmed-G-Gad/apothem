@@ -614,8 +614,8 @@ class TestScanPythonImports:
     def test_bare_leaf_import_resolves_to_lib_module(self, tmp_path: Path) -> None:
         # Regression guard: the hook lib modules are imported by bare leaf name
         # (the bootstrap puts hooks/lib/ on sys.path), never by the content-root
-        # dotted path. Before bare-leaf indexing, this produced zero import
-        # edges and hooks/lib/log.py looked like an orphan.
+        # dotted path. Without bare-leaf indexing this gives zero import
+        # edges and hooks/lib/log.py looks like an orphan.
         (tmp_path / "hooks/lib").mkdir(parents=True)
         (tmp_path / "hooks/emit_hook_context.py").write_text(
             "from log import get_logger", encoding="utf-8"

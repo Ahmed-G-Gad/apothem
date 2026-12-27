@@ -124,7 +124,7 @@ def test_dry_run_says_a_blocked_plans_tree_will_not_move(
     output = " ".join(result.output.split())
     assert "will not move" in output
     # The blocked tree is the only legacy source: running the command moves
-    # nothing, so the dry run must not tell the operator to run it.
+    # nothing, so the dry run must not tell the user to run it.
     assert "Run 'apothem migrate-workspace'" not in output
 
 

@@ -1,8 +1,6 @@
 """ROADMAP.md is the single roadmap; the site page mirrors it.
 
-Two hand-written roadmaps had drifted: seven items appeared in only one of
-them, and both sent requests to GitHub Discussions, which is not enabled. The
-site page is now a shell whose body ``site/scripts/update-reference-inventory.mjs``
+Two hand-written roadmaps would drift apart. The site page is a shell whose body ``site/scripts/update-reference-inventory.mjs``
 copies from ROADMAP.md between roadmap markers, the same way the changelog
 page mirrors CHANGELOG.md, and requests go to the issue tracker.
 """
@@ -27,6 +25,7 @@ def _source_body() -> str:
 
 
 def _page_parts() -> tuple[str, str, str]:
+    """Return the page's text before, between and after its two markers."""
     text = _PAGE.read_text(encoding="utf-8")
     assert text.count(_START) == 1, "roadmap page lacks its start marker"
     assert text.count(_END) == 1, "roadmap page lacks its end marker"

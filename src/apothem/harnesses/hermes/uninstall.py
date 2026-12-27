@@ -35,15 +35,15 @@ _HARNESS_NAME: str = "hermes"
 # The native ``config.yaml`` is rendered by the materializer rather than the
 # manifest, so it is cleaned surgically: only the entries the install ledger
 # records as Apothem's (the MCP servers it wrote, the skills directory it added
-# to ``skills.external_dirs`` and the skill it added to ``skills.auto_load``) are stripped from the parsed operator YAML —
-# operator keys, including the rest of an ``auxiliary`` block and the operator's
+# to ``skills.external_dirs`` and the skill it added to ``skills.auto_load``) are stripped from the parsed user YAML —
+# user keys, including the rest of an ``auxiliary`` block and the user's
 # own ``external_dirs`` and ``auto_load`` entries, survive — and the file is deleted only when
-# Apothem created it and nothing operator-authored remains. An install from an earlier release, which wrote the
+# Apothem created it and nothing user-authored remains. An install from an earlier release, which wrote the
 # MCP servers under ``auxiliary.mcp``, has that value removed while it is still
 # exactly what that release wrote (the rule an update applies), so uninstalling
 # without updating first leaves no stale block. The pre-mutation file is copied
 # into the Apothem backup root; no whole-file ``.bak`` sibling is left beside the
-# operator's file. The manifest support subtree is then cleaned child-by-child
+# user's file. The manifest support subtree is then cleaned child-by-child
 # by the shared driver.
 _uninstall = make_native_config_uninstall(
     _HARNESS_NAME,
@@ -54,15 +54,21 @@ _uninstall = make_native_config_uninstall(
 
 
 def recorded_unread_install(root: Path) -> Path | None:
-    """Return the ``~/.hermes`` that holds a recorded install beside *root*.
+    """Return the ``~/.hermes`` that holds an install Hermes never reads.
 
     ``None`` unless *root* is the Hermes home, Hermes never reads ``~/.hermes``
     here (see :func:`~apothem.lib.hermes_home.unread_hermes_home`) and the
     install ledger shows an install in it that was not removed. A ledger that
     cannot be read shows none; the uninstall at *root* reports it.
 
+    Args:
+        root: The folder that is uninstalled.
+
     Returns:
-        The old folder, or ``None``.
+        The old folder. None unless *root* is the Hermes home, Hermes never reads
+        ``~/.hermes`` here (see :func:`~apothem.lib.hermes_home.unread_hermes_home`),
+        and the ledger shows an install in place there. A ledger that cannot be read
+        shows none, and the uninstall at *root* reports it.
     """
     old = unread_hermes_home(Path.home())
     if old is None or root != hermes_home(Path.home()) or same_folder(old, root):
@@ -83,11 +89,14 @@ def is_installed(root: Path) -> bool:
 
 
 def uninstall_paths(root: Path) -> list[Path]:
-    """Return the ``config.yaml`` of each install an uninstall for *root* cleans.
+    """Return the ``config.yaml`` of each install that an uninstall cleans.
+
+    Args:
+        root: The folder that is uninstalled.
 
     Returns:
-        The one in *root*, when it holds an install, then the one in the folder
-        of :func:`recorded_unread_install`.
+        The one in *root* when it holds an install, then the one in the folder of
+        :func:`recorded_unread_install`.
     """
     old = recorded_unread_install(root)
     roots = [root] if detect_install(_HARNESS_NAME, harness_root=root) else []
@@ -133,19 +142,20 @@ def _removed_with(first: MaterializationRun | None, old: Path) -> Materializatio
 
 
 def uninstall(output_path: Path) -> MaterializationRun:
-    """Remove the Hermes install at *output_path*'s folder.
+    """Remove Apothem from the Hermes home.
 
-    When that folder is the Hermes home, an install recorded in a ``~/.hermes``
-    Hermes never reads is removed as well (see :func:`recorded_unread_install`).
-    Files Apothem did not write stay in both folders.
-
-    Refused, before anything is removed, when ``HERMES_HOME`` is spelled
-    inside the home and a link leads it out (see
+    An install recorded in a ``~/.hermes`` that Hermes never reads goes too (see
+    :func:`recorded_unread_install`). Files Apothem did not write stay in both
+    folders. A ``HERMES_HOME`` spelled inside the home that a link leads out of
+    it is refused before anything is removed (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
-    A relative value of the variable that names the folder gets a warning.
+
+    Args:
+        output_path: ``config.yaml`` in the folder to clean.
 
     Returns:
-        The run with every removal, then the warnings, if there are any.
+        The run with every removal, then the warnings, such as one for a variable with a
+        relative value that names the folder.
     """
     root = output_path.parent
     install_driver_homelink.refuse_link_leaving_home(

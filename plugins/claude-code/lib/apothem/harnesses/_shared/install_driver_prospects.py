@@ -4,7 +4,7 @@ Each function mirrors the ``apply_*`` function of its mode in
 :mod:`install_driver_apply` and says whether the target would be created,
 updated or left unchanged. The dry run
 (:func:`install_driver_planvalidation._dry_run_results`) builds its results
-from these; a merge into a file the operator owns is previewed by
+from these; a merge into a file the user owns is previewed by
 :func:`install_driver_merge._operator_owned_preview` instead.
 """
 

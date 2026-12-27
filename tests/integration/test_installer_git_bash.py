@@ -197,12 +197,21 @@ def test_engine_runs_keep_the_current_folder_off_sys_path(
         assert not {str(cwd), str(cwd / "C"), ""} & set(path), (pythonpath, path)
 
 
-# --- the real scripts, end to end ------------------------------------------
+# The real scripts, end to end
 
 
 @dataclass(frozen=True)
 class Installed:
-    """An install.sh run of this checkout, with its folders."""
+    """An install.sh run of this checkout, with its folders.
+
+    Attributes:
+        root: The folder that holds all the others.
+        cwd: The working folder of each run, which holds the decoy modules.
+        marks: Where a decoy that Python imports leaves its mark.
+        userlib: The user's own library, named in ``PYTHONPATH``.
+        shim: The ``apothem`` command the install wrote.
+        install: The finished install run.
+    """
 
     root: Path
     cwd: Path
@@ -251,6 +260,7 @@ def _plant_userlib(userlib: Path, marks: Path) -> None:
 
 
 def _install(root: Path) -> Installed:
+    """Install through ``install.sh`` in Git Bash from a folder of decoy modules."""
     cwd, marks, userlib = root / "work", root / "marks", root / "userlib"
     marks.mkdir(parents=True)
     _plant(cwd, marks)
@@ -377,7 +387,7 @@ def test_uninstall_runs_the_engine_from_the_planted_folder(tmp_path: Path) -> No
     assert not installed.shim.exists()
 
 
-# --- the in-place clone's work-tree check ----------------------------------
+# The in-place clone's work-tree check
 
 #: Stubs for the checks check_clone_setup runs before and after its own
 #: work-tree check, which the tests below exercise alone.

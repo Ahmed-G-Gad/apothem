@@ -20,6 +20,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(SITE, 'node_modules', '.cache', 'hero-badges-test', 'hero-badges.mjs');
 
+/** Bundle the component with esbuild and import it; the query string avoids Node's module cache. */
 async function loadComponent() {
   mkdirSync(dirname(OUT), { recursive: true });
   await build({
@@ -38,6 +39,10 @@ async function loadComponent() {
 
 const { HeroBadges } = await loadComponent();
 const html = renderToStaticMarkup(h(HeroBadges));
+/**
+ * The rendered links: attributes, content, the image's `alt` text, and whether the link
+ * opens a new tab.
+ */
 const links = [...html.matchAll(/<a\b([^>]*)>(.*?)<\/a>/gs)].map(([, attrs, body]) => ({
   attrs,
   body,

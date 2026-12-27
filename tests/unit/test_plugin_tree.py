@@ -559,7 +559,7 @@ def test_every_marketplace_source_carries_a_valid_manifest() -> None:
         )
 
 
-# --- Committed distribution tree ------------------------------------------
+# Committed distribution tree
 #
 # The repository root is not a shippable plugin package: Cowork caps a plugin
 # package at 5,000 files and the repo carries ~6,150, because site/ and tests/
@@ -920,7 +920,7 @@ def test_marketplace_source_points_at_committed_dist_tree() -> None:
     assert entry["source"] == "./plugins/claude-code"
 
 
-# --- Directory-listing icon --------------------------------------------------
+# Directory-listing icon
 
 
 def test_manifest_names_no_icon_unless_asked() -> None:

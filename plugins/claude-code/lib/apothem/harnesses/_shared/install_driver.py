@@ -16,7 +16,7 @@ Scope is expressed by which keyword the caller supplies:
   ``harness_root`` — the harness's configuration root (e.g. ``~/.claude``).
   The root is created if absent.
 - **Project-scope** adapters (github_copilot and windsurf, for example)
-  pass ``project_root`` — the operator-supplied project directory. The root
+  pass ``project_root`` — the user-supplied project directory. The root
   is assumed to exist; only per-entry target parents are created.
 
 The manifest's ``${HARNESS_ROOT}`` / ``${PROJECT_ROOT}`` placeholders are
@@ -253,8 +253,8 @@ from .install_driver_types import preview_status as preview_status
 from .install_driver_types import resolve_source as resolve_source
 from .install_driver_undo import _compensating_rollback as _compensating_rollback
 
-# Earlier private spellings of names now public above, kept resolvable for
-# consumers that still reach them through this module.
+# Private spellings of two public names above, for code that reads them through
+# this module.
 _capability_projection_results = capability_projection_results
 _is_apothem_hook = is_apothem_hook
 

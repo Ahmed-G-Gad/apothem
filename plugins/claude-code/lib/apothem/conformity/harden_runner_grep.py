@@ -71,7 +71,15 @@ DRIFT_PERMISSIVE: Final[str] = "egress-policy-too-permissive"
 
 @dataclass(frozen=True)
 class Finding:
-    """One job's harden-runner drift."""
+    """One job that does not open with the step it must have.
+
+    Attributes:
+        workflow: The workflow file's name.
+        job: The job's name.
+        drift: The kind of drift.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     workflow: str
     job: str
@@ -82,20 +90,17 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Matcher report for a single sweep of this validator.
+    """The report on every workflow of the project."""
 
-    Carries its own result shape rather than reusing the shared base because
-    the payload adds ``not_yet_materialised``.
-
-    Pre-conditions: ``findings`` holds this module's frozen ``Finding``
-    dataclasses. Post-conditions: ``passed`` is ``True`` exactly when
-    ``findings`` is empty; :meth:`to_json` emits the serialised payload.
-    """
-
+    # The validator's name.
     grep: str
+    # The folder it inspected.
     root: str
+    # The verdict.
     passed: bool
+    # True when the project has no workflows folder.
     not_yet_materialised: bool = False
+    # One entry per problem.
     findings: list[Finding] = field(default_factory=list)
     # Workflow files audited; stamped on the report as ``inspected``.
     inspected: int = 0
@@ -300,19 +305,21 @@ def _inspect_workflow_job(
     job: object,
     workflow_inputs: dict[object, object] | None = None,
 ) -> list[Finding]:
+    """Check one job, whose name a YAML file may give as something other than text."""
     name = str(job_name) if not isinstance(job_name, str) else job_name
     return _inspect_job(workflow, name, job, workflow_inputs)
 
 
 def check_root(root: Path) -> GrepResult:
-    """Walk ``<root>/.github/workflows/`` and audit every workflow.
+    """Check every workflow under ``<root>/.github/workflows/``.
 
-    Pre-conditions: ``root`` is the repository root.
-    Post-conditions: ``result.passed`` is True iff every job in every
-    discovered workflow opens with ``step-security/harden-runner@v2`` (or
-    a pinned variant) and declares ``egress-policy: block`` / ``audit``.
-    When the workflows directory is absent, returns passed=True with
-    ``not_yet_materialised=True``.
+    The report passes when every job opens with
+    ``step-security/harden-runner@v2`` (or a pinned variant of it) and sets
+    ``egress-policy`` to ``block`` or ``audit``. Without the folder it passes
+    with ``not_yet_materialised`` set.
+
+    Args:
+        root: The repository root.
 
     Returns:
         The report; ``inspected`` is the number of workflows read.
@@ -343,6 +350,7 @@ def check_root(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check_root(root)
     return finish_root_report(

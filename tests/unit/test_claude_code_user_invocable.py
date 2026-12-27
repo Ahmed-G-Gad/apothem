@@ -34,6 +34,7 @@ def _fm(path: Path) -> dict[str, object]:
 
 
 def _assert_translated(skills_dir: Path) -> None:
+    """Check that each installed skill says ``user-invocable`` as its source does."""
     skill_files = sorted(skills_dir.glob("*/SKILL.md"))
     assert skill_files
     for skill in skill_files:

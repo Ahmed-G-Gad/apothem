@@ -39,10 +39,8 @@ import { fileURLToPath } from 'node:url';
 import { writeMovedPageRedirects } from './moved-page-redirects.mjs';
 import { writeTrailingSlashRedirects } from './trailing-slash-redirects.mjs';
 
-// Anchor the build directories to the site root (the script's parent-of-parent),
-// not the caller's cwd, so the rename resolves the same `out/` and `dist/`
-// regardless of where the postbuild step is invoked from — matching the
-// SCRIPT_DIR anchoring the sibling site scripts use.
+// `out/` and `dist/` are those of the site folder, whatever folder the script runs
+// from.
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const SITE_ROOT = join(SCRIPT_DIR, '..');
 const EXPORT_NAME = 'out';
@@ -59,12 +57,8 @@ rmSync(SERVE_DIR, { recursive: true, force: true });
 renameSync(EXPORT_DIR, SERVE_DIR);
 console.log(`Moved static export ${EXPORT_NAME}/ -> ${SERVE_NAME}/.`);
 
-// Load the cohort table from the i18n source of truth. A plain Node script
-// cannot import the TS module directly (no TS loader on the build path), so the
-// locale → direction map is derived by reading `lib/i18n.ts` and extracting each
-// cohort entry's code/path/dir fields from the source text. The parse is
-// property-order-independent and asserts completeness against ROUTED_LOCALES, so
-// a partial or reordered source can never ship a wrong or missing lang/dir.
+// The language and text direction of each path segment, read from the text of
+// `lib/i18n.ts`, because this script runs without a TypeScript loader.
 const PATH_TO_LOCALE = loadLocaleDirMap();
 
 let rewritten = 0;
@@ -73,15 +67,13 @@ for (const file of walkHtml(SERVE_DIR)) {
   // With no `trailingSlash`, Next emits a localized landing as a top-level
   // sibling file (`dist/es.html`) rather than `dist/es/index.html`, so the
   // first path segment is `es.html` for the landing and `es` for its docs
-  // pages. Strip a trailing `.html` so both forms resolve to the locale key
-  // (`es.html` -> `es`; `es/docs.html` -> `es` is unaffected). Without this,
-  // every localized landing kept the root layout's default `lang="en"
-  // dir="ltr"` — rendering the Arabic landing LTR for crawlers and no-JS.
+  // pages. Strip a trailing `.html` so both forms give the locale (`es.html` and
+  // `es/docs.html` are both `es`).
   const rel = file.slice(SERVE_DIR.length + 1).replace(/\\/g, '/');
   const seg = rel.split('/')[0].replace(/\.html$/, '');
   const locale = PATH_TO_LOCALE.get(seg);
-  // Files outside a routed-locale subtree are English (served at the root) and
-  // keep the default `lang="en" dir="ltr"` already baked by the root layout.
+  // Every other file is English and keeps the `lang="en" dir="ltr"` of the root
+  // layout.
   if (!locale) continue;
 
   const html = readFileSync(file, 'utf8');
@@ -113,7 +105,7 @@ const stubs = writeTrailingSlashRedirects(SERVE_DIR, {
 });
 console.log(`Wrote ${stubs.length} trailing-slash redirect stub(s).`);
 
-/** Read the canonical site URL from `lib/i18n.ts`, the single source for it. */
+/** Read the site's address, `SITE_URL`, from `lib/i18n.ts`. */
 function loadSiteUrl() {
   const src = readFileSync(new URL('../lib/i18n.ts', import.meta.url), 'utf8');
   const match = src.match(/export const SITE_URL = '([^']+)'/);
@@ -143,17 +135,12 @@ function* walkHtml(dir) {
 }
 
 /**
- * Build a `path-segment -> { code, dir }` map for every non-default cohort
- * locale. Reads the cohort declaration from `lib/i18n.ts` so the map stays in
- * lock-step with the single i18n source of truth.
+ * Build the `path segment -> { code, dir }` map of every language except English, from
+ * the locale table in `lib/i18n.ts`.
  *
- * The per-entry parse is property-order-independent: each cohort object is
- * isolated by its brace span, then `code`, `path`, and `dir` are extracted from
- * that span in any order. A reordered source (`dir` before `code`, say) can no
- * longer drop a locale or ship a wrong direction. After parsing, the map is
- * asserted complete against ROUTED_LOCALES — every routed non-default locale
- * MUST have produced an entry — so a partial parse fails loudly at build time
- * instead of silently baking `lang="en" dir="ltr"` onto an unmatched locale.
+ * Each table entry is found by its braces, and `code`, `path` and `dir` are read from
+ * it in any order. Throws when the table yields no entry, or none for a routed
+ * language.
  */
 function loadLocaleDirMap() {
   const map = new Map();
@@ -177,12 +164,8 @@ function loadLocaleDirMap() {
 }
 
 /**
- * Assert every routed non-default locale produced a `{ code, dir }` entry.
- * ROUTED_LOCALES is the site's live-routing source of truth; a routed locale
- * whose cohort object failed to parse would otherwise fall through to the
- * root layout's default `lang="en" dir="ltr"`, silently mis-rendering that
- * locale's static pages. Parsing both sets from the same file keeps the check
- * bound to the single i18n source.
+ * Throw when `map` lacks a routed language other than English. The pages of such a
+ * language would keep the `lang="en" dir="ltr"` of the root layout.
  */
 function assertRoutedLocalesComplete(map, src) {
   const routedMatch = src.match(/ROUTED_LOCALES[^=]*=\s*\[([^\]]*)\]/);

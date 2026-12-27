@@ -157,9 +157,9 @@ def test_uninstall_noop_when_not_installed(
 def test_uninstall_strips_block_and_keeps_operator_prose(
     adapter: CodexAdapter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Surgical uninstall: install the AGENTS.md managed block over operator
-    # prose, uninstall, and assert the operator prose survives, the Apothem block
-    # is removed, and no whole-file .bak sibling is left beside the operator file.
+    # Surgical uninstall: install the AGENTS.md managed block over user
+    # prose, uninstall, and assert the user prose survives, the Apothem block
+    # is removed, and no whole-file .bak sibling is left beside the user file.
     from apothem.harnesses._shared import install_driver
 
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", tmp_path / "apothem-backups")

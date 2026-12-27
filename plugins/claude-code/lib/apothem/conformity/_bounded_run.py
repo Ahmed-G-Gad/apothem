@@ -721,14 +721,21 @@ _NAME_ENCODING: Final[str] = (
 def decode_output(data: bytes, *, file_names: bool = False) -> str:
     """Return a program's captured output as a string.
 
-    By default the output is text: UTF-8, with a byte that is not UTF-8 read
-    as U+FFFD, and ``\\r\\n`` or a lone ``\\r`` read as ``\\n`` (what
-    :mod:`subprocess` does in text mode). With *file_names* the output is a
-    list of file names: no character is translated, and a byte that does not
-    decode becomes a surrogate escape (``errors="surrogateescape"``), so every
-    name encodes back to the bytes the program wrote. Outside Windows that is
-    how Python itself reads a file name, so such a name opens the file and
-    reaches a program unchanged as an argument.
+    Text is UTF-8, with a byte that is not UTF-8 read as U+FFFD, and ``\\r\\n``
+    or a lone ``\\r`` read as ``\\n`` (what :mod:`subprocess` does in text
+    mode).
+
+    Args:
+        data: What the program wrote.
+        file_names: Read *data* as a list of file names instead: no character is
+            translated, and a byte that does not decode becomes a surrogate escape
+            (``errors="surrogateescape"``), so every name encodes back to the bytes the
+            program wrote. Outside Windows that is how Python itself reads a file name,
+            so such a name opens the file and reaches a program unchanged as an
+            argument.
+
+    Returns:
+        The decoded output.
     """
     if file_names:
         return data.decode(_NAME_ENCODING, "surrogateescape")
@@ -955,48 +962,57 @@ def run_bounded(
 ) -> subprocess.CompletedProcess[str]:
     """Run *argv*, capture its output, and keep *timeout* for its whole tree.
 
-    Pre-conditions: *argv* is a program and its arguments (never run through a
-    shell); *timeout* is in seconds, or None for no limit.
-    Post-conditions: standard input is the null device and the output is
-    decoded by :func:`decode_output`: as text by default (UTF-8, a byte that
-    is not UTF-8 read as U+FFFD, line endings as ``\\n``), or, with
-    *file_names*, standard output as file names that keep every byte. The
-    error output is always text. Returns the completed process, and with
-    *check* raises
-    :class:`subprocess.CalledProcessError` on a non-zero exit. Past *timeout*
-    the program and every program it started that the platform can reach are
-    stopped (see the module docstring), the program is awaited for up to half
-    a second and the output for at most :data:`STOP_GRACE_SECONDS` more, and
-    :class:`subprocess.TimeoutExpired` is
-    raised. An interrupt, such as Ctrl+C, that arrives once Popen has
-    returned stops them the same way before it goes on, and the stopped
-    program is waited for briefly, so no zombie is left. On the main thread,
-    Ctrl+C is held back from just before Popen until the program runs (on
-    Windows, until the resume of a program that starts suspended is tried),
-    and then raised, so an interrupt inside Popen cannot leave the program
-    running outside the time limit, or suspended. It is held back again while
-    the program is stopped. A Ctrl+C that lands before that hold is in place
-    leads to another try, and then to tries without the hold (see
-    :func:`_stop_after_error`), so it takes several, each at one of a few
-    instants of microseconds, to leave the program running. With
-    *new_session*, outside Windows, ``SIGTERM`` and ``SIGHUP`` are held back
-    at the same points and raised as :class:`SystemExit`. A ``SIGINT``
-    handler the caller installed is left in place, and with it a window of
-    microseconds in which such an interrupt can still leave the program
-    behind. Any other error that escapes Popen after the program started
-    stops the program, except one a caller's handler for a signal the gate
-    does not hold raises in the microseconds after Popen returns, before the
-    program is stored. A program that cannot be started raises
-    :class:`OSError`. On Windows a program that started suspended and cannot
-    be resumed is stopped and raises :class:`ProgramResumeError`, an
-    :class:`OSError`. One that something else had told to end before the
-    resume never ran, and raises :class:`ProgramResumeError` too: its exit
-    code is not the program's own answer. One ended between the first
-    exit-code read and the resume is caught by a second read only when that
-    read follows the resume within :data:`_NEVER_RAN_WINDOW_SECONDS`. One
-    ended later, or read later (this thread waited, for example for the
-    GIL), cannot be told apart from one that ran, and its exit code comes
-    back. So does one ended with exit code 259 while it still winds down.
+    Standard input is the null device. The output is decoded by
+    :func:`decode_output`; the error output is always text. Past *timeout* the
+    program and every program it started that the platform can reach are stopped
+    (see the module docstring), the program is awaited for up to half a second
+    and the output for at most :data:`STOP_GRACE_SECONDS` more.
+
+    An interrupt, such as Ctrl+C, that arrives once Popen has returned stops
+    them the same way before it goes on, and the stopped program is waited for
+    briefly, so no zombie is left. On the main thread, Ctrl+C is held back from
+    just before Popen until the program runs (on Windows, until the resume of a
+    program that starts suspended is tried), and then raised, so an interrupt
+    inside Popen cannot leave the program running outside the time limit, or
+    suspended. It is held back again while the program is stopped. A Ctrl+C that
+    lands before that hold is in place leads to another try, and then to tries
+    without the hold (see :func:`_stop_after_error`), so it takes several, each
+    at one of a few instants of microseconds, to leave the program running. A
+    ``SIGINT`` handler the caller installed is left in place, and with it a
+    window of microseconds in which such an interrupt can still leave the
+    program behind. Any other error that escapes Popen after the program started
+    stops the program, except one a caller's handler for a signal the gate does
+    not hold raises in the microseconds after Popen returns, before the program
+    is stored.
+
+    On Windows a program something else told to end before its resume never ran,
+    and its exit code is not its own answer. One ended between the first
+    exit-code read and the resume is caught by a second read only when that read
+    follows the resume within :data:`_NEVER_RAN_WINDOW_SECONDS`. One ended
+    later, or read later (this thread waited, for example for the GIL), cannot
+    be told apart from one that ran, and its exit code comes back. So does one
+    ended with exit code 259 while it still winds down.
+
+    Args:
+        argv: The program and its arguments. They are never run through a shell.
+        timeout: The limit in seconds, or None for no limit.
+        cwd: The folder the program runs in; this process's own by default.
+        env: The program's whole environment; this process's own by default.
+        check: Raise on a non-zero exit instead of returning it.
+        new_session: Outside Windows, start the program in a session of its own.
+            ``SIGTERM`` and ``SIGHUP`` are then held back at the same points as Ctrl+C
+            and raised as :class:`SystemExit`.
+        file_names: Decode the standard output as file names that keep every byte.
+
+    Returns:
+        The completed process, with its output and error output decoded.
+
+    Raises:
+        subprocess.CalledProcessError: With *check*, the program exited with an error.
+        subprocess.TimeoutExpired: The program ran past *timeout*.
+        ProgramResumeError: On Windows, the program started suspended and could not be
+            resumed, or was told to end before the resume. It is an :class:`OSError`.
+        OSError: The program could not be started.
     """
     command = list(argv)
     job = _Job()

@@ -27,6 +27,7 @@ def _cli(*args: str) -> Result:
 
 
 def _install(project: Path, tmp_path: Path) -> None:
+    """Install Grok Build into *project* through the CLI with a new profile."""
     profile = tmp_path / "prof" / "profile.yaml"
     made = _cli("profile", "init", "--profile", str(profile))
     assert made.exit_code == 0, made.output

@@ -20,6 +20,7 @@ _SOURCE = (
 
 
 def _case(evals: Path, name: str, tags: str, text: str = "Old text.") -> Path:
+    """Write a case whose system prompt is *text*, and return its prompt file."""
     prompt = evals / name / "prompt.md"
     prompt.parent.mkdir(parents=True)
     prompt.write_text(

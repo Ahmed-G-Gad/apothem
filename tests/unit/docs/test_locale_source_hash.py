@@ -1,9 +1,8 @@
 """Every translated docs page records which English text it was translated from.
 
-Why this guard exists. Locale pages drifted from their English sources: 55
-locale pages were older than the English page they translate, with stale CLI
-synopses, and nothing recorded which English revision a translation came from.
-Each locale page now carries a ``sourceHash`` frontmatter field, the hash of the
+Why this guard exists. A locale page can fall behind the English page it
+translates and show a stale CLI synopsis, and nothing on it would say so.
+Each locale page carries a ``sourceHash`` frontmatter field, the hash of the
 English page it was translated from (``site/lib/translation-source.mjs``). The
 docs site compares it with the current English page at build time and marks a
 stale translation on the page. A locale page without the field cannot be

@@ -6,11 +6,10 @@ validators, stored hyphenated for CLI ergonomics). ``_resolve_validator``
 maps a caller-supplied short or full name to its canonical registry entry,
 accepting both hyphenated and underscored input.
 
-These tests pin the regression where ``_resolve_validator`` compared the
-underscored *candidates* against the raw (hyphenated) ``STANDALONE_MODULES``
-entries, so ``--check <standalone-grep>`` never matched and always raised
-``unknown grep``. They also assert the per-Write branch, ``--all``, and
-``--list`` dispatch remain intact.
+Both sides of the comparison have to use one form. Underscored *candidates*
+compared against the raw (hyphenated) ``STANDALONE_MODULES`` entries would never
+match, and ``--check <standalone-grep>`` would always raise ``unknown grep``.
+The per-Write branch, ``--all`` and ``--list`` are covered too.
 """
 
 from __future__ import annotations
@@ -57,8 +56,8 @@ def test_resolve_validator_maps_to_canonical(
 def test_resolve_validator_standalone_returns_standalone_true() -> None:
     """A standalone grep is flagged ``is_standalone=True`` (regression guard).
 
-    Before the fix the standalone branch never matched, so this call raised
-    ``ValueError`` instead of returning the canonical tuple.
+    When the standalone branch does not match, the call raises ``ValueError``
+    instead of returning the canonical tuple.
     """
     canonical, is_standalone = gate._resolve_validator("naming-grep")
 

@@ -699,8 +699,8 @@ def test_profile_set_json(runner: CliRunner, tmp_path) -> None:
 
 
 def test_profile_set_rejects_unknown_key(runner: CliRunner, tmp_path) -> None:
-    # The pre-fix bug wrote a flat invalid key and reported success; now an
-    # unknown key is rejected and the on-disk profile is left unchanged.
+    # An unknown key is rejected, not written flat and reported as a success, and
+    # the profile on disk stays unchanged.
     profile = tmp_path / "p.yaml"
     profile.write_text("identity:\n  name: Operator\n", encoding="utf-8")
     before = profile.read_text(encoding="utf-8")
@@ -1009,7 +1009,7 @@ def test_verify_all_unreadable_default_profile_warns_exclusions_dropped(
     exclude_harnesses. Swallowing that failure lets every excluded harness
     back into the selection — and the project-scope ones then demand
     --project, so the run dies on 'project.required' listing harnesses the
-    operator deliberately excluded. The error must carry its own cause.
+    user deliberately excluded. The error must carry its own cause.
     """
     bad_profile = tmp_path / "profile.yaml"
     bad_profile.write_text("identity: [unclosed", encoding="utf-8")

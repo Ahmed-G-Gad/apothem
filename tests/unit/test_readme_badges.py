@@ -20,6 +20,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _badges_steps() -> list[dict[str, Any]]:
+    """Return the steps of the job that publishes the badges."""
     workflow = yaml.safe_load(
         (_REPO_ROOT / ".github" / "workflows" / "badges.yml").read_text(
             encoding="utf-8"

@@ -54,7 +54,7 @@ def _error_code(result: Result) -> str:
     return str(error["code"])
 
 
-# --- install, named harness ------------------------------------------------
+# Install, named harness
 
 
 def test_named_absent_refuses_and_writes_nothing(
@@ -142,7 +142,7 @@ def test_named_present_by_fallback_only_gets_a_note(
     assert "detected by ~/.trae config folder only" in str(notes[0]["message"])
 
 
-# --- install --harness all -------------------------------------------------
+# Install --harness all
 
 
 def test_batch_skips_absent_and_reports_plain(
@@ -327,7 +327,7 @@ def test_batch_asks_for_project_only_for_a_present_project_scope_harness(
 def test_batch_without_project_needs_project_only_for_present_harnesses(
     presence_gate: PresenceGate, runner: CliRunner, tmp_path: Path
 ) -> None:
-    """A skipped project-scope harness no longer asks for --project."""
+    """A skipped project-scope harness does not ask for --project."""
     presence_gate.add_executable("qwen")
     profile = _write_profile(tmp_path, "exclude_harnesses:\n  - glm\n")
     result = _invoke(
@@ -351,7 +351,7 @@ def test_clean_removes_nothing_on_refusal(
     assert keep.read_text(encoding="utf-8") == "mine\n"
 
 
-# --- overrides -------------------------------------------------------------
+# Overrides
 
 
 def _override_warnings(result: Result) -> list[dict[str, object]]:
@@ -437,7 +437,7 @@ def test_policy_precedence() -> None:
     assert resolve_policy(False, profile, {}).assume_present == frozenset({"zed"})
 
 
-# --- update ----------------------------------------------------------------
+# Update
 
 
 def test_update_named_not_installed_absent_is_refused(
@@ -508,7 +508,7 @@ def test_update_all_refreshes_installed_and_reports_new_and_skipped(
     assert "Qwen Code newly detected" in messages
 
 
-# --- quickstart --------------------------------------------------------------
+# Quickstart
 
 
 def test_quickstart_named_absent_is_refused(
@@ -557,7 +557,7 @@ def test_quickstart_prompt_lists_detected_first(
     assert prompt.index("qwen-code") < prompt.index("antigravity")
 
 
-# --- the shipped default -----------------------------------------------------
+# The shipped default
 
 
 def test_shipped_default_is_gated_in_a_scrubbed_environment(tmp_path: Path) -> None:
@@ -605,7 +605,7 @@ def test_suite_override_is_set_only_by_conftest() -> None:
         assert 'environ["APOTHEM_INCLUDE_ABSENT"]' not in text, path
 
 
-# --- harnesses detect / list -------------------------------------------------
+# Harnesses detect / list
 
 
 def test_detect_named_absent_exits_one(

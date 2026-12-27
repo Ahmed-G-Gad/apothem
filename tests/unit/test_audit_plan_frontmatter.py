@@ -2,9 +2,8 @@
 
 ``apothem.audit.plan_frontmatter`` answers two questions about a plan file's
 opening block: what did the author declare, and where does the prose start.
-Both readers were extracted from the provenance builder, where they had no
-coverage of their own; these tests pin their current behavior so the grammar
-can move again without silently changing meaning.
+These tests pin the behavior of both readers, so the grammar can move without a
+change of meaning going unnoticed.
 """
 
 from __future__ import annotations

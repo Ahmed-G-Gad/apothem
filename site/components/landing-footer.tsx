@@ -35,10 +35,11 @@ const sections: { heading: string; links: { label: string; href: string }[] }[] 
   ];
 
 /**
- * `localePrefix` keeps a localized visitor inside their locale — see the same
- * prop on `LandingNav`. Every href below is authored as a bare `/docs/...`
- * path, correct on the root page and wrong on `/[lang]`, where following one
- * would leave the visitor's locale silently. Defaults to `''`.
+ * The footer, with the link columns above and the version.
+ *
+ * `localePrefix` (`/ja`) goes before every `/docs/...` link, so a visitor of a
+ * translated landing page stays in their language, as in `LandingNav`. It is empty
+ * on the English page.
  */
 export function LandingFooter({
   version,

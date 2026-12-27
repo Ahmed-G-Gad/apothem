@@ -1,10 +1,10 @@
 """Own-file native hook registrations: the ``native_hooks`` install mode.
 
 Some harnesses read hooks from a directory of small JSON files, one per
-author, rather than from a settings file the operator shares with the tool.
+author, rather than from a settings file the user shares with the tool.
 Apothem writes one of those files, named ``apothem.json``, and the file is the
 Apothem-owned place its hook entries live. The mode renders a template into
-that file, and tells Apothem's entries from any entry the operator added to the
+that file, and tells Apothem's entries from any entry the user added to the
 same file by what each entry's command runs: the native dispatcher,
 ``.apothem/support/[<harness>/]hooks/dispatch.py``, with a ``--contract <id>``
 argument (:func:`is_apothem_contract_command`). The test reads the command text
@@ -12,7 +12,7 @@ and nothing else, so it holds whether or not the install ledger has a record,
 whether or not the interpreter token in the template can be rendered again (an
 uninstall renders without it), and whichever project path the entry was written
 under: a project that was renamed, moved or cloned again keeps one set of
-entries, and an operator's own ``hooks/dispatch.py`` or ``python -m
+entries, and a user's own ``hooks/dispatch.py`` or ``python -m
 apothem.conformity.gate`` hook is never taken for Apothem's.
 
 Two document shapes are understood, because the two vendors use them:
@@ -31,8 +31,8 @@ stray ``"hooks": []`` to every entry.
 An install writes the rendered template as the whole file when the file is
 absent, empty, unreadable as JSON, not a hook registration, or holds nothing but
 Apothem's own entries, so a repeat install is byte-identical. When the file also
-holds operator entries, they are kept ahead of Apothem's. The one thing an
-operator sets on an Apothem entry, Kiro's ``enabled`` flag, which Kiro's own hook
+holds user entries, they are kept ahead of Apothem's. The one thing a
+user sets on an Apothem entry, Kiro's ``enabled`` flag, which Kiro's own hook
 management writes, is carried over to the entry the install writes; every other
 field of an Apothem entry is Apothem's and is refreshed. A previous file that is
 replaced is copied to the Apothem backup root first. An uninstall removes
@@ -44,7 +44,7 @@ into is treated. An ``apothem-owned`` entry (Kiro's and Copilot's ``apothem.json
 is a file only Apothem writes, so a file that is not a hook registration is
 replaced, after the backup. An ``operator-owned`` entry (Grok Build's
 ``.cursor/hooks.json``, the one project hook file, which a team edits and commits)
-is the operator's file: a registration with no ``hooks`` key gets one, and a file
+is the user's file: a registration with no ``hooks`` key gets one, and a file
 Apothem would have to damage to merge into (one that does not parse, such as JSON
 with comments, that is not a JSON object, or whose ``hooks`` is the other shape)
 is refused with ``config.unparseable`` and left exactly as it is, the way the
@@ -146,7 +146,7 @@ def _dump(doc: object) -> str:
 def _combine(
     operator: dict[str, object], incoming: dict[str, object]
 ) -> dict[str, object]:
-    """Return the operator's registration with Apothem's hooks added after theirs."""
+    """Return the user's registration with Apothem's hooks added after theirs."""
     merged = {**operator, **{k: v for k, v in incoming.items() if k != "hooks"}}
     theirs, ours = operator.get("hooks"), incoming.get("hooks")
     if isinstance(ours, list) and isinstance(theirs, list):
@@ -165,11 +165,11 @@ def _combine(
 def _restore_enabled(
     before: object, incoming: dict[str, object], rendered: str
 ) -> tuple[dict[str, object], str]:
-    """Carry the operator's ``enabled`` flag from Apothem's old hooks to the new ones.
+    """Carry the user's ``enabled`` flag from Apothem's old hooks to the new ones.
 
     Kiro documents ``hooks[].enabled`` ("Set false to skip the hook without
     deleting it", https://kiro.dev/docs/hooks/, retrieved 2026-10-28) and its own
-    hook management writes it, so a hook the operator switched off must stay off
+    hook management writes it, so a hook the user switched off must stay off
     when an update rewrites the entry. Hooks are matched by ``name`` (the list
     shape only; the event-map shape has no such flag). Every other field of an
     Apothem hook is Apothem's: a changed ``timeout`` is indistinguishable from an
@@ -216,7 +216,7 @@ class _UnmergeableError(Exception):
 def _merge_operator_file(
     existing: str, rendered: str, incoming: dict[str, object]
 ) -> str:
-    """Return an operator's hook file with Apothem's hooks added after theirs.
+    """Return a user's hook file with Apothem's hooks added after theirs.
 
     Raises:
         _UnmergeableError: When the file does not parse, is not a JSON object, or
@@ -248,15 +248,20 @@ def merge_registration(
     *,
     operator_owned: bool = False,
 ) -> str:
-    """Return the file text an install writes over *existing*.
+    """Return the text an install writes into a hook registration file.
 
-    *rendered* is the template with its tokens resolved. It is returned as is
-    unless *existing* holds hooks the operator added, in which case those stay
-    ahead of Apothem's. With *operator_owned*, a file that cannot be merged into
-    without damage is refused instead of replaced (see the module docstring).
+    It is the rendered template, unless the file holds hooks the user added.
+    Those stay, ahead of Apothem's.
+
+    Args:
+        existing: The file's text, or None when there is no file.
+        rendered: The template with its tokens filled.
+        operator_owned: Whether the file is the user's. One that cannot be merged into
+            without damage is then refused instead of replaced (see the module
+            docstring).
 
     Returns:
-        The rendered template, or that template merged with the operator's hooks.
+        The rendered template, or that template merged with the user's hooks.
 
     Raises:
         _UnmergeableError: Only with *operator_owned*, as described above.
@@ -283,20 +288,23 @@ def merge_registration(
     if remaining == 0 and set(doc) <= {"version", "hooks"}:
         return rendered
     if type(doc.get("hooks")) is not type(incoming.get("hooks")):
-        # The operator's file is the other vendor shape; nothing of it fits.
+        # The user's file is the other vendor shape; nothing of it fits.
         return rendered
     return bom + _dump(_combine(doc, incoming))
 
 
 def strip_registration(existing: str) -> str | None:
-    """Return *existing* without Apothem's hooks; ``None`` means delete the file.
+    """Return a hook registration without Apothem's hooks.
 
-    Text that is not a readable hook registration comes back unchanged, so an
-    uninstall never destroys what it cannot reason about. A file keeps its other
-    top-level keys; it is deleted only when it held nothing but Apothem's hooks.
+    Text that is no readable registration comes back unchanged, so an uninstall
+    never destroys what it cannot read. A file keeps its other top-level keys.
+
+    Args:
+        existing: The file's text.
 
     Returns:
-        The text to write back, or ``None``.
+        The text to write back, or None to delete the file, which held nothing but
+        Apothem's hooks.
     """
     bom, text = split_bom(existing)
     try:
@@ -366,6 +374,7 @@ def _merged_text(
 def _rendered(
     entry: InstallEntry, *, harness_root: Path | None, project_root: Path | None
 ) -> str | None:
+    """Return the entry's template with its tokens filled; None without a template."""
     src = resolve_source(entry.source)
     if not src.is_file():
         return None
@@ -383,7 +392,13 @@ def apply_native_hooks(
     project_root: Path | None = None,
     harness_name: str = "manual",
 ) -> list[MaterializationResult]:
-    """Apply a ``native_hooks`` entry: write the rendered registration file.
+    """Write a hook registration file from its template.
+
+    Args:
+        entry: The manifest entry to apply.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
 
     Returns:
         One result; ``skipped`` when there is no template to render, an error when the
@@ -426,7 +441,13 @@ def apply_native_hooks(
 
 
 class HookPreview(NamedTuple):
-    """What :func:`apply_native_hooks` would do: the outcome, its diff, any refusal."""
+    """What :func:`apply_native_hooks` would do.
+
+    Attributes:
+        outcome: The outcome it would report.
+        diff: The change as a unified diff.
+        refusal: Why it would refuse the file, or None.
+    """
 
     outcome: MaterializationOutcome
     diff: str
@@ -474,14 +495,19 @@ def release_native_hooks(
     project_root: Path | None,
     harness_name: str,
 ) -> MaterializationResult | None:
-    """Remove Apothem's hooks from a ``native_hooks`` entry's file on uninstall.
+    """Take Apothem's hooks out of a registration file on uninstall.
 
-    The file is backed up under the Apothem backup root first. ``None`` when the
-    file does not exist.
+    The file is backed up under the backup root first.
+
+    Args:
+        entry: The manifest entry of the file.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
 
     Returns:
-        What was done to the file: ``unchanged`` when it holds no Apothem hook,
-        ``skipped`` when it cannot be read as one.
+        What was done: ``unchanged`` when the file holds no Apothem hook, ``skipped``
+        when it cannot be read as a registration. None when there is no file.
     """
     target = resolve_target(
         entry.target, harness_root=harness_root, project_root=project_root
@@ -562,15 +588,20 @@ def _holds_apothem_hook(node: object) -> bool:
 def registration_present(
     entry: InstallEntry, target: Path, *, project_scope: bool
 ) -> bool:
-    """Return False when *entry* should register Apothem's hooks and *target* holds none.
+    """Tell whether a file holds the Apothem hooks it should.
 
-    ``verify`` uses it, so an install whose hook entries were reverted, deleted by
-    hand or lost in a fresh clone of an operator-owned file no longer reads as
-    installed. An entry that registers no hooks, or a file that does not parse
-    (reported on its own), passes.
+    ``verify`` uses it, so an install whose hook entries were reverted, deleted
+    by hand or lost in a fresh clone does not pass as installed.
+
+    Args:
+        entry: The manifest entry of the file.
+        target: The file.
+        project_scope: Whether the install is in a project.
 
     Returns:
-        ``True`` when a hook of Apothem's is there, or when there is nothing to check.
+        False only when *entry* should register Apothem's hooks and the file holds none.
+        An entry that registers none passes, and so does a file that does not parse,
+        which is reported on its own.
     """
     if not _registers_hooks(entry, project_scope=project_scope):
         return True
@@ -591,7 +622,7 @@ def registration_present(
 #: quoting) and that also break the JSON string the path is rendered into.
 _UNSAFE_IN_COMMAND: Final[frozenset[str]] = frozenset('"\\$`')
 
-#: What each path token is called in the refusal an operator reads.
+#: What each path token is called in the refusal a user reads.
 _PATH_LABELS: Final[dict[str, str]] = {
     "PROJECT_ROOT": "The project path",
     "HARNESS_ROOT": "The harness folder path",

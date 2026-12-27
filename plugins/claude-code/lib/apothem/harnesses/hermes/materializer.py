@@ -39,13 +39,17 @@ _HEADER: Final[str] = (
 
 
 def skills_directory(root: Path) -> str:
-    """Return the ``skills.external_dirs`` entry for an install at *root*.
+    """Return the ``skills.external_dirs`` entry for an install.
 
     :data:`SKILLS_DIRECTORY` for ``~/.hermes``, else the absolute path below
     *root* with forward slashes.
 
+    Args:
+        root: The Hermes folder.
+
     Returns:
-        The entry's text.
+        :data:`SKILLS_DIRECTORY` for ``~/.hermes``, else the absolute path of the skills
+        folder, with ``/``.
     """
     if root == Path.home() / ".hermes":
         return SKILLS_DIRECTORY
@@ -63,10 +67,14 @@ def materialize_at(output_path: Path, profile: dict[str, Any]) -> str:
 
 
 def listed_in(config: Path, key: str) -> list[object] | None:
-    """Return the list under ``skills.<key>`` in the ``config.yaml`` *config*.
+    """Return one list under ``skills`` in a Hermes configuration.
+
+    Args:
+        config: The ``config.yaml``.
+        key: The list's key.
 
     Returns:
-        The list, or ``None`` when the file cannot be read or holds no list there.
+        The list, or None when the file cannot be read or holds no list there.
     """
     try:
         node: object = yaml.safe_load(config.read_text(encoding="utf-8"))
@@ -80,7 +88,7 @@ def listed_in(config: Path, key: str) -> list[object] | None:
 
 
 def auto_load_left_to_operator(output_path: Path) -> bool:
-    """Return True when only the operator can add the ``skills.auto_load`` entry.
+    """Return True when only the user can add the ``skills.auto_load`` entry.
 
     That is a ``config.yaml`` with comments, which a rewrite would lose, that
     lists the skills directory but not the disciplines skill. The skills load
@@ -101,12 +109,15 @@ def auto_load_left_to_operator(output_path: Path) -> bool:
 
 
 def render_for_install(output_path: Path, profile: dict[str, Any]) -> str:
-    """Render the ``config.yaml`` an install writes at *output_path*.
+    """Render the ``config.yaml`` that an install writes.
 
-    As :func:`materialize_at`, except that a file whose ``skills.auto_load``
-    entry is the operator's to add (:func:`auto_load_left_to_operator`) is
-    rendered with that list as the file holds it, so the merge changes nothing
-    there.
+    This is :func:`materialize_at`, except for a file whose ``skills.auto_load``
+    entry is the user's to add (:func:`auto_load_left_to_operator`). That list
+    is rendered as the file holds it, so the merge changes nothing there.
+
+    Args:
+        output_path: The ``config.yaml``.
+        profile: The shared profile.
 
     Returns:
         The YAML text, ending with a newline.
@@ -129,7 +140,7 @@ def _render(profile: dict[str, Any], skills: str, auto_load: list[Any] | None) -
     ``skills.create_dir``, then ``external_dirs``). A skill of the same name in
     an earlier location hides the Apothem copy, and Hermes logs it as shadowed;
     the adapter writes into no earlier location.
-    The entry goes after the operator's own ``external_dirs`` entries and is the
+    The entry goes after the user's own ``external_dirs`` entries and is the
     only one an uninstall removes. *auto_load* is rendered as
     ``skills.auto_load`` the same way; ``None`` leaves the key out.
 
@@ -137,7 +148,7 @@ def _render(profile: dict[str, Any], skills: str, auto_load: list[Any] | None) -
     map Hermes reads its MCP servers from. (``auxiliary.mcp`` is a different
     setting: the auxiliary model Hermes uses for MCP tool dispatch.)
     Apothem does NOT author ``skills.config`` — per the convention pin that key
-    stores per-skill settings the operator owns. Apothem's other shared cohorts
+    stores per-skill settings the user owns. Apothem's other shared cohorts
     land under ``.apothem/support/`` in the harness root (support subtree) and the profile
     reaches Hermes through the projected managed-block document. Returns a YAML
     string ready to be written to ``output_path``.
@@ -154,16 +165,19 @@ def _render(profile: dict[str, Any], skills: str, auto_load: list[Any] | None) -
 
 
 def retired_entries(profile: dict[str, Any]) -> tuple[OwnedEntry, ...]:
-    """Return what earlier releases wrote under ``auxiliary.mcp`` for *profile*.
+    """Return what earlier releases wrote under ``auxiliary.mcp``.
 
-    Those releases rendered the MCP inventory into the ``auxiliary.mcp`` model
-    slot. An update over such an install removes that value (only while it is
-    still exactly what was written) and the ``auxiliary`` mapping if nothing of
-    the operator's is left in it. The value keeps the shape those releases
-    wrote, a ``type`` key on every remote server included.
+    They put the profile's MCP servers into the ``auxiliary.mcp`` model slot. An
+    update over such an install removes that value, only while it is exactly
+    what was written, and the ``auxiliary`` mapping when nothing of the user's
+    is left in it. The value has the shape those releases wrote, with a ``type``
+    key on every remote server.
+
+    Args:
+        profile: The shared profile.
 
     Returns:
-        The two entries, or an empty tuple when *profile* names no MCP server.
+        The two entries, or an empty tuple when the profile names no MCP server.
     """
     for_harness = coerce_profile(profile).for_harness("hermes")
     mcp = render_mcp_standard(mcp_servers_for(for_harness))

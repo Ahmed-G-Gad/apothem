@@ -1,17 +1,10 @@
-"""Factories for the thin per-adapter wrapper shims.
+"""Build the lifecycle functions and classes that the adapters share.
 
-Every harness adapter's ``update.py`` / ``verify.py`` (and the project-scope
-adapters' ``install.py`` / ``plan()`` plus the native-config adapters'
-``install.py``) repeats byte-identical boilerplate that differs only by the
-harness's manifest key, scope, and a handful of per-adapter deltas. This
-module carries those wrapper shapes once as closure factories so each adapter
-holds only its harness-specific identity; the heavy materialization logic
-already lives in :mod:`apothem.harnesses._shared.install_driver` and its
-sibling modules and is untouched here.
-
-Behavior is identical to the hand-written shims these factories replace: the
-returned closures call the same driver entry points with the same arguments
-in the same order, so no rendered install output changes.
+An adapter's ``install``, ``update``, ``uninstall``, ``verify`` and ``plan``
+differ from another's only in the manifest key, the scope and a few settings.
+The factories here take those and return the function or class, so that each
+adapter's modules hold only what is its own. The work itself is in
+:mod:`apothem.harnesses._shared.install_driver` and the modules next to it.
 """
 
 from __future__ import annotations
@@ -104,38 +97,51 @@ def anchor_parent(output_path: Path) -> Path:
 
 @dataclass(frozen=True)
 class ExtraWrites:
-    """Files a native-config install writes beside its config (open_claw).
+    """Files that an install writes next to its native configuration.
 
-    ``targets`` returns, for the native config path, every file the install may
-    write, so the directories it creates on the way are recorded and an
-    uninstall removes them again. ``apply`` writes them (or, with ``dry_run``,
-    reports what it would write) and returns one result per file plus any
-    warnings. The install calls it with ``dry_run`` before its first write and
-    stops on an error. The writes run inside the install pass, so the install
-    record lists them and an error one of them returns undoes the pass.
+    They are written inside the install pass, so the install record lists them,
+    and an error in one undoes the pass. OpenClaw uses this.
     """
 
+    # Gives, for the configuration's path, every file the install may write. The
+    # folders it makes on the way are recorded, and an uninstall removes them.
     targets: Callable[[Path], tuple[Path, ...]]
+    # Writes them, or reports what it would write when its last argument is
+    # true. It returns one result per file, and any warnings. The install asks
+    # for the preview before its first write and stops on an error in it.
     apply: Callable[[Path, dict[str, Any], bool], tuple[MaterializationResult, ...]]
 
 
-_UPDATE_DOC = """Re-materialize the harness configuration from the updated profile.
+# The returned functions become the adapter's public methods, so the texts below
+# are what ``help(adapter.install)`` shows.
+_UPDATE_DOC = """Write the harness's files again from the current profile.
 
-    Functionally equivalent to install; kept as a separate entry point
-    so future update semantics (diff, backup-before-overwrite, etc.)
-    can be added without changing the install contract."""
+    It does what ``install`` does.
 
-_UPDATE_DOC_PROJECT = (
-    _UPDATE_DOC
-    + " Threads the\n    operator-supplied ``project`` root through to the install entry."
-)
+    Args:
+        output_path: The adapter's file, whose harness folder is updated.
+        profile: The shared profile.
+    """
+
+_UPDATE_DOC_PROJECT = """Write the harness's files in a project again from the current profile.
+
+    It does what ``install`` does.
+
+    Args:
+        output_path: Not used; every target is found from *project*.
+        profile: The shared profile.
+        project: The project folder.
+
+    Raises:
+        ValueError: Without a project.
+    """
 
 
 def make_update(install_fn: _UserScopeInstall) -> _UserScopeUpdate:
-    """Return a user-scope ``update`` shim delegating to *install_fn*.
+    """Return the ``update`` function of an adapter that installs in the home.
 
-    The returned closure has the identical contract and behavior as the
-    hand-written user-scope ``update`` it replaces: ``return install(...)``.
+    Args:
+        install_fn: The adapter's ``install``, which an update runs again.
 
     Returns:
         A function of the output path and the profile; it returns *install_fn*'s run.
@@ -149,11 +155,11 @@ def make_update(install_fn: _UserScopeInstall) -> _UserScopeUpdate:
 
 
 def make_update_project(install_fn: _ProjectScopeInstall) -> _ProjectScopeUpdate:
-    """Return a project-scope ``update`` shim delegating to *install_fn*.
+    """Return the ``update`` function of an adapter that installs in a project.
 
-    The returned closure threads the operator-supplied ``project`` keyword
-    through to *install_fn*, matching the hand-written project-scope shim;
-    the install records the folder resolved (see :func:`install_spelling`).
+    Args:
+        install_fn: The adapter's ``install``, which an update runs again with the same
+            ``project``. It records the folder resolved (see :func:`install_spelling`).
 
     Returns:
         A function of the output path, the profile and the ``project`` keyword; it
@@ -172,85 +178,114 @@ def make_update_project(install_fn: _ProjectScopeInstall) -> _ProjectScopeUpdate
     return update
 
 
-_VERIFY_DOC = """Return True when every manifest install-list target is present and valid.
+_VERIFY_DOC = """Tell whether every file of the install is present and valid.
 
-    Delegates to the shared manifest-walk verifier: every install entry's
-    resolved target must exist per its mode and parse if it is a JSON/YAML
-    config. The harness root is ``output_path.parent``."""
+    Args:
+        output_path: The adapter's file, whose harness folder is checked.
+    """
 
-_VERIFY_DOC_PROJECT = """Return True when every manifest install-list target is present and valid.
+_VERIFY_DOC_PROJECT = """Tell whether every file of the install in a project is present and valid.
 
-    Project-scope: the manifest walk resolves targets from the project root, so
-    ``output_path`` (already resolved by the adapter wrapper) is unused here."""
+    Args:
+        output_path: Not used; every target is found from *project*.
+        project: The project folder.
+    """
 
-# Docstrings for the install / plan / uninstall closures below. These are
-# assigned onto the returned closure rather than written inline, matching
-# ``_UPDATE_DOC`` / ``_VERIFY_DOC`` above: the closure becomes the adapter's
-# public lifecycle method, so its ``__doc__`` is what an operator sees on
-# ``help(adapter.install)`` — the enclosing factory's docstring is not reachable
-# from there.
-_INSTALL_DOC = """Materialize the profile into the harness's native configuration.
+_INSTALL_DOC = """Install Apothem into the harness's folder.
 
-    Runs the manifest install against the harness root (``output_path.parent``),
-    threading the profile into the instruction anchor's managed block, then
-    records the run in the install ledger."""
+    The profile goes into the instruction file's managed block, and the run
+    into the install ledger.
 
-_INSTALL_DOC_PROJECT = """Materialize the profile into the project's configuration.
+    Args:
+        output_path: The adapter's file, whose harness folder is installed into.
+        profile: The shared profile.
+        dry_run: True for a preview, which writes nothing.
+    """
 
-    Project-scope: every target resolves from the operator-supplied ``project``
-    root, so ``output_path`` is unused. Raises ``ValueError`` when ``project``
-    is absent — a project-scope adapter has no user-scope fallback root."""
+_INSTALL_DOC_PROJECT = """Install Apothem into a project.
 
-_INSTALL_DOC_NATIVE = """Render and write the harness's native config, then install support files.
+    Args:
+        output_path: Not used; every target is found from *project*.
+        profile: The shared profile.
+        project: The project folder.
+        dry_run: True for a preview, which writes nothing.
 
-    Materializes the native configuration from the profile, applies it as an
-    operator-owned write, installs the manifest support subtree, and finalizes
-    the run."""
+    Raises:
+        ValueError: Without a project.
+    """
 
-_PLAN_DOC = """Return the install list without writing anything.
+_INSTALL_DOC_NATIVE = """Render the harness's configuration and install Apothem's files.
 
-    Materializes the manifest against the harness root (``output_path.parent``)
-    so a caller can preview every pending change before it lands."""
+    The configuration is the user's file, so their keys stay. The support
+    files follow, and the run goes into the install ledger.
 
-_PLAN_DOC_PROJECT = """Return the install list without writing anything.
+    Args:
+        output_path: The configuration, in the folder to install into.
+        profile: The shared profile.
+        dry_run: True for a preview, which writes nothing.
+    """
 
-    Project-scope: targets resolve from the ``project`` root, so ``output_path``
-    is unused."""
+_PLAN_DOC = """Return what an install would write, without writing.
 
-_UNINSTALL_DOC = """Remove this harness's manifest targets, leaving no orphans.
+    Args:
+        output_path: The adapter's file, whose harness folder is looked at.
+    """
 
-    The shared driver strips only Apothem's managed block and keys, backing each
-    target up under the Apothem backup root first, so operator-authored content
-    in a shared file survives. Returns the run; a step that reports an error
-    is an ``error`` result in it, so the uninstall is not reported as done."""
+_PLAN_DOC_PROJECT = """Return what an install into a project would write, without writing.
 
-_UNINSTALL_DOC_PROJECT = """Remove this harness's manifest targets from the project root.
+    Args:
+        output_path: Not used; every target is found from *project*.
+        project: The project folder. Without it each target keeps the placeholder.
+    """
 
-    The project root is the one the CLI supplied, or else the one derived from
-    the adapter's declared relative target. It is spelled as the install
-    record spells it, and an install recorded under another spelling of the
-    folder, such as a link, is first moved to the folder resolved, unless the
-    folder has an install of its own still in place. Returns the run; a step
-    that reports an error is an ``error`` result in it."""
+_UNINSTALL_DOC = """Remove Apothem's files from the harness's folder.
 
-_UNINSTALL_DOC_NATIVE = """Remove the rendered native config and the manifest support subtree.
+    From a file of the user's only Apothem's block and keys go. Everything is
+    backed up first.
 
-    The materializer-rendered config is not a manifest entry, so Apothem's
-    structural contribution is identified by re-rendering from an empty profile
-    and removed surgically before the shared driver cleans the support tree.
-    Returns the run; a step that reports an error is an ``error`` result in it."""
+    Args:
+        output_path: The adapter's file, whose harness folder is cleaned.
+
+    Returns:
+        The run. A step that failed is an ``error`` result in it.
+    """
+
+_UNINSTALL_DOC_PROJECT = """Remove Apothem's files from a project.
+
+    The project is spelled as the install record spells it. An install recorded
+    under another spelling of the folder, such as a link, is first moved to the
+    folder resolved, unless that one has an install of its own.
+
+    Args:
+        output_path: The adapter's file, from which the project is found when
+            *project* is None.
+        project: The project folder.
+
+    Returns:
+        The run. A step that failed is an ``error`` result in it.
+    """
+
+_UNINSTALL_DOC_NATIVE = """Remove Apothem's part of the configuration, then its files.
+
+    Args:
+        output_path: The configuration, in the folder to clean.
+
+    Returns:
+        The run. A step that failed is an ``error`` result in it.
+    """
 
 
 def make_verify_harness_root(
     harness_name: str, *, root_of: RootOf = anchor_parent
 ) -> _UserScopeVerify:
-    """Return a user-scope ``verify`` shim for the harness-root cluster.
+    """Return the ``verify`` function of an adapter that installs in the home.
 
-    *root_of* maps the anchor path to the harness root (see :data:`RootOf`).
+    Args:
+        harness_name: The adapter's folder name.
+        root_of: Gives the harness folder for the adapter's file (see :data:`RootOf`).
 
     Returns:
-        The ``verify`` function, ``True`` when every manifest target is present and
-        valid.
+        A function that is true when every manifest target is present and valid.
     """
 
     def verify(output_path: Path) -> bool:
@@ -308,25 +343,20 @@ def make_verify_native_config(harness_name: str) -> _UserScopeVerify:
 def make_user_scope_install(
     harness_name: str, *, root_of: RootOf = anchor_parent
 ) -> _UserScopeInstall:
-    """Return a user-scope ``install`` shim for the raw-propagation cluster.
+    """Return the ``install`` function of an adapter without its own rendering.
 
-    Builds the byte-identical ``finalize_install(run_install(...))`` install
-    body the raw-propagation user-scope adapters (antigravity, codex) each
-    hand-rolled: run the manifest install against the harness root resolved as
-    ``output_path.parent``, threading the shared *profile* into the instruction
-    anchor's managed block, then finalize (ledger-record) the run. Behavior is
-    identical to the hand-written body — same driver calls, same argument order.
+    It runs the manifest install into the harness folder, writes the profile
+    into the instruction file's managed block, and records the run. Claude Code
+    has an ``install`` of its own, because it also writes ``CLAUDE.md`` and
+    finds a Python interpreter for its hooks in between.
 
-    The claude-code adapter is intentionally *not* on this shim: it interleaves
-    a hand-rolled managed-block anchor write and a hook-interpreter resolution
-    between ``run_install`` and ``finalize_install``, so it keeps a bespoke
-    install body.
-
-    *root_of* maps the anchor path to the harness root (see :data:`RootOf`).
+    Args:
+        harness_name: The adapter's folder name.
+        root_of: Gives the harness folder for the adapter's file (see :data:`RootOf`).
 
     Returns:
-        The ``install`` function. It returns the run it recorded in the ledger; with
-        ``dry_run`` it writes nothing and returns what the install would do.
+        The function. It returns the run it recorded; with ``dry_run`` it writes nothing
+        and returns what the install would do.
     """
 
     def install(
@@ -361,15 +391,14 @@ def make_user_scope_install(
 def make_plan_harness_root(
     harness_name: str, *, root_of: RootOf = anchor_parent
 ) -> _ProjectPlanFn:
-    """Return a user-scope ``plan`` shim for the harness-root cluster.
+    """Return the ``plan`` function of an adapter that installs in the home.
 
-    Builds the byte-identical ``build_plan`` body the user-scope adapters
-    (antigravity, claude_code, codex) each hand-rolled: materialize the
-    manifest install list against the harness root resolved as
-    ``output_path.parent`` (or *root_of* the anchor) without writing anything.
+    Args:
+        harness_name: The adapter's folder name.
+        root_of: Gives the harness folder for the adapter's file (see :data:`RootOf`).
 
     Returns:
-        The ``plan`` function; it returns the manifest's install list as mappings.
+        A function that gives the manifest's install list, without writing.
     """
 
     def plan(output_path: Path) -> list[dict[str, str]]:
@@ -384,18 +413,18 @@ def make_plan_harness_root(
 def make_uninstall(
     harness_name: str, *, root_of: RootOf = anchor_parent
 ) -> _NativeUninstallFn:
-    """Return a user-scope ``uninstall`` shim for the harness-root cluster.
+    """Return the ``uninstall`` function of an adapter that installs in the home.
 
-    Builds the byte-identical ``run_uninstall`` delegation the user-scope
-    adapters (antigravity, claude_code, codex) each hand-rolled: surgically
-    remove *harness_name*'s manifest targets under the harness root resolved as
-    ``output_path.parent`` — the shared driver strips only Apothem's managed
-    block / keys and backs each target up under the Apothem backup root.
-    *root_of* maps the anchor path to the harness root (see :data:`RootOf`).
+    It removes the harness's manifest targets. From a file of the user's only
+    Apothem's block or keys go, and each target is backed up first.
+
+    Args:
+        harness_name: The adapter's folder name.
+        root_of: Gives the harness folder for the adapter's file (see :data:`RootOf`).
 
     Returns:
-        The ``uninstall`` function. Its run holds one result per removal, then a
-        warning for each path it kept.
+        The function. Its run holds one result per removal, then a warning for each path
+        it kept.
     """
 
     def uninstall(output_path: Path) -> MaterializationRun:
@@ -425,31 +454,26 @@ def make_user_scope_adapter(
     class_name: str,
     root_of: RootOf = anchor_parent,
 ) -> type:
-    """Return a user-scope ``<Name>Adapter`` class exposing ``plan()``.
+    """Return the class of an adapter that installs in the home.
 
-    Builds the byte-identical user-scope adapter class the raw-propagation
-    cohort (antigravity, claude_code, codex) each hand-rolled. The class owns
-    one ``output_path`` anchor, resolves the harness root as
-    ``output_path.parent`` for its lifecycle methods, and additionally exposes a
-    ``plan()`` method (the raw-propagation cohort's divergence from the
-    native-config cohort, which has no ``plan``). Per-adapter deltas captured as
-    parameters:
+    Its methods find the harness folder from ``output_path`` and call the
+    functions given here. Unlike the class for a native configuration, it has a
+    ``plan`` method.
 
-    - *name*: the canonical kebab-case identifier the ``name`` property returns.
-    - *target_factory*: a zero-arg callable returning the absolute config-file
-      anchor path; called lazily on every ``output_path`` access so a per-access
-      ``Path.home()`` / ``$CODEX_HOME`` evaluation is preserved (eager
-      evaluation at import would bind the operator's real home before test
-      HOME-isolation could redirect it).
-    - *class_name*: the ``__name__`` / ``__qualname__`` the returned class
-      carries so entry-point and discovery resolution find ``<Name>Adapter``.
-    - *root_of*: maps the anchor to the harness root (``output_path.parent``
-      by default). The class exposes it as ``harness_root_for``, which the CLI
-      reads (see ``apothem.cli._helpers._adapter_harness_root``).
-
-    Behavior is identical to the hand-written classes: same ``name``, same
-    ``output_path``, same method delegation and argument order, including the
-    ``plan(output_path or self.output_path)`` fallback.
+    Args:
+        name: The harness's public id.
+        target_factory: Gives the path of the harness's file. It is called on every use
+            of ``output_path``, because the home and variables such as ``CODEX_HOME``
+            can change after the import, for example in a test.
+        install_fn: The adapter's ``install``.
+        plan_fn: Its ``plan``.
+        uninstall_fn: Its ``uninstall``.
+        update_fn: Its ``update``.
+        verify_fn: Its ``verify``.
+        class_name: The class's name, by which entry points and the discovery find it.
+        root_of: Gives the harness folder for the adapter's file. The class offers it as
+            ``harness_root_for``, which the command line reads (see
+            ``apothem.cli._helpers._adapter_harness_root``).
 
     Returns:
         The class, not an instance of it.
@@ -581,7 +605,7 @@ def make_project_scope_install(
     content_tokens: ContentTokens | None = None,
     agents_operation: str | None = None,
 ) -> _ProjectScopeInstall:
-    """Return a project-scope ``install`` shim for the rules-only cluster.
+    """Return the ``install`` function of an adapter that installs in a project.
 
     *error_message* is the adapter's distinct ``--project`` rejection message.
 
@@ -596,8 +620,20 @@ def make_project_scope_install(
     manifest operation that writes them. The install then renders the profile's
     ``agents.max_turns`` limits and reports an entry that names no shipped agent.
 
+    Args:
+        harness_name: The adapter's folder name.
+        error_message: The text of the error for a call without a project.
+        content_tokens: Called once per install or preview, before anything is written.
+            The ``${NAME}`` tokens it returns, such as ``${PYTHON_BIN}`` from
+            :func:`python_bin_tokens`, are filled in every template. The adapter's
+            ``update`` runs this install, so it fills them too.
+        agents_operation: For a harness whose agent files have a turn limit, the
+            manifest operation that writes them. The install then writes the profile's
+            ``agents.max_turns`` limits and reports an entry that names no agent of
+            Apothem's.
+
     Returns:
-        The ``install`` function, which raises ``ValueError`` without a project.
+        The function, which raises ``ValueError`` without a project.
     """
 
     def install(
@@ -695,28 +731,21 @@ def make_project_scope_plan(harness_name: str) -> _ProjectScopePlan:
 def make_project_scope_uninstall(
     harness_name: str, *, relative_target: Path
 ) -> _ProjectUninstallFn:
-    """Return a project-scope ``uninstall`` shim for the rules-only cluster.
+    """Return the ``uninstall`` function of an adapter that installs in a project.
 
-    Builds the ``run_uninstall`` delegation the project-scope adapters
-    (codebuddy, gemini_cli, github_copilot, glm, grok_build, kiro, trae,
-    windsurf, zed) each hand-rolled. The project root passes through when the CLI supplied
-    it; on a direct module call without ``project`` the root is derived from the
-    adapter's declared *relative_target* — the same sentinel path the adapter's
-    ``resolve_output_path`` joins onto the project root — by ascending exactly as
-    many parents as the target has path components. This replaces the
-    hand-rolled ``output_path.parents[N]`` fallback whose ``N`` was a magic index
-    that had to be kept in lockstep with *relative_target* by hand: a target of
-    depth ``d`` (``d`` path components) means ``output_path`` is ``d`` levels
-    below the project root, so the project root is ``output_path.parents[d - 1]``.
-    Deriving ``d`` from *relative_target* keeps the correct root under any
-    manifest-depth change, where a hardcoded index would silently derive the
-    wrong root. Either root is then spelled as the install record spells it,
-    after an install recorded under another spelling of the folder is moved
-    to the folder resolved (see :func:`uninstall_spelling`).
+    The root is then spelled as the install record spells it, after an install
+    recorded under another spelling of the folder is moved to the folder
+    resolved (see :func:`uninstall_spelling`).
+
+    Args:
+        harness_name: The adapter's folder name.
+        relative_target: The adapter's file, below the project. A direct call without
+            ``project`` finds the root by going up from ``output_path`` as many levels
+            as this path has parts, so it stays right when the path changes.
 
     Returns:
-        The ``uninstall`` function. Its run holds one result per removal, then a
-        warning for each path it kept.
+        The function. Its run holds one result per removal, then a warning for each path
+        it kept.
     """
     _depth = len(relative_target.parts) - 1
 
@@ -758,7 +787,7 @@ def _native_allowed_root(output_path: Path) -> Path:
     user-scope harness). Backups are keyed relative to this boundary and
     :func:`install_driver.restore_backup` rebuilds paths from it, so the native
     config's backup must use it too — keying it relative to the harness root
-    instead restored the operator's config one directory too high.
+    instead restored the user's config one directory too high.
     """
     return install_driver._allowed_write_root(output_path.parent, None)
 
@@ -772,7 +801,7 @@ def _retired_at_uninstall(retired_fn: _RetiredFn | None) -> tuple[OwnedEntry, ..
     invalid they are rendered from an empty profile, so only an entry that does
     not depend on profile values (the opencode legacy rules glob) is checked;
     a profile-derived entry (the hermes MCP map) renders as nothing and the
-    operator's file keeps it.
+    user's file keeps it.
     """
     if retired_fn is None:
         return ()
@@ -836,56 +865,60 @@ def make_native_config_uninstall(
     materialize_at: _MaterializeAtFn | None = None,
     before_fn: Callable[[Path], tuple[MaterializationResult, ...]] | None = None,
 ) -> _NativeUninstallFn:
-    """Return a native-config (materializer) ``uninstall`` shim.
+    """Return the ``uninstall`` function of an adapter with a native configuration.
 
-    Builds the byte-identical ``surgically_remove_materialized_config`` +
-    ``run_uninstall`` body the native-config adapters (hermes, open_claw,
-    opencode, qwen_code) each hand-rolled. The materializer-rendered native
-    config is not a manifest entry, so it is cleaned surgically here: the
-    adapter's *materialize_fn* rendered from an empty profile identifies
-    Apothem's structural contribution for an install recorded before
-    ownership tracking (newer installs remove exactly the entries the ledger
-    records), *apothem_keys* names top-level namespaces stripped wholesale
-    from such an older install (empty — the driver default — for every
-    current adapter) — and the manifest support subtree is then cleaned by
-    the shared driver. *retired_fn* returns the entries an earlier release
-    wrote that the current materializer no longer renders (hermes, opencode):
-    an install from an earlier release that never updated has them removed
-    under the same exact-value rule an update applies (see
-    :func:`_retired_at_uninstall` for the profile they are rendered from).
-    *relocated_fn* returns where the harness may have moved the entries the
-    install record says Apothem owns (opencode); they are removed too.
-    *materialize_at* renders that contribution from the config path as well, for
-    a config that names its own folder (hermes); it replaces *materialize_fn*.
-    *before_fn* removes files written beside the native config (open_claw's
-    workspace rules files) first. When it reports an ``error`` (something the
-    operator has to clear by hand), the uninstall records itself unfinished,
-    with the backups *before_fn* took, and returns those results at once (with
-    a warning that names the ledger when it cannot take that record), before
-    it touches the native config or the support tree, so the next
-    uninstall, after the fix, does the whole job. Otherwise its results join
-    the uninstall's: their paths are not handled again, and a ``blocked``
-    warning (Apothem's file behind a link) leaves the uninstall unfinished
-    like any other. When the native-config step stops after *before_fn*
-    changed files elsewhere, whatever stopped it (a refusal of the real-home
-    guard, any other error, or Ctrl-C), the uninstall is recorded unfinished
-    with their backups first, in every run, not only while pytest runs (the
-    shared driver does the same for an error later on). When *before_fn*
-    changed nothing and took no backup, nothing is recorded, also when it found
-    Apothem's file behind a link, so the ledger stays as it was; a stop in the
-    shared pass is recorded even then. Either way an ordinary error is raised
-    as a :class:`MaterializationError` that carries *before_fn*'s results, with
-    the error as its cause, as the shared driver raises one: the CLI reports
-    what *before_fn* removed (a partial uninstall, exit 2) or found (Apothem's
-    file behind a link, say) with the error, and the same error reads the same
-    with or without such results. A refusal and Ctrl-C are always raised as
-    they are. An exception inside *before_fn* itself records nothing: the files
-    it changed before it keep their backups, but no record names them. A backup
-    root or ledger in a protected folder is refused before *before_fn* runs.
+    The rendered configuration is no manifest entry, so Apothem's part is taken
+    out of it here. The ledger says which entries those are; for an install from
+    before it did, they are found by comparing with what the adapter renders
+    from an empty profile. The shared driver then removes the support files.
+
+    The steps of *before_fn* come first and decide how the uninstall ends:
+
+    (1) When it reports an ``error``, which the user has to clear by hand, the
+    uninstall is recorded as unfinished with the backups it took, and its
+    results are returned at once, before the configuration or the support files
+    change. A warning names the ledger when that record cannot be written. The
+    next uninstall, after the fix, does the whole job.
+
+    (2) Otherwise its results join the uninstall's, and their paths are not
+    handled again. A ``blocked`` warning, for a file of Apothem's behind a link,
+    leaves the uninstall unfinished like any other.
+
+    (3) When the configuration step stops after it changed files elsewhere, the
+    uninstall is first recorded as unfinished with their backups, whether a
+    refusal of the real-home guard, another error or Ctrl-C stopped it. When it
+    changed nothing and took no backup, nothing is recorded, so the ledger stays
+    as it was; a stop in the shared pass is recorded even then.
+
+    (4) An ordinary error is raised as a :class:`MaterializationError` that
+    carries its results, caused by that error, as in the shared driver. The
+    command line then reports what was removed or found together with the error.
+    A refusal and Ctrl-C are raised as they are.
+
+    (5) An exception inside *before_fn* itself records nothing. The files it
+    changed keep their backups, but no record names them.
+
+    A backup root or ledger in a protected folder is refused before any of this.
+
+    Args:
+        harness_name: The adapter's folder name.
+        materialize_fn: Renders the configuration from a profile.
+        apothem_keys: Top-level keys to remove whole from an install recorded before
+            owned entries were. Every current adapter leaves it empty.
+        retired_fn: Gives the entries an earlier release wrote that this one does not
+            render. They are removed under the rule of an update: only while they hold
+            the exact value (see :func:`_retired_at_uninstall` for the profile they are
+            rendered from).
+        relocated_fn: Tells where the harness may have moved the entries that the record
+            says Apothem owns.
+        materialize_at: Renders the configuration from its path as well, for one that
+            names its own folder. It replaces *materialize_fn*.
+        before_fn: Removes files next to the configuration, such as OpenClaw's rules
+            files in its workspaces.
 
     Returns:
-        The ``uninstall`` function. Its run holds what *before_fn* did, then the
-        native config's result, then those of the support files.
+        The function. Its run holds what *before_fn* did, then the configuration's
+        result, then those of the support files.
     """
 
     @install_driver.backup_session()
@@ -893,7 +926,7 @@ def make_native_config_uninstall(
         refuse_bookkeeping_in_real_home(harness_name, operation="uninstall")
         before = before_fn(output_path) if before_fn is not None else ()
         if any(result.outcome == "error" for result in before):
-            # Something the operator has to clear by hand: stop before the
+            # Something the user has to clear by hand: stop before the
             # native config or the support tree changes. What before_fn did
             # change (an earlier workspace's rules file) was backed up, so the
             # unfinished uninstall is recorded with those backups: retention
@@ -970,46 +1003,39 @@ def make_native_config_install(
     materialize_at: _MaterializeAtFn | None = None,
     extra_writes: ExtraWrites | None = None,
 ) -> _UserScopeInstall:
-    """Return a native-config (materializer) ``install`` shim.
+    """Return the ``install`` function of an adapter with a native configuration.
 
-    The pipeline is identical for every native-config adapter: render the native
-    config, check the profile document, run one install pass that writes the
-    native config first and the profile document last, and finalize. Per-adapter
-    deltas:
+    It renders the configuration, checks the profile document, and makes one
+    install pass that writes the configuration first and the profile document
+    last. Everything it replaces is backed up into one set (see
+    :func:`~install_driver.backup_session`). A profile document or extra file
+    that Apothem may not write, because it is a link or not UTF-8 text, stops
+    the install before anything is written. One whose write fails later undoes
+    the whole pass, with the folders it created.
 
-    - *render_tokens*: when True, the materialized content is passed through
-      :func:`install_driver.render_content_tokens` against the harness root
-      (qwen_code only).
-    - *support_profile*: when True, the support ``run_install`` receives the
-      ``profile`` keyword (qwen_code only).
-    - *retired_fn*: returns, for a profile, the entries an earlier release of
-      this adapter wrote that it no longer writes, so an update over such an
-      install removes them (hermes, opencode).
-    - *relocated_fn*: returns where the harness may have moved the entries
-      Apothem owns, so an update strips them there before writing them in
-      place (opencode).
-    - *materialize_at*: when given, renders the native config from the config
-      path as well as the profile, so the content can depend on what the
-      operator's file already holds (open_claw, qwen_code) or on the folder it
-      is in (hermes). It replaces
-      *materialize_fn* for the install; *materialize_fn* still names Apothem's
-      structural contribution elsewhere.
-    - *extra_writes*: files written beside the native config (open_claw's
-      workspace rules files); see :class:`ExtraWrites`.
-
-    With ``dry_run=True`` the closure writes nothing and returns the
-    prospective run: the native config (with its diff), the support tree, the
-    profile document and the data stores, each classified against disk.
-    The whole install runs in one :func:`~install_driver.backup_session`, so
-    the native config, support tree and profile document back up into one set.
-    A profile document or an extra file Apothem may not write (a link, a file that
-    is not UTF-8 text) stops the install before anything is written; a write of
-    one that fails later undoes the whole pass, the folders it created included.
+    Args:
+        harness_name: The adapter's folder name.
+        materialize_fn: Renders the configuration from a profile.
+        harness_id: The harness's public id.
+        render_tokens: Whether to fill install-time tokens in the rendered text (see
+            :func:`install_driver.render_content_tokens`).
+        support_profile: Whether the install of the support files gets the profile.
+        retired_fn: Gives, for a profile, the entries an earlier release wrote that this
+            one does not, so that an update removes them.
+        relocated_fn: Tells where the harness may have moved the entries Apothem owns,
+            so that an update takes them out there before it writes them in place.
+        materialize_at: Renders the configuration from its path as well, for one that
+            depends on what the user's file holds or on its folder. It replaces
+            *materialize_fn* for the install; elsewhere that one still shows which part
+            is Apothem's.
+        extra_writes: Files written next to the configuration (see
+            :class:`ExtraWrites`).
 
     Returns:
-        The ``install`` function, which holds the user-level lock except on a dry
-        run. Its run holds the native config's result before those of the support
-        files, and those of *extra_writes* last.
+        The function. It holds the user-level lock, except for a preview, which writes
+        nothing and gives the result for the configuration with its diff, the support
+        files, the profile document and the data stores. The run has the configuration's
+        result first and those of *extra_writes* last.
     """
 
     @install_driver.backup_session()
@@ -1118,29 +1144,23 @@ def make_project_scope_adapter(
     verify_fn: _ProjectVerifyFn,
     class_name: str,
 ) -> type:
-    """Return a project-scope ``<Name>Adapter`` class.
+    """Return the class of an adapter that installs in a project.
 
-    Builds the byte-identical project-scope adapter class every
-    project-scope harness shares (codebuddy, gemini_cli, github_copilot,
-    glm, grok_build, kimi_code, kiro, trae, windsurf, zed). The class
-    opts into the ``requires_project`` contract, resolves its on-disk target
-    under the operator-supplied ``--project`` root, and delegates every
-    lifecycle method to the per-adapter sibling functions passed in.
-    Per-adapter deltas captured as parameters:
+    It has ``requires_project`` set, finds its file below the ``--project``
+    folder, and its methods call the functions given here.
 
-    - *name*: the canonical kebab-case identifier the ``name`` property returns.
-    - *error_label*: the package-name token the ``resolve_output_path``
-      ``ValueError`` message uses (underscore form, e.g. ``github_copilot``),
-      which is distinct from *name* for the hyphen-vs-underscore harnesses.
-    - *relative_target*: the sentinel relative path ``output_path`` returns
-      and the concrete target ``resolve_output_path`` joins onto the project
-      root.
-    - *class_name*: the ``__name__`` / ``__qualname__`` the returned class
-      carries so entry-point and discovery resolution find ``<Name>Adapter``.
-
-    Behavior is identical to the hand-written classes: same ``name``, same
-    resolved output paths, same ``requires_project`` flag, same method
-    delegation and argument order.
+    Args:
+        name: The harness's public id.
+        error_label: The adapter's folder name, for the error of
+            ``resolve_output_path``, such as ``github_copilot``.
+        relative_target: The adapter's file, below the project. ``output_path`` gives it
+            as it is.
+        install_fn: The adapter's ``install``.
+        plan_fn: Its ``plan``.
+        uninstall_fn: Its ``uninstall``.
+        update_fn: Its ``update``.
+        verify_fn: Its ``verify``.
+        class_name: The class's name, by which entry points and the discovery find it.
 
     Returns:
         The class, not an instance of it.
@@ -1230,7 +1250,7 @@ def make_project_scope_adapter(
         f"{class_name} — implements :class:`~apothem.harnesses.HarnessAdapter`.\n\n"
         "    Project-scope adapter: opts into the ``requires_project`` contract\n"
         "    declared at :func:`apothem.cli._adapter_requires_project`. The CLI\n"
-        "    threads the operator-supplied ``--project <path>`` value through\n"
+        "    threads the user-supplied ``--project <path>`` value through\n"
         "    ``_invoke_with_project`` for every lifecycle method."
     )
     return _ProjectScopeAdapter
@@ -1246,25 +1266,20 @@ def make_native_config_adapter(
     verify_fn: _NativeVerifyFn,
     class_name: str,
 ) -> type:
-    """Return a native-config (materializer) ``<Name>Adapter`` class.
+    """Return the class of an adapter with a native configuration.
 
-    Builds the byte-identical user-scope adapter class the native-config
-    cohort (hermes, open_claw, opencode, qwen_code) each hand-rolled. The
-    class owns one absolute ``output_path`` anchor and delegates every
-    lifecycle method to the per-adapter sibling functions passed in.
-    Per-adapter deltas captured as parameters:
+    Its methods call the functions given here.
 
-    - *name*: the canonical kebab-case identifier the ``name`` property returns.
-    - *target_factory*: a zero-arg callable returning the absolute target
-      configuration path; called lazily on every ``output_path`` access so the
-      hand-rolled property's per-access ``Path.home()`` evaluation is preserved
-      (eager evaluation at import would bind the operator's real home directory
-      before test HOME-isolation could redirect it).
-    - *class_name*: the ``__name__`` / ``__qualname__`` the returned class
-      carries so entry-point and discovery resolution find ``<Name>Adapter``.
-
-    Behavior is identical to the hand-written classes: same ``name``, same
-    ``output_path``, same method delegation and argument order.
+    Args:
+        name: The harness's public id.
+        target_factory: Gives the configuration's path. It is called on every use of
+            ``output_path``, because the home can change after the import, for example
+            in a test.
+        install_fn: The adapter's ``install``.
+        uninstall_fn: Its ``uninstall``.
+        update_fn: Its ``update``.
+        verify_fn: Its ``verify``.
+        class_name: The class's name, by which entry points and the discovery find it.
 
     Returns:
         The class, not an instance of it.

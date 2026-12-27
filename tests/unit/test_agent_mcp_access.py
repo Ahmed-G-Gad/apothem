@@ -79,6 +79,7 @@ def _errors(profile: dict[str, object]) -> list[str]:
 
 
 def _agent(tmp_path: Path, name: str, tools_line: str | None) -> Path:
+    """Write an agent with *tools_line* in its frontmatter, or without a tools line."""
     lines = ["---", f'name: "{name}"', 'description: "Sample."']
     if tools_line is not None:
         lines.append(tools_line)
@@ -104,7 +105,7 @@ def _agents(root: Path) -> Path:
     return claude_plugin.plugin_root(data_home) / "agents"
 
 
-# ---- source shape --------------------------------------------------------------
+# Source shape
 
 
 @pytest.mark.parametrize("name", _MCP_AGENTS)
@@ -130,7 +131,7 @@ def test_source_prefers_a_granted_index_and_bounds_it_to_lookups(name: str) -> N
     assert "web" in text.lower()
 
 
-# ---- profile key: schema and model ----------------------------------------------
+# Profile key: schema and model
 
 
 @pytest.mark.parametrize(
@@ -301,7 +302,7 @@ def test_a_rendered_tools_line_is_always_one_line(tmp_path: Path) -> None:
     assert f'tools: "{_PLAIN}, mcp__a_b__*, mcp__plugin_x_y__*"\n' in rendered
 
 
-# ---- the renderer ---------------------------------------------------------------
+# The renderer
 
 
 def test_no_setting_renders_the_source_byte_for_byte() -> None:
@@ -385,7 +386,7 @@ def test_grant_problems_report_unknown_and_untoolled_agents(tmp_path: Path) -> N
     assert mcp.grant_problems(tmp_path, {}) == []
 
 
-# ---- the Claude Code engine install ------------------------------------------------
+# The Claude Code engine install
 
 
 def _plugin_form(source: Path) -> str:
@@ -499,7 +500,7 @@ def test_manifest_uses_the_rendering_mode_for_claude_code_agents_only() -> None:
     assert seen > 1
 
 
-# ---- plugin tree and other harnesses ------------------------------------------------
+# Plugin tree and other harnesses
 
 
 @pytest.mark.parametrize("name", _MCP_AGENTS)
@@ -545,6 +546,7 @@ class TestGeminiToolNames:
     """The Gemini allowlist for each combination of grant and denial."""
 
     def _sample(self, tmp_path: Path, tools: str | None, denied: str) -> Path:
+        """Write an agent that allows *tools* and denies *denied*; return its path."""
         lines = ["---", 'name: "sample"', 'description: "Read-only sample."']
         if tools is not None:
             lines.append(f'tools: "{tools}"')

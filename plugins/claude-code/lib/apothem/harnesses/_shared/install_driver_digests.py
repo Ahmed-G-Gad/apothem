@@ -4,7 +4,7 @@ An install record lists every file the pass wrote. Each target that is a file
 or a folder Apothem copies whole (a skill, an agent, a command, a rule) also
 records the SHA-256 of what the pass left on disk: ``digest`` for a file,
 ``files`` for each file in a folder. Uninstall removes a file only while its
-content still matches, so a file the operator wrote or changed is never
+content still matches, so a file the user wrote or changed is never
 removed (see :func:`install_driver_removal.remove_written`).
 """
 
@@ -28,10 +28,13 @@ _EDITED_MODES: frozenset[str] = frozenset({"sweep_stale"})
 
 
 def file_digest(path: Path) -> str | None:
-    """Return the SHA-256 of *path*'s bytes, or ``None`` when it cannot be read.
+    """Return the SHA-256 of a file's bytes.
+
+    Args:
+        path: The file.
 
     Returns:
-        The digest in lowercase hexadecimal, or ``None``.
+        The digest in lowercase hexadecimal, or None when the file cannot be read.
     """
     digest = hashlib.sha256()
     try:
@@ -44,16 +47,18 @@ def file_digest(path: Path) -> str | None:
 
 
 def folder_digests(folder: Path, ignore: IgnoreFn | None = None) -> dict[str, str]:
-    """Return each file under *folder* mapped to its SHA-256, never entering a link.
+    """Return the SHA-256 of every file under a folder, without following links.
 
-    Keys are ``/``-separated paths relative to *folder*. A file that cannot be
-    read is left out, so it is never treated as Apothem's, and so is a file
-    *ignore* (the install's own copy filter) leaves out at any level: the
-    install neither copies nor compares such a name (``README.md``,
-    ``__pycache__``), so a file of that name is never one it wrote.
+    A file that cannot be read is left out, so it never counts as Apothem's.
+
+    Args:
+        folder: The folder.
+        ignore: The install's own copy filter, or None. What it leaves out at any level,
+            such as ``README.md`` or ``__pycache__``, was never written by the install,
+            so it has no digest either.
 
     Returns:
-        Path to digest; empty when *folder* holds no readable file.
+        Path below *folder*, with ``/`` -> digest.
     """
     digests: dict[str, str] = {}
     for path in _walk_without_links(folder).files:
@@ -213,11 +218,14 @@ _REMOVAL_OPERATIONS: frozenset[str] = frozenset(
 
 
 def removed_targets(run: MaterializationRun) -> tuple[LedgerTarget, ...]:
-    """Project what *run* removed to the ``removed`` list of its install record.
+    """List what a pass removed, for the ``removed`` part of its record.
 
-    One :class:`LedgerTarget` per removal that changed the path and backed it
-    up, one that stopped partway included. ``digest`` or ``files`` is what the
-    pass left at the path, when something is still there. Duplicate paths keep the first backup.
+    Each removal that changed a path and backed it up gives one target, also one
+    that stopped partway. Its ``digest`` or ``files`` describe what is still
+    there. For a path that comes twice the first backup counts.
+
+    Args:
+        run: What the pass did.
 
     Returns:
         The targets, in the order the pass removed them.

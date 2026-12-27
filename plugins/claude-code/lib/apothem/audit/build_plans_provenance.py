@@ -22,7 +22,7 @@ repository), and aggregate body signals across the suite's files
 suite-name heuristic is authoritative when it fires; body signals
 break ties for suites whose name carries no recognized prefix. A
 known-projects file may augment the heuristic: when present, the
-operator's project list extends the matching surface; when absent,
+user's project list extends the matching surface; when absent,
 the body-derived signals stand alone.
 
 The recursive case. A plan suite can describe the very ecosystem it
@@ -38,7 +38,7 @@ also describe the user-config ecosystem but predate this suite. They
 share the recursive-self semantics (same destination = stay in place
 under gitignore) and inherit ``confidence: high`` — the suite name
 plus the body content's eco-self signal density resolve the
-destination unambiguously without operator confirmation, but the
+destination unambiguously without user confirmation, but the
 literal recursive-self label is reserved for the suite running the
 migration.
 
@@ -66,11 +66,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Final
 
-# ---------------------------------------------------------------------------
 # Filename derivation lives in ``plan_filename``: the slug rule, the H1
 # reader, and the title precedence between them. Public names, because
 # ``_record_for`` calls them.
-# ---------------------------------------------------------------------------
 from apothem.audit.plan_filename import (
     h1_of,
     is_full_date,
@@ -80,42 +78,34 @@ from apothem.audit.plan_filename import (
     suite_folder_name,
 )
 
-# ---------------------------------------------------------------------------
 # Frontmatter parsing lives in ``plan_frontmatter``: the grammar plus the
 # two readers over it. Public names, because other stages import them.
-# ---------------------------------------------------------------------------
 from apothem.audit.plan_frontmatter import (
     parse_frontmatter,
     strip_frontmatter,
 )
 
-# ---------------------------------------------------------------------------
 # The three shapes the pipeline speaks in live in ``plans_provenance_model``:
 # the scan's observations, the suite's verdict, and a file's record. Shared
 # with the renderer, which is why they are not defined here.
-# ---------------------------------------------------------------------------
 from apothem.audit.plans_provenance_model import (
     ProvenanceRecord,
     Signals,
     SuiteVerdict,
 )
 
-# ---------------------------------------------------------------------------
 # Emitting the JSON envelope and its markdown mirror lives in
 # ``plans_provenance_render``. Presentation only: by the time it runs, every
 # verdict is settled. Public names, because ``main`` calls them.
-# ---------------------------------------------------------------------------
 from apothem.audit.plans_provenance_render import (
     emit_json,
     emit_markdown,
 )
 
-# ---------------------------------------------------------------------------
 # The confidence levels, destination text, plan extensions, suite-name
 # hints, and ecosystem-self marker live in
 # ``plans_provenance_vocabulary`` — the terms downstream consumers read.
 # The detection regexes stay below: private machinery, not contract.
-# ---------------------------------------------------------------------------
 from apothem.audit.plans_provenance_vocabulary import (
     ALL_CONFIDENCES,
     CONFIDENCE_HIGH,
@@ -181,6 +171,11 @@ def _read_text(path: Path) -> str:
 
 
 def _scan_signals(content: str) -> Signals:
+    """Collect what the body of a plan file says about its project.
+
+    The frontmatter is left out. File references stop at 50 per file, in sorted
+    order.
+    """
     body = strip_frontmatter(content)
     return Signals(
         repo_urls=sorted(set(_REPO_URL_RE.findall(body))),
@@ -208,6 +203,12 @@ def _suite_name_hint(suite: str) -> str | None:
 
 
 def _load_known_projects(path: Path) -> list[dict[str, str]]:
+    """Read the list of known projects, one per line.
+
+    A line is ``name=reference``, or a repository address whose last part gives
+    the name. Blank lines and lines that start with ``#`` are skipped. A missing
+    file gives an empty list.
+    """
     if not path.exists():
         return []
     out: list[dict[str, str]] = []
@@ -225,6 +226,7 @@ def _load_known_projects(path: Path) -> list[dict[str, str]]:
 
 
 def _matches_project(value: str, project: dict[str, str]) -> bool:
+    """Tell whether *value* holds the project's name or reference, in any letter case."""
     name = project["name"].lower()
     ref = project["ref"].lower()
     val = value.lower()
@@ -237,12 +239,12 @@ def _aggregate_suite(
     suite: str,
     file_signals: list[Signals],
 ) -> tuple[list[str], list[str], float]:
-    """Aggregate per-file signals to the suite level.
+    """Combine the signals of a suite's files.
 
-    Returns ``(repo_urls, abs_paths, eco_density)``. Eco density is
-    ``hits / files``: at >= 0.5 the suite is dominantly an
-    ecosystem-self artifact; the destination resolution reads it as
-    a tie-breaker against ambiguous suite names.
+    Returns ``(repo_urls, abs_paths, eco_density)``. The density adds up each
+    file's mentions of the ecosystem itself, at most 10 per file, and divides
+    them by the most they could be. From 0.5 on, :func:`_resolve_suite` takes a
+    suite whose name gives no hint for one about the ecosystem.
     """
     urls: set[str] = set()
     paths: set[str] = set()
@@ -274,7 +276,7 @@ def _resolve_suite(
     when no name hint fired, and among them a repository URL outranks an
     absolute path — a URL names a project, a path merely mentions one.
     The floor is an explicit ``<unmappable>`` verdict rather than a guess,
-    so an undecidable suite reaches the operator as a question.
+    so an undecidable suite reaches the user as a question.
 
     Each step decides just two things — where the suite goes and how much
     that answer is trusted — and appends its reasoning to the shared
@@ -406,7 +408,7 @@ def _derive_known_projects(
     """Auto-derive a known-projects entry list from observed signals.
 
     The auto-derivation populates a ``src/apothem/audit/known-projects.txt``
-    template only when the operator has not supplied one. Two signal
+    template only when the user has not supplied one. Two signal
     classes contribute: repository URLs (the project name is the
     second URL segment, with ``.git`` suffixes stripped) and absolute
     paths whose immediate parent is a recognized projects root (the
@@ -424,9 +426,9 @@ def _derive_known_projects(
     # Recognized project-root prefixes. A path qualifies as a project
     # candidate only when its segment immediately follows one of these
     # roots; nested segments are suppressed.
-    # Path-prefix patterns derived from the running operator's home
+    # Path-prefix patterns derived from the running user's home
     # directory at call time; no hardcoded username, so the same
-    # scanner works for any operator on any host. The fallbacks cover
+    # scanner works for any user on any host. The fallbacks cover
     # the macOS / Linux / Windows shapes Python's ``Path.home()``
     # produces; both POSIX and Windows separators are emitted so a
     # cross-platform body reference matches whichever form the source
@@ -506,6 +508,11 @@ def _record_for(
     fallback_date: str,
     suite_folder: str | None = None,
 ) -> ProvenanceRecord:
+    """Build the record of one plan file from its content and its suite's verdict.
+
+    Values the inventory record lacks are read from the file. A file of a suite
+    that stays where it is gets no new path.
+    """
     path = root / rel
     suite = _suite_of(rel)
     content = _read_text(path)
@@ -574,12 +581,12 @@ def _write_known_projects_template(
     path: Path,
     derived: list[dict[str, str]],
 ) -> None:
-    """Persist the auto-derived known-projects entries to the operator-
+    """Persist the auto-derived known-projects entries to the user-
     editable file.
 
-    The file is overwritten only when it does not already exist; an
-    operator-edited list is never replaced. The header explains the
-    auto-derivation so the operator can amend the entries with project
+    The file is overwritten only when it does not already exist; a
+    user-edited list is never replaced. The header explains the
+    auto-derivation so the user can amend the entries with project
     names that match their own checkout layout.
     """
     if path.exists():
@@ -669,8 +676,8 @@ def main(argv: list[str] | None = None) -> int:
         aggregate_urls.update(signals.repo_urls)
         aggregate_paths.update(signals.abs_paths)
 
-    # Auto-derive known-projects entries when the operator file is
-    # absent; persist the template for operator review.
+    # Auto-derive known-projects entries when the user file is
+    # absent; persist the template for user review.
     initial_known = _load_known_projects(args.known_projects)
     if not initial_known:
         derived = _derive_known_projects(aggregate_urls, aggregate_paths)

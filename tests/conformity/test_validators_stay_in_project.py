@@ -720,9 +720,7 @@ def test_a_named_pipe_read_after_a_real_file_is_not_opened(tmp_path: Path) -> No
     assert opened == []
 
 
-# ---------------------------------------------------------------------------
 # A project whose .git names a foreign repository
-# ---------------------------------------------------------------------------
 
 # The child for the foreign-repository runs: every standalone validator as
 # ``__main__`` (as ``--all`` starts each one), then the ``--all-perwrite``

@@ -55,6 +55,7 @@ def _plain(output: str) -> str:
 
 
 def _git(args: list[str], cwd: Path) -> None:
+    """Run git in *cwd* without the host's settings; a failure stops the test."""
     result = subprocess.run(
         ["git", *args],
         cwd=str(cwd),
@@ -125,6 +126,7 @@ def _remote_with_tag(root: Path, tag: str) -> Path:
 
 
 def _env(tmp_path: Path, home: Path, ref: str | None, repo: Path) -> dict[str, str]:
+    """Return the environment of an install into *home* from *repo* at *ref*."""
     user = tmp_path / "user"
     user.mkdir(exist_ok=True)
     gitconfig = tmp_path / "gitconfig"
@@ -167,6 +169,8 @@ def _staged(name: str, tmp_path: Path) -> Path:
 
 
 def _sh(name: str) -> Runner:
+    """Return a runner for a shell script; without bash it skips the test."""
+
     def run(env: dict[str, str], args: list[str]) -> subprocess.CompletedProcess[str]:
         bash = find_test_bash()
         if bash is None:
@@ -195,6 +199,8 @@ def _sh(name: str) -> Runner:
 
 
 def _ps1(name: str) -> Runner:
+    """Return a runner for a PowerShell script; without pwsh it skips the test."""
+
     def run(env: dict[str, str], args: list[str]) -> subprocess.CompletedProcess[str]:
         pwsh = shutil.which("pwsh")
         if pwsh is None:

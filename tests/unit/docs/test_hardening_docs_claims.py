@@ -61,6 +61,7 @@ def check_nosystem_not_ignored(text: str) -> None:
 
 
 def check_updating_page(text: str) -> None:
+    """Check that *text* names the clone settings and the lock an update checks."""
     flat = _flat(text)
     for needle in (
         "`.git/config.worktree`",
@@ -81,6 +82,7 @@ def check_windows_gate_path(text: str) -> None:
 
 
 def _gate_by_path_pages() -> list[str]:
+    """List the English pages that tell the reader to run the gate by its path."""
     pages = [
         p for p in DOCS.rglob("*.mdx") if p.relative_to(DOCS).parts[0] not in LOCALES
     ]

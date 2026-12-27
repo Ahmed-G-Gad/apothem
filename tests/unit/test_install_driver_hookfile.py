@@ -6,7 +6,7 @@ matcher, which is the one shape the Claude-shaped merge understands, so the mode
 carries its own ownership test: a hook is Apothem's when its command runs the
 native dispatcher (``.apothem/support/[<harness>/]hooks/dispatch.py``) with a
 ``--contract`` argument, whichever project path it was written under. These tests
-pin that test, the merge that keeps an operator's hooks, and the removal that works
+pin that test, the merge that keeps a user's hooks, and the removal that works
 from the file's text alone.
 """
 
@@ -28,6 +28,7 @@ _DISPATCHER = "/work/project/.apothem/support/kiro/hooks/dispatch.py"
 
 
 def _ours(event: str = "SessionStart") -> dict[str, object]:
+    """Return the hook that Apothem writes for Kiro's *event*."""
     return {
         "name": "apothem-session-start",
         "trigger": event,
@@ -48,6 +49,7 @@ def _theirs(name: str = "lint") -> dict[str, object]:
 
 
 def _copilot_ours(event: str = "sessionStart") -> dict[str, object]:
+    """Return the hook that Apothem writes for Copilot's *event*."""
     command = f'"/usr/bin/python3" "{_DISPATCHER}" --contract copilot {event}'
     return {
         "type": "command",
@@ -71,7 +73,7 @@ def test_the_mode_name_is_registered_with_a_label() -> None:
     assert OPERATION_LABELS[HOOK_FILE_MODE]
 
 
-# --- ownership -----------------------------------------------------------------
+# Ownership
 
 
 @pytest.mark.parametrize(
@@ -113,12 +115,12 @@ def test_a_hook_that_runs_the_project_dispatcher_is_apothems(
     [
         '"/usr/bin/python3" "/opt/team/hooks/dispatch.py" SessionStart',
         "npm run lint",
-        # An operator's own script that shares the dispatcher's file name, inside
+        # A user's own script that shares the dispatcher's file name, inside
         # the project, with and without a contract argument of its own.
         '"py" "/work/project/tools/hooks/dispatch.py" start',
         '"py" "/work/project/tools/hooks/dispatch.py" --contract mine start',
         '"py" "/work/project/scripts/conformity/gate.py" --check',
-        # The module spellings an operator runs on purpose (a conformity gate on Stop).
+        # The module spellings a user runs on purpose (a conformity gate on Stop).
         "python -m apothem.conformity.gate --all --strict .",
         "python -m apothem.hooks.dispatch SessionStart",
         # The support-tree path with no contract argument is not a registration
@@ -152,7 +154,7 @@ def test_ownership_needs_no_interpreter_token() -> None:
         assert strip_registration(_text({"version": "v1", "hooks": [hook]})) is None
 
 
-# --- merge ---------------------------------------------------------------------
+# Merge
 
 
 def test_an_absent_or_blank_file_takes_the_template_verbatim() -> None:
@@ -237,7 +239,7 @@ def test_an_operator_top_level_key_is_kept_even_with_no_operator_hooks() -> None
     assert merged["hooks"]["sessionStart"] == [_copilot_ours()]
 
 
-# --- removal -------------------------------------------------------------------
+# Removal
 
 
 def test_removal_deletes_a_file_of_only_apothems_hooks() -> None:
@@ -304,7 +306,7 @@ def test_removal_is_a_no_op_when_nothing_of_apothems_is_there() -> None:
     assert strip_registration(text) == text
 
 
-# --- an operator-owned file (Grok Build's .cursor/hooks.json) -----------------------
+# An operator-owned file (Grok Build's .cursor/hooks.json)
 
 _GROK_BUILD_DISPATCHER = "/work/project/.apothem/support/grok-build/hooks/dispatch.py"
 
@@ -388,7 +390,7 @@ def test_an_operator_owned_file_apothem_would_have_to_damage_is_refused(
     )
 
 
-# --- identity: the project was renamed, moved or cloned again -------------------
+# Identity: the project was renamed, moved or cloned again
 
 
 def test_an_install_from_another_path_replaces_the_old_set_not_adds_to_it() -> None:
@@ -409,7 +411,7 @@ def test_an_install_from_another_path_replaces_the_old_set_not_adds_to_it() -> N
     assert json.loads(strip_registration(_text(merged)) or "{}")["hooks"] == [_theirs()]
 
 
-# --- Kiro's enabled flag --------------------------------------------------------
+# Kiro's enabled flag
 
 
 def test_an_operator_who_disabled_the_hook_keeps_it_disabled_on_update() -> None:
@@ -453,7 +455,7 @@ def test_a_template_without_the_flag_and_a_file_without_it_stay_byte_identical()
     assert merge_registration(rendered, rendered) == rendered
 
 
-# --- a file nested too deeply to parse ------------------------------------------
+# A file nested too deeply to parse
 
 #: Deeper than Python's recursion limit, so ``json.loads`` raises RecursionError.
 _TOO_DEEP = "[" * 100_000

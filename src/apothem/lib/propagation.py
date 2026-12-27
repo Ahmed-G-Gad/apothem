@@ -11,7 +11,7 @@ Status: manifest-driven. The canonical claude-code adapter at
 ``src/apothem/harnesses/claude_code/install.py`` consumes its
 propagation rules from this loader via ``load_manifest`` — the manifest
 IS the contract; the adapter holds no hardcoded install-layout
-constants. The regression test at
+constants. The test at
 ``tests/unit/test_propagation_manifest.py`` verifies the manifest and
 the adapter agree on the install layout.
 """
@@ -34,7 +34,7 @@ import yaml
 # path, and what the propagation driver may do to them:
 #
 # - apothem-owned   — bytes Apothem authors and exclusively manages.
-# - operator-owned  — bytes the operator owns; Apothem merges, never
+# - operator-owned  — bytes the user owns; Apothem merges, never
 #                     silently overwrites (backup + diff + authorization).
 # - vendor-reserved — bytes the harness vendor manages; never a write target.
 # - generated       — Apothem's reproducible derived output; regenerate freely.
@@ -102,6 +102,9 @@ def user_level_prefix(template: str) -> str | None:
     Only the exact shape ``${USER_HOME}/<folder>[/]`` with a *folder* from
     :data:`USER_LEVEL_PREFIXES` qualifies.
 
+    Args:
+        template: A manifest ``target``, before its token is replaced.
+
     Returns:
         The folder name without slashes, or ``None``.
     """
@@ -122,10 +125,16 @@ _DEFAULT_PROFILE_POSITION: Final[str] = "last"
 class InstallEntry:
     """One propagation operation declared in the manifest."""
 
+    #: What to install, as a path from the package root.
     source: str
+    #: Where it goes, starting with a target token.
     target: str
+    #: write_text, tree mode, or harness-specific conversion mode
     mode: str  # write_text, tree mode, or harness-specific conversion mode
+    #: Who owns the target, one of OWNERSHIP_CLASSES.
     ownership_class: str = _DEFAULT_OWNERSHIP_CLASS
+    #: Where the rendered profile goes in the anchor: before the template or
+    #: after.
     profile_position: str = _DEFAULT_PROFILE_POSITION
     #: SHA-256 digests (see :func:`text_digest`) of earlier shipped renderings
     #: of this entry's template. An uninstall treats a file Apothem created
@@ -149,9 +158,13 @@ class InstallEntry:
 class HarnessRules:
     """Per-harness propagation rules loaded from the manifest."""
 
+    #: The operations an install applies, in order.
     install: list[InstallEntry]
+    #: Glob patterns of file and folder names left out of every directory copy.
     exclude: list[str]
+    #: Harness-root-relative paths every install backs up and removes.
     stale_sweep: list[str]
+    #: Source folder -> the file names left out of its copy.
     per_directory_filters: dict[str, list[str]] = field(default_factory=dict)
     #: Install entries earlier releases applied and this one no longer does.
     #: An install removes what such an entry wrote, member by member, only as
@@ -175,6 +188,9 @@ def text_digest(text: str) -> str:
     The digest covers the UTF-8 bytes of the text with every line ending
     folded to LF, so a copy a checkout or an editor re-wrapped to CRLF hashes
     the same as the template that was shipped.
+
+    Args:
+        text: The whole file, decoded.
 
     Returns:
         64 lowercase hexadecimal digits.
@@ -444,7 +460,7 @@ def resolve_target(
     - ``${HARNESS_ROOT}`` — the harness's user-scope configuration root
       (e.g., ``~/.claude`` for the Claude Code harness, ``~/.gemini`` for
       antigravity / gemini_cli).
-    - ``${PROJECT_ROOT}`` — the operator-supplied project root, required
+    - ``${PROJECT_ROOT}`` — the user-supplied project root, required
       by project-scope harnesses (e.g., ``<project>/.cursor/rules/`` for
       the grok_build harness; analogous targets for github_copilot and
       gemini_cli project-scope entries).
@@ -456,7 +472,7 @@ def resolve_target(
     a no-op for the absent placeholder. When a template references a
     placeholder whose corresponding root argument is ``None``, the
     substitution leaves the literal placeholder in place; the caller is
-    responsible for surfacing the missing-root condition as an operator
+    responsible for surfacing the missing-root condition as a user
     inquiry before the resulting path is written to.
 
     Args:

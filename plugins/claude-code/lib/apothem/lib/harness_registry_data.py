@@ -54,22 +54,42 @@ SUPPORTED_HARNESS_COUNT = 20
 class HarnessRegistryEntry:
     """One supported harness and the files that must agree with it."""
 
+    #: The name a user types, in kebab-case.
     public_id: str
+    #: The adapter's package under ``apothem.harnesses``.
     package_key: str
+    #: The name a user reads.
     display_name: str
+    #: The adapter class, as ``module:ClassName``. ``pyproject.toml`` repeats
+    #: it.
     entry_point: str
+    #: Where an install writes: the user's home or one project.
     scope: HarnessScope
+    #: The format of the harness's main configuration file.
     output_format: str
+    #: What an install writes, with ``~/`` for the user home and ``<project>/``
+    #: for the project root.
     target_paths: tuple[str, ...]
+    #: The harness's page on the documentation site, from the repository root.
     docs_path: str
+    #: The page that compares the harness alone with the harness set up by
+    #: Apothem.
     comparison_docs_path: str
+    #: The adapter's capability matrix file.
     capabilities_path: str
+    #: The adapter's record of the vendor pages it follows.
     standard_pin_path: str
+    #: The test files that cover the adapter.
     fixture_tests: tuple[str, ...]
+    #: The key ``pyproject.toml`` lists the adapter's data files under.
     package_data_key: str | None = None
+    #: The adapter's own templates, from the package root.
     template_sources: tuple[str, ...] = ()
+    #: How each of :data:`REQUIRED_CAPABILITIES` reaches the harness.
     capability_status: Mapping[str, CapabilityStatus] = field(default_factory=dict)
+    #: Why a capability does not, by capability.
     unsupported_rationale: Mapping[str, str] = field(default_factory=dict)
+    #: Where the adapter stands (see :data:`HarnessLifecycle`).
     lifecycle: HarnessLifecycle = "active"
     #: For a legacy adapter: one plain sentence on the vendor's status, dated,
     #: with the sources recorded in the adapter's standard pin.
@@ -93,22 +113,27 @@ class SharedRoot:
     """An install target that more than one registered adapter writes or loads.
 
     Each shared root has one registered owner: the adapter the vendor-documented
-    path belongs to. ``co_installers`` are the other registered adapters that
-    write the same bytes to ``path`` (a user-level folder several installs
-    share); the install ledger counts the installs that hold it, and an uninstall
-    removes it only when no install still lists it, so the owner of record is
-    whichever install holds it. ``readers`` are the registered harnesses that
-    only load ``path`` (their vendor docs load it by default; an opt-in load is
-    not listed), and ``evidence`` holds those vendor pages, retrieved on
-    ``retrieved``. ``path`` uses the registry ``target_paths`` notation (``~/``
-    for the user home, ``<project>/`` for the project root).
-    ``reader_conditions`` maps a reader to the condition under which it loads
-    ``path``, for a reader that does not load it unconditionally; the install
-    advisories repeat that condition.
+    path belongs to.
 
-    ``kind`` is ``"load"`` for a path a tool loads (skills, agents, instruction
-    files) and ``"support"`` for a folder of reference files that only Apothem's
-    own skills and anchors cite, which has no readers.
+    Attributes:
+        path: The target, in the notation of the registry's ``target_paths`` (``~/`` for
+            the user home, ``<project>/`` for the project root).
+        owner: The registry id of the owner.
+        readers: The registered harnesses that only load ``path``. Their vendor docs
+            load it by default; an opt-in load is not listed.
+        evidence: The vendor pages that say so.
+        retrieved: The day those pages were read, as an ISO date.
+        reader_conditions: The condition under which a reader loads ``path``, for a
+            reader that does not load it unconditionally. The install advisories repeat
+            that condition.
+        co_installers: The other registered adapters that write the same bytes to
+            ``path`` (a user-level folder several installs share). The install ledger
+            counts the installs that hold it, and an uninstall removes it only when no
+            install still lists it, so the owner of record is whichever install holds
+            it.
+        kind: ``"load"`` for a path a tool loads (skills, agents, instruction files), or
+            ``"support"`` for a folder of reference files that only Apothem's own skills
+            and anchors cite, which has no readers.
     """
 
     path: str
@@ -122,6 +147,11 @@ class SharedRoot:
 
 
 def _matrix(**values: CapabilityStatus) -> Mapping[str, CapabilityStatus]:
+    """Return *values* as an entry's capability matrix, which must cover every axis.
+
+    Raises:
+        ValueError: An axis of :data:`REQUIRED_CAPABILITIES` is missing or unknown.
+    """
     # Exact-coverage gate: every one of REQUIRED_CAPABILITIES must be assigned a
     # status AND no unknown axis may leak in, so a registry entry's matrix is
     # provably complete. (`_unsupported` below relaxes this to subset-valid,
@@ -137,6 +167,11 @@ def _matrix(**values: CapabilityStatus) -> Mapping[str, CapabilityStatus]:
 
 
 def _unsupported(**values: str) -> Mapping[str, str]:
+    """Return *values* as an entry's rationales, one text per unsupported capability.
+
+    Raises:
+        ValueError: A key is not an axis of :data:`REQUIRED_CAPABILITIES`.
+    """
     # Mirror `_matrix`'s extra-key guard: every rationale key MUST name a real
     # capability axis. A rationale is subset-valid (only exempt-status cells —
     # unsupported / not-applicable / discovery-pending — need one, not all 13),
@@ -1258,7 +1293,7 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         kind="support",
     ),
     # ~/.claude/skills/ and ~/.claude/agents/ are not shared roots: Grok Build
-    # and OpenCode load them, but the Claude Code install no longer writes them.
+    # and OpenCode load them, but the Claude Code install does not write there.
     # Its skills and agents load from the Apothem plugin it registers (see
     # apothem.harnesses.claude_code.plugin), a folder no other tool reads, and
     # it removes the copies earlier releases wrote there.

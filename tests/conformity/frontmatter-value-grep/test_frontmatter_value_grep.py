@@ -68,6 +68,7 @@ def _agent(
     permission_mode: str = "default",
     memory: str = '"project"',
 ) -> str:
+    """Return an agent file that passes, unless an argument sets a bad value."""
     return _AGENT_FM.format(
         name=name,
         version=version,
@@ -84,10 +85,11 @@ def _skill(
     archetype: str = "audit-template",
     effort: str = "high",
 ) -> str:
+    """Return a skill file that passes, unless an argument sets a bad value."""
     return _SKILL_FM.format(name=name, archetype=archetype, effort=effort)
 
 
-# --- Schema-driven branch logic against the real shipped schemas ------------
+# Schema-driven branch logic against the real shipped schemas
 
 
 def _agent_property(key: str) -> dict[str, object]:
@@ -109,9 +111,8 @@ def test_enum_branch_accepts_in_enum_rejects_out_of_enum() -> None:
 def test_oneof_branch_accepts_string_enum_or_boolean() -> None:
     """A ``oneOf`` property accepts a string enum member OR a boolean.
 
-    The shipped schemas no longer carry a constrained ``oneOf`` (``memory`` is
-    a plain enum now that Claude Code's boolean-free contract is followed), so
-    the branch logic is exercised against a synthetic property of that shape.
+    No shipped schema carries a constrained ``oneOf`` (``memory`` is a plain
+    enum, as Claude Code's contract has no boolean there), so the branch logic is exercised against a synthetic property of that shape.
     """
     prop: dict[str, object] = {
         "oneOf": [
@@ -200,7 +201,7 @@ def test_command_wildcard_is_flagged(tmp_path: Path) -> None:
     assert {f.key for f in result.findings} == {"allowed-tools"}
 
 
-# --- check(root) walk against synthetic cohort trees ------------------------
+# Check(root) walk against synthetic cohort trees
 
 
 def test_clean_agent_corpus_passes(tmp_path: Path) -> None:
@@ -261,9 +262,8 @@ def test_bad_memory_oneof_value_is_flagged(tmp_path: Path) -> None:
 def test_skill_pattern_is_flagged(tmp_path: Path) -> None:
     """A skill with a bad ``archetype`` pattern is flagged.
 
-    The skill schema admits no enum-constrained key (``effort`` was removed
-    under the agnostic posture), so the pattern-constrained ``archetype`` is
-    the skill class's value-constraint surface.
+    The skill schema admits no enum-constrained key, so the
+    pattern-constrained ``archetype`` is the one key whose value it limits.
     """
     _write(
         tmp_path / "src" / "apothem" / "skills" / "bad" / "SKILL.md",
@@ -333,7 +333,7 @@ def test_multiple_violations_across_classes_aggregate(tmp_path: Path) -> None:
     assert result.files_inspected == 2
 
 
-# --- Gate registration ------------------------------------------------------
+# Gate registration
 
 
 def test_matcher_registered_as_standalone() -> None:

@@ -63,13 +63,14 @@ RULE_INDEX_CITATION: Final[str] = "rules/apothem-rule-index.md"
 
 @dataclass(frozen=True)
 class CorpusLayout:
-    """Where one install placed each cited corpus directory.
+    """Where one install placed each corpus folder that Apothem's texts cite.
 
-    ``dirs`` pairs each installed corpus directory name with its location.
-    ``base`` is the project root of a project-scope install: its locations are
-    shown relative to it, because the files that name them live in the project
-    (and may be committed), where an absolute path would be specific to one
-    machine. A user-scope install shows absolute paths (``base`` is ``None``).
+    Attributes:
+        dirs: Each installed corpus folder's name, with its place.
+        base: The project root of an install into a project. Its places are shown
+            relative to it, because the files that name them live in the project and may
+            be committed, where an absolute path would fit only one machine. None for a
+            user-scope install, which shows absolute paths.
     """
 
     dirs: tuple[tuple[str, Path], ...]
@@ -80,14 +81,17 @@ class CorpusLayout:
         return bool(self.dirs)
 
     def display(self, path: Path) -> str:
-        """Return *path* as the text a note or announcement shows.
+        """Return a path as a note or announcement shows it.
 
-        Under a project-scope ``base`` a path is shown relative to it. One
-        outside it, a user-level folder in the home, is shown as ``~/...``, so a
-        file that may be committed never carries a user name.
+        In a project the path is relative to it. One outside, in a user-level
+        folder of the home, is shown as ``~/...``, so a file that may be
+        committed never carries a user name.
+
+        Args:
+            path: The path.
 
         Returns:
-            The path in forward-slash form.
+            The path with ``/`` between its parts.
         """
         if self.base is not None:
             try:
@@ -100,14 +104,16 @@ class CorpusLayout:
         return path.as_posix()
 
     def in_project(self, path: Path) -> bool:
-        """Return True when *path* sits inside the project of a project-scope layout.
+        """Tell whether a path is inside the project of the install.
 
-        A user-level folder in the home (``~/.config/apothem/rules``) is outside
-        it, so the text that names it must not say it is in the project or
-        relative to the project root.
+        A user-level folder in the home (``~/.config/apothem/rules``) is not, so
+        the text that names it must not call it relative to the project root.
+
+        Args:
+            path: The path.
 
         Returns:
-            ``False`` also for a layout with no project.
+            False also for an install that is not in a project.
         """
         if self.base is None:
             return False
@@ -131,13 +137,17 @@ class CorpusLayout:
         return next(path.parent for _, path in self.dirs if counts[path.parent] == best)
 
     def resolve(self, citation: str) -> Path | None:
-        """Return the installed path a citation names, or ``None``.
+        """Return the installed path that a citation names.
 
         *citation* is a repository-style path such as ``rules/naming.md``;
         ``None`` when its first segment is not an installed directory.
 
+        Args:
+            citation: A path as the repository spells it, such as ``rules/naming.md``.
+
         Returns:
-            The path, which is not checked to exist, or ``None``.
+            The path, which is not checked to exist, or None when its first part is no
+            installed folder.
         """
         head, _, rest = citation.partition("/")
         for name, path in self.dirs:
@@ -176,11 +186,16 @@ def corpus_layout(
     harness_root: Path | None = None,
     project_root: Path | None = None,
 ) -> CorpusLayout:
-    """Return where *rules* install each cited corpus directory.
+    """Return where a harness's manifest rules install each cited folder.
 
-    The location comes from the first install entry whose source is the corpus
-    directory and whose mode keeps each file's relative path. A directory the
-    harness does not install is absent from the layout.
+    The place comes from the first install entry whose source is that folder and
+    whose mode keeps each file's relative path. A folder the harness does not
+    install is absent.
+
+    Args:
+        rules: The harness's part of the manifest.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
 
     Returns:
         The layout; empty when *rules* install no cited directory.
@@ -204,11 +219,16 @@ def corpus_layout(
 
 
 def harness_layout(harness_name: str, root: Path) -> CorpusLayout:
-    """Return *harness_name*'s corpus layout for an install into *root*.
+    """Return the layout of a harness's install into a folder.
 
     *root* is the harness root of a user-scope harness or the project root of
     a project-scope one (a harness whose manifest targets use
     ``${PROJECT_ROOT}``). A harness absent from the manifest has no layout.
+
+    Args:
+        harness_name: The adapter's folder name.
+        root: The harness folder, or the project for a harness whose manifest targets
+            use ``${PROJECT_ROOT}``.
 
     Returns:
         The layout, empty for a harness the manifest does not list.
@@ -297,13 +317,18 @@ def support_announcement(layout: CorpusLayout) -> str:
 
 
 def with_support_announcement(text: str, harness_name: str, root: Path) -> str:
-    """Return *text* followed by *harness_name*'s support announcement.
+    """Add a harness's support announcement to a text.
 
     *root* is the install root (see :func:`harness_layout`). *text* comes back
     unchanged when the harness installs no cited corpus directory.
 
+    Args:
+        text: The text.
+        harness_name: The adapter's folder name.
+        root: The install root (see :func:`harness_layout`).
+
     Returns:
-        The combined text, or *text* itself.
+        The combined text, or *text* itself when the harness installs no cited folder.
     """
     announcement = support_announcement(harness_layout(harness_name, root))
     if not announcement:
@@ -351,13 +376,16 @@ def shared_corpus_layout() -> CorpusLayout:
 
 
 def reference_note(layout: CorpusLayout) -> str:
-    """Return the note a generated command skill carries.
+    """Return the note that a generated command skill carries.
 
-    It names the installed directory of every cited corpus directory; an empty
-    layout yields a note that says no support files are installed.
+    It names the installed place of every cited folder. An empty layout gives a
+    note that says no support files are installed.
+
+    Args:
+        layout: The install's layout.
 
     Returns:
-        The note's text, starting with a blank line and its heading.
+        The note, which starts with a blank line and its heading.
     """
     if not layout:
         return (

@@ -1,12 +1,11 @@
 """Tests for scripts/release/normalize_sdist.py and the build-backend pin.
 
-The wheel already rebuilt bit-for-bit, but two sdist builds of the same commit
-differed: the gzip header carries the wall-clock build time and the tar
-entries carry checkout mtimes, owners and modes. The normalizer rewrites the
-archive so identical sources give identical bytes. The release also used to
-build in an isolated environment that fetched whatever setuptools PyPI served,
-bypassing the hash-locked toolchain; the backend is now pinned to that
-toolchain's version.
+The wheel rebuilds bit-for-bit, but two sdist builds of the same commit differ:
+the gzip header carries the wall-clock build time and the tar entries carry
+checkout mtimes, owners and modes. The normalizer rewrites the archive so
+identical sources give identical bytes. The build backend is pinned to the
+hash-locked toolchain's version, because an isolated build environment would
+fetch whatever setuptools PyPI serves.
 """
 
 from __future__ import annotations
@@ -37,6 +36,7 @@ FILES = {
 def _sdist(
     path: Path, *, mtime: int, uid: int, order: list[str], gzip_mtime: int
 ) -> None:
+    """Write an sdist to *path* with the given times, owner and member order."""
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as archive:
         directory = tarfile.TarInfo("apothem-9.9.9")
@@ -160,10 +160,11 @@ def test_refuses_unsafe_member_names(
     assert normalize_sdist.main([str(sdist)]) == 1
 
 
-# --- build-backend pin ----------------------------------------------------------
+# Build-backend pin
 
 
 def _toolchain_setuptools() -> str:
+    """Return the setuptools version that the release build pins."""
     text = (
         REPO_ROOT / "scripts" / "release" / "requirements-build-linux.txt"
     ).read_text(encoding="utf-8")

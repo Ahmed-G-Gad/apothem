@@ -8,7 +8,7 @@ chain (``jsonschema`` + ``attrs`` + ``referencing`` +
 pure-Python ``rpds`` shim standing in for the un-vendorable Rust
 ``rpds-py`` extension that the chain depends on.
 
-This test proves the vendored stack works in genuine isolation. It spawns
+This test proves the vendored stack works on its own. It spawns
 a fresh subprocess whose import surface is ONLY the ``_vendor`` directory
 plus the standard library — ``python -S`` skips ``site`` so no
 site-packages copy can satisfy any import, and ``PYTHONPATH`` is set to

@@ -1,7 +1,7 @@
-"""Execution-path coverage for the previously-uncovered in-scope runtime modules.
+"""Execution-path coverage for the runtime modules no other suite runs.
 
 The hooks and statuslines modules are already covered by the bootstrap-wiring,
-validate-hooks, and dispatch suites. The genuine remaining uncovered
+validate-hooks, and dispatch suites. The other
 engine-scoped modules are `cli/reference_export.py` (the documentation
 single-source emitter, driven by `site/scripts/update-reference-inventory.mjs`)
 and `lib/reporter.py` (a runtime module bundled via `lib/plugin_tree.py`). These

@@ -1,11 +1,11 @@
 """Apothem harness adapter for codebuddy — project-scope install.
 
-Materializes the Apothem rules surface into the operator-supplied
+Materializes the Apothem rules surface into the user-supplied
 project root at ``<project>/.codebuddy/rules/apothem-rules.md`` — the
 rules folder CodeBuddy Code loads per the CLI memory page
 (https://www.codebuddy.ai/docs/cli/memory, section "Modular Rules with
 .codebuddy/rules/"). The adapter writes a dedicated ``apothem-rules.md`` file
-inside CodeBuddy's documented rules directory so the operator's own rules
+inside CodeBuddy's documented rules directory so the user's own rules
 files are never clobbered. The ``CODEBUDDY.md``
 memory file and the committed ``.codebuddy/settings.json`` permissions/MCP surface are
 operator-owned and out of Apothem's adapter scope.
@@ -14,7 +14,7 @@ The install registers two hooks (SessionStart and PostToolUse) in the project's
 uncommitted ``.codebuddy/settings.local.json``, running the dispatcher in the
 support tree under ``<project>/.apothem/support/hooks/`` with
 ``--contract codebuddy``, per https://www.codebuddy.ai/docs/cli/hooks. CodeBuddy
-asks the operator to restart and review externally added hooks in ``/hooks``.
+asks the user to restart and review externally added hooks in ``/hooks``.
 
 The install also writes Apothem's agents into the project as CodeBuddy subagents,
 one Markdown file each in ``<project>/.codebuddy/agents/`` (the ``codebuddy_agents``

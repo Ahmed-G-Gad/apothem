@@ -1315,7 +1315,7 @@ entry-points are:
   subtree), so no importable ``apothem`` package is required on the
   host. Receives an event name and an optional message name; emits the
   per-event Markdown context to stdout for the harness to surface in
-  the operator's chat session.
+  the user's chat session.
 * ``apothem.hooks.emit_hook_context`` — the per-event context emitter
   that materializes a Markdown payload from the bundled message
   fixtures and the live ecosystem state.
@@ -1333,8 +1333,8 @@ Why this validator exists. The option-annotation matchers
 (``conformity/option_annotation_grep.py``) scan committed ``*.md`` artifacts —
 they verify the canonical ``(Recommended)`` marker on rendered option sets that
 already live in the tree. Nothing inspected the LIVE ``AskUserQuestion`` tool
-payload at the moment the agent asks the operator, so a malformed or absent
-marker reached the operator unchecked. This module is the dispatch-routed
+payload at the moment the agent asks the user, so a malformed or absent
+marker reached the user unchecked. This module is the dispatch-routed
 ``PreToolUse`` handler that closes that gap: it receives the tool input (a
 ``questions`` array, each question carrying ``options[].label`` and
 ``multiSelect``), validates marker well-formedness against the canonical rule,
@@ -1360,7 +1360,7 @@ not a fact this runtime check can decide.
 
 Contract. Fast (sub-second; pure-Python regex over a small payload),
 idempotent, and FAIL-OPEN: any exception → allow the call (an empty envelope),
-never crash the operator's question. The strict opt-in mirrors the conformity
+never crash the user's question. The strict opt-in mirrors the conformity
 gate's: the ``--strict`` flag or a truthy ``APOTHEM_CONFORMITY_STRICT``
 environment variable escalates WELL-FORMEDNESS findings (never the NUDGE) to a
 ``permissionDecision: deny``.
@@ -1377,7 +1377,7 @@ from typing import Final, Literal
 
 # Strict opt-in mirrors the conformity gate's (``conformity/gate.py``). Reused
 # verbatim here so the AskUserQuestion validator and the per-Write gate share
-# one strict-mode contract: the operator enables blocking once, for both.
+# one strict-mode contract: the user enables blocking once, for both.
 STRICT_ENV: Final[str] = "APOTHEM_CONFORMITY_STRICT"
 _STRICT_TRUTHY: Final[frozenset[str]] = frozenset({"1", "true", "yes", "on"})
 
@@ -1402,7 +1402,7 @@ _NONCANONICAL_TAIL_RE: Final[re.Pattern[str]] = re.compile(
 # Destructive-intent label tokens. A recommended marker on a clearly-destructive
 # option contradicts the no-default floor for irreversible operations
 # (``rules/interactive-questions-canonical-shapes.md`` §5.8): a recommendation
-# marker on an irreversible action steers the operator toward the dangerous path.
+# marker on an irreversible action steers the user toward the dangerous path.
 # The words follow the rule's destructive operations (delete, overwrite without
 # retention, revert uncommitted work) and their synonyms. "drop" counts only in
 # its data-destroying sense ("drop the table"), so "drop it from the copies"
@@ -1419,7 +1419,7 @@ _DESTRUCTIVE_LABEL_RE: Final[re.Pattern[str]] = re.compile(
 
 # Reasons that name no driver. ``rules/interactive-questions-detail.md`` §6
 # lists them as failure tells: a recommendation whose only reason is "safest" or
-# "most common" (or a bare synonym) tells the operator nothing about why. A
+# "most common" (or a bare synonym) tells the user nothing about why. A
 # description made of these words alone, with filler stripped, is hollow.
 HOLLOW_REASONS: Final[frozenset[str]] = frozenset(
     {
@@ -1448,13 +1448,16 @@ _REASON_FILLER_RE: Final[re.Pattern[str]] = re.compile(
 
 
 def hollow_reason(description: str) -> bool:
-    """True when *description* is empty or names only a hollow reason.
+    """Tell whether an option's description gives no real reason.
 
-    Punctuation and filler words are dropped first, so "The safest option."
-    and "Most common approach" read as the bare "safest" and "common".
+    Punctuation and filler words are dropped first, so "The safest option." and
+    "Most common approach" read as the bare "safest" and "common".
+
+    Args:
+        description: The text below the option's label.
 
     Returns:
-        False when a word is left that says something about the option.
+        True when the text is empty or holds only a word of :data:`HOLLOW_REASONS`.
     """
     text = re.sub(r"[^\w\s-]", " ", description).casefold()
     if not text.strip():
@@ -1472,13 +1475,15 @@ _IMPLICIT_OTHER_RE: Final[re.Pattern[str]] = re.compile(r"^\s*other\s*$", re.IGN
 
 @dataclass(frozen=True)
 class Finding:
-    """One validation result against the canonical marker rules.
+    """One problem with the option labels of a question.
 
-    ``severity`` is ``"finding"`` for an objectively-decidable well-formedness
-    violation (escalatable to a block under strict mode) or ``"nudge"`` for the
-    heuristic missing-marker advisory (never escalated — it can only advise).
-    The ``Literal`` pins the two-value domain so a typo (``"warn"``) is a
-    type error rather than a silently-mis-severitied finding.
+    Attributes:
+        severity: ``"finding"`` for a rule that is clearly broken, which strict mode may
+            block, or ``"nudge"`` for a missing marker, which never blocks.
+        kind: A short name for the problem.
+        question_index: The question's place in the payload, from 0.
+        label: The option's label, or ``""`` when the question as a whole is meant.
+        detail: What is wrong, in one sentence.
     """
 
     severity: Literal["finding", "nudge"]
@@ -1490,7 +1495,11 @@ class Finding:
 
 @dataclass(frozen=True)
 class ValidationResult:
-    """Aggregate outcome of validating one ``AskUserQuestion`` payload."""
+    """All problems found in one ``AskUserQuestion`` payload.
+
+    Attributes:
+        findings: The problems, in question order.
+    """
 
     findings: list[Finding] = field(default_factory=list)
 
@@ -1708,13 +1717,13 @@ def _validate_question(index: int, question: dict[str, object]) -> list[Finding]
 
 
 def validate_payload(payload: dict[str, object] | None) -> ValidationResult:
-    """Validate an ``AskUserQuestion`` tool payload's option markers.
+    """Check the option markers of every question in the payload.
 
-    Pre-condition: *payload* is the harness ``PreToolUse`` stdin object (or
-    ``None`` when stdin carried no parseable object). Post-condition: every
-    well-formedness violation and missing-marker nudge across every question is
-    enumerated; an unparseable or shapeless payload yields an empty result
-    (fail-open — nothing to validate).
+    A payload that cannot be read has nothing to check, so the question goes
+    ahead.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
         The findings in question order; empty for a sound or unreadable payload.
@@ -1766,16 +1775,19 @@ def _format_findings(findings: list[Finding]) -> str:
 
 
 def build_envelope(result: ValidationResult, *, strict: bool) -> dict[str, object]:
-    """Map a validation result to a hook-output envelope.
+    """Turn the result into the hook's answer.
 
-    Default (advisory): ``additionalContext`` surfacing well-formedness findings
-    and nudges to the model, which is the party that can fix the labels; the
-    question proceeds. Strict: ``permissionDecision: deny`` with the findings as
-    ``permissionDecisionReason`` when well-formedness findings exist (nudges
-    never block). Both live in ``hookSpecificOutput``, the PreToolUse channel;
-    the top-level ``decision`` field is deprecated for PreToolUse and a
-    ``systemMessage`` reaches only the operator. A clean result yields an empty
-    envelope (the question proceeds silently).
+    By default the problems go to the model as ``additionalContext``, because
+    the model can fix the labels, and the question goes ahead. In strict mode a
+    clearly broken rule denies the call, with the problems as
+    ``permissionDecisionReason``; a nudge never does. Both sit in
+    ``hookSpecificOutput``, which is where PreToolUse reads them: its top-level
+    ``decision`` field is deprecated, and a ``systemMessage`` reaches only the
+    user.
+
+    Args:
+        result: What :func:`validate_payload` found.
+        strict: Whether a clearly broken rule denies the call.
 
     Returns:
         The JSON object to print; empty when there is nothing to report.
@@ -1820,7 +1832,7 @@ def main(argv: list[str] | None = None) -> None:
     """Entry point. Validates the payload and emits one envelope; never raises.
 
     FAIL-OPEN: any unexpected exception is swallowed and an empty (allow)
-    envelope is written, so a validator bug never crashes the operator's
+    envelope is written, so a validator bug never crashes the user's
     question.
 
     Args:
@@ -1833,7 +1845,7 @@ def main(argv: list[str] | None = None) -> None:
         result = validate_payload(payload)
         envelope = build_envelope(result, strict=strict)
         sys.stdout.write(json.dumps(envelope, separators=(",", ":")) + "\n")
-    except Exception:  # noqa: BLE001, RUF100 - fail-open boundary: a validator error must never block the operator's question; emit an allow envelope and proceed (BLE001 is the intent marker; RUF100 self-suppresses because ruff's BLE family is not active)
+    except Exception:  # noqa: BLE001, RUF100 - fail-open boundary: a validator error must never block the user's question; emit an allow envelope and proceed (BLE001 is the intent marker; RUF100 self-suppresses because ruff's BLE family is not active)
         sys.stdout.write("{}\n")
 
 
@@ -1947,7 +1959,7 @@ from events import (
 )
 
 #: Global kill switch. A truthy value silences every dispatcher-routed hook:
-#: no output, exit 0, before any handler runs. It exists so an operator can turn
+#: no output, exit 0, before any handler runs. It exists so a user can turn
 #: every Apothem hook off from the environment without editing installed hook
 #: configuration, which the harness snapshots at session start.
 DISABLE_ENV: Final[str] = "APOTHEM_HOOKS_DISABLE"
@@ -2183,7 +2195,7 @@ def _run_session_start(quiet: bool) -> None:
     """Invoke the session-start bootstrap.
 
     Fail-disposition: fail-open. Bootstrap is a context-emission helper;
-    a failure here degrades the operator's session-start summary but must
+    a failure here degrades the user's session-start summary but must
     never block the session itself. Errors propagate to ``main`` and are
     converted to a failure envelope on stdout.
     """
@@ -2223,7 +2235,7 @@ def _run_askuserquestion_guard(quiet: bool) -> None:
     ``hookSpecificOutput.permissionDecision: "deny"`` with the findings as the
     reason (strict opt-in); a clean question gets an empty envelope. Its own
     ``main`` swallows every exception and emits an allow envelope, so a
-    validator bug never blocks the operator's question. ``quiet`` suppresses no
+    validator bug never blocks the user's question. ``quiet`` suppresses no
     output here: a block decision must always reach the harness.
     """
     import askuserquestion_validator as aqv
@@ -2241,7 +2253,7 @@ def _run_proactive_compaction_tracker(quiet: bool) -> None:
 
     Fail-disposition: fail-open. The tracker maintains per-session activity
     counters and, once a CM-19 threshold is crossed, emits a ``systemMessage``
-    for the operator plus ``hookSpecificOutput.additionalContext`` for the
+    for the user plus ``hookSpecificOutput.additionalContext`` for the
     model; it NEVER blocks (a PostToolUse hook cannot block the tool call that
     already ran). Its own ``main`` swallows every exception and emits an empty
     envelope, so a tracker bug never disrupts the session. ``quiet`` is unused:
@@ -2303,7 +2315,7 @@ def _run_session_end_gate(context_file: str, quiet: bool) -> None:
     *context_file* and emits it at most once per session; it NEVER blocks
     (session shutdown must not depend on an advisory). Its own ``main`` swallows
     every exception and emits an empty envelope, so a gate bug costs the
-    operator nothing. ``quiet`` is unused: the gate is already silent by default
+    user nothing. ``quiet`` is unused: the gate is already silent by default
     and emits at most one advisory for the whole session.
     """
     if not os.environ.get(_SESSION_END_ENABLED_ENV, "").strip():
@@ -2352,9 +2364,12 @@ def dispatch(
         event_name: The hook event in Claude Code's spelling.
         context_file: The message file's path, or ``""``.
         quiet: True to print nothing.
+        context_files: The messages of a combined invocation, in order; None or empty
+            uses *context_file*.
 
     Raises:
-        ValueError: *event_name* is not an event this dispatcher handles.
+        ValueError: *event_name* is not an event this dispatcher handles, or no
+            message was given for an event without a dedicated handler.
     """
     files = [c for c in (context_files or [context_file]) if c]
     context_file = files[0] if files else ""
@@ -2411,11 +2426,18 @@ def run(
 ) -> None:
     """Dispatch *event_name*, under the vendor *contract* when one is named.
 
-    Without a contract this is :func:`dispatch` and nothing else runs: the
-    contract module is not even imported, so the default command line pays no
-    cost for the shim. The one exception is a SessionStart under Grok Build or Devin
-    Local (named by their environment variables), which shares the vendor
-    registration's per-session marker so the session start is delivered once.
+    Without a contract this is :func:`dispatch`, and the contract module is not
+    even imported, so the default command line pays nothing for it. The one
+    exception is a SessionStart under Grok Build or Devin Local (named by their
+    environment variables). It shares the per-session marker of the vendor's own
+    registration, so the start is delivered once.
+
+    Args:
+        event_name: The hook event, in the spelling the command line gave.
+        context_file: The event's message file, or ``""``.
+        quiet: True to print nothing.
+        context_files: Several message files, for a hook that joins them.
+        contract: The vendor contract's identifier, or ``""`` for none.
     """
     if not contract:
         if event_name == "SessionStart" and any(
@@ -3015,21 +3037,17 @@ def should_suppress_bash_hook(
     context_file: str,
     payload: dict[str, object] | None,
 ) -> bool:
-    """Return True when a Bash PreToolUse hook should emit no context.
+    """Tell whether a shell command needs no reminder about git artifacts.
 
-    The pretooluse-bash context message is a git-artifact-isolation
-    reminder keyed to the fixed git-mutation trigger set above. For
-    non-git Bash invocations the message adds noise, so the hook emits
-    an empty envelope instead. Mirrors the trigger declaration in
-    ``hooks/messages/pretooluse-bash.md`` to preserve the message-
-    dispatcher paired-shape invariant.
+    The ``pretooluse-bash`` message is only of use before a command that writes
+    to git, so it stays silent for every other command. The commands that call
+    for it are the ones ``hooks/messages/pretooluse-bash.md`` names. A command
+    that cannot be read counts as one that needs no reminder.
 
-    Degraded stdin (no payload, a non-Bash tool, or an unreadable command
-    string) suppresses the reminder: with no command to inspect the guard
-    cannot confirm a git mutation, and the git-artifact reminder is only
-    relevant to a git-write command — firing it on every Bash call when
-    stdin is unavailable is pure noise. The reminder fires ONLY when a
-    git-mutation trigger is positively matched at a command-word boundary.
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        context_file: The message file that would be shown.
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
         True to stay silent; False for any other event or message.
@@ -3081,6 +3099,7 @@ def _path_from_tool_input(tool_input: dict[str, object]) -> str:
 
 
 def _text_from_tool_input(tool_input: dict[str, object]) -> str:
+    """Return the text a tool call would write or run, one part per line."""
     chunks: list[str] = []
     for key in ("content", "new_string", "command", "cell_source"):
         value = tool_input.get(key)
@@ -3090,6 +3109,7 @@ def _text_from_tool_input(tool_input: dict[str, object]) -> str:
 
 
 def _nearest_git_root(start: Path) -> Path:
+    """Return the nearest folder with ``.git`` from *start* up, else that of *start*."""
     current = start.resolve()
     if current.is_file():
         current = current.parent
@@ -3102,11 +3122,14 @@ def _nearest_git_root(start: Path) -> Path:
 def target_project_root(payload: dict[str, object] | None) -> Path:
     """Return the root of the project the tool call edits.
 
-    The project is the nearest git root above the payload's ``cwd`` (falling back
-    to ``$CLAUDE_PROJECT_DIR`` / ``$LLM_PROJECT_DIR``, then the process cwd). It
-    is never the tree the hook ships in: a plugin install lives under the
-    harness's plugin cache, so anchoring "inside the project" on that tree made
-    every write to the project's own ``.apothem/plans/`` look global.
+    It is the nearest git root at or above the payload's ``cwd``, else of
+    ``$CLAUDE_PROJECT_DIR`` or ``$LLM_PROJECT_DIR``, else of the process's own
+    folder. It is never the folder the hook ships in: a plugin lives in the
+    harness's plugin cache, and measured from there every write to the project's
+    own ``.apothem/plans/`` would look global.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
         The folder's path. It is the process's own folder when the payload's cannot be
@@ -3230,17 +3253,20 @@ def classify_plan_target(
     exempt: list[Path] | Callable[[], list[Path]] | None = None,
     base: Path | None = None,
 ) -> str:
-    """Apply the plans-locality verdict matrix to one write target.
+    """Say whether a write may go to its target, by where plans belong.
 
-    Inside the project every write is allowed: the canonical
-    ``.apothem/plans/`` tree, a legacy ``.plans/`` tree (the session-start
-    bootstrap surfaces its ``apothem migrate-workspace`` upgrade), and any other
-    project file. Outside it, a plans tree is redirect-required, and a
-    plan-named Markdown file or plan-shaped content is soft-flagged unless it
-    sits in an exempt working directory. A relative *raw_path* resolves against
-    *base* (the tool call's working directory), else against the project root.
-    *exempt* may be a list or a zero-argument function, evaluated only when a
-    target is outside the project.
+    Every write inside the project is allowed, also one to a legacy ``.plans/``
+    tree, which the session start offers to migrate. Outside the project a plans
+    tree calls for a redirect. A Markdown file named like a plan, or text shaped
+    like one, gets a soft flag there, unless it lies in an exempt folder.
+
+    Args:
+        raw_path: The target as the tool call spells it.
+        text: The content to be written, or ``""``.
+        project_root: The project the tool call edits.
+        exempt: Folders outside the project where plan-like files are fine, or a
+            function that returns them, called only when a target needs it.
+        base: The folder a relative *raw_path* starts from; None means *project_root*.
 
     Returns:
         :data:`PLAN_ALLOW`, :data:`PLAN_REDIRECT` or :data:`PLAN_SOFT_FLAG`.
@@ -3880,23 +3906,26 @@ def _unquoted_redirect_targets(text: str, *, powershell: bool = False) -> list[s
 
 
 def shell_write_targets(command: str, *, powershell: bool = False) -> list[str]:
-    """Return the paths a shell command writes, de-duplicated and capped.
+    """List the files a shell command writes to, each once.
 
-    Covers the forms ``pretooluse-bash-plan-guard.md`` names: POSIX redirects
-    (``>``, ``>>``, ``2>``, ``&>``, ``>|``), ``tee`` and ``touch`` (every
-    operand), the destination of ``cp`` / ``mv`` / ``install`` (``-t`` aware),
-    and the PowerShell write cmdlets by parameter or position. Heredoc bodies
-    and comments (PowerShell block comments and here-strings included) are
-    not inspected, null devices are dropped, and at most
-    ``_MAX_SHELL_TARGETS`` distinct targets are returned. A ``>``, ``|`` or
-    ``;`` inside single or double quotes (a search pattern, a message) or in a
-    ``#`` comment is data, never a redirect or a statement break. Set
-    *powershell* for a PowerShell command: its escape character is the
-    backtick, so a backslash is a path separator and a double-quoted Windows
-    path that ends in one still closes its quote.
+    It reads the forms that ``pretooluse-bash-plan-guard.md`` names: POSIX
+    redirects (``>``, ``>>``, ``2>``, ``&>``, ``>|``), every operand of ``tee``
+    and ``touch``, the destination of ``cp``, ``mv`` and ``install`` (also with
+    ``-t``), and the PowerShell cmdlets that write, by parameter or position.
+
+    Heredoc bodies, comments and PowerShell here-strings are not read, and null
+    devices are dropped. A ``>``, ``|`` or ``;`` inside quotes or a ``#``
+    comment is text, never a redirect or the end of a command.
+
+    Args:
+        command: The command line.
+        powershell: True for PowerShell. Its escape character is the backtick, so a
+            backslash is a path separator, and a quoted Windows path that ends in one
+            still closes its quote.
 
     Returns:
-        The targets as the command spells them, in command order.
+        The targets as the command spells them, in order, at most
+        :data:`_MAX_SHELL_TARGETS` of them.
 
     Example:
         >>> shell_write_targets("cat notes.md > out.md 2>/dev/null")
@@ -3984,6 +4013,7 @@ def _git_write_findings(command: str) -> list[str]:
 
 
 def _is_project_local_plan_path(path: str, root: Path | None = None) -> bool:
+    """Tell whether *path* lies in the plans folder of the project at *root*."""
     if not path:
         return False
     try:
@@ -4018,6 +4048,7 @@ def _is_project_local_plan_path(path: str, root: Path | None = None) -> bool:
 
 
 def _looks_plan_shaped(path: str, text: str, root: Path | None = None) -> bool:
+    """Tell whether a write outside the project's plans folder looks like a plan."""
     if _is_project_local_plan_path(path, root):
         return False
     haystack = f"{path}\n{text}".lower().replace("\\", "/")
@@ -4037,16 +4068,17 @@ def should_suppress_pretooluse_context(
     payload: dict[str, object] | None,
     root: Path | None = None,
 ) -> bool:
-    """Suppress allow-class PreToolUse context messages.
+    """Tell whether a PreToolUse message has nothing to say about this call.
 
-    The actual conformity hooks still run. This emitter only controls
-    advisory context volume, so pass-class tool calls should return an
-    empty envelope and reserve prose for findings or guarded actions.
+    This concerns only the advice in the context. The hooks that check something
+    run either way.
 
-    *root* is the resolved project root the hook runner already computed; it is
-    threaded into the plan-guard predicate so a relative target and the
-    "inside the project" test anchor on the real root rather than ``Path.cwd()``
-    (which can differ from the project root when the hook fires).
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        context_file: The message file that would be shown.
+        payload: The hook's JSON input, or None when there was none to read.
+        root: The project's root, for a relative target. None finds it with
+            :func:`target_project_root`; the process's own folder may be another one.
 
     Returns:
         True when the guard has nothing to say about this call.
@@ -4061,15 +4093,23 @@ def guard_values(
     payload: dict[str, object] | None,
     project_root: Path,
 ) -> dict[str, str] | None:
-    """Decide whether a PreToolUse guard fires, and with which findings.
+    """Decide whether a PreToolUse guard speaks up, and what it found.
 
     Returns ``None`` when the guard stays silent, else the placeholder values the
     message's ``## Advisory`` template is filled with (an empty dict for a message
     no guard owns, which always emits). *project_root* is the project the tool
     call edits (:func:`target_project_root`), not the hook's install tree.
 
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        context_file: The guard's message file.
+        payload: The hook's JSON input, or None when there was none to read.
+        project_root: The project the tool call edits (:func:`target_project_root`), not
+            the folder the hook is installed in.
+
     Returns:
-        The template's values, or None.
+        What fills the message's ``## Advisory`` template, or None when the guard stays
+        silent. A message no guard owns gives an empty mapping and is always shown.
     """
     if event_name != "PreToolUse":
         return {}
@@ -4226,7 +4266,11 @@ def _leaks_plan_terms(text: str) -> bool:
 
 
 def compose_context(message: str, payload: dict[str, object] | None) -> str:
-    """Combine a metadata prefix (if any) with the message body.
+    """Put the metadata line in front of the message.
+
+    Args:
+        message: The message's text.
+        payload: The hook's JSON input, which the metadata line is built from.
 
     Returns:
         The prefix and the message on separate lines; either alone when the other is
@@ -4240,16 +4284,18 @@ def compose_context(message: str, payload: dict[str, object] | None) -> str:
 
 
 def resolve_context_path(context_file: str, root: Path) -> Path | None:
-    """Return `context_file` as an absolute path within `root`.
+    """Return the absolute path of a message file.
 
-    Absolute paths are accepted as-is (the caller — typically a hook
-    configuration in ``settings.json`` — explicitly chose them). Relative
-    paths are joined against `root` and verified not to escape it via
-    parent-directory traversal; on escape, returns ``None`` so the caller
-    can decline the read instead of leaking arbitrary file contents.
+    An absolute path is taken as it is, because whoever wrote the hook's
+    configuration chose it. A relative path must stay inside *root*, so that
+    ``..`` cannot reach other files.
+
+    Args:
+        context_file: The path as the configuration gives it.
+        root: The folder a relative path starts from.
 
     Returns:
-        The path, which may not exist, or None for a path outside *root*.
+        The path, which may not exist, or None for a relative path that leaves *root*.
     """
     candidate = Path(context_file)
     if candidate.is_absolute():
@@ -4263,7 +4309,11 @@ def resolve_context_path(context_file: str, root: Path) -> Path | None:
 
 
 def build_envelope(event_name: str, additional_context: str) -> dict[str, object]:
-    """Return the schema-valid envelope for `event_name`.
+    """Return the JSON object an event accepts, with the text in it.
+
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        additional_context: The text for the model.
 
     Returns:
         The text under ``hookSpecificOutput`` where the event takes it, else under
@@ -4280,7 +4330,13 @@ def build_envelope(event_name: str, additional_context: str) -> dict[str, object
 
 
 def emit_hook_envelope(event_name: str, additional_context: str, quiet: bool) -> None:
-    """Print the schema-appropriate JSON envelope (unless quiet)."""
+    """Print the JSON object of :func:`build_envelope`, unless *quiet* is set.
+
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        additional_context: The text for the model.
+        quiet: True to print nothing.
+    """
     envelope = build_envelope(event_name, additional_context)
     if not quiet:
         sys.stdout.write(json.dumps(envelope, separators=(",", ":")) + "\n")
@@ -4328,16 +4384,21 @@ def message_context(
     root: Path,
     project_root: Path,
 ) -> str:
-    """Return the text one message contributes for this tool call ("" when silent).
+    """Return the text one message adds for this tool call.
 
-    *root* anchors relative message paths (the hook's install tree);
-    *project_root* is the project the tool call edits. A firing guard whose
-    message has an ``## Advisory`` section contributes only that template, filled
-    with the findings and closed by a pointer to the full procedure; a message
-    without one contributes its whole stripped body.
+    A guard that speaks up adds only its ``## Advisory`` template, filled with
+    what it found and followed by a pointer to the full procedure. A message
+    without that section adds its whole text.
+
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        context_file: The message file's path, absolute or relative to *root*.
+        payload: The hook's JSON input, or None when there was none to read.
+        root: The install tree that relative message paths start from.
+        project_root: The project the tool call edits.
 
     Returns:
-        The text to add, or ``""``.
+        The text, or ``""`` when the message stays silent or cannot be read.
     """
     resolved = resolve_context_path(context_file, root)
     if resolved is None:
@@ -4641,16 +4702,20 @@ _KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
 def classify_outcome(payload: dict[str, object] | None) -> str:
-    """Return ``ok``, ``error`` or ``interrupted`` for a post-tool payload.
+    """Say how a tool call ended, from the payload sent after it.
 
-    A ``PostToolUseFailure`` payload names a failure outright, with
-    ``is_interrupt: true`` when the call was aborted. Other harnesses send a
-    failed call to their post-tool event: the response may be the error text,
-    or an object carrying ``is_error``, ``success: false``, ``interrupted`` or a
-    non-zero exit code. Anything else counts as ``ok``.
+    ``PostToolUseFailure`` names a failure outright, with ``is_interrupt: true``
+    for a call that was aborted. Other harnesses send a failed call to their
+    normal event. There the response is the error's text, or an object with
+    ``is_error``, ``success: false``, ``interrupted`` or an exit code other than
+    0.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
-        One of the three outcomes; ``ok`` for a missing payload.
+        ``ok``, ``error`` or ``interrupted``. A missing payload and anything unknown
+        count as ``ok``.
 
     Example:
         >>> classify_outcome({"tool_response": {"exit_code": 2}})
@@ -4676,18 +4741,19 @@ def classify_outcome(payload: dict[str, object] | None) -> str:
 
 
 def latest_model(payload: dict[str, object] | None) -> str | None:
-    """Return the model that made the call, or ``None`` when it is not known.
+    """Return the model that made the call.
 
-    The payload's own ``model`` wins: inside a subagent it names the
-    subagent's model. Without it, a subagent's call (the payload carries an
-    ``agent_id``) gives ``None``, because the transcript names the main
-    thread's model. Otherwise it is the newest main-thread assistant record's
-    model, read from at most :data:`_MODEL_TAIL_BYTES` at the end of the
-    payload's ``transcript_path``; a harness without a transcript gives
-    ``None``.
+    The payload's own ``model`` wins, because inside a subagent it names the
+    subagent's. A subagent's call without it stays unknown: the transcript names
+    the main thread's model. Otherwise the newest assistant record of the main
+    thread decides, read from the last :data:`_MODEL_TAIL_BYTES` bytes of the
+    payload's ``transcript_path``.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
-        The model id as the harness spells it, or ``None``.
+        The model id as the harness spells it, or None when it is not known.
     """
     if isinstance(payload, dict):
         named = payload.get("model")
@@ -4721,17 +4787,19 @@ def latest_model(payload: dict[str, object] | None) -> str | None:
 
 
 def project_workspace(payload: dict[str, object] | None) -> Path | None:
-    """Return the workspace folder to record in, or ``None`` to record nothing.
+    """Return the workspace folder to record in.
 
-    The project is ``CLAUDE_PROJECT_DIR`` when set, else the payload ``cwd``
-    and its parents up to the first that holds a workspace or ``.git``. A
-    project counts when it holds the folder the profile's ``workspace`` block
-    names, or ``.apothem/`` (where plans live under every setting). The result
-    is always the named folder, which the readers use, so it may not exist
-    yet.
+    The project is ``CLAUDE_PROJECT_DIR`` when that is set, else the payload's
+    ``cwd`` or the nearest folder above it with a workspace or ``.git``. It
+    counts when it holds the folder that the profile's ``workspace`` block
+    names, or ``.apothem/``, where plans live under every setting.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
-        The workspace folder's path, or ``None``.
+        The folder the profile names, which may not exist yet, or None to record
+        nothing.
     """
     candidates: list[Path] = []
     env = os.environ.get("CLAUDE_PROJECT_DIR", "").strip()
@@ -4777,10 +4845,16 @@ def record_signal(
     outcome: str,
     model: str | None,
 ) -> dict[str, object] | None:
-    """Append one execution signal under *workspace*; return what was written.
+    """Append one record of a tool call to the workspace's signals file.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
+        workspace: The folder :func:`project_workspace` returned.
+        outcome: What :func:`classify_outcome` returned.
+        model: What :func:`latest_model` returned.
 
     Returns:
-        The entry, or None when the payload names no tool and nothing was written.
+        The record, or None when the payload names no tool and nothing was written.
     """
     if not isinstance(payload, dict):
         return None
@@ -5306,17 +5380,19 @@ def lessons_notice(project: Path) -> str:
 
 
 def review_notice(project: Path) -> str:
-    """Return one line when captured lessons wait for the user, else ``""``.
+    """Return one line when captured lessons wait for the user.
 
-    Silent while ``enforcement.learning_loop`` is off, when nothing waits, when
-    no command could run the review, and for
-    ``memory.review_notice_days`` days (default 7) after the line was last
-    shown for *project*. It counts signals newer than the lessons files and the skill
-    drafts under ``learning/skills/``; it runs nothing, promotes nothing and
-    puts no text from the store into the line. Never raises.
+    It counts signals that are newer than the lessons files, and the drafts
+    under ``learning/skills/``. It runs nothing and puts no text from the store
+    into the line. Never raises.
+
+    Args:
+        project: The project's root.
 
     Returns:
-        The line, or ``""``.
+        The line. It is ``""`` when nothing waits, no command could run the review,
+        ``enforcement.learning_loop`` is off, or the line was shown for *project* within
+        the last ``memory.review_notice_days`` days (default 7).
     """
     try:
         if not enforcement_flag("learning_loop"):
@@ -5394,16 +5470,17 @@ def _read_payload() -> dict[str, object] | None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Hook entry point for ``PostToolUseFailure``: answer, then record.
+    """Answer ``PostToolUseFailure``, then record the call.
 
-    The dispatcher calls ``main([])``. The answer is the empty envelope, or
-    :func:`failure_advice` as context when a tool keeps failing; it never
-    blocks, and nothing here raises. With
-    ``--capture`` first in *argv* this is the background learning capture
-    :func:`start_capture` started, which prints nothing. With ``--review``
-    first it runs the learning cycle the session-start notice names, and with
-    ``--record`` first it records one signal from the arguments that follow;
-    both exit with the command's code.
+    The answer is empty, or :func:`failure_advice` as context when a tool keeps
+    failing. It never blocks a tool, and nothing here raises. Three flags use
+    the module for other work instead: ``--capture`` is the background capture
+    :func:`start_capture` starts, which prints nothing; ``--review`` runs the
+    learning cycle the session-start notice names; ``--record`` writes one
+    signal from the arguments after it.
+
+    Args:
+        argv: The arguments; the dispatcher passes an empty list.
 
     Raises:
         SystemExit: Only with ``--review`` or ``--record``, with the command's exit
@@ -5632,7 +5709,7 @@ if [ -z "$event" ]; then
     exit 0
 fi
 
-# --- Stop with the session-end reminder off -----------------------------------
+# Stop with the session-end reminder off
 # Stop fires at the end of every turn, and its only handler, the session-end
 # gate, does nothing unless APOTHEM_SESSION_END_ENABLED is set (it is opt-in).
 # With the variable unset or empty, answer here, before an interpreter starts:
@@ -5655,7 +5732,7 @@ if [ "$event" = "Stop" ] && [ "$#" -eq 1 ] && [ -z "${APOTHEM_SESSION_END_ENABLE
     esac
 fi
 
-# --- Usage pause with no usage record -----------------------------------------
+# Usage pause with no usage record
 # The usage pause runs before every tool call, and it can only act on the usage
 # file the status line writes (hooks/usage_pause.py). When that file does not
 # exist, answer here, before an interpreter starts. The state root mirrors
@@ -5692,7 +5769,7 @@ if [ "$event" = "PreToolUse" ] && [ "$#" -eq 1 ]; then
     esac
 fi
 
-# --- Resolve the installed tree that ships this stub ------------------------
+# Resolve the installed tree that ships this stub
 # Parameter expansion, not `$(cd "$(dirname "$0")" && pwd)`: every command
 # substitution forks, and a fork costs tens of milliseconds under Git Bash on
 # Windows, on a path that runs before every tool call.
@@ -5708,7 +5785,7 @@ if [ ! -f "$root/hooks/dispatch.py" ]; then
     exit 0
 fi
 
-# --- Interpreter cache --------------------------------------------------------
+# Interpreter cache
 # The locator executes each PATH candidate to read its version, which costs
 # most of a second on Windows and repeats on every hook. Its answer changes only
 # when Python is installed or removed, so the winner is cached per user, in the
@@ -5768,7 +5845,7 @@ if [ -n "$cache_file" ] && [ -f "$cache_file" ]; then
 fi
 
 if [ -z "$py" ]; then
-    # --- Locate Python via the locator stub ----------------------------------
+    # Locate Python via the locator stub
     locator="$root/hooks/lib/find-python.sh"
     if [ ! -f "$locator" ]; then
         printf '{"systemMessage":"hook %s skipped: locator stub missing at %s"}\n' \
@@ -5809,7 +5886,7 @@ if [ ! -f "$dispatch" ]; then
     exit 0
 fi
 
-# --- Hand off to dispatch.py -------------------------------------------------
+# Hand off to dispatch.py
 # -E makes Python ignore every PYTHON* environment variable, PYTHONPATH among
 # them, and -s leaves out the user's own site-packages. The hook runs in
 # whatever folder the harness opened, and an empty PYTHONPATH entry stands for
@@ -5900,12 +5977,16 @@ CONTINUING_CONTEXT_EVENTS: Final[frozenset[str]] = frozenset({"Stop"})
 
 
 def failure_envelope(event_name: str, text: str) -> dict[str, object]:
-    """Return the envelope that reports the hook failure *text* for *event_name*.
+    """Return the JSON object that reports a hook's own failure.
 
-    A failure goes in ``hookSpecificOutput.additionalContext`` on an event
-    that accepts that shape, except a :data:`CONTINUING_CONTEXT_EVENTS`
-    event, where it would continue the conversation; there, and on every
-    other event, it goes in the top-level ``systemMessage``.
+    The text goes in ``hookSpecificOutput.additionalContext`` where the event
+    takes it. On a :data:`CONTINUING_CONTEXT_EVENTS` event that would continue
+    the conversation, so there, and on every other event, it goes in
+    ``systemMessage``.
+
+    Args:
+        event_name: The event that failed, in Claude Code's spelling.
+        text: What went wrong.
 
     Returns:
         The JSON object to print.
@@ -6340,7 +6421,12 @@ class HookLogger:
         self.name = name
 
     def warning(self, message: str, *args: object) -> None:
-        """Write *message* (``%``-formatted with *args*) as one stderr line."""
+        """Write one line to stderr.
+
+        Args:
+            message: The text, with ``%`` placeholders when *args* are given.
+            *args: The values for the placeholders.
+        """
         try:
             text = message % args if args else message
         except (TypeError, ValueError):
@@ -6350,7 +6436,12 @@ class HookLogger:
             sys.stderr.write(text + "\n")
 
     def debug(self, message: str, *args: object) -> None:
-        """Drop a debug message, as an unconfigured ``logging`` logger does."""
+        """Drop the message, as ``logging`` does without a configuration.
+
+        Args:
+            message: Not used.
+            *args: Not used.
+        """
 
 
 def get_logger(name: str) -> HookLogger:
@@ -6399,14 +6490,16 @@ def _is_maintainer_comment(line: str) -> bool:
 
 
 def strip_maintainer_text(text: str) -> str:
-    """Return *text* without single-line HTML comments and the Bindings section.
+    """Return the part of a message file that is meant for the model.
 
-    Everything from a ``## Bindings`` heading onward is dropped: the section is
-    the closing block of a message file by convention. Leading and trailing
-    blank lines are trimmed.
+    Comments that fill one line are left out, and so is everything from a ``##
+    Bindings`` heading on, which is the last block of a message file.
+
+    Args:
+        text: The message file's content.
 
     Returns:
-        The text the model reads; ``""`` when nothing else is left.
+        The text without blank lines around it, or ``""`` when nothing is left.
 
     Example:
         >>> strip_maintainer_text("<!-- note -->\\nBe brief.\\n\\n## Bindings\\n- x\\n")
@@ -6423,16 +6516,17 @@ def strip_maintainer_text(text: str) -> str:
 
 
 def advisory_section(text: str) -> str | None:
-    """Return the body of the message's ``## Advisory`` section, or ``None``.
+    """Return the text of a message's ``## Advisory`` section.
 
-    A guard message carries its full procedure for maintainers and for an agent
-    that wants the detail, plus one short ``## Advisory`` template: the only text
-    a firing guard injects. The section runs to the next ``##`` heading. A message
-    without the section returns ``None`` so the caller can fall back to the whole
-    stripped body.
+    A guard's message holds the full procedure, and this short template, which
+    is all the guard shows when it speaks up. The section ends at the next
+    ``##`` heading. Without one the caller falls back to the whole message.
+
+    Args:
+        text: The message file's content.
 
     Returns:
-        The section's text without comments, or ``None`` also when it is empty.
+        The text without comments, or None when the section is missing or empty.
 
     Example:
         >>> advisory_section("Long.\\n\\n## Advisory\\nShort.\\n\\n## More\\n")
@@ -6464,7 +6558,7 @@ def fill_placeholders(template: str, values: dict[str, str]) -> str:
 """Read the profile's ``orchestration`` block for hook handlers.
 
 Why this module exists. The session-start notice, the compaction tracker and the
-usage pause act on the operator's ``orchestration`` settings in
+usage pause act on the user's ``orchestration`` settings in
 ``~/.config/apothem/profile.yaml``. Hooks run without the ``apothem`` package
 (and so without a YAML library) on plugin-alone installs, so this reader is
 stdlib-only: it parses just the ``orchestration:`` block, which holds plain
@@ -6579,13 +6673,21 @@ _MAX_PROFILE_BYTES: Final[int] = 256 * 1024
 
 @dataclass(frozen=True)
 class OrchestrationSettings:
-    """The resolved settings plus whether a profile file was found."""
+    """The profile's orchestration settings, with defaults filled in.
+
+    Attributes:
+        values: The settings, shaped like :data:`DEFAULTS`.
+        profile_found: Whether there is a profile file.
+    """
 
     values: dict[str, Any]
     profile_found: bool
 
     def limit(self, key: str) -> int | None:
-        """Return the ``limits.<key>`` percent, or ``None`` when turned off.
+        """Return a percent from the ``limits`` settings.
+
+        Args:
+            key: The setting's name under ``limits``.
 
         Returns:
             The percent, or None when it is turned off or the key is unknown.
@@ -6697,11 +6799,15 @@ def parse_orchestration_block(text: str) -> dict[str, object] | None:
 
 
 def parse_block(text: str, block_key: str) -> dict[str, object] | None:
-    """Return the raw mapping under the top-level *block_key*, or ``None``.
+    """Return the settings under one top-level key of the profile.
 
-    The same reader as :func:`parse_orchestration_block`, for any top-level
-    block of plain nested mappings (the ``enforcement`` toggles, for one).
-    Raises ``ValueError`` on a shape this reader does not handle.
+    It reads any top-level block of plain nested mappings, such as the
+    ``enforcement`` toggles, the way :func:`parse_orchestration_block` reads its
+    own.
+
+    Args:
+        text: The profile's content.
+        block_key: The top-level key.
 
     Returns:
         The mapping, empty for a block set to null, or ``None`` when the block is
@@ -6874,13 +6980,18 @@ def enforcement_flag(name: str, path: Path | None = None) -> bool:
 
 
 def profile_block(block_key: str, path: Path | None = None) -> dict[str, object]:
-    """Return the profile's raw top-level *block_key* mapping; never raises.
+    """Return one top-level block of the profile file. Never raises.
 
     A missing, oversized or unreadable profile, a missing block, or a shape
     this reader does not handle gives an empty mapping.
 
+    Args:
+        block_key: The top-level key.
+        path: The profile file; None means the user's own.
+
     Returns:
-        The mapping as the profile has it, without defaults.
+        The block as the profile has it, without defaults. It is empty when the profile
+        or the block is missing or cannot be read.
     """
     target = path if path is not None else profile_path()
     try:
@@ -6941,16 +7052,19 @@ DEFAULT_WORKSPACE_NAME: Final[str] = ".apothem"
 
 
 def workspace_dir(project: Path, path: Path | None = None) -> Path:
-    """Return the working directory the profile's ``workspace`` block names.
+    """Return the working folder that the profile's ``workspace`` block names.
 
-    ``workspace.directory_name`` (default ``.apothem``) sits under *project*,
-    or under the user home when ``workspace.scope`` is ``user-home``: the same
-    folder ``apothem routing`` and the learning loop read. A name that is not
-    a single path component counts as the default. Never raises; the folder
-    may not exist.
+    ``workspace.directory_name`` (default ``.apothem``) sits under the project,
+    or under the user's home when ``workspace.scope`` is ``user-home``.
+    ``apothem routing`` and the learning loop read the same folder. A name with
+    a separator in it counts as the default. Never raises.
+
+    Args:
+        project: The project's root.
+        path: The profile file; None means the user's own.
 
     Returns:
-        The folder's path.
+        The folder's path, which may not exist yet.
     """
     block = profile_block("workspace", path)
     raw = block.get("directory_name")
@@ -7058,7 +7172,7 @@ from typing import Final
 
 #: The Apothem-owned shared working-directory name. The sole canonical
 #: project-local plans home is ``<project-root>/.apothem/plans``. The legacy
-#: ``<project-root>/.plans`` layout is no longer canonical; operators upgrade an
+#: ``<project-root>/.plans`` layout is no longer canonical; users upgrade an
 #: existing ``.plans`` tree via ``apothem migrate-workspace``.
 _APOTHEM_SUBTREE: Final[str] = ".apothem"
 _PLANS_CHILD: Final[str] = "plans"
@@ -7086,11 +7200,11 @@ _FILE_MARKERS: Final[tuple[str, ...]] = ("CLAUDE.md",)
 
 @dataclass(frozen=True)
 class ResolutionStrategy:
-    """Concrete resolution configuration derived from a `Mode`.
+    """What a folder must hold to count as the root.
 
     Attributes:
-        directory_markers: Subdirectories whose presence identifies a root.
-        file_markers: Files whose presence identifies a root.
+        directory_markers: The folders it must hold.
+        file_markers: The files it must hold.
     """
 
     directory_markers: tuple[str, ...]
@@ -7098,7 +7212,10 @@ class ResolutionStrategy:
 
     @classmethod
     def for_mode(cls, mode: Mode) -> ResolutionStrategy:
-        """Return the strategy corresponding to `mode`.
+        """Return what to look for in one mode.
+
+        Args:
+            mode: How the caller wants the root found.
 
         Returns:
             The folders to look for in the hooks mode, or the files to look for in any
@@ -7109,7 +7226,10 @@ class ResolutionStrategy:
         return cls(directory_markers=(), file_markers=_FILE_MARKERS)
 
     def matches(self, candidate: Path) -> bool:
-        """Return True when `candidate` contains all required markers.
+        """Tell whether a folder holds every marker.
+
+        Args:
+            candidate: The folder to check.
 
         Returns:
             False also when *candidate* is not a folder.
@@ -7268,7 +7388,7 @@ def canonical_plans_dir(project_root: Path) -> Path:
     Apothem keeps its working state in a single shared
     ``<project-root>/.apothem`` directory; the sole canonical plans tree is
     ``<project-root>/.apothem/plans``. The legacy ``<project-root>/.plans``
-    layout is no longer canonical — operators upgrade an existing ``.plans``
+    layout is no longer canonical — users upgrade an existing ``.plans``
     tree via ``apothem migrate-workspace``.
 
     The project-root resolution itself (git-ascent + CWD walk via
@@ -7318,15 +7438,14 @@ def is_canonical_project_plans_dir(candidate: Path, project_root: Path) -> bool:
 """Per-user state directory for hook handlers that keep per-session counters.
 
 Why this module exists. The session-end gate and the proactive-compaction
-tracker keep a small JSON file per session. They used to write under a fixed
-subdirectory of the OS temp dir, created with default permissions and shared by
-every user on the host, which let another local user read a session's counters
-or pre-create the directory. This helper gives every stateful handler one
-per-user location, created with mode ``0700``.
+tracker keep a small JSON file per session. The temp folder of the system is no
+place for it: every user on the host shares that folder, so another local user
+could read a session's counters or create the subfolder first. This helper gives
+every handler that keeps state one per-user location, created with mode ``0700``.
 
 Resolution order (first that applies wins):
 
-1. ``APOTHEM_HOOK_STATE_DIR``: an explicit operator or test override.
+1. ``APOTHEM_HOOK_STATE_DIR``: an explicit user or test override.
 2. ``CLAUDE_PLUGIN_DATA``: the plugin's own data directory, which Claude Code
    exports to plugin hooks; state then lives under ``<data>/state``. Skipped
    for shared state (below).
@@ -7375,7 +7494,7 @@ __all__ = [
     "shared_usage_file_text",
 ]
 
-#: Explicit override for the state root (operators and tests).
+#: Explicit override for the state root (users and tests).
 OVERRIDE_ENV: Final[str] = "APOTHEM_HOOK_STATE_DIR"
 #: The usage file below the shared root: ``usage/rate-limits.json``.
 USAGE_FILE_PARTS: Final[tuple[str, str]] = ("usage", "rate-limits.json")
@@ -7445,13 +7564,16 @@ def _state_root(*, shared: bool = False) -> Path:
 
 
 def hook_state_dir(name: str, *, shared: bool = False) -> Path:
-    """Return the per-user state directory for the handler called *name*.
+    """Return the folder where a handler keeps its state, and create it.
 
-    With ``shared=True`` the plugin data folder is skipped, so a status line
-    and a plugin hook name the same directory (see the module docstring). The
-    directory and every missing parent this call creates get mode ``0700``. An
-    existing directory the current user owns is tightened to ``0700``. Errors
-    are left to the caller, which is fail-open by contract.
+    Folders this call creates get mode ``0700``, and an existing one that
+    belongs to the current user is tightened to it. The caller handles errors,
+    since a hook must go on without its state.
+
+    Args:
+        name: The handler's name, which names the folder.
+        shared: True to skip the plugin's data folder, so that a status line and a
+            plugin hook use the same one (see the module docstring).
 
     Returns:
         The folder, which now exists.
@@ -7469,15 +7591,17 @@ def hook_state_dir(name: str, *, shared: bool = False) -> Path:
 
 
 def session_key(session_id: object) -> str:
-    """Map a payload ``session_id`` to a safe, bounded filename stem.
+    """Turn a session's identifier into a safe file name.
 
-    Keeps ``[A-Za-z0-9._-]`` only (no path traversal) and bounds the length.
-    When the payload carries no usable id, the key falls back to the parent
-    process id: the harness process that spawns every hook of one session, so
-    two sessions without ids never share a counter.
+    Only ``[A-Za-z0-9._-]`` is kept, and the length is limited. Without a usable
+    identifier the parent process's number takes its place: the harness starts
+    every hook of a session, so two sessions never share a counter.
+
+    Args:
+        session_id: The payload's ``session_id``, of any type.
 
     Returns:
-        A non-empty name that is safe as a file name.
+        A name that is never empty.
     """
     if isinstance(session_id, str):
         cleaned = "".join(ch for ch in session_id if ch in _ALLOWED_KEY_CHARS)
@@ -7698,7 +7822,19 @@ HOST_CONTRACT_BY_ENV: Final[Mapping[str, str]] = {
 
 @dataclass(frozen=True)
 class Contract:
-    """One vendor's hook contract; see the module docstring for the five parts."""
+    """How one vendor's hooks differ from Claude Code's (see the module docstring).
+
+    Attributes:
+        contract_id: The name ``--contract`` takes.
+        output: The shape of the answer: ``envelope``, ``plain``, ``flat`` or ``snake``.
+        delivers: The events whose answer the vendor hands to the model.
+        events: The vendor's event name -> the canonical one.
+        tools: The vendor's tool name -> Claude Code's.
+        dedupe_session_start: Whether the same start may also come from an imported
+            Claude Code setting, so that only the first is answered.
+        project_dir_env: The variable that names the project when the payload has no
+            working folder.
+    """
 
     contract_id: str
     output: str
@@ -7940,7 +8076,7 @@ def _context_of(captured: str, event: str = "") -> str:
     """Return the model-facing text of the handler's output, or ``""``.
 
     The advice is the envelope's ``hookSpecificOutput.additionalContext``. A
-    ``systemMessage`` is addressed to the operator and is not context, except for
+    ``systemMessage`` is addressed to the user and is not context, except for
     an event whose envelope has no ``hookSpecificOutput`` (the compaction events
     and Notification, the events outside
     :data:`events.HOOK_SPECIFIC_OUTPUT_EVENTS`): there the handler writes its
@@ -8092,6 +8228,7 @@ def _failure_envelope(event: str, message: str) -> str:
 
 
 def _write(text: str) -> None:
+    """Write *text* to stdout as UTF-8, whatever the console's encoding."""
     if not text:
         return
     buffer = getattr(sys.stdout, "buffer", None)
@@ -8104,6 +8241,7 @@ def _write(text: str) -> None:
 
 
 def _read_stdin() -> str:
+    """Return what stdin holds, or ``""`` for a terminal or an unreadable stream."""
     try:
         if sys.stdin.isatty():
             return ""
@@ -8113,6 +8251,7 @@ def _read_stdin() -> str:
 
 
 def _parse(raw: str) -> dict[str, object] | None:
+    """Return the JSON object in *raw*, or None when it holds none."""
     if not raw.strip():
         return None
     try:
@@ -8125,13 +8264,20 @@ def _parse(raw: str) -> dict[str, object] | None:
 def run_contracted(
     contract_id: str, event_name: str, run: Callable[[str], None]
 ) -> None:
-    """Run the handler *run* under the contract named *contract_id*.
+    """Run a handler for one vendor, translating what it reads and writes.
 
-    Reads the vendor payload once, hands the handler a Claude-shaped copy on
-    ``sys.stdin``, captures what it writes to ``sys.stdout`` and writes it back
-    in the vendor's shape. *run* receives the canonical event name. Raises
-    ``ValueError`` for an unknown contract; a handler error becomes a shaped
-    failure message, so the command still exits cleanly.
+    The payload is read once and handed to the handler on ``sys.stdin`` in
+    Claude Code's shape. What the handler prints is caught and written in the
+    vendor's shape. A handler's error becomes a failure message in that shape,
+    so the command still ends cleanly.
+
+    Args:
+        contract_id: The contract's name.
+        event_name: The event in the vendor's spelling.
+        run: The handler. It gets the event's canonical name.
+
+    Raises:
+        ValueError: No contract has that name.
     """
     contract = get_contract(contract_id)
     event = contract.canonical_event(event_name)
@@ -8150,7 +8296,7 @@ def run_contracted(
         return
     if normalised is not None:
         # Names the contract to the handler, so session start can tell whether
-        # the host shows the operator a system message (it relays one if not).
+        # the host shows the user a system message (it relays one if not).
         normalised[CONTRACT_PAYLOAD_KEY] = contract.contract_id
     try:
         text = json.dumps(normalised) if normalised is not None else raw
@@ -8172,16 +8318,21 @@ def run_contracted(
 
 
 def run_session_start_once(run: Callable[[], None]) -> None:
-    """Run the default SessionStart handler *run* unless this start was just delivered.
+    """Run the SessionStart handler unless this start was just answered.
 
-    The default command line is what the Claude Code adapter writes to
-    ``~/.claude/settings.json`` and what Grok Build and Devin Local import from it.
-    Under either host (:func:`host_contract_id`) the vendor's own registration
-    delivers the same start, so the pair share one marker (see
-    :func:`first_session_start`) and the second to run is silent. The payload is
-    read once and handed to *run* on ``sys.stdin`` with the vendor's spellings
-    filled in (the session id, and the working directory a Devin payload lacks);
-    the output is the handler's own, unchanged. Anything unexpected runs *run*.
+    Grok Build and Devin Local import the command line that the Claude Code
+    adapter writes to ``~/.claude/settings.json``, next to their own
+    registration. Under either of them (:func:`host_contract_id`) one start
+    arrives twice. The two share a marker (:func:`first_session_start`), and the
+    second stays silent.
+
+    The payload is read once and handed on with the vendor's spellings filled
+    in: the session's identifier, and the working folder that Devin leaves out.
+    The output stays the handler's own. When anything goes wrong here, the
+    handler runs.
+
+    Args:
+        run: The handler, which reads ``sys.stdin``.
     """
     raw = _read_stdin()
     text = raw
@@ -9063,7 +9214,7 @@ What it guarantees.
 * **Fast.** A single small-file read + write (a JSON counter object keyed by
   session id). No project scan, no engine import on the hot path.
 * **Fail-open.** Any exception -> emit nothing (an empty envelope), never
-  disrupt the session. A tracker bug must never cost the operator a tool call.
+  disrupt the session. A tracker bug must never cost the user a tool call.
 * **Low-noise / anti-spam.** It emits at most once per threshold window: when a
   threshold crosses, the per-session counters reset (back-off), so the next
   advisory is at least another full window away.
@@ -9195,7 +9346,12 @@ _STATE_TTL_SECONDS: Final[float] = 24 * 60 * 60
 
 @dataclass(frozen=True)
 class Thresholds:
-    """Resolved tool-call and output-byte thresholds for one invocation."""
+    """How much activity it takes before the advice is given.
+
+    Attributes:
+        tool_calls: The number of tool calls.
+        output_bytes: The size of their output, in bytes.
+    """
 
     tool_calls: int
     output_bytes: int
@@ -9203,12 +9359,14 @@ class Thresholds:
 
 @dataclass
 class SessionState:
-    """Mutable per-session counters since the last advisory.
+    """What the tracker remembers about one session.
 
-    ``tool_calls`` counts PostToolUse firings; ``output_bytes`` accumulates the
-    estimated size of each tool's output. Both reset to zero when an advisory
-    fires (the anti-spam back-off). ``context_tokens`` is the last measured
-    context size (0 when unmeasured); a sharp drop marks a compaction.
+    Attributes:
+        tool_calls: Tool calls since the last advice.
+        output_bytes: The size of their output, estimated.
+        advisories: How often the advice was given.
+        context_tokens: The last measured context size, or 0. A sharp drop means the
+            context was compacted.
     """
 
     tool_calls: int = 0
@@ -9330,7 +9488,7 @@ def _write_state(path: Path, state: SessionState) -> None:
     standalone hook ships without the ``apothem`` package on plugin-alone
     installs). A crash mid-write leaves the prior counter file intact — never a
     truncated JSON blob that ``_read_state`` would silently treat as zeroed and
-    that would reset the window under the operator.
+    that would reset the window under the user.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = (json.dumps(state.to_dict(), separators=(",", ":")) + "\n").encode(
@@ -9397,13 +9555,13 @@ def _purge_stale_state(state_dir: Path, *, now: float | None = None) -> None:
 
 
 def estimate_output_bytes(payload: dict[str, object] | None) -> int:
-    """Estimate the byte size of a PostToolUse tool result from the payload.
+    """Estimate how much a tool put into the context.
 
-    The harness PostToolUse stdin carries ``tool_response`` (the tool's output).
-    Its shape varies by tool, so the estimate serializes whatever is present to
-    a JSON string and measures its UTF-8 length — a stable, tool-agnostic proxy
-    for "how much did this tool emit". An absent or unserializable response
-    contributes zero (fail-open).
+    The shape of ``tool_response`` differs per tool, so the size is that of its
+    JSON text in UTF-8.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
         The size in bytes; 0 when there is nothing to measure.
@@ -9579,12 +9737,17 @@ def idle_seconds(
     *,
     now: float | None = None,
 ) -> float | None:
-    """Return how long the cache has gone unused before this tool result, or ``None``.
+    """Return how long the prompt cache has gone unused before this result.
 
-    Measured from *answered_at*, the time of the model's last answer (the one
-    that asked for this tool): the tool's run and any permission prompt both
-    count. Without that time, the payload's ``duration_ms`` (the tool's run
-    alone) is used.
+    The tool's run and any permission prompt both count, so the time starts at
+    the model's last answer. Without that time only the tool's run counts, from
+    ``duration_ms``.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
+        answered_at: When the model asked for this tool, in seconds since the epoch, or
+            None.
+        now: The current time, for tests; None reads the clock.
 
     Returns:
         Seconds of 0 or more, or ``None`` when neither time is known.
@@ -9627,22 +9790,25 @@ def _positive_number(value: object) -> float | None:
 
 
 def measured_window(context: object) -> int | None:
-    """Return the window Claude Code measures the context against, or ``None``.
+    """Return the window that Claude Code measures the context against.
 
-    *context* is the status line's ``context_window`` object. Claude Code
-    gives ``used_percentage`` as ``total_input_tokens`` over its auto-compact
-    window (over ``context_window_size``, the model's full window, when
-    auto-compact is off or before v2.1.336). On a model with a 1,000,000-token
-    window the auto-compact window is far smaller by default, so the full size
-    would put the save-state and compact points past the point where the
-    session compacts. The window is therefore ``total_input_tokens * 100 /
-    used_percentage``. A percentage within rounding of the full size's share
-    gives the full size; the result never exceeds the full size. With no
-    usable percentage (missing, null early in a session, or zero) the full
-    size is used.
+    Its ``used_percentage`` is ``total_input_tokens`` as a share of the
+    auto-compact window, or of ``context_window_size``, the model's full window,
+    when auto-compact is off or the version is older than 2.1.336. On a model
+    with a window of 1,000,000 tokens the auto-compact window is far smaller by
+    default, so with the full size the advice would come after the session
+    compacts.
+
+    The window is therefore ``total_input_tokens * 100 / used_percentage``. A
+    percentage within rounding of the full size's share gives the full size, and
+    the result is never larger than that. Without a usable percentage the full
+    size counts.
+
+    Args:
+        context: The status line's ``context_window`` object.
 
     Returns:
-        The window in tokens, or ``None``.
+        The window in tokens, or None when it cannot be told.
 
     Example:
         >>> measured_window({"total_input_tokens": 50_000, "used_percentage": 25})
@@ -9671,12 +9837,13 @@ def measured_window(context: object) -> int | None:
 
 
 def record_context_window(payload: object) -> bool:
-    """Save the window the status line's ``context_window`` is measured against.
+    """Save the size of the context window, for the hook to read.
 
-    Called by Apothem's status line with its input JSON; never raises. The
-    size comes from :func:`measured_window`. Returns True when a size was
-    written. A payload without a usable size or a session id writes nothing;
-    an unchanged size is not written again.
+    Apothem's status line calls this with its JSON input. An unchanged size is
+    not written again. Never raises.
+
+    Args:
+        payload: The status line's JSON input.
 
     Returns:
         False when nothing was written, whatever the reason.
@@ -9699,7 +9866,10 @@ def record_context_window(payload: object) -> bool:
 
 
 def recorded_context_window(session_id: object) -> int | None:
-    """Return the window size the status line recorded for *session_id*, or None.
+    """Return the window size the status line saved for a session.
+
+    Args:
+        session_id: The payload's ``session_id``, of any type.
 
     Returns:
         The size in tokens, or None.
@@ -9718,14 +9888,16 @@ def recorded_context_window(session_id: object) -> int | None:
 
 
 def context_window(session_id: object = None) -> int | None:
-    """Return the context-window size in tokens, or ``None`` when unknown.
+    """Return the size of the context window in tokens.
 
-    The environment wins (``APOTHEM_CONTEXT_WINDOW_TOKENS``, then
-    ``CLAUDE_CODE_AUTO_COMPACT_WINDOW``); then the size the status line
-    recorded for *session_id*.
+    ``APOTHEM_CONTEXT_WINDOW_TOKENS`` wins, then
+    ``CLAUDE_CODE_AUTO_COMPACT_WINDOW``, then the size the status line saved.
+
+    Args:
+        session_id: The payload's ``session_id``, of any type.
 
     Returns:
-        A positive token count, or ``None``.
+        A positive number, or None when it is not known.
     """
     for name in (CONTEXT_WINDOW_ENV, _HARNESS_WINDOW_ENV):
         value = _positive_int_env(name, 0)
@@ -9736,7 +9908,14 @@ def context_window(session_id: object = None) -> int | None:
 
 @dataclass(frozen=True)
 class ContextPoints:
-    """The two context-fill points as fractions of the window; ``None`` is off."""
+    """How full the context may get before the advice changes.
+
+    Each point is a share of the window, from 0 to 1, or None when it is off.
+
+    Attributes:
+        save_state: Where the advice is to save the state.
+        compact_now: Where the advice is to compact.
+    """
 
     save_state: float | None = _SAVE_STATE_FRACTION
     compact_now: float | None = _COMPACT_NOW_FRACTION
@@ -9833,7 +10012,7 @@ def _advisory_text(
     else:
         measured = f"Context is about {tokens:,} tokens"
     # The model is told only what it can do itself; compacting the conversation
-    # is the operator's action and lives in the operator note.
+    # is the user's action and lives in the user note.
     urgency = (
         " Do this before the next step: the operator has been told the session is long."
         if level >= 2
@@ -9858,7 +10037,7 @@ def _advisory_text(
 def _operator_text(
     level: int = 1, tokens: int | None = None, idle: float | None = None
 ) -> str:
-    """Return the operator-facing note: compaction is the operator's action."""
+    """Return the user-facing note: compaction is the user's action."""
     size = f" (about {tokens:,} tokens of context)" if tokens else ""
     if idle is not None:
         return (
@@ -9879,20 +10058,18 @@ def _operator_text(
 
 
 def build_envelope(state: SessionState, thresholds: Thresholds) -> dict[str, object]:
-    """Map current counters to a hook-output envelope.
+    """Return the advice when enough has happened since the last one.
 
-    Returns the advisory envelope when either threshold is crossed (the caller
-    has already reset the counters on the crossing path), or an empty envelope
-    when below both thresholds (the silent, low-noise default).
+    The output threshold also needs :data:`_MIN_CALLS_FOR_OUTPUT_TRIGGER` tool
+    calls. Without that floor one large result would trigger the advice on its
+    own, and a row of them would repeat it each time.
 
-    The output threshold is additionally gated on the tool-call floor
-    (``_MIN_CALLS_FOR_OUTPUT_TRIGGER``): a single large tool response cannot
-    cross on its own next call, so N consecutive large outputs raise at most one
-    advisory per window rather than one per output. The tool-call threshold is
-    unaffected — it already implies a multi-call window.
+    Args:
+        state: The session's counters.
+        thresholds: How much activity it takes.
 
     Returns:
-        The JSON object to print; empty below the thresholds.
+        The JSON object to print; empty below both thresholds.
     """
     output_crossed = (
         state.output_bytes >= thresholds.output_bytes
@@ -9931,13 +10108,13 @@ def _read_payload() -> dict[str, object] | None:
 
 
 def evaluate(payload: dict[str, object] | None) -> dict[str, object]:
-    """Increment the per-session counters and return the advisory envelope.
+    """Count this tool call and return the advice, if there is any.
 
-    Pre-condition: *payload* is the harness PostToolUse stdin object (or
-    ``None``). Post-condition: the per-session counter file reflects this tool
-    call; when a threshold crosses, the counters are reset to zero and the
-    advisory envelope is returned; otherwise an empty envelope is returned and
-    the counters carry forward.
+    The session's state file is updated either way. The counters go back to zero
+    when the advice is given.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
         The JSON object to print; empty when there is no advice to give.
@@ -10060,14 +10237,12 @@ def _observe_execution(payload: dict[str, object] | None) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Entry point. Tracks activity and emits one envelope; never raises.
+    """Count the tool call and print one JSON object. Never raises.
 
-    The ``argv`` parameter is accepted for signature parity with the sibling
-    dispatch handlers (the dispatcher calls ``main([])``); this handler reads no
-    flags, so it is intentionally unused.
+    An error in here prints an empty object, so it never disturbs the session.
 
-    FAIL-OPEN: any unexpected exception is swallowed and an empty (no-op)
-    envelope is written, so a tracker bug never disrupts the session.
+    Args:
+        argv: Not used; every handler the dispatcher starts takes it.
     """
     try:
         payload = _read_payload()
@@ -10089,19 +10264,19 @@ if __name__ == "__main__":
 ==== file: hooks/session_end_gate.py ====
 """Stop handler that gates the session-end protocol to one emission per session.
 
-Why this handler exists. The ``Stop`` hook emitted ``messages/stop.md`` verbatim
-on **every** firing. ``Stop`` fires at the end of every assistant turn, not only
-at the end of a session, so the full Phase A/B/C session-end mandate was
-re-asserted on every turn. Because that text reads as a fresh work order rather
-than a status check, each response triggered another firing, and **nothing the
-agent did changed what the hook asserted** — the loop had no fixed point. An
-operator could only escape it by restarting the harness, since hook
-configuration and message bodies are both snapshotted at session start.
+Why this handler exists. ``Stop`` fires at the end of every assistant turn, not
+only at the end of a session. A hook that emitted ``messages/stop.md`` on every
+firing would re-assert the full Phase A/B/C session-end mandate on every turn.
+Because that text reads as a fresh work order rather than a status check, each
+response would trigger another firing, and **nothing the agent did would change
+what the hook asserts**: the loop would have no fixed point. A user could only
+escape it by restarting the harness, since hook configuration and message bodies
+are both snapshotted at session start.
 
-The defect was never the protocol's content; it was its cadence. This module is
-the dispatch-routed ``Stop`` handler that supplies the missing termination
-condition: the protocol is emitted **at most once per session**, and only once
-the session is old enough to have accumulated state worth externalizing.
+This module is the dispatch-routed ``Stop`` handler that supplies the
+termination condition: the protocol is emitted **at most once per session**, and
+only once the session is old enough to have accumulated state worth
+externalizing.
 ``messages/stop.md`` remains the single source of the protocol text — this
 handler decides *when* it is emitted, never *what* it says. That separation
 matters: the message file is a cross-reference target bound by
@@ -10113,12 +10288,12 @@ What it guarantees.
 * **Advisory-only.** It NEVER blocks. The envelope carries the ``Stop``
   ``hookSpecificOutput`` shape or is empty.
 * **Terminating.** Once the protocol has been emitted for a session, every
-  later ``Stop`` in that session emits nothing. This is the property whose
-  absence caused the loop, so it is asserted directly by the test suite.
+  later ``Stop`` in that session emits nothing. This is the property that rules
+  the loop out, so the test suite asserts it directly.
 * **Fast.** One small-file read plus one write (a JSON object keyed by session
   id). No project scan, no engine import on the hot path.
 * **Fail-open.** Any exception -> emit nothing, never disrupt session shutdown.
-  A gate bug must never cost the operator their session close.
+  A gate bug must never cost the user their session close.
 
 Configuration.
 
@@ -10134,7 +10309,7 @@ Configuration.
   harness continue the conversation, so an enabled gate forces one extra turn
   per session. Under the agnostic posture (``rules/agnostic-posture.md``: every
   shipped behavior is default-off and opt-in) that forced turn is the
-  operator's choice, never a default.
+  user's choice, never a default.
 * ``stop_hook_active`` in the payload — when the harness reports that the
   current stop already follows a hook-driven continuation, the gate emits
   nothing, so it can never chain continuations.
@@ -10169,7 +10344,7 @@ MIN_STOPS_ENV: Final[str] = "APOTHEM_SESSION_END_MIN_STOPS"
 ENABLED_ENV: Final[str] = "APOTHEM_SESSION_END_ENABLED"
 
 #: Default floor. Three turn-ends is enough for a session to have produced work
-#: worth externalizing, while still reaching the operator well before a typical
+#: worth externalizing, while still reaching the user well before a typical
 #: session closes. The profile's ``context.session_end_min_stops`` changes it.
 DEFAULT_MIN_STOPS: Final[int] = BLOCK_DEFAULTS["context"]["session_end_min_stops"]
 
@@ -10194,11 +10369,12 @@ _EVENT_NAME: Final[str] = "Stop"
 
 @dataclass
 class SessionState:
-    """Mutable per-session gate state.
+    """What the gate remembers about one session.
 
-    ``stops`` counts ``Stop`` firings observed for the session. ``emitted``
-    latches to ``True`` the moment the protocol fires and is never cleared, which
-    is what makes the gate terminating rather than periodic.
+    Attributes:
+        stops: How often the session has stopped.
+        emitted: Whether the protocol was shown. It never goes back to False, which is
+            why the gate cannot repeat itself.
     """
 
     stops: int = 0
@@ -10282,7 +10458,7 @@ def _write_state(path: Path, state: SessionState) -> None:
     standalone hook ships without the ``apothem`` package on plugin-alone
     installs). A crash mid-write leaves the prior state intact — never a
     truncated blob that :func:`_read_state` would read as "never emitted", which
-    would re-arm the protocol under the operator.
+    would re-arm the protocol under the user.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = (json.dumps(state.to_dict(), separators=(",", ":")) + "\n").encode(
@@ -10321,15 +10497,16 @@ def _purge_stale_state(state_dir: Path, *, now: float | None = None) -> None:
 
 
 def read_protocol_text(context_file: str) -> str:
-    """Return the protocol body from *context_file*, or ``""`` when unreadable.
+    """Return the protocol's text from its message file.
 
-    The text is owned by ``messages/stop.md``, not by this module: the gate
-    decides cadence, the message file decides content. An unreadable or empty
-    file yields ``""``, which :func:`build_envelope` turns into silence rather
-    than an empty advisory.
+    ``messages/stop.md`` says what is shown; this module decides only when. An
+    empty result makes :func:`build_envelope` stay silent.
+
+    Args:
+        context_file: The message file's path, or ``""``.
 
     Returns:
-        The text without comments and the Bindings section, or ``""``.
+        The text for the model, or ``""`` when the file is empty or unreadable.
     """
     if not context_file:
         return ""
@@ -10341,7 +10518,10 @@ def read_protocol_text(context_file: str) -> str:
 
 
 def build_envelope(text: str) -> dict[str, object]:
-    """Wrap *text* in the ``Stop`` envelope, or return an empty envelope.
+    """Return the text as an answer to ``Stop``.
+
+    Args:
+        text: The protocol's text.
 
     Returns:
         The JSON object to print; empty for empty text.
@@ -10377,15 +10557,14 @@ def _read_payload() -> dict[str, object] | None:
 
 
 def evaluate(payload: dict[str, object] | None, context_file: str) -> dict[str, object]:
-    """Advance the per-session gate and return the envelope for this firing.
+    """Count this stop and return the protocol when it is time for it.
 
-    Pre-condition: *payload* is the harness ``Stop`` stdin object (or ``None``)
-    and *context_file* points at the protocol message.
+    It is shown once per session: on the first stop at or after the configured
+    number. Every later stop gets an empty answer.
 
-    Post-condition: the session's state file reflects this firing. The protocol
-    envelope is returned exactly once per session — on the first firing at or
-    above the configured floor — and every later firing in that session returns
-    an empty envelope.
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
+        context_file: The message file with the protocol.
 
     Returns:
         The JSON object to print; empty when the gate stays silent.
@@ -10427,14 +10606,14 @@ def evaluate(payload: dict[str, object] | None, context_file: str) -> dict[str, 
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Entry point. Advances the gate and emits one envelope; never raises.
+    """Count the stop and print one JSON object. Never raises.
 
-    *argv* carries the dispatcher's ``--context-file <path>`` pair. Parsing is
-    deliberately minimal — the dispatcher is the only caller and passes a fixed
-    shape — and an absent flag degrades to silence rather than an error.
+    An error in here prints an empty object, so it never holds up the end of a
+    session.
 
-    FAIL-OPEN: any unexpected exception is swallowed and an empty (no-op)
-    envelope is written, so a gate bug never disrupts session shutdown.
+    Args:
+        argv: The arguments; only ``--context-file <path>`` is read, and without it the
+            gate stays silent.
     """
     try:
         args = list(argv or [])
@@ -10536,7 +10715,7 @@ _MEMORY_VALUE_MAX_CHARS: Final[int] = 400
 # Cap on how many numbered items (critical files for the next phase)
 # the bootstrap surfaces. Larger than the bullet cap because the
 # critical-files list is the manifest a fresh session reads first to
-# pick up where the prior session left off; five items keeps that
+# pick up where the last session left off; five items keeps that
 # surface useful without bloating the SessionStart envelope.
 _NUMBERED_PREVIEW_LIMIT: Final[int] = 5
 # Insert both paths so ``from emit_hook_context import …`` works whether
@@ -10570,7 +10749,16 @@ _MARKDOWN_LINK = re.compile(r"\[[^\]]+\]\(([^)]+\.md)\)")
 
 @dataclass(frozen=True)
 class SessionMeta:
-    """Metadata echoed from the hook's stdin payload."""
+    """What the hook's stdin payload says about the session.
+
+    Each field is ``""`` when the payload does not carry it.
+
+    Attributes:
+        source: How the session started, for example ``startup``, ``resume`` or
+            ``compact``.
+        model: The model's id.
+        agent_type: The agent the session runs as.
+    """
 
     source: str = ""
     model: str = ""
@@ -10579,6 +10767,9 @@ class SessionMeta:
     @classmethod
     def from_payload(cls, payload: dict[str, object] | None) -> SessionMeta:
         """Extract session-bootstrap fields from a stdin payload.
+
+        Args:
+            payload: The hook's stdin payload, or None when there is none.
 
         Returns:
             The fields, each ``""`` when the payload does not carry it as text.
@@ -10609,7 +10800,14 @@ class SessionMeta:
 
 @dataclass
 class MemorySummary:
-    """Structured view of a ``MEMORY.md`` index file."""
+    """What the session start shows of a ``MEMORY.md`` index.
+
+    Attributes:
+        overview: The first paragraph of its project overview.
+        latest: The value of its ``**Latest:**`` line.
+        topic_files: The topic files it links to.
+        key_conventions: The first bullets of its key conventions.
+    """
 
     overview: str = ""
     latest: str = ""
@@ -10638,7 +10836,19 @@ class MemorySummary:
 
 @dataclass
 class PlanSummary:
-    """Structured view of an active plan suite."""
+    """What the session start shows of the active plan suite.
+
+    Each text is ``""`` when the suite does not give it.
+
+    Attributes:
+        suite_name: The suite's folder name.
+        status: The suite's status.
+        phase_in_progress: The phase under way.
+        task_in_progress: The task under way.
+        next_action: What to do next.
+        blockers: What the work waits for.
+        critical_files: The files to read first, in the suite's order.
+    """
 
     suite_name: str = ""
     status: str = ""
@@ -10711,6 +10921,10 @@ def _section_lines(path: Path, heading: str) -> Iterator[str]:
 def first_paragraph(path: Path, heading: str) -> str:
     """Return the first paragraph under `heading`, its lines joined by a space.
 
+    Args:
+        path: The Markdown file.
+        heading: The whole heading line, such as ``## Project Overview``.
+
     Returns:
         The text up to the next blank line or heading, or ``""``.
     """
@@ -10744,6 +10958,10 @@ def bold_field(path: Path, key: str) -> str:
 def heading_value(path: Path, prefix: str) -> str:
     """Return the tail of the first line starting with `prefix`.
 
+    Args:
+        path: The Markdown file.
+        prefix: The start of the line, for example a heading with its colon.
+
     Returns:
         The text after the prefix, or ``""``.
     """
@@ -10757,6 +10975,11 @@ def topic_file_names(
     path: Path, heading: str, limit: int = _BULLET_PREVIEW_LIMIT
 ) -> list[str]:
     """Return up to `limit` linked ``.md`` filenames found under `heading`.
+
+    Args:
+        path: The Markdown file.
+        heading: The whole heading line.
+        limit: The most names to return.
 
     Returns:
         The link targets in file order; empty when the heading is absent.
@@ -10775,6 +10998,11 @@ def bullets_under(
 ) -> list[str]:
     """Return up to `limit` bullet items under `heading`.
 
+    Args:
+        path: The Markdown file.
+        heading: The whole heading line.
+        limit: The most items to return.
+
     Returns:
         The items' text in file order; empty when the heading is absent.
     """
@@ -10792,6 +11020,11 @@ def numbered_under(
     path: Path, heading: str, limit: int = _NUMBERED_PREVIEW_LIMIT
 ) -> list[str]:
     """Return up to `limit` numbered-list items under `heading`.
+
+    Args:
+        path: The Markdown file.
+        heading: The whole heading line.
+        limit: The most items to return.
 
     Returns:
         The items' text in file order; empty when the heading is absent.
@@ -10866,6 +11099,10 @@ def find_memory_index(
     project's shared working directory,
     ``<project>/.apothem/memory/MEMORY.md``, which is read last.
 
+    Args:
+        project: The user's project folder.
+        harness_roots: Other folders whose ``projects/`` may hold the memory.
+
     Returns:
         The index file, or None when the project has none.
     """
@@ -10878,6 +11115,7 @@ def find_memory_index(
 
 
 def _memory_index_under(projects_root: Path, project: Path) -> Path | None:
+    """Return the project's ``MEMORY.md`` under *projects_root*, or None."""
     if not projects_root.is_dir():
         return None
     # Only the project's own folder counts. There is no partial-name fallback:
@@ -10890,12 +11128,15 @@ def _memory_index_under(projects_root: Path, project: Path) -> Path | None:
 
 
 def resolve_project_dir(payload: dict[str, object] | None) -> Path:
-    """Return the operator's project directory, as data for plans and memory.
+    """Return the user's project directory, as data for plans and memory.
 
     Order: ``CLAUDE_PROJECT_DIR`` (the project root where the session started),
     ``LLM_PROJECT_DIR`` (vendor-neutral alias), the payload ``cwd`` ascended to
     its git root, then the process working directory. The result is only ever
     read as data; no code is loaded from it.
+
+    Args:
+        payload: The hook's stdin payload, or None when there is none.
 
     Returns:
         The folder's absolute path.
@@ -11165,6 +11406,10 @@ def adoption_notice(
     never moves anything; it names the dry run that shows what would be copied.
     :func:`first_showing` keeps the line from repeating at every session start.
 
+    Args:
+        project_root: The user's project folder.
+        harness_roots: Other folders whose ``projects/`` may hold the project's memory.
+
     Returns:
         A list of one line, or an empty list.
     """
@@ -11206,6 +11451,10 @@ def first_showing(project_root: Path, lines: list[str]) -> list[str]:
     back only when its text changes (a new reason, or other loose files). When
     the state directory cannot be written the lines are returned, so a notice
     is never lost to a state error.
+
+    Args:
+        project_root: The user's project folder.
+        lines: The lines to show, or an empty list.
 
     Returns:
         *lines* itself, or an empty list.
@@ -11856,7 +12105,13 @@ _KB_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 @dataclass(frozen=True)
 class KbBaseline:
-    """The fingerprint recorded by the newest ``baseline`` line of a ``log.md``."""
+    """The fingerprint recorded by the newest ``baseline`` line of a ``log.md``.
+
+    Attributes:
+        date: The day it was recorded, as ``YYYY-MM-DD``.
+        pages: How many pages the knowledge base had.
+        last: The newest entry then, as ``<date>|<operation>|<id>``, or ``none``.
+    """
 
     date: str
     pages: int
@@ -11887,6 +12142,7 @@ def _log_tail(log: Path, window: int) -> tuple[list[str], bool]:
 
 
 def _parse_baseline(date: str, detail: str) -> KbBaseline | None:
+    """Return the baseline a log line records, or None when it is malformed."""
     match = _KB_BASELINE_DETAIL.fullmatch(detail)
     if match is None or _KB_DATE.fullmatch(date) is None:
         return None
@@ -11959,6 +12215,7 @@ def _count_kb_pages(base: Path) -> int | None:
 
 
 def _kb_drift_line(project: Path, location: str) -> str:
+    """Return the line about the knowledge base at *location*, or an empty string."""
     base = project / location
     log = base / "log.md"
     if not (log.is_file() and (base / "index.md").is_file()):
@@ -11992,6 +12249,9 @@ def read_knowledge_base_drift(project: Path) -> str:
     This reads the tail of that one file and lists four flat directories; it
     never walks the tree and writes nothing. The line carries only the fixed
     location, a validated date and two integers, never text taken from the base.
+
+    Args:
+        project: The user's project folder.
 
     Returns:
         The line, or an empty string for no base, no baseline, an unchanged
@@ -12072,13 +12332,17 @@ def build_context(
 ) -> str:
     """Assemble the full additionalContext string.
 
-    *root* is the installed tree that ships this hook (its message files are
-    read from there); *project* is the operator's project directory, read as
-    data for the plan and memory summaries. When *project* is omitted it is
-    resolved from the environment and payload. *setup* is the orchestration
-    setup notice the caller already read (:func:`read_setup_notice`); when
-    omitted it is read here. The result holds at most
-    :data:`SESSION_CONTEXT_MAX_CHARS` characters (:func:`_fit_blocks`).
+    The result holds at most :data:`SESSION_CONTEXT_MAX_CHARS` characters
+    (:func:`_fit_blocks`).
+
+    Args:
+        root: The installed tree that ships this hook. Its message files are read from
+            there.
+        payload: The hook's stdin payload, or None when there is none.
+        project: The user's project folder, read as data for the plan and memory
+            summaries. By default it is found from the environment and the payload.
+        setup: The orchestration setup notice, when the caller has read it already
+            (:func:`read_setup_notice`). By default it is read here.
 
     Returns:
         The text to inject.
@@ -12148,7 +12412,7 @@ def build_context(
         setup = read_setup_notice(payload)
     if setup:
         if not user_sees_system_message(payload):
-            # No channel shows the operator a system message here, so the
+            # No channel shows the user a system message here, so the
             # model is asked to pass the line on once.
             setup = f"{RELAY_PREFIX}{setup}"
         blocks.append([setup])
@@ -12171,20 +12435,20 @@ _CONTINUED_SOURCES: Final[frozenset[str]] = frozenset(
 
 #: Payload key the vendor-contract shim adds to name the contract it runs.
 CONTRACT_PAYLOAD_KEY: Final[str] = "apothem_contract"
-#: Contracts whose host shows the operator a hook's ``systemMessage``: Claude
+#: Contracts whose host shows the user a hook's ``systemMessage``: Claude
 #: Code (the default command line and the ``claude`` contract) and CodeBuddy,
-#: which documents the field as shown to the operator. The other contracts
+#: which documents the field as shown to the user. The other contracts
 #: either drop it (Copilot, Grok Build, Kiro) or do not document it (Devin).
 _SYSTEM_MESSAGE_CONTRACTS: Final[frozenset[str]] = frozenset(
     {"", "claude", "codebuddy"}
 )
 #: Prefix asking the model to relay the setup line where the host has no
-#: channel to the operator.
+#: channel to the user.
 RELAY_PREFIX: Final[str] = "Tell the user this once, in your first reply: "
 
 
 def user_sees_system_message(payload: dict[str, object] | None) -> bool:
-    """Return True when the host shows the operator a hook's system message.
+    """Return True when the host shows the user a hook's system message.
 
     Args:
         payload: The hook's stdin object, which carries the host's contract name, or
@@ -12212,6 +12476,9 @@ def read_setup_notice(payload: dict[str, object] | None = None) -> str:
     ``clear``, ``compact`` or ``fork`` gets ``""``. Silent when ``notify_setup`` is
     false or on any read error: the notice is a courtesy and never costs the
     session its start. With no profile yet it names the defaults in force.
+
+    Args:
+        payload: The hook's stdin payload, or None when there is none.
 
     Returns:
         The line, or ``""``.
@@ -12255,12 +12522,12 @@ def main(argv: list[str] | None = None) -> None:
         root = _HOOKS_DIR.parent
         payload = read_hook_stdin()
         # The profile is read once: the same notice goes into the context and,
-        # for the operator, into the system message.
+        # for the user, into the system message.
         setup = read_setup_notice(payload)
         context = build_context(root, payload, setup=setup)
         if setup and not args.quiet and user_sees_system_message(payload):
-            # The notice is for the operator too: the model gets it in the
-            # context, the operator sees it as the session's system message.
+            # The notice is for the user too: the model gets it in the
+            # context, the user sees it as the session's system message.
             envelope = build_envelope("SessionStart", context)
             envelope["systemMessage"] = normalize_ascii(setup)
             sys.stdout.write(json.dumps(envelope, separators=(",", ":")) + "\n")
@@ -12417,14 +12684,19 @@ def _number(value: object) -> float | None:
 
 
 def record_rate_limits(payload: object) -> bool:
-    """Save the status-line payload's usage windows; return True when written.
+    """Save how much of each usage window is spent, for the hook to read.
 
-    Only windows with a numeric ``used_percentage`` and ``resets_at`` are kept.
-    A payload without ``rate_limits`` (not a subscriber, or before the first
-    reply) leaves the saved file as it is. With the pause off for every
-    window: nothing is written and a saved file is deleted, so the hook's
-    no-file shortcut (``dispatch.py`` and ``lib/bootstrap.sh``) answers every
-    tool call without loading the handler. Never raises.
+    Apothem's status line calls this with its JSON input. Only windows with a
+    numeric ``used_percentage`` and ``resets_at`` are kept. A payload without
+    ``rate_limits``, as before the first reply or without a subscription, leaves
+    the saved file alone. Never raises.
+
+    With the pause off for every window the saved file is deleted instead.
+    Without that file ``dispatch.py`` and ``lib/bootstrap.sh`` answer every tool
+    call without loading this handler.
+
+    Args:
+        payload: The status line's JSON input.
 
     Returns:
         False when nothing was written, whatever the reason.
@@ -12461,14 +12733,19 @@ def high_windows(
     now: float | None = None,
     path: Path | None = None,
 ) -> list[tuple[str, float, float]]:
-    """Return ``(window, used_percentage, resets_at)`` at or above its point.
+    """List the usage windows that have reached their pause point.
 
-    *points* is ``OrchestrationSettings.usage_points()``; a window it does not
-    name never pauses. Windows whose reset time has passed are skipped: their
-    figure is stale. The highest use comes first.
+    A window whose reset time has passed is left out, since its figure is old.
+
+    Args:
+        points: What ``OrchestrationSettings.usage_points()`` returned. A window it does
+            not name never pauses.
+        now: The current time, for tests; None reads the clock.
+        path: The file with the saved figures; None means the user's own.
 
     Returns:
-        The windows, highest use first; empty when no figure is saved.
+        The name, the used percentage and the reset time of each window, highest use
+        first; empty when nothing is saved.
     """
     current = time.time() if now is None else now
     try:
@@ -12612,6 +12889,7 @@ def _settle(key: str, now: float) -> bool:
 
 
 def _purge_markers(directory: Path, now: float, *, keep: str) -> None:
+    """Delete the markers of old questions, except the one named *keep*."""
     for pattern in ("asked-*.json", f"{OPEN_ASKS_PARTS[1]}/open-*.json"):
         with contextlib.suppress(OSError):
             for entry in directory.glob(pattern):
@@ -12728,6 +13006,7 @@ def evaluate(
 
 
 def _read_payload() -> dict[str, object] | None:
+    """Return the JSON object on stdin, or None when there is none."""
     try:
         if sys.stdin.isatty():
             return None
@@ -12744,9 +13023,12 @@ def _read_payload() -> dict[str, object] | None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Entry point: one JSON object on stdout; never raises.
+    """Print one JSON object. Never raises, so a fault here never blocks a tool.
 
     ``argv`` is accepted for parity with the sibling handlers and unused.
+
+    Args:
+        argv: Not used; every handler the dispatcher starts takes it.
     """
     del argv
     try:

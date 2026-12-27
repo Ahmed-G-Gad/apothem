@@ -9,10 +9,9 @@ import { LandingNav } from '@/components/landing-nav';
 import { LandingFooter } from '@/components/landing-footer';
 
 /**
- * Branded 404 surface. The Next.js default not-found page is an unstyled
- * "This page could not be found." with no navigation; this replaces it with
- * the site's own nav, brand mark, and recovery links so a missed URL stays
- * on-brand and navigable.
+ * The page for an address that does not exist, with the site's navigation and links
+ * back to the start and the docs. The Next.js default is one line of text without a
+ * link.
  */
 export default function NotFound() {
   return (

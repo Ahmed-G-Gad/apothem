@@ -22,6 +22,7 @@ from apothem.lib.tracing import TraceError, TraceRecord
 
 
 def _record(**overrides: object) -> TraceRecord:
+    """Return a valid trace record with *overrides* applied."""
     fields: dict[str, object] = {
         "run_id": "2026-12-22-auth",
         "stage": "plan",

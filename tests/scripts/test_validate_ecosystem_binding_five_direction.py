@@ -1,9 +1,8 @@
 """validate_ecosystem's binding-five-direction check inspects the real corpus.
 
-The check used to glob ``<repo>/rules`` while the corpus lives under
-``src/apothem/``, so it reported "clean across 0 files" in CI. It now resolves
-the content root, delegates to the conformity validator, and fails when it
-finds nothing to inspect.
+The corpus lives under ``src/apothem/``. The check resolves that content root,
+delegates to the conformity validator, and fails when it finds nothing to
+inspect, because "clean across 0 files" is no result.
 """
 
 from __future__ import annotations
@@ -20,6 +19,7 @@ VALIDATOR = REPO_ROOT / "scripts" / "dev" / "validate_ecosystem.py"
 
 
 def _run(root: Path) -> subprocess.CompletedProcess[str]:
+    """Run only the binding check on *root*."""
     return subprocess.run(
         [
             sys.executable,

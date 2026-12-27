@@ -17,15 +17,15 @@
 #   `AZURE_TENANT_ID`: the job signs in to Microsoft Entra ID through a GitHub
 #   OIDC federated credential (Azure/login) and vsce publishes with
 #   `--azure-credential`.
-# - Otherwise the `VSCE_PAT` personal-access-token secret publishes, as before.
+# - Otherwise the `VSCE_PAT` personal-access-token secret publishes.
 # Every route needs the repository variable `VSCODE_MARKETPLACE_READY=true`.
-# When no credential is configured the publish steps are SKIPPED — never
-# failed — so a release without one still runs green and produces the packaged
-# `.vsix` artifact. The credential is a switch, not a retry: a failed publish
-# on one route does not fall back to another, so change `VSCE_AUTH` and
-# dispatch again. On the Entra route a manual dispatch with `dry_run` signs in
-# and verifies publisher access without publishing. The Trusted Publishing and
-# PAT routes have no dry run: there the dispatch only warns that nothing was
+# When no credential is configured the publish steps are SKIPPED — never failed
+# — so a release without one still runs green and produces the packaged `.vsix`
+# artifact. The credential is a switch, not a retry: a failed publish on one
+# route does not fall back to another, so change `VSCE_AUTH` and dispatch
+# again. On the Entra route a manual dispatch with `dry_run` signs in and
+# verifies publisher access without publishing. The Trusted Publishing and PAT
+# routes have no dry run: there the dispatch only warns that nothing was
 # verified. The values of `VSCE_AUTH` and `VSCODE_MARKETPLACE_READY` are
 # compared without regard to case, as a GitHub expression would.
 #
@@ -123,11 +123,11 @@ jobs:
       # It also overrides minimatch to 11.0.10, which fixes GHSA-g3hv-75wg-m249,
       # GHSA-cf2h-pxjq-68xw (11.0.0 through 11.0.6 compile long wildcard
       # patterns in quadratic time) and GHSA-3924-r96c-gp9w (a __proto__ options
-      # key poisons the shared matcher cache in 11.0.6 through 11.0.9): vsce 4.1.1 still declares minimatch
-      # ^10.2.6, and no 10.x release has the first fix. vsce calls only
-      # minimatch(path, pattern, options), which 11.x keeps. Drop the override
-      # once the locked @vscode/vsce declares a minimatch range that admits
-      # 11.0.10 or later.
+      # key poisons the shared matcher cache in 11.0.6 through 11.0.9): vsce
+      # 4.1.1 declares minimatch ^10.2.6, and no 10.x release has the first
+      # fix. vsce calls only minimatch(path, pattern, options), which 11.x
+      # keeps. Drop the override once the locked @vscode/vsce declares a
+      # minimatch range that admits 11.0.10 or later.
       - name: Install vsce from its lockfile
         run: npm ci --prefix ../vsce-tool/tools/vsce --ignore-scripts --no-audit --no-fund
       - name: Package .vsix

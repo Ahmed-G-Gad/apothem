@@ -80,6 +80,7 @@ def _link_folder(link: Path, target: Path) -> None:
 
 
 def _git(cwd: Path, *args: str, stdin: bytes | None = None) -> str:
+    """Run git in *cwd* without the host's settings and return its output."""
     completed = subprocess.run(
         ["git", *args],
         cwd=cwd,
@@ -92,6 +93,7 @@ def _git(cwd: Path, *args: str, stdin: bytes | None = None) -> str:
 
 
 def _repository(folder: Path) -> Path:
+    """Start a git repository in *folder* with an identity of the test's own."""
     folder.mkdir(parents=True, exist_ok=True)
     _git(folder, "init", "-q")
     _git(folder, "config", "user.email", "test@apothem.invalid")
@@ -121,9 +123,7 @@ def _no_git(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(subprocess, "Popen", no_program)
 
 
-# ---------------------------------------------------------------------------
 # The --staged checks look at the .git entries before git runs
-# ---------------------------------------------------------------------------
 
 
 def test_the_staged_class_check_refuses_a_linked_git(
@@ -278,9 +278,7 @@ def test_the_staged_class_check_still_runs_in_a_plain_checkout(
     assert production_ready_pr_grep._staged_paths() == ["CHANGELOG.md"]
 
 
-# ---------------------------------------------------------------------------
 # A nested .git link is named, not dropped silently
-# ---------------------------------------------------------------------------
 
 
 def _folder_with_linked_git(tmp_path: Path) -> Path:
@@ -601,9 +599,7 @@ def test_a_nested_linked_git_is_named_by_its_listed_spelling(tmp_path: Path) -> 
     assert take_skipped_paths() == ["docs/.GIT"]
 
 
-# ---------------------------------------------------------------------------
 # A folder that cannot be listed is named
-# ---------------------------------------------------------------------------
 
 
 def _refuse_listing(monkeypatch: pytest.MonkeyPatch, folder: Path) -> None:
@@ -700,9 +696,7 @@ def test_a_short_path_not_found_is_not_named(
     assert take_skipped_paths() == []
 
 
-# ---------------------------------------------------------------------------
 # The history read keeps a name git would quote
-# ---------------------------------------------------------------------------
 
 
 def test_the_history_keeps_a_name_git_would_quote(tmp_path: Path) -> None:
@@ -740,9 +734,7 @@ def test_the_history_marks_a_deleted_name(tmp_path: Path) -> None:
     assert history.root_is_top is True
 
 
-# ---------------------------------------------------------------------------
 # What the commands report for a linked .git
-# ---------------------------------------------------------------------------
 
 
 def _project_with_history_and_linked_git(tmp_path: Path) -> Path:

@@ -9,11 +9,12 @@
 #           run still verifies, places the shim and prints the banner,
 #           then ends with code 2 (see the end of this script).
 #
-# Trust model (tag-pinned, verified-by-default; PowerShell parity to
-# install.sh): with no APOTHEM_REF set, the installer resolves the latest
-# vMAJOR.MINOR.PATCH release tag and installs THAT release.
-# How the release is checked depends on APOTHEM_VERIFY, whose default `auto`
-# picks one of two paths:
+# Trust model: a release tag, verified by default (PowerShell parity to
+# install.sh). With no APOTHEM_REF set, the installer resolves the latest
+# vMAJOR.MINOR.PATCH release tag and installs that release.
+#
+#   How the release is checked depends on APOTHEM_VERIFY, whose default `auto`
+#   picks one of two paths:
 #   - cosign on PATH ("release"): two checks, both required. The release tag
 #     must carry the maintainer key's signature (below) and name itself as
 #     that release, and cosign must show that the release workflow signed the
@@ -30,40 +31,48 @@
 #   5C8998F9F241720445D3F28B70396FED9C634163); a key the local keyring merely
 #   trusts is not enough. A signed git tag names its commit by SHA-1; the
 #   release path adds the SHA-256 digest that cosign checks.
-#   A failed check ABORTS the install before any config is written.
-#   Before an existing clone is fetched (or replaced), the run stops when
-#   git will not work in it because another user owns it, when its own git
-#   config (its config or config.worktree file) sets a key that is not on
-#   $CloneConfigAllow (the keys git clone and git init write, and a few
-#   that name no program, file or address), when its info\attributes
-#   names a filter or diff driver, when it borrows objects from another
-#   repository, when a .gitattributes file in its work tree is
-#   untracked, differs from the index, or has a committed copy git
-#   cannot read or that names a filter or diff driver, or when it holds
-#   a git repository git does not track. An update in place, and a dry
-#   run, also stop when the clone holds submodules, hides changes from
-#   git (assume-unchanged or skip-worktree files), has a work tree that
-#   is not APOTHEM_HOME, or holds files under src that git does not
-#   track. After the checkout, an update in place removes the Python
-#   cache folders under src.
+#   A failed check ends the install before any configuration is written.
+#
+#   Before an existing clone is fetched (or replaced), the run stops when:
+#     - git will not work in it, because another user owns it;
+#     - its own git config (its config or config.worktree file) sets a key
+#       that is not on $CloneConfigAllow: the ones git clone and git init
+#       write, and a few that name no program, file or address;
+#     - its info\attributes names a filter or diff driver, or it borrows
+#       objects from another repository;
+#     - a .gitattributes file in its work tree is untracked, differs from the
+#       index, or has a committed copy git cannot read or that names a filter
+#       or diff driver;
+#     - it holds a git repository git does not track.
+#   An update in place, and a dry run, also stop when the clone:
+#     - holds submodules;
+#     - hides changes from git (assume-unchanged or skip-worktree files);
+#     - has a work tree that is not APOTHEM_HOME;
+#     - holds files under src that git does not track.
+#   After the checkout, an update in place removes the Python cache folders
+#   under src.
 #   Every git command on the clone runs with its hooks, its fsmonitor, the
 #   pager and automatic maintenance off, with only the file, git, http,
 #   https and ssh transports, with no fetch of a missing object, and
 #   without going into submodules. A git clone of something other than
 #   Apothem counts as a folder that holds no Apothem install.
+#
 #   A failure or an interrupt puts the earlier install back unchanged. A
 #   forced kill or a power loss can leave folders beside APOTHEM_HOME
 #   (.apothem-extract.<name>.*, .apothem-clone.<name>.*,
 #   .apothem-old.<name>.*, <name> being APOTHEM_HOME's own folder name):
 #   the next fetched install for that APOTHEM_HOME stops, names each one
 #   and what it holds, and changes nothing.
+#
 #   One install, update or uninstall runs at a time: each holds
 #   <APOTHEM_HOME>.lock while it runs, and a second run stops.
+#
 #   git, gpg and cosign are the ones found on PATH; they, and the user's own
 #   global and system git config, are trusted as found.
+#
 #   APOTHEM_ALLOW_UNVERIFIED=1 is the one opt-out, and it does two things:
 #     - On the clone path it turns a tag that is unsigned, whose signature
-#       does not verify, or that another key signed into a loud warning, and
+#       does not verify, or that another key signed into a warning, and
 #       lets a ref that is not a release tag (APOTHEM_REF=main, a SHA) be
 #       checked out. A tag the maintainer signed for another release and
 #       re-pointed at this one still aborts, and the release path never
@@ -72,6 +81,7 @@
 #       check protects only tags that carry the maintainer key's
 #       signature.
 #     - It allows APOTHEM_VERIFY=checksum (below), which checks no signature.
+#
 #   A local tree fetches nothing, so it skips tag resolution and
 #   verification - the installer prints the source it is running and
 #   proceeds. A local tree is used only when APOTHEM_SOURCE names it, or when
@@ -260,26 +270,31 @@ $CosignIdentityRepo = 'Ahmed-G-Gad/apothem'
 $CosignOidcIssuer = 'https://token.actions.githubusercontent.com'
 $CosignInstallDoc = 'https://docs.sigstore.dev/cosign/system_config/installation/'
 
-# CLI prerequisites the engine imports from the host interpreter. The
-# self-contained runtime ships `yaml` + `jsonschema` vendored inside the
-# bundled tree (src/apothem/_vendor); only click + rich must be importable
-# under the chosen interpreter, and the check fails loud if either is missing.
+# The CLI prerequisites the engine imports from the host interpreter. The bundled
+# tree carries yaml and jsonschema (src/apothem/_vendor), so only click and rich
+# must be importable, and the run stops when either is missing.
 $RuntimeDeps = @('click', 'rich')
-# Pip requirement spec per import name - mirrors [project.dependencies] in
-# pyproject.toml (click is pinned exactly there; keep the two surfaces in
-# lockstep) so the prerequisite install pulls the same constrained versions
-# the engine is tested against, never a bare unconstrained "latest".
+# The pip requirement for each import name, the same as in
+# [project.dependencies] of pyproject.toml, so a missing prerequisite is
+# installed at a version the engine is tested against.
 $RuntimeDepSpecs = @{ click = 'click==8.4.2'; rich = 'rich>=15.0.0' }
 $VendoringDoc = 'https://apothem.ahmedgad.com/docs/architecture/vendoring-strategy/'
 
 # Colour only an interactive console. NO_COLOR (https://no-color.org/) or
 # redirected output (a pipe, a file, a CI log) gets plain text.
 $UseColor = (-not $env:NO_COLOR) -and (-not [Console]::IsOutputRedirected)
+
+# Get-ColorParameter COLOR - return the Write-Host arguments that print in COLOR,
+# or none when the output gets plain text.
 function Get-ColorParameter {
     param([string]$Color)
     if ($UseColor) { return @{ ForegroundColor = $Color } }
     return @{}
 }
+
+# Write-Bold, Write-Info, Write-Ok, Write-Warn and Write-Fail MSG - print MSG
+# with a mark of
+# its own. Write-Fail raises MSG as an error, which stops the run.
 function Write-Bold  { param([string]$Msg) $c = Get-ColorParameter White;  Write-Host "`n$Msg" @c }
 function Write-Info  { param([string]$Msg) $c = Get-ColorParameter Cyan;   Write-Host "  . $Msg" @c }
 function Write-Ok    { param([string]$Msg) $c = Get-ColorParameter Green;  Write-Host "  + $Msg" @c }
@@ -524,7 +539,7 @@ function Test-PythonImport {
     }
 }
 
-# Confirm-AutoInstall DEPS INTERPRETER - return $true when the operator opts into
+# Confirm-AutoInstall DEPS INTERPRETER - return $true when the user agrees to
 # installing the missing prerequisites. `-Yes` or APOTHEM_AUTO_INSTALL_DEPS=1
 # auto-confirms; a non-interactive session (no console input) with neither opt-in
 # declines, so a piped `irm | iex` install never silently mutates the host
@@ -1684,6 +1699,7 @@ function Test-RealFolder {
     param($Item)
     return [bool]($Item -and $Item.PSIsContainer -and -not $Item.LinkType)
 }
+
 function Test-RealFolderPath {
     param([string]$Path)
     return (Test-RealFolder (Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue))
@@ -1915,7 +1931,7 @@ $env:GIT_NO_LAZY_FETCH = '1'
 $env:GIT_ALLOW_PROTOCOL = 'file:git:http:https:ssh'
 $env:GIT_ATTR_NOSYSTEM = '1'
 
-# Prerequisite: Python >= 3.10 ------------------------------------------------
+# Prerequisite: Python >= 3.10
 #
 # Locate a real CPython >= 3.10, rejecting Microsoft Store launcher shims.
 # The locator at src\apothem\hooks\lib\find-python.ps1 is reused when a
@@ -1923,6 +1939,8 @@ $env:GIT_ATTR_NOSYSTEM = '1'
 # applies the same floor.
 Write-Bold "Checking prerequisites"
 
+# Test-ApothemSource DIR - $true when DIR holds an Apothem source tree:
+# src\apothem beside pyproject.toml or .claude-plugin\.
 function Test-ApothemSource {
     param([string]$Dir)
     if (-not (Test-Path -LiteralPath ([System.IO.Path]::Combine($Dir, 'src', 'apothem')))) { return $false }
@@ -2020,7 +2038,7 @@ if (-not $PY) { Write-Fail "No Python >= 3.10 found in PATH" }
 $PyVer = & $PY -c "import sys; print('%d.%d.%d' % sys.version_info[:3])"
 Write-Ok "$PY ($PyVer)"
 
-# Prerequisite: CLI prerequisites importable ----------------------------------
+# Prerequisite: CLI prerequisites importable
 #
 # The bundled engine ships `yaml` + `jsonschema` vendored, but imports `click` +
 # `rich` from the host interpreter. A fresh CPython that lacks them must not
@@ -2046,7 +2064,7 @@ Write-Ok "Prerequisites present: $($RuntimeDeps -join ', ')"
     $env:PYTHONPATH = $PriorProbePyPath
 }
 
-# Locate or fetch the bundled source ------------------------------------------
+# Locate or fetch the bundled source
 #
 # Source precedence:
 #   1. APOTHEM_SOURCE - an explicit local source tree (no fetch; verification
@@ -3189,7 +3207,7 @@ $PriorPyPath = $env:PYTHONPATH
 $PriorSafePath = $env:PYTHONSAFEPATH
 $EngineCode = 0
 try {
-    # Profile setup ---------------------------------------------------------------
+    # Profile setup
     # A first run with no profile creates one from the example and carries on to
     # install and verify in the same run (the engine only warns about the
     # placeholder identity). A dry run writes nothing, so it previews with the
@@ -3215,7 +3233,7 @@ try {
         }
     }
 
-    # Install harness -------------------------------------------------------------
+    # Install harness
     #
     # Run the bundled engine directly from the source tree - self-contained, no
     # package installation: the engine and its vendored dependencies resolve
@@ -3280,7 +3298,7 @@ try {
     } else {
         if ($EngineCode -eq 0 -and -not $SkipHarness) { Write-Ok "Harness $Harness installed" }
 
-        # Verify --------------------------------------------------------------
+        # Verify
         if ($SkipHarness) {
             Write-Info "No harness was configured, so there is nothing to verify"
         } elseif ($env:APOTHEM_SKIP_VERIFY -ne '1') {
@@ -3304,9 +3322,9 @@ finally {
     }
 }
 
-# Entry-point shim ------------------------------------------------------------
+# Entry-point shim
 #
-# Place an `apothem` command on PATH so the operator runs `apothem <command>`
+# Place an `apothem` command on PATH so the user runs `apothem <command>`
 # instead of the verbose self-contained form (PowerShell parity to install.sh).
 # The shim is a `.cmd` (resolvable as a bare `apothem` via PATHEXT) that forwards
 # to the bundled engine with the vendored PYTHONPATH, keeping the current
@@ -3374,7 +3392,7 @@ set "PYTHONPATH=$EnginePyPath"
     } }
 }
 
-# Next-step banner ------------------------------------------------------------
+# Next-step banner
 # A dry run ends after its "Dry-run complete" line (mirrors install.sh).
 if (-not $DryRun) {
 Write-Bold "Installation complete."

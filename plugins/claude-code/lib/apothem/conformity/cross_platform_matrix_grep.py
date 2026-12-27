@@ -121,13 +121,13 @@ WORKFLOW_GLOB: Final[str] = "*ci-matrix*.yml"
 
 @dataclass(frozen=True)
 class Finding:
-    """One cross-platform matrix drift in the inspected workflow.
+    """One way the workflow's test matrix drifts from the required one.
 
-    Pre-conditions: ``drift_class`` names the drift category (a missing
-    operating-system or interpreter entry, or a cell count that does not
-    match); ``detail`` states the observed
-    versus expected matrix in operator-facing prose. Post-conditions: ``rule``
-    defaults to :data:`RULE_ANCHOR` so every finding cites its authority.
+    Attributes:
+        drift_class: The kind of drift: a missing operating system or interpreter, or a
+            cell count that does not match.
+        detail: The matrix found and the matrix expected, in one sentence.
+        rule: The rule the finding cites.
     """
 
     drift_class: str
@@ -137,14 +137,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Matcher report for a single sweep of this validator.
+    """The report on the workflow's test matrix.
 
-    Carries its own result shape rather than reusing the shared base because
-    the payload adds ``workflow_path``, ``not_yet_materialised``.
-
-    Pre-conditions: ``findings`` holds this module's frozen ``Finding``
-    dataclasses. Post-conditions: ``passed`` is ``True`` exactly when
-    ``findings`` is empty; :meth:`to_json` emits the serialised payload.
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        passed: The verdict.
+        workflow_path: The workflow file read, or None when there is none.
+        not_yet_materialised: True when the project has no workflow to check yet.
+        findings: One entry per problem.
     """
 
     grep: str
@@ -445,6 +446,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

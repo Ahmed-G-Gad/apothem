@@ -1,7 +1,7 @@
 """The stale sweep, its preview, backups and rollback never act through a link.
 
 A symbolic link or a Windows junction at or below a stale path is the
-operator's. Each test runs with a symbolic link (POSIX, or Windows with
+user's. Each test runs with a symbolic link (POSIX, or Windows with
 symlink rights) and, on Windows, with a junction, which ``is_symlink()`` does
 not see.
 """
@@ -45,6 +45,7 @@ KINDS = ["symlink", *(["junction"] if sys.platform == "win32" else [])]
 
 
 def _link(kind: str, target: Path, link: Path) -> None:
+    """Make *link* lead to *target*, as a junction or a symlink."""
     link.parent.mkdir(parents=True, exist_ok=True)
     if kind == "junction":
         import _winapi
@@ -229,6 +230,11 @@ def test_a_link_whose_folder_is_gone_is_still_refused(home: Path, kind: str) -> 
 
 
 def _tree_with_a_link(home: Path, kind: str, tree: Path) -> tuple[Path, Path]:
+    """Write *tree* with an old file and a link to a folder of the user's.
+
+    Returns:
+        The user's folder and the link.
+    """
     (tree / "sub").mkdir(parents=True)
     (tree / "sub" / "old.md").write_text("old\n", encoding="utf-8")
     mine = _mine(home)
@@ -431,6 +437,7 @@ def test_replacing_a_tree_with_an_ignore_hook_keeps_a_link(
 
 
 def _deny(monkeypatch: pytest.MonkeyPatch, locked: Path) -> None:
+    """Make a listing of the folder *locked* fail, as a folder without rights does."""
     real_scandir = os.scandir
 
     def scandir(path: object) -> object:

@@ -1,10 +1,8 @@
 """First-run ``install`` on a clean HOME creates the default profile.
 
 The single copy-ready command on the npm and direct-engine channels is
-``install --harness <name>``. On a machine with no profile it used to exit 1
-with "profile file does not exist" and a Fix naming a command that is not on
-PATH for those channels. Now ``install`` without ``--profile`` scaffolds the
-default profile (placeholder identity, with a notice) and proceeds; an
+``install --harness <name>``. On a machine with no profile, ``install`` without
+``--profile`` scaffolds the default profile (placeholder identity, with a notice) and proceeds; an
 explicit ``--profile PATH`` that does not exist is still an error, and a
 dry run never writes the profile.
 """

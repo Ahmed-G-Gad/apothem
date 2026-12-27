@@ -2,19 +2,15 @@
 
 """Repo-root entry point for the per-Write conformity corpus runner.
 
-Why this wrapper exists. The pre-commit ``conformity-corpus-perwrite`` hook
-must invoke ``apothem.conformity.gate`` without depending on the developer's
-active environment having apothem installed — the Apothem repo is self-
-contained and runs from the checkout (``PYTHONPATH=src python -m apothem``).
-A pre-commit ``language: python`` hook runs in an isolated venv where the
-package is not on ``sys.path``; this wrapper prepends the checkout's ``src/``
-directory to ``sys.path`` and dispatches to ``gate.main`` so the corpus runner
-resolves from a plain checkout the same way the engine does.
+Why this wrapper exists. The pre-commit hook ``conformity-corpus-perwrite`` runs
+in an environment of its own, where the ``apothem`` package is not installed.
+This script puts the checkout's ``src/`` folder first on ``sys.path`` and calls
+``gate.main``, so the hook runs from a plain checkout as the engine does.
 
-The wrapper forwards every CLI argument to ``gate.main`` unchanged, so it is a
-transparent shim: ``python scripts/dev/run_corpus_gate.py --all-perwrite . --strict``
-behaves identically to ``python -m apothem.conformity.gate --all-perwrite . --strict``
-when Apothem is importable.
+Every argument goes to ``gate.main`` unchanged: ``python
+scripts/dev/run_corpus_gate.py --all-perwrite . --strict`` does the same as
+``python -m apothem.conformity.gate --all-perwrite . --strict`` where Apothem
+can be imported.
 """
 
 from __future__ import annotations

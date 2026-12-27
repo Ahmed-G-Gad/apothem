@@ -2,7 +2,7 @@
 
 An advisory is a lifecycle-envelope entry with ``outcome: "advisory"``: the CLI
 adds it to the ``warnings`` array of the ``--format json`` envelope and prints it
-as a ``Note:`` line in plain mode. Advisories carry information the operator
+as a ``Note:`` line in plain mode. Advisories carry information the user
 needs to act on, and they never change what an install writes.
 
 Shared roots. :data:`apothem.lib.harness_registry.SHARED_ROOTS` records each
@@ -150,14 +150,16 @@ def _qualified(root: SharedRoot, reader: str) -> str:
 def owner_of_record(root: SharedRoot, holders: Sequence[str]) -> str | None:
     """Return the install that counts as *root*'s owner on this machine.
 
-    *holders* are the public ids of the installs that hold *root* now, oldest
-    first. The registered owner counts while it holds the folder; otherwise the
-    oldest holder does. ``None`` when no install is known to hold it. Nothing is
-    transferred when the registered owner is uninstalled: the label moves, the
-    files stay.
+    The registered owner counts while it holds the folder; otherwise the oldest
+    holder does. Nothing is transferred when the registered owner is
+    uninstalled: the label moves, the files stay.
+
+    Args:
+        root: The shared folder or file, from the registry.
+        holders: The public ids of the installs that hold *root* now, oldest first.
 
     Returns:
-        A public id, or None.
+        A public id, or None when no install is known to hold it.
     """
     if root.owner in holders:
         return root.owner
@@ -180,6 +182,7 @@ def _entry(
     message: str,
     holders: Sequence[str] = (),
 ) -> dict[str, object]:
+    """Return one shared-root advisory, in the form the reports print."""
     return {
         "harness": public_id,
         "outcome": "advisory",
@@ -204,19 +207,25 @@ def shared_root_advisories(
     """Return the shared-root advisories for installing *public_id*.
 
     For each shared root *public_id* owns, one ``owner`` advisory names every
-    tool that loads it, with the condition a reader loads the root under when the
-    registry records one. For each shared root *public_id* co-installs, one
+    tool that loads it, with the condition a reader loads the root under when
+    the registry records one. For each shared root *public_id* co-installs, one
     ``holder`` advisory names the other tools that load it. For each shared root
     *public_id* only reads that already holds Apothem content (an Apothem skill
-    folder or agent file in a skills or agents root, or the Apothem managed block
-    in an instruction file), one ``reader`` advisory names the install that
-    placed it there. Project roots are skipped when *project* is ``None``.
+    folder or agent file in a skills or agents root, or the Apothem managed
+    block in an instruction file), one ``reader`` advisory names the install
+    that placed it there.
 
-    *holders* maps a resolved root path to the public ids of the installs that
-    hold it now, oldest first, read from the install ledger. With it the
-    advisories name the installs using the folder and the owner of record
-    (:func:`owner_of_record`); without it they say only what the registry knows.
     Reads the filesystem; writes nothing.
+
+    Args:
+        public_id: The registry id of the harness being installed.
+        home: The user's home folder, which ``~/`` in a root stands for.
+        project: The project folder of a project install. With ``None``, project roots
+            are skipped.
+        holders: Maps a resolved root path to the public ids of the installs that hold
+            it now, oldest first, read from the install ledger. With it the advisories
+            name the installs using the folder and the owner of record
+            (:func:`owner_of_record`). Without it they say only what the registry knows.
 
     Returns:
         Advisory entries (``harness``, ``outcome``, ``operation``, ``path``,
@@ -291,15 +300,15 @@ def shared_root_advisories(
     return advisories
 
 
-# --- Hook review advisories ---------------------------------------------------
+# Hook review advisories
 
 #: Harnesses that load a hook registration an install wrote only after the
-#: operator reviews it, mapped to the project-relative file the install wrote
+#: user reviews it, mapped to the project-relative file the install wrote
 #: and the note the advisory carries. CodeBuddy snapshots its settings at
 #: startup and applies an externally edited file only after the entries are
 #: confirmed in the /hooks panel (https://www.codebuddy.ai/docs/cli/hooks and
 #: /hooks-guide, retrieved 2026-10-28). Kiro CLI loads a workspace's hooks only
-#: after the operator trusts the workspace (https://kiro.dev/docs/permissions/,
+#: after the user trusts the workspace (https://kiro.dev/docs/permissions/,
 #: retrieved 2026-10-27), and its Web sessions run none
 #: (https://kiro.dev/docs/hooks/, retrieved 2026-10-28). Copilot has no review
 #: step; its note names the committed-file hazard instead, because the file
@@ -439,10 +448,14 @@ def hook_review_advisories(
     """Return the notes for *public_id*'s hook registration, if it has any.
 
     The ``hook_review`` note names the file the install wrote and the step the
-    operator takes before the hooks run, or the hazard of the file. The
+    user takes before the hooks run, or the hazard of the file. The
     ``hook_import`` note names the switch that stops a harness running the hooks
     Claude Code wrote beside Apothem's own. A harness with neither, or an install
     with no *project*, gets none. Reads nothing; writes nothing.
+
+    Args:
+        public_id: The registry id of the harness just installed.
+        project: The project folder the hooks were written into.
 
     Returns:
         At most two advisory entries, ``hook_review`` first.
@@ -471,7 +484,7 @@ def hook_review_advisories(
     return advisories
 
 
-# --- Instruction-file override advisories -------------------------------------
+# Instruction-file override advisories
 
 
 # For each harness whose install writes an instruction file that a file loaded
@@ -554,16 +567,23 @@ def instruction_override_advisories(
     The note names the first file the harness loads ahead of the instruction
     file its install writes, in the same folder, that has text: the harness
     loads that file instead, so the Apothem block does not reach it. An empty
-    file falls through, and a symbolic link to the instruction file itself
-    hides nothing, so neither gets a note. A hard link or a copy that holds the
+    file falls through, and a symbolic link to the instruction file itself hides
+    nothing, so neither gets a note. A hard link or a copy that holds the
     Apothem block is a copy the install does not refresh, so its note says to
-    remove it. A harness with no such file gets none. With *require_block*, as
-    for ``verify``, the note also needs the Apothem block to be in the
-    instruction file; install and update, which write the block, leave it off.
+    remove it. A harness with no such file gets none.
+
     The folder comes from *home* and the harness's own settings, not from an
     adapter. Reads the folder; writes nothing, and never raises for a folder it
-    cannot read. OpenCode has its own check, :func:`_opencode_override_advisories`,
-    which finds its folder the way the OpenCode install does and ignores *home*.
+    cannot read. OpenCode has its own check,
+    :func:`_opencode_override_advisories`, which finds its folder the way the
+    OpenCode install does and ignores *home*.
+
+    Args:
+        public_id: The registry id of the harness.
+        home: The user's home folder.
+        require_block: Give the note only when the instruction file holds the Apothem
+            block, as ``verify`` needs. Install and update write the block themselves,
+            so they leave it off.
 
     Returns:
         One advisory entry, or an empty list when nothing hides the file.
@@ -913,21 +933,24 @@ _SHOWN_CONTROLS = {
 class _OpencodeFile:
     """What OpenCode 1 makes of one of its global configuration files.
 
-    *refusal* is ``None`` when OpenCode 1 loads the file (or skips it, or the
-    check does not read it), else why it stops: ``"folder"``, ``"read"``
-    (*detail* is the read error's text), ``"reference"`` (*detail* is the
-    ``{file:path}`` token whose file cannot be read), ``"parse"``, ``"env"``
-    (the text parses only once its ``{env:NAME}`` values are escaped),
-    ``"top-level"`` or ``"instructions"``. *document* is the parsed document
-    when there is one; for ``"env"``, the document with the values escaped.
-    For ``"env"``, *escaped* is the refusal that document still gets
-    (``"top-level"``, ``"instructions"`` or ``None``), and *variables* names
-    each variable whose value holds what JSON escapes. *unsure* is True for
-    a ``"parse"`` whose escaped text depends on a ``{file:path}`` the check
-    does not read, so what OpenCode 2 makes of the file is not known.
-    *unknown* is the first ``{file:path}`` whose file the check cannot tell
-    OpenCode 1 reads, as the file spells it, or ``""``: when it cannot, that
-    reference stops OpenCode 1 too.
+    Attributes:
+        refusal: Why OpenCode 1 stops at the file: ``"folder"``, ``"read"``,
+            ``"reference"``, ``"parse"``, ``"env"`` (the text parses only once its
+            ``{env:NAME}`` values are escaped), ``"top-level"`` or ``"instructions"``.
+            ``None`` when it loads the file or skips it, or when the check does not read
+            it.
+        detail: For ``"read"``, the read error's text. For ``"reference"``, the
+            ``{file:path}`` token whose file cannot be read.
+        document: The parsed document when there is one; for ``"env"``, the document
+            with the values escaped.
+        escaped: For ``"env"``, the refusal that document still gets: ``"top-level"``,
+            ``"instructions"`` or ``None``.
+        variables: For ``"env"``, each variable whose value holds what JSON escapes.
+        unsure: True for a ``"parse"`` whose escaped text depends on a ``{file:path}``
+            the check does not read, so what OpenCode 2 makes of the file is not known.
+        unknown: The first ``{file:path}`` whose file the check cannot tell OpenCode 1
+            reads, as the file spells it, or ``""``. When OpenCode 1 cannot read it,
+            that reference stops it too.
     """
 
     refusal: str | None = None
@@ -957,10 +980,12 @@ class _UnreadableReferenceError(Exception):
 class _Reference:
     """What the check found for the file that one ``{file:path}`` path names.
 
-    *piece* is the file's text as it is put in, escaped as the inside of a
-    JSON string, or ``None`` when the check does not read the file.
-    *unreadable* is True when OpenCode 1 cannot read it, and *unknown* when
-    the check cannot tell whether it can (see :class:`_UncheckedError`).
+    Attributes:
+        piece: The file's text as it is put in, escaped as the inside of a JSON string,
+            or ``None`` when the check does not read the file.
+        unreadable: True when OpenCode 1 cannot read it.
+        unknown: True when the check cannot tell whether OpenCode 1 can (see
+            :class:`_UncheckedError`).
     """
 
     piece: str | None = None
@@ -1852,7 +1877,7 @@ def _written_variables(root: Path, target: Path) -> dict[str, list[str]]:
 
     Each maps to the MCP servers it was written for, read from what the
     current install record says Apothem owns in *target*. The record keeps a
-    server under ``mcp.<name>``, also after an operator moved it to
+    server under ``mcp.<name>``, also after a user moved it to
     ``mcp.servers.<name>``, so a path that starts ``mcp.servers`` names a
     server called ``servers``. Only an entry for a whole moved server, one
     key holding the server's mapping at ``mcp.servers.<name>``, names its
@@ -2022,7 +2047,7 @@ def _opencode_message(path: Path, target: Path, missing: list[str], total: int) 
     )
 
 
-# --- MCP profile advisories ---------------------------------------------------
+# MCP profile advisories
 
 # The MCP specification deprecates the HTTP+SSE transport in favour of
 # Streamable HTTP (https://modelcontextprotocol.io/specification/2026-07-28/deprecated,
@@ -2048,6 +2073,7 @@ _CREDENTIAL_SHAPES: tuple[tuple[str, re.Pattern[str]], ...] = (
 def _mcp_entry(
     profile_path: Path, operation: str, field: str, message: str
 ) -> dict[str, object]:
+    """Return one advisory about *field* of the profile at *profile_path*."""
     return {
         "harness": None,
         "outcome": "advisory",
@@ -2059,6 +2085,7 @@ def _mcp_entry(
 
 
 def _is_loopback(host: str) -> bool:
+    """Return True when *host* names this machine, by name or by address."""
     host = host.strip("[]").lower()
     if host in _LOOPBACK_HOSTS or host.endswith(".localhost"):
         return True
@@ -2071,6 +2098,7 @@ def _is_loopback(host: str) -> bool:
 def _server_advisories(
     prefix: str, server: Mapping[str, object], profile_path: Path
 ) -> list[dict[str, object]]:
+    """Return the advisories for one MCP *server*, whose profile field is *prefix*."""
     advisories: list[dict[str, object]] = []
     transport = str(server.get("transport", ""))
     replacement = _DEPRECATED_TRANSPORTS.get(transport)
@@ -2140,6 +2168,10 @@ def mcp_profile_advisories(
     ``xox*-``, or ``Bearer`` with a long token). A value that contains a
     ``${VAR}`` reference is never flagged. Advisories name the profile field
     and never echo a credential value.
+
+    Args:
+        profile: The shared profile, as loaded.
+        profile_path: Its file, named in each advisory.
 
     Returns:
         The advisory entries, shared servers first and then each harness override; empty

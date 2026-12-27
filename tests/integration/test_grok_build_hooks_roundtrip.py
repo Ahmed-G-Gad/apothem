@@ -7,7 +7,7 @@ array of ``{command, type, timeout, ...}`` entries. The install merges one
 puts the dispatcher in the support tree under
 ``<project>/.apothem/support/grok-build/hooks/``. These tests drive the real manifest
 with the user home isolated per test (``tests/conftest.py``) and assert the exact
-bytes written, that the operator's own entries and keys survive every step, that a
+bytes written, that the user's own entries and keys survive every step, that a
 file Apothem would have to damage is refused, that an uninstall finds Apothem's
 entry by what its command runs, with or without an install record, and that the
 command is silent the second time it runs in one session.
@@ -91,6 +91,7 @@ def _ours(doc: dict[str, object]) -> list[str]:
 
 
 def _write_operator_file(project: Path) -> dict[str, object]:
+    """Write a hook file with hooks and a key of the user's own, and return it."""
     operator: dict[str, object] = {
         "version": 1,
         "x-team": {"owner": "platform"},
@@ -134,6 +135,7 @@ def _run(command: str, payload: dict[str, object], project: Path, state: Path) -
 
 
 def _start_payload(project: Path, conversation: str = "c-1") -> dict[str, object]:
+    """Return what Grok Build sends when a session starts."""
     return {
         "conversation_id": conversation,
         "session_id": conversation,
@@ -145,7 +147,7 @@ def _start_payload(project: Path, conversation: str = "c-1") -> dict[str, object
     }
 
 
-# --- what is written -------------------------------------------------------------
+# What is written
 
 
 def test_install_writes_the_exact_registration(tmp_path: Path) -> None:
@@ -239,7 +241,7 @@ def test_no_user_level_hook_file_is_written(tmp_path: Path) -> None:
     assert not (project / ".claude").exists()
 
 
-# --- the command, run the way Grok Build runs it -------------------------------------
+# The command, run the way Grok Build runs it
 
 
 def test_the_registered_command_works_when_run_the_way_grok_build_runs_it(
@@ -273,7 +275,7 @@ def test_session_start_speaks_once_per_session(tmp_path: Path) -> None:
 
 
 def test_the_registered_command_stays_silent_and_fails_open(tmp_path: Path) -> None:
-    # A hook that cannot read its input, or that an operator switched off, must
+    # A hook that cannot read its input, or that a user switched off, must
     # still exit 0 and say nothing Grok Build could mistake for a decision.
     project = _project(tmp_path)
     _adapter().install({}, project=project)
@@ -304,7 +306,7 @@ def test_the_registered_command_stays_silent_and_fails_open(tmp_path: Path) -> N
     assert disabled.stdout == ""
 
 
-# --- the operator's file ---------------------------------------------------------
+# The user's file
 
 
 def test_operator_entries_and_keys_survive_install_update_and_uninstall(
@@ -319,7 +321,7 @@ def test_operator_entries_and_keys_survive_install_update_and_uninstall(
     assert merged["version"] == 1
     assert merged["hooks"]["beforeShellExecution"] == [_OPERATOR_HOOK]
     assert merged["hooks"]["stop"] == [_OPERATOR_STOP]
-    # The operator's own sessionStart entry stays first; Apothem's follows it.
+    # The user's own sessionStart entry stays first; Apothem's follows it.
     session = merged["hooks"]["sessionStart"]
     assert session[0] == {"command": ".cursor/hooks/session.sh"}
     assert len(session) == 2
@@ -349,7 +351,7 @@ def test_uninstall_without_an_install_record_still_finds_the_hook(
     tmp_path: Path,
 ) -> None:
     # The uninstall renders the template without the install-time interpreter and
-    # call-operator tokens, so ownership has to come from what the command runs:
+    # call-user tokens, so ownership has to come from what the command runs:
     # the dispatcher under the project's support tree.
     project = _project(tmp_path)
     operator = _write_operator_file(project)
@@ -444,7 +446,7 @@ def test_a_file_with_no_hooks_key_keeps_its_keys_and_gains_the_hook(
 def test_a_file_that_cannot_be_merged_into_losslessly_is_refused(
     tmp_path: Path, text: str
 ) -> None:
-    # .cursor/hooks.json is the operator's file: unlike the Apothem-owned
+    # .cursor/hooks.json is the user's file: unlike the Apothem-owned
     # apothem.json files of Kiro and Copilot, it is never replaced.
     project = _project(tmp_path)
     _file(project).parent.mkdir(parents=True)
@@ -495,7 +497,7 @@ def test_the_refusal_shows_in_a_dry_run(tmp_path: Path) -> None:
     assert _file(project).read_text(encoding="utf-8") == commented
 
 
-# --- the support trees of the adapters that share a project ----------------------
+# The support trees of the adapters that share a project
 
 
 def test_each_adapter_keeps_its_own_support_tree(tmp_path: Path) -> None:
@@ -515,7 +517,7 @@ def test_each_adapter_keeps_its_own_support_tree(tmp_path: Path) -> None:
     assert _adapter("windsurf").is_installed(project=project) is True
 
 
-# --- preview and verify ------------------------------------------------------------
+# Preview and verify
 
 
 def test_dry_run_writes_nothing_and_previews_the_rendered_registration(
@@ -557,7 +559,7 @@ def test_verify_reads_the_registration(tmp_path: Path) -> None:
     assert adapter.verify(project=project) is False
 
 
-# --- the manifest ------------------------------------------------------------------
+# The manifest
 
 
 def test_the_manifest_entries_for_hooks() -> None:

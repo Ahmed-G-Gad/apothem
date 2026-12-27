@@ -5,7 +5,7 @@ On native Windows with ``HERMES_HOME`` unset, Hermes reads only
 ``~/.hermes`` there and copies its memory, contexts and learning files to the
 folder Hermes reads. An install stays when ``~/.hermes`` holds anything else,
 which a home Hermes uses does, and anywhere else ``~/.hermes`` can be a home the
-operator chose, so it stays too. The platform is a stand-in, so every platform runs these tests.
+user chose, so it stays too. The platform is a stand-in, so every platform runs these tests.
 """
 
 from __future__ import annotations
@@ -203,7 +203,7 @@ _NOTES = ("memory/note.md", "contexts/deep/note.md", "learning/note.md")
 
 
 def _write_notes(root: Path) -> None:
-    """Put a file of the operator's in each data store of the install at *root*."""
+    """Put a file of the user's in each data store of the install at *root*."""
     for name in _NOTES:
         note = root / ".apothem" / name
         note.parent.mkdir(parents=True, exist_ok=True)
@@ -237,7 +237,7 @@ def test_the_data_stores_move_to_the_new_home(old: Path) -> None:
     for name in _NOTES:
         moved = new / ".apothem" / name
         assert moved.read_text(encoding="utf-8") == f"mine: {name}\n"
-    # The empty file the new install created is not one the operator wrote.
+    # The empty file the new install created is not one the user wrote.
     assert (new / ".apothem" / "memory" / "records.json").read_bytes() == stored
     lines = [r.detail[NOTICE] for r in run.results if NOTICE in r.detail]
     (line,) = [line for line in lines if f"are now in {new / '.apothem'}" in line]

@@ -71,6 +71,7 @@ def linked(tmp_path: Path) -> tuple[Path, Path]:
 
 @pytest.fixture
 def profile(tmp_path: Path) -> dict[str, Any]:
+    """Write the default profile through the CLI and return its content."""
     path = tmp_path / "prof" / "profile.yaml"
     made = CliRunner().invoke(main, ["profile", "init", "--profile", str(path)])
     assert made.exit_code == 0, made.output
@@ -191,7 +192,7 @@ def test_rollback_finds_an_api_install_recorded_as_typed(
 
     assert result.exit_code == 0, result.output
     # The data folders the install made (memory, learning, contexts) hold the
-    # operator's data, which a rollback keeps.
+    # user's data, which a rollback keeps.
     assert _files(outside / ".cursor") == []
     assert _files(outside / ".apothem" / "support") == []
     latest = install_ledger.latest_record("grok_build", kind=None)
@@ -301,6 +302,7 @@ def test_a_relative_record_does_not_capture_the_cli_folder(
 
 
 def _install_cli(project: Path, tmp_path: Path, profile: Path | None = None) -> None:
+    """Install Grok Build into *project* through the CLI; it must exit 0."""
     result = _cli(
         "install",
         "--harness",
@@ -408,6 +410,7 @@ def test_a_live_install_wins_over_an_uninstalled_spelling(
 
 
 def _record_with_file(root: Path, name: str) -> install_ledger.LedgerRecord:
+    """Return an install record of Grok Build whose one file is *name*."""
     target = install_ledger.LedgerTarget(
         path=str(root / ".cursor" / name),
         mode="write",
@@ -420,8 +423,8 @@ def _record_with_file(root: Path, name: str) -> install_ledger.LedgerRecord:
 
 
 def test_the_install_whose_files_are_in_the_folder_wins(tmp_path: Path) -> None:
-    # Two installs reached one folder through their own links (l1 used to
-    # lead elsewhere). The one whose recorded files are in the folder is
+    # Two installs reached one folder through their own links (l1 led
+    # elsewhere then). The one whose recorded files are in the folder is
     # taken, though the other is newer; when both have their files there,
     # the newest wins. Two real installs of one release write the same
     # names and cannot be told apart this way, so these records, with one

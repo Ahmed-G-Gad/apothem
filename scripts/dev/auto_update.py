@@ -29,11 +29,9 @@ or a refused unverified update under `--apply`).
 
 Used by
 -------
-- Operator-invoked: ``python scripts/dev/auto_update.py [--apply]``.
-- Not yet wired to a hook: a SessionStart hook could invoke this with
-  ``--check-only --quiet`` to surface a single-line behind-by-N banner
-  to the operating context without touching the working tree, but no hook
-  currently does so.
+- The user, by hand: ``python scripts/dev/auto_update.py [--apply]``.
+- No hook runs it. With ``--check-only --quiet`` it prints one line and leaves
+  the working tree alone, which suits a SessionStart hook.
 
 Compatible with Python >= 3.10. Pure stdlib; no external dependencies.
 """
@@ -306,7 +304,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"apothem: cannot reach {ref} (network or auth failure)")
         return 0 if state in ("up-to-date", "behind", "ahead") else 1
 
-    # Verbose banner mode --------------------------------------------------------
+    # Verbose banner mode
     print(f"apothem updater (target: {install_dir}, ref: {ref})")
     print()
 

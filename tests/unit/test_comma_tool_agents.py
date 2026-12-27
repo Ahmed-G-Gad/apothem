@@ -143,6 +143,7 @@ def _quote(value: str) -> str:
 def _expected_frontmatter(
     path: Path, *, tools: str, denied: str | None, max_turns: int | None
 ) -> str:
+    """Return the frontmatter that the installed copy of *path* must have."""
     fields, _ = _source_parts(path)
     lines = [
         "---",

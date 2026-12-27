@@ -1,4 +1,4 @@
-"""Behavior-diff oracle for the install_driver decomposition (DX-1 support).
+"""Behavior-diff oracle for the install_driver decomposition.
 
 Canonical, deterministic capture of install_driver's observable behavior across
 the adapter matrix, normalized so the corpus is byte-reproducible across runs
@@ -11,7 +11,7 @@ caught. The underscore prefix keeps pytest from collecting this helper as tests.
 HOME isolation: ``BACKUP_ROOT``, the ledger ``STATE_ROOT``, the data-home
 base and the user home (``propagation.USER_HOME``, where the ``${USER_HOME}``
 manifest targets such as ``~/.agents/skills`` resolve) are all redirected into
-per-adapter scratch, so a capture never touches the operator's real
+per-adapter scratch, so a capture never touches the user's real
 ``~/.claude`` / ``~/.codex`` / ``~/.agents`` / ``~/.apothem`` / ``$HOME``. The
 scratch home is tokenized ``<HOME>``, and each real install also records which
 files it wrote there (paths only, ``home/<adapter>.json``). The files it wrote
@@ -115,6 +115,7 @@ def _isolated_user_home(scratch: Path) -> Iterator[Path]:
 def _normalize_text(
     text: str, *, root: Path, outer: Path | None = None, home: Path | None = None
 ) -> str:
+    """Return *text* with each path of this machine replaced by its token."""
     # The scratch install root AND the apothem package source root (embedded in
     # plan `source` fields) are both machine-specific absolute paths; neutralize
     # both so a Windows capture and a Linux capture are byte-identical. *outer*
@@ -146,6 +147,7 @@ def _normalize_obj(
     outer: Path | None = None,
     home: Path | None = None,
 ) -> Any:  # noqa: ANN401  # Any: mirrors the recursed structure's element type
+    """Return a JSON value with :func:`_normalize_text` applied to every string."""
     return normalize_obj(
         obj, lambda s: _normalize_text(s, root=root, outer=outer, home=home)
     )
@@ -208,6 +210,7 @@ def _mask_ledger_digests(record: dict[str, Any]) -> dict[str, Any]:
 
 
 def _dump_json(obj: Any, dest: Path) -> None:  # noqa: ANN401  # Any: serializes arbitrary JSON-like structures
+    """Write a JSON value to *dest* with sorted keys and LF line endings."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(
         json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
@@ -219,6 +222,7 @@ def _dump_json(obj: Any, dest: Path) -> None:  # noqa: ANN401  # Any: serializes
 def _snapshot_rendered_tree(
     root: Path, dest: Path, *, outer: Path | None = None, home: Path | None = None
 ) -> None:
+    """Copy the files an install wrote below *root* to *dest*, normalized."""
     files: dict[str, bytes] = {}
     for path in sorted(p for p in root.rglob("*") if p.is_file()):
         rel = path.relative_to(root)
@@ -252,6 +256,7 @@ def _snapshot_rendered_tree(
 
 
 def _capture_plan(name: str, out_root: Path) -> None:
+    """Write the plan of a harness's install to ``plan/<name>.json``."""
     scratch = Path(tempfile.mkdtemp(prefix=f"dx1-plan-{name}-"))
     root = scratch / "install"
     root.mkdir()
@@ -267,6 +272,7 @@ def _capture_plan(name: str, out_root: Path) -> None:
 
 
 def _capture_dryrun(name: str, out_root: Path) -> None:
+    """Write the report of a harness's install preview."""
     # The root sits in a private scratch directory, as in the real-install
     # capture, so a path the preview names above the harness root reads as
     # `<ROOT>/..` instead of carrying the machine's temp directory.
@@ -288,6 +294,7 @@ def _capture_dryrun(name: str, out_root: Path) -> None:
 
 
 def _capture_real_install(name: str, out_root: Path) -> None:
+    """Install a harness into a scratch folder and write its report and its files."""
     scratch = Path(tempfile.mkdtemp(prefix=f"dx1-real-{name}-"))
     install_root = scratch / "install"
     backup_root = scratch / "backups"

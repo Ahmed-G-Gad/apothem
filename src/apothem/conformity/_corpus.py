@@ -136,11 +136,14 @@ class CorpusListError(Exception):
 
 @dataclass(frozen=True)
 class TrackedEntry:
-    """One index entry: its path inside the root, its mode, and any name skip.
+    """One index entry of the checked project.
 
-    *skip* is set when the name itself rules the entry out (see
-    :func:`name_skip`); *path* is then the root, never read. *name* is the
-    entry as git lists it, for a report that names the file.
+    Attributes:
+        path: Its path inside the root. For an entry its name alone rules out, the root,
+            never read.
+        mode: Its mode, as git writes it.
+        skip: Why the name itself rules the entry out (see :func:`name_skip`), or None.
+        name: The entry as git lists it, for a report that names the file.
     """
 
     path: Path
@@ -157,21 +160,29 @@ def tracked_entries(root: Path) -> list[TrackedEntry]:
     The output is read as file names, so a name keeps every byte it holds (a
     carriage return, a byte that is not UTF-8) and names the file on disk; a
     name that names no file there is skipped on its own instead of failing the
-    run. The call gives up after
-    :data:`GIT_LS_FILES_TIMEOUT_SECONDS`. A file with a merge conflict, which
-    the index lists once per stage, is kept once, and counts as a link or a
-    submodule when any of its stages does. Each name is judged as git writes
-    it (see :func:`name_skip`); no path is resolved and no link is followed.
+    run. The call gives up after :data:`GIT_LS_FILES_TIMEOUT_SECONDS`. A file
+    with a merge conflict, which the index lists once per stage, is kept once,
+    and counts as a link or a submodule when any of its stages does. Each name
+    is judged as git writes it (see :func:`name_skip`); no path is resolved and
+    no link is followed.
 
-    Raises :class:`CorpusListError` when git is not run or cannot be started
-    (a ``.git`` entry in *root* or a folder above it that git searches is a
-    link, see :func:`~apothem.conformity._grep_base.nearest_linked_git_entry`;
-    or git did not start),
-    :class:`~apothem.conformity._grep_base.GitFailedError` when git exits
-    with an error (for example, *root* is not inside a git work tree), and
-    :class:`~apothem.conformity._grep_base.GitTimeoutError` when git runs
-    past the time limit: the same errors, in the same words, as the
-    standalone validators' own git commands.
+    The errors are the same, in the same words, as those of the standalone
+    validators' own git commands.
+
+    Args:
+        root: The checked project's root.
+
+    Returns:
+        The entries in index order.
+
+    Raises:
+        CorpusListError: Git is not run, because a ``.git`` entry in *root* or a folder
+            above it that git searches is a link (see
+            :func:`~apothem.conformity._grep_base.nearest_linked_git_entry`), or git
+            cannot be started.
+        GitFailedError: Git exits with an error (for example, *root* is not inside a git
+            work tree).
+        GitTimeoutError: Git runs past the time limit.
     """
     linked = nearest_linked_git_entry(root)
     if linked is not None:
@@ -226,6 +237,12 @@ def name_skip(name: str) -> str | None:
     something other than a project file. git on another system can write
     such a name, so it is skipped as :data:`SKIP_UNSUPPORTED`, which does not
     fail the run.
+
+    Args:
+        name: The entry as git lists it, with ``/`` between its parts.
+
+    Returns:
+        :data:`SKIP_OUTSIDE`, :data:`SKIP_UNSUPPORTED`, or None.
     """
     parts = name.split("/")
     if any(part in ("", ".", "..") or _names_git(part) for part in parts):
@@ -267,6 +284,10 @@ def leaves_root(root: Path, path: Path) -> bool:
     True for a path that is not below *root* (an absolute index entry replaces
     the root it is joined to) and for one with a ``..`` part. Nothing on disk is
     looked at.
+
+    Args:
+        root: The checked project's root.
+        path: A path joined to it.
     """
     try:
         parts = path.relative_to(root).parts
@@ -282,12 +303,18 @@ def lstat_inside(root: Path, path: Path) -> os.stat_result | str:
     *root*, *path* itself included, is reached without a symbolic link or a
     Windows junction. Each level is checked with ``os.lstat``, which never
     follows a link, so nothing outside *root* is looked up: the walk stops at
-    the first link. The reasons are :data:`SKIP_OUTSIDE`, :data:`SKIP_LINK`,
-    :data:`SKIP_MISSING` (a level does not exist, or one on the way is not a
-    folder) and :data:`SKIP_UNREADABLE` (a level exists but cannot be looked
-    at, for example for lack of permission). What the returned result
-    describes (a regular file, a folder, a named pipe) is for the caller to
-    judge.
+    the first link. What the result describes (a regular file, a folder, a named
+    pipe) is for the caller to judge.
+
+    Args:
+        root: The checked project's root.
+        path: A path joined to it.
+
+    Returns:
+        The result, or :data:`SKIP_OUTSIDE`, :data:`SKIP_LINK`, :data:`SKIP_MISSING` (a
+        level does not exist, or one on the way is not a folder) or
+        :data:`SKIP_UNREADABLE` (a level exists but cannot be looked at, for example for
+        lack of permission).
     """
     if leaves_root(root, path):
         return SKIP_OUTSIDE
@@ -479,6 +506,13 @@ def read_entry(root: Path, entry: TrackedEntry) -> tuple[str | None, str | None]
     the way ``Path.read_text`` reads it, line endings turned into ``\\n``.
     A file swapped for another, a link or a named pipe between the look and
     the open is looked up once more; swapped again, it is unreadable.
+
+    Args:
+        root: The checked project's root.
+        entry: An entry from :func:`tracked_entries`.
+
+    Returns:
+        The text or the reason; one of the two is always None.
     """
     if entry.skip is not None:
         return None, entry.skip

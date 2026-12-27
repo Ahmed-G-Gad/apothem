@@ -1,9 +1,8 @@
 """Self-tests for the diagram-staleness-grep validator.
 
-Covers the fixture pair plus the C5 fence-recognition fix: indented
-(list-nested) fences and `mermaid` info-strings carrying an init attribute
-are now inspected, while a non-mermaid info-word (`mermaidx`, `python`) is
-still ignored. `_today` is pinned so the stale/fresh boundary is
+Covers the fixture pair and which fences count: indented (list-nested) fences
+and `mermaid` info-strings carrying an init attribute are inspected, while a
+non-mermaid info-word (`mermaidx`, `python`) is ignored. `_today` is pinned so the stale/fresh boundary is
 deterministic regardless of the calendar date the suite runs on.
 """
 
@@ -28,6 +27,7 @@ _PINNED_TODAY: Final[date] = date(2026, 7, 2)
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``diagram_staleness_grep``."""
     spec = importlib.util.spec_from_file_location("diagram_staleness_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -46,6 +46,7 @@ def _pin_today(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _fence(opener: str, marker: str) -> str:
+    """Return a page with one diagram: *opener*, then *marker* as its second line."""
     return "\n".join(
         [
             "Some prose.",
@@ -75,7 +76,7 @@ def test_fail_fixture_is_flagged() -> None:
     assert not result.passed
 
 
-# --- column-0 fence (regression) -------------------------------------------
+# Column-0 fence (regression)
 
 
 def test_column0_fresh_passes() -> None:
@@ -90,7 +91,7 @@ def test_column0_missing_marker_is_flagged() -> None:
     assert not _MOD.check(_fence("```mermaid", "no marker here")).passed
 
 
-# --- C5: indented (list-nested) fences -------------------------------------
+# Indented (list-nested) fences
 
 
 def test_indented_fence_fresh_passes() -> None:
@@ -101,7 +102,7 @@ def test_indented_fence_missing_marker_is_flagged() -> None:
     assert not _MOD.check(_fence("   ```mermaid", "no marker")).passed
 
 
-# --- C5: init-attribute info-strings ---------------------------------------
+# Info-strings with an init attribute
 
 
 def test_init_attribute_fence_fresh_passes() -> None:
@@ -114,7 +115,7 @@ def test_init_attribute_fence_missing_marker_is_flagged() -> None:
     assert not _MOD.check(_fence(opener, "no marker")).passed
 
 
-# --- C5: non-mermaid info-words are not mermaid fences ----------------------
+# Non-mermaid info-words are not mermaid fences
 
 
 @pytest.mark.parametrize("opener", ["```mermaidx", "```python", "```md"])

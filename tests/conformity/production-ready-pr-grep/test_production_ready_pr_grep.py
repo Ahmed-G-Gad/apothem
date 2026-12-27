@@ -30,6 +30,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``production_ready_pr_grep``."""
     spec = importlib.util.spec_from_file_location(
         "production_ready_pr_grep", _GREP_PATH
     )
@@ -98,16 +99,16 @@ def test_site_content_docs_is_docs_class() -> None:
 
 
 def test_root_docs_tree_is_not_docs_class() -> None:
-    # no_toplevel_docs_grep hard-forbids a root docs/ tree, so the old ^docs?/
-    # expectation is retired: a root docs/ path must NOT be credited as
-    # docs-class (the two validators no longer contradict each other).
+    # no_toplevel_docs_grep hard-forbids a root docs/ tree, so a root docs/ path
+    # must NOT be credited as docs-class, or the two validators contradict each
+    # other.
     assert "docs" not in _MOD._classify("docs/cli.md")
 
 
 def test_code_plus_site_docs_change_set_passes(monkeypatch) -> None:
     # A code change accompanied by a site/content/docs page (plus tests and
-    # CHANGELOG) satisfies the four-class shape — previously impossible because
-    # the ^docs?/ pattern could never match this repo's docs tree.
+    # CHANGELOG) satisfies the four-class shape. A ^docs?/ pattern alone would
+    # never match this repository's docs tree.
     monkeypatch.setattr(
         _MOD,
         "_staged_paths",

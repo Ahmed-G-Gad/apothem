@@ -1,7 +1,7 @@
 """Transactional install — per-(harness, root) lock + compensating rollback.
 
 Covers the lock keying and serialization, the compensating-rollback primitive,
-and a mid-pass failure-injection that leaves the operator's prior state intact
+and a mid-pass failure-injection that leaves the user's prior state intact
 while releasing the lock for a later install.
 """
 

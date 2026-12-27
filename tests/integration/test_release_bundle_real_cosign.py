@@ -14,13 +14,13 @@ read from ``install.sh`` so this test follows any change to them.
 
 Hostile fixtures: ``crafted-A-casekey.json``, ``crafted-B-dupcase.json`` and
 ``crafted-C-pemprefix.json`` under ``tests/fixtures/release-v1.5.0/`` are
-bundles a security reviewer crafted against the installers' former
-certificate parsers. Each carries the genuine v1.5.0 certificate and
+bundles crafted against a script that parses the certificate itself instead of
+leaving that to cosign. Each carries the real v1.5.0 certificate and
 signature together with a decoy, unsigned certificate that names the commit
 ``DECOY_COMMIT``, placed where a parser other than cosign's might read it
 first: under a ``Cert`` key whose case differs from cosign's (A), as a
 duplicate key in another case (B), and as a PEM block that does not start a
-line, ahead of the genuine one (C). They are attack inputs, not releases. The
+line, ahead of the real one (C). They are attack inputs, not releases. The
 tests show that cosign never accepts them for a commit other than v1.5.0's,
 the decoy's included: a decoy cannot make cosign enforce a commit it did not
 verify.

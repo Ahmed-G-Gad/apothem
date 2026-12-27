@@ -1,6 +1,6 @@
 """Install logic for the Grok Build harness adapter.
 
-Materializes Apothem into the operator-supplied project root for both Grok
+Materializes Apothem into the user-supplied project root for both Grok
 Build apps. The desktop app's project rules live in
 ``<project>/.cursor/rules/*.mdc`` (https://docs.grok.com/build/agents-window/rules),
 and the terminal app reads the ``.mdc`` files placed directly in that folder
@@ -20,7 +20,7 @@ preceded by the user-level entries that install the skills in
 ``~/.agents/skills/`` and the rules and templates corpus in
 ``~/.config/apothem/``) and applied by the shared driver at
 ``apothem.harnesses._shared.install_driver``. The ``${PROJECT_ROOT}``
-placeholder is substituted with the operator-supplied ``--project <path>`` value
+placeholder is substituted with the user-supplied ``--project <path>`` value
 the CLI threads through; absence of ``--project`` is rejected upstream at
 ``apothem.cli._materialize`` via the ``requires_project`` opt-in. The
 ``${USER_HOME}`` placeholder is the user home, and the folders under it are
@@ -36,7 +36,7 @@ resolved once, before anything is written, so a host with no usable CPython
 aborts the install with nothing on disk. The update inherits the same
 rendering. The uninstall renders without those tokens, so it finds Apothem's
 hook by the dispatcher its command runs, not by the file's text.
-``.cursor/hooks.json`` is the operator's file: the merge keeps their entries and
+``.cursor/hooks.json`` is the user's file: the merge keeps their entries and
 keys, and a file it cannot merge into without damage is refused.
 """
 

@@ -1,22 +1,22 @@
 """Update-over-edit reversibility integration test.
 
 Proves the documented update contract: after a profile install, a recognizable
-operator edit in the adapter's managed native file survives a subsequent
+user edit in the adapter's managed native file survives a subsequent
 ``update`` per that file's ownership class. Each adapter's documented fate is
 decided empirically from the propagation manifest's ownership class and the
 adapter's native ``output_path`` suffix:
 
 - JSON / YAML native config (claude-code ``settings.json``, opencode
   ``opencode.json``, open-claw ``openclaw.json``, hermes ``config.yaml``,
-  qwen-code ``settings.json``) is key-merge-preserving: an operator-only
+  qwen-code ``settings.json``) is key-merge-preserving: a user-only
   top-level key survives the merge in place.
 - Markdown / instruction anchors written via ``sentinel_merge`` (codex
   ``AGENTS.md``, antigravity ``GEMINI.md``, and every project-scope rules
   anchor — grok-build, gemini-cli, github-copilot, windsurf, codebuddy, kiro,
-  trae, zed) preserve operator prose OUTSIDE the Apothem managed block; an
-  operator line appended after the block survives in place.
+  trae, zed) preserve user prose OUTSIDE the Apothem managed block; a
+  user line appended after the block survives in place.
 
-A regression that SILENTLY CLOBBERS the operator edit (the edit is gone from
+A regression that SILENTLY CLOBBERS the user edit (the edit is gone from
 the file AND no backup captured it) fails the test. The install driver's
 documented contract for every operator-owned target here is preserve-in-place,
 so each branch asserts in-place survival; the backup recovery path is checked
@@ -42,20 +42,20 @@ from .conftest import (
     is_project_scope,
 )
 
-# Recognizable operator-edit sentinels. The markdown line and the JSON/YAML key
+# Recognizable user-edit sentinels. The markdown line and the JSON/YAML key
 # carry the same greppable token so a survivor is unambiguous in any format.
 _OPERATOR_TOKEN: str = "OPERATOR-EDIT-SENTINEL"  # noqa: S105 — test sentinel, not a secret
 _OPERATOR_LINE: str = f"{_OPERATOR_TOKEN} operator prose outside the managed block"
 _OPERATOR_KEY: str = "operatorSentinelKey"
 
-# Fate classes for the operator edit's documented survival.
+# Fate classes for the user edit's documented survival.
 #
 # ``replace-with-backup`` covers operator-owned ``write_text`` targets that are
 # NOT key-mergeable config (JSON / YAML) and carry NO Apothem managed block to
 # preserve prose around — e.g. the glm backend-provider ``.toml``. GLM is a
 # model backend, not a rule-bearing harness, so Apothem projects no managed
 # block into it; ``write_text`` overwrites the file with the clean template on
-# update, but the driver backs the prior bytes up first, so the operator edit
+# update, but the driver backs the old bytes up first, so the user edit
 # is recovered from the backup root rather than preserved in place. A silent
 # clobber (gone from the file AND no backup) still fails the test.
 Fate = Literal[
@@ -68,7 +68,7 @@ Fate = Literal[
 
 @dataclass(frozen=True)
 class EditTarget:
-    """The managed native file an operator edits and its documented fate."""
+    """The managed native file a user edits and its documented fate."""
 
     path: Path
     fate: Fate
@@ -124,7 +124,7 @@ def _operator_owned_write_text_target(
 
     The glm backend-provider ``.toml`` is the sole such target: a model backend
     is not rule-bearing, so Apothem folds no managed block into it and writes it
-    via ``write_text``. The operator edit is recovered from the backup root
+    via ``write_text``. The user edit is recovered from the backup root
     after an overwriting update rather than preserved in place.
     """
     rules = install_driver.load_rules(adapter.name.replace("-", "_"))
@@ -180,7 +180,7 @@ def _resolve_edit_target(
 
     # No sentinel_merge anchor: the adapter materializes an operator-owned
     # ``write_text`` target with no Apothem managed block (the glm
-    # backend-provider ``.toml``). The operator edit is recovered from the
+    # backend-provider ``.toml``). The user edit is recovered from the
     # backup root after an overwriting update, not preserved in place.
     replace_target = _operator_owned_write_text_target(
         adapter, harness_root=harness_root, project_root=project_root
@@ -196,9 +196,9 @@ def _resolve_edit_target(
 
 
 def _apply_operator_edit(target: EditTarget) -> None:
-    """Write the recognizable operator edit where the contract preserves it."""
+    """Write the recognizable user edit where the contract preserves it."""
     if target.fate == "sentinel-preserved":
-        # An operator line appended AFTER the Apothem managed block is operator
+        # A user line appended AFTER the Apothem managed block is user
         # prose outside the sentinels and must survive a sentinel re-merge.
         text = target.path.read_text(encoding="utf-8")
         target.path.write_text(
@@ -224,7 +224,7 @@ def _apply_operator_edit(target: EditTarget) -> None:
 
 
 def _operator_edit_survives_in_place(target: EditTarget) -> bool:
-    """Return True when the operator edit is still present in the live file."""
+    """Return True when the user edit is still present in the live file."""
     if not target.path.is_file():
         return False
     text = target.path.read_text(encoding="utf-8")
@@ -240,7 +240,7 @@ def _backup_recovers_operator_edit(tmp_path: Path) -> bool:
 
     The driver copies an operator-owned target into the Apothem backup root
     before any overwrite. A replace-class fate (overwrite-with-backup) is
-    recoverable when one of those backups still contains the operator token.
+    recoverable when one of those backups still contains the user token.
     """
     backup_root = tmp_path / "backups"
     if not backup_root.is_dir():
@@ -277,7 +277,7 @@ def test_update_preserves_operator_edit(
     # Act: update over the edit with a schema-distinct second profile.
     adapter.update(_second_profile(), **kwargs)
 
-    # Assert: the operator edit's documented fate. The contract for every
+    # Assert: the user edit's documented fate. The contract for every
     # operator-owned target here is preserve-in-place; the backup recovery path
     # is the fallback the assertion accepts only if in-place survival failed.
     # A regression that loses the edit from the file AND captured no backup is a

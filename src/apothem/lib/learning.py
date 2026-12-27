@@ -1,7 +1,7 @@
 """Opt-in continuous-learning loop: capture, extraction, and promotion.
 
 The learning loop ships default-off. Nothing is captured, scored, or promoted
-unless the operator has explicitly opted in by setting
+unless the user has explicitly opted in by setting
 ``enforcement.learning_loop: true`` in the shared profile. The loop has three
 stages:
 
@@ -327,7 +327,7 @@ class LearningStore:
         captured signals.
 
         Seeding the surface captures nothing; capture remains gated on the
-        operator's ``enforcement.learning_loop`` opt-in at :func:`capture`.
+        user's ``enforcement.learning_loop`` opt-in at :func:`capture`.
 
         Returns:
             The path to the canonical signals file.
@@ -351,7 +351,7 @@ class LearningStore:
         Appending directly is correct only where the opt-in gate does not
         apply because the signal was already captured under it: the workspace
         migration merges previously-captured records, and gating those on the
-        operator's *current* flag would silently discard their history.
+        user's *current* flag would silently discard their history.
 
         Args:
             signal: An already-validated signal to persist verbatim.
@@ -370,7 +370,7 @@ def capture(
     store: LearningStore,
     profile: CanonicalProfile,
 ) -> LearningSignal | None:
-    """Capture *signal* into *store* when the operator has opted in.
+    """Capture *signal* into *store* when the user has opted in.
 
     The capture is gated on ``profile.enforcement.learning_loop``. When the
     flag is ``False`` (the default for a clean install), this writes nothing
@@ -701,6 +701,11 @@ class LearningCycle:
 
 def lessons_path(data_home: DataHome, agent: str | None = None) -> Path:
     """Return the lessons file for *agent* (``None`` is the main conversation).
+
+    Args:
+        data_home: The workspace's data folders.
+        agent: The subagent whose lessons they are, by its kebab-case name. ``None`` is
+            the main conversation.
 
     Returns:
         The file's path, whether or not it exists.

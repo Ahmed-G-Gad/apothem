@@ -4,7 +4,7 @@ A hook or statusline module Apothem installed leaves
 ``__pycache__/<module>.<tag>.pyc`` beside it once Python has run it. When the
 uninstall removes the module, it removes that bytecode too (any interpreter
 tag, any optimisation level), then the ``__pycache__`` folder if nothing else
-is left in it. Any other file in ``__pycache__`` is the operator's and stays.
+is left in it. Any other file in ``__pycache__`` is the user's and stays.
 """
 
 from __future__ import annotations
@@ -39,6 +39,7 @@ def _uninstall() -> tuple[int, dict]:  # type: ignore[type-arg]
 
 
 def _plant(folder: Path, *names: str) -> list[Path]:
+    """Write cached bytecode files under *folder* and return their paths."""
     cache = folder / "__pycache__"
     cache.mkdir(exist_ok=True)
     planted = [cache / name for name in names]

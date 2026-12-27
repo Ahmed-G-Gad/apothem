@@ -140,13 +140,13 @@ STDIN_FLAG: Final[str] = "--stdin"
 
 @dataclass(frozen=True)
 class Finding:
-    """One path component violating the ratified naming convention.
+    """One part of a path that breaks the naming convention.
 
-    Pre-conditions: ``component`` is the single offending path segment (a
-    directory or file name), not the whole path, so the finding points at the
-    exact token to rename; ``detail`` names the convention it breaks.
-    Post-conditions: ``rule`` defaults to :data:`RULE_ANCHOR` so every finding
-    cites the kebab-case naming discipline as its authority.
+    Attributes:
+        component: The folder or file name at fault, not the whole path, so the finding
+            points at what to rename.
+        detail: The convention it breaks.
+        rule: The rule the finding cites.
     """
 
     component: str
@@ -156,14 +156,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Matcher report for a single sweep of this validator.
+    """The report on one path.
 
-    Carries its own result shape rather than reusing the shared base because
-    the payload adds ``components_inspected``, ``notes``.
-
-    Pre-conditions: ``findings`` holds this module's frozen ``Finding``
-    dataclasses. Post-conditions: ``passed`` is ``True`` exactly when
-    ``findings`` is empty; :meth:`to_json` emits the serialised payload.
+    Attributes:
+        grep: The validator's name.
+        path: The path it judged.
+        passed: The verdict.
+        findings: One entry per problem.
+        components_inspected: How many parts of the path it judged.
+        notes: Remarks that are no findings.
     """
 
     grep: str
@@ -283,11 +284,11 @@ def _component_passes(name: str) -> tuple[bool, str]:
 
 
 def check(target: str, *, is_dir: bool | None = None) -> GrepResult:
-    """Validate every path component against the naming convention.
+    """Check every part of a path against the naming convention.
 
-    ``is_dir`` is retained for call-site signature compatibility; the
-    convention check is component-shape-only and does not branch on
-    whether the terminal component is a directory.
+    Args:
+        target: The path, which need not exist.
+        is_dir: Not read. The convention is the same for a folder and a file.
 
     Returns:
         The report, with one finding per component that breaks the convention.

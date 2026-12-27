@@ -34,12 +34,16 @@ _install = make_native_config_install(
 def refuse_link_leaving_home(
     output_path: Path, *, dry_run: bool = False, uninstall: bool = False
 ) -> None:
-    """Raise when the folder of *output_path* is led out of the home by a link.
+    """Stop when a link leads the OpenCode folder out of the home.
 
-    The write guard walks up only to the folder above the install root, so a
-    link higher up (``XDG_CONFIG_HOME=~/a/b`` with ``~/a`` leading out of the
-    home) is found here instead (see
+    The write guard looks up only to the folder above the install, so a link
+    higher up, such as ``~/a`` for ``XDG_CONFIG_HOME=~/a/b``, is found here (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
+
+    Args:
+        output_path: The configuration in that folder.
+        dry_run: True for a preview.
+        uninstall: Whether an uninstall asks, whose message differs.
 
     Raises:
         MaterializationError: When there is such a link; nothing is written

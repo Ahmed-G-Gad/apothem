@@ -1,11 +1,11 @@
 """Install logic for the kiro harness adapter.
 
-Materializes the Apothem Kiro steering surface into the operator-supplied
+Materializes the Apothem Kiro steering surface into the user-supplied
 project root. Kiro's canonical steering surface is the project-scope
 Markdown format at ``<project>/.kiro/steering/*.md`` (per
 https://kiro.dev/docs/steering/). The adapter writes a dedicated
 ``apothem-rules.md`` steering file and never clobbers Kiro's
-operator-authored foundation files (``product.md``, ``tech.md``,
+user-authored foundation files (``product.md``, ``tech.md``,
 ``structure.md``).
 
 The propagation contract is declared in the canonical manifest at
@@ -20,7 +20,7 @@ preceded by the user-level entries that
 install the skills in ``~/.kiro/skills/`` and the rules and templates corpus in
 ``~/.config/apothem/``) and applied by the
 shared driver at ``apothem.harnesses._shared.install_driver``. The
-``${PROJECT_ROOT}`` placeholder is substituted with the operator-supplied
+``${PROJECT_ROOT}`` placeholder is substituted with the user-supplied
 ``--project <path>`` value the CLI threads through; absence of
 ``--project`` is rejected upstream at ``apothem.cli._materialize`` via the
 ``requires_project`` opt-in. The ``${USER_HOME}`` placeholder is the user home, and

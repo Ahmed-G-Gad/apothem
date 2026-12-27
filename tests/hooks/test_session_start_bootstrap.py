@@ -282,7 +282,7 @@ class TestProjectSlug:
 
 
 class TestFindMemoryIndex:
-    """Locating the memory index for the operator's project.
+    """Locating the memory index for the user's project.
 
     The store lives under a harness root's ``projects/<slug>/memory`` and is
     keyed by the **project** directory's slug, never by the harness root's.
@@ -309,7 +309,7 @@ class TestFindMemoryIndex:
 
     def test_harness_root_slug_never_matches(self, tmp_path: Path) -> None:
         # The earlier bug: the slug of the harness root itself was looked up,
-        # which can never be the operator's project.
+        # which can never be the user's project.
         harness = tmp_path / "harness"
         wrong = (
             harness / "projects" / ssb.project_slug(harness) / "memory" / "MEMORY.md"
@@ -604,6 +604,7 @@ class TestBuildContext:
     def _project_with_both_indexes(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shared_text: str
     ) -> Path:
+        """Create a project with Claude Code's own memory index and the shared one."""
         config = tmp_path / "config"
         monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(config))
         monkeypatch.delenv("CLAUDE_PLUGIN_ROOT", raising=False)
@@ -767,7 +768,7 @@ class TestBuildContext:
         assert "apothem-rule-index.md" in pointer[0]
         assert "MUST read a core rule in full" in pointer[0]
         # session-closure governs only the close, so it is read then, not
-        # before the first task (that read cost a turn in every session).
+        # before the first task (that read would cost a turn in every session).
         assert "read it when you close, not at the start" in pointer[0]
         # The folder is named once in the whole block; the rules after it are
         # named relative to it.
@@ -891,6 +892,7 @@ class TestPostureScope:
 
     @staticmethod
     def _project_with_suite(tmp_path: Path) -> Path:
+        """Create a project with one plan suite that is under way."""
         project = tmp_path / "project"
         suite = project / ".apothem" / "plans" / "suite"
         suite.mkdir(parents=True)
@@ -1008,6 +1010,7 @@ class TestSkillIndex:
 
     @staticmethod
     def _tree(tmp_path: Path, text: str | None) -> Path:
+        """Return an installed tree whose skill index holds *text*, or has none."""
         installed = tmp_path / "installed"
         messages = installed / "hooks" / "messages"
         messages.mkdir(parents=True)
@@ -1019,6 +1022,7 @@ class TestSkillIndex:
     def _claude_env(
         monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *, plugin: bool
     ) -> None:
+        """Set the variables of a Claude Code session; *plugin* makes it a plugin's."""
         monkeypatch.delenv("CLAUDE_PLUGIN_ROOT", raising=False)
         monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
         monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
@@ -1819,6 +1823,7 @@ class TestMemoryUpkeep:
 
     @pytest.fixture
     def index(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+        """Return a project's shared memory index with one note."""
         monkeypatch.setenv("APOTHEM_HOOK_STATE_DIR", str(tmp_path / "state"))
         monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "harness"))
         path = tmp_path / "p" / ".apothem" / "memory" / "MEMORY.md"

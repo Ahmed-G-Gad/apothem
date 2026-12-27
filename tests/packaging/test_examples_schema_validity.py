@@ -1,13 +1,12 @@
 """Validate shipped example cohort frontmatter against the canonical schemas.
 
 ``test_examples_validity.py`` checks that each example cohort file
-(sample-agent.md / sample-command.md / SKILL.md) carries the load-bearing
-``name`` + ``description`` keys. This module strengthens that guard to FULL
-schema validation: each example's frontmatter is validated against its canonical
+(sample-agent.md / sample-command.md / SKILL.md) carries the required
+``name`` + ``description`` keys. This module adds FULL schema validation: each example's frontmatter is validated against its canonical
 ``*.schema.json`` so a future edit that introduces an invalid field value or
 type — not merely a missing required key — is caught. The examples are
-copy-ready demonstrations a newbie clones, so schema drift in them is a real
-user-facing defect.
+copy-ready, so a user who copies one with an invalid field starts with a
+defect.
 """
 
 from __future__ import annotations

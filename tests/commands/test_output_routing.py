@@ -1,7 +1,7 @@
 """Assert the plan workflow routes durable outputs under suite-local _outputs/.
 
 The suite-local output convention requires writeful plan commands to place
-their durable, operator-facing emissions under each suite's own ``_outputs/``
+their durable, user-facing emissions under each suite's own ``_outputs/``
 directory (``<suite>/_outputs/`` or the ``{suite}/_outputs/`` placeholder
 form) rather than at an ad-hoc or global location. This is a content/spec
 assertion against the command definition files: ``plan-audit`` persists a
@@ -49,7 +49,7 @@ def test_plan_execute_routes_outputs_to_suite_local_dir() -> None:
     assert _SUITE_LOCAL_OUTPUTS_RE.search(body), (
         "plan-execute must mirror operator-facing reports under {suite}/_outputs/"
     )
-    # The operator-facing phase mirror is the concrete emission routed there.
+    # The user-facing phase mirror is the concrete emission routed there.
     assert "_outputs/" in body
     assert "REPORT.md" in body
 

@@ -1,4 +1,4 @@
-"""Quote a folder for a command the operator pastes into a shell.
+"""Quote a folder for a command the user pastes into a shell.
 
 Every command Apothem prints that names a folder (doctor's fixes, verify's
 note, quickstart's next step, uninstall's release steps) quotes it with
@@ -32,7 +32,7 @@ _CMD_METACHARACTERS = frozenset("&^|<>")
 
 
 def shell_quoted(path: str, *, windows: bool | None = None) -> str | None:
-    """Return *path* quoted for a command the operator pastes into a shell.
+    """Return *path* quoted for a command the user pastes into a shell.
 
     On Windows (*windows*, by default this host) the path goes in double
     quotes, with each trailing backslash doubled so the closing quote stays a
@@ -49,6 +49,11 @@ def shell_quoted(path: str, *, windows: bool | None = None) -> str | None:
     double quotes; elsewhere fish reads them as one inside single quotes); and
     elsewhere also when it ends in a backslash, which escapes fish's closing
     quote.
+
+    Args:
+        path: The folder, as text.
+        windows: Quote for the Windows shells rather than the POSIX ones. The default is
+            the running platform.
 
     Returns:
         The quoted path, or ``None``.

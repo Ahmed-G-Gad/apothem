@@ -130,7 +130,16 @@ _MARKDOWN_SUFFIX: Final[str] = ".md"
 
 @dataclass(frozen=True)
 class Finding:
-    """One agnosticism violation discovered in a shipped surface."""
+    """One agnosticism violation discovered in a shipped surface.
+
+    Attributes:
+        path: The file, relative to the root.
+        line: The line, counted from 1.
+        match: The text that matched.
+        context: The whole line, without the blanks around it.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     path: str
     line: int
@@ -142,7 +151,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single corpus sweep."""
+    """Aggregated walk result for a single corpus sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        scanned_count: How many files it read.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -283,13 +300,14 @@ def _scan_file(path: Path, rel_posix: str, *, root: Path) -> list[Finding]:
 def check(root: Path) -> GrepResult:
     """Walk the shipped surfaces under ``root``; flag agnosticism violations.
 
-    Pre-conditions: ``root`` is the repository root (or an arbitrary subtree
-    containing ``src/apothem/{rules,commands,output-styles,statuslines}/``).
-    Post-conditions: ``result.passed`` is True iff every in-scope shipped
-    surface is free of privileging harness-brand references (outside fenced
-    code) and re-introduced enforcement presets. Files inside a nested git
-    checkout, or below a directory the shared walk prunes (``node_modules``,
-    ``_vendor``, ``dist``), are never read.
+    The report passes when no shipped surface favors one harness by name outside
+    fenced code and none brings back an enforcement preset. Files inside a
+    nested git checkout, or below a directory the shared walk prunes
+    (``node_modules``, ``_vendor``, ``dist``), are never read.
+
+    Args:
+        root: The repository root, or a folder that contains
+            ``src/apothem/{rules,commands,output-styles,statuslines}/``.
 
     Returns:
         The report; ``scanned_count`` is the number of files read.

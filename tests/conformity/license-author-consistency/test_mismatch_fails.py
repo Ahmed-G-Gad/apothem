@@ -1,9 +1,8 @@
 """Validator emits LICENSE_AUTHOR_ABSENT when a present, non-pending
 LICENSE carries no parseable copyright author line.
 
-Under the narrowed authorship-header contract the historical
-banner-vs-LICENSE mismatch check is retired; the single remaining failure
-mode is a LICENSE that exists and is not pending yet names no author."""
+The validator fails in this one case only: a LICENSE that exists and is not
+pending yet names no author."""
 
 from __future__ import annotations
 

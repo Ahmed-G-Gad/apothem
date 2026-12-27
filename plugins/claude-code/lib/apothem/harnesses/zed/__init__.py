@@ -1,6 +1,6 @@
 """Apothem harness adapter for zed — project-scope install.
 
-Materializes the Apothem rules surface into the operator-supplied
+Materializes the Apothem rules surface into the user-supplied
 project root at ``<project>/.rules`` — the canonical Zed project
 agent-instruction file per https://zed.dev/docs/ai/instructions. Zed diverges
 from the cohort's rules-directory shape: it reads the first match in a
@@ -13,8 +13,8 @@ block (``.zed/settings.json`` ``context_servers``) are out of Apothem's
 adapter scope.
 
 The shared install driver backs up any pre-existing ``.rules`` file
-before replace (timestamped copy under ``~/.apothem/backups/``), so an
-operator's existing instruction file is preserved.
+before replace (timestamped copy under ``~/.apothem/backups/``), so a
+user's existing instruction file is preserved.
 
 Ahead of the project file the install also writes the user-level folders: the
 skills and the commands wrapped as skills in ``~/.agents/skills/``, and the rules and

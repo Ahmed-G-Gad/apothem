@@ -108,6 +108,38 @@ fails:
 In `.gitattributes`, a line that sets `text` or `eol` also carries `eol=lf`. Claude's plugin directory
 reports a line that does not, and `gitattributes-presence-grep` checks it.
 
+### Comments and docstrings
+
+Apothem follows the rule it ships,
+[`code-craft-comments.md`](./src/apothem/rules/code-craft-comments.md). That rule says what the
+documentation of a file and of each function holds. Here is the form it takes in this repository:
+
+| Where | Form |
+| ----- | ---- |
+| Python function or method | A summary line, then prose, then `Args:`, `Returns:` or `Yields:`, `Raises:` and `Example:`, in that order. Types stay in the signature. |
+| Python class or record | An `Attributes:` list, or a comment above each field. Constructor parameters go on the class. |
+| Python constant | A comment above it, starting with `#` or `#:`. A comment above a group covers the group. |
+| Python test | The name says the behavior. Add a docstring when the name cannot give the reason or the setup. |
+| Shell script | A header with purpose, usage and environment variables. Above a function: `name ARG`, then what it prints, sets and returns. |
+| PowerShell script | The same header. Above a function: its name, then the same facts. |
+| JavaScript and TypeScript | A `//` header. `/** … */` above an export, `//` inside. |
+| Workflow or other YAML | A header that says what starts it and what it does. A comment beside a value whose reason is not plain. |
+
+In Python prose, write a parameter as `*name*`, code as ` ``name`` `, and another unit as
+`` :func:`name` ``.
+
+- **Every public function with parameters has an `Args:` section that names each one.** Exempt are
+  a property, a function whose body is one `return`, and a click command, whose docstring is its
+  help text.
+- **Some docstrings are program output.** The docstring of a click command, of a conformity
+  validator, of an audit scanner and of most scripts under `scripts/` is what `--help` prints. An
+  edit there changes what a user reads, so check the help afterwards.
+- **`tests/unit/test_docstrings.py` holds this for `src/apothem/` and `scripts/`.** It runs each
+  `>>>` example, and fails when a public unit lacks a section that applies to it or when an `Args:`
+  section and the signature disagree.
+- **`docstring-sections-grep` lists public units with a missing part.** Run it alone with
+  `python -m apothem.conformity.docstring_sections_grep .`.
+
 ## Where things live
 
 **Edit `src/apothem/`.** Everything Apothem ships is written there once and converted for each

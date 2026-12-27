@@ -4,7 +4,7 @@ Why this enforcement exists. The code-craft rule M13.1 forbids commented-
 out source code: source control is the canonical archive. Why-not-what
 comments are welcome; disabled logic is not. The pre-emission gate's
 mechanical bar 13 (M13 code craft) catches multi-line runs of comment-prefixed lines that
-contain code-shaped tokens and surfaces each block so the operator
+contain code-shaped tokens and surfaces each block so the user
 restores the code or deletes the dead block.
 
 Detection: a per-language comment-prefix table identifies the prefix; the
@@ -33,7 +33,13 @@ from apothem.conformity._grep_base import GrepResult, run_grep
 
 @dataclass(frozen=True)
 class CommentPrefix:
-    """One language's line-comment prefix and the file extensions it covers."""
+    """One language's line-comment prefix.
+
+    Attributes:
+        label: The language, as a finding names it.
+        prefix: What starts a comment line.
+        extensions: The file extensions it covers.
+    """
 
     label: str
     prefix: str
@@ -43,7 +49,7 @@ class CommentPrefix:
 # Per-language line-comment prefixes. The set covers the languages the
 # host project commonly emits (Python, shell, YAML, TOML use `#`; the
 # C-family languages and JavaScript use `//`). The label is the language
-# name shown in the finding so the operator can route the cleanup.
+# name shown in the finding so the user can route the cleanup.
 COMMENT_PREFIXES: Final[tuple[CommentPrefix, ...]] = (
     CommentPrefix(
         "hash-prefix (Python / shell / YAML / TOML / Ruby)",
@@ -141,7 +147,15 @@ RULE_ANCHOR: Final[str] = "M13.1 why-not-what comments"
 
 @dataclass(frozen=True)
 class Finding:
-    """One commented-out-code block occurrence."""
+    """One block of commented-out code.
+
+    Attributes:
+        start_line: Its first line, counted from 1.
+        end_line: Its last line.
+        language: The language whose comment prefix matched.
+        line_count: How many lines it has.
+        rule: The rule the finding cites.
+    """
 
     start_line: int
     end_line: int
@@ -187,12 +201,15 @@ def _is_commented_code(stripped_body: str) -> bool:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find blocks of commented-out code in *content*.
 
-    Pre-conditions: `content` is the source body about to be emitted.
-    Post-conditions: `result.passed` is True iff no run of
-    `MIN_BLOCK_LINES` or more consecutive commented lines contains
+    A block is a run of at least ``MIN_BLOCK_LINES`` commented lines that holds
     code-shaped tokens.
+
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, whose extension gives the comment prefix, or
+            None for stdin.
 
     Returns:
         The report, with one finding per run of commented-out code.
@@ -205,11 +222,8 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     def flush(end_line: int) -> None:
         """Close the open commented-out run, recording it when long enough.
 
-        Pre-conditions: ``end_line`` is the 1-based line the run stopped at;
-        the enclosing ``run_start`` / ``run_length`` track the run in progress.
-        Post-conditions: a run of at least :data:`MIN_BLOCK_LINES` appends one
-        :class:`Finding`; a shorter run is discarded, so an isolated commented
-        line is never reported as commented-out code.
+        A run shorter than :data:`MIN_BLOCK_LINES` is discarded, so an isolated
+        commented line is never reported as commented-out code.
         """
         if run_start is not None and run_length >= MIN_BLOCK_LINES:
             findings.append(

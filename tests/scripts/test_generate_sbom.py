@@ -35,6 +35,7 @@ def test_wrappers_delegate_to_the_release_generator() -> None:
 
 
 def _dist(tmp_path: Path) -> Path:
+    """Return a folder with a small wheel and sdist of version 9.9.9."""
     dist = tmp_path / "dist"
     dist.mkdir()
     with zipfile.ZipFile(dist / "apothem-9.9.9-py3-none-any.whl", "w") as wheel:

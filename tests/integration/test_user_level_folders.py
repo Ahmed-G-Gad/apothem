@@ -71,6 +71,7 @@ _EXCLUDE = ["__pycache__", "*.pyc", "README.md", "AGENTS.md"]
 
 
 def _user_entries() -> list[InstallEntry]:
+    """Return the install entries whose targets are folders in the user's home."""
     support = "${USER_HOME}/.config/apothem"
     return [
         InstallEntry("rules/", f"{support}/rules/", "merge_tree_entries"),
@@ -180,6 +181,7 @@ def _tree(root: Path) -> dict[str, str]:
 
 
 def _home_tree() -> dict[str, str]:
+    """Return the digest of each file in the home's two shared folders, by path."""
     return {
         **{f".agents/{k}": v for k, v in _tree(user_home() / ".agents").items()},
         **{
@@ -755,10 +757,11 @@ def test_a_custom_codex_home_still_writes_the_user_home(
     assert (legacy / "SKILL.md").read_text("utf-8") == "pre-existing copy\n"
 
 
-# --- a failed install with its folder outside the home -------------------------
+# A failed install with its folder outside the home
 
 
 def _fail_the_data_step(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make the data step of an install raise, so the install stops after its files."""
     from apothem.harnesses._shared import install_driver_materialize as materialize
 
     def failing(*_args: object, **_kwargs: object) -> list:
@@ -833,7 +836,7 @@ def test_a_failed_install_removes_nothing_through_a_link_out_of_the_home(
     (outside / "skills" / "alpha").mkdir(parents=True)
     kept = outside / "skills" / "alpha" / "SKILL.md"
     kept.write_text("not ours\n", "utf-8")
-    # The operator swaps ~/.agents for a link while the install runs.
+    # The user swaps ~/.agents for a link while the install runs.
     _folder_link(user_home() / ".agents", outside)
     root = tmp_path / "elsewhere" / ".codex-work"
     gate = UserLevelGate.for_harness(
@@ -1013,7 +1016,7 @@ def test_the_real_codex_manifest_installs_into_the_user_home(tmp_path: Path) -> 
     assert (user_home() / ".config" / "apothem" / "rules").is_dir()
 
 
-# --- an interrupted write, a rollback of every holder, an unreadable ledger ------
+# An interrupted write, a rollback of every holder, an unreadable ledger
 
 
 def _fail_the_write_of(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
@@ -1159,7 +1162,7 @@ def test_a_failed_skill_write_leaves_no_half_written_folder(
     assert list(project.iterdir()) == []
     assert "alpha" not in _names(_skills())
     assert not [n for n in _names(_skills()) if n.endswith(".apothem-staging")]
-    # The retry finds nothing of its own to mistake for an operator's folder.
+    # The retry finds nothing of its own to mistake for a user's folder.
     run = _install("grok-build", project)
     assert not [r for r in run.results if r.operation == "skill_conflict"]
     assert _names(_skills()) == _FOLDERS
@@ -1286,7 +1289,7 @@ def test_an_unreadable_ledger_stops_a_rollback_before_it_changes_anything(
     assert _names(_skills()) == set()
 
 
-# --- content tokens in the shared corpus ------------------------------------------
+# Content tokens in the shared corpus
 
 _TOKENS = "root ${HARNESS_ROOT} project ${PROJECT_ROOT}\n"
 

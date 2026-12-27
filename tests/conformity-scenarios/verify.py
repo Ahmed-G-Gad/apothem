@@ -4,7 +4,7 @@ Iterates every fixture under ``fixtures/F-*-*/``, loads its
 ``expected-behavior.md`` frontmatter, and either records a
 per-fixture per-mandate verdict matrix from a sibling
 ``verdict.yml`` (when present) or emits a populated stub the
-operator fills during the live invocation per the spec's
+user fills during the live invocation per the spec's
 verification recipe.
 
 The driver is structurally split between two responsibilities:
@@ -81,7 +81,15 @@ class FixtureError(Exception):
 
 @dataclass(frozen=True, slots=True)
 class FixtureMeta:
-    """Static metadata extracted from a fixture's expected-behavior.md frontmatter."""
+    """Static metadata extracted from a fixture's expected-behavior.md frontmatter.
+
+    Attributes:
+        fixture_id: The fixture's id, such as ``F-1``.
+        title: What the fixture is about.
+        spec_source: The section of the spec that the fixture realizes.
+        mandates: The mandates it is judged against, such as ``M1``.
+        fixture_root: The fixture's folder.
+    """
 
     fixture_id: str
     title: str
@@ -92,7 +100,14 @@ class FixtureMeta:
 
 @dataclass(slots=True)
 class FixtureVerdict:
-    """Per-mandate verdict for a single fixture, loaded from sibling verdict.yml."""
+    """Per-mandate verdict for a single fixture, loaded from sibling verdict.yml.
+
+    Attributes:
+        fixture_id: The fixture's id.
+        per_mandate: Each mandate's verdict.
+        surfaced_gaps: The gaps that the verdict file lists.
+        notes: The verdict file's free text.
+    """
 
     fixture_id: str
     per_mandate: dict[str, str] = field(default_factory=dict)
@@ -271,11 +286,11 @@ def aggregate_verdict(
 ) -> dict[str, object]:
     """Produce the run-level verdict against the ratified thresholds.
 
-    When ``strict_run`` is True (per the I-09B operator override), the
-    pass-predicate requires every cell to be ``pass`` or
-    ``n/a (with reason)``; ``fail`` and ``pending`` cells fail the run.
+    When ``strict_run`` is True, the pass-predicate requires every cell to be
+    ``pass`` or ``n/a (with reason)``; ``fail`` and ``pending`` cells fail the
+    run.
     When ``strict_run`` is False, M4 + M5 + M8 + M13 are mandatory at
-    100% and the remaining bars admit ≥ 90% per the D4 default.
+    100% and the remaining bars admit ≥ 90%.
     """
     cells: list[tuple[str, str, str]] = []
     for meta in metas:
@@ -327,6 +342,7 @@ def render_summary(
 
 
 def main(argv: list[str]) -> int:
+    """Run the scenarios *argv* asks for and return the exit code."""
     parser = argparse.ArgumentParser(
         description="Conformity-fixture verification driver."
     )

@@ -76,13 +76,18 @@ def _used_by(users: list[str]) -> str:
 def kept_version_warning(
     paths: Iterable[str], users: Iterable[str]
 ) -> MaterializationResult | None:
-    """Return the warning for shared *paths* that keep the version an update wrote.
+    """Warn about shared paths that keep the version an update wrote.
 
     *users* names the installs that use that version; empty when none does and
     no backup of an earlier version was found.
 
+    Args:
+        paths: The paths.
+        users: The installs that use that version; empty when none does and no backup of
+            an earlier version was found.
+
     Returns:
-        One row for all the paths, or ``None`` when there are none.
+        One warning for all the paths, or None without paths.
     """
     listed = list(paths)
     if not listed:
@@ -134,8 +139,11 @@ def _unused_warning(paths: list[str]) -> MaterializationResult | None:
 class SharedReversal:
     """Decides what the rollback of one install does at each shared path."""
 
+    # The harness's user-level folders, and who else uses them.
     gate: UserLevelGate
+    # The install that is rolled back.
     record: LedgerRecord
+    # The install in place before it, or None.
     prior: LedgerRecord | None
     _in_use: list[str] = field(default_factory=list)
     _users: dict[str, None] = field(default_factory=dict)
@@ -149,12 +157,14 @@ class SharedReversal:
     def settle(
         self, recorded: LedgerTarget
     ) -> tuple[MaterializationResult | None, LedgerTarget]:
-        """Return the row that ends the work on *recorded*, or what to reverse there.
+        """Return what the rollback does at one recorded path.
+
+        Args:
+            recorded: The path's entry in the record that is rolled back.
 
         Returns:
-            The row and *recorded* when the path stays as it is; otherwise
-            ``None`` and the target to reverse, with the backup to restore
-            when another install took it.
+            A result and *recorded* when the path stays as it is. Otherwise None and the
+            entry to undo, with the backup to restore when another install took it.
         """
         path = recorded.path
         held = self.gate.retained(path)
@@ -205,11 +215,14 @@ class SharedReversal:
         return None, replace(recorded, backup_ref=_path_text(backup))
 
     def named(self, result: MaterializationResult) -> MaterializationResult:
-        """Return the row of a restore, named for what it put at the shared path.
+        """Name a restore after what it put at the shared path.
 
-        A version an install wrote is Apothem's own again, so the last install
-        that uses the path removes it. Anything else the backup held (a folder
-        of the user's that the install replaced) is not.
+        A version that an install wrote is Apothem's again, so the last install
+        that uses the path removes it. Anything else the backup held, such as a
+        folder of the user's that the install replaced, is not.
+
+        Args:
+            result: The restore's result.
 
         Returns:
             *result*, with the operation :data:`RESTORE_SHARED` for such a version.
@@ -225,11 +238,15 @@ class SharedReversal:
     def note_unused(
         self, recorded: LedgerTarget, result: MaterializationResult | None
     ) -> None:
-        """Note a path that holds a version no install uses once *recorded* is reversed.
+        """Note a path that is left with a version no install uses.
 
-        That is what Apothem found there and left (no *result*), or a version a
-        reversed install wrote that came back because the records no longer say
-        what stood there before it.
+        That is a version Apothem found there and left, or one of an undone
+        install that came back because the records no longer say what stood
+        there before.
+
+        Args:
+            recorded: The path's entry in the record that is rolled back.
+            result: What the rollback did there, or None when it did nothing.
         """
         path = recorded.path
         if self.gate.users(path) or self._prior_target(path) is not None:

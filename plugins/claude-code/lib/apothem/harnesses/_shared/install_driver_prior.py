@@ -19,12 +19,13 @@ from apothem.lib.install_ledger import LedgerTarget, OwnedEntry
 
 @dataclass(frozen=True)
 class _LegacyOwnership:
-    """Marker: the current install record predates ownership recording.
+    """Marks an install record from before owned entries were recorded.
 
-    ``retired`` lists entries an earlier release wrote at a location the
-    adapter no longer uses (for example the Hermes ``auxiliary.mcp`` slot);
-    they are removed, while they still hold the value that release wrote,
-    before the rest of the legacy equality rule applies.
+    Attributes:
+        retired: Entries an earlier release wrote at a place the adapter does not use
+            now, such as Hermes's ``auxiliary.mcp``. They are removed while they still
+            hold the value that release wrote, before the older rule, which compares
+            values, applies to the rest.
     """
 
     retired: tuple[OwnedEntry, ...] = ()
@@ -41,7 +42,7 @@ PriorOwnership = tuple[OwnedEntry, ...] | _LegacyOwnership
 
 #: Returns, for the owned entries (none for a target with no install record
 #: at this root yet) and the target's current text (``None`` when it has
-#: none), the entries to strip where the operator moved Apothem's own (for
+#: none), the entries to strip where the user moved Apothem's own (for
 #: example to OpenCode 2's ``mcp.servers``) or where Apothem wrote them under
 #: another spelling of the same folder.
 RelocatedFn = Callable[[tuple[OwnedEntry, ...], str | None], tuple[OwnedEntry, ...]]
@@ -54,13 +55,22 @@ def adjust_prior(
     relocated: RelocatedFn | None = None,
     current: str | None = None,
 ) -> PriorOwnership:
-    """Return *prior* with the entries to strip besides the recorded ones.
+    """Return what Apothem owned, with more entries to take out.
 
     *retired* attaches to a legacy (pre-ownership) record: an earlier release
     wrote those entries at a location the adapter no longer uses. *relocated*
     adds, to a recorded ownership or to a target with no record at this root
     yet, what it finds of Apothem's entries moved elsewhere in *current* (the
     target's text); they are stripped under the same exact-value rule.
+
+    Args:
+        prior: The recorded entries, or the marker of an older record.
+        retired: Entries to add to that marker (see :class:`_LegacyOwnership`).
+        relocated: Finds, in the file's text, Apothem's entries that were moved
+            elsewhere. They are added to recorded entries, or to none for a file without
+            a record at this root, and are taken out under the same rule: only while
+            they hold the exact value.
+        current: The file's text, or None.
 
     Returns:
         *prior* itself when there is nothing to add.
@@ -74,13 +84,18 @@ def adjust_prior(
 
 
 def current_target(harness_name: str, root: Path, target: Path) -> LedgerTarget | None:
-    """Return *target*'s entry in the current install record, if any.
+    """Return a file's entry in the current install record.
 
-    An unreadable ledger reads as "no record" here: the caller then treats the
-    target as freshly installed, which never removes operator content.
+    An unreadable ledger counts as no record. The caller then treats the file as
+    newly installed, which never removes the user's content.
+
+    Args:
+        harness_name: The adapter's folder name.
+        root: The folder the harness is installed in.
+        target: The file.
 
     Returns:
-        The entry, or ``None``.
+        The entry, or None.
     """
     try:
         record = install_ledger.current_install_record(harness_name, root=root)
@@ -93,7 +108,12 @@ def current_target(harness_name: str, root: Path, target: Path) -> LedgerTarget 
 
 
 def prior_ownership(harness_name: str, root: Path, target: Path) -> PriorOwnership:
-    """Return what Apothem owned in *target* before this pass.
+    """Return what Apothem owned in a file before this pass.
+
+    Args:
+        harness_name: The adapter's folder name.
+        root: The folder the harness is installed in.
+        target: The file.
 
     Returns:
         The recorded entries; empty when no record lists the file, and

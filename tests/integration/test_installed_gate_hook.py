@@ -3,9 +3,9 @@
 ``apothem install --harness claude-code`` copies the gate to
 ``~/.claude/.apothem/support/conformity/gate.py`` and registers it as a
 PreToolUse Write/Edit hook. The installed copy has no ``apothem`` package on
-its import path, so the gate used to die with ``ModuleNotFoundError`` on every
-Write and the harness treated the hook error as non-blocking: no conformity
-check ever ran. This test installs claude-code into an isolated ``HOME``, runs
+its import path. A gate that needs one dies with ``ModuleNotFoundError`` on every
+Write, and the harness treats a hook error as non-blocking, so no conformity
+check would run and nothing would say so. This test installs claude-code into an isolated ``HOME``, runs
 the registered command exactly as the harness would (no ``PYTHONPATH``), and
 expects exit 0 with a hook answer, and a --json run of the same command
 reports matchers that loaded without error.
@@ -31,6 +31,7 @@ pytestmark = pytest.mark.skipif(
 
 
 def _engine_env(home: Path) -> dict[str, str]:
+    """Return the environment for the CLI, with *home* as the home."""
     env = {
         key: value
         for key, value in os.environ.items()
@@ -43,6 +44,7 @@ def _engine_env(home: Path) -> dict[str, str]:
 
 
 def _engine(home: Path, *args: str) -> None:
+    """Run an ``apothem`` command that must succeed."""
     completed = subprocess.run(
         [sys.executable, "-m", "apothem", *args],
         env=_engine_env(home),
@@ -64,6 +66,7 @@ def installed_home(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def _gate_command(home: Path, matcher: str) -> list[str]:
+    """Return the command line the install registered for *matcher*."""
     settings = json.loads((home / ".claude" / "settings.json").read_text("utf-8"))
     for group in settings["hooks"]["PreToolUse"]:
         if group["matcher"] != matcher:
@@ -78,6 +81,7 @@ def _gate_command(home: Path, matcher: str) -> list[str]:
 def _run_hook(
     home: Path, argv: list[str], payload: dict[str, object]
 ) -> subprocess.CompletedProcess[str]:
+    """Run the registered command as Claude Code does, with *home* as the home."""
     env = {
         key: value
         for key, value in os.environ.items()

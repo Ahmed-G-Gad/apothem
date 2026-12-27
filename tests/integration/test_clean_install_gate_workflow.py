@@ -73,7 +73,7 @@ def test_windows_leg_uses_powershell_5_1_not_pwsh() -> None:
     windows_steps = [s for s in steps if "Windows" in s.get("name", "")]
     assert windows_steps, "the shell-compat job must have a Windows step"
     # `shell: powershell` is Windows PowerShell 5.1; `pwsh` would be 7+ and miss
-    # the `??`/5.1-floor regressions C4 guards against.
+    # syntax that 5.1 cannot parse, such as `??`.
     assert all(step.get("shell") == "powershell" for step in windows_steps)
 
 
@@ -143,7 +143,7 @@ def test_posix_leg_runs_a_bashism_gate() -> None:
 
 
 def test_entry_point_shim_smoke_covers_both_runners() -> None:
-    # UX-4: a real install must place an `apothem` command on PATH that runs the
+    # A real install must place an `apothem` command on PATH that runs the
     # bundled engine. The gate asserts the shim resolves and runs on both a POSIX
     # and a Windows runner (the dry-run smokes never reach the shim).
     steps = _load()["jobs"]["installer-shell-compat"]["steps"]
@@ -176,6 +176,7 @@ _INSTALL_RUN = re.compile(
 
 
 def _install_steps() -> list[tuple[str, str, dict]]:
+    """Return each workflow step that installs Apothem: file, job and step."""
     found: list[tuple[str, str, dict]] = []
     for workflow in sorted((_REPO_ROOT / ".github" / "workflows").glob("*.yml")):
         doc = yaml.safe_load(workflow.read_text(encoding="utf-8"))

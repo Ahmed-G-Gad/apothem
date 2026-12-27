@@ -174,7 +174,15 @@ _DATED_PURPOSE_RE: Final[re.Pattern[str]] = re.compile(r"^([a-z]+)-\d{4}-\d{2}-\
 
 @dataclass(frozen=True)
 class Finding:
-    """One plan-suite structural violation."""
+    """One break of the plan-suite structure.
+
+    Attributes:
+        suite: The plan suite's folder name.
+        path: The file or folder, relative to the suite's folder.
+        issue: The kind of problem.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     suite: str
     path: str
@@ -185,7 +193,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single ``.apothem/plans/`` sweep."""
+    """Aggregated walk result for a single ``.apothem/plans/`` sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        suite_count: How many plan suites it found.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -587,13 +603,13 @@ def _check_plans_tree(plans_root: Path, label: str, findings: list[Finding]) -> 
 
 
 def check(root: Path) -> GrepResult:
-    """Walk every suite under the canonical project-local plans tree.
+    """Check the structure of every plan suite of the project.
 
-    The sole canonical project-local plans location is ``<root>/.apothem/plans``
-    (the shared Apothem working directory's plans child); a legacy
-    ``<root>/.plans`` tree is no longer canonical — operators upgrade it via
-    ``apothem migrate-workspace``. Suites under the canonical tree are validated,
-    flagging structural violations.
+    Plan suites live in ``<root>/.apothem/plans`` only. A ``<root>/.plans`` tree
+    is a legacy one, which ``apothem migrate-workspace`` moves.
+
+    Args:
+        root: The project root.
 
     Returns:
         The report; ``suite_count`` is 0 when there is no plans folder.
@@ -615,6 +631,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

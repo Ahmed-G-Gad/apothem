@@ -88,7 +88,7 @@ def test_shipped_denylist_is_digest_only() -> None:
 def test_no_repository_file_carries_a_denylisted_token() -> None:
     # The validator reads authored surfaces only, so it misses a token that
     # returns in a test, a fixture, a README or a template. No file in
-    # the repository needs a plaintext token now, so this scan of every
+    # the repository needs a plaintext token, so this scan of every
     # tracked or new text file exempts nothing, the denylist included. A
     # failure names the file and line, never the matched text.
     if not (_REPO_ROOT / ".git").exists():
@@ -347,7 +347,7 @@ def test_digest_matcher_has_line_parity_with_plaintext_regex() -> None:
     ids=["word-run-then-dot", "hyphen-then-word-run", "dot-hyphen-run"],
 )
 def test_long_lines_scan_in_linear_time(line: str) -> None:
-    # A pattern that backtracks over a long word run took about 20 s on a
+    # A pattern that backtracks over a long word run takes about 20 s on a
     # 50,000-character line; a linear scan takes milliseconds.
     denylist = rtg._load_denylist()
     started = time.perf_counter()

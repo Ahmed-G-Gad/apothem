@@ -140,6 +140,7 @@ def _installs_directory(entry: HarnessRegistryEntry, prefix: str) -> bool:
 
 
 def _citations(bodies: list[Path], anchor: Path) -> list[str]:
+    """Return each support file that *bodies* cite, leaving out those of *anchor*."""
     found: list[str] = []
     for body in bodies:
         if body == anchor:
@@ -227,7 +228,7 @@ def test_citations_resolve_against_the_announced_directories(
     )
 
 
-# --- The rule-index sentence -------------------------------------------------
+# The rule-index sentence
 
 
 def _rules_layout(base: Path | None = None) -> CorpusLayout:
@@ -283,7 +284,7 @@ def test_install_without_support_files_claims_none(
     entry: HarnessRegistryEntry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _install(entry, tmp_path, monkeypatch)
-    # The instruction files; GLM's provider TOML is operator configuration.
+    # The instruction files; GLM's provider TOML is user configuration.
     for body in (path for path in _bodies(tmp_path) if path.suffix != ".toml"):
         text = body.read_text(encoding="utf-8")
         assert ANNOUNCEMENT_HEADING not in text, body

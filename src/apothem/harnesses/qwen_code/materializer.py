@@ -197,15 +197,18 @@ def _qwen_hooks(python_bin: str) -> dict[str, list[dict[str, object]]]:
 
 
 def materialize_native_config(profile: dict[str, Any]) -> str:
-    """Render the qwen-code native configuration from *profile*.
+    """Render the Qwen Code configuration.
 
-    Renders the co-author switches (off), the hook wiring, and the profile's
-    MCP inventory into qwen's native ``mcpServers`` surface. It writes no
+    It turns the co-author switches off and holds the hooks and the profile's
+    MCP servers in Qwen Code's ``mcpServers`` form. It has no
     ``context.fileName``: Qwen Code reads ``QWEN.md`` and ``AGENTS.md`` by
     default, and a value there replaces that list.
 
+    Args:
+        profile: The shared profile.
+
     Returns:
-        The JSON text for ``output_path``, ending with a newline.
+        The JSON text, ending with a newline.
     """
     for_harness = coerce_profile(profile).for_harness("qwen-code")
     python_bin = resolve_python_bin().as_posix()
@@ -213,7 +216,7 @@ def materialize_native_config(profile: dict[str, Any]) -> str:
         # Human-only authorship: Qwen Code credits itself on commits and pull
         # requests unless these switches are off. They are defaults, not
         # enforced values: the install (install.py render_config) leaves out a
-        # switch the operator already set, so a user who wants the credit
+        # switch the user already set, so a user who wants the credit
         # keeps it, and uninstall leaves that value in place.
         CO_AUTHOR_PATH[0]: {
             CO_AUTHOR_PATH[1]: dict.fromkeys(CO_AUTHOR_SWITCHES, False),
@@ -230,14 +233,17 @@ def materialize_native_config(profile: dict[str, Any]) -> str:
 
 
 def retired_entries(profile: dict[str, Any]) -> tuple[OwnedEntry, ...]:
-    """Return the context setting earlier releases wrote, whatever the *profile*.
+    """Return the context setting that earlier releases wrote.
 
-    Qwen Code reads ``QWEN.md`` and ``AGENTS.md`` by default, and a
-    ``context.fileName`` value replaces that list, so the setting kept every
-    project's ``AGENTS.md`` from loading.
+    Qwen Code reads ``QWEN.md`` and ``AGENTS.md`` by default. The
+    ``context.fileName`` value replaced that list, so no project's ``AGENTS.md``
+    was loaded.
+
+    Args:
+        profile: Not used; the setting was the same for every profile.
 
     Returns:
-        The setting and the mapping that held it.
+        The setting, and the mapping that held it.
     """
     del profile
     return (
@@ -247,9 +253,13 @@ def retired_entries(profile: dict[str, Any]) -> tuple[OwnedEntry, ...]:
 
 
 def drop_co_author_switches(config: dict[str, Any], names: Collection[str]) -> None:
-    """Take the co-author switches in *names* out of a rendered *config*.
+    """Take co-author switches out of a rendered configuration.
 
-    A mapping this leaves empty goes too, so the merge never writes one.
+    A mapping this leaves empty goes too, so that the merge never writes one.
+
+    Args:
+        config: The configuration, which is changed.
+        names: The switches.
     """
     section, key = CO_AUTHOR_PATH
     switches = config[section][key]

@@ -6,11 +6,10 @@ runs against a sandbox checkout: the script under ``scripts/dev/`` beside a copy
 of ``src/apothem`` with its goldens deleted, so a run rewrites the sandbox and
 never this checkout.
 
-The scripts once resolved ``apothem`` from ``PATH`` first. The installer's shim
-there puts the installed engine's ``src/`` first on ``PYTHONPATH``, so the
-goldens came from the installed engine rather than the checkout. With an engine
-predating the single-newline fix installed, both scripts wrote a trailing blank
-line into every golden and still reported success. Here a stale ``apothem``
+The scripts must not resolve ``apothem`` from ``PATH``. The installer's shim there
+puts the installed engine's ``src/`` first on ``PYTHONPATH``, so the goldens would
+come from the installed engine rather than the checkout, and the scripts would
+still report success. Here a stale ``apothem``
 sits first on ``PATH`` and must never be consulted, and a broken entry point in
 the sandbox must be the one that runs.
 """
@@ -39,6 +38,7 @@ _Runner = Callable[[Path, dict[str, str]], subprocess.CompletedProcess[str]]
 
 
 def _run_sh(script: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run the shell script with only *env* as its variables."""
     assert _BASH is not None
     return subprocess.run(
         [_BASH, str(script)],
@@ -53,6 +53,7 @@ def _run_sh(script: Path, env: dict[str, str]) -> subprocess.CompletedProcess[st
 
 
 def _run_ps1(script: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run the PowerShell script with only *env* as its variables."""
     assert _PWSH is not None
     return subprocess.run(
         [

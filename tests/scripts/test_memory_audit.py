@@ -199,7 +199,7 @@ class TestAuditTree:
 
 
 class TestFormatFinding:
-    """Rendering one finding for the operator.
+    """Rendering one finding for the user.
 
     Covers that the severity marker and the tree-relative path are both
     rendered.

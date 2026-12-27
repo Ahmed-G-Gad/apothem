@@ -1,12 +1,11 @@
 """Move every version anchor in the repository to one new release version.
 
-Why this script exists. The release version lives in more than a dozen
-hand-maintained places: the Python packaging manifest, the npm, site and VS
-Code package manifests, the Gemini, Qwen, Codex, Grok Build and Antigravity
-manifests, the Claude Code marketplace, the citation file, the security support table and
-the CHANGELOG. The parity tests catch a missed file, but
-nothing performed the bump, so every release was a manual multi-file edit and
-a runbook-faithful maintainer hit red CI.
+Why this script exists. The release version stands in more than a dozen files
+that are kept by hand: the Python packaging manifest, the npm, site and VS Code
+package manifests, the Gemini, Qwen, Codex, Grok Build and Antigravity
+manifests, the Claude Code marketplace, the citation file, the security support
+table and the CHANGELOG. The parity tests catch a file that was missed. This
+script changes them all at once.
 
 What it does, in order:
 
@@ -236,6 +235,7 @@ def _bump_pyproject(text: str, new: str) -> str:
 
 
 def _bump_citation(text: str, new: str, date: str) -> str:
+    """Put the version and the date into the text of ``CITATION.cff``."""
     text, versions = re.subn(
         r'^(\s*version:\s*")[^"]*(")', rf"\g<1>{new}\g<2>", text, flags=re.MULTILINE
     )
@@ -309,6 +309,7 @@ def _bump_security(text: str, new: str) -> tuple[str, list[str]]:
 def _text_step(
     root: Path, rel: str, transform: Callable[[str], str]
 ) -> tuple[str, tuple[str, str]] | None:
+    """Compute a file's change as ``(path, (before, after))``; None without the file."""
     path = root / rel
     if not path.is_file():
         return None
@@ -367,6 +368,7 @@ def plan(
 
 
 def _write(root: Path, changes: dict[str, tuple[str, str]]) -> list[str]:
+    """Write the files that change, with LF line endings, and return their paths."""
     written: list[str] = []
     for rel, (before, after) in changes.items():
         if before == after:
@@ -378,6 +380,11 @@ def _write(root: Path, changes: dict[str, tuple[str, str]]) -> list[str]:
 
 
 def _regenerate(root: Path) -> int:
+    """Run the commands that rebuild generated files; return 1 at the first that fails.
+
+    A program this machine lacks is skipped, and the command to run by hand is
+    printed.
+    """
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join(
         part for part in (str(root / "src"), env.get("PYTHONPATH", "")) if part

@@ -72,9 +72,7 @@ def _step_ordinals(result: split_mod.SplitSkill) -> list[int]:
     )  # type: ignore[union-attr]
 
 
-# --------------------------------------------------------------------------
 # Classification, names, digests
-# --------------------------------------------------------------------------
 
 
 def test_kind_is_cut_at_the_first_separator() -> None:
@@ -273,9 +271,7 @@ def test_seed_sections_move_with_the_cited_trigger() -> None:
     )
 
 
-# --------------------------------------------------------------------------
 # Markdown scanning
-# --------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -332,9 +328,7 @@ def test_the_rule_after_a_moved_step_stays_in_skill_md() -> None:
     assert "---" not in reference
 
 
-# --------------------------------------------------------------------------
 # Workflow steps
-# --------------------------------------------------------------------------
 
 
 def test_steps_move_largest_first_until_the_file_fits() -> None:
@@ -486,9 +480,7 @@ def test_numbered_items_inside_fences_are_ignored() -> None:
     assert [u.title for u in sections[0].units] == ["1. **Real.**"]
 
 
-# --------------------------------------------------------------------------
 # Last resort
-# --------------------------------------------------------------------------
 
 _LAST_RESORT_BODY = (
     "\n# H\n\n## Role\n\nr\n\n## Instructions\n\n- **First.** i\n\n"
@@ -538,9 +530,7 @@ def test_unclassified_kinds_stay_inline() -> None:
     assert result.references == {}
 
 
-# --------------------------------------------------------------------------
 # Inputs, outputs, reversal
-# --------------------------------------------------------------------------
 
 
 def test_a_minimal_command_passes_through_unchanged() -> None:
@@ -623,9 +613,7 @@ def test_stub_grammars_match_what_the_splitter_writes() -> None:
     assert BLOCK_STUB.search(block.skill)
 
 
-# --------------------------------------------------------------------------
 # The corpus
-# --------------------------------------------------------------------------
 
 
 @cache

@@ -1,8 +1,8 @@
-"""UX-3 regression: post-init personalize nudge + placeholder-identity advisory.
+"""The nudge to personalize a new profile, and the placeholder-identity advisory.
 
 ``profile init`` writes a scaffold whose identity fields still hold shipped
 placeholder values ("Example User", "dev@example.invalid", "example-user"). The
-command nudges the operator to personalize them, and any later install/update
+command nudges the user to personalize them, and any later install/update
 run against a still-placeholder profile surfaces a single advisory note — never
 blocking, since identity is never fabricated or coerced. The ``--format json``
 envelope carries the advisory entry instead of a printed nudge.

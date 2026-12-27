@@ -1,11 +1,11 @@
 """Structured-value merge for operator-owned JSON / YAML configs.
 
-The key-merge primitives the install path folds Apothem's managed values into an
-operator's config with (the overlay merge, the hook-handler merge, the list
-union), plus the lossless-rewrite guard: an operator file that does not parse,
+The key-merge primitives the install path folds Apothem's managed values into a
+user's config with (the overlay merge, the hook-handler merge, the list
+union), plus the lossless-rewrite guard: a user file that does not parse,
 or that parses only as JSONC / JSON5 / commented YAML, is left byte-identical
 when the merge changes no value and refused (``config.unparseable``) when it
-would, so a re-serialization never silently drops the operator's comments or
+would, so a re-serialization never silently drops the user's comments or
 syntax.
 """
 
@@ -92,9 +92,9 @@ def is_apothem_contract_command(command: str) -> bool:
     dispatch.py --contract <id>``. That path and that argument together are what
     Apothem writes, so the test reads the command text alone: it does not depend
     on the project root the command was written under, which a renamed, moved or
-    freshly cloned project changes, and it does not match an operator's own script
+    freshly cloned project changes, and it does not match a user's own script
     that merely shares the name ``hooks/dispatch.py``, or the module spellings
-    ``python -m apothem.conformity.gate`` an operator may run on purpose.
+    ``python -m apothem.conformity.gate`` a user may run on purpose.
     """
     return (
         mentions_native_dispatcher(command)
@@ -108,25 +108,25 @@ def is_apothem_hook(
     harness_root: Path | None = None,
     project_scope: bool = False,
 ) -> bool:
-    """Return True when a hook handler belongs to Apothem's managed surface.
+    """Tell whether a hook handler is Apothem's.
 
-    With *harness_root*, ownership is exact: the handler must run one of
-    Apothem's installed scripts (``.../hooks/dispatch.py`` or
-    ``.../conformity/gate.py``) at a path under that harness root (current or
-    earlier layout, resolved or as the unrendered ``${HARNESS_ROOT}`` token),
-    or invoke Apothem's hook modules by name. An operator's own
-    ``/elsewhere/hooks/dispatch.py`` is not Apothem's and survives install and
-    uninstall. Without a root, the legacy substring check applies.
-
-    With *project_scope* (a project-scope install, whose root is the operator's
-    whole repository), the root is not consulted at all: the handler is Apothem's
-    only when :func:`is_apothem_contract_command` says it runs the native
-    dispatcher. The user-scope test would take any ``<project>/**/hooks/
-    dispatch.py`` or ``python -m apothem.conformity.gate`` the operator wrote for
-    their own use.
+    Args:
+        handler: The handler.
+        harness_root: The harness folder of the install. The handler must then run one
+            of Apothem's scripts (``.../hooks/dispatch.py`` or
+            ``.../conformity/gate.py``) below that folder, in the current or an earlier
+            layout, resolved or with the unfilled ``${HARNESS_ROOT}`` token, or call
+            Apothem's hook modules by name. A ``/elsewhere/hooks/dispatch.py`` of the
+            user's stays. Without the folder a handler counts when its text holds one of
+            Apothem's markers.
+        project_scope: Whether the install is in a project, whose root is the user's
+            whole repository. The root then does not count, and only
+            :func:`is_apothem_contract_command` decides. The test for a harness folder
+            would also take a ``<project>/**/hooks/dispatch.py`` or ``python -m
+            apothem.conformity.gate`` that the user wrote for their own use.
 
     Returns:
-        ``False`` for anything that is not a mapping.
+        False also for anything that is not a mapping.
     """
     if not isinstance(handler, dict):
         return False
@@ -236,10 +236,14 @@ _REPLACED_KEYS: Final[tuple[tuple[str, str], ...]] = (
 def without_replacing_keys(
     existing: dict[str, object], incoming: dict[str, object]
 ) -> dict[str, object]:
-    """Drop from *incoming* each key that would overrule an operator's older one.
+    """Drop each new key that would overrule an older spelling the user set.
 
-    An operator who set only the older spelling has made the choice; adding the
-    newer key beside it would override that value without changing its text.
+    A user who set only the older spelling has made the choice. The newer key
+    beside it would overrule that value without changing its text.
+
+    Args:
+        existing: The user's keys.
+        incoming: The keys to add.
 
     Returns:
         A new mapping with the keys that remain.
@@ -255,7 +259,7 @@ def without_replacing_keys(
 def _merge_json_settings(
     existing: object, incoming: object, *, harness_root: Path | None = None
 ) -> object:
-    """Merge JSON settings while preserving operator-authored keys."""
+    """Merge JSON settings while preserving user-authored keys."""
     if isinstance(existing, dict) and isinstance(incoming, dict):
         incoming = without_replacing_keys(existing, incoming)
     return _merge_json_values(
@@ -316,7 +320,7 @@ def _merge_json_values(
     return existing
 
 
-#: Structured error code a refused operator-config write carries in its
+#: Structured error code a refused user-config write carries in its
 #: result ``detail`` (and the CLI surfaces as the error envelope's ``code``).
 CONFIG_UNPARSEABLE_CODE: Final[str] = "config.unparseable"
 
@@ -326,16 +330,16 @@ _YAML_COMMENT_RE: Final[re.Pattern[str]] = re.compile(r"(?:^|\s)#", re.MULTILINE
 
 
 class _LossyRewriteError(ValueError):
-    """The merge would have to rewrite an operator config it cannot round-trip.
+    """The merge would have to rewrite a user config it cannot round-trip.
 
-    Raised when the operator's file does not parse, or when it parses only as
+    Raised when the user's file does not parse, or when it parses only as
     JSONC / JSON5 / commented YAML and the merge must change a value: a
-    strict re-serialization would drop the operator's comments or syntax, so
+    strict re-serialization would drop the user's comments or syntax, so
     the write is refused and the file is left untouched.
     """
 
     def __init__(self, reason: str, fix: str) -> None:
-        """Record the operator-facing *reason* and *fix*."""
+        """Record the user-facing *reason* and *fix*."""
         super().__init__(reason)
         self.reason = reason
         self.fix = fix
@@ -352,7 +356,7 @@ def _changed_top_keys(existing: object, merged: object) -> list[str]:
 def _lossy_rewrite(
     target: Path, kind: str, plain_format: str, existing: object, merged: object
 ) -> _LossyRewriteError:
-    """Build the refusal for a rewrite that would lose the operator's *kind*."""
+    """Build the refusal for a rewrite that would lose the user's *kind*."""
     keys = ", ".join(_changed_top_keys(existing, merged)) or "(none)"
     return _LossyRewriteError(
         f"{target} carries {kind}, which rewriting it would lose",
@@ -362,7 +366,7 @@ def _lossy_rewrite(
 
 
 #: YAML headers earlier releases wrote. A file that starts with one holds no
-#: comment of the operator's there, and the next rewrite replaces it.
+#: comment of the user's there, and the next rewrite replaces it.
 _RETIRED_YAML_HEADERS: Final[tuple[str, ...]] = (
     "# hermes configuration — managed by Apothem\n"
     "# Do not edit manually; run `apothem update --harness hermes` to regenerate.\n",
@@ -372,8 +376,8 @@ _RETIRED_YAML_HEADERS: Final[tuple[str, ...]] = (
 def _yaml_has_operator_comments(existing_text: str, managed_header: str) -> bool:
     """Return True when *existing_text* carries comments Apothem did not write.
 
-    Apothem's own leading header (re-prepended on every merge) is not an
-    operator comment, so it is ignored when the file starts with it. So is a
+    Apothem's own leading header (re-prepended on every merge) is not a
+    user comment, so it is ignored when the file starts with it. So is a
     header an earlier release wrote (:data:`_RETIRED_YAML_HEADERS`).
     """
     body = existing_text
@@ -410,7 +414,7 @@ def _refused_result(
     *,
     source: Path | None = None,
 ) -> MaterializationResult:
-    """Return the ``error`` result for a refused operator-config rewrite."""
+    """Return the ``error`` result for a refused user-config rewrite."""
     return _with_detail(
         _result("error", operation, target, refusal.reason, source=source),
         {**detail, "code": CONFIG_UNPARSEABLE_CODE, "fix": refusal.fix},
@@ -423,7 +427,7 @@ def _merged_bytes(target: Path, before: str | None, merged: str) -> bytes:
     :func:`_read_existing` reads in text mode, so a CRLF file arrives with LF
     line endings and the merge compares LF text. When the merge changes
     nothing, the target's own bytes are returned, so the no-op check sees the
-    file as it is and leaves the operator's line endings alone. They are
+    file as it is and leaves the user's line endings alone. They are
     returned only while they still read as *before*: a file changed after it
     was read gets the merged text, in the file's own line endings (see
     :func:`in_own_newlines`).
@@ -437,11 +441,15 @@ def _merged_bytes(target: Path, before: str | None, merged: str) -> bytes:
 
 
 def in_own_newlines(target: Path, text: str) -> bytes:
-    """Return *text* as bytes, ending its lines as the file at *target* does.
+    """Return text as bytes, with the line endings the file already has.
 
-    CRLF when every line of the file ends in it, so a write into a file saved on
-    Windows changes only the lines it is about. LF otherwise: for a file that
-    mixes the two, and for one that is absent or cannot be read.
+    They are CRLF when every line of the file ends in it, so that a write into a
+    file saved on Windows changes only the lines it is about. They are LF for a
+    file that mixes the two, that does not exist or that cannot be read.
+
+    Args:
+        target: The file.
+        text: The text to write.
 
     Returns:
         The bytes to write to *target*.

@@ -4,7 +4,7 @@ The write guard follows a link at ``~/.config`` for an install root below it,
 OpenCode's folder or a ``CODEX_HOME`` there, when the link stays inside the
 home. It still refuses a link that leaves the home, and a link at or below
 the install root. A link may take a write out of the home only where the
-operator names the folder outside it through ``XDG_CONFIG_HOME``. Creating a
+user names the folder outside it through ``XDG_CONFIG_HOME``. Creating a
 symbolic link needs a privilege some Windows hosts lack, so there each link
 is a junction, which the guard also sees as a link; the cases that need a
 symbolic link itself (a link loop) run on POSIX only.
@@ -145,7 +145,7 @@ def test_a_first_run_through_a_link_leaving_the_home_writes_nothing(
 def test_an_xdg_config_home_in_the_home_leading_out_of_it_is_refused(
     spelling: str, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The variable is spelled inside the home, so the operator did not name
+    # The variable is spelled inside the home, so the user did not name
     # the folder outside it. With ~/a/b the link sits above the folder the
     # write guard's walk starts from.
     outside = tmp_path / "outside"
@@ -355,6 +355,7 @@ def test_config_root_never_raises(home: Path, monkeypatch: pytest.MonkeyPatch) -
 
 
 def _read_only_commands_exit_zero() -> None:
+    """Check that each command that only reads ends without an error."""
     runner = CliRunner()
     for args in (
         ["status"],

@@ -30,9 +30,7 @@ for _p in (_AUDIT_DIR,):
 
 import scan_plan_leakage as splm  # noqa: E402
 
-# ---------------------------------------------------------------------
 # Helpers.
-# ---------------------------------------------------------------------
 
 
 def _scan_text(text: str, rel: str = "sample.md") -> list[splm.Hit]:
@@ -48,9 +46,7 @@ def _signals(hits: list[splm.Hit]) -> set[str]:
     return {h.signal.split(":", 1)[0] for h in hits}
 
 
-# ---------------------------------------------------------------------
 # Per-category positive samples.
-# ---------------------------------------------------------------------
 
 
 def test_stage_label_positive() -> None:
@@ -104,9 +100,7 @@ def test_audit_finding_id_positive() -> None:
     assert any(h.signal.startswith("plan-internal-id") for h in hits)
 
 
-# ---------------------------------------------------------------------
 # Negative samples (tight scoping).
-# ---------------------------------------------------------------------
 
 
 def test_lowercase_phase_in_prose_does_not_fire() -> None:
@@ -135,9 +129,7 @@ def test_natural_M_token_does_not_fire() -> None:
     assert not any(h.signal.startswith("plan-internal-id") for h in hits)
 
 
-# ---------------------------------------------------------------------
 # Exemptions.
-# ---------------------------------------------------------------------
 
 
 def test_self_filename_is_exempt() -> None:
@@ -152,9 +144,7 @@ def test_changelog_is_exempt() -> None:
     assert splm._is_exempt("docs/CHANGELOG.md")
 
 
-# ---------------------------------------------------------------------
 # Path-mode CLI.
-# ---------------------------------------------------------------------
 
 
 def test_path_mode_json_output_is_valid(tmp_path: Path) -> None:
@@ -238,9 +228,7 @@ def test_inventory_mode_missing_inventory_returns_error(
     assert rc == 1
 
 
-# ---------------------------------------------------------------------
 # Integration: scanner does not flag itself when walked.
-# ---------------------------------------------------------------------
 
 
 def test_scanner_self_skip_when_walked(tmp_path: Path) -> None:

@@ -5,7 +5,7 @@ install registers Apothem's SessionStart and PostToolUse in the local override
 ``<project>/.devin/config.local.json`` and puts the dispatcher in the support tree
 under ``<project>/.apothem/support/windsurf/hooks/``. These tests drive the real
 manifest with the user home isolated per test (``tests/conftest.py``) and assert
-the exact bytes written, that the operator's own entries survive every step, that
+the exact bytes written, that the user's own entries survive every step, that
 an uninstall removes the Apothem handlers by what their command runs, with or
 without an install record, and that the SessionStart command is silent the second
 time it runs in one session.
@@ -65,6 +65,7 @@ def _load(project: Path) -> dict[str, object]:
 
 
 def _commands(config: dict[str, object]) -> list[str]:
+    """Return the command of every hook in *config*."""
     hooks = config["hooks"]
     assert isinstance(hooks, dict)
     return [
@@ -76,6 +77,7 @@ def _commands(config: dict[str, object]) -> list[str]:
 
 
 def _write_operator_file(project: Path) -> dict[str, object]:
+    """Write a hook file with the user's own permissions and two hooks; return it."""
     operator: dict[str, object] = {
         "permissions": {"allow": ["read(./docs)"]},
         "hooks": {
@@ -106,7 +108,7 @@ def _run(command: str, payload: dict[str, object], project: Path, state: Path) -
     return done.stdout
 
 
-# --- what is written -------------------------------------------------------------
+# What is written
 
 
 def test_install_writes_the_exact_registration(tmp_path: Path) -> None:
@@ -188,7 +190,7 @@ def test_the_hook_files_stay_out_of_the_shared_config(tmp_path: Path) -> None:
     assert _config(project).is_file()
 
 
-# --- the commands, run the way Devin runs them -----------------------------------
+# The commands, run the way Devin runs them
 
 
 def test_the_registered_commands_work_when_run_the_way_devin_runs_them(
@@ -262,7 +264,7 @@ def test_session_start_speaks_once_per_session(tmp_path: Path) -> None:
 
 
 def test_the_registered_commands_stay_silent_and_fail_open(tmp_path: Path) -> None:
-    # A hook that cannot read its input, or that an operator switched off, must
+    # A hook that cannot read its input, or that a user switched off, must
     # still exit 0 and say nothing Devin could mistake for a decision.
     project = _project(tmp_path)
     _adapter().install({}, project=project)
@@ -299,7 +301,7 @@ def test_the_registered_commands_stay_silent_and_fail_open(tmp_path: Path) -> No
         assert disabled.stdout == ""
 
 
-# --- the operator's entries ------------------------------------------------------
+# The user's entries
 
 
 def test_operator_hooks_and_keys_survive_install_update_and_uninstall(
@@ -312,7 +314,7 @@ def test_operator_hooks_and_keys_survive_install_update_and_uninstall(
     _adapter().install({}, project=project)
     merged = _load(project)
     assert merged["permissions"] == operator["permissions"]
-    # The operator's handler stays first under its (empty) matcher; Apothem's
+    # The user's handler stays first under its (empty) matcher; Apothem's
     # follows it.
     post = merged["hooks"]["PostToolUse"]
     assert len(post) == 1
@@ -330,7 +332,7 @@ def test_operator_hooks_and_keys_survive_install_update_and_uninstall(
     _adapter().uninstall(project=project)
     assert _load(project) == operator
     assert not _support(project).exists()
-    # The operator's file is restored to the keys it had; only whitespace may differ.
+    # The user's file is restored to the keys it had; only whitespace may differ.
     assert (
         original.decode("utf-8").split()
         == _config(project).read_text(encoding="utf-8").split()
@@ -411,7 +413,7 @@ def test_a_registration_that_cannot_be_rewritten_losslessly_is_refused(
     assert _config(project).read_text(encoding="utf-8") == commented
 
 
-# --- the support trees of the adapters that share a project ----------------------
+# The support trees of the adapters that share a project
 
 
 def test_each_adapter_keeps_its_own_support_tree(tmp_path: Path) -> None:
@@ -432,7 +434,7 @@ def test_each_adapter_keeps_its_own_support_tree(tmp_path: Path) -> None:
     assert _adapter("kiro").is_installed(project=project) is True
 
 
-# --- preview and verify ------------------------------------------------------------
+# Preview and verify
 
 
 def test_dry_run_writes_nothing_and_previews_the_rendered_registration(
@@ -462,7 +464,7 @@ def test_verify_reads_the_registration(tmp_path: Path) -> None:
     assert adapter.verify(project=project) is False
 
 
-# --- the manifest ------------------------------------------------------------------
+# The manifest
 
 
 def test_the_manifest_entries_for_hooks() -> None:

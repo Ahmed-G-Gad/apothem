@@ -97,7 +97,7 @@ def _check(
 def _update_command(harness: str, project: Path | None = None) -> str | None:
     """Return the ``update`` command line; a project-scope harness names its root.
 
-    The root is quoted for the operator's shell (:func:`shell_quoted`, the
+    The root is quoted for the user's shell (:func:`shell_quoted`, the
     helper every printed command uses). ``None`` when those quotes cannot
     carry it.
     """
@@ -141,7 +141,7 @@ def _unchecked_fix(
     # hook folder, keeps its own fix: an update keeps such a file as it is.
     if reason in hooks.fixes:
         return hooks.fixes[reason]
-    # A link the operator did not make is removed, then the update runs.
+    # A link the user did not make is removed, then the update runs.
     if reason in hooks.update_leads:
         return _update_fix(name, project, lead=hooks.update_leads[reason])
     # Run under the same Python, an update would record that Python inside the
@@ -458,7 +458,15 @@ def _ledger_unreadable(
 
 @dataclass(frozen=True)
 class _ProfileCheck:
-    """The shared-profile check: whether it exists, validates, and why not."""
+    """What doctor found out about the shared profile.
+
+    Attributes:
+        path: The profile file.
+        exists: Whether it is there.
+        valid: Whether it can be used; None when it is not there.
+        error: Why it cannot be used.
+        error_code: The code of that problem.
+    """
 
     path: Path
     exists: bool

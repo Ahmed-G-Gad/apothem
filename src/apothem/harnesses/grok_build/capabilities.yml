@@ -11,11 +11,11 @@
 # for the terminal app (project scope only). Grok Build delegates to subagents
 # natively (docs.grok.com/build/agents-window/subagents). It registers one hook,
 # sessionStart (the session bootstrap, whose additional_context the desktop app
-# adds to the conversation), in the operator's project hook file
+# adds to the conversation), in the user's project hook file
 # .cursor/hooks.json, which both apps read, merged by command text, with the
 # scripts under .apothem/support/grok-build/hooks/; no tool-event hook is
 # registered in this version. The Grok Build plugin mechanism is
-# operator-driven.
+# user-driven.
 
 mcp_servers:
   - user-scope-~/.cursor/mcp.json

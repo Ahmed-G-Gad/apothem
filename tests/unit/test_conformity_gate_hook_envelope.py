@@ -1,10 +1,9 @@
 """The conformity gate's ``--hook`` mode answers in the hook envelope.
 
 Claude Code reads a ``PreToolUse`` hook's stdout as a JSON envelope and drops
-the stderr of a hook that exits 0. The gate runs advisory by default, so it
-exits 0: findings it wrote only to stderr never reached the model, and the
-report it printed on stdout was not an envelope. These tests pin the hook
-output:
+the stderr of a hook that exits 0. The gate runs advisory by default, so it exits
+0, and findings written only to stderr would never reach the model. These tests
+pin the hook output:
 
 * an advisory finding is printed as ``hookSpecificOutput.additionalContext``
   (plus a one-line ``systemMessage``), bounded in size, with nothing on stderr;
@@ -41,6 +40,7 @@ _TRIPWIRE: Final[str] = "try:\n    pass\nexcept:\n    pass\n"
 
 
 def _load_gate() -> ModuleType:
+    """Load the gate from its file, as a hook that runs the file does."""
     spec = importlib.util.spec_from_file_location(_MODULE_NAME, _GATE_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -61,6 +61,7 @@ def gate() -> ModuleType:
 
 @pytest.fixture
 def scope(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Return the folder the gate checks, with its switches unset."""
     root = tmp_path / "scope"
     root.mkdir()
     monkeypatch.setenv("APOTHEM_CONFORMITY_SCOPE", str(root))
@@ -77,6 +78,11 @@ def _run(
     content: str,
     *extra: str,
 ) -> tuple[int, str, str]:
+    """Send the gate a hook call that writes *content* to *file_path*.
+
+    Returns:
+        The exit code, the standard output and the standard error.
+    """
     payload = {
         "hook_event_name": "PreToolUse",
         "tool_name": "Write",
@@ -189,6 +195,7 @@ def test_strict_mode_blocks_with_the_summary_on_stderr(
 
 
 def _isolated_env(tmp_path: Path) -> dict[str, str]:
+    """Return the host's variables with a home of the test's own and no Apothem ones."""
     home = tmp_path / "home"
     home.mkdir(exist_ok=True)
     env = {
@@ -201,6 +208,10 @@ def _isolated_env(tmp_path: Path) -> dict[str, str]:
 
 
 def _run_script(tmp_path: Path, target: Path) -> subprocess.CompletedProcess[str]:
+    """Run the gate as a script on a write to *target* and list what it imports.
+
+    ``-E`` and ``-s`` keep the host's Python settings and user packages out.
+    """
     payload = {"tool_input": {"file_path": str(target), "content": _TRIPWIRE}}
     return subprocess.run(
         [sys.executable, "-E", "-s", "-X", "importtime", str(_GATE_PATH), "--hook"],

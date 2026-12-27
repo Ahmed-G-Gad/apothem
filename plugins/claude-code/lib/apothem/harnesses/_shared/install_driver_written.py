@@ -2,7 +2,7 @@
 
 An install record carries the SHA-256 of each file the pass wrote (see
 :mod:`install_driver_digests`). Uninstall removes a file only while it still
-holds that content, so a file the operator added to an Apothem folder, or one
+holds that content, so a file the user added to an Apothem folder, or one
 that replaced an Apothem file of the same name, stays.
 """
 
@@ -101,8 +101,8 @@ def _matches(path: Path, expected: str | None) -> bool:
 def _paths(text: str) -> list[str]:
     """Split a newline-joined ``detail`` value into paths.
 
-    Only ``\n`` separates them: a file name may hold other line breaks
-    (``U+2028``, ``\x85``), which :meth:`str.splitlines` would split on.
+    Only ``\\n`` separates them: a file name may hold other line breaks
+    (``U+2028``, ``\\x85``), which :meth:`str.splitlines` would split on.
     """
     return [path for path in text.split("\n") if path]
 
@@ -219,8 +219,8 @@ def _remove_matching(
 
     The bytecode Python compiled from a removed module goes with it (see
     :func:`_own_bytecode`). Then each empty folder goes (see
-    :func:`_remove_empty_folders`), an emptied ``__pycache__`` and an
-    operator's empty folder included: it holds nothing of anyone's, and it
+    :func:`_remove_empty_folders`), an emptied ``__pycache__`` and a
+    user's empty folder included: it holds nothing of anyone's, and it
     would keep *target* with nothing to report.
     """
     for path in written:
@@ -256,7 +256,7 @@ def _kept_detail(
     Under an install an earlier release recorded (*legacy_proof*, what this
     release writes there), a kept file at a name this release writes is
     ``kept_differing`` and makes the uninstall unfinished; every other kept
-    file is the operator's or changed (``kept_files``).
+    file is the user's or changed (``kept_files``).
     """
     differing = [
         path
@@ -313,42 +313,46 @@ def remove_written(
     expected: Callable[[Path], dict[str, str] | None] | None = None,
     installs_ended: bool = False,
 ) -> MaterializationResult | None:
-    """Remove *target* only as far as the install record shows Apothem wrote it.
+    """Remove a target only as far as Apothem wrote it.
 
-    *recorded* maps each path of the install record to its target (``None``
-    when no install is in place). A file goes only while its SHA-256 matches
-    the recorded ``digest``; in a folder only the recorded files whose content
-    still matches go, then each folder left empty. Everything else stays and
-    is named in the result: a file the operator added or changed, a target
-    the record does not list, and anything behind a link. The target is
-    backed up before anything is removed.
+    A file goes only while its SHA-256 matches the recorded ``digest``. In a
+    folder only the recorded files whose content still matches go, then each
+    folder left empty. Everything else stays and is named in the result: a file
+    the user added or changed, a target the record does not list, and anything
+    behind a link. The target is backed up first.
 
-    With no install in place, *installs_ended* tells the two cases apart.
-    False: the ledger holds no record of an install here (it was deleted, or
-    never written), so nothing shows whether Apothem wrote what is there, and
-    the uninstall does not finish (``kept_reason`` ``no-record``). True: the
-    latest record here is a finished uninstall, so each target is compared
-    with *expected*, as below, but with no install-time token filled in (an
-    interpreter's path never matches; see
-    :func:`install_driver_expected.expected_lookup`): a file with those bytes
-    goes, and so does a folder that holds no file; the rest stays with a
-    warning (``no-active-install``) but never stops the uninstall, though
-    one with those bytes behind a link does. Any other history (a rollback,
-    or only unfinished uninstalls) is the first case.
+    A target recorded without digests is compared with what this release writes
+    there. A file with those bytes goes. One at a name Apothem writes that
+    differs stays and leaves the uninstall unfinished (``kept_reason``
+    ``no-digests``): ``apothem update`` records it, and a second uninstall then
+    finishes. The files kept in a folder are named in the result's ``detail``,
+    as ``kept_differing`` for those and ``kept_files`` for the rest, and
+    :func:`kept_file_warnings` reports them.
 
-    A target an earlier release recorded without digests is compared with
-    what this release writes there (*expected*, the digests of those files;
-    see :func:`install_driver_expected.expected_digests`): a file with those
-    bytes goes. A file at a name Apothem writes that differs stays and leaves
-    the uninstall unfinished (``kept_reason`` ``no-digests``): ``apothem
-    update`` records it, then a second uninstall finishes. The files kept in
-    a folder are named in the result's ``detail`` (``kept_differing`` for
-    those, ``kept_files`` for the rest); :func:`kept_file_warnings` reports
-    them. Without *expected* (a rollback), such a target is compared with
-    nothing, so it stays with a warning that says only that.
+    Args:
+        target: The file or folder.
+        recorded: Path -> its entry in the install record; None when no install is in
+            place.
+        install_root: The folder the harness is installed in.
+        harness_name: The harness the backups are filed under.
+        allowed_root: The folder no write may leave; None takes it from *install_root*.
+        expected: Gives the digests this release writes at a path (see
+            :func:`install_driver_expected.expected_digests`). Without it, as in a
+            rollback, a target recorded without digests stays with a warning that says
+            only that.
+        installs_ended: Counts only when no install is in place. True when the latest
+            record here is a finished uninstall. The target is then compared with
+            *expected*, with no install-time token filled, so a file that names an
+            interpreter never matches (see
+            :func:`install_driver_expected.expected_lookup`). A file with those bytes
+            goes, and so does a folder without files. The rest stays with a warning
+            (``no-active-install``) that does not stop the uninstall, unless a file with
+            those bytes is behind a link. False for any other history: nothing then
+            shows whether Apothem wrote what is there, and the uninstall does not finish
+            (``no-record``).
 
     Returns:
-        What was removed or kept, or ``None`` when nothing is at *target*.
+        What was removed or kept, or None when nothing is at *target*.
     """
     allowed = _write_boundary(allowed_root, install_root)
     entry = None if recorded is None else recorded.get(_path_text(target))
@@ -405,7 +409,7 @@ def remove_written(
         kept_files, kept_links = _remove_matching(target, written)
     stuck = [path for path in written if os.path.lexists(path)]
     # A file Apothem wrote that would not go is named as stuck, never as a
-    # kept file of the operator's or one that differs.
+    # kept file of the user's or one that differs.
     kept = _kept_detail(
         target,
         [path for path in kept_files if path not in stuck],
@@ -508,7 +512,7 @@ def kept_file_warnings(
 
     A file at a name this release writes that differs, under an install an
     earlier release recorded (``kept_differing``), gets the earlier-release
-    warning; any other kept file is the operator's or changed
+    warning; any other kept file is the user's or changed
     (``kept_files``). Each warning names its files in ``detail``
     (``kept_files``). A result that is itself a warning already reports its
     target and is skipped, so nothing is reported twice.
@@ -550,19 +554,20 @@ def kept_file_warnings(
 
 
 def still_written(entry: LedgerTarget) -> bool:
-    """Return True when a file *entry* records still has the content Apothem wrote.
+    """Tell whether a recorded file still has the content Apothem wrote.
 
-    Used as install evidence after an unfinished uninstall: a path that merely
-    exists (a settings file the tool recreated, a folder of the operator's)
-    proves nothing, unless the record predates digests. A managed-block file
-    (``sentinel_merge``) is meant to hold the operator's text beside Apothem's
-    block, so the block, not the whole file, is what Apothem wrote: it counts
-    while it carries the whole block, both markers. A BEGIN marker left without
-    its END does not count: the uninstall leaves that file as it is (see
-    :func:`install_driver_blocks.whole_block_left`).
+    After an unfinished uninstall it shows whether an install is still there. A
+    path that merely exists, such as a settings file the tool made again, proves
+    nothing. In a managed-block file the block is what Apothem wrote, not the
+    whole file, so it counts while both markers are there. A BEGIN marker
+    without END does not count, because the uninstall leaves that file as it is
+    (see :func:`install_driver_blocks.whole_block_left`).
+
+    Args:
+        entry: The file, as the install record lists it.
 
     Returns:
-        ``True`` also for a path that exists under a record with no digests.
+        True also for a path that exists and was recorded without digests.
     """
     if entry.mode == "sentinel_merge":
         return whole_block_left(entry)

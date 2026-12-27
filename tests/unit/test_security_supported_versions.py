@@ -1,10 +1,9 @@
 """SECURITY.md must list the current release line as supported.
 
 The policy says the latest minor always receives security fixes and that an
-unlisted minor is unsupported. When 1.1.0 shipped, the table still listed only
-1.0.x, so the policy formally told reporters on the current release to upgrade
-to a supported version. This test ties the table to ``pyproject.toml``'s
-``MAJOR.MINOR`` so the next minor cannot ship with the same contradiction;
+unlisted minor is unsupported. A table without the current minor would tell
+reporters on the current release to upgrade to a supported version. This test ties
+the table to ``pyproject.toml``'s ``MAJOR.MINOR``;
 ``scripts/release/bump_version.py`` adds the row.
 """
 

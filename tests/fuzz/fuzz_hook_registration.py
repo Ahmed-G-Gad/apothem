@@ -1,4 +1,4 @@
-"""Fuzz target: merging Apothem's hooks into a hook file the operator may edit.
+"""Fuzz target: merging Apothem's hooks into a hook file the user may edit.
 
 Kiro's and GitHub Copilot's ``apothem.json`` and Grok Build's ``.cursor/hooks.json``
 (which a team edits and commits) go through :func:`merge_registration` on
@@ -12,7 +12,7 @@ Invariants:
   (delete the file). Any other exception is a crash;
 * a second install changes nothing: merging into the merged file returns it
   byte for byte;
-* the merge keeps the operator's hook entries, in order, whenever the file
+* the merge keeps the user's hook entries, in order, whenever the file
   already held hooks of the template's shape;
 * an uninstall after the install leaves no Apothem hook behind.
 """
@@ -57,7 +57,7 @@ _RENDERED = tuple(_rendered(name) for name in ("kiro", "github_copilot", "grok_b
 
 
 def _operator_entries(document: object) -> str | None:
-    """Return the operator's hook entries in *document*, in file order, as JSON.
+    """Return the user's hook entries in *document*, in file order, as JSON.
 
     ``None`` when *document* is not a hook registration. An event-map value
     that is not a list holds no entry.

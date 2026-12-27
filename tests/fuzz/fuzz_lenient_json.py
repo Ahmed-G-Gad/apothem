@@ -1,6 +1,6 @@
 """Fuzz target: the JSONC / JSON5 reader, :func:`apothem.lib.lenient_json.loads`.
 
-OpenCode's and OpenClaw's config files, which the operator writes by hand, go
+OpenCode's and OpenClaw's config files, which the user writes by hand, go
 through this parser before an install decides whether its merge would change a
 value. Two invariants:
 

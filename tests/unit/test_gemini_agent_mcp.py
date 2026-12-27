@@ -67,6 +67,7 @@ def _tools(text: str) -> list[str]:
 
 
 def _sample(tmp_path: Path, name: str, tools: str | None, denied: str) -> Path:
+    """Write an agent that allows *tools* and denies *denied*, and return its path."""
     lines = ["---", f'name: "{name}"', 'description: "Sample."']
     if tools is not None:
         lines.append(f'tools: "{tools}"')
@@ -83,7 +84,7 @@ def plain_agents(tmp_path_factory: pytest.TempPathFactory) -> dict[str, bytes]:
     return _agents(root)
 
 
-# ---- the converter ---------------------------------------------------------------
+# The converter
 
 
 def test_no_setting_renders_the_plain_allowlist() -> None:
@@ -154,7 +155,7 @@ def test_entries_use_gemini_spelling_not_the_claude_prefix() -> None:
     assert not any("__" in e for e in gmcp.tool_entries(["a", "b"]))
 
 
-# ---- name validation -------------------------------------------------------------
+# Name validation
 
 
 @pytest.mark.parametrize(
@@ -190,7 +191,7 @@ def test_addressable_names(name: str) -> None:
     assert gmcp.is_addressable(name)
 
 
-# ---- the Gemini CLI install ------------------------------------------------------
+# The Gemini CLI install
 
 
 def test_install_with_no_setting_is_the_plain_conversion(
@@ -304,7 +305,7 @@ def test_the_project_is_still_required(tmp_path: Path) -> None:
         gemini_install.install(tmp_path / "settings.json", _profile())
 
 
-# ---- no leakage between harnesses ------------------------------------------------
+# No leakage between harnesses
 
 
 def _tree(root: Path) -> dict[str, bytes]:
@@ -355,7 +356,7 @@ def test_the_source_agents_name_no_mcp_tool() -> None:
         assert "mcp_" not in (field_value(source, "tools") or "")
 
 
-# ---- a source denial wins over a grant ---------------------------------------
+# A source denial wins over a grant
 
 
 @pytest.mark.parametrize(
@@ -378,6 +379,7 @@ def test_denied_servers_reads_claude_deny_entries(
 
 
 def _agent_with_denials(tmp_path: Path, denials: str) -> Path:
+    """Write the research agent with *denials* as the tools it may not use."""
     path = tmp_path / "research-scout.md"
     path.write_text(
         "---\nname: research-scout\ndescription: Finds sources.\n"

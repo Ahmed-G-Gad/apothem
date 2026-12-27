@@ -3,7 +3,7 @@
 Apothem delimits the block it owns inside an instruction file with
 ``<!-- BEGIN APOTHEM MANAGED BLOCK -->`` and ``<!-- END APOTHEM MANAGED
 BLOCK -->``. Profile text reaches that block verbatim, so the materializer
-neutralizes a marker found there. Loading such a profile is now also refused
+neutralizes a marker found there. Loading such a profile is also refused
 up front with ``profile.managed_block_marker``: the diagnostic names the field
 path and the marker, and never echoes the value, which may be a credential.
 """

@@ -97,13 +97,13 @@ GIT_TIMEOUT_SECONDS: Final[int] = 60
 
 @dataclass(frozen=True)
 class Finding:
-    """One completeness gap in the inspected change-set.
+    """One part that is missing from a change set.
 
-    Pre-conditions: ``issue`` names the missing companion class — a code change
-    landing without ``tests``, ``docs``, or a ``changelog`` entry — and
-    ``detail`` names the touched paths that triggered the expectation.
-    Post-conditions: ``rule`` defaults to :data:`RULE_ANCHOR` so every finding
-    cites the production-ready-PR discipline as its authority.
+    Attributes:
+        issue: The missing part: ``tests``, ``docs`` or a ``changelog`` entry beside a
+            change of code.
+        detail: Why the change set calls for it.
+        rule: The rule the finding cites.
     """
 
     issue: str
@@ -238,6 +238,8 @@ def check(content: str, path: Path | None = None) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the staged changes or one file, print the report, return the exit code."""
+
     def _configure(parser: argparse.ArgumentParser) -> None:
         parser.add_argument(
             STAGED_FLAG,

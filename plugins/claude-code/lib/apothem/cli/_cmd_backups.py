@@ -2,8 +2,8 @@
 
 Every install, uninstall and rollback already keeps each harness to the newest
 ``BACKUP_KEEP`` backup sets and install records. ``backups prune`` runs that
-same retention on demand, with its own bound and an optional dry run, so an
-operator can reclaim ``~/.apothem/`` without deleting it by hand and without
+same retention on demand, with its own bound and an optional dry run, so a
+user can reclaim ``~/.apothem/`` without deleting it by hand and without
 losing the ability to roll back the latest install.
 """
 
@@ -49,10 +49,13 @@ def backups() -> None:
 
 @dataclass
 class _PruneTally:
-    """Result rows and outcome flags accumulated across the selected harnesses.
+    """What the run has done so far, over all selected harnesses.
 
-    *pruned* records that some harness had something to prune (or, for a dry
-    run, would have); *errored* that some harness failed.
+    Attributes:
+        dry_run: Whether the run only shows what it would delete.
+        results: One row per harness, for JSON output.
+        pruned: Whether some harness had something to delete.
+        errored: Whether some harness failed.
     """
 
     dry_run: bool

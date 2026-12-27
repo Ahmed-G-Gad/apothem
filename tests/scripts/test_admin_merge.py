@@ -2,7 +2,7 @@
 
 ``scripts/dev/admin_merge.py`` runs a temp-toggle ceremony: capture the
 branch's ``required_approving_review_count``, relax it to 0, squash-merge with
-admin override, then restore the original count. The load-bearing invariant is
+admin override, then restore the original count. The invariant that matters is
 the ``try``/``finally`` ROLLBACK SAFETY -- the protection must be restored even
 when the merge fails, or ``main`` is left unprotected. Every ``gh`` call is
 mocked through ``_run``; the network and the real repo are never touched.
@@ -135,7 +135,7 @@ class TestAdminMergeCeremony:
         assert any(c[:3] == ["gh", "pr", "merge"] for c in calls)
 
     def test_restore_failure_is_surfaced(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        # If the restore itself fails, the operator must be told (it re-raises).
+        # If the restore itself fails, the user must be told (it re-raises).
         _install_fake_run(monkeypatch, current_count=1, restore_fails=True)
         with pytest.raises(am.AdminMergeError, match="restore boom"):
             am.admin_merge(7, "owner/repo")

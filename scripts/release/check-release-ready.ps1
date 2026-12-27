@@ -1,10 +1,16 @@
-# Gate post-release follow-up work (Windows / PowerShell counterpart of
-# check-release-ready.sh). The script is intentionally small and strict:
-# follow-up steps must target an existing non-draft release and every
-# required repository workflow for the release commit must already be green.
-# It also checks the published CycloneDX SBOM for the tag (see the SBOM
-# section below). GH_TOKEN must be set: the script reads releases and workflow
-# runs with the GitHub CLI, and the release-cycle runbook documents the scope.
+# Purpose: Hold post-release follow-up work until the release is complete (the
+#          PowerShell counterpart of check-release-ready.sh). Passes when the
+#          tag names a published release (no draft, no prerelease), every
+#          required workflow is green for its commit, and the published SBOM
+#          describes the tag and lists every vendored package.
+# Usage:   pwsh -NoProfile -File scripts/release/check-release-ready.ps1 vMAJOR.MINOR.PATCH
+# Environment: GH_TOKEN (required; the GitHub CLI reads releases and workflow
+#          runs with it, and the release-cycle runbook names the scope it
+#          needs), GITHUB_REPOSITORY, else APOTHEM_GITHUB_REPO (the repository
+#          to read; default ahmed-g-gad/apothem).
+# Exit codes: 0 when every check passes; non-zero at the first that fails, which
+#          an error message names.
+# Needs:   git with the tag fetched, gh, and python.
 
 #Requires -Version 7.0
 
@@ -44,6 +50,7 @@ if ($isPrerelease -cne 'false') {
     exit 1
 }
 
+# Every workflow below must have passed on the commit the tag points at.
 $commitSha = (git rev-list -n 1 $Tag).Trim()
 if (-not $commitSha) {
     Write-Error "check-release-ready: cannot resolve commit for $Tag"
@@ -77,13 +84,13 @@ foreach ($workflow in $requiredWorkflows) {
     }
 }
 
-# Assert the SBOM describes this tag and enumerates the frozen vendored closure.
-# The vendored packages execute at runtime, so a release whose SBOM omits one
-# of them ships an incomplete supply-chain record. The release workflow writes
-# the CycloneDX 1.6 JSON SBOM to dist/sbom.cdx.json and attaches it to the
-# GitHub Release as sbom.cdx.json. build-release-assets writes the same file
-# name into dist/release-assets/, the path checked here: download the
-# published asset there (see the release-cycle runbook) or build it first.
+# The SBOM must describe this tag and list every vendored package. Those packages
+# run with Apothem, so an SBOM that leaves one out is an incomplete record of
+# what the release ships. The release workflow writes the CycloneDX 1.6 SBOM to
+# dist/sbom.cdx.json and attaches it to the GitHub Release as sbom.cdx.json.
+# The path checked here is dist/release-assets/sbom.cdx.json: download the
+# published file there (see the release-cycle runbook), or run
+# build-release-assets, which writes the same name.
 # The required names must stay in step with VENDORED in
 # scripts/release/generate_sbom.py (rpds-py is Apothem's own code and absent).
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path -Path $PSScriptRoot -ChildPath '..' '..')).Path

@@ -98,6 +98,7 @@ def test_installed_source_roots_are_the_manifest_directories() -> None:
 
 
 def _git(repo: Path, *args: str) -> None:
+    """Run git in *repo* without the host's settings; it must succeed."""
     subprocess.run(
         ["git", *args],
         cwd=repo,

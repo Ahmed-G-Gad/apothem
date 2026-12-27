@@ -127,7 +127,7 @@ jobs:
 
       - name: Resolve project scope
         # Project-scope adapters (requires_project = True) materialize into
-        # an operator-supplied project tree, so every lifecycle command needs
+        # a project tree the user names, so every lifecycle command needs
         # --project. User-scope adapters take none. PROJECT_DIR is empty for
         # the latter; each lifecycle step expands it into "--project <dir>"
         # through a quoted bash array.

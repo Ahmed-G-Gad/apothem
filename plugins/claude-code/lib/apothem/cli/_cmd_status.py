@@ -75,7 +75,7 @@ def status(
     try:
         shared_profile = _load_profile(profile_path)
     except ProfileValidationError as exc:
-        # An explicit --profile names the drift baseline the operator wants
+        # An explicit --profile names the drift baseline the user wants
         # compared against; an unreadable one is a user error surfaced like
         # diff/install/update rather than silently degraded.
         if profile is not None:
@@ -140,9 +140,16 @@ def status(
 
 @dataclass(frozen=True)
 class _StatusSweep:
-    """The fixed inputs every status row is computed against.
+    """What every row of the status table is worked out from.
 
-    ``profile_path`` is the profile ``--profile`` named, or None for the default.
+    Attributes:
+        fmt: The output format, ``plain`` or ``json``.
+        con: The console for plain output.
+        no_color: Whether to print without color.
+        project_root: The project folder, or None without one.
+        shared_profile: The profile's settings.
+        has_baseline: Whether files can be compared with what the profile gives.
+        profile_path: The file ``--profile`` named, or None for the default one.
     """
 
     fmt: str
@@ -235,7 +242,7 @@ def _status_line(
 
     *project* is the project folder of a project-scope harness, which its
     commands need. *profile* is the profile the drift was measured against when
-    the operator named one, so the update applies that profile.
+    the user named one, so the update applies that profile.
 
     Example:
         >>> _status_line("codex", False, False, "absent")

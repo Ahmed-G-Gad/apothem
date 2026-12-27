@@ -1,15 +1,15 @@
 """The clean-slate profile restore is the identity safety net.
 
 ``install --clean`` reads the shared profile into memory, lets the clean-slate
-sweep remove the prior install state (the profile file is one of its bounded
+sweep remove the earlier install (the profile file is one of its bounded
 targets), then writes those bytes back. At that moment the in-memory copy and
-the timestamped backup are the only copies of the operator's identity source of
+the timestamped backup are the only copies of the user's identity source of
 truth that exist.
 
 The restore therefore gets the same handling as every other write in the engine:
 the atomic writer, so an interruption mid-write cannot leave a truncated
 profile at the canonical path, and an ``OSError`` boundary, so a read-only
-directory or a full disk surfaces as the standard operator-facing envelope
+directory or a full disk surfaces as the standard user-facing envelope
 naming the backup rather than as a traceback over an empty path.
 """
 
@@ -61,6 +61,7 @@ def profile(home: Path) -> Path:
 
 
 def _install_clean(runner: CliRunner, profile: Path, *extra: str) -> object:
+    """Run a clean install of Claude Code with *profile* and return the result."""
     return runner.invoke(
         main,
         [
@@ -82,7 +83,7 @@ def test_restore_goes_through_the_atomic_writer(
     """The restore writes through ``write_bytes_atomically``, not a raw write.
 
     A raw ``Path.write_bytes`` truncates the target before it writes, so an
-    interruption leaves an empty profile where the operator's identity was.
+    interruption leaves an empty profile where the user's identity was.
     """
     seen: list[tuple[Path, bytes]] = []
     real = _phase.write_bytes_atomically
@@ -105,7 +106,7 @@ def test_restore_failure_emits_the_operator_envelope(
 ) -> None:
     """A failed restore reports the backup as the recovery source.
 
-    Without the boundary the operator sees a traceback at the moment their
+    Without the boundary the user sees a traceback at the moment their
     profile is gone from its canonical path, with nothing pointing at the
     backup that still holds it.
     """

@@ -39,6 +39,10 @@ _REQUIRED_PIN_FIELDS = (
 
 
 def _pyproject_harness_entry_points() -> dict[str, str]:
+    """Return the harness entry points of ``pyproject.toml``.
+
+    They are read as text, since Python 3.10 has no TOML reader.
+    """
     pyproject = _PYPROJECT.read_text(encoding="utf-8")
     match = re.search(
         r'^\[project\.entry-points\."apothem\.harnesses"\]\n'

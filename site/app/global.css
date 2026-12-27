@@ -7,27 +7,23 @@
 @source '../node_modules/fumadocs-ui/dist/**/*.js';
 
 /*
- * Apothem design system — original tokens derived from the brand's own
- * geometry. The brand mark is a regular hexagon with its apothem (the
- * perpendicular from the centre to an edge midpoint) drawn in emerald. The
- * palette is built from three brand families read off that mark:
+ * The colours. The brand mark is a regular hexagon with its apothem, the line from the
+ * centre to the middle of an edge, drawn in emerald, and the three colour families are
+ * named after its parts:
  *
- *   - apothem (emerald)  — the precise, load-bearing accent line
- *   - polygon (slate)    — the structural hexagon outline and supports
- *   - field (deep navy)  — the surface the geometry is drawn on
+ *   - apothem (emerald): the accent line
+ *   - polygon (slate): the outline of the hexagon
+ *   - field (deep navy): the background it is drawn on
  *
- * Values are authored in OKLCH. The surface and text variables in :root and
- * .dark (--background, --foreground, --card, --popover, --primary, --secondary,
- * --muted, --border, --input, --ring and the light --accent) are the exact
- * sRGB design-token steps from assets/design-tokens.css, converted to OKLCH,
- * and each carries a comment naming its token step. --destructive and the dark
- * --accent are site-local values. The apothem-*, polygon-* and field-* ramps in @theme
- * are derived approximations that sit near the token steps named in their
- * comments; they are not equal to them.
+ * Values are in OKLCH. The background and text variables in :root and .dark are the
+ * steps of assets/design-tokens.css, converted, and the comment beside each names its
+ * step. Only --destructive and the dark --accent are the site's own. The apothem-*,
+ * polygon-* and field-* ramps in @theme come near the steps named in their comments and
+ * do not equal them.
  */
 
 @theme {
-  /* apothem accent — emerald ramp */
+  /* apothem: emerald */
   --color-apothem-50: oklch(0.97 0.02 165);
   --color-apothem-100: oklch(0.94 0.05 165);
   --color-apothem-200: oklch(0.88 0.09 164);
@@ -39,7 +35,7 @@
   --color-apothem-800: oklch(0.42 0.09 162);
   --color-apothem-900: oklch(0.35 0.07 163);
 
-  /* polygon structure — slate ramp */
+  /* polygon: slate */
   --color-polygon-50: oklch(0.98 0.004 250);
   --color-polygon-100: oklch(0.95 0.006 250);
   --color-polygon-200: oklch(0.9 0.008 250);
@@ -51,7 +47,7 @@
   --color-polygon-800: oklch(0.3 0.03 260);
   --color-polygon-900: oklch(0.22 0.028 262);
 
-  /* field surface — deep navy ramp */
+  /* field: deep navy */
   --color-field-700: oklch(0.28 0.03 264);
   --color-field-800: oklch(0.21 0.03 265);
   --color-field-900: oklch(0.17 0.028 266); /* near slate-900 */
@@ -70,7 +66,7 @@
   :root {
     --radius: 0.625rem;
 
-    /* light theme — semantic aliases from assets/design-tokens.css (light remap) */
+    /* The light theme, from the light block of assets/design-tokens.css. */
     --background: oklch(0.9842 0.0034 247.86); /* slate-50 #f8fafc */
     --foreground: oklch(0.2077 0.0398 265.75); /* slate-900 #0f172a */
     --card: oklch(1 0 0); /* white */
@@ -97,7 +93,7 @@
        above the 3:1 non-text contrast floor. */
     --ring: oklch(0.596 0.1274 163.23);
 
-    /* fumadocs surface bridge — light */
+    /* Fumadocs' own colours, set to the light theme's. */
     --color-fd-background: var(--background);
     --color-fd-foreground: var(--foreground);
     --color-fd-muted: var(--muted);
@@ -117,7 +113,7 @@
   }
 
   .dark {
-    /* dark-first theme — semantic aliases from assets/design-tokens.css */
+    /* The dark theme, from the :root block of assets/design-tokens.css. */
     --background: oklch(0.2077 0.0398 265.75); /* slate-900 #0f172a */
     --foreground: oklch(0.9842 0.0034 247.86); /* slate-50 #f8fafc */
     --card: oklch(0.2604 0.0324 263.76); /* slate-800 #1c2434 */
@@ -137,7 +133,7 @@
     --input: oklch(0.3567 0.037 265.74);
     --ring: oklch(0.7729 0.1535 163.22); /* emerald-400 */
 
-    /* fumadocs surface bridge — dark */
+    /* Fumadocs' own colours, set to the dark theme's. */
     --color-fd-background: var(--background);
     --color-fd-foreground: var(--foreground);
     --color-fd-muted: var(--muted);
@@ -159,9 +155,8 @@
 
 @layer components {
   /*
-   * apothem-grid — a faint hexagonal-field backdrop for the landing hero,
-   * evoking the polygon lattice the mark is drawn from. Layered radial +
-   * linear gradients, so it ships as pure CSS (no asset, no JS).
+   * The faint grid behind the title of the landing and 404 pages, drawn with
+   * gradients.
    */
   .apothem-grid {
     background-image:
@@ -201,10 +196,8 @@
   }
 
   /*
-   * apothem-glow — a soft emerald radial bloom that sits behind the hero
-   * mark to give the first viewport a single strong focal point. Pure CSS,
-   * theme-aware via the --primary token, and decorative (the markup carries
-   * aria-hidden), so it adds no asset weight and no motion.
+   * The soft glow behind the mark on the landing and 404 pages, in the theme's
+   * --primary colour. It is decoration, so the markup carries aria-hidden.
    */
   .apothem-glow {
     background-image: radial-gradient(
@@ -214,7 +207,7 @@
     );
   }
 
-  /* the precise apothem accent line — a brand motif for section rules */
+  /* A thin accent line that fades at both ends, to separate sections. */
   .apothem-rule {
     height: 1px;
     background: linear-gradient(
@@ -233,13 +226,12 @@
  *   #nd-docs-layout:has(> .md:layout:[--fd-sidebar-width:268px])
  * The site wraps the sidebar in <nav aria-label="Documentation"> (see
  * components/docs-landmarks.tsx), so that rule never matches and the width
- * stays at the 0px the layout container sets: on every tablet and desktop page
- * the sidebar collapsed to a sliver with its header text overlapping. This rule
- * sets the same width through the wrapper. It sits outside every cascade
- * layer on purpose: the container's 0px comes from a class in the later
- * `utilities` layer, which would win over a rule in `base` whatever the
- * selector. lib/sidebar-width.test.mjs fails if Fumadocs changes its value or
- * the rule moves into a layer.
+ * stays at the 0px the layout container sets, which squeezes the sidebar to a
+ * strip on every tablet and desktop page. This rule sets the same width through
+ * the wrapper. It sits outside every cascade layer on purpose: the container's
+ * 0px comes from a class in the later `utilities` layer, which would win over a
+ * rule in `base` whatever the selector. lib/sidebar-width.test.mjs fails if
+ * Fumadocs changes its value or the rule moves into a layer.
  */
 @media (width >= 48rem) {
   #nd-docs-layout:has(> nav > [data-sidebar-placeholder]) {

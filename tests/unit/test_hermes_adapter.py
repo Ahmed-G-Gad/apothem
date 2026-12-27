@@ -74,8 +74,8 @@ def test_uninstall_keeps_operator_keys_and_strips_apothem(
     adapter: HermesAdapter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Surgical uninstall of the materializer-rendered config.yaml: install
-    # with an MCP server (so Apothem writes mcp_servers), add operator
-    # channels/auth keys, uninstall, and assert the operator keys survive while
+    # with an MCP server (so Apothem writes mcp_servers), add user
+    # channels/auth keys, uninstall, and assert the user keys survive while
     # Apothem's server entries are removed — with NO whole-file .bak sibling.
     from apothem.harnesses._shared import install_driver
 
@@ -92,7 +92,7 @@ def test_uninstall_keeps_operator_keys_and_strips_apothem(
 
     adapter.uninstall()
 
-    assert target.is_file()  # operator content remains
+    assert target.is_file()  # user content remains
     remaining = yaml.safe_load(target.read_text(encoding="utf-8"))
     assert remaining["channels"] == {"slack": "xoxb-token"}
     assert remaining["auth"] == {"token": "operator-secret"}
@@ -116,7 +116,7 @@ def test_update_moves_servers_out_of_the_auxiliary_model_slot(
     # Earlier releases wrote the profile's servers under auxiliary.mcp, which
     # Hermes reads as the auxiliary model slot for MCP tool dispatch. An update
     # over such a config moves them to the top-level mcp_servers block and
-    # leaves the operator's own auxiliary routing alone.
+    # leaves the user's own auxiliary routing alone.
     from apothem.lib import install_ledger
     from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 
@@ -209,7 +209,7 @@ def test_uninstall_removes_the_legacy_auxiliary_mcp_block(
     adapter: HermesAdapter, legacy_install: Path
 ) -> None:
     # Uninstalling without updating first removes the servers the earlier
-    # release wrote, and keeps the operator's own auxiliary routing.
+    # release wrote, and keeps the user's own auxiliary routing.
     _write(legacy_install, {"auxiliary": {**_OPERATOR_ROUTING, "mcp": _LEGACY_SERVERS}})
 
     adapter.uninstall()
@@ -236,7 +236,7 @@ def test_uninstall_keeps_an_operator_edited_auxiliary_mcp(
     adapter: HermesAdapter, legacy_install: Path
 ) -> None:
     # The value no longer equals what the earlier release wrote, so it is the
-    # operator's now: uninstall leaves it, exactly as an update would.
+    # user's now: uninstall leaves it, exactly as an update would.
     edited = {"fs": {"command": "npx", "args": ["srv", "--read-only"]}}
     doc = {"auxiliary": {**_OPERATOR_ROUTING, "mcp": edited}}
     _write(legacy_install, doc)
@@ -260,7 +260,7 @@ def test_uninstall_without_a_shared_profile_leaves_the_legacy_block(
     assert yaml.safe_load(legacy_install.read_text(encoding="utf-8")) == doc
 
 
-# --- remote MCP servers -------------------------------------------------------
+# Remote MCP servers
 
 _REMOTE_PROFILE: dict[str, Any] = {
     "mcp_servers": {
@@ -294,7 +294,7 @@ def test_an_sse_server_gets_the_transport_key_hermes_reads(
 def test_update_replaces_the_type_key_an_earlier_install_wrote(
     adapter: HermesAdapter, home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The operator's own server stays, and no ``type`` key is left behind."""
+    """The user's own server stays, and no ``type`` key is left behind."""
     mine = {"mine": {"url": "https://mine.example.com/mcp"}}
     _config_path(home).parent.mkdir()
     _config_path(home).write_text(yaml.safe_dump({"mcp_servers": mine}), "utf-8")
@@ -314,7 +314,7 @@ def test_update_replaces_the_type_key_an_earlier_install_wrote(
     assert _config(home) == {"mcp_servers": mine}
 
 
-# --- skills.external_dirs ----------------------------------------------------
+# Skills.external_dirs
 #
 # Hermes lists skills.external_dirs last in its precedence order (project
 # skills, then ~/.hermes/skills/, then skills.create_dir, then the external
@@ -482,7 +482,7 @@ def test_uninstall_removes_only_the_apothem_entry(
 def test_uninstall_keeps_an_entry_the_operator_listed_themselves(
     adapter: HermesAdapter, home: Path
 ) -> None:
-    # Earlier docs told the operator to add this directory by hand. An entry
+    # Earlier docs told the user to add this directory by hand. An entry
     # that was already in the file is theirs, even though it equals what Apothem
     # would write: install does not claim it, so uninstall leaves it.
     operator = {"skills": {"external_dirs": [SKILLS_DIRECTORY]}}
@@ -508,7 +508,7 @@ def test_an_operator_skill_takes_precedence_in_every_earlier_root(
     for name in names:
         assert _winner(name, roots) == installed / name / _SKILL_FILE
 
-    # The operator keeps a skill named like an Apothem one in each earlier root
+    # The user keeps a skill named like an Apothem one in each earlier root
     # (a different name per root).
     mine = {}
     for root, name in zip(earlier, names, strict=True):
@@ -553,7 +553,7 @@ def test_an_earlier_header_does_not_block_an_update(
     adapter: HermesAdapter, home: Path
 ) -> None:
     # A header an earlier release wrote is Apothem's own comment, not the
-    # operator's, so the merge may rewrite the file and replace it.
+    # user's, so the merge may rewrite the file and replace it.
     adapter.install({})
     earlier = _RETIRED_YAML_HEADERS[0]
     body = yaml.safe_dump({"model": "operator"}, sort_keys=False)
@@ -571,7 +571,7 @@ def test_an_earlier_header_does_not_block_an_update(
 def test_install_refuses_a_commented_config_it_would_have_to_rewrite(
     adapter: HermesAdapter, home: Path
 ) -> None:
-    # PyYAML would drop the operator's comments on rewrite, so the write is
+    # PyYAML would drop the user's comments on rewrite, so the write is
     # refused and the file is left as it was.
     text = "# my model\nmodel: operator-model\n"
     _write_text(home, text)
@@ -585,7 +585,7 @@ def test_install_refuses_a_commented_config_it_would_have_to_rewrite(
 def test_install_leaves_a_commented_config_that_already_lists_the_directory(
     adapter: HermesAdapter, home: Path
 ) -> None:
-    # The fix the refusal names: the operator adds the entry themselves, and a
+    # The fix the refusal names: the user adds the entry themselves, and a
     # later install has nothing to change.
     text = (
         f"# mine\nskills:\n  external_dirs:\n    - {SKILLS_DIRECTORY}\n"
@@ -621,7 +621,7 @@ def test_a_null_skills_key_is_filled_and_its_entry_removed_again(
     operator: dict[str, object],
     after_uninstall: dict[str, object],
 ) -> None:
-    # `skills:` with nothing under it holds nothing of the operator's, so install
+    # `skills:` with nothing under it holds nothing of the user's, so install
     # fills it, records the entry as Apothem's, and uninstall takes it out again.
     _write_config(home, operator)
 
@@ -652,7 +652,7 @@ def test_a_null_skills_key_is_filled_and_its_entry_removed_again(
 def test_install_refuses_a_skills_value_of_the_wrong_shape(
     adapter: HermesAdapter, home: Path, operator: dict[str, object], where: str
 ) -> None:
-    # Replacing the operator's value would lose it, and Apothem would record
+    # Replacing the user's value would lose it, and Apothem would record
     # nothing for the entry it wrote there, so uninstall could not take it out.
     _write_config(home, operator)
     before = _config_path(home).read_bytes()
@@ -663,7 +663,7 @@ def test_install_refuses_a_skills_value_of_the_wrong_shape(
     assert _config_path(home).read_bytes() == before
 
 
-# --- skills.auto_load -----------------------------------------------------------
+# Skills.auto_load
 #
 # Hermes loads every skill the list names in full at the start of each new session
 # (https://hermesagent.com/docs/user-guide/cli, read 2026-12-25). The adapter names

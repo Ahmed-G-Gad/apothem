@@ -39,6 +39,7 @@ TOOL_FILENAMES = [
 
 
 def _body(version: str = "1.0.0", digest: str = HASH_A) -> str:
+    """Return a lock body that pins ``click`` at *version*."""
     return (
         f"click=={version} \\\n"
         f"    --hash=sha256:{digest} \\\n"
@@ -58,10 +59,11 @@ def _stamp(
     cutoff: str = CUTOFF,
     uv_version: str = UV,
 ) -> refresh_ci_locks.Stamp:
+    """Return the stamp of a lock file, with a value of the test's own per field."""
     return refresh_ci_locks.Stamp(locked_as_of, cooldown_days, cutoff, uv_version)
 
 
-# --- the lock table ----------------------------------------------------------
+# The lock table
 
 
 def test_table_has_the_nine_locks_in_scripts_ci() -> None:
@@ -165,7 +167,7 @@ def test_no_lock_has_a_sibling_in_file() -> None:
     assert list(ci_dir.glob("*.in")) == []
 
 
-# --- dates and the cooldown ----------------------------------------------------
+# Dates and the cooldown
 
 
 def test_timestamp_is_midnight_utc() -> None:
@@ -245,7 +247,7 @@ def test_the_cutoff_needs_a_lock_timestamp(text: str) -> None:
         refresh_ci_locks.cutoff_timestamp(text, 7)
 
 
-# --- cooldown exceptions ---------------------------------------------------------
+# Cooldown exceptions
 
 EXCEPTION_UNTIL = "2026-10-23T00:00:00Z"
 
@@ -341,7 +343,7 @@ def test_the_header_names_both_ways_to_lock_a_fix_younger_than_the_cooldown() ->
     assert "cooldown exception" in header
 
 
-# --- header -------------------------------------------------------------------
+# Header
 
 
 def test_header_starts_with_the_purpose_line_and_round_trips_the_stamp() -> None:
@@ -444,7 +446,7 @@ def test_compose_lock_normalises_line_endings() -> None:
     assert text.count("click==1.0.0") == 1
 
 
-# --- requirement parsing and the diff decision --------------------------------
+# Requirement parsing and the diff decision
 
 
 def test_requirement_entries_ignore_header_and_blank_lines() -> None:
@@ -505,7 +507,7 @@ def test_a_marker_change_is_a_different_slot() -> None:
     assert len(messages) == 2
 
 
-# --- the uv command line -------------------------------------------------------
+# The uv command line
 
 
 def test_compile_command_for_the_dev_lock(tmp_path: Path) -> None:
@@ -553,6 +555,8 @@ def test_compile_command_uses_the_python_floor_of_each_lock(tmp_path: Path) -> N
 
 
 class _Completed:
+    """The parts of a finished process that the script reads."""
+
     def __init__(self, returncode: int, stderr: str = "") -> None:
         self.returncode = returncode
         self.stderr = stderr

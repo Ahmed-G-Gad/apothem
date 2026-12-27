@@ -13,8 +13,8 @@ entries there:
   (:data:`RULES_FILE_RELATIVE`). OpenClaw resolves the path in the workspace of
   the session it builds a prompt for, so one entry serves every workspace.
 
-It authors nothing else: it knows neither the operator's chosen skill names
-nor the operator's MCP servers, and it never writes ``hooks.internal.enabled``.
+It authors nothing else: it knows neither the user's chosen skill names
+nor the user's MCP servers, and it never writes ``hooks.internal.enabled``.
 The rest of the shared cohorts land as individual files under the
 ``~/.openclaw/.apothem/support/`` support subtree instead.
 """
@@ -55,9 +55,10 @@ ENTRY_PATH: Final[tuple[str, ...]] = ("hooks", "internal", "entries", HOOK_NAME)
 class Registration:
     """What the install writes under the hook's entry, or why it writes nothing.
 
-    ``entry`` is the mapping rendered at :data:`ENTRY_PATH`; ``None`` means the
-    install leaves the hook alone and ``reason`` says why (shown to the
-    operator as a warning).
+    Attributes:
+        entry: The mapping for :data:`ENTRY_PATH`, or None when the install leaves the
+            hook alone.
+        reason: Why it does, as a warning for the user.
     """
 
     entry: dict[str, Any] | None
@@ -80,14 +81,14 @@ def _mapping(value: object, key: str) -> dict[str, Any]:
 
 
 def _operator_items(entry: dict[str, Any], key: str) -> list[object]:
-    """Return the operator's items under *key* in the hook entry."""
+    """Return the user's items under *key* in the hook entry."""
     items = entry.get(key)
     if not isinstance(items, list):
         return []
     return [item for item in items if item != RULES_FILE_RELATIVE]
 
 
-#: The entry an operator adds by hand to a config Apothem cannot rewrite.
+#: The entry a user adds by hand to a config Apothem cannot rewrite.
 MANUAL_ENTRY: Final[str] = (
     '"hooks": { "internal": { "entries": { "bootstrap-extra-files": '
     f'{{ "enabled": true, "paths": ["{RULES_FILE_RELATIVE}"] }} }} }} }}'
@@ -101,18 +102,21 @@ def plan_registration(
     fits: bool = True,
     editable: bool = True,
 ) -> Registration:
-    """Return how to register the rules file in the operator's *existing* config.
+    """Return how to register the rules file in the user's configuration.
 
-    See :func:`_plan_editable` for the rules. When *editable* is False (the
-    file holds comments or other JSON5 syntax, which a rewrite would lose),
-    nothing Apothem would add or take out may change, so an entry that already
-    names the path is rendered exactly as the file holds it, whatever else
-    applies, and any change the rules call for is left to the operator in the
-    warning; a missing entry is not added and the warning says what to add.
+    :func:`_plan_editable` has the rules.
+
+    Args:
+        existing: The user's configuration.
+        apothem_entry: Whether the hook's entry in it is Apothem's.
+        fits: Whether the rules file fits in some workspace.
+        editable: Whether the file can be rewritten. One with comments or other JSON5
+            syntax cannot, so nothing Apothem would add or take out may change there. An
+            entry that names the path is rendered exactly as the file holds it, and the
+            warning says what to change or add by hand.
 
     Returns:
-        The entry to render, or ``None`` for none, with the warning's text when there is
-        one.
+        What to write, with the warning's text when there is one.
     """
     planned = _plan_editable(existing, apothem_entry=apothem_entry, fits=fits)
     if editable:
@@ -176,17 +180,17 @@ def _plan_editable(
     OpenClaw's hooks configuration page and ``src/hooks/configured.ts``:
 
     - ``hooks.internal.enabled: false`` turns every internal hook off. That is
-      the operator's choice, so the install leaves it and registers nothing.
+      the user's choice, so the install leaves it and registers nothing.
     - An entry set to ``enabled: false`` is also left alone, even one Apothem
-      created: Apothem never writes ``false``, so the operator set it. An
-      update then removes only Apothem's path, and the operator's setting
+      created: Apothem never writes ``false``, so the user set it. An
+      update then removes only Apothem's path, and the user's setting
       stays (the install record keeps an edited key).
     - With ``hooks.internal.enabled: true`` and no named entry or extra hook
       directory, OpenClaw loads every eligible hook. A first named entry turns
       that into an allowlist of the named hooks, which would switch the
-      operator's other hooks off, so the install registers nothing.
+      user's other hooks off, so the install registers nothing.
     - The hook reads the first non-empty list of ``paths``, ``patterns`` and
-      ``files``. The path joins the list the operator already uses, so it never
+      ``files``. The path joins the list the user already uses, so it never
       hides theirs; with none, it goes under ``paths``.
     - ``enabled: true`` is written only in an entry Apothem creates: an entry
       without ``enabled: false`` is already on.
@@ -272,24 +276,26 @@ def _listing_key(entry: object) -> str | None:
 def materialize_native_config(
     profile: dict[str, Any], *, registration: Registration = FRESH_REGISTRATION
 ) -> str:
-    """Render the open-claw native configuration from *profile*.
+    """Render the OpenClaw configuration.
 
-    Renders ``skills.load.extraDirs`` with one entry, :data:`SKILLS_DIRECTORY`.
-    OpenClaw reads that list after the agent's other skill sources, so
-    a skill the operator keeps in a workspace, ``~/.agents/skills`` or
-    ``~/.openclaw/skills`` wins over an Apothem skill of the same name. The
-    entry goes after the operator's own ``extraDirs`` entries and is the only
-    one an uninstall removes.
+    ``skills.load.extraDirs`` gets one entry, :data:`SKILLS_DIRECTORY`. OpenClaw
+    reads that list after the agent's other skill folders, so a skill of the
+    user's in a workspace, ``~/.agents/skills`` or ``~/.openclaw/skills`` wins
+    over an Apothem skill with the same name. The entry goes after the user's
+    own, and an uninstall removes only that one.
 
-    It also renders the ``bootstrap-extra-files`` hook entry *registration*
-    holds (see :func:`plan_registration`); without an operator config to read,
-    that is :data:`FRESH_REGISTRATION`. The ``agents.defaults.skills``
-    allowlist, the ``agents.entries.<id>.skills`` lists, the ``mcp.servers``
-    block and ``hooks.internal.enabled`` are the operator's, so Apothem authors
-    none of them.
+    The skill lists ``agents.defaults.skills`` and
+    ``agents.entries.<id>.skills``, the ``mcp.servers`` block and
+    ``hooks.internal.enabled`` are the user's, so Apothem writes none of them.
+
+    Args:
+        profile: Not used; every adapter's renderer has it.
+        registration: The ``bootstrap-extra-files`` entry to write (see
+            :func:`plan_registration`). The default is for a user without a
+            configuration.
 
     Returns:
-        The JSON text for ``~/.openclaw/openclaw.json``, ending with a newline.
+        The text of ``~/.openclaw/openclaw.json``, ending with a newline.
     """
     _ = profile
     config: dict[str, Any] = {"skills": {"load": {"extraDirs": [SKILLS_DIRECTORY]}}}

@@ -7,7 +7,7 @@ working Apothem: the claude-code harness config materializes under an
 isolated ``HOME`` and adapter discovery resolves the full 20-harness cohort.
 
 The test is hermetic: it never writes outside ``tmp_path`` and never touches
-the operator's real ``~/.claude``. It is skipped gracefully when ``bash`` is
+the user's real ``~/.claude``. It is skipped gracefully when ``bash`` is
 unavailable, since it exercises the POSIX shell installer.
 """
 
@@ -164,7 +164,7 @@ def test_clean_machine_install_materializes_and_discovers(tmp_path: Path) -> Non
         f"--- stderr ---\n{result.stderr}"
     )
 
-    # Assert: hermeticity — nothing landed in the operator's real HOME.
+    # Assert: hermeticity — nothing landed in the user's real HOME.
     assert str(REPO_ROOT) not in str(materialized.resolve())
 
     # Assert: adapter discovery resolves the full cohort against this source.
@@ -206,9 +206,9 @@ def test_clean_machine_install_without_a_profile_needs_one_run(
 ) -> None:
     """A first run with no profile creates it, installs, and verifies.
 
-    The installer used to stop after copying the example profile, exit 0,
-    and install nothing until it ran a second time. One run must now leave
-    the harness installed and ``verify`` at exit 0.
+    One run must leave the harness installed and ``verify`` at exit 0. An
+    installer that stopped after it copied the example profile would exit 0
+    with nothing installed.
     """
     home = tmp_path / "home"
     home.mkdir()

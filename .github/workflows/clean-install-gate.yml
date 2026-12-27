@@ -6,8 +6,8 @@
 #    documented shell so an installability regression cannot land silently:
 #    Linux dash + macOS sh (POSIX `sh -n` parse + `shellcheck -s sh` bashism
 #    gate + a `--dry-run` functional smoke) and Windows PowerShell 5.1 (an AST
-#    parse that rejects a reintroduced `??`, plus a `-DryRun` smoke). A
-#    reintroduced bash array, `[[ … ]]`, `local`, or `??` fails this gate.
+#    parse that rejects a `??`, plus a `-DryRun` smoke). A bash array,
+#    `[[ … ]]`, `local`, or `??` fails this gate.
 #
 # 2. clean-install-gate + wheel-smoke — provision a clean runner with ONLY the
 #    documented runtime prereqs (click rich pyyaml jsonschema) plus the test
@@ -20,9 +20,9 @@
 # REQUIRED-CHECK POLICY (tracked note, not asserted against live GitHub):
 # This workflow MUST be configured as a branch-protection required status check
 # for `main`. It carries NO `paths`/`paths-ignore` filter, so it ALWAYS runs on
-# every pull_request — a required check can never be reported "skipped but green"
-# and then let an installer-shell regression merge. Do not reintroduce a path
-# filter here without also removing it from the required-check set.
+# every pull_request — a required check can never be reported "skipped but
+# green" and let an installer-shell regression merge. Do not add a path filter
+# here without also removing the workflow from the required-check set.
 #
 # SHA-pinning policy: every `uses:` reference is pinned by 40-character commit
 # SHA followed by a `# vMAJOR.MINOR.PATCH` comment, identical to the canonical
@@ -93,8 +93,8 @@ jobs:
             "$SH" -n "$f" && echo "parse OK: $f"
           done
           echo "::endgroup::"
-          # The bashism gate: shellcheck -s sh fails closed on a reintroduced
-          # array, [[ … ]], `local`, here-string, or other POSIX-incompatibility.
+          # The bashism gate: shellcheck -s sh fails closed on an array,
+          # [[ … ]], `local`, here-string, or other POSIX-incompatibility.
           if command -v shellcheck >/dev/null 2>&1; then
             echo "::group::shellcheck -s sh"
             shellcheck -s sh --severity=warning \
@@ -125,7 +125,7 @@ jobs:
       - name: PowerShell 5.1 parse + dry-run smoke (Windows)
         if: runner.os == 'Windows'
         # `shell: powershell` selects Windows PowerShell 5.1 (the #Requires floor),
-        # NOT pwsh 7+, so a reintroduced `??` fails here. The parse covers every
+        # NOT pwsh 7+, so a `??` fails here. The parse covers every
         # scripts/installer/*.ps1 and every script under scripts/ that declares
         # `#Requires -Version 5.1`, such as the scripts/apothem.ps1 router
         # (test_clean_install_gate_workflow.py asserts it); only install.ps1
@@ -164,7 +164,7 @@ jobs:
 
       - name: POSIX entry-point shim smoke (Linux/macOS)
         # A real (non-dry-run) install must place an `apothem` command on PATH
-        # that runs the bundled engine without a manual PYTHONPATH (UX-4). This
+        # that runs the bundled engine without a manual PYTHONPATH. This
         # asserts the shim resolves and runs — the dry-run smoke above never
         # reaches the shim, so this is the post-install resolution guarantee.
         if: runner.os != 'Windows'
@@ -304,8 +304,9 @@ jobs:
       - name: Build wheel + clean-venv install/validate smoke
         # Builds the wheel, installs it into an isolated fresh venv (off the
         # source tree), validates a real profile end-to-end, and asserts the
-        # built wheel/sdist carry the full vendored runtime data set — the
-        # data-loss footgun the source-tree clean-install gate cannot catch.
+        # built wheel/sdist carry the full vendored runtime data set. The
+        # source-tree clean-install gate cannot see a data file that the build
+        # left out.
         #
         # Runs serially (-n 0): the repo's pytest addopts default to -n auto,
         # and both tests build from the repository root with `python -m build`,

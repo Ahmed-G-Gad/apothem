@@ -36,6 +36,7 @@ _PUBLISHED = _REPO / "plugins" / "claude-code"
 
 
 def _catalog() -> set[str]:
+    """Return the name of every shipped skill and command."""
     names = {path.parent.name for path in (_SRC / "skills").glob("*/SKILL.md")}
     names |= {
         path.stem
@@ -114,6 +115,7 @@ def test_the_builtin_names_export_names_no_claude_code_install() -> None:
 
 
 def _registry_page_rows() -> dict[str, list[str]]:
+    """Return the page's table of command names, one row per tool."""
     page = _REPO / "site" / "content" / "docs" / "reference" / "harness-registry.mdx"
     section = page.read_text(encoding="utf-8").split(
         "## Command names on each install path", 1

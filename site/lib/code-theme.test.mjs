@@ -1,11 +1,11 @@
 // Contrast test for the code-block syntax colours.
 //
 // The docs highlight code with Shiki's github-light and github-dark themes.
-// Their stock comment colour (#6a737d) measured 3.65:1 on the dark code-block
-// surface, and several github-light token colours sit under 4.5:1 on the
-// light surfaces, failing WCAG 1.4.3. `code-theme.mjs` replaces those colours;
-// this test applies the replacements to every token colour the themes define
-// and checks each against every surface a code block can sit on. Run:
+// Their own comment colour (#6a737d) has 3.65:1 on the dark code background, and
+// several github-light token colours fall under 4.5:1 on the light ones, which fails
+// WCAG 1.4.3. `code-theme.mjs` replaces those colours; this test applies the
+// replacements to every token colour the themes define and checks each against every
+// background a code block can sit on. Run:
 //
 //   cd site && node --test lib/code-theme.test.mjs
 
@@ -24,12 +24,14 @@ const SURFACES = {
 	'github-dark': ['#191919', '#212121', '#121212'],
 };
 
+/** The relative luminance of a hex colour, as WCAG 2 defines it. */
 function luminance(hex) {
 	const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 	const [r, g, b] = channels.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** The WCAG contrast ratio of two hex colours, from 1 to 21. */
 function contrast(a, b) {
 	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
 	return (hi + 0.05) / (lo + 0.05);

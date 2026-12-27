@@ -1,15 +1,14 @@
-"""Plain-script invocation regression for the conformity-gate hook.
+"""The conformity-gate hook run as a plain script.
 
 Harness deployments invoke the gate by absolute file path
 (``${PYTHON_BIN} ${HARNESS_ROOT}/.apothem/support/conformity/gate.py --hook``), not as
 a package module — so ``sys.path`` starts without the directory containing the
-``apothem`` package. Before the module-level bootstrap in ``gate.py``, every
-matcher importing ``apothem.*`` raised ModuleNotFoundError into the fail-open
-isolation boundary: 18 of the 22 per-Write matchers silently no-opped and the
-deployed hook degraded to the stdlib-only subset. These tests reproduce the
-deployed invocation shape (plain script path, no PYTHONPATH) and pin the
-repaired behavior: every registered matcher loads, and an apothem-importing
-matcher produces a real finding.
+``apothem`` package. Without the module-level bootstrap in ``gate.py``, every
+matcher importing ``apothem.*`` would raise ModuleNotFoundError into the
+fail-open isolation boundary, and the deployed hook would silently run the
+stdlib-only matchers and no others. These tests use the deployed invocation
+shape (plain script path, no PYTHONPATH): every registered matcher loads, and an
+apothem-importing matcher produces a real finding.
 """
 
 from __future__ import annotations

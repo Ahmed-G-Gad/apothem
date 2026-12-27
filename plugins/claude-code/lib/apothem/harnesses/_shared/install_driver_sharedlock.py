@@ -27,7 +27,10 @@ _LOCK_TIMEOUT: Final[float] = 120.0
 
 
 def rules_for(harness_name: str) -> HarnessRules | None:
-    """Return *harness_name*'s rules through the driver, or ``None`` when it has none.
+    """Return a harness's part of the manifest, or None when it has none.
+
+    Args:
+        harness_name: The adapter's folder name.
 
     Returns:
         The rules, or ``None``.
@@ -41,10 +44,13 @@ def rules_for(harness_name: str) -> HarnessRules | None:
 
 
 def writes_user_level(harness_name: str) -> bool:
-    """Return True when *harness_name*'s manifest has a user-level install entry.
+    """Tell whether a harness's manifest has a user-level install entry.
+
+    Args:
+        harness_name: The adapter's folder name.
 
     Returns:
-        ``False`` also for a harness the manifest does not list.
+        False also for a harness the manifest does not list.
     """
     rules = rules_for(harness_name)
     return rules is not None and any(entry.user_level for entry in rules.install)
@@ -78,7 +84,10 @@ _F = TypeVar("_F", bound=Callable[..., Any])
 
 
 def locked_for_harness(func: _F) -> _F:
-    """Run *func* inside :func:`shared_scope` of its ``harness_name`` argument.
+    """Make a function hold :func:`shared_scope` for its harness while it runs.
+
+    Args:
+        func: The function, which has a ``harness_name`` parameter.
 
     Returns:
         The wrapped function, with the same signature.

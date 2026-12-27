@@ -102,6 +102,7 @@ elif mode == "term":
 
 @pytest.fixture(autouse=True)
 def _require_click_and_rich() -> None:
+    """Skip when the interpreter lacks the two packages the installer needs."""
     probe = subprocess.run(
         [sys.executable, "-c", "import click, rich"],
         capture_output=True,
@@ -145,6 +146,7 @@ def _engine_calls(tmp_path: Path) -> list[str]:
 def _run_script(
     name: str, env: dict[str, str], cwd: Path
 ) -> subprocess.CompletedProcess[str]:
+    """Run an installer script with an empty standard input."""
     return subprocess.run(
         SCRIPT_ARGS[name],
         cwd=str(cwd),
@@ -388,7 +390,7 @@ def test_a_real_install_makes_the_folder_for_the_lock(tmp_path: Path) -> None:
     assert not (parent / "apothem-home.lock").exists(), combined
 
 
-# --- the folder an earlier tree is set aside in -----------------------------
+# The folder an earlier tree is set aside in
 
 
 def _racing_mv(tmp_path: Path, home: Path, racer: Path) -> Path:
@@ -474,7 +476,7 @@ def test_an_earlier_folder_never_moves_into_a_folder_someone_else_made(
     assert (home / "src" / "apothem" / "__init__.py").is_file(), combined
 
 
-# --- what the lock message says, and which lock a run takes -----------------
+# What the lock message says, and which lock a run takes
 
 
 def _stub_uname(tmp_path: Path, system: str, release: str) -> Path:

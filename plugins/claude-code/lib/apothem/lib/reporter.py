@@ -14,7 +14,16 @@ _INFO: Final[str] = "[INFO]"
 
 @dataclass
 class Reporter:
-    """Accumulates validation outcomes with running counts."""
+    """Accumulates validation outcomes with running counts.
+
+    Attributes:
+        stream: Where each line goes; standard output by default, looked up when the
+            reporter is made.
+        passed: How many checks passed.
+        failed: How many failed.
+        warned: How many gave a warning.
+        errors: The message of each failure, in order.
+    """
 
     stream: TextIO = field(default_factory=lambda: sys.stdout)
     passed: int = 0
@@ -32,8 +41,11 @@ class Reporter:
         self.passed += 1
 
     def fail(self, message: str) -> None:
-        """Write a ``[FAIL]`` line, increment the failed count, and record
-        the message in :attr:`errors`."""
+        """Write a ``[FAIL]`` line and count the failure.
+
+        Args:
+            message: What failed. It is also kept in :attr:`errors`.
+        """
         self.stream.write(f"{_FAIL} {message}\n")
         self.failed += 1
         self.errors.append(message)

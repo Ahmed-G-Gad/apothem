@@ -20,11 +20,16 @@ from apothem.audit.ai_surface_parsing import HeadingBlock
 
 @dataclass
 class SurfaceScan:
-    """The full result of scanning one candidate surface.
+    """What the scan of one instruction file found.
 
-    Carries the surface-level ``presence`` verdict, content digest, parsed
-    headings, and the per-section presence map the coherence and authoring
-    passes read.
+    Attributes:
+        descriptor: The catalog entry of the file.
+        presence: Whether the file exists.
+        sha256: The hash of its content, or None when it is absent.
+        line_count: Its number of lines.
+        headings: Its headings, each with the text below it.
+        section_presence: Section identifier -> present, absent or renamed.
+        raw_content: The whole text.
     """
 
     descriptor: SurfaceDescriptor
@@ -38,10 +43,13 @@ class SurfaceScan:
 
 @dataclass(frozen=True)
 class CoherenceVerdict:
-    """One shared-section coherence verdict for a pair of surfaces.
+    """Whether two files agree on one shared section.
 
-    ``verdict`` is one of ``coherent`` / ``contradicts`` / ``partial`` /
-    ``n/a``; ``rationale`` records the heuristic that produced it.
+    Attributes:
+        section_slug: The section's identifier.
+        section_display: Its title.
+        verdict: ``coherent``, ``partial``, ``contradicts`` or ``n/a``.
+        rationale: What led to the verdict, in a sentence.
     """
 
     section_slug: str
@@ -52,11 +60,13 @@ class CoherenceVerdict:
 
 @dataclass(frozen=True)
 class PlanAction:
-    """One authoring / refinement action item for a single surface.
+    """One thing to do to one instruction file.
 
-    ``action`` names the operation (author, install-missing-section,
-    rename-or-mirror, reconcile-contradiction); ``target_phase_hint`` routes
-    it to the downstream pass that carries it out.
+    Attributes:
+        surface: The file, relative to the project root.
+        action: The kind of work, such as ``author-from-template``.
+        detail: The work in words.
+        target_phase_hint: The later step that carries it out.
     """
 
     surface: str

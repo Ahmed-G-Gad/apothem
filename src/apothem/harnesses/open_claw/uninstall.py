@@ -20,11 +20,11 @@ _HARNESS_NAME: str = "open_claw"
 # manifest, so it is cleaned surgically: only the entries the install ledger
 # records as Apothem's (the skills directory it added to ``skills.load.extraDirs``
 # and any ``skills`` / ``load`` / ``extraDirs`` container it created) are
-# stripped from the parsed operator JSON — operator-added keys and the
-# operator's own ``extraDirs`` entries survive — and the file is deleted only
-# when Apothem created it and nothing operator-authored remains. The
+# stripped from the parsed user JSON — user-added keys and the
+# user's own ``extraDirs`` entries survive — and the file is deleted only
+# when Apothem created it and nothing user-authored remains. The
 # pre-mutation file is copied into the Apothem backup root; no whole-file
-# ``.bak`` sibling is left beside the operator's file. The manifest support
+# ``.bak`` sibling is left beside the user's file. The manifest support
 # subtree is then cleaned child-by-child by the shared driver. No profile-derived
 # namespace is owned wholesale here, so ``apothem_keys`` stays at the driver
 # default (empty). Before that, every workspace rules file an install still in
@@ -42,23 +42,24 @@ _remove = make_native_config_uninstall(
 
 
 def uninstall(output_path: Path) -> MaterializationRun:
-    """Remove Apothem's open-claw install; say which leftover files no longer load.
+    """Remove Apothem from OpenClaw.
 
-    A rules file reached through a link stays, and the uninstall is reported
-    unfinished. After the shared steps have changed *output_path*, each such
-    file OpenClaw would no longer load (see :func:`rules_file.still_loaded`)
-    gets ``loaded: "0"`` on its warning, and the report drops "still loads".
-    While openclaw.json exists but cannot be read as JSON5, nothing shows what
-    OpenClaw loads, so the warnings keep the default wording. An uninstall
-    that stops with a :class:`MaterializationError` has the warnings in the
-    run it carries marked the same way, against openclaw.json as the stop
-    left it.
+    A rules file reached through a link stays, and the uninstall is reported as
+    unfinished. Each such file that OpenClaw no longer loads (see
+    :func:`rules_file.still_loaded`) gets ``loaded: "0"`` on its warning, and
+    the report leaves "still loads" out. While ``openclaw.json`` exists but
+    cannot be read as JSON5, nothing shows what OpenClaw loads, so the warnings
+    keep their usual wording.
+
+    Args:
+        output_path: The ``openclaw.json``.
 
     Returns:
         The run with every removal.
 
     Raises:
-        MaterializationError: When the uninstall stops partway.
+        MaterializationError: The uninstall stops partway. The warnings in its run are
+            marked the same way, against ``openclaw.json`` as the stop left it.
     """
     try:
         run = _remove(output_path)

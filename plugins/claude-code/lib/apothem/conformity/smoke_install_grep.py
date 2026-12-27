@@ -8,7 +8,7 @@ on success. The smoke-install validator catches three failure classes
 without touching the host's environment: (a) script absent at the
 canonical path, (b) script lacks the strict-mode preamble that prevents
 silent error swallowing, (c) script lacks an obvious help / usage
-surface that would let an operator inspect prerequisites before piping
+surface that would let a user inspect prerequisites before piping
 to a shell.
 
 Detection strategy. The validator inspects the on-disk shape of the
@@ -49,7 +49,7 @@ POWERSHELL_STRICT_FRAGMENTS: Final[tuple[str, ...]] = (
 )
 
 # Help / usage indicators. A script missing both is a finding because
-# the operator cannot inspect prerequisites before piping to a shell.
+# the user cannot inspect prerequisites before piping to a shell.
 HELP_INDICATORS: Final[tuple[str, ...]] = (
     "--help",
     "-h",
@@ -80,13 +80,12 @@ EXIT_FAIL: Final[int] = 2
 
 @dataclass(frozen=True)
 class Finding:
-    """One installer script failing its smoke expectations.
+    """One thing an installer script lacks.
 
-    Pre-conditions: ``script`` is the installer path inspected (an
-    ``install`` / ``uninstall`` / ``update`` entry point in either the POSIX or
-    the PowerShell family); ``detail`` names the absent guard, flag, or
-    idempotence property. Post-conditions: ``rule`` defaults to
-    :data:`RULE_ANCHOR` so every finding cites its governing discipline.
+    Attributes:
+        script: The script's file name.
+        detail: The guard, flag or property that is absent.
+        rule: The rule the finding cites.
     """
 
     script: str
@@ -96,16 +95,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Matcher report for a single sweep of this validator.
+    """The report on the two install scripts."""
 
-    Pre-conditions: ``findings`` holds this module's frozen ``Finding``
-    dataclasses. Post-conditions: ``passed`` is ``True`` exactly when
-    ``findings`` is empty; :meth:`to_json` emits the serialised payload.
-    """
-
+    # The validator's name.
     grep: str
+    # The folder it inspected.
     root: str
+    # The verdict.
     passed: bool
+    # One entry per problem.
     findings: list[Finding] = field(default_factory=list)
     # Install scripts read; stamped on the report as ``inspected``.
     inspected: int = 0
@@ -149,6 +147,7 @@ def _read_script(root: Path, path: Path) -> str | None:
 
 
 def _check_bash(root: Path, path: Path, findings: list[Finding]) -> None:
+    """Add a finding for each thing the Bash installer at *path* lacks."""
     try:
         content = _read_script(root, path)
     except OSError as exc:
@@ -191,6 +190,7 @@ def _check_bash(root: Path, path: Path, findings: list[Finding]) -> None:
 
 
 def _check_powershell(root: Path, path: Path, findings: list[Finding]) -> None:
+    """Add a finding for each thing the PowerShell installer at *path* lacks."""
     try:
         content = _read_script(root, path)
     except OSError as exc:
@@ -233,7 +233,10 @@ def _check_powershell(root: Path, path: Path, findings: list[Finding]) -> None:
 
 
 def check(root: Path) -> GrepResult:
-    """Smoke-check the paired install scripts under root.
+    """Check the two install scripts of the project.
+
+    Args:
+        root: The repository root.
 
     Returns:
         The report; ``inspected`` is the number of the two scripts found.
@@ -257,6 +260,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

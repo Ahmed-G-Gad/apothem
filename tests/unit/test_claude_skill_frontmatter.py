@@ -32,6 +32,7 @@ def _doc(frontmatter: str, body: str = "\n# Title\n\nBody.\n") -> str:
 
 
 def _load(text: str) -> dict[str, object]:
+    """Return the frontmatter of *text* as a mapping."""
     parts = split_frontmatter(text)
     assert parts is not None
     block = parts[0]
@@ -157,6 +158,7 @@ def test_other_harnesses_keep_the_source_keys() -> None:
 
 
 def _unfold(emitted: str) -> dict[str, object]:
+    """Return the installed frontmatter with its fields named as in the source."""
     fields = _load(emitted)
     metadata = fields.pop("metadata", {})
     assert isinstance(metadata, dict)

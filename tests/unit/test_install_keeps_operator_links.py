@@ -1,4 +1,4 @@
-"""An install that replaces a folder goes around a link the operator put in it.
+"""An install that replaces a folder goes around a link the user put in it.
 
 Also covers two neighbors on the same paths: an Apothem-owned or merged file
 that is not UTF-8 text, and the warnings a native-config install passes on.

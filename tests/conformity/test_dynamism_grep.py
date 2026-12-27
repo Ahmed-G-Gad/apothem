@@ -1,14 +1,12 @@
 """Behavior contract for ``src/apothem/conformity/dynamism_grep.py``.
 
 Tests cover the locale-aware documentation-blog exclusion. The matcher
-treats the documentation blog as out-of-scope because it records
-historical releases by literal version (dated release-announcement
-posts). That exclusion MUST cover both the English-root blog at
-``site/content/docs/blog/`` and every locale mirror at
-``site/content/docs/<locale>/blog/`` — the original implementation only
-covered the English-root prefix, so the 12 locale blog mirrors were
-scanned and their legitimate literal versions surfaced as false
-positives. These tests regression-guard the locale-aware fix:
+treats the documentation blog as out-of-scope because its dated posts name
+each release by its literal version. That exclusion MUST cover both the
+English-root blog at ``site/content/docs/blog/`` and every locale mirror at
+``site/content/docs/<locale>/blog/``. With the English prefix alone, the
+legitimate literal versions in the mirrors would be reported. These tests hold
+that:
 
 (a) ``_is_in_scope`` excludes a locale blog page;
 (b) ``_is_in_scope`` excludes the English-root blog page;
@@ -32,7 +30,7 @@ def test_locale_blog_page_is_out_of_scope() -> None:
 
 
 def test_english_root_blog_page_is_out_of_scope() -> None:
-    """The English-root ``blog/`` page remains excluded after the fix."""
+    """The English-root ``blog/`` page is excluded, as each mirror is."""
     root = Path("/repo")
     en_blog = root / "site/content/docs/blog/posts/v0-1-0-release.mdx"
     assert _is_in_scope(en_blog, root) is False

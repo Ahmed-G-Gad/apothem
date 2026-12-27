@@ -172,10 +172,8 @@ while [ "$APOTHEM_HOME" != "/" ]; do
     [ -n "$APOTHEM_HOME" ] || APOTHEM_HOME="/"
 done
 APOTHEM_REPO="${APOTHEM_REPO:-https://github.com/ahmed-g-gad/apothem}"
-# Empty default sentinel: an unset APOTHEM_REF means "resolve the latest
-# released tag" (see resolve_latest_tag); an explicit value pins a tag or the
-# moving `main` branch. The resolution happens after the helper definitions so
-# the value is logged once resolved.
+# Empty means the latest release tag, which resolve_latest_tag finds later on; a
+# set value pins a tag or names the moving `main` branch.
 APOTHEM_REF="${APOTHEM_REF:-}"
 APOTHEM_ALLOW_UNVERIFIED="${APOTHEM_ALLOW_UNVERIFIED:-0}"
 ALLOW_DOWNGRADE="${APOTHEM_ALLOW_DOWNGRADE:-0}"
@@ -214,7 +212,7 @@ paint() {
     fi
 }
 
-# CLI flags (opt-in, pass-through to the engine) ----------------------------------
+# CLI flags (opt-in, pass-through to the engine)
 CLEAN=0
 DRY_RUN=0
 ASSUME_YES=0
@@ -344,6 +342,7 @@ dep_spec() {
     esac
 }
 
+# bold, info, ok, warn, die TEXT — print TEXT with a mark; die exits 1.
 bold()  { printf '%s\n' "$(paint "$COLOR_OUT" 1 "$*")"; }
 info()  { printf '  %s %s\n' "$(paint "$COLOR_OUT" 36 '·')" "$*"; }
 ok()    { printf '  %s %s\n' "$(paint "$COLOR_OUT" 32 '✓')" "$*"; }
@@ -531,11 +530,9 @@ verify_tag_missing_key() {
 # start of each component.
 is_release_tag() {
     case "$1" in
-        # Reject anything containing a character outside [v0-9.]; this drops
-        # the `-rc1` suffix (hyphen/letters) and the stray `x` in v1x.2.3.
+        # A character outside [v0-9.]: a `-rc1` suffix, the `x` in v1x.2.3.
         *[!v0-9.]*) return 1 ;;
-        # Reject a `v` after the first character (v1.2.3v) and a third dot
-        # (v1.2.3.4, v1..2.3, v1.2.3.); the shape glob's `*` absorbs both.
+        # A `v` after the first character (v1.2.3v), or a third dot (v1.2.3.4).
         ?*v* | *.*.*.*) return 1 ;;
     esac
     case "$1" in
@@ -1155,7 +1152,8 @@ list_entries() {
 
 # The engine's own data folders in APOTHEM_HOME. They are never part of a
 # source tree, so a swap always carries them over, and a folder that holds
-# nothing else is updated like an empty one.
+# nothing else is updated like an empty one. is_engine_data NAME — return 0
+# for one of them.
 ENGINE_DATA_NAMES="backups state plans memory contexts learning providers"
 is_engine_data() {
     case " $ENGINE_DATA_NAMES " in
@@ -1269,6 +1267,7 @@ _SW_KEEP_STAGING=0
 # inside a folder TO that appeared meanwhile (found by its inode), after
 # moving it back. MOVED_BACK=1 says FROM is where it was: moved back, or
 # never moved because mv failed (a file that appeared at TO, say).
+# file_id PATH — print PATH's inode number.
 file_id() { ls -di -- "$1" 2>/dev/null | LC_ALL=C awk 'NR == 1 { print $1 }'; }
 MOVED_BACK=0
 move_tree() {
@@ -1284,6 +1283,7 @@ move_tree() {
     return 1
 }
 
+# swap_rollback — undo the swap, from what is on disk; return 1 on failure.
 swap_rollback() {
     _sw_ok=1
     if [ "$_SW_MODE" = "aside" ]; then
@@ -1333,6 +1333,7 @@ swap_rollback() {
     _SW_KEEP_STAGING=1
     return 1
 }
+
 # swap_report WHAT — roll back and print what happened, WHAT being what went
 # wrong; return 0 when the earlier install is back in place.
 swap_report() {
@@ -1354,6 +1355,8 @@ swap_report() {
     fi
     return 1
 }
+
+# swap_abort WHAT — swap_report WHAT, then exit 1.
 swap_abort() {
     swap_report "$1" || true
     exit 1
@@ -1391,10 +1394,10 @@ on_exit() {
     release_lock
 }
 
-# The install lock: an install, update or uninstall holds the folder
-# <APOTHEM_HOME>.lock (made by mkdir, holding its process ID) for its whole
-# run, and on_exit removes it. One a forced kill leaves is reported with how
-# to remove it, never taken over; one from another environment (lock_env)
+# take_lock — take the install lock. An install, update or uninstall holds the
+# folder <APOTHEM_HOME>.lock (made by mkdir, holding its process ID) for its
+# whole run, and on_exit removes it. One a forced kill leaves is reported with
+# how to remove it, never taken over; one from another environment (lock_env)
 # cannot have its process checked. For a linked APOTHEM_HOME it sits beside
 # the folder the link leads to. The ps1 scripts hold a file there instead,
 # open with no sharing, which Windows removes when the run ends.
@@ -1456,6 +1459,8 @@ take_lock() {
     fi
     die "$LOCK_DIR was left by an Apothem run that did not finish (process ${_tl_pid} is no longer running). Check that no Apothem install, update or uninstall is running, remove $LOCK_DIR, then re-run."
 }
+
+# release_lock — remove the lock this run holds.
 release_lock() {
     if [ "$LOCK_HELD" = "1" ]; then
         rm -rf -- "$LOCK_DIR"
@@ -1885,7 +1890,7 @@ trap on_exit EXIT
 trap_signals_to_exit
 take_lock
 
-# Prerequisite: Python >= 3.10 ----------------------------------------------------
+# Prerequisite: Python >= 3.10
 #
 # Locate a real CPython >= 3.10, rejecting Microsoft Store launcher shims.
 # The locator at src/apothem/hooks/lib/find-python.sh is reused when a local
@@ -1895,6 +1900,7 @@ take_lock
 
 bold "Checking prerequisites"
 
+# is_apothem_source DIR — return 0 when DIR holds an Apothem source tree.
 is_apothem_source() {
     [ -d "$1/src/apothem" ] && { [ -f "$1/pyproject.toml" ] || [ -d "$1/.claude-plugin" ]; }
 }
@@ -2016,7 +2022,7 @@ settle_python_form
 PY_VERSION="$("$PY" -c 'import sys; print(".".join(map(str, sys.version_info[:3])))')"
 ok "$PY ($PY_VERSION)"
 
-# Prerequisite: CLI prerequisites importable ---------------------------------
+# Prerequisite: CLI prerequisites importable
 #
 # The engine vendors yaml and jsonschema but imports click and rich from the
 # host Python. A missing one is reported and offered for install: yes with
@@ -2031,6 +2037,7 @@ DROP_CWD_FROM_PATH="import sys; sys.path[:1] = [] if sys.path[:1] == [''] else s
 ENGINE_PROGRAM="${DROP_CWD_FROM_PATH}; import runpy; runpy.run_module('apothem', run_name='__main__', alter_sys=True)"
 PIP_PROGRAM="${DROP_CWD_FROM_PATH}; import runpy; runpy.run_module('pip', run_name='__main__', alter_sys=True)"
 
+# probe_missing_deps — print the RUNTIME_DEPS $PY cannot import.
 probe_missing_deps() {
     _missing=""
     for _dep in $RUNTIME_DEPS; do
@@ -2091,7 +2098,7 @@ fi
 ok "Prerequisites present: ${RUNTIME_DEPS}"
 echo
 
-# Locate or fetch the bundled source ----------------------------------------------
+# Locate or fetch the bundled source
 #
 # Source precedence: 1. APOTHEM_SOURCE, a local tree (nothing fetched or
 # verified); 2. this script's own checkout, when run by path from its
@@ -2316,7 +2323,7 @@ if [ -z "$SOURCE" ] && { [ "$VERIFY_MODE" = "checksum" ] || [ "$VERIFY_MODE" = "
         # certificate it verified was issued to a run on the signed tag's
         # commit.
         _ck_identity="https://github.com/${COSIGN_IDENTITY_REPO}/.github/workflows/release.yml@refs/tags/${APOTHEM_REF}"
-        # Early releases published the same Sigstore bundle as SHA256SUMS.sig
+        # A release may name the same Sigstore bundle SHA256SUMS.sig
         # (scripts/release/verify-provenance.sh accepts both names).
         # shellcheck disable=SC2086
         curl -fsSL $CURL_PROTO "${APOTHEM_RELEASE_BASE}/${APOTHEM_REF}/SHA256SUMS.cosign.bundle" -o "${_ck_tmp}/SHA256SUMS.cosign.bundle" 2>/dev/null \
@@ -2379,10 +2386,8 @@ fi
 if [ -z "$SOURCE" ]; then
     command -v git >/dev/null 2>&1 || die "git not found in PATH — needed to fetch ${APOTHEM_REPO}"
 
-    # Resolve the ref to fetch. An unset APOTHEM_REF defaults to the latest
-    # released tag (verified-by-default trust model) rather than the moving
-    # `main` branch. An explicit APOTHEM_REF is honored verbatim (a pinned tag,
-    # a SHA, or "main" for the moving branch).
+    # With no APOTHEM_REF, the latest release tag. A set value (a tag, a SHA
+    # or main) is used as given.
     if [ -z "$APOTHEM_REF" ]; then
         info "Resolving latest release tag from ${APOTHEM_REPO}"
         APOTHEM_REF="$(resolve_latest_tag "$APOTHEM_REPO")"
@@ -2481,7 +2486,7 @@ _ep_src="$(native_path "${SRC_PATH}")" \
 ENGINE_PYPATH="${_ep_vendor}${PY_PATHSEP}${_ep_src}"
 echo
 
-# Profile setup ------------------------------------------------------------------
+# Profile setup
 
 # A first run with no profile creates one from the example and carries on to
 # install and verify in the same run (the engine only warns about the
@@ -2508,7 +2513,7 @@ else
 fi
 echo
 
-# Install harness ------------------------------------------------------------
+# Install harness
 #
 # The source tree's vendor and src/ folders lead PYTHONPATH.
 
@@ -2548,7 +2553,7 @@ if [ "$DRY_RUN" = "1" ]; then
     exit "$ENGINE_CODE"
 fi
 
-# Verify -------------------------------------------------------------------------
+# Verify
 
 if [ "$SKIP" = 1 ]; then :
 elif [ "${APOTHEM_SKIP_VERIFY:-0}" = "1" ]; then
@@ -2563,7 +2568,7 @@ else
 fi
 echo
 
-# Entry-point shim -------------------------------------------------------------
+# Entry-point shim
 #
 # An `apothem` command in $HOME/.local/bin (APOTHEM_BIN_DIR) runs the bundled
 # engine. With that folder not on PATH, the banner prints the line that adds
@@ -2628,7 +2633,7 @@ if [ "$SHIM_OK" = "1" ]; then
 fi
 echo
 
-# Next-step banner ---------------------------------------------------------------
+# Next-step banner
 
 bold "Installation complete."
 if [ "$SHIM_ON_PATH" = "1" ]; then

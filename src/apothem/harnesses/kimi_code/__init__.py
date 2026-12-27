@@ -1,6 +1,6 @@
 """Apothem harness adapter for kimi_code — project-scope install.
 
-Materializes the Apothem instruction surface into the operator-supplied
+Materializes the Apothem instruction surface into the user-supplied
 project root at ``<project>/AGENTS.md`` — a Kimi Code CLI project
 instruction file per the vendor docs
 (https://moonshotai.github.io/kimi-code/en/customization/agents,
@@ -9,7 +9,7 @@ snapshot-date 2026-10-03). Kimi Code (Moonshot) reads ``AGENTS.md`` or
 configuration lives under ``<project>/.kimi-code/``.
 
 The adapter writes the Apothem governance surface into ``AGENTS.md`` as a
-sentinel-delimited managed block (operator prose outside the sentinels is
+sentinel-delimited managed block (user prose outside the sentinels is
 preserved — identical to how the user-scope codex adapter handles its
 ``AGENTS.md``, but project-scoped via ``${PROJECT_ROOT}``). Skills and
 commands (installed as skills) land in Kimi Code's native project skills
@@ -48,7 +48,7 @@ from apothem.harnesses.kimi_code.verify import verify as _verify
 
 # Sentinel relative path used by ``output_path`` for display purposes only; the
 # real target is resolved per-install via ``resolve_output_path(project)`` once
-# the operator supplies ``--project <path>``. Imported from ``uninstall`` so the
+# the user supplies ``--project <path>``. Imported from ``uninstall`` so the
 # target path and the uninstall project-root derivation cannot drift apart.
 
 KimiCodeAdapter = make_project_scope_adapter(

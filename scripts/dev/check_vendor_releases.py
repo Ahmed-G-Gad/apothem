@@ -193,6 +193,11 @@ class Trigger:
     has no versions, so ``major_above`` is None and the action comes with any
     target other than the reviewed one, an answer without a redirect, or an
     address that is gone.
+
+    Attributes:
+        major_above: The last major that is fine; a release past it is drift. None for
+            an installer address.
+        action: What to do then, in a sentence.
     """
 
     major_above: int | None
@@ -201,7 +206,25 @@ class Trigger:
 
 @dataclass(frozen=True)
 class Channel:
-    """One release channel of one harness, as the channel file records it."""
+    """One release channel of one harness, as the channel file records it.
+
+    Attributes:
+        harness: The adapter's folder name.
+        registry: Where to ask, one of :data:`REGISTRIES`.
+        name: The package, the repository or the installer address.
+        reviewed: The version last reviewed, or the target an installer address
+            redirected to.
+        reviewed_on: The day of that review, as ``YYYY-MM-DD``.
+        reviewed_from: Where *reviewed* comes from, one of :data:`SOURCES`.
+        evidence: The words of the pin that name the channel.
+        tag: The dist-tag of an npm package.
+        tag_pattern: Which release tags of a GitHub repository belong to the channel;
+            None takes the latest release.
+        versioning: ``semver``, or ``calendar`` for versions that start with a year.
+        watch: The smallest change that counts as drift, one of :data:`LEVELS`.
+        trigger: What to do when the channel fails, or None.
+        note: Free text for whoever reads the file.
+    """
 
     harness: str
     registry: str
@@ -231,7 +254,12 @@ class Channel:
 
 @dataclass(frozen=True)
 class NotWatched:
-    """A harness with no channel a script can query, and why."""
+    """A harness with no channel a script can query.
+
+    Attributes:
+        harness: The adapter's folder name.
+        reason: Why there is none.
+    """
 
     harness: str
     reason: str
@@ -241,8 +269,11 @@ class NotWatched:
 class Response:
     """What one request to a registry or an installer address returned."""
 
+    #: The HTTP status, or None when there was no answer.
     status: int | None
+    #: The answer's body.
     body: bytes = b""
+    #: Why there is no usable answer, or None.
     error: str | None = None
     #: The Location header of a redirect that was not followed.
     location: str | None = None
@@ -250,7 +281,13 @@ class Response:
 
 @dataclass(frozen=True)
 class Reading:
-    """The version a registry answer names, or why it names none."""
+    """The version a registry's answer names, or why it names none.
+
+    Attributes:
+        version: The version or tag, or None.
+        outcome: The outcome to report when there is no version.
+        detail: The reason, in a few words.
+    """
 
     version: str | None = None
     outcome: str | None = None
@@ -259,7 +296,20 @@ class Reading:
 
 @dataclass(frozen=True)
 class ChannelReport:
-    """The classification of one channel."""
+    """One channel's entry in the report.
+
+    Attributes:
+        harness: The adapter's folder name.
+        channel: The channel's :attr:`Channel.label`.
+        outcome: One of :data:`OUTCOMES`.
+        reviewed: The version or target last reviewed.
+        reviewed_on: The day of that review.
+        current: The version or target served now, or None when none could be read.
+        detail: What the check saw, in one line.
+        url: The address it asked.
+        status: The HTTP status, or None without an answer.
+        trigger: The action to take, when the channel's trigger fired.
+    """
 
     harness: str
     channel: str
@@ -309,6 +359,7 @@ def _choice(
     where: str,
     default: str | None = None,
 ) -> str:
+    """Read an entry's *key*, whose value must be one of *choices*."""
     value = entry.get(key, default)
     if not isinstance(value, str) or value not in choices:
         raise ChannelFileError(f"{where}: {key} must be one of {', '.join(choices)}")
@@ -316,6 +367,7 @@ def _choice(
 
 
 def _trigger(value: object, where: str, *, redirect: bool) -> Trigger | None:
+    """Read a channel's trigger; an installer address takes no ``major_above``."""
     if value is None:
         return None
     # An installer address has no versions, so its trigger names no major.
@@ -333,6 +385,7 @@ def _trigger(value: object, where: str, *, redirect: bool) -> Trigger | None:
 
 
 def _tag_pattern(value: object, where: str) -> str | None:
+    """Read a channel's ``tag_pattern`` and check that it compiles."""
     if value is None:
         return None
     if not isinstance(value, str) or not value:
@@ -345,6 +398,13 @@ def _tag_pattern(value: object, where: str) -> str | None:
 
 
 def _channel(harness: str, index: int, entry: object) -> Channel:
+    """Read one channel entry and check every key of it.
+
+    A key that does not fit the registry is refused and not ignored, so a
+    mistake in the file cannot leave a channel less watched than it looks. Any
+    problem raises a :class:`ChannelFileError` that names the harness and the
+    entry.
+    """
     where = f"{harness} channel {index + 1}"
     if not isinstance(entry, dict):
         raise ChannelFileError(f"{where}: must be an object")
@@ -532,10 +592,14 @@ def evidence_problems(
 def request_for(
     channel: Channel, token: str | None = None
 ) -> tuple[str, dict[str, str]]:
-    """Return the URL and headers that ask a registry for *channel*'s version.
+    """Return the address and the headers that ask for a channel's version.
+
+    Args:
+        channel: The channel to ask about.
+        token: A GitHub token. It is sent to GitHub alone, and only when there is one.
 
     Returns:
-        ``(url, headers)``. *token* is used for GitHub alone.
+        ``(url, headers)``.
     """
     if channel.registry == "redirect":
         # An installer address answers with a script, not JSON, and gets no
@@ -688,13 +752,20 @@ def fetch(
     attempts: int = ATTEMPTS,
     timeout: float = ATTEMPT_SECONDS,
 ) -> Response:
-    """GET *url*, retrying a network error, a broken answer, and a 5xx outage.
+    """Send one GET, and again after a network error, a broken answer or an outage.
 
-    Each attempt has *timeout* seconds in all: the name lookup, a connection to
-    every address the host resolves to, and the whole answer. An attempt still
-    running then is abandoned and counts as a timeout. The retried statuses
-    are 500, 502, 503 and 504. With *follow_redirects* False, a redirect comes
-    back as it was answered, with its status and its Location header.
+    An attempt has *timeout* seconds in all: the name lookup, a connection to
+    every address the host resolves to, and the whole answer. One still running
+    then is abandoned. The statuses 500, 502, 503 and 504 count as an outage.
+
+    Args:
+        url: The address; only ``https`` is accepted.
+        headers: The request headers. An ``Authorization`` header goes to the GitHub API
+            and nowhere else, also after a redirect.
+        follow_redirects: False returns a redirect as it was answered, with its status
+            and its Location header.
+        attempts: How many times to try.
+        timeout: The seconds each attempt has.
 
     Returns:
         The last answer, or a response whose ``error`` says why there was none.
@@ -727,7 +798,10 @@ def fetch(
 
 
 def version_numbers(text: str) -> tuple[int, ...] | None:
-    """Return the major, minor and patch numbers of the first version in *text*.
+    """Return the major, minor and patch numbers of the first version in a text.
+
+    Args:
+        text: The version or release tag.
 
     Returns:
         As many numbers as the version has, or None when *text* holds no version.
@@ -755,6 +829,7 @@ def _version(value: object, absent: str) -> Reading:
 
 
 def _npm_version(channel: Channel, payload: object) -> Reading:
+    """Read the version of the channel's dist-tag from npm's answer."""
     if not isinstance(payload, dict):
         return Reading(
             outcome="unreachable", detail="the dist-tags answer is not an object"
@@ -774,6 +849,11 @@ def _pypi_version(payload: object) -> Reading:
 
 
 def _github_version(channel: Channel, payload: object) -> Reading:
+    """Read a repository's latest release, or its newest one with a matching tag.
+
+    Drafts and pre-releases do not count. "Newest" goes by the version's numbers
+    and not by date, because a repository may still release an older line.
+    """
     if channel.tag_pattern is None:
         tag = payload.get("tag_name") if isinstance(payload, dict) else None
         return _version(tag, "the latest release names no tag")
@@ -842,7 +922,11 @@ def _nests_deeper_than(body: bytes, limit: int) -> bool:
 
 
 def read(channel: Channel, response: Response) -> Reading:
-    """Return the version a registry *response* names for *channel*.
+    """Read the version from a registry's answer.
+
+    Args:
+        channel: The channel that was asked about.
+        response: The answer.
 
     Returns:
         The version, or an outcome and a detail that say why there is none.
@@ -897,10 +981,15 @@ def _first_difference(
 
 
 def classify(channel: Channel, current: str) -> tuple[str, str, str | None]:
-    """Return the outcome, a one-line detail, and any trigger action for *current*.
+    """Compare the version a channel serves with the one last reviewed.
+
+    Args:
+        channel: The channel, with its reviewed version, watch level and trigger.
+        current: The version it serves now.
 
     Returns:
-        The three values; the action is None unless the channel's trigger fired.
+        The outcome, a one-line detail and the action to take. The action is None unless
+        the channel's trigger fired.
     """
     numbers = version_numbers(current)
     if numbers is None:
@@ -1071,10 +1160,18 @@ def check(
     budget: float | None = None,
     clock: Callable[[], float] = time.monotonic,
 ) -> list[ChannelReport]:
-    """Ask each channel's registry or address and classify the answer.
+    """Ask each channel's registry or address and classify the answers.
 
     Once *budget* seconds have passed, each channel left is reported as
     unreachable without a request.
+
+    Args:
+        channels: The channels to check.
+        fetcher: What sends the requests.
+        token: A GitHub token, or None.
+        budget: The seconds the run has. After that the channels left are reported as
+            unreachable without being asked. None sets no limit.
+        clock: What tells the time, in seconds.
 
     Returns:
         One report per channel, in the order given.
@@ -1106,6 +1203,7 @@ def check(
 
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
+    """Read the channel file, the harness folder, the report's path and ``--list``."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--channels",
@@ -1131,6 +1229,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def _print_list(channels: list[Channel], unwatched: list[NotWatched]) -> None:
+    """Print one line per channel, then one per harness that is not watched."""
     for channel in channels:
         sys.stdout.write(
             f"{channel.harness}\t{channel.label}\t"
@@ -1143,6 +1242,7 @@ def _print_list(channels: list[Channel], unwatched: list[NotWatched]) -> None:
 def _payload(
     reports: list[ChannelReport], unwatched: list[NotWatched], problems: list[str]
 ) -> dict[str, object]:
+    """Build the JSON report; it passes when nothing drifted, is missing or went wrong."""
     failing = [r for r in reports if r.outcome in FAILING]
     return {
         "validator": "check_vendor_releases",
@@ -1159,6 +1259,7 @@ def _payload(
 
 
 def _write_report(payload: Mapping[str, object], output: Path | None) -> None:
+    """Write the report to *output*, or print it when that is None."""
     rendered = json.dumps(payload, indent=2, sort_keys=True) + "\n"
     if output is None:
         sys.stdout.write(rendered)
@@ -1184,6 +1285,7 @@ def _problems(
 
 
 def _run(args: argparse.Namespace, fetcher: Fetcher, clock: Callable[[], float]) -> int:
+    """Check the channel file, then the channels, and return the exit code."""
     problems, channels, unwatched = _problems(args)
     if problems:
         sys.stderr.write("".join(f"{problem}\n" for problem in problems))

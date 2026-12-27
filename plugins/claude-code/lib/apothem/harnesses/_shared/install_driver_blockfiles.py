@@ -62,17 +62,20 @@ def without_block(path: Path, text: str) -> str:
     """Return *text*, the content of *path*, without Apothem's managed block.
 
     Frontmatter right above the block goes with it only in a rules file of
-    Apothem's own; in a file shared with the operator, such as ``CLAUDE.md``, it is
+    Apothem's own; in a file shared with the user, such as ``CLAUDE.md``, it is
     theirs (see :func:`apothem.lib.harness_materializer.remove_managed_block`).
     """
     return remove_managed_block(text, own_head=path.stem == _RULES_FILE_STEM)
 
 
 def text_at(path: Path) -> str:
-    """Return the text of *path*, or ``""`` when it cannot be read.
+    """Return a file's text, or ``""`` when it cannot be read.
+
+    Args:
+        path: The file.
 
     Returns:
-        The text, with undecodable bytes replaced.
+        The text, with replacement characters for bytes that are not UTF-8.
     """
     try:
         return path.read_bytes().decode("utf-8", errors="replace")
@@ -108,14 +111,18 @@ def recorded_block_files(records: Iterable[LedgerRecord]) -> list[Path]:
 
 
 def current_block_files(harness_name: str, root: Path) -> list[Path]:
-    """Return the managed-block files the current install at *root* must have written.
+    """List the files the current install must have written a managed block into.
 
-    Those its record lists, then the one the harness writes on every install
-    (:data:`REQUIRED_ANCHORS`): a record can lack that one, when an install
-    ended without writing it.
+    They are the ones its record lists, then the one the harness writes on every
+    install (:data:`REQUIRED_ANCHORS`). A record can lack that one when the
+    install ended before writing it.
+
+    Args:
+        harness_name: The adapter's folder name.
+        root: The folder the harness is installed in.
 
     Returns:
-        The files, without repeats; empty without a readable record.
+        The files, each once; empty without a readable record.
     """
     try:
         record = install_ledger.current_install_record(harness_name, root=root)

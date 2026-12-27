@@ -107,18 +107,24 @@ def capture_missing_dirs(
     profile: dict[str, Any] | None = None,
     extra: Iterable[Path] = (),
 ) -> frozenset[Path]:
-    """Return the directories an install of *harness_name* may create.
+    """Return the folders an install may create.
 
-    Call it before the install writes anything. Covers every manifest target and
-    the directories on the way to it, the shared data home and its stores, the
-    *extra* paths the adapter writes outside the manifest (a native config, a
-    profile document) and the allowed-write boundary itself; only paths inside
-    that boundary and not present yet are returned. After the pass, the ones that now exist are the
-    directories it created. A user-level target is bounded by the user home, so
-    the directories on the way to it (``~/.agents``) are covered too.
+    Called before the install writes anything, it gives the folders that do not
+    exist yet; those that do afterwards were created by the pass. It covers each
+    manifest target and the folders on the way to it, the shared data home with
+    its stores, and the folder the install may not leave. A user-level target
+    counts up to the home, so ``~/.agents`` is covered too.
+
+    Args:
+        harness_name: The adapter's folder name.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        profile: The shared profile, which can move the data home.
+        extra: Paths the adapter writes outside the manifest, such as a native
+            configuration or a profile document.
 
     Returns:
-        The missing directories; those that exist already are left out.
+        The missing folders inside the folder the install may not leave.
     """
     from apothem.harnesses._shared import install_driver
 
@@ -154,9 +160,13 @@ def removing_new_dirs_on_error(
 ) -> Iterator[None]:
     """Remove the folders an install created when the pass inside fails.
 
-    *missing* comes from :func:`capture_missing_dirs`, taken before the pass. The
-    undo of a failed pass takes its files out; this removes the folders that are
-    empty after it. A folder that holds anything stays. The error still goes out.
+    Undoing a failed pass takes its files out. This then removes the folders
+    that are empty after it; one that holds anything stays. The error goes on.
+
+    Args:
+        missing: What :func:`capture_missing_dirs` returned before the pass.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
 
     Returns:
         A context manager.
@@ -316,7 +326,7 @@ def _remove_created(
 
     With the *recorded* target of the install being reversed, only what still
     has the content that install wrote goes (see :func:`remove_written`): a
-    file the operator made at the path since then stays, with a warning, and
+    file the user made at the path since then stays, with a warning, and
     so does everything when the record predates file digests.
     """
     if recorded is not None:
@@ -500,43 +510,53 @@ def rollback_install(
     harness_root: Path | None = None,
     project_root: Path | None = None,
 ) -> list[MaterializationResult]:
-    """Reverse the install pass *record* describes; return one result per change.
+    """Undo a recorded install pass.
 
-    See the module docstring for the order and rules. A record written before
-    per-target outcomes were recorded can only have its backups restored: the
-    files it created are not known, so they stay.
+    The module docstring gives the order and the rules. For a record from before
+    outcomes were recorded only the backups go back: the files it created are
+    not known, so they stay. What the pass removed goes back last, wherever
+    nothing newer stands. A data store the install created stays, with a
+    warning, once it holds something of the user's (see
+    :func:`~.install_driver_datahome.stores_with_entries`).
 
-    A target in a user-level folder (``~/.agents/skills/``) is reversed within
-    the home, and stays while another install lists the version there: a
-    ``created`` flag alone is not enough, because a later install may have
-    claimed the target. Once none does, the version the remaining installs
-    record comes back (see :class:`~.install_driver_sharedback.SharedReversal`).
-    A target this install only found in place goes too when an install that has
-    let go of it created it (:meth:`UserLevelGate.inherited`), and so, once
-    empty, do the folders that install created to hold it (see
-    :func:`~.install_driver_keys.made_dirs`), so rolling back every holder
-    does not strand the folder. An unreadable ledger stops the
-    rollback before anything changes, and so does a link that leads a
-    user-scope root spelled inside the home out of it (``CODEX_HOME=~/a/b/codex``
-    after ``~/a`` became a link to a folder outside the home): the one result
-    is a ``rollback_refused`` error naming the link (see
-    :func:`~.install_driver_homelink.link_leaving_home_refusal`), and so does a
-    user-level folder the system will not open (see :func:`_closed_folder`).
-    What the pass removed goes back last, wherever nothing newer stands.
-    A data store this install created stays, with a warning, once it holds an
-    entry of the user's (see :func:`~.install_driver_datahome.stores_with_entries`).
-    The rollback holds the user-level lock (see ``shared_scope``). A project
-    root that is the account home is refused first while a pytest test runs
-    (see :func:`apothem.lib.home_write_guard.refuse_project_root_at_home`).
-    So is a record that names a path in a protected folder of the real home,
-    before anything changes, even a path the rollback would leave in place,
-    and so is a user-level folder in a protected folder that the rollback may
-    tidy last, or one above it in the home (see :func:`_home_folders`), and
-    a backup root or ledger in a protected folder: no rollback stops partway
-    with its reversals unrecorded.
+    A target in a user-level folder, such as ``~/.agents/skills/``, is undone
+    within the home. It stays while another install lists the version there,
+    even when this record says ``created``, because a later install may have
+    taken it over. Once none does, the version the remaining installs record
+    comes back (see :class:`~.install_driver_sharedback.SharedReversal`). A
+    target this install only found in place goes too when an install that let go
+    of it created it (:meth:`UserLevelGate.inherited`), and so do, once empty,
+    the folders that install made for it (see
+    :func:`~.install_driver_keys.made_dirs`). Rolling back every holder
+    therefore leaves nothing behind. The pass holds the user-level lock (see
+    ``shared_scope``).
+
+    Some things stop the rollback before anything changes:
+
+    (1) A ledger that cannot be read.
+
+    (2) A link that leads a user-scope root out of the home, as for
+    ``CODEX_HOME=~/a/b/codex`` after ``~/a`` became a link to a folder
+    elsewhere. The one result is a ``rollback_refused`` error that names the
+    link (see :func:`~.install_driver_homelink.link_leaving_home_refusal`).
+
+    (3) A user-level folder the system will not open (see
+    :func:`_closed_folder`).
+
+    (4) Under pytest, a project root that is the account home (see
+    :func:`apothem.lib.home_write_guard.refuse_project_root_at_home`), or a
+    protected folder of the real home. The latter counts for a path the record
+    names, even one that would stay, a user-level folder that may be tidied last
+    (see :func:`_home_folders`), a backup root and a ledger.
+
+    Args:
+        record: The install to undo.
+        harness_name: The harness the backups are filed under.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
 
     Returns:
-        One result per change, or the refusal alone when nothing may change.
+        One result per change, or the refusal alone.
     """
     if project_root is not None:
         home_write_guard.refuse_project_root_at_home(

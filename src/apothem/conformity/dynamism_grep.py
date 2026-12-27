@@ -1,6 +1,6 @@
 """Flag static-string version embeds in dynamism-required surfaces.
 
-Why this enforcement exists. The dynamism rule requires that surfaces presented to operators — README
+Why this enforcement exists. The dynamism rule requires that surfaces presented to users — README
 badges, documentation site pages, install/landing guides — resolve their
 version strings through a single canonical source: ``pyproject.toml`` is
 the manifest authority, surfaced at runtime through ``apothem.__version__``
@@ -9,7 +9,7 @@ a literal semver such as ``1.2.3`` or
 ``v1.2.3`` is hard-coded into a README badge URL or a documentation
 page, the artifact drifts the moment the canonical version increments —
 the badge shows yesterday's release, the docs claim a version the
-codebase has surpassed, and the operator-facing surface tells two
+codebase has surpassed, and the user-facing surface tells two
 incompatible truths.
 
 Surfaces in scope. The validator walks the repository root and inspects
@@ -33,7 +33,7 @@ Detection strategy. The validator scans each in-scope file line by line
 for the semver regex ``\\bv?\\d+\\.\\d+\\.\\d+\\b``. Hits inside fenced
 code blocks are reported regardless — README install commands and docs
 examples typically substitute via Jinja/templating and a literal version
-there is still drift-prone. The operator triages each hit on one of two
+there is still drift-prone. The user triages each hit on one of two
 paths: replace the literal with a dynamic substitution (e.g.,
 site-build metadata, ``__version__`` for runtime
 contexts, a shields.io endpoint badge that resolves from the npm
@@ -151,7 +151,15 @@ _CHANGELOG_END: Final[frozenset[str]] = frozenset(
 
 @dataclass(frozen=True)
 class Finding:
-    """One literal semver embed in an in-scope surface."""
+    """One version number written out in a page that must not hold one.
+
+    Attributes:
+        path: The file, relative to the root.
+        line: The line, counted from 1.
+        match: The version number.
+        context: The whole line, without the blanks around it.
+        rule: The rule the finding cites.
+    """
 
     path: str
     line: int
@@ -162,7 +170,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single dynamism sweep."""
+    """Aggregated walk result for a single dynamism sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        scanned_count: How many pages it read.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -263,6 +279,9 @@ def check(root: Path) -> GrepResult:
     A page inside a nested git checkout (a worktree, a submodule, a nested
     clone) belongs to another repository and is not scanned.
 
+    Args:
+        root: The repository root, or another folder to inspect.
+
     Returns:
         The report; ``scanned_count`` is the number of pages in scope.
     """
@@ -284,10 +303,13 @@ def check(root: Path) -> GrepResult:
 
 
 def main(root: Path) -> int:
-    """Entry point: scan *root*, print JSON report, return exit code.
+    """Scan *root*, print the JSON report, return the exit code.
 
-    The report carries ``inspected`` (files scanned); a scan that read no
-    file fails rather than passing vacuously.
+    The report carries ``inspected`` (files scanned); a scan that read no file
+    fails rather than passing vacuously.
+
+    Args:
+        root: The repository root, or another folder to inspect.
 
     Returns:
         The exit code: :data:`EXIT_PASS` or :data:`EXIT_FAIL`.

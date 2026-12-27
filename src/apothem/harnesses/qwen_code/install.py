@@ -48,11 +48,11 @@ def _read_settings(config_path: Path) -> dict[str, Any]:
 
 
 def _operator_switches(config_path: Path) -> tuple[str, ...]:
-    """Return the co-author switches the operator set in *config_path*.
+    """Return the co-author switches the user set in *config_path*.
 
-    A value there is the operator's unless the install record shows Apothem
+    A value there is the user's unless the install record shows Apothem
     wrote that same value. The older form, one boolean for both switches, is
-    the operator's setting for each of them. A null holds no setting.
+    the user's setting for each of them. A null holds no setting.
     """
     section, key = CO_AUTHOR_PATH
     general = _read_settings(config_path).get(section)
@@ -76,10 +76,14 @@ def _operator_switches(config_path: Path) -> tuple[str, ...]:
 
 
 def render_config(config_path: Path, profile: dict[str, Any]) -> str:
-    """Render ``settings.json`` for *profile* against the operator's file.
+    """Render the ``settings.json`` that an install writes.
 
-    A co-author switch the operator set is left out, so the merge neither
-    overwrites it nor records it as Apothem's, and uninstall leaves it.
+    A co-author switch that the user set is left out. The merge then neither
+    changes it nor records it as Apothem's, and an uninstall leaves it.
+
+    Args:
+        config_path: The user's ``settings.json``, which may not exist.
+        profile: The shared profile.
 
     Returns:
         The JSON text, ending with a newline.
@@ -103,11 +107,15 @@ _base_install = make_native_config_install(
 def install(
     output_path: Path, profile: dict[str, Any], *, dry_run: bool = False
 ) -> MaterializationRun:
-    """Install into the folder of *output_path*, Qwen Code's ``settings.json``.
+    """Install Apothem into the Qwen Code folder.
 
-    A ``context.fileName`` value an earlier release replaced goes back first
-    (see :mod:`~apothem.harnesses.qwen_code.context_setting`). With
-    ``dry_run=True`` nothing is written.
+    A ``context.fileName`` value that an earlier release replaced goes back
+    first (see :mod:`~apothem.harnesses.qwen_code.context_setting`).
+
+    Args:
+        output_path: Qwen Code's ``settings.json``.
+        profile: The shared profile.
+        dry_run: True for a preview, which writes nothing.
 
     Returns:
         The run of the shared install, with that result last.

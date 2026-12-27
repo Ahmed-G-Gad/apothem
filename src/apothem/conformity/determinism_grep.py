@@ -90,7 +90,14 @@ _BINDINGS_RE: Final[re.Pattern[str]] = re.compile(r"^##\s+Bindings\b")
 
 @dataclass(frozen=True)
 class Finding:
-    """One surface that violates the determinism / output-shape contract."""
+    """One command or skill whose output shape is not fixed.
+
+    Attributes:
+        surface: The file, relative to the root.
+        kind: The kind of problem, such as ``incomplete-shape``.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     surface: str
     kind: str
@@ -100,7 +107,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated sweep result across every command and skill surface."""
+    """The report on every command and skill.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        files_inspected: How many files it read.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -304,6 +319,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

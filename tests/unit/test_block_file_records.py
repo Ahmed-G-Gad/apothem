@@ -56,6 +56,7 @@ def test_an_install_under_another_spelling_adds_no_second_block(tmp_path: Path) 
 
 
 def _record(root: Path, *files: Path) -> LedgerRecord:
+    """Return an install record that says it created each of *files*."""
     targets = tuple(
         LedgerTarget(
             path=str(path),

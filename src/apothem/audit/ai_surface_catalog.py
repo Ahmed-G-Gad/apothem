@@ -19,12 +19,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
-# ---------------------------------------------------------------------------
 # Candidate surface catalog. Each entry names the canonical relative
 # path, the surface's role in the ecosystem, and whether the surface is
 # mandatory or opt-in. The order is the canonical reading order for
 # every output table.
-# ---------------------------------------------------------------------------
 SURFACE_AGENTS_ROOT: Final[str] = "AGENTS.md"
 SURFACE_CLAUDE_ROOT: Final[str] = "CLAUDE.md"
 SURFACE_CLAUDE_NESTED: Final[str] = ".claude/CLAUDE.md"
@@ -36,7 +34,13 @@ SURFACE_WINDSURF: Final[str] = ".windsurfrules"
 
 @dataclass(frozen=True)
 class SurfaceDescriptor:
-    """One candidate surface plus its mandatory / opt-in disposition."""
+    """One instruction file a project may have.
+
+    Attributes:
+        path: The file, relative to the project root.
+        role: The tool or reader it serves.
+        mandatory: Whether the plan asks for it when it is absent.
+    """
 
     path: str
     role: str
@@ -54,7 +58,6 @@ CANDIDATE_SURFACES: Final[tuple[SurfaceDescriptor, ...]] = (
 )
 
 
-# ---------------------------------------------------------------------------
 # Canonical nine-section catalog. Each section carries:
 # - ``slug`` — stable identifier used as the JSON key.
 # - ``display`` — human-readable section title (matches the spec body).
@@ -65,16 +68,20 @@ CANDIDATE_SURFACES: Final[tuple[SurfaceDescriptor, ...]] = (
 #   heading text is renamed.
 # - ``is_shared`` — whether the section participates in the cross-
 #   surface coherence contract.
-# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class CanonicalSection:
-    """One canonical section plus the heuristics that detect it.
+    """One section every instruction file should have, and how to recognize it.
 
-    ``heading_keywords`` match a section by heading text; ``body_signatures``
-    detect it by content even when renamed; ``is_shared`` marks the sections
-    that participate in the cross-surface coherence contract.
+    Attributes:
+        slug: The section's identifier, used as the JSON key.
+        display: Its title.
+        heading_keywords: Text that marks a heading as this section; one match is
+            enough.
+        body_signatures: Text that marks a body as this section, also under another
+            heading.
+        is_shared: Whether the files must agree on what the section says.
     """
 
     slug: str
@@ -316,9 +323,7 @@ SHARED_SECTIONS_FOR_COHERENCE: Final[tuple[CanonicalSection, ...]] = (
 )
 
 
-# ---------------------------------------------------------------------------
 # Coherence verdict taxonomy.
-# ---------------------------------------------------------------------------
 COHERENCE_COHERENT: Final[str] = "coherent"
 COHERENCE_CONTRADICTS: Final[str] = "contradicts"
 COHERENCE_PARTIAL: Final[str] = "partial"

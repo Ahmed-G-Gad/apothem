@@ -477,7 +477,7 @@ def test_a_clone_tree_a_killed_run_was_keeping_is_named_as_that(
     assert (old / "home" / ".git").is_dir(), combined
 
 
-# --- a folder that appears where a move is going ---------------------------
+# A folder that appears where a move is going
 
 
 def _racing_stub_mv(

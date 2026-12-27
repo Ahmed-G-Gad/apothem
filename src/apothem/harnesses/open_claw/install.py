@@ -4,7 +4,7 @@ Besides the native config and the support tree, the install writes the
 Apothem rules file into each agent workspace and registers it with OpenClaw's
 ``bootstrap-extra-files`` hook (see
 :mod:`apothem.harnesses.open_claw.rules_file`). How the hook entry is written
-depends on what the operator's ``openclaw.json`` already holds, so the config
+depends on what the user's ``openclaw.json`` already holds, so the config
 is rendered from that file as well as the profile; a reason the install left
 the hook alone is reported as a warning.
 """
@@ -37,7 +37,7 @@ def apothem_created_entry(config_path: Path) -> bool:
     """Return True when the install record says Apothem created the hook entry.
 
     That is the case when the record lists a container Apothem created on the
-    way to (or at) the entry: the entry then holds nothing of the operator's.
+    way to (or at) the entry: the entry then holds nothing of the user's.
 
     Args:
         config_path: The ``openclaw.json`` path.
@@ -56,7 +56,12 @@ def apothem_created_entry(config_path: Path) -> bool:
 
 @dataclass(frozen=True)
 class _Plan:
-    """What one install pass decided before it wrote anything."""
+    """What one install pass decided before it wrote anything.
+
+    Attributes:
+        registration: What to write under the hook's entry.
+        fits: Whether the rules file fits in some workspace.
+    """
 
     registration: Registration
     fits: bool
@@ -87,10 +92,16 @@ def _plan(config_path: Path, profile: dict[str, Any]) -> _Plan:
 
 
 def render_config(config_path: Path, profile: dict[str, Any]) -> str:
-    """Render ``openclaw.json`` for *profile* against the operator's file.
+    """Render the ``openclaw.json`` that an install writes.
+
+    The plan behind it is kept for the rest of the install.
+
+    Args:
+        config_path: The user's ``openclaw.json``, which may not exist.
+        profile: The shared profile.
 
     Returns:
-        The JSON text; the plan behind it is kept for the rest of the install.
+        The JSON text.
     """
     _PLANS.pop(str(config_path), None)
     plan = _plan(config_path, profile)

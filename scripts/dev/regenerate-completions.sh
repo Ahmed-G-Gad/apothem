@@ -1,35 +1,38 @@
 #!/usr/bin/env bash
 
-# Run this script after a CLI surface change to re-emit the completion scripts;
-# byte-identical regeneration is the verification check.
+# Purpose: Write the committed shell completion scripts again. Run it after a
+#          change to the command line; when it changes no file, they are current.
+# Contract: Writes src/apothem/cli/completions/apothem.{bash,zsh,fish,ps1}, and
+#           replaces each file only when its generator succeeded and printed
+#           something. Exits 1 at the first one that did not.
+# Usage:   bash scripts/dev/regenerate-completions.sh
+# Environment: APOTHEM_PYTHON, the interpreter to use (default python); it must
+#          provide click and rich.
+
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/src/apothem/cli/completions"
 mkdir -p "$OUT"
 
-# Every golden is the output of `apothem completion <shell>`.
-# That command pins the `apothem` program name and the _APOTHEM_COMPLETE
-# variable, so the emitted script does not depend on how the interpreter was
-# invoked. Click's `<shell>_source` env-var protocol is not used here: it
-# derives the program name from the invocation, so under a `python -m apothem`
-# shim it emitted `_python_mapothem_completion` functions bound to
-# `python -m apothem`.
+# Each file is the output of `apothem completion <shell>`, which fixes the program
+# name `apothem` and the variable _APOTHEM_COMPLETE, so the text does not depend
+# on how the interpreter was started. Click's own `<shell>_source` protocol
+# takes the program name from the invocation, and `python -m apothem` would give
+# functions bound to that command.
 #
-# The command always runs from this checkout: src/ goes first on PYTHONPATH and
-# nothing is resolved from PATH. An `apothem` on PATH is usually the installer's
-# shim, which puts the installed engine's src/ first on PYTHONPATH, so the
-# goldens would come from whatever release is installed rather than from the
-# tree being committed. APOTHEM_PYTHON overrides the interpreter, as it does for
-# the npm shim.
+# The command always runs from this checkout: src/ goes first on PYTHONPATH, and
+# nothing is looked up on PATH. An `apothem` found there is usually the shim an
+# installer wrote, which runs the installed release, so the files would describe
+# that release and not the tree being committed. APOTHEM_PYTHON names another
+# interpreter, as it does for the npm shim.
 PYTHON="${APOTHEM_PYTHON:-python}"
 
-# Each script is generated into a temp file and promoted only on success: shell
-# redirection opens its target with O_TRUNC before the command runs, so writing
-# straight to the golden destroyed it the instant a generator failed.
-# The quieter case is worse — a generator that exits 0 emitting nothing left an
-# empty file that the byte-identical verification check then treats as
-# canonical, while the script still printed success.
+# Each script goes to a temporary file first and takes the committed file's place
+# only on success. A shell redirection empties its target before the command runs,
+# so a generator that failed would leave an empty file there. One that exits 0 but
+# prints nothing is refused for the same reason: the empty file would pass as the
+# current one.
 for shell in bash zsh fish powershell; do
   case "$shell" in
     powershell) ext="ps1" ;;

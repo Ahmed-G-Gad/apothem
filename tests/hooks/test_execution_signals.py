@@ -55,6 +55,7 @@ def project(tmp_path: Path) -> Path:
 
 
 def _payload(project: Path, **extra: object) -> dict[str, object]:
+    """Return what Claude Code sends after a Bash command, with *extra* applied."""
     payload: dict[str, object] = {
         "session_id": "s1",
         "hook_event_name": "PostToolUse",
@@ -138,6 +139,7 @@ class TestModel:
 
     @staticmethod
     def _transcript(tmp_path: Path) -> Path:
+        """Write a transcript whose last answer came from ``main-model``."""
         transcript = tmp_path / "main.jsonl"
         transcript.write_text(
             '{"type":"assistant","message":{"model":"main-model"}}\n',
@@ -510,6 +512,7 @@ class TestBackgroundCapture:
 
     @pytest.fixture
     def spawned(self, monkeypatch: pytest.MonkeyPatch) -> list[dict[str, object]]:
+        """Record each process the hook would start instead of starting it."""
         calls: list[dict[str, object]] = []
 
         def fake_popen(command: list[str], **options: object) -> object:
@@ -645,6 +648,7 @@ class TestReviewNotice:
 
     @pytest.fixture
     def store(self, project: Path, profile: Path) -> Path:
+        """Turn learning on and return a learning folder with one captured signal."""
         profile.write_text(_LEARNING_ON, encoding="utf-8")
         learning = project / ".apothem" / "learning"
         learning.mkdir()

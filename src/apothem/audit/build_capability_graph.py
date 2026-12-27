@@ -120,7 +120,13 @@ EXIT_ERROR: Final[int] = 1
 
 @dataclass(slots=True)
 class Node:
-    """A capability-graph node — one unit with an addressable identifier."""
+    """One part of the ecosystem that other parts can name.
+
+    Attributes:
+        id: The name others use for it.
+        kind: Which kind of part it is, one of the ``KIND_*`` values.
+        path: Its file, relative to the root; None for a hook event, which has no file.
+    """
 
     id: str
     kind: str
@@ -133,7 +139,14 @@ class Node:
 
 @dataclass(slots=True)
 class Edge:
-    """A directed reference from one node to another."""
+    """A directed reference from one node to another.
+
+    Attributes:
+        source: The identifier of the part that refers.
+        target: The identifier of the part it refers to.
+        relation: The kind of reference, such as ``imports``.
+        evidence_path: The file the reference stands in.
+    """
 
     source: str
     target: str
@@ -152,19 +165,33 @@ class Edge:
 
 @dataclass(slots=True)
 class Graph:
-    """The full capability graph — nodes plus edges, deduplicated."""
+    """The parts and the references between them, each kept once.
+
+    Attributes:
+        nodes: The parts, in the order they were added.
+        edges: The references, in the order they were added.
+        edge_keys: The source, target and relation of each edge, to find a repeat.
+    """
 
     nodes: list[Node] = field(default_factory=list)
     edges: list[Edge] = field(default_factory=list)
     edge_keys: set[tuple[str, str, str]] = field(default_factory=set)
 
     def add_node(self, node: Node) -> None:
-        """Append the node unless one with the same id and kind already exists."""
+        """Add a part, unless one with the same identifier and kind is there.
+
+        Args:
+            node: The part to add.
+        """
         if not any(n.id == node.id and n.kind == node.kind for n in self.nodes):
             self.nodes.append(node)
 
     def add_edge(self, edge: Edge) -> None:
-        """Append the edge unless a (source, target, relation) duplicate is already present."""
+        """Add a reference, unless the same source, target and relation are there.
+
+        Args:
+            edge: The reference to add. A repeat is dropped with its *evidence_path*.
+        """
         key = (edge.source, edge.target, edge.relation)
         if key in self.edge_keys:
             return
@@ -241,7 +268,12 @@ def derive_node_id(file_class: str, relative_path: str) -> str | None:
 
 
 def register_nodes(inventory: dict[str, object], graph: Graph) -> None:
-    """Walk the inventory and populate ``graph.nodes`` for every addressable unit."""
+    """Add one node per nameable file, and one per hook event.
+
+    Args:
+        inventory: The payload :func:`load_inventory` returned.
+        graph: The graph to fill.
+    """
     files = inventory["files"]
     if isinstance(files, list):
         _register_file_nodes(files, graph)
@@ -515,14 +547,17 @@ def _python_import_names(relative_path: str, package_root: str) -> list[str]:
 
 
 def scan_python_imports(graph: Graph, root: Path) -> None:
-    """Trace import edges between Python source files in the graph.
+    """Add an ``imports`` edge for each import between two Python files of the graph.
 
-    Each Python node is indexed under every module name it answers to (see
-    ``_python_import_names``). An import statement whose module equals a known
-    name — or names a submodule of a known package — emits an ``imports`` edge
-    to that node. Bare-leaf indexing is what makes the hook lib modules resolve:
-    they are imported by bare name (``from log import …``) because the bootstrap
-    puts ``hooks/lib/`` on ``sys.path``, never by their content-root dotted path.
+    Each file is indexed under every module name it answers to (see
+    :func:`_python_import_names`). An import of a known name, or of a submodule
+    of a known package, gives an edge. The bare names matter for ``hooks/lib/``:
+    the bootstrap puts that folder on ``sys.path``, so its modules are imported
+    by bare name and never by their dotted path.
+
+    Args:
+        graph: The graph, whose nodes are already registered.
+        root: The folder the nodes' paths start from.
     """
     # Pair each Python node with its non-None path so the edge endpoints are
     # typed ``str`` rather than ``str | None``.
@@ -567,7 +602,12 @@ def scan_python_imports(graph: Graph, root: Path) -> None:
 
 
 def emit_graph(graph: Graph, output: Path) -> None:
-    """Serialise the graph to ``output`` as pretty-printed JSON."""
+    """Write the graph as indented JSON, sorted so that two runs compare.
+
+    Args:
+        graph: The graph to write.
+        output: The file to write. Its folder is created when missing.
+    """
     payload = {
         "generated-at": datetime.now(tz=timezone.utc).isoformat(),
         "node-count": len(graph.nodes),

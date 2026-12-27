@@ -3,8 +3,8 @@
 # smoke installs (tools/channel-smoke). A pull request that changes a tool
 # lockfile, such as a Dependabot update, is also checked here. A pull
 # request that changes only tools/vsce runs no ci.yml job, because that folder
-# is outside ci.yml's gated paths. For each tool lockfile the workflow audits it and installs it
-# from the lockfile. For tools/vsce it also packages the VS Code extension the
+# is outside ci.yml's gated paths. The workflow audits each tool lockfile and
+# installs from it. For tools/vsce it also packages the VS Code extension the
 # way release.yml does. The tool-lockfile-tests job runs the vsce release tests
 # (tests/scripts/test_release_vsix.py) and the lockfile-location test
 # (tests/scripts/test_tool_lockfile_locations.py) on every trigger of this
@@ -13,11 +13,9 @@
 #
 # Sibling of pip-audit.yml, which covers the Python surface only: its triggers
 # are scoped to pyproject.toml, requirements*.txt and src/apothem/_vendor/**.
-# That scoping is what let the site's npm tree go unaudited — pip-audit
-# reported success on what it did check and said nothing about the ecosystem it
-# did not, so a green audit badge coexisted with four high-severity advisories
-# in shipped site dependencies. OpenSSF Scorecard's Vulnerabilities check reads
-# OSV across every ecosystem, which is why it scored 0 while pip-audit passed.
+# It says nothing about the npm trees, so its green badge can stand beside open
+# advisories in the site's dependencies. OpenSSF Scorecard's Vulnerabilities
+# check reads OSV across every ecosystem and counts both.
 #
 # The weekly cron matters as much as the per-PR run: an advisory disclosed
 # against an already-resolved dependency changes nothing in the diff, so only a

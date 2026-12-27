@@ -251,7 +251,7 @@ def test_uninstall_keeps_operator_keys_and_strips_apothem(
     adapter: QwenCodeAdapter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Surgical uninstall of the materializer-rendered settings.json: install,
-    # add an operator key, uninstall, and assert the operator key survives while
+    # add a user key, uninstall, and assert the user key survives while
     # Apothem's keys are stripped — with NO whole-file .bak sibling.
     import json
 
@@ -269,7 +269,7 @@ def test_uninstall_keeps_operator_keys_and_strips_apothem(
 
     adapter.uninstall()
 
-    assert target.is_file()  # operator content remains
+    assert target.is_file()  # user content remains
     remaining = json.loads(target.read_text(encoding="utf-8"))
     assert remaining.get("operatorKey") == "keep-me"
     assert "hooks" not in remaining
@@ -339,6 +339,7 @@ def _earlier_config(profile: dict[str, object]) -> str:
 def _install_earlier_release(
     adapter: QwenCodeAdapter, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Install with the settings an earlier release wrote."""
     with monkeypatch.context() as patch:
         patch.setattr(qwen_install, "materialize_native_config", _earlier_config)
         patch.setattr(qwen_install, "restore_replaced_file_name", lambda *_, **__: ())
@@ -347,6 +348,7 @@ def _install_earlier_release(
 
 @pytest.fixture
 def settings_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Point the adapter at a settings file in an empty folder; return its path."""
     target = tmp_path / ".qwen" / "settings.json"
     target.parent.mkdir()
     monkeypatch.setattr(
@@ -421,7 +423,7 @@ def test_a_replaced_context_value_goes_back(
     installs: int,
 ) -> None:
     # The install record does not list a value an earlier release wrote over
-    # the operator's, so the proof is the backup that install took.
+    # the user's, so the proof is the backup that install took.
     _write_context(settings_file, _OPERATOR_NAMES)
     for index in range(installs):
         _install_earlier_release(adapter, monkeypatch)
@@ -437,7 +439,7 @@ def test_a_replaced_context_value_goes_back(
     assert _read(settings_file)["context"] == {"fileName": _OPERATOR_NAMES}
     if step == "uninstall":
         return
-    # Once only: a value the operator sets afterwards is theirs.
+    # Once only: a value the user sets afterwards is theirs.
     _write_context(settings_file, "QWEN.md")
     adapter.install({})
     assert _read(settings_file)["context"] == {"fileName": "QWEN.md"}
@@ -450,7 +452,7 @@ def test_a_context_value_of_unknown_origin_stays_with_a_notice(
     monkeypatch: pytest.MonkeyPatch,
     backup: str,
 ) -> None:
-    # Present: the operator had QWEN.md before the first install. Gone: the
+    # Present: the user had QWEN.md before the first install. Gone: the
     # backup that would show another value was deleted.
     _write_context(settings_file, "QWEN.md" if backup == "present" else "NOTES.md")
     _install_earlier_release(adapter, monkeypatch)

@@ -32,7 +32,7 @@ Exit codes
 ---------
 Mechanical only: truncates MEMORY.md to 200 lines when over budget.
 Never rewrites topic files, never touches frontmatter, never invents index
-entries. Every structural issue is reported for the operator to resolve.
+entries. Every structural issue is reported for the user to resolve.
 """
 
 from __future__ import annotations
@@ -57,16 +57,27 @@ _UPDATED: Final[re.Pattern[str]] = re.compile(
 
 @dataclass
 class Finding:
-    """A single audit observation."""
+    """One thing the audit has to say about a memory folder.
 
-    severity: str  # "info" | "warn" | "fail"
+    Attributes:
+        severity: ``info``, ``warn`` or ``fail``.
+        tree: The memory folder.
+        message: What was found, in one line.
+    """
+
+    severity: str
     tree: Path
     message: str
 
 
 @dataclass
 class TreeReport:
-    """Audit result for a single memory tree."""
+    """What the audit found in one memory folder.
+
+    Attributes:
+        root: The folder.
+        findings: What was found, in the order of the checks.
+    """
 
     root: Path
     findings: list[Finding] = field(default_factory=list)
@@ -80,7 +91,7 @@ class TreeReport:
         self.findings.append(Finding("fail", self.root, message))
 
     def warn(self, message: str) -> None:
-        """Record a non-blocking finding the operator should review.
+        """Record a non-blocking finding the user should review.
 
         Args:
             message: What to look at, in one line.
@@ -134,6 +145,7 @@ def _topic_references(index_text: str) -> list[str]:
 
 
 def _updated_value(path: Path) -> str | None:
+    """Return the ``updated`` field of a topic file, or None when it has none."""
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -146,6 +158,7 @@ def _updated_value(path: Path) -> str | None:
 
 
 def _check_iso_date(value: str) -> bool:
+    """Tell whether *value* is a real calendar date written as ``YYYY-MM-DD``."""
     if not _ISO_DATE.match(value):
         return False
     try:
@@ -156,10 +169,15 @@ def _check_iso_date(value: str) -> bool:
 
 
 def audit_tree(tree: Path, *, apply_fix: bool) -> TreeReport:
-    """Run every check against a single memory tree.
+    """Run every check on one memory folder.
+
+    Args:
+        tree: The folder that holds ``MEMORY.md`` and the topic files.
+        apply_fix: Whether to cut an index that is too long. This changes the file on
+            disk.
 
     Returns:
-        The findings. With *apply_fix*, an index that is too long is cut on disk.
+        The findings.
     """
     report = TreeReport(root=tree)
     index = tree / "MEMORY.md"
@@ -223,11 +241,15 @@ def audit_tree(tree: Path, *, apply_fix: bool) -> TreeReport:
 
 
 def format_finding(finding: Finding, ecosystem_root: Path) -> str:
-    """Render a single finding as a single line.
+    """Render a finding as one line.
+
+    Args:
+        finding: The finding.
+        ecosystem_root: The folder the memory folder's path is shown from, when it lies
+            below it.
 
     Returns:
-        The line, without a newline; the folder is shown from *ecosystem_root* when it
-        lies below it.
+        The line, without a newline.
     """
     marker = {
         "fail": "[FAIL]",

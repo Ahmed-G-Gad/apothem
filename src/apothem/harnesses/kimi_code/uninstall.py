@@ -27,25 +27,23 @@ _PROJECT_DEPTH: int = len(RELATIVE_TARGET.parts) - 1
 def uninstall(
     output_path: Path, *, project: Path | None = None
 ) -> install_driver.MaterializationRun:
-    """Remove the Apothem install from the project root.
+    """Remove Apothem from a project's Kimi Code files.
 
-    The ``AGENTS.md`` ``sentinel_merge`` anchor is cleaned by the shared driver,
-    which strips only Apothem's managed block (operator prose survives). The
-    native skills under ``<project>/.kimi-code/skills/`` are reversed
-    child-by-child against the Apothem source enumeration, so operator-authored
-    skills with other names survive; one named like an Apothem skill is removed
-    with it, after a backup. The native agents under
-    ``<project>/.kimi-code/agents/`` are reversed the same way: Apothem's files
-    go and an agent file of the operator's with another name stays. The
-    Apothem-owned support tree under ``<project>/.kimi-code/.apothem/support/``
-    (rules, templates, hooks) is removed.
+    From ``AGENTS.md`` only Apothem's managed block goes. In
+    ``.kimi-code/skills/`` and ``.kimi-code/agents/`` only what has the name of
+    an Apothem skill or agent goes, after a backup, so the user's own stay. The
+    support files under ``.kimi-code/.apothem/support/`` are removed.
 
-    The shared uninstall reverses only the layout the current manifest declares.
-    An install from before skills and agents moved to the native directories
-    holds them in the support tree, paths no install entry targets any longer.
-    The manifest's ``stale-sweep`` list names them, so they are swept first and
-    their backups are passed on as ``prior_results``: the uninstall record then
-    references them and retention keeps them.
+    An install from an earlier layout holds skills and agents among the support
+    files, where no manifest entry points. The manifest's ``stale-sweep`` list
+    names those paths, so they are swept first. Their backups go to the shared
+    uninstall as ``prior_results``, so that its record refers to them and they
+    are kept.
+
+    Args:
+        output_path: The adapter's file in the project, from which the root is found
+            when *project* is None.
+        project: The project folder.
 
     Returns:
         The run: what the sweep did, then what the shared uninstall did.

@@ -56,10 +56,15 @@ def _may_undo(
 def unlisted_added(
     results: list[MaterializationResult], pending: list[MaterializationResult]
 ) -> list[MaterializationResult]:
-    """Return *results*, then each write in *pending* that none of them lists.
+    """Return the results of a pass, with the writes that none of them lists.
 
     *pending* comes from :func:`.install_driver_types.recording_writes`: the
     writes of a step that raised or returned an error partway.
+
+    Args:
+        results: What the pass reported.
+        pending: What :func:`.install_driver_types.recording_writes` noted, which covers
+            a step that raised or returned an error partway.
 
     Returns:
         The writes to undo, oldest first.
@@ -78,7 +83,7 @@ def unlisted_added(
 def _put_back(result: MaterializationResult) -> bool:
     """Undo the write *result* records; return whether nothing of it is left.
 
-    A link inside a folder being put back is the operator's: it stays, and the
+    A link inside a folder being put back is the user's: it stays, and the
     copy goes around it rather than through it.
 
     Raises:
@@ -128,7 +133,7 @@ def _compensating_rollback(
     """Undo the on-disk writes recorded in *results* (newest first).
 
     Reverses a partially-applied install pass: a target with a captured backup is
-    restored from it (the operator's prior bytes or tree); a target written fresh
+    restored from it (the user's prior bytes or tree); a target written fresh
     (no backup) is removed (its pre-install state was absence). A target outside
     *allowed_root* is undone only in a user-level folder *user_level* covers (see
     :func:`_may_undo`); any other, and one the real-home guard refuses during a
@@ -161,7 +166,7 @@ def _compensating_rollback(
             and item.path != result.path
         ]
         # A new file that is gone needs no undo; a replaced one that is gone
-        # still lacks the operator's copy.
+        # still lacks the user's copy.
         if not undone and (result.backup_path or os.path.lexists(target)):
             message = "; ".join(filter(None, [result.message, STILL_THERE]))
             left.insert(0, replace(result, message=message))

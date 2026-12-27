@@ -42,15 +42,16 @@ def _time_resolution_sweep() -> float:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Time the whole-registry adapter resolution sweep; return the exit code.
+    """Time how long it takes to look up every adapter; return the exit code.
 
-    Pre-conditions: ``argv`` is the argument vector without the program name
-    (``None`` reads ``sys.argv``). The parser takes no flags — it exists so the
-    sweep honours ``--help`` and rejects stray arguments like its siblings.
+    The parser takes no flags. It is there for ``--help`` and to reject stray
+    arguments.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
 
     Returns:
-        0 when resolving every registered adapter stays inside the install budget,
-        1 when it exceeds it.
+        0 inside the budget, 1 over it.
     """
     argparse.ArgumentParser(prog="bench_install").parse_args(argv)
     elapsed = _time_resolution_sweep()

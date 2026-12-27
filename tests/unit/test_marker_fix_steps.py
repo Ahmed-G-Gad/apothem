@@ -226,12 +226,12 @@ def test_each_named_shape_gets_change_only_fixes_that_hold(name: str, removes: b
 
 @pytest.mark.parametrize("name", ["sA2", "plain"])
 def test_a_pair_in_a_code_block_gets_its_begin_marker_line_changed(name: str):
-    """markers-r5-1, advice-1: no closing line moves up or is copied below END.
+    """No closing line moves up or is copied below END.
 
-    Apothem's block in a code block of yours is not made whole by moving or
-    adding fence lines, which changed how your lines read once the next
-    update replaced the block. The one fix changes its BEGIN marker line; the
-    next update writes Apothem's block at the end of the file.
+    Moving or adding fence lines could make Apothem's block in a code block of
+    yours whole, but it would change how your lines read once the next update
+    replaces the block. The one fix changes its BEGIN marker line; the next
+    update writes Apothem's block at the end of the file.
     """
     message = _message(SHAPES[name], removes=False)
     assert message == (
@@ -241,14 +241,14 @@ def test_a_pair_in_a_code_block_gets_its_begin_marker_line_changed(name: str):
 
 
 def test_the_split_pair_gets_no_fix_that_keeps_it():
-    """markers-r5-3, advice-1: keeping it re-read the lines below its END marker.
+    """A pair whose removal would open your own code block gets no fix that keeps it.
 
-    The pair rule 3 fired on is an older block whose rule left a code block
-    open, and line 8 of yours closes it. Kept and replaced by the next
-    update, the block would close its own code block, and line 8 would open
-    one over your text. So it gets no fix of its own: the pair after it,
-    which reads outside code with every code block above it closed, does,
-    and one more fix changes both BEGIN marker lines.
+    The pair rule 3 fires on is an older block whose rule leaves a code block
+    open, and line 8 of yours closes it. Kept and replaced by the next update,
+    the block would close its own code block, and line 8 would open one over
+    your text. So it gets no fix of its own: the pair after it, which reads
+    outside code with every code block above it closed, does, and one more fix
+    changes both BEGIN marker lines.
     """
     message = _message(SHAPES["sE-b"], removes=False)
     assert message.endswith(
@@ -260,7 +260,7 @@ def test_the_split_pair_gets_no_fix_that_keeps_it():
 
 
 def test_a_stray_begin_whose_old_text_opens_a_code_block_changes_every_line():
-    """markers-r5-2: sF's fix moved a closing line; it now changes marker lines."""
+    """The fix changes every BEGIN marker line and moves no closing line."""
     message = _message(SHAPES["sF"], removes=False)
     assert "delete line" not in message.lower()
     assert "Move line" not in message
@@ -380,6 +380,7 @@ def test_every_fix_for_generated_files_holds_when_followed(removes: bool):
 def _report(
     lines: list[str], outcome: str | None = REPLACES, *, held: bool = False
 ) -> str:
+    """Return the message a user gets for a file with *lines*."""
     text = _text(lines)
     pairs = uncertain_pairs(text)
     return unclear_block_report(
@@ -551,12 +552,12 @@ def _stray_message(lines: list[str]) -> str:
 
 @pytest.mark.parametrize("name", sorted(NO_HTML_BLOCK))
 def test_a_line_that_starts_no_html_block_keeps_the_numbered_steps(name: str):
-    """advice-1 (round 7): any line starting with ``<`` and a letter withheld them.
+    """A line that starts with ``<`` and a letter does not withhold them by itself.
 
-    An autolink, a tag that starts a line a paragraph holds, or HTML in a
-    fenced or indented code block starts no HTML block, so a viewer reads
-    the code block the file ends in as Apothem does. The fix
-    closes it and changes the BEGIN marker line, and holds when followed.
+    An autolink, a tag that starts a line a paragraph holds, or HTML in a fenced
+    or indented code block starts no HTML block, so a viewer reads the code
+    block the file ends in as Apothem does. The fix closes it and changes the
+    BEGIN marker line, and holds when followed.
     """
     lines = [*NO_HTML_BLOCK[name], *_OPEN_STRAY]
     begin = len(NO_HTML_BLOCK[name]) + 1
@@ -572,10 +573,10 @@ def test_a_line_that_starts_no_html_block_keeps_the_numbered_steps(name: str):
 def test_a_line_that_starts_an_html_block_still_gives_no_numbered_steps(name: str):
     """A viewer may read the lines of an HTML block otherwise than Apothem.
 
-    delta-1 (round 7b): a lone tag with ``>`` or ``<`` in an attribute, one in
-    a list item that ends a paragraph, and one below a block-quote line start
-    an HTML block too. Round 7c: so does a lone tag below the address or title
-    line of a link reference definition, which looks like plain text.
+    A lone tag with ``>`` or ``<`` in an attribute, one in a list item that ends
+    a paragraph, and one below a block-quote line start an HTML block too. So
+    does a lone tag below the address or title line of a link reference
+    definition, which looks like plain text.
     """
     lines = [*HTML_BLOCK[name], *_OPEN_STRAY]
     message = _stray_message(lines)
@@ -607,12 +608,12 @@ def _unlisted(root: Path, lines: list[str]) -> str:
 def test_the_unlisted_block_text_changes_the_block_s_marker_lines(
     tmp_path: Path,
 ) -> None:
-    """advice-4: deleting the block turned a paragraph above it into a heading.
+    """The fix rewords the block's BEGIN marker line and deletes no line.
 
-    The fix deleted lines 3 to 5 with no blank line left in their place, so
-    the text above and the ``---`` below read as a setext heading. It now
-    changes the block's BEGIN marker line, so no line reads differently; the
-    old text below it is yours to delete by hand.
+    With lines 3 to 5 deleted and no blank line in their place, the text above
+    and the ``---`` below would read as a setext heading. With the marker line
+    changed, no line reads differently. The old text below it is yours to delete
+    by hand.
     """
     lines = ["Intro text KEEP1", "", *BLOCK, "---", "more KEEP2"]
     message = _unlisted(tmp_path, lines)
@@ -654,7 +655,7 @@ def test_the_unlisted_block_fix_changes_your_marker_lines_left_behind(
 
 
 def test_the_fixes_need_no_markdown_reader_of_their_own() -> None:
-    """lifecycle-r6-1: the fixes are built from the lines, with no markdown-it."""
+    """The fixes are built from the lines, with no markdown-it."""
     root = Path(steps.__file__).parent
     for name in (
         "install_driver_steps.py",
@@ -686,14 +687,13 @@ def _large(shape: str) -> str:
 
 @pytest.mark.parametrize("shape", ["two-blocks", "unclear", "stray", "endless"])
 def test_the_advice_for_a_large_file_takes_well_under_a_second(shape: str) -> None:
-    """lifecycle-r6-1, advice-3: one warning took 17 to 50 s on a 1 MB file.
+    """The warning for a 1 MB file is built well under a second.
 
-    The fixes then went through a check that read the file many times over.
-    They now go over its lines once, reading them as Markdown at most once
-    (the last case, whose fences do not start at the margin). Here a warning
-    for a 1 MB file takes about 0.05 to 0.3 s; the bound leaves room for a
-    slow runner, and the best of three runs is timed, so a pause elsewhere
-    does not fail it.
+    The fixes go over the lines once and read them as Markdown at most once (the
+    last case, whose fences do not start at the margin). A check that read the
+    file again for each fix would take many seconds. A warning takes about 0.05
+    to 0.3 s here. The bound leaves room for a slow runner, and the best of
+    three runs is timed, so a pause elsewhere does not fail it.
     """
     text = _large(shape)
     blocks, pairs = whole_blocks(text), uncertain_pairs(text)
@@ -735,12 +735,12 @@ def _flat_page() -> str:
 
 
 def test_the_troubleshooting_step_table_lists_each_printed_step_word_for_word():
-    """docs-tests-r6-5: no test tied the page's step table to the printed steps.
+    """The page's step table and the printed steps are the same words.
 
-    The table under "Follow a numbered fix" says its steps are printed word
-    for word. Each of its rows, with a sample line number in place of N, is
-    the sentence a step prints, and the forms it names in words (tildes, and
-    a closing line indented in a list item) are the ones a step prints.
+    The table under "Follow a numbered fix" says its steps are printed word for
+    word. Each of its rows, with a sample line number in place of N, is the
+    sentence a step prints, and the forms it names in words (tildes, and a
+    closing line indented in a list item) are the ones a step prints.
     """
     page = _TROUBLESHOOTING.read_text(encoding="utf-8")
     section = page[page.index("### Follow a numbered fix") :]
@@ -762,11 +762,10 @@ def test_the_troubleshooting_step_table_lists_each_printed_step_word_for_word():
 
 
 def test_the_troubleshooting_stray_marker_example_is_the_fix_printed():
-    """docs-tests-r6-4: the example quoted a fix and left out two of its steps.
+    """The page quotes the whole fix, with none of its steps left out.
 
     The page's example for a stray BEGIN marker in a file that ends inside a
-    code block is quoted whole, and it is the fix the warning prints for such
-    a file, word for word.
+    code block is the fix the warning prints for such a file, word for word.
     """
     text = _text(["```", B, B, "~~~", E, "~~~"])
     fixes = steps.stray_fixes(text, stray_begins(text), whole_blocks(text))

@@ -85,11 +85,19 @@ def replace_tree(
     harness_name: str = "manual",
     allowed_root: Path | None = None,
 ) -> MaterializationResult:
-    """Replace ``dst/`` with a fresh copy of ``src/``, eliminating stale files.
+    """Replace a folder with a fresh copy of another.
+
+    Args:
+        src: The folder to copy.
+        dst: The folder to replace.
+        ignore: Which files to leave out.
+        install_root: The folder the install writes into; None is the one above *dst*.
+        harness_name: The harness the backups are filed under.
+        allowed_root: The folder no write may leave; None takes it from *install_root*.
 
     Returns:
-        ``skipped`` when *src* does not exist, ``unchanged`` when the copies match,
-        otherwise what the write did.
+        ``skipped`` when *src* does not exist, ``unchanged`` when both hold the same
+        files, otherwise what the write did.
     """
     if not src.is_dir():
         return _result(
@@ -125,7 +133,7 @@ def replace_tree(
             harness_name=harness_name,
             allowed_root=_write_boundary(allowed_root, root),
         )
-        # A link inside the old tree is the operator's: it stays, and the copy
+        # A link inside the old tree is the user's: it stays, and the copy
         # goes around it.
         kept = _remove_tree_keeping_links(dst)
     else:
@@ -154,11 +162,16 @@ def _kept_text(kept: list[Path]) -> str:
 def copy_around_kept(
     src: Path, dst: Path, removed: MaterializationResult | None, ignore: IgnoreFn
 ) -> str:
-    """Copy *src* to *dst*, around each path *removed* left in the old folder.
+    """Copy a folder around the links that its removal left in place.
 
-    *removed* is what :func:`_replace_path` returned for *dst*. The folder is
-    still there when it held a link: the link is the operator's, so nothing is
-    written over it or through it.
+    A link in the old folder is the user's, so nothing is written over it or
+    through it.
+
+    Args:
+        src: The folder to copy.
+        dst: The folder to write.
+        removed: What :func:`_replace_path` returned for *dst*.
+        ignore: Which files to leave out.
 
     Returns:
         The end of the result's message; empty when nothing was left.
@@ -281,7 +294,7 @@ def _write_generated_directory(
         target = directory / name
         inside = [target, *target.parents][: len(Path(name).parts)]
         if any(_is_link(path) for path in inside):
-            continue  # the operator's link stays, and nothing goes through it
+            continue  # the user's link stays, and nothing goes through it
         not_made = ensure_directory(target.parent, operation=operation)
         if not_made is not None:
             return not_made
@@ -376,7 +389,7 @@ def _move_into_place(
 ) -> None:
     """Rename *stage* to *directory*, or copy it in around what is left there.
 
-    A folder that held a link of the operator's, or a file another program
+    A folder that held a link of the user's, or a file another program
     holds open, is still there after the removal, so nothing can be renamed
     over it. The copy goes around each link and writes over anything else.
     """
@@ -510,10 +523,19 @@ def preview_native_skills(
     harness_name: str,
     guard: SkillFolderGuard | None = None,
 ) -> list[MaterializationOutcome]:
-    """Classify each child a ``native_skills`` install would write, no writes.
+    """Return what a ``native_skills`` install would do to each skill folder.
 
     A *guard* that objects to a folder keeps it out of the changes: the install
     would leave that folder alone.
+
+    Args:
+        src: The folder of skills to copy.
+        dst: The folder to write into.
+        ignore: Which files inside a skill folder to leave out.
+        exclude: Names of skills to leave out.
+        harness_name: The harness whose native form the skills get.
+        guard: Objects to a folder that may be the user's. The install would leave that
+            one alone, so it counts as unchanged.
 
     Returns:
         One outcome per skill folder.
@@ -548,16 +570,20 @@ def remove_created_dirs(
     allowed_root: Path,
     inherited: Collection[Path] = frozenset(),
 ) -> list[MaterializationResult]:
-    """Remove the *directories* an install created, now that they are empty.
+    """Remove the folders an install created, once they are empty.
 
-    Deepest first, so a created parent goes once its created children have. A
-    directory that still holds anything (operator content, or data another
-    harness keeps) is left in place; so is one outside *allowed_root* or behind
-    a symlink. The result for a directory in *inherited*, which an earlier
-    install created rather than the one reversed, says so.
+    The deepest go first, so a folder goes after those it holds. One that still
+    holds anything stays, such as content of the user's or data another harness
+    keeps. So does one outside *allowed_root* or behind a link.
+
+    Args:
+        directories: The folders.
+        allowed_root: The folder no removal may leave.
+        inherited: Those an earlier install created, not the one that is undone; the
+            result says so.
 
     Returns:
-        One ``updated`` result per directory removed, deepest folder first.
+        One ``updated`` result per folder removed.
     """
     results: list[MaterializationResult] = []
     ordered = sorted(

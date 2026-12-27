@@ -31,6 +31,7 @@ def _normalize_plan(
     harness_root: Path,
     project_root: Path,
 ) -> list[dict[str, str]]:
+    """Return the harness's install plan with its folders spelled as placeholders."""
     if entry.scope == "project":
         plan = install_driver.build_plan(entry.package_key, project_root=project_root)
         root = project_root.resolve(strict=False).as_posix()
@@ -63,6 +64,7 @@ def _normalize_plan(
 
 
 def _file_snapshot(root: Path) -> dict[str, str]:
+    """Return the digest of each file under *root*, by path."""
     snapshot: dict[str, str] = {}
     if not root.exists():
         return snapshot

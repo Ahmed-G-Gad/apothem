@@ -3,7 +3,7 @@
 The marker warnings give numbered fixes of one kind: "Change line N: add a
 word inside its comment." rewords a marker line in place, and one more step,
 "Below line N, add a line of K backticks." (or tildes), closes a code block
-the file ends in. This test reads each message only as an operator would: it
+the file ends in. This test reads each message only as a user would: it
 parses the printed text with patterns of its own, applies the steps of each
 fix in the printed order, and checks three things on the result:
 
@@ -12,10 +12,10 @@ fix in the printed order, and checks three things on the result:
    four-backtick code blocks, gives exactly one whole block (at the end of
    the file when the sentence says the next update writes it there), and
    ``remove_managed_block`` leaves none.
-2. No line of the operator's changes how a CommonMark viewer (markdown-it)
+2. No line of the user's changes how a CommonMark viewer (markdown-it)
    reads it: text, heading, rule, HTML, code, fence opener or fence closer.
-   The reworded marker lines are not the operator's.
-3. No line of the operator's is gone, after the steps and after the update or
+   The reworded marker lines are not the user's.
+3. No line of the user's is gone, after the steps and after the update or
    uninstall the fix promises.
 
 A step the test cannot read, a step that moves, copies or deletes a line, a
@@ -23,7 +23,7 @@ A step the test cannot read, a step that moves, copies or deletes a line, a
 viewer reads as a fence opener each fail too. Where Apothem's reading and a
 viewer's part at a limit the docs name (lazy list-item lines, HTML blocks),
 the added closing line can stay inside a code or HTML block as a viewer reads
-it, or Apothem's block can read as code there; no line of the operator's
+it, or Apothem's block can read as code there; no line of the user's
 reads differently then, so those cases are counted, not failed. So is a block
 replaced in place that re-pairs a fence its old text opened or closed, the
 merge's own behaviour. A fix that says Apothem cannot give its steps is
@@ -168,7 +168,7 @@ INSTALL_BODY = "Apothem rule one.\nRun:\n```sh\nmake test\n```"
 #: What the OpenClaw retire path gives as the step after a fix.
 _RETRY = "the next install, update or uninstall then takes Apothem's block out"
 
-# -- The printed text, read with this test's own patterns -------------------
+# The printed text, read with this test's own patterns
 
 _HEADER = re.compile(r"Fix (?P<id>[A-Z]+)(?:, (?P<case>[^:]+))?: ")
 _NUMBER = re.compile(r"(?<![\w\\/])(?P<id>[A-Z]+)(?P<n>\d+)\.(?=\s)")
@@ -259,7 +259,13 @@ _PROMISES: tuple[tuple[re.Pattern[str], str], ...] = (
 
 @dataclass
 class Step:
-    """One printed step: a changed line, or a closing fence line added."""
+    """One printed step: a changed line, or a closing fence line added.
+
+    Attributes:
+        kind: ``change`` for a changed line, ``close`` for an added one.
+        line: The 1-based line number the step names.
+        fence: For ``close``: the line to add.
+    """
 
     kind: str
     line: int
@@ -268,7 +274,15 @@ class Step:
 
 @dataclass
 class Fix:
-    """One printed fix: its label, case, steps and closing sentence."""
+    """One printed fix: its label, case, steps and closing sentence.
+
+    Attributes:
+        label: The letter of the fix.
+        case: When the fix applies, or an empty string for a fix without a case.
+        steps: Its steps, in the order to follow them.
+        promise: What the next run then does.
+        no_steps: For a fix that gives no steps, the line it says a code block opens at.
+    """
 
     label: str
     case: str
@@ -372,7 +386,7 @@ def prose_steps(message: str) -> list[Step]:
     return steps + [Step("change", line) for line in sorted(lines, reverse=True)]
 
 
-# -- Applying steps, and reading lines as a viewer does ----------------------
+# Applying steps, and reading lines as a viewer does
 
 
 def split(text: str) -> tuple[list[str], bool]:
@@ -442,6 +456,11 @@ def roles(text: str) -> list[str]:
 
 @functools.lru_cache(maxsize=4096)
 def _roles(text: str) -> tuple[str, ...]:
+    """Return what a Markdown viewer reads each line of *text* as.
+
+    Returns:
+        One word per line, such as ``code``, ``opener``, ``html`` or ``blank``.
+    """
     lines, newline = split(text)
     found = ["blank" if not line.strip() else "none" for line in lines]
     # A fence closed on the last line counts its lines the same with or
@@ -469,7 +488,7 @@ def _roles(text: str) -> tuple[str, ...]:
     return tuple(found)
 
 
-# -- Checking one fix --------------------------------------------------------
+# Checking one fix
 
 
 def _line_of_end(text: str) -> int:
@@ -502,7 +521,7 @@ def check_fix(
         # The file ends in a code block, or an HTML block, as a viewer reads
         # it, so the added line stays inside it: a reading limit the docs
         # name (lazy list-item lines, HTML blocks), and no line of the
-        # operator's reads differently.
+        # user's reads differently.
         info[f"close-reads-{after[added]}"] = (
             info.get(f"close-reads-{after[added]}", 0) + 1
         )
@@ -519,6 +538,16 @@ def check_fix(
 
 
 def _promise(fix: Fix) -> tuple[str, tuple[int, int] | None]:
+    """Return what *fix* promises, and the lines of the block it promises to keep.
+
+    Returns:
+        The kind is ``keep``, ``none`` or ``fits``. The lines are None when the fix
+        names none.
+
+    Raises:
+        BrokenFixError: The promise has an unknown form, or it keeps a block that the
+            case says is the user's.
+    """
     for pattern, kind in _PROMISES:
         found = pattern.fullmatch(fix.promise)
         if found is None:
@@ -550,6 +579,15 @@ def _check_promise(
     *,
     info: dict[str, int],
 ) -> None:
+    """Check that *fixed* holds what *fix* promises, then update and uninstall it.
+
+    Each update runs with and without an install record. *info* counts what is
+    worth a note but breaks no promise.
+
+    Raises:
+        BrokenFixError: The steps, an update or an uninstall leave another result than
+            the promise.
+    """
     blocks = whole_blocks(fixed)
     if kind == "keep" and (
         len(blocks) != 1 or (span is not None and blocks[0] != span)
@@ -618,6 +656,16 @@ def _check_merged(
     where: str,
     info: dict[str, int],
 ) -> None:
+    """Check that an update of *fixed* left one block and every other line as it was.
+
+    *keep* is the first and last line of the block the update replaces, or None
+    when it adds one at the end. *info* counts what is worth a note but breaks
+    no promise.
+
+    Raises:
+        BrokenFixError: The update changed a line of the user's, or a later update or
+            uninstall then fails.
+    """
     blocks = whole_blocks(merged)
     if len(blocks) != 1 or has_stray_begin(merged) or uncertain_pairs(merged):
         raise BrokenFixError(
@@ -650,7 +698,7 @@ def _check_merged(
                 continue
             if merged_roles[index if index < begin - 1 else index + shift] != role:
                 # The block replaced in place re-pairs a fence its old text
-                # opened or closed: the merge's own behaviour (advice-7).
+                # opened or closed: the merge's own behaviour.
                 info["in-place-update-role"] = info.get("in-place-update-role", 0) + 1
                 break
     if {merged_roles[begin - 1], merged_roles[end - 1]} & {"code", "opener", "closer"}:
@@ -673,7 +721,7 @@ def _check_merged(
 def _check_kept(
     lines: list[str], keep: tuple[int, int] | None, after: list[str], where: str
 ) -> None:
-    """Check every line of the operator's outside the block is still there, in order."""
+    """Check every line of the user's outside the block is still there, in order."""
     mine = [
         line
         for index, line in enumerate(lines)
@@ -684,12 +732,18 @@ def _check_kept(
         raise BrokenFixError("line-gone", f"{where}: a line of yours is gone")
 
 
-# -- Messages from every caller ----------------------------------------------
+# Messages from every caller
 
 
 @dataclass
 class Message:
-    """One printed message, the caller that printed it, and the file it numbers."""
+    """One printed message, the caller that printed it, and the file it numbers.
+
+    Attributes:
+        caller: The caller's name.
+        basis: The text of the file whose lines the message numbers.
+        text: The message.
+    """
 
     caller: str
     basis: str
@@ -861,10 +915,11 @@ def check_message(
     return len(fixes)
 
 
-# -- Generated files ---------------------------------------------------------
+# Generated files
 
 
 def _fence(rng: random.Random, opener: str | None = None) -> list[str]:
+    """Return a code fence that is closed as usual, closed oddly or left open."""
     indent = " " * rng.choice([0, 0, 0, 1, 2, 3])
     mark = opener or rng.choice(["```", "~~~", "````"])
     info = rng.choice(["", "", "sh", "md", "text title"])
@@ -882,6 +937,7 @@ def _fence(rng: random.Random, opener: str | None = None) -> list[str]:
 
 
 def _end_marker(rng: random.Random) -> list[str]:
+    """Return an END marker: plain, indented, with text after it, in code or absent."""
     roll = rng.random()
     if roll < 0.6:
         return [E]
@@ -895,6 +951,7 @@ def _end_marker(rng: random.Random) -> list[str]:
 
 
 def _pair(rng: random.Random) -> list[str]:
+    """Return a BEGIN marker, up to three pieces of text and an END marker line."""
     lines = [" " * rng.choice([0, 0, 0, 1, 3]) + B]
     for _ in range(rng.randint(0, 3)):
         roll = rng.random()
@@ -953,7 +1010,7 @@ def generate(rng: random.Random) -> str:
     return join(lines, rng.random() < 0.85)
 
 
-#: Text of the operator's with no marker line, in the shapes a long file holds
+#: Text of the user's with no marker line, in the shapes a long file holds
 #: between its marker problems: paragraphs, headings, tight and loose lists,
 #: list items holding a code block, closed code blocks at the margin and
 #: indented, HTML blocks and quotes.
@@ -994,8 +1051,7 @@ def generate_long(rng: random.Random) -> str:
 
 BLOCK = [B, "rule one", E]
 
-#: The shapes the reviewers named (sA2, plain, sF, sE-b), and the ones from
-#: the round 6a findings.
+#: Files with the block in them, each by a short name the tests refer to.
 SHAPES = {
     "sA2": [
         "My notes:",
@@ -1105,7 +1161,16 @@ _CHUNKS = 32
 
 @dataclass
 class Tally:
-    """What one run checked."""
+    """What one run checked.
+
+    Attributes:
+        files: How many files were generated.
+        messages: How many messages the callers printed for them.
+        fixes: How many fixes were followed.
+        callers: How many messages each caller printed.
+        info: How often each case worth a note, but not a failure, came up.
+        failures: Each message with a broken fix, and what broke.
+    """
 
     files: int = 0
     messages: int = 0
@@ -1242,7 +1307,7 @@ def test_the_uninstall_summary_names_no_line_edit() -> None:
         assert not _NUMBER.search(text), text
 
 
-# -- Timing ------------------------------------------------------------------
+# Timing
 
 #: A paragraph, a list and a closed code block, about 100 bytes.
 _FILLER = (
@@ -1317,12 +1382,11 @@ def _timer(
 def test_the_advice_for_a_1_mb_file_is_built_well_under_a_second(
     tmp_path: Path, shape: str
 ) -> None:
-    """lifecycle-r6-1, advice-3: one warning took 17 to 50 s on a 1 MB file.
+    """Each caller's message for a 1 MB file is built well under a second.
 
-    Each caller's message is timed through its public function, file read
-    included, as a run builds it: the install warning, the uninstall's
-    refusal with and without a record, the verify note and the warning for
-    a file no record lists.
+    Each message is timed through its public function, file read included, as a
+    run builds it: the install warning, the uninstall's refusal with and without
+    a record, the verify note and the warning for a file no record lists.
     """
     text = _large(shape)
     assert len(text) > 900_000
@@ -1357,7 +1421,7 @@ def test_the_advice_for_a_1_mb_file_is_built_well_under_a_second(
 def test_a_command_on_a_1_mb_file_with_one_block_reads_it_as_fast_as_on_main(
     tmp_path: Path, where: str
 ) -> None:
-    """lifecycle-r6-1: the marker checks must not slow every command down.
+    """The marker checks must not slow every command down.
 
     The file holds one whole block and no marker problem, as a normal
     install leaves it. Each command's reading of the file is timed through
@@ -1401,7 +1465,7 @@ def test_a_command_on_a_1_mb_file_with_one_block_reads_it_as_fast_as_on_main(
     assert not slow, f"seconds per command: {took}; of which {parts}"
 
 
-# -- The reader itself -------------------------------------------------------
+# The reader itself
 
 
 def test_the_reader_flags_a_step_it_cannot_read() -> None:

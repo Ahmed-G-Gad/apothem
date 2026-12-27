@@ -1,11 +1,11 @@
 """``apothem rollback`` returns a harness to its exact pre-install state.
 
-Rollback used to restore only the files an install had overwritten: every file
-and directory the install created stayed behind, a directory the install
-replaced kept the install's extra files, and two backups taken in the same
-second could be restored to the wrong path. Rollback now reverses the recorded
-install target by target — restoring backups to the recorded paths, removing
-what the install created, and removing the directories it created once empty.
+Rollback reverses the recorded install target by target: it restores each backup
+to its recorded path, removes what the install created, and removes the
+directories the install created once they are empty. Restoring only the
+overwritten files would leave the created ones behind, keep the install's extra
+files in a directory it replaced, and mix up two backups taken in the same
+second.
 """
 
 from __future__ import annotations
@@ -51,6 +51,7 @@ def _rollback(harness_id: str, *extra: str) -> dict[str, object]:
 
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Point every home variable at an empty folder and return it."""
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
@@ -75,9 +76,9 @@ def test_rollback_of_a_first_install_restores_the_empty_home(
 
 
 def test_rollback_restores_a_replaced_directory_exactly(home: Path) -> None:
-    # The operator has their own skills/<name>/ where Apothem ships one: the
-    # install replaces it, and rollback must bring back exactly the operator's
-    # directory, not the operator's files plus Apothem's. (Claude Code gets its
+    # The user has their own skills/<name>/ where Apothem ships one: the
+    # install replaces it, and rollback must bring back exactly the user's
+    # directory, not the user's files plus Apothem's. (Claude Code gets its
     # skills in the Apothem plugin, so a tool that reads a skills folder is used.)
     skills = home / ".qwen" / "skills"
     operator_skill = skills / "dev-toolkit"
@@ -126,10 +127,10 @@ def test_rollback_of_the_plugin_move_restores_the_old_plugin_folder(
 def test_rollback_of_a_record_that_swept_the_app_folder_leaves_it_in_place(
     home: Path, tmp_path: Path
 ) -> None:
-    # Releases before this fix listed ~/.gemini/antigravity/ as a stale path,
-    # so their install records name it as a swept target with a backup. That
-    # folder is the Antigravity App's data, which the App has kept writing
-    # since. Rolling such a record back must not restore the old copy over it.
+    # Earlier releases listed ~/.gemini/antigravity/ as a stale path, so an
+    # install record of theirs names it as a swept target with a backup. That
+    # folder is the Antigravity App's data, and the App goes on writing it.
+    # Rolling such a record back must not restore the old copy over it.
     gemini = home / ".gemini"
     adapter = load_adapter_class(get_harness_entry("antigravity"))()
     adapter.install(_PROFILE)
@@ -175,7 +176,7 @@ def test_rollback_of_a_record_that_swept_the_app_folder_leaves_it_in_place(
 def test_a_junction_at_the_old_plugin_path_is_left_alone_and_rolls_back(
     home: Path,
 ) -> None:
-    # The old plugin path is a junction to a folder of the operator's that is
+    # The old plugin path is a junction to a folder of the user's that is
     # not the new plugin folder. The update must neither back it up nor report
     # it removed (it warns, naming the link), and rolling the update back must
     # succeed and leave it as is.
@@ -241,7 +242,7 @@ def test_same_second_backups_restore_to_their_own_paths(
 
 
 def test_rollback_record_references_the_backups_rollback_took(home: Path) -> None:
-    # Rollback backs up what it replaces before restoring the operator's
+    # Rollback backs up what it replaces before restoring the user's
     # directory; its ledger record references those backups so retention
     # keeps them while the record is kept.
     operator_skill = home / ".claude" / "skills" / "dev-toolkit"

@@ -1,6 +1,6 @@
 """Apothem harness adapter for trae — project-scope install.
 
-Materializes the Apothem rules surface into the operator-supplied
+Materializes the Apothem rules surface into the user-supplied
 project root at ``<project>/.trae/rules/apothem-rules.md`` — a dedicated
 Apothem rules file inside Trae's documented ``.trae/rules/`` directory per
 https://docs.trae.ai/ide/rules. The file opens with ``alwaysApply: true``

@@ -109,7 +109,12 @@ _PROTECTED = ("Security", "Data loss")
 
 @dataclass
 class _Entry:
-    """One top-level ``- `` list entry with its indented continuation lines."""
+    """One top-level ``- `` entry of a list, with its indented lines.
+
+    Attributes:
+        lines: The lines, as written.
+        short: Whether the entry was already cut to its title.
+    """
 
     lines: list[str]
     short: bool = False
@@ -142,6 +147,14 @@ class _Entry:
 
 @dataclass
 class _Section:
+    """One ``###`` section of the notes.
+
+    Attributes:
+        head: The heading and the lines before the first entry.
+        entries: The entries that are left.
+        dropped: How many entries were taken out.
+    """
+
     head: list[str]
     entries: list[_Entry] = field(default_factory=list)
     dropped: int = 0
@@ -216,6 +229,7 @@ def _split_sections(body: str) -> tuple[list[str], list[_Section]]:
 
 
 def _render(lead: list[str], sections: list[_Section], footer: str) -> str:
+    """Join the sections and the footer; a section that lost entries says how many."""
     parts = list(lead)
     for section in sections:
         parts.extend(section.head)
@@ -271,24 +285,27 @@ def _github_length(text: str) -> int:
 
 
 def fit_to_limit(body: str, version: str, limit: int = MAX_BODY_CHARS) -> str:
-    """Shorten a release body that is longer than ``limit`` characters.
+    """Shorten a release body that is too long for GitHub.
 
-    GitHub refuses a release body over 125,000 characters, and the release
-    job would then publish no release and none of its signed assets. A body
-    within ``limit`` is returned unchanged. A longer one keeps every section
-    heading and its order. Entries are first cut to their bold titles, and
-    only then dropped, each time from the end of the section with the most
-    text; the Security and data-loss sections come last. A section that lost
-    entries ends with a line that counts them, and the body ends with a link
-    to the full notes in the tagged CHANGELOG.md.
+    GitHub refuses a body over 125,000 characters, and the release job would
+    then publish no release and none of its signed files. A shortened body keeps
+    every section heading, in order. Entries are first cut to their bold titles
+    and only then taken out, each time from the end of the section with the most
+    text. The Security and data-loss sections come last. A section that lost
+    entries says how many, and the body ends with a link to the full notes.
+
+    Args:
+        body: The notes of one version.
+        version: The version, for the link and the messages.
+        limit: The longest body to return, in characters.
 
     Returns:
-        The body to publish.
+        The body to publish; *body* itself when it is short enough.
 
     Raises:
-        ValueError: If the body cannot fit even with every entry dropped, or
-            a section that must be shortened has a shape other than ``- ``
-            entries (see ``_split_sections``).
+        ValueError: The body does not fit even without any entry, or a section to
+            shorten holds something other than ``- `` entries (see
+            :func:`_split_sections`).
     """
     if _github_length(body) <= limit:
         return body

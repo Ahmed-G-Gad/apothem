@@ -10,50 +10,61 @@
 #           the update still finishes, then ends with code 2 (see the
 #           end of this script).
 #
-# Trust model (tag-pinned, verified-by-default; PowerShell parity to
-# update.sh): with no APOTHEM_REF set, the updater resolves the latest
-# vMAJOR.MINOR.PATCH release tag and checks THAT out.
-# The clone is fetched and the tag is checked before
-# anything is checked out, so a failed check leaves the clone where it was:
-# `git verify-tag` must pass, the signature must be made by the maintainer key
-# SECURITY.md publishes (fingerprint 5C8998F9F241720445D3F28B70396FED9C634163),
-# and the signed tag object must name itself as that release. Only then is
-# the tag's commit checked out, without --force: a change to a tracked file
-# stops the update before the checkout, and other local changes the
-# checkout would overwrite stop it too, instead of being lost. An unsigned /
-# tampered / missing-signature tag, or one signed by another key, ABORTS
-# before any config is written unless APOTHEM_ALLOW_UNVERIFIED=1 downgrades
-# the abort to a loud warning; a tag the maintainer signed for another
-# release and re-pointed here aborts either way. Because
-# APOTHEM_ALLOW_UNVERIFIED=1 lets an unsigned tag, or one signed by another
-# key, through, the re-pointed-tag check protects only tags that carry the
-# maintainer key's signature, and the tag's commit is checked out by its ID,
-# so a tag ref moved after the check changes nothing. Before the clone is
-# fetched it is checked: git must work in it (a clone another user owns is
-# refused), its own git config (its config or config.worktree file) may set
-# only the keys on $CloneConfigAllow (the keys git clone and git init write,
-# and a few that name no program, file or address), its info\attributes
-# may not name a filter or diff driver, it may not borrow objects from
-# another repository, it may hold no submodules and no git repository
-# git does not track, no tracked file may be marked assume-unchanged or
-# skip-worktree, its work tree must be APOTHEM_HOME itself, no
-# .gitattributes file there may be untracked, differ from the index, or
-# have a committed copy git cannot read or that names a filter or diff
-# driver, and no file under src may be untracked. After the checkout
-# the Python cache folders under src are removed. Every git command on
-# the clone runs with its hooks, its fsmonitor, the pager and automatic
-# maintenance off, with only the file, git, http, https and ssh
-# transports, with no fetch of a missing object, and without going into
-# submodules, and a clone of something
-# other than Apothem is not updated. One install, update or uninstall runs
-# at a time: each holds <APOTHEM_HOME>.lock while it runs, and a second run
-# stops. git and gpg are the ones found on PATH; they, and the user's own
-# global and system git config, are trusted as found.
-# APOTHEM_REF=main checks out the branch on request (it needs
-# APOTHEM_ALLOW_UNVERIFIED=1). The APOTHEM_SOURCE local-checkout path fetches
-# nothing and skips verification. An install made from a release archive
-# (install.ps1's cosign or checksum path) has no git clone to update; re-run
-# install.ps1.
+# Trust model: a release tag, verified by default (PowerShell parity to
+# update.sh).
+#
+#   Which release. With no APOTHEM_REF set, the latest vMAJOR.MINOR.PATCH
+#   release tag. APOTHEM_REF=main checks out the branch on request, which
+#   needs APOTHEM_ALLOW_UNVERIFIED=1.
+#
+#   Tag check. The clone is fetched, the tag is checked, and only then is it
+#   checked out, so a failed check leaves the clone where it was.
+#     - `git verify-tag` must pass.
+#     - The signature must be made by the maintainer key SECURITY.md publishes
+#       (fingerprint 5C8998F9F241720445D3F28B70396FED9C634163).
+#     - The signed tag object must name itself as that release.
+#   A tag that is unsigned, tampered with or signed by another key ends the
+#   update before any configuration is written. APOTHEM_ALLOW_UNVERIFIED=1
+#   turns that into a warning. A tag the maintainer signed for another release
+#   and re-pointed here ends it either way, but since that setting lets an
+#   unsigned tag, or one signed by another key, through, this check protects
+#   only tags that carry the maintainer key's signature.
+#
+#   Checkout. The tag's commit is checked out by its ID, so a tag ref moved
+#   after the check changes nothing. A change to a tracked file stops the
+#   update before the checkout, which runs without --force, so other local
+#   changes it would overwrite stop it too instead of being lost. Afterwards
+#   the Python cache folders under src are removed.
+#
+#   Clone check. Before the clone is fetched:
+#     - git must work in it (a clone another user owns is refused);
+#     - its own git config (its config or config.worktree file) may set only
+#       the keys on $CloneConfigAllow: the ones git clone and git init write,
+#       and a few that name no program, file or address;
+#     - its info\attributes may not name a filter or diff driver, and it may
+#       not borrow objects from another repository;
+#     - it may hold no submodules and no git repository git does not track;
+#     - no tracked file may be marked assume-unchanged or skip-worktree;
+#     - its work tree must be APOTHEM_HOME itself;
+#     - no .gitattributes file there may be untracked, differ from the index,
+#       or have a committed copy git cannot read or that names a filter or
+#       diff driver;
+#     - no file under src may be untracked.
+#   Every git command on the clone runs with its hooks, its fsmonitor, the
+#   pager and automatic maintenance off, with only the file, git, http, https
+#   and ssh transports, with no fetch of a missing object, and without going
+#   into submodules.
+#
+#   What is updated. Only a clone of Apothem. An install made from a release
+#   archive (install.ps1's cosign or checksum path) has no git clone: re-run
+#   install.ps1 to update it. APOTHEM_SOURCE, a local checkout, fetches nothing
+#   and skips verification.
+#
+#   One run at a time. Each install, update or uninstall holds
+#   <APOTHEM_HOME>.lock while it runs, and a second run stops.
+#
+#   Trusted as found: git and gpg from PATH, and the user's own global and
+#   system git config.
 #
 # Environment overrides:
 #   APOTHEM_HOME      Cloned source location (default: $HOME/.apothem)
@@ -162,11 +173,18 @@ $PrereqDoc = 'https://apothem.ahmedgad.com/docs/architecture/vendoring-strategy/
 # Colour only an interactive console. NO_COLOR (https://no-color.org/) or
 # redirected output (a pipe, a file, a CI log) gets plain text.
 $UseColor = (-not $env:NO_COLOR) -and (-not [Console]::IsOutputRedirected)
+
+# Get-ColorParameter COLOR - return the Write-Host arguments that print in COLOR,
+# or none when the output gets plain text.
 function Get-ColorParameter {
     param([string]$Color)
     if ($UseColor) { return @{ ForegroundColor = $Color } }
     return @{}
 }
+
+# Write-Bold, Write-Info, Write-Ok, Write-Warn and Write-Fail MSG - print MSG
+# with a mark of
+# its own. Write-Fail raises MSG as an error, which stops the run.
 function Write-Bold { param([string]$Msg) $c = Get-ColorParameter White;  Write-Host "`n$Msg" @c }
 function Write-Info { param([string]$Msg) $c = Get-ColorParameter Cyan;   Write-Host "  . $Msg" @c }
 function Write-Ok   { param([string]$Msg) $c = Get-ColorParameter Green;  Write-Host "  + $Msg" @c }
@@ -442,6 +460,8 @@ function Test-TagSignedByMaintainer {
     return $Seen
 }
 
+# Test-TagSignedByOtherKey - $true when the captured status lines hold a valid
+# signature that Test-TagSignedByMaintainer rejects.
 function Test-TagSignedByOtherKey {
     if ($script:VerifyTagOutput -notmatch '(?m)^\s*\[GNUPG:\] VALIDSIG ') { return $false }
     return (-not (Test-TagSignedByMaintainer))
@@ -1589,6 +1609,8 @@ $env:GIT_NO_LAZY_FETCH = '1'
 $env:GIT_ALLOW_PROTOCOL = 'file:git:http:https:ssh'
 $env:GIT_ATTR_NOSYSTEM = '1'
 
+# Test-ApothemSource DIR - $true when DIR holds an Apothem source tree:
+# src\apothem beside pyproject.toml or .claude-plugin\.
 function Test-ApothemSource {
     param([string]$Dir)
     if (-not (Test-Path -LiteralPath ([System.IO.Path]::Combine($Dir, 'src', 'apothem')))) { return $false }
@@ -1613,7 +1635,7 @@ foreach ($Cmd in @('python3', 'python', 'python3.15', 'python3.14', 'python3.13'
 }
 if (-not $PY) { Write-Fail "No Python >= 3.10 found in PATH" }
 
-# CLI prerequisite check (robust probe; offers to install the missing deps).
+# The CLI prerequisites: find the missing ones and offer to install them.
 $MissingDeps = @($RuntimeDeps | Where-Object { -not (Test-PythonImport $PY $_) })
 if ($MissingDeps.Count -gt 0) {
     Write-Warn "Missing Python prerequisites under ${PY}: $($MissingDeps -join ', ')"

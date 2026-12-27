@@ -276,6 +276,9 @@ def _followed(home: Path) -> Path:
 def check_home(home: Path) -> Path:
     """Return *home* with ``~`` expanded; raise when it is unsafe to clean under.
 
+    Args:
+        home: The home folder to clean under, as given. Nothing in it is touched here.
+
     Returns:
         The expanded home folder.
 

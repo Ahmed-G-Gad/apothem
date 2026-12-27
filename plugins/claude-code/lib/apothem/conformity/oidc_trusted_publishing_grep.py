@@ -111,7 +111,14 @@ _NPM_CLI_BASELINE_RE: Final[re.Pattern[str]] = re.compile(
 
 @dataclass(frozen=True)
 class Finding:
-    """One drift occurrence in a release workflow."""
+    """One problem in a release workflow.
+
+    Attributes:
+        workflow: The workflow file.
+        drift_class: The kind of drift.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     workflow: str
     drift_class: str
@@ -121,7 +128,16 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result over the release workflows under root."""
+    """The report on the project's release workflows.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        workflows_inspected: The workflow files read.
+        not_yet_materialised: True when the project has no publishing workflow.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -260,7 +276,10 @@ def _unreadable(workflow: Path, exc: OSError) -> Finding:
 
 
 def check(root: Path) -> GrepResult:
-    """Walk release workflows under root; aggregate trusted-publishing drift.
+    """Check the release workflows for trusted publishing.
+
+    Args:
+        root: The repository root, or another folder to inspect.
 
     Returns:
         The report. With no PyPI or npm publishing workflow it passes with
@@ -332,6 +351,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

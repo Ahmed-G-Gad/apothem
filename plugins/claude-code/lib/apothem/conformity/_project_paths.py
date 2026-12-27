@@ -84,18 +84,20 @@ _ASCII_UPPER: Final[dict[int, int]] = str.maketrans(
 
 
 def is_link(info: os.stat_result) -> bool:
-    """Return True when *info*, from ``os.lstat``, describes a link of any kind."""
+    """Return True when *info*, from ``os.lstat``, describes a link of any kind.
+
+    Args:
+        info: A result of ``os.lstat``.
+    """
     if stat.S_ISLNK(info.st_mode):
         return True
     return bool(getattr(info, "st_reparse_tag", 0) & NAME_SURROGATE_TAG_BIT)
 
 
-# ---------------------------------------------------------------------------
 # Skip log
-# ---------------------------------------------------------------------------
 
 _skip_root: Path | None = None
-# Other spellings of a root, such as the path the operator typed before it was
+# Other spellings of a root, such as the path the user typed before it was
 # resolved, mapped to the resolved root; see :func:`note_root_spelling`.
 _root_spellings: dict[Path, Path] = {}
 
@@ -117,6 +119,9 @@ def start_skip_log(root: Path) -> None:
     The command-line entry of a root validator calls this (through
     ``parse_root_args``) before its check runs; a check called on its own notes
     nothing.
+
+    Args:
+        root: The folder the run inspects.
     """
     global _skip_root
     _skip_root = root
@@ -126,14 +131,21 @@ def start_skip_log(root: Path) -> None:
 
 
 def note_skipped(path: Path) -> None:
-    """Note that *path* was left out: a link, a special file, or a folder
-    that could not be listed."""
+    """Note that *path* was left out of the run.
+
+    Args:
+        path: A link, a special file, or a folder that could not be listed.
+    """
     if _skip_root is not None and os.fspath(path) not in _used:
         _skipped.setdefault(os.fspath(path), path)
 
 
 def note_checkout(folder: Path) -> None:
-    """Note that a walk left out *folder* as a nested checkout."""
+    """Note that a walk left out *folder* as a nested checkout.
+
+    Args:
+        folder: The folder that holds the checkout.
+    """
     if _skip_root is not None:
         _checkouts.setdefault(os.fspath(folder), folder)
 
@@ -146,11 +158,15 @@ def _note_used(path: Path) -> None:
 
 
 def note_root_spelling(typed: Path, resolved: Path) -> None:
-    """Record that *typed*, an absolute path the operator gave, is *resolved*.
+    """Record that *typed*, an absolute path the user gave, is *resolved*.
 
     The command-line entry calls this (through ``parse_root_args``) so that an
-    absolute link written through the root as typed, before links above it
-    were resolved, still counts as inside the project.
+    absolute link written through the root as typed, before links above it were
+    resolved, still counts as inside the project.
+
+    Args:
+        typed: The absolute path the user gave.
+        resolved: The same folder with every link followed.
     """
     _root_spellings.clear()
     if typed != resolved:
@@ -192,9 +208,7 @@ def take_skipped_paths() -> list[str]:
     return _shown(root, noted)
 
 
-# ---------------------------------------------------------------------------
 # Listing a folder without following links
-# ---------------------------------------------------------------------------
 
 
 def _entry_kind(entry: os.DirEntry[str]) -> EntryKind | None:
@@ -232,7 +246,10 @@ def path_kind(path: Path) -> EntryKind | None:
     """Return what *path* is, looked at with ``os.lstat``; None when it is missing.
 
     The last level is never followed, so a link reports as ``"link"`` whatever
-    it points to. The caller vouches for the folders above it.
+    it points to.
+
+    Args:
+        path: The entry to look at. The caller vouches for the folders above it.
     """
     try:
         info = os.lstat(path)
@@ -292,13 +309,17 @@ def _listing_absent(exc: OSError, folder: Path) -> bool:
 def scan_entries(folder: Path) -> list[tuple[Path, EntryKind]]:
     """Return every entry of *folder* with what it is, links included.
 
-    Pre-conditions: the caller already trusts *folder* (see
-    :func:`list_real_entries`). Post-conditions: no link is followed and no
-    entry is noted; a folder that cannot be listed gives an empty list. When
-    it is there but cannot be listed (no access, a path too long, an I/O
-    error), *folder* itself is noted in the skip log, so the files it may
-    hold are not left out without a trace (:func:`_listing_absent`). For a
-    validator that checks names, such as a stray plans folder that is a link.
+    For a validator that checks names, such as a stray plans folder that is a
+    link. No link is followed and no entry is noted. A folder that is there but
+    cannot be listed (no access, a path too long, an I/O error) is itself noted
+    in the skip log, so the files it may hold are not left out without a trace
+    (:func:`_listing_absent`).
+
+    Args:
+        folder: A folder the caller already trusts (see :func:`list_real_entries`).
+
+    Returns:
+        Each entry's path and kind; an empty list when *folder* cannot be listed.
     """
     try:
         with os.scandir(folder) as listing:
@@ -321,7 +342,11 @@ def no_files(name: str) -> bool:
 
 
 def as_opened(name: str) -> str:
-    """Return *name* as Win32 would open it: without a trailing dot or space."""
+    """Return *name* as Win32 would open it: without a trailing dot or space.
+
+    Args:
+        name: A file name, as listed.
+    """
     if os.name != "nt":
         return name
     return name.rstrip("".join(_WIN32_REWRITTEN_ENDINGS))
@@ -332,18 +357,23 @@ def list_real_entries(
 ) -> list[Path]:
     """Return the real folders and regular files directly inside *folder*.
 
-    Pre-conditions: the caller already trusts *folder*: it is the root, or
-    :func:`is_project_dir` or this function vouched for it.
-    Post-conditions: links of any kind, named pipes, devices and sockets are
-    left out, as if they were not there, and noted in the skip log, so a
-    caller can test each entry with ``is_dir`` or ``is_file`` without
-    following a link. On Windows a regular file whose name ends in a dot or
-    a space is left out too; it is noted only when *wanted_files* accepts
-    the name as Win32 would open it (:func:`as_opened`). The default,
-    None, is a caller that looks at every file name, so each one is noted;
-    a caller that wants folders only passes :func:`no_files`. The order is
-    the host's listing order; callers sort. A folder that cannot be listed
-    gives an empty list, and is noted when it is there (:func:`scan_entries`).
+    Links of any kind, named pipes, devices and sockets are left out, as if they
+    were not there, and noted in the skip log, so a caller can test each entry
+    with ``is_dir`` or ``is_file`` without following a link. On Windows a
+    regular file whose name ends in a dot or a space is left out too.
+
+    Args:
+        folder: A folder the caller already trusts: the root, or one that
+            :func:`is_project_dir` or this function vouched for.
+        wanted_files: Says which file names the caller looks at. A name Windows would
+            rewrite is noted only when this accepts it as Win32 would open it
+            (:func:`as_opened`). None is a caller that looks at every name, so each one
+            is noted; a caller that wants folders only passes :func:`no_files`.
+
+    Returns:
+        The entries in the host's listing order, for the caller to sort. A folder that
+        cannot be listed gives an empty list, and is noted when it is there
+        (:func:`scan_entries`).
     """
     kept: list[Path] = []
     for path, kind in scan_entries(folder):
@@ -356,21 +386,20 @@ def list_real_entries(
     return kept
 
 
-# ---------------------------------------------------------------------------
 # Fixed paths
-# ---------------------------------------------------------------------------
 
 
 def _last_level(root: Path, path: Path) -> os.stat_result | None:
     """Return ``os.lstat(path)`` when each level between *root* and it is a real folder.
 
-    Pre-conditions: *path* was built from *root*, with the same spelling, so
-    the test is by name: a path that does not start with *root*, or that has a
-    ``..`` part, is outside it.
-    Post-conditions: None when *path* is outside *root*, is *root* itself or
-    does not exist, or when a level between *root* and *path* is not a real
-    folder; a link found there is noted. The last level itself may be
-    anything, a link included; callers decide.
+    *path* must be built from *root*, with the same spelling, because the test
+    is by name: a path that does not start with *root*, or that has a ``..``
+    part, is outside it.
+
+    None when *path* is outside *root*, is *root* itself or does not exist, or
+    when a level between *root* and *path* is not a real folder; a link found
+    there is noted. The last level itself may be anything, a link included;
+    callers decide.
     """
     try:
         parts = path.relative_to(root).parts
@@ -407,11 +436,16 @@ def _is_regular(info: os.stat_result | None) -> bool:
 def is_project_file(root: Path, path: Path) -> bool:
     """Return True iff *path* is a regular file reached through real folders.
 
-    Pre-conditions: *path* was built from *root* (see :func:`_last_level`).
-    Post-conditions: False for a path outside *root*, a link at any level, a
-    named pipe, a device, a socket, a folder or a missing path; a link or a
-    special file is noted in the skip log. For a fixed file that may be a link
-    to another file in the project, use :func:`project_file_target`.
+    A link or a special file is noted in the skip log. For a fixed file that may
+    be a link to another file in the project, use :func:`project_file_target`.
+
+    Args:
+        root: The folder the run inspects.
+        path: A path built from *root* (see :func:`_last_level`).
+
+    Returns:
+        False for a path outside *root*, a link at any level, a named pipe, a device, a
+        socket, a folder or a missing path.
     """
     info = _last_level(root, path)
     if info is None:
@@ -426,11 +460,17 @@ def is_project_file(root: Path, path: Path) -> bool:
 def is_project_dir(root: Path, path: Path) -> bool:
     """Return True iff *path* is *root* or a real folder reached through real folders.
 
-    Pre-conditions: *path* was built from *root* (see :func:`_last_level`).
-    Post-conditions: False for a path outside *root*, a link to a folder or a
-    junction at any level (noted in the skip log), a file or a missing path,
-    so a caller never lists a folder outside the project. *root* itself is the
-    folder the caller was pointed at and counts when it is a folder.
+    With this check a caller never lists a folder outside the project. *root*
+    itself is the folder the caller was pointed at and counts when it is a
+    folder.
+
+    Args:
+        root: The folder the run inspects.
+        path: A path built from *root* (see :func:`_last_level`).
+
+    Returns:
+        False for a path outside *root*, a link to a folder or a junction at any level
+        (noted in the skip log), a file or a missing path.
     """
     if path == root:
         return root.is_dir()
@@ -597,13 +637,19 @@ def project_file_target(root: Path, path: Path) -> Path | None:
     """Return the regular file to read for the fixed *path*, or None.
 
     That is *path* itself when it is a regular file reached through real
-    folders, or, when *path* is a link, the file it names when that is a
-    regular file inside *root* reached through real folders (one level: a link
-    to a link is refused). So a project's ``CLAUDE.md`` that points at its
-    ``AGENTS.md`` counts, while a link that leads out of the project, to a
-    folder, a named pipe or a device does not. Pre-conditions: *path* was built
-    from *root*. Post-conditions: None for anything else; a link or special
-    file that is refused is noted in the skip log.
+    folders, or, when *path* is a link, the file it names when that is a regular
+    file inside *root* reached through real folders (one level: a link to a link
+    is refused). So a project's ``CLAUDE.md`` that points at its ``AGENTS.md``
+    counts, while a link that leads out of the project, to a folder, a named
+    pipe or a device does not.
+
+    Args:
+        root: The folder the run inspects.
+        path: A path built from *root*.
+
+    Returns:
+        The file, or None for anything else. A link or special file that is refused is
+        noted in the skip log.
     """
     info = _last_level(root, path)
     if info is None:
@@ -630,12 +676,17 @@ def child_folder_files(root: Path, folder: Path, name: str) -> list[Path]:
     Use it in place of ``folder.glob("*/" + name)``: on Python 3.12,
     ``Path.glob`` matches the *name* part by listing every child folder, a
     linked one included, so the glob would list a folder outside the project.
-    This lists *folder* alone and looks *name* up in each real child folder
-    with :func:`is_project_file`.
-    Pre-conditions: *folder* was built from *root* (see :func:`_last_level`).
-    Post-conditions: empty when *folder* is not a real folder inside *root*;
-    otherwise the regular files only, in the host's listing order (callers
-    sort).
+    This lists *folder* alone and looks *name* up in each real child folder with
+    :func:`is_project_file`.
+
+    Args:
+        root: The folder the run inspects.
+        folder: A folder built from *root* (see :func:`_last_level`).
+        name: The file to look for in each child folder.
+
+    Returns:
+        The regular files only, in the host's listing order, for the caller to sort.
+        Empty when *folder* is not a real folder inside *root*.
     """
     if not is_project_dir(root, folder):
         return []
@@ -649,10 +700,13 @@ def child_folder_files(root: Path, folder: Path, name: str) -> list[Path]:
 def linked_git_entry(root: Path) -> bool:
     """Return True, and note it, when *root*'s ``.git`` entry is a link.
 
-    git follows such a link to another repository, or climbs past it to an
+    Git follows such a link to another repository, or climbs past it to an
     enclosing one when it dangles. A check that runs git calls
-    ``nearest_linked_git_entry`` in ``_grep_base``, which asks this for
-    *root* and then looks at the ``.git`` entries above it.
+    ``nearest_linked_git_entry`` in ``_grep_base``, which asks this for *root*
+    and then looks at the ``.git`` entries above it.
+
+    Args:
+        root: The folder git would run in.
     """
     entry = root / ".git"
     if path_kind(entry) == LINK_ENTRY:

@@ -66,9 +66,7 @@ class SkillSplitError(ValueError):
     """Raised when a command cannot be split or restored safely."""
 
 
-# --------------------------------------------------------------------------
 # Section classes
-# --------------------------------------------------------------------------
 
 #: Removed from the emission (maintainer and conformity-gate text).
 DROP_KINDS: Final[frozenset[str]] = frozenset({"Bindings"})
@@ -167,9 +165,7 @@ ITEM_STUB: Final[re.Pattern[str]] = re.compile(
     r"^\d+\. \*\*.+?\*\* Moved to `references/[^`\n]+`\. ", re.MULTILINE
 )
 
-# --------------------------------------------------------------------------
 # Markdown scanning
-# --------------------------------------------------------------------------
 
 _OPEN_FENCE: Final[re.Pattern[str]] = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 _CLOSE_FENCE: Final[re.Pattern[str]] = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
@@ -253,9 +249,7 @@ def _slug(text: str, limit: int = SLUG_MAX) -> str:
     return slug.strip("-") or "section"
 
 
-# --------------------------------------------------------------------------
 # Digest
-# --------------------------------------------------------------------------
 
 _DIGEST_MODE: Final[Mapping[str, str]] = {
     "Foundational Stanzas": "outline",
@@ -299,20 +293,26 @@ def _digest(kind: str, content: str) -> str:
     return f"{label}{'; '.join(kept)}." if kept else ""
 
 
-# --------------------------------------------------------------------------
 # Model
-# --------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class _Unit:
-    """One Workflow step: an H3 section or a numbered bold item."""
+    """One Workflow step: an H3 section or a numbered bold item.
 
-    text: str  # the step, without trailing blank lines
-    gap: str  # what follows it up to the next unit; always stays inline
-    title: str  # the H3 title, or the numbered lead
+    Attributes:
+        text: The step, without trailing blank lines.
+        gap: What follows it up to the next unit; it always stays inline.
+        title: The H3 title, or the numbered lead.
+        numbered: True for a numbered item, False for an H3 section.
+        ordinal: The step's 1-based position among all units of the Workflow.
+    """
+
+    text: str
+    gap: str
+    title: str
     numbered: bool
-    ordinal: int  # 1-based position among all units of the Workflow
+    ordinal: int
 
     @property
     def size(self) -> int:
@@ -321,13 +321,23 @@ class _Unit:
 
 @dataclass(frozen=True)
 class _Section:
-    """One H2 section of the body, with its trailing ``---`` rule apart."""
+    """One H2 section of the body, with its trailing ``---`` rule apart.
+
+    Attributes:
+        heading: The heading line, with its ``## `` marker.
+        kind: The class of section, from the heading, such as ``Workflow`` or ``Mode``.
+        content: The section's text, its heading included.
+        trailer: The ``---`` rule that ends the section, with its blank lines, or an
+            empty string.
+        head: For a Workflow only: the heading and the text before the first unit.
+        units: For a Workflow only: its steps, in order.
+    """
 
     heading: str
     kind: str
     content: str
     trailer: str
-    head: str = ""  # Workflow only: heading plus the text before the first unit
+    head: str = ""
     units: tuple[_Unit, ...] = ()
 
 
@@ -351,6 +361,7 @@ class SplitSkill:
 
 
 def _units_h3(content: str) -> tuple[str, list[_Unit]]:
+    """Split a Workflow's *content* at its H3 headings into the head and the steps."""
     pre, parts = _cut(content, _starts(content, "### "))
     units: list[_Unit] = []
     for ordinal, part in enumerate(parts, 1):
@@ -429,12 +440,11 @@ def _parse(body: str) -> tuple[str, list[_Section]]:
     return pre, sections
 
 
-# --------------------------------------------------------------------------
 # Rendering
-# --------------------------------------------------------------------------
 
 
 def _unit_path(unit: _Unit) -> str:
+    """Return the reference file of a Workflow step, named by its place and title."""
     title = unit.title
     if unit.numbered:
         title = re.sub(r"^\d+\.\s+", "", title).strip("*")
@@ -452,6 +462,7 @@ def _mode_flag(heading: str) -> str | None:
 
 
 def _section_path(section: _Section, used: set[str]) -> str:
+    """Return an unused reference file for *section*, and add it to *used*."""
     stem = ALWAYS_MOVE.get(section.kind, (None, ""))[0]
     if section.kind == "Mode":
         flag = _mode_flag(section.heading)
@@ -468,6 +479,7 @@ def _section_path(section: _Section, used: set[str]) -> str:
 
 
 def _section_trigger(section: _Section) -> str:
+    """Return the sentence that says when to read the file *section* moved to."""
     if section.kind == "Mode":
         flag = _mode_flag(section.heading)
         if flag:
@@ -488,7 +500,12 @@ def _reference_file(content: str) -> str:
 
 @dataclass
 class _Plan:
-    """Which sections and steps move; the rendering input."""
+    """Which sections and steps move; the rendering input.
+
+    Attributes:
+        moved_sections: The indexes of the sections that move, counted from 0.
+        moved_units: The ordinals of the Workflow steps that move, counted from 1.
+    """
 
     moved_sections: set[int]
     moved_units: set[int]
@@ -497,6 +514,19 @@ class _Plan:
 def _render(
     frontmatter: str, pre: str, sections: list[_Section], plan: _Plan
 ) -> tuple[str, dict[str, str], list[str], list[str]]:
+    """Write the slim file and the reference files that *plan* asks for.
+
+    A moved section or step leaves its heading, a short digest and a pointer
+    behind. A section of :data:`DROP_KINDS` is left out of both.
+
+    Returns:
+        The slim file, the reference files by path, the kinds of the moved sections and
+        the paths of the moved steps.
+
+    Raises:
+        SkillSplitError: No blank line comes before the first H2, so the legend has no
+            place.
+    """
     refs: dict[str, str] = {}
     section_kinds: list[str] = []
     step_paths: list[str] = []
@@ -615,9 +645,7 @@ def split_command_skill(text: str, *, budget: int = SPLIT_BUDGET_BYTES) -> Split
     )
 
 
-# --------------------------------------------------------------------------
 # Restore
-# --------------------------------------------------------------------------
 
 _RESTORE_BLOCK: Final[re.Pattern[str]] = re.compile(
     r"^(#{2,3} [^\n]*)\n\n> Moved to `(references/[^`\n]+)`\. [^\n]*$", re.MULTILINE
@@ -628,6 +656,11 @@ _RESTORE_ITEM: Final[re.Pattern[str]] = re.compile(
 
 
 def _unwrap(references: Mapping[str, str], path: str) -> str:
+    """Return the text of the reference file at *path* without its final newline.
+
+    Raises:
+        SkillSplitError: The file is missing or does not end in a newline.
+    """
     try:
         ref = references[path]
     except KeyError:
@@ -663,6 +696,9 @@ def restore_command_skill(skill: str, references: Mapping[str, str]) -> str:
 
 def without_bindings(text: str) -> str:
     """Return *text* minus its ``## Bindings`` sections: what restore yields.
+
+    Args:
+        text: The command or skill file, frontmatter included.
 
     Returns:
         The text with every other section unchanged and in order.

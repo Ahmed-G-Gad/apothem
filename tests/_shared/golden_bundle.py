@@ -31,6 +31,11 @@ _HEADING: Final[re.Pattern[str]] = re.compile(
 
 
 def _entry(path: str, content: bytes) -> str:
+    """Return a file's part of the bundle: a heading, then its text or its base64.
+
+    Text gets LF line endings. The heading says so when the text has no final
+    newline, because the bundle adds one.
+    """
     try:
         text = content.decode("utf-8")
     except UnicodeDecodeError:

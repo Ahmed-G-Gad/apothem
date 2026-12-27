@@ -82,6 +82,7 @@ def test_readme_diagram_points_to_a_page_with_it(tail: str) -> None:
 
 
 def _security_insights() -> dict[str, object]:
+    """Return the content of ``SECURITY-INSIGHTS.yml``."""
     yaml = pytest.importorskip("yaml")
     data = yaml.safe_load(
         (_REPO_ROOT / "SECURITY-INSIGHTS.yml").read_text(encoding="utf-8")

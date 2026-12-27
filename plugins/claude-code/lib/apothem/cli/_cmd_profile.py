@@ -307,7 +307,7 @@ def profile_set(
     try:
         _write_profile_text_safely(
             profile_path,
-            # sort_keys=False preserves the operator's hand-authored key order,
+            # sort_keys=False preserves the user's hand-authored key order,
             # matching the scaffold writer (_helpers.py); the default True would
             # alphabetize and silently reformat the whole profile on every set.
             yaml.safe_dump(data, sort_keys=False),

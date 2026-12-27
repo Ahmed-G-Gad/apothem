@@ -25,6 +25,7 @@ def _seed_dir(target: Path) -> Path:
 
 
 def _load(target: Path) -> ModuleType:
+    """Load a fuzz target from its file; its folder is not a package."""
     spec = importlib.util.spec_from_file_location(f"_apothem_{target.stem}", target)
     assert spec is not None
     assert spec.loader is not None

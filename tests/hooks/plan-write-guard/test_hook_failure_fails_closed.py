@@ -118,7 +118,7 @@ def test_pretooluse_hook_error_emits_advisory_envelope_and_exits_zero(
     hook_specific = payload["hookSpecificOutput"]
     assert isinstance(hook_specific, dict)
     assert hook_specific["hookEventName"] == "PreToolUse"
-    # The error is surfaced for the operator, not hidden.
+    # The error is surfaced for the user, not hidden.
     assert "additionalContext" in hook_specific
     assert "failure" in str(hook_specific["additionalContext"]).lower()
 

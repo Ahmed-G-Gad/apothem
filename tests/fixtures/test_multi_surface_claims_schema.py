@@ -30,8 +30,7 @@ MANDATORY_SURFACES: Final[frozenset[str]] = frozenset(
     {"AGENTS.md", "CLAUDE.md", ".github/copilot-instructions.md"}
 )
 
-# Optional surfaces from the locked Phase 04B ratification record
-# (`.audit/multi-surface-opt-in.yml` — full opt-in set).
+# Surfaces a project may add, as `.audit/multi-surface-opt-in.yml` lists them.
 OPTIONAL_SURFACES: Final[frozenset[str]] = frozenset(
     {
         "site/content/docs/architecture/agents.mdx",

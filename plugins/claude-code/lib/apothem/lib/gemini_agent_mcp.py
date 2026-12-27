@@ -75,12 +75,17 @@ def tool_entries(servers: Iterable[str]) -> list[str]:
 def gemini_agent_mcp_grants(raw: object) -> Iterator[None]:
     """Render Gemini subagents with the grants in *raw* for the length of the block.
 
-    Raises ``ValueError`` for a malformed agent or server name, the same check
-    the Claude Code path applies.
+    Args:
+        raw: The profile's grants: a mapping from an agent's name to its list of server
+            names, or None for no grants.
 
     Yields:
-        Nothing; :func:`with_mcp_entries` reads the grants while the block runs, and the
+        Nothing. :func:`with_mcp_entries` reads the grants while the block runs, and the
         earlier grants return when it ends.
+
+    Raises:
+        ValueError: An agent or server name is malformed, by the same check the Claude
+            Code path applies.
     """
     token = _GRANTS.set(normalize_grants(raw))
     try:
@@ -92,10 +97,12 @@ def gemini_agent_mcp_grants(raw: object) -> Iterator[None]:
 def denied_servers(denials: Iterable[str]) -> frozenset[str] | None:
     """Return the MCP servers a source deny list names, or ``None`` for all.
 
-    *denials* is the source agent's ``disallowedTools`` in Claude Code's form.
     ``mcp`` or ``mcp__*`` denies every server. ``mcp__<server>`` or any
-    ``mcp__<server>__<tool>`` denies that server whole: a Gemini wildcard
-    cannot leave out a single tool.
+    ``mcp__<server>__<tool>`` denies that server whole: a Gemini wildcard cannot
+    leave out a single tool.
+
+    Args:
+        denials: The source agent's ``disallowedTools``, in Claude Code's form.
 
     Returns:
         The denied server names, empty when no MCP server is denied, or None when all of
@@ -127,10 +134,12 @@ def with_mcp_entries(
 ) -> list[str]:
     """Return *tools* with *agent*'s granted ``mcp_<server>_*`` entries appended.
 
-    *tools* is the agent's explicit Gemini allowlist. It comes back unchanged
-    when the active grants do not list *agent*, it already carries ``mcp_*``, or
-    the source denies every MCP server (*denied* is ``None``). A server in
-    *denied* gets no entry.
+    Args:
+        agent: The agent's name, looked up in the active grants.
+        tools: The agent's explicit Gemini allowlist. One that already has ``mcp_*``
+            reaches every server and is not extended.
+        denied: The servers the source denies, from :func:`denied_servers`. They get no
+            entry. None denies every server. The default denies none.
 
     Returns:
         *tools* itself when nothing is added, else a new list with the entries that were

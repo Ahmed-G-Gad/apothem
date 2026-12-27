@@ -123,7 +123,15 @@ SEVERITY_WARNING: Final[str] = "warning"
 
 @dataclass(frozen=True)
 class Finding:
-    """One diagnostic finding emitted during the coherence check."""
+    """One problem the coherence check found.
+
+    Attributes:
+        line: Always 0: the check looks at whole files.
+        match: The surface or file concerned.
+        context: What is wrong.
+        rule: The rule the finding cites.
+        severity: ``error`` fails the check; ``warning`` is only reported.
+    """
 
     line: int
     match: str
@@ -134,7 +142,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class Claim:
-    """One enumerated claim from the multi-surface-claims fixture."""
+    """One claim of the shared-claims fixture.
+
+    Attributes:
+        id: The claim's name.
+        claim: The claim in words.
+        required_in: The surfaces that must state it.
+        optional_in: The surfaces that may.
+        semantic_equivalence_tokens: The words by which a surface counts as stating it.
+    """
 
     id: str
     claim: str
@@ -143,9 +159,7 @@ class Claim:
     semantic_equivalence_tokens: tuple[str, ...]
 
 
-# ---------------------------------------------------------------------------
 # Minimal YAML claim-list parser
-# ---------------------------------------------------------------------------
 # A constrained parser targeting the canonical fixture shape
 # (`tests/fixtures/multi-surface-claims.yaml`). Avoiding a third-party
 # dependency keeps the validator hot-loadable from the orchestrator without
@@ -251,14 +265,20 @@ def _strip_quotes(value: str) -> str:
     return value
 
 
-# ---------------------------------------------------------------------------
 # Surface analysis
-# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class SurfacePresence:
-    """Whether a claim is present in a surface, plus contradiction signals."""
+    """Whether a surface states a claim, and whether it denies it.
+
+    Attributes:
+        present: True when enough of the claim's words are found.
+        coverage: The share of those words that were found.
+        matched_tokens: The words found.
+        negated: True when the best paragraph denies the claim.
+        matched_paragraph: The paragraph with most of those words.
+    """
 
     present: bool
     coverage: float
@@ -372,9 +392,7 @@ def _adr_dir_populated() -> bool:
     )
 
 
-# ---------------------------------------------------------------------------
 # Public check entry point
-# ---------------------------------------------------------------------------
 
 
 def _evaluate_claim(
@@ -536,17 +554,22 @@ def _is_in_scope(path: Path) -> bool:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Validate shared-claim coherence across AI-conventions surfaces.
+    """Check that every AI-conventions surface states the shared claims.
 
     Hook-mode pass-through. When *path* is set and is neither the claims
     fixture nor any surface enumerated in the fixture, the validator
     returns ``passed=True`` immediately. The full tree-level scan runs on
     in-scope dispatches and on CLI mode without a path argument.
 
+    Args:
+        content: Not read. The gate gives every validator the text it is about to write.
+        path: The file about to be written, or None to check in every case. A file that
+            is neither the claims fixture nor a surface it names passes unread.
+
     Returns:
-        ``GrepResult`` with ``passed=True`` when no error-severity findings
-        emit. Warning-severity findings (a claim the canonical surface lacks,
-        honored overrides) are reported but do not fail the verdict.
+        A report that passes when there is no finding of severity ``error``. A warning
+        (a claim the canonical surface lacks, an override that was honored) is reported
+        without failing.
     """
     # `content` is unused — interface parity with the orchestrator's
     # _CheckCallable Protocol.
@@ -561,8 +584,7 @@ def check(content: str, path: Path | None = None) -> GrepResult:
 
     fixture = ECOSYSTEM_ROOT / CLAIMS_FIXTURE_RELATIVE
     if not fixture.is_file():
-        # In the repo checkout the fixture is load-bearing and its absence
-        # is an error. Outside the checkout (installed tree) the fixture is
+        # In the repo checkout a missing fixture is an error. Outside the checkout (installed tree) the fixture is
         # not shipped, so the absence is an advisory pass — there is no
         # surface corpus to assert coherence against.
         absence_severity = SEVERITY_ERROR if _IN_REPO_CHECKOUT else SEVERITY_WARNING

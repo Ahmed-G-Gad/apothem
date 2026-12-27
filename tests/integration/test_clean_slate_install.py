@@ -2,9 +2,9 @@
 
 The engine is driven directly via ``python -m apothem`` against an isolated
 ``HOME`` so the destructive path is exercised end to end without touching the
-operator's real home directory and without the network. Two cases are covered:
+user's real home directory and without the network. Two cases are covered:
 a dry run that previews and removes nothing, and a confirmed ``--yes`` run that
-backs up, wipes the prior install state, restores the profile, and materializes
+backs up, wipes the earlier install, restores the profile, and materializes
 a fresh harness facade.
 """
 
@@ -70,6 +70,7 @@ def _arrange_home(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def _isolated_env(home: Path, apothem_home: Path) -> dict[str, str]:
+    """Return the host's environment with its own home and Apothem home."""
     env = dict(os.environ)
     env.pop("PYTHONPATH", None)
     env["PYTHONPATH"] = str(SRC_DIR)
@@ -82,6 +83,7 @@ def _isolated_env(home: Path, apothem_home: Path) -> dict[str, str]:
 def _run_install(
     home: Path, profile: Path, apothem_home: Path, *flags: str
 ) -> subprocess.CompletedProcess[str]:
+    """Run the install command in its own process, as a user does."""
     return subprocess.run(
         [
             sys.executable,
@@ -178,7 +180,7 @@ def test_clean_yes_backs_up_wipes_restores_profile_and_materializes(
     preserved = home / ".config" / "other-app" / "keep.conf"
     assert preserved.read_text(encoding="utf-8") == "preserve me"
 
-    # A timestamped backup of the prior state exists.
+    # A timestamped backup of the earlier install exists.
     backups = home / ".apothem" / "backups"
     assert backups.is_dir()
     backup_runs = list(backups.glob("clean-slate-*"))
@@ -195,8 +197,8 @@ def test_clean_without_yes_removes_nothing(tmp_path: Path) -> None:
     Driven through a non-interactive subprocess (no TTY, ``stdin`` closed),
     a bare ``--clean`` must not remove any target: it either refuses outright
     (non-interactive without ``--yes``) or, where a prompt is attempted, the
-    closed ``stdin`` declines every target. Either path leaves the prior
-    install state intact — the safety invariant that matters.
+    closed ``stdin`` declines every target. Either path leaves the earlier
+    install intact — the safety invariant that matters.
     """
     home, profile = _arrange_home(tmp_path)
 

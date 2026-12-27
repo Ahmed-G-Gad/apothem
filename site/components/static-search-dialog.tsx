@@ -20,31 +20,24 @@ import { usePathname } from 'next/navigation';
 import { localeFromPathname } from '@/lib/i18n';
 
 /**
- * Static-export search dialog. The site is `output: 'export'`, so the search
- * index is emitted as a static file at build time (the per-locale handler at
- * app/api/search/[locale]/route.ts `staticGET` emits one index per locale) and
- * queried entirely in the browser — there is no dynamic
- * `/api/search` route on static hosting. The default Fumadocs dialog uses
- * `fetchClient`, which POSTs queries to that non-existent route and returns the
- * whole index unfiltered. `oramaStaticClient` instead downloads the prebuilt
- * index once and runs Orama locally. The active locale selects the matching
- * per-locale index, keyed by the routed path form (`en`, `es`, `zh-cn`). It is
- * read from the URL, not from `useI18n()`: the root provider mounts this dialog
- * above the per-locale `I18nProvider` (components/locale-override.tsx), so the
- * context there always reports English, and every translated page searched the
- * English index.
+ * The search dialog of a site without a server.
+ *
+ * The build writes one search index per language
+ * (`app/api/search/[locale]/route.ts`), and `oramaStaticClient` downloads the index
+ * once and searches it in the browser. Fumadocs' default dialog sends each query to
+ * a server route instead, which static hosting does not have.
+ *
+ * The language comes from the address, not from `useI18n()`: the root provider
+ * mounts this dialog above the per-language `I18nProvider`
+ * (`components/locale-override.tsx`), where the context always reports English.
  */
 export default function StaticSearchDialog(props: SharedProps) {
   const locale = localeFromPathname(usePathname());
   const from = `/api/search/${locale}`;
   const { search, setSearch, query } = useDocsSearch(
     {
-      // Per-locale static index: one file per routed locale at
-      // `/api/search/<locale>`, split because the single combined index
-      // exceeded GitHub Pages' hard 100 MB per-file limit. Each file is a
-      // single-locale (non-i18n) index, so `locale` is omitted — the client
-      // reads the unkeyed default db, and passing a locale would miss it and
-      // warn.
+      // Each file holds one language, so the client gets no `locale`: with one it
+      // looks for an index under that key, finds none and warns.
       client: oramaStaticClient({ from }),
     },
     // The dialog stays mounted across a soft locale switch, so the search

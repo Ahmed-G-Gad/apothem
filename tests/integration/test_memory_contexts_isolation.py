@@ -90,7 +90,7 @@ def test_memory_write_is_shared_across_harnesses(tmp_path: Path) -> None:
     _materialize_data_surfaces("harness-b", base)
 
     # Assert: the second harness sees A's record — the home is shared. The
-    # idempotent seed never clobbers the operator's accumulated record.
+    # idempotent seed never clobbers the user's accumulated record.
     store_b = MemoryStore(resolve_shared_data_home(base=base))
     assert store_b.contains(record.id)
     assert store_b.count() == 1
@@ -98,7 +98,7 @@ def test_memory_write_is_shared_across_harnesses(tmp_path: Path) -> None:
 
 
 def test_re_materialization_preserves_operator_records(tmp_path: Path) -> None:
-    # Arrange: materialize the shared home, then the operator accumulates a record.
+    # Arrange: materialize the shared home, then the user accumulates a record.
     base = tmp_path
     _materialize_data_surfaces("harness-a", base)
     store_a = MemoryStore(resolve_shared_data_home(base=base))

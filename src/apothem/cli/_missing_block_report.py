@@ -3,7 +3,7 @@
 A file that must hold Apothem's managed block and holds none fails its tool's
 verify (see
 :func:`apothem.harnesses._shared.install_driver_blockfiles.blockless_files`).
-An update writes the block back and keeps the operator's text, so a failed
+An update writes the block back and keeps the user's text, so a failed
 ``verify`` row and ``doctor``'s failed check name each such file and that
 command. A file an update refuses to write (a link, text that is not UTF-8)
 is named with what to do first. A file whose markers need a fix by hand is left to
@@ -34,15 +34,23 @@ def missing_block_paths(
     stray: Collection[Path] = (),
     installed: bool = True,
 ) -> list[Path]:
-    """Return the files of *entry*'s install that hold no Apothem block and must.
+    """Find the files of an install that must hold an Apothem block and do not.
 
-    The roots are the ones the install driver checks (see :func:`_harness_roots`).
-    *stray* names the files whose markers need a fix by hand; they are left out.
-    The block can be the only proof of an install, so a harness that does not
-    read as *installed* still gets the files that are there and that its
-    current install record lists.
-    Empty when there is none, and when the files cannot be listed, as for
-    :func:`apothem.cli._stray_begin_report.stray_begin_paths`.
+    The install's folders are the ones the install driver checks (see
+    :func:`_harness_roots`).
+
+    Args:
+        entry: The harness's registry entry.
+        adapter: Its adapter.
+        project_root: The project folder, or None without one.
+        stray: Files whose markers need a fix by hand; they are left out.
+        installed: Whether the harness reads as installed. The block can be the only
+            proof of that, so without it the existing files that the current install
+            record lists still count.
+
+    Returns:
+        The files. Empty also when they cannot be listed, as in
+        :func:`apothem.cli._stray_begin_report.stray_begin_paths`.
     """
     harness_root, scoped_project = _harness_roots(entry, adapter, project_root)
     root = harness_root if harness_root is not None else scoped_project
@@ -68,10 +76,15 @@ def missing_block_text(
     adapter: _Adapter,
     project_root: Path | None,
 ) -> str:
-    """Return one phrase that names each of *files* and what it lacks.
+    """Name each file and what it lacks, in one phrase.
 
-    A file an update of *entry* would refuse to write also gets the step that
-    comes before the update.
+    A file the update would refuse to write also gets the step that comes first.
+
+    Args:
+        files: The files :func:`missing_block_paths` returned.
+        entry: The harness's registry entry.
+        adapter: Its adapter.
+        project_root: The project folder, or None without one.
     """
     roots = _harness_roots(entry, adapter, project_root)
     return "; ".join(_missing_text(path, *roots) for path in files)

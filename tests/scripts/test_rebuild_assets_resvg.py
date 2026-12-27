@@ -3,7 +3,7 @@
 ``scripts/dev/rebuild-assets-resvg.py`` regenerates the PNG/ICO asset set from
 SVG masters via the ``resvg`` binary. The render functions are thin
 subprocess/Pillow wrappers (integration-flavored), but two pieces carry real
-branch logic worth covering directly: ``find_resvg`` (operator-override ->
+branch logic worth covering directly: ``find_resvg`` (user-override ->
 PATH -> ``~/.local/bin`` -> hard error) and the asset mirror/sync copies (which
 files land where). The module filename is hyphenated, so it is loaded via
 importlib; Pillow is required at import, so the suite skips when it is absent.
@@ -35,7 +35,7 @@ pytestmark = pytest.mark.skipif(not _IMPORT_OK, reason="Pillow (PIL) not availab
 class TestFindResvg:
     """Locating the renderer binary.
 
-    Covers the operator override being honoured when present and exiting when it
+    Covers the user override being honoured when present and exiting when it
     is missing — a named binary is never silently replaced — against the
     auto-detection order: the search path first, then the local install
     locations.

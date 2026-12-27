@@ -112,7 +112,16 @@ _MCP_RENDER_MARKERS: Final[tuple[str, ...]] = (
 
 @dataclass(frozen=True)
 class Finding:
-    """One over-claimed capability cell lacking backing evidence."""
+    """One capability the registry claims without evidence.
+
+    Attributes:
+        harness: The harness's id.
+        capability: The capability's name.
+        status: The status the registry gives it.
+        detail: What is wrong, in one sentence.
+        evidence_class: The kind of evidence that would back it.
+        rule: The rule the finding cites.
+    """
 
     harness: str
     capability: str
@@ -124,7 +133,16 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single registry-consistency sweep."""
+    """Aggregated walk result for a single registry-consistency sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        harnesses_checked: How many harnesses the registry lists.
+        cells_checked: How many capabilities it checked over all of them.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -225,13 +243,15 @@ def _rules_backed(sources: set[str], template_sources: set[str]) -> bool:
 
 
 def check(root: Path) -> GrepResult:
-    """Walk the registry under ``root``; flag capability cells lacking evidence.
+    """Check that every capability the registry claims has evidence.
 
-    Imports the registry lazily so the module loads cleanly even when the
-    package is mounted at an installed layout whose ``sys.path`` differs from
-    the repository checkout. When the registry cannot be imported the sweep
-    degrades to an informational pass (zero cells checked) rather than a hard
-    error — the gate must not fail-close on an import boundary it cannot reach.
+    The registry is imported here, not at the top, so the module loads in an
+    installed layout whose ``sys.path`` differs from the checkout's. When it
+    cannot be imported the check passes without having looked at anything: the
+    gate must not fail on an import it cannot reach.
+
+    Args:
+        root: The repository root, or another folder to inspect.
 
     Returns:
         The report; ``harnesses_checked`` is 0 when the registry could not be imported.
@@ -377,6 +397,7 @@ def _classify_cell(
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

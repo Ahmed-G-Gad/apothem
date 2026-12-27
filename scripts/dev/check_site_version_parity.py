@@ -1,15 +1,10 @@
 """Fail the build when the site's version drifts from the engine's.
 
-Why this check exists. ``site/package.json`` carries a ``version`` that the
-landing footer renders to visitors, and it is maintained by hand alongside the
-one in ``pyproject.toml``. Two hand-maintained copies of the same number drift
-silently: nothing breaks, no test fails, and the site simply advertises a
-release the project is no longer shipping. The failure is invisible precisely
-because it is cosmetic.
-
-This is the same shape as ``check_pip_pin_drift.py`` — one canonical source,
-files that must follow it, and a cheap assertion that says so out loud.
-``pyproject.toml`` is the source of truth; the site follows it.
+Why this check exists. The footer of the site shows visitors the ``version`` in
+``site/package.json``, which is kept by hand beside the one in
+``pyproject.toml``. When the two differ, nothing breaks and no test fails: the
+site names a release that is not the current one. ``pyproject.toml`` decides,
+and the site follows it.
 
 Exit codes: ``0`` when the two agree, ``1`` on drift or an unreadable file.
 """
@@ -64,10 +59,9 @@ def site_version() -> str:
 
 
 def main() -> int:
-    """Compare the two declarations and report any drift.
+    """Compare the two versions and print the result.
 
-    Post-conditions: prints the agreed version on success, or names both
-    values and the file to edit on failure.
+    It prints the version they share, or both of them and the file to edit.
 
     Returns:
         0 when they agree, 1 when they differ.

@@ -3,10 +3,10 @@
 Why this check exists. Keep a Changelog renders each ``## [x.y.z]`` heading
 as a link through a reference definition at the foot of the file, and the
 ``[Unreleased]`` link compares the latest release with ``HEAD``. Both are
-hand-kept. After 1.1.0 shipped, the ``[1.1.0]`` definition was never added
-(the docs site rendered a literal ``[1.1.0]``) and ``[Unreleased]`` still
-compared from v1.0.2, so readers and release tooling saw the wrong diff.
-Nothing failed, because nothing looked.
+kept by hand. Without its definition, a heading shows up on the docs site as
+the literal text ``[x.y.z]``, and an ``[Unreleased]`` link that still starts at
+an older release shows readers and release tools the wrong diff. Neither stops
+a build.
 
 Checks:
 

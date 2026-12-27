@@ -116,7 +116,7 @@ def verify(
             profile_path=profile_path,
             error=exc.to_dict(),
             # Dropped excludes can *cause* this error: without them the
-            # project-scope harnesses the operator excluded re-enter the
+            # project-scope harnesses the user excluded re-enter the
             # selection and demand --project. The advisory rides along so the
             # error names its own cause.
             warnings=([exclusions_warning] if exclusions_warning is not None else None),
@@ -202,9 +202,16 @@ def _excludes_profile(
 
 @dataclass(frozen=True)
 class _VerifySweep:
-    """The fixed inputs every verify row is computed against.
+    """What every row of the verify report is worked out from.
 
-    ``shared_profile`` and ``profile_path`` are set together, by ``--profile``.
+    Attributes:
+        fmt: The output format, ``plain`` or ``json``.
+        con: The console for plain output.
+        no_color: Whether to print without color.
+        project_root: The project folder, or None without one.
+        shared_profile: The settings of the profile ``--profile`` named, or None without
+            the option.
+        profile_path: That profile's file, or None without the option.
     """
 
     fmt: str
@@ -326,7 +333,7 @@ def _failure_notes(
 ) -> list[str]:
     """Add why the structural check failed to *row*; return the notes to print.
 
-    Says it where the cause is one the operator can act on, so the fix is not a
+    Says it where the cause is one the user can act on, so the fix is not a
     guess: ``user_level`` names the user-home folders that are missing or not
     Apothem's, or that Apothem cannot prove it wrote (see
     :func:`_user_level_hint`), ``missing_block`` names each file that lost
@@ -334,7 +341,7 @@ def _failure_notes(
     names each file that holds a
     BEGIN marker with no END marker, two or more whole blocks, or marker pairs
     no rule can place, such as Apothem's block inside a code block of the
-    operator's (install and update keep such a marker, leave a file with two
+    user's (install and update keep such a marker, leave a file with two
     blocks as it is, and leave such a pair while an install record lists the
     file). Each note is also appended to the row's message.
     """
@@ -411,7 +418,7 @@ def _user_level_hint(
     ``--project`` root of a project-scope harness, the harness folder of a
     user-scope one. For a harness that is not installed
     there, the unproven and unlisted pass is skipped (its update would install
-    a harness the operator did not choose); the missing-folder note stays as
+    a harness the user did not choose); the missing-folder note stays as
     it was.
     """
     try:
@@ -532,7 +539,7 @@ def _repair_step(
     *profile*, the one ``--profile`` gave, so it applies the profile that was
     checked. *drifted* says that the files are in place but hold another profile.
     A harness that is not installed gets no command, because an update would
-    install a harness the operator may not want. A failure with notes gets
+    install a harness the user may not want. A failure with notes gets
     nothing here: the notes under the line give the steps.
     """
     if notes:

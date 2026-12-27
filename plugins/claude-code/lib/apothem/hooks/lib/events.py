@@ -68,12 +68,16 @@ CONTINUING_CONTEXT_EVENTS: Final[frozenset[str]] = frozenset({"Stop"})
 
 
 def failure_envelope(event_name: str, text: str) -> dict[str, object]:
-    """Return the envelope that reports the hook failure *text* for *event_name*.
+    """Return the JSON object that reports a hook's own failure.
 
-    A failure goes in ``hookSpecificOutput.additionalContext`` on an event
-    that accepts that shape, except a :data:`CONTINUING_CONTEXT_EVENTS`
-    event, where it would continue the conversation; there, and on every
-    other event, it goes in the top-level ``systemMessage``.
+    The text goes in ``hookSpecificOutput.additionalContext`` where the event
+    takes it. On a :data:`CONTINUING_CONTEXT_EVENTS` event that would continue
+    the conversation, so there, and on every other event, it goes in
+    ``systemMessage``.
+
+    Args:
+        event_name: The event that failed, in Claude Code's spelling.
+        text: What went wrong.
 
     Returns:
         The JSON object to print.

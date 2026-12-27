@@ -1,6 +1,6 @@
 """The commands README records every command's model-invocation setting.
 
-``disable-model-invocation: true`` makes a command operator-invoked only. The
+``disable-model-invocation: true`` makes a command user-invoked only. The
 README's invocation table is the reviewable record of which commands the model
 may run on its own; this test keeps it equal to the command files, and keeps
 the developer guide from stating a blanket rule the corpus does not follow.
@@ -19,6 +19,7 @@ _ROW = re.compile(r"^\| `/([a-z0-9-]+)` \| `(true|false)` \|", re.MULTILINE)
 
 
 def _table() -> dict[str, str]:
+    """Return the ``disable-model-invocation`` value the README gives each command."""
     readme = (_COMMANDS / "README.md").read_text(encoding="utf-8")
     start = readme.index("## Model invocation")
     end = readme.find("\n## ", start + 1)

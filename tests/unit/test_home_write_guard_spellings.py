@@ -71,7 +71,7 @@ def _remove_folder_link(link: Path) -> None:
         link.unlink()  # a symlink on POSIX
 
 
-# A folder that changes during a test ----------------------------------------
+# A folder that changes during a test
 
 
 @pytest.mark.parametrize("before", ["missing", "plain"])
@@ -292,7 +292,7 @@ def test_the_layout_reads_where_a_linked_config_leads(
     assert len(plain) == len(home_write_guard._watched(_names()))
 
 
-# Short (8.3) names -----------------------------------------------------------
+# Short (8.3) names
 
 
 def _short_name(path: Path) -> str:
@@ -325,7 +325,7 @@ def test_a_short_name_in_the_last_part_is_refused(fake_home: Path) -> None:
     assert ledger.read_bytes() == b"kept\n"
 
 
-# Windows spellings, as strings -----------------------------------------------
+# Windows spellings, as strings
 
 
 @pytest.mark.parametrize(
@@ -967,7 +967,7 @@ def test_an_alternate_data_stream_of_a_protected_folder_is_refused(
     assert _everything_in(fake_home) == []
 
 
-# The macOS data volume ---------------------------------------------------------
+# The macOS data volume
 
 
 @pytest.mark.parametrize(
@@ -1022,7 +1022,7 @@ def test_a_home_spelled_on_the_macos_data_volume_is_refused_there(
     assert _everything_in(fake_home) == []
 
 
-# Letter case -----------------------------------------------------------------
+# Letter case
 
 
 def test_letter_case_folds_on_macos_only_by_default() -> None:

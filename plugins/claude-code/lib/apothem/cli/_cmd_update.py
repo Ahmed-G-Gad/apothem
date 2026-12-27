@@ -192,7 +192,18 @@ _SETTLED_ELSEWHERE = frozenset({"in-use", "no-backup"})
 
 @dataclass(frozen=True)
 class _RollbackRun:
-    """The fixed inputs of one rollback run, shared by every harness it visits."""
+    """What the user asked for, the same for every harness of the rollback.
+
+    Attributes:
+        harness: The harness the command named, or ``all``.
+        install_id: The backup to go back to, or None for the newest.
+        yes: Whether to go on without asking.
+        fmt: The output format, ``plain`` or ``json``.
+        no_color: Whether to print without color.
+        con: The console for plain output.
+        project_root: The project folder, or None without one.
+        solo: Whether only one harness is rolled back; its error is then the command's.
+    """
 
     harness: str
     install_id: str | None
@@ -206,11 +217,15 @@ class _RollbackRun:
 
 @dataclass
 class _RollbackTally:
-    """What the per-harness rollback loop has accumulated so far."""
+    """What the rollback has done so far, over all its harnesses."""
 
+    #: One row per harness, for JSON output.
     results: list[dict[str, object]] = field(default_factory=list)
+    #: Whether some harness got files back.
     restored_any: bool = False
+    #: Whether some harness failed.
     errored: bool = False
+    #: Where the harness visited last keeps its configuration.
     last_output_path: Path | None = None
     #: Swept paths left in place because something else now stands there, so
     #: nothing was restored at them (``nothing was restored there``).
@@ -678,7 +693,7 @@ def _kept_by_rollback(
     """Return a warning for each path the rollback kept because it is not Apothem's.
 
     A file the install created that has changed since, or a file of the
-    operator's in a folder it created, stays; each such target, and each
+    user's in a folder it created, stays; each such target, and each
     folder that keeps such files, gets one warning.
     """
     whole = [

@@ -51,8 +51,8 @@ CORE: Final[frozenset[str]] = frozenset(
 INDEX: Final[str] = "apothem-rule-index"
 ALWAYS_ON: Final[frozenset[str]] = CORE | {INDEX}
 
-#: The rules that were always-on before the core was cut to four. Each one now
-#: carries a path scope; its companions follow its filter.
+#: Rules that stay out of the always-on core of four. Each one carries a path
+#: scope; its companions follow its filter.
 DEMOTED: Final[tuple[str, ...]] = (
     "agent-orchestration",
     "agile-sprints",
@@ -159,7 +159,7 @@ def _index_body() -> str:
     return budget.strip_bindings_section(budget.parse_frontmatter(_read(INDEX))[1])
 
 
-# --- the always-on set --------------------------------------------------
+# The always-on set
 
 
 def test_always_on_set_is_the_core_plus_the_index() -> None:
@@ -205,7 +205,7 @@ def test_core_and_index_carry_no_path_scope() -> None:
         assert fields.get("alwaysApply", "").lower() == "true", stem
 
 
-# --- the demoted rules' filters ------------------------------------------
+# The demoted rules' filters
 
 
 def test_demoted_list_names_existing_scoped_parents() -> None:
@@ -253,9 +253,9 @@ def test_no_scoped_rule_is_unconditional_in_claude_code() -> None:
         assert not catch_all & set(globs), stem
 
 
-#: Rules whose globs once matched nearly every file a session reads
-#: (``**/*.md``, ``**/*.py``, ``**/*.json`` ...). Each now names the surfaces
-#: it governs, mapped here to one path it must still match.
+#: Rules whose subject could tempt a glob that matches nearly every file a
+#: session reads (``**/*.md``, ``**/*.py``, ``**/*.json`` ...). Each names the
+#: surfaces it governs, mapped here to one path it must match.
 FORMER_CATCH_ALL: Final[dict[str, str]] = {
     "propagation": ".claude-plugin/plugin.json",
     "surgical-manipulation": ".cursor/rules/apothem-rules.mdc",
@@ -266,7 +266,7 @@ FORMER_CATCH_ALL: Final[dict[str, str]] = {
     "visual-leverage": "docs/architecture.md",
 }
 
-#: Generic reads: none of the former catch-all rules may load on these.
+#: Generic reads: none of those rules may load on these.
 GENERIC_READS: Final[tuple[str, ...]] = (
     *GENERIC_PATHS,
     "README.md",
@@ -456,7 +456,7 @@ def test_glob_helper_uses_gitignore_semantics_for_bare_patterns() -> None:
     assert not unconditional(["/update.*"])
 
 
-# --- the rule index ------------------------------------------------------
+# The rule index
 
 
 def test_index_names_every_parent_rule() -> None:
@@ -533,7 +533,7 @@ def test_index_is_harness_neutral() -> None:
         assert brand not in text, brand
 
 
-# --- what each harness loads ---------------------------------------------
+# What each harness loads
 
 #: Provider files that carry no Apothem rule text at all.
 NO_RULE_TEXT: Final[frozenset[str]] = frozenset({"glm"})

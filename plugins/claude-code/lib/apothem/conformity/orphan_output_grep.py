@@ -34,7 +34,7 @@ from apothem.conformity._grep_base import GrepResult, run_grep
 # Ratified output-directory prefixes. The set is conservative — it covers
 # the canonical surfaces the host project emits to. New artifact classes
 # either land at one of these prefixes or surface an inquiry to the
-# operator before silent installation.
+# user before silent installation.
 RATIFIED_OUTPUT_PREFIXES: Final[tuple[str, ...]] = (
     "src/",
     "lib/",
@@ -158,7 +158,7 @@ TRIVIAL_PROVENANCE_BASENAMES: Final[frozenset[str]] = frozenset(
 # file points back to, and the topic files it indexes carry their own
 # frontmatter. Requiring a provenance marker from the index itself is a
 # category error; a memory-index write would otherwise fail-close the harness's
-# per-project memory tree (the `MEMORY.md` write the operator makes at session
+# per-project memory tree (the `MEMORY.md` write the user makes at session
 # end has no frontmatter to satisfy `PROVENANCE_RE`).
 MEMORY_INDEX_BASENAMES: Final[frozenset[str]] = frozenset({"MEMORY.md"})
 
@@ -168,13 +168,12 @@ RULE_ANCHOR: Final[str] = "M12 canonical-layout + M14 systemicity"
 
 @dataclass(frozen=True)
 class Finding:
-    """One artifact written outside every ratified output prefix.
+    """One problem with where a file goes or what it says about its origin.
 
-    Pre-conditions: ``issue`` is the short orphan classification (the emitted
-    path matched no ratified prefix and is not a root-level canonical
-    singleton); ``detail`` names the offending path and the prefixes it was
-    checked against. Post-conditions: ``rule`` defaults to :data:`RULE_ANCHOR`
-    so every finding cites the output-locality discipline as its authority.
+    Attributes:
+        issue: Which of the two it is.
+        detail: The path and the folders it was checked against, or what the text lacks.
+        rule: The rule the finding cites.
     """
 
     issue: str
@@ -192,7 +191,11 @@ def _is_under_ratified_prefix(path: Path) -> bool:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content + path; return a structured result.
+    """Check that a file goes to an agreed folder and names where it came from.
+
+    Args:
+        content: The file's text.
+        path: Where the file goes, or None for stdin.
 
     Returns:
         The report, with at most two findings: the location is not a ratified one, and

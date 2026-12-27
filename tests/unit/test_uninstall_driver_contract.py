@@ -68,6 +68,7 @@ def test_generated_targets_skip_cohort_doc_files(
 
 
 def _result(outcome: str) -> MaterializationResult:
+    """Return the result of one step that ended with *outcome*."""
     return MaterializationResult(
         outcome=outcome,  # type: ignore[arg-type]
         operation="write_text",

@@ -34,6 +34,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``redundancy_grep``."""
     spec = importlib.util.spec_from_file_location("redundancy_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -87,7 +88,7 @@ def _write_corpus_file(root: Path, subtree: str, name: str, body: str) -> None:
 def test_duplicate_paragraph_across_non_sibling_files_fails(tmp_path: Path) -> None:
     # Two non-sibling-variant stems (differ in both kebab positions, so
     # _are_sibling_variants is False) under rules/ sharing an identical
-    # >40-token paragraph: a genuine cross-file duplicate.
+    # >40-token paragraph: a real cross-file duplicate.
     _write_corpus_file(
         tmp_path, "src/apothem/rules", "alpha-guidance.md", _SHARED_PARAGRAPH
     )

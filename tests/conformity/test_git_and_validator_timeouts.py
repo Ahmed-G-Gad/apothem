@@ -5,9 +5,9 @@ someone else, in an archive or a shared folder, and git reads that
 repository's own configuration on every run. An ``include.path`` that names a
 FIFO, or on Windows a named pipe, makes git wait for ever while it reads the
 file. Several validators run git, and the gate runs each standalone validator
-in a child process, so one waiting git held ``gate --all`` up for good, and a
-validator whose git ran past its time limit reported a pass without having
-checked anything.
+in a child process. One waiting git could therefore hold ``gate --all`` up for
+good, and a validator whose git runs past its time limit has checked nothing, so
+it must not report a pass.
 
 The tests cover:
 
@@ -103,7 +103,7 @@ _NEEDS_PROC = pytest.mark.skipif(
 )
 
 
-# --- Fixture repositories ----------------------------------------------------
+# Fixture repositories
 
 
 @pytest.fixture(autouse=True)
@@ -337,7 +337,7 @@ def _assert_check_error(
     assert what in check_error, check_error
 
 
-# --- Each validator's git call: a time limit that does not pass --------------
+# Each validator's git call: a time limit that does not pass
 
 
 def test_commit_subject_timeout_does_not_pass(
@@ -761,7 +761,7 @@ def test_semver_staged_file_read_timeout_does_not_pass(
     _assert_check_error(payload, "git cat-file")
 
 
-# --- A git that refuses the checkout does not pass ---------------------------
+# A git that refuses the checkout does not pass
 
 
 def test_commit_subject_check_fails_when_git_refuses_the_repository(
@@ -889,7 +889,7 @@ def test_staged_checks_still_pass_outside_a_checkout(
     assert CHECK_ERROR_KEY not in _printed_payload(capsys)
 
 
-# --- The gate's own limit on each standalone validator -----------------------
+# The gate's own limit on each standalone validator
 
 
 _SLEEPING_LAUNCHER = f"import time\ntime.sleep({_SLEEP_SECONDS})\n"
@@ -1097,7 +1097,7 @@ def test_interrupt_ends_the_gate_with_one_line(
     assert capsys.readouterr().err.strip() == "conformity-gate: interrupted"
 
 
-# --- A real repository whose configuration makes git wait (POSIX) ------------
+# A real repository whose configuration makes git wait (POSIX)
 
 
 @_POSIX_ONLY
@@ -1357,7 +1357,7 @@ def test_signal_to_the_gate_ends_the_validator_and_its_git(
             _release_fifo(fifo)
 
 
-# --- A real repository whose configuration makes git wait (Windows) ----------
+# A real repository whose configuration makes git wait (Windows)
 
 
 @_WINDOWS_ONLY
@@ -1683,8 +1683,8 @@ def test_program_read_late_after_the_resume_still_gives_its_result(
 
     The calling thread can be slow to read the exit code after the resume,
     for example while other Python threads hold the GIL. The program may then
-    have run and ended. Its exit code used to read as a kill before the
-    resume, and a git that had printed its answer failed with "ended before
+    have run and ended. Its exit code must not read as a kill before the
+    resume, or a git that has printed its answer fails with "ended before
     it could run". Here the resume waits until the program has ended.
     """
     import _winapi
@@ -1743,8 +1743,8 @@ def test_interrupt_before_a_failed_resume_acts_at_once(
     """A Ctrl+C held during the start is raised before the failed-resume waits.
 
     The resume fails and the program does not end by itself, so the failure
-    path waits for it to end and then for its output. The held Ctrl+C used to
-    wait behind those waits, for half a second or more.
+    path waits for it to end and then for its output. The held Ctrl+C does not
+    wait behind those waits, which take half a second or more.
     """
     _skip_without_a_job()
     started: list[int] = []
@@ -1852,13 +1852,13 @@ def test_interrupt_inside_the_start_does_not_leave_the_program_behind(
 
     The fake Popen raises SIGINT right after the real one created the
     program, before it returns. Without the held-back interrupt the
-    KeyboardInterrupt left Popen with no object. On Windows the program,
-    never in the job and never resumed, stayed suspended for good. Outside
-    Windows, where Python handles a signal as the fork and exec call
-    returns, the program ran on outside the time limit, in a session of its
-    own with *new_session*. On Windows without a job (None here: Windows
-    refuses one, as in a sandbox) the program does not start suspended, and
-    it ran on outside the time limit too.
+    KeyboardInterrupt would leave Popen with no object. On Windows the
+    program, never in the job and never resumed, would stay suspended for
+    good. Outside Windows, where Python handles a signal as the fork and exec
+    call returns, the program would run on outside the time limit, in a
+    session of its own with *new_session*. On Windows without a job (None
+    here: Windows refuses one, as in a sandbox) the program does not start
+    suspended, and it would run on outside the time limit too.
     """
     if new_session is None:
         monkeypatch.setattr(_bounded_run, "_new_job", lambda: None)
@@ -1929,9 +1929,9 @@ def test_second_interrupt_during_the_stop_does_not_skip_it(
     """A Ctrl+C that lands as the stop for the first one begins still stops.
 
     The first Ctrl+C lands while run_bounded waits, the second as the stop
-    begins. The second used to skip the kill. Outside Windows the program
-    then ran on, in a session of its own with *new_session*, out of the
-    terminal's reach. On Windows without a job (None here) it ran on too.
+    begins. The second must not skip the kill. Outside Windows the program
+    would then run on, in a session of its own with *new_session*, out of the
+    terminal's reach. On Windows without a job (None here) it would too.
     """
     if new_session is None:
         monkeypatch.setattr(_bounded_run, "_new_job", lambda: None)
@@ -2047,12 +2047,11 @@ def test_termination_during_the_start_stops_the_program(
 ) -> None:
     """A SIGTERM or SIGHUP as a new-session program starts does not leave it.
 
-    The signal turned into an exit only once run_bounded waited. During the
-    start it kept its default action: this process died at once, and the
-    program, in a session of its own, ran on. It is now held back until the
-    program exists, which is then stopped before the exit (128 plus the
-    signal's number). The run is a process of its own, so a regression ends
-    that process and not the test run.
+    With its default action, a signal that lands during the start would end
+    this process at once and leave the program, in a session of its own,
+    running. It is held back until the program exists, which is then stopped
+    before the exit (128 plus the signal's number). The run is a process of
+    its own, so a regression ends that process and not the test run.
     """
     # Looked up here: Windows, where the test is skipped, has no SIGHUP.
     signum = int(getattr(signal, signal_name))
@@ -2095,10 +2094,10 @@ def test_a_refused_signal_handler_leaves_no_trace_on_errors(
 
     Only the main interpreter may set a signal handler; elsewhere
     ``signal.signal`` raises ValueError. The program then runs as usual, and
-    an error from the start does not carry that ValueError as its context
-    (the hold used to yield inside the ``except ValueError`` block). With
-    *new_session*, outside Windows, the termination handlers are refused
-    too: that refusal used to fail the run before the program started.
+    an error from the start does not carry that ValueError as its context,
+    which it would if the hold yielded inside the ``except ValueError``
+    block. With *new_session*, outside Windows, the termination handlers are
+    refused too, and that refusal does not stop the program from starting.
     """
 
     refusals: list[int] = []
@@ -2339,9 +2338,9 @@ def test_a_change_a_signal_stopped_is_made_again(
     CPython runs the handler of a signal that has arrived before
     ``signal.signal`` changes anything, so a pending ``SIGTERM`` whose
     handler raises ``SystemExit`` stops that change. The stub raises the
-    way CPython does, before the real change. That pair used to stay unset
-    (``SIGTERM`` kept the hold's handler); it is now set in the next pass,
-    the pair after it is set in the first, and the error is kept to go on. A
+    way CPython does, before the real change. That pair is set in the next
+    pass, so ``SIGTERM`` does not keep the hold's handler, the pair after it
+    is set in the first, and the error is kept to go on. A
     ``TimeoutError`` from a caller's handler comes once, so it does not end
     the tries.
     """
@@ -2430,8 +2429,8 @@ def test_a_callers_one_off_value_error_is_not_taken_for_a_refusal(
     """A ``ValueError`` raised once as a hold is set goes on.
 
     Only a refusal, the same error at every try, leaves a pair unset, and
-    only then is its ``ValueError`` dropped. A caller's handler raising
-    ``ValueError`` once used to be dropped too, and the block ran.
+    only then is its ``ValueError`` dropped. One that a caller's handler
+    raises once goes on, and the block does not run.
     """
     real_signal = signal.signal
     calls: list[int] = []
@@ -2460,9 +2459,9 @@ def test_an_error_at_every_change_ends_the_tries(
 
     A ``signal.signal`` that raises ``RuntimeError`` at every call stands in
     for any error that recurs, such as a ``RecursionError`` near the limit.
-    The change used to be tried for ever, with the signals blocked and the
-    list of errors growing. It now ends at the second ``RuntimeError``, the
-    run raises it, nothing is left blocked, and one error is kept. A
+    Tried for ever, the change would hold the signals blocked while the list
+    of errors grows. It ends at the second ``RuntimeError``, the run raises
+    it, nothing is left blocked, and one error is kept. A
     ``KeyboardInterrupt``, which a signal's handler raises once per signal,
     is tried again, but only up to the bound. The stub gives up after a
     thousand calls, so a regression fails the test instead of hanging it.
@@ -2560,9 +2559,9 @@ def test_a_restore_that_raises_every_time_ends_within_the_bound(
 ) -> None:
     """The call that puts handlers back is made again at most a few times.
 
-    Each restore call meets a Ctrl+C as it begins. Such a restore used to be
-    tried until a call returned, for ever if the Ctrl+C came every time. It
-    now ends after :data:`_bounded_run._TRIES` calls and the Ctrl+C goes on.
+    Each restore call meets a Ctrl+C as it begins. Tried until a call returns,
+    the restore would never end if the Ctrl+C came every time. It ends after
+    :data:`_bounded_run._TRIES` calls and the Ctrl+C goes on.
     The last try, made from the hold's own frame, still puts Python's
     handler back: a Ctrl+C left on the hold's recorder would be dropped for
     the rest of the process.
@@ -2627,8 +2626,8 @@ def test_a_second_ctrl_c_in_the_restore_still_reaches_the_last_try(
     """A Ctrl+C as the restore's error is noted still leaves the last try.
 
     The restore meets a Ctrl+C as it begins, and a second one lands as that
-    error is noted, outside the restore's own ``try``. The second used to
-    leave the hold, skipping every later try, and ``SIGINT`` stayed on the
+    error is noted, outside the restore's own ``try``. The second must not
+    leave the hold and skip every later try, or ``SIGINT`` stays on the
     hold's recorder for the rest of the process.
     """
     calls: list[int] = []
@@ -2685,7 +2684,7 @@ def test_a_ctrl_c_in_the_last_stop_keeps_the_termination(
 
     A ``SIGTERM`` lands as the stop after a time-out begins, so run_bounded
     stops the program itself; a Ctrl+C then lands in that stop. The Ctrl+C
-    used to replace the termination, and the gate exited ``130``, not
+    must not replace the termination, or the gate exits ``130``, not
     ``143``. The program is stopped either way.
     """
     real_stop = _bounded_run._stop
@@ -2811,9 +2810,9 @@ print(json.dumps({"outcomes": outcomes, "mask": mask, "interrupt": interrupt}))
 def test_a_run_near_the_recursion_limit_raises_at_once(new_session: bool) -> None:
     """A run a few frames below the recursion limit ends with an error at once.
 
-    Every signal call there raises ``RecursionError``, and the change of
-    handlers used to try again for ever: the process hung with ``SIGINT``,
-    ``SIGTERM`` and ``SIGHUP`` blocked, and its memory grew. The error now
+    Every signal call there raises ``RecursionError``. A change of handlers
+    that tried again for ever would hang the process with ``SIGINT``,
+    ``SIGTERM`` and ``SIGHUP`` blocked while its memory grows. The error
     goes on (on Windows, Python 3.10's ctypes may wrap it in an
     ``ArgumentError``), nothing stays blocked, and ``SIGINT`` has its
     handler back. The run is a process of its own with a deadline, so a
@@ -2866,10 +2865,9 @@ def test_a_run_in_a_subinterpreter_runs_its_program() -> None:
     """A subinterpreter, where ``signal.signal`` refuses, still runs programs.
 
     Outside Windows the subinterpreter's ``SIGTERM`` reads as the default
-    action, so the termination handlers were set, and their refusal
-    (``ValueError``) failed every run with a new session before it started.
-    The refusal now leaves the handlers as they are, as the Ctrl+C hold
-    does.
+    action, so a run with a new session tries to set the termination
+    handlers. Their refusal (``ValueError``) leaves the handlers as they are,
+    as the Ctrl+C hold does, and the run still starts.
     """
     env = {**os.environ, "PYTHONPATH": str(_REPO_ROOT / "src")}
     run = subprocess.run(
@@ -2901,8 +2899,8 @@ def test_a_ctrl_c_beside_a_refused_hold_is_not_swallowed(
 
     The hold drops a refusal (``ValueError``) and runs its block without
     that pair. ``SIGINT`` is refused here, and a Ctrl+C then stops the change
-    of ``SIGTERM`` once. Raised first, the refusal used to stand for both,
-    so the Ctrl+C was dropped with it and the block ran.
+    of ``SIGTERM`` once. The refusal comes first but does not stand for
+    both: that would drop the Ctrl+C with it and run the block.
     """
     real_signal = signal.signal
     interrupted: list[int] = []
@@ -2947,8 +2945,8 @@ def test_a_hold_closed_late_does_not_undo_the_outer_restore() -> None:
     leaves its generator suspended: the error reaches the outer
     ``_exit_on_termination`` first, which puts ``SIGTERM`` and ``SIGHUP``
     back, and the hold ends only when its generator is closed. Its restore
-    used to put the exit handler it found back on them for good; it now puts
-    back only the handlers it still has in place (here ``SIGINT``).
+    puts back only the handlers it still has in place (here ``SIGINT``). The
+    exit handler it found on the other two would otherwise stay for good.
     """
     with _python_interrupt_handler(), _default_terminations():
         outer = _bounded_run._exit_on_termination(True)
@@ -3115,10 +3113,10 @@ def test_a_termination_as_the_hold_changes_leaves_no_handler_behind() -> None:
     """A real SIGTERM that lands as a hold is set or removed changes nothing.
 
     CPython runs a pending signal's handler just before ``signal.signal``
-    changes a handler, and as a function begins. A SIGTERM there raised
-    ``SystemExit`` halfway through the change: the hold's own handler stayed
-    on ``SIGINT`` (every later Ctrl+C was recorded and dropped), or the old
-    handler was never saved. Three parts now close that gap together: each
+    changes a handler, and as a function begins. A SIGTERM there can raise
+    ``SystemExit`` halfway through the change. The hold's own handler would
+    then stay on ``SIGINT`` (every later Ctrl+C recorded and dropped), or the
+    old handler would never be saved. Three parts close that gap: each
     change runs with the signals blocked, a change a signal stopped is made
     again, and a restore a signal stopped as it began is tried again. This
     end-to-end run does not single out one part (it still passes with the
@@ -3147,9 +3145,9 @@ def test_handlers_change_with_the_signals_blocked(
 
     A signal that arrives then waits until every pair is set. The mask is
     read from inside ``signal.signal`` at each change, as a hold is set and
-    removed. No other signal is blocked: a caller's handler that runs
-    mid-change, and a program it starts, used to find every signal but a
-    fault's blocked. The mask is back as it was once the hold ends, and
+    removed. No other signal is blocked, because a caller's handler that runs
+    mid-change, and a program it starts, would find it blocked too. The mask
+    is back as it was once the hold ends, and
     those three are not blocked then: a program started later inherits no
     block.
     """
@@ -3194,8 +3192,8 @@ def test_a_ctrl_c_as_the_handlers_come_back_keeps_a_held_termination(
     """A SIGTERM held back still wins over a Ctrl+C that lands in the restore.
 
     The Ctrl+C lands just after ``SIGINT`` has Python's own handler back.
-    Its ``KeyboardInterrupt`` used to skip the raise of the held SIGTERM, so
-    a run asked to end reported an interrupt (130) instead of 143.
+    Its ``KeyboardInterrupt`` must not skip the raise of the held SIGTERM, or
+    a run asked to end reports an interrupt (130) instead of 143.
     """
     real_signal = signal.signal
     injected: list[int] = []
@@ -3319,10 +3317,10 @@ def test_ctrl_c_before_the_stop_hold_starts_the_held_stop_again(
     """A Ctrl+C before the stop's hold is in place cannot skip the stop.
 
     The other half of the stop after an error. The second Ctrl+C lands before
-    the hold is set, and a third as the stop that follows begins. That stop
-    used to run without a hold: the third Ctrl+C skipped its kill, and the
-    program ran on. The stop now starts over with the hold set again, which
-    holds the third.
+    the hold is set, and a third as the stop that follows begins. In a stop
+    without a hold the third Ctrl+C would skip the kill, and the program
+    would run on. The stop starts over with the hold set again, which holds
+    the third.
     """
     process = _sleeping_program()
     job = _bounded_run._Job()
@@ -3365,8 +3363,8 @@ def test_stop_leaves_the_group_of_a_reaped_program_alone(
 ) -> None:
     """A stop after the program was reaped sends no signal to its group.
 
-    Once reaped, the program's process ID can name an unrelated process
-    group later; the kill went to it all the same.
+    Once the program is reaped, its process ID can name an unrelated process
+    group, and a kill would go to that group.
     """
     process = subprocess.Popen(
         [sys.executable, "-c", "pass"],
@@ -3390,11 +3388,11 @@ def test_a_stop_whose_every_held_try_fails_still_stops_the_program(
 ) -> None:
     """After every held try failed, the program is stopped without the hold.
 
-    A Ctrl+C lands before the hold at each try. The program used to run on
-    after the last one: no stop had run at all. The first stop without the
-    hold meets one more Ctrl+C before its kill, or raises an error of its
-    own after it; a stop without the hold used to be tried once, and that
-    Ctrl+C left the program running. The Ctrl+C still goes on.
+    A Ctrl+C lands before the hold at each try, so no stop has run after the
+    last one and the program still runs. The first stop without the hold
+    meets one more Ctrl+C before its kill, or raises an error of its own
+    after it. That stop is tried more than once, because one try would let
+    this Ctrl+C leave the program running. The Ctrl+C still goes on.
     """
     process = _sleeping_program()
     job = _bounded_run._Job()
@@ -3460,8 +3458,8 @@ def test_a_ctrl_c_in_the_stop_loop_still_stops_the_program(
 
     Python runs a waiting signal's handler after a call returns and on a
     jump back, so a Ctrl+C can raise in the ``except`` that records a try's
-    error, or on the way to the next try. The program used to run on: no
-    stop had run.
+    error, or on the way to the next try. No stop has run by then, so one
+    must still follow or the program runs on.
     """
     process = _sleeping_program()
     job = _bounded_run._Job()
@@ -3482,9 +3480,9 @@ def test_a_callers_error_during_the_stop_keeps_the_termination(
     """A caller's own error during the stop does not replace a termination.
 
     A caller's ``SIGALRM`` handler raising ``TimeoutError`` as the stop
-    begins used to go on in place of the ``SIGTERM`` the stop began with,
-    so the exit code was 1, not 143. The stop returns and the caller raises
-    its termination again.
+    begins must not go on in place of the ``SIGTERM`` the stop began with, or
+    the exit code is 1, not 143. The stop returns and the caller raises its
+    termination again.
     """
     process = _sleeping_program()
     job = _bounded_run._Job()
@@ -3513,9 +3511,9 @@ def test_an_error_as_the_block_takes_hold_still_sets_every_pair(
     """A handler run as the block takes hold cannot skip the handler changes.
 
     The C mask call runs a waiting handler after it set the mask. Its error
-    used to leave the change before any pair was set, and a termination the
-    restore of the mask raised was dropped. The pass is now made again, the
-    mask is put back, and the error is kept to go on.
+    can leave the change before any pair is set. The pass is then made again,
+    the mask is put back, and the error is kept to go on, as is a termination
+    that the restore of the mask raises.
     """
     real_block = _bounded_run._BLOCK_MASK
     assert real_block is not None
@@ -3815,10 +3813,10 @@ def test_a_ctrl_c_as_the_stop_begins_still_stops_the_program(
     """A second Ctrl+C that lands as the stop's call begins does not skip it.
 
     Python runs a waiting signal's handler as a function begins, before its
-    first line, so a Ctrl+C there skipped every try of the stop, and the
-    program ran on (outside Windows in a session of its own with
-    *new_session*). A trace function raises the Ctrl+C at that point here;
-    run_bounded now stops the program itself.
+    first line, so a Ctrl+C there skips every try of the stop. run_bounded
+    then stops the program itself, or it would run on (outside Windows in a
+    session of its own with *new_session*). A trace function raises the
+    Ctrl+C at that point here.
     """
     if new_session is None:
         monkeypatch.setattr(_bounded_run, "_new_job", lambda: None)
@@ -3881,9 +3879,9 @@ def test_a_ctrl_c_in_the_restore_keeps_the_termination_on_its_way_out(
     """A Ctrl+C that lands as the handlers come back does not replace a SIGTERM.
 
     The block ends with the ``SystemExit`` of a termination, and a Ctrl+C
-    stops the restore of a handler once. Only the errors met on the way were
-    ranked, so the Ctrl+C went on in place of the termination: exit 130,
-    not 143. The error already on its way out is ranked with them now.
+    stops the restore of a handler once. The error already on its way out is
+    ranked with the errors met on the way. Without that rank the Ctrl+C would
+    go on in place of the termination: exit 130, not 143.
     """
     real_signal = signal.signal
     restored = signal.default_int_handler if hold == "held_signals" else signal.SIG_DFL
@@ -3931,8 +3929,8 @@ def test_a_ctrl_c_in_the_restore_keeps_the_termination_on_its_way_out(
 def test_a_termination_handler_set_during_the_run_stays() -> None:
     """A ``SIGTERM`` handler the caller sets while the block runs is kept.
 
-    The block's end used to put the default action back over it, so a later
-    ``SIGTERM`` ended the process without the caller's clean-up.
+    The block's end must not put the default action back over it, or a later
+    ``SIGTERM`` ends the process without the caller's clean-up.
     """
 
     def own_handler(_signum: int, _frame: FrameType | None) -> None:
@@ -3953,10 +3951,10 @@ def test_a_mask_change_made_during_a_change_of_handlers_stays(
     """A signal block that a handler adds while the handlers change is kept.
 
     A handler that runs mid-change (a caller's ``SIGALRM`` handler, say) can
-    block a signal itself. The change used to end by setting the whole mask
-    back as it found it, which undid that block; it now unblocks only the
-    signals it blocked. ``SIGHUP``, one of the three a change blocks, was
-    blocked by the caller before: it stays blocked too.
+    block a signal itself. The change ends by unblocking only the signals it
+    blocked, because setting the whole mask back as it found it would undo
+    that block. ``SIGHUP``, one of the three a change blocks, is blocked by
+    the caller before: it stays blocked too.
     """
     real_signal = signal.signal
     added: list[bool] = []

@@ -63,6 +63,7 @@ def _run(
     payload: dict[str, object],
     *messages: str,
 ) -> str:
+    """Run the PreToolUse hooks named by *messages* and return the text they add."""
     stream = io.StringIO(json.dumps(payload))
     stream.isatty = lambda: False  # type: ignore[method-assign]
     monkeypatch.setattr(sys, "stdin", stream)
@@ -406,6 +407,7 @@ class TestGitReminder:
 
     @staticmethod
     def _bash_guard(command: str, root: Path) -> dict[str, str] | None:
+        """Return the values the git reminder fills in for *command*."""
         payload: dict[str, object] = {
             "tool_name": "Bash",
             "cwd": str(root),
@@ -738,6 +740,7 @@ class TestContextTracker:
 
     @pytest.fixture(autouse=True)
     def _isolate(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+        """Keep the hook's state in *tmp_path* and the host's context settings out."""
         monkeypatch.setenv(state_dir.OVERRIDE_ENV, str(tmp_path / "state"))
         for name in (
             pct.CONTEXT_WINDOW_ENV,
@@ -748,6 +751,7 @@ class TestContextTracker:
 
     @staticmethod
     def _transcript(path: Path, tokens: int, *, sidechain: int | None = None) -> None:
+        """Add an answer that used *tokens*, a subagent's when *sidechain* is True."""
         usage = {"input_tokens": 2, "cache_read_input_tokens": tokens - 2}
         lines = [{"type": "assistant", "message": {"usage": usage}}]
         if sidechain is not None:
@@ -1014,6 +1018,7 @@ def test_bootstrap_caches_the_interpreter_and_takes_several_messages(
 
 
 def _bootstrap_env(tmp_path: Path, **extra: str) -> dict[str, str]:
+    """Return variables for the shell launcher, with a home and state of its own."""
     home = tmp_path / "home"
     home.mkdir(exist_ok=True)
     env = {
@@ -1030,6 +1035,7 @@ def _bootstrap_env(tmp_path: Path, **extra: str) -> dict[str, str]:
 def _run_bootstrap(
     env: dict[str, str], tmp_path: Path, event: str, *messages: str
 ) -> subprocess.CompletedProcess[str]:
+    """Run the hooks through ``bootstrap.sh``, the way a plugin install does."""
     assert _BASH is not None
     payload = json.dumps({"session_id": "s", "cwd": str(tmp_path), "tool_input": {}})
     return subprocess.run(
@@ -1257,6 +1263,7 @@ class TestCacheAwareTiming:
 
     @pytest.fixture(autouse=True)
     def _isolate(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+        """Keep the hook's state in *tmp_path* and the host's cache settings out."""
         monkeypatch.setenv(state_dir.OVERRIDE_ENV, str(tmp_path / "state"))
         for name in (
             pct.CONTEXT_WINDOW_ENV,

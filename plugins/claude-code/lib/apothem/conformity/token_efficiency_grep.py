@@ -6,7 +6,7 @@ to advance the artifact's purpose. Filler ("In this section, we will…"),
 throat-clearing ("Before diving in…"), restatement openers, and
 content-free qualifiers ("very", "quite", "rather", "fairly") consume
 tokens without carrying semantic load. The mechanical matcher surfaces
-each occurrence so the operator can either delete the phrase, replace it
+each occurrence so the user can either delete the phrase, replace it
 with substantive content, or — for qualifiers — substitute a measured
 form ("twice as fast" rather than "very fast").
 
@@ -98,7 +98,14 @@ RULE_ANCHOR: Final[str] = "clean-room-generation §5 + token-efficiency-rewrite"
 
 @dataclass(frozen=True)
 class Finding:
-    """One filler or qualifier occurrence outside an excluded region."""
+    """One phrase that adds words without content.
+
+    Attributes:
+        line: The line, counted from 1.
+        match: The text that matched.
+        context: The whole line, without the blanks around it.
+        rule: The rule the finding cites.
+    """
 
     line: int
     match: str
@@ -107,12 +114,14 @@ class Finding:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find filler phrases and empty qualifiers in *content*.
 
-    Pre-conditions: `content` is the artifact body about to be emitted.
-    Post-conditions: `result.passed` is True iff zero filler phrases and
-    zero content-free qualifiers were found outside fenced code blocks,
-    inline-code spans, quoted lines, or HTML comment regions.
+    A phrase inside a fenced code block, an inline-code span, a quoted line or
+    an HTML comment does not count.
+
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, or None for stdin.
 
     Returns:
         The report, with one finding per phrase.

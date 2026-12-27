@@ -52,7 +52,7 @@ def test_clean_readme_passes(tmp_path: Path) -> None:
 
 
 def test_planted_replacement_narrative_in_readme_fails(tmp_path: Path) -> None:
-    # The phase 67.3 acceptance fixture.
+    # The planted line the module docstring describes.
     _write(
         tmp_path / "README.md",
         "# Apothem\n\nThis release replaces the legacy v0 behavior.\n",
@@ -75,8 +75,8 @@ def test_fail_fixture_in_site_docs_flags(tmp_path: Path) -> None:
 
 
 def test_out_of_scope_developer_surface_passes(tmp_path: Path) -> None:
-    # The same phrases on a developer-only surface are NOT flagged — process
-    # vocabulary is load-bearing off the shipped facade.
+    # The same phrases on a developer-only surface are NOT flagged: process
+    # vocabulary has a use outside the pages users read.
     leaky = (_FIXTURE_DIR / "fail.md").read_text(encoding="utf-8")
     _write(tmp_path / "src" / "apothem" / "rules" / "x.md", leaky)
     _write(tmp_path / "site" / "src" / "content" / "blog-draft.md", leaky)

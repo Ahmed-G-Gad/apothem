@@ -87,13 +87,12 @@ STDIN_FLAG: Final[str] = "--stdin"
 
 @dataclass(frozen=True)
 class Finding:
-    """One frontmatter violation on the inspected artifact.
+    """One problem with the file's frontmatter.
 
-    Pre-conditions: ``detail`` names the violated expectation in
-    operator-facing prose (a missing or empty required key, an absent block,
-    or a non-kebab-case key). Post-conditions: ``rule`` defaults to
-    :data:`RULE_ANCHOR` so every finding cites the per-class frontmatter
-    schemas as its authority.
+    Attributes:
+        detail: What is wrong: a required key that is missing or empty, no block at all,
+            or a key that is not kebab-case.
+        rule: The rule the finding cites.
     """
 
     detail: str
@@ -102,17 +101,17 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Frontmatter-matcher report for a single artifact.
+    """The report on the frontmatter of one file.
 
-    Carries its own result shape rather than reusing
-    :class:`apothem.conformity._grep_base.GrepResult` because the payload adds
-    an ``artifact-class`` key recording which required-key set was applied.
-
-    Pre-conditions: ``artifact_class`` is the class inferred from the path
-    (``rules`` / ``agents`` / ``skills`` / ``commands`` / ``output-styles`` /
-    ``hooks-messages``), or ``None`` when the path matches no class and the
-    check is vacuously satisfied. Post-conditions: ``to_json`` emits
-    ``{grep, path, artifact-class, passed, findings}``.
+    Attributes:
+        grep: The validator's name.
+        path: The file it read, or None for stdin.
+        artifact_class: The class the path gives, which decides the required keys:
+            ``rules``, ``agents``, ``skills``, ``commands``, ``output-styles`` or
+            ``hooks-messages``. None when the path matches no class, and then there is
+            nothing to check.
+        passed: The verdict.
+        findings: One entry per problem.
     """
 
     grep: str
@@ -124,9 +123,8 @@ class GrepResult:
     def to_json(self) -> str:
         """Return the canonical JSON report as a two-space-indented string.
 
-        Post-conditions: the ``artifact_class`` field is emitted under the
-        kebab-case ``artifact-class`` key per the report-shape convention; each
-        finding is flattened through ``dataclasses.asdict``.
+        The ``artifact_class`` field is written under the key
+        ``artifact-class``.
 
         Returns:
             The JSON text.
@@ -347,6 +345,7 @@ def check(content: str, path: Path | None = None) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the file or stdin *argv* names, print the report, return the exit code."""
     # Imported here, not at module top: ``check()`` stays stdlib-only so the
     # gate can load it even where the ``apothem`` package is not importable;
     # only the command-line entry needs the shared parser.

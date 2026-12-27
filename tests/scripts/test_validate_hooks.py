@@ -51,7 +51,7 @@ def reporter() -> Reporter:
     return Reporter(stream=io.StringIO())
 
 
-# --- validate_hook_command_shape ---------------------------------------------
+# Validate_hook_command_shape
 
 
 def _hooks_block(command: str) -> dict[str, object]:
@@ -129,7 +129,7 @@ def test_shipped_native_install_command_shape_passes(reporter: Reporter) -> None
     assert reporter.failed == 0
 
 
-# --- bootstrap.sh no-interpreter diagnostic ----------------------------------
+# Bootstrap.sh no-interpreter diagnostic
 
 
 def _python_free_path(tmp_path: Path, coreutils_dir: Path) -> str:
@@ -222,7 +222,7 @@ def test_bootstrap_sh_no_interpreter_diagnostic(tmp_path: Path) -> None:
     )
 
 
-# --- validate_no_hardcoded_paths ---------------------------------------------
+# Validate_no_hardcoded_paths
 
 
 def _hook_with(tmp_path: Path, body: str) -> Path:

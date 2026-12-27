@@ -6,7 +6,7 @@ Propagates the Apothem convention surface into ``$CODEX_HOME`` (default
 Per the declared divergence at ``rules/harness-adapter-shape-schemas.md`` §2
 ("No materializer; …"), the codex adapter renders no standalone config file:
 the AGENTS.md anchor instead receives the shared profile as a
-sentinel-delimited Apothem managed block, preserving operator prose outside
+sentinel-delimited Apothem managed block, preserving user prose outside
 the sentinels.
 """
 

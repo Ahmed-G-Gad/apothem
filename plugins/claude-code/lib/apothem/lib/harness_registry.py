@@ -206,6 +206,9 @@ def package_key_for_public_id(public_id: object) -> str:
 def load_adapter_class(entry: HarnessRegistryEntry) -> type[object]:
     """Import and return the adapter class declared by a registry entry.
 
+    Args:
+        entry: The registry entry whose ``entry_point`` names the class.
+
     Returns:
         The class itself, not an instance.
 
@@ -296,7 +299,7 @@ def _is_installed_package_root(root: Path) -> bool:
 def _import_harness_module(root: Path, name: str, package_dir: Path) -> ModuleType:
     """Import the harness sub-package ``name`` found under ``root / harnesses``.
 
-    When ``root`` is the installed ``apothem`` package directory the robust
+    When ``root`` is the installed ``apothem`` package directory the
     namespace import (``apothem.harnesses.<name>``) is used — this honors
     editable installs and namespace-package layouts. Otherwise the module is
     loaded directly from its ``__init__.py`` on disk, so an arbitrary ``root``

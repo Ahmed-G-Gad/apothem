@@ -23,7 +23,7 @@ of the named project, takes handlers only from the places each tool reads them
 (:func:`project_handlers`), at most :data:`_MAX_PROJECT_HANDLERS` from a file,
 and starts a line only when it runs nothing but known code: its interpreter is
 spelled as the one that install recorded (``python_bin``, trusted because the
-ledger lives in the operator's own home, unless it lies inside the project) or
+ledger lives in the user's own home, unless it lies inside the project) or
 as the Python Apothem runs under; the options before the script take no value
 and run no code; the script is spelled as the dispatcher the install recorded,
 in a hook folder reached through no link, whose files still match the recorded
@@ -37,7 +37,7 @@ dispatcher that is gone is reported as unable to start, without starting
 anything; any other line, and one whose trusted path cannot be looked up,
 is reported as unchecked, with the reason. Every reported text has its
 control characters spelled out. Files under the
-operator's own home (user-scope harnesses) are read as they are.
+user's own home (user-scope harnesses) are read as they are.
 
 Each distinct interpreter, options and script is started once with a no-op
 payload: the registered arguments plus ``--help``, and ``{}`` on stdin. The
@@ -164,18 +164,22 @@ class LedgerOpenError(Exception):
 def registered_hooks(
     package_key: str, *, root: Path, project: bool = False
 ) -> RegisteredHooks | None:
-    """Return the Apothem hook commands the install at *root* registered.
+    """Find the hook commands that one install of Apothem registered.
 
-    *root* is the install root being checked: the harness folder of a
-    user-scope harness, the project root of a project-scope one (*project*).
-    Only that root's current install record is read (under whichever spelling
-    of the folder the ledger holds, see :func:`_install_record`), so a newer
-    install at another root (a ``CODEX_HOME`` or project since deleted, say)
-    never stands in for it. For a project, a line is kept to start only when
-    it runs nothing but known code (see the module docstring). Returns ``None``
-    when *root* has no install record (installed before the ledger existed, or
-    by other means), so the caller can report the hook check as not run rather
-    than as passed.
+    Only the current install record of *root* is read, under whichever spelling
+    of the folder the ledger holds (see :func:`_install_record`). A newer
+    install elsewhere, in a project deleted since or another ``CODEX_HOME``,
+    never stands in for it. In a project only a line that runs nothing but known
+    code is kept to start (see the module docstring).
+
+    Args:
+        package_key: The adapter's folder name.
+        root: The harness folder, or the project's root with *project*.
+        project: Whether the harness is installed per project.
+
+    Returns:
+        The commands, or None when *root* has no install record, so that the caller can
+        report the check as not run.
 
     Raises:
         install_ledger.LedgerError: The ledger exists but cannot be read.
@@ -260,7 +264,14 @@ def _install_record(package_key: str, root: Path) -> install_ledger.LedgerRecord
 
 
 def probe_hooks(argvs: list[list[str]]) -> list[HookProbe]:
-    """Start each distinct interpreter, options and script once; return the outcomes."""
+    """Start each command once and return what happened.
+
+    Two commands with the same interpreter, options and script count as one,
+    whatever follows the script.
+
+    Args:
+        argvs: The commands, as separate words.
+    """
     seen: set[tuple[str, ...]] = set()
     probes: list[HookProbe] = []
     for argv in argvs:
@@ -307,9 +318,9 @@ def _read_user_file(
     hooks: RegisteredHooks,
     may_hold_hooks: bool,
 ) -> None:
-    """Collect the hook commands in a file under the operator's own home.
+    """Collect the hook commands in a file under the user's own home.
 
-    The file is the operator's, so it is read through a link, as a dotfile
+    The file is the user's, so it is read through a link, as a dotfile
     manager may keep it. A file larger than doctor reads, or one that is not a
     regular file, is noted as unchecked (:func:`unread_reason`) when its tool
     may run hooks from it (*may_hold_hooks*). One that
@@ -349,7 +360,7 @@ class _ProjectInstall:
         self._root = root
         self._keys = keys
         self._args_key = args_key
-        # The root as recorded, and as the operator's system resolves it (the
+        # The root as recorded, and as the user's system resolves it (the
         # install records the interpreter resolved): a path under either is
         # inside the project.
         self._root_keys = {
@@ -505,7 +516,7 @@ class _ProjectInstall:
         try:
             link = self._link_on_path(path)
         except OSError as exc:
-            # Python 3.10 to 3.13 raise from a lookup in a folder the operator
+            # Python 3.10 to 3.13 raise from a lookup in a folder the user
             # cannot search, where later releases answer False.
             if may_hold:
                 hooks.note(
@@ -721,7 +732,7 @@ def _start(argv: list[str], *, display: str) -> HookProbe:
     env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
     with tempfile.TemporaryDirectory(prefix="apothem-doctor-") as scratch:
         try:
-            completed = subprocess.run(  # noqa: S603 - a project argv is rebuilt from trusted strings; a home one is the operator's own config; no shell
+            completed = subprocess.run(  # noqa: S603 - a project argv is rebuilt from trusted strings; a home one is the user's own config; no shell
                 [*argv, "--help"],
                 input="{}",
                 capture_output=True,

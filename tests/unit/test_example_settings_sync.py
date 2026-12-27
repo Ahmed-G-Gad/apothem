@@ -7,9 +7,8 @@ the harness's native location" (``examples/harnesses/README.md``). It uses the s
 so the two carry identical hook content by contract.
 
 This guard fails if the template gains or loses a hook block (event, matcher, or hook
-id) without the example being re-synced --- the exact drift this test was added to
-catch: the example had silently fallen behind by an ``AskUserQuestion`` PreToolUse
-matcher and a whole ``PostToolUse`` block. Comparison is on parsed JSON, not raw bytes,
+id) without the example being re-synced. Nothing else reports such a drift: the
+example stays valid JSON. Comparison is on parsed JSON, not raw bytes,
 so it is immune to the working tree's platform line-ending differences (CRLF/LF).
 """
 

@@ -1,14 +1,17 @@
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-    Cosign keyless-OIDC sign-blob recipe for the GitHub Releases asset matrix.
+    Sign every release asset in dist/release-assets/ with cosign, without a
+    long-lived key.
 
 .DESCRIPTION
-    Signs every file in dist/release-assets/ via Sigstore cosign in keyless
-    mode (Fulcio-issued short-lived certificate; Rekor transparency-log entry).
-    Each asset gets one Sigstore bundle, <asset>.cosign.bundle (signature,
-    Fulcio certificate and Rekor entry), matching what release.yml publishes.
-    The manifest SHA256SUMS is also signed.
+    Fulcio issues a short-lived certificate for the signer's OIDC identity, and
+    Rekor logs each signature. Writes one Sigstore bundle per asset,
+    <asset>.cosign.bundle (the signature, the certificate and the log entry),
+    and SHA256SUMS.cosign.bundle for the manifest: the names release.yml
+    publishes. Stops when cosign or the folder is missing, or when a signature
+    fails. Run it after build-release-assets.ps1; verify-provenance.ps1 checks
+    the bundles.
 
 .EXAMPLE
     pwsh -NoProfile -File scripts/release/sign-assets.ps1
@@ -29,11 +32,12 @@ if (-not (Test-Path -LiteralPath $AssetsDir)) {
 
 Push-Location $AssetsDir
 try {
+    # Older cosign versions sign without a key only when this is 1.
     $env:COSIGN_EXPERIMENTAL = '1'
-    # SHA256SUMS is excluded here because the block below signs it on its own.
-    # Each keyless sign-blob mints a fresh Fulcio certificate and a Rekor
-    # transparency-log entry, so enumerating the manifest in both places would
-    # overwrite its outputs and strand one Rekor entry per release.
+    # SHA256SUMS is left out of this list because the block below signs it. Each
+    # signature takes a new certificate and a new log entry, so signing the
+    # manifest twice would overwrite its bundle and leave one entry in Rekor
+    # unused.
     $assets = @(Get-ChildItem -LiteralPath $AssetsDir -File | Where-Object {
         $_.Name -notlike '*.cosign.bundle' -and $_.Name -notlike '*.sig' -and $_.Name -notlike '*.crt' -and
         $_.Name -ne 'SHA256SUMS'

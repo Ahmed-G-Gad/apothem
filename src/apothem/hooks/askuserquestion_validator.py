@@ -4,8 +4,8 @@ Why this validator exists. The option-annotation matchers
 (``conformity/option_annotation_grep.py``) scan committed ``*.md`` artifacts —
 they verify the canonical ``(Recommended)`` marker on rendered option sets that
 already live in the tree. Nothing inspected the LIVE ``AskUserQuestion`` tool
-payload at the moment the agent asks the operator, so a malformed or absent
-marker reached the operator unchecked. This module is the dispatch-routed
+payload at the moment the agent asks the user, so a malformed or absent
+marker reached the user unchecked. This module is the dispatch-routed
 ``PreToolUse`` handler that closes that gap: it receives the tool input (a
 ``questions`` array, each question carrying ``options[].label`` and
 ``multiSelect``), validates marker well-formedness against the canonical rule,
@@ -31,7 +31,7 @@ not a fact this runtime check can decide.
 
 Contract. Fast (sub-second; pure-Python regex over a small payload),
 idempotent, and FAIL-OPEN: any exception → allow the call (an empty envelope),
-never crash the operator's question. The strict opt-in mirrors the conformity
+never crash the user's question. The strict opt-in mirrors the conformity
 gate's: the ``--strict`` flag or a truthy ``APOTHEM_CONFORMITY_STRICT``
 environment variable escalates WELL-FORMEDNESS findings (never the NUDGE) to a
 ``permissionDecision: deny``.
@@ -48,7 +48,7 @@ from typing import Final, Literal
 
 # Strict opt-in mirrors the conformity gate's (``conformity/gate.py``). Reused
 # verbatim here so the AskUserQuestion validator and the per-Write gate share
-# one strict-mode contract: the operator enables blocking once, for both.
+# one strict-mode contract: the user enables blocking once, for both.
 STRICT_ENV: Final[str] = "APOTHEM_CONFORMITY_STRICT"
 _STRICT_TRUTHY: Final[frozenset[str]] = frozenset({"1", "true", "yes", "on"})
 
@@ -73,7 +73,7 @@ _NONCANONICAL_TAIL_RE: Final[re.Pattern[str]] = re.compile(
 # Destructive-intent label tokens. A recommended marker on a clearly-destructive
 # option contradicts the no-default floor for irreversible operations
 # (``rules/interactive-questions-canonical-shapes.md`` §5.8): a recommendation
-# marker on an irreversible action steers the operator toward the dangerous path.
+# marker on an irreversible action steers the user toward the dangerous path.
 # The words follow the rule's destructive operations (delete, overwrite without
 # retention, revert uncommitted work) and their synonyms. "drop" counts only in
 # its data-destroying sense ("drop the table"), so "drop it from the copies"
@@ -90,7 +90,7 @@ _DESTRUCTIVE_LABEL_RE: Final[re.Pattern[str]] = re.compile(
 
 # Reasons that name no driver. ``rules/interactive-questions-detail.md`` §6
 # lists them as failure tells: a recommendation whose only reason is "safest" or
-# "most common" (or a bare synonym) tells the operator nothing about why. A
+# "most common" (or a bare synonym) tells the user nothing about why. A
 # description made of these words alone, with filler stripped, is hollow.
 HOLLOW_REASONS: Final[frozenset[str]] = frozenset(
     {
@@ -119,13 +119,16 @@ _REASON_FILLER_RE: Final[re.Pattern[str]] = re.compile(
 
 
 def hollow_reason(description: str) -> bool:
-    """True when *description* is empty or names only a hollow reason.
+    """Tell whether an option's description gives no real reason.
 
-    Punctuation and filler words are dropped first, so "The safest option."
-    and "Most common approach" read as the bare "safest" and "common".
+    Punctuation and filler words are dropped first, so "The safest option." and
+    "Most common approach" read as the bare "safest" and "common".
+
+    Args:
+        description: The text below the option's label.
 
     Returns:
-        False when a word is left that says something about the option.
+        True when the text is empty or holds only a word of :data:`HOLLOW_REASONS`.
     """
     text = re.sub(r"[^\w\s-]", " ", description).casefold()
     if not text.strip():
@@ -143,13 +146,15 @@ _IMPLICIT_OTHER_RE: Final[re.Pattern[str]] = re.compile(r"^\s*other\s*$", re.IGN
 
 @dataclass(frozen=True)
 class Finding:
-    """One validation result against the canonical marker rules.
+    """One problem with the option labels of a question.
 
-    ``severity`` is ``"finding"`` for an objectively-decidable well-formedness
-    violation (escalatable to a block under strict mode) or ``"nudge"`` for the
-    heuristic missing-marker advisory (never escalated — it can only advise).
-    The ``Literal`` pins the two-value domain so a typo (``"warn"``) is a
-    type error rather than a silently-mis-severitied finding.
+    Attributes:
+        severity: ``"finding"`` for a rule that is clearly broken, which strict mode may
+            block, or ``"nudge"`` for a missing marker, which never blocks.
+        kind: A short name for the problem.
+        question_index: The question's place in the payload, from 0.
+        label: The option's label, or ``""`` when the question as a whole is meant.
+        detail: What is wrong, in one sentence.
     """
 
     severity: Literal["finding", "nudge"]
@@ -161,7 +166,11 @@ class Finding:
 
 @dataclass(frozen=True)
 class ValidationResult:
-    """Aggregate outcome of validating one ``AskUserQuestion`` payload."""
+    """All problems found in one ``AskUserQuestion`` payload.
+
+    Attributes:
+        findings: The problems, in question order.
+    """
 
     findings: list[Finding] = field(default_factory=list)
 
@@ -379,13 +388,13 @@ def _validate_question(index: int, question: dict[str, object]) -> list[Finding]
 
 
 def validate_payload(payload: dict[str, object] | None) -> ValidationResult:
-    """Validate an ``AskUserQuestion`` tool payload's option markers.
+    """Check the option markers of every question in the payload.
 
-    Pre-condition: *payload* is the harness ``PreToolUse`` stdin object (or
-    ``None`` when stdin carried no parseable object). Post-condition: every
-    well-formedness violation and missing-marker nudge across every question is
-    enumerated; an unparseable or shapeless payload yields an empty result
-    (fail-open — nothing to validate).
+    A payload that cannot be read has nothing to check, so the question goes
+    ahead.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
         The findings in question order; empty for a sound or unreadable payload.
@@ -437,16 +446,19 @@ def _format_findings(findings: list[Finding]) -> str:
 
 
 def build_envelope(result: ValidationResult, *, strict: bool) -> dict[str, object]:
-    """Map a validation result to a hook-output envelope.
+    """Turn the result into the hook's answer.
 
-    Default (advisory): ``additionalContext`` surfacing well-formedness findings
-    and nudges to the model, which is the party that can fix the labels; the
-    question proceeds. Strict: ``permissionDecision: deny`` with the findings as
-    ``permissionDecisionReason`` when well-formedness findings exist (nudges
-    never block). Both live in ``hookSpecificOutput``, the PreToolUse channel;
-    the top-level ``decision`` field is deprecated for PreToolUse and a
-    ``systemMessage`` reaches only the operator. A clean result yields an empty
-    envelope (the question proceeds silently).
+    By default the problems go to the model as ``additionalContext``, because
+    the model can fix the labels, and the question goes ahead. In strict mode a
+    clearly broken rule denies the call, with the problems as
+    ``permissionDecisionReason``; a nudge never does. Both sit in
+    ``hookSpecificOutput``, which is where PreToolUse reads them: its top-level
+    ``decision`` field is deprecated, and a ``systemMessage`` reaches only the
+    user.
+
+    Args:
+        result: What :func:`validate_payload` found.
+        strict: Whether a clearly broken rule denies the call.
 
     Returns:
         The JSON object to print; empty when there is nothing to report.
@@ -491,7 +503,7 @@ def main(argv: list[str] | None = None) -> None:
     """Entry point. Validates the payload and emits one envelope; never raises.
 
     FAIL-OPEN: any unexpected exception is swallowed and an empty (allow)
-    envelope is written, so a validator bug never crashes the operator's
+    envelope is written, so a validator bug never crashes the user's
     question.
 
     Args:
@@ -504,7 +516,7 @@ def main(argv: list[str] | None = None) -> None:
         result = validate_payload(payload)
         envelope = build_envelope(result, strict=strict)
         sys.stdout.write(json.dumps(envelope, separators=(",", ":")) + "\n")
-    except Exception:  # noqa: BLE001, RUF100 - fail-open boundary: a validator error must never block the operator's question; emit an allow envelope and proceed (BLE001 is the intent marker; RUF100 self-suppresses because ruff's BLE family is not active)
+    except Exception:  # noqa: BLE001, RUF100 - fail-open boundary: a validator error must never block the user's question; emit an allow envelope and proceed (BLE001 is the intent marker; RUF100 self-suppresses because ruff's BLE family is not active)
         sys.stdout.write("{}\n")
 
 

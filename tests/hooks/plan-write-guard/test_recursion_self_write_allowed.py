@@ -1,7 +1,7 @@
 """A write to the Apothem source repo's own ``.apothem/plans/`` tree from
 the Apothem source repo working tree itself is allowed (recursion-self case).
 
-When the operator is editing the Apothem source repo itself (resolved
+When the user is editing the Apothem source repo itself (resolved
 project root IS the Apothem source repo), the source repo's
 ``.apothem/plans/`` tree IS the canonical destination. The plan-write-guard
 hook context declares the recursion-self allow path so the discipline does

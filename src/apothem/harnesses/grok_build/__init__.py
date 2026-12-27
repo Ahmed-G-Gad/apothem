@@ -16,7 +16,7 @@ retrieved 2026-12-21):
   ``.cursor/agents/`` (the ``grok_build_agents`` mode,
   https://docs.grok.com/build/agents-window/subagents). On a name clash the
   desktop app keeps the ``.cursor/`` copy, so it shows each agent once;
-- one hook (sessionStart) in ``<project>/.cursor/hooks.json``, the operator's own
+- one hook (sessionStart) in ``<project>/.cursor/hooks.json``, the user's own
   project hook file, which the merge adds to without disturbing their entries
   (the ``native_hooks`` mode). Its command runs the dispatcher in the support
   tree under ``<project>/.apothem/support/grok-build/hooks/`` with ``--contract

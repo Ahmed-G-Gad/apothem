@@ -10,10 +10,10 @@ import { DEFAULT_LOCALE } from '@/lib/i18n';
 import { isHiddenFromSidebar } from '@/lib/page-tree';
 import type { Metadata } from 'next';
 
-// English docs route. The source loader is now i18n-aware, so pages are
-// resolved with an explicit language argument. English keeps its existing
-// root URLs (`/docs/...`) — the `[lang]` segment under app/[lang]/docs handles
-// the non-default locales (e.g. Spanish at `/es/docs/...`).
+/**
+ * One English docs page, at `/docs/...` without a language prefix. The routes under
+ * `app/[lang]/docs` serve the other languages.
+ */
 export default async function Page(props: {
   params: Promise<{ slug?: string[] }>;
 }) {
@@ -40,9 +40,8 @@ export default async function Page(props: {
 
 /** One page per English slug. */
 export function generateStaticParams() {
-  // Only the English (default) locale is emitted from this root route; the
-  // generated params carry the `slug` only (no `lang`), so URLs stay at
-  // `/docs/...` exactly as before i18n was wired.
+  // English pages only, and a `slug` without a `lang`: their URLs carry no
+  // language prefix.
   return source
     .generateParams('slug', 'lang')
     .filter((param) => param.lang === DEFAULT_LOCALE)

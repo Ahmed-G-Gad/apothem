@@ -167,7 +167,7 @@ def _assert_lock_released(tmp_path: Path, out: str) -> None:
 LOCK_IN_SESSION = "LOCK=[$(Test-Path -LiteralPath ($env:APOTHEM_HOME + '.lock'))]"
 
 
-# --- install.sh and update.sh ----------------------------------------------
+# Install.sh and update.sh
 
 
 def _sh_path(path: Path) -> str:
@@ -304,7 +304,7 @@ def test_update_sh_still_stops_on_a_failed_engine_run(
     assert "Update complete." not in out, out
 
 
-# --- install.ps1 and update.ps1 --------------------------------------------
+# Install.ps1 and update.ps1
 
 
 def _ps_env(tmp_path: Path, engine_exit: int) -> dict[str, str]:
@@ -334,6 +334,7 @@ def _ps_env(tmp_path: Path, engine_exit: int) -> dict[str, str]:
 def _pwsh(
     args: list[str], tmp_path: Path, env: dict[str, str]
 ) -> subprocess.CompletedProcess[str]:
+    """Run PowerShell without a profile and with an empty standard input."""
     assert PWSH is not None
     return subprocess.run(
         [PWSH, "-NoProfile", "-ExecutionPolicy", "Bypass", *args],
@@ -689,10 +690,11 @@ def test_update_ps1_still_stops_on_a_failed_engine_run(
     assert "Update complete." not in out, out
 
 
-# --- the tool check and the apothem command ---------------------------------
+# The tool check and the apothem command
 
 
 def _install_script() -> object:
+    """Return the mark that runs a test once per install script the host can run."""
     return pytest.mark.parametrize(
         "script",
         [
@@ -780,6 +782,8 @@ def test_a_release_without_the_tool_check_installs(
 def _with_detect_exit(
     env_of: Callable[[Path, int], dict[str, str]], code: int
 ) -> Callable[[Path, int], dict[str, str]]:
+    """Return *env_of*, with *code* as the exit code of the search for harnesses."""
+
     def build(tmp_path: Path, engine_exit: int) -> dict[str, str]:
         return {
             **env_of(tmp_path, engine_exit),

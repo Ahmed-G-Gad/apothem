@@ -69,12 +69,15 @@ const PHRASING_PARENTS = new Set([
 const WRAPPERS = new Set(['emphasis', 'strong', 'delete']);
 const LINKS = new Set(['link', 'linkReference']);
 
-/** The Markdown syntax tree of `text`. */
+/** Return the Markdown syntax tree of `text`. */
 export function parseMarkdown(text) {
 	return fromMarkdown(text, PARSE_OPTIONS);
 }
 
-// The text a node shows on the page.
+/**
+ * Return the text that `node` (any mdast node, the root included) shows on the
+ * page: '' for a node that shows nothing, one space between two blocks.
+ */
 export function visibleText(node) {
 	switch (node.type) {
 		case 'text':
@@ -96,15 +99,17 @@ export function visibleText(node) {
 	return parts.join(PHRASING_PARENTS.has(node.type) ? '' : ' ');
 }
 
-// The shown text of `node` as a string, the indexes in it of the markup
-// characters (*, _, ~, [ and backtick) that show as literal text rather than
-// as code, a link target or other markup, and the parentheses that show as
-// text.
+// Characters that are markup in one place and plain text in another, and the
+// parentheses, which are always plain text.
 const MARKUP = /[*_~[`]/g;
 const PARENS = /[()]/g;
 
 // What a node shows, and where that text holds characters that are not markup
-// although they look like it.
+// although they look like it. The result, which `out` collects over the tree:
+//
+//   shown    the text the page shows
+//   literal  the indexes in `shown` of the MARKUP characters that show as text
+//   parens   the parentheses that show as text, in order: { index, open }
 function literalMarkup(node, out = { shown: '', literal: new Set(), parens: [] }) {
 	if (node.type === 'text') {
 		for (const m of node.value.matchAll(MARKUP)) out.literal.add(out.shown.length + m.index);
@@ -148,9 +153,14 @@ function openParens(parens, end) {
 	return depth;
 }
 
-// The last resort: the first `limit` shown characters, cut at the last word
-// boundary that leaves room for " …" (a hard cut when there is none), written
-// as plain text with every markup character escaped.
+/**
+ * Cut `shown`, the text a page shows, to at most `limit` characters with " …"
+ * included, and return it as plain text with every markup character escaped.
+ *
+ * This is the last resort of `cutAtWord`. The cut is at the last word boundary
+ * that leaves room for " …", or in the middle of a word when there is none.
+ * Returns null when nothing is left to show.
+ */
 export function plainCut(shown, limit) {
 	const room = Math.max(1, limit - 2);
 	const at = shown.lastIndexOf(' ', room);
@@ -210,6 +220,8 @@ function render(tree, text, at, keepMore) {
 		return out.trim() ? out : null;
 	}
 
+	// The rendered part of `node` before the cut, with `offset` moved past it;
+	// null when nothing of the node is kept.
 	function emit(node) {
 		const start = offset;
 		const length = visibleText(node).length;
@@ -250,8 +262,8 @@ function render(tree, text, at, keepMore) {
 }
 
 /**
- * `text` cut to at most `limit` shown characters at a word, with " …" added, or
- * `text` itself when it fits.
+ * Cut the Markdown `text` to at most `limit` shown characters at a word, with
+ * " …" included, and return it. Text that fits is returned as it is.
  */
 export function cutAtWord(text, limit) {
 	if (text.length <= limit) return text;

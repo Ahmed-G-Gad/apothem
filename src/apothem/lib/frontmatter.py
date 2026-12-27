@@ -43,6 +43,9 @@ def split_frontmatter(text: str) -> tuple[str, str] | None:
     for a rule file's activation keys. The returned block keeps both delimiter
     lines and the closing line's newline, so ``block + rest == text``.
 
+    Args:
+        text: The whole file.
+
     Returns:
         ``(block, rest)``, or ``None`` when *text* does not open with a
         frontmatter block.

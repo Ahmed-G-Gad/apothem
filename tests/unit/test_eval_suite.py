@@ -53,7 +53,7 @@ if str(_SCRIPTS_DEV) not in sys.path:
 import sync_eval_rule_cases as rule_sync  # noqa: E402
 
 # Commands that stay user-invoked only by maintainer decision: the model
-# must not start them on its own, whatever their frontmatter says today.
+# must not start them on its own, whatever their frontmatter says.
 _USER_INVOKED_BY_DECISION = frozenset(
     {
         "freshify",
@@ -91,7 +91,16 @@ _KINDS = frozenset(
 
 @dataclass
 class Case:
-    """One case directory and what it declares."""
+    """One case directory and what it declares.
+
+    Attributes:
+        path: The directory.
+        frontmatter: The fields at the top of the prompt file.
+        body: The prompt, or an empty string when the case has no prompt file.
+        case_yaml: The content of ``case.yaml``, or None when the case has none.
+        graders: Each grader's fields, by name.
+        grader_bodies: The text of each grader that has a file of its own, by name.
+    """
 
     path: Path
     frontmatter: dict[str, Any]
@@ -122,6 +131,7 @@ class Case:
 
 
 def _load_cases() -> list[Case]:
+    """Return every eval case with its prompt, its fields and its graders."""
     cases = []
     for directory in sorted(
         {p.parent for p in _EVALS.rglob("prompt.md")}
@@ -157,6 +167,7 @@ def _frontmatter_of(path: Path) -> dict[str, Any]:
 
 
 def _model_invocable() -> set[str]:
+    """Return the commands, skills and agents a model may start by itself."""
     names = set()
     for path in (_CORPUS / "commands").glob("*.md"):
         fields = _frontmatter_of(path)

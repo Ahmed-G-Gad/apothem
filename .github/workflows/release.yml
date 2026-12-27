@@ -160,9 +160,9 @@ jobs:
         # The SBOM describes what ships: the wheel's metadata and declared
         # requirements, every package vendored under apothem/_vendor (pinned
         # in vendor.txt and checked against the wheel), and the SHA-256 of
-        # each distribution. A scan of the checkout instead listed the docs
-        # site and the build toolchain and missed every vendored package.
-        # Written into dist/ so it is hashed into the provenance and signed.
+        # each distribution. A scan of the checkout would list the docs site
+        # and the build toolchain and miss every vendored package. Written into
+        # dist/ so it is hashed into the provenance and signed.
         run: |
           set -euo pipefail
           SOURCE_DATE_EPOCH="$(git log -1 --pretty=%ct)"
@@ -202,7 +202,7 @@ jobs:
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
         with:
-          # The cosign v2 -> v3 major is an operator decision; pin the
+          # The move from cosign v2 to v3 is the maintainer's decision; pin the
           # binary explicitly so an installer bump never moves it implicitly.
           cosign-release: 'v2.6.6'
       - name: Sign each artifact (keyless)
@@ -229,7 +229,7 @@ jobs:
       contents: write
     # SLSA reusable workflows are trust-anchored on the per-tag attestation
     # surface; SHA-pinning is forbidden by the SLSA policy. This is the sole
-    # exception to the SHA-pinning rule and is documented in the audit doc.
+    # exception to the SHA-pinning rule; .github/zizmor.yml records it too.
     uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0  # action-pinning-exempt: SLSA reusable workflow trust-anchored on per-tag attestation per Sigstore policy
     with:
       base64-subjects: ${{ needs.build.outputs.hashes }}
@@ -385,7 +385,7 @@ jobs:
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
         with:
-          # The cosign v2 -> v3 major is an operator decision; pin the
+          # The move from cosign v2 to v3 is the maintainer's decision; pin the
           # binary explicitly so an installer bump never moves it implicitly.
           cosign-release: 'v2.6.6'
       - name: Aggregate SHA256SUMS manifest
@@ -399,8 +399,8 @@ jobs:
         run: |
           set -euo pipefail
           cd archives
-          # One naming scheme for every bundle: <asset>.cosign.bundle. These
-          # were "<asset>.sig" up to v1.1.0, a name that suggests a detached
+          # One naming scheme for every bundle: <asset>.cosign.bundle. Releases
+          # up to v1.1.0 name them "<asset>.sig", which suggests a detached
           # signature rather than a Sigstore bundle.
           for f in *.tar.gz *.zip; do
             [ -e "${f}" ] || continue

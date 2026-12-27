@@ -27,9 +27,7 @@ def _write_valid_profile(path: Path) -> None:
     path.write_text("identity:\n  name: Example User\n", encoding="utf-8")
 
 
-# -----------------------------------------------------------------------
 # status
-# -----------------------------------------------------------------------
 
 
 def test_status_lists_every_registered_harness(runner: CliRunner) -> None:
@@ -107,9 +105,7 @@ def test_status_isolates_per_adapter_failure(
     assert "installed" in rows[other]
 
 
-# -----------------------------------------------------------------------
 # diff
-# -----------------------------------------------------------------------
 
 
 def test_diff_requires_harness(runner: CliRunner) -> None:
@@ -192,9 +188,7 @@ def test_diff_project_scope_with_project(runner: CliRunner, tmp_path: Path) -> N
     assert data["status"] == "dry_run"
 
 
-# -----------------------------------------------------------------------
 # read-only invariant
-# -----------------------------------------------------------------------
 
 
 def test_status_is_read_only(
@@ -241,9 +235,7 @@ def test_diff_is_read_only(
     assert not backup_root.exists()
 
 
-# -----------------------------------------------------------------------
-# Rich-markup escaping of operator/file-derived text
-# -----------------------------------------------------------------------
+# Rich-markup escaping of user/file-derived text
 
 # A path segment and a diff line that both carry Rich-markup control
 # sequences. Interpolated raw into a ``console.print`` markup string these
@@ -266,7 +258,7 @@ def test_diff_escapes_bracketed_path_and_diff_lines(
 ) -> None:
     """Bracket-bearing path/diff content renders without a MarkupError.
 
-    The dry-run plan is operator- and file-derived: a target path or a diff
+    The dry-run plan is user- and file-derived: a target path or a diff
     line may contain ``[...]`` sequences that Rich would parse as markup. The
     render path must escape every dynamic segment so the literal text survives
     verbatim and the console never raises ``rich.markup.MarkupError``.

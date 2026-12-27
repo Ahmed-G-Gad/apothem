@@ -43,8 +43,8 @@ def _json_version(path: Path, *keys: str) -> str:
 _JSON_MANIFESTS: list[tuple[str, tuple[str, ...]]] = [
     (".claude-plugin/marketplace.json", ()),
     # The marketplace manifest carries the number twice: once at the top level
-    # and again under `metadata`. Only the first was gated, so the second could
-    # drift to a version no longer shipping with nothing to catch it.
+    # and again under `metadata`. Both are gated, or one could drift to a version
+    # that does not ship with nothing to catch it.
     (".claude-plugin/marketplace.json", ("metadata",)),
     ("gemini-extension.json", ()),
     ("qwen-extension.json", ()),
@@ -80,7 +80,7 @@ def test_json_manifest_version_matches_engine(
 def test_marketplace_nested_plugin_version_matches_engine() -> None:
     """A plugins entry that pins a version must pin the engine's.
 
-    Entries are not obliged to carry one, and today none does — the shipping
+    Entries are not obliged to carry one, and none does: the shipping
     numbers are the manifest's top-level ``version`` and its
     ``metadata.version``, both gated by the table above. This guards the case
     where an entry gains one later, which would otherwise be a third copy of

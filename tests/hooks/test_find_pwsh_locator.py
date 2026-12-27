@@ -114,7 +114,7 @@ def test_empty_segment_skipped_but_explicit_dot_honored(tmp_path: Path) -> None:
             "the empty-segment contrast is untestable here"
         )
 
-    # The fix: a doubled (empty) PATH segment is SKIPPED, not resolved to cwd.
+    # A doubled (empty) PATH segment is SKIPPED, not resolved to cwd.
     # The two probe directories do not exist, so the only would-be match is cwd
     # via the empty middle segment.
     hardened = _list_candidates("/nonexistent_a::/nonexistent_b", cwd=tmp_path)
@@ -259,7 +259,14 @@ def _write_fake_pwsh(
 
 
 class _Decoy(NamedTuple):
-    """One unusable candidate, listed ahead of the usable fake on PATH."""
+    """One unusable candidate, listed ahead of the usable fake on PATH.
+
+    Attributes:
+        directory: The name of the folder that holds it.
+        major: The major version it prints.
+        exit_code: The code it exits with.
+        padded: True when the file is at least as large as the locator asks.
+    """
 
     directory: str
     major: int

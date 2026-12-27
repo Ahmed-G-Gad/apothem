@@ -7,7 +7,7 @@ https://docs.cline.bot/getting-started/config.md and
 https://docs.cline.bot/customization/cline-rules.md. A rule file with no
 frontmatter is always active, so the file carries none. The ``CLINE_DIR``
 environment variable replaces ``~/.cline/``, and the adapter follows it.
-Rule files the operator wrote in that folder are never touched: Apothem writes
+Rule files the user wrote in that folder are never touched: Apothem writes
 only its own ``apothem-rules.md``, and inside it only its managed block.
 
 The adapter's harness root is the Cline folder itself (``~/.cline`` or
@@ -50,15 +50,18 @@ RULES_FILE_NAME: str = "apothem-rules.md"
 
 
 def cline_dir(home: Path) -> Path:
-    """Return the Cline configuration folder for a user whose home is *home*.
+    """Return the Cline configuration folder of a user.
 
-    ``CLINE_DIR`` replaces ``<home>/.cline`` when it holds more than blanks;
-    surrounding blanks are dropped, as Cline drops them. A leading ``~`` is
-    not expanded: the shell expands it before Cline sees the value, so a
-    literal ``~`` names a folder of that name.
+    ``CLINE_DIR`` replaces ``~/.cline`` when it holds more than blanks, and
+    blanks around the value are dropped, as Cline does. A leading ``~`` stays as
+    it is: the shell expands it before Cline sees the value, so a ``~`` that is
+    still there names a folder of that name.
+
+    Args:
+        home: The user's home.
 
     Returns:
-        The folder as an absolute path when the variable names it.
+        The folder, as an absolute path when the variable names it.
     """
     configured = os.environ.get(CLINE_DIR_VARIABLE, "").strip()
     return Path(configured).absolute() if configured else home / ".cline"

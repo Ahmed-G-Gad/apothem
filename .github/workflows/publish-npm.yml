@@ -11,14 +11,14 @@
 # publisher on npmjs.com names this repository and this workflow file; the npm
 # CLI (11.5.1 or newer) exchanges the job's GitHub Actions OIDC token
 # (`id-token: write`) for a short-lived publish credential. No registry token
-# is stored in the repository: 1.0.2 and 1.1.0 were published this way, and a
-# leftover long-lived token would only widen the publish attack surface.
-# `--provenance` keeps the Sigstore provenance statement explicit (trusted
-# publishing also emits it by default for a public package).
+# is stored in the repository: a long-lived token would only widen the publish
+# attack surface. `--provenance` keeps the Sigstore provenance statement
+# explicit (trusted publishing also emits it by default for a public package).
 #
-# Operator follow-up outside this file: on npmjs.com, set the package's
-# publishing access to "Require two-factor authentication and disallow
-# tokens", and delete any leftover npm token secret from the repository.
+# Settings outside this file, for the maintainer: on npmjs.com, set the
+# package's publishing access to "Require two-factor authentication and
+# disallow tokens", and delete any leftover npm token secret from the
+# repository.
 #
 # Idempotency: a registry version is immutable — npm rejects re-publishing an
 # existing `name@version`. So the publish step first checks whether the tagged
@@ -84,10 +84,10 @@ jobs:
           package-manager-cache: false
       - name: Check the npm CLI meets the trusted-publishing floor
         # The OIDC token exchange requires npm CLI 11.5.1 or newer. Current
-        # Node 24 releases bundle a newer npm (24.18.0 ships 11.16.0), so this
-        # check replaces a global `npm install -g npm@11.5.1`, which installed
-        # outside any lockfile (zizmor adhoc-packages) and downgraded the
-        # bundled CLI.
+        # Node 24 releases bundle a newer npm (24.18.0 ships 11.16.0), so a
+        # check of the version is enough. A global `npm install -g npm@11.5.1`
+        # would install outside any lockfile (zizmor adhoc-packages) and
+        # downgrade the bundled CLI.
         run: |
           set -euo pipefail
           required="11.5.1"

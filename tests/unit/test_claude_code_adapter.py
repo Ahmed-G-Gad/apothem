@@ -115,14 +115,14 @@ def test_install_projects_profile_into_claude_md_managed_block(
     """Two distinct profiles yield distinct CLAUDE.md managed blocks.
 
     The profile-derived identity/rule content appears verbatim inside the
-    Apothem sentinels; the block differs across profiles; operator prose outside
+    Apothem sentinels; the block differs across profiles; user prose outside
     the sentinels survives; and re-install with the same profile is idempotent.
     """
     target = tmp_path / "settings.json"
     monkeypatch.setattr(type(adapter), "output_path", property(lambda self: target))
     claude_md = tmp_path / "CLAUDE.md"
 
-    # Operator prose authored before any install must survive the merge.
+    # User prose authored before any install must survive the merge.
     claude_md.write_text("# My Notes\n\nKeep my own instructions.\n", encoding="utf-8")
 
     profile_a = {"identity": {"name": "Ada Lovelace"}, "rules": ["rule-alpha"]}
@@ -130,7 +130,7 @@ def test_install_projects_profile_into_claude_md_managed_block(
     text_a = claude_md.read_text(encoding="utf-8")
 
     assert "BEGIN APOTHEM MANAGED BLOCK" in text_a
-    assert "Keep my own instructions." in text_a  # operator prose preserved
+    assert "Keep my own instructions." in text_a  # user prose preserved
     assert "Ada Lovelace" in text_a
     assert "rule-alpha" in text_a
 
@@ -146,11 +146,11 @@ def test_install_projects_profile_into_claude_md_managed_block(
     assert text_a != text_b
     assert "Grace Hopper" in text_b
     assert "rule-beta" in text_b
-    # The replaced block no longer carries profile A's distinctive content.
+    # The replaced block carries none of profile A's distinctive content.
     block_b = text_b.split("BEGIN APOTHEM MANAGED BLOCK")[1]
     assert "Ada Lovelace" not in block_b
     assert "rule-alpha" not in block_b
-    # Exactly one managed block; operator prose still present.
+    # Exactly one managed block; user prose still present.
     assert text_b.count("BEGIN APOTHEM MANAGED BLOCK") == 1
     assert "Keep my own instructions." in text_b
 
@@ -200,10 +200,10 @@ def test_uninstall_noop_when_not_installed(
 def test_uninstall_keeps_operator_keys_and_strips_apothem(
     adapter: ClaudeCodeAdapter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Surgical uninstall: install a real settings.json, add an operator key
-    # and an operator-added deny permission, uninstall, and assert the operator
+    # Surgical uninstall: install a real settings.json, add a user key
+    # and a user-added deny permission, uninstall, and assert the user
     # content survives while Apothem's keys and hook handlers are removed — with
-    # NO whole-file .bak sibling in the operator directory (the pre-mutation file
+    # NO whole-file .bak sibling in the user directory (the pre-mutation file
     # is captured under the Apothem backup root instead).
     from apothem.harnesses._shared import install_driver
 
@@ -216,20 +216,20 @@ def test_uninstall_keeps_operator_keys_and_strips_apothem(
     adapter.install({})
     installed = json.loads(target.read_text(encoding="utf-8"))
     assert "hooks" in installed  # Apothem wired hook handlers
-    # The operator augments the Apothem-installed config.
+    # The user augments the Apothem-installed config.
     installed["operatorCustom"] = {"keep": True}
     installed["permissions"]["deny"].append("Read(operator-secret/**)")
     target.write_text(json.dumps(installed, indent=2), encoding="utf-8")
 
     adapter.uninstall()
 
-    assert target.is_file()  # operator content remains, so the file is kept
+    assert target.is_file()  # user content remains, so the file is kept
     remaining = json.loads(target.read_text(encoding="utf-8"))
     assert remaining["operatorCustom"] == {"keep": True}
     assert remaining["permissions"]["deny"] == ["Read(operator-secret/**)"]
     assert "hooks" not in remaining  # Apothem hook handlers stripped
     assert "allow" not in remaining.get("permissions", {})
-    # No destructive whole-file .bak sibling in the operator directory.
+    # No destructive whole-file .bak sibling in the user directory.
     assert not list(tmp_path.glob("settings.json.*.bak"))
     # The pre-mutation file is recoverable from the Apothem backup root.
     assert list((tmp_path / "apothem-backups").rglob("settings.json"))
@@ -250,6 +250,7 @@ def test_settings_template_declares_the_schemastore_schema() -> None:
 
 
 def _frontmatter(path: Path) -> dict[str, object]:
+    """Return the frontmatter of *path*, or an empty mapping when it has none."""
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---\n"):
         return {}
@@ -273,7 +274,7 @@ def test_frontmatter_names_task_tools_beside_todowrite() -> None:
     TaskGet, TaskList and TaskUpdate
     (https://code.claude.com/docs/en/tools-reference.md). The skills and agents
     install verbatim into ~/.claude/, so a grant or denial that names only
-    TodoWrite no longer covers the tool the session actually has.
+    TodoWrite does not cover the tool the session has.
     """
     stale: list[str] = []
     for folder in ("skills", "agents", "commands"):
@@ -380,6 +381,7 @@ class TestStatuslineLayout:
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
     ) -> MaterializationRun:
+        """Install Claude Code with its settings file in *tmp_path*."""
         target = tmp_path / "settings.json"
         monkeypatch.setattr(type(adapter), "output_path", property(lambda self: target))
         return adapter.install({})

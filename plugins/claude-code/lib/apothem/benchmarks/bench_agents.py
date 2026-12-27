@@ -39,9 +39,8 @@ def _representative_spawn() -> float | None:
 def main(argv: list[str] | None = None) -> int:
     """Run the agent-spawn benchmark for one pattern; return the exit code.
 
-    Pre-conditions: ``argv`` is the argument vector without the program name
-    (``None`` reads ``sys.argv``); it must select one ``--pattern`` from the
-    four supported agent patterns.
+    Args:
+        argv: The arguments without the program name; None reads the command line.
 
     Returns:
         0 when a measured spawn is inside the budget, 1 when it exceeds it, 3 (not

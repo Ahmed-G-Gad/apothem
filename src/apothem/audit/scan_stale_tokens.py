@@ -129,7 +129,7 @@ def _stale_date_threshold() -> date:
 
     Twelve months is the staleness window applied uniformly across the
     audit. A shorter window would over-flag legitimate stable claims;
-    a longer one would let genuinely-stale assertions persist.
+    a longer one would let stale ones through.
     """
     return datetime.now(timezone.utc).date() - timedelta(days=365)
 

@@ -214,6 +214,7 @@ def test_every_dependabot_directory_holds_its_manifest() -> None:
 
 
 def _matrix_dirs(workflow: Path) -> set[str]:
+    """Return the folders that the jobs of *workflow* list in a ``dir`` matrix."""
     data = yaml.safe_load(workflow.read_text(encoding="utf-8"))
     found: set[str] = set()
     for job in (data.get("jobs") or {}).values():
@@ -254,6 +255,7 @@ def _on_block(workflow: Path) -> dict[str, Any]:
 
 
 def _trigger_paths(workflow: Path, trigger: str) -> list[str]:
+    """Return the ``paths:`` filter of *trigger*, which *workflow* must have."""
     config = _on_block(workflow).get(trigger)
     assert isinstance(config, dict), (
         f"{workflow.name} declares no `{trigger}:` trigger with a `paths:` "
@@ -365,6 +367,7 @@ def _jobs(workflow: Path) -> dict[str, dict[str, Any]]:
 
 
 def _job_run_lines(job: dict[str, Any]) -> list[str]:
+    """Return the job's shell lines, each with its continuations joined."""
     lines: list[str] = []
     for step in job.get("steps") or []:
         run = step.get("run") if isinstance(step, dict) else None

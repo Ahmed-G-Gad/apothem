@@ -14,7 +14,7 @@ What this scan covers. Deprecated tokens live in
 prefixed with ``#``; case-sensitive substring match). The list is
 intentionally seeded empty: at first run there is no proof any specific
 token is deprecated, and a populated allow-list with no evidence would
-fabricate findings. Tokens are added when the operator confirms a
+fabricate findings. Tokens are added when the user confirms a
 specific feature has retired; the file then becomes a living deprecation
 ledger.
 

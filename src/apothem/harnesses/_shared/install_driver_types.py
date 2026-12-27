@@ -73,14 +73,14 @@ _INSTALL_ENTRY_MODES: tuple[str, ...] = (
 #: reads it as a skill, and the next write of the same skill replaces it.
 STAGING_SUFFIX: Final[str] = ".apothem-staging"
 
-#: Result ``detail`` key for a line the operator needs on a normal run (the
+#: Result ``detail`` key for a line the user needs on a normal run (the
 #: Claude Code plugin turning on at the next start, say). The CLI prints it as
 #: a ``Note:`` in plain output; the result keeps its normal outcome, so it is
 #: not one of the run's warnings.
 NOTICE: Final[str] = "notice"
 
 #: Result ``detail`` key (value ``"1"``) that marks an adapter's warning as an
-#: advisory: the install is complete, but the operator may need to act (a file
+#: advisory: the install is complete, but the user may need to act (a file
 #: the tool reads in place of the Apothem one, say). The CLI reports it as the
 #: install advisories are reported: a ``Note:`` line in plain output, with or
 #: without --verbose, and an ``outcome: "advisory"`` entry in the JSON
@@ -89,7 +89,7 @@ ADVISORY: Final[str] = "advisory"
 
 #: Plain-language verb phrase for each operation kind. Preview surfaces (the
 #: ``diff`` command, any future dry-run preview) render these instead of the
-#: internal snake_case identifier so an operator reads an action, not a token.
+#: internal snake_case identifier so a user reads an action, not a token.
 #: Kept beside the operation-kind definitions above so a newly-added kind gets
 #: its label in the same edit; a kind absent here falls back to a humanized
 #: form via :func:`operation_label`.
@@ -137,11 +137,13 @@ OPERATION_LABELS: Final[dict[str, str]] = {
 
 
 def operation_label(operation: str) -> str:
-    """Return the plain-language verb phrase for an *operation* kind.
+    """Return an operation's name in plain words.
 
-    Falls back to a humanized form of the raw identifier (``snake_case`` to
-    sentence case) for any kind absent from :data:`OPERATION_LABELS`, so a
-    newly-added operation never surfaces its internal token to an operator.
+    A kind that :data:`OPERATION_LABELS` lacks is spelled out from its
+    identifier, so that a new one never reaches the user as a code name.
+
+    Args:
+        operation: The operation's kind.
 
     Returns:
         The phrase, capitalized.
@@ -153,25 +155,20 @@ def operation_label(operation: str) -> str:
 
 
 def preview_status(operation: str, outcome: str, *, dry_run: bool) -> str:
-    """Translate a plan-result *outcome* into a coherent preview status word.
+    """Return a result's outcome in the words of a preview.
 
-    A dry run writes nothing but computes the prospective outcome of each entry
-    (``created`` / ``updated`` / ``unchanged``) by comparing source against the
-    on-disk target. Two residual ``skipped`` cases remain: a stale-sweep target
-    that exists (would be removed), and an operator-owned entry whose source is
-    missing. This phrases each dry-run outcome as what ``apothem install``
-    *would* do:
+    A preview writes nothing but works out what each entry would do. ``skipped``
+    then stands for one of two things: a stale path that a sweep would remove,
+    or an entry for a file of the user's whose source is missing.
 
-    - ``created`` / ``updated`` become ``would create`` / ``would update``.
-    - ``unchanged`` becomes ``no change`` (nothing to do for this target).
-    - ``skipped`` becomes ``would remove`` for a stale-sweep target and
-      ``would write`` otherwise.
-
-    Outside a dry run the raw outcome is already coherent (``created`` /
-    ``updated`` / ``unchanged`` / ``error``) and is returned unchanged.
+    Args:
+        operation: The operation's kind.
+        outcome: The outcome.
+        dry_run: Whether it is a preview; without one the outcome is returned as it is.
 
     Returns:
-        The status words.
+        ``would create``, ``would update`` or ``no change``; for ``skipped``, ``would
+        remove`` for a sweep and ``would write`` otherwise.
     """
     if not dry_run:
         return outcome
@@ -188,18 +185,24 @@ def preview_status(operation: str, outcome: str, *, dry_run: bool) -> str:
 
 # Ownership classes whose write targets are refused outright: a manifest
 # entry pointing at a vendor-managed or append-only-record path is a defect,
-# not an operation the operator can authorize.
+# not an operation the user can authorize.
 _REFUSED_OWNERSHIP_CLASSES: frozenset[str] = frozenset({"vendor-reserved", "immutable"})
 
 
 @dataclass(frozen=True)
 class AuthorizationRequest:
-    """One operator-owned non-additive change awaiting authorization.
+    """One change to a file of the user's that waits for a yes.
 
-    Passed to an :data:`AuthorizeFn` before the propagation driver overwrites
-    bytes in an operator-owned target. The ``diff`` is the unified diff the
-    operator reviews; returning ``False`` skips the write and leaves the
-    operator's file untouched.
+    An :data:`AuthorizeFn` gets it before the install replaces something in the
+    file. When it returns False, the write is skipped and the file stays as it
+    is.
+
+    Attributes:
+        harness: The harness.
+        path: The file.
+        operation: The operation's kind.
+        ownership_class: Whose file it is.
+        diff: The change as a unified diff, for the user to read.
     """
 
     harness: str
@@ -209,25 +212,32 @@ class AuthorizationRequest:
     diff: str
 
 
-# An operator-supplied authorization gate. Returns ``True`` to proceed with
+# A user-supplied authorization gate. Returns ``True`` to proceed with
 # the backed-up overwrite, ``False`` to skip it. ``None`` (no callback) is the
-# non-interactive default: proceed with a backup, never silently lose operator
+# non-interactive default: proceed with a backup, never silently lose user
 # content without one.
 AuthorizeFn = Callable[[AuthorizationRequest], bool]
 
 
 @dataclass(frozen=True)
 class MaterializationResult:
-    """One structured materialization outcome."""
+    """What an install, uninstall or rollback did at one path."""
 
+    #: What happened, such as ``created``, ``updated`` or ``error``.
     outcome: MaterializationOutcome
+    #: The operation's kind (see :func:`operation_label`).
     operation: str
+    #: The file or folder.
     path: str
+    #: One line about it, for the user.
     message: str
+    #: The file or folder it was written from.
     source: str | None = None
+    #: The copy taken before the change.
     backup_path: str | None = None
+    #: More facts by name, such as ``diff`` or ``fix``.
     detail: dict[str, str] = field(default_factory=dict)
-    #: Entries Apothem added to this structured operator config, recorded in
+    #: Entries Apothem added to this structured user config, recorded in
     #: the install ledger so uninstall removes exactly those. ``None`` for a
     #: non-structured target. Internal bookkeeping: not part of ``to_dict``.
     owned: tuple[OwnedEntry, ...] | None = None
@@ -261,7 +271,13 @@ class MaterializationResult:
 
 @dataclass(frozen=True)
 class MaterializationRun:
-    """Structured result set for one harness materialization pass."""
+    """What one pass over a harness did.
+
+    Attributes:
+        harness: The harness.
+        dry_run: Whether it was a preview.
+        results: The results, in order.
+    """
 
     harness: str
     dry_run: bool
@@ -272,7 +288,7 @@ class MaterializationRun:
         """Return True when any result wrote, replaced, or removed content.
 
         A dry run writes nothing, so it is never ``changed`` — even though its
-        per-result outcomes now carry the *prospective* ``created`` / ``updated``
+        per-result outcomes carry the *prospective* ``created`` / ``updated``
         classification a real install would produce. The would-this-change
         signal lives on each result; this run-level flag reflects only actual
         on-disk mutation.
@@ -327,25 +343,26 @@ class MaterializationRun:
 
 
 class MaterializationError(ValueError):
-    """Raised when validation or a failed write stops a pass."""
+    """Raised when validation or a failed write stops a pass.
+
+    Attributes:
+        run: What the pass did up to the point it stopped, so a caller can report
+            which planned writes were abandoned. When validation refused the plan, no
+            file was written. When a write failed, the install undid what it wrote,
+            and *run* lists as made only the writes still on disk.
+    """
 
     def __init__(self, message: str, run: MaterializationRun) -> None:
-        """Attach the aborted run to the raised validation failure.
-
-        Pre-conditions: ``run`` is the :class:`MaterializationRun` assembled up
-        to the point the pass stopped. When validation rejected it, no file has
-        been written. When a write failed, the install undoes what it wrote and
-        then leaves in ``run`` only the writes still on disk.
-        Post-conditions: ``message`` reaches ``ValueError`` for the traceback,
-        and ``run`` stays reachable so a caller can report exactly which
-        planned writes were abandoned instead of only that something failed.
-        """
+        """Keep *run* beside *message*, the error's text."""
         super().__init__(message)
         self.run = run
 
 
 def resolve_source(source: str) -> Path:
-    """Resolve a manifest source-path (package-relative) to an on-disk path.
+    """Return the path on disk of a manifest source.
+
+    Args:
+        source: The source, below the package folder.
 
     Returns:
         The path, which is not checked to exist.
@@ -476,10 +493,15 @@ def recording_writes() -> Iterator[list[MaterializationResult]]:
 
 
 def note_write(target: Path, *, backup: Path | None = None) -> None:
-    """Record a change to *target* for :func:`recording_writes`, if it is active.
+    """Note a change for :func:`recording_writes`, when one is active.
 
     With *backup*, *target* existed and *backup* holds a full copy of it.
     Without, *target* was absent and the caller creates it.
+
+    Args:
+        target: The path that changes.
+        backup: A full copy of what was there, or None when *target* was absent and the
+            caller creates it.
     """
     writes = _PASS_WRITES.get()
     if writes is not None:
@@ -497,20 +519,23 @@ def _is_excluded_path(path: Path, exclude: list[str]) -> bool:
 def skills_sharing_command_target(
     entry: InstallEntry, rules: HarnessRules
 ) -> frozenset[str]:
-    """Return the source skills a ``command_skills`` entry must leave in place.
+    """Return the skills that a ``command_skills`` entry must leave in place.
 
-    A command converted to a skill lands at ``<target>/<name>/SKILL.md``. When
-    the same harness also installs the ``skills/`` tree into that target, a
-    source skill with the command's name would be written twice. The skill
-    wins, as in Claude Code, which resolves a skill and a command sharing a
-    name to the skill
+    A command turned into a skill goes to ``<target>/<name>/SKILL.md``. When the
+    harness also installs ``skills/`` there, a skill with the command's name
+    would be written twice. The skill wins, as in Claude Code when both share a
+    name
     (https://code.claude.com/docs/en/skills.md#resolve-skills-that-share-a-name,
-    retrieved 2026-10-03); the plugin ships both and so loads the skill, and
-    the CLI install then carries the same body. A skill the manifest
-    filters out of the tree does not shadow its command.
+    retrieved 2026-10-03). The plugin ships both and so loads the skill, and the
+    command-line install then carries the same text. A skill the manifest
+    filters out does not hide its command.
+
+    Args:
+        entry: The manifest entry to apply.
+        rules: The harness's part of the manifest.
 
     Returns:
-        The skill names; empty for an entry of another mode or when no name is shared.
+        The names; empty for an entry of another mode or when no name is shared.
     """
     if entry.mode != "command_skills":
         return frozenset()
@@ -578,7 +603,7 @@ def literal_glob(name: str) -> str:
 # Sentinel marking a key that the Apothem-removal recursion has emptied out
 # (every value it carried was an Apothem contribution). The caller drops the
 # key entirely rather than leaving an empty container behind. Distinct object
-# identity so it can never collide with a legitimate operator value.
+# identity so it can never collide with a legitimate user value.
 _REMOVE_KEY: Final[object] = object()
 
 

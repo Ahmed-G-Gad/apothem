@@ -1,13 +1,12 @@
 """Shared byte-identical normalization primitives for the behavior-diff oracles.
 
-Both ``_cli_oracle.py`` (DX-2) and ``_install_driver_oracle.py`` (DX-1) tokenize
+Both ``_cli_oracle.py`` and ``_install_driver_oracle.py`` tokenize
 machine-specific values out of captured output so their committed golden corpora
 under ``tests/fixtures/behavior-diff/`` are byte-reproducible across runs and
-machines. The two oracles historically re-implemented the same regex constants,
-the same JSON-recursion shape, and the same path-collapse tail near-verbatim.
+machines.
 
 This module holds ONLY the pieces that are byte-identical between the two
-oracles, so hoisting them changes no normalization semantics:
+oracles, so both normalize the same way:
 
 - the timestamp / ULID / resolved-interpreter regex constants, and
 - a parametrized ``normalize_obj`` (recurses a JSON-like structure applying a
@@ -15,10 +14,10 @@ oracles, so hoisting them changes no normalization semantics:
   backslash-path collapse tail, parametrized on the token alternation).
 
 The oracles keep their own ``_path_variants`` / ``_normalize_text`` because
-those genuinely differ (the CLI oracle tokenizes ``<HOME>`` and the live
+those differ (the CLI oracle tokenizes ``<HOME>`` and the live
 interpreter version/platform and adds a double-backslash path variant; the
-install-driver oracle tokenizes ``<BACKUP_TS>`` distinctly). Folding those
-divergent bodies together would change captured bytes, so they stay local.
+install-driver oracle tokenizes ``<BACKUP_TS>`` distinctly). One shared body
+would change captured bytes, so they stay local.
 """
 
 from __future__ import annotations

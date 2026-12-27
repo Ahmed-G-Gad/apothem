@@ -2,7 +2,7 @@
 
 OpenCode combines every file its ``instructions`` list resolves to into every
 session (https://opencode.ai/docs/instructions/, retrieved 2026-12-22). The list
-therefore names the profile document (the operator's identity and
+therefore names the profile document (the user's identity and
 preferences, and where Apothem's support files are installed) and only the
 rules whose source frontmatter sets ``alwaysApply: true``: the core rules and
 the rule index. OpenCode scopes no rule by path, so every other rule stays
@@ -19,7 +19,7 @@ them (``packages/core/src/config/plugin/instruction.ts:99-112``).
 
 OpenCode 1 and OpenCode 2 read the same folder (see :func:`config_root`). OpenCode
 2 reads the OpenCode 1 shapes this module writes in place, converting them in
-memory; an operator may still convert an MCP server Apothem wrote to OpenCode
+memory; a user may still convert an MCP server Apothem wrote to OpenCode
 2's own shape, which :func:`relocated_entries` accounts for.
 """
 
@@ -72,12 +72,12 @@ def config_root() -> Path:
     :func:`_default_spellings`); otherwise the folder is ``~/.config/opencode``
     as spelled, not resolved, so the write guard sees a link at ``~/.config``
     and the spelling stays the same when the link is replaced by a folder. An
-    ``XDG_CONFIG_HOME`` spelled outside the home is the operator naming the
+    ``XDG_CONFIG_HOME`` spelled outside the home is the user naming the
     folder, and is used resolved even when it is the folder ``~/.config``
     leads to. Any other ``XDG_CONFIG_HOME`` is used resolved, unless it is
     spelled inside the home and resolves outside it: it is then kept as
     spelled, so the install is refused rather than led out of the home
-    through a link the operator did not name.
+    through a link the user did not name.
 
     Status, doctor, list and verify call it, so once the home folder is
     known it does not raise: a link loop (``RuntimeError`` on Python
@@ -280,16 +280,18 @@ RETIRED_ALWAYS_ON_RULES: Final[tuple[str, ...]] = tuple(
 def always_on_rule_instructions(root: Path | None = None) -> list[str]:
     """Return the ``instructions`` entries for the always-on rules.
 
-    Read at materialize time from the opencode ``rules/`` install entry of the
-    canonical propagation manifest (not an install plan a caller may have
-    trimmed): its source directory supplies the rules (minus the manifest's
-    excluded files), and its target directory, named the way
-    :func:`_anchored_root` names the config folder *root* (by default
-    :func:`config_root`), supplies the installed location. A rule is listed when its frontmatter sets
-    ``alwaysApply: true``. Entries are sorted by file name.
+    They are read when the configuration is rendered, from the ``rules/`` entry
+    of OpenCode in the manifest itself, not from a plan a caller may have
+    shortened. Its source folder gives the rules, without the files the manifest
+    leaves out, and its target folder gives where they are installed. A rule
+    counts when its frontmatter sets ``alwaysApply: true``.
+
+    Args:
+        root: The OpenCode folder, spelled as :func:`_anchored_root` spells it; None is
+            :func:`config_root`.
 
     Returns:
-        One path per always-on rule.
+        One path per rule, sorted by file name.
 
     Raises:
         RuntimeError: When the manifest has no opencode ``rules/`` entry.
@@ -318,7 +320,7 @@ def profile_document_instruction(root: Path | None = None) -> str:
 
     The install projects the shared profile into
     ``<harness root>/apothem/rules/00-apothem-profile.md``; OpenCode reads no
-    other file Apothem writes for it, so without this entry the operator's
+    other file Apothem writes for it, so without this entry the user's
     identity, preferences and the support-file locations never reach it.
     *root* defaults to :func:`config_root`.
     """
@@ -357,13 +359,16 @@ def respelled_entries() -> list[str]:
 
 
 def materialize_native_config(profile: dict[str, Any]) -> str:
-    """Render the opencode native configuration from *profile*.
+    """Render the OpenCode configuration.
 
-    Renders the ``instructions`` list (see :func:`instruction_entries`) plus
-    the profile's MCP inventory into opencode's native ``mcp`` surface.
+    It holds the ``instructions`` list (see :func:`instruction_entries`) and the
+    profile's MCP servers in OpenCode's ``mcp`` form.
+
+    Args:
+        profile: The shared profile.
 
     Returns:
-        The JSON text for ``output_path``, ending with a newline.
+        The JSON text, ending with a newline.
     """
     for_harness = coerce_profile(profile).for_harness("opencode")
     config: dict[str, Any] = {
@@ -383,9 +388,9 @@ def retired_entries(profile: dict[str, Any]) -> tuple[OwnedEntry, ...]:
     later ones listed every ``alwaysApply`` rule by path, among them the
     :data:`RETIRED_ALWAYS_ON_RULES` this release leaves to the rule index. An
     install, update or uninstall over such a config removes those entries; the
-    operator's own ``instructions`` entries are kept. A config whose install
-    record predates ownership recording cannot tell the retired paths from an
-    operator's own, so this list is what removes them. It also holds the
+    user's own ``instructions`` entries are kept. A config whose install
+    record predates ownership recording cannot tell the retired paths from a
+    user's own, so this list is what removes them. It also holds the
     :func:`respelled_entries`, which :func:`relocated_entries` returns for a
     config whose record does track ownership.
 
@@ -409,28 +414,30 @@ _MCP_BLOCK_MEMBERS: Final[frozenset[str]] = frozenset({"servers", "timeout"})
 def relocated_entries(
     owned: tuple[OwnedEntry, ...], current: str | None
 ) -> tuple[OwnedEntry, ...]:
-    """Return Apothem's MCP servers that an operator converted to OpenCode 2's shape.
+    """Return Apothem's MCP servers that were converted to OpenCode 2's form.
 
     OpenCode 2 keeps a server under ``mcp.servers.<name>``
-    (https://opencode.ai/docs/migrate-v1/) and reads a bare ``mcp.<name>``
-    in place, converting it in memory: ``enabled`` becomes the inverse
-    ``disabled`` and the other fields carry over (v2.2.5
+    (https://opencode.ai/docs/migrate-v1/). It still reads ``mcp.<name>`` and
+    converts it in memory: ``enabled`` becomes the opposite ``disabled``, and
+    the other fields stay (v2.2.5
     ``packages/core/src/v1/config/migrate.ts:81-108``). It never rewrites the
-    file, but an operator may convert it, by hand or by asking OpenCode to.
+    file, but the user may convert it, by hand or by asking OpenCode to.
 
-    A server under ``mcp.servers`` in *current* (the config's text) is taken
-    for one Apothem wrote only when Apothem wrote that whole server, its
-    ``mcp.<name>`` is gone from *current* (the entry moved rather than being
-    copied), and it equals that server as a whole, as written or with
-    ``enabled`` converted. It is returned as one ``key`` entry holding the
-    whole server, plus the ``mcp.servers`` mapping, which goes only once
-    empty, so an update or uninstall removes it whole or not at all. An
-    operator's own server of the same name, a converted server the operator
-    edited, and one the operator disabled are left as they are.
+    A server under ``mcp.servers`` counts as Apothem's only when Apothem wrote
+    that whole server, its ``mcp.<name>`` is gone from the file, so that it was
+    moved and not copied, and it equals the original as written or with
+    ``enabled`` converted. It is returned as one ``key`` entry with the whole
+    server, plus the ``mcp.servers`` mapping, which goes only once it is empty.
+    A server of the user's with the same name, one they edited and one they
+    disabled stay as they are.
 
-    The ``instructions`` entries an install spelled ``~/.config/opencode``
-    wrote are returned too, when the folder is now spelled another way (see
-    :func:`respelled_entries`), so a change of spelling leaves one set.
+    The ``instructions`` entries that an install wrote for
+    ``~/.config/opencode`` are returned too when the folder is now spelled
+    another way (see :func:`respelled_entries`), so that one set is left.
+
+    Args:
+        owned: The entries Apothem owns.
+        current: The configuration's text, or None.
 
     Returns:
         The entries to remove; empty when nothing moved.
@@ -530,14 +537,17 @@ JSON_UNSAFE: Final[re.Pattern[str]] = re.compile(r'[\\"\x00-\x1f]')
 
 
 def install_notes(root: Path, profile: dict[str, Any]) -> list[str]:
-    """Return what keeps OpenCode from loading the install at *root* as written.
+    """Say what keeps OpenCode from loading an install as written.
 
-    One note each when ``OPENCODE_CONFIG_DIR`` names another folder (OpenCode
-    2 then reads that folder instead of *root*), when ``XDG_CONFIG_HOME`` is
-    set but not used (see :func:`config_root`), when the files of an earlier
-    install are still in ``~/.config/opencode`` while *root* is elsewhere, and
-    for each MCP server whose rendered entry keeps a ``$`` reference OpenCode
-    does not expand.
+    There is a note for each of these: ``OPENCODE_CONFIG_DIR`` names another
+    folder, which OpenCode 2 reads instead; ``XDG_CONFIG_HOME`` is set but not
+    used (see :func:`config_root`); files of an earlier install are still in
+    ``~/.config/opencode`` while this one is elsewhere; and an MCP server keeps
+    a ``$`` reference that OpenCode does not fill.
+
+    Args:
+        root: The OpenCode folder of the install.
+        profile: The shared profile.
 
     Returns:
         The notes; empty when OpenCode loads everything.
@@ -565,15 +575,18 @@ def install_notes(root: Path, profile: dict[str, Any]) -> list[str]:
 
 
 def same_path(configured: str, path: Path) -> bool:
-    """Return True when *configured* names *path* the way OpenCode reads it.
+    """Tell whether an OpenCode variable names a path, as OpenCode reads it.
 
-    *configured* is the value of an OpenCode environment variable such as
-    ``OPENCODE_CONFIG_DIR`` (a folder) or ``OPENCODE_CONFIG`` (a file).
-    OpenCode does not expand ``~`` and resolves a relative path against its
-    own working directory, so only an absolute path can name *path*.
+    OpenCode does not expand ``~``, and it reads a relative path from its own
+    working folder, so only an absolute value can name the path.
+
+    Args:
+        configured: The variable's value, such as that of ``OPENCODE_CONFIG_DIR`` or
+            ``OPENCODE_CONFIG``.
+        path: The path.
 
     Returns:
-        ``False`` for any relative path.
+        False for any relative value.
     """
     named = Path(configured)
     if not named.is_absolute():

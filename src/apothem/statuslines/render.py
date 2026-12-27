@@ -26,13 +26,13 @@ PowerShell, bash, and IDE harness terminals regardless of code-page.
 
 Plans-root resolution (harness-agnostic, no harness path hardcoded):
 
-1. ``$LLM_PLAN_SUITES_DIR`` when set — the operator override.
+1. ``$LLM_PLAN_SUITES_DIR`` when set — the user override.
 2. ``<workspace.project_dir>/.apothem/plans/`` from the stdin payload — the
    canonical project-local plans tree per the plans-locality discipline.
 3. ``<cwd>/.apothem/plans/`` when no payload is supplied — the interactive
    fallback.
 
-``.apothem/plans/`` is the sole tree this renderer reads. An operator holding
+``.apothem/plans/`` is the sole tree this renderer reads. A user holding
 a legacy ``.plans/`` tree upgrades it with ``apothem migrate-workspace``;
 until they do, the statusline reports no active suite.
 
@@ -85,7 +85,7 @@ _PLANS_CHILD: Final[str] = "plans"
 # Cap on the rendered sprint-goal substring so the statusline stays
 # bounded across narrow terminal widths. PHASE.md Sprint Goal sentences
 # regularly exceed 200 characters; the truncation preserves enough
-# context for the operator to recognize the goal without dominating the
+# context for the user to recognize the goal without dominating the
 # statusline.
 _SPRINT_GOAL_CHARLIMIT: Final[int] = 80
 
@@ -95,7 +95,7 @@ _SPRINT_GOAL_CHARLIMIT: Final[int] = 80
 _PHASE_POINTER_CHARLIMIT: Final[int] = 60
 
 # Environment override for the plans root. When set, it wins over the
-# stdin payload's project-local resolution — the operator escape hatch.
+# stdin payload's project-local resolution — the user escape hatch.
 _PLANS_DIR_ENV: Final[str] = "LLM_PLAN_SUITES_DIR"
 
 # A folder under the plans root is a plan suite when it holds one of these.
@@ -284,11 +284,11 @@ def _payload_project_dir(payload: dict[str, object]) -> str | None:
 def _resolve_plans_dir(payload: dict[str, object]) -> Path:
     """Resolve the plans root, harness-agnostic and project-local.
 
-    Resolution order: the ``LLM_PLAN_SUITES_DIR`` operator override, then the
+    Resolution order: the ``LLM_PLAN_SUITES_DIR`` user override, then the
     payload's ``workspace.project_dir`` resolved to the canonical
     ``.apothem/plans`` tree, then the current working directory resolved the
     same way as the interactive fallback. The canonical project-local plans
-    home is ``<project-root>/.apothem/plans``; an operator with a legacy
+    home is ``<project-root>/.apothem/plans``; a user with a legacy
     ``.plans`` tree upgrades it via ``apothem migrate-workspace``. No harness
     config path is ever hardcoded.
     """
@@ -329,9 +329,13 @@ def _record_with(handler_name: str, function: str, payload: dict[str, object]) -
 
 
 def record_usage(payload: dict[str, object]) -> bool:
-    """Save the payload's usage windows for the usage-pause hook; never raises.
+    """Save the usage figures for the hook that pauses at a limit. Never raises.
 
-    With the pause off for every window the handler deletes the saved file instead.
+    With the pause off for every window the handler deletes the saved file
+    instead.
+
+    Args:
+        payload: The status line's JSON input.
 
     Returns:
         True when a record was written; False when nothing was, for example when the
@@ -343,9 +347,10 @@ def record_usage(payload: dict[str, object]) -> bool:
 
 
 def record_context_window(payload: dict[str, object]) -> bool:
-    """Save the session's measured context window for the compaction tracker.
+    """Save the context window's size for the compaction hook. Never raises.
 
-    Never raises.
+    Args:
+        payload: The status line's JSON input.
 
     Returns:
         True when a record was written; False when nothing was, for example when the
@@ -359,7 +364,10 @@ def record_context_window(payload: dict[str, object]) -> bool:
 
 
 def gather(plans_dir: Path) -> StatuslineParts | None:
-    """Walk the plans tree at ``plans_dir`` and assemble the statusline values.
+    """Read the values to show from the most recent plan suite.
+
+    Args:
+        plans_dir: The folder that holds the plan suites.
 
     Returns:
         The values to show, with empty ones where a file could not be read, or None when
@@ -486,7 +494,7 @@ def main() -> int:
     except Exception as exc:
         # Outermost boundary. The harness reads stdout as the rendered
         # statusline; never leak a traceback or non-zero exit. Emit a
-        # degraded marker naming the failure class so the operator can
+        # degraded marker naming the failure class so the user can
         # diagnose without losing the statusline surface.
         sys.stdout.write(f"[statusline error: {type(exc).__name__}]\n")
     return 0

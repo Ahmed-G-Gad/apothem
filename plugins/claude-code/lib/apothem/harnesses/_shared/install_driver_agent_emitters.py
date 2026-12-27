@@ -100,11 +100,14 @@ class AgentEmitter:
     exclude: frozenset[str] = frozenset()
 
     def target_name(self, source_path: Path) -> str:
-        """Return the file name the emission writes for *source_path*.
+        """Return the name of the file written for one agent.
+
+        Args:
+            source_path: The agent's source file.
 
         Returns:
-            The source's own name, or its stem with the emitter's extension when it sets
-            one.
+            The source's own name, or its stem with the emitter's extension when there
+            is one.
         """
         if self.target_extension is None:
             return source_path.name

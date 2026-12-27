@@ -43,7 +43,13 @@ from resolve_root import (  # noqa: E402
 
 @dataclass(frozen=True)
 class Check:
-    """Single chaos-pass result."""
+    """One check and how it came out.
+
+    Attributes:
+        name: The kind of check, and the hook it ran.
+        passed: Whether the hook answered as it should.
+        detail: What it answered, in a few words.
+    """
 
     name: str
     passed: bool
@@ -119,13 +125,19 @@ def _extract_envelope(text: str) -> dict[str, object] | None:
 def run_hook_command(
     command: str, hook_args: list[str], shell: str, cwd: Path
 ) -> tuple[int, str, str]:
-    """Run a configured hook command string under its declared shell.
+    """Run one configured hook command the way its settings entry asks.
 
-    Returns ``(-1, "", "shell-not-installed: <shell>")`` when the shell
-    binary is absent on the host (e.g., ``powershell`` on a POSIX runner,
-    or ``bash`` on a stripped-down Windows runner). The caller treats the
-    sentinel as a "skipped" check rather than a hard failure: chaos_pass
-    is a fail-open envelope-shape verifier, not a shell-availability gate.
+    A shell this machine does not have gives ``(-1, "", "shell-not-installed:
+    <shell>")``, for example ``powershell`` on Linux. The caller counts that as
+    skipped, because this script checks what the hooks answer and not which
+    shells are installed.
+
+    Args:
+        command: The entry's ``command``.
+        hook_args: Its ``args``. When there are any, *command* is a program and runs
+            without a shell.
+        shell: Its shell, ``powershell`` or ``bash``.
+        cwd: The folder to run it in.
 
     Returns:
         The exit code, standard output and standard error.
@@ -386,7 +398,10 @@ def run(root: Path, content_root: Path | None = None) -> list[Check]:
 
 
 def report(results: list[Check]) -> int:
-    """Render results to stdout and return an exit code.
+    """Print one line per check and the totals.
+
+    Args:
+        results: The checks :func:`run` returned.
 
     Returns:
         0 when every check passed, 1 otherwise.

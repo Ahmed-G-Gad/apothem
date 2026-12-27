@@ -2,9 +2,9 @@
 
 These tests exercise the harness against committed fixtures: a
 conformant `pass.md` whose structural signature is stable and whose
-output shape is complete, and a deliberately perturbed `fail.md` whose
-terminal next-step block has been removed. The perturbed fixture must
-fail the harness — the regression guarantee task the harness exists for.
+output shape is complete, and a `fail.md` that lacks the terminal next-step
+block on purpose. The harness must fail the second one, which is the
+regression it exists to catch.
 """
 
 from __future__ import annotations

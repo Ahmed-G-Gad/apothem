@@ -5,7 +5,7 @@ Both vendors read hooks from small JSON files in a folder of their own
 one Apothem-owned file there, ``apothem.json``, and puts the dispatcher in a support
 tree under ``<project>/.apothem/support/<harness>/hooks/``. These tests drive the
 real manifest with the user home isolated per test (``tests/conftest.py``) and
-assert the exact bytes written, that the operator's own files and entries survive
+assert the exact bytes written, that the user's own files and entries survive
 every step, and that an uninstall finds Apothem's entries by what their command
 runs, with or without an install record.
 """
@@ -33,7 +33,18 @@ _SRC = Path(install_driver.APOTHEM_SRC)
 
 @dataclass(frozen=True)
 class Spec:
-    """What differs between the two vendors' hook files."""
+    """What differs between the two vendors' hook files.
+
+    Attributes:
+        public_id: The adapter's public id.
+        package_key: Its key in the propagation manifest.
+        contract: The dispatcher's ``--contract`` value.
+        hook_file: Apothem's hook file, relative to the project.
+        support: The folder of the dispatcher, relative to the project.
+        template: The template the hook file is rendered from.
+        events: The events it registers, in order.
+        sibling: A hook file of the user's beside it, relative to the project.
+    """
 
     public_id: str
     package_key: str
@@ -126,7 +137,7 @@ def _commands(spec: Spec, doc: dict[str, object]) -> list[str]:
 
 
 def _operator_file(spec: Spec, project: Path) -> dict[str, object]:
-    """Write an `apothem.json` the operator added a hook to, and return it."""
+    """Write an `apothem.json` the user added a hook to, and return it."""
     if spec.is_list:
         operator: dict[str, object] = {
             "version": "v1",
@@ -146,7 +157,7 @@ def _operator_file(spec: Spec, project: Path) -> dict[str, object]:
 
 
 def _write_sibling(spec: Spec, project: Path) -> bytes:
-    """Write a hook file of the operator's own beside Apothem's and return its bytes."""
+    """Write a hook file of the user's own beside Apothem's and return its bytes."""
     sibling = project / spec.sibling
     sibling.parent.mkdir(parents=True, exist_ok=True)
     body = (
@@ -158,7 +169,7 @@ def _write_sibling(spec: Spec, project: Path) -> bytes:
     return sibling.read_bytes()
 
 
-# --- what is written -------------------------------------------------------------
+# What is written
 
 
 @SPECS
@@ -329,7 +340,7 @@ def test_the_registration_works_when_it_is_run_the_way_the_vendor_runs_it(
 def test_the_registered_commands_stay_silent_and_fail_open(
     spec: Spec, tmp_path: Path
 ) -> None:
-    # A hook that cannot read its input, or that an operator switched off, must
+    # A hook that cannot read its input, or that a user switched off, must
     # still exit 0 and say nothing the vendor could mistake for a decision.
     project = _project(tmp_path)
     _adapter(spec).install({}, project=project)
@@ -366,7 +377,7 @@ def test_the_registered_commands_stay_silent_and_fail_open(
         assert disabled.stdout == ""
 
 
-# --- the operator's files and entries ---------------------------------------------
+# The user's files and entries
 
 
 @SPECS
@@ -516,7 +527,7 @@ def test_an_edited_file_is_backed_up_before_it_is_replaced(
     assert _load(spec, project)["hooks"]
 
 
-# --- preview and verify ------------------------------------------------------------
+# Preview and verify
 
 
 @SPECS
@@ -560,7 +571,7 @@ def test_verify_reads_the_registration(spec: Spec, tmp_path: Path) -> None:
     assert adapter.verify(project=project) is False
 
 
-# --- the manifest ------------------------------------------------------------------
+# The manifest
 
 
 @SPECS

@@ -12,10 +12,13 @@ _HARNESS_NAME: str = "claude_code"
 
 
 def recorded_marketplace(harness_root: Path) -> Path:
-    """Return the plugin's marketplace folder the latest install recorded.
+    """Return the marketplace folder that the latest install recorded.
 
-    With no readable record it is the one in ``<harness_root>/.apothem`` (see
+    Without a readable record it is the one in ``<harness_root>/.apothem`` (see
     :func:`apothem.harnesses.claude_code.plugin.recorded_marketplace`).
+
+    Args:
+        harness_root: The Claude Code folder.
 
     Returns:
         The folder, which may no longer exist.

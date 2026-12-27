@@ -106,6 +106,11 @@ pytestmark = pytest.mark.skipif(_NODE is None, reason="node is not on PATH")
 
 
 def _run(tmp_path: Path, command_id: str, **state: object) -> dict:
+    """Run a command of the extension in Node with a stand-in for VS Code.
+
+    *state* changes what the stand-in answers. The result is what the extension
+    did with it.
+    """
     stub_dir = tmp_path / "node_modules" / "vscode"
     stub_dir.mkdir(parents=True, exist_ok=True)
     (stub_dir / "index.js").write_text(_VSCODE_STUB, encoding="utf-8")

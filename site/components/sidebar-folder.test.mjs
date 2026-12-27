@@ -24,6 +24,7 @@ import { SidebarProvider } from 'fumadocs-ui/components/sidebar/base';
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(SITE, 'node_modules', '.cache', 'sidebar-folder-test', 'sidebar-folder.mjs');
 
+/** Bundle the component with esbuild and import it; the query string avoids Node's module cache. */
 async function loadComponent() {
   mkdirSync(dirname(OUT), { recursive: true });
   await build({
@@ -42,6 +43,7 @@ async function loadComponent() {
 
 const { DisclosureFolder, runsAnimation } = await loadComponent();
 
+/** The HTML of an "Install" folder with one page under it, on the page at `pathname`. */
 function render({ defaultOpen, pathname = '/ja/docs/other' }) {
   const item = {
     type: 'folder',
@@ -62,18 +64,21 @@ function render({ defaultOpen, pathname = '/ja/docs/other' }) {
   return renderToString(tree);
 }
 
+/** The attributes of an opening tag; one without a value is "". */
 function attrs(tag) {
   const out = {};
   for (const m of tag.matchAll(/\s([\w:-]+)(?:="([^"]*)")?/g)) out[m[1]] = m[2] ?? '';
   return out;
 }
 
+/** The attributes of the first button, which opens and closes the folder. */
 function toggle(html) {
   const tag = html.match(/<button\b[^>]*>/)?.[0];
   assert.ok(tag, 'no toggle button in the rendered folder');
   return attrs(tag);
 }
 
+/** The attributes of the element with this `id`, or null when the page has none. */
 function elementById(html, id) {
   const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const tag = html.match(new RegExp(`<[a-z]+\\b[^>]*\\sid="${escaped}"[^>]*>`))?.[0];

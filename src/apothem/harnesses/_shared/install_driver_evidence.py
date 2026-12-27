@@ -64,19 +64,23 @@ def _native_config_parses(target: Path) -> bool:
 
 
 def listed_in_record(harness_name: str, root: Path, target: Path) -> bool:
-    """Return True when an install record in place at *root* lists *target*.
+    """Tell whether an install record in place lists a file.
 
-    A record under another spelling of the folder counts, also before the first
-    install under *root*'s own (see :func:`recorded_files`), and so does an
-    older record of an install in place: a later install can have left a file
-    out that still holds Apothem's block. An unreadable ledger reads as
-    listed, as :func:`install_driver_blocks.install_may_be_open` reads it as
-    open: nothing then shows that the install is gone, so the file's marker
-    pair keeps counting, and the uninstall reaches the ledger and reports it
-    instead of finding nothing installed.
+    A record under another spelling of the folder counts too, even before the
+    first install under this one (see :func:`recorded_files`). So does an older
+    record of an install in place, because a later install can leave out a file
+    that still holds Apothem's block.
+
+    Args:
+        harness_name: The adapter's folder name.
+        root: The folder the harness is installed in.
+        target: The file.
 
     Returns:
-        Whether the record lists it; ``True`` also when the ledger cannot be read.
+        True also when the ledger cannot be read, as for
+        :func:`install_driver_blocks.install_may_be_open`: nothing then shows that the
+        install is gone. The file's marker pair keeps counting, and the uninstall
+        reports the ledger instead of finding nothing installed.
     """
     try:
         return str(target) in recorded_files(harness_name, root)
@@ -93,7 +97,7 @@ def block_prior(harness_name: str, root: Path, target: Path) -> PriorOwnership:
     do (:func:`listed_in_record`): under every spelling of the folder, an
     unreadable ledger counting as a record. Otherwise an install that no
     record at *root* precedes, or whose newest record leaves the file out,
-    would read a marker pair in code there as text of the operator's and add a
+    would read a marker pair in code there as text of the user's and add a
     second block, while the uninstall takes that pair for Apothem's block.
     :data:`LEGACY_OWNERSHIP` stands for a record that lists the file.
     """
@@ -103,10 +107,15 @@ def block_prior(harness_name: str, root: Path, target: Path) -> PriorOwnership:
 def entry_prior(
     mode: str, harness_name: str, root: Path, target: Path
 ) -> PriorOwnership:
-    """Return what Apothem owned in *target*, which an entry of *mode* writes.
+    """Return what Apothem already owned in a file that an install writes.
 
-    A managed-block file (``sentinel_merge``) reads :func:`block_prior`, any
-    other file :func:`install_driver_prior.prior_ownership`.
+    Args:
+        mode: The install mode. ``sentinel_merge``, a managed-block file, reads
+            :func:`block_prior`; any other reads
+            :func:`install_driver_prior.prior_ownership`.
+        harness_name: The adapter's folder name.
+        root: The folder the harness is installed in.
+        target: The file.
 
     Returns:
         The entries Apothem owned there, or the value that marks a record from before
@@ -131,7 +140,7 @@ def _carries_managed_block(
     the uninstall then runs, leaves that file as it is and names it, and once
     the install is closed the file no longer reads as installed. A marker
     pair no rule can place (see :func:`uncertain_block`), such as Apothem's
-    block in a code block of the operator's, counts only while the current
+    block in a code block of the user's, counts only while the current
     install record lists the file (*listed*, which an unreadable ledger
     passes): a file Apothem never wrote may quote the markers in a code
     example. The markers are ASCII, so a file
@@ -172,7 +181,7 @@ def _entry_proves_install(
     ``ownership_class`` of ``apothem-owned`` says Apothem *manages* the path,
     not that Apothem *created* it: ``~/.claude/agents/``, ``~/.qwen/skills/``,
     and their siblings are surfaces the harness itself offers for
-    operator-authored content, so their existence proves nothing. Neither does a
+    user-authored content, so their existence proves nothing. Neither does a
     ``write_text`` target on a vendor-owned config file such as
     ``~/.claude/settings.json``, which the harness writes for its own use.
     """

@@ -25,6 +25,7 @@ pytestmark = pytest.mark.skipif(_NODE is None, reason="node is not on PATH")
 
 
 def _run(args: list[str], env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run the npm launcher with only *env* as its variables."""
     assert _NODE is not None
     return subprocess.run(
         [_NODE, str(_SHIM), *args],
@@ -37,6 +38,7 @@ def _run(args: list[str], env: dict[str, str]) -> subprocess.CompletedProcess[st
 
 
 def _base_env(home: Path) -> dict[str, str]:
+    """Return the host's variables with *home* as the home and this Python named."""
     env = {
         key: value
         for key, value in os.environ.items()

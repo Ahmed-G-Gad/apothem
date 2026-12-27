@@ -79,7 +79,7 @@ while (( $# > 0 )); do
     esac
 done
 
-# Print one error line and exit 1.
+# fail TEXT — print TEXT as one error line and exit 1.
 fail() { printf 'verify-provenance: %s\n' "$*" >&2; exit 1; }
 
 [[ -n "${GIT_REPO}" ]] || GIT_REPO="https://github.com/${GITHUB_REPO}"
@@ -117,9 +117,9 @@ fi
 layers_run=0
 layers_ok=""
 layers_skipped=""
-# Count a layer that passed and add its name to the summary.
+# ran_layer NAME — count a layer that passed and add NAME to the summary.
 ran_layer() { layers_run=$((layers_run + 1)); layers_ok+="${layers_ok:+, }$1"; }
-# Add a layer that did not run to the summary.
+# skipped_layer NAME — add NAME, a layer that did not run, to the summary.
 skipped_layer() { layers_skipped+="${layers_skipped:+, }$1"; }
 
 # Layer 1: the maintainer's signature on the release tag. Only the tag and
@@ -130,6 +130,8 @@ if command -v git >/dev/null 2>&1; then
     printf 'verify-provenance: layer 1 — git verify-tag\n' >&2
     scratch="$(mktemp -d)"
     trap 'rm -rf -- "${scratch}"' EXIT
+    # sgit ARGS — run git with ARGS on the scratch repository, with no fsmonitor
+    # program and no ext:: transport.
     sgit() {
         (cd -- "${scratch}" && GIT_CEILING_DIRECTORIES="${scratch}" \
             git --git-dir="${scratch}/tag.git" -c core.fsmonitor= \
@@ -175,7 +177,8 @@ else
     skipped_layer "tag signature (git not found)"
 fi
 
-# The bundle that signs one asset: the current name, else the legacy one.
+# bundle_for ASSET — print the name of the bundle that signs ASSET,
+# ASSET.cosign.bundle, else ASSET.sig; print nothing when neither is there.
 bundle_for() {
     if [[ -f "$1.cosign.bundle" ]]; then
         printf '%s\n' "$1.cosign.bundle"
@@ -219,11 +222,8 @@ else
     skipped_layer "cosign signatures (cosign not found)"
 fi
 
-# Layer 3: the sha256 manifest of the platform archives. Each line must name
-# one of this release's three archive names, so no path the manifest names
-# (an absolute or ../ path, a device, a FIFO) is ever opened; only those
-# files are hashed. `sha256sum` is absent on macOS, where `shasum -a 256` is
-# the equivalent.
+# sha256_of FILE — print FILE's SHA-256 hex digest with sha256sum, else with
+# shasum (macOS has no sha256sum); return 1 when neither is there.
 sha256_of() {
     if command -v sha256sum >/dev/null 2>&1; then
         sha256sum -- "$1" | cut -d' ' -f1
@@ -233,6 +233,11 @@ sha256_of() {
         return 1
     fi
 }
+
+# Layer 3: the sha256 manifest of the platform archives. Each line must name
+# one of this release's three archive names, so no path the manifest names
+# (an absolute or ../ path, a device, a FIFO) is ever opened; only those
+# files are hashed.
 if [[ -f SHA256SUMS ]]; then
     printf 'verify-provenance: layer 3 — sha256 manifest\n' >&2
     tag_re="${TAG//./\\.}"

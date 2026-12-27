@@ -4,14 +4,12 @@
 AI-instruction surfaces — ``AGENTS.md``, ``CLAUDE.md``, and
 ``.github/copilot-instructions.md`` — still carry the same shared claims. It
 ships as a standalone entry point (``python -m apothem.audit.scan_ai_surfaces``)
-with no importers, and it therefore had **no test coverage at all**: the suite
-passed without executing one line of it.
+with no importers, so only its own tests run it.
 
-These tests are characterization tests, not specification tests. They pin the
-scanner's *current* behavior so the module can be refactored against a real
-green-before / green-after baseline. Where current behavior is surprising, the
-test says so in its docstring rather than quietly asserting the surprise as
-intent.
+These tests are characterization tests, not specification tests. They pin what
+the scanner does, so that the module can be refactored against a green-before /
+green-after baseline. Where that behavior is surprising, the test says so in its
+docstring rather than quietly asserting the surprise as intent.
 
 Scope. Three layers. The parsing and presence-detection core (pure functions
 over strings), the per-surface scan (the one layer that touches the
@@ -60,9 +58,9 @@ def _section(
 ) -> CanonicalSection:
     """Build a section descriptor with only the fields detection reads.
 
-    Post-conditions: ``slug`` / ``display`` / ``is_shared`` carry filler
-    values — the presence heuristic never consults them, so pinning them
-    would over-constrain the test.
+    ``slug``, ``display`` and ``is_shared`` carry filler values: the presence
+    heuristic never consults them, so pinning them would over-constrain the
+    test.
     """
     return CanonicalSection(
         slug="sample",
@@ -73,7 +71,7 @@ def _section(
     )
 
 
-# --- parse_headings ---------------------------------------------------------
+# Parse_headings
 
 
 def test_parse_headings_empty_content_yields_nothing() -> None:
@@ -117,7 +115,7 @@ def test_parse_headings_line_numbers_are_one_based() -> None:
     assert blocks[0].line_start == 2
 
 
-# --- heading_text_matches ---------------------------------------------------
+# Heading_text_matches
 
 
 def test_heading_text_matches_is_case_insensitive_substring() -> None:
@@ -135,7 +133,7 @@ def test_heading_text_matches_empty_keywords_never_matches() -> None:
     assert not heading_text_matches("Anything", ())
 
 
-# --- body_signature_count ---------------------------------------------------
+# Body_signature_count
 
 
 def test_body_signature_count_is_case_sensitive() -> None:
@@ -153,7 +151,7 @@ def test_body_signature_count_counts_distinct_signatures_not_occurrences() -> No
     assert body_signature_count("MUST and SHOULD", ("MUST", "SHOULD")) == 2
 
 
-# --- detect_section_presence ------------------------------------------------
+# Detect_section_presence
 
 
 def test_detect_presence_heading_keyword_wins() -> None:
@@ -211,7 +209,7 @@ def test_detect_presence_signature_outside_any_heading_reports_placeholder() -> 
 
 
 def test_detect_presence_no_keyword_and_no_signature_is_absent() -> None:
-    """Neither signal anywhere means the section is genuinely absent."""
+    """Neither signal anywhere means the section is absent."""
     content = "# Unrelated\nplain prose\n"
 
     verdict = detect_section_presence(_section(), parse_headings(content), content)
@@ -224,7 +222,7 @@ def test_detect_presence_on_empty_document_is_absent() -> None:
     assert detect_section_presence(_section(), [], "") == PRESENCE_ABSENT
 
 
-# --- scan_surface -----------------------------------------------------------
+# Scan_surface
 
 
 def _descriptor(path: str = "AGENTS.md") -> SurfaceDescriptor:
@@ -235,8 +233,8 @@ def _descriptor(path: str = "AGENTS.md") -> SurfaceDescriptor:
 def test_scan_surface_missing_file_is_absent(tmp_path: Path) -> None:
     """A surface that does not exist scans as absent with no digest.
 
-    Post-conditions: every canonical section is marked absent, so the
-    downstream authoring plan sees a complete gap rather than a partial one.
+    Every canonical section is marked absent, so the plan built from the scan
+    sees a complete gap rather than a partial one.
     """
     scan = scan_surface(_descriptor(), tmp_path)
 
@@ -294,7 +292,7 @@ def test_scan_surface_digest_is_content_addressed(tmp_path: Path) -> None:
     assert first.sha256 == second.sha256
 
 
-# --- coherence --------------------------------------------------------------
+# Coherence
 
 
 def _scan(content: str, path: str = "AGENTS.md") -> SurfaceScan:
@@ -419,7 +417,7 @@ def test_build_coherence_map_keys_each_unordered_pair_once() -> None:
     assert "AGENTS.md__vs__CLAUDE.md" in coherence
 
 
-# --- build_authoring_plan ---------------------------------------------------
+# Build_authoring_plan
 
 
 def _absent_scan(path: str, *, mandatory: bool) -> SurfaceScan:
@@ -450,10 +448,10 @@ def test_authoring_plan_absent_mandatory_surface_is_authored() -> None:
 
 
 def test_authoring_plan_absent_optional_surface_defers_to_opt_in() -> None:
-    """A missing optional surface waits for the operator to opt in.
+    """A missing optional surface waits for the user to opt in.
 
     The scanner never authors an optional surface unprompted — that would
-    install a file the operator never asked for.
+    install a file the user never asked for.
     """
     plan = build_authoring_plan([_absent_scan(".cursorrules", mandatory=False)], {})
 

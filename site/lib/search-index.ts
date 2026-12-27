@@ -1,4 +1,9 @@
 // Builds the search index of each language.
+//
+// The build writes one file per language, served at `/api/search/<locale>`, and the
+// browser searches it. Fumadocs' `createFromSource` would write one file for all
+// twelve languages instead, which is larger than the 100 MB GitHub Pages allows per
+// file.
 
 import { source } from '@/lib/source';
 import {
@@ -9,42 +14,18 @@ import {
 import { pageToIndex } from '@/lib/search-index-core';
 
 /**
- * Per-locale static search-index construction.
+ * The Orama language (its stemmer and tokenizer) of each locale; {@link languageFor}
+ * names the ones of English and Spanish itself.
  *
- * The site is `output: 'export'`, so each locale's search index is emitted as a
- * static file at build time and queried client-side. Fumadocs' `createFromSource`
- * emits ONE combined index keyed by all twelve cohort locales — a single file
- * that, with the full English fallback tree indexed per locale, grows past
- * GitHub Pages' hard 100 MB per-file limit, so the CDN refuses to serve it and
- * client search fails outright.
+ * Orama derives a language from a bare ISO code, but does not know `ko`, `hi`, `ar`,
+ * `id` or the hyphenated `pt-br`, and the build stops with `LANGUAGE_NOT_SUPPORTED` on
+ * a language it does not know. So every locale is mapped by name.
  *
- * This module instead builds a SINGLE-locale index per locale: `getPages(locale)`
- * yields only that locale's resolved page set, each page is transformed to an
- * `AdvancedIndex` entry, and `createSearchAPI('advanced', …)` produces a
- * non-i18n index whose `staticGET`/`export()` emits one small file per locale
- * (served at `/api/search/<locale>`). No single file approaches the limit.
- */
-
-/**
- * Per-locale Orama language (stemmer/tokenizer) selection.
- *
- * Orama auto-derives a tokenizer from a bare ISO code (`es` -> Spanish), but it
- * has no built-in tokenizer for several routed codes — `zh-cn`, `ja`, `ko`,
- * `hi`, `ar`, and `id` are unrecognized, and the kebab `pt-br` is not the bare
- * `pt` ISO code Orama expects. Each entry below is mapped explicitly so the
- * static index build is deterministic and never aborts with
- * `LANGUAGE_NOT_SUPPORTED`.
- *
- * `pt-br`/`fr`/`de`/`ru` map to their Orama built-in stemmers
- * (`portuguese`/`french`/`german`/`russian`). Mandarin (`zh-cn`) and Japanese
- * (`ja`) — the two scripts with no word boundaries that the English tokenizer
- * cannot segment — use the dedicated CJK tokenizers from `@orama/tokenizers`
- * (see {@link CJK_TOKENIZER}); they are wired as a custom Orama tokenizer
- * rather than a `language` string. Korean, Arabic, Hindi, and Indonesian have
- * no dedicated tokenizer in `@orama/tokenizers`, so they map to the English
- * tokenizer: their seeded pages are dominated by Latin-script search tokens
- * (the `apothem` name, CLI commands, flags, and code) that the English
- * tokenizer indexes correctly.
+ * Portuguese, French, German and Russian use their own stemmers. Korean, Arabic, Hindi
+ * and Indonesian have no tokenizer in `@orama/tokenizers` and use the English one,
+ * which indexes the words most searches there look for: `apothem`, commands, flags
+ * and code. Chinese and Japanese have a tokenizer of their own (see
+ * {@link CJK_TOKENIZER}).
  */
 const LOCALE_LANGUAGE: Record<string, string> = {
   'pt-br': 'portuguese',
@@ -58,13 +39,11 @@ const LOCALE_LANGUAGE: Record<string, string> = {
 };
 
 /**
- * Locales served by a dedicated `@orama/tokenizers` CJK tokenizer. Mandarin
- * and Japanese have no whitespace word boundaries, so the English tokenizer
- * indexes whole runs as single tokens and search misses every interior term;
- * the script-aware tokenizers segment them correctly. The factory is imported
- * lazily so the (native-ish) tokenizer modules load only for the two locales
- * that need them, and the result is cached per locale across the per-locale
- * index builds.
+ * The locales with a tokenizer of their own from `@orama/tokenizers`.
+ *
+ * Chinese and Japanese put no spaces between words, so the English tokenizer takes a
+ * whole run of text as one word and a search misses every word inside it. Each
+ * tokenizer is imported when its locale is built, not before.
  */
 const CJK_TOKENIZER: Record<string, () => Promise<{ createTokenizer: () => unknown }>> =
   {
@@ -72,8 +51,10 @@ const CJK_TOKENIZER: Record<string, () => Promise<{ createTokenizer: () => unkno
     ja: () => import('@orama/tokenizers/japanese'),
   };
 
+/** A tokenizer as Fumadocs' search options take it. */
 type OramaTokenizer = NonNullable<AdvancedOptions['tokenizer']>;
 
+/** The tokenizers loaded so far, by locale. */
 const _tokenizerCache = new Map<string, OramaTokenizer>();
 
 /**
@@ -107,11 +88,8 @@ function languageFor(locale: string): string | undefined {
 }
 
 /**
- * Transform a Fumadocs page into an `AdvancedIndex` entry. Thin adapter over
- * {@link pageToIndex} (in `lib/search-index-core.ts`) that fixes the input type
- * to the `source.getPages()` element shape; the resolution logic — including
- * the intentional fail-fast throw on a page with no structured data — lives in
- * `pageToIndex` so it is unit-tested without loading the MDX `source` pipeline.
+ * The search entry of one page of the content loader: {@link pageToIndex} with the
+ * type of `source.getPages()`.
  */
 async function buildIndex(
   page: ReturnType<typeof source.getPages>[number],

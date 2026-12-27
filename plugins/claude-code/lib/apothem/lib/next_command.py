@@ -111,7 +111,12 @@ def fill_commands(
 ) -> str:
     """Return *text* with each ``ANY_*`` command replaced by the whole one.
 
-    *profile* goes into an update only: ``uninstall`` takes no profile.
+    Args:
+        text: A message that may hold ``ANY_*`` commands.
+        harness: The harness id each command gets.
+        project: The project folder each command gets. The default adds none.
+        profile: The profile file an update gets; ``uninstall`` takes no profile. The
+            default adds none.
 
     Returns:
         The text; unchanged when it holds no such command.

@@ -16,7 +16,7 @@ _HARNESS_NAME: str = "kiro"
 RELATIVE_TARGET: Path = Path(".kiro") / "steering" / "apothem-rules.md"
 
 # The apothem-rules ``sentinel_merge`` steering anchor is cleaned by the shared
-# driver, which strips only Apothem's managed block (operator prose survives),
+# driver, which strips only Apothem's managed block (user prose survives),
 # deletes an Apothem-only file, and backs the file up under the Apothem backup
-# root — no whole-file ``.bak`` sibling is left beside the operator's file.
+# root — no whole-file ``.bak`` sibling is left beside the user's file.
 uninstall = make_project_scope_uninstall(_HARNESS_NAME, relative_target=RELATIVE_TARGET)

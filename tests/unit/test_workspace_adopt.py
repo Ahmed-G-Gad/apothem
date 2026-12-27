@@ -19,6 +19,7 @@ _DAY = date(2026, 12, 22)
 
 
 def _project(tmp_path: Path) -> Path:
+    """Write a project with two planning files and three others, and return it."""
     project = tmp_path / "proj"
     project.mkdir()
     (project / "PLAN.md").write_text("# plan\n", encoding="utf-8")
@@ -54,6 +55,7 @@ def _names(items: list[adoption.AdoptionItem]) -> set[str]:
 
 
 def _memory(home: Path, project: Path) -> Path:
+    """Write the memory that Claude Code keeps for *project*, and return its folder."""
     folder = (
         home
         / ".claude"

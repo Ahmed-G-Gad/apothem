@@ -38,6 +38,7 @@ def plugin_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def engine_root(
     tmp_path_factory: pytest.TempPathFactory, _isolate_session_home: None
 ) -> Path:
+    """Install Claude Code's files once, without its CLI, and return their folder."""
     root = tmp_path_factory.mktemp("home") / ".claude"
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv(claude_plugin.CLI_ENV, claude_plugin.CLI_OFF)

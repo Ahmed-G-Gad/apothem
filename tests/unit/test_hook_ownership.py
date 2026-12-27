@@ -1,10 +1,9 @@
 """Apothem owns only the hook handlers that run its own installed scripts.
 
-Hook ownership used to be decided by substring: any handler mentioning
-``hooks/dispatch.py`` or ``conformity/gate.py`` anywhere was treated as
-Apothem's and replaced on install and deleted on uninstall, taking operator
-hooks in their own projects with it. Ownership is now the materialized path
-under the harness root (or Apothem's module spellings), so a foreign
+Ownership decided by a substring would take any handler that mentions
+``hooks/dispatch.py`` or ``conformity/gate.py`` for Apothem's, replace it on
+install and delete it on uninstall, a user's hooks for their own projects
+included. Ownership is the materialized path under the harness root (or Apothem's module spellings), so a foreign
 ``/other/hooks/dispatch.py`` survives both directions.
 """
 
@@ -28,6 +27,7 @@ _FOREIGN_SCRIPT = {"type": "command", "command": "/usr/local/bin/my-guard.sh"}
 
 
 def _seed(harness_root: Path, legacy_handler: dict[str, object]) -> Path:
+    """Write settings with three hooks of the user's and one old hook of Apothem's."""
     harness_root.mkdir(parents=True)
     settings = harness_root / "settings.json"
     settings.write_text(

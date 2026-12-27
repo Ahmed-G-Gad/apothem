@@ -211,6 +211,7 @@ def _env(tmp_path: Path, **extra: str) -> dict[str, str]:
 def _pwsh(
     args: list[str], cwd: Path, env: dict[str, str]
 ) -> subprocess.CompletedProcess[str]:
+    """Run PowerShell without a profile and with an empty standard input."""
     assert _PWSH is not None
     return subprocess.run(
         [_PWSH, "-NoProfile", "-ExecutionPolicy", "Bypass", *args],
@@ -337,6 +338,7 @@ def _ran(marks: Path) -> list[str]:
 def _run_cmd(
     command: list[str], cwd: Path, env: dict[str, str]
 ) -> subprocess.CompletedProcess[str]:
+    """Run *command* in *cwd* with an empty standard input."""
     return subprocess.run(
         command,
         cwd=str(cwd),

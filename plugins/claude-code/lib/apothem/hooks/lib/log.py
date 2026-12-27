@@ -42,7 +42,12 @@ class HookLogger:
         self.name = name
 
     def warning(self, message: str, *args: object) -> None:
-        """Write *message* (``%``-formatted with *args*) as one stderr line."""
+        """Write one line to stderr.
+
+        Args:
+            message: The text, with ``%`` placeholders when *args* are given.
+            *args: The values for the placeholders.
+        """
         try:
             text = message % args if args else message
         except (TypeError, ValueError):
@@ -52,7 +57,12 @@ class HookLogger:
             sys.stderr.write(text + "\n")
 
     def debug(self, message: str, *args: object) -> None:
-        """Drop a debug message, as an unconfigured ``logging`` logger does."""
+        """Drop the message, as ``logging`` does without a configuration.
+
+        Args:
+            message: Not used.
+            *args: Not used.
+        """
 
 
 def get_logger(name: str) -> HookLogger:

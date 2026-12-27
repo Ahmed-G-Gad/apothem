@@ -29,7 +29,7 @@ generated reference inventory blocks, ``rules/**``,
 ``commands/**``, ``agents/**``, ``skills/**``, ``.plans/**``, ``tests/**``,
 ``scripts/**``, every ``*.py`` / ``*.sh`` / ``*.ps1`` source file,
 ``CLAUDE.md``, ``.github/copilot-instructions.md``. The dev-facing surface
-is permissive by design — only the general operator-facing prose is held
+is permissive by design — only the general user-facing prose is held
 to the plain-language bar. A nested git checkout below the root (a worktree,
 a submodule, a nested clone) is another repository and is skipped.
 
@@ -193,7 +193,7 @@ _CHANGELOG_END: Final[frozenset[str]] = frozenset(
 # Per-harness-page brand allowlist. A page at
 # ``site/content/docs/harnesses/<stem>.mdx``
 # is the canonical product description for that harness; brand-token
-# references to that harness are load-bearing (page title, frontmatter
+# references to that harness belong there (page title, frontmatter
 # ``description``, prose product identification, inline-code CLI paths,
 # table cells) and cannot relocate inside fenced code blocks without
 # breaking the rendered surface. The matcher exempts the brand tokens
@@ -254,7 +254,7 @@ _GENERIC_MECHANISTIC_NOUNS: Final[frozenset[str]] = frozenset({"agent", "agents"
 # ``--harness <name>`` flag values for the documentation to be useful,
 # and those flag values are the canonical adapter-package identifiers
 # under ``src/apothem/harnesses/``. References to those identifiers
-# at the README surface are load-bearing product domain — not the
+# in the README name the product — not the
 # narrative-vocabulary class the plain-language rule prohibits. The set is
 # the union of every harness-page allowlist (minus the generic mechanistic
 # nouns, which are page-scoped, never README-blanket) plus the kebab-case CLI
@@ -319,7 +319,15 @@ _PAGE_ALLOWED_BRANDS: Final[dict[str, frozenset[str]]] = {
 
 @dataclass(frozen=True)
 class Finding:
-    """One forbidden token in a user-facing prose surface."""
+    """One word in user-facing prose that readers cannot know.
+
+    Attributes:
+        path: The file, relative to the root.
+        line: The line, counted from 1.
+        match: The text that matched.
+        context: The whole line, without the blanks around it.
+        rule: The rule the finding cites.
+    """
 
     path: str
     line: int
@@ -330,7 +338,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single corpus sweep."""
+    """Aggregated walk result for a single corpus sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        scanned_count: How many files it read.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -630,6 +646,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

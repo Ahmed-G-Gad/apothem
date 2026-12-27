@@ -455,6 +455,9 @@ def also_protect_home(path: str | os.PathLike[str]) -> None:
 
     A test seam: it only adds a home and can never replace or remove the
     account's own, so no test can weaken the refusal.
+
+    Args:
+        path: The folder to treat as one more account home.
     """
     _extra_homes.append(_absolute(os.fspath(path)))
     _resolved_roots.cache_clear()
@@ -491,10 +494,18 @@ def refuse_real_home_write(
 ) -> None:
     """Raise :class:`RealHomeWriteError` for the first path that may not change.
 
-    A path may not change while pytest runs when it is at or inside a
-    protected folder (see the module docstring); with *tree* also when a
-    protected folder is at or below it. *operation* is a verb phrase for the
-    message (``write``, ``create the lock file``, ``remove``).
+    A path may not change while pytest runs when it is at or inside a protected
+    folder (see the module docstring).
+
+    Args:
+        *paths: The paths about to change. Outside pytest every one passes.
+        operation: A verb phrase for the message (``write``, ``create the lock file``,
+            ``remove``).
+        tree: The whole tree under each path changes, so a path is refused also when a
+            protected folder is at or below it.
+
+    Raises:
+        RealHomeWriteError: A path is protected. Nothing has been changed.
     """
     for path in paths:
         text = os.fspath(path)
@@ -538,11 +549,17 @@ def refuse_project_root_at_home(
     :func:`also_protect_home`, would write project files straight into that
     home. The pass calls this before its first write, so a refusal leaves the
     project untouched. Every spelling the write checks recognise counts (a link
-    to the home, a short name, a loopback admin share). Only the home itself
-    is refused: a project folder inside the home stays allowed, and one inside
-    a protected folder is refused by the write checks. *operation* names the
-    pass for the message (``install``, ``update``, ``uninstall``,
-    ``roll back``).
+    to the home, a short name, a loopback admin share). Only the home itself is
+    refused: a project folder inside the home stays allowed, and one inside a
+    protected folder is refused by the write checks.
+
+    Args:
+        project_root: The project folder of the pass, in any spelling.
+        operation: The pass, for the message (``install``, ``update``, ``uninstall``,
+            ``roll back``).
+
+    Raises:
+        RealHomeWriteError: *project_root* is a home.
     """
     text = os.fspath(project_root)
     home = _home_at(text)
@@ -564,21 +581,30 @@ def refuse_data_home_in_home(
     """Raise :class:`RealHomeWriteError` when *data_home* sits right in a home.
 
     A profile with the ``user-home`` workspace scope puts the data home at
-    ``<home>/<directory_name>``, and the name is the profile's to choose, so
-    no fixed protected folder covers it: ``.apothem`` is one, any other name
-    is not. While pytest runs, a data home whose folder is the account home
-    or a home added with :func:`also_protect_home` (any spelling
-    :func:`refuse_project_root_at_home` accepts) is refused before it is
-    created or its stores are removed. The data home itself is resolved too,
-    as the project-root check resolves a root, so one that is a link (a
-    junction on Windows) to a folder right in a home is refused as well, and
-    so is one that leads to a home itself, directly or through a chain of
-    links, whose stores would land right in that home. One that does not
-    exist yet is judged by its folder alone, and a data home written as a
-    home itself is left alone. A data home anywhere else, in a project or a
-    tool folder, is left to the write checks. *operation* is a verb phrase
-    for the message. Outside pytest it returns before any path work, so it
-    costs what :func:`active` costs.
+    ``<home>/<directory_name>``, and the name is the profile's to choose, so no
+    fixed protected folder covers it: ``.apothem`` is one, any other name is
+    not. While pytest runs, a data home whose folder is the account home or a
+    home added with :func:`also_protect_home` (any spelling
+    :func:`refuse_project_root_at_home` accepts) is refused before it is created
+    or its stores are removed.
+
+    The data home itself is resolved too, as the project-root check resolves a
+    root, so one that is a link (a junction on Windows) to a folder right in a
+    home is refused as well, and so is one that leads to a home itself, directly
+    or through a chain of links, whose stores would land right in that home. One
+    that does not exist yet is judged by its folder alone, and a data home
+    written as a home itself is left alone. A data home anywhere else, in a
+    project or a tool folder, is left to the write checks.
+
+    Outside pytest it returns before any path work, so it costs what
+    :func:`active` costs.
+
+    Args:
+        data_home: The data home about to be created or cleaned.
+        operation: A verb phrase for the message.
+
+    Raises:
+        RealHomeWriteError: *data_home* sits right in a home, or leads to one.
     """
     if not active():
         return

@@ -249,6 +249,7 @@ def _adoption_error(base: Path, exc: OSError) -> _CliUserError:
 
 
 def _rows(items: list[AdoptionItem]) -> list[dict[str, str]]:
+    """Return the JSON form of the adopted items."""
     return [
         {
             "kind": item.kind,

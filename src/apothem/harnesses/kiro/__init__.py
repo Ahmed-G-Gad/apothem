@@ -1,11 +1,11 @@
 """Apothem harness adapter for kiro — project-scope install.
 
-Materializes the Apothem rules surface into the operator-supplied
+Materializes the Apothem rules surface into the user-supplied
 project root at ``<project>/.kiro/steering/apothem-rules.md`` — a
 dedicated Apothem steering file inside Kiro's documented steering
 directory per https://kiro.dev/docs/steering/. Kiro's foundation
 steering files (``product.md``, ``tech.md``, ``structure.md``) are
-operator-authored; the adapter writes only its own ``apothem-rules.md``
+user-authored; the adapter writes only its own ``apothem-rules.md``
 steering file and never clobbers them. Kiro specs
 (``.kiro/specs/``) are out of Apothem's adapter scope.
 

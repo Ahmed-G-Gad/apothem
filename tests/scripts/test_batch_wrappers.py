@@ -5,8 +5,8 @@ full path: cmd.exe looks in the current folder before PATH for a bare
 program name, so a ``powershell.exe`` or ``powershell.bat`` placed there
 would run instead. ``install.bat`` is not a network installer: it needs the
 ``install.ps1`` beside it (a checkout or an extracted release archive) and
-stops when there is none, and the docs site no longer serves the ``.bat``
-files on their own, where one downloaded alone would run whatever
+stops when there is none, and the docs site does not serve the ``.bat``
+files on their own, because one downloaded alone would run whatever
 ``install.ps1`` sat in the download folder.
 """
 

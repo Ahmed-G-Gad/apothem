@@ -34,6 +34,7 @@ NEWLINE: Final[str] = chr(10)
 
 @pytest.fixture
 def source_tree(tmp_path: Path) -> Path:
+    """Return a small source tree with files to pack and folders to leave out."""
     root = tmp_path / "src"
     root.mkdir()
     (root / "README.md").write_text("# fixture" + NEWLINE, encoding=ENCODING)

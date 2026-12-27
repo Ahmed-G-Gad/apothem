@@ -36,6 +36,7 @@ MESSAGE = "is older than Apothem"
 
 
 def _posix_sh() -> str | None:
+    """Return a POSIX shell: the one on ``PATH``, or Git's own on Windows."""
     if sys.platform != "win32":
         return shutil.which("sh")
     git = shutil.which("git")
@@ -98,6 +99,7 @@ CASES: tuple[tuple[str | None, str, bool, bool], ...] = (
 
 
 def _case_id(case: tuple[str | None, str, bool, bool]) -> str:
+    """Name a case by the installed version, the wanted one and what must happen."""
     manifest, ref, allowed, refused = case
     have = re.search(r'version = "([^"]+)"', manifest or "")
     name = "apothem" if manifest and "apothem" in manifest else "none"
@@ -110,6 +112,7 @@ def _case_id(case: tuple[str | None, str, bool, bool]) -> str:
 def _run_sh(
     sh_name: str, home: Path, ref: str, allow: str
 ) -> subprocess.CompletedProcess[str]:
+    """Run the downgrade check of a shell script alone, with *home* and *ref*."""
     script = SCRIPTS[sh_name]
     program = (
         "die() { printf '%s\\n' \"$*\" >&2; exit 1; }\n"
@@ -190,6 +193,7 @@ def test_sh_compares_parts_too_large_for_a_number(
 def _run_ps1(
     ps1_name: str, home: Path, ref: str, *, switch: bool, env_allow: str
 ) -> subprocess.CompletedProcess[str]:
+    """Run the downgrade check of a PowerShell script alone, with *home* and *ref*."""
     script = SCRIPTS[ps1_name]
     program = "\n".join(
         (

@@ -11,6 +11,7 @@ from apothem.conformity import workspace_tree_grep as grep
 
 
 def _workspace(root: Path) -> Path:
+    """Create a ``.apothem`` folder that passes the check and return it."""
     workspace = root / ".apothem"
     for name in ("plans", "goals/auth", "traces", "adopted/2026-12-22", "handoffs"):
         (workspace / name).mkdir(parents=True)

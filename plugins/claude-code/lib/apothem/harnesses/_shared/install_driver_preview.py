@@ -38,13 +38,20 @@ def prospective_result(
     operation: str,
     detail: dict[str, str] | None = None,
 ) -> MaterializationResult:
-    """Return the dry-run result of writing *after* over *before* at *target*.
+    """Return what a preview reports for writing a text.
 
     *before* is the current text (``None`` when the file does not exist).
 
+    Args:
+        target: The file.
+        before: The file's text now, or None when there is no file.
+        after: The text to write.
+        operation: The step's name, for the result.
+        detail: Details to attach.
+
     Returns:
-        ``created``, ``updated`` or ``unchanged``, with *detail* attached; the
-        error of the write when a file is in the way of the target's folder.
+        ``created``, ``updated`` or ``unchanged``, or the write's error when a file is
+        in the way of the target's folder.
     """
     blocked = blocked_folder(target.parent, operation=operation)
     if blocked is not None:
@@ -62,15 +69,18 @@ def prospective_result(
 
 
 def prospective_file_outcome(target: Path, content: bytes) -> MaterializationOutcome:
-    """Classify the no-write outcome of writing *content* to *target*.
+    """Return the outcome that writing some bytes would have.
 
-    Mirrors the create / update / no-op decision
-    :func:`install_driver_backup.write_bytes_safely` makes at write time —
-    absent target → ``created``; on-disk bytes equal → ``unchanged``; on-disk
-    bytes differ → ``updated`` — without touching the filesystem.
+    It follows the decision :func:`install_driver_backup.write_bytes_safely`
+    makes when it writes.
+
+    Args:
+        target: The file.
+        content: The bytes.
 
     Returns:
-        ``updated`` also when the file is there but cannot be read.
+        ``created`` without a file, ``unchanged`` when it holds these bytes, otherwise
+        ``updated``, also when it cannot be read.
     """
     if not target.exists():
         return "created"

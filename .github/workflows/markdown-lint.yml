@@ -1,10 +1,10 @@
 # Markdown lint: run the repository's own markdownlint pre-commit hook in CI.
 #
 # The hook (pinned by `rev` in .pre-commit-config.yaml, policy in
-# .markdownlint.json) only ran on contributors' machines, so findings landed
-# unnoticed: 18 sat on main before this job existed. Running the hook through
-# pre-commit keeps one source for its version, and a Dependabot pull request
-# that bumps the hook is linted with the new version before it merges.
+# .markdownlint.json) runs on a contributor's machine only when they installed
+# it, so without this job a finding can reach main unnoticed. Running the hook
+# through pre-commit keeps one source for its version, and a Dependabot pull
+# request that bumps the hook is linted with the new version before it merges.
 #
 # SHA-pinning policy mirrors ci.yml: every action `uses:` reference is pinned by
 # 40-character commit SHA followed by a `# vMAJOR.MINOR.PATCH` version comment.

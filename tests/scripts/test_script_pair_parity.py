@@ -1,7 +1,7 @@
 """Cross-OS executable parity for shell scripts.
 
 The project ships paired install / update / uninstall and dev / release
-tooling so an operator on either a POSIX shell or PowerShell can run the
+tooling so a user on either a POSIX shell or PowerShell can run the
 same workflow. The cross-platform discipline (mirrored by
 ``src/apothem/conformity/cross_platform_matrix_grep.py`` for CI) extends
 to the executable surface: every POSIX ``.sh`` script that is meant to
@@ -18,8 +18,8 @@ from pathlib import Path
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[2]
 
-# Roots searched for POSIX shell scripts. Each is a surface where an
-# operator or the harness invokes a script directly.
+# Roots searched for POSIX shell scripts. Each is a surface where a
+# user or the harness invokes a script directly.
 SHELL_SCRIPT_ROOTS: tuple[Path, ...] = (
     REPO_ROOT / "scripts",
     REPO_ROOT / "src" / "apothem" / "hooks" / "lib",
@@ -75,7 +75,7 @@ def test_every_shell_script_has_powershell_sibling_or_exception() -> None:
 
 
 def test_no_parity_exceptions_are_real_and_unpaired() -> None:
-    """Every recorded exception names an existing, genuinely unpaired ``.sh``."""
+    """Every recorded exception names an existing ``.sh`` that has no pair."""
     stale: list[str] = []
     for rel, reason in NO_PARITY_EXCEPTIONS.items():
         sh = REPO_ROOT / rel

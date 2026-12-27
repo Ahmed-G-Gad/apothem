@@ -2,13 +2,11 @@
 
 """Validate harness standard-convention pin coverage and freshness.
 
-The adapter count is derived dynamically from ``_harness_dirs`` — this script
-never hardcodes it. NOTE(dynamism): the harness-registry docs page narrates
-this count in hand-authored prose ("the registry still enumerates twenty
-adapters") at ``site/content/docs/reference/harness-registry.mdx``. That prose
-lives outside the generated reference block, so it must be bumped by hand when
-the registry grows; a follow-up could surface the live count from this module
-into that page so the number never goes stale.
+The adapters are the folders ``_harness_dirs`` finds, so their number is written
+nowhere in this script. The page
+``site/content/docs/reference/harness-registry.mdx`` names the number in its own
+text, outside the generated block, and has to be edited by hand when an adapter
+is added.
 """
 
 from __future__ import annotations
@@ -78,7 +76,17 @@ _DATED_CLAIM: Final[re.Pattern[str]] = re.compile(
 
 @dataclass(frozen=True)
 class DriftedHarness:
-    """A harness convention pin that is missing, malformed, or stale."""
+    """A pin that is missing, malformed or too old.
+
+    Attributes:
+        harness: The adapter's folder name.
+        reason: What is wrong with the pin.
+        pin_path: The pin file.
+        snapshot_date: The date the pin gives, or None when it has none.
+        age_days: The age of that date in days, or None.
+        pinned_sha: Always ``n/a``: a pin records no hash of the vendor's page.
+        observed_sha: Always ``n/a``, for the same reason.
+    """
 
     harness: str
     reason: str
@@ -91,7 +99,15 @@ class DriftedHarness:
 
 @dataclass(frozen=True)
 class CheckedHarness:
-    """A harness convention pin that passed validation."""
+    """A pin that passed.
+
+    Attributes:
+        harness: The adapter's folder name.
+        pin_path: The pin file.
+        snapshot_date: The date the pin gives.
+        age_days: The age of that date in days.
+        discovery_targets: Capability -> the day by which it is to be looked at again.
+    """
 
     harness: str
     pin_path: str
@@ -364,6 +380,7 @@ def _write_payload(payload: dict[str, object], output: Path | None) -> None:
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Read the harness folder, the age limit, today's date and the report's path."""
     parser = argparse.ArgumentParser(
         description=(
             "Validate that each harness adapter declares a fresh "

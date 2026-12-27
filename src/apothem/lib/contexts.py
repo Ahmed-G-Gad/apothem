@@ -1,6 +1,6 @@
 """Agnostic contexts surface — injectable, enable/disable-able prompt fragments.
 
-A *context fragment* is dynamic injectable text the operator can toggle on or
+A *context fragment* is dynamic injectable text the user can toggle on or
 off, with optional activation metadata describing when it applies. The shape is
 neutral: it carries no tool-specific or vendor-specific identifier, so the same
 fragment applies across any installation target.

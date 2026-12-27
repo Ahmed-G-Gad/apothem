@@ -24,12 +24,14 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SITE_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** The built site: `dist/`, or `out/` before the postbuild step has renamed it. */
 const BUILD_DIR = ['dist', 'out'].map((d) => join(SITE_ROOT, d)).find((d) => existsSync(d));
 if (!BUILD_DIR) {
   console.error('check-built-docs: no dist/ or out/ folder; run `npm run build` first.');
   process.exit(2);
 }
 
+/** Yield every `.html` file under `dir`, except in names that start with `_`. */
 function* htmlFiles(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.name.startsWith('_')) continue;

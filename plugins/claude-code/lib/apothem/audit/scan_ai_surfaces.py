@@ -5,12 +5,12 @@ prose across multiple surfaces — ``AGENTS.md`` (canonical project voice),
 ``CLAUDE.md`` (Claude Code mirror), ``.github/copilot-instructions.md``
 (GitHub Copilot voice), and optional siblings
 (``site/content/docs/architecture/agents.mdx``, ``.cursorrules``,
-``.windsurfrules``) per the operator's opt-in. Each surface MUST carry
+``.windsurfrules``) per the user's opt-in. Each surface MUST carry
 the same shared discipline claims (Plans Discipline, ambiguity
 resolution, licensing, naming, anti-patterns, modal hierarchy)
 and SHOULD carry the canonical nine-section structure (Project Context,
 Coding Conventions, Licensing, Plans Discipline, structured-inquiry Equivalent Behavior, Forbidden Patterns, Output Format, Review
-Checklist, Pointers). The coarse pre-scan at the prior audit step
+Checklist, Pointers). The coarse scan that runs before this one
 records bare presence; this deeper scan walks every present surface,
 parses level-two headings, tests for the nine canonical sections by a
 heading-and-body heuristic, computes the pairwise shared-section
@@ -58,12 +58,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _scan_lib import load_inventory, read_text_safely
 
-# ---------------------------------------------------------------------------
 # The candidate-surface catalog, the canonical-section table, and the
 # status vocabularies live in ``ai_surface_catalog`` — pure declaration,
 # held apart from the scanning that reads it. Re-exported here because
 # this module is the entry point for the surface-coherence pass.
-# ---------------------------------------------------------------------------
 from apothem.audit.ai_surface_catalog import (
     ALL_SECTIONS_FOR_PRESENCE,
     CANDIDATE_SURFACES,
@@ -86,22 +84,18 @@ from apothem.audit.ai_surface_catalog import (
     SurfaceDescriptor,
 )
 
-# ---------------------------------------------------------------------------
 # The three result shapes live in ``ai_surface_model``: one surface's scan,
 # one pair's coherence verdict, and one authoring action. Shared with the
 # renderer, which is why they are not defined here.
-# ---------------------------------------------------------------------------
 from apothem.audit.ai_surface_model import (
     CoherenceVerdict,
     PlanAction,
     SurfaceScan,
 )
 
-# ---------------------------------------------------------------------------
 # Heading parsing and section detection live in ``ai_surface_parsing`` —
 # pure functions over strings, held apart from the scan state that reads
 # their verdict. Re-exported here; see ``__all__`` for the full facade.
-# ---------------------------------------------------------------------------
 from apothem.audit.ai_surface_parsing import (
     HeadingBlock,
     body_signature_count,
@@ -110,16 +104,12 @@ from apothem.audit.ai_surface_parsing import (
     parse_headings,
 )
 
-# ---------------------------------------------------------------------------
 # Emitting the JSON envelope and its markdown mirror lives in
 # ``ai_surface_render``. Presentation only: by the time it runs, every
 # verdict is settled. ``main`` is the only caller.
-# ---------------------------------------------------------------------------
 from apothem.audit.ai_surface_render import emit_json, render_markdown
 
-# ---------------------------------------------------------------------------
 # Per-surface scan.
-# ---------------------------------------------------------------------------
 
 
 def scan_surface(descriptor: SurfaceDescriptor, root: Path) -> SurfaceScan:
@@ -180,10 +170,8 @@ def scan_surface(descriptor: SurfaceDescriptor, root: Path) -> SurfaceScan:
     )
 
 
-# ---------------------------------------------------------------------------
 # Coherence map. For every ordered pair of present surfaces and every
 # shared section we record one verdict.
-# ---------------------------------------------------------------------------
 
 
 def section_present_in_scan(scan: SurfaceScan, slug: str) -> bool:
@@ -239,12 +227,17 @@ def coherence_verdict_for(
     scan_a: SurfaceScan,
     scan_b: SurfaceScan,
 ) -> CoherenceVerdict:
-    """Return the coherence verdict for one shared section across two surfaces.
+    """Say whether two files agree on one shared section.
 
-    ``n/a`` when either surface lacks the section; otherwise the verdict is
-    derived from the shared / asymmetric body-signature overlap — matching
-    signatures on both sides read as ``coherent``, one-sided claims as
-    ``partial``, and two-sided asymmetric claims as a candidate ``contradicts``.
+    The verdict compares which of the section's signature texts each file has.
+    The same ones on both sides read as ``coherent``, extra ones on one side as
+    ``partial``, and extra ones on both sides as ``contradicts``, which a
+    validator still has to confirm. A file without the section gives ``n/a``.
+
+    Args:
+        section: The section to compare.
+        scan_a: The first file's record.
+        scan_b: The second file's record.
 
     Returns:
         The verdict with a one-sentence reason.
@@ -331,11 +324,9 @@ def build_coherence_map(scans: list[SurfaceScan]) -> dict[str, list[dict[str, st
     return coherence
 
 
-# ---------------------------------------------------------------------------
 # Authoring / refinement plan. One action item per surface; items name
 # the missing-section template, the present-but-drifted delta, or the
 # contradiction reconciliation path.
-# ---------------------------------------------------------------------------
 
 
 def template_for_section(section: CanonicalSection) -> str:
@@ -350,12 +341,16 @@ def build_authoring_plan(
     scans: list[SurfaceScan],
     coherence_map: dict[str, list[dict[str, str]]],
 ) -> list[PlanAction]:
-    """Derive the per-surface authoring / refinement plan from the scans.
+    """List the work that would make the instruction files complete and consistent.
 
-    Absent mandatory surfaces get an author-from-template action, absent
-    optional ones a defer-to-opt-in action; present surfaces get one action per
-    missing or renamed section, and each ``contradicts`` coherence verdict adds
-    a reconciliation action mirroring the canonical project voice.
+    An absent mandatory file is to be written from the template, and an absent
+    optional one waits for the user's choice. A present file gets one action per
+    missing or renamed section. Each ``contradicts`` verdict adds an action to
+    reconcile the two files.
+
+    Args:
+        scans: The record of each candidate file.
+        coherence_map: The pairs' verdicts, from :func:`build_coherence_map`.
 
     Returns:
         The actions; empty when every surface is complete and agrees.
@@ -464,13 +459,9 @@ def build_authoring_plan(
     return actions
 
 
-# ---------------------------------------------------------------------------
 # JSON envelope.
-# ---------------------------------------------------------------------------
 
-# ---------------------------------------------------------------------------
 # Entry point.
-# ---------------------------------------------------------------------------
 
 
 def main(argv: list[str] | None = None) -> int:

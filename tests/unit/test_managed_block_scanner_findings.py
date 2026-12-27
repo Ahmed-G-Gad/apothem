@@ -1,11 +1,11 @@
-"""How Apothem finds its managed block next to code an operator wrote.
+"""How Apothem finds its managed block next to code a user wrote.
 
 Each test is one input the review of the marker scanner found, run through
 the library functions an install, update and uninstall use:
 
 * a marker quoted in one code block never pairs with one outside it, so the
   text between two quoted markers is never cut (rule 1);
-* a block inside a code block of the operator's that a later fence closes is
+* a block inside a code block of the user's that a later fence closes is
   left as it is when an install record lists the file, or when the same
   block is already there, and is named by :func:`uncertain_block` (the merge
   rule);
@@ -73,7 +73,7 @@ def _appended(text: str, body: str = "new body") -> str:
 def test_markers_quoted_in_two_code_blocks_leave_the_real_block_found(
     quotes: str,
 ) -> None:
-    """cmo-1: the real block below two separately quoted markers is replaced."""
+    """The real block below two separately quoted markers is replaced."""
     text = f"Starts with\n\n{quotes}\n{OLD}\nExample:\n\n```sh\nls\n```\n"
 
     merged = merge_managed_block(text, "new body")
@@ -84,7 +84,7 @@ def test_markers_quoted_in_two_code_blocks_leave_the_real_block_found(
 
 
 def test_a_lone_quoted_begin_does_not_pair_with_an_end_in_prose() -> None:
-    """fuzz-1: the quoted BEGIN and the END below it stay; a block is added."""
+    """The quoted BEGIN and the END below it stay; a block is added."""
     text = f"```\n{B}\n```\n\n{E}"
 
     assert merge_managed_block(text, "APX body") == _appended(text, "APX body")
@@ -92,7 +92,7 @@ def test_a_lone_quoted_begin_does_not_pair_with_an_end_in_prose() -> None:
 
 
 def test_a_quoted_begin_and_an_indented_end_are_not_a_block() -> None:
-    """cr-1: the first install appends, and uninstall keeps every line."""
+    """The first install appends, and uninstall keeps every line."""
     text = f"# Notes\nOpen:\n```\n{B}\n```\nClose:\n\n    {E}\n\nKeep.\n"
 
     merged = merge_managed_block(text, "new body")
@@ -117,7 +117,7 @@ def test_a_quoted_begin_and_an_indented_end_are_not_a_block() -> None:
     ],
 )
 def test_begin_and_end_quoted_in_separate_code_blocks_stay(text: str) -> None:
-    """split-1: both examples and the prose between them are kept."""
+    """Both examples and the prose between them are kept."""
     merged = merge_managed_block(text, "new body")
 
     assert merged == _appended(text)
@@ -125,7 +125,7 @@ def test_begin_and_end_quoted_in_separate_code_blocks_stay(text: str) -> None:
     assert remove_managed_block(merged) == text
 
 
-# --- the merge rule: a block inside an operator's code block -----------------
+# --- the merge rule: a block inside a user's code block -----------------
 
 _INSIDE_A_FENCE = {
     "info-closer": (
@@ -150,7 +150,7 @@ _INSIDE_A_FENCE = {
 def test_a_recorded_block_inside_an_operator_fence_is_left_as_it_is(
     text: str, begin: int, fence: int
 ) -> None:
-    """cmo-2, cr-2, unclosed-1: no second block, nothing cut, the place named."""
+    """No second block, nothing cut, the place named."""
     assert merge_managed_block(text, "new body", recorded=True) == text
     assert merge_managed_block(text, "old body") == text
     assert merge_managed_block(text, "old body", recorded=True) == text
@@ -160,7 +160,7 @@ def test_a_recorded_block_inside_an_operator_fence_is_left_as_it_is(
 
 
 def test_an_unrecorded_block_inside_an_operator_fence_gets_a_block_appended() -> None:
-    """Without a record, the pair may be a quote of the operator's: append."""
+    """Without a record, the pair may be a quote of the user's: append."""
     text, _, _ = _INSIDE_A_FENCE["closed-below"]
 
     merged = merge_managed_block(text, "new body")
@@ -178,7 +178,7 @@ _LOST_END_ABOVE_A_QUOTE = (
 
 
 def test_a_recorded_file_whose_block_lost_its_end_is_left_as_it_is() -> None:
-    """markers-2, regress-2: with a record, the pair quoted in code holds it back.
+    """With a record, the pair quoted in code holds it back.
 
     Without a record the pair in code is text you quote, and the merge adds a
     fresh block after the text. With one, that pair may be Apothem's block in
@@ -221,11 +221,11 @@ _RECORDED_BLOCK_IN_CODE = {
 def test_a_recorded_block_in_code_beside_a_lone_begin_gets_no_second_block(
     text: str,
 ) -> None:
-    """regress-2, advice-1, cmark-1, docs-2: a changed body added a second block.
+    """A changed body adds no second block beside the recorded one.
 
-    The old block stayed in the code block, where the tool still read it, and
-    an uninstall then took out only the new one. The record says the pair in
-    code may be Apothem's block, whatever the BEGIN marker outside code is.
+    The old block would stay in the code block, where the tool still reads it,
+    and an uninstall would take out only the new one. The record says the pair
+    in code may be Apothem's block, whatever the BEGIN marker outside code is.
     """
     assert merge_managed_block(text, "new body", recorded=True) == text
 
@@ -265,10 +265,10 @@ _TWO_BLOCKS = f"# top\n{B}\nold body\n{E}\n\nmy text\n\n{B}\nnew body\n{E}\n"
     ],
 )
 def test_a_file_with_two_whole_blocks_is_left_as_it_is(text: str) -> None:
-    """lifecycle-2: one block per file, so which to replace is not certain.
+    """One block per file, so which to replace is not certain.
 
-    An update used to replace the first and leave the second, so the tool
-    loaded two Apothem blocks, one of them stale.
+    An update that replaced the first and left the second would have the tool
+    load two Apothem blocks, one of them stale.
     """
     for recorded in (False, True):
         assert merge_managed_block(text, "newer body", recorded=recorded) == text
@@ -307,7 +307,7 @@ def test_reinstalling_a_body_with_fences_never_adds_a_second_block(body: str) ->
 
 
 def test_a_stray_begin_whose_end_is_quoted_in_code_is_no_block() -> None:
-    """residual-1: nothing is cut; the stray marker is reported."""
+    """Nothing is cut; the stray marker is reported."""
     text = f"{B}\nop text A\n```\n{E}\n```\nop text B\n\n{OLD}"
 
     assert merge_managed_block(text, "new body") == text
@@ -332,7 +332,7 @@ def test_a_body_with_an_open_fence_and_no_pair_after_it_is_one_block() -> None:
 
 
 def test_a_body_fence_an_operator_closer_below_ends_is_still_one_block() -> None:
-    """tests-4: a closer of yours below the block is no marker pair after it."""
+    """A closer of yours below the block is no marker pair after it."""
     block = _OPEN_BODY_BLOCK
     text = "KEEP top\n\n" + block + "after\n```\nmore\n"
 
@@ -355,7 +355,7 @@ def test_a_body_fence_an_operator_closer_below_ends_is_still_one_block() -> None
 def test_a_fence_the_body_leaves_open_is_closed_in_the_block(
     body: str, closer: str
 ) -> None:
-    """markers-4: Apothem's own END marker never reads as code.
+    """Apothem's own END marker never reads as code.
 
     The closer is a run of the fence's character, as long as its opener, at
     the column of the list item the fence sits in.
@@ -372,11 +372,11 @@ def test_a_body_whose_fences_close_gets_no_closer() -> None:
 def test_a_reinstall_over_a_block_an_earlier_release_wrote_adds_no_second_block() -> (
     None
 ):
-    """markers-4: that block left the rule's code block open; this one closes it.
+    """An earlier release's block for the same body counts as this one's.
 
-    The block an earlier release wrote for the same body still counts as the
-    block the install writes, here inside a code block of yours with no
-    install record, so the re-install adds no second block.
+    That block leaves the rule's code block open, and this release's closes it.
+    Here it stands inside a code block of yours with no install record, and the
+    re-install still adds no second block.
     """
     body = "## Custom\n\n- Wrap like:\n```bash\nls"
     text = f"```\nleft open\n\n{B}\n{body}\n{E}\n\n```\nleft open\n"
@@ -385,7 +385,7 @@ def test_a_reinstall_over_a_block_an_earlier_release_wrote_adds_no_second_block(
 
 
 def test_a_block_whose_rule_opens_a_fence_stays_whole_beside_a_quoted_pair() -> None:
-    """markers-4: update and uninstall still find it with your example below.
+    """Update and uninstall still find it with your example below.
 
     Before, the rule's code block hid the END marker, and the example's marker
     pair after it made the block unclear: no update refreshed it and no
@@ -427,7 +427,7 @@ def test_a_stray_begin_takes_an_end_quoted_in_code_below_it_as_its_end() -> None
 
 
 def test_a_stray_begin_whose_end_sits_in_a_fence_left_open_cuts_nothing() -> None:
-    """cmark-8: rule 3 is decided before a fence left open is read as text."""
+    """Rule 3 is decided before a fence left open is read as text."""
     text = f"{B}\nop text A\n```\n{E}\nop text B\n\n{OLD}"
 
     for recorded in (False, True):
@@ -443,7 +443,7 @@ def test_a_stray_begin_whose_end_sits_in_a_fence_left_open_cuts_nothing() -> Non
 def test_a_text_with_fences_left_open_is_read_once(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """markers-5: one reading, and the block below the fences is replaced."""
+    """One reading, and the block below the fences is replaced."""
     calls: list[int] = []
     scan = harness_materializer._scan
 
@@ -475,10 +475,10 @@ def _closers_with_info(count: int) -> str:
     ],
 )
 def test_a_block_below_fences_left_open_is_found(above: str) -> None:
-    """markers-5: from the ninth such fence on, the block used to read as code.
+    """However many fences are left open above it, the block is not code.
 
-    Each update then added another block, or, with an install record, never
-    refreshed the one there.
+    Read as code, each update would add another block, or, with an install
+    record, never refresh the one there.
     """
     text = above + OLD
 
@@ -491,7 +491,7 @@ def test_a_block_below_fences_left_open_is_found(above: str) -> None:
 
 
 def test_updates_below_fences_left_open_keep_one_block() -> None:
-    """markers-5: each new body replaces the block; none is stacked."""
+    """Each new body replaces the block; none is stacked."""
     text = "```py\nx\n" * 9 + "\n" + OLD
 
     for body in ("body one", "body two", "body three"):
@@ -542,7 +542,7 @@ def test_rule_3_still_reads_a_fence_left_open_below_its_begin_marker() -> None:
     ],
 )
 def test_a_block_above_fences_left_open_is_still_found(text: str) -> None:
-    """oracle-1, cmark-2, diff-4: fences that open after a block cannot hide it."""
+    """Fences that open after a block cannot hide it."""
     block = complete_managed_block(text)
     removed = remove_managed_block(text)
 
@@ -558,7 +558,7 @@ def test_a_block_above_fences_left_open_is_still_found(text: str) -> None:
 
 
 def test_a_frontmatter_block_above_fences_left_open_is_still_found() -> None:
-    """oracle-1: the frontmatter-first block is replaced, not stacked."""
+    """The frontmatter-first block is replaced, not stacked."""
     body = "---\nalwaysApply: true\n---\nnew rules"
     old = "---\nalwaysApply: true\n---\n" + wrap_managed_block("old rules")
     text = old + "\nExamples:\n\n" + "```bash\nmake\n```bash\n\n" * 4 + "```bash\nls\n"
@@ -574,7 +574,7 @@ def test_a_frontmatter_block_above_fences_left_open_is_still_found() -> None:
 
 @pytest.mark.parametrize("bullet", ["-\t", "- \t", "1.\t", "10)\t"])
 def test_a_tab_after_a_bullet_sets_the_content_column_at_four(bullet: str) -> None:
-    """cmo-3 / cr-4: eight columns is code in the item, so the quote stays."""
+    """Eight columns is code in the item, so the quote stays."""
     quoted = f"        {B}\n        quoted\n        {E}\n"
     text = f"{bullet}Example:\n\n{quoted}\nMore.\n\n{OLD}"
 
@@ -585,7 +585,7 @@ def test_a_tab_after_a_bullet_sets_the_content_column_at_four(bullet: str) -> No
 
 
 def test_a_block_one_tab_under_a_numbered_item_is_the_block() -> None:
-    """cmo-3: one tab reaches the item's content column, so it is replaced."""
+    """One tab reaches the item's content column, so it is replaced."""
     text = f"1.\tFirst step\n\n\t{B}\n\told body\n\t{E}\n"
 
     merged = merge_managed_block(text, "new body")
@@ -599,7 +599,7 @@ def test_a_block_one_tab_under_a_numbered_item_is_the_block() -> None:
 
 @pytest.mark.parametrize("rule", ["* * *", "- - -", "_ _ _", "***", "-  -  -"])
 def test_a_thematic_break_is_not_a_list(rule: str) -> None:
-    """cmo-4: an indented example after the break is code and stays."""
+    """An indented example after the break is code and stays."""
     example = f"    {B}\n    example body\n    {E}\n"
     text = f"# Notes\n\n{rule}\n\n{example}\nMore prose.\n\n{OLD}"
 
@@ -667,7 +667,7 @@ def test_a_closer_after_an_item_that_cannot_interrupt_opens_no_fence() -> None:
 def test_a_setext_underline_ends_the_paragraph_and_opens_no_item(
     underline: str,
 ) -> None:
-    """cmark-4: the indented quote under the heading is code."""
+    """The indented quote under the heading is code."""
     quote = f"    {B}\n    quoted example\n    {E}\n"
     text = f"Para\n{underline}\n{quote}\nMore.\n\n{OLD}"
 
@@ -678,7 +678,7 @@ def test_a_setext_underline_ends_the_paragraph_and_opens_no_item(
     "bullet", ["-", "*", "+", "1.", "10)", "-\t", "- ", " -", "  *"]
 )
 def test_an_empty_item_ends_at_its_first_blank_line(bullet: str) -> None:
-    """cmark-5: the item holds nothing, so the indented quote is code."""
+    """The item holds nothing, so the indented quote is code."""
     quote = f"    {B}\n    my example\n    {E}\n"
     text = f"{bullet}\n\n{quote}\n{OLD}"
 
@@ -686,7 +686,7 @@ def test_an_empty_item_ends_at_its_first_blank_line(bullet: str) -> None:
 
 
 def test_an_item_that_cannot_interrupt_a_paragraph_keeps_a_tab_indented_quote() -> None:
-    """cmark-6: '2.' after a paragraph line is text, and so is the quote."""
+    """'2.' after a paragraph line is text, and so is the quote."""
     quote = f"\t{B}\n\tmy example\n\t{E}\n"
     text = f"Steps\n2.\tRun it\n{quote}\n{OLD}"
 
@@ -694,7 +694,7 @@ def test_an_item_that_cannot_interrupt_a_paragraph_keeps_a_tab_indented_quote() 
 
 
 def test_a_fence_after_an_item_that_cannot_interrupt_holds_the_quote() -> None:
-    """cmark-6: the fence is not in a list item, so the column-0 quote is code."""
+    """The fence is not in a list item, so the column-0 quote is code."""
     quote = f"   ```\n{B}\nmy example\n{E}\n   ```\n"
     text = f"Steps\n2. Run:\n{quote}\n{OLD}"
 
@@ -718,7 +718,7 @@ def test_after_a_heading_or_an_item_a_new_item_still_opens(lead: str) -> None:
 
 @pytest.mark.parametrize("bullet", ["*", "+", "1.", "1)"])
 def test_an_empty_item_right_under_a_paragraph_line_opens_nothing(bullet: str) -> None:
-    """tests-1: an empty item cannot interrupt a paragraph, so the quote is text."""
+    """An empty item cannot interrupt a paragraph, so the quote is text."""
     quote = f"    {B}\n    quoted\n    {E}\n"
     text = f"Para\n{bullet}\n{quote}\n{OLD}"
 
@@ -726,28 +726,28 @@ def test_an_empty_item_right_under_a_paragraph_line_opens_nothing(bullet: str) -
 
 
 def test_a_setext_underline_leaves_the_quote_under_it_in_indented_code() -> None:
-    """regress-3, tests-2: the underline ends the paragraph, so this is code."""
+    """The underline ends the paragraph, so this is code."""
     text = f"Para\n-\n    {B}\n    quoted\n    {E}\n"
 
     assert _pairs(text) == [(3, "INDENTED", None, 5, "INDENTED", None, False)]
 
 
 def test_an_item_opens_after_a_setext_underline() -> None:
-    """regress-3, tests-2: '2. x' under the heading holds the pair, outside code."""
+    """'2. x' under the heading holds the pair, outside code."""
     text = f"Para\n-\n2. x\n    {B}\n    quoted\n    {E}\n\n{B}\nreal\n{E}\n"
 
     assert complete_managed_block(text) == f"{B}\n    quoted\n    {E}"
 
 
 def test_only_the_first_bullet_on_a_line_is_held_to_the_interrupt_rules() -> None:
-    """tests-5: '2.' after '- ' opens a list in the item, not under the paragraph."""
+    """'2.' after '- ' opens a list in the item, not under the paragraph."""
     text = f"Para\n- 2. step\n\n      {B}\n      quoted\n      {E}\n\n{OLD}"
 
     assert complete_managed_block(text) == f"{B}\n      quoted\n      {E}"
 
 
 def test_an_empty_item_whose_text_starts_on_the_next_line_stays_open() -> None:
-    """tests-6: once the item holds text, a blank line does not end it."""
+    """Once the item holds text, a blank line does not end it."""
     text = f"-\n  text\n\n    {B}\n    quoted\n    {E}\n\n{OLD}"
 
     assert complete_managed_block(text) == f"{B}\n    quoted\n    {E}"
@@ -757,7 +757,7 @@ def test_an_empty_item_whose_text_starts_on_the_next_line_stays_open() -> None:
 
 
 def test_the_quote_in_the_item_after_a_wrapped_one_stays() -> None:
-    """cmark-1: '2.' after a line that goes on at the margin opens an item.
+    """'2.' after a line that goes on at the margin opens an item.
 
     So its fence ends with the item, the quoted pair is code in it, and the
     first install appends its block after the example.
@@ -776,7 +776,7 @@ def test_the_quote_in_the_item_after_a_wrapped_one_stays() -> None:
 
 
 def test_a_block_below_the_item_after_a_wrapped_one_is_found() -> None:
-    """cmark-2: the fence of item 2 ends with the item, so the block is outside it."""
+    """The fence of item 2 ends with the item, so the block is outside it."""
     text = (
         "# Setup\n\n1. Install the tool and make sure it is on your PATH before you "
         "go\non to the next step.\n2. Build it:\n   ```sh\n   make\n\n"
@@ -795,7 +795,7 @@ def test_a_block_below_the_item_after_a_wrapped_one_is_found() -> None:
     [("-", "-"), ("*", "*"), ("1.", "2."), ("1)", "1)"), ("1.", "2. Build it:")],
 )
 def test_after_a_line_at_the_margin_the_next_item_opens(first: str, item: str) -> None:
-    """cmark-2: an empty item and one not numbered 1 open there too.
+    """An empty item and one not numbered 1 open there too.
 
     The line at the margin goes on the paragraph of the first item, inside
     that item, so the next line is no line under a paragraph.
@@ -831,7 +831,7 @@ def test_an_item_in_the_wrapped_item_s_column_still_goes_on_its_paragraph() -> N
     ],
 )
 def test_an_item_after_a_line_outside_the_paragraph_s_item_opens(lead: str) -> None:
-    """cmark-1: no paragraph goes on into '2. Example:', so its fence holds the quote.
+    """No paragraph goes on into '2. Example:', so its fence holds the quote.
 
     A block quote's paragraph takes no line without its ">", and the item
     that interrupted 'Setup' holds the paragraph after its bullet.
@@ -866,12 +866,12 @@ def test_a_fence_ends_the_paragraph_even_when_its_item_ends_the_fence() -> None:
     ],
 )
 def test_an_html_line_that_ends_its_block_leaves_no_paragraph_open(html: str) -> None:
-    """markers-3: so '2.' under it opens an item, and its fence holds the quote.
+    """A '2.' under such a line opens an item, and its fence holds the quote.
 
-    CommonMark ends such an HTML block on the line it starts; the reading
-    used to take that line for paragraph text, which '2.' cannot interrupt,
-    so the fence on the '2.' line opened nothing and the quoted pair read as
-    Apothem's block.
+    CommonMark ends such an HTML block on the line it starts. Taken for
+    paragraph text, which '2.' cannot interrupt, the line would keep the fence
+    on the '2.' line from opening, and the quoted pair would read as Apothem's
+    block.
     """
     quote = f"2. ```md\n   {B}\n   quoted\n   {E}\n   ```\n"
     text = f"{html}\n{quote}\n{OLD}"
@@ -984,7 +984,7 @@ def test_a_text_with_a_whole_block_has_no_uncertain_pair() -> None:
 def test_a_text_with_no_marker_pair_is_not_read_for_code(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """diff-3: an install check reads every anchor; one with no pair costs nothing."""
+    """An install check reads every anchor; one with no pair costs nothing."""
     readings: list[str] = []
     read = harness_materializer._read
 
@@ -1028,5 +1028,5 @@ def test_a_frontmatter_block_whose_end_rule_3_hides_is_left_as_it_is() -> None:
 
 
 def test_a_text_with_only_a_bom_comes_back_unchanged() -> None:
-    """cr-10: no block, so remove changes nothing, the byte order mark included."""
+    """No block, so remove changes nothing, the byte order mark included."""
     assert remove_managed_block("\ufeff") == "\ufeff"

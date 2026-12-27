@@ -66,7 +66,7 @@ def _folders(folder: Path) -> set[str]:
     }
 
 
-# -- rollback ---------------------------------------------------------------
+# Rollback
 
 
 def _install_then_link_out(
@@ -163,7 +163,7 @@ def test_a_rollback_spelled_outside_the_home_is_followed(
     assert not (folder / "AGENTS.md").exists()
 
 
-# -- profile writes ---------------------------------------------------------
+# Profile writes
 
 
 def _profile_behind_a_link(home: Path, tmp_path: Path) -> Path:
@@ -171,7 +171,7 @@ def _profile_behind_a_link(home: Path, tmp_path: Path) -> Path:
     outside = tmp_path / "outside" / "config"
     _link(home / ".config", outside)
     profile = outside / "apothem" / "profile.yaml"
-    # Spelled outside the home, the operator names that place: it is written.
+    # Spelled outside the home, the user names that place: it is written.
     result = CliRunner().invoke(main, ["profile", "init", "--profile", str(profile)])
     assert result.exit_code == 0, result.output
     return profile
@@ -259,7 +259,7 @@ def test_a_profile_file_that_is_a_link_out_of_the_home_is_named_as_the_link(
     assert real.read_bytes() == before
 
 
-# -- install --clean ----------------------------------------------------------
+# Install --clean
 
 
 def test_install_clean_through_a_config_link_leaving_the_home_changes_nothing(
@@ -284,7 +284,7 @@ def test_install_clean_through_a_config_link_leaving_the_home_changes_nothing(
     assert not (home / ".apothem" / "backups").exists()
 
 
-# -- the OpenCode install recorded under another spelling ---------------------
+# The OpenCode install recorded under another spelling
 
 
 def _move_config_out_of_the_home(home: Path, tmp_path: Path) -> Path:
@@ -438,7 +438,7 @@ def test_an_error_while_closing_the_earlier_spelling_reports_the_removals(
     adapter = OpenCodeAdapter()
     spelling = home / ".config" / "opencode"
     spelling.mkdir(parents=True)
-    # The operator's own $schema, written before the install, is theirs.
+    # The user's own $schema, written before the install, is theirs.
     operator = {"$schema": "https://opencode.ai/config.json", "theme": "dark"}
     (spelling / "opencode.json").write_text(json.dumps(operator), encoding="utf-8")
     adapter.install({})
@@ -495,7 +495,7 @@ def test_an_error_while_closing_the_earlier_spelling_reports_the_removals(
     assert install_ledger.active_install_records("opencode", root=there) == []
 
 
-# -- the relocated entries of a record that owned nothing ---------------------
+# The relocated entries of a record that owned nothing
 
 
 def test_a_record_that_owned_nothing_is_asked_for_relocated_entries(
@@ -536,7 +536,7 @@ def test_a_record_that_owned_nothing_is_asked_for_relocated_entries(
     assert json.loads(target.read_text(encoding="utf-8")) == {"keep": 1}
 
 
-# -- the link check itself ----------------------------------------------------
+# The link check itself
 
 
 def test_a_link_loop_on_the_way_up_is_refused(

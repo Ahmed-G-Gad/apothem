@@ -79,6 +79,7 @@ class _Sandbox:
         return []
 
     def run(self, *args: str) -> dict[str, Any]:
+        """Run a command for this harness and scope and return its JSON report."""
         result = CliRunner().invoke(
             main, [*args, "--harness", self.entry.public_id, *self.scope(), "--json"]
         )
@@ -209,7 +210,7 @@ def test_an_install_keeps_your_text_after_a_begin_with_no_end(
     """Install and update never cut the text after a BEGIN marker with no END.
 
     Each managed block the install wrote loses its END marker and gains a line
-    of the operator's. A preview and the next install name each file; the
+    of the user's. A preview and the next install name each file; the
     install keeps every byte and writes one whole block of its own; verify
     fails until the stray marker goes.
     """
@@ -268,7 +269,7 @@ def test_a_block_that_lost_its_end_marker_is_left_as_it_is(
     """Uninstall never removes text below a BEGIN marker that has no END.
 
     Each managed block the install wrote loses its END marker and gains a line
-    of the operator's; the uninstall leaves each file byte for byte, names it
+    of the user's; the uninstall leaves each file byte for byte, names it
     in a warning, and the harness then reads as not installed.
     """
     box = sandbox_factory(harness_id)

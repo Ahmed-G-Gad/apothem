@@ -11,7 +11,7 @@ the current install writes: a member that stopped shipping from one source
 folder may still ship from another (``projectify``, now a command only), and
 where the harness takes commands as skill folders both map to one path.
 
-Claude Code no longer writes skills, commands, agents or output styles under
+The Claude Code install writes no skills, commands, agents or output styles under
 bare names (the Apothem plugin carries them; its manifest lists those entries
 as ``retired``). An earlier Claude Code release is simulated by also moving
 those entries back into its install list, so the earlier install writes the
@@ -58,7 +58,7 @@ _SINGLE_FILE_MODES = {"write_text", "sentinel_merge", "native_hooks"}
 _HARNESSES = ("claude_code", "gemini_cli", "codex")
 
 
-# --- an earlier release's source tree ------------------------------------------
+# An earlier release's source tree
 
 
 def _with_name(text: str, name: str) -> str:
@@ -113,7 +113,7 @@ def earlier_src(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return src
 
 
-# --- installs ------------------------------------------------------------------
+# Installs
 
 
 def _roots(harness: str, base: Path) -> dict[str, Path | None]:
@@ -226,7 +226,7 @@ def _expected(harness: str, base: Path) -> set[Path]:
     }
 
 
-# --- update and uninstall --------------------------------------------------------
+# Update and uninstall
 
 
 def test_claude_code_finds_its_earlier_members_through_retired_entries(
@@ -313,8 +313,8 @@ def test_the_old_skill_of_a_command_goes_where_commands_have_a_folder(
 def test_the_skill_folder_a_command_is_written_as_stays(
     tmp_path: Path, earlier_install: EarlierInstall
 ) -> None:
-    # Codex takes commands as skill folders, so the command that ships now
-    # writes the folder the skill that no longer ships used to fill.
+    # Codex takes commands as skill folders, so the command that ships writes
+    # the same folder as the skill an earlier release shipped.
     skill = Path.home() / ".agents" / "skills" / "projectify"
     earlier_install("codex", tmp_path)
     earlier_text = (skill / "SKILL.md").read_text(encoding="utf-8")
@@ -430,7 +430,7 @@ def test_a_shared_folder_stays_while_another_install_lists_it(
     assert not shared.exists()
 
 
-# --- the data file ---------------------------------------------------------------
+# The data file
 
 
 def test_no_listed_member_ships() -> None:
@@ -478,6 +478,7 @@ def test_an_update_never_walks_a_path_the_install_writes(
 
 
 def _git(*args: str) -> str:
+    """Run git in this repository, which must succeed, and return what it printed."""
     return subprocess.run(
         ["git", "-C", str(_REPO), *args],
         capture_output=True,

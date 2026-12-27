@@ -85,7 +85,7 @@ def render(
     )
 
 
-# --- JSON envelope ----------------------------------------------------------
+# JSON envelope
 
 
 def test_serialise_scan_writes_the_kebab_case_contract_keys() -> None:
@@ -180,7 +180,7 @@ def test_emit_json_records_a_null_coarse_sha_rather_than_omitting_it(
     assert payload["coarse-source-sha256"] is None
 
 
-# --- markdown mirror: headers and presence ----------------------------------
+# Markdown mirror: headers and presence
 
 
 def test_render_markdown_omits_the_coarse_sha_line_when_there_is_none() -> None:
@@ -215,7 +215,7 @@ def test_render_markdown_marks_mandatory_surfaces_in_the_presence_table() -> Non
     assert "| `.cursorrules` | canon | opt-in |" in text
 
 
-# --- markdown mirror: section presence --------------------------------------
+# Markdown mirror: section presence
 
 
 def test_render_markdown_fills_an_absent_surfaces_section_row_with_dashes() -> None:
@@ -253,7 +253,7 @@ def test_render_markdown_truncates_a_long_renamed_target_at_24_chars() -> None:
     assert "A" * 25 not in text
 
 
-# --- markdown mirror: heading inventory -------------------------------------
+# Markdown mirror: heading inventory
 
 
 def test_render_markdown_lists_level_two_headings_only() -> None:
@@ -282,7 +282,7 @@ def test_render_markdown_skips_the_inventory_for_a_non_present_surface() -> None
     assert "### `AGENTS.md`" not in text
 
 
-# --- markdown mirror: coherence and plan ------------------------------------
+# Markdown mirror: coherence and plan
 
 
 def test_render_markdown_explains_an_empty_coherence_map() -> None:
@@ -338,7 +338,7 @@ def test_render_markdown_states_when_no_authoring_actions_were_emitted() -> None
     assert "_No authoring / refinement actions emitted" in render(plan=[])
 
 
-# --- markdown mirror: reconciliation ----------------------------------------
+# Markdown mirror: reconciliation
 
 
 def test_render_markdown_reports_no_contradictions_as_a_clean_result() -> None:

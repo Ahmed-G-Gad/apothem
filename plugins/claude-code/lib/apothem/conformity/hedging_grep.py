@@ -5,7 +5,7 @@ prescription to be unconditional or to carry the conditions that branch
 its outcomes — silent hedges ("usually", "typically", "should probably")
 soften prescriptions before they land, leaving the reader to guess at the
 binding form. The mechanical row in the pre-emission gate scans for the
-closed vocabulary and surfaces every occurrence. The operator triages
+closed vocabulary and surfaces every occurrence. The user triages
 each hit on one of the three paths declared in the definitiveness rule:
 promote to unconditional form with conditions named, demote to an
 explicit conditional with branches enumerated, or remove the prescription
@@ -16,8 +16,8 @@ inside inline-code spans (single-backtick delimited) are excluded. Fenced
 blocks typically quote external material, sample inputs, or commands;
 inline-code spans typically cite a forbidden token meta-linguistically (a
 doc that names the hedging vocabulary it forbids) rather than hedge a
-prescription. Hits in prose are reported with line numbers; the operator
-decides whether each hit is a genuine hedge or a quotation.
+prescription. Hits in prose are reported with line numbers; the user
+decides whether each hit is a hedge or a quotation.
 """
 
 from __future__ import annotations
@@ -118,7 +118,14 @@ RULE_ANCHOR: Final[str] = "M8 definitiveness §Hedging"
 
 @dataclass(frozen=True)
 class Finding:
-    """One hedge occurrence outside a fenced code block."""
+    """One hedging word outside a fenced code block.
+
+    Attributes:
+        line: The line, counted from 1.
+        match: The text that matched.
+        context: The whole line, without the blanks around it.
+        rule: The rule the finding cites.
+    """
 
     line: int
     match: str
@@ -137,11 +144,14 @@ def _is_kind_of_noun_phrase(match: re.Match[str], line: str) -> bool:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find hedging words in *content*.
 
-    Pre-conditions: `content` is the artifact body about to be emitted.
-    Post-conditions: `result.passed` is True iff zero hedges were found
-    outside fenced code blocks and inline-code spans.
+    A word inside a fenced code block or an inline-code span is a citation and
+    does not count.
+
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, or None for stdin.
 
     Returns:
         The report, with one finding per hedge.

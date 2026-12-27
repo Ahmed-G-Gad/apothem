@@ -253,11 +253,14 @@ def _has_entries(path: Path) -> bool:
 
 
 def stores_with_entries(home: Path) -> tuple[Path, ...]:
-    """Return the data stores in *home* that hold something the user put there.
+    """List the data stores that hold something the user put there.
 
-    That is any file with an entry in it (see :func:`holds_no_entry`), at any
-    depth. A folder or file that cannot be read counts, so doubt keeps a store.
-    A link is not followed.
+    Any file with an entry counts (see :func:`holds_no_entry`), at any depth. So
+    does a file or folder that cannot be read, because doubt keeps a store.
+    Links are not followed.
+
+    Args:
+        home: The data home.
 
     Returns:
         Some of the memory, contexts and learning folders, in that order; empty when
@@ -275,10 +278,14 @@ def stores_with_entries(home: Path) -> tuple[Path, ...]:
 
 
 def kept_stores_warning(home: Path, kept: Collection[Path]) -> MaterializationResult:
-    """Return the warning that names the stores of *home* a rollback *kept*.
+    """Warn that a rollback kept some of the user's data.
+
+    Args:
+        home: The data home.
+        kept: The stores that were kept.
 
     Returns:
-        A warning on *home* that names each kept store and says how to delete them.
+        The warning, which names each store and says how to delete them.
     """
     names = ", ".join(store.name for store in kept)
     return _result(
@@ -305,7 +312,7 @@ def _remove_data_home(
     wrote its data stores into, as :func:`_data_home_for` resolves it from the
     install record. When omitted it is the default ``<root>/.apothem/``. The
     directory is shared across every harness that resolves to the same home,
-    holding the operator's memory records, context fragments, and learning
+    holding the user's memory records, context fragments, and learning
     signals (see :func:`apothem.lib.data_home.resolve_shared_data_home`).
     Because it is SHARED, removing it on the first harness uninstall would
     destroy data the other still-installed harnesses depend on. The removal is
@@ -315,9 +322,9 @@ def _remove_data_home(
       and an informational ``unchanged`` result is returned.
     * If this is the last harness referencing the home, only the data stores
       (``memory/``, ``contexts/``, ``learning/``) are backed up and removed.
-      ``plans/`` is NEVER auto-removed — it is operator planning state, not
+      ``plans/`` is NEVER auto-removed — it is user planning state, not
       Apothem-materialized config — and the working directory itself is left
-      in place so any operator ``plans/`` survives. Each removed child is copied
+      in place so any user ``plans/`` survives. Each removed child is copied
       into the Apothem backup root first, so the data stays recoverable.
       A store listed in *keep* is left as it is: a rollback passes the ones with
       entries of the user's (see :func:`stores_with_entries`); an uninstall
@@ -345,7 +352,7 @@ def _remove_data_home(
             holder = _holder(
                 current_harness=harness_name, shared_home=home, current_root=root
             )
-        except Exception:  # pragma: no cover - defensive: ledger read is robust
+        except Exception:  # pragma: no cover - defensive: the read never raises
             holder = None
         if holder is not None and holder[2]:
             # The install that keeps the store cannot be uninstalled where it
@@ -411,14 +418,14 @@ def _retained(harness_name: str, *, root: Path, home: Path) -> bool:
         return _other_harness_shares_home(
             current_harness=harness_name, shared_home=home, current_root=root
         )
-    except Exception:  # pragma: no cover - defensive: ledger read is robust
+    except Exception:  # pragma: no cover - defensive: the read never raises
         return True
 
 
 def _refuse_store_removal(home: Path, keep: Collection[Path]) -> list[Path]:
     """Return the stores to remove from *home*, refusing them in the real home.
 
-    Those are the ones present and not in *keep*. ``plans/`` is never among them: operator planning state is never removed.
+    Those are the ones present and not in *keep*. ``plans/`` is never among them: user planning state is never removed.
     """
     spec = DataHome.from_root(home)
     stores = (spec.memory, spec.contexts, spec.learning)
@@ -441,12 +448,22 @@ def refuse_data_home_removal(
     home: Path,
     keep: Collection[Path] = (),
 ) -> None:
-    """Raise the refusal :func:`_remove_data_home` would raise, changing nothing.
+    """Raise what :func:`_remove_data_home` would raise, without changing anything.
 
-    A pass that removes the stores last (rollback) calls this before its first
-    change, so a refusal of the real-home guard comes before anything changes.
-    A home that is absent, out of bounds or kept for another harness raises
-    nothing, as its removal would not, and neither does a store in *keep*.
+    A rollback removes the stores last. It calls this first, so that the guard
+    of the real home refuses before anything has changed. A home that is absent,
+    out of bounds or in use by another harness raises nothing, since it would
+    not be removed either.
+
+    Args:
+        harness_name: The harness being rolled back.
+        root: The folder it is installed in.
+        allowed_root: The folder no write may leave.
+        home: The data home.
+        keep: Stores that stay, and so raise nothing.
+
+    Raises:
+        RealHomeWriteError: A test would remove a store of the real home.
     """
     if not home.exists():
         return

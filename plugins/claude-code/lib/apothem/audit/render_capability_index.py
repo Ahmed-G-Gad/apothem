@@ -75,7 +75,14 @@ END_MARKER: Final[str] = "<!-- capability-index:end -->"
 
 @dataclass(frozen=True)
 class CapabilityRow:
-    """One row of the capability-index table."""
+    """One row of the capability table.
+
+    Attributes:
+        id_: The name the user or the model types.
+        kind: What it is, such as ``skill`` or ``command``.
+        description: Its description, cut to one line.
+        triggers: What starts it.
+    """
 
     id_: str
     kind: str
@@ -130,6 +137,7 @@ def _truncate(text: str, limit: int = 110) -> str:
 
 
 def _collect_agents() -> list[CapabilityRow]:
+    """Return one row per agent, by file name."""
     folder = CONTENT_ROOT / "agents"
     rows: list[CapabilityRow] = []
     if not folder.is_dir():
@@ -148,6 +156,7 @@ def _collect_agents() -> list[CapabilityRow]:
 
 
 def _collect_skills() -> list[CapabilityRow]:
+    """Return one row per folder that holds a ``SKILL.md``, by folder name."""
     folder = CONTENT_ROOT / "skills"
     rows: list[CapabilityRow] = []
     if not folder.is_dir():
@@ -172,6 +181,7 @@ def _collect_skills() -> list[CapabilityRow]:
 
 
 def _collect_commands() -> list[CapabilityRow]:
+    """Return one row per command, by file name."""
     folder = CONTENT_ROOT / "commands"
     rows: list[CapabilityRow] = []
     if not folder.is_dir():
@@ -191,6 +201,7 @@ def _collect_commands() -> list[CapabilityRow]:
 
 
 def _collect_hook_messages() -> list[CapabilityRow]:
+    """Return one row per hook message, by file name."""
     folder = CONTENT_ROOT / "hooks" / "messages"
     rows: list[CapabilityRow] = []
     if not folder.is_dir():
@@ -213,6 +224,7 @@ def _collect_hook_messages() -> list[CapabilityRow]:
 
 
 def _collect_output_styles() -> list[CapabilityRow]:
+    """Return one row per output style, by file name."""
     folder = CONTENT_ROOT / "output-styles"
     rows: list[CapabilityRow] = []
     if not folder.is_dir():

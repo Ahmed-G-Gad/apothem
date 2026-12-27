@@ -60,13 +60,17 @@ def write_bytes_atomically(path: Path, data: bytes) -> None:
     (0o600) — state written here is per-user and may carry profile-derived
     content, so it must not be created world-readable. When REPLACING an
     existing file, that file's prior permission bits are copied onto the temp
-    file before the replace, so an operator-chosen mode (e.g. a 0o644 shared
+    file before the replace, so a user-chosen mode (e.g. a 0o644 shared
     read) survives the rewrite. The copy is POSIX-effective; on Windows only
     the read-only bit is representable, which is harmless.
 
     While a pytest test runs, a *path* in a protected folder of the account's
     real home is refused before anything is written (see
     :mod:`apothem.lib.home_write_guard`).
+
+    Args:
+        path: The file to write. A missing parent folder is created.
+        data: The whole new content.
     """
     home_write_guard.refuse_real_home_write(path, operation="write")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -182,13 +186,13 @@ _TAIL_CHUNK = 64 * 1024
 def _settle_torn_tail(path: Path) -> None:
     """End *path* at a line break before a record is appended to it.
 
-    Every line :func:`append_line_durably` writes ends in ``\n``, so a final
+    Every line :func:`append_line_durably` writes ends in ``\\n``, so a final
     line without one was torn by a crash mid-append. A torn record (see
     :func:`_torn`) is cut off: the readers of both stores that append here
     drop such a final line anyway. Any other final line is ended instead: a
     record that lost only its newline, which the readers return, or bytes
     that are not UTF-8, which are damage the readers report, so it is kept
-    for the operator to see.
+    for the user to see.
     """
     if not path.is_file():
         return
@@ -211,7 +215,7 @@ def _settle_torn_tail(path: Path) -> None:
 
 
 def _line_start(handle: BinaryIO, end: int) -> int:
-    """Return the offset just past the last ``\n`` before *end*, else ``0``."""
+    """Return the offset just past the last ``\\n`` before *end*, else ``0``."""
     position = end
     while position > 0:
         step = min(_TAIL_CHUNK, position)

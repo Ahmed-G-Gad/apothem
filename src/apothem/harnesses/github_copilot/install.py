@@ -1,7 +1,7 @@
 """Install logic for the github-copilot harness adapter.
 
 Materializes the Apothem GitHub Copilot instructions surface into the
-operator-supplied project root. The GA repo-wide instructions file is
+user-supplied project root. The GA repo-wide instructions file is
 ``<project>/.github/copilot-instructions.md`` per
 https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot.
 User-scope is unavailable — Copilot's user-level settings live in IDE
@@ -19,7 +19,7 @@ preceded by the user-level entries that
 install the skills in ``~/.agents/skills/`` and the rules and templates corpus in
 ``~/.config/apothem/``) and applied by the
 shared driver at ``apothem.harnesses._shared.install_driver``. The
-``${PROJECT_ROOT}`` placeholder is substituted with the operator-supplied
+``${PROJECT_ROOT}`` placeholder is substituted with the user-supplied
 ``--project <path>`` value the CLI threads through; absence of
 ``--project`` is rejected upstream at ``apothem.cli._materialize`` via the
 ``requires_project`` opt-in. The ``${USER_HOME}`` placeholder is the user home, and

@@ -84,6 +84,7 @@ def _files(folder: Path) -> list[str]:
 
 
 def _record(harness: str, root: Path, *paths: Path | str) -> None:
+    """Record an install of *harness* that created *paths*."""
     root.mkdir(parents=True, exist_ok=True)
     install_ledger.append_record(
         LedgerRecord.create(
@@ -619,7 +620,7 @@ def test_rolling_back_the_creator_then_the_last_holder_removes_the_folders(
     assert _left(home) == []
 
 
-#: A skill of the operator's, put in the shared skills folder after the installs.
+#: A skill of the user's, put in the shared skills folder after the installs.
 _MINE = Path(".agents", "skills", "zz-mine", "SKILL.md")
 
 
@@ -633,7 +634,7 @@ def test_rolling_back_both_spellings_creator_first_removes_the_folders(
     # first install keeps them for the second. Rolling back the second then
     # removes their files and, once empty, the folders the first made, though
     # Codex's boundary is the home. A folder that holds a file of the
-    # operator's stays, and so does the folder that holds it.
+    # user's stays, and so does the folder that holds it.
     real, linked = homes
     runner = CliRunner()
     for home in (linked, real):
@@ -820,7 +821,7 @@ def test_an_empty_folder_put_back_by_hand_stays_after_an_install_wrote_into_it(
 ) -> None:
     # Codex makes the shared folders, and once both holders are rolled back
     # they are gone. An empty skills folder put back by hand is then the
-    # operator's: Codex installed again writes its skills into it, and its
+    # user's: Codex installed again writes its skills into it, and its
     # rollback or uninstall removes them but keeps the folder, though the
     # first Codex install made a folder there.
     home = user_home()
@@ -1024,7 +1025,7 @@ def test_only_a_path_in_a_user_level_folder_is_resolved(
         assert path_key(linked / prefix / "x") == path_key(real / prefix / "x")
 
 
-# --- compaction keeps who created a shared folder ---------------------------------
+# Compaction keeps who created a shared folder
 
 
 def _skill(path: Path, outcome: str, *, created: bool | None = None) -> LedgerTarget:
@@ -1039,6 +1040,7 @@ def _skill(path: Path, outcome: str, *, created: bool | None = None) -> LedgerTa
 
 
 def _install_record(root: Path, outcome: str) -> LedgerRecord:
+    """Record a Codex install of one shared skill with *outcome* and return it."""
     skill = user_home() / ".agents" / "skills" / "alpha"
     record = LedgerRecord.create(
         harness="codex", root=root, kind="install", targets=(_skill(skill, outcome),)
@@ -1266,7 +1268,7 @@ def test_compaction_gives_the_folders_to_the_pass_kept_for_the_same_files(
     assert _made_dirs([skills]) == made
 
 
-# --- the folders an install that has let go of them made -------------------------
+# The folders an install that has let go of them made
 
 
 def _made_dirs(bases: list[Path], ending: Collection[str] = ()) -> set[Path]:
@@ -1441,8 +1443,10 @@ def test_a_refused_ending_is_raised_not_a_warning(
 
 
 def _unfinished_with_nothing_left(tmp_path: Path) -> Path:
-    # An install whose uninstall stopped, with none of its files left, so a
-    # check closes it.
+    """Record an install whose uninstall stopped after it removed every file.
+
+    A check closes such an install.
+    """
     root = tmp_path / "home" / ".codex"
     record = _install_record(root, "created")
     _end(root, "uninstall-incomplete", record.install_id)

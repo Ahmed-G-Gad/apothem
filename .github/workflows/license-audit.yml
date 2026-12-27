@@ -105,8 +105,8 @@ jobs:
           # a human ratifies the compatibility before it ships.
           # Entries cover both the legacy classifier strings and the PEP 639
           # SPDX expressions that pip-licenses 5.x reads from package metadata
-          # (e.g. typing_extensions now declares "PSF-2.0", the SPDX form of
-          # the already-allowed Python Software Foundation License).
+          # (e.g. typing_extensions declares "PSF-2.0", the SPDX form of the
+          # already-allowed Python Software Foundation License).
           python -m piplicenses --format=json --ignore-packages apothem \
             --allow-only="MIT License;MIT;BSD License;BSD-3-Clause;BSD-2-Clause;Apache Software License;Apache 2.0;Apache-2.0;ISC License (ISCL);ISC;Python Software Foundation License;PSF-2.0;The Unlicense (Unlicense);Mozilla Public License 2.0 (MPL 2.0)" \
             || {

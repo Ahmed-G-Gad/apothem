@@ -71,7 +71,7 @@ pytestmark = [
 ]
 
 
-# Helpers -------------------------------------------------------------------
+# Helpers
 
 
 def _sh(path: Path, body: str) -> Path:
@@ -149,6 +149,7 @@ def _flags(script: str) -> tuple[str, ...]:
 def _invoke(
     tmp_path: Path, script: str, env: dict[str, str], *flags: str
 ) -> subprocess.CompletedProcess[str]:
+    """Run a PowerShell script with the flags every run of it needs and *flags*."""
     return subprocess.run(
         _script_args(tmp_path, script, *_flags(script), *flags),
         cwd=str(tmp_path / "home"),
@@ -175,6 +176,7 @@ def _origin(home: Path) -> str:
 
 
 def _wait_for(path: Path, seconds: float = 90.0) -> bool:
+    """Wait until *path* exists and tell whether it does."""
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         if path.exists():
@@ -201,7 +203,7 @@ def _wait_for_line(path: Path, seconds: float = 90.0) -> str | None:
     return None
 
 
-# L1: the clone's own settings and attributes ---------------------------------
+# L1: the clone's own settings and attributes
 
 
 @pytest.mark.parametrize("script", ["install.ps1", "update.ps1"])
@@ -391,7 +393,7 @@ def test_the_update_runs_no_fsmonitor_and_no_ext_transport_from_any_config(
     assert _head(home) == old_commit, plain
 
 
-# L2: the settings are checked before git reads the clone ---------------------
+# L2: the settings are checked before git reads the clone
 
 
 @pytest.mark.parametrize("path", ["in-place", "replace"])
@@ -425,7 +427,7 @@ def test_a_clones_fsmonitor_never_runs(tmp_path: Path, path: str) -> None:
     assert _in(f"{home}'s own git config sets core.fsmonitor{TRUSTED}", plain), plain
 
 
-# L3: git config variables from the calling shell ------------------------------
+# L3: git config variables from the calling shell
 
 
 def _evil_mirror(tmp_path: Path, repo: Path) -> tuple[Path, str]:
@@ -485,7 +487,7 @@ def test_git_config_files_named_by_the_calling_shell_are_not_read(
     assert not (home / "evil.txt").exists(), plain
 
 
-# L4: folders a stopped run left ------------------------------------------------
+# L4: folders a stopped run left
 
 
 #: APOTHEM_HOME's own folder name in these tests; staging folders carry it.
@@ -656,7 +658,7 @@ def test_a_local_tree_is_not_stopped_by_leftovers(tmp_path: Path) -> None:
     assert "Using explicit source" in plain, plain
 
 
-# L5: the install lock -----------------------------------------------------------
+# L5: the install lock
 
 
 def _lock(tmp_path: Path) -> Path:
@@ -664,6 +666,7 @@ def _lock(tmp_path: Path) -> Path:
 
 
 def _held_message(tmp_path: Path) -> str:
+    """Return the message a script prints while another one holds the lock."""
     home = tmp_path / "apothem-home"
     return (
         f"Another Apothem install, update or uninstall is running on {home}. Wait "
@@ -1042,7 +1045,7 @@ def test_stopping_a_run_like_ctrl_c_frees_the_lock(tmp_path: Path) -> None:
     assert not _lock(tmp_path).exists(), plain
 
 
-# L5: the folder an earlier tree is moved into -----------------------------------
+# L5: the folder an earlier tree is moved into
 
 
 def _ps1_function_program(script: str, names: tuple[str, ...], body: str) -> str:
@@ -1064,6 +1067,7 @@ def _ps1_function_program(script: str, names: tuple[str, ...], body: str) -> str
 
 
 def _pwsh_program(program: str, **env: str) -> subprocess.CompletedProcess[str]:
+    """Run a PowerShell program text with *env* added to the host's environment."""
     assert _PWSH is not None
     return subprocess.run(
         [_PWSH, "-NoProfile", "-NonInteractive", "-Command", program],
@@ -1111,7 +1115,7 @@ def test_the_aside_folder_is_made_by_the_run_and_never_reused(tmp_path: Path) ->
     assert not any(stage.iterdir()), list(stage.iterdir())
 
 
-# L6: the tag's commit is what gets checked out ------------------------------
+# L6: the tag's commit is what gets checked out
 
 
 def _moving_gpg(tmp_path: Path, record: Path) -> Path:
@@ -1172,7 +1176,7 @@ def test_a_tag_moved_after_its_check_is_not_what_gets_checked_out(
     assert _head(home) == good, plain
 
 
-# L7a: the key that signed a tag is named ----------------------------------------
+# L7a: the key that signed a tag is named
 
 
 @pytest.mark.parametrize("script", ["install.ps1", "update.ps1"])
@@ -1203,7 +1207,7 @@ def test_a_tag_signed_by_another_key_names_that_key(
     ), plain
 
 
-# L7b: a clone git will not work in --------------------------------------------
+# L7b: a clone git will not work in
 
 
 @pytest.mark.parametrize(
@@ -1255,7 +1259,7 @@ def test_a_clone_git_cannot_read_is_named(tmp_path: Path, script: str) -> None:
     assert "Repair it or move it aside, then re-run." in plain, plain
 
 
-# L7c: downloads that are redirected ---------------------------------------------
+# L7c: downloads that are redirected
 
 
 #: Whether the PowerShell these tests run is PowerShell 7 (pwsh) rather than
@@ -1339,7 +1343,7 @@ def test_every_download_goes_through_save_download() -> None:
     assert text.count('Save-Download "$ApothemReleaseBase/$ApothemRef/') == 4
 
 
-# D1: the clone's own config may hold only the keys on the allow-list ---------
+# The clone's own config may hold only the keys on the allow-list
 
 
 @pytest.mark.parametrize("script", ["install.ps1", "update.ps1"])
@@ -1448,7 +1452,7 @@ def test_the_keys_a_clone_may_hold_let_the_update_go_on(tmp_path: Path) -> None:
     assert _head(home) == _head(repo), plain
 
 
-# D2: submodules and the user's own maintenance settings ------------------------
+# Submodules and the user's own maintenance settings
 
 
 def _nested_repository(home: Path, marker: Path) -> None:
@@ -1599,7 +1603,7 @@ def test_the_fetch_starts_no_automatic_maintenance(tmp_path: Path) -> None:
     assert _head(home) == _head(repo), plain
 
 
-# D3/D4: which folders the leftover report names, and what it says ---------------
+# Which folders the leftover report names, and what it says
 
 
 def test_another_homes_staging_folders_do_not_stop_the_install(
@@ -1759,7 +1763,7 @@ def test_the_clone_staging_folder_carries_the_homes_name(tmp_path: Path) -> None
     )
 
 
-# L6: the tag object read once is the one verified ------------------------------
+# L6: the tag object read once is the one verified
 
 
 # Runs a script in this session with `git` resolved to a function that runs
@@ -1876,7 +1880,7 @@ def test_the_tag_object_read_first_is_the_one_verified(
     assert _head(home) == good, plain
 
 
-# D9: the caller's git variables come back -----------------------------------------
+# The caller's git variables come back
 
 
 _POWERSHELL_51 = shutil.which("powershell.exe")
@@ -1994,7 +1998,7 @@ def test_a_run_in_the_callers_session_puts_its_git_variables_back(
     assert "AFTER GIT_ATTR_NOSYSTEM=[false]" in result.stdout, plain
 
 
-# D8: Windows PowerShell 5.1 follows each redirect by hand -------------------------
+# Windows PowerShell 5.1 follows each redirect by hand
 
 # An Invoke-WebRequest stub for Windows PowerShell 5.1 with
 # -MaximumRedirection 0: it logs each address asked for and answers from
@@ -2113,7 +2117,7 @@ def test_a_failed_download_says_why(tmp_path: Path) -> None:
     assert match.group(1).strip(), plain
 
 
-# Round 3: what the PowerShell scripts read and say ---------------------------
+# What the PowerShell scripts read and say
 
 
 @pytest.mark.parametrize("script", ["install.ps1", "update.ps1"])
@@ -2271,7 +2275,7 @@ def test_powershell_7s_own_redirect_refusal_says_what_happened(tmp_path: Path) -
     assert not out.exists(), text
 
 
-# Folders others can write: APOTHEM_HOME and the folder that holds it ------------
+# Folders others can write: APOTHEM_HOME and the folder that holds it
 
 
 _WARN_FUNCTIONS = ("Resolve-FolderLink", "Get-FolderWriter", "Write-HomeAccessWarning")
@@ -2336,6 +2340,7 @@ def _home_warnings(
 
 
 def _home_message(home: Path | str, who: str, why: str = "") -> str:
+    """Return the message about a home folder that *who* can write to."""
     return (
         f"Other users can change the code Apothem runs as you: {who} can write to "
         f"{home}{why}. To fix it, turn off inheritance for that folder and remove "
@@ -2345,6 +2350,7 @@ def _home_message(home: Path | str, who: str, why: str = "") -> str:
 
 
 def _my_sid() -> str:
+    """Return the security identifier of the user who runs the tests."""
     out = subprocess.run(
         ["whoami", "/user", "/fo", "csv", "/nh"],
         check=True,

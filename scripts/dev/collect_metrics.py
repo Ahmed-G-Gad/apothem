@@ -1,10 +1,10 @@
 """Collect the per-commit metrics artifact the CI ``metrics`` job uploads.
 
-Why this exists. The baseline numbers that decide whether a change helped or
-hurt (coverage of the conformity gate and the audit tooling, the always-on
-context each harness carries, CLI start-up, hook latency) were measured once by
-hand. This script measures them on every CI run and writes one JSON document,
-so a regression shows up as a changed number instead of going unnoticed.
+Why this exists. A few numbers tell whether a change helped or hurt: the
+coverage of the conformity gate and the audit tools, the context each harness
+always carries, the start-up time of the command line and the time the hooks
+take. This script measures them on every CI run and writes one JSON document,
+so a change for the worse shows up as a changed number.
 
 Output (``--out``, default stdout), ``schema_version: 1``:
 
@@ -65,12 +65,11 @@ if str(SRC) not in sys.path:
 
 from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS  # noqa: E402
 
-# ---------------------------------------------------------------------------
 # Coverage per package
-# ---------------------------------------------------------------------------
 
 
 def _load_toml(path: Path) -> dict[str, Any]:
+    """Read a TOML file, or stop with a message on a Python that has no reader for it."""
     try:
         # The dual-code ignore keeps both type-check contexts clean: mypy's
         # 3.10 target has no tomllib stub; 3.11+ needs no ignore at all.
@@ -87,12 +86,15 @@ def _load_toml(path: Path) -> dict[str, Any]:
 def coverage_config(
     pyproject: Path,
 ) -> tuple[dict[str, tuple[str, ...]], dict[str, float]]:
-    """Return ``(packages, floors)`` from the coverage tables in ``pyproject``.
+    """Read which packages have a coverage floor, and how high each is.
 
-    ``engine`` is the ``[tool.coverage.run] source`` set with the
-    ``[tool.coverage.report] fail_under`` floor; every entry of
+    ``engine`` takes its paths from ``[tool.coverage.run] source`` and its floor
+    from ``[tool.coverage.report] fail_under``. Each entry of
     ``[tool.coverage.package-floors]`` adds a package with its own path and
     floor.
+
+    Args:
+        pyproject: The ``pyproject.toml`` to read.
 
     Returns:
         The source paths of each package, and its floor in percent.
@@ -118,16 +120,19 @@ def coverage_by_package(
     *,
     branches: bool = True,
 ) -> dict[str, float | None]:
-    """Return coverage percent per package from a coverage JSON report.
+    """Compute each package's coverage from a coverage JSON report.
 
-    With ``branches`` (the default) this is coverage.py's own percentage, the
-    unit the floors use: (covered lines + covered branches) / (statements +
-    branches). ``branches=False`` gives statement coverage alone. A file
-    belongs to a package when its path contains one of the package's directory
-    prefixes; a package with no measured file is ``None``.
+    The percentage is coverage.py's own, the unit the floors use: covered lines
+    and branches, divided by all statements and branches. A file belongs to a
+    package when its path holds one of the package's folders.
+
+    Args:
+        report: The report, from ``coverage json``.
+        packages: Package -> its source folders, from :func:`coverage_config`.
+        branches: False counts statements alone.
 
     Returns:
-        Package -> its percentage, or None.
+        Package -> its percentage, or None when no file of it was measured.
     """
     totals = {name: [0, 0] for name in packages}
     for path, entry in report.get("files", {}).items():
@@ -151,7 +156,11 @@ def coverage_by_package(
 def floor_violations(
     measured: Mapping[str, float | None], floors: Mapping[str, float]
 ) -> list[str]:
-    """Return one line per package below its floor (or not measured).
+    """Name each package that is below its floor or was not measured.
+
+    Args:
+        measured: Package -> its percentage, from :func:`coverage_by_package`.
+        floors: Package -> its floor.
 
     Returns:
         The messages; empty when every floor is met.
@@ -170,9 +179,7 @@ def floor_violations(
     return violations
 
 
-# ---------------------------------------------------------------------------
 # Always-on launch surfaces
-# ---------------------------------------------------------------------------
 
 _FRONTMATTER_LINE = re.compile(r"^([A-Za-z][\w-]*)\s*:\s*(.*?)\s*$")
 
@@ -250,7 +257,14 @@ def _antigravity_rule(text: str) -> bool:
 
 @dataclass(frozen=True)
 class Surface:
-    """A launch-time instruction surface: glob under ``home`` or ``project``."""
+    """Files a tool loads in full when it starts.
+
+    Attributes:
+        root: The folder the pattern starts from, ``home`` or ``project``.
+        pattern: The glob pattern of the files.
+        predicate: Tells from a file's text whether the tool loads it; None takes every
+            file.
+    """
 
     root: str
     pattern: str
@@ -511,6 +525,7 @@ LAUNCH_SURFACES: dict[str, tuple[str, tuple[Surface, ...]]] = {
 
 
 def _surface_files(surface: Surface, home: Path, project: Path) -> list[Path]:
+    """Return the files of one surface that exist and that the tool loads."""
     base = home if surface.root == "home" else project
     matches = sorted(base.glob(surface.pattern))
     found = []
@@ -526,6 +541,7 @@ def _surface_files(surface: Surface, home: Path, project: Path) -> list[Path]:
 
 
 def _opencode_instruction_files(home: Path, project: Path) -> list[Path]:
+    """Return the files the ``instructions`` patterns in OpenCode's configuration name."""
     config = home / ".config" / "opencode" / "opencode.json"
     if not config.is_file():
         return []
@@ -550,6 +566,11 @@ def _opencode_instruction_files(home: Path, project: Path) -> list[Path]:
 
 
 def _qwen_context_files(home: Path, project: Path) -> list[Path]:
+    """Return the context files Qwen Code reads, under the names its settings give.
+
+    The default name is ``QWEN.md``. Each name is looked up in the user's
+    ``.qwen`` folder and in the project.
+    """
     names: list[str] = ["QWEN.md"]
     settings = home / ".qwen" / "settings.json"
     if settings.is_file():
@@ -599,6 +620,7 @@ def _first_non_empty(paths: Iterable[Path]) -> list[Path]:
 
 
 def _hermes_files(project: Path) -> list[Path]:
+    """Return the project context Hermes loads: the first kind that has any text."""
     # Hermes loads one kind of project context, the first with a non-empty file.
     # The first of .hermes.md and HERMES.md that exists is the only candidate of
     # its kind, so an empty .hermes.md hides a HERMES.md beside it. The scratch
@@ -623,6 +645,7 @@ def _hermes_files(project: Path) -> list[Path]:
 
 
 def _claude_code_agents_files(project: Path) -> list[Path]:
+    """Return the ``AGENTS.md`` files Claude Code reads where no CLAUDE file is."""
     # Claude Code reads AGENTS.md only when no CLAUDE file is in the working
     # folder or above it. The collector checks only the project root: the
     # scratch project has no parent that holds one. ~/.claude/CLAUDE.md and
@@ -642,6 +665,7 @@ def _claude_code_agents_files(project: Path) -> list[Path]:
 
 
 def _codebuddy_memory_files(project: Path) -> list[Path]:
+    """Return the one memory file CodeBuddy reads from a project."""
     # The docs call ./CODEBUDDY.md and ./.codebuddy/CODEBUDDY.md equivalent and
     # read AGENTS.md only without a CODEBUDDY.md. The collector checks only
     # the project root: the scratch project has no parent that holds one.
@@ -658,6 +682,7 @@ _ANTIGRAVITY_PLUGIN_ANCHORS = ("AGENTS.md", "GEMINI.md")
 
 
 def _antigravity_plugin_rule_files(home: Path) -> list[Path]:
+    """Return the rules of the enabled Antigravity plugins that load at the start."""
     # antigravity.google/docs/build-plugins: a folder is a plugin only with a
     # plugin.json, and its rules apply only while it is enabled. rules/AGENTS.md
     # (or rules/GEMINI.md) loads as an always-on rule and needs no frontmatter;
@@ -704,6 +729,7 @@ def _kimi_cross_tool_files(home: Path) -> list[Path]:
 
 
 def _open_claw_bytes(home: Path) -> tuple[int, int]:
+    """Measure what OpenClaw keeps of its workspace files, as ``(bytes, files)``."""
     # OpenClaw caps characters, not bytes: count the bytes of the characters it
     # keeps. Each file gets at most its cap or what is left of the total, and
     # the walk stops when fewer than 64 characters are left. A missing file
@@ -730,6 +756,7 @@ _CODEX_PROJECT_DOC_MAX_BYTES = 32 * 1024
 
 
 def _codex_project_doc_settings(home: Path) -> tuple[list[str], int]:
+    """Read Codex's fallback names for project files, and its size limit for them."""
     names: list[str] = []
     max_bytes = _CODEX_PROJECT_DOC_MAX_BYTES
     config = home / ".codex" / "config.toml"
@@ -759,6 +786,7 @@ def _codex_project_doc_settings(home: Path) -> tuple[list[str], int]:
 
 
 def _codex_bytes(home: Path, project: Path) -> tuple[int, int]:
+    """Measure what Codex loads, as ``(bytes, files)``."""
     # The global file is the first non-empty of the two. In each project folder
     # Codex takes the first candidate that exists and loads nothing from an
     # empty one, and project files share the project_doc_max_bytes budget. The
@@ -779,7 +807,12 @@ def _codex_bytes(home: Path, project: Path) -> tuple[int, int]:
 
 
 def measure_surfaces(harness: str, home: Path, project: Path) -> tuple[int, int]:
-    """Return ``(bytes, files)`` loaded at launch for ``harness`` in a tree.
+    """Measure the instruction files a harness loads when it starts.
+
+    Args:
+        harness: The harness, by its public name.
+        home: The home folder it was installed into.
+        project: The project folder it is started in.
 
     Returns:
         The size in bytes and the number of files.
@@ -818,6 +851,7 @@ def measure_surfaces(harness: str, home: Path, project: Path) -> tuple[int, int]
 
 
 def _isolated_env(root: Path) -> dict[str, str]:
+    """Return this process's environment, with every home folder below *root*."""
     home = root / "home"
     env = {
         key: value
@@ -842,6 +876,7 @@ def _isolated_env(root: Path) -> dict[str, str]:
 def _apothem(
     args: list[str], env: dict[str, str], cwd: Path
 ) -> subprocess.CompletedProcess[str]:
+    """Run one Apothem command of this checkout and return what it printed."""
     return subprocess.run(  # noqa: S603 — fixed argv: this interpreter running the checkout's own CLI
         [sys.executable, "-m", "apothem", *args],
         env=env,
@@ -854,15 +889,16 @@ def _apothem(
 
 
 def install_and_measure(harness: str) -> tuple[int, int]:
-    """Install ``harness`` into a scratch HOME + project; return (bytes, files).
+    """Install one harness into an empty home and project, and measure what it loads.
 
-    Raises ``RuntimeError`` naming the failing step when the install fails.
+    Args:
+        harness: The harness, by its public name.
 
     Returns:
         The size in bytes and the number of files.
 
     Raises:
-        RuntimeError: An Apothem command failed.
+        RuntimeError: An Apothem command failed; the message names it.
     """
     with tempfile.TemporaryDirectory(prefix=f"apothem-metrics-{harness}-") as scratch:
         root = Path(scratch)
@@ -884,13 +920,15 @@ def install_and_measure(harness: str) -> tuple[int, int]:
         return measure_surfaces(harness, home, project)
 
 
-# ---------------------------------------------------------------------------
 # CLI cold start and hook latency
-# ---------------------------------------------------------------------------
 
 
 def cli_coldstart_ms(args: list[str], runs: int) -> float:
-    """Median wall time in ms of ``python -m apothem <args>`` from the checkout.
+    """Measure how long one Apothem command takes to start and end.
+
+    Args:
+        args: The command's arguments, such as ``["--version"]``.
+        runs: How many times to run it.
 
     Returns:
         The median in milliseconds, to one decimal.
@@ -920,14 +958,16 @@ def cli_coldstart_ms(args: list[str], runs: int) -> float:
 def hook_metrics(
     report: Mapping[str, Any], nulls: dict[str, str]
 ) -> tuple[dict[str, float | None], dict[str, int | None]]:
-    """Map a ``bench_hooks --json`` report to latency and injection values.
+    """Read the time and the added context of each hook chain from a benchmark report.
 
-    A chain that did not produce a measurement is ``None`` with its reason
-    recorded in ``nulls`` under ``hook_e2e_ms.<event[:matcher]>``.
+    Args:
+        report: The report of ``bench_hooks.py --json``.
+        nulls: The reasons for missing values, filled in here. A chain without a time
+            gets the entry ``hook_e2e_ms.<event[:matcher]>``.
 
     Returns:
         ``(latency, injected)``: chain -> milliseconds, and chain -> characters added to
-        the context.
+        the context. A chain that was not measured has None.
     """
     latency: dict[str, float | None] = {}
     injected: dict[str, int | None] = {}
@@ -966,12 +1006,11 @@ def run_hook_benchmark(runs: int) -> dict[str, Any]:
     return report
 
 
-# ---------------------------------------------------------------------------
 # Entry point
-# ---------------------------------------------------------------------------
 
 
 def _git_commit() -> str | None:
+    """Return the checked-out commit, or None when git cannot say."""
     try:
         completed = subprocess.run(
             ["git", "rev-parse", "HEAD"],  # noqa: S607 — git from PATH, read-only query

@@ -1,14 +1,12 @@
 """Write a CycloneDX SBOM describing the built Apothem distributions.
 
-Why this script exists. The release SBOM was produced by scanning the
-repository checkout. It listed the docs site's npm packages and the build
-toolchain as if they shipped, and none of the third-party code the wheel
-actually carries under ``apothem/_vendor``: the vendored trees have no
-``*.dist-info``, so a scanner cannot see them. It also had no Apothem root
-component. A vulnerability scanner reading it missed PyYAML, jsonschema and
-the rest.
+Why this script exists. A scan of the checkout gives the wrong list. It names
+the docs site's npm packages and the build tools, which do not ship, and none of
+the third-party code the wheel carries under ``apothem/_vendor``: the vendored
+packages have no ``*.dist-info``, so a scanner cannot see them. A vulnerability
+scanner that reads such a list misses PyYAML, jsonschema and the rest.
 
-This generator reads what ships instead:
+This script reads what ships:
 
 - the wheel's ``METADATA`` for the package name, version, license expression
   and declared runtime requirements (extras are skipped);
@@ -110,6 +108,7 @@ def _single(dist: Path, pattern: str) -> Path:
 
 
 def _wheel_facts(wheel: Path) -> tuple[dict[str, Any], set[str]]:
+    """Read the name, version, license and requirements from a wheel, and its file list."""
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
         metadata_names = [n for n in names if n.endswith(".dist-info/METADATA")]
@@ -127,6 +126,7 @@ def _wheel_facts(wheel: Path) -> tuple[dict[str, Any], set[str]]:
 
 
 def _vendor_text(sdist: Path | None, override: Path | None) -> str:
+    """Read ``vendor.txt``: the file given, else the sdist's, else the checkout's."""
     if override is not None:
         return override.read_text(encoding="utf-8")
     if sdist is not None:
@@ -143,6 +143,7 @@ def _vendor_text(sdist: Path | None, override: Path | None) -> str:
 
 
 def _library(name: str, version: str | None, **extra: object) -> dict[str, Any]:
+    """Build the CycloneDX entry of one library; *extra* adds or replaces fields."""
     purl = f"pkg:pypi/{name}" + (f"@{version}" if version else "")
     component: dict[str, Any] = {"type": "library", "bom-ref": purl, "name": name}
     if version:
@@ -153,7 +154,12 @@ def _library(name: str, version: str | None, **extra: object) -> dict[str, Any]:
 
 
 def build_sbom(dist: Path, vendor_txt: Path | None = None) -> dict[str, Any]:
-    """Return the CycloneDX document for the distributions in *dist*.
+    """Build the CycloneDX document for a set of built distributions.
+
+    Args:
+        dist: The folder with the wheel and, usually, the sdist.
+        vendor_txt: The list of vendored packages to use in place of the sdist's; None
+            reads that one.
 
     Returns:
         The document, ready to be written as JSON.

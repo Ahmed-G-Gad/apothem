@@ -16,16 +16,10 @@ import {
   COHORT_LOCALES,
 } from '@/lib/i18n';
 
-// Localized landing surface for non-default routed locales. The rich English
-// landing page (app/page.tsx) is a bespoke marketing surface; each locale gets
-// a concise localized entry card that routes into that locale's documentation.
-
-// Concise per-locale landing copy. Keyed by the routed URL-path segment (the
-// `[lang]` route param), which for code≠path locales differs from the BCP-47
-// code (e.g. path `zh-cn` vs. code `zh-CN`). The short strings are
-// locale-authored here, reusing the translated product description from each
-// locale's `content/docs/<locale>/index.mdx`. Every routed non-default
-// locale carries an entry; missing entries fall through to `notFound()`.
+// The text of each language's landing page. The keys are URL path segments
+// (`zh-cn`), not BCP-47 codes (`zh-CN`). The description repeats the one in the
+// language's `content/docs/<locale>/index.mdx`. A language without an entry is a
+// 404.
 const LANDING_COPY: Record<
   string,
   {
@@ -115,10 +109,12 @@ const LANDING_COPY: Record<
   },
 };
 
+/** One landing page per translated language. */
 export function generateStaticParams() {
   return ROUTED_NON_DEFAULT_LOCALES.map((lang) => ({ lang }));
 }
 
+/** The page's title, its description in the page's language and its alternate-language links. */
 export async function generateMetadata(props: {
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
@@ -132,14 +128,17 @@ export async function generateMetadata(props: {
   };
 }
 
+/**
+ * The landing page of a translated language: a short text and links into that
+ * language's docs. The full landing page is the English one (`app/page.tsx`).
+ */
 export default async function LocaleHome(props: {
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await props.params;
   const copy = LANDING_COPY[lang];
-  // `lang` is the routed URL-path segment (e.g. `zh-cn`, `pt-br`), which for
-  // code≠path locales differs from the BCP-47 code (`zh-CN`, `pt-BR`); match on
-  // `path`, not `code`, so those locales resolve instead of 404-ing.
+  // `lang` is the path segment (`zh-cn`), which can differ from the BCP-47 code
+  // (`zh-CN`), so match on `path`.
   const locale = COHORT_LOCALES.find((l) => l.path === lang);
   if (!copy || !locale) notFound();
 

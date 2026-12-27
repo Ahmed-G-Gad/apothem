@@ -36,6 +36,7 @@ _TODAY = "2026-12-21"
 
 
 def _profile(*, learning: bool, **memory: object) -> CanonicalProfile:
+    """Return a profile with learning on or off and the given memory settings."""
     data: dict[str, Any] = {
         "identity": {"name": "Test"},
         "enforcement": {"learning_loop": learning},
@@ -208,6 +209,7 @@ def test_a_stored_agent_name_cannot_leave_the_lessons_folder(tmp_path: Path) -> 
 
 
 def _write_profile(tmp_path: Path, *, learning: bool) -> Path:
+    """Write a profile with learning on or off and return its path."""
     profile = tmp_path / "profile.yaml"
     flag = "true" if learning else "false"
     profile.write_text(
@@ -312,6 +314,7 @@ def test_main_does_nothing_when_off_or_without_a_profile(
 
 
 def _record_profile(tmp_path: Path, *, learning: bool) -> Path:
+    """Write a profile with learning on or off for the record command."""
     path = tmp_path / "profile.yaml"
     path.write_text(
         "identity:\n  name: Test User\nenforcement:\n"

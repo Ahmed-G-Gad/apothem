@@ -1,9 +1,9 @@
 """Profile validation reports every error, and labels the echoed value plainly.
 
-``validate_profile`` collected every schema error but raised on the
-first, so operators fixed one field per run. The plain ``Safe value:`` label
-read like a suggested replacement although it echoes the (redacted) bad input,
-and an unknown top-level key echoed the whole profile.
+``validate_profile`` reports all schema errors in one run, so a user can fix them
+together. The label ``Offending value (redacted):`` keeps the echoed value from
+reading like a suggested replacement, and an unknown top-level key does not echo
+the whole profile.
 """
 
 from __future__ import annotations

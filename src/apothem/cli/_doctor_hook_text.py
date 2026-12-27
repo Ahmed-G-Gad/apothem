@@ -55,7 +55,13 @@ _SAME_FILE_CHECK: Final = os.name != "nt"
 
 @dataclass(frozen=True)
 class HookProbe:
-    """The outcome of starting one registered hook command."""
+    """What happened when doctor started one hook command.
+
+    Attributes:
+        command: The command line.
+        ok: Whether it started and answered.
+        detail: The outcome in words.
+    """
 
     command: str
     ok: bool
@@ -66,19 +72,21 @@ class HookProbe:
 class RegisteredHooks:
     """The hook commands an install registered, as doctor reads them.
 
-    *argvs* are the commands doctor may start, without repeats. *unstartable*
-    holds the commands that cannot start because their interpreter or script
-    does not exist; doctor reports them without starting anything.
-    *unchecked* holds one sentence for each command or hook file doctor does
-    not start, naming it and the reason. *run_with* maps each sentence whose
-    fix needs a Python outside the project to the one the install recorded
-    inside it, as data only: the fix never names it. *fixes* maps each
-    sentence that no update clears (a file too large or not a regular file,
-    a link or a stray Python file in the hook folder) to its own fix.
-    *update_leads* maps each sentence whose fix ends with the update command
-    to the words that come before it (a link that may be removed, then
-    updated). Every sentence and command text has its control characters
-    spelled out (:func:`printable`).
+    The control characters in every sentence and command are spelled out
+    (:func:`printable`).
+
+    Attributes:
+        argvs: The commands doctor may start, each once.
+        unstartable: The commands that cannot start, because their interpreter or script
+            does not exist. Doctor reports them without starting anything.
+        unchecked: One sentence for each command or hook file doctor does not start,
+            with the reason.
+        run_with: Sentence -> the Python the install recorded inside the project, where
+            the fix needs one outside it. The fix never names it.
+        fixes: Sentence -> its own fix, where no update helps: a file that is too large
+            or not a regular file, or a link or stray Python file in the hook folder.
+        update_leads: Sentence -> the words before the update command, where something
+            else comes first, such as removing a link.
     """
 
     argvs: list[list[str]] = field(default_factory=list)
@@ -100,14 +108,22 @@ class RegisteredHooks:
     )
 
     def add(self, argv: list[str]) -> None:
-        """Keep *argv* to start, unless an earlier handler registered it."""
+        """Keep *argv* to start, unless an earlier handler registered it.
+
+        Args:
+            argv: The command to start, as separate words.
+        """
         key = tuple(argv)
         if key not in self._argvs_seen:
             self._argvs_seen.add(key)
             self.argvs.append(argv)
 
     def cannot_start(self, probe: HookProbe) -> None:
-        """Keep *probe* as a command that cannot start, once."""
+        """Keep a command that cannot start, once.
+
+        Args:
+            probe: The command and the reason.
+        """
         shown = HookProbe(printable(probe.command), probe.ok, printable(probe.detail))
         if shown not in self._probes_seen:
             self._probes_seen.add(shown)
@@ -121,11 +137,14 @@ class RegisteredHooks:
         fix: str | None = None,
         update_lead: str | None = None,
     ) -> None:
-        """Keep *reason* for a command or file doctor does not start, once.
+        """Keep the reason why doctor does not start a command or file, once.
 
-        *fix* is the fix for a reason no update clears (:attr:`fixes`);
-        *update_lead* starts a fix that ends with the update command
-        (:attr:`update_leads`).
+        Args:
+            reason: The sentence to report.
+            run_with: The Python the install recorded inside the project, for
+                :attr:`run_with`.
+            fix: The fix, where no update helps, for :attr:`fixes`.
+            update_lead: The words before the update command, for :attr:`update_leads`.
         """
         shown = printable(reason)
         if shown in self._notes_seen:
@@ -141,11 +160,17 @@ class RegisteredHooks:
 
 
 def spelling(path: str) -> str | None:
-    """Return the comparable spelling of an absolute *path*, or ``None``.
+    """Return an absolute path in the form that two spellings of it share.
 
-    Purely lexical: case and separators are folded the way this system folds
-    them, and nothing is looked up. A relative path, or one with a ``..``
-    step, has no spelling: what it names depends on the links it passes.
+    Letter case and separators are folded the way this system folds them.
+    Nothing is looked up on disk.
+
+    Args:
+        path: The path as it was written.
+
+    Returns:
+        The form to compare, or None for a relative path or one with a ``..`` step: what
+        those name depends on the folders and links on the way.
     """
     pure = PurePath(path)
     if not pure.is_absolute() or ".." in pure.parts:
@@ -154,7 +179,14 @@ def spelling(path: str) -> str | None:
 
 
 def resolved_spelling(root: Path) -> str | None:
-    """Return the spelling of the project root as the system resolves it."""
+    """Return :func:`spelling` of the project's root with its links followed.
+
+    Args:
+        root: The project's root.
+
+    Returns:
+        The form to compare, or None when the root cannot be resolved.
+    """
     try:
         return spelling(str(root.resolve()))
     except (OSError, RuntimeError):
@@ -174,12 +206,17 @@ def printable(text: str) -> str:
 
 
 def sha256_of(path: Path) -> str | None:
-    """Return the SHA-256 of *path*'s bytes, or ``None`` when it cannot be read.
+    """Return the hash of a hook script.
 
-    The file is read a block at a time, so a large one costs no more memory.
-    Anything but a regular file (:func:`_open_regular`), and a file larger than
-    :data:`MAX_HOOK_FILE_BYTES`, cannot be read: no hook script Apothem writes
-    is that large, so such a file has changed.
+    The file is read in blocks, so a large one costs no more memory.
+
+    Args:
+        path: The script.
+
+    Returns:
+        The SHA-256, or None when it cannot be read, is not a regular file
+        (:func:`_open_regular`), or is larger than :data:`MAX_HOOK_FILE_BYTES`. Apothem
+        writes no script that large, so such a file has changed.
     """
     digest = hashlib.sha256()
     read = 0
@@ -235,7 +272,7 @@ FOLDER_ENTRY_FIX: Final = (
     "elsewhere), then run doctor again."
 )
 
-#: The fix for a project hook file in a folder the operator cannot search,
+#: The fix for a project hook file in a folder the user cannot search,
 #: which an update cannot change.
 LOOKUP_FIX: Final = (
     "Give your account permission to open each folder on the path named here, "
@@ -284,7 +321,7 @@ def _open_regular(path: Path, *, follow_link: bool = False) -> BinaryIO:
     wait for a writer. Without *follow_link*, a link is not a regular file:
     the look does not follow it, and on POSIX neither does the open itself.
     With it, a link to a regular file is read, as for a file under the
-    operator's own home, which a dotfile manager may keep as a link. Where the
+    user's own home, which a dotfile manager may keep as a link. Where the
     system has the flag, the open waits on no pipe, and on POSIX the opened
     file must be the one looked at (``st_dev`` and ``st_ino``), so a path
     swapped for a link or a device in between is not read. On Windows only the
@@ -326,13 +363,20 @@ def _open_regular(path: Path, *, follow_link: bool = False) -> BinaryIO:
 
 
 def read_hook_file(path: Path, *, follow_link: bool = False) -> str:
-    """Return *path*'s text, reading no more than :data:`MAX_HOOK_FILE_BYTES`.
+    """Return a hook file's text.
 
-    *follow_link* reads a file reached through a link (:func:`_open_regular`).
-    Raises :class:`HookFileTooLargeError` for a larger file,
-    :class:`NotARegularFileError` for anything but a regular file,
-    :class:`OSError` when it cannot be read, and :class:`UnicodeDecodeError`
-    when it is not UTF-8.
+    Args:
+        path: The file.
+        follow_link: Whether to read a file that is reached through a link.
+
+    Returns:
+        The text, read as UTF-8.
+
+    Raises:
+        HookFileTooLargeError: The file is larger than :data:`MAX_HOOK_FILE_BYTES`.
+        NotARegularFileError: The path is not a regular file.
+        OSError: The file cannot be read.
+        UnicodeDecodeError: The file is not UTF-8.
     """
     with _open_regular(path, follow_link=follow_link) as handle:
         data = handle.read(MAX_HOOK_FILE_BYTES + 1)
@@ -342,12 +386,18 @@ def read_hook_file(path: Path, *, follow_link: bool = False) -> str:
 
 
 def unread_reason(path: Path, error: Exception) -> str | None:
-    """Return the note for a hook file *error* kept doctor from reading, or ``None``.
+    """Say why doctor did not read a hook file.
 
-    Returns the note for a file too large to read, or one that is not a
-    regular file; the caller decides whether its tool may run hooks from it
-    (``_may_hold_hooks``). Any other error gets ``None``, for the caller to
-    judge. :func:`unread_fix` gives the note's fix.
+    Whether the tool may run hooks from that file is for the caller to judge
+    (``_may_hold_hooks``). :func:`unread_fix` gives the fix.
+
+    Args:
+        path: The file.
+        error: What reading it raised.
+
+    Returns:
+        One sentence for a file that is too large or not a regular file. None for any
+        other error, which the caller judges.
     """
     if isinstance(error, HookFileTooLargeError):
         what = f"larger than {MAX_HOOK_FILE_BYTES // 2**20} MB"
@@ -359,10 +409,15 @@ def unread_reason(path: Path, error: Exception) -> str | None:
 
 
 def unread_fix(error: Exception) -> str | None:
-    """Return the fix for :func:`unread_reason`'s note on *error*, or ``None``.
+    """Return the fix that goes with :func:`unread_reason`.
 
-    An update keeps the operator's file as it is, so it cannot clear such a
-    note: the file itself has to change.
+    An update leaves the user's file alone, so the file itself has to change.
+
+    Args:
+        error: What reading the file raised.
+
+    Returns:
+        One or two sentences, or None where :func:`unread_reason` gives None.
     """
     if isinstance(error, HookFileTooLargeError):
         return (
@@ -375,9 +430,14 @@ def unread_fix(error: Exception) -> str | None:
 
 
 def unquoted(token: str) -> str:
-    """Return *token* without the pair of quotes :mod:`shlex` keeps on Windows.
+    """Remove the quotes that :mod:`shlex` leaves around a word on Windows.
 
-    PowerShell takes a path in double or in single quotes.
+    Args:
+        token: One word of a command line.
+
+    Returns:
+        The word without a pair of double or single quotes around it; PowerShell takes
+        both.
     """
     if len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'":
         return token[1:-1]
@@ -385,7 +445,15 @@ def unquoted(token: str) -> str:
 
 
 def platform_command(handler: dict[str, object], keys: tuple[str, ...]) -> str | None:
-    """Return the command line *handler* runs, read from the tool's *keys*, or ``None``."""
+    """Return the command line a hook entry runs on this system.
+
+    Args:
+        handler: The entry from the hook file.
+        keys: The keys the tool reads the command from, the first match first.
+
+    Returns:
+        The command line, or None when no key holds text.
+    """
     for key in keys:
         command = handler.get(key)
         if isinstance(command, str):
@@ -400,11 +468,16 @@ def owned_by_apothem(
     *,
     project_scope: bool = False,
 ) -> bool:
-    """Return True when the line *handler* runs, as the tool reads it, is Apothem's.
+    """Tell whether a hook entry runs a command of Apothem.
 
-    Only the tool's own *keys* are read, and its *args_key* (``None`` for a
-    tool that reads no argument list), so a value the tool ignores never makes
-    a handler look like Apothem's.
+    Only the keys the tool itself reads count, so a value it ignores never makes
+    an entry look like Apothem's.
+
+    Args:
+        handler: The entry from the hook file.
+        keys: The keys the tool reads the command from.
+        args_key: The key of the argument list, or None for a tool without one.
+        project_scope: Whether the file belongs to a project.
     """
     command = platform_command(handler, keys)
     if command is None:
@@ -418,13 +491,16 @@ def owned_by_apothem(
 def user_handlers(
     document: object, keys: tuple[str, ...], args_key: str | None
 ) -> Iterator[dict[str, object]]:
-    """Yield every Apothem-owned hook handler mapping nested in *document*.
+    """Yield every hook entry of Apothem in a file under the user's home.
 
-    For a file under the operator's own home. Ownership is read from the
-    command line the handler runs (under the tool's *keys*), the one the probe
-    starts. The walk keeps its own stack rather than recursing, so a document
-    nested as deep as :func:`json.loads` accepts is read without running out
-    of call depth.
+    An entry counts by the command line it runs, which is also what doctor
+    starts. The walk keeps its own stack, so a file nested as deep as
+    :func:`json.loads` accepts does not run out of call depth.
+
+    Args:
+        document: The parsed file.
+        keys: The keys the tool reads the command from.
+        args_key: The key of the argument list, or None for a tool without one.
     """
     pending: list[Iterator[object]] = [iter((document,))]
     while pending:
@@ -440,13 +516,16 @@ def user_handlers(
 
 
 def project_handlers(document: object) -> Iterator[dict[str, object]]:
-    """Yield the hook handlers of a project hook file, where the tools read them.
+    """Yield the hook entries of a project's hook file, where the tools read them.
 
-    An event map, ``hooks.<event>[]``, holds handlers directly (GitHub Copilot,
-    Grok Build) or in matcher groups, ``hooks.<event>[].hooks[]`` (CodeBuddy and the
-    Devin Local config). A list, ``hooks[]`` (Kiro), holds each command under the
-    hook's ``action``. Nothing nested anywhere else is read, so a value an
-    operator or a tool keeps beside a handler never counts as one.
+    There are three forms. GitHub Copilot and Grok Build put the entries in
+    ``hooks.<event>[]``, CodeBuddy and Devin Local in
+    ``hooks.<event>[].hooks[]``, and Kiro has a list ``hooks[]`` with each
+    command under ``action``. Anything nested elsewhere is left alone, so a
+    value next to an entry never counts as one.
+
+    Args:
+        document: The parsed file.
     """
     if not isinstance(document, dict):
         return
@@ -472,10 +551,15 @@ def project_handlers(document: object) -> Iterator[dict[str, object]]:
 
 
 def walk(folder: Path) -> Iterator[tuple[Path, str]]:
-    """Yield each entry under *folder* as ``link``, ``folder`` or ``file``.
+    """Yield everything under a folder, with its kind.
 
-    A link is never followed, not even to tell whether it names a folder: it
-    is told apart first, from the entry itself, and not descended into.
+    A link is never followed, not even to see whether it leads to a folder.
+
+    Args:
+        folder: The folder to walk.
+
+    Yields:
+        The path, and ``link``, ``folder`` or ``file``.
 
     Raises:
         OSError: A folder under *folder* cannot be listed.

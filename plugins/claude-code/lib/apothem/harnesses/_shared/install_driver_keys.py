@@ -56,37 +56,38 @@ _PREFIX_KEY, _CASE_KEY, _LIST_KEY = "\0prefix\0", "\0case\0", "\0list\0"
 
 
 def path_key(path: str | Path, memo: dict[str, str] | None = None) -> str:
-    """Return the comparison key of *path*: the place it names, case-folded where the OS is.
+    """Return the key by which two paths are compared.
 
-    The spelling is folded lexically first, ``..`` by name as Windows does,
-    before any link is followed. Ledger records written before
-    ``${USER_HOME}`` name Codex's skills as ``<root>/.codex/../.agents/skills/x``,
-    which keys as ``<home>/.agents/skills/x`` even when ``.codex`` is a link.
-    For a path that is a user-level folder (``.agents/skills``,
-    ``.config/apothem/rules``, ...) or lies inside one, the links in the folder
-    that holds it are then followed, so a home spelled through a link
-    (``/home`` leading to ``/var/home``, a profile moved behind a junction)
-    and the home's own path give one key. The test is on the folder names as
-    the manifest spells them, not on the current home, so a record made under
-    the other spelling qualifies too. The last part stays as spelled: a path
-    that is itself a link is keyed as that entry, not as the place it leads
-    to. Any other path, and a relative one, is only folded, which costs no
-    filesystem call. On Windows case is folded as text, the way the OS folds
-    it, so in a folder with case sensitivity turned on two homes that differ
-    only in case share keys: an uninstall then counts the other as a holder
-    and keeps the shared folders, the side that loses nothing. Where the OS
-    keeps case as text, the folder that holds the path is spelled in the case
-    its parents list it with, so on a volume that ignores case but keeps it
+    The spelling is folded first, without looking at the disk, and ``..`` is
+    taken out by name, as Windows does. A ledger record that names Codex's
+    skills as ``<root>/.codex/../.agents/skills/x`` therefore has the key of
+    ``<home>/.agents/skills/x``, even when ``.codex`` is a link.
+
+    For a path at or below a user-level folder, such as ``.agents/skills`` or
+    ``.config/apothem/rules``, the links in the folder that holds it are then
+    followed. A home reached through a link (``/home`` leading to ``/var/home``,
+    a profile moved behind a junction) and the home's own path so give one key.
+    The test is on the folder names as the manifest spells them, not on the
+    current home, so a record made under the other spelling qualifies too. The
+    last part stays as spelled: a path that is itself a link is keyed as that
+    link, not as what it leads to. Any other path, and a relative one, is only
+    folded, which needs no file access.
+
+    On Windows case is folded as text, as the system folds it. In a folder with
+    case sensitivity turned on, two homes that differ only in case then share
+    keys. An uninstall counts the other as a holder and keeps the shared
+    folders, which loses nothing. Elsewhere the holding folder is spelled in the
+    case its parents list it with, so on a volume that ignores case but keeps it
     (macOS) ``home`` and ``HOME`` give one key.
 
-    *memo* maps a holding folder, as spelled, to its key prefix, for a caller
-    that keys many paths in one pass, so each folder that holds a path is
-    tested and resolved once, and so is each user-level folder itself. Under
-    keys no path spells, it also keeps each resolved folder, each folder's
-    listing and the case each folder is listed with (see
-    :func:`_on_disk_case`), so a pass lists each folder at most once. Nothing
-    is kept between calls without it, since a link can be made or removed at
-    any time.
+    Args:
+        path: The path.
+        memo: A store for a caller that keys many paths in one pass. It maps a holding
+            folder, as spelled, to its key prefix, so each folder is tested and resolved
+            once. Under keys no path spells, it also keeps each resolved folder, each
+            folder's listing and the case each folder is listed with (see
+            :func:`_on_disk_case`). Without it nothing is kept between calls, since a
+            link can change at any time.
 
     Returns:
         The key, for comparison only; it is not always a path that exists.
@@ -198,23 +199,26 @@ def same_location(left: str | Path, right: str | Path) -> bool:
 
 
 def same_folder(left: str | Path, right: str | Path) -> bool:
-    """Return True when the install roots *left* and *right* are one folder.
+    """Tell whether two install roots are one folder.
 
-    Both must be absolute. They are one folder when they are the same text,
-    or the same text with their links followed. Two that then differ only
-    in case are one folder when both exist with one file ID (``st_dev`` and
-    ``st_ino``, neither 0): on a volume that ignores case but keeps it, as
-    macOS does, following the links keeps the case as spelled, while a
-    case-sensitive folder (``Proj`` and ``proj``) holds two IDs. Case is
-    never folded as text, and two names that differ otherwise are never
-    joined by ID, since some network and cloud drives give every folder the
-    same one. A pair this cannot tell apart counts as two folders, the side
-    that keeps files. A link pointed at another folder after an install was
-    recorded through it is not detected: its root and that folder's then
-    count as one folder.
+    They are when their text is the same, or is the same once their links are
+    followed. Two that then differ only in case are one folder when both exist
+    and share a file ID (``st_dev`` and ``st_ino``, neither 0). On macOS,
+    following the links keeps the case as spelled, while a case-sensitive folder
+    gives ``Proj`` and ``proj`` two IDs. Case is never folded as text. Names
+    that differ otherwise are never joined by ID, since some network and cloud
+    drives give every folder the same one.
+
+    A link that was pointed at another folder after an install was recorded
+    through it is not noticed; its root and that folder's then count as one.
+
+    Args:
+        left: One root, as an absolute path.
+        right: The other, as an absolute path.
 
     Returns:
-        ``False`` also when either path is relative or cannot be read.
+        False when this cannot tell, which keeps files: also when either path is
+        relative or cannot be read.
     """
     if not (os.path.isabs(left) and os.path.isabs(right)):  # noqa: PTH117
         return False
@@ -233,20 +237,23 @@ def same_folder(left: str | Path, right: str | Path) -> bool:
 
 
 def same_folder_roots(harness: str, root: Path) -> tuple[str, ...]:
-    """Return the other roots *harness*'s records spell *root*'s folder with.
+    """List the other spellings a harness's records use for one folder.
 
-    Each is a recorded root, as recorded, that is not *root*'s exact text,
-    names the same folder (see :func:`same_folder`) and has an install still
-    in place. The ledger finds an install's records by the root's exact text,
-    so these are the same harness installed in the same folder under another
-    spelling: the home reached through a link and the folder it leads to.
-    They matter only as holders of the shared user-level folders, so a
-    harness that writes none gets none (OpenCode closes its own other
-    spelling). Empty when the ledger cannot be read; the caller that reads
-    it next reports that.
+    Each is a recorded root, as recorded, whose text differs, that names the
+    same folder (see :func:`same_folder`) and has an install in place. The
+    ledger finds an install's records by the root's exact text, so these are the
+    same harness in the same folder under another spelling, such as a home
+    reached through a link. They matter only as holders of the shared user-level
+    folders, so a harness that writes none gets none. OpenCode closes its own
+    other spelling.
+
+    Args:
+        harness: The adapter's folder name.
+        root: The folder.
 
     Returns:
-        The other spellings, or an empty tuple.
+        Empty also when the ledger cannot be read; the caller that reads it next reports
+        that.
     """
     if not writes_user_level(harness):
         return ()
@@ -369,10 +376,14 @@ def _with_provenance(target: LedgerTarget, maker: LedgerTarget | None) -> Ledger
 
 
 def recorded_files(harness: str, root: Path) -> set[str]:
-    """Return every path the installs of *harness* in *root*'s folder list.
+    """Return every path the installs of a harness in one folder list.
 
-    Those in place at *root* and under each other spelling of its folder, each
-    path spelled under *root*, whether or not an install at *root* is recorded.
+    These are the installs in place at the folder and under each other spelling
+    of it, whether or not one at this spelling is recorded.
+
+    Args:
+        harness: The adapter's folder name.
+        root: The folder, whose spelling the paths get.
 
     Returns:
         The recorded paths, empty when no install is in place.
@@ -391,21 +402,23 @@ def recorded_files(harness: str, root: Path) -> set[str]:
 
 
 def one_install(harness: str, root: Path) -> tuple[list[LedgerRecord], tuple[str, ...]]:
-    """Return *harness*'s install at *root*, with its records under other spellings.
+    """Return a harness's install at a folder, other spellings included.
 
-    The install is its records in place at *root*, oldest first. The records
-    in place under each other spelling of the folder (see
-    :func:`same_folder_roots`) are spelled under *root* and put first. The
-    newest record at *root* stays last; it gains every file they list that it
-    does not, and for a file one of them made (see
-    :func:`~apothem.lib.install_ledger.created_here`) that entry's word of
+    The install is its records in place, oldest first. Those under another
+    spelling of the folder (see :func:`same_folder_roots`) are spelled under
+    *root* and come first. The newest record at *root* stays last. It gains
+    every file the others list that it does not, and for a file one of them made
+    (see :func:`~apothem.lib.install_ledger.created_here`) that record's word of
     what Apothem added. The uninstall then removes what any of them shows
-    Apothem wrote. Also returns those spellings, whose records the uninstall
-    ends.
+    Apothem wrote.
+
+    Args:
+        harness: The adapter's folder name.
+        root: The folder.
 
     Returns:
-        ``(records, spellings)``; the records are oldest first, and both are empty when
-        nothing is installed.
+        ``(records, spellings)``. The uninstall ends the records of those spellings too.
+        Both are empty when nothing is installed.
     """
     active = install_ledger.active_install_records(harness, root=root)
     same = same_folder_roots(harness, root) if active else ()
@@ -588,36 +601,35 @@ def _made_and_used(
 def made_dirs(
     bases: Iterable[Path], ending: Collection[str], *, boundary: Path
 ) -> set[Path]:
-    """Return the user-level folders an install that has let go of them created.
+    """Return the user-level folders that installs no longer in place created.
 
-    *bases* are the user-level folders a harness writes; each of them, and
-    each folder that holds one below the home (``~/.agents``,
-    ``~/.config/apothem`` and ``~/.config``), is returned when an install of
-    any harness that is no longer in place lists it among the directories it
-    created and a path it made there is unchanged since it ran (see
-    :func:`_still_made`): a folder Apothem removed and someone put back is
-    theirs. Retention keeps those directories on the record that says what the
+    Each of *bases* counts, and each folder that holds one below the home
+    (``~/.agents``, ``~/.config/apothem`` and ``~/.config``). One is returned
+    when an install of any harness that is no longer in place lists it among the
+    folders it created, and a path it made there is unchanged since (see
+    :func:`_still_made`). A folder that Apothem removed and someone put back is
+    theirs. The ledger keeps those folders on the record that says what the
     install made (see :func:`~apothem.lib.install_ledger.compact_records`). An
     install whose root no longer exists counts as no longer in place. A folder
-    another install in place lists, as a directory it created or as one that
-    holds a path it lists, is not returned. *ending* names the installs that
-    do not count as in place, by install id: the one a rollback reverses, or
-    those an uninstall ends.
+    that another install in place created, or that holds a path it lists, is not
+    returned.
 
-    *boundary* is the write boundary of the install the caller reverses.
-    Only when it is the home, as for Codex's own root, does
-    ``UserLevelGate.tidy`` leave these folders to the caller; for any other
-    boundary tidy removes them once empty, whoever made them, so none is
-    returned and no ledger is read.
+    Folders are compared and returned with their links followed, as install
+    records spell the folders they created. The caller removes them together
+    with those, deepest first, and only the empty ones.
 
-    Folders are compared with their links followed, so a record made with the
-    home spelled another way counts. They are returned with their links
-    followed too, as install records spell the directories they created, so
-    the caller removes them with those, deepest first, and only the empty
-    ones. An unreadable ledger proves nothing, so none is returned then.
+    Args:
+        bases: The user-level folders a harness writes.
+        ending: The ids of installs that do not count as in place: the one a rollback
+            reverses, or those an uninstall ends.
+        boundary: The folder that the install being reversed may not leave. Only when it
+            is the home, as for Codex's own root, does ``UserLevelGate.tidy`` leave
+            these folders to the caller. For any other it removes them once empty,
+            whoever made them, so none is returned and no ledger is read.
 
     Returns:
-        The folders to remove once empty; an empty set when there is none.
+        The folders to remove once empty. Empty also when a ledger cannot be read, since
+        that proves nothing.
     """
     home = user_home()
     if not same_location(boundary, home):

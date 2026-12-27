@@ -137,15 +137,19 @@ def _is_file_name_value(value: object) -> bool:
 def restore_replaced_file_name(
     config_path: Path, *, dry_run: bool = False
 ) -> tuple[MaterializationResult, ...]:
-    """Put back the ``context.fileName`` value an earlier install replaced.
+    """Put back a ``context.fileName`` value that an earlier install replaced.
 
-    Runs before the update or uninstall that removes the retired hooks, so it
+    It runs before the update or uninstall that removes the retired hooks, so it
     acts once: afterwards a ``QWEN.md`` value is the user's own. A settings file
-    with comments is left alone. With *dry_run* nothing is written.
+    with comments stays as it is.
+
+    Args:
+        config_path: Qwen Code's ``settings.json``.
+        dry_run: True for a preview, which writes nothing.
 
     Returns:
-        The write's result; an ``unchanged`` one with a notice when the value
-        stays because nothing shows who set it; empty when there is nothing to do.
+        The write's result, or an ``unchanged`` one with a notice when the value stays
+        because nothing shows who set it. Empty when there is nothing to do.
     """
     settings = _strict_settings(config_path)
     if (

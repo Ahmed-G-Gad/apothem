@@ -68,29 +68,31 @@ def verify_install(
     project_root: Path | None = None,
     native_config: Path | None = None,
 ) -> bool:
-    """Return True when every manifest install-list target is present + valid.
+    """Tell whether everything an install wrote is there and valid.
 
-    Walks the harness's manifest install list and resolves each target against
-    the supplied root: ``write_text``/``sentinel_merge`` targets must be
-    non-empty regular files, ``replace_tree`` targets must be directories, and
-    every other mode (tree merges, cohort conversions) must exist. JSON/YAML
-    config targets are additionally parsed — a corrupt config reads as
-    not-installed. *native_config* (the adapter's dynamically-rendered config
-    file, which is not a manifest entry) is checked the same way when supplied.
-    A user-level entry passes when its folders are in place whichever harness
-    wrote them (see :func:`user_level_entry_ok`). A file that must hold
-    Apothem's managed block fails while it holds none, one the install record
-    lists outside the manifest included (see :func:`blockless_files`); the
-    next update writes the block back. A file this install keeps a
-    managed block in fails it while it holds a BEGIN marker that starts no
-    whole block, two or more whole blocks, or a marker pair no rule can place
-    (see :func:`stray_begin_files`): install and update keep such a marker, or
-    leave such a file as it is, so only the operator can clear it. Returns
-    False on the first unsatisfied target.
+    Each target of the harness's manifest is checked by its mode: ``write_text``
+    and ``sentinel_merge`` need a file that is not empty, ``replace_tree`` needs
+    a folder, and any other needs to exist. A JSON or YAML file must also parse.
+    A user-level entry passes when its folders are in place, whichever harness
+    wrote them (see :func:`user_level_entry_ok`).
+
+    A file that must hold Apothem's managed block fails without one, also when
+    only the install record lists it (see :func:`blockless_files`); the next
+    update writes the block back. A file fails too while it holds a BEGIN marker
+    that starts no whole block, several whole blocks, or a marker pair no rule
+    can place (see :func:`stray_begin_files`). An install or update keeps such
+    markers, so only the user can clear them.
+
+    Args:
+        harness_name: The adapter's folder name.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        native_config: The configuration the adapter renders, which is no manifest
+            entry. It is checked like a JSON or YAML target.
 
     Returns:
-        ``False`` when anything the install wrote is missing, empty, unreadable or
-        waiting for a fix by hand.
+        False at the first thing that is missing, empty, unreadable or waiting for a fix
+        by hand.
     """
     rules = _load_rules(harness_name)
     if native_config is not None:
@@ -148,10 +150,10 @@ def detect_install(
     writes ``~/.claude/settings.json`` for its own plugin registrations), which
     reported ``installed=True`` on a machine Apothem had never touched. Paired
     with a correctly-failing :func:`verify_install`, that rendered as ``drift``
-    — inviting a remediating uninstall against the operator's own settings file.
+    — inviting a remediating uninstall against the user's own settings file.
 
     The walk is existential: ANY unambiguous Apothem artifact under this root
-    means installed. That keeps a genuinely half-removed tree reporting
+    means installed. That keeps a half-removed tree reporting
     ``installed=True`` + ``verified=False`` — real drift — while an untouched
     harness home reports absent. See
     :func:`install_driver_evidence._entry_proves_install` for what counts as
@@ -189,7 +191,12 @@ def detect_install(
 
 @dataclass(frozen=True)
 class FidelityResult:
-    """The drift verdict for one profile-derived anchor on disk."""
+    """Whether one instruction file still holds the profile as projected.
+
+    Attributes:
+        target: The file.
+        status: ``faithful``, ``drifted`` or ``missing`` (see :func:`check_fidelity`).
+    """
 
     target: str
     status: Literal["faithful", "drifted", "missing"]
@@ -241,25 +248,27 @@ def check_fidelity(
     project_root: Path | None = None,
     profile: dict[str, Any],
 ) -> list[FidelityResult]:
-    """Classify each profile-derived anchor as faithful / drifted / missing.
+    """Compare each file written from the profile with the profile.
 
-    Re-projects *profile* through the same seam ``run_install`` uses and requires
-    the freshly-projected managed-block body to appear verbatim inside the
-    on-disk anchor's managed block. An anchor whose projected content was edited
-    on disk (so the freshly-projected body is no longer a substring) reads as
-    ``drifted``, and so does one that also holds a BEGIN marker that starts no
-    whole block, or a second whole block (an update leaves that file as it
-    is, so the tool would load a stale copy beside the block checked here);
-    an absent anchor or one with no managed block reads as ``missing``; an
-    exact carry reads as ``faithful``. Line endings do not count:
-    an anchor saved with CRLF or CR endings carries the body as well as one with
-    LF endings, and an update that leaves the block as it is keeps those
-    endings. This is what makes the CLI
-    ``verify`` answer "is the profile faithfully installed?" rather than merely
-    "does a file exist".
+    The profile is projected as an install projects it, and the file's managed
+    block must hold the result word for word. ``apothem verify`` can then say
+    whether the profile is installed as it is now, not only that a file exists.
+    Line endings do not count.
+
+    ``drifted`` is a block whose projected text was edited on disk, and a file
+    that also holds a BEGIN marker that starts no whole block, or a second
+    whole block. An update leaves such a file as it is, so the tool would load
+    an old copy next to the block. ``missing`` is a file that is absent or has
+    no managed block.
+
+    Args:
+        harness_name: The adapter's folder name.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        profile: The shared profile.
 
     Returns:
-        One result per anchor, in manifest order.
+        One result per file, in the manifest's order.
     """
     # The anchor carries the body with any embedded sentinel neutralized (see
     # ``defuse_sentinels``), so compare against that same form.

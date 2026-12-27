@@ -36,7 +36,7 @@ Exit semantics. Exits 0 when every workflow carries a conformant
 permissions block; exits 2 with a JSON report listing per-workflow
 drift classes otherwise. Advisory-severity findings (the
 ``undocumented-permission-elevation`` class) do NOT trigger exit 2 on
-their own — they surface in the JSON for operator review without
+their own — they surface in the JSON for user review without
 blocking the gate.
 """
 
@@ -91,7 +91,15 @@ _PUSH_STEP_TOKENS: Final[tuple[str, ...]] = (
 
 @dataclass(frozen=True)
 class Finding:
-    """One workflow-level permissions drift."""
+    """One problem with a workflow's ``permissions:`` block.
+
+    Attributes:
+        workflow: The workflow file.
+        drift_class: The kind of drift.
+        severity: ``blocking`` fails the check; ``advisory`` is only reported.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     workflow: str
     drift_class: str
@@ -102,7 +110,17 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single workflows-directory sweep."""
+    """The report on every workflow of the project.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        workflows_dir: The folder it looked in.
+        workflow_count: How many workflows it read.
+        passed: The verdict.
+        not_yet_materialised: True when the project has no workflows folder.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -152,7 +170,7 @@ def _has_push_step(parsed: dict[str, Any]) -> bool:
     a push-style command, or a ``uses:`` reference to a known
     push-style action. The heuristic is intentionally permissive — a
     false negative (advisory fires when push is actually present)
-    surfaces in the JSON for operator triage rather than blocking.
+    surfaces in the JSON for user triage rather than blocking.
     """
     jobs = parsed.get("jobs")
     if not isinstance(jobs, dict):
@@ -255,13 +273,13 @@ def _classify_workflow(
 
 
 def check(root: Path) -> GrepResult:
-    """Walk every workflow under ``<root>/.github/workflows/``.
+    """Check every workflow under ``<root>/.github/workflows/``.
 
-    Pre-conditions: ``root`` is the project root containing a
-    ``.github/workflows/`` directory (or not — the absence case is
-    tolerated). Post-conditions: ``result.passed`` is True iff every
-    workflow carries a top-level ``permissions:`` block that is not
-    ``write-all``; advisory findings do not affect ``passed``.
+    The report passes when every workflow has a top-level ``permissions:`` block
+    that is not ``write-all``. Advisory findings do not change the verdict.
+
+    Args:
+        root: The project root. It may have no workflows folder.
 
     Returns:
         The report, with blocking and advisory findings together.
@@ -303,6 +321,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

@@ -31,7 +31,7 @@ from apothem.lib import install_ledger
 from apothem.lib.harness_registry import get_harness_entry, load_adapter_class
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 
-#: The stale-sweep entries main listed before this change, by public id: the
+#: Paths a user may own, which no stale sweep may list, by public id: the
 #: install root they are relative to, and the entries.
 _FORMER: dict[str, tuple[str, tuple[str, ...]]] = {
     "claude-code": (
@@ -126,6 +126,7 @@ _FILE_SUFFIXES = (".py", ".md", ".yaml")
 
 @pytest.fixture
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Return an empty home, with each tool's own folder variable unset or in it."""
     folder = tmp_path / "home"
     folder.mkdir()
     monkeypatch.setenv("HOME", str(folder))
@@ -137,7 +138,7 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def _plant(root: Path, entries: tuple[str, ...]) -> dict[Path, bytes]:
-    """Put a user's file at or inside each former entry; return what was written."""
+    """Put a user's file at or inside each of those entries; return what was written."""
     planted: dict[Path, bytes] = {}
     for entry in entries:
         target = root / entry
@@ -151,6 +152,7 @@ def _plant(root: Path, entries: tuple[str, ...]) -> dict[Path, bytes]:
 
 
 def _runner(public_id: str, project: Path) -> tuple[Callable[[str], object], bool]:
+    """Return a function that runs an adapter's step, and whether it needs a project."""
     adapter = load_adapter_class(get_harness_entry(public_id))()
     scoped = _FORMER[public_id][0] == "project"
 

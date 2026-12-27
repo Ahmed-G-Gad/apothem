@@ -5,7 +5,7 @@ numeric literals in business logic — every threshold, retry count, or
 buffer size that varies by behavior is a named constant. Inline literals
 hide intent, fragment the configuration surface, and resist tuning. The
 pre-emission gate's mechanical bar 13 (M13.10 code craft) catches numeric literals appearing
-in logical contexts and surfaces each so the operator either names the
+in logical contexts and surfaces each so the user either names the
 constant or exempts it (see exemption list below).
 
 Detection strategy. The grep walks Python source, locates every numeric
@@ -39,9 +39,7 @@ from apothem.conformity._grep_base import GrepResult, run_grep
 
 # Numeric literals: hex, binary, octal, then decimal int / float /
 # scientific. The base-prefixed alternatives lead so ``0xFF`` matches the
-# whole literal rather than a bare ``0`` (the prior single-branch pattern's
-# lookbehind blocked the digits after ``0x`` / ``0b`` / ``0o``, contradicting
-# the docstring's hex/binary/octal claim). Each alternative's leading
+# whole literal rather than a bare ``0``. Each alternative's leading
 # lookbehind ``(?<![A-Za-z_0-9.])`` excludes a literal glued to an
 # identifier (``var1``) or the fractional tail of a longer number.
 #
@@ -49,7 +47,7 @@ from apothem.conformity._grep_base import GrepResult, run_grep
 # true sign, not a binary subtraction. ``_UNARY_MINUS_PREFIX`` (applied by
 # the caller before matching) neutralises a subtraction ``x - 3`` /
 # ``x-3`` so the literal keys on ``3`` symmetrically regardless of the
-# surrounding whitespace; a genuine sign (``= -3``, ``return -3``, ``(-3``)
+# surrounding whitespace; a sign (``= -3``, ``return -3``, ``(-3``)
 # survives because no operand precedes it.
 _SIGN: Final[str] = r"-?"
 NUMERIC_LITERAL_RE: Final[re.Pattern[str]] = re.compile(
@@ -102,7 +100,7 @@ def _normalize_binary_minus(text: str) -> str:
     """Rewrite binary-subtraction ``-`` to a plain space so the literal keys
     on its magnitude regardless of spacing (``x - 3`` and ``x-3`` alike).
 
-    A ``-`` preceded by a genuine operand is subtraction; the minus is
+    A ``-`` preceded by an operand is subtraction; the minus is
     dropped so the trailing literal is counted under its bare value. A ``-``
     that follows a unary-context keyword (``return -3``) or no operand at
     all (``= -3``) is a sign and is left attached to the literal.
@@ -140,7 +138,7 @@ NAMED_CONSTANT_LINE_RE: Final[re.Pattern[str]] = re.compile(
     r"^\s*[A-Z][A-Z0-9_]*\s*(?::\s*Final\b[^=]*)?\s*="
 )
 # Comment lines (Python `#`) are excluded since they may quote sample
-# values that are not load-bearing.
+# values that no code reads.
 COMMENT_LINE_RE: Final[re.Pattern[str]] = re.compile(r"^\s*#")
 # String-literal exclusion: a number inside a quoted string is a value
 # in a data context, not a logic literal. The conservative regex below
@@ -202,13 +200,13 @@ RULE_ANCHOR: Final[str] = "M13.10 magic numbers"
 
 @dataclass(frozen=True)
 class Finding:
-    """One unnamed numeric literal repeated across the inspected file.
+    """One number that is repeated in a file without a name.
 
-    Pre-conditions: ``value`` is the literal as written (so ``3`` and ``-3``
-    are distinct findings); ``occurrences`` lists every 1-based line the
-    literal appears on, and its length is what crosses the repetition
-    threshold. Post-conditions: ``rule`` defaults to :data:`RULE_ANCHOR`,
-    which points at the named-constant discipline the literal should satisfy.
+    Attributes:
+        value: The number as written, so ``3`` and ``-3`` are two findings.
+        occurrences: Every line it is on, counted from 1. Their count is what crosses
+            the threshold.
+        rule: The rule the finding cites.
     """
 
     value: str
@@ -244,16 +242,17 @@ def _strip_triple_quoted_spans(content: str) -> str:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find numbers that *content* repeats without naming them.
 
-    Documentation and configuration-file suffixes (per ``NON_CODE_SUFFIXES``)
-    are exempt — the rule scopes to source-language artifacts; numerals
-    appearing in documentation indices, dates, version pins, and config
-    values are values in a non-code context, not logic literals.
+    Files whose suffix is in ``NON_CODE_SUFFIXES`` are exempt: a number in
+    documentation, a date, a version pin or a configuration value is data, not
+    logic. Text between triple quotes (docstrings, multi-line strings) is taken
+    out first for the same reason.
 
-    Triple-quoted spans (module / class / function docstrings, multi-line
-    string literals) are stripped before line iteration so numerals in
-    documentation prose do not surface as logic-literal findings.
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, whose suffix may exempt it, or None for
+            stdin.
 
     Returns:
         The report, with one finding per repeated number and the lines it occurs on.

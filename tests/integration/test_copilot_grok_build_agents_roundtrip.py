@@ -176,7 +176,7 @@ def test_install_update_verify_and_uninstall_round_trip(
     project = _project(tmp_path)
     adapter = _adapter(public_id)
     agents = _agents_dir(project, public_id)
-    # Files the operator already keeps there: one an Apothem agent will replace,
+    # Files the user already keeps there: one an Apothem agent will replace,
     # one it never touches.
     agents.mkdir(parents=True)
     (agents / f"quality-gate{suffix}").write_text(
@@ -193,7 +193,7 @@ def test_install_update_verify_and_uninstall_round_trip(
         if r.operation == mode and Path(r.path).parent == agents
     }
     assert len(outcomes) == len(_SOURCES)
-    assert outcomes[f"quality-gate{suffix}"] == "updated"  # the operator's, backed up
+    assert outcomes[f"quality-gate{suffix}"] == "updated"  # the user's, backed up
     assert (agents / f"my-agent{suffix}").read_text(encoding="utf-8") == (
         "operator my-agent\n"
     )
@@ -218,7 +218,7 @@ def test_install_update_verify_and_uninstall_round_trip(
     adapter.update({}, project=project)
     assert (agents / f"fact-checker{suffix}").read_bytes().startswith(b"---\nname:")
 
-    # The uninstall removes Apothem's files and keeps the operator's.
+    # The uninstall removes Apothem's files and keeps the user's.
     adapter.uninstall(project=project)
     assert adapter.is_installed(project=project) is False
     assert sorted(p.name for p in agents.iterdir()) == [f"my-agent{suffix}"]

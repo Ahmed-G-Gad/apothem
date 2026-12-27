@@ -86,7 +86,7 @@ def test_install_warns_when_rules_hides_an_instruction_file(
     assert len(warnings) == 1
     assert existing in warnings[0].message
     assert ".rules" in warnings[0].message
-    # The operator's file is never touched.
+    # The user's file is never touched.
     assert hidden.read_text(encoding="utf-8") == "# Team instructions\n"
 
 
@@ -100,7 +100,7 @@ def test_install_is_silent_without_a_lower_priority_file(
 def test_install_is_silent_when_rules_already_carries_operator_text(
     adapter: ZedAdapter, tmp_path: Path
 ) -> None:
-    # An operator-authored .rules already outranks AGENTS.md, so the install
+    # A user-authored .rules already outranks AGENTS.md, so the install
     # changes nothing about which file Zed reads.
     (tmp_path / ".rules").write_text("# Operator rules\n", encoding="utf-8")
     (tmp_path / "AGENTS.md").write_text("# Team instructions\n", encoding="utf-8")
@@ -112,7 +112,7 @@ def test_install_is_silent_when_the_hidden_file_is_apothem_only(
     adapter: ZedAdapter, tmp_path: Path
 ) -> None:
     # Another adapter's anchor (the Kimi Code AGENTS.md) holds only an Apothem
-    # managed block; hiding it from Zed loses no operator instructions.
+    # managed block; hiding it from Zed loses no user instructions.
     (tmp_path / "AGENTS.md").write_text(
         "<!-- BEGIN APOTHEM MANAGED BLOCK -->\nApothem text\n"
         "<!-- END APOTHEM MANAGED BLOCK -->\n",
@@ -126,7 +126,7 @@ def test_install_names_the_first_file_zed_read_even_when_it_is_apothem_only(
     adapter: ZedAdapter, tmp_path: Path
 ) -> None:
     # The GitHub Copilot install's file comes before AGENTS.md in Zed's list, so
-    # before .rules existed Zed read that file, not the operator's AGENTS.md.
+    # before .rules existed Zed read that file, not the user's AGENTS.md.
     copilot = tmp_path / ".github" / "copilot-instructions.md"
     copilot.parent.mkdir()
     copilot.write_text(
@@ -147,7 +147,7 @@ def test_install_treats_an_empty_rules_file_as_the_one_zed_read(
     adapter: ZedAdapter, tmp_path: Path
 ) -> None:
     # Zed takes the first file that exists, so an empty .rules already hid the
-    # operator's AGENTS.md before this install.
+    # user's AGENTS.md before this install.
     (tmp_path / ".rules").write_text("\n", encoding="utf-8")
     (tmp_path / "AGENTS.md").write_text("# Team instructions\n", encoding="utf-8")
 
@@ -244,8 +244,8 @@ def test_uninstall_noop_when_not_installed(adapter: ZedAdapter, tmp_path: Path) 
 def test_uninstall_strips_block_and_keeps_operator_prose(
     adapter: ZedAdapter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Surgical uninstall: operator prose survives, the Apothem managed block
-    # is removed, and no whole-file .bak sibling is left in the operator
+    # Surgical uninstall: user prose survives, the Apothem managed block
+    # is removed, and no whole-file .bak sibling is left in the user
     # directory (the pre-mutation file is backed up under the Apothem backup root).
     from apothem.harnesses._shared import install_driver
 

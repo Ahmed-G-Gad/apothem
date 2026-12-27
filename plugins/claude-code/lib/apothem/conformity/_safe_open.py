@@ -110,23 +110,29 @@ def _parts_inside(root: Path, path: Path) -> tuple[str, ...]:
     return parts
 
 
-# ---------------------------------------------------------------------------
 # The public reads
-# ---------------------------------------------------------------------------
 
 
 def open_project_file(root: Path, path: Path) -> BinaryIO:
     """Open the regular file *path* below *root* to read bytes.
 
-    Pre-conditions: *path* was built from *root*, with the same spelling; the
-    caller trusts *root* itself. Post-conditions: the file returned was reached
-    through real folders inside *root* and is a regular file. A link, a
-    junction or a special file at any level, or a level swapped while it was
-    opened, raises :class:`ProjectFileRefusedError` and is noted in the skip log; a
-    missing level raises ``FileNotFoundError``, a file on the way
-    ``NotADirectoryError``, and a folder in the file's place
-    ``IsADirectoryError``. Nothing outside *root* is opened, and no folder
-    stays open once the file is.
+    The file is reached through real folders inside *root*. Nothing outside
+    *root* is opened, and no folder stays open once the file is.
+
+    Args:
+        root: The folder the caller trusts.
+        path: A path built from *root*, with the same spelling.
+
+    Returns:
+        The open file. The caller closes it.
+
+    Raises:
+        ProjectFileRefusedError: A link, a junction or a special file stands at some
+            level, or a level was swapped while it was opened. The path is noted in the
+            skip log.
+        FileNotFoundError: A level is missing.
+        NotADirectoryError: A level on the way is a file.
+        IsADirectoryError: A folder stands in the file's place.
     """
     parts = _parts_inside(root, path)
     parent = _open_root(root)
@@ -143,9 +149,12 @@ def open_project_file(root: Path, path: Path) -> BinaryIO:
 
 
 def read_project_bytes(root: Path, path: Path, max_bytes: int | None = None) -> bytes:
-    """Return the bytes of *path* (see :func:`open_project_file`).
+    """Return the bytes of *path*, opened by :func:`open_project_file`.
 
-    With *max_bytes*, at most that many leading bytes are read.
+    Args:
+        root: The folder the caller trusts.
+        path: A path built from *root*, with the same spelling.
+        max_bytes: Read at most this many leading bytes; the whole file when None.
     """
     with open_project_file(root, path) as handle:
         return handle.read() if max_bytes is None else handle.read(max_bytes)
@@ -154,16 +163,21 @@ def read_project_bytes(root: Path, path: Path, max_bytes: int | None = None) -> 
 def read_project_text(root: Path, path: Path) -> str:
     """Return *path* as UTF-8 text, as ``Path.read_text(encoding="utf-8")`` would.
 
-    Bytes that are not UTF-8 raise ``UnicodeDecodeError``, and line endings
-    become ``\\n``, as with the universal newlines ``read_text`` uses.
+    Line endings become ``\\n``, as with the universal newlines ``read_text``
+    uses.
+
+    Args:
+        root: The folder the caller trusts.
+        path: A path built from *root*, with the same spelling.
+
+    Raises:
+        UnicodeDecodeError: The bytes are not UTF-8.
     """
     text = read_project_bytes(root, path).decode("utf-8")
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
-# ---------------------------------------------------------------------------
 # POSIX
-# ---------------------------------------------------------------------------
 
 if sys.platform != "win32":
     # The errors an O_NOFOLLOW open gives for a link at the last level: ELOOP,
@@ -300,9 +314,7 @@ if sys.platform != "win32":
             raise
 
 
-# ---------------------------------------------------------------------------
 # Windows
-# ---------------------------------------------------------------------------
 
 if sys.platform == "win32":
     import ctypes

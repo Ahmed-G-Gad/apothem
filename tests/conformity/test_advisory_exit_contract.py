@@ -89,6 +89,7 @@ class _FailingResult:
     check_error: ClassVar[str | None] = None
 
     def to_json(self) -> str:
+        """Return a report with one advisory finding."""
         return json.dumps(
             {
                 "grep": "stub",

@@ -1,9 +1,9 @@
 """The distribution's license metadata covers every license it ships.
 
-PEP 639's ``License-Expression`` describes the whole distribution. The wheel
-and sdist declared ``MIT`` while shipping ``apothem/_vendor/typing_extensions.py``
-under PSF-2.0, so license scanners under-reported the obligations. The
-expression and ``license-files`` now follow the licenses REUSE.toml records
+PEP 639's ``License-Expression`` describes the whole distribution. The wheel and
+sdist ship ``apothem/_vendor/typing_extensions.py`` under PSF-2.0, so ``MIT`` alone
+would make license scanners under-report the obligations. The expression and
+``license-files`` follow the licenses REUSE.toml records
 for the vendored tree. The npm package, the Claude Code plugin and the Gemini
 CLI and Qwen Code extensions ship the same vendored tree, so their manifests
 carry the same expression.
@@ -24,6 +24,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _vendored_license_ids() -> set[str]:
+    """Return the license ids that ``REUSE.toml`` gives the vendored packages."""
     tomllib = pytest.importorskip("tomllib")
     reuse = tomllib.loads((_REPO_ROOT / "REUSE.toml").read_text(encoding="utf-8"))
     ids: set[str] = set()

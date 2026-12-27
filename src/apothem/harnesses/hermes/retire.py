@@ -12,7 +12,7 @@ own (``.env``, ``auth.json``, ``SOUL.md``, ``state.db``, ``memories/``,
 ``sessions/``, ``logs/``; https://hermesagent.com/docs/user-guide/configuration).
 So the install goes only when nothing but Apothem's own files is there (see
 :func:`_signs_of_use`); otherwise all of it stays, with a warning.
-Anywhere else ``~/.hermes`` can be a home the operator chose, and it is left alone.
+Anywhere else ``~/.hermes`` can be a home the user chose, and it is left alone.
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ def _only_apothems(config: Path, target: install_ledger.LedgerTarget) -> bool:
     """Return True when *config* holds only what the install recorded in *target*.
 
     A record from before Apothem recorded its entries cannot show that, and
-    neither can a file with comments of the operator's.
+    neither can a file with comments of the user's.
     """
     if target.owned is None:
         return False
@@ -213,23 +213,26 @@ def _pending_copies(
 def retire_unread_install(
     root: Path, *, dry_run: bool = False
 ) -> list[MaterializationResult]:
-    """Remove the install recorded in a ``~/.hermes`` Hermes never reads.
+    """Remove the install recorded in a ``~/.hermes`` that Hermes never reads.
 
-    Its memory, contexts and learning files are copied into the data folder of
-    the install at *root* first. When a check finds one that cannot be, nothing
-    is copied or removed. When a write fails, nothing is removed, and the files
-    already copied stay in the new folder, where the next try finds them equal.
-    An install in a folder Hermes may use stays whole, with a warning (see
-    :func:`_signs_of_use`).
+    Its memory, contexts and learning files are first copied into the data
+    folder of the new install. When a check finds one that cannot be copied,
+    nothing is copied or removed. When a write fails, nothing is removed, and
+    the files already copied stay in the new folder, where the next try finds
+    them equal. An install in a folder Hermes may use stays whole, with a
+    warning (see :func:`_signs_of_use`).
 
-    A removal that does not finish is a warning and stays recorded, so it never
-    undoes the install into *root* and the next update tries it again. With
-    ``dry_run=True`` only the line is returned.
+    A removal that does not finish gives a warning and stays recorded. It never
+    undoes the new install, and the next update tries it again.
+
+    Args:
+        root: The folder of the new install.
+        dry_run: True for a preview, which returns only the line.
 
     Returns:
-        The results of the uninstall, then a line for the operator; empty when
-        there is no such folder, when it is *root*, or when the ledger shows no
-        active install there.
+        The results of the uninstall, then a line for the user. Empty when there is no
+        such folder, when it is *root*, or when the ledger shows no install in place
+        there.
 
     Raises:
         RealHomeWriteError: When a test would write into the real home.

@@ -5,10 +5,11 @@
 # into site/dist/ and, before it deploys GitHub Pages, lints those copies:
 # shellcheck at error severity on the .sh scripts and PSScriptAnalyzer on the
 # .ps1 scripts. That workflow runs on pushes to main that touch its paths and
-# on manual dispatch, never on a pull request, so a lint finding first
-# surfaced after the merge, where it stopped the build and skipped the Pages
-# deploy. This workflow runs the same two commands on scripts/installer/ for
-# every pull request to main, so the finding fails the pull request instead.
+# on manual dispatch, never on a pull request, so on its own it shows a lint
+# finding only after the merge, where the finding stops the build and skips the
+# Pages deploy. This workflow runs the same two commands on scripts/installer/
+# for every pull request to main, so the finding fails the pull request
+# instead.
 #
 # Parity contract, asserted by tests/integration/test_installer_lint_workflow.py:
 #   - Each lint step's `run:` text equals the matching Static Site step's text

@@ -25,7 +25,7 @@ from apothem.audit.plan_filename import (
     suite_folder_name,
 )
 
-# --- slug -------------------------------------------------------------------
+# Slug
 
 
 def test_kebab_slug_lowercases_and_joins_on_hyphens() -> None:
@@ -48,7 +48,7 @@ def test_kebab_slug_of_empty_text_is_empty() -> None:
     assert kebab_slug("   ") == ""
 
 
-# --- heading ----------------------------------------------------------------
+# Heading
 
 
 def test_h1_of_reads_past_the_frontmatter() -> None:
@@ -61,7 +61,7 @@ def test_h1_of_returns_none_without_a_heading() -> None:
     assert h1_of("just prose\n") is None
 
 
-# --- proposed filename ------------------------------------------------------
+# Proposed filename
 
 
 def test_proposed_filename_prefers_frontmatter_title_over_h1() -> None:
@@ -128,7 +128,7 @@ def test_proposed_filename_defaults_the_fallback_to_a_full_date() -> None:
     assert is_full_date(name.split("-title/", 1)[0])
 
 
-# --- suite folders ----------------------------------------------------------
+# Suite folders
 
 
 def test_plan_date_prefers_created_then_mtime() -> None:

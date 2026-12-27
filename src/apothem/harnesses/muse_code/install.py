@@ -135,7 +135,7 @@ def _hidden_block_warning(project: Path) -> MaterializationResult | None:
 
 
 def _hiding_warning(project: Path) -> MaterializationResult | None:
-    """Return the warning for an operator file the new Apothem file hides.
+    """Return the warning for a user file the new Apothem file hides.
 
     Returns ``None`` when no file Muse Code checks after ``.agents/AGENTS.md``
     holds text outside an Apothem block.
@@ -160,20 +160,27 @@ def install(
     project: Path | None = None,
     dry_run: bool = False,
 ) -> MaterializationRun:
-    """Write the Apothem block and warn when Muse Code reads another file.
+    """Install Apothem into a project for Muse Code.
 
-    Runs the shared project-scope install, then appends an
-    ``instruction_shadowing`` warning when a project ``AGENTS.md`` or
-    ``CLAUDE.md`` hides ``.agents/AGENTS.md`` from Muse Code, or when a new
-    ``.agents/AGENTS.md`` hides the operator text of ``.claude/CLAUDE.md``. An
-    ``.agents/AGENTS.md`` that already held operator text already outranked
-    ``.claude/CLAUDE.md``, so that second warning is left out then; while the
-    file holds only the Apothem block, every install and update repeats it. With
-    *dry_run* nothing is written and the same warnings preview the result.
-    Raises ``ValueError`` when *project* is ``None``.
+    Muse Code reads one instruction file, so the run can end with an
+    ``instruction_shadowing`` warning. There is one when ``AGENTS.md`` or
+    ``CLAUDE.md`` in the project hides ``.agents/AGENTS.md``. There is another
+    when a new ``.agents/AGENTS.md`` hides the user's text in
+    ``.claude/CLAUDE.md``. The latter is repeated on every run while the file
+    holds only Apothem's block; a file that already held text of the user's
+    outranked the other one before.
+
+    Args:
+        output_path: Apothem's file in the project.
+        profile: The shared profile.
+        project: The project folder.
+        dry_run: True for a preview, which gives the same warnings.
 
     Returns:
         The run of the shared install, with at most one such warning last.
+
+    Raises:
+        ValueError: Without a project.
     """
     operator_anchor = project is not None and _has_operator_text(
         project / RELATIVE_TARGET

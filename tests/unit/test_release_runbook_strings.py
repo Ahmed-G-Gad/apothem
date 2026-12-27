@@ -1,10 +1,9 @@
 """The release-cycle runbook's expected outputs match what the tools print.
 
-The runbook told the maintainer to expect ``apothem X.Y.Z`` from
-``--version`` and a ``## [X.Y.Z] — YYYY-MM-DD`` changelog heading. The CLI
-prints ``Apothem, version X.Y.Z`` (every install path runs ``python -m
-apothem``) and the changelog uses a hyphen, so a correct release read as a
-failure. These tests derive the expected strings from the real CLI and the
+The runbook says what the maintainer must see. The CLI prints ``Apothem, version
+X.Y.Z`` (every install path runs ``python -m apothem``) and a changelog heading
+uses a hyphen, ``## [X.Y.Z] - YYYY-MM-DD``. With another string in the runbook, a
+correct release reads as a failure. These tests derive the expected strings from the real CLI and the
 real CHANGELOG.
 """
 
@@ -23,6 +22,7 @@ _RUNBOOK = _REPO_ROOT / "site" / "content" / "docs" / "runbooks" / "release-cycl
 
 
 def _cli_version_line() -> str:
+    """Return the line that ``apothem --version`` prints from this checkout."""
     env = {**os.environ, "PYTHONPATH": str(_REPO_ROOT / "src")}
     completed = subprocess.run(
         [sys.executable, "-m", "apothem", "--version"],

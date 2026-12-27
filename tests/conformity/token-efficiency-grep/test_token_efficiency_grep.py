@@ -3,9 +3,8 @@
 Regression focus: the bare word "rather" is a content-free qualifier as an
 intensifier ("rather slow") but carries semantic load in the comparative
 construction "rather than" ("X rather than Y"). The matcher must flag the
-former and pass the latter — earlier it flagged both, producing false
-positives on legitimate comparative prose across the shipped command and
-rule corpus.
+former and pass the latter, because comparative prose is common across the
+shipped command and rule corpus.
 """
 
 from __future__ import annotations
@@ -23,6 +22,7 @@ _GREP_PATH: Final[Path] = (
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``token_efficiency_grep``."""
     spec = importlib.util.spec_from_file_location("token_efficiency_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -40,7 +40,7 @@ def _matches(result: object) -> list[str]:
     return [f.match for f in result.findings]  # type: ignore[attr-defined]
 
 
-# --- "rather than" comparative form passes (the regression) -----------------
+# "rather than" comparative form passes (the regression)
 
 
 def test_rather_than_comparative_passes() -> None:
@@ -70,7 +70,7 @@ def test_multiple_rather_than_clauses_pass() -> None:
     assert result.passed, _matches(result)
 
 
-# --- bare-intensifier "rather" is still flagged (true positives kept) -------
+# Bare-intensifier "rather" is still flagged (true positives kept)
 
 
 def test_rather_slow_intensifier_is_flagged() -> None:
@@ -100,7 +100,7 @@ def test_rather_comma_than_is_flagged() -> None:
     assert "rather" in _matches(result)
 
 
-# --- the other qualifiers are untouched by the carve-out --------------------
+# The other qualifiers are untouched by the carve-out
 
 
 def test_other_qualifiers_still_flagged() -> None:
@@ -118,7 +118,7 @@ def test_filler_phrase_still_flagged() -> None:
     assert not result.passed
 
 
-# --- mixed line: comparative excluded, intensifier kept ---------------------
+# Mixed line: comparative excluded, intensifier kept
 
 
 def test_comparative_and_intensifier_on_one_line() -> None:
@@ -132,7 +132,7 @@ def test_comparative_and_intensifier_on_one_line() -> None:
     assert "very" in matches
 
 
-# --- clean comparative prose contributes zero findings ----------------------
+# Clean comparative prose contributes zero findings
 
 
 def test_clean_comparative_prose_passes() -> None:
@@ -147,7 +147,7 @@ def test_clean_comparative_prose_passes() -> None:
     assert result.findings == []
 
 
-# --- inline-code citation carve-out -----------------------------------------
+# Inline-code citation carve-out
 # A filler phrase or qualifier quoted inside a single-backtick inline-code span
 # is a meta-linguistic citation (a doc naming the vocabulary it forbids), not
 # prose that uses it. The matcher blanks inline-code spans before the scan, so

@@ -31,12 +31,12 @@ function stripLocale(pathname: string): string {
 }
 
 /**
- * Client-side site providers. Wraps Fumadocs' `RootProvider` and supplies a
- * locale-aware `onLocaleChange` that honors `hideLocale: 'default-locale'`:
- * switching to English navigates to the un-prefixed root URL, while switching
- * to a non-default locale prepends that locale's path segment. The default
- * Fumadocs switcher always prefixes every locale (including the default),
- * which would route English to `/en/...` and break the EN-at-root URLs.
+ * Fumadocs' `RootProvider` with the site's search dialog and language switch.
+ *
+ * `onLocaleChange` goes to the same page in the chosen language: without a path
+ * prefix for English, and with the language's path segment for any other. Fumadocs'
+ * own switch adds a prefix for every language, which sends English to `/en/...`, an
+ * address the site does not have.
  *
  * `currentLocale` is the locale of the rendered subtree (`en` at the root,
  * the `[lang]` param under the per-locale routes).

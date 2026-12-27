@@ -65,7 +65,7 @@ _PROBE_TIMEOUT_SECONDS = 60
 _STDERR_TAIL = 600
 
 
-# --- helpers ----------------------------------------------------------------------
+# Helpers
 
 
 def _marker_module(marker: Path) -> str:
@@ -125,6 +125,7 @@ def _payload(project: Path, event: str, **fields: object) -> bytes:
 
 
 def _write_payload(project: Path, name: str = "app.py") -> bytes:
+    """Return the payload of a write that the dynamic-evaluation guard warns about."""
     return _payload(
         project,
         "PreToolUse",
@@ -136,6 +137,7 @@ def _write_payload(project: Path, name: str = "app.py") -> bytes:
 def _run(
     argv: list[str], payload: bytes, env: dict[str, str], cwd: Path
 ) -> subprocess.CompletedProcess[bytes]:
+    """Run *argv* in *cwd* with *payload* on its standard input."""
     return subprocess.run(
         argv,
         input=payload,
@@ -236,7 +238,7 @@ def _run_stub(argv: list[str], tmp_path: Path, cache_name: str) -> None:
         assert "pickle.loads" in _context(_answer(warm, markers, f"{label}, warm"))
 
 
-# --- the commands the Claude Code install writes --------------------------------------
+# The commands the Claude Code install writes
 
 
 def test_every_claude_code_hook_handler_starts_python_with_e_and_s() -> None:
@@ -294,7 +296,7 @@ def test_the_claude_code_hook_commands_load_nothing_from_the_opened_folder(
         assert str(project / "app.py") in str(answer["systemMessage"])
 
 
-# --- the bootstrap stubs ----------------------------------------------------------------
+# The bootstrap stubs
 
 
 @pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
@@ -304,7 +306,7 @@ def test_bootstrap_sh_loads_nothing_from_the_opened_folder(tmp_path: Path) -> No
     _run_stub([_BASH, str(stub)], tmp_path, "interpreter-path")
 
 
-# --- the user's site-packages -------------------------------------------------------------
+# The user's site-packages
 
 
 def _plant_user_site(project: Path, env: dict[str, str], markers: Path) -> None:
@@ -380,7 +382,7 @@ def test_a_user_site_inside_the_opened_folder_stays_out_of_the_hooks(
         assert _event(_answer(done, markers)) == "SessionStart"
 
 
-# --- a payload that is not ASCII --------------------------------------------------------
+# A payload that is not ASCII
 
 #: The environment a caller may run the hook in: clean, or one asking Python for
 #: another stream encoding. Python reads neither variable under -E, so the hook

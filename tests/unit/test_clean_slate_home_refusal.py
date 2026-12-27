@@ -221,7 +221,7 @@ def test_clean_slate_refuses_a_home_that_is_not_a_full_path(
             clean_slate.run_clean_slate(home, dry_run=True)
 
 
-# --- the CLI's error and fix ----------------------------------------------------
+# The CLI's error and fix
 
 
 @pytest.fixture

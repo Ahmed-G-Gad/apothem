@@ -8,55 +8,70 @@
 #           finishes, then exits 2.
 #           POSIX sh only (no bashisms): runs under dash/ash as well as bash.
 #
-# Trust model (tag-pinned, verified-by-default): mirrors install.sh. With no
-# APOTHEM_REF set, the latest vMAJOR.MINOR.PATCH release tag is resolved. The
-# clone is fetched, the tag is checked, and only then is it checked out, so a
-# failed check leaves the clone where it was: `git verify-tag` must pass, the
-# signature must be made by the maintainer key SECURITY.md publishes
-# (fingerprint 5C8998F9F241720445D3F28B70396FED9C634163), and the signed tag
-# object must name itself as that release. An unsigned / tampered tag, or one
-# signed by another key, ABORTS before any config is written unless
-# APOTHEM_ALLOW_UNVERIFIED=1 downgrades the abort to a loud warning; a tag the
-# maintainer signed for another release and re-pointed here aborts either
-# way. Because APOTHEM_ALLOW_UNVERIFIED=1 lets an unsigned tag, or one signed
-# by another key, through, that re-pointed-tag check protects only tags that
-# carry the maintainer key's signature. Changes to tracked files stop the
-# update before the checkout, and the checkout runs without --force, so other
-# local changes it would overwrite stop it too instead of being lost. The
-# tag is checked out by the commit recorded when it was checked, so a tag
-# moved after the check cannot change what is installed.
-# Before anything is fetched, the update also stops when git will not work
-# in the clone because another user owns it, when the clone's own git
-# settings (in its config or config.worktree) hold any setting that is not
-# on the short list install.sh keeps (CLONE_CONFIG_ALLOW: what git clone and
-# git init write there, plus branch settings, user.name, user.email,
-# maintenance.auto, maintenance.strategy, pull.rebase and pull.ff), when its
-# info/attributes names a filter or diff driver, when the clone holds a
-# submodule or a git repository git does not track, when it hides changes
-# from git (files marked assume-unchanged or skip-worktree), when its work
-# tree is not APOTHEM_HOME, or when a .gitattributes file in it is
-# untracked, changed, or has a committed copy git cannot read or that
-# names a filter or diff driver. Every git command on the clone runs with
-# its hooks, its fsmonitor, its pager and git's automatic maintenance off,
-# with no ext:: transport, and without going into submodules.
-# Only one install, update or uninstall runs at a time: each holds the lock
-# folder <APOTHEM_HOME>.lock while it runs. Only a clone of an Apothem
-# source tree is updated; any other folder is left alone. APOTHEM_REF=main
-# checks out the branch on request (it needs APOTHEM_ALLOW_UNVERIFIED=1). The
-# APOTHEM_SOURCE local-checkout path fetches nothing and skips verification.
-# An install made from a release archive (install.sh's cosign or checksum
-# path) has no git clone to update; re-run install.sh to update it.
+# Trust model: a release tag, verified by default (mirrors install.sh).
 #
-# An update never moves the clone to an older release than the one it holds
-# (refuse_downgrade, mirroring install.sh) unless --allow-downgrade or
-# APOTHEM_ALLOW_DOWNGRADE=1 is given; with APOTHEM_REF unset, a remote that
-# lists no tag as new as the installed release is refused the same way. The
-# check runs before anything is fetched. --allow-downgrade is the only flag:
-# everything else comes from the environment, and any other argument is
-# ignored with a warning.
+#   Which release. With no APOTHEM_REF set, the latest vMAJOR.MINOR.PATCH
+#   release tag. APOTHEM_REF=main checks out the branch on request, which
+#   needs APOTHEM_ALLOW_UNVERIFIED=1.
+#
+#   Tag check. The clone is fetched, the tag is checked, and only then is it
+#   checked out, so a failed check leaves the clone where it was.
+#     - `git verify-tag` must pass.
+#     - The signature must be made by the maintainer key SECURITY.md publishes
+#       (fingerprint 5C8998F9F241720445D3F28B70396FED9C634163).
+#     - The signed tag object must name itself as that release.
+#   A tag that is unsigned, tampered with or signed by another key ends the
+#   update before any configuration is written. APOTHEM_ALLOW_UNVERIFIED=1
+#   turns that into a warning. A tag the maintainer signed for another release
+#   and re-pointed here ends it either way, but since that setting lets an
+#   unsigned tag, or one signed by another key, through, this check protects
+#   only tags that carry the maintainer key's signature.
+#
+#   Checkout. The tag is checked out by the commit recorded when it was
+#   checked, so a tag moved after the check cannot change what is installed.
+#   Changes to tracked files stop the update before the checkout, which runs
+#   without --force, so other local changes it would overwrite stop it too
+#   instead of being lost. Afterwards the Python cache folders under src are
+#   removed.
+#
+#   Clone check (check_clone_setup). The update stops before anything is
+#   fetched when:
+#     - git will not work in the clone, because another user owns it;
+#     - the clone's own git settings (config or config.worktree) hold one that
+#       is not in CLONE_CONFIG_ALLOW: what git clone and git init write there,
+#       plus branch settings, user.name, user.email, maintenance.auto,
+#       maintenance.strategy, pull.rebase and pull.ff;
+#     - its info/attributes names a filter or diff driver, or it borrows
+#       objects from another repository;
+#     - it holds a submodule, or a git repository git does not track;
+#     - it hides changes from git (files marked assume-unchanged or
+#       skip-worktree);
+#     - its work tree is not APOTHEM_HOME;
+#     - a .gitattributes file in it is untracked, changed, or has a committed
+#       copy git cannot read or that names a filter or diff driver;
+#     - it holds files under src that git does not track.
+#   Every git command on the clone runs with its hooks, its fsmonitor, its
+#   pager and git's automatic maintenance off, with no ext:: transport, and
+#   without going into submodules.
+#
+#   No downgrade. The update never moves the clone to a release older than the
+#   one it holds (refuse_downgrade, as in install.sh) unless --allow-downgrade
+#   or APOTHEM_ALLOW_DOWNGRADE=1 is given. With APOTHEM_REF unset, a remote
+#   that lists no tag as new as the installed release is refused the same way.
+#   This check runs before anything is fetched.
+#
+#   What is updated. Only a clone of an Apothem source tree; any other folder
+#   is left alone. An install made from a release archive (install.sh's cosign
+#   or checksum path) has no git clone: re-run install.sh to update it.
+#   APOTHEM_SOURCE, a local checkout, fetches nothing and skips verification.
+#
+#   One run at a time. Each install, update or uninstall holds the lock folder
+#   <APOTHEM_HOME>.lock while it runs.
 #
 # Usage:
 #     sh scripts/installer/update.sh [--allow-downgrade]
+#   Everything else is set in the environment. Any other argument is ignored
+#   with a warning.
 #
 # Environment overrides:
 #     APOTHEM_HOME             Cloned source location (default: $HOME/.apothem)
@@ -251,6 +266,8 @@ paint() {
     fi
 }
 
+# bold, info, ok, warn and die TEXT — print TEXT with a mark of its own; die
+# writes to stderr and exits 1.
 bold()  { printf '%s\n' "$(paint "$COLOR_OUT" 1 "$*")"; }
 info()  { printf '  %s %s\n' "$(paint "$COLOR_OUT" 36 '·')" "$*"; }
 ok()    { printf '  %s %s\n' "$(paint "$COLOR_OUT" 32 '✓')" "$*"; }
@@ -333,10 +350,9 @@ resolve_latest_tag() {
 # recursion into submodules, no git status run inside a nested repository,
 # attributes from the clone's own files only (attr.tree and
 # core.attributesFile emptied, so no macro in the user's attributes file
-# names a filter), paths longer than Windows' usual limit allowed (Git
-# for Windows), and, once
-# HOOKS_OFF names an empty folder, with core.hooksPath pointing at it, so
-# none of the clone's hook scripts run (mirrors install.sh).
+# names a filter), and paths longer than Windows' usual limit allowed (Git
+# for Windows). Once HOOKS_OFF names an empty folder, core.hooksPath points
+# at it, so none of the clone's hook scripts run (mirrors install.sh).
 HOOKS_OFF=""
 cgit() {
     [ -z "$HOOKS_OFF" ] || set -- -c core.hooksPath="$HOOKS_OFF" "$@"
@@ -354,8 +370,9 @@ exists() {
     [ -e "$1" ] || [ -L "$1" ]
 }
 
-# The install lock, <APOTHEM_HOME>.lock, held for the whole run; see
-# install.sh's take_lock. on_exit removes it on every way out of the run.
+# take_lock — take the install lock, <APOTHEM_HOME>.lock, and hold it for the
+# whole run, or die when another run holds it (see install.sh's take_lock).
+# on_exit removes it on every way out of the run.
 LOCK_DIR=""
 LOCK_HELD=0
 take_lock() {
@@ -402,8 +419,8 @@ take_lock() {
         "" | *[!0-9]*)
             die "$LOCK_DIR exists but names no running process; an Apothem run may have left it when it was stopped. Check that no Apothem install, update or uninstall is running, remove $LOCK_DIR, then re-run." ;;
     esac
-    # A lock made before the environment was recorded has no env file; its
-    # process is checked here as before.
+    # A lock from an installer that records no environment has no env file; its
+    # process is checked here.
     if [ -f "${LOCK_DIR}/env" ] && [ "$(cat "${LOCK_DIR}/env" 2>/dev/null)" != "$(lock_env)" ]; then
         die "$LOCK_DIR was made by an Apothem run in another environment (such as WSL, Git Bash or a container), so whether its process ${_tl_pid} still runs cannot be checked from here. Wait for that run to finish, then re-run. If no Apothem install, update or uninstall is running anywhere, remove $LOCK_DIR, then re-run."
     fi
@@ -412,6 +429,8 @@ take_lock() {
     fi
     die "$LOCK_DIR was left by an Apothem run that did not finish (process ${_tl_pid} is no longer running). Check that no Apothem install, update or uninstall is running, remove $LOCK_DIR, then re-run."
 }
+
+# release_lock — remove the lock folder when this run holds it.
 release_lock() {
     if [ "$LOCK_HELD" = "1" ]; then
         rm -rf -- "$LOCK_DIR"
@@ -431,12 +450,16 @@ process_running() {
     return 1
 }
 
-# lock_env and powershell_may_lock: see install.sh.
+# lock_env — print what tells this run's environment from another one, where its
+# process ID means nothing (see install.sh).
 lock_env() {
     printf '%s %s %s %s\n' "$(uname -o 2>/dev/null || uname -s 2>/dev/null)" \
         "$(uname -n 2>/dev/null)" "$(readlink /proc/self/ns/pid 2>/dev/null)" \
         "$(cygpath -m / 2>/dev/null)"
 }
+
+# powershell_may_lock — return 0 where a PowerShell run can hold the lock file:
+# Git Bash, MSYS2, Cygwin, and WSL.
 powershell_may_lock() {
     case "$(uname -s 2>/dev/null)" in
         MINGW* | MSYS* | CYGWIN*) return 0 ;;
@@ -464,6 +487,9 @@ on_exit() {
     release_lock
 }
 
+# verify_tag DIR REF — run `git verify-tag --raw` on REF in DIR and return its
+# exit code. GnuPG's status lines go to VERIFY_TAG_OUTPUT, which the
+# verify_tag_* functions below read (see install.sh).
 VERIFY_TAG_OUTPUT=""
 verify_tag() {
     VERIFY_TAG_OUTPUT="$(cgit -C "$1" verify-tag --raw "$2" 2>&1)"
@@ -888,6 +914,8 @@ other_key_message() {
     printf '%s' "Tag $1 is signed by ${_om_keys}. A release tag must be signed by the maintainer key ${MAINTAINER_FINGERPRINT} that SECURITY.md publishes, and by no other key (possible tampering). Aborting before anything is checked out or installed."
 }
 
+# verify_tag_missing_key — return 0 when the signature could not be checked
+# because its public key is not in the local keyring (GnuPG's NO_PUBKEY).
 verify_tag_missing_key() {
     case "$VERIFY_TAG_OUTPUT" in
         *"[GNUPG:] NO_PUBKEY "*) return 0 ;;
@@ -910,11 +938,9 @@ verify_tag_missing_key() {
 # what the update.ps1 regex matches with case respected.
 is_release_tag() {
     case "$1" in
-        # Reject anything containing a character outside [v0-9.]; this drops
-        # the `-rc1` suffix (hyphen/letters) and the stray `x` in v1x.2.3.
+        # A character outside [v0-9.]: a `-rc1` suffix, the `x` in v1x.2.3.
         *[!v0-9.]*) return 1 ;;
-        # Reject a `v` after the first character (v1.2.3v) and a third dot
-        # (v1.2.3.4, v1..2.3, v1.2.3.); the shape glob's `*` absorbs both.
+        # A `v` after the first character (v1.2.3v), or a third dot (v1.2.3.4).
         ?*v* | *.*.*.*) return 1 ;;
     esac
     case "$1" in
@@ -1031,6 +1057,8 @@ trap on_exit EXIT
 trap_signals_to_exit
 take_lock
 
+# is_apothem_source DIR — return 0 when DIR holds an Apothem source tree:
+# src/apothem beside pyproject.toml or .claude-plugin/.
 is_apothem_source() {
     [ -d "$1/src/apothem" ] && { [ -f "$1/pyproject.toml" ] || [ -d "$1/.claude-plugin" ]; }
 }
@@ -1076,7 +1104,8 @@ dep_spec() {
     esac
 }
 
-# CLI prerequisite check (robust probe; offers to install the missing deps).
+# probe_missing_deps — print, separated by spaces, the RUNTIME_DEPS that $PY
+# cannot import.
 probe_missing_deps() {
     _missing=""
     for _dep in $RUNTIME_DEPS; do
@@ -1085,6 +1114,8 @@ probe_missing_deps() {
     printf '%s' "$_missing"
 }
 
+# install_runtime_deps DEPS — install DEPS under $PY with pip. Return 1, after a
+# warning that says what to do, when pip is missing or the install fails.
 install_runtime_deps() {
     if ! PYTHONSAFEPATH=1 "$PY" -c "$PIP_PROGRAM" --version >/dev/null 2>&1; then
         warn "pip is unavailable under $PY - install $* manually."

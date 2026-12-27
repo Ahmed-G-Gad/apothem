@@ -16,6 +16,7 @@ _FIXTURE_DIR: Final[Path] = Path(__file__).resolve().parent
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``unpinned_action_grep``."""
     spec = importlib.util.spec_from_file_location("unpinned_action_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -104,7 +105,7 @@ def test_clean_workflow_with_only_run_steps_passes() -> None:
     assert result.passed
 
 
-# --- every line is scanned, whatever precedes it ----------------------------
+# Every line is scanned, whatever precedes it
 #
 # A checker that stopped at the first pinned, local, or exempt `uses:` line
 # (or at the first non-`uses:` line) would pass every single-line test above.

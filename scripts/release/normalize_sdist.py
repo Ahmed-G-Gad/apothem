@@ -1,10 +1,10 @@
 """Rewrite sdist archives so identical sources produce identical bytes.
 
-Why this script exists. The release wheel rebuilds bit-for-bit from its tag,
-but the sdist did not: setuptools writes the wall-clock build time into the
-gzip header, and the tar entries carry the checkout's file mtimes, owner and
-group, and the builder's umask. A third party rebuilding a release therefore
-could not match the published sdist digest.
+Why this script exists. Anyone who rebuilds a release from its tag should get
+the published digests. The wheel gives them, and a plain sdist does not:
+setuptools writes the time of the build into the gzip header, and the tar
+entries carry the checkout's file times, owner and group, and the builder's
+umask.
 
 For each archive this rewrites, in place:
 
@@ -51,6 +51,11 @@ def _safe_name(name: str) -> str:
 
 
 def _normalized(member: tarfile.TarInfo, epoch: int) -> tarfile.TarInfo:
+    """Return a member's header without its owner, and with a fixed mode and time.
+
+    A file is executable or not, and no other mode bit is kept. A time after
+    *epoch* becomes *epoch*.
+    """
     info = tarfile.TarInfo(_safe_name(member.name))
     info.type = member.type
     info.size = member.size if member.isfile() else 0
@@ -68,7 +73,11 @@ def _normalized(member: tarfile.TarInfo, epoch: int) -> tarfile.TarInfo:
 
 
 def normalize(path: Path, epoch: int) -> None:
-    """Rewrite the ``.tar.gz`` at *path* deterministically, in place.
+    """Rewrite an sdist in place, so that equal sources give equal bytes.
+
+    Args:
+        path: The ``.tar.gz`` to rewrite.
+        epoch: The latest time a member may have, in seconds since 1970.
 
     Raises:
         NormalizeError: A file in the archive cannot be read; *path* is left as it was.

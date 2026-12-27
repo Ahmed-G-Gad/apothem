@@ -114,7 +114,14 @@ _CROSS_BOUND_LABEL: Final[str] = "cross-bound with"
 
 @dataclass(frozen=True)
 class Finding:
-    """One ↔ half-edge: *source* cites *target* under ↔; *target* does not cite back."""
+    """One ↔ half-edge: *source* cites *target* under ↔; *target* does not cite back.
+
+    Attributes:
+        source: The rule that cites *target* under ↔.
+        target: The rule that does not cite it back.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     source: str
     target: str
@@ -192,15 +199,15 @@ def _cross_bound_citations(text: str) -> set[str]:
 def check(root: Path) -> RootGrepResult:
     """Walk the rules corpus; report every ↔-symmetric half-edge.
 
-    Pre-conditions: *root* is a repository root or an installed harness tree
-    carrying a rules corpus at ``src/apothem/rules`` or ``rules``.
-    Post-conditions: for every ordered pair (A, B) where A's Bindings cite
-    ``rules/B.md`` under ``Cross-bound with ↔`` and B is a real rule in the
-    corpus, a finding is emitted iff B's Bindings do NOT cite ``rules/A.md``
-    under ``Cross-bound with ↔``. Only rule-to-rule edges are considered;
-    citations to non-rule surfaces and to rules absent from the corpus are
-    skipped. ``result.passed`` is True iff no half-edge is found. The result is
-    advisory (``advisory=True``): the CLI always exits 0.
+    A finding is given for each pair of rules (A, B) where A's Bindings cite
+    ``rules/B.md`` under ``Cross-bound with ↔``, B is a rule in the corpus, and
+    B's Bindings do not cite ``rules/A.md`` there. Only edges between two rules
+    count; a citation of another surface, or of a rule the corpus does not hold,
+    is skipped.
+
+    Args:
+        root: A repository root or an installed harness tree, with its rules at
+            ``src/apothem/rules`` or ``rules``.
 
     Returns:
         The report, with one finding per half-edge; ``inspected`` is 0 when no rules
@@ -264,6 +271,7 @@ def check(root: Path) -> RootGrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     # Blocking posture: the corpus ships green, so a half-edge is a gating

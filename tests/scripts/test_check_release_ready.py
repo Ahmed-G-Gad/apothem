@@ -75,6 +75,7 @@ else:
 
 
 def _write_launchers(fake_bin: Path) -> None:
+    """Write a fake ``gh`` and ``git`` that both POSIX shells and Windows can start."""
     fake_bin.mkdir(parents=True)
     python = sys.executable
     for tool, body, cmd_args in (("gh", _FAKE_GH, "%1 %2"), ("git", _FAKE_GIT, "%*")):
@@ -170,6 +171,10 @@ def _run(
     *,
     env: dict[str, str | None] | None = None,
 ) -> subprocess.CompletedProcess[str]:
+    """Run the release check in *shell* with the fakes first on ``PATH``.
+
+    A value of None in *env* removes that variable.
+    """
     run_env = os.environ.copy()
     run_env["PATH"] = f"{fake_bin}{os.pathsep}{run_env.get('PATH', '')}"
     # A placeholder: the fake gh ignores it, and the script only checks it is set.

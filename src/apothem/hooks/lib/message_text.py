@@ -40,14 +40,16 @@ def _is_maintainer_comment(line: str) -> bool:
 
 
 def strip_maintainer_text(text: str) -> str:
-    """Return *text* without single-line HTML comments and the Bindings section.
+    """Return the part of a message file that is meant for the model.
 
-    Everything from a ``## Bindings`` heading onward is dropped: the section is
-    the closing block of a message file by convention. Leading and trailing
-    blank lines are trimmed.
+    Comments that fill one line are left out, and so is everything from a ``##
+    Bindings`` heading on, which is the last block of a message file.
+
+    Args:
+        text: The message file's content.
 
     Returns:
-        The text the model reads; ``""`` when nothing else is left.
+        The text without blank lines around it, or ``""`` when nothing is left.
 
     Example:
         >>> strip_maintainer_text("<!-- note -->\\nBe brief.\\n\\n## Bindings\\n- x\\n")
@@ -64,16 +66,17 @@ def strip_maintainer_text(text: str) -> str:
 
 
 def advisory_section(text: str) -> str | None:
-    """Return the body of the message's ``## Advisory`` section, or ``None``.
+    """Return the text of a message's ``## Advisory`` section.
 
-    A guard message carries its full procedure for maintainers and for an agent
-    that wants the detail, plus one short ``## Advisory`` template: the only text
-    a firing guard injects. The section runs to the next ``##`` heading. A message
-    without the section returns ``None`` so the caller can fall back to the whole
-    stripped body.
+    A guard's message holds the full procedure, and this short template, which
+    is all the guard shows when it speaks up. The section ends at the next
+    ``##`` heading. Without one the caller falls back to the whole message.
+
+    Args:
+        text: The message file's content.
 
     Returns:
-        The section's text without comments, or ``None`` also when it is empty.
+        The text without comments, or None when the section is missing or empty.
 
     Example:
         >>> advisory_section("Long.\\n\\n## Advisory\\nShort.\\n\\n## More\\n")

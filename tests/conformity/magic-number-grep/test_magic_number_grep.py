@@ -16,6 +16,7 @@ _FIXTURE_DIR: Final[Path] = Path(__file__).resolve().parent
 
 
 def _load() -> ModuleType:
+    """Load the validator from its file, as the module ``magic_number_grep``."""
     spec = importlib.util.spec_from_file_location("magic_number_grep", _GREP_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -75,7 +76,7 @@ def test_finding_records_every_occurrence_line() -> None:
     assert len(finding_30.occurrences) >= 2
 
 
-# --- C5: base-prefixed literals match as whole literals (docstring truth-up)
+# Base-prefixed literals match as whole literals
 
 
 def test_hex_literal_matches_whole_value() -> None:
@@ -98,13 +99,13 @@ def test_octal_literal_matches_whole_value() -> None:
 
 
 def test_hex_literal_not_split_into_bare_zero() -> None:
-    # Regression: the prior pattern captured only the leading `0` of `0xFF`.
+    # A pattern for decimal digits alone captures only the leading `0` of `0xFF`.
     body = "a = 0xFF\nb = 0xFF\n"
     result = _MOD.check(body, Path("bits.py"))
     assert "0" not in {f.value for f in result.findings}
 
 
-# --- C5: binary-minus symmetry ---------------------------------------------
+# Binary-minus symmetry
 
 
 def test_binary_minus_is_symmetric_across_spacing() -> None:

@@ -1,10 +1,9 @@
 // Contrast test for the light theme's `--primary` token (app/global.css).
 //
-// `--primary` colours active navigation text: the docs sidebar's active item
-// sits on a 10% primary wash, and an active "On this page" entry can be inline
-// code on the secondary surface. axe measured the earlier value (#007f51) at
-// 4.40:1 and 4.37:1 there, under the 4.5:1 WCAG 1.4.3 requires. This test reads
-// the token from the stylesheet and checks it on each surface. Run:
+// `--primary` colours the text of the active navigation entry: in the docs sidebar on a
+// background of 10% primary, and in "On this page", where the entry can be inline code,
+// on the secondary background. WCAG 1.4.3 requires 4.5:1 on each. This test reads the
+// token from the stylesheet and checks it on every background. Run:
 //
 //   cd site && node --test lib/theme-tokens.test.mjs
 
@@ -33,10 +32,12 @@ function oklchToHex(l, c, h) {
 	return `#${linear.map((x) => Math.round(encode(x) * 255).toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** The red, green and blue of a hex colour, 0 to 255. */
 function channels(hex) {
 	return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 }
 
+/** The relative luminance of a hex colour, as WCAG 2 defines it. */
 function luminance(hex) {
 	const [r, g, b] = channels(hex)
 		.map((v) => v / 255)
@@ -44,11 +45,13 @@ function luminance(hex) {
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** The WCAG contrast ratio of two hex colours, from 1 to 21. */
 function contrast(a, b) {
 	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
 	return (hi + 0.05) / (lo + 0.05);
 }
 
+/** The hex colour of `fg` at opacity `alpha` over `bg`. */
 function mix(fg, bg, alpha) {
 	const [f, b] = [channels(fg), channels(bg)];
 	return `#${f.map((v, i) => Math.round(alpha * v + (1 - alpha) * b[i]).toString(16).padStart(2, '0')).join('')}`;

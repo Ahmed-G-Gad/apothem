@@ -1,18 +1,18 @@
 """Stop handler that gates the session-end protocol to one emission per session.
 
-Why this handler exists. The ``Stop`` hook emitted ``messages/stop.md`` verbatim
-on **every** firing. ``Stop`` fires at the end of every assistant turn, not only
-at the end of a session, so the full Phase A/B/C session-end mandate was
-re-asserted on every turn. Because that text reads as a fresh work order rather
-than a status check, each response triggered another firing, and **nothing the
-agent did changed what the hook asserted** — the loop had no fixed point. An
-operator could only escape it by restarting the harness, since hook
-configuration and message bodies are both snapshotted at session start.
+Why this handler exists. ``Stop`` fires at the end of every assistant turn, not
+only at the end of a session. A hook that emitted ``messages/stop.md`` on every
+firing would re-assert the full Phase A/B/C session-end mandate on every turn.
+Because that text reads as a fresh work order rather than a status check, each
+response would trigger another firing, and **nothing the agent did would change
+what the hook asserts**: the loop would have no fixed point. A user could only
+escape it by restarting the harness, since hook configuration and message bodies
+are both snapshotted at session start.
 
-The defect was never the protocol's content; it was its cadence. This module is
-the dispatch-routed ``Stop`` handler that supplies the missing termination
-condition: the protocol is emitted **at most once per session**, and only once
-the session is old enough to have accumulated state worth externalizing.
+This module is the dispatch-routed ``Stop`` handler that supplies the
+termination condition: the protocol is emitted **at most once per session**, and
+only once the session is old enough to have accumulated state worth
+externalizing.
 ``messages/stop.md`` remains the single source of the protocol text — this
 handler decides *when* it is emitted, never *what* it says. That separation
 matters: the message file is a cross-reference target bound by
@@ -24,12 +24,12 @@ What it guarantees.
 * **Advisory-only.** It NEVER blocks. The envelope carries the ``Stop``
   ``hookSpecificOutput`` shape or is empty.
 * **Terminating.** Once the protocol has been emitted for a session, every
-  later ``Stop`` in that session emits nothing. This is the property whose
-  absence caused the loop, so it is asserted directly by the test suite.
+  later ``Stop`` in that session emits nothing. This is the property that rules
+  the loop out, so the test suite asserts it directly.
 * **Fast.** One small-file read plus one write (a JSON object keyed by session
   id). No project scan, no engine import on the hot path.
 * **Fail-open.** Any exception -> emit nothing, never disrupt session shutdown.
-  A gate bug must never cost the operator their session close.
+  A gate bug must never cost the user their session close.
 
 Configuration.
 
@@ -45,7 +45,7 @@ Configuration.
   harness continue the conversation, so an enabled gate forces one extra turn
   per session. Under the agnostic posture (``rules/agnostic-posture.md``: every
   shipped behavior is default-off and opt-in) that forced turn is the
-  operator's choice, never a default.
+  user's choice, never a default.
 * ``stop_hook_active`` in the payload — when the harness reports that the
   current stop already follows a hook-driven continuation, the gate emits
   nothing, so it can never chain continuations.
@@ -80,7 +80,7 @@ MIN_STOPS_ENV: Final[str] = "APOTHEM_SESSION_END_MIN_STOPS"
 ENABLED_ENV: Final[str] = "APOTHEM_SESSION_END_ENABLED"
 
 #: Default floor. Three turn-ends is enough for a session to have produced work
-#: worth externalizing, while still reaching the operator well before a typical
+#: worth externalizing, while still reaching the user well before a typical
 #: session closes. The profile's ``context.session_end_min_stops`` changes it.
 DEFAULT_MIN_STOPS: Final[int] = BLOCK_DEFAULTS["context"]["session_end_min_stops"]
 
@@ -105,11 +105,12 @@ _EVENT_NAME: Final[str] = "Stop"
 
 @dataclass
 class SessionState:
-    """Mutable per-session gate state.
+    """What the gate remembers about one session.
 
-    ``stops`` counts ``Stop`` firings observed for the session. ``emitted``
-    latches to ``True`` the moment the protocol fires and is never cleared, which
-    is what makes the gate terminating rather than periodic.
+    Attributes:
+        stops: How often the session has stopped.
+        emitted: Whether the protocol was shown. It never goes back to False, which is
+            why the gate cannot repeat itself.
     """
 
     stops: int = 0
@@ -193,7 +194,7 @@ def _write_state(path: Path, state: SessionState) -> None:
     standalone hook ships without the ``apothem`` package on plugin-alone
     installs). A crash mid-write leaves the prior state intact — never a
     truncated blob that :func:`_read_state` would read as "never emitted", which
-    would re-arm the protocol under the operator.
+    would re-arm the protocol under the user.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = (json.dumps(state.to_dict(), separators=(",", ":")) + "\n").encode(
@@ -232,15 +233,16 @@ def _purge_stale_state(state_dir: Path, *, now: float | None = None) -> None:
 
 
 def read_protocol_text(context_file: str) -> str:
-    """Return the protocol body from *context_file*, or ``""`` when unreadable.
+    """Return the protocol's text from its message file.
 
-    The text is owned by ``messages/stop.md``, not by this module: the gate
-    decides cadence, the message file decides content. An unreadable or empty
-    file yields ``""``, which :func:`build_envelope` turns into silence rather
-    than an empty advisory.
+    ``messages/stop.md`` says what is shown; this module decides only when. An
+    empty result makes :func:`build_envelope` stay silent.
+
+    Args:
+        context_file: The message file's path, or ``""``.
 
     Returns:
-        The text without comments and the Bindings section, or ``""``.
+        The text for the model, or ``""`` when the file is empty or unreadable.
     """
     if not context_file:
         return ""
@@ -252,7 +254,10 @@ def read_protocol_text(context_file: str) -> str:
 
 
 def build_envelope(text: str) -> dict[str, object]:
-    """Wrap *text* in the ``Stop`` envelope, or return an empty envelope.
+    """Return the text as an answer to ``Stop``.
+
+    Args:
+        text: The protocol's text.
 
     Returns:
         The JSON object to print; empty for empty text.
@@ -288,15 +293,14 @@ def _read_payload() -> dict[str, object] | None:
 
 
 def evaluate(payload: dict[str, object] | None, context_file: str) -> dict[str, object]:
-    """Advance the per-session gate and return the envelope for this firing.
+    """Count this stop and return the protocol when it is time for it.
 
-    Pre-condition: *payload* is the harness ``Stop`` stdin object (or ``None``)
-    and *context_file* points at the protocol message.
+    It is shown once per session: on the first stop at or after the configured
+    number. Every later stop gets an empty answer.
 
-    Post-condition: the session's state file reflects this firing. The protocol
-    envelope is returned exactly once per session — on the first firing at or
-    above the configured floor — and every later firing in that session returns
-    an empty envelope.
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
+        context_file: The message file with the protocol.
 
     Returns:
         The JSON object to print; empty when the gate stays silent.
@@ -338,14 +342,14 @@ def evaluate(payload: dict[str, object] | None, context_file: str) -> dict[str, 
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Entry point. Advances the gate and emits one envelope; never raises.
+    """Count the stop and print one JSON object. Never raises.
 
-    *argv* carries the dispatcher's ``--context-file <path>`` pair. Parsing is
-    deliberately minimal — the dispatcher is the only caller and passes a fixed
-    shape — and an absent flag degrades to silence rather than an error.
+    An error in here prints an empty object, so it never holds up the end of a
+    session.
 
-    FAIL-OPEN: any unexpected exception is swallowed and an empty (no-op)
-    envelope is written, so a gate bug never disrupts session shutdown.
+    Args:
+        argv: The arguments; only ``--context-file <path>`` is read, and without it the
+            gate stays silent.
     """
     try:
         args = list(argv or [])

@@ -2,7 +2,7 @@
 
 The sweep never walks into, deletes through, or backs up through a link. A
 symbolic link or a Windows junction at or below a stale path is the
-operator's: Apothem writes no links. Such a link is left in place and reported
+user's: Apothem writes no links. Such a link is left in place and reported
 as a warning that names it.
 """
 
@@ -43,17 +43,20 @@ def _preserved_inside(stale: Path, preserve: frozenset[Path]) -> set[Path]:
 
 
 def protected_by(stale: Path, protect: frozenset[Path]) -> Path | None:
-    """Return the live install target *stale* is another name for, if any.
+    """Return the current target that a stale path is another name for.
 
-    A stale path whose resolved location is a current install target, or holds
-    one, must not be swept: a link between the earlier folder and the current
-    one (a junction on Windows, which the symlink guard does not see) makes the
-    stale path a second name for the live folder, and removing it removes the
-    live folder with it. A stale path *inside* a current target folder is a
-    different case, a stale file in a current folder, and is swept as usual.
+    A stale path that leads to a current install target, or to a folder that
+    holds one, must not be swept. A link between the earlier folder and the
+    current one, such as a junction on Windows, makes it a second name for the
+    live folder, and removing it would remove that. A stale path *inside* a
+    current target is a stale file in a live folder, and is swept as usual.
+
+    Args:
+        stale: The stale path.
+        protect: The current install targets.
 
     Returns:
-        That target, or ``None``.
+        That target, or None.
     """
     resolved = _normalized(stale)
     for target in sorted(protect):
@@ -63,6 +66,7 @@ def protected_by(stale: Path, protect: frozenset[Path]) -> Path | None:
 
 
 def _link_kept(link: Path) -> MaterializationResult:
+    """Return the warning for a link that a sweep left in place."""
     return _result(
         "warning",
         "sweep_stale",
@@ -73,6 +77,7 @@ def _link_kept(link: Path) -> MaterializationResult:
 
 
 def _unreadable_kept(folder: Path) -> MaterializationResult:
+    """Return the warning for a folder that a sweep could not read."""
     return _result(
         "warning",
         "sweep_stale",
@@ -94,20 +99,25 @@ def _kept_notes(
 def stale_blocker(
     stale: Path, protect: frozenset[Path], allowed_root: Path
 ) -> MaterializationResult | None:
-    """Return the result that keeps *stale* from being swept, if any.
+    """Return the result that keeps a stale path from being swept.
 
-    The live-target and link checks run before the write-path check, so a link
-    that points out of the allowed root is kept with a warning rather than
-    refused with an error, the same way in a dry run and a real run.
+    Current targets and links are looked at before the folder no write may
+    leave. A link that points out of it is therefore kept with a warning instead
+    of refused with an error, in a preview and in a real run.
+
+    Args:
+        stale: The stale path.
+        protect: The current install targets.
+        allowed_root: The folder no write may leave.
 
     Returns:
-        The result to report, or ``None`` when the path may be swept.
+        The result to report, or None when the path may be swept.
     """
     live = protected_by(stale, protect)
     link = _link_below_floor(stale, allowed_root) if live is not None else None
     if live is not None and link is not None:
         # Kept on every run, and still there after an uninstall, when it points
-        # at a folder Apothem no longer fills: the operator removes it.
+        # at a folder Apothem no longer fills: the user removes it.
         return _result(
             "warning",
             "sweep_stale",
@@ -162,11 +172,14 @@ def kept_link_warnings(
 def links_left_in(
     folders: set[Path], *, known: list[MaterializationResult]
 ) -> list[MaterializationResult]:
-    """Return a warning per link directly inside a folder an install created.
+    """Warn about each link in a folder an install created.
 
-    The folder stays after an uninstall because the link is in it, and the
-    link may point at a folder that is gone. Links *known* already carry a
-    warning and are skipped.
+    An uninstall keeps the folder because the link is in it, and the link may
+    point to a folder that is gone.
+
+    Args:
+        folders: The folders.
+        known: Results whose links are not named again.
 
     Returns:
         The warnings, in path order.
@@ -188,6 +201,7 @@ def links_left_in(
 
 
 def _kept_note(path: Path) -> MaterializationResult:
+    """Return the warning for a path that a sweep left in place."""
     if _is_link(path):
         return _link_kept(path)
     if path.is_dir():
@@ -217,13 +231,18 @@ def stale_needs_sweep(
     preserve: frozenset[Path] = frozenset(),
     protect: frozenset[Path] = frozenset(),
 ) -> bool:
-    """Return True when *stale* exists and holds more than *preserve* paths and links.
+    """Tell whether a stale path holds something to sweep.
 
-    A stale path that is a *protect* path under another name, or is itself a
-    link, is never swept.
+    A path that is another name for a current target, or that is itself a link,
+    is never swept.
+
+    Args:
+        stale: The stale path.
+        preserve: Paths that stay.
+        protect: The current install targets.
 
     Returns:
-        ``False`` also when nothing is at *stale*.
+        False also when nothing is there, or only paths that stay and links.
     """
     if not stale.exists() and not stale.is_symlink():
         return False
@@ -242,11 +261,18 @@ def preview_stale_sweep(
     allowed_root: Path,
     message: str,
 ) -> list[MaterializationResult]:
-    """Return what :func:`sweep_stale` would report for *stale*, writing nothing.
+    """Return what :func:`sweep_stale` would report for one path.
+
+    Args:
+        stale: The stale path.
+        preserve: Paths that stay.
+        protect: The current install targets.
+        allowed_root: The folder no write may leave.
+        message: The message of the result.
 
     Returns:
-        The outcome for *stale*, then a warning for each link it would keep; the blocker
-        alone when the path would stay.
+        The outcome for the path, then a warning for each link it would keep; only the
+        reason when the path would stay.
     """
     blocker = stale_blocker(stale, protect, allowed_root)
     if blocker is not None:
@@ -320,28 +346,32 @@ def sweep_stale(
     preserve: frozenset[Path] = frozenset(),
     protect: frozenset[Path] = frozenset(),
 ) -> list[MaterializationResult]:
-    """Remove each stale top-level path under *root* from earlier layouts.
+    """Remove the paths that earlier layouts wrote and this one does not.
 
-    A stale directory is removed whole with ``shutil.rmtree`` when it holds no
-    link and no *preserve* path; files are removed via ``Path.unlink``. Missing
-    paths are skipped, so a re-install is idempotent. A stale directory that
-    holds a *preserve* path (a file the current layout still writes there, such
-    as the profile document) or a link keeps them: only its other files are
-    removed, and each link is reported with a warning. A stale path that
-    resolves onto, or above, one of the *protect* paths (the current install
-    targets) is left in place, with no backup: it is the live folder under
-    another name. A stale path that is itself a link is left in place with a
-    warning.
+    A folder without links or paths that stay is removed whole. From any other
+    only the rest is removed, and each link is reported with a warning. A path
+    that leads to a current install target, or to a folder that holds one, stays
+    without a backup, because it is the live folder under another name. One that
+    is itself a link stays with a warning. A missing path is skipped, so a
+    second install changes nothing.
 
-    While pytest runs, every stale path that would go is checked against the
-    real-home guard before the first one goes, so a refusal changes nothing.
-    What keeps each stale path in place is decided before the first removal
-    too, in every run. The sweep never removes a link, so an earlier removal
-    cannot change a later path's outcome, and a later path that an earlier
-    removal took away is reported absent.
+    What keeps each path in place is decided before the first removal. The sweep
+    never removes a link, so an earlier removal cannot change that, and a path
+    that an earlier removal took away is reported absent. Under pytest every
+    path that would go is first checked against the real-home guard, so a
+    refusal changes nothing.
+
+    Args:
+        stale_sweep: The stale paths, below *root*.
+        root: The folder the harness is installed in.
+        harness_name: The harness the backups are filed under.
+        allowed_root: The folder no write may leave; None takes it from *root*.
+        preserve: Paths that stay, such as a profile document the current layout still
+            writes inside a stale folder.
+        protect: The current install targets.
 
     Returns:
-        One result per stale path, then one per link kept inside it.
+        One result per stale path, each followed by its kept links.
     """
     results: list[MaterializationResult] = []
     boundary = _write_boundary(allowed_root, root)

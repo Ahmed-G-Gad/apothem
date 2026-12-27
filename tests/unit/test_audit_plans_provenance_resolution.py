@@ -73,7 +73,7 @@ def resolve(
     )
 
 
-# --- signal scanning --------------------------------------------------------
+# Signal scanning
 
 
 def test_scan_signals_reads_the_body_not_the_frontmatter() -> None:
@@ -123,7 +123,7 @@ def test_scan_signals_counts_ecosystem_hits_without_deduplicating() -> None:
     assert doubled == single * 2
 
 
-# --- suite-name hints -------------------------------------------------------
+# Suite-name hints
 
 
 def test_suite_name_hint_maps_a_known_prefix_to_its_project() -> None:
@@ -142,7 +142,7 @@ def test_suite_name_hint_returns_none_for_an_unrecognized_name() -> None:
     assert _suite_name_hint("some-other-suite") is None
 
 
-# --- aggregation ------------------------------------------------------------
+# Aggregation
 
 
 def test_aggregate_suite_unions_urls_and_paths_across_files() -> None:
@@ -176,7 +176,7 @@ def test_aggregate_suite_of_no_files_is_zero_density_not_a_crash() -> None:
     assert _aggregate_suite("s", []) == ([], [], 0.0)
 
 
-# --- resolution steps, in precedence order ----------------------------------
+# Resolution steps, in precedence order
 
 
 def test_recursive_self_suite_outranks_every_other_signal() -> None:
@@ -245,7 +245,7 @@ def test_an_unratified_hint_resolves_medium_to_the_hint_itself() -> None:
     """A hint with no registry entry still routes, at reduced confidence.
 
     The destination is the hint text rather than a ratified project name,
-    which is precisely what the medium tier is signalling to the operator.
+    which is precisely what the medium tier is signalling to the user.
     """
     verdict = resolve(suite="example-kit-mini-hardening", known=[])
 
@@ -277,7 +277,7 @@ def test_a_url_matching_a_known_project_resolves_high() -> None:
 def test_an_unmatched_url_becomes_the_destination_at_medium() -> None:
     """An unrecognized URL is surfaced verbatim rather than discarded.
 
-    The operator gets something actionable — the URL itself — instead of an
+    The user gets something actionable — the URL itself — instead of an
     unmappable verdict that throws away the one signal the scan did find.
     """
     verdict = resolve(urls=["https://example.invalid/owner/unknown-thing"])
@@ -311,7 +311,7 @@ def test_every_verdict_carries_the_aggregates_it_was_given() -> None:
     assert verdict.file_count == 3
 
 
-# --- record filtering -------------------------------------------------------
+# Record filtering
 
 
 def test_filter_plan_records_keeps_every_plan_artifact_class() -> None:

@@ -16,12 +16,12 @@ import { cn } from '@/lib/utils';
 import { DisclosureFolder } from '@/components/sidebar-folder';
 
 /**
- * Landmark-bearing replacements for two Fumadocs docs-layout slots.
+ * Two slots of the Fumadocs docs layout, with landmarks.
  *
  * Fumadocs renders the page content as an `<article>` and the sidebar as an
- * `<aside>`, so a docs page exposed no `main` and no `nav` landmark (axe
- * `landmark-one-main`; screen-reader users could not jump between sidebar and
- * content). These wrappers keep Fumadocs' markup and classes and add the
+ * `<aside>`, which leaves a docs page without a `main` and a `nav` landmark (axe
+ * `landmark-one-main`), so a screen-reader user cannot jump between the sidebar and
+ * the content. These wrappers keep Fumadocs' markup and classes and add the
  * landmarks:
  *
  * - the page container renders as `<main id="main-content">`, which is also
@@ -56,9 +56,13 @@ function MainContainer({ className, ...props }: ComponentProps<'article'>) {
   );
 }
 
-// Section folders use DisclosureFolder, which keeps the section title as the
-// overview link and gives the open/close chevron its own button (see
-// components/sidebar-folder.tsx).
+/**
+ * The sidebar inside a labelled `nav` landmark.
+ *
+ * A section folder is a `DisclosureFolder`: the section title is the link to its
+ * overview page, and the open/close chevron is a button of its own (see
+ * `components/sidebar-folder.tsx`).
+ */
 function NavSidebar({ components, ...rest }: SidebarProps) {
   const props = { ...rest, components: { Folder: DisclosureFolder, ...components } };
   return (

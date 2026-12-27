@@ -30,7 +30,7 @@ def _isolate_state(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Point the per-user hook state directory at a per-test tmp_path.
 
     Every test's counters are isolated, and no write lands in the repository
-    tree or the operator's real state directory.
+    tree or the user's real state directory.
     """
     monkeypatch.setenv(state_dir.OVERRIDE_ENV, str(tmp_path / "state"))
 
@@ -128,9 +128,9 @@ class TestThresholdFires:
     def test_consecutive_large_outputs_back_off_to_one_advisory_per_window(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        # Regression for the back-off defeat: before the call-floor gate, every
-        # single over-threshold output raised its own advisory. Two full windows
-        # of consecutive large outputs must now yield exactly one advisory each.
+        # Without the call-floor gate the back-off is defeated: every
+        # single over-threshold output raises its own advisory. Two full windows
+        # of consecutive large outputs must yield exactly one advisory each.
         monkeypatch.setenv(pct.OUTPUT_THRESHOLD_ENV, "100")
         monkeypatch.setenv(pct.TOOL_THRESHOLD_ENV, "9999")
         floor = pct._MIN_CALLS_FOR_OUTPUT_TRIGGER
@@ -188,7 +188,7 @@ class TestAdvisoryShape:
         assert hook_out["hookEventName"] == "PostToolUse"
         assert isinstance(hook_out["additionalContext"], str)
         # The model gets the step it can take (externalize state); compaction
-        # is the operator's action, so only the operator note mentions it.
+        # is the user's action, so only the user note mentions it.
         assert "Externalize" in hook_out["additionalContext"]
         assert "compact" not in hook_out["additionalContext"].lower().replace(
             "proactive-compaction", ""

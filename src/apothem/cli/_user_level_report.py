@@ -5,7 +5,7 @@ The project-scope adapters ``github-copilot``, ``grok-build``, ``muse-code``,
 skills, and the rules and templates they cite, to folders in the user home.
 ``codex`` writes the same folders. Several installs, in several projects, can
 hold one folder, so the install ledger is the reference counter and this module
-reads it to say, in the operator's words:
+reads it to say, in the user's words:
 
 * where an install writes outside ``--project`` (:func:`user_level_write_advisory`,
   :func:`shared_folders`);
@@ -57,7 +57,7 @@ _LEDGER_ERRORS = (install_ledger.LedgerError, OSError, ValueError)
 def _tilde(path: Path) -> str:
     """Return *path* as ``~/...`` when it is under the home, else as written.
 
-    Messages name ``~`` rather than the operator's home so a copied report holds
+    Messages name ``~`` rather than the user's home so a copied report holds
     no username.
     """
     try:
@@ -75,11 +75,15 @@ def _names(labels: Sequence[str]) -> str:
 
 
 def user_level_dirs(harness_id: str) -> tuple[Path, ...]:
-    """Return the distinct user-home folders *harness_id*'s install writes.
+    """List the folders in the user's home that a harness's install writes.
 
-    Read from the harness's manifest block; empty for a harness with no
-    ``${USER_HOME}`` entry. The folders resolve against the real home, so the
-    order is the manifest's.
+    They come from the ``${USER_HOME}`` entries of the harness's manifest.
+
+    Args:
+        harness_id: The harness, as the user types it.
+
+    Returns:
+        The folders, each once, in the manifest's order; empty without such an entry.
     """
     try:
         rules = install_driver.load_rules(get_harness_entry(harness_id).package_key)
@@ -104,12 +108,20 @@ def is_project_scope(adapter: object) -> bool:
     return callable(getattr(adapter, "resolve_output_path", None))
 
 
-# --- the ledger as holders see it -------------------------------------------
+# The ledger as holders see it
 
 
 @dataclass(frozen=True)
 class _Install:
-    """One active install, as its current ledger record lists it."""
+    """One install that is still in place, as the ledger has it.
+
+    Attributes:
+        harness: The harness, as the user types it.
+        root: The folder it is installed in.
+        since: When it was recorded.
+        pairs: The key of each target, with the key of its folder.
+        live: Whether *root* still exists.
+    """
 
     harness: str
     root: str
@@ -139,8 +151,9 @@ class _Install:
 
 @dataclass(frozen=True)
 class LedgerView:
-    """Every active install, across all harnesses and roots, oldest first."""
+    """Every install that is still in place, for all harnesses, oldest first."""
 
+    #: The installs.
     installs: tuple[_Install, ...]
     #: The folders resolved while the view was read (see :func:`path_key`),
     #: reused by its lookups; it lives as long as this view.
@@ -182,19 +195,32 @@ class LedgerView:
     def users_of(
         self, location: Path, *, exclude: _Install | None = None
     ) -> list[_Install]:
-        """Return the installs that list *location* or a child of it, oldest first."""
+        """List the installs that wrote a path or something directly inside it.
+
+        Args:
+            location: The file or folder.
+            exclude: An install to leave out.
+
+        Returns:
+            The installs, oldest first.
+        """
         key = path_key(location, self.memo)
         return [i for i in self.installs if i is not exclude and i.lists(key)]
 
     def find(self, harness: str, root: Path) -> _Install | None:
-        """Return the active install of *harness* at *root*, or ``None``.
+        """Return the install of a harness at one folder.
 
-        The root is matched by exact text, never with the case folded, as the
-        ledger finds the uninstall's own install record: a case-sensitive
-        folder can hold ``Proj`` and ``proj`` as two installs. The same
-        harness recorded under another spelling of the folder is the same
-        install to an uninstall (see :meth:`others`), so the preview reports
-        what the uninstall does.
+        The folder must match letter for letter, as for the uninstall itself: a
+        file system can hold ``Proj`` and ``proj`` as two installs. The same
+        install under another spelling is left to :meth:`others`, so the preview
+        says what the uninstall does.
+
+        Args:
+            harness: The harness, as the user types it.
+            root: The folder it is installed in.
+
+        Returns:
+            The install, or None.
         """
         for install in self.installs:
             if install.harness == harness and install.root == str(root):
@@ -240,7 +266,7 @@ def ledger_holders() -> Callable[[Path], Sequence[str]] | None:
     return holders
 
 
-# --- disclosure at install, update and dry run ------------------------------
+# Disclosure at install, update and dry run
 
 
 def shared_folders(
@@ -260,11 +286,16 @@ def shared_folders(
 
 
 def user_level_write_advisory(harness_id: str) -> dict[str, object] | None:
-    """Return the ``user_level_write`` advisory for a project-scope install, or ``None``.
+    """Say which folders outside the project an install writes.
 
-    Names the folders the install writes outside ``--project``, so the operator
-    learns about the home writes on every install, update and dry run and not
-    only in a batch. Never blocking.
+    The note comes with every install, update and dry run, so the user learns of
+    the writes to the home folder. It never stops anything.
+
+    Args:
+        harness_id: The harness, as the user types it.
+
+    Returns:
+        The ``user_level_write`` row, or None for a harness that writes no such folder.
     """
     folders = user_level_dirs(harness_id)
     if not folders:
@@ -300,12 +331,20 @@ def _registry_path(path: str) -> Path:
     return user_home() / path[2:].rstrip("/")
 
 
-# --- uninstall ---------------------------------------------------------------
+# Uninstall
 
 
 @dataclass(frozen=True)
 class FolderUse:
-    """How the other installs use one user-level folder an uninstall would release."""
+    """How other installs use a folder that an uninstall would let go of.
+
+    Attributes:
+        folder: The folder in the user's home.
+        total: How many entries of it the uninstalled harness wrote.
+        kept: How many of them another install also lists, and so keeps.
+        holders: The other installs that use the folder.
+        stale: Those whose own folder is gone; they keep nothing.
+    """
 
     folder: Path
     total: int
@@ -316,19 +355,30 @@ class FolderUse:
 
 @dataclass(frozen=True)
 class UninstallPreview:
-    """What an uninstall of one install keeps and removes in the user home."""
+    """What an uninstall keeps and removes in the user's home.
+
+    Attributes:
+        uses: One entry per folder the install wrote.
+        unreadable: Whether a ledger could not be read, so that everything is kept.
+    """
 
     uses: tuple[FolderUse, ...]
     unreadable: bool = False
 
 
 def preview_uninstall(harness_id: str, root: Path) -> UninstallPreview | None:
-    """Return what uninstalling *harness_id* at *root* keeps in the user home.
+    """Work out what an uninstall would keep in the user's home.
 
-    Computed from the ledger before the uninstall, with the same rule the
-    uninstall applies: a recorded target goes unless another active install
-    lists it. ``None`` when the harness writes no user-level folder or has no
-    install record (an uninstall then removes nothing in the home).
+    It follows the uninstall's own rule: a recorded target goes, unless another
+    install that is still in place lists it.
+
+    Args:
+        harness_id: The harness, as the user types it.
+        root: The folder it is installed in.
+
+    Returns:
+        The preview, or None when the uninstall removes nothing there: the harness
+        writes no such folder, or it has no install record.
     """
     folders = user_level_dirs(harness_id)
     if not folders:
@@ -366,14 +416,17 @@ def preview_uninstall(harness_id: str, root: Path) -> UninstallPreview | None:
 def uninstall_advisories(
     harness_id: str, preview: UninstallPreview | None
 ) -> list[dict[str, object]]:
-    """Return the ``retained`` and ``released`` advisories for a finished uninstall.
+    """Say what a finished uninstall kept and removed in the user's home.
 
-    One entry per user-level folder the install held. ``retained`` says another
-    install still uses the folder (all of it, or part: ``kept`` of ``total``
-    entries) and names those installs; ``released`` says no other install did,
-    so the uninstall removed it. An install whose project folder is gone is
-    ignored and named. Entries carry ``outcome: "advisory"`` and
-    ``operation: "shared_root"`` like the install advisories.
+    Each folder gets one row. ``retained`` names the installs that still use it,
+    all of it or ``kept`` of its ``total`` entries. ``released`` says that no
+    other install did, so it was removed. An install whose project folder is
+    gone does not count, and the row says so. Like the install's notes, the rows
+    have the outcome ``advisory`` and the operation ``shared_root``.
+
+    Args:
+        harness_id: The harness, as the user types it.
+        preview: What :func:`preview_uninstall` returned.
     """
     if preview is None:
         return []
@@ -424,7 +477,7 @@ def uninstall_advisories(
     return advisories
 
 
-# --- verify ------------------------------------------------------------------
+# Verify
 
 
 def verify_hint(
@@ -436,24 +489,32 @@ def verify_hint(
     profile: Path | None = None,
     installed: bool = True,
 ) -> dict[str, object] | None:
-    """Return why ``verify`` failed for the user-level folders of *harness_id*, or ``None``.
+    """Say why ``verify`` failed for the folders in the user's home.
 
-    Looks for the causes an operator can act on: an expected folder that is
-    missing (or holds no ``SKILL.md``), which ``apothem install`` restores; a
-    skill folder no Apothem install record lists, which belongs to someone else
-    until it is renamed or moved; and one that only installs whose folders are
-    gone list, which Apothem cannot prove it wrote. The last two come from the
-    same pass ``verify`` runs (:func:`user_level_entry_ok` with
-    :class:`SkillGuard`), so a folder that already holds what this release
-    writes is never named; that pass needs the install root (*project_root*
-    for a project-scope harness, *harness_root* for a user-scope one) and runs
-    for an entry only once none of its folders is missing. The commands the
-    message gives name *project* (the folder of a project-scope harness) and
-    *profile* (the file ``--profile`` gave). A harness that is not *installed*
-    gets no command: running it would install a tool's files the operator did
-    not ask for. The result has
-    ``missing``, ``unlisted`` and ``unproven`` path lists and a ``message``;
-    ``None`` when none applies.
+    It looks for three causes the user can act on. A folder may be missing or
+    hold no ``SKILL.md``, which ``apothem install`` repairs. A skill folder that
+    no install record lists belongs to someone else until it is renamed or
+    moved. One that only installs without a folder of their own list cannot be
+    proven to be Apothem's.
+
+    The last two come from the same check ``verify`` runs
+    (:func:`user_level_entry_ok` with :class:`SkillGuard`), so a folder that
+    already holds what this release writes is never named. That check needs the
+    install's folder, and runs for a manifest entry only when none of its
+    folders is missing.
+
+    Args:
+        harness_id: The harness, as the user types it.
+        project_root: The install's folder, for a harness installed per project.
+        harness_root: The install's folder, for a harness installed per user.
+        project: The project to name in the commands.
+        profile: The profile file to name in the commands, when ``--profile`` gave one.
+        installed: Whether the harness is installed. If not, no command is suggested,
+            because running it would install a tool the user did not ask for.
+
+    Returns:
+        The lists ``missing``, ``unlisted`` and ``unproven`` with a ``message``, or None
+        when no cause applies.
     """
     try:
         package_key = get_harness_entry(harness_id).package_key

@@ -22,7 +22,7 @@ import pytest
 
 from apothem.statuslines import render
 
-# --- _extract_phase_pointer -------------------------------------------------
+# _extract_phase_pointer
 
 
 def test_extract_phase_pointer_active_phase_field() -> None:
@@ -49,7 +49,7 @@ def test_extract_phase_pointer_truncates_overlong() -> None:
     assert out.endswith("…")
     # The raw (pre-ASCII) form reserves three characters for the ``…`` marker,
     # which ``_ascii_safe`` expands to ``...`` — so the FINAL rendered width is
-    # exactly the char limit, never over it (the prior +2 overshoot is gone).
+    # exactly the char limit, never over it.
     assert len(render._ascii_safe(out)) == render._PHASE_POINTER_CHARLIMIT
 
 
@@ -58,15 +58,15 @@ def test_extract_phase_pointer_absent_returns_none() -> None:
     assert render._extract_phase_pointer("no phase field here\n") is None
 
 
-# --- _extract_sprint_goal ---------------------------------------------------
+# _extract_sprint_goal
 
 
 def _suite_with_phase(tmp_path: Path, *, phase_dir: str, phase_md_body: str) -> Path:
     """Build a one-phase suite tree and return its root.
 
-    Post-conditions: ``<tmp_path>/phases/<phase_dir>/PHASE.md`` holds
-    ``phase_md_body``; no other suite file is created, so a test that
-    exercises an absent-file path stays isolated.
+    ``<tmp_path>/phases/<phase_dir>/PHASE.md`` holds ``phase_md_body``. No
+    other suite file is created, so a test that exercises an absent-file path
+    stays isolated.
     """
     phases = tmp_path / "phases" / phase_dir
     phases.mkdir(parents=True)
@@ -135,7 +135,7 @@ def test_extract_sprint_goal_no_goal_line(tmp_path: Path) -> None:
     assert render._extract_sprint_goal(suite, "Phase 01-foo") is None
 
 
-# --- _count_unresolved_inquiries -------------------------------------------
+# _count_unresolved_inquiries
 
 
 def test_count_unresolved_inquiries_counts_concrete_only(tmp_path: Path) -> None:
@@ -162,7 +162,7 @@ def test_count_unresolved_inquiries_empty(tmp_path: Path) -> None:
     assert render._count_unresolved_inquiries(tmp_path) == 0
 
 
-# --- _most_recent_suite -----------------------------------------------------
+# _most_recent_suite
 
 
 def test_most_recent_suite_no_plans_dir(tmp_path: Path) -> None:
@@ -197,7 +197,7 @@ def test_most_recent_suite_ignores_a_newer_review_folder(tmp_path: Path) -> None
     assert render._most_recent_suite(tmp_path) == suite
 
 
-# --- gather -----------------------------------------------------------------
+# Gather
 
 
 def test_gather_no_suite(tmp_path: Path) -> None:
@@ -243,7 +243,7 @@ def test_gather_full_suite(tmp_path: Path) -> None:
     assert parts.inquiry_count == 1
 
 
-# --- _ascii_safe ------------------------------------------------------------
+# _ascii_safe
 
 
 def test_ascii_safe_transliterates_typography() -> None:
@@ -261,7 +261,7 @@ def test_ascii_safe_drops_unmapped_non_ascii() -> None:
     assert render._ascii_safe("café 中文 x") == "caf  x"
 
 
-# --- render -----------------------------------------------------------------
+# Render
 
 
 def test_render_none_parts() -> None:
@@ -293,7 +293,7 @@ def test_render_zero_inquiries_only() -> None:
     assert render.render(parts) == "[0 inquiries]"
 
 
-# --- main -------------------------------------------------------------------
+# Main
 
 
 def test_main_no_suite_exits_zero(
@@ -314,8 +314,8 @@ def test_main_never_raises_on_internal_error(
 ) -> None:
     """An internal error renders as a statusline and still exits zero.
 
-    Post-conditions: the shell prompt never breaks on a gather failure; the
-    exception class name is all that surfaces.
+    The shell prompt never breaks on a gather failure; the exception class name
+    is all that surfaces.
     """
 
     def _boom(plans_dir: Path) -> render.StatuslineParts | None:
@@ -327,7 +327,7 @@ def test_main_never_raises_on_internal_error(
     assert capsys.readouterr().out.strip() == "[statusline error: RuntimeError]"
 
 
-# --- _parse_payload / _payload_project_dir / _resolve_plans_dir -------------
+# _parse_payload / _payload_project_dir / _resolve_plans_dir
 
 
 def test_parse_payload_blank_returns_empty() -> None:
@@ -387,7 +387,7 @@ def test_resolve_plans_dir_project_local_canonical_when_absent(
 ) -> None:
     # The resolver always points at the sole canonical ``.apothem/plans`` tree,
     # even when nothing exists on disk yet. A legacy ``.plans`` tree is never
-    # resolved — operators upgrade it via ``apothem migrate-workspace``.
+    # resolved — users upgrade it via ``apothem migrate-workspace``.
     """The resolver points at the canonical plans tree.
 
     It does so even when nothing exists on disk yet, and the legacy tree is
@@ -435,7 +435,7 @@ def test_resolve_plans_dir_never_uses_harness_path(
     assert ".claude" not in resolved.parts
 
 
-# --- the configured command: python -E -s render.py -------------------------
+# The configured command: python -E -s render.py
 
 _RENDER_SCRIPT = Path(render.__file__).resolve()
 

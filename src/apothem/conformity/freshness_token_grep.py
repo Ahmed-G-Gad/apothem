@@ -23,8 +23,8 @@ Scope. Corpus-level standalone validator. Walks the working tree under the
 supplied root and inspects ONLY shipped public surfaces: the repository
 root ``README.md`` and every ``*.md`` / ``*.mdx`` under
 ``site/content/docs/``. Developer-only surfaces (rules, commands,
-matchers, plans, adapter modules) are out of scope — their process
-vocabulary is load-bearing, exactly as the plain-language boundary draws it.
+matchers, plans, adapter modules) are out of scope — they need
+their process vocabulary, and the plain-language rule draws the same line.
 A nested git checkout below the root (a worktree, a submodule, a nested
 clone) is another repository and is skipped.
 
@@ -89,7 +89,14 @@ _CODE_FENCE_RE: Final[re.Pattern[str]] = re.compile(r"^[ \t]*```")
 
 @dataclass(frozen=True)
 class Finding:
-    """One freshness-narrative phrase on a shipped public surface."""
+    """One freshness-narrative phrase on a shipped public surface.
+
+    Attributes:
+        surface: The file, relative to the root.
+        kind: The kind of problem.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     surface: str
     kind: str
@@ -99,7 +106,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single corpus sweep."""
+    """Aggregated walk result for a single corpus sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        files_inspected: How many files it read.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -127,10 +142,9 @@ class GrepResult:
 
 
 def _load_tokens() -> list[str]:
-    """Parse the denylist data file into a list of forbidden phrases.
+    """Return the phrases of the denylist file, without its blank and comment lines.
 
-    Pre-conditions: the package-relative denylist file exists.
-    Post-conditions: returns every non-empty, non-comment line, stripped.
+    A file that cannot be read gives an empty list.
     """
     try:
         raw = _DENYLIST_PATH.read_text(encoding="utf-8")
@@ -206,9 +220,11 @@ def _scan_file(
 def check(root: Path) -> GrepResult:
     """Walk the corpus under ``root``; flag freshness-narrative phrases.
 
-    Pre-conditions: ``root`` is the repository root (or an arbitrary subtree).
-    Post-conditions: ``result.passed`` is True iff every shipped public
-    surface contained zero denylisted phrases outside fenced code blocks.
+    The report passes when no shipped public surface holds a phrase of the
+    denylist outside a fenced code block.
+
+    Args:
+        root: The repository root, or another folder to inspect.
 
     Returns:
         The report; ``files_inspected`` is the number of files in scope.
@@ -238,6 +254,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     # Advisory posture: ``to_json`` declares ``advisory: true``, so ``_main``

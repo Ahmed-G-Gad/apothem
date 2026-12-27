@@ -59,6 +59,7 @@ class _Driver:
 
 @pytest.fixture
 def driver(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Driver:
+    """Replace the driver's three install steps by the stubs and return them."""
     fake = _Driver(tmp_path)
     for name in ("capture_missing_dirs", "run_install", "finalize_install"):
         monkeypatch.setattr(install_driver, name, getattr(fake, name))

@@ -3,14 +3,13 @@
 GitHub's squash merge composes the merge-commit subject as
 ``<pr title> (#<number>)``. The repository's Conventional Commits rule caps a
 subject at ``MAX_SUBJECT_LEN`` characters and the conformity gate enforces it
-against HEAD, so a title that fits on its own can still produce a
-non-conforming commit the moment it lands: PR #6's title was 68 characters,
-the merge commit was 73, and every ``quality`` job on ``main`` failed at the
-conformity step while the branch had been green.
+against HEAD, so a title that fits on its own can still produce a subject that
+is too long once it lands. The pull request is then green, and every
+``quality`` job on ``main`` fails at the conformity step.
 
-The branch cannot catch this by inspecting its own commits — the offending
-subject does not exist until the merge. This check evaluates the prospective
-merge subject instead, so the failure surfaces on the PR that causes it.
+The branch cannot see this in its own commits, because the subject does not
+exist until the merge. This check builds the subject the merge would have, so
+the failure shows on the pull request that causes it.
 
 The limit is imported from the validator rather than restated, so the two can
 never disagree.

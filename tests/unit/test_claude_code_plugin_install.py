@@ -225,6 +225,7 @@ def _write_claude_records(root: Path, marketplace: Path) -> None:
 def _recording_cli(
     monkeypatch: pytest.MonkeyPatch, *, status: int = 0
 ) -> list[list[str]]:
+    """Replace the ``claude`` CLI by one that exits *status*; return its calls."""
     calls: list[list[str]] = []
 
     def fake(args: list[str], env: dict[str, str]) -> tuple[int, str]:

@@ -10,9 +10,7 @@
 
 schema_version: "1.0.0"
 
-# ---------------------------------------------------------------------------
 # Harness inventory
-# ---------------------------------------------------------------------------
 harnesses:
   - name: claude-code
     display: Claude Code
@@ -388,9 +386,7 @@ harnesses:
       model backend exposes no coding-agent cohort, so every capability is
       unsupported.
 
-# ---------------------------------------------------------------------------
 # Asset-class compatibility
-# ---------------------------------------------------------------------------
 # For each shared-profile asset class, declares which harnesses can consume it
 # and how it is adapted (materialisation_strategy).
 

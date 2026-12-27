@@ -1,16 +1,15 @@
 """Unit tests for the ``is_installed`` presence predicate.
 
-Regression coverage for the false-positive that reported
-``claude-code installed=True verified=False drift`` on a machine where no
-Apothem engine install existed. The adapters keyed presence off
-``output_path.exists()``, and Claude Code writes its own
-``~/.claude/settings.json`` (plugin registrations, notification preferences),
-so the anchor existed on any machine that had ever run the harness. Paired with
-a correctly-failing ``verify()``, that rendered as ``drift`` — inviting a
-remediating uninstall whose target is the operator's own settings file.
-
 ``is_installed`` must answer "did Apothem install here?", not "does this
-harness exist on this machine?".
+harness exist on this machine?". The two differ: Claude Code writes its own
+``~/.claude/settings.json`` (plugin registrations, notification preferences), so
+that file exists on any machine that has ever run the harness.
+
+A predicate that asked only ``output_path.exists()`` would say installed there,
+and with a ``verify()`` that correctly fails, ``status`` would report
+``claude-code installed=True verified=False drift`` with no Apothem install at
+all. That invites a remediating uninstall whose target is the user's own
+settings file.
 """
 
 from __future__ import annotations
@@ -104,7 +103,7 @@ def test_empty_support_shell_after_uninstall_reports_absent(
 ) -> None:
     """Empty ``.apothem/`` directories left by uninstall are not an install.
 
-    Uninstall reverses tree targets child-by-child so operator-authored
+    Uninstall reverses tree targets child-by-child so user-authored
     siblings survive, which leaves every Apothem tree target behind as an empty
     directory. Existence alone would report a fully uninstalled harness as
     still installed, so evidence requires actual content.
@@ -124,7 +123,7 @@ def test_empty_support_shell_after_uninstall_reports_absent(
 def test_partial_install_still_reports_drift(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A half-removed install stays installed+unverified — genuine drift.
+    """A half-removed install stays installed and unverified, which is drift.
 
     The predicate is existential precisely so real degradation keeps surfacing
     as ``drift``; only an untouched harness home collapses to ``absent``.
@@ -166,7 +165,7 @@ def test_project_scope_requires_managed_block(tmp_path: Path) -> None:
     """A project anchor counts only when it carries the Apothem managed block.
 
     The rules-only project harnesses declare a single ``sentinel_merge`` target,
-    so an operator-authored file at the same path must not read as installed.
+    so a user-authored file at the same path must not read as installed.
     """
     adapter = GrokBuildAdapter()
     rules = tmp_path / ".cursor" / "rules"

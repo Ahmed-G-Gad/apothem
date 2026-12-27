@@ -16,7 +16,7 @@ worth surfacing before ``classify_artifacts`` gives each artifact a verdict:
   only emits edges to registered targets). A non-zero count would
   indicate either a builder bug or an inventory / graph mismatch.
 
-Both signals emit human-readable Markdown reports for operator review.
+Both signals emit human-readable Markdown reports for user review.
 The orphan report groups by node-kind; the dangling report groups by
 relation-type. Orphan harness events are excluded from the report
 (they are virtual nodes whose inbound edges are the population of
@@ -175,6 +175,10 @@ def render_dangling_report(
     dangling: list[dict[str, object]], graph: dict[str, object]
 ) -> str:
     """Render the dangling-reference report as Markdown grouped by relation.
+
+    Args:
+        dangling: What :func:`detect_dangling` returned.
+        graph: The payload, for the share of these edges among all edges.
 
     Returns:
         The whole document, ending in a newline.

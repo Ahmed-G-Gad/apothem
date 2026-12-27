@@ -3,15 +3,13 @@
 Why this check exists. A link such as ``/docs/install#choose-a-channel`` only
 scrolls when the page it opens has a heading whose id is ``choose-a-channel``.
 When no heading has that id the browser opens the page at the top, with no
-error. Translated pages made this likely: Fumadocs slugs each page's headings
-from that page's own text, so a translated page's ids are translated, and 252
-cross-page links on translated pages carried the translated id of a page that
-the site then served in English, where it matches nothing. No check saw it:
-``link_check`` strips the fragment before it resolves a link, and nothing reads
-heading ids before the site is built.
+error. Translated pages make this likely: Fumadocs makes each page's ids from
+that page's own text, so a translated page's ids are translated, and such an id
+matches nothing on a page the site serves in English. ``link_check`` does not
+see it, because it drops the fragment before it resolves a link.
 
-The site now sends a body link on a translated page to the translated copy of
-its target and maps the fragment by heading position
+The site sends a body link on a translated page to the translated copy of its
+target and maps the fragment by heading position
 (``site/components/localized-link.tsx``). So a cross-page fragment in a
 translated page's source is the ENGLISH id, and its same-page fragments are the
 translated page's own ids.
@@ -39,8 +37,8 @@ Checks, over every page under ``site/content/docs``:
 An id is a markdown heading's github-slugger id (``github_slugger.py``), a
 heading's ``[#id]`` marker, or an ``id`` attribute in the page's HTML or JSX.
 ATX headings (``## Title``, also inside list items and block quotes) are read.
-The check reads page sources, not the built site, so a heading whose text the flattener below cannot reproduce
-exactly should set its id with ``[#id]``.
+The check reads page sources and not the built site, so a heading whose text it
+cannot flatten exactly as the site does should set its id with ``[#id]``.
 
 Reported but not failed: a translated page that records older English text and
 whose heading structure differs. Its inbound anchored links open the English
@@ -160,7 +158,13 @@ PageKey = tuple[str, tuple[str, ...]]
 
 
 class Heading(NamedTuple):
-    """One markdown heading: its line, depth and the id the site gives it."""
+    """One heading of a page.
+
+    Attributes:
+        line: Its line, counted from 1.
+        depth: Its number of ``#`` signs.
+        id: The id the site gives it, which a link's fragment names.
+    """
 
     line: int
     depth: int
@@ -168,14 +172,29 @@ class Heading(NamedTuple):
 
 
 class Link(NamedTuple):
-    """One link destination found in a page, with the line it starts on."""
+    """One link of a page.
+
+    Attributes:
+        line: The line it starts on, counted from 1.
+        url: Where it leads, as written.
+    """
 
     line: int
     url: str
 
 
 class Scanned(NamedTuple):
-    """What a page's source holds that the check needs."""
+    """What the check reads from a page's source.
+
+    Attributes:
+        headings: The markdown headings, in order.
+        extra_ids: The ids that HTML elements on the page set themselves.
+        links: The markdown links and definitions.
+        component_links: The ``href`` values of HTML elements and components, which the
+            site leaves as written.
+        unsupported: The headings the check cannot place, each with its line and what it
+            is.
+    """
 
     headings: tuple[Heading, ...]
     extra_ids: frozenset[str]
@@ -186,7 +205,17 @@ class Scanned(NamedTuple):
 
 @dataclass(frozen=True)
 class Page:
-    """A docs page as the check sees it."""
+    """One page of the docs in one language.
+
+    Attributes:
+        locale: The page's language, such as ``fr``.
+        slug: Its path below ``/docs``, one entry per folder or file.
+        path: Its source file.
+        scanned: What :func:`scan` read from it.
+        text_hash: The hash of its text, as :func:`translatable_hash` takes it.
+        recorded_hash: The hash of the English text a translation was made from, or
+            None.
+    """
 
     locale: str
     slug: tuple[str, ...]
@@ -224,7 +253,15 @@ class Page:
 
 @dataclass(frozen=True)
 class Finding:
-    """One defect: an anchored link that does not land, or a page the mapping cannot use."""
+    """One link that does not land, or one page the site cannot map.
+
+    Attributes:
+        page: The page's source file, relative to the repository.
+        line: The line, or 0 for the whole page.
+        url: The link, or ``""`` when the finding is about the page.
+        rule: The name of the rule it breaks.
+        message: What is wrong and, where there is one, the fix.
+    """
 
     page: str
     line: int
@@ -245,7 +282,15 @@ class Finding:
 
 @dataclass
 class Report:
-    """What a run found and counted."""
+    """What a run found and counted.
+
+    Attributes:
+        findings: The problems, page by page.
+        counts: How many pages and links of each kind there were.
+        structure_drift: Older translations whose headings differ from the English page.
+            The site opens the English page for a link into them, so they are listed and
+            not reported as problems.
+    """
 
     findings: list[Finding] = field(default_factory=list)
     counts: Counter[str] = field(default_factory=Counter)
@@ -272,7 +317,13 @@ def routed_locales(i18n_ts: Path = I18N_TS) -> tuple[str, ...]:
 
 
 def translatable_hash(source: str) -> str:
-    """The ``sourceHash`` of an English page: ``site/lib/translation-source.mjs`` in Python.
+    """Compute the ``sourceHash`` a translation of *source* records.
+
+    It is the port of ``site/lib/translation-source.mjs``: the generated blocks,
+    the kind of line ending and the blanks at the end of a line do not count.
+
+    Args:
+        source: The English page's text.
 
     Returns:
         The first 16 hexadecimal digits of the hash.
@@ -555,15 +606,20 @@ def load_pages(docs_root: Path, locales: Sequence[str]) -> dict[PageKey, Page]:
 def map_fragment(
     fragment: str, english: Sequence[Heading], local: Sequence[Heading]
 ) -> str | None:
-    """The id of the translated heading a site link to ``#fragment`` lands on.
+    """Find the translated heading that a site link to ``#fragment`` lands on.
 
-    Mirrors ``localizeDocsHref`` in ``site/lib/locale-links.ts``: the fragment
-    is an English id and the translated page has the same heading structure, so
-    the heading at the same position is the target. ``None`` means the site
-    keeps the English page.
+    It mirrors ``localizeDocsHref`` in ``site/lib/locale-links.ts``. The
+    fragment is an English id, and the translated page has the same headings, so
+    the heading at the same place is the target. Where that does not hold, the
+    site keeps the English page.
+
+    Args:
+        fragment: The part of the link after ``#``.
+        english: The English page's headings.
+        local: The translated page's headings.
 
     Returns:
-        The translated heading's id, or None.
+        The translated heading's id, or None when the link stays on the English page.
     """
     wanted = unquote(fragment)
     position = next((i for i, h in enumerate(english) if h.id == wanted), None)
@@ -591,10 +647,15 @@ def _is_external(path: str) -> bool:
 
 
 def docs_target(path: str, locales: Sequence[str]) -> PageKey | None:
-    """``(locale, slug)`` for a ``/docs`` or ``/<locale>/docs`` path, else ``None``.
+    """Read the language and the page from a link's path.
+
+    Args:
+        path: The path, such as ``/fr/docs/guide/install``.
+        locales: The translated locales.
 
     Returns:
-        The page's key, whether or not the page exists.
+        ``(locale, slug)``, whether or not the page exists, or None for a path outside
+        the docs.
 
     Example:
         >>> docs_target("/fr/docs/guide/install", ("fr", "de"))
@@ -655,6 +716,7 @@ class _Checker:
         self.report = Report()
 
     def run(self) -> Report:
+        """Check every page and return the report."""
         for page in self.pages.values():
             self._check_structure(page)
             for line, what in page.scanned.unsupported:
@@ -681,6 +743,11 @@ class _Checker:
         )
 
     def _check_structure(self, page: Page) -> None:
+        """Check that a translation has the headings of its English page.
+
+        A translation of the current English text must. One of an older text is
+        only listed, because the page changed after it was made.
+        """
         english = self.pages.get((DEFAULT_LOCALE, page.slug))
         if page.locale == DEFAULT_LOCALE or english is None:
             return
@@ -722,6 +789,7 @@ class _Checker:
             )
 
     def _check_component_link(self, page: Page, link: Link) -> None:
+        """Refuse a component's link to a docs page: the site cannot localize it."""
         if link.url == "/docs" or link.url.startswith(("/docs/", "/docs#", "/docs?")):
             self._fail(
                 page,
@@ -733,6 +801,12 @@ class _Checker:
             )
 
     def _check(self, page: Page, link: Link, path: str, fragment: str) -> None:
+        """Check that one link with a fragment lands on a heading of the page it opens.
+
+        A link that leaves the docs is not looked at. A translated page's link
+        to an English address goes to :meth:`_check_translated`, because the
+        site may open the translation instead.
+        """
         counts = self.report.counts
         if path == "":
             counts["same-page"] += 1
@@ -825,7 +899,11 @@ def check_pages(pages: dict[PageKey, Page], locales: Sequence[str]) -> Report:
 
 
 def run(docs_root: Path = DOCS_ROOT, i18n_ts: Path = I18N_TS) -> Report:
-    """Load the pages under *docs_root* and check them.
+    """Load the docs and check them.
+
+    Args:
+        docs_root: The folder that holds the pages.
+        i18n_ts: The site's locale module, which lists the translated locales.
 
     Returns:
         The findings and the counts.
@@ -835,6 +913,7 @@ def run(docs_root: Path = DOCS_ROOT, i18n_ts: Path = I18N_TS) -> Report:
 
 
 def _summary(report: Report) -> list[str]:
+    """Return the lines that say how many pages and links the run looked at."""
     counts = report.counts
     lines = [
         f"{counts['pages']} pages in {counts['locales'] + 1} languages; anchored links: "

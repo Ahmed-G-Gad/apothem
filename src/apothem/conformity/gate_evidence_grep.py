@@ -86,7 +86,7 @@ exits 0 regardless of findings; ``--strict`` exits 2 on findings. The
 Out of scope. Comparing a recorded SHA with the current HEAD (the contract's
 staleness rule) needs the repository state at phase exit and cannot be judged
 from a file read later. Whether a recorded SHA exists in the repository, and
-whether the quoted output is genuine, are likewise not checked.
+whether the quoted output is real, is not checked either.
 """
 
 from __future__ import annotations
@@ -143,7 +143,7 @@ _SHA_MIN: Final[int] = 7
 _SHA_MAX: Final[int] = 64
 _BAR_COUNT: Final[int] = 15
 
-# --- Claim vocabulary --------------------------------------------------------
+# Claim vocabulary
 # A name is not a gate when it is part of a path (``tests/``, ``lint.py``), so
 # every pattern refuses a neighbouring slash, backslash or ``.ext`` suffix.
 _EDGE_BEFORE: Final[str] = r"(?<![\w/\\.])"
@@ -203,7 +203,7 @@ _UNTICKED_RE: Final[re.Pattern[str]] = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\[ \
 _PATH_SPAN_RE: Final[re.Pattern[str]] = re.compile(r"`[^`\s]*[/\\.][^`\s]*`")
 _LINK_TARGET_RE: Final[re.Pattern[str]] = re.compile(r"\]\([^)]*\)")
 
-# --- Evidence vocabulary -----------------------------------------------------
+# Evidence vocabulary
 _RUNNER_RE: Final[re.Pattern[str]] = re.compile(
     r"(?:python3?|py|pytest|ruff|mypy|pyright|pylint|flake8|black|isort|bandit|"
     r"semgrep|gitleaks|pip3?|pip-audit|pipx|uvx?|poetry|hatch|tox|nox|pre-commit|"
@@ -260,7 +260,7 @@ _PLACEHOLDER_RE: Final[re.Pattern[str]] = re.compile(
 )
 _EVIDENCE_EXCLUDED: Final[str] = "ecosystem-version"
 
-# --- Markdown / YAML structure ----------------------------------------------
+# Markdown / YAML structure
 _FENCE_RE: Final[re.Pattern[str]] = re.compile(r"^\s*(```|~~~)\s*([A-Za-z0-9_-]*)")
 _HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
 _ITEM_RE: Final[re.Pattern[str]] = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
@@ -270,7 +270,7 @@ _SEPARATOR_RE: Final[re.Pattern[str]] = re.compile(
 )
 _YAML_LANGS: Final[frozenset[str]] = frozenset({"yaml", "yml"})
 
-# --- Attestation vocabulary --------------------------------------------------
+# Attestation vocabulary
 _ATTESTATION_ROOT: Final[str] = "conformity-attestation"
 _ATTESTATION_ARRAYS: Final[tuple[str, ...]] = (
     "surfaced-gaps",
@@ -288,13 +288,21 @@ _ISO_DATE_RE: Final[re.Pattern[str]] = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ]\S*
 class _Block:
     """One claim-sized unit of a plan-suite file."""
 
+    # The line it starts on, counted from 1.
     line: int
     kind: str  # row | item | para | heading | record
+    # Its lines, without the fenced ones.
     prose: list[str]
+    # The number of the section it stands in, counted by headings.
     section: int = 0
+    # The headings above it, and the parent or sibling lines whose evidence
+    # counts for it.
     scope: str = ""
+    # How far a list item is indented.
     indent: int = 0
+    # A table row's cells by column name; None for another kind.
     cells: dict[str, str] | None = None
+    # The lines of the fenced blocks that belong to it.
     fenced: list[str] = field(default_factory=list)
 
     @property
@@ -305,7 +313,19 @@ class _Block:
 
 @dataclass(frozen=True)
 class Finding:
-    """One gate claim or attestation block that lacks required evidence."""
+    """One gate claim or attestation block without the evidence it needs.
+
+    Attributes:
+        surface: The file, relative to the root.
+        suite: The plan suite's folder name.
+        line: The line, counted from 1.
+        kind: The kind of problem.
+        form: The kind of block that makes the claim.
+        claim: The words of the claim.
+        missing: The parts of the evidence that are absent.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     surface: str
     suite: str
@@ -320,7 +340,18 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result across every plan suite under the root."""
+    """Aggregated walk result across every plan suite under the root.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        suites_inspected: How many plan suites it found.
+        files_inspected: How many files it read.
+        claims_inspected: How many claims those files make.
+        passed: The verdict.
+        findings: One entry per problem.
+        notes: The files that could not be read as text.
+    """
 
     grep: str
     root: str
@@ -355,9 +386,7 @@ class GrepResult:
         return json.dumps(payload, indent=2)
 
 
-# ---------------------------------------------------------------------------
 # Claim detection
-# ---------------------------------------------------------------------------
 
 
 def _indent(line: str) -> int:
@@ -394,9 +423,7 @@ def _claim_kind(text: str) -> str | None:
     return None
 
 
-# ---------------------------------------------------------------------------
 # Evidence detection
-# ---------------------------------------------------------------------------
 
 
 def _is_placeholder(value: str) -> bool:
@@ -413,6 +440,7 @@ def _is_command(span: str) -> bool:
 
 
 def _has_command(prose: str, fenced: list[str]) -> bool:
+    """Return True when the text or its fenced lines name a command that ran."""
     for match in _COMMAND_LABEL_RE.finditer(prose):
         if not _is_placeholder(match.group("v")):
             return True
@@ -424,6 +452,7 @@ def _has_command(prose: str, fenced: list[str]) -> bool:
 
 
 def _has_output(text: str, fenced: list[str]) -> bool:
+    """Return True when the text or its fenced lines show a result, or say where it is."""
     if _EXIT_RE.search(text) or _SUMMARY_RE.search(text):
         return True
     if _POINTER_TARGET_RE.search(text):
@@ -471,9 +500,7 @@ def _found_items(block: _Block, context: list[str]) -> set[str]:
     return found
 
 
-# ---------------------------------------------------------------------------
 # Segmentation
-# ---------------------------------------------------------------------------
 
 
 def _segment_yaml(
@@ -636,9 +663,7 @@ def _split(block: _Block) -> list[_Block]:
     ]
 
 
-# ---------------------------------------------------------------------------
 # Inspection
-# ---------------------------------------------------------------------------
 
 
 def _rel(path: Path, root: Path) -> str:
@@ -811,10 +836,12 @@ def _suite_files(suite: Path) -> list[Path]:
 def check(root: Path) -> GrepResult:
     """Walk every plan suite under *root* for gate claims lacking evidence.
 
-    Pre-conditions: *root* is a project root (holding ``.apothem/plans/``), the
-    plans directory, or a single suite directory. Post-conditions:
-    ``passed`` is True when no claim or attestation block lacks evidence; a
-    root with no suite inspects nothing and passes.
+    The report passes when no claim or attestation block lacks evidence. A root
+    with no suite inspects nothing and passes.
+
+    Args:
+        root: A project root that holds ``.apothem/plans/``, that folder, or one plan
+            suite's folder.
 
     Returns:
         The report; ``notes`` names the files that could not be read as text.
@@ -864,6 +891,7 @@ def _read_input(argv: list[str]) -> tuple[Path, bool]:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root, strict = _read_input(argv)
     result = check(root)
     # Plan suites are optional working state under ``.apothem/plans/``, so a

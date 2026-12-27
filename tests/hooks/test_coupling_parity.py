@@ -1,8 +1,8 @@
 """Parity tests pinning the four MUST-NOT-DIVERGE hook couplings.
 
 ``askuserquestion_validator.py`` documents (near its ``STRICT_ENV`` declaration)
-four comment-only couplings that MUST stay aligned with a source elsewhere, with
-no shared source or enforcing test until now:
+four comment-only couplings that MUST stay aligned with a source elsewhere. They
+share no source, so only these tests hold them:
 
 1. ``STRICT_ENV`` / truthy-set mirror ``conformity/gate.py``'s strict opt-in.
 2. The recommended-marker matchers mirror ``conformity/option_annotation_grep``.
@@ -11,7 +11,7 @@ no shared source or enforcing test until now:
 4. The session-start plans-root resolver mirrors the statusline resolver.
 
 These tests pin each pairing so a future edit to one side that silently diverges
-from the other fails in CI rather than at an operator's live hook.
+from the other fails in CI rather than at a user's live hook.
 """
 
 from __future__ import annotations
@@ -94,6 +94,7 @@ class TestBashGitTriggerCoupling:
     """Coupling 3: ``_BASH_GIT_TRIGGERS`` mirror the message's trigger list."""
 
     def _triggers_from_message(self) -> set[str]:
+        """Return the git commands the reminder's own text names as its trigger."""
         message = (_HOOKS_DIR / "messages" / "pretooluse-bash.md").read_text(
             encoding="utf-8"
         )

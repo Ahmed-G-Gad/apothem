@@ -166,6 +166,7 @@ _HOOKED: list[bool] = []
 
 
 def _record_open(event: str, args: tuple[Any, ...]) -> None:
+    """Note each file the process opens while a recording runs; an audit hook."""
     if not _RECORDING or event not in ("open", "_winapi.CreateFile") or not args:
         return
     target = args[0]
@@ -225,9 +226,7 @@ def _started(root: Path) -> None:
     _project_paths.start_skip_log(root)
 
 
-# ---------------------------------------------------------------------------
 # The tree walk: dynamism-grep reads each page the walk lists
-# ---------------------------------------------------------------------------
 
 
 # The page at the root and one in a folder; the root itself is never swapped,
@@ -268,9 +267,7 @@ def test_a_walked_file_swapped_after_the_listing_is_not_read(
     assert race.noted() in _skipped()
 
 
-# ---------------------------------------------------------------------------
 # A fixed file found by project_file_target: smoke-install-grep
-# ---------------------------------------------------------------------------
 
 _STRICT_SCRIPT = "set -euo pipefail\n# --help\ncommand -v git\n"
 
@@ -305,9 +302,7 @@ def test_a_fixed_file_swapped_after_its_lookup_is_not_read(
     assert race.noted() in _skipped()
 
 
-# ---------------------------------------------------------------------------
 # A listed file checked with is_project_file: recommend-next-step-grep
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("kind", _KINDS)
@@ -340,9 +335,7 @@ def test_a_listed_file_swapped_after_its_check_is_not_read(
     assert race.noted() in _skipped()
 
 
-# ---------------------------------------------------------------------------
 # A file listed by list_real_entries: oidc-trusted-publishing-grep
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -381,9 +374,7 @@ def test_a_publish_workflow_swapped_after_the_listing_is_not_read(
     assert race.noted() in _skipped()
 
 
-# ---------------------------------------------------------------------------
 # The --all-perwrite corpus run: lstat_inside, then the read
-# ---------------------------------------------------------------------------
 
 _FIXTURE_COMMENT = "# fixture"
 _CLEAN_PY = f"{_FIXTURE_COMMENT}\n\ndef h(x: int) -> int:\n    return x\n"
@@ -397,6 +388,7 @@ _UNPINNED_WORKFLOW = (
 
 
 def _git(repo: Path, *args: str) -> None:
+    """Run git in *repo* without the host's settings; a failure raises."""
     subprocess.run(
         ["git", *args],
         cwd=str(repo),
@@ -451,9 +443,7 @@ def test_a_tracked_file_whose_folder_is_swapped_is_not_read(
     assert payload["files_skipped"]["link"] == 1
 
 
-# ---------------------------------------------------------------------------
 # A .git file looked at with path_kind: git_entry_state
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(

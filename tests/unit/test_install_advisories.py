@@ -646,7 +646,7 @@ def test_windsurf_hook_registration_names_restricted_mode_and_the_local_file(
     assert "Restricted Mode" in message
     assert "gitignored" in message
     # Devin excludes local config files from git itself (global-vs-local.md,
-    # retrieved 2026-10-28), so the note no longer tells the operator to do it.
+    # retrieved 2026-10-28), so the note no longer tells the user to do it.
     assert ".git/info/exclude" in message
     assert "keep it out of version control" not in message
     assert "Windows" in message
@@ -2828,7 +2828,7 @@ def test_cli_opencode_install_update_and_verify_name_an_unparsable_jsonc(
         assert result.exit_code == 0, result.output
         notes = _override_notes(json.loads(result.output))
         assert [(n["path"], n["target"]) for n in notes] == expected, args[0]
-    # The note changes no file of the operator's.
+    # The note changes no file of the user's.
     assert path.read_text(encoding="utf-8") == text
 
     # The note does not fail verify; plain mode prints it under the row.
@@ -2866,7 +2866,7 @@ def _opencode_cli_args(profile: Path) -> list[list[str]]:
     [
         # The install leaves a top level that is not an object as it is.
         ("[]", "OpenCode 1 needs an object at the top level of"),
-        # It keeps an item of the operator's that is not text in the list.
+        # It keeps an item of the user's that is not text in the list.
         ('{"instructions": [1]}', "OpenCode 1 needs the instructions value in"),
     ],
 )
@@ -3042,7 +3042,7 @@ def test_cli_opencode_env_note_names_the_mcp_server_apothem_writes(
 def test_cli_opencode_env_note_keeps_the_removal_remedy_for_an_operator_reference(
     cli_env: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The operator's own {env:NAME} beside the one Apothem writes can be removed,
+    # The user's own {env:NAME} beside the one Apothem writes can be removed,
     # so the note keeps that remedy and names only Apothem's reference.
     home, profile = cli_env
     _mcp_profile(profile, "APOTHEM_TEST_DATA")
@@ -3106,7 +3106,7 @@ def _owned_mcp(
 @pytest.mark.parametrize(
     ("owned", "values", "named"),
     [
-        # A server an operator moved to mcp.servers.<name> is still Apothem's,
+        # A server a user moved to mcp.servers.<name> is still Apothem's,
         # given as one key that holds the whole server.
         (
             [("mcp", "servers", "fs", {"environment": {"DATA": "{env:APX_A}"}})],
@@ -3169,9 +3169,9 @@ def test_an_env_note_names_each_mcp_server_apothem_wrote_a_reference_for(
     assert f"to keep the variable as it is, restate {restate}" in message
 
 
-# A string never closed, full of escaped quotes: each quote used to start
-# another scan to the end, so the time grew with the square of the length
-# (about 20 s for this one, against milliseconds for one scan).
+# A string never closed, full of escaped quotes. If each quote started another
+# scan to the end, the time would grow with the square of the length (about 20 s
+# for this one, against milliseconds for one scan).
 _NEVER_CLOSED = '{"a": "' + (_BACKSLASH + '"') * 20_000
 
 
@@ -3409,11 +3409,11 @@ def test_an_opencode_jsonc_with_part_of_the_written_list_says_what_is_missing(
 @pytest.mark.parametrize(
     "text",
     [
-        # Each "{env:" or "{file:" with no "}" after it used to start another
-        # scan to the end, so the time grew with the square of the length.
+        # If each "{env:" or "{file:" with no "}" after it started another scan
+        # to the end, the time would grow with the square of the length.
         pytest.param('{"a": "' + "{env:" * 40_000, id="env"),
         pytest.param('{"a": "' + "{file:" * 40_000, id="file"),
-        # Each token on one long line used to look back to the line's start.
+        # The same if each token on one long line looked back to its start.
         pytest.param("// " + "{file:x}" * 200_000 + chr(10) + "{x: 1}", id="line"),
     ],
 )

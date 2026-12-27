@@ -42,6 +42,7 @@ def _probe(
     platform: str = "linux",
     which: Callable[[str], str | None] | None = None,
 ) -> tool_presence.ToolPresence:
+    """Look for the tool in *home*, by default on Linux and with nothing on ``PATH``."""
     return probe(
         harness_id,
         home=home,

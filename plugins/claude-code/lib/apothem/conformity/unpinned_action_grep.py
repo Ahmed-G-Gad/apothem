@@ -7,14 +7,14 @@ floating tag. A `uses: actions/checkout@v4` reference can silently
 re-point to a malicious release; a `uses: actions/checkout@<40-char-sha>`
 reference cannot. The pre-emission gate's mechanical bar 15 (M15 supply-chain) catches the
 mutable-ref shapes (`@main`, `@master`, `@latest`, `@v1`, `@v1.x.y`,
-`@<branch>`) and surfaces each occurrence so the operator pins to a
+`@<branch>`) and surfaces each occurrence so the user pins to a
 SHA in the same change-set.
 
 Detection strategy. The grep parses every line beginning with
 `uses: <owner>/<action>@<ref>` (whitespace-tolerant) and inspects the
 `<ref>`. A 40-character lowercase-hex SHA is the only conformant form;
 anything else is flagged with the parsed action name and the offending
-ref so the operator can rewrite to the SHA pin.
+ref so the user can rewrite to the SHA pin.
 """
 
 from __future__ import annotations
@@ -60,7 +60,14 @@ RULE_ANCHOR: Final[str] = "M15 production-ready §Supply-chain"
 
 @dataclass(frozen=True)
 class Finding:
-    """One unpinned-action occurrence."""
+    """One action that is not pinned to a commit.
+
+    Attributes:
+        line: The line, counted from 1.
+        action: The action, as ``owner/name``.
+        ref: The tag or branch it names.
+        rule: The rule the finding cites.
+    """
 
     line: int
     action: str
@@ -69,15 +76,14 @@ class Finding:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find actions in *content* that are not pinned to a commit.
 
-    Pre-conditions: `content` is the YAML body of a workflow file about
-    to be emitted. The grep accepts content from any source — the
-    operator points it at a single workflow file or pipes a multi-file
-    bundle via stdin.
-    Post-conditions: `result.passed` is True iff every `uses: <action>@<ref>`
-    declaration's ref is a 40-character commit SHA, or the action is a
-    local in-repo reference exempt from supply-chain pinning.
+    A ``uses: <action>@<ref>`` line passes when the ref is a 40-character commit
+    SHA, or when the action is a local one of the repository.
+
+    Args:
+        content: The YAML of a workflow, or of several put together.
+        path: The file the text belongs to, or None for stdin.
 
     Returns:
         The report, with one finding per reference that is not a commit SHA. A line with

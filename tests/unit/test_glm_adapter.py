@@ -165,14 +165,14 @@ def test_capabilities_sub_agent_dispatch_is_false() -> None:
     assert capabilities["sub_agent_dispatch"] is False
 
 
-# --- ZCode and the model-mapping conflict -----------------------------------
+# ZCode and the model-mapping conflict
 #
 # Z.ai ships a first-party coding tool, ZCode, which its documentation calls an
 # "Agentic Development Environment". The adapter configures GLM as a model
 # backend and must not say Z.ai has no coding tool of its own. Z.ai's guide to
 # the Anthropic-compatible setup also contradicts itself on the role-to-model
 # mapping, so the template keeps placeholders and flags the choice for the
-# operator instead of picking a side.
+# user instead of picking a side.
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _PIN = _ADAPTER_DIR / "STANDARD-CONVENTION-PIN.md"

@@ -44,12 +44,11 @@ def _size(text: str) -> int:
     return len(text.encode("utf-8"))
 
 
-# --------------------------------------------------------------------------
 # Coverage per package
-# --------------------------------------------------------------------------
 
 
 def _summary(lines: int, covered: int, branches: int, covered_branches: int) -> dict:
+    """Return a coverage summary in the shape the coverage report gives."""
     return {
         "summary": {
             "num_statements": lines,
@@ -125,9 +124,7 @@ def test_floor_violations_name_the_package() -> None:
     assert violations == ["conformity 83.9 < floor 84", "audit not measured (floor 73)"]
 
 
-# --------------------------------------------------------------------------
 # Always-on launch surfaces
-# --------------------------------------------------------------------------
 
 
 def test_every_registered_harness_has_a_documented_rule() -> None:
@@ -708,9 +705,7 @@ def test_open_claw_stops_at_the_total_budget(tmp_path: Path) -> None:
     assert cm.measure_surfaces("open-claw", home, project) == (59_950, 3)
 
 
-# --------------------------------------------------------------------------
 # Hook latency mapping
-# --------------------------------------------------------------------------
 
 
 def test_hook_results_map_to_values_or_null_reasons() -> None:
@@ -741,9 +736,7 @@ def test_hook_results_map_to_values_or_null_reasons() -> None:
     }
 
 
-# --------------------------------------------------------------------------
 # The artifact
-# --------------------------------------------------------------------------
 
 
 @_needs_tomllib

@@ -49,7 +49,7 @@ ECOSYSTEM_DESTINATION_TEXT: Final[str] = (
 PLAN_EXTENSIONS: Final[frozenset[str]] = frozenset({".md", ".yml", ".yaml"})
 
 # Suite-name prefix → built-in project hint. The mapping captures the
-# operator's stated decomposition: each suite has a respective
+# user's stated decomposition: each suite has a respective
 # destination, and the suite name's prefix is the strongest single
 # indicator of which destination that is.
 SUITE_NAME_HINTS: Final[tuple[tuple[str, str], ...]] = (

@@ -1,11 +1,11 @@
-"""Operator configs Apothem cannot rewrite losslessly are never replaced.
+"""User configs Apothem cannot rewrite losslessly are never replaced.
 
-OpenCode reads JSONC, OpenClaw reads JSON5, and an operator may hand-write
+OpenCode reads JSONC, OpenClaw reads JSON5, and a user may hand-write
 either into a ``.json`` file Apothem merges into. The merge re-serializes
 strict JSON, so it cannot keep comments, trailing commas, or JSON5 syntax.
 The contract pinned here:
 
-* when the merge would not change any value, the operator's bytes stay as they
+* when the merge would not change any value, the user's bytes stay as they
   are (no rewrite, no backup, ``unchanged``);
 * when the merge must change a value in a file it cannot round-trip, the write
   is refused with ``config.unparseable`` and the file is left untouched;
@@ -53,6 +53,7 @@ _INCOMING_OPENCODE = json.dumps(
 
 
 def _apply(target: Path, content: str) -> install_driver.MaterializationResult:
+    """Write *content* to a config file of the user's, as an install does."""
     return install_driver.apply_operator_owned_content(
         target,
         content,

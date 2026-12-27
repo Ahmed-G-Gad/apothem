@@ -140,6 +140,7 @@ def test_explicit_project_takes_precedence_over_derivation(
 
 
 def _refusal(path: Path) -> MaterializationResult:
+    """Return the result of an uninstall that stopped at a link on the way to *path*."""
     return MaterializationResult(
         outcome="error",
         operation="surgical_uninstall",
@@ -451,7 +452,7 @@ def test_a_stopped_native_uninstall_names_the_rules_file_behind_a_link(
     The first workspace's rules file goes, the second one's is reached
     through a link, and the ``openclaw.json`` step then stops. The report
     names the link, where it leads and its fix, as an uninstall that finished
-    its steps does, so the operator does not learn of it only from the next
+    its steps does, so the user does not learn of it only from the next
     run.
     """
     link = _install_with_a_linked_workspace()

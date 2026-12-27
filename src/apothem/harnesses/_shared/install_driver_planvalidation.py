@@ -65,7 +65,10 @@ from .install_driver_types import (
 
 
 def load_rules(harness_name: str) -> HarnessRules:
-    """Load *harness_name*'s propagation rules from the canonical manifest.
+    """Load a harness's part of the install manifest.
+
+    Args:
+        harness_name: The adapter's folder name.
 
     Returns:
         The harness's rules, as the driver applies them.
@@ -82,13 +85,18 @@ def load_rules(harness_name: str) -> HarnessRules:
 
 
 def make_ignore(exclude: list[str], per_dir_filters: dict[str, list[str]]) -> IgnoreFn:
-    """Return a ``shutil.copytree`` ignore-function bound to manifest filters.
+    """Return a filter for ``shutil.copytree`` from the manifest's lists.
 
     The returned function strips every ``exclude`` glob from any directory
     walked by ``shutil.copytree`` and additionally strips
     ``per_dir_filters[<basename>]`` filenames from a directory whose basename
     matches a key in ``per_dir_filters``. Manifest-driven; no hardcoded
     patterns.
+
+    Args:
+        exclude: Patterns of names to leave out of every folder.
+        per_dir_filters: Folder name -> file names to leave out of a folder with that
+            name.
 
     Returns:
         A function of a folder and its names that gives the names to leave out.
@@ -299,15 +307,24 @@ def user_level_entry_ok(
     harness_name: str,
     guard: SkillGuard | None = None,
 ) -> bool:
-    """Return True when a user-level *entry*'s folders are all in place and Apothem's.
+    """Tell whether a user-level entry's folders are in place and Apothem's.
 
-    Every folder must exist (a skill folder with a ``SKILL.md``), whichever
+    Every folder must exist, a skill folder with a ``SKILL.md``, whichever
     harness wrote it. A skill folder that differs from what would be written and
-    that :class:`SkillGuard` does not accept fails: the name is held. An
-    unreadable ledger skips that test. A *guard* passed in keeps its conflicts.
+    that :class:`SkillGuard` does not accept fails, because someone else holds
+    the name. An unreadable ledger skips that test.
+
+    Args:
+        entry: The manifest entry to apply.
+        rules: The harness's part of the manifest.
+        root: The folder the harness is installed in.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The adapter's folder name.
+        guard: The guard to ask, which keeps its conflicts; None makes one.
 
     Returns:
-        ``False`` when a folder is missing, incomplete or held by someone else.
+        False when a folder is missing, incomplete or held by someone else.
     """
     folders = _generated_targets_for_entry(
         entry,

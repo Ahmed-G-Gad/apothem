@@ -67,7 +67,14 @@ RULE_ANCHOR: Final[str] = "M10 bidirectional-binding §Notation"
 
 @dataclass(frozen=True)
 class Finding:
-    """One notation-drift occurrence inside the Bindings section."""
+    """One arrow in the Bindings section that is not in the canonical notation.
+
+    Attributes:
+        line: The line, counted from 1.
+        match: The text that matched.
+        context: The whole line, without the blanks around it.
+        rule: The rule the finding cites.
+    """
 
     line: int
     match: str
@@ -96,12 +103,13 @@ def _bindings_region(lines: list[str]) -> tuple[int, int] | None:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find arrows in the Bindings section that are not in the canonical notation.
 
-    Pre-conditions: `content` is the artifact body about to be emitted.
-    Post-conditions: `result.passed` is True when either the Bindings
-    section is absent (not every artifact has one) or the section uses
-    only canonical arrow notation.
+    A text without the section passes: not every file has one.
+
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, or None for stdin.
 
     Returns:
         The report, with one finding per ASCII arrow in the section.

@@ -63,7 +63,7 @@ def _isolate_backup_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", tmp_path / "apothem-backups")
 
 
-# --- 20.2 record-on-install --------------------------------------------------
+# 20.2 record-on-install
 
 
 def test_record_on_install_single_file_adapter(
@@ -110,8 +110,8 @@ def test_record_on_install_single_file_adapter(
     # Every recorded target is a file that actually exists on disk — no phantom
     # paths (e.g. stale-sweep absent-path results) leak into the ledger.
     assert all(Path(path).exists() for path in recorded_paths)
-    # The excluded data-surface files really were among the written files (so the
-    # restriction is load-bearing, not vacuously satisfied).
+    # The excluded data-surface files are among the written files, so the
+    # restriction leaves something out.
     assert set(run.files_written) >= written_recordable
 
 
@@ -157,7 +157,7 @@ def test_two_profiles_produce_two_install_records(
     assert len(install_records) == 2
 
 
-# --- 20.3 drift --------------------------------------------------------------
+# 20.3 drift
 
 
 def test_uninstall_under_manifest_drift_neither_strands_nor_over_removes(
@@ -170,7 +170,7 @@ def test_uninstall_under_manifest_drift_neither_strands_nor_over_removes(
 
     - A sentinel-merge target ADDED to the manifest after install (so it is in
       the live manifest but absent from the install record) is NOT touched —
-      operator content the install never wrote survives.
+      user content the install never wrote survives.
     - A sentinel-merge target RECORDED at install but later REMOVED from the
       manifest is STILL cleaned — its managed block is stripped from disk.
     """
@@ -181,9 +181,9 @@ def test_uninstall_under_manifest_drift_neither_strands_nor_over_removes(
     added = root / "added.md"
     removed = root / "removed.md"
 
-    # The ADDED target carries operator content the install never recorded.
+    # The ADDED target carries user content the install never recorded.
     added.write_text("operator-only content\n", encoding="utf-8")
-    # The REMOVED target carries a real managed block plus operator prose, so a
+    # The REMOVED target carries a real managed block plus user prose, so a
     # successful clean strips the block but preserves the prose (cleaned, not
     # destroyed).
     removed.write_text(
@@ -229,14 +229,14 @@ def test_uninstall_under_manifest_drift_neither_strands_nor_over_removes(
     assert added.read_text(encoding="utf-8") == "operator-only content\n"
 
     # The RECORDED-but-dropped target is still cleaned: the managed block is
-    # gone, operator prose preserved.
+    # gone, user prose preserved.
     remaining = removed.read_text(encoding="utf-8")
     assert APOTHEM_BLOCK_BEGIN not in remaining
     assert APOTHEM_BLOCK_END not in remaining
     assert "keep operator prose" in remaining
 
 
-# --- 20.4 no-residue across all 20 adapters ----------------------------------
+# 20.4 no-residue across all 20 adapters
 
 
 def _is_project_scope(entry: HarnessRegistryEntry) -> bool:
@@ -343,7 +343,7 @@ def _load_adapter_class(entry: HarnessRegistryEntry) -> type[HarnessAdapter]:
     return getattr(module, entry.adapter_class_name)
 
 
-# --- ledger durability (failure injection) -----------------------------------
+# Ledger durability (failure injection)
 
 
 def test_read_records_skips_truncated_trailing_fragment(tmp_path: Path) -> None:

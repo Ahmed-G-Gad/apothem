@@ -365,6 +365,7 @@ def test_a_null_pause_point_keeps_no_usage_file(
 def _run_cli_install_hook(
     tmp_path: Path, state: Path, *extra: str
 ) -> subprocess.CompletedProcess[str]:
+    """Run the hook as an install registers it, without a plugin's data folder."""
     env = {
         key: value
         for key, value in os.environ.items()
