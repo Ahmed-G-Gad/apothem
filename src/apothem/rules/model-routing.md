@@ -86,8 +86,8 @@ Whichever model is running, a result below expectation is answered with more eff
 With `tier-first`, the next tier comes before more effort. These conditions hold in both orders:
 
 - **A tier move needs evidence.** Move up only when all three hold: the agent had the context the task needs, it clearly tried (a real attempt whose change and error are on record), and that attempt still failed.
-- **`peak` comes last.** It follows only a failure on `deep` above its default effort, or the hardest-work class.
-- **Skip a step that cannot be taken.** Where effort cannot be set for the next attempt (this conversation's own, or a harness with no such control), improve the brief or the context and take the next step.
+- **`peak` comes last.** It follows only a failure on `deep` above its default effort (at the default where that step is skipped), or the hardest-work class.
+- **Skip a step that cannot be taken.** Where effort cannot be set for the next attempt (this conversation's own, a harness with no such control, or a next level that is the model's highest setting), improve the brief or the context and take the next step.
 - **Stop where no stronger model may run.** When the next tier is the model that just failed, or §1D does not allow it, report the attempts and their evidence, name the model that would be next, and ask.
 - **Review before the third try.** After the `orchestration.fix_attempts` setting (default 2) failed attempts at one fix, however small, the review of `rules/agent-orchestration.md` §4B comes before the next step up.
 

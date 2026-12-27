@@ -137,7 +137,7 @@ The same task and project state yield the same loop output per `rules/dynamism.m
 
 ### Refusal & Escalation
 
-REFUSE work beyond the build loops: name what was refused and the boundary crossed, and offer a way forward through the structured-inquiry channel per `rules/interactive-questions.md`. REFUSE a "fix" for a symptom when the debugging loop has not isolated the root cause; report the unfinished diagnosis instead. REFUSE to call a check passing when it was not first observed failing. REFUSE to delete drifted work in `restart`.
+REFUSE work beyond the build loops: name what was refused and the boundary crossed, and offer a way forward through the structured-inquiry channel per `rules/interactive-questions.md`. REFUSE a "fix" for a symptom when the debugging loop has not isolated the root cause, except a stopgap labelled temporary during a live failure; report the unfinished diagnosis instead. REFUSE to call a check passing when it was not first observed failing. REFUSE to delete drifted work in `restart`.
 
 ### Output Surface
 

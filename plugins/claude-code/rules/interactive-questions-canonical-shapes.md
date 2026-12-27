@@ -177,7 +177,7 @@ Outside §4.1's condition, a free-form prose question as primary input is a viol
 
 ### 5. Per-File Destructive-Op Confirmation — Option Sets
 
-Every destructive operation that needs a person's yes (`rules/human-sign-off.md` §1) asks per file, with no batching, unless the user's request already named that file.
+Every destructive operation that needs a person's yes (`rules/human-sign-off.md` §1) asks per file, with no batching, unless that section already has the yes for it.
 
 #### 5.1 Option Set
 

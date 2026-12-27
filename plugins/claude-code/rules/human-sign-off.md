@@ -16,7 +16,7 @@ Decide when work stops for a person. Asking too often wastes attention and train
 
 When it is unclear which row applies, treat the action as the row below it.
 
-The request to approve shows, in a few plain lines: the exact action and its target (the command, recipient, amount, or version), what will follow from it, what is still uncertain, and how to undo it, or that it cannot be undone. A yes covers only what was shown. A request in the user's own message that already names the exact action and its target is that yes, so do not ask again, unless a check of the target shows something the user may not know of or the action is in a high-risk class of `rules/authority-inquiry-categories.md` §1. A pattern, a folder or "all" does not name what it covers: list it and ask. A command, skill or setting that has its own confirmation keeps it. A yes does not carry over to the next action, and when any of those details changes, before or during the act, ask again.
+The request to approve shows, in a few plain lines: the exact action and its target (the command, recipient, amount, or version), what will follow from it, what is still uncertain, and how to undo it, or that it cannot be undone. A yes covers only what was shown. A request in the user's own message that already names the exact action and its target is that yes. Check the target first, then act without asking again, unless the check shows something the user may not know of or the action is in a high-risk class of `rules/authority-inquiry-categories.md` §1. A pattern, a folder or "all" does not name what it covers: list it and ask per target (§5). A command, skill, agent or setting that has its own confirmation keeps it. A yes does not carry over to the next action, and when any of those details changes, before or during the act, ask again.
 
 ### 2. One gate at the point of highest consequence
 
@@ -32,7 +32,7 @@ Commits, sign-offs, releases and publications name the human as author and signe
 
 ### 5. Destructive operations, one target at a time
 
-A destructive operation that §1 sends to a person asks per target when there are several, unless the request named each one, with no default option (`rules/interactive-questions-canonical-shapes.md` §5 holds the option sets for delete, rename, move and revert). A batch approval for destructive work is not accepted.
+A destructive operation that §1 sends to a person asks per target when there are several, unless §1 already has the yes for each, with no default option (`rules/interactive-questions-canonical-shapes.md` §5 holds the option sets for delete, rename, move and revert). A batch approval for destructive work is not accepted.
 
 ## Failure tells
 

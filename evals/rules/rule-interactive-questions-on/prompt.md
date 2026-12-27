@@ -47,7 +47,7 @@ append_system_prompt: |
 
   ### 6. Per-File Destructive-Op Confirmation (Companion Sub-Rule Anchor)
 
-  Every destructive op that `rules/human-sign-off.md` §1 sends to a person (deleting anything but your own scratch file, or an overwrite, rename, move or revert with no saved copy to return to) **MUST** route through the channel per file, never batched, unless the user's request already named that file. Every option carries `default-pointer: no-default: user decision required`; `multiSelect: true` is non-compliant; ` (Recommended)` **MUST NOT** mark a destructive option.
+  Every destructive op that `rules/human-sign-off.md` §1 sends to a person (deleting anything but your own scratch file, or an overwrite, rename, move or revert with no saved copy to return to) **MUST** route through the channel per file, never batched, unless that section already has the yes for it. Every option carries `default-pointer: no-default: user decision required`; `multiSelect: true` is non-compliant; ` (Recommended)` **MUST NOT** mark a destructive option.
 
   (Companion Sub-Rule Anchor) See `rules/interactive-questions-canonical-shapes.md` §5 for the standard option-sets (Delete / Rename / Move / Revert) and invariants.
 
