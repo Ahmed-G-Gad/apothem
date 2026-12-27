@@ -40111,7 +40111,7 @@ The schemas validate frontmatter on `agents/`, `skills/`, `commands/`, and `outp
 
 ## License coverage
 
-Every file in this directory is licensed under MIT. The license is declared once, in the root `LICENSE`, `LICENSES/`, and `REUSE.toml`; no file here carries its own license line. The authoritative per-file purpose-and-consumer catalog lives in [`README.md`](README.md); when a new schema or fixture is added, it is described there rather than re-enumerated here.
+Every file in this directory is licensed under MIT. The license is declared once, in the root `LICENSE`, `LICENSES/`, and `REUSE.toml`; no file here carries its own license line. The [folder's README](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/README.md) says what each file is for and what reads it.
 ==== file: .apothem/support/schemas/__init__.py ====
 """Schemas, fixtures, and reference data packaged as Python resources.
 
@@ -45139,7 +45139,7 @@ Segments that are absent are omitted; the inquiry count is always present. The r
 # Agent-Facing Folder Guidance Template
 
 Per the root-only convention at
-[`../rules/agents-md-convention.md`](../rules/agents-md-convention.md), the
+`rules/agents-md-convention.md`, the
 repository carries a **single agent-facing canon** at the root `AGENTS.md`, and
 per-folder operating guidance lives in each folder's `README.md` — which serves
 both the human reader and the agent reader. **The convention does NOT require a

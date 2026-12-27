@@ -121,7 +121,7 @@ The thread that built a page is its weakest critic. By default, two reviews ther
 
 Component and app scope have no hero stage. They run the finish review alone and write `hero not run (scope)` in the record's `review:` field. A redesign at `depth: restyle` or `depth: polish` also has no hero stage and writes `hero not run (depth)`, and a repair of an outside page runs only its one finish review. The budget in section 2 then counts one review.
 
-Unless it takes the same-thread route below, each review runs through the [`design-critic`](../../../agents/design-critic.md) subagent in review mode, in the foreground, because the build waits on the verdict. The reviewer follows [review protocols](review-protocols.md). The builder MUST NOT load that file: it passes only the inputs below, so it cannot write toward the questions. The input lists below are the only home of each review's inputs.
+Unless it takes the same-thread route below, each review runs through the `design-critic` subagent in review mode, in the foreground, because the build waits on the verdict. The reviewer follows [review protocols](review-protocols.md). The builder MUST NOT load that file: it passes only the inputs below, so it cannot write toward the questions. The input lists below are the only home of each review's inputs.
 
 Every review's inputs open with a mode line: `review: hero`, `review: finish`, or `review: finish (outside page)`. Two absolute paths follow it: the installed `review-protocols.md` and the installed `rule-catalog.md`. Build both from the base directory the host reports when it loads the skill, never from the project's working directory. The builder passes the protocol's path without reading the file.
 

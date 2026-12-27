@@ -4,4 +4,4 @@ The schemas validate frontmatter on `agents/`, `skills/`, `commands/`, and `outp
 
 ## License coverage
 
-Every file in this directory is licensed under MIT. The license is declared once, in the root `LICENSE`, `LICENSES/`, and `REUSE.toml`; no file here carries its own license line. The authoritative per-file purpose-and-consumer catalog lives in [`README.md`](README.md); when a new schema or fixture is added, it is described there rather than re-enumerated here.
+Every file in this directory is licensed under MIT. The license is declared once, in the root `LICENSE`, `LICENSES/`, and `REUSE.toml`; no file here carries its own license line. The [folder's README](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/README.md) says what each file is for and what reads it.

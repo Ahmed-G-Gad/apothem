@@ -73,4 +73,4 @@
 
 - [`harnesses/`](../harnesses/) — adapters loaded and tested against `harness_registry.py`; the shared install driver consumes `frontmatter.py`, `propagation.py`, `atomic_io.py`, and `install_ledger.py`.
 - [`conformity/`](../conformity/) — the registry-coupled greps resolve harness identity and capability data through `harness_registry.py`.
-- [`scripts/dev/`](../../../scripts/dev/) — `validate_ecosystem.py` imports `frontmatter.py` and `reporter.py` directly. `validate_hooks.py` imports `reporter.py` directly.
+- [`scripts/dev/`](https://github.com/ahmed-g-gad/apothem/tree/main/scripts/dev) — `validate_ecosystem.py` imports `frontmatter.py` and `reporter.py` directly. `validate_hooks.py` imports `reporter.py` directly.

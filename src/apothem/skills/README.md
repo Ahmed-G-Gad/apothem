@@ -46,7 +46,7 @@ A skill is model-invocable when `disable-model-invocation` is `false`: the model
 
 A skill packages a technique with a **detection signal** — the frontmatter `description` enumerates the phrasings or contexts that match the skill — and a **procedure** — the body that runs once matched. The harness offers a matched skill to the model, which invokes it.
 
-**Skill or command.** A skill is reusable know-how loaded on demand when a task matches it. A command is a workflow the user starts on purpose, usually with arguments and a fixed sequence of steps. One name is either a skill or a command, never both. The two templates (`plan-suite`, `research-suite`) stay skills because skills are the folder form a command can read by path in every install: each holds the shared template and references its pipeline's commands load, and neither is listed or invoked on its own. The full test and its reasons are in [ADR 0007](../../../site/content/docs/adr/0007-skill-command-pillars.mdx); `tests/unit/test_pillars.py` enforces it.
+**Skill or command.** A skill is reusable know-how loaded on demand when a task matches it. A command is a workflow the user starts on purpose, usually with arguments and a fixed sequence of steps. One name is either a skill or a command, never both. The two templates (`plan-suite`, `research-suite`) stay skills because skills are the folder form a command can read by path in every install: each holds the shared template and references its pipeline's commands load, and neither is listed or invoked on its own. The full test and its reasons are in [ADR 0007](https://apothem.ahmedgad.com/docs/adr/0007-skill-command-pillars/); `tests/unit/test_pillars.py` enforces it.
 
 ## Progressive disclosure
 

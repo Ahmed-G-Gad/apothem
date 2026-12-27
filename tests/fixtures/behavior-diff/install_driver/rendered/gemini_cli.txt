@@ -20100,7 +20100,7 @@ A 2,000-word architectural description with no diagram. An ADR that says "the ne
 # Agent-Facing Folder Guidance Template
 
 Per the root-only convention at
-[`../rules/agents-md-convention.md`](../rules/agents-md-convention.md), the
+`rules/agents-md-convention.md`, the
 repository carries a **single agent-facing canon** at the root `AGENTS.md`, and
 per-folder operating guidance lives in each folder's `README.md` — which serves
 both the human reader and the agent reader. **The convention does NOT require a
@@ -24976,7 +24976,7 @@ Confirm discovery is externalized. Create the plan suite folder `<project-root>/
 
 Deploy a parallel Generation Team (CM-25A — one agent per file; return contract: confirmation + path, the `generation` entry of the `agents.return_contract_tokens` setting, default 1000). Assess file size before generation (CM-23A) — if any infrastructure file is expected to exceed the `files.large_output_lines` setting (default 500 lines), use the incremental generation protocol (CM-23B). After generation, summarize-and-release (CM-24B).
 
-**Scale-tier classification.** Before laying the infrastructure, classify the suite's scale tier (small / medium / large) with the executable classifier [`src/apothem/lib/plan_tiers.py`](../lib/plan_tiers.py) (`classify_tier(phase_count, spec_count) -> Tier`; pass the `plan.phase_tiers` and `plan.spec_tiers` settings when the profile sets them); the prose framework it mirrors is `rules/canonical-layout-reporting-tiers.md` §7. The governing tier is the higher of the phase-dimension and spec-dimension tiers, and it drives the validation cadence, indexing (`MASTER-INDEX.md` at medium+), and decomposition (phase-grouped at medium, sub-suite federation at large) the infrastructure files below must reflect. When either count sits within ±10% of a boundary, route the classification through the structured-inquiry channel per `rules/authority-inquiry.md` rather than silently picking.
+**Scale-tier classification.** Before laying the infrastructure, classify the suite's scale tier (small / medium / large) by the size bands in `rules/canonical-layout-reporting-tiers.md` §7.1, or by the `plan.phase_tiers` and `plan.spec_tiers` settings when the profile sets them. Where the engine is available, `apothem.lib.plan_tiers.classify_tier(phase_count, spec_count)` does the same. The governing tier is the higher of the phase-dimension and spec-dimension tiers, and it drives the validation cadence, indexing (`MASTER-INDEX.md` at medium+), and decomposition (phase-grouped at medium, sub-suite federation at large) the infrastructure files below must reflect. When either count sits within ±10% of a boundary, route the classification through the structured-inquiry channel per `rules/authority-inquiry.md` rather than silently picking.
 
 - **`PREAMBLE.md`** — context, standards, architecture, naming, workflow mandates (referencing TM-N by number), checklists, session protocols, problem-solving protocol.
 - **`MASTER-PLAN.md`** — title, versioning, decisions, phase index, dependency graph, roadmap, risks, future extensions.
@@ -50421,7 +50421,7 @@ The opening screen gets the closest scrutiny, so it is built and settled before 
 
 1. Build the nav and the hero alone. Write nothing below the fold yet.
 2. Run the static checks. Then take the first-screen captures that the [pre-delivery checklist](pre-delivery-checklist.md), section 1, lists, saved and named as that section sets, and run the hero-stage checks ([rule catalog](rule-catalog.md), "Flags and downgrades"). A dev server starts only under the run gate in [SKILL.md](../SKILL.md), "Agent operations", "Run gate", with the approval Step 0 obtained; without it, follow that section. A render check that cannot run grades `not checked` with its reason from the catalog's "Grades" section, "`not checked` reasons".
-3. Pass the hero review inputs to the [`design-critic`](../../../agents/design-critic.md) subagent in review mode, in a fresh context with no memory of the build. The pre-delivery checklist, section 3, "Hero review inputs", is the only list of those inputs; it also gives the action for each verdict. The builder passes the path of `review-protocols.md` without reading that file.
+3. Pass the hero review inputs to the `design-critic` subagent in review mode, in a fresh context with no memory of the build. The pre-delivery checklist, section 3, "Hero review inputs", is the only list of those inputs; it also gives the action for each verdict. The builder passes the path of `review-protocols.md` without reading that file.
 4. Spend this stage's share of the verification budget; the [pre-delivery checklist](pre-delivery-checklist.md), section 2, sets it per stage. Build below the fold once the hero has no open `fail`, `habit-open`, or `warn`, or once that budget's last point is met.
 
 Photo credits and whole-page checks wait until the full page exists ([pre-delivery checklist](pre-delivery-checklist.md)).
@@ -51830,7 +51830,7 @@ The thread that built a page is its weakest critic. By default, two reviews ther
 
 Component and app scope have no hero stage. They run the finish review alone and write `hero not run (scope)` in the record's `review:` field. A redesign at `depth: restyle` or `depth: polish` also has no hero stage and writes `hero not run (depth)`, and a repair of an outside page runs only its one finish review. The budget in section 2 then counts one review.
 
-Unless it takes the same-thread route below, each review runs through the [`design-critic`](../../../agents/design-critic.md) subagent in review mode, in the foreground, because the build waits on the verdict. The reviewer follows [review protocols](review-protocols.md). The builder MUST NOT load that file: it passes only the inputs below, so it cannot write toward the questions. The input lists below are the only home of each review's inputs.
+Unless it takes the same-thread route below, each review runs through the `design-critic` subagent in review mode, in the foreground, because the build waits on the verdict. The reviewer follows [review protocols](review-protocols.md). The builder MUST NOT load that file: it passes only the inputs below, so it cannot write toward the questions. The input lists below are the only home of each review's inputs.
 
 Every review's inputs open with a mode line: `review: hero`, `review: finish`, or `review: finish (outside page)`. Two absolute paths follow it: the installed `review-protocols.md` and the installed `rule-catalog.md`. Build both from the base directory the host reports when it loads the skill, never from the project's working directory. The builder passes the protocol's path without reading the file.
 
@@ -52078,7 +52078,7 @@ When fixing a page built by the project or by another generator:
 ==== file: .gemini/skills/ui-design/references/review-protocols.md ====
 # Review Protocols
 
-Reference for the [`ui-design`](../SKILL.md) skill, read by the reviewer only. The [`design-critic`](../../../agents/design-critic.md) subagent loads this file in review mode for the hero review and the finish review. The building thread MUST NOT load it while it builds. When a review takes the same-thread route ([pre-delivery checklist](pre-delivery-checklist.md), section 3), the building thread loads it only at the review point, after its fix batch, and the build record says `via: same-thread` for that review. The builder's side, meaning the inputs, the verification budget, and what happens after a verdict, lives in the [pre-delivery checklist](pre-delivery-checklist.md).
+Reference for the [`ui-design`](../SKILL.md) skill, read by the reviewer only. The `design-critic` subagent loads this file in review mode for the hero review and the finish review. The building thread MUST NOT load it while it builds. When a review takes the same-thread route ([pre-delivery checklist](pre-delivery-checklist.md), section 3), the building thread loads it only at the review point, after its fix batch, and the build record says `via: same-thread` for that review. The builder's side, meaning the inputs, the verification budget, and what happens after a verdict, lives in the [pre-delivery checklist](pre-delivery-checklist.md).
 
 This file holds procedure only, so it has no file code in the [rule catalog](rule-catalog.md). Its MUSTs bind the reviewer and are not page checks. It is the home for the verdict words, the reply format, the finding caps, and the turn limit.
 
