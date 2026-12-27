@@ -56,7 +56,7 @@ Ask through the structured channel, never in free-form prose, only when the answ
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
 
 ### Refusal & Escalation
 
@@ -146,7 +146,7 @@ For each axis, enumerate:
 
 **Apply the thinking steps.** Step 1 (set the obvious answer aside) — discard the first decomposition that comes to mind; the obvious decomposition is what everyone in the field would produce. Steps 2–4 — look from another field, invert an assumption, combine what has not been combined — fire on every non-trivial decomposition decision. Step 5 (ask for elegance) — the decomposition has a soul, a shape, conceptual elegance.
 
-**Externalize the decomposition surface.** Author the per-axis enumeration at the suite's `_inputs/design-decomposition.md`. Surface the inventory of open questions in PLAN-NOTES.md under a `## Open Architectural Questions` section so the operator can audit before Phase 2 begins.
+**Externalize the decomposition surface.** Author the per-axis enumeration at the suite's `_inputs/design-decomposition.md`. Surface the inventory of open questions in PLAN-NOTES.md under a `## Open Architectural Questions` section so the user can audit before Phase 2 begins.
 
 ### Phase 2 — Component-Interface Design
 
@@ -154,7 +154,7 @@ For every component identified at Phase 1, design its public interface: what it 
 
 - **Function signatures.** Per public function: name, argument list with types, return type, exceptions raised, pre-conditions, post-conditions per `rules/definitiveness.md`.
 - **Protocol contracts.** For interfaces consumed by multiple components: declare the interface in the host language's own form (an interface, trait, protocol, abstract base, type class, module signature or service contract), with each method's contract specified. Prefer narrow interfaces over one large one (interface segregation), per `rules/code-craft-conventions.md` and the host language's code-craft rule where one exists.
-- **Configuration schemas.** For surfaces consuming operator-supplied configuration: declare the schema in the form the host already uses (a JSON Schema, a typed configuration class, a typed record) with field types, defaults, and validation rules.
+- **Configuration schemas.** For surfaces consuming user-supplied configuration: declare the schema in the form the host already uses (a JSON Schema, a typed configuration class, a typed record) with field types, defaults, and validation rules.
 - **Runtime invariants.** For surfaces with stateful behavior: declare the invariants that hold across every method invocation (idempotency · thread-safety · order-preservation · failure-atomicity).
 
 Let the parts that change often depend on the parts that stay stable, never the reverse. In software, apply the Dependency Inversion Principle (DIP) per `rules/clean-architecture-layers.md` §2.3. Outer layers depend on inner-layer abstractions; concrete implementations inject at the composition root. Cite design patterns explicitly where applicable: Strategy, Adapter, Repository, Factory, Observer, Visitor, Command, Mediator. Pattern citations route through `rules/interactive-questions-canonical-shapes.md` §3.2.1 concrete-driver class 5 (rule citation) — the pattern's canonical reference is the rationale, not the pattern name alone.

@@ -128,18 +128,8 @@ SPDX-License-Identifier = "MIT"
 # memory, never shipped in a release archive. Files there quote other files, so
 # their content may hold SPDX tokens; this override declares the whole tree and
 # wins over any expression in the content.
-#
-# The legacy `.plans/**` annotation is retained for any working tree an operator
-# has not yet upgraded with `apothem migrate-workspace`; it is vacuous on a
-# fresh clone (which carries no `.plans/` tree at all).
 [[annotations]]
 path = [".apothem/**"]
-precedence = "override"
-SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
-SPDX-License-Identifier = "MIT"
-
-[[annotations]]
-path = [".plans/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
@@ -183,11 +173,10 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# Package-internal data tables (audit deprecated-token list, known-project list)
+# Package-internal data table (audit deprecated-token list)
 [[annotations]]
 path = [
   "src/apothem/audit/deprecated-tokens.txt",
-  "src/apothem/audit/known-projects.txt",
 ]
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"

@@ -195,7 +195,7 @@ NON_CODE_BASENAMES: Final[frozenset[str]] = frozenset(
 )
 
 GREP_NAME: Final[str] = "magic-number-grep"
-RULE_ANCHOR: Final[str] = "M13.10 magic numbers"
+RULE_ANCHOR: Final[str] = "rules/code-craft-conventions.md §5 (named constants)"
 
 
 @dataclass(frozen=True)

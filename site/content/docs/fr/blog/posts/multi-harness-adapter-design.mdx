@@ -7,7 +7,7 @@ sourceHash: "4ab7bece99886d0a"
 
 Apothem matérialise un seul profil partagé en vingt configurations natives de harnais. Vingt
 cibles, vingt formats d'éditeurs, vingt emplacements d'installation, et une seule interface
-uniforme sur laquelle s'appuient l'opérateur et la CLI. Cet article explique comment la couche des
+uniforme sur laquelle s'appuient l'utilisateur et la CLI. Cet article explique comment la couche des
 adaptateurs fait tenir ce contrat.
 
 ## Le protocole HarnessAdapter
@@ -95,18 +95,18 @@ propage directement les fichiers et les dossiers de conventions.
 
 Une limite délibérée : l'adaptateur claude-code ne gère qu'un bloc délimité par des marqueurs dans
 `CLAUDE.md` ; le texte hors de ce bloc est conservé. Le reste de ce fichier appartient à
-l'opérateur. Apothem matérialise la configuration qui l'entoure (les règles, les hooks, les
-paramètres) et garde mot pour mot le texte de l'opérateur hors de ce bloc. Un adaptateur qui
+l'utilisateur. Apothem matérialise la configuration qui l'entoure (les règles, les hooks, les
+paramètres) et garde mot pour mot le texte de l'utilisateur hors de ce bloc. Un adaptateur qui
 réécrirait tout le fichier effacerait les instructions écrites à la main à chaque `apothem install` ;
 celui-ci ne réécrit que le bloc qu'il gère.
 
 ## Pourquoi cette uniformité compte
 
-Le protocole donne à l'opérateur un seul modèle mental pour vingt outils.
+Le protocole donne à l'utilisateur un seul modèle mental pour vingt outils.
 `apothem install`, `apothem verify`, `apothem uninstall` se comportent de la même façon, que la
 cible génère un seul fichier ou mette à plat une arborescence de dossiers. Les différences entre
 éditeurs restent dans les sous-paquets des adaptateurs, derrière le protocole, là où est leur
 place.
 
-Lisez la référence destinée à l'opérateur dans [Harnais](/docs/harnesses) et le modèle du profil
+Lisez la référence destinée à l'utilisateur dans [Harnais](/docs/harnesses) et le modèle du profil
 dans [Concepts](/docs/concepts).

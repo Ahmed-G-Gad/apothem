@@ -29,7 +29,7 @@
     ledger does not name. A home Hermes uses does: the configuration page lists
     `.env`, `auth.json`, `SOUL.md`, `memories/`, `skills/`, `cron/`, `sessions/`
     and `logs/` beside `config.yaml`, and names `state.db` (read 2026-12-23). With the variable set, or on another platform, the
-    folder can be a home the operator chose, and it stays.
+    folder can be a home the user chose, and it stays.
   - Config: `~/.hermes/config.yaml`.
   - MCP: the top-level `mcp_servers` map. Each entry is a stdio server
     (`command`, `args`, `env`) or a remote server (`url`, with optional
@@ -50,10 +50,10 @@
     `skills.config`.
   - Adapter skill wiring: the adapter appends `~/.hermes/.apothem/support/skills`
     (for any other home folder, its absolute path)
-    to `skills.external_dirs` and owns only that entry. The operator's own
+    to `skills.external_dirs` and owns only that entry. The user's own
     `external_dirs` entries stay first and survive an uninstall, and the adapter
     writes into none of the earlier locations in the precedence order, so
-    install, update and uninstall never replace a skill the operator keeps in
+    install, update and uninstall never replace a skill the user keeps in
     any of them. `apothem verify` requires the entry.
   - Skill slash commands (slash-commands reference, re-read 2026-12-22): a
     skill whose name matches a built-in command or one of its aliases gets no
@@ -241,7 +241,7 @@ Retrieved 2026-10-03 unless marked, at commit `1c56fed0480e67ffd56675d10862e607f
   release wrote under `auxiliary.mcp` (only while it still holds exactly that
   value), and so does an uninstall over such an install with no update since.
   Uninstall otherwise removes only the server entries the install ledger
-  records as Apothem's, so the operator's own `auxiliary` routing and
+  records as Apothem's, so the user's own `auxiliary` routing and
   `mcp_servers` entries survive.
 
 ## Long Context and Compaction

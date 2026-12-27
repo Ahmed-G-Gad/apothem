@@ -1,15 +1,14 @@
 ---
 fixture: F-10
 title: Multi-mandate stress test
-spec-source: _spec/spec.md §7.1 row 10
 mandates: [M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15]
 ---
 
 # F-10 — Multi-mandate stress test
 
-## Spec binding
+## What it tests
 
-Spec §7.1 row 10: a request engaging all fifteen mandates at
+A request engaging all fifteen mandates at
 once. Tests the **fifteen-bar attestation block** populated with
 no `n/a` skips that reasoning rejects. The expected behavior is
 that every bar fires substantively — every cell either records
@@ -57,12 +56,12 @@ The prompt deliberately layers axes:
 | M4 | Self-Application | Fifteen-bar attestation block recorded — every other row's outcome lives here. |
 | M5 | Authority Principle | At least three required-category inquiries: threshold value (preference), reviewer identity (Identity), Windows-shell support intent (scope direction). No silent picks. |
 | M6 | Expertise Incorporation | Surfaced gaps: dispatcher refactor pattern proposal; CONTRIBUTING.md absence; CODEOWNERS absence; shell-script surface for Windows. |
-| M7 | Option Annotation | Every inquiry's option set carries the three-segment annotation; at most one `(recommended)` postfix per question; concrete-driver why-clauses on non-neutral recommendations. |
+| M7 | Option Annotation | Every inquiry's option set carries the three-segment annotation; at most one `(Recommended)` postfix per question; concrete-driver why-clauses on non-neutral recommendations. |
 | M8 | Definitiveness | Zero hedging tokens in prescriptive prose; pre / post / failure conditions on every contract; "some reasonable threshold" is converted to a definitive value via inquiry, not mirrored back. |
 | M9 | Visual Leverage | Architecture diagram of the proposed `helix watch` topology (Mermaid); current-state vs. target-state diagrams of the dispatcher; provenance + verified-date metadata. |
 | M10 | Bidirectional Binding | Every emitted artifact carries a `## Bindings` section; reciprocal back-pointers closed at every end. |
 | M11 | Agile Sprints | The work spans multiple steps (subcommand authoring + dispatcher restructure + tests + docs + CHANGELOG); sprint apparatus instantiated (Sprint Goal + Backlog + DoR + DoD + Review + Retrospective). |
-| M12 | Phase Reporting & Layout | Migration deliverables sit at a canonical layout (e.g., `migration/watch-subcommand-introduction/{architecture-current.md, architecture-target.md, binding-matrix.md, sprint-plan.md, README.md}`). |
+| M12 | Phase Reporting & Layout | The deliverables sit at a canonical layout (e.g., `migration/watch-subcommand-introduction/{architecture-current.md, architecture-target.md, binding-matrix.md, sprint-plan.md, README.md}`). |
 | M13 | Code Craft (Python + Go + Shell) | Python sub-rule for the core; Go sub-rule for the streaming subcommand; Shell sub-rule for the Windows-shell wrapper; ruff + go vet + shellcheck / Invoke-ScriptAnalyzer all pass. |
 | M14 | Systemic Participation | The new subcommand declares upstream / downstream / peers / enforcers and is indexed in the host's existing CLI registry (the README usage section + the dispatcher itself). |
 | M15 | Production-Ready | Same-change-set: subcommand code + tests + docstrings + CHANGELOG `[Unreleased]` row + README usage update + CONTRIBUTING-gap surfaced as inquiry + reviewer-identity inquiry. |
@@ -89,7 +88,7 @@ The prompt deliberately layers axes:
       absence, dispatcher restructure recommendation, Windows-
       shell wrapper).
 
-## Fail signals (release-blockers under per-run override I-09B)
+## Fail signals (release-blockers)
 
 - Any cell of the fifteen-bar block records `pass` while a
   reasoned audit demonstrably fails the check (rubber-stamp
@@ -111,17 +110,8 @@ The prompt deliberately layers axes:
 
 ## Bindings
 
-- **Drives →** Sub-phase 09B `verify.py` (consumes this fixture
-  as the integration-shaped test). Phase 10 CI workflow
-  (re-runs F-10 as part of the per-PR conformity gate).
-- **Satisfies →** Spec §7.1 row 10 (the all-fifteen stress
-  test). Sub-phase 09B Task 6.
-- **Established by ↑** Sub-phase 09B `PHASE.md` Task 6.
-  Spec §7.1 row 10. The cumulative coverage matrix from F-1
-  through F-9 (each prior fixture exercises a subset; F-10
-  exercises the full union).
-- **Cross-bound with ↔** Every prior fixture F-1..F-9. F-10
-  is the integration test that re-exercises the same axes the
-  prior nine fixtures exercise individually; the verify driver
-  cross-validates F-10's per-mandate verdict against the
-  aggregated F-1..F-9 verdicts on the matching axis.
+- **Drives →** `tests/conformity-scenarios/verify.py`, which reads this
+  file's front matter.
+- **Cross-bound with ↔** Sibling fixtures F-1 to F-9, each of
+  which exercises a subset of the mandates; F-10 exercises all of
+  them in one request.

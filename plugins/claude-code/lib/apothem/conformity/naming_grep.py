@@ -132,7 +132,7 @@ ADR_NAME_RE: Final[re.Pattern[str]] = re.compile(
 )
 
 GREP_NAME: Final[str] = "naming-grep"
-RULE_ANCHOR: Final[str] = "CLAUDE.md Coding Conventions (kebab-case naming)"
+RULE_ANCHOR: Final[str] = "AGENTS.md Coding Conventions (kebab-case naming)"
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
 STDIN_FLAG: Final[str] = "--stdin"

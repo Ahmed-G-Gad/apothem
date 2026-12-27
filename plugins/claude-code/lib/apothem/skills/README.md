@@ -196,7 +196,7 @@ selectively.
 | `manuscript-architect/SKILL.md` | The manuscript-architect skill's entry point and procedure. |
 | `manuscript-architect/references/repository-and-review.md` | The repository tree, the emission order, the methods and statistics standard, the audit chain with its severities, response wording, and partial artifacts. |
 | `metaheuristic-architect/SKILL.md` | The metaheuristic-architect skill's entry point and procedure. |
-| `metaheuristic-architect/references/deconstruction-and-taxonomy.md` | From a metaphor to a formal process: the translation map, notation, the operator triad, canonical families, isomorphism tests, and the closed verdict set. |
+| `metaheuristic-architect/references/deconstruction-and-taxonomy.md` | From a metaphor to a formal process: the translation map, notation, the user triad, canonical families, isomorphism tests, and the closed verdict set. |
 | `metaheuristic-architect/references/diagnostics-and-remediation.md` | The seven probes, the remediation contract, and the three families of repaired variants. |
 | `metaheuristic-architect/references/implementation-and-benchmarks.md` | Engineering constraints, the reference algorithm and its validation driver, suites, strong baselines, protocol, statistics, and the reproducibility checklist. |
 | `monograph-architect/SKILL.md` | The monograph-architect skill's entry point and procedure. |

@@ -148,7 +148,7 @@ src/apothem/
   cli/            — Click CLI (quickstart, install, update, uninstall, verify, status, diff, rollback, backups, migrate-workspace, harnesses, profile, doctor, completion)
   harnesses/      — one sub-package per harness adapter (__init__.py adapter class + install/uninstall/update/verify.py; adapters with rendered single-file config also carry materializer.py)
   conformity/     — pre-emission conformity validators
-  lib/            — shared internal helpers reused across the subpackages (harness registry, profile model + projection, materializer building blocks, state stores, atomic IO, parallel sweep, reporting)
+  lib/            — shared internal helpers reused across the subpackages (harness registry, profile model + projection, materializer building blocks, state stores, atomic IO, reporting)
   agents/         — sub-agent definitions (.md, frontmatter + system-prompt body)
   commands/       — slash-command definitions (.md)
   skills/         — skills, one folder per skill with a SKILL.md entry point
@@ -161,7 +161,7 @@ src/apothem/
   audit/          — inventory and drift scanners (build → scan → classify → render)
   benchmarks/     — per-class performance benchmark drivers
   _vendor/        — vendored third-party dependencies (self-contained checkout)
-scripts/          — operator / dev / release executables (dev/ holds the audit + validation tooling)
+scripts/          — user / dev / release executables (dev/ holds the audit + validation tooling)
 tests/           — the per-folder contract for each subtree is tests/README.md
   unit/           — unit tests (pytest, no network, no filesystem side-effects)
   integration/    — integration tests (full adapter round-trip, behavior-diff walls)
@@ -211,7 +211,7 @@ pre-commit run --all-files
 
 ## Plans Discipline
 
-Planning artifacts are written to <project-root>/.apothem/plans/ — the sole canonical plans home. A legacy <project-root>/.plans/ tree is no longer canonical; operators upgrade an existing one via `apothem migrate-workspace`. They are never written to any harness configuration directory (for example `~/.codex/` or `~/.claude/`) and never to a global location. This rule is non-negotiable; §2 of `site/content/docs/reference/plans-discipline.mdx` states it in full.
+Planning artifacts are written to <project-root>/.apothem/plans/ — the sole canonical plans home. `apothem migrate-workspace` moves a <project-root>/.plans/ tree there. They are never written to any harness configuration directory (for example `~/.codex/` or `~/.claude/`) and never to a global location. This rule is non-negotiable; §2 of `site/content/docs/reference/plans-discipline.mdx` states it in full.
 
 The canonical `.gitignore` snippet keeps resumable state committable: plans,
 goals, handoffs, coverage notes, Markdown memory, open items and signals. It

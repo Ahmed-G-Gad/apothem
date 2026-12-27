@@ -14,7 +14,7 @@ Just before G5 Handoff Manifest emission, fire ONE structured inquiry in the for
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 - Option `Defer`:
-  - `rationale:` Operator notes findings but defers resolution to a later cycle; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
+  - `rationale:` User notes findings but defers resolution to a later cycle; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 

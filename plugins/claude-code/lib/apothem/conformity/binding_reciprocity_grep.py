@@ -50,11 +50,6 @@ FORBIDDEN_ARROW_RE: Final[re.Pattern[str]] = re.compile(
     "|".join(re.escape(a) for a in FORBIDDEN_ARROWS)
 )
 
-# The canonical arrow alphabet. Any character outside this set inside an arrow
-# context is suspect, but we only flag the explicit ASCII substitutes since
-# free-form prose may legitimately contain any Unicode character.
-CANONICAL_ARROWS: Final[frozenset[str]] = frozenset({"→", "←", "↑", "↓", "↔"})
-
 # Code spans inside the Bindings section legitimately quote ASCII arrows — a
 # Python return annotation (`f() -> str`), a shell pipe, a CLI usage snippet —
 # so fenced blocks and inline-code spans are excluded from the arrow scan.
@@ -62,7 +57,7 @@ _CODE_FENCE_RE: Final[re.Pattern[str]] = re.compile(r"^```")
 _INLINE_CODE_RE: Final[re.Pattern[str]] = re.compile(r"`[^`]*`")
 
 GREP_NAME: Final[str] = "binding-reciprocity-grep"
-RULE_ANCHOR: Final[str] = "M10 bidirectional-binding §Notation"
+RULE_ANCHOR: Final[str] = "rules/bidirectional-binding.md §1 (standard notation)"
 
 
 @dataclass(frozen=True)

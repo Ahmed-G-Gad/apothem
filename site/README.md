@@ -191,7 +191,7 @@ Python package. Files carry no per-file license line; the root
   `node scripts/translation-sources.mjs` reports as stale can still depart from
   these rules; it is brought into line when its translation is updated.
 - **No JS/TS linter runs here by design.** The site ships no ESLint or Biome
-  config; Next 16 no longer bundles `next lint`. The TypeScript compiler
+  config, and Next has no lint command. The TypeScript compiler
   (`tsc`, via `next build`) is the type gate. Do not add `eslint-disable`
   directives — they reference a linter that is not installed. Where a native
   `<img>` is intentional over `next/image` (static-export SVGs), state the

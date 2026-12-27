@@ -296,16 +296,6 @@ _PLAN_SHAPED_MARKERS: Final[tuple[str, ...]] = (
     "phase output registry",
 )
 
-# Path fragments that mark a write as targeting a plans tree. Anchored to the
-# two recognized plans-tree stems — the canonical ``.apothem/plans`` and the
-# legacy ``.plans`` — so an unrelated ``docs/plans/roadmap.md`` (a bare
-# ``/plans/`` segment that is NOT a plans tree) does not trip the plan guard.
-_PLAN_PATH_MARKERS: Final[tuple[str, ...]] = (
-    ".apothem/plans/",
-    ".plans/",
-)
-
-
 #: Shell tool names a shell-command guard accepts. Claude Code names its tools
 #: ``Bash`` and ``PowerShell``; Qwen Code reports the runtime id
 #: ``run_shell_command``. Every one carries the command in ``tool_input.command``.
@@ -1439,79 +1429,9 @@ def _git_write_findings(command: str) -> list[str]:
     return findings
 
 
-def _is_project_local_plan_path(path: str, root: Path | None = None) -> bool:
-    """Tell whether *path* lies in the plans folder of the project at *root*."""
-    if not path:
-        return False
-    try:
-        candidate = Path(path).expanduser()
-        if not candidate.is_absolute():
-            base = root if root is not None else Path.cwd()
-            candidate = base / candidate
-        resolved = candidate.resolve()
-        # Anchor the "inside the project" test on the RESOLVED project root the
-        # hook runner already computed (run_hook_mode threads it through), not
-        # on Path.cwd(). When the hook fires with a cwd that differs from the
-        # project root, a cwd-anchored git-ascent misclassifies a legitimate
-        # ``.apothem/plans/`` write; the resolved root fixes that. When no root
-        # is supplied (direct callers), fall back to the git root of the cwd.
-        project_root = (
-            root.resolve() if root is not None else _nearest_git_root(Path.cwd())
-        )
-        resolved.relative_to(project_root)
-    except (OSError, RuntimeError, ValueError):
-        return False
-    # The canonical project-local plans tree is ``.apothem/plans/``; a legacy
-    # ``.plans/`` tree is still recognized as project-local (its upgrade path
-    # is ``apothem migrate-workspace``, surfaced elsewhere — this predicate
-    # only answers "is this a plans write inside the project").
-    parts = resolved.parts
-    if ".plans" in parts:
-        return True
-    return any(
-        parts[index] == ".apothem" and parts[index + 1] == "plans"
-        for index in range(len(parts) - 1)
-    )
-
-
-def _looks_plan_shaped(path: str, text: str, root: Path | None = None) -> bool:
-    """Tell whether a write outside the project's plans folder looks like a plan."""
-    if _is_project_local_plan_path(path, root):
-        return False
-    haystack = f"{path}\n{text}".lower().replace("\\", "/")
-    if any(marker in haystack for marker in _PLAN_PATH_MARKERS):
-        return True
-    return any(marker in haystack for marker in _PLAN_SHAPED_MARKERS)
-
-
 def _tool_string(tool_input: dict[str, object], key: str) -> str:
     value = tool_input.get(key)
     return value if isinstance(value, str) else ""
-
-
-def should_suppress_pretooluse_context(
-    event_name: str,
-    context_file: str,
-    payload: dict[str, object] | None,
-    root: Path | None = None,
-) -> bool:
-    """Tell whether a PreToolUse message has nothing to say about this call.
-
-    This concerns only the advice in the context. The hooks that check something
-    run either way.
-
-    Args:
-        event_name: The hook event in Claude Code's spelling.
-        context_file: The message file that would be shown.
-        payload: The hook's JSON input, or None when there was none to read.
-        root: The project's root, for a relative target. None finds it with
-            :func:`target_project_root`; the process's own folder may be another one.
-
-    Returns:
-        True when the guard has nothing to say about this call.
-    """
-    project_root = root if root is not None else target_project_root(payload)
-    return guard_values(event_name, context_file, payload, project_root) is None
 
 
 def guard_values(
@@ -1661,11 +1581,6 @@ def _only_searches(command: str) -> bool:
     return searches
 
 
-def _has_eval_primitive(text: str) -> bool:
-    """True when *text* contains a dynamic-eval or unsafe-deserialization primitive."""
-    return bool(_eval_primitives(text))
-
-
 def _eval_primitives(text: str) -> list[str]:
     """The distinct eval / unsafe-deserialization constructs in *text*."""
     found: list[str] = []
@@ -1680,16 +1595,6 @@ def _eval_primitives(text: str) -> list[str]:
         if len(found) >= 3:
             break
     return found
-
-
-def _leaks_plan_terms(text: str) -> bool:
-    """True when *text* carries a plan-internal identifier that must not ship.
-
-    Scans the proposed content for the bracketed task/mandate id shape and the
-    phase-campaign name shape. Empty text (no content to inspect) never trips
-    the guard, so a bare Write of an empty file stays silent.
-    """
-    return bool(_plan_terms(text or ""))
 
 
 def compose_context(message: str, payload: dict[str, object] | None) -> str:

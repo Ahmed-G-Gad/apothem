@@ -355,7 +355,7 @@ Antigravity has a plugin directory convention
 (`~/.gemini/config/plugins/apothem/`), but that tree is
 **engine-materialized**, not a standalone-installable bundle: the `plugin.json`
 and every cohort beneath it are written by `apothem install`, not shipped as a
-pre-built plugin an operator installs by itself. There is no Apothem-distributed
+pre-built plugin a user installs by itself. There is no Apothem-distributed
 plugin-alone install path for this harness; everything requires the full
 `apothem install --harness antigravity` engine run.
 

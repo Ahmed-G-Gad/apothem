@@ -10,26 +10,26 @@ Lean ingestion (CM-12a, CM-24B): extract requirements into a compact numbered li
     recommendation: recommended — cites class 5 rule citation: `commands/plan-spec.md` Inquiry Cadence and Phase 6 (the canonical mechanism for transforming raw input into spec-grade prose) and class 6 observed-state: empty prose produces vague plans that fail downstream conformity checks.
     default-pointer: Run guided elicitation — safe because the Forge produces a structurally-decomposed specification that downstream generation consumes without ambiguity.
   - `Type a minimal description now`:
-    rationale: User supplies the description via Other-text; generation operates on the operator-provided minimal input directly.
+    rationale: User supplies the description via Other-text; generation operates on the user-provided minimal input directly.
     recommendation: acceptable
     default-pointer: Run guided elicitation — minimal-description input may produce vague phase decomposition; the Forge protocol surfaces the gaps the minimal input leaves implicit.
   - `Abort until prose is supplied`:
-    rationale: Halts generation; the next invocation waits for the operator to supply prose at the canonical path.
+    rationale: Halts generation; the next invocation waits for the user to supply prose at the canonical path.
     recommendation: acceptable
     default-pointer: Run guided elicitation — aborting forces a re-bootstrap; running the elicitation protocol produces the prose in the same session.
   `multiSelect: false`.
 - Identify Mode, Seriousness, Domain from flags / prose / user.
 - [OVERHAUL mode]: verify a target project or corpus exists. If no project context is available, invoke the structured-inquiry channel: question `Which target project / corpus should the overhaul plan operate on?`; header `Target repo`; options:
   - `Current working directory (Recommended)`:
-    rationale: Uses the CWD as the target repository root, matching the operator's invocation context.
-    recommendation: recommended — cites class 6 observed-state: the operator invoked the command from a specific directory, indicating that directory is the intended target.
-    default-pointer: Current working directory — safe because the CWD is the operator's explicit invocation context and reflects their immediate intent.
+    rationale: Uses the CWD as the target repository root, matching the user's invocation context.
+    recommendation: recommended — cites class 6 observed-state: the user invoked the command from a specific directory, indicating that directory is the intended target.
+    default-pointer: Current working directory — safe because the CWD is the user's explicit invocation context and reflects their immediate intent.
   - `Path I will specify`:
-    rationale: User supplies a repository path via Other-text; generation operates on the operator-named alternative.
+    rationale: User supplies a repository path via Other-text; generation operates on the user-named alternative.
     recommendation: acceptable
     default-pointer: Current working directory — out-of-context paths require additional verification; the CWD is the immediately-verified target.
   - `Abort until a repository is set up`:
-    rationale: Halts generation; the next invocation waits for the operator to set up a target repository.
+    rationale: Halts generation; the next invocation waits for the user to set up a target repository.
     recommendation: acceptable
     default-pointer: Current working directory — aborting forces a re-bootstrap; the CWD path is the immediately-resumable target.
   `multiSelect: false`.

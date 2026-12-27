@@ -83,7 +83,7 @@ from apothem.conformity._safe_open import (
 )
 
 GREP_NAME: Final[str] = "workflow-concurrency-grep"
-RULE_ANCHOR: Final[str] = "workflow concurrency + per-job timeouts"
+RULE_ANCHOR: Final[str] = "rules/production-ready-prs-surfaces.md §5 (CI discipline)"
 
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2

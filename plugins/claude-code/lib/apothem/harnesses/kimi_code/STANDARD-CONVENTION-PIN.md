@@ -239,7 +239,7 @@
   at 2.10.2), which for a plain terminal session is the folder Kimi Code was
   started in. The pages read 2026-12-22 still name the same four files and
   still do not rank the two project files. The adapter keeps
-  writing the project-root `AGENTS.md` managed block (operator prose outside
+  writing the project-root `AGENTS.md` managed block (user prose outside
   the sentinels is preserved).
 - Configuration: `~/.kimi-code/config.toml` (runtime settings) and
   `~/.kimi-code/tui.toml` (terminal UI), both moving with `KIMI_CODE_HOME`,
@@ -262,10 +262,10 @@
   and `.agents/skills/` (`SKILL.md` folders). The adapter writes Apothem's
   skills, and its commands wrapped as skills, to `<project>/.kimi-code/skills/`
   (native). It never writes `.agents/skills/`: that folder is shared with other
-  tools, so a write there would reach them too. Operator-authored skills with
+  tools, so a write there would reach them too. User-authored skills with
   other names beside Apothem's in `.kimi-code/skills/` are kept on install,
   update and uninstall. A skill whose name matches an Apothem skill is
-  replaced: install and update overwrite its directory (a file of the operator
+  replaced: install and update overwrite its directory (a file of the user
   skill that Apothem's skill lacks is gone) and uninstall removes it, each after
   a timestamped copy under `~/.apothem/backups/`. The install prints no
   collision notice, and `tests/unit/test_kimi_code_native_skills.py` pins this
@@ -273,7 +273,7 @@
   `<name>.md` file at the top of a skills folder registers as a skill (a
   `<name>/SKILL.md` folder wins over it). The adapter writes only folders, and
   the manifest's `exclude` list keeps `README.md` and `AGENTS.md` out, so it
-  puts no loose `.md` file there. From 2.10.1 an operator can turn a skill off,
+  puts no loose `.md` file there. From 2.10.1 a user can turn a skill off,
   Apothem's included, with a `[[skills.config]]` entry in `config.toml` that
   names it by `name` or by absolute `path` and sets `enabled = false`; the file
   stays in place. A source directory inside a Git repository resolves to that
@@ -336,7 +336,7 @@
   by the `moonshot_fetch` and `moonshot_search` services in `config.toml`
   (tools reference and configuration page, re-read 2026-12-22; the tool list
   is the same 23 names as on 2026-10-27).
-- Model family: vendor-pinned and selected through the operator's own Kimi Code
+- Model family: vendor-pinned and selected through the user's own Kimi Code
   configuration; the adapter authors no model id.
 
 ## Tool Presence Signals

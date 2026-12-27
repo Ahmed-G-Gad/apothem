@@ -119,7 +119,7 @@ top-level `.github/README.md` would, and none exists.
   seven-day cooldown (the cutoff also written there), so CI tests those versions
   until `python scripts/dev/refresh_ci_locks.py` regenerates them;
   `pip-audit.yml` resolves the newest allowed versions each week as the early
-  warning. `scripts/dev/check_pip_pin_drift.py` (rule d) fails the build on any
+  warning. `scripts/dev/check_pip_pin_drift.py` (rule c) fails the build on any
   other `pip install` that OpenSSF Scorecard would count as unpinned, except the
   npm shim's engine-prerequisite install. A `setup-python` step with
   `cache: pip` names the locks its job installs in `cache-dependency-path`, one

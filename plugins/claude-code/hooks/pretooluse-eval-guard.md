@@ -2,7 +2,7 @@ Dynamic-eval / unsafe-deserialization guard — advisory prompt-injection defens
 
 > Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI.
 
-This guard is ADVISORY, not a correctness gate. It surfaces a flagged construct for the operator's decision; it never rewrites code on its own and never blocks on a false positive without a confirmation step. Its purpose is to intercept the prompt-injection and unsafe-eval attack surface before a construct that evaluates untrusted or model-derived input lands in the codebase, per the security-conscious-code discipline (no `eval` / `exec` on untrusted input).
+This guard is ADVISORY, not a correctness gate. It surfaces a flagged construct for the user's decision; it never rewrites code on its own and never blocks on a false positive without a confirmation step. Its purpose is to intercept the prompt-injection and unsafe-eval attack surface before a construct that evaluates untrusted or model-derived input lands in the codebase, per the security-conscious-code discipline (no `eval` / `exec` on untrusted input).
 
 ## Scope
 
@@ -30,7 +30,7 @@ Every option carries `default-pointer: no-default: user decision required` — t
 
 ## Fail-disposition
 
-Two layers govern failure. (a) The Python dispatcher at `hooks/dispatch.py` is fail-open: a hook error — the inspection itself fails to complete, or any Python exception inside the predicate — converts to a structured failure envelope on stdout and the tool call proceeds, so a harness error never silently blocks it. (b) The assistant's interpretation of this context is fail-closed on a detected construct: when the scan flags a dynamic-evaluation or unsafe-deserialization primitive on untrusted input, the directive is to surface it through the structured-inquiry channel and let the operator decide before the construct lands. The two layers are non-redundant: the dispatcher protects the runtime, this context protects the security discipline, which is enforced mechanically in CI and pre-commit (`bare_except_grep` and the security matchers).
+Two layers govern failure. (a) The Python dispatcher at `hooks/dispatch.py` is fail-open: a hook error — the inspection itself fails to complete, or any Python exception inside the predicate — converts to a structured failure envelope on stdout and the tool call proceeds, so a harness error never silently blocks it. (b) The assistant's interpretation of this context is fail-closed on a detected construct: when the scan flags a dynamic-evaluation or unsafe-deserialization primitive on untrusted input, the directive is to surface it through the structured-inquiry channel and let the user decide before the construct lands. The two layers are non-redundant: the dispatcher protects the runtime, this context protects the security discipline, which is enforced mechanically in CI and pre-commit (`bare_except_grep` and the security matchers).
 
 ## Non-matching writes
 
@@ -40,7 +40,7 @@ No action. The guard is scoped to the dynamic-evaluation and unsafe-deserializat
 
 <!-- The only text this guard injects when it fires; placeholders are filled by hooks/emit_hook_context.py. -->
 
-Dynamic evaluation or unsafe deserialization in {path}: {primitives}. If its input can come from a model, a tool result or the network, ask the operator before it lands; the recommended fix is a non-evaluating equivalent (dispatch table, argument-vector subprocess, safe loader).
+Dynamic evaluation or unsafe deserialization in {path}: {primitives}. If its input can come from a model, a tool result or the network, ask the user before it lands; the recommended fix is a non-evaluating equivalent (dispatch table, argument-vector subprocess, safe loader).
 
 ## Bindings
 

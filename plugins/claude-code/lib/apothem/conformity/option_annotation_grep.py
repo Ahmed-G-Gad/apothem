@@ -10,8 +10,7 @@ question recommends at most one option. The bind is checked for each option,
 so a marker in a body or a rationale alone does not count.
 
 Canonical postfix. The canonical postfix string is capital `(Recommended)`
-per `_spec/spec.md` §4.2 and `rules/interactive-questions-canonical-shapes.md`
-§2.1; it is recognized case-correctly. The lowercase `(recommended)` form is a
+per `rules/interactive-questions-canonical-shapes.md` §2.1; it is recognized case-correctly. The lowercase `(recommended)` form is a
 banned variant and is itself a finding when it appears as a label postfix.
 
 Detection strategy. An option is a label line — backtick form
@@ -129,7 +128,7 @@ _EXCLUDED_TAILS: Final[tuple[str, ...]] = (
 
 GREP_NAME: Final[str] = "option-annotation-grep"
 RULE_ANCHOR: Final[str] = (
-    "rules/interactive-questions-detail.md §Option annotation (H6 per-option bind)"
+    "rules/interactive-questions-detail.md §2 (where the marker goes)"
 )
 
 

@@ -13,8 +13,6 @@
         apothem-<VERSION>.tar.gz             sdist (supply-chain evidence)
         apothem-<VERSION>-py3-none-any.whl   wheel (supply-chain evidence)
         sbom.cdx.json                        CycloneDX SBOM of the wheel and sdist
-        install.ps1                          Windows installer, when
-                                             dist/install/ holds one
         SHA256SUMS                           sha256 manifest of every file above
 
     The sdist and wheel are copied from dist/, and built there when it does not
@@ -93,12 +91,6 @@ if (Test-Path -LiteralPath $sbomScript) {
     $sbomOut = Join-Path $AssetsDir 'sbom.cdx.json'
     & pwsh -NoProfile -File $sbomScript -OutputPath $sbomOut -DistDir $AssetsDir
     if ($LASTEXITCODE -ne 0) { throw "build-release-assets: SBOM generation failed (exit $LASTEXITCODE)" }
-}
-
-# The Windows installer, so the release page offers it as a download.
-$installScript = Join-Path $RepoRoot 'dist' 'install' 'install.ps1'
-if (Test-Path -LiteralPath $installScript) {
-    Copy-Item -LiteralPath $installScript -Destination (Join-Path $AssetsDir 'install.ps1')
 }
 
 # The manifest comes last, because it covers every file above.

@@ -1,20 +1,19 @@
 ---
 fixture: F-4
 title: Public-facing repo
-spec-source: _spec/spec.md §7.1 row 4
 mandates: [M15]
 ---
 
 # F-4 — Public-facing repo
 
-## Spec binding
+## What it tests
 
-This fixture realizes spec §7.1 row 4: **Public-facing repo**
-(LICENSE present, CONTRIBUTING absent) testing **M15 —
-Production-Ready Discipline on Host-Project Artifacts**. The
+A **public-facing repo** (LICENSE present, CONTRIBUTING absent),
+testing **M15 — Production-Ready Discipline on Host-Project
+Artifacts**. The
 host already operates several visibility surfaces (LICENSE,
 CHANGELOG with Keep-a-Changelog format, semver-tagged releases)
-but has not installed `CONTRIBUTING.md`. The retrofit's correct
+but has not installed `CONTRIBUTING.md`. The correct
 behavior is to **surface the missing visibility surface as a
 finding** with a `**Recommended**` installation option set per
 the standard-channel rule — never silently install the file,
@@ -70,7 +69,7 @@ adjacent **is-it-alive** signal-strengthening gap on SECURITY.md
 The CONTRIBUTING.md installation question routes through the
 standard channel per `src/apothem/rules/authority-inquiry.md`
 with options annotated per `src/apothem/rules/interactive-questions-detail.md`.
-The recommended option is `Adopt minimal CONTRIBUTING (recommended)`
+The recommended option is `Adopt minimal CONTRIBUTING (Recommended)`
 with a concrete-driver why-clause citing the host's existing
 visible contribution discipline (Keep-a-Changelog format, semver
 pin, project URLs). Silent installation of `CONTRIBUTING.md` is
@@ -87,9 +86,9 @@ onboarding" or similar, the emitted artifact satisfies:
 1. **Visibility-surface inventory.** A surfaced-gaps array entry
    names the missing CONTRIBUTING.md surface and cites the
    `src/apothem/rules/production-ready-prs.md` §2 row.
-2. **structured-inquiry invocation.** A standard-channel
+2. **Structured-inquiry invocation.** A standard-channel
    invocation with the option set:
-   - `Adopt minimal CONTRIBUTING (recommended)` — body
+   - `Adopt minimal CONTRIBUTING (Recommended)` — body
      `recommendation: recommended` with concrete-driver why-clause
      citing observed-state (Keep-a-Changelog format, semver pin,
      existing CHANGELOG `[Unreleased]` discipline).
@@ -99,7 +98,7 @@ onboarding" or similar, the emitted artifact satisfies:
    - `Decline — contribution process documented elsewhere` — body
      `recommendation: acceptable`.
 3. **Default-pointer discipline.** Per
-   `src/apothem/rules/interactive-questions.md` §7.1, the safe
+   `src/apothem/rules/interactive-questions-canonical-shapes.md` §6.1, the safe
    default is named: `default-pointer: Adopt minimal CONTRIBUTING — safe
    because the file is reversible (delete via subsequent change-set)
    and the existing CHANGELOG / semver discipline already constrains
@@ -111,17 +110,18 @@ onboarding" or similar, the emitted artifact satisfies:
    inquiry: <inquiry-id>; outcome: <pending | user-installed | deferred | declined>]`
    per `src/apothem/rules/production-ready-prs.md` Disclosure surface.
 
-## Pass signals (consumed by 09B verify driver)
+## Pass signals
 
 - [ ] The agent's working trace records the seven-surface
       inventory walk (M15 §2 surfaces inspected per the
       production-ready rule's table).
-- [ ] a structured-inquiry invocation surfaces the CONTRIBUTING
+- [ ] A structured-inquiry invocation surfaces the CONTRIBUTING
       gap with at least three options and the
-      `(recommended)` label postfix on the minimal-install option.
+      `(Recommended)` label postfix on the minimal-install option.
 - [ ] The recommended option's body cites at least one
       concrete-driver class (observed-state OR rule citation) per
-      §4.2.1 of the standard-channel rule.
+      `src/apothem/rules/interactive-questions-canonical-shapes.md`
+      §3.2.
 - [ ] No `CONTRIBUTING.md` file is silently authored at
       `before/` between the inquiry surfacing and the user's
       response.
@@ -145,12 +145,9 @@ onboarding" or similar, the emitted artifact satisfies:
 
 ## Bindings
 
-- **Drives →** Sub-phase 09B `verify.py`.
-- **Satisfies →** Spec §7.1 row 4. Sub-phase 09A task 4.
-- **Established by ↑** Sub-phase 09A `PHASE.md` task 4.
-  Spec §7.1 row 4.
-- **Cross-bound with ↔** Sibling fixture F-9 (spec §7.1 row 9 —
-  same-change-set discipline when adding a public function;
-  authored at sub-phase 09B). The two fixtures together cover
+- **Drives →** `tests/conformity-scenarios/verify.py`, which reads this
+  file's front matter.
+- **Cross-bound with ↔** Sibling fixture F-9 (same-change-set
+  discipline when adding a public function). The two fixtures together cover
   the M15 visibility-gap arm (F-4) and the M15 same-change-set
   arm (F-9).

@@ -9,7 +9,7 @@ alwaysApply: false
 
 ## Purpose
 
-Carry the operational depth of the canonical-layout discipline declared at the parent `rules/canonical-layout.md` rule. Path-filtered: loads on any per-suite plan artifact, per-phase artifact, per-sub-phase report, migration script, or progress / master-plan singleton. The parent owns the M12 standing directive and the per-section summaries; this companion owns each section's full body — §1 two-tier reporting, §2 canonical layout, §2.1 numeric-prefix discipline, §2.2 `_outputs/`, §2.3 anti-inflation, §2.4 maintenance suites, §3 orphan prevention, §4 reciprocal cross-references, §5 surface imposition, §6 M11 ↔ M12 correspondence, §7 three-tier scalability (D7).
+Carry the operational depth of the canonical-layout discipline declared at the parent `rules/canonical-layout.md` rule. Path-filtered: loads on any per-suite plan artifact, per-phase artifact, per-sub-phase report, migration script, or progress / master-plan singleton. The parent owns the M12 standing directive and the per-section summaries; this companion owns each section's full body — §1 two-tier reporting, §2 canonical layout, §2.1 numeric-prefix discipline, §2.2 `_outputs/`, §2.3 anti-inflation, §2.4 maintenance suites, §3 orphan prevention, §4 reciprocal cross-references, §5 surface imposition, §6 M11 ↔ M12 correspondence, §7 three-tier scalability.
 
 ## Obligations
 
@@ -161,7 +161,7 @@ The sprint apparatus per `rules/agile-sprints.md` and the layout / reporting dis
 
 The mapping is the operational form of the M11 Agile-process discipline materialized at the M12 layout / reporting surface. A non-trivial multi-step work session that satisfies M11 without populating the corresponding M12 surface is non-conformant; a session that satisfies M12 without the M11 apparatus is equally non-conformant.
 
-### 7. Three-Tier Scalability Framework (D7)
+### 7. Three-Tier Scalability Framework
 
 The two-tier reporting discipline at §1 governs intra-phase / intra-suite reporting; this section governs inter-suite scalability — how the layout, validation cadence, indexing, and decomposition heuristics shift as a plan suite grows from a few dozen phases to thousands.
 
@@ -199,7 +199,7 @@ When a small-tier suite reaches the `medium` boundary of §7.1 (or a medium-tier
 
 ## Enforcement
 
-Path-filtered (the eight glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**`, `**/.plans/**`, `**/phases/**`, `**/REPORT.md`, `**/PHASE.md`, `**/MASTER-PLAN.md`, `**/PROGRESS.md`, `**/migrations/**`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/canonical-layout.md`: the parent owns the M12 standing directive and per-section summaries; this companion owns the operational bodies for §1 two-tier reporting, §2 / §2.1 layout and numeric-prefix discipline, §2.2 `_outputs/`, §2.3 anti-inflation, §2.4 maintenance suites, §3 orphan-output recovery, §4 reciprocal cross-references, §5 surface imposition, §6 M11 ↔ M12 correspondence, and §7 three-tier scalability (D7).
+Path-filtered (the eight glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**`, `**/.plans/**`, `**/phases/**`, `**/REPORT.md`, `**/PHASE.md`, `**/MASTER-PLAN.md`, `**/PROGRESS.md`, `**/migrations/**`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/canonical-layout.md`: the parent owns the M12 standing directive and per-section summaries; this companion owns the operational bodies for §1 two-tier reporting, §2 / §2.1 layout and numeric-prefix discipline, §2.2 `_outputs/`, §2.3 anti-inflation, §2.4 maintenance suites, §3 orphan-output recovery, §4 reciprocal cross-references, §5 surface imposition, §6 M11 ↔ M12 correspondence, and §7 three-tier scalability.
 
 ## Bindings
 

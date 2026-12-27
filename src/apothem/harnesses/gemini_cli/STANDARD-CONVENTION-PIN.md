@@ -54,7 +54,7 @@
   Notification).
   Apothem keeps its hook prose as support material under
   `<project>/.gemini/.apothem/support/` and registers no native hooks (the
-  operator owns `settings.json`).
+  user owns `settings.json`).
 - Skills (re-read 2026-11-28): built-in, extension, user (`~/.gemini/skills/` or `~/.agents/skills/`),
   and workspace (`.gemini/skills/` or `.agents/skills/`, the `.agents` alias
   taking precedence) tiers, each a `SKILL.md` folder. Apothem installs to

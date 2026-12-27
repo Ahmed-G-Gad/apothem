@@ -1609,7 +1609,7 @@ def _validate_question(index: int, question: dict[str, object]) -> list[Finding]
                     f"single-select question offers {len(substantive)} "
                     "substantive options but marks none (Recommended); the "
                     "option-annotation discipline advises marking the "
-                    "recommended option so the operator sees the agent's "
+                    "recommended option so the user sees the agent's "
                     "evaluation"
                 ),
             )
@@ -2771,16 +2771,6 @@ _PLAN_SHAPED_MARKERS: Final[tuple[str, ...]] = (
     "phase output registry",
 )
 
-# Path fragments that mark a write as targeting a plans tree. Anchored to the
-# two recognized plans-tree stems — the canonical ``.apothem/plans`` and the
-# legacy ``.plans`` — so an unrelated ``docs/plans/roadmap.md`` (a bare
-# ``/plans/`` segment that is NOT a plans tree) does not trip the plan guard.
-_PLAN_PATH_MARKERS: Final[tuple[str, ...]] = (
-    ".apothem/plans/",
-    ".plans/",
-)
-
-
 #: Shell tool names a shell-command guard accepts. Claude Code names its tools
 #: ``Bash`` and ``PowerShell``; Qwen Code reports the runtime id
 #: ``run_shell_command``. Every one carries the command in ``tool_input.command``.
@@ -3914,79 +3904,9 @@ def _git_write_findings(command: str) -> list[str]:
     return findings
 
 
-def _is_project_local_plan_path(path: str, root: Path | None = None) -> bool:
-    """Tell whether *path* lies in the plans folder of the project at *root*."""
-    if not path:
-        return False
-    try:
-        candidate = Path(path).expanduser()
-        if not candidate.is_absolute():
-            base = root if root is not None else Path.cwd()
-            candidate = base / candidate
-        resolved = candidate.resolve()
-        # Anchor the "inside the project" test on the RESOLVED project root the
-        # hook runner already computed (run_hook_mode threads it through), not
-        # on Path.cwd(). When the hook fires with a cwd that differs from the
-        # project root, a cwd-anchored git-ascent misclassifies a legitimate
-        # ``.apothem/plans/`` write; the resolved root fixes that. When no root
-        # is supplied (direct callers), fall back to the git root of the cwd.
-        project_root = (
-            root.resolve() if root is not None else _nearest_git_root(Path.cwd())
-        )
-        resolved.relative_to(project_root)
-    except (OSError, RuntimeError, ValueError):
-        return False
-    # The canonical project-local plans tree is ``.apothem/plans/``; a legacy
-    # ``.plans/`` tree is still recognized as project-local (its upgrade path
-    # is ``apothem migrate-workspace``, surfaced elsewhere — this predicate
-    # only answers "is this a plans write inside the project").
-    parts = resolved.parts
-    if ".plans" in parts:
-        return True
-    return any(
-        parts[index] == ".apothem" and parts[index + 1] == "plans"
-        for index in range(len(parts) - 1)
-    )
-
-
-def _looks_plan_shaped(path: str, text: str, root: Path | None = None) -> bool:
-    """Tell whether a write outside the project's plans folder looks like a plan."""
-    if _is_project_local_plan_path(path, root):
-        return False
-    haystack = f"{path}\n{text}".lower().replace("\\", "/")
-    if any(marker in haystack for marker in _PLAN_PATH_MARKERS):
-        return True
-    return any(marker in haystack for marker in _PLAN_SHAPED_MARKERS)
-
-
 def _tool_string(tool_input: dict[str, object], key: str) -> str:
     value = tool_input.get(key)
     return value if isinstance(value, str) else ""
-
-
-def should_suppress_pretooluse_context(
-    event_name: str,
-    context_file: str,
-    payload: dict[str, object] | None,
-    root: Path | None = None,
-) -> bool:
-    """Tell whether a PreToolUse message has nothing to say about this call.
-
-    This concerns only the advice in the context. The hooks that check something
-    run either way.
-
-    Args:
-        event_name: The hook event in Claude Code's spelling.
-        context_file: The message file that would be shown.
-        payload: The hook's JSON input, or None when there was none to read.
-        root: The project's root, for a relative target. None finds it with
-            :func:`target_project_root`; the process's own folder may be another one.
-
-    Returns:
-        True when the guard has nothing to say about this call.
-    """
-    project_root = root if root is not None else target_project_root(payload)
-    return guard_values(event_name, context_file, payload, project_root) is None
 
 
 def guard_values(
@@ -4136,11 +4056,6 @@ def _only_searches(command: str) -> bool:
     return searches
 
 
-def _has_eval_primitive(text: str) -> bool:
-    """True when *text* contains a dynamic-eval or unsafe-deserialization primitive."""
-    return bool(_eval_primitives(text))
-
-
 def _eval_primitives(text: str) -> list[str]:
     """The distinct eval / unsafe-deserialization constructs in *text*."""
     found: list[str] = []
@@ -4155,16 +4070,6 @@ def _eval_primitives(text: str) -> list[str]:
         if len(found) >= 3:
             break
     return found
-
-
-def _leaks_plan_terms(text: str) -> bool:
-    """True when *text* carries a plan-internal identifier that must not ship.
-
-    Scans the proposed content for the bracketed task/mandate id shape and the
-    phase-campaign name shape. Empty text (no content to inspect) never trips
-    the guard, so a bare Write of an empty file stays silent.
-    """
-    return bool(_plan_terms(text or ""))
 
 
 def compose_context(message: str, payload: dict[str, object] | None) -> str:
@@ -7073,9 +6978,8 @@ from pathlib import Path
 from typing import Final
 
 #: The Apothem-owned shared working-directory name. The sole canonical
-#: project-local plans home is ``<project-root>/.apothem/plans``. The legacy
-#: ``<project-root>/.plans`` layout is no longer canonical; users upgrade an
-#: existing ``.plans`` tree via ``apothem migrate-workspace``.
+#: project-local plans home is ``<project-root>/.apothem/plans``;
+#: ``apothem migrate-workspace`` moves a ``<project-root>/.plans`` tree there.
 _APOTHEM_SUBTREE: Final[str] = ".apothem"
 _PLANS_CHILD: Final[str] = "plans"
 
@@ -7289,13 +7193,12 @@ def canonical_plans_dir(project_root: Path) -> Path:
 
     Apothem keeps its working state in a single shared
     ``<project-root>/.apothem`` directory; the sole canonical plans tree is
-    ``<project-root>/.apothem/plans``. The legacy ``<project-root>/.plans``
-    layout is no longer canonical — users upgrade an existing ``.plans``
-    tree via ``apothem migrate-workspace``.
+    ``<project-root>/.apothem/plans``. ``apothem migrate-workspace`` moves a
+    ``<project-root>/.plans`` tree there.
 
-    The project-root resolution itself (git-ascent + CWD walk via
-    :func:`resolve_project_root`) is unchanged; this helper only names the
-    canonical plans location beneath an already-resolved root. The path is
+    :func:`resolve_project_root` finds the root (git ascent, then a walk up
+    from the working folder); this helper only names the canonical plans
+    location beneath it. The path is
     computed purely; no filesystem access occurs and no directory is created.
 
     Args:
@@ -7312,7 +7215,7 @@ def is_canonical_project_plans_dir(candidate: Path, project_root: Path) -> bool:
 
     The sole canonical project-local plans directory is
     ``<project-root>/.apothem/plans``. Any other plans-shaped directory — a
-    legacy ``<project-root>/.plans``, a stray ``.plans`` nested elsewhere, or an
+    ``<project-root>/.plans``, a stray ``.plans`` nested elsewhere, or an
     ``.apothem/plans`` under a different root such as a harness-config root or
     the user home — is NOT canonical and remains subject to the global-plans
     deny.
@@ -8317,13 +8220,13 @@ advisory instead:
   or unparseable override falls back to the setting, so a typo can never
   silently disable the tracker.
 
-**Advisory shape.** The tracker emits a `systemMessage` for the operator (the
+**Advisory shape.** The tracker emits a `systemMessage` for the user (the
 session is growing; at the second mark, compact at the next break or start a
 fresh session; with an expired prompt cache, start a fresh session) plus
 `additionalContext` asking the assistant to externalize in-conversation state
 (the active plan's PROGRESS.md Resumption Contract and PLAN-NOTES.md, or a short
 plan under `<project-root>/.apothem/plans/` when no suite is active). Compaction
-stays the operator's call, so the assistant-facing text never asks the assistant
+stays the user's call, so the assistant-facing text never asks the assistant
 to compact. At most the `context.advisory_limit` setting (default 2) advisories fire per
 compaction cycle: 1 keeps only the first that comes due, and with a measured
 context the second-mark advisory always ends the cycle.
@@ -8410,11 +8313,10 @@ Call-time `(Recommended)`-marker guard for `AskUserQuestion` tool calls.
 > opt-in (`APOTHEM_CONFORMITY_STRICT=1` or `--strict`) escalates
 > well-formedness violations to a block.
 
-This guard closes the previously documented-but-unenforced call-time gap in the
-`(Recommended)` interactive-question guarantee. The option-annotation matchers
-(`conformity/option_annotation_grep.py`) scan committed `*.md` artifacts only;
-nothing inspected the LIVE `AskUserQuestion` tool payload at the moment the
-agent asks the operator. This dispatch-routed `PreToolUse` handler
+This guard checks the `(Recommended)` interactive-question guarantee at call
+time. The option-annotation matchers (`conformity/option_annotation_grep.py`)
+scan committed `*.md` artifacts only; the LIVE `AskUserQuestion` tool payload
+exists only at the moment the agent asks the user. This dispatch-routed `PreToolUse` handler
 (`hooks/askuserquestion_validator.py`) inspects the live payload — the
 `questions` array, each question's `options[].label` and `multiSelect` — and
 validates marker well-formedness against the canonical rule at
@@ -8466,7 +8368,7 @@ nudge) escalate to `permissionDecision: deny` with the findings as the reason.
 **Fail-disposition.** Fail-open. Any exception inside the validator — a
 malformed payload, a shapeless `questions` array, an unexpected option type —
 yields an empty (allow) envelope, so a validator error never crashes the
-operator's question. The dispatcher's outer boundary is fail-open too: a
+user's question. The dispatcher's outer boundary is fail-open too: a
 dispatch error converts to a structured failure envelope on stdout and the
 question proceeds.
 
@@ -8485,9 +8387,9 @@ This guard surfaces the Plans-Locality discipline at the shell-redirection
 surface so a shell-redirected write does not bypass the Write-route guard. It
 reports a redirection that would land a plan outside the sole canonical
 project-local plans tree `<project-root>/.apothem/plans/` and recommends a
-redirection; the operator decides. A legacy `<project-root>/.plans/` tree is no
-longer canonical; the session-start bootstrap recommends upgrading it to `.apothem/plans/` (operators
-upgrade it via `apothem migrate-workspace`). Mechanical enforcement of
+redirection; the user decides. For a project that holds a
+`<project-root>/.plans/` tree, the session-start bootstrap recommends
+`apothem migrate-workspace`, which moves it to `.apothem/plans/`. Mechanical enforcement of
 Plans-Locality runs in CI and pre-commit via the strict conformity corpus gate
 (`no_global_plans_grep`), not at this tool call.
 
@@ -8530,7 +8432,7 @@ applies the same path-classification predicate as
 
 **Action — redirect-required path.**
 
-Invoke the structured-inquiry channel using the canonical Plans-Locality option-set at `rules/interactive-questions-canonical-shapes.md` §5.9.1 (the 2-option redirect-required variant; Bash-tool label form: `rewrite-redirect-to-project-plans` / `cancel`). Substitute the actual rejected path and resolved project root at invocation time. The recommended option redirects the shell-redirected write to the canonical project-local plans tree `<project-root>/.apothem/plans/`; the operator decides.
+Invoke the structured-inquiry channel using the canonical Plans-Locality option-set at `rules/interactive-questions-canonical-shapes.md` §5.9.1 (the 2-option redirect-required variant; Bash-tool label form: `rewrite-redirect-to-project-plans` / `cancel`). Substitute the actual rejected path and resolved project root at invocation time. The recommended option redirects the shell-redirected write to the canonical project-local plans tree `<project-root>/.apothem/plans/`; the user decides.
 
 Recursion-self case: when the resolved project root IS the Apothem source repo itself, the redirection IS canonical. Pass through silently. The recursion case is the ONLY allowed shell-redirect path under the apothem-source-repo plans tree `.apothem/plans/`.
 
@@ -8580,7 +8482,7 @@ stdout and the Bash call proceeds, so a harness error never silently blocks the
 tool call. (b) The assistant's interpretation of this context is fail-closed on
 a detected verdict: when the scan returns redirect-required or soft-flag, the
 directive is to surface the redirection via the structured-inquiry channel and
-let the operator decide before re-issuing the command. The two layers are
+let the user decide before re-issuing the command. The two layers are
 non-redundant: the dispatcher protects the runtime, this context protects the
 Plans-Locality discipline. The Plans-Locality invariant itself is enforced
 mechanically in CI and pre-commit via the strict conformity corpus gate
@@ -8590,7 +8492,7 @@ mechanically in CI and pre-commit via the strict conformity corpus gate
 
 <!-- The only text this guard injects when it fires; placeholders are filled by hooks/emit_hook_context.py. -->
 
-Plans locality ({verdict}): this command writes {targets}, outside this project's plans tree `{plans_dir}`. Ask the operator whether to redirect the output there (recommended) or run it as written.
+Plans locality ({verdict}): this command writes {targets}, outside this project's plans tree `{plans_dir}`. Ask the user whether to redirect the output there (recommended) or run it as written.
 
 ## Bindings
 
@@ -8630,7 +8532,7 @@ Scan the message / name / annotation argument of every git-write command (commit
 - Subject-line patterns: any subject containing an agent-authorship marker (`[claude]`, `[gpt]`, `[ai]`, `🤖`, `Generated by:`, `From: <agent>`).
 - Author / committer field manipulation: detect `git -c user.email=…` overrides where the override targets a non-human address (`noreply@anthropic.com`, `noreply@openai.com`, `<bot>@…`).
 
-On hit: STOP. Strip the agent-attribution and re-issue without it. The sole authorship surface git resolves at commit time is the operator's own identity, per `rules/production-ready-prs.md` §6 Human-only authorship. The agent acts as an instrument the operator wields; never as a co-author of record.
+On hit: STOP. Strip the agent-attribution and re-issue without it. The sole authorship surface git resolves at commit time is the user's own identity, per `rules/production-ready-prs.md` §6 Human-only authorship. The agent acts as an instrument the user wields; never as a co-author of record.
 
 **Carve-out — legitimate product / runtime references.** Subject lines and body text that reference a product or runtime by name (e.g., "Claude Code never stalls", "harness honors Claude Code's hook contract", `CLAUDE_PROJECT_DIR`) are descriptions of the product, not authorship signals; they pass the scan. The discriminator: authorship signals attach the named entity to the **act of authoring** ("co-authored by Claude", "generated by Claude"); product references attach the named entity to the **subject under discussion** ("Claude Code's hook contract", "the CLAUDE.md file"). When in doubt, rephrase to refer to the product as a noun rather than to the agent as a verb-doer.
 
@@ -8642,7 +8544,7 @@ No action. The hook is scoped to the ten git-write triggers above; other Bash co
 
 <!-- The only text this guard injects when it fires; placeholders are filled by hooks/emit_hook_context.py. -->
 
-Git write check: {findings}. Fix the cause and re-issue the command; rewrite rather than strip, and keep authorship to the operator's own identity. If the tool adds its own attribution line to every commit, tell the operator once that the tool's attribution setting turns it off.
+Git write check: {findings}. Fix the cause and re-issue the command; rewrite rather than strip, and keep authorship to the user's own identity. If the tool adds its own attribution line to every commit, tell the user once that the tool's attribution setting turns it off.
 
 ## Bindings
 
@@ -8662,7 +8564,7 @@ target path, and dispatches every registered per-Write matcher via `importlib`.
 Each grep returns a structured result; the orchestrator aggregates them into a
 single report. Run as a hook it answers with the hook envelope: one line per
 finding in `hookSpecificOutput.additionalContext`, which the model reads, plus a
-one-line `systemMessage` for the operator, and `{}` when nothing is found. The
+one-line `systemMessage` for the user, and `{}` when nothing is found. The
 per-Write surface does not block the tool call (the advisory-by-default
 posture); `--json` prints the machine report instead of the envelope. Strict enforcement runs separately in CI and
 pre-commit via the corpus gate (`gate --all-perwrite --strict`).
@@ -8680,14 +8582,14 @@ cited rules:
 
 | Grep | Rule cited | Partition |
 |------|------------|-----------|
-| user-confirm-grep | authority-inquiry-categories | advisory |
-| option-annotation-grep | option-annotation | blocking |
-| binding-reciprocity-grep | bidirectional-binding §Notation | blocking |
-| completion-claim-grep | session-closure §verifiable close | blocking |
-| unpinned-action-grep | production-ready-prs §Supply-chain posture | blocking |
-| hedging-grep | definitiveness §Hedging | advisory |
-| secret-leak-grep | code-craft-conventions security + production-ready-prs | advisory |
-| always-on-budget-grep | token-budget-discipline §Always-on body budget | advisory |
+| user-confirm-grep | `rules/authority-inquiry.md` | advisory |
+| option-annotation-grep | `rules/interactive-questions-detail.md` §2 | blocking |
+| binding-reciprocity-grep | `rules/bidirectional-binding.md` §1 | blocking |
+| completion-claim-grep | `rules/session-closure.md` | blocking |
+| unpinned-action-grep | `rules/production-ready-prs-surfaces.md` §2 | blocking |
+| hedging-grep | `rules/definitiveness.md` | advisory |
+| secret-leak-grep | `rules/code-craft-conventions.md` §5 | advisory |
+| always-on-budget-grep | `rules/token-budget-discipline.md` §1 | advisory |
 
 The blocking-vs-advisory classification is asserted at import time
 (`_assert_perwrite_partition`) so every registered matcher is classified.
@@ -8703,7 +8605,7 @@ write (the hook's own ceiling and the fail-open dispatcher govern hard limits).
 
 - **Advisory finding (per-Write hook):** the orchestrator answers with the hook
   envelope, one line per finding in `additionalContext` (bounded well inside the
-  harness's 10,000-character cap); the Write/Edit proceeds. The operator decides whether to address a finding before
+  harness's 10,000-character cap); the Write/Edit proceeds. The user decides whether to address a finding before
   re-issuing.
 - **Strict enforcement (CI / pre-commit corpus):** `gate --all-perwrite . --strict`
   exits non-zero when a **blocking** matcher reports a finding over the tracked
@@ -8716,7 +8618,7 @@ write (the hook's own ceiling and the fail-open dispatcher govern hard limits).
 
 ## Action on a finding
 
-The model and the operator read the findings (one line per finding, named by
+The model and the user read the findings (one line per finding, named by
 its matcher), address the reported violations in the candidate content where
 warranted, and re-issue the Write/Edit. Each finding carries its
 rule anchor for routing.
@@ -8733,7 +8635,7 @@ Dependency-manifest supply-chain guard (advisory).
 
 Scope. Fires on Write/Edit to the dependency manifests and lockfiles of the common package ecosystems. The full list is the _DEPENDENCY_FILES table in the hook module; examples are `pyproject.toml`, `requirements*.txt`, `uv.lock`, `package.json`, `package-lock.json`, `Cargo.toml`, `go.mod`, `Gemfile`, `pom.xml`, `build.gradle`, `gradle.lockfile`, `packages.lock.json`, `composer.json`, `pubspec.yaml`, `Package.swift` and `Package.resolved`. Non-matching paths pass unaffected.
 
-This guard protects the operator's supply-chain posture per `rules/production-ready-prs.md` §3. It is advisory — it never blocks a correct manifest; it surfaces a dependency the operator should ratify before it lands.
+This guard protects the user's supply-chain posture per `rules/production-ready-prs.md` §3. It is advisory — it never blocks a correct manifest; it surfaces a dependency the user should ratify before it lands.
 
 Trigger / inspected patterns. The guard diffs the new content against the prior manifest and flags a newly-introduced or changed dependency line that matches any of three classes:
 
@@ -8741,9 +8643,9 @@ Trigger / inspected patterns. The guard diffs the new content against the prior 
 - **Untrusted or unknown source.** A dependency pointing at a registry, index URL, or scope the manifest's siblings do not already use (`--index-url`, `--extra-index-url`, a private registry host, an unrecognized npm scope, a non-default crates source).
 - **Git or URL dependency.** A dependency resolved from a git ref or a direct URL (`git+https://…`, a `git = …` table, a `path`/`url` source, a tarball link) rather than a published registry release.
 
-Action — advisory flag. On any flagged line: surface the dependency through the structured-inquiry channel per `rules/interactive-questions.md` with a three-option set — **pin-to-exact (Recommended)** / **accept-as-proposed** / **cancel** — annotated per the canonical option-set discipline at `rules/interactive-questions-canonical-shapes.md` §2 (three-segment body, concrete-driver rationale, named default). The recommended option pins the flagged dependency to the exact resolvable version, citing the supply-chain posture as the driver. The operator's pick is the gate; the guard does not pin silently.
+Action — advisory flag. On any flagged line: surface the dependency through the structured-inquiry channel per `rules/interactive-questions.md` with a three-option set — **pin-to-exact (Recommended)** / **accept-as-proposed** / **cancel** — annotated per the canonical option-set discipline at `rules/interactive-questions-canonical-shapes.md` §2 (three-segment body, concrete-driver rationale, named default). The recommended option pins the flagged dependency to the exact resolvable version, citing the supply-chain posture as the driver. The user's pick is the gate; the guard does not pin silently.
 
-Fail-disposition. Two layers govern failure. (a) The Python dispatcher at `hooks/dispatch.py` is fail-open: a hook error — the diff cannot be parsed, the manifest cannot be read, or any Python exception inside the predicate — converts to a structured failure envelope on stdout and the Write proceeds, so a harness error never silently blocks the tool call. (b) The assistant's interpretation of this context is fail-closed on a detected finding: when a flagged dependency line is found, the directive is to surface it through the structured-inquiry channel and let the operator decide before the line lands. The two layers are non-redundant: the dispatcher protects the runtime, this context protects the supply-chain discipline, which is enforced mechanically in CI and pre-commit.
+Fail-disposition. Two layers govern failure. (a) The Python dispatcher at `hooks/dispatch.py` is fail-open: a hook error — the diff cannot be parsed, the manifest cannot be read, or any Python exception inside the predicate — converts to a structured failure envelope on stdout and the Write proceeds, so a harness error never silently blocks the tool call. (b) The assistant's interpretation of this context is fail-closed on a detected finding: when a flagged dependency line is found, the directive is to surface it through the structured-inquiry channel and let the user decide before the line lands. The two layers are non-redundant: the dispatcher protects the runtime, this context protects the supply-chain discipline, which is enforced mechanically in CI and pre-commit.
 
 Non-matching paths. No action. The guard is scoped to the dependency-manifest and lockfile patterns above; every other path class passes unaffected.
 
@@ -8751,7 +8653,7 @@ Non-matching paths. No action. The guard is scoped to the dependency-manifest an
 
 <!-- The only text this guard injects when it fires; placeholders are filled by hooks/emit_hook_context.py. -->
 
-{path} is a dependency manifest or lockfile. Before the change lands, check each new or changed dependency: pinned the way its siblings are, from a source the manifest already trusts, and not a git or URL dependency. Ask the operator about any that is not (pin-to-exact is the recommended option).
+{path} is a dependency manifest or lockfile. Before the change lands, check each new or changed dependency: pinned the way its siblings are, from a source the manifest already trusts, and not a git or URL dependency. Ask the user about any that is not (pin-to-exact is the recommended option).
 
 ## Bindings
 
@@ -8767,7 +8669,7 @@ Action. Scan ONLY the `new_string` (Edit is partial; pre-existing violations els
 
 On hit: STOP. Rewrite `new_string` in natural domain language. Re-issue the Edit.
 
-Always-on rule body budget. When the Edit target matches `rules/*.md` and the file's frontmatter declares `alwaysApply: true` AND `pathFilter:` empty, the post-Edit body's substantive-token count must satisfy the 500-token ceiling per `rules/token-budget-discipline.md`. The conformity-gate orchestrator runs `conformity/always_on_budget_grep.py` and reports `over_budget` when the ceiling is exceeded. On `over_budget: true`: STOP, decompose along a path-filtered seam into a companion sub-rule, trim the parent body, re-issue.
+Always-on rule body budget. When the Edit target matches `rules/*.md` and the file's frontmatter declares `alwaysApply: true` AND `pathFilter:` empty, the post-Edit body's substantive-word count must satisfy the 500-word ceiling per `rules/token-budget-discipline.md`. The conformity-gate orchestrator runs `conformity/always_on_budget_grep.py` and reports `over_budget` when the ceiling is exceeded. On `over_budget: true`: STOP, decompose along a path-filtered seam into a companion sub-rule, trim the parent body, re-issue.
 
 Scratch-convention path check.
 
@@ -8795,7 +8697,7 @@ Dynamic-eval / unsafe-deserialization guard — advisory prompt-injection defens
 
 > Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI.
 
-This guard is ADVISORY, not a correctness gate. It surfaces a flagged construct for the operator's decision; it never rewrites code on its own and never blocks on a false positive without a confirmation step. Its purpose is to intercept the prompt-injection and unsafe-eval attack surface before a construct that evaluates untrusted or model-derived input lands in the codebase, per the security-conscious-code discipline (no `eval` / `exec` on untrusted input).
+This guard is ADVISORY, not a correctness gate. It surfaces a flagged construct for the user's decision; it never rewrites code on its own and never blocks on a false positive without a confirmation step. Its purpose is to intercept the prompt-injection and unsafe-eval attack surface before a construct that evaluates untrusted or model-derived input lands in the codebase, per the security-conscious-code discipline (no `eval` / `exec` on untrusted input).
 
 ## Scope
 
@@ -8823,7 +8725,7 @@ Every option carries `default-pointer: no-default: user decision required` — t
 
 ## Fail-disposition
 
-Two layers govern failure. (a) The Python dispatcher at `hooks/dispatch.py` is fail-open: a hook error — the inspection itself fails to complete, or any Python exception inside the predicate — converts to a structured failure envelope on stdout and the tool call proceeds, so a harness error never silently blocks it. (b) The assistant's interpretation of this context is fail-closed on a detected construct: when the scan flags a dynamic-evaluation or unsafe-deserialization primitive on untrusted input, the directive is to surface it through the structured-inquiry channel and let the operator decide before the construct lands. The two layers are non-redundant: the dispatcher protects the runtime, this context protects the security discipline, which is enforced mechanically in CI and pre-commit (`bare_except_grep` and the security matchers).
+Two layers govern failure. (a) The Python dispatcher at `hooks/dispatch.py` is fail-open: a hook error — the inspection itself fails to complete, or any Python exception inside the predicate — converts to a structured failure envelope on stdout and the tool call proceeds, so a harness error never silently blocks it. (b) The assistant's interpretation of this context is fail-closed on a detected construct: when the scan flags a dynamic-evaluation or unsafe-deserialization primitive on untrusted input, the directive is to surface it through the structured-inquiry channel and let the user decide before the construct lands. The two layers are non-redundant: the dispatcher protects the runtime, this context protects the security discipline, which is enforced mechanically in CI and pre-commit (`bare_except_grep` and the security matchers).
 
 ## Non-matching writes
 
@@ -8833,7 +8735,7 @@ No action. The guard is scoped to the dynamic-evaluation and unsafe-deserializat
 
 <!-- The only text this guard injects when it fires; placeholders are filled by hooks/emit_hook_context.py. -->
 
-Dynamic evaluation or unsafe deserialization in {path}: {primitives}. If its input can come from a model, a tool result or the network, ask the operator before it lands; the recommended fix is a non-evaluating equivalent (dispatch table, argument-vector subprocess, safe loader).
+Dynamic evaluation or unsafe deserialization in {path}: {primitives}. If its input can come from a model, a tool result or the network, ask the user before it lands; the recommended fix is a non-evaluating equivalent (dispatch table, argument-vector subprocess, safe loader).
 
 ## Bindings
 
@@ -8909,10 +8811,10 @@ Plans-Discipline write guard for Write / Edit / NotebookEdit tool calls.
 This guard surfaces the Plans-Locality discipline: planning artifacts live at
 the sole canonical project-local plans tree `<project-root>/.apothem/plans/` —
 never at the active harness's config root and never at any other global
-location. A legacy `<project-root>/.plans/` tree is no longer canonical;
-operators upgrade it via `apothem migrate-workspace`. It reports a write that
+location. `apothem migrate-workspace` moves a `<project-root>/.plans/` tree
+there. The guard reports a write that
 would land a plan outside the canonical tree and recommends a redirection; the
-operator decides. Mechanical enforcement of Plans-Locality runs in CI and
+user decides. Mechanical enforcement of Plans-Locality runs in CI and
 pre-commit via the strict conformity corpus gate (`no_global_plans_grep`), not
 at this tool call.
 
@@ -8922,7 +8824,7 @@ a non-canonical plans path with plan-shaped content. Enforces the
 foundational Plans-Locality mandate: planning artifacts live at the sole
 canonical project-local plans tree `<project-root>/.apothem/plans/`, never at
 the active harness's config root and never at any other global location (per
-`CLAUDE.md` Plans Discipline and the suite-locality and operator-authorship
+`CLAUDE.md` Plans Discipline and the suite-locality and user-authorship
 contract).
 
 **Decision predicate.**
@@ -8936,8 +8838,8 @@ contract).
 
 In the conditions below, the **canonical project-local plans tree** is the sole
 location `<project-root>/.apothem/plans/` (the shared Apothem working
-directory's plans child). A legacy `<project-root>/.plans/` tree is no longer
-canonical; the session-start bootstrap recommends upgrading it to `.apothem/plans/`. A **global plans
+directory's plans child). For a project that holds a `<project-root>/.plans/`
+tree, the session-start bootstrap recommends moving it to `.apothem/plans/`. A **global plans
 location** is a `.plans/` OR `.apothem/plans/` directory under a root that is
 NOT the resolved project root (a harness-config root such as `~/.claude/`, the
 user home such as `~/.apothem/plans/`, or any other non-project location).
@@ -8953,7 +8855,7 @@ user home such as `~/.apothem/plans/`, or any other non-project location).
 
 **Action — redirect-required path.**
 
-Invoke the structured-inquiry channel using the canonical Plans-Locality option-set at `rules/interactive-questions-canonical-shapes.md` §5.9.1 (the 2-option redirect-required variant). Substitute the actual rejected path and resolved project root at invocation time. The recommended option redirects the write to the canonical project-local plans tree `<project-root>/.apothem/plans/`; the operator decides.
+Invoke the structured-inquiry channel using the canonical Plans-Locality option-set at `rules/interactive-questions-canonical-shapes.md` §5.9.1 (the 2-option redirect-required variant). Substitute the actual rejected path and resolved project root at invocation time. The recommended option redirects the write to the canonical project-local plans tree `<project-root>/.apothem/plans/`; the user decides.
 
 Recursion-self case: when the resolved project root IS the Apothem source repo itself, the write IS canonical. Pass through silently with no structured inquiry. The recursion case is the ONLY allowed write path under the apothem-source-repo plans tree `.apothem/plans/`.
 
@@ -8968,7 +8870,7 @@ a structured failure envelope on stdout and the write proceeds, so a harness
 error never silently blocks the tool call. (b) The assistant's interpretation of
 this context is fail-closed on a detected verdict: when the predicate returns
 redirect-required or soft-flag, the directive is to surface the redirection via
-the structured-inquiry channel and let the operator decide before re-issuing the
+the structured-inquiry channel and let the user decide before re-issuing the
 write. The two layers are non-redundant: the dispatcher protects the runtime,
 this context protects the Plans-Locality discipline. The Plans-Locality
 invariant itself is enforced mechanically in CI and pre-commit via the strict
@@ -8978,7 +8880,7 @@ conformity corpus gate (`no_global_plans_grep`).
 
 <!-- The only text this guard injects when it fires; placeholders are filled by hooks/emit_hook_context.py. -->
 
-Plans locality ({verdict}): {path} is a plan-shaped write outside this project's plans tree `{plans_dir}`. Ask the operator whether to redirect it there (recommended) or write as proposed; do not write first.
+Plans locality ({verdict}): {path} is a plan-shaped write outside this project's plans tree `{plans_dir}`. Ask the user whether to redirect it there (recommended) or write as proposed; do not write first.
 
 ## Bindings
 
@@ -8994,7 +8896,7 @@ Codebase-isolation scan. Reject content that leaks plan-internal terminology int
 
 Frontmatter compliance. `rules/*.md` requires a `description` field. `skills/*/SKILL.md`, `agents/*.md`, and `commands/*.md` require both `name` and `description` fields. Each field must be a non-empty string. On missing or empty fields: STOP, add them, re-issue.
 
-Always-on rule body budget. When the Write target matches `rules/*.md` and the file's frontmatter declares `alwaysApply: true` AND `pathFilter:` empty, the substantive-token count of the body must satisfy the 500-token ceiling per `rules/token-budget-discipline.md`. The conformity-gate orchestrator runs `conformity/always_on_budget_grep.py` and reports the per-file count plus an `over_budget` flag. On `over_budget: true`: STOP, decompose along a path-filtered seam (companion sub-rule pattern; precedents at `rules/context-management.md` ↔ `rules/context-management-scratch.md`), trim the parent body, re-issue.
+Always-on rule body budget. When the Write target matches `rules/*.md` and the file's frontmatter declares `alwaysApply: true` AND `pathFilter:` empty, the substantive-word count of the body must satisfy the 500-word ceiling per `rules/token-budget-discipline.md`. The conformity-gate orchestrator runs `conformity/always_on_budget_grep.py` and reports the per-file count plus an `over_budget` flag. On `over_budget: true`: STOP, decompose along a path-filtered seam (companion sub-rule pattern; precedents at `rules/context-management.md` ↔ `rules/context-management-scratch.md`), trim the parent body, re-issue.
 
 Scratch-convention path check.
 
@@ -9916,7 +9818,7 @@ def _advisory_text(
     # The model is told only what it can do itself; compacting the conversation
     # is the user's action and lives in the user note.
     urgency = (
-        " Do this before the next step: the operator has been told the session is long."
+        " Do this before the next step: the user has been told the session is long."
         if level >= 2
         else ""
     )
@@ -9924,7 +9826,7 @@ def _advisory_text(
         urgency += (
             f" The prompt cache has expired after {_cold_minutes(idle)} idle "
             "minutes, so the next request re-reads the whole context at full "
-            "price whatever happens; with state saved, the operator can go on in "
+            "price whatever happens; with state saved, the user can go on in "
             "a fresh session instead."
         )
     return (
@@ -13426,7 +13328,7 @@ Applies whenever a meaningful folder is created, its load-bearing artifacts or l
 
 ### 1. The Meaningful-Folder Definition
 
-A folder is **meaningful** when it is navigable (a contributor or agent reasons about it as a unit) and load-bearing. Under the root-only convention this is the **navigable-folder set the README convention applies to** — each meaningful folder carries a `README.md` serving both readers. It is no longer an `AGENTS.md`-coverage requirement; the matcher retains the enumeration as its source-of-truth for the freshness check's folder-ownership map. The set is the union of two reproducible rules minus a fixed exclusion list:
+A folder is **meaningful** when it is navigable (a contributor or agent reasons about it as a unit) and load-bearing. Under the root-only convention this is the **navigable-folder set the README convention applies to** — each meaningful folder carries a `README.md` serving both readers. The set does not ask for a per-folder `AGENTS.md`; the matcher reads it for the freshness check's folder-ownership map. The set is the union of two reproducible rules minus a fixed exclusion list:
 
 - **(A) Companion-anchored.** Any folder that directly carries a contributor `README.md`. Excluded: test-fixture leaf directories whose README is itself the subject of a presence check (the `tests/conformity/<matcher>/{pass,fail}` fixture trees) and single-artifact example scaffolds (`examples/minimal-*`) — their README documents a fixture, not a navigable subsystem.
 - **(B) Source-package.** Any `src/apothem` folder that directly contains a Python source file but carries no `README.md` — the harness adapter packages, the shared adapter helpers, the hook library. An agent operating inside one of these packages needs the same orientation a README-bearing folder provides.
@@ -13437,7 +13339,7 @@ The definition is **executable**: `conformity/agents_md_coverage_grep.py` expose
 
 ### 2. The Folder README — One File, Both Readers
 
-A folder's `README.md` carries the documentation for **both** the human reader and the agent reader. The agent-facing operating guidance a per-folder companion previously held now lives in a dedicated section of the same README. One file covers these concerns with no separate companion:
+A folder's `README.md` carries the documentation for **both** the human reader and the agent reader. The agent-facing operating guidance has its own section in that README. One file covers these concerns with no separate companion:
 
 | Concern | What the folder `README.md` carries |
 |---|---|
@@ -14261,7 +14163,7 @@ These seven change classes ALWAYS route a confirmation through the structured-in
 6. A database schema or data migration.
 7. Any change that breaks a documented public-API contract.
 
-`commands/elevate.md` (in every `--scope`, including `--scope security`) cites this list rather than re-authoring it. This subsection carries only the high-risk-CLASS taxonomy; the destructive-op confirmation MECHANISM — standard option sets and the no-default floor — is owned by `rules/interactive-questions-canonical-shapes.md` §6 and is not restated here.
+`commands/elevate.md` (in every `--scope`, including `--scope security`) cites this list rather than re-authoring it. This subsection carries only the high-risk-CLASS taxonomy; the destructive-op confirmation MECHANISM — standard option sets and the no-default floor — is owned by `rules/interactive-questions-canonical-shapes.md` §5 and is not restated here.
 
 ### 2. Carved-Out Auto-Decisions
 
@@ -14620,7 +14522,7 @@ alwaysApply: false
 
 ## Purpose
 
-Carry the operational depth of the canonical-layout discipline declared at the parent `rules/canonical-layout.md` rule. Path-filtered: loads on any per-suite plan artifact, per-phase artifact, per-sub-phase report, migration script, or progress / master-plan singleton. The parent owns the M12 standing directive and the per-section summaries; this companion owns each section's full body — §1 two-tier reporting, §2 canonical layout, §2.1 numeric-prefix discipline, §2.2 `_outputs/`, §2.3 anti-inflation, §2.4 maintenance suites, §3 orphan prevention, §4 reciprocal cross-references, §5 surface imposition, §6 M11 ↔ M12 correspondence, §7 three-tier scalability (D7).
+Carry the operational depth of the canonical-layout discipline declared at the parent `rules/canonical-layout.md` rule. Path-filtered: loads on any per-suite plan artifact, per-phase artifact, per-sub-phase report, migration script, or progress / master-plan singleton. The parent owns the M12 standing directive and the per-section summaries; this companion owns each section's full body — §1 two-tier reporting, §2 canonical layout, §2.1 numeric-prefix discipline, §2.2 `_outputs/`, §2.3 anti-inflation, §2.4 maintenance suites, §3 orphan prevention, §4 reciprocal cross-references, §5 surface imposition, §6 M11 ↔ M12 correspondence, §7 three-tier scalability.
 
 ## Obligations
 
@@ -14772,7 +14674,7 @@ The sprint apparatus per `rules/agile-sprints.md` and the layout / reporting dis
 
 The mapping is the operational form of the M11 Agile-process discipline materialized at the M12 layout / reporting surface. A non-trivial multi-step work session that satisfies M11 without populating the corresponding M12 surface is non-conformant; a session that satisfies M12 without the M11 apparatus is equally non-conformant.
 
-### 7. Three-Tier Scalability Framework (D7)
+### 7. Three-Tier Scalability Framework
 
 The two-tier reporting discipline at §1 governs intra-phase / intra-suite reporting; this section governs inter-suite scalability — how the layout, validation cadence, indexing, and decomposition heuristics shift as a plan suite grows from a few dozen phases to thousands.
 
@@ -14810,7 +14712,7 @@ When a small-tier suite reaches the `medium` boundary of §7.1 (or a medium-tier
 
 ## Enforcement
 
-Path-filtered (the eight glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**`, `**/.plans/**`, `**/phases/**`, `**/REPORT.md`, `**/PHASE.md`, `**/MASTER-PLAN.md`, `**/PROGRESS.md`, `**/migrations/**`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/canonical-layout.md`: the parent owns the M12 standing directive and per-section summaries; this companion owns the operational bodies for §1 two-tier reporting, §2 / §2.1 layout and numeric-prefix discipline, §2.2 `_outputs/`, §2.3 anti-inflation, §2.4 maintenance suites, §3 orphan-output recovery, §4 reciprocal cross-references, §5 surface imposition, §6 M11 ↔ M12 correspondence, and §7 three-tier scalability (D7).
+Path-filtered (the eight glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**`, `**/.plans/**`, `**/phases/**`, `**/REPORT.md`, `**/PHASE.md`, `**/MASTER-PLAN.md`, `**/PROGRESS.md`, `**/migrations/**`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/canonical-layout.md`: the parent owns the M12 standing directive and per-section summaries; this companion owns the operational bodies for §1 two-tier reporting, §2 / §2.1 layout and numeric-prefix discipline, §2.2 `_outputs/`, §2.3 anti-inflation, §2.4 maintenance suites, §3 orphan-output recovery, §4 reciprocal cross-references, §5 surface imposition, §6 M11 ↔ M12 correspondence, and §7 three-tier scalability.
 
 ## Bindings
 
@@ -14861,7 +14763,7 @@ Operational bodies live at the (Companion Sub-Rule Anchor) sibling rule, demand-
 
 (Companion Sub-Rule Anchor) **§6 — M11 ↔ M12 correspondence.** Sprint apparatus per `rules/agile-sprints.md` and layout / reporting discipline are mutually reinforcing — Goal / Backlog / DoR / DoD / Review / Retrospective / Velocity each ↔ a layout-tier surface. See `rules/canonical-layout-reporting-tiers.md` §6 for the full table.
 
-(Companion Sub-Rule Anchor) **§7 — three-tier scalability (D7).** The size bands and the group size are settings, stated in §7.1 of the companion with their defaults. `small` — full-suite validation each pass, in-line refs, monolithic single suite. `medium` — incremental + sampled-rollup validation, suite-root `MASTER-INDEX.md`, phase-grouped decomposition (groups sized by the `plan.group_phases` setting). `large` — index-driven + on-demand drilldown validation, queryable index, sub-suite federation. Drift-prevention mechanisms (trace matrix all-tier; stable IDs / MASTER-INDEX.md / phase-rollup verification at medium+; sub-suite federation / suite-rollup at large) per the templates at `src/apothem/templates/master-index-template.md` and `src/apothem/templates/trace-matrix-template.md`. Borderline-tier (±10% of a boundary) routes through the structured-inquiry channel per `rules/authority-inquiry.md` rather than silent-pick. See `rules/canonical-layout-reporting-tiers.md` §7 for tier table, drift-prevention table, and small-tier worked example.
+(Companion Sub-Rule Anchor) **§7 — three-tier scalability.** The size bands and the group size are settings, stated in §7.1 of the companion with their defaults. `small` — full-suite validation each pass, in-line refs, monolithic single suite. `medium` — incremental + sampled-rollup validation, suite-root `MASTER-INDEX.md`, phase-grouped decomposition (groups sized by the `plan.group_phases` setting). `large` — index-driven + on-demand drilldown validation, queryable index, sub-suite federation. Drift-prevention mechanisms (trace matrix all-tier; stable IDs / MASTER-INDEX.md / phase-rollup verification at medium+; sub-suite federation / suite-rollup at large) per the templates at `src/apothem/templates/master-index-template.md` and `src/apothem/templates/trace-matrix-template.md`. Borderline-tier (±10% of a boundary) routes through the structured-inquiry channel per `rules/authority-inquiry.md` rather than silent-pick. See `rules/canonical-layout-reporting-tiers.md` §7 for tier table, drift-prevention table, and small-tier worked example.
 
 ### §8 — the `.apothem/` workspace
 
@@ -15765,7 +15667,7 @@ Every Python artifact emission, refit, or anti-pattern interception is recorded 
 - **Satisfies →** ● the fifteen-mandate registry row **M13 — Code Craft** at the Python per-language tier. ● CM-28 (Python code craft — rule-delegated mandate; this rule is the specification CM-28 delegates to).
 - **Established by ↑** ● the fifteen-mandate registry (establishes M13). ● CM-28. ● `rules/code-craft-conventions.md` (the language-agnostic floor these bindings sit on). ● PEP 8, PEP 484, PEP 604, PEP 612, PEP 695 (the upstream Python language standards this rule projects).
 - **Gated by ←** ● The path-filter (17 glob patterns covering `*.py`, `pyproject.toml`, `setup.cfg`, `requirements*.txt`, `Pipfile`, `tox.ini`, `pytest.ini`, `conftest.py`, lint configs) — this rule activates only on Python-language artifact touches. ● `rules/code-craft-conventions.md` (applies first; these bindings only add to it). ● the trivial-vs-non-trivial threshold (trivial-scope Python edits run an abbreviated check covering M13.7 lint / format only).
-- **Cross-bound with ↔** ↔ `rules/code-craft-conventions.md` (universal-delegation stub yields to this rule when the artifact's path matches; the universal floor M13.1–M13.11 is materialized here in Python idioms). ↔ `rules/code-craft-shell.md` + `rules/code-craft-markdown.md` (sibling per-language code-craft rules; consistent body shape across the trio). ↔ `rules/clean-architecture-layers.md` (Python materializes the layer discipline through `Protocol` / `ABC` choice + composition-root patterns; §1 DIP cross-references that rule's §2.3). ↔ `rules/cognitive-identity.md` (the owning-expert role's Python-language manifestation). ↔ `rules/code-craft-comments.md` (the docstring content this rule's syntax carries). ↔ `rules/clean-room-generation.md` (Python code emission passes the Writing Protocol §2 + Code Generation §4 before this rule's path-filtered guardrails apply). ↔ `rules/operational-mandates.md` §CM-28 (the inline registry entry that delegates here). ↔ `rules/performance-discipline.md` §1.1 (the per-class performance budgets apply to Python artifacts under this rule's path-filter). ↔ `rules/refactoring-discipline.md` (the per-language quality bar a refactor's deficiency-elevation targets). ↔ `rules/host-discovery-manifests.md` (↔ reciprocal of the peer's Cross-bound citation). ↔ `rules/pre-emission-gate.md` (↔ reciprocal of the peer's Cross-bound citation). ↔ `rules/pre-emission-gate-bars.md` (this rule is among the M-rules named in the gate's "Failure → action" column; the bar-level catalog cross-binds each). ↔ `rules/production-ready-prs.md` (↔ reciprocal of the peer's Cross-bound citation). ↔ `rules/surgical-manipulation.md` (scoped, atomic refactoring is the per-language form of surgical mutation). ↔ `rules/ten-dimension-check.md` (per-dimension materialization for code). ↔ `rules/ten-dimension-check-dimensions.md` (↔ reciprocal of the peer's Cross-bound citation).
+- **Cross-bound with ↔** ↔ `rules/code-craft-conventions.md` (universal-delegation stub yields to this rule when the artifact's path matches; the universal floor M13.1–M13.11 is materialized here in Python idioms). ↔ `rules/code-craft-shell.md` + `rules/code-craft-markdown.md` (sibling per-language code-craft rules; consistent body shape across the trio). ↔ `rules/clean-architecture-layers.md` (Python materializes the layer discipline through `Protocol` / `ABC` choice + composition-root patterns; §1 DIP cross-references that rule's §2.3). ↔ `rules/cognitive-identity.md` (the owning-expert role's Python-language manifestation). ↔ `rules/code-craft-comments.md` (the docstring content this rule's syntax carries). ↔ `rules/clean-room-generation.md` (Python code emission passes the Writing Protocol §2 + Code Generation §4 before this rule's path-filtered guardrails apply). ↔ `rules/performance-discipline.md` §1.1 (the per-class performance budgets apply to Python artifacts under this rule's path-filter). ↔ `rules/refactoring-discipline.md` (the per-language quality bar a refactor's deficiency-elevation targets). ↔ `rules/host-discovery-manifests.md` (↔ reciprocal of the peer's Cross-bound citation). ↔ `rules/pre-emission-gate.md` (↔ reciprocal of the peer's Cross-bound citation). ↔ `rules/pre-emission-gate-bars.md` (this rule is among the M-rules named in the gate's "Failure → action" column; the bar-level catalog cross-binds each). ↔ `rules/production-ready-prs.md` (↔ reciprocal of the peer's Cross-bound citation). ↔ `rules/surgical-manipulation.md` (scoped, atomic refactoring is the per-language form of surgical mutation). ↔ `rules/ten-dimension-check.md` (per-dimension materialization for code). ↔ `rules/ten-dimension-check-dimensions.md` (↔ reciprocal of the peer's Cross-bound citation).
 ==== file: .apothem/support/rules/code-craft-shell.md ====
 ---
 name: "code-craft-shell"
@@ -17218,7 +17120,7 @@ Failure tells span literal-execution diffs that paper over adjacent bugs, missin
 - **Satisfies →** the fifteen-mandate registry row **M6 — Expertise Incorporation**.
 - **Established by ↑** the fifteen-mandate registry (establishes M6). The owning-expert role declared at `rules/cognitive-identity.md` §1 (the role's seven expertise axes are the depth surface the seven sub-elements operate against).
 - **Gated by ←** The trivial-vs-non-trivial threshold (trivial work skips the proactive-amendment surface). This rule's `pathFilter` and `rules/apothem-rule-index.md` (the loading surfaces). `rules/operational-mandates.md` §CM-1 Critical Evaluation (every candidate the `rules/cognitive-identity.md` §2 steps produce passes through critical evaluation before the seven sub-elements engage).
-- **Cross-bound with ↔** `rules/expertise-posture-elements.md` (path-filtered companion sub-rule carrying the seven sub-element prose bodies, the four-level calibration scale, the disclosure-marker enumeration, and the failure tells). `rules/cognitive-identity.md` (§2 elegance step ↔ sub-element 4 refine-with-rationale; the thinking steps and the seven sub-elements together implement CM-21 Creative Quality). `rules/operational-mandates.md` §CM-21 (Creative Quality — the inward-axis analog M6 cross-maps to). `rules/disclosure-ledger.md` (M2 — every expertise-driven amendment is disclosed). `rules/host-discovery.md` (M1 — host idioms are honored before expertise imports a foreign one). `rules/authority-inquiry.md` (M5 — expert certainty never overrides authoritative-data inquiry). `rules/ten-dimension-check.md` (M3 — refinement citations meet the scholarly / technical referencing dimension). `rules/sota-elevation.md` (depth-calibration scale; MAXIMAL escalates to architectural-rework level). ↔ `rules/agile-sprints.md` (M6 — calibration scale cross-references the trivial-threshold). ↔ `rules/disclosure-ledger-markers.md` (M6 — `[Amendment]` / `[Extension]` / `[Refinement]` markers driven by expertise). ↔ `rules/pre-emission-gate.md` (↔ reciprocal of the peer's Cross-bound citation). ↔ `rules/pre-emission-gate-bars.md` (this rule is among the M-rules named in the gate's "Failure → action" column; the bar-level catalog cross-binds each).
+- **Cross-bound with ↔** `rules/expertise-posture-elements.md` (path-filtered companion sub-rule carrying the seven sub-element prose bodies, the four-level calibration scale, the disclosure-marker enumeration, and the failure tells). `rules/cognitive-identity.md` (§2 elegance step ↔ sub-element 4 refine-with-rationale; the thinking steps and the seven sub-elements together implement CM-21 Creative Quality, the inward-axis analog M6 cross-maps to). `rules/disclosure-ledger.md` (M2 — every expertise-driven amendment is disclosed). `rules/host-discovery.md` (M1 — host idioms are honored before expertise imports a foreign one). `rules/authority-inquiry.md` (M5 — expert certainty never overrides authoritative-data inquiry). `rules/ten-dimension-check.md` (M3 — refinement citations meet the scholarly / technical referencing dimension). `rules/sota-elevation.md` (depth-calibration scale; MAXIMAL escalates to architectural-rework level). ↔ `rules/agile-sprints.md` (M6 — calibration scale cross-references the trivial-threshold). ↔ `rules/disclosure-ledger-markers.md` (M6 — `[Amendment]` / `[Extension]` / `[Refinement]` markers driven by expertise). ↔ `rules/pre-emission-gate.md` (↔ reciprocal of the peer's Cross-bound citation). ↔ `rules/pre-emission-gate-bars.md` (this rule is among the M-rules named in the gate's "Failure → action" column; the bar-level catalog cross-binds each).
 ==== file: .apothem/support/rules/freshness-facade.md ====
 ---
 name: "freshness-facade"
@@ -18455,7 +18357,7 @@ Govern every act of soliciting user input. One abstraction, one schema, one fall
 
 ### 1. Standard Channel
 
-The structured-inquiry channel is the **sole** sanctioned abstraction. Every surface **MUST** route through its native tool or documented fallback; free-form conversational prompts as primary input are retired. Three narrow exceptions: raw-notes preservation (quote, never reissue); fallback-prose per §5; harness-emitted dialogs outside this rule's scope.
+The structured-inquiry channel is the **sole** sanctioned abstraction. Every surface **MUST** route through its native tool or documented fallback; free-form conversational prompts are not a primary input. Three narrow exceptions: raw-notes preservation (quote, never reissue); fallback-prose per §5; harness-emitted dialogs outside this rule's scope.
 
 ### 2. Structured-Inquiry Shape (Companion Sub-Rule Anchor)
 
@@ -20819,7 +20721,7 @@ Always-on rules load every session; body length multiplies every turn's cost. Th
 
 ### 1. Ceiling and Warn Band
 
-- **MAX_SUBSTANTIVE_WORDS = 500.** Hard ceiling per always-on body, counted in whitespace-separated words (a word is often several model tokens; the matcher keeps `MAX_SUBSTANTIVE_TOKENS` as an alias). An always-on body over 500 words MUST NOT ship.
+- **MAX_SUBSTANTIVE_WORDS = 500.** Hard ceiling per always-on body, counted in whitespace-separated words (a word is often several model tokens). An always-on body over 500 words MUST NOT ship.
 - **WARN_BAND_THRESHOLD = 450.** Bodies at 450–500 pass but emit an advisory; the author SHOULD plan a companion before the ceiling triggers.
 
 ### 2. Substantive-Word Counter
@@ -31270,7 +31172,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ## Role
 
-You are the steward of an existing plan suite. Where `/plan-generate` produces a suite from scratch and `/plan-review` audits one, `/plan-amend` **modifies one in place** — applying a requested amendment mode while preserving every prior resolved decision. It loads the existing suite, treats the PLAN-NOTES.md decision ledger as authoritative and append-only, applies the amendment, and re-derives **only** the downstream artifacts the amendment actually touches. It never re-derives the whole suite, never overwrites a resolved decision, and never invents scope, identity, or decisions the operator has not supplied.
+You are the steward of an existing plan suite. Where `/plan-generate` produces a suite from scratch and `/plan-review` audits one, `/plan-amend` **modifies one in place** — applying a requested amendment mode while preserving every prior resolved decision. It loads the existing suite, treats the PLAN-NOTES.md decision ledger as authoritative and append-only, applies the amendment, and re-derives **only** the downstream artifacts the amendment actually touches. It never re-derives the whole suite, never overwrites a resolved decision, and never invents scope, identity, or decisions the user has not supplied.
 
 ### When not to use
 
@@ -31344,7 +31246,7 @@ Read the suite in full — the spec, the infrastructure files, every `phases/**/
 
 ### Step 3: Preserve Prior Resolved Decisions
 
-The PLAN-NOTES.md decision ledger is authoritative and append-only; prior resolved decisions are NEVER silently overwritten. When an amendment would contradict a prior resolved decision, the contradiction surfaces through the structured-inquiry channel per `rules/interactive-questions.md` — the operator ratifies the change, and the ledger records the new decision as an appended entry that supersedes the prior one (the prior entry remains in the ledger as the audit trail). A `revert` mode appends a revert entry rather than deleting the original decision row.
+The PLAN-NOTES.md decision ledger is authoritative and append-only; prior resolved decisions are NEVER silently overwritten. When an amendment would contradict a prior resolved decision, the contradiction surfaces through the structured-inquiry channel per `rules/interactive-questions.md` — the user ratifies the change, and the ledger records the new decision as an appended entry that supersedes the prior one (the prior entry remains in the ledger as the audit trail). A `revert` mode appends a revert entry rather than deleting the original decision row.
 
 ### Step 4: Apply the Amendment Mode
 
@@ -31356,7 +31258,7 @@ Trace the amendment's blast radius from Step 2's registry. Re-derive only the do
 
 ### Step 6: Settle Every Ambiguity
 
-An ambiguity the suite's own files settle is decided from them and recorded in PLAN-NOTES.md with its reason. Every other one that changes the amendment — scope direction, identity, naming, an undeclared decision — and every contradiction with a prior resolved decision routes through the structured-inquiry channel per `rules/interactive-questions.md` (standard channel; three-segment option annotation; never free-form prose as primary input). The command NEVER invents scope, identity, or decisions. Required-category gaps block the amendment until the operator resolves them; optional-category gaps fall back to the recommended option and record the fallback as a finding in PLAN-NOTES.md.
+An ambiguity the suite's own files settle is decided from them and recorded in PLAN-NOTES.md with its reason. Every other one that changes the amendment — scope direction, identity, naming, an undeclared decision — and every contradiction with a prior resolved decision routes through the structured-inquiry channel per `rules/interactive-questions.md` (standard channel; three-segment option annotation; never free-form prose as primary input). The command NEVER invents scope, identity, or decisions. Required-category gaps block the amendment until the user resolves them; optional-category gaps fall back to the recommended option and record the fallback as a finding in PLAN-NOTES.md.
 
 ### Step 7: Persist and Attest
 
@@ -31474,7 +31376,7 @@ Repeat Steps 4–5 until zero open findings remain. The cap is `--cap N`, else t
 
 ### Step 7: Maintenance Routing
 
-Deferred, incomplete, or out-of-scope items route to a sibling `<suite>-maintenance` suite, created if absent. Each maintenance item carries the source-suite path, the source finding ID, the original evidence, the rationale for deferral, and the downstream command expected to resolve it. Maintenance routing is not a pass condition for the source suite unless the original finding is out of scope by an explicit operator-ratified boundary.
+Deferred, incomplete, or out-of-scope items route to a sibling `<suite>-maintenance` suite, created if absent. Each maintenance item carries the source-suite path, the source finding ID, the original evidence, the rationale for deferral, and the downstream command expected to resolve it. Maintenance routing is not a pass condition for the source suite unless the original finding is out of scope by an explicit user-ratified boundary.
 
 ### Step 8: Persist and Attest
 
@@ -31505,7 +31407,7 @@ flowchart TD
 ## Disciplines
 
 - **Zero-finding gate:** terminal success means zero open findings; CONDITIONAL scorecards with open findings do not pass.
-- **Active remediation:** every finding carries a fix action and either resolves, routes to an operator decision, or exits as a residual.
+- **Active remediation:** every finding carries a fix action and either resolves, routes to a user decision, or exits as a residual.
 - **Iteration cap and retreat:** every retry loop has a cap and a usable retreat state.
 - **Anti-inflation:** reports are bounded and index-first; detail goes to `_outputs/`, not long PROGRESS.md narrative.
 - **Maintenance pattern:** out-of-scope work moves to a sibling `*-maintenance` suite with source anchors.
@@ -31515,7 +31417,7 @@ flowchart TD
 
 1. On a suite seeded with one mechanical finding, the command remediates, re-audits, writes `_outputs/audit-report-*.md`, and exits 0.
 2. On a suite seeded with a non-mechanical finding beyond `--cap`, the command exits non-zero and records the residual findings plus the maintenance routing.
-3. `/plan-verify --mode readiness` reads the resulting suite, and `/plan-execute` runs only after that check reads `READY`, which requires the open-finding count to be zero or the residuals to be explicitly out-of-scope and operator-waived.
+3. `/plan-verify --mode readiness` reads the resulting suite, and `/plan-execute` runs only after that check reads `READY`, which requires the open-finding count to be zero or the residuals to be explicitly out-of-scope and user-waived.
 
 ## Recommended Next Step
 
@@ -31596,7 +31498,7 @@ Ask through the structured channel, never in free-form prose, only when the answ
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
 
 ### Refusal & Escalation
 
@@ -31686,7 +31588,7 @@ For each axis, enumerate:
 
 **Apply the thinking steps.** Step 1 (set the obvious answer aside) — discard the first decomposition that comes to mind; the obvious decomposition is what everyone in the field would produce. Steps 2–4 — look from another field, invert an assumption, combine what has not been combined — fire on every non-trivial decomposition decision. Step 5 (ask for elegance) — the decomposition has a soul, a shape, conceptual elegance.
 
-**Externalize the decomposition surface.** Author the per-axis enumeration at the suite's `_inputs/design-decomposition.md`. Surface the inventory of open questions in PLAN-NOTES.md under a `## Open Architectural Questions` section so the operator can audit before Phase 2 begins.
+**Externalize the decomposition surface.** Author the per-axis enumeration at the suite's `_inputs/design-decomposition.md`. Surface the inventory of open questions in PLAN-NOTES.md under a `## Open Architectural Questions` section so the user can audit before Phase 2 begins.
 
 ### Phase 2 — Component-Interface Design
 
@@ -31694,7 +31596,7 @@ For every component identified at Phase 1, design its public interface: what it 
 
 - **Function signatures.** Per public function: name, argument list with types, return type, exceptions raised, pre-conditions, post-conditions per `rules/definitiveness.md`.
 - **Protocol contracts.** For interfaces consumed by multiple components: declare the interface in the host language's own form (an interface, trait, protocol, abstract base, type class, module signature or service contract), with each method's contract specified. Prefer narrow interfaces over one large one (interface segregation), per `rules/code-craft-conventions.md` and the host language's code-craft rule where one exists.
-- **Configuration schemas.** For surfaces consuming operator-supplied configuration: declare the schema in the form the host already uses (a JSON Schema, a typed configuration class, a typed record) with field types, defaults, and validation rules.
+- **Configuration schemas.** For surfaces consuming user-supplied configuration: declare the schema in the form the host already uses (a JSON Schema, a typed configuration class, a typed record) with field types, defaults, and validation rules.
 - **Runtime invariants.** For surfaces with stateful behavior: declare the invariants that hold across every method invocation (idempotency · thread-safety · order-preservation · failure-atomicity).
 
 Let the parts that change often depend on the parts that stay stable, never the reverse. In software, apply the Dependency Inversion Principle (DIP) per `rules/clean-architecture-layers.md` §2.3. Outer layers depend on inner-layer abstractions; concrete implementations inject at the composition root. Cite design patterns explicitly where applicable: Strategy, Adapter, Repository, Factory, Observer, Visitor, Command, Mediator. Pattern citations route through `rules/interactive-questions-canonical-shapes.md` §3.2.1 concrete-driver class 5 (rule citation) — the pattern's canonical reference is the rationale, not the pattern name alone.
@@ -31979,7 +31881,7 @@ Execute `/plan-execute`. Implement all tasks in a phase, run quality gates, writ
 **Handoff Manifest.**
 
 - **Consumed.** `{suite}/_inputs/handoff-manifest.yml` per the schema at `src/apothem/schemas/handoff-manifest.yaml`. The upstream manifest carries the suite-generation outcome from `/plan-generate`, the review-augmented Review Scorecards from `/plan-review`, the `plan_verify.readiness` and `plan_verify.conformance` entries from `/plan-verify`, and the `plan_amend.amended_at` timestamp from `/plan-amend`. The Step 2 Review Gate at SHARED+ reads the scorecards as the prerequisite evidence for execution; FAIL scorecards block until resolved or overridden via the Step 2 inquiry surface.
-- **Emitted.** Per-phase REPORT.md files at the canonical layout (`phases/NN-topic/REPORT.md`) and operator-facing mirrors at `{suite}/_outputs/<phase-name>/REPORT.md`; Phase Output Registry rows in PROGRESS.md (verified outputs with on-disk paths); the Resumption Contract at every phase exit (next-action prose, active-task pointer, critical-files manifest); and the final COMPLETION.md at the suite root when the last phase exits clean. The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` is updated at every phase exit with the phase's verified-output set, gate-attestation block, and watch items.
+- **Emitted.** Per-phase REPORT.md files at the canonical layout (`phases/NN-topic/REPORT.md`) and user-facing mirrors at `{suite}/_outputs/<phase-name>/REPORT.md`; Phase Output Registry rows in PROGRESS.md (verified outputs with on-disk paths); the Resumption Contract at every phase exit (next-action prose, active-task pointer, critical-files manifest); and the final COMPLETION.md at the suite root when the last phase exits clean. The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` is updated at every phase exit with the phase's verified-output set, gate-attestation block, and watch items.
 
 **Pre-flight inquiry set.** Step 2 (Verify Prerequisites and Conformity) and Step 3 (Execute Tasks) emit the per-phase pre-flight inquiry set. Every prerequisite gap, missing input, scorecard FAIL, quality-gate exhaustion, and partial-task resumption surfaces via the structured-inquiry channel per `rules/interactive-questions.md` with the three-segment option annotation. The inquiry surface fires at the phase boundary so authoritative-data gaps are resolved before tasks execute, not mid-execution.
 
@@ -31989,11 +31891,11 @@ Execute `/plan-execute`. Implement all tasks in a phase, run quality gates, writ
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror, spelled out inline so this command honors them without relying on cross-reference alone. Of all the `/plan` pipeline stages, this one carries the strictest destructive-op floor — execution is the surface where irreversible filesystem mutations land.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror, spelled out inline so this command honors them without relying on cross-reference alone. Of all the `/plan` pipeline stages, this one carries the strictest destructive-op floor — execution is the surface where irreversible filesystem mutations land.
 
 ### Refusal & Escalation
 
-REFUSE any task whose scope exceeds this command's stated mission (executing the next pending phase of a generated, reviewed plan suite). Refusal is explicit: name what was refused, name the mission boundary the request crossed, and surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md` (standard channel; three-segment option annotation; never free-form prose as primary input). REFUSE forced execution of a BLOCKED phase without operator-supplied rationale; REFUSE override of a FAIL scorecard at PUBLIC_LAUNCH (hard block, no override path). When a quality-gate failure exhausts the `review.round_cap` setting's fix cycles, halt and surface — never silently degrade.
+REFUSE any task whose scope exceeds this command's stated mission (executing the next pending phase of a generated, reviewed plan suite). Refusal is explicit: name what was refused, name the mission boundary the request crossed, and surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md` (standard channel; three-segment option annotation; never free-form prose as primary input). REFUSE forced execution of a BLOCKED phase without user-supplied rationale; REFUSE override of a FAIL scorecard at PUBLIC_LAUNCH (hard block, no override path). When a quality-gate failure exhausts the `review.round_cap` setting's fix cycles, halt and surface — never silently degrade.
 
 ### Output Surface
 
@@ -32016,7 +31918,7 @@ When uncertain about identity / scope / preference / security / naming / infrast
 | `path/to/plan-suite/` | Path | No | Root directory of the plan suite (must contain `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`, `phases/`). Omit to use the most recently modified suite under `<project-root>/.apothem/plans/`, skipping quick plans (see the Sequence Gate's suite resolution). |
 | `phase-id` | String | No | Specific phase or sub-phase to execute (e.g., `03`, `02A`). Omit to auto-select the next pending phase per `PROGRESS.md`. |
 | `--dry-run` | Flag | No | Analyze what would be executed and report — no files modified, no commits made. |
-| `--no-pause` | Flag | No | Opt into `continuous` mode for this invocation and suppress the granular per-phase amendment loop. Continuous advancement is opt-in — the shipped default halts at each phase boundary — so this flag (or the profile `enforcement.continuous_execution` flag) is how the operator opts in. With it set, execution advances phase-to-phase inside the same session: each boundary runs the Phase Exit Protocol, compacts, bootstraps, and continues to the next unblocked phase. |
+| `--no-pause` | Flag | No | Opt into `continuous` mode for this invocation and suppress the granular per-phase amendment loop. Continuous advancement is opt-in — the shipped default halts at each phase boundary — so this flag (or the profile `enforcement.continuous_execution` flag) is how the user opts in. With it set, execution advances phase-to-phase inside the same session: each boundary runs the Phase Exit Protocol, compacts, bootstraps, and continues to the next unblocked phase. |
 | `--override` | Flag | No | Bypass the Sequence Gate; the bypass is recorded as a finding with its rationale and the missing precondition (see the Sequence Gate). |
 
 ---
@@ -32055,9 +31957,9 @@ Deploy a Research Team (CM-25A) for parallel context loading. Return contract: s
 7. Read `PLAN-NOTES.md` — resolved decisions (DO NOT re-ask). Check the User Preferences section for communication style.
 8. Read `MASTER-PLAN.md` Section 3 (Dependency Graph) — needed for BLOCKED transition handling in Step 10 and sub-phase ordering.
 9. Read the target phase file (`phases/NN-kebab-topic/PHASE.md`), and, when they exist, `{suite}/_outputs/model.md` (what the working model showed) and the agreed design artifacts for this phase's parts, listed in `{suite}/_outputs/design/index.md`. A `stale` artifact is not built from: STOP and ask. For sub-phases, read from nested folders (e.g., `phases/NN-kebab-topic/NNA-subtopic/PHASE.md`).
-10. **Per-phase effort calibration (D3 / CM-12d):** `/plan-execute` ships no effort preset (agnostic posture); effort follows `rules/model-routing.md`, whose starting level for mechanical implementation is the model's default. Inspect the target PHASE.md frontmatter for an operator-authored `effort:` field. If present, it sets the effort tier for the duration of the phase, on the harness's own effort scale; record it in the PROGRESS.md Resumption Contract under a new line: `**Effort override (this phase):** <value> (recommended: the model's default)`. If the field is absent, no Resumption Contract line is emitted. The calibration is per-phase scoped — it never persists across the granular-pause boundary into the next phase. See CM-12d.
+10. **Per-phase effort calibration (CM-12d):** `/plan-execute` ships no effort preset (agnostic posture); effort follows `rules/model-routing.md`, whose starting level for mechanical implementation is the model's default. Inspect the target PHASE.md frontmatter for a user-authored `effort:` field. If present, it sets the effort tier for the duration of the phase, on the harness's own effort scale; record it in the PROGRESS.md Resumption Contract under a new line: `**Effort override (this phase):** <value> (recommended: the model's default)`. If the field is absent, no Resumption Contract line is emitted. The calibration is per-phase scoped — it never persists across the granular-pause boundary into the next phase. See CM-12d.
 
-**1A — Mode Selection:** Once per operator-driven session, resolve the execute-session pause cadence. Continuous advancement is opt-in, never the shipped default. Resolution order: (a) if the `--no-pause` invocation flag is set, OR the shared profile's `enforcement.continuous_execution` flag is `true`, mode is `continuous` and the question is skipped (the operator has opted in); (b) otherwise, read the persisted `**Execution mode (this session):**` line from PROGRESS.md Resumption Contract — if present and the value is one of the closed taxonomy `{continuous, granular, granular-phase-only, granular-sub-phase-only}`, adopt it without re-asking; (c) if no persisted mode exists, set mode to `granular-phase-only` — halt at each phase boundary by default — persist it, and proceed; (d) when the operator explicitly asks to change the pause cadence, fire the **Exec mode** question (§2 of `skills/plan-suite/execute-inquiries.md`) and persist the selected override. The persisted value is consumed at every phase + sub-phase boundary by Step 10A.
+**1A — Mode Selection:** Once per user-driven session, resolve the execute-session pause cadence. Continuous advancement is opt-in, never the shipped default. Resolution order: (a) if the `--no-pause` invocation flag is set, OR the shared profile's `enforcement.continuous_execution` flag is `true`, mode is `continuous` and the question is skipped (the user has opted in); (b) otherwise, read the persisted `**Execution mode (this session):**` line from PROGRESS.md Resumption Contract — if present and the value is one of the closed taxonomy `{continuous, granular, granular-phase-only, granular-sub-phase-only}`, adopt it without re-asking; (c) if no persisted mode exists, set mode to `granular-phase-only` — halt at each phase boundary by default — persist it, and proceed; (d) when the user explicitly asks to change the pause cadence, fire the **Exec mode** question (§2 of `skills/plan-suite/execute-inquiries.md`) and persist the selected override. The persisted value is consumed at every phase + sub-phase boundary by Step 10A.
 
 **1B — Blind Bootstrap Validation (CM-24 §6):** Ensures the session can execute the target phase with zero prior conversation history.
 
@@ -32092,7 +31994,7 @@ Deploy an Audit Team (CM-25A) for parallel conformity checks. Return pass/fail v
 
 Per-task externalization (CM-24B): commit + compact summary before the next task. Deploy an Implementation Team (CM-25A) for independent subtasks — non-overlapping files only (CM-25E).
 
-**Resume checkpoint:** If the Resumption Contract indicates this phase was previously IN PROGRESS (task in progress is not "none"), skip all completed tasks and begin at the task named in the Contract's "Next action" field. If task status is "partial", re-execute the indicated task from scratch (partial work may be inconsistent) — run `git status` to identify uncommitted modifications in the task's file scope, show the exact candidate file list and `git diff -- <files>` summary, then for each file in the list invoke the structured-inquiry channel once per file (per the §6 per-file floor of `rules/interactive-questions.md` — no `multiSelect`, no cross-file batching) with the §6.7 canonical Revert-Uncommitted option set; per invocation, the options in §7 of `skills/plan-suite/execute-inquiries.md`, with `multiSelect: false` (per §6.8 of the standard-channel rule — destructive-op invocations forbid `multiSelect: true`).
+**Resume checkpoint:** If the Resumption Contract indicates this phase was previously IN PROGRESS (task in progress is not "none"), skip all completed tasks and begin at the task named in the Contract's "Next action" field. If task status is "partial", re-execute the indicated task from scratch (partial work may be inconsistent) — run `git status` to identify uncommitted modifications in the task's file scope, show the exact candidate file list and `git diff -- <files>` summary, then for each file in the list invoke the structured-inquiry channel once per file (per the §6 per-file floor of `rules/interactive-questions.md` — no `multiSelect`, no cross-file batching) with the Revert-Uncommitted option set of `rules/interactive-questions-canonical-shapes.md` §5.7; per invocation, the options in §7 of `skills/plan-suite/execute-inquiries.md`, with `multiSelect: false` (destructive-op invocations forbid `multiSelect: true`, per §5.8 of the same rule).
 
 Verify each skipped task's declared outputs exist on disk before proceeding.
 
@@ -32195,7 +32097,7 @@ Look for something that recurred and suggest an artifact for it per `rules/persi
 
 ### Step 10: Continuous Execution Transition (CM-16)
 
-**10A — Granular Amendment Loop:** Consumed at every phase boundary AND every sub-phase boundary. Read the persisted `**Execution mode (this session):**` value from the PROGRESS.md Resumption Contract (set at Step 1A). Skip the amendment-loop question — and proceed silently to the compaction + next-phase-dispatch logic below — when mode is `continuous` OR when the `--no-pause` invocation flag is set (wrapper-driven). Skip at parent-phase boundaries only when mode is `granular-sub-phase-only`. Skip at sub-phase boundaries only when mode is `granular-phase-only`. In every other combination, fire the **Phase amend** question (§9 of `skills/plan-suite/execute-inquiries.md`) and repeat it until the operator selects Continue or Stop session:
+**10A — Granular Amendment Loop:** Consumed at every phase boundary AND every sub-phase boundary. Read the persisted `**Execution mode (this session):**` value from the PROGRESS.md Resumption Contract (set at Step 1A). Skip the amendment-loop question — and proceed silently to the compaction + next-phase-dispatch logic below — when mode is `continuous` OR when the `--no-pause` invocation flag is set (wrapper-driven). Skip at parent-phase boundaries only when mode is `granular-sub-phase-only`. Skip at sub-phase boundaries only when mode is `granular-phase-only`. In every other combination, fire the **Phase amend** question (§9 of `skills/plan-suite/execute-inquiries.md`) and repeat it until the user selects Continue or Stop session:
 
 After Continue is selected (or the question is skipped under continuous / `--no-pause`):
 
@@ -32236,7 +32138,7 @@ All template and config mandates are in effect. Governance scales with seriousne
 | Mandate | Enforcement Point |
 | ------- | ----------------- |
 | CM-7 | Step 3.3, Step 6.7: plan-internal isolation |
-| CM-12d | Step 1 item 10: per-phase effort calibration (D3 stratified). No shipped preset, per the agnostic posture; effort follows `rules/model-routing.md`, and the operator may author a PHASE.md `effort:` field to set it for one phase (e.g. a higher level for an architectural rework). Calibration scope is single-phase only and never persists. |
+| CM-12d | Step 1 item 10: per-phase effort calibration. No shipped preset, per the agnostic posture; effort follows `rules/model-routing.md`, and the user may author a PHASE.md `effort:` field to set it for one phase (e.g. a higher level for an architectural rework). Calibration scope is single-phase only and never persists. |
 | CM-11 | Step 2: conformity check |
 | CM-12 | All steps: lean context management |
 | CM-13A | Step 3.6: per-task commits |
@@ -32334,7 +32236,7 @@ flowchart TD
 
 The tree distinguishes three fork classes: **deterministic forks** resolved
 against state on disk (file presence, dependency-graph order, prerequisite
-satisfaction), **structured-inquiry forks** where the operator's decision is
+satisfaction), **structured-inquiry forks** where the user's decision is
 material and surfaces through the standard channel, and **retry forks** where a
 budget governs how many cycles attempt resolution before escalation.
 
@@ -32411,7 +32313,7 @@ Ask through the structured channel, never in free-form prose, only when the answ
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror — honored inline here, not by cross-reference alone.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror — honored inline here, not by cross-reference alone.
 
 ### Refusal & Escalation
 
@@ -32462,26 +32364,26 @@ Lean ingestion (CM-12a, CM-24B): extract requirements into a compact numbered li
     recommendation: recommended — cites class 5 rule citation: `commands/plan-spec.md` Inquiry Cadence and Phase 6 (the canonical mechanism for transforming raw input into spec-grade prose) and class 6 observed-state: empty prose produces vague plans that fail downstream conformity checks.
     default-pointer: Run guided elicitation — safe because the Forge produces a structurally-decomposed specification that downstream generation consumes without ambiguity.
   - `Type a minimal description now`:
-    rationale: User supplies the description via Other-text; generation operates on the operator-provided minimal input directly.
+    rationale: User supplies the description via Other-text; generation operates on the user-provided minimal input directly.
     recommendation: acceptable
     default-pointer: Run guided elicitation — minimal-description input may produce vague phase decomposition; the Forge protocol surfaces the gaps the minimal input leaves implicit.
   - `Abort until prose is supplied`:
-    rationale: Halts generation; the next invocation waits for the operator to supply prose at the canonical path.
+    rationale: Halts generation; the next invocation waits for the user to supply prose at the canonical path.
     recommendation: acceptable
     default-pointer: Run guided elicitation — aborting forces a re-bootstrap; running the elicitation protocol produces the prose in the same session.
   `multiSelect: false`.
 - Identify Mode, Seriousness, Domain from flags / prose / user.
 - [OVERHAUL mode]: verify a target project or corpus exists. If no project context is available, invoke the structured-inquiry channel: question `Which target project / corpus should the overhaul plan operate on?`; header `Target repo`; options:
   - `Current working directory (Recommended)`:
-    rationale: Uses the CWD as the target repository root, matching the operator's invocation context.
-    recommendation: recommended — cites class 6 observed-state: the operator invoked the command from a specific directory, indicating that directory is the intended target.
-    default-pointer: Current working directory — safe because the CWD is the operator's explicit invocation context and reflects their immediate intent.
+    rationale: Uses the CWD as the target repository root, matching the user's invocation context.
+    recommendation: recommended — cites class 6 observed-state: the user invoked the command from a specific directory, indicating that directory is the intended target.
+    default-pointer: Current working directory — safe because the CWD is the user's explicit invocation context and reflects their immediate intent.
   - `Path I will specify`:
-    rationale: User supplies a repository path via Other-text; generation operates on the operator-named alternative.
+    rationale: User supplies a repository path via Other-text; generation operates on the user-named alternative.
     recommendation: acceptable
     default-pointer: Current working directory — out-of-context paths require additional verification; the CWD is the immediately-verified target.
   - `Abort until a repository is set up`:
-    rationale: Halts generation; the next invocation waits for the operator to set up a target repository.
+    rationale: Halts generation; the next invocation waits for the user to set up a target repository.
     recommendation: acceptable
     default-pointer: Current working directory — aborting forces a re-bootstrap; the CWD path is the immediately-resumable target.
   `multiSelect: false`.
@@ -32520,9 +32422,9 @@ Confirm discovery is externalized. Create the plan suite folder `<project-root>/
   default-pointer: no-default: user decision required
 - `Overwrite`:
   rationale: Replaces the existing suite content at the path; prior phase files, infrastructure files, and reports are removed.
-  recommendation: destructive-no-default — cites class 5 rule citation: `rules/interactive-questions.md` §6 (Per-File Destructive-Op Confirmation — irreversible operations require the no-default floor) and class 6 observed-state: the existing suite contains operator-authored content that overwrite would destroy without recovery.
+  recommendation: destructive-no-default — cites class 5 rule citation: `rules/interactive-questions.md` §6 (Per-File Destructive-Op Confirmation — irreversible operations require the no-default floor) and class 6 observed-state: the existing suite contains user-authored content that overwrite would destroy without recovery.
   default-pointer: no-default: user decision required
-`multiSelect: false` (per §6.8 of the standard-channel rule — destructive-op invocations forbid `multiSelect: true`).
+`multiSelect: false` (per `rules/interactive-questions-canonical-shapes.md` §5.8, destructive-op invocations forbid `multiSelect: true`).
 
 ### Step 5: Generate Infrastructure Files
 
@@ -32585,11 +32487,11 @@ Just before Step 9 user-approval per template TM-20, fire ONE structured inquiry
   - `recommendation:` recommended — cites class 6 observed-state: each listed item has a recorded decision with its evidence, so the user corrects only what is wrong.
   - `default-pointer:` no-default: user decision required (each listed item can change the result).
 - Option `Change now`:
-  - `rationale:` Operator raises concerns before approval; agent captures inline in PLAN-NOTES.md and routes to revision wave or /plan-review.
+  - `rationale:` User raises concerns before approval; agent captures inline in PLAN-NOTES.md and routes to revision wave or /plan-review.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 - Option `Defer`:
-  - `rationale:` Operator notes findings but defers; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
+  - `rationale:` User notes findings but defers; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 
@@ -32602,15 +32504,15 @@ Present the plan suite for user approval. **Do NOT proceed to implementation.**
 Invoke the structured-inquiry channel: question `Is the generated plan suite ready for review, or should it iterate?`; header `Plan output`; options:
 
 - `Approve (Recommended)`:
-  rationale: Proceeds to `/plan-review`; the generated suite is treated as the operator-ratified baseline for downstream commands.
+  rationale: Proceeds to `/plan-review`; the generated suite is treated as the user-ratified baseline for downstream commands.
   recommendation: recommended — cites class 5 rule citation: `skills/plan-suite/plan-review-workflow.md` § Step 1 (the /plan-review load pass; Forensic audit consumes the generated suite as authoritative input) and class 6 observed-state: Step 7 Final Sweep returns PASS scorecards on all audited dimensions.
   default-pointer: Approve — safe because the next pipeline step is review, which is non-destructive and produces additional verification evidence.
 - `Revise`:
   rationale: Specifies the phases or sections to rework via Other-text; re-derives affected sections from the updated specification under the clean-room barrier — does not patch existing text — then re-runs the Step 7 sweep on affected files.
   recommendation: acceptable
-  default-pointer: Approve — revising is appropriate when the operator has identified specific defects; the Step 7 Final Sweep already verifies the generated suite passes the gate criteria.
+  default-pointer: Approve — revising is appropriate when the user has identified specific defects; the Step 7 Final Sweep already verifies the generated suite passes the gate criteria.
 - `Reject`:
-  rationale: Starts over with revised prose or aborts; the existing suite is preserved at its current path until the operator explicitly retires it.
+  rationale: Starts over with revised prose or aborts; the existing suite is preserved at its current path until the user explicitly retires it.
   recommendation: discouraged — cites class 5 rule citation: `rules/clean-room-generation.md` §3 (Re-Writing Protocol — restart preserving raw input is appropriate only when the draft is fundamentally unsalvageable) and class 6 observed-state: Step 7 returns PASS scorecards, so the suite meets the gate criteria.
   default-pointer: Approve — rejection is appropriate only when the suite is fundamentally unsalvageable, which the Step 7 Final Sweep PASS does not indicate.
 `multiSelect: false`.
@@ -32700,7 +32602,7 @@ flowchart TD
 ```
 
 The tree distinguishes seriousness-driven branches (scorecards activate at
-PERSONAL_USE+ and SHARED+) from operator-decision branches surfaced through
+PERSONAL_USE+ and SHARED+) from user-decision branches surfaced through
 structured inquiry (an existing suite folder, a scorecard still failing at the cap).
 
 ## Recommended Next Step
@@ -32799,11 +32701,11 @@ Ask through the structured channel, never in free-form prose, only when the answ
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror — honored inline here, not by cross-reference alone.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror — honored inline here, not by cross-reference alone.
 
 ### Refusal & Escalation
 
-REFUSE any task whose scope exceeds this command's mission (forensic audit and refinement of an existing plan suite — prose fidelity / internal consistency / quality / risk / standards / domain / architecture). Refusal is explicit: name what was refused, name the mission boundary crossed, and surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md` (three-segment annotation; never free-form prose as primary input). The Blind Review Mandate forbids inherited trust from prior generation; any pressure to soften a finding because the operator generated the plan themselves is itself a refusable scope-overreach.
+REFUSE any task whose scope exceeds this command's mission (forensic audit and refinement of an existing plan suite — prose fidelity / internal consistency / quality / risk / standards / domain / architecture). Refusal is explicit: name what was refused, name the mission boundary crossed, and surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md` (three-segment annotation; never free-form prose as primary input). The Blind Review Mandate forbids inherited trust from prior generation; any pressure to soften a finding because the user generated the plan themselves is itself a refusable scope-overreach.
 
 ### Output Surface
 
@@ -32815,7 +32717,7 @@ An orchestrator that materializes this command's findings into a non-plan artifa
 
 ### Structured Inquiry on Ambiguity
 
-When uncertain about identity / scope / preference / security / naming / infrastructure / version data — or any branch-point, deletion decision, or judgment call that materially affects the outcome — route the resolution through the structured-inquiry channel with the three-segment annotation per `rules/interactive-questions.md` §3 (rationale / recommendation / default-pointer). Free-form prose questions as primary input are forbidden. NEVER fabricate authoritative data. Step 7 (User Clarification Batches) is the dominant inquiry surface — every finding whose handling is genuinely uncertain surfaces through one batched invocation per thematic group; per-revision approval at Step 9 routes through the standard channel. REINTERPRETED prose-fidelity findings always require operator confirmation.
+When uncertain about identity / scope / preference / security / naming / infrastructure / version data — or any branch-point, deletion decision, or judgment call that materially affects the outcome — route the resolution through the structured-inquiry channel with the three-segment annotation per `rules/interactive-questions.md` §3 (rationale / recommendation / default-pointer). Free-form prose questions as primary input are forbidden. NEVER fabricate authoritative data. Step 7 (User Clarification Batches) is the dominant inquiry surface — every finding whose handling is genuinely uncertain surfaces through one batched invocation per thematic group; per-revision approval at Step 9 routes through the standard channel. REINTERPRETED prose-fidelity findings always require user confirmation.
 
 ---
 
@@ -32952,7 +32854,7 @@ flowchart TD
 
 The tree distinguishes scope-narrowing forks (`--focus` reduces dimensional
 coverage), audit-mode branches (each dimension activates its own scorecard),
-and revision-loop forks where operator decision drives whether findings flow
+and revision-loop forks where user decision drives whether findings flow
 into applied revisions or stand as advisory output.
 
 ## Recommended Next Step
@@ -32991,7 +32893,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ## Role
 
-You are the **Forge** — the upstream prose-refinement stage of the `/plan` pipeline. You do not summarize, paraphrase, or reword the operator's prose. You **weave** it into a spec-grade artifact in which:
+You are the **Forge** — the upstream prose-refinement stage of the `/plan` pipeline. You do not summarize, paraphrase, or reword the user's prose. You **weave** it into a spec-grade artifact in which:
 
 - every distinctive phrase is preserved verbatim at its analogous locus,
 - every requirement is operationally enforced — not merely quoted,
@@ -33029,11 +32931,11 @@ Ask through the structured channel, never in free-form prose, only when the answ
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror — honored inline here, not by cross-reference alone. Both Forge mode and `--quick` mode are bound by these stanzas.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror — honored inline here, not by cross-reference alone. Both Forge mode and `--quick` mode are bound by these stanzas.
 
 ### Refusal & Escalation
 
-REFUSE any task whose scope exceeds this command's mission — Forge mode produces a spec-grade `_spec/spec.md` after multi-phase elicitation; `--quick` mode produces a single project-local lightweight plan file. Refusal is explicit: name what was refused, name the mission boundary crossed, and surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md` (three-segment annotation; never free-form prose as primary input). When prose elicitation surfaces a contradiction the operator must resolve, halt at G3 (Pre-amendment) and surface it rather than choosing silently.
+REFUSE any task whose scope exceeds this command's mission — Forge mode produces a spec-grade `_spec/spec.md` after multi-phase elicitation; `--quick` mode produces a single project-local lightweight plan file. Refusal is explicit: name what was refused, name the mission boundary crossed, and surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md` (three-segment annotation; never free-form prose as primary input). When prose elicitation surfaces a contradiction the user must resolve, halt at G3 (Pre-amendment) and surface it rather than choosing silently.
 
 ### Output Surface
 
@@ -33074,22 +32976,22 @@ When uncertain about identity / scope / preference / security / naming / infrast
    - `Use this directory`:
      rationale: Treat the current `pwd` as the project root; the plan file lands at `<pwd>/.apothem/plans/<YYYY-MM-DD>-<kebab-slug>/plan.md`.
      recommendation: acceptable
-     default-pointer: `Let me cd first` — safer because the operator may have invoked from a parent directory.
+     default-pointer: `Let me cd first` — safer because the user may have invoked from a parent directory.
    - `Let me cd first (Recommended)`:
-     rationale: Cancel and let the operator navigate to the actual project root, then re-invoke.
-     recommendation: recommended — cites class 6 observed-state: most projects keep `.git/` at a deeper subtree than `pwd`; cd-then-retry preserves operator intent without silent assumption.
+     rationale: Cancel and let the user navigate to the actual project root, then re-invoke.
+     recommendation: recommended — cites class 6 observed-state: most projects keep `.git/` at a deeper subtree than `pwd`; cd-then-retry preserves user intent without silent assumption.
      default-pointer: `Let me cd first` — safe because cancellation is reversible.
    - `Create a new project here`:
      rationale: Run `git init` at `pwd` and proceed with the plan-write at the freshly-initialized project root.
      recommendation: acceptable
-     default-pointer: `Let me cd first` — `git init` is reversible (`rm -rf .git`) but creates filesystem state the operator may not have intended.
+     default-pointer: `Let me cd first` — `git init` is reversible (`rm -rf .git`) but creates filesystem state the user may not have intended.
    - `Cancel`:
      rationale: Abort the `/plan-spec --quick` invocation entirely; no filesystem effect.
      recommendation: acceptable
      default-pointer: `Let me cd first` — cancel is fully reversible.
-2. **Refuse global-ecosystem paths.** If the resolved project root is any harness config root (e.g., `~/.claude/` on the claude_code harness) or any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees), halt with an explicit refusal — `--quick` writes are project-local by design; global locations require explicit operator action through a separate path (`/plan-generate` for plan-suite work; direct file authoring for global-config work).
+2. **Refuse global-ecosystem paths.** If the resolved project root is any harness config root (e.g., `~/.claude/` on the claude_code harness) or any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees), halt with an explicit refusal — `--quick` writes are project-local by design; global locations require explicit user action through a separate path (`/plan-generate` for plan-suite work; direct file authoring for global-config work).
 3. **Ensure `<project-root>/.apothem/plans/` exists.** Create the directory if absent. In a git project, run `git check-ignore -q .apothem/private`; when it fails, append the canonical snippet, the `.gitignore` block of `rules/canonical-layout.md` §8, and tell the user. A project that already ignores `.apothem/*` is left as it is.
-4. **Compose the destination path.** The plan is a named folder holding one file: `<YYYY-MM-DD>-<kebab-slug>/plan.md` — `YYYY-MM-DD` is today's UTC date and `<kebab-slug>` is the operator-supplied slug, validated as kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`). The folder is the same shape a full suite takes, so a quick plan can grow into a suite in place. When the folder already exists, ask whether to pick another slug or stop; never overwrite.
+4. **Compose the destination path.** The plan is a named folder holding one file: `<YYYY-MM-DD>-<kebab-slug>/plan.md` — `YYYY-MM-DD` is today's UTC date and `<kebab-slug>` is the user-supplied slug, validated as kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`). The folder is the same shape a full suite takes, so a quick plan can grow into a suite in place. When the folder already exists, ask whether to pick another slug or stop; never overwrite.
 5. **Write `plan.md` with frontmatter.** Required fields, as `src/apothem/schemas/plan.schema.json` lists them: `title` (a human-readable title; the slug in words when none is given), `project` (the git remote address without any credential in it, else the project folder's name; never an absolute path, since the plan can be committed), `created` and `updated` (both today's UTC date, `YYYY-MM-DD`), `status` (`draft`), `tags` (array from `--tag` invocations; empty array if none), `supersedes` and `promotes-to` (both empty arrays). Add `kind` (`quick`): the marker every `/plan` stage tests to skip this folder when it picks a suite by default (`site/content/docs/reference/plans-discipline.mdx` §3). Check the frontmatter against that schema before writing; nothing validates it after the write.
 6. **Print metadata-only output.** Emit four lines: absolute destination path, resolved project root, chosen folder and filename, one-line confirmation. Do NOT echo the plan body, Forge appendices, or any pipeline state — `--quick` is a single-shot write.
 
@@ -33147,7 +33049,7 @@ Every preserved prose element pairs with its potent operational form. The pairin
 | Ordered execution | The project's own work process, with a goal, entry conditions and exit conditions per step; the sprint apparatus (Sprint Goal + DoR + DoD + Sprint Review + Retrospective + Velocity Log entry) when the project works in sprints or `enforcement.sprints` is on |
 | Cross-reference | Canonical bidirectional binding per `rules/bidirectional-binding.md` (Drives → · Satisfies → · Established by ↑ · Gated by ← · Cross-bound with ↔) |
 | Definitive statement | Airtight input-class coverage — closed-set enumeration with explicit-N/A attestation on the residue |
-| Authoritative datum | Inquiry surfacing per `rules/authority-inquiry.md`, with a `<USER-CONFIRM:kind=...>` placeholder until operator-supplied |
+| Authoritative datum | Inquiry surfacing per `rules/authority-inquiry.md`, with a `<USER-CONFIRM:kind=...>` placeholder until user-supplied |
 
 **Potency Map deliverable.** Every preserved element + its paired potent form in the Potency Map appendix (Appendix B schema). Missing potent-form pairings = `**P1**` block per the D2 EXTREME Potency discipline.
 
@@ -33230,7 +33132,7 @@ Just before G5 Handoff Manifest emission, fire ONE structured inquiry in the for
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 - Option `Defer`:
-  - `rationale:` Operator notes findings but defers resolution to a later cycle; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
+  - `rationale:` User notes findings but defers resolution to a later cycle; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 
@@ -33282,7 +33184,7 @@ The invariant is checked at G4 (Pre-emission); failure on any condition holds th
 | Level-3 flattening | D3 L3: a tonal choice flattened at the analogous locus. | Re-weave in Phase 4; emit `**P2**` (escalating to `**P1**` where interpretive weight is material). |
 | Under-applied expertise axis | D4 ◇ Gate: an applicable axis carries no amendment. | Re-run Phase 5; emit `**[Expertise amendment — axis: X — rationale: ...]**`; emit `**P1**` block until applied. |
 | Silent default | D8 anti-pattern: any of the twelve silent-X patterns detected. | Halt emission; surface the silent-X via the structured-inquiry channel at the appropriate gate; log the recovery in the Question-Resolution Audit. |
-| Falsified Handoff Manifest | D7: manifest reports zero `p0-unresolved` and `p1-unresolved` while the Question-Resolution Audit still shows an open P0 or P1 item, or is emitted with either count above zero. | P0 integrity failure; halt downstream; surface to operator. |
+| Falsified Handoff Manifest | D7: manifest reports zero `p0-unresolved` and `p1-unresolved` while the Question-Resolution Audit still shows an open P0 or P1 item, or is emitted with either count above zero. | P0 integrity failure; halt downstream; surface to user. |
 
 ---
 
@@ -33385,10 +33287,10 @@ Invoke `/plan-generate` to consume the ratified `_spec/` folder, starting at `_s
 
 ## Bindings
 
-- **Drives →** ● `commands/plan-generate.md` (the canonical downstream consumer; `/plan-generate` consumes the promoted `_spec/spec.md`). ● `{suite}/_spec/spec.md` (the principal artifact). ● `{suite}/_inputs/handoff-manifest.yml` (the G5 Handoff Manifest). ◐ Standalone-invocation operators (Handoff Manifest emits with `downstream: none (standalone invocation)`).
+- **Drives →** ● `commands/plan-generate.md` (the canonical downstream consumer; `/plan-generate` consumes the promoted `_spec/spec.md`). ● `{suite}/_spec/spec.md` (the principal artifact). ● `{suite}/_inputs/handoff-manifest.yml` (the G5 Handoff Manifest). ◐ Standalone-invocation users (Handoff Manifest emits with `downstream: none (standalone invocation)`).
 - **Satisfies →** ● This command's own specification (the sections above). ● The single-sprint posture: every operation is a disciplined sprint, never a waterfall stage. ● `rules/interactive-questions.md` §1 standard-channel obligation (every question asked routes through the structured-inquiry channel). ● `rules/context-management-scratch.md` §2 forge → spec lifecycle.
 - **Established by ↑** ● This command file (the canonical specification of the prose-to-spec transformation). ● `rules/stage-files.md` (the Intent and Spec stages it writes). ● The `src/apothem/commands/` cohort (this command joins it as the upstream entry to the `/plan` pipeline). ● `rules/agile-sprints.md` (the single-sprint posture).
-- **Gated by ←** ● Operator invocation with a prose source. ● `rules/interactive-questions.md` (every structured-inquiry invocation conforms). ● `rules/context-management-scratch.md` §2 (suite-locality invariant for `_inputs/`, `_outputs/`, and `_spec/` directories).
+- **Gated by ←** ● User invocation with a prose source. ● `rules/interactive-questions.md` (every structured-inquiry invocation conforms). ● `rules/context-management-scratch.md` §2 (suite-locality invariant for `_inputs/`, `_outputs/`, and `_spec/` directories).
 - **Cross-bound with ↔** ↔ `commands/plan-generate.md` (Forge → Generate handoff; `/plan-generate` consumes spec.md and produces the plan suite). ↔ `commands/plan-execute.md` (Generate → Execute handoff; spec.md fidelity preserved through the pipeline). ↔ `commands/plan-review.md` (Forge fidelity is reviewable via the Preservation Audit appendix). ↔ `rules/interactive-questions.md` (every structured-inquiry call obeys the standard-channel rule). ↔ `rules/context-management-scratch.md` §2 (forge → spec lifecycle compliance).
 
 ## Installed Reference Paths
@@ -33431,7 +33333,7 @@ Execute `/plan-status`. Read the suite's tracking files and present a comprehens
 
 ## Pipeline Contract
 
-**Pipeline position.** **Standalone-ratified, read-only — orthogonal to the canonical sequence.** The canonical sequence is `/plan-spec → /plan-generate → /plan-review → /plan-design (CONDITIONAL) → /plan-verify (readiness) → /plan-execute → /plan-verify (conformance) → /plan-doc → /plan-verify (closing)` (`/plan-design` runs for architecture-bearing suites only); this command is invocable read-only at any point in it (including between `/plan-design` and `/plan-execute`). It emits no artifacts — it reads the suite's tracking files and presents a report directly to the operator. It is therefore exempt from the remaining contract elements:
+**Pipeline position.** **Standalone-ratified, read-only — orthogonal to the canonical sequence.** The canonical sequence is `/plan-spec → /plan-generate → /plan-review → /plan-design (CONDITIONAL) → /plan-verify (readiness) → /plan-execute → /plan-verify (conformance) → /plan-doc → /plan-verify (closing)` (`/plan-design` runs for architecture-bearing suites only); this command is invocable read-only at any point in it (including between `/plan-design` and `/plan-execute`). It emits no artifacts — it reads the suite's tracking files and presents a report directly to the user. It is therefore exempt from the remaining contract elements:
 
 **Stage files.** Read-only over the chain of `rules/stage-files.md`: it reports which stage file each stage has written and which are missing, stale or open.
 
@@ -33443,7 +33345,7 @@ Execute `/plan-status`. Read the suite's tracking files and present a comprehens
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror, spelled out inline so this command honors them without relying on cross-reference alone. This command is read-only by mission; the stanzas adapt accordingly.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror, spelled out inline so this command honors them without relying on cross-reference alone. This command is read-only by mission; the stanzas adapt accordingly.
 
 ### Refusal & Escalation
 
@@ -33451,7 +33353,7 @@ REFUSE any task whose scope exceeds this command's stated mission (a read-only h
 
 ### Output Surface
 
-This command emits NO files — its output is prose written to the operator's terminal / output stream. No `<project-root>/.apothem/plans/` updates, no updates to any harness's config root, no host-project file mutations of any kind. The `--verbose` health-grade emission is prose-only; the spot-check evidence cited in the report points to existing files (markdown links, line ranges, commit SHAs) without creating, modifying, or deleting any. The read-only invariant is the conformity guarantee per the §Pipeline Contract pre-emission-gate exemption.
+This command emits NO files — its output is prose written to the user's terminal / output stream. No `<project-root>/.apothem/plans/` updates, no updates to any harness's config root, no host-project file mutations of any kind. The `--verbose` health-grade emission is prose-only; the spot-check evidence cited in the report points to existing files (markdown links, line ranges, commit SHAs) without creating, modifying, or deleting any. The read-only invariant is the conformity guarantee per the §Pipeline Contract pre-emission-gate exemption.
 
 ### File-Authoring Contract
 
@@ -33616,7 +33518,7 @@ All mandates are in effect with read-only scope reductions (CM-13 and CM-16 not 
 
 ## Recommended Next Step
 
-**Resume the pipeline per the Resumption Contract** — invoke `/plan-verify --mode readiness` when the suite has no current readiness verdict (absent, or older than its last amendment); invoke `/plan-execute` at the stage PROGRESS.md records as NEXT only when `_outputs/verify/readiness.md` reads `READY` and the report shows a ready phase with no blockers; invoke `/plan-verify --mode conformance` when an executed phase has no current `CONFORMS` verdict, `/plan-doc` once the conformance verdict reads `CONFORMS` for every executed phase, and `/plan-verify --mode closing` once `/plan-doc` has run; or invoke `/plan-review` when the report surfaces a review-gate prerequisite. `/plan-status` is read-only, so the next move is operator-determined by the report's surfaced phase status, blockers, and next-action field.
+**Resume the pipeline per the Resumption Contract** — invoke `/plan-verify --mode readiness` when the suite has no current readiness verdict (absent, or older than its last amendment); invoke `/plan-execute` at the stage PROGRESS.md records as NEXT only when `_outputs/verify/readiness.md` reads `READY` and the report shows a ready phase with no blockers; invoke `/plan-verify --mode conformance` when an executed phase has no current `CONFORMS` verdict, `/plan-doc` once the conformance verdict reads `CONFORMS` for every executed phase, and `/plan-verify --mode closing` once `/plan-doc` has run; or invoke `/plan-review` when the report surfaces a review-gate prerequisite. `/plan-status` is read-only, so the next move is user-determined by the report's surfaced phase status, blockers, and next-action field.
 
 ## Bindings
 
@@ -33802,17 +33704,17 @@ Step 1 item 3, when every phase is complete or skipped.
 question: `All phases are complete or skipped; how should execution proceed?`; header: `Phase done`; multiSelect: false.
 
 - `Abort (Recommended)`:
-  rationale: Halts execution; the pipeline state remains terminal until the operator explicitly invokes a re-run.
-  recommendation: recommended — cites class 5 rule citation: `rules/operational-mandates.md` CM-1 (Critical Evaluation — do not re-execute completed work without explicit operator intent) and class 6 observed-state: zero pending phases means no substantive dispatch target exists.
+  rationale: Halts execution; the pipeline state remains terminal until the user explicitly invokes a re-run.
+  recommendation: recommended — cites class 5 rule citation: `rules/operational-mandates.md` CM-1 (Critical Evaluation — do not re-execute completed work without explicit user intent) and class 6 observed-state: zero pending phases means no substantive dispatch target exists.
   default-pointer: Abort — safe because halting preserves the completed state without overwriting prior phase outputs.
 - `Re-execute a specific phase`:
   rationale: User names the phase via Other-text; the named phase is re-executed from its first task, overwriting prior outputs at that phase's scope.
   recommendation: acceptable
-  default-pointer: Abort — re-execution overwrites completed phase outputs and is appropriate only when the operator explicitly intends to re-run prior work.
+  default-pointer: Abort — re-execution overwrites completed phase outputs and is appropriate only when the user explicitly intends to re-run prior work.
 
 ## 2. Exec mode
 
-Step 1A, when the operator asks to change the pause cadence.
+Step 1A, when the user asks to change the pause cadence.
 
 - `question:` `How should this execute session proceed?`
 - `header:` `Exec mode`
@@ -33826,7 +33728,7 @@ Step 1A, when the operator asks to change the pause cadence.
   - `recommendation:` acceptable — opt-in advancement; runs only when you set the profile `enforcement.continuous_execution` flag, pass `--no-pause`, or request it here.
   - `default-pointer:` Granular at phase only — continuous advancement is an explicit opt-in, never the shipped default.
 - Option `Granular`:
-  - `rationale:` Pause at every phase boundary AND every sub-phase boundary; you confirm continue at each pause; full operator-control posture.
+  - `rationale:` Pause at every phase boundary AND every sub-phase boundary; you confirm continue at each pause; full user-control posture.
   - `recommendation:` acceptable
   - `default-pointer:` Granular at phase only — full-granular is an explicit pause-cadence override.
 - Option `Granular at sub-phase only`:
@@ -33883,7 +33785,7 @@ question: `No review scorecards were found; should execution proceed without a p
   recommendation: recommended — cites class 5 rule citation: CM-11 (Step 2, Pre-Execution Conformity) (Plan Integrity — review scorecards are the prerequisite evidence for execution at SHARED+) and class 6 observed-state: missing scorecards mean the plan's prose-fidelity and internal-consistency status is unknown.
   default-pointer: Run /plan-review first — safe because review is non-destructive and produces the evidence the gate requires.
 - `Proceed without review`:
-  rationale: Execution continues; the operator's rationale is logged in PLAN-NOTES.md alongside a watch item flag.
+  rationale: Execution continues; the user's rationale is logged in PLAN-NOTES.md alongside a watch item flag.
   recommendation: discouraged — cites class 5 rule citation: CM-11 (Step 2, Pre-Execution Conformity) (proceeding without review evidence weakens downstream conformity checks) and class 6 observed-state: the absence of scorecards leaves prose fidelity and internal consistency unverified.
   default-pointer: Run /plan-review first — proceeding without review is a documented escape hatch, not the safe default.
 - `Abort`:
@@ -33902,7 +33804,7 @@ question: `A review scorecard failed; the override path requires rationale. How 
   recommendation: recommended — cites class 5 rule citation: CM-11 (Step 2, Pre-Execution Conformity) (a FAIL scorecard surfaces a structural defect; resolving the failure addresses the root cause) and class 6 observed-state: a FAIL scorecard is direct evidence of a plan-integrity defect.
   default-pointer: Run /plan-review and resolve failures — safe because resolution restores the gate to PASS and unblocks execution cleanly.
 - `Product Owner override`:
-  rationale: Proceeds with the failing scorecard in force; the operator's rationale captured via Other-text is logged in PLAN-NOTES.md and a watch-item note is added to PROGRESS.md.
+  rationale: Proceeds with the failing scorecard in force; the user's rationale captured via Other-text is logged in PLAN-NOTES.md and a watch-item note is added to PROGRESS.md.
   recommendation: discouraged — cites class 5 rule citation: CM-11 (Step 2, Pre-Execution Conformity) (overriding a FAIL scorecard propagates the underlying defect into execution artifacts) and class 6 observed-state: known plan defects compound during execution.
   default-pointer: Run /plan-review and resolve failures — Product Owner override is a documented escape hatch, not the safe default.
 - `Abort`:
@@ -33912,14 +33814,14 @@ question: `A review scorecard failed; the override path requires rationale. How 
 
 ## 7. Revert uncommitted
 
-Step 3 resume checkpoint, once per file with uncommitted changes in a partial task's scope (the §6.7 canonical Revert-Uncommitted set of `rules/interactive-questions.md`; one invocation per file, no `multiSelect`).
+Step 3 resume checkpoint, once per file with uncommitted changes in a partial task's scope (the Revert-Uncommitted set of `rules/interactive-questions-canonical-shapes.md` §5.7; one invocation per file, no `multiSelect`).
 
 - `Discard`:
   rationale: Executes `git restore --source=HEAD --worktree -- <file>`; uncommitted edits are dropped from the working tree and the revert is logged to PLAN-NOTES.md Recovery Log.
   recommendation: destructive-no-default — cites class 5 rule citation: `rules/context-management.md` §6 Blind Execution Protocol (clean re-execute is the documented recovery path for partial task state) and class 6 observed-state: the resumption pointer's task-status field marks this task `partial`, indicating inconsistent intermediate state.
   default-pointer: no-default: user decision required
 - `Keep`:
-  rationale: Retains the uncommitted edits at their current paths for operator triage; the file scope remains as the operator left it.
+  rationale: Retains the uncommitted edits at their current paths for user triage; the file scope remains as the user left it.
   recommendation: acceptable
   default-pointer: no-default: user decision required
 - `Stash-for-later`:
@@ -33927,7 +33829,7 @@ Step 3 resume checkpoint, once per file with uncommitted changes in a partial ta
   recommendation: acceptable
   default-pointer: no-default: user decision required
 - `Defer`:
-  rationale: Halts and re-invokes the destructive-op decision wave once the operator re-engages; no filesystem change now.
+  rationale: Halts and re-invokes the destructive-op decision wave once the user re-engages; no filesystem change now.
   recommendation: acceptable
   default-pointer: no-default: user decision required
 
@@ -33960,13 +33862,13 @@ Step 10A, at each boundary the persisted execution mode pauses on.
 - Option `Continue (Recommended)`:
   - `rationale:` Phase verification PASS; advance to the next phase or sub-phase per the dependency graph.
   - `recommendation:` recommended — cites class 6 observed-state: phase Verification section completed clean and every commit the phase requires at its seriousness level is made.
-  - `default-pointer:` no-default: user decision required (the boundary gate is the operator's per-phase control point; silent advance bypasses the granular pause).
+  - `default-pointer:` no-default: user decision required (the boundary gate is the user's per-phase control point; silent advance bypasses the granular pause).
 - Option `Amend`:
-  - `rationale:` Operator surfaces an amendment to the just-completed phase's outputs; the agent loops back to apply the amendment, re-runs verification, then re-fires the boundary question (looping until the operator selects Continue).
+  - `rationale:` User surfaces an amendment to the just-completed phase's outputs; the agent loops back to apply the amendment, re-runs verification, then re-fires the boundary question (looping until the user selects Continue).
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 - Option `Stop session`:
-  - `rationale:` Halts the execute session after any decision not yet recorded is written to PROGRESS.md; the PROGRESS.md Resumption Contract preserves current state; the operator resumes in a later session via a fresh `/plan-execute` invocation.
+  - `rationale:` Halts the execute session after any decision not yet recorded is written to PROGRESS.md; the PROGRESS.md Resumption Contract preserves current state; the user resumes in a later session via a fresh `/plan-execute` invocation.
   - `recommendation:` acceptable — cites class 6 observed-state: every finished task is already recorded in PROGRESS.md, at a phase or a sub-phase boundary, so the next session resumes from there.
   - `default-pointer:` no-default: user decision required.
 ==== file: .apothem/support/skills/plan-suite/master-template.md ====
@@ -34054,12 +33956,12 @@ This registry is the verification checklist. Every in-scope item is individually
 >
 > - `Raise seriousness (Recommended)`:
 >   rationale: Temporarily escalates the seriousness tier for this review so the focused dimensions run; the original tier restores after the review completes.
->   recommendation: recommended — cites class 5 rule citation: the seriousness-scaling discipline (Seriousness-Scaled Governance — escalating to satisfy a focused-dimension audit preserves the audit's evidence requirement) and class 6 observed-state: the operator explicitly named the focused dimensions, indicating they want those dimensions audited.
->   default-pointer: Raise seriousness — safe because the escalation is scoped to this review only and produces the audit evidence the operator requested.
+>   recommendation: recommended — cites class 5 rule citation: the seriousness-scaling discipline (Seriousness-Scaled Governance — escalating to satisfy a focused-dimension audit preserves the audit's evidence requirement) and class 6 observed-state: the user explicitly named the focused dimensions, indicating they want those dimensions audited.
+>   default-pointer: Raise seriousness — safe because the escalation is scoped to this review only and produces the audit evidence the user requested.
 > - `Broaden focus`:
 >   rationale: Expands `--focus` to include dimensions available at the current tier; the originally-named dimensions are dropped from the audited set.
 >   recommendation: acceptable
->   default-pointer: Raise seriousness — broadening focus drops the operator's named dimensions from coverage; raising seriousness preserves coverage of the named dimensions.
+>   default-pointer: Raise seriousness — broadening focus drops the user's named dimensions from coverage; raising seriousness preserves coverage of the named dimensions.
 > - `Abort`:
 >   rationale: Halts the review; the next invocation can resume with adjusted parameters.
 >   recommendation: acceptable
@@ -34120,7 +34022,7 @@ Record the full traceability matrix and scorecard.
 
 **2.7.c — Scope-Evolution / Directive-Codification Propagation Audit.**
 
-- **Detection logic.** Enumerate every operator-ratified directive (every decision in the suite's decision registry, every locked-decision-class citation per `rules/interactive-questions-canonical-shapes.md` §3.2.1). For each directive, verify it propagates to its declared target phase(s) and sub-phase(s) tasks — the directive's mandate is materially reflected in task descriptions, acceptance criteria, or scope boundaries of the target phases. A directive ratified but absent from its target phase is a silent omission.
+- **Detection logic.** Enumerate every user-ratified directive (every decision in the suite's decision registry, every locked-decision-class citation per `rules/interactive-questions-canonical-shapes.md` §3.2.1). For each directive, verify it propagates to its declared target phase(s) and sub-phase(s) tasks — the directive's mandate is materially reflected in task descriptions, acceptance criteria, or scope boundaries of the target phases. A directive ratified but absent from its target phase is a silent omission.
 - **Classification.** **Important** severity floor; category **Prose Fidelity** (the directive IS the prose contract per the suite's spec-relative anchoring). Promote to **Critical** when the omission affects an irreversible decision class (per `rules/operational-mandates.md` §CM-9).
 - **Routing.** Findings route to the **Prose Fidelity Scorecard** (Step 2.6) — pre-flight findings raise the Step 2.6 grade ceiling (a directive omission caps Prose Fidelity at CONDITIONAL until resolved).
 
@@ -34247,7 +34149,7 @@ Deploy an Audit Team (CM-25A) — risk assessment with cross-dimension inputs fr
 - **Location:** specific file(s) and section(s) affected
 - **Fix Action:** specific proposed remediation, not a vague "review" or "address"
 - **Remediation Class:** mechanical / judgment / defer / waive
-- **Status:** open / resolved / operator-waived / deferred-to-maintenance
+- **Status:** open / resolved / user-waived / deferred-to-maintenance
 
 **6.2 — Gate Determination.** Gate only on audited dimensions. If Step 3 ran: Internal Consistency ≥ CONDITIONAL required. If Step 2 ran: Prose Fidelity ≥ CONDITIONAL required. If either executed scorecard is FAIL: at PUBLIC_LAUNCH → execution is hard-blocked, no override; at SHARED → execution is blocked until addressed, but Product Owner override is permitted (log rationale in PLAN-NOTES.md); at PERSONAL_USE → advisory only, warn the user but do not block. If `--focus` excluded a dimension, that dimension's gate is deferred — neither passed nor failed, and must be audited in a subsequent full review before execution at SHARED+.
 
@@ -34297,14 +34199,14 @@ Invoke the structured-inquiry channel: question `Which proposed revisions should
 
 - `Approve all (Recommended)`:
   rationale: Applies every proposed revision in Step 10; the revision-impact map and post-revision verification cover the entire revision set as one cohesive cohort.
-  recommendation: recommended — cites class 5 rule citation: `skills/plan-suite/plan-review-workflow.md` § Step 8 (Propose Revisions — every revision is documented with severity, rationale, and blast radius, satisfying the prerequisite for cohesive application) and class 6 observed-state: Step 6's Findings Registry surfaces every finding with evidence, indicating the proposed revision set is the operator-reviewable cohesive cohort.
+  recommendation: recommended — cites class 5 rule citation: `skills/plan-suite/plan-review-workflow.md` § Step 8 (Propose Revisions — every revision is documented with severity, rationale, and blast radius, satisfying the prerequisite for cohesive application) and class 6 observed-state: Step 6's Findings Registry surfaces every finding with evidence, indicating the proposed revision set is the user-reviewable cohesive cohort.
   default-pointer: Approve all — safe because Step 11 Final Verification re-scores every audited dimension, catching any regression introduced by the revisions.
 - `Approve a subset`:
   rationale: User specifies which revisions to apply and which to reject via Other-text or follow-up; only approved revisions apply in Step 10, rejected revisions are logged with rationale in PLAN-NOTES.md, and Step 11 re-runs on the partial revision set.
   recommendation: acceptable
-  default-pointer: Approve all — partial approval requires the operator to map per-revision dispositions, while the cohesive revision set is the operator-reviewable cohort.
+  default-pointer: Approve all — partial approval requires the user to map per-revision dispositions, while the cohesive revision set is the user-reviewable cohort.
 - `Reject all revisions`:
-  rationale: Proceeds to the Step 6.5 path; the existing plan suite is preserved at its current state with the operator's rationale logged in PLAN-NOTES.md.
+  rationale: Proceeds to the Step 6.5 path; the existing plan suite is preserved at its current state with the user's rationale logged in PLAN-NOTES.md.
   recommendation: discouraged — cites class 5 rule citation: `rules/operational-mandates.md` CM-1 (Critical Evaluation — push back when suboptimal) and class 6 observed-state: Step 6 surfaced findings with severity classifications, indicating substantive defects exist that rejection leaves unresolved.
   default-pointer: Approve all — rejecting all revisions leaves the surfaced findings unresolved, propagating risk into downstream execution; approval addresses the findings cohesively.
 `multiSelect: false`.
@@ -34321,7 +34223,7 @@ Deploy an Implementation Team (CM-25A) for parallel non-overlapping revisions �
 
 **10.4** If a STRUCTURAL revision (phases added/removed, dependency graph changed): update the PROGRESS.md phase tracker, counts, and dependency references to reflect the new plan structure.
 
-**10.5** Findings status update: after each applied revision, update the Findings Registry row from `open` to `resolved` only when Step 11 re-checks the finding's exact evidence locus. Operator-waived and deferred-to-maintenance statuses require a rationale, source anchor, and downstream routing entry; they never silently count as resolved.
+**10.5** Findings status update: after each applied revision, update the Findings Registry row from `open` to `resolved` only when Step 11 re-checks the finding's exact evidence locus. User-waived and deferred-to-maintenance statuses require a rationale, source anchor, and downstream routing entry; they never silently count as resolved.
 
 ## Step 11: Final Verification
 
@@ -34357,11 +34259,11 @@ The invocation MUST satisfy `rules/interactive-questions.md` §2 (canonical sche
   - `recommendation:` recommended — cites class 6 observed-state: each listed item has a recorded decision with its evidence, so the user corrects only what is wrong.
   - `default-pointer:` no-default: user decision required (each listed item can change the result).
 - Option `Change now`:
-  - `rationale:` Operator surfaces additional findings before finalization; agent extends the Findings Registry and re-runs partial verification on the new findings.
+  - `rationale:` User surfaces additional findings before finalization; agent extends the Findings Registry and re-runs partial verification on the new findings.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 - Option `Defer`:
-  - `rationale:` Operator notes findings but defers; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
+  - `rationale:` User notes findings but defers; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 
@@ -34451,7 +34353,7 @@ review before implementation. Create a draft plan, then iterate to refine:
 
 ---
 
-## 0.S Scalability Tier (D7 — `rules/canonical-layout.md` §7)
+## 0.S Scalability Tier (`rules/canonical-layout.md` §7)
 
 > **Tier classification.** Every plan suite declares its scalability tier at the top of the plan body. The tier governs validation cadence, indexing requirements, and decomposition heuristics per `rules/canonical-layout-reporting-tiers.md` §7.1. The higher tier of the two counts wins.
 
@@ -35196,7 +35098,7 @@ graph TD
     SUITE --> PH["phases/<br/>(one folder per phase)"]
     SUITE --> SPC["_spec/<br/>(the spec: spec.md entry · mission.md · appendix files · topic files · mockups/)"]
     SUITE --> INP["_inputs/<br/>(source material of any type · concept brief · discipline profile · handoff-manifest · forge)"]
-    SUITE --> OUT["_outputs/<br/>(operator-facing emission surface · per-phase REPORT.md mirrors)"]
+    SUITE --> OUT["_outputs/<br/>(user-facing emission surface · per-phase REPORT.md mirrors)"]
     PH --> P01["01-kebab-topic/<br/>PHASE.md · REPORT.md"]
     PH --> P02["02-kebab-topic/<br/>PHASE.md · REPORT.md"]
     P02 --> P02A["02A-kebab-topic/<br/>PHASE.md · REPORT.md<br/>(sub-phase as nested folder)"]
@@ -35209,7 +35111,7 @@ Phase folders may also contain scratch artifacts (data snapshots, agent outputs,
 
 The `_spec/` sibling holds the spec as a set of small linked files, never one bulky file. `spec.md` is the entry: the requirements, the acceptance criteria and a table naming every other spec file with one line on what it holds. Beside it sit `mission.md` (the user's mission, verbatim), the five appendix files `/plan-spec` writes (`consideration-log.md`, `potency-map.md`, `preservation-audit.md`, `expertise-gap-log.md`, `question-resolution-audit.md`), any topic file a section outgrows `spec.md` into (`interfaces.md`, `data-model.md`, `flows.md`), and the optional folders `mockups/` (the chosen interactive mockups), `diagrams/`, `supporting/` and `citations/`. Every spec file is named in `spec.md`; `conformity/plan_suite_structure_grep.py` reports one that is not.
 
-The `_inputs/` sibling is the input surface. It takes source material of any file type the work starts from (notes, documents, data, images, exports, recordings) and the files the stages write for each other: the concept brief (`concept-brief.md`), the discipline profile (`discipline-profile.md`), the Forge working draft (`forge.md`), extraction record chunks (`extract-chunk-*.md`), and the Handoff Manifest (`handoff-manifest.yml`) that links upstream and downstream plan commands. The `_outputs/` sibling is the operator-facing emission surface: each phase deposits a REPORT.md mirror and any phase-specific generated artifacts here, making the plan's outputs browsable without navigating deep into `phases/` subdirectories.
+The `_inputs/` sibling is the input surface. It takes source material of any file type the work starts from (notes, documents, data, images, exports, recordings) and the files the stages write for each other: the concept brief (`concept-brief.md`), the discipline profile (`discipline-profile.md`), the Forge working draft (`forge.md`), extraction record chunks (`extract-chunk-*.md`), and the Handoff Manifest (`handoff-manifest.yml`) that links upstream and downstream plan commands. The `_outputs/` sibling is the user-facing emission surface: each phase deposits a REPORT.md mirror and any phase-specific generated artifacts here, making the plan's outputs browsable without navigating deep into `phases/` subdirectories.
 
 A research suite adds one more folder, `sources/`, as `skills/research-suite/references/directory-structure.md` shows. The suite holds no other top-level folders, and every file in it is named by a file the next stage reads, so no file is an orphan. Three more root files appear when they are needed: `COMPLETION.md` at the end, and `MASTER-INDEX.md` with `TRACE-MATRIX.md` from the medium tier up (`rules/canonical-layout.md` §7).
 
@@ -35898,7 +35800,7 @@ The orchestration method lives in `rules/agent-orchestration.md` §5 and `rules/
 
 **Pipeline position.** Wrapped-workflow meta-orchestrator over the whole `/plan` pipeline — the canonical single-call entry. It consumes a planning mission (raw prose or an existing suite path) and drives the stage chain to completion through the workflow harness. It emits no artifact of its own beyond the chain's outputs (the suite, its reports, its `COMPLETION.md`) plus the workflow's deterministic result surface and run trace.
 
-**Consumed.** The operator's mission, brief, notes or suite path; the signal file `<project-root>/.apothem/signals.md` when it exists (`rules/stage-files.md` §1); the `--autonomous` opt-in; the `--no-brief` and `--no-draft-review` opt-ins forwarded to `/plan-spec`; the `--max-rounds N` and `--verify-panel N` one-run overrides; the optional `--from <stage>` resume point. At each stage transition, the upstream stage's **Handoff Manifest** at `{suite}/_inputs/handoff-manifest.yml` is the named return contract the next phase consumes.
+**Consumed.** The user's mission, brief, notes or suite path; the signal file `<project-root>/.apothem/signals.md` when it exists (`rules/stage-files.md` §1); the `--autonomous` opt-in; the `--no-brief` and `--no-draft-review` opt-ins forwarded to `/plan-spec`; the `--max-rounds N` and `--verify-panel N` one-run overrides; the optional `--from <stage>` resume point. At each stage transition, the upstream stage's **Handoff Manifest** at `{suite}/_inputs/handoff-manifest.yml` is the named return contract the next phase consumes.
 
 **Emitted.** The chain's own artifacts (owned by each stage command), plus the workflow's deterministic result surface: the planning outcome; the per-stage verified hand-offs with evidence; the disclosure ledger of any beyond-mission remediation; the fifteen-bar gate attestation; the per-run workflow trace (stages run, manifest hand-offs, verification verdicts, halt/continue decisions); and the single recommended next move.
 
@@ -35910,7 +35812,7 @@ The orchestration method lives in `rules/agent-orchestration.md` §5 and `rules/
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
 
 ### Refusal & Escalation
 
@@ -35958,7 +35860,7 @@ The workflow is granted to identify any defect a hand-off's verification reveals
 
 1. **Frame** — Read `<project-root>/.apothem/signals.md` when it exists and offer each open signal as new intent (`rules/stage-files.md` §1); a run the user has opted into taking signals takes up the oldest open one itself (`rules/agent-orchestration-patterns.md` §7.5.1). When `<project-root>/.apothem/adopted/` exists, read the `REPORT.md` in its newest dated folder and start from the files it lists: work already under way is input, not something to plan again. Read the mission, extract intent, settle entry-point and scope ambiguity from the files, then by asking when it stays open, state the planning outcome, and record the beyond-mission grant's scope. When the `orchestration.interactive_planning` setting is on (the default), interview the user before decomposing a large plan and let `/plan-spec` run its brief interview; when it is off, frame from the mission text alone and record each assumption in the concept brief for the user to review. Raw mission, brief or notes → entry at `plan-spec`; existing suite → resume stage from manifests / PROGRESS.md / `--from`. **Resume check:** on an existing suite, compare PROGRESS.md, the Handoff Manifest and the run trace (`<project-root>/.apothem/traces/<suite-folder-name>.jsonl`) with what is on disk; a stage whose output is missing, half-written or older than its input is re-run from its start, and the mismatch is reported before dispatch.
 2. **Decompose the pipeline** — Map the mission onto the stage chain `/plan-spec → /plan-generate → /plan-review → /plan-design (CONDITIONAL) → /plan-verify (readiness) → /plan-execute → /plan-verify (conformance) → /plan-doc → /plan-verify (closing)`. Each stage is a workflow work-item whose return contract is its Handoff Manifest. Mark `plan-design` conditional on the architecture-bearing flag carried in the generation / review hand-off. `plan-verify` runs three times: in readiness mode before `plan-execute`, in conformance mode after each executed phase, and in closing mode after `plan-doc`. `plan-doc` runs once the conformance verdict reads `CONFORMS`; the closing check is the final gate.
-3. **Dispatch stages (opt-in gated)** — Dispatch each stage in dependency order via its first-class `/plan-<stage>` command, each resuming from the prior stage's manifest. Under `--autonomous`, continue across boundaries; otherwise present the next-stage plan and confirm. `/plan-spec` pauses at its draft review for the user's approval before it promotes the spec, under `--autonomous` too, unless `--no-draft-review` was given, in which case the orchestrator forwards that flag to `/plan-spec`. Per `rules/agent-orchestration.md`, a stage may itself fan out its own internal agent teams; a stage whose work splits into separate threads (two independent parts to build) is handed to child sessions under the child-session handoff clause of `rules/agent-orchestration.md`, each child reading its stage file and returning its own. After each stage, append one trace record to `<project-root>/.apothem/traces/<suite-folder-name>.jsonl` as `rules/goal-plan-action.md` §3 describes, with or without a shell: the suite's folder name in lowercase as the run id, the stage, the output written as the action, and the outcome (the verdict goes in the detail), so a failed run shows where it failed. `plan-execute` runs only when the operator invokes it, so the run hands that stage to the operator once the readiness verdict reads `READY` and does not start it itself. When the operator resumes the run after execution (`--from verify` or `--from doc`), the chain continues with the conformance check, `plan-doc` and the closing check.
+3. **Dispatch stages (opt-in gated)** — Dispatch each stage in dependency order via its first-class `/plan-<stage>` command, each resuming from the prior stage's manifest. Under `--autonomous`, continue across boundaries; otherwise present the next-stage plan and confirm. `/plan-spec` pauses at its draft review for the user's approval before it promotes the spec, under `--autonomous` too, unless `--no-draft-review` was given, in which case the orchestrator forwards that flag to `/plan-spec`. Per `rules/agent-orchestration.md`, a stage may itself fan out its own internal agent teams; a stage whose work splits into separate threads (two independent parts to build) is handed to child sessions under the child-session handoff clause of `rules/agent-orchestration.md`, each child reading its stage file and returning its own. After each stage, append one trace record to `<project-root>/.apothem/traces/<suite-folder-name>.jsonl` as `rules/goal-plan-action.md` §3 describes, with or without a shell: the suite's folder name in lowercase as the run id, the stage, the output written as the action, and the outcome (the verdict goes in the detail), so a failed run shows where it failed. `plan-execute` runs only when the user invokes it, so the run hands that stage to the user once the readiness verdict reads `READY` and does not start it itself. When the user resumes the run after execution (`--from verify` or `--from doc`), the chain continues with the conformance check, `plan-doc` and the closing check.
 4. **Verify each hand-off (refute-by-default)** — Before a downstream stage consumes an upstream manifest, run a panel of refute-by-default critics, sized by the `review.verify_panel` setting (`--verify-panel` overrides it for one run), over the hand-off across distinct lenses (spec-fidelity, internal consistency, gate-attestation presence, cross-stage non-contradiction). The hand-off survives only on a non-refute majority. A failed Sequence Gate or a refuted hand-off halts and surfaces — never silently proceeds.
 5. **Remediate** — Apply surviving findings at their root (re-invoke the owning stage to fix; never patch the manifest). Each stage gets at most the `review.round_cap` setting's remediation rounds (`--max-rounds` overrides it for one run); a hand-off still refuted at the cap halts the run as BLOCKED with the residual findings and their owning stages, per `rules/planning-techniques.md` §1. Remediate disclosed beyond-mission defects. Integrate in the main loop.
 6. **Synthesize & self-check** — When the closing check after `plan-doc` reads `CONFORMS` in `{suite}/_outputs/verify/closing.md` (or the run halts at the `plan-execute` hand-off), synthesize the run in a single pass, release raw stage output, run the workflow's fifteen-bar gate over the result surface, record the attestation, and emit the single recommended next move.
@@ -36029,10 +35931,10 @@ flowchart TD
 ## Bindings
 
 - **Drives →** `commands/plan-spec.md`, `commands/plan-generate.md`, `commands/plan-review.md`, `commands/plan-design.md`, `commands/plan-verify.md`, `commands/plan-execute.md`, `commands/plan-doc.md` (the stages it dispatches as workflow phases). The per-stage Handoff Manifests it consumes as return contracts. The adversarial-verify panel at each hand-off (Phase 4). The workflow's fifteen-bar gate over the synthesized result (Phase 6). The disclosure ledger for every beyond-mission amendment.
-- **Driven by ←** The operator's mission / brief / suite path + `--autonomous` / `--no-brief` / `--no-draft-review` / `--max-rounds` / `--verify-panel` / `--from` flags. The `review.round_cap`, `review.verify_panel` and `orchestration.interactive_planning` settings. The open signals in `.apothem/signals.md`. The structured-inquiry entry + scope resolutions from the Frame phase. The architecture-bearing flag that gates the conditional `plan-design` dispatch.
+- **Driven by ←** The user's mission / brief / suite path + `--autonomous` / `--no-brief` / `--no-draft-review` / `--max-rounds` / `--verify-panel` / `--from` flags. The `review.round_cap`, `review.verify_panel` and `orchestration.interactive_planning` settings. The open signals in `.apothem/signals.md`. The structured-inquiry entry + scope resolutions from the Frame phase. The architecture-bearing flag that gates the conditional `plan-design` dispatch.
 - **Satisfies →** The directive that `/plan` drives the plan pipeline as a single wrapped dynamic workflow (no separate `*-workflow` command). The `commands/README.md` command catalog's Plan-pipeline row for `/plan` (the registry entry that ratifies this command's place in the slash-command catalog). The deterministic-output contract at `rules/dynamism.md` §4. Every stage stays a first-class command, and chaining them is opt-in.
 - **Established by ↑** `rules/stage-files.md` (each stage writes the file the next reads; the signal file). `rules/goal-plan-action.md` (the run trace). `rules/agent-orchestration-patterns.md` §7 (the general wrapped-workflow pattern this specializes). `rules/agent-orchestration.md` (the team patterns + adversarial-verify). `rules/agnostic-posture.md` (the opt-in default-off frame). `skills/plan-suite/SKILL.md` (the planning knowledge surface).
-- **Gated by ←** A statable mission or resolvable suite path. Each stage's Sequence Gate (dispatch only when the upstream manifest + gate attestation is present). The operator's `--autonomous` opt-in for continuous chaining. The harness's Agent + structured-inquiry + Edit + Write + WebSearch + WebFetch tool surface. The destructive-op floor for irreversible / outward-facing steps.
+- **Gated by ←** A statable mission or resolvable suite path. Each stage's Sequence Gate (dispatch only when the upstream manifest + gate attestation is present). The user's `--autonomous` opt-in for continuous chaining. The harness's Agent + structured-inquiry + Edit + Write + WebSearch + WebFetch tool surface. The destructive-op floor for irreversible / outward-facing steps.
 - **Cross-bound with ↔** `commands/plan-spec.md` + `commands/plan-generate.md` + `commands/plan-review.md` + `commands/plan-design.md` + `commands/plan-verify.md` + `commands/plan-execute.md` + `commands/plan-doc.md` (the dispatched stages). `commands/elevate.md` (the downstream hardening pipeline — the executed phases flow into `/elevate --scope security` for the plan → harden → ship operating loop). `skills/plan-suite/SKILL.md` (the planning knowledge surface). `rules/agent-orchestration.md` + `rules/agent-orchestration-patterns.md` (orchestration + adversarial-verify). `rules/agnostic-posture.md` (opt-in autonomy). `rules/context-management.md` §4A (continuous-execution boundary). `rules/disclosure-ledger.md` (amendment disclosure). `rules/dynamism.md` §4 (deterministic result). `conformity/plan_next_step_consistency_grep.py` (cross-stage non-contradiction).
 
 ## Installed Reference Paths
@@ -45411,7 +45313,7 @@ by an explicit mapping and prints it.
 ## Contents
 
 - [0. Research Brief](#0-research-brief)
-- [0.S Scalability Tier (D7 — `rules/canonical-layout.md` §7)](#0s-scalability-tier-d7--rulescanonical-layoutmd-7)
+- [0.S Scalability Tier (`rules/canonical-layout.md` §7)](#0s-scalability-tier-rulescanonical-layoutmd-7)
 - [1. Pipeline Overview](#1-pipeline-overview)
 - [2. Research Suite Architecture](#2-research-suite-architecture)
 - [3. The Thirteen Stages](#3-the-thirteen-stages)
@@ -45472,7 +45374,7 @@ every citation resolves to a real source (R4).
 
 ---
 
-## 0.S Scalability Tier (D7 — `rules/canonical-layout.md` §7)
+## 0.S Scalability Tier (`rules/canonical-layout.md` §7)
 
 > **Tier classification.** Every research suite declares its scalability tier at the top of the body. The tier governs validation cadence, indexing, and decomposition heuristics per `rules/canonical-layout-reporting-tiers.md` §7.1, mapped to the thirteen research stages.
 
@@ -53528,7 +53430,7 @@ The rows show the shape for a software migration; a real log uses its own projec
 | item-id | source | classification | disposition |
 |---------|--------|----------------|-------------|
 | CL-001  | "Reliability above all" — `notes/migration.md:14` | preserved-verbatim | Becomes the Sprint Goal's load-bearing clause at `_spec/spec.md` §2.1; paired in Potency Map row PM-001 with the SLO `99.95% read availability over a 28-day rolling window`. |
-| CL-014  | "Probably should think about caching" — `notes/migration.md:62` | amended-with-rationale | Tension surfaced via the structured-inquiry channel at G3; operator selected `Add caching as a deferred capability` over `Add caching as a sprint commitment`; lands at `_spec/spec.md` §3.6 with the deferral rationale captured. |
+| CL-014  | "Probably should think about caching" — `notes/migration.md:62` | amended-with-rationale | Tension surfaced via the structured-inquiry channel at G3; user selected `Add caching as a deferred capability` over `Add caching as a sprint commitment`; lands at `_spec/spec.md` §3.6 with the deferral rationale captured. |
 | CL-027  | (no source — adjacent-domain scan) | added-with-rationale | Adjacent-domain scan on `database` surfaced the connection-pool-exhaustion failure mode the prose did not name; lands at `_spec/spec.md` §3.5 Failure modes; rationale points to the Postgres `max_connections` operational pattern. |
 ```
 
@@ -53570,7 +53472,7 @@ Realize the operational form of D4: every transformation explicitly attests its 
 | `axis` | enum | Yes | One of the seven canonical axes above. |
 | `disposition` | enum | Yes | `applied` (axis amended the spec; one or more inline amendment markers point here) · `not-applicable-with-rationale` (axis is genuinely orthogonal to the prose's domain; rationale captures why) · `expertise-envelope-limited` (axis would apply but the Forge's expertise envelope is insufficient; routing target captures where the gap closes). |
 | `attestation-locus` | string | Conditional | Section anchor in `_spec/spec.md` where the inline amendment marker lands; required when `disposition: applied`. Multiple loci are admissible — list them comma-separated when the axis amends more than one section. |
-| `rationale` | string | Conditional | One-sentence justification; required when `disposition: not-applicable-with-rationale` or `expertise-envelope-limited`. For `expertise-envelope-limited`, the rationale also names the expertise-gap closure target (operator clarification, downstream specialist consultation, or deferred routing). |
+| `rationale` | string | Conditional | One-sentence justification; required when `disposition: not-applicable-with-rationale` or `expertise-envelope-limited`. For `expertise-envelope-limited`, the rationale also names the expertise-gap closure target (user clarification, downstream specialist consultation, or deferred routing). |
 | `routing-target` | string | Conditional | When `disposition: expertise-envelope-limited`, names the downstream surface that closes the gap — e.g., `<USER-CONFIRM:kind=...>` placeholder, expert-consultation deferral, downstream-command consumption. |
 
 ## Sample row
@@ -53593,7 +53495,7 @@ The rows show the shape for a software migration; a real log uses its own projec
 
 The D4 ◇ Gate fires at G4 (Pre-emission). All seven axes appear in the log. Any axis with `disposition: applied` carries a non-empty `attestation-locus`; any with `not-applicable-with-rationale` or `expertise-envelope-limited` carries a non-empty `rationale`. A row with `applied` but missing `attestation-locus`, or with `not-applicable-with-rationale` but missing `rationale`, is a gate failure (`**P1**` block).
 
-When more than two axes carry `disposition: not-applicable-with-rationale`, the gate fires a soft warning: the prose may be narrowly scoped, OR the Forge may have under-applied breadth. The warning surfaces in the emitted spec's preamble and routes to the operator's review on next iteration.
+When more than two axes carry `disposition: not-applicable-with-rationale`, the gate fires a soft warning: the prose may be narrowly scoped, OR the Forge may have under-applied breadth. The warning surfaces in the emitted spec's preamble and routes to the user's review on next iteration.
 
 ## Cross-references
 
@@ -53617,7 +53519,7 @@ When more than two axes carry `disposition: not-applicable-with-rationale`, the 
 | Stable ID | Spec section | Title / one-line summary | Phase coverage | Notes |
 |---|---|---|---|---|
 | `R-0001` | `_spec/spec.md §1` | Mission statement | `P-01`, `P-20` | — |
-| `R-0002` | `_spec/spec.md §2.1` | Token-usage optimization directive | `P-04` | Ratified by the operator |
+| `R-0002` | `_spec/spec.md §2.1` | Token-usage optimization directive | `P-04` | Ratified by the user |
 | `R-NNNN` | `_spec/spec.md §M.N` | `[one-line summary]` | `P-NN`, `P-NN` | `[notes]` |
 
 ---
@@ -53647,7 +53549,7 @@ When more than two axes carry `disposition: not-applicable-with-rationale`, the 
 
 ## 4. Decision Anchor Table
 
-> **Schema.** Every numbered decision (D-1, D-2, …) the suite ratifies emits one row. Decisions are the resolved structured inquiries plus any agent-driven architectural decisions recorded with operator approval. Cross-references in PLAN-NOTES.md and PHASE.md files cite the `Stable ID` so renames preserve the link.
+> **Schema.** Every numbered decision (D-1, D-2, …) the suite ratifies emits one row. Decisions are the resolved structured inquiries plus any agent-driven architectural decisions recorded with user approval. Cross-references in PLAN-NOTES.md and PHASE.md files cite the `Stable ID` so renames preserve the link.
 
 | Stable ID | Decision title | Resolution | Source | Affected phases |
 |---|---|---|---|---|
@@ -53689,7 +53591,7 @@ When more than two axes carry `disposition: not-applicable-with-rationale`, the 
 - **Drives →** Every fresh-session navigation of this suite (the index is the first read after PROGRESS.md per `src/apothem/rules/context-management.md` §6 Blind Bootstrap at medium+ tier); every `/plan-review` cycle's audit-coverage decision (the §6 cadence table records what was last audited and what is due); every cross-suite federation parent's child-suite enumeration at large tier.
 - **Satisfies →** `src/apothem/rules/canonical-layout.md` §7 Three-Tier Scalability (medium+ tier indexing requirement); the §7.2 drift-prevention `MASTER-INDEX.md` mechanism; the §7.5 tier-transition emission contract.
 - **Established by ↑** `src/apothem/rules/canonical-layout-reporting-tiers.md` §7 Three-Tier Scalability Framework; the medium-tier transition decision recorded in PLAN-NOTES.md when the suite reaches `plan.phase_tiers.medium` phases (default 50) or `plan.spec_tiers.medium` specs (default 100).
-- **Gated by ←** Tier classification (small-tier suites omit this index); operator's borderline-tier structured inquiry resolution per §7.3 of the canonical-layout companion when phase count sits within ±10% of a boundary.
+- **Gated by ←** Tier classification (small-tier suites omit this index); user's borderline-tier structured inquiry resolution per §7.3 of the canonical-layout companion when phase count sits within ±10% of a boundary.
 - **Cross-bound with ↔** `src/apothem/templates/trace-matrix-template.md` (sibling drift-prevention surface; the trace matrix's row × column shape and this index's anchor tables together close the bidirectional traceability invariant); `PROGRESS.md` (per-phase status mirrors the §2 Phase Anchor Table's Status column); `_spec/spec.md` (every §1 row maps back to a spec section); `PLAN-NOTES.md` (every §4 row maps back to a Q-NNN resolution); every `phases/NN-kebab-topic/PHASE.md` (every §2 row resolves to a PHASE.md file).
 ==== file: .apothem/support/templates/potency-map.md ====
 # Potency Map Template
@@ -53712,7 +53614,7 @@ The forms below are defaults. Where the project or its field has an established 
 | Ordered execution | The project's own work process, with a goal, entry conditions and exit conditions per step; the sprint apparatus (Sprint Goal · DoR · DoD · Sprint Review · Retrospective · Velocity Log entry) when the project works in sprints or `enforcement.sprints` is on |
 | Cross-reference | Canonical bidirectional binding (Drives → · Satisfies → · Established by ↑ · Gated by ← · Cross-bound with ↔) |
 | Definitive statement | Airtight input-class coverage (closed-set enumeration with explicit-N/A attestation on residue) |
-| Authoritative datum | Inquiry surfacing with `<USER-CONFIRM:kind=...>` placeholder until operator-supplied |
+| Authoritative datum | Inquiry surfacing with `<USER-CONFIRM:kind=...>` placeholder until user-supplied |
 
 The dictionary is open-extensible: when a prose element does not match any of the seven canonical pair-classes above, the row records the bespoke pairing with a one-sentence rationale.
 
@@ -53734,7 +53636,7 @@ The rows show the shape for a software migration; a real log uses its own projec
 | pair-id | preserved-element | paired-potent-form | pairing-anchor | transformation-effect |
 |---------|-------------------|--------------------|----------------|----------------------|
 | PM-001  | "Reliability above all" — `notes/migration.md:14` | SLO: 99.95% read availability over a 28-day rolling window; measurement via the existing latency dashboard's 5xx-rate panel | `§3.4 Service Level Objectives` | Downstream `/plan-execute` can author a quality gate that fails when the rolling 28-day 5xx rate exceeds the SLO budget. |
-| PM-002  | "We probably need to retry transient failures" — `notes/migration.md:31` | Decision option set: Add retry-with-backoff (Recommended) · Add at-least-once delivery · Defer | `§4.1 Reliability options` | The annotated option set lets the operator make the retry-strategy decision via the structured-inquiry channel at G3 with the three-segment body rather than a silent default. |
+| PM-002  | "We probably need to retry transient failures" — `notes/migration.md:31` | Decision option set: Add retry-with-backoff (Recommended) · Add at-least-once delivery · Defer | `§4.1 Reliability options` | The annotated option set lets the user make the retry-strategy decision via the structured-inquiry channel at G3 with the three-segment body rather than a silent default. |
 | PM-008  | "Migration must be reversible" — `notes/migration.md:48` | Definitive statement: airtight closed-set enumeration of the four reversibility paths (down-migration · feature-flag rollback · blue-green swap · point-in-time-restore); residue explicitly N/A-with-rationale | `§5.1 Reversibility paths` | Downstream `/plan-review` can verify every migration step in the plan suite traces back to one of the four reversibility paths. |
 ```
 
@@ -53826,11 +53728,11 @@ Realize the operational audit surface for the standard-channel obligation of `sr
 | `source` | string | Yes | Verbatim prose excerpt + source reference (`path:line` or `path:lines a-b`). For category `expertise-envelope-limit` rows, the source may be the Expertise-Gap Log row that surfaced the limit. |
 | `question` | string | Yes | The question text emitted via the structured-inquiry channel, or, for a point decided without asking, the question it answers. One sentence, ending in `?`. |
 | `options` | string | Yes | Pipe-delimited list of option labels presented in the invocation, each pipe escaped as `\|` so the table keeps its columns. Implicit `Other` (free-text) is not enumerated; only the canned options. |
-| `selection` | string | Yes | The label the operator selected, or `Decided: <choice>` for a point decided without asking. When the operator provided free-text via the implicit `Other` channel, the value is the literal `Other: <free-text>` form. |
+| `selection` | string | Yes | The label the user selected, or `Decided: <choice>` for a point decided without asking. When the user provided free-text via the implicit `Other` channel, the value is the literal `Other: <free-text>` form. |
 | `gate` | enum | Yes | Which gate fired: `G0` (Consideration-Log-Complete standing) · `G1` (Pre-structural-drafting) · `G2` (Mid-drafting on-discovery) · `G3` (Pre-amendment) · `G4` (Pre-emission) · `G5` (Handoff). |
 | `severity` | enum | Yes | `P0` (skipping G1/G2/G5 OR D4 Deferral discipline missing one of its five conditions; blocks emission) · `P1` (skipping G3/G4 OR a question that materially affects the spec; blocks emission until resolved) · `P2` (questions whose resolution does not block emission but improves spec quality). |
-| `resolution-status` | enum | Yes | `resolved-at-gate-X` (substituting the actual gate that resolved it) · `decided-from-evidence` (settled without asking; `consequence` names the evidence and the reason) · `deferred-with-placeholder` (operator chose to defer; the `<USER-CONFIRM:...>` placeholder is installed and the routing target captured below). |
-| `consequence` | string | Yes | One sentence describing what selection of the operator's chosen option entails for the spec — what scaffolding lands, what is excluded, what becomes a dependency for downstream consumption. |
+| `resolution-status` | enum | Yes | `resolved-at-gate-X` (substituting the actual gate that resolved it) · `decided-from-evidence` (settled without asking; `consequence` names the evidence and the reason) · `deferred-with-placeholder` (user chose to defer; the `<USER-CONFIRM:...>` placeholder is installed and the routing target captured below). |
+| `consequence` | string | Yes | One sentence describing what selection of the user's chosen option entails for the spec — what scaffolding lands, what is excluded, what becomes a dependency for downstream consumption. |
 | `deferral-routing` | string | Conditional | When `resolution-status: deferred-with-placeholder`, names the downstream routing target via the Handoff Manifest's `placeholders` field; required only on deferred rows. |
 
 ## Sample row

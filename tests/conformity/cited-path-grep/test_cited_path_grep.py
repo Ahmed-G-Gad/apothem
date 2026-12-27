@@ -170,6 +170,7 @@ def test_a_missing_path_in_source_code_is_not_reported(tmp_path: Path) -> None:
 _TARGET = (
     "# Target\n\n### 1. First\n\n**1.2 — A lead-in.** Text.\n\n"
     "#### 2.1 Nested\n\n### 4A. Lettered\n\n### 5-7. Moved\n\n"
+    "### CM-7 \u2014 A mandate\n\n"
     "(Companion Sub-Rule Anchor) **§8 — moved.** Text.\n\n"
     "| Section | Holds |\n|---|---|\n| §9 and §9.1 Files | x |\n"
 )
@@ -188,7 +189,8 @@ _TARGET = (
         "`rules/target.md` §8, §9 and §9.1",
         "rules/target.md §1 and 40 other files",
         "`rules/target.md` §Bindings",
-        "`rules/target.md` §CM-21",
+        "`rules/target.md` §CM-7",
+        "§CM-7 of `rules/target.md`",
         "`rules/target.md` (§3 of this file)",
         "`rules/target.md`, and later §3",
         "§1.2 of `rules/target.md`",
@@ -223,6 +225,8 @@ def test_a_cited_section_that_exists_passes(tmp_path: Path, citation: str) -> No
         ("§1 and §3 of the `../rules/target.md`", ["3"]),
         ("§§1 to §3 of rules/target.md", ["2", "3"]),
         ("§3 of [target](../rules/target.md) §4", ["4"]),
+        ("`rules/target.md` §CM-21", ["CM-21"]),
+        ("`rules/target.md` §CM-7 and §CM-8", ["CM-8"]),
     ],
 )
 def test_a_cited_section_that_is_absent_is_reported(
@@ -263,6 +267,16 @@ def test_a_section_cited_from_code_and_from_a_skill_file_is_checked(
             "skills/research-suite/references/source-discovery.md §2",
         ),
     }
+
+
+def test_a_behavior_scenario_is_read(tmp_path: Path) -> None:
+    _passing_checkout(tmp_path)
+    scenario = "tests/conformity-scenarios/fixtures/F-1-x/expected-behavior.md"
+    _write(tmp_path, {scenario: "Per `src/apothem/rules/large-files.md` §9.\n"})
+    result = check(tmp_path)
+    assert [(f.file, f.cited) for f in result.findings] == [
+        (scenario, "rules/large-files.md §9")
+    ]
 
 
 def test_an_installed_tree_is_an_expected_empty_scope(

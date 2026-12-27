@@ -66,7 +66,7 @@ Repeat Steps 4–5 until zero open findings remain. The cap is `--cap N`, else t
 
 ### Step 7: Maintenance Routing
 
-Deferred, incomplete, or out-of-scope items route to a sibling `<suite>-maintenance` suite, created if absent. Each maintenance item carries the source-suite path, the source finding ID, the original evidence, the rationale for deferral, and the downstream command expected to resolve it. Maintenance routing is not a pass condition for the source suite unless the original finding is out of scope by an explicit operator-ratified boundary.
+Deferred, incomplete, or out-of-scope items route to a sibling `<suite>-maintenance` suite, created if absent. Each maintenance item carries the source-suite path, the source finding ID, the original evidence, the rationale for deferral, and the downstream command expected to resolve it. Maintenance routing is not a pass condition for the source suite unless the original finding is out of scope by an explicit user-ratified boundary.
 
 ### Step 8: Persist and Attest
 
@@ -97,7 +97,7 @@ flowchart TD
 ## Disciplines
 
 - **Zero-finding gate:** terminal success means zero open findings; CONDITIONAL scorecards with open findings do not pass.
-- **Active remediation:** every finding carries a fix action and either resolves, routes to an operator decision, or exits as a residual.
+- **Active remediation:** every finding carries a fix action and either resolves, routes to a user decision, or exits as a residual.
 - **Iteration cap and retreat:** every retry loop has a cap and a usable retreat state.
 - **Anti-inflation:** reports are bounded and index-first; detail goes to `_outputs/`, not long PROGRESS.md narrative.
 - **Maintenance pattern:** out-of-scope work moves to a sibling `*-maintenance` suite with source anchors.
@@ -107,7 +107,7 @@ flowchart TD
 
 1. On a suite seeded with one mechanical finding, the command remediates, re-audits, writes `_outputs/audit-report-*.md`, and exits 0.
 2. On a suite seeded with a non-mechanical finding beyond `--cap`, the command exits non-zero and records the residual findings plus the maintenance routing.
-3. `/plan-verify --mode readiness` reads the resulting suite, and `/plan-execute` runs only after that check reads `READY`, which requires the open-finding count to be zero or the residuals to be explicitly out-of-scope and operator-waived.
+3. `/plan-verify --mode readiness` reads the resulting suite, and `/plan-execute` runs only after that check reads `READY`, which requires the open-finding count to be zero or the residuals to be explicitly out-of-scope and user-waived.
 
 ## Recommended Next Step
 

@@ -348,8 +348,8 @@ the CLI's format is Devin Local's.
   `<project>/.apothem/support/windsurf/hooks/` (Apothem-owned; nested under the
   harness name so another project-scope adapter's uninstall cannot remove it; the
   project's `.gitignore` snippet ignores `.apothem/support/`) and the registration in
-  `<project>/.devin/config.local.json`, key-merged: the operator's own hooks and
-  keys stay, and an uninstall removes only the handlers that tells Apothem's entry apart by what its command runs (the `.apothem/support/<harness>/hooks/dispatch.py` path with a `--contract` argument, read from the command text alone, so the project path it was written under does not matter and an operator's own `hooks/dispatch.py` or `python -m apothem.conformity.gate` is never taken for Apothem's). The shared `.devin/config.json`, the
+  `<project>/.devin/config.local.json`, key-merged: the user's own hooks and
+  keys stay, and an uninstall removes only the handlers that tells Apothem's entry apart by what its command runs (the `.apothem/support/<harness>/hooks/dispatch.py` path with a `--contract` argument, read from the command text alone, so the project path it was written under does not matter and a user's own `hooks/dispatch.py` or `python -m apothem.conformity.gate` is never taken for Apothem's). The shared `.devin/config.json`, the
   standalone `.devin/hooks.v1.json`, the user config and the `.claude/` files are
   never written. A file with comments is refused with `config.unparseable` and
   left as it is. An uninstall that finds the file unreadable (comments, trailing commas) while it still names the dispatcher leaves it as it is and reports the entry as skipped, with the reason, instead of a success. `verify` requires the file to hold at least one such entry. A project or interpreter path holding `$`, a backtick, a double quote, a backslash or a control character is refused at install (the plan validation reports it before anything is written): one escape rule cannot serve `sh`, Git Bash and PowerShell, and inside the quoted command such a path runs a different file.
@@ -398,7 +398,7 @@ the CLI's format is Devin Local's.
 ## Commit Attribution
 
 - Vendor-confirmed: `attribution` (`true` or `false`, default `true`) controls whether the agent adds a `Generated with Devin` line and a `Co-Authored-By: Devin` trailer to the commits and pull requests it creates. The config-file reference marks it "user only": it belongs in the user config (`~/.config/devin/config.json`, on Windows `%APPDATA%\devin\config.json`), and project configs take only `permissions`, `read_config_from` and `hooks`.
-- Set by the install: `false` in that user config, through `lib/user_settings.py` and `harnesses/_shared/user_setting.py`. A value the operator set is kept, a file with comments is left alone with a note (the page allows comments), and the last uninstall takes the key out while it still holds Apothem's value. The install never makes the `devin` folder, because `lib/harness-presence.yaml` reads it as a sign that Devin is installed; without it the run shows the line to add.
+- Set by the install: `false` in that user config, through `lib/user_settings.py` and `harnesses/_shared/user_setting.py`. A value the user set is kept, a file with comments is left alone with a note (the page allows comments), and the last uninstall takes the key out while it still holds Apothem's value. The install never makes the `devin` folder, because `lib/harness-presence.yaml` reads it as a sign that Devin is installed; without it the run shows the line to add.
 - Evidence: <https://docs.devin.ai/cli/reference/configuration/config-file> (living docs, no-immutable-source exception), read 2026-12-25.
 
 ## Vendor Sources

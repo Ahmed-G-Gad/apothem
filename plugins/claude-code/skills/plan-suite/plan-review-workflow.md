@@ -45,12 +45,12 @@ This registry is the verification checklist. Every in-scope item is individually
 >
 > - `Raise seriousness (Recommended)`:
 >   rationale: Temporarily escalates the seriousness tier for this review so the focused dimensions run; the original tier restores after the review completes.
->   recommendation: recommended — cites class 5 rule citation: the seriousness-scaling discipline (Seriousness-Scaled Governance — escalating to satisfy a focused-dimension audit preserves the audit's evidence requirement) and class 6 observed-state: the operator explicitly named the focused dimensions, indicating they want those dimensions audited.
->   default-pointer: Raise seriousness — safe because the escalation is scoped to this review only and produces the audit evidence the operator requested.
+>   recommendation: recommended — cites class 5 rule citation: the seriousness-scaling discipline (Seriousness-Scaled Governance — escalating to satisfy a focused-dimension audit preserves the audit's evidence requirement) and class 6 observed-state: the user explicitly named the focused dimensions, indicating they want those dimensions audited.
+>   default-pointer: Raise seriousness — safe because the escalation is scoped to this review only and produces the audit evidence the user requested.
 > - `Broaden focus`:
 >   rationale: Expands `--focus` to include dimensions available at the current tier; the originally-named dimensions are dropped from the audited set.
 >   recommendation: acceptable
->   default-pointer: Raise seriousness — broadening focus drops the operator's named dimensions from coverage; raising seriousness preserves coverage of the named dimensions.
+>   default-pointer: Raise seriousness — broadening focus drops the user's named dimensions from coverage; raising seriousness preserves coverage of the named dimensions.
 > - `Abort`:
 >   rationale: Halts the review; the next invocation can resume with adjusted parameters.
 >   recommendation: acceptable
@@ -111,7 +111,7 @@ Record the full traceability matrix and scorecard.
 
 **2.7.c — Scope-Evolution / Directive-Codification Propagation Audit.**
 
-- **Detection logic.** Enumerate every operator-ratified directive (every decision in the suite's decision registry, every locked-decision-class citation per `rules/interactive-questions-canonical-shapes.md` §3.2.1). For each directive, verify it propagates to its declared target phase(s) and sub-phase(s) tasks — the directive's mandate is materially reflected in task descriptions, acceptance criteria, or scope boundaries of the target phases. A directive ratified but absent from its target phase is a silent omission.
+- **Detection logic.** Enumerate every user-ratified directive (every decision in the suite's decision registry, every locked-decision-class citation per `rules/interactive-questions-canonical-shapes.md` §3.2.1). For each directive, verify it propagates to its declared target phase(s) and sub-phase(s) tasks — the directive's mandate is materially reflected in task descriptions, acceptance criteria, or scope boundaries of the target phases. A directive ratified but absent from its target phase is a silent omission.
 - **Classification.** **Important** severity floor; category **Prose Fidelity** (the directive IS the prose contract per the suite's spec-relative anchoring). Promote to **Critical** when the omission affects an irreversible decision class (per `rules/operational-mandates.md` §CM-9).
 - **Routing.** Findings route to the **Prose Fidelity Scorecard** (Step 2.6) — pre-flight findings raise the Step 2.6 grade ceiling (a directive omission caps Prose Fidelity at CONDITIONAL until resolved).
 
@@ -238,7 +238,7 @@ Deploy an Audit Team (CM-25A) — risk assessment with cross-dimension inputs fr
 - **Location:** specific file(s) and section(s) affected
 - **Fix Action:** specific proposed remediation, not a vague "review" or "address"
 - **Remediation Class:** mechanical / judgment / defer / waive
-- **Status:** open / resolved / operator-waived / deferred-to-maintenance
+- **Status:** open / resolved / user-waived / deferred-to-maintenance
 
 **6.2 — Gate Determination.** Gate only on audited dimensions. If Step 3 ran: Internal Consistency ≥ CONDITIONAL required. If Step 2 ran: Prose Fidelity ≥ CONDITIONAL required. If either executed scorecard is FAIL: at PUBLIC_LAUNCH → execution is hard-blocked, no override; at SHARED → execution is blocked until addressed, but Product Owner override is permitted (log rationale in PLAN-NOTES.md); at PERSONAL_USE → advisory only, warn the user but do not block. If `--focus` excluded a dimension, that dimension's gate is deferred — neither passed nor failed, and must be audited in a subsequent full review before execution at SHARED+.
 
@@ -288,14 +288,14 @@ Invoke the structured-inquiry channel: question `Which proposed revisions should
 
 - `Approve all (Recommended)`:
   rationale: Applies every proposed revision in Step 10; the revision-impact map and post-revision verification cover the entire revision set as one cohesive cohort.
-  recommendation: recommended — cites class 5 rule citation: `skills/plan-suite/plan-review-workflow.md` § Step 8 (Propose Revisions — every revision is documented with severity, rationale, and blast radius, satisfying the prerequisite for cohesive application) and class 6 observed-state: Step 6's Findings Registry surfaces every finding with evidence, indicating the proposed revision set is the operator-reviewable cohesive cohort.
+  recommendation: recommended — cites class 5 rule citation: `skills/plan-suite/plan-review-workflow.md` § Step 8 (Propose Revisions — every revision is documented with severity, rationale, and blast radius, satisfying the prerequisite for cohesive application) and class 6 observed-state: Step 6's Findings Registry surfaces every finding with evidence, indicating the proposed revision set is the user-reviewable cohesive cohort.
   default-pointer: Approve all — safe because Step 11 Final Verification re-scores every audited dimension, catching any regression introduced by the revisions.
 - `Approve a subset`:
   rationale: User specifies which revisions to apply and which to reject via Other-text or follow-up; only approved revisions apply in Step 10, rejected revisions are logged with rationale in PLAN-NOTES.md, and Step 11 re-runs on the partial revision set.
   recommendation: acceptable
-  default-pointer: Approve all — partial approval requires the operator to map per-revision dispositions, while the cohesive revision set is the operator-reviewable cohort.
+  default-pointer: Approve all — partial approval requires the user to map per-revision dispositions, while the cohesive revision set is the user-reviewable cohort.
 - `Reject all revisions`:
-  rationale: Proceeds to the Step 6.5 path; the existing plan suite is preserved at its current state with the operator's rationale logged in PLAN-NOTES.md.
+  rationale: Proceeds to the Step 6.5 path; the existing plan suite is preserved at its current state with the user's rationale logged in PLAN-NOTES.md.
   recommendation: discouraged — cites class 5 rule citation: `rules/operational-mandates.md` CM-1 (Critical Evaluation — push back when suboptimal) and class 6 observed-state: Step 6 surfaced findings with severity classifications, indicating substantive defects exist that rejection leaves unresolved.
   default-pointer: Approve all — rejecting all revisions leaves the surfaced findings unresolved, propagating risk into downstream execution; approval addresses the findings cohesively.
 `multiSelect: false`.
@@ -312,7 +312,7 @@ Deploy an Implementation Team (CM-25A) for parallel non-overlapping revisions �
 
 **10.4** If a STRUCTURAL revision (phases added/removed, dependency graph changed): update the PROGRESS.md phase tracker, counts, and dependency references to reflect the new plan structure.
 
-**10.5** Findings status update: after each applied revision, update the Findings Registry row from `open` to `resolved` only when Step 11 re-checks the finding's exact evidence locus. Operator-waived and deferred-to-maintenance statuses require a rationale, source anchor, and downstream routing entry; they never silently count as resolved.
+**10.5** Findings status update: after each applied revision, update the Findings Registry row from `open` to `resolved` only when Step 11 re-checks the finding's exact evidence locus. User-waived and deferred-to-maintenance statuses require a rationale, source anchor, and downstream routing entry; they never silently count as resolved.
 
 ## Step 11: Final Verification
 
@@ -348,11 +348,11 @@ The invocation MUST satisfy `rules/interactive-questions.md` §2 (canonical sche
   - `recommendation:` recommended — cites class 6 observed-state: each listed item has a recorded decision with its evidence, so the user corrects only what is wrong.
   - `default-pointer:` no-default: user decision required (each listed item can change the result).
 - Option `Change now`:
-  - `rationale:` Operator surfaces additional findings before finalization; agent extends the Findings Registry and re-runs partial verification on the new findings.
+  - `rationale:` User surfaces additional findings before finalization; agent extends the Findings Registry and re-runs partial verification on the new findings.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 - Option `Defer`:
-  - `rationale:` Operator notes findings but defers; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
+  - `rationale:` User notes findings but defers; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 

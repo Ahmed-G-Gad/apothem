@@ -7,7 +7,7 @@ sourceHash: "4ab7bece99886d0a"
 
 Apothem mematerialisasikan satu profil bersama ke dua puluh konfigurasi
 native harness. Dua puluh target, dua puluh format vendor, dua puluh lokasi
-instalasi — dan satu antarmuka seragam yang diandalkan operator maupun CLI.
+instalasi — dan satu antarmuka seragam yang diandalkan pengguna maupun CLI.
 Tulisan ini menjelaskan cara lapisan adapter menjaga kontrak itu.
 
 ## Protokol HarnessAdapter
@@ -98,18 +98,18 @@ ia mempropagasikan artefak dan direktori konvensi secara langsung.
 
 Satu batas yang disengaja: adapter claude-code hanya mengelola blok yang dibatasi
 penanda sentinel di dalam `CLAUDE.md`; prosa di luar blok itu dipertahankan. Sisa berkas tersebut
-adalah wilayah milik operator. Apothem mematerialisasikan permukaan konfigurasi di sekitarnya —
-aturan, hook, pengaturan — dan mempertahankan prosa operator di luar blok itu
+adalah wilayah milik pengguna. Apothem mematerialisasikan permukaan konfigurasi di sekitarnya —
+aturan, hook, pengaturan — dan mempertahankan prosa pengguna di luar blok itu
 persis. Adapter yang menulis ulang seluruh berkas akan menghapus instruksi buatan tangan
 pada setiap `apothem install`; adapter ini hanya menulis ulang blok yang dikelolanya.
 
 ## Mengapa keseragaman penting
 
-Protokol ini memberi operator satu model mental untuk dua puluh alat.
+Protokol ini memberi pengguna satu model mental untuk dua puluh alat.
 `apothem install`, `apothem verify`, `apothem uninstall` berperilaku sama
 entah targetnya merender satu berkas atau meratakan pohon direktori. Perbedaan
 vendor berada di dalam subpaket adapter, di balik protokol,
 tempat yang semestinya.
 
-Baca referensi untuk operator di [Harness](/docs/harnesses) dan
+Baca referensi untuk pengguna di [Harness](/docs/harnesses) dan
 model profil di [Konsep](/docs/concepts).

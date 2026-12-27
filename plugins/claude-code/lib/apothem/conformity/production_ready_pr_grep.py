@@ -82,7 +82,7 @@ CHANGELOG_PATTERNS: Final[tuple[re.Pattern[str], ...]] = (
 )
 
 GREP_NAME: Final[str] = "production-ready-pr-grep"
-RULE_ANCHOR: Final[str] = "M15 production-ready §Same-change-set"
+RULE_ANCHOR: Final[str] = "rules/production-ready-prs.md §1 (same change-set)"
 STAGED_FLAG: Final[str] = "--staged"
 
 # Subprocess timeout for the git invocation; the per-grep budget is

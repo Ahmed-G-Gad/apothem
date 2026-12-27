@@ -1,7 +1,7 @@
 """Verify CI declares a cross-platform OS x Python matrix.
 
-Why this enforcement exists. The cross-platform discipline ratified at
-the supply-chain SOTA-rigor contract requires the canonical CI workflow at
+Why this enforcement exists. The canonical CI workflow has to run on every
+system and Python version the project supports, so this validator requires
 ``.github/workflows/ci-matrix.yml`` to declare a strategy matrix
 spanning three operating systems (``ubuntu-latest``, ``macos-latest``,
 ``windows-latest``) and the Python versions the project supports. The
@@ -111,7 +111,9 @@ def _required_python(root: Path) -> tuple[str, ...]:
 
 
 GREP_NAME: Final[str] = "cross-platform-matrix-grep"
-RULE_ANCHOR: Final[str] = "cross-platform OS x Python CI matrix"
+RULE_ANCHOR: Final[str] = (
+    "rules/production-ready-prs-surfaces.md §5 (CI across systems and versions)"
+)
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
 

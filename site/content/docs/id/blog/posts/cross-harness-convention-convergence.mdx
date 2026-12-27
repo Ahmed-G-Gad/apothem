@@ -1,12 +1,12 @@
 ---
 title: "Konvergensi konvensi lintas harness"
-description: "Cara Apothem menjaga satu alur kerja operator tetap konsisten di dua puluh harness meskipun format konfigurasi vendor dan permukaan penegakannya berbeda."
+description: "Cara Apothem menjaga satu alur kerja pengguna tetap konsisten di dua puluh harness meskipun format konfigurasi vendor dan permukaan penegakannya berbeda."
 machineTranslated: true
 sourceHash: "26f1312c53a768ba"
 ---
 
 Dua puluh harness, dua puluh pendapat tentang di mana konfigurasi berada dan seperti apa
-bentuknya. Tugas Apothem adalah membuat alur kerja operator terasa identik
+bentuknya. Tugas Apothem adalah membuat alur kerja pengguna terasa identik
 di semuanya — Anda menulis konvensi sekali, dan perilakunya sama entah
 Anda memakai Claude Code, Grok Build, atau Gemini CLI. Tulisan ini membahas
 dua perbedaan yang didamaikan Apothem: format konfigurasi dan permukaan penegakan.
@@ -14,7 +14,7 @@ dua perbedaan yang didamaikan Apothem: format konfigurasi dan permukaan penegaka
 ## Perbedaan format
 
 Setiap harness membaca aturannya dari bentuk berkas yang berbeda. Profil Apothem
-menyimpan maksud operator dalam satu bentuk netral; setiap adapter merender
+menyimpan maksud pengguna dalam satu bentuk netral; setiap adapter merender
 maksud itu ke bentuk yang diharapkan harness-nya.
 
 | Bentuk | Harness (contoh) | Yang dihasilkan Apothem |
@@ -28,7 +28,7 @@ Harness `.md` datar mengambil aturan apa adanya. Harness berkas gabungan mengamb
 berkas aturan yang frontmatter-nya menentukan kapan aturan berlaku. Harness `.mdc` memerlukan
 header metadata Grok Build di bagian atas berkas aturannya. Harness berkas tunggal memerlukan
 seluruh kumpulan aturan diratakan ke dalam satu dokumen dengan urutan bagian yang stabil sehingga
-operator membaca konvensi yang sama dalam urutan yang sama apa pun
+pengguna membaca konvensi yang sama dalam urutan yang sama apa pun
 targetnya. Profil netral adalah satu-satunya sumber kebenaran; perbedaannya sepenuhnya berada
 di langkah perenderan setiap adapter.
 
@@ -38,14 +38,14 @@ Meratakan banyak aturan ke dalam satu dokumen berisiko mengacak urutannya antar-
 sehingga konvensi yang sama mendarat dalam urutan berbeda di `AGENTS.md` dan di
 `GEMINI.md`. Apothem menetapkan urutan di tingkat profil: kumpulan aturan memiliki
 urutan yang dideklarasikan, dan setiap adapter berkas tunggal menelusurinya dalam urutan itu.
-Operator yang menghafal "konvensi penamaan datang sebelum konvensi commit" di
+Pengguna yang menghafal "konvensi penamaan datang sebelum konvensi commit" di
 satu harness akan menemukan urutan yang sama di semua harness lainnya. Konvergensi bukan
 kebetulan dari perenderan — ia adalah sifat yang dikunci oleh profil.
 
 ## Perbedaan penegakan
 
 Format konfigurasi adalah separuh yang terlihat. Separuh yang lebih sulit adalah penegakan: bagaimana sebuah
-konvensi dipertanggungjawabkan pada saat operator (atau agen) bertindak.
+konvensi dipertanggungjawabkan pada saat pengguna (atau agen) bertindak.
 
 ### Hook PreToolUse native
 
@@ -65,19 +65,19 @@ Sebagai gantinya, konvensi dibawa sebagai teks instruksi di konfigurasi
 yang dimaterialisasikan — agen membaca aturan dan terikat olehnya, tetapi tidak ada mekanisme runtime
 yang mencegat tindakan yang melanggar. Apothem menyatakan perbedaan ini secara eksplisit alih-alih
 berpura-pura ada kesetaraan: konvensi yang didukung hook dan konvensi yang
-didukung instruksi bukan jaminan yang sama, dan operator
+didukung instruksi bukan jaminan yang sama, dan pengguna
 melihat harness mana yang menegakkan saat runtime dan mana yang bergantung pada disiplin
 instruksi.
 
 ## Arti konvergensi dalam praktik
 
-Operator menulis satu konvensi. Apothem merendernya ke dua puluh format dan
+Pengguna menulis satu konvensi. Apothem merendernya ke dua puluh format dan
 melekatkan penegakan terkuat yang didukung setiap harness — hook native di tempat
 permukaannya ada, teks instruksi di tempat tidak ada. Alur kerja berkonvergensi;
 jaminannya dinyatakan dengan jujur untuk setiap harness.
 
 Inilah mengapa `apothem verify` penting di semua harness: di tempat tidak ada hook runtime
-yang dapat menangkap penyimpangan (drift), operator menjalankan `verify` untuk mendeteksi konfigurasi harness yang
+yang dapat menangkap penyimpangan (drift), pengguna menjalankan `verify` untuk mendeteksi konfigurasi harness yang
 telah menyimpang dari profil. Perintah verify adalah jaring pengaman konvergensi untuk
 setiap harness yang tidak memiliki penegakan native.
 

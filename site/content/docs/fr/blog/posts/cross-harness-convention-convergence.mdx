@@ -1,12 +1,12 @@
 ---
 title: "Convergence des conventions entre harnais"
-description: "Comment Apothem garde un même flux de travail pour l'opérateur dans vingt harnais, malgré des formats de configuration et des moyens d'application qui diffèrent selon l'éditeur."
+description: "Comment Apothem garde un même flux de travail pour l'utilisateur dans vingt harnais, malgré des formats de configuration et des moyens d'application qui diffèrent selon l'éditeur."
 machineTranslated: true
 sourceHash: "26f1312c53a768ba"
 ---
 
 Vingt harnais, vingt avis sur l'endroit où se trouve la configuration et sur la forme qu'elle
-prend. Le rôle d'Apothem est de faire en sorte que le flux de travail de l'opérateur paraisse
+prend. Le rôle d'Apothem est de faire en sorte que le flux de travail de l'utilisateur paraisse
 identique dans tous : vous écrivez vos conventions une fois, et elles se comportent de la même façon, que vous
 utilisiez Claude Code, Grok Build ou Gemini CLI. Cet article traite des deux divergences
 qu'Apothem réconcilie : le format de configuration et les moyens d'application.
@@ -14,7 +14,7 @@ qu'Apothem réconcilie : le format de configuration et les moyens d'application.
 ## La divergence de format
 
 Chaque harnais lit ses règles dans un fichier de forme différente. Le profil d'Apothem contient
-l'intention de l'opérateur sous une forme neutre ; chaque adaptateur traduit cette intention dans
+l'intention de l'utilisateur sous une forme neutre ; chaque adaptateur traduit cette intention dans
 la forme qu'attend son harnais.
 
 | Forme | Harnais (exemples) | Ce que produit Apothem |
@@ -28,7 +28,7 @@ Un harnais à fichiers `.md` à plat reprend les règles mot pour mot. Un harnai
 prend un seul fichier de règles, dont le frontmatter fixe quand les règles s'appliquent. Un harnais
 `.mdc` a besoin de l'en-tête de métadonnées de Grok Build en haut de son fichier de règles. Un
 harnais à fichier unique a besoin que toutes les règles soient mises à plat dans un seul document,
-avec des sections dans un ordre stable, pour que l'opérateur lise les mêmes conventions dans le
+avec des sections dans un ordre stable, pour que l'utilisateur lise les mêmes conventions dans le
 même ordre quelle que soit la cible. Le profil neutre est la seule source de vérité ; la divergence
 tient entièrement à l'étape de rendu de chaque adaptateur.
 
@@ -37,7 +37,7 @@ tient entièrement à l'étape de rendu de chaque adaptateur.
 Mettre à plat de nombreuses règles dans un document risque de les mélanger d'un harnais à l'autre :
 les mêmes conventions arriveraient alors dans un ordre différent dans `AGENTS.md` et dans
 `GEMINI.md`. Apothem fixe l'ordre au niveau du profil : les règles ont une séquence déclarée, et
-chaque adaptateur à fichier unique la parcourt dans cet ordre. L'opérateur qui retient que « les
+chaque adaptateur à fichier unique la parcourt dans cet ordre. L'utilisateur qui retient que « les
 conventions de nommage viennent avant les conventions de commit » dans un harnais trouve la même
 séquence dans tous les autres. La convergence n'est pas un accident de rendu : c'est une propriété
 que fixe le profil.
@@ -45,7 +45,7 @@ que fixe le profil.
 ## La divergence des moyens d'application
 
 Le format de configuration est la moitié visible. La moitié la plus difficile est l'application :
-comment une convention est tenue au moment où l'opérateur (ou l'agent) agit.
+comment une convention est tenue au moment où l'utilisateur (ou l'agent) agit.
 
 ### Hooks PreToolUse natifs
 
@@ -64,18 +64,18 @@ prévoit aucun point d'accroche. La convention est alors portée par le texte d'
 de la configuration matérialisée : l'agent lit la règle et doit la suivre, mais aucun mécanisme
 n'intercepte à l'exécution une action qui l'enfreint. Apothem rend la différence explicite au lieu
 de feindre une parité : une convention appuyée par un hook et une convention appuyée par des
-instructions n'offrent pas la même garantie, et l'opérateur voit quels harnais appliquent à
+instructions n'offrent pas la même garantie, et l'utilisateur voit quels harnais appliquent à
 l'exécution et lesquels comptent sur les instructions.
 
 ## Ce que la convergence signifie en pratique
 
-L'opérateur écrit une convention. Apothem la traduit en vingt formats et y attache l'application la
+L'utilisateur écrit une convention. Apothem la traduit en vingt formats et y attache l'application la
 plus forte que prend en charge chaque harnais : un hook natif là où il en existe, un texte
 d'instructions là où il n'y en a pas. Le flux de travail converge ; les garanties sont énoncées
 honnêtement pour chaque harnais.
 
 C'est pourquoi `apothem verify` compte partout : là où aucun hook ne peut détecter la dérive à
-l'exécution, l'opérateur lance `verify` pour repérer une configuration de harnais qui a dérivé du
+l'exécution, l'utilisateur lance `verify` pour repérer une configuration de harnais qui a dérivé du
 profil. La commande verify est le filet de sécurité de la convergence pour chaque harnais sans
 application native.
 

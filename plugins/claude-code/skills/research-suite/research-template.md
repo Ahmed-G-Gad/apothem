@@ -1,7 +1,7 @@
 ## Contents
 
 - [0. Research Brief](#0-research-brief)
-- [0.S Scalability Tier (D7 — `rules/canonical-layout.md` §7)](#0s-scalability-tier-d7--rulescanonical-layoutmd-7)
+- [0.S Scalability Tier (`rules/canonical-layout.md` §7)](#0s-scalability-tier-rulescanonical-layoutmd-7)
 - [1. Pipeline Overview](#1-pipeline-overview)
 - [2. Research Suite Architecture](#2-research-suite-architecture)
 - [3. The Thirteen Stages](#3-the-thirteen-stages)
@@ -62,7 +62,7 @@ every citation resolves to a real source (R4).
 
 ---
 
-## 0.S Scalability Tier (D7 — `rules/canonical-layout.md` §7)
+## 0.S Scalability Tier (`rules/canonical-layout.md` §7)
 
 > **Tier classification.** Every research suite declares its scalability tier at the top of the body. The tier governs validation cadence, indexing, and decomposition heuristics per `rules/canonical-layout-reporting-tiers.md` §7.1, mapped to the thirteen research stages.
 

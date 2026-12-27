@@ -1,6 +1,6 @@
 # Output Styles
 
-Output-style definitions — flat `.md` files, each defining a tone and output-shape the operator selects via `/output-style`. An output style governs *how* the agent presents work: prose density, formatting conventions, citation posture, and finding-shape — without weakening any behavioral mandate.
+Output-style definitions — flat `.md` files, each defining a tone and output-shape the user selects via `/output-style`. An output style governs *how* the agent presents work: prose density, formatting conventions, citation posture, and finding-shape — without weakening any behavioral mandate.
 
 ## Index
 

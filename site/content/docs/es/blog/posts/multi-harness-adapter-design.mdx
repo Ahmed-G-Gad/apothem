@@ -7,7 +7,7 @@ sourceHash: "4ab7bece99886d0a"
 
 Apothem materializa un solo perfil compartido en veinte configuraciones nativas
 de harness. Veinte destinos, veinte formatos de proveedor, veinte ubicaciones de
-instalación, y una sola interfaz uniforme de la que dependen tanto el operador como la CLI.
+instalación, y una sola interfaz uniforme de la que dependen tanto el usuario como la CLI.
 Esta entrada explica cómo la capa de adaptadores sostiene ese contrato.
 
 ## El protocolo HarnessAdapter
@@ -98,18 +98,18 @@ propaga directamente los artefactos y los directorios de convenciones.
 
 Un límite deliberado: el adaptador claude-code administra solo un bloque delimitado por marcadores
 dentro de `CLAUDE.md`; el texto fuera de ese bloque se conserva. El resto de ese archivo
-es territorio del operador. Apothem materializa la configuración que lo rodea (las
-reglas, los hooks, los ajustes) y conserva al pie de la letra el texto del operador fuera
+es territorio del usuario. Apothem materializa la configuración que lo rodea (las
+reglas, los hooks, los ajustes) y conserva al pie de la letra el texto del usuario fuera
 de ese bloque. Un adaptador que reescribiera todo el archivo borraría las instrucciones escritas a mano
 en cada `apothem install`; este reescribe solo su bloque administrado.
 
 ## Por qué importa la uniformidad
 
-El protocolo le da al operador un solo modelo mental para veinte herramientas.
+El protocolo le da al usuario un solo modelo mental para veinte herramientas.
 `apothem install`, `apothem verify` y `apothem uninstall` se comportan igual
 tanto si el destino genera un solo archivo como si aplana un árbol de directorios. Las
 diferencias entre proveedores viven dentro de los subpaquetes de adaptador, detrás del protocolo,
 donde corresponde.
 
-Consulta la referencia para el operador en [Harnesses](/docs/harnesses) y el
+Consulta la referencia para el usuario en [Harnesses](/docs/harnesses) y el
 modelo de perfil en [Conceptos](/docs/concepts).

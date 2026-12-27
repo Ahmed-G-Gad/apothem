@@ -51,30 +51,8 @@ from apothem.conformity import binding_five_direction_grep  # noqa: E402
 
 _CLAUDE_MD: Final[str] = "CLAUDE.md"
 
-# Plans live in ``<root>/.apothem/plans/``. A project that
-# ``apothem migrate-workspace`` has not upgraded holds them in
-# ``<root>/.plans/``, which is read when the first folder is absent. A fresh
-# checkout may hold neither.
-_CANONICAL_PLANS_RELPATH: Final[tuple[str, ...]] = (".apothem", "plans")
-_LEGACY_PLANS_RELPATH: Final[tuple[str, ...]] = (".plans",)
-
-
-def _resolve_plans_dir(root: Path) -> Path:
-    """Return the plans directory under *root*, canonical tree preferred.
-
-    Prefers ``<root>/.apothem/plans/`` (the sole canonical home). Falls back to
-    the legacy ``<root>/.plans/`` only when the canonical tree is absent and the
-    legacy tree is present, so migrated and un-migrated workspaces both resolve.
-    When neither exists the canonical path is returned (callers treat a missing
-    directory as an empty, vacuously-passing plan tree).
-    """
-    canonical = root.joinpath(*_CANONICAL_PLANS_RELPATH)
-    if canonical.is_dir():
-        return canonical
-    legacy = root.joinpath(*_LEGACY_PLANS_RELPATH)
-    if legacy.is_dir():
-        return legacy
-    return canonical
+# Plans live in ``<root>/.apothem/plans/``, which a fresh checkout may lack.
+_PLANS_RELPATH: Final[str] = ".apothem/plans"
 
 
 _REQUIRED_DIRS: Final[tuple[str, ...]] = (
@@ -761,8 +739,7 @@ def validate_self_application(root: Path, reporter: Reporter) -> None:
 
     The plan-suite tier is optional and may be absent in a fresh checkout. When
     absent, the gate is vacuously PASS. When present, every suite under the plans
-    tree (canonical ``.apothem/plans/``, legacy ``.plans/`` as a migration-window
-    fallback) MUST hold at least one of ``_inputs/`` (the draft in
+    tree (``.apothem/plans/``) MUST hold at least one of ``_inputs/`` (the draft in
     ``_inputs/forge.md``), ``_spec/`` (the approved ``_spec/spec.md``) and
     ``plan.md`` (the one file ``/plan-spec --quick`` writes).
 
@@ -770,7 +747,7 @@ def validate_self_application(root: Path, reporter: Reporter) -> None:
         root: The project root.
         reporter: Collects the result.
     """
-    plans_dir = _resolve_plans_dir(root)
+    plans_dir = root / _PLANS_RELPATH
     if not plans_dir.is_dir():
         reporter.ok("self-application vacuously passes (no plan tree present)")
         return
@@ -1235,12 +1212,11 @@ def _iter_phase_folders(root: Path, suite_name: str | None = None) -> list[Path]
 
     A phase folder is a direct child of ``{plans}/{suite}/phases/`` whose name
     matches the canonical ``NN-kebab-topic`` shape, where ``{plans}`` is the
-    canonical ``.apothem/plans/`` tree (legacy ``.plans/`` as a migration-window
-    fallback). Suites without a ``phases`` directory are skipped silently — only
+    ``.apothem/plans/`` tree. Suites without a ``phases`` directory are skipped silently — only
     initialised suites contribute. When ``suite_name`` is given, only that
     suite's phase folders are returned; otherwise every suite is swept.
     """
-    plans_dir = _resolve_plans_dir(root)
+    plans_dir = root / _PLANS_RELPATH
     if not plans_dir.is_dir():
         return []
     folders: list[Path] = []
@@ -1531,7 +1507,7 @@ def validate_systemicity(root: Path, reporter: Reporter) -> None:
         reporter: Collects the results.
     """
     memory_dir = root / "memory"
-    plans_dir = _resolve_plans_dir(root)
+    plans_dir = root / _PLANS_RELPATH
     # The phase tier is "present" when any suite under the plans tree carries a
     # systemicity phase artifact — discovered by name, not by a pinned suite path.
     has_phase_tier = any(

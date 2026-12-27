@@ -80,62 +80,62 @@ The conformity package ships 57 validators: 21 per-write, 35 standalone and 1 ch
 
 | Validator | Runs | Rule anchor | What it checks |
 | --- | --- | --- | --- |
-| `agent-capability-grep` | standalone | agent-capability-discipline (per-harness capability matrix) | Verify every harness declares its agentic-capability matrix. |
+| `agent-capability-grep` | standalone | rules/agent-capability-discipline.md §1 (per-harness capability matrix) | Verify every harness declares its agentic-capability matrix. |
 | `agents-md-coverage-grep` | standalone | rules/agents-md-convention.md | Flag stale agent-companion files under the root-only AGENTS.md convention. |
 | `agnosticism-grep` | standalone | rules/agnostic-posture.md §3 (harness neutrality) + §1 (default-off) | Flag harness bias and re-introduced enforcement presets in shipped surfaces. |
-| `always-on-budget-grep` | per-write | D1 token-budget-discipline §Always-on body budget | Body-budget conformity matcher for always-on rules. Pointed at a rules directory it also holds the loaded always-on set and the rule index to byte ceilings. |
-| `bare-except-grep` | per-write | M13.3 error handling | Flag bare except clauses without typed exceptions or re-raise. |
-| `binding-five-direction-grep` | standalone | M10 bidirectional-binding §1 (five-direction Bindings section) | Require the five-direction Bindings section on every rule, command, agent, and skill. |
-| `binding-reciprocity-corpus-grep` | standalone | M10 bidirectional-binding §2 (↔ self-reciprocal) | Cross-file binding-reciprocity corpus walk — the ↔-symmetric half-edge check. |
-| `binding-reciprocity-grep` | per-write | M10 bidirectional-binding §Notation | Flag binding declarations using non-canonical arrow notation. |
+| `always-on-budget-grep` | per-write | rules/token-budget-discipline.md §1 (ceiling and warn band) | Body-budget conformity matcher for always-on rules. Pointed at a rules directory it also holds the loaded always-on set and the rule index to byte ceilings. |
+| `bare-except-grep` | per-write | rules/code-craft-conventions.md §5 (errors) | Flag bare except clauses without typed exceptions or re-raise. |
+| `binding-five-direction-grep` | standalone | rules/bidirectional-binding.md §1 (five-direction Bindings section) | Require the five-direction Bindings section on every rule, command, agent, and skill. |
+| `binding-reciprocity-corpus-grep` | standalone | rules/bidirectional-binding.md §2 (↔ self-reciprocal) | Cross-file binding-reciprocity corpus walk — the ↔-symmetric half-edge check. |
+| `binding-reciprocity-grep` | per-write | rules/bidirectional-binding.md §1 (standard notation) | Flag binding declarations using non-canonical arrow notation. |
 | `brand-mark-grep` | per-write | rules/plain-language.md (brand-mark display/identifier casing) | Flag brand-mark display/identifier form drift on brand-touched surfaces. |
 | `cited-path-grep` | standalone | rules/code-craft-markdown.md §6 Link Discipline | Flag a cited rule, command, agent or skill path or section that is absent. |
-| `commented-out-code-grep` | per-write | M13.1 why-not-what comments | Flag substantial commented-out code blocks left in source. |
+| `commented-out-code-grep` | per-write | rules/code-craft-conventions.md §5 (no commented-out code) | Flag substantial commented-out code blocks left in source. |
 | `completion-claim-grep` | per-write | rules/session-closure.md (verifiable-close output honesty) | Flag unsupported completion / guarantee claims in cohort prose. |
-| `conventional-commit-grep` | standalone | CLAUDE.md Coding Conventions — Conventional Commits | Flag HEAD commit messages that drift from the Conventional-Commits grammar. |
+| `conventional-commit-grep` | standalone | rules/production-ready-prs-surfaces.md §4 (commit messages) | Flag HEAD commit messages that drift from the Conventional-Commits grammar. |
 | `copilot-instructions-presence-grep` | per-write | — | GitHub Copilot surface presence check. |
-| `cross-platform-matrix-grep` | standalone | cross-platform OS x Python CI matrix | Verify CI declares a cross-platform OS x Python matrix. |
+| `cross-platform-matrix-grep` | standalone | rules/production-ready-prs-surfaces.md §5 (CI across systems and versions) | Verify CI declares a cross-platform OS x Python matrix. |
 | `determinism-grep` | standalone | rules/dynamism.md §4 | Prove every command and skill surface has a deterministic output shape. |
-| `diagram-staleness-grep` | per-write | M9 visual-leverage §Fidelity | Flag diagrams whose verification date is missing or stale. |
+| `diagram-staleness-grep` | per-write | rules/visual-leverage.md §4 (fidelity and staleness) | Flag diagrams whose verification date is missing or stale. |
 | `docstring-sections-grep` | standalone | rules/code-craft-comments.md §2 (the documentation block) | Report public Python units whose docstring lacks the required sections. |
 | `dynamism-grep` | standalone | rules/dynamism.md (static-version embeds) | Flag static-string version embeds in dynamism-required surfaces. |
-| `editorconfig-presence-grep` | standalone | supply-chain SOTA-rigor §editorconfig | Verify a canonical .editorconfig is present at the project root. |
+| `editorconfig-presence-grep` | standalone | rules/host-discovery-manifests.md §1 (coding standards) | Verify a canonical .editorconfig is present at the project root. |
 | `field-convention-grep` | standalone | rules/host-discovery.md (the project's convention first) | Report writing, style and format bans that state no default and no reason. |
 | `freshness-token-grep` | standalone | rules/freshness-facade.md | Flag freshness-narrative phrases on shipped public surfaces. |
 | `frontmatter-grep` | per-write | the per-class frontmatter JSON Schemas (src/apothem/schemas/) | Validate per-artifact-class YAML frontmatter against required-key sets. |
 | `frontmatter-value-grep` | standalone | per-class JSON Schema enum/pattern value constraints | Validate frontmatter VALUES against the per-class JSON Schema enum/pattern constraints. |
-| `gate-evidence-grep` | standalone | commands/plan-execute.md Gate evidence; rules/pre-emission-gate-bars.md section 2 (attestation schema) | Advisory: flag plan-suite gate claims that lack a command, an exit status or output, and a HEAD SHA beside them, and fifteen-bar attestations that omit a field of the rule's schema. |
-| `gitattributes-presence-grep` | standalone | supply-chain .gitattributes contract | Verify the repo-root ``.gitattributes`` carries the canonical contract. |
-| `harden-runner-grep` | standalone | harden-runner egress baseline | Verify every workflow job opens with a conformant harden-runner step. |
-| `hedging-grep` | per-write | M8 definitiveness §Hedging | Flag hedging vocabulary in prescriptive contexts. |
+| `gate-evidence-grep` | standalone | rules/pre-emission-gate-bars.md §2 (attestation schema); commands/plan-execute.md | Advisory: flag plan-suite gate claims that lack a command, an exit status or output, and a HEAD SHA beside them, and fifteen-bar attestations that omit a field of the rule's schema. |
+| `gitattributes-presence-grep` | standalone | rules/host-discovery-manifests.md §1 (coding standards) | Verify the repo-root ``.gitattributes`` carries the canonical contract. |
+| `harden-runner-grep` | standalone | rules/production-ready-prs-surfaces.md §2 (harden-runner egress baseline) | Verify every workflow job opens with a conformant harden-runner step. |
+| `hedging-grep` | per-write | rules/definitiveness.md (hedging vocabulary) | Flag hedging vocabulary in prescriptive contexts. |
 | `license-author-consistency-grep` | per-write | — | LICENSE author-identity presence check. |
 | `link-check` | per-write | rules/code-craft-markdown.md §6 Link Discipline | Validate Markdown internal links against the on-disk reference graph. |
-| `magic-number-grep` | per-write | M13.10 magic numbers | Flag magic numbers in source code. |
+| `magic-number-grep` | per-write | rules/code-craft-conventions.md §5 (named constants) | Flag magic numbers in source code. |
 | `multi-surface-coherence-grep` | per-write | — | Shared-claim coherence across AI-conventions surfaces. |
-| `naming-grep` | standalone | CLAUDE.md Coding Conventions (kebab-case naming) | Validate filesystem paths against the canonical naming convention. |
-| `no-global-plans-grep` | standalone | CLAUDE.md Plans Discipline (no global plans) | Check the git index and the disk for misplaced plans and private state. |
+| `naming-grep` | standalone | AGENTS.md Coding Conventions (kebab-case naming) | Validate filesystem paths against the canonical naming convention. |
+| `no-global-plans-grep` | standalone | AGENTS.md Plans Discipline (no global plans) | Check the git index and the disk for misplaced plans and private state. |
 | `no-toplevel-docs-grep` | standalone | single-source-of-truth (docs live in site/, not root docs/) | Fail when a top-level ``docs/`` directory exists at the repository root. |
-| `oidc-trusted-publishing-grep` | standalone | OIDC trusted publishing | Verify release workflows use OIDC trusted publishing. |
-| `option-annotation-grep` | per-write | rules/interactive-questions-detail.md §Option annotation (H6 per-option bind) | Enforce the per-option Recommended label-to-body bind (H6). |
-| `orphan-output-grep` | per-write | M12 canonical-layout + M14 systemicity | Flag artifacts emitted to non-canonical locations or without provenance. |
-| `permissions-minimum-scope-grep` | standalone | minimum-scope workflow permissions | Verify every GitHub Actions workflow declares a minimum-scope ``permissions:`` block. |
+| `oidc-trusted-publishing-grep` | standalone | rules/production-ready-prs-surfaces.md §2 (OIDC trusted publishing) | Verify release workflows use OIDC trusted publishing. |
+| `option-annotation-grep` | per-write | rules/interactive-questions-detail.md §2 (where the marker goes) | Enforce the per-option Recommended label-to-body bind (H6). |
+| `orphan-output-grep` | per-write | rules/canonical-layout-reporting-tiers.md §3 (orphan outputs) | Flag artifacts emitted to non-canonical locations or without provenance. |
+| `permissions-minimum-scope-grep` | standalone | rules/production-ready-prs-surfaces.md §2 (least workflow permissions) | Verify every GitHub Actions workflow declares a minimum-scope ``permissions:`` block. |
 | `plain-language-grep` | standalone | rules/plain-language.md — user-facing prose | Flag mechanistic / harness-internal vocabulary in user-facing prose. |
 | `plan-next-step-consistency-grep` | standalone | rules/recommend-next-step.md | Advisory: flag plan-suite infra files whose Recommended-Next-Step footer drifts from the suite's recorded next pipeline stage. |
-| `plan-suite-structure-grep` | standalone | context-management-scratch 2 (suite-locality + closed vocab) + canonical-layout-reporting-tiers 2.1 (numeric-prefix discipline) | Validate plan-suite structure: suite-locality, closed vocab, numeric prefix. |
-| `plans-discipline-language-grep` | standalone | CLAUDE.md Plans Discipline (multi-surface language) | Verify the canonical Plans Discipline language reaches every required surface. |
-| `production-ready-pr-grep` | per-write | M15 production-ready §Same-change-set | Flag commits whose change-set lacks the production-ready four-class shape. |
+| `plan-suite-structure-grep` | standalone | rules/context-management-scratch.md §2 (plan-workflow directories) | Validate plan-suite structure: suite-locality, closed vocab, numeric prefix. |
+| `plans-discipline-language-grep` | standalone | AGENTS.md Plans Discipline (multi-surface language) | Verify the canonical Plans Discipline language reaches every required surface. |
+| `production-ready-pr-grep` | per-write | rules/production-ready-prs.md §1 (same change-set) | Flag commits whose change-set lacks the production-ready four-class shape. |
 | `recommend-next-step-grep` | standalone | rules/recommend-next-step.md | Verify every command file carries a `## Recommended Next Step` block. |
 | `redundancy-grep` | standalone | rules/operational-mandates.md §CM-4 one copy of everything | Flag substantively-duplicated paragraphs across the governed corpus. |
 | `reference-token-grep` | standalone | rules/own-voice-reimplementation.md | Flag leaked reference-platform branding tokens on authored surfaces. |
 | `registry-capability-consistency-grep` | standalone | rules/agent-capability-discipline.md — registry capability cells backed by evidence | Flag registry capability cells not backed by install / materializer / projection evidence. |
-| `secret-leak-grep` | per-write | M13.8 security + M15 production-ready | Block emission of artifacts containing hardcoded credentials. |
-| `semver-stability-grep` | change-set | M15 semver-stability | Semver stability matcher (M15 mechanical fraction). |
-| `smoke-install-grep` | standalone | production-ready section 8.1 paired install scripts | Smoke-test the paired install scripts at the repository root. |
-| `static-version-grep` | standalone | rules/dynamism.md §static-version-resolution | Verify version-bearing sites resolve dynamically, not as static literals. |
-| `token-efficiency-grep` | per-write | clean-room-generation §5 + token-efficiency-rewrite | Flag filler phrases, throat-clearing openers, and content-free qualifiers. |
-| `unpinned-action-grep` | per-write | M15 production-ready §Supply-chain | Flag GitHub Actions workflows that pin actions to mutable refs. |
-| `user-confirm-grep` | per-write | M5 authority-inquiry §10 | Block emission of artifacts containing unresolved authority placeholders. |
-| `workflow-concurrency-grep` | standalone | workflow concurrency + per-job timeouts | Enforce concurrency + per-job timeout discipline on GitHub workflows. |
+| `secret-leak-grep` | per-write | rules/code-craft-conventions.md §5 (security) | Block emission of artifacts containing hardcoded credentials. |
+| `semver-stability-grep` | change-set | rules/production-ready-prs-surfaces.md §3 (semver stability) | Semver stability matcher (M15 mechanical fraction). |
+| `smoke-install-grep` | standalone | rules/production-ready-prs-surfaces.md §6.1 (install scripts) | Smoke-test the paired install scripts at the repository root. |
+| `static-version-grep` | standalone | rules/dynamism.md §5 (version displays) | Verify version-bearing sites resolve dynamically, not as static literals. |
+| `token-efficiency-grep` | per-write | rules/clean-room-generation-protocols.md §5 (prose and documentation) | Flag filler phrases, throat-clearing openers, and content-free qualifiers. |
+| `unpinned-action-grep` | per-write | rules/production-ready-prs-surfaces.md §2 (pinned actions) | Flag GitHub Actions workflows that pin actions to mutable refs. |
+| `user-confirm-grep` | per-write | rules/authority-inquiry.md (inquiry surface) | Block emission of artifacts containing unresolved authority placeholders. |
+| `workflow-concurrency-grep` | standalone | rules/production-ready-prs-surfaces.md §5 (CI discipline) | Enforce concurrency + per-job timeout discipline on GitHub workflows. |
 | `workspace-tree-grep` | standalone | rules/canonical-layout.md §8 (sole structured workspace) | Check the whole ``.apothem/`` workspace tree against the canonical layout. |
 
 {/* apothem:generated-reference:end */}

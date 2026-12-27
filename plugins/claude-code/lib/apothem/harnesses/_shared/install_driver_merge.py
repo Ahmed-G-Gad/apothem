@@ -346,7 +346,7 @@ def apply_operator_owned_content(
                 "skipped",
                 "write_text",
                 target,
-                "operator declined the native-config change",
+                "user declined the native-config change",
             ),
             detail,
         )
@@ -627,7 +627,7 @@ def _apply_operator_owned_file(
                         "skipped",
                         entry.mode,
                         target,
-                        "operator declined the managed-block change",
+                        "user declined the managed-block change",
                         source=src,
                     ),
                     detail,

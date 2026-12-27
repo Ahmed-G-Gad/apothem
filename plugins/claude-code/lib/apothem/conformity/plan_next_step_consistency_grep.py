@@ -73,8 +73,7 @@ STRICT_FLAG: Final[str] = "--strict"
 
 # The plan-suite root directory, relative to the inspected project root. The
 # sole canonical project-local plans location is the shared ``.apothem/plans``;
-# a legacy ``.plans`` tree is no longer canonical — users upgrade it via
-# ``apothem migrate-workspace``.
+# ``apothem migrate-workspace`` moves a ``.plans`` tree there.
 APOTHEM_PLANS_RELPATH: Final[tuple[str, str]] = (".apothem", "plans")
 
 # The recorded-state source. A suite without it carries no machine-readable

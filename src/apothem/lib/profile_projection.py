@@ -135,7 +135,7 @@ def _render_managed_block_body(
         "",
         _MANAGED_BLOCK_NOTE,
         "",
-        "## Operator",
+        "## User",
         "",
         f"- **Name:** {fields.name}" if fields.name else "- **Name:** (unset)",
     ]

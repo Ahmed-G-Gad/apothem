@@ -54,8 +54,8 @@ WalkCallback: TypeAlias = Callable[[Path, dict[str, Any], str], list["Hit"]]
 # package. It is the default ``--root`` for every inventory-record-resolving
 # scanner: inventory record paths are content-root-relative (``rules/…``,
 # ``hooks/…``), so a scanner resolves a file as ``CONTENT_ROOT / record["path"]``.
-# Repo-root tools (instruction-surface presence, plans-provenance, header
-# coverage) anchor on the repository root and keep their own ``--root`` default.
+# The instruction-surface scanners anchor on the repository root and keep their
+# own ``--root`` default.
 CONTENT_ROOT: Final[Path] = Path(__file__).resolve().parents[1]
 
 NARRATIVE_CLASSES: Final[frozenset[str]] = frozenset(

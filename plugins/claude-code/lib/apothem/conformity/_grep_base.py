@@ -49,7 +49,7 @@ import sys
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Final, NoReturn, Protocol
+from typing import Any, Final, NoReturn
 
 from apothem.conformity._project_paths import (
     DIR_ENTRY,
@@ -1280,17 +1280,6 @@ def iter_prose_lines(
             else raw_line
         )
         yield line_number, raw_line, scanned
-
-
-class _Finding(Protocol):
-    """Structural marker for a per-matcher finding dataclass.
-
-    Documentation only — not enforced at runtime or by the type checker:
-    ``GrepResult.findings`` is typed loosely and each frozen finding dataclass
-    is serialized by duck-typing through ``dataclasses.asdict``. This Protocol
-    records the shape matcher findings are expected to satisfy; it is not wired
-    as a bound on ``findings``.
-    """
 
 
 @dataclass(frozen=True)

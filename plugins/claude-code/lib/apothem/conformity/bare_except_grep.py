@@ -63,7 +63,7 @@ RAISE_RE: Final[re.Pattern[str]] = re.compile(r"^\s+raise\b")
 # so an inline re-raise is recognized as faithfully as a subsequent-line one.
 INLINE_RAISE_RE: Final[re.Pattern[str]] = re.compile(r"(?:^|;)\s*raise\b")
 GREP_NAME: Final[str] = "bare-except-grep"
-RULE_ANCHOR: Final[str] = "M13.3 error handling"
+RULE_ANCHOR: Final[str] = "rules/code-craft-conventions.md §5 (errors)"
 
 
 @dataclass(frozen=True)

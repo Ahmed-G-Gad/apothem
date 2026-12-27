@@ -66,14 +66,14 @@
   `general.gitCoAuthor.pr` (boolean, default `true`) appends an attribution
   line to pull requests opened with `gh pr create`. The materializer writes
   both as `false` in `~/.qwen/settings.json` as defaults: the install
-  (`install.py` `render_config`) leaves out a switch the operator already set,
+  (`install.py` `render_config`) leaves out a switch the user already set,
   unless the install record shows Apothem wrote that same value, so the merge
   neither overwrites it nor records it as Apothem's, and uninstall leaves it in
   place. Older settings files carry a single boolean `general.gitCoAuthor`,
   which Qwen Code migrates; the install leaves such a value as it is.
 - Not set by the adapter: `review.attribution` (boolean, default `true`) adds a
   footer naming the model and CLI version to what `/review` posts; `false` also
-  drops the visible severity markers. The install leaves it to the operator,
+  drops the visible severity markers. The install leaves it to the user,
   because switching it off also costs the severity markers.
 - Evidence: <https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/configuration/settings.md>
   (living docs, no-immutable-source exception), read 2026-12-22. The boolean

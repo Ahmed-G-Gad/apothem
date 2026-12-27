@@ -73,7 +73,9 @@ POWERSHELL_PREREQ_INDICATORS: Final[tuple[str, ...]] = (
 )
 
 GREP_NAME: Final[str] = "smoke-install-grep"
-RULE_ANCHOR: Final[str] = "production-ready section 8.1 paired install scripts"
+RULE_ANCHOR: Final[str] = (
+    "rules/production-ready-prs-surfaces.md §6.1 (install scripts)"
+)
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
 
@@ -177,7 +179,7 @@ def _check_bash(root: Path, path: Path, findings: list[Finding]) -> None:
         findings.append(
             Finding(
                 script=path.name,
-                detail="help / usage surface absent; operator cannot preview behavior",
+                detail="help / usage surface absent; a user cannot preview behavior",
             )
         )
     if not _has_any(content, BASH_PREREQ_INDICATORS):
@@ -220,7 +222,7 @@ def _check_powershell(root: Path, path: Path, findings: list[Finding]) -> None:
         findings.append(
             Finding(
                 script=path.name,
-                detail="help / usage surface absent; operator cannot preview behavior",
+                detail="help / usage surface absent; a user cannot preview behavior",
             )
         )
     if not _has_any(content, POWERSHELL_PREREQ_INDICATORS):

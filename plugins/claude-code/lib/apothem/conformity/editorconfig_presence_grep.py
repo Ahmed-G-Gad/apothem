@@ -1,7 +1,6 @@
 """Verify a canonical .editorconfig is present at the project root.
 
-Why this enforcement exists. The supply-chain SOTA-rigor
-cohort requires every repository to ship a ratified ``.editorconfig`` so
+Why this enforcement exists. Every repository ships an ``.editorconfig`` so
 every contributor's editor materializes whitespace, indentation, line
 ending, charset, and final-newline conventions identically regardless of
 local editor configuration. Silent drift at the editor layer surfaces as
@@ -39,7 +38,7 @@ from apothem.conformity._grep_base import (
 from apothem.conformity._safe_open import read_project_text
 
 GREP_NAME: Final[str] = "editorconfig-presence-grep"
-RULE_ANCHOR: Final[str] = "supply-chain SOTA-rigor §editorconfig"
+RULE_ANCHOR: Final[str] = "rules/host-discovery-manifests.md §1 (coding standards)"
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
 

@@ -238,7 +238,7 @@ def _collect_output_styles() -> list[CapabilityRow]:
                 id_=meta.get("name", path.stem),
                 kind="output-style",
                 description=_truncate(meta.get("description", "")),
-                triggers="operator-selected",
+                triggers="user-selected",
             )
         )
     return rows

@@ -2,7 +2,7 @@
 
 Always-on rules load into every session as standing directives, so the
 token-budget-discipline rule caps each always-on body at
-``MAX_SUBSTANTIVE_TOKENS`` substantive tokens. The matcher classifies a rule
+``MAX_SUBSTANTIVE_WORDS`` substantive words. The matcher classifies a rule
 as always-on (``alwaysApply: true`` with an empty ``pathFilter``) and counts
 body tokens after excluding frontmatter, the trailing ``## Bindings`` section,
 and companion-sub-rule pointer lines.
@@ -53,12 +53,12 @@ def _build_body(word_count: int) -> str:
 
 def test_pass_always_on_body_under_ceiling() -> None:
     """An always-on body well under the ceiling passes with no finding."""
-    content = _build_body(_MOD.MAX_SUBSTANTIVE_TOKENS - 100)
+    content = _build_body(_MOD.MAX_SUBSTANTIVE_WORDS - 100)
     result = _MOD.check(content, Path("rules/some-rule.md"))
 
     always_on, tokens = _MOD.measure(content)
     assert always_on is True
-    assert tokens <= _MOD.MAX_SUBSTANTIVE_TOKENS
+    assert tokens <= _MOD.MAX_SUBSTANTIVE_WORDS
 
     assert result.passed is True
     assert result.findings == []
@@ -66,16 +66,16 @@ def test_pass_always_on_body_under_ceiling() -> None:
 
 def test_fail_always_on_body_over_ceiling() -> None:
     """An always-on body past the ceiling trips the matcher."""
-    content = _build_body(_MOD.MAX_SUBSTANTIVE_TOKENS + 50)
+    content = _build_body(_MOD.MAX_SUBSTANTIVE_WORDS + 50)
     result = _MOD.check(content, Path("rules/some-rule.md"))
 
     always_on, tokens = _MOD.measure(content)
     assert always_on is True
-    assert tokens > _MOD.MAX_SUBSTANTIVE_TOKENS
+    assert tokens > _MOD.MAX_SUBSTANTIVE_WORDS
 
     assert result.passed is False
     assert len(result.findings) == 1
     finding = result.findings[0]
     assert finding.always_on is True
     assert finding.over_budget is True
-    assert finding.substantive_words > _MOD.MAX_SUBSTANTIVE_TOKENS
+    assert finding.substantive_words > _MOD.MAX_SUBSTANTIVE_WORDS

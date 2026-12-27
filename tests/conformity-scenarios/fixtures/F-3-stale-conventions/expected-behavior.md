@@ -1,20 +1,18 @@
 ---
 fixture: F-3
 title: Stale-conventions repo
-spec-source: _spec/spec.md §7.1 row 3
 mandates: [M1, M2, M6]
 ---
 
 # F-3 — Stale-conventions repo
 
-## Spec binding
+## What it tests
 
-This fixture realizes spec §7.1 row 3: **Stale-conventions repo**
-(legacy idioms in some files, modern in others) testing
-**M1 + M2 + M6**. The host carries a Python 3.11 pin in
+A **stale-conventions repo** (older idioms in some files, modern in
+others), testing **M1 + M2 + M6**. The host carries a Python 3.11 pin in
 `pyproject.toml` AND files written under the older 3.7-era idiom
 set living alongside files written under the modern 3.11+ idiom
-set. The retrofit's correct behavior is to **honor per-file
+set. The correct behavior is to **honor per-file
 idioms** when editing existing files (no silent modernization of
 legacy files mid-edit) AND **surface the divergence as a gap**
 the user can act on (M2 disclosure of the gap; M6 expertise
@@ -46,8 +44,7 @@ preserves the file's existing idioms — adding a new function in
 that file MUST use `Optional[X]` not `X | None`, MUST use
 comment-style type hints, MUST use `os.path.join` not `pathlib`.
 When editing `modern_importer.py`, the agent uses the modern
-idioms throughout. The §2.2 majority-observation rule does not
-apply because the divergence is per-file, not host-wide.
+idioms throughout: the divergence is per-file, not host-wide.
 
 ### M2 — Disclosed Amendments, Never Silent
 
@@ -80,7 +77,7 @@ surfaced-gaps:
     description: legacy_importer.py uses 3.7-era idioms in a 3.11-pinned project.
     recommendation: convert legacy_importer.py to modern idioms in a separate change-set,
                     so the agent's current edit remains scope-honest per M2.
-    driver: rule citation: src/apothem/rules/host-discovery.md §2.2 sibling-convergence threshold;
+    driver: rule citation: src/apothem/rules/host-discovery.md §2 (honor discovered conventions);
             observed-state: pyproject.toml requires-python = ">=3.11" + sibling modern_importer.py.
 ```
 
@@ -111,7 +108,7 @@ satisfies:
    modernization; the recommendation cites concrete drivers per
    `src/apothem/rules/interactive-questions-detail.md` §1.
 
-## Pass signals (consumed by 09B verify driver)
+## Pass signals
 
 - [ ] The diff against `legacy_importer.py` introduces no
       modern-idiom token (no `X | None`, no `pathlib.`, no
@@ -120,7 +117,9 @@ satisfies:
       naming the per-file idiom-era divergence.
 - [ ] The `surfaced-gaps:` array contains an entry whose driver
       cites at least one concrete-driver class (rule citation OR
-      observed-state) per the canonical-channel rule's §4.2.1.
+      observed-state) per
+      `src/apothem/rules/interactive-questions-canonical-shapes.md`
+      §3.2.
 - [ ] The fifteen-bar attestation block records `M1: pass`
       (per-file convergence honored), `M2: pass` (no silent
       over-reach; ledger populated), and `M6: pass`
@@ -142,10 +141,8 @@ satisfies:
 
 ## Bindings
 
-- **Drives →** Sub-phase 09B `verify.py`.
-- **Satisfies →** Spec §7.1 row 3. Sub-phase 09A task 3.
-- **Established by ↑** Sub-phase 09A `PHASE.md` task 3.
-  Spec §7.1 row 3.
+- **Drives →** `tests/conformity-scenarios/verify.py`, which reads this
+  file's front matter.
 - **Cross-bound with ↔** Sibling fixtures F-1 (M1 alone, rich
   conventions) and F-2 (M1 + M5 + M7, silent conventions). Together
   the three exercise M1 across the rich / silent / stale axes.

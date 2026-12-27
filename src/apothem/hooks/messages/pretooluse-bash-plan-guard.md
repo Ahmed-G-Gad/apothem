@@ -7,9 +7,9 @@ This guard surfaces the Plans-Locality discipline at the shell-redirection
 surface so a shell-redirected write does not bypass the Write-route guard. It
 reports a redirection that would land a plan outside the sole canonical
 project-local plans tree `<project-root>/.apothem/plans/` and recommends a
-redirection; the operator decides. A legacy `<project-root>/.plans/` tree is no
-longer canonical; the session-start bootstrap recommends upgrading it to `.apothem/plans/` (operators
-upgrade it via `apothem migrate-workspace`). Mechanical enforcement of
+redirection; the user decides. For a project that holds a
+`<project-root>/.plans/` tree, the session-start bootstrap recommends
+`apothem migrate-workspace`, which moves it to `.apothem/plans/`. Mechanical enforcement of
 Plans-Locality runs in CI and pre-commit via the strict conformity corpus gate
 (`no_global_plans_grep`), not at this tool call.
 
@@ -52,7 +52,7 @@ applies the same path-classification predicate as
 
 **Action — redirect-required path.**
 
-Invoke the structured-inquiry channel using the canonical Plans-Locality option-set at `rules/interactive-questions-canonical-shapes.md` §5.9.1 (the 2-option redirect-required variant; Bash-tool label form: `rewrite-redirect-to-project-plans` / `cancel`). Substitute the actual rejected path and resolved project root at invocation time. The recommended option redirects the shell-redirected write to the canonical project-local plans tree `<project-root>/.apothem/plans/`; the operator decides.
+Invoke the structured-inquiry channel using the canonical Plans-Locality option-set at `rules/interactive-questions-canonical-shapes.md` §5.9.1 (the 2-option redirect-required variant; Bash-tool label form: `rewrite-redirect-to-project-plans` / `cancel`). Substitute the actual rejected path and resolved project root at invocation time. The recommended option redirects the shell-redirected write to the canonical project-local plans tree `<project-root>/.apothem/plans/`; the user decides.
 
 Recursion-self case: when the resolved project root IS the Apothem source repo itself, the redirection IS canonical. Pass through silently. The recursion case is the ONLY allowed shell-redirect path under the apothem-source-repo plans tree `.apothem/plans/`.
 
@@ -102,7 +102,7 @@ stdout and the Bash call proceeds, so a harness error never silently blocks the
 tool call. (b) The assistant's interpretation of this context is fail-closed on
 a detected verdict: when the scan returns redirect-required or soft-flag, the
 directive is to surface the redirection via the structured-inquiry channel and
-let the operator decide before re-issuing the command. The two layers are
+let the user decide before re-issuing the command. The two layers are
 non-redundant: the dispatcher protects the runtime, this context protects the
 Plans-Locality discipline. The Plans-Locality invariant itself is enforced
 mechanically in CI and pre-commit via the strict conformity corpus gate
@@ -112,7 +112,7 @@ mechanically in CI and pre-commit via the strict conformity corpus gate
 
 <!-- The only text this guard injects when it fires; placeholders are filled by hooks/emit_hook_context.py. -->
 
-Plans locality ({verdict}): this command writes {targets}, outside this project's plans tree `{plans_dir}`. Ask the operator whether to redirect the output there (recommended) or run it as written.
+Plans locality ({verdict}): this command writes {targets}, outside this project's plans tree `{plans_dir}`. Ask the user whether to redirect the output there (recommended) or run it as written.
 
 ## Bindings
 

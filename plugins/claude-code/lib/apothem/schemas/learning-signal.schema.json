@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://apothem.ahmedgad.com/schemas/learning-signal.schema.json",
   "title": "Apothem Learning Signal",
-  "description": "One captured signal in the opt-in continuous-learning loop. A signal is the raw observation the capture stage records when the operator has opted in; the extraction stage scores patterns over a set of signals. The shape is neutral: it carries no tool-specific or vendor-specific identifier.",
+  "description": "One captured signal in the opt-in continuous-learning loop. A signal is the raw observation the capture stage records when the user has opted in; the extraction stage scores patterns over a set of signals. The shape is neutral: it carries no tool-specific or vendor-specific identifier.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "kind", "summary", "captured"],
@@ -15,7 +15,7 @@
     "kind": {
       "type": "string",
       "enum": ["correction", "confirmation", "observation"],
-      "description": "Signal taxonomy. correction: an operator corrected an action. confirmation: an operator confirmed an approach. observation: a recurring pattern noticed in the work."
+      "description": "Signal taxonomy. correction: a user corrected an action. confirmation: a user confirmed an approach. observation: a recurring pattern noticed in the work."
     },
     "summary": {
       "type": "string",

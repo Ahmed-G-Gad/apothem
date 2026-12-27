@@ -6,7 +6,7 @@ Codebase-isolation scan. Reject content that leaks plan-internal terminology int
 
 Frontmatter compliance. `rules/*.md` requires a `description` field. `skills/*/SKILL.md`, `agents/*.md`, and `commands/*.md` require both `name` and `description` fields. Each field must be a non-empty string. On missing or empty fields: STOP, add them, re-issue.
 
-Always-on rule body budget. When the Write target matches `rules/*.md` and the file's frontmatter declares `alwaysApply: true` AND `pathFilter:` empty, the substantive-token count of the body must satisfy the 500-token ceiling per `rules/token-budget-discipline.md`. The conformity-gate orchestrator runs `conformity/always_on_budget_grep.py` and reports the per-file count plus an `over_budget` flag. On `over_budget: true`: STOP, decompose along a path-filtered seam (companion sub-rule pattern; precedents at `rules/context-management.md` ↔ `rules/context-management-scratch.md`), trim the parent body, re-issue.
+Always-on rule body budget. When the Write target matches `rules/*.md` and the file's frontmatter declares `alwaysApply: true` AND `pathFilter:` empty, the substantive-word count of the body must satisfy the 500-word ceiling per `rules/token-budget-discipline.md`. The conformity-gate orchestrator runs `conformity/always_on_budget_grep.py` and reports the per-file count plus an `over_budget` flag. On `over_budget: true`: STOP, decompose along a path-filtered seam (companion sub-rule pattern; precedents at `rules/context-management.md` ↔ `rules/context-management-scratch.md`), trim the parent body, re-issue.
 
 Scratch-convention path check.
 

@@ -113,8 +113,7 @@ from apothem.conformity._safe_open import read_project_text
 
 GREP_NAME: Final[str] = "gate-evidence-grep"
 RULE_ANCHOR: Final[str] = (
-    "commands/plan-execute.md Gate evidence; "
-    "rules/pre-emission-gate-bars.md section 2 (attestation schema)"
+    "rules/pre-emission-gate-bars.md §2 (attestation schema); commands/plan-execute.md"
 )
 
 EXIT_PASS: Final[int] = 0

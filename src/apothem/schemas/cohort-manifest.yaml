@@ -18,7 +18,7 @@ cohorts:
   - id: core
     name: Core
     description: >-
-      The baseline cohort installed for every operator: the planning workflow,
+      The baseline cohort installed for every user: the planning workflow,
       the entry code review, the foundational agents, and the always-on
       behavioral rules. The minimum coherent working set.
     members:

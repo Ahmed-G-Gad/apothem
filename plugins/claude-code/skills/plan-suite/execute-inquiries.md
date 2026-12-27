@@ -9,17 +9,17 @@ Step 1 item 3, when every phase is complete or skipped.
 question: `All phases are complete or skipped; how should execution proceed?`; header: `Phase done`; multiSelect: false.
 
 - `Abort (Recommended)`:
-  rationale: Halts execution; the pipeline state remains terminal until the operator explicitly invokes a re-run.
-  recommendation: recommended — cites class 5 rule citation: `rules/operational-mandates.md` CM-1 (Critical Evaluation — do not re-execute completed work without explicit operator intent) and class 6 observed-state: zero pending phases means no substantive dispatch target exists.
+  rationale: Halts execution; the pipeline state remains terminal until the user explicitly invokes a re-run.
+  recommendation: recommended — cites class 5 rule citation: `rules/operational-mandates.md` CM-1 (Critical Evaluation — do not re-execute completed work without explicit user intent) and class 6 observed-state: zero pending phases means no substantive dispatch target exists.
   default-pointer: Abort — safe because halting preserves the completed state without overwriting prior phase outputs.
 - `Re-execute a specific phase`:
   rationale: User names the phase via Other-text; the named phase is re-executed from its first task, overwriting prior outputs at that phase's scope.
   recommendation: acceptable
-  default-pointer: Abort — re-execution overwrites completed phase outputs and is appropriate only when the operator explicitly intends to re-run prior work.
+  default-pointer: Abort — re-execution overwrites completed phase outputs and is appropriate only when the user explicitly intends to re-run prior work.
 
 ## 2. Exec mode
 
-Step 1A, when the operator asks to change the pause cadence.
+Step 1A, when the user asks to change the pause cadence.
 
 - `question:` `How should this execute session proceed?`
 - `header:` `Exec mode`
@@ -33,7 +33,7 @@ Step 1A, when the operator asks to change the pause cadence.
   - `recommendation:` acceptable — opt-in advancement; runs only when you set the profile `enforcement.continuous_execution` flag, pass `--no-pause`, or request it here.
   - `default-pointer:` Granular at phase only — continuous advancement is an explicit opt-in, never the shipped default.
 - Option `Granular`:
-  - `rationale:` Pause at every phase boundary AND every sub-phase boundary; you confirm continue at each pause; full operator-control posture.
+  - `rationale:` Pause at every phase boundary AND every sub-phase boundary; you confirm continue at each pause; full user-control posture.
   - `recommendation:` acceptable
   - `default-pointer:` Granular at phase only — full-granular is an explicit pause-cadence override.
 - Option `Granular at sub-phase only`:
@@ -90,7 +90,7 @@ question: `No review scorecards were found; should execution proceed without a p
   recommendation: recommended — cites class 5 rule citation: CM-11 (Step 2, Pre-Execution Conformity) (Plan Integrity — review scorecards are the prerequisite evidence for execution at SHARED+) and class 6 observed-state: missing scorecards mean the plan's prose-fidelity and internal-consistency status is unknown.
   default-pointer: Run /plan-review first — safe because review is non-destructive and produces the evidence the gate requires.
 - `Proceed without review`:
-  rationale: Execution continues; the operator's rationale is logged in PLAN-NOTES.md alongside a watch item flag.
+  rationale: Execution continues; the user's rationale is logged in PLAN-NOTES.md alongside a watch item flag.
   recommendation: discouraged — cites class 5 rule citation: CM-11 (Step 2, Pre-Execution Conformity) (proceeding without review evidence weakens downstream conformity checks) and class 6 observed-state: the absence of scorecards leaves prose fidelity and internal consistency unverified.
   default-pointer: Run /plan-review first — proceeding without review is a documented escape hatch, not the safe default.
 - `Abort`:
@@ -109,7 +109,7 @@ question: `A review scorecard failed; the override path requires rationale. How 
   recommendation: recommended — cites class 5 rule citation: CM-11 (Step 2, Pre-Execution Conformity) (a FAIL scorecard surfaces a structural defect; resolving the failure addresses the root cause) and class 6 observed-state: a FAIL scorecard is direct evidence of a plan-integrity defect.
   default-pointer: Run /plan-review and resolve failures — safe because resolution restores the gate to PASS and unblocks execution cleanly.
 - `Product Owner override`:
-  rationale: Proceeds with the failing scorecard in force; the operator's rationale captured via Other-text is logged in PLAN-NOTES.md and a watch-item note is added to PROGRESS.md.
+  rationale: Proceeds with the failing scorecard in force; the user's rationale captured via Other-text is logged in PLAN-NOTES.md and a watch-item note is added to PROGRESS.md.
   recommendation: discouraged — cites class 5 rule citation: CM-11 (Step 2, Pre-Execution Conformity) (overriding a FAIL scorecard propagates the underlying defect into execution artifacts) and class 6 observed-state: known plan defects compound during execution.
   default-pointer: Run /plan-review and resolve failures — Product Owner override is a documented escape hatch, not the safe default.
 - `Abort`:
@@ -119,14 +119,14 @@ question: `A review scorecard failed; the override path requires rationale. How 
 
 ## 7. Revert uncommitted
 
-Step 3 resume checkpoint, once per file with uncommitted changes in a partial task's scope (the §6.7 canonical Revert-Uncommitted set of `rules/interactive-questions.md`; one invocation per file, no `multiSelect`).
+Step 3 resume checkpoint, once per file with uncommitted changes in a partial task's scope (the Revert-Uncommitted set of `rules/interactive-questions-canonical-shapes.md` §5.7; one invocation per file, no `multiSelect`).
 
 - `Discard`:
   rationale: Executes `git restore --source=HEAD --worktree -- <file>`; uncommitted edits are dropped from the working tree and the revert is logged to PLAN-NOTES.md Recovery Log.
   recommendation: destructive-no-default — cites class 5 rule citation: `rules/context-management.md` §6 Blind Execution Protocol (clean re-execute is the documented recovery path for partial task state) and class 6 observed-state: the resumption pointer's task-status field marks this task `partial`, indicating inconsistent intermediate state.
   default-pointer: no-default: user decision required
 - `Keep`:
-  rationale: Retains the uncommitted edits at their current paths for operator triage; the file scope remains as the operator left it.
+  rationale: Retains the uncommitted edits at their current paths for user triage; the file scope remains as the user left it.
   recommendation: acceptable
   default-pointer: no-default: user decision required
 - `Stash-for-later`:
@@ -134,7 +134,7 @@ Step 3 resume checkpoint, once per file with uncommitted changes in a partial ta
   recommendation: acceptable
   default-pointer: no-default: user decision required
 - `Defer`:
-  rationale: Halts and re-invokes the destructive-op decision wave once the operator re-engages; no filesystem change now.
+  rationale: Halts and re-invokes the destructive-op decision wave once the user re-engages; no filesystem change now.
   recommendation: acceptable
   default-pointer: no-default: user decision required
 
@@ -167,12 +167,12 @@ Step 10A, at each boundary the persisted execution mode pauses on.
 - Option `Continue (Recommended)`:
   - `rationale:` Phase verification PASS; advance to the next phase or sub-phase per the dependency graph.
   - `recommendation:` recommended — cites class 6 observed-state: phase Verification section completed clean and every commit the phase requires at its seriousness level is made.
-  - `default-pointer:` no-default: user decision required (the boundary gate is the operator's per-phase control point; silent advance bypasses the granular pause).
+  - `default-pointer:` no-default: user decision required (the boundary gate is the user's per-phase control point; silent advance bypasses the granular pause).
 - Option `Amend`:
-  - `rationale:` Operator surfaces an amendment to the just-completed phase's outputs; the agent loops back to apply the amendment, re-runs verification, then re-fires the boundary question (looping until the operator selects Continue).
+  - `rationale:` User surfaces an amendment to the just-completed phase's outputs; the agent loops back to apply the amendment, re-runs verification, then re-fires the boundary question (looping until the user selects Continue).
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 - Option `Stop session`:
-  - `rationale:` Halts the execute session after any decision not yet recorded is written to PROGRESS.md; the PROGRESS.md Resumption Contract preserves current state; the operator resumes in a later session via a fresh `/plan-execute` invocation.
+  - `rationale:` Halts the execute session after any decision not yet recorded is written to PROGRESS.md; the PROGRESS.md Resumption Contract preserves current state; the user resumes in a later session via a fresh `/plan-execute` invocation.
   - `recommendation:` acceptable — cites class 6 observed-state: every finished task is already recorded in PROGRESS.md, at a phase or a sub-phase boundary, so the next session resumes from there.
   - `default-pointer:` no-default: user decision required.

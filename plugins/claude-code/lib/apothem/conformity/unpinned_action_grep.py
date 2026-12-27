@@ -55,7 +55,7 @@ EXEMPTION_RE: Final[re.Pattern[str]] = re.compile(r"#\s*action-pinning-exempt:\s
 LOCAL_ACTION_PREFIX: Final[str] = "./"
 
 GREP_NAME: Final[str] = "unpinned-action-grep"
-RULE_ANCHOR: Final[str] = "M15 production-ready §Supply-chain"
+RULE_ANCHOR: Final[str] = "rules/production-ready-prs-surfaces.md §2 (pinned actions)"
 
 
 @dataclass(frozen=True)

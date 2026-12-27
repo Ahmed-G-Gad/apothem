@@ -302,7 +302,7 @@ def _bump_security(text: str, new: str) -> tuple[str, list[str]]:
     text = text[: first.start()] + row + text[first.start() :]
     return text, [
         f"{SECURITY}: added {series} as supported; review the earlier rows "
-        "(which minors stay supported is an operator decision)"
+        "(which minors stay supported is for the maintainer to decide)"
     ]
 
 

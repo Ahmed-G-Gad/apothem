@@ -48,7 +48,7 @@ from apothem.conformity._grep_base import (
 from apothem.conformity._safe_open import read_project_text
 
 GREP_NAME: Final[str] = "gitattributes-presence-grep"
-RULE_ANCHOR: Final[str] = "supply-chain .gitattributes contract"
+RULE_ANCHOR: Final[str] = "rules/host-discovery-manifests.md §1 (coding standards)"
 
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2

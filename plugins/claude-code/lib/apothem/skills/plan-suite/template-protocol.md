@@ -93,7 +93,7 @@ graph TD
     SUITE --> PH["phases/<br/>(one folder per phase)"]
     SUITE --> SPC["_spec/<br/>(the spec: spec.md entry · mission.md · appendix files · topic files · mockups/)"]
     SUITE --> INP["_inputs/<br/>(source material of any type · concept brief · discipline profile · handoff-manifest · forge)"]
-    SUITE --> OUT["_outputs/<br/>(operator-facing emission surface · per-phase REPORT.md mirrors)"]
+    SUITE --> OUT["_outputs/<br/>(user-facing emission surface · per-phase REPORT.md mirrors)"]
     PH --> P01["01-kebab-topic/<br/>PHASE.md · REPORT.md"]
     PH --> P02["02-kebab-topic/<br/>PHASE.md · REPORT.md"]
     P02 --> P02A["02A-kebab-topic/<br/>PHASE.md · REPORT.md<br/>(sub-phase as nested folder)"]
@@ -106,7 +106,7 @@ Phase folders may also contain scratch artifacts (data snapshots, agent outputs,
 
 The `_spec/` sibling holds the spec as a set of small linked files, never one bulky file. `spec.md` is the entry: the requirements, the acceptance criteria and a table naming every other spec file with one line on what it holds. Beside it sit `mission.md` (the user's mission, verbatim), the five appendix files `/plan-spec` writes (`consideration-log.md`, `potency-map.md`, `preservation-audit.md`, `expertise-gap-log.md`, `question-resolution-audit.md`), any topic file a section outgrows `spec.md` into (`interfaces.md`, `data-model.md`, `flows.md`), and the optional folders `mockups/` (the chosen interactive mockups), `diagrams/`, `supporting/` and `citations/`. Every spec file is named in `spec.md`; `conformity/plan_suite_structure_grep.py` reports one that is not.
 
-The `_inputs/` sibling is the input surface. It takes source material of any file type the work starts from (notes, documents, data, images, exports, recordings) and the files the stages write for each other: the concept brief (`concept-brief.md`), the discipline profile (`discipline-profile.md`), the Forge working draft (`forge.md`), extraction record chunks (`extract-chunk-*.md`), and the Handoff Manifest (`handoff-manifest.yml`) that links upstream and downstream plan commands. The `_outputs/` sibling is the operator-facing emission surface: each phase deposits a REPORT.md mirror and any phase-specific generated artifacts here, making the plan's outputs browsable without navigating deep into `phases/` subdirectories.
+The `_inputs/` sibling is the input surface. It takes source material of any file type the work starts from (notes, documents, data, images, exports, recordings) and the files the stages write for each other: the concept brief (`concept-brief.md`), the discipline profile (`discipline-profile.md`), the Forge working draft (`forge.md`), extraction record chunks (`extract-chunk-*.md`), and the Handoff Manifest (`handoff-manifest.yml`) that links upstream and downstream plan commands. The `_outputs/` sibling is the user-facing emission surface: each phase deposits a REPORT.md mirror and any phase-specific generated artifacts here, making the plan's outputs browsable without navigating deep into `phases/` subdirectories.
 
 A research suite adds one more folder, `sources/`, as `skills/research-suite/references/directory-structure.md` shows. The suite holds no other top-level folders, and every file in it is named by a file the next stage reads, so no file is an orphan. Three more root files appear when they are needed: `COMPLETION.md` at the end, and `MASTER-INDEX.md` with `TRACE-MATRIX.md` from the medium tier up (`rules/canonical-layout.md` §7).
 

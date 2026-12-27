@@ -140,7 +140,7 @@ the engine, which converts agents to TOML and wires `~/.codex/hooks.json`.
 
 | Artifact class | Persists plugin-alone? | Mechanism / limit |
 |---|---|---|
-| Skills | Bootstrap only | The plugin bundles one skill, `plugins/apothem/skills/apothem/SKILL.md`, a launcher that instructs the operator to run `npx @ahmed-g-gad/apothem install --harness codex`. It persists and is discoverable, but it carries the *entry-point*, not the cohort. |
+| Skills | Bootstrap only | The plugin bundles one skill, `plugins/apothem/skills/apothem/SKILL.md`, a launcher that instructs the user to run `npx @ahmed-g-gad/apothem install --harness codex`. It persists and is discoverable, but it carries the *entry-point*, not the cohort. |
 | Commands | No — folded into the bootstrap skill | Codex has no separate marketplace command primitive in this bundle; the `/apothem`-equivalent entry is the bootstrap skill above. The full command cohort (command-prompt skills under `~/.agents/skills/`) lands only via `apothem install`. |
 | Context anchor (rules-as-text) | No — requires `apothem install` | `~/.codex/AGENTS.md` is written by the engine, not the plugin package. The plugin bundles no AGENTS.md, so the embedded engineering disciplines persist only after the engine run. |
 | Rules (as native primitive) | No — platform limit | Codex reserves `~/.codex/rules/` for `.rules` execution-policy files; Apothem rules are never a Codex-native rules primitive. They land as `~/.config/apothem/rules/` reference material via `apothem install`. |

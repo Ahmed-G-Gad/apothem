@@ -68,7 +68,7 @@ class Finding:
 def _load_scan(scanner: str, path: Path) -> tuple[list[Finding], dict[str, Any]]:
     """Return ``(findings, envelope)`` for one scan's output."""
     if not path.exists():
-        return [], {"missing": True}
+        return [], {"scanner": scanner, "hit-count": 0, "missing": True}
     payload = json.loads(path.read_text(encoding="utf-8"))
     findings = [
         Finding(

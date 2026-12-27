@@ -1,10 +1,10 @@
 ---
 title: "Cross-harness convention convergence"
-description: "How Apothem keeps one operator workflow consistent across twenty harnesses despite divergent vendor config formats and enforcement surfaces."
+description: "How Apothem keeps one user workflow consistent across twenty harnesses despite divergent vendor config formats and enforcement surfaces."
 ---
 
 Twenty harnesses, twenty opinions about where configuration lives and what
-shape it takes. Apothem's job is to make the operator's workflow feel identical
+shape it takes. Apothem's job is to make the user's workflow feel identical
 across all of them — you author conventions once, and they behave the same
 whether you reach for Claude Code or Grok Build or Gemini CLI. This post covers the
 two divergences Apothem reconciles: config format and enforcement surface.
@@ -12,7 +12,7 @@ two divergences Apothem reconciles: config format and enforcement surface.
 ## The format divergence
 
 Each harness reads its rules from a different file shape. Apothem's profile
-holds the operator's intent in one neutral form; each adapter renders that
+holds the user's intent in one neutral form; each adapter renders that
 intent into the shape its harness expects.
 
 | Shape | Harnesses (examples) | What Apothem emits |
@@ -26,7 +26,7 @@ A flat-`.md` harness takes the rules verbatim. A merged-file harness takes one
 rules file whose frontmatter sets when the rules apply. A `.mdc` harness needs
 the Grok Build metadata header at the top of its rules file. A single-file harness needs
 the whole rule set flattened into one document with stable section ordering so
-the operator reads the same conventions in the same sequence regardless of
+the user reads the same conventions in the same sequence regardless of
 target. The neutral profile is the single source of truth; the divergence lives
 entirely in each adapter's rendering step.
 
@@ -36,14 +36,14 @@ Flattening many rules into one document risks shuffling them between harnesses,
 so the same conventions land in a different order in `AGENTS.md` than in
 `GEMINI.md`. Apothem fixes the ordering at the profile level: the rule set has a
 declared sequence, and every single-file adapter walks it in that order. The
-operator who memorizes "naming conventions come before commit conventions" in
+user who memorizes "naming conventions come before commit conventions" in
 one harness finds the same sequence in every other. Convergence is not an
 accident of rendering — it is a property the profile pins.
 
 ## The enforcement divergence
 
 Config format is the visible half. The harder half is enforcement: how a
-convention is held to account at the moment the operator (or the agent) acts.
+convention is held to account at the moment the user (or the agent) acts.
 
 ### Native PreToolUse hooks
 
@@ -63,19 +63,19 @@ Instead, the convention is carried as instruction text in the materialized
 config — the agent reads the rule and is bound by it, but no runtime mechanism
 intercepts a violating action. Apothem makes the difference explicit rather
 than pretending parity exists: a hook-backed convention and an
-instruction-backed convention are not the same guarantee, and the operator
+instruction-backed convention are not the same guarantee, and the user
 sees which harnesses enforce at runtime and which rely on instruction
 discipline.
 
 ## What convergence means in practice
 
-The operator writes one convention. Apothem renders it into twenty formats and
+The user writes one convention. Apothem renders it into twenty formats and
 attaches the strongest enforcement each harness supports — a native hook where
 the surface exists, instruction text where it does not. The workflow converges;
 the guarantees are stated honestly per harness.
 
 This is why `apothem verify` matters across the board: where no runtime hook
-can catch drift, the operator runs `verify` to detect a harness config that has
+can catch drift, the user runs `verify` to detect a harness config that has
 drifted from the profile. The verify command is the convergence backstop for
 every harness that lacks native enforcement.
 
