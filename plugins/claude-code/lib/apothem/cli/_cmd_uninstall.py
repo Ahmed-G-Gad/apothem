@@ -61,6 +61,7 @@ from apothem.harnesses._shared.install_driver_blocks import (
 from apothem.harnesses._shared.install_driver_types import KEPT_REASON
 from apothem.harnesses._shared.install_driver_written import UNPROVEN_REASONS
 from apothem.lib import home_write_guard
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import package_key_for_public_id
 from apothem.lib.install_ledger import recorded_root
 from apothem.lib.next_command import inline_command
@@ -802,7 +803,7 @@ def _failed_adapter(
             _print_warnings(harness_id, run, con, no_color=no_color, loud=True)
         # A file changed (Apothem's entries taken out) counts as removed.
         verb = "stopped after removing files" if removed else "failed"
-        err.print(f"[red]✗[/] {harness_id} uninstall {verb}: {escape(str(exc))}")
+        err.print(f"[red]✗[/] {harness_id} uninstall {verb}: {escape(error_text(exc))}")
         # Each failed step names the files Apothem wrote that it could not
         # remove, as in an uninstall that finished its steps (see _problems).
         for line, paths in problems.items():

@@ -58,6 +58,7 @@ from apothem.harnesses._shared.install_driver_sharedback import (
 from apothem.harnesses._shared.install_driver_written import kept_file_warnings
 from apothem.harnesses._shared.user_setting import remove_user_setting
 from apothem.lib import home_write_guard, install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord
 
 
@@ -528,7 +529,7 @@ def _end_install(
                 path=str(install_ledger.ledger_path(package_key)),
                 message=(
                     "the files are rolled back, but the rollback could not be "
-                    f"recorded ({exc}). Fix what stopped it, then run the command "
+                    f"recorded ({error_text(exc)}). Fix what stopped it, then run the command "
                     "again"
                 ),
             )

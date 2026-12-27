@@ -16,6 +16,8 @@ import re
 from pathlib import Path
 from typing import Final, TypeGuard
 
+from apothem.lib.error_text import error_text
+
 from .install_driver_types import MaterializationResult, _result, _with_detail
 
 #: Substrings that identify an Apothem-managed hook handler when no harness root
@@ -474,7 +476,7 @@ def _read_existing(target: Path) -> str | None:
         text = target.read_text(encoding="utf-8")
     except OSError as exc:
         raise _LossyRewriteError(
-            f"{target} cannot be read: {exc}",
+            f"{target} cannot be read: {error_text(exc)}",
             f"Check that you can read {target.name}, then run the command again.",
         ) from exc
     except UnicodeDecodeError as exc:

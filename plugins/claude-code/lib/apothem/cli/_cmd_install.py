@@ -38,6 +38,7 @@ from apothem.cli._helpers import (
 from apothem.cli._json_formatter import emit_json
 from apothem.cli._materialize import _materialize
 from apothem.lib import home_write_guard
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS
 from apothem.lib.next_command import command_parts
 from apothem.lib.profile import ProfileValidationError
@@ -122,7 +123,7 @@ def _create_starter_profile(profile_path: Path) -> dict[str, object] | None:
             code="profile.write_failed",
             message="Apothem could not create the starter profile.",
             field="profile",
-            reason=str(exc),
+            reason=error_text(exc),
             fix="Check that you can write to the profile's folder, or pass "
             "--profile PATH.",
         ).to_dict()

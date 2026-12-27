@@ -31,6 +31,7 @@ from apothem.lib.agent_turns import (
     profile_turn_limits,
     unknown_agent_problems,
 )
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import (
     package_key_for_public_id,
     public_id_for_package_key,
@@ -942,7 +943,9 @@ def make_native_config_uninstall(
             # with the error, as run_uninstall does for its own pass. Every
             # ordinary error goes out this way, so the same error reads the
             # same whether or not before_fn found something.
-            raise MaterializationError(f"uninstall stopped: {exc}", stopped) from exc
+            raise MaterializationError(
+                f"uninstall stopped: {error_text(exc)}", stopped
+            ) from exc
         prior = (*before, *((native,) if native is not None else ()))
         removed = install_driver.run_uninstall(
             harness_name, harness_root=output_path.parent, prior_results=prior

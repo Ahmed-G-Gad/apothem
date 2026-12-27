@@ -137,7 +137,7 @@ The README's header follows the project's existing design, or the style of curre
 
 **Rich-content surface.** Following the header, the README carries what helps a new reader decide and start, by default:
 
-- **Animated demo or feature screenshot** near the top — a short GIF / SVG / WebP showing the core value-proposition, short enough to follow in one viewing.
+- **Animated demo or feature screenshot** near the top — a short GIF / SVG / WebP showing the core value-proposition, short enough to follow in one viewing. An animated image has no pause button, so keep it within 5 seconds without repeating, or show a still that links to a video with controls (WCAG 2.2 criterion 2.2.2).
 - **Feature matrix** — a compact table of primary capabilities surfacing SOTA differentiators relative to the named-exemplar cohort at `rules/sota-elevation-exemplars.md` §2.
 - **Quick Start** — the fewest steps that reach a working first run, tested as written.
 - **Dedicated sections** — `## Install` (with the §6.6 sub-paths) + `## Updating` + `## Uninstalling` + (where applicable) `## Auto-update`, each carrying concrete invocations.

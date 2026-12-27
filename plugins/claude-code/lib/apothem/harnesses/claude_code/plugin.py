@@ -69,6 +69,7 @@ from apothem.lib.atomic_io import write_bytes_atomically
 from apothem.lib.claude_agent_mcp import agent_mcp_grants, claude_agent_text
 from apothem.lib.claude_config_dir import default_claude_dir
 from apothem.lib.claude_skill_frontmatter import drop_apothem_keys
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_materializer import split_bom
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.plugin_tree import (
@@ -234,7 +235,7 @@ def _run(args: list[str], env: dict[str, str]) -> tuple[int, str]:
             check=False,
         )
     except (OSError, subprocess.SubprocessError) as exc:
-        return 1, str(exc)
+        return 1, error_text(exc)
     return done.returncode, (done.stdout + done.stderr).strip()
 
 
@@ -703,7 +704,7 @@ def install(
                 "error",
                 OPERATION,
                 marketplace,
-                f"could not write the Apothem plugin: {exc}",
+                f"could not write the Apothem plugin: {error_text(exc)}",
             )
         ]
     staged = _result(

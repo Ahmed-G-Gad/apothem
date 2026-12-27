@@ -14,6 +14,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from apothem.lib import install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_materializer import extract_managed_block
 from apothem.lib.harness_registry import SUPPORTED_PACKAGE_KEYS
 from apothem.lib.next_command import ANY_UPDATE
@@ -286,7 +287,7 @@ class SkillGuard:
         if self._fault is not None:
             message = (
                 f"skipped {directory}: an install ledger could not be read "
-                f"({self._fault}), so Apothem cannot tell whether it wrote this "
+                f"({error_text(self._fault)}), so Apothem cannot tell whether it wrote this "
                 f"folder; {install_ledger.way_out(self._fault)}, then run {ANY_UPDATE}"
             )
         elif verdict == UNPROVEN:

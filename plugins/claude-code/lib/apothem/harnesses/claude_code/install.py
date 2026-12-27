@@ -88,6 +88,7 @@ from apothem.lib.claude_config_dir import (
     claude_config_dir_source,
 )
 from apothem.lib.data_home import resolve_install_data_home
+from apothem.lib.error_text import error_text
 from apothem.lib.plugin_tree import PLUGIN_NAME
 from apothem.lib.profile import coerce_profile
 from apothem.lib.profile_projection import project
@@ -212,7 +213,7 @@ def _retire_legacy_statusline(harness_root: Path) -> list[MaterializationResult]
                         "warning",
                         _RETIRE_OPERATION,
                         path,
-                        f"kept {path}: it could not be backed up ({exc}). The next "
+                        f"kept {path}: it could not be backed up ({error_text(exc)}). The next "
                         "update tries again.",
                     )
                 )

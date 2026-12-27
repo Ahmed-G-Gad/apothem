@@ -10,7 +10,7 @@ Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against t
 - **M6 expertise.** A surfaced-gaps section is present where adjacent gaps exist.
 - **M7 option annotation.** Every multi-option choice surfaced inline carries `**Recommended**` + concrete-driver rationale per `rules/interactive-questions-detail.md` §1.
 - **M8 definitiveness.** Hedging vocabulary absent in prescriptive contexts; pre / post / failure conditions stated per `rules/definitiveness.md`.
-- **M9 visual leverage.** Every structural section carries its diagram with a `verified:` date per `rules/visual-leverage.md`. Every design artifact made has a complete row in `_outputs/design/index.md`, was opened, run or watched, and answers the question it was made for.
+- **M9 visual leverage.** Every structural section carries its diagram with a `verified:` date per `rules/visual-leverage.md`. Every design artifact made has a complete row in `_outputs/design/index.md`, was opened, run, watched or listened to, and answers the question it was made for.
 - **M10 bidirectional binding.** Every binding is reciprocally closed; no half-edges per `rules/bidirectional-binding.md`.
 - **M11 agile sprints.** N/A — design authoring is a single-sprint surface.
 - **M12 phase reporting & layout.** The design artifact lands at the canonical `_inputs/design.md` per `rules/canonical-layout.md`.

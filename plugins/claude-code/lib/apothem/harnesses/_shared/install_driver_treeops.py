@@ -11,6 +11,8 @@ import shutil
 from collections.abc import Callable, Collection, Iterable
 from pathlib import Path
 
+from apothem.lib.error_text import error_text
+
 from .install_driver_backup import _replace_path, backup_existing, write_bytes_safely
 from .install_driver_converters import _native_skill_emission
 from .install_driver_folders import ensure_directory
@@ -348,7 +350,7 @@ def _write_staged_directory(
                 "error",
                 operation,
                 directory,
-                f"could not move the finished folder into place: {exc}",
+                f"could not move the finished folder into place: {error_text(exc)}",
                 source=source,
                 backup_path=Path(removed.backup_path)
                 if removed and removed.backup_path

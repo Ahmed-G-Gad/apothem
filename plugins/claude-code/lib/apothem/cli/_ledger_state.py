@@ -15,6 +15,7 @@ from rich.markup import escape
 from apothem.cli._common_flags import get_error_console
 from apothem.cli._helpers import _CliUserError
 from apothem.lib import install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import package_key_for_public_id
 
 
@@ -46,7 +47,7 @@ def ledger_error(
         code="ledger.unreadable",
         message=f"Apothem cannot {use} the install record of this harness.",
         field="harness",
-        reason=f"{harness_id}: {exc}.",
+        reason=f"{harness_id}: {error_text(exc)}.",
         fix=fix,
     )
 

@@ -35,6 +35,7 @@ from typing import Any
 
 from apothem.lib import home_write_guard
 from apothem.lib.data_home import DataHome, resolve_install_data_home
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 from apothem.lib.propagation import resolve_target, user_home
 
@@ -414,7 +415,7 @@ def _closed_folder(
                 "error",
                 "rollback_refused",
                 folder,
-                f"rollback refused: {exc}; nothing was changed. Give your account "
+                f"rollback refused: {error_text(exc)}; nothing was changed. Give your account "
                 "access to that folder, then run the command again",
             )
     return None

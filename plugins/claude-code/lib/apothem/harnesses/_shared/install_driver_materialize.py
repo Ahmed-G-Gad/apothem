@@ -10,6 +10,7 @@ from typing import Any
 
 from apothem.lib import atomic_io, home_write_guard, install_ledger
 from apothem.lib.data_home import resolve_install_data_home
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.propagation import (
     HarnessRules,
@@ -271,7 +272,7 @@ def _materialize_data_surfaces(
                 "warning",
                 "data_surface",
                 home_spec.root,
-                f"could not create the memory, contexts and learning stores: {exc}",
+                f"could not create the memory, contexts and learning stores: {error_text(exc)}",
             )
         ]
     # Each result carries the resolved home so the install ledger record can

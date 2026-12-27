@@ -23,6 +23,7 @@ from typing import Final
 
 from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.atomic_io import advisory_lock, write_bytes_atomically
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_materializer import split_bom
 from apothem.lib.propagation import user_home
 from apothem.lib.user_settings import USER_SETTINGS, UserSetting
@@ -141,7 +142,7 @@ def _guarded(
     except home_write_guard.RealHomeWriteError:
         raise
     except OSError as exc:  # TimeoutError included
-        return _problem(path, f"{path} was left as it is: {exc}")
+        return _problem(path, f"{path} was left as it is: {error_text(exc)}")
 
 
 def add_user_setting(harness: str, *, dry_run: bool = False) -> _Results:

@@ -155,6 +155,7 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     # Authoring and design
     "document-authoring": ("authoring", ""),
     "diagram-authoring": ("authoring", ""),
+    "media-authoring": ("authoring", "video, audio"),
     "teaching-pack": ("authoring", ""),
     "ui-design": ("authoring", ""),
     "projectify": ("authoring", "import, export chat projects"),

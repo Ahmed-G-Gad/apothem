@@ -69,6 +69,7 @@ from apothem.harnesses._shared.install_driver_materialize import raise_on_error
 from apothem.harnesses._shared.install_driver_types import ADVISORY, NOTICE
 from apothem.lib import home_write_guard
 from apothem.lib.clean_slate import CleanSlateResult
+from apothem.lib.error_text import error_text
 from apothem.lib.install_advisories import (
     adoption_advisories,
     hook_review_advisories,
@@ -817,7 +818,7 @@ def _first_run_profile(
             code="profile.write_failed",
             message="Apothem could not create the starter profile.",
             field="profile",
-            reason=str(exc),
+            reason=error_text(exc),
             fix="Check the profile path and directory permissions, or pass "
             "an existing profile with --profile PATH.",
         ) from exc
@@ -879,7 +880,7 @@ def _dry_run_materialization(
                 code="materialization.plan_failed",
                 message="Apothem could not plan the dry run.",
                 field="harness",
-                reason=str(exc),
+                reason=error_text(exc),
                 fix="Check the harness name and the --project folder, then run the "
                 "command again.",
             ) from exc

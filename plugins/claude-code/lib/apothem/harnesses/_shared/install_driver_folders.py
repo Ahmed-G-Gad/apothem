@@ -11,6 +11,8 @@ import os
 from pathlib import Path
 from typing import Final
 
+from apothem.lib.error_text import error_text
+
 from .install_driver_pathsafety import _validate_target_path
 from .install_driver_types import MaterializationResult, _path_text, _result
 
@@ -74,7 +76,7 @@ def ensure_directory(path: Path, *, operation: str) -> MaterializationResult | N
             else None
         )
         return blocked or _result(
-            "error", operation, path, f"could not create {path}: {exc}"
+            "error", operation, path, f"could not create {path}: {error_text(exc)}"
         )
     return None
 
