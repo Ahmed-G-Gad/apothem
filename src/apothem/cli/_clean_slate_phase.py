@@ -31,6 +31,7 @@ from apothem.lib.clean_slate import (
     check_home,
     run_clean_slate,
 )
+from apothem.lib.error_text import error_text
 from apothem.lib.links import is_link
 from apothem.lib.propagation import user_home
 
@@ -248,7 +249,7 @@ def _restore_profile(
             clean_result,
             profile_bytes,
             code="clean_slate.profile_restore_failed",
-            reason=str(exc),
+            reason=error_text(exc),
         )
         return False
     return True
@@ -310,7 +311,9 @@ def _restore_instructions(
                 message="Clean-slate removal ran, but your standing instructions "
                 "could not be written back.",
                 field="clean",
-                reason=exc.reason if isinstance(exc, _CliUserError) else str(exc),
+                reason=exc.reason
+                if isinstance(exc, _CliUserError)
+                else error_text(exc),
                 fix=(
                     f"Correct the reason above, then run: apothem profile "
                     f'instructions --from "{copy}"'

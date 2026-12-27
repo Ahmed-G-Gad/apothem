@@ -13,6 +13,7 @@ from pathlib import Path
 
 from apothem.lib import home_write_guard
 from apothem.lib import install_ledger as install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.propagation import (
     HarnessRules,
@@ -234,7 +235,9 @@ def run_uninstall(
         kept_now = left_before_a_stop(results, prior=prior_results)
         done = (*prior_results, *results, *kept_now)
         run = MaterializationRun(harness_name, False, done)
-        raise MaterializationError(f"uninstall stopped: {exc}", run) from exc
+        raise MaterializationError(
+            f"uninstall stopped: {error_text(exc)}", run
+        ) from exc
     return [*results, *kept]
 
 

@@ -40,6 +40,7 @@ from apothem.cli._helpers import (
     _profile_error,
     _profile_scaffold_text,
     _refuse_profile_outside_home,
+    _refused_by_system,
     _render_blast_radius,
     _resolve_profile_path,
     _resolve_project_root,
@@ -54,6 +55,7 @@ from apothem.cli._instructions_report import (
     text_advisories,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._ledger_state import require_ledger
 from apothem.cli._presence_gate import NO_TOOL_REASON, GateOutcome, resolve_policy
 from apothem.cli._user_level_report import (
     is_project_scope,
@@ -72,6 +74,7 @@ from apothem.harnesses._shared.install_driver_types import ADVISORY, NOTICE
 from apothem.harnesses._shared.user_instructions_copy import planned_copy
 from apothem.lib import home_write_guard
 from apothem.lib.clean_slate import CleanSlateResult
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import package_key_for_public_id
 from apothem.lib.install_advisories import (
     adoption_advisories,
@@ -310,8 +313,10 @@ def _load_run_inputs(
     The selection passes through the tool-presence gate before the project
     check and the adapter load. On a first run the gate runs before the
     starter profile is written (with the profile's defaults), so a refusal
-    writes nothing. Returns ``None`` after emitting the expected error when
-    any step fails.
+    writes nothing. Every selected harness must have an install ledger that
+    can be read and added to, before the clean-slate removal and the first
+    write to that harness's files. Returns ``None`` after emitting the expected
+    error when any step fails.
     """
     first_run_entry: dict[str, object] | None = None
     try:
@@ -332,6 +337,8 @@ def _load_run_inputs(
             )
             for harness_id in gate.kept
         ]
+        for harness_id in gate.kept:
+            require_ledger(harness_id, writing=True)
     except ProfileValidationError as exc:
         run.fail(_profile_error(exc))
         return None
@@ -543,6 +550,13 @@ def _materialize_harness(
     except _CliUserError as exc:
         _fail_with_totals(run, totals, exc.to_dict(), project_root)
         return False
+    except home_write_guard.RealHomeWriteError:
+        raise
+    except OSError as exc:
+        # A folder, lock or ledger the system refused; the pass wrote nothing or
+        # undid its writes.
+        _fail_with_totals(run, totals, _refused_by_system(exc), project_root)
+        return False
 
     if materialization is not None:
         materialization = _with_commands(
@@ -664,7 +678,9 @@ def _print_harness_outcome(
     # trusted markup: a bracketed path segment would otherwise crash
     # or restyle the Rich rendering.
     if materialization is not None and materialization.warnings:
-        _print_adapter_warnings(run, harness_id, materialization)
+        print_adapter_warnings(
+            run.con, harness_id, materialization, verbose=run.verbose
+        )
     if materialization is not None:
         # A line the operator needs on a normal run, carried by a result with
         # a normal outcome so it stays out of the JSON warnings array.
@@ -699,8 +715,8 @@ def _print_harness_outcome(
         )
 
 
-def _print_adapter_warnings(
-    run: _RunContext, harness_id: str, materialization: MaterializationRun
+def print_adapter_warnings(
+    con: Console, harness_id: str, run: MaterializationRun, *, verbose: bool
 ) -> None:
     """Print an adapter's warnings: each one under --verbose, else grouped.
 
@@ -712,17 +728,17 @@ def _print_adapter_warnings(
     install advisories do.
     """
     capability_count = 0
-    for warning in materialization.warnings:
+    for warning in run.warnings:
         if warning.detail.get(ADVISORY):
-            run.con.print(f"[yellow]Note:[/] {harness_id} - {escape(warning.message)}")
+            con.print(f"[yellow]Note:[/] {harness_id} - {escape(warning.message)}")
             continue
-        if not run.verbose and warning.operation == "capability_projection":
+        if not verbose and warning.operation == "capability_projection":
             capability_count += 1
             continue
-        run.con.print(f"[yellow]Warning:[/] {harness_id} - {escape(warning.message)}")
+        con.print(f"[yellow]Warning:[/] {harness_id} - {escape(warning.message)}")
     if capability_count:
         noun = "capability" if capability_count == 1 else "capabilities"
-        run.con.print(
+        con.print(
             f"[dim]Note:[/] {harness_id} - {capability_count} {noun} "
             "not installed; pass --verbose for detail"
         )
@@ -851,7 +867,7 @@ def _first_run_profile(
             code="profile.write_failed",
             message="Apothem could not create the starter profile.",
             field="profile",
-            reason=str(exc),
+            reason=error_text(exc),
             fix="Check the profile path and directory permissions, or pass "
             "an existing profile with --profile PATH.",
         ) from exc
@@ -913,7 +929,7 @@ def _dry_run_materialization(
                 code="materialization.plan_failed",
                 message="Apothem could not plan the dry run.",
                 field="harness",
-                reason=str(exc),
+                reason=error_text(exc),
                 fix="Check the harness name and the --project folder, then run the "
                 "command again.",
             ) from exc

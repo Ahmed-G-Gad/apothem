@@ -19,12 +19,13 @@ The install registers two hooks (SessionStart and PostCompact) in
 ``<project>/.kiro/hooks/apothem.json``,
 a version ``v1`` hook file Apothem owns (the ``native_hooks`` mode), running the
 dispatcher in the support tree under ``<project>/.apothem/support/kiro/hooks/``
-with ``--contract kiro``, per https://kiro.dev/docs/hooks/, retrieved 2026-10-28.
+with ``--contract kiro``, per https://kiro.dev/docs/hooks/, retrieved 2026-12-26.
 Kiro adds a command's output to the context for SessionStart and UserPromptSubmit,
 and a PostCompact hook's output to the conversation after compaction (IDE 1.4.121
-and CLI 3.1.0 or later, https://kiro.dev/docs/hooks/types/, retrieved
-2026-11-29), and ignores it for tool events, so no tool-event hook is registered. The user folder ``~/.kiro/hooks/`` is not
-written.
+and CLI 3.1.0 or later, https://kiro.dev/docs/hooks/types/, retrieved 2026-12-26).
+It ignores the output of a hook that runs before a tool, and only newer releases
+read that of one that runs after it (IDE 1.7.25 and CLI 3.10.3 or later), so no
+tool-event hook is registered. The user folder ``~/.kiro/hooks/`` is not written.
 
 Ahead of the project file the install also writes the user-level folders: the
 skills and the commands wrapped as skills in ``~/.kiro/skills/``, and the rules and

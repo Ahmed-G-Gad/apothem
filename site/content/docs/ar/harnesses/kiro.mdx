@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "ما يهيّئه Apothem من أجل Kiro: ملف توجيه، وملفات وكلاء مخصّصين، وخطّافان ومهارات، ولماذا يحتاج Kiro إلى مساحة عمل موثوقة، وما قد يفشل."
 machineTranslated: true
-sourceHash: "c7ba603aca942ceb"
+sourceHash: "1e795e07e59ff585"
 ---
 
 يحصل <bdi>Kiro</bdi> من <bdi>AWS</bdi> على ملف توجيه (steering) واحد، ومساعِدي Apothem المفوَّضين في صورة ملفات وكلاء مخصّصين، وخطّافين
@@ -70,7 +70,7 @@ apothem install --harness kiro --project /path/to/project
 - **ما زال `read` قادرًا على تغيير الملفات في CLI.** تضمّ تلك
   [الفئة](https://kiro.dev/docs/tools/) أداة `code`، التي تستطيع في CLI
   إعادة كتابة الشيفرة بحسب نمط. وهي تسأل قبل أن تعيد تسمية ملف أو تنسّقه
-  ([ذكاء الشيفرة](https://kiro.dev/docs/tools/code-intelligence/)، قُرئ 2026-11-28).
+  ([ذكاء الشيفرة](https://kiro.dev/docs/tools/code-intelligence/)، قُرئ 2026-12-26).
   ويضمّ `read` أيضًا `introspect`، التي تجيب عن أسئلة حول <bdi>Kiro</bdi>.
 - **النموذج.** لا يُكتَب مفتاح `model`، فيعمل المساعِد المفوَّض بالنموذج الذي يختاره <bdi>Kiro</bdi>. ولا تُكتَب
   `permissions` ولا `excludedTools` ولا `resources` ولا `mcpServers` ولا `hooks`.
@@ -101,9 +101,10 @@ apothem install --harness kiro --project /path/to/project
   كل تعديل آخر على خطّاف من Apothem.
 - **ملف الخطّافات الذي ليس JSON صِرفًا يُستبدَل،** بعد أن تذهب نسخة إلى
   `~/.apothem/backups/`. تبقى الخطّافات التي تضيفها إلى `apothem.json` ما دام JSON صالحًا.
-- **لا حرّاس على الكتابة ولا التعديل ولا الصدفة.** يسلّم <bdi>Kiro</bdi> خرج الخطّاف إلى النموذج في
-  `SessionStart` و`UserPromptSubmit` و`PostCompact` فقط، فلن يقول حارس على استدعاء أداة
-  شيئًا. أما خرج `PreCompact` فيصل حين لا يستطيع النموذج التصرّف بناءً عليه.
+- **لا حرّاس على الكتابة ولا التعديل ولا الصدفة.** يسلّم <bdi>Kiro</bdi> خرج الخطّاف إلى
+  النموذج في `SessionStart` و`UserPromptSubmit` و`PostCompact`، ولا يسلّم خرج خطّاف يعمل بعد
+  أداة إلا في الإصدارات الأحدث، فلن يقول حارس قبل استدعاء أداة شيئًا. أما خرج `PreCompact`
+  فيصل حين لا يستطيع النموذج التصرّف بناءً عليه.
 - **على Windows** لا يوثّق <bdi>Kiro</bdi> صدفة لأوامر الخطّافات. أوامر Apothem مكتوبة من أجل
   `sh` و`cmd.exe`. إذا كان <bdi>Kiro</bdi> عندك يشغّلها في <bdi>PowerShell</bdi>، فضع `&` أمام كل أمر،
   وأعد ذلك بعد كل تحديث، لأنه يكتب الأوامر من جديد.
@@ -119,8 +120,10 @@ apothem install --harness kiro --project /path/to/project
 
 ## المهارات في <bdi>Kiro</bdi>
 
-- **المجلد.** يوثّق <bdi>Kiro</bdi> المجلد `~/.kiro/skills/` لا المجلد المشترك `~/.agents/skills/`. ومهارة
-  مساحة العمل التي تحمل الاسم نفسه تتقدّم على التي في مجلدك الرئيسي.
+- **المجلد.** يكتب التثبيت `~/.kiro/skills/`، الذي تقرؤه بيئة التطوير وواجهة CLI. وتقرأ
+  إصدارات CLI منذ أواخر نوفمبر 2026 المجلدَ المشترك `~/.agents/skills/` أيضًا. وحين يحوي
+  الاثنان مهارة بالاسم نفسه، تتقدّم التي في `~/.kiro/skills/`. وتتقدّم مهارة مساحة العمل على
+  كلتيهما.
 - **يقرأ محرّر آخر هذا المجلد أيضًا،** ما دام إعداده `read_config_from.kiro`
   مفعَّلًا، وهو الافتراضي
   ([السجلّ](/docs/reference/harness-registry#skills-listed-twice)).

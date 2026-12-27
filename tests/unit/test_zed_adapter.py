@@ -173,6 +173,14 @@ def test_install_names_every_hidden_file_with_operator_text(
     )
 
 
+def test_a_byte_order_mark_is_not_operator_text(
+    adapter: ZedAdapter, tmp_path: Path
+) -> None:
+    (tmp_path / "AGENTS.md").write_bytes(b"\xef\xbb\xbf\r\n")
+
+    assert _shadowing_warnings(adapter.install({}, project=tmp_path)) == []
+
+
 def test_update_repeats_the_warning_while_apothem_owns_rules(
     adapter: ZedAdapter, tmp_path: Path
 ) -> None:

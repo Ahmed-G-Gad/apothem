@@ -418,6 +418,23 @@ def test_verify_names_the_file_that_differs(source: Path, project: Path) -> None
     assert str(project / ".rules") not in output
 
 
+def test_front_matter_the_user_keeps_above_the_block_stays(
+    harness: str, source: Path, project: Path
+) -> None:
+    if INSTRUCTION_FILES[harness].front_matter:
+        pytest.skip("the front matter of this file is Apothem's")
+    _run("install", harness, project, "--include-absent")
+    path = _file(harness)
+    own = "---\ndescription: mine\n---\n"
+    path.write_text(own + path.read_text(encoding="utf-8"), encoding="utf-8")
+    source.write_text(f"# Style\n{_WORDS} Twice.\n", encoding="utf-8")
+    _run("update", harness, project)
+    assert path.read_text(encoding="utf-8").startswith(own)
+    assert "Twice." in path.read_text(encoding="utf-8")
+    _run("uninstall", harness, project, "--yes")
+    assert path.read_text(encoding="utf-8") == own
+
+
 def test_the_preview_of_all_tools_lists_the_personal_files(
     source: Path, project: Path
 ) -> None:

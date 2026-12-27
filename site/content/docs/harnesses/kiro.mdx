@@ -69,7 +69,7 @@ Kiro has one tool list, so the allowed and denied tools become categories:
 - **`read` can still change files on the CLI.** That
   [category](https://kiro.dev/docs/tools/) includes the `code` tool, which on the CLI can
   rewrite code by pattern. It asks before it renames or formats a file
-  ([code intelligence](https://kiro.dev/docs/tools/code-intelligence/), read 2026-11-28).
+  ([code intelligence](https://kiro.dev/docs/tools/code-intelligence/), read 2026-12-26).
   `read` also includes `introspect`, which answers questions about Kiro.
 - **Model.** No `model` key is written, so a helper runs on the model Kiro selects. No
   `permissions`, `excludedTools`, `resources`, `mcpServers` or `hooks` are written either.
@@ -101,8 +101,9 @@ call, a compaction or a session.
 - **A hook file that is not plain JSON is replaced,** after a copy goes to
   `~/.apothem/backups/`. Hooks you add to `apothem.json` stay while it is valid JSON.
 - **No write, edit or shell guards.** Kiro gives a hook's output to the model for
-  `SessionStart`, `UserPromptSubmit` and `PostCompact` only, so a guard on a tool call
-  would say nothing. `PreCompact` output comes when the model can no longer act on it.
+  `SessionStart`, `UserPromptSubmit` and `PostCompact`, and only in newer releases for a
+  hook that runs after a tool, so a guard before a tool call would say nothing.
+  `PreCompact` output comes when the model can no longer act on it.
 - **On Windows** Kiro documents no shell for hook commands. Apothem's are written for
   `sh` and `cmd.exe`. If yours runs them in PowerShell, put `&` in front of each command,
   and again after every update, which writes the commands anew.
@@ -118,8 +119,10 @@ The commands, with your own two paths:
 
 ## Skills in Kiro
 
-- **Folder.** Kiro documents `~/.kiro/skills/` and not the shared `~/.agents/skills/`. A
-  workspace skill with the same name wins over the one in your home.
+- **Folder.** The install writes `~/.kiro/skills/`, which the IDE and the CLI read. CLI
+  releases from late November 2026 also read the shared `~/.agents/skills/`. When both
+  hold a skill of the same name, the one in `~/.kiro/skills/` wins. A workspace skill
+  wins over both.
 - **One other editor reads this folder too,** while its `read_config_from.kiro` setting is
   on, which is the default
   ([registry](/docs/reference/harness-registry#skills-listed-twice)).

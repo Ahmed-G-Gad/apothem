@@ -21,7 +21,10 @@ from pathlib import Path
 from typing import Final
 
 from apothem.harnesses._shared.install_driver_backup import write_bytes_safely
-from apothem.harnesses._shared.install_driver_jsonmerge import is_apothem_hook
+from apothem.harnesses._shared.install_driver_jsonmerge import (
+    in_own_newlines,
+    is_apothem_hook,
+)
 from apothem.harnesses._shared.install_driver_pathsafety import _allowed_write_root
 from apothem.harnesses._shared.install_driver_preview import prospective_result
 from apothem.harnesses._shared.install_driver_prior import current_target
@@ -31,6 +34,7 @@ from apothem.harnesses._shared.install_driver_types import (
     _result,
 )
 from apothem.lib import install_ledger
+from apothem.lib.harness_materializer import split_bom
 
 _HARNESS_NAME: Final[str] = "qwen_code"
 
@@ -49,7 +53,7 @@ _OPERATION: Final[str] = "context_file_name"
 def _strict_settings(path: Path) -> dict[str, object] | None:
     """Return the settings at *path*, or ``None`` when they are not plain JSON."""
     try:
-        parsed = json.loads(path.read_text(encoding="utf-8"))
+        parsed = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return None
     return parsed if isinstance(parsed, dict) else None
@@ -169,7 +173,9 @@ def restore_replaced_file_name(
     if not isinstance(section, dict):  # pragma: no cover - _file_name read it
         return ()
     section[CONTEXT_FILE_PATH[1]] = value
+    before = config_path.read_text(encoding="utf-8")
     text = json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
+    text = split_bom(before)[0] + text
     message = (
         f"{dotted} set back to {json.dumps(value, ensure_ascii=False)}, the value "
         "an earlier Apothem install had replaced."
@@ -177,14 +183,14 @@ def restore_replaced_file_name(
     if dry_run:
         result = prospective_result(
             config_path,
-            before=config_path.read_text(encoding="utf-8"),
+            before=before,
             after=text,
             operation=_OPERATION,
         )
     else:
         result = write_bytes_safely(
             config_path,
-            text.encode("utf-8"),
+            in_own_newlines(config_path, text),
             install_root=config_path.parent,
             harness_name=_HARNESS_NAME,
             operation=_OPERATION,

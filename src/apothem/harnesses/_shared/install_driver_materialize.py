@@ -10,6 +10,7 @@ from typing import Any
 
 from apothem.lib import atomic_io, home_write_guard, install_ledger
 from apothem.lib.data_home import resolve_install_data_home
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.propagation import (
     HarnessRules,
@@ -32,11 +33,15 @@ from .install_driver_backup import (
     backup_ledger_targets,
 )
 from .install_driver_blocks import stray_begin_install_warnings
+from .install_driver_folders import ensure_directory
 from .install_driver_hookfile import HOOK_FILE_MODE, apply_native_hooks
 from .install_driver_merge import (
     apply_sentinel_merge,
 )
-from .install_driver_pathsafety import _allowed_write_root, _root_for
+from .install_driver_pathsafety import (
+    _allowed_write_root,
+    _root_for,
+)
 from .install_driver_planvalidation import (
     _dry_run_results,
     _preserved_paths,
@@ -267,7 +272,7 @@ def _materialize_data_surfaces(
                 "warning",
                 "data_surface",
                 home_spec.root,
-                f"could not create the memory, contexts and learning stores: {exc}",
+                f"could not create the memory, contexts and learning stores: {error_text(exc)}",
             )
         ]
     # Each result carries the resolved home so the install ledger record can
@@ -329,8 +334,8 @@ def run_install(
     dry_run: bool = False,
     authorize: AuthorizeFn | None = None,
     profile: dict[str, Any] | None = None,
-    prior_results: tuple[MaterializationResult, ...] = (),
     before_writes: Callable[[], object] | None = None,
+    opening_writes: Callable[[], Iterable[MaterializationResult]] | None = None,
     closing_writes: Callable[[], Iterable[MaterializationResult]] | None = None,
 ) -> MaterializationRun:
     """Propagate *harness_name*'s convention surface to its install root.
@@ -356,21 +361,25 @@ def run_install(
     the non-interactive path — operator content is merge-preserved and backed
     up, never silently lost.
 
-    *prior_results* are writes the caller made just before this pass, such as
-    a native config. If the pass fails, they are undone with its own writes
-    and listed in the same rollback record.
-
     *before_writes*, when given, is called once the plan passed validation,
     under the install lock and before the first write (not on a dry run); an
     exception from it stops the install with nothing written. An install
     moves its record to the spelling it writes under there, so an install
     that is refused changes nothing.
 
+    *opening_writes*, when given, makes the caller's own writes, such as a
+    native config, before the manifest's. They are part of the pass: an error
+    they return or raise, or a later one, undoes them too. Their results follow
+    the capability notes. On a dry run it is called too and must only preview.
+
     *closing_writes*, when given, writes the managed-block files the manifest
     does not list (Claude Code's ``CLAUDE.md``, the profile document) once
     every entry is applied. It is part of the pass: an error it returns or
     raises undoes the whole pass. Its results come last. On a dry run it is
     called too and must only preview.
+
+    The harness's ledger is opened for writing before the first write, so an
+    install that could not be recorded stops with nothing written.
 
     A project root that is the account home is refused before anything is
     written while a pytest test runs (see
@@ -383,6 +392,7 @@ def run_install(
         MaterializationError: When validation finds an error, before anything is
             written, or when a write fails, after the writes were undone. Its
             ``run`` lists a write as made only when the undo left it in place.
+        OSError: When the system refuses the ledger, before anything is written.
     """
     from apothem.harnesses._shared import install_driver
 
@@ -410,6 +420,8 @@ def run_install(
             run,
         )
     if dry_run:
+        opened = tuple(opening_writes()) if opening_writes is not None else ()
+        raise_on_error(harness_name, (*results, *opened), dry_run=True)
         preview = _dry_run_results(
             rules,
             root=root,
@@ -426,6 +438,7 @@ def run_install(
             dry_run=True,
             results=(
                 *results,
+                *opened,
                 *preview,
                 *stray_begin_install_warnings([*results, *preview], dry_run=True),
                 *closing,
@@ -433,7 +446,6 @@ def run_install(
         )
     if harness_root is not None:
         home_write_guard.refuse_real_home_write(harness_root, operation="install into")
-        harness_root.mkdir(parents=True, exist_ok=True)
     ignore = make_ignore(rules.exclude, rules.per_directory_filters)
     write_root = _allowed_write_root(harness_root, project_root)
     replaced = ReplacedFiles()
@@ -456,10 +468,18 @@ def run_install(
         atomic_io.advisory_lock(_install_lock_path(harness_name, root)),
         recording_writes() as pending,  # the writes *results* does not list yet
     ):
+        install_ledger.require_writable(harness_name)
+        if harness_root is not None:
+            not_made = ensure_directory(harness_root, operation="harness_root")
+            raise_on_error(harness_name, () if not_made is None else (not_made,))
         if before_writes is not None:
             before_writes()
             pending.clear()
         try:
+            if opening_writes is not None:
+                results.extend(opening_writes())
+                raise_on_error(harness_name, results)
+                pending.clear()
             results.extend(
                 sweep_stale(
                     rules.stale_sweep,
@@ -511,7 +531,7 @@ def run_install(
                 )
             )
         except BaseException as exc:
-            undone = unlisted_added([*prior_results, *results, *closing], pending)
+            undone = unlisted_added([*results, *closing], pending)
             left = _compensating_rollback(
                 undone, allowed_root=write_root, user_level=user_level
             )

@@ -157,7 +157,7 @@ def plan_registration(
         )
     return Registration(
         None,
-        "openclaw.json holds comments, a byte-order mark or other JSON5 syntax, which Apothem cannot "
+        "openclaw.json holds comments or other JSON5 syntax, which Apothem cannot "
         "keep when it rewrites the file, so the Apothem rules file is written but "
         f"not registered. In openclaw.json, {how}.",
     )

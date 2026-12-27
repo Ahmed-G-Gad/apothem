@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "Referência da CLI para o comando apothem uninstall."
 machineTranslated: true
-sourceHash: "842b3954a2ad6fa8"
+sourceHash: "f358a07649bd03e3"
 ---
 
 Remove o que o Apothem instalou para um harness ou para todos. Os arquivos que você
@@ -306,7 +306,7 @@ apothem uninstall --harness grok-build --project A --yes   # removes it: no inst
 | Código | Significado |
 |---|---|
 | 0 | Desinstalado, ou não estava instalado. |
-| 1 | Nada foi removido: o harness é desconhecido, a confirmação foi negada ou não pôde ser pedida, um link aponta para fora da sua pasta do usuário, ou toda desinstalação falhou antes de mudar qualquer coisa. Também `Ctrl+C` e um erro inesperado no primeiro passo de Open-Claw, Antigravity ou Kimi Code, não importa o que já tenha sido removido. |
+| 1 | Nada foi removido: o harness é desconhecido, a confirmação foi negada ou não pôde ser pedida, um link aponta para fora da sua pasta do usuário, [um registro de instalação não pode ser lido](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), ou toda desinstalação falhou antes de mudar qualquer coisa. Também `Ctrl+C` e um erro inesperado no primeiro passo de Open-Claw, Antigravity ou Kimi Code, não importa o que já tenha sido removido. |
 | 2 | Feito em parte: uma desinstalação parou depois de ter removido ou alterado arquivos, um harness foi removido e outro falhou, ou ficou algo que precisa sair (veja [Uma desinstalação que não terminou](#uma-desinstalação-que-não-terminou)). Uma segunda execução termina da mesma forma até que você corrija isso. |
 | 64 | Erro de uso: opção ou comando desconhecido, ou valor de opção ausente ou inválido. Com `--json`, o erro é um envelope JSON com o código `cli.usage`. |
 

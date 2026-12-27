@@ -24,6 +24,7 @@ from .install_driver_jsonmerge import (
     _overlay_json_settings,
     _read_existing,
     _refused_result,
+    in_own_newlines,
 )
 from .install_driver_layout import (
     announces_in_profile_document,
@@ -33,7 +34,6 @@ from .install_driver_ownership import (
     MergeOutcome,
     RelocatedFn,
     _merge_native_content,
-    _operator_json_merge,
     adjust_prior,
     fold_block,
     prior_ownership,
@@ -78,8 +78,8 @@ def apply_managed_block_anchor(
     backup-before-replace + no-op detection. This is the reusable projection
     write path every instruction-anchor adapter shares: the profile-projection
     seam renders *body*, this helper lands it in the harness's Markdown anchor.
-    An anchor whose block is already current keeps its own bytes, line endings
-    included (see :func:`_merged_bytes`). An anchor that cannot be read as UTF-8
+    The anchor keeps its own line endings, and one whose block is already current
+    keeps its own bytes (see :func:`_merged_bytes`). An anchor that cannot be read as UTF-8
     text is refused with a ``config.unparseable`` error and left untouched,
     and so is one reached through a link, with the write guard's error.
     With *dry_run*, nothing is written and the prospective result is returned;
@@ -182,7 +182,7 @@ def _merged_json_text(
     """Return JSON text merged with an existing JSON target when possible."""
     incoming = json.loads(content)
     try:
-        existing = json.loads(target.read_text(encoding="utf-8"))
+        existing = json.loads(target.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):  # not JSON, or not UTF-8 text
         return json.dumps(incoming, indent=2, ensure_ascii=False) + "\n"
     merger = _merge_json_settings if prefer_existing else _overlay_json_settings
@@ -220,17 +220,18 @@ def write_text_safely(
     )
     if target_error is not None:
         return target_error
-    output = content
+    output = content.encode("utf-8")
     if target.suffix.lower() == ".json" and target.exists():
         with contextlib.suppress(json.JSONDecodeError):
-            output = _merged_json_text(
+            merged = _merged_json_text(
                 target,
                 content,
                 prefer_existing=prefer_existing_json_values,
             )
+            output = in_own_newlines(target, merged)
     return write_bytes_safely(
         target,
-        output.encode("utf-8"),
+        output,
         install_root=install_root,
         harness_name=harness_name,
         operation="write_text",
@@ -432,7 +433,7 @@ def _operator_owned_merge_text(
 
     Raises:
         _LossyRewriteError: When an existing JSON target cannot be rewritten
-            losslessly (see :func:`_operator_json_merge`).
+            losslessly (see :func:`_merge_native_content`).
     """
     if entry.mode == "sentinel_merge":
         return MergeOutcome(fold_block(before, content, prior), None)
@@ -440,16 +441,14 @@ def _operator_owned_merge_text(
         # A format Apothem cannot merge into (the GLM provider TOML): write the
         # template only when the file is absent; the operator owns it after.
         return MergeOutcome(content if before is None else before, None)
-    if before is not None and before.strip():
-        return _operator_json_merge(
-            target,
-            before,
-            content,
-            harness_root=hook_root,
-            prior=prior,
-            project_scope=project_scope,
-        )
-    return _merge_native_content(target, content, before=None)
+    return _merge_native_content(
+        target,
+        content,
+        before=before,
+        harness_root=hook_root,
+        prior=prior,
+        project_scope=project_scope,
+    )
 
 
 @dataclass(frozen=True)
@@ -487,7 +486,7 @@ def _operator_owned_preview(
     ``updated`` outcome, i.e. an overwrite of differing operator content)
     accompany the outcome so a dry-run preview can render the same diff the
     gated write would show. A target the real write would refuse (see
-    :func:`_operator_json_merge`) previews as ``error`` and carries the refusal.
+    :func:`_merge_native_content`) previews as ``error`` and carries the refusal.
     ``None`` when the source file is absent (nothing to preview — the plan
     validator already errors on a missing source, so this is a defensive
     fallback).

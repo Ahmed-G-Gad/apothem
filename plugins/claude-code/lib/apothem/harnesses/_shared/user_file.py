@@ -14,6 +14,7 @@ from pathlib import Path
 
 from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.atomic_io import advisory_lock
+from apothem.lib.error_text import error_text
 from apothem.lib.private_folder import active_roots
 from apothem.lib.propagation import user_home
 
@@ -89,7 +90,7 @@ def guarded(
     except home_write_guard.RealHomeWriteError:
         raise
     except OSError as exc:  # TimeoutError included
-        return left_alone(operation, path, str(exc))
+        return left_alone(operation, path, error_text(exc))
 
 
 def install_made(harness: str, folder: Path) -> bool:

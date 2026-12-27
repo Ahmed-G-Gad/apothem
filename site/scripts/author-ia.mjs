@@ -102,7 +102,7 @@ const sections = {
   tutorials: ['Tutorials', ['index', 'getting-started']],
   'how-to': ['How-to guides', [
     'index', 'updating-to-2', 'editing-the-profile', 'adding-a-harness',
-    'installer-environment-variables', 'evals', 'cloud-copy',
+    'installer-environment-variables', 'evals',
   ]],
   harnesses: ['Harnesses', [
     'index', 'claude-code', 'grok-build', 'gemini-cli', 'github-copilot', 'codex',

@@ -393,7 +393,7 @@ _HOOK_REVIEW: dict[str, tuple[str, str]] = {
 #: retrieved 2026-12-21).
 #: Devin loads them while read_config_from.claude is on, its default for the CLI
 #: (https://docs.devin.ai/cli/extensibility/hooks/overview.md and
-#: /cli/reference/configuration/read-config-from.md, retrieved 2026-10-28), and
+#: /cli/reference/configuration/read-config-from.md, retrieved 2026-12-26), and
 #: Devin Local in Devin Desktop uses the CLI's discovery
 #: (https://docs.devin.ai/desktop/devin-local/customizations.md, retrieved
 #: 2026-11-02). The SessionStart command each install registers and the Claude
@@ -416,7 +416,7 @@ _HOOK_IMPORT: dict[str, tuple[str, str]] = {
         'under "read_config_from" in ~/.config/devin/config.json '
         "(%APPDATA%/devin/config.json on Windows) or in the project's "
         ".devin/config.json; that also stops Devin importing Claude Code's "
-        "rules, skills, commands and MCP servers.",
+        "rules, skills and MCP servers.",
     ),
     "grok-build": (
         ".cursor/hooks.json",

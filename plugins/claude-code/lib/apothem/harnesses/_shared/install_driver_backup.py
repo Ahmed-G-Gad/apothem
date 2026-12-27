@@ -9,6 +9,7 @@ import shutil
 from pathlib import Path
 
 from apothem.lib import atomic_io, home_write_guard, install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.propagation import user_home
 
@@ -17,6 +18,7 @@ from .install_driver_digests import _NON_LEDGER_OPERATIONS as _NON_LEDGER_OPERAT
 from .install_driver_digests import _ledger_targets as _ledger_targets
 from .install_driver_digests import backup_ledger_targets as backup_ledger_targets
 from .install_driver_digests import removed_targets
+from .install_driver_folders import ensure_directory
 from .install_driver_pathsafety import (
     _allowed_write_root,
     _is_link,
@@ -30,6 +32,7 @@ from .install_driver_pathsafety import (
 from .install_driver_retention import apply_retention
 from .install_driver_shared import HOME_BACKUP_SEGMENT, home_backup_relative
 from .install_driver_types import (
+    MaterializationError,
     MaterializationResult,
     MaterializationRun,
     _result,
@@ -320,18 +323,9 @@ def write_bytes_safely(
     )
     if target_error is not None:
         return target_error
-    try:
-        target.parent.mkdir(parents=True, exist_ok=True)
-    except home_write_guard.RealHomeWriteError:
-        raise
-    except OSError as exc:
-        return _result(
-            "error",
-            operation,
-            target,
-            f"could not create target directory: {exc}",
-            source=source,
-        )
+    not_made = ensure_directory(target.parent, operation=operation)
+    if not_made is not None:
+        return not_made
     existed = target.exists()
     backup: Path | None = None
     if existed:
@@ -361,7 +355,7 @@ def write_bytes_safely(
                 "error",
                 operation,
                 target,
-                f"could not back up existing target: {exc}",
+                f"could not back up existing target: {error_text(exc)}",
                 source=source,
             )
     try:
@@ -373,7 +367,7 @@ def write_bytes_safely(
             "error",
             operation,
             target,
-            f"could not write target atomically: {exc}",
+            f"could not write target atomically: {error_text(exc)}",
             source=source,
             backup_path=backup,
         )
@@ -528,8 +522,32 @@ def finalize_install(
 
     Returns:
         *run* itself.
+
+    Raises:
+        MaterializationError: When the record cannot be written, though the
+            install found the ledger ready before its first write (a full disk,
+            say). Its run lists the files, which stay as they were written.
+        RealHomeWriteError: When a test would write the ledger in the real home.
     """
-    record_install(run, root=root, missing_before=missing_before)
+    try:
+        record_install(run, root=root, missing_before=missing_before)
+    except home_write_guard.RealHomeWriteError:
+        raise
+    except (OSError, install_ledger.LedgerError) as exc:
+        unrecorded = _result(
+            "error",
+            "record_install",
+            install_ledger.ledger_path(run.harness),
+            f"the files were written, but the install could not be recorded ({error_text(exc)})",
+            detail={
+                "fix": "Fix what stopped the record (a full disk or a missing "
+                "permission, say), then run the command again. Until then an "
+                "uninstall or a rollback does not know these files."
+            },
+        )
+        raise MaterializationError(
+            f"install not recorded: {error_text(exc)}", run.extend([unrecorded])
+        ) from exc
     return run
 
 
@@ -618,7 +636,7 @@ def restore_backup(
                     "error",
                     "restore_backup",
                     dest,
-                    f"could not read backup file: {exc}",
+                    f"could not read backup file: {error_text(exc)}",
                     source=backup_file,
                 )
             )

@@ -9,10 +9,9 @@ commands, the planning life cycle, and this committable workspace. It is release
 
 | Place | Holds |
 | --- | --- |
-| GitHub, this repository | The working copy and its history. Clone, edit, test and push here |
+| GitHub, this repository | The only working copy, and its history. Clone, edit, test and push here |
 | `.apothem/memory/` | Working knowledge; start with `MEMORY.md` |
 | `.apothem/open-items.md` | What is open, and who must act |
-| Google Drive, the maintainer's private folder | Storage for files that must not be public. Not needed for ordinary work |
 
 **First steps.**
 

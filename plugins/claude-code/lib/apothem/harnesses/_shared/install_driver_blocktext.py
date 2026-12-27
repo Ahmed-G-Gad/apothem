@@ -28,6 +28,7 @@ from apothem.lib.harness_materializer import (
     MarkerLine,
     MarkerPlace,
     UncertainPair,
+    quoted_blocks,
     stray_begins,
     whole_blocks,
 )
@@ -35,7 +36,9 @@ from apothem.lib.harness_materializer import (
 from .install_driver_steps import (
     Fix,
     block_fixes,
+    open_code_above,
     render_fixes,
+    split_lines,
     stray_fixes,
     unclear_fixes,
     unlisted_fixes,
@@ -92,6 +95,13 @@ _WRITES = frozenset({REPLACES, FITS})
 OLD_TEXT = (
     "Any old Apothem text below a marker line you change, and its END marker "
     "line if it has one, is then yours to delete by hand."
+)
+
+#: What follows when a fix adds the closing line of a code block: alone, that
+#: line would open one.
+WITH_ITS_CLOSER = (
+    "If the code block an added closing line closes starts in that old text, "
+    "delete the closing line too."
 )
 
 #: What a two-block text says about which block is Apothem's.
@@ -186,11 +196,14 @@ def _lone_text(lone: Sequence[int]) -> str:
 def _fixes_text(fixes: Sequence[Fix], outcome: str | None) -> str:
     """Return *fixes*, numbered, each ended by what the next run then does.
 
-    Then :data:`OLD_TEXT`, since every fix changes marker lines.
+    Then :data:`OLD_TEXT`, since every fix changes marker lines, and
+    :data:`WITH_ITS_CLOSER` when one adds a closing line.
     """
     kept, gone = _PROMISES[outcome]
     promises = [kept if fix.keeps else gone for fix in fixes]
-    return f"{render_fixes(fixes, promises)} {OLD_TEXT}"
+    closes = any(step.fence for fix in fixes for step in fix.steps)
+    rest = f"{OLD_TEXT} {WITH_ITS_CLOSER}" if closes else OLD_TEXT
+    return f"{render_fixes(fixes, promises)} {rest}"
 
 
 def _example_reads(pairs: Sequence[UncertainPair]) -> str:
@@ -575,3 +588,42 @@ def stray_install_report(path: str | Path, text: str) -> str:
         f"{stray_fix_text(text, strays=strays, blocks=blocks)} "
         f"{not_back_text(text, blocks=blocks)}"
     )
+
+
+#: How the first heading of every block Apothem writes starts.
+_TITLE = "# Apothem"
+
+
+def block_place_report(path: str | Path, text: str, block: tuple[int, int]) -> str:
+    """Return what to fix around the one whole block of *text*, or ``""``.
+
+    *block* is where that block starts and ends, by 1-based lines. Apothem reads
+    past two things that a Markdown viewer, or a tool, does not:
+
+    - a code block of the operator's above it that no line closes, so the block
+      reads as code;
+    - another block of Apothem's inside a code block. An install that no record
+      precedes cannot tell it from text the operator quotes, so it writes its own
+      block and leaves that one.
+
+    Returns:
+        The warning's text; empty when the block has neither around it.
+    """
+    begin, end = block
+    lines = split_lines(text)
+    found: list[str] = []
+    opened = open_code_above(text, begin)
+    if opened is not None:
+        found.append(
+            f"line {opened[0]} opens a code block that no line closes before "
+            f"Apothem's block (lines {begin} to {end}), so the block reads as "
+            f"code. Add {opened[1]} above line {begin}."
+        )
+    found += [
+        f"lines {first} to {last} hold another block of Apothem's in a code block, "
+        f"beside the one it keeps current (lines {begin} to {end}). Delete them, "
+        "unless you quote that block on purpose."
+        for first, last in quoted_blocks(text)
+        if any(line.startswith(_TITLE) for line in lines[first : last - 1])
+    ]
+    return f"{path}: {' Also, '.join(found)}" if found else ""

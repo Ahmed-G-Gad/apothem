@@ -33,13 +33,14 @@ from apothem.harnesses._shared.install_driver import (
     MaterializationResult,
     MaterializationRun,
 )
+from apothem.harnesses._shared.install_driver_blockfiles import without_block
 from apothem.harnesses._shared.install_driver_types import ADVISORY
 from apothem.harnesses._shared.wrapper_factories import (
     make_project_scope_install,
     make_project_scope_plan,
 )
 from apothem.harnesses.muse_code.uninstall import RELATIVE_TARGET
-from apothem.lib.harness_materializer import APOTHEM_BLOCK_BEGIN, remove_managed_block
+from apothem.lib.harness_materializer import APOTHEM_BLOCK_BEGIN
 
 # Manifest harness key for this adapter.
 _HARNESS_NAME: str = "muse_code"
@@ -85,7 +86,7 @@ def _read(path: Path) -> str | None:
 def _has_operator_text(path: Path) -> bool:
     """Return True when *path* is a file with text outside the Apothem block."""
     text = _read(path)
-    return text is not None and bool(remove_managed_block(text).strip())
+    return text is not None and bool(without_block(path, text).strip())
 
 
 def _warning(project: Path, message: str, hidden: str) -> MaterializationResult:

@@ -43,6 +43,7 @@ from apothem.cli._helpers import (
     _run_step,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._ledger_state import ledger_problem_row
 from apothem.cli._missing_block_report import (
     missing_block_paths,
     missing_block_text,
@@ -54,6 +55,7 @@ from apothem.cli._stray_begin_report import (
     stray_begin_paths,
 )
 from apothem.cli._user_level_report import is_project_scope, verify_hint
+from apothem.lib.error_text import error_text
 from apothem.lib.install_advisories import instruction_override_advisories
 from apothem.lib.next_command import inline_command
 from apothem.lib.profile import ProfileValidationError
@@ -251,9 +253,21 @@ def _verify_row(
         if sweep.fmt != "json":
             get_error_console(no_color=sweep.no_color).print(
                 f"[red]✗[/] [cyan]{harness_id}[/] verify failed: "
-                f"{escape(str(exc) + _run_step('for the fix', 'doctor', project=project_root))}"
+                f"{escape(error_text(exc) + _run_step('for the fix', 'doctor', project=project_root))}"
             )
         return failure
+    if installed:
+        # The files may be whole, but no update, rollback or uninstall can run.
+        unreadable = ledger_problem_row(
+            harness_id,
+            "verify",
+            output_path,
+            writing=False,
+            fmt=sweep.fmt,
+            no_color=sweep.no_color,
+        )
+        if unreadable is not None:
+            return {**unreadable, "installed": True, "verified": False}
     # With --profile the verdict is structural presence AND profile
     # fidelity: a present-but-drifted install fails verify so a chosen
     # profile is confirmed faithfully installed, not merely present.

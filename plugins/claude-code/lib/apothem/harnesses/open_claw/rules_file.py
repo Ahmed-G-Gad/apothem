@@ -228,7 +228,7 @@ def editable(config: Path) -> bool:
         ``True`` for plain JSON and for a file nothing can parse.
     """
     try:
-        json.loads(config.read_text(encoding="utf-8"))
+        json.loads(config.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return read_config(config) is None
     return True
@@ -271,10 +271,8 @@ def json5_leftovers(config: Path) -> tuple[MaterializationResult, ...]:
             operation=RETIRE,
             path=str(config),
             message=(
-                "openclaw.json holds comments, a byte-order mark or other JSON5 "
-                "syntax, which Apothem "
-                "cannot keep when it rewrites the file, so it leaves its "
-                "entries "
+                "openclaw.json holds comments or other JSON5 syntax, which Apothem "
+                "cannot keep when it rewrites the file, so it leaves its entries "
                 f"there. Remove {' and '.join(left)} by hand, then run the uninstall "
                 "again."
             ),
@@ -848,6 +846,11 @@ def _stray_reason(path: Path, text: str) -> str:
         change = f"change {where} by adding a word inside its comment"
     closing = [closing_clause(step) for step in fix.steps if step.fence]
     steps = f"{closing[0]}, {change}, and" if closing else f"{change} and"
+    closer = (
+        " (and the line you added, when the code block it closes starts in that text)"
+        if closing
+        else ""
+    )
     if len(strays) > 1:
         them, gone = "them", "their END markers are gone, or the markers are yours"
         verb = "start"
@@ -858,8 +861,8 @@ def _stray_reason(path: Path, text: str) -> str:
     return (
         f"{path} holds {subject} that {verb} no whole block ({gone}), and the old "
         f"Apothem text below {them} counts against the limit: {steps} delete "
-        "that old text by hand, keeping your own text, or shorten the profile's "
-        "custom rules, or raise the limit."
+        f"that old text by hand, keeping your own text{closer}, or shorten the "
+        "profile's custom rules, or raise the limit."
     )
 
 

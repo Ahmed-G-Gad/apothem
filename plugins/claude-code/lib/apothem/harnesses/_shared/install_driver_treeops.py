@@ -11,8 +11,11 @@ import shutil
 from collections.abc import Callable, Collection, Iterable
 from pathlib import Path
 
+from apothem.lib.error_text import error_text
+
 from .install_driver_backup import _replace_path, backup_existing, write_bytes_safely
 from .install_driver_converters import _native_skill_emission
+from .install_driver_folders import ensure_directory
 from .install_driver_pathsafety import (
     _is_link,
     _remove_tree_keeping_links,
@@ -279,7 +282,9 @@ def _write_generated_directory(
         inside = [target, *target.parents][: len(Path(name).parts)]
         if any(_is_link(path) for path in inside):
             continue  # the operator's link stays, and nothing goes through it
-        target.parent.mkdir(parents=True, exist_ok=True)
+        not_made = ensure_directory(target.parent, operation=operation)
+        if not_made is not None:
+            return not_made
         write_result = write_bytes_safely(
             target,
             files[name],
@@ -345,7 +350,7 @@ def _write_staged_directory(
                 "error",
                 operation,
                 directory,
-                f"could not move the finished folder into place: {exc}",
+                f"could not move the finished folder into place: {error_text(exc)}",
                 source=source,
                 backup_path=Path(removed.backup_path)
                 if removed and removed.backup_path
@@ -426,7 +431,9 @@ def _write_single_file_directory(
     )
     if removed is not None and removed.outcome == "error":
         return removed
-    directory.mkdir(parents=True, exist_ok=True)
+    not_made = ensure_directory(directory, operation=operation)
+    if not_made is not None:
+        return not_made
     write_result = write_bytes_safely(
         directory / filename,
         content.encode("utf-8"),

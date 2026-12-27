@@ -88,6 +88,7 @@ from apothem.lib.claude_config_dir import (
     claude_config_dir_source,
 )
 from apothem.lib.data_home import resolve_install_data_home
+from apothem.lib.error_text import error_text
 from apothem.lib.plugin_tree import PLUGIN_NAME
 from apothem.lib.profile import coerce_profile
 from apothem.lib.profile_projection import project
@@ -153,7 +154,7 @@ def _recorded_statusline_digests(folder: Path) -> dict[str, set[str]]:
 def _statusline_command(harness_root: Path) -> str:
     """Return the ``statusLine`` command of the user's settings, or ``""``."""
     try:
-        settings = json.loads((harness_root / "settings.json").read_text("utf-8"))
+        settings = json.loads((harness_root / "settings.json").read_text("utf-8-sig"))
     except (OSError, ValueError):
         return ""
     status = settings.get("statusLine") if isinstance(settings, dict) else None
@@ -212,7 +213,7 @@ def _retire_legacy_statusline(harness_root: Path) -> list[MaterializationResult]
                         "warning",
                         _RETIRE_OPERATION,
                         path,
-                        f"kept {path}: it could not be backed up ({exc}). The next "
+                        f"kept {path}: it could not be backed up ({error_text(exc)}). The next "
                         "update tries again.",
                     )
                 )

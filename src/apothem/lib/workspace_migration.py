@@ -38,6 +38,7 @@ from apothem.lib.data_home import (
     DataHome,
     resolve_shared_data_home,
 )
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import SUPPORTED_PACKAGE_KEYS
 from apothem.lib.learning import LearningSignal, LearningStore
 from apothem.lib.memory import MemoryStore
@@ -258,7 +259,7 @@ def _backup_tree(source: Path, backup_root: Path, label: str) -> None:
         shutil.copytree(source, destination, dirs_exist_ok=True, symlinks=True)
     except (shutil.Error, OSError) as exc:
         raise WorkspaceMigrationError(
-            f"pre-migration backup of {source} failed: {exc}"
+            f"pre-migration backup of {source} failed: {error_text(exc)}"
         ) from exc
 
 

@@ -2,7 +2,7 @@
 title: "diff"
 description: "apothem diff कमांड का CLI रेफ़रेंस।"
 machineTranslated: true
-sourceHash: "4ab9d72cd05f8cae"
+sourceHash: "e258fce12c0ddeac"
 ---
 
 दिखाएँ कि `apothem install` अभी किसी एक हार्नेस के लिए क्या बदलेगा। यह कुछ
@@ -27,7 +27,8 @@ update` या `would remove`। जिस फ़ाइल में Apothem क
   `apothem install --dry-run` दिखाता है।
 - इंस्टॉल के ठीक बाद `diff` कुछ नहीं बताता। तब दोबारा इंस्टॉल करने पर कुछ
   नहीं लिखा जाता और कोई बैकअप नहीं लिया जाता।
-- जो स्किल फ़ोल्डर Apothem ने नहीं लिखा, वह `skill_conflict` चेतावनी के रूप में दिखता है।
+- सूची के बाद वे चेतावनियाँ आती हैं जो इंस्टॉल दिखाता। मसलन, जो स्किल फ़ोल्डर Apothem ने
+  नहीं लिखा, वह `skill_conflict` चेतावनी देता है।
 - यह पिछली रिलीज़ की उन फ़ाइलों को सूचीबद्ध नहीं करता जिन्हें
   [`update`](/docs/cli-reference/update#what-an-update-changes) हटाता है।
 
@@ -90,7 +91,7 @@ apothem diff --harness grok-build --project . --json
 | कोड | अर्थ |
 |---|---|
 | 0 | प्लान दिखाया गया, बदलावों के साथ या बिना। |
-| 1 | प्रोफ़ाइल, हार्नेस या प्रोजेक्ट में कोई अपेक्षित त्रुटि। |
+| 1 | प्रोफ़ाइल, हार्नेस या प्रोजेक्ट में कोई अपेक्षित त्रुटि, या [ऐसा इंस्टॉल रिकॉर्ड जिसे Apothem पढ़ नहीं सकता](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)। |
 | 64 | उपयोग त्रुटि: अनजान विकल्प या कमांड, या विकल्प का गायब या अमान्य मान। `--json` के साथ त्रुटि `cli.usage` कोड वाला JSON एनवेलप होती है। |
 
 ## यह भी देखें

@@ -2,7 +2,7 @@
 title: "install"
 description: "apothem install 명령의 CLI 레퍼런스."
 machineTranslated: true
-sourceHash: "58afdd1fbcd338c6"
+sourceHash: "dba59d66d1c97437"
 ---
 
 프로필을 바탕으로 도구 하나, 또는 컴퓨터에서 찾은 모든 도구의 Apothem 구성을 씁니다. 변경 후
@@ -199,6 +199,8 @@ Apothem이 파일에서 자신의 블록과 여러분의 텍스트를 구분할 
 
 [END 마커가 없는 BEGIN 마커](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)는
 설치를 중단시키지 않습니다. 그 마커와 떨어진 곳에 블록을 쓰고 경고합니다.
+[뷰어가 그 블록을 코드로 표시할](/docs/install/troubleshooting#a-viewer-shows-apothems-block-as-code) 때도
+경고합니다.
 
 ### 중간에 실패한 설치
 
@@ -209,10 +211,12 @@ Apothem이 파일에서 자신의 블록과 여러분의 텍스트를 구분할 
 - 같은 `--harness all` 실행에서 먼저 끝난 하니스. 오류가 그 파일 수를 알려 줍니다.
 - 되돌리지 못한 파일. 예를 들어 다른 프로그램이 열어 둔 파일이나 다른 설치가 사용하는 새 스킬
   폴더입니다. 오류가 `Files written:` 뒤에 그 이름을 알려 줍니다.
-- 쓰지 못했거나 켜지 못한 것이 Claude Code 플러그인뿐일 때, 그 실행이 쓴 모든 것.
+- 쓰지 못했거나 켜지 못한 것이 Claude Code 플러그인뿐일 때, 또는 디스크가 가득 차는 등의 이유로 설치를 기록하지 못했을 때, 그 실행이 쓴 모든 것.
+  다음 실행이 그 파일을 기록합니다.
 
 JSON에서 `files_written`과 `created`, `updated` 행은 아직 남아 있는 것만 나열합니다. 오류가 알려 주는
-문제를 고친 다음 명령을 다시 실행하세요.
+문제를 고친 다음 명령을 다시 실행하세요. 폴더가 있어야 할 자리에 파일이 있으면 `--dry-run`과
+[`apothem diff`](/docs/cli-reference/diff)가 미리 알려 줍니다.
 
 ### Apothem이 쓸 수 없는 파일
 
@@ -222,6 +226,12 @@ Apothem은 링크를 통해 쓰지 않으며, UTF-16으로 저장한 파일처�
 되돌립니다. 오류는 파일과 해결 방법을 알려 줍니다. 링크를 링크가 가리키는 파일의 사본으로 바꾸거나,
 파일을 UTF-8로 저장하세요. 링크 뒤에 있는 OpenClaw 워크스페이스는 중단하지 않고
 [경고와 함께 건너뜁니다](/docs/harnesses/open-claw).
+
+### 읽을 수 없는 설치 기록
+
+선택한 하니스의 설치 기록이 손상되었거나 열리지 않으면 `install`과 `update`는 시험 실행을 포함해 파일을 바꾸기 전에 멈춥니다. 오류 코드는
+`ledger.unreadable`이며, 오류가 파일과 해결 방법을 알려
+줍니다([문제 해결](/docs/install/troubleshooting#apothem-cannot-read-the-install-record) 참고).
 
 ### 기타 안내
 
@@ -255,7 +265,7 @@ Apothem은 링크를 통해 쓰지 않으며, UTF-16으로 저장한 파일처�
 - `skills.external_dirs`처럼 목록이나 매핑이어야 하는 키에 여러분의 파일에서는 다른 것이 들어 있는
   경우. 오류에 나온 형태로 바꾸거나 키를 제거하세요. 빈 키는 채웁니다.
 
-바꿔야 할 값이 없으면 파일은 주석을 포함해 바이트 단위로 그대로 남습니다.
+바꿔야 할 값이 없으면 파일은 주석을 포함해 바이트 단위로 그대로 남습니다. 모든 줄이 CRLF로 끝나는 파일은 값이 바뀌어도 그 줄 끝을 유지합니다.
 
 ## 옵션
 

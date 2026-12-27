@@ -15,11 +15,13 @@ from rich.markup import escape
 
 from apothem.cli._helpers import _CliUserError, _write_profile_text_safely
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._ledger_state import ledger_problem
 from apothem.harnesses._shared.install_driver_types import MaterializationRun
 from apothem.harnesses._shared.install_driver_verify import (
     block_carries,
     profile_anchor_targets,
 )
+from apothem.harnesses._shared.user_file import still_installed
 from apothem.harnesses._shared.user_instructions_copy import (
     check_user_instructions,
     leftover_copy,
@@ -225,7 +227,8 @@ def _report(
     roots = tuple(active_roots(entry.package_key))
     if not roots:
         left = leftover_copy(entry.package_key)
-        if left is None:
+        # True here means that the install record cannot be read (_record_notes).
+        if left is None or still_installed(entry.package_key):
             return ToolReport(harness_id, entry.display_name, "not-installed")
         take_out = inline_command("uninstall", harness=harness_id, project=Path())
         return ToolReport(
@@ -270,6 +273,20 @@ def _text_notes(config: InstructionsConfig) -> list[str]:
             " this text, so take the token out and keep it in your secret store."
         )
     return notes
+
+
+def _record_notes() -> list[str]:
+    """Return a note for each tool whose install record cannot be read."""
+    problems = (
+        (harness, ledger_problem(harness, writing=False))
+        for harness in INSTRUCTION_FILES
+    )
+    return [
+        f"Apothem cannot tell whether {get_harness_entry(harness).display_name} has"
+        f" your text. {problem.reason} {problem.fix}"
+        for harness, problem in problems
+        if problem is not None
+    ]
 
 
 def text_advisories(config: InstructionsConfig) -> list[dict[str, object]]:
@@ -427,7 +444,7 @@ def show_instructions(
     config = coerce_profile(profile).instructions
     own_profile = profile_path != resolve_profile_path(None)
     reports = tool_reports(profile, profile_path if own_profile else None)
-    notes = _text_notes(config) if config.text else []
+    notes = (_text_notes(config) if config.text else []) + _record_notes()
     if fmt == "json":
         emit_json(
             {

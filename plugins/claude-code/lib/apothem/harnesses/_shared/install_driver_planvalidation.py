@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Final
 
 from apothem.lib.harness_builtin_names import reserved_names
+from apothem.lib.install_ledger import ledger_path
 from apothem.lib.propagation import (
     HarnessRules,
     InstallEntry,
@@ -16,6 +17,7 @@ from apothem.lib.propagation import (
 
 from .install_driver_agent_emitters import AGENT_EMITTERS
 from .install_driver_apply import RULE_RENDERERS, _cohort_members
+from .install_driver_folders import blocked_folder
 from .install_driver_hookfile import (
     HOOK_FILE_MODE,
     preview_native_hooks,
@@ -359,12 +361,18 @@ def _dry_run_results(
     A re-preview after install therefore reports the unchanged targets as no-ops
     instead of phantom writes. The plan validator has already run, so every
     entry's source exists; *profile_body* is folded into ``sentinel_merge``
-    anchors so their classification matches the projected managed block. The
+    anchors so their classification matches the projected managed block. A file
+    where the install needs a folder is the error the install stops with. The
     shared data stores the install seeds are previewed last, as the install
     writes them.
     """
     ignore = make_ignore(rules.exclude, rules.per_directory_filters)
     results: list[MaterializationResult] = []
+    record = blocked_folder(
+        ledger_path(harness_name).parent, operation="record_install"
+    )
+    if record is not None:
+        return [record]
     preserve = _preserved_paths(root)
     protect = _protected_targets(
         rules, harness_root=harness_root, project_root=project_root
@@ -387,6 +395,11 @@ def _dry_run_results(
             project_root=project_root,
         )
         src = resolve_source(entry.source)
+        folder = target if src.is_dir() else target.parent
+        blocked = blocked_folder(folder, operation=entry.mode)
+        if blocked is not None:
+            results.append(blocked)
+            continue
         detail: dict[str, str] = {"ownership_class": entry.ownership_class}
         conflicts: list[MaterializationResult] = []
         outcome: MaterializationOutcome

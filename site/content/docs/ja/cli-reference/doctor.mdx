@@ -2,7 +2,7 @@
 title: "doctor"
 description: "apothem doctor コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "b63831950fa1fb98"
+sourceHash: "e4e1e7deb71dc197"
 ---
 
 このマシンに Apothem がインストールしたすべてを確認します。対象は、共有プロファイル、インストール済みの各ハーネス、そのフックが起動するかどうかです。[`apothem verify`](/docs/cli-reference/verify) は、選択したハーネスだけを確認します。
@@ -43,7 +43,7 @@ OpenClaw のルールファイルの場合、次の更新は、書き込み後�
 
 ### 読み取れないインストール台帳
 
-台帳には、各インストールが書き込んだ内容が記録されます。doctor が台帳を読めない場合は、`ledger.unreadable` のチェックが失敗します。壊れた台帳は退避させて `update` を実行してください。別のプログラムがファイルを開いている場合や、読み取りの権限がない場合は、読めるようにしてください。それまでは、マーカー行が不明確なファイルは、インストール済みとして数えます。
+台帳には、各インストールが書き込んだ内容が記録されます。doctor が台帳を読めない場合は、`ledger.unreadable` のチェックが失敗します。壊れた台帳は退避させて `update` を実行してください。別のプログラムがファイルを開いている場合や、読み取りの権限がない場合は、読めるようにしてください（[トラブルシューティング](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)を参照）。それまでは、マーカー行が不明確なファイルは、インストール済みとして数えます。
 
 ### フックコマンド
 

@@ -2,7 +2,7 @@
 title: "update"
 description: "Référence CLI de la commande apothem update."
 machineTranslated: true
-sourceHash: "89bfe068fabf7ca4"
+sourceHash: "44dcc166ae826184"
 ---
 
 Écrivez à nouveau la configuration d'un harnais à partir de votre profil actuel.
@@ -66,8 +66,11 @@ Un marqueur BEGIN sans marqueur END n'arrête pas la mise à jour. Elle écrit l
 bloc d'Apothem à l'écart de ce marqueur et vous avertit (voir
 [Dépannage](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)).
 
-Un fichier qui est un lien, ou qui n'est pas du texte UTF-8, arrête en revanche la mise à jour : voir
+Un fichier qui est un lien, ou qui n'est pas du texte UTF-8, arrête en revanche la mise à
+jour : voir
 [Un fichier qu'Apothem ne peut pas écrire](/docs/cli-reference/install#a-file-apothem-may-not-write).
+Il en va de même pour
+[un relevé d'installation qu'elle ne peut pas lire](/docs/cli-reference/install#an-install-record-it-cannot-read).
 
 ## Détection de l'outil
 

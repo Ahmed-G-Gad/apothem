@@ -13,6 +13,7 @@ import pytest
 from click.testing import CliRunner
 
 from apothem.cli import main
+from apothem.lib import install_ledger
 from apothem.lib.harness_instruction_files import INSTRUCTION_FILES
 from apothem.lib.harness_materializer import APOTHEM_BLOCK_END, remove_managed_block
 from apothem.lib.user_instructions import CUT_MARK, HEADING, size
@@ -149,6 +150,26 @@ def test_a_copy_without_an_install_is_reported_with_the_command_that_removes_it(
     _run(*shlex.split(row["update"][0])[1:], "--yes")
     assert not copy.exists()
     assert _states()["zed"] == "not-installed"
+
+
+def test_a_damaged_install_record_is_named_and_the_copy_stays(
+    folder: Path, tmp_path: Path
+) -> None:
+    (folder / "user-instructions.md").write_text(f"# Style\n{_LONG}\n")
+    copy = INSTRUCTION_FILES["zed"].file()
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    args = ("--harness", "zed", "--project", str(tmp_path))
+    _run("install", *args, "--include-absent")
+    ledger = install_ledger.ledger_path("zed")
+    ledger.write_text("{bad\n" + ledger.read_text())
+    report = _report()
+    row = next(tool for tool in report["tools"] if tool["harness"] == "zed")
+    assert (row["state"], row["update"]) == ("not-installed", [])
+    [note] = report["warnings"]
+    assert "whether Zed has your text" in note
+    assert "ledger.jsonl" in note
+    _run("uninstall", *args, "--yes", code=1)
+    assert _LONG in copy.read_text()
 
 
 def test_openclaw_without_a_workspace_loads_none_of_it(

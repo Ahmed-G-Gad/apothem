@@ -84,6 +84,7 @@ from apothem.cli._doctor_hook_text import (
 )
 from apothem.harnesses._shared.install_driver_shared import same_location
 from apothem.lib import install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import get_harness_entry
 from apothem.lib.links import is_link
 
@@ -487,7 +488,7 @@ class _ProjectInstall:
             except OSError as exc:  # a lookup Python 3.10 to 3.13 raise from
                 hooks.note(
                     f"a hook command in {path} runs a file doctor cannot look up "
-                    f"({exc}), {_NOT_STARTED}"
+                    f"({error_text(exc)}), {_NOT_STARTED}"
                 )
         if hook_file and not found:
             hooks.note(f"{path} holds no hook command doctor can start")
@@ -508,7 +509,7 @@ class _ProjectInstall:
             # cannot search, where later releases answer False.
             if may_hold:
                 hooks.note(
-                    f"{path} cannot be looked up ({exc}), so no hook in it was read",
+                    f"{path} cannot be looked up ({error_text(exc)}), so no hook in it was read",
                     fix=LOOKUP_FIX,
                 )
             return _UNREAD
@@ -732,7 +733,9 @@ def _start(argv: list[str], *, display: str) -> HookProbe:
                 check=False,
             )
         except (OSError, subprocess.SubprocessError) as exc:
-            return HookProbe(display, False, printable(f"{type(exc).__name__}: {exc}"))
+            return HookProbe(
+                display, False, printable(f"{type(exc).__name__}: {error_text(exc)}")
+            )
     if completed.returncode == 0:
         return HookProbe(display, True, "")
     tail = (completed.stderr or completed.stdout).strip().splitlines()

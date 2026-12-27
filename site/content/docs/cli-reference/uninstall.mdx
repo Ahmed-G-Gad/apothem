@@ -307,7 +307,7 @@ apothem uninstall --harness grok-build --project A --yes   # removes it: no inst
 | Code | Meaning |
 |---|---|
 | 0 | Uninstalled, or was not installed. |
-| 1 | Nothing was removed: the harness is unknown, the confirmation was declined or could not be asked, a link leads out of your home directory, or every uninstall failed before it changed anything. Also `Ctrl+C`, and an unexpected error in the first step of Open-Claw, Antigravity or Kimi Code, whatever had been removed by then. |
+| 1 | Nothing was removed: the harness is unknown, the confirmation was declined or could not be asked, a link leads out of your home directory, [an install record cannot be read](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), or every uninstall failed before it changed anything. Also `Ctrl+C`, and an unexpected error in the first step of Open-Claw, Antigravity or Kimi Code, whatever had been removed by then. |
 | 2 | Partly done: an uninstall stopped after it had removed or changed files, one harness was removed and another failed, or something stayed that has to go (see [An uninstall that did not finish](#an-uninstall-that-did-not-finish)). A second run ends the same way until you fix it. |
 | 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 

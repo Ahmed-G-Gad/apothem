@@ -45,6 +45,7 @@ from apothem.lib.user_instructions import (
 from . import user_file
 from .install_driver_backup import write_bytes_safely
 from .install_driver_blocks import markers_to_fix_at
+from .install_driver_jsonmerge import in_own_newlines
 from .install_driver_merge import apply_managed_block_anchor
 from .install_driver_verify import FidelityResult
 from .user_file import Results
@@ -313,13 +314,10 @@ def _preview(harness: str, path: Path, body: str) -> Results:
     return (result,)
 
 
-def _write(harness: str, path: Path, text: str, before: str) -> Results:
-    """Write *text*, with the line ends the file had as *before*."""
-    if "\r\n" in before and "\n" not in before.replace("\r\n", ""):
-        text = text.replace("\n", "\r\n")
+def _write(harness: str, path: Path, text: str) -> Results:
     result = write_bytes_safely(
         path,
-        text.encode("utf-8"),
+        in_own_newlines(path, text),
         install_root=path.parent,
         harness_name=harness,
         operation=_OPERATION,
@@ -381,7 +379,7 @@ def _put(harness: str, entry: InstructionFile, body: str, source: str) -> Result
         ),
     )
     merged = merge_managed_block(before.replace("\r\n", "\n"), body)
-    return moved + _write(harness, path, merged, before)
+    return moved + _write(harness, path, merged)
 
 
 def _unclear(path: Path) -> Results:
@@ -448,11 +446,16 @@ def _take_out(harness: str, copy: _Copy) -> Results:
     block = _block_at(path)
     if block is None or not _is_copy(block):
         return ()
-    after = remove_managed_block(before.replace("\r\n", "\n"))
+    found = _entry(harness)
+    after = remove_managed_block(
+        before.replace("\r\n", "\n"),
+        # Front matter above the block is the user's in a file they share with it.
+        own_head=found is not None and bool(found[2].front_matter),
+    )
     if not after and copy.created:
         folders = [Path(folder) for folder in copy.folders]
         return user_file.delete_own_file(harness, _OPERATION, path, folders)
-    return _write(harness, path, after, before)
+    return _write(harness, path, after)
 
 
 def check_user_instructions(

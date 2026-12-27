@@ -522,6 +522,23 @@ not help when the message names marker lines:
 | "holds 2 whole blocks between Apothem's markers" | [A file holds two blocks between Apothem's markers](#a-file-holds-two-blocks-between-apothems-markers) |
 | "Apothem cannot tell whether the marker lines in this file mark its block or text of yours" | [Apothem cannot tell its block from your text](#apothem-cannot-tell-its-block-from-your-text) |
 
+### Apothem cannot read the install record
+
+Each harness has an install record, `~/.apothem/state/<harness>/ledger.jsonl`, with underscores in the
+folder name (`qwen_code`). It says what every install wrote, so an uninstall or a rollback can take
+that back. When Apothem cannot read it or write to it, `install`, `update`, `rollback` and `uninstall`
+stop before they change a file. `diff`, `verify` and `doctor` only read it, and fail when they cannot.
+The error names the file.
+
+- **The file is damaged.** Move it to another folder, then run `apothem update --harness <name>`, with
+  `--project <path>` for a project harness. The update starts a new record. A rollback to an install in
+  the old one is no longer possible.
+- **The system will not open the file.** Close the program that holds it, or give your account access to
+  it, then run the command again.
+- **The message names the record of another tool.** That tool can use the same shared folders, so
+  Apothem leaves a skill alone, or stops an uninstall, when it cannot tell whose the files are. Repair
+  that record, or move it away and run `apothem update` for that tool, then run your command again.
+
 ### What Apothem reads as its markers
 
 In a file it shares with you, Apothem keeps its text in one block, from a
@@ -701,7 +718,8 @@ file up, so the line numbers stay right as you go.
 - An END marker with no BEGIN marker above it marks nothing, so no step changes
   one.
 - Any old Apothem text below a line you changed, down to its END marker line, is
-  yours to delete by hand.
+  yours to delete by hand. If the code block that an added closing line closes starts
+  in that text, delete the added line too, since alone it would open a code block.
 - The `Below line N` step closes a code block of yours that runs to the end of
   the file, so that the block Apothem writes there is not read as code.
 
@@ -710,6 +728,18 @@ a code block, when closing it at the end of the file might not work in every
 Markdown viewer. Edit the file so that the line opens no code block, or close
 the code block where your viewer shows it ends. The next warning then gives
 numbered steps.
+
+### A viewer shows Apothem's block as code
+
+The install wrote its block, and a warning names what the text around it does to it.
+The install itself is complete.
+
+- "Line 3 opens a code block that no line closes before Apothem's block": Apothem reads
+  past that line, but a Markdown viewer shows everything below it as code, Apothem's rules
+  included. Add the closing line the warning gives, above the line it names.
+- "Lines 6 to 38 hold another block of Apothem's in a code block": an install that had no
+  record of that block could not tell it from an example of yours, so it wrote a second
+  one. Delete the lines the warning names. Keep them if you quote that block on purpose.
 
 ### Hooks not firing in Claude Code
 
