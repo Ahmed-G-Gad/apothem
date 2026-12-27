@@ -259,6 +259,9 @@ def _validator() -> Draft202012Validator:
 def validate_record(data: Mapping[str, Any]) -> None:
     """Check *data* against ``trace.schema.json``.
 
+    Args:
+        data: One trace record.
+
     Raises:
         TraceError: When the record does not match the schema; the message
             lists every problem.
@@ -292,6 +295,9 @@ def mask_secrets(text: str) -> str:
     given to a name such as ``password=`` or ``token:``. A credential in any
     other form is not recognized.
 
+    Args:
+        text: Any text on its way into a trace.
+
     Returns:
         The masked text; *text* unchanged when it holds none of these shapes.
 
@@ -306,6 +312,10 @@ def mask_secrets(text: str) -> str:
 
 def trace_path(project_root: Path, run_id: str) -> Path:
     """Return the trace file of *run_id* under *project_root*.
+
+    Args:
+        project_root: The project folder that holds ``.apothem/``.
+        run_id: The run's id, which names the file.
 
     Returns:
         The file's path, whether or not it exists.
@@ -500,6 +510,11 @@ def otlp_endpoint(environ: Mapping[str, str] | None = None) -> str:
 
 
 def _otlp_timeout_seconds(environ: Mapping[str, str]) -> float:
+    """Return the OTLP export timeout in seconds; the variable gives milliseconds.
+
+    A missing or unreadable value uses the default, and none is below one
+    millisecond.
+    """
     raw = environ.get("OTEL_EXPORTER_OTLP_TIMEOUT", "").strip()
     try:
         millis = int(raw) if raw else _OTLP_DEFAULT_TIMEOUT_MS
@@ -682,6 +697,7 @@ def export_otlp(
 
 
 def _parser() -> argparse.ArgumentParser:
+    """Return the parser of ``append`` and ``summarize``."""
     parser = argparse.ArgumentParser(
         prog="python -m apothem.lib.tracing",
         description="Append to or summarize a run's step trace.",

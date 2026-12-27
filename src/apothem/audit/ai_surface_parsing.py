@@ -30,10 +30,8 @@ from apothem.audit.ai_surface_catalog import (
     CanonicalSection,
 )
 
-# ---------------------------------------------------------------------------
 # Heading parsing. We extract every level-two heading and the body block
 # that follows up to the next level-two heading.
-# ---------------------------------------------------------------------------
 HEADING_RE: Final[re.Pattern[str]] = re.compile(
     r"^(?P<hashes>#{1,6})\s+(?P<text>.+?)\s*$",
     re.MULTILINE,

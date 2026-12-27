@@ -62,6 +62,9 @@ def fold_apothem_metadata(text: str) -> str:
     Values become double-quoted strings. The fold is idempotent: text with no
     top-level fold key is returned unchanged.
 
+    Args:
+        text: The whole skill file.
+
     Returns:
         The rewritten text, or *text* itself when it has no frontmatter or nothing to
         fold.
@@ -107,6 +110,9 @@ def drop_apothem_keys(text: str) -> str:
     top-level key of :data:`METADATA_KEYS` with a one-line value and every
     unindented ``#`` line from the byte-0 frontmatter block. The other lines and
     the body stay byte-identical, and a second pass changes nothing.
+
+    Args:
+        text: The whole skill file.
 
     Returns:
         The rewritten text, or *text* itself when it has no frontmatter.

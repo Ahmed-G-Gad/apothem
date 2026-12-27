@@ -109,7 +109,7 @@ EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
 STDIN_FLAG: Final[str] = "--stdin"
 
-# --- Fumadocs site-route resolution -----------------------------------------
+# Fumadocs site-route resolution
 #
 # Root-absolute links of the form ``/docs/<path>`` (English, served at the
 # site root) and ``/<locale>/docs/<path>`` (a non-default cohort locale) are

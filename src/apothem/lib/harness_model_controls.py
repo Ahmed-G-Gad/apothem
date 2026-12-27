@@ -27,11 +27,16 @@ __all__ = ["MODEL_CONTROLS", "ModelControls", "control_lines"]
 class ModelControls:
     """One harness's controls, as Markdown text fit for a table cell.
 
-    ``choice`` is an automatic model choice, or a mode that pairs a model that
-    plans with one that carries the plan out. ``subagent`` says which model, and
-    where documented which effort, a subagent runs on, first match first; "the
-    call" is the one that starts it. ``read`` is the day the pages were read, as
-    an ISO date.
+    Attributes:
+        effort: How the user sets the reasoning effort.
+        planning: How the user turns the tool's planning on.
+        choice: An automatic model choice, or a mode that pairs a model that plans with
+            one that carries the plan out.
+        subagent: Which model, and where documented which effort, a subagent runs on,
+            first match first; "the call" is the one that starts it.
+        read: The day the pages were read, as an ISO date.
+        page: The vendor page the entries come from. None when the adapter's standard
+            pin lists the sources.
     """
 
     effort: str | None

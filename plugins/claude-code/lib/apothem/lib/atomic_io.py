@@ -68,6 +68,10 @@ def write_bytes_atomically(path: Path, data: bytes) -> None:
     While a pytest test runs, a *path* in a protected folder of the account's
     real home is refused before anything is written (see
     :mod:`apothem.lib.home_write_guard`).
+
+    Args:
+        path: The file to write. A missing parent folder is created.
+        data: The whole new content.
     """
     home_write_guard.refuse_real_home_write(path, operation="write")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -95,6 +99,9 @@ def has_crlf(path: Path) -> bool:
 
     Such a file was saved on Windows, and a write keeps its line ends. False for
     one that mixes them, has none, is absent or cannot be read.
+
+    Args:
+        path: The file to look at, read as bytes.
     """
     try:
         data = path.read_bytes()
@@ -197,7 +204,7 @@ _TAIL_CHUNK = 64 * 1024
 def _settle_torn_tail(path: Path) -> None:
     """End *path* at a line break before a record is appended to it.
 
-    Every line :func:`append_line_durably` writes ends in ``\n``, so a final
+    Every line :func:`append_line_durably` writes ends in ``\\n``, so a final
     line without one was torn by a crash mid-append. A torn record (see
     :func:`_torn`) is cut off: the readers of both stores that append here
     drop such a final line anyway. Any other final line is ended instead: a
@@ -226,7 +233,7 @@ def _settle_torn_tail(path: Path) -> None:
 
 
 def _line_start(handle: BinaryIO, end: int) -> int:
-    """Return the offset just past the last ``\n`` before *end*, else ``0``."""
+    """Return the offset just past the last ``\\n`` before *end*, else ``0``."""
     position = end
     while position > 0:
         step = min(_TAIL_CHUNK, position)

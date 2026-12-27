@@ -286,6 +286,10 @@ def windows_short_path(path: Path) -> Path:
     volume, and returns 0 on failure; both leave *path* as given. Off Windows,
     and when the API cannot be reached, *path* is returned unchanged.
 
+    Args:
+        path: An existing file or folder. Windows has no short form for one that does
+            not exist.
+
     Returns:
         A path to the same file or folder.
     """

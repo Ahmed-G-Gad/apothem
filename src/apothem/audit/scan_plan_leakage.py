@@ -87,9 +87,7 @@ from _scan_lib import (
     walk_narrative_surfaces,
 )
 
-# ---------------------------------------------------------------------
 # Regex families (one per leakage category).
-# ---------------------------------------------------------------------
 
 # Stage labels: capitalised, followed by a digit. ``\bPhase\s+\d+\b`` is
 # narrow enough to skip natural-English "phase of the moon" prose.
@@ -182,9 +180,7 @@ _NARRATIVE_SUFFIXES = frozenset(
 )
 
 
-# ---------------------------------------------------------------------
 # Per-line scanners.
-# ---------------------------------------------------------------------
 
 
 def _scan_stage_labels(rel: str, lineno: int, line: str) -> list[Hit]:
@@ -385,9 +381,7 @@ def _scan_callback() -> WalkCallback:
     return _walk
 
 
-# ---------------------------------------------------------------------
 # Ad-hoc path-walking mode (fallback when inventory absent).
-# ---------------------------------------------------------------------
 
 
 def _iter_paths(root: Path, exclude_globs: list[str]) -> list[Path]:
@@ -436,9 +430,7 @@ def _scan_path_mode(root: Path, exclude_globs: list[str]) -> list[Hit]:
     return hits
 
 
-# ---------------------------------------------------------------------
 # CLI.
-# ---------------------------------------------------------------------
 
 
 def _emit_text(hits: list[Hit], stream: TextIO) -> None:

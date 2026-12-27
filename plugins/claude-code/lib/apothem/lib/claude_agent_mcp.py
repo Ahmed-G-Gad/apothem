@@ -121,6 +121,10 @@ def tool_entries(servers: Iterable[str]) -> list[str]:
     ``:`` and ``.`` written as ``_`` (``plugin:a:b`` becomes
     ``mcp__plugin_a_b__*``), so a name pasted from ``/mcp`` matches.
 
+    Args:
+        servers: Server names, as Claude Code lists them or already spelled as in a tool
+            name.
+
     Returns:
         One wildcard entry per distinct server; an empty list for no servers.
 
@@ -174,6 +178,12 @@ def claude_agent_text(source_path: Path) -> str:
 
 
 def _with_grants(text: str, agent: str) -> str:
+    """Return the agent file *text* with the granted servers in its ``tools`` line.
+
+    It comes back unchanged when *agent* has no grant, or when the line is
+    absent or in a form this cannot extend safely, such as a YAML list or an
+    anchor.
+    """
     servers = (_GRANTS.get() or {}).get(agent)
     if not servers:
         return text

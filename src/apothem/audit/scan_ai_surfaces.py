@@ -58,12 +58,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _scan_lib import load_inventory, read_text_safely
 
-# ---------------------------------------------------------------------------
 # The candidate-surface catalog, the canonical-section table, and the
 # status vocabularies live in ``ai_surface_catalog`` — pure declaration,
 # held apart from the scanning that reads it. Re-exported here because
 # this module is the entry point for the surface-coherence pass.
-# ---------------------------------------------------------------------------
 from apothem.audit.ai_surface_catalog import (
     ALL_SECTIONS_FOR_PRESENCE,
     CANDIDATE_SURFACES,
@@ -86,22 +84,18 @@ from apothem.audit.ai_surface_catalog import (
     SurfaceDescriptor,
 )
 
-# ---------------------------------------------------------------------------
 # The three result shapes live in ``ai_surface_model``: one surface's scan,
 # one pair's coherence verdict, and one authoring action. Shared with the
 # renderer, which is why they are not defined here.
-# ---------------------------------------------------------------------------
 from apothem.audit.ai_surface_model import (
     CoherenceVerdict,
     PlanAction,
     SurfaceScan,
 )
 
-# ---------------------------------------------------------------------------
 # Heading parsing and section detection live in ``ai_surface_parsing`` —
 # pure functions over strings, held apart from the scan state that reads
 # their verdict. Re-exported here; see ``__all__`` for the full facade.
-# ---------------------------------------------------------------------------
 from apothem.audit.ai_surface_parsing import (
     HeadingBlock,
     body_signature_count,
@@ -110,16 +104,12 @@ from apothem.audit.ai_surface_parsing import (
     parse_headings,
 )
 
-# ---------------------------------------------------------------------------
 # Emitting the JSON envelope and its markdown mirror lives in
 # ``ai_surface_render``. Presentation only: by the time it runs, every
 # verdict is settled. ``main`` is the only caller.
-# ---------------------------------------------------------------------------
 from apothem.audit.ai_surface_render import emit_json, render_markdown
 
-# ---------------------------------------------------------------------------
 # Per-surface scan.
-# ---------------------------------------------------------------------------
 
 
 def scan_surface(descriptor: SurfaceDescriptor, root: Path) -> SurfaceScan:
@@ -180,10 +170,8 @@ def scan_surface(descriptor: SurfaceDescriptor, root: Path) -> SurfaceScan:
     )
 
 
-# ---------------------------------------------------------------------------
 # Coherence map. For every ordered pair of present surfaces and every
 # shared section we record one verdict.
-# ---------------------------------------------------------------------------
 
 
 def section_present_in_scan(scan: SurfaceScan, slug: str) -> bool:
@@ -331,11 +319,9 @@ def build_coherence_map(scans: list[SurfaceScan]) -> dict[str, list[dict[str, st
     return coherence
 
 
-# ---------------------------------------------------------------------------
 # Authoring / refinement plan. One action item per surface; items name
 # the missing-section template, the present-but-drifted delta, or the
 # contradiction reconciliation path.
-# ---------------------------------------------------------------------------
 
 
 def template_for_section(section: CanonicalSection) -> str:
@@ -464,13 +450,9 @@ def build_authoring_plan(
     return actions
 
 
-# ---------------------------------------------------------------------------
 # JSON envelope.
-# ---------------------------------------------------------------------------
 
-# ---------------------------------------------------------------------------
 # Entry point.
-# ---------------------------------------------------------------------------
 
 
 def main(argv: list[str] | None = None) -> int:

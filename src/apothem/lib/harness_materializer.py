@@ -47,6 +47,9 @@ def defuse_sentinels(body: str) -> str:
     sentinel's opening ``<!--`` is written as the entity ``&lt;!--``: the text
     still reads the same, but it no longer matches the frozen sentinel strings.
 
+    Args:
+        body: Markdown that goes inside the managed block.
+
     Returns:
         The text without a live marker; *body* unchanged when it holds none.
     """
@@ -66,6 +69,9 @@ def wrap_managed_block(body: str) -> str:
     fence the body leaves open (a profile rule that opens one and never closes
     it) is closed on a line of its own (see :func:`_close_fence`), so the END
     sentinel never reads as code.
+
+    Args:
+        body: The block's Markdown, without markers.
 
     Returns:
         The BEGIN line, the cleaned body and the END line, with a final newline.
@@ -94,13 +100,16 @@ def trailing_fence(text: str) -> tuple[int, str] | None:
     """Return where the fenced code block *text* ends in opens, and its closing line.
 
     *text* is read as CommonMark reads it: every fence opener opens, one no
-    later line closes included (see :func:`_marker_lines`). The 1-based line
-    of the fence's opener, and a line that closes it: a run of the fence's
-    character as long as its opener, at the content column of the list item
-    the fence sits in. ``None`` when *text* ends in no fenced code block.
+    later line closes included (see :func:`_marker_lines`).
+
+    Args:
+        text: Markdown, as far as it goes.
 
     Returns:
-        ``(line, closing_line)``, or ``None``.
+        ``(line, closing_line)``: the 1-based line of the fence's opener, and a line
+        that closes it, which is a run of the fence's character as long as its opener,
+        at the content column of the list item the fence sits in. ``None`` when *text*
+        ends in no fenced code block.
 
     Example:
         >>> trailing_fence("intro\\n~~~~py\\nx = 1\\n")
@@ -303,7 +312,7 @@ class _Lines:
 
 
 def _one_ending(text: str) -> str:
-    """Return *text* without a byte order mark at offset 0, each line ending a ``\n``."""
+    """Return *text* without a byte order mark at offset 0, each line ending a ``\\n``."""
     body = text.removeprefix(_BOM)
     if "\r" not in body:
         return body
@@ -313,8 +322,11 @@ def _one_ending(text: str) -> str:
 def numbered_lines(text: str) -> list[str]:
     """Return the lines of *text*, numbered as :func:`whole_blocks` numbers them.
 
-    Split at ``\n``, ``\r\n`` and ``\r``, without their line endings; a byte
+    Split at ``\\n``, ``\\r\\n`` and ``\\r``, without their line endings; a byte
     order mark at offset 0 is no part of the first line.
+
+    Args:
+        text: Text with any mix of line endings.
 
     Returns:
         The lines in order; an empty list for empty text.
@@ -333,7 +345,13 @@ def numbered_lines(text: str) -> list[str]:
 class _Marker:
     """A marker line Apothem could have written, and whether it is in a block.
 
-    ``line`` is its 0-based line; ``start`` and ``end`` are offsets in the text.
+    Attributes:
+        marker: The marker's text, :data:`APOTHEM_BLOCK_BEGIN` or
+            :data:`APOTHEM_BLOCK_END`.
+        start: The offset in the text where the marker line starts.
+        end: The offset where it ends.
+        paired: True for the two markers of a whole block.
+        line: Its 0-based line.
     """
 
     marker: str
@@ -345,7 +363,14 @@ class _Marker:
 
 @dataclass(frozen=True)
 class _Fence:
-    """An open fenced code block: its character, run length, column and line."""
+    """An open fenced code block.
+
+    Attributes:
+        char: The character of its run, a backtick or ``~``.
+        length: How many of them open it. A closing run is at least as long.
+        column: The column its content is measured from.
+        line: The 0-based line of its opener.
+    """
 
     char: str
     length: int
@@ -502,9 +527,11 @@ def _columns(text: str, content: str) -> int:
 
 @dataclass(frozen=True)
 class _Closers:
-    """The closing runs of one character at one indent: run lengths, ascending.
+    """The closing runs of one character at one indent.
 
-    ``last[k]`` is the last line of the runs at least ``lengths[k]`` long.
+    Attributes:
+        lengths: The run lengths that occur, ascending.
+        last: ``last[k]`` is the last line of the runs at least ``lengths[k]`` long.
     """
 
     lengths: list[int]
@@ -546,20 +573,25 @@ def _candidate_pairs(lines: _Lines) -> dict[int, int]:
 class _MarkdownState:
     """The CommonMark code-block state of a scan, one line at a time.
 
-    Tracks fenced code (with the column of the list item it sits in), indented
-    code, the content columns of the open list items, and whether a paragraph
-    is open (``can_interrupt`` is False then), which is all that decides
-    whether a line is code. *ahead* tells which fence openers a later line
-    closes: one that no later line closes opens nothing (its line is text);
-    with ``None``, every fence opener opens, as in CommonMark (see
-    :func:`_marker_lines`). ``empty_item`` is True while the innermost list
-    item has nothing after its bullet yet.
-    ``para_column`` is the content column of the list item that holds the open
-    paragraph (0 outside a list, :data:`_QUOTED` in a block quote). Only a line
-    indented that far stays in that item, so only such a line is held to the
-    rules for a line under a paragraph; a line left of it goes on the
-    paragraph lazily (CommonMark), and the column stays for the lines after
-    it.
+    What is tracked is all that decides whether a line is code: fenced code,
+    indented code, the open list items, and whether a paragraph is open.
+
+    Attributes:
+        lines: The text being scanned.
+        ahead: Which fence openers a later line closes. One that no later line closes
+            opens nothing (its line is text). With ``None``, every fence opener opens,
+            as in CommonMark (see :func:`_marker_lines`).
+        fence: The open fenced code block, if there is one.
+        code_column: The column of the open indented code block, or None outside one.
+        items: The content columns of the open list items, the outermost first.
+        can_interrupt: False while a paragraph is open.
+        empty_item: True while the innermost list item has nothing after its bullet yet.
+        para_column: The content column of the list item that holds the open paragraph
+            (0 outside a list, :data:`_QUOTED` in a block quote). Only a line indented
+            that far stays in that item, so only such a line is held to the rules for a
+            line under a paragraph. A line left of it goes on the paragraph lazily
+            (CommonMark), and the column stays for the lines after it.
+        raw_html: True inside a block of raw HTML.
     """
 
     lines: _Lines
@@ -949,12 +981,13 @@ def _may_interrupt(bullet: str, after: str) -> bool:
 class _Scan:
     """What one reading of a text found.
 
-    ``markers`` are the marker lines outside code, in order. ``hidden`` is the
-    line of a BEGIN marker outside code whose END marker reads as code with
-    another BEGIN/END pair after it (rule 3): no block is certain then.
-    ``places`` maps each marker line of a candidate pair (see
-    :func:`_candidate_pairs`) the reading went through to what it read as, and
-    the line of the fence holding it when that is fenced code.
+    Attributes:
+        markers: The marker lines outside code, in order.
+        hidden: The line of a BEGIN marker outside code whose END marker reads as code
+            with another BEGIN/END pair after it (rule 3): no block is certain then.
+        places: For each marker line of a candidate pair (see :func:`_candidate_pairs`)
+            the reading went through, what it read as, and the line of the fence holding
+            it when that is fenced code.
     """
 
     markers: list[_Marker]
@@ -1167,10 +1200,13 @@ class MarkerPlace(enum.Enum):
 
 @dataclass(frozen=True)
 class MarkerLine:
-    """One marker line: its 1-based line, what it reads as, and its fence.
+    """One marker line, and what it reads as.
 
-    ``fence`` is the 1-based line of the fence that opens the code block
-    holding it, for :attr:`MarkerPlace.FENCE`; otherwise ``None``.
+    Attributes:
+        line: Its 1-based line.
+        place: What the line reads as.
+        fence: The 1-based line of the fence that opens the code block holding it, for
+            :attr:`MarkerPlace.FENCE`; otherwise ``None``.
     """
 
     line: int
@@ -1182,9 +1218,12 @@ class MarkerLine:
 class UncertainPair:
     """A BEGIN marker line whose next marker line is an END, in no whole block.
 
-    ``split`` is True for the pair rule 3 fired on: its BEGIN marker is
-    outside code, its END marker reads as code, and another pair follows, so
-    either pair can be Apothem's block.
+    Attributes:
+        begin: The BEGIN marker line.
+        end: The END marker line.
+        split: True for the pair rule 3 fired on: its BEGIN marker is outside code, its
+            END marker reads as code, and another pair follows, so either pair can be
+            Apothem's block.
     """
 
     begin: MarkerLine
@@ -1213,6 +1252,9 @@ def uncertain_pairs(text: str) -> list[UncertainPair]:
     code block of the operator's that a later fence closes is one; so is a
     pair the operator quotes in code. An install that recorded a block in the
     file leaves it as it is (see :func:`merge_managed_block`).
+
+    Args:
+        text: The whole anchor file.
 
     Returns:
         The pairs in file order; empty when *text* holds a whole block or no pair.
@@ -1243,6 +1285,9 @@ def quoted_blocks(text: str) -> list[tuple[int, int]]:
     install record led to. Empty when *text* holds no whole block (see
     :func:`uncertain_pairs`).
 
+    Args:
+        text: The whole anchor file.
+
     Returns:
         The BEGIN and END line of each such pair, in ascending order.
     """
@@ -1266,6 +1311,9 @@ def lone_begins(text: str) -> list[int]:
     holds a whole block: a BEGIN marker beside one is the stray marker
     :func:`has_stray_begin` reports.
 
+    Args:
+        text: The whole anchor file.
+
     Returns:
         The line numbers in ascending order.
     """
@@ -1282,13 +1330,15 @@ def lone_begins(text: str) -> list[int]:
 def uncertain_block(text: str) -> tuple[int, int | None] | None:
     """Return where *text* holds a marker pair no rule can place, if it does.
 
-    The 1-based line of the first BEGIN marker :func:`uncertain_pairs` names,
-    and the 1-based line of the fence that holds it, or that hides its END
-    marker when rule 3 fired on it (``None`` when no fence does). ``None``
-    when *text* holds a whole block or no such pair.
+    Args:
+        text: The whole anchor file.
 
     Returns:
-        ``(begin_line, fence_line)``, or ``None``.
+        ``(begin_line, fence_line)``: the 1-based line of the first BEGIN marker
+        :func:`uncertain_pairs` names, and the 1-based line of the fence that holds it,
+        or that hides its END marker when rule 3 fired on it (``None`` when no fence
+        does). ``None`` in place of the pair when *text* holds a whole block or no such
+        pair.
     """
     found = uncertain_pairs(text)
     if not found:
@@ -1352,6 +1402,9 @@ def complete_managed_block(text: str) -> str | None:
     two read as a whole block (see :func:`_marker_lines`), so the text between
     them is taken for the block.
 
+    Args:
+        text: The whole anchor file.
+
     Returns:
         The block's text with both marker lines, or ``None``.
     """
@@ -1397,6 +1450,9 @@ def extract_managed_block(text: str) -> str | None:
     (an uninstall names the file; an install keeps the text). Nothing removes
     or replaces that region. ``None`` only when no begin sentinel is present.
 
+    Args:
+        text: The whole anchor file.
+
     Returns:
         The block, the open-ended region after a lone BEGIN marker, or ``None``.
     """
@@ -1413,6 +1469,9 @@ def extract_managed_block(text: str) -> str | None:
 
 def split_bom(text: str) -> tuple[str, str]:
     """Split *text* into its byte order mark at offset 0 and the rest.
+
+    Args:
+        text: The whole file, decoded without dropping the mark.
 
     Returns:
         The mark, or ``""`` when *text* starts with none, and what follows it.
@@ -1597,6 +1656,11 @@ def remove_managed_block(existing: str, *, own_head: bool = True) -> str:
     A byte order mark at offset 0 stays in front of what is left, and goes
     with the file when nothing else is left.
 
+    Args:
+        existing: The whole anchor file.
+        own_head: The frontmatter directly above the block is Apothem's, so it goes too.
+            Pass False for any file that is not one of Apothem's own rules files.
+
     Returns:
         The operator's text, ``""`` when nothing else is left, or *existing* itself when
         it holds no whole block.
@@ -1644,13 +1708,25 @@ def _remove_block(existing: str, *, own_head: bool = True) -> str:
 class MarkdownProfileFields:
     """The profile fields the Markdown-output adapters render into their body.
 
-    Carries the full identity (name/role/email/website/github), both
-    preference scalars (language/style), the seriousness band, the rules
-    list (+ its pre-rendered block), the opted-in enforcement flags, the
-    orchestration block, the work-setting blocks and the user's standing
-    instructions. The
-    optional fields default to absent so an empty profile renders cleanly; the
-    projection seam omits any field with no value.
+    An optional field that the profile leaves out is None or empty, so an empty
+    profile renders cleanly: the projection omits any field with no value.
+
+    Attributes:
+        name: The user's name.
+        role: What the user does.
+        language: The main programming language, in lower case.
+        rules: The user's own rules, one text each.
+        seriousness: How strict the work is, from the profile's ``seriousness`` setting.
+        extra_rules_block: *rules* rendered as one Markdown block, or an empty string.
+        style: The answer style from the profile's preferences.
+        email: The user's address for contact lines.
+        website: The user's website.
+        github: The user's GitHub account.
+        enforcement: The opted-in enforcement flags, by name.
+        orchestration: The settings for delegating work.
+        settings: The work-setting blocks, by block name, each a mapping of setting to
+            value.
+        instructions: Where the user's standing instructions are and who gets them.
     """
 
     name: str
@@ -1675,6 +1751,10 @@ def extract_markdown_fields(profile: dict[str, Any]) -> MarkdownProfileFields:
     The defaults are delegated to the canonical profile model so Markdown
     helpers and schema-backed profile loading cannot drift. Accepts either a
     raw profile dict or a ``CanonicalProfile.for_harness`` projection.
+
+    Args:
+        profile: A raw profile, or a ``CanonicalProfile.for_harness`` projection.
+            Neither is changed.
 
     Returns:
         The fields with every default filled in; ``role``, ``language``, ``email``,

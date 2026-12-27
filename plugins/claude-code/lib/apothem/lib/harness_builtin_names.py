@@ -361,6 +361,10 @@ def reserved_names(harness: str, entry: InstallEntry) -> frozenset[str]:
     one of those installs writes the same folders, so it leaves out the names
     of all of them. Any other entry leaves out *harness*'s own names.
 
+    Args:
+        harness: The registry id of the harness that installs.
+        entry: The manifest entry being installed.
+
     Returns:
         The skill and command names to leave out; empty when none are reserved.
     """

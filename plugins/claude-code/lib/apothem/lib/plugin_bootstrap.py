@@ -55,19 +55,12 @@ _LAST_BOOTSTRAPPED_ROOT: Path | None = None
 def bootstrap_syspath(plugin_root: Path) -> None:
     """Idempotently prepend the bundled engine to ``sys.path``.
 
-    After this call, ``import apothem`` and ``import apothem_lib`` resolve
-    from ``<plugin_root>/lib`` and any vendored third-party dependency
-    resolves from ``<plugin_root>/lib/apothem/_vendor`` ahead of a
-    system-installed copy — the plugin tree is self-contained.
-
-    Pre-conditions:
-        ``plugin_root`` exists and contains a ``lib/`` directory.
-
-    Post-conditions:
-        ``str(lib_dir)`` is present at ``sys.path[0]``. When the vendor
-        directory exists, ``str(vendor_dir)`` is present at ``sys.path[0]``
-        ahead of ``lib_dir`` (vendor precedence). Repeated calls add no
-        duplicate entries.
+    After this call, ``import apothem`` and ``import apothem_lib`` resolve from
+    ``<plugin_root>/lib`` and any vendored third-party dependency resolves from
+    ``<plugin_root>/lib/apothem/_vendor`` ahead of a system-installed copy — the
+    plugin tree is self-contained. The vendored folder, when it exists, comes
+    first on ``sys.path`` and ``lib`` right after it. A second call adds
+    nothing.
 
     Args:
         plugin_root: The plugin tree root containing ``.claude-plugin/``

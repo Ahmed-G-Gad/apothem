@@ -702,6 +702,11 @@ class LearningCycle:
 def lessons_path(data_home: DataHome, agent: str | None = None) -> Path:
     """Return the lessons file for *agent* (``None`` is the main conversation).
 
+    Args:
+        data_home: The workspace's data folders.
+        agent: The subagent whose lessons they are, by its kebab-case name. ``None`` is
+            the main conversation.
+
     Returns:
         The file's path, whether or not it exists.
 

@@ -13,9 +13,7 @@
 # command's Output table. Standalone invocations still emit the manifest with
 # `downstream: "none (standalone invocation)"` — terminal-ness is never silent.
 
-# -----------------------------------------------------------------------------
 # Field-level schema
-# -----------------------------------------------------------------------------
 
 command:
   type: string
@@ -481,9 +479,7 @@ research:
     stages reuse the manifest's common fields with their own stage names; this
     block holds what is specific to a research suite.
 
-# -----------------------------------------------------------------------------
 # Worked example
-# -----------------------------------------------------------------------------
 #
 # command: plan-spec
 # repository: apothem

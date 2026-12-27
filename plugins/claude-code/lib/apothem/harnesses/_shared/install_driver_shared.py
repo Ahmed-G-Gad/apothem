@@ -183,7 +183,7 @@ def check_resolved_target(
     return None
 
 
-# --- backups -----------------------------------------------------------------
+# Backups
 
 _HOME_NAMESPACE: ContextVar[bool] = ContextVar(
     "apothem_home_backup_namespace", default=False
@@ -244,7 +244,7 @@ def home_backup_relative(target: Path, boundary_root: Path) -> Path | None:
     return Path(HOME_BACKUP_SEGMENT) / relative
 
 
-# --- held targets ------------------------------------------------------------
+# Held targets
 
 
 def retained_result(
@@ -279,7 +279,7 @@ def _unreadable_result(
     )
 
 
-# --- the gate ----------------------------------------------------------------
+# The gate
 
 
 @dataclass

@@ -16,6 +16,10 @@ def error_text(exc: BaseException) -> str:
     Only the doubling goes: a control character in a file name stays escaped, so
     a message cannot move the cursor of the terminal that prints it.
 
+    Args:
+        exc: The error to word. Only an :class:`OSError` names paths; any other gives
+            its plain text.
+
     Example:
         >>> print(error_text(PermissionError(13, "Permission denied", r"C:\a\b")))
         [Errno 13] Permission denied: 'C:\a\b'

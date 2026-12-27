@@ -110,9 +110,7 @@ def _parts_inside(root: Path, path: Path) -> tuple[str, ...]:
     return parts
 
 
-# ---------------------------------------------------------------------------
 # The public reads
-# ---------------------------------------------------------------------------
 
 
 def open_project_file(root: Path, path: Path) -> BinaryIO:
@@ -161,9 +159,7 @@ def read_project_text(root: Path, path: Path) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
-# ---------------------------------------------------------------------------
 # POSIX
-# ---------------------------------------------------------------------------
 
 if sys.platform != "win32":
     # The errors an O_NOFOLLOW open gives for a link at the last level: ELOOP,
@@ -300,9 +296,7 @@ if sys.platform != "win32":
             raise
 
 
-# ---------------------------------------------------------------------------
 # Windows
-# ---------------------------------------------------------------------------
 
 if sys.platform == "win32":
     import ctypes

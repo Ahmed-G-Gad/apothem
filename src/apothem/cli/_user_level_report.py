@@ -104,7 +104,7 @@ def is_project_scope(adapter: object) -> bool:
     return callable(getattr(adapter, "resolve_output_path", None))
 
 
-# --- the ledger as holders see it -------------------------------------------
+# The ledger as holders see it
 
 
 @dataclass(frozen=True)
@@ -240,7 +240,7 @@ def ledger_holders() -> Callable[[Path], Sequence[str]] | None:
     return holders
 
 
-# --- disclosure at install, update and dry run ------------------------------
+# Disclosure at install, update and dry run
 
 
 def shared_folders(
@@ -300,7 +300,7 @@ def _registry_path(path: str) -> Path:
     return user_home() / path[2:].rstrip("/")
 
 
-# --- uninstall ---------------------------------------------------------------
+# Uninstall
 
 
 @dataclass(frozen=True)
@@ -424,7 +424,7 @@ def uninstall_advisories(
     return advisories
 
 
-# --- verify ------------------------------------------------------------------
+# Verify
 
 
 def verify_hint(

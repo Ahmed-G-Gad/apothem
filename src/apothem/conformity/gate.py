@@ -569,7 +569,7 @@ PROG: Final[str] = "conformity-gate"
 STRICT_ENV: Final[str] = "APOTHEM_CONFORMITY_STRICT"
 _STRICT_TRUTHY: Final[frozenset[str]] = frozenset({"1", "true", "yes", "on"})
 
-# --- Corpus per-Write runner: blocking vs advisory classification -----------
+# Corpus per-Write runner: blocking vs advisory classification
 #
 # The ``--all-perwrite`` mode routes every git-tracked file through every
 # per-Write matcher in ``GREP_MODULES`` (the corpus counterpart to the

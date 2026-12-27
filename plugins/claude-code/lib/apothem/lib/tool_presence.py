@@ -68,11 +68,16 @@ Signal = Literal["executable", "app", "config-home", "not-applicable"]
 class ConfigHome:
     """One config folder or file a tool keeps in the user's home.
 
-    ``env`` names the variable that moves it (its value replaces ``default``
-    when set and not blank). ``literal_tilde`` keeps a leading ``~`` in that
-    value as written, as Codex reads ``CODEX_HOME``. ``expand_vars`` drops
-    surrounding blanks and expands variable references in that value first, as
-    Hermes reads ``HERMES_HOME``.
+    Attributes:
+        default: Where the tool keeps it, starting with a path token.
+        kind: ``dir`` or ``file``.
+        env: The variable that moves it. Its value replaces ``default`` when set and not
+            blank.
+        platforms: The platforms the entry holds for.
+        literal_tilde: Keep a leading ``~`` in that value as written, as Codex reads
+            ``CODEX_HOME``.
+        expand_vars: Drop surrounding blanks and expand variable references in that
+            value first, as Hermes reads ``HERMES_HOME``.
     """
 
     default: str
@@ -85,7 +90,18 @@ class ConfigHome:
 
 @dataclass(frozen=True)
 class PresenceSpec:
-    """The probes for one harness, as ``harness-presence.yaml`` lists them."""
+    """The probes for one harness, as ``harness-presence.yaml`` lists them.
+
+    Attributes:
+        harness_id: The public id of the harness.
+        not_applicable: The harness has no tool to look for, so it always counts as
+            present.
+        executables: The command names to look for on ``PATH``.
+        app_paths: Platform -> the places an application is installed in.
+        config_homes: The folders and files the tool keeps in the home.
+        evidence: Where the vendor documents the probes.
+        clarify: What is still unknown about them.
+    """
 
     harness_id: str
     not_applicable: bool
@@ -100,10 +116,14 @@ class PresenceSpec:
 class ToolPresence:
     """What :func:`probe` found for one harness.
 
-    ``signal`` is the probe that hit (``None`` when none did); ``detail`` says
-    what it found; ``looked_for`` lists every probe tried, for the message a
-    skip or refusal prints. ``fallback_only`` is true when only the config
-    home was found for a harness whose pin documents no stronger signal.
+    Attributes:
+        harness_id: The public id of the harness.
+        present: True when a probe hit.
+        signal: The probe that hit, or ``None`` when none did.
+        detail: What it found.
+        looked_for: Every probe tried, for the message a skip or refusal prints.
+        fallback_only: True when only the config home was found, for a harness whose pin
+            documents no stronger signal.
     """
 
     harness_id: str
@@ -167,6 +187,11 @@ def _str_tuple(harness_id: str, key: str, value: object) -> tuple[str, ...]:
 
 
 def _parse_config_home(harness_id: str, raw: object) -> ConfigHome:
+    """Return one ``config_homes`` entry of *harness_id*, checked field by field.
+
+    Raises:
+        ValueError: A field is missing or has a value the file may not hold.
+    """
     if not isinstance(raw, Mapping):
         raise ValueError(f"{PRESENCE_FILENAME}: {harness_id}: bad config_homes entry")
     entry = cast("Mapping[str, Any]", raw)
@@ -199,6 +224,11 @@ def _parse_config_home(harness_id: str, raw: object) -> ConfigHome:
 
 
 def _parse_spec(harness_id: str, raw: object) -> PresenceSpec:
+    """Return the probes of *harness_id*, checked field by field.
+
+    Raises:
+        ValueError: A field is missing or has a value the file may not hold.
+    """
     if not isinstance(raw, Mapping):
         raise ValueError(f"{PRESENCE_FILENAME}: {harness_id} must be a mapping")
     entry = cast("Mapping[str, Any]", raw)

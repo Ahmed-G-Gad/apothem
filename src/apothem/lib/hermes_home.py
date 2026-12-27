@@ -62,6 +62,9 @@ def _source(home: Path) -> tuple[str, str] | None:
 def hermes_home(home: Path) -> Path:
     """Return the Hermes home for a user whose home folder is *home*.
 
+    Args:
+        home: The user's home folder, which holds the default folder.
+
     Returns:
         The folder a setting names, made absolute, or the platform's default:
         ``AppData/Local/hermes`` on Windows and ``.hermes`` elsewhere, under *home*.
@@ -79,6 +82,9 @@ def hermes_home(home: Path) -> Path:
 def hermes_home_note(home: Path) -> str | None:
     """Return the warning for a relative value that decides the Hermes home.
 
+    Args:
+        home: The user's home folder.
+
     Returns:
         The warning text, or None when the default applies or the value is a full path.
     """
@@ -88,6 +94,9 @@ def hermes_home_note(home: Path) -> str | None:
 
 def hermes_home_problem(home: Path) -> str | None:
     """Say why the Hermes home is too wide to install into, else ``None``.
+
+    Args:
+        home: The user's home folder.
 
     Returns:
         The reason an install would claim a whole home or drive, or None.
@@ -116,6 +125,9 @@ def unread_hermes_home(home: Path) -> Path | None:
     That is on native Windows with ``HERMES_HOME`` unset: Hermes reads only
     ``%LOCALAPPDATA%\\hermes`` there. With the variable set, or on another
     platform, the folder can be a home the user chose, so it is not returned.
+
+    Args:
+        home: The user's home folder.
 
     Returns:
         The folder's path, whether or not it exists, or None.

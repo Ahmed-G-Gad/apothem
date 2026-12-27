@@ -885,7 +885,7 @@ def _result_dicts(
 def detail_paths(result: MaterializationResult, key: str) -> list[str]:
     """Return the paths *result*'s ``detail`` joins under *key*.
 
-    Only ``\n`` separates them, as a file name may hold other line breaks.
+    Only ``\\n`` separates them, as a file name may hold other line breaks.
     """
     return [path for path in result.detail.get(key, "").split("\n") if path]
 

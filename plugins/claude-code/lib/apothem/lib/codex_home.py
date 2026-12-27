@@ -21,6 +21,9 @@ from pathlib import Path
 def codex_home(home: Path) -> Path:
     """Return the Codex home for a user whose home folder is *home*.
 
+    Args:
+        home: The user's home folder, which holds the default folder.
+
     Returns:
         ``CODEX_HOME`` made absolute when it is set, else ``.codex`` under *home*.
     """

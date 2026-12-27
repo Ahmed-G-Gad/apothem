@@ -115,7 +115,12 @@ class AdoptionItem:
 
 @dataclass(frozen=True)
 class AdoptionFailure:
-    """One source that could not be read, copied or removed, and why."""
+    """One source that could not be read, copied or removed.
+
+    Attributes:
+        path: The source.
+        reason: Why, in the system's words.
+    """
 
     path: Path
     reason: str
@@ -217,6 +222,9 @@ def _claude_home(environ: Mapping[str, str], home: Path) -> Path:
 def git_root(base: Path) -> Path | None:
     """Return the nearest folder at or above *base* that holds a ``.git`` entry.
 
+    Args:
+        base: The folder to start from; it need not exist.
+
     Returns:
         The folder with links resolved, or ``None`` outside a git repository.
 
@@ -236,6 +244,9 @@ def main_repository_root(base: Path) -> Path:
 
     That is the root of the main checkout, which every subfolder and linked
     worktree of a repository shares, or *base* itself outside git.
+
+    Args:
+        base: Any folder of the project.
 
     Returns:
         The folder's absolute path with links resolved.
@@ -515,6 +526,7 @@ def _cell(value: object) -> str:
 
 
 def _table(items: Sequence[AdoptionItem], folder: Path) -> list[str]:
+    """Return the Markdown table of *items*, with each copy named from *folder*."""
     lines = ["| Kind | From | Source | Copy |", "|---|---|---|---|"]
     for item in items:
         # An earlier adoption's copy sits in a sibling folder: ../<date>/...
@@ -527,6 +539,7 @@ def _table(items: Sequence[AdoptionItem], folder: Path) -> list[str]:
 
 
 def _failure_lines(failures: Sequence[AdoptionFailure]) -> list[str]:
+    """Return the report's section on the sources that failed."""
     return [
         f"### Failed ({len(failures)})",
         "",
@@ -581,6 +594,7 @@ def render_run(outcome: AdoptionOutcome, *, run: int = 1) -> str:
 
 
 def _report_header(day: date) -> str:
+    """Return the opening of a new adoption report for *day*."""
     return "\n".join(
         [
             f"# Adopted work, {day.isoformat()}",

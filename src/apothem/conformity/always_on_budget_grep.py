@@ -97,9 +97,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Final
 
-# ---------------------------------------------------------------------------
 # Module identity
-# ---------------------------------------------------------------------------
 
 GREP_NAME: Final[str] = "always-on-budget-grep"
 RULE_ANCHOR: Final[str] = "D1 token-budget-discipline §Always-on body budget"
@@ -107,9 +105,7 @@ EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
 STDIN_FLAG: Final[str] = "--stdin"
 
-# ---------------------------------------------------------------------------
 # Budget constants
-# ---------------------------------------------------------------------------
 
 # The rule names the ceiling MAX_SUBSTANTIVE_WORDS: the counted unit is a
 # whitespace-separated word (see COUNT_UNIT). MAX_SUBSTANTIVE_TOKENS is kept
@@ -187,9 +183,7 @@ PROBE_CEILINGS: Final[dict[str, int]] = {
     **dict.fromkeys(DOCS_PROBE_PATHS, MAX_DOCS_PATH_LOADED_BYTES),
 }
 
-# ---------------------------------------------------------------------------
 # Region-exclusion markers
-# ---------------------------------------------------------------------------
 
 FRONTMATTER_DELIM: Final[str] = "---"
 BINDINGS_HEADING_PREFIX: Final[str] = "## Bindings"

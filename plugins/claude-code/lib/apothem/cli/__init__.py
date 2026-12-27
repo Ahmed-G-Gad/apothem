@@ -292,9 +292,7 @@ def __dir__() -> list[str]:
     return sorted({*globals(), *_LAZY_EXPORTS})
 
 
-# -----------------------------------------------------------------------
 # Top-level group.
-# -----------------------------------------------------------------------
 
 
 @click.group(cls=RootGroup, context_settings=_CONTEXT)

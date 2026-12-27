@@ -90,9 +90,7 @@ def is_link(info: os.stat_result) -> bool:
     return bool(getattr(info, "st_reparse_tag", 0) & NAME_SURROGATE_TAG_BIT)
 
 
-# ---------------------------------------------------------------------------
 # Skip log
-# ---------------------------------------------------------------------------
 
 _skip_root: Path | None = None
 # Other spellings of a root, such as the path the operator typed before it was
@@ -192,9 +190,7 @@ def take_skipped_paths() -> list[str]:
     return _shown(root, noted)
 
 
-# ---------------------------------------------------------------------------
 # Listing a folder without following links
-# ---------------------------------------------------------------------------
 
 
 def _entry_kind(entry: os.DirEntry[str]) -> EntryKind | None:
@@ -356,9 +352,7 @@ def list_real_entries(
     return kept
 
 
-# ---------------------------------------------------------------------------
 # Fixed paths
-# ---------------------------------------------------------------------------
 
 
 def _last_level(root: Path, path: Path) -> os.stat_result | None:

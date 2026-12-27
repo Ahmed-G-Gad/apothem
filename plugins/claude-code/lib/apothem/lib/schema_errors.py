@@ -16,13 +16,16 @@ from jsonschema import Draft202012Validator
 def format_schema_errors(validator: Draft202012Validator, data: object) -> str | None:
     """Return the joined validation-error message for *data*, or ``None``.
 
-    Collects every error the *validator* reports for *data*, orders them by
-    instance ``path`` so the joined message is deterministic, and joins the
-    per-error messages with ``; ``. Returns ``None`` when *data* satisfies the
-    schema, so a caller can raise only on a truthy result.
+    Every error is reported, ordered by instance ``path`` so the joined message
+    is deterministic.
+
+    Args:
+        validator: The validator, built for the schema.
+        data: The document to check.
 
     Returns:
-        One line of messages, or ``None``.
+        The per-error messages joined with ``; ``, or ``None`` when *data* satisfies the
+        schema.
     """
     # Type-stable sort key: an error path mixes str mapping keys with int
     # array indices, and comparing those directly raises TypeError.

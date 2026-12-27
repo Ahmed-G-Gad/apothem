@@ -143,9 +143,7 @@ class Claim:
     semantic_equivalence_tokens: tuple[str, ...]
 
 
-# ---------------------------------------------------------------------------
 # Minimal YAML claim-list parser
-# ---------------------------------------------------------------------------
 # A constrained parser targeting the canonical fixture shape
 # (`tests/fixtures/multi-surface-claims.yaml`). Avoiding a third-party
 # dependency keeps the validator hot-loadable from the orchestrator without
@@ -251,9 +249,7 @@ def _strip_quotes(value: str) -> str:
     return value
 
 
-# ---------------------------------------------------------------------------
 # Surface analysis
-# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -372,9 +368,7 @@ def _adr_dir_populated() -> bool:
     )
 
 
-# ---------------------------------------------------------------------------
 # Public check entry point
-# ---------------------------------------------------------------------------
 
 
 def _evaluate_claim(

@@ -99,7 +99,13 @@ class AuditorError(ValueError):
 
 @dataclass(frozen=True)
 class Location:
-    """Where a finding was found."""
+    """Where a finding was found.
+
+    Attributes:
+        path: The file, as the caller passed it.
+        line: The 1-based line, or None when the finding is about the whole file.
+        column: The 1-based column, or None when only the line is known.
+    """
 
     path: str
     line: int | None = None
@@ -121,7 +127,17 @@ class Location:
 
 @dataclass(frozen=True)
 class Finding:
-    """A single advisory finding, shared by all three auditor capabilities."""
+    """A single advisory finding, shared by all three auditor capabilities.
+
+    Attributes:
+        id: What was found, such as ``secret-jwt`` or ``config-malformed``. One id
+            covers every finding of that kind.
+        category: Which of the auditor's capabilities reports it.
+        severity: How urgent it is: ``HIGH``, ``MEDIUM`` or ``LOW``.
+        location: Where it is.
+        message: What is wrong, without the secret itself.
+        next_step: What the user can do about it.
+    """
 
     id: str
     category: Category
@@ -150,8 +166,11 @@ class Finding:
 class SecretPattern:
     """One entry in the closed secret-pattern catalog."""
 
+    #: What the pattern finds, used in the finding's id.
     label: str
+    #: The regular expression, compiled once per pattern.
     match_rule: str
+    #: The severity of each finding this pattern gives.
     severity: Severity = "HIGH"
     #: When ``True`` the rule is the Shannon-entropy heuristic, not a literal regex
     #: match; the detector applies the entropy gate and placeholder suppression.
@@ -220,7 +239,13 @@ _ENTROPY_THRESHOLD: Final[float] = 4.5
 
 @dataclass(frozen=True)
 class Findings:
-    """The result of an audit run — the schema-shaped output contract."""
+    """The result of an audit run — the schema-shaped output contract.
+
+    Attributes:
+        findings: Every finding, in path, line, category and id order.
+        strict: True when the caller asked for findings to fail the run. The findings
+            themselves are the same either way.
+    """
 
     findings: tuple[Finding, ...]
     strict: bool
@@ -254,6 +279,12 @@ class PrAuditInput:
     The caller hands the auditor the set of changed configuration paths plus
     repository context (branch, base ref, repo identity); the auditor returns
     the same :class:`Findings` shape the standalone CLI produces.
+
+    Attributes:
+        changed_paths: The configuration files the change touches.
+        repo_context: The branch, the base ref and the repository's identity, by name.
+            Empty when the caller has none.
+        strict: Findings fail the run. By default they are only reported.
     """
 
     changed_paths: tuple[Path, ...]
@@ -323,7 +354,7 @@ def _looks_like_placeholder(token: str) -> bool:
     return any(hint in lowered for hint in _PLACEHOLDER_HINTS)
 
 
-# --- Capability 1: configuration-file scanning ------------------------------
+# Capability 1: configuration-file scanning
 
 
 def scan_config(
@@ -387,11 +418,11 @@ class _ParseError(Exception):
     def __init__(self, message: str, line: int | None = None) -> None:
         """Record the parse failure and, where the parser reported one, its line.
 
-        Pre-conditions: ``message`` is the underlying parser's error text.
-        Post-conditions: ``line`` is the 1-based line the parser blamed, or
-        ``None`` when the format gave no position — so a caller renders a
-        located error where possible and a bare one otherwise, never a
-        fabricated line number.
+        Args:
+            message: The underlying parser's error text.
+            line: The 1-based line the parser blamed, or None when the format gave no
+                position. A caller then reports the file without a line, and makes none
+                up.
         """
         super().__init__(message)
         self.line = line
@@ -430,7 +461,7 @@ def _parse_structure(text: str, suffix: str) -> object:
     return {"_raw": text}
 
 
-# --- Capability 2: secret-pattern detection ---------------------------------
+# Capability 2: secret-pattern detection
 
 
 def detect_secrets(path: Path, text: str) -> list[Finding]:
@@ -488,7 +519,7 @@ def _matched_by_named_pattern(token: str) -> bool:
     )
 
 
-# --- Capability 3: rule-based conformance -----------------------------------
+# Capability 3: rule-based conformance
 
 
 def run_conformance(path: Path, structure: object) -> list[Finding]:
@@ -539,7 +570,7 @@ def _iter_string_values(structure: object) -> Iterable[str]:
             yield from _iter_string_values(item)
 
 
-# --- Top-level audit + integration contracts --------------------------------
+# Top-level audit + integration contracts
 
 
 def _audit_path(path: Path) -> list[Finding]:

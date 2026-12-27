@@ -206,6 +206,9 @@ def package_key_for_public_id(public_id: object) -> str:
 def load_adapter_class(entry: HarnessRegistryEntry) -> type[object]:
     """Import and return the adapter class declared by a registry entry.
 
+    Args:
+        entry: The registry entry whose ``entry_point`` names the class.
+
     Returns:
         The class itself, not an instance.
 

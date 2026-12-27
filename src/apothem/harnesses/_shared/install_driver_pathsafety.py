@@ -313,8 +313,8 @@ def kept_links_detail(links: list[Path]) -> dict[str, str]:
 def kept_paths(result: MaterializationResult | None) -> list[Path]:
     """Return the paths :func:`kept_links_detail` recorded on *result*.
 
-    Only ``\n`` separates them: a name may hold other line breaks (``U+2028``,
-    ``\x85``), which :meth:`str.splitlines` would split on.
+    Only ``\\n`` separates them: a name may hold other line breaks (``U+2028``,
+    ``\\x85``), which :meth:`str.splitlines` would split on.
 
     Args:
         result: The result of a removal, or ``None`` when none ran.

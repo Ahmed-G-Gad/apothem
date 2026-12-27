@@ -586,10 +586,13 @@ def earlier_names(harness: str) -> tuple[str, ...]:
 def ledger_path(harness: str, *, state_root: Path | None = None) -> Path:
     """Return the ledger path for *harness* under *state_root*.
 
-    *state_root* defaults to the live module-level :data:`STATE_ROOT` resolved at
-    call time (not bound once at import), so a test or the install driver can
-    redirect every ledger write by monkeypatching ``install_ledger.STATE_ROOT``
-    — the same isolation pattern the install driver's ``BACKUP_ROOT`` uses.
+    Args:
+        harness: The harness's name in the ledger folder.
+        state_root: The folder of all ledgers. The default is the live module-level
+            :data:`STATE_ROOT`, read at call time (not bound once at import), so a test
+            or the install driver can redirect every ledger write by monkeypatching
+            ``install_ledger.STATE_ROOT``. The install driver's ``BACKUP_ROOT`` is
+            isolated the same way.
 
     Returns:
         The file's path, whether or not the file exists.
@@ -605,6 +608,10 @@ def append_record(record: LedgerRecord, *, state_root: Path | None = None) -> Pa
     concurrent install passes into the same harness serialize their writes, and
     through :func:`apothem.lib.atomic_io.append_line_durably` so the record is
     fsynced without rewriting prior records.
+
+    Args:
+        record: The event to add. Its ``harness`` picks the ledger.
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
 
     Returns:
         The path of the ledger written to.
@@ -630,17 +637,20 @@ def read_records(harness: str, *, state_root: Path | None = None) -> list[Ledger
     Torn-line policy: under the ``O_APPEND`` + ``fsync`` durability model a
     crash mid-append can tear at most the FINAL line, so an unparseable final
     line is tolerated and dropped — every prior complete record is still
-    recovered. Any other malformed line — invalid JSON before the final line,
-    or a line anywhere that parses to something other than a record object
-    carrying the required fields (a strict prefix of a one-line JSON object
-    never parses, so a complete-but-invalid line is not a tear) — means the
-    uninstall source of truth is corrupted and raises instead of being
-    silently skipped. So does a torn line with no complete record before it: the
-    one install it stood for would read as no install. An absent ledger yields
-    an empty list.
+    recovered. Any other malformed line — invalid JSON before the final line, or
+    a line anywhere that parses to something other than a record object carrying
+    the required fields (a strict prefix of a one-line JSON object never parses,
+    so a complete-but-invalid line is not a tear) — means the uninstall source
+    of truth is corrupted and raises instead of being silently skipped. So does
+    a torn line with no complete record before it: the one install it stood for
+    would read as no install.
+
+    Args:
+        harness: The harness whose records to read.
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
 
     Returns:
-        The records, oldest first.
+        The records, oldest first; empty when there is no ledger.
 
     Raises:
         LedgerError: When the path is not a file, when the file is not UTF-8
@@ -667,6 +677,10 @@ def require_writable(harness: str, *, state_root: Path | None = None) -> None:
     before its first write that it could not record what it is about to do. An
     absent ledger passes: the append creates it.
 
+    Args:
+        harness: The harness whose ledger to try.
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
+
     Raises:
         OSError: When the file cannot be opened for writing.
     """
@@ -678,6 +692,9 @@ def require_writable(harness: str, *, state_root: Path | None = None) -> None:
 
 def way_out(exc: Exception) -> str:
     """Return what to do about another tool's ledger whose reading raised *exc*.
+
+    Args:
+        exc: What reading the ledger raised.
 
     Returns:
         A clause to put before "then run the command again".
@@ -743,12 +760,15 @@ def latest_record(
 ) -> LedgerRecord | None:
     """Return the most recent matching record for *harness*, or ``None``.
 
-    Filters by *root* (when given) and *kind* (default ``install``; pass
-    ``None`` to match any kind). The last matching record in append order is the
-    most recent.
+    Args:
+        harness: The harness whose records to search.
+        root: Only records of this install root count. By default those of every root
+            do.
+        kind: Only records of this kind count; ``None`` matches any kind.
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
 
     Returns:
-        The newest record that passes both filters, or ``None``.
+        The last matching record in append order, which is the newest, or ``None``.
 
     Raises:
         LedgerError: Propagated from :func:`read_records` on a corrupted ledger.
@@ -775,11 +795,17 @@ def active_install_records(
     Replays the harness+root history in append order: an ``install`` record
     joins the stack; an ``uninstall`` clears it; a ``rollback`` of install *X*
     drops *X* and every later install (their changes were undone). A
-    ``rollback`` with no install-id (a failed install that undid itself)
-    changes nothing. Oldest first; empty when nothing is installed at *root*.
+    ``rollback`` with no install-id (a failed install that undid itself) changes
+    nothing.
+
+    Args:
+        harness: The harness whose records to replay.
+        root: The install root, spelled as the records spell it (see
+            :func:`recorded_root`).
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
 
     Returns:
-        The active records, oldest first.
+        The active records, oldest first; empty when nothing is installed at *root*.
 
     Raises:
         LedgerError: Propagated from :func:`read_records` on a corrupted ledger.
@@ -809,11 +835,15 @@ def current_install_record(
 ) -> LedgerRecord | None:
     """Return the install record that describes *root*'s current state.
 
-    The newest of :func:`active_install_records`; ``None`` when nothing is
-    installed at *root*.
+    Args:
+        harness: The harness whose records to read.
+        root: The install root, spelled as the records spell it (see
+            :func:`recorded_root`).
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
 
     Returns:
-        The newest active record, or ``None``.
+        The newest of :func:`active_install_records`, or ``None`` when nothing is
+        installed at *root*.
 
     Raises:
         LedgerError: Propagated from :func:`read_records` on a corrupted ledger.
@@ -895,6 +925,12 @@ def last_uninstall_finished(
     finish) are passed over, and so is the rollback a failed install appends
     to undo itself, as :func:`unfinished_uninstall` passes it over.
 
+    Args:
+        harness: The harness whose records to read.
+        root: The install root, spelled as the records spell it (see
+            :func:`recorded_root`).
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
+
     Returns:
         False also when *root* has no record.
 
@@ -948,6 +984,11 @@ def recorded_root(harness: str, root: Path, *, state_root: Path | None = None) -
     A ledger that cannot be read gives *root* resolved, without raising: the
     caller that reads the ledger next reports the error itself. A *root* that
     cannot be resolved (a link loop) is returned as given.
+
+    Args:
+        harness: The harness whose records to search.
+        root: The folder, in any spelling.
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
 
     Returns:
         One spelling of the folder; it need not exist.
@@ -1011,6 +1052,11 @@ def install_spelling(
     cannot be resolved and a ledger that cannot be read: the install then
     writes under the spelling its record has, as it did before.
 
+    Args:
+        harness: The harness being installed.
+        root: The folder to install into, in any spelling.
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
+
     Returns:
         The spelling to write under, and the spelling to move from or ``None``.
     """
@@ -1030,6 +1076,11 @@ def uninstall_spelling(
     there, so its own record, an unfinished one included, is still found
     after the link is removed. With nothing to move, *spelling* is the one
     :func:`recorded_root` gives. Reads only; nothing is written.
+
+    Args:
+        harness: The harness being uninstalled.
+        root: The folder to uninstall from, in any spelling.
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
 
     Returns:
         The spelling to run under, and the spelling to move from or ``None``.
@@ -1086,6 +1137,12 @@ def move_install(
     recorded since, by an install that ran in between, is newer, and moving
     would put the older records after it. The check is made under the same
     lock as the append.
+
+    Args:
+        harness: The harness whose install moves.
+        old: The spelling its records use now.
+        new: The spelling they get.
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
 
     Raises:
         LedgerError: The ledger is corrupted.
@@ -1354,8 +1411,9 @@ def _volume_name(path: Path) -> str | None:
 def active_install_ids(records: list[LedgerRecord]) -> set[str]:
     """Return the install-ids still active in one root's *records* (replayed).
 
-    *records* are one harness+root's records in ledger order, as
-    :func:`read_records` returns them grouped by ``root``.
+    Args:
+        records: One harness+root's records in ledger order, as :func:`read_records`
+            returns them grouped by ``root``.
 
     Returns:
         The active ids; empty when nothing is installed.
@@ -1675,11 +1733,19 @@ def find_record(
 ) -> LedgerRecord | None:
     """Return the record with *install_id* for *harness*, or ``None``.
 
-    Defaults to the originating ``install`` record so rollback resolves an
-    install-id to what was written; pass ``kind=None`` to match any kind. A
-    harness's ledger holds records for every install root, so pass *root* to
-    bind the lookup to one install root (an install-id is unique per pass, but
-    the *root* guard rejects a record from a different root outright).
+    A harness's ledger holds records for every install root. An install-id is
+    unique per pass, but only *root* rejects a record of a different root
+    outright.
+
+    Args:
+        harness: The harness whose records to search.
+        install_id: The id of the install pass.
+        root: Only a record of this install root counts. By default those of every root
+            do.
+        kind: Only a record of this kind counts, by default the originating ``install``
+            record, so rollback resolves an install-id to what was written; ``None``
+            matches any kind.
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
 
     Returns:
         The first record that matches, or ``None``.

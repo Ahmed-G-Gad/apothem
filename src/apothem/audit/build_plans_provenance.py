@@ -66,11 +66,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Final
 
-# ---------------------------------------------------------------------------
 # Filename derivation lives in ``plan_filename``: the slug rule, the H1
 # reader, and the title precedence between them. Public names, because
 # ``_record_for`` calls them.
-# ---------------------------------------------------------------------------
 from apothem.audit.plan_filename import (
     h1_of,
     is_full_date,
@@ -80,42 +78,34 @@ from apothem.audit.plan_filename import (
     suite_folder_name,
 )
 
-# ---------------------------------------------------------------------------
 # Frontmatter parsing lives in ``plan_frontmatter``: the grammar plus the
 # two readers over it. Public names, because other stages import them.
-# ---------------------------------------------------------------------------
 from apothem.audit.plan_frontmatter import (
     parse_frontmatter,
     strip_frontmatter,
 )
 
-# ---------------------------------------------------------------------------
 # The three shapes the pipeline speaks in live in ``plans_provenance_model``:
 # the scan's observations, the suite's verdict, and a file's record. Shared
 # with the renderer, which is why they are not defined here.
-# ---------------------------------------------------------------------------
 from apothem.audit.plans_provenance_model import (
     ProvenanceRecord,
     Signals,
     SuiteVerdict,
 )
 
-# ---------------------------------------------------------------------------
 # Emitting the JSON envelope and its markdown mirror lives in
 # ``plans_provenance_render``. Presentation only: by the time it runs, every
 # verdict is settled. Public names, because ``main`` calls them.
-# ---------------------------------------------------------------------------
 from apothem.audit.plans_provenance_render import (
     emit_json,
     emit_markdown,
 )
 
-# ---------------------------------------------------------------------------
 # The confidence levels, destination text, plan extensions, suite-name
 # hints, and ecosystem-self marker live in
 # ``plans_provenance_vocabulary`` — the terms downstream consumers read.
 # The detection regexes stay below: private machinery, not contract.
-# ---------------------------------------------------------------------------
 from apothem.audit.plans_provenance_vocabulary import (
     ALL_CONFIDENCES,
     CONFIDENCE_HIGH,

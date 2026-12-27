@@ -19,12 +19,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
-# ---------------------------------------------------------------------------
 # Candidate surface catalog. Each entry names the canonical relative
 # path, the surface's role in the ecosystem, and whether the surface is
 # mandatory or opt-in. The order is the canonical reading order for
 # every output table.
-# ---------------------------------------------------------------------------
 SURFACE_AGENTS_ROOT: Final[str] = "AGENTS.md"
 SURFACE_CLAUDE_ROOT: Final[str] = "CLAUDE.md"
 SURFACE_CLAUDE_NESTED: Final[str] = ".claude/CLAUDE.md"
@@ -54,7 +52,6 @@ CANDIDATE_SURFACES: Final[tuple[SurfaceDescriptor, ...]] = (
 )
 
 
-# ---------------------------------------------------------------------------
 # Canonical nine-section catalog. Each section carries:
 # - ``slug`` — stable identifier used as the JSON key.
 # - ``display`` — human-readable section title (matches the spec body).
@@ -65,7 +62,6 @@ CANDIDATE_SURFACES: Final[tuple[SurfaceDescriptor, ...]] = (
 #   heading text is renamed.
 # - ``is_shared`` — whether the section participates in the cross-
 #   surface coherence contract.
-# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -316,9 +312,7 @@ SHARED_SECTIONS_FOR_COHERENCE: Final[tuple[CanonicalSection, ...]] = (
 )
 
 
-# ---------------------------------------------------------------------------
 # Coherence verdict taxonomy.
-# ---------------------------------------------------------------------------
 COHERENCE_COHERENT: Final[str] = "coherent"
 COHERENCE_CONTRADICTS: Final[str] = "contradicts"
 COHERENCE_PARTIAL: Final[str] = "partial"

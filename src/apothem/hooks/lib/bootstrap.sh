@@ -58,7 +58,7 @@ if [ -z "$event" ]; then
     exit 0
 fi
 
-# --- Stop with the session-end reminder off -----------------------------------
+# Stop with the session-end reminder off
 # Stop fires at the end of every turn, and its only handler, the session-end
 # gate, does nothing unless APOTHEM_SESSION_END_ENABLED is set (it is opt-in).
 # With the variable unset or empty, answer here, before an interpreter starts:
@@ -81,7 +81,7 @@ if [ "$event" = "Stop" ] && [ "$#" -eq 1 ] && [ -z "${APOTHEM_SESSION_END_ENABLE
     esac
 fi
 
-# --- Usage pause with no usage record -----------------------------------------
+# Usage pause with no usage record
 # The usage pause runs before every tool call, and it can only act on the usage
 # file the status line writes (hooks/usage_pause.py). When that file does not
 # exist, answer here, before an interpreter starts. The state root mirrors
@@ -118,7 +118,7 @@ if [ "$event" = "PreToolUse" ] && [ "$#" -eq 1 ]; then
     esac
 fi
 
-# --- Resolve the installed tree that ships this stub ------------------------
+# Resolve the installed tree that ships this stub
 # Parameter expansion, not `$(cd "$(dirname "$0")" && pwd)`: every command
 # substitution forks, and a fork costs tens of milliseconds under Git Bash on
 # Windows, on a path that runs before every tool call.
@@ -134,7 +134,7 @@ if [ ! -f "$root/hooks/dispatch.py" ]; then
     exit 0
 fi
 
-# --- Interpreter cache --------------------------------------------------------
+# Interpreter cache
 # The locator executes each PATH candidate to read its version, which costs
 # most of a second on Windows and repeats on every hook. Its answer changes only
 # when Python is installed or removed, so the winner is cached per user, in the
@@ -194,7 +194,7 @@ if [ -n "$cache_file" ] && [ -f "$cache_file" ]; then
 fi
 
 if [ -z "$py" ]; then
-    # --- Locate Python via the locator stub ----------------------------------
+    # Locate Python via the locator stub
     locator="$root/hooks/lib/find-python.sh"
     if [ ! -f "$locator" ]; then
         printf '{"systemMessage":"hook %s skipped: locator stub missing at %s"}\n' \
@@ -235,7 +235,7 @@ if [ ! -f "$dispatch" ]; then
     exit 0
 fi
 
-# --- Hand off to dispatch.py -------------------------------------------------
+# Hand off to dispatch.py
 # -E makes Python ignore every PYTHON* environment variable, PYTHONPATH among
 # them, and -s leaves out the user's own site-packages. The hook runs in
 # whatever folder the harness opened, and an empty PYTHONPATH entry stands for

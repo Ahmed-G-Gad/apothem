@@ -100,6 +100,9 @@ def translate_allowed_tools(text: str) -> str:
     ``allowed-tools`` key, or one that already has an ``allowedTools`` key, is
     returned unchanged, so the translation is idempotent.
 
+    Args:
+        text: The whole skill file.
+
     Returns:
         The rewritten text, or *text* itself when there is nothing to translate.
 

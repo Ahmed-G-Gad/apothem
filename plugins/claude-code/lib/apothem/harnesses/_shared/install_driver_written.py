@@ -101,8 +101,8 @@ def _matches(path: Path, expected: str | None) -> bool:
 def _paths(text: str) -> list[str]:
     """Split a newline-joined ``detail`` value into paths.
 
-    Only ``\n`` separates them: a file name may hold other line breaks
-    (``U+2028``, ``\x85``), which :meth:`str.splitlines` would split on.
+    Only ``\\n`` separates them: a file name may hold other line breaks
+    (``U+2028``, ``\\x85``), which :meth:`str.splitlines` would split on.
     """
     return [path for path in text.split("\n") if path]
 

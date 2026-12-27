@@ -203,9 +203,7 @@ class GitNameError(GitCheckError):
         )
 
 
-# ---------------------------------------------------------------------------
 # Shared command-line parser
-# ---------------------------------------------------------------------------
 
 
 class UsageParser(argparse.ArgumentParser):
@@ -391,9 +389,7 @@ def finish_root_report(
     return EXIT_FAIL
 
 
-# ---------------------------------------------------------------------------
 # Shared tree walk
-# ---------------------------------------------------------------------------
 #
 # ``Path.rglob`` cannot prune: it lists every file below the root, including
 # the files of a nested checkout (a Claude Code worktree under
@@ -1160,9 +1156,7 @@ def iter_tree_files(
         stack.extend((path, False) for path in reversed(folders))
 
 
-# ---------------------------------------------------------------------------
 # Shared prose-line stripper
-# ---------------------------------------------------------------------------
 #
 # The Markdown-prose matchers (hedging, completion_claim, agnosticism,
 # freshness_token, binding_reciprocity) each re-implemented the identical
@@ -1304,9 +1298,7 @@ def run_grep(
     return EXIT_PASS if result.passed else EXIT_FAIL
 
 
-# ---------------------------------------------------------------------------
 # Root-based standalone matchers
-# ---------------------------------------------------------------------------
 #
 # The corpus-level standalone validators (``check(root) -> RootGrepResult``)
 # each re-implement a byte-near-identical ``root``-based ``GrepResult`` +

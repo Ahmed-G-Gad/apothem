@@ -49,6 +49,10 @@ def _expanded(home: Path) -> str:
 def claude_config_dir(home: Path) -> Path:
     """Return the Claude Code folder for a user whose home folder is *home*.
 
+    Args:
+        home: The user's home folder. It holds the default folder, and a ``~`` in the
+            variable stands for it.
+
     Returns:
         The folder ``CLAUDE_CONFIG_DIR`` names, made absolute, or the default under
         *home* when the variable is unset or empty.

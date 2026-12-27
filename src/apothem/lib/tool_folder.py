@@ -22,9 +22,12 @@ def absolute_folder(value: str) -> Path:
 def relative_folder_note(variable: str, value: str) -> str | None:
     """Return the warning for a relative *value* of *variable*, else ``None``.
 
-    *value* is the value with ``~`` and variables already expanded. A Windows
-    path without a drive (``\\tools``) or without a root (``C:tools``) counts as
+    A Windows path without a drive or without a root (``C:tools``) counts as
     relative too: it depends on the current drive or folder.
+
+    Args:
+        variable: The environment variable, for the text.
+        value: Its value, with ``~`` and variables already expanded.
 
     Returns:
         One or two sentences that say what the value means here and how to fix it, or
@@ -42,6 +45,10 @@ def relative_folder_note(variable: str, value: str) -> str | None:
 def same_folder(left: Path, right: Path) -> bool:
     """Return True when *left* and *right* name one folder, links included.
 
+    Args:
+        left: One folder.
+        right: The other.
+
     Returns:
         False also when either path cannot be read and their texts differ.
     """
@@ -58,6 +65,11 @@ def whole_folder_problem(variable: str, folder: Path, home: Path) -> str | None:
 
     That is the home folder itself, a folder above it, or the root of a drive
     or file system, by path or through a link. ``None`` for any other folder.
+
+    Args:
+        variable: The environment variable, for the text.
+        folder: The folder its value gives.
+        home: The user's home folder.
 
     Returns:
         A clause naming *variable*, *folder* and what it is, or ``None``.

@@ -143,7 +143,7 @@ _SHA_MIN: Final[int] = 7
 _SHA_MAX: Final[int] = 64
 _BAR_COUNT: Final[int] = 15
 
-# --- Claim vocabulary --------------------------------------------------------
+# Claim vocabulary
 # A name is not a gate when it is part of a path (``tests/``, ``lint.py``), so
 # every pattern refuses a neighbouring slash, backslash or ``.ext`` suffix.
 _EDGE_BEFORE: Final[str] = r"(?<![\w/\\.])"
@@ -203,7 +203,7 @@ _UNTICKED_RE: Final[re.Pattern[str]] = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\[ \
 _PATH_SPAN_RE: Final[re.Pattern[str]] = re.compile(r"`[^`\s]*[/\\.][^`\s]*`")
 _LINK_TARGET_RE: Final[re.Pattern[str]] = re.compile(r"\]\([^)]*\)")
 
-# --- Evidence vocabulary -----------------------------------------------------
+# Evidence vocabulary
 _RUNNER_RE: Final[re.Pattern[str]] = re.compile(
     r"(?:python3?|py|pytest|ruff|mypy|pyright|pylint|flake8|black|isort|bandit|"
     r"semgrep|gitleaks|pip3?|pip-audit|pipx|uvx?|poetry|hatch|tox|nox|pre-commit|"
@@ -260,7 +260,7 @@ _PLACEHOLDER_RE: Final[re.Pattern[str]] = re.compile(
 )
 _EVIDENCE_EXCLUDED: Final[str] = "ecosystem-version"
 
-# --- Markdown / YAML structure ----------------------------------------------
+# Markdown / YAML structure
 _FENCE_RE: Final[re.Pattern[str]] = re.compile(r"^\s*(```|~~~)\s*([A-Za-z0-9_-]*)")
 _HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
 _ITEM_RE: Final[re.Pattern[str]] = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
@@ -270,7 +270,7 @@ _SEPARATOR_RE: Final[re.Pattern[str]] = re.compile(
 )
 _YAML_LANGS: Final[frozenset[str]] = frozenset({"yaml", "yml"})
 
-# --- Attestation vocabulary --------------------------------------------------
+# Attestation vocabulary
 _ATTESTATION_ROOT: Final[str] = "conformity-attestation"
 _ATTESTATION_ARRAYS: Final[tuple[str, ...]] = (
     "surfaced-gaps",
@@ -355,9 +355,7 @@ class GrepResult:
         return json.dumps(payload, indent=2)
 
 
-# ---------------------------------------------------------------------------
 # Claim detection
-# ---------------------------------------------------------------------------
 
 
 def _indent(line: str) -> int:
@@ -394,9 +392,7 @@ def _claim_kind(text: str) -> str | None:
     return None
 
 
-# ---------------------------------------------------------------------------
 # Evidence detection
-# ---------------------------------------------------------------------------
 
 
 def _is_placeholder(value: str) -> bool:
@@ -471,9 +467,7 @@ def _found_items(block: _Block, context: list[str]) -> set[str]:
     return found
 
 
-# ---------------------------------------------------------------------------
 # Segmentation
-# ---------------------------------------------------------------------------
 
 
 def _segment_yaml(
@@ -636,9 +630,7 @@ def _split(block: _Block) -> list[_Block]:
     ]
 
 
-# ---------------------------------------------------------------------------
 # Inspection
-# ---------------------------------------------------------------------------
 
 
 def _rel(path: Path, root: Path) -> str:

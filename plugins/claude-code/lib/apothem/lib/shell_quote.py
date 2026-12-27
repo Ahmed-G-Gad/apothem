@@ -50,6 +50,11 @@ def shell_quoted(path: str, *, windows: bool | None = None) -> str | None:
     elsewhere also when it ends in a backslash, which escapes fish's closing
     quote.
 
+    Args:
+        path: The folder, as text.
+        windows: Quote for the Windows shells rather than the POSIX ones. The default is
+            the running platform.
+
     Returns:
         The quoted path, or ``None``.
 
