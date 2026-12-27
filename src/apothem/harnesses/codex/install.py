@@ -56,16 +56,19 @@ plan = make_plan_harness_root(_HARNESS_NAME)
 def install(
     output_path: Path, profile: dict[str, Any], *, dry_run: bool = False
 ) -> MaterializationRun:
-    """Materialize the profile into the codex harness root.
+    """Install Apothem into the Codex folder.
 
-    Resolves the hook interpreter before anything is written, then runs the
-    shared user-scope install with ``${PYTHON_BIN}`` substituted in every
-    rendered template. With ``dry_run=True`` the preview shows the same resolved
-    ``hooks.json`` and writes nothing. A resolution failure raises
-    :class:`RuntimeError` and leaves the harness root untouched. A
-    ``CODEX_HOME`` spelled inside the home that a link leads out of it is
-    refused first, wherever above it the link sits (see
+    A ``CODEX_HOME`` spelled inside the home that a link leads out of it is
+    refused first, wherever above it the link is (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
+    The Python interpreter for the hooks is found next, and its path fills
+    ``${PYTHON_BIN}`` in every template. When none is found, a
+    :class:`RuntimeError` stops the install with nothing written.
+
+    Args:
+        output_path: ``AGENTS.md`` in the Codex folder.
+        profile: The shared profile.
+        dry_run: True for a preview, which shows ``hooks.json`` with the same path.
 
     Returns:
         The run of the shared install.

@@ -324,43 +324,40 @@ def _folder_results(harness_root: Path) -> list[MaterializationResult]:
 def install(
     output_path: Path, profile: dict[str, Any], *, dry_run: bool = False
 ) -> MaterializationRun:
-    """Install the Apothem convention surface into the Claude Code harness.
+    """Install Apothem into a Claude Code folder.
 
-    The harness root is derived as ``output_path.parent`` — the
-    ``ClaudeCodeAdapter`` resolves this to the folder ``CLAUDE_CONFIG_DIR``
-    names, else ``~/.claude/``. A folder spelled inside the home that a link
-    leads out of it is refused before anything else (see
+    Two refusals come first: a ``CLAUDE_CONFIG_DIR`` that is the home itself, a
+    folder above it or a whole drive, and a folder spelled inside the home that
+    a link leads out of it (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
-    So is a ``CLAUDE_CONFIG_DIR`` that is the home folder itself, a folder above
-    it or a whole drive. The hook interpreter is resolved next, before any tree is written: a resolution failure
-    (:func:`resolve_python_bin` raising when no real CPython >= 3.10 is found)
-    aborts the install with nothing on disk. The resolved path is substituted
-    for the template's ``${PYTHON_BIN}`` token while settings.json is rendered,
-    so the file is written once in its final form (a re-install and ``diff``
-    then see no pending change). The manifest-driven convention surface
-    (settings.json, rules/, support trees) is materialized, the shared
-    *profile* is projected into the
-    user-scope ``CLAUDE.md`` instruction anchor as a sentinel-delimited managed
-    block (identity / preferences / rules / seriousness / opted-in behaviors),
-    then the Apothem plugin is written and registered (see :mod:`.plugin`).
-    Operator prose outside the sentinels is preserved verbatim. A ``CLAUDE.md``
-    Apothem may not write (a link, a file that is not UTF-8 text) stops the
-    install before anything is written, and a write of it that fails later
-    undoes the files written before it and the folders it created. For each agent
-    the profile's ``agent_mcp_servers`` key lists, the plugin's copy of the
-    agent gains one ``mcp__<server>__*`` entry per named server in its explicit
-    ``tools`` list, and each agent ``agents.max_turns`` lists gets that turn limit;
-    with neither key every agent is written as its source. All operations
-    are idempotent — re-running with the same profile yields byte-identical
-    output and preserves unrelated operator-authored discovery entries.
+    Then the Python interpreter for the hooks is found
+    (:func:`resolve_python_bin`), so that a failure there leaves nothing on
+    disk. Its path fills ``${PYTHON_BIN}`` while ``settings.json`` is rendered,
+    and the file is written once in its final form.
 
-    With ``dry_run=True`` nothing is written: the returned run previews every
-    write, the ``CLAUDE.md`` anchor included. The run ends with a line naming
-    the folder and what set it, and an advisory for each other folder that
-    holds an Apothem install, which stays as it is.
+    The manifest's files follow, then the profile as a managed block in
+    ``CLAUDE.md``, whose other text stays as it is, then the Apothem plugin (see
+    :mod:`.plugin`). A ``CLAUDE.md`` that Apothem may not write, because it is a
+    link or not UTF-8 text, stops the install before anything is written. A
+    write of it that fails later undoes the files written before it and the
+    folders it created.
+
+    For each agent that the profile's ``agent_mcp_servers`` key lists, the
+    plugin's copy gets one ``mcp__<server>__*`` entry per server in its
+    ``tools`` list, and each agent in ``agents.max_turns`` gets that turn limit.
+    Without either key every agent is written as its source. A second install
+    with the same profile changes nothing.
+
+    Args:
+        output_path: ``CLAUDE.md`` in the Claude Code folder, which is the one
+            ``CLAUDE_CONFIG_DIR`` names, else ``~/.claude``.
+        profile: The shared profile.
+        dry_run: True for a preview, which covers every write, ``CLAUDE.md`` included.
 
     Returns:
-        The run with every result, the folder notices last.
+        The run with every result. It ends with a line that names the folder and what
+        set it, and a note for each other folder that holds an Apothem install, which
+        stays as it is.
 
     Raises:
         MaterializationError: When a write is refused or fails.

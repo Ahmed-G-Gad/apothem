@@ -39,13 +39,17 @@ class ReplacedFiles:
     def noted(
         self, entry: InstallEntry, results: list[MaterializationResult]
     ) -> list[MaterializationResult]:
-        """Return *results*, with the notice on each that replaced an unlisted path.
+        """Add a notice to each result that replaced a path no install lists.
 
         An entry that merges into the user's file replaces nothing, and a
         user-level folder is written only when Apothem is known to have made it
-        (see :mod:`~.install_driver_skillguard`), so neither gets one. Nor does
-        any result when a ledger cannot be read: nothing then tells an earlier
-        install's file from the user's.
+        (see :mod:`~.install_driver_skillguard`), so neither gets one. No result
+        gets one when a ledger cannot be read, because nothing then tells an
+        earlier install's file from the user's.
+
+        Args:
+            entry: The manifest entry that was applied.
+            results: What it did.
 
         Returns:
             The results, in the same order.
@@ -59,6 +63,7 @@ class ReplacedFiles:
         return [self._with_notice(result) for result in results]
 
     def _with_notice(self, result: MaterializationResult) -> MaterializationResult:
+        """Return a result with the notice, when it replaced an unlisted path."""
         if result.outcome != "updated" or result.backup_path is None:
             return result
         listed = self._listed

@@ -137,11 +137,13 @@ OPERATION_LABELS: Final[dict[str, str]] = {
 
 
 def operation_label(operation: str) -> str:
-    """Return the plain-language verb phrase for an *operation* kind.
+    """Return an operation's name in plain words.
 
-    Falls back to a humanized form of the raw identifier (``snake_case`` to
-    sentence case) for any kind absent from :data:`OPERATION_LABELS`, so a
-    newly-added operation never surfaces its internal token to an operator.
+    A kind that :data:`OPERATION_LABELS` lacks is spelled out from its
+    identifier, so that a new one never reaches the user as a code name.
+
+    Args:
+        operation: The operation's kind.
 
     Returns:
         The phrase, capitalized.
@@ -153,25 +155,20 @@ def operation_label(operation: str) -> str:
 
 
 def preview_status(operation: str, outcome: str, *, dry_run: bool) -> str:
-    """Translate a plan-result *outcome* into a coherent preview status word.
+    """Return a result's outcome in the words of a preview.
 
-    A dry run writes nothing but computes the prospective outcome of each entry
-    (``created`` / ``updated`` / ``unchanged``) by comparing source against the
-    on-disk target. Two residual ``skipped`` cases remain: a stale-sweep target
-    that exists (would be removed), and an operator-owned entry whose source is
-    missing. This phrases each dry-run outcome as what ``apothem install``
-    *would* do:
+    A preview writes nothing but works out what each entry would do. ``skipped``
+    then stands for one of two things: a stale path that a sweep would remove,
+    or an entry for a file of the user's whose source is missing.
 
-    - ``created`` / ``updated`` become ``would create`` / ``would update``.
-    - ``unchanged`` becomes ``no change`` (nothing to do for this target).
-    - ``skipped`` becomes ``would remove`` for a stale-sweep target and
-      ``would write`` otherwise.
-
-    Outside a dry run the raw outcome is already coherent (``created`` /
-    ``updated`` / ``unchanged`` / ``error``) and is returned unchanged.
+    Args:
+        operation: The operation's kind.
+        outcome: The outcome.
+        dry_run: Whether it is a preview; without one the outcome is returned as it is.
 
     Returns:
-        The status words.
+        ``would create``, ``would update`` or ``no change``; for ``skipped``, ``would
+        remove`` for a sweep and ``would write`` otherwise.
     """
     if not dry_run:
         return outcome
@@ -194,12 +191,18 @@ _REFUSED_OWNERSHIP_CLASSES: frozenset[str] = frozenset({"vendor-reserved", "immu
 
 @dataclass(frozen=True)
 class AuthorizationRequest:
-    """One operator-owned non-additive change awaiting authorization.
+    """One change to a file of the user's that waits for a yes.
 
-    Passed to an :data:`AuthorizeFn` before the propagation driver overwrites
-    bytes in an operator-owned target. The ``diff`` is the unified diff the
-    operator reviews; returning ``False`` skips the write and leaves the
-    operator's file untouched.
+    An :data:`AuthorizeFn` gets it before the install replaces something in the
+    file. When it returns False, the write is skipped and the file stays as it
+    is.
+
+    Attributes:
+        harness: The harness.
+        path: The file.
+        operation: The operation's kind.
+        ownership_class: Whose file it is.
+        diff: The change as a unified diff, for the user to read.
     """
 
     harness: str
@@ -218,14 +221,21 @@ AuthorizeFn = Callable[[AuthorizationRequest], bool]
 
 @dataclass(frozen=True)
 class MaterializationResult:
-    """One structured materialization outcome."""
+    """What an install, uninstall or rollback did at one path."""
 
+    #: What happened, such as ``created``, ``updated`` or ``error``.
     outcome: MaterializationOutcome
+    #: The operation's kind (see :func:`operation_label`).
     operation: str
+    #: The file or folder.
     path: str
+    #: One line about it, for the user.
     message: str
+    #: The file or folder it was written from.
     source: str | None = None
+    #: The copy taken before the change.
     backup_path: str | None = None
+    #: More facts by name, such as ``diff`` or ``fix``.
     detail: dict[str, str] = field(default_factory=dict)
     #: Entries Apothem added to this structured operator config, recorded in
     #: the install ledger so uninstall removes exactly those. ``None`` for a
@@ -261,7 +271,13 @@ class MaterializationResult:
 
 @dataclass(frozen=True)
 class MaterializationRun:
-    """Structured result set for one harness materialization pass."""
+    """What one pass over a harness did.
+
+    Attributes:
+        harness: The harness.
+        dry_run: Whether it was a preview.
+        results: The results, in order.
+    """
 
     harness: str
     dry_run: bool
@@ -330,7 +346,7 @@ class MaterializationError(ValueError):
     """Raised when validation or a failed write stops a pass."""
 
     def __init__(self, message: str, run: MaterializationRun) -> None:
-        """Attach the aborted run to the raised validation failure.
+        """Keep what the pass did next to the message.
 
         Pre-conditions: ``run`` is the :class:`MaterializationRun` assembled up
         to the point the pass stopped. When validation rejected it, no file has
@@ -339,13 +355,22 @@ class MaterializationError(ValueError):
         Post-conditions: ``message`` reaches ``ValueError`` for the traceback,
         and ``run`` stays reachable so a caller can report exactly which
         planned writes were abandoned instead of only that something failed.
+
+        Args:
+            message: The error's text.
+            run: The results up to the point the pass stopped. When validation refused
+                the plan, no file was written. When a write failed, the install undid
+                what it wrote, and *run* lists as made only the writes still on disk.
         """
         super().__init__(message)
         self.run = run
 
 
 def resolve_source(source: str) -> Path:
-    """Resolve a manifest source-path (package-relative) to an on-disk path.
+    """Return the path on disk of a manifest source.
+
+    Args:
+        source: The source, below the package folder.
 
     Returns:
         The path, which is not checked to exist.
@@ -476,10 +501,15 @@ def recording_writes() -> Iterator[list[MaterializationResult]]:
 
 
 def note_write(target: Path, *, backup: Path | None = None) -> None:
-    """Record a change to *target* for :func:`recording_writes`, if it is active.
+    """Note a change for :func:`recording_writes`, when one is active.
 
     With *backup*, *target* existed and *backup* holds a full copy of it.
     Without, *target* was absent and the caller creates it.
+
+    Args:
+        target: The path that changes.
+        backup: A full copy of what was there, or None when *target* was absent and the
+            caller creates it.
     """
     writes = _PASS_WRITES.get()
     if writes is not None:
@@ -497,20 +527,23 @@ def _is_excluded_path(path: Path, exclude: list[str]) -> bool:
 def skills_sharing_command_target(
     entry: InstallEntry, rules: HarnessRules
 ) -> frozenset[str]:
-    """Return the source skills a ``command_skills`` entry must leave in place.
+    """Return the skills that a ``command_skills`` entry must leave in place.
 
-    A command converted to a skill lands at ``<target>/<name>/SKILL.md``. When
-    the same harness also installs the ``skills/`` tree into that target, a
-    source skill with the command's name would be written twice. The skill
-    wins, as in Claude Code, which resolves a skill and a command sharing a
-    name to the skill
+    A command turned into a skill goes to ``<target>/<name>/SKILL.md``. When the
+    harness also installs ``skills/`` there, a skill with the command's name
+    would be written twice. The skill wins, as in Claude Code when both share a
+    name
     (https://code.claude.com/docs/en/skills.md#resolve-skills-that-share-a-name,
-    retrieved 2026-10-03); the plugin ships both and so loads the skill, and
-    the CLI install then carries the same body. A skill the manifest
-    filters out of the tree does not shadow its command.
+    retrieved 2026-10-03). The plugin ships both and so loads the skill, and the
+    command-line install then carries the same text. A skill the manifest
+    filters out does not hide its command.
+
+    Args:
+        entry: The manifest entry to apply.
+        rules: The harness's part of the manifest.
 
     Returns:
-        The skill names; empty for an entry of another mode or when no name is shared.
+        The names; empty for an entry of another mode or when no name is shared.
     """
     if entry.mode != "command_skills":
         return frozenset()

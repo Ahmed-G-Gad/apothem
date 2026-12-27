@@ -64,19 +64,23 @@ def _native_config_parses(target: Path) -> bool:
 
 
 def listed_in_record(harness_name: str, root: Path, target: Path) -> bool:
-    """Return True when an install record in place at *root* lists *target*.
+    """Tell whether an install record in place lists a file.
 
-    A record under another spelling of the folder counts, also before the first
-    install under *root*'s own (see :func:`recorded_files`), and so does an
-    older record of an install in place: a later install can have left a file
-    out that still holds Apothem's block. An unreadable ledger reads as
-    listed, as :func:`install_driver_blocks.install_may_be_open` reads it as
-    open: nothing then shows that the install is gone, so the file's marker
-    pair keeps counting, and the uninstall reaches the ledger and reports it
-    instead of finding nothing installed.
+    A record under another spelling of the folder counts too, even before the
+    first install under this one (see :func:`recorded_files`). So does an older
+    record of an install in place, because a later install can leave out a file
+    that still holds Apothem's block.
+
+    Args:
+        harness_name: The adapter's folder name.
+        root: The folder the harness is installed in.
+        target: The file.
 
     Returns:
-        Whether the record lists it; ``True`` also when the ledger cannot be read.
+        True also when the ledger cannot be read, as for
+        :func:`install_driver_blocks.install_may_be_open`: nothing then shows that the
+        install is gone. The file's marker pair keeps counting, and the uninstall
+        reports the ledger instead of finding nothing installed.
     """
     try:
         return str(target) in recorded_files(harness_name, root)
@@ -103,10 +107,15 @@ def block_prior(harness_name: str, root: Path, target: Path) -> PriorOwnership:
 def entry_prior(
     mode: str, harness_name: str, root: Path, target: Path
 ) -> PriorOwnership:
-    """Return what Apothem owned in *target*, which an entry of *mode* writes.
+    """Return what Apothem already owned in a file that an install writes.
 
-    A managed-block file (``sentinel_merge``) reads :func:`block_prior`, any
-    other file :func:`install_driver_prior.prior_ownership`.
+    Args:
+        mode: The install mode. ``sentinel_merge``, a managed-block file, reads
+            :func:`block_prior`; any other reads
+            :func:`install_driver_prior.prior_ownership`.
+        harness_name: The adapter's folder name.
+        root: The folder the harness is installed in.
+        target: The file.
 
     Returns:
         The entries Apothem owned there, or the value that marks a record from before

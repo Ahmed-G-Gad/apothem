@@ -233,7 +233,14 @@ _is_link = is_link
 
 
 class _Walk(NamedTuple):
-    """What :func:`_walk_without_links` found below a folder."""
+    """What :func:`_walk_without_links` found below a folder.
+
+    Attributes:
+        files: The files.
+        folders: The folders.
+        links: The links, which it did not follow.
+        unreadable: What it could not read.
+    """
 
     files: list[Path]
     folders: list[Path]

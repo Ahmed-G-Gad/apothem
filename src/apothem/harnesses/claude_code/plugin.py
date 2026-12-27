@@ -145,13 +145,17 @@ def plugin_root(data_home: Path) -> Path:
 
 
 def install_marketplace(harness_root: Path, data_home: Path) -> Path:
-    """Return the marketplace folder an install into *harness_root* writes.
+    """Return the marketplace folder that an install writes.
 
-    The plugin's skills name the ``rules/`` folder of one Claude Code folder,
-    so two installs never share a copy. A data home right in the home (the
-    profile's ``user-home`` workspace scope) serves every Claude Code folder:
-    there the default ``~/.claude`` uses :func:`marketplace_root`, and each
-    other folder a sibling whose name ends in a digest of its path.
+    The plugin's skills name the ``rules/`` folder of one Claude Code folder, so
+    two installs never share a copy. A data home right in the home, which is the
+    profile's ``user-home`` workspace scope, serves every Claude Code folder.
+    There ``~/.claude`` uses :func:`marketplace_root`, and any other folder one
+    next to it whose name ends in a digest of its path.
+
+    Args:
+        harness_root: The Claude Code folder.
+        data_home: The data home of the install.
 
     Returns:
         The folder, which may not exist yet.
@@ -168,11 +172,15 @@ def install_marketplace(harness_root: Path, data_home: Path) -> Path:
 
 
 def recorded_marketplace(harness_root: Path, record: LedgerRecord | None) -> Path:
-    """Return the marketplace folder the install *record* at *harness_root* wrote.
+    """Return the marketplace folder that a recorded install wrote.
 
-    The record lists the folder itself. It is trusted only where an install
-    could have put it, in a data home right in *harness_root* or in the home;
-    otherwise, and with no record, it is the one in the recorded data home.
+    The folder the record lists is trusted only where an install could have put
+    it: in a data home right in the Claude Code folder or in the home.
+    Otherwise, and without a record, it is the one in the recorded data home.
+
+    Args:
+        harness_root: The Claude Code folder.
+        record: The install record, or None.
 
     Returns:
         The folder, which may no longer exist.
@@ -351,28 +359,35 @@ def _build(staging: Path, *, grants: object, harness_root: Path) -> None:
 def stage(
     marketplace: Path, *, grants: object, harness_root: Path, dry_run: bool = False
 ) -> tuple[Outcome, Path | None]:
-    """Write the marketplace folder; return what that did (or would do).
+    """Write the marketplace folder.
 
-    The folder is built beside *marketplace* and swapped in only when it
-    differs, so an install that changes nothing leaves the folder as it was.
-    The folder it replaces is backed up first, inside the boundary rollback
-    restores against (the folder above *harness_root*), and the backup is
-    returned beside the outcome. The swap is two renames: the old folder moves
-    aside to ``<name>.previous``, then the new one moves in, and the old one is
-    removed only after that. When the second rename fails (a Windows file
-    lock, say), the old folder is moved back. If moving it back fails too, the
-    error propagates and ``<name>.previous`` is kept: a copy is never removed
-    while the plugin folder is missing, and the next run moves it back before
-    it builds anything. A leftover ``.staging`` folder, and a ``.previous``
-    folder beside a plugin folder that is in place, are removed the same way at
-    the start and at the end of a run; a removal that fails leaves the plugin
-    folder as it was, and the rename or folder creation that needs the name
-    then fails with the error. A dry run builds it in a temporary folder and
-    writes nothing else.
+    The new folder is built next to the old one and swapped in only when it
+    differs, so an install that changes nothing leaves the old one alone. The
+    old one is backed up first, inside the folder a rollback restores into, the
+    one above *harness_root*.
+
+    The swap is two renames: the old folder moves to ``<name>.previous``, then
+    the new one moves in, and only then is the old one removed. When the second
+    rename fails, for example on a Windows file lock, the old folder moves back.
+    When that fails too, the error goes on and ``<name>.previous`` stays: no
+    copy is removed while the plugin folder is missing, and the next run moves
+    it back before it builds anything.
+
+    A leftover ``.staging`` folder, and a ``.previous`` one next to a plugin
+    folder in place, are removed at the start and at the end of a run. A removal
+    that fails leaves the plugin folder as it was, and the step that needs the
+    name then fails.
+
+    Args:
+        marketplace: The marketplace folder.
+        grants: The profile's ``agent_mcp_servers`` value.
+        harness_root: The Claude Code folder.
+        dry_run: True for a preview, which builds the folder in a temporary place and
+            writes nothing else.
 
     Returns:
-        ``(outcome, backup)``; the backup is ``None`` when no folder was replaced and on
-        a dry run.
+        ``(outcome, backup)``; the backup is None when no folder was replaced, and in a
+        preview.
 
     Raises:
         OSError: When the new folder cannot be moved into place.
@@ -477,10 +492,14 @@ def _names_folder(value: object, marketplace: Path) -> bool:
 
 
 def registered(settings: dict[str, Any], marketplace: Path) -> bool:
-    """Return True when *settings* enables the plugin from *marketplace*.
+    """Tell whether settings enable the plugin from a marketplace folder.
+
+    Args:
+        settings: The content of Claude Code's ``settings.json``.
+        marketplace: The marketplace folder.
 
     Returns:
-        ``False`` also when either setting is missing or malformed.
+        False also when either setting is missing or malformed.
     """
     enabled = settings.get("enabledPlugins")
     known = settings.get("extraKnownMarketplaces")
@@ -493,10 +512,13 @@ def registered(settings: dict[str, Any], marketplace: Path) -> bool:
 
 
 def other_apothem_plugins(settings: dict[str, Any]) -> list[str]:
-    """Return the other enabled plugin ids named ``apothem`` in *settings*.
+    """List the other enabled plugins named ``apothem``.
+
+    Args:
+        settings: The content of Claude Code's ``settings.json``.
 
     Returns:
-        The ids in sorted order; empty when there is none.
+        Their ids, sorted.
     """
     enabled = settings.get("enabledPlugins")
     if not isinstance(enabled, dict):
@@ -573,7 +595,12 @@ def _register_in_settings(
 def register(
     harness_root: Path, marketplace: Path, *, dry_run: bool = False
 ) -> list[MaterializationResult]:
-    """Register *marketplace* and enable the plugin for the Claude Code at *harness_root*.
+    """Make a marketplace known to Claude Code and enable the plugin.
+
+    Args:
+        harness_root: The Claude Code folder.
+        marketplace: The marketplace folder.
+        dry_run: True for a preview, which writes nothing.
 
     Returns:
         One result per step or note; a single error when ``settings.json`` cannot be
@@ -687,7 +714,13 @@ def register(
 def install(
     harness_root: Path, data_home: Path, *, grants: object, dry_run: bool = False
 ) -> list[MaterializationResult]:
-    """Write the plugin under *data_home* and register it; return the results.
+    """Write the plugin and register it with Claude Code.
+
+    Args:
+        harness_root: The Claude Code folder.
+        data_home: The data home, which holds the plugin.
+        grants: The profile's ``agent_mcp_servers`` value.
+        dry_run: True for a preview, which writes nothing.
 
     Returns:
         The result for the folder, then those of :func:`register`; the error alone when
@@ -905,11 +938,15 @@ def _remove_swap_leftovers(
 
 
 def uninstall(harness_root: Path, marketplace: Path) -> list[MaterializationResult]:
-    """Turn the plugin off, forget the marketplace, and remove its folder.
+    """Turn the plugin off, forget its marketplace, and remove its folder.
 
-    The copies :func:`stage` can leave beside the folder go too (see
-    :func:`_remove_swap_leftovers`), so the folder above it can be removed
-    once it is empty.
+    The copies that :func:`stage` can leave next to the folder go too (see
+    :func:`_remove_swap_leftovers`), so the folder above it can be removed once
+    it is empty.
+
+    Args:
+        harness_root: The Claude Code folder.
+        marketplace: The marketplace folder.
 
     Returns:
         One result per change, with a warning when a folder that is not Apothem's stays.
@@ -960,12 +997,15 @@ def after_rollback(
 ) -> list[MaterializationResult]:
     """Bring Claude Code's own plugin records in line after a rollback.
 
-    A rollback restores ``settings.json`` and removes or restores the plugin
-    folder from the install record, but the records Claude Code keeps under
-    its plugins folder are its own files, which the record does not hold.
-    When the rollback leaves no plugin folder turned on from *marketplace*,
-    those records are taken out with ``claude plugin`` (see :func:`_forget`);
-    when it restored an install that has the plugin, nothing changes.
+    A rollback puts ``settings.json`` and the plugin folder back from the
+    install record. The records Claude Code keeps in its plugins folder are its
+    own, and no install record holds them. When no plugin folder is left
+    enabled, they are taken out with ``claude plugin`` (see :func:`_forget`).
+    When the rollback restored an install with the plugin, nothing changes.
+
+    Args:
+        harness_root: The Claude Code folder.
+        marketplace: The marketplace folder.
 
     Returns:
         What each ``claude`` command did; empty when no record was left to change.
@@ -977,14 +1017,18 @@ def after_rollback(
 
 
 def verify(harness_root: Path, marketplace: Path) -> bool:
-    """Return True when the plugin folder is in place and Claude Code knows it.
+    """Tell whether the plugin folder is in place and enabled.
 
-    Known means the user settings enable the plugin from this folder: the
-    settings path writes that, and so does ``claude plugin marketplace add``
-    with ``claude plugin install``.
+    The user's settings must enable the plugin from this folder. Apothem writes
+    that, and so does ``claude plugin marketplace add`` with ``claude plugin
+    install``.
+
+    Args:
+        harness_root: The Claude Code folder.
+        marketplace: The marketplace folder.
 
     Returns:
-        ``False`` also when the settings cannot be read.
+        False also when the settings cannot be read.
     """
     plugin = marketplace / PLUGIN_NAME / ".claude-plugin" / "plugin.json"
     if not plugin.is_file() or not _ours(marketplace):

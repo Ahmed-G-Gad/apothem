@@ -147,7 +147,10 @@ def _replace_path(
 
 
 def backup_file_to_sibling(target: Path) -> Path | None:
-    """Rename *target* to a timestamped sibling backup when it is a file.
+    """Rename a file to a backup next to it, with the time in its name.
+
+    Args:
+        target: The file.
 
     Returns:
         The backup's path, or ``None`` when *target* is not a file.
@@ -218,13 +221,18 @@ def _unreadable(path: Path) -> bool:
 def refuse_bookkeeping_in_real_home(harness_name: str, *, operation: str) -> None:
     """Refuse a pass whose backups or ledger record would land in the real home.
 
-    A rollback or an uninstall copies each file into the backup root before it
-    changes it, and appends a ledger record after the last change. While
-    pytest runs, a backup root or ledger in a protected folder of the real
-    home (see :mod:`apothem.lib.home_write_guard`) would stop the pass partway,
-    with what it had changed unrecorded. Called before the first change, this
-    refuses the pass while nothing has changed. *operation* names the pass for
-    the message (``roll back``, ``uninstall``).
+    A rollback or an uninstall backs up each file before it changes it, and
+    writes its ledger record last. Under pytest a backup root or ledger in a
+    protected folder of the real home (see :mod:`apothem.lib.home_write_guard`)
+    would stop the pass partway, with its changes unrecorded. Called first, this
+    stops it while nothing has changed.
+
+    Args:
+        harness_name: The harness the pass is for.
+        operation: The pass, for the message: ``roll back`` or ``uninstall``.
+
+    Raises:
+        RealHomeWriteError: A test would write to the real home.
     """
     from apothem.harnesses._shared import install_driver
 
@@ -242,14 +250,18 @@ def backup_existing(
     harness_name: str,
     allowed_root: Path | None = None,
 ) -> Path | None:
-    """Copy an existing target into the Apothem backup root before mutation.
+    """Copy a file or folder into the backup root before it is changed.
 
-    The backup is keyed by *target*'s path relative to *allowed_root* (the
-    allowed-write boundary; defaults to *install_root* for callers that share the
-    two), so the backup tree mirrors the boundary-relative layout that
-    :func:`restore_backup` reconstructs against. While a pytest test runs, a
-    backup root in the account's real home is refused before any folder is made
-    (see :mod:`apothem.lib.home_write_guard`).
+    The copy keeps the path it had below *allowed_root*, which is what
+    :func:`restore_backup` puts it back by. Under pytest a backup root in the
+    real home is refused before any folder is made (see
+    :mod:`apothem.lib.home_write_guard`).
+
+    Args:
+        target: What is about to change.
+        install_root: The folder the install writes into.
+        harness_name: The harness the backup is filed under.
+        allowed_root: The folder no write may leave; None means *install_root*.
 
     Returns:
         The backup's path, or ``None`` when there is nothing at *target*.
@@ -468,17 +480,20 @@ def record_install(
     root: Path,
     missing_before: frozenset[Path] = frozenset(),
 ) -> LedgerRecord | None:
-    """Append an install record for *run* to the per-harness ledger; return it.
+    """Append the record of an install to the harness's ledger.
 
-    The record captures every file the pass wrote (including the materializer
-    adapters' native configs, which are part of the adapter's combined run) so
-    uninstall and rollback can reverse exactly what was installed rather than
-    re-deriving intent from the live manifest. *missing_before* is the
-    adapter's pre-install :func:`capture_missing_dirs` snapshot: the ones that
-    exist now are the directories this pass created, recorded so rollback and
-    uninstall can remove them once empty. A dry-run pass records nothing
-    (returns ``None``); a pass that wrote nothing still records an empty-target
-    install marker so the harness+root has a latest record.
+    The record lists every file the pass wrote, a rendered configuration
+    included. Uninstall and rollback then undo what was done, instead of
+    guessing it from today's manifest. A pass that wrote nothing gets a record
+    without targets, so that the ledger's newest record is still the newest
+    pass.
+
+    Args:
+        run: What the pass did.
+        root: The folder it installed into.
+        missing_before: What :func:`capture_missing_dirs` found before the pass. The
+            folders of it that exist now were created by the pass, and are removed again
+            once they are empty.
 
     Returns:
         The record appended, or ``None`` for a dry run.
@@ -512,13 +527,16 @@ def finalize_install(
     root: Path,
     missing_before: frozenset[Path] = frozenset(),
 ) -> MaterializationRun:
-    """Record *run* in the install ledger and return it unchanged.
+    """Record an install in the ledger and return it unchanged.
 
-    The pass-through an adapter's ``install``/``update`` wraps around its final
-    :class:`MaterializationRun` so every supported install surface (the CLI, the
-    plugin shim, a direct adapter call) writes the ledger record uniformly at the
-    one layer that sees the complete run — manifest targets, the projected
-    instruction anchor, and any materializer-rendered native config alike.
+    An adapter wraps this around the end of its ``install`` and ``update``. That
+    is the one place that sees everything the pass wrote, whether the command
+    line, the plugin or a direct call started it.
+
+    Args:
+        run: What the pass did.
+        root: The folder it installed into.
+        missing_before: What :func:`capture_missing_dirs` found before the pass.
 
     Returns:
         *run* itself.
@@ -559,38 +577,30 @@ def restore_backup(
     project_root: Path | None = None,
     only_refs: frozenset[str] | None = None,
 ) -> list[MaterializationResult]:
-    """Restore a harness's files from a ``~/.apothem/backups/<timestamp>`` set.
+    """Put a harness's files back from one set of backups.
 
-    The backup tree at ``BACKUP_ROOT/<timestamp>/<harness_name>/`` mirrors the
-    layout captured before the matching install pass, keyed relative to the
-    allowed-write boundary (the home/parent for user-scope, the project root for
-    project-scope). Each backed-up file is copied back to
-    ``<allowed_root>/<relative-path>``, recreating parents and backing up
-    whatever currently occupies the destination (the restore is itself
-    reversible). Because the key is boundary-relative, an out-of-root target
-    (codex ``~/.config/apothem/…`` or ``~/.agents/skills/…``) restores to its
-    true original path rather than collapsing under the harness root.
+    The set at ``BACKUP_ROOT/<timestamp>/<harness_name>/`` keeps each file under
+    the path it had below the folder the install was allowed to write to: the
+    one above the harness folder, or the project. A target outside the harness
+    folder, such as ``~/.agents/skills/…``, therefore returns to its true place.
+    What stands there now is backed up first, so a restore can be undone too.
 
-    When *only_refs* is supplied (a set of resolved backup-file paths — the
-    ``backup_ref`` values recorded by one install pass), restoration is scoped
-    to exactly those files. The timestamp slug is second-granular, so two
-    install passes in the same second share a ``<timestamp>/<harness>/`` set;
-    scoping to a single record's refs keeps a rollback from clobbering files a
-    sibling pass backed up under the shared timestamp. ``None`` restores the
-    whole set (the legacy contract).
+    Only files return. An empty folder of the user's is not made again.
 
-    Only file contents are restored; an intentionally-empty directory the
-    operator had created is not recreated (the backup walk keys on files). This
-    is a deliberate scope limit — config trees Apothem backs up are file sets,
-    not empty-directory structures.
+    A file under ``__home__/`` came from the user's home, through an install
+    into a project. It returns to the home whatever *project_root* is, because
+    the project may hold an ``.agents/skills/`` of its own. A caller must pass
+    the root the install used; the command line does not call this, since
+    rollback restores each recorded ``backup_ref`` by itself.
 
-    A file under the set's ``__home__/`` directory was taken from the user home
-    by an install whose own boundary was not the home (a project-scope install
-    writing ``~/.agents/skills/``). It is restored to the home, whatever
-    *project_root* is: a project may hold a ``.agents/skills/`` of its own, and
-    a restore must never write there. Nothing in the CLI calls this function
-    today (rollback restores each recorded ``backup_ref`` directly); a caller
-    that adds one must pass the root the original install used.
+    Args:
+        harness_name: The harness the backups are filed under.
+        timestamp: The set's folder name.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        only_refs: The backups to restore, as resolved paths, or None for the whole set.
+            Two installs in the same second share a set, and this keeps a rollback from
+            touching the other one's files.
 
     Returns:
         One result per file restored; one ``skipped`` result when there is no such

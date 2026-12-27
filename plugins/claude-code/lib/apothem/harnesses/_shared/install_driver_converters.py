@@ -197,13 +197,16 @@ def claude_code_skill_text(skill_text: str) -> str:
 def claude_code_command_skill_files(
     source_text: str, *, note: str = ""
 ) -> dict[str, str]:
-    """Return a command's Claude Code skill directory as path -> text.
+    """Return the files of the skill that a command becomes in Claude Code.
 
-    The command is folded and split (:func:`split_command_skill`): ``SKILL.md``
-    keeps the procedure and points at ``references/`` files for the rest. *note*
-    is the install root's ``## Installed Reference Paths`` note, appended last;
-    the plugin tree ships no note. A command with nothing to move yields a
-    ``SKILL.md`` that differs from the source only by the frontmatter fold.
+    ``SKILL.md`` keeps the procedure and points to files under ``references/``
+    for the rest (see :func:`split_command_skill`). When nothing can move there,
+    it differs from the source only in its frontmatter.
+
+    Args:
+        source_text: The command file's text.
+        note: The ``## Installed Reference Paths`` note of the install root, which goes
+            last. The plugin has none.
 
     Returns:
         Each file's path below the skill folder mapped to its text; ``SKILL.md`` is

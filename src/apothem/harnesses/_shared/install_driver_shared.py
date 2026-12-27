@@ -97,12 +97,16 @@ SKILL_MODES: Final[frozenset[str]] = frozenset({"native_skills", "command_skills
 def entry_write_root(
     entry: InstallEntry, harness_root: Path | None, project_root: Path | None
 ) -> Path:
-    """Return the boundary *entry*'s target must stay inside.
+    """Return the folder that writes for an entry may not leave.
 
-    A user-level entry is bounded by the user home. For Codex that equals the
-    boundary it always had (the parent of ``~/.codex``), so a symlinked
-    ``~/.agents`` is refused as before. Every other entry keeps the install's
-    boundary.
+    For a user-level entry that is the home. For Codex this equals its usual
+    limit, the folder above ``~/.codex``, so a ``~/.agents`` that is a link is
+    refused. Any other entry keeps the install's limit.
+
+    Args:
+        entry: The manifest entry to apply.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
 
     Returns:
         The folder writes for *entry* must stay in.
@@ -134,10 +138,14 @@ def _protected_targets(
 
 
 def emission_name(entry: InstallEntry, harness_name: str) -> str:
-    """Return the emission identity *entry*'s skills are rendered with.
+    """Return the name an entry's skills are rendered for.
+
+    Args:
+        entry: The manifest entry to apply.
+        harness_name: The adapter's folder name.
 
     Returns:
-        The shared identity for a user-level skill entry, otherwise *harness_name*.
+        The shared name for the skills of a user-level entry, otherwise *harness_name*.
     """
     if entry.user_level and entry.mode in SKILL_MODES:
         return SHARED_EMISSION
@@ -152,15 +160,20 @@ def user_level_entries(rules: HarnessRules) -> list[InstallEntry]:
 def check_resolved_target(
     entry: InstallEntry, target: Path
 ) -> MaterializationResult | None:
-    """Return an error when *entry*'s resolved *target* cannot be written.
+    """Return an error when an entry's target cannot be written.
 
-    A placeholder that survived resolution is an error for every entry: it would
-    be normalized against the working directory and write there. A user-level
-    entry must also resolve to one of the allowed folders under the home; the
-    parser checks the template, and this checks the path the plan will use.
+    A placeholder that is still there is an error for every entry, since the
+    path would be read from the working directory and written there. A
+    user-level target must also be one of the allowed folders under the home.
+    The manifest's reader checks the template, and this checks the path to be
+    used.
+
+    Args:
+        entry: The manifest entry to apply.
+        target: Its target, with the roots filled in.
 
     Returns:
-        The error, or ``None`` when the target may be used.
+        The error, or None when the target may be used.
     """
     if "${" in str(target):
         return _result(
@@ -220,20 +233,30 @@ def home_namespace(
 def entry_scope(
     entry: InstallEntry, harness_root: Path | None, project_root: Path | None
 ) -> AbstractContextManager[None]:
-    """Return :func:`home_namespace` for a user-level *entry*, else a no-op scope."""
+    """Return :func:`home_namespace` for a user-level entry, else an empty scope.
+
+    Args:
+        entry: The manifest entry to apply.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+    """
     if entry.user_level:
         return home_namespace(harness_root, project_root)
     return contextlib.nullcontext()
 
 
 def home_backup_relative(target: Path, boundary_root: Path) -> Path | None:
-    """Return *target*'s ``__home__/...`` backup key, or ``None`` outside a home scope.
+    """Return the ``__home__/...`` place of a backup from the home.
 
-    Only a backup keyed against the user home inside :func:`home_namespace`
-    gets the segment; every other backup keeps its boundary-relative key.
+    Only a backup taken against the home inside :func:`home_namespace` gets that
+    first part. Any other keeps its path below its own limit.
+
+    Args:
+        target: The file or folder.
+        boundary_root: The folder its backup path is taken from.
 
     Returns:
-        The key, or ``None``.
+        The place, or None for any other backup.
     """
     if not _HOME_NAMESPACE.get() or not same_location(boundary_root, user_home()):
         return None
@@ -250,10 +273,15 @@ def home_backup_relative(target: Path, boundary_root: Path) -> Path | None:
 def retained_result(
     target: Path | str, holders: Iterable[Holder]
 ) -> MaterializationResult:
-    """Return the ``unchanged`` result for a user-level target another install holds.
+    """Return the result for a user-level target that another install uses.
+
+    Args:
+        target: The path that stays.
+        holders: The installs that use it.
 
     Returns:
-        The result; its message names up to three holders and counts the rest.
+        An ``unchanged`` result whose message names up to three of them and counts the
+        rest.
     """
     labels = [holder.label for holder in holders]
     shown = ", ".join(labels[:3]) + (
@@ -270,6 +298,7 @@ def retained_result(
 def _unreadable_result(
     target: Path | str, fault: Exception | None
 ) -> MaterializationResult:
+    """Return the result for a target kept because a ledger is unreadable."""
     return _result(
         "unchanged",
         "shared_retained",
@@ -284,20 +313,26 @@ def _unreadable_result(
 
 @dataclass
 class UserLevelGate:
-    """Decides, for one install, which recorded user-level targets it may remove.
+    """Decides which recorded user-level targets one install may remove.
 
-    Built from the harness's rules, it knows the user-level folders the harness
-    writes. :meth:`release` and :meth:`retained` answer "does another install
-    still hold this target?" from the ledger, and :meth:`tidy` removes the empty
-    folders the install left in the home. With no user-level entries the gate is
-    inert.
+    It is built from the harness's rules and knows the user-level folders the
+    harness writes. :meth:`release` and :meth:`retained` ask the ledger whether
+    another install still uses a target, and :meth:`tidy` removes the empty
+    folders the install left in the home. Without user-level entries it does
+    nothing.
     """
 
+    # The adapter's folder name.
     harness_name: str
+    # The folder the harness is installed in.
     root: Path
+    # The harness folder, for a user-scope install.
     harness_root: Path | None
+    # The project folder, for a project-scope install.
     project_root: Path | None
+    # Path key -> each user-level folder the harness writes.
     bases: dict[str, Path] = field(default_factory=dict)
+    # The other spellings of the root's folder.
     same_install: tuple[str, ...] = ()  # see holder_index's *also*
     _index: HolderIndex | None = None
     _fault: Exception | None = None  # why the ledgers could not be read
@@ -317,7 +352,16 @@ class UserLevelGate:
         project_root: Path | None,
         same_install: tuple[str, ...] = (),
     ) -> UserLevelGate:
-        """Return the gate for *rules* installed at *root*.
+        """Return the gate for a harness's manifest rules.
+
+        Args:
+            rules: The harness's part of the manifest.
+            harness_name: The adapter's folder name.
+            root: The folder the harness is installed in.
+            harness_root: The harness folder, for a user-scope install.
+            project_root: The project folder, for a project-scope install.
+            same_install: The other spellings of that folder, which are this install
+                too.
 
         Returns:
             A gate that knows each user-level folder the rules write.
@@ -345,7 +389,13 @@ class UserLevelGate:
         harness_root: Path | None,
         project_root: Path | None,
     ) -> UserLevelGate:
-        """Return the gate for *harness_name*; inert when it has no manifest rules.
+        """Return the gate for a harness; without manifest rules it does nothing.
+
+        Args:
+            harness_name: The adapter's folder name.
+            root: The folder the harness is installed in.
+            harness_root: The harness folder, for a user-scope install.
+            project_root: The project folder, for a project-scope install.
 
         Returns:
             The gate.
@@ -384,6 +434,7 @@ class UserLevelGate:
         return self.scope() if self.covers(path) else contextlib.nullcontext()
 
     def _holders(self) -> HolderIndex | None:
+        """Return the index of the other installs, read once; None when unreadable."""
         if not self._loaded:
             self._loaded = True
             try:
@@ -397,13 +448,16 @@ class UserLevelGate:
         return self._index
 
     def retained(self, path: str | Path) -> MaterializationResult | None:
-        """Return the ``unchanged`` result keeping *path*, or ``None`` to go ahead.
+        """Return the result that keeps a path, if it must stay.
 
-        The target is kept when another install holds it, and also when the
-        ledger cannot be read: a folder that cannot be proven unheld stays.
+        It stays when another install uses it, and when the ledger cannot be
+        read, since nothing then proves that none does.
+
+        Args:
+            path: The path.
 
         Returns:
-            The result that keeps the path, or ``None``.
+            The ``unchanged`` result, or None when the path may go.
         """
         index = self._holders()
         if index is None:
@@ -412,10 +466,13 @@ class UserLevelGate:
         return retained_result(path, holders) if holders else None
 
     def users(self, path: str | Path) -> tuple[str, ...]:
-        """Return the label of each other install that holds *path*.
+        """Name each other install that uses a path.
+
+        Args:
+            path: The path.
 
         Returns:
-            The labels; empty when none holds it or the ledger cannot be read.
+            Their labels; empty when none uses it or the ledger cannot be read.
         """
         index = self._holders()
         if index is None:
@@ -425,10 +482,14 @@ class UserLevelGate:
     def recorded_elsewhere(
         self, path: str | Path
     ) -> tuple[tuple[str, LedgerTarget], ...]:
-        """Return what the other installs that hold *path* recorded there, with the times.
+        """Return what the other installs that use a path recorded there.
+
+        Args:
+            path: The path.
 
         Returns:
-            One entry per holder; empty when none holds it or the ledger cannot be read.
+            For each of them the record's time and its entry; empty when none uses it or
+            the ledger cannot be read.
         """
         index = self._holders()
         if index is None:
@@ -438,15 +499,19 @@ class UserLevelGate:
     def ledger_blocked(
         self, paths: Iterable[str | Path]
     ) -> MaterializationResult | None:
-        """Return an error when the ledger is unreadable and *paths* touch a user-level folder.
+        """Return an error when an unreadable ledger hides who uses a path.
 
-        Removing the install's own files then would drop its claim on folders
-        that cannot be proven unheld, and nothing could ever remove them. The
-        caller stops before changing anything, so a repaired ledger and a second
-        run finish the job.
+        Removing the install's own files would then drop its claim on folders
+        that may still be in use, and nothing could remove them later. The
+        caller stops before it changes anything, so a second run after the
+        ledger is repaired finishes the job.
+
+        Args:
+            paths: The paths the caller is about to remove.
 
         Returns:
-            The error, or ``None`` when the caller may go on.
+            The error, or None when none is in a user-level folder or the ledger can be
+            read.
         """
         covered = [path for path in paths if self.covers(path)]
         if not covered or self._holders() is not None or self._fault is None:
@@ -462,19 +527,22 @@ class UserLevelGate:
         )
 
     def inherited(self, path: str | Path, record: LedgerRecord) -> bool:
-        """Return True when an install that has let go of *path* created it.
+        """Tell whether an install that has let go of a path created it.
 
-        A rollback removes what its install created. A target a later install
-        only found in place was created by an earlier one, which may have been
-        rolled back or uninstalled since while this install kept the folder.
-        When this is the first claim on the folder and no other install lists
-        it, the creation it inherited is removed with it, or nothing would be.
-        It counts only while no uninstall or rollback has changed the path
-        since (see :func:`made_keys`): a folder Apothem removed and someone
-        put back is theirs. An unreadable ledger proves nothing.
+        A rollback removes what its install created. A target that install only
+        found in place was created by an earlier one, which may have been undone
+        since. When this is the first claim on the folder and no other install
+        lists it, it is removed as well, because nothing else would. It counts
+        only while no uninstall or rollback changed the path since (see
+        :func:`made_keys`): a folder that Apothem removed and someone put back
+        is theirs.
+
+        Args:
+            path: The path.
+            record: The install that is rolled back.
 
         Returns:
-            ``False`` also when the ledger cannot be read.
+            False also when the ledger cannot be read.
         """
         memo = self._memo
         key = path_key(path, memo)
@@ -503,16 +571,20 @@ class UserLevelGate:
         remove: Callable[..., MaterializationResult | None],
         results: list[MaterializationResult] | None = None,
     ) -> list[MaterializationResult]:
-        """Remove the targets *record* lists under *entry*'s folder, unless held.
+        """Remove the targets a record lists under an entry's folder.
 
-        Removal is record-driven: only a target the install's own current record
-        lists goes, so a record from before the folder was managed, or no record,
-        removes nothing here and an operator's same-named folder is never
-        touched. A folder shared by two entries (skills and commands) is handled
-        once. *remove* is called as ``remove(target, allowed_root=<home>)``.
-        Each result is appended to *results* (a new list when not given) as it
-        comes, so a caller that passes its own list keeps what was removed
-        before an exception; the list is returned.
+        A target that another install uses stays. Only one that the install's
+        current record lists goes, so without a record, or with one from before
+        the folder was managed, nothing is removed, and a folder of the user's
+        with the same name is never touched. A folder that two entries share, as
+        for skills and commands, is handled once.
+
+        Args:
+            entry: The manifest entry to apply.
+            record: The install's current record, or None.
+            remove: Removes a path; called as ``remove(target, allowed_root=<home>)``.
+            results: The list each result is added to as it comes, so that a caller
+                still has what was removed before an error; None starts a new one.
 
         Returns:
             *results*, or the new list.

@@ -22,11 +22,14 @@ _EXTRA_TOKENS: ContextVar[Mapping[str, str] | None] = ContextVar(
 
 @contextmanager
 def content_tokens(**tokens: str) -> Iterator[None]:
-    """Substitute ``${NAME}`` tokens in every template rendered inside the block.
+    """Fill more ``${NAME}`` tokens in every template rendered inside the block.
 
-    Lets an adapter resolve an install-time value (Claude Code's
-    ``${PYTHON_BIN}`` hook interpreter) while the template is rendered, so the
-    file is written once in its final form and a preview shows that form.
+    An adapter uses it for a value known only at install time, such as Claude
+    Code's ``${PYTHON_BIN}`` for its hooks. The file is then written once in its
+    final form, and a preview shows that form.
+
+    Args:
+        **tokens: Token name -> value.
 
     Returns:
         A context manager; leaving it restores the tokens set before.
@@ -68,21 +71,22 @@ def render_content_tokens(
     harness_root: Path | None,
     project_root: Path | None = None,
 ) -> str:
-    """Substitute ``${HARNESS_ROOT}`` / ``${PROJECT_ROOT}`` inside template text.
+    """Fill ``${HARNESS_ROOT}`` and ``${PROJECT_ROOT}`` inside a template's text.
 
-    The content-side mirror of :func:`apothem.lib.propagation.resolve_target`:
-    target paths resolve placeholders at the manifest layer, and this helper
-    resolves the same placeholders inside the template's *body* so a template
-    can embed install-time absolute paths — the hook entries in
-    ``settings.json`` and ``hooks.json`` point at the dispatcher's on-disk
-    location this way. Substituted paths use forward-slash form so the result
-    stays valid inside JSON string literals on every platform. An absent root
-    leaves its placeholder untouched, matching the path-resolution helper.
-    Tokens set by an enclosing :func:`content_tokens` block (Claude Code's
-    ``${PYTHON_BIN}``) are substituted too.
+    :func:`apothem.lib.propagation.resolve_target` does the same for the paths
+    in the manifest. Here it lets a text name absolute paths, as the hook
+    entries in ``settings.json`` and ``hooks.json`` name the dispatcher. The
+    paths are written with ``/``, so the result stays valid inside a JSON string
+    on every system. Tokens of an enclosing :func:`content_tokens` are filled
+    too.
+
+    Args:
+        content: The template's text.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
 
     Returns:
-        The text; a token with no value stays as written.
+        The text; a token without a value stays as written.
     """
     if "${" not in content:
         return content

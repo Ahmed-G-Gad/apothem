@@ -56,10 +56,15 @@ def _may_undo(
 def unlisted_added(
     results: list[MaterializationResult], pending: list[MaterializationResult]
 ) -> list[MaterializationResult]:
-    """Return *results*, then each write in *pending* that none of them lists.
+    """Return the results of a pass, with the writes that none of them lists.
 
     *pending* comes from :func:`.install_driver_types.recording_writes`: the
     writes of a step that raised or returned an error partway.
+
+    Args:
+        results: What the pass reported.
+        pending: What :func:`.install_driver_types.recording_writes` noted, which covers
+            a step that raised or returned an error partway.
 
     Returns:
         The writes to undo, oldest first.

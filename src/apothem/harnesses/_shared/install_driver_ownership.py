@@ -55,10 +55,12 @@ _MISSING: Final[object] = object()
 
 @dataclass(frozen=True)
 class MergeOutcome:
-    """The merged text for a target, plus the entries Apothem now owns in it.
+    """The merged text for a file, and the entries Apothem now owns in it.
 
-    ``owned`` is ``None`` for a target whose format carries no structured
-    ownership (a Markdown anchor, a TOML file).
+    Attributes:
+        text: The text to write.
+        owned: The entries, or None for a format without entries to own, such as a
+            Markdown or TOML file.
     """
 
     text: str
@@ -87,12 +89,16 @@ def _navigate(doc: object, path: tuple[str, ...]) -> object:
 
 
 def strip_owned(doc: object, owned: tuple[OwnedEntry, ...]) -> object:
-    """Return a copy of *doc* without the entries Apothem owns.
+    """Return a copy of a document without the entries Apothem owns.
 
-    A ``key`` is removed while it still holds the value Apothem wrote (an
-    operator edit to it is kept); an ``item`` is removed from its list; a
-    ``container`` is removed only once it is empty, deepest first, so operator
-    entries added inside an Apothem-created mapping or list survive.
+    A ``key`` goes while it still holds the value Apothem wrote; one the user
+    edited stays. An ``item`` goes from its list. A ``container`` goes only once
+    it is empty, deepest first, so what the user added inside a mapping or list
+    of Apothem's stays.
+
+    Args:
+        doc: The document, which is not changed.
+        owned: Apothem's entries.
 
     Returns:
         The copy; *doc* is not changed.
@@ -210,14 +216,20 @@ def ownership_merge(
     *,
     harness_root: Path | None,
 ) -> dict[str, object]:
-    """Merge *incoming* into the operator's *base* (Apothem entries removed).
+    """Merge new content into the user's own.
 
-    Mappings merge recursively; ``hooks`` merge without altering the
-    operator's own entries; lists are the union with the operator's items
-    first; scalars take the incoming value. Keys only in *base* are kept.
+    Mappings are merged key by key, and a list is the user's items, then the new
+    ones that are not among them. ``hooks`` are merged without changing the
+    user's handlers. Any other value is replaced by the new one. Keys only the
+    user has are kept.
+
+    Args:
+        base: The user's content, with Apothem's entries taken out.
+        incoming: Apothem's content.
+        harness_root: The harness folder, passed on to nested mappings.
 
     Returns:
-        A new mapping; *base* and *incoming* are not changed.
+        A new mapping; neither argument is changed.
     """
     merged: dict[str, object] = dict(base)
     for key, value in incoming.items():
@@ -236,12 +248,18 @@ def ownership_merge(
 def owned_additions(
     base: object, incoming: dict[str, object], path: tuple[str, ...] = ()
 ) -> list[OwnedEntry]:
-    """Return the entries *incoming* adds to the operator's *base*.
+    """List the entries that new content adds to the user's own.
 
-    A ``hooks`` handler map's handlers are owned by path, not recorded here;
-    only such a mapping Apothem creates is recorded (as a container). A key the operator
-    left null (``skills:`` with nothing under it) holds nothing of theirs, so
-    Apothem's value there is recorded as its own, like an absent key.
+    The handlers in a ``hooks`` mapping are recognized by their path and not
+    listed; only such a mapping itself is, as a container, when Apothem creates
+    it. A key the user left empty (``skills:`` with nothing under it) holds
+    nothing of theirs, so Apothem's value there counts as its own, as for an
+    absent key.
+
+    Args:
+        base: The user's content.
+        incoming: Apothem's content.
+        path: The keys that lead to *incoming*.
 
     Returns:
         The entries, a container before what it holds.
@@ -576,13 +594,24 @@ def remove_owned_text(
     managed_header: str = "",
     project_scope: bool = False,
 ) -> str | None:
-    """Return *existing_text* with Apothem's owned entries removed.
+    """Return a file's text without the entries Apothem owns.
+
+    Args:
+        target: The file, whose suffix gives the format.
+        existing_text: The file's text.
+        owned: Apothem's entries.
+        created: Whether Apothem created the file; None when unknown.
+        harness_root: The harness folder, by which Apothem's hook handlers are
+            recognized.
+        managed_header: The comment Apothem puts at the top of a file it renders.
+        project_scope: Whether the install is in a project (see
+            :func:`is_apothem_hook`).
 
     Returns:
-        The text to write back: unchanged when there is nothing of Apothem's to
-        remove or the file does not parse, and ``{}`` for an emptied JSON file the
-        user made. ``None`` when nothing is left and Apothem created the file (the
-        caller deletes it).
+        The text to write back: unchanged when there is nothing of Apothem's to remove
+        or the file does not parse, and ``{}`` for an emptied JSON file the user made.
+        None when nothing is left and Apothem created the file, which the caller then
+        deletes.
 
     Raises:
         _LossyRewriteError: When removing Apothem's entries would require

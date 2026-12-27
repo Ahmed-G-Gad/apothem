@@ -18,11 +18,14 @@ _uninstall = make_uninstall(_HARNESS_NAME, root_of=harness_root)
 
 
 def uninstall(output_path: Path) -> install_driver.MaterializationRun:
-    """Remove the Cline install whose rules file is *output_path*.
+    """Remove Apothem from the Cline folder.
 
-    Refused, before anything is removed, when ``CLINE_DIR`` is spelled inside
-    the home and a link leads it out (see
+    A ``CLINE_DIR`` spelled inside the home that a link leads out of it is
+    refused before anything is removed (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
+
+    Args:
+        output_path: Apothem's rules file in the Cline folder.
 
     Returns:
         The run of the shared uninstall.

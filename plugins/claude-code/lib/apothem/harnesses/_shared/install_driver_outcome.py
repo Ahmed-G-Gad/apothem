@@ -66,12 +66,17 @@ def left_behind(
     floor: Path,
     prior: tuple[MaterializationResult, ...] = (),
 ) -> list[MaterializationResult]:
-    """Return a warning for each path the uninstall kept: links and the user's files.
+    """Warn about each path that an uninstall kept: links and the user's files.
 
-    A link a *prior* result (the caller's own removal) already names in its
-    message is not named again (see :func:`links_named`). A file the uninstall
-    rewrote that still holds a BEGIN marker with no END after it is named too
-    (see :func:`stray_begin_warnings`).
+    A file the uninstall changed that still holds a BEGIN marker without END is
+    named too (see :func:`stray_begin_warnings`).
+
+    Args:
+        results: What the pass did.
+        active: The install's records, for the files and folders they list.
+        floor: The folder above which no link is looked for.
+        prior: What the caller removed before the pass. A link one of these names in its
+            message is not named again (see :func:`links_named`).
 
     Returns:
         The warnings, those for kept links and files first.
@@ -97,14 +102,18 @@ def left_before_a_stop(
     *,
     prior: tuple[MaterializationResult, ...] = (),
 ) -> list[MaterializationResult]:
-    """Return what a pass that stopped kept, as :func:`left_behind` names it.
+    """Warn about what a pass that stopped had kept.
 
-    The files its removals kept, the links they left in place and each file
-    *results* or the caller's *prior* results rewrote that still holds a
-    BEGIN marker with no END after it (see :func:`stray_begin_warnings`).
-    The links an install record or the folders it created lead to are not
-    looked for. A check that cannot read a path adds nothing, so the error
-    that stopped the pass is still the one raised.
+    These are the files and links its removals left in place, and each changed
+    file that still holds a BEGIN marker without END (see
+    :func:`stray_begin_warnings`). Unlike :func:`left_behind`, it does not look
+    for links on the way to what the install recorded. A check that cannot read
+    a path adds nothing, so the error that stopped the pass is still the one
+    raised.
+
+    Args:
+        results: What the pass did.
+        prior: What the caller removed before it.
 
     Returns:
         The warnings; empty when the pass kept nothing.
@@ -123,11 +132,15 @@ def links_on_the_way(
     *,
     known: list[MaterializationResult],
 ) -> list[MaterializationResult]:
-    """Return one warning per link between *floor* and a recorded path.
+    """Warn about each link on the way to a recorded path.
 
-    An uninstall leaves a link and what it points to in place; when nothing
-    of Apothem's is left behind it, nothing else would name it. A link a
-    result in *known* already names is skipped (see :func:`links_named`).
+    An uninstall leaves a link and what it points to in place. When nothing of
+    Apothem's is left behind it, nothing else would name it.
+
+    Args:
+        paths: The recorded paths.
+        floor: The folder to stop at, going up.
+        known: Results whose links are not named again (see :func:`links_named`).
 
     Returns:
         The warnings, one per link not named before.
@@ -164,18 +177,22 @@ def left_unfinished(results: list[MaterializationResult]) -> bool:
 
 
 def last_uninstall_finished(harness_name: str, root: Path) -> bool:
-    """Return True when *root*'s latest ledger record is a finished uninstall.
+    """Tell whether a root's latest ledger record is a finished uninstall.
 
-    The unfinished uninstalls after it, and a failed install's own rollback,
-    are passed over (see :func:`install_ledger.last_uninstall_finished`), so
-    the next run works the same way. With no install in place, only then does
-    what stays never stop the uninstall (``kept_reason`` ``no-active-install``);
-    any other history (a rollback, unfinished uninstalls only, none) leaves it
-    unfinished. See :func:`install_driver_written.remove_written`. A ledger
-    that cannot be read shows no such record.
+    Unfinished uninstalls after it, and a failed install's own rollback, are
+    passed over (see :func:`install_ledger.last_uninstall_finished`), so the
+    next run works the same way. Only after such a record, with no install in
+    place, does what stays never stop the uninstall (``kept_reason``
+    ``no-active-install``). After any other history, such as a rollback,
+    unfinished uninstalls only or none, it stays unfinished. See
+    :func:`install_driver_written.remove_written`.
+
+    Args:
+        harness_name: The adapter's folder name.
+        root: The folder.
 
     Returns:
-        ``False`` also when the ledger cannot be read.
+        False also when the ledger cannot be read.
     """
     try:
         return install_ledger.last_uninstall_finished(harness_name, root=root)
@@ -210,23 +227,36 @@ def record_uninstall(
     own: list[LedgerRecord],
     same: Iterable[str] = (),
 ) -> list[MaterializationResult]:
-    """Append the uninstall record, ``uninstall-incomplete`` unless *finished*.
+    """Append the record of an uninstall.
 
-    Either record references every backup the pass took, and goes into *own*
-    (this pass's records) before it is appended, as an append interrupted
-    after the record landed returns nothing. A finished uninstall ends the
-    install; a failure to write it raises, so the caller can record the
-    uninstall as unfinished instead, unless the root's latest record is a
-    finished uninstall all the same (this one, left in after the error, or an
-    earlier pass's): it then stands, with a warning. A finished uninstall that
-    stands also ends the install still in place under each root in *same*, the
-    harness's other spellings of this folder, whose files this pass removed
-    (see :func:`end_other_spellings`). An unfinished one keeps the install
-    active for a second run; it is written even when the pass raised, unless
-    the root's latest record is this pass's own (the last in *own*); an
-    earlier pass's finished uninstall does not count. A failure to write it
-    returns a warning naming the ledger, so it does not hide the pass's own
-    error. Retention is the caller's to run.
+    It references every backup the pass took.
+
+    A finished uninstall ends the install. A failure to write its record raises,
+    so that the caller can record the uninstall as unfinished instead. The
+    exception is a root whose latest record is a finished uninstall all the
+    same, either this one, left in after the error, or an earlier pass's: it
+    stands, with a warning.
+
+    An unfinished one keeps the install active for a second run. It is written
+    even when the pass raised, unless the root's latest record is this pass's
+    own; an earlier pass's finished uninstall does not count. A failure to write
+    it gives a warning that names the ledger, so that it does not hide the
+    pass's own error.
+
+    The caller trims the ledger.
+
+    Args:
+        harness_name: The adapter's folder name.
+        root: The folder.
+        record: The install's record, whose id the new one takes, or None.
+        results: What the pass did.
+        finished: True for ``uninstall``, False for ``uninstall-incomplete``.
+        own: This pass's records. The new one is added before it is appended to the
+            ledger, because an append interrupted after the record landed returns
+            nothing.
+        same: The harness's other spellings of the folder. A finished uninstall that
+            stands ends the install in place under each (see
+            :func:`end_other_spellings`), since this pass removed its files.
 
     Returns:
         The warnings to report; empty when the record was written, or when this pass had
@@ -266,14 +296,17 @@ def record_uninstall(
 def end_other_spellings(
     harness_name: str, same: Iterable[str]
 ) -> list[MaterializationResult]:
-    """End the install still in place under each root in *same*.
+    """End the install in place under each other spelling of a folder.
 
-    The roots are the harness's other spellings of the folder a finished
-    uninstall cleaned; it removed what their records list, so none of them
-    holds the shared folders afterwards. The uninstall stands when one cannot
-    be recorded: that one returns a warning naming the ledger and the
-    spelling whose install stays active instead. A refusal of the real-home
-    guard (see :mod:`apothem.lib.home_write_guard`) is raised as it is.
+    The finished uninstall removed what their records list, so none of them
+    holds the shared folders afterwards. It stands when one cannot be recorded:
+    that one gives a warning that names the ledger and the spelling whose
+    install stays active. A refusal of the real-home guard (see
+    :mod:`apothem.lib.home_write_guard`) is raised as it is.
+
+    Args:
+        harness_name: The adapter's folder name.
+        same: The other spellings, as recorded.
 
     Returns:
         One warning per spelling that could not be ended.
@@ -315,12 +348,18 @@ def record_before_refusal(
     record: LedgerRecord | None,
     done: list[MaterializationResult],
 ) -> None:
-    """Record an unfinished uninstall when *done* changed or backed up a file.
+    """Record an unfinished uninstall before a refusal is raised.
 
-    Called while a refusal of the real-home guard is raised, with
-    *record_pass* the uninstall's :func:`record_uninstall` bound to its harness
-    and root. A refusal before any removal records nothing. A second refusal,
-    or any error writing the record, is dropped so the first one propagates.
+    It is called while the real-home guard's refusal is on its way. A refusal
+    before any removal records nothing. A second refusal, or any error in
+    writing the record, is dropped, so that the first one goes on.
+
+    Args:
+        record_pass: The uninstall's :func:`record_uninstall`, with its harness and root
+            filled in.
+        record: The install's record, or None.
+        done: What the uninstall did so far. The record is written only when this
+            changed or backed up a file.
     """
     if any(result.changed or result.backup_path is not None for result in done):
         with contextlib.suppress(OSError, install_ledger.LedgerError):

@@ -274,30 +274,34 @@ def unclear_block_report(
     held: bool = False,
     wrote: bool = False,
 ) -> str:
-    """Return what is wrong with *path*, whose text *text* holds *pairs*, and the fix.
+    """Describe the marker pairs no rule can place, with the numbered fixes.
 
-    Each pair is named with the lines of its two marker lines and what they
-    read as (see :func:`install_driver_blocks.unclear_pairs_at`), and so is
-    each BEGIN marker on lines *lone*, outside code, that starts no pair (see
-    :func:`install_driver_blocks.lone_begins_at`). A pair after the one rule
-    3 fired on, both of whose lines read outside code, is named with that
-    pair. Then come the numbered fixes (see
-    :func:`install_driver_steps.unclear_fixes`): one for each pair the layout
-    of *text* shows reads as the one whole block once every other BEGIN
-    marker line changes, and one that changes every BEGIN marker line.
-    *outcome* is what
-    the next run does once a fix is made: :data:`REPLACES` for an install or
-    update, :data:`FITS` for an OpenClaw rules file they write,
-    :data:`TAKES_OUT` for a rules file an install or update takes Apothem's
-    block out of, and ``None`` for an uninstall, which stays unfinished while
-    such a file holds a pair, so its text ends by saying to run it again.
-    With *left*, the text says Apothem left the file as it is, or, with
-    *dry_run*, that it would. With :data:`REPLACES` or :data:`FITS`, the text
-    ends by saying that install and update leave the file as it is, and end
-    as partial, until its marker lines are fixed, where the merge holds the
-    file back: while *held*, or for the pair rule 3 fired on (see
-    :func:`_held_until`); with *wrote* (the run wrote its block), from the
-    next run on.
+    Each pair is named by the lines of its two markers and what they read as
+    (see :func:`install_driver_blocks.unclear_pairs_at`). A pair behind the one
+    rule 3 fired on is named with it when both its lines read outside code.
+
+    There is one fix for each pair that would read as the one whole block once
+    every other BEGIN marker line changes, and one fix that changes every BEGIN
+    marker line (see :func:`install_driver_steps.unclear_fixes`).
+
+    Args:
+        path: The file, for the text.
+        text: The file's text.
+        pairs: The pairs.
+        outcome: What the next run does after a fix. It is :data:`REPLACES` for an
+            install or update, :data:`FITS` for an OpenClaw rules file, and
+            :data:`TAKES_OUT` for a rules file the block is taken out of. None is for an
+            uninstall, which stays unfinished, so the text ends by asking to run it
+            again.
+        left: Whether to say that Apothem left the file alone.
+        lone: The lines of BEGIN markers outside code that start no pair (see
+            :func:`install_driver_blocks.lone_begins_at`), to name as well.
+        dry_run: True for a preview, which says what would happen.
+        held: Whether the merge holds the file back until its markers are fixed (see
+            :func:`_held_until`). The text then says so, and that the run ends as
+            partial.
+        wrote: Whether this run wrote its block; the file is then held back from the
+            next run on.
 
     Returns:
         The warning's text, sentences joined by single spaces.
@@ -347,22 +351,27 @@ def two_blocks_report(
     revealed: tuple[int, int] | None = None,
     outcome: str | None = REPLACES,
 ) -> str:
-    """Return what is wrong with *path*, whose text *text* holds whole *blocks*.
+    """Describe the whole blocks of a file that should hold one, with the fixes.
 
-    Each block is named by the lines of its BEGIN and END marker (see
-    :func:`apothem.lib.harness_materializer.whole_blocks`). Apothem writes one
-    block per file, so it cannot tell which one is its own: one numbered fix
-    for each block, for the case that it is Apothem's, changes the BEGIN
-    marker line of every other one, and every other BEGIN marker line (see
-    :func:`install_driver_steps.block_fixes`); a block whose fix the layout of
-    *text* does not show holds gets none, and one more fix then changes every
-    BEGIN marker line. *outcome* is what the next run does once a fix is made, as
-    for :func:`unclear_block_report`. With *left*, the text says Apothem left
-    the file as it is, or, with *dry_run*, that it would. *then* is the step
-    after the fix, when the text names it. One block in *blocks* is a file
-    that shows a second whole block only once that one is out (a BEGIN
-    marker above Apothem's block and an END marker below it): *revealed* is
-    that block, and the one fix changes its BEGIN marker line.
+    Each block is named by the lines of its markers (see
+    :func:`apothem.lib.harness_materializer.whole_blocks`). Apothem cannot tell
+    which one is its own, so there is one numbered fix per block, for the case
+    that it is Apothem's: it changes every other BEGIN marker line (see
+    :func:`install_driver_steps.block_fixes`). A block whose fix would not hold
+    in this layout gets none, and one more fix changes every BEGIN marker line.
+
+    Args:
+        path: The file, for the text.
+        text: The file's text.
+        blocks: The first and last line of each block. A single one means that a second
+            shows only once it is out.
+        left: Whether to say that Apothem left the file alone.
+        dry_run: True for a preview, which says what would happen.
+        then: The step after the fix, or None to name none.
+        revealed: The first and last line of that second block, whose BEGIN marker line
+            the one fix changes.
+        outcome: What the next run does after a fix, as for
+            :func:`unclear_block_report`.
 
     Returns:
         The warning's text, sentences joined by single spaces.
@@ -408,14 +417,18 @@ def two_blocks_report(
 
 
 def unlisted_block_report(path: str | Path, text: str, block: tuple[int, int]) -> str:
-    """Return the warning for *path*, whose text *text* holds one whole *block*.
+    """Describe a block that an uninstall leaves, since no record lists the file.
 
-    For an uninstall with no install record in place: nothing shows which
-    install wrote the block, so the file is left as it is. The text names the
-    block by its lines and gives the fix that changes every BEGIN marker line,
-    the block's included (see :func:`install_driver_steps.unlisted_fixes`): a
-    deleted marker line can change how the lines around it read, a changed
-    one cannot. The old text below it is the operator's to delete.
+    Nothing shows which install wrote the block. The fix changes every BEGIN
+    marker line, the block's own included (see
+    :func:`install_driver_steps.unlisted_fixes`), because a changed line cannot
+    alter how the lines around it read, and a deleted one can. The old text
+    below it is the user's to delete.
+
+    Args:
+        path: The file, for the text.
+        text: The file's text.
+        block: The first and last line of the block.
 
     Returns:
         The warning's text, with the numbered fixes.
@@ -443,16 +456,20 @@ def _at(lines: Sequence[int]) -> str:
 def stray_subject(
     text: str, *, article: str = "an", strays: Sequence[int] | None = None
 ) -> str:
-    """Return the BEGIN markers in *text* that start no whole block, by their lines.
+    """Name the BEGIN markers that start no whole block, by their lines.
 
-    ``an Apothem BEGIN marker at line 2``, or ``Apothem BEGIN markers at lines
-    1 and 4``; *article* is the word before one marker, and *strays* their
-    lines, when the caller has them (see
-    :func:`apothem.lib.harness_materializer.stray_begins`). Without the line
-    when the text holds no such marker (a file that cannot be read).
+    The result reads ``an Apothem BEGIN marker at line 2`` or ``Apothem BEGIN
+    markers at lines 1 and 4``.
+
+    Args:
+        text: The file's text.
+        article: The word before a single marker.
+        strays: The markers' lines, or None to look for them (see
+            :func:`apothem.lib.harness_materializer.stray_begins`).
 
     Returns:
-        The phrase, for use inside a sentence.
+        The phrase, for use inside a sentence. It has no line when the text holds no
+        such marker.
     """
     lines = stray_begins(text) if strays is None else strays
     if len(lines) > 1:
@@ -467,18 +484,22 @@ def stray_fix_text(
     strays: Sequence[int] | None = None,
     blocks: Sequence[tuple[int, int]] | None = None,
 ) -> str:
-    """Return the numbered fix for the BEGIN markers in *text* that start no whole block.
+    """Return the numbered fix for BEGIN markers that start no whole block.
 
-    Steps that change every BEGIN marker line but that of the file's one
-    whole block, or every one (see :func:`install_driver_steps.stray_fixes`),
-    ended by what the next run then does (*outcome*, as for
-    :func:`unclear_block_report`) and by what the old Apothem text below such
-    a marker then is: the operator's to delete, so no step names it.
-    *strays* and *blocks* are those markers' lines and the whole blocks of
-    *text*, when the caller has them. Empty when *text* holds no such marker.
+    The steps change every BEGIN marker line except that of the file's one whole
+    block (see :func:`install_driver_steps.stray_fixes`). The text ends with
+    what the next run then does, and with the old Apothem text below the marker,
+    which is the user's to delete.
+
+    Args:
+        text: The file's text.
+        outcome: What the next run does after the fix, as for
+            :func:`unclear_block_report`.
+        strays: The markers' lines, or None to look for them.
+        blocks: The whole blocks, or None to look for them.
 
     Returns:
-        The numbered steps as one text, or ``""``.
+        The steps as one text, or ``""`` when there is no such marker.
     """
     found = stray_begins(text) if strays is None else strays
     whole = whole_blocks(text) if blocks is None else blocks
@@ -487,17 +508,18 @@ def stray_fix_text(
 
 
 def not_back_text(text: str, *, blocks: Sequence[tuple[int, int]] | None = None) -> str:
-    """Return why not to add the END marker back instead of changing the marker line.
+    """Say why the END marker should not be added back instead.
 
-    With a whole block in *text* (an install or update wrote Apothem's block
-    apart from the marker), the file would then hold two Apothem blocks. With
-    none, putting it back right below the old Apothem text leaves one whole
-    block, but the next run would take any line of the operator's between the
-    two markers for Apothem's, and once a run writes Apothem's block apart
-    from the marker, two blocks follow. Once the marker line is changed, an
-    END marker below it pairs with nothing, so this holds only for the END
-    marker added back in place of the fix. *blocks* are the whole blocks of
-    *text*, when the caller has them.
+    With a whole block in the file it would then hold two. Without one, a marker
+    put back right below the old text makes a whole block again, but the next
+    run takes every line between the two markers for Apothem's, and two blocks
+    follow once a run has written its own. After the marker line is changed an
+    END marker below it pairs with nothing, so this only concerns adding it in
+    place of the fix.
+
+    Args:
+        text: The file's text.
+        blocks: The whole blocks, or None to look for them.
 
     Returns:
         One or two sentences to put after the fix.
@@ -519,10 +541,12 @@ def not_back_text(text: str, *, blocks: Sequence[tuple[int, int]] | None = None)
 
 
 def endless_block_report(path: str | Path, text: str, *, left: str) -> str:
-    """Return the warning for *path*, whose block in *text* lost its END marker.
+    """Describe a block that lost its END marker, with the fix.
 
-    The marker is named by its line, and the fix changes it (see
-    :func:`stray_fix_text`); *left* is ``left`` or ``would leave``.
+    Args:
+        path: The file, for the text.
+        text: The file's text.
+        left: ``left``, or ``would leave`` for a preview.
 
     Returns:
         The warning's text, with the numbered fix.
@@ -537,11 +561,12 @@ def endless_block_report(path: str | Path, text: str, *, left: str) -> str:
 
 
 def begin_left_report(path: str | Path, text: str, *, why: str) -> str:
-    """Return the warning for *path*, which holds a BEGIN marker alone in *text*.
+    """Describe a BEGIN marker that is left after Apothem's block was taken out.
 
-    For a file an uninstall (or an update that retires it) took Apothem's
-    block out of: the marker is named by its line, *why* says why it matters,
-    and the fix changes it (see :func:`stray_fix_text`).
+    Args:
+        path: The file, for the text.
+        text: The file's text.
+        why: Why the line matters.
 
     Returns:
         The warning's text, with the numbered fix.
@@ -557,14 +582,17 @@ def begin_left_report(path: str | Path, text: str, *, why: str) -> str:
 
 
 def stray_install_report(path: str | Path, text: str) -> str:
-    """Return the install or update warning for *path*, whose *text* holds a stray BEGIN.
+    """Describe a BEGIN marker that an install or update found without its END.
 
-    A BEGIN marker that starts no whole block, named by its line: install and
-    update keep the text after it and write Apothem's block apart from it, so
-    the fix changes the marker line (see :func:`stray_fix_text`), and the
-    text says not to add the END marker back instead (see
-    :func:`not_back_text`). With no whole block yet (a preview reads the
-    file before the write), the text says a block, not a whole block.
+    Both keep the text after it and write Apothem's block apart from it, so the
+    fix changes the marker line (see :func:`stray_fix_text`), and the text
+    advises against adding the END marker back (see :func:`not_back_text`). A
+    preview reads the file before the write, when there may be no whole block
+    yet; the text then says so.
+
+    Args:
+        path: The file, for the text.
+        text: The file's text.
 
     Returns:
         The warning's text, with the numbered fix.
@@ -595,19 +623,21 @@ _TITLE = "# Apothem"
 
 
 def block_place_report(path: str | Path, text: str, block: tuple[int, int]) -> str:
-    """Return what to fix around the one whole block of *text*, or ``""``.
+    """Return what to fix around the one whole block of a file.
 
-    *block* is where that block starts and ends, by 1-based lines. Apothem reads
-    past two things that a Markdown viewer, or a tool, does not:
+    Apothem reads past two things that a Markdown viewer, or a harness, does
+    not. One is a code block of the user's above it that no line closes, which
+    makes the block read as code. The other is a further Apothem block inside a
+    code block: without a record from before, an install cannot tell it from
+    text the user quotes, so it writes its own block and leaves that one.
 
-    - a code block of the operator's above it that no line closes, so the block
-      reads as code;
-    - another block of Apothem's inside a code block. An install that no record
-      precedes cannot tell it from text the operator quotes, so it writes its own
-      block and leaves that one.
+    Args:
+        path: The file, for the text.
+        text: The file's text.
+        block: The first and last line of the whole block.
 
     Returns:
-        The warning's text; empty when the block has neither around it.
+        The warning's text, or ``""`` when there is nothing to fix.
     """
     begin, end = block
     lines = split_lines(text)

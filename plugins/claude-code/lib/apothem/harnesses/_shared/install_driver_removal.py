@@ -534,30 +534,33 @@ def surgically_remove_materialized_config(
     retired: tuple[OwnedEntry, ...] = (),
     relocated: RelocatedFn | None = None,
 ) -> MaterializationResult | None:
-    """Surgically remove Apothem's keys from an adapter-rendered native config.
+    """Take Apothem's keys out of a native configuration an adapter renders.
 
-    The adapter-uninstall entry point for materializer configs that are not
-    manifest entries (hermes ``config.yaml``, open-claw / opencode / qwen-code
-    JSON). *template_text* is the config the adapter's materializer renders (from
-    an empty profile) used to recognize Apothem's structural contribution.
-    *apothem_keys* names the top-level namespaces Apothem fully owns whose values
-    are profile-derived (e.g. hermes ``auxiliary``, qwen ``mcpServers``) — these
-    carry operator-data-shaped values the empty-profile template cannot reproduce,
-    so they are stripped wholesale. Operator-added keys outside this set are
-    preserved and an Apothem-only file is deleted. *retired* lists entries an
-    earlier release wrote at a location the adapter no longer uses; an install
-    recorded before ownership tracking has them removed while they still hold
-    that release's value. *relocated* names where the harness may have moved
-    the entries the install record says Apothem owns; those are removed too
-    while they hold the recorded value. With no install record at this root,
-    *relocated* is asked with no owned entries, as an install over the same
-    target would be (see :func:`adjust_prior`), and what it returns is
-    removed the same way. Backs the target up before mutation. Returns
-    ``None`` when the target is absent. This is the surgical replacement for
-    the retired whole-file ``backup_file_to_sibling`` rename.
+    An adapter's uninstall calls it for a configuration that is no manifest
+    entry: Hermes ``config.yaml``, and the JSON of OpenClaw, OpenCode and Qwen
+    Code. The user's keys stay, and a file with nothing else left is deleted.
+    The file is backed up first.
+
+    Args:
+        target: The file.
+        template_text: What the adapter renders from an empty profile, by which
+            Apothem's part is recognized.
+        install_root: The folder the harness is installed in.
+        harness_name: The harness the backups are filed under.
+        allowed_root: The folder no write may leave; None takes it from *install_root*.
+        apothem_keys: Top-level keys that are Apothem's whole, such as Hermes
+            ``auxiliary`` or Qwen ``mcpServers``. Their values come from the profile,
+            which an empty one cannot reproduce, so they are removed whatever they hold.
+        retired: Entries an earlier release wrote at a place the adapter does not use
+            now. For an install recorded before owned entries were, they are removed
+            while they still hold that release's value.
+        relocated: Tells where the harness may have moved the entries that the record
+            says Apothem owns. Those are removed too, while they hold the recorded
+            value. Without an install record at this root it is asked with no entries,
+            as an install over the same file would ask (see :func:`adjust_prior`).
 
     Returns:
-        What was done to the file, or ``None``.
+        What was done to the file, or None when there is none.
     """
     recorded = current_target(harness_name, install_root, target)
     # An install that recorded owning nothing here (``owned == ()``) is asked
@@ -610,17 +613,21 @@ def _holds_managed_block(target: Path) -> bool:
 def strip_managed_anchor(
     target: Path, *, install_root: Path, harness_name: str, allowed_root: Path
 ) -> MaterializationResult | None:
-    """Take Apothem's managed block out of *target*, an anchor it wrote earlier.
+    """Take Apothem's block out of a file it does not write now.
 
-    The update-time counterpart of the uninstall strip: for a managed-block
-    file an earlier install wrote that the current install no longer writes.
-    Only the block goes; operator text outside it stays, and the file is
-    deleted only when nothing else is left. The file is backed up first. The
-    result's operation is ``retire_anchor``, which the install record leaves
-    out.
+    An update calls it for a managed-block file that an earlier install wrote.
+    Only the block goes, the user's text stays, and the file is deleted only
+    when nothing else is left. It is backed up first. The result's operation is
+    ``retire_anchor``, which the install record leaves out.
+
+    Args:
+        target: The file.
+        install_root: The folder the harness is installed in.
+        harness_name: The harness the backups are filed under.
+        allowed_root: The folder no write may leave.
 
     Returns:
-        What was done to the file, or ``None`` when *target* does not exist.
+        What was done to the file, or None when there is none.
     """
     result = _surgical_remove_from_target(
         target,

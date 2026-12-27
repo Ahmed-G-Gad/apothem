@@ -18,11 +18,14 @@ _uninstall = make_uninstall(_HARNESS_NAME)
 
 
 def uninstall(output_path: Path) -> install_driver.MaterializationRun:
-    """Remove the Codex install at *output_path*'s folder.
+    """Remove Apothem from the Codex folder.
 
-    Refused, before anything is removed, when ``CODEX_HOME`` is spelled
-    inside the home and a link leads it out (see
+    A ``CODEX_HOME`` spelled inside the home that a link leads out of it is
+    refused before anything is removed (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
+
+    Args:
+        output_path: ``AGENTS.md`` in the Codex folder.
 
     Returns:
         The run of the shared uninstall.

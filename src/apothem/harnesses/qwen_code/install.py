@@ -76,10 +76,14 @@ def _operator_switches(config_path: Path) -> tuple[str, ...]:
 
 
 def render_config(config_path: Path, profile: dict[str, Any]) -> str:
-    """Render ``settings.json`` for *profile* against the operator's file.
+    """Render the ``settings.json`` that an install writes.
 
-    A co-author switch the operator set is left out, so the merge neither
-    overwrites it nor records it as Apothem's, and uninstall leaves it.
+    A co-author switch that the user set is left out. The merge then neither
+    changes it nor records it as Apothem's, and an uninstall leaves it.
+
+    Args:
+        config_path: The user's ``settings.json``, which may not exist.
+        profile: The shared profile.
 
     Returns:
         The JSON text, ending with a newline.
@@ -103,11 +107,15 @@ _base_install = make_native_config_install(
 def install(
     output_path: Path, profile: dict[str, Any], *, dry_run: bool = False
 ) -> MaterializationRun:
-    """Install into the folder of *output_path*, Qwen Code's ``settings.json``.
+    """Install Apothem into the Qwen Code folder.
 
-    A ``context.fileName`` value an earlier release replaced goes back first
-    (see :mod:`~apothem.harnesses.qwen_code.context_setting`). With
-    ``dry_run=True`` nothing is written.
+    A ``context.fileName`` value that an earlier release replaced goes back
+    first (see :mod:`~apothem.harnesses.qwen_code.context_setting`).
+
+    Args:
+        output_path: Qwen Code's ``settings.json``.
+        profile: The shared profile.
+        dry_run: True for a preview, which writes nothing.
 
     Returns:
         The run of the shared install, with that result last.

@@ -107,18 +107,21 @@ def _first_link(root: Path) -> Path | None:
 def link_leaving_home_refusal(
     root: Path, *, operation: str
 ) -> MaterializationResult | None:
-    """Return the error result for a link that leads *root* out of the home.
+    """Return the error for a link that leads an install root out of the home.
 
-    ``None`` when there is no such link (see :func:`_link_leaving_home`) or a
-    folder on the way cannot be read; the result's ``detail["symlink"]``
-    names the link. A link loop counts as such a link where resolving it
-    raises :class:`RuntimeError` (Python 3.10 to 3.12): the first link found
-    is named. From Python 3.13 resolving a loop does not raise, so this check
-    names no link for it; the write that follows cannot pass through the loop
-    and stops there.
+    A link loop counts as such a link on Python 3.10 to 3.12, where resolving
+    one raises :class:`RuntimeError`; the first link found is named. From Python
+    3.13 on it does not raise, so no link is named here, and the write that
+    follows stops at the loop.
+
+    Args:
+        root: The install root.
+        operation: The step's name, for the result.
 
     Returns:
-        The error result, or ``None``.
+        The error, whose ``detail["symlink"]`` names the link. None when there is no
+        such link (see :func:`_link_leaving_home`) or a folder on the way cannot be
+        read.
     """
     try:
         link = _link_leaving_home(root)
@@ -146,14 +149,17 @@ def link_leaving_home_refusal(
 
 
 def link_refusal_text(refusal: MaterializationResult) -> str:
-    """Return ``(<link> leads outside the home folder, to <where>)`` for *refusal*.
+    """Return where the link of a refusal leads, in parentheses.
 
-    *refusal* is a result from :func:`link_leaving_home_refusal`; the text
-    names the link and the folder it leads to, for an error message.
+    The text reads ``(<link> leads outside the home folder, to <where>)``, for
+    use in an error message.
+
+    Args:
+        refusal: A result of :func:`link_leaving_home_refusal`.
 
     Returns:
-        The parenthesised text; ``, to <where>`` is left out when the result does not
-        say where the link leads.
+        The text, without ``, to <where>`` when the result does not say where the link
+        leads.
     """
     link = refusal.detail.get("symlink", refusal.path)
     leads_to = refusal.detail.get("leads_to")
@@ -175,17 +181,19 @@ def leads_to_text(link: str) -> str:
 
 
 def unnamed_link_text(result: MaterializationResult) -> str | None:
-    """Return the link and its fix for a refusal whose message does not name them.
+    """Return the link and its fix for a refusal that does not name them.
 
-    A write refused because a link leads it out of the allowed folder keeps
-    the message ``target escapes the folders Apothem may write to`` and
-    records the link in ``detail["symlink"]``. The text is
-    ``<link> is a link to <where>. To fix it, replace the link ...``, with no
-    final full stop, for a line that reports the refusal. ``None`` when
-    *result* names no link, or when its message already does.
+    A write refused because a link leads it out of the allowed folder keeps the
+    message ``target escapes the folders Apothem may write to`` and records the
+    link in ``detail["symlink"]``. The text reads ``<link> is a link to <where>.
+    To fix it, replace the link ...``, without a final full stop, for a line
+    that reports the refusal.
+
+    Args:
+        result: The refusal.
 
     Returns:
-        The text, or ``None``.
+        The text, or None when *result* names no link or its message already does.
     """
     link = result.detail.get("symlink")
     if not link or link in result.message:
@@ -197,22 +205,27 @@ def unnamed_link_text(result: MaterializationResult) -> str | None:
 def link_refusal_reason_and_fix(
     result: MaterializationResult,
 ) -> tuple[str, str] | None:
-    """Return the CLI reason and fix for a *result* refused at a link.
+    """Return the reason and the fix the command line prints for a link refusal.
 
-    ``None`` when *result* names no link (``detail["symlink"]``). A refusal
-    from :func:`link_leaving_home_refusal` carries its own fix; its reason
-    names the link, where it leads, and that this is outside the home. A
-    write-guard refusal at a link (``target path crosses a link``) has a
-    message that already names the kind of link, the link and where it
-    leads, then its fix after
-    :data:`~.install_driver_pathsafety.LINK_FIX_LEAD`: the reason is the part
-    before the last one (a folder name may hold the same words), and the fix
-    names the link, so it is given once. An escape refusal (``target escapes
-    the folders Apothem may write to``) names no link in its message, so its
-    reason is ``<message>: <link> is a link to <where>``.
+    Three refusals name a link:
+
+    (1) One from :func:`link_leaving_home_refusal` carries its own fix. Its
+    reason names the link, where it leads and that this is outside the home.
+
+    (2) One of the write guard (``target path crosses a link``) already names
+    the kind of link, the link and where it leads, then the fix after
+    :data:`~.install_driver_pathsafety.LINK_FIX_LEAD`. The reason is the part
+    before the last such lead, since a folder name may hold the same words. The
+    fix names the link, so it is given once.
+
+    (3) One for a target that ``escapes the folders Apothem may write to`` names
+    no link, so the reason is ``<message>: <link> is a link to <where>``.
+
+    Args:
+        result: The refusal.
 
     Returns:
-        ``(reason, fix)``, or ``None``.
+        ``(reason, fix)``, or None when *result* has no ``detail["symlink"]``.
     """
     link = result.detail.get("symlink")
     if not link:
@@ -237,16 +250,22 @@ def refuse_link_leaving_home(
     uninstall: bool = False,
     dry_run: bool = False,
 ) -> None:
-    """Raise when a link leads the install root *root* out of the home.
+    """Stop when a link leads an install root out of the home.
 
-    Run before an install, update or uninstall of a harness whose root an
-    environment variable moves (see :func:`_link_leaving_home`); nothing is
-    written or removed. A link loop on the way up (Python 3.10 to 3.12 raise
-    :class:`RuntimeError` resolving one) is refused too, naming the first link
-    found. A folder that cannot be read is left to the write guard, which
-    still checks every target. Read-only commands never call this. An
-    uninstall's message also carries the fix, since the uninstall output shows
-    only the message.
+    This runs before an install, update or uninstall of a harness whose root an
+    environment variable moves (see :func:`_link_leaving_home`), and before
+    anything is written or removed. A link loop on the way up is refused too
+    where Python raises for it (3.10 to 3.12), naming the first link found. A
+    folder that cannot be read is left to the write guard, which still checks
+    every target. Read-only commands never call this.
+
+    Args:
+        harness_name: The harness, for the error's run.
+        root: The install root.
+        operation: The step's name, for the result.
+        uninstall: Whether an uninstall asks. Its message also carries the fix, because
+            the uninstall prints only the message.
+        dry_run: True for a preview.
 
     Raises:
         MaterializationError: When there is such a link, or a link loop.
@@ -272,13 +291,19 @@ def refuse_wide_root(
     operation: str,
     dry_run: bool = False,
 ) -> None:
-    """Raise when *problem* says *root* is too wide a folder to install into.
+    """Stop when a folder is too wide to install into.
 
-    *problem* is the text of
-    :func:`apothem.lib.tool_folder.whole_folder_problem`, ``None`` for a folder
-    that is fine. Run before an install or update writes anything. An uninstall,
-    a rollback and a verify never call this, so an install an earlier release
-    recorded in such a folder can still be checked and removed.
+    This runs before an install or update writes anything. An uninstall, a
+    rollback and a verify never call it, so an install recorded in such a folder
+    can still be checked and removed.
+
+    Args:
+        harness_name: The harness, for the command in the fix.
+        root: The folder.
+        problem: The text of :func:`apothem.lib.tool_folder.whole_folder_problem`, or
+            None for a folder that is fine.
+        operation: The step's name, for the result.
+        dry_run: True for a preview.
 
     Raises:
         MaterializationError: When there is a problem.

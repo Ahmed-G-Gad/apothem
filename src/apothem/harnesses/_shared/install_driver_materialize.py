@@ -310,7 +310,12 @@ def raise_on_error(
     *,
     dry_run: bool = False,
 ) -> None:
-    """Stop the install when one of *results* is an error.
+    """Stop the install when a result is an error.
+
+    Args:
+        harness_name: The harness, for the error's run.
+        results: The results to look at.
+        dry_run: True for a preview.
 
     Raises:
         MaterializationError: With *results* as its run and the first error's
@@ -338,52 +343,43 @@ def run_install(
     opening_writes: Callable[[], Iterable[MaterializationResult]] | None = None,
     closing_writes: Callable[[], Iterable[MaterializationResult]] | None = None,
 ) -> MaterializationRun:
-    """Propagate *harness_name*'s convention surface to its install root.
+    """Install a harness's files.
 
-    User-scope callers pass ``harness_root`` (created if absent); project-scope
-    callers pass ``project_root`` (assumed to exist). The manifest's
-    stale-sweep entries are removed first, then what an earlier install wrote
-    at a path this release does not write (a name the harness uses for its own
-    feature, a member of a manifest ``retired`` entry, or a member this release
-    no longer ships; see
-    :func:`~.install_driver_retire.retire_earlier_names`), then each install
-    entry is applied in declaration order. Destructive replacements are reversible: existing
-    targets are copied to ``~/.apothem/backups/`` before replacement or
-    stale-sweep deletion.
-
-    When *profile* is supplied, its projected managed block is folded into every
-    ``sentinel_merge`` instruction anchor (alongside the template governance),
-    so the shared profile reaches the harness's instruction surface.
-
-    When *authorize* is supplied, every non-additive overwrite of an
-    operator-owned target is gated through it: returning ``False`` skips that
-    write and leaves the operator's file untouched. ``None`` (the default) is
-    the non-interactive path — operator content is merge-preserved and backed
-    up, never silently lost.
-
-    *before_writes*, when given, is called once the plan passed validation,
-    under the install lock and before the first write (not on a dry run); an
-    exception from it stops the install with nothing written. An install
-    moves its record to the spelling it writes under there, so an install
-    that is refused changes nothing.
-
-    *opening_writes*, when given, makes the caller's own writes, such as a
-    native config, before the manifest's. They are part of the pass: an error
-    they return or raise, or a later one, undoes them too. Their results follow
-    the capability notes. On a dry run it is called too and must only preview.
-
-    *closing_writes*, when given, writes the managed-block files the manifest
-    does not list (Claude Code's ``CLAUDE.md``, the profile document) once
-    every entry is applied. It is part of the pass: an error it returns or
-    raises undoes the whole pass. Its results come last. On a dry run it is
-    called too and must only preview.
+    What the manifest lists to sweep is removed first, then what an earlier
+    install wrote at a path this release does not write: a name the harness uses
+    for its own feature, a member of a ``retired`` entry, or one that no longer
+    ships (see :func:`~.install_driver_retire.retire_earlier_names`). Each
+    install entry is then applied in the manifest's order. A target is copied to
+    ``~/.apothem/backups/`` before it is replaced or swept.
 
     The harness's ledger is opened for writing before the first write, so an
-    install that could not be recorded stops with nothing written.
-
-    A project root that is the account home is refused before anything is
-    written while a pytest test runs (see
+    install that could not be recorded stops with nothing written. While a test
+    runs under pytest, a project root that is the account home is refused before
+    any write (see
     :func:`apothem.lib.home_write_guard.refuse_project_root_at_home`).
+
+    Args:
+        harness_name: The adapter's folder name.
+        harness_root: The harness folder, for a user-scope install; it is created when
+            absent.
+        project_root: The project folder, for a project-scope install; it must exist.
+        dry_run: True for a preview, which writes nothing.
+        authorize: Asked before each change that replaces something of the user's; False
+            skips that write and leaves the file as it is. None is for a run without
+            questions: the user's content is merged and backed up, never lost.
+        profile: The shared profile. Its managed block goes into every instruction file
+            with one, next to Apothem's own text.
+        before_writes: Called once the plan is valid, under the install lock and before
+            the first write, but not in a preview. An error it raises stops the install
+            with nothing written. An install moves its record to the spelling it writes
+            under here, so a refused one changes nothing.
+        opening_writes: Makes the caller's own writes, such as a native configuration,
+            before the manifest's. They are part of the pass: an error in them, or a
+            later one, undoes them too. Their results follow the capability notes. In a
+            preview it is called too and must only preview.
+        closing_writes: Writes the managed-block files the manifest does not list, such
+            as Claude Code's ``CLAUDE.md`` and the profile document, once every entry is
+            applied. It is part of the pass in the same way. Its results come last.
 
     Returns:
         The run with every result; for a dry run, what the install would do.

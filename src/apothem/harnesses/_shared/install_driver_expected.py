@@ -296,14 +296,21 @@ def expected_digests(
     ignore: IgnoreFn | None,
     strict: bool = False,
 ) -> dict[str, str] | None:
-    """Return the SHA-256 of each file this release writes at *target*.
+    """Return the SHA-256 of each file this release writes at a target.
 
-    Keyed like a recorded ``files`` map (``""`` for a file target). ``None``
-    when *target* is not one *entry* writes, or its source cannot be read.
-    With *strict*, no install-time token is filled (see :func:`_digests`).
+    Args:
+        entry: The manifest entry.
+        target: The place.
+        harness_name: The adapter's folder name.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        ignore: Which files inside a source folder to leave out.
+        strict: Whether to leave install-time tokens unfilled (see :func:`_digests`).
 
     Returns:
-        Path to digest, or ``None``.
+        Path below *target* -> digest, like a recorded ``files`` map, with ``""`` for a
+        file target. None when *entry* does not write *target* or its source cannot be
+        read.
     """
     try:
         files = _expected_bytes(
@@ -327,20 +334,29 @@ def expected_lookup(
     project_root: Path | None,
     strict: bool = False,
 ) -> Callable[[Path], dict[str, str] | None]:
-    """Return a function giving this release's digests at any target *rules* write.
+    """Return a function that gives this release's digests at any target.
 
-    The target belongs to the last entry that writes it (the one whose content
-    the install left); a command that shares its name with a skill is left
-    out, as the install leaves it out. A name the harness uses for its own
-    feature is kept: the install no longer writes it, but an earlier release
-    did, and an uninstall compares that copy with this release's. The map is built on the first call.
-    *strict* fills no install-time token, for a root with no install record
-    after a finished uninstall: nothing there shows which interpreter an
-    install wrote, so a file that holds one is never taken for Apothem's.
+    A target belongs to the last entry that writes it, whose content the install
+    left. A command that shares its name with a skill is left out, as the
+    install leaves it out. A name the harness uses for its own feature is kept:
+    this release does not write it, but an earlier one did, and an uninstall
+    compares that copy with this release's.
+
+    The map is built on the first call.
+
+    Args:
+        rules: The harness's part of the manifest.
+        harness_name: The adapter's folder name.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        strict: Whether to leave install-time tokens unfilled. This is for a root whose
+            uninstall finished and that has no install record: nothing there shows which
+            interpreter an install wrote, so a file that holds one is never taken for
+            Apothem's.
 
     Returns:
-        A function of the target's path that returns its digests, or ``None`` when no
-        entry writes that path.
+        A function from a path to its digests, or to None when no entry writes that
+        path.
     """
     ignore = make_ignore(
         list(rules.exclude), dict(getattr(rules, "per_directory_filters", {}))

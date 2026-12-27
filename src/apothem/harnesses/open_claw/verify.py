@@ -42,18 +42,21 @@ def _lists_skills_directory(config: object) -> bool:
 
 
 def registers_rules_file(config: object, home: Path | None = None) -> bool:
-    """Return True when OpenClaw would load the rules file *config* names.
+    """Tell whether OpenClaw would load the rules file.
 
-    The hook entry is on and the first non-empty of its ``paths``,
-    ``patterns`` and ``files`` lists (the one the hook reads) names the file.
-    A config whose own settings keep the install from registering (internal
-    hooks off, the entry turned off, or open hook discovery) also passes: the
-    install reported that at the time, and an update cannot change it. So
-    does one with no workspace the install could ever write into (each is
-    behind a link, outside *home*, or not a folder): there is nothing to load.
+    The hook's entry must be on, and the list the hook reads, the first of
+    ``paths``, ``patterns`` and ``files`` that is not empty, must name the file.
+    Two cases pass as well, because an update could not change them: a
+    configuration whose own settings keep the install from registering (internal
+    hooks or the entry off, or open hook discovery), which the install reported,
+    and one without a workspace the install could write into.
+
+    Args:
+        config: The content of ``openclaw.json``.
+        home: The user's home; without it the workspaces are not looked at.
 
     Returns:
-        ``False`` when the entry is missing and an update could add it.
+        False when the entry is missing and an update could add it.
     """
     if _names_file(config):
         return True

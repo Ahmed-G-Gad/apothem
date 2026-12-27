@@ -61,13 +61,16 @@ def unproven_advice(where: str, command: str) -> str:
 
 
 def home_text(folder: Path) -> str:
-    """Return *folder* as ``~/.../`` when it is under the home, else as written.
+    """Return a folder as ``~/.../`` when it is under the home.
 
-    ``verify`` names a user-home folder the same way, and a copied message
-    then holds no username.
+    ``verify`` names such a folder the same way, and a message that someone
+    copies then holds no user name.
+
+    Args:
+        folder: The folder.
 
     Returns:
-        The text; a folder under the home ends with a slash.
+        That text, with a slash at the end, or the folder's own path.
     """
     try:
         relative = folder.relative_to(user_home())
@@ -77,21 +80,21 @@ def home_text(folder: Path) -> str:
 
 
 def root_state(root: Path) -> str:
-    """Return ``"present"``, ``"gone"`` or ``"unknown"`` for the install folder *root*.
+    """Tell whether an install folder is there.
 
-    ``"gone"``: the drive or network share that holds *root* answers, and
-    *root* is missing (``FileNotFoundError``, ``NotADirectoryError``) or is not
-    a folder. ``"unknown"``: the drive or share does not answer (checked
-    through the stat of ``root.anchor``, so on POSIX only ``/``), or *root*
-    cannot be read (a permission error).
+    Only a ``present`` one lets :class:`SkillGuard` trust a shared folder
+    without proof. An ``unknown`` one says nothing about whether the user
+    replaced that folder since, so its record must prove it, as for a ``gone``
+    one.
 
-    :class:`SkillGuard` lets only a ``"present"`` install folder vouch without
-    proof. An unknown one says nothing about whether the operator replaced a
-    shared folder since, so its record must prove the folder, as a gone one's
-    must.
+    Args:
+        root: The install folder.
 
     Returns:
-        One of the three words.
+        ``"present"``; ``"gone"`` when its drive or network share answers and the folder
+        is missing or is no folder; ``"unknown"`` when the drive or share does not
+        answer (asked through ``root.anchor``, so only ``/`` on POSIX) or the folder
+        cannot be read.
     """
     try:
         Path(root.anchor or ".").stat()
@@ -111,21 +114,25 @@ def holds_apothem_files(
     record: install_ledger.LedgerRecord,
     memo: dict[str, str] | None = None,
 ) -> bool:
-    """Return True when *root* still holds a file of its install *record* that is Apothem's.
+    """Tell whether an install folder still holds a file Apothem wrote.
 
-    Only the record's root-local targets count: the paths under *root*, not
-    the user-level folders it shares (the support files an install writes
-    under ``.apothem/support/`` are root-local targets, the data stores under
-    ``.apothem/`` are not). A target counts only while neither it nor a folder
-    between *root* and it is a link (Apothem never writes through a link;
-    *root* itself may be one, a project kept behind a junction) and it still
-    shows Apothem's content (:func:`_still_apothems`). A record with no
-    root-local target leaves only the folder to go by, so it counts as holding
-    them. A file that cannot be read shows nothing, and the next target is
-    read. *memo* is the caller's (see :func:`path_key`).
+    Only the record's targets below the folder count: the support files under
+    ``.apothem/support/`` do, while the shared user-level folders and the data
+    stores under ``.apothem/`` do not. A target counts while it still shows
+    Apothem's content (:func:`_still_apothems`) and neither it nor a folder on
+    the way to it is a link, because Apothem never writes through one. The
+    install folder itself may be a link, as for a project kept behind a
+    junction. A file that cannot be read shows nothing, and the next one is
+    tried.
+
+    Args:
+        root: The install folder.
+        record: Its install record.
+        memo: The caller's store of resolved folders (see :func:`path_key`).
 
     Returns:
-        ``True`` also when the record lists no file under *root*.
+        True also when the record lists no file below the folder, since only the folder
+        is left to go by.
     """
     memo = {} if memo is None else memo  # one pass: each folder resolved once
     base = Path(os.path.normpath(root))
@@ -272,12 +279,17 @@ class SkillGuard:
             return cls(None, exc)
 
     def check(self, directory: Path, matches: bool) -> MaterializationResult | None:
-        """Return a ``warning`` result when *directory* must be left alone, else ``None``.
+        """Return a warning when a skill folder must be left alone.
 
         *matches* says the folder already holds exactly what would be written.
 
+        Args:
+            directory: The folder.
+            matches: Whether it already holds exactly what would be written.
+
         Returns:
-            The warning, which the guard also keeps in ``conflicts``, or ``None``.
+            The warning, which the guard also keeps in ``conflicts``, or None when the
+            folder may be written.
         """
         if matches or not (directory.exists() or directory.is_symlink()):
             return None
@@ -307,17 +319,19 @@ class SkillGuard:
         return conflict
 
     def verdict(self, directory: Path) -> str | None:
-        """Return why *directory* is not provably Apothem's, or ``None`` when it is.
+        """Return why a skill folder is not provably Apothem's.
 
-        :data:`UNLISTED` when no install record lists it now or listed it
-        before (or the ledger cannot be read), :data:`UNPROVEN` when no install
-        that lists it is live and none of their records shows it as written,
-        or when only earlier install records listed it and none of them shows
-        it as written. Whether the folder already matches the emission is the
-        caller's test.
+        It does not test whether the folder already holds what would be written;
+        the caller does.
+
+        Args:
+            directory: The folder.
 
         Returns:
-            The reason, or ``None``.
+            None when the folder is Apothem's. :data:`UNLISTED` when no install record
+            lists it or ever did, or the ledger cannot be read. :data:`UNPROVEN` when no
+            install that lists it is live and none of their records shows it as written,
+            or when only earlier records listed it and none of them does.
         """
         holders = self._holders(directory)
         if not holders:
@@ -432,15 +446,19 @@ def _holds_exactly(directory: Path, files: dict[str, str] | None) -> bool:
 
 
 def user_level_folders_ok(entry: InstallEntry, folders: Iterable[Path]) -> bool:
-    """Return True when every folder a user-level *entry* should hold is in place.
+    """Tell whether every folder of a user-level entry is in place.
 
-    A skill folder must hold a regular ``SKILL.md``; a corpus folder just has to
-    exist. That passes when a different adapter wrote the folder and fails after
-    a partial write or a manual deletion. (Whether the folder is Apothem's is a
-    separate test, :class:`SkillGuard`.)
+    A skill folder must hold a regular ``SKILL.md``; a corpus folder only has to
+    exist. A folder that another adapter wrote passes, and a partial write or a
+    deletion by hand fails. Whether the folder is Apothem's is another test,
+    :class:`SkillGuard`.
+
+    Args:
+        entry: The manifest entry to apply.
+        folders: The folders it should hold.
 
     Returns:
-        ``True`` also when there is no folder to check.
+        True also when there is none.
     """
     if entry.mode in SKILL_MODES:
         return all((folder / "SKILL.md").is_file() for folder in folders)

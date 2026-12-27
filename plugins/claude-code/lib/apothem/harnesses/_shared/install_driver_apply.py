@@ -59,12 +59,19 @@ def apply_write_text(
     harness_name: str = "manual",
     authorize: AuthorizeFn | None = None,
 ) -> list[MaterializationResult]:
-    """Apply a single ``write_text`` install entry as a template copy.
+    """Write one file from its template.
 
-    Operator-owned targets (e.g. ``settings.json``, ``hooks.json``) route
-    through the key-preserving merge with a unified diff and the
-    destructive-authorization gate; Apothem-owned targets (e.g. plugin
-    metadata) are written directly.
+    A file of the user's, such as ``settings.json`` or ``hooks.json``, is merged
+    so that their keys stay, and a change to one of them is shown and asked
+    about. A file of Apothem's, such as plugin metadata, is written as it is.
+
+    Args:
+        entry: The manifest entry to apply.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
+        authorize: Asked before a change that replaces something of the user's; None
+            replaces it, with a backup.
 
     Returns:
         The result of the merge or the write; one ``skipped`` result when the source
@@ -121,7 +128,14 @@ def apply_replace_tree(
     project_root: Path | None = None,
     harness_name: str = "manual",
 ) -> list[MaterializationResult]:
-    """Apply a single ``replace_tree`` install entry.
+    """Replace a folder with its source.
+
+    Args:
+        entry: The manifest entry to apply.
+        ignore: Which files to leave out.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
 
     Returns:
         One result, for the whole tree.
@@ -267,12 +281,16 @@ def apply_command_skills(
     harness_name: str = "manual",
     skip: frozenset[str] = frozenset(),
 ) -> list[MaterializationResult]:
-    """Install Markdown command files as native skill directories.
+    """Install each Markdown command as a skill folder.
 
-    A command named in *skip* is left out: a source skill of the same name is
-    installed into the same directory and takes precedence (see
-    :func:`skills_sharing_command_target`), or the harness uses the name for
-    its own command or skill (see :func:`names_left_out`).
+    Args:
+        entry: The manifest entry to apply.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
+        skip: Commands to leave out. Either a skill of the same name goes to the same
+            folder and wins (:func:`skills_sharing_command_target`), or the harness uses
+            the name itself (:func:`names_left_out`).
 
     Returns:
         One result per path handled; one ``skipped`` result when the source folder does
@@ -598,13 +616,18 @@ def apply_claude_rules(
     project_root: Path | None = None,
     harness_name: str = "manual",
 ) -> list[MaterializationResult]:
-    """Install rule files as Claude Code reads them (see :func:`_claude_rule_text`).
+    """Install the rules in the form Claude Code reads (see :func:`_claude_rule_text`).
 
-    ``pathFilter`` becomes ``paths:`` and the closing ``## Bindings`` section is
-    left out of each copy.
+    ``pathFilter`` becomes ``paths:``, and the closing ``## Bindings`` section
+    is left out.
 
-    *ignore* and *exclude* are accepted for the shared emission signature (see
-    :data:`HARNESS_EMISSION_APPLIERS`); a flat rules cohort uses neither.
+    Args:
+        entry: The manifest entry to apply.
+        ignore: Not used; every applier in the table takes it.
+        exclude: Not used; every applier in the table takes it.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
 
     Returns:
         What the cohort writer returns for each rule file.
@@ -629,10 +652,15 @@ def apply_opencode_rules(
     project_root: Path | None = None,
     harness_name: str = "manual",
 ) -> list[MaterializationResult]:
-    """Install rules for OpenCode, each without its closing ``## Bindings``.
+    """Install the rules for OpenCode, without their closing ``## Bindings`` section.
 
-    *ignore* and *exclude* are accepted for the shared emission signature (see
-    :data:`HARNESS_EMISSION_APPLIERS`); a flat rules cohort uses neither.
+    Args:
+        entry: The manifest entry to apply.
+        ignore: Not used; every applier in the table takes it.
+        exclude: Not used; every applier in the table takes it.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
 
     Returns:
         What the cohort writer returns for each rule file.
@@ -657,10 +685,15 @@ def apply_antigravity_rules(
     project_root: Path | None = None,
     harness_name: str = "manual",
 ) -> list[MaterializationResult]:
-    """Install Markdown rules as Antigravity rules with a valid ``trigger``.
+    """Install the rules for Antigravity, each with a valid ``trigger``.
 
-    *ignore* and *exclude* are accepted for the shared emission signature (see
-    :data:`HARNESS_EMISSION_APPLIERS`); a flat rules cohort uses neither.
+    Args:
+        entry: The manifest entry to apply.
+        ignore: Not used; every applier in the table takes it.
+        exclude: Not used; every applier in the table takes it.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
 
     Returns:
         What the cohort writer returns for each rule file.

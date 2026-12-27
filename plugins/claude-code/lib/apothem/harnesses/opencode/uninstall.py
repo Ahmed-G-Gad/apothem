@@ -50,33 +50,32 @@ _uninstall = make_native_config_uninstall(
 
 @install_driver.backup_session()
 def uninstall(output_path: Path) -> install_driver.MaterializationRun:
-    """Remove the OpenCode install at *output_path*'s folder.
+    """Remove Apothem from the OpenCode folder.
 
-    Refused, before anything is removed, when a link leads that folder out of
-    the home (see :func:`~apothem.harnesses.opencode.install.refuse_link_leaving_home`).
-    An install recorded under another spelling of the same folder
-    (``~/.config/opencode``, when ``XDG_CONFIG_HOME`` names the folder a
-    ``~/.config`` link leads to) is removed with it (see
-    :func:`_finish_same_folder_install`).
+    A link that leads that folder out of the home is refused first (see
+    :func:`~apothem.harnesses.opencode.install.refuse_link_leaving_home`). An
+    install recorded under another spelling of the same folder goes too, such as
+    ``~/.config/opencode`` when ``XDG_CONFIG_HOME`` names the folder that a
+    ``~/.config`` link leads to (see :func:`_finish_same_folder_install`).
 
-    A removal that fails, or another run holding the install lock past its
-    timeout, is an ``error`` result in the run; the installs at the other
-    spelling then stay recorded. A later uninstall does not close them yet:
-    once the uninstall at the folder has removed its files, the adapter reports
-    the harness as not installed, and ``apothem uninstall`` skips it.
-    An install of OpenCode at the folder followed by an uninstall closes
-    them.
+    A removal that fails there, or another run that holds the install lock past
+    its timeout, gives an ``error`` result, and the installs under the other
+    spelling stay recorded. A later uninstall does not close them: once the
+    files are gone the adapter reports the harness as not installed, and
+    ``apothem uninstall`` skips it. An install at the folder followed by an
+    uninstall closes them.
+
+    Args:
+        output_path: The configuration in the OpenCode folder.
 
     Returns:
-        The run of every removal, those at the other spelling included.
+        Every removal, with those at the other spelling.
 
     Raises:
-        MaterializationError: When a link leads the folder out of the home;
-            nothing was removed. Or when another error stops the step that
-            closes the installs at another spelling: the error is the
-            cause, and the error's ``run`` holds what the uninstall had
-            removed. Those installs stay recorded and a later uninstall
-            does not close them, as above.
+        MaterializationError: A link leads the folder out of the home, and nothing was
+            removed. Or another error stopped the step that closes the installs under
+            another spelling: it is the cause, ``run`` holds what was removed, and those
+            installs stay recorded as above.
     """
     refuse_link_leaving_home(output_path, uninstall=True)
     root = output_path.parent

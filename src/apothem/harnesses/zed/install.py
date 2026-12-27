@@ -144,19 +144,26 @@ def install(
     project: Path | None = None,
     dry_run: bool = False,
 ) -> MaterializationRun:
-    """Materialize ``.rules`` and warn when it hides another instruction file.
+    """Install Apothem into a project for Zed.
 
-    Runs the shared project-scope install, then appends an
-    ``instruction_shadowing`` warning when ``.rules`` holds only the Apothem
-    managed block (before or after the write) and a lower-priority instruction
-    file exists. An operator-authored ``.rules`` already outranks those files,
-    so the install changes nothing about which file Zed reads and no warning is
-    added. With *dry_run* nothing is written and the same warning previews
-    what the install would hide. Raises ``ValueError`` when *project* is
-    ``None``.
+    Zed reads the first instruction file it finds, and ``.rules`` is the first
+    it looks for. The run therefore ends with an ``instruction_shadowing``
+    warning when ``.rules`` holds only Apothem's block, before or after the
+    write, and another instruction file exists. A ``.rules`` with text of the
+    user's already outranked those files, so nothing changes and there is no
+    warning.
+
+    Args:
+        output_path: Apothem's file in the project.
+        profile: The shared profile.
+        project: The project folder.
+        dry_run: True for a preview, which gives the same warning.
 
     Returns:
         The run of the shared install, with that warning last.
+
+    Raises:
+        ValueError: Without a project.
     """
     operator_rules = project is not None and _has_operator_text(project / ".rules")
     # Zed reads the first file that exists, so a .rules the project already had,

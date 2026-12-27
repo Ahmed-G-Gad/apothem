@@ -97,10 +97,12 @@ OTHER_CASE = "in any other case"
 
 @dataclass(frozen=True)
 class Step:
-    """One numbered step, with the 1-based line it names.
+    """One numbered step of a fix.
 
-    With no ``fence``, the step changes line ``line``; with one, it adds that
-    closing fence line below line ``line``, the last line of the file.
+    Attributes:
+        line: The line the step names, counted from 1.
+        fence: Empty for a step that changes the line. Otherwise the step adds this
+            closing fence below it, at the end of the file.
     """
 
     line: int
@@ -109,15 +111,17 @@ class Step:
 
 @dataclass(frozen=True)
 class Fix:
-    """One fix: the case it is for, its steps from the bottom up, and its result.
+    """One fix for the marker lines of a file.
 
-    ``label`` names the case (``if lines 6 to 38 are Apothem's block``), or is
-    ``None`` for a fix that holds whichever lines are Apothem's. ``keeps`` is
-    True when the file then holds ``block`` (its 1-based first and last line)
-    as its one whole block, False when it then holds no block. ``opener`` is
-    set, and ``steps`` empty, for a fix that gives no numbered steps: the
-    1-based line that opens the code block the file ends in, whose closing
-    line a Markdown viewer may not read as one (see :func:`_none`).
+    Attributes:
+        label: The case the fix is for, such as ``if lines 6 to 38 are Apothem's
+            block``, or None when it holds whichever lines are Apothem's.
+        steps: The steps, from the bottom of the file up.
+        keeps: Whether the file then holds one whole block, rather than none.
+        block: The first and last line of that block, counted from 1.
+        opener: Set for a fix without numbered steps. It is the line that opens the code
+            block the file ends in, whose closing line a Markdown viewer may not read as
+            one (see :func:`_none`).
     """
 
     label: str | None
@@ -138,7 +142,10 @@ def split_lines(text: str) -> list[str]:
 
 
 def changed(line: str) -> str:
-    """Return the marker line *line* with :data:`WORD` added inside its comment.
+    """Return a marker line with :data:`WORD` added inside its comment.
+
+    Args:
+        line: The line.
 
     Returns:
         The line, which no longer reads as a marker.
@@ -148,7 +155,10 @@ def changed(line: str) -> str:
 
 
 def render_step(step: Step) -> str:
-    """Return the sentence for *step* (see the formats in this module's text).
+    """Return the sentence for one step, in the forms the module describes.
+
+    Args:
+        step: The step.
 
     Returns:
         One sentence that names the line.
@@ -406,15 +416,22 @@ def _open_above(layout: _Layout, block: tuple[int, int], steps: Sequence[Step]) 
 
 
 def open_code_above(text: str, begin: int) -> tuple[int, str] | None:
-    """Return the code block open right above line *begin* of *text*, if there is one.
+    """Return the code block that is open right above a line.
 
     The 1-based line that opens it, and the step that closes it in words, such as
     ``a line of 3 backticks``. ``None`` also when a Markdown viewer may read
     that opener otherwise (see :func:`_viewer_may_differ`): the closing line could
     then open a code block.
 
+    Args:
+        text: The file's text.
+        begin: The line, counted from 1.
+
     Returns:
-        The opening line and the closing step, or ``None``.
+        The line that opens it and what closes it, in words, such as ``a line of 3
+        backticks``. None without one, and also when a Markdown viewer may read that
+        opener otherwise (see :func:`_viewer_may_differ`), because the closing line
+        could then open a code block.
     """
     layout = _Layout("\n".join(split_lines(text)[: begin - 1]))
     found = layout.trailing(())
@@ -454,21 +471,27 @@ def _kept(layout: _Layout, block: tuple[int, int]) -> Fix:
 
 
 def unclear_fixes(text: str, pairs: Sequence[UncertainPair]) -> list[Fix]:
-    """Return the fixes for *text*, whose marker pairs no rule can place.
+    """Return the fixes for marker pairs that no rule can place.
 
-    One fix for each pair whose two marker lines read outside code (a pair
-    after the one rule 3 fired on), for the case that it is Apothem's block:
-    every other BEGIN marker line changes, the pair then reads as the one
-    whole block, and the next update replaces it. It is given only where the
-    layout shows that (see :func:`_keeps`). The pair rule 3 fired on gets no
-    such fix: its END marker reads as code, as an older block whose rule left
-    a code block open reads, and a line of the operator's below it closes
-    that code block; once the next update replaced the block, that line
-    would open a code block instead. Then one fix for every other case,
-    which changes every BEGIN marker line (see :func:`_none`).
+    There is one for each pair whose two marker lines read outside code, for the
+    case that it is Apothem's block. Every other BEGIN marker line changes, the
+    pair then reads as the one whole block, and the next update replaces it. It
+    is given only where the layout shows that (see :func:`_keeps`).
+
+    The pair rule 3 fired on gets no such fix. Its END marker reads as code, as
+    in an older block whose rule left a code block open, and a line of the
+    user's below it closes that code block. Once the next update replaced the
+    block, that line would open one instead.
+
+    The last fix is for every other case and changes every BEGIN marker line
+    (see :func:`_none`).
+
+    Args:
+        text: The file's text.
+        pairs: The pairs.
 
     Returns:
-        One or more fixes, in the order they are numbered.
+        The fixes, in the order they are numbered.
     """
     layout = _Layout(text)
     fixes = [
@@ -487,19 +510,22 @@ def block_fixes(
     *,
     revealed: bool = False,
 ) -> list[Fix]:
-    """Return the fixes for *text*, which holds two or more whole *blocks*.
+    """Return the fixes for a file with more than one whole block.
 
-    One fix for each block, for the case that it is Apothem's: the BEGIN
-    marker line of every other block changes, and every other BEGIN marker
-    line too. With *revealed* (*blocks* holds the one block, and a BEGIN
-    marker above it and an END marker below it make a second block once it
-    is out), the one fix changes that BEGIN marker line and every other. A
-    fix is given only where the layout shows its block then reads whole (see
-    :func:`_keeps`); when a block gets none, one more fix changes every BEGIN
-    marker line (see :func:`_none`).
+    There is one for each block, for the case that it is Apothem's, which
+    changes every other BEGIN marker line. It is given only where the layout
+    shows that its block then reads whole (see :func:`_keeps`). When a block
+    gets none, one more fix changes every BEGIN marker line (see :func:`_none`).
+
+    Args:
+        text: The file's text.
+        blocks: The first and last line of each block.
+        revealed: Whether *blocks* holds only the one block, and a BEGIN marker above it
+            and an END marker below it make a second once it is out. The one fix then
+            keeps that block.
 
     Returns:
-        One or more fixes, in the order they are numbered.
+        The fixes, in the order they are numbered.
     """
     layout = _Layout(text)
     cases = list(blocks[:1] if revealed else blocks)
@@ -516,22 +542,24 @@ def block_fixes(
 def stray_fixes(
     text: str, strays: Sequence[int], blocks: Sequence[tuple[int, int]]
 ) -> list[Fix]:
-    """Return the fix for the BEGIN markers on lines *strays*, which start no whole block.
+    """Return the fix for BEGIN markers that start no whole block.
 
-    *blocks* are the whole blocks of *text*. With one whole block, the fix
-    keeps it and changes every other BEGIN marker line, where the layout
-    shows the block then reads whole (see :func:`_keeps`); otherwise it
-    changes every BEGIN marker line (see :func:`_none`). Either way no BEGIN
-    marker line is left but the kept block's: changing the stray lines alone
-    would leave a BEGIN marker quoted in code, which can pair with an END
-    marker once the uninstall takes the block out and the lines around it
-    join, or which an install record keeps as a pair no rule can place. The
-    old text below such a marker stays: no step names it. Empty when *text*
-    holds no such marker, or two or more whole blocks (see
-    :func:`block_fixes`).
+    With one whole block the fix keeps it and changes every other BEGIN marker
+    line, where the layout shows that the block then reads whole (see
+    :func:`_keeps`). Otherwise it changes every one (see :func:`_none`).
+    Changing the stray lines alone would leave a BEGIN marker quoted in code.
+    That one can pair with an END marker once the uninstall takes the block out
+    and the lines around it join, or stay as a pair no rule can place. The old
+    text below such a marker stays, and no step names it.
+
+    Args:
+        text: The file's text.
+        strays: The lines of those markers.
+        blocks: The first and last line of each whole block.
 
     Returns:
-        One fix, or an empty list.
+        One fix. Empty without such a marker, or with several whole blocks (see
+        :func:`block_fixes`).
     """
     if not strays or len(blocks) > 1:
         return []
@@ -544,12 +572,17 @@ def stray_fixes(
 def stray_fix(
     text: str, strays: Sequence[int], blocks: Sequence[tuple[int, int]]
 ) -> Fix:
-    """Return the one fix for *text*, whose BEGIN markers on lines *strays* start no block.
+    """Return the one fix for BEGIN markers that start no whole block.
 
-    The fix :func:`stray_fixes` gives, or, for a file with two or more whole
-    *blocks*, the fix that changes every BEGIN marker line (see :func:`_none`).
-    For a text that names its steps in a sentence, such as OpenClaw's size
-    refusal, which gives one fix.
+    It is the one of :func:`stray_fixes`, or, for a file with several whole
+    blocks, the one that changes every BEGIN marker line (see :func:`_none`). A
+    text that names its steps in a sentence needs exactly one, such as
+    OpenClaw's refusal of a file that is too large.
+
+    Args:
+        text: The file's text.
+        strays: The lines of those markers.
+        blocks: The first and last line of each whole block.
 
     Returns:
         The fix.
@@ -578,11 +611,14 @@ def _letter(index: int) -> str:
 
 
 def render_fixes(fixes: Sequence[Fix], promises: Sequence[str]) -> str:
-    """Return :data:`INTRO`, then *fixes*, numbered, each ended by its promise.
+    """Return the fixes as one numbered text.
 
-    *promises* holds one sentence per fix, what the next run then does. A fix
-    with no numbered steps says so instead (see :func:`no_steps_text`); with
-    no fix that has steps, the text leaves :data:`INTRO` out.
+    It starts with :data:`INTRO`, unless no fix has numbered steps. A fix
+    without them says so instead (see :func:`no_steps_text`).
+
+    Args:
+        fixes: The fixes.
+        promises: For each fix, what the next run then does.
     """
     parts = [INTRO] if any(fix.opener is None for fix in fixes) else []
     for index, (fix, promise) in enumerate(zip(fixes, promises, strict=True)):

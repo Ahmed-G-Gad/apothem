@@ -37,9 +37,11 @@ _RECORD_NAME: Final[str] = "user-setting.json"
 
 @dataclass(frozen=True)
 class _Added:
-    """The record that Apothem added a setting to *path*."""
+    """The record that Apothem added a setting to a file."""
 
+    #: The settings file.
     path: Path
+    #: Whether Apothem made the file, which then goes once it is empty.
     created: bool
     #: An install made the file's folder, so it goes once it is empty.
     made_folder: bool
@@ -92,6 +94,7 @@ def _by_hand(setting: UserSetting, path: Path) -> str:
 
 
 def _write(harness: str, path: Path, text: str) -> MaterializationResult:
+    """Write a settings file, with a backup and its own line endings."""
     return write_bytes_safely(
         path,
         in_own_newlines(path, text),
@@ -127,6 +130,11 @@ def add_user_setting(harness: str, *, dry_run: bool = False) -> Results:
 
 
 def _add(harness: str, setting: UserSetting, *, dry_run: bool) -> Results:
+    """Add the setting to the user's file, unless the file has it.
+
+    A file that cannot be changed safely stays as it is, with a note that says
+    what to add by hand.
+    """
     path = setting.file()
     exists = path.exists()
     if not exists and setting.needs_folder and not path.parent.is_dir():
@@ -195,6 +203,7 @@ def remove_user_setting(harness: str, *, gone: Path | None = None) -> Results:
 
 
 def _remove(harness: str, setting: UserSetting, gone: Path | None) -> Results:
+    """Take the setting out once no install of the harness needs it."""
     added = _read_record(harness)
     if added is None or user_file.still_installed(harness, gone=gone):
         return ()
@@ -205,6 +214,7 @@ def _remove(harness: str, setting: UserSetting, gone: Path | None) -> Results:
 
 
 def _take_out(harness: str, setting: UserSetting, added: _Added) -> Results:
+    """Take the setting out of the file; a file Apothem made goes when empty."""
     path = added.path
     if not path.exists():
         return ()

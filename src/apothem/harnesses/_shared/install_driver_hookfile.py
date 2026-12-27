@@ -248,15 +248,20 @@ def merge_registration(
     *,
     operator_owned: bool = False,
 ) -> str:
-    """Return the file text an install writes over *existing*.
+    """Return the text an install writes into a hook registration file.
 
-    *rendered* is the template with its tokens resolved. It is returned as is
-    unless *existing* holds hooks the operator added, in which case those stay
-    ahead of Apothem's. With *operator_owned*, a file that cannot be merged into
-    without damage is refused instead of replaced (see the module docstring).
+    It is the rendered template, unless the file holds hooks the user added.
+    Those stay, ahead of Apothem's.
+
+    Args:
+        existing: The file's text, or None when there is no file.
+        rendered: The template with its tokens filled.
+        operator_owned: Whether the file is the user's. One that cannot be merged into
+            without damage is then refused instead of replaced (see the module
+            docstring).
 
     Returns:
-        The rendered template, or that template merged with the operator's hooks.
+        The rendered template, or that template merged with the user's hooks.
 
     Raises:
         _UnmergeableError: Only with *operator_owned*, as described above.
@@ -289,14 +294,17 @@ def merge_registration(
 
 
 def strip_registration(existing: str) -> str | None:
-    """Return *existing* without Apothem's hooks; ``None`` means delete the file.
+    """Return a hook registration without Apothem's hooks.
 
-    Text that is not a readable hook registration comes back unchanged, so an
-    uninstall never destroys what it cannot reason about. A file keeps its other
-    top-level keys; it is deleted only when it held nothing but Apothem's hooks.
+    Text that is no readable registration comes back unchanged, so an uninstall
+    never destroys what it cannot read. A file keeps its other top-level keys.
+
+    Args:
+        existing: The file's text.
 
     Returns:
-        The text to write back, or ``None``.
+        The text to write back, or None to delete the file, which held nothing but
+        Apothem's hooks.
     """
     bom, text = split_bom(existing)
     try:
@@ -366,6 +374,7 @@ def _merged_text(
 def _rendered(
     entry: InstallEntry, *, harness_root: Path | None, project_root: Path | None
 ) -> str | None:
+    """Return the entry's template with its tokens filled; None without a template."""
     src = resolve_source(entry.source)
     if not src.is_file():
         return None
@@ -383,7 +392,13 @@ def apply_native_hooks(
     project_root: Path | None = None,
     harness_name: str = "manual",
 ) -> list[MaterializationResult]:
-    """Apply a ``native_hooks`` entry: write the rendered registration file.
+    """Write a hook registration file from its template.
+
+    Args:
+        entry: The manifest entry to apply.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
 
     Returns:
         One result; ``skipped`` when there is no template to render, an error when the
@@ -426,7 +441,13 @@ def apply_native_hooks(
 
 
 class HookPreview(NamedTuple):
-    """What :func:`apply_native_hooks` would do: the outcome, its diff, any refusal."""
+    """What :func:`apply_native_hooks` would do.
+
+    Attributes:
+        outcome: The outcome it would report.
+        diff: The change as a unified diff.
+        refusal: Why it would refuse the file, or None.
+    """
 
     outcome: MaterializationOutcome
     diff: str
@@ -474,14 +495,19 @@ def release_native_hooks(
     project_root: Path | None,
     harness_name: str,
 ) -> MaterializationResult | None:
-    """Remove Apothem's hooks from a ``native_hooks`` entry's file on uninstall.
+    """Take Apothem's hooks out of a registration file on uninstall.
 
-    The file is backed up under the Apothem backup root first. ``None`` when the
-    file does not exist.
+    The file is backed up under the backup root first.
+
+    Args:
+        entry: The manifest entry of the file.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
 
     Returns:
-        What was done to the file: ``unchanged`` when it holds no Apothem hook,
-        ``skipped`` when it cannot be read as one.
+        What was done: ``unchanged`` when the file holds no Apothem hook, ``skipped``
+        when it cannot be read as a registration. None when there is no file.
     """
     target = resolve_target(
         entry.target, harness_root=harness_root, project_root=project_root
@@ -562,15 +588,20 @@ def _holds_apothem_hook(node: object) -> bool:
 def registration_present(
     entry: InstallEntry, target: Path, *, project_scope: bool
 ) -> bool:
-    """Return False when *entry* should register Apothem's hooks and *target* holds none.
+    """Tell whether a file holds the Apothem hooks it should.
 
-    ``verify`` uses it, so an install whose hook entries were reverted, deleted by
-    hand or lost in a fresh clone of an operator-owned file no longer reads as
-    installed. An entry that registers no hooks, or a file that does not parse
-    (reported on its own), passes.
+    ``verify`` uses it, so an install whose hook entries were reverted, deleted
+    by hand or lost in a fresh clone does not pass as installed.
+
+    Args:
+        entry: The manifest entry of the file.
+        target: The file.
+        project_scope: Whether the install is in a project.
 
     Returns:
-        ``True`` when a hook of Apothem's is there, or when there is nothing to check.
+        False only when *entry* should register Apothem's hooks and the file holds none.
+        An entry that registers none passes, and so does a file that does not parse,
+        which is reported on its own.
     """
     if not _registers_hooks(entry, project_scope=project_scope):
         return True

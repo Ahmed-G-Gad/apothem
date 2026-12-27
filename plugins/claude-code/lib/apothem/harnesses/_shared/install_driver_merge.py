@@ -70,23 +70,26 @@ def apply_managed_block_anchor(
     allowed_root: Path | None = None,
     dry_run: bool = False,
 ) -> MaterializationResult:
-    """Fold a profile-projected managed block into an operator-owned anchor.
+    """Write a managed block into an instruction file of the user's.
 
-    Reads the existing anchor (if any), merges *body* into the canonical Apothem
-    sentinel block via :func:`fold_block` (operator prose outside the
-    sentinels preserved verbatim), and writes the result atomically with
-    backup-before-replace + no-op detection. This is the reusable projection
-    write path every instruction-anchor adapter shares: the profile-projection
-    seam renders *body*, this helper lands it in the harness's Markdown anchor.
-    The anchor keeps its own line endings, and one whose block is already current
-    keeps its own bytes (see :func:`_merged_bytes`). An anchor that cannot be read as UTF-8
-    text is refused with a ``config.unparseable`` error and left untouched,
-    and so is one reached through a link, with the write guard's error.
-    With *dry_run*, nothing is written and the prospective result is returned;
-    it is an error where the write would be refused.
+    The block is merged into the file by :func:`fold_block`, which keeps the
+    text outside the markers as it is, and the file is backed up before it is
+    replaced. Every adapter with such a file uses this to write the block it
+    renders from the profile. The file keeps its own line endings, and one whose
+    block is already current keeps its own bytes (see :func:`_merged_bytes`). A
+    file that is not UTF-8 text is refused with ``config.unparseable``, and one
+    reached through a link with the write guard's error; both stay as they are.
+
+    Args:
+        target: The file, which may not exist yet.
+        body: The block's text, without the markers.
+        install_root: The folder the install writes into.
+        harness_name: The harness the backups are filed under.
+        allowed_root: The folder no write may leave; None takes it from *install_root*.
+        dry_run: True for a preview, which returns the result a write would have.
 
     Returns:
-        The write's result, or an error when the anchor is refused.
+        The write's result, or an error when the file is refused.
     """
     refused = _validate_target_path(
         target,
@@ -123,10 +126,16 @@ PROFILE_DOCUMENT_RELATIVE: Final[str] = "apothem/rules/00-apothem-profile.md"
 def profile_document_body(
     harness_root: Path, *, harness_id: str, harness_name: str, profile: dict[str, Any]
 ) -> str:
-    """Return the managed-block body the profile document carries.
+    """Return the managed block of the profile document.
 
-    The profile's projected block for *harness_id*, plus the support
-    announcement when the harness has no instruction anchor of its own.
+    It is the block projected from the profile, plus the support announcement
+    when the harness has no instruction file of its own.
+
+    Args:
+        harness_root: The harness folder.
+        harness_id: The harness's public id.
+        harness_name: The adapter's folder name.
+        profile: The shared profile.
 
     Returns:
         The block's text, without the markers.
@@ -252,24 +261,33 @@ def apply_operator_owned_content(
     relocated: RelocatedFn | None = None,
     dry_run: bool = False,
 ) -> MaterializationResult:
-    """Write materializer-rendered content to an operator-owned native config.
+    """Write rendered content into a native configuration of the user's.
 
-    The content-based sibling of :func:`_apply_operator_owned_file` (which reads
-    from a source file): the same gated apply path for adapters whose config is
-    rendered dynamically from the profile. Computes a suffix-aware
-    key-preserving merge (JSON / YAML), records a unified diff on the result,
-    consults *authorize* on a non-additive overwrite (declining leaves the
-    operator file untouched), then writes atomically with backup-before-replace
-    and no-op detection. *retired* lists entries an earlier release wrote at a
-    location the adapter no longer uses; when the target's install record
-    predates ownership recording, they are removed while they still hold that
-    release's value. *relocated* names where the harness may have moved the
-    entries Apothem owns (see :func:`adjust_prior`). With *dry_run*, nothing is
-    written: the prospective result (with its diff) is returned, or the
-    refusal the write would raise.
+    It does what :func:`_apply_operator_owned_file` does from a source file, for
+    an adapter that renders its configuration from the profile. The content is
+    merged by the file's format (JSON or YAML) so that the user's keys stay, and
+    the result carries the change as a unified diff. The file is backed up
+    before it is replaced, and nothing is written when nothing changes.
+
+    Args:
+        target: The file.
+        content: The rendered content.
+        install_root: The folder the install writes into.
+        harness_name: The harness the backups are filed under.
+        ownership_class: Whose file it is, for the result.
+        allowed_root: The folder no write may leave; None takes it from *install_root*.
+        authorize: Asked before a change that replaces something of the user's; False
+            leaves the file as it is.
+        retired: Entries an earlier release wrote at a place the adapter does not use
+            now. When the file's install record says nothing about entries, they are
+            removed while they still hold that release's value.
+        relocated: Tells where the harness may have moved the entries Apothem owns (see
+            :func:`adjust_prior`).
+        dry_run: True for a preview, which returns the result or the refusal a write
+            would have.
 
     Returns:
-        The write's result with its diff and the entries Apothem owns in the file;
+        The write's result, with its diff and the entries Apothem owns in the file;
         ``skipped`` when *authorize* declined.
     """
     write_allowed = _write_boundary(allowed_root, install_root)
@@ -453,7 +471,16 @@ def _operator_owned_merge_text(
 
 @dataclass(frozen=True)
 class _OperatorOwnedPreview:
-    """The no-write prospective outcome of one operator-owned manifest entry."""
+    """What writing one entry into a file of the user's would do.
+
+    Attributes:
+        target: The file.
+        outcome: The outcome the write would report.
+        diff: The change as a unified diff.
+        gate_required: Whether the change replaces something of the user's, so that they
+            are asked first.
+        refusal: Why the write would refuse the file, or None.
+    """
 
     target: Path
     outcome: MaterializationOutcome
@@ -633,13 +660,24 @@ def apply_sentinel_merge(
     authorize: AuthorizeFn | None = None,
     profile_body: str | None = None,
 ) -> list[MaterializationResult]:
-    """Apply a ``sentinel_merge`` entry: fold a managed block into an anchor.
+    """Write one managed block from its template.
 
     When *profile_body* is supplied (the projected shared profile), it is folded
     into the anchor's managed block alongside the template governance.
 
+    Args:
+        entry: The manifest entry to apply.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
+        authorize: Asked before the block changes in a file that exists; False leaves
+            the file as it is.
+        profile_body: The block projected from the shared profile, which goes into the
+            managed block next to the template's text.
+
     Returns:
-        One result; ``skipped`` when the template does not exist.
+        One result; ``skipped`` when the template does not exist or *authorize*
+        declined.
     """
     target = resolve_target(
         entry.target, harness_root=harness_root, project_root=project_root

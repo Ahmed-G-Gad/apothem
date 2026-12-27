@@ -96,10 +96,13 @@ LEFT_AS_IS = "left_as_is"
 
 
 def stray_begin_at(path: Path) -> bool:
-    """Return True when *path* holds a BEGIN marker that starts no whole block.
+    """Tell whether a file holds a BEGIN marker that starts no whole block.
+
+    Args:
+        path: The file.
 
     Returns:
-        ``False`` also when the file cannot be read.
+        False also when the file cannot be read.
     """
     try:
         text = path.read_bytes().decode("utf-8", errors="replace")
@@ -109,18 +112,19 @@ def stray_begin_at(path: Path) -> bool:
 
 
 def unclear_block_at(path: Path) -> tuple[int, int | None] | None:
-    """Return where *path* holds a marker pair no rule can place, if it does.
+    """Return where a file holds a marker pair that no rule can place.
 
-    See :func:`apothem.lib.harness_materializer.uncertain_block`: the line of
-    the first pair's BEGIN marker, and the line of the fence that opens the
-    code block holding that marker or, when rule 3 fired on the pair, its END
-    marker (``None`` when no fence does: the line is indented code or goes on
-    a paragraph). ``None`` when the file holds a whole block, no such pair, or
-    cannot be read.
+    See :func:`apothem.lib.harness_materializer.uncertain_block`.
+
+    Args:
+        path: The file.
 
     Returns:
-        Two line numbers, the second ``None`` when nothing opens the code; or ``None``
-        alone.
+        The line of the first such pair's BEGIN marker, and the line that opens the code
+        around it. When rule 3 fired on the pair, that is the code around its END
+        marker. The second line is None when no fence opens the code, as for indented
+        code. None alone means that there is a whole block, no such pair, or no way to
+        read the file.
     """
     try:
         text = path.read_bytes().decode("utf-8", errors="replace")
@@ -157,15 +161,15 @@ def whole_blocks_at(path: Path) -> list[tuple[int, int]]:
 
 
 def markers_to_fix_at(path: Path) -> bool:
-    """Return True when *path* holds Apothem markers only the operator can fix.
+    """Tell whether a file holds Apothem markers that only the user can fix.
 
-    A BEGIN marker that starts no whole block (:func:`stray_begin_at`), a
-    marker pair no rule can place (:func:`unclear_block_at`), or two or more
-    whole blocks (:func:`whole_blocks_at`). ``False`` when the file cannot be
-    read.
+    Args:
+        path: The file.
 
     Returns:
-        Whether any of the three is there.
+        True for a BEGIN marker that starts no whole block (:func:`stray_begin_at`), a
+        pair no rule can place (:func:`unclear_block_at`) or several whole blocks
+        (:func:`whole_blocks_at`). False also when the file cannot be read.
     """
     try:
         text = path.read_bytes().decode("utf-8", errors="replace")
@@ -184,24 +188,25 @@ def stray_begin_files(
     harness_root: Path | None,
     project_root: Path | None,
 ) -> list[Path]:
-    """Return the managed-block files of *harness_name* that hold markers to fix.
+    """List the managed-block files of an install whose markers need a fix.
 
-    The files looked at are the ones this tool's install keeps a managed block
-    in: the manifest's ``sentinel_merge`` targets, resolved against the root as
-    ``verify_install`` resolves them, and the ``sentinel_merge`` targets of the
-    install records still in effect at that root, newest first (the anchors
-    written outside the manifest, such as a profile document or an OpenClaw
-    workspace's rules file; an earlier record lists a rules file a later
-    install no longer writes, which an install or update keeps naming until
-    it can take Apothem's block out). Without a readable record only the
-    manifest targets count: nothing then shows which other file the install
-    wrote, and a file of the project's own, such as its ``CLAUDE.md``, must not
-    fail this tool's verify. Each existing file :func:`markers_to_fix_at`
-    flags is returned once, manifest targets first, then the records', in
-    their own order.
+    Two sources name the files. The manifest's ``sentinel_merge`` targets come
+    first, as ``verify_install`` resolves them. Then come those of the install
+    records still in effect, newest first: they add files outside the manifest,
+    such as an OpenClaw workspace's rules file, and files a later install no
+    longer writes but keeps naming until it can take the block out.
+
+    Without a readable record only the manifest counts. Nothing then shows which
+    other file the install wrote, and a project's own ``CLAUDE.md`` must not
+    fail this harness's verify.
+
+    Args:
+        harness_name: The adapter's folder name.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
 
     Returns:
-        The flagged files, without repeats; empty when there is none.
+        The files :func:`markers_to_fix_at` picks, each once.
     """
     root = _root_for(harness_root, project_root)
     try:
@@ -232,32 +237,32 @@ _UPDATE_AGAIN = (
 def stray_begin_install_warnings(
     results: list[MaterializationResult], *, dry_run: bool = False
 ) -> list[MaterializationResult]:
-    """Name each managed-block file an install or update keeps Apothem markers in.
+    """Warn about each file that an install or update keeps Apothem markers in.
 
-    The text after a BEGIN marker with no END is kept as it is, and Apothem's
-    own block is written apart from it, so the text an old block left below
-    the marker repeats Apothem's rules. The marker stays until the operator
-    changes it, as the warning's numbered step says (see
-    :func:`stray_install_report`); verify reports the file until then. A file
-    the merge left as it is (outcome ``unchanged``, a dry run's preview
-    included) whose marker pairs no rule can place (:func:`unclear_pairs_at`)
-    gets its own warning, which names each pair and how to fix it, and so
-    does a file the merge wrote that holds such pairs and no whole block (a
-    code block of the operator's left open above the block, which a line in
-    the block closes, or the pair rule 3 fired on, whose END marker a code
-    block in Apothem's block hides); that warning does not say the file was
-    left as it is. A file with two or more whole blocks
-    (:func:`whole_blocks_at`), which the merge leaves as it is, gets a warning
-    that names each block. A preview of a write whose pairs are all quoted (a
-    first install appends its block after a pair the operator quotes) gets no
-    such warning. With *dry_run* (a preview), a warning says Apothem would
-    leave the file as it is. The warning for a file the merge left as it is
-    because of its markers (two or more whole blocks, or marker pairs no
-    rule can place) carries :data:`LEFT_AS_IS`, except in a preview.
+    There are three cases, each with its own text:
+
+    (1) A BEGIN marker without END. The text below it is kept, and Apothem's
+    block is written apart from it. The marker stays until the user changes it
+    (see :func:`stray_install_report`), and verify reports the file until then.
+
+    (2) Marker pairs no rule can place (:func:`unclear_pairs_at`). The warning
+    names each pair and the fix. It comes for a file the merge left alone, and
+    for one it wrote that now holds such pairs and no whole block, because a
+    code block of the user's was open above. It does not come for a preview in
+    which every pair is quoted text.
+
+    (3) Several whole blocks (:func:`whole_blocks_at`). The file is left alone,
+    and the warning names each block.
+
+    A warning for a file that was left alone because of its markers carries
+    :data:`LEFT_AS_IS`, except in a preview.
+
+    Args:
+        results: What the merge reported for each file.
+        dry_run: True for a preview, which says what would happen.
 
     Returns:
-        One warning per file that needs one, in the order the files were merged; empty
-        when none does.
+        One warning per file that needs one, in the order the files were merged.
     """
     held: dict[str, bool] = {}
     for result in results:
@@ -323,15 +328,18 @@ def _install_warning(
 
 
 def whole_block_left(entry: LedgerTarget) -> bool:
-    """Return True when the managed-block file *entry* records holds a whole block.
+    """Tell whether a recorded file still holds a whole block.
 
-    The block, both markers, is what Apothem wrote there, whatever the operator
+    The block with both its markers is what Apothem wrote, whatever the user
     wrote around it (see :func:`install_driver_written.still_written`). A BEGIN
-    marker left without its END does not count: the uninstall leaves that file
-    as it is.
+    marker without END does not count, since the uninstall leaves such a file
+    alone.
+
+    Args:
+        entry: The file, as the ledger records it.
 
     Returns:
-        ``False`` also when the file cannot be read.
+        False also when the file cannot be read.
     """
     try:
         text = Path(entry.path).read_bytes().decode("utf-8", errors="replace")
@@ -341,17 +349,19 @@ def whole_block_left(entry: LedgerTarget) -> bool:
 
 
 def markers_left(entry: LedgerTarget) -> bool:
-    """Return True when *entry*, a managed-block file, holds markers to fix by hand.
+    """Tell whether a recorded file holds markers that need a fix by hand.
 
-    A BEGIN marker that lost its END marker, or a marker pair no rule can
-    place (:func:`unclear_block_at`); :func:`whole_block_left` counts neither
-    as Apothem's. After an unfinished uninstall such a file keeps the install
-    open, so the next uninstall runs and names the file: it finishes past a
-    BEGIN marker that lost its END marker, and stays unfinished while a
-    marker pair no rule can place is there (see :data:`UNCLEAR_BLOCK`).
+    They are a BEGIN marker without END, and a pair no rule can place
+    (:func:`unclear_block_at`). :func:`whole_block_left` counts neither. Such a
+    file keeps an unfinished uninstall open, so the next one runs and names it.
+    That one gets past a lone BEGIN marker, but stays unfinished while an
+    unplaced pair is there (see :data:`UNCLEAR_BLOCK`).
+
+    Args:
+        entry: The file, as the ledger records it.
 
     Returns:
-        ``False`` for an entry of any other mode.
+        False for an entry of any other mode.
     """
     if entry.mode != "sentinel_merge":
         return False
@@ -360,17 +370,19 @@ def markers_left(entry: LedgerTarget) -> bool:
 
 
 def install_may_be_open(harness_name: str, root: Path) -> bool:
-    """Return False only when the ledger shows the install at *root* was closed.
+    """Tell whether an install may still be in place at a folder.
 
-    Closed means the latest record there is an ``uninstall``, or a rollback of
-    a known install.
+    It is closed only when the ledger's latest record there is an ``uninstall``,
+    or a rollback of a known install. A folder the ledger knows nothing about
+    may be open: the install may be older than the ledger, or the ledger lost.
+    What depends on the install keeps counting there.
 
-    An install still in effect, and a root the ledger knows nothing about (an
-    install from before the ledger, a ledger lost or unreadable), may be open:
-    the evidence that depends on it keeps counting there.
+    Args:
+        harness_name: The adapter's folder name.
+        root: The folder.
 
     Returns:
-        ``True`` also when the ledger cannot be read.
+        True also when the ledger cannot be read.
     """
     try:
         if install_ledger.current_install_record(harness_name, root=root):
@@ -397,22 +409,25 @@ def install_may_be_open(harness_name: str, root: Path) -> bool:
 def endless_block_warning(
     target: Path, operation: str, *, dry_run: bool = False
 ) -> MaterializationResult | None:
-    """Return a warning when *target*'s managed block lost its END marker.
+    """Warn about a managed block that lost its END marker.
 
-    A BEGIN marker with no END after it: the text below it may be the
-    operator's, so nothing is removed, and the file no longer counts as
-    Apothem's (see :func:`whole_block_left`). A BEGIN marker outside code
-    whose END marker reads as code, with another marker pair after it, did
-    not lose its END marker: it gets the warning that names each pair (see
-    :func:`unclear_block_warning`), install record or not. The warning names
-    the marker by its line and gives the step that changes it (see
-    :func:`endless_block_report`). With *dry_run* (a
-    preview), the warning says Apothem would leave the file as it is.
-    ``None`` when the file holds a whole block, holds no marker, or cannot be
-    read.
+    The text below the BEGIN marker may be the user's, so nothing is removed,
+    and the file no longer counts as Apothem's (see :func:`whole_block_left`).
+    The warning gives the marker's line and the step that changes it (see
+    :func:`endless_block_report`).
+
+    An END marker that only reads as code, with another pair after it, is not
+    lost. That file gets the warning that names each pair (see
+    :func:`unclear_block_warning`), with or without an install record.
+
+    Args:
+        target: The managed-block file.
+        operation: The step's name, for the warning.
+        dry_run: True for a preview, which says what would happen.
 
     Returns:
-        The warning, or ``None`` when there is nothing to warn about.
+        The warning, or None when the file holds a whole block or no marker, or cannot
+        be read.
     """
     try:
         text = target.read_bytes().decode("utf-8", errors="replace")
@@ -433,26 +448,27 @@ def endless_block_warning(
 
 
 def another_block_at(path: Path) -> bool:
-    """Return True when *path* holds a whole block besides Apothem's own.
+    """Tell whether a file holds a whole block besides Apothem's own.
 
-    Apothem's block is the first whole block, and its exact copies go with it
-    (see :func:`apothem.lib.harness_materializer.remove_managed_block`); any
-    other whole block may be the operator's. Two cases count: the file holds
-    a whole block after the first whose lines, each without its surrounding
-    whitespace, differ from the first block's (see :func:`_copies_only`), or
-    a whole block stays once Apothem's own and its copies are out (a BEGIN
-    marker above Apothem's block and an END marker below it make one). The
-    first counts even when no whole block stays then: with a BEGIN marker
-    above Apothem's block and an END marker quoted in code below it, a marker
-    pair of the operator's further down makes rule 3 fire once Apothem's
-    block is out (see :func:`apothem.lib.harness_materializer.uncertain_pairs`).
-    Taking Apothem's block out would then leave only that BEGIN marker to
-    name, and deleting it, as that text says, would make the operator's pair
-    the one block in the file, which the next install replaces. ``False``
-    when the file cannot be read.
+    Apothem's is the first whole block, and exact copies of it go with it (see
+    :func:`apothem.lib.harness_materializer.remove_managed_block`). Any other
+    may be the user's. One counts when its lines differ from the first block's,
+    apart from blanks around them (see :func:`_copies_only`), or when a whole
+    block remains once Apothem's is out. The latter happens with a BEGIN marker
+    above Apothem's block and an END marker below it.
+
+    The first case counts even when no whole block would remain. Take a BEGIN
+    marker above Apothem's block, an END marker quoted in code below it, and a
+    pair of the user's further down. With Apothem's block out, rule 3 fires (see
+    :func:`apothem.lib.harness_materializer.uncertain_pairs`), only that BEGIN
+    marker is left to name, and deleting it as told would make the user's pair
+    the one block, which the next install replaces.
+
+    Args:
+        path: The file.
 
     Returns:
-        Whether either of the two cases above holds.
+        False also when the file cannot be read.
     """
     try:
         text = path.read_bytes().decode("utf-8", errors="replace")
@@ -482,22 +498,19 @@ def _copies_only(text: str) -> bool:
 def sentinel_refusal(
     target: Path, *, recorded: bool = False
 ) -> MaterializationResult | None:
-    """Return why an uninstall leaves the managed-block file *target* as it is.
+    """Return why an uninstall must leave a managed-block file alone.
 
-    When *recorded* (an install record lists the file), its marker pairs no
-    rule can place (:func:`unclear_block_warning`). Its block lost its END
-    marker, or a BEGIN marker outside code has its END marker in code with
-    another pair after it, record or not (:func:`endless_block_warning`), or
-    it holds a whole block besides Apothem's own (see :func:`another_block_at`
-    and :func:`another_block_warning`): one that is not a copy of Apothem's
-    block, even when taking Apothem's block out would leave no whole block
-    (rule 3 then fires on a BEGIN marker above it), or one that stays once
-    Apothem's own and its copies are out. An exact copy of Apothem's block
-    goes with it. ``None`` when the strip may go ahead, or when the file
-    holds no block.
+    An exact copy of Apothem's block is no reason; it goes with the block.
+
+    Args:
+        target: The managed-block file.
+        recorded: Whether an install record lists the file. Only then do pairs no rule
+            can place count (:func:`unclear_block_warning`).
 
     Returns:
-        The first of those warnings that applies, or ``None``.
+        The first warning that applies: such a pair, a block without its END marker
+        (:func:`endless_block_warning`), or another whole block
+        (:func:`another_block_at`). None when the block can go, or when there is none.
     """
     unclear = unclear_block_warning(target, "surgical_uninstall") if recorded else None
     if unclear is not None:
@@ -517,24 +530,27 @@ UNINSTALL_AGAIN = "then run the uninstall again"
 def unclear_block_warning(
     target: Path, operation: str, *, outcome: str | None = None, dry_run: bool = False
 ) -> MaterializationResult | None:
-    """Return a warning when *target*, a recorded file, holds an unclear block.
+    """Warn about marker pairs that no rule can place.
 
-    Marker pairs no rule can place (:func:`unclear_pairs_at`): one may be
-    Apothem's block, or text the operator quotes, so nothing is changed, and
-    an uninstall stays unfinished until the operator fixes the marker lines
-    (see :data:`UNCLEAR_BLOCK`). Each pair is named, with numbered fixes that
-    change BEGIN marker lines in place (see :func:`unclear_block_report`).
-    *outcome* is what the next run does once a fix is made, such as
-    :data:`TAKES_OUT`; without it, as for an uninstall, the warning says the
-    uninstall run again then takes Apothem's block out, or finds no block of
-    its own, and to run it again. With *dry_run* (a preview), it says
-    Apothem would leave the file as it is. ``None`` when the file holds a
-    whole block or no such pair. The caller checks that an install record
-    lists the file: a file Apothem never wrote may quote a pair, and that is
-    not Apothem's to report (rule 3 aside, see :func:`endless_block_warning`).
+    One of them may be Apothem's block, or text the user quotes, so nothing is
+    changed, and an uninstall stays unfinished until the marker lines are fixed
+    (see :data:`UNCLEAR_BLOCK`). The warning names each pair
+    (:func:`unclear_pairs_at`) with numbered fixes (see
+    :func:`unclear_block_report`).
+
+    The caller makes sure that an install record lists the file. One that
+    Apothem never wrote may quote a pair, which is not Apothem's to report. Rule
+    3 is the exception (see :func:`endless_block_warning`).
+
+    Args:
+        target: The managed-block file.
+        operation: The step's name, for the warning.
+        outcome: What the next run does after a fix, such as :data:`TAKES_OUT`. None, as
+            for an uninstall, says to run the uninstall again.
+        dry_run: True for a preview, which says what would happen.
 
     Returns:
-        The warning, or ``None`` when the file holds nothing unclear.
+        The warning, or None when the file holds a whole block or no such pair.
     """
     text = text_at(target)
     pairs = uncertain_pairs(text)
@@ -591,15 +607,19 @@ def another_block_warning(
 def another_block_report(
     target: Path, *, then: str | None, dry_run: bool = False
 ) -> str:
-    """Return the text that names the blocks of *target*, which holds another one.
+    """Name the blocks of a file that holds another one, with the fix.
 
-    Each whole block by its lines, or, when a second block shows only once
-    Apothem's is out (see :func:`_revealed_block`), Apothem's block and the
-    marker lines around it, with how to fix the file (see
-    :func:`two_blocks_report`). :func:`another_block_warning` gives it, and
-    so does the warning, with no ``detail``, that an uninstall with no
-    install record gives for a bolt-on anchor (see
+    Each whole block is named by its lines. When a second block shows only once
+    Apothem's is out (see :func:`_revealed_block`), the text names Apothem's
+    block and the marker lines around it instead (see
+    :func:`two_blocks_report`). :func:`another_block_warning` uses it, and so
+    does the warning of an uninstall without an install record (see
     :func:`install_driver_retention.unlisted_block_warnings`).
+
+    Args:
+        target: The managed-block file.
+        then: The step after the fix, or None to name none.
+        dry_run: True for a preview, which says what would happen.
 
     Returns:
         The warning's text, with the numbered fixes.
@@ -646,16 +666,18 @@ RETIRED_WHY = "apothem verify fails for this tool until you change it"
 def stray_begin_warnings(
     results: list[MaterializationResult], *, why: str = _STILL_READ
 ) -> list[MaterializationResult]:
-    """Name each file the uninstall rewrote that still holds a BEGIN marker alone.
+    """Warn about each file the uninstall changed that still holds a lone BEGIN.
 
-    Taking Apothem's whole block out can leave such a line above where it was
-    (a stray line of the operator's, or what is left of an older block that
-    lost its END marker, with that block's text below it). An install keeps
-    it as it is, so the warning names it by its line and gives the step that
-    changes it (see :func:`begin_left_report`); any old Apothem text below it
-    is the operator's to keep or delete. *why* is the reason the text gives
-    (:data:`RETIRED_WHY` for a rules file an update took Apothem's block out
-    of).
+    Taking Apothem's block out can leave such a line above it: one of the
+    user's, or the rest of an older block that lost its END marker. An install
+    keeps the line, so the warning gives its number and the step that changes it
+    (see :func:`begin_left_report`). The old text below it is the user's to keep
+    or delete.
+
+    Args:
+        results: What the uninstall reported for each file.
+        why: Why the line matters, for the text. :data:`RETIRED_WHY` is for a rules file
+            an update took the block out of.
 
     Returns:
         One warning per file; empty when no file holds such a marker.

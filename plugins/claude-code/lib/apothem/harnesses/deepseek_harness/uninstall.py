@@ -17,11 +17,14 @@ _uninstall = make_uninstall(_HARNESS_NAME)
 
 
 def uninstall(output_path: Path) -> install_driver.MaterializationRun:
-    """Remove the DeepSeek Harness install at *output_path*'s folder.
+    """Remove Apothem from the DeepSeek Harness home.
 
-    Refused, before anything is removed, when ``DSH_HOME`` is spelled inside
-    the home and a link leads it out (see
+    A ``DSH_HOME`` spelled inside the home that a link leads out of it is
+    refused before anything is removed (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
+
+    Args:
+        output_path: The harness's file in that folder.
 
     Returns:
         The run of the shared uninstall.

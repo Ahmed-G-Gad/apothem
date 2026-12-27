@@ -42,23 +42,24 @@ _remove = make_native_config_uninstall(
 
 
 def uninstall(output_path: Path) -> MaterializationRun:
-    """Remove Apothem's open-claw install; say which leftover files no longer load.
+    """Remove Apothem from OpenClaw.
 
-    A rules file reached through a link stays, and the uninstall is reported
-    unfinished. After the shared steps have changed *output_path*, each such
-    file OpenClaw would no longer load (see :func:`rules_file.still_loaded`)
-    gets ``loaded: "0"`` on its warning, and the report drops "still loads".
-    While openclaw.json exists but cannot be read as JSON5, nothing shows what
-    OpenClaw loads, so the warnings keep the default wording. An uninstall
-    that stops with a :class:`MaterializationError` has the warnings in the
-    run it carries marked the same way, against openclaw.json as the stop
-    left it.
+    A rules file reached through a link stays, and the uninstall is reported as
+    unfinished. Each such file that OpenClaw no longer loads (see
+    :func:`rules_file.still_loaded`) gets ``loaded: "0"`` on its warning, and
+    the report leaves "still loads" out. While ``openclaw.json`` exists but
+    cannot be read as JSON5, nothing shows what OpenClaw loads, so the warnings
+    keep their usual wording.
+
+    Args:
+        output_path: The ``openclaw.json``.
 
     Returns:
         The run with every removal.
 
     Raises:
-        MaterializationError: When the uninstall stops partway.
+        MaterializationError: The uninstall stops partway. The warnings in its run are
+            marked the same way, against ``openclaw.json`` as the stop left it.
     """
     try:
         run = _remove(output_path)

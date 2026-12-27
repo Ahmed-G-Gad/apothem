@@ -188,15 +188,22 @@ def restore_removed(
     harness_name: str,
     allowed_root: Path,
 ) -> list[MaterializationResult]:
-    """Put back each path in *removed* from its backup, newest removal first.
+    """Put back what an install pass removed, newest removal first.
 
-    A path with nothing at it gets its backup whole. A folder the pass left
+    A path with nothing at it gets its whole backup. A folder the pass left
     there, because it held files of the user's, gets only the files it lacks;
-    one made there since stays as it is, with a warning. A file that is there
-    is replaced only while it still has the content the pass left (the user's
-    text around a managed block it took out); one changed since stays, with a
-    warning that names the backup. A path that cannot be restored is an error,
-    and the rest still go back.
+    one made since stays as it is, with a warning. A file that is there is
+    replaced only while it still has the content the pass left, which is the
+    user's text around a managed block it took out. One changed since stays,
+    with a warning that names the backup. A path that cannot be restored is an
+    error, and the rest still go back.
+
+    Args:
+        removed: The removed paths, with their backups.
+        gate: The harness's user-level folders, which are restored within the home.
+        root: The folder the harness is installed in.
+        harness_name: The harness the backups are filed under.
+        allowed_root: The folder no other write may leave.
 
     Returns:
         The results, in the order the paths were handled.
@@ -327,12 +334,18 @@ def removed_by(
     gate: UserLevelGate,
     allowed_root: Path,
 ) -> tuple[LedgerTarget, ...]:
-    """Return what the pass *record* describes removed, each with its backup.
+    """Return what a recorded install pass removed, each with its backup.
 
-    A record that lists its removals is taken at its word. One from before the
-    list existed is compared with *prior*, the install it replaced: a path only
-    that install lists was removed by this pass when the pass's backup set
-    holds it as that install wrote it, or, for a managed block, with a block.
+    A record that lists its removals is taken at its word. One from before that
+    list existed is compared with the install it replaced: a path that only that
+    one lists was removed by this pass when the pass's backups hold it as that
+    install wrote it, or, for a managed block, with a block.
+
+    Args:
+        record: The pass.
+        prior: The install it replaced, or None.
+        gate: The harness's user-level folders.
+        allowed_root: The folder no other write may leave.
 
     Returns:
         The removed paths, in the order *prior* lists them.
@@ -387,12 +400,17 @@ def still_missing(
     prior: LedgerRecord | None,
     results: Iterable[MaterializationResult],
 ) -> list[MaterializationResult]:
-    """Return a warning per path *prior* wrote that the rollback left absent.
+    """Warn about each file of the earlier install that a rollback left absent.
 
-    Rolling *record* back puts *prior* in place again, so its files should be
-    there. One can be gone with no backup of this pass: a release that took
-    none removed it, another install's update removed a folder both used, or
-    the user did. A path *record* lists or *results* reports is left out.
+    Rolling a pass back puts the install before it in place again, so its files
+    should be there. One can be gone without a backup of the pass: a release
+    that took none removed it, another install's update removed a folder both
+    used, or the user did.
+
+    Args:
+        record: The pass that is rolled back, whose own paths are left out.
+        prior: The install before it, or None.
+        results: What the rollback did, whose paths are left out.
 
     Returns:
         The warnings, in the order *prior* lists the paths.
@@ -419,11 +437,14 @@ def still_missing(
 
 
 def install_before(record: LedgerRecord) -> LedgerRecord | None:
-    """Return the install in place before *record* at its root, if any.
+    """Return the install in place before a recorded one, at the same root.
+
+    Args:
+        record: The install.
 
     Returns:
-        That install, or ``None`` when *record* is the first or no longer in
-        place, or when the ledger cannot be read.
+        That install, or None when *record* is the first or no longer in place, or the
+        ledger cannot be read.
     """
     try:
         active = install_ledger.active_install_records(record.harness, root=record.root)

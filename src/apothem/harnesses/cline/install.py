@@ -47,11 +47,16 @@ plan = make_plan_harness_root(_HARNESS_NAME, root_of=harness_root)
 def install(
     output_path: Path, profile: dict[str, Any], *, dry_run: bool = False
 ) -> MaterializationRun:
-    """Materialize the profile into the Cline folder.
+    """Install Apothem into the Cline folder.
 
     A ``CLINE_DIR`` spelled inside the home that a link leads out of it is
-    refused first, before anything is written (see
+    refused before anything is written (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
+
+    Args:
+        output_path: Apothem's rules file in the Cline folder.
+        profile: The shared profile.
+        dry_run: True for a preview, which writes nothing.
 
     Returns:
         The run of the shared install.

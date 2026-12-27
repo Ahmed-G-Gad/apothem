@@ -97,16 +97,20 @@ def agents_home_warning() -> MaterializationResult | None:
 def install(
     output_path: Path, profile: dict[str, Any], *, dry_run: bool = False
 ) -> MaterializationRun:
-    """Materialize the profile into the DeepSeek Harness home.
+    """Install Apothem into the DeepSeek Harness home.
 
     A ``DSH_HOME`` spelled inside the home that a link leads out of it is
-    refused first, wherever above it the link sits (see
+    refused first, wherever above it the link is (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
-    The run carries a warning when ``DSH_AGENTS_HOME`` moves the shared agents
-    root away from the folder the skills are written to.
+
+    Args:
+        output_path: The harness's file in that folder.
+        profile: The shared profile.
+        dry_run: True for a preview, which writes nothing.
 
     Returns:
-        The run of the shared install, with that warning last.
+        The run of the shared install. A warning comes last when ``DSH_AGENTS_HOME``
+        moves the shared agents folder away from the one the skills go to.
     """
     install_driver_homelink.refuse_link_leaving_home(
         _HARNESS_NAME, output_path.parent, operation="dsh_home", dry_run=dry_run

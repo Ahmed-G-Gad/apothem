@@ -27,7 +27,13 @@ from .install_driver_sharedlock import (
 
 @dataclass(frozen=True)
 class Holder:
-    """One install that currently lists a user-level path in its ledger record."""
+    """One install whose current ledger record lists a user-level path.
+
+    Attributes:
+        harness: The adapter's folder name.
+        root: The folder it is installed in, as recorded.
+        stale: Whether that folder no longer exists.
+    """
 
     harness: str
     root: str
@@ -45,9 +51,11 @@ class Holder:
 
 @dataclass(frozen=True)
 class HolderIndex:
-    """The active ledger records, indexed by the paths they list."""
+    """The active ledger records, by the paths they list."""
 
+    #: Path key (:func:`path_key`) -> the installs that list the path.
     by_path: dict[str, tuple[Holder, ...]] = field(default_factory=dict)
+    #: The installs whose folder no longer exists.
     stale: tuple[Holder, ...] = ()
     #: The folders resolved while the index was built (see :func:`path_key`),
     #: reused by its lookups; it lives as long as this index.
@@ -65,7 +73,11 @@ class HolderIndex:
     def holders_of(
         self, path: str | Path, *, live_only: bool = True
     ) -> tuple[Holder, ...]:
-        """Return the installs listing *path*; a root that no longer exists is skipped.
+        """Return the installs that list a path.
+
+        Args:
+            path: The path, in any spelling.
+            live_only: Whether to skip an install whose folder no longer exists.
 
         Returns:
             The holders; empty when no install lists the path.
@@ -80,21 +92,23 @@ def holder_index(
     also: Iterable[str] = (),
     memo: dict[str, str] | None = None,
 ) -> HolderIndex:
-    """Index every active install record, across all harnesses and roots, by path.
+    """Index every active install record by path, across harnesses and roots.
 
-    A ``(harness, root)`` pair holds a path while its *current* install record
-    lists it (:func:`install_ledger.current_install_record`, which replays
-    install, uninstall and rollback records). *exclude* names the pair doing the
-    asking; only that pair is left out, so one harness installed in two
-    projects counts as two holders. Its root is matched by exact text, as the
-    ledger matches it: a case-sensitive folder can hold ``Proj`` and ``proj``
-    as two installs, and a root spelled any other way stays a holder, which
-    keeps a folder rather than removing it. *also* names more roots of that
-    harness to leave out: an uninstall passes the other spellings of its
-    folder (see :func:`same_folder_roots`). A holder whose root no longer
-    exists is marked stale and ignored by :meth:`HolderIndex.holders_of`, so
-    a deleted project does not pin a folder for good. *memo* is the caller's
-    (see :func:`path_key`).
+    An install, which is one harness at one root, holds a path while its current
+    record lists it (:func:`install_ledger.current_install_record`, which
+    replays install, uninstall and rollback records). A harness installed in two
+    projects therefore counts as two holders. One whose root no longer exists is
+    marked stale and ignored by :meth:`HolderIndex.holders_of`, so a deleted
+    project does not hold a folder for good.
+
+    Args:
+        exclude: The harness and root that ask, which are left out. The root is matched
+            by its exact text, as the ledger does: a case-sensitive folder can hold
+            ``Proj`` and ``proj`` as two installs. A root spelled any other way stays a
+            holder, which keeps a folder rather than removing it.
+        also: More roots of that harness to leave out. An uninstall passes the other
+            spellings of its folder (see :func:`same_folder_roots`).
+        memo: The caller's store of resolved folders (see :func:`path_key`).
 
     Returns:
         The index, with the stale holders listed apart.

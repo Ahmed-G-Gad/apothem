@@ -84,24 +84,28 @@ def _folder_notice(root: Path) -> list[MaterializationResult]:
 def install(
     output_path: Path, profile: dict[str, Any], *, dry_run: bool = False
 ) -> MaterializationRun:
-    """Materialize the profile into the Hermes home.
+    """Install Apothem into the Hermes home.
 
-    A ``HERMES_HOME`` spelled inside the home that a link leads out of it is
-    refused first (see
+    Two refusals come first: a Hermes home that is the home itself, a folder
+    above it or a whole drive, and a ``HERMES_HOME`` spelled inside the home
+    that a link leads out of it (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
-    So is a Hermes home that is the home folder itself, a folder above it or a
-    whole drive. Then the shared native-config install runs, and once it
-    succeeded an install recorded in a ``~/.hermes`` Hermes never reads is
-    removed, its data copied to the new one first. With ``dry_run=True`` nothing
-    is written. A config with comments that lacks only the ``skills.auto_load``
-    entry stays as it is, with a warning naming the entry. The run ends with a
-    line naming the folder and what set it.
+    Once the install succeeded, one recorded in a ``~/.hermes`` that Hermes
+    never reads is removed, after its data is copied to the new one. A
+    configuration with comments that lacks only the ``skills.auto_load`` entry
+    stays as it is, with a warning that names the entry.
 
-    A folder that is not the resolved Hermes home (a caller named it) gets the
-    shared install alone: nothing elsewhere is removed, and no line is added.
+    A folder that a caller names, which is not the Hermes home, gets the shared
+    install alone: nothing elsewhere is removed, and no line is added.
+
+    Args:
+        output_path: ``config.yaml`` in the folder to install into.
+        profile: The shared profile.
+        dry_run: True for a preview, which writes nothing.
 
     Returns:
-        The run, with what was removed elsewhere and the folder line last.
+        The run. What was removed elsewhere, and a line that names the folder and what
+        set it, come last.
     """
     root = output_path.parent
     install_driver_homelink.refuse_link_leaving_home(

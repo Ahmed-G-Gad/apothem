@@ -56,7 +56,12 @@ def apothem_created_entry(config_path: Path) -> bool:
 
 @dataclass(frozen=True)
 class _Plan:
-    """What one install pass decided before it wrote anything."""
+    """What one install pass decided before it wrote anything.
+
+    Attributes:
+        registration: What to write under the hook's entry.
+        fits: Whether the rules file fits in some workspace.
+    """
 
     registration: Registration
     fits: bool
@@ -87,10 +92,16 @@ def _plan(config_path: Path, profile: dict[str, Any]) -> _Plan:
 
 
 def render_config(config_path: Path, profile: dict[str, Any]) -> str:
-    """Render ``openclaw.json`` for *profile* against the operator's file.
+    """Render the ``openclaw.json`` that an install writes.
+
+    The plan behind it is kept for the rest of the install.
+
+    Args:
+        config_path: The user's ``openclaw.json``, which may not exist.
+        profile: The shared profile.
 
     Returns:
-        The JSON text; the plan behind it is kept for the rest of the install.
+        The JSON text.
     """
     _PLANS.pop(str(config_path), None)
     plan = _plan(config_path, profile)

@@ -10,6 +10,8 @@ cycle. They are the structural counterpart to the behavior-diff oracle in
 from __future__ import annotations
 
 import ast
+import io
+import tokenize
 from pathlib import Path
 
 import pytest
@@ -76,11 +78,24 @@ EXPECTED_MODULES = {
     "install_driver_verify",
 }
 
-# Per-module soft ceiling. The decomposition target is <=~600 lines; the pin
-# allows a small margin so cosmetic edits don't trip it, but a module growing
-# back toward god-object size fails. The shim is held much tighter.
-MODULE_LINE_CEILING = 700
+# The most lines of code a module may hold, just above the largest one, so that
+# a module growing back toward a god-object fails. Blank lines, comments and
+# docstrings do not count: a module is not split because it is well described.
+# The shim, which holds no code of its own, is held by its whole length.
+MODULE_CODE_LINE_CEILING = 520
 SHIM_LINE_CEILING = 320
+
+_DOCUMENTED = (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+_NOT_CODE = frozenset(
+    {
+        tokenize.COMMENT,
+        tokenize.NL,
+        tokenize.NEWLINE,
+        tokenize.INDENT,
+        tokenize.DEDENT,
+        tokenize.ENDMARKER,
+    }
+)
 
 # Symbols consumers reach through the shim by module-qualified or by-name access
 # (public __all__ plus the internal seams adapters/tests depend on). The shim
@@ -110,6 +125,31 @@ EXTERNAL_REEXPORTS = {"install_ledger", "load_manifest", "resolve_target"}
 
 def _concern_modules() -> dict[str, Path]:
     return {path.stem: path for path in SHARED.glob("install_driver_*.py")}
+
+
+def _code_lines(source: str) -> int:
+    """Count the lines that hold code, without blanks, comments and docstrings."""
+    described: set[int] = set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, _DOCUMENTED) and ast.get_docstring(node) is not None:
+            docstring = node.body[0]
+            described.update(range(docstring.lineno, docstring.end_lineno + 1))
+    code: set[int] = set()
+    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        if token.type not in _NOT_CODE:
+            code.update(range(token.start[0], token.end[0] + 1))
+    return len(code - described)
+
+
+def test_only_code_counts_toward_the_ceiling() -> None:
+    source = (
+        '"""A module.\n\nMore about it.\n"""\n\n'
+        "# A comment.\n"
+        "def one() -> str:\n"
+        '    """Return a text."""\n'
+        '    return """two\n    lines"""\n'
+    )
+    assert _code_lines(source) == 3
 
 
 def test_concern_module_set_is_pinned() -> None:
@@ -146,9 +186,9 @@ def test_shim_is_a_thin_re_export_not_a_god_object() -> None:
 
 @pytest.mark.parametrize(("stem", "path"), sorted(_concern_modules().items()))
 def test_module_under_size_ceiling(stem: str, path: Path) -> None:
-    lines = path.read_text(encoding="utf-8").count("\n")
-    assert lines <= MODULE_LINE_CEILING, (
-        f"{stem} grew to {lines} lines (ceiling {MODULE_LINE_CEILING})"
+    lines = _code_lines(path.read_text(encoding="utf-8"))
+    assert lines <= MODULE_CODE_LINE_CEILING, (
+        f"{stem} grew to {lines} lines of code (ceiling {MODULE_CODE_LINE_CEILING})"
     )
 
 
