@@ -127,8 +127,8 @@ _BOM: Final[str] = "\ufeff"
 _FENCE_OPEN: Final = re.compile(r"(`{3,}|~{3,})(.*)\Z", re.DOTALL)
 _FENCE_CLOSE: Final = re.compile(r"(`{3,}|~{3,})[ \t]*\Z")
 _LIST_ITEM: Final = re.compile(r"(?:[-+*]|[0-9]{1,9}[.)])(?=[ \t]|\Z)")
-#: A thematic break such as ``***`` or ``- - -`` (CommonMark): it is not a list.
-_THEMATIC_BREAK: Final = re.compile(r"([-*_])(?:[ \t]*\1){2,}[ \t]*\Z")
+#: The fewest marks that make a thematic break.
+_BREAK_MARKS: Final = 3
 #: A setext heading's underline: under a paragraph line it makes a heading.
 _SETEXT_UNDERLINE: Final = re.compile(r"(?:-+|=+)[ \t]*\Z")
 #: An ATX heading such as ``# Notes``: no paragraph goes on after it.
@@ -194,6 +194,9 @@ _MAX_MISSES: Final = 8
 _CODE_INDENT: Final = 4
 #: The widest gap after a list bullet that still sets the item's content column.
 _MAX_ITEM_GAP: Final = 4
+#: The deepest nesting of list items read. CommonMark sets no limit; without one,
+#: a line of thousands of bullets takes minutes.
+_MAX_ITEMS: Final = 100
 #: The paragraph column of a block quote's paragraph (see
 #: :class:`_MarkdownState`): no line without the quote's ">" stays in it.
 _QUOTED: Final = 1 << 30
@@ -740,7 +743,7 @@ class _MarkdownState:
         # line ends a paragraph as a blank line does.
         self.can_interrupt = (
             not rest.strip()
-            or bool(_THEMATIC_BREAK.match(rest) or _ATX_HEADING.match(rest))
+            or bool(_is_thematic_break(rest) or _ATX_HEADING.match(rest))
             or self._html_line(rest, open_paragraph=open_paragraph)
         )
         if self.can_interrupt:
@@ -855,7 +858,8 @@ class _MarkdownState:
         """
         rest = content
         while (
-            not _THEMATIC_BREAK.match(rest)
+            len(self.items) < _MAX_ITEMS
+            and not _is_thematic_break(rest)
             and (match := _LIST_ITEM.match(rest)) is not None
         ):
             after = rest[match.end() :]
@@ -873,6 +877,20 @@ class _MarkdownState:
             self.items.append(columns)
             rest = after[gap_chars:]
         return rest
+
+
+def _is_thematic_break(text: str) -> bool:
+    """Return True for a CommonMark break such as ``***`` or ``- - -``: not a list.
+
+    A pattern would read a long line of bullets again, one character at a time,
+    for each item on it.
+    """
+    mark = text[:1]
+    return (
+        mark in {"-", "*", "_"}
+        and not text.strip(f"{mark} \t")
+        and text.count(mark) >= _BREAK_MARKS
+    )
 
 
 def _may_interrupt(bullet: str, after: str) -> bool:

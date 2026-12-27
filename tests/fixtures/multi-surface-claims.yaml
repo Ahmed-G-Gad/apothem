@@ -33,6 +33,21 @@
 
 claims:
 
+  # --- Maintainer's instructions -------------------------------------------
+
+  - id: maintainer.instructions-current
+    claim: "Work the maintainer asks for starts by reading their current personal instructions as the session received them, comparing them with what the task touches, working in what is new or changed in general wording and naming each disagreement; their text never goes into this public repository."
+    required-in:
+      - AGENTS.md
+      - CLAUDE.md
+      - .github/copilot-instructions.md
+    optional-in: []
+    semantic-equivalence-tokens:
+      - personal instructions
+      - session received
+      - general wording
+      - disagreement
+
   # --- Plans Discipline ----------------------------------------------------
 
   - id: plans.location

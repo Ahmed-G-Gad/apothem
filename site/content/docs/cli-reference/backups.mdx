@@ -42,6 +42,9 @@ keeps:
   `apothem backups prune --keep 1 --dry-run --verbose` and look for
   `kept (holds a path an earlier release removed)`.
 
+It never deletes a `<timestamp>/profile/` folder, which holds an earlier version of your
+profile, or a `clean-slate-<timestamp>/` folder. Delete those by hand.
+
 A project harness is pruned across every project it was installed into, so there
 is no `--project`. If `~/.apothem` is a link, the sets at the far end are
 deleted, even outside your home directory, and the automatic clean-up after an

@@ -17,10 +17,10 @@ repository. `AGENTS.md` is the canonical surface; `CLAUDE.md` and
 `AGENTS.md` is the canonical project instruction surface. `CLAUDE.md` mirrors
 the same operating disciplines for Claude Code, and
 `.github/copilot-instructions.md` mirrors them for GitHub Copilot. Shared
-claims across these files must stay semantically equivalent: plans locality,
-licensing, ambiguity handling, naming, release freshness, human-only
-authorship, agent-guidance surface locality, session closure, public-surface
-plain-language, operating loop, and synthesis posture.
+claims across these files must stay semantically equivalent: the maintainer's
+instructions, plans locality, licensing, ambiguity handling, naming, release
+freshness, human-only authorship, agent-guidance surface locality, session
+closure, public-surface plain-language, operating loop, and synthesis posture.
 
 The active maintainer identity is **Ahmed G. Gad**:
 [@ahmed-g-gad](https://github.com/ahmed-g-gad), `me@ahmedgad.com`. Do not
@@ -29,7 +29,8 @@ caches, or previous usernames.
 
 Shared claims that every active AI-assistant surface preserves:
 
-- Plans, licensing and ambiguity: see *Plans Discipline*, *Licensing* and
+- The maintainer's instructions, plans, licensing and ambiguity: see
+  *The Maintainer's Personal Instructions*, *Plans Discipline*, *Licensing* and
   *Ambiguity Handling* below.
 - Release tags follow `vMAJOR.MINOR.PATCH` SemVer.
 - Directive prose follows the RFC 2119 hierarchy: MUST, MUST NOT, SHOULD,
@@ -59,6 +60,31 @@ Shared claims that every active AI-assistant surface preserves:
   `src/apothem/rules/session-closure.md`). A session that trails off mid-thread,
   claims done without a checked outcome, or buries deferred work silently is a
   structural failure.
+
+## The Maintainer's Personal Instructions
+
+The maintainer keeps personal instructions for their assistant, and changes them
+over time. A session of theirs receives the current text by itself, as the
+user's preferences or instructions. Apothem stays in line with that text.
+Whenever the maintainer asks for an update of Apothem, or for any other work on
+it:
+
+1. **Read them first,** as this session received them. When the session holds
+   none, say so and ask for the current text. Never rebuild it from memory or
+   from an earlier session.
+2. **Compare them** with the rules, templates and defaults the task touches, and
+   with all of them when the task covers Apothem as a whole.
+3. **Work in what is new or changed,** in general wording that serves every
+   user, in the one file that owns the subject. What suits one person only
+   becomes a profile setting, or stays out.
+4. **Name each disagreement** between them and Apothem, and which one you
+   followed. The maintainer's later word wins; ask when you cannot tell which is
+   later.
+5. **Keep the text out of the repository.** Never commit it, quote it at length
+   or repeat a personal detail from it, in a file, a commit or a pull request:
+   this repository is public.
+
+A contributor's own personal instructions are no source for Apothem.
 
 ## Operating Loop & Synthesis Posture
 
