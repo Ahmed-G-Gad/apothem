@@ -1,0 +1,4 @@
+schema_version: '1.1'
+name: trigger-plan-status
+context:
+  scaffold_script: scaffold.sh
