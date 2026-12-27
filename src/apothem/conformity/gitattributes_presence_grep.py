@@ -55,7 +55,7 @@ EXIT_FAIL: Final[int] = 2
 
 GITATTRIBUTES_FILENAME: Final[str] = ".gitattributes"
 
-# Drift class identifiers — surface in findings so the operator can
+# Drift class identifiers — surface in findings so the user can
 # route each failure to its remediation path without re-parsing prose.
 DRIFT_FILE_ABSENT: Final[str] = "file-absent"
 DRIFT_MISSING_TEXT_EOL_BASELINE: Final[str] = "missing-text-eol-baseline"
@@ -64,7 +64,7 @@ DRIFT_REFUSED_ATTRIBUTE: Final[str] = "refused-attribute"
 DRIFT_OPEN_LINE_ENDING: Final[str] = "open-line-ending"
 
 # Required-element regexes. Each pattern is whitespace-tolerant so the
-# operator may freely align columns; none require a specific order.
+# user may freely align columns; none require a specific order.
 # ``re.MULTILINE`` lets ``^`` match at line starts so commented-out
 # variants (lines beginning with ``#``) are not matched.
 _TEXT_EOL_RE: Final[re.Pattern[str]] = re.compile(
@@ -164,7 +164,13 @@ def open_line_endings(content: str) -> list[tuple[int, str]]:
 
 @dataclass(frozen=True)
 class Finding:
-    """One missing contract element, refused attribute or open line ending."""
+    """One missing contract element, refused attribute or open line ending.
+
+    Attributes:
+        drift_class: The kind of problem, one of the ``DRIFT_*`` names.
+        detail: What is missing, refused or open, in one sentence.
+        rule: The contract the finding cites.
+    """
 
     drift_class: str
     detail: str
@@ -173,14 +179,16 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Matcher report for a single sweep of this validator.
+    """The report on one repository's ``.gitattributes``.
 
-    Carries its own result shape rather than reusing the shared base because
-    the payload adds ``path``.
+    It has its own shape because the shared base has no ``path``.
 
-    Pre-conditions: ``findings`` holds this module's frozen ``Finding``
-    dataclasses. Post-conditions: ``passed`` is ``True`` exactly when
-    ``findings`` is empty; :meth:`to_json` emits the serialised payload.
+    Attributes:
+        grep: The validator's name.
+        root: The repository root that was checked.
+        path: The file it looked for.
+        passed: The verdict: True exactly when *findings* is empty.
+        findings: One entry per problem.
     """
 
     grep: str
@@ -207,17 +215,14 @@ class GrepResult:
 
 
 def check(root: Path) -> GrepResult:
-    """Inspect ``<root>/.gitattributes`` and return a structured verdict.
+    """Check ``<root>/.gitattributes`` against the contract.
 
-    Pre-conditions: *root* names a directory the operator wishes to
-    audit (typically the repository root).
-    Post-conditions: ``result.passed`` is True iff the file exists,
-    contains every required contract element, sets no refused attribute
-    and leaves no line ending open; otherwise ``findings`` enumerates
-    each drift class.
+    Args:
+        root: The repository root.
 
     Returns:
-        The report; ``path`` is the file it looked for.
+        The report. It passes only when the file exists, holds every required line, sets
+        no refused attribute and leaves no line ending open.
     """
     path = root / GITATTRIBUTES_FILENAME
     if not is_project_file(root, path):
@@ -325,6 +330,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

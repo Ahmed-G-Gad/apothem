@@ -1,11 +1,11 @@
-"""How Apothem finds its managed block next to code an operator wrote.
+"""How Apothem finds its managed block next to code a user wrote.
 
 Each test is one input the review of the marker scanner found, run through
 the library functions an install, update and uninstall use:
 
 * a marker quoted in one code block never pairs with one outside it, so the
   text between two quoted markers is never cut (rule 1);
-* a block inside a code block of the operator's that a later fence closes is
+* a block inside a code block of the user's that a later fence closes is
   left as it is when an install record lists the file, or when the same
   block is already there, and is named by :func:`uncertain_block` (the merge
   rule);
@@ -125,7 +125,7 @@ def test_begin_and_end_quoted_in_separate_code_blocks_stay(text: str) -> None:
     assert remove_managed_block(merged) == text
 
 
-# --- the merge rule: a block inside an operator's code block -----------------
+# --- the merge rule: a block inside a user's code block -----------------
 
 _INSIDE_A_FENCE = {
     "info-closer": (
@@ -160,7 +160,7 @@ def test_a_recorded_block_inside_an_operator_fence_is_left_as_it_is(
 
 
 def test_an_unrecorded_block_inside_an_operator_fence_gets_a_block_appended() -> None:
-    """Without a record, the pair may be a quote of the operator's: append."""
+    """Without a record, the pair may be a quote of the user's: append."""
     text, _, _ = _INSIDE_A_FENCE["closed-below"]
 
     merged = merge_managed_block(text, "new body")

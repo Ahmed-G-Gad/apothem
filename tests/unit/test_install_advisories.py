@@ -646,7 +646,7 @@ def test_windsurf_hook_registration_names_restricted_mode_and_the_local_file(
     assert "Restricted Mode" in message
     assert "gitignored" in message
     # Devin excludes local config files from git itself (global-vs-local.md,
-    # retrieved 2026-10-28), so the note no longer tells the operator to do it.
+    # retrieved 2026-10-28), so the note no longer tells the user to do it.
     assert ".git/info/exclude" in message
     assert "keep it out of version control" not in message
     assert "Windows" in message
@@ -2828,7 +2828,7 @@ def test_cli_opencode_install_update_and_verify_name_an_unparsable_jsonc(
         assert result.exit_code == 0, result.output
         notes = _override_notes(json.loads(result.output))
         assert [(n["path"], n["target"]) for n in notes] == expected, args[0]
-    # The note changes no file of the operator's.
+    # The note changes no file of the user's.
     assert path.read_text(encoding="utf-8") == text
 
     # The note does not fail verify; plain mode prints it under the row.
@@ -2866,7 +2866,7 @@ def _opencode_cli_args(profile: Path) -> list[list[str]]:
     [
         # The install leaves a top level that is not an object as it is.
         ("[]", "OpenCode 1 needs an object at the top level of"),
-        # It keeps an item of the operator's that is not text in the list.
+        # It keeps an item of the user's that is not text in the list.
         ('{"instructions": [1]}', "OpenCode 1 needs the instructions value in"),
     ],
 )
@@ -3042,7 +3042,7 @@ def test_cli_opencode_env_note_names_the_mcp_server_apothem_writes(
 def test_cli_opencode_env_note_keeps_the_removal_remedy_for_an_operator_reference(
     cli_env: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The operator's own {env:NAME} beside the one Apothem writes can be removed,
+    # The user's own {env:NAME} beside the one Apothem writes can be removed,
     # so the note keeps that remedy and names only Apothem's reference.
     home, profile = cli_env
     _mcp_profile(profile, "APOTHEM_TEST_DATA")
@@ -3106,7 +3106,7 @@ def _owned_mcp(
 @pytest.mark.parametrize(
     ("owned", "values", "named"),
     [
-        # A server an operator moved to mcp.servers.<name> is still Apothem's,
+        # A server a user moved to mcp.servers.<name> is still Apothem's,
         # given as one key that holds the whole server.
         (
             [("mcp", "servers", "fs", {"environment": {"DATA": "{env:APX_A}"}})],
