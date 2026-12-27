@@ -2,7 +2,7 @@
 title: "verify"
 description: "Referência da CLI para o comando apothem verify."
 machineTranslated: true
-sourceHash: "a4aa1bfd9caf6711"
+sourceHash: "8b993fab5da5e1d8"
 ---
 
 Verifique se o que o Apothem instalou para um harness está presente e válido. O
@@ -55,7 +55,7 @@ Quando uma pasta de skill falha, uma `Note:` informa qual é o caso:
 | --- | --- |
 | Ausente | Execute [`install`](/docs/cli-reference/install). |
 | Não gravada pelo Apothem, com o nome de uma skill do Apothem | Renomeie ou mova sua pasta e execute [`update`](/docs/cli-reference/update). |
-| O Apothem não consegue provar que a gravou: você a criou ou editou, ou uma versão anterior não registrou os arquivos dela | Para mantê-la, deixe-a ali; a verificação continua falhando. Para usar a versão do Apothem, mova-a para fora da pasta de skills e execute `update` para esse harness, com `--project` no caso de um harness de projeto. |
+| O Apothem não consegue provar que a gravou: você a criou ou editou | Para mantê-la, deixe-a ali; a verificação continua falhando. Para usar a versão do Apothem, mova-a para fora da pasta de skills e execute `update` para esse harness, com `--project` no caso de um harness de projeto. |
 
 `--harness all` ignora o `exclude_harnesses` do perfil, como o `install` faz.
 Esses itens vêm de `--profile` ou, na falta dele, do perfil padrão. Se ele não

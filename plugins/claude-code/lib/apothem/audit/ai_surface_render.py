@@ -3,9 +3,9 @@
 The surface sweep ends in two artifacts: ``ai-surfaces.json`` for the passes
 that consume it and ``ai-surfaces.md`` for the person reading the result. Both
 are built from the same scans, coherence map, and authoring plan, and neither
-makes any judgement about what those say.
+makes any judgment about what those say.
 
-Scope. Presentation only. The judgements this module does make are about
+Scope. Presentation only. The judgments this module does make are about
 rendering: which values get their pipes escaped before entering a markdown
 table cell, how far a digest or a renamed heading is truncated before it would
 widen a table past reading, and what an empty section says instead of nothing.

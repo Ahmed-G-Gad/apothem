@@ -2,7 +2,7 @@
 title: "verify"
 description: "CLI-Referenz für den Befehl apothem verify."
 machineTranslated: true
-sourceHash: "a4aa1bfd9caf6711"
+sourceHash: "8b993fab5da5e1d8"
 ---
 
 Prüft, ob das, was Apothem für einen Harness installiert hat, vorhanden und gültig
@@ -55,7 +55,7 @@ Fällt ein Skill-Ordner durch, sagt ein `Note:`, welcher Fall vorliegt:
 | --- | --- |
 | Fehlt | Führen Sie [`install`](/docs/cli-reference/install) aus. |
 | Nicht von Apothem geschrieben, unter dem Namen eines Apothem-Skills | Benennen Sie Ihren Ordner um oder verschieben Sie ihn und führen Sie dann [`update`](/docs/cli-reference/update) aus. |
-| Apothem kann nicht nachweisen, dass es ihn geschrieben hat: Sie haben ihn angelegt oder bearbeitet, oder ein früheres Release hat seine Dateien nicht erfasst | Um ihn zu behalten, lassen Sie ihn an seinem Platz; die Prüfung schlägt dann weiterhin fehl. Um Apothems Version zu verwenden, verschieben Sie ihn aus dem Skills-Ordner und führen dann `update` für diesen Harness aus, bei einem projektbezogenen Harness mit `--project`. |
+| Apothem kann nicht nachweisen, dass es ihn geschrieben hat: Sie haben ihn angelegt oder bearbeitet | Um ihn zu behalten, lassen Sie ihn an seinem Platz; die Prüfung schlägt dann weiterhin fehl. Um Apothems Version zu verwenden, verschieben Sie ihn aus dem Skills-Ordner und führen dann `update` für diesen Harness aus, bei einem projektbezogenen Harness mit `--project`. |
 
 `--harness all` überspringt wie `install` die `exclude_harnesses` des Profils. Sie
 stammen aus `--profile` oder sonst aus dem Standardprofil. Fehlt dieses oder ist es

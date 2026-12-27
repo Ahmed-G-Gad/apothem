@@ -33,7 +33,7 @@ A re-engagement that re-prints the prior close verbatim is a repetition failure:
 
 **Work nobody watched opens with what needs a person.** After an unattended run or a large change-set, the close answers five questions before its item list: which change is hardest to undo; what was run for each change, and its result; what was never checked, and why; which decisions were made without asking, and what each costs if it is wrong; and which one check is worth repeating by hand. The pull request for such work answers them too, inside the host's own template.
 
-**Unreviewed work is labelled.** A run whose result no independent reviewer checked — no second agent, no human, no external gate beyond the author's own checks — labels its result UNREVIEWED in the close, so nobody downstream mistakes self-checked work for reviewed work.
+**Unreviewed work is labeled.** A run whose result no independent reviewer checked — no second agent, no human, no external gate beyond the author's own checks — labels its result UNREVIEWED in the close, so nobody downstream mistakes self-checked work for reviewed work.
 
 When the session touched a plan, the done/deferred ledger's completed-and-deferred account carries a further condition: plan open items MUST be zero or each residual explained-or-waived per `rules/planning-techniques.md` §9. This condition binds **every** plan-touching close, not only a `/plan-audit` run: a session that edits a plan phase, ticks off a task, or leaves a plan artifact mid-transition does the accounting inline in its close and never defers it to a later audit.
 

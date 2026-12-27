@@ -24,7 +24,7 @@ const LOCALE_DIR_SCRIPT = `(function(){try{var P=${JSON.stringify(
 )};var s=location.pathname.split('/').filter(Boolean);var seg=s[0];var lang='${DEFAULT_LOCALE}',dir='ltr';for(var i=0;i<P.length;i++){if(P[i][0]===seg){lang=P[i][1];dir=P[i][2];break;}}var e=document.documentElement;e.lang=lang;e.dir=dir;}catch(_){}})();`;
 
 /**
- * The browser's own colour around the page (address bar, installed app), matched to
+ * The browser's own color around the page (address bar, installed app), matched to
  * the light and the dark background. Next.js reads `themeColor` from `viewport`, not
  * from `metadata`.
  */

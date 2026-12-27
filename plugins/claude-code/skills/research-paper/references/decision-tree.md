@@ -20,7 +20,7 @@ flowchart TD
     Verdict -->|phantom| Fix
     Fix --> Verify
     Keep --> Claim{Every results claim traces to a confirmed analysis result?}
-    Claim -->|no| Recheck[Remove fragile/unverified claims · report the outcome labelled fragile]
+    Claim -->|no| Recheck[Remove fragile/unverified claims · report the outcome labeled fragile]
     Claim -->|yes| GateN{Phase 5 fifteen-bar gate passes?}
     Recheck --> GateN
     GateN -->|no| Revise[Revise per failing bar's action]

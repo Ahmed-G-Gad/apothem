@@ -2,7 +2,7 @@
 title: "Pemecahan masalah"
 description: "Solusi untuk kegagalan instalasi dan masalah runtime Apothem yang umum pada jalur plugin, npx, dan pemasang."
 machineTranslated: true
-sourceHash: "01f0d986ce63675f"
+sourceHash: "8a60e7e0aefd6e82"
 ---
 
 Cari kata-kata dari pesan yang Anda lihat di halaman ini. Path mengasumsikan `APOTHEM_HOME`
@@ -318,14 +318,12 @@ dihapus. Pesannya mencantumkan tiap folder dan isinya.
 | --- | --- |
 | `.apothem-old.<name>.*` | Instalasi sebelumnya, di `home`. Barisnya bisa juga menyatakan hal lain: bahwa `home` memuat pohon klon lama, yang bisa Anda pindahkan ke tempat lain jika masih diperlukan, atau folder yang tidak memuat instalasi Apothem: periksa dulu sebelum membuangnya. |
 | `.apothem-extract.<name>.*`, `.apothem-clone.<name>.*` | Sumber baru. Barisnya menyebut setiap entri yang sudah dipindahkan ke dalamnya dari `APOTHEM_HOME`, seperti `backups` dan `state`. |
-| `<APOTHEM_HOME>.before-apothem-<time>` | Isi `APOTHEM_HOME` sebelumnya, di folder yang dinamai menurut bagian terakhirnya, atau langsung di dalamnya untuk folder yang dibuat pemasang lebih lama: barisnya menyebutkan yang mana. Dicantumkan hanya bila `APOTHEM_HOME` tidak ada. |
+| `<APOTHEM_HOME>.before-apothem-<time>` | Isi `APOTHEM_HOME` sebelumnya, di folder yang dinamai menurut bagian terakhirnya. Dicantumkan hanya bila `APOTHEM_HOME` tidak ada. |
 
-`<name>` adalah bagian terakhir `APOTHEM_HOME`. Di Windows dan macOS, huruf kapital di dalamnya
-diabaikan, sehingga folder milik folder Apothem lain yang namanya hanya berbeda pada huruf kapital
-juga tercantum. Folder tanpa bagian `<name>` disertai catatan bahwa folder itu mungkin
-milik folder Apothem mana pun di sampingnya: periksa dulu yang mana, dan lihat isinya,
-karena barisnya mungkin hanya menyebut folder data Apothem. "could not be read" berarti
-pemasang tidak punya izin untuk melihat isinya.
+`<name>` adalah bagian terakhir `APOTHEM_HOME`. Di Windows dan macOS, huruf kapital di
+dalamnya diabaikan, sehingga folder milik folder Apothem lain yang namanya hanya berbeda
+pada huruf kapital juga tercantum. "could not be read" berarti pemasang tidak punya
+izin untuk melihat isinya.
 
 Hanya instalasi yang mengunduh Apothem yang memeriksa ini, termasuk simulasi.
 
@@ -479,13 +477,6 @@ Berkas seperti `click.py` di folder tempat Anda bekerja tidak berpengaruh pada
 pemasang, perintah `apothem`, perintah npx, atau hook. Ia berpengaruh pada
 `python -m apothem`, yang membaca modul dari folder saat ini lebih dulu: jalankan itu
 hanya dari folder yang Anda percayai.
-
-### Perintah `apothem` lama masih melihat folder saya saat ini
-
-Perintah `apothem` yang ditulis rilis sebelumnya bisa memuat berkas Python dari
-folder tempat Anda menjalankannya. Pembaruan tidak mengganti perintah itu. Jalankan
-pemasang (`install.sh` atau `install.ps1`) lagi. Skrip pencopotan membuang perintah
-`apothem` yang lama maupun yang baru.
 
 ### Git Bash: entri PYTHONPATH `/c/...` saya diabaikan
 
@@ -692,11 +683,9 @@ Menghapus blok Apothem sebagai gantinya tidak berhasil:
   lagi di tempat yang sama. Perbaikan itu membuatnya menulis blok di akhir
   berkas.
 
-Dua kasus memerlukan suntingan Anda sendiri. Jika catatan instalasi hilang (misalnya Anda menghapus
-ledger-nya), hapus blok Apothem dari blok kode Anda secara manual, karena
-instalasi berikutnya memperlakukannya sebagai teks Anda. Jika rilis sebelumnya menulis blok yang
-aturannya membiarkan blok kode terbuka, tidak ada perbaikan yang mempertahankan blok itu: lakukan perbaikannya, lalu hapus
-teksnya.
+Satu kasus memerlukan suntingan Anda sendiri. Jika catatan instalasi hilang (misalnya
+Anda menghapus ledger-nya), hapus blok Apothem dari blok kode Anda secara manual, karena
+instalasi berikutnya memperlakukannya sebagai teks Anda.
 
 ### Ikuti perbaikan bernomor
 

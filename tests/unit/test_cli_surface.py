@@ -1005,7 +1005,7 @@ def test_verify_all_unreadable_default_profile_warns_exclusions_dropped(
 ) -> None:
     """Dropping exclude_harnesses on an unreadable profile is never silent.
 
-    'verify --harness all' loads the default profile only to honour
+    'verify --harness all' loads the default profile only to honor
     exclude_harnesses. Swallowing that failure lets every excluded harness
     back into the selection — and the project-scope ones then demand
     --project, so the run dies on 'project.required' listing harnesses the

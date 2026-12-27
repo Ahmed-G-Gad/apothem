@@ -129,7 +129,7 @@ def test_verbose_install_all_prints_per_cell_warning_detail(
     warning_lines = [line for line in verbose_lines if line.startswith("Warning:")]
     summary_lines = [line for line in verbose_lines if _NOTE_RE.match(line)]
 
-    # Under --verbose the grouped summary is suppressed in favour of detail.
+    # Under --verbose the grouped summary is suppressed in favor of detail.
     assert summary_lines == []
     # Exactly one Warning line per warning in the envelope — the full detail.
     assert len(warning_lines) == total_warnings

@@ -411,7 +411,7 @@ class TestBuildYamlManagedConfig:
 
     Covers the header prefixing the body and the managed sentinel that marks
     Apothem's block for surgical removal, plus the same default and round-trip
-    behaviour as the Markdown projection.
+    behavior as the Markdown projection.
     """
 
     def test_a_set_role_and_language_are_written(self):

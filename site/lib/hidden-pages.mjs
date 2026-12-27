@@ -5,7 +5,7 @@
  * of the root meta.json (and accepts them in its drift guard), and the docs
  * routes turn off the previous/next footer on these pages through
  * `isHiddenFromSidebar` in `lib/page-tree.ts`, since a page outside the sidebar
- * order has no neighbours. The 404 page is the not-found fallback: the sitemap
+ * order has no neighbors. The 404 page is the not-found fallback: the sitemap
  * and llms.txt leave it out too.
  *
  * @type {readonly string[]}

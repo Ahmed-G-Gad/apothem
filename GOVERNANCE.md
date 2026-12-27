@@ -25,7 +25,7 @@ A contributor becomes a maintainer through:
 
 1. **Sustained contribution** — a track record of high-quality pull
    requests, issue triage, or review participation over time.
-2. **Demonstrated judgement** — sound technical decisions and alignment
+2. **Demonstrated judgment** — sound technical decisions and alignment
    with the project's conventions and direction.
 3. **Invitation** — the project lead extends an invitation; on acceptance,
    the new maintainer is added to [MAINTAINERS.md](MAINTAINERS.md) and the

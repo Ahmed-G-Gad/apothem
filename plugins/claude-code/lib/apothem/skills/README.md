@@ -158,7 +158,7 @@ selectively.
 | `paper-toolkit/references/related-section.md` | The related-work draft from supplied sources, with citation-needed markers and a coverage report. |
 | `paper-toolkit/references/critique-template.md` | The author-side critique: strengths, reviewer questions, ranked changes and what was not judged. |
 | `paper-toolkit/references/reference-style-pass.md` | The reference style pass: duplicates, missing fields, inconsistent form, key collisions, truncated author lists and format well-formedness. |
-| `paper-toolkit/references/bibliography-entries.md` | The `entries` guide: reference entries from identifiers with fields taken from an opened record, the entry type chosen from the record, blank-field states and the normalised entry form. |
+| `paper-toolkit/references/bibliography-entries.md` | The `entries` guide: reference entries from identifiers with fields taken from an opened record, the entry type chosen from the record, blank-field states and the normalized entry form. |
 | `perspectives/SKILL.md` | The perspectives skill's entry point and procedure. |
 | `perspectives/references/viewpoint-roster.md` | Viewpoint roster, brief, return template and reconciliation worksheet. |
 | `teaching-pack/SKILL.md` | The teaching-pack skill's entry point and procedure. |

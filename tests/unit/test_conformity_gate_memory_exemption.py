@@ -11,7 +11,7 @@ block its own write.
 
 These tests assert the exemption and its diagnostics:
 
-1. ``_is_harness_state_path`` recognises the ``projects/`` and ``memory/``
+1. ``_is_harness_state_path`` recognizes the ``projects/`` and ``memory/``
    runtime-state subtrees under a configured scope, and rejects apothem-managed
    config subtrees (``rules/`` / ``skills/``), ``None``, and out-of-scope paths.
 2. ``--hook`` mode silent-passes (exit 0, empty matcher set) on a ``MEMORY.md``
@@ -139,7 +139,7 @@ def test_is_harness_state_path_rejects_none_and_out_of_scope(
     assert gate._is_harness_state_path(outside, (scope,)) is False
 
 
-# --hook end-to-end behaviour
+# --hook end-to-end behavior
 
 
 def test_hook_silent_passes_memory_index_under_projects(

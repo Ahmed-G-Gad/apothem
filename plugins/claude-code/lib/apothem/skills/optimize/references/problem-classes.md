@@ -72,7 +72,7 @@ A routing request is classified one step further, because each variant changes t
 | Driver rules | Shift length, breaks, legal driving time | Any paid driver | Duration limits and break placement |
 | Changing data | Orders, travel times or demands change during the day | Same-day delivery | Re-solving with a warm start, or scenarios for uncertain times |
 
-Exact methods handle the single tour into the thousands of stops and the richer variants only for small cases; beyond that, large neighbourhood search and other metaheuristics are the usual choice, with a lower bound reported when one is cheap (see [`method-selection.md`](method-selection.md)).
+Exact methods handle the single tour into the thousands of stops and the richer variants only for small cases; beyond that, large neighborhood search and other metaheuristics are the usual choice, with a lower bound reported when one is cheap (see [`method-selection.md`](method-selection.md)).
 
 ## Pitfalls that change the class
 

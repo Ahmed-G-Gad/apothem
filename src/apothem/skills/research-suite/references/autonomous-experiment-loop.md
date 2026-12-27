@@ -26,7 +26,7 @@ This surface adds operational detail to existing rigor mandates — it
 operationalizes R2 (reproducibility), R5 (plan frozen before evidence), and R7
 (evidence strength) for the autonomous-campaign case, and applies R3
 (falsifiability) to every trial's prediction and journal row — and introduces
-**no new R-mandate**: R1–R10 is a closed set of ten, catalogued at
+**no new R-mandate**: R1–R10 is a closed set of ten, cataloged at
 [`references/rigor-mandates.md`](rigor-mandates.md). The loop is a mode of
 executing an already-designed study, not a new obligation.
 
@@ -161,7 +161,7 @@ enter selection.
   campaign whose incumbent enters a method comparison **MUST** hold an
   untouched set, because the comparison needs a test split disjoint from tuning.
   A campaign that holds none reports its gain only as a development finding,
-  labelled **selection-contaminated** and exploratory: the number was selected
+  labeled **selection-contaminated** and exploratory: the number was selected
   as the best of the trials the admission set was queried on. The label
   travels with the number into the experiment log and the analysis stage.
 
@@ -347,7 +347,7 @@ campaign workspace is left. The record carries:
   on the search signal and on the admission signal, re-measured at close-out
   under the full regime and reported with an effect size and confidence
   interval per [`references/empirical-comparison-rigor.md`](empirical-comparison-rigor.md).
-  Both figures are labelled selection-contaminated: the incumbent was chosen on
+  Both figures are labeled selection-contaminated: the incumbent was chosen on
   them.
 - **The untouched-set result,** the single evaluation event of the baseline and
   the incumbent, or the **selection-contaminated** label for the whole result

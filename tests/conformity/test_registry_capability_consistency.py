@@ -1,4 +1,4 @@
-"""Behaviour contract for the registry-capability-consistency validator.
+"""Behavior contract for the registry-capability-consistency validator.
 
 The validator (``apothem.conformity.registry_capability_consistency_grep``)
 asserts that every registry capability cell whose status is not exempt
@@ -49,7 +49,7 @@ def test_passing_corpus_sweeps_full_cohort() -> None:
 
 
 def test_result_json_round_trips() -> None:
-    """The GrepResult serialises to JSON the gate can parse."""
+    """The GrepResult serializes to JSON the gate can parse."""
     import json
 
     result = rccg.check(_REPO_ROOT)

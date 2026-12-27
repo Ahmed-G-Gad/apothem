@@ -35,7 +35,7 @@ def _graph(nodes: list[dict[str, Any]], edges: list[dict[str, Any]]) -> dict[str
 
 
 class TestLoadGraph:
-    """Graph deserialisation.
+    """Graph deserialization.
 
     Covers that the JSON payload round-trips unchanged.
     """
@@ -208,7 +208,7 @@ class TestRenderDanglingReport:
 
     Covers the clean marker at zero, the grouping by relation, and the evidence
     path being accepted under either key spelling — the report reads graphs
-    written by either serialiser generation.
+    written by either serializer generation.
     """
 
     def test_zero_dangling_renders_the_clean_marker(self) -> None:
@@ -273,7 +273,7 @@ class TestParseArguments:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers the error exit on a missing graph against the success path that
     writes both reports.

@@ -1,8 +1,8 @@
 # CodeQL analysis configuration for the Apothem source surface.
 #
-# Query suite: `security-extended` — the full security query catalogue at
+# Query suite: `security-extended` — the full security query catalog at
 # extended precision. The `security-and-quality` suite's additional code-quality
-# catalogue is intentionally not run here: on this codebase it is dominated by
+# catalog is intentionally not run here: on this codebase it is dominated by
 # the intentional re-export-facade import pattern (the `install_driver` package
 # aggregates its split submodules), producing hundreds of non-actionable
 # cyclic-import / re-export findings that obscure the security signal. Code

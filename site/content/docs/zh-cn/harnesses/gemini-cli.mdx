@@ -2,7 +2,7 @@
 title: "Gemini CLI"
 description: "Apothem 在项目中为 Gemini CLI 设置什么、谁还能使用该工具、子代理的工具限制和 MCP 授权如何运作，以及扩展更新会询问什么。"
 machineTranslated: true
-sourceHash: "8edb04122641fb4d"
+sourceHash: "e6b3f520eb839a4f"
 ---
 
 Google 的 Gemini CLI 会在你的项目中得到一个指令区块、命令、技能和子代理。此适配器属于旧版适配器：只做修复，不加新功能。
@@ -55,16 +55,5 @@ Gemini CLI 加载 `~/.agents/skills/` 和 `~/.gemini/GEMINI.md`，[其他 Apothe
 
 - **在容器沙箱中 `/apothem` 可能失败。** 它需要 `npx`，而自 2026 年 12 月 15 日起的版本中，默认沙箱镜像不含它。在沙箱外运行，或使用带 `npx` 的镜像（[sandboxing](https://geminicli.com/docs/cli/sandbox/)）。
 - **每次更新都会征求你的同意。** 2026 年 12 月 8 日起的版本在扩展内容变化时会再次询问，而每个 Apothem 版本都会改动 `/apothem`。如果你拒绝，就保留现有版本（[extension reference](https://geminicli.com/docs/extensions/reference/)）。
-
-## 如果你的 `skills/AGENTS.md` 不见了
-
-早期版本在每次安装和更新时移除了项目自己的 `skills/AGENTS.md`（位于项目根目录，不在
-`.gemini/` 下）。当前版本不再改动它。移除前已在
-`~/.apothem/backups/<timestamp>/gemini_cli/` 下保存了一份副本。
-
-1. 在再次运行 Apothem 之前，把 `~/.apothem/backups/` 复制到别处。
-2. 从中手动把该文件复制回项目。
-
-[变更日志](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)列出了相关版本。
 
 所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

@@ -280,7 +280,7 @@ $RuntimeDeps = @('click', 'rich')
 $RuntimeDepSpecs = @{ click = 'click==8.4.2'; rich = 'rich>=15.0.0' }
 $VendoringDoc = 'https://apothem.ahmedgad.com/docs/architecture/vendoring-strategy/'
 
-# Colour only an interactive console. NO_COLOR (https://no-color.org/) or
+# Color only an interactive console. NO_COLOR (https://no-color.org/) or
 # redirected output (a pipe, a file, a CI log) gets plain text.
 $UseColor = (-not $env:NO_COLOR) -and (-not [Console]::IsOutputRedirected)
 

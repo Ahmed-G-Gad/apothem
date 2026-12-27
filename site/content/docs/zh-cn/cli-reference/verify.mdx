@@ -2,7 +2,7 @@
 title: "verify"
 description: "apothem verify 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "a4aa1bfd9caf6711"
+sourceHash: "8b993fab5da5e1d8"
 ---
 
 检查 Apothem 为某个工具安装的内容是否存在且有效。只有当所有选中的工具都通过时才以
@@ -38,7 +38,7 @@ apothem verify --harness NAME|all [--profile PATH] [--project PATH]
 | --- | --- |
 | 缺失 | 运行 [`install`](/docs/cli-reference/install)。 |
 | 不是 Apothem 写入的，但用了某个 Apothem 技能的名称 | 重命名或移走你的文件夹，然后运行 [`update`](/docs/cli-reference/update)。 |
-| Apothem 无法证明是自己写入的：你创建或编辑过它，或早期版本未记录其中的文件 | 要保留它，就留在原处；检查会一直失败。要使用 Apothem 的版本，把它移出技能文件夹，然后为该工具运行 `update`，项目级工具还要带 `--project`。 |
+| Apothem 无法证明是自己写入的：你创建或编辑过它 | 要保留它，就留在原处；检查会一直失败。要使用 Apothem 的版本，把它移出技能文件夹，然后为该工具运行 `update`，项目级工具还要带 `--project`。|
 
 `--harness all` 会跳过配置档案中的 `exclude_harnesses`，与 `install` 相同。这些值来自
 `--profile`，否则来自默认配置档案。如果默认配置档案不存在或无法读取，会给出警告说明，并检查所有工具。

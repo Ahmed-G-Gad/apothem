@@ -89,7 +89,7 @@ A new file follows the project's own conventions, found per `rules/host-discover
 
 ### Structured Inquiry on Ambiguity
 
-A question that bundles several, a term at the centre of the dispute that the parties define differently, a priority the answer hinges on (speed against safety, cost against quality), and a leaning the user has not stated are all asked, not assumed. Ask through the structured-inquiry channel per `rules/interactive-questions.md`, with a rationale, a recommendation, and a default pointer for each option.
+A question that bundles several, a term at the center of the dispute that the parties define differently, a priority the answer hinges on (speed against safety, cost against quality), and a leaning the user has not stated are all asked, not assumed. Ask through the structured-inquiry channel per `rules/interactive-questions.md`, with a rationale, a recommendation, and a default pointer for each option.
 
 ## Recommended Next Step
 

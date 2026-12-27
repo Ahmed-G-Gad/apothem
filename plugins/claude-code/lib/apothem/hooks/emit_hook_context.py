@@ -803,7 +803,7 @@ _SHELL_CHUNK_RE: Final[re.Pattern[str]] = re.compile(
 
 
 def _shell_statements(text: str) -> list[str]:
-    """Split shell *text* into simple statements, honouring quotes.
+    """Split shell *text* into simple statements, honoring quotes.
 
     A statement ends at an unquoted newline, ``;``, ``|``, ``||``, ``&&`` or
     ``&``. A subshell ``( )``, a command substitution ``$( )`` or a backtick

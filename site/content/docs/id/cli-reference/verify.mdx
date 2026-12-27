@@ -2,7 +2,7 @@
 title: "verify"
 description: "Referensi CLI untuk perintah apothem verify."
 machineTranslated: true
-sourceHash: "a4aa1bfd9caf6711"
+sourceHash: "8b993fab5da5e1d8"
 ---
 
 Memeriksa bahwa yang dipasang Apothem untuk sebuah harness ada dan valid. Keluar dengan 0
@@ -51,7 +51,7 @@ Jika sebuah folder skill gagal, sebuah `Note:` menyebut kasus yang berlaku:
 | --- | --- |
 | Tidak ada | Jalankan [`install`](/docs/cli-reference/install). |
 | Tidak ditulis Apothem, tetapi memakai nama skill Apothem | Ganti nama atau pindahkan folder Anda, lalu jalankan [`update`](/docs/cli-reference/update). |
-| Apothem tidak bisa membuktikan bahwa ia yang menulisnya: Anda membuat atau menyuntingnya, atau rilis sebelumnya tidak mencatat berkasnya | Untuk mempertahankannya, biarkan di sana; pemeriksaan akan terus gagal. Untuk memakai versi Apothem, pindahkan folder itu keluar dari folder skill, lalu jalankan `update` untuk harness tersebut, dengan `--project` untuk harness per proyek. |
+| Apothem tidak bisa membuktikan bahwa ia yang menulisnya: Anda membuat atau menyuntingnya | Untuk mempertahankannya, biarkan di sana; pemeriksaan akan terus gagal. Untuk memakai versi Apothem, pindahkan folder itu keluar dari folder skill, lalu jalankan `update` untuk harness tersebut, dengan `--project` untuk harness per proyek. |
 
 `--harness all` melewati `exclude_harnesses` di profil, seperti `install`. Daftar itu
 diambil dari `--profile`, atau jika tidak diberikan, dari profil bawaan. Jika profil bawaan tidak ada

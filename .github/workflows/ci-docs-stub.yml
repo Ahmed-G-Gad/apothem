@@ -20,7 +20,7 @@
 # docs_only boolean, and the reporting jobs run only when it is true. On a
 # mixed PR they are SKIPPED, so the stub publishes no conclusion on a context
 # `ci.yml` also reports. The reporting jobs keep their own assertion as a
-# second line of defence — if one ever runs on a gated diff it still fails
+# second line of defense — if one ever runs on a gated diff it still fails
 # rather than fabricating a green.
 #
 # The reporting jobs are skipped rather than failed, because a required status

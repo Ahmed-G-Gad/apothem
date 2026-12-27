@@ -26,13 +26,13 @@ A trusted source that is not immediately readable is reached through an ordered 
 3. **Access the environment already has.** Where a proxy, a library link resolver, a VPN, a campus network, a signed-in session or a licensed connector is already set up, use it as its terms allow. Find out by looking or by asking once, not by trying to sign in.
 4. **Ask the user** for the content or for access, per `rules/authority-inquiry.md`, when no earlier step reaches it. The user signs in, connects the library's access or supplies the file themselves; the agent never asks for a password or token in chat.
 
-At every step the agent MUST NOT share, store or log credentials, bypass a paywall, an access control or a source's terms, take a copy from a site that offers it without permission, or download in bulk what a licence limits.
+At every step the agent MUST NOT share, store or log credentials, bypass a paywall, an access control or a source's terms, take a copy from a site that offers it without permission, or download in bulk what a license limits.
 
 A lower-trust substitute is used only after every step is exhausted, and the substitution is disclosed. Several copies of one item (a syndicated article, mirrored pages, preprint and published versions) are one source, not independent confirmation.
 
 ### 3. Report what was not read
 
-A source the agent could not open, or read only in part, is reported as **unread** or **partly read**, with what was missing. Its content is never summarized, quoted or relied on from memory or from a snippet, and a claim resting on it is marked as unconfirmed until the source is read. A source named only from memory is labelled so, and any author, date or link that is not certain is left out.
+A source the agent could not open, or read only in part, is reported as **unread** or **partly read**, with what was missing. Its content is never summarized, quoted or relied on from memory or from a snippet, and a claim resting on it is marked as unconfirmed until the source is read. A source named only from memory is labeled so, and any author, date or link that is not certain is left out.
 
 ### 4. Record the source-trust decision
 

@@ -138,7 +138,7 @@ def _strip_equal(existing: object, incoming: object) -> object:
 
     Used once, for a target whose ledger record predates ownership recording:
     keys and list items equal to Apothem's incoming values are taken to be
-    Apothem's own (the previous behaviour). ``hooks`` are left to the
+    Apothem's own (the previous behavior). ``hooks`` are left to the
     handler-aware hook merge.
     """
     if not isinstance(existing, dict) or not isinstance(incoming, dict):

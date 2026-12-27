@@ -2,7 +2,7 @@
 title: "Gemini CLI"
 description: "ما يُعدّه Apothem لأداة Gemini CLI في مشروع، ومن لا يزال يستطيع استعمال تلك الأداة، وكيف تعمل حدود أدوات المساعِدين المفوَّضين ومنح MCP، وما يطلبه تحديث الامتداد."
 machineTranslated: true
-sourceHash: "8edb04122641fb4d"
+sourceHash: "e6b3f520eb839a4f"
 ---
 
 تحصل <bdi>Gemini CLI</bdi> من Google على كتلة تعليمات وأوامر ومهارات ومساعِدين مفوَّضين في
@@ -73,18 +73,6 @@ apothem install --harness gemini-cli --project /path/to/project
   امتداد، وكل إصدار من Apothem يغيّر `/apothem`. وإذا رفضت،
   تحتفظ بالإصدار الذي لديك
   ([مرجع الامتدادات](https://geminicli.com/docs/extensions/reference/)).
-
-## إذا اختفى ملف `skills/AGENTS.md`
-
-كانت الإصدارات السابقة تُزيل ملف `skills/AGENTS.md` الخاص بالمشروع (في جذر المشروع، لا تحت
-`.gemini/`) عند كل تثبيت وتحديث. ويتركه هذا الإصدار كما هو. وكانت تُحفظ أولًا نسخة
-تحت `~/.apothem/backups/<timestamp>/gemini_cli/`.
-
-1. انسخ `~/.apothem/backups/` إلى مكان آخر قبل أن تشغّل Apothem مرة أخرى.
-2. انسخ الملف يدويًا من هناك إلى المشروع.
-
-يسمّي [سجل التغييرات](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-الإصدارات المعنية.
 
 ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،
 و[بوابة المطابقة](/docs/harnesses#conformity-gate)

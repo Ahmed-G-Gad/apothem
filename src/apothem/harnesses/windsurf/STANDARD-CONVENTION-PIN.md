@@ -193,7 +193,7 @@
   never writes `model` (the default subagent model is router-selected and is not
   the parent's), `max-nesting`, `maxTurns`, `version`, `updated` or
   `portability`, nor `.agents/agents/` (shared with Kimi Code, whose tool names
-  are capitalised, so one file could not serve both readers), nor the user
+  are capitalized, so one file could not serve both readers), nor the user
   folders `~/.config/devin/agents/` and `%APPDATA%\devin\agents\`. A same-named
   file you wrote in `.devin/agents/` is backed up before it is replaced.
 - Shared roots: the agents add no shared root, and the registry does not list

@@ -995,7 +995,7 @@ class TestContextBudget:
 class TestSkillIndex:
     """The generated skill index reaches SessionStart context only when it exists.
 
-    The index file is a build-time artefact the bootstrap reads, never scans for.
+    The index file is a build-time artifact the bootstrap reads, never scans for.
     A tree without it, or a harness other than Claude Code, gets the unchanged
     context; while a Claude Code settings file turns an Apothem plugin on (either
     install path) a manual skill keeps its ``/apothem:`` namespace, and a tree
@@ -1428,7 +1428,7 @@ class TestSkillIndex:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers envelope emission, quiet mode suppressing output, and the failure
     envelope emitted when context assembly raises — the fail-open contract that

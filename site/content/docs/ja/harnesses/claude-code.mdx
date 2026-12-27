@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem が Claude Code 向けに設定するもの: スキルとサブエージェントを含むプラグイン、ルール、フック、権限、ステータスライン、それぞれの置き場所と起こりうる問題。"
 machineTranslated: true
-sourceHash: "ddd88e6027e92aec"
+sourceHash: "96964a337ab4a14a"
 ---
 
 Anthropic の Claude Code には、Apothem の全セットが入ります。スキル、サブエージェント、出力スタイルはプラグインとして、加えてルール、フック、権限、そしてあなたの `CLAUDE.md` 内のブロックです。このアダプターは一般提供（GA）です。
@@ -42,7 +42,7 @@ apothem install --harness claude-code
 
 - **共同作者の行は無効になります。** インストールは `attribution` を設定し、Claude Code がコミットやプルリクエストに自身についての行を追加しないようにします。そこや古い `includeCoAuthoredBy` にあなたが設定した値は残ります。公開版のプラグインだけでは、この設定はできません。同じ結果にするには、自分の `settings.json` に `"attribution": {"commit": "", "pr": "", "sessionUrl": false}` を書いてください。
 - **フックは `-E -s` を付けて Python を起動します。** そのため、`PYTHONPATH`、ほかの `PYTHON*` 変数、ユーザー単位の site-packages はフックに読み込まれません。
-- **あなた自身のファイルは残ります。** `commands/` と `hooks/` も含みます。以前のリリースが `~/.claude/skills/`、`agents/`、`output-styles/` にコピーしたスキル、サブエージェント、出力スタイルは、インストール記録で Apothem が書き込んだとわかる場合、バックアップして削除します。あなたが変更したものは、警告を出して残します。
+- **あなた自身のファイルは残ります。** `commands/` と `hooks/` も含みます。
 - **ほかのツールもこの `CLAUDE.md` を読む**ため、ブロックはそれらのツールにも見えます。インストールはそのツール名を表示し、いつ読むかは[レジストリ](/docs/reference/harness-registry#shared-roots)に記載しています。
 - **プロファイルの `workspace` 設定が移すのはプラグインフォルダーだけ**で、3 つのデータフォルダーは移しません。`workspace.scope: user-home` で、`CLAUDE_CONFIG_DIR` が `~/.claude` 以外の場合、フォルダーは `plugins/claude-code-<id>/apothem/` になり、インストールごとに別のコピーを持ちます。
 
@@ -72,8 +72,6 @@ Claude Code はステータスラインを `statusLine` 設定からのみ読み
 
 - [使用量による一時停止](/docs/reference/hooks#usage-pause)には、このステータスラインが必要です。
 - Python のパスは引用符で囲まれていません。パスにスペースがある場合、ドライブが対応していれば、インストールは Windows の短い形式で書き込みます。
-- 以前のリリースからコマンドをコピーした場合は、インタープリターの後ろに `-E -s` を自分で追加してください。更新は `statusLine` を変更しません。
-- 以前のリリースはスクリプトを `~/.claude/statuslines/` に置いていました。`statusLine` がそのコピーを使わなくなると、更新は変更されていないコピーを削除し、残すものは 1 つずつ名前を示します。確認するのは `~/.claude/settings.json` だけです。プロジェクト、ローカル、管理の各設定ファイルのパスは自分で変更してください。
 
 ## ルール
 
@@ -97,9 +95,9 @@ Claude Code はステータスラインを `statusLine` 設定からのみ読み
 
 ### Claude Code がすでに使っている名前
 
-Claude Code には独自の `/plan`（プランモード）と `/goal` があります。Apothem のものは `/apothem:plan` と `/apothem:goal` なので、両方が使え、どちらも他方を置き換えません。計画の各段階にも接頭辞が付きます。以前のリリースの `/plan-spec` ではなく、`/apothem:plan-spec` です。
+Claude Code には独自の `/plan`（プランモード）と `/goal` があります。Apothem のものは `/apothem:plan` と `/apothem:goal` なので、両方が使え、どちらも他方を置き換えません。計画の各段階にも接頭辞が付きます。`/plan-spec` ではなく、`/apothem:plan-spec` です。
 
-`~/.claude/skills/` にあるスキルは、[同じ名前の組み込みスキルを置き換えます](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)。Apothem はそこに何も書き込みません。更新は、以前のリリースがそこに置いた `plan`、`goal`、`code-review` を、変更されていなければ削除します。
+`~/.claude/skills/` にあるスキルは、[同じ名前の組み込みスキルを置き換えます](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)。Apothem はそこに何も書き込みません。
 
 ### コマンドスキルと参照ファイル
 
@@ -150,16 +148,6 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 - **verify** は、プラグインフォルダーがあることと、`~/.claude/settings.json` が有効にしていることも確認します。
 - **update** にプラグインの手順は不要です。Claude Code は次回の起動時に新しいファイルを読み込みます。
 - **アンインストール**はプラグインを無効にし、あなたが中で追加または変更したものも含めてプラグインフォルダーを削除し、`apothem-local` を取り除きます。Claude Code にまだ一覧表示され、実行する `claude` コマンドがない場合は、警告が必要なコマンドを示します。`apothem rollback` も、有効な Apothem プラグインが 1 つも残らない場合は同じことをします。
-
-### 以前のリリースが削除したファイルの復旧
-
-以前の一部のリリースは、インストールと更新のたびに、`commands/`、`hooks/`、`scripts/`、`templates/` などのフォルダーを、中にあるあなたのファイルごと `~/.claude/` から削除していました。該当するリリースは[変更履歴](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)に記載しています。各フォルダーは先に `~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/` にコピーされました。このリリースはそのコピーを削除しませんが、以前のリリースは削除した可能性があります。
-
-1. Apothem を再び実行する前に、`~/.apothem/backups/` を別の場所にコピーしてください。
-2. 必要なファイルを、そこから手作業で `~/.claude/` にコピーしてください。
-3. `apothem update --harness claude-code` を実行してください。
-
-この目的に `apothem rollback --install-id` を使わないでください。このコマンドは、`settings.json` と `CLAUDE.md` も含めて、以前のインストール全体を元に戻します。
 
 ## 設定
 

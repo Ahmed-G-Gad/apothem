@@ -2,7 +2,7 @@
 title: "Solución de problemas"
 description: "Soluciones para fallas comunes de instalación y problemas de ejecución de Apothem en las vías del plugin, npx y el instalador."
 machineTranslated: true
-sourceHash: "01f0d986ce63675f"
+sourceHash: "8a60e7e0aefd6e82"
 ---
 
 Busca en esta página las palabras del mensaje que ves. Las rutas suponen el valor
@@ -318,14 +318,12 @@ El mensaje enumera cada carpeta y lo que contiene.
 | --- | --- |
 | `.apothem-old.<name>.*` | La instalación anterior, en `home`. La línea puede decir en cambio que `home` contiene el árbol del clon antiguo, que puedes mover a otro lugar si aún lo necesitas, o una carpeta que no contiene ninguna instalación de Apothem: revísala antes de eliminarla. |
 | `.apothem-extract.<name>.*`, `.apothem-clone.<name>.*` | El código fuente nuevo. La línea nombra cada entrada que ya se movió allí desde `APOTHEM_HOME`, como `backups` y `state`. |
-| `<APOTHEM_HOME>.before-apothem-<time>` | El contenido anterior de `APOTHEM_HOME`, en una carpeta con el nombre de su última parte, o directamente dentro en el caso de una carpeta que creó un instalador anterior: la línea dice cuál. Solo aparece cuando falta `APOTHEM_HOME`. |
+| `<APOTHEM_HOME>.before-apothem-<time>` | El contenido anterior de `APOTHEM_HOME`, en una carpeta con el nombre de su última parte. Solo aparece cuando falta `APOTHEM_HOME`. |
 
 `<name>` es la última parte de `APOTHEM_HOME`. En Windows y macOS no se distinguen las
 mayúsculas en él, así que también aparecen las carpetas de otra carpeta de Apothem cuyo
-nombre difiera solo en las mayúsculas. Una carpeta sin la parte `<name>` viene con una nota
-de que puede pertenecer a cualquier carpeta de Apothem que esté junto a ella: comprueba
-primero cuál es y mira dentro, porque la línea puede nombrar solo las carpetas de datos de
-Apothem. "could not be read" significa que el instalador no tiene permiso para mirar dentro.
+nombre difiera solo en las mayúsculas. "could not be read" significa que el instalador
+no tiene permiso para mirar dentro.
 
 Solo lo comprueba una instalación que descarga Apothem, incluidas las simulaciones.
 
@@ -477,13 +475,6 @@ sh ~/src/apothem/scripts/installer/install.sh
 Un archivo como `click.py` en la carpeta donde trabajas no afecta a los instaladores, al
 comando `apothem`, al comando de npx ni a los hooks. Sí afecta a `python -m apothem`, que lee
 los módulos de la carpeta actual primero: ejecútalo solo desde una carpeta en la que confíes.
-
-### Un comando `apothem` antiguo todavía mira en mi carpeta actual
-
-Un comando `apothem` escrito por una versión publicada anterior puede cargar archivos de
-Python de la carpeta en la que lo ejecutas. Actualizar no reemplaza el comando. Vuelve a
-ejecutar el instalador (`install.sh` o `install.ps1`). Los desinstaladores eliminan tanto el
-comando `apothem` antiguo como el nuevo.
 
 ### Git Bash: se ignoran mis entradas `/c/...` de PYTHONPATH
 
@@ -691,11 +682,9 @@ Borrar en cambio el bloque de Apothem no funciona:
   escribir el bloque en el mismo lugar. La solución hace que escriba el bloque al final del
   archivo.
 
-En dos casos tienes que editar tú el archivo. Si el registro de instalación ya no existe (porque
-borraste el registro, por ejemplo), borra a mano el bloque de Apothem de tu bloque de código,
-porque una instalación posterior lo trata como texto tuyo. Si una versión publicada anterior
-escribió un bloque cuyas reglas dejaban abierto un bloque de código, ninguna solución conserva
-ese bloque: aplica la solución y luego borra su texto.
+En un caso tienes que editar tú el archivo. Si el registro de instalación ya no existe
+(porque borraste el registro, por ejemplo), borra a mano el bloque de Apothem de tu
+bloque de código, porque una instalación posterior lo trata como texto tuyo.
 
 ### Sigue una solución con pasos numerados
 

@@ -141,7 +141,7 @@ The `experiment-log.md` carries these sections: `## §1 Run Header` (the study r
 - **NEVER drop a null or failed trial.** Every trial enters the log with the same fidelity as a confirming observation (R3); a marked missing value records its reason, never a silent interpolation.
 - **NEVER fabricate a reproducibility fact.** Data points, data paths, and version pins are observed, not invented; an unrecordable environment fact is marked as a reproducibility hole in the manifest (R2).
 - **NEVER rewrite a recorded observation in place.** The raw data is append-only; a correction is a new dated record with its rationale.
-- **NEVER let the autonomous loop steer on its admission set or read its final untouched set early.** The search signal steers, the admission signal decides, and the untouched set is read once at close-out; with no untouched set the result is labelled selection-contaminated and exploratory (R5, R7).
+- **NEVER let the autonomous loop steer on its admission set or read its final untouched set early.** The search signal steers, the admission signal decides, and the untouched set is read once at close-out; with no untouched set the result is labeled selection-contaminated and exploratory (R5, R7).
 - **NEVER skip the validation gate.** All fifteen bars pass before the Handoff Manifest updates and `/research-analysis` may consume the data.
 
 ---

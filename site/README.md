@@ -40,8 +40,7 @@ pages, blog posts, and static assets.
   `scripts/README.md`): `update-reference-inventory.mjs`, `build-llms-txt.mjs`,
   `author-ia.mjs`, `check-built-docs.mjs`, `check-search-index-sizes.mjs`,
   `cut-at-word.mjs`, `export-to-dist.mjs`, `github-slugger-table.mjs`,
-  `moved-page-redirects.mjs`, `trailing-slash-redirects.mjs`, and
-  `translation-sources.mjs`.
+  `trailing-slash-redirects.mjs`, and `translation-sources.mjs`.
 - `public/` contains static files copied into the published artifact, including
   `CNAME`, `robots.txt`, `security.txt`, `ai.txt`, the `llms.txt` /
   `llms-full.txt` summaries, the logo set, and the social-preview images.
@@ -57,7 +56,7 @@ file index. Name a new route or component here in the same change.
 | `app/page.tsx` | The English landing page. |
 | `app/not-found.tsx` | The 404 page, with the site's navigation and links back into the docs. |
 | `app/sitemap.ts` | Emits `/sitemap.xml`: the landing page, the docs index and every authored docs page in each routed locale, with hreflang alternates. |
-| `app/global.css` | The site-wide styles and theme colours. |
+| `app/global.css` | The site-wide styles and theme colors. |
 | `app/docs/layout.tsx` | The English docs layout: the English page tree in the shared docs shell. |
 | `app/docs/[[...slug]]/page.tsx` | The English docs page route: renders one page at its `/docs/...` URL and emits every English page at build time. |
 | `app/[lang]/layout.tsx` | The layout of the non-English routes; mounts `locale-override.tsx` so the language switcher shows the active language. |

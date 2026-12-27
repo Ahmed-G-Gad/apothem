@@ -51,7 +51,7 @@ Most packages tolerate any order. These do not:
 
 1. `fontenc` before accented text, `microtype` after the text font.
 2. `babel` before `csquotes`.
-3. `xcolor` with the `table` option before `tikz`. It is the single place colour is
+3. `xcolor` with the `table` option before `tikz`. It is the single place color is
    loaded, so `colortbl` is never loaded on its own.
 4. `caption` before `subcaption`. The obsolete `subfigure` is never loaded.
 5. `natbib` before `hyperref`, or citation links break.
@@ -253,7 +253,7 @@ name falls out of use. Never define one inline.
 \usepackage{titlesec}
 \usepackage{fancyhdr}
 
-% --- GRAPHICS AND COLOUR ---
+% --- GRAPHICS AND COLOR ---
 \usepackage{graphicx}
 \usepackage[table]{xcolor}   % before tikz
 \usepackage{tikz}
@@ -411,11 +411,11 @@ statement. It is unique across files and stable under reordering.
 - Draw structural and relational figures in TikZ with relative placement
   (`right=of input`), so that they survive revision. Complex figures carry a text
   description in a comment.
-- **Never invent figure content.** An asset not yet supplied becomes a labelled stub
+- **Never invent figure content.** An asset not yet supplied becomes a labeled stub
   precise enough to draw from, for example
-  `% [INSERT SCHEMATIC: cross-section, three labelled stages, flow left to right; data pending.]`
+  `% [INSERT SCHEMATIC: cross-section, three labeled stages, flow left to right; data pending.]`
 - An outside asset carries its provenance beside it:
-  `% [PERMISSION: source = <work, figure>; licence = <name>; status = <cleared on date>]`.
+  `% [PERMISSION: source = <work, figure>; license = <name>; status = <cleared on date>]`.
 - Externalize a table, figure or algorithm to `tables/tab-<slug>.tex`,
   `figures/fig-<slug>.tex` or `algorithms/alg-<slug>.tex` when it runs to about a dozen
   source lines, exceeds ten rows, spans pages, is reused, or merits its own review. An
@@ -482,7 +482,7 @@ never settle on one silently. The outlet's own instructions win.
 Use `\citep` and `\citet` under an author-year style, and `\citep` and `\cite` under a
 numeric one. Set `\bibliographystyle` to match.
 
-Detect the locale from spelling (analyze or analyse), quotes, the serial comma and dates.
+Detect the locale from spelling (analyze or analyze), quotes, the serial comma and dates.
 Realize it through one babel option with csquotes after it: `american`, `british`,
 `australian` or `canadian`. Confirm Canadian house spelling with the outlet.
 
@@ -577,7 +577,7 @@ notation across files every three chapters.
 
 A package interface, a style edition or an outlet rule can change; a definition in
 mathematics does not. Check the first kind at its owner: package documentation on CTAN,
-core behaviour in the LaTeX Project's documentation, submission rules on the outlet's or
+core behavior in the LaTeX Project's documentation, submission rules on the outlet's or
 press's current author page, and citation rules with the style's owner. Without web access,
 mark the claim and say so. Never write a version-specific claim into a document as
 permanent.

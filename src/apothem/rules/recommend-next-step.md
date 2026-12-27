@@ -17,7 +17,7 @@ Every command file, skill entry-point, and phase artifact MUST close its termina
 
 Applies to every artifact under the path-filter — `commands/**/*.md`, `skills/**/SKILL.md`, `phases/**/PHASE.md`. The block lives at the artifact's **tail** (the final section before any closing `## Bindings`, appendix, or metadata footer). Trivial-scope edits that do not modify the terminal section are exempt from re-authoring the block but inherit the existing block's conformance.
 
-## Required behaviour
+## Required behavior
 
 ### 1. Standard Heading
 
@@ -65,7 +65,7 @@ The block MUST be the **last substantive section** of the artifact. It precedes 
 
 It MUST NOT precede further substantive sections. A `## Recommended Next Step` followed by `## Implementation Details` is a placement violation — the block has been displaced from its terminal role.
 
-### 6. Per-Surface Materialisation
+### 6. Per-Surface Materialization
 
 | Surface | Block role |
 |---|---|
@@ -101,7 +101,7 @@ An artifact ending mid-section with no block. A block headed `## Conclusion` / `
 - **Satisfies →** ● `CLAUDE.md` operating principle "every terminal surface emits a definitive next move". ● `rules/canonical-layout.md` M12 reporting-surface discipline (the terminal block IS the reporting surface's forward-move declaration). ● `rules/definitiveness.md` M8 (the next-move declaration meets the definitiveness floor).
 - **Established by ↑** ● The pre-emission gate at `rules/pre-emission-gate.md` (the M3 ten-dimension check's dimension 6 structurality enforces terminal-section completeness). ● `rules/canonical-layout.md` (phase / sub-phase reporting tier where the block lives).
 - **Gated by ←** ● The path-filter (the three glob patterns) — this rule activates only on terminal-emission-surface touches. ● The trivial-scope threshold (edits not touching the terminal section inherit the existing block's conformance).
-- **Cross-bound with ↔** ↔ `rules/definitiveness.md` (M8 — the named action carries no hedging vocabulary; the next-move declaration is binding, not probabilistic). ↔ `rules/canonical-layout.md` (M12 — the block is the reporting tier's forward-move surface). ↔ `rules/interactive-questions-detail.md` (M7 — multi-action `## Next Steps` blocks carry the Recommended marker plus concrete-driver rationale). ↔ `conformity/recommend_next_step_grep.py` (the mechanical matcher operationalising the check at the pre-emission gate). ↔ `rules/pre-emission-gate.md` (M4 — block presence is a gated bar at terminal-surface emission). ↔ `rules/disclosure-ledger.md` (M2 — block emissions and refreshes recorded in the ledger). ↔ `rules/dynamism.md` (the terminal next-move block is rendered deterministically — same artifact state yields the same forward-move declaration). ↔ `rules/own-voice-reimplementation.md` (the terminal forward-move discipline this rule defines is the tail discipline own-voice reimplementations honor). ↔ `rules/session-closure.md` (the terminal Recommended Next Step this rule owns is element (a) of the three-element session close; session-closure binds it as one of three closure elements for every session, not only path-filtered terminal artifacts). ↔ `rules/living-docs.md` (the living-docs tail honours the terminal forward-move discipline). ↔ `rules/user-experience-first.md` (↔ reciprocal of the peer's Cross-bound citation).
+- **Cross-bound with ↔** ↔ `rules/definitiveness.md` (M8 — the named action carries no hedging vocabulary; the next-move declaration is binding, not probabilistic). ↔ `rules/canonical-layout.md` (M12 — the block is the reporting tier's forward-move surface). ↔ `rules/interactive-questions-detail.md` (M7 — multi-action `## Next Steps` blocks carry the Recommended marker plus concrete-driver rationale). ↔ `conformity/recommend_next_step_grep.py` (the mechanical matcher operationalising the check at the pre-emission gate). ↔ `rules/pre-emission-gate.md` (M4 — block presence is a gated bar at terminal-surface emission). ↔ `rules/disclosure-ledger.md` (M2 — block emissions and refreshes recorded in the ledger). ↔ `rules/dynamism.md` (the terminal next-move block is rendered deterministically — same artifact state yields the same forward-move declaration). ↔ `rules/own-voice-reimplementation.md` (the terminal forward-move discipline this rule defines is the tail discipline own-voice reimplementations honor). ↔ `rules/session-closure.md` (the terminal Recommended Next Step this rule owns is element (a) of the three-element session close; session-closure binds it as one of three closure elements for every session, not only path-filtered terminal artifacts). ↔ `rules/living-docs.md` (the living-docs tail honors the terminal forward-move discipline). ↔ `rules/user-experience-first.md` (↔ reciprocal of the peer's Cross-bound citation).
 
 ## Recommended Next Step
 

@@ -59,18 +59,15 @@ The first write holds every field the plan settles, with `grades: pending` and n
 - `review` records each review's verdict with its own two facts, because the hero and finish reviews can differ. `via` says who reviewed: the subagent, or the building thread on the same-thread route ([pre-delivery checklist](pre-delivery-checklist.md), section 3). `input` says what was read: captures, or the source alone when no capture could be passed. Both can apply at once, for example `finish fix (via: same-thread; input: source-only)`.
 - Component and app scope run no hero review and write `hero not run (scope)`, with no `via` or `input` for it. A redesign at `depth: restyle` or `depth: polish` writes `hero not run (depth)` the same way ([rule catalog](rule-catalog.md), section "Flags and downgrades").
 - A review still pending, because the build has not reached it, is left out of the field. A review skipped for good is written `not run (<reason>)`, for example `finish not run (budget spent)`, with no `via` or `input`.
-- A v2 record written with one shared `via:` and `input:` after both verdicts is read as applying to both reviews. The next build rewrites it in the per-review form.
-- A v2 record written before `palette` and `faces` existed, or with a `type:` field in place of `faces`, is read as written. The next build writes the current form.
 - `motion` records the motion dial ([surface classes](surface-classes.md)) and whether the user set it. Only a user-set `expressive` meets the guard of `mot-01.a`.
 - `declared` lists every outlier face with its one job. It also lists every device the direction adopts as material: a heading emphasis, a texture, an emoji voice, a single surface treatment, or a pure white or black token. Habit guards read `declared:`, and `DESIGN.md`'s `Declared` section when one exists. A name here closes no finding by itself: each habit finding still needs an accepted waiver line. A catch-all sentence takes a waiver through this field only when the catalog's material guard covers its section; no other catch-all sentence can be waived this way ([rule catalog](rule-catalog.md), section "Habit").
 - `standard` lists each house-rule clause or house number that a standard of record settles, as the [rule catalog](rule-catalog.md), section "Flags and downgrades", defines it. A record without the field is read as `standard: none`.
 - `comp` records the comp outcome and the reproduction check, or `none`.
 - Genre and scope follow [surface classes](surface-classes.md). Color posture follows [color and surfaces](color-and-surfaces.md).
-- `review` and `grades` come only from checks that ran (section 7). Until the run's last report, `grades` reads `pending`. The final form carries exactly one count per row of the rule catalog's Grades table, eleven in all, named and ordered as that table lists them. A record written before `note` was counted is read as written.
+- `review` and `grades` come only from checks that ran (section 7). Until the run's last report, `grades` reads `pending`. The final form carries exactly one count per row of the rule catalog's Grades table, eleven in all, named and ordered as that table lists them.
 - A page that needs a value other than one `DESIGN.md` sets uses a `Variants` entry the user approved, never a page-local override ([rule catalog](rule-catalog.md), section "Scope of taste").
 - When a framework strips comments from the CSS it emits, the record lives in the authored source file, and checks MUST read that file, not the built output.
 - A rebuild rewrites the record. It does not stack a second one.
-- A version 1 record is read as written. Its fields are `theme`, a count-style `review`, and the literal legacy key spelled `colour`, which older records carry in that British form. The next build replaces it with version 2, whose key is `color`.
 
 ## 2. Check-only record
 

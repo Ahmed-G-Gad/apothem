@@ -387,7 +387,7 @@ def _run_updater(
 def _plain(output: str) -> str:
     """Return installer output as single-spaced words, as a reader sees them.
 
-    ``Write-Fail`` writes an error record, which PowerShell may colour and
+    ``Write-Fail`` writes an error record, which PowerShell may color and
     wrap behind a ``|`` gutter, so a long message can span lines.
     """
     words = _ANSI_ESCAPE.sub("", output).split()

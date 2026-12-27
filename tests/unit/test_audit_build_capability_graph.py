@@ -41,14 +41,14 @@ from apothem.audit.build_capability_graph import (
 
 
 class TestNodeAndEdge:
-    """Serialisation of the graph's two record types.
+    """Serialization of the graph's two record types.
 
     Covers that a node round-trips its fields, and that an edge renames
     ``evidence_path`` to its hyphenated payload key.
     """
 
     def test_node_to_json_round_trips_fields(self) -> None:
-        """A node serialises its fields unchanged."""
+        """A node serializes its fields unchanged."""
         node = Node(id="rule-a", kind="rule", path="src/apothem/rules/a.md")
         assert node.to_json() == {
             "id": "rule-a",
@@ -695,7 +695,7 @@ class TestScanPythonImports:
 
 
 class TestEmitGraph:
-    """Final graph serialisation.
+    """Final graph serialization.
 
     Covers that the payload is emitted in sorted order with its node and edge
     counts, so the output is byte-stable across runs.
@@ -718,7 +718,7 @@ class TestEmitGraph:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers the error exit on a missing inventory against the full pipeline,
     which writes the graph and emits the hook-binding edges.
@@ -830,7 +830,7 @@ class TestMain:
 
 
 class TestLoadInventory:
-    """Inventory deserialisation.
+    """Inventory deserialization.
 
     Covers that the payload round-trips unchanged.
     """

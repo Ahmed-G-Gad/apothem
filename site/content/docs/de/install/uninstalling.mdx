@@ -2,7 +2,7 @@
 title: "Deinstallieren"
 description: "Apothem entfernen und die Harness-Konfigurationen aufräumen."
 machineTranslated: true
-sourceHash: "7cacdec9360580d8"
+sourceHash: "8af68b7e167c95f4"
 ---
 
 Entfernen Sie zuerst die Konfiguration jedes Harness, danach Apothem selbst.
@@ -30,7 +30,7 @@ Nehmen Sie die Zeile für die [Methode, mit der Sie installiert haben](/docs/ins
 | 1. Claude-Code-Plugin | `/plugin uninstall apothem@apothem` in Claude Code, dann `/plugin marketplace remove apothem`, um den Eintrag zu entfernen. |
 | 2. npx | Es ist nichts installiert. `npm cache clean --force` leert die zwischengespeicherte Kopie. |
 | 3. Installationsskript | Führen Sie das [Deinstallationsskript](#das-deinstallationsskript) aus. |
-| 4. Erweiterung für die VS-Code-Familie | Führen Sie **Apothem: Uninstall** aus der Befehlspalette aus, dann `code --uninstall-extension ahmed-g-gad.apothem-vscode` (`ahmed-g-gad.apothem` bei einer Kopie aus einer früheren `apothem.vsix`), oder entfernen Sie sie in der Erweiterungsansicht. Sie läuft über npx, deshalb leert Zeile 2 ihren Cache. |
+| 4. Erweiterung für die VS-Code-Familie | Führen Sie **Apothem: Uninstall** aus der Befehlspalette aus, dann `code --uninstall-extension ahmed-g-gad.apothem-vscode`, oder entfernen Sie sie in der Erweiterungsansicht. Sie läuft über npx, deshalb leert Zeile 2 ihren Cache. |
 | 5–7. Erweiterungen und Plugin für die Befehlszeile | Verwenden Sie das Host-Werkzeug: für 5 und 6 die Befehle unten, für 7 den Plugin-Browser. |
 | 8. Checkout | Löschen Sie den Klon. |
 
@@ -73,7 +73,7 @@ Apothem entfernt ist und Sie sie nicht mehr brauchen, löschen Sie `~/.apothem/`
 - Dateien, die Sie im Ordner eines Harness hinzugefügt oder bearbeitet haben, und Ihre
   eigenen Einträge in einer gemeinsam genutzten Einstellungsdatei, etwa
   Berechtigungsregeln, MCP-Server und Hooks.
-- Pläne unter `<project>/.apothem/plans/` (oder einem älteren `<project>/.plans/`).
+- Pläne unter `<project>/.apothem/plans/`.
 - Die Ordner `memory/`, `contexts/` und `learning/`, solange ein anderer am selben Ort
   installierter Harness sie nutzt. Geht der letzte, werden sie nach
   `~/.apothem/backups/` kopiert und dann entfernt.
@@ -97,9 +97,9 @@ In zwei Fällen ist vorher ein Schritt nötig:
   Sie die [nummerierte Korrektur](/docs/install/troubleshooting#follow-a-numbered-fix) aus
   der Warnung durch. Löschen Sie nicht Apothems Block, um eigene Markierungszeilen zu
   behalten: Die nächste Deinstallation würde Ihre entfernen.
-- **Die Installation hat kein Protokoll, oder sie stammt von einem früheren
-  Release.** Kopieren Sie jede aufgeführte Datei, die Sie bearbeitet haben, führen Sie
-  `apothem update --harness <name>` aus und deinstallieren Sie dann erneut.
+- **Die Installation hat kein Protokoll.** Kopieren Sie jede aufgeführte Datei, die Sie
+  bearbeitet haben, führen Sie `apothem update --harness <name>` aus und deinstallieren
+  Sie dann erneut.
 
 [Eine Deinstallation, die nicht abgeschlossen wurde](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)
 erklärt jede Meldung und jeden Exit-Code.

@@ -11,7 +11,7 @@ matcher with more report keys, or with flags of its own such as ``--staged`` or
 
 Command-line contract. Every conformity entry point parses its arguments with
 the one minimal parser built here (:func:`make_parser`), so they share one
-behaviour: ``--help`` prints usage and exits 0; an unknown flag, a missing file,
+behavior: ``--help`` prints usage and exits 0; an unknown flag, a missing file,
 or a root directory that does not exist is a usage error that prints a one-line
 message and exits :data:`EXIT_USAGE` (3), never a traceback. A root-based
 validator resolves its root to an absolute path before scanning, so ``.`` and
@@ -1238,7 +1238,7 @@ def iter_tree_files(
 # scanning. The families diverge only in two parameters (the fence-delimiter
 # regex and whether inline-code spans are blanked), so the loop is hoisted here
 # as a parametrized generator. Each matcher passes its own regexes, preserving
-# its exact matching behaviour: the column-0 fence form (``^```) or the
+# its exact matching behavior: the column-0 fence form (``^```) or the
 # indent-tolerant form (``^[ \t]*```), with or without inline blanking.
 def _blank_span(match: re.Match[str]) -> str:
     """Replace a matched span with equal-length spaces (column-preserving)."""

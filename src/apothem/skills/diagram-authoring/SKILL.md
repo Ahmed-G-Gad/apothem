@@ -58,7 +58,7 @@ Under `--notation auto` (default) the type follows the question; when two fit, a
 
 ### 3. Write a Typed Source
 
-Write the source in a text notation that can be validated and diffed. For a data chart, bind the supplied or discovered dataset to axes, scales, marks, and colour so the same data always yields the same picture, and meet `skills/research-suite/references/figure-integrity.md` (baselines, named intervals, raw observations, gaps, colour scales, non-colour cues) before rendering. A figure that illustrates rather than measures is labelled as illustrative. Give every figure an accessible title and a one-sentence description of what it shows.
+Write the source in a text notation that can be validated and diffed. For a data chart, bind the supplied or discovered dataset to axes, scales, marks, and color so the same data always yields the same picture, and meet `skills/research-suite/references/figure-integrity.md` (baselines, named intervals, raw observations, gaps, color scales, non-colour cues) before rendering. A figure that illustrates rather than measures is labeled as illustrative. Give every figure an accessible title and a one-sentence description of what it shows.
 
 Use one shared style helper per project (fonts, sizes, palette, line weights) so every figure matches; create it once if the project has none.
 
@@ -68,7 +68,7 @@ Parse the source before any render. On an error, report the offending construct 
 
 ### 5. Look at the Result
 
-Open the rendered image in a browser or image viewer and check it at full size and at the small size it will appear in the document: labels readable, nothing clipped or overlapping, colour not the only cue. Fix what the look reveals before export.
+Open the rendered image in a browser or image viewer and check it at full size and at the small size it will appear in the document: labels readable, nothing clipped or overlapping, color not the only cue. Fix what the look reveals before export.
 
 ### 6. Export and Emit
 

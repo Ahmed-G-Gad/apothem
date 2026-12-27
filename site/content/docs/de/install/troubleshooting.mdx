@@ -2,7 +2,7 @@
 title: "Fehlerbehebung"
 description: "Lösungen für häufige Installationsfehler und Laufzeitprobleme von Apothem, für die Wege über Plugin, npx und Installationsskript."
 machineTranslated: true
-sourceHash: "01f0d986ce63675f"
+sourceHash: "8a60e7e0aefd6e82"
 ---
 
 Durchsuchen Sie diese Seite nach den Worten der Meldung, die Sie sehen. Die Pfade gehen vom
@@ -325,14 +325,13 @@ gelöscht. Die Meldung führt jeden Ordner und seinen Inhalt auf.
 | --- | --- |
 | `.apothem-old.<name>.*` | Die frühere Installation, in `home`. Die Zeile kann stattdessen sagen, dass `home` den Baum des alten Klons enthält, den Sie anderswohin verschieben können, falls Sie ihn noch brauchen, oder einen Ordner ohne Apothem-Installation: Prüfen Sie ihn, bevor Sie ihn entfernen. |
 | `.apothem-extract.<name>.*`, `.apothem-clone.<name>.*` | Die neue Quelle. Die Zeile nennt jeden Eintrag, der bereits aus `APOTHEM_HOME` dorthin verschoben wurde, etwa `backups` und `state`. |
-| `<APOTHEM_HOME>.before-apothem-<time>` | Der frühere Inhalt von `APOTHEM_HOME`, in einem Ordner mit dessen letztem Teil als Namen oder direkt darin bei einem Ordner, den ein früheres Installationsskript angelegt hat: Die Zeile sagt, welcher Fall vorliegt. Wird nur aufgeführt, wenn `APOTHEM_HOME` fehlt. |
+| `<APOTHEM_HOME>.before-apothem-<time>` | Der frühere Inhalt von `APOTHEM_HOME`, in einem Ordner mit dessen letztem Teil als Namen. Wird nur aufgeführt, wenn `APOTHEM_HOME` fehlt. |
 
-`<name>` ist der letzte Teil von `APOTHEM_HOME`. Unter Windows und macOS wird darin die Groß-
-und Kleinschreibung ignoriert, deshalb werden auch die Ordner eines anderen Apothem-Ordners
-aufgeführt, dessen Name sich nur in der Schreibweise unterscheidet. Ein Ordner ohne den Teil `<name>` trägt
-den Hinweis, dass er zu jedem Apothem-Ordner daneben gehören kann: Prüfen Sie zuerst, zu welchem,
-und schauen Sie hinein, denn die Zeile nennt womöglich nur Apothems Datenordner. "could not be
-read" bedeutet, dass dem Installationsskript die Berechtigung zum Hineinsehen fehlt.
+`<name>` ist der letzte Teil von `APOTHEM_HOME`. Unter Windows und macOS wird darin die
+Groß- und Kleinschreibung ignoriert, deshalb werden auch die Ordner eines anderen
+Apothem-Ordners aufgeführt, dessen Name sich nur in der Schreibweise unterscheidet.
+"could not be read" bedeutet, dass dem Installationsskript die Berechtigung zum
+Hineinsehen fehlt.
 
 Nur eine Installation, die Apothem herunterlädt, prüft das, Probeläufe eingeschlossen.
 
@@ -491,13 +490,6 @@ Eine Datei wie `click.py` in Ihrem Arbeitsordner hat keine Wirkung auf die
 Installationsskripte, den `apothem`-Befehl, den npx-Befehl oder die Hooks. Sie wirkt auf
 `python -m apothem`, das Module zuerst aus dem aktuellen Ordner liest: Führen Sie das nur aus
 einem Ordner aus, dem Sie vertrauen.
-
-### Ein alter `apothem`-Befehl sucht noch in meinem aktuellen Ordner
-
-Ein `apothem`-Befehl, den ein früheres Release geschrieben hat, kann Python-Dateien aus dem
-Ordner laden, in dem Sie ihn ausführen. Eine Aktualisierung ersetzt den Befehl nicht. Führen Sie
-das Installationsskript (`install.sh` oder `install.ps1`) erneut aus. Die
-Deinstallationsskripte entfernen sowohl den alten als auch den neuen `apothem`-Befehl.
 
 ### Git Bash: Meine PYTHONPATH-Einträge der Form `/c/...` werden ignoriert
 
@@ -704,11 +696,9 @@ Stattdessen Apothems Block zu löschen, funktioniert nicht:
   erneut an dieselbe Stelle. Die Korrektur sorgt dafür, dass sie den Block stattdessen ans Ende
   der Datei schreibt.
 
-Zwei Fälle brauchen eine eigene Bearbeitung. Ist das Installationsprotokoll weg (etwa weil Sie es
-gelöscht haben), löschen Sie Apothems Block von Hand aus Ihrem Codeblock, denn eine
-spätere Installation behandelt ihn als Ihren Text. Hat ein früheres Release einen Block
-geschrieben, dessen Regeln einen Codeblock offen ließen, behält keine Korrektur diesen Block:
-Führen Sie die Korrektur aus und löschen Sie dann seinen Text.
+Ein Fall braucht eine eigene Bearbeitung. Ist das Installationsprotokoll weg (etwa weil
+Sie es gelöscht haben), löschen Sie Apothems Block von Hand aus Ihrem Codeblock, denn
+eine spätere Installation behandelt ihn als Ihren Text.
 
 ### Einer nummerierten Korrektur folgen
 

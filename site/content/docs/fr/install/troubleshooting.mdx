@@ -2,7 +2,7 @@
 title: "Dépannage"
 description: "Solutions aux échecs d'installation et aux problèmes d'exécution courants d'Apothem, avec le plugin, npx et le programme d'installation."
 machineTranslated: true
-sourceHash: "01f0d986ce63675f"
+sourceHash: "8a60e7e0aefd6e82"
 ---
 
 Cherchez dans cette page les mots du message que vous voyez. Les chemins supposent la valeur par
@@ -318,14 +318,13 @@ supprimé. Le message liste chaque dossier et ce qu'il contient.
 | --- | --- |
 | `.apothem-old.<name>.*` | L'installation antérieure, dans `home`. La ligne peut dire à la place que `home` contient l'arborescence de l'ancien clone, que vous pouvez déplacer ailleurs si vous en avez encore besoin, ou un dossier qui ne contient aucune installation d'Apothem : vérifiez-le avant de le supprimer. |
 | `.apothem-extract.<name>.*`, `.apothem-clone.<name>.*` | La nouvelle source. La ligne nomme chaque entrée déjà déplacée dedans depuis `APOTHEM_HOME`, comme `backups` et `state`. |
-| `<APOTHEM_HOME>.before-apothem-<time>` | L'ancien contenu de `APOTHEM_HOME`, dans un dossier qui porte le nom de sa dernière partie, ou directement à l'intérieur pour un dossier créé par un programme d'installation antérieur : la ligne indique lequel de ces deux cas s'applique. Listé seulement quand `APOTHEM_HOME` manque. |
+| `<APOTHEM_HOME>.before-apothem-<time>` | L'ancien contenu de `APOTHEM_HOME`, dans un dossier qui porte le nom de sa dernière partie. Listé seulement quand `APOTHEM_HOME` manque. |
 
 `<name>` est la dernière partie de `APOTHEM_HOME`. Sous Windows et macOS, ses majuscules
-sont ignorées : les dossiers qui appartiennent à un autre dossier d'Apothem, quand le nom de celui-ci ne
-diffère que par les majuscules, sont donc listés aussi. Un dossier sans partie `<name>` est accompagné d'une remarque : il peut
-appartenir à n'importe quel dossier d'Apothem voisin. Vérifiez d'abord lequel, et regardez à
-l'intérieur, parce que la ligne peut ne nommer que les dossiers de données d'Apothem. « could not be read »
-signifie que le programme d'installation n'a pas l'autorisation de regarder à l'intérieur.
+sont ignorées : les dossiers qui appartiennent à un autre dossier d'Apothem, quand le
+nom de celui-ci ne diffère que par les majuscules, sont donc listés aussi. « could not
+be read » signifie que le programme d'installation n'a pas l'autorisation de regarder à
+l'intérieur.
 
 Seule une installation qui télécharge Apothem vérifie cela, simulations comprises.
 
@@ -479,13 +478,6 @@ Un fichier comme `click.py` dans le dossier où vous travaillez n'a aucun effet 
 programmes d'installation, la commande `apothem`, la commande npx ou les hooks. Il en a un sur
 `python -m apothem`, qui lit d'abord les modules du dossier courant : n'exécutez cette commande que
 depuis un dossier auquel vous faites confiance.
-
-### Une ancienne commande `apothem` consulte encore mon dossier courant
-
-Une commande `apothem` écrite par une version antérieure peut charger des fichiers Python depuis
-le dossier où vous l'exécutez. Mettre à jour ne remplace pas la commande. Relancez le
-programme d'installation (`install.sh` ou `install.ps1`). Les programmes de désinstallation suppriment
-l'ancienne et la nouvelle commande `apothem`.
 
 ### Git Bash : mes entrées PYTHONPATH `/c/...` sont ignorées
 
@@ -692,11 +684,10 @@ Supprimer le bloc d'Apothem à la place ne fonctionne pas :
   au même endroit. La correction lui fait écrire le bloc à la fin du
   fichier à la place.
 
-Deux cas demandent une modification de votre part. Si le relevé d'installation a disparu (vous avez
-supprimé le journal d'installation, par exemple), supprimez à la main le bloc d'Apothem de votre bloc de code, parce
-qu'une installation ultérieure le traite comme votre texte. Si une version antérieure a écrit un bloc dont
-les règles laissaient un bloc de code ouvert, aucune correction ne garde ce bloc : appliquez la
-correction, puis supprimez son texte.
+Un cas demande une modification de votre part. Si le relevé d'installation a disparu
+(vous avez supprimé le journal d'installation, par exemple), supprimez à la main le bloc
+d'Apothem de votre bloc de code, parce qu'une installation ultérieure le traite comme
+votre texte.
 
 ### Suivre une correction numérotée
 

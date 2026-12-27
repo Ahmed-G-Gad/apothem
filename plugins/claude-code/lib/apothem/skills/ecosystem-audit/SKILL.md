@@ -48,8 +48,8 @@ The user asks to audit, clean up, or check their agent setup: "check my instruct
 | Finding class | What it means |
 |---------------|---------------|
 | Stale | A rule names a file, command, tool, version, or person that no longer exists or no longer holds |
-| Contradictory | Two instructions, in one file or across tools, require incompatible behaviour |
-| Duplicated | The same instruction appears in several places, or repeats a tool's own built-in behaviour, or what the project's files already show (a folder tour, a dependency list) |
+| Contradictory | Two instructions, in one file or across tools, require incompatible behavior |
+| Duplicated | The same instruction appears in several places, or repeats a tool's own built-in behavior, or what the project's files already show (a folder tour, a dependency list) |
 | Dangling | A reference to a rule, skill, agent, or path that does not resolve |
 | Unused tool | A configured tool, server, or permission that nothing in the setup or recent work uses |
 | Preference-only hook | A hook that enforces a matter of taste rather than a check that prevents a defect; it may belong in instruction text instead |

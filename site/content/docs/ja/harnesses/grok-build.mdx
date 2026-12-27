@@ -2,7 +2,7 @@
 title: "Grok Build"
 description: "Apothem がプロジェクトの Grok Build デスクトップアプリとターミナルアプリ向けに設定するもの、各ファイルを読むアプリ、フックの信頼方法、ルールを読み込むほかのツール。"
 machineTranslated: true
-sourceHash: "55760db2d9c4b0a7"
+sourceHash: "97462dd023f784d1"
 ---
 
 SpaceX Super Intelligence LLC の Grok Build には、同じプロジェクトで使えるデスクトップアプリと、ターミナルアプリ `grok` があります。1 回のインストールで両方を設定します。プロジェクトにはルールファイル、サブエージェント、1 つのフックが入り、ホームフォルダーには Apothem のスキルが入ります。このアダプターは一般提供（GA）です。
@@ -90,7 +90,6 @@ src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md の Hooks 節を参�
 
 3 つとも[共通の節](/docs/harnesses#check-update-and-uninstall)で説明しています。Grok Build の場合は次のとおりです。
 
-- **update** は、以前のリリースが `.apothem/support/` 配下の別のフォルダーに置いていたフックスクリプトも削除します。
 - **アンインストール**は、Apothem がルールファイルに書いたヘッダーも削除します。`hooks.json` にほかに何もなければ、あなたが作成したファイルであっても削除します。先にバックアップを保存します。
 
 ## 問題と対処法

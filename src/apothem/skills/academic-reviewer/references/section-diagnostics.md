@@ -134,7 +134,7 @@ nulls; covariates without rationale; p-values without effect sizes.
 secondary; no causal drift; unfavorable results visible. Remediation: reorder around
 prespecified outcomes; label subgroups exploratory unless interaction-tested. [MAJOR]
 
-**Figures and tables.** Every visual carries analytical weight: labelled axes, units and
+**Figures and tables.** Every visual carries analytical weight: labeled axes, units and
 denominators, captions and titles that stand alone, uncertainty named (CI, SE, SD), raw data at
 small n, identified tests, consistent rounding without pseudo-precision, and missing data shown.
 The full floor is in `skills/research-suite/references/figure-integrity.md`.

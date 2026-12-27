@@ -113,7 +113,7 @@ class TestCountLines:
 
 
 class TestFileRecord:
-    """Per-file record serialisation.
+    """Per-file record serialization.
 
     Covers the rename of attribute names to their hyphenated payload keys.
     """
@@ -157,7 +157,7 @@ class TestAggregateStats:
 
 
 class TestEmitInventory:
-    """Inventory serialisation.
+    """Inventory serialization.
 
     Covers that the payload carries both the per-file records and the aggregate
     statistics.
@@ -218,7 +218,7 @@ class TestParseArguments:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers the error exit on a missing root directory against the success path
     that walks the tree and writes the inventory.

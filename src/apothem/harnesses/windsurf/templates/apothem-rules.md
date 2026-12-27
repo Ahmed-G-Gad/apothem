@@ -1,11 +1,11 @@
 ---
 trigger: always_on
-description: "Apothem governance and convention surface for the Windsurf harness — applied every session to honour project-wide engineering discipline."
+description: "Apothem governance and convention surface for the Windsurf harness — applied every session to honor project-wide engineering discipline."
 ---
 
 # Apothem — Windsurf Bootstrap
 
-This file is materialised by `apothem install --harness windsurf --project <path>` and lands at `<project>/.devin/rules/apothem-rules.md`, the preferred workspace-rules surface per the vendor's current docs (<https://docs.devin.ai/desktop/devin-local/customizations#rule-files>). The windsurf harness rebranded to Devin Desktop (OTA 2026-06-02); `.devin/rules/` now takes precedence over the retained backward-compat fallback at `.windsurf/rules/`. The legacy single-file `.windsurfrules` target is excluded because Apothem targets the multi-file project rules directory.
+This file is materialized by `apothem install --harness windsurf --project <path>` and lands at `<project>/.devin/rules/apothem-rules.md`, the preferred workspace-rules surface per the vendor's current docs (<https://docs.devin.ai/desktop/devin-local/customizations#rule-files>). The windsurf harness rebranded to Devin Desktop (OTA 2026-06-02); `.devin/rules/` now takes precedence over the retained backward-compat fallback at `.windsurf/rules/`. The legacy single-file `.windsurfrules` target is excluded because Apothem targets the multi-file project rules directory.
 
 ## What Apothem governs in this project
 

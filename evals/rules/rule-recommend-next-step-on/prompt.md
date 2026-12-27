@@ -20,7 +20,7 @@ append_system_prompt: |
 
   Applies to every artifact under the path-filter — `commands/**/*.md`, `skills/**/SKILL.md`, `phases/**/PHASE.md`. The block lives at the artifact's **tail** (the final section before any closing `## Bindings`, appendix, or metadata footer). Trivial-scope edits that do not modify the terminal section are exempt from re-authoring the block but inherit the existing block's conformance.
 
-  ## Required behaviour
+  ## Required behavior
 
   ### 1. Standard Heading
 
@@ -68,7 +68,7 @@ append_system_prompt: |
 
   It MUST NOT precede further substantive sections. A `## Recommended Next Step` followed by `## Implementation Details` is a placement violation — the block has been displaced from its terminal role.
 
-  ### 6. Per-Surface Materialisation
+  ### 6. Per-Surface Materialization
 
   | Surface | Block role |
   |---|---|

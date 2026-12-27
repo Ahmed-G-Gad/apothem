@@ -75,7 +75,7 @@ _LOWERCASE_NAME_IN_PROSE = re.compile(r"(?<![/@`\w-])apothem(?![/`\w.-])")
 
 
 def _paeth(left: int, up: int, up_left: int) -> int:
-    """Return the byte that PNG's Paeth filter predicts from three neighbours."""
+    """Return the byte that PNG's Paeth filter predicts from three neighbors."""
     estimate = left + up - up_left
     to_left, to_up, to_up_left = (
         abs(estimate - left),

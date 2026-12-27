@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "如何用 Apothem 写入的文件把兼容的编程工具指向 Z.ai 的 GLM 模型：它的三个端点、要设置的变量，以及留给你做的模型选择。"
 machineTranslated: true
-sourceHash: "3ad57e24c7e2ffea"
+sourceHash: "1b26bf0ce4814ff2"
 ---
 
 GLM 是 Z.ai 的一个模型家族，而不是 Apothem 为其添加技能或规则的工具。安装时在你的项目中写入一个文件，内含兼容的编程工具使用 GLM 所需的地址和设置项。此适配器已正式可用（GA）。
@@ -55,7 +55,7 @@ Z.ai 在其[快速开始](https://docs.z.ai/devpack/quick-start)中列出了它�
 - **Verify** 只检查该文件存在且非空。
 - **安装和更新绝不覆盖它。** 仅当它缺失时才写入。要换成更新的模板，把你的文件移到一旁，运行
   `apothem update --harness glm --project /path/to/project`，再把你的值复制过去。
-- **只有当你从未编辑过它**且它由 Apothem 创建时，**卸载才移除它。** 移除前先保存备份。来自早期版本且未编辑的文件，在安装记录表明由 Apothem 写入时才算数。没有记录时，只移除与当前模板完全一致的副本。
+- **只有当你从未编辑过它**且它由 Apothem 创建时，**卸载才移除它。** 移除前先保存备份。没有记录时，只移除与当前模板完全一致的副本。
 
 ## 问题与解决办法
 

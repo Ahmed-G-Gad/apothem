@@ -1213,7 +1213,7 @@ def _iter_phase_folders(root: Path, suite_name: str | None = None) -> list[Path]
     A phase folder is a direct child of ``{plans}/{suite}/phases/`` whose name
     matches the canonical ``NN-kebab-topic`` shape, where ``{plans}`` is the
     ``.apothem/plans/`` tree. Suites without a ``phases`` directory are skipped silently — only
-    initialised suites contribute. When ``suite_name`` is given, only that
+    initialized suites contribute. When ``suite_name`` is given, only that
     suite's phase folders are returned; otherwise every suite is swept.
     """
     plans_dir = root / _PLANS_RELPATH

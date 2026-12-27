@@ -2,7 +2,7 @@
 title: "卸载"
 description: "移除 Apothem，并清理各工具的配置。"
 machineTranslated: true
-sourceHash: "7cacdec9360580d8"
+sourceHash: "8af68b7e167c95f4"
 ---
 
 先移除每个工具的配置，再移除 Apothem 本身。
@@ -28,7 +28,7 @@ apothem uninstall --harness all --project /path/to/project --yes
 | 1. Claude Code 插件 | 在 Claude Code 中运行 `/plugin uninstall apothem@apothem`，再运行 `/plugin marketplace remove apothem` 移除插件市场条目。 |
 | 2. npx | 没有安装任何东西。`npm cache clean --force` 清除缓存的副本。 |
 | 3. 安装脚本 | 运行[卸载脚本](#卸载脚本)。 |
-| 4. VS Code 系列扩展 | 在命令面板中运行 **Apothem: Uninstall**，再运行 `code --uninstall-extension ahmed-g-gad.apothem-vscode`（用早期 `apothem.vsix` 安装的副本则是 `ahmed-g-gad.apothem`），或在扩展视图中移除。它通过 npx 运行，所以缓存按第 2 行清除。 |
+| 4. VS Code 系列扩展 | 在命令面板中运行 **Apothem: Uninstall**，再运行 `code --uninstall-extension ahmed-g-gad.apothem-vscode`，或在扩展视图中移除。它通过 npx 运行，所以缓存按第 2 行清除。|
 | 5–7. 命令行扩展和插件 | 用宿主工具移除：第 5 和第 6 项用下面的命令，第 7 项用插件浏览器。 |
 | 8. 源码检出目录 | 删除该克隆。 |
 
@@ -59,7 +59,7 @@ Apothem 的源码会保留，除非加上 `--remove-source`（`-RemoveSource`）
 
 - 你的配置档案 `~/.config/apothem/profile.yaml`。需要手动删除。
 - 你在工具配置文件夹中新增或编辑过的文件，以及你在共享设置文件中自己的条目，例如权限规则、MCP 服务器和钩子。
-- `<project>/.apothem/plans/`（或旧版的 `<project>/.plans/`）下的计划。
+- `<project>/.apothem/plans/`下的计划。
 - `memory/`、`contexts/` 和 `learning/` 文件夹（当安装在同一位置的另一个工具还在使用它们时）。最后一个工具移除时，它们会先复制到 `~/.apothem/backups/`，然后移除。
 - 安装前就已存在的文件夹，或仍包含文件的文件夹。安装时创建的空文件夹会被移除。
 
@@ -72,6 +72,6 @@ Apothem 的源码会保留，除非加上 `--remove-source`（`-RemoveSource`）
 有两种情况需要先做一步：
 
 - **某个文件含有 Apothem 无法理清的标记行**。按警告中的[带编号的修复步骤](/docs/install/troubleshooting#follow-a-numbered-fix)操作。不要为了保留自己的标记行而删除 Apothem 区块：否则下一次卸载会把你的内容移除。
-- **安装没有记录，或记录由更早的发布版本生成**。先复制出你编辑过的任何列出文件，运行 `apothem update --harness <name>`，然后重新卸载。
+- **安装没有记录**。先复制出你编辑过的任何列出文件，运行 `apothem update --harness <name>`，然后重新卸载。
 
 [卸载没有完成](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)解释了每条消息和退出码。

@@ -342,7 +342,7 @@ class TestStrictDetection:
 
 
 class TestFailOpen:
-    """Fail-open behaviour on malformed input.
+    """Fail-open behavior on malformed input.
 
     Covers a none payload, a missing tool input, a non-list questions field, an
     option lacking a label, and garbage on stdin — each yielding an empty or
@@ -366,7 +366,7 @@ class TestFailOpen:
                 "questions": [{"multiSelect": False, "options": [{}, {"label": "B"}]}]
             }
         }
-        # Should not raise; one labelled option => no nudge (< 2 substantive).
+        # Should not raise; one labeled option => no nudge (< 2 substantive).
         result = aqv.validate_payload(payload)
         assert isinstance(result, aqv.ValidationResult)
 
@@ -383,7 +383,7 @@ class TestFailOpen:
 
 
 class TestMainStdin:
-    """Process-level entry point behaviour over stdin.
+    """Process-level entry point behavior over stdin.
 
     Covers the advisory additional context and the strict deny.
     """

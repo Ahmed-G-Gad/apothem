@@ -34,7 +34,7 @@
 
 | File | Purpose |
 |------|---------|
-| `synthesize_drift.py` | Synthesise the eight drift-scan outputs into a single findings document. |
+| `synthesize_drift.py` | Synthesize the eight drift-scan outputs into a single findings document. |
 
 ## Render
 

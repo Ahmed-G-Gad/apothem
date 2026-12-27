@@ -39,7 +39,7 @@ def make_git(table: dict[tuple[str, ...], GitResult]) -> Callable[..., GitResult
 
 
 class TestReleaseTagRecognition:
-    """Recognising a release tag.
+    """Recognizing a release tag.
 
     Covers acceptance of a pure SemVer ``v`` tag and rejection of prereleases
     and non-tags, so an update never targets an unreleased ref.
@@ -352,7 +352,7 @@ class TestApply:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers the read-only default not applying even when behind, the apply flag
     invoking the update, check-only reporting informationally with a zero exit,

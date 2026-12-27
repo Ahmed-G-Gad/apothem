@@ -31,7 +31,7 @@ workflows and not others:
 Limits: only workflow files are scanned (not composite actions under
 ``.github/actions``), and only backslash line continuations are joined, so a
 PowerShell backtick continuation, a heredoc, or a requirement read from a shell
-variable is not recognised. The scan is line-oriented and does not read the
+variable is not recognized. The scan is line-oriented and does not read the
 ``shell:`` of a step, so rule (c) also holds PowerShell lines to the bash rule,
 which keeps them consistent with their bash siblings.
 

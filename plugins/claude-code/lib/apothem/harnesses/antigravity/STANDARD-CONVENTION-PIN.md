@@ -87,7 +87,7 @@
 
 - Rules: every `.md` file inside a `rules/` directory must start with YAML
   frontmatter declaring a valid `trigger` (`always_on`, `model_decision`,
-  `glob`, or `manual`); a file without one, or with an unrecognised value, is
+  `glob`, or `manual`); a file without one, or with an unrecognized value, is
   silently discarded. `model_decision` requires `description`; `glob` requires
   `globs` (a comma-separated string, not a YAML array; the singular `glob` key
   is also accepted). The Antigravity CLI activates the rules packaged under

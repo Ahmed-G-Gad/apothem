@@ -2,7 +2,7 @@
 title: "제거"
 description: "Apothem을 제거하고 하니스 구성을 정리합니다."
 machineTranslated: true
-sourceHash: "7cacdec9360580d8"
+sourceHash: "8af68b7e167c95f4"
 ---
 
 먼저 각 하니스의 구성을 제거하고, 그다음에 Apothem 자체를 제거합니다.
@@ -30,7 +30,7 @@ apothem uninstall --harness all --project /path/to/project --yes
 | 1. Claude Code 플러그인 | Claude Code 안에서 `/plugin uninstall apothem@apothem`을 실행한 뒤, 목록에서 빼려면 `/plugin marketplace remove apothem`을 실행합니다. |
 | 2. npx | 설치된 것이 없습니다. `npm cache clean --force`가 캐시된 사본을 지웁니다. |
 | 3. 설치 스크립트 | [제거 스크립트](#제거-스크립트)를 실행합니다. |
-| 4. VS Code 계열 확장 | 명령 팔레트에서 **Apothem: Uninstall**을 실행한 다음 `code --uninstall-extension ahmed-g-gad.apothem-vscode`(이전 `apothem.vsix`로 설치한 사본은 `ahmed-g-gad.apothem`)를 실행하거나, Extensions 보기에서 제거합니다. npx를 통해 실행되므로 2행의 방법으로 캐시를 지웁니다. |
+| 4. VS Code 계열 확장 | 명령 팔레트에서 **Apothem: Uninstall**을 실행한 다음 `code --uninstall-extension ahmed-g-gad.apothem-vscode`를 실행하거나, Extensions 보기에서 제거합니다. npx를 통해 실행되므로 2행의 방법으로 캐시를 지웁니다. |
 | 5–7. 명령줄 확장과 플러그인 | 호스트 도구를 씁니다. 5와 6은 아래 명령, 7은 플러그인 브라우저를 사용합니다. |
 | 8. 체크아웃 | 클론을 삭제합니다. |
 
@@ -73,7 +73,7 @@ pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\uninstall.ps1" -Harness 
 - 프로필 `~/.config/apothem/profile.yaml`. 직접 삭제하세요.
 - 하니스 폴더에 여러분이 추가하거나 수정한 파일, 그리고 공유 설정 파일에 있는 여러분의
   항목(권한 규칙, MCP 서버, 훅 등).
-- `<project>/.apothem/plans/`(또는 이전 방식의 `<project>/.plans/`) 아래의 계획.
+- `<project>/.apothem/plans/` 아래의 계획.
 - `memory/`, `contexts/`, `learning/` 폴더. 같은 위치에 설치된 다른 하니스가 이 폴더를
   쓰는 동안에는 남습니다. 마지막 하니스까지 없어지면 `~/.apothem/backups/`로 복사한 뒤
   제거합니다.
@@ -95,8 +95,8 @@ pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\uninstall.ps1" -Harness 
   [번호가 매겨진 해결 절차](/docs/install/troubleshooting#follow-a-numbered-fix)를
   따르세요. 여러분의 마커 줄을 남기려고 Apothem의 블록을 삭제하지 마세요. 다음 제거
   때 여러분의 마커 줄이 제거됩니다.
-- **설치 기록이 없거나 이전 릴리스가 설치한 경우.** 목록에 나온 파일 중 수정한 것이
-  있으면 복사해 두고, `apothem update --harness <name>`을 실행한 다음 다시 제거하세요.
+- **설치 기록이 없는 경우.** 목록에 나온 파일 중 수정한 것이 있으면 복사해 두고, `apothem update --harness <name>`을
+  실행한 다음 다시 제거하세요.
 
 [제거가 끝나지 않았을 때](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)는
 모든 메시지와 종료 코드를 설명합니다.

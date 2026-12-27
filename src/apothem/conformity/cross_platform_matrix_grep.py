@@ -12,7 +12,7 @@ validator never lags the project's own declared support matrix behind a
 hardcoded list. The validator parses the workflow YAML, walks every job's
 ``strategy.matrix`` block, and reports drift on five named classes:
 ``workflow-absent`` (informational pass when the workflow has not yet been
-materialised), ``strategy-matrix-absent``, ``os-missing``,
+materialized), ``strategy-matrix-absent``, ``os-missing``,
 ``python-version-missing``, and ``matrix-cell-count-mismatch``.
 
 Detection strategy. The validator searches ``<root>/.github/workflows/``
@@ -25,7 +25,7 @@ is absent), enumerates every job's ``strategy.matrix``, and verifies
 the required OS and Python axes plus the expected cell product. OS-axis
 matching accepts both the ``-latest`` alias and versioned runner labels
 (``ubuntu-24.04``, ``macos-15``, ``windows-2025``), so a pinned-image
-matrix is recognised as covering its OS family. ``exclude`` is not read: a
+matrix is recognized as covering its OS family. ``exclude`` is not read: a
 cell the matrix excludes must run in ``ci.yml``, which
 ``tests/scripts/test_ci_matrix_split.py`` checks.
 """
@@ -239,7 +239,7 @@ def _os_family_present(required: str, seen: set[str]) -> bool:
 
     Accepts the ``-latest`` alias and any versioned image of the same family
     (``ubuntu-24.04`` credits ``ubuntu-latest``), so a pinned-image matrix is
-    recognised as covering its OS.
+    recognized as covering its OS.
     """
     if required in seen:
         return True
@@ -420,7 +420,7 @@ def check(root: Path) -> GrepResult:
             )
     if workflow is None or content is None:
         # Workflow-absent is informational tolerance: the canonical
-        # ci-matrix.yml may not yet be materialised. Pass cleanly with
+        # ci-matrix.yml may not yet be materialized. Pass cleanly with
         # the informational field set so callers can distinguish.
         return GrepResult(
             grep=GREP_NAME,

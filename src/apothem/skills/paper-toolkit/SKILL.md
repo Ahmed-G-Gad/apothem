@@ -27,7 +27,7 @@ The user supplies one or more papers, or a draft, and asks for a note on a paper
 - **Not source discovery.** Finding papers belongs to `/research --depth light` or `agents/research-scout.md`. When a request asks to find papers, the skill by default dispatches the `research-scout` subagent through the Agent tool, so search results stay out of the main thread, and uses its report. For a single narrow lookup, or where no subagent can start, it searches inline and says so in the report. `related` mode never searches.
 - **Not a synthesis of loose documents.** Reconciling several documents into one cited synthesis is `skills/knowledge-wiki/SKILL.md` with `--mode synthesize`.
 - **Not a knowledge base.** Filing a paper into a project wiki is `skills/knowledge-wiki/SKILL.md`; picking one approach among several is `skills/decision-matrix/SKILL.md`.
-- **Not a referee review.** A scored review with a verdict, a venue profile, or a recommendation on a scale is `commands/research-review.md`, which also takes a paper outside any suite through its `--paper` mode. The critique here is the author's own pre-submission reading: it gives no verdict and no score, and is labelled a model-assisted reading.
+- **Not a referee review.** A scored review with a verdict, a venue profile, or a recommendation on a scale is `commands/research-review.md`, which also takes a paper outside any suite through its `--paper` mode. The critique here is the author's own pre-submission reading: it gives no verdict and no score, and is labeled a model-assisted reading.
 - **When not to use.** A referee review belongs to research-review; a full research pipeline to research; reference checking to the citation-auditor agent; combining loose files to knowledge-wiki's synthesize mode.
 
 ## Workflow
@@ -83,7 +83,7 @@ The user supplies one or more papers, or a draft, and asks for a note on a paper
 
 1. Take the identifiers (DOI, biomedical-index identifier, arXiv identifier, ISBN, or landing-page address) from the request or a named list, and the bibliography file they will join when there is one, so its key scheme and venue-name form carry over. With no file, ask for both.
 2. Resolve each identifier through the scholarly index tool the host grants, or the host's fetch capability, and open the record. Choose the entry type from the record's own type, and copy every field from the record. A blank field is `missing`, `inapplicable`, or `unassigned`; none is filled from memory.
-3. Write the entries in the normalised form in the guide and print them; they go into a file only when the user asks. An identifier that does not resolve gets no entry and is listed as unresolved with the reason.
+3. Write the entries in the normalized form in the guide and print them; they go into a file only when the user asks. An identifier that does not resolve gets no entry and is listed as unresolved with the reason.
 4. Report the record opened for each entry, the state of each blank field, and the flags. The basis of every entry is `record only`, or `user-supplied` for an unpublished manuscript.
 
 ## Return Contract
@@ -96,7 +96,7 @@ The user supplies one or more papers, or a draft, and asks for a note on a paper
 | `critique` | The model-assisted label, strengths, the tagged questions and the ranked changes within their settings, the criteria table when criteria text was supplied, and what was not judged |
 | `novelty` | The contribution as stated, the search record, the closest items with their basis, a verdict per contribution, reworded novelty sentences, and the likely reviewer questions |
 | `style` | Findings by check ID with the entries involved, checks skipped and why, lookups made and what each sent, and counts |
-| `entries` | The entries in the normalised form, a table of key, identifier, record opened, entry type with the record type behind it, blank-field states, and flags, the unresolved identifiers with reasons, and the lookups made |
+| `entries` | The entries in the normalized form, a table of key, identifier, record opened, entry type with the record type behind it, blank-field states, and flags, the unresolved identifiers with reasons, and the lookups made |
 
 Every output names each paper it relies on with its basis. An output that leaves out a basis, a skipped check, or an unread paper is non-conformant.
 

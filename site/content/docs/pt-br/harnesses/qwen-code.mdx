@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "O que o Apothem configura para o Qwen Code: configurações, hooks, instruções, comandos, skills e subagentes em ~/.qwen, as opções de coautoria e o que uma atualização apaga."
 machineTranslated: true
-sourceHash: "6ed37607646c6cac"
+sourceHash: "3fc6a28499d4ae66"
 ---
 
 O Qwen Code, da Alibaba Cloud, recebe configurações com hooks, um arquivo de instruções,
@@ -45,10 +45,7 @@ apothem install --harness qwen-code
   `AGENTS.md` por padrão, e a instalação não mexe nessa lista. Se você definir
   `context.fileName`, o seu valor substitui a lista; a instalação e a desinstalação o
   mantêm.
-- **Se `context.fileName` for `QWEN.md`,** o Qwen Code não lê `AGENTS.md`. Instalações
-  antigas gravavam esse valor. Uma atualização o remove ou repõe o valor que ele havia
-  substituído. Quando nada mostra quem o definiu, a atualização o deixa e exibe uma nota:
-  apague a chave para voltar ao padrão do Qwen Code.
+- **Se `context.fileName` for `QWEN.md`,** o Qwen Code não lê `AGENTS.md`.
 
 **Navegador e área de trabalho:** o controle do navegador e da área de trabalho vem do servidor MCP do fornecedor para Computer Use, que você registra nas suas configurações (Node.js 22 ou posterior).
 

@@ -2,7 +2,7 @@
 title: "verify"
 description: "مرجع سطر الأوامر للأمر apothem verify."
 machineTranslated: true
-sourceHash: "a4aa1bfd9caf6711"
+sourceHash: "8b993fab5da5e1d8"
 ---
 
 يتحقّق من أن ما ثبّته Apothem لمساعد برمجي موجود وصالح. يخرج بالرمز 0
@@ -51,7 +51,7 @@ apothem verify --harness NAME|all [--profile PATH] [--project PATH]
 | --- | --- |
 | مفقود | شغِّل [`install`](/docs/cli-reference/install). |
 | لم يكتبه Apothem، ويحمل اسم مهارة من Apothem | أعد تسمية مجلدك أو انقله، ثم شغِّل [`update`](/docs/cli-reference/update). |
-| لا يستطيع Apothem إثبات أنه كتبه: أنشأتَه أو عدّلتَه، أو لم يسجّل إصدار سابق ملفاته | لتحتفظ به، اتركه مكانه؛ ويظل الفحص يفشل. ولاستعمال نسخة Apothem، انقله خارج مجلد المهارات، ثم شغِّل `update` لذلك المساعد البرمجي، مع `--project` للمساعد على مستوى المشروع. |
+| لا يستطيع Apothem إثبات أنه كتبه: أنشأتَه أو عدّلتَه | لتحتفظ به، اتركه مكانه؛ ويظل الفحص يفشل. ولاستعمال نسخة Apothem، انقله خارج مجلد المهارات، ثم شغِّل `update` لذلك المساعد البرمجي، مع `--project` للمساعد على مستوى المشروع. |
 
 `--harness all` يتخطّى `exclude_harnesses` في الملف التعريفي، كما يفعل `install`. وتأتي
 من `--profile`، وإلا فمن الملف التعريفي الافتراضي. وإذا كان هذا مفقودًا

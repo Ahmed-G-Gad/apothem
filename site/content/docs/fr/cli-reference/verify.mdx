@@ -2,7 +2,7 @@
 title: "verify"
 description: "Référence CLI de la commande apothem verify."
 machineTranslated: true
-sourceHash: "a4aa1bfd9caf6711"
+sourceHash: "8b993fab5da5e1d8"
 ---
 
 Vérifiez que ce qu'Apothem a installé pour un harnais est présent et valide. La
@@ -56,7 +56,7 @@ Quand un dossier de skill échoue, une ligne `Note:` indique de quel cas il s'ag
 | --- | --- |
 | Absent | Exécutez [`install`](/docs/cli-reference/install). |
 | Non écrit par Apothem, sous le nom d'un skill d'Apothem | Renommez ou déplacez votre dossier, puis exécutez [`update`](/docs/cli-reference/update). |
-| Apothem ne peut pas prouver l'avoir écrit : vous l'avez créé ou modifié, ou une version antérieure n'a pas enregistré ses fichiers | Pour le garder, laissez-le là ; la vérification continue d'échouer. Pour utiliser la version d'Apothem, sortez-le du dossier des skills, puis exécutez `update` pour ce harnais, avec `--project` pour un harnais de projet. |
+| Apothem ne peut pas prouver l'avoir écrit : vous l'avez créé ou modifié | Pour le garder, laissez-le là ; la vérification continue d'échouer. Pour utiliser la version d'Apothem, sortez-le du dossier des skills, puis exécutez `update` pour ce harnais, avec `--project` pour un harnais de projet. |
 
 `--harness all` ignore les `exclude_harnesses` du profil, comme le fait `install`.
 Ils proviennent de `--profile`, ou sinon du profil par défaut. Si ce dernier

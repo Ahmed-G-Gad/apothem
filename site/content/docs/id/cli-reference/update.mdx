@@ -2,7 +2,7 @@
 title: "update"
 description: "Referensi CLI untuk perintah apothem update."
 machineTranslated: true
-sourceHash: "44dcc166ae826184"
+sourceHash: "6dfb146566b0cfc9"
 ---
 
 Menulis ulang konfigurasi sebuah harness dari profil Anda saat ini. Jalankan setelah
@@ -34,12 +34,11 @@ Halaman ini membahas perbedaannya.
   disentuh.
 - **Berkas yang tidak ada lagi di rilis ini.** Pembaruan mencadangkan dan membuang
   perintah, skill, subagen, aturan, atau berkas pendukung yang ditulis rilis sebelumnya,
-  jika catatan instalasi menunjukkan bahwa Apothem menulisnya dan isinya tidak berubah. `rollback`
-  tidak mengembalikannya, dan `--dry-run` serta
-  [`diff`](/docs/cli-reference/diff) tidak mencantumkannya. Salinan yang Anda ubah tetap
-  ada disertai peringatan, begitu juga salinan dari rilis yang tidak mencatat SHA-256: buang
-  secara manual jika Anda tidak menginginkannya lagi. Di folder home bersama, salinan itu tetap ada
-  sampai instalasi terakhir yang mencantumkannya diperbarui atau dicopot.
+  jika catatan instalasi menunjukkan bahwa Apothem menulisnya dan isinya tidak berubah.
+  `rollback` mengembalikannya. `--dry-run` dan [`diff`](/docs/cli-reference/diff) tidak
+  mencantumkannya. Salinan yang Anda ubah tetap ada disertai peringatan: buang secara
+  manual jika Anda tidak menginginkannya lagi. Di folder home bersama, salinan itu tetap
+  ada sampai instalasi terakhir yang mencantumkannya diperbarui atau dicopot.
 
 Folder skill di direktori home Anda yang tidak ditulis Apothem, atau tidak bisa
 dibuktikan ditulis Apothem, dilewati dengan peringatan yang menyebutkan cara memperbaikinya (lihat

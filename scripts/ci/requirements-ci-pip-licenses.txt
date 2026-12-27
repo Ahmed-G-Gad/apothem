@@ -1,4 +1,4 @@
-# Hash-locked requirements for CI: pip-licenses, the licence inventory tool, and
+# Hash-locked requirements for CI: pip-licenses, the license inventory tool, and
 # its closure.
 # Installed by license-audit.yml. Install command:
 #   python -m pip install --require-hashes -r scripts/ci/requirements-ci-pip-licenses.txt

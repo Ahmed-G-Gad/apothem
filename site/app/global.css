@@ -7,8 +7,8 @@
 @source '../node_modules/fumadocs-ui/dist/**/*.js';
 
 /*
- * The colours. The brand mark is a regular hexagon with its apothem, the line from the
- * centre to the middle of an edge, drawn in emerald, and the three colour families are
+ * The colors. The brand mark is a regular hexagon with its apothem, the line from the
+ * center to the middle of an edge, drawn in emerald, and the three color families are
  * named after its parts:
  *
  *   - apothem (emerald): the accent line
@@ -73,7 +73,7 @@
     --card-foreground: oklch(0.2077 0.0398 265.75); /* slate-900 */
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.2077 0.0398 265.75);
-    /* emerald-700 #047857 is the accent text colour on light surfaces: 5.2:1 on
+    /* emerald-700 #047857 is the accent text color on light surfaces: 5.2:1 on
        slate-50, so emerald text clears WCAG AA 4.5:1 on the page, on the 10%
        primary wash of the active sidebar item and on the secondary surface
        behind inline code; white-on-emerald labels reach 5.5:1.
@@ -93,7 +93,7 @@
        above the 3:1 non-text contrast floor. */
     --ring: oklch(0.596 0.1274 163.23);
 
-    /* Fumadocs' own colours, set to the light theme's. */
+    /* Fumadocs' own colors, set to the light theme's. */
     --color-fd-background: var(--background);
     --color-fd-foreground: var(--foreground);
     --color-fd-muted: var(--muted);
@@ -133,7 +133,7 @@
     --input: oklch(0.3567 0.037 265.74);
     --ring: oklch(0.7729 0.1535 163.22); /* emerald-400 */
 
-    /* Fumadocs' own colours, set to the dark theme's. */
+    /* Fumadocs' own colors, set to the dark theme's. */
     --color-fd-background: var(--background);
     --color-fd-foreground: var(--foreground);
     --color-fd-muted: var(--muted);
@@ -197,7 +197,7 @@
 
   /*
    * The soft glow behind the mark on the landing and 404 pages, in the theme's
-   * --primary colour. It is decoration, so the markup carries aria-hidden.
+   * --primary color. It is decoration, so the markup carries aria-hidden.
    */
   .apothem-glow {
     background-image: radial-gradient(
@@ -302,7 +302,7 @@
 
   /*
    * Honor a reduced-motion preference (WCAG 2.3.3). The hero backdrop is a
-   * static gradient, but the colour/opacity transitions on links, buttons,
+   * static gradient, but the color/opacity transitions on links, buttons,
    * and badges are motion; collapse them to near-instant for visitors who ask
    * for reduced motion.
    */

@@ -238,17 +238,6 @@ PYTHONPATH=src python -m apothem verify --harness claude-code
 
 ## Updating
 
-> [!WARNING]
-> **Updating from an earlier release? Save your backups first.** In earlier
-> releases (the changelog names them), every `apothem install` and
-> `apothem update` removed some folders that hold your own files (your
-> Claude Code slash commands and hook scripts, Codex `.rules` files, and
-> others), after copying them to `~/.apothem/backups/`. Most of those
-> releases keep only the newest 10 backup sets per harness. Before you run
-> Apothem again, copy `~/.apothem/backups/` somewhere else. The
-> [changelog](https://apothem.ahmedgad.com/docs/changelog/#data-loss-in-earlier-releases-recover-your-files)
-> lists every affected folder and the recovery steps.
-
 First get the new release, the way you installed:
 
 | You installed with | Do this |

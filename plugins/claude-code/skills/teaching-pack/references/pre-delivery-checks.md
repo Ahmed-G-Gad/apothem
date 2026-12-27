@@ -39,7 +39,7 @@ with the reason. A check that was not run is never reported as passed.
 
 ## 5. Examples
 
-- The arithmetic status is labelled on every example.
+- The arithmetic status is labeled on every example.
 - Each hand-computed example is recomputed by a second route, for instance a
   different order of operations or by substituting the result back; the second
   route's outcome is noted. An example whose two routes disagree is repaired

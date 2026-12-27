@@ -19,7 +19,7 @@ canonical plan-suite template and the meta-pipeline-tracking variant:
 - **Tracker** — a table under ``## Pipeline Tracker`` *or* ``## Phase Tracker``;
   the row whose status cell is marked ``NEXT`` supplies its first ``/plan-*``
   token.
-- **Next action** — the Resumption Contract field labelled "Next action",
+- **Next action** — the Resumption Contract field labeled "Next action",
   written either as a ``- **Next action (imperative):** Run `/plan-X``` bullet
   or as a ``**Next action:** ...`` field. The extraction is bounded to that one
   field so a ``/plan-*`` token in a later field or in ``### Active Decisions``

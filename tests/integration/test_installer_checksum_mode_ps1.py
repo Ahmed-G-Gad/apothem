@@ -192,7 +192,7 @@ def _plain(output: str) -> str:
     """Return installer output as single-spaced words, as a reader sees them.
 
     ``Write-Fail`` writes an error record. PowerShell renders it in its concise
-    error view, which colours the text and wraps it at the console width behind
+    error view, which colors the text and wraps it at the console width behind
     a ``|`` gutter, so a long message can be split across lines (the macOS
     runner wraps at 80 columns).
     """

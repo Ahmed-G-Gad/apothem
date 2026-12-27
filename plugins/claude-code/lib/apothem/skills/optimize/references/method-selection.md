@@ -18,8 +18,8 @@ Reference for the [`optimize`](../SKILL.md) skill, steps 3 to 5. Choose the meth
 | Linear | Simplex | Interior-point, or a first-order method when very large | Simplex or interior-point with a duality gap | First-order method to the gap tolerance |
 | Quadratic (convex) | Active-set or interior-point | Interior-point or first-order | Interior-point | First-order |
 | Conic | Interior-point | Interior-point or first-order | Interior-point | First-order |
-| Mixed-integer | Branch-and-bound with cuts | Branch-and-bound with a good formulation and a heuristic start | Branch-and-bound to the gap tolerance | Large neighbourhood search or a metaheuristic, with a bound when one is cheap |
-| Routing, scheduling, packing | Constraint programming or MIP | Metaheuristics and large neighbourhood search | MIP or constraint programming, often only for small cases | Metaheuristics |
+| Mixed-integer | Branch-and-bound with cuts | Branch-and-bound with a good formulation and a heuristic start | Branch-and-bound to the gap tolerance | Large neighborhood search or a metaheuristic, with a bound when one is cheap |
+| Routing, scheduling, packing | Constraint programming or MIP | Metaheuristics and large neighborhood search | MIP or constraint programming, often only for small cases | Metaheuristics |
 | Nonlinear smooth | Gradient-based local method | Gradient-based with multiple starts | Convex: the local method; nonconvex: global branch-and-bound, small only | Multi-start local search |
 | Black-box, cheap evaluations | Pattern search, evolutionary methods | Evolutionary and swarm methods | Not available in general | Metaheuristics |
 | Black-box, expensive evaluations | Surrogate (model-based) search | Surrogate search with batched evaluations | Not available in general | Surrogate search |
@@ -35,7 +35,7 @@ Reference for the [`optimize`](../SKILL.md) skill, steps 3 to 5. Choose the meth
 - **Dynamic programming.** Exact when the problem splits into stages whose best answers combine; memory grows with the number of states.
 - **Constraint programming.** Strong for scheduling and timetabling with many logical rules; proves infeasibility well.
 - **First-order methods.** Gradient-style updates on very large linear and quadratic models; fast per iteration and suited to a GPU, with lower accuracy per unit of time than interior-point on small models.
-- **Local search family.** Hill climbing, simulated annealing, tabu search, and large neighbourhood search improve a solution by small or structured moves. Simple, strong, and the usual first heuristic to try.
+- **Local search family.** Hill climbing, simulated annealing, tabu search, and large neighborhood search improve a solution by small or structured moves. Simple, strong, and the usual first heuristic to try.
 - **Population methods.** Evolutionary, genetic, swarm, and ant-colony methods keep many candidates at once. Useful on rugged landscapes and for multi-objective fronts; they need more evaluations. To tell whether a named method is new or a known family under another name, and how to repair one that stagnates, read `skills/metaheuristic-architect/references/deconstruction-and-taxonomy.md` and `skills/metaheuristic-architect/references/diagnostics-and-remediation.md`.
 - **Surrogate methods.** Fit a cheap model of the objective from the evaluations so far and choose the next point where the model predicts gain or is most uncertain. Use when each evaluation is costly.
 - **Decomposition.** Column generation, Benders, and Lagrangian methods split a large structured model into a master problem and subproblems.
@@ -80,5 +80,5 @@ Check each feature in the chosen solver's current documentation before relying o
 
 1. Look for a solver the project already depends on (its manifest, lockfile, or existing model code), per `rules/host-discovery.md`.
 2. Check that it supports the class and method chosen above, from its current documentation.
-3. When none fits, list candidates by class support, licence terms the user can accept, and hardware needs, and ask the user before anything is installed.
+3. When none fits, list candidates by class support, license terms the user can accept, and hardware needs, and ask the user before anything is installed.
 4. Keep the model independent of the solver where the project's language makes that cheap, so a second solver can check the first.

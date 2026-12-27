@@ -21,7 +21,7 @@ from apothem.conformity import _grep_base
 
 @dataclass(frozen=True)
 class _Finding:
-    """A minimal finding shape for the root-result serialisation test."""
+    """A minimal finding shape for the root-result serialization test."""
 
     where: str
     detail: str
@@ -197,7 +197,7 @@ def test_root_api_mirrors_existing_root_standalone_shape() -> None:
     """The base payload matches a live root-standalone's payload shape.
 
     ``no_toplevel_docs_grep`` is one of the n-z root standalones the base is
-    modelled on; its ``to_json`` keys must be exactly the base's keys so a later
+    modeled on; its ``to_json`` keys must be exactly the base's keys so a later
     migration is a drop-in.
     """
     import json

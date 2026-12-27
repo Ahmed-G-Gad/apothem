@@ -1,4 +1,4 @@
-"""Unit tests for the drift synthesiser.
+"""Unit tests for the drift synthesizer.
 
 ``apothem.audit.synthesize_drift`` aggregates the per-scanner drift JSON
 outputs from an ``--audit-dir`` into one findings document. This test

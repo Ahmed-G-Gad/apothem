@@ -1,11 +1,11 @@
 ---
 alwaysApply: true
-description: "Apothem governance and convention surface for the CodeBuddy harness — applied every session to honour project-wide engineering discipline."
+description: "Apothem governance and convention surface for the CodeBuddy harness — applied every session to honor project-wide engineering discipline."
 ---
 
 # Apothem — CodeBuddy Bootstrap
 
-This file is materialised by `apothem install --harness codebuddy --project <path>` and lands at `<project>/.codebuddy/rules/apothem-rules.md`, the project rules folder CodeBuddy Code loads per <https://www.codebuddy.ai/docs/cli/memory#modular-rules-with-codebuddy-rules>. It is a dedicated Apothem rules file: it never clobbers user-authored rules in the same directory.
+This file is materialized by `apothem install --harness codebuddy --project <path>` and lands at `<project>/.codebuddy/rules/apothem-rules.md`, the project rules folder CodeBuddy Code loads per <https://www.codebuddy.ai/docs/cli/memory#modular-rules-with-codebuddy-rules>. It is a dedicated Apothem rules file: it never clobbers user-authored rules in the same directory.
 
 ## What Apothem governs in this project
 

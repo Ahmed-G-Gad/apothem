@@ -715,7 +715,7 @@ _ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
 
 def _plain(output: str) -> str:
-    """PowerShell's error view colours and wraps a message behind a ``|``
+    """PowerShell's error view colors and wraps a message behind a ``|``
     gutter; return its words single-spaced."""
     words = _ANSI_ESCAPE.sub("", output).split()
     return " ".join(word for word in words if word != "|")

@@ -2,7 +2,7 @@
 
 A model picks a skill from its description alone. When two model-invocable
 skills both match a request, each description names the sibling that owns
-the neighbouring case, so the choice does not depend on which one the model
+the neighboring case, so the choice does not depend on which one the model
 reads first. A wildcard such as ``research-*`` names no skill the model can
 match, so a routing target is always a whole catalog name.
 """

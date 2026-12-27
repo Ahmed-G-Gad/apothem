@@ -25,7 +25,7 @@ Output-style frontmatter carries two required fields, the floor the conformity g
 - `name` — the human-readable style name shown in `/output-style`.
 - `description` — one-line statement of the style's posture.
 
-Every shipped style also sets `keep-coding-instructions: true`. A style changes how work is presented, not how engineering work is done, so the host's built-in software-engineering instructions (scoping changes, writing comments, verifying work) stay on. A host that honours this key drops those instructions when the key is absent, because its default is `false`.
+Every shipped style also sets `keep-coding-instructions: true`. A style changes how work is presented, not how engineering work is done, so the host's built-in software-engineering instructions (scoping changes, writing comments, verifying work) stay on. A host that honors this key drops those instructions when the key is absent, because its default is `false`.
 
 [`../schemas/output-style.schema.json`](../schemas/output-style.schema.json) requires the same `name` + `description` floor, types `keep-coding-instructions` as a boolean, and admits `id`, `applies-to`, `version`, and `last-reviewed` as optional extensions. The body after the frontmatter specifies the style's conventions.
 

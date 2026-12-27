@@ -34,13 +34,7 @@ keeps:
   uninstall and every later one, or only the last record when no uninstall
   finished there, with their backups. The record of an
   [unfinished uninstall](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)
-  stays with its install;
-- every backup set that holds a path an earlier release removed whole although
-  it held your own files (the [changelog](/docs/changelog) lists examples), also
-  under a custom `CODEX_HOME`. They stay until you delete them. Such a set may
-  hold the only copy of your files, so check it first. To list them, run
-  `apothem backups prune --keep 1 --dry-run --verbose` and look for
-  `kept (holds a path an earlier release removed)`.
+  stays with its install.
 
 It never deletes a `<timestamp>/profile/` folder, which holds an earlier version of your
 profile, or a `clean-slate-<timestamp>/` folder. Delete those by hand.

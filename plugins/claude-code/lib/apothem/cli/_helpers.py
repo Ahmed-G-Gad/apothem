@@ -396,9 +396,9 @@ def _exclusions_unavailable_entry(
 ) -> dict[str, object]:
     """Build the lifecycle-envelope advisory for dropped harness exclusions.
 
-    ``verify --harness all`` loads the default profile solely to honour
+    ``verify --harness all`` loads the default profile solely to honor
     ``exclude_harnesses``. Falling back to the full registry when that load
-    fails re-creates exactly the false failure the honouring exists to
+    fails re-creates exactly the false failure the honoring exists to
     prevent: an excluded harness is swept, reports its managed targets
     missing, and verify exits non-zero blaming the harness rather than the
     unreadable profile. Silent, that verdict is unattributable.

@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Was Apothem für OpenAI Codex einrichtet: Anweisungen, Hooks, Agenten und gemeinsame Skills, wohin alles kommt, wie man die Skill-Liste erweitert und was das Laden einer Datei verhindern kann."
 machineTranslated: true
-sourceHash: "ad29eb902f31c2cf"
+sourceHash: "5bff4817b73792fd"
 ---
 
 OpenAIs Codex erhält einen Anweisungsblock, Hooks, Agenten in seinem eigenen TOML-Format und
@@ -143,27 +143,8 @@ Sie können auch das Codex-Plugin aus dem Marketplace des Repositorys hinzufüge
 [Der gemeinsame Abschnitt](/docs/harnesses#check-update-and-uninstall) behandelt alle drei. Für
 Codex gilt:
 
-- **Die erste Aktualisierung von einem alten Release** kann die Skill-Ordner in die Form umschreiben, die alle
-  Installationen teilen. Sie sichert sie zuerst, und `apothem rollback --harness codex` stellt sie
-  wieder her.
 - **Eine Deinstallation nimmt die Skills auch anderen Werkzeugen,** es sei denn, eine andere Apothem-Installation
   verwendet sie.
-- **Bei einem eigenen `CODEX_HOME`** haben frühere Releases Kopien neben diesem Ordner abgelegt, in
-  `.agents/skills/` und `.config/apothem/`. Keine Deinstallation entfernt sie. Löschen Sie sie von Hand.
-
-### `.rules`-Dateien wiederherstellen
-
-Frühere Releases haben bei jeder Installation und Aktualisierung das gesamte `~/.codex/rules/` entfernt, Ihre
-`.rules`-Dateien eingeschlossen. Der
-[Changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) nennt sie.
-Jedes hat den Ordner zuerst nach `~/.apothem/backups/<timestamp>/codex/.codex/rules/` kopiert. Dieses
-Release löscht eine solche Kopie nie, ein früheres hat sie aber möglicherweise gelöscht.
-
-1. Kopieren Sie `~/.apothem/backups/` an einen anderen Ort, bevor Sie Apothem erneut ausführen.
-2. Kopieren Sie die `.rules`-Dateien von dort von Hand zurück nach `~/.codex/rules/`.
-3. Führen Sie `apothem update --harness codex` aus.
-
-Verwenden Sie dafür nicht `apothem rollback --install-id`. Es macht die gesamte frühere Installation rückgängig.
 
 Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),
 [Konformitäts-Gate](/docs/harnesses#conformity-gate) und

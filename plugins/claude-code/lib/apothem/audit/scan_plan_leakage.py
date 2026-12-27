@@ -89,7 +89,7 @@ from _scan_lib import (
 
 # Regex families (one per leakage category).
 
-# Stage labels: capitalised, followed by a digit. ``\bPhase\s+\d+\b`` is
+# Stage labels: capitalized, followed by a digit. ``\bPhase\s+\d+\b`` is
 # narrow enough to skip natural-English "phase of the moon" prose.
 _STAGE_LABEL = re.compile(r"\b(?:Phase|Wave|Sprint)\s+\d+[A-Z]?\b")
 
@@ -183,7 +183,7 @@ _NARRATIVE_SUFFIXES = frozenset(
 
 
 def _scan_stage_labels(rel: str, lineno: int, line: str) -> list[Hit]:
-    """Emit hits for capitalised stage labels followed by a number."""
+    """Emit hits for capitalized stage labels followed by a number."""
     hits: list[Hit] = []
     for match in _STAGE_LABEL.finditer(line):
         hits.append(

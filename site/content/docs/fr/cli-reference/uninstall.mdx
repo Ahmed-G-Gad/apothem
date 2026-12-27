@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "Référence CLI de la commande apothem uninstall."
 machineTranslated: true
-sourceHash: "f358a07649bd03e3"
+sourceHash: "ef9eee2303e2f294"
 ---
 
 Supprimez ce qu'Apothem a installé pour un harnais, ou pour tous. Les fichiers que vous avez
@@ -29,8 +29,7 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
 Une installation enregistre le SHA-256 de chaque fichier qu'elle écrit dans le relevé d'installation,
 `~/.apothem/state/<harness>/ledger.jsonl`. Une désinstallation supprime :
 
-- chaque fichier enregistré qui a encore ce contenu, y compris les fichiers qu'une version antérieure a
-  écrits et que cette version ne contient plus ;
+- chaque fichier enregistré qui a encore ce contenu ;
 - le bloc ou les entrées d'Apothem dans un fichier qu'il partage avec vous, comme `AGENTS.md`,
   un fichier de paramètres ou un fichier de hooks, qu'elle sauvegarde d'abord ;
 - les dossiers `memory/`, `contexts/` et `learning/` sous `.apothem/`, quand aucune autre
@@ -54,11 +53,10 @@ avez ajouté ou modifié. Une sauvegarde reste dans `~/.apothem/backups/`.
 
 | Dernier relevé | Ce que fait la désinstallation |
 | --- | --- |
-| Créé par une version antérieure, qui ne listait pas ses fichiers | Supprime chaque fichier dont les octets correspondent à ce qu'écrit cette version. Un fichier qui porte un nom d'Apothem mais diffère reste, et la désinstallation ne se termine pas (code de sortie `2`). Un fichier qui porte un nom qu'Apothem n'écrit jamais est à vous et ne compte pas. |
-| Aucun (le relevé a été supprimé ou annulé par un retour en arrière) | Ne supprime que les lignes d'Apothem dans les fichiers partagés, les dossiers de données et les dossiers d'une ancienne organisation. Le reste demeure, y compris les dossiers partagés du dossier personnel, et la désinstallation ne se termine pas (code de sortie `2`). Une ligne `Note: <harness> - no install record matched` dit ce qu'elle a laissé. |
+| Aucun (le relevé a été supprimé ou annulé par un retour en arrière) | Ne supprime que les lignes d'Apothem dans les fichiers partagés et les dossiers de données. Le reste demeure, y compris les dossiers partagés du dossier personnel, et la désinstallation ne se termine pas (code de sortie `2`). Une ligne `Note: <harness> - no install record matched` dit ce qu'elle a laissé. |
 | Une désinstallation terminée, après laquelle une installation s'est arrêtée avant de pouvoir s'enregistrer | Supprime chaque fichier dont les octets correspondent à ce qu'écrit cette version, sauf dans les dossiers partagés du dossier personnel, et se termine. Supprimez le reste à la main si vous n'en voulez plus. |
 
-Pour terminer les deux premiers cas :
+Pour terminer le premier cas :
 
 1. Copiez tout fichier listé que vous avez modifié ou ajouté. La mise à jour écrase les
    fichiers qu'elle écrit et remplace des dossiers entiers d'Apothem ; elle les sauvegarde sous
@@ -113,12 +111,10 @@ Apothem ne supprime rien à travers un lien symbolique ou une jonction Windows.
   lien et le dossier où il mène, et se termine avec le code `1`. Faites mener le lien vers un dossier
   situé dans votre dossier personnel, ou remplacez-le par le dossier lui-même, puis relancez la
   commande.
-- **Les fichiers propres à Apothem sont derrière le lien.** La plupart des outils les chargent encore :
-  la désinstallation ne se termine donc pas (code de sortie `2`). Remplacez le lien par un vrai dossier
-  qui contient les mêmes fichiers, puis relancez la commande. Pour une installation enregistrée par une
-  version antérieure, tout fichier qui s'y trouve sous un nom d'Apothem compte : suivez donc aussi les
-  étapes ci-dessus. [OpenClaw](/docs/harnesses/open-claw#uninstalling) a sa propre
-  règle.
+- **Les fichiers propres à Apothem sont derrière le lien.** La plupart des outils les
+  chargent encore : la désinstallation ne se termine donc pas (code de sortie `2`).
+  Remplacez le lien par un vrai dossier qui contient les mêmes fichiers, puis relancez
+  la commande. [OpenClaw](/docs/harnesses/open-claw#uninstalling) a sa propre règle.
 - **Seuls vos fichiers, ou des fichiers d'Apothem que vous avez modifiés, sont derrière.** Le lien reste
   avec un avertissement, et la désinstallation se termine.
 
@@ -134,8 +130,6 @@ si aucune autre installation ne l'utilise, et le sauvegarde d'abord.
 - Un outil installé dans deux projets compte comme deux installations.
 - Une installation dont le dossier de projet n'existe plus ne compte pas. La remarque
   la nomme.
-- Une installation faite par une version antérieure, sans relevé de ces dossiers,
-  n'y supprime rien.
 - Si le relevé d'une installation qui pourrait utiliser les dossiers ne peut pas être lu, la
   désinstallation s'arrête avant de supprimer quoi que ce soit. Réparez ou déplacez ce relevé, puis
   relancez la commande.
@@ -178,8 +172,7 @@ Vous pouvez aussi quitter cet état en exécutant `install`, `update` ou `rollba
 supprimant à la main les fichiers restants. Le harnais apparaît comme installé tant qu'il reste
 l'un de ces éléments :
 
-- un fichier entier que l'installation a écrit, tant qu'il est inchangé (pour une installation
-  enregistrée par une version antérieure, tant qu'il est là) ;
+- un fichier entier que l'installation a écrit, tant qu'il est inchangé ;
 - n'importe quel fichier, y compris les vôtres, dans les dossiers où Apothem s'installe sous
   `.apothem` ;
 - un fichier qui contient encore le bloc d'Apothem, ou ses lignes de marqueur à corriger à la main.
@@ -213,10 +206,6 @@ donc encore trouvée après la disparition du lien. Celles-ci ne sont pas trouv�
 celle que vous attendez :
 
 - Une installation enregistrée sous `\\localhost\C$\...` n'est pas trouvée depuis `C:\...`.
-- Une installation qu'une version antérieure a enregistrée deux fois, une fois depuis la ligne de
-  commande et une fois depuis Python à travers un lien, garde le second relevé, et les dossiers
-  partagés du dossier personnel restent pour elle. Supprimez-la depuis Python, avec le dossier écrit
-  comme à l'installation.
 - Quand un lien a été redirigé vers un autre projet, la désinstallation prend l'installation
   qui a le plus de ses fichiers dans ce dossier, ou la plus récente quand les deux en ont
   autant.

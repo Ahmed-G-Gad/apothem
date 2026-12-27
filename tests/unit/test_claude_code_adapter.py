@@ -270,7 +270,7 @@ def _tool_names(value: object) -> set[str]:
 def test_frontmatter_names_task_tools_beside_todowrite() -> None:
     """Every tool list that names TodoWrite also names the Task tools.
 
-    Claude Code disables TodoWrite by default in favour of TaskCreate,
+    Claude Code disables TodoWrite by default in favor of TaskCreate,
     TaskGet, TaskList and TaskUpdate
     (https://code.claude.com/docs/en/tools-reference.md). The skills and agents
     install verbatim into ~/.claude/, so a grant or denial that names only

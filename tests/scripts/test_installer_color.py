@@ -1,4 +1,4 @@
-"""The POSIX installers colour only a terminal, and honour NO_COLOR.
+"""The POSIX installers color only a terminal, and honor NO_COLOR.
 
 The ``bold``/``info``/``ok``/``warn``/``die`` helpers in ``install.sh``,
 ``update.sh`` and ``uninstall.sh`` write ANSI escapes only to a terminal, because

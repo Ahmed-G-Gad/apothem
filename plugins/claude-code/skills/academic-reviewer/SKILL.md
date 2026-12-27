@@ -74,7 +74,7 @@ Never mix Mode A and Mode B, and never silently turn one into the other.
 ### Step 4: Apply the Review Standard
 
 - **Field-native standards.** Never impose an irrelevant checklist. Do not penalize qualitative work for lacking quantitative criteria, or theory for lacking experiments.
-- **Technical correctness is the floor.** Judge the contribution ceiling explicitly (paradigm-shifting, field-advancing, incremental-useful, marginal, or trivial) and let it anchor the verdict. A correct but trivial manuscript does not merit a favourable Tier-1 verdict. A flawed but important one is judged by repairability, not promise.
+- **Technical correctness is the floor.** Judge the contribution ceiling explicitly (paradigm-shifting, field-advancing, incremental-useful, marginal, or trivial) and let it anchor the verdict. A correct but trivial manuscript does not merit a favorable Tier-1 verdict. A flawed but important one is judged by repairability, not promise.
 - **The full inferential chain:** research question, theory, gap, novelty, construct validity, design, sampling, instruments, identification, analysis, validation, benchmarking, reproducibility, ethics, references, visuals, and writing.
 - **The standard that fits the study type,** in its current version and with the right base-plus-extension pairing.
 - **Every substantive criticism** carries evidence, severity, and remediation. When repair needs redesign, new data, new experiments, or resubmission, say so.

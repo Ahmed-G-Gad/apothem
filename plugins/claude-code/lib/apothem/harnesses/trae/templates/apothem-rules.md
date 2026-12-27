@@ -1,11 +1,11 @@
 ---
 alwaysApply: true
-description: "Apothem governance and convention surface for the Trae harness — applied every session to honour project-wide engineering discipline."
+description: "Apothem governance and convention surface for the Trae harness — applied every session to honor project-wide engineering discipline."
 ---
 
 # Apothem — Trae Bootstrap
 
-This file is materialised by `apothem install --harness trae --project <path>` and lands at `<project>/.trae/rules/apothem-rules.md`, a dedicated Apothem rules file inside the current Trae project rules directory per <https://docs.trae.ai/ide/rules>. It sits alongside any rule files the user authors in `.trae/rules/` (and the global rules under `~/.trae/user_rules`) and never clobbers them.
+This file is materialized by `apothem install --harness trae --project <path>` and lands at `<project>/.trae/rules/apothem-rules.md`, a dedicated Apothem rules file inside the current Trae project rules directory per <https://docs.trae.ai/ide/rules>. It sits alongside any rule files the user authors in `.trae/rules/` (and the global rules under `~/.trae/user_rules`) and never clobbers them.
 
 ## What Apothem governs in this project
 

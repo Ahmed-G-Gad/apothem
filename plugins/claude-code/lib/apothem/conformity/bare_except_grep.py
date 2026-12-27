@@ -15,7 +15,7 @@ the parenthesized-tuple form that contains a broad type
 inspects whether the body contains a `raise` statement. A clause that
 catches broadly without re-raising is the canonical violation; bare
 `except:` is always flagged. The `except*` exception-group form
-(PEP 654) is recognised identically to plain `except`.
+(PEP 654) is recognized identically to plain `except`.
 
 Continuation handling. A tuple clause split across physical lines
 (`except (\n    ValueError,\n    Exception,\n):`) is joined onto its

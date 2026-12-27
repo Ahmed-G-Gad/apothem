@@ -2,7 +2,7 @@
 title: "Codex"
 description: "O que o Apothem configura no Codex, da OpenAI: instruções, hooks, agentes e skills compartilhadas, onde vai cada um, como ampliar a lista de skills e o que pode impedir o carregamento de um arquivo."
 machineTranslated: true
-sourceHash: "ad29eb902f31c2cf"
+sourceHash: "5bff4817b73792fd"
 ---
 
 O Codex, da OpenAI, recebe um bloco de instruções, hooks, agentes no formato TOML dele e as
@@ -148,28 +148,7 @@ Apothem. `apothem install --harness codex` continua gravando tudo o que está ne
 [A seção comum](/docs/harnesses#check-update-and-uninstall) cobre as três operações. No
 Codex:
 
-- **A primeira atualização a partir de uma versão antiga** pode regravar as pastas de skills no
-  formato que todas as instalações compartilham. Antes, ela faz backup delas, e
-  `apothem rollback --harness codex` as restaura.
 - **Uma desinstalação também retira as skills de outras ferramentas,** a menos que outra
   instalação do Apothem as use.
-- **Com um `CODEX_HOME` personalizado,** versões anteriores gravavam cópias ao lado dessa
-  pasta, em `.agents/skills/` e `.config/apothem/`. Nenhuma desinstalação as remove. Exclua-as
-  manualmente.
-
-### Recuperar arquivos `.rules`
-
-Versões anteriores removiam todo o `~/.codex/rules/`, incluídos os seus arquivos `.rules`, em
-cada instalação e atualização. O
-[registro de alterações](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) as
-indica. Cada uma copiava antes a pasta para
-`~/.apothem/backups/<timestamp>/codex/.codex/rules/`. Esta versão nunca exclui essas cópias,
-mas uma anterior pode ter excluído.
-
-1. Copie `~/.apothem/backups/` para outro lugar antes de executar o Apothem de novo.
-2. Copie manualmente os arquivos `.rules` de lá de volta para `~/.codex/rules/`.
-3. Execute `apothem update --harness codex`.
-
-Não use `apothem rollback --install-id` para isso. Ele desfaz toda a instalação anterior.
 
 Igual em todas as ferramentas: [verificar, atualizar e desinstalar](/docs/harnesses#check-update-and-uninstall), [portão de conformidade](/docs/harnesses#conformity-gate) e [problemas comuns](/docs/harnesses#common-problems).

@@ -14,7 +14,7 @@ Detection strategy. The grep walks every Mermaid fence (between
 ` ```mermaid ` openings and the matching ` ``` ` closings) and inspects the
 fence body for a `%% verified: YYYY-MM-DD %%` comment. Two failure modes:
 the marker is absent, or its date is older than the freshness threshold
-named at `STALENESS_THRESHOLD_DAYS`. Fence openings are recognised whether
+named at `STALENESS_THRESHOLD_DAYS`. Fence openings are recognized whether
 they sit at column 0 or are indented (list-nested code blocks) and whether
 the `mermaid` info-string carries a trailing init attribute
 (` ```mermaid {init: {...}} `).

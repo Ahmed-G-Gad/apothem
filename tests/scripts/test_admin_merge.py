@@ -164,7 +164,7 @@ class TestParseArgs:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers zero on success and one on a ceremony failure.
     """

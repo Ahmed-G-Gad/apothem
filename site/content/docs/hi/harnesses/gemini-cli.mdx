@@ -2,7 +2,7 @@
 title: "Gemini CLI"
 description: "Apothem किसी प्रोजेक्ट में Gemini CLI के लिए क्या सेट अप करता है, वह टूल अब भी कौन इस्तेमाल कर सकता है, सबएजेंट की टूल सीमाएँ और MCP अनुमतियाँ कैसे काम करती हैं, और एक्सटेंशन अपडेट क्या पूछता है।"
 machineTranslated: true
-sourceHash: "8edb04122641fb4d"
+sourceHash: "e6b3f520eb839a4f"
 ---
 
 Google के Gemini CLI को आपके प्रोजेक्ट में एक निर्देश ब्लॉक, कमांड, स्किल और सबएजेंट मिलते हैं।
@@ -76,18 +76,6 @@ Gemini CLI `~/.agents/skills/` और `~/.gemini/GEMINI.md` लोड करत�
   दोबारा पूछती हैं, और Apothem की हर रिलीज़ `/apothem` बदलती है। अगर आप मना करें, तो आपके पास
   मौजूदा संस्करण बना रहता है
   ([extension reference](https://geminicli.com/docs/extensions/reference/))।
-
-## अगर आपकी `skills/AGENTS.md` गायब हो गई
-
-पिछली रिलीज़ हर इंस्टॉल और अपडेट पर प्रोजेक्ट की अपनी `skills/AGENTS.md` (प्रोजेक्ट रूट पर,
-`.gemini/` के अंदर नहीं) हटा देती थीं। यह रिलीज़ उसे नहीं छेड़ती। पहले एक प्रति
-`~/.apothem/backups/<timestamp>/gemini_cli/` के अंदर सहेजी गई थी।
-
-1. Apothem दोबारा चलाने से पहले `~/.apothem/backups/` को कहीं और कॉपी करें।
-2. वहाँ से फ़ाइल हाथ से प्रोजेक्ट में वापस कॉपी करें।
-
-[चेंजलॉग](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) में उन रिलीज़ के नाम
-हैं।
 
 हर टूल के लिए एक जैसा: [जाँच, अपडेट और अनइंस्टॉल](/docs/harnesses#check-update-and-uninstall),
 [अनुरूपता गेट](/docs/harnesses#conformity-gate) और

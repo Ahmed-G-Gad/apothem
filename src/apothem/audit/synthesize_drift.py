@@ -1,4 +1,4 @@
-"""Synthesise the eight drift-scan outputs into a single findings doc.
+"""Synthesize the eight drift-scan outputs into a single findings doc.
 
 Why this tool exists. The eight drift scans each emit a per-scan
 JSON document; the audit-gate consolidation needs one human-readable
@@ -132,7 +132,7 @@ def _emit_markdown(
     lines.append("# Drift Findings")
     lines.append("")
     lines.append(
-        "Synthesised from the eight drift scans. Severity ranking per"
+        "Synthesized from the eight drift scans. Severity ranking per"
         " the synthesis-pass criteria; grouping is by severity first,"
         " then by scanner, then by file."
     )

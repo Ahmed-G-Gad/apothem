@@ -153,7 +153,7 @@ def _bindings_lines(text: str) -> list[str]:
     H1/H2 heading (or end-of-file). An artifact with no Bindings section outside
     a fence yields an empty list. ``iter_prose_lines`` toggles the fence flag and
     yields only non-fenced lines, matching the sibling per-file matcher's
-    fence-exclusion behaviour.
+    fence-exclusion behavior.
     """
     collected: list[str] = []
     started = False

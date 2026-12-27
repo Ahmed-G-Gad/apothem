@@ -14,7 +14,7 @@ router's entry-point stays tight.
 - [Encoding Honesty](#encoding-honesty)
 - [Uncertainty and Raw Data](#uncertainty-and-raw-data)
 - [Binning, Smoothing and Normalization](#binning-smoothing-and-normalization)
-- [Colour and Accessibility](#colour-and-accessibility)
+- [Color and Accessibility](#color-and-accessibility)
 - [Provenance and Final-Size Inspection](#provenance-and-final-size-inspection)
 - [Production and Defect Check](#production-and-defect-check)
 - [Experimental Images](#experimental-images)
@@ -92,15 +92,15 @@ drawing itself is done through the `diagram-authoring` skill.
   it divides by or subtracts (baseline, control, total or reference group), and
   the supplementary material keeps the unnormalized values.
 
-## Colour and Accessibility
+## Color and Accessibility
 
-- **Match the colour scale to the data.** A sequential scale encodes ordered
-  magnitude, a diverging scale encodes deviation around a meaningful centre (zero,
+- **Match the color scale to the data.** A sequential scale encodes ordered
+  magnitude, a diverging scale encodes deviation around a meaningful center (zero,
   a reference value, the SESOI) and is used for nothing else, and a categorical
   scale encodes unordered groups. A rainbow scale is not used for ordered data. A
-  colour bar carries its unit and any transform, and compared panels share colour
+  color bar carries its unit and any transform, and compared panels share color
   limits.
-- **Colour is never the only cue.** A reader who cannot tell the hues apart MUST
+- **Color is never the only cue.** A reader who cannot tell the hues apart MUST
   still be able to tell the series apart, so each series carries a second cue, such
   as a marker shape, a line style or a direct label (WCAG 2.2 success criterion
   1.4.1, Use of Color).
@@ -152,7 +152,7 @@ presented as an observation.
 - **The original stays traceable.** The unprocessed file is retained and named
   in the deposit, and the figure can be traced to it.
 - **Adjustments are global and stated.** Brightness, contrast, gamma, cropping and
-  colour mapping are applied to the whole image and named in the legend or methods,
+  color mapping are applied to the whole image and named in the legend or methods,
   and none of them hides or creates a feature the original does not support.
 - **A seam is shown.** A composite, or panels taken from different gels, exposures
   or experiments, is divided by a visible boundary and says so in the legend.

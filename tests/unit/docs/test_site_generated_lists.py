@@ -33,7 +33,7 @@ _START = "{/* apothem:generated-reference:start */}"
 _END = "{/* apothem:generated-reference:end */}"
 
 # The gate's command-line surface. ``--help`` is listed because the docs
-# describe it; the gate's own parser owns its behaviour.
+# describe it; the gate's own parser owns its behavior.
 _GATE_FLAGS = frozenset(
     {"--all", "--all-perwrite", "--strict", "--check", "--list", "--hook", "--help"}
 )

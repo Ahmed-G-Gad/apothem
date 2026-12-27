@@ -10,7 +10,7 @@ and companion-sub-rule pointer lines.
 This fixture pins one passing case (an always-on body under the ceiling) and
 one failing case (the same frontmatter with a body over the ceiling) using
 synthetic in-memory content through the matcher's ``check(...)`` API, so the
-verdict has a regression anchor the coverage loop recognises.
+verdict has a regression anchor the coverage loop recognizes.
 """
 
 from __future__ import annotations

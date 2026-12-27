@@ -105,7 +105,7 @@ NON_RELEASE_REFS: tuple[str, ...] = (
 def test_release_tag_recognition_is_strict_semver_in_both(
     sh_name: str, ps1_name: str
 ) -> None:
-    """Each pair recognises a release tag as strict, anchored SemVer.
+    """Each pair recognizes a release tag as strict, anchored SemVer.
 
     The ``.ps1`` ``Test-ReleaseTag`` uses the anchored regex
     ``^v[0-9]+\\.[0-9]+\\.[0-9]+\\z``. The ``.sh`` ``is_release_tag`` cannot use
@@ -579,7 +579,7 @@ def _sh_is_release_tag(ref: str) -> bool:
 def test_verification_bypass_env_var_name_agrees() -> None:
     """Both installers gate the verification opt-out on the same env var name.
 
-    A rename in only one script would leave one platform unable to honour the
+    A rename in only one script would leave one platform unable to honor the
     documented escape hatch for air-gapped use and releases that predate signing.
     """
     var = "APOTHEM_ALLOW_UNVERIFIED"
@@ -675,7 +675,7 @@ def test_checksum_mode_is_gated_on_allow_unverified_in_both() -> None:
     """Both installers refuse checksum mode unless APOTHEM_ALLOW_UNVERIFIED=1,
     and put the caveat ahead of the first download.
 
-    A script that kept the old warn-after-download behaviour would still pass
+    A script that kept the old warn-after-download behavior would still pass
     the phrase check above, so this compares where the gate and the first
     download sit in each script's source.
     """

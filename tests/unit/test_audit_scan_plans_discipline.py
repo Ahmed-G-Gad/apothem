@@ -88,7 +88,7 @@ class TestWriteIntentRegex:
 
 
 class TestIsDisciplineDoc:
-    """Recognising the documents exempt from this scan.
+    """Recognizing the documents exempt from this scan.
 
     Covers the content-root-relative rules document and the plan-suite paths as
     exempt — they define the discipline and must name the paths — against an
@@ -166,7 +166,7 @@ class TestScanRecord:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers the error exit on a missing inventory against the full scan writing
     its findings.

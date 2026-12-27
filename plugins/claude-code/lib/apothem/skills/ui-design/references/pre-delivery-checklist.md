@@ -194,30 +194,16 @@ Blur the full-page capture until no word can be read. Each section SHOULD still 
 
 Every item here is polish, clause `pol-00.chk-list-<n>` by its number. The checklist's own uncited SHOULDs use `pol-00.chk-<section>` instead. None blocks shipping. A fix, or an acknowledgment line after the build record, closes each one ([rule catalog](rule-catalog.md), section "Exception lines"). Checks that belong to the baseline or the habit band are graded under their own ids and do not appear here.
 
-Item numbers are ids, so a retired item keeps its number and is never reused. Retired items grade under their home file's own id:
-
-| Retired item | Home |
-|--------------|------|
-| 1. Curly quotes and one ellipsis character | [copy and honesty](copy-and-honesty.md), section 5 |
-| 2. Balanced wrapping on display headings | [typography](typography.md), section 12 |
-| 6. Browser surfaces styled from tokens | [color and surfaces](color-and-surfaces.md), section 7 |
-| 8. Running text weights | [typography](typography.md), section 5 |
-| 9. A single item stranded on a grid's last row | [layout and composition](layout-and-composition.md), "Grids" |
-| 10. Hyphenation under justified text | [typography](typography.md), section 8 |
-| 11. A hairline border under a broad soft shadow | [color and surfaces](color-and-surfaces.md), section 7 |
-
-The current items:
-
 | Item | Check |
 |------|-------|
-| 3 | No animation-file player where CSS or SVG does the job. |
-| 4 | Highlight bands sit behind the lowercase letters, not on the baseline; underlines are 2 px or thinner and offset 0.25em or less. |
-| 5 | In a flex row whose items differ in height, items are centered on the cross axis. |
-| 7 | At 1440 wide, no text runs under 16 characters per line for 4 or more lines. |
-| 12 | No block of 40 words or more shown on desktop and hidden on phones, navigation aside. |
-| 13 | On a phone, each table follows the phone rule of [layout and composition](layout-and-composition.md), "Tables": its first view shows the columns that rule keeps visible. |
-| 14 | At 375 and 1280, no heading of three lines or more has a line, other than its last, under 12 characters. |
-| 15 | Each document has a one-sentence meta description. |
+| 1 | No animation-file player where CSS or SVG does the job. |
+| 2 | Highlight bands sit behind the lowercase letters, not on the baseline; underlines are 2 px or thinner and offset 0.25em or less. |
+| 3 | In a flex row whose items differ in height, items are centered on the cross axis. |
+| 4 | At 1440 wide, no text runs under 16 characters per line for 4 or more lines. |
+| 5 | No block of 40 words or more shown on desktop and hidden on phones, navigation aside. |
+| 6 | On a phone, each table follows the phone rule of [layout and composition](layout-and-composition.md), "Tables": its first view shows the columns that rule keeps visible. |
+| 7 | At 375 and 1280, no heading of three lines or more has a line, other than its last, under 12 characters. |
+| 8 | Each document has a one-sentence meta description. |
 
 ## 6. Document hygiene
 

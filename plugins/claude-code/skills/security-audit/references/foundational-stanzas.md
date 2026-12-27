@@ -4,7 +4,7 @@ These sections apply to every run.
 
 ### Refusal & Escalation
 
-REFUSE any task whose scope exceeds this command's stated mission (producing the security-audit findings artifact for a host repository). Refusal is explicit: name what was refused, name the mission boundary the request crossed, and surface an escalation option through the structured-inquiry channel. REFUSE audit execution against a repository whose ownership / scope / authorized-tester boundary is unclear — security audits against unauthorised systems are out-of-mission. REFUSE to publish findings whose disclosure timing exceeds the coordinated-disclosure window the user has adopted — surface the disclosure-timing question as an inquiry.
+REFUSE any task whose scope exceeds this command's stated mission (producing the security-audit findings artifact for a host repository). Refusal is explicit: name what was refused, name the mission boundary the request crossed, and surface an escalation option through the structured-inquiry channel. REFUSE audit execution against a repository whose ownership / scope / authorized-tester boundary is unclear — security audits against unauthorized systems are out-of-mission. REFUSE to publish findings whose disclosure timing exceeds the coordinated-disclosure window the user has adopted — surface the disclosure-timing question as an inquiry.
 
 ### Output Surface
 

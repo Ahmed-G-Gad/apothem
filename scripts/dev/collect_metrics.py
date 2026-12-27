@@ -687,7 +687,7 @@ def _antigravity_plugin_rule_files(home: Path) -> list[Path]:
     # plugin.json, and its rules apply only while it is enabled. rules/AGENTS.md
     # (or rules/GEMINI.md) loads as an always-on rule and needs no frontmatter;
     # every other rule file needs a trigger. The manifest's disabled: true is
-    # honoured (a fresh install starts disabled); the user's own on/off choice,
+    # honored (a fresh install starts disabled); the user's own on/off choice,
     # which overrides it, is not read. Only rules/ itself is read: the page
     # shows no subfolders.
     # TODO(clarify): the page does not say which loads when both rules/AGENTS.md

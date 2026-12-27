@@ -28,7 +28,7 @@ Use the row for the [method you installed with](/docs/install#choose-a-channel):
 | 1. Claude Code plugin | `/plugin uninstall apothem@apothem` inside Claude Code, then `/plugin marketplace remove apothem` to drop the listing. |
 | 2. npx | Nothing is installed. `npm cache clean --force` clears the cached copy. |
 | 3. Script installer | Run the [uninstall script](#the-uninstall-script). |
-| 4. VS Code family extension | Run **Apothem: Uninstall** from the command palette, then `code --uninstall-extension ahmed-g-gad.apothem-vscode` (`ahmed-g-gad.apothem` for a copy from an earlier `apothem.vsix`), or remove it in the Extensions view. It runs through npx, so row 2 clears its cache. |
+| 4. VS Code family extension | Run **Apothem: Uninstall** from the command palette, then `code --uninstall-extension ahmed-g-gad.apothem-vscode`, or remove it in the Extensions view. It runs through npx, so row 2 clears its cache. |
 | 5–7. Command-line extensions and plugin | Use the host tool: the commands below for 5 and 6, and the plugin browser for 7. |
 | 8. Checkout | Delete the clone. |
 
@@ -70,7 +70,7 @@ Apothem is removed and you no longer need them, delete `~/.apothem/`.
 - Your profile, `~/.config/apothem/profile.yaml`. Delete it by hand.
 - Files you added or edited in a harness's folder, and your own entries in a
   shared settings file, such as permission rules, MCP servers and hooks.
-- Plans under `<project>/.apothem/plans/` (or an older `<project>/.plans/`).
+- Plans under `<project>/.apothem/plans/`.
 - The `memory/`, `contexts/` and `learning/` folders, while another harness
   installed in the same place uses them. When the last one goes, they are copied
   to `~/.apothem/backups/`, then removed.
@@ -93,8 +93,8 @@ Two cases need a step first:
   [numbered fix](/docs/install/troubleshooting#follow-a-numbered-fix) in the
   warning. Do not delete Apothem's block to keep marker lines of your own: the
   next uninstall would take yours out.
-- **The install has no record, or an earlier release made it.** Copy any listed
-  file you edited, run `apothem update --harness <name>`, then uninstall again.
+- **The install has no record.** Copy any listed file you edited, run `apothem update
+  --harness <name>`, then uninstall again.
 
 [An uninstall that did not finish](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)
 explains every message and exit code.

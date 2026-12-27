@@ -115,7 +115,7 @@ class TestDispatch:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers the fail-open contract: a failure envelope on an unknown event, a
     quiet session start, an envelope even when the event is missing, and

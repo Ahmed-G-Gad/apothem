@@ -1,4 +1,4 @@
-"""Hook contract: every registered hook command honours the same eight clauses.
+"""Hook contract: every registered hook command honors the same eight clauses.
 
 Why this test exists. A hook that cannot start fails silently in the harness: a
 non-zero exit is a non-blocking notice, so a broken registration leaves a guard

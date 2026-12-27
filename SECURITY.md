@@ -138,13 +138,13 @@ Git for Windows, so run the same commands through Git's own `bash`:
 
 ## Running Apothem in folders you do not trust
 
-**Python files in the current folder.** The installers, updaters and uninstallers, the `apothem` command, the npm launcher, the hooks and the conformity gate's validators never load Python modules from the current folder, and a piped one-liner (`curl ... | sh`, `irm ... | iex`) never uses a local source tree. `python -m apothem` is different: `-m` reads the current folder first, so run it only from a folder you trust. An `apothem` command written by release 1.0.1 to 1.5.0 still reads the current folder until you run the installer again; an update does not replace it.
+**Python files in the current folder.** The installers, updaters and uninstallers, the `apothem` command, the npm launcher, the hooks and the conformity gate's validators never load Python modules from the current folder, and a piped one-liner (`curl ... | sh`, `irm ... | iex`) never uses a local source tree. `python -m apothem` is different: `-m` reads the current folder first, so run it only from a folder you trust.
 
 **The npm launcher** starts only a Python it finds through a full-path entry of `PATH`, so a `python` in the current folder never starts. `APOTHEM_PYTHON` must be a full path, or a name found the same way.
 
-**Hooks** run in whatever folder the assistant opened, on every tool call. They start Python with `-E -s`: `-E` ignores `PYTHONPATH` and the other `PYTHON*` variables, and `-s` leaves out the user site-packages. An install made by an earlier release keeps its old hook commands until you run `apothem install` or `apothem update`.
+**Hooks** run in whatever folder the assistant opened, on every tool call. They start Python with `-E -s`: `-E` ignores `PYTHONPATH` and the other `PYTHON*` variables, and `-s` leaves out the user site-packages.
 
-**The Claude Code statusline.** Apothem never writes the `statusLine` setting. If you copied an earlier snippet into your `settings.json`, point it at `~/.claude/.apothem/support/statuslines/render.py` and add `-E -s` after the interpreter yourself. An update removes the old copy in `~/.claude/statuslines/` only when your `statusLine` does not run it.
+**The Claude Code statusline.** Apothem never writes the `statusLine` setting. In a `statusLine` command that runs `~/.claude/.apothem/support/statuslines/render.py`, put `-E -s` after the interpreter.
 
 **The conformity gate.** Start it by its script path with `-E -s`, as the [conformity gate docs](https://apothem.ahmedgad.com/docs/conformity-gate) show. It also runs `git` in the project it checks (for `--all`, `--all-perwrite` and the `--staged` checks), and a project's own `.git/config` can name a program for git to start. The gate overrides the settings known to do that: hooks, the pager, `core.fsmonitor`, the `gpg.*` signature programs, external diff and text conversion, `diff.submodule`, automatic maintenance, and the transports a partial clone fetches through. It starts `git` only from a full-path entry of your `PATH`. Two [limits remain](https://apothem.ahmedgad.com/docs/usage/conformity-gate#check-a-project-that-came-from-someone-else):
 

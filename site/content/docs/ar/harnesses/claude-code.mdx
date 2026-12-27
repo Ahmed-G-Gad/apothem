@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "ما يُعدّه Apothem لأداة Claude Code: الإضافة بمهاراتها ومساعِديها المفوَّضين، والقواعد والخطّافات والأذونات وشريط الحالة، وأين يذهب كل منها، وما قد يفشل."
 machineTranslated: true
-sourceHash: "ddd88e6027e92aec"
+sourceHash: "96964a337ab4a14a"
 ---
 
 تحصل أداة Claude Code من Anthropic على مجموعة Apothem كاملة: المهارات والمساعِدون المفوَّضون وأنماط
@@ -52,9 +52,7 @@ apothem install --harness claude-code
   `"attribution": {"commit": "", "pr": "", "sessionUrl": false}` في ملف `settings.json` الخاص بك.
 - **تشغّل الخطّافات Python مع `-E -s`،** فلا يُحمَّل فيها `PYTHONPATH` ولا متغيرات
   `PYTHON*` الأخرى ولا حزم <bdi>site-packages</bdi> الخاصة بالمستخدم أبدًا.
-- **تبقى ملفاتك،** بما فيها `commands/` و`hooks/`. والمهارات والمساعِدون المفوَّضون
-  وأنماط الإخراج التي نسخها إصدار سابق إلى `~/.claude/skills/` و`agents/` و`output-styles/` تُنسَخ احتياطيًا وتُزال حيث يُظهر سجل التثبيت أن Apothem
-  كتبها. وما غيّرته منها يبقى، مع تحذير.
+- **تبقى ملفاتك،** بما فيها `commands/` و`hooks/`.
 - **تقرأ أدوات أخرى ملف `CLAUDE.md` هذا،** فترى الكتلة أيضًا. يسمّيها
   التثبيت، ويقول
   [السجلّ](/docs/reference/harness-registry#shared-roots) متى تقرؤه كل منها.
@@ -110,12 +108,6 @@ Apothem أبدًا. انسخ القيمة من
 - يحتاج [الإيقاف المؤقت عند حدّ الاستخدام](/docs/reference/hooks#usage-pause) إلى شريط الحالة هذا.
 - مسار Python ليس بين علامتي تنصيص. إذا كان في مسارك فراغ، يكتب التثبيت صيغة
   Windows القصيرة منه عندما يملكها القرص.
-- إذا نسخت الأمر من إصدار سابق، فأضِف `-E -s` بعد
-  المفسِّر بنفسك. لا يغيّر أي تحديث `statusLine`.
-- كانت الإصدارات السابقة تضع السكربت في `~/.claude/statuslines/`. يُزيل التحديث
-  النسخة غير المعدّلة متى لم يعد `statusLine` لديك يستعملها، ويسمّي كل نسخة
-  يبقيها. ولا يفحص إلا `~/.claude/settings.json`: غيّر المسار بنفسك في أي ملف
-  إعدادات خاص بمشروع أو محلي أو مُدار.
 
 ## القواعد
 
@@ -158,12 +150,11 @@ Apothem أبدًا. انسخ القيمة من
 
 لدى <bdi>Claude Code</bdi> أمرا `/plan` (وضع التخطيط) و`/goal` الخاصّان بها. أما أمرا
 Apothem فهما `/apothem:plan` و`/apothem:goal`، فيعمل الاثنان ولا يحلّ أحدهما محل الآخر.
-وتحمل مراحل التخطيط البادئة أيضًا: `/apothem:plan-spec`، لا `/plan-spec` كما
-في الإصدارات السابقة.
+وتحمل مراحل التخطيط البادئة أيضًا: `/apothem:plan-spec`، لا `/plan-spec`.
 
 المهارة في `~/.claude/skills/`
 [تحلّ محل مهارة مدمجة تحمل الاسم نفسه](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name).
-لا يكتب Apothem شيئًا هناك، ويُزيل التحديث `plan` و`goal` و`code-review` غير المعدَّلة التي وضعها إصدار سابق.
+لا يكتب Apothem شيئًا هناك.
 
 ### مهارات الأوامر وملفات المرجع
 
@@ -254,22 +245,6 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
   أو غيّرته فيه، ويُزيل `apothem-local`. وإذا كانت <bdi>Claude Code</bdi> ما زالت تسردها ولا
   يوجد أمر `claude` لتشغيله، يعطيك تحذير الأوامر.
   ويفعل `apothem rollback` الشيء نفسه عندما لا يترك أي إضافة Apothem مفعّلة.
-
-### استعادة ملفات أزالها إصدار سابق
-
-أزالت بعض الإصدارات السابقة مجلدات كاملة من `~/.claude/` عند كل تثبيت وتحديث، مثل `commands/` و`hooks/` و`scripts/` و`templates/`، مع ملفاتك
-التي فيها. ويسمّي
-[سجل التغييرات](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-الإصدارات المعنية. نُسخ كل مجلد أولًا إلى
-`~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`. لا يحذف هذا الإصدار
-مثل هذه النسخة أبدًا، لكن إصدارًا أقدم ربما حذفها.
-
-1. انسخ `~/.apothem/backups/` إلى مكان آخر قبل أن تشغّل Apothem مرة أخرى.
-2. انسخ يدويًا الملفات التي تحتاج إليها من هناك إلى `~/.claude/`.
-3. شغِّل `apothem update --harness claude-code`.
-
-لا تستعمل `apothem rollback --install-id` لهذا الغرض. فهو يتراجع عن التثبيت السابق
-كله، ومنه `settings.json` و`CLAUDE.md`.
 
 ## الإعدادات
 

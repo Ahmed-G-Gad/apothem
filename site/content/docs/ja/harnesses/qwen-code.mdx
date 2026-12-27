@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Apothem が Qwen Code に設定する内容: ~/.qwen の設定、フック、指示、コマンド、スキル、サブエージェント、共同作成者の切り替え、更新で消えるもの。"
 machineTranslated: true
-sourceHash: "6ed37607646c6cac"
+sourceHash: "3fc6a28499d4ae66"
 ---
 
 Alibaba Cloud の Qwen Code には、フックを含む設定、指示ファイル、コマンド、スキル、サブエージェントが、すべてホームフォルダー内に入ります。このアダプターは Beta です。
@@ -30,7 +30,7 @@ apothem install --harness qwen-code
 - **共同作成者の行は無効になります。** インストールは `general.gitCoAuthor.commit` と `general.gitCoAuthor.pr` を `false` に設定するため、Qwen Code はコミットやプルリクエストに自身に関する行や注記を追加しなくなります。元に戻すには、どちらかを `true` に設定してください。あなたが設定した値は、アンインストール後も残ります。
 
 - **プロジェクトの `AGENTS.md` も読み込まれます。** Qwen Code は既定で `QWEN.md` と `AGENTS.md` を読み、インストールはこの一覧を変更しません。`context.fileName` を設定すると、この一覧の代わりにその値が使われます。インストールもアンインストールも、その値を残します。
-- **`context.fileName` が `QWEN.md` の場合、** Qwen Code は `AGENTS.md` を読みません。この値は、以前のインストールが書き込んでいたものです。更新はこの値を削除するか、置き換える前の値に戻します。誰が設定したか分からない場合、更新は値を残し、注記を表示します。Qwen Code の既定に戻すには、このキーを削除してください。
+- **`context.fileName` が `QWEN.md` の場合、** Qwen Code は `AGENTS.md` を読みません。
 
 **ブラウザーとデスクトップ:** ブラウザー操作とデスクトップ操作は、ベンダーの Computer Use 用 MCP サーバーで使います。このサーバーは設定に登録してください（Node.js 22 以降）。
 

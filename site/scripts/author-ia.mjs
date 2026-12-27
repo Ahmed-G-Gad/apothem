@@ -95,7 +95,7 @@ const sections = {
   ]],
   tutorials: ['Tutorials', ['index', 'getting-started']],
   'how-to': ['How-to guides', [
-    'index', 'updating-to-2', 'editing-the-profile', 'adding-a-harness',
+    'index', 'editing-the-profile', 'adding-a-harness',
     'installer-environment-variables', 'evals',
   ]],
   harnesses: ['Harnesses', [

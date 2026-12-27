@@ -24,7 +24,7 @@ Settings arrive as parameters or from the project's configuration file. A number
 
 Each module, class, and public function carries a documentation comment in the form the language uses. Use one style per file and keep it in step with the signature: a renamed, added, or removed parameter changes the comment in the same edit.
 
-- **Module header:** one or two sentences on what the file is for. No licence line, author, or date banner; the project's licence and its version control carry those.
+- **Module header:** one or two sentences on what the file is for. No license line, author, or date banner; the project's license and its version control carry those.
 - **Summary line:** what the function or class does, in one sentence. For a method from the literature, name the method and its family.
 - **Parameters:** each with its type, its allowed range in one notation used throughout the file, its default, and its unit.
 - **Returns:** each returned value with its type and meaning; label each one when there are several.

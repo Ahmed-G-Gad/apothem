@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Ce qu'Apothem met en place pour OpenAI Codex : instructions, hooks, agents et skills partagés, où va chaque élément, comment élargir la liste des skills, et ce qui peut empêcher un fichier de se charger."
 machineTranslated: true
-sourceHash: "ad29eb902f31c2cf"
+sourceHash: "5bff4817b73792fd"
 ---
 
 Codex d'OpenAI reçoit un bloc d'instructions, des hooks, des agents dans son propre format
@@ -152,30 +152,8 @@ Apothem. `apothem install --harness codex` écrit toujours tout ce que décrit c
 [La section commune](/docs/harnesses#check-update-and-uninstall) couvre les trois. Pour
 Codex :
 
-- **La première mise à jour depuis une ancienne version** peut réécrire les dossiers de skills
-  dans la forme que partagent toutes les installations. Elle les sauvegarde d'abord, et
-  `apothem rollback --harness codex` les remet en place.
 - **Une désinstallation retire aussi les skills aux autres outils,** sauf si une autre
   installation d'Apothem les utilise.
-- **Avec un `CODEX_HOME` personnalisé,** des versions antérieures écrivaient des copies à côté
-  de ce dossier, dans `.agents/skills/` et `.config/apothem/`. Aucune désinstallation ne les
-  supprime. Supprimez-les à la main.
-
-### Récupérer des fichiers `.rules`
-
-Des versions antérieures supprimaient tout `~/.codex/rules/`, vos fichiers `.rules` compris,
-à chaque installation et mise à jour. Le
-[journal des modifications](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-les nomme. Chacune copiait d'abord le dossier dans
-`~/.apothem/backups/<timestamp>/codex/.codex/rules/`. Cette version ne supprime jamais une
-telle copie, mais une version antérieure a pu le faire.
-
-1. Copiez `~/.apothem/backups/` ailleurs avant de relancer Apothem.
-2. Recopiez à la main les fichiers `.rules` de là vers `~/.codex/rules/`.
-3. Exécutez `apothem update --harness codex`.
-
-N'utilisez pas `apothem rollback --install-id` pour cela. Il annule toute l'installation
-antérieure.
 
 Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),
 [contrôle de conformité](/docs/harnesses#conformity-gate) et

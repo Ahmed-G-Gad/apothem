@@ -2,7 +2,7 @@
 
 Why this validator exists. The supply-chain release contract requires
 the repository to ship a ``.gitattributes`` file at its root that pins
-line-ending normalisation (``* text=auto eol=lf``), declares binary
+line-ending normalization (``* text=auto eol=lf``), declares binary
 asset classes (``*.png binary``, ``*.jpg`` or ``*.jpeg`` ``binary``),
 and preserves SVG as text for diffability (``*.svg text``). The file MUST
 NOT set ``export-ignore``, ``export-subst``, ``filter``, ``ident`` or
@@ -17,7 +17,7 @@ file that needs CRLF, such as a batch file, is committed with CRLF bytes under
 or an open line ending is a supply-chain drift class that this validator
 surfaces at the pre-emission gate.
 
-Detection strategy. Open ``<root>/.gitattributes``; tokenise on lines
+Detection strategy. Open ``<root>/.gitattributes``; tokenize on lines
 (comments and blanks ignored); look for each required pattern via a
 permissive whitespace-tolerant regex, and read the attributes after each
 line's pattern for the refused names and the line-ending settings. Each
@@ -265,7 +265,7 @@ def check(root: Path) -> GrepResult:
                 drift_class=DRIFT_MISSING_TEXT_EOL_BASELINE,
                 detail=(
                     "baseline `* text=auto eol=lf` declaration missing; "
-                    "line-ending normalisation is unpinned"
+                    "line-ending normalization is unpinned"
                 ),
             )
         )

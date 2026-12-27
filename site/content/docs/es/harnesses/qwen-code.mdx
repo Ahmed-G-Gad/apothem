@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Qué configura Apothem para Qwen Code: ajustes, hooks, instrucciones, comandos, skills y subagentes en ~/.qwen, los interruptores de coautoría y qué borra una actualización."
 machineTranslated: true
-sourceHash: "6ed37607646c6cac"
+sourceHash: "3fc6a28499d4ae66"
 ---
 
 Qwen Code, de Alibaba Cloud, recibe ajustes con hooks, un archivo de instrucciones,
@@ -44,10 +44,7 @@ apothem install --harness qwen-code
   de forma predeterminada, y la instalación no toca esa lista. Si defines
   `context.fileName`, tu valor reemplaza la lista; la instalación y la desinstalación lo
   conservan.
-- **Si `context.fileName` es `QWEN.md`,** Qwen Code no lee `AGENTS.md`. Las instalaciones
-  antiguas escribían ese valor. Una actualización lo elimina o repone el valor que había
-  reemplazado. Cuando nada indica quién lo definió, la actualización lo deja e imprime una
-  nota: borra la clave para volver al valor predeterminado de Qwen Code.
+- **Si `context.fileName` es `QWEN.md`,** Qwen Code no lee `AGENTS.md`.
 
 **Navegador y escritorio:** el control del navegador y del escritorio proviene del servidor MCP de Computer Use del proveedor, que registras en tus ajustes (Node.js 22 o posterior).
 

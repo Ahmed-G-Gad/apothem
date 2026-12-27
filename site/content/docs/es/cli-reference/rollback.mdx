@@ -2,7 +2,7 @@
 title: "rollback"
 description: "Referencia de la CLI del comando apothem rollback."
 machineTranslated: true
-sourceHash: "675d929d83c1d736"
+sourceHash: "736221f4cb559f8a"
 ---
 
 Devuelve un harness al estado en que estaba antes de una instalación: la instalación más reciente
@@ -41,24 +41,18 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
   entradas tuyas se queda con una línea `Warning:`, y la siguiente instalación la usa.
 - **Las carpetas que la instalación creó** se van cuando quedan vacías. Una carpeta vacía que
   creaste dentro de una skill u otra carpeta que copió también se va.
-- **Las carpetas de una estructura antigua** que la instalación vació vuelven. Una que pueda
-  contener tus propios archivos recupera solo los archivos que faltan ahora. Un archivo que no
-  puede escribir se enumera para que lo copies a mano, y la reversión sale con `2` (`1`
-  cuando no cambió nada más). No se restaura nada donde la ruta ahora es un
-  enlace, donde un archivo ocupa el lugar de una carpeta (o al revés), o
-  donde la copia de seguridad ya no existe: un `Warning:` nombra la copia de seguridad desde la que copiar.
 - **Los archivos que eliminó una actualización**, porque su versión ya no los incluye,
-  vuelven desde la copia de seguridad que hizo, una carpeta con todos los archivos que tenía
-  entonces. Un archivo o una carpeta que pusiste después en esa ruta se queda, con una
-  `Warning:` que nombra la copia. Una `Warning:` nombra también cada archivo que no tiene
-  copia en esta actualización. La primera versión 2.0 no guardó ninguno de los antiguos
-  archivos `~/.claude/statuslines/` de Claude Code. Cuando dos herramientas comparten una
-  carpeta de skills, la última que se actualizó eliminó la skill, así que revierte también
-  esa herramienta.
+  vuelven desde la copia de seguridad que hizo, una carpeta con todos los archivos que
+  tenía entonces. Un archivo o una carpeta que pusiste después en esa ruta se queda, con
+  una `Warning:` que nombra la copia. Una `Warning:` nombra también cada archivo que no
+  tiene copia en esta actualización. Cuando dos herramientas comparten una carpeta de
+  skills, la última que se actualizó eliminó la skill, así que revierte también esa
+  herramienta.
 
 Revertir cambia los archivos, no la versión de Apothem que ejecutas. El siguiente
 `apothem update` vuelve a eliminar esos archivos. Para quedarte en una versión anterior,
-sigue [Pasar a la versión 2](/docs/how-to/updating-to-2#go-back-to-16).
+sigue [Pasar a una versión
+anterior](/docs/how-to/installer-environment-variables#moving-to-an-older-release).
 
 Todo lo que elimina o reemplaza se copia primero en `~/.apothem/backups/`, así que
 puedes deshacer una reversión a mano.
@@ -66,10 +60,6 @@ puedes deshacer una reversión a mano.
 Revertir una instalación antigua toca solo lo que esa instalación anotó, y además
 quita de las activas cada instalación posterior en la misma carpeta. Los archivos que una
 instalación posterior agregó en otro lugar se quedan.
-
-Puede que una instalación hecha por una versión anterior no diga lo que escribió. En ese caso, la reversión
-restaura los archivos que sobrescribió y deja los que creó, con un `Warning:`
-donde puede nombrarlos.
 
 ### Carpetas compartidas en tu carpeta personal
 

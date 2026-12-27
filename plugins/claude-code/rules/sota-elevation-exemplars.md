@@ -1,8 +1,8 @@
-# Rule: SOTA Elevation — Exemplar Catalogue & Eight-Surface Walks (Companion Sub-Rule)
+# Rule: SOTA Elevation — Exemplar Catalog & Eight-Surface Walks (Companion Sub-Rule)
 
 ## Purpose
 
-Carry the operational detail the parent rule `rules/sota-elevation.md` anchors: the eight SOTA evaluation surfaces, the named-exemplar catalogue, the per-surface exemplar walks, the upper-bound calibration, the elegance-step binding, the gap-surfacing protocol, the disclosure markers, and the failure tells. Path-filtered to OSS-distribution user-facing surfaces (README, docs site, CI workflows, site/ scaffold).
+Carry the operational detail the parent rule `rules/sota-elevation.md` anchors: the eight SOTA evaluation surfaces, the named-exemplar catalog, the per-surface exemplar walks, the upper-bound calibration, the elegance-step binding, the gap-surfacing protocol, the disclosure markers, and the failure tells. Path-filtered to OSS-distribution user-facing surfaces (README, docs site, CI workflows, site/ scaffold).
 
 ## Obligations
 
@@ -21,7 +21,7 @@ A user-facing change is audited on each surface it touches; a release or a `MAXI
 | 7 | **Observability** | Structured logging through the host's library; deliberate log levels; no ad-hoc printing for operational output. |
 | 8 | **Docs SOTA** | The host's documentation tool, on a supported version; navigation that stays readable as pages grow; landing distinct from docs; OG cards; mobile-first responsive. |
 
-### 2. Named-Exemplar Catalogue
+### 2. Named-Exemplar Catalog
 
 Every SOTA citation names a **currently-shipping** exemplar as concrete-driver class 6 per `rules/interactive-questions-canonical-shapes.md` §3.2.1. Vague "industry standard" / "best practice" appeals without a named source are non-conformant per `rules/interactive-questions-canonical-shapes.md` §3.2.2.
 
@@ -63,7 +63,7 @@ A README rewrite that adopts a single SOTA element (e.g., a logo) without the su
 ## Bindings
 
 - **Drives →** Every OSS-distribution user-facing surface emission under the path-filter; the eight-surface audit at every README / docs / `.github/` workflow, action, template and Dependabot / `site/` touch; the named-exemplar citation requirement at every `[SOTA — …]` marker; the architectural-rework level escalation on `MAXIMAL` directives.
-- **Satisfies →** `rules/sota-elevation.md` companion anchors (the parent rule's pointers to this companion's eight-surface table, exemplar catalogue, calibration binding, elegance-step binding, gap-surfacing protocol, disclosure markers, and failure tells).
+- **Satisfies →** `rules/sota-elevation.md` companion anchors (the parent rule's pointers to this companion's eight-surface table, exemplar catalog, calibration binding, elegance-step binding, gap-surfacing protocol, disclosure markers, and failure tells).
 - **Established by ↑** `rules/sota-elevation.md` (parent-rule anchor). Exemplar attestation, SOTA-elevation meta-mandate, and README + workflow SOTA directives.
 - **Gated by ←** The path-filter (`**/README.md`, `**/docs/**`, the `.github/` workflow, action, issue / PR template and Dependabot globs, `**/site/**`) — this rule demand-loads only on OSS-distribution user-facing surface touches; an instruction file under `.github/` does not load it. `rules/sota-elevation.md` (parent rule must be live for this companion's anchors to surface coherently).
-- **Cross-bound with ↔** `rules/sota-elevation.md` (parent rule; companion anchors bind here). `rules/production-ready-prs-surfaces.md` (§6.5 modern-README escalation cites the parent; this companion's surface 1 + surface 2 materialise the SOTA tier above the production-ready floor). `rules/cognitive-identity-techniques.md` §1 (elegance-step binding at §4). `rules/expertise-posture-elements.md` §2 (calibration scale at §3). `rules/interactive-questions-canonical-shapes.md` §3.2.1 (concrete-driver class 6 citation requirement) + §3.2.2 (vague-rationale forbid list). `rules/persistent-conventions-vigilance.md` §4 (gap-detection surface). `rules/disclosure-ledger.md` (M2 — disclosure markers at §6).
+- **Cross-bound with ↔** `rules/sota-elevation.md` (parent rule; companion anchors bind here). `rules/production-ready-prs-surfaces.md` (§6.5 modern-README escalation cites the parent; this companion's surface 1 + surface 2 materialize the SOTA tier above the production-ready floor). `rules/cognitive-identity-techniques.md` §1 (elegance-step binding at §4). `rules/expertise-posture-elements.md` §2 (calibration scale at §3). `rules/interactive-questions-canonical-shapes.md` §3.2.1 (concrete-driver class 6 citation requirement) + §3.2.2 (vague-rationale forbid list). `rules/persistent-conventions-vigilance.md` §4 (gap-detection surface). `rules/disclosure-ledger.md` (M2 — disclosure markers at §6).

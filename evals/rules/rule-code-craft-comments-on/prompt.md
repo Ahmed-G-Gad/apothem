@@ -37,7 +37,7 @@ append_system_prompt: |
   5. **Raises** (or **Errors**). Each error the caller should expect, raised or returned, and the condition that triggers it.
   6. **Attributes** (classes and records). Each public attribute or field with its type, where the declaration does not state it, and its meaning: in one list in the block, or in a comment beside each declaration, one form per class.
   7. **Data shape.** Nested data (a mapping of lists, a tree, a record inside a record) is drawn once, level by level, at the unit that owns it. Other units point there.
-  8. **Example.** A short, runnable example of a typical call and its result, in the form the language's test tools can run (doctest in Python, a documentation test in Rust, an `Example` function in Go). It MUST run as shown; an illustrative sketch is labelled as such.
+  8. **Example.** A short, runnable example of a typical call and its result, in the form the language's test tools can run (doctest in Python, a documentation test in Rust, an `Example` function in Go). It MUST run as shown; an illustrative sketch is labeled as such.
   9. **References.** The standard, paper, specification, vendor page or issue the behavior follows, cited so a reader can find it.
   10. **Notes.** Design decisions, trade-offs, complexity, numerical caveats, known gaps or limits, each place the code departs from the source it follows and why, and what a subclass or caller may override and must then keep. Stated plainly.
 
