@@ -12,6 +12,7 @@ reading kept from an earlier run cannot hide the cost.
 
 from __future__ import annotations
 
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -41,8 +42,10 @@ _PART = (
     "~~~text\nplain\n~~~\n\n```py\nprint(1)\n```\n\n"
 )
 
-#: The most one message or one command may take, in seconds.
-_BOUND = 0.5
+#: The most one message or one command may take, in seconds. A coverage run traces
+#: every line, which makes this reading about three times slower, so it gets three
+#: times as long. The test jobs without coverage keep the half second.
+_BOUND = 1.5 if sys.gettrace() else 0.5
 
 
 def _filler(size: int) -> str:
