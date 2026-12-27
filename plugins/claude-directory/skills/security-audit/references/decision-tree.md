@@ -1,0 +1,3 @@
+## Decision Tree
+
+The audit-chain phase skeleton lives at `skills/ecosystem-audit/SKILL.md` §Audit-Fortress Phase Skeleton; this command's row in the parameter table (`tools-probed:` secrets sweep · injection-surface walk · deserialization / path-traversal / RCE detectors · the host's static analyzer · CVE feeds per ecosystem · `borderline-classes:` false-positive vs. accepted-risk triage · `focus-semantics:` `--focus` restricts to a single category (secrets / injection / deserialization / path-traversal / dependencies / codeql / permissions) · `pipeline-tail-handoff:` findings go to `/architecture-review` and to remediation) specifies its deltas.

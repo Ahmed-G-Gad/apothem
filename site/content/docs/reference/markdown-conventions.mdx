@@ -31,8 +31,8 @@ runs the same hook on pushes to `main` and pull requests that touch a `.md` file
 | MD024 duplicate headings | Siblings only, so each release in `CHANGELOG.md` can repeat Added, Changed and Fixed |
 
 It skips the test fixtures (`tests/fixtures/`, `tests/conformity/`,
-`tests/conformity-scenarios/fixtures/`) and `plugins/claude-code/`, which
-`python scripts/dev/assemble_plugin_tree.py` generates. Fix a finding in plugin
+`tests/conformity-scenarios/fixtures/`), and `plugins/claude-code/` and
+`plugins/claude-directory/`, which `python scripts/dev/assemble_plugin_tree.py` generates. Fix a finding in plugin
 text under `src/apothem/`, then run that script.
 
 ## What the link check covers

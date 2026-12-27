@@ -1,0 +1,3 @@
+## Decision Tree
+
+The audit-chain phase skeleton lives at `skills/ecosystem-audit/SKILL.md` §Audit-Fortress Phase Skeleton; this command's row in the parameter table (`tools-probed:` `_inputs/design.md` upstream artifact · layer-traceability walker · cycle detector · `borderline-classes:` undesigned-component vs. design-gap vs. code-undiscipline vs. future-delivery classification · `focus-semantics:` `--focus LAYER` restricts audit to a single layer of the declared architecture, or of the default four · `pipeline-tail-handoff:` findings go to `/ux-review` and to remediation) specifies its deltas.

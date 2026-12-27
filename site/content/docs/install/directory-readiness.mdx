@@ -9,7 +9,7 @@ separate step, with its own checks, and some need details only the publisher can
 supply.
 
 The requirements below were read on the linked pages between 2026-12-19 and
-2026-12-25. Every listing shows the version in `pyproject.toml`, and a test keeps
+2026-12-27. Every listing shows the version in `pyproject.toml`, and a test keeps
 each manifest in step with it.
 
 ## Anthropic's plugin directory
@@ -17,19 +17,26 @@ each manifest in step with it.
 Claude Code, Claude app and Cowork users find plugins here
 ([publish a plugin](https://code.claude.com/docs/en/plugins/publish)).
 
+The directory takes hooks, scripts and local servers only from an organization it
+has verified. So the folder to submit is `plugins/claude-directory/`, a text-only
+edition with 20 skills, five helper agents and the rules they cite most. The full
+plugin stays in this repository's own marketplace.
+
 | Needs | State |
 |---|---|
-| A plugin folder that passes `claude plugin validate --profile directory --strict` | Ready. Every pull request that changes the plugin runs this check. |
-| The hosts the plugin reaches, under `network.hosts` in `plugin.json` (optional) | Not declared. The plugin's hooks reach no host, and its skills have no fixed list: they read the pages and sources a task needs. The field is for information and blocks nothing. |
-| An icon inside the plugin, named by `icon` in `plugin.json` | Ready. The plugin ships `icon.png`, the 1024 px Apothem logo. |
+| A plugin folder that passes `claude plugin validate --profile directory --strict` | Ready. Every pull request runs this check on both plugin folders. |
+| Only Markdown, text, JSON, YAML and images, at most 500 KiB without the images, and no hook, script, server or pre-approved tool beyond reading and searching files | Ready. `scripts/dev/check_directory_rules.py` checks the folder on every pull request. The portal's **Validate** button has the last word. |
+| 512 files or fewer, each under 256 KiB, and a `README.md` of at least 40 words that says what the plugin runs, sends or fetches ([checklist](https://claude.com/docs/plugins/pre-submission-checklist)) | Ready. The same script checks the numbers. |
+| The hosts the plugin reaches, under `network.hosts` in `plugin.json` (optional) | Not declared. The skills have no fixed list: they read the pages and sources a task needs. |
+| An icon inside the plugin, named by `icon` in `plugin.json` | Ready. The plugin ships `.claude-plugin/icon.png`, the 1024 px Apothem logo. |
 | `displayName`, `version`, `description`, `author`, `homepage`, `repository` | Ready. Claude Code shows the plugin as "Apothem" with the release version. |
 | `documentationUrl` and `supportUrl` | Ready. They point at this site and the issue tracker. An older Claude Code notes that it ignores them; the plugin still loads. |
-| `privacyPolicyUrl` and `termsOfServiceUrl` | Waiting. Both need published pages, and only the publisher can write them. |
+| `privacyPolicyUrl` and `termsOfServiceUrl` | Not set. The pages read do not require them. Both need published pages, and only the publisher can write them. |
 | The name shown as the publisher | Ready. The listing shows `author.name`, which is Ahmed G. Gad in every manifest. |
-| A repository with fewer than 10,000 files and folders, under 50 MiB as an archive and 256 MiB unpacked ([checklist](https://claude.com/docs/plugins/pre-submission-checklist)) | Ready. A test measures all three. It fails at 9,500 files and folders, so there is room left to act. |
+| A repository with fewer than 10,000 files and folders, under 50 MiB as an archive and 256 MiB unpacked ([checklist](https://claude.com/docs/plugins/pre-submission-checklist)) | Ready. A test measures all three. It fails at 9,700 files and folders, so there is room left to act. |
 | No `export-ignore` or `export-subst` in any `.gitattributes` file, and no `filter` or other attribute that rewrites file contents at the root, above the plugin folder or inside it | Ready. The named attributes, `ident` and `working-tree-encoding` are absent, and a test checks that. |
 | `eol=lf` on every `.gitattributes` line that sets `text`, `eol` or `crlf`, which the **Validate** button in the developer portal checks | Ready. Batch files, which need CRLF, are committed with it under `-text`, so Git converts nothing. A test checks both. |
-| A public GitHub repository holding the plugin, and a paid Claude plan to submit from | Ready to submit once the privacy and terms pages exist. |
+| A public GitHub repository holding the plugin, and a paid Claude plan to submit from | Waiting on the publisher, who submits. |
 
 {/* TODO(clarify): the URLs of the privacy policy and terms of service pages. They are the maintainer's decision; nothing here may invent them. */}
 
@@ -38,16 +45,29 @@ shows one error and no findings. `scripts/build_release_tarball.py` decides what
 release archives leave out, so no `.gitattributes` line has to. GitHub's own "Source
 code" archives hold every tracked file.
 
-### Why the plugin ships its source
+### What to enter in the submission form
 
-Claude Code installs a plugin as plain files, and the directory's review reads
-them, so a listed plugin's files are always visible. The plugin carries Apothem's
-own code in `lib/apothem/` because its hooks run it. Without that code it would
-still have the commands, skills, helpers and output styles, but no hooks. That
-smaller copy already exists: `apothem install` for Claude Code registers it, and
-sets up the hooks itself. Which of the two to submit is the publisher's choice.
+The form ([submit a plugin](https://claude.com/docs/plugins/submit)) reads only the
+folder you name. Left empty, **Plugin path** means the root of the repository, which
+holds the packages of other tools.
 
-{/* TODO(clarify): submit the full plugin (hooks included, engine shipped) or the catalog-only copy (no hooks, no engine). */}
+| Field | Value |
+|---|---|
+| Repository | `ahmed-g-gad/apothem` |
+| Plugin path | `plugins/claude-directory` |
+| Branch or tag | Empty, for the default branch |
+
+A listing is tied to its folder: the folder cannot change after the submission.
+
+### What the full plugin would need
+
+An organization on a paid plan with a proven domain can ask to be verified
+([prepare for review](https://claude.com/docs/directory/publish)). That lifts the
+limits on hooks, scripts and size, and the full plugin would still need work. The
+script that starts its hooks looks for Python on the user's computer, and the check
+refuses a command whose program it cannot name. The plugin also has more than 512
+files, and its hooks run a Python program the check does not read through, so a
+reviewer would look at both.
 
 ## OpenAI's plugin directory
 

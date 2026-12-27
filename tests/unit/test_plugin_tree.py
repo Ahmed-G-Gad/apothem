@@ -827,8 +827,12 @@ def test_readme_meets_the_directory_rules(tmp_path: Path) -> None:
     """Only the listed tree has a README; its names of settings are real ones."""
     readme = assemble_plugin_tree(_SRC_ROOT, tmp_path / "plugin") / "README.md"
     text = readme.read_text(encoding="utf-8")
-    assert "```" not in text
-    assert len(text.split()) >= 40
+    prose, install, rest = text.split("```", 2)
+    assert install == (
+        "text\n/plugin install apothem --marketplace ahmed-g-gad/apothem\n"
+    )
+    assert "```" not in rest
+    assert len((prose + rest).split()) >= 40
     commands = set(re.findall(r"`/apothem:([\w-]+)`", text))
     assert len(commands) >= 3
     for name in commands:
@@ -926,7 +930,7 @@ def test_marketplace_source_points_at_committed_dist_tree() -> None:
 def test_manifest_names_no_icon_unless_asked() -> None:
     assert "icon" not in build_plugin_manifest(_SRC_ROOT)
     manifest = build_plugin_manifest(_SRC_ROOT, icon=PLUGIN_ICON_REL)
-    assert manifest["icon"] == "./icon.png"
+    assert manifest["icon"] == "./.claude-plugin/icon.png"
     jsonschema.validate(instance=manifest, schema=_schema())
 
 
@@ -951,7 +955,7 @@ def test_install_copy_carries_no_icon(tmp_path: Path) -> None:
         (plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
     )
     assert "icon" not in manifest
-    assert not (plugin / "icon.png").exists()
+    assert not (plugin / PLUGIN_ICON_REL.removeprefix("./")).exists()
 
 
 def test_explicit_icon_source_must_exist(tmp_path: Path) -> None:

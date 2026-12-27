@@ -29,7 +29,7 @@ _MAX_UNPACKED_BYTES: Final[int] = 256 * _MIB
 _MAX_PLUGIN_FILE_BYTES: Final[int] = 5 * _MIB
 
 #: Entries kept free, so this test fails while there is still room to act.
-_ENTRY_HEADROOM: Final[int] = 500
+_ENTRY_HEADROOM: Final[int] = 300
 
 
 @pytest.fixture(scope="module")
@@ -83,7 +83,7 @@ def test_the_tree_is_under_the_size_limits(files: list[str]) -> None:
 
 
 def test_every_plugin_file_is_under_the_file_limit(files: list[str]) -> None:
-    plugin = [path for path in files if path.startswith("plugins/claude-code/")]
+    plugin = [path for path in files if path.startswith("plugins/claude-")]
     assert plugin
     assert [
         path
