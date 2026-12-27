@@ -17,7 +17,7 @@ Every Markdown artifact has a communication purpose; structure follows purpose:
 | Purpose class | Structure shape | Why |
 |---|---|---|
 | **Tutorial** | Sequential walkthrough; reader proceeds top-to-bottom | The reader's mental model is built incrementally |
-| **How-to guide** | Goal-then-steps; prerequisites, then ordered steps | The reader knows what they want and seeks the recipe |
+| **How-to guide** | Goal-then-steps; prerequisites, then ordered steps, with known pitfalls and, where a step can fail unnoticed, its expected result and a check | The reader knows what they want and seeks the recipe |
 | **Reference** | Random-access entries; alphabetical or topical index | The reader looks up a specific item, not a sequence |
 | **Explanation** | Concept-then-elaboration; progressive disclosure | The reader builds understanding from primitives outward |
 | **Architecture document (ADR / RFC / design)** | Context · Decision · Consequences · Alternatives | The reader audits the reasoning behind a structural choice |
@@ -78,7 +78,7 @@ Every link MUST be **resolvable** at emission time:
 
 - **Internal links.** Links to host files resolve to existing files; anchors resolve to existing headings. When documenting placeholder link syntax, spell it `text -> path/to/file.md` or `text -> path/to/file.md#section` (not as a live link).
 - **External links.** Permalinked where possible — commit-pinned over branch-pointed; archived versions where the standard source may rot.
-- **Cited material.** Quotes and paraphrases carry the source as a link or footnote citation. Folklore claims (no source) are removed or sourced.
+- **Cited material.** Quotes and paraphrases carry the source as a link or footnote citation that gives its title, its author or publisher and, where the content can change, its date, so a reader can still find it when the link breaks. Folklore claims (no source) are removed or sourced.
 
 Stale links are findings per `rules/visual-leverage.md` §4 staleness-check pattern: a link whose target has moved or been removed is stale, and staleness is repaired in the same change-set as the prose modification, never deferred.
 

@@ -16,23 +16,35 @@ Nothing here fails an install or an uninstall: a problem is reported as a note.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Final
 
-from apothem.lib.atomic_io import write_bytes_atomically
+from apothem.lib import home_write_guard, install_ledger
+from apothem.lib.atomic_io import advisory_lock, write_bytes_atomically
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_materializer import split_bom
+from apothem.lib.propagation import user_home
 from apothem.lib.user_settings import USER_SETTINGS, UserSetting
 
-from . import user_file
-from .install_driver_backup import write_bytes_safely
+from .install_driver_backup import backup_existing, write_bytes_safely
 from .install_driver_jsonmerge import in_own_newlines
+from .install_driver_pathsafety import _normalized, _within_allowed_root
 from .install_driver_preview import prospective_result
-from .install_driver_types import MaterializationResult
-from .user_file import Results
+from .install_driver_shared import home_namespace
+from .install_driver_treeops import remove_created_dirs
+from .install_driver_types import (
+    ADVISORY,
+    NOTICE,
+    MaterializationResult,
+    _result,
+)
 
 _OPERATION: Final[str] = "user_setting"
 _RECORD_NAME: Final[str] = "user-setting.json"
+
+_Results = tuple[MaterializationResult, ...]
 
 
 @dataclass(frozen=True)
@@ -46,7 +58,7 @@ class _Added:
 
 
 def _record_path(harness: str) -> Path:
-    return user_file.record_path(harness, _RECORD_NAME)
+    return install_ledger.STATE_ROOT / harness / _RECORD_NAME
 
 
 def _read_record(harness: str) -> _Added | None:
@@ -91,6 +103,22 @@ def _by_hand(setting: UserSetting, path: Path) -> str:
     )
 
 
+def _note(path: Path, message: str) -> _Results:
+    """Return the result of a step that left *path* as it is, with a note."""
+    return (_result("unchanged", _OPERATION, path, message, detail={NOTICE: message}),)
+
+
+def _problem(path: Path, message: str) -> _Results:
+    """Return a problem as an advisory, so the run still succeeds."""
+    return (_result("warning", _OPERATION, path, message, detail={ADVISORY: "1"}),)
+
+
+def _boundary(path: Path) -> Path:
+    """Return the folder a write to *path* must stay in: the home, if it is there."""
+    home = _normalized(user_home())
+    return home if _within_allowed_root(_normalized(path), home) else path.parent
+
+
 def _write(harness: str, path: Path, text: str) -> MaterializationResult:
     return write_bytes_safely(
         path,
@@ -98,11 +126,26 @@ def _write(harness: str, path: Path, text: str) -> MaterializationResult:
         install_root=path.parent,
         harness_name=harness,
         operation=_OPERATION,
-        allowed_root=user_file.boundary(path),
+        allowed_root=_boundary(path),
     )
 
 
-def add_user_setting(harness: str, *, dry_run: bool = False) -> Results:
+def _guarded(
+    harness: str, setting: UserSetting, step: Callable[[], _Results]
+) -> _Results:
+    """Run *step* under the setting's lock, reporting a system error as a note."""
+    path = setting.file()
+    lock = _record_path(harness).with_suffix(".lock")
+    try:
+        with home_namespace(path.parent, None), advisory_lock(lock):
+            return step()
+    except home_write_guard.RealHomeWriteError:
+        raise
+    except OSError as exc:  # TimeoutError included
+        return _problem(path, f"{path} was left as it is: {error_text(exc)}")
+
+
+def add_user_setting(harness: str, *, dry_run: bool = False) -> _Results:
     """Add *harness*'s setting where the user has not set it.
 
     Args:
@@ -118,23 +161,18 @@ def add_user_setting(harness: str, *, dry_run: bool = False) -> Results:
         return ()
     if dry_run:
         return _add(harness, setting, dry_run=True)
-    return user_file.guarded(
-        _OPERATION,
-        setting.file(),
-        _record_path(harness),
-        lambda: _add(harness, setting, dry_run=False),
-    )
+    return _guarded(harness, setting, lambda: _add(harness, setting, dry_run=False))
 
 
-def _add(harness: str, setting: UserSetting, *, dry_run: bool) -> Results:
+def _add(harness: str, setting: UserSetting, *, dry_run: bool) -> _Results:
     path = setting.file()
     exists = path.exists()
     if not exists and setting.needs_folder and not path.parent.is_dir():
-        return user_file.note(_OPERATION, path, _by_hand(setting, path))
+        return _note(path, _by_hand(setting, path))
     read = _read_settings(path) if exists else ({}, "")
     if read is None:
         reason = f"{path} is not plain JSON, so Apothem left it as it is. "
-        return user_file.note(_OPERATION, path, reason + _by_hand(setting, path))
+        return _note(path, reason + _by_hand(setting, path))
     settings, before = read
     if setting.key in settings:
         return ()
@@ -159,26 +197,50 @@ def _add(harness: str, setting: UserSetting, *, dry_run: bool) -> Results:
         _Added(
             path,
             created=not exists or earlier.created,
-            made_folder=earlier.made_folder
-            or user_file.install_made(harness, path.parent),
+            made_folder=earlier.made_folder or _install_made(harness, path.parent),
         ),
     )
     result = _write(harness, path, text)
     if result.outcome == "error":
-        return user_file.problem(
-            _OPERATION, path, f"{result.message}. {_by_hand(setting, path)}"
-        )
+        return _problem(path, f"{result.message}. {_by_hand(setting, path)}")
     return (result,)
 
 
-def remove_user_setting(harness: str, *, gone: Path | None = None) -> Results:
+def _install_made(harness: str, folder: Path) -> bool:
+    """Return True when the ledger says an install of *harness* made *folder*."""
+    try:
+        records = install_ledger.read_records(harness)
+    except install_ledger.LedgerError:
+        return False
+    made = {_normalized(Path(name)) for item in records for name in item.created_dirs}
+    return _normalized(folder) in made
+
+
+def _still_installed(harness: str) -> bool:
+    """Return True while a project that still exists has *harness* installed.
+
+    A ledger that cannot be read counts as installed: the setting stays.
+    """
+    try:
+        records = install_ledger.read_records(harness)
+    except (OSError, install_ledger.LedgerError):
+        return True
+    by_root: dict[str, list[install_ledger.LedgerRecord]] = {}
+    for record in records:
+        by_root.setdefault(record.root, []).append(record)
+    return any(
+        install_ledger.active_install_ids(own) and Path(root).exists()
+        for root, own in by_root.items()
+    )
+
+
+def remove_user_setting(harness: str) -> _Results:
     """Take out the setting an install added, once no project needs it.
 
     Call it after the uninstall or rollback was recorded in the ledger.
 
     Args:
         harness: The harness's package key.
-        gone: A project where the harness was found not to be installed.
 
     Returns:
         The write's or removal's result; empty when there is nothing to do.
@@ -186,17 +248,12 @@ def remove_user_setting(harness: str, *, gone: Path | None = None) -> Results:
     setting = USER_SETTINGS.get(harness)
     if setting is None or _read_record(harness) is None:
         return ()
-    return user_file.guarded(
-        _OPERATION,
-        setting.file(),
-        _record_path(harness),
-        lambda: _remove(harness, setting, gone),
-    )
+    return _guarded(harness, setting, lambda: _remove(harness, setting))
 
 
-def _remove(harness: str, setting: UserSetting, gone: Path | None) -> Results:
+def _remove(harness: str, setting: UserSetting) -> _Results:
     added = _read_record(harness)
-    if added is None or user_file.still_installed(harness, gone=gone):
+    if added is None or _still_installed(harness):
         return ()
     results = _take_out(harness, setting, added)
     if not any(result.outcome == "warning" for result in results):
@@ -204,14 +261,13 @@ def _remove(harness: str, setting: UserSetting, gone: Path | None) -> Results:
     return results
 
 
-def _take_out(harness: str, setting: UserSetting, added: _Added) -> Results:
+def _take_out(harness: str, setting: UserSetting, added: _Added) -> _Results:
     path = added.path
     if not path.exists():
         return ()
     read = _read_settings(path)
     if read is None:
-        return user_file.problem(
-            _OPERATION,
+        return _problem(
             path,
             f'{path} is not plain JSON, so "{setting.key}" stays in it. '
             "Delete that line if you no longer want it.",
@@ -223,11 +279,30 @@ def _take_out(harness: str, setting: UserSetting, added: _Added) -> Results:
     if settings or not added.created:
         result = _write(harness, path, split_bom(before)[0] + _dump(settings))
         if result.outcome == "error":
-            return user_file.problem(_OPERATION, path, result.message)
+            return _problem(path, result.message)
         return (result,)
     # Apothem made the file and nothing else is in it.
-    folders = [path.parent] if added.made_folder else []
-    return user_file.delete_own_file(harness, _OPERATION, path, folders)
+    home_write_guard.refuse_real_home_write(path, operation="remove")
+    backup = backup_existing(
+        path,
+        install_root=path.parent,
+        harness_name=harness,
+        allowed_root=_boundary(path),
+    )
+    path.unlink()
+    return (
+        _result(
+            "updated",
+            _OPERATION,
+            path,
+            "removed the file Apothem made",
+            backup_path=backup,
+        ),
+        # The uninstall or rollback left the folder, as the file was still in it.
+        *remove_created_dirs(
+            [path.parent] if added.made_folder else [], allowed_root=_boundary(path)
+        ),
+    )
 
 
 __all__ = ["add_user_setting", "remove_user_setting"]

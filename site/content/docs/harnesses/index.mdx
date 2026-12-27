@@ -65,8 +65,8 @@ and one project's with `--project`, and tests that the hooks start.
 
 **[Verify](/docs/cli-reference/verify)** checks that every file Apothem manages is
 there, is not empty, and parses if it is JSON or YAML. With `--profile PATH` it
-also checks that the content matches that profile. It does not notice every edit inside
-Apothem's block: [`apothem diff --harness <name>`](/docs/cli-reference/diff) shows them all.
+also checks that the content matches that profile. It does not notice an edit inside
+Apothem's block: [`apothem diff --harness <name>`](/docs/cli-reference/diff) shows that.
 In addition:
 
 - Where the install writes [skills to your home](#skills-in-your-user-home), every
@@ -97,8 +97,7 @@ replaces it whole, and your file is then only in the backup.
   Until then the uninstall keeps it and says who uses it.
 - Your data in `memory/`, `contexts/` and `learning/` under `.apothem/` goes with
   the last install that uses it ([data folders](/docs/cli-reference/uninstall#data-folders)).
-- Your plans, your profile, your
-  [standing instructions](/docs/reference/personal-instructions) and Apothem itself stay.
+- Your plans, your profile and Apothem itself stay.
 
 Every install, update and uninstall first saves what it changes or removes under
 `~/.apothem/backups/`, never in the project. Apothem keeps the newest

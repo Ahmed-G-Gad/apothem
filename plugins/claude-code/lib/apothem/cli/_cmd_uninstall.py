@@ -60,11 +60,6 @@ from apothem.harnesses._shared.install_driver_blocks import (
 )
 from apothem.harnesses._shared.install_driver_types import KEPT_REASON
 from apothem.harnesses._shared.install_driver_written import UNPROVEN_REASONS
-from apothem.harnesses._shared.user_file import still_installed
-from apothem.harnesses._shared.user_instructions_copy import (
-    leftover_copy,
-    remove_user_instructions,
-)
 from apothem.lib import home_write_guard
 from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import package_key_for_public_id
@@ -127,55 +122,6 @@ def _refuse_or_confirm(
     if not yes:
         paths = " and ".join(map(str, _paths_to_clean(adapter, output_path)))
         click.confirm(f"Remove {harness_id} configuration at {paths}?", abort=True)
-
-
-def _remove_leftover_copy(
-    harness_id: str,
-    project: Path | None,
-    warnings: list[dict[str, object]],
-    *,
-    yes: bool,
-    fmt: str,
-    con: Console,
-) -> dict[str, object] | None:
-    """Take out the private copy that an install which is gone left in the home.
-
-    A project deleted before its uninstall leaves one, and so does an uninstall
-    that could not write the file.
-
-    Returns:
-        The result row; ``None`` when there is no such copy, or another project
-        still uses it.
-
-    Raises:
-        click.Abort: When the operator declines the confirmation.
-    """
-    key = package_key_for_public_id(harness_id)
-    path = leftover_copy(key)
-    if path is None or still_installed(key, gone=project):
-        return None
-    if not yes:
-        question = f"Remove the copy of your standing instructions in {path}?"
-        click.confirm(question, abort=True)
-    results = remove_user_instructions(key, gone=project)
-    problems = [item.message for item in results if item.outcome == "warning"]
-    message = (
-        " ".join(problems)
-        or f"removed the copy of your standing instructions in {path}"
-    )
-    row: dict[str, object] = {
-        "harness": harness_id,
-        "outcome": "skipped" if problems else "updated",
-        "operation": "uninstall",
-        "path": str(path),
-        "message": message,
-    }
-    if problems:
-        warnings.append({**row, "outcome": "advisory"})
-    if fmt != "json":
-        sign = "[yellow]Note:[/]" if problems else "[green]✓[/]"
-        con.print(f"{sign} {harness_id} - {escape(message)}")
-    return row
 
 
 def _paths_to_clean(adapter: object, output_path: Path) -> list[Path]:
@@ -1088,13 +1034,6 @@ def _uninstall_impl(
                 _invoke_with_project(adapter.is_installed, project=project_root)
             )
             if not installed:
-                left = _remove_leftover_copy(
-                    harness_id, project_root, warnings, yes=yes, fmt=fmt, con=con
-                )
-                if left is not None:
-                    results.append(left)
-                    removed_any |= left["outcome"] == "updated"
-                    continue
                 results.append(
                     {
                         "harness": harness_id,
