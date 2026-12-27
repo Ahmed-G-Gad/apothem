@@ -8,11 +8,11 @@ import { Moon, Sun } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * Light/dark theme toggle shared by the marketing landing nav and the docs
- * header, so the control sits in one consistent top-right location across every
- * surface. It flips the `next-themes` theme that fumadocs' RootProvider drives.
- * Renders a stable placeholder until mounted so the button does not flash the
- * wrong icon during hydration (the theme is only known client-side).
+ * The light/dark button, top right on the landing pages and in the docs header.
+ *
+ * It sets the `next-themes` theme, which Fumadocs' `RootProvider` applies. Only the
+ * browser knows the theme, so the button shows a placeholder until it is mounted
+ * rather than the wrong icon.
  */
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();

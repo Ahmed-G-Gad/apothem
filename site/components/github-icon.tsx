@@ -1,6 +1,6 @@
 /**
- * Inline GitHub glyph. The icon library shipped here dropped third-party
- * brand marks, so the mark is rendered as a local SVG path.
+ * The GitHub mark, as an SVG path of its own: the site's icon library has no brand
+ * marks.
  */
 export function GithubIcon({ className }: { className?: string }) {
   return (

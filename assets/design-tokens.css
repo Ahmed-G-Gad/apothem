@@ -1,19 +1,17 @@
 /*
- * Apothem design tokens — the single machine-readable source of truth.
+ * Apothem's design tokens: colours, type, spacing, corners and shadows.
  *
- * Dark-mode-first: :root carries the primitive ramps plus the dark-surface
- * semantic aliases; the prefers-color-scheme: light block remaps only the
- * semantic aliases. Consumers (docs, site, future surfaces) reference the
- * --apothem-* semantic tokens, never raw ramp steps, so a theme shift is one
- * alias edit, not a find-replace across hex literals.
+ * :root holds the colour ramps and the names a page uses for them, in their dark
+ * values; the prefers-color-scheme: light block gives those names their light values.
+ * Use the names (--apothem-text), not the steps of a ramp (--apothem-color-slate-50),
+ * so a page follows the theme.
  *
- * Naming: --apothem-{category}-{name}-{step} for primitives,
- *         --apothem-{role}                    for semantic aliases.
- * The mark itself (assets/logo.svg) and DESIGN-SYSTEM.md cite these tokens.
+ * --apothem-{category}-{name}-{step} is a step of a ramp or a scale, and
+ * --apothem-{role} is a name. design-tokens.json holds the same tokens for tools.
  */
 
 :root {
-  /* ----- Primitive ramp: slate (neutral) -------------------------------- */
+  /* Slate, the neutral ramp. */
   --apothem-color-slate-50: #f8fafc;
   --apothem-color-slate-100: #eef2f7;
   --apothem-color-slate-200: #dce3ec;
@@ -26,7 +24,7 @@
   --apothem-color-slate-900: #0f172a;
   --apothem-color-slate-950: #080c15;
 
-  /* ----- Primitive ramp: emerald (accent) ------------------------------- */
+  /* Emerald, the accent ramp. */
   --apothem-color-emerald-50: #ecfdf5;
   --apothem-color-emerald-100: #d1fae5;
   --apothem-color-emerald-200: #a7f3d0;
@@ -39,7 +37,7 @@
   --apothem-color-emerald-900: #064e3b;
   --apothem-color-emerald-950: #022c22;
 
-  /* ----- Primitive ramps: semantic hues --------------------------------- */
+  /* The hues of a warning, a danger and an information message. */
   --apothem-color-amber-400: #fbbf24;
   --apothem-color-amber-500: #f59e0b;
   --apothem-color-amber-700: #b45309;
@@ -50,7 +48,7 @@
   --apothem-color-sky-500: #38bdf8;
   --apothem-color-sky-700: #0369a1;
 
-  /* ----- Semantic aliases (dark-mode-first defaults) -------------------- */
+  /* The names, in their dark values. */
   --apothem-surface: var(--apothem-color-slate-900);
   --apothem-surface-raised: var(--apothem-color-slate-800);
   --apothem-surface-sunken: var(--apothem-color-slate-950);
@@ -60,8 +58,8 @@
   --apothem-text-muted: var(--apothem-color-slate-300);
   --apothem-text-subtle: var(--apothem-color-slate-400);
 
-  /* Accent has two roles per mode: a graphic fill (>=3:1) and a text/link  */
-  /* color (>=4.5:1). Dark surfaces use the lighter steps for both.         */
+  /* The accent has a fill (contrast of 3:1 or more) and a text or link colour
+     (4.5:1 or more). On a dark background both use the lighter steps. */
   --apothem-accent-graphic: var(--apothem-color-emerald-400);
   --apothem-accent-text: var(--apothem-color-emerald-400);
   --apothem-accent-strong: var(--apothem-color-emerald-500);
@@ -71,8 +69,7 @@
   --apothem-danger: var(--apothem-color-red-400);
   --apothem-info: var(--apothem-color-sky-400);
 
-  /* ----- Typography ----------------------------------------------------- */
-  /* System UI stack — no embedded font payload, deterministic everywhere.  */
+  /* Type. Each stack names fonts a reader may have, so a page downloads none. */
   --apothem-font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --apothem-font-mono: "JetBrains Mono", "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
 
@@ -100,7 +97,7 @@
   --apothem-tracking-normal: 0;
   --apothem-tracking-wide: 0.02em;
 
-  /* ----- Spacing — base 0.25rem (4px), index N == N x base -------------- */
+  /* Spacing: step N is N times 0.25rem (4px). */
   --apothem-space-1: 0.25rem;   /* 4px  */
   --apothem-space-2: 0.5rem;    /* 8px  */
   --apothem-space-3: 0.75rem;   /* 12px */
@@ -110,7 +107,7 @@
   --apothem-space-12: 3rem;     /* 48px */
   --apothem-space-16: 4rem;     /* 64px */
 
-  /* ----- Radius --------------------------------------------------------- */
+  /* Corner radius. */
   --apothem-radius-0: 0;
   --apothem-radius-1: 0.25rem;  /* 4px  — chips, inline code           */
   --apothem-radius-2: 0.5rem;   /* 8px  — buttons, inputs              */
@@ -118,7 +115,7 @@
   --apothem-radius-4: 1.25rem;  /* 20px — panels, hero surfaces        */
   --apothem-radius-full: 9999px;
 
-  /* ----- Elevation — dark-first: low-alpha black + hairline top inset --- */
+  /* Shadows: a dark drop shadow under a hairline of light. */
   --apothem-shadow-0: none;
   --apothem-shadow-1: 0 1px 0 0 rgb(255 255 255 / 0.03), 0 1px 2px 0 rgb(0 0 0 / 0.35);
   --apothem-shadow-2: 0 1px 0 0 rgb(255 255 255 / 0.04), 0 4px 10px -2px rgb(0 0 0 / 0.45);
@@ -126,8 +123,7 @@
   --apothem-shadow-4: 0 1px 0 0 rgb(255 255 255 / 0.06), 0 24px 60px -12px rgb(0 0 0 / 0.6);
 }
 
-/* ----- Light-mode semantic remap --------------------------------------- */
-/* Only the aliases shift; the primitive ramps and scales are mode-stable.  */
+/* The same names in their light values. The ramps and scales stay as they are. */
 @media (prefers-color-scheme: light) {
   :root {
     --apothem-surface: var(--apothem-color-slate-50);
@@ -156,8 +152,8 @@
   }
 }
 
-/* Explicit theme attributes override the media query when a consumer pins a */
-/* theme (e.g. a docs framework toggle). These mirror the blocks above.      */
+/* A page that sets data-theme itself, for example with a theme button, gets that theme
+   whatever the system prefers. The values are those of the blocks above. */
 [data-theme="light"] {
   --apothem-surface: var(--apothem-color-slate-50);
   --apothem-surface-raised: #ffffff;

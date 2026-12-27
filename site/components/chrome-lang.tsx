@@ -64,6 +64,7 @@ const ENGLISH_CHROME = new Set([
   'no',
 ]);
 
+/** The language of each entry in the language menu, by the name the entry shows. */
 const LOCALE_BY_LABEL = new Map(COHORT_LOCALES.map((locale) => [locale.label, locale.code]));
 
 /** Set `lang` on an element that has none. */

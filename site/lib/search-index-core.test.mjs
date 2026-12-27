@@ -1,23 +1,14 @@
 // Unit tests for the per-locale search-index page transform.
 //
-// The site ships no JS test framework (no vitest/jest in site/package.json), so
-// these run on Node's built-in test runner (`node:test` + `node:assert`, stable
-// since Node 18). The test is plain `.mjs` rather than `.ts` on purpose: it
-// imports the TypeScript core under `--experimental-strip-types` (the explicit
-// `.ts` import specifier is required by Node's runtime resolver), and a `.mjs`
-// file is outside tsconfig's `**/*.ts` include, so `next build`'s project
-// type-check never sees the `.ts`-extension import (which `tsc` rejects without
-// `allowImportingTsExtensions`). This keeps the test runnable AND keeps the
-// build's type-check green, with no new dependency and no tsconfig change. Run:
+// The site has no JavaScript test framework, so its tests run on Node's own test runner.
+// This file is `.mjs`, not `.ts`, because it imports the TypeScript module by its `.ts`
+// name: Node needs the extension, and `tsc` rejects it in a file that `tsconfig.json`
+// includes (every `**/*.ts`). Run:
 //
 //   cd site && node --test --experimental-strip-types lib/search-index-core.test.mjs
 //
-// The test targets `pageToIndex` — the pure transform extracted from
-// `buildIndex` so it can be exercised without standing up the MDX `source`
-// pipeline. `pageToIndex` is the single point that decides whether a page makes
-// it into a locale's search index, including the intentional fail-fast throw on
-// a page with no structured data; that throw is the documented single point of
-// failure for the whole per-locale index build, so it is asserted explicitly.
+// `pageToIndex` decides what search finds of a page. It throws on a page without
+// structured data, which stops the build of the index, so a test covers that too.
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -97,12 +88,8 @@ describe('pageToIndex', () => {
   });
 
   it('fails fast with a clear error when a page has no structured data', async () => {
-    // Intentional single-point-of-failure assertion. A page with neither
-    // `structuredData` nor `load()` cannot be searched; the build MUST throw
-    // loudly (caught in CI) rather than silently drop the page and ship a
-    // quietly-incomplete index. This documents the throw as deliberate
-    // fail-fast behavior — if a future change swaps it for skip-with-warning,
-    // this test fails and forces an explicit, reviewed decision.
+    // A page with neither `structuredData` nor `load()` cannot be searched. The
+    // build must stop, not leave the page out of the index with a warning.
     const page = {
       url: '/docs/orphan',
       path: 'orphan.mdx',

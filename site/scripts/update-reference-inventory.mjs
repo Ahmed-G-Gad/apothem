@@ -1,25 +1,22 @@
-// Inject generated artifact inventories into the Fumadocs docs pages.
+// Write the generated parts of the docs pages: the reference tables, the changelog, the
+// roadmap and the command pages.
 //
-// The script is intentionally non-destructive: page authors control all prose
-// outside the marker block, while this build step refreshes only the content
-// between the generated-reference markers. Two outputs are owned whole: the
-// generated command pages under pipeline/ (marked with GENERATED_PAGE) and the
-// `pages` order of every pipeline/meta.json.
+// On most pages the script replaces only the text between two markers, and the rest
+// belongs to the page's author. It writes two kinds of file whole: the command pages
+// under pipeline/ that carry GENERATED_PAGE, and the `pages` order of every
+// pipeline/meta.json.
 //
-// The target pages are Fumadocs MDX (`.mdx`) under `site/content/docs/`. Two
-// adaptations follow from MDX (versus the prior Markdown stack):
+// Run it after a change of a rule, skill, command or any other source it reads:
+// `node site/scripts/update-reference-inventory.mjs` from the repository root. CI fails
+// when the committed pages differ from its output.
 //
-//   1. Markers use the MDX-comment form `{/* … */}` rather than the HTML
-//      comment form `<!-- … -->`. HTML comments are invalid in MDX, so the
-//      ported pages carry the MDX-comment markers and this generator matches
-//      them byte-for-byte.
-//   2. Generated cell content is MDX-escaped. MDX parses a bare `<` as the
-//      start of a JSX element and a bare `{` as the start of a JSX expression,
-//      so any `<`, `>`, `{`, or `}` that appears in cell text OUTSIDE an inline
-//      code span is escaped to its HTML entity. Content inside backtick code
-//      spans is literal in MDX and is left untouched. The `<br />` row
-//      separator the generator emits itself is a deliberate self-closed JSX
-//      void element and is preserved verbatim.
+// The pages are MDX, which sets two rules:
+//
+//   1. A marker is an MDX comment, `{/* … */}`; an HTML comment is an error in MDX.
+//   2. MDX reads a bare `<` as the start of an element and a bare `{` as the start of an
+//      expression, so `<`, `>`, `{` and `}` in a table cell become HTML entities, except
+//      inside a code span, which MDX takes literally. The `<br />` between the lines of
+//      a cell is an element on purpose.
 
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -46,11 +43,8 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const SITE_ROOT = join(SCRIPT_DIR, '..');
 const REPO_ROOT = join(SITE_ROOT, '..');
 const DOCS_ROOT = join(SITE_ROOT, 'content', 'docs');
-// Normalize to lower case so the generated blob URLs are byte-identical
-// regardless of environment: CI injects GITHUB_REPOSITORY with the canonical
-// login casing (Ahmed-G-Gad/apothem) while the local fallback is lower case.
-// GitHub owner/repo slugs are case-insensitive, so lowering keeps every link
-// resolvable while making the drift gate deterministic across local and CI.
+// Lower case, so the links come out the same everywhere: GITHUB_REPOSITORY carries the
+// owner's own capitals in CI, and GitHub ignores case in a repository's address.
 const GITHUB_REPOSITORY = (process.env.APOTHEM_GITHUB_REPOSITORY ||
 	process.env.GITHUB_REPOSITORY ||
 	'ahmed-g-gad/apothem').toLowerCase();
@@ -256,15 +250,11 @@ function escapePipe(value) {
 	return String(value).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 }
 
-// -----------------------------------------------------------------------
-// Source-generated reference blocks (CLI, harness adapters, profile fields).
+// The CLI, harness and profile-field tables.
 //
-// These three pages are populated from Apothem's own source of truth rather
-// than from a directory walk: the CLI command tree and the harness registry
-// are introspected by a deterministic Python emitter, and the profile fields
-// come straight from the JSON Schema. Every collection is sorted so repeated
-// runs against an unchanged tree are byte-identical.
-// -----------------------------------------------------------------------
+// These come from Apothem itself, not from a list of files: a Python script prints the
+// command tree and the harness registry, and the profile fields come from the JSON
+// schema. Everything is sorted, so a second run changes nothing.
 
 const PROFILE_SCHEMA = join(
 	REPO_ROOT,
@@ -589,12 +579,9 @@ function inject(target, block) {
 	const existing = readFileSync(target, 'utf8');
 	const startIndex = existing.indexOf(START);
 	const endIndex = existing.indexOf(END);
-	// Fail loudly on missing or malformed markers rather than appending a second
-	// generated-reference block. A caller that intends to bootstrap a fresh page
-	// writes a marker-ready shell first (see ensureProfileFieldsPage); a target
-	// that reaches inject() without a well-formed marker pair is a real defect —
-	// a hand-broken page or a splice that lost its markers — and appending would
-	// silently duplicate the table. This mirrors injectChangelog's contract.
+	// A page without a whole pair of markers is a broken page, so stop: adding a block
+	// at its end could put the table there twice. A caller that starts a new page writes
+	// the markers first (see ensureProfileFieldsPage).
 	if (startIndex === -1 || endIndex === -1 || endIndex <= startIndex) {
 		throw new Error(
 			`update-reference-inventory: generated-reference markers missing or ` +
@@ -615,16 +602,11 @@ function inject(target, block) {
 	return false;
 }
 
-// -----------------------------------------------------------------------
-// Locale fanout.
+// The translated pages.
 //
-// Translated pages under <locale>/ carry the same generated-region markers
-// as their English sources. The injected tables are source-generated (names,
-// paths, schema fields), so every locale receives the identical block while
-// the marker splice preserves the surrounding translated prose. A locale
-// copy without the markers — or an untranslated locale — is left untouched,
-// so fanout can never corrupt an operator-authored page.
-// -----------------------------------------------------------------------
+// A translated page carries the same markers as its English page and gets the same
+// block, because the tables hold names, paths and schema fields. The translated text
+// around it stays. A page without the markers is left alone.
 
 const LOCALE_DIRS = readdirSync(DOCS_ROOT, { withFileTypes: true })
 	.filter((entry) => entry.isDirectory() && /^[a-z]{2}(-[a-z]{2})?$/i.test(entry.name))
@@ -650,15 +632,10 @@ function injectAcrossLocales(target, block) {
 	return count;
 }
 
-// -----------------------------------------------------------------------
-// Root CHANGELOG injection.
+// The changelog page.
 //
-// The /changelog/ page is a thin shell: page authors own the frontmatter and
-// the intro prose, while this build step injects the root CHANGELOG.md body
-// between the changelog markers. The root file stays the single source of
-// truth; a re-run against an unchanged tree is byte-identical, so the same
-// drift gate that covers the reference pages covers the changelog.
-// -----------------------------------------------------------------------
+// The page has its own frontmatter and opening text, and the body of the root
+// CHANGELOG.md goes between its markers.
 
 const CHANGELOG_SOURCE = join(REPO_ROOT, 'CHANGELOG.md');
 const CHANGELOG_TARGET = join(DOCS_ROOT, 'changelog.mdx');
@@ -700,15 +677,11 @@ function injectChangelog(target) {
 	return false;
 }
 
-// -----------------------------------------------------------------------
-// Root ROADMAP injection.
+// The roadmap page.
 //
-// ROADMAP.md is the single roadmap; the /community/roadmap/ page is a shell
-// whose body is copied from it between the roadmap markers, exactly as the
-// changelog page mirrors CHANGELOG.md. Two hand-written roadmaps had drifted
-// apart. Only the English page is mirrored; locale pages keep their
-// translations.
-// -----------------------------------------------------------------------
+// The body of the root ROADMAP.md goes between the page's markers, so there is one
+// roadmap to maintain. Only the English page gets it; a translated page keeps its
+// translation.
 
 const ROADMAP_START = '{/* apothem:roadmap:start */}';
 const ROADMAP_END = '{/* apothem:roadmap:end */}';
@@ -773,18 +746,14 @@ function ensureProfileFieldsPage(target) {
 	}
 }
 
-// -----------------------------------------------------------------------
-// Slash-command pages and the command-pipeline nav.
+// The command pages and their order in the sidebar.
 //
-// Every shipped command definition under src/apothem/commands/ has a page at
-// pipeline/<name>.mdx. A command with no hand-written page gets a generated
-// page: this script owns the whole file (it carries GENERATED_PAGE) and
-// rewrites it from the definition on every run, and deletes it when the
-// command is removed. A hand-written page (no GENERATED_PAGE marker) is never
-// touched. The sidebar order in pipeline/meta.json is generated as well, in
-// English and in every locale, so a new command cannot ship without a page or
-// a nav entry. Locale meta files keep their translated title.
-// -----------------------------------------------------------------------
+// Every command under src/apothem/commands/ has a page at pipeline/<name>.mdx. A command
+// without a hand-written page gets a generated one, marked with GENERATED_PAGE: each run
+// writes it again from the command's definition and deletes it when the command is gone.
+// A hand-written page is never touched. The order in pipeline/meta.json is written too,
+// in English and in every language, with each language's title kept, so a command always
+// has a page and an entry in the sidebar.
 
 const COMMANDS_DIR = join(REPO_ROOT, 'src', 'apothem', 'commands');
 const SKILLS_DIR = join(REPO_ROOT, 'src', 'apothem', 'skills');
@@ -991,8 +960,8 @@ function writeCommandPages(commands) {
 			count += 1;
 		}
 	}
-	// A generated page whose command was removed would otherwise linger as an
-	// orphan; hand-written pages are left for their authors.
+	// Delete the generated page of a command that is gone; a hand-written page is left
+	// to its author.
 	for (const entry of readdirSync(PIPELINE_DIR)) {
 		if (!entry.endsWith('.mdx')) continue;
 		const path = join(PIPELINE_DIR, entry);
@@ -1082,10 +1051,11 @@ function writePipelineNav(pages) {
 	return count;
 }
 
-// Every text this script passes to cutAtWord, with its limit, for the
-// cut-at-word tests: the opening paragraph of every source file (180), the
-// body excerpt of a command with no description (180) and the first sentence
-// of every command summary (160). Reads only.
+/**
+ * Every text this script passes to `cutAtWord`, with its limit, for that function's
+ * tests: the opening paragraph of every source file (180), the body of a command without
+ * a description (180) and the first sentence of every command summary (160). Reads only.
+ */
 export function cutInputs() {
 	const inputs = [];
 	const files = SOURCES.flatMap((config) =>

@@ -1,16 +1,14 @@
-// Author the Fumadocs information-architecture meta.json files for the
-// ported docs tree. One meta.json per section + the docs-root meta.json.
+// Write the meta.json files that order the docs sidebar: one for the docs root and one
+// per section, in English and in every language.
 //
-// Fumadocs reads `meta.json` per directory: `{ "title", "pages": [...] }`.
-// `pages` is the explicit ordering; `index` is the section landing page;
-// `"..."` (rest glob) appends any unlisted pages so nothing is dropped.
+// Fumadocs reads a folder's `meta.json`: `{ "title", "pages": [...] }`. `pages` is the
+// order; `index` is the section's overview page; `"..."` stands for every page the
+// list does not name.
 //
-// Run from `site/`: `node scripts/author-ia.mjs`
-//
-// Pass `--check` to run the drift guard WITHOUT rewriting any meta.json (a
-// read-only mode for CI / pre-commit): it asserts every live doc page is
-// accounted for in the curated lists and exits non-zero on drift, leaving the
-// tree untouched. The `ia` / `ia:check` npm scripts wrap the two modes.
+// Run from `site/`: `node scripts/author-ia.mjs` (`npm run ia`). With `--check`
+// (`npm run ia:check`) it writes nothing and exits 1 when a file differs from what it
+// would write. Both stop with an error when a page on disk is missing from the lists
+// below.
 
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
@@ -18,19 +16,15 @@ import { fileURLToPath } from 'node:url';
 import { HIDDEN_ROOT_PAGES } from '../lib/hidden-pages.mjs';
 import { DEFAULT_LOCALE, ROUTED_LOCALES } from '../lib/i18n.ts';
 
-// Anchor to the script's own location, not the caller's cwd, so the generator
-// resolves the docs tree identically regardless of the directory it is invoked
-// from (matching the SCRIPT_DIR anchoring the sibling site scripts use).
+// Paths start at this file, so the script runs from any folder.
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const SITE_ROOT = join(SCRIPT_DIR, '..');
 const DST_ROOT = join(SITE_ROOT, 'content', 'docs');
 
-// A section's `index` page is left out of the written `pages` list on purpose.
-// Fumadocs then makes the folder title itself the link to the overview page.
-// Listing `index` as well showed every section twice: the folder title
-// ("Blog", "Reference") followed by its overview page as a first child with the
-// same or a near-same name. The curated lists below keep `index` so the drift
-// guard still accounts for it.
+// The text of one section's meta.json. A section's `index` page is left out of the
+// written list: Fumadocs then makes the folder title the link to the overview page.
+// With `index` in the list the sidebar shows a section twice, once as the folder and
+// once as its first page. The lists below name it, so the check still covers it.
 function meta(title, pages) {
   return (
     JSON.stringify({ title, pages: [...pages.filter((p) => p !== 'index'), '...'] }, null, 2) +
@@ -43,9 +37,9 @@ function write(rel, content) {
   writeFileSync(join(DST_ROOT, rel), content, 'utf8');
 }
 
-// --- Root meta: section ordering + root pages, grouped with separators. ---
-// The `---Label---` entries are Fumadocs group separators, not pages; the
-// drift guard skips them and matches only the real page/section keys.
+// The root list: the sections and the pages of the docs root, in groups.
+// A `---Label---` entry is a Fumadocs group heading, not a page, and the check
+// skips it.
 const rootPages = [
   'index',
   '---Get started---',
@@ -88,7 +82,7 @@ const rootPages = [
 const rootMeta =
   JSON.stringify({ title: 'Documentation', pages: rootPages }, null, 2) + '\n';
 
-// --- Per-section metas (index first, then curated order, then rest glob). ---
+// Each section's title and its pages in order, `index` first.
 const sections = {
   install: ['Install', [
     'index', 'quickstart', 'concepts', 'harness-setup', 'updating',
@@ -217,21 +211,9 @@ function livePageKeys(dir) {
   return keys;
 }
 
-// meta.json-parity drift guard. A meta.json's `pages` list is the explicit
-// ordering; the trailing `'...'` rest glob appends any unlisted page so the
-// generator never DROPS a page, but an unlisted page lands unordered at the
-// tail and the curated intent silently rots behind the live tree. This guard
-// makes that rot a hard failure: every live page under a section MUST appear
-// in that section's curated list. A rerun therefore cannot regenerate the IA
-// while quietly leaving a real page out of the authored order — the operator
-// is forced to add it (or intentionally exclude it) before the meta is
-// rewritten.
-// Top-level keys the root meta must account for: every root-level `.md`/`.mdx`
-// singleton plus every non-locale subdirectory under content/docs/. Routed
-// locale subtrees (`es`, `zh-cn`, …) are their own content roots, not sections
-// of the English IA. Their names are ROUTED_LOCALES, imported from
-// lib/i18n.ts (the site's one locale list; Node strips its types on import), so
-// an English section with a two-letter name is never mistaken for a locale.
+// The folders under content/docs/ that hold a language, not an English section. The
+// names come from lib/i18n.ts (Node strips its types on import), so an English section
+// with a two-letter name is not taken for a language.
 const LOCALE_DIRS = ROUTED_LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 
 // The names of the English pages and sections at the docs root.
@@ -247,7 +229,9 @@ function liveRootKeys() {
   return keys;
 }
 
-// Stop with an error when a page on disk is missing from the lists above.
+// Stop with an error when a page on disk is missing from the lists above. The `"..."`
+// entry would still show such a page, but at the end of its section and in no chosen
+// order.
 function assertNoDrift(sectionMap, rootKeyList) {
   const drift = [];
   // Root level: every root singleton + non-locale section directory MUST be
@@ -279,7 +263,6 @@ function assertNoDrift(sectionMap, rootKeyList) {
 
 assertNoDrift(sections, rootPages);
 
-// --- Locale metas: the English order, the locale's own labels. ---
 // Each routed locale carries its own meta.json per section, with a translated
 // `title` and translated `---Label---` group separators. The page order must
 // still be the English one: a page added to an English list but not to a

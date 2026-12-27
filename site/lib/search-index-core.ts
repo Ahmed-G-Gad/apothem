@@ -1,19 +1,10 @@
-// The page-to-index step of search, kept free of site imports so tests can load it.
+// The page-to-index step of search.
+//
+// It imports `node:path` and a `fumadocs-core` type only, so `node --test` can load it
+// without the content loader. `lib/search-index.ts` runs it on the site's pages.
 
 import { basename, extname } from 'node:path';
 import type { AdvancedIndex } from 'fumadocs-core/search/server';
-
-/**
- * Pure, dependency-light core of the per-locale search-index builder.
- *
- * This module deliberately imports nothing from `@/lib/source`, the MDX content
- * pipeline, or any runtime path alias — only `node:path` and a type-only
- * `fumadocs-core` type (erased at build). That isolation is intentional: the
- * page-to-index transform is the single point that can silently drop a page
- * from the search index, so it must be unit-testable on its own, without
- * standing up the whole content/source pipeline. `lib/search-index.ts` imports
- * `pageToIndex` from here and wires it to the live `source.getPages()` set.
- */
 
 /**
  * The frontmatter-and-loader shape {@link pageToIndex} reads off a Fumadocs
@@ -30,7 +21,7 @@ export interface SearchablePageData {
   load?: () => Promise<{ structuredData: AdvancedIndex['structuredData'] }>;
 }
 
-/** The minimal page surface {@link pageToIndex} reads: URL, source path, data. */
+/** What {@link pageToIndex} reads of a page: its address, its source path and its data. */
 export interface SearchablePage {
   url: string;
   path: string;
@@ -40,16 +31,12 @@ export interface SearchablePage {
 /**
  * Transform a Fumadocs page into an `AdvancedIndex` entry.
  *
- * This inlines Fumadocs' internal `buildIndexDefault` (not a public export) so
- * each per-locale entry is identical in shape to what the combined index
- * produced: `id`/`url` from the page URL, `title`/`description` from the page
- * frontmatter, and the page's structured data as the searchable body.
+ * The entry has the shape Fumadocs builds itself (its `buildIndexDefault` is not
+ * exported): `id` and `url` from the page's address, `title` and `description` from
+ * its frontmatter, and its structured data as the text to search.
  *
- * Fail-fast on missing structured data is intentional: a page with no
- * `structuredData` (and no `load()`) cannot be searched, and a silently-skipped
- * page would leave a hole in the index that no error surfaces. Throwing here
- * fails the whole per-locale index build loudly at build time — caught in CI —
- * rather than shipping a quietly-incomplete search index.
+ * Throws when a page has neither `structuredData` nor `load()`. Such a page cannot be
+ * found by a search, so the build stops rather than leave it out unnoticed.
  */
 export async function pageToIndex(page: SearchablePage): Promise<AdvancedIndex> {
   const raw = page.data as SearchablePageData;

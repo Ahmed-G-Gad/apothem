@@ -222,6 +222,10 @@ const PIECES = [
 	'www.x.com/_a', 'https://y.com/_b_', '&amp;', `${BACKSLASH}*`, `${BACKSLASH}_`, '![alt](/i.png)', '5 * 3', '** ',
 ];
 
+/**
+ * A line of 2 to 15 random PIECES, some of them run together. `random` gives numbers from
+ * 0 to 1.
+ */
 function randomMarkdown(random) {
 	const count = 2 + Math.floor(random() * 14);
 	let out = '';

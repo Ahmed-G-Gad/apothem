@@ -21,13 +21,11 @@ const navLinks = [
 ];
 
 /**
- * `localePrefix` keeps a localized visitor inside their locale.
+ * The navigation bar, with a menu button below the `sm` breakpoint.
  *
- * The nav links are authored as bare `/docs/...` paths, which is correct on
- * the root landing page. On `/[lang]` they are not: a visitor who arrived at
- * `/ja` and clicked "Docs" would be dropped onto the English tree. The
- * localized page passes `/${lang}` here, matching the prefix its own CTAs
- * already build. Defaults to `''` so the root page is unaffected.
+ * `localePrefix` (`/ja`) goes before every `/docs/...` link, so a visitor of a
+ * translated landing page who follows "Docs" stays in their language. It is empty on
+ * the English page.
  */
 export function LandingNav({ localePrefix = '' }: { localePrefix?: string }) {
   const pathname = usePathname();
@@ -92,9 +90,8 @@ export function LandingNav({ localePrefix = '' }: { localePrefix?: string }) {
             <GithubIcon className="size-5" />
           </a>
 
-          {/* Mobile menu trigger — surfaces the primary nav below the `sm`
-              breakpoint, where the inline link row is hidden. The 44px target
-              clears the WCAG 2.5.8 minimum. */}
+          {/* The menu button, shown below the `sm` breakpoint, where the row of
+              links is hidden. Its 44px size clears the WCAG 2.5.8 minimum. */}
           <button
             type="button"
             aria-label={open ? 'Close menu' : 'Open menu'}

@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { isAuthoredPath, localizeDocsHref } from './locale-links.ts';
 
+/** A table of contents from `[id, depth]` pairs. */
 const toc = (...entries) => entries.map(([id, depth]) => ({ url: `#${id}`, depth }));
 
 const PAGES = {
@@ -46,7 +47,9 @@ const PAGES = {
   'de:pipeline/plan': { url: '/de/docs/pipeline/plan', authored: false, toc: toc(['usage', 2]) },
 };
 
+/** Finds a page in PAGES the way the content loader does. */
 const lookup = (slug, lang) => PAGES[`${lang}:${slug.join('/')}`];
+/** The link a German page shows for `href`. */
 const localize = (href) => localizeDocsHref(href, 'de', 'en', lookup);
 
 describe('isAuthoredPath', () => {

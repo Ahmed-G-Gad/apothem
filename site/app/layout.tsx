@@ -23,9 +23,11 @@ const LOCALE_DIR_SCRIPT = `(function(){try{var P=${JSON.stringify(
   COHORT_LOCALES.filter((l) => l.path).map((l) => [l.path, l.code, l.dir]),
 )};var s=location.pathname.split('/').filter(Boolean);var seg=s[0];var lang='${DEFAULT_LOCALE}',dir='ltr';for(var i=0;i<P.length;i++){if(P[i][0]===seg){lang=P[i][1];dir=P[i][2];break;}}var e=document.documentElement;e.lang=lang;e.dir=dir;}catch(_){}})();`;
 
-// In Next 14+, `themeColor` belongs in the `viewport` export, not `metadata`.
-// The pair tracks the site's light/dark backgrounds so the browser UI (mobile
-// address bar, PWA chrome) blends with the page rather than flashing a default.
+/**
+ * The browser's own colour around the page (address bar, installed app), matched to
+ * the light and the dark background. Next.js reads `themeColor` from `viewport`, not
+ * from `metadata`.
+ */
 export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
@@ -40,10 +42,8 @@ export const metadata: Metadata = {
   // Wires the PWA web app manifest (public/manifest.json) into the document
   // head so the install/theme metadata is discoverable.
   manifest: '/manifest.json',
-  // Without this the head carries no icon link at all: only `/favicon.ico` was
-  // reachable, and then only via the browser's blind root probe. favicon.svg
-  // ships and the brand page documents it as serving browser tabs, but nothing
-  // referenced it. Every file named here is already in `public/`.
+  // The icon links of the document head; every file is in `public/`. Without
+  // them a browser finds only `/favicon.ico`, by trying that address itself.
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },

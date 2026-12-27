@@ -16,6 +16,7 @@ import { sourceHash, translatableText } from './translation-source.mjs';
 const START = '{/* apothem:generated-reference:start */}';
 const END = '{/* apothem:generated-reference:end */}';
 
+/** An English page with `prose`, then `table` as its generated block. */
 function page(prose, table) {
 	return `---\ntitle: "Install"\n---\n${prose}\n\n${START}\n\n${table}\n\n${END}\n`;
 }

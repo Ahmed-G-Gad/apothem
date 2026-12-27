@@ -139,8 +139,12 @@ const SETTLE_FALLBACK_MS = 500;
 // as not animating: the 0.01 ms the reduced-motion rule sets.
 const NO_ANIMATION_MS = 0.01;
 
-// Whether a computed style runs a collapse animation worth waiting for. Each
-// property may hold a comma-separated list, one entry per animation.
+/**
+ * Whether a computed style runs a closing animation worth waiting for.
+ *
+ * `animationName` and `animationDuration` may each hold a comma-separated list, one
+ * entry per animation; the longest duration decides.
+ */
 export function runsAnimation(style: { animationName: string; animationDuration: string }): boolean {
   const names = style.animationName.split(',').map((name) => name.trim());
   if (names.every((name) => !name || name === 'none')) return false;

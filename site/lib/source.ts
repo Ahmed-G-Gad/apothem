@@ -5,10 +5,13 @@ import { loader } from 'fumadocs-core/source';
 import { i18n } from '@/lib/i18n';
 import { flattenIndexOnlyFolders } from '@/lib/page-tree';
 
-// The content loader is i18n-aware: passing the i18n config makes `pageTree` a
-// per-language map, `getPage`/`generateParams` accept a language argument, and
-// generated URLs honor `hideLocale: 'default-locale'` (English keeps its
-// existing root `/docs/...` URLs; Spanish is served under `/es/docs/...`).
+/**
+ * Every docs page, with the page tree of each language.
+ *
+ * With the `i18n` config, `getPage` and `generateParams` take a language, `pageTree` is
+ * a map by language, and URLs carry a language prefix except for English
+ * (`/docs/...`, `/es/docs/...`).
+ */
 export const source = loader({
   baseUrl: '/docs',
   i18n,

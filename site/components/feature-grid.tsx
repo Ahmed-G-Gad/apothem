@@ -14,11 +14,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
-/**
- * Landing feature section. Each card states one concrete capability backed by
- * a named command or surface — no claim without adjacent evidence.
- */
-
+/** One card: its icon, its title and one or two sentences that name what does the work. */
 type Feature = {
   icon: LucideIcon;
   title: string;

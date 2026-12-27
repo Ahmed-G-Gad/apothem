@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { flattenIndexOnlyFolders } from './page-tree.ts';
 
+/** A page of the sidebar tree. */
 const item = (name, url) => ({ type: 'page', name, url });
 
 test('a folder holding only its index page becomes that page', () => {

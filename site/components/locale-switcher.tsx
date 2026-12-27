@@ -11,9 +11,8 @@ import { DEFAULT_LOCALE, ROUTED_LOCALES, COHORT_LOCALES } from '@/lib/i18n';
 // `path` is '' for the source locale (English at the site root) and the
 // URL-path segment otherwise (`es`, `zh-cn`, …).
 const ROUTED_SET = new Set<string>(ROUTED_LOCALES);
-// `ROUTED_LOCALES` holds URL-path forms (`zh-cn`), while a cohort entry's
-// `code` is the BCP-47 tag (`zh-CN`); match on either so code≠path locales
-// (zh-CN, pt-BR) are included, not silently dropped.
+// `ROUTED_LOCALES` holds path segments (`zh-cn`) and a locale's `code` is its
+// BCP-47 tag (`zh-CN`), so match on either.
 const ITEMS = COHORT_LOCALES.filter(
   (l) => ROUTED_SET.has(l.code) || (l.path !== '' && ROUTED_SET.has(l.path)),
 );
@@ -21,8 +20,8 @@ const ITEMS = COHORT_LOCALES.filter(
 /**
  * Strip a leading routed-locale segment from a pathname, returning the
  * locale-agnostic path. `/es/docs/x` → `/docs/x`; `/docs/x` (English, no
- * prefix) → `/docs/x` unchanged. Mirrors the logic in site-providers.tsx so
- * the landing switcher and the docs switcher navigate identically.
+ * prefix) → `/docs/x` unchanged. The docs switcher does the same in
+ * `site-providers.tsx`, so both go to the same page.
  */
 function stripLocale(pathname: string): string {
   const segments = pathname.split('/').filter((s) => s.length > 0);
@@ -37,14 +36,11 @@ function stripLocale(pathname: string): string {
 }
 
 /**
- * Landing-surface language switcher. The docs chrome carries Fumadocs' own
- * switcher; this gives the marketing landing (English and every localized
- * variant) the same control so the twelve-locale corpus is discoverable from
- * the first page a visitor sees — not buried inside the docs. It navigates to
- * the same logical page in the chosen locale, honoring `hideLocale:
- * 'default-locale'` (English at the un-prefixed root). Built on a native
- * `<details>` disclosure: accessible and keyboard-operable with no dropdown
- * dependency, and it closes on selection and on outside click.
+ * The language menu of the landing pages; the docs pages have Fumadocs' own.
+ *
+ * It goes to the same page in the chosen language, with no path prefix for English.
+ * It is a native `<details>` element, which works from the keyboard without a menu
+ * library, and it closes on a choice and on a click outside.
  */
 export function LocaleSwitcher({ className }: { className?: string }) {
   const router = useRouter();

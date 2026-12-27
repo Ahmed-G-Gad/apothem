@@ -3,17 +3,15 @@
 import { localeSearchAPI } from '@/lib/search-index';
 import { ROUTED_LOCALES } from '@/lib/i18n';
 
-// Per-locale static search index. The site is `output: 'export'`, so each
-// locale's index is emitted as a static file at build time and queried
-// client-side. Splitting the index per locale keeps every emitted file far
-// below GitHub Pages' hard 100 MB per-file limit — the single combined index
-// exceeded it and the CDN refused to serve it, breaking search entirely.
-//
-// `generateStaticParams` materializes one route per routed locale, so the build
-// emits `dist/api/search/<locale>` for each of: en, es, zh-cn, pt-br, fr, de,
-// ja, ko, ru, id, hi, ar. The `GET` handler reads only `params` (never the
-// request), so it is statically rendered under `output: 'export'`;
-// `dynamicParams = false` disallows any locale outside `generateStaticParams`.
+/**
+ * Only the languages `generateStaticParams` lists have a search index.
+ *
+ * The site is a static export, so the build writes each language's index to
+ * `dist/api/search/<locale>` and the browser queries that file. One file per
+ * language keeps each one far below the 100 MB limit GitHub Pages sets per file. The
+ * `GET` handler reads its `params` and never the request, which a static export
+ * requires.
+ */
 export const dynamicParams = false;
 
 /** One search index per routed locale, English included. */

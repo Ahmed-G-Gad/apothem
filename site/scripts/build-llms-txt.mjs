@@ -21,10 +21,8 @@ const DOCS_ROOT = join(SITE_ROOT, 'content', 'docs');
 const PUBLIC_DIR = join(SITE_ROOT, 'public');
 const SITE_URL = 'https://apothem.ahmedgad.com';
 
-// Primary top-level directories surfaced in the compact index, with a
-// human-readable section heading for each. Pages outside these directories
-// (and root-level singletons) are excluded from the compact index to keep
-// llms.txt small; they remain in llms-full.txt.
+// The sections llms.txt lists, each with its heading. Every other page is in
+// llms-full.txt only, which keeps llms.txt small.
 const PRIMARY_SECTIONS = [
 	['install', 'Getting started'],
 	['concepts', 'Concepts'],
@@ -34,14 +32,9 @@ const PRIMARY_SECTIONS = [
 	['harnesses', 'Harnesses'],
 ];
 
-// Per-locale content directories (one per non-default cohort locale, e.g.
-// `es`) hold translated copies of the English pages. The llms.txt /
-// llms-full.txt artifacts are an English-only index, so the locale subtrees
-// are skipped at the docs root — including them would duplicate every page in
-// the target language. Mirrors the kebab-cased `path` values declared for the
-// cohort in `lib/i18n.ts`; assertLocaleParity() below fails the build if this
-// literal drifts from that source of truth, so a newly-routed locale cannot
-// silently leak its translated pages into the English-only artifacts.
+// The folders of the translated pages, skipped at the docs root because both files
+// cover the English pages only. The names are the `path` values in `lib/i18n.ts`, and
+// assertLocaleParity() below stops the build when the two lists differ.
 const LOCALE_CONTENT_DIRS = new Set([
 	'zh-cn',
 	'es',
@@ -56,18 +49,14 @@ const LOCALE_CONTENT_DIRS = new Set([
 	'hi',
 ]);
 
-// The default (source) locale, served at the site root with no path prefix —
-// its content lives at the docs root, not in a locale subtree, so it is never
-// a LOCALE_CONTENT_DIRS entry. Kept in sync with DEFAULT_LOCALE in lib/i18n.ts.
+// The source language. Its pages sit at the docs root, so it has no folder in
+// LOCALE_CONTENT_DIRS. The same value as DEFAULT_LOCALE in lib/i18n.ts.
 const DEFAULT_LOCALE = 'en';
 
 /**
- * Re-derive the routed-locale set from `lib/i18n.ts` and assert its non-default
- * members equal LOCALE_CONTENT_DIRS. This binds the script to the single i18n
- * source of truth (the same pattern check-search-index-sizes.mjs and
- * export-to-dist.mjs use): adding or removing a routed locale in `lib/i18n.ts`
- * without updating this literal fails fast here rather than silently walking the
- * new locale's translated tree into the English-only llms.txt / llms-full.txt.
+ * Throw when LOCALE_CONTENT_DIRS differs from the translated languages that
+ * `lib/i18n.ts` routes. A language missing from the list would put its translated
+ * pages into both files.
  */
 function assertLocaleParity() {
 	const src = readFileSync(join(SITE_ROOT, 'lib', 'i18n.ts'), 'utf8');
@@ -196,7 +185,7 @@ function main() {
 
 	mkdirSync(PUBLIC_DIR, { recursive: true });
 
-	// --- llms.txt (compact, sectioned index of primary pages) ---
+	// llms.txt: the pages of the main sections, one link each.
 	const compact = [];
 	compact.push('# apothem');
 	compact.push('');
@@ -222,7 +211,7 @@ function main() {
 	}
 	writeFileSync(join(PUBLIC_DIR, 'llms.txt'), `${compact.join('\n').trim()}\n`, 'utf8');
 
-	// --- llms-full.txt (deep, concatenated plain-text bodies) ---
+	// llms-full.txt: the text of every page, one after the other.
 	const full = [];
 	for (const d of docs) {
 		const text = plainTextBody(d.body);

@@ -11,11 +11,9 @@ import { ThemeToggle } from '@/components/theme-toggle';
 const REPO_URL = 'https://github.com/ahmed-g-gad/apothem';
 
 /**
- * Shared docs chrome rendered by both the English root docs layout
- * (`app/docs/layout.tsx`) and the per-locale docs layout
- * (`app/[lang]/docs/layout.tsx`). Centralizing it keeps the docs chrome —
- * the brand mark, the header-owned theme toggle, the GitHub link, and the
- * defaultOpenLevel sidebar — identical across every locale.
+ * The docs frame of every language: the brand mark, the theme button, the GitHub
+ * link and the sidebar. Both docs layouts render it, `app/docs/layout.tsx` for
+ * English and `app/[lang]/docs/layout.tsx` for the others.
  *
  * The `locale` selects which per-language page tree the sidebar renders;
  * `i18n` enables Fumadocs' built-in language switcher. The current locale and
@@ -63,14 +61,11 @@ export function DocsShell({
             Apothem
           </span>
         ),
-        // The same top-right theme toggle the landing nav carries, surfaced in
-        // the docs header so the control sits in one consistent, always-visible
-        // location across every surface (Fumadocs' default buries it in the
-        // sidebar footer — see the disabled themeSwitch below).
+        // The theme button sits top right, as it does on the landing pages.
         children: <ThemeToggle className="ms-auto" />,
       }}
-      // The header now owns the theme toggle; disabling the sidebar-footer
-      // switch keeps exactly one toggle on the page (no confusing duplicate).
+      // The header has the theme button, so Fumadocs' own one in the sidebar
+      // footer is off.
       themeSwitch={{ enabled: false }}
       sidebar={{
         // Open the top-level section groups by default so the full information

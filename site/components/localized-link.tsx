@@ -8,6 +8,7 @@ import { source } from '@/lib/source';
 
 const DefaultLink = defaultMdxComponents.a;
 
+/** The properties of the default MDX link. */
 type LinkProps = ComponentProps<typeof DefaultLink>;
 
 /**
@@ -27,6 +28,7 @@ const lookupPage: PageLookup = (slug, lang) => {
   };
 };
 
+/** One link component per language, so a page keeps the same component across renders. */
 const linksByLanguage = new Map<string, (props: LinkProps) => React.JSX.Element>();
 
 /**

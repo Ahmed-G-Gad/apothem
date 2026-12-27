@@ -3,16 +3,13 @@
 import { Check, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-/**
- * Differentiation matrix rendered on the landing page. The rows and the
- * honest concessions are sourced from the repository's "How Apothem compares"
- * section and the peer-differentiation source of truth — Apothem trades raw
- * tool count for the governance and lifecycle discipline shipped around the
- * sync, and where a peer is stronger it is named.
- */
+// The rows are a short form of the docs' comparison pages (`content/docs/comparison/`).
+// Where another tool does more, the row says so.
 
+/** An answer with its note, or `na` where the question does not apply. */
 type Cell = { kind: 'yes'; note: string } | { kind: 'no'; note: string } | { kind: 'na' };
 
+/** One capability, with the answer of each of the three columns. */
 type Row = {
   capability: string;
   apothem: Cell;

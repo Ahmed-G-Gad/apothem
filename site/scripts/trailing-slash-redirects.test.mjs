@@ -18,6 +18,7 @@ import { redirectStubHtml, writeTrailingSlashRedirects } from './trailing-slash-
 
 const SITE_URL = 'https://example.test';
 
+/** A temporary export folder with a few pages in English and Arabic, and files that get no stub. */
 function exportTree() {
 	const root = mkdtempSync(join(tmpdir(), 'trailing-slash-'));
 	const files = [
