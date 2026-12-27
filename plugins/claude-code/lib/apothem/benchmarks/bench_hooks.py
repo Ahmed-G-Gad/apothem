@@ -91,7 +91,20 @@ _SKIP_ENVELOPE: Final[re.Pattern[str]] = re.compile(
 
 @dataclass(frozen=True)
 class ChainResult:
-    """One measured (event, matcher) chain."""
+    """The measurement of one event's hooks for one matcher.
+
+    Attributes:
+        event: The hook event.
+        matcher: The tool name the hooks are registered for, or ``*``.
+        commands: How many commands ran.
+        runs: How often each of them ran.
+        budget_s: The event's budget, in seconds.
+        status: ``pass``, ``over-budget``, ``error`` or ``not-measured``.
+        detail: The verdict in words.
+        median_sum_ms: The time of all commands together.
+        median_max_ms: The time of the slowest command, which is what the budget is for.
+        injected_chars: How much text the commands add to the context.
+    """
 
     event: str
     matcher: str
@@ -177,7 +190,14 @@ def _tool_call(matcher: str, project: Path) -> tuple[str, dict[str, object]]:
 def build_payload(
     event: str, matcher: str, project: Path, transcript: Path, session_id: str
 ) -> dict[str, object]:
-    """Return the stdin payload a harness sends for ``event`` / ``matcher``.
+    """Return the JSON input a harness sends for one event.
+
+    Args:
+        event: The hook event.
+        matcher: The tool the call is for, on an event that belongs to a tool.
+        project: The project folder the call works in.
+        transcript: The session's transcript file.
+        session_id: The session's identifier.
 
     Returns:
         The payload, ready to be written as JSON.
@@ -279,10 +299,16 @@ def _run_command(
 def measure_chain(
     event: str, matcher: str, commands: list[str], runs: int
 ) -> ChainResult:
-    """Run one chain ``runs`` times on a fresh scratch world; return its result.
+    """Run one event's hooks *runs* times, each time in fresh folders.
+
+    Args:
+        event: The hook event, which also sets the budget.
+        matcher: The tool name the hooks are registered for, or ``*``.
+        commands: The shell commands, in the order they are registered.
+        runs: How often to run them.
 
     Returns:
-        The chain's timings, and its error when a run failed.
+        The medians, or the error's text when a run failed.
     """
     budget = _BUDGETS.get(event, 10.0)
     sums: list[float] = []
@@ -347,6 +373,7 @@ def measure_chain(
 
 
 def _exit_code(results: list[ChainResult]) -> int:
+    """Return the exit code for all results; the worst one decides."""
     statuses = {result.status for result in results}
     if "error" in statuses:
         return EXIT_ERROR
@@ -362,14 +389,12 @@ def _label(result: ChainResult) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the hook-chain benchmark (see the module docstring).
+    """Run the hook benchmark (see the module docstring).
 
-    Pre-conditions: ``argv`` is the argument vector without the program name
-    (``None`` reads ``sys.argv``). ``--event`` selects one event from the
-    budget table; without it every registered event is measured.
+    It prints one line per matcher, or one JSON report with ``--json``.
 
-    Post-conditions: prints one line per chain (or a JSON report with
-    ``--json``).
+    Args:
+        argv: The arguments without the program name; None reads the command line.
 
     Returns:
         0 pass, 1 over budget, 2 error, 3 not measured.

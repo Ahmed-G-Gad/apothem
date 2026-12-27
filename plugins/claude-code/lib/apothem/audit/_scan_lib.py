@@ -80,11 +80,19 @@ SEVERITY_LOW: Final[str] = "LOW"
 
 @dataclass(frozen=True)
 class Hit:
-    """A single drift / risk finding emitted by a scanner.
+    """One problem a scanner reports.
 
-    The shape is intentionally narrow: every scanner records the same
-    five fields so the synthesis pass can rank, sort, and group hits
-    uniformly across heterogeneous scan dimensions.
+    Every scanner fills the same fields, so :mod:`synthesize_drift` can rank,
+    sort and group the problems of all scanners together.
+
+    Attributes:
+        file: The file, relative to the scanned root.
+        line: The line, counted from 1; 0 for the whole file.
+        signal: What was found, as text.
+        severity: :data:`SEVERITY_HIGH`, :data:`SEVERITY_MEDIUM` or
+            :data:`SEVERITY_LOW`.
+        remediation: What to do about it.
+        extra: Facts only this scanner has.
     """
 
     file: str
@@ -96,11 +104,16 @@ class Hit:
 
 
 def load_inventory(path: Path) -> tuple[list[dict[str, Any]], str]:
-    """Return ``(records, sha256)`` for the inventory document.
+    """Read the inventory and take its hash.
 
-    The SHA-256 anchors every scan output to the exact inventory snapshot
-    it was computed against; downstream synthesis can detect a stale
-    scan by comparing the embedded hash with the current inventory's.
+    Every scan report carries the hash, so a reader can tell when a report
+    belongs to an older inventory.
+
+    Args:
+        path: The ``inventory.json`` file to read.
+
+    Returns:
+        The per-file records and the SHA-256 of the file's bytes.
     """
     raw = path.read_bytes()
     sha = hashlib.sha256(raw).hexdigest()
@@ -110,26 +123,34 @@ def load_inventory(path: Path) -> tuple[list[dict[str, Any]], str]:
 
 
 def narrative_surface_filter(record: dict[str, Any]) -> bool:
-    """Return ``True`` for files whose contents carry directives or prose
-    a drift scanner should walk.
+    """Tell whether a file holds instructions or prose that a scanner reads.
 
-    Memory and plan-artifact records are excluded because they carry
-    per-project state and intra-suite scaffolding, neither of which the
-    drift scans target. ``unknown`` records are excluded defensively;
-    any unknown after the inventory pass refines its classification is
-    itself a finding the inventory tool already surfaced.
+    Memory and plan files stay out: they hold the state of one project. A file
+    of class ``unknown`` stays out too, because the inventory already reports
+    it.
+
+    Args:
+        record: The file's inventory record.
+
+    Returns:
+        True for the classes in :data:`NARRATIVE_CLASSES`.
     """
     cls = record.get("class", "")
     return cls in NARRATIVE_CLASSES
 
 
 def read_text_safely(path: Path, max_bytes: int = 5_000_000) -> str:
-    """Read a file as UTF-8 with replacement fallback; return ``""`` on
-    failure or oversize.
+    """Read a file as UTF-8, or return ``""`` when it cannot be read.
 
-    The 5 MB cap protects scanners from accidentally walking a binary
-    blob mis-classified as text; no narrative source artifact is that
-    large in practice.
+    Bytes that are not UTF-8 become replacement characters. The size limit keeps
+    a scanner off a binary file that the inventory took for text.
+
+    Args:
+        path: The file to read.
+        max_bytes: The largest size that is read.
+
+    Returns:
+        The text; ``""`` for a file that is too large, missing or unreadable.
     """
     try:
         if path.stat().st_size > max_bytes:
@@ -144,8 +165,17 @@ def walk_narrative_surfaces(
     root: Path,
     callback: Callable[[Path, dict[str, Any], str], list[Hit]],
 ) -> list[Hit]:
-    """Apply ``callback(path, record, content)`` to every narrative
-    surface and accumulate the returned hits."""
+    """Run one check over every file that holds instructions or prose.
+
+    Args:
+        records: The inventory's records.
+        root: The folder their paths start from.
+        callback: The check. It gets the file's path, its record and its text, and
+            returns what it found.
+
+    Returns:
+        All problems, in the order of *records*. Empty and unreadable files are skipped.
+    """
     hits: list[Hit] = []
     for record in records:
         if not narrative_surface_filter(record):
@@ -165,7 +195,14 @@ def emit_json(
     hits: list[Hit],
     inventory_sha: str,
 ) -> None:
-    """Write the canonical scan-output envelope to ``out_path``."""
+    """Write a scanner's report as JSON.
+
+    Args:
+        out_path: The file to write. Its folder is created when missing.
+        scanner: The scanner's name.
+        hits: What it found.
+        inventory_sha: The hash :func:`load_inventory` returned.
+    """
     payload = {
         "generated": datetime.now(timezone.utc).isoformat(),
         "scanner": scanner,

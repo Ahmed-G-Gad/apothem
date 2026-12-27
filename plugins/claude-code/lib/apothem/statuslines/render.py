@@ -329,9 +329,13 @@ def _record_with(handler_name: str, function: str, payload: dict[str, object]) -
 
 
 def record_usage(payload: dict[str, object]) -> bool:
-    """Save the payload's usage windows for the usage-pause hook; never raises.
+    """Save the usage figures for the hook that pauses at a limit. Never raises.
 
-    With the pause off for every window the handler deletes the saved file instead.
+    With the pause off for every window the handler deletes the saved file
+    instead.
+
+    Args:
+        payload: The status line's JSON input.
 
     Returns:
         True when a record was written; False when nothing was, for example when the
@@ -343,9 +347,10 @@ def record_usage(payload: dict[str, object]) -> bool:
 
 
 def record_context_window(payload: dict[str, object]) -> bool:
-    """Save the session's measured context window for the compaction tracker.
+    """Save the context window's size for the compaction hook. Never raises.
 
-    Never raises.
+    Args:
+        payload: The status line's JSON input.
 
     Returns:
         True when a record was written; False when nothing was, for example when the
@@ -359,7 +364,10 @@ def record_context_window(payload: dict[str, object]) -> bool:
 
 
 def gather(plans_dir: Path) -> StatuslineParts | None:
-    """Walk the plans tree at ``plans_dir`` and assemble the statusline values.
+    """Read the values to show from the most recent plan suite.
+
+    Args:
+        plans_dir: The folder that holds the plan suites.
 
     Returns:
         The values to show, with empty ones where a file could not be read, or None when

@@ -22,7 +22,15 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Signals:
-    """Per-file body-scan signal set."""
+    """What the body of one plan file says about the project it belongs to.
+
+    Attributes:
+        repo_urls: The repository addresses in it.
+        abs_paths: The absolute paths in it.
+        file_refs: The source files it names.
+        frameworks: The build files it names, such as ``pyproject.toml``.
+        eco_path_hits: How often it names a part of the ecosystem itself.
+    """
 
     repo_urls: list[str] = field(default_factory=list)
     abs_paths: list[str] = field(default_factory=list)
@@ -33,12 +41,20 @@ class Signals:
 
 @dataclass
 class SuiteVerdict:
-    """The suite-level destination + confidence + rationale fragments
-    every file in the suite inherits.
+    """Where a suite belongs, how sure that is, and why.
 
-    The verdict is computed once per suite from the suite-name
-    heuristic plus the aggregated body signals; the per-file records
-    surface the verdict alongside their individual signal sets.
+    It is worked out once per suite, and every file of the suite takes it over.
+
+    Attributes:
+        suite: The suite's name.
+        file_count: Its number of files.
+        destination: The project or folder it belongs to.
+        confidence: One of the confidence levels in ``plans_provenance_vocabulary``.
+        rationale: The reasons, one sentence each.
+        aggregate_repo_urls: The repository addresses of all its files.
+        aggregate_abs_paths: The absolute paths of all its files.
+        eco_signal_density: How much its files write about the ecosystem itself, from 0
+            to 1.
     """
 
     suite: str
@@ -53,10 +69,22 @@ class SuiteVerdict:
 
 @dataclass
 class ProvenanceRecord:
-    """Provenance record for a single plan file.
+    """Everything the report says about one plan file.
 
-    The shape is the source of truth for the JSON envelope: every field
-    here surfaces in the output document with an identical key.
+    Each field appears in the JSON report under its name with hyphens.
+
+    Attributes:
+        path: The file, relative to the root.
+        suite: The suite it is part of.
+        mtime: When it was last changed, in ISO 8601 form.
+        sha256: The hash of its content.
+        line_count: Its number of lines.
+        frontmatter_project: The project its frontmatter names, or None.
+        signals: What its body says about its project.
+        inferred_destination: Where its suite belongs.
+        confidence: How sure that is.
+        proposed_destination_filename: The new path, or a note that the file stays.
+        notes: The reasons for the suite's verdict.
     """
 
     path: str

@@ -227,12 +227,17 @@ def coherence_verdict_for(
     scan_a: SurfaceScan,
     scan_b: SurfaceScan,
 ) -> CoherenceVerdict:
-    """Return the coherence verdict for one shared section across two surfaces.
+    """Say whether two files agree on one shared section.
 
-    ``n/a`` when either surface lacks the section; otherwise the verdict is
-    derived from the shared / asymmetric body-signature overlap — matching
-    signatures on both sides read as ``coherent``, one-sided claims as
-    ``partial``, and two-sided asymmetric claims as a candidate ``contradicts``.
+    The verdict compares which of the section's signature texts each file has.
+    The same ones on both sides read as ``coherent``, extra ones on one side as
+    ``partial``, and extra ones on both sides as ``contradicts``, which a
+    validator still has to confirm. A file without the section gives ``n/a``.
+
+    Args:
+        section: The section to compare.
+        scan_a: The first file's record.
+        scan_b: The second file's record.
 
     Returns:
         The verdict with a one-sentence reason.
@@ -336,12 +341,16 @@ def build_authoring_plan(
     scans: list[SurfaceScan],
     coherence_map: dict[str, list[dict[str, str]]],
 ) -> list[PlanAction]:
-    """Derive the per-surface authoring / refinement plan from the scans.
+    """List the work that would make the instruction files complete and consistent.
 
-    Absent mandatory surfaces get an author-from-template action, absent
-    optional ones a defer-to-opt-in action; present surfaces get one action per
-    missing or renamed section, and each ``contradicts`` coherence verdict adds
-    a reconciliation action mirroring the canonical project voice.
+    An absent mandatory file is to be written from the template, and an absent
+    optional one waits for the user's choice. A present file gets one action per
+    missing or renamed section. Each ``contradicts`` verdict adds an action to
+    reconcile the two files.
+
+    Args:
+        scans: The record of each candidate file.
+        coherence_map: The pairs' verdicts, from :func:`build_coherence_map`.
 
     Returns:
         The actions; empty when every surface is complete and agrees.

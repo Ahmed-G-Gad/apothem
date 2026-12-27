@@ -298,6 +298,7 @@ def _classify_records(
     findings_by_file: dict[str, list[dict[str, Any]]],
     orphans: set[str],
 ) -> list[dict[str, Any]]:
+    """Give every inventory record its verdict, in the order of *records*."""
     out: list[dict[str, Any]] = []
     for record in records:
         rel = record.get("path", "")

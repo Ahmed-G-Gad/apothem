@@ -78,15 +78,16 @@ def parse_frontmatter(content: str) -> dict[str, str]:
 
 
 def strip_frontmatter(content: str) -> str:
-    """Return the content with any leading frontmatter block removed.
+    """Return the text without the frontmatter block at its start.
 
-    This is what lets a body scan treat the file as prose: without it a
-    ``title:`` field would read as a heading candidate and the closing
-    ``---`` fence as a horizontal rule. Content with no frontmatter comes
-    back unchanged rather than trimmed.
+    A scan for headings needs this: the block's closing ``---`` line would read
+    as a rule, and its ``title:`` field as text.
+
+    Args:
+        content: The file's text.
 
     Returns:
-        The text after the block, or *content* itself.
+        The text after the block, or *content* itself when there is no block.
     """
     match = _FRONTMATTER_RE.match(content)
     if not match:

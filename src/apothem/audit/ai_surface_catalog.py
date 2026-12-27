@@ -34,7 +34,13 @@ SURFACE_WINDSURF: Final[str] = ".windsurfrules"
 
 @dataclass(frozen=True)
 class SurfaceDescriptor:
-    """One candidate surface plus its mandatory / opt-in disposition."""
+    """One instruction file a project may have.
+
+    Attributes:
+        path: The file, relative to the project root.
+        role: The tool or reader it serves.
+        mandatory: Whether the plan asks for it when it is absent.
+    """
 
     path: str
     role: str
@@ -66,11 +72,16 @@ CANDIDATE_SURFACES: Final[tuple[SurfaceDescriptor, ...]] = (
 
 @dataclass(frozen=True)
 class CanonicalSection:
-    """One canonical section plus the heuristics that detect it.
+    """One section every instruction file should have, and how to recognize it.
 
-    ``heading_keywords`` match a section by heading text; ``body_signatures``
-    detect it by content even when renamed; ``is_shared`` marks the sections
-    that participate in the cross-surface coherence contract.
+    Attributes:
+        slug: The section's identifier, used as the JSON key.
+        display: Its title.
+        heading_keywords: Text that marks a heading as this section; one match is
+            enough.
+        body_signatures: Text that marks a body as this section, also under another
+            heading.
+        is_shared: Whether the files must agree on what the section says.
     """
 
     slug: str

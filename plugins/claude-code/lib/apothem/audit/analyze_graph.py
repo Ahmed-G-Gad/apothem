@@ -176,6 +176,10 @@ def render_dangling_report(
 ) -> str:
     """Render the dangling-reference report as Markdown grouped by relation.
 
+    Args:
+        dangling: What :func:`detect_dangling` returned.
+        graph: The payload, for the share of these edges among all edges.
+
     Returns:
         The whole document, ending in a newline.
     """

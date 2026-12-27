@@ -49,11 +49,10 @@ def _time_invocation(extra: list[str]) -> float:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Time one ecosystem check, or the whole sweep; return the exit code.
+    """Time one ecosystem check, or all of them; return the exit code.
 
-    Pre-conditions: ``argv`` is the argument vector without the program name
-    (``None`` reads ``sys.argv``); without ``--check``, and with
-    ``--check all``, the whole sweep runs under the composite budget.
+    Args:
+        argv: The arguments without the program name; None reads the command line.
 
     Returns:
         0 inside the budget, 1 over it, 2 when the validator is missing or the run

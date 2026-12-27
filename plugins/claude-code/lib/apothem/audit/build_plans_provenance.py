@@ -171,6 +171,11 @@ def _read_text(path: Path) -> str:
 
 
 def _scan_signals(content: str) -> Signals:
+    """Collect what the body of a plan file says about its project.
+
+    The frontmatter is left out. File references stop at 50 per file, in sorted
+    order.
+    """
     body = strip_frontmatter(content)
     return Signals(
         repo_urls=sorted(set(_REPO_URL_RE.findall(body))),
@@ -198,6 +203,12 @@ def _suite_name_hint(suite: str) -> str | None:
 
 
 def _load_known_projects(path: Path) -> list[dict[str, str]]:
+    """Read the list of known projects, one per line.
+
+    A line is ``name=reference``, or a repository address whose last part gives
+    the name. Blank lines and lines that start with ``#`` are skipped. A missing
+    file gives an empty list.
+    """
     if not path.exists():
         return []
     out: list[dict[str, str]] = []
@@ -215,6 +226,7 @@ def _load_known_projects(path: Path) -> list[dict[str, str]]:
 
 
 def _matches_project(value: str, project: dict[str, str]) -> bool:
+    """Tell whether *value* holds the project's name or reference, in any letter case."""
     name = project["name"].lower()
     ref = project["ref"].lower()
     val = value.lower()
@@ -227,12 +239,12 @@ def _aggregate_suite(
     suite: str,
     file_signals: list[Signals],
 ) -> tuple[list[str], list[str], float]:
-    """Aggregate per-file signals to the suite level.
+    """Combine the signals of a suite's files.
 
-    Returns ``(repo_urls, abs_paths, eco_density)``. Eco density is
-    ``hits / files``: at >= 0.5 the suite is dominantly an
-    ecosystem-self artifact; the destination resolution reads it as
-    a tie-breaker against ambiguous suite names.
+    Returns ``(repo_urls, abs_paths, eco_density)``. The density adds up each
+    file's mentions of the ecosystem itself, at most 10 per file, and divides
+    them by the most they could be. From 0.5 on, :func:`_resolve_suite` takes a
+    suite whose name gives no hint for one about the ecosystem.
     """
     urls: set[str] = set()
     paths: set[str] = set()
@@ -496,6 +508,11 @@ def _record_for(
     fallback_date: str,
     suite_folder: str | None = None,
 ) -> ProvenanceRecord:
+    """Build the record of one plan file from its content and its suite's verdict.
+
+    Values the inventory record lacks are read from the file. A file of a suite
+    that stays where it is gets no new path.
+    """
     path = root / rel
     suite = _suite_of(rel)
     content = _read_text(path)

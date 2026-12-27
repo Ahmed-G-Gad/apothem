@@ -57,9 +57,8 @@ def _time_invocation(target: Path, *, single_module: bool) -> float:
 def main(argv: list[str] | None = None) -> int:
     """Time one test module, or the whole suite; return the exit code.
 
-    Pre-conditions: ``argv`` is the argument vector without the program name
-    (``None`` reads ``sys.argv``); without ``--module`` the
-    full suite runs under the full-suite budget.
+    Args:
+        argv: The arguments without the program name; None reads the command line.
 
     Returns:
         0 inside the budget, 1 over it, 2 when the target is missing or the run failed.

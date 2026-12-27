@@ -362,7 +362,10 @@ def render_skipped_section(inventory: dict[str, object]) -> list[str]:
 
 
 def render_inventory(inventory: dict[str, object]) -> str:
-    """Compose the complete Markdown document from the inventory payload.
+    """Render the whole inventory as a Markdown document.
+
+    Args:
+        inventory: The payload :func:`load_inventory` returned.
 
     Returns:
         The document, ending in a newline.

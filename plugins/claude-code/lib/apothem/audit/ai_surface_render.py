@@ -72,11 +72,15 @@ def emit_json(
     inventory_sha: str,
     coarse_sha: str | None,
 ) -> None:
-    """Write the machine-readable ``ai-surfaces.json`` envelope to disk.
+    """Write the scan's results as ``ai-surfaces.json``.
 
-    Bundles the candidate-surface catalog, per-surface scans, coherence map,
-    authoring plan, and a summary block, anchored to the inventory and coarse
-    scan SHA-256 digests.
+    Args:
+        out_path: The file to write.
+        scans: The record of each candidate file.
+        coherence_map: The pairs' verdicts, from :func:`build_coherence_map`.
+        plan: The work to do, from :func:`build_authoring_plan`.
+        inventory_sha: The hash of the inventory the scan read.
+        coarse_sha: The hash of the coarse scan it read, or None without one.
     """
     payload = {
         "generated": datetime.now(timezone.utc).isoformat(),
@@ -133,11 +137,18 @@ def render_markdown(
     coarse_sha: str | None,
     generated_at: str,
 ) -> str:
-    """Render the human-readable ``ai-surfaces.md`` mirror.
+    """Render the scan's results as a Markdown document.
 
-    Emits the surface-presence table, per-surface section-presence and
-    heading inventories, the pairwise coherence map, the authoring plan, and a
-    reconciliation summary.
+    It holds a table of the files, the sections and headings of each, the
+    verdict for each pair, the work to do and a summary.
+
+    Args:
+        scans: The record of each candidate file.
+        coherence_map: The pairs' verdicts, from :func:`build_coherence_map`.
+        plan: The work to do, from :func:`build_authoring_plan`.
+        inventory_sha: The hash of the inventory the scan read.
+        coarse_sha: The hash of the coarse scan it read, or None without one.
+        generated_at: The time to print, in ISO 8601 form.
 
     Returns:
         The whole document.

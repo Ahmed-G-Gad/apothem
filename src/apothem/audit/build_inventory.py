@@ -255,7 +255,16 @@ EXIT_ERROR: Final[int] = 1
 
 @dataclass(slots=True)
 class FileRecord:
-    """Per-file inventory row written to ``inventory.json``."""
+    """One file's row in ``inventory.json``.
+
+    Attributes:
+        path: The file, relative to the root.
+        size: Its size in bytes.
+        mtime: When it was last changed, in ISO 8601 form.
+        sha256: The hash of its content.
+        line_count: Its number of lines, or None for a file that is not text.
+        file_class: What :func:`classify_file` returned.
+    """
 
     path: str
     size: int
@@ -278,7 +287,13 @@ class FileRecord:
 
 @dataclass(slots=True)
 class InventoryStats:
-    """Aggregate counts emitted alongside the per-file array."""
+    """The totals of one inventory run.
+
+    Attributes:
+        total_files: How many files the inventory lists.
+        by_class: Class -> number of files.
+        skipped_directories: The folders the walk left out.
+    """
 
     total_files: int = 0
     by_class: dict[str, int] = field(default_factory=dict)
@@ -462,7 +477,14 @@ def aggregate_stats(records: list[FileRecord], skipped: list[str]) -> InventoryS
 def emit_inventory(
     root: Path, records: list[FileRecord], stats: InventoryStats, output: Path
 ) -> None:
-    """Serialise the inventory to ``output`` as pretty-printed JSON."""
+    """Write the inventory as indented JSON.
+
+    Args:
+        root: The folder the inventory describes.
+        records: One record per file.
+        stats: The totals.
+        output: The file to write. Its folder is created when missing.
+    """
     payload = {
         "root": str(root),
         "generated-at": datetime.now(tz=timezone.utc).isoformat(),

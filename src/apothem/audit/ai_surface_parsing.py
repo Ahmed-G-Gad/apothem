@@ -40,10 +40,14 @@ HEADING_RE: Final[re.Pattern[str]] = re.compile(
 
 @dataclass(frozen=True)
 class HeadingBlock:
-    """One parsed heading plus the body block that follows it.
+    """One heading and the text below it, up to the next heading.
 
-    ``line_start`` / ``line_end`` are 1-based and bound the body slice up to
-    the next heading; ``level`` is the ``#`` depth.
+    Attributes:
+        level: The number of ``#`` signs.
+        text: The heading's text.
+        line_start: The heading's line, counted from 1.
+        line_end: The last line of the text below it.
+        body: That text.
     """
 
     level: int
@@ -128,23 +132,20 @@ def detect_section_presence(
     headings: list[HeadingBlock],
     full_content: str,
 ) -> str:
-    """Return ``present`` / ``absent`` / ``renamed-to:<text>``.
+    """Say whether a file has *section*, by its heading or by its text.
 
-    Order of preference:
-    1. A heading whose text matches the section's keywords AND whose
-       body carries at least one signature → ``present``.
-    2. A heading whose text matches the keywords but whose body lacks a
-       signature → still ``present`` (the heading is the canonical
-       claim; signature absence may indicate an under-fleshed section
-       but not a renamed section).
-    3. No heading-text match, but a heading whose body carries at least
-       one signature → ``renamed-to:<heading-text>``. The first such
-       heading by document order wins.
-    4. No heading-text match and no body-signature match anywhere →
-       ``absent``.
+    A heading that matches the section's keywords makes it present, whatever
+    stands below it. Without one, the first heading whose text holds a signature
+    of the section gives ``renamed-to:`` with that heading, and a signature that
+    stands under no heading gives ``renamed-to:<no-heading-found>``.
+
+    Args:
+        section: The section to look for.
+        headings: The file's headings, in document order.
+        full_content: The whole file, for text that stands under no heading.
 
     Returns:
-        One of the three forms above.
+        ``present``, ``absent`` or ``renamed-to:<heading>``.
     """
     for heading in headings:
         if heading_text_matches(heading.text, section.heading_keywords):
