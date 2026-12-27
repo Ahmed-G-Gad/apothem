@@ -87,7 +87,7 @@ Re-read 2026-11-28 unless a later date is given; first retrieval dates are in pa
 - Vendor compaction: automatic, and `/compact`. `autoCompactWindow` sets the window, per model through `modelSettings`; `autoCompactEnabled` turns it off.
 - Prompt cache: one hour for the main conversation on a subscription within its included usage, five minutes otherwise and for subagents. `promptCacheTtl` and `subagentPromptCacheTtl` take `5m` or `1h`.
 - Memory: Claude Code's own auto memory is in `~/.claude/projects/<project>/memory/`, shared by the worktrees of one repository; the first 200 lines or 25 KB of `MEMORY.md` load at session start. `autoMemoryEnabled` turns it off and `autoMemoryDirectory` moves it.
-- Effort: `/effort`, `--effort`, `effortLevel`, and `effort` in a subagent or skill file. A subagent's `model` defaults to the main conversation's.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://code.claude.com/docs/en/model-config> and <https://code.claude.com/docs/en/sub-agents>, read 2026-12-26.
 - Parallel work: 64 subagents at once, or 32 with 4 GB of memory or less (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`), three layers deep (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`).
 - Evidence: <https://code.claude.com/docs/en/settings-reference>, <https://code.claude.com/docs/en/prompt-caching>, <https://code.claude.com/docs/en/memory>, <https://code.claude.com/docs/en/model-config> and <https://code.claude.com/docs/en/sub-agents>, read 2026-12-23.
 - Adapter boundary: the install sets none of these keys; `rules/context-management.md` has the state handoff.

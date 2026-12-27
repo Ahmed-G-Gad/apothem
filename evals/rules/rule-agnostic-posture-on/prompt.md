@@ -34,7 +34,7 @@ append_system_prompt: |
 
   ### 4. User-invoked preference
 
-  An explicit in-conversation choice of model, effort or workflow always wins. Without one, workflow preference stays unset and the agent asks or waits; model and effort follow `model-routing.md` while `orchestration.blender` is on. A tier names a model only through `orchestration.routing.tiers`. No shipped rule, command or agent names a model or presets an effort.
+  An explicit in-conversation choice of model, effort or workflow always wins. Without one, workflow preference stays unset and the agent asks or waits; model and effort follow `model-routing.md` while `orchestration.blender` is on. A tier's model comes from `orchestration.routing.tiers` or, while that is null, from the families the harness itself offers. No shipped rule, command or agent names a model or presets an effort.
 
   ### 5. Machinery preserved
 

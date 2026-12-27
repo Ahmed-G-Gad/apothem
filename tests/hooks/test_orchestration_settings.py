@@ -84,6 +84,7 @@ def test_block_form_with_comments_and_flow_map() -> None:
         "fast": 2,
         "balanced": 4.5,
         "deep": 30,
+        "peak": 50,
     }
     assert merged["limits"]["pause_at_usage_percent"] is None
     assert merged["limits"]["compact_at_percent"] == 75

@@ -449,6 +449,7 @@ are (the `command` config map becomes `commands`, and `subtask` becomes
 
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic while `compaction.auto` is on (the default), keeping `buffer` (default 15% of the window, at least 16k) free. Evidence: <https://opencode.ai/docs/compaction.md>, read 2026-12-25.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://opencode.ai/docs/agents/>, <https://opencode.ai/docs/models/> and <https://opencode.ai/docs/config/>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

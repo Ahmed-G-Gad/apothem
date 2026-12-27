@@ -314,6 +314,7 @@ All retrieved 2026-12-21.
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction, desktop app: the pages show that it happens and give no setting, threshold or command for it. The `preCompact` hook has a `trigger` of `auto` or `manual` and can only observe, and the prompting page shows a "Summarized conversation" entry. So Apothem states no desktop limit. Evidence: <https://docs.grok.com/build/agents-window/hooks> and <https://docs.grok.com/build/agents-window/agent/prompting>, read 2026-12-25.
 - Vendor compaction, terminal app: automatic, at `[session] auto_compact_threshold_percent` of the window (default 85). The settings reference also lists cross-session memory, `[memory] enabled`, on by default. The adapter sets neither. Evidence: <https://docs.grok.com/build/settings/reference>, read 2026-12-25.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.grok.com/build/settings/reference>, <https://docs.grok.com/build/agents-window/models-and-pricing>, <https://docs.grok.com/build/agents-window/subagents> and <https://docs.grok.com/build/features/plan-mode>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

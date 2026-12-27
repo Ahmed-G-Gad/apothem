@@ -46,11 +46,12 @@ orchestration:
   routing:
     strategy: composite       # task-class | execution | composite
     escalation: effort-first  # raise effort before moving up a model tier
-    tiers:                    # tier -> the harness's own model id; null leaves the harness's choice
-      fast: null
-      balanced: null
-      deep: null
-    relative_cost: {fast: 1, balanced: 5, deep: 25}   # for baseline comparison only
+    tiers:                    # tier -> the harness's own model name; null = name none
+      fast: null              # lookups, sorting, log reading; null = a cheaper family the harness offers, if any
+      balanced: null          # most edits and research; null = as for fast
+      deep: null              # design, security, hard bugs; null = as for fast, else the harness's default
+      peak: null              # reviews of costly decisions, work deep failed; null = the deep model
+    relative_cost: {fast: 1, balanced: 5, deep: 25, peak: 50}   # for baseline comparison only; set your vendor's price ratio
     failure_streak: 3         # failures of one tool in a row that bring up the escalation advice; null = off
   limits:
     save_state_at_percent: 50

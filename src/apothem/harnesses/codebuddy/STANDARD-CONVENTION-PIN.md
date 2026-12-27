@@ -323,6 +323,7 @@ Each entry gives its retrieval date.
 
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic while `autoCompactEnabled` is on; `autoCompactWindow` (100,000 to 1,000,000 tokens) or `CODEBUDDY_AUTO_COMPACT_WINDOW` narrows the window it measures against. The page gives no default for the switch. The adapter sets none of them. Evidence: <https://www.codebuddy.cn/docs/cli/settings> (the vendor's Chinese site), read 2026-12-25.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: the sub-agents, settings, slash-commands, environment-variables and common-workflows pages of the vendor's Chinese documentation (<https://www.codebuddy.cn/docs/cli/sub-agents>), read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

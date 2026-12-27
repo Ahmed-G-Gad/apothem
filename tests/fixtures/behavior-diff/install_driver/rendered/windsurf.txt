@@ -5222,8 +5222,8 @@ DEFAULTS: Final[dict[str, Any]] = {
     "routing": {
         "strategy": "composite",
         "escalation": "effort-first",
-        "tiers": {"fast": None, "balanced": None, "deep": None},
-        "relative_cost": {"fast": 1, "balanced": 5, "deep": 25},
+        "tiers": {"fast": None, "balanced": None, "deep": None, "peak": None},
+        "relative_cost": {"fast": 1, "balanced": 5, "deep": 25, "peak": 50},
         "failure_streak": 3,
     },
     "limits": {
@@ -12477,10 +12477,14 @@ Managed by Apothem from the shared profile. Edits inside the sentinels are overw
 
 ## Orchestration
 
-- **Orchestrator:** on (hand searches, reviews and parallel work to subagents)
+- **Orchestrator:** on (hand broad searches, independent reviews and separable work to subagents; do small work directly)
 - **Blender:** on (pick a model tier and effort per task)
 - **Parallel agents:** as many as the task needs
-- **Routing:** composite, effort-first; fast = harness default, balanced = harness default, deep = harness default
+- **Routing:** composite, effort-first; no model set for fast, balanced, deep, peak (pass a family this tool offers for such work when it costs less than the model in use, else pass none)
+- **Effort control:** a thinking level in the model picker, or Alt+T
+- **Planning mode:** Plan mode
+- **Automatic or paired models:** Fusion, `/fusion`: a lead model plans, a cheaper one carries it out
+- **Subagent model and effort:** the model in use for `subagent_general`; for the others the agent file's `model`, else `agent.subagent_model`, else a routed model; the call takes a profile, not a model
 - **Interactive planning:** on; **prompt refinement:** on; **skill building:** off
 - **Limits:** save state at 50%; suggest compacting at 75%; pause on usage at 90% (the tool's own automatic compaction stays in charge; save state before it)
 - **Before acting on a request:** restate the goal, the deliverable and what done looks like, keep every requirement, fit it to the model and effort in use, following the vendor's current prompting guide, and show the restated goal when its meaning changed
