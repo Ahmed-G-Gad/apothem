@@ -93,6 +93,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   from the system, such as a missing permission, doubled each one.
 - **Kiro counts as a reader of `~/.agents/skills/`.** Kiro CLI 3.7.1 and later loads that folder,
   so the note an install prints about a shared skills folder now names Kiro too.
+- **Installed files match the files Claude's plugin directory validates.** The directory reports
+  a `.gitattributes` line that leaves line endings open. Every such line now says `eol=lf`, so
+  the PowerShell scripts have LF endings, which PowerShell runs as before. The batch files are
+  stored with CRLF, also in the release archives, where a missed label could stop them.
 
 ## [2.0.0] - 2026-12-26
 

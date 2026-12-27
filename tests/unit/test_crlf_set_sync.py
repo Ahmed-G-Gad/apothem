@@ -1,27 +1,29 @@
-"""Drift guard: three repo-root files name the same CRLF extension set.
+"""Drift guard: three repo-root files name the same set of CRLF files.
 
-``.gitattributes`` decides which files Git checks out with CRLF
-(``text eol=crlf``). ``.editorconfig`` tells editors to save those files with
-CRLF, and the ``mixed-line-ending --fix=lf`` hook in ``.pre-commit-config.yaml``
-must exclude them, or it rewrites every CRLF checkout to LF. The three sets
-drifted once: ``.editorconfig`` added ``*.psd1`` and ``*.psm1`` while the other
-two did not, so an editor saved ``PSScriptAnalyzerSettings.psd1`` as CRLF and
-the hook reverted it. This guard fails when any one of the three changes alone.
+Batch files are committed with CRLF. ``.gitattributes`` turns Git's conversion
+off for them (``-text``), ``.editorconfig`` tells editors to save them with
+CRLF, and the two ``mixed-line-ending`` hooks in ``.pre-commit-config.yaml``
+keep them in CRLF and every other file in LF. The three sets drifted once, so
+an editor saved a file as CRLF and a hook reverted it. This guard fails when
+any one of the three changes alone, or when a batch file is staged with LF.
 """
 
 from __future__ import annotations
 
 import re
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any, Final
 
+import pytest
 import yaml
 
 _REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[2]
 
-# ``*.ext  text eol=crlf`` in .gitattributes.
+# ``*.ext  -text`` in .gitattributes.
 _GITATTRIBUTES_CRLF_RE: Final[re.Pattern[str]] = re.compile(
-    r"^\*\.(\w+)\s+.*\beol=crlf\b", re.MULTILINE
+    r"^\*\.(\w+)\s+-text$", re.MULTILINE
 )
 # ``*.ext`` patterns anywhere in .gitattributes, used to probe the exclude regex.
 _GITATTRIBUTES_EXT_RE: Final[re.Pattern[str]] = re.compile(
@@ -51,33 +53,37 @@ def _editorconfig_crlf() -> set[str]:
     return crlf
 
 
-def _mixed_line_ending_hook() -> dict[str, Any]:
+def _mixed_line_ending_hooks() -> dict[str, dict[str, Any]]:
+    """The ``mixed-line-ending`` hooks, by the ending each one writes."""
     config = yaml.safe_load(
         (_REPO_ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
     )
+    hooks: dict[str, dict[str, Any]] = {}
     for repo in config["repos"]:
         for hook in repo["hooks"]:
             if hook["id"] == "mixed-line-ending":
-                return dict(hook)
-    raise AssertionError("no mixed-line-ending hook in .pre-commit-config.yaml")
+                (fix,) = hook["args"]
+                hooks[fix.removeprefix("--fix=")] = hook
+    return hooks
 
 
 def test_editorconfig_crlf_set_matches_gitattributes() -> None:
-    """Editors save with CRLF exactly the files Git checks out with CRLF."""
+    """Editors save with CRLF exactly the files committed with CRLF."""
     gitattributes = _gitattributes_crlf()
     editorconfig = _editorconfig_crlf()
-    assert gitattributes, ".gitattributes pins no extension to eol=crlf"
+    assert gitattributes, ".gitattributes sets -text on no extension"
     assert editorconfig == gitattributes, (
         f"CRLF sets differ: .gitattributes={sorted(gitattributes)}, "
         f".editorconfig={sorted(editorconfig)}"
     )
 
 
-def test_mixed_line_ending_hook_excludes_exactly_the_crlf_set() -> None:
-    """The LF fixer skips every CRLF extension and nothing else."""
-    hook = _mixed_line_ending_hook()
-    assert "--fix=lf" in hook.get("args", [])
-    exclude = re.compile(hook.get("exclude", "^$"))
+def test_mixed_line_ending_hooks_split_at_the_crlf_set() -> None:
+    """The LF hook skips every CRLF extension, and the CRLF hook takes them."""
+    hooks = _mixed_line_ending_hooks()
+    assert set(hooks) == {"lf", "crlf"}
+    skipped_by_lf = re.compile(hooks["lf"]["exclude"])
+    taken_by_crlf = re.compile(hooks["crlf"]["files"])
     crlf = _gitattributes_crlf()
     text = (_REPO_ROOT / ".gitattributes").read_text(encoding="utf-8")
     probes = (
@@ -85,8 +91,28 @@ def test_mixed_line_ending_hook_excludes_exactly_the_crlf_set() -> None:
         | _editorconfig_crlf()
         | {"psd1", "psm1"}
     )
-    excluded = {ext for ext in probes if exclude.search(f"dir/file.{ext}")}
-    assert excluded == crlf, (
-        f"mixed-line-ending exclude {hook.get('exclude')!r} skips {sorted(excluded)}; "
-        f".gitattributes CRLF set is {sorted(crlf)}"
-    )
+    for pattern in (skipped_by_lf, taken_by_crlf):
+        matched = {ext for ext in probes if pattern.search(f"dir/file.{ext}")}
+        assert matched == crlf, (
+            f"{pattern.pattern!r} matches {sorted(matched)}; "
+            f".gitattributes CRLF set is {sorted(crlf)}"
+        )
+
+
+def test_staged_batch_files_hold_only_crlf() -> None:
+    """Git converts nothing for these files, so their own bytes must be CRLF."""
+    git = shutil.which("git")
+    if git is None or not (_REPO_ROOT / ".git").exists():
+        pytest.skip("needs a git checkout")
+    patterns = [f"*.{ext}" for ext in sorted(_gitattributes_crlf())]
+    listing = subprocess.run(
+        [git, "ls-files", "--eol", "--", *patterns],
+        cwd=_REPO_ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    ).stdout.splitlines()
+    assert listing, f"no tracked file matches {patterns}"
+    wrong = [line for line in listing if not line.startswith("i/crlf ")]
+    assert wrong == []
