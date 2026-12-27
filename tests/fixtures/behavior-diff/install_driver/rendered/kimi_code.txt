@@ -5222,8 +5222,8 @@ DEFAULTS: Final[dict[str, Any]] = {
     "routing": {
         "strategy": "composite",
         "escalation": "effort-first",
-        "tiers": {"fast": None, "balanced": None, "deep": None},
-        "relative_cost": {"fast": 1, "balanced": 5, "deep": 25},
+        "tiers": {"fast": None, "balanced": None, "deep": None, "peak": None},
+        "relative_cost": {"fast": 1, "balanced": 5, "deep": 25, "peak": 50},
         "failure_streak": 3,
     },
     "limits": {
@@ -11649,7 +11649,7 @@ Match the pattern to the job. The **Agent Class** column names a capability, not
 
 ### 2. Deployment Decision Framework
 
-**2.1 — Deployment Decision.** Start with one agent: the main loop does the work itself unless delegation buys something it cannot get alone. Delegate only to (a) run separable work in parallel, (b) keep noisy output (wide searches, full test logs, large reads) out of the main thread, (c) get a fresh reviewer with no stake in the work, or (d) narrow the tools an agent may use. **Deploy** a team when the independent operations reach the `orchestration.parallel_threshold` setting (default 3), or for multi-path exploration, heavy reads, multi-dimension verification or multi-file generation. **Skip** below the threshold, for tightly coupled sequential steps, when coordination costs more than the parallelism saves, or when the main context already holds the answer.
+**2.1 — Deployment Decision.** Start with one agent: the main loop does the work itself unless delegation buys something it cannot get alone. Delegate only to (a) run separable work in parallel, (b) keep noisy output (wide searches, full test logs, large reads) out of the main thread, (c) get a fresh reviewer with no stake in the work, (d) narrow the tools an agent may use, or (e) run work large enough to repay the hand-off on another model tier. **Deploy** a team when the independent operations reach the `orchestration.parallel_threshold` setting (default 3), or for multi-path exploration, heavy reads, multi-dimension verification or multi-file generation. **Skip** below the threshold, for tightly coupled sequential steps, when coordination costs more than the parallelism saves, or when the main context already holds the answer.
 
 **2.1.1 — Spawn-Overhead Threshold.** A spawned agent has a fixed cost (start-up, a prompt, a result to process); an in-process worker pool has a smaller one. Both lose on small tasks. Deploy a Research Team when each agent reads several files or follows its own thread, a Quality Team when several independent gates each run for seconds or more, and a Generation Team when each artifact needs real composition and no reconciling afterwards. Measure before putting a fast loop in a pool, which can slow it down.
 
@@ -11660,7 +11660,7 @@ Match the pattern to the job. The **Agent Class** column names a capability, not
 - **Read-only exploration agent.** Search, file discovery, pattern and convention mapping. Scale any thoroughness knob to the scope. *Example mapping:* on the claude_code harness, its built-in `Explore` agent.
 - **Full-tool multi-step agent.** Work that needs reads, writes and a shell; the prompt states the deliverable. *Example mapping:* on the claude_code harness, `general-purpose`.
 - **Architecture/planning agent.** Read-only design and planning; returns plans, not edits; ad-hoc only. *Example mapping:* on the claude_code harness, `Plan`.
-- **Lightweight, balanced and deep-reasoning tiers** are the `fast`, `balanced` and `deep` tiers of `rules/model-routing.md`. With the profile's `orchestration.blender` on (the default), that rule picks each subtask's tier and effort; a tier resolves to a model only through `orchestration.routing.tiers`.
+- **Model tier.** With the profile's `orchestration.blender` on (the default), `rules/model-routing.md` picks each subtask's tier and effort (§1) and the model that tier means here (§1D).
 - **Task-specific agent.** When no shipped agent fits and the work repeats or needs its own permissions, define one for the task where the harness lets you: one role stated in a sentence, only the tools that role needs, the tier and effort of its class, and the §3.1 fields as its standing brief. It is temporary: remove it with the task, or keep it in the project's agents folder once a second task needs it.
 
 ### 3. Launch Protocol
@@ -11809,11 +11809,11 @@ Path-filtered by the four `pathFilter` globs and in force at every seriousness l
 - **Satisfies →** ● The worker-team and worker-orchestration mandates in `rules/operational-mandates.md`. ● The Companion Sub-Rule Anchor in `rules/agent-orchestration.md`.
 - **Established by ↑** ● `rules/agent-orchestration.md` (parent anchor). ● `rules/operational-mandates.md` (the worker-team mandates). ● The agents registry (the persistent definitions use these patterns).
 - **Gated by ←** ● The path filter (`**/agents/**/*.md`, `**/commands/plan-*.md`, `**/skills/**/SKILL.md`, `**/rules/agent-orchestration*.md`). ● `rules/agent-orchestration.md` being live.
-- **Cross-bound with ↔** ↔ `rules/agent-orchestration.md` (parent rule). ↔ `agents/convention-auditor.md` + `agents/quality-gate.md` + `agents/memory-auditor.md` (persistent definitions the §1 patterns dispatch). ↔ `rules/context-management.md` (externalizing agent results, §4.3). ↔ `rules/operational-mandates.md` (the worker-team mandates). ↔ `rules/model-routing.md` (its `fast`, `balanced` and `deep` tiers). ↔ `commands/audit.md` + `commands/elevate.md` (apply the §7.2 panel to every finding). ↔ `skills/prompt-engineering/SKILL.md` + `agents/prompt-evaluator.md` (standing-prompt design and scoring; §3.4 refines each prompt as sent). ↔ `rules/auto-memory.md` (its §6 consolidation pass follows §7.7). ↔ `rules/stage-files.md` (open signals, which an opted-in unattended run takes up).
+- **Cross-bound with ↔** ↔ `rules/agent-orchestration.md` (parent rule). ↔ `agents/convention-auditor.md` + `agents/quality-gate.md` + `agents/memory-auditor.md` (persistent definitions the §1 patterns dispatch). ↔ `rules/context-management.md` (externalizing agent results, §4.3). ↔ `rules/operational-mandates.md` (the worker-team mandates). ↔ `rules/model-routing.md` (each subtask's tier, effort and model). ↔ `commands/audit.md` + `commands/elevate.md` (apply the §7.2 panel to every finding). ↔ `skills/prompt-engineering/SKILL.md` + `agents/prompt-evaluator.md` (standing-prompt design and scoring; §3.4 refines each prompt as sent). ↔ `rules/auto-memory.md` (its §6 consolidation pass follows §7.7). ↔ `rules/stage-files.md` (open signals, which an opted-in unattended run takes up).
 ==== file: .kimi-code/.apothem/support/rules/agent-orchestration.md ====
 ---
 name: "agent-orchestration"
-description: "When to delegate to agents and how: start with one agent and delegate only for separable parallel work, noisy output, a fresh reviewer or narrowed tools; give every agent a mission, scope and return contract; keep scopes apart; separate the planner, approver and executor; cite path:line; hand long side work to a child session through a handoff file; consult a stronger reviewer at costly decisions. The opt-in independent-critique workflow is specified here too."
+description: "When to delegate to agents and how: start with one agent and delegate only for separable parallel work, noisy output, a fresh reviewer, narrowed tools or another model tier; give every agent a mission, scope and return contract; keep scopes apart; separate the planner, approver and executor; cite path:line; hand long side work to a child session through a handoff file; get an independent review at costly decisions. The opt-in independent-critique workflow is specified here too."
 pathFilter: "**/agents/**/*.md, **/commands/plan-*.md, **/skills/**/SKILL.md, **/rules/agent-orchestration*.md, **/*multi-agent*.md, **/*workflow*.md"
 alwaysApply: false
 ---
@@ -11834,12 +11834,13 @@ Start with one agent: the main thread. Delegate only when at least one of these 
 - **Noisy output.** The work produces output the main thread does not need to keep — a broad search, a long log, a large read.
 - **A fresh reviewer.** A check needs eyes that did not write the work.
 - **Narrowed tools.** The work should run with fewer permissions (read-only, no network).
+- **Another tier.** The work's class names a tier other than the main thread's, that tier's model may run here (`rules/model-routing.md` §1D), and the work is large enough to repay the hand-off.
 
 Skip delegation when the work is tightly sequential, when coordinating costs more than it saves, or when the main thread already holds what is needed. The profile's `orchestration.orchestrator` setting (on by default) makes delegation the default where these conditions hold and the host can spawn agents; `orchestration.max_parallel_agents` caps how many run at once (null: as many as the task needs). Where the host cannot spawn agents, the work runs in the main thread. A command or template step that names a team or a subagent says what may be handed over and to whom; this gate still decides whether it is worth it, and doing a small piece in the main thread is a valid choice, stated in the report. Six team patterns — **Research**, **Audit**, **Implementation**, **Generation**, **Quality**, **Documentation** — each pair an agent type with a parallelism shape and a return contract. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §1–§2 for the catalog and agent-type selection.
 
 ### 2. Every agent's brief
 
-Every agent prompt carries: the mission and what done looks like; the scope as exact paths, plus what is out of scope; the constraints and conventions it must follow; whether it may edit, and which files; the steps with the check that follows each, and the trace run id each step is recorded under (`rules/goal-plan-action.md` §1–§3), where an agent that cannot write returns its trace records and the main thread appends them; and the return contract (§3). Independent agents start together; an agent whose input is another's output waits for it. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §3.
+Every agent prompt carries: the mission and what done looks like; the scope as exact paths, plus what is out of scope; the constraints and conventions it must follow, each one that matters restated, because an agent may start without this conversation or the project's instruction files; whether it may edit, and which files; the steps with the check that follows each, and the trace run id each step is recorded under (`rules/goal-plan-action.md` §1–§3), where an agent that cannot write returns its trace records and the main thread appends them; and the return contract (§3). Independent agents start together; an agent whose input is another's output waits for it, and the main thread does other work meanwhile. A search brief says how thorough to be. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §3.
 
 ### 3. Return contract
 
@@ -11851,15 +11852,17 @@ Every agent returns in a stated shape: result first, then evidence, then open ri
 - **The join, decided first.** Before parallel work starts, state how the results come together: whether every branch must succeed or some may be missing, how long to wait for one that never returns, and what is reported then. A missing branch is named in the result, never passed over. After a fix to one part, check the assembled result again, not only that part.
 - **Depth.** An agent starts further agents only when its own task splits into independent parts, and never deeper than the `orchestration.max_agent_depth` setting (null, the default, is the harness's own limit; 1 means only the main thread starts agents). An agent that needs more depth, or a stronger tier, returns the blocker and what it recommends, and its parent decides.
 - **Separate roles.** The agent that plans a change, the one that approves it and the one that carries it out are different agents or different turns. An executor never approves its own work, and an approver never edits what it reviews. A hard-to-undo step keeps its human sign-off per `rules/human-sign-off.md`.
-- **Failures.** A timed-out agent's partial result is recorded as partial. A failed agent is retried up to the `orchestration.retry_cap` setting (default 1), then escalated; a team whose failures reach the `orchestration.team_failure_threshold` setting (default 2) reports a degraded result; contradictions go back to the main thread and are shown, never reconciled silently. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §5–§6 and the Decision Tree and Anti-Patterns sections.
+- **Failures.** A timed-out agent's partial result is recorded as partial. An agent stopped by an outside failure (a timeout, a tool error) is retried up to the `orchestration.retry_cap` setting (default 1), then escalated; one that returns a wrong or low-confidence result goes one step up instead (`rules/model-routing.md` §4); a team whose failures reach the `orchestration.team_failure_threshold` setting (default 2) reports a degraded result; contradictions go back to the main thread and are shown, never reconciled silently. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §5–§6 and the Decision Tree and Anti-Patterns sections.
 
 ### 4A. Child sessions and handoff files
 
 Where the harness can start a separate session (a forked, nested or background session, or a new session the user opens), work that is long, independent of the current thread and not needed back in full moves there instead of filling the main thread: a side task the user raised mid-task, a long investigation, a build that will outlast the current context. Before handing off, the parent writes a handoff file at `.apothem/handoffs/<slug>.md` (`<slug>` a short kebab-case name for the task) holding the goal and what done looks like, the remaining plan, the exact paths and branch, the decisions already made, and how to verify the result. The child reads it first and records its outcome there; the parent reads only that outcome. Uncommitted changes stay with the parent unless they are committed first. Without such a surface, the same file lets the user start the work in a new session.
 
-### 4B. A stronger reviewer at costly decisions
+### 4B. An independent review at costly decisions
 
-Ask for an independent review at the deep tier of `rules/model-routing.md` (the harness's advisor tool where it has one, else a read-only agent briefed with the paths, the options, the evidence and the exact question) at four points: before the first edit of a change to a public interface, a data schema, an authentication flow or several interdependent modules; after the same fix has failed the `orchestration.fix_attempts` setting (default 2) times, with no further attempt until the review is in; before abandoning a plan partway; and before declaring complex or security-sensitive work done, after its checks have run. Consult once per event, and again only on new evidence. Follow the advice unless a check or a primary source contradicts a specific claim; then state the conflict and the path chosen.
+Get an independent review, on the `peak` tier of `rules/model-routing.md`, at four points: before the first edit of a change to a public interface, a data schema, an authentication flow or more than three interdependent modules, once the affected code has been read; after the same fix has failed the `orchestration.fix_attempts` setting (default 2) times, with no further attempt until the review is in; before abandoning a plan partway; and before declaring complex or security-sensitive work done, with the work saved and its checks run. When the main thread itself runs on the `peak` tier's model, the last point covers security-sensitive work only. Outside these four points, skip it: a reviewer on every step costs more than it finds. Only the main thread asks for it; a delegated agent returns the question and its evidence to its parent.
+
+The reviewer is a read-only agent that starts fresh and wrote none of the work; a second model that reads this conversation inherits its assumptions and does not count. Choose it by its model first: where the harness's read-only agent runs on a cheaper model, use a general agent and say in the brief that it must not edit. The brief gives the paths, the decision, the options, the evidence (after failed attempts, each one's change and exact error), the deciding constraint and the exact question, not the verdict the main thread expects. It returns a recommendation, the main risks, one check to run, and every finding with a severity; the main thread filters them. Ask once per event, and again only on new evidence. Follow the advice unless a primary source or a failed step contradicts a specific claim; a passing test of one's own does not. A conflict gets one more exchange, then the report states it and the path chosen. Where no reviewer can run, check the work again against primary sources and say that it had no independent review.
 
 ### 5. The independent-critique workflow (opt-in)
 
@@ -11890,10 +11893,10 @@ Two columns scale independently: whether to use agents, and how capable an agent
 
 | Level | Delegation | Agent capability | Critique workflow (once opted in) |
 | ----- | ---------- | ---------------- | --------------------------------- |
-| EXPLORING | Optional | Lightweight tier | Rarely warranted |
-| PERSONAL_USE | Encouraged for separable work | Balanced tier | Encouraged for parallel critique |
-| SHARED | Encouraged at the parallel threshold; strict return contracts | Deep tier for critical decisions, balanced otherwise | The path for independent multi-dimension checks |
-| PUBLIC_LAUNCH | Encouraged for separable work; an independent review of non-trivial work is expected; isolation verified after parallel runs | Deep tier for agents touching public artifacts | Recommended for refuting checks of public artifacts — still never auto-started |
+| EXPLORING | Optional | `fast` tier | Rarely warranted |
+| PERSONAL_USE | Encouraged for separable work | `balanced` tier | Encouraged for parallel critique |
+| SHARED | Encouraged at the parallel threshold; strict return contracts | `deep` tier for critical decisions, `balanced` otherwise | The path for independent multi-dimension checks |
+| PUBLIC_LAUNCH | Encouraged for separable work; an independent review of non-trivial work is expected; isolation verified after parallel runs | `deep` tier for agents touching public artifacts | Recommended for refuting checks of public artifacts — still never auto-started |
 
 ## Failure tells
 
@@ -11901,7 +11904,7 @@ An agent spawned for a single direct read. A team where one agent would do. An a
 
 ## Bindings
 
-- **Drives →** ● Every delegation decision (§1). ● Every agent brief and return contract (§2–§3). ● The planner, approver and executor split (§4). ● The discoverability and opt-in shape of the independent-critique workflow (§5). ● Every `/plan-<stage>` command's team specification. ● Every child-session handoff and its file under `.apothem/handoffs/` (§4A). ● The deep-tier review at costly decisions (§4B).
+- **Drives →** ● Every delegation decision (§1). ● Every agent brief and return contract (§2–§3). ● The planner, approver and executor split (§4). ● The discoverability and opt-in shape of the independent-critique workflow (§5). ● Every `/plan-<stage>` command's team specification. ● Every child-session handoff and its file under `.apothem/handoffs/` (§4A). ● The independent review at costly decisions (§4B).
 - **Satisfies →** ● The agents registry (every persistent definition under `agents/` follows these patterns). ● The end state where the critique workflow is specified and reachable without being imposed on a clean install.
 - **Established by ↑** ● `rules/operational-mandates.md` (the worker-team and worker-orchestration mandates point here). ● The user's direction that multi-agent critique stay available and opt-in.
 - **Gated by ←** ● This rule's `pathFilter` and `rules/apothem-rule-index.md` (the loading surfaces). ● The host's ability to spawn agents. ● The `orchestration.*` profile settings. ● `rules/agnostic-posture.md` §1 and §4 (default-off precedence; user-chosen model and effort).
@@ -12215,7 +12218,7 @@ Every phase that changes a shipped surface MUST satisfy all six invariants befor
 | 2 | **A clean install imposes no workflow.** A request runs with no sprint ceremony, no forced agent dispatch, and no parallel-task imposition unless a flag was set. | Trace a representative request against a default profile; confirm none of the five behaviors auto-applies. Where a sibling rule marks a behavior "mandatory" or "always-on", confirm that marking describes the opted-in shape, not a clean-install imposition. |
 | 3 | **Correctness gates are advisory.** Lint, format, type-check, test, security scan, conformance, and the pre-emission gate emit findings plus a definitive next step and then yield — none blocks the end user's action by default. | Run the conformity gate without the strict opt-in; confirm it surfaces findings and a next step and exits zero. Confirm the strict flag and the strict environment variable restore blocking for the pipelines that opt in. |
 | 4 | **No shipped surface tailors to one harness.** Every rule, command, output-style, statusline, and template renders identically across every registered harness; a harness name appears only by its slug as one catalog entry among many. | Run the agnosticism sweep over the shipped rules, commands, output-styles, and statuslines; confirm zero findings. A privileging brand reference outside a fenced example or a catalog row fails the invariant. |
-| 5 | **Preference is end-user-invoked.** No shipped rule, command, agent or template names a model or presets an effort. An in-conversation choice wins; otherwise, with `orchestration.blender` on, the tier and effort come from `model-routing.md`, and a tier maps to a model only through the profile's `orchestration.routing.tiers` (all `null` by default). | Inspect shipped commands and templates for an `effort:` or `model:` frontmatter preset; confirm none is present. Load the default profile and confirm every `orchestration.routing.tiers` value is `null`. The agnosticism sweep flags any re-introduced preset in a command. |
+| 5 | **Preference is end-user-invoked.** No shipped rule, command, agent or template names a model or presets an effort. An in-conversation choice wins; otherwise, with `orchestration.blender` on, the tier and effort come from `model-routing.md`, and a tier's model comes from the profile's `orchestration.routing.tiers` (all `null` by default) or, while that is null, from the families the harness itself offers. | Inspect shipped commands and templates for an `effort:` or `model:` frontmatter preset; confirm none is present. Load the default profile and confirm every `orchestration.routing.tiers` value is `null`. The agnosticism sweep flags any re-introduced preset in a command. |
 | 6 | **De-enforced machinery is preserved, not deleted.** Each default-off behavior keeps a working invocation path — an opt-in flag, a documented command, or a named procedure — so opting in restores it intact. | Confirm each behavior's invocation path exists, then exercise the preserve-machinery smoke test that opts each behavior in and asserts it activates. A behavior reachable by no path fails the invariant: removal, not preservation, is the defect. |
 
 ### 2. Per-Surface Use
@@ -12270,7 +12273,7 @@ No shipped surface carries tailoring for one harness. Every rule, command, outpu
 
 ### 4. User-invoked preference
 
-An explicit in-conversation choice of model, effort or workflow always wins. Without one, workflow preference stays unset and the agent asks or waits; model and effort follow `model-routing.md` while `orchestration.blender` is on. A tier names a model only through `orchestration.routing.tiers`. No shipped rule, command or agent names a model or presets an effort.
+An explicit in-conversation choice of model, effort or workflow always wins. Without one, workflow preference stays unset and the agent asks or waits; model and effort follow `model-routing.md` while `orchestration.blender` is on. A tier's model comes from `orchestration.routing.tiers` or, while that is null, from the families the harness itself offers. No shipped rule, command or agent names a model or presets an effort.
 
 ### 5. Machinery preserved
 
@@ -12316,7 +12319,7 @@ A step that cites a rule as its procedure (`per rules/<name>.md`) MUST have that
 - **Writing mathematics, figures, examples or LaTeX; planning video, animation or audio.** `visual-leverage`, `authoritative-referencing`.
 - **Asking the user, deciding whether to stop for sign-off, or closing a turn.** `interactive-questions`, `human-sign-off`, `recommend-next-step`.
 - **Planning or executing phases, choosing a method, depth or process, adopting existing work, or tracking open items.** `planning-techniques`, `stage-files` (intent to signal, Model stage included), `goal-plan-action`, `dynamism` (adaptive decisions), `agile-sprints`, `canonical-layout`.
-- **Spawning agents, handing off to a child session, starting an unattended run, or touching a harness adapter.** `agent-orchestration`, `goal-plan-action`, `agent-capability-discipline`, `harness-adapter-shape`.
+- **Spawning agents or child sessions, running unattended, facing a costly or twice-failed step, or changing an adapter.** `agent-orchestration`, `goal-plan-action`, `agent-capability-discipline`, `harness-adapter-shape`.
 - **Choosing a model, mode, thinking or effort, routing images or audio, or watching token cost.** `model-routing`.
 - **Refining a prompt before sending it, or looping until a round finds nothing new.** `agent-orchestration-patterns` (§3.4, §7.7).
 - **Committing, opening a pull request, tagging or publishing.** `production-ready-prs` (human authors only), `human-sign-off` (a sign-off line only where the project requires one).
@@ -14961,7 +14964,7 @@ Alongside the parent rule's anti-patterns:
 
 **8.3 — Pressure Signals:** the §2 triggers for heavy reads, large output and degraded recall; act on them as §2 says.
 
-**8.4 — Per-Task Effort Calibration:** effort is calibrated per task to how many decisions the work carries. Per `rules/agnostic-posture.md` §4, no shipped command presets an effort: an explicit choice in the conversation wins, and with the profile's `orchestration.blender` on (the default) the agent picks effort per task per `rules/model-routing.md`. The recommended calibration, on the harness's own effort scale: decision-dense work (eliciting a spec, decomposing a design, a forensic audit, closed-loop remediation — `/plan-spec`, `/plan-generate`, `/plan-review`, `/plan-audit`) warrants the upper tier; mechanical implementation (`/plan-execute`) the middle tier; read-only reporting (`/plan-status`) the lowest. The user MAY set a per-phase `effort:` in `phases/NN-topic/PHASE.md` frontmatter — scoped to that phase and recorded in the PROGRESS.md Resumption Contract (`**Effort override (this phase):** <value>`). Effort sizing and always-on rule-body sizing (`rules/token-budget-discipline.md`) are the two levers of the same token budget.
+**8.4 — Per-Task Effort Calibration:** effort is calibrated per task to how many decisions the work carries. Per `rules/agnostic-posture.md` §4, no shipped command presets an effort: an explicit choice in the conversation wins, and with the profile's `orchestration.blender` on (the default) the agent picks effort per task per `rules/model-routing.md`. In that rule's terms: decision-dense work (eliciting a spec, decomposing a design, a forensic audit, closed-loop remediation — `/plan-spec`, `/plan-generate`, `/plan-review`, `/plan-audit`) starts one level above the model's default; mechanical implementation (`/plan-execute`) at the default; read-only reporting (`/plan-status`) one level below it. The user MAY set a per-phase `effort:` in `phases/NN-topic/PHASE.md` frontmatter — scoped to that phase and recorded in the PROGRESS.md Resumption Contract (`**Effort override (this phase):** <value>`). Effort sizing and always-on rule-body sizing (`rules/token-budget-discipline.md`) are the two levers of the same token budget.
 
 **8.5 — Tool-Call Budget:** the number of read, search and fetch calls scales with the shape of the question, apart from the effort tier:
 
@@ -17219,18 +17222,18 @@ A plan whose phase 3 reads a file phase 5 creates. A table total that differs fr
 ==== file: .kimi-code/.apothem/support/rules/model-routing.md ====
 ---
 name: "model-routing"
-description: "Per-task model tier, effort and mode while the profile's orchestration.blender setting is on: classify the task, map it to the fast, balanced or deep tier, an effort level and a mode, follow the newest model, route images and documents, adjust from the execution signal, raise effort before moving up a tier, and keep runtime token cost down without lowering quality."
+description: "Per-task model tier, effort and mode while the profile's orchestration.blender setting is on: classify the task, map it to the fast, balanced, deep or peak tier, an effort level and a mode, choose each subagent's model, follow the newest model, route images and documents, step up on evidence, and keep token cost down without lowering quality."
 pathFilter: "**/agents/**/*.md, **/skills/**/SKILL.md, **/rules/model-routing*.md, **/rules/agent-orchestration*.md"
 alwaysApply: false
 ---
 
-<!-- Loading: on demand, by design, although the blender is on by default. The always-on rule index points here for any choice of model tier or effort, agnostic-posture §4 cites this rule, and the managed profile block shows the blender setting and routing values in force; the pathFilter loads it with agent, skill and workflow files. Always-on would add this whole body to every session. -->
+<!-- Loading: on demand, by design, although the blender is on by default. The always-on rule index points here for any choice of model tier or effort, agnostic-posture §4 cites this rule, and the managed profile block shows the blender setting, the routing values in force and the harness's own controls; the pathFilter loads it with agent, skill and workflow files. Always-on would add this whole body to every session. -->
 
 # Rule: Model Routing — Tier and Effort per Task
 
 ## Purpose
 
-Spend the cheapest model and the least effort that finish a task well, in the main conversation as much as in subagents. This rule applies while the profile's `orchestration.blender` setting is on (the default). It names three generic tiers and never a vendor model: `fast`, `balanced` and `deep`, cheapest first. A tier resolves to a model only through the profile's `orchestration.routing.tiers`; a `null` tier leaves the harness's own choice in place. An explicit in-conversation choice of model or effort always wins, per `rules/agnostic-posture.md` §4.
+Finish each task with the cheapest model and the least effort that do it well, in the main conversation as much as in subagents, and keep the most capable model for the few decisions that cost most when wrong. This rule applies while the profile's `orchestration.blender` setting is on (the default). It names four generic tiers and never a vendor model: `fast`, `balanced`, `deep` and `peak`, cheapest first. An explicit in-conversation choice of model or effort always wins, per `rules/agnostic-posture.md` §4.
 
 ## Obligations
 
@@ -17240,26 +17243,47 @@ Before running a task, or handing it to a subagent, the agent MUST place it in o
 
 | Class | Examples | Tier | Effort |
 | ----- | -------- | ---- | ------ |
-| Lookup | Find a file, symbol or fact, read a value, trace an import, sort or extract at volume | `fast` | low |
-| Routine edit | One-file change, boilerplate, a test for a known behavior, a short reply or note | `balanced` | low |
-| Multi-file change | A change that crosses modules, a refactor, a migration, a long document | `balanced` | medium to high |
-| Research and synthesis | Gather and weigh sources, compare options, write a cited answer | `balanced` (`deep` when the sources conflict) | medium to high |
-| Design or judgment | Architecture, security, a race or state-machine bug, planning, setting a goal, judging work, a choice that is costly to reverse | `deep` | high |
-| Verification | Re-run checks, compare output to a contract, review a diff | `balanced` (`fast` for a mechanical check) | low to medium |
+| Lookup | Find a file, symbol or fact, read a value, trace an import, sort or extract at volume | `fast` | below default |
+| Routine edit | One-file change, boilerplate, a test for a known behavior, a short reply or note | `balanced` | below default |
+| Multi-file change | A change that crosses modules, a refactor, a migration, a long document | `balanced` | default |
+| Research and synthesis | Gather and weigh sources, compare options, write a cited answer | `balanced` (`deep` when the sources conflict) | default |
+| Design or judgment | Architecture, security, a race or state-machine bug, a bottleneck, planning, setting a goal, judging work, a choice that is costly to reverse | `deep` | above default |
+| Verification | Re-run checks, compare output to a contract, review a diff | `balanced` (`fast` for a mechanical check) | default (below it for a mechanical check) |
+| Hardest work | The independent review of a costly choice (`rules/agent-orchestration.md` §4B), a problem that `deep` failed above its default effort, a property that must hold across a whole codebase | `peak` | default |
 
-Map effort onto the harness's own effort scale. Where the harness exposes no model or effort choice for a task, the class still sets how much context and how many tool calls the task earns. Pass the tier's model on every delegation where the harness accepts one and the tier names one; a `null` tier passes no model, so the harness's own choice, and any model the user set for that agent, stands; an exploration agent never inherits the `deep` tier for routine discovery. When the user has the harness's own automatic model choice on, leave the model to it; the class then sets effort, context and tool calls only.
+The effort column names a step, not a level. `default` is the level the vendor sets for the model that does the work, or the starting level it recommends; "below" and "above" are one level lower and one level higher on that model's own scale, and the default itself where the scale ends. A level name means another depth on another model, so read the class's step on the scale of the model that runs, and never carry an old model's level over. Where the harness exposes no model or effort choice for a task, the class still sets how much context and how many tool calls the task earns.
 
 ### 1A. Mode
 
-The class also picks the mode, where the harness offers one. Design or judgment work starts in a read-only planning mode, or with the plan written before any edit; lookup and routine edits never do. A plan file the harness writes for that mode is its own working copy; a plan that must outlive the session is recorded in `<project-root>/.apothem/plans/`. Deeper thinking (the harness's thinking or reasoning switch, or the effort level that drives it) goes with high effort, and a lower setting with low effort. The harness's highest reasoning setting (its top effort level, or the prompt keyword or switch that turns on its longest thinking) is for design or judgment work that failed at high effort, or whose error would be costly to undo; it is never a standing default. A multi-agent or workflow mode, which runs many agents on one request, fits a mission that splits into many independent parts (a wide audit, a large migration, research across many sources); it stays opt-in, so propose it with its reason and expected cost and wait for the user's yes (`rules/agent-orchestration.md` §5). A faster, costlier speed mode is used only when the user asked for speed and accepts the cost. Pick model, effort and speed when the task starts: changing one mid-task can discard the prompt cache (§6). What each harness calls these controls is listed on the model-routing docs page (`site/content/docs/reference/model-routing.mdx`).
+The class also picks the mode, where the harness offers one. Design or judgment work starts in a read-only planning mode, or with the plan written before any edit; lookup and routine edits never do. A plan file the harness writes for that mode is its own working copy; a plan that must outlive the session is recorded in `<project-root>/.apothem/plans/`. A paired mode, in which one model plans and a cheaper one carries the plan out, already splits the work when the user has it on: do not build the same split by hand. The harness's highest reasoning setting (its top effort level, or the prompt keyword or switch that turns on its longest thinking) runs only when the user asks for it, or after a failure above default effort with no stronger tier left; it is never a standing default, because past a point more thinking costs more and finds no more. A multi-agent or workflow mode, which runs many agents on one request, fits a mission that splits into many independent parts (a wide audit, a large migration, research across many sources); it stays opt-in, so propose it with its reason and expected cost and wait for the user's yes (`rules/agent-orchestration.md` §5). A faster, costlier speed mode is used only when the user asked for speed and accepts the cost. Pick model, effort and speed when the task starts: changing one mid-task can discard the prompt cache (§6).
 
 ### 1B. Newest model
 
-Model choice follows the newest release the harness offers. Set a tier to the harness's family alias for that tier (a name the harness resolves to its newest model of the family), never to a pinned or dated model id, unless the user pins one to reproduce a result. The tiers default to `null` because no shipped surface names a vendor model (`rules/agnostic-posture.md` §4) and the harness's own default already tracks its vendor's current recommendation. When a harness lists a newer model in a tier's family than the one in use, say so once and suggest the alias. When a better model becomes available, retry the past failures that the older model's ability, not the setup, caused: take them from the open items and the run records, give each one attempt under its original check, and record the result.
+Model choice follows the newest release the harness offers. Set a tier to the harness's family alias for that tier (a name the harness resolves to its newest model of the family), never to a pinned or dated model id, unless the harness has no alias or the user pins one to reproduce a result. The tiers default to `null` because no shipped surface names a vendor model (`rules/agnostic-posture.md` §4); §1D says what runs then. When a harness lists a newer model in a tier's family than the one in use, say so once and suggest the alias. When a better model becomes available, retry the past failures that the older model's ability, not the setup, caused: take them from the open items and the run records, give each one attempt under its original check, and record the result.
 
 ### 1C. Images, documents and audio
 
 Route input by what the model must do with it. Read text as text: a document's or page's text, a log, a table, not a screenshot of them. Send an image, a scanned page or audio only to a tier whose model accepts it (the harness's model list says which); judging fine visual detail (a chart's values, a design review, a diagram's logic) is design or judgment work, and reading a screenshot's error text is a lookup. Crop or downscale an image to the region that matters before sending it. When a detail in it decides the answer, pass the picture or page itself to the agent that judges it, never another agent's description of it. When several sources feed one answer, ask for the places where they disagree.
+
+### 1D. From tier to model and effort
+
+A subagent's model is the first of these that applies:
+
+1. **The user's choice.** The model named in the conversation, or set for that agent or for all subagents in the harness's own files or settings. Where a call's model would override that setting, pass none.
+2. **The profile.** The model `orchestration.routing.tiers` names for the tier; a `null` `peak` takes the `deep` entry.
+3. **The harness's automatic choice**, when the user has it on. Pass no model. A paired mode (§1A) is not one.
+4. **The harness's own families.** With a `null` entry: the family its delegation tool or model list offers for that tier's kind of work, when it costs less than the model in use.
+5. **None.** Pass no model, so the harness's default applies, which is often the model in use.
+
+Effort follows the same order: the level the user set for that agent, else the class's step, else none. Where a call takes no model or no effort, use an agent whose own file or setting names it, and propose one when such work repeats; with no such agent, take the next item. The managed profile block names this harness's controls, and says which of them a call takes; <https://apothem.ahmedgad.com/docs/reference/model-routing> lists them for every harness, with names to give each tier.
+
+These limits hold in every case:
+
+- **The user decides what costs more.** A model that costs more than the one in use runs only when the user names it, in the conversation or as a tier. An unattended run never starts one that is billed outside the user's plan unless the user allowed it for that run.
+- **No agent starts on `deep` or `peak` for a lookup.** An exploration agent can inherit the model in use, so pass it a cheaper one, or use the harness's exploration agent when that runs on a cheaper model. Where neither is possible, hand over only a broad or noisy search, which keeps its output out of this conversation, and do a targeted one directly.
+- **A fork runs on the conversation's model.** Start a subagent that inherits the conversation only when the task needs that context.
+- **The main conversation keeps its model and effort; they are the user's to change.** When a class needs a stronger model and a tier names one, hand it the hard part, with the context that part needs. Otherwise say once what to change, and carry on.
+- **Check what ran.** Where the harness shows which model served an agent, compare it with the one asked for and report a substitution.
 
 ### 2. Read the execution signal
 
@@ -17275,36 +17299,53 @@ The execution signal is what recent tool activity shows: repeated failures of th
 
 ### 4. Escalation
 
-Whichever model is running, a result below expectation is answered with more effort before a stronger model. With `orchestration.routing.escalation: effort-first` (the default), a failing task MUST first be retried at the next effort level on the same tier. The agent MUST move up a tier only when all three hold: the agent had the context the task needs, it clearly tried (a real attempt whose change and error are on record), and that attempt still failed. With `tier-first`, the order of the two steps is swapped; the three conditions still gate the tier move. Each step up is recorded with its reason in the turn's report. The same order holds for a subagent's failed or low-confidence result: it is retried one step up, never again at the same level.
+Whichever model is running, a result below expectation is answered with more effort before a stronger model (`orchestration.routing.escalation: effort-first`, the default). The steps, one attempt each:
+
+1. The same tier, back at its default effort when it ran below it.
+2. The same tier, one level above default.
+3. The next tier, at its own default effort; then step 2 on that tier.
+
+With `tier-first`, the next tier comes before more effort. These conditions hold in both orders:
+
+- **A tier move needs evidence.** Move up only when all three hold: the agent had the context the task needs, it clearly tried (a real attempt whose change and error are on record), and that attempt still failed.
+- **`peak` comes last.** It follows only a failure on `deep` above its default effort, or the hardest-work class.
+- **Skip a step that cannot be taken.** Where effort cannot be set for the next attempt (this conversation's own, or a harness with no such control), improve the brief or the context and take the next step.
+- **Stop where no stronger model may run.** When the next tier is the model that just failed, or §1D does not allow it, report the attempts and their evidence, name the model that would be next, and ask.
+- **Review before the third try.** After the `orchestration.fix_attempts` setting (default 2) failed attempts at one fix, however small, the review of `rules/agent-orchestration.md` §4B comes before the next step up.
+
+The same order holds for a subagent. A failed or low-confidence result goes one step up, never again at the same level; only an outside failure (a timeout, a tool error) is repeated as it was, within `orchestration.retry_cap`. Each step up is recorded with its reason in the turn's report and serves that task only; the next task starts from its own class.
 
 ### 5. Parallel work
 
-Subagents started for one task MUST NOT exceed `orchestration.max_parallel_agents` at once; `null` means as many as the task needs. Each subagent's tier and effort come from its own subtask's class, not from the parent's. Noisy work whose errors are easy to spot (searches, log reading, test runs) goes to the cheapest tier that does it; edits and judgment stay on the tier their class names.
+One thread at a lower effort often costs no more than handing its work to a cheaper model, and it keeps the context in one place: hand work down when it is routine, noisy or larger than one context, not to save on a small step. Subagents started for one task MUST NOT exceed `orchestration.max_parallel_agents` at once. `null` sets no number: start what the task needs, and get the user's yes, with the count and the expected cost, before a set so large that it is the multi-agent mode of §1A. Each subagent's tier and effort come from its own subtask's class, not from the parent's. Noisy work whose errors are easy to spot (searches, log reading, test runs) goes to the cheapest tier that does it; edits and judgment stay on the tier their class names.
 
 ### 6. Runtime token and cost
 
 Judge cost per finished task, not per token, and never buy a saving with quality: an answer that drops a requirement, its evidence, a needed caveat or plain wording to save tokens costs more than it saves.
 
-- **Keep the cache warm.** A harness re-sends the conversation each turn and the provider re-reads an unchanged prefix at a reduced cached rate. Changing the model, effort or speed mode, adding or removing tools or servers, or compacting mid-task can rebuild that prefix at full cost, and the cache expires after an idle gap. Settle these at the start of a task and compact at a natural break (`rules/context-management-protocol.md` §2.1).
+- **Keep the cache warm.** A harness re-sends the conversation each turn and the provider re-reads an unchanged prefix at a reduced cached rate. Changing the model, effort or speed mode, adding or removing tools or servers, or compacting mid-task can rebuild that prefix at full cost, and the cache expires after an idle gap. Settle these at the start of a task and compact at a natural break (`rules/context-management-protocol.md` §2.1); right after a compaction is the cheapest moment to change one.
 - **Read once.** Do not re-read a file or re-run a search whose result is already in context; locate before reading, read the segment needed, and reuse an agent's result instead of repeating its work.
 - **Mind media.** Each image or scanned page costs as much as a large block of text and stays in every later request until it is dropped; send only the ones the task needs (§1C).
 - **Run cheap, re-run failures.** For work a check can grade, run the cheaper tier or effort first and re-run only the failures one step up (§4).
+- **Compare neighbors.** For work that repeats, test a stronger model below its default effort against a cheaper one at its own before settling the tier: the cost can be the same and the result better.
+- **Keep cheap work small.** Some models charge more per token once a request passes a size limit; narrow a sweep, or split it, before it does.
+- **Size the caps.** A token or turn cap set below what the task needs ends it half done and costs a second run.
 - **Measure.** `apothem routing evaluate` compares a session's routed cost and step success rate with a single-tier baseline, and with a run made on one model when one is given.
 
-Vendor sources (read 2026-12-21), for the claude_code harness: the prompt-caching page (code.claude.com/docs/en/prompt-caching), the costs page (code.claude.com/docs/en/costs) and its vendor's models overview (platform.claude.com/docs/en/about-claude/models/overview).
+Vendor sources (read 2026-12-26), for the claude_code harness: the prompt-caching page (code.claude.com/docs/en/prompt-caching), the model-configuration page (code.claude.com/docs/en/model-config), the subagents page (code.claude.com/docs/en/sub-agents) and its vendor's cost and intelligence guide (platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence).
 
 ## Failure tells
 
-A vendor model name in a rule, command, agent or skill. A tier pinned to a dated model id with no reason recorded. Every task run on the `deep` tier. A screenshot sent where the text was readable. Model or effort switched mid-task with no natural break. A tier raised after one failure that had no real attempt behind it, or before effort was raised under `effort-first`. A tier chosen without a class. More subagents running at once than `orchestration.max_parallel_agents` allows.
+A vendor model name in a rule, command, agent or skill. A tier pinned to a dated model id with no reason recorded. Every task run on the `deep` or `peak` tier. A costlier model started without the user's word. A search run by an agent that inherited the strongest model. An effort level carried over from another model. A screenshot sent where the text was readable. Model or effort switched mid-task with no natural break. A tier raised after one failure that had no real attempt behind it, or before effort was raised under `effort-first`. A tier chosen without a class. More subagents running at once than `orchestration.max_parallel_agents` allows.
 
 ## Bindings
 
-- **Drives →** ● The tier, effort and mode of every task and subagent while `orchestration.blender` is on. ● The runtime token and cost practice (§6). ● The escalation order after a failed attempt. ● `rules/context-management-protocol.md` §8.4 (per-task effort calibration).
-- **Driven by ←** ● The profile's `orchestration` block (`blender`, `max_parallel_agents`, `routing.strategy`, `routing.escalation`, `routing.tiers`), shown in the managed profile block.
+- **Drives →** ● The tier, effort and mode of every task and subagent while `orchestration.blender` is on. ● The model each subagent runs on (§1D). ● The runtime token and cost practice (§6). ● The escalation order after a failed attempt. ● `rules/context-management-protocol.md` §8.4 (per-task effort calibration).
+- **Driven by ←** ● The profile's `orchestration` block (`blender`, `max_parallel_agents`, `fix_attempts`, `routing.strategy`, `routing.escalation`, `routing.tiers`), shown in the managed profile block with the harness's own controls.
 - **Gated by ←** ● `rules/agnostic-posture.md` §4 (an explicit in-conversation choice wins; no shipped surface names a model). ● This rule's `pathFilter` and `rules/apothem-rule-index.md`.
 - **Satisfies →** ● The default-on blender behavior the profile's `orchestration.blender` setting names.
 - **Established by ↑** ● The profile schema's `orchestration` block.
-- **Cross-bound with ↔** ↔ `rules/agent-orchestration.md` (when to spawn agents; this rule picks each agent's tier and effort, including for the §5 critique workflow, which carries no tier of its own). ↔ `rules/agent-orchestration-patterns.md` (its lightweight, balanced and deep-reasoning tiers are this rule's `fast`, `balanced` and `deep`). ↔ `rules/tool-use-discipline.md` (bounded retry before escalation). ↔ `rules/context-management-protocol.md` (§2.1 cache-aware compaction timing).
+- **Cross-bound with ↔** ↔ `rules/agent-orchestration.md` (when to spawn agents and when to ask for a review; this rule picks each agent's tier and effort, including for the §4B review and the §5 critique workflow, which carries no tier of its own). ↔ `rules/agent-orchestration-patterns.md` (agent classes and briefs). ↔ `rules/tool-use-discipline.md` (bounded retry before escalation). ↔ `rules/context-management-protocol.md` (§2.1 cache-aware compaction timing).
 ==== file: .kimi-code/.apothem/support/rules/operational-mandates-expanded.md ====
 ---
 name: "operational-mandates-expanded"
@@ -24237,7 +24278,7 @@ Six operating invariants govern the loop:
 2. **Reuse the audit sweep; do not re-derive it.** Every dimension a first-class audit/review pass already covers is **detected by dispatching that pass through `/audit`**, never re-critiqued inline. `/elevate` authors no audit logic of its own; it consumes `/audit`'s verified, deduplicated, severity-triaged findings and adds only the bespoke critique over the elevation dimensions no audit covers (§Cross-Dimension Critique Axes names the split). Reimplementing a code, architecture, docs, security, dependency, supply-chain, threat-model, accessibility, or developer-experience critique here is a redundancy defect.
 3. **The "etc." extension rule.** Every class this command enumerates with a trailing "etc.", "e.g.", "such as", "including", or "…" MUST be extended comprehensively to its sibling members inferred from the underlying intent per `rules/etc-extension.md` — never honor the short literal list. The per-nuance stop inventory, the cross-dimension axes, and the remediation vocabulary below are seeds to extend, not closed sets.
 4. **Zero-trust posture.** No nuance is assumed correct because it exists. Each is independently re-derived against current SOTA authoritative sources; every claim, argument, hypothesis, fact, and theory cites an authoritative / official / current source per `rules/authoritative-referencing.md` and `rules/interactive-questions-canonical-shapes.md` §3.2.1 (concrete-driver class 6). A nuance survives critique with cited evidence, not by default; every load-bearing finding clears an adversarial refute-by-default verification pass before it survives.
-5. **Agnostic orchestration.** Describe orchestration generically — "deploy independent critique agents", "open-loop until convergence", "fan out per nuance class". Name no model tier; preset no effort. Capability tier and effort resolve only from the user's in-conversation choice per `rules/agnostic-posture.md`; the multi-agent capability is opt-in and default-off per `rules/agent-orchestration.md`.
+5. **Agnostic orchestration.** Describe orchestration generically — "deploy independent critique agents", "open-loop until convergence", "fan out per nuance class". Name no model tier; preset no effort. Both resolve per `rules/agnostic-posture.md` §4: the user's in-conversation choice, else `rules/model-routing.md`; the multi-agent capability is opt-in and default-off per `rules/agent-orchestration.md`.
 6. **Behavior preservation under a captured baseline.** Before the first mutation, capture the target's regression baseline — the host's build, test, lint, type-check, and coverage state discovered per `rules/host-discovery.md` — as the reference every remediation is verified against. Run the derived build / test once to confirm it executes before relying on it as the baseline, and state each derived-command assumption inline rather than blocking on inquiry when the host is merely quiet (not silent). Observable behavior is preserved by default (green-before / green-after per `rules/refactoring-discipline.md`); a deliberate behavior change is marked explicitly, justified, and proven by a new test, never dropped by accident. The culmination verifies zero regression against the baseline, coverage at or above it, and a clean reproducible build from a fresh checkout.
 
 **Reference Template:** `skills/plan-suite/master-template.md` (fixed path). Governance scales with seriousness per each rule's scaling table. Creative quality (`rules/cognitive-identity.md`) is active throughout.
@@ -28861,7 +28902,7 @@ Deploy a Research Team (CM-25A) for parallel context loading. Return contract: s
 7. Read `PLAN-NOTES.md` — resolved decisions (DO NOT re-ask). Check the User Preferences section for communication style.
 8. Read `MASTER-PLAN.md` Section 3 (Dependency Graph) — needed for BLOCKED transition handling in Step 10 and sub-phase ordering.
 9. Read the target phase file (`phases/NN-kebab-topic/PHASE.md`), and, when they exist, `{suite}/_outputs/model.md` (what the working model showed) and the agreed design artifacts for this phase's parts, listed in `{suite}/_outputs/design/index.md`. A `stale` artifact is not built from: STOP and ask. For sub-phases, read from nested folders (e.g., `phases/NN-kebab-topic/NNA-subtopic/PHASE.md`).
-10. **Per-phase effort calibration (D3 / CM-12d):** Effort is operator-invoked — `/plan-execute` ships no effort preset (agnostic posture); the *recommended* tier for mechanical implementation is the middle one. Inspect the target PHASE.md frontmatter for an operator-authored `effort:` field. If present, it sets the effort tier for the duration of the phase, on the harness's own effort scale; record it in the PROGRESS.md Resumption Contract under a new line: `**Effort override (this phase):** <value> (recommended: the mechanical-implementation tier)`. If the field is absent, no Resumption Contract line is emitted. The calibration is per-phase scoped — it never persists across the granular-pause boundary into the next phase. See CM-12d.
+10. **Per-phase effort calibration (D3 / CM-12d):** `/plan-execute` ships no effort preset (agnostic posture); effort follows `rules/model-routing.md`, whose starting level for mechanical implementation is the model's default. Inspect the target PHASE.md frontmatter for an operator-authored `effort:` field. If present, it sets the effort tier for the duration of the phase, on the harness's own effort scale; record it in the PROGRESS.md Resumption Contract under a new line: `**Effort override (this phase):** <value> (recommended: the model's default)`. If the field is absent, no Resumption Contract line is emitted. The calibration is per-phase scoped — it never persists across the granular-pause boundary into the next phase. See CM-12d.
 
 **1A — Mode Selection:** Once per operator-driven session, resolve the execute-session pause cadence. Continuous advancement is opt-in, never the shipped default. Resolution order: (a) if the `--no-pause` invocation flag is set, OR the shared profile's `enforcement.continuous_execution` flag is `true`, mode is `continuous` and the question is skipped (the operator has opted in); (b) otherwise, read the persisted `**Execution mode (this session):**` line from PROGRESS.md Resumption Contract — if present and the value is one of the closed taxonomy `{continuous, granular, granular-phase-only, granular-sub-phase-only}`, adopt it without re-asking; (c) if no persisted mode exists, set mode to `granular-phase-only` — halt at each phase boundary by default — persist it, and proceed; (d) when the operator explicitly asks to change the pause cadence, fire the **Exec mode** question (§2 of `skills/plan-suite/execute-inquiries.md`) and persist the selected override. The persisted value is consumed at every phase + sub-phase boundary by Step 10A.
 
@@ -29042,7 +29083,7 @@ All template and config mandates are in effect. Governance scales with seriousne
 | Mandate | Enforcement Point |
 | ------- | ----------------- |
 | CM-7 | Step 3.3, Step 6.7: plan-internal isolation |
-| CM-12d | Step 1 item 10: per-phase effort calibration (D3 stratified). Effort is operator-invoked (no shipped preset, per the agnostic posture); the recommended tier for `/plan-execute`'s mechanical implementation is the middle one, and the operator may author a PHASE.md `effort:` field to calibrate per-phase (e.g. an upper tier for a high-volume rebuild phase). Calibration scope is single-phase only and never persists. |
+| CM-12d | Step 1 item 10: per-phase effort calibration (D3 stratified). No shipped preset, per the agnostic posture; effort follows `rules/model-routing.md`, and the operator may author a PHASE.md `effort:` field to set it for one phase (e.g. a higher level for an architectural rework). Calibration scope is single-phase only and never persists. |
 | CM-11 | Step 2: conformity check |
 | CM-12 | All steps: lean context management |
 | CM-13A | Step 3.6: per-task commits |
@@ -31615,7 +31656,7 @@ Part of the plan-suite template. This file holds §3.2 and §3.3; [`master-templ
 name: phase-NN-kebab-topic
 phase: NN
 depends-on: [XX, YY]
-# effort:  # Optional, end-user-supplied per phase — absent until you set it; omit to leave effort to your in-conversation choice. Values are those of the harness's own effort scale (`rules/context-management-protocol.md` §8.4). Heavyweight phases (architectural rework, multi-file refactors, security-critical work) suit its upper tiers; trivial phases its lowest.
+# effort:  # Optional, end-user-supplied per phase — absent until you set it; omit to let `rules/model-routing.md` pick it. Values are those of the harness's own effort scale (`rules/context-management-protocol.md` §8.4). Heavyweight phases (architectural rework, multi-file refactors, security-critical work) suit its higher levels; trivial phases its lowest.
 ---
 
 # Phase NN — Descriptive Phase Title
@@ -47152,10 +47193,13 @@ Managed by Apothem from the shared profile. Edits inside the sentinels are overw
 
 ## Orchestration
 
-- **Orchestrator:** on (hand searches, reviews and parallel work to subagents)
+- **Orchestrator:** on (hand broad searches, independent reviews and separable work to subagents; do small work directly)
 - **Blender:** on (pick a model tier and effort per task)
 - **Parallel agents:** as many as the task needs
-- **Routing:** composite, effort-first; fast = harness default, balanced = harness default, deep = harness default
+- **Routing:** composite, effort-first; no model set for fast, balanced, deep, peak (pass a family this tool offers for such work when it costs less than the model in use, else pass none)
+- **Effort control:** `effort` under `[thinking]` in `config.toml`
+- **Planning mode:** `/plan`, which only the user can start; a built-in `plan` agent
+- **Subagent model and effort:** a model from `[secondary_model.models]`, each with its own hint and `effort`, else the model in use
 - **Interactive planning:** on; **prompt refinement:** on; **skill building:** off
 - **Limits:** save state at 50%; suggest compacting at 75%; pause on usage at 90% (the tool's own automatic compaction stays in charge; save state before it)
 - **Before acting on a request:** restate the goal, the deliverable and what done looks like, keep every requirement, fit it to the model and effort in use, following the vendor's current prompting guide, and show the restated goal when its meaning changed

@@ -248,8 +248,8 @@ Retrieved 2026-10-03 unless marked, at commit `1c56fed0480e67ffd56675d10862e607f
 
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic, at `compression.threshold` (default 0.50) of the context limit. `compression.threshold_tokens` (unset) can cap it in tokens and `compression.idle_compact_after_seconds` (0, off) can start it after idle time.
-- Parallel work: `delegation.max_concurrent_children` (default 10) and `delegation.max_spawn_depth` (default 1). `delegation.model` picks the subagent model; empty uses the parent's.
-- Effort: `agent.reasoning_effort`; unset, Hermes uses `medium`.
+- Parallel work: `delegation.max_concurrent_children` (default 10) and `delegation.max_spawn_depth` (default 1).
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://hermesagent.com/docs/user-guide/configuration>, <https://hermesagent.com/docs/user-guide/features/delegation> and <https://hermesagent.com/docs/reference/slash-commands>, read 2026-12-26.
 - Adapter boundary: the install sets none of these keys, nor `approvals.mode` (default `smart`) or the memory and skill `write_approval` switches (default `false`).
 - Evidence: <https://hermesagent.com/docs/user-guide/configuration>, read 2026-12-25.
 

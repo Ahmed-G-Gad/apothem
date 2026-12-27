@@ -226,6 +226,7 @@
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic when the context exceeds the window, and a Compact button. Evidence: <https://docs.trae.ai/ide/context-compaction>, read 2026-12-25.
 - Vendor memory: `~/.trae/memory/user_profile.md` and `~/.trae/memory/projects/{project_path}/project_memory.md`, switched on in Settings, Rules & Memories. Evidence: <https://docs.trae.ai/ide/memories>, read 2026-12-25 through a search extract, since the page is rendered by script.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.trae.ai/ide/auto-mode>, <https://docs.trae.ai/ide/models> and <https://docs.trae.ai/ide/subagents>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

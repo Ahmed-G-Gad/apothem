@@ -142,6 +142,7 @@ Retrieved 2026-12-26 unless marked.
   guide, 512000 from
   `@z_ai/coding-helper` 0.2.1, which writes 1000000 for its other models).
   The pin records both and claims neither; see Model Mapping Conflict.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.z.ai/devpack/latest-model> and <https://docs.z.ai/devpack/tool/claude>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

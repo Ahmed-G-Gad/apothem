@@ -27,7 +27,7 @@ from apothem.lib.routing_eval import (
 
 _FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "routing"
 _SESSION = _FIXTURES / "session.jsonl"
-_COST = {"fast": 1, "balanced": 5, "deep": 25}
+_COST = {"fast": 1, "balanced": 5, "deep": 25, "peak": 50}
 
 
 def test_records_are_read_once_per_message() -> None:
@@ -134,6 +134,35 @@ def test_cli_uses_the_profile_tiers(tmp_path: Path) -> None:
     )
     assert result.exit_code == 0, result.output
     assert json.loads(result.output)["tiers"]["deep"]["messages"] == 1
+
+
+def test_cli_prices_a_peak_model_and_a_peak_baseline(tmp_path: Path) -> None:
+    profile = tmp_path / "profile.yaml"
+    profile.write_text(
+        "identity:\n  name: T\norchestration:\n  routing:\n"
+        "    tiers:\n      peak: model-deep\n"
+        "    relative_cost: {fast: 1, balanced: 5, deep: 25}\n",
+        encoding="utf-8",
+    )
+    result = CliRunner().invoke(
+        main,
+        [
+            "routing",
+            "evaluate",
+            str(_SESSION),
+            "--profile",
+            str(profile),
+            "--baseline",
+            "peak",
+            "--json",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.output)
+    assert payload["tiers"]["peak"]["messages"] == 1
+    assert payload["relative_cost"]["peak"] == 50
+    total = sum(tier["total_tokens"] for tier in payload["tiers"].values())
+    assert payload["baseline_cost"] == 50 * total
 
 
 def test_cli_plain_output(tmp_path: Path) -> None:

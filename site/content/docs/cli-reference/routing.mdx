@@ -11,7 +11,7 @@ tier's steps succeeded.
 
 ```
 apothem routing evaluate TRANSCRIPTS...
-                         [--baseline fast|balanced|deep]
+                         [--baseline fast|balanced|deep|peak]
                          [--tier TIER=MODEL ...] [--signals PATH ...]
                          [--baseline-run PATH ...] [--profile PATH]
                          [--quiet|-q] [--verbose|-v]
@@ -27,7 +27,7 @@ count through [execution signals](#execution-signals).
 | Argument or option | Description |
 |---|---|
 | `TRANSCRIPTS...` | One or more transcript files or folders (required). |
-| `--baseline fast\|balanced\|deep` | The single tier to compare with (default: `deep`). |
+| `--baseline fast\|balanced\|deep\|peak` | The single tier to compare with (default: `deep`). |
 | `--tier TIER=MODEL` | Map a tier to a model id for this run, in place of the profile's entry; repeatable. |
 | `--signals PATH` | An execution-signal file or folder; repeatable. Read only while `orchestration.blender` is on. |
 | `--baseline-run PATH` | A transcript file or folder of a run made on one model, to compare its cost and success rate; repeatable. |
@@ -47,8 +47,8 @@ count through [execution signals](#execution-signals).
 - **Tiers.** A model belongs to a tier when its id equals the id named in `orchestration.routing.tiers` or
   `--tier`, starts with it, or contains it as whole hyphen-separated parts, so `small` matches
   `vendor-small-5`. The longest match wins.
-- **Cost.** Each token costs its tier's `orchestration.routing.relative_cost` (fast 1, balanced 5, deep 25
-  by default). Input, output and cache tokens count the same, so the result compares tier mixes, not bills.
+- **Cost.** Each token costs its tier's `orchestration.routing.relative_cost` (fast 1, balanced 5, deep 25,
+  peak 50 by default). Input, output and cache tokens count the same, so the result compares tier mixes, not bills.
   A model no tier names is listed and priced at the baseline tier, so it does not change the saving.
 - **Success.** Each tool call with a result is one step; a result marked as an error is a failure. A call
   that succeeds can still be the wrong step, so read the rate next to the work's own checks.
@@ -70,7 +70,7 @@ reads none and says so.
 | `session` | The session id, or null. |
 | `model` | The model id, or null. With no model, the signal counts under `unmapped`. |
 | `tool`, `duration_ms`, `ts` | The tool name, how long the call took, and when it ended. Not used for the count. |
-| `tier`, `id` | Only in files you write yourself: the tier (`fast`, `balanced` or `deep`), and an id that makes a signal found in two files count once. |
+| `tier`, `id` | Only in files you write yourself: the tier (`fast`, `balanced`, `deep` or `peak`), and an id that makes a signal found in two files count once. |
 
 A line with no known `outcome` is skipped and counted. To count nothing twice, a signal is left out when:
 

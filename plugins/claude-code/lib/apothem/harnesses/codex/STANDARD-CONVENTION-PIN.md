@@ -76,7 +76,7 @@ Re-read 2026-11-28 unless a later date is given; a source file pinned to a commi
 - Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed, and restoring via the Blind Bootstrap sequence.
 - Vendor compaction: automatic. `model_auto_compact_token_limit` sets the point (unset: the model's default), `model_context_window` the window.
 - Memory: `features.memories` is off by default. With it on, `memories.use_memories` and `memories.generate_memories` default to on, and `memories.version` picks `v1` or `v2`.
-- Effort: `model_reasoning_effort`, also in an agent file, and `plan_mode_reasoning_effort` for Plan mode. An agent file's `model` wins over `agents.default_subagent_model`; `agents.default_subagent_reasoning_effort` sets the effort.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://learn.chatgpt.com/docs/config-file/config-reference>, <https://learn.chatgpt.com/docs/models>, <https://learn.chatgpt.com/docs/agent-configuration/subagents> and <https://learn.chatgpt.com/docs/developer-commands>, read 2026-12-26.
 - Parallel work: `agents.max_concurrent_threads_per_session`; unset, Codex chooses. The pages read give no nesting depth.
 - Evidence: <https://learn.chatgpt.com/docs/config-file/config-reference> and <https://learn.chatgpt.com/docs/agent-configuration/subagents>, read 2026-12-23.
 - Adapter boundary: the install sets none of these keys; `rules/context-management.md` has the state handoff.

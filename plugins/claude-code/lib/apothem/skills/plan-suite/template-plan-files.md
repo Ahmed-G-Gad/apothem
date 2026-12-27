@@ -100,7 +100,7 @@ Part of the plan-suite template. This file holds §3.2 and §3.3; [`master-templ
 name: phase-NN-kebab-topic
 phase: NN
 depends-on: [XX, YY]
-# effort:  # Optional, end-user-supplied per phase — absent until you set it; omit to leave effort to your in-conversation choice. Values are those of the harness's own effort scale (`rules/context-management-protocol.md` §8.4). Heavyweight phases (architectural rework, multi-file refactors, security-critical work) suit its upper tiers; trivial phases its lowest.
+# effort:  # Optional, end-user-supplied per phase — absent until you set it; omit to let `rules/model-routing.md` pick it. Values are those of the harness's own effort scale (`rules/context-management-protocol.md` §8.4). Heavyweight phases (architectural rework, multi-file refactors, security-critical work) suit its higher levels; trivial phases its lowest.
 ---
 
 # Phase NN — Descriptive Phase Title

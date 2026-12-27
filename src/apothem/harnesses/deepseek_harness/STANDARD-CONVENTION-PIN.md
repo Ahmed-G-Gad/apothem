@@ -82,6 +82,7 @@ All retrieved 2026-12-21 at commit `22a53e17f6b4c38096bfa655da76c46f2f9887b3` (t
 - Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by keeping state in `.apothem/plans/`, compacting or restarting the session at phase boundaries as needed, and restoring through the Blind Bootstrap sequence. DeepSeek Harness ships a `/compact` command (`packages/compaction/command-compact/README.md`, read 2026-12-21).
 - Vendor compaction: automatic in the shipped `dsh` base, at 80% of the window or sooner (`thresholdRatio`, default `0.8`; `packages/compaction/compaction-basic/README.md` at tag `dsh-v0.3.0-rc.4`, read 2026-12-25).
 - Boundary: this pin does not claim a context window size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: `packages/interaction/commands/README.md`, `apps/cli/reference/README.md` and `docs/subsystems/subagent.md` at commit `22a53e17f6b4c38096bfa655da76c46f2f9887b3`, read 2026-12-26; they name no effort setting and no model key for a subagent.
 
 ## Large-Codebase Practice Projection
 

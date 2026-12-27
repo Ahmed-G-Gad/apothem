@@ -137,7 +137,7 @@ All template and config mandates are in effect. Governance scales with seriousne
 | Mandate | Enforcement Point |
 | ------- | ----------------- |
 | CM-7 | Step 3.3, Step 6.7: plan-internal isolation |
-| CM-12d | Step 1 item 10: per-phase effort calibration (D3 stratified). Effort is operator-invoked (no shipped preset, per the agnostic posture); the recommended tier for `/plan-execute`'s mechanical implementation is the middle one, and the operator may author a PHASE.md `effort:` field to calibrate per-phase (e.g. an upper tier for a high-volume rebuild phase). Calibration scope is single-phase only and never persists. |
+| CM-12d | Step 1 item 10: per-phase effort calibration (D3 stratified). No shipped preset, per the agnostic posture; effort follows `rules/model-routing.md`, and the operator may author a PHASE.md `effort:` field to set it for one phase (e.g. a higher level for an architectural rework). Calibration scope is single-phase only and never persists. |
 | CM-11 | Step 2: conformity check |
 | CM-12 | All steps: lean context management |
 | CM-13A | Step 3.6: per-task commits |

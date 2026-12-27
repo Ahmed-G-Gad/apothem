@@ -223,13 +223,14 @@ ROUTING_STRATEGIES: Final[tuple[str, ...]] = ("task-class", "execution", "compos
 #: Escalation orders: raise effort before a tier, or a tier before effort.
 ROUTING_ESCALATIONS: Final[tuple[str, ...]] = ("effort-first", "tier-first")
 #: The generic model tiers, cheapest first. No vendor model name lives here.
-ROUTING_TIERS: Final[tuple[str, ...]] = ("fast", "balanced", "deep")
+ROUTING_TIERS: Final[tuple[str, ...]] = ("fast", "balanced", "deep", "peak")
 #: Default relative cost per tier, used only to compare a run against a
 #: single-tier baseline (``apothem routing evaluate``).
 DEFAULT_RELATIVE_COST: Final[Mapping[str, float]] = {
     "fast": 1,
     "balanced": 5,
     "deep": 25,
+    "peak": 50,
 }
 DEFAULT_ROUTING_STRATEGY: Final[str] = "composite"
 DEFAULT_ROUTING_ESCALATION: Final[str] = "effort-first"
@@ -282,12 +283,12 @@ SETTING_BLOCKS: Final[tuple[str, ...]] = (
 class RoutingConfig:
     """How work is matched to a model tier and an effort level.
 
-    ``tiers`` maps each generic tier to the harness's own model id, or ``None``
-    to leave the harness's choice alone. ``relative_cost`` is the cost of one
-    token on each tier relative to the others; it is read only when a run is
-    compared against a single-tier baseline. ``failure_streak`` is how many
-    failures of one tool in a row bring up the escalation advice; ``None``
-    turns the advice off.
+    ``tiers`` maps each generic tier to the harness's own model name, or ``None``
+    to name none (the ``model-routing`` rule says what runs then).
+    ``relative_cost`` is the cost of one token on each tier relative to the
+    others; it is read only when a run is compared against a single-tier
+    baseline. ``failure_streak`` is how many failures of one tool in a row bring
+    up the escalation advice; ``None`` turns the advice off.
     """
 
     strategy: str = DEFAULT_ROUTING_STRATEGY

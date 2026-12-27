@@ -455,6 +455,7 @@ Every page below was read on 2026-12-26.
 
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic, and `/compact`; `agent.compaction_threshold_tokens` in the user config starts it earlier (v3000.10.21). Evidence: <https://docs.devin.ai/cli/changelog/stable.md>, read 2026-12-25.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.devin.ai/cli/subagents.md>, <https://docs.devin.ai/cli/models.md> and <https://docs.devin.ai/cli/fusion.md>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

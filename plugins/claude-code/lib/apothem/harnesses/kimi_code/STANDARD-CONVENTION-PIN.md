@@ -630,6 +630,7 @@ project instructions, MUST write each skill and each command-as-skill to
 
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic, at `compaction_trigger_ratio` (default 0.85) under `[loop_control]`. Evidence: <https://moonshotai.github.io/kimi-code/en/configuration/config-files.md>, read 2026-12-25.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://moonshotai.github.io/kimi-code/en/configuration/config-files.md>, <https://moonshotai.github.io/kimi-code/en/customization/agents.md> and <https://moonshotai.github.io/kimi-code/en/reference/slash-commands.md>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

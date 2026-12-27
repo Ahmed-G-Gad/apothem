@@ -43,8 +43,18 @@ def test_defaults() -> None:
     assert config.auto_skill_building is False
     assert config.routing.strategy == "composite"
     assert config.routing.escalation == "effort-first"
-    assert dict(config.routing.tiers) == {"fast": None, "balanced": None, "deep": None}
-    assert dict(config.routing.relative_cost) == {"fast": 1, "balanced": 5, "deep": 25}
+    assert dict(config.routing.tiers) == {
+        "fast": None,
+        "balanced": None,
+        "deep": None,
+        "peak": None,
+    }
+    assert dict(config.routing.relative_cost) == {
+        "fast": 1,
+        "balanced": 5,
+        "deep": 25,
+        "peak": 50,
+    }
     assert config.limits.to_dict() == {
         "save_state_at_percent": 50,
         "compact_at_percent": 75,

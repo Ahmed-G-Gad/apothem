@@ -151,8 +151,8 @@ First retrieved 2026-10-03 unless marked, at commit `fb972b2f87fe7d5b06d37eac711
 - Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed, and restoring via the Blind Bootstrap sequence.
 - Vendor compaction: at a share of the context window, `model.compressionThreshold` (default 0.5).
 - Memory: `GEMINI.md` files, with `/memory show` and `/memory reload`. `experimental.autoMemory` is off by default; its proposals wait for approval.
-- Effort: a thinking budget or level in a model's `thinkingConfig`, set through `modelConfigs`. Plan Mode is on by default (`general.plan.enabled`).
-- Parallel work: a subagent cannot call another; its `model` defaults to `inherit`. The page gives no limit on how many run at once.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://geminicli.com/docs/cli/model/>, <https://geminicli.com/docs/cli/generation-settings/>, <https://geminicli.com/docs/cli/plan-mode/> and <https://geminicli.com/docs/core/subagents/>, read 2026-12-26.
+- Parallel work: a subagent cannot call another. The page gives no limit on how many run at once.
 - Evidence: <https://geminicli.com/docs/reference/configuration/> (its first 100,000 characters), <https://geminicli.com/docs/cli/gemini-md/> and <https://geminicli.com/docs/core/subagents/>, read 2026-12-23.
 - Adapter boundary: the install sets none of these keys; `rules/context-management.md` has the state handoff.
 

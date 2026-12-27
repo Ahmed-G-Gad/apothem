@@ -18,7 +18,7 @@ A step that cites a rule as its procedure (`per rules/<name>.md`) MUST have that
 - **Writing mathematics, figures, examples or LaTeX; planning video, animation or audio.** `visual-leverage`, `authoritative-referencing`.
 - **Asking the user, deciding whether to stop for sign-off, or closing a turn.** `interactive-questions`, `human-sign-off`, `recommend-next-step`.
 - **Planning or executing phases, choosing a method, depth or process, adopting existing work, or tracking open items.** `planning-techniques`, `stage-files` (intent to signal, Model stage included), `goal-plan-action`, `dynamism` (adaptive decisions), `agile-sprints`, `canonical-layout`.
-- **Spawning agents, handing off to a child session, starting an unattended run, or touching a harness adapter.** `agent-orchestration`, `goal-plan-action`, `agent-capability-discipline`, `harness-adapter-shape`.
+- **Spawning agents or child sessions, running unattended, facing a costly or twice-failed step, or changing an adapter.** `agent-orchestration`, `goal-plan-action`, `agent-capability-discipline`, `harness-adapter-shape`.
 - **Choosing a model, mode, thinking or effort, routing images or audio, or watching token cost.** `model-routing`.
 - **Refining a prompt before sending it, or looping until a round finds nothing new.** `agent-orchestration-patterns` (§3.4, §7.7).
 - **Committing, opening a pull request, tagging or publishing.** `production-ready-prs` (human authors only), `human-sign-off` (a sign-off line only where the project requires one).

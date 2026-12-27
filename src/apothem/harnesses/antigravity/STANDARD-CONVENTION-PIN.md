@@ -343,6 +343,7 @@ Retrieved 2026-12-26, except the issue-tracker entries, retrieved 2026-11-28.
 
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic as a conversation nears the model's context limit, and on request with `/compact`. Evidence: <https://antigravity.google/docs/commands/compact>, read 2026-12-25.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://antigravity.google/docs/models>, <https://antigravity.google/docs/subagents>, <https://antigravity.google/docs/commands/effort> and <https://antigravity.google/docs/commands>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 
