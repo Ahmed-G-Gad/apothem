@@ -9,10 +9,10 @@
 name: Dependency Review
 
 on:
-  # Manual dispatch renders an honest green no-op run (the dispatch-noop job
-  # below): there is no pull-request diff to review, so the review job is
-  # skipped rather than run against a missing base/head pair. The pull_request
-  # path is the real gate.
+  # A manual run is a green no-op run (the dispatch-noop job below): there is
+  # no pull-request diff to review, so the review job is skipped rather than
+  # run against a missing base/head pair. The pull_request path is the real
+  # gate.
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -29,9 +29,8 @@ jobs:
     name: Dependency review
     # Dependency review is free on public repositories and needs GitHub Code
     # Security on private ones. Without it, a private run fails with
-    # "Dependency review is not supported on this repository". Skip on
-    # private repos instead, as scorecard.yml and zizmor.yml do. The gate
-    # runs again unchanged once the repository is public.
+    # "Dependency review is not supported on this repository". The job
+    # therefore skips a private repository, as scorecard.yml and zizmor.yml do.
     if: github.event_name == 'pull_request' && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -51,10 +50,10 @@ jobs:
           # dependency-review-action queries to resolve dependency license
           # metadata. Without it the action fails with a bare "fetch failed" --
           # the block shows up only in the harden-runner agent log, as
-          # "ip address dropped" against the resolved deps.dev address, so the
-          # symptom reads like a transient network blip and is not one. The
-          # gate reports failure rather than a false pass in that state, so no
-          # review was ever silently skipped.
+          # "ip address dropped" against the resolved deps.dev address, so it
+          # looks like a passing network fault and is not one. The gate fails
+          # in that state, so a blocked host never passes for a finished
+          # review.
           egress-policy: block
           allowed-endpoints: >
             github.com:443
@@ -88,10 +87,9 @@ jobs:
           # artifacts consumed at build time, not code this project
           # redistributes in its sdist or wheel.
           #
-          # They are not new: main already carried all ten at 1.2.4 under the
-          # same licence. Dependency review compares head against base, so it
-          # reports them only when the version moves -- the licence question
-          # predates any single bump and is answered here once, by name.
+          # Dependency review compares head against base, so it reports these
+          # packages only when their version moves. The licence question does
+          # not depend on a single bump, so it is answered here once, by name.
           #
           # Listing the packages keeps the allow-list itself permissive-only:
           # a future LGPL dependency outside this set still fails the gate

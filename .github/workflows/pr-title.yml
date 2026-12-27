@@ -2,11 +2,11 @@
 #
 # A squash merge composes the subject as "<pr title> (#<number>)", so a title
 # that fits the Conventional Commits cap on its own can still produce a
-# non-conforming commit. PR #6's title was 68 chars and its merge commit was
-# 73, turning every quality job on main red after a fully green branch. The
-# branch cannot catch this from its own commits, since the offending subject
-# does not exist until the merge, so this check evaluates the prospective
-# subject.
+# non-conforming commit: a 68-character title on pull request 6 becomes a
+# 73-character subject, and every quality job on main then fails after a green
+# branch. The branch cannot catch this from its own commits, since the subject
+# does not exist until the merge, so this check evaluates the subject the merge
+# would write.
 #
 # It runs on its own and on `edited`, so retitling a pull request re-runs it in
 # seconds. The repository's squash default takes the PR title, so the title is

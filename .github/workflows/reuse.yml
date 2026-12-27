@@ -7,7 +7,7 @@
 # expression parses. A new source or test file can break the last rule as
 # easily as a dependency change can break the others, so this gate runs on
 # every pull request and push to main rather than behind license-audit.yml's
-# dependency-path filter, where a malformed SPDX line in a test once reached
+# dependency-path filter, where a malformed SPDX line in a test would reach
 # main unnoticed. The weekly schedule keeps it green between changes.
 #
 # SHA-pinning policy mirrors ci.yml: every action `uses:` reference is pinned by
@@ -45,8 +45,8 @@ jobs:
           # Stays on audit: fsfe/reuse-action is a Docker container action, so
           # this job pulls a container image whose registry and layer-CDN egress
           # is not conservatively enumerable as a stable allowed-endpoints set.
-          # Block-mode graduation is deferred until the pull endpoints are
-          # observed from an audit run.
+          # Block mode needs the list of those endpoints first, from an audit
+          # run.
           egress-policy: audit
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

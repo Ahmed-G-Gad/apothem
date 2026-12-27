@@ -1,13 +1,11 @@
-# =============================================================================
 # Secrets — NEVER commit
-# =============================================================================
 .credentials.json
 .env
 .env.*
 !.env.example
 !.env.template
-# Operator-local settings override (user-local layer); the committed
-# template is settings.local.example.json, kept by the negation below.
+# The user's local settings override; the committed template is
+# settings.local.example.json, kept by the negation below.
 settings.local.json
 !settings.local.example.json
 *.pem
@@ -15,9 +13,7 @@ settings.local.json
 *.p12
 *.pfx
 
-# =============================================================================
 # Python — caches, builds, distributions, coverage, Jupyter, virtualenvs
-# =============================================================================
 __pycache__/
 *.py[cod]
 *$py.class
@@ -66,18 +62,15 @@ env.bak/
 venv.bak/
 virtualenv/
 
-# =============================================================================
 # Node / JavaScript (defensive — in case MCP tools or sub-projects need it)
-# =============================================================================
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# =============================================================================
 # Claude Code runtime state (machine-local, auto-managed, never portable)
-# =============================================================================
+#
 # Apothem ships a runnable Claude-Code installable example at
 # `examples/harnesses/claude-code/native-install/`. Only the canonical
 # `settings.json` file is tracked at that path; the adjacent
@@ -112,9 +105,8 @@ examples/harnesses/claude-code/native-install/statuslines/
 /telemetry/
 /todos/
 
-# =============================================================================
 # Per-user / generated artifacts — entirely excluded (user-specific, regenerated)
-# =============================================================================
+#
 # Session transcripts, hash-named per-project state, and per-project auto-memory
 /projects/
 
@@ -161,9 +153,8 @@ _inputs/
 !.apothem/plans/**/_inputs/
 !.apothem/plans/**/_outputs/
 
-# =============================================================================
 # Site build output
-# =============================================================================
+#
 # `site/` roots the Next.js + Fumadocs SOURCE project (tracked). Its build
 # artifacts and dependencies are ignored. The committed docs source lives under
 # `site/content/docs/`; generated public summaries are rebuilt from that
@@ -176,9 +167,8 @@ site/.source/
 site/public/llms.txt
 site/public/llms-full.txt
 
-# =============================================================================
 # Editor / IDE noise (shared `.vscode/` config intentionally tracked)
-# =============================================================================
+#
 # IDE temp directories
 .idea/
 .vs/
@@ -199,9 +189,8 @@ site/public/llms-full.txt
 \#*\#
 *~
 
-# =============================================================================
 # Operating-system noise
-# =============================================================================
+#
 # macOS
 .DS_Store
 .AppleDouble
@@ -224,9 +213,7 @@ $RECYCLE.BIN/
 .Trash-*
 .nfs*
 
-# =============================================================================
 # Logs, temporary files, editor backups, crash dumps
-# =============================================================================
 *.log
 *.log.*
 *.tmp
@@ -241,19 +228,17 @@ $RECYCLE.BIN/
 *.pid.lock
 *.stackdump
 # Core dumps only, anchored to the repository root. A bare `core` matches any
-# file OR directory of that name at any depth, which silently swallowed the
-# vendored JSON Schema vocabulary files
-# (`_vendor/jsonschema_specifications/schemas/draft*/vocabularies/core`). The
-# in-tree copies survived only because they were committed before this pattern
-# existed — git ignores untracked files only — so the breakage surfaced only
-# when a new tree carrying the same vendored payload was added.
+# file OR directory of that name at any depth, the vendored JSON Schema
+# vocabulary files included
+# (`_vendor/jsonschema_specifications/schemas/draft*/vocabularies/core`). Git
+# ignores untracked files only, so the committed copies would hide the mistake
+# until a new tree with the same vendored payload is added.
 /core
 /core.[0-9]*
 
-# =============================================================================
 # Archives — listed as commented-out entries; uncomment to ignore individual
 # extensions in projects that ship binary archive deliverables.
-# =============================================================================
+#
 # *.zip
 # *.tar
 # *.tar.gz

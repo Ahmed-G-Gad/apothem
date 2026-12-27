@@ -7,7 +7,6 @@
 
 version = 1
 
-# ---------------------------------------------------------------------------
 # Tree-wide baseline
 #
 # This catch-all is the FIRST [[annotations]] table, so it covers every file and
@@ -15,17 +14,12 @@ version = 1
 # matches by "last matching table wins"). The vendored-dependency tables at the
 # end keep each subtree's TRUE upstream copyright and license, and the
 # typing_extensions table keeps the PSF license; those win over this baseline.
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = ["**"]
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Root documentation and metadata
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   "README.md",
@@ -40,19 +34,13 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # License file
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = ["LICENSE"]
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Build and tooling configuration
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   "pyproject.toml",
@@ -63,28 +51,19 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # GitHub Actions workflows
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [".github/workflows/*.yml"]
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Documentation site source (Next.js/Fumadocs)
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = ["site/**"]
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Schemas and data files
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   "src/apothem/schemas/*.json",
@@ -93,10 +72,7 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Harness adapter README and template files
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   "src/apothem/harnesses/*/README.md",
@@ -107,19 +83,13 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Examples
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = ["examples/**"]
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Assets (SVG, PNG, CSS, JS)
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   "assets/**",
@@ -127,10 +97,7 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Node package and Claude Code plugin metadata
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   "package.json",
@@ -140,10 +107,7 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Test fixtures and data
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   "tests/**/*.yaml",
@@ -154,16 +118,12 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Keep / gitkeep markers (zero-content placeholders)
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = ["**/.keep", "**/.gitkeep"]
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Apothem workspace (.apothem/): committed plans, goals, handoffs, notes and
 # memory, never shipped in a release archive. Files there quote other files, so
 # their content may hold SPDX tokens; this override declares the whole tree and
@@ -172,8 +132,6 @@ SPDX-License-Identifier = "MIT"
 # The legacy `.plans/**` annotation is retained for any working tree an operator
 # has not yet upgraded with `apothem migrate-workspace`; it is vacuous on a
 # fresh clone (which carries no `.plans/` tree at all).
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [".apothem/**"]
 precedence = "override"
@@ -186,10 +144,7 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Harness wiring metadata
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   "examples/harnesses/claude-code/native-install/settings.json",
@@ -199,10 +154,7 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # GitHub-tier metadata (CODEOWNERS, CodeQL config, Copilot instructions)
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   ".github/CODEOWNERS",
@@ -211,10 +163,7 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Root dotfiles (gitleaks, markdownlint, shellcheck configs)
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   ".gitleaks.toml",
@@ -224,10 +173,7 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Windows batch installer shims (3-line shims that defer to .ps1 siblings)
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   "scripts/installer/install.bat",
@@ -237,10 +183,7 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Package-internal data tables (audit deprecated-token list, known-project list)
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   "src/apothem/audit/deprecated-tokens.txt",
@@ -249,39 +192,27 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Output-styles catalog (markdown templates rendered by the harness)
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = ["src/apothem/output-styles/*.md"]
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Statusline render driver (Python; covered by package-source annotation pattern)
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = ["src/apothem/statuslines/render.py"]
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Conformity-scenario fixtures (deliberately defective sample files; their
 # content is the test surface, so the override keeps one attribution for all)
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 precedence = "override"
 path = ["tests/conformity-scenarios/fixtures/**"]
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Metadata files outside the source-file families
-# ---------------------------------------------------------------------------
-
 [[annotations]]
 path = [
   ".github/security/vex.openvex.json",
@@ -291,7 +222,6 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # DX-1 behavior-diff golden corpus (tests/fixtures/behavior-diff/**).
 #
 # Generated oracle for the install_driver decomposition: rendered native
@@ -299,14 +229,12 @@ SPDX-License-Identifier = "MIT"
 # override forces uniform MIT attribution so the generated corpus stays
 # REUSE-clean without editing the captured bytes (editing them would defeat the
 # byte-identical behavior oracle).
-# ---------------------------------------------------------------------------
 [[annotations]]
 path = ["tests/fixtures/behavior-diff/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# ---------------------------------------------------------------------------
 # Vendored third-party dependency closure (src/apothem/_vendor/).
 #
 # Each subtree keeps its TRUE upstream license + copyright — not Apothem's.
@@ -318,7 +246,6 @@ SPDX-License-Identifier = "MIT"
 # shipped copies fell through to the repository-wide baseline and were
 # attributed to Apothem under MIT. These tables must stay LAST so they win over
 # that baseline (tests/unit/test_reuse_vendored_plugin_copies.py holds both).
-# ---------------------------------------------------------------------------
 
 # attrs (and its `attr` import alias) — MIT, Hynek Schlawack.
 [[annotations]]

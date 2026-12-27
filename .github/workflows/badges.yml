@@ -60,7 +60,8 @@ jobs:
           persist-credentials: false
           # git describe walks history back to the nearest tag. On the default
           # depth-1 checkout no tagged commit is reachable even with the tag
-          # refs fetched, so the badge read "unreleased" after three releases.
+          # refs fetched, so the badge would read "unreleased" after any
+          # release.
           fetch-depth: 0
 
       - name: Resolve current release tag

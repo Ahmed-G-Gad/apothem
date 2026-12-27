@@ -34,12 +34,11 @@
         # BOM-required convention conflicts with the cross-platform
         # working-tree LF discipline declared in `.gitattributes`.
         'PSUseBOMForUnicodeEncodedFile',
-        # Moved here from the Static Site build's `-ExcludeRule` list so
-        # that both CI callers read one list. The rule flags a function
-        # named New-, Set-, Remove-, Start-, Stop-, Restart-, Reset- or
-        # Update- that does not declare `SupportsShouldProcess`. The one
-        # such function, `Remove-Tree` in install.ps1, removes only the
-        # folders the installer itself made or set aside during the run.
+        # The rule flags a function named New-, Set-, Remove-, Start-, Stop-,
+        # Restart-, Reset- or Update- that does not declare
+        # `SupportsShouldProcess`. The one such function, `Remove-Tree` in
+        # install.ps1, removes only the folders the installer itself made or
+        # set aside during the run.
         'PSUseShouldProcessForStateChangingFunctions'
     )
 }

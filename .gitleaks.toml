@@ -8,7 +8,7 @@
 # pre-commit `gitleaks` hook (auto-discovers `.gitleaks.toml` at the repo
 # root) and the CI supply-chain-scan job (`gitleaks detect --source .`,
 # limited to the history of the commit under test)
-# resolve this file — there is no second, divergent config under `config/`.
+# read this file.
 
 title = "apothem gitleaks configuration"
 
@@ -49,8 +49,8 @@ regexes = [
   # SECURITY.md, the docs site); matches against these literals are
   # intentional disclosures, not secret leaks. Each regex is anchored to
   # the full disclosure form (bare literal, mailto:, or URL with an
-  # optional path tail) so a genuine secret that merely embeds one of
-  # these substrings is never suppressed.
+  # optional path tail) so a real secret that merely holds one of these
+  # substrings is never suppressed.
   '''(?i)^(?:mailto:)?me@ahmedgad\.com$''',
   '''(?i)^(?:https?://)?(?:www\.)?ahmedgad\.com(?:/[\w./-]*)?$''',
   '''(?i)^(?:@|https?://(?:www\.)?github\.com/)?ahmed-g-gad(?:/[\w./-]*)?$''',

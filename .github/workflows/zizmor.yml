@@ -26,8 +26,8 @@ jobs:
     timeout-minutes: 10
     # SARIF upload to code scanning requires public-repo access via
     # GITHUB_TOKEN; skip on private repos (Resource not accessible by
-    # integration). Job auto-activates when the repo is made public — no
-    # further config change required.
+    # integration). The job runs without a change here once the repository is
+    # public.
     if: github.event.repository.private == false
     permissions:
       security-events: write

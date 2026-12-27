@@ -1,12 +1,13 @@
 # Outward-conformity verification workflow.
 #
-# Runs the conformity fixture sweep on every push and every pull request
-# that touches the user-scope ecosystem tree (`src/apothem/rules/`, `src/apothem/commands/`,
-# `src/apothem/agents/`, `src/apothem/skills/`, `src/apothem/hooks/`, `scripts/`, `src/apothem/output-styles/`, `settings.json`,
-# `CLAUDE.md`, `.mcp.json*`, `src/apothem/statuslines/`). The job invokes the
-# verification driver at `tests/conformity-scenarios/verify.py` in strict mode
-# and fails the build when any cell of the per-fixture per-mandate matrix
-# records `fail`.
+# Runs the conformity fixture sweep on every push and every pull request that
+# touches the user-scope ecosystem tree (`src/apothem/rules/`,
+# `src/apothem/commands/`, `src/apothem/agents/`, `src/apothem/skills/`,
+# `src/apothem/hooks/`, `scripts/`, `src/apothem/output-styles/`,
+# `settings.json`, `CLAUDE.md`, `.mcp.json*`, `src/apothem/statuslines/`). The
+# job invokes the verification driver at `tests/conformity-scenarios/verify.py`
+# in strict mode and fails the build when any cell of the per-fixture
+# per-mandate matrix records `fail`.
 #
 # A scheduled retest runs once per week so dependency drift in the verifier
 # (or in the host's ratified ruff config) surfaces as a failing build before
@@ -62,7 +63,7 @@ on:
       - 'tests/conformity/**'
       - '.github/workflows/conformity.yml'
   schedule:
-    # Weekly full-retest cadence (Mondays 06:00 UTC) per the suite's CI policy.
+    # The weekly full retest: Mondays, 06:00 UTC.
     - cron: '0 6 * * 1'
   workflow_dispatch:
 

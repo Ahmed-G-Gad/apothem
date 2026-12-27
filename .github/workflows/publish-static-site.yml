@@ -129,11 +129,11 @@ jobs:
         run: npm run build
 
       - name: Assert per-locale search indices present and under the Pages limit
-        # Durable guard for the search refactor: a single combined Orama index
-        # exceeded GitHub Pages' 100 MB per-file limit and the CDN silently
-        # refused to serve it, breaking search. The index is now split one file
-        # per routed locale; this step fails the deploy if any of the twelve
-        # per-locale indices is missing, empty, or at/over the 100 MB cap.
+        # The Orama search index is one file per routed locale. GitHub Pages
+        # limits a file to 100 MB, and its CDN refuses a larger one without an
+        # error, which breaks search. This step fails the deploy when one of
+        # the twelve per-locale indices is missing, empty, or at or over that
+        # limit.
         working-directory: site
         run: node scripts/check-search-index-sizes.mjs
 
@@ -217,10 +217,10 @@ jobs:
 
       - name: Assert the build ships .well-known/security.txt and no other hidden file
         # upload-pages-artifact leaves out every dot-prefixed path unless it is
-        # told otherwise (include-hidden-files below), which is how
-        # /.well-known/security.txt once returned 404. Only .well-known/ and
-        # .nojekyll may be hidden in the build output, so enabling hidden files
-        # cannot publish a stray dotfile.
+        # told otherwise (include-hidden-files below), and
+        # /.well-known/security.txt would then return 404. Only .well-known/
+        # and .nojekyll may be hidden in the build output, so enabling hidden
+        # files cannot publish a stray dotfile.
         run: |
           set -euo pipefail
           test -s site/dist/.well-known/security.txt

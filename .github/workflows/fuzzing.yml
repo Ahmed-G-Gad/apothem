@@ -1,7 +1,8 @@
 # Fuzzing with ClusterFuzzLite. The targets are the Atheris fuzzers under
-# tests/fuzz/ (the operator-file parsers: the JSONC / JSON5 reader, the hook-file
-# merge, the profile loader, the install ledger and the frontmatter probe);
-# .clusterfuzzlite/ builds them in the OSS-Fuzz Python image.
+# tests/fuzz/ (the parsers of the user's own files: the JSONC / JSON5 reader,
+# the hook-file merge, the profile loader, the install ledger and the
+# frontmatter probe); .clusterfuzzlite/ builds them in the OSS-Fuzz Python
+# image.
 #
 # Two runs:
 #   - pull-request: code-change mode. It fuzzes the pull request for five
@@ -27,7 +28,7 @@
 # all of the repository's Actions artifacts. Its paging stops only once it has
 # seen as many artifacts as the first page's total count, so when that count
 # shrinks during the walk it requests empty pages until the token's rate limit
-# refuses it, and the job ran into its timeout.
+# refuses it, and the job runs into its timeout.
 #
 # ClusterFuzzLite stores the corpus as Actions artifacts (no storage repository),
 # so the jobs need only `contents: read` and `actions: read` (to download the

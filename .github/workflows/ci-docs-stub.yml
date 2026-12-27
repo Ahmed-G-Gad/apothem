@@ -23,22 +23,21 @@
 # second line of defence — if one ever runs on a gated diff it still fails
 # rather than fabricating a green.
 #
-# Skipping rather than failing matters for enforcement, not just tidiness: a
-# required status check resolves to the latest run for a given name, so while
-# the stub published a red `quality / …` beside `ci.yml`'s green one, which
-# result governed the merge depended on which finished last.
+# The reporting jobs are skipped rather than failed, because a required status
+# check resolves to the latest run for a given name. If the stub published a
+# red `quality / …` beside `ci.yml`'s green one, the result that finished last
+# would govern the merge.
 #
-# The honest green path is therefore: a purely-documentation PR runs this stub
-# (gate says docs-only, contexts report green); any PR touching a gated surface
-# runs `ci.yml`'s REAL quality+coverage and this stub stands aside.
+# So a purely-documentation PR runs this stub (gate says docs-only, contexts
+# report green); any PR touching a gated surface runs `ci.yml`'s REAL
+# quality+coverage and this stub stands aside.
 
 name: CI Docs Stub
 
 on:
-  # Manual dispatch renders an honest green no-op run (the dispatch-noop job
-  # below): there is no pull-request diff to gate, so the required quality and
-  # coverage contexts are skipped and never fabricated. The pull_request path
-  # is the real gate.
+  # A manual run is a green no-op run (the dispatch-noop job below): there is
+  # no pull-request diff to gate, so the required quality and coverage contexts
+  # are skipped and never fabricated. The pull_request path is the real gate.
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -68,13 +67,10 @@ concurrency:
 
 jobs:
   gate:
-    # Resolves the docs-only question ONCE, as a boolean the reporting jobs
-    # gate on. Previously each reporting job asserted docs-only and failed when
-    # a gated surface was present. That was safe -- it never fabricated a green
-    # -- but it left a mixed PR with the same context name published twice, red
-    # by this workflow and green by ci.yml. A required status check resolves to
-    # the latest run for a name, so enforcement became timing-dependent.
-    # Skipping the job instead publishes no failure to collide with.
+    # Resolves the docs-only question once, as a boolean the reporting jobs
+    # gate on. On a mixed PR they are skipped and publish nothing, so ci.yml is
+    # the only workflow that reports the required context names (see the
+    # header).
     name: Docs-only gate
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

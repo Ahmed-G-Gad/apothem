@@ -21,27 +21,24 @@
 #                           in the empty home and XDG folders they ran with.
 #                           Runs no tests. Not a required check.
 #
-# SHA-pinning policy
-# ------------------
-# Every action `uses:` reference is pinned by 40-character commit SHA followed
-# by a `# vMAJOR.MINOR.PATCH` version comment. Dependabot (see
-# .github/dependabot.yml) proposes SHA bumps weekly; a proposal
-# lands only when a maintainer merges it, so pins are also reviewed and
-# bumped manually during hardening passes. One documented exception
-# remains (release.yml): the SLSA reusable generator is trust-anchored on
-# its per-tag attestation (Sigstore policy forbids SHA-pinning of trusted
-# reusable workflows). That `uses:` line carries an
-# `action-pinning-exempt:` marker for auditability.
 #
-# Permissions policy
-# ------------------
-# The workflow-level permissions block grants the minimum scopes the steps
-# below need (read-only on contents). Exactly one job escalates:
-# supply-chain-scan takes security-events:write so the Trivy SARIF can be
-# posted to Code Scanning. The Trivy scan and its upload run only while the
-# repository is public, because Code Scanning on a private repository needs
-# GitHub Code Security. CodeQL itself is owned by codeql.yml and carries
-# its own scopes there. Coverage data and reports are uploaded as workflow
+# SHA-pinning policy: every action `uses:` reference is pinned by 40-character
+# commit SHA followed by a `# vMAJOR.MINOR.PATCH` version comment. Dependabot
+# (see .github/dependabot.yml) proposes SHA bumps weekly; a proposal lands only
+# when a maintainer merges it, so pins are also reviewed and bumped manually
+# during hardening passes. There is one exception (release.yml): the SLSA
+# reusable generator is trust-anchored on its per-tag attestation (Sigstore
+# policy forbids SHA-pinning of trusted reusable workflows). That `uses:` line
+# carries an `action-pinning-exempt:` marker for auditability.
+#
+#
+# Permissions policy: the workflow-level permissions block grants the minimum
+# scopes the steps below need (read-only on contents). Exactly one job
+# escalates: supply-chain-scan takes security-events:write so the Trivy SARIF
+# can be posted to Code Scanning. The Trivy scan and its upload run only while
+# the repository is public, because Code Scanning on a private repository needs
+# GitHub Code Security. CodeQL itself is owned by codeql.yml and carries its
+# own scopes there. Coverage data and reports are uploaded as workflow
 # artifacts rather than to an external service, so the coverage jobs need no
 # write scope at all. No job uses write-all.
 
@@ -234,10 +231,10 @@ jobs:
       - name: Conformity validators (corpus mode)
         shell: pwsh
         run: |
-          # --strict is load-bearing: without it the gate is advisory and
+          # --strict is required here: without it the gate is advisory and
           # exits zero even on blocking findings, so every branch below is
-          # unreachable. The advisory default serves operator ad-hoc runs;
-          # CI is the enforcement layer.
+          # unreachable. The advisory default serves a run by hand; CI is the
+          # enforcement layer.
           python -m apothem.conformity.gate --all . --strict
           if ($LASTEXITCODE -eq 0) {
             exit 0
@@ -509,8 +506,9 @@ jobs:
           persist-credentials: false
       # CodeQL (Python) is owned solely by codeql.yml — which scans the full
       # src/** tree plus the actions language — so this job runs only bandit.
-      # Running CodeQL here too collided on the /language:python SARIF
-      # category (GitHub keeps one analysis, silently dropping the other).
+      # A second CodeQL run here would collide on the /language:python SARIF
+      # category: GitHub keeps one analysis and drops the other without a
+      # message.
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
@@ -775,9 +773,9 @@ jobs:
         run: python scripts/dev/check_pip_pin_drift.py
       - name: Check site version parity
         # site/package.json's version is rendered in the landing footer and is
-        # maintained by hand beside pyproject.toml's. Two hand-kept copies of
-        # one number drift silently — nothing breaks, the site just advertises
-        # a release that is no longer shipping.
+        # maintained by hand beside pyproject.toml's. When the two copies drift
+        # apart nothing breaks, and the site advertises a release that is not
+        # the current one.
         run: python scripts/dev/check_site_version_parity.py
       - name: Check CHANGELOG link definitions
         # Every "## [x.y.z]" heading needs a link definition naming tag vx.y.z,
@@ -796,11 +794,11 @@ jobs:
         # check without --advisory and blocks a tag whose version was not bumped.
         run: python scripts/release/check_plugin_version_bump.py --advisory
       - name: Check per-folder README file coverage
-        # A folder's README is its operating contract, so its file table is
-        # load-bearing: a reader who cannot find a module there concludes it
-        # does not exist. Nothing held that table against the folder's actual
-        # contents, and the drift is invisible from both sides — you do not
-        # notice a missing row while reading, or the README while adding a file.
+        # A folder's README is its operating contract: a reader who cannot find
+        # a module in its file table concludes that the module does not exist.
+        # This step holds the table against the folder's contents, because the
+        # drift shows on neither side: nobody notices a missing row while
+        # reading, or the README while adding a file.
         run: python scripts/dev/check_readme_file_coverage.py --strict
       - name: Check committed plugin tree matches the generator
         # plugins/claude-code/ is the Claude Code plugin package the marketplace

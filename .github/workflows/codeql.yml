@@ -43,10 +43,8 @@ jobs:
     timeout-minutes: 30
     # Code scanning is free on public repositories and needs GitHub Code
     # Security on private ones. Without it, a private run fails at upload
-    # with "Code scanning is not enabled for this repository", as the weekly
-    # runs did while the repository was private. Skip on private repos
-    # instead, as scorecard.yml and zizmor.yml do. The job runs again
-    # unchanged once the repository is public.
+    # with "Code scanning is not enabled for this repository", so the job skips
+    # a private repository, as scorecard.yml and zizmor.yml do.
     if: github.event.repository.private == false
     permissions:
       # Required for `github/codeql-action/init` to fetch the analysis ref.
@@ -90,8 +88,8 @@ jobs:
 
       - name: Autobuild
         # Python is non-compiled; Actions is YAML — Autobuild is a no-op for
-        # both, but invoking it keeps the workflow shape canonical and
-        # forward-compatible if a compiled component is later introduced.
+        # both. It stays so that a compiled component would be built without a
+        # change here.
         uses: github/codeql-action/autobuild@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
 
       - name: Perform analysis

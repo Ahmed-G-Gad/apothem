@@ -114,9 +114,9 @@ jobs:
           [[ -z "$EVAL_TAG" || "$EVAL_TAG" =~ ^[a-z0-9:-]+$ ]] || fail "tag must be a case tag"
       - name: Install Claude Code
         # Installed outside a lockfile on purpose: the exact version is a
-        # required, validated input of every run (no range, no latest), so the
-        # operator pins the CLI per run alongside the model ids. Committing a
-        # lockfile would fix one CLI version in the repository instead.
+        # required, validated input of every run (no range, no latest), so
+        # whoever starts the run pins the CLI beside the model ids. Committing
+        # a lockfile would fix one CLI version in the repository instead.
         env:
           CLAUDE_CODE_VERSION: ${{ inputs.claude_code_version }}
         run: |  # zizmor: ignore[adhoc-packages] exact version from a validated input, see above
