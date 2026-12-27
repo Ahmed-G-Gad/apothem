@@ -5,7 +5,7 @@ two surfaces a harness adapter materializes:
 
 - a Markdown *managed-block body* (identity / preferences / rules / seriousness
   / opted-in behaviors / orchestration / work settings changed from their
-  defaults / the user's standing instructions) folded into an instruction anchor via the sentinel merge
+  defaults) folded into an instruction anchor via the sentinel merge
   primitives, and
 - a *native-config fragment* (MCP server inventory + preferences) for the
   adapters that render their own config file and own a file MCP surface.
@@ -19,10 +19,8 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any, Final
 
-from apothem.lib.harness_instruction_files import INSTRUCTION_FILES
 from apothem.lib.harness_materializer import (
     MarkdownProfileFields,
     extract_markdown_fields,
@@ -30,13 +28,6 @@ from apothem.lib.harness_materializer import (
 from apothem.lib.harness_model_controls import control_lines
 from apothem.lib.harness_registry import get_harness_entry
 from apothem.lib.profile import ROUTING_TIERS, setting_changes
-from apothem.lib.user_instructions import (
-    InstructionsConfig,
-    for_harness,
-    instruction_lines,
-    pointer_lines,
-    version_line,
-)
 
 # Human-readable label per enforcement flag, mirroring the schema descriptions.
 # Default-off flags emit no prose, so a clean install renders no behaviors block.
@@ -76,19 +67,13 @@ class ProjectedSurfaces:
 
     Attributes:
         managed_block_body: The Markdown folded into an instruction anchor: identity,
-            preferences, rules, opted-in behaviors, a list of the MCP servers and the
-            user's standing instructions.
-        standing_instructions: The end of that body: the section with the user's own
-            text, or empty.
+            preferences, rules, opted-in behaviors and a list of the MCP servers.
     """
 
     managed_block_body: str
-    standing_instructions: str = ""
 
 
-def project(
-    profile_for_harness: dict[str, Any], harness_id: str, root: Path | None = None
-) -> ProjectedSurfaces:
+def project(profile_for_harness: dict[str, Any], harness_id: str) -> ProjectedSurfaces:
     """Project a per-harness-resolved profile into the managed-block surface.
 
     Args:
@@ -98,55 +83,19 @@ def project(
         harness_id: The public adapter id. On a harness where Apothem registers no
             session-start hook, the body asks the assistant to state the setup itself
             (:func:`has_session_start_hook`).
-        root: The folder an install in the home writes in; by default, the one in use.
 
     Returns:
         The surfaces, holding the body of the managed block without its markers.
     """
     fields = extract_markdown_fields(profile_for_harness)
     mcp_names = sorted((profile_for_harness.get("mcp_servers") or {}).keys())
-    body = _render_managed_block_body(
-        fields,
-        mcp_names,
-        session_hook=has_session_start_hook(harness_id),
-        controls=control_lines(harness_id),
-    )
-    standing = _standing_instructions(fields.instructions, harness_id, body, root)
     return ProjectedSurfaces(
-        "\n".join([body, "", *standing]) if standing else body,
-        "\n".join(standing),
-    )
-
-
-def _standing_instructions(
-    config: InstructionsConfig, harness_id: str, body: str, root: Path | None
-) -> list[str]:
-    """Return the section with the user's own instructions, after *body*.
-
-    It comes last, so a long text hides none of the short settings before it.
-    A file inside a project gets the line that says where the user's file is, or
-    nothing when no section is for the harness. A home file that no section is for
-    gets only the version, so its copy counts as current.
-    """
-    entry = INSTRUCTION_FILES.get(harness_id)
-    if entry is None or not config.text:
-        return []
-    wanted = for_harness(config, harness_id)
-    if entry.carrier != "anchor":
-        return pointer_lines(config) if wanted else []
-    if not wanted:
-        return [version_line(config)]
-    if entry.misplaced(root) is not None:
-        return pointer_lines(config)
-    limit, measure = entry.room(root), entry.measure(root)
-    if limit is not None:
-        limit = max(limit - measure(body), 0)
-    return instruction_lines(
-        config,
-        harness_id,
-        get_harness_entry(harness_id).display_name,
-        limit=limit,
-        measure=measure,
+        managed_block_body=_render_managed_block_body(
+            fields,
+            mcp_names,
+            session_hook=has_session_start_hook(harness_id),
+            controls=control_lines(harness_id),
+        ),
     )
 
 
@@ -325,7 +274,8 @@ def orchestration_lines(
     return [
         f"- **Orchestrator:** {_on_off(orchestration.get('orchestrator'))}"
         " (hand broad searches, independent reviews and separable work to subagents;"
-        " do small work directly)",
+        " do small work directly; as a subagent, do your task yourself unless it"
+        " splits into independent parts)",
         f"- **Blender:** {_on_off(orchestration.get('blender'))}"
         " (pick a model tier and effort per task)",
         "- **Parallel agents:** "

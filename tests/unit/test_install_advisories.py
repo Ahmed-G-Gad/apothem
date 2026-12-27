@@ -280,24 +280,6 @@ def test_project_gemini_md_note_gives_the_zed_condition(tmp_path: Path) -> None:
     )
 
 
-@pytest.mark.parametrize(
-    ("first_line", "notes"),
-    [("Managed by Apothem from `~/x.md`.", 0), ("# Apothem", 1)],
-)
-def test_a_tools_own_private_copy_is_not_named_as_another_installs_content(
-    tmp_path: Path, first_line: str, notes: int
-) -> None:
-    shared = tmp_path / ".gemini" / "GEMINI.md"
-    shared.parent.mkdir()
-    shared.write_text(
-        f"<!-- BEGIN APOTHEM MANAGED BLOCK -->\n{first_line}\n"
-        "<!-- END APOTHEM MANAGED BLOCK -->\n",
-        encoding="utf-8",
-    )
-    found = shared_root_advisories("gemini-cli", home=tmp_path, project=None)
-    assert len([a for a in found if a["role"] == "reader"]) == notes
-
-
 def test_hermes_install_names_the_install_whose_grok_build_rules_block_it_finds(
     tmp_path: Path,
 ) -> None:

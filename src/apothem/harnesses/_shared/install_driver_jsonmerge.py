@@ -16,7 +16,6 @@ import re
 from pathlib import Path
 from typing import Final, TypeGuard
 
-from apothem.lib.atomic_io import has_crlf
 from apothem.lib.error_text import error_text
 
 from .install_driver_types import MaterializationResult, _result, _with_detail
@@ -455,7 +454,11 @@ def in_own_newlines(target: Path, text: str) -> bytes:
     Returns:
         The bytes to write to *target*.
     """
-    if has_crlf(target):
+    try:
+        current = target.read_bytes()
+    except OSError:
+        return text.encode("utf-8")
+    if (ends := current.count(b"\n")) and current.count(b"\r\n") == ends:
         text = _universal_newlines(text).replace("\n", "\r\n")
     return text.encode("utf-8")
 

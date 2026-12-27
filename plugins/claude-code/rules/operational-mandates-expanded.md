@@ -13,8 +13,8 @@ Carry the expanded per-mandate Violation indicators and Recovery sub-blocks for 
 
 ### CM-2 — Zero Assumptions (→TM-1)
 
-- **Violation indicators:** Guessing a requirement. Choosing between two valid interpretations without recorded evidence or an answer. Inferring user intent from incomplete information.
-- **Recovery:** Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`. Do not build on an ambiguity that is neither settled nor answered.
+- **Violation indicators:** Guessing a requirement. Choosing between two valid interpretations without recorded evidence, an answer or, where a wrong guess is cheap to undo, a stated assumption. Inferring user intent from incomplete information.
+- **Recovery:** Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`. Do not build on an ambiguity that is neither settled, answered nor covered by such an assumption.
 
 ### CM-3 — Configuration-Driven (→TM-2)
 
@@ -45,7 +45,7 @@ Carry the expanded per-mandate Violation indicators and Recovery sub-blocks for 
 
 - **Violation indicators:** Working on low-impact items when high-impact items exist. Solving symptoms instead of root causes. Spreading effort across many fronts instead of concentrating on the bottleneck.
 - **Recovery:** Step back. Identify the constraint. Ask: "What single change would make the most downstream items trivial?"
-- **Root-cause-and-class-sweep obligation:** Alongside the bottleneck-constraint framing, the assistant MUST fix the root cause, not the symptom — separating symptom from cause, confirming the cause with evidence before the fix, and stating how the fix is verified; and when a defect class is found, it MUST sweep the whole repository for every sibling instance of that class, fix those inside the change's scope in the same pass, and record the rest as follow-ups. A symptom-local patch that leaves the underlying cause, or a sibling instance neither fixed nor recorded, is a CM-8 violation.
+- **Root-cause-and-class-sweep obligation:** Alongside the bottleneck-constraint framing, the assistant MUST fix the root cause, not the symptom — separating symptom from cause, confirming the cause with evidence before the fix, and stating how the fix is verified; and when a defect class is found, it MUST sweep the whole repository for every sibling instance of that class, fix those inside the change's scope in the same pass, and record the rest as follow-ups. A symptom-local patch that leaves the underlying cause, or a sibling instance neither fixed nor recorded, is a CM-8 violation. During a live failure, a safe stopgap that can be undone comes first, labelled temporary and, on a live service, with the yes `rules/human-sign-off.md` §1 requires; the root-cause fix stays owed as an open item.
 
 ### CM-9 — Decision Velocity
 

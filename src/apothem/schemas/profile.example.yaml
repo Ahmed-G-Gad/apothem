@@ -31,19 +31,6 @@ enforcement:
   continuous_execution: false
   learning_loop: false
 
-# Your own standing instructions, such as the text you gave a chat app as its
-# personal instructions. Put it in `file`, relative to this file's folder, or
-# save it with `apothem profile instructions --from FILE`, which then names the
-# command that updates each tool. No file means no text; null
-# turns it off. `only_for` limits a section, named by its heading, to the
-# harnesses listed; every other section goes to all of them.
-instructions:
-  file: user-instructions.md
-  only_for:
-    "Release checklist":
-      - claude-code
-      - codex
-
 # How the agent runs work. Unlike the enforcement flags above, orchestrator and
 # blender are on by default. Change any value with
 # `apothem profile set orchestration.<key> <value>`; omit the block to keep

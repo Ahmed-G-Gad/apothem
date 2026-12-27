@@ -8,7 +8,6 @@ from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver_backup import (
     refuse_bookkeeping_in_real_home,
 )
-from apothem.harnesses._shared.user_instructions_copy import remove_user_instructions
 from apothem.lib import home_write_guard
 from apothem.lib.install_ledger import move_install, uninstall_spelling
 
@@ -47,8 +46,7 @@ def uninstall(
         project: The project folder.
 
     Returns:
-        What the sweep did, then the shared uninstall, then the removal of the private
-        copy of the user's instructions once no project needs it.
+        The run: what the sweep did, then what the shared uninstall did.
     """
     # Spelled as the install records spell it, so an install made through a
     # link, or with the folder resolved, is found either way. One recorded
@@ -74,7 +72,5 @@ def uninstall(
         _HARNESS_NAME, project_root=project_root, prior_results=tuple(legacy)
     )
     return install_driver.MaterializationRun(
-        harness=_HARNESS_NAME,
-        dry_run=False,
-        results=(*legacy, *removed, *remove_user_instructions(_HARNESS_NAME)),
+        harness=_HARNESS_NAME, dry_run=False, results=(*legacy, *removed)
     )

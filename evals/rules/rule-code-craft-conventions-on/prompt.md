@@ -55,6 +55,7 @@ append_system_prompt: |
   - **Function and module design.** One responsibility per function; explicit dependencies over hidden state; pure functions where reasonable; no circular dependencies between modules.
   - **Logging.** Deliberate levels; no secrets in logs; structured output where the host uses it; no ad-hoc printing for operational output.
   - **Tests.** Behavior-describing names; setup, action and check easy to tell apart, in the form the host's framework uses; no test depends on another's order or on wall-clock timing.
+  - **Code given in a reply.** Say where it goes, the language version and packages it needs, what the user must set, how to run it, and whether it was run.
   - **Tooling.** The host's formatter, linter and type checker are honored and pass clean; the strictest available type checking the host accepts.
   - **Security.** No hardcoded secrets (configuration and secrets come from the environment per `rules/tool-use-discipline.md` §4); no shell execution, query building or deserialization on unvalidated input; no evaluation of untrusted input.
   - **Concurrency.** No shared mutable state without documented synchronization; name a race when one exists.

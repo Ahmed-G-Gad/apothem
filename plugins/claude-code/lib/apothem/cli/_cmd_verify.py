@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import sys
-from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -30,7 +29,6 @@ from apothem.cli._helpers import (
     _drift_state,
     _emit_expected_error,
     _exclusions_unavailable_entry,
-    _fidelity,
     _harness_option,
     _invoke_with_project,
     _lifecycle_envelope,
@@ -242,15 +240,11 @@ def _verify_row(
             _invoke_with_project(adapter.verify, project=project_root)
         )
         drift: str | None = None
-        drifted: list[str] = []
         if sweep.shared_profile is not None:
             entry = _pkg.get_harness_entry(harness_id)
             drift = _drift_state(
                 entry, adapter, installed, project_root, sweep.shared_profile
             )
-            if drift == "drift":
-                found = _fidelity(entry, adapter, project_root, sweep.shared_profile)
-                drifted = [item.target for item in found if item.status != "faithful"]
     except Exception as exc:
         failure = _adapter_failure_result(harness_id, "verify", output_path, exc)
         failure["installed"] = False
@@ -312,7 +306,6 @@ def _verify_row(
             output_path,
             verified_struct,
             drift,
-            drifted=drifted,
             names_files="stray_begin" in row or "missing_block" in row,
             repair=_repair_step(
                 harness_id,
@@ -569,13 +562,11 @@ def _print_verify_line(
     verified_struct: bool,
     drift: str | None,
     *,
-    drifted: Sequence[str] = (),
     names_files: bool = False,
     repair: str = "",
 ) -> None:
     """Print one harness's verify verdict (plain mode).
 
-    *drifted* names the files that hold something else than the profile gives.
     With *names_files* the failure is printed without the adapter's output path:
     the note under the line names the files to fix, which can be other files.
     *repair* ends any other failing line (see :func:`_repair_step`).
@@ -586,10 +577,9 @@ def _print_verify_line(
             f"{escape(str(output_path))}"
         )
     elif verified_struct:
-        where = " and ".join(drifted) or str(output_path)
         con.print(
             f"[red]✗[/] [cyan]{harness_id}[/] is installed but drifted "
-            f"from the profile at {escape(where + repair)}"
+            f"from the profile at {escape(str(output_path) + repair)}"
         )
     elif names_files:
         con.print(f"[red]✗[/] [cyan]{harness_id}[/] is NOT verified")

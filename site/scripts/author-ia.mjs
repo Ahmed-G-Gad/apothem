@@ -125,7 +125,7 @@ const sections = {
     'markdown-conventions', 'prose-conventions', 'commit-conventions',
     'artifact-schema', 'artifact-registries', 'directory-tree', 'claude-md',
     'ai-conventions', 'licensing', 'dependency-pinning-manifest',
-    'plans-discipline', 'model-routing', 'personal-instructions', 'tracing',
+    'plans-discipline', 'model-routing', 'tracing',
   ]],
   'cli-reference': ['CLI reference', [
     'index', 'quickstart', 'install', 'uninstall', 'update', 'rollback',

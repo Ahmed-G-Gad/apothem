@@ -25,7 +25,6 @@ from apothem.lib.profile import (
     SETTING_BLOCKS,
     coerce_profile,
 )
-from apothem.lib.user_instructions import InstructionsConfig
 
 # Canonical sentinel pair delimiting the Apothem-managed block inside an
 # operator-owned Markdown instruction anchor (AGENTS.md, GEMINI.md, QWEN.md,
@@ -121,47 +120,7 @@ def trailing_fence(text: str) -> tuple[int, str] | None:
     fence = state.fence
     if fence is None:
         return None
-    return fence.line + 1, _closer(fence)
-
-
-def plain_lines(text: str) -> dict[int, str]:
-    """Return the lines of *text* that are in no code fence and no HTML comment.
-
-    Fences are read as :func:`trailing_fence` reads them, list items included.
-    A comment that never ends is text.
-
-    Args:
-        text: Markdown.
-
-    Returns:
-        Each such line's 0-based number, with the line that closes the fence a
-        text cut just before it would leave open: the end of a list item ends the
-        fence in it. Empty for any other line.
-    """
-    lines = _Lines(text)
-    state = _MarkdownState(lines, None)
-    ends = [index for index, line in enumerate(lines.texts) if "-->" in line]
-    plain: dict[int, str] = {}
-    in_comment = False
-    for index, line in enumerate(lines.texts):
-        if in_comment:
-            in_comment = "-->" not in line
-            state.can_interrupt = True
-            continue
-        fence = state.fence
-        kind = state.step(index)
-        if state.fence is not None or (fence is not None and kind is _Kind.CODE):
-            continue
-        opens = line.lstrip().startswith("<!--") and "-->" not in line
-        if opens and ends and index < ends[-1]:
-            in_comment = True
-        else:
-            plain[index] = "" if fence is None else _closer(fence)
-    return plain
-
-
-def _closer(fence: _Fence) -> str:
-    return f"{' ' * fence.column}{fence.char * fence.length}"
+    return fence.line + 1, f"{' ' * fence.column}{fence.char * fence.length}"
 
 
 _SENTINELS: Final[tuple[str, str]] = (APOTHEM_BLOCK_BEGIN, APOTHEM_BLOCK_END)
@@ -246,7 +205,7 @@ _CODE_INDENT: Final = 4
 _MAX_ITEM_GAP: Final = 4
 #: The deepest nesting of list items read. CommonMark sets no limit; without one,
 #: a line of thousands of bullets takes minutes.
-_MAX_ITEMS: Final[int] = 100
+_MAX_ITEMS: Final = 100
 #: The paragraph column of a block quote's paragraph (see
 #: :class:`_MarkdownState`): no line without the quote's ">" stays in it.
 _QUOTED: Final = 1 << 30
@@ -1726,7 +1685,6 @@ class MarkdownProfileFields:
         orchestration: The settings for delegating work.
         settings: The work-setting blocks, by block name, each a mapping of setting to
             value.
-        instructions: Where the user's standing instructions are and who gets them.
     """
 
     name: str
@@ -1742,7 +1700,6 @@ class MarkdownProfileFields:
     enforcement: Mapping[str, bool] = field(default_factory=dict)
     orchestration: Mapping[str, Any] = field(default_factory=dict)
     settings: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
-    instructions: InstructionsConfig = field(default_factory=InstructionsConfig)
 
 
 def extract_markdown_fields(profile: dict[str, Any]) -> MarkdownProfileFields:
@@ -1779,7 +1736,6 @@ def extract_markdown_fields(profile: dict[str, Any]) -> MarkdownProfileFields:
         enforcement=dict(normalized["enforcement"]),
         orchestration=dict(normalized["orchestration"]),
         settings={block: dict(normalized[block]) for block in SETTING_BLOCKS},
-        instructions=canonical.instructions,
     )
 
 

@@ -40,10 +40,8 @@
   setting (default `GEMINI.md`). Antigravity, the Copilot CLI,
   and Zed also read a project `GEMINI.md`, so the Apothem block is tool-neutral
   and the registry records Gemini CLI as the file's owner. The global
-  `~/.gemini/GEMINI.md` belongs to the antigravity adapter. This project-scope
-  adapter writes one block there, the private copy of the user's standing
-  instructions (`lib/harness_instruction_files.py`), and leaves the file alone where
-  Antigravity's block already carries them.
+  `~/.gemini/GEMINI.md` belongs to the antigravity adapter, so this project-scope
+  adapter writes under `<project>/` only.
 - MCP (re-read 2026-11-28): the top-level `mcpServers` object in the operator-owned `settings.json`
   (user `~/.gemini/settings.json`, project `.gemini/settings.json`), with stdio
   (`command`/`args`) and HTTP (`url` for SSE, `httpUrl` for streamable)

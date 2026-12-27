@@ -69,7 +69,6 @@ from apothem.lib.harness_registry import (
     SharedRoot,
     get_harness_entry,
 )
-from apothem.lib.user_instructions import COPY_ORIGIN
 from apothem.lib.workspace_adoption import ADOPTED_DIR, discover_adoptable
 
 _HOME_PREFIX = "~/"
@@ -117,11 +116,10 @@ def _apothem_agent_names() -> frozenset[str]:
 
 
 def _holds_apothem_content(resolved: Path) -> bool:
-    """Return True when *resolved* carries content another Apothem install wrote.
+    """Return True when *resolved* carries content an Apothem install wrote.
 
-    A private copy of the user's standing instructions is not such content: the
-    reader's own install writes it. A path the check cannot read holds none, so
-    an unreadable folder never stops the install that asked.
+    A path the check cannot read holds none, so an unreadable folder never stops
+    the install that asked.
     """
     try:
         if resolved.is_dir():
@@ -136,10 +134,7 @@ def _holds_apothem_content(resolved: Path) -> bool:
                 for suffix in _AGENT_SUFFIXES
             )
         if resolved.is_file():
-            _, begin, block = resolved.read_text(encoding="utf-8").partition(
-                APOTHEM_BLOCK_BEGIN
-            )
-            return bool(begin) and not block.lstrip().startswith(COPY_ORIGIN)
+            return APOTHEM_BLOCK_BEGIN in resolved.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return False
     return False

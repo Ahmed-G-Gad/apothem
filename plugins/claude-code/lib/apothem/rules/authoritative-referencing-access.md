@@ -32,7 +32,7 @@ A lower-trust substitute is used only after every step is exhausted, and the sub
 
 ### 3. Report what was not read
 
-A source the agent could not open, or read only in part, is reported as **unread** or **partly read**, with what was missing. Its content is never summarized, quoted or relied on from memory or from a snippet, and a claim resting on it is marked as unconfirmed until the source is read.
+A source the agent could not open, or read only in part, is reported as **unread** or **partly read**, with what was missing. Its content is never summarized, quoted or relied on from memory or from a snippet, and a claim resting on it is marked as unconfirmed until the source is read. A source named only from memory is labelled so, and any author, date or link that is not certain is left out.
 
 ### 4. Record the source-trust decision
 
