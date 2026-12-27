@@ -2,13 +2,13 @@
 title: "Registri artefak"
 description: "Berapa banyak perintah, skill, agen pembantu, aturan, pesan hook, dan gaya keluaran yang disertakan Apothem, di mana setiap daftar lengkapnya, dan entri mana yang hanya bisa Anda mulai."
 machineTranslated: true
-sourceHash: "4044ba3c5bb3759f"
+sourceHash: "b02e6f7c827572ac"
 ---
 
 | Kelas | Jumlah | Daftar lengkap |
 |---|---:|---|
 | Perintah | 42 | [Perintah](/docs/reference/commands) |
-| Skill | 23 | [Skill](/docs/reference/skills) |
+| Skill | 33 | [Skill](/docs/reference/skills) |
 | Agen pembantu | 12 | [Agen pembantu](/docs/reference/agents) |
 | Aturan | 94: lima dimuat di setiap sesi, sisanya saat berkasnya disentuh atau indeks aturan memanggilnya | [Aturan](/docs/reference/rules) |
 | Pesan hook | 18 | [Hook](/docs/reference/hooks) |
@@ -23,10 +23,11 @@ deskripsinya. Yang berikut ini membawa `disable-model-invocation: true`:
 | Jenis | Nama |
 |---|---|
 | Perintah | `/elevate`, `/freshify`, `/goal`, `/plan-execute`, `/release`, `/research-experiment`, `/research-publish` |
-| Skill | `dependency-upgrade`, `issue-lifecycle`, `secret-rotation` |
+| Skill | `academic-reviewer`, `deck-architect`, `dependency-upgrade`, `issue-lifecycle`, `manuscript-architect`, `metaheuristic-architect`, `monograph-architect`, `prompt-architect`, `research-architect`, `secret-rotation`, `software-architect`, `thesis-architect` |
 
-Dua kelompok pertama bersifat manual karena mengubah status di luar working tree
-atau bergantung pada Anda untuk memilih waktunya. `plan-suite` dan `research-suite` membawa
+Dua kelompok pertama bersifat manual karena mengubah status di luar working tree,
+bergantung pada Anda untuk memilih waktunya, atau, untuk `academic-reviewer` dan nama yang
+berakhiran `-architect`, menentukan jalannya sisa percakapan. `plan-suite` dan `research-suite` membawa
 pengaturan yang sama karena alasan lain: keduanya adalah templat yang dibaca pipeline, dan Anda
 sama sekali tidak bisa memulainya.
 

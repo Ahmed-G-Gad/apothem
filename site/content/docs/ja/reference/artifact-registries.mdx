@@ -2,13 +2,13 @@
 title: "アーティファクトレジストリ"
 description: "Apothem が提供するコマンド、スキル、サブエージェント、ルール、フックメッセージ、出力スタイルの数、各一覧の場所、自分でしか起動できない項目。"
 machineTranslated: true
-sourceHash: "4044ba3c5bb3759f"
+sourceHash: "b02e6f7c827572ac"
 ---
 
 | 種類 | 数 | 完全な一覧 |
 |---|---:|---|
 | コマンド | 42 | [コマンド](/docs/reference/commands) |
-| スキル | 23 | [スキル](/docs/reference/skills) |
+| スキル | 33 | [スキル](/docs/reference/skills) |
 | サブエージェント | 12 | [サブエージェント](/docs/reference/agents) |
 | ルール | 94: 5 個はすべてのセッションで読み込み、残りは対象のファイルを扱うときか、ルール索引が必要とするときに読み込みます | [ルール](/docs/reference/rules) |
 | フックメッセージ | 18 | [フック](/docs/reference/hooks) |
@@ -22,9 +22,9 @@ sourceHash: "4044ba3c5bb3759f"
 | 種類 | 名前 |
 |---|---|
 | コマンド | `/elevate`、`/freshify`、`/goal`、`/plan-execute`、`/release`、`/research-experiment`、`/research-publish` |
-| スキル | `dependency-upgrade`、`issue-lifecycle`、`secret-rotation` |
+| スキル | `academic-reviewer`、`deck-architect`、`dependency-upgrade`、`issue-lifecycle`、`manuscript-architect`、`metaheuristic-architect`、`monograph-architect`、`prompt-architect`、`research-architect`、`secret-rotation`、`software-architect`、`thesis-architect` |
 
-最初の 2 つのグループは、作業ツリーの外の状態を変えるか、実行する時点を自分で選ぶ必要があるため、手動です。`plan-suite` と `research-suite` も同じ設定ですが、理由は別です。これらはパイプラインが読むテンプレートで、自分で起動することもできません。
+最初の 2 つのグループは、作業ツリーの外の状態を変えるか、実行する時点を自分で選ぶ必要があるか、`academic-reviewer` と `-architect` で終わる名前の場合はその後の会話全体の進め方を決めるため、手動です。`plan-suite` と `research-suite` も同じ設定ですが、理由は別です。これらはパイプラインが読むテンプレートで、自分で起動することもできません。
 
 ## パイプライン
 

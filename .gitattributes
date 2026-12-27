@@ -17,12 +17,13 @@
 *.cfg  text eol=lf
 *.ini  text eol=lf
 
-# Windows-specific script files keep CRLF. PowerShell data and module files
-# (*.psd1, *.psm1) fall through to LF above. Keep this set in sync with
-# .editorconfig and the mixed-line-ending exclude in .pre-commit-config.yaml.
-*.bat  text eol=crlf
-*.ps1  text eol=crlf
-*.cmd  text eol=crlf
+*.ps1  text eol=lf
+
+# cmd.exe can miss a label in a batch file with LF endings, so these files are
+# committed with CRLF and git converts nothing. Keep this set in sync with
+# .editorconfig and the two mixed-line-ending hooks in .pre-commit-config.yaml.
+*.bat  -text
+*.cmd  -text
 
 # Binary assets — no line-ending normalization.
 *.png   binary
@@ -30,7 +31,7 @@
 *.jpeg  binary
 *.gif   binary
 *.ico   binary
-*.svg   text
+*.svg   text eol=lf
 *.woff  binary
 *.woff2 binary
 *.ttf   binary
@@ -44,9 +45,10 @@
 
 # Claude's plugin directory cannot validate a repository whose .gitattributes
 # sets one of the attributes listed in REFUSED_ATTRIBUTES, in
-# src/apothem/conformity/gitattributes_presence_grep.py. The CRLF lines above
-# are not on that list. They stay on purpose: Windows runs these scripts. What
-# the release archives leave out is set in scripts/build_release_tarball.py.
+# src/apothem/conformity/gitattributes_presence_grep.py. It also reports every
+# line that sets text, eol or crlf without eol=lf on that same line; that file
+# checks both. What the release archives leave out is set in
+# scripts/build_release_tarball.py.
 
 # The v1.5.0 release files are signed: keep them byte for byte.
 tests/fixtures/release-v1.5.0/** -text

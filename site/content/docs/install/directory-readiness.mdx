@@ -27,7 +27,8 @@ Claude Code, Claude app and Cowork users find plugins here
 | `privacyPolicyUrl` and `termsOfServiceUrl` | Waiting. Both need published pages, and only the publisher can write them. |
 | The name shown as the publisher | Ready. The listing shows `author.name`, which is Ahmed G. Gad in every manifest. |
 | A repository with fewer than 10,000 files and folders, under 50 MiB as an archive and 256 MiB unpacked ([checklist](https://claude.com/docs/plugins/pre-submission-checklist)) | Ready. A test measures all three. It fails at 9,500 files and folders, so there is room left to act. |
-| No `export-ignore` or `export-subst` in any `.gitattributes` file, and no `filter` or other attribute that rewrites file contents at the root, above the plugin folder or inside it | Partly ready. The named attributes, `ident` and `working-tree-encoding` are absent, and a test checks that. Open: the root file gives Windows scripts CRLF line endings (`eol=crlf`), and the checklist does not say whether that counts. The **Validate** button in the developer portal will show it. |
+| No `export-ignore` or `export-subst` in any `.gitattributes` file, and no `filter` or other attribute that rewrites file contents at the root, above the plugin folder or inside it | Ready. The named attributes, `ident` and `working-tree-encoding` are absent, and a test checks that. |
+| `eol=lf` on every `.gitattributes` line that sets `text`, `eol` or `crlf`, which the **Validate** button in the developer portal checks | Ready. Batch files, which need CRLF, are committed with it under `-text`, so Git converts nothing. A test checks both. |
 | A public GitHub repository holding the plugin, and a paid Claude plan to submit from | Ready to submit once the privacy and terms pages exist. |
 
 {/* TODO(clarify): the URLs of the privacy policy and terms of service pages. They are the maintainer's decision; nothing here may invent them. */}

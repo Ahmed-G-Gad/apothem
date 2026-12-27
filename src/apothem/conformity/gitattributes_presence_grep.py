@@ -9,22 +9,26 @@ NOT set ``export-ignore``, ``export-subst``, ``filter``, ``ident`` or
 ``working-tree-encoding``: Claude's plugin directory cannot validate a
 repository that leaves files out of archives or rewrites file contents
 (https://claude.com/docs/plugins/pre-submission-checklist), and each one
-makes an archive or a checkout differ from the committed files. ``eol=crlf``
-passes: it changes line endings only, Windows scripts need it, and the
-checklist does not say whether it counts. A missing element or a refused
-attribute is a supply-chain drift class that this validator surfaces at the
-pre-emission gate.
+makes an archive or a checkout differ from the committed files. For the same
+reason the directory reports every line that sets ``text``, ``eol`` or
+``crlf`` without ``eol=lf`` on that same line, so ``eol=crlf`` fails too. A
+file that needs CRLF, such as a batch file, is committed with CRLF bytes under
+``-text``, which turns conversion off. A missing element, a refused attribute
+or an open line ending is a supply-chain drift class that this validator
+surfaces at the pre-emission gate.
 
 Detection strategy. Open ``<root>/.gitattributes``; tokenise on lines
 (comments and blanks ignored); look for each required pattern via a
-permissive whitespace-tolerant regex, and for each refused attribute after
-a line's pattern. Each violation produces a finding whose ``drift_class``
-field names it. The validator does NOT attempt to enforce ordering,
-repetition, or stylistic consistency.
+permissive whitespace-tolerant regex, and read the attributes after each
+line's pattern for the refused names and the line-ending settings. Each
+violation produces a finding whose ``drift_class`` field names it. The
+validator does NOT attempt to enforce ordering, repetition, or stylistic
+consistency.
 
 Exit semantics. Exits 0 (PASS) when every required contract element is
-present and no refused attribute is set; exits 2 (FAIL) on any drift class. The exit-2 convention
-matches the conformity-gate orchestrator's ``EXIT_FAIL`` constant.
+present, no refused attribute is set and every line-ending setting gives LF;
+exits 2 (FAIL) on any drift class. The exit-2 convention matches the
+conformity-gate orchestrator's ``EXIT_FAIL`` constant.
 """
 
 from __future__ import annotations
@@ -57,6 +61,7 @@ DRIFT_FILE_ABSENT: Final[str] = "file-absent"
 DRIFT_MISSING_TEXT_EOL_BASELINE: Final[str] = "missing-text-eol-baseline"
 DRIFT_MISSING_BINARY_DECLARATION: Final[str] = "missing-binary-declaration"
 DRIFT_REFUSED_ATTRIBUTE: Final[str] = "refused-attribute"
+DRIFT_OPEN_LINE_ENDING: Final[str] = "open-line-ending"
 
 # Required-element regexes. Each pattern is whitespace-tolerant so the
 # operator may freely align columns; none require a specific order.
@@ -89,9 +94,32 @@ REFUSED_ATTRIBUTES: Final[tuple[str, ...]] = (
     "ident",
     "working-tree-encoding",
 )
-# One attribute word after a line's pattern: an optional ``-`` or ``!`` that
-# unsets it, its name, and an optional value.
-_ATTRIBUTE_RE: Final[re.Pattern[str]] = re.compile(r"\s[-!]?([^\s=]+)(?:=\S*)?(?=\s|$)")
+# The attributes that decide a file's line endings. ``crlf`` is git's older
+# name for ``text`` and ``eol``.
+_LINE_ENDING_ATTRIBUTES: Final[frozenset[str]] = frozenset({"text", "eol", "crlf"})
+# A line's pattern, in quotes when it holds a space, then its attributes.
+_LINE_RE: Final[re.Pattern[str]] = re.compile(
+    r"""^\s*(?:"(?:[^"\\]|\\.)*"|[^\s"]\S*)(?P<attributes>.*)$"""
+)
+
+
+def _attribute_lines(content: str) -> list[tuple[int, list[str]]]:
+    """Return each rule of *content* as its line number and attribute words.
+
+    Returns:
+        ``(line number, words)`` pairs in file order, without comments and
+        blank lines. A word keeps its ``-`` or ``!`` prefix and its value.
+    """
+    return [
+        (number, match["attributes"].split())
+        for number, line in enumerate(content.splitlines(), start=1)
+        if not line.lstrip().startswith("#") and (match := _LINE_RE.match(line))
+    ]
+
+
+def _attribute_name(word: str) -> str:
+    """Return the attribute *word* sets or unsets, without prefix and value."""
+    return word.lstrip("-!").partition("=")[0]
 
 
 def refused_attributes(content: str) -> list[tuple[int, str]]:
@@ -105,16 +133,38 @@ def refused_attributes(content: str) -> list[tuple[int, str]]:
     """
     return [
         (number, name)
-        for number, line in enumerate(content.splitlines(), start=1)
-        if line.strip() and not line.lstrip().startswith("#")
-        for name in _ATTRIBUTE_RE.findall(line)
+        for number, words in _attribute_lines(content)
+        for name in map(_attribute_name, words)
         if name in REFUSED_ATTRIBUTES
     ]
 
 
+def open_line_endings(content: str) -> list[tuple[int, str]]:
+    """Return each rule that leaves line endings open or sets them to CRLF.
+
+    A rule passes when ``eol=lf`` is its only ``eol`` setting, or when it
+    turns conversion off with ``-text`` and sets no ``eol``. ``binary`` is
+    git's name for a macro that holds ``-text``, so it passes as well.
+
+    Args:
+        content: The text of a ``.gitattributes`` file.
+
+    Returns:
+        ``(line number, settings)`` pairs in file order, where *settings* are
+        the rule's own line-ending words.
+    """
+    found: list[tuple[int, str]] = []
+    for number, words in _attribute_lines(content):
+        settings = [w for w in words if _attribute_name(w) in _LINE_ENDING_ATTRIBUTES]
+        eol = {word for word in settings if _attribute_name(word) == "eol"}
+        if settings and eol != {"eol=lf"} and settings != ["-text"]:
+            found.append((number, " ".join(settings)))
+    return found
+
+
 @dataclass(frozen=True)
 class Finding:
-    """One missing contract element or refused attribute."""
+    """One missing contract element, refused attribute or open line ending."""
 
     drift_class: str
     detail: str
@@ -162,8 +212,9 @@ def check(root: Path) -> GrepResult:
     Pre-conditions: *root* names a directory the operator wishes to
     audit (typically the repository root).
     Post-conditions: ``result.passed`` is True iff the file exists,
-    contains every required contract element and sets no refused
-    attribute; otherwise ``findings`` enumerates each drift class.
+    contains every required contract element, sets no refused attribute
+    and leaves no line ending open; otherwise ``findings`` enumerates
+    each drift class.
 
     Returns:
         The report; ``path`` is the file it looked for.
@@ -250,6 +301,18 @@ def check(root: Path) -> GrepResult:
             ),
         )
         for number, name in refused_attributes(content)
+    )
+    findings.extend(
+        Finding(
+            drift_class=DRIFT_OPEN_LINE_ENDING,
+            detail=(
+                f"line {number} sets `{settings}` without `eol=lf`, so an "
+                "installed file could differ from the one Claude's plugin "
+                "directory validated; add `eol=lf` to that line, or for a file "
+                "that needs CRLF use `-text` and commit it with CRLF"
+            ),
+        )
+        for number, settings in open_line_endings(content)
     )
 
     return GrepResult(

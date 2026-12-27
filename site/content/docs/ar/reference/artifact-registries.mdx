@@ -2,13 +2,13 @@
 title: "سجلّات الملفات"
 description: "عدد الأوامر والمهارات والمساعِدين المفوَّضين والقواعد ورسائل الخطّافات وأنماط الإخراج التي يشحنها Apothem، وأين تجد كل قائمة كاملة، وأي المُدخَلات لا يبدؤها غيرك."
 machineTranslated: true
-sourceHash: "4044ba3c5bb3759f"
+sourceHash: "b02e6f7c827572ac"
 ---
 
 | الصنف | العدد | القائمة الكاملة |
 |---|---:|---|
 | الأوامر | 42 | [الأوامر](/docs/reference/commands) |
-| المهارات | 23 | [المهارات](/docs/reference/skills) |
+| المهارات | 33 | [المهارات](/docs/reference/skills) |
 | المساعِدون المفوَّضون | 12 | [المساعِدون المفوَّضون](/docs/reference/agents) |
 | القواعد | 94: خمس تُحمَّل في كل جلسة، والباقي حين تُمسّ ملفاتها أو يستدعيها فهرس القواعد | [القواعد](/docs/reference/rules) |
 | رسائل الخطّافات | 18 | [الخطّافات](/docs/reference/hooks) |
@@ -23,10 +23,11 @@ sourceHash: "4044ba3c5bb3759f"
 | النوع | الأسماء |
 |---|---|
 | الأوامر | `/elevate`, `/freshify`, `/goal`, `/plan-execute`, `/release`, `/research-experiment`, `/research-publish` |
-| المهارات | `dependency-upgrade`, `issue-lifecycle`, `secret-rotation` |
+| المهارات | `academic-reviewer`, `deck-architect`, `dependency-upgrade`, `issue-lifecycle`, `manuscript-architect`, `metaheuristic-architect`, `monograph-architect`, `prompt-architect`, `research-architect`, `secret-rotation`, `software-architect`, `thesis-architect` |
 
-المجموعتان الأوليان يدويتان لأنهما تغيّران حالة خارج شجرة العمل
-أو تعتمدان على اختيارك للحظة. وتحمل `plan-suite` و`research-suite`
+المجموعتان الأوليان يدويتان لأنهما تغيّران حالة خارج شجرة العمل،
+أو تعتمدان على اختيارك للحظة، أو تحدّدان، في حالة `academic-reviewer` والأسماء المنتهية
+بـ `-architect`، كيف تسير بقية المحادثة. وتحمل `plan-suite` و`research-suite`
 الإعداد نفسه لسبب آخر: فهما قالبان تقرؤهما خطوط المعالجة، ولا
 يمكنك تشغيلهما أصلًا.
 

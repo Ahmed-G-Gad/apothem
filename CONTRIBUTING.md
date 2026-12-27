@@ -93,16 +93,20 @@ pre-commit run --all-files
 
 ### Line endings
 
-`.gitattributes` checks out every text file with LF, except `*.ps1`, `*.bat` and `*.cmd`, which
-get CRLF. `*.psd1` and `*.psm1` stay LF. This holds on Windows whatever `core.autocrlf` says, so
-there is nothing to set.
+Every text file is committed and checked out with LF, except `*.bat` and `*.cmd`, which are
+committed with CRLF because `cmd.exe` can miss a label in a batch file with LF endings. This holds
+on Windows whatever `core.autocrlf` says, so there is nothing to set.
 
 Three files name the CRLF set. Change them together, or `tests/unit/test_crlf_set_sync.py`
 fails:
 
-- `.gitattributes`: the `text eol=crlf` lines.
-- `.editorconfig`: the `[*.{ps1,bat,cmd}]` section.
-- `.pre-commit-config.yaml`: the `exclude` of the `mixed-line-ending` hook.
+- `.gitattributes`: the `*.bat` and `*.cmd` lines, which set `-text`.
+- `.editorconfig`: the `[*.{bat,cmd}]` section.
+- `.pre-commit-config.yaml`: the `exclude` of the first `mixed-line-ending` hook and the `files` of
+  the second.
+
+In `.gitattributes`, a line that sets `text` or `eol` also carries `eol=lf`. Claude's plugin directory
+reports a line that does not, and `gitattributes-presence-grep` checks it.
 
 ### Comments and docstrings
 

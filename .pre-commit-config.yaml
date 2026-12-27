@@ -22,18 +22,20 @@ repos:
         # One generated text bundle per harness holds a whole rendered install.
         exclude: ^tests/fixtures/behavior-diff/install_driver/rendered/[^/]+\.txt$
       - id: check-merge-conflict
-      # .gitattributes owns the line-ending policy: the index stores LF for every
-      # text file, and the working tree checks out *.bat, *.cmd, and *.ps1 with
-      # CRLF. --fix=lf rewrote those CRLF checkouts on every all-files run, and
-      # Git turned them back on the next checkout, so the hook excludes exactly
-      # the eol=crlf patterns and keeps --fix=lf for everything else. --fix=auto
-      # is not used because it accepts any file with one ending style, so an
-      # all-CRLF .py or .md would pass. An excluded file still cannot commit
-      # mixed endings, because Git stores those patterns as LF in the index.
-      # Lockstep: keep the regex in sync with the eol=crlf lines in .gitattributes.
+      # .gitattributes owns the line-ending policy: every text file is LF in the
+      # index and in the working tree, except *.bat and *.cmd, which are
+      # committed with CRLF and which Git does not convert (-text). So one hook
+      # keeps those two in CRLF and the other keeps the rest in LF. --fix=auto is
+      # not used because it accepts any file with one ending style, so an
+      # all-CRLF .py or .md would pass.
+      # Lockstep: keep both patterns in sync with the -text lines in .gitattributes.
       - id: mixed-line-ending
         args: [--fix=lf]
-        exclude: '\.(bat|cmd|ps1)$'
+        exclude: '\.(bat|cmd)$'
+      - id: mixed-line-ending
+        name: mixed line ending (batch files)
+        args: [--fix=crlf]
+        files: '\.(bat|cmd)$'
 
   # ---------------------------------------------------------------------------
   # Python — ruff (lint + format)

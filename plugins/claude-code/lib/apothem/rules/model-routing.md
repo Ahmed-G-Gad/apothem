@@ -99,7 +99,7 @@ One thread at a lower effort often costs no more than handing its work to a chea
 
 ### 6. Runtime token and cost
 
-Judge cost per finished task, not per token, and never buy a saving with quality: an answer that drops a requirement, its evidence, a needed caveat or plain wording to save tokens costs more than it saves.
+Judge cost per finished task that was accepted, retries and the user's repair time included, not per token, and never buy a saving with quality: an answer that drops a requirement, its evidence, a needed caveat or plain wording to save tokens costs more than it saves.
 
 - **Keep the cache warm.** A harness re-sends the conversation each turn and the provider re-reads an unchanged prefix at a reduced cached rate. Changing the model, effort or speed mode, adding or removing tools or servers, or compacting mid-task can rebuild that prefix at full cost, and the cache expires after an idle gap. Settle these at the start of a task and compact at a natural break (`rules/context-management-protocol.md` §2.1); right after a compaction is the cheapest moment to change one.
 - **Read once.** Do not re-read a file or re-run a search whose result is already in context; locate before reading, read the segment needed, and reuse an agent's result instead of repeating its work.

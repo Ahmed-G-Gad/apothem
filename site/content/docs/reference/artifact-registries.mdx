@@ -6,7 +6,7 @@ description: "How many commands, skills, helpers, rules, hook messages and outpu
 | Class | Count | Full list |
 |---|---:|---|
 | Commands | 42 | [Commands](/docs/reference/commands) |
-| Skills | 23 | [Skills](/docs/reference/skills) |
+| Skills | 33 | [Skills](/docs/reference/skills) |
 | Helpers | 12 | [Helpers](/docs/reference/agents) |
 | Rules | 94: five load in every session, the rest when their files are touched or the rule index calls for them | [Rules](/docs/reference/rules) |
 | Hook messages | 18 | [Hooks](/docs/reference/hooks) |
@@ -21,10 +21,11 @@ the description. These carry `disable-model-invocation: true`:
 | Kind | Names |
 |---|---|
 | Commands | `/elevate`, `/freshify`, `/goal`, `/plan-execute`, `/release`, `/research-experiment`, `/research-publish` |
-| Skills | `dependency-upgrade`, `issue-lifecycle`, `secret-rotation` |
+| Skills | `academic-reviewer`, `deck-architect`, `dependency-upgrade`, `issue-lifecycle`, `manuscript-architect`, `metaheuristic-architect`, `monograph-architect`, `prompt-architect`, `research-architect`, `secret-rotation`, `software-architect`, `thesis-architect` |
 
-The first two groups are manual because they change state outside the working tree
-or depend on you choosing the moment. `plan-suite` and `research-suite` carry the
+The first two groups are manual because they change state outside the working tree,
+depend on you choosing the moment, or, for `academic-reviewer` and the names that end
+in `-architect`, set how the rest of the conversation runs. `plan-suite` and `research-suite` carry the
 same setting for another reason: they are templates the pipelines read, and you
 cannot start them at all.
 

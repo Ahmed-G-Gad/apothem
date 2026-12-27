@@ -2,13 +2,13 @@
 title: "आर्टिफ़ैक्ट रजिस्ट्रियाँ"
 description: "Apothem के साथ कितने कमांड, स्किल, सबएजेंट, नियम, हुक संदेश और आउटपुट शैलियाँ आती हैं, हर पूरी सूची कहाँ है, और कौन-सी प्रविष्टियाँ सिर्फ़ आप शुरू कर सकते हैं।"
 machineTranslated: true
-sourceHash: "4044ba3c5bb3759f"
+sourceHash: "b02e6f7c827572ac"
 ---
 
 | वर्ग | संख्या | पूरी सूची |
 |---|---:|---|
 | कमांड | 42 | [कमांड](/docs/reference/commands) |
-| स्किल | 23 | [स्किल](/docs/reference/skills) |
+| स्किल | 33 | [स्किल](/docs/reference/skills) |
 | सबएजेंट | 12 | [सबएजेंट](/docs/reference/agents) |
 | नियम | 94: पाँच हर सत्र में लोड होते हैं, बाकी तब जब उनकी फ़ाइलें छुई जाएँ या नियम इंडेक्स उन्हें माँगे | [नियम](/docs/reference/rules) |
 | हुक संदेश | 18 | [हुक](/docs/reference/hooks) |
@@ -22,9 +22,9 @@ sourceHash: "4044ba3c5bb3759f"
 | प्रकार | नाम |
 |---|---|
 | कमांड | `/elevate`, `/freshify`, `/goal`, `/plan-execute`, `/release`, `/research-experiment`, `/research-publish` |
-| स्किल | `dependency-upgrade`, `issue-lifecycle`, `secret-rotation` |
+| स्किल | `academic-reviewer`, `deck-architect`, `dependency-upgrade`, `issue-lifecycle`, `manuscript-architect`, `metaheuristic-architect`, `monograph-architect`, `prompt-architect`, `research-architect`, `secret-rotation`, `software-architect`, `thesis-architect` |
 
-पहले दो समूह हाथ से शुरू होते हैं क्योंकि वे work tree के बाहर की स्थिति बदलते हैं या इस पर निर्भर हैं कि आप कौन-सा समय चुनें। `plan-suite` और `research-suite` में यही सेटिंग दूसरे कारण से है: वे टेम्पलेट हैं जिन्हें पाइपलाइन पढ़ती हैं, और आप उन्हें शुरू कर ही नहीं सकते।
+पहले दो समूह हाथ से शुरू होते हैं क्योंकि वे work tree के बाहर की स्थिति बदलते हैं, या इस पर निर्भर हैं कि आप कौन-सा समय चुनें, या, `academic-reviewer` और `-architect` पर खत्म होने वाले नामों के मामले में, तय करते हैं कि बाकी बातचीत कैसे चलेगी। `plan-suite` और `research-suite` में यही सेटिंग दूसरे कारण से है: वे टेम्पलेट हैं जिन्हें पाइपलाइन पढ़ती हैं, और आप उन्हें शुरू कर ही नहीं सकते।
 
 ## पाइपलाइन
 

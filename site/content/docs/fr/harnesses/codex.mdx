@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Ce qu'Apothem met en place pour OpenAI Codex : instructions, hooks, agents et skills partagés, où va chaque élément, comment élargir la liste des skills, et ce qui peut empêcher un fichier de se charger."
 machineTranslated: true
-sourceHash: "9aee8116afee3a39"
+sourceHash: "ad29eb902f31c2cf"
 ---
 
 Codex d'OpenAI reçoit un bloc d'instructions, des hooks, des agents dans son propre format
@@ -66,7 +66,7 @@ max_context_tokens = 8000
 Le second paramètre augmente le budget de la liste, jusqu'à 10 000 tokens. La valeur par
 défaut est de 2 % de la fenêtre de contexte du modèle, ou de 8 000 caractères quand la
 taille de la fenêtre est inconnue, et les descriptions des skills qu'écrit cette
-installation dépassent 8 000 caractères. Quand la liste ne tient pas, Codex raccourcit
+installation dépassent 10 000 caractères. Quand la liste ne tient pas, Codex raccourcit
 d'abord les descriptions, puis omet des skills et affiche un avertissement. Le budget ne
 couvre que cette liste : Codex lit un skill en entier quand il l'exécute.
 
