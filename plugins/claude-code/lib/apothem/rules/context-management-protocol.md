@@ -147,7 +147,7 @@ Six error classes for structured recovery. Escalate to the user after the `orche
 | **Resolution** | Missing files, broken cross-references, unresolvable paths | Search for moved/renamed artifacts, check Phase Output Registry, ask user if unresolvable |
 | **Validation** | Constraint violations, scorecard failures, spec mismatches | Identify violated constraint, fix root cause, re-validate — never suppress |
 | **Generation** | Output doesn't meet specification, incomplete generation | Re-derive from specification (clean-room), verify against all declared outputs |
-| **External** | Tool failures, API errors, permission denied, timeout | Before retrying a write, check whether it already took effect; retry up to the `orchestration.retry_cap` setting (default 1) with adjusted parameters, then try another approach, then escalate |
+| **External** | Tool failures, API errors, timeout | Before retrying a write, check whether it already took effect; retry up to the `orchestration.retry_cap` setting (default 1) with adjusted parameters, then try another approach, then escalate. A deliberate refusal (a denied permission, a guard, a protected file) is never retried or worked around: take the route it names, or leave it and report it |
 | **State** | Stale context, contradictions between artifacts, convention drift | Re-read authoritative source, externalize corrected state, trigger compaction if context-induced |
 
 ### 7. Seriousness Scaling and Further Anti-Patterns

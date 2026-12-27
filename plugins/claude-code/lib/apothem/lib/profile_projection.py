@@ -267,7 +267,8 @@ def orchestration_lines(
     return [
         f"- **Orchestrator:** {_on_off(orchestration.get('orchestrator'))}"
         " (hand broad searches, independent reviews and separable work to subagents;"
-        " do small work directly)",
+        " do small work directly; as a subagent, do your task yourself unless it"
+        " splits into independent parts)",
         f"- **Blender:** {_on_off(orchestration.get('blender'))}"
         " (pick a model tier and effort per task)",
         "- **Parallel agents:** "

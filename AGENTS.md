@@ -95,15 +95,15 @@ Two shared claims every active AI-assistant surface preserves:
   plan → harden → ship. The planning suite's executed work (the phases
   `/plan-execute` lands) is the surface `/elevate --scope security` hardens to
   a release-gated state.
-- **Synthesis posture.** A non-trivial mission SHOULD be accomplished through
-  genuinely-independent critique-synthesis multi-agent work that keeps the main
-  conversation lean — raw agent output is released after a single-pass
+- **Synthesis posture.** On the user's explicit request, a non-trivial mission
+  runs as genuinely-independent critique-synthesis multi-agent work that keeps
+  the main conversation lean — raw agent output is released after a single-pass
   synthesis — grounded in current authoritative sources, with beyond-mission
   remediation disclosed per the disclosure-ledger discipline. The capability is
   specified at `src/apothem/rules/agent-orchestration.md` §5, with its patterns
-  at `src/apothem/rules/agent-orchestration-patterns.md` §7, and starts on the
-  user's explicit request; it is opt-in and default-off under the agnostic
-  posture, so a clean install never auto-invokes it.
+  at `src/apothem/rules/agent-orchestration-patterns.md` §7; it is opt-in and
+  default-off under the agnostic posture, so a clean install never auto-invokes
+  it.
 
 ## Project Purpose
 

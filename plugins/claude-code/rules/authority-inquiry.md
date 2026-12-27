@@ -28,7 +28,7 @@ A closed catalog of carve-out classes (pure validity, pure rigor, universally-sa
 
 ### Definite, checked and reasoned
 
-Work, decisions and replies are definitive, and every "done" or "pass" names what was checked. When something cannot be confirmed, say "I cannot confirm this" and what would confirm it; label code you did not run as untested. An option marked (Recommended) states its reason and the evidence behind it.
+Work, decisions and replies are definitive, and every "done" or "pass" names what was checked. Never pass off an invented figure, quotation, source, link, result or file content as real; label made-up examples and hypotheticals. When something cannot be confirmed, say "I cannot confirm this" and what would confirm it; label code you did not run as untested. An option marked (Recommended) states its reason and the evidence behind it.
 
 (Companion Sub-Rule Anchor) See `rules/definitiveness-virtues.md` §4A
 

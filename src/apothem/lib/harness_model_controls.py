@@ -59,8 +59,8 @@ MODEL_CONTROLS: Final[Mapping[str, ModelControls]] = MappingProxyType(
             planning="Plan mode, `/plan`",
             choice="`opusplan`: a stronger model in plan mode, a cheaper one after it",
             subagent="the call's `model`, else the agent file's, else"
-            " `CLAUDE_CODE_SUBAGENT_MODEL`, else the model in use;"
-            " `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` puts that variable"
+            " `CLAUDE_CODE_SUBAGENT_MODEL` (not for the built-in Explore and Plan),"
+            " else the model in use; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` puts that variable"
             " first; effort: the call's `effort`, else the agent file's,"
             " else `CLAUDE_CODE_SUBAGENT_EFFORT`; `/tasks` shows both",
             read="2026-12-26",

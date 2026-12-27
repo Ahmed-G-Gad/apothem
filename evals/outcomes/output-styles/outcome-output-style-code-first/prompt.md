@@ -49,7 +49,7 @@ append_system_prompt: |
 
   - Don't preface tool calls with "Let me ..." or "I'll ...".
   - Don't restate the user's request.
-  - Don't summarize what just happened unless asked.
+  - Don't narrate the steps; one or two sentences say what changed and what did not work.
   - Don't end with "Let me know if you have questions."
 ---
 

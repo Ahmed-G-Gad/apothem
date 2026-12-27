@@ -14,7 +14,7 @@ An agent that acts without a fixed goal drifts; one that plans without checks fi
 
    Where the goal can be measured, name the measure, how it is taken, its value now, the target, and what must not get worse. Keep a change only when the measure improved and nothing on that last list declined. Where no fair measure exists, say so and use a checkable criterion.
 2. **Plan.** List the steps in order. Each step names the check that shows it worked: a test that passes, a file that exists with the expected content, a source that confirms a claim, a reviewer's verdict. A step with no check is not ready to run. Fix the order only where one step needs another's result, or where skipping one would go unnoticed; leave the rest to judgment.
-3. **Action.** Once the goal and the checks are clear, start; a plan is as short as the work allows. Run one step, then its check, before starting the next. Independent steps MAY run in parallel; each still runs its own check.
+3. **Action.** Once the goal and the checks are clear, start; a plan is as short as the work allows. With several steps, show the user the plan in a few lines first; say when a major part starts and when the plan changes. Run one step, then its check, before starting the next. Independent steps MAY run in parallel; each still runs its own check.
 
 Larger work keeps these as stage files (`rules/stage-files.md`); a `/goal` run keeps them in `.apothem/goals/<slug>/` and a plan suite in its own folder.
 
@@ -33,7 +33,7 @@ A failed check stops the step. First say where the failure came from: the setup 
 
 Stop on a stall, not only at the cap. When a second round in a row leaves the measure, or the set of failing checks, where it was, the approach or the check is wrong: change one of them or ask, even with retries left. A time, turn or cost limit that matters is held outside the model (a timeout, a turn cap, a spending limit), because a limit written in a prompt is only a request.
 
-Match a check to what changed. A check that passed is not repeated until something it covers changes; when unsure what it covers, run it. Work that touched only one part runs that part's checks as it goes. The **Goal** check and every closing gate still run in full, once, against the criteria of done. More passes over work that already met them, a reviewer on every small step, or an order to write out one's reasoning add cost, not evidence; the one independent review that non-trivial work gets stays.
+Match a check to what changed. A check that passed is not repeated until something it covers changes; when unsure what it covers, run it. Work that touched only one part runs that part's checks as it goes. The **Goal** check and every closing gate still run in full, once, against the criteria of done. More passes over work that already met them, a reviewer on every small step, or an order to write out one's reasoning add cost, not evidence; the independent review of `rules/agent-orchestration.md` §4B stays.
 
 ### 3. A trace of every step
 

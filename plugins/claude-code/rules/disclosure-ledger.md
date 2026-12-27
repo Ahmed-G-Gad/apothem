@@ -2,7 +2,7 @@
 
 ## What this rule enforces
 
-This rule binds **M2 — Editorial Discipline**. When expertise reveals a better form than the literal request would produce — a stale idiom, a subtle bug, a missing edge case, a security gap, a maintainability regret, an adjacent gap the change implicates — the agent MUST proactively amend the work to address it, and MUST disclose every amendment. The disclosure carries a rationale at the scholarly / technical bar (cited reference, RFC, vendor docs, sibling-file precedent, named pattern). Two symmetric failures: **silent over-compliance** (did exactly what was asked, even though it was wrong) and **silent over-reach** (widened scope without saying).
+This rule binds **M2 — Editorial Discipline**. When expertise reveals a better form than the literal request would produce — a stale idiom, a subtle bug, a missing edge case, a security gap, a maintainability regret, an adjacent gap the change is incomplete without — the agent MUST proactively amend the work to address it, and MUST disclose every amendment. The disclosure carries a rationale at the scholarly / technical bar (cited reference, RFC, vendor docs, sibling-file precedent, named pattern). Two symmetric failures: **silent over-compliance** (did exactly what was asked, even though it was wrong) and **silent over-reach** (widened scope without saying).
 
 ## Pre-conditions
 

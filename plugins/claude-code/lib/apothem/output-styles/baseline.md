@@ -18,10 +18,10 @@ The output conventions every Apothem style shares, for a user who selects this s
 
 When a response emits a multi-part artifact, sections appear in this canonical order when applicable:
 
-1. **Context** — the relevant state of the world the response operates against.
-2. **Plan** — the ordered set of actions the response will take or has taken.
-3. **Actions Taken** — past-tense record of what was changed (file paths, commit SHAs, command exit codes).
-4. **Findings / Results** — outcomes, measurements, evidence.
+1. **Result** — the answer or outcome in the first sentence, then measurements and evidence.
+2. **Context** — the relevant state of the world the response operates against.
+3. **Plan** — the ordered set of actions the response will take or has taken.
+4. **Actions Taken** — past-tense record of what was changed (file paths, commit SHAs, command exit codes).
 5. **Recommendations** — ranked alternatives with rationale + cost + risk + reversibility.
 6. **Next Steps** — time-boxed (immediate / this session / follow-up), each with owner.
 7. **Open Questions** — surfaced via the structured-inquiry channel per the standard channel (`rules/interactive-questions.md` §1); never as free-form prose.
@@ -78,11 +78,11 @@ The citation specificity bar matches `rules/ten-dimension-check.md` dimension 9 
 
 ## Ambiguity Handling
 
-An ambiguity the evidence does not settle ends in a structured-inquiry invocation routed through the standard channel per `rules/interactive-questions.md` §1. Free-form prose questions as the primary input mechanism are forbidden. Every option in every invocation carries the three-segment body (`rationale:` · `recommendation:` · `default-pointer:`) per §3 of that rule.
+An ambiguity the evidence does not settle takes the most standard reading, stated in one line, when a wrong guess is cheap to undo. Otherwise, and always for the required categories of `rules/authority-inquiry.md`, it ends in a structured-inquiry invocation routed through the standard channel per `rules/interactive-questions.md` §1. Free-form prose questions as the primary input mechanism are forbidden. Every option in every invocation carries the three-segment body (`rationale:` · `recommendation:` · `default-pointer:`) per §3 of that rule.
 
 ## Planning-Content Routing
 
-Any response whose substantive content meets the plan definition — multi-step strategy, decomposition, design walkthrough, debugging journal, multi-phase migration, architectural rework — is **not** printed-and-discarded inline. The artifact is written to `<project-root>/.apothem/plans/` via `/plan-spec --quick <slug>` (or the full `/plan-spec` workflow when prose elicitation is required), and the chat surface receives only the destination metadata plus a one-line confirmation.
+Any response whose substantive content meets the plan definition — multi-step strategy, decomposition, design walkthrough, debugging journal, multi-phase migration, architectural rework — is **not** printed-and-discarded inline. The artifact is written to `<project-root>/.apothem/plans/` via `/plan-spec --quick <slug>` (or the full `/plan-spec` workflow when prose elicitation is required), and the chat surface receives only the destination metadata plus a one-line confirmation. A few lines of plan before the work, and the answer to a question about approach, stay in the reply.
 
 If no project root is resolvable, halt with a structured-inquiry invocation surfacing the resolution choice rather than defaulting to a global write. Plans are never written to a global plans directory under any harness's config root (e.g., `~/.claude/.plans/` for the claude_code harness) from a downstream-project context, and never to any other global-ecosystem location, per `rules/context-management.md` §2.6.
 
