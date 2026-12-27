@@ -76,9 +76,9 @@ def test_uninstall_keeps_operator_keys_and_strips_apothem(
     adapter: OpenClawAdapter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Surgical uninstall of the materializer-rendered openclaw.json: the
-    # operator authors their own keys into the config; uninstall keeps them and
+    # user authors their own keys into the config; uninstall keeps them and
     # leaves no whole-file .bak sibling. (OpenClaw renders an empty {} config, so
-    # an operator-free install is an Apothem-only file the uninstall deletes.)
+    # a user-free install is an Apothem-only file the uninstall deletes.)
     import json
 
     from apothem.harnesses._shared import install_driver
@@ -88,7 +88,7 @@ def test_uninstall_keeps_operator_keys_and_strips_apothem(
     monkeypatch.setattr(type(adapter), "output_path", property(lambda self: target))
 
     adapter.install({})
-    # The operator authors their own configuration into the file.
+    # The user authors their own configuration into the file.
     target.write_text(json.dumps({"operatorKey": "value"}, indent=2), encoding="utf-8")
 
     adapter.uninstall()
@@ -102,7 +102,7 @@ def test_uninstall_keeps_operator_keys_and_strips_apothem(
 def test_uninstall_deletes_apothem_only_config(
     adapter: OpenClawAdapter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # An Apothem-only config (empty render, no operator keys) is deleted.
+    # An Apothem-only config (empty render, no user keys) is deleted.
     from apothem.harnesses._shared import install_driver
 
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", tmp_path / "apothem-backups")
@@ -139,7 +139,7 @@ def test_capabilities_declare_subagent_dispatch_and_no_mcp_file() -> None:
 _OPERATOR_EXTRA_DIRS = ["~/team-skills"]
 _SKILL_FILE = "SKILL.md"
 
-#: The hook registration an install writes, in the JSON5 an operator might keep.
+#: The hook registration an install writes, in the JSON5 a user might keep.
 _HOOK_JSON5 = (
     f'hooks: {{ internal: {{ entries: {{ "{HOOK_NAME}": '
     f'{{ enabled: true, paths: ["{RULES_FILE_RELATIVE}"] }} }} }} }}'
@@ -183,7 +183,7 @@ def _skill_roots(home: Path, workspace: Path) -> list[Path]:
 
     The order and the name-clash rule (the highest source wins) are the
     vendor's, from the page cited above. Workshop, bundled and plugin skills are
-    left out: neither Apothem nor the operator fills them. The last roots are the
+    left out: neither Apothem nor the user fills them. The last roots are the
     ``extraDirs`` entries of the config the adapter wrote, so the test follows
     the key rather than the manifest.
     """
@@ -294,7 +294,7 @@ def test_uninstall_removes_only_the_apothem_entry(
 def test_uninstall_keeps_an_entry_the_operator_listed_themselves(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    # An entry that was already in the file is the operator's, even though it
+    # An entry that was already in the file is the user's, even though it
     # equals what Apothem would write: install does not claim it.
     operator = {"skills": {"load": {"extraDirs": [SKILLS_DIRECTORY]}}}
     _write_config(home, operator)
@@ -319,7 +319,7 @@ def test_an_operator_skill_wins_a_name_clash_in_every_higher_root(
     for name in names:
         assert _winner(name, roots) == installed / name / _SKILL_FILE
 
-    # The operator keeps a skill named like an Apothem one in each higher root
+    # The user keeps a skill named like an Apothem one in each higher root
     # (a different name per root).
     mine = {}
     for root, name in zip(higher, names, strict=True):
@@ -375,7 +375,7 @@ def test_verify_reads_the_json5_dialect_openclaw_reads(
 def test_install_refuses_a_commented_config_it_would_have_to_rewrite(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    # Rewriting the file as strict JSON would drop the operator's comments, so
+    # Rewriting the file as strict JSON would drop the user's comments, so
     # the write is refused and the file is left as it was.
     text = "// my gateway\n{ gateway: { port: 18789 } }\n"
     _write_text(home, text)
@@ -389,7 +389,7 @@ def test_install_refuses_a_commented_config_it_would_have_to_rewrite(
 def test_install_leaves_a_commented_config_that_already_lists_the_directory(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    # The fix the refusal names: the operator adds the entry themselves, and a
+    # The fix the refusal names: the user adds the entry themselves, and a
     # later install has nothing to change.
     text = (
         f'// mine\n{{ skills: {{ load: {{ extraDirs: ["{SKILLS_DIRECTORY}"] }} }}, '
@@ -424,7 +424,7 @@ def test_a_null_skills_key_is_filled_and_its_entry_removed_again(
     operator: dict[str, object],
     after_uninstall: dict[str, object],
 ) -> None:
-    # `skills: null` holds nothing of the operator's, so install fills it,
+    # `skills: null` holds nothing of the user's, so install fills it,
     # records the entry as Apothem's, and uninstall takes it out again.
     _write_config(home, operator)
 
@@ -453,7 +453,7 @@ def test_a_null_skills_key_is_filled_and_its_entry_removed_again(
 def test_install_refuses_a_skills_value_of_the_wrong_shape(
     adapter: OpenClawAdapter, home: Path, operator: dict[str, object], where: str
 ) -> None:
-    # Replacing the operator's value would lose it, and Apothem would record
+    # Replacing the user's value would lose it, and Apothem would record
     # nothing for the entry it wrote there, so uninstall could not take it out.
     _write_config(home, operator)
     before = _config_path(home).read_bytes()

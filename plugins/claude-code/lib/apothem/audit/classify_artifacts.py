@@ -145,9 +145,8 @@ def _is_genuine_secret(hits: list[dict[str, Any]]) -> bool:
     The classifier consumes the content-root inventory (``src/apothem``),
     so test fixtures under ``tests/`` and the harness-managed
     ``.credentials.json`` — both outside the content root — never enter
-    scope. The prior path-based exemptions for them could not fire under
-    the content-root convention and have been removed; reinstate them if
-    scope ever widens to a repo-root inventory.
+    scope and need no exemption. An inventory of the whole repository would
+    need one for each.
 
     "Genuine" here selects the secret-candidate class the upstream scan already
     flagged — as opposed to a PII or absolute-path finding sharing the same

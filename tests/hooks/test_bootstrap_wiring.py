@@ -129,7 +129,7 @@ def test_resolver_rejects_windowsapps_stub(
 
     Simulates a host whose running interpreter looks like a Store stub: the
     resolver must not return that stub but fall through to a real interpreter
-    from the PATH walk. The real interpreter here is the genuine ``sys``
+    from the PATH walk. The real interpreter here is the ``sys``
     executable of the test process, placed on a clean PATH.
     """
     real_python = Path(sys.executable).resolve()

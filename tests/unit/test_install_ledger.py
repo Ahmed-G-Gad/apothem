@@ -274,7 +274,7 @@ def test_read_records_raises_on_valid_json_that_is_not_an_object(
 
 def test_read_records_raises_on_object_missing_record_fields(tmp_path: Path) -> None:
     # A mid-file JSON object lacking a required record field fails
-    # LedgerRecord.from_dict; masking it could strand or over-remove operator
+    # LedgerRecord.from_dict; masking it could strand or over-remove user
     # files on uninstall, so the reader raises.
     state = tmp_path / "state"
     record = LedgerRecord.create(harness="codex", root="/r", kind="install")

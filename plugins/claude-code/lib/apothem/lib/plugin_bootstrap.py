@@ -37,7 +37,7 @@ __all__ = [
 class PluginBootstrapError(RuntimeError):
     """Raised when the plugin tree is malformed and cannot be bootstrapped.
 
-    The error message names the missing path so the operator can diagnose
+    The error message names the missing path so the user can diagnose
     a malformed plugin without inspecting the bootstrap logic.
     """
 

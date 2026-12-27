@@ -5,8 +5,8 @@ scope, not only against the Apothem repo root (``ECOSYSTEM_ROOT``). A matcher
 that resolved only against the repo root would SILENTLY pass anything outside
 it — a defective write to a hook scope (``~/.claude/rules/x.md``) would never
 be checked, and the sibling matchers would return a clean synthetic pass with
-no indication the check did not run. These tests pin the scope-aware
-resolution so that regression cannot recur.
+no indication the check did not run. These tests hold the matchers to the
+scope-aware resolution.
 """
 
 from __future__ import annotations

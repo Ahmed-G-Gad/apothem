@@ -38,7 +38,7 @@ def verify(output_path: Path) -> bool:
     skills directory: without that entry Hermes does not load the installed
     skills. ``skills.auto_load`` must name the disciplines skill, which Hermes
     then loads in every session. ``apothem update`` puts back either entry,
-    except in a file with comments, where the operator adds it.
+    except in a file with comments, where the user adds it.
 
     Args:
         output_path: The ``config.yaml`` path.

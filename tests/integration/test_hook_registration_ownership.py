@@ -1,20 +1,20 @@
 """Ownership of the native hook registrations, across all five adapters.
 
 CodeBuddy, Devin Local (the Windsurf adapter), Grok Build, Kiro and GitHub Copilot
-each register Apothem's hooks in a project file the operator can also edit. An
+each register Apothem's hooks in a project file the user can also edit. An
 entry is Apothem's when its command runs ``.apothem/support/[<harness>/]hooks/
 dispatch.py --contract <id>``, whichever project path it was written under. These
 tests drive the real manifest with the user home isolated per test
 (``tests/conftest.py``) and assert that:
 
-* an operator's own hook, even one that shares the dispatcher's file name inside
+* a user's own hook, even one that shares the dispatcher's file name inside
   the project or runs ``python -m apothem.conformity.gate``, survives install,
   update and uninstall;
 * a project that is renamed, moved or cloned again keeps one set of entries;
 * ``verify`` fails once Apothem's entries are gone;
 * an uninstall that cannot read the file says so instead of reporting success;
 * a path the shell would misread is refused before anything is written;
-* an uninstall backs up an operator's file before it edits it, and a registration
+* an uninstall backs up a user's file before it edits it, and a registration
   file left with nothing in it is deleted, after that backup;
 * the Windows (PowerShell) forms run the dispatcher the same way the bash forms do.
 """
@@ -110,13 +110,13 @@ def _apothems(node: object) -> list[str]:
 
 
 def _lookalikes(project: Path) -> list[str]:
-    """Return hooks an operator may have written that are not Apothem's."""
+    """Return hooks a user may have written that are not Apothem's."""
     root = project.resolve().as_posix()
     return [
-        # The dispatcher's file name, inside the project, in the operator's own tree.
+        # The dispatcher's file name, inside the project, in the user's own tree.
         f'"python3" "{root}/tools/hooks/dispatch.py" team-start',
         f'"python3" "{root}/scripts/conformity/gate.py" --check',
-        # The module spellings the operator runs on purpose.
+        # The module spellings the user runs on purpose.
         "python -m apothem.conformity.gate --all --strict .",
         "python -m apothem.hooks.dispatch SessionStart",
     ]
@@ -185,7 +185,7 @@ def _empty_registration(harness: Harness) -> dict[str, object]:
     return {"hooks": {}} if harness.shape == "claude" else {"version": 1, "hooks": {}}
 
 
-# An operator's lookalike hooks
+# A user's lookalike hooks
 
 
 @ALL
@@ -272,7 +272,7 @@ def test_verify_fails_once_apothems_entries_are_gone(
     )
     assert adapter.verify(project=project) is False
 
-    # An operator's lookalike hooks are not Apothem's either.
+    # A user's lookalike hooks are not Apothem's either.
     _seed(harness, project)
     assert adapter.verify(project=project) is False
 
@@ -288,7 +288,7 @@ def test_an_uninstall_that_cannot_read_the_file_says_so(
     harness: Harness, tmp_path: Path
 ) -> None:
     project = _project(tmp_path)
-    _seed(harness, project)  # the operator's own entries keep the file in play
+    _seed(harness, project)  # the user's own entries keep the file in play
     _adapter(harness).install({}, project=project)
     target = _file(harness, project)
     edited = "// edited by hand\n" + target.read_text(encoding="utf-8")

@@ -1,8 +1,8 @@
 """Usage errors exit 64 and honor JSON mode.
 
 Exit 2 is documented as a partial write (install, update, quickstart,
-uninstall, rollback). Click also used 2 for every usage error, so automation
-that rolls back on 2 would act on a mistyped flag. Usage errors now exit 64
+uninstall, rollback). Click's own code for a usage error is 2 as well, so
+automation that rolls back on 2 would act on a mistyped flag. Usage errors exit 64
 (``EX_USAGE``), and under ``--json`` / ``--format json`` they print one JSON
 error envelope with ``error.code == "cli.usage"`` instead of plain text.
 """

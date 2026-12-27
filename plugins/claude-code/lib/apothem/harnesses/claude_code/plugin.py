@@ -15,8 +15,7 @@ the install's ``settings.json`` already registers the same hooks, with the
 interpreter the install found, and its ``rules/`` folder is what Claude Code
 loads. Each skill made from a command ends with the ``## Installed
 Reference Paths`` note naming those folders, and each agent the profile's
-``agent_mcp_servers`` key lists is written with its granted MCP tools, as the
-skills and agents folders used to be.
+``agent_mcp_servers`` key lists is written with its granted MCP tools.
 
 How the folder is registered, per the Claude Code plugin documentation
 (https://code.claude.com/docs/en/plugins/cli-reference.md and

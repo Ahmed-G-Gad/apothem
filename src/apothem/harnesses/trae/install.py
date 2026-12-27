@@ -1,11 +1,11 @@
 """Install logic for the trae harness adapter.
 
-Materializes the Apothem Trae rules surface into the operator-supplied
+Materializes the Apothem Trae rules surface into the user-supplied
 project root. Trae's canonical rules surface is the project-scope
 Markdown format at ``<project>/.trae/rules/*.md`` (per
 https://docs.trae.ai/ide/rules). The adapter writes a dedicated
 ``apothem-rules.md`` file whose frontmatter (``alwaysApply: true`` plus a
-``description``) is the first content in the file; the operator's other rule
+``description``) is the first content in the file; the user's other rule
 files and the global ``~/.trae/user_rules`` are never clobbered.
 
 The propagation contract is declared in the canonical manifest at
@@ -17,7 +17,7 @@ preceded by the user-level entries that
 install the skills in ``~/.trae/skills/`` and the rules and templates corpus in
 ``~/.config/apothem/``) and applied by the
 shared driver at ``apothem.harnesses._shared.install_driver``. The
-``${PROJECT_ROOT}`` placeholder is substituted with the operator-supplied
+``${PROJECT_ROOT}`` placeholder is substituted with the user-supplied
 ``--project <path>`` value the CLI threads through; absence of
 ``--project`` is rejected upstream at ``apothem.cli._materialize`` via the
 ``requires_project`` opt-in. The ``${USER_HOME}`` placeholder is the user home, and

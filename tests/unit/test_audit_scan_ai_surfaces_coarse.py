@@ -3,11 +3,10 @@
 ``apothem.audit.scan_ai_surfaces_coarse`` is the cheap first pass over the
 repository's AI-instruction surfaces: it asks only whether each mandatory
 block is *mentioned* anywhere in a surface, leaving structural verification to
-the deeper ``scan_ai_surfaces`` pass. It was the last audit module with zero
-test coverage — the suite passed without executing one line of it.
+the deeper ``scan_ai_surfaces`` pass.
 
-These are characterization tests, pinning current behavior so the module can
-be changed against a real baseline.
+These are characterization tests: they pin the behavior, so a change to the
+module is checked against a baseline.
 
 Detection-strategy note worth understanding before reading the assertions: a
 block counts as present when **any one** of its signal strings appears
@@ -118,7 +117,7 @@ def test_no_optional_surfaces_on_disk_yields_no_hits(tmp_path: Path) -> None:
 def test_present_optional_surface_is_reported_at_low_severity(tmp_path: Path) -> None:
     """An opt-in surface that exists is surfaced, but never as a problem.
 
-    Presence is a fact the operator ratifies (keep, update or remove), not a
+    Presence is a fact the user ratifies (keep, update or remove), not a
     finding — hence LOW rather than a warning severity.
     """
     (tmp_path / ".cursorrules").write_text("rules\n", encoding="utf-8")

@@ -1,7 +1,7 @@
 """Read the profile's ``orchestration`` block for hook handlers.
 
 Why this module exists. The session-start notice, the compaction tracker and the
-usage pause act on the operator's ``orchestration`` settings in
+usage pause act on the user's ``orchestration`` settings in
 ``~/.config/apothem/profile.yaml``. Hooks run without the ``apothem`` package
 (and so without a YAML library) on plugin-alone installs, so this reader is
 stdlib-only: it parses just the ``orchestration:`` block, which holds plain

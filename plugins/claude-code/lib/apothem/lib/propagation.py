@@ -11,7 +11,7 @@ Status: manifest-driven. The canonical claude-code adapter at
 ``src/apothem/harnesses/claude_code/install.py`` consumes its
 propagation rules from this loader via ``load_manifest`` — the manifest
 IS the contract; the adapter holds no hardcoded install-layout
-constants. The regression test at
+constants. The test at
 ``tests/unit/test_propagation_manifest.py`` verifies the manifest and
 the adapter agree on the install layout.
 """
@@ -34,7 +34,7 @@ import yaml
 # path, and what the propagation driver may do to them:
 #
 # - apothem-owned   — bytes Apothem authors and exclusively manages.
-# - operator-owned  — bytes the operator owns; Apothem merges, never
+# - operator-owned  — bytes the user owns; Apothem merges, never
 #                     silently overwrites (backup + diff + authorization).
 # - vendor-reserved — bytes the harness vendor manages; never a write target.
 # - generated       — Apothem's reproducible derived output; regenerate freely.
@@ -460,7 +460,7 @@ def resolve_target(
     - ``${HARNESS_ROOT}`` — the harness's user-scope configuration root
       (e.g., ``~/.claude`` for the Claude Code harness, ``~/.gemini`` for
       antigravity / gemini_cli).
-    - ``${PROJECT_ROOT}`` — the operator-supplied project root, required
+    - ``${PROJECT_ROOT}`` — the user-supplied project root, required
       by project-scope harnesses (e.g., ``<project>/.cursor/rules/`` for
       the grok_build harness; analogous targets for github_copilot and
       gemini_cli project-scope entries).
@@ -472,7 +472,7 @@ def resolve_target(
     a no-op for the absent placeholder. When a template references a
     placeholder whose corresponding root argument is ``None``, the
     substitution leaves the literal placeholder in place; the caller is
-    responsible for surfacing the missing-root condition as an operator
+    responsible for surfacing the missing-root condition as a user
     inquiry before the resulting path is written to.
 
     Args:

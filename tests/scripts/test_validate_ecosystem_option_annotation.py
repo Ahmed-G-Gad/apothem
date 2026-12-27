@@ -87,7 +87,7 @@ def test_single_select_rejects_multiple_recommended_options(tmp_path: Path) -> N
 
 
 def test_lowercase_postfix_is_rejected(tmp_path: Path) -> None:
-    """The lowercase (recommended) variant is no longer canonical."""
+    """The lowercase (recommended) variant is not canonical."""
     _write_commands(
         tmp_path,
         "lower.md",

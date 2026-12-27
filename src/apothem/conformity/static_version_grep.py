@@ -12,7 +12,7 @@ the version that was true at last edit, and the runtime ``__version__``
 attribute returns a value that disagrees with the installed package.
 This standalone validator walks three classes of site (README badges,
 docs site config, runtime ``__version__``) and reports every static
-resolution so the operator can convert it to a dynamic form.
+resolution so the user can convert it to a dynamic form.
 
 Scope. Standalone corpus-level validator. Walks the project root from a
 single ``main(root)`` entry point and exits 0 (PASS) or 2 (FAIL) with a

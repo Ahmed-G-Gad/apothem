@@ -2,7 +2,7 @@
 
 An advisory is a lifecycle-envelope entry with ``outcome: "advisory"``: the CLI
 adds it to the ``warnings`` array of the ``--format json`` envelope and prints it
-as a ``Note:`` line in plain mode. Advisories carry information the operator
+as a ``Note:`` line in plain mode. Advisories carry information the user
 needs to act on, and they never change what an install writes.
 
 Shared roots. :data:`apothem.lib.harness_registry.SHARED_ROOTS` records each
@@ -308,12 +308,12 @@ def shared_root_advisories(
 # Hook review advisories
 
 #: Harnesses that load a hook registration an install wrote only after the
-#: operator reviews it, mapped to the project-relative file the install wrote
+#: user reviews it, mapped to the project-relative file the install wrote
 #: and the note the advisory carries. CodeBuddy snapshots its settings at
 #: startup and applies an externally edited file only after the entries are
 #: confirmed in the /hooks panel (https://www.codebuddy.ai/docs/cli/hooks and
 #: /hooks-guide, retrieved 2026-10-28). Kiro CLI loads a workspace's hooks only
-#: after the operator trusts the workspace (https://kiro.dev/docs/permissions/,
+#: after the user trusts the workspace (https://kiro.dev/docs/permissions/,
 #: retrieved 2026-10-27), and its Web sessions run none
 #: (https://kiro.dev/docs/hooks/, retrieved 2026-10-28). Copilot has no review
 #: step; its note names the committed-file hazard instead, because the file
@@ -453,7 +453,7 @@ def hook_review_advisories(
     """Return the notes for *public_id*'s hook registration, if it has any.
 
     The ``hook_review`` note names the file the install wrote and the step the
-    operator takes before the hooks run, or the hazard of the file. The
+    user takes before the hooks run, or the hazard of the file. The
     ``hook_import`` note names the switch that stops a harness running the hooks
     Claude Code wrote beside Apothem's own. A harness with neither, or an install
     with no *project*, gets none. Reads nothing; writes nothing.
@@ -1882,7 +1882,7 @@ def _written_variables(root: Path, target: Path) -> dict[str, list[str]]:
 
     Each maps to the MCP servers it was written for, read from what the
     current install record says Apothem owns in *target*. The record keeps a
-    server under ``mcp.<name>``, also after an operator moved it to
+    server under ``mcp.<name>``, also after a user moved it to
     ``mcp.servers.<name>``, so a path that starts ``mcp.servers`` names a
     server called ``servers``. Only an entry for a whole moved server, one
     key holding the server's mapping at ``mcp.servers.<name>``, names its

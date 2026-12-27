@@ -1,9 +1,9 @@
 """Install logic for the zed harness adapter.
 
-Materializes the Apothem Zed rules surface into the operator-supplied
+Materializes the Apothem Zed rules surface into the user-supplied
 project root. Zed reads project instructions from the first file it finds
 in a fixed priority list, and ``.rules`` is first in that list (per
-https://zed.dev/docs/ai/instructions, retrieved 2026-10-02). Zed now names
+https://zed.dev/docs/ai/instructions, retrieved 2026-10-02). Zed names
 ``AGENTS.md`` its primary instruction file and keeps project ``.rules`` as a
 supported compatibility file. The global ``~/.config/zed/AGENTS.md`` target
 is excluded because Apothem targets the current project surface.
@@ -13,8 +13,8 @@ lower-priority file (``AGENTS.md``, ``CLAUDE.md``,
 ``.github/copilot-instructions.md`` and the rest of the list) from Zed. The
 install never edits those files; it reports the hidden file in an
 ``instruction_shadowing`` warning whenever ``.rules`` carries nothing but the
-Apothem managed block and the hidden file holds operator text, so the
-operator can copy the instructions they need into ``.rules`` outside the
+Apothem managed block and the hidden file holds user text, so the
+user can copy the instructions they need into ``.rules`` outside the
 block.
 
 The propagation contract is declared in the canonical manifest at
@@ -25,7 +25,7 @@ install the skills in ``~/.agents/skills/`` and the rules and templates corpus i
 ``~/.config/apothem/``) and applied by the shared driver at
 ``apothem.harnesses._shared.install_driver``, which backs up any
 pre-existing ``.rules`` before replace. The ``${PROJECT_ROOT}``
-placeholder is substituted with the operator-supplied ``--project
+placeholder is substituted with the user-supplied ``--project
 <path>`` value the CLI threads through; absence of ``--project`` is
 rejected upstream at ``apothem.cli._materialize`` via the
 ``requires_project`` opt-in. The ``${USER_HOME}`` placeholder is the user home, and
@@ -77,13 +77,13 @@ def _has_operator_text(path: Path) -> bool:
     """Return True when *path* is a file with text outside the Apothem block.
 
     A file that holds only an Apothem managed block (another adapter's anchor,
-    such as the Kimi Code ``AGENTS.md``) carries no operator instructions, so
+    such as the Kimi Code ``AGENTS.md``) carries no user instructions, so
     hiding it from Zed loses nothing.
     """
     if not path.is_file():
         return False
     try:
-        # A byte order mark some editors save is not text of the operator's.
+        # A byte order mark some editors save is not text of the user's.
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
         return False
@@ -95,11 +95,11 @@ def _shadowing_warning(
 ) -> MaterializationResult | None:
     """Return the warning for lower-priority instruction files ``.rules`` hides.
 
-    Returns ``None`` when no lower-priority file in *project* holds operator
+    Returns ``None`` when no lower-priority file in *project* holds user
     text. The message names the file Zed read before the install: ``.rules``
     when *rules_present* says the project already had one, whatever it held,
     otherwise the first lower-priority file present. It then names every
-    lower-priority file whose operator text ``.rules`` hides.
+    lower-priority file whose user text ``.rules`` hides.
     """
     hidden = [
         name

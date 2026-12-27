@@ -181,9 +181,9 @@ def test_uninstall_noop_when_not_installed(
 def test_uninstall_strips_block_and_keeps_operator_prose(
     adapter: AntigravityAdapter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Surgical uninstall: install the GEMINI.md managed block over operator
-    # prose, uninstall, and assert the operator prose survives, the Apothem block
-    # is removed, and no whole-file .bak sibling is left beside the operator file.
+    # Surgical uninstall: install the GEMINI.md managed block over user
+    # prose, uninstall, and assert the user prose survives, the Apothem block
+    # is removed, and no whole-file .bak sibling is left beside the user file.
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", tmp_path / "apothem-backups")
     # The manifest target is ${HARNESS_ROOT}/GEMINI.md and the harness root is
     # output_path.parent, so name the output file GEMINI.md so they coincide.
@@ -380,8 +380,8 @@ def test_a_link_between_the_plugin_folders_keeps_the_live_plugin(
 ) -> None:
     # The old plugins folder is a link onto the live one (a junction on
     # Windows), so the stale path `antigravity-cli/plugins/apothem` names the
-    # live plugin. The sweep must not back it up and remove it, and an
-    # operator's own file in it stays.
+    # live plugin. The sweep must not back it up and remove it, and a
+    # user's own file in it stays.
     adapter.install({})
     plugin = _link_old_plugins_folder_to_the_new_one(gemini)
     own = plugin / "skills" / "my-own" / "SKILL.md"
@@ -399,7 +399,7 @@ def test_a_link_between_the_plugin_folders_keeps_the_live_plugin(
 
     removed = adapter.uninstall()
 
-    # Uninstall removes Apothem's files from the plugin, not the operator's,
+    # Uninstall removes Apothem's files from the plugin, not the user's,
     # and says the link it kept stays behind.
     assert own.is_file()
     assert not (plugin / "plugin.json").exists()
@@ -436,7 +436,7 @@ def _uninstall_json() -> tuple[int, dict]:  # type: ignore[type-arg]
 def test_an_old_folder_behind_a_dotfiles_link_lets_uninstall_finish(
     adapter: AntigravityAdapter, gemini: Path, tmp_path: Path
 ) -> None:
-    # ~/.gemini/antigravity-cli/plugins is the operator's link to a dotfiles
+    # ~/.gemini/antigravity-cli/plugins is the user's link to a dotfiles
     # folder. The old plugin path is reached through it, so it is kept with a
     # warning, and the uninstall completes instead of failing for good.
     adapter.install({})

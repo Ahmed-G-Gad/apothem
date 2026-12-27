@@ -4,7 +4,7 @@ Why this enforcement exists. The code-craft rule M13.1 forbids commented-
 out source code: source control is the canonical archive. Why-not-what
 comments are welcome; disabled logic is not. The pre-emission gate's
 mechanical bar 13 (M13 code craft) catches multi-line runs of comment-prefixed lines that
-contain code-shaped tokens and surfaces each block so the operator
+contain code-shaped tokens and surfaces each block so the user
 restores the code or deletes the dead block.
 
 Detection: a per-language comment-prefix table identifies the prefix; the
@@ -49,7 +49,7 @@ class CommentPrefix:
 # Per-language line-comment prefixes. The set covers the languages the
 # host project commonly emits (Python, shell, YAML, TOML use `#`; the
 # C-family languages and JavaScript use `//`). The label is the language
-# name shown in the finding so the operator can route the cleanup.
+# name shown in the finding so the user can route the cleanup.
 COMMENT_PREFIXES: Final[tuple[CommentPrefix, ...]] = (
     CommentPrefix(
         "hash-prefix (Python / shell / YAML / TOML / Ruby)",

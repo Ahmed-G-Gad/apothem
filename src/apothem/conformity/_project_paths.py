@@ -97,7 +97,7 @@ def is_link(info: os.stat_result) -> bool:
 # Skip log
 
 _skip_root: Path | None = None
-# Other spellings of a root, such as the path the operator typed before it was
+# Other spellings of a root, such as the path the user typed before it was
 # resolved, mapped to the resolved root; see :func:`note_root_spelling`.
 _root_spellings: dict[Path, Path] = {}
 
@@ -158,14 +158,14 @@ def _note_used(path: Path) -> None:
 
 
 def note_root_spelling(typed: Path, resolved: Path) -> None:
-    """Record that *typed*, an absolute path the operator gave, is *resolved*.
+    """Record that *typed*, an absolute path the user gave, is *resolved*.
 
     The command-line entry calls this (through ``parse_root_args``) so that an
     absolute link written through the root as typed, before links above it were
     resolved, still counts as inside the project.
 
     Args:
-        typed: The absolute path the operator gave.
+        typed: The absolute path the user gave.
         resolved: The same folder with every link followed.
     """
     _root_spellings.clear()

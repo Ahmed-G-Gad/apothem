@@ -18,7 +18,7 @@ This module migrates an existing install non-destructively:
   pre-migration state is always recoverable.
 
 The migration is **idempotent**: re-running it on an already-migrated tree
-finds no legacy sources and reports a no-op. It never deletes operator data
+finds no legacy sources and reports a no-op. It never deletes user data
 without a backup, and never overwrites a conflicting record.
 """
 
@@ -167,7 +167,7 @@ def legacy_plans_blocked(base: Path) -> bool:
 
     The migration moves ``<base>/.plans`` only into an absent or empty
     ``<base>/.apothem/plans``; it never merges two plans trees. When both hold
-    content, the legacy tree stays where it is and the operator merges it by
+    content, the legacy tree stays where it is and the user merges it by
     hand, so a caller reports that instead of "nothing to migrate".
 
     Args:
@@ -239,7 +239,7 @@ def _merge_learning(legacy: LearningStore, shared: LearningStore) -> int:
             continue
         # Append ungated rather than through capture(): the opt-in gate governs
         # NEW signals, not the migration of already-captured ones, so a
-        # flag-off operator does not lose previously-captured data.
+        # flag-off user does not lose the signals it has.
         shared.append_signal(signal)
         seen.add(identity)
         merged += 1
@@ -306,11 +306,9 @@ def migrate_workspace(
             constant instead. Accepting a custom name would therefore read the
             legacy homes from ``.apothem/`` while merging them into the named
             tree: the wrong source, in code that moves and deletes a user's
-            records. Refusing is the honest behaviour until discovery is
-            threaded through too. Nothing passes a non-default today, so this
-            raise is unreachable from the shipped CLI; it exists to stop the
-            trap closing when the profile's ``workspace.directory_name`` is
-            eventually wired to this call.
+            records. The CLI passes no other name, so it never raises this. The
+            check is for a caller that hands over the profile's
+            ``workspace.directory_name``.
     """
     if not base.is_dir():
         raise WorkspaceMigrationError(f"base directory does not exist: {base}")
@@ -374,7 +372,7 @@ def migrate_workspace(
         shutil.rmtree(home_dir, ignore_errors=True)
         # `ignore_errors` keeps a locked or permission-denied tree from aborting
         # a migration whose records are already safe, but it also hides the
-        # leftover. Report it: silence would leave the operator believing the
+        # leftover. Report it: silence would leave the user believing the
         # legacy home is gone while the next run rediscovers it.
         if home_dir.exists():
             outcome.notes.append(

@@ -12,7 +12,7 @@ own (``.env``, ``auth.json``, ``SOUL.md``, ``state.db``, ``memories/``,
 ``sessions/``, ``logs/``; https://hermesagent.com/docs/user-guide/configuration).
 So the install goes only when nothing but Apothem's own files is there (see
 :func:`_signs_of_use`); otherwise all of it stays, with a warning.
-Anywhere else ``~/.hermes`` can be a home the operator chose, and it is left alone.
+Anywhere else ``~/.hermes`` can be a home the user chose, and it is left alone.
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ def _only_apothems(config: Path, target: install_ledger.LedgerTarget) -> bool:
     """Return True when *config* holds only what the install recorded in *target*.
 
     A record from before Apothem recorded its entries cannot show that, and
-    neither can a file with comments of the operator's.
+    neither can a file with comments of the user's.
     """
     if target.owned is None:
         return False

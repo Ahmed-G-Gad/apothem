@@ -40,7 +40,7 @@ agent_memory_surface: "n/a"
 # tests/unit/test_conversion_losses.py for the value vocabulary). Markdown
 # commands carry description only. Agents carry their denied tools as
 # permission deny rules; the tool grant is dropped, because OpenCode allows
-# every tool by default and an allow rule would only override the operator's
+# every tool by default and an allow rule would only override the user's
 # stricter rules and the ask before reading .env files.
 conversion_losses:
   commands:

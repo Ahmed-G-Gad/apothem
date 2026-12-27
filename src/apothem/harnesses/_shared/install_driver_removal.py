@@ -50,11 +50,11 @@ def _remove_apothem_hook_handlers(
 ) -> object:
     """Strip Apothem hook handlers from one hooks event's matcher list.
 
-    The inverse of :func:`_merge_hooks` for a single event: walks the operator's
+    The inverse of :func:`_merge_hooks` for a single event: walks the user's
     matcher entries, drops every handler :func:`is_apothem_hook` recognizes, and
     drops a matcher entry once its ``hooks`` list is emptied (an empty-hooks
     matcher entry is meaningless — an Apothem matcher's sibling attributes such as
-    ``sequential`` go with it). An operator-authored handler under any matcher
+    ``sequential`` go with it). A user-authored handler under any matcher
     survives, keeping that matcher entry alive. Returns :data:`_REMOVE_KEY` when
     no matcher entry survives, so the caller drops the ``hooks`` event entirely.
     """
@@ -94,10 +94,10 @@ def _remove_apothem_hooks(
     harness_root: Path | None = None,
     project_scope: bool = False,
 ) -> object:
-    """Strip Apothem-managed handlers from an operator ``hooks`` object.
+    """Strip Apothem-managed handlers from a user ``hooks`` object.
 
     Each event the template contributed is filtered through
-    :func:`_remove_apothem_hook_handlers`; an event the operator added that the
+    :func:`_remove_apothem_hook_handlers`; an event the user added that the
     template never wrote is preserved untouched. Returns :data:`_REMOVE_KEY` when
     the resulting hooks object is empty, so the parent drops the key.
     """
@@ -123,13 +123,13 @@ def _remove_apothem_hooks(
 def _remove_apothem_list_items(
     existing: list[object], template: list[object]
 ) -> object:
-    """Drop the items the template contributed from an operator list.
+    """Drop the items the template contributed from a user list.
 
-    Removes one occurrence per template item (operator-added entries and
-    operator duplicates beyond the template's count survive). Returns
-    :data:`_REMOVE_KEY` only when the operator list is left empty *and* the
-    template list was non-empty — an operator who kept an Apothem list key but
-    emptied it of operator content carried only Apothem items, so the key goes.
+    Removes one occurrence per template item (user-added entries and
+    user duplicates beyond the template's count survive). Returns
+    :data:`_REMOVE_KEY` only when the user list is left empty *and* the
+    template list was non-empty — a user who kept an Apothem list key but
+    emptied it of user content carried only Apothem items, so the key goes.
     """
     remaining = list(existing)
     for item in template:
@@ -150,12 +150,12 @@ def _remove_apothem_values(
     """Return *existing* with Apothem's *template* contribution removed.
 
     The structural inverse of the install-side overlay merge. Recurses through
-    mappings: a key whose operator value equals the template value is removed
-    (it was purely Apothem's); a key the operator overrode to a different value
+    mappings: a key whose user value equals the template value is removed
+    (it was purely Apothem's); a key the user overrode to a different value
     or added beyond the template is kept; nested mappings recurse; ``hooks`` is
     handled by the dedicated handler-aware stripper; list-valued keys drop the
-    template-contributed items and keep operator-added ones. Returns
-    :data:`_REMOVE_KEY` when a mapping is emptied of all operator content so the
+    template-contributed items and keep user-added ones. Returns
+    :data:`_REMOVE_KEY` when a mapping is emptied of all user content so the
     parent drops the key. Non-mapping *existing* is returned unchanged (the
     caller decides container-level deletion).
     """
@@ -164,7 +164,7 @@ def _remove_apothem_values(
     result: dict[str, object] = {}
     for key, value in existing.items():
         if key not in template:
-            # Operator-added key absent from the Apothem template: always kept.
+            # User-added key absent from the Apothem template: always kept.
             result[key] = value
             continue
         template_value = template[key]
@@ -200,7 +200,7 @@ def _remove_apothem_values(
         if value == template_value:
             # Purely Apothem's contribution: drop it.
             continue
-        # Operator overrode the value: keep the operator's version.
+        # User overrode the value: keep the user's version.
         result[key] = value
     if not result:
         return _REMOVE_KEY
@@ -210,13 +210,13 @@ def _remove_apothem_values(
 def _drop_owned_top_keys(
     operator: dict[str, object], apothem_keys: frozenset[str]
 ) -> dict[str, object]:
-    """Drop the *apothem_keys* top-level keys Apothem fully owns from *operator*.
+    """Drop the *apothem_keys* top-level keys Apothem fully owns from *user*.
 
     Profile-derived materializer keys (hermes ``auxiliary``, qwen ``mcpServers``)
-    carry operator-data-shaped values the empty-profile template cannot
+    carry user-data-shaped values the empty-profile template cannot
     reproduce, so the structured value match never recognizes them. The adapter
     declares the top-level namespaces it fully owns; those are removed wholesale
-    here, while every other operator key flows on to the value-level recursion.
+    here, while every other user key flows on to the value-level recursion.
     """
     return {key: value for key, value in operator.items() if key not in apothem_keys}
 
@@ -235,9 +235,9 @@ def _strip_apothem_json(
     Parses both documents, removes Apothem's recursive contribution (plus any
     *apothem_keys* top-level namespaces Apothem fully owns, and any *retired*
     entry an earlier release wrote, while it still holds that release's value),
-    and re-dumps the operator remainder. Returns ``None`` when the remainder is
+    and re-dumps the user remainder. Returns ``None`` when the remainder is
     an empty object (the file became Apothem-only and the caller should delete
-    it). Returns the operator text unchanged when either side is unparseable
+    it). Returns the user text unchanged when either side is unparseable
     JSON (never destroy content the merge inverse cannot reason about).
     """
     try:
@@ -273,12 +273,12 @@ def _strip_apothem_yaml(
     The YAML mirror of :func:`_strip_apothem_json`: parse both documents, remove
     Apothem's recursive contribution (plus any *apothem_keys* top-level
     namespaces Apothem fully owns, and any *retired* entry an earlier release
-    wrote, while it still holds that release's value), re-dump the operator
+    wrote, while it still holds that release's value), re-dump the user
     remainder. Returns
-    ``None`` when the remainder is empty (delete) and the operator text unchanged
+    ``None`` when the remainder is empty (delete) and the user text unchanged
     when either side is unparseable (never destroy what the inverse cannot map).
     PyYAML round-trips values, not comments, so a managed header comment is not
-    reproduced — operator value keys are what survive. *retired* entries are
+    reproduced — user value keys are what survive. *retired* entries are
     removed first, as in :func:`_strip_apothem_json`.
     """
     try:
@@ -289,8 +289,8 @@ def _strip_apothem_yaml(
     if operator is None:
         # yaml.safe_load maps an empty OR a comment-only document to None.
         # Apothem only ever contributes value keys, never bare comments, so a
-        # document that still carries text (operator comments) is pure operator
-        # content — preserve it. Delete only when the document is genuinely
+        # document that still carries text (user comments) is pure user
+        # content — preserve it. Delete only when the document is
         # empty, mirroring _strip_apothem_json's "never destroy content the
         # inverse cannot reason about" contract.
         return None if not operator_text.strip() else operator_text
@@ -325,10 +325,10 @@ def _plain_file_remainder(
     unedited template: an exact copy of the rendered *template_text*, or a copy
     whose digest (see :func:`apothem.lib.propagation.text_digest`) is one an
     earlier release shipped (*earlier_digests*). Anything else is the
-    operator's and stays whole.
+    user's and stays whole.
 
     An earlier release's copy needs an install record that does not say the
-    operator placed it: with no record (never installed here, already
+    user placed it: with no record (never installed here, already
     uninstalled, or a lost ledger) nothing shows Apothem wrote that copy, so it
     stays. An exact copy of the current template is still deleted without a
     record, as before.
@@ -364,25 +364,25 @@ def _surgical_remove_from_target(
 
     - ``sentinel_merge`` anchors: strip the managed block via
       :func:`without_block`; delete when the remainder is whitespace-only,
-      else atomic-rewrite the operator prose. A BEGIN marker with no END after
+      else atomic-rewrite the user prose. A BEGIN marker with no END after
       it is a warning, and the file is left as it is. So is a file whose
       marker pairs no rule can place (see :func:`unclear_block_warning`) while
       an install record lists it, and, record or not, one where rule 3 fired
       (a BEGIN marker outside code whose END marker reads as code, with
       another pair after it).
     - ``.json`` / ``.yaml`` / ``.yml`` targets: remove only Apothem's keys/hooks
-      via the recursive structured stripper (operator-added/overridden keys
+      via the recursive structured stripper (user-added/overridden keys
       survive), plus any *apothem_keys* top-level namespaces Apothem fully owns;
       delete when the remainder is empty, else atomic-rewrite.
     - Any other suffix: delete when Apothem created the file and its content
       still equals the rendered template or a copy an earlier release shipped
       (one of *earlier_digests*); otherwise leave it in place (never destroy
-      unrecognized operator content) — the backup already captured it.
+      unrecognized user content) — the backup already captured it.
 
     When *recorded* (the target's entry in the current install record) carries
     the entries Apothem owns in a JSON / YAML target, exactly those are removed
     (plus Apothem's hook handlers, by path) instead of every value equal to the
-    template: an operator entry that happens to equal one of Apothem's own
+    template: a user entry that happens to equal one of Apothem's own
     survives. A file Apothem did not create is never deleted.
 
     *retired* lists entries an earlier release wrote at a location the adapter
@@ -479,8 +479,8 @@ def _surgical_remove_from_target(
             project_scope=project_scope,
         )
     else:
-        # Unrecognized operator content: only delete an unedited template copy
-        # Apothem itself created (an operator's own copy is left alone).
+        # Unrecognized user content: only delete an unedited template copy
+        # Apothem itself created (a user's own copy is left alone).
         remainder = _plain_file_remainder(
             existing,
             template_text,
@@ -489,7 +489,7 @@ def _surgical_remove_from_target(
         )
     if remainder is None and suffix == ".json" and not _is_plain_json(existing):
         # Only Apothem's keys were left, but the file still carries the
-        # operator's comments or other JSON5 syntax: deleting it would lose them.
+        # user's comments or other JSON5 syntax: deleting it would lose them.
         result = _result(
             "skipped",
             "surgical_uninstall",

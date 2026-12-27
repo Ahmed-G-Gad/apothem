@@ -24,7 +24,7 @@ and pointed the second into the temp tree. A developer who never sets
 one more test runs the two checks again in a child pytest started with both
 variables set to a developer's own folders.
 
-Those roots are the ones that exist today. The last tests look for any other:
+The last tests look for any other root:
 the same fixture scans the ``apothem`` modules the process holds for a
 module-level path that still names the home the process started with, so a root
 added later fails here until it is redirected in ``_isolate_session_home`` or

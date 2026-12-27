@@ -2,10 +2,9 @@
 
 These tests turn ``src/apothem/benchmarks/bench_*`` from a one-shot audit into
 a release-gating regression baseline (per the per-class budgets in
-``rules/performance-discipline.md``). The drivers previously resolved their
-measurement targets against a mis-computed repository root, so a missing target
-silently produced a sub-budget reading from a process that never ran the real
-code — a false PASS. The guards here:
+``rules/performance-discipline.md``). A driver whose target does not exist reads a
+time far under its budget from a process that never ran the real code, which is a
+false PASS. The guards here:
 
 * target-resolution: each driver's resolved target constant points at a real
   on-disk file/directory;
@@ -99,7 +98,7 @@ class TestTargetResolution:
 
 @pytest.mark.benchmark
 class TestDriversMeasureAndGate:
-    """Each driver genuinely measures and reports a within-budget pass.
+    """Each driver takes a real measurement and reports a within-budget pass.
 
     Marked ``benchmark``: these drivers spawn real subprocesses and assert
     against wall-clock budgets, so a loaded CI runner can deselect them with
@@ -127,8 +126,8 @@ class TestDriversMeasureAndGate:
         assert chain["median_sum_ms"] > 0
         # The benchmark writes a benign app.py. The dependency guard speaks
         # only when a write targets a manifest or lockfile, so a real run of
-        # the registered chain injects nothing for this payload: the benign
-        # cost the guard-precision change set out to remove.
+        # the registered chain injects nothing for this payload: a benign
+        # write must cost nothing.
         assert chain["injected_chars"] == 0
 
     def test_bench_validate_ecosystem_passes_within_budget(self) -> None:

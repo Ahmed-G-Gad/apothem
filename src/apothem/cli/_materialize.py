@@ -412,7 +412,7 @@ def _disclose_blast_radius(
     """Disclose where a multi-harness install writes; confirm home-rooted writes.
 
     An ``all`` install fans out into mixed scopes: project-scope adapters write
-    under --project, but user-scope adapters write under the operator's real
+    under --project, but user-scope adapters write under the user's real
     home directory, a surprise worth disclosing before any byte is written.
     The grouped preview prints in plain mode. Besides the project files and the
     home-rooted adapters it lists the shared user-home folders the project-scope
@@ -696,7 +696,7 @@ def _print_harness_outcome(
     con = run.con
     for advisory in shared_advisories:
         con.print(f"[yellow]Note:[/] {harness_id} - {escape(str(advisory['message']))}")
-    # Paths and adapter-produced messages are operator/user data, not
+    # Paths and adapter-produced messages are user/user data, not
     # trusted markup: a bracketed path segment would otherwise crash
     # or restyle the Rich rendering.
     if materialization is not None and materialization.warnings:
@@ -704,7 +704,7 @@ def _print_harness_outcome(
             run.con, harness_id, materialization, verbose=run.verbose
         )
     if materialization is not None:
-        # A line the operator needs on a normal run, carried by a result with
+        # A line the user needs on a normal run, carried by a result with
         # a normal outcome so it stays out of the JSON warnings array.
         for result in materialization.results:
             notice = result.detail.get(NOTICE)

@@ -8,7 +8,7 @@ on success. The smoke-install validator catches three failure classes
 without touching the host's environment: (a) script absent at the
 canonical path, (b) script lacks the strict-mode preamble that prevents
 silent error swallowing, (c) script lacks an obvious help / usage
-surface that would let an operator inspect prerequisites before piping
+surface that would let a user inspect prerequisites before piping
 to a shell.
 
 Detection strategy. The validator inspects the on-disk shape of the
@@ -49,7 +49,7 @@ POWERSHELL_STRICT_FRAGMENTS: Final[tuple[str, ...]] = (
 )
 
 # Help / usage indicators. A script missing both is a finding because
-# the operator cannot inspect prerequisites before piping to a shell.
+# the user cannot inspect prerequisites before piping to a shell.
 HELP_INDICATORS: Final[tuple[str, ...]] = (
     "--help",
     "-h",

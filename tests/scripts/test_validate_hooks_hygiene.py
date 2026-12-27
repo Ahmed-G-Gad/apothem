@@ -82,7 +82,7 @@ def test_rogue_shell_file_fails(tmp_path: Path, reporter: Reporter) -> None:
 def test_retired_powershell_bootstrap_is_rogue(
     tmp_path: Path, reporter: Reporter
 ) -> None:
-    """No shipped hook configuration ran bootstrap.ps1, so it was removed."""
+    """No shipped hook configuration runs bootstrap.ps1, so one that is there is rogue."""
     _scaffold(tmp_path)
     (tmp_path / "hooks" / "lib" / "bootstrap.ps1").write_text(
         "Write-Host stub\n", encoding="utf-8"

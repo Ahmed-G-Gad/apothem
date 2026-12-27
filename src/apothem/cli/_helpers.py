@@ -96,7 +96,7 @@ def _status_for_exit_code(exit_code: int) -> str:
 
 
 class _CliUserError(Exception):
-    """Expected operator-facing CLI failure."""
+    """Expected user-facing CLI failure."""
 
     def __init__(
         self,
@@ -159,7 +159,7 @@ class _Adapter(Protocol):
 
     @property
     def name(self) -> str:
-        """The adapter's registry key, as the operator types it on the CLI."""
+        """The adapter's registry key, as the user types it on the CLI."""
         ...
 
     @property
@@ -194,7 +194,7 @@ class _Adapter(Protocol):
     # that materialize into a project root rather than a user-scope
     # configuration root declare ``requires_project = True`` and accept
     # an optional ``project: Path | None`` keyword argument on their
-    # lifecycle methods. The CLI threads the operator-supplied
+    # lifecycle methods. The CLI threads the user-supplied
     # ``--project <path>`` value through ``_materialize`` and routes it
     # to the adapter only when the adapter's signature accepts it (via
     # ``_invoke_with_project`` introspection).
@@ -217,7 +217,7 @@ def _adapter_resolve_output_path(adapter: _Adapter, project: Path | None) -> Pat
 
     Project-scope adapters expose a ``resolve_output_path(project)``
     method whose return is the concrete on-disk target under the
-    operator-supplied project root. Adapters without that method fall
+    user-supplied project root. Adapters without that method fall
     back to the static ``output_path`` property — appropriate for
     user-scope adapters whose target is determined by the harness's
     home-rooted configuration directory.
@@ -270,7 +270,7 @@ def _partition_blast_radius(
     """Split adapter targets into (under-project, outside-project/home-rooted).
 
     Project-scope adapters materialize under the supplied ``--project`` root;
-    user-scope adapters materialize under the operator's real home directory,
+    user-scope adapters materialize under the user's real home directory,
     i.e. outside that root. The partition is by concrete on-disk containment so
     the disclosure stays truthful even if a home target happens to fall inside
     an unusual project root.
@@ -440,7 +440,7 @@ def _invoke_with_project(
     ``install(self, profile)`` / ``uninstall(self)`` and do not accept
     a ``project`` parameter. Project-scope adapters declare
     ``install(self, profile, project=None)`` and similar. Introspection
-    via ``inspect.signature`` lets the CLI thread the operator-supplied
+    via ``inspect.signature`` lets the CLI thread the user-supplied
     project root to the adapters that consume it without breaking the
     older signatures.
     """
@@ -487,7 +487,7 @@ def _complete_harness(
     """Shell-completion callback for the ``--harness`` option.
 
     Offers every registered public harness id plus the batch token ``all``,
-    filtered to those beginning with the operator's partial input. The
+    filtered to those beginning with the user's partial input. The
     candidate set is the static registry's public-id form (e.g. ``claude-code``),
     so completion never drifts from the harnesses ``install``/``verify`` accept.
     """
@@ -513,7 +513,7 @@ def _refuse_profile_outside_home(profile_path: Path) -> None:
     ``~/.config/apothem/profile.yaml``, is refused when a link on it leads out
     of the home; a link that stays inside the home (a dotfiles folder) is
     followed. A path spelled outside the home, passed with ``--profile``, is
-    the operator naming that place and is written as before. A profile file
+    the user naming that place and is written as before. A profile file
     that is itself a link out of the home (a dotfiles file on another drive)
     is refused the same way. Every profile write is checked: creating the
     starter profile, ``profile set`` and ``profile init --force`` over an
@@ -710,7 +710,7 @@ def _format_error_plain(
     profile_path: Path | None = None,
     batch_files: list[str] | None = None,
 ) -> str:
-    """Format an expected error with the diagnostic fields operators need.
+    """Format an expected error with the diagnostic fields users need.
 
     *batch_files* is what the whole run left written. The files of the
     harnesses that finished before the error are counted, not listed: the
@@ -1081,7 +1081,7 @@ def _profile_scaffold_text() -> str:
 
 
 def _resolve_project_root(project: str | None) -> Path | None:
-    """Resolve operator-supplied ``--project`` value to an absolute path."""
+    """Resolve user-supplied ``--project`` value to an absolute path."""
     if project is None:
         return None
     project_root = Path(project).expanduser().resolve(strict=False)
@@ -1231,7 +1231,7 @@ def _harness_roots(
     The shared ``install_driver`` seams (``run_install`` / ``check_fidelity``)
     take a user-scope ``harness_root`` (the home-rooted configuration directory)
     XOR a project-scope ``project_root``. Project-scope adapters thread the
-    operator-supplied ``--project`` value; user-scope adapters resolve their
+    user-supplied ``--project`` value; user-scope adapters resolve their
     home root from the adapter's static ``output_path`` (see
     :func:`_adapter_harness_root`).
     """
@@ -1314,7 +1314,7 @@ def _materialization_error(
     """Convert a materialization exception to the CLI diagnostic contract.
 
     A result that carries its own structured ``code`` / ``fix`` in ``detail``
-    (for example ``config.unparseable`` for an operator config the install
+    (for example ``config.unparseable`` for a user config the install
     refuses to rewrite) surfaces those instead of the generic pair; a link
     refusal names the link (see ``link_refusal_reason_and_fix``). The reason
     always names the file.

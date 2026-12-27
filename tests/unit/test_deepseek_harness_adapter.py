@@ -129,7 +129,7 @@ def test_install_accepts_empty_profile(
 
 
 def test_install_writes_no_cordis_patch(installed: Path) -> None:
-    """The MCP and plugin rows in ``cordis.patch.yml`` stay the operator's."""
+    """The MCP and plugin rows in ``cordis.patch.yml`` stay the user's."""
     assert not (installed / "cordis.patch.yml").exists()
 
 

@@ -4,7 +4,7 @@ Every install pass appends one self-contained JSON record to
 ``~/.apothem/state/<harness>/ledger.jsonl`` describing exactly what was written
 (per-target path, install mode, ownership class, and backup reference). Uninstall
 and rollback read the latest record rather than re-deriving intent from the live
-manifest, so manifest drift after install cannot strand or over-remove operator
+manifest, so manifest drift after install cannot strand or over-remove user
 files.
 
 Durability model (mirrors :mod:`apothem.lib.atomic_io`):
@@ -81,7 +81,7 @@ class LedgerError(ValueError):
 
     The ledger is the source of truth for uninstall and rollback, so a
     malformed record anywhere before the final line means the file was
-    corrupted or hand-edited — masking it could strand or over-remove operator
+    corrupted or hand-edited — masking it could strand or over-remove user
     files. Only the final line may legitimately be unparseable: a crash
     mid-append tears at most that one record.
     """
@@ -141,7 +141,7 @@ def _utc_now_iso() -> str:
 #: ``key``: a mapping key Apothem added with a scalar value (removed on
 #: uninstall while it still holds that value). ``item``: one list item Apothem
 #: appended. ``container``: a mapping or list Apothem created (removed on
-#: uninstall only once it is empty, so operator entries added to it survive).
+#: uninstall only once it is empty, so user entries added to it survive).
 OwnedKind = Literal["key", "item", "container"]
 
 #: The accepted owned-entry kinds, validated on construction.

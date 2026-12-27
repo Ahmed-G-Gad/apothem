@@ -2,12 +2,11 @@
 
 Regression guard for the ``restore_backup`` ``only_refs`` scoping. The backup
 timestamp slug is second-granular, so two install passes in the same second
-share a ``BACKUP_ROOT/<timestamp>/<harness>/`` set. The prior rollback restored
-the *whole* set by timestamp+harness, so rolling back one pass clobbered the
-files a sibling pass had backed up under the shared slug. ``_rollback_impl`` now
-passes the record's recorded ``backup_ref`` set as ``only_refs`` so the restore
-is scoped to exactly that record. ``only_refs=None`` preserves the legacy
-whole-set contract for any other caller.
+share a ``BACKUP_ROOT/<timestamp>/<harness>/`` set. Restoring the *whole* set by
+timestamp and harness would overwrite the files a sibling pass backed up under the
+shared slug. ``_rollback_impl`` passes the record's recorded ``backup_ref`` set as ``only_refs`` so the restore
+is scoped to exactly that record. ``only_refs=None`` restores the whole set, for
+any other caller.
 """
 
 from __future__ import annotations

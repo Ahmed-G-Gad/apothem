@@ -166,7 +166,7 @@ def test_install_warns_when_a_root_file_hides_the_block(
     message = str(warning.message)
     assert f"in this project it reads {hiding} and the Apothem block" in message
     assert f"move the text of {hiding} into .agents/AGENTS.md" in message
-    # The operator's file is never touched.
+    # The user's file is never touched.
     assert (project / hiding).read_text(encoding="utf-8") == "# Team instructions\n"
 
 
@@ -237,7 +237,7 @@ def test_install_is_silent_when_the_claude_folder_file_is_apothem_only(
 def test_install_is_silent_when_the_target_already_carries_operator_text(
     adapter: MuseCodeAdapter, project: Path
 ) -> None:
-    # An operator .agents/AGENTS.md already outranked .claude/CLAUDE.md.
+    # A user .agents/AGENTS.md already outranked .claude/CLAUDE.md.
     target = project / _ANCHOR
     target.parent.mkdir()
     target.write_text("# Operator notes\n", encoding="utf-8")

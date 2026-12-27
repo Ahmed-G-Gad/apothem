@@ -61,7 +61,7 @@ def write_bytes_atomically(path: Path, data: bytes) -> None:
     (0o600) — state written here is per-user and may carry profile-derived
     content, so it must not be created world-readable. When REPLACING an
     existing file, that file's prior permission bits are copied onto the temp
-    file before the replace, so an operator-chosen mode (e.g. a 0o644 shared
+    file before the replace, so a user-chosen mode (e.g. a 0o644 shared
     read) survives the rewrite. The copy is POSIX-effective; on Windows only
     the read-only bit is representable, which is harmless.
 
@@ -210,7 +210,7 @@ def _settle_torn_tail(path: Path) -> None:
     drop such a final line anyway. Any other final line is ended instead: a
     record that lost only its newline, which the readers return, or bytes
     that are not UTF-8, which are damage the readers report, so it is kept
-    for the operator to see.
+    for the user to see.
     """
     if not path.is_file():
         return

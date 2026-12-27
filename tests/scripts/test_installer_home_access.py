@@ -670,7 +670,7 @@ def test_a_group_name_holding_a_backslash_is_named_as_it_is(
 ) -> None:
     """A group from a Windows domain (winbind, sssd) can hold a backslash.
     The names reach awk through the environment, which keeps a backslash;
-    awk -v reads one as an escape, so \\t became a tab."""
+    awk -v would read one as an escape and turn \\t into a tab."""
     parent = _folder(tmp_path / "parent", PRIVATE_DIR)
     home = _folder(parent / "home", DEFAULT_DIR | stat.S_IWGRP)
     real = os.path.realpath(home)

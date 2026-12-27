@@ -86,7 +86,7 @@ def _rendered_template_text(
     ``${PROJECT_ROOT}`` tokens exactly as the install pass did, so the
     surgical uninstall can recognize Apothem's on-disk contribution
     byte-for-byte. Returns ``""`` when the source is absent (nothing for the
-    structured stripper to match — operator content is then preserved).
+    structured stripper to match — user content is then preserved).
     """
     src = resolve_source(entry.source)
     if not src.is_file():
@@ -375,7 +375,7 @@ def _remove_installed(
             handled.add(_path_text(target))
             continue
         # Tree/discovery surfaces are reversed child-by-child against the Apothem
-        # source enumeration so operator-authored siblings survive — a path list
+        # source enumeration so user-authored siblings survive — a path list
         # cannot express that, so these stay manifest+source-driven. A name the
         # install filters out of this folder (statuslines/__init__.py) was never
         # Apothem's to write, so a file of that name is the user's and stays.
@@ -443,7 +443,7 @@ def _remove_installed(
 
     # Remove the directories the installs since the last uninstall created,
     # now that their contents are gone — only the empty ones, deepest first, so
-    # a directory still holding operator content or another harness's data
+    # a directory still holding user content or another harness's data
     # stays. The user-level folders an install that has let go of them created
     # go the same way: tidy leaves them here when the boundary is the home.
     created = {Path(path) for install in active for path in install.created_dirs}
@@ -471,7 +471,7 @@ def build_plan(
     Each entry carries ``source`` (resolved on-disk path), ``target``
     (resolved against the supplied root), and ``mode``. When the relevant
     root is ``None`` the corresponding placeholder stays literal in the
-    target string so the operator sees the unresolved template form instead
+    target string so the user sees the unresolved template form instead
     of a misleading absolute path.
 
     Args:

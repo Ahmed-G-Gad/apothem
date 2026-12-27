@@ -7,7 +7,7 @@ https://docs.cline.bot/getting-started/config.md and
 https://docs.cline.bot/customization/cline-rules.md. A rule file with no
 frontmatter is always active, so the file carries none. The ``CLINE_DIR``
 environment variable replaces ``~/.cline/``, and the adapter follows it.
-Rule files the operator wrote in that folder are never touched: Apothem writes
+Rule files the user wrote in that folder are never touched: Apothem writes
 only its own ``apothem-rules.md``, and inside it only its managed block.
 
 The adapter's harness root is the Cline folder itself (``~/.cline`` or

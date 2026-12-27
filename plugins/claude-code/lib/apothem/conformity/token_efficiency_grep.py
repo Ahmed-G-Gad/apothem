@@ -6,7 +6,7 @@ to advance the artifact's purpose. Filler ("In this section, we will…"),
 throat-clearing ("Before diving in…"), restatement openers, and
 content-free qualifiers ("very", "quite", "rather", "fairly") consume
 tokens without carrying semantic load. The mechanical matcher surfaces
-each occurrence so the operator can either delete the phrase, replace it
+each occurrence so the user can either delete the phrase, replace it
 with substantive content, or — for qualifiers — substitute a measured
 form ("twice as fast" rather than "very fast").
 

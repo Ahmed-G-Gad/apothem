@@ -5,7 +5,7 @@ install registers Apothem's SessionStart and PostToolUse in the local override
 ``<project>/.devin/config.local.json`` and puts the dispatcher in the support tree
 under ``<project>/.apothem/support/windsurf/hooks/``. These tests drive the real
 manifest with the user home isolated per test (``tests/conftest.py``) and assert
-the exact bytes written, that the operator's own entries survive every step, that
+the exact bytes written, that the user's own entries survive every step, that
 an uninstall removes the Apothem handlers by what their command runs, with or
 without an install record, and that the SessionStart command is silent the second
 time it runs in one session.
@@ -264,7 +264,7 @@ def test_session_start_speaks_once_per_session(tmp_path: Path) -> None:
 
 
 def test_the_registered_commands_stay_silent_and_fail_open(tmp_path: Path) -> None:
-    # A hook that cannot read its input, or that an operator switched off, must
+    # A hook that cannot read its input, or that a user switched off, must
     # still exit 0 and say nothing Devin could mistake for a decision.
     project = _project(tmp_path)
     _adapter().install({}, project=project)
@@ -301,7 +301,7 @@ def test_the_registered_commands_stay_silent_and_fail_open(tmp_path: Path) -> No
         assert disabled.stdout == ""
 
 
-# The operator's entries
+# The user's entries
 
 
 def test_operator_hooks_and_keys_survive_install_update_and_uninstall(
@@ -314,7 +314,7 @@ def test_operator_hooks_and_keys_survive_install_update_and_uninstall(
     _adapter().install({}, project=project)
     merged = _load(project)
     assert merged["permissions"] == operator["permissions"]
-    # The operator's handler stays first under its (empty) matcher; Apothem's
+    # The user's handler stays first under its (empty) matcher; Apothem's
     # follows it.
     post = merged["hooks"]["PostToolUse"]
     assert len(post) == 1
@@ -332,7 +332,7 @@ def test_operator_hooks_and_keys_survive_install_update_and_uninstall(
     _adapter().uninstall(project=project)
     assert _load(project) == operator
     assert not _support(project).exists()
-    # The operator's file is restored to the keys it had; only whitespace may differ.
+    # The user's file is restored to the keys it had; only whitespace may differ.
     assert (
         original.decode("utf-8").split()
         == _config(project).read_text(encoding="utf-8").split()

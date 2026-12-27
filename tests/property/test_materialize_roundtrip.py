@@ -20,7 +20,7 @@ Input shaping: the profile normalizer (`_normalize_scalar`) strips and
 newline-normalizes the server name before it reaches the materializer, so the
 generated name excludes surrogates / control characters (categories Cs, Cc, the
 JSON/YAML-unsafe set) AND is constrained to survive `.strip()` (no leading or
-trailing whitespace). What remains is the genuine rendering surface: any
+trailing whitespace). What remains is the rendering surface: any
 escaping or encoding loss in the materializer is still caught.
 
 `derandomize=True` pins the inputs for deterministic CI runs; `deadline=None`

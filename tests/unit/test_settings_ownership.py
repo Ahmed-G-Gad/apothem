@@ -1,11 +1,11 @@
-"""Operator entries in shared settings files survive install and uninstall.
+"""User entries in shared settings files survive install and uninstall.
 
-Install merges Apothem's keys into settings files the operator also edits:
+Install merges Apothem's keys into settings files the user also edits:
 Claude Code's ``settings.json`` (permission lists), Qwen Code's
 ``settings.json`` and OpenCode's ``opencode.json`` (MCP server maps), and the
 Hermes ``config.yaml``. The merge records, in the install ledger, exactly which
-keys and list items Apothem added; uninstall removes only those. So an operator
-``permissions.deny`` rule, an operator MCP server, or an operator key that
+keys and list items Apothem added; uninstall removes only those. So a user
+``permissions.deny`` rule, a user MCP server, or a user key that
 happens to equal one of Apothem's own values is never dropped.
 """
 
@@ -113,7 +113,7 @@ def test_opencode_operator_mcp_and_schema_survive_uninstall(
     config = home / ".config" / "opencode" / "opencode.json"
     config.parent.mkdir(parents=True)
     seed = {
-        # Equal to the value Apothem writes, but the operator's own.
+        # Equal to the value Apothem writes, but the user's own.
         "$schema": "https://opencode.ai/config.json",
         "mcp": {"mine": {"type": "local", "command": ["my-server"]}},
     }

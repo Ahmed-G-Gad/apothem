@@ -3,7 +3,7 @@ drifts from the suite's recorded next pipeline stage.
 
 Why this validator exists. Plan-suite infrastructure files (``PROGRESS.md``,
 ``MASTER-PLAN.md``, ``MASTER-INDEX.md``, ``TRACE-MATRIX.md``) can close with a
-``## Recommended Next Step`` footer naming the pipeline stage the operator
+``## Recommended Next Step`` footer naming the pipeline stage the user
 should run next (e.g. "Run ``/plan-design``"). The ``recommend-next-step``
 matcher only scopes ``commands/``, ``skills/``, and ``phases/`` artifacts, and
 the per-write gate short-circuits ``.plans/`` paths, so nothing mechanically
@@ -73,7 +73,7 @@ STRICT_FLAG: Final[str] = "--strict"
 
 # The plan-suite root directory, relative to the inspected project root. The
 # sole canonical project-local plans location is the shared ``.apothem/plans``;
-# a legacy ``.plans`` tree is no longer canonical — operators upgrade it via
+# a legacy ``.plans`` tree is no longer canonical — users upgrade it via
 # ``apothem migrate-workspace``.
 APOTHEM_PLANS_RELPATH: Final[tuple[str, str]] = (".apothem", "plans")
 

@@ -47,7 +47,7 @@ Aggregate ceiling. The always-on set is small by decision: four core rules
 plus the rule index. Its loaded size is therefore held to a byte ceiling
 (``MAX_ALWAYS_ON_LOADED_BYTES``), and the index file to its own
 (``MAX_INDEX_LOADED_BYTES``). Both apply when the matcher is pointed at the
-shipped rules directory itself: an installed tree also holds the operator's own
+shipped rules directory itself: an installed tree also holds the user's own
 rule files, which this ceiling does not govern. The report names the aggregate
 ceiling under ``always-on-ceiling-bytes``; directory mode returns FAIL when the
 aggregate or the index file is over its ceiling. The per-write ``check()`` entry
@@ -62,8 +62,8 @@ Verdict matrix.
          pass the gate.
   FAIL — the substantive word count exceeds MAX_SUBSTANTIVE_WORDS;
          the rule must be decomposed into a path-filtered companion
-         sub-rule with the parent body retaining only load-bearing
-         anchors plus the `(Companion Sub-Rule Anchor)` pointer.
+         sub-rule with the parent body keeping only the rules that
+         always apply plus the `(Companion Sub-Rule Anchor)` pointer.
   FAIL — directory mode only: the loaded always-on set exceeds
          MAX_ALWAYS_ON_LOADED_BYTES, or the rule index exceeds
          MAX_INDEX_LOADED_BYTES.
@@ -79,7 +79,7 @@ globs match every Markdown or source file shows up here even though the body
 budget and the always-on ceiling never see it. Ordinary file reads, instruction
 anchor reads (``CLAUDE.md``, ``AGENTS.md``) and documentation reads each have
 their own ceiling; the anchor and documentation ceilings sit just above what
-those reads load today, so they stop growth without cutting it.
+those reads load, so they stop growth without cutting it.
 
 Invocation. The matcher accepts either a single rule path on argv, a
 directory (recurses over `*.md`), or `--stdin` reading the

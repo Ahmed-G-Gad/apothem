@@ -699,7 +699,7 @@ def _kept_by_rollback(
     """Return a warning for each path the rollback kept because it is not Apothem's.
 
     A file the install created that has changed since, or a file of the
-    operator's in a folder it created, stays; each such target, and each
+    user's in a folder it created, stays; each such target, and each
     folder that keeps such files, gets one warning.
     """
     whole = [

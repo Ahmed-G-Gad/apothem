@@ -2,10 +2,9 @@
 
 Why this guard exists. A docs link with a ``#fragment`` only scrolls when the
 page it opens has a heading with that id; otherwise the page opens at the top
-with no error. On translated pages that went wrong 252 times, because Fumadocs
-slugs each page's headings from that page's own text and the links carried the
-translated id of a page the site served in English. Translated pages now link
-across pages by the English id, and the site maps it onto the translated
+with no error. Fumadocs slugs each page's headings from that page's own text, so a
+link that carries the translated id does not land on a page the site serves in
+English. Translated pages therefore link across pages by the English id, and the site maps it onto the translated
 heading by position (``site/components/localized-link.tsx``). This test reads
 every page under ``site/content/docs`` with ``scripts/dev/check_site_anchor_links.py``
 and fails on any anchored link that would not land, any translation that
@@ -54,7 +53,7 @@ def test_every_anchored_link_lands_on_a_heading_id() -> None:
         "Run `python scripts/dev/check_site_anchor_links.py` for the full list."
     )
     # With no findings, some translated page's link opens a translation: if none
-    # did, the site would no longer keep readers in their language.
+    # did, the site would not keep readers in their language.
     assert counts["localized"] > 0, (
         "no anchored link on a translated page opens a translation"
     )

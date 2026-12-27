@@ -67,9 +67,9 @@ def _add_operator_skill(project: Path) -> Path:
 
 
 def _add_same_name_skill(project: Path) -> tuple[str, Path]:
-    """Add an operator skill that shares its name with an Apothem skill.
+    """Add a user skill that shares its name with an Apothem skill.
 
-    The operator skill carries a file of its own beside ``SKILL.md``, so a
+    The user skill carries a file of its own beside ``SKILL.md``, so a
     replacement shows in both the skill text and the directory contents.
     """
     name = _source_skills()[0]
@@ -192,7 +192,7 @@ def test_install_replaces_a_same_name_operator_skill_after_a_backup(
 ) -> None:
     # The docs and the convention pin state this: only skills with other names
     # are kept. A skill named like an Apothem skill is replaced, and the
-    # operator's copy survives in the backup tree.
+    # user's copy survives in the backup tree.
     name, skill_dir = _add_same_name_skill(project)
     other = _add_operator_skill(project)
     other_text = other.read_text(encoding="utf-8")

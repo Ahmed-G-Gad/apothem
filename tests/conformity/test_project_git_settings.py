@@ -13,16 +13,15 @@ Each scenario below plants one such setting in a throwaway repository, proves
 the plant is live by running the matching plain git command (the planted
 program then runs and leaves a marker file), and then drives every git call
 the gate makes. No marker may appear. The scenarios that a plain git command
-triggers today are the file-system monitor (``core.fsmonitor``, also through
+triggers are the file-system monitor (``core.fsmonitor``, also through
 ``include.path`` and ``.git/config.worktree``), commit-signature checks
 (``log.showSignature`` with the OpenPGP, SSH and X.509 programs), the lazy
 fetch of a partial clone (``remote.<name>.uploadpack``, ``core.sshCommand``,
 ``ext::``), and a staged submodule entry shown as a commit: a ``%G?`` in
 ``format.pretty`` starts the signature program, and ``diff.submodule=diff``
 starts a second git inside a submodule with its own ``diff.external``. Hooks,
-filters, diff programs and pagers do not run for the gate's commands today;
-they are planted too, so a later command change cannot bring them back
-unnoticed.
+filters, diff programs and pagers do not run for the gate's commands. They are
+planted too, so a changed command that starts one does not go unnoticed.
 
 The tests after the scenarios cover how the gate reads git's output: the
 record marker of ``agents-md-coverage-grep``'s log format, non-ASCII path
@@ -282,8 +281,6 @@ class _Scenario:
 
     name: str
     plant: Plant
-    # Plain git arguments that run the planted program today; None when no
-    # plain command can show it without a terminal.
     control: tuple[str, ...] | None
 
 
@@ -3173,8 +3170,8 @@ def test_in_checkout_stops_at_another_file_system(
     """A folder mounted below a repository is not inside that repository.
 
     git stops its search at a folder on another file system and reports no
-    repository there. A walk that went on found the ``.git`` above the mount,
-    so git's "no repository" was reported as a git that refused a checkout.
+    repository there. A walk that went on would find the ``.git`` above the
+    mount and report git's "no repository" as a git that refused a checkout.
     """
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
     monkeypatch.delenv("GIT_DISCOVERY_ACROSS_FILESYSTEM", raising=False)
@@ -3491,8 +3488,8 @@ def test_a_hung_subst_ends_the_search_for_a_letter_and_frees_it(
 ) -> None:
     """One subst that does not finish stops the search; its mapping goes.
 
-    The search went on to the next letter, so a hung subst could stall the
-    test once per letter, and a mapping the killed subst had made stayed.
+    A search that went on to the next letter could stall once per letter. The
+    mapping a killed subst made must go too.
     """
     fake = _FakeSubst(hangs=True)
     registered: list[object] = []
@@ -3558,7 +3555,7 @@ def test_a_ceiling_without_a_drive_is_read_on_the_checked_folders_drive(
     git runs in the checked folder, so ``\\work\\top\\a`` names that folder's
     drive. Read on the drive this process was started on (a build agent often
     keeps its checkout and its temporary folders on two drives), the entry
-    named nothing and was dropped: git stopped at the ceiling while
+    would name nothing and be dropped: git would stop at the ceiling while
     ``in_checkout`` went on to the ``.git`` above it.
     """
     # The letter names the folder above the repository, so the repository can

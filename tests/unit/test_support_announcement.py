@@ -284,7 +284,7 @@ def test_install_without_support_files_claims_none(
     entry: HarnessRegistryEntry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _install(entry, tmp_path, monkeypatch)
-    # The instruction files; GLM's provider TOML is operator configuration.
+    # The instruction files; GLM's provider TOML is user configuration.
     for body in (path for path in _bodies(tmp_path) if path.suffix != ".toml"):
         text = body.read_text(encoding="utf-8")
         assert ANNOUNCEMENT_HEADING not in text, body

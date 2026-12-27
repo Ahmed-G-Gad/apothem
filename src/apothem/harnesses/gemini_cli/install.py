@@ -1,6 +1,6 @@
 """Install logic for the gemini-cli harness adapter.
 
-Materializes the Apothem convention surface into the operator-supplied
+Materializes the Apothem convention surface into the user-supplied
 project root. The gemini-cli adapter is project-scope only: user-scope
 ``~/.gemini/`` is reserved for the antigravity adapter, which owns
 ``~/.gemini/GEMINI.md``. The one thing this install writes there is the private

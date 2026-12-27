@@ -4,9 +4,9 @@ Regression focus: a hedge word quoted inside a single-backtick inline-code
 span is a meta-linguistic citation — a doc naming the vocabulary it forbids —
 not a prescription that hedges. The matcher blanks inline-code spans before
 the scan so the citation passes, while a bare hedge in prose still fires and a
-hedge inside a fenced block stays excluded. Before this carve-out, any doc
-that documented the closed hedging vocabulary inside backticks tripped the
-matcher on its own citation.
+hedge inside a fenced block stays excluded. Without this carve-out, a doc that
+lists the closed hedging vocabulary inside backticks would trip the matcher on
+its own citation.
 """
 
 from __future__ import annotations

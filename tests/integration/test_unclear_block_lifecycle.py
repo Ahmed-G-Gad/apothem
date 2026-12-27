@@ -1,20 +1,20 @@
-"""A recorded managed block that a code block of the operator's now holds.
+"""A recorded managed block that a code block of the user's now holds.
 
 For every adapter that writes a Markdown managed block, through the real CLI
 on a clean HOME (and project): install, then put the block inside a code block
-of the operator's that a later fence closes, as an operator who left a fence
+of the user's that a later fence closes, as a user who left a fence
 open above it and added an example below would. No rule can say whether that
-marker pair is Apothem's block or a quote of the operator's, so:
+marker pair is Apothem's block or a quote of the user's, so:
 
 * a re-install changes no byte of the file, adds no second block, names the
   file and the line of the code block in a warning, and ends as partial
   (exit code 2), since the tool gets no current block from that file;
-* verify fails until the operator fixes the file, and still reads the tool as
+* verify fails until the user fixes the file, and still reads the tool as
   installed;
 * uninstall removes Apothem's other files, keeps every byte of the file,
   names it in a warning, and stays unfinished (exit code 2): the install
   record stays, so the next install still leaves the file as it is and the
-  next uninstall names it again, until the operator fixes it.
+  next uninstall names it again, until the user fixes it.
 
 That holds only when the merge sees the file's install record, so a harness
 whose record is kept under another root than the one the merge reads would
@@ -150,9 +150,9 @@ def _recorded_anchors(harness_id: str) -> list[Path]:
 
 
 def _fence_around_the_block(anchor: Path, *, edit: bool) -> int:
-    """Put *anchor*'s block in a code block the operator closes below it.
+    """Put *anchor*'s block in a code block the user closes below it.
 
-    With *edit*, a line inside the block is the operator's too, so the block no
+    With *edit*, a line inside the block is the user's too, so the block no
     longer reads as the one an install writes: only the install record keeps
     the next install from adding a second block. Returns the 1-based line of
     the fence that opens the code block.
@@ -195,7 +195,7 @@ def _assert_uninstall_unfinished(
 ) -> None:
     """Uninstall: it runs, names each anchor once, removes the rest, stays open.
 
-    lifecycle-1: one of the pairs may be Apothem's block, so the uninstall
+    One of the pairs may be Apothem's block, so the uninstall
     does not finish (exit code 2) and the install record stays.
     """
     code, output = box.invoke("uninstall", "--yes", "--json")
@@ -264,7 +264,7 @@ def test_a_recorded_block_inside_an_operator_code_block_is_left_alone(
 def test_a_stray_begin_whose_end_is_quoted_in_code_cuts_nothing(
     harness_id: str, sandbox_factory: SandboxFactory
 ) -> None:
-    """residual-1: re-install and uninstall keep every line; verify fails."""
+    """Re-install and uninstall keep every line; verify fails."""
     box = sandbox_factory(harness_id)
     box.install()
     [anchor] = _recorded_anchors(harness_id)
@@ -292,12 +292,13 @@ def test_a_stray_begin_whose_end_is_quoted_in_code_cuts_nothing(
 def test_an_unclear_block_keeps_the_install_open_until_you_fix_it(
     harness_id: str, sandbox_factory: SandboxFactory, tmp_path: Path
 ) -> None:
-    """lifecycle-1: the uninstall used to finish and close the install record.
+    """An uninstall that leaves an unclear block does not close the record.
 
-    The tool kept loading the old block, a later install added a second
-    block beside it without a word, and the next uninstall left the old one
-    for good. Now the record stays: the install leaves the file as it is and
-    names it, and the next uninstall names it again and stays unfinished.
+    With the record closed, the tool would go on loading the old block, a later
+    install would add a second block beside it without a word, and the next
+    uninstall would leave the old one for good. The record stays: the install
+    leaves the file as it is and names it, and the next uninstall names it
+    again and stays unfinished.
     """
     box = sandbox_factory(harness_id)
     box.install()
@@ -323,7 +324,7 @@ def test_an_unclear_block_keeps_the_install_open_until_you_fix_it(
 def test_a_new_profile_adds_no_second_block_beside_your_code_block(
     harness_id: str, sandbox_factory: SandboxFactory, tmp_path: Path
 ) -> None:
-    """lifecycle-r4-1: why the install record holds such a file back.
+    """Why the install record holds such a file back.
 
     Apothem's block, as the install wrote it, sits in a code block of yours,
     and the profile has changed since, so the pair matches no block this
@@ -348,7 +349,7 @@ def test_a_new_profile_adds_no_second_block_beside_your_code_block(
 def test_an_anchor_saved_with_cr_endings_shows_no_drift(
     sandbox_factory: SandboxFactory,
 ) -> None:
-    """cr-5: line endings do not count, CR alone included."""
+    """Line endings do not count, CR alone included."""
     box = sandbox_factory("codex")
     box.install()
     [anchor] = _recorded_anchors("codex")
@@ -463,11 +464,11 @@ def _assert_your_lines_kept(box: _Sandbox, anchor: Path, mine: list[str]) -> Non
 def test_following_the_uninstall_text_keeps_your_lines(
     harness_id: str, above: str, sandbox_factory: SandboxFactory
 ) -> None:
-    """regress-1, messages-1, diff-1, diff-2: the later install then cuts nothing.
+    """The later install then cuts nothing.
 
     Deleting only Apothem's block would leave your BEGIN marker and the END
     marker you quote as a whole block, which the install replaces. The
-    uninstall stays unfinished until you follow its text (lifecycle-1); run
+    uninstall stays unfinished until you follow its text; run
     again then, it finishes.
     """
     box = sandbox_factory(harness_id)
@@ -492,7 +493,7 @@ def test_following_the_uninstall_text_keeps_your_lines(
 def test_following_the_uninstall_text_without_a_record_keeps_your_lines(
     harness_id: str, sandbox_factory: SandboxFactory
 ) -> None:
-    """messages-2: the uninstall stays unfinished; the update it names cuts nothing."""
+    """The uninstall stays unfinished; the update it names cuts nothing."""
     box = sandbox_factory(harness_id)
     box.install()
     [anchor] = _recorded_anchors(harness_id)
@@ -511,10 +512,10 @@ def test_following_the_uninstall_text_without_a_record_keeps_your_lines(
 def test_following_the_text_when_a_rule_leaves_a_code_block_open_keeps_your_lines(
     sandbox_factory: SandboxFactory, tmp_path: Path
 ) -> None:
-    """oracle-1: Apothem's END marker reads as code too, so its pair is named apart.
+    """Apothem's END marker reads as code too, so its pair is named apart.
 
     The block is one an earlier release wrote: this release closes the code
-    block the rule opens before the END marker (markers-4), so here that
+    block the rule opens before the END marker, so here that
     closer is taken out again. No fix keeps that pair: the line of yours that
     closes its code block would open one once the next update replaced it.
     The install text's last fix changes your BEGIN marker at line 1 with

@@ -17,7 +17,7 @@ Apothem's block:``, read ``A1.``, ``A2.`` and so on, from the bottom of the
 file up. Every block, marker pair and stray marker starts at a BEGIN marker,
 and an END marker pairs only with the BEGIN marker right above it, so a fix
 changes BEGIN marker lines alone: an END marker with no BEGIN marker above it
-marks nothing, and a quoted one stays the operator's text as it is. A fix that
+marks nothing, and a quoted one stays the user's text as it is. A fix that
 keeps a block changes every other BEGIN marker line in the file, a quoted one
 included. It is given only where the layout of the file shows that the block
 then reads whole (see :func:`_keeps`), so no fix needs a reading of the file. A
@@ -364,7 +364,7 @@ def _closing(layout: _Layout, steps: Sequence[Step]) -> tuple[int, Step] | None:
     """Return the step that closes the code block the file ends in after *steps*, if any.
 
     An install or update adds Apothem's block at the end of a file that holds
-    none; a code block in its rules would otherwise close the operator's, and
+    none; a code block in its rules would otherwise close the user's, and
     a Markdown viewer would read Apothem's block as code. The step adds the
     closing line below the last line: the fence's character, as many as its
     opener, at the content column of the list item it sits in (see
@@ -595,7 +595,7 @@ def unlisted_fixes(text: str) -> list[Fix]:
     """Return the fix for the one whole block an uninstall with no record leaves.
 
     It changes every BEGIN marker line, the block's included, so no block is
-    left (see :func:`_none`): the operator deletes the old text by hand.
+    left (see :func:`_none`): the user deletes the old text by hand.
     """
     return [_none(_Layout(text), None)]
 

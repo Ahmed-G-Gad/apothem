@@ -146,7 +146,7 @@ def test_invalid_additional_property_raises() -> None:
 
 def test_export_import_byte_equivalent_across_homes(tmp_path: Path) -> None:
     # Arrange: two distinct bases yield two distinct shared homes, so the
-    # export/import round-trip is exercised across genuinely separate stores.
+    # export/import round-trip is exercised across two separate stores.
     home_a = resolve_shared_data_home(base=tmp_path / "a").ensure()
     home_b = resolve_shared_data_home(base=tmp_path / "b").ensure()
     store_a = MemoryStore(home_a)

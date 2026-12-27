@@ -1,9 +1,8 @@
 """End-to-end test that the continuous-learning loop is default-off.
 
-Covers Phase 00I task 10 (loop half): with the opt-in flag unset in the shared
-profile, the loop performs no capture, and with nothing captured there is
-nothing to extract or promote — the whole loop is inert until the operator
-explicitly opts in.
+With the opt-in flag unset in the shared profile, the loop performs no capture,
+and with nothing captured there is nothing to extract or promote. The whole loop
+is inert until the user explicitly opts in.
 """
 
 from __future__ import annotations

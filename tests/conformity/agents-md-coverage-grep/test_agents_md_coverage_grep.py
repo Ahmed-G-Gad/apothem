@@ -2,8 +2,8 @@
 
 Under the root-only convention the repository carries a single agent-facing
 canon at the root ``AGENTS.md``; per-folder operating guidance lives in each
-folder's ``README.md``. Per-folder ``AGENTS.md`` companions are no longer
-required — a meaningful folder without one passes. The matcher still
+folder's ``README.md``. A meaningful folder without an ``AGENTS.md`` companion
+passes. The matcher
 enumerates the meaningful-folder set (the navigable-folder set the README
 convention applies to, and the freshness check's folder-ownership map) and
 flags only a *present*, committed companion that fell stale relative to its
@@ -70,7 +70,7 @@ def test_enumerator_includes_source_packages_and_excludes_vendored(
 def test_meaningful_folder_without_companion_passes(tmp_path: Path) -> None:
     """Root-only convention: a meaningful folder lacking AGENTS.md passes.
 
-    A per-folder ``AGENTS.md`` companion is no longer required — folder
+    A per-folder ``AGENTS.md`` companion is optional, because folder
     operating guidance lives in the folder's ``README.md``. The matcher must
     not emit a ``missing-companion`` finding for the absence, and authoring a
     companion does not change the verdict (it stays a clean pass).
@@ -80,7 +80,7 @@ def test_meaningful_folder_without_companion_passes(tmp_path: Path) -> None:
     before = check(tmp_path)
     assert before.passed is True
     assert before.findings == []
-    # The retired finding class must no longer surface for absent companions.
+    # An absent companion is no finding of any class.
     assert all(f.kind != "missing-companion" for f in before.findings)
 
     _write(tmp_path / "pkg" / "AGENTS.md", "---\nname: pkg\n---\n\ncompanion\n")

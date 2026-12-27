@@ -3,7 +3,7 @@
 Regression guard for the converter family in ``install_driver_converters``:
 every YAML-frontmatter-emitting agent converter (Gemini CLI, Qwen Code,
 OpenCode) MUST quote the ``name`` / ``description`` scalars so a description
-containing a colon renders parseable YAML. A prior unquoted
+containing a colon renders parseable YAML. An unquoted
 ``description: {value}`` interpolation in the Gemini converter shipped invalid
 frontmatter that ``yaml.safe_load`` rejected with "mapping values are not
 allowed here"; the byte-snapshot behavior-diff fixtures passed because they

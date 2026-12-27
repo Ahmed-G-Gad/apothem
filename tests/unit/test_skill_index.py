@@ -47,7 +47,7 @@ def _write_member(root: Path, kind: str, name: str, frontmatter: str) -> None:
 
 
 def test_committed_index_matches_the_generator() -> None:
-    """The committed message is exactly what the generator renders now."""
+    """The committed message is exactly what the generator renders."""
     assert _COMMITTED.read_text(encoding="utf-8") == si.build_index_message(_SRC_ROOT)
 
 

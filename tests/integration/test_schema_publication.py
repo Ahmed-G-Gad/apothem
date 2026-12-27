@@ -2,8 +2,8 @@
 
 Each ``src/apothem/schemas/*.schema.json`` declares
 ``$id: https://apothem.ahmedgad.com/schemas/<file>``, and the site is the
-documented host, but nothing published the files, so the URLs returned 404
-and editors could not validate ``profile.yaml``. The static-site workflow now
+documented host, so an editor can validate ``profile.yaml`` against them only when
+the site serves the files. The static-site workflow
 copies the packaged schemas into ``site/dist/schemas/``. This test runs that
 workflow step's script against a scratch tree and checks the staged bytes.
 """

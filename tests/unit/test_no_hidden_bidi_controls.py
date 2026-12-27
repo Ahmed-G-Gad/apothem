@@ -46,8 +46,8 @@ _BINARY_SUFFIXES: Final[frozenset[str]] = frozenset(
 )  # fmt: skip
 _SNIFF_BYTES: Final[int] = 8000
 
-# Tracked files that genuinely need one of these controls, each with the
-# reason. No file needs one today. An entry must name a tracked file that still
+# Tracked files that need one of these controls, each with the reason. The list
+# is empty because no file needs one. An entry must name a tracked file that still
 # holds a control, so the list cannot go stale.
 _ALLOWLIST: Final[dict[str, str]] = {}
 

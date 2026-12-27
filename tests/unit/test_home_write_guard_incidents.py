@@ -1,12 +1,12 @@
 """A test run that skips ``tests/conftest.py`` still cannot write the real home.
 
-Three ways of running a copied test file once sent installs into a developer's
+Three ways of running a copied test file can send installs into a developer's
 real home: from a folder under ``.audit/`` with ``-c`` on the null device,
 ``-o addopts=`` and ``--rootdir`` there; from a scratch folder with its own
-``pytest.ini``, where the test's fixture moved only ``HOME``; and as a single
+``pytest.ini``, where the test's fixture moves only ``HOME``; and as a single
 file with ``--rootdir .``. None of them loads ``tests/conftest.py``, so the
 install records, backup sets and tool folders bind to the home at import.
-``apothem.lib.home_write_guard`` now refuses those writes in the product.
+``apothem.lib.home_write_guard`` refuses those writes in the product.
 
 Each ``case_*`` function below rebuilds one of them with ``pytester`` and runs
 it in a child pytest process. The real home is never named: the case points
@@ -212,7 +212,7 @@ def test_the_pytester_cases_pass(tmp_path: Path) -> None:
 
 @pytest.fixture
 def fake_home(pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Point the home at a fake account home that holds one operator file.
+    """Point the home at a fake account home that holds one user file.
 
     The file is written here, by the case, before any Apothem code runs. The
     probe session also gets a temporary folder of its own.

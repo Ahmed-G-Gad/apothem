@@ -220,8 +220,8 @@ def _materialize_data_surfaces(
     directory (``<base>/.apothem/``, where *base* is derived from the profile's
     ``workspace`` block) — seeded with an empty memory store, an empty contexts
     store, and an empty learning store so the surfaces exist as concrete
-    artifacts after install. The seed is idempotent and non-destructive: an
-    operator's accumulated records, fragments, and captured learning signals are
+    artifacts after install. The seed is idempotent and non-destructive: a
+    user's accumulated records, fragments, and captured learning signals are
     never overwritten, so a re-install — or a second harness installing into the
     same base — preserves them and reports ``unchanged``. Because the home is
     shared, a write under one target is visible to every other target sharing
@@ -229,7 +229,7 @@ def _materialize_data_surfaces(
 
     Seeding the learning surface captures nothing — it only creates the empty
     store. Continuous-learning capture stays default-off: it activates only
-    when the operator sets ``enforcement.learning_loop`` and is gated at
+    when the user sets ``enforcement.learning_loop`` and is gated at
     :func:`apothem.lib.learning.capture`.
 
     Args:

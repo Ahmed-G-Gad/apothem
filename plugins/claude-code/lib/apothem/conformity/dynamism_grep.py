@@ -1,6 +1,6 @@
 """Flag static-string version embeds in dynamism-required surfaces.
 
-Why this enforcement exists. The dynamism rule requires that surfaces presented to operators — README
+Why this enforcement exists. The dynamism rule requires that surfaces presented to users — README
 badges, documentation site pages, install/landing guides — resolve their
 version strings through a single canonical source: ``pyproject.toml`` is
 the manifest authority, surfaced at runtime through ``apothem.__version__``
@@ -9,7 +9,7 @@ a literal semver such as ``1.2.3`` or
 ``v1.2.3`` is hard-coded into a README badge URL or a documentation
 page, the artifact drifts the moment the canonical version increments —
 the badge shows yesterday's release, the docs claim a version the
-codebase has surpassed, and the operator-facing surface tells two
+codebase has surpassed, and the user-facing surface tells two
 incompatible truths.
 
 Surfaces in scope. The validator walks the repository root and inspects
@@ -33,7 +33,7 @@ Detection strategy. The validator scans each in-scope file line by line
 for the semver regex ``\\bv?\\d+\\.\\d+\\.\\d+\\b``. Hits inside fenced
 code blocks are reported regardless — README install commands and docs
 examples typically substitute via Jinja/templating and a literal version
-there is still drift-prone. The operator triages each hit on one of two
+there is still drift-prone. The user triages each hit on one of two
 paths: replace the literal with a dynamic substitution (e.g.,
 site-build metadata, ``__version__`` for runtime
 contexts, a shields.io endpoint badge that resolves from the npm

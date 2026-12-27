@@ -1,4 +1,4 @@
-"""Tests for the conformity-gate orchestration hardening (C2 / C6).
+"""Tests for the conformity-gate orchestration hardening.
 
 Covers:
 - ``_load_check`` memoization: each matcher module is loaded once per process,
@@ -62,7 +62,7 @@ def test_load_check_loads_each_module_once_over_a_corpus_sweep(
         loaded.append(module_name)
         return real_load(module_name)
 
-    # Re-wrap with the same cache so the tracker only fires on a genuine miss.
+    # Re-wrap with the same cache so the tracker only fires on a cache miss.
     import functools
 
     monkeypatch.setattr(gate, "_load_check", functools.cache(_tracking_load))

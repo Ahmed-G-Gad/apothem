@@ -271,7 +271,7 @@ _UNLISTED_THEN = (
 
 #: The same for such a file that holds two or more whole blocks: the update,
 #: then the uninstall again. The text names each whole block, not a BEGIN
-#: marker of the operator's above Apothem's block and an END marker below it:
+#: marker of the user's above Apothem's block and an END marker below it:
 #: once Apothem's block was deleted by hand, those two would make one block,
 #: and the next update would replace the lines between them. Once the update
 #: has recorded the file, the uninstall run again names them first (see

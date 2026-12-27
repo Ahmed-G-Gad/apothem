@@ -24,7 +24,7 @@ stub.
 
 The shared profile is projected into the user-scope ``CLAUDE.md`` instruction
 anchor as a sentinel-delimited Apothem managed block (identity / preferences /
-rules / seriousness / opted-in behaviors); operator prose outside the sentinels
+rules / seriousness / opted-in behaviors); user prose outside the sentinels
 is preserved verbatim. Per the ratified transport map, Claude Code MCP is
 registered via ``claude mcp add`` into ``~/.claude.json`` / project ``.mcp.json``
 — not a file Apothem authors — so this adapter projects no MCP server entries and the
@@ -115,7 +115,7 @@ def _statusline_interpreter(python: Path) -> Path:
 
 
 #: The files earlier releases copied to ``<harness root>/statuslines/``, a
-#: folder Claude Code does not read. The statusline now ships under the support
+#: folder Claude Code does not read. The statusline ships under the support
 #: subtree (``.apothem/support/statuslines/``) with the other support files.
 _LEGACY_STATUSLINE_FILES: tuple[str, ...] = (
     "render.py",

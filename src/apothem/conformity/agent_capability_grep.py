@@ -3,7 +3,7 @@
 Why this validator exists. The agent-capability discipline (per
 ``rules/agent-capability-discipline.md``) requires every harness in
 the 20-harness cohort to declare a structured capability matrix in its
-template tree so adapter authors, operators, and downstream tooling can
+template tree so adapter authors, users, and downstream tooling can
 reason about the harness's agentic surface without inspecting source.
 The installed machine-readable projection names thirteen fields:
 ``mcp_servers`` (list of MCP servers the harness can host),

@@ -282,7 +282,7 @@ class TestProjectSlug:
 
 
 class TestFindMemoryIndex:
-    """Locating the memory index for the operator's project.
+    """Locating the memory index for the user's project.
 
     The store lives under a harness root's ``projects/<slug>/memory`` and is
     keyed by the **project** directory's slug, never by the harness root's.
@@ -309,7 +309,7 @@ class TestFindMemoryIndex:
 
     def test_harness_root_slug_never_matches(self, tmp_path: Path) -> None:
         # The earlier bug: the slug of the harness root itself was looked up,
-        # which can never be the operator's project.
+        # which can never be the user's project.
         harness = tmp_path / "harness"
         wrong = (
             harness / "projects" / ssb.project_slug(harness) / "memory" / "MEMORY.md"
@@ -768,7 +768,7 @@ class TestBuildContext:
         assert "apothem-rule-index.md" in pointer[0]
         assert "MUST read a core rule in full" in pointer[0]
         # session-closure governs only the close, so it is read then, not
-        # before the first task (that read cost a turn in every session).
+        # before the first task (that read would cost a turn in every session).
         assert "read it when you close, not at the start" in pointer[0]
         # The folder is named once in the whole block; the rules after it are
         # named relative to it.

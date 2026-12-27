@@ -166,7 +166,7 @@ def project_profile_document(
     preferences / rules / opted-in behaviors reach the harness through this
     dedicated Apothem profile document under the adapter's Apothem rules
     directory. Written through the gated managed-block anchor path, so it is
-    operator-preserving and idempotent. A harness with no instruction anchor of
+    user-preserving and idempotent. A harness with no instruction anchor of
     its own (no ``sentinel_merge`` entry) also gets its support announcement
     here: this document is the instruction file such an install writes.
     """
@@ -438,12 +438,12 @@ def _operator_owned_merge_text(
     """Return the prospective merged text (and ownership) for a target.
 
     *before* is the target's current text (``None`` when it does not exist).
-    ``sentinel_merge`` entries fold *content* into the operator anchor as a
-    sentinel-delimited managed block, preserving operator prose outside the
+    ``sentinel_merge`` entries fold *content* into the user anchor as a
+    sentinel-delimited managed block, preserving user prose outside the
     block. ``write_text`` entries on an existing JSON target run the JSON
     merge with the incoming template authoritative: template-carried keys
-    update in place so fixes ship to existing installs, while operator-added
-    keys absent from the template are preserved, and the operator's bytes are
+    update in place so fixes ship to existing installs, while user-added
+    keys absent from the template are preserved, and the user's bytes are
     kept when no value changes. An existing ``write_text`` target in a format
     Apothem cannot merge into is left exactly as it is (create-if-missing). The backup-before-replace and
     destructive-authorization gate still guard the write. A non-existent
@@ -457,7 +457,7 @@ def _operator_owned_merge_text(
         return MergeOutcome(fold_block(before, content, prior), None)
     if target.suffix.lower() != ".json":
         # A format Apothem cannot merge into (the GLM provider TOML): write the
-        # template only when the file is absent; the operator owns it after.
+        # template only when the file is absent; the user owns it after.
         return MergeOutcome(content if before is None else before, None)
     return _merge_native_content(
         target,
@@ -510,7 +510,7 @@ def _operator_owned_preview(
     - ``updated`` when the prospective merge changes existing bytes.
 
     The unified diff and the destructive-gate flag (``True`` only for an
-    ``updated`` outcome, i.e. an overwrite of differing operator content)
+    ``updated`` outcome, i.e. an overwrite of differing user content)
     accompany the outcome so a dry-run preview can render the same diff the
     gated write would show. A target the real write would refuse (see
     :func:`_merge_native_content`) previews as ``error`` and carries the refusal.
@@ -577,15 +577,15 @@ def _apply_operator_owned_file(
     """Merge-write an operator-owned file with backup, diff, and gate.
 
     The Apothem-managed content (a sentinel block for Markdown anchors, the
-    key-merged object for JSON config) is folded into the operator's file so
-    operator content is preserved. Path tokens inside the template body are
+    key-merged object for JSON config) is folded into the user's file so
+    user content is preserved. Path tokens inside the template body are
     rendered first per ``render_content_tokens``. For ``sentinel_merge`` anchors,
     *profile_body* (the projected shared-profile managed block) is folded into
     the template governance, after it or before it per the entry's
     ``profile_position``, so the anchor's managed block carries both. A
     unified diff is recorded on the result. When the change is a non-additive
     overwrite of an existing file and an *authorize* gate is supplied, the gate
-    is consulted per target; declining skips the write and leaves the operator
+    is consulted per target; declining skips the write and leaves the user
     file untouched.
     """
     content = render_content_tokens(

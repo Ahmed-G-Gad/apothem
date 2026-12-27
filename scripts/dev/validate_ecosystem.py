@@ -1485,7 +1485,7 @@ def _find_systemicity_phase_artifact(plans_dir: Path, basename: str) -> Path | N
     """Locate a systemicity phase artifact anywhere under the plans tree.
 
     Searches ``{plans}/*/phases/*/`` for *basename* so the check binds to the
-    artifact by name rather than to a specific historical suite path. Returns the
+    artifact by name rather than to the path of one suite. Returns the
     first match (paths sorted for determinism) or ``None`` when absent.
     """
     if not plans_dir.is_dir():

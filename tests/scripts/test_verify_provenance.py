@@ -1,10 +1,10 @@
 """Tests for scripts/release/verify-provenance.{sh,ps1} and the documented
 verification identity.
 
-The documented verification failed on genuine v1.1.0 assets: the identity used
-the lowercase owner while Sigstore certificates carry ``Ahmed-G-Gad``, the
-documented regexp was unanchored, and the script looked for ``.sig``/``.crt``
-pairs and per-artifact provenance files the release never ships. These tests
+The documented verification must pass on the assets a release ships. Sigstore
+certificates carry the owner as ``Ahmed-G-Gad``, not in lowercase, the documented
+regexp must be anchored, and a release ships no ``.sig``/``.crt`` pairs and no
+provenance file per artifact. These tests
 run the POSIX script against fake ``cosign`` and ``slsa-verifier`` binaries
 that record their arguments, and check every documented identity pattern
 against a forged certificate subject.

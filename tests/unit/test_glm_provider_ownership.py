@@ -1,9 +1,9 @@
-"""The GLM provider file is the operator's once it exists.
+"""The GLM provider file is the user's once it exists.
 
 ``<project>/.apothem/providers/glm.toml`` is a TOML file Apothem cannot merge
 into, so install writes the template only when the file is absent and never
 overwrites it afterwards. Uninstall deletes it only when Apothem created it and
-it still matches the template; an operator's file (pre-existing or edited) is
+it still matches the template; a user's file (pre-existing or edited) is
 left byte-identical. GLM projects no profile content, so a clean install reads
 as in-sync rather than drifted.
 """

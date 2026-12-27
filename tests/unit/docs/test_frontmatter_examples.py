@@ -1,14 +1,12 @@
 """Guard docs frontmatter examples against the real artifact frontmatter contract.
 
-Why this guard exists. The docs site teaches operators to author their own
+Why this guard exists. The docs site teaches users to author their own
 rules and agents by showing copy-paste frontmatter examples inside fenced
 ``yaml`` / ``markdown`` code blocks. When those examples drift from the keys a
-real shipped artifact actually carries, an operator who copies them produces an
-artifact the conformity gate rejects. That exact drift was just repaired across
-``usage/writing-rules.mdx``, ``examples/custom-rule.mdx``, and
-``usage/using-agents.mdx`` (invented ``scope`` / ``path-filter`` / ``portability``
-on rules; ``model`` / ``allowed-tools`` on agents). This test is the regression
-guard for that class.
+real shipped artifact actually carries, a user who copies them produces an
+artifact the conformity gate rejects. The likely drift is a key that looks right
+and does not exist: ``scope``, ``path-filter`` or ``portability`` on a rule,
+``model`` or ``allowed-tools`` on an agent.
 
 What the contract is, and where it comes from. The guard does not hard-code key
 literals — it derives the contract from the canonical sources so it tracks them

@@ -267,7 +267,7 @@ def test_emit_markdown_states_the_absence_of_recursive_and_orphan_cases(
 def test_emit_markdown_lists_unmappable_records_as_orphan_candidates(
     tmp_path: Path,
 ) -> None:
-    """Unmappable files are named individually for operator disposition."""
+    """Unmappable files are named individually for user disposition."""
     out = tmp_path / "provenance.md"
     orphan = record(path=".plans/s/lost.md", confidence=CONFIDENCE_UNMAPPABLE)
 

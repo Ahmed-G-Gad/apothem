@@ -36,7 +36,7 @@ Exit semantics. Exits 0 when every workflow carries a conformant
 permissions block; exits 2 with a JSON report listing per-workflow
 drift classes otherwise. Advisory-severity findings (the
 ``undocumented-permission-elevation`` class) do NOT trigger exit 2 on
-their own — they surface in the JSON for operator review without
+their own — they surface in the JSON for user review without
 blocking the gate.
 """
 
@@ -170,7 +170,7 @@ def _has_push_step(parsed: dict[str, Any]) -> bool:
     a push-style command, or a ``uses:`` reference to a known
     push-style action. The heuristic is intentionally permissive — a
     false negative (advisory fires when push is actually present)
-    surfaces in the JSON for operator triage rather than blocking.
+    surfaces in the JSON for user triage rather than blocking.
     """
     jobs = parsed.get("jobs")
     if not isinstance(jobs, dict):

@@ -2,7 +2,7 @@
 
 Why this enforcement exists. Per `rules/recommend-next-step.md`, every
 `commands/*.md` artifact terminates its working trace with a
-Recommended-Next-Step block so the operator's onward path is named at
+Recommended-Next-Step block so the user's onward path is named at
 the close of every command. The block lands in one of two canonical
 forms: the singular `## Recommended Next Step` heading followed by
 substantive prose, or the multi-action `## Next Steps` heading whose

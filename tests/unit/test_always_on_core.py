@@ -51,8 +51,8 @@ CORE: Final[frozenset[str]] = frozenset(
 INDEX: Final[str] = "apothem-rule-index"
 ALWAYS_ON: Final[frozenset[str]] = CORE | {INDEX}
 
-#: The rules that were always-on before the core was cut to four. Each one now
-#: carries a path scope; its companions follow its filter.
+#: Rules that stay out of the always-on core of four. Each one carries a path
+#: scope; its companions follow its filter.
 DEMOTED: Final[tuple[str, ...]] = (
     "agent-orchestration",
     "agile-sprints",
@@ -253,9 +253,9 @@ def test_no_scoped_rule_is_unconditional_in_claude_code() -> None:
         assert not catch_all & set(globs), stem
 
 
-#: Rules whose globs once matched nearly every file a session reads
-#: (``**/*.md``, ``**/*.py``, ``**/*.json`` ...). Each now names the surfaces
-#: it governs, mapped here to one path it must still match.
+#: Rules whose subject could tempt a glob that matches nearly every file a
+#: session reads (``**/*.md``, ``**/*.py``, ``**/*.json`` ...). Each names the
+#: surfaces it governs, mapped here to one path it must match.
 FORMER_CATCH_ALL: Final[dict[str, str]] = {
     "propagation": ".claude-plugin/plugin.json",
     "surgical-manipulation": ".cursor/rules/apothem-rules.mdc",
@@ -266,7 +266,7 @@ FORMER_CATCH_ALL: Final[dict[str, str]] = {
     "visual-leverage": "docs/architecture.md",
 }
 
-#: Generic reads: none of the former catch-all rules may load on these.
+#: Generic reads: none of those rules may load on these.
 GENERIC_READS: Final[tuple[str, ...]] = (
     *GENERIC_PATHS,
     "README.md",

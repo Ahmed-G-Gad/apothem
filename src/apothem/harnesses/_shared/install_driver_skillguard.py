@@ -1,7 +1,7 @@
 """Guards for the skill folders in a user-level folder.
 
 A user-level skills folder is read by many tools, so a folder this driver is
-about to write may belong to the operator. :class:`SkillGuard` keeps an install
+about to write may belong to the user. :class:`SkillGuard` keeps an install
 from replacing one it did not write, and :func:`user_level_folders_ok` is the
 presence test ``verify`` applies to the folders an entry should hold.
 """
@@ -176,7 +176,7 @@ def _shows_apothems(base: Path, target: install_ledger.LedgerTarget) -> bool:
 def _still_apothems(base: Path, target: install_ledger.LedgerTarget) -> bool:
     """Return True when the root-local *target* is still in place as Apothem's.
 
-    A target Apothem owns counts while it exists. A file the operator owns
+    A target Apothem owns counts while it exists. A file the user owns
     (an instruction file Apothem merged its block into, a hooks config a
     repository may track itself) counts only while it still shows Apothem's
     part: a ``sentinel_merge`` file its managed block, any other its recorded
@@ -218,7 +218,7 @@ class SkillGuard:
     """Keeps an install from replacing a skill folder Apothem did not write.
 
     A user-level skills folder is read by many tools, so a folder with an
-    Apothem skill's name that no ledger record lists belongs to the operator or
+    Apothem skill's name that no ledger record lists belongs to the user or
     to another tool (``npx skills`` for one). It is left alone and reported. A
     folder that already matches the emission is adopted, and one the active
     record of a live install lists (a legacy Codex record included) is replaced
@@ -226,7 +226,7 @@ class SkillGuard:
 
     A record vouches without proof only while its install folder is there and
     still holds Apothem files (:meth:`_live`). Any other record proves less:
-    the operator may have put a folder of their own there since. That covers a
+    the user may have put a folder of their own there since. That covers a
     folder that no longer exists, one whose drive or share does not answer or
     that cannot be read (:func:`root_state`), and one that still exists but
     holds none of that record's files with Apothem's content in them
@@ -399,7 +399,7 @@ class SkillGuard:
         """Return True when *directory* holds exactly what *holder*'s record says it wrote.
 
         The folder must hold every file the record lists, with the recorded
-        SHA-256, and nothing else: a file the operator added would be moved
+        SHA-256, and nothing else: a file the user added would be moved
         into the backup by the replace, so it makes the folder unproven. A
         link anywhere in it, a folder that cannot be read, a record with no
         digests and a record that cannot be read show nothing.

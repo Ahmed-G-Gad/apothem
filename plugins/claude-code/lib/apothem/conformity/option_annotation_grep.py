@@ -6,10 +6,8 @@ evaluation. The canonical-channel rule §3 binds each option's label to its
 body: an option whose body `recommendation:` value is exactly `recommended`
 carries the canonical `(Recommended)` postfix on its own label; no option
 carries the postfix without the matching body value; and a single-select
-question recommends at most one option. The prior file-wide "any one marker
-anywhere" check accepted a body-only or rationale-only recommendation — this
-matcher tightens that to a per-option bind so the marker lands on the right
-label.
+question recommends at most one option. The bind is checked for each option,
+so a marker in a body or a rationale alone does not count.
 
 Canonical postfix. The canonical postfix string is capital `(Recommended)`
 per `_spec/spec.md` §4.2 and `rules/interactive-questions-canonical-shapes.md`

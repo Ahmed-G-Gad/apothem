@@ -5,7 +5,7 @@ adapters (grok-build, gemini-cli, github-copilot, windsurf, kimi-code, muse-code
 codebuddy, kiro, trae, zed, glm) materialize under the supplied ``--project``
 root, while the nine user-scope adapters (antigravity, claude-code, cline, codex,
 deepseek-harness, hermes, open-claw, opencode, qwen-code) write under the
-operator's real home directory — outside that root. The command discloses that partition before any write and, when home-rooted
+user's real home directory — outside that root. The command discloses that partition before any write and, when home-rooted
 writes are involved, guards them with an interactive confirmation. ``--yes``, a
 non-interactive context, ``--dry-run``, and ``--format json`` each bypass the
 prompt; dry-run and json still avoid mutation.

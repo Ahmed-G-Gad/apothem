@@ -312,7 +312,7 @@ def _remove_data_home(
     wrote its data stores into, as :func:`_data_home_for` resolves it from the
     install record. When omitted it is the default ``<root>/.apothem/``. The
     directory is shared across every harness that resolves to the same home,
-    holding the operator's memory records, context fragments, and learning
+    holding the user's memory records, context fragments, and learning
     signals (see :func:`apothem.lib.data_home.resolve_shared_data_home`).
     Because it is SHARED, removing it on the first harness uninstall would
     destroy data the other still-installed harnesses depend on. The removal is
@@ -322,9 +322,9 @@ def _remove_data_home(
       and an informational ``unchanged`` result is returned.
     * If this is the last harness referencing the home, only the data stores
       (``memory/``, ``contexts/``, ``learning/``) are backed up and removed.
-      ``plans/`` is NEVER auto-removed — it is operator planning state, not
+      ``plans/`` is NEVER auto-removed — it is user planning state, not
       Apothem-materialized config — and the working directory itself is left
-      in place so any operator ``plans/`` survives. Each removed child is copied
+      in place so any user ``plans/`` survives. Each removed child is copied
       into the Apothem backup root first, so the data stays recoverable.
       A store listed in *keep* is left as it is: a rollback passes the ones with
       entries of the user's (see :func:`stores_with_entries`); an uninstall
@@ -352,7 +352,7 @@ def _remove_data_home(
             holder = _holder(
                 current_harness=harness_name, shared_home=home, current_root=root
             )
-        except Exception:  # pragma: no cover - defensive: ledger read is robust
+        except Exception:  # pragma: no cover - defensive: the read never raises
             holder = None
         if holder is not None and holder[2]:
             # The install that keeps the store cannot be uninstalled where it
@@ -418,14 +418,14 @@ def _retained(harness_name: str, *, root: Path, home: Path) -> bool:
         return _other_harness_shares_home(
             current_harness=harness_name, shared_home=home, current_root=root
         )
-    except Exception:  # pragma: no cover - defensive: ledger read is robust
+    except Exception:  # pragma: no cover - defensive: the read never raises
         return True
 
 
 def _refuse_store_removal(home: Path, keep: Collection[Path]) -> list[Path]:
     """Return the stores to remove from *home*, refusing them in the real home.
 
-    Those are the ones present and not in *keep*. ``plans/`` is never among them: operator planning state is never removed.
+    Those are the ones present and not in *keep*. ``plans/`` is never among them: user planning state is never removed.
     """
     spec = DataHome.from_root(home)
     stores = (spec.memory, spec.contexts, spec.learning)

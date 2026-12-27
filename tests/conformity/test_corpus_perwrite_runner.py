@@ -305,11 +305,11 @@ def test_blocking_matchers_green_over_clean_tree(tmp_path: Path, matcher: str) -
     assert matcher not in flagged
 
 
-# The strict split — advisory drift is load-bearing but non-gating
+# The strict split: advisory drift is reported and does not gate
 
 
 def test_advisory_findings_present_reads_payload_flag() -> None:
-    """The load-bearing accessor reflects the payload's top-level flag."""
+    """The accessor returns the payload's top-level flag."""
     assert gate.advisory_findings_present({"advisory_findings_present": True})
     assert not gate.advisory_findings_present({"advisory_findings_present": False})
     assert not gate.advisory_findings_present({})  # absent → False

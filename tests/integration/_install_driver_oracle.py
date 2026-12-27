@@ -1,4 +1,4 @@
-"""Behavior-diff oracle for the install_driver decomposition (DX-1 support).
+"""Behavior-diff oracle for the install_driver decomposition.
 
 Canonical, deterministic capture of install_driver's observable behavior across
 the adapter matrix, normalized so the corpus is byte-reproducible across runs
@@ -11,7 +11,7 @@ caught. The underscore prefix keeps pytest from collecting this helper as tests.
 HOME isolation: ``BACKUP_ROOT``, the ledger ``STATE_ROOT``, the data-home
 base and the user home (``propagation.USER_HOME``, where the ``${USER_HOME}``
 manifest targets such as ``~/.agents/skills`` resolve) are all redirected into
-per-adapter scratch, so a capture never touches the operator's real
+per-adapter scratch, so a capture never touches the user's real
 ``~/.claude`` / ``~/.codex`` / ``~/.agents`` / ``~/.apothem`` / ``$HOME``. The
 scratch home is tokenized ``<HOME>``, and each real install also records which
 files it wrote there (paths only, ``home/<adapter>.json``). The files it wrote

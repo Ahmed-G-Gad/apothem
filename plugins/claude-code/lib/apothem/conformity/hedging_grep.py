@@ -5,7 +5,7 @@ prescription to be unconditional or to carry the conditions that branch
 its outcomes — silent hedges ("usually", "typically", "should probably")
 soften prescriptions before they land, leaving the reader to guess at the
 binding form. The mechanical row in the pre-emission gate scans for the
-closed vocabulary and surfaces every occurrence. The operator triages
+closed vocabulary and surfaces every occurrence. The user triages
 each hit on one of the three paths declared in the definitiveness rule:
 promote to unconditional form with conditions named, demote to an
 explicit conditional with branches enumerated, or remove the prescription
@@ -16,8 +16,8 @@ inside inline-code spans (single-backtick delimited) are excluded. Fenced
 blocks typically quote external material, sample inputs, or commands;
 inline-code spans typically cite a forbidden token meta-linguistically (a
 doc that names the hedging vocabulary it forbids) rather than hedge a
-prescription. Hits in prose are reported with line numbers; the operator
-decides whether each hit is a genuine hedge or a quotation.
+prescription. Hits in prose are reported with line numbers; the user
+decides whether each hit is a hedge or a quotation.
 """
 
 from __future__ import annotations

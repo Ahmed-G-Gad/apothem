@@ -378,7 +378,7 @@ def test_resolve_profile_path_expands_home() -> None:
 
 
 def test_workspace_defaults_when_block_omitted() -> None:
-    """A profile omitting ``workspace`` resolves to today's behavior exactly."""
+    """A profile omitting ``workspace`` resolves to the default working directory."""
     profile = validate_profile({"identity": {"name": "Example User"}})
 
     assert profile.workspace == WorkspaceConfig()

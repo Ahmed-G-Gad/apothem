@@ -299,7 +299,7 @@ def _is_installed_package_root(root: Path) -> bool:
 def _import_harness_module(root: Path, name: str, package_dir: Path) -> ModuleType:
     """Import the harness sub-package ``name`` found under ``root / harnesses``.
 
-    When ``root`` is the installed ``apothem`` package directory the robust
+    When ``root`` is the installed ``apothem`` package directory the
     namespace import (``apothem.harnesses.<name>``) is used — this honors
     editable installs and namespace-package layouts. Otherwise the module is
     loaded directly from its ``__init__.py`` on disk, so an arbitrary ``root``

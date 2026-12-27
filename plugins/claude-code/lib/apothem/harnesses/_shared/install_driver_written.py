@@ -2,7 +2,7 @@
 
 An install record carries the SHA-256 of each file the pass wrote (see
 :mod:`install_driver_digests`). Uninstall removes a file only while it still
-holds that content, so a file the operator added to an Apothem folder, or one
+holds that content, so a file the user added to an Apothem folder, or one
 that replaced an Apothem file of the same name, stays.
 """
 
@@ -219,8 +219,8 @@ def _remove_matching(
 
     The bytecode Python compiled from a removed module goes with it (see
     :func:`_own_bytecode`). Then each empty folder goes (see
-    :func:`_remove_empty_folders`), an emptied ``__pycache__`` and an
-    operator's empty folder included: it holds nothing of anyone's, and it
+    :func:`_remove_empty_folders`), an emptied ``__pycache__`` and a
+    user's empty folder included: it holds nothing of anyone's, and it
     would keep *target* with nothing to report.
     """
     for path in written:
@@ -256,7 +256,7 @@ def _kept_detail(
     Under an install an earlier release recorded (*legacy_proof*, what this
     release writes there), a kept file at a name this release writes is
     ``kept_differing`` and makes the uninstall unfinished; every other kept
-    file is the operator's or changed (``kept_files``).
+    file is the user's or changed (``kept_files``).
     """
     differing = [
         path
@@ -409,7 +409,7 @@ def remove_written(
         kept_files, kept_links = _remove_matching(target, written)
     stuck = [path for path in written if os.path.lexists(path)]
     # A file Apothem wrote that would not go is named as stuck, never as a
-    # kept file of the operator's or one that differs.
+    # kept file of the user's or one that differs.
     kept = _kept_detail(
         target,
         [path for path in kept_files if path not in stuck],
@@ -512,7 +512,7 @@ def kept_file_warnings(
 
     A file at a name this release writes that differs, under an install an
     earlier release recorded (``kept_differing``), gets the earlier-release
-    warning; any other kept file is the operator's or changed
+    warning; any other kept file is the user's or changed
     (``kept_files``). Each warning names its files in ``detail``
     (``kept_files``). A result that is itself a warning already reports its
     target and is skipped, so nothing is reported twice.

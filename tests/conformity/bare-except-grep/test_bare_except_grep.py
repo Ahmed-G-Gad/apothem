@@ -114,7 +114,7 @@ def test_narrow_tuple_is_not_flagged() -> None:
     assert result.findings == []
 
 
-# C5: multi-line tuple clauses
+# Multi-line tuple clauses
 
 
 def test_multiline_broad_tuple_without_reraise_is_flagged() -> None:
@@ -146,7 +146,7 @@ def test_multiline_narrow_tuple_is_not_flagged() -> None:
     assert result.findings == []
 
 
-# C5: PEP 654 except* exception groups
+# PEP 654 except* exception groups
 
 
 def test_except_star_broad_without_reraise_is_flagged() -> None:
@@ -167,7 +167,7 @@ def test_bare_except_star_is_flagged() -> None:
     assert not result.passed
 
 
-# C5: `except:` quoted inside a string is not a clause
+# `except:` quoted inside a string is not a clause
 
 
 def test_except_inside_single_line_string_is_not_flagged() -> None:

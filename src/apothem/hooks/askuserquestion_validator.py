@@ -4,8 +4,8 @@ Why this validator exists. The option-annotation matchers
 (``conformity/option_annotation_grep.py``) scan committed ``*.md`` artifacts —
 they verify the canonical ``(Recommended)`` marker on rendered option sets that
 already live in the tree. Nothing inspected the LIVE ``AskUserQuestion`` tool
-payload at the moment the agent asks the operator, so a malformed or absent
-marker reached the operator unchecked. This module is the dispatch-routed
+payload at the moment the agent asks the user, so a malformed or absent
+marker reached the user unchecked. This module is the dispatch-routed
 ``PreToolUse`` handler that closes that gap: it receives the tool input (a
 ``questions`` array, each question carrying ``options[].label`` and
 ``multiSelect``), validates marker well-formedness against the canonical rule,
@@ -31,7 +31,7 @@ not a fact this runtime check can decide.
 
 Contract. Fast (sub-second; pure-Python regex over a small payload),
 idempotent, and FAIL-OPEN: any exception → allow the call (an empty envelope),
-never crash the operator's question. The strict opt-in mirrors the conformity
+never crash the user's question. The strict opt-in mirrors the conformity
 gate's: the ``--strict`` flag or a truthy ``APOTHEM_CONFORMITY_STRICT``
 environment variable escalates WELL-FORMEDNESS findings (never the NUDGE) to a
 ``permissionDecision: deny``.
@@ -48,7 +48,7 @@ from typing import Final, Literal
 
 # Strict opt-in mirrors the conformity gate's (``conformity/gate.py``). Reused
 # verbatim here so the AskUserQuestion validator and the per-Write gate share
-# one strict-mode contract: the operator enables blocking once, for both.
+# one strict-mode contract: the user enables blocking once, for both.
 STRICT_ENV: Final[str] = "APOTHEM_CONFORMITY_STRICT"
 _STRICT_TRUTHY: Final[frozenset[str]] = frozenset({"1", "true", "yes", "on"})
 
@@ -73,7 +73,7 @@ _NONCANONICAL_TAIL_RE: Final[re.Pattern[str]] = re.compile(
 # Destructive-intent label tokens. A recommended marker on a clearly-destructive
 # option contradicts the no-default floor for irreversible operations
 # (``rules/interactive-questions-canonical-shapes.md`` §5.8): a recommendation
-# marker on an irreversible action steers the operator toward the dangerous path.
+# marker on an irreversible action steers the user toward the dangerous path.
 # The words follow the rule's destructive operations (delete, overwrite without
 # retention, revert uncommitted work) and their synonyms. "drop" counts only in
 # its data-destroying sense ("drop the table"), so "drop it from the copies"
@@ -90,7 +90,7 @@ _DESTRUCTIVE_LABEL_RE: Final[re.Pattern[str]] = re.compile(
 
 # Reasons that name no driver. ``rules/interactive-questions-detail.md`` §6
 # lists them as failure tells: a recommendation whose only reason is "safest" or
-# "most common" (or a bare synonym) tells the operator nothing about why. A
+# "most common" (or a bare synonym) tells the user nothing about why. A
 # description made of these words alone, with filler stripped, is hollow.
 HOLLOW_REASONS: Final[frozenset[str]] = frozenset(
     {
@@ -503,7 +503,7 @@ def main(argv: list[str] | None = None) -> None:
     """Entry point. Validates the payload and emits one envelope; never raises.
 
     FAIL-OPEN: any unexpected exception is swallowed and an empty (allow)
-    envelope is written, so a validator bug never crashes the operator's
+    envelope is written, so a validator bug never crashes the user's
     question.
 
     Args:
@@ -516,7 +516,7 @@ def main(argv: list[str] | None = None) -> None:
         result = validate_payload(payload)
         envelope = build_envelope(result, strict=strict)
         sys.stdout.write(json.dumps(envelope, separators=(",", ":")) + "\n")
-    except Exception:  # noqa: BLE001, RUF100 - fail-open boundary: a validator error must never block the operator's question; emit an allow envelope and proceed (BLE001 is the intent marker; RUF100 self-suppresses because ruff's BLE family is not active)
+    except Exception:  # noqa: BLE001, RUF100 - fail-open boundary: a validator error must never block the user's question; emit an allow envelope and proceed (BLE001 is the intent marker; RUF100 self-suppresses because ruff's BLE family is not active)
         sys.stdout.write("{}\n")
 
 

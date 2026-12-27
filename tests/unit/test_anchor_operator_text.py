@@ -1,8 +1,8 @@
-"""Instruction anchors keep their operator notes to one sentence.
+"""Instruction anchors keep their user notes to one sentence.
 
 Each single-file anchor loads into every session as model context. The
 install, uninstall and verify commands, backup paths and loading notes are
-for the operator, who finds them on the harness page; the anchor keeps one
+for the user, who finds them on the harness page; the anchor keeps one
 sentence that says Apothem manages the block and how to refresh or remove it.
 """
 
@@ -18,7 +18,7 @@ _HARNESSES: Final[Path] = (
     Path(__file__).resolve().parents[2] / "src" / "apothem" / "harnesses"
 )
 
-#: Every anchor template that carries an operator section, and its harness slug.
+#: Every anchor template that carries a user section, and its harness slug.
 ANCHORS: Final[dict[str, str]] = {
     "codebuddy/templates/apothem-rules.md": "codebuddy",
     "grok_build/templates/apothem-rules.mdc": "grok-build",

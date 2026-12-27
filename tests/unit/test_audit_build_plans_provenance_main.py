@@ -4,7 +4,7 @@
 resolve a destination per suite, then build per-file records that inherit
 their suite's verdict. Driving it end to end is also what exercises
 ``_derive_known_projects``, ``_record_for``, and the known-projects template
-writer, none of which had any coverage.
+writer.
 
 Three behaviors here are easy to miss by reading and worth pinning:
 
@@ -13,7 +13,7 @@ Three behaviors here are easy to miss by reading and worth pinning:
 - a plan-artifact the scanner cannot read as text still gets a record, with
   empty signals, so a suite migrates as a unit rather than as a text-only
   subset;
-- when the operator supplies no known-projects file, the builder derives one
+- when the user supplies no known-projects file, the builder derives one
   from the signals it just observed and writes it back for review — a run
   with no registry is not the same as a run with an empty one.
 """
@@ -162,7 +162,7 @@ def test_main_derives_a_known_projects_file_when_none_exists(
 ) -> None:
     """With no registry, the builder writes one from the signals it observed.
 
-    The derived file is a template for operator review, which is why it is
+    The derived file is a template for user review, which is why it is
     persisted rather than held in memory: the next run should start from a
     ratified registry, not re-derive one.
     """
@@ -178,7 +178,7 @@ def test_main_derives_a_known_projects_file_when_none_exists(
 def test_main_prefers_a_supplied_registry_over_deriving_one(
     workspace: Path,
 ) -> None:
-    """An operator-ratified registry is used as-is and never overwritten."""
+    """A user-ratified registry is used as-is and never overwritten."""
     registry = workspace / "known-projects.txt"
     registry.write_text("ratified = https://example.invalid/o/ratified\n", "utf-8")
 
@@ -190,7 +190,7 @@ def test_main_prefers_a_supplied_registry_over_deriving_one(
 def test_main_prints_a_summary_then_one_line_per_suite(
     workspace: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The operator gets a total, then each suite's verdict and destination."""
+    """The user gets a total, then each suite's verdict and destination."""
     run(workspace)
     lines = capsys.readouterr().out.strip().splitlines()
 

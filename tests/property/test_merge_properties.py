@@ -1,11 +1,11 @@
 """Property tests for `install_driver._merge_json_values`.
 
-The JSON-settings merge is the operator-safety primitive: when Apothem
-re-materializes a harness config that the operator has hand-edited, the merge
-must never silently drop an operator-authored key. Two collision policies share
+The JSON-settings merge is the user-safety primitive: when Apothem
+re-materializes a harness config that the user has hand-edited, the merge
+must never silently drop a user-authored key. Two collision policies share
 one recursion:
 
-* `prefer_existing=True` (the operator-preserving merge, `_merge_json_settings`)
+* `prefer_existing=True` (the user-preserving merge, `_merge_json_settings`)
   keeps the existing value on every key collision; keys only in the incoming
   object are added.
 * `prefer_existing=False` (the managed-overlay merge, `_overlay_json_settings`)
@@ -15,7 +15,7 @@ one recursion:
 Invariants exercised over auto-generated safe JSON-like maps:
 
 * prefer_existing=True keeps every existing key with its existing value, at
-  every nesting depth, while adding incoming-only keys (no operator key dropped).
+  every nesting depth, while adding incoming-only keys (no user key dropped).
 * prefer_existing=False takes the incoming value on a collision while retaining
   existing-only keys (the merge stays additive; only collision-resolution flips).
 * The merge is idempotent: re-merging the same incoming object is a no-op
@@ -83,14 +83,14 @@ json_maps = st.recursive(
 
 
 def _assert_existing_keys_preserved(existing: object, merged: object) -> None:
-    """Recursively assert every operator key in `existing` survives in `merged`.
+    """Recursively assert every user key in `existing` survives in `merged`.
 
     Under prefer_existing=True: a scalar collision keeps the existing scalar
     exactly; a dict collision recurses; a LIST collision is a dedupe-UNION
-    (`_dedupe_json_list`) that keeps every operator list item but may also carry
-    incoming items, so the operator items are preserved as a subset (not
+    (`_dedupe_json_list`) that keeps every user list item but may also carry
+    incoming items, so the user items are preserved as a subset (not
     value-identical); an existing-only key is carried verbatim. A dropped key, a
-    dropped operator list item, a changed scalar on collision, or a type change
+    dropped user list item, a changed scalar on collision, or a type change
     is a counterexample.
     """
     assert isinstance(merged, dict), "merge of two dicts must be a dict"
@@ -100,7 +100,7 @@ def _assert_existing_keys_preserved(existing: object, merged: object) -> None:
         if isinstance(existing_value, dict) and isinstance(merged_value, dict):
             _assert_existing_keys_preserved(existing_value, merged_value)
         elif isinstance(existing_value, list):
-            # prefer_existing list handling is dedupe-union: every operator item
+            # prefer_existing list handling is dedupe-union: every user item
             # survives (membership), but the merged list may also carry incoming
             # items, so assert preservation-as-subset rather than equality.
             assert isinstance(merged_value, list), (

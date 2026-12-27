@@ -77,7 +77,7 @@ PLUGIN_DISPLAY_NAME: Final[str] = "Apothem"
 #: questions to.
 #:
 #: TODO(clarify): ``privacyPolicyUrl`` and ``termsOfServiceUrl`` stay unset
-#: until the operator publishes those pages; their URLs cannot be derived from
+#: until the user publishes those pages; their URLs cannot be derived from
 #: the repository.
 PLUGIN_LISTING_URLS: Final[dict[str, str]] = {
     "documentationUrl": "https://apothem.ahmedgad.com/docs",
@@ -776,7 +776,7 @@ def _emit_command_skills(commands_dir: Path, skills_dir: Path) -> None:
     (:func:`claude_code_command_skill_files`) without the ``## Installed
     Reference Paths`` note, which names a per-install root: a ``SKILL.md`` plus
     its ``references/`` files. A command whose name is already a native skill
-    would keep that skill, as the install does; no name is both today.
+    would keep that skill, as the install does; no name is both.
     Files are written with ``\\n`` newlines so the committed tree stays
     byte-identical across platforms.
     """

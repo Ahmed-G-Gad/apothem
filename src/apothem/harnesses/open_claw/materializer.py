@@ -13,8 +13,8 @@ entries there:
   (:data:`RULES_FILE_RELATIVE`). OpenClaw resolves the path in the workspace of
   the session it builds a prompt for, so one entry serves every workspace.
 
-It authors nothing else: it knows neither the operator's chosen skill names
-nor the operator's MCP servers, and it never writes ``hooks.internal.enabled``.
+It authors nothing else: it knows neither the user's chosen skill names
+nor the user's MCP servers, and it never writes ``hooks.internal.enabled``.
 The rest of the shared cohorts land as individual files under the
 ``~/.openclaw/.apothem/support/`` support subtree instead.
 """
@@ -81,14 +81,14 @@ def _mapping(value: object, key: str) -> dict[str, Any]:
 
 
 def _operator_items(entry: dict[str, Any], key: str) -> list[object]:
-    """Return the operator's items under *key* in the hook entry."""
+    """Return the user's items under *key* in the hook entry."""
     items = entry.get(key)
     if not isinstance(items, list):
         return []
     return [item for item in items if item != RULES_FILE_RELATIVE]
 
 
-#: The entry an operator adds by hand to a config Apothem cannot rewrite.
+#: The entry a user adds by hand to a config Apothem cannot rewrite.
 MANUAL_ENTRY: Final[str] = (
     '"hooks": { "internal": { "entries": { "bootstrap-extra-files": '
     f'{{ "enabled": true, "paths": ["{RULES_FILE_RELATIVE}"] }} }} }} }}'
@@ -180,17 +180,17 @@ def _plan_editable(
     OpenClaw's hooks configuration page and ``src/hooks/configured.ts``:
 
     - ``hooks.internal.enabled: false`` turns every internal hook off. That is
-      the operator's choice, so the install leaves it and registers nothing.
+      the user's choice, so the install leaves it and registers nothing.
     - An entry set to ``enabled: false`` is also left alone, even one Apothem
-      created: Apothem never writes ``false``, so the operator set it. An
-      update then removes only Apothem's path, and the operator's setting
+      created: Apothem never writes ``false``, so the user set it. An
+      update then removes only Apothem's path, and the user's setting
       stays (the install record keeps an edited key).
     - With ``hooks.internal.enabled: true`` and no named entry or extra hook
       directory, OpenClaw loads every eligible hook. A first named entry turns
       that into an allowlist of the named hooks, which would switch the
-      operator's other hooks off, so the install registers nothing.
+      user's other hooks off, so the install registers nothing.
     - The hook reads the first non-empty list of ``paths``, ``patterns`` and
-      ``files``. The path joins the list the operator already uses, so it never
+      ``files``. The path joins the list the user already uses, so it never
       hides theirs; with none, it goes under ``paths``.
     - ``enabled: true`` is written only in an entry Apothem creates: an entry
       without ``enabled: false`` is already on.

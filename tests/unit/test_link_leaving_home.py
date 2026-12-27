@@ -171,7 +171,7 @@ def _profile_behind_a_link(home: Path, tmp_path: Path) -> Path:
     outside = tmp_path / "outside" / "config"
     _link(home / ".config", outside)
     profile = outside / "apothem" / "profile.yaml"
-    # Spelled outside the home, the operator names that place: it is written.
+    # Spelled outside the home, the user names that place: it is written.
     result = CliRunner().invoke(main, ["profile", "init", "--profile", str(profile)])
     assert result.exit_code == 0, result.output
     return profile
@@ -438,7 +438,7 @@ def test_an_error_while_closing_the_earlier_spelling_reports_the_removals(
     adapter = OpenCodeAdapter()
     spelling = home / ".config" / "opencode"
     spelling.mkdir(parents=True)
-    # The operator's own $schema, written before the install, is theirs.
+    # The user's own $schema, written before the install, is theirs.
     operator = {"$schema": "https://opencode.ai/config.json", "theme": "dark"}
     (spelling / "opencode.json").write_text(json.dumps(operator), encoding="utf-8")
     adapter.install({})

@@ -127,7 +127,7 @@ def _within_allowed_root(target: Path, root: Path) -> bool:
     boundary filesystem folds case, the comparison is retried on case-normalized
     paths so a case variant that resolves to the same location (``~/.Claude`` vs
     ``~/.claude``) is correctly treated as inside the root — without widening the
-    boundary on a case-sensitive filesystem, where such a variant is a genuinely
+    boundary on a case-sensitive filesystem, where such a variant is a
     different location. ``os.path.normcase`` folds case on Windows; the extra
     lower-casing covers macOS's case-insensitive default, where ``normcase`` is a
     POSIX no-op.
@@ -162,7 +162,7 @@ def _spelled(path: Path) -> Path:
 def _existing_chain(path: Path, floor: Path, named: Path | None = None) -> list[Path]:
     """Return existing path components from *path* upward to *floor*.
 
-    With *named* (a project root as the operator spelled it, see
+    With *named* (a project root as the user spelled it, see
     :func:`_named_floor`) and *path* spelled inside it, the walk stops at
     *named* by name, so every folder between them is returned even when a
     link inside the project leads one of them back to the floor. Otherwise
@@ -337,7 +337,7 @@ def _remove_tree_keeping_links(top: Path) -> list[Path]:
     """Remove the folder *top* and what it holds, except links; return what stayed.
 
     ``shutil.rmtree`` does not delete through a Windows junction, but it does
-    remove the junction itself, and a link below *top* is the operator's. Each
+    remove the junction itself, and a link below *top* is the user's. Each
     link stays, with the folders that hold it; everything else is removed. The
     result lists each link, each file that could not be removed and each
     folder that could not be read, so the caller can report them.
@@ -380,8 +380,8 @@ def _unsafe_symlink(
 
     *project_floor* says *floor* is a project root (see :class:`_ProjectFloor`):
     then neither exemption applies, and every link inside the project is
-    refused. *named* is the project root as the operator spelled it: a link
-    there, the folder the operator named, is followed wherever it leads, as
+    refused. *named* is the project root as the user spelled it: a link
+    there, the folder the user named, is followed wherever it leads, as
     the CLI follows ``--project``. Only that spelling is exempt; a link inside
     the project that leads back to the floor is still refused. A *floor*
     that is a :class:`_ProjectFloor` sets both itself, so a caller that
@@ -409,7 +409,7 @@ def _link_below_floor(path: Path, floor: Path) -> Path | None:
     """Return the first link or junction from *path* up to *floor*, if any.
 
     No link is exempt, except a :class:`_ProjectFloor`'s project folder as
-    the operator spelled it, which is followed wherever it leads (see
+    the user spelled it, which is followed wherever it leads (see
     :func:`_unsafe_symlink`).
     """
     named = _named_floor(floor)
@@ -448,14 +448,14 @@ class _ProjectFloor(_ConcretePath):
     """A write boundary that is a project root, not the folder above one.
 
     A harness root's boundary is the folder above it; a project root's
-    boundary is the project root itself, the folder the operator named with
+    boundary is the project root itself, the folder the user named with
     ``--project``. The two cannot be told apart by path, so the boundary
     carries its kind: inside a project floor every link is refused, with no
     user-level or ``~/.config`` exemption (see :func:`_unsafe_symlink`).
 
     The kind carries to the paths derived from the floor (``resolve()``,
     ``/``, ``parent``), which only makes them stricter. The project root as
-    the operator spelled it, whose own link is followed, is kept only on the
+    the user spelled it, whose own link is followed, is kept only on the
     object :func:`_allowed_write_root` returns (see :func:`_named_floor`), so
     a boundary built from the floor (``floor / "sub"``) never follows a link
     at the folder it was built for.
@@ -496,7 +496,7 @@ def _allowed_write_root(harness_root: Path | None, project_root: Path | None) ->
     """Return the filesystem boundary allowed for resolved install targets.
 
     A project root's boundary is returned as a :class:`_ProjectFloor` that
-    also keeps the project root as the operator spelled it, so the write
+    also keeps the project root as the user spelled it, so the write
     guard knows it is a project root and which folder was named (see
     :func:`_validate_target_path`).
     """
@@ -541,7 +541,7 @@ def _link_leading_out(target: Path, root: Path) -> Path | None:
     first link that sits inside *root* and leads outside it: the link that
     made the write escape. No user-level or ``~/.config`` link is exempt here,
     since this only names the cause of a refusal. A link above *root*, the
-    project folder the operator named included (it leads to *root* itself),
+    project folder the user named included (it leads to *root* itself),
     and an escape spelled with ``..`` or a case variant name no link.
     """
     probe = _spelled(target)
@@ -567,7 +567,7 @@ def _validate_target_path(
     """Return an error result when a resolved target is unsafe.
 
     An *allowed_root* from :func:`_allowed_write_root` for a project root is
-    a :class:`_ProjectFloor`: a link at the project root as the operator
+    a :class:`_ProjectFloor`: a link at the project root as the user
     spelled it is followed wherever it leads, and a link inside it is refused.
 
     When the target passes and *mutating* is true (the caller is about to
@@ -629,7 +629,7 @@ def _holds_content(target: Path) -> bool:
     """Return True when *target* is a file, or a directory holding some file.
 
     An empty directory is NOT content. Uninstall reverses tree targets
-    child-by-child (so operator-authored siblings survive) and leaves the
+    child-by-child (so user-authored siblings survive) and leaves the
     directory itself in place, so every Apothem tree target outlives an
     uninstall as an empty shell. Testing mere existence would report a fully
     uninstalled harness as still installed.
@@ -653,7 +653,7 @@ def _stale_path_proves_install(stale: Path) -> bool:
     inside it) is the same kind of evidence as a current target there: an
     install exists in the earlier layout, and an uninstall or update has work
     to do on it, even when the current layout's targets are gone. A stale
-    path that is a link (a junction on Windows) is the operator's, not
+    path that is a link (a junction on Windows) is the user's, not
     Apothem's, and is not followed.
     """
     if _is_link(stale):

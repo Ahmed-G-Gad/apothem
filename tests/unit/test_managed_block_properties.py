@@ -1,6 +1,6 @@
 """Properties of the managed-block merge and removal over generated documents.
 
-Each document is built from fragments an operator writes (prose, lists with
+Each document is built from fragments a user writes (prose, lists with
 tabs, thematic breaks, fences of both kinds and lengths, fences left open,
 closers with an info string, indented code, marker lines quoted in code,
 together or alone), plus zero or one real block in the format v1.5.0 wrote,
@@ -14,7 +14,7 @@ removal must each return one of:
 * the input plus one appended block, only when the document holds no real
   block, or when it holds one but no install record lists the file and the
   merge brings a new body (the merge cannot tell a block of Apothem's inside
-  an operator's code block from a quoted pair without a record).
+  a user's code block from a quoted pair without a record).
 
 A re-install of the same body never adds a block, and a document whose
 fragments hold no code, marker or fence above or below the real block always
@@ -82,7 +82,7 @@ _CODE = [
     "```\ncode\n```  ",
 ]
 
-#: Fences left open: one may end the operator's text above the real block (an
+#: Fences left open: one may end the user's text above the real block (an
 #: install then appends the block after it) or end the document. Each is
 #: generated only where no fragment holding a marker follows it, since a fence
 #: left open turns a later fragment's quoted markers into bare ones.

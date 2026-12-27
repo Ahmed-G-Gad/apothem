@@ -1,6 +1,6 @@
 """Context-emission contract for the hook helper (``hooks.emit_hook_context``).
 
-The helper composes the advisory context a hook injects and must stay robust to
+The helper composes the advisory context a hook injects and must cope with
 the deployed invocation shape: typographic punctuation is normalized to ASCII
 (UTF-8 content the map does not name is preserved, not stripped), a degraded or
 missing stdin payload falls back rather than raising, the bash/git trigger boundary fires only on
@@ -486,9 +486,9 @@ class TestIsProjectLocalPlanPath:
 
     ``.apothem/plans/`` is the canonical tree; a legacy ``.plans/`` tree is
     still recognized as project-local (its upgrade path is
-    ``apothem migrate-workspace``). Regression: the predicate previously
-    matched only the legacy layout, so canonical-plans writes were treated
-    as plan-shaped content outside a plans tree.
+    ``apothem migrate-workspace``). A predicate that matched one layout only
+    would treat a write to the other as plan-shaped content outside a plans
+    tree.
     """
 
     @pytest.fixture(autouse=True)

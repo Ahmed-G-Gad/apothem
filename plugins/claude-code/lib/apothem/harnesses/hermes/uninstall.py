@@ -35,15 +35,15 @@ _HARNESS_NAME: str = "hermes"
 # The native ``config.yaml`` is rendered by the materializer rather than the
 # manifest, so it is cleaned surgically: only the entries the install ledger
 # records as Apothem's (the MCP servers it wrote, the skills directory it added
-# to ``skills.external_dirs`` and the skill it added to ``skills.auto_load``) are stripped from the parsed operator YAML —
-# operator keys, including the rest of an ``auxiliary`` block and the operator's
+# to ``skills.external_dirs`` and the skill it added to ``skills.auto_load``) are stripped from the parsed user YAML —
+# user keys, including the rest of an ``auxiliary`` block and the user's
 # own ``external_dirs`` and ``auto_load`` entries, survive — and the file is deleted only when
-# Apothem created it and nothing operator-authored remains. An install from an earlier release, which wrote the
+# Apothem created it and nothing user-authored remains. An install from an earlier release, which wrote the
 # MCP servers under ``auxiliary.mcp``, has that value removed while it is still
 # exactly what that release wrote (the rule an update applies), so uninstalling
 # without updating first leaves no stale block. The pre-mutation file is copied
 # into the Apothem backup root; no whole-file ``.bak`` sibling is left beside the
-# operator's file. The manifest support subtree is then cleaned child-by-child
+# user's file. The manifest support subtree is then cleaned child-by-child
 # by the shared driver.
 _uninstall = make_native_config_uninstall(
     _HARNESS_NAME,

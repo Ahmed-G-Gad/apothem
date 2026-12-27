@@ -1,9 +1,9 @@
 """Tests for scripts/release/generate_sbom.py.
 
-The release SBOM used to describe the repository checkout: npm packages of the
-docs site and the build toolchain, but none of the third-party code the wheel
-ships under ``apothem/_vendor``, and no Apothem root component. The generator
-now reads the built distributions. These tests build a small wheel and sdist
+The generator reads the built distributions, not the repository checkout. The
+checkout has the npm packages of the docs site and the build toolchain, which no
+release ships, and it does not show the third-party code the wheel ships under
+``apothem/_vendor`` or an Apothem root component. These tests build a small wheel and sdist
 shaped like the real ones and pin what the SBOM must say.
 """
 

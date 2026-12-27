@@ -7,10 +7,10 @@ Two performance/dedup invariants:
    harness parses the manifest only once — while preserving the
    ``FileNotFoundError`` / ``ValueError`` contract.
 2. The four materializer adapters (opencode, hermes, open_claw, qwen_code) call
-   ``install_driver.run_install`` exactly once per install — the throwaway
-   ``dry_run=True`` preview was replaced by a direct
-   ``capability_projection_results`` call, so the capability-projection warnings
-   are identical without the second pass.
+   ``install_driver.run_install`` exactly once per install. The
+   capability-projection warnings come from a direct
+   ``capability_projection_results`` call, so they need no second pass with
+   ``dry_run=True``.
 """
 
 from __future__ import annotations

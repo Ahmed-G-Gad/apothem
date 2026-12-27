@@ -31,8 +31,8 @@ from apothem.lib.user_instructions import InstructionsConfig
 # operator-owned Markdown instruction anchor (AGENTS.md, GEMINI.md, QWEN.md,
 # copilot-instructions.md, and the project-scope rule files). The pair is the
 # stable, documented merge boundary each harness dossier references: Apothem
-# owns only the bytes between the sentinels; operator prose outside is
-# preserved verbatim. Changing these strings would orphan every previously
+# owns only the bytes between the sentinels; user prose outside is
+# preserved verbatim. Changing these strings would orphan every
 # installed managed block, so they are a frozen contract.
 APOTHEM_BLOCK_BEGIN: Final[str] = "<!-- BEGIN APOTHEM MANAGED BLOCK -->"
 APOTHEM_BLOCK_END: Final[str] = "<!-- END APOTHEM MANAGED BLOCK -->"
@@ -43,7 +43,7 @@ def defuse_sentinels(body: str) -> str:
 
     Profile text (rules, identity strings) reaches the body verbatim. A literal
     sentinel inside it would end the block early (or open a second one), and
-    uninstall would then keep the tail as if it were operator prose. Each
+    uninstall would then keep the tail as if it were user prose. Each
     sentinel's opening ``<!--`` is written as the entity ``&lt;!--``: the text
     still reads the same, but it no longer matches the frozen sentinel strings.
 
@@ -1092,7 +1092,7 @@ def _read(text: str) -> tuple[_Lines, dict[int, int], _Scan]:
 def _marker_lines(text: str) -> list[_Marker]:
     """Return the markers in *text* that Apothem could have written.
 
-    The rule follows CommonMark, so a marker the operator quotes in code is
+    The rule follows CommonMark, so a marker the user quotes in code is
     their text:
 
     - A marker counts only as a line of its own (whitespace and the line
@@ -1127,7 +1127,7 @@ def _marker_lines(text: str) -> list[_Marker]:
       :func:`uncertain_pairs`). With no pair after them, they are a whole
       block even when the END marker reads as code: that is how a block an
       earlier release wrote reads when a profile rule left a fence open in it
-      (:func:`wrap_managed_block` now closes it), and it is also how a BEGIN
+      (:func:`wrap_managed_block` closes it), and it is also how a BEGIN
       marker that lost its END marker reads above an END marker quoted in code
       further down, which then closes it.
     - Every other line is read in turn, a BEGIN marker in code included: a
@@ -1136,7 +1136,7 @@ def _marker_lines(text: str) -> list[_Marker]:
       it.
     - A fence that no later line closes marks nothing for certain: CommonMark
       runs it to the end, but then a block Apothem appended after an unclosed
-      fence of the operator's would never be found, and each install would add
+      fence of the user's would never be found, and each install would add
       another. So such a fence opener counts as text, however many there are.
       It opens as a fence again where rule 3 reads: in the lines between a
       BEGIN marker and its END marker that the rule reads, and after a BEGIN
@@ -1171,7 +1171,7 @@ def whole_blocks(text: str) -> list[tuple[int, int]]:
 
     In order; see :func:`complete_managed_block` for a whole block. Apothem
     writes one block per file, so a text with two or more holds a marker pair
-    of the operator's outside code, a block pasted in twice, or an old Apothem
+    of the user's outside code, a block pasted in twice, or an old Apothem
     block whose END marker came back after a newer block was written below
     it. Install and update leave such a text as it is (see
     :func:`merge_managed_block`).
@@ -1249,8 +1249,8 @@ def uncertain_pairs(text: str) -> list[UncertainPair]:
     Only a text with no whole block (see :func:`complete_managed_block`) has
     such pairs: each BEGIN marker line whose next marker line is an END
     marker, with what each of its two lines reads as. Apothem's block inside a
-    code block of the operator's that a later fence closes is one; so is a
-    pair the operator quotes in code. An install that recorded a block in the
+    code block of the user's that a later fence closes is one; so is a
+    pair the user quotes in code. An install that recorded a block in the
     file leaves it as it is (see :func:`merge_managed_block`).
 
     Args:
@@ -1281,7 +1281,7 @@ def uncertain_pairs(text: str) -> list[UncertainPair]:
 def quoted_blocks(text: str) -> list[tuple[int, int]]:
     """Return the 1-based lines of each marker pair in code beside a whole block.
 
-    Such a pair is text the operator quotes, or a block of Apothem's that no
+    Such a pair is text the user quotes, or a block of Apothem's that no
     install record led to. Empty when *text* holds no whole block (see
     :func:`uncertain_pairs`).
 
@@ -1306,7 +1306,7 @@ def lone_begins(text: str) -> list[int]:
 
     Such a marker's next marker line is not an END marker (see
     :func:`_candidate_pairs`): what is left of a block that lost its END
-    marker, or a marker line of the operator's. Once the marker pairs after
+    marker, or a marker line of the user's. Once the marker pairs after
     it are fixed, it can pair with an END marker below it. Empty when *text*
     holds a whole block: a BEGIN marker beside one is the stray marker
     :func:`has_stray_begin` reports.
@@ -1367,7 +1367,7 @@ def _held_back(text: str, body: str, *, recorded: bool) -> bool:
     marker is hidden in code with another pair after it, or an install
     recorded a block in this file. A BEGIN marker outside code that starts no
     pair changes nothing: it may be what is left of Apothem's block or a line
-    of the operator's, and a pair in code may be a quote of theirs or
+    of the user's, and a pair in code may be a quote of theirs or
     Apothem's recorded block inside a code block of theirs.
     """
     lines, pairs, scan = _read(text)
@@ -1391,13 +1391,13 @@ def complete_managed_block(text: str) -> str | None:
     The block is the first BEGIN marker line outside code whose next marker
     line is an END marker, returned with both, exactly as in *text*. A sentinel
     counts only as a line of its own that is not code (see
-    :func:`_marker_lines`), so one an operator quotes is their text. So a begin
+    :func:`_marker_lines`), so one a user quotes is their text. So a begin
     sentinel left without its end above a whole block is not taken as the start
     of the block, and the text after it stays. A begin sentinel with no end
     sentinel after it (a block cut short or edited by hand) returns ``None``:
-    nothing shows where Apothem's text stops and the operator's starts, so no
+    nothing shows where Apothem's text stops and the user's starts, so no
     install, update or uninstall cuts the text after it (see
-    :func:`has_stray_begin`). An END sentinel the operator quotes in code
+    :func:`has_stray_begin`). An END sentinel the user quotes in code
     further down does follow it, though: with no marker pair after them, the
     two read as a whole block (see :func:`_marker_lines`), so the text between
     them is taken for the block.
@@ -1417,7 +1417,7 @@ def has_stray_begin(text: str) -> bool:
 
     A begin sentinel outside code whose next marker line is not an end
     sentinel is stray: a block that lost its end sentinel, or a marker line the
-    operator wrote (see :func:`_marker_lines`). So is one whose end sentinel
+    user wrote (see :func:`_marker_lines`). So is one whose end sentinel
     reads as code with another marker pair after it (see
     :func:`uncertain_block`). Install and update keep the text after it, and
     verify reports the file.
@@ -1484,11 +1484,11 @@ def split_bom(text: str) -> tuple[str, str]:
 def merge_managed_block(existing: str, body: str, *, recorded: bool = False) -> str:
     """Merge an Apothem managed block carrying *body* into *existing* text.
 
-    Five cases, all preserving operator prose:
+    Five cases, all preserving user prose:
 
     - *existing* is empty — return the wrapped block alone.
     - *existing* already carries a whole managed block — replace that block
-      in place, leaving operator prose before and after it untouched.
+      in place, leaving user prose before and after it untouched.
     - *existing* carries two or more whole blocks (see :func:`whole_blocks`)
       — return it unchanged: Apothem writes one block per file, so which one
       to replace is not certain.
@@ -1500,7 +1500,7 @@ def merge_managed_block(existing: str, body: str, *, recorded: bool = False) -> 
       or when a pair's END marker reads as code with another pair after it.
       Otherwise append, as below.
     - *existing* carries no whole managed block — append the wrapped block
-      after the operator's content, separated by one blank line. A begin
+      after the user's content, separated by one blank line. A begin
       sentinel with no end after it is such a case: its text is kept, and the
       next merge finds the appended block by its own sentinels.
 
@@ -1547,7 +1547,7 @@ def _merge_block(existing: str, body: str, *, recorded: bool) -> str:
         # One block per file: which of them to replace is not certain.
         return existing
     if spans:
-        # Spliced by position: a copy of the block the operator quotes in a
+        # Spliced by position: a copy of the block the user quotes in a
         # code example above it must stay as it is.
         start, end = spans[0]
         return existing[:start] + wrapped.rstrip("\n") + existing[end:]
@@ -1564,13 +1564,13 @@ def _owned_frontmatter_split(text: str) -> tuple[str, str] | None:
     sentinel, with no blank line between them, and a frontmatter that holds a
     YAML mapping, as the rule-file templates' keys do (``alwaysApply: true``,
     say). Only :func:`_merge_frontmatter_block` writes it, so the frontmatter
-    is Apothem's. An operator file with its own frontmatter that later
+    is Apothem's. A user file with its own frontmatter that later
     received an appended block always has a blank line (and usually prose)
     before the sentinel, so it never matches; nor do opening lines of the
-    operator's that only read as frontmatter, such as a ``---`` line, a list
+    user's that only read as frontmatter, such as a ``---`` line, a list
     item and another ``---`` line right above the BEGIN marker. Frontmatter
     that YAML cannot read is Apothem's when a line of it starts with one of
-    the rule-file templates' keys (see :data:`_TEMPLATE_KEY`): the operator
+    the rule-file templates' keys (see :data:`_TEMPLATE_KEY`): the user
     may have edited a value Grok Build reads but YAML does not, such as
     ``globs: **/*.ts``.
     """
@@ -1598,16 +1598,16 @@ def _merge_frontmatter_block(
     """Merge a frontmatter-carrying managed body, keeping the frontmatter first.
 
     Emits ``frontmatter``, then the BEGIN sentinel, *body* and the END sentinel,
-    then any operator prose. Three cases for *existing*:
+    then any user prose. Three cases for *existing*:
 
     - It already has the frontmatter-first shape: Apothem's frontmatter and
-      block are both replaced; operator prose after the block is kept.
-    - It opens with the operator's own frontmatter: that frontmatter governs the
+      block are both replaced; user prose after the block is kept.
+    - It opens with the user's own frontmatter: that frontmatter governs the
       file, so the block (without Apothem's frontmatter) is folded in as for a
       plain body.
-    - Anything else (empty, operator prose, or a legacy install whose
+    - Anything else (empty, user prose, or a legacy install whose
       frontmatter sat inside the block): any existing block is removed and the
-      frontmatter-first unit is written at the top, with the operator prose
+      frontmatter-first unit is written at the top, with the user prose
       moved below it.
 
     A text with two or more whole blocks, or with no whole block and a marker
@@ -1634,7 +1634,7 @@ def remove_managed_block(existing: str, *, own_head: bool = True) -> str:
     """Return *existing* with the Apothem managed block surgically removed.
 
     The inverse of :func:`merge_managed_block`: strips the managed block (and the
-    blank-line separator the merge inserted around it) while preserving operator
+    blank-line separator the merge inserted around it) while preserving user
     prose before and after it. When the remainder is whitespace-only — i.e. the
     anchor was Apothem-only — returns the empty string so the caller can delete
     the now-empty file rather than leaving a stub. Returns *existing* unchanged
@@ -1642,15 +1642,15 @@ def remove_managed_block(existing: str, *, own_head: bool = True) -> str:
     sentinel after it stays, with any text below it, since nothing shows where
     the block ended (see :func:`complete_managed_block`).
 
-    Round-trips byte-for-byte for the canonical case: an operator prose block
+    Round-trips byte-for-byte for the canonical case: a user prose block
     ending in a single newline, merged-then-removed, returns the original.
 
     For the frontmatter-first shape (Apothem's frontmatter directly followed by
     the block), the frontmatter is removed together with the block, unless
     *own_head* is false: Apothem writes frontmatter only into its own rules
-    files, so above a block in any other file it is the operator's. The first
+    files, so above a block in any other file it is the user's. The first
     whole block goes, and so does each later exact copy of it (a block pasted
-    in twice); any other whole block, such as a marker pair the operator
+    in twice); any other whole block, such as a marker pair the user
     quotes, stays. A copy the strip cannot take out (one right after what
     reads as Apothem's frontmatter once the block above it is out) stays too.
     A byte order mark at offset 0 stays in front of what is left, and goes
@@ -1662,7 +1662,7 @@ def remove_managed_block(existing: str, *, own_head: bool = True) -> str:
             Pass False for any file that is not one of Apothem's own rules files.
 
     Returns:
-        The operator's text, ``""`` when nothing else is left, or *existing* itself when
+        The user's text, ``""`` when nothing else is left, or *existing* itself when
         it holds no whole block.
     """
     bom, rest = split_bom(existing)
@@ -1683,7 +1683,7 @@ def _remove_block(existing: str, *, own_head: bool = True) -> str:
 
     Only the first whole block goes (see :func:`complete_managed_block`); the
     frontmatter merge uses it so a second block, or a marker pair the
-    operator quotes, stays. See :func:`remove_managed_block`.
+    user quotes, stays. See :func:`remove_managed_block`.
     """
     owned = _owned_frontmatter_split(existing) if own_head else None
     if owned is not None:

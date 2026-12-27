@@ -1,6 +1,6 @@
 """The commands README records every command's model-invocation setting.
 
-``disable-model-invocation: true`` makes a command operator-invoked only. The
+``disable-model-invocation: true`` makes a command user-invoked only. The
 README's invocation table is the reviewable record of which commands the model
 may run on its own; this test keeps it equal to the command files, and keeps
 the developer guide from stating a blanket rule the corpus does not follow.

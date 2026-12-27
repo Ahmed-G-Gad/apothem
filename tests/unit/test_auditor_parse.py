@@ -20,7 +20,7 @@ class TestParseStructure:
     """Parsing a configuration file by suffix.
 
     Covers the JSON and YAML success paths against their malformed
-    counterparts, which raise carrying the offending line so the operator is
+    counterparts, which raise carrying the offending line so the user is
     pointed at the fault rather than told only that parsing failed.
     """
 

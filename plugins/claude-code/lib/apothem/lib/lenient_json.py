@@ -1,19 +1,19 @@
-"""Read-only parser for JSONC and JSON5 operator configs (stdlib only).
+"""Read-only parser for JSONC and JSON5 user configs (stdlib only).
 
 Several harnesses read a ``.json`` config file in a superset of JSON: OpenCode
 accepts JSONC (comments and trailing commas) and OpenClaw reads JSON5 (also
 unquoted keys, single-quoted strings, hexadecimal numbers, ``Infinity`` /
 ``NaN``, and leading or trailing decimal points). Apothem never *writes* those
-dialects, because a strict-JSON re-dump would silently drop the operator's
+dialects, because a strict-JSON re-dump would silently drop the user's
 comments. It only needs to *read* them, so the install can tell whether its
 merge would change any value:
 
-* no value would change: the operator's bytes are left exactly as they are;
+* no value would change: the user's bytes are left exactly as they are;
 * a value would change: the write is refused instead of losing the comments.
 
 :func:`loads` returns plain Python values (``dict`` / ``list`` / ``str`` /
 ``int`` / ``float`` / ``bool`` / ``None``), the same shapes :func:`json.loads`
-produces, so a parsed operator file compares directly against a parsed
+produces, so a parsed user file compares directly against a parsed
 strict-JSON template. A later duplicate key wins, as in :mod:`json`.
 
 The grammar is JSON5 (https://spec.json5.org/), which contains JSON and JSONC;
@@ -32,7 +32,7 @@ __all__ = ["MAX_DEPTH", "NESTING_TOO_DEEP", "LenientJSONError", "loads"]
 
 #: The deepest nesting of objects and arrays the reader accepts. The parser
 #: recurses once per level, so a limit keeps a deeply nested file a
-#: :class:`LenientJSONError` instead of a ``RecursionError``; operator configs
+#: :class:`LenientJSONError` instead of a ``RecursionError``; user configs
 #: nest a handful of levels.
 MAX_DEPTH: Final[int] = 200
 #: The message of the error a document nested deeper than :data:`MAX_DEPTH` raises.

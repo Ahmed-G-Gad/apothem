@@ -6,8 +6,8 @@ for ``profile.example.yaml``, while the behavior-diff golden for the Grok Build 
 is rendered for the test profile, so the two differ from the profile section on.
 Above that section the text comes from the adapter template and the install alone,
 so there the example must equal the golden, which the behavior-diff tests keep equal
-to what the install writes. The example had fallen behind the template once, with
-every test passing; this guard catches the next such drift.
+to what the install writes. No other test reports an example that falls behind the
+template.
 """
 
 from __future__ import annotations

@@ -14,7 +14,7 @@ symlink-chain probes run against an actual filesystem:
   the allowed root is accepted (`result is None`) — the validator never
   over-rejects a legitimate in-root write.
 * **Escape rejection.** A target with enough leading ``..`` tokens to climb above
-  the filesystem root genuinely escapes, and is always rejected
+  the filesystem root escapes, and is always rejected
   (`result is not None`) — no escaping path is ever deemed safe.
 * **Verdict ⇔ containment.** For any generated path (with or without traversal),
   the safe verdict tracks an *independent* containment oracle exactly: with no
@@ -94,7 +94,7 @@ def test_escaping_target_is_always_rejected(tail: str) -> None:
     # filesystem root), so the final segment lands outside the allowed root.
     climb = [".."] * (len(_ROOT.parts) + 2)
     target = _ROOT.joinpath(*climb, tail)
-    # Sanity: the target genuinely escapes by independent normalization.
+    # Sanity: the target escapes by independent normalization.
     assert not _is_relative_to(_normalized(target), _normalized(_ROOT))
     result = _validate_target_path(target, allowed_root=_ROOT, operation="install")
     assert result is not None, f"escaping target deemed safe: {target}"

@@ -75,9 +75,8 @@ def test_checksum_ledger_records_match_when_present() -> None:
     text = CHECKSUM_LEDGER.read_text(encoding="utf-8")
     match = pattern.search(text)
     if match is None:
-        # The ledger may be present but pre-Phase-04C; absence of the row
-        # is not a self-test failure (Phase 04C.6 is the row's authoring
-        # task).
+        # A ledger without a row for this fixture is not a self-test failure:
+        # there is no digest to compare.
         return
     digest = hashlib.sha256(FIXTURE_PATH.read_bytes()).hexdigest()
     assert match.group(1) == digest, (

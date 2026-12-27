@@ -122,7 +122,7 @@ def _first_named(home: Path, names: set[str]) -> str:
     return next(name for name in listed if name in names)
 
 
-# Item 1: git fetches a missing object by running a command
+# Git fetches a missing object by running a command
 
 
 @pytest.mark.parametrize(
@@ -139,9 +139,8 @@ def test_a_clone_that_would_fetch_a_missing_object_through_a_command_is_refused(
     """A clone of repository format 1 whose extensions.partialclone holds an
     --upload-pack option, with branch main's remote set to the clone itself,
     makes git fetch a missing object by running that command (through sh)
-    as soon as a diff needs it. Every one of those keys was on the
-    allow-list. Now neither key may be there, git may not fetch a missing
-    object at all, and the run stops before git reads any object."""
+    as soon as a diff needs it. Neither key may be there, git may not fetch
+    a missing object at all, and the run stops before git reads any object."""
     _, home, old_commit = _clone_on_main_missing_a_blob(tmp_path)
     marker = tmp_path / "lazy-fetch-ran"
     git(["config", "core.repositoryformatversion", "1"], home)
@@ -169,7 +168,7 @@ def test_a_clone_that_would_fetch_a_missing_object_through_a_command_is_refused(
     assert _head(home) == old_commit, plain
 
 
-# Item 2: a setting name that holds a carriage return
+# A setting name that holds a carriage return
 
 
 @pytest.mark.parametrize("script", ["install.ps1", "update.ps1"])
@@ -180,7 +179,7 @@ def test_a_setting_name_holding_a_carriage_return_is_refused(
     [remote "origin.url<CR>branch.x"] lists as remote.origin.url<CR>
     branch.x.uploadpack: one name, but two allowed ones for a reader that
     ends a line at CR. As a promisor remote with an uploadpack command, it
-    ran that command when a diff needed a missing object. The run now stops,
+    would run that command when a diff needs a missing object. The run stops,
     naming the file, before anything is fetched."""
     repo, home, old_commit = _clone_on_main_missing_a_blob(tmp_path)
     marker = tmp_path / "cr-remote-ran"
@@ -382,7 +381,7 @@ def test_the_config_check_reads_names_and_branch_remotes_as_git_writes_them(
     assert result.stdout.strip() == expected, result.stdout + result.stderr
 
 
-# Item 3: transports from the calling shell
+# Transports from the calling shell
 
 
 @pytest.mark.parametrize("script", ["install.ps1", "update.ps1"])
@@ -409,7 +408,7 @@ def test_a_transport_list_in_the_calling_shell_does_not_reach_git(
     assert _head(home) == old_commit, plain
 
 
-# Item 4: a .gitattributes in the work tree
+# A .gitattributes in the work tree
 
 UNTRACKED_ATTRIBUTES = (
     "{home} has a .gitattributes file that git does not track, at {home}/{path}. "
@@ -524,7 +523,7 @@ def test_a_tracked_gitattributes_file_that_matches_lets_the_update_go_on(
     assert _head(home) == _head(repo), plain
 
 
-# Item 5: objects borrowed from another repository
+# Objects borrowed from another repository
 
 
 @pytest.mark.parametrize(
@@ -564,7 +563,7 @@ def test_a_clone_that_borrows_objects_from_another_repository_is_refused(
     assert _head(home) == old_commit, plain
 
 
-# Item 6: files under src that git does not track
+# Files under src that git does not track
 
 
 def _assert_untracked_src_listed(

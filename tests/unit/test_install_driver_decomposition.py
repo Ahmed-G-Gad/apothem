@@ -99,7 +99,7 @@ _NOT_CODE = frozenset(
 
 # Symbols consumers reach through the shim by module-qualified or by-name access
 # (public __all__ plus the internal seams adapters/tests depend on). The shim
-# MUST keep all of them resolvable from the prior import path.
+# MUST keep all of them resolvable from its own import path.
 CONSUMER_PRIVATE_SURFACE = {
     "_OUTCOMES",
     "_capability_projection_results",
@@ -119,7 +119,7 @@ CONSUMER_PRIVATE_SURFACE = {
 }
 
 # External names the shim re-exports as module attributes for consumers that
-# access install_driver.<name> (not part of __all__ but historically reachable).
+# access install_driver.<name> (not part of __all__ but reachable).
 EXTERNAL_REEXPORTS = {"install_ledger", "load_manifest", "resolve_target"}
 
 

@@ -2,7 +2,7 @@
 
 Each install record carries the SHA-256 of every file the install wrote. An
 uninstall removes a file only while it still has that content, so the
-operator's own files survive whatever happened in between: a partial uninstall,
+user's own files survive whatever happened in between: a partial uninstall,
 a folder cleaned by hand, a rollback, a link to a dotfiles folder. An uninstall
 that does not finish appends an ``uninstall-incomplete`` record, which a second
 run, an install, an update or a rollback supersedes.
@@ -113,7 +113,7 @@ def _skill_name() -> str:
 
 
 def _add_users_files(claude: Path, rule_name: str) -> list[Path]:
-    """Write the operator's own files where Apothem's used to be."""
+    """Write the user's own files at the places Apothem's files had."""
     skill = claude / "skills" / _skill_name()
     skill.mkdir(parents=True, exist_ok=True)
     agents = claude / "agents"
@@ -785,7 +785,7 @@ def test_a_rollback_names_the_files_it_kept(claude: Path) -> None:
 
 _BS = "\\"
 
-#: Interpreter values installs wrote, now and in earlier releases: each one
+#: Interpreter values that installs write or earlier releases wrote: each one
 #: compares as Apothem's. ``py -3`` is the one bare launcher a release wrote
 #: where the check reads (the statusline, v1.0.1 to v1.1.0).
 _INTERPRETER_VALUES = (
@@ -2862,14 +2862,14 @@ def test_a_retry_with_only_another_block_left_exits_as_the_first_run_did(
 def test_the_another_block_advice_names_each_block_and_which_to_delete_whole(
     claude: Path,
 ) -> None:
-    """advice-2, regress-4, lifecycle-2: it said to fix the marker lines you added.
+    """The warning names each block and does not say to fix marker lines you added.
 
-    Deleting only the marker lines of a block pasted in a second time left its
-    text where no later run finds it, and two Apothem blocks got no step. The
-    warning now gives the install's text: each block by its lines, and one
-    numbered fix for each block, for the case that it is Apothem's block,
-    which changes the marker lines of the other one. Not "delete it", nor
-    "keep one block": deleting Apothem's block would leave the retry to take
+    Deleting only the marker lines of a block pasted in a second time would
+    leave its text where no later run finds it, and two Apothem blocks would get
+    no step. The warning gives the install's text: each block by its lines, and
+    one numbered fix for each block, for the case that it is Apothem's block,
+    which changes the marker lines of the other one. It says neither "delete it"
+    nor "keep one block": deleting Apothem's block would leave the retry to take
     out the pair you quoted, as the one block left.
     """
     ClaudeCodeAdapter().install({})
@@ -2971,10 +2971,10 @@ def test_the_update_step_says_to_remove_another_block_first_not_that_it_is_kept(
     # An update does not fix a file with two different blocks (here it leaves
     # two whole blocks, one of them the pair you quote, as they are), so the
     # advice is to fix that file first, as its warning says: follow one of its
-    # numbered fixes, which change marker lines in place (advice-2: not only
-    # the marker lines you added; not "keep one block", which led to deleting
-    # Apothem's block and keeping your pair).
-    # It no longer says an update leaves such a file as it is: in a file whose
+    # numbered fixes, which change marker lines in place. The advice covers
+    # more than the marker lines you added, and does not say "keep one block",
+    # which could lead to deleting Apothem's block and keeping your pair.
+    # It does not say an update leaves such a file as it is: in a file whose
     # second block shows only once Apothem's is out, an update rewrites
     # Apothem's block. The BEGIN-marker advice (an update keeps it) is not
     # given for this file.
@@ -3018,7 +3018,7 @@ _SPLIT = (
 def test_the_update_step_says_to_fix_a_file_apothem_cannot_place_first(
     claude: Path,
 ) -> None:
-    # tests-7: the partial uninstall's update step names the unclear file's
+    # The partial uninstall's update step names the unclear file's
     # fix, which is neither the BEGIN-marker nor the two-blocks advice.
     _earlier_release_with_an_edited_agent(claude)
     anchor = claude / "CLAUDE.md"
@@ -3043,7 +3043,7 @@ def test_the_update_step_says_to_fix_a_file_apothem_cannot_place_first(
 def test_with_no_install_record_a_split_marker_pair_is_named_as_such(
     claude: Path,
 ) -> None:
-    # docs-7: the END marker is there, in a code block, so the warning does not
+    # The END marker is there, in a code block, so the warning does not
     # say it is gone; it names both pairs as an install record would.
     ClaudeCodeAdapter().install({})
     install_ledger.ledger_path("claude_code").unlink()
@@ -3065,7 +3065,7 @@ def test_with_no_install_record_a_split_marker_pair_is_named_as_such(
 def test_without_a_record_a_split_pair_in_a_manifest_file_is_named_as_such(
     tmp_path: Path,
 ) -> None:
-    # diff-7: the same text from the uninstall of a manifest anchor.
+    # The same text from the uninstall of a manifest anchor.
     target = tmp_path / "AGENTS.md"
     target.write_bytes((_SPLIT + wrap_managed_block("old body")).encode())
 

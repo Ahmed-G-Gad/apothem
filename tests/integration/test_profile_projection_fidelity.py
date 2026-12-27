@@ -3,8 +3,8 @@
 The regression wall that makes profile-blindness a CI failure for every adapter:
 two distinct populated profiles MUST yield distinct rendered output, the declared
 identity/rule/MCP values MUST appear verbatim, a minimal profile MUST NOT emit
-empty MCP/preference stubs, and an update over an operator edit MUST preserve the
-operator's content.
+empty MCP/preference stubs, and an update over a user edit MUST preserve the
+user's content.
 """
 
 from __future__ import annotations
@@ -143,7 +143,7 @@ def test_per_harness_rules_override_unions_and_isolates(tmp_path, monkeypatch) -
 def test_update_over_operator_edit_preserves_anchor_prose(
     tmp_path, monkeypatch
 ) -> None:
-    """claude_code: an operator edit outside the sentinels survives update(B)."""
+    """claude_code: a user edit outside the sentinels survives update(B)."""
     from apothem.harnesses.claude_code import ClaudeCodeAdapter
 
     adapter = ClaudeCodeAdapter()
@@ -160,7 +160,7 @@ def test_update_over_operator_edit_preserves_anchor_prose(
 
     adapter.update(PROFILE_B)
     after = claude_md.read_text(encoding="utf-8")
-    assert "Do not lose this." in after  # operator prose preserved
+    assert "Do not lose this." in after  # user prose preserved
     assert "Grace Hopper" in after  # profile-B value applied
     assert "Ada Lovelace" not in after.split("BEGIN APOTHEM MANAGED BLOCK")[1]
 
@@ -168,7 +168,7 @@ def test_update_over_operator_edit_preserves_anchor_prose(
 def test_update_over_operator_edit_preserves_native_json_key(
     tmp_path, monkeypatch
 ) -> None:
-    """opencode: an operator key in the native JSON survives update(B)."""
+    """opencode: a user key in the native JSON survives update(B)."""
     from apothem.harnesses.opencode import OpenCodeAdapter
 
     adapter = OpenCodeAdapter()
@@ -183,7 +183,7 @@ def test_update_over_operator_edit_preserves_native_json_key(
 
     adapter.update(PROFILE_B)
     after = json.loads(target.read_text(encoding="utf-8"))
-    assert after.get("theme") == "operator-choice"  # operator key preserved
+    assert after.get("theme") == "operator-choice"  # user key preserved
     assert "srv-beta" in after.get("mcp", {})  # profile-B MCP applied
 
 

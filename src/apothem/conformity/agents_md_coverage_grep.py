@@ -3,15 +3,14 @@
 Why this enforcement exists. The repository carries a single agent-facing
 canon at the root ``AGENTS.md``; per-folder operating guidance lives in each
 folder's ``README.md``, which serves both the human reader and the agent
-reader. Per-folder ``AGENTS.md`` companions are no longer required — a
-meaningful folder without one passes. The one defect this sweep still guards
-is staleness: a per-folder companion that an author kept (the rare standalone
+reader. A per-folder ``AGENTS.md`` companion is optional: a meaningful folder
+without one passes. The one defect this sweep guards against is staleness: a per-folder companion that an author kept (the rare standalone
 companion the convention permits) must not fall behind its folder after the
 folder's artifacts or conventions changed. An absent companion is never a
 finding; only a present, committed-but-stale companion is.
 
 The meaningful-folder set. A folder is *meaningful* when it is navigable —
-a contributor or an agent reasons about it as a unit — and load-bearing. The
+a contributor or an agent reasons about it as a unit. The
 enumeration is the navigable-folder set the README convention applies to; it
 is retained here as the source-of-truth for the freshness check's
 folder-ownership map and is reported as ``folders_inspected`` for information.

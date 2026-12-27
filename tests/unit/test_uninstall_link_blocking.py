@@ -1,8 +1,8 @@
-"""An uninstall never removes the operator's files, and never hides what it left.
+"""An uninstall never removes the user's files, and never hides what it left.
 
 Two cases from the Claude Code adapter:
 
-* A hand-cleaned install whose remaining folders hold the operator's own files
+* A hand-cleaned install whose remaining folders hold the user's own files
   reads as not installed, so an uninstall removes nothing.
 * An installed folder replaced by a link (``~/.claude/rules`` moved to a
   dotfiles folder and linked back) is left in place. Claude Code still loads

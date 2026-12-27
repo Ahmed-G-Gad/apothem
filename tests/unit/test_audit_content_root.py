@@ -6,8 +6,7 @@ renderer all import ``CONTENT_ROOT`` from the shared ``_scan_lib`` module
 scanners and the anchor the renderer walks. Because they import from the one
 shared module, every consumer exposes the IDENTICAL ``CONTENT_ROOT`` object.
 
-This pins the single-source-of-truth: a regression that re-introduces a
-per-module local definition (the prior ``render_capability_index`` shape) or
+This keeps one definition: a module that defines its own ``CONTENT_ROOT`` or
 shadows the import would expose a DISTINCT object and fail the identity check.
 
 (Note: the consumers load ``_scan_lib`` as a bare top-level module via their
@@ -24,8 +23,7 @@ from pathlib import Path
 import pytest
 
 # The seven inventory-record-resolving scanners (whose --root defaults to
-# CONTENT_ROOT) plus the capability-index renderer (whose former local
-# definition was consolidated onto the shared _scan_lib constant).
+# CONTENT_ROOT) plus the capability-index renderer.
 _CONTENT_ROOT_CONSUMERS = [
     "apothem.audit.check_links",
     "apothem.audit.scan_frontmatter",

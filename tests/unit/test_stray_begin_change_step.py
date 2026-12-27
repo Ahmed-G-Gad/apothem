@@ -4,7 +4,7 @@ Every warning for such a marker (install and update, verify and doctor, the
 uninstall's) names the marker's line and gives a numbered step that changes
 it: a word added inside its comment, so it no longer reads as a marker. The
 step is printed through the same renderer as the other marker fixes.
-Deleting a marker line changed how a line of the operator's read; changing
+Deleting a marker line changed how a line of the user's read; changing
 it in place does not.
 """
 

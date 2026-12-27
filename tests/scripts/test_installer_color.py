@@ -1,9 +1,9 @@
 """The POSIX installers colour only a terminal, and honour NO_COLOR.
 
 The ``bold``/``info``/``ok``/``warn``/``die`` helpers in ``install.sh``,
-``update.sh`` and ``uninstall.sh`` used to hard-code ANSI escapes, so CI logs,
-redirected files and screen readers got raw escape sequences. Each script is
-run on a path that prints its banner and then fails fast (``APOTHEM_SOURCE``
+``update.sh`` and ``uninstall.sh`` write ANSI escapes only to a terminal, because
+CI logs, redirected files and screen readers show raw escape sequences. Each
+script is run on a path that prints its banner and then fails fast (``APOTHEM_SOURCE``
 points at an empty directory), so nothing is installed or removed.
 """
 

@@ -120,7 +120,7 @@ def verify(output_path: Path) -> bool:
     - when the install reported the file over OpenClaw's size limits, it stays
       missing until the profile's custom rules are shortened or the limit is
       raised, and then an update writes it;
-    - when ``openclaw.json`` holds JSON5 syntax, the operator adds the hook
+    - when ``openclaw.json`` holds JSON5 syntax, the user adds the hook
       entry by hand (the install warning gives it).
 
     ``apothem status`` reports an edited rules file.

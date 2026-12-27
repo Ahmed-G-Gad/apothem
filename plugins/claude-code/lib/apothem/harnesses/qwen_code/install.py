@@ -48,11 +48,11 @@ def _read_settings(config_path: Path) -> dict[str, Any]:
 
 
 def _operator_switches(config_path: Path) -> tuple[str, ...]:
-    """Return the co-author switches the operator set in *config_path*.
+    """Return the co-author switches the user set in *config_path*.
 
-    A value there is the operator's unless the install record shows Apothem
+    A value there is the user's unless the install record shows Apothem
     wrote that same value. The older form, one boolean for both switches, is
-    the operator's setting for each of them. A null holds no setting.
+    the user's setting for each of them. A null holds no setting.
     """
     section, key = CO_AUTHOR_PATH
     general = _read_settings(config_path).get(section)

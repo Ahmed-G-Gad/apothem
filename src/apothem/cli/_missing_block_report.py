@@ -3,7 +3,7 @@
 A file that must hold Apothem's managed block and holds none fails its tool's
 verify (see
 :func:`apothem.harnesses._shared.install_driver_blockfiles.blockless_files`).
-An update writes the block back and keeps the operator's text, so a failed
+An update writes the block back and keeps the user's text, so a failed
 ``verify`` row and ``doctor``'s failed check name each such file and that
 command. A file an update refuses to write (a link, text that is not UTF-8)
 is named with what to do first. A file whose markers need a fix by hand is left to

@@ -23,8 +23,8 @@ Scope. Corpus-level standalone validator. Walks the working tree under the
 supplied root and inspects ONLY shipped public surfaces: the repository
 root ``README.md`` and every ``*.md`` / ``*.mdx`` under
 ``site/content/docs/``. Developer-only surfaces (rules, commands,
-matchers, plans, adapter modules) are out of scope — their process
-vocabulary is load-bearing, exactly as the plain-language boundary draws it.
+matchers, plans, adapter modules) are out of scope — they need
+their process vocabulary, and the plain-language rule draws the same line.
 A nested git checkout below the root (a worktree, a submodule, a nested
 clone) is another repository and is skipped.
 

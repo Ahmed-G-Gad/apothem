@@ -584,8 +584,7 @@ def check(content: str, path: Path | None = None) -> GrepResult:
 
     fixture = ECOSYSTEM_ROOT / CLAIMS_FIXTURE_RELATIVE
     if not fixture.is_file():
-        # In the repo checkout the fixture is load-bearing and its absence
-        # is an error. Outside the checkout (installed tree) the fixture is
+        # In the repo checkout a missing fixture is an error. Outside the checkout (installed tree) the fixture is
         # not shipped, so the absence is an advisory pass — there is no
         # surface corpus to assert coherence against.
         absence_severity = SEVERITY_ERROR if _IN_REPO_CHECKOUT else SEVERITY_WARNING

@@ -97,7 +97,7 @@ def block_prior(harness_name: str, root: Path, target: Path) -> PriorOwnership:
     do (:func:`listed_in_record`): under every spelling of the folder, an
     unreadable ledger counting as a record. Otherwise an install that no
     record at *root* precedes, or whose newest record leaves the file out,
-    would read a marker pair in code there as text of the operator's and add a
+    would read a marker pair in code there as text of the user's and add a
     second block, while the uninstall takes that pair for Apothem's block.
     :data:`LEGACY_OWNERSHIP` stands for a record that lists the file.
     """
@@ -140,7 +140,7 @@ def _carries_managed_block(
     the uninstall then runs, leaves that file as it is and names it, and once
     the install is closed the file no longer reads as installed. A marker
     pair no rule can place (see :func:`uncertain_block`), such as Apothem's
-    block in a code block of the operator's, counts only while the current
+    block in a code block of the user's, counts only while the current
     install record lists the file (*listed*, which an unreadable ledger
     passes): a file Apothem never wrote may quote the markers in a code
     example. The markers are ASCII, so a file
@@ -181,7 +181,7 @@ def _entry_proves_install(
     ``ownership_class`` of ``apothem-owned`` says Apothem *manages* the path,
     not that Apothem *created* it: ``~/.claude/agents/``, ``~/.qwen/skills/``,
     and their siblings are surfaces the harness itself offers for
-    operator-authored content, so their existence proves nothing. Neither does a
+    user-authored content, so their existence proves nothing. Neither does a
     ``write_text`` target on a vendor-owned config file such as
     ``~/.claude/settings.json``, which the harness writes for its own use.
     """

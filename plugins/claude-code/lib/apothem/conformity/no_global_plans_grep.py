@@ -35,7 +35,7 @@ upgraded) escapes ``git ls-files`` entirely because it is ignored or
 simply not yet added. The suite-locality invariant fixes exactly one
 canonical plans tree per project: ``<root>/.apothem/plans/``. Any other
 on-disk plans directory under the root — including a legacy
-``<root>/.plans`` an operator upgrades via ``apothem migrate-workspace``
+``<root>/.plans`` a user upgrades via ``apothem migrate-workspace``
 — is a stray suite and a Plans-Locality violation. The sweep walks the
 filesystem (skipping the vendored / generated / VCS trees that carry
 upstream conventions or machine state, and any nested git checkout) and
@@ -97,14 +97,14 @@ EXIT_FAIL: Final[int] = 2
 # Pattern for any path containing a plans-suite directory segment. The sole
 # canonical project-local plans location is `.apothem/plans/` (the shared
 # Apothem working directory's plans child); the legacy `.plans/` layout is no
-# longer canonical — operators upgrade an existing `.plans` tree via
+# longer canonical — users upgrade an existing `.plans` tree via
 # `apothem migrate-workspace`. A tracked path under either is flagged, except
 # under the root's own `.apothem/plans/`, which can be committed.
 #
 # Matches `.plans/foo`, `subdir/.plans/bar`, `.apothem/plans/foo`,
 # `subdir/.apothem/plans/bar`, but does NOT match `plans-discipline.md` (no
 # trailing slash), `my.plans/x.md` (no leading boundary), or a non-`plans`
-# child of `.apothem/` such as `.apothem/memory/` (operator data, not a plan).
+# child of `.apothem/` such as `.apothem/memory/` (user data, not a plan).
 _PLANS_PATH_RE: Final[re.Pattern[str]] = re.compile(
     r"(?:^|/)(?:\.plans|\.apothem/plans)/", re.IGNORECASE
 )
@@ -304,7 +304,7 @@ def _sweep_stray_plans_dirs(
     A stray suite is any on-disk plans directory that is not the sole canonical
     project-local location ``<root>/.apothem/plans`` (the shared Apothem working
     directory's plans child). Any ``.plans`` directory (including a legacy
-    ``<root>/.plans`` — operators upgrade it via ``apothem migrate-workspace``),
+    ``<root>/.plans`` — users upgrade it via ``apothem migrate-workspace``),
     or any ``.apothem/plans`` directory under a non-root ``.apothem`` (e.g. a
     nested ``sub/.apothem/plans`` analogous to a global ``~/.apothem/plans``),
     is a stray and a Plans-Locality violation.
@@ -315,7 +315,7 @@ def _sweep_stray_plans_dirs(
     enter a nested git checkout (a directory below the root whose ``.git``
     file or directory holds or names a repository: a worktree, a submodule, a
     nested clone), which owns its own plans tree. It descends into
-    ``.apothem`` directories (they hold operator memory/learning/contexts data
+    ``.apothem`` directories (they hold user memory/learning/contexts data
     alongside plans) but never descends into a plans tree itself or into the
     ``.apothem`` data children — only the ``plans`` child of an ``.apothem``
     directory is plans-relevant. The check is **additive and non-overlapping**
@@ -409,7 +409,7 @@ def _sweep_stray_plans_dirs(
                 # place a nested .plans/ should appear).
                 continue
             if name == ".apothem":
-                # An ``.apothem`` directory holds operator data
+                # An ``.apothem`` directory holds user data
                 # (memory/learning/contexts) plus the plans child. Inspect only
                 # the ``plans`` child for stray-suite detection; descend no
                 # further into the data children.

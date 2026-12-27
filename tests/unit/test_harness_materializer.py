@@ -25,7 +25,7 @@ from apothem.lib.harness_materializer import (
 
 
 class TestManagedBlockMerge:
-    """The sentinel-delimited managed block preserves operator prose."""
+    """The sentinel-delimited managed block preserves user prose."""
 
     def test_wrap_delimits_body_with_sentinels(self):
         wrapped = wrap_managed_block("apothem content")
@@ -100,7 +100,7 @@ class TestManagedBlockMerge:
         assert complete_managed_block("plain operator prose") is None
 
     def test_remove_leaves_a_block_without_its_end_sentinel(self):
-        # The text below a begin sentinel with no end may be the operator's.
+        # The text below a begin sentinel with no end may be the user's.
         text = f"Before.\n\n{APOTHEM_BLOCK_BEGIN}\nbody\nmy own line\n"
         assert remove_managed_block(text) == text
 
@@ -110,7 +110,7 @@ class TestManagedBlockMerge:
 
     def test_complete_block_starts_at_the_nearest_begin_before_its_end(self):
         # A BEGIN marker left without its END above a whole block is not the
-        # start of the block: the text after it is the operator's.
+        # start of the block: the text after it is the user's.
         block = wrap_managed_block("body").rstrip("\n")
         text = f"{APOTHEM_BLOCK_BEGIN}\nmine, below a stray marker\n{block}\n"
         assert complete_managed_block(text) == block
@@ -131,7 +131,7 @@ class TestManagedBlockMerge:
         assert remove_managed_block(text) == "pre\n\nmid\n\npost\n"
 
     def test_frontmatter_merge_keeps_a_second_block_and_a_quoted_pair(self):
-        # Only Apothem's own block is replaced; a marker pair the operator
+        # Only Apothem's own block is replaced; a marker pair the user
         # quotes after it stays.
         fm = "---\ndescription: x\n---\n"
         first = merge_managed_block("", fm + "v1")
@@ -143,7 +143,7 @@ class TestManagedBlockMerge:
 
     def test_remove_keeps_a_quoted_marker_pair_after_the_block(self):
         # Only Apothem's block and its exact copies go: a marker pair the
-        # operator quotes stays, with the text between the markers.
+        # user quotes stays, with the text between the markers.
         block = wrap_managed_block("body")
         quoted = f"```\n{APOTHEM_BLOCK_BEGIN}\nmy example\n{APOTHEM_BLOCK_END}\n```\n"
         assert remove_managed_block(f"{block}\n{quoted}") == quoted
@@ -184,7 +184,7 @@ class TestManagedBlockMerge:
         assert once == twice
 
     def test_remove_is_inverse_of_merge_for_operator_prose(self):
-        # merge then remove restores the original operator prose byte-for-byte.
+        # merge then remove restores the original user prose byte-for-byte.
         operator = "# Operator Heading\n\nMy own instructions.\n"
         merged = merge_managed_block(operator, "apothem body")
         assert remove_managed_block(merged) == operator
@@ -211,7 +211,7 @@ class TestManagedBlockMerge:
     def test_sentinels_inside_the_body_cannot_split_the_block(self):
         # Profile text (a rule, an identity field) reaches the body verbatim. A
         # sentinel inside it must not end the block early or open a new one:
-        # otherwise uninstall treats the tail as operator prose and leaves it.
+        # otherwise uninstall treats the tail as user prose and leaves it.
         operator = "Operator prose.\n"
         body = (
             "harmless rule\n"
@@ -235,9 +235,9 @@ _QUOTED = f"{APOTHEM_BLOCK_BEGIN}\nquoted example\n{APOTHEM_BLOCK_END}\n"
 class TestMarkerReading:
     """A marker counts only where CommonMark reads it as a line that is not code.
 
-    Each case puts Apothem's real block between operator text: the merge
+    Each case puts Apothem's real block between user text: the merge
     replaces only that block, a second merge changes nothing, and the removal
-    keeps every operator line.
+    keeps every user line.
     """
 
     @pytest.mark.parametrize(
@@ -305,7 +305,7 @@ class TestMarkerReading:
 
     def test_a_fence_in_apothem_text_does_not_hide_its_end_marker(self) -> None:
         # A multi-line profile rule can leave a fence open in Apothem's own
-        # text; an operator line below the block must not close it.
+        # text; a user line below the block must not close it.
         body = "## Custom Rules\n\n- Wrap shell in a fence like:\n```bash\nls"
         text = merge_managed_block("KEEP top\n", body) + "```KEEP inline```\n"
 
@@ -480,9 +480,8 @@ class TestCrossAdapterParity:
 
     One adapter renders YAML (hermes); three render JSON
     (opencode, open_claw, qwen_code) per the Class II-B single-surface pattern
-    at §2.2.b. ``build_yaml_managed_config`` is retained for shared tests;
-    ``extract_markdown_fields`` no longer has any in-tree consumer
-    after the Class I materializer retirement.
+    at §2.2.b. Only shared tests use ``build_yaml_managed_config``, and
+    ``extract_markdown_fields`` has no consumer in the tree.
     """
 
     @staticmethod
@@ -508,7 +507,7 @@ class TestCrossAdapterParity:
         assert len(out) > 0, "hermes produced empty output"
         # Apothem authors skills.external_dirs, pointed at the support skills
         # directory, and skills.auto_load, which names the disciplines skill;
-        # skills.config holds per-skill settings the operator owns. A no-MCP
+        # skills.config holds per-skill settings the user owns. A no-MCP
         # profile renders those keys and nothing else.
         assert yaml.safe_load(out) == {
             "skills": {
@@ -553,7 +552,7 @@ class TestCrossAdapterParity:
         openclaw_parsed = json.loads(openclaw_out)
         # Apothem authors skills.load.extraDirs, pointed at the support skills
         # directory, and its path in the bootstrap-extra-files hook entry.
-        # agents.defaults.skills is a NAME allowlist the operator owns, so a
+        # agents.defaults.skills is a NAME allowlist the user owns, so a
         # directory path never goes there.
         assert openclaw_parsed == {
             "skills": {"load": {"extraDirs": [SKILLS_DIRECTORY]}},

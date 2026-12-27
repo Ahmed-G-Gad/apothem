@@ -1,4 +1,4 @@
-"""Follow-ups to the link-leaving-home refusals.
+"""What surrounds the refusal of a link that leaves the home folder.
 
 - ``install --clean`` writes the profile back only when the clean-slate step
   removed it, and through the same link check as every other profile write;
@@ -93,7 +93,7 @@ def _install_clean(profile: Path, *extra: str) -> object:
     )
 
 
-# -- item 1: the clean-slate profile restore --------------------------------
+# -- the clean-slate profile restore ----------------------------------------
 
 
 def test_clean_leaves_a_profile_behind_a_link_out_of_the_home_alone(
@@ -290,7 +290,7 @@ def test_run_clean_slate_names_the_link(home: Path, tmp_path: Path) -> None:
     assert isinstance(caught.value, clean_slate.UnsafeRootError)
 
 
-# -- the restore fix and the profile refusal name where a link leads --------
+# -- the restore step and the profile refusal name where a link leads -------
 
 
 def test_a_failed_restore_through_a_broken_link_says_it_is_broken(
@@ -369,7 +369,7 @@ def test_the_profile_refusal_names_where_the_link_leads(
     assert "outside your home directory" in reason
 
 
-# -- item 3: the case-fold probe ---------------------------------------------
+# -- the case-fold probe ----------------------------------------------------
 
 
 def test_case_probe_reads_a_missing_swapped_name_as_case_sensitive(
@@ -480,7 +480,7 @@ def test_a_case_variant_on_a_case_folding_volume_is_inside(tmp_path: Path) -> No
     assert pathsafety._within_allowed_root(tmp_path / "ROOT" / "x", root) is True
 
 
-# -- item 5: uninstall order, link naming, one link test ---------------------
+# -- uninstall order, link naming, one link test ----------------------------
 
 
 def _codex_installed_then_linked_out(

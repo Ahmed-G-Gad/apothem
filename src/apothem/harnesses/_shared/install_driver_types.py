@@ -73,14 +73,14 @@ _INSTALL_ENTRY_MODES: tuple[str, ...] = (
 #: reads it as a skill, and the next write of the same skill replaces it.
 STAGING_SUFFIX: Final[str] = ".apothem-staging"
 
-#: Result ``detail`` key for a line the operator needs on a normal run (the
+#: Result ``detail`` key for a line the user needs on a normal run (the
 #: Claude Code plugin turning on at the next start, say). The CLI prints it as
 #: a ``Note:`` in plain output; the result keeps its normal outcome, so it is
 #: not one of the run's warnings.
 NOTICE: Final[str] = "notice"
 
 #: Result ``detail`` key (value ``"1"``) that marks an adapter's warning as an
-#: advisory: the install is complete, but the operator may need to act (a file
+#: advisory: the install is complete, but the user may need to act (a file
 #: the tool reads in place of the Apothem one, say). The CLI reports it as the
 #: install advisories are reported: a ``Note:`` line in plain output, with or
 #: without --verbose, and an ``outcome: "advisory"`` entry in the JSON
@@ -89,7 +89,7 @@ ADVISORY: Final[str] = "advisory"
 
 #: Plain-language verb phrase for each operation kind. Preview surfaces (the
 #: ``diff`` command, any future dry-run preview) render these instead of the
-#: internal snake_case identifier so an operator reads an action, not a token.
+#: internal snake_case identifier so a user reads an action, not a token.
 #: Kept beside the operation-kind definitions above so a newly-added kind gets
 #: its label in the same edit; a kind absent here falls back to a humanized
 #: form via :func:`operation_label`.
@@ -185,7 +185,7 @@ def preview_status(operation: str, outcome: str, *, dry_run: bool) -> str:
 
 # Ownership classes whose write targets are refused outright: a manifest
 # entry pointing at a vendor-managed or append-only-record path is a defect,
-# not an operation the operator can authorize.
+# not an operation the user can authorize.
 _REFUSED_OWNERSHIP_CLASSES: frozenset[str] = frozenset({"vendor-reserved", "immutable"})
 
 
@@ -212,9 +212,9 @@ class AuthorizationRequest:
     diff: str
 
 
-# An operator-supplied authorization gate. Returns ``True`` to proceed with
+# A user-supplied authorization gate. Returns ``True`` to proceed with
 # the backed-up overwrite, ``False`` to skip it. ``None`` (no callback) is the
-# non-interactive default: proceed with a backup, never silently lose operator
+# non-interactive default: proceed with a backup, never silently lose user
 # content without one.
 AuthorizeFn = Callable[[AuthorizationRequest], bool]
 
@@ -237,7 +237,7 @@ class MaterializationResult:
     backup_path: str | None = None
     #: More facts by name, such as ``diff`` or ``fix``.
     detail: dict[str, str] = field(default_factory=dict)
-    #: Entries Apothem added to this structured operator config, recorded in
+    #: Entries Apothem added to this structured user config, recorded in
     #: the install ledger so uninstall removes exactly those. ``None`` for a
     #: non-structured target. Internal bookkeeping: not part of ``to_dict``.
     owned: tuple[OwnedEntry, ...] | None = None
@@ -288,7 +288,7 @@ class MaterializationRun:
         """Return True when any result wrote, replaced, or removed content.
 
         A dry run writes nothing, so it is never ``changed`` — even though its
-        per-result outcomes now carry the *prospective* ``created`` / ``updated``
+        per-result outcomes carry the *prospective* ``created`` / ``updated``
         classification a real install would produce. The would-this-change
         signal lives on each result; this run-level flag reflects only actual
         on-disk mutation.
@@ -611,7 +611,7 @@ def literal_glob(name: str) -> str:
 # Sentinel marking a key that the Apothem-removal recursion has emptied out
 # (every value it carried was an Apothem contribution). The caller drops the
 # key entirely rather than leaving an empty container behind. Distinct object
-# identity so it can never collide with a legitimate operator value.
+# identity so it can never collide with a legitimate user value.
 _REMOVE_KEY: Final[object] = object()
 
 

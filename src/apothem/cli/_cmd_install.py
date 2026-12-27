@@ -361,7 +361,7 @@ def _next_command(
 
     The follow-up must actually run: a project-scope selection (a named
     project-scope harness as much as ``all``) needs ``--project``, naming the
-    root the operator just installed into, and a *profile* the operator gave is
+    root the user just installed into, and a *profile* the user gave is
     named too. What the shell quotes cannot carry stays out of the command and
     the words name it (:func:`~apothem.lib.next_command.command_parts`), so
     nothing printed as a command holds prose.

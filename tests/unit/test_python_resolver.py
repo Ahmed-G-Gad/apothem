@@ -307,10 +307,9 @@ class TestPathCandidates:
     def test_explicit_dot_entry_still_searches_cwd(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        # Only EMPTY segments are skipped. A user who genuinely wants the
-        # current directory searched adds an explicit "." entry, which is
-        # non-empty and still honored — the documented "lists all matches"
-        # behavior is unchanged; only cwd-from-empty-segment changes.
+        # Only EMPTY segments are skipped. A user who wants the current
+        # directory searched adds an explicit "." entry, which is non-empty and
+        # honored, as the documented "lists all matches" behavior says.
         self._make_executable(tmp_path, "python3")
         monkeypatch.chdir(tmp_path)
         monkeypatch.setenv("PATH", ".")  # explicit cwd entry -> honored

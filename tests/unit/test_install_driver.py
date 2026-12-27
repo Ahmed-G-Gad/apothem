@@ -346,7 +346,7 @@ def test_sweep_stale_backs_up_removed_targets(
 def test_write_text_safely_backs_up_before_overwrite(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """An operator-edited target is backed up before it is replaced."""
+    """A user-edited target is backed up before it is replaced."""
     backup_root = tmp_path / "backups"
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", backup_root)
     target = tmp_path / "config.txt"
@@ -444,7 +444,7 @@ def test_write_text_safely_rejects_symlink_parent(tmp_path: Path) -> None:
 def test_write_text_safely_merges_json_settings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """JSON merges keep operator keys and hooks, swapping Apothem's."""
+    """JSON merges keep user keys and hooks, swapping Apothem's."""
     backup_root = tmp_path / "backups"
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", backup_root)
     target = tmp_path / "settings.json"
@@ -672,13 +672,13 @@ def test_apply_write_text_renders_dispatch_paths_into_settings(
 def test_apply_write_text_overlay_updates_stale_hooks_preserving_operator_keys(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Re-install replaces stale Apothem hook args and keeps operator content.
+    """Re-install replaces stale Apothem hook args and keeps user content.
 
     An existing ``settings.json`` carrying module-form Apothem hook args is
     overlaid template-authoritatively: the Apothem-owned handlers update to
-    the rendered template form, while the operator's own hook handlers and
-    operator-added top-level keys are preserved (with a backup of the prior
-    file).
+    the rendered template form, while the user's own hook handlers and
+    user-added top-level keys are preserved (with a backup of the file as it
+    was).
     """
     backup_root = tmp_path / "backups"
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", backup_root)
@@ -725,7 +725,7 @@ def test_apply_write_text_overlay_updates_stale_hooks_preserving_operator_keys(
 
     assert results[0].outcome == "updated"
     merged = json.loads(target.read_text(encoding="utf-8"))
-    # Operator-only keys survive the template-authoritative overlay.
+    # User-only keys survive the template-authoritative overlay.
     assert merged["operatorWorkbench"] == {"theme": "dark"}
     session_hooks = merged["hooks"]["SessionStart"][0]["hooks"]
     rendered_dispatch = (
@@ -735,12 +735,12 @@ def test_apply_write_text_overlay_updates_stale_hooks_preserving_operator_keys(
     # The stale module-form Apothem handler is replaced by the rendered form.
     assert ("-m", "apothem.hooks.dispatch", "SessionStart") not in args_sets
     assert ("-E", "-s", rendered_dispatch, "SessionStart") in args_sets
-    # The operator's own handler under the same matcher is preserved.
+    # The user's own handler under the same matcher is preserved.
     commands = [hook.get("command") for hook in session_hooks]
     assert "python -m operator_tools.session" in commands
     # Template-carried keys ship to the existing install.
     assert "Read(~/.ssh/**)" in merged["permissions"]["deny"]
-    # The pre-overlay operator file was backed up.
+    # The pre-overlay user file was backed up.
     assert list(backup_root.rglob("settings.json"))
 
     # A further re-install is byte-stable: the rendered path-form handlers
@@ -882,7 +882,7 @@ def test_apply_merge_tree_entries_honors_source_root_filters(
 def test_apply_command_skills_preserves_unrelated_skill_dirs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Operator-authored skill directories survive the conversion."""
+    """User-authored skill directories survive the conversion."""
     src = tmp_path / "src"
     src.mkdir()
     (src / "sample-command.md").write_text(
@@ -1323,7 +1323,7 @@ def _fake_template_package(
 def test_apply_sentinel_merge_preserves_operator_prose(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The managed block lands beside operator prose and is stable."""
+    """The managed block lands beside user prose and is stable."""
     backup_root = tmp_path / "backups"
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", backup_root)
     _fake_template_package(
@@ -1353,7 +1353,7 @@ def test_apply_sentinel_merge_preserves_operator_prose(
     assert results[0].outcome == "updated"
     assert "diff" in results[0].detail
     assert results[0].detail["destructive_gate"] == "required"
-    # The operator file was backed up before the merge.
+    # The user file was backed up before the merge.
     assert list(backup_root.rglob("anchor.md"))
 
     # A second pass is a no-op: the managed block is byte-stable.
@@ -1423,7 +1423,7 @@ def test_apply_sentinel_merge_gate_decline_leaves_file_untouched(
 
 
 def _write_crlf_anchor(anchor: Path, body: str) -> bytes:
-    """Write a CRLF anchor: operator prose plus a managed block of *body*."""
+    """Write a CRLF anchor: user prose plus a managed block of *body*."""
     merged = merge_managed_block("# Operator Heading\n\nOperator prose.\n", body)
     data = merged.replace("\n", "\r\n").encode("utf-8")
     # Bytes, not write_text: the text path would translate the line endings.
@@ -1715,7 +1715,7 @@ def test_dry_run_operator_anchor_created_without_gate_on_fresh_target(
     result = next(r for r in run.results if r.operation == "sentinel_merge")
     assert result.outcome == "created"
     # Nothing on disk to overwrite, so no gate is required (only an overwrite of
-    # differing operator content gates).
+    # differing user content gates).
     assert "destructive_gate" not in result.detail
     assert run.files_written == []
 
@@ -1723,7 +1723,7 @@ def test_dry_run_operator_anchor_created_without_gate_on_fresh_target(
 def test_restore_backup_rolls_back_operator_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Restoring the newest backup returns the operator file verbatim."""
+    """Restoring the newest backup returns the user file verbatim."""
     backup_root = tmp_path / "backups"
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", backup_root)
     _fake_template_package(

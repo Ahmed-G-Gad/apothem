@@ -1,7 +1,7 @@
-"""``apothem install`` over a JSONC / JSON5 operator config.
+"""``apothem install`` over a JSONC / JSON5 user config.
 
 OpenCode, Qwen Code and Open-Claw read configs that may carry comments or
-JSON5 syntax. Install must either keep every operator key with the file's
+JSON5 syntax. Install must either keep every user key with the file's
 bytes intact (the file already holds what install would write), or exit
 non-zero with ``config.unparseable`` and write nothing.
 """
@@ -25,7 +25,7 @@ from apothem.schemas import profile_minimal_path
 _JSONC_OPENCODE = '{\n  // operator note\n  "model": "anthropic/operator-model",\n}\n'
 _JSONC_QWEN = '{\n  /* mine */\n  "model": {"name": "operator-model"},\n}\n'
 _JSON5_OPENCLAW = "// gateway\n{\n  gateway: { port: 18789, },\n}\n"
-# The same file once the operator has listed the skills directory themselves.
+# The same file once the user has listed the skills directory themselves.
 _JSON5_OPENCLAW_LISTED = (
     "// gateway\n{\n  gateway: { port: 18789, },\n"
     f'  skills: {{ load: {{ extraDirs: ["{SKILLS_DIRECTORY}",], }}, }},\n'

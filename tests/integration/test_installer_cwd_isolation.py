@@ -4,23 +4,23 @@ Two classes of fault are covered, each on ``scripts/installer/install.sh``
 and, where it applies, ``scripts/installer/update.sh``:
 
 - **A local tree from the current folder.** The documented one-liner pipes
-  install.sh into ``sh``, so ``$0`` is the shell's name, not the script. The
-  installer used to fall back to the current folder then: it sourced
-  ``<cwd>/../../src/apothem/hooks/lib/find-python.sh`` and walked parent
-  folders for an Apothem-shaped tree, which it installed and ran unverified.
-  A local tree is now used only when ``APOTHEM_SOURCE`` names it or when the
-  script runs by path from its own checkout.
+  install.sh into ``sh``, so ``$0`` is the shell's name, not the script. An
+  installer that fell back to the current folder then would source
+  ``<cwd>/../../src/apothem/hooks/lib/find-python.sh``, look in the parent
+  folders for an Apothem-shaped tree, and install and run it unverified. A
+  local tree is used only when ``APOTHEM_SOURCE`` names it or when the script
+  runs by path from its own checkout.
 - **Modules from the current folder.** ``python -c`` puts ``''`` first on
   ``sys.path`` and ``python -m`` puts the working directory there, so a
-  ``click.py`` or an ``apothem/`` package in the current folder ran instead of
-  the real one in the dependency probe, the engine runs, the installed
-  ``apothem`` shim, update.sh, uninstall.sh and the pip start of the
-  dependency auto-install. Each start now sets ``PYTHONSAFEPATH=1`` and drops
+  ``click.py`` or an ``apothem/`` package in the current folder would run
+  instead of the real one in the dependency probe, the engine runs, the
+  installed ``apothem`` shim, update.sh, uninstall.sh and the pip start of the
+  dependency auto-install. Each start sets ``PYTHONSAFEPATH=1`` and drops
   a leading ``''`` itself, and keeps only the absolute entries of the user's
   ``PYTHONPATH``: an empty or relative entry is the current folder too.
 - **A git repository around the current folder.** ``git ls-remote`` and
   ``git clone`` read the config of a repository they run inside, and that
-  config can make git run a program. They now run from an empty folder.
+  config can make git run a program. They run from an empty folder.
 
 Every planted file writes a marker when it runs; each test asserts that no
 marker appears. A fake checkout carries a fake engine
@@ -1063,7 +1063,7 @@ def test_the_banner_without_a_shim_prints_the_safe_form(tmp_path: Path) -> None:
 def test_uninstall_removes_the_current_and_the_earlier_shim(
     tmp_path: Path, form: str
 ) -> None:
-    """uninstall.sh removes the shim install.sh writes now and the
+    """uninstall.sh removes the shim install.sh writes and the
     ``-m apothem`` one that 1.0.1 to 1.5.0 wrote, and leaves another
     ``apothem`` alone."""
     checkout = _fake_checkout(tmp_path / "checkout")
@@ -1102,13 +1102,13 @@ def test_uninstall_keeps_an_apothem_command_it_did_not_write(tmp_path: Path) -> 
 #
 # Under Git Bash, MSYS or Cygwin, uname says MINGW, MSYS or CYGWIN whether the
 # Python the script runs is a Windows one (";" and Windows paths) or Cygwin's
-# or MSYS2's own python3 (":" and POSIX paths). The scripts used to pick the
-# form from uname, so a POSIX Python there got a ";"-joined list of Windows
-# paths, read "C:\\x;C:\\y" as relative entries such as "C", and loaded
-# C/sitecustomize.py from the current folder. They now ask the Python.
+# or MSYS2's own python3 (":" and POSIX paths). The scripts ask the Python,
+# because the form that uname suggests would hand a POSIX Python there a
+# ";"-joined list of Windows paths. It would read "C:\\x;C:\\y" as relative
+# entries such as "C" and load C/sitecustomize.py from the current folder.
 
 #: A uname that reports Git Bash, and a cygpath that prints "C:" + its last
-#: argument (what the earlier scripts would then hand a POSIX Python).
+#: argument (what a POSIX Python would get by uname's answer).
 _GIT_BASH_UNAME = "#!/bin/sh\nprintf '%s\\n' 'MINGW64_NT-10.0-26100'\n"
 _FAKE_CYGPATH = "#!/bin/sh\nfor last; do :; done\nprintf 'C:%s\\n' \"$last\"\n"
 

@@ -836,7 +836,7 @@ def test_a_failed_install_removes_nothing_through_a_link_out_of_the_home(
     (outside / "skills" / "alpha").mkdir(parents=True)
     kept = outside / "skills" / "alpha" / "SKILL.md"
     kept.write_text("not ours\n", "utf-8")
-    # The operator swaps ~/.agents for a link while the install runs.
+    # The user swaps ~/.agents for a link while the install runs.
     _folder_link(user_home() / ".agents", outside)
     root = tmp_path / "elsewhere" / ".codex-work"
     gate = UserLevelGate.for_harness(
@@ -1162,7 +1162,7 @@ def test_a_failed_skill_write_leaves_no_half_written_folder(
     assert list(project.iterdir()) == []
     assert "alpha" not in _names(_skills())
     assert not [n for n in _names(_skills()) if n.endswith(".apothem-staging")]
-    # The retry finds nothing of its own to mistake for an operator's folder.
+    # The retry finds nothing of its own to mistake for a user's folder.
     run = _install("grok-build", project)
     assert not [r for r in run.results if r.operation == "skill_conflict"]
     assert _names(_skills()) == _FOLDERS

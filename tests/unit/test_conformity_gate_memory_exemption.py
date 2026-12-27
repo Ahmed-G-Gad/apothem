@@ -1,16 +1,15 @@
-"""Regression tests for the conformity-gate harness runtime-state exemption.
+"""The conformity gate exempts a harness's own runtime state.
 
 Background. The conformity gate is wired into ``~/.claude/settings.json`` as a
 ``PreToolUse`` Write/Edit hook (``python -m apothem.conformity.gate --hook``).
 Its default scope is the whole ``~/.claude`` (and ``~/.codex``) harness root, so
-it fired on the harness's OWN per-project state under
-``~/.claude/projects/<hash>/memory/``. A ``MEMORY.md`` index there is
-frontmatter-less and provenance-less by the auto-memory convention, so
-``orphan-output-grep`` / ``frontmatter-grep`` flagged it and the gate exited
-non-zero with the report on stdout and an empty stderr --- the harness fail-
-closed the write and surfaced only "No stderr output".
+it covers the harness's OWN per-project state under
+``~/.claude/projects/<hash>/memory/``. A ``MEMORY.md`` index there has no
+frontmatter and no provenance by the auto-memory convention, so
+``orphan-output-grep`` / ``frontmatter-grep`` would flag it, and the harness would
+block its own write.
 
-These tests assert the two-part fix and its diagnostics:
+These tests assert the exemption and its diagnostics:
 
 1. ``_is_harness_state_path`` recognises the ``projects/`` and ``memory/``
    runtime-state subtrees under a configured scope, and rejects apothem-managed
@@ -148,7 +147,7 @@ def test_hook_silent_passes_memory_index_under_projects(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """The reported bug: a MEMORY.md write under the per-project tree no longer blocks."""
+    """A MEMORY.md write under the per-project tree does not block."""
     target = str(
         Path.home() / ".claude" / "projects" / "C--hash" / "memory" / "MEMORY.md"
     )
@@ -203,7 +202,7 @@ def test_hook_advisory_surfaces_findings_without_blocking(
 ) -> None:
     """An in-scope managed-config write with findings is advisory by default:
     the write proceeds (exit 0) and the findings are surfaced on stderr ---
-    never a silent block on the operator."""
+    never a silent block on the user."""
     target = str(Path.home() / ".claude" / "rules" / "orphan-no-provenance.md")
     content = "# Plain artifact\n\nNo frontmatter, no provenance, no bindings.\n"
 

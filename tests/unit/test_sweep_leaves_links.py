@@ -1,7 +1,7 @@
 """The stale sweep, its preview, backups and rollback never act through a link.
 
 A symbolic link or a Windows junction at or below a stale path is the
-operator's. Each test runs with a symbolic link (POSIX, or Windows with
+user's. Each test runs with a symbolic link (POSIX, or Windows with
 symlink rights) and, on Windows, with a junction, which ``is_symlink()`` does
 not see.
 """

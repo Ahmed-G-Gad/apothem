@@ -79,8 +79,8 @@ _CURRENT_SCHEMA_VERSION: Final[int] = 1
 # the JSON ``errors`` array always carries all of them.
 PLAIN_PROBLEM_LIMIT: Final[int] = 10
 
-# Version a profile without ``schema_version`` is read as. Versioning began at
-# 1 and every scaffold now stamps the version, so a version-less profile is a
+# Version a profile without ``schema_version`` is read as. Versions start at
+# 1 and every scaffold stamps the version, so a version-less profile is a
 # v1 profile: pinned as a literal, never "whatever the engine supports", so a
 # future v1->v2 migration still runs on it.
 _UNVERSIONED_PROFILE_VERSION: Final[int] = 1
@@ -122,7 +122,7 @@ _TOKEN_PATTERNS = (
 
 @dataclass(frozen=True)
 class IdentityProfile:
-    """Operator identity fields carried by the shared profile.
+    """User identity fields carried by the shared profile.
 
     Attributes:
         name: The user's name, as answers and documents write it.
@@ -194,7 +194,7 @@ class EnforcementFlags:
     """Opt-in toggles for shipped behaviors that ship default-off.
 
     Every flag defaults ``False``. Each behavior's machinery stays preserved and
-    invokable; setting a flag ``True`` opts the operator into that behavior
+    invokable; setting a flag ``True`` opts the user into that behavior
     explicitly, never the reverse. Preferences carried as toggles live here;
     effort and model selection are absent-by-default frontmatter resolved per
     request.
@@ -394,7 +394,7 @@ class OrchestrationConfig:
     """How the agent runs work: delegation, model routing and limits.
 
     Unlike :class:`EnforcementFlags`, some behaviors here are on by default.
-    Every value is a profile setting the operator can change with ``apothem
+    Every value is a profile setting the user can change with ``apothem
     profile set orchestration.<key> <value>``.
 
     Attributes:
@@ -673,7 +673,7 @@ class CanonicalProfile:
     named harness's override onto the base profile.
 
     Attributes:
-        identity: Operator identity (name, email, handles).
+        identity: User identity (name, email, handles).
         preferences: Language and response-style preferences.
         rules: Ordered behavioral-rule identifiers.
         seriousness: Governance seriousness level.
@@ -793,7 +793,7 @@ class ProfileDiagnostic:
         fix: What to change.
         safe_value: The offending input, redacted. It is never a suggested replacement.
         problems: Every schema error found in one pass (this diagnostic is the first of
-            them), so an operator can fix them all in one edit instead of one per run.
+            them), so a user can fix them all in one edit instead of one per run.
     """
 
     code: str
@@ -893,7 +893,7 @@ class ProfileValidationError(ValueError):
         """Raise from a structured diagnostic, keeping both renderings usable.
 
         Its plain-text rendering becomes the exception message, so an uncaught
-        error still prints the operator-facing block. The object itself stays in
+        error still prints the user-facing block. The object itself stays in
         :attr:`diagnostic`, so a JSON-mode caller emits the machine-readable
         form and does not parse that text.
 
@@ -1368,7 +1368,7 @@ def _managed_block_marker_problems(
     instruction files (AGENTS.md, GEMINI.md, rule files). Profile text reaches
     that block verbatim, so a marker in it would end the block early or open
     a second one. The materializer neutralizes any marker that still gets
-    through; rejecting it here tells the operator at load time instead. The
+    through; rejecting it here tells the user at load time instead. The
     diagnostic names the field path and the marker, never the value, which
     may be a credential.
     """

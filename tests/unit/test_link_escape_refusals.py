@@ -70,7 +70,7 @@ def test_an_escape_through_a_user_level_link_names_the_link(tmp_path: Path) -> N
 def test_an_escape_through_a_link_inside_a_project_names_that_link(
     tmp_path: Path,
 ) -> None:
-    # The project folder the operator named is itself a link, and is followed;
+    # The project folder the user named is itself a link, and is followed;
     # the link inside it that leads out is the one named.
     project = tmp_path / "proj"
     _link(project, tmp_path / "real" / "proj")

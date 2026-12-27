@@ -1,16 +1,15 @@
 """Brand surfaces read on every background and use the product name.
 
-The VS Code extension icon and the web-app manifest's ``purpose: any`` icons
-were the light-surface mark on a transparent background: a dark slate hexagon
-that all but vanished on the dark Marketplace banner, the dark editor sidebar
-and the dark install splash. Every icon a host composites over a background
-Apothem does not choose is now an opaque dark tile.
+Every icon a host composites over a background Apothem does not choose is an
+opaque dark tile: the VS Code extension icon and the web-app manifest's
+``purpose: any`` icons. The light-surface mark on a transparent background, a dark
+slate hexagon, all but vanishes on the dark Marketplace banner, the dark editor
+sidebar and the dark install splash.
 
-The installed-app label, the favicon title and the Claude Code marketplace
-prose spelled the product ``apothem``; the package and command identifiers keep
-the lowercase form, but prose uses the name. The two social cards carried
-different copy under the same tagline, and later their PNGs kept an old tool
-count after the SVG sources had changed.
+The installed-app label, the favicon title and the Claude Code marketplace prose
+use the product name; only the package and command identifiers have the lowercase
+form. The two social cards carry the same copy under their tagline, and their PNGs
+match the SVG sources.
 
 PNGs are decoded with the standard library so the suite needs no imaging
 package.

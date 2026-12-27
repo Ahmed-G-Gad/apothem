@@ -4,7 +4,7 @@ Iterates every fixture under ``fixtures/F-*-*/``, loads its
 ``expected-behavior.md`` frontmatter, and either records a
 per-fixture per-mandate verdict matrix from a sibling
 ``verdict.yml`` (when present) or emits a populated stub the
-operator fills during the live invocation per the spec's
+user fills during the live invocation per the spec's
 verification recipe.
 
 The driver is structurally split between two responsibilities:
@@ -271,11 +271,11 @@ def aggregate_verdict(
 ) -> dict[str, object]:
     """Produce the run-level verdict against the ratified thresholds.
 
-    When ``strict_run`` is True (per the I-09B operator override), the
-    pass-predicate requires every cell to be ``pass`` or
-    ``n/a (with reason)``; ``fail`` and ``pending`` cells fail the run.
+    When ``strict_run`` is True, the pass-predicate requires every cell to be
+    ``pass`` or ``n/a (with reason)``; ``fail`` and ``pending`` cells fail the
+    run.
     When ``strict_run`` is False, M4 + M5 + M8 + M13 are mandatory at
-    100% and the remaining bars admit ≥ 90% per the D4 default.
+    100% and the remaining bars admit ≥ 90%.
     """
     cells: list[tuple[str, str, str]] = []
     for meta in metas:

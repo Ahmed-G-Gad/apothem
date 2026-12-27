@@ -2,7 +2,7 @@
 
 The sweep never walks into, deletes through, or backs up through a link. A
 symbolic link or a Windows junction at or below a stale path is the
-operator's: Apothem writes no links. Such a link is left in place and reported
+user's: Apothem writes no links. Such a link is left in place and reported
 as a warning that names it.
 """
 
@@ -117,7 +117,7 @@ def stale_blocker(
     link = _link_below_floor(stale, allowed_root) if live is not None else None
     if live is not None and link is not None:
         # Kept on every run, and still there after an uninstall, when it points
-        # at a folder Apothem no longer fills: the operator removes it.
+        # at a folder Apothem no longer fills: the user removes it.
         return _result(
             "warning",
             "sweep_stale",

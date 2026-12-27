@@ -1,15 +1,15 @@
 """Ownership-recording merge and removal for operator-owned JSON / YAML configs.
 
-Install merges Apothem's keys into settings files the operator also edits
+Install merges Apothem's keys into settings files the user also edits
 (Claude Code ``settings.json`` permission lists, Qwen Code ``mcpServers``,
 OpenCode ``mcp``, the Hermes ``config.yaml``). Equality with Apothem's template
-is not proof of ownership: an operator's own ``permissions.allow`` entry
+is not proof of ownership: a user's own ``permissions.allow`` entry
 ``"Read"`` or ``$schema`` key can equal Apothem's value. So each merge records,
 per target, the exact entries Apothem added (:class:`OwnedEntry` in the install
 ledger), and the next install and uninstall act only on those:
 
 * install strips the previously-owned entries first, then merges the incoming
-  config into the operator's remainder (lists are unioned, operator items
+  config into the user's remainder (lists are unioned, user items
   first), and records what it added;
 * uninstall removes the owned entries, plus Apothem's hook handlers (identified
   by path, see :func:`is_apothem_hook`), and drops containers Apothem created
@@ -165,14 +165,14 @@ def _strip_equal(existing: object, incoming: object) -> object:
 def _merge_hooks_into_operator(
     existing: dict[str, object], incoming: dict[str, object]
 ) -> dict[str, object]:
-    """Add Apothem's hook entries to the operator's hooks without altering theirs.
+    """Add Apothem's hook entries to the user's hooks without altering theirs.
 
-    *existing* holds only the operator's entries (Apothem's handlers were
+    *existing* holds only the user's entries (Apothem's handlers were
     stripped first). For each incoming matcher entry, Apothem's handlers are
-    appended to the operator's first entry with the same matcher, which keeps
+    appended to the user's first entry with the same matcher, which keeps
     its own settings (``sequential``, ``timeout``, ...); with no such entry,
     Apothem's entry is added as is. Removing Apothem's handlers later therefore
-    leaves the operator's entries exactly as they were.
+    leaves the user's entries exactly as they were.
     """
     merged: dict[str, object] = dict(existing)
     for event, incoming_entries in incoming.items():
@@ -301,10 +301,10 @@ def _shape_conflict(
     """Return where *incoming* needs a mapping or list that *base* holds otherwise.
 
     The result is the key path, the shape Apothem needs there (``"mapping"`` or
-    ``"list"``) and the operator's value, or ``None``. A missing key or a null
+    ``"list"``) and the user's value, or ``None``. A missing key or a null
     value is no conflict (Apothem fills it), and neither is a scalar Apothem
-    writes: scalars take the incoming value. A mapping or list cannot replace an
-    operator's scalar, or the other container shape, without losing that value.
+    writes: scalars take the incoming value. A mapping or list cannot replace a
+    user's scalar, or the other container shape, without losing that value.
     """
     if not isinstance(base, dict):
         return None
@@ -325,7 +325,7 @@ def _shape_conflict(
 def _shape_conflict_refusal(
     target: Path, path: tuple[str, ...], wanted: str, current: object
 ) -> _LossyRewriteError:
-    """Build the refusal for an operator value that is not the shape Apothem needs."""
+    """Build the refusal for a user value that is not the shape Apothem needs."""
     dotted = ".".join(path)
     held = (
         "a mapping"
@@ -351,11 +351,11 @@ def _merge_mapping(
 ) -> tuple[dict[str, object], tuple[OwnedEntry, ...]]:
     """Return the merged mapping and the entries Apothem owns in it.
 
-    The base the incoming config merges into is the operator's own content:
+    The base the incoming config merges into is the user's own content:
     Apothem's previously-owned entries and its hook handlers removed first.
 
     Raises:
-        _LossyRewriteError: When the operator holds a scalar, or the other
+        _LossyRewriteError: When the user holds a scalar, or the other
             container shape, where Apothem writes a mapping or list: replacing
             it would lose the value, and Apothem would record no ownership of
             the entry it wrote in its place.
@@ -387,9 +387,9 @@ def _operator_json_merge(
     prior: PriorOwnership = (),
     project_scope: bool = False,
 ) -> MergeOutcome:
-    """Merge Apothem's JSON *content* into an existing operator JSON config.
+    """Merge Apothem's JSON *content* into an existing user JSON config.
 
-    When the merge changes no value, the operator's bytes come back untouched,
+    When the merge changes no value, the user's bytes come back untouched,
     so their formatting is kept. A file that parses only as JSONC or JSON5
     cannot be rewritten without losing its comments or syntax, so a needed
     change raises :class:`_LossyRewriteError`; so does a file that does not
@@ -442,10 +442,10 @@ def _operator_yaml_merge(
     prior: PriorOwnership = (),
     project_scope: bool = False,
 ) -> MergeOutcome:
-    """Merge Apothem's YAML *content* into an existing operator YAML config.
+    """Merge Apothem's YAML *content* into an existing user YAML config.
 
     The YAML mirror of :func:`_operator_json_merge`. PyYAML round-trips values,
-    not comments, so a needed change to a file that carries operator comments,
+    not comments, so a needed change to a file that carries user comments,
     or to a file that is not a YAML mapping, raises :class:`_LossyRewriteError`.
     """
     incoming = yaml.safe_load(content)
@@ -514,9 +514,9 @@ def _merge_native_content(
 ) -> MergeOutcome:
     """Return the prospective merged text (and ownership) for a config file.
 
-    *before* is the operator's current file text (``None`` when the target does
-    not exist). JSON and YAML targets key-merge with it, preserving operator
-    keys and keeping the operator's bytes when no value changes, and a byte
+    *before* is the user's current file text (``None`` when the target does
+    not exist). JSON and YAML targets key-merge with it, preserving user
+    keys and keeping the user's bytes when no value changes, and a byte
     order mark the file starts with; other
     suffixes, absent targets and empty files render *content* verbatim.
 

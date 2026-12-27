@@ -86,7 +86,7 @@ exits 0 regardless of findings; ``--strict`` exits 2 on findings. The
 Out of scope. Comparing a recorded SHA with the current HEAD (the contract's
 staleness rule) needs the repository state at phase exit and cannot be judged
 from a file read later. Whether a recorded SHA exists in the repository, and
-whether the quoted output is genuine, are likewise not checked.
+whether the quoted output is real, is not checked either.
 """
 
 from __future__ import annotations

@@ -62,7 +62,7 @@ def without_block(path: Path, text: str) -> str:
     """Return *text*, the content of *path*, without Apothem's managed block.
 
     Frontmatter right above the block goes with it only in a rules file of
-    Apothem's own; in a file shared with the operator, such as ``CLAUDE.md``, it is
+    Apothem's own; in a file shared with the user, such as ``CLAUDE.md``, it is
     theirs (see :func:`apothem.lib.harness_materializer.remove_managed_block`).
     """
     return remove_managed_block(text, own_head=path.stem == _RULES_FILE_STEM)

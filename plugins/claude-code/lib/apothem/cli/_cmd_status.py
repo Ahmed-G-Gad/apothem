@@ -75,7 +75,7 @@ def status(
     try:
         shared_profile = _load_profile(profile_path)
     except ProfileValidationError as exc:
-        # An explicit --profile names the drift baseline the operator wants
+        # An explicit --profile names the drift baseline the user wants
         # compared against; an unreadable one is a user error surfaced like
         # diff/install/update rather than silently degraded.
         if profile is not None:
@@ -242,7 +242,7 @@ def _status_line(
 
     *project* is the project folder of a project-scope harness, which its
     commands need. *profile* is the profile the drift was measured against when
-    the operator named one, so the update applies that profile.
+    the user named one, so the update applies that profile.
 
     Example:
         >>> _status_line("codex", False, False, "absent")

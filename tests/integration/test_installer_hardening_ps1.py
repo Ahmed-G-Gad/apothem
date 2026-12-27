@@ -1343,7 +1343,7 @@ def test_every_download_goes_through_save_download() -> None:
     assert text.count('Save-Download "$ApothemReleaseBase/$ApothemRef/') == 4
 
 
-# D1: the clone's own config may hold only the keys on the allow-list
+# The clone's own config may hold only the keys on the allow-list
 
 
 @pytest.mark.parametrize("script", ["install.ps1", "update.ps1"])
@@ -1452,7 +1452,7 @@ def test_the_keys_a_clone_may_hold_let_the_update_go_on(tmp_path: Path) -> None:
     assert _head(home) == _head(repo), plain
 
 
-# D2: submodules and the user's own maintenance settings
+# Submodules and the user's own maintenance settings
 
 
 def _nested_repository(home: Path, marker: Path) -> None:
@@ -1603,7 +1603,7 @@ def test_the_fetch_starts_no_automatic_maintenance(tmp_path: Path) -> None:
     assert _head(home) == _head(repo), plain
 
 
-# D3/D4: which folders the leftover report names, and what it says
+# Which folders the leftover report names, and what it says
 
 
 def test_another_homes_staging_folders_do_not_stop_the_install(
@@ -1880,7 +1880,7 @@ def test_the_tag_object_read_first_is_the_one_verified(
     assert _head(home) == good, plain
 
 
-# D9: the caller's git variables come back
+# The caller's git variables come back
 
 
 _POWERSHELL_51 = shutil.which("powershell.exe")
@@ -1998,7 +1998,7 @@ def test_a_run_in_the_callers_session_puts_its_git_variables_back(
     assert "AFTER GIT_ATTR_NOSYSTEM=[false]" in result.stdout, plain
 
 
-# D8: Windows PowerShell 5.1 follows each redirect by hand
+# Windows PowerShell 5.1 follows each redirect by hand
 
 # An Invoke-WebRequest stub for Windows PowerShell 5.1 with
 # -MaximumRedirection 0: it logs each address asked for and answers from
@@ -2117,7 +2117,7 @@ def test_a_failed_download_says_why(tmp_path: Path) -> None:
     assert match.group(1).strip(), plain
 
 
-# Round 3: what the PowerShell scripts read and say
+# What the PowerShell scripts read and say
 
 
 @pytest.mark.parametrize("script", ["install.ps1", "update.ps1"])

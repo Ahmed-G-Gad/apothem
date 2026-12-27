@@ -29,7 +29,7 @@ generated reference inventory blocks, ``rules/**``,
 ``commands/**``, ``agents/**``, ``skills/**``, ``.plans/**``, ``tests/**``,
 ``scripts/**``, every ``*.py`` / ``*.sh`` / ``*.ps1`` source file,
 ``CLAUDE.md``, ``.github/copilot-instructions.md``. The dev-facing surface
-is permissive by design — only the general operator-facing prose is held
+is permissive by design — only the general user-facing prose is held
 to the plain-language bar. A nested git checkout below the root (a worktree,
 a submodule, a nested clone) is another repository and is skipped.
 
@@ -193,7 +193,7 @@ _CHANGELOG_END: Final[frozenset[str]] = frozenset(
 # Per-harness-page brand allowlist. A page at
 # ``site/content/docs/harnesses/<stem>.mdx``
 # is the canonical product description for that harness; brand-token
-# references to that harness are load-bearing (page title, frontmatter
+# references to that harness belong there (page title, frontmatter
 # ``description``, prose product identification, inline-code CLI paths,
 # table cells) and cannot relocate inside fenced code blocks without
 # breaking the rendered surface. The matcher exempts the brand tokens
@@ -254,7 +254,7 @@ _GENERIC_MECHANISTIC_NOUNS: Final[frozenset[str]] = frozenset({"agent", "agents"
 # ``--harness <name>`` flag values for the documentation to be useful,
 # and those flag values are the canonical adapter-package identifiers
 # under ``src/apothem/harnesses/``. References to those identifiers
-# at the README surface are load-bearing product domain — not the
+# in the README name the product — not the
 # narrative-vocabulary class the plain-language rule prohibits. The set is
 # the union of every harness-page allowlist (minus the generic mechanistic
 # nouns, which are page-scoped, never README-blanket) plus the kebab-case CLI

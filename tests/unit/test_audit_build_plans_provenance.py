@@ -3,23 +3,22 @@
 ``apothem.audit.build_plans_provenance`` attributes every file in a legacy
 plan-suite tree to the project it belongs to, so a migration can route each
 one to its rightful home. Like its sibling scanners it ships as a standalone
-entry point with no importers, and it therefore had **no test coverage at
-all** — the suite passed without executing one line of it.
+entry point with no importers, so only its own tests run it.
 
-These are characterization tests. They pin current behavior so the module can
-be refactored against a real green-before / green-after baseline, and they say
-so in the docstring wherever the behavior is more surprising than the function
-name suggests.
+These are characterization tests. They pin what the module does, so that it can
+be refactored against a green-before / green-after baseline, and they say so in
+the docstring wherever the behavior is more surprising than the function name
+suggests.
 
 Scope note. Every function tested here is module-private; ``main`` is the only
 public surface. Testing the privates is deliberate — characterizing a
 900-line module through its CLI alone would pin almost nothing. Frontmatter
-parsing and filename derivation have since moved to their own modules and are
+parsing and filename derivation have their own modules and are
 covered by ``test_audit_plan_frontmatter`` and ``test_audit_plan_filename``.
 
 Lifecycle note. The builder is scoped to the legacy ``.plans/`` tree by
 design, per its own module docstring. ``CLAUDE.md`` makes ``.apothem/plans/``
-canonical and directs operators to ``apothem migrate-workspace``, so this
+canonical and directs users to ``apothem migrate-workspace``, so this
 module is migration-era tooling whose scope is deliberately historical — not
 drift.
 """

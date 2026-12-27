@@ -1,8 +1,8 @@
-"""Files on which following a printed marker fix, or the run after it, went wrong.
+"""Files on which following a printed marker fix, or the run after it, can go wrong.
 
-Each test is one class of break the change-only advice property run found
-(``test_advice_change_only_property.py``), cut down to its smallest file and
-run through the library function the caller uses.
+Each test is one class of break the change-only advice property run can find
+(``test_advice_change_only_property.py``), cut down to its smallest file and run
+through the library function the caller uses.
 """
 
 from __future__ import annotations
@@ -121,12 +121,12 @@ _EDITED_HEAD = (
 
 
 def test_the_strip_takes_out_apothem_s_frontmatter_that_yaml_cannot_read() -> None:
-    """identity-1 (round 7): an edited ``globs`` value left Apothem's file behind.
+    """A head with Apothem's keys goes with the block, even when YAML cannot read it.
 
-    The head held Apothem's template keys, but YAML could not read it, so it
-    did not count as Apothem's and the uninstall left a file with Apothem's
-    description and ``alwaysApply: true``. It now goes with the block, and
-    the next update replaces it in place.
+    An edited ``globs`` value can make the head unreadable. If it did not count
+    as Apothem's then, the uninstall would leave a file with Apothem's
+    description and ``alwaysApply: true``. The next update replaces the head in
+    place.
     """
     text = _lines(*_EDITED_HEAD, B, "Apothem rules.", E)
     assert remove_managed_block(text) == ""
@@ -184,12 +184,12 @@ def _follow(text: str, lines: list[int]) -> str:
 
 
 def test_a_fix_that_keeps_no_block_changes_the_begin_line_of_a_pair_in_code() -> None:
-    """A marker pair quoted in a code block, and a BEGIN marker that lost its END.
+    """A fix that keeps no block changes every BEGIN marker line, the quoted one too.
 
-    The fix changed the stray BEGIN marker line alone. The quoted pair is then
-    a pair no rule can place, so with an install record the next update left
-    the file as it is and the uninstall stopped at it. A fix that keeps no
-    block changes every BEGIN marker line in the file, the quoted one too.
+    The file holds a marker pair quoted in a code block, and a BEGIN marker that
+    lost its END. With the stray BEGIN marker line changed alone, the quoted
+    pair is a pair no rule can place, so with an install record the next update
+    would leave the file as it is and the uninstall would stop at it.
     """
     text = _lines("mine", "````md", B, "ex", E, "````", "", B, "old")
     message = stray_fix_text(text, TAKES_OUT)
@@ -372,13 +372,12 @@ def _large(seed: int) -> str:
 def test_each_message_for_a_1_mb_file_takes_well_under_a_second(
     tmp_path: Path, caller: str
 ) -> None:
-    """lifecycle-r6-1: each message for a 1 MB file took 0.6 to 5.6 seconds.
+    """Each message for a 1 MB file is built in under a second.
 
-    Each read of the file for its markers cost about half a second, and a
-    caller read the same text up to ten times. Every run here builds its
-    message from a text no earlier run read, so it is timed as a command
-    meets the file. The best of three runs must stay under a second; each
-    takes about 0.45 seconds where it took 1.4 to 5.6 before.
+    One read of the file for its markers costs a large part of that time, so a
+    caller must not read the same text again. Every run here builds its message
+    from a text no earlier run read, so it is timed as a command meets the file.
+    The best of three runs counts, and each takes about 0.45 seconds.
     """
     target = tmp_path / "CLAUDE.md"
     builds: dict[str, Callable[[], object]] = {

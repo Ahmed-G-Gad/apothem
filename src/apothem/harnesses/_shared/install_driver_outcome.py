@@ -1,7 +1,7 @@
 """What an uninstall pass left behind, whether it finished, and its ledger record.
 
 After the removals, :func:`left_behind` names each path the pass kept (files
-of the operator's, links, a BEGIN marker left alone), or
+of the user's, links, a BEGIN marker left alone), or
 :func:`left_before_a_stop` what a pass that stopped kept,
 :func:`left_unfinished` tells whether what stays leaves the uninstall
 unfinished, and :func:`record_uninstall` appends the record that says which:
@@ -40,7 +40,7 @@ from .install_driver_written import UNPROVEN_REASONS, kept_file_warnings
 #: update`` settles (:data:`install_driver_written.UNPROVEN_REASONS`), a file
 #: that holds another block between Apothem's markers (``another-block``), and
 #: a file whose marker pairs no rule can place (``unclear-block``), one of which
-#: may be Apothem's block. The operator fixes those two by hand before a second
+#: may be Apothem's block. The user fixes those two by hand before a second
 #: uninstall.
 UNFINISHED_REASONS: frozenset[str] = UNPROVEN_REASONS | {ANOTHER_BLOCK, UNCLEAR_BLOCK}
 

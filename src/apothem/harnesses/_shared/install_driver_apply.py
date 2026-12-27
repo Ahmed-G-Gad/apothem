@@ -362,7 +362,7 @@ def apply_native_skills(
     """Install skill directories in the harness's native skill form.
 
     Like ``merge_tree_entries`` for a skills cohort (direct children replaced
-    one by one, operator siblings kept), but each skill directory is emitted
+    one by one, user siblings kept), but each skill directory is emitted
     through :func:`_native_skill_emission`: the harness may translate
     ``SKILL.md`` frontmatter and add sidecar files. Plain files at the cohort
     root are copied unchanged.

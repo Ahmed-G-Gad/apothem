@@ -7,7 +7,7 @@ underlying structure. A diagram without the marker, or with a marker more
 than ninety days old, is structurally untrusted — readers cannot tell
 whether the depiction reflects current reality or aspirational state.
 The pre-emission gate's mechanical bar 9 (M9 visual leverage) catches both the missing marker
-and the stale marker so the operator either refreshes the verification
+and the stale marker so the user either refreshes the verification
 or marks the diagram aspirational explicitly.
 
 Detection strategy. The grep walks every Mermaid fence (between
@@ -59,7 +59,7 @@ VERIFIED_DATE_RE: Final[re.Pattern[str]] = re.compile(
 )
 
 # Freshness threshold per the visual-leverage rule's staleness clause. A
-# diagram older than this is flagged unless the operator has marked it
+# diagram older than this is flagged unless the user has marked it
 # aspirational explicitly. Ninety days matches the rule's recommended
 # refresh cadence for structural artifacts.
 STALENESS_THRESHOLD_DAYS: Final[int] = 90
@@ -119,7 +119,7 @@ def _verified_date(fence_body: list[str]) -> date | None:
             return date.fromisoformat(match.group(1))
         except ValueError:
             # The marker present but date unparseable — treated as missing
-            # so the operator re-emits the marker in the canonical shape.
+            # so the user re-emits the marker in the canonical shape.
             return None
     return None
 

@@ -2,11 +2,10 @@
 
 The ``sys.path`` inserts make ``apothem`` importable from a plain checkout
 (no editable install) for every test subtree — unit, integration, property,
-packaging, hooks, conformity, scripts — instead of only the two subtrees
-that used to carry their own copy of the insert, and make the repo root
-importable so the cross-subtree test helpers under ``tests/_shared/``
-resolve as ``tests._shared`` namespace-package imports regardless of how
-pytest is invoked. The autouse ledger isolation applies suite-wide for the
+packaging, hooks, conformity, scripts. They also make the repo root
+importable, so the test helpers under ``tests/_shared/`` resolve as
+``tests._shared`` namespace-package imports however pytest is started. The
+autouse ledger isolation applies suite-wide for the
 same reason: any subtree's test may exercise an install path, and none may
 write a real ledger under the developer's home.
 
@@ -78,10 +77,10 @@ refusal, also when the test is marked ``xfail``.
 
 The isolation fixtures above are all named with a leading underscore, and a
 ``from <this module> import *`` skips such names unless the module lists them in
-``__all__``. A probe folder whose conftest star-imported this file before it had
-an ``__all__`` got none of them, and its tests ran Apothem against the
-developer's real home: that once deleted a real install ledger and overwrote a
-file under ``~/.config/apothem``. Two things now stop that.
+``__all__``. A probe folder whose conftest star-imports this file without them
+would run Apothem against the developer's real home, where a test can delete the
+real install ledger and overwrite files under ``~/.config/apothem``. Two things
+stop that.
 
 ``__all__`` lists the five isolation fixtures, ``_report_real_home_refusals``,
 the guard's names and every other public name, so a star import of this file

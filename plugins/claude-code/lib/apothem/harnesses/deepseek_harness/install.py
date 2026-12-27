@@ -14,7 +14,7 @@ Subagents and slash commands are TypeScript plugin code in DeepSeek Harness,
 with no Markdown file surface, so the helper definitions and hook helpers land
 under the Apothem support subtree ``$DSH_HOME/.apothem/support/`` and the
 anchor names them. The MCP servers and plugin rows in ``cordis.patch.yml`` are
-the operator's; the adapter writes neither.
+the user's; the adapter writes neither.
 
 When ``DSH_AGENTS_HOME`` names a folder other than ``~/.agents``, DeepSeek
 Harness does not read the shared skills folder, so the install adds a warning

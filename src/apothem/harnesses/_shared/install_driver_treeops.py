@@ -133,7 +133,7 @@ def replace_tree(
             harness_name=harness_name,
             allowed_root=_write_boundary(allowed_root, root),
         )
-        # A link inside the old tree is the operator's: it stays, and the copy
+        # A link inside the old tree is the user's: it stays, and the copy
         # goes around it.
         kept = _remove_tree_keeping_links(dst)
     else:
@@ -294,7 +294,7 @@ def _write_generated_directory(
         target = directory / name
         inside = [target, *target.parents][: len(Path(name).parts)]
         if any(_is_link(path) for path in inside):
-            continue  # the operator's link stays, and nothing goes through it
+            continue  # the user's link stays, and nothing goes through it
         not_made = ensure_directory(target.parent, operation=operation)
         if not_made is not None:
             return not_made
@@ -389,7 +389,7 @@ def _move_into_place(
 ) -> None:
     """Rename *stage* to *directory*, or copy it in around what is left there.
 
-    A folder that held a link of the operator's, or a file another program
+    A folder that held a link of the user's, or a file another program
     holds open, is still there after the removal, so nothing can be renamed
     over it. The copy goes around each link and writes over anything else.
     """

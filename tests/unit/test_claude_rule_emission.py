@@ -317,12 +317,12 @@ def test_a_reinstall_over_earlier_copies_leaves_nothing_stale(
     rule_results = [r for r in run.results if r.operation == "claude_rules"]
     assert rule_results
     assert {r.outcome for r in rule_results} <= {"created", "updated", "unchanged"}
-    # Every Apothem rule is now exactly the shipped form.
+    # Every Apothem rule is exactly the shipped form.
     for source in _SHIPPED:
         text = (rules / source.name).read_text(encoding="utf-8")
         assert text == _claude_rule_text(source), source.name
         assert _real_bindings_headings(text) == [], source.name
-    # Nothing was left over, and nothing of the operator's was touched.
+    # Nothing was left over, and nothing of the user's was touched.
     assert {p.name for p in rules.iterdir()} == {
         *(p.name for p in _SHIPPED),
         operator.name,

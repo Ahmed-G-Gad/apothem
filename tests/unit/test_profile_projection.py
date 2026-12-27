@@ -422,7 +422,7 @@ class TestRenderMcpOpencodePassThrough:
 
     def test_other_forms_of_the_own_name_are_kept(self) -> None:
         # Only an exact ${KEY} is a pass-through; the other forms reach the
-        # server as written today and keep doing so.
+        # server as written.
         env = {
             "A": "$A",
             "B": "${B:-x}",
@@ -456,10 +456,10 @@ class TestRenderMcpOpencodePassThrough:
     def test_the_render_does_not_depend_on_whether_the_variable_is_set(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """An unset ``FOO`` no longer reaches the server as ``""``.
+        """An unset ``FOO`` does not reach the server as ``""``.
 
-        Written as ``{env:FOO}``, an unset variable was substituted as the
-        empty string, so the server saw ``FOO`` set to ``""``. With the entry
+        Written as ``{env:FOO}``, an unset variable is substituted as the
+        empty string, so the server would see ``FOO`` set to ``""``. With the entry
         left out the server inherits OpenCode's environment, where ``FOO`` is
         absent, so it stays unset. The render does not depend on the variable.
         """

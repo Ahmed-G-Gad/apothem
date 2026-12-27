@@ -1,8 +1,8 @@
 """``--version`` and ``--help`` start without the materialization stack.
 
-Importing ``apothem.cli`` used to import every command module, the install
-driver, the profile validator (jsonschema) and Rich, so ``--version`` cost
-about ten times a bare interpreter. Command modules now load on first use,
+Importing every command module, the install driver, the profile validator
+(jsonschema) and Rich costs about ten times a bare interpreter. Command modules
+load on first use, so ``--version`` does not pay for them,
 and the root ``--help`` lists commands from a static summary table, which a
 test keeps equal to each command's own short help.
 """

@@ -142,7 +142,7 @@ def _anchor(box: _Sandbox) -> Path:
 
 
 def _drop_end_marker(anchor: Path) -> None:
-    """Cut the END marker out of *anchor* and add a line of the operator's."""
+    """Cut the END marker out of *anchor* and add a line of the user's."""
     text = anchor.read_text(encoding="utf-8").replace(APOTHEM_BLOCK_END, "")
     anchor.write_bytes((text + "my own line\n").encode())
 
@@ -407,7 +407,7 @@ def test_the_report_module_imports_in_a_fresh_interpreter() -> None:
 
 
 def _resave_with_a_bom(anchor: Path) -> None:
-    """Re-save *anchor* as "UTF-8 with BOM" with a line of the operator's added."""
+    """Re-save *anchor* as "UTF-8 with BOM" with a line of the user's added."""
     anchor.write_bytes(b"\xef\xbb\xbf" + anchor.read_bytes() + b"\nmy own line\n")
 
 
@@ -477,14 +477,14 @@ B = APOTHEM_BLOCK_BEGIN
 E = APOTHEM_BLOCK_END
 OLD = wrap_managed_block("old body")
 
-#: An example of the operator's in a closed fence above Apothem's block, which
-#: an open fence of the operator's holds (lines 4-6 in a code block opening at
+#: An example of the user's in a closed fence above Apothem's block, which
+#: an open fence of the user's holds (lines 4-6 in a code block opening at
 #: line 3, lines 14-16 in one opening at line 11).
 _EXAMPLE_ABOVE = (
     f"# Notes\n\n```md\n{B}\nexample\n{E}\n```\n\nMy notes:\n\n```\nmake test\n\n"
     f"{OLD}\nMore:\n\n```sh\nls\n```\n"
 )
-#: A stray BEGIN of the operator's whose END is quoted in a code block, then
+#: A stray BEGIN of the user's whose END is quoted in a code block, then
 #: Apothem's block at lines 8-10.
 _RESIDUAL = f"{B}\nop text A\n```\n{E}\n```\nop text B\n\n{OLD}"
 #: The same with Apothem's block at lines 8-12, whose body opens a code block
@@ -492,7 +492,7 @@ _RESIDUAL = f"{B}\nop text A\n```\n{E}\n```\nop text B\n\n{OLD}"
 _OPEN_BODY = (
     f"{B}\nop text A\n```\n{E}\n```\nop text B\n\n{B}\nrule one\n```\nrule two\n{E}\n"
 )
-#: _RESIDUAL under a BEGIN marker of the operator's that starts no pair (line
+#: _RESIDUAL under a BEGIN marker of the user's that starts no pair (line
 #: 1): the pair rule 3 fires on is at lines 4 to 7, Apothem's block at 11-13.
 _TWO_BEGINS = f"{B}\nop stray\n\n{_RESIDUAL}"
 #: Apothem's block at lines 6-11, below a code block of yours left open (line
@@ -549,13 +549,13 @@ def _held(tmp_path: Path, text: str) -> tuple[Path, list[str]]:
 def test_the_install_warning_names_every_pair_and_conditions_each_fix(
     tmp_path: Path,
 ) -> None:
-    """docs-1, cmark-3, diff-3, oracle-2: the example is not the only pair named.
+    """Both pairs are named, not the quoted example alone.
 
     Both pairs sit in code blocks, so no step that only changes marker lines
-    makes either one a whole block: the one fix changes both BEGIN marker
-    lines (advice-1: the fixes that moved or added fence lines changed how
-    lines of yours read once the next update replaced the block). Followed
-    step by step, it holds: the next update writes Apothem's block at the end.
+    makes either one a whole block. The one fix changes both BEGIN marker lines.
+    It moves and adds no fence line, because that would change how lines of
+    yours read once the next update replaces the block. Followed step by step,
+    it holds: the next update writes Apothem's block at the end.
     """
     target, [message] = _held(tmp_path, _EXAMPLE_ABOVE)
 
@@ -582,7 +582,7 @@ def test_the_install_warning_names_every_pair_and_conditions_each_fix(
 def test_the_rule_3_warning_names_the_begin_and_the_later_pair(
     tmp_path: Path,
 ) -> None:
-    """lifecycle-3, tests-6, oracle-2, tests-4, markers-r5-3: each fix holds.
+    """Each fix holds.
 
     The fix that calls lines 8 to 10 Apothem's block changes the BEGIN marker
     at line 1, so the next update finds one block and replaces it, and one
@@ -679,7 +679,7 @@ def test_the_rule_3_warning_names_the_begin_and_the_later_pair(
 def test_each_shape_gets_its_own_place_and_fix(
     tmp_path: Path, text: str, where: str, fix: str
 ) -> None:
-    """docs-4, oracle-4, diff-6, tests-7, tests-3: each line named as it reads.
+    """Each line named as it reads.
 
     Each numbered fix, followed step by step, holds.
     """
@@ -693,7 +693,7 @@ def test_each_shape_gets_its_own_place_and_fix(
 def test_the_uninstall_warning_says_to_delete_whichever_pair_is_apothems(
     tmp_path: Path,
 ) -> None:
-    """docs-1: every pair is named, and the fix changes each marker line."""
+    """Every pair is named, and the fix changes each marker line."""
     target = tmp_path / "AGENTS.md"
     target.write_bytes(_EXAMPLE_ABOVE.encode())
 
@@ -714,7 +714,7 @@ def test_the_uninstall_warning_says_to_delete_whichever_pair_is_apothems(
 def test_the_uninstall_warning_for_one_pair_says_what_to_do_if_it_is_yours(
     tmp_path: Path,
 ) -> None:
-    """lifecycle-1: the uninstall stays unfinished while the pair is there.
+    """The uninstall stays unfinished while the pair is there.
 
     So the warning says how to clear it whoever wrote it (change its BEGIN
     marker line: Apothem then finds no block of its own there), and that the
@@ -736,7 +736,7 @@ def test_the_uninstall_warning_for_one_pair_says_what_to_do_if_it_is_yours(
 
 
 def test_the_verify_note_names_every_pair_with_its_fix(tmp_path: Path) -> None:
-    """tests-7: the verify and doctor note for an unclear file."""
+    """The verify and doctor note for an unclear file."""
     target = tmp_path / "AGENTS.md"
     target.write_bytes(_EXAMPLE_ABOVE.encode())
 
@@ -759,13 +759,13 @@ def test_the_verify_note_names_every_pair_with_its_fix(tmp_path: Path) -> None:
 def test_the_uninstall_text_for_a_split_pair_names_your_begin_marker(
     tmp_path: Path,
 ) -> None:
-    """regress-1, messages-1, diff-1: deleting only Apothem's block would cut text.
+    """Deleting only Apothem's block would cut text.
 
     With the pair after it gone, your BEGIN marker at line 1 and the END marker
     you quote at line 4 read as a whole block, which the uninstall run again
     takes out: so the fix for the case that lines 8 to 10 are Apothem's block
     changes that BEGIN marker. The END marker you quote stays your code as it
-    is (advice-4): with no BEGIN marker above it, it pairs with nothing.
+    is: with no BEGIN marker above it, it pairs with nothing.
     """
     target = tmp_path / "AGENTS.md"
     target.write_bytes(_RESIDUAL.encode())
@@ -805,7 +805,7 @@ def test_the_uninstall_text_for_a_split_pair_names_your_begin_marker(
 def test_the_fix_for_a_pair_after_a_split_one_takes_its_begin_marker_along(
     tmp_path: Path, text: str, fix: str
 ) -> None:
-    """oracle-1, regress-7, docs-5: that BEGIN marker would hold the update back.
+    """That BEGIN marker would hold the update back.
 
     Deleted by hand without it, Apothem's block leaves your BEGIN marker and
     the END marker you quote as a whole block, which the next update replaces.
@@ -824,7 +824,7 @@ def test_the_fix_for_a_pair_after_a_split_one_takes_its_begin_marker_along(
 def test_a_begin_marker_that_starts_no_pair_is_named_in_every_text(
     tmp_path: Path,
 ) -> None:
-    """diff-2, regress-8, messages-3, docs-2: it pairs once the pairs are fixed.
+    """It pairs once the pairs are fixed.
 
     So every fix changes it, in the text of install, uninstall and verify.
     """
@@ -923,7 +923,7 @@ _QUOTED_BELOW = f"\nExample of the markers:\n\n```markdown\n{B}\nexample\n{E}\n`
 def test_a_write_that_leaves_a_split_pair_names_it_and_the_rule(
     tmp_path: Path,
 ) -> None:
-    """regress-2: no stray-marker text, whose fix deletes the block just written.
+    """No stray-marker text, whose fix deletes the block just written.
 
     The block is one an earlier release wrote for a rule that opens a code
     block and never closes it; this release closes such a code block in the
@@ -954,13 +954,13 @@ def test_a_write_that_leaves_a_split_pair_names_it_and_the_rule(
 def test_a_write_whose_block_reads_as_code_names_it_and_the_code_block(
     tmp_path: Path,
 ) -> None:
-    """lifecycle-1, cmark-2: the write that left no whole block was silent.
+    """A write that leaves no whole block names the block and the code block around it.
 
-    A code block of yours left open above Apothem's block, which the closing
-    line of a rule's code block in the block closes: the block just written
-    reads as code from its BEGIN marker on. The fix changes its BEGIN marker
-    line, and the next update writes Apothem's block at the end of the file;
-    deleting the block by hand only brought it back.
+    A code block of yours left open above Apothem's block ends at the closing
+    line of a rule's code block in the block, so the block just written reads as
+    code from its BEGIN marker on. The fix changes that BEGIN marker line, and
+    the next update writes Apothem's block at the end of the file. Deleting the
+    block by hand would only bring it back.
     """
     target = tmp_path / "CLAUDE.md"
     target.write_bytes(_HIDDEN_BLOCK.encode())
@@ -989,12 +989,11 @@ def test_a_write_whose_block_reads_as_code_names_it_and_the_code_block(
 def test_a_write_says_the_file_is_held_back_from_the_next_run_on(
     tmp_path: Path,
 ) -> None:
-    """markers-r5-4: a run that wrote the file said it leaves the file as it is.
+    """A run that wrote the file says the hold starts with the next run.
 
-    That run ends as a success (exit code 0), yet its warning said install and
-    update leave the file as it is and end as partial. It now says that holds
-    from the next run on; the warning of a run that left the file says it as
-    before.
+    The run ends as a success (exit code 0), so its warning must not say that
+    this run left the file as it is and ended as partial. The warning of a run
+    that did leave the file says so.
     """
     target = tmp_path / "CLAUDE.md"
     target.write_bytes(_HIDDEN_BLOCK.encode())
@@ -1024,7 +1023,7 @@ def test_a_write_says_the_file_is_held_back_from_the_next_run_on(
 def test_a_marker_example_that_reads_as_a_paragraph_is_not_called_code(
     tmp_path: Path,
 ) -> None:
-    """markers-r5-5: the text called a pair under a paragraph a pair "in code"."""
+    """The text for a pair under a paragraph does not call that pair "in code"."""
     text = f"Example of the markers:\n    {B}\n    quoted\n    {E}\n"
 
     _, [message] = _held(tmp_path, text)
@@ -1039,14 +1038,13 @@ def test_a_marker_example_that_reads_as_a_paragraph_is_not_called_code(
 def test_a_block_your_open_code_block_hides_is_named_and_the_fix_holds(
     sandbox_factory: SandboxFactory, tmp_path: Path
 ) -> None:
-    """lifecycle-1, cmark-2: the install hid its own block and said nothing.
+    """An install whose block your open code block hides names that code block.
 
-    A code block of yours above the block never closes, and the line that
-    closes the rule's code block in Apothem's block closes it: verify failed
-    at once, no update refreshed the block, and deleting the block, as the
-    fix, said, brought it back. The install now names the code block, and
-    its fix changes the block's BEGIN marker line: the next update writes
-    Apothem's block at the end of the file, whole, and verify passes.
+    A code block of yours above the block never closes, and the line that closes
+    the rule's code block in Apothem's block closes it. Verify then fails, no
+    update refreshes the block, and deleting the block brings it back. The fix
+    changes the block's BEGIN marker line: the next update writes Apothem's
+    block at the end of the file, whole, and verify passes.
     """
     box = sandbox_factory("claude-code")
     anchor = _anchor(box)
@@ -1128,7 +1126,7 @@ def test_an_update_below_an_old_block_whose_rule_left_a_code_block_open(
     assert code == 0, output
     assert after[0] == B
     # The BEGIN marker that starts no pair changes, and no step deletes a line
-    # by a number an earlier step moved (markers-r5-2).
+    # by a number an earlier step moved.
     assert "Change line 1: add a word inside its comment." in fix
     assert "Delete" not in fix
     assert updated == 0, update_output
@@ -1141,7 +1139,7 @@ def test_an_update_below_an_old_block_whose_rule_left_a_code_block_open(
 def test_an_update_whose_rule_opens_a_code_block_closes_it_in_the_block(
     sandbox_factory: SandboxFactory, tmp_path: Path
 ) -> None:
-    """markers-4: the block stays whole, and your quote below stays your text.
+    """The block stays whole, and your quote below stays your text.
 
     Before, the rule's code block ran past Apothem's END marker, so the block
     read as unclear beside your example: no update refreshed it, verify
@@ -1181,7 +1179,7 @@ def test_an_update_whose_rule_opens_a_code_block_closes_it_in_the_block(
 def test_the_unclear_warning_follows_what_the_merge_did(
     tmp_path: Path, outcome: str, warned: bool
 ) -> None:
-    """wiring-5, diff-2: in a preview, a quoted pair is named only in a file left.
+    """In a preview, a quoted pair is named only in a file left.
 
     The preview of a write that appends a block after the quote gets no
     warning: the real run's file then holds a whole block. A preview reads
@@ -1210,7 +1208,7 @@ def test_the_unclear_warning_follows_what_the_merge_did(
 def test_a_dry_run_over_a_quoted_pair_previews_no_refusal(
     harness_id: str, sandbox_factory: SandboxFactory
 ) -> None:
-    """diff-2, wiring-5: no record, so the install appends; the preview agrees."""
+    """No record, so the install appends; the preview agrees."""
     box = sandbox_factory(harness_id)
     anchor = _anchor(box)
     anchor.parent.mkdir(parents=True, exist_ok=True)
@@ -1251,10 +1249,9 @@ def _fence_the_block(anchor: Path) -> tuple[int, int, int]:
 def test_a_recorded_block_in_your_code_block_still_reads_as_installed(
     sandbox_factory: SandboxFactory,
 ) -> None:
-    """cmark-1, lifecycle-2, wiring-1, diff-1, tests-1, corpus-1 (codex).
+    """The verify and doctor commands see the install and name the marker lines.
 
-    verify and doctor see the install and name the lines; tests-7 for the note
-    and the doctor summary.
+    The note and the doctor summary name them too.
     """
     box = sandbox_factory("codex")
     box.install()
@@ -1331,12 +1328,12 @@ def _damage_ledger(package_key: str) -> None:
 def test_an_unreadable_ledger_reads_as_a_record_of_an_unclear_anchor(
     tmp_path: Path,
 ) -> None:
-    """merge-1: an unreadable ledger read as no record, so nothing was installed.
+    """A pair in code counts as evidence of an install while the ledger is unreadable.
 
-    The pair in code then counted for nothing, and with no other evidence
-    the tool read as not installed. Like a BEGIN marker that lost its END,
-    whose evidence counts while the ledger cannot say the install was
-    closed, the pair now counts while the ledger cannot be read.
+    Read as no record, the ledger would make the pair count for nothing, and
+    with no other evidence the tool would read as not installed. A BEGIN marker
+    that lost its END marker counts in the same way while the ledger cannot say
+    the install was closed.
     """
     root = tmp_path / ".codex"
     anchor = root / "AGENTS.md"
@@ -1354,7 +1351,7 @@ def test_an_unreadable_ledger_reads_as_a_record_of_an_unclear_anchor(
 def test_an_unreadable_ledger_and_an_unclear_block_do_not_read_as_no_install(
     sandbox_factory: SandboxFactory,
 ) -> None:
-    """merge-1: uninstall said "not installed" and doctor not_installed, exit 0.
+    """Uninstall said "not installed" and doctor not_installed, exit 0.
 
     The tool's hooks, agents and Apothem's block stayed loaded, and neither
     named the damaged ledger. The uninstall now reaches the ledger and stops
@@ -1389,16 +1386,14 @@ def test_an_unreadable_ledger_and_an_unclear_block_do_not_read_as_no_install(
 def test_doctor_reports_a_ledger_it_cannot_open_beside_an_unclear_block(
     sandbox_factory: SandboxFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """doctor stopped with a traceback when it could not open the ledger.
+    """Doctor reports a ledger it cannot open instead of ending with a traceback.
 
-    Another program held the ledger open without read sharing, say. The file
-    whose marker pair sits in code then counted as an install, as it does
-    for a damaged ledger, so doctor went on to start the tool's hooks, which
-    reads the ledger and stopped only a damaged one: the error ended the run
-    with no report, where it used to report the tool as not installed.
-    doctor now names that ledger in its ledger.unreadable check, with the
-    error, and its fix says to make the file readable, not to move a damaged
-    file aside.
+    Another program can hold the ledger open without read sharing, say. The file
+    whose marker pair sits in code then counts as an install, as it does for a
+    damaged ledger, so doctor goes on to start the tool's hooks, which reads the
+    ledger again. Its ledger.unreadable check names the ledger with the error,
+    and the fix says to make the file readable, not to move a damaged file
+    aside.
     """
     box = sandbox_factory("codex")
     box.install()
@@ -1434,10 +1429,10 @@ def test_doctor_reports_a_ledger_it_cannot_open_beside_an_unclear_block(
 
 
 def test_the_stray_warning_says_not_to_put_the_end_marker_back(tmp_path: Path) -> None:
-    """lifecycle-2: putting the END back leaves two Apothem blocks.
+    """Putting the END back leaves two Apothem blocks.
 
     The verify and doctor note says so only once an install or update has
-    written Apothem's block apart from the marker (docs-3): before that,
+    written Apothem's block apart from the marker: before that,
     putting the END marker back leaves one whole block, a fix that works.
     """
     target = tmp_path / "AGENTS.md"
@@ -1530,13 +1525,13 @@ _TWO_BLOCKS = f"# top\n{B}\nold rules\n{E}\n\nmy own line\n\n{B}\nnew rules\n{E}
 def test_a_file_with_two_whole_blocks_names_each_block(
     tmp_path: Path, dry_run: bool, left: str
 ) -> None:
-    """lifecycle-2: install and update leave it as it is and name both blocks.
+    """Install and update leave it as it is and name both blocks.
 
     One numbered fix for each block, for the case that it is Apothem's
     block, changes the marker lines of the other block, so a marker pair of
     yours keeps its text; the text says which block is Apothem's in a file
-    that starts with Apothem's frontmatter (lifecycle-2, advice-2). No fix
-    moves your pair into a code block (lifecycle-r4-1): once Apothem's block
+    that starts with Apothem's frontmatter. No fix
+    moves your pair into a code block: once Apothem's block
     is not whole, a pair in code holds the file back. Each fix holds.
     """
     target = tmp_path / "AGENTS.md"
@@ -1581,7 +1576,7 @@ def test_a_file_with_two_whole_blocks_names_each_block(
 def test_only_a_file_the_merge_left_for_its_markers_is_marked_left_as_is(
     tmp_path: Path, text: str, outcome: str, dry_run: bool, left: bool
 ) -> None:
-    """lifecycle-r4-5: the CLI reads this detail to report the run as partial.
+    """The CLI reads this detail to report the run as partial.
 
     A file the merge left as it is because of its markers got no current
     Apothem block. A preview leaves nothing, a write that left the block in
@@ -1616,7 +1611,7 @@ def test_the_verify_note_names_both_blocks(tmp_path: Path) -> None:
 
 
 def _profile_named(tmp_path: Path, name: str) -> str:
-    """Write the minimal profile with the operator named *name*; return its path."""
+    """Write the minimal profile with the user named *name*; return its path."""
     data = yaml.safe_load(Path(profile_minimal_path()).read_text(encoding="utf-8"))
     data.setdefault("identity", {})["name"] = name
     path = tmp_path / f"{name.replace(' ', '-')}.yaml"
@@ -1627,14 +1622,13 @@ def _profile_named(tmp_path: Path, name: str) -> str:
 def test_an_end_marker_put_back_leaves_two_blocks_the_update_does_not_touch(
     sandbox_factory: SandboxFactory, tmp_path: Path
 ) -> None:
-    """lifecycle-2: the update used to refresh the old block and verify passed.
+    """An update leaves a file with two Apothem blocks as it is and names both.
 
-    The block lost its END marker, an update added a fresh block below, and
-    the END marker was put back where it was: the file holds two Apothem
-    blocks, so the tool loads both. Update now leaves the file as it is and
-    names both, and verify and verify --profile fail until one is deleted.
-    The update ends as partial, not as a success (lifecycle-r4-5): the file
-    got no block from the new profile.
+    The block lost its END marker, an update added a fresh block below, and the
+    END marker was put back where it was. The file then holds two Apothem blocks
+    and the tool loads both. Verify and verify --profile fail until one is
+    deleted. The update ends as partial, not as a success, because the file got
+    no block from the new profile.
     """
     box = sandbox_factory("claude-code")
     box.install()
@@ -1674,13 +1668,11 @@ def test_an_end_marker_put_back_leaves_two_blocks_the_update_does_not_touch(
 def test_a_marker_pair_of_yours_above_the_block_is_not_written_over(
     sandbox_factory: SandboxFactory,
 ) -> None:
-    """lifecycle-2: an update used to write Apothem's block over your pair.
+    """An update does not write Apothem's block over a marker pair of yours.
 
-    Your marker pair outside code is a whole block too, so the file holds
-    two, and the update leaves it as it is. It ended with the success line
-    and exit code 0 (lifecycle-r4-5); a line on standard error now names the
-    file it left, in place of the success line, and the exit code is 2, also
-    under --quiet.
+    Your marker pair outside code is a whole block too, so the file holds two
+    and the update leaves it as it is. A line on standard error names that file
+    in place of the success line, and the exit code is 2, also under --quiet.
     """
     box = sandbox_factory("codex")
     box.install()
@@ -1889,11 +1881,11 @@ def _change_lines(path: Path, changes: dict[int, str]) -> None:
 def test_the_lines_named_around_the_block_count_a_lone_cr_as_a_line_end(
     ends: str, tmp_path: Path
 ) -> None:
-    """markers-r4-1: the lines were counted at LF alone.
+    """The line numbers count a lone CR as a line end, as the reader does.
 
-    The block between them was found with a lone CR as a line end, so in a
-    file with one, the text named the marker lines of Apothem's own block as
-    the ones to change. Each line named is now the one the reader numbers so.
+    The block between the lines is found with a lone CR as a line end. Lines
+    counted at LF alone would make the text name the marker lines of Apothem's
+    own block as the ones to change.
     """
     target = tmp_path / "AGENTS.md"
     shaped = f"my own text above\n{B}\nmy note\n\n{OLD}\nmy own text below\n{E}\n"
@@ -1926,16 +1918,15 @@ def test_the_lines_named_around_the_block_count_a_lone_cr_as_a_line_end(
 def test_following_the_marker_line_text_in_a_file_with_lone_crs_keeps_your_lines(
     harness_id: str, ends: str, sandbox_factory: SandboxFactory
 ) -> None:
-    """markers-r4-1: following the text let the next uninstall delete your lines.
+    """Done as the text says, the next uninstall keeps every line of yours.
 
-    A file with a lone CR line ending, a BEGIN marker above Apothem's block
-    and an END marker below it: the uninstall named the marker lines of
-    Apothem's own block as the ones to delete or change. Done as it said,
-    the BEGIN marker above and the END marker below made a whole block, and
-    the next uninstall took it out with your lines between them, exit 0. The
-    fix now changes the BEGIN marker line above the block; done as it says,
-    the next uninstall finishes and keeps every line of yours, the END marker
-    below the block, which then pairs with nothing, included.
+    A file with a lone CR line ending holds a BEGIN marker above Apothem's block
+    and an END marker below it. A text that named the marker lines of Apothem's
+    own block would leave these two as a whole block, and the next uninstall
+    would take it out with your lines between them, exit 0. The fix changes the
+    BEGIN marker line above the block. The next uninstall then finishes and
+    keeps every line of yours, the END marker below the block, which pairs with
+    nothing, included.
     """
     box = sandbox_factory(harness_id)
     box.install()
@@ -2040,18 +2031,16 @@ def _below_a_lone_begin(text: str, above: str, below: str = _PAIR_BELOW) -> str:
 def test_the_uninstall_names_a_pair_of_yours_below_an_end_marker_you_quote(
     harness_id: str, above: str, fix: str, sandbox_factory: SandboxFactory
 ) -> None:
-    """advice-1: the strip went ahead, and its text made your pair Apothem's block.
+    """An uninstall names both whole blocks when one of them is a pair of yours.
 
-    A BEGIN marker sits above Apothem's block (what is left of an older
-    block, or a line of yours), an END marker is quoted in code below it, and
-    a marker pair of yours sits further down. Once Apothem's block is out,
-    that BEGIN marker and the quoted END marker read as a pair with yours
-    after it, so no block was certain: the uninstall took Apothem's block out
-    and named only the BEGIN marker. Deleting it as that text said left your
-    pair the one block in the file, and the next install replaced it. The
-    uninstall now leaves the file as it is and names both whole blocks; done
-    as each warning says, it finishes, and a later install and verify keep
-    every line of yours.
+    A BEGIN marker sits above Apothem's block (what is left of an older block,
+    or a line of yours), an END marker is quoted in code below it, and a marker
+    pair of yours sits further down. With Apothem's block out, that BEGIN marker
+    and the quoted END marker would read as a pair with yours after it. Deleting
+    only the BEGIN marker would leave your pair the one block in the file, and
+    the next install would replace it. The uninstall leaves the file as it is
+    and names both whole blocks. Done as each warning says, it finishes, and a
+    later install and verify keep every line of yours.
     """
     box = sandbox_factory(harness_id)
     box.install()
@@ -2185,12 +2174,11 @@ _PASTED = f"{OLD}\nmine\n\n{OLD}"
 def test_another_block_is_any_whole_block_that_is_not_a_copy(
     tmp_path: Path, text: str, encoding: str, another: bool
 ) -> None:
-    """advice-1: only the text left once Apothem's block was out counted.
+    """A whole block that differs from Apothem's counts as another block.
 
-    A whole block that differs from Apothem's counts even when taking
-    Apothem's block out would hide it; a copy pasted in a second time does
-    not, whatever its line endings, and with a byte order mark in front of
-    the file.
+    It counts even when taking Apothem's block out would hide it. A copy pasted
+    in a second time does not count, whatever its line endings, and with a byte
+    order mark in front of the file.
     """
     target = tmp_path / "AGENTS.md"
     target.write_bytes(text.encode(encoding))
@@ -2204,10 +2192,9 @@ def test_the_two_block_step_keeps_a_line_of_yours_inside_an_older_block(
 ) -> None:
     """An END marker put back below a line of yours makes it the older block's.
 
-    The step for Apothem's own blocks said to delete each other one from its
-    BEGIN marker line to its END marker line, with no word on your own text,
-    so that line went with it. It now says to keep any line of yours inside
-    it; done that way, the update writes one block and verify passes.
+    The step for Apothem's own blocks deletes each other one from its BEGIN
+    marker line to its END marker line, and it says to keep any line of yours
+    inside. Done that way, the update writes one block and verify passes.
     """
     box = sandbox_factory(harness_id)
     box.install()
@@ -2293,15 +2280,14 @@ def _update_then_uninstall(box: _Sandbox) -> None:
 def test_with_no_record_a_pair_of_yours_in_claude_md_gets_the_two_block_text(
     sandbox_factory: SandboxFactory,
 ) -> None:
-    """The warning said to delete the lines from BEGIN to END by hand.
+    """With no install record, the warning names each block and puts your pair first.
 
-    With no install record, the uninstall leaves CLAUDE.md as it is and names
-    it. Above Apothem's block sits a marker pair of yours, so that step, taken
-    from the first BEGIN marker to the next END marker, deleted your pair and
-    its text. The warning now names each block and puts your pair first, as
-    it does for a recorded file, and ends with the update and the uninstall
-    that the failure line asks for (advice-2); the exit code and the failure
-    line stay as they were. Done that way, they keep your example.
+    The uninstall leaves CLAUDE.md as it is and names it. Above Apothem's block
+    sits a marker pair of yours, so a step to delete the lines from the first
+    BEGIN marker to the next END marker would delete your pair and its text. The
+    warning is the one for a recorded file and ends with the update and the
+    uninstall that the failure line asks for. Done that way, they keep your
+    example.
     """
     box = sandbox_factory("claude-code")
     box.install()
@@ -2341,16 +2327,15 @@ def test_with_no_record_a_pair_of_yours_in_claude_md_gets_the_two_block_text(
 def test_with_no_record_the_two_block_text_keeps_your_lines_around_the_block(
     sandbox_factory: SandboxFactory,
 ) -> None:
-    """advice-2: its step to delete Apothem's block by hand cost your note.
+    """With no install record, the two-block warning costs none of your lines.
 
-    With no install record, CLAUDE.md holds a BEGIN marker of yours above
-    Apothem's block, an END marker below it, and a marker pair of yours
-    further down. The warning names the two whole blocks, and once your pair
-    was fixed it said to delete Apothem's block by hand: your BEGIN and END
-    markers then made one block, and the next update replaced your note and
-    your text between them. The warning now ends with the update and the
-    uninstall that the failure line asks for. That uninstall names your two
-    marker lines, and done as it says, it finishes and keeps every line.
+    CLAUDE.md holds a BEGIN marker of yours above Apothem's block, an END marker
+    below it, and a marker pair of yours further down. Deleting Apothem's block
+    by hand would make one block of your BEGIN and END markers, and the next
+    update would replace your note and your text between them. The warning
+    therefore ends with the update and the uninstall that the failure line asks
+    for. That uninstall names your two marker lines, and done as it says, it
+    finishes and keeps every line.
     """
     box = sandbox_factory("claude-code")
     box.install()
@@ -2408,15 +2393,14 @@ def test_with_no_record_the_two_block_text_keeps_your_lines_around_the_block(
 def test_with_no_record_the_one_block_text_names_apothem_s_block_by_its_lines(
     above: str, sandbox_factory: SandboxFactory
 ) -> None:
-    """advice-3: it said to delete the lines from the BEGIN to the END marker.
+    """With no install record, the warning names Apothem's block by its lines.
 
-    With no install record, CLAUDE.md holds a BEGIN marker of yours above
-    Apothem's block, or a marker pair you quote in code there. Taken from the
-    first BEGIN marker, that step cut your note or your example. The warning
-    now names Apothem's block by its lines, and its fix changes the block's
-    BEGIN marker line and yours, which would otherwise read as Apothem's
-    once the block is out (advice-4: a numbered delete changed how the lines
-    around the block read). Doing those steps keeps every line of yours.
+    CLAUDE.md holds a BEGIN marker of yours above Apothem's block, or a marker
+    pair you quote in code there. A step to delete from the first BEGIN marker
+    to the END marker would cut your note or your example. The fix changes the
+    block's BEGIN marker line and yours, which would otherwise read as Apothem's
+    once the block is out. A numbered delete could change how the lines around
+    the block read. Doing those steps keeps every line of yours.
     """
     box = sandbox_factory("claude-code")
     box.install()
@@ -2516,7 +2500,7 @@ def test_with_no_record_claude_md_names_the_marker_lines_around_apothem_s_block(
 def test_the_uninstall_names_the_old_text_below_a_lone_begin_marker(
     tmp_path: Path,
 ) -> None:
-    """lifecycle-3: no later install, verify or uninstall names the old text.
+    """No later install, verify or uninstall names the old text.
 
     The warning names the marker's line, gives the step that changes it, and
     says the old Apothem text below it is yours to keep or delete, since the
@@ -2562,7 +2546,7 @@ def _block_file(box: _Sandbox) -> Path:
 def test_a_dry_run_says_it_would_leave_an_unclear_file_as_it_is(
     harness_id: str, sandbox_factory: SandboxFactory
 ) -> None:
-    """lifecycle-5: the preview said Apothem 'left' the file it only previewed."""
+    """A preview says Apothem would leave the file, not that it left it."""
     box = sandbox_factory(harness_id)
     box.install()
     anchor = _block_file(box)
@@ -2587,7 +2571,7 @@ def test_a_dry_run_says_it_would_leave_an_unclear_file_as_it_is(
 def test_a_recorded_lost_end_above_a_quoted_pair_names_the_begin_marker_first(
     tmp_path: Path,
 ) -> None:
-    """markers-2, regress-2: the update leaves the file; the BEGIN comes first.
+    """The update leaves the file; the BEGIN comes first.
 
     With an install record, the pair in code may be Apothem's block in a code
     block of yours, so no second block is added. The warning names the BEGIN
@@ -2628,16 +2612,14 @@ def _left(warning: dict[str, Any]) -> bool:
 def test_a_file_your_example_holds_back_ends_as_partial_until_you_change_it(
     sandbox_factory: SandboxFactory, tmp_path: Path
 ) -> None:
-    """lifecycle-r4-1: install and update ended as a success and wrote nothing.
+    """An install or update that leaves a file as it is ends as partial, not a success.
 
-    A recorded CLAUDE.md quotes Apothem's marker lines in a code block of
-    yours, and Apothem's own block lost its END line. Each update left the
-    file as it is (the quoted pair may be Apothem's block in a code block of
-    yours), yet ended with "success" and exit code 0, so the tool loaded no
-    profile block, and nothing said that the hold lasts until your example
-    changes. Each such run now ends as partial and the warning says what ends
-    it. Done as each warning says, the next update writes a fresh block,
-    keeps your example and every line of yours, and the uninstall finishes.
+    A recorded CLAUDE.md quotes Apothem's marker lines in a code block of yours,
+    and Apothem's own block lost its END line. Each run leaves the file as it
+    is, because the quoted pair may be Apothem's block in a code block of yours,
+    so the tool loads no profile block. The warning says what ends the hold.
+    Done as each warning says, the next update writes a fresh block, keeps your
+    example and every line of yours, and the uninstall finishes.
     """
     box = sandbox_factory("claude-code")
     box.install()
@@ -2691,7 +2673,7 @@ def test_a_file_your_example_holds_back_ends_as_partial_until_you_change_it(
 def test_a_quickstart_over_a_file_it_leaves_ends_as_partial(
     sandbox_factory: SandboxFactory,
 ) -> None:
-    """lifecycle-r4-5: the guided run's summary said success too.
+    """The guided run's summary is partial when its install step is.
 
     Its install step leaves a recorded file as it is, so the summary and the
     install step are partial and the exit code is 2.
@@ -2726,12 +2708,11 @@ def test_a_quickstart_over_a_file_it_leaves_ends_as_partial(
 def test_a_plain_quickstart_over_a_file_it_leaves_prints_its_next_steps(
     sandbox_factory: SandboxFactory,
 ) -> None:
-    """lifecycle-r5-8: the plain run ended at the install's ✗ line.
+    """The plain run goes on after the install's ✗ line and prints the next steps.
 
-    The install exited with code 2 before quickstart printed the verify and
-    doctor commands it recommends. The install now hands that exit back, as
-    it does under --json: the run prints the ✗ line, then the next steps,
-    and exits with code 2.
+    The install hands its exit code 2 back to quickstart, as it does under
+    --json. The run prints the ✗ line, then the verify and doctor commands it
+    recommends, and exits with code 2.
     """
     box = sandbox_factory("codex")
     box.install()
@@ -2769,12 +2750,11 @@ def test_a_plain_quickstart_over_a_file_it_leaves_prints_its_next_steps(
 def test_a_clean_install_names_the_verify_step_only_when_it_left_no_file(
     left: bool, sandbox_factory: SandboxFactory
 ) -> None:
-    """docs-tests-7: a clean install that left a file said to verify it.
+    """A clean install that left a file does not say to verify it.
 
-    Its next step said to confirm the fresh install with apothem verify,
-    which fails for the file left as it is. Such a run now ends with the ✗
-    line and exit code 2, without that step; a clean install that leaves no
-    file still prints it.
+    The step to confirm the fresh install with apothem verify would fail for the
+    file left as it is, so such a run ends with the ✗ line and exit code 2. A
+    clean install that leaves no file prints the step.
     """
     box = sandbox_factory("gemini-cli")
     anchor = _anchor(box)
@@ -2801,11 +2781,11 @@ def test_a_clean_install_names_the_verify_step_only_when_it_left_no_file(
 def test_a_batch_that_leaves_a_file_counts_it_in_the_summary_line(
     sandbox_factory: SandboxFactory, tmp_path: Path
 ) -> None:
-    """docs-tests-7: no test read the summary line of a partial batch.
+    """The summary line of a partial batch counts the file it left.
 
-    Of the two tools an all batch installs, one leaves its file as it is:
-    its ✗ line names the file, and the summary line below starts with "!"
-    and counts that file. The exit code is 2.
+    Of the two tools an all batch installs, one leaves its file as it is: its ✗
+    line names the file, and the summary line below starts with "!" and counts
+    that file. The exit code is 2.
     """
     box = sandbox_factory("codex")
     anchor = _anchor(box)
@@ -2912,28 +2892,19 @@ def _follow_the_step(text: str, message: str) -> tuple[str, int, int]:
 def test_following_the_fix_for_a_block_in_your_code_block_leaves_no_code_open(
     harness_id: str, below: str, sandbox_factory: SandboxFactory
 ) -> None:
-    """lifecycle-r4-4, markers-r4-4: done as the text said, your text became code.
+    """Done as the text says, no line of yours turns into code.
 
-    Apothem's block sits in a code block of yours that a closing line below
-    the block ends, with your own text after it. The text said to close that
-    code block above the BEGIN marker; done that way, the old closing line
-    below the block opened a code block that nothing closes, so a Markdown
-    viewer showed every line of yours after it as code. The text then said to
-    move that closing line up only when that code block ran to the end of
-    the file: with a code example of yours further down, whose last line
-    closed it, the text still said to add a closing line, and done that way
-    your text above that example (and the line that opens it) read as code,
-    while the next update and verify passed (r12). With the example right
-    below the closing line, or after a blank line only, it still said so, and
-    the example showed its opening line as code without its info string
-    (r13). Moving that closing line up (markers-r5-1) still changed how lines
-    read once the update replaced the block (advice-1). The fix now changes
-    the BEGIN marker line in place and moves or adds no line; followed step
-    by step, the update writes Apothem's block at the end of the file,
-    verify passes, and every line reads as before: your code above the block
-    stays code, each line below it reads as code only where it did, each
-    code example of yours below it keeps its info string and text, and the
-    block written at the end reads as no code. The old Apothem text in your
+    Apothem's block sits in a code block of yours that a closing line below the
+    block ends, with your own text after it. A fix that closed that code block
+    above the BEGIN marker would let the old closing line open a code block of
+    its own, and every line of yours after it would read as code. Moving the
+    closing line up could change how lines read once the update replaces the
+    block, too. So the fix changes the BEGIN marker line in place and moves or
+    adds no line. Followed step by step, the update writes Apothem's block at
+    the end of the file and verify passes. Every line reads as before: your code
+    above the block stays code, each line below it reads as code only where it
+    did, each code example of yours below it keeps its info string and text, and
+    the block written at the end reads as no code. The old Apothem text in your
     code block is yours to delete.
     """
     box = sandbox_factory(harness_id)
@@ -2971,13 +2942,12 @@ def test_following_the_fix_for_a_block_in_your_code_block_leaves_no_code_open(
 def test_no_step_deletes_a_closing_line_by_a_number_an_earlier_step_moved(
     tmp_path: Path,
 ) -> None:
-    """markers-r5-2: the fix named the closing line by its first number.
+    """No step names a line by a number that an earlier step has moved.
 
-    The code block around the pair opens in the old Apothem text below a
-    BEGIN marker that starts no pair. The fix said to delete that opening
-    line with the old text, "and delete line 10": read in order, line 10 was
-    then a line of yours. The fix now changes both BEGIN marker lines in
-    place and moves or deletes no line; followed step by step, it holds.
+    The code block around the pair opens in the old Apothem text below a BEGIN
+    marker that starts no pair. A fix that deleted that text first and "line 10"
+    next would delete a line of yours. The fix changes both BEGIN marker lines
+    in place and moves or deletes no line. Followed step by step, it holds.
     """
     text = f"# top\n{B}\nold rules\n```bash\nnpm ci\n\n{OLD}```\n\nmy tail\n"
     _, [message] = _held(tmp_path, text)
@@ -3023,11 +2993,11 @@ def _spell_home(monkeypatch: pytest.MonkeyPatch, home: Path) -> None:
 def test_the_record_under_the_other_spelling_of_the_folder_lists_the_file(
     tmp_path: Path,
 ) -> None:
-    """merge-4: no test read the record through every spelling of the folder.
+    """The record is read through every spelling of the folder.
 
     The newest record under the link's spelling leaves the file out, and the
-    record under the folder's own spelling lists it: the file is listed, as
-    the uninstall reads it, so the pair in code there is evidence.
+    record under the folder's own spelling lists it. The file is listed, as the
+    uninstall reads it, so the pair in code there is evidence.
     """
     real, linked = tmp_path / "real-home", tmp_path / "link-home"
     _link(linked, real)
@@ -3046,7 +3016,7 @@ def test_the_record_under_the_other_spelling_of_the_folder_lists_the_file(
 def test_an_install_under_another_spelling_holds_a_recorded_file_back(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """merge-2: the install read only the record under its own spelling.
+    """The install read only the record under its own spelling.
 
     Detection and the uninstall read the records under every spelling of the
     folder, so the pair in code counted as Apothem's block there. An install
@@ -3096,13 +3066,12 @@ def test_an_install_under_another_spelling_holds_a_recorded_file_back(
 
 
 def test_the_hold_back_reads_an_unreadable_ledger_as_a_record(tmp_path: Path) -> None:
-    """merge-2, merge-1: the hold-back read an unreadable ledger as no record.
+    """The hold-back reads an unreadable ledger as a record, as detection does.
 
-    The pair in code then read as your quote, and the install added a second
-    block beside it. Detection and the uninstall read such a ledger as a
-    record, and so does the hold-back now, on both write paths: the
-    instruction file of a tool's manifest, and a file such as CLAUDE.md or a
-    profile document.
+    Read as no record, the ledger would make the pair in code your quote, and
+    the install would add a second block beside it. Both write paths are
+    covered: the instruction file of a tool's manifest, and a file such as
+    CLAUDE.md or a profile document.
     """
     root = tmp_path / ".codex"
     anchor = root / "AGENTS.md"
@@ -3147,17 +3116,16 @@ _EXAMPLE_HOLDS = (
 def test_verify_and_doctor_say_the_file_is_left_as_it_is_only_when_it_is(
     harness_id: str, recorded: bool, sandbox_factory: SandboxFactory, tmp_path: Path
 ) -> None:
-    """The verify note and the doctor fix said so for a file no record lists.
+    """Verify and doctor say a file is held back only when a record lists it.
 
     Apothem's block sits in a code block of yours and the install ledger is
-    gone. The text said install and update leave the file as it is until you
-    fix its marker lines, but with no record the merge reads the pair in code
-    as text of yours: the next update ended as a success and wrote a block
-    of its own. The text now says so only where the merge holds the file
-    back, as it does while an install record lists the file. Without a
-    record, Codex shows no other sign of the install, so doctor reports it
-    as not installed; a project keeps its .apothem folder, so doctor checks
-    the Gemini CLI install there.
+    gone. With no record the merge reads the pair in code as text of yours, so
+    the next update ends as a success and writes a block of its own. The text
+    says that install and update leave the file only where the merge holds it
+    back, as it does while an install record lists the file. Without a record,
+    Codex shows no other sign of the install, so doctor reports it as not
+    installed. A project keeps its .apothem folder, so doctor checks the Gemini
+    CLI install there.
     """
     box = sandbox_factory(harness_id)
     box.install()

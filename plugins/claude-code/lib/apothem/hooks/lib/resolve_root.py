@@ -38,7 +38,7 @@ from typing import Final
 
 #: The Apothem-owned shared working-directory name. The sole canonical
 #: project-local plans home is ``<project-root>/.apothem/plans``. The legacy
-#: ``<project-root>/.plans`` layout is no longer canonical; operators upgrade an
+#: ``<project-root>/.plans`` layout is no longer canonical; users upgrade an
 #: existing ``.plans`` tree via ``apothem migrate-workspace``.
 _APOTHEM_SUBTREE: Final[str] = ".apothem"
 _PLANS_CHILD: Final[str] = "plans"
@@ -254,7 +254,7 @@ def canonical_plans_dir(project_root: Path) -> Path:
     Apothem keeps its working state in a single shared
     ``<project-root>/.apothem`` directory; the sole canonical plans tree is
     ``<project-root>/.apothem/plans``. The legacy ``<project-root>/.plans``
-    layout is no longer canonical — operators upgrade an existing ``.plans``
+    layout is no longer canonical — users upgrade an existing ``.plans``
     tree via ``apothem migrate-workspace``.
 
     The project-root resolution itself (git-ascent + CWD walk via

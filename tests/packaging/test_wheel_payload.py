@@ -55,7 +55,7 @@ def _source_payloads() -> set[str]:
         required.add(entry.standard_pin_path)
         for source in entry.template_sources:
             required.add(f"src/apothem/{source}")
-    # Vendored runtime data (critical C5 guard): every non-.py file the vendored
+    # Vendored runtime data: every non-.py file the vendored
     # jsonschema stack loads at runtime — per-draft metaschema.json AND the
     # EXTENSIONLESS vocabulary files (schemas/<draft>/vocabularies/<name>). Drawn
     # from the source tree so the guard tracks the full set, not a stale list;

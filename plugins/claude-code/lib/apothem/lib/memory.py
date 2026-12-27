@@ -1,7 +1,7 @@
-"""Agnostic, operator-portable memory surface for the durable knowledge store.
+"""Agnostic, user-portable memory surface for the durable knowledge store.
 
 The memory surface holds durable knowledge records — stable facts, ratified
-conventions, operator preferences, derived insights, and external references.
+conventions, user preferences, derived insights, and external references.
 Records are fully agnostic: a record carries no tool-specific or vendor-specific
 identifier, so the same record round-trips between any two installation targets
 without loss.

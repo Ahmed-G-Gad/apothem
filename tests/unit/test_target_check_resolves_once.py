@@ -2,8 +2,8 @@
 
 ``_validate_target_path`` asks about the same folders many times (the target,
 the allowed root, the home, each folder between them). On Windows each
-resolve opens a handle, and install-heavy runs spent about a sixth of their
-time there. Within one check a path is now resolved once, and a path that a
+resolve opens a handle, which can cost an install-heavy run about a sixth of its
+time. Within one check a path is resolved once, and a path that a
 resolve returned is not resolved again; the next check starts afresh, so a
 folder swapped for a link between two writes is judged by what it is then.
 

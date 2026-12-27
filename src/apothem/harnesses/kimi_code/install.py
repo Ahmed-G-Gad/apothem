@@ -1,12 +1,12 @@
 """Install logic for the kimi-code harness adapter.
 
 Materializes the Apothem Kimi Code instruction surface into the
-operator-supplied project root. Kimi Code reads the project-root ``AGENTS.md``
+user-supplied project root. Kimi Code reads the project-root ``AGENTS.md``
 file as project instructions (per the vendor docs at
 https://moonshotai.github.io/kimi-code/en/customization/agents); project
 configuration lives under ``<project>/.kimi-code/``. The adapter
 writes the Apothem governance surface into ``AGENTS.md`` as a
-sentinel-delimited managed block so operator prose is never clobbered.
+sentinel-delimited managed block so user prose is never clobbered.
 Skills and command skills install at the native project skills directory
 ``<project>/.kimi-code/skills/``, and agents at the native project agents
 directory ``<project>/.kimi-code/agents/`` (the ``kimi_agents`` mode); the other
@@ -23,7 +23,7 @@ The propagation contract is declared in the canonical manifest at
 directory, and the apothem-owned support tree) and
 applied by the shared driver at
 ``apothem.harnesses._shared.install_driver``. The ``${PROJECT_ROOT}``
-placeholder is substituted with the operator-supplied ``--project <path>``
+placeholder is substituted with the user-supplied ``--project <path>``
 value the CLI threads through; absence of ``--project`` is rejected upstream
 at ``apothem.cli._materialize`` via the ``requires_project`` opt-in.
 """

@@ -1,7 +1,7 @@
 """Whether each harness's own tool is on this machine.
 
 ``apothem install`` writes a harness's configuration only when the tool it
-configures is found, unless the operator overrides the check. The probes are
+configures is found, unless the user overrides the check. The probes are
 data, one entry per registered harness in ``harness-presence.yaml`` beside this
 module; :func:`presence_table` loads and checks them, and :func:`probe` runs
 one harness's probes in a fixed order and stops at the first hit:

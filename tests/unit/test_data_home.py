@@ -224,7 +224,7 @@ def test_plans_root_is_apothem_plans_when_absent(tmp_path: Path) -> None:
     resolved = plans_root(base=tmp_path)
 
     # Assert: the sole canonical location, computed without creating it. A
-    # legacy <base>/.plans is never returned — operators upgrade it via
+    # legacy <base>/.plans is never returned — users upgrade it via
     # `apothem migrate-workspace`.
     assert resolved == tmp_path / ".apothem" / "plans"
     assert not resolved.exists()

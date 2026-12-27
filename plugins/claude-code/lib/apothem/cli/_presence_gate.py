@@ -1,7 +1,7 @@
 """The tool-presence gate ``install``, ``quickstart`` and ``update`` share.
 
 A run writes a harness's configuration only when the tool it configures is on
-this machine (see :mod:`apothem.lib.tool_presence`), unless the operator
+this machine (see :mod:`apothem.lib.tool_presence`), unless the user
 overrides the check. :func:`_gate_selection` splits the selected harness ids
 into the ones the run writes and the ones it skips:
 

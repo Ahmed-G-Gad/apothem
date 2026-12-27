@@ -1,11 +1,10 @@
 """Characterization coverage for the AI-surface scanner's CLI entry point.
 
-``main`` is the only surface an operator actually invokes, and it was the last
-dark region of ``scan_ai_surfaces`` — the piece that decides what a missing
-inventory does, where the two documents land, and what the shell sees on the
-way out.
+``main`` is the only surface a user actually invokes. It decides what a missing
+inventory does, where the two documents land, and what the shell sees on the way
+out.
 
-The contract worth pinning is the operator-facing one: the exit code, the
+The contract worth pinning is the user-facing one: the exit code, the
 stream each message goes to, and the fact that both documents are written
 before anything is reported. A scanner that emitted its summary and then failed
 to write would look successful in a log.
@@ -123,7 +122,7 @@ def test_main_names_missing_mandatory_surfaces_on_stderr(
     """Absent mandatory surfaces are named individually, not just counted.
 
     The count goes in the stdout summary and the names go to stderr, so the
-    operator sees which files to author without the summary line growing
+    user sees which files to author without the summary line growing
     unbounded with the number of them.
     """
     run(workspace)

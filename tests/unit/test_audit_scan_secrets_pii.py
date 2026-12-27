@@ -3,9 +3,8 @@
 ``apothem.audit.scan_secrets_pii`` walks narrative artifacts for secret
 patterns, non-banner email tokens, and absolute home-directory paths. The PII
 pass exempts exactly one contact — the canonical banner email — and flags every
-other email MEDIUM. This module pins the email exemption and guards against the
-retired website / github-handle / name constants being re-introduced as dead
-code.
+other email MEDIUM. These tests hold the scanner to that one exemption: a
+website, handle or name constant would be code nothing reads.
 """
 
 from __future__ import annotations

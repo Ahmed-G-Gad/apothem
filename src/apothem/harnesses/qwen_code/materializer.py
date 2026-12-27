@@ -216,7 +216,7 @@ def materialize_native_config(profile: dict[str, Any]) -> str:
         # Human-only authorship: Qwen Code credits itself on commits and pull
         # requests unless these switches are off. They are defaults, not
         # enforced values: the install (install.py render_config) leaves out a
-        # switch the operator already set, so a user who wants the credit
+        # switch the user already set, so a user who wants the credit
         # keeps it, and uninstall leaves that value in place.
         CO_AUTHOR_PATH[0]: {
             CO_AUTHOR_PATH[1]: dict.fromkeys(CO_AUTHOR_SWITCHES, False),

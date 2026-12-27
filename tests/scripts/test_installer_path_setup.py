@@ -1,8 +1,8 @@
-"""Regression guards for the self-contained installer invocation model.
+"""The installers run the CLI with no launcher and no PATH edit.
 
 ``scripts/installer/install.sh`` and ``install.ps1`` install apothem as a
 per-harness plugin running on system Python with bundled dependencies. There is
-no console-script launcher to place on PATH: the installer and the operator both
+no console-script launcher to place on PATH: the installer and the user both
 drive the CLI through ``python -m apothem`` (scoped with ``PYTHONPATH`` to the
 bundled source), so install succeeds with no shell-profile or User-PATH edit.
 
@@ -11,8 +11,8 @@ These tests pin two invariants of that model:
 1. The installer drives the CLI through ``-m apothem`` rather than a bare
    launcher, so its own calls succeed with no PATH entry.
 2. The installer/uninstaller carry no managed-PATH block — there is no launcher
-   on PATH to manage, so reintroducing a sentinel block or a ``sysconfig``
-   scripts-dir PATH edit would be a regression toward the retired model.
+   on PATH to manage, so a sentinel block or a ``sysconfig`` scripts-dir PATH
+   edit would have no purpose.
 """
 
 from __future__ import annotations

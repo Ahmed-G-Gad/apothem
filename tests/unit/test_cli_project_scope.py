@@ -1,7 +1,7 @@
 """CLI-surface tests for the project-scope --project lifecycle.
 
 The project-scope adapters (the ten adapters whose registry scope is
-project-rooted) materialize into an operator-supplied project tree.
+project-rooted) materialize into a user-supplied project tree.
 Every lifecycle command — install, verify, uninstall, update — must
 accept --project and thread it to the adapter; commands invoked against
 a project-scope adapter without --project must fail with a clear error

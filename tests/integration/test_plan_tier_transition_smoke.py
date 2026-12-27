@@ -9,7 +9,7 @@ phases and asserts two invariants:
 2. **Zero dropped gates** — the decomposition into seven first-class
    ``commands/plan-<stage>.md`` commands preserves every stage's gate set; each
    stage command is present, independently invocable, and carries its known
-   gates, so no gate was dropped when the unified dispatcher was retired.
+   gates.
 """
 
 from __future__ import annotations

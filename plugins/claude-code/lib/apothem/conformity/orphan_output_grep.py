@@ -34,7 +34,7 @@ from apothem.conformity._grep_base import GrepResult, run_grep
 # Ratified output-directory prefixes. The set is conservative — it covers
 # the canonical surfaces the host project emits to. New artifact classes
 # either land at one of these prefixes or surface an inquiry to the
-# operator before silent installation.
+# user before silent installation.
 RATIFIED_OUTPUT_PREFIXES: Final[tuple[str, ...]] = (
     "src/",
     "lib/",
@@ -158,7 +158,7 @@ TRIVIAL_PROVENANCE_BASENAMES: Final[frozenset[str]] = frozenset(
 # file points back to, and the topic files it indexes carry their own
 # frontmatter. Requiring a provenance marker from the index itself is a
 # category error; a memory-index write would otherwise fail-close the harness's
-# per-project memory tree (the `MEMORY.md` write the operator makes at session
+# per-project memory tree (the `MEMORY.md` write the user makes at session
 # end has no frontmatter to satisfy `PROVENANCE_RE`).
 MEMORY_INDEX_BASENAMES: Final[frozenset[str]] = frozenset({"MEMORY.md"})
 

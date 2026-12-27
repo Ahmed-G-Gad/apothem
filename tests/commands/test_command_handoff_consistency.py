@@ -159,7 +159,7 @@ def test_research_sequence_gate_blocks_on_predecessor(
     stage (research-ideate) declares no predecessor and is never blocked, and
     the terminal stage (research-disseminate) has no successor downstream."""
     text = _read(command)
-    # Whitespace-robust: collapse runs of whitespace before substring search.
+    # Collapse runs of whitespace, so a rewrapped line still matches.
     collapsed = re.sub(r"\s+", " ", text)
     # A live Sequence-Gate block line names a concrete predecessor stage; the
     # placeholder form ``/research-<predecessor>`` (used in prose that explains

@@ -220,7 +220,7 @@ def test_update_restores_an_edited_block(adapter: OpenClawAdapter, home: Path) -
     assert target.read_text(encoding="utf-8") == original
 
 
-# The hook entry and the operator's config
+# The hook entry and the user's config
 
 
 _OPERATOR_HOOKS: dict[str, object] = {
@@ -469,7 +469,7 @@ def test_a_spent_total_budget_refuses_the_file(
 def test_the_operators_extra_files_count_against_the_total(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    # The operator's own extra files load before Apothem's path.
+    # The user's own extra files load before Apothem's path.
     workspace = _workspace(home / ".openclaw" / "workspace")
     (workspace / "AGENTS.md").write_text("x" * 20_000, encoding="utf-8")
     (workspace / "SOUL.md").write_text("x" * 20_000, encoding="utf-8")
@@ -863,7 +863,7 @@ def test_operator_text_beside_the_block_counts_against_the_limit(
 def test_the_size_check_reads_a_recorded_unclear_file_as_the_write_does(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    """wiring-4, diff-5, tests-8: a file that fits keeps its hook entry.
+    """A file that fits keeps its hook entry.
 
     The block sits in a code block of yours, one line edited, so only the
     install record keeps the merge from appending a second block. The plan
@@ -901,15 +901,14 @@ def test_the_size_check_reads_a_recorded_unclear_file_as_the_write_does(
 def test_the_size_check_reads_an_unreadable_ledger_as_the_write_does(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    """docs-tests-1: no test pinned how the size check reads the install record.
+    """The size check and the hook registration read the ledger as the write does.
 
     The block sits in a code block of yours, one line edited, and the install
     ledger cannot be read. The write reads such a ledger as a record that lists
-    the file, so it leaves the file as it is. The size check and the hook
-    registration must read the ledger the same way. The limit leaves room for
-    the file as it is, not for a second block appended to it. Read as no
-    record, the ledger makes the run refuse the file as too large and say it
-    fits no workspace, with no warning that it left the file as it is.
+    the file, so it leaves the file as it is. The limit leaves room for the file
+    as it is, not for a second block appended to it. Read as no record, the
+    ledger makes the run refuse the file as too large and say it fits no
+    workspace, with no warning that it left the file as it is.
     """
     workspace = _workspace(home / ".openclaw" / "workspace")
     adapter.install({})
@@ -1826,7 +1825,7 @@ def test_the_report_does_not_say_still_loads_for_a_workspace_openclaw_left(
 def test_an_operators_own_pattern_keeps_the_file_loading(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    # The uninstall takes Apothem's path out, but the operator's own glob
+    # The uninstall takes Apothem's path out, but the user's own glob
     # still names the rules file, so OpenClaw still loads it.
     _write_config(
         home,
@@ -2090,12 +2089,12 @@ def test_an_update_that_cannot_retire_a_file_with_two_blocks_says_what_comes_nex
 def test_an_update_that_retires_a_file_names_a_begin_marker_it_leaves(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    """advice-3: the update took Apothem's block out and said nothing more.
+    """An update that takes the block out names the BEGIN marker it leaves.
 
     A BEGIN marker that starts no whole block (what is left of an older block,
     or a line of yours) sits above Apothem's block in a workspace the config
-    moved away from. The update takes the block out and now names the file
-    and the marker it leaves, as an uninstall does.
+    moved away from. The update takes the block out and names the file and the
+    marker, as an uninstall does.
     """
     old = _workspace(home / "ws-a")
     _workspace(home / "ws-b")
@@ -2133,13 +2132,13 @@ def _update_json() -> tuple[int, dict[str, object]]:
 def test_an_update_that_retires_a_file_says_verify_fails_until_the_marker_goes(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    """The reason given was the uninstall's, and neither half of it held.
+    """The reason is the update's own, not the one an uninstall gives.
 
-    It said the tool still reads the old text and an install keeps it, but
-    OpenClaw no longer loads a rules file in a workspace the config moved
-    away from, and no install writes there. An earlier install record still
-    lists the file, so verify names it until the BEGIN marker is gone, and
-    the warning now says so.
+    An uninstall says the tool still reads the old text and an install keeps it.
+    Neither holds here: OpenClaw no longer loads a rules file in a workspace the
+    config moved away from, and no install writes there. An earlier install
+    record still lists the file, so verify names it until the BEGIN marker is
+    gone, and the warning says so.
     """
     old = _workspace(home / "ws-a")
     _workspace(home / "ws-b")
@@ -2209,11 +2208,11 @@ def _pair_below_a_quoted_end(text: str) -> str:
 def test_a_preview_says_it_would_leave_a_rules_file_it_cannot_retire(
     adapter: OpenClawAdapter, home: Path, shape: Callable[[str], str]
 ) -> None:
-    """docs-7: the preview said Apothem 'left' the file, or would take its block out.
+    """A preview says the update would leave the file, not that it left it.
 
-    A rules file in a workspace the config moved away from, whose markers
-    Apothem cannot place, or which holds another whole block: the update
-    leaves it as it is, and its preview now says it would.
+    The file is in a workspace the config moved away from. Apothem cannot place
+    its markers, or it holds another whole block, so the update leaves it as it
+    is and takes no block out.
     """
     old = _workspace(home / "ws-a")
     _workspace(home / "ws-b")
@@ -2257,15 +2256,14 @@ def _stray_files(payload: dict[str, object]) -> list[Path]:
 def test_a_lost_end_over_the_limit_names_the_file_and_the_old_text(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    """lifecycle-4: the size warning blamed your text, and verify named no file.
+    """The size warning names the old Apothem text, and verify names the file.
 
-    The text below a BEGIN marker that lost its END marker is old Apothem
-    text, which an update keeps beside the fresh block it writes, so the file
-    no longer fits the limit: it is not written or registered. The warning
-    now names the file, that marker by its line (fixes-r6-7, lifecycle-r6-6:
-    it named no line) and that text, and verify names the file. The marker
-    may be yours, and that text need not be all of the overage, so the
-    warning still offers shorter custom rules (docs-5).
+    The text below a BEGIN marker that lost its END marker is old Apothem text,
+    which an update keeps beside the fresh block it writes, so the file no
+    longer fits the limit: it is not written or registered. The warning names
+    the file, that marker by its line and that text. The marker may be yours,
+    and that text need not be all of the overage, so the warning still offers
+    shorter custom rules.
     """
     workspace = _workspace(home / ".openclaw" / "workspace")
     adapter.install({})
@@ -2300,7 +2298,7 @@ def test_a_lost_end_over_the_limit_names_the_file_and_the_old_text(
 def test_the_size_refusal_names_each_begin_marker_that_starts_no_block(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    """advice-8: with two such markers it said "that marker line", and no line.
+    """With two such markers it said "that marker line", and no line.
 
     Changing one left the other, and the next update still refused the file.
     The refusal now names both lines and says to change each.
@@ -2334,15 +2332,13 @@ def test_the_size_refusal_names_each_begin_marker_that_starts_no_block(
 def test_verify_says_the_update_writes_a_rules_file_only_once_it_fits(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    """fixes-r6-1: verify promised an update that the size limit then refused.
+    """Verify promises an update only if the file then fits the size limit.
 
     For a rules file over OpenClaw's per-file limit whose block lost its END
-    marker, the verify and doctor note said the next update adds Apothem's
-    block once the marker line changes. The old Apothem text left below that
-    line still counts against the limit, so the update refused the file
-    again. The note now says the update writes the block only if the file
-    then fits, and that the old text counts against the limit; done as the
-    note and the update's refusal say, the update writes the block.
+    marker, changing the marker line is not enough. The old Apothem text left
+    below that line still counts against the limit, and the update would refuse
+    the file again. The verify and doctor note says so. Done as the note and the
+    update's refusal say, the update writes the block.
     """
     workspace = _workspace(home / ".openclaw" / "workspace")
     adapter.install({})
@@ -2385,11 +2381,11 @@ def test_verify_says_the_update_writes_a_rules_file_only_once_it_fits(
 def test_verify_names_an_earlier_rules_file_an_update_cannot_retire(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
-    """lifecycle-7: each update named the file, while verify passed.
+    """Verify names the file that each update names and cannot retire.
 
-    The workspace moved, and the rules file Apothem wrote in the old one
-    holds a marker pair it cannot place, so no update can take its block
-    out. An earlier install record lists that file, so verify names it too.
+    The workspace moved, and the rules file Apothem wrote in the old one holds a
+    marker pair it cannot place, so no update can take its block out. An earlier
+    install record lists that file, so verify names it too.
     """
     old = _workspace(home / "ws-a")
     _workspace(home / "ws-b")
@@ -2432,18 +2428,17 @@ def _note(envelope: dict[str, object], target: Path) -> str:
 def test_a_rules_file_with_your_pair_below_a_quoted_end_keeps_it_to_the_end(
     adapter: OpenClawAdapter, home: Path, command: str, exits: tuple[int, ...]
 ) -> None:
-    """advice-1: the retire took Apothem's block out and named only your BEGIN marker.
+    """An update that retires a file never takes a marker pair of yours for its block.
 
-    A rules file in a workspace the config moved away from holds a BEGIN
-    marker of yours above Apothem's block, an END marker you quote in code
-    below it, and a marker pair of yours further down. Once Apothem's block
-    is out, that BEGIN marker and the quoted END marker read as a pair with
-    yours after it, so no block was certain, and the retire went ahead.
-    Deleting the BEGIN marker as its text said left your pair the one block
-    in the file, which the next update retired as Apothem's block. The run
-    now leaves the file as it is and names both whole blocks; done as each
-    warning says, it retires the file, a later install keeps every line of
-    yours, and verify passes.
+    A rules file in a workspace the config moved away from holds a BEGIN marker
+    of yours above Apothem's block, an END marker you quote in code below it,
+    and a marker pair of yours further down. With Apothem's block out, that
+    BEGIN marker and the quoted END marker would read as a pair with yours after
+    it. Deleting only the BEGIN marker would leave your pair the one block in
+    the file, which the next update would retire as Apothem's block. The run
+    leaves the file as it is and names both whole blocks. Done as each warning
+    says, it retires the file, a later install keeps every line of yours, and
+    verify passes.
     """
     old = _workspace(home / "ws-a")
     _workspace(home / "ws-b")

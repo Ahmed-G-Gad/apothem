@@ -4,9 +4,8 @@ Why this scan exists. Three risks live in the same scan because they
 share the same enforcement surface (a pre-commit / pre-emission gate).
 A leaked secret is a credential breach. A PII token embedded in
 narrative violates the canonical-contact allow-list and may expose
-contact data outside the operator's intent. An absolute path naming the
-operator's home directory or username binds the artifact to a single
-machine and breaks portability across operator hosts.
+contact data that nobody meant to publish. An absolute path that names a
+home directory or a username works on one machine only.
 
 What this scan covers per finding.
 
@@ -16,11 +15,10 @@ What this scan covers per finding.
 - **PII tokens.** Email addresses (``_EMAIL_RE``). Banner-allowed
   contacts (the canonical email constant) are exempt.
 - **Absolute home paths.** ``/Users/<name>/`` (macOS), ``/home/<name>/``
-  (Linux), ``C:\\\\Users\\\\<name>\\\\`` (Windows). The operator's
-  username is the hard-coded ``BANNER_USERNAME`` constant, used as the
-  comparison anchor; non-operator usernames in test fixtures are also
-  flagged separately because they bind the artifact to that specific
-  test scenario.
+  (Linux), ``C:\\\\Users\\\\<name>\\\\`` (Windows). The
+  maintainer's username is the constant ``BANNER_USERNAME``. Any other
+  username, such as one in a test fixture, is flagged apart from it, because
+  it binds the artifact to that test alone.
 
 Scope. All three scans (secrets, PII, paths) are restricted to the
 narrative artifact classes (``NARRATIVE_CLASSES``); non-narrative
@@ -50,11 +48,11 @@ from _scan_lib import (
 )
 
 # The canonical banner email is allow-listed for PII detection: a match
-# on this exact address is the operator's own disclosure surface, not a
+# on this exact address is the address the maintainer publishes, not a
 # leaked contact. Any other email token is still flagged for review.
 BANNER_EMAIL: Final[str] = "me@ahmedgad.com"
-# The operator's home-directory username, the comparison anchor that
-# splits operator- from non-operator-home paths in the path scan.
+# The maintainer's username. The path scan tells a path in the maintainer's home
+# from a path in any other home by it.
 BANNER_USERNAME: Final[str] = "Gad"
 
 # Secret-pattern catalog. Each entry is a (label, regex) pair. The
@@ -82,9 +80,9 @@ _SECRET_PATTERNS: Final[list[tuple[str, re.Pattern[str]]]] = [
     ),
 ]
 
-# Absolute-path patterns. The operator's actual username is interpolated
-# at scan time so non-operator usernames in test fixtures show up as a
-# distinct (lower-severity) class.
+# Absolute-path patterns. The username is compared at scan time, so a path in
+# another home, such as one in a test fixture, is a class of its own with a lower
+# severity.
 _PATH_USERS_RE: Final[re.Pattern[str]] = re.compile(
     r"(?<![\w/])(?:/Users/|/home/|[A-Z]:[\\/]Users[\\/])(?P<user>[A-Za-z0-9._-]+)[/\\]"
 )

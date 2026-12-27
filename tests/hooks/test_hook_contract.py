@@ -2,11 +2,10 @@
 
 Why this test exists. A hook that cannot start fails silently in the harness: a
 non-zero exit is a non-blocking notice, so a broken registration leaves a guard
-disabled with nothing but a one-line warning. Release 1.0.2 fixed one instance
-of that class (a ``Stop`` hook with no fixed point); the same class reappeared as
-plugin hooks that could not execute on macOS and Linux (the bootstrap stub was
-tracked without its executable bit) and as handlers that injected context on
-every call. This module checks the class, not the instance.
+disabled with nothing but a one-line warning. A ``Stop`` hook with no fixed point,
+a bootstrap stub tracked without its executable bit, and a handler that injects
+context on every call are instances of one class. This module checks the class,
+not the instance.
 
 Surfaces. Each surface is materialized the way the harness consumes it, and on
 macOS and Linux every registered command is run the way the harness runs it

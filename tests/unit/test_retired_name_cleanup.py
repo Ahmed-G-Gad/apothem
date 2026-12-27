@@ -11,7 +11,7 @@ the current install writes: a member that stopped shipping from one source
 folder may still ship from another (``projectify``, now a command only), and
 where the harness takes commands as skill folders both map to one path.
 
-Claude Code no longer writes skills, commands, agents or output styles under
+The Claude Code install writes no skills, commands, agents or output styles under
 bare names (the Apothem plugin carries them; its manifest lists those entries
 as ``retired``). An earlier Claude Code release is simulated by also moving
 those entries back into its install list, so the earlier install writes the
@@ -313,8 +313,8 @@ def test_the_old_skill_of_a_command_goes_where_commands_have_a_folder(
 def test_the_skill_folder_a_command_is_written_as_stays(
     tmp_path: Path, earlier_install: EarlierInstall
 ) -> None:
-    # Codex takes commands as skill folders, so the command that ships now
-    # writes the folder the skill that no longer ships used to fill.
+    # Codex takes commands as skill folders, so the command that ships writes
+    # the same folder as the skill an earlier release shipped.
     skill = Path.home() / ".agents" / "skills" / "projectify"
     earlier_install("codex", tmp_path)
     earlier_text = (skill / "SKILL.md").read_text(encoding="utf-8")

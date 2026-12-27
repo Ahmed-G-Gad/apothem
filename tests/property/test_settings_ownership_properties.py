@@ -1,15 +1,15 @@
-"""Property tests: operator entries in settings files survive the lifecycle.
+"""Property tests: user entries in settings files survive the lifecycle.
 
-For every adapter that merges into a settings file the operator also edits
+For every adapter that merges into a settings file the user also edits
 (Claude Code ``settings.json``, Codex ``hooks.json``, Qwen Code
 ``settings.json``, OpenCode ``opencode.json``, Open-Claw ``openclaw.json`` and
-the Hermes ``config.yaml``), Hypothesis generates an operator config — scalar
+the Hermes ``config.yaml``), Hypothesis generates a user config — scalar
 keys, permission-style string lists that may include Apothem's own entries,
 MCP server maps and foreign hook handlers — and checks:
 
-* after ``install`` and after ``update``, every operator entry is still present
+* after ``install`` and after ``update``, every user entry is still present
   with its value (list items kept, mapping entries kept);
-* after ``uninstall``, the config parses to exactly the operator's seed;
+* after ``uninstall``, the config parses to exactly the user's seed;
 * after ``install`` then ``rollback`` of that install, the file is
   byte-identical to the seed.
 
@@ -62,11 +62,11 @@ _TARGETS: dict[str, tuple[str, str]] = {
     "hermes": (".hermes/config.yaml", "yaml"),
 }
 
-# Keys the generated operator config may use. Template keys that carry a
+# Keys the generated user config may use. Template keys that carry a
 # scalar Apothem overwrites (for example ``context.fileName``) are excluded so
-# every generated entry is the operator's to keep; list and mapping keys the
-# templates also use are included on purpose, because that is where the merge
-# used to drop operator entries.
+# every generated entry is the user's to keep; list and mapping keys the
+# templates also use are included on purpose, because that is where a merge can
+# drop user entries.
 _SCALAR_KEYS = st.sampled_from(["model", "theme", "operatorFlag", "editor"])
 _SCALARS = st.one_of(
     st.booleans(),
@@ -138,7 +138,7 @@ def _load(path: Path, fmt: str) -> dict[str, Any]:
 
 
 def _contains(merged: object, seed: object) -> bool:
-    """True when every operator entry of *seed* is present in *merged*."""
+    """True when every user entry of *seed* is present in *merged*."""
     if isinstance(seed, dict):
         return isinstance(merged, dict) and all(
             key in merged and _contains(merged[key], value)
@@ -148,7 +148,7 @@ def _contains(merged: object, seed: object) -> bool:
         if not isinstance(merged, list):
             return False
         if all(isinstance(item, dict) for item in seed):
-            # Hook matcher entries: the operator's handlers must survive.
+            # Hook matcher entries: the user's handlers must survive.
             return all(
                 any(_contains(candidate, item) for candidate in merged) for item in seed
             )

@@ -5,7 +5,7 @@ The engine reads frontmatter in three places: the field probe in
 ``apothem.lib.frontmatter`` (adapters read ``name``, ``description`` and tool
 lists through it when they convert agents and commands), the body strippers in
 the install-driver converters, and the plan-provenance reader in
-``apothem.audit.plan_frontmatter`` (plan files are operator-authored). None of
+``apothem.audit.plan_frontmatter`` (plan files are user-authored). None of
 them parses YAML fully; each must treat a malformed, truncated or binary block
 as "no such field" rather than raise, because one bad file would otherwise
 abort a whole install or audit sweep.

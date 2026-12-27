@@ -65,7 +65,7 @@ def _reserve_unique_backup(base: Path, *, is_dir: bool) -> Path:
 
     The uncontended path returns ``base`` unchanged, preserving the documented
     ``~/.apothem/backups/<timestamp>/<harness>/<relative-path>`` layout for the
-    common case; the suffix appears only on a genuine same-second collision.
+    common case; the suffix appears only when two backups fall in one second.
 
     Args:
         base: The desired destination path under the backup root.
@@ -173,7 +173,7 @@ def _backup_relative_path(target: Path, boundary_root: Path) -> Path:
     therefore keeps each target's full relative path under the backup tree, so two
     distinct out-of-root files never collapse to one basename and
     :func:`restore_backup` can rebuild the original absolute path from the same
-    boundary. The basename fallback only fires for a target genuinely outside the
+    boundary. The basename fallback only fires for a target outside the
     boundary (a defect the write path already refuses).
 
     A user-level target backed up while the install's own boundary is not the

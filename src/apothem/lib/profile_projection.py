@@ -11,8 +11,7 @@ two surfaces a harness adapter materializes:
   adapters that render their own config file and own a file MCP surface.
 
 Every adapter install path routes through :func:`project` so the shared profile
-genuinely reaches harness output — the fix for the core-thesis gap where the
-profile was validated and then discarded.
+reaches what the harness reads.
 """
 
 from __future__ import annotations

@@ -1,10 +1,10 @@
 """Own-file native hook registrations: the ``native_hooks`` install mode.
 
 Some harnesses read hooks from a directory of small JSON files, one per
-author, rather than from a settings file the operator shares with the tool.
+author, rather than from a settings file the user shares with the tool.
 Apothem writes one of those files, named ``apothem.json``, and the file is the
 Apothem-owned place its hook entries live. The mode renders a template into
-that file, and tells Apothem's entries from any entry the operator added to the
+that file, and tells Apothem's entries from any entry the user added to the
 same file by what each entry's command runs: the native dispatcher,
 ``.apothem/support/[<harness>/]hooks/dispatch.py``, with a ``--contract <id>``
 argument (:func:`is_apothem_contract_command`). The test reads the command text
@@ -12,7 +12,7 @@ and nothing else, so it holds whether or not the install ledger has a record,
 whether or not the interpreter token in the template can be rendered again (an
 uninstall renders without it), and whichever project path the entry was written
 under: a project that was renamed, moved or cloned again keeps one set of
-entries, and an operator's own ``hooks/dispatch.py`` or ``python -m
+entries, and a user's own ``hooks/dispatch.py`` or ``python -m
 apothem.conformity.gate`` hook is never taken for Apothem's.
 
 Two document shapes are understood, because the two vendors use them:
@@ -31,8 +31,8 @@ stray ``"hooks": []`` to every entry.
 An install writes the rendered template as the whole file when the file is
 absent, empty, unreadable as JSON, not a hook registration, or holds nothing but
 Apothem's own entries, so a repeat install is byte-identical. When the file also
-holds operator entries, they are kept ahead of Apothem's. The one thing an
-operator sets on an Apothem entry, Kiro's ``enabled`` flag, which Kiro's own hook
+holds user entries, they are kept ahead of Apothem's. The one thing a
+user sets on an Apothem entry, Kiro's ``enabled`` flag, which Kiro's own hook
 management writes, is carried over to the entry the install writes; every other
 field of an Apothem entry is Apothem's and is refreshed. A previous file that is
 replaced is copied to the Apothem backup root first. An uninstall removes
@@ -44,7 +44,7 @@ into is treated. An ``apothem-owned`` entry (Kiro's and Copilot's ``apothem.json
 is a file only Apothem writes, so a file that is not a hook registration is
 replaced, after the backup. An ``operator-owned`` entry (Grok Build's
 ``.cursor/hooks.json``, the one project hook file, which a team edits and commits)
-is the operator's file: a registration with no ``hooks`` key gets one, and a file
+is the user's file: a registration with no ``hooks`` key gets one, and a file
 Apothem would have to damage to merge into (one that does not parse, such as JSON
 with comments, that is not a JSON object, or whose ``hooks`` is the other shape)
 is refused with ``config.unparseable`` and left exactly as it is, the way the
@@ -146,7 +146,7 @@ def _dump(doc: object) -> str:
 def _combine(
     operator: dict[str, object], incoming: dict[str, object]
 ) -> dict[str, object]:
-    """Return the operator's registration with Apothem's hooks added after theirs."""
+    """Return the user's registration with Apothem's hooks added after theirs."""
     merged = {**operator, **{k: v for k, v in incoming.items() if k != "hooks"}}
     theirs, ours = operator.get("hooks"), incoming.get("hooks")
     if isinstance(ours, list) and isinstance(theirs, list):
@@ -165,11 +165,11 @@ def _combine(
 def _restore_enabled(
     before: object, incoming: dict[str, object], rendered: str
 ) -> tuple[dict[str, object], str]:
-    """Carry the operator's ``enabled`` flag from Apothem's old hooks to the new ones.
+    """Carry the user's ``enabled`` flag from Apothem's old hooks to the new ones.
 
     Kiro documents ``hooks[].enabled`` ("Set false to skip the hook without
     deleting it", https://kiro.dev/docs/hooks/, retrieved 2026-10-28) and its own
-    hook management writes it, so a hook the operator switched off must stay off
+    hook management writes it, so a hook the user switched off must stay off
     when an update rewrites the entry. Hooks are matched by ``name`` (the list
     shape only; the event-map shape has no such flag). Every other field of an
     Apothem hook is Apothem's: a changed ``timeout`` is indistinguishable from an
@@ -216,7 +216,7 @@ class _UnmergeableError(Exception):
 def _merge_operator_file(
     existing: str, rendered: str, incoming: dict[str, object]
 ) -> str:
-    """Return an operator's hook file with Apothem's hooks added after theirs.
+    """Return a user's hook file with Apothem's hooks added after theirs.
 
     Raises:
         _UnmergeableError: When the file does not parse, is not a JSON object, or
@@ -288,7 +288,7 @@ def merge_registration(
     if remaining == 0 and set(doc) <= {"version", "hooks"}:
         return rendered
     if type(doc.get("hooks")) is not type(incoming.get("hooks")):
-        # The operator's file is the other vendor shape; nothing of it fits.
+        # The user's file is the other vendor shape; nothing of it fits.
         return rendered
     return bom + _dump(_combine(doc, incoming))
 
@@ -622,7 +622,7 @@ def registration_present(
 #: quoting) and that also break the JSON string the path is rendered into.
 _UNSAFE_IN_COMMAND: Final[frozenset[str]] = frozenset('"\\$`')
 
-#: What each path token is called in the refusal an operator reads.
+#: What each path token is called in the refusal a user reads.
 _PATH_LABELS: Final[dict[str, str]] = {
     "PROJECT_ROOT": "The project path",
     "HARNESS_ROOT": "The harness folder path",

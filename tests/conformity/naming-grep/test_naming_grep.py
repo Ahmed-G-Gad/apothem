@@ -137,9 +137,8 @@ def _make_tree(root: Path, rels: list[str]) -> None:
 
 
 def test_corpus_mode_walks_the_tree_not_just_the_basename(tmp_path: Path) -> None:
-    # The regression this closes: corpus mode used to reduce the root to its
-    # basename and validate only that one string. It must now walk the authored
-    # tree and flag a nested violation.
+    # Corpus mode must not reduce the root to its basename and validate only that
+    # one string. It walks the authored tree and flags a nested violation.
     _make_tree(
         tmp_path,
         [

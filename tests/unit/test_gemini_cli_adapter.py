@@ -97,8 +97,8 @@ def test_uninstall_noop_when_not_installed(
 def test_uninstall_strips_block_and_keeps_operator_prose(
     adapter: GeminiCliAdapter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Surgical uninstall: operator prose survives, the Apothem managed block
-    # is removed, and no whole-file .bak sibling is left in the operator
+    # Surgical uninstall: user prose survives, the Apothem managed block
+    # is removed, and no whole-file .bak sibling is left in the user
     # directory (the pre-mutation file is backed up under the Apothem backup root).
     from apothem.harnesses._shared import install_driver
 

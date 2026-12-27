@@ -3,7 +3,7 @@
 The marker warnings give numbered fixes of one kind: "Change line N: add a
 word inside its comment." rewords a marker line in place, and one more step,
 "Below line N, add a line of K backticks." (or tildes), closes a code block
-the file ends in. This test reads each message only as an operator would: it
+the file ends in. This test reads each message only as a user would: it
 parses the printed text with patterns of its own, applies the steps of each
 fix in the printed order, and checks three things on the result:
 
@@ -12,10 +12,10 @@ fix in the printed order, and checks three things on the result:
    four-backtick code blocks, gives exactly one whole block (at the end of
    the file when the sentence says the next update writes it there), and
    ``remove_managed_block`` leaves none.
-2. No line of the operator's changes how a CommonMark viewer (markdown-it)
+2. No line of the user's changes how a CommonMark viewer (markdown-it)
    reads it: text, heading, rule, HTML, code, fence opener or fence closer.
-   The reworded marker lines are not the operator's.
-3. No line of the operator's is gone, after the steps and after the update or
+   The reworded marker lines are not the user's.
+3. No line of the user's is gone, after the steps and after the update or
    uninstall the fix promises.
 
 A step the test cannot read, a step that moves, copies or deletes a line, a
@@ -23,7 +23,7 @@ A step the test cannot read, a step that moves, copies or deletes a line, a
 viewer reads as a fence opener each fail too. Where Apothem's reading and a
 viewer's part at a limit the docs name (lazy list-item lines, HTML blocks),
 the added closing line can stay inside a code or HTML block as a viewer reads
-it, or Apothem's block can read as code there; no line of the operator's
+it, or Apothem's block can read as code there; no line of the user's
 reads differently then, so those cases are counted, not failed. So is a block
 replaced in place that re-pairs a fence its old text opened or closed, the
 merge's own behaviour. A fix that says Apothem cannot give its steps is
@@ -507,7 +507,7 @@ def check_fix(
         # The file ends in a code block, or an HTML block, as a viewer reads
         # it, so the added line stays inside it: a reading limit the docs
         # name (lazy list-item lines, HTML blocks), and no line of the
-        # operator's reads differently.
+        # user's reads differently.
         info[f"close-reads-{after[added]}"] = (
             info.get(f"close-reads-{after[added]}", 0) + 1
         )
@@ -684,7 +684,7 @@ def _check_merged(
                 continue
             if merged_roles[index if index < begin - 1 else index + shift] != role:
                 # The block replaced in place re-pairs a fence its old text
-                # opened or closed: the merge's own behaviour (advice-7).
+                # opened or closed: the merge's own behaviour.
                 info["in-place-update-role"] = info.get("in-place-update-role", 0) + 1
                 break
     if {merged_roles[begin - 1], merged_roles[end - 1]} & {"code", "opener", "closer"}:
@@ -707,7 +707,7 @@ def _check_merged(
 def _check_kept(
     lines: list[str], keep: tuple[int, int] | None, after: list[str], where: str
 ) -> None:
-    """Check every line of the operator's outside the block is still there, in order."""
+    """Check every line of the user's outside the block is still there, in order."""
     mine = [
         line
         for index, line in enumerate(lines)
@@ -990,7 +990,7 @@ def generate(rng: random.Random) -> str:
     return join(lines, rng.random() < 0.85)
 
 
-#: Text of the operator's with no marker line, in the shapes a long file holds
+#: Text of the user's with no marker line, in the shapes a long file holds
 #: between its marker problems: paragraphs, headings, tight and loose lists,
 #: list items holding a code block, closed code blocks at the margin and
 #: indented, HTML blocks and quotes.
@@ -1031,8 +1031,7 @@ def generate_long(rng: random.Random) -> str:
 
 BLOCK = [B, "rule one", E]
 
-#: The shapes the reviewers named (sA2, plain, sF, sE-b), and the ones from
-#: the round 6a findings.
+#: Files with the block in them, each by a short name the tests refer to.
 SHAPES = {
     "sA2": [
         "My notes:",
@@ -1354,12 +1353,11 @@ def _timer(
 def test_the_advice_for_a_1_mb_file_is_built_well_under_a_second(
     tmp_path: Path, shape: str
 ) -> None:
-    """lifecycle-r6-1, advice-3: one warning took 17 to 50 s on a 1 MB file.
+    """Each caller's message for a 1 MB file is built well under a second.
 
-    Each caller's message is timed through its public function, file read
-    included, as a run builds it: the install warning, the uninstall's
-    refusal with and without a record, the verify note and the warning for
-    a file no record lists.
+    Each message is timed through its public function, file read included, as a
+    run builds it: the install warning, the uninstall's refusal with and without
+    a record, the verify note and the warning for a file no record lists.
     """
     text = _large(shape)
     assert len(text) > 900_000
@@ -1394,7 +1392,7 @@ def test_the_advice_for_a_1_mb_file_is_built_well_under_a_second(
 def test_a_command_on_a_1_mb_file_with_one_block_reads_it_as_fast_as_on_main(
     tmp_path: Path, where: str
 ) -> None:
-    """lifecycle-r6-1: the marker checks must not slow every command down.
+    """The marker checks must not slow every command down.
 
     The file holds one whole block and no marker problem, as a normal
     install leaves it. Each command's reading of the file is timed through

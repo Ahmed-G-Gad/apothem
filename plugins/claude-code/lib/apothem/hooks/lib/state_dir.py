@@ -1,15 +1,14 @@
 """Per-user state directory for hook handlers that keep per-session counters.
 
 Why this module exists. The session-end gate and the proactive-compaction
-tracker keep a small JSON file per session. They used to write under a fixed
-subdirectory of the OS temp dir, created with default permissions and shared by
-every user on the host, which let another local user read a session's counters
-or pre-create the directory. This helper gives every stateful handler one
-per-user location, created with mode ``0700``.
+tracker keep a small JSON file per session. The temp folder of the system is no
+place for it: every user on the host shares that folder, so another local user
+could read a session's counters or create the subfolder first. This helper gives
+every handler that keeps state one per-user location, created with mode ``0700``.
 
 Resolution order (first that applies wins):
 
-1. ``APOTHEM_HOOK_STATE_DIR``: an explicit operator or test override.
+1. ``APOTHEM_HOOK_STATE_DIR``: an explicit user or test override.
 2. ``CLAUDE_PLUGIN_DATA``: the plugin's own data directory, which Claude Code
    exports to plugin hooks; state then lives under ``<data>/state``. Skipped
    for shared state (below).
@@ -58,7 +57,7 @@ __all__ = [
     "shared_usage_file_text",
 ]
 
-#: Explicit override for the state root (operators and tests).
+#: Explicit override for the state root (users and tests).
 OVERRIDE_ENV: Final[str] = "APOTHEM_HOOK_STATE_DIR"
 #: The usage file below the shared root: ``usage/rate-limits.json``.
 USAGE_FILE_PARTS: Final[tuple[str, str]] = ("usage", "rate-limits.json")

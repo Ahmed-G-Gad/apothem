@@ -1,11 +1,9 @@
 """``doctor`` judges installed harnesses only, verifies them, and probes hooks.
 
-doctor used to exit 1 unless all 20 harnesses were installed, and it only
-checked presence. A user with one healthy harness
-always got a failure, so doctor could not gate a setup step, while a broken
-hook runtime passed unnoticed. Now an uninstalled harness is informational;
-an installed one must verify, and every hook command it registered must start
-with a no-op payload.
+An uninstalled harness is informational, so a user with one healthy harness gets a
+pass and doctor can gate a setup step. An installed one must verify, not only be
+present, and every hook command it registered must start with a no-op payload, so
+a broken hook runtime does not pass unnoticed.
 """
 
 from __future__ import annotations
@@ -646,7 +644,7 @@ def test_doctor_reports_a_project_hook_whose_interpreter_is_gone(
 ) -> None:
     # The Python the install wrote into the hook lines, which its record keeps,
     # was removed later. The hooks cannot start, and doctor says so without
-    # starting anything, also after the operator added a hook of their own.
+    # starting anything, also after the user added a hook of their own.
     _as_windows(monkeypatch)
     gone = tmp_path / "removed-python" / "python.exe"
     monkeypatch.setattr(wrapper_factories, "resolve_python_bin", lambda: gone)
@@ -784,7 +782,7 @@ def test_doctor_does_not_start_a_hook_line_the_install_did_not_write(
 def test_doctor_starts_only_apothem_lines_of_a_hook_file_as_installed(
     runner: CliRunner, home: Path, tmp_path: Path, harness: str
 ) -> None:
-    # The operator's own entry names a hooks/dispatch.py of its own, but not the
+    # The user's own entry names a hooks/dispatch.py of its own, but not the
     # project's dispatcher with --contract, so it is not Apothem's to start.
     project = _project(tmp_path)
     script, marker = _marker_script(tmp_path)
@@ -1212,7 +1210,7 @@ def test_doctor_starts_a_project_hook_line_only_when_it_runs_known_code(
     detail: str | None,
 ) -> None:
     # The project is tmp_path; an interpreter the install recorded lives
-    # outside it, as the operator's own Python does.
+    # outside it, as the user's own Python does.
     outside = tmp_path.parent / f"{tmp_path.name}-outside"
     outside.mkdir()
     other = outside / "other-python.exe"
@@ -1805,7 +1803,7 @@ def test_a_claude_code_argument_list_is_read() -> None:
 def _deny_lookups_under(monkeypatch: pytest.MonkeyPatch, folder: Path) -> None:
     """Make a link lookup under *folder* raise, as Python 3.10 to 3.13 do.
 
-    There ``Path.is_symlink`` raises for a folder the operator cannot search
+    There ``Path.is_symlink`` raises for a folder the user cannot search
     (``EACCES``), where later releases return False. Only 3.14 runs here.
     """
     real = _doctor_hooks.is_link
@@ -1888,7 +1886,7 @@ def test_doctor_reports_a_hook_script_reached_through_a_link(
 def test_doctor_reports_an_interpreter_it_cannot_look_up(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Python 3.10 to 3.13 raise from Path.exists for a folder the operator
+    # Python 3.10 to 3.13 raise from Path.exists for a folder the user
     # cannot search; later releases answer False.
     python = Path(sys.executable).as_posix()
     dispatcher = _dispatcher(tmp_path, "github-copilot")
@@ -2405,7 +2403,7 @@ def test_a_file_swapped_for_a_folder_before_the_open_is_not_a_regular_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, follow_link: bool
 ) -> None:
     # Windows refuses to open a folder or a junction as access denied; the
-    # second look tells that swap from a file the operator cannot read.
+    # second look tells that swap from a file the user cannot read.
     path = tmp_path / "settings.json"
     path.write_text("{}", encoding="utf-8")
     real = _doctor_hook_text._look
@@ -2470,7 +2468,7 @@ def test_a_project_hook_file_that_is_a_link_is_not_read(
 def test_doctor_reads_a_user_hook_file_reached_through_a_link(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # A dotfile manager keeps the operator's settings file as a link to a
+    # A dotfile manager keeps the user's settings file as a link to a
     # regular file; its hooks are read like any other file under the home.
     hook_file = tmp_path / "hooks.json"
     line = f"python3 {tmp_path.as_posix()}/hooks/dispatch.py --contract codex x"
@@ -2569,7 +2567,7 @@ def _hook_fixes(payload: dict, harness: str) -> list[str]:
 def test_an_oversize_settings_file_is_fixed_by_shrinking_it_not_by_update(
     runner: CliRunner, home: Path
 ) -> None:
-    # An update keeps the operator's settings, so it never clears this note.
+    # An update keeps the user's settings, so it never clears this note.
     _install(runner, "claude-code")
     _pad_past_the_cap(home / ".claude" / "settings.json")
 
@@ -2850,7 +2848,7 @@ def test_doctor_names_a_merged_settings_file_behind_a_junction(
 def test_an_entry_the_install_did_not_write_in_the_hook_folder_has_its_own_fix(
     runner: CliRunner, home: Path, tmp_path: Path, entry: str
 ) -> None:
-    # An update keeps a link or the operator's own .py file in the hook
+    # An update keeps a link or the user's own .py file in the hook
     # folder, so the update fix never clears the note. Removing the entry does.
     project = _project(tmp_path)
     _install(runner, "codebuddy", "--project", str(project))

@@ -235,7 +235,7 @@ def test_diff_is_read_only(
     assert not backup_root.exists()
 
 
-# Rich-markup escaping of operator/file-derived text
+# Rich-markup escaping of user/file-derived text
 
 # A path segment and a diff line that both carry Rich-markup control
 # sequences. Interpolated raw into a ``console.print`` markup string these
@@ -258,7 +258,7 @@ def test_diff_escapes_bracketed_path_and_diff_lines(
 ) -> None:
     """Bracket-bearing path/diff content renders without a MarkupError.
 
-    The dry-run plan is operator- and file-derived: a target path or a diff
+    The dry-run plan is user- and file-derived: a target path or a diff
     line may contain ``[...]`` sequences that Rich would parse as markup. The
     render path must escape every dynamic segment so the literal text survives
     verbatim and the console never raises ``rich.markup.MarkupError``.

@@ -158,7 +158,7 @@ def test_ensure_initialized_seeds_empty_store(tmp_path: Path) -> None:
 
 
 def test_ensure_initialized_is_idempotent_and_non_destructive(tmp_path: Path) -> None:
-    # Arrange: an operator has opted in and captured a signal.
+    # Arrange: a user has opted in and captured a signal.
     profile = load_profile_file(_profile_with_learning(tmp_path, enabled=True))
     store = _store(tmp_path)
     capture(_signal("sig-1"), store=store, profile=profile)

@@ -22,7 +22,7 @@ repository), and aggregate body signals across the suite's files
 suite-name heuristic is authoritative when it fires; body signals
 break ties for suites whose name carries no recognized prefix. A
 known-projects file may augment the heuristic: when present, the
-operator's project list extends the matching surface; when absent,
+user's project list extends the matching surface; when absent,
 the body-derived signals stand alone.
 
 The recursive case. A plan suite can describe the very ecosystem it
@@ -38,7 +38,7 @@ also describe the user-config ecosystem but predate this suite. They
 share the recursive-self semantics (same destination = stay in place
 under gitignore) and inherit ``confidence: high`` — the suite name
 plus the body content's eco-self signal density resolve the
-destination unambiguously without operator confirmation, but the
+destination unambiguously without user confirmation, but the
 literal recursive-self label is reserved for the suite running the
 migration.
 
@@ -276,7 +276,7 @@ def _resolve_suite(
     when no name hint fired, and among them a repository URL outranks an
     absolute path — a URL names a project, a path merely mentions one.
     The floor is an explicit ``<unmappable>`` verdict rather than a guess,
-    so an undecidable suite reaches the operator as a question.
+    so an undecidable suite reaches the user as a question.
 
     Each step decides just two things — where the suite goes and how much
     that answer is trusted — and appends its reasoning to the shared
@@ -408,7 +408,7 @@ def _derive_known_projects(
     """Auto-derive a known-projects entry list from observed signals.
 
     The auto-derivation populates a ``src/apothem/audit/known-projects.txt``
-    template only when the operator has not supplied one. Two signal
+    template only when the user has not supplied one. Two signal
     classes contribute: repository URLs (the project name is the
     second URL segment, with ``.git`` suffixes stripped) and absolute
     paths whose immediate parent is a recognized projects root (the
@@ -426,9 +426,9 @@ def _derive_known_projects(
     # Recognized project-root prefixes. A path qualifies as a project
     # candidate only when its segment immediately follows one of these
     # roots; nested segments are suppressed.
-    # Path-prefix patterns derived from the running operator's home
+    # Path-prefix patterns derived from the running user's home
     # directory at call time; no hardcoded username, so the same
-    # scanner works for any operator on any host. The fallbacks cover
+    # scanner works for any user on any host. The fallbacks cover
     # the macOS / Linux / Windows shapes Python's ``Path.home()``
     # produces; both POSIX and Windows separators are emitted so a
     # cross-platform body reference matches whichever form the source
@@ -581,12 +581,12 @@ def _write_known_projects_template(
     path: Path,
     derived: list[dict[str, str]],
 ) -> None:
-    """Persist the auto-derived known-projects entries to the operator-
+    """Persist the auto-derived known-projects entries to the user-
     editable file.
 
-    The file is overwritten only when it does not already exist; an
-    operator-edited list is never replaced. The header explains the
-    auto-derivation so the operator can amend the entries with project
+    The file is overwritten only when it does not already exist; a
+    user-edited list is never replaced. The header explains the
+    auto-derivation so the user can amend the entries with project
     names that match their own checkout layout.
     """
     if path.exists():
@@ -676,8 +676,8 @@ def main(argv: list[str] | None = None) -> int:
         aggregate_urls.update(signals.repo_urls)
         aggregate_paths.update(signals.abs_paths)
 
-    # Auto-derive known-projects entries when the operator file is
-    # absent; persist the template for operator review.
+    # Auto-derive known-projects entries when the user file is
+    # absent; persist the template for user review.
     initial_known = _load_known_projects(args.known_projects)
     if not initial_known:
         derived = _derive_known_projects(aggregate_urls, aggregate_paths)

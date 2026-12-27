@@ -52,7 +52,7 @@ _SPACE_RUN = re.compile(rb"[ \t]{2,}")
 
 # Click probes the host's bash (`bash --norc -c 'echo "${BASH_VERSION}"'`) when
 # it generates `completion bash`, and PREPENDS this notice when bash < 4.4 —
-# which is exactly macOS's system bash 3.2. The CLI oracle now disables that
+# which is exactly macOS's system bash 3.2. The CLI oracle disables that
 # probe while it captures, so a fresh capture never carries the notice; it is
 # still stripped, with its trailing escaped newline, so a golden captured
 # before that pin compares equal.

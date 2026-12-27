@@ -5,7 +5,7 @@ these oracles, so any machine-dependent byte in a capture becomes churn in an
 unrelated change-set. Observed sources: Rich's legacy-console box substitution,
 native backslash separators in relative paths, a case-insensitive ledger target
 order, table widths that track the temp-path length, ``FORCE_COLOR``, Click's
-probe of the host's bash, the operator's ``CODEX_HOME``, JSON- and
+probe of the host's bash, the user's ``CODEX_HOME``, JSON- and
 markup-escaped spellings of machine paths, a platform release that contains the
 engine version, and free-threaded or debug interpreter names. The comparison
 layer (``_behavior_canon``) tolerates several of these, so these tests compare

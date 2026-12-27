@@ -1,7 +1,7 @@
-"""UX-5 regression: the guided first-run ``quickstart`` command.
+"""The guided first-run ``quickstart`` command.
 
 ``apothem quickstart`` is the single guided first-run entry point. It composes
-the UX-1..UX-4 building blocks (it does not duplicate them): ensure a profile
+the steps the other commands run (it does not duplicate them): ensure a profile
 exists (scaffold + personalize nudge if missing), preview the blast radius,
 confirm, install with the de-noised grouped notes, then print the recommended
 next commands. ``--yes`` runs the whole sequence non-interactively; ``--format
@@ -72,14 +72,14 @@ def test_quickstart_yes_fresh_runs_full_ordered_sequence(
     i_next = out.find("Recommended next step")
     assert -1 < i_profile < i_preview < i_install < i_next, out
 
-    # De-noised output (UX-1 grouped Note, never the per-cell flood).
+    # Capability warnings arrive as one grouped Note, not one line per cell.
     assert "Note:" in out
     assert "Warning:" not in out
-    # Personalize nudge (UX-3) and a profile actually scaffolded (UX-3 enrich).
+    # The nudge to personalize, and a scaffolded profile on disk.
     assert "Personalize" in out
     assert (home / ".config" / "apothem" / "profile.yaml").is_file()
     # Recommended next step names the follow-on commands, pointing at the
-    # project root the operator actually installed into (join wrapped lines —
+    # project root the user actually installed into (join wrapped lines —
     # the console soft-wraps long paths).
     flat = out.replace("\n", "")
     quoted = shell_quoted(str(project))

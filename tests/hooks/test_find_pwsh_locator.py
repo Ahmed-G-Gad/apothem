@@ -114,7 +114,7 @@ def test_empty_segment_skipped_but_explicit_dot_honored(tmp_path: Path) -> None:
             "the empty-segment contrast is untestable here"
         )
 
-    # The fix: a doubled (empty) PATH segment is SKIPPED, not resolved to cwd.
+    # A doubled (empty) PATH segment is SKIPPED, not resolved to cwd.
     # The two probe directories do not exist, so the only would-be match is cwd
     # via the empty middle segment.
     hardened = _list_candidates("/nonexistent_a::/nonexistent_b", cwd=tmp_path)

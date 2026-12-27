@@ -801,7 +801,7 @@ def _native_allowed_root(output_path: Path) -> Path:
     user-scope harness). Backups are keyed relative to this boundary and
     :func:`install_driver.restore_backup` rebuilds paths from it, so the native
     config's backup must use it too — keying it relative to the harness root
-    instead restored the operator's config one directory too high.
+    instead restored the user's config one directory too high.
     """
     return install_driver._allowed_write_root(output_path.parent, None)
 
@@ -815,7 +815,7 @@ def _retired_at_uninstall(retired_fn: _RetiredFn | None) -> tuple[OwnedEntry, ..
     invalid they are rendered from an empty profile, so only an entry that does
     not depend on profile values (the opencode legacy rules glob) is checked;
     a profile-derived entry (the hermes MCP map) renders as nothing and the
-    operator's file keeps it.
+    user's file keeps it.
     """
     if retired_fn is None:
         return ()
@@ -940,7 +940,7 @@ def make_native_config_uninstall(
         refuse_bookkeeping_in_real_home(harness_name, operation="uninstall")
         before = before_fn(output_path) if before_fn is not None else ()
         if any(result.outcome == "error" for result in before):
-            # Something the operator has to clear by hand: stop before the
+            # Something the user has to clear by hand: stop before the
             # native config or the support tree changes. What before_fn did
             # change (an earlier workspace's rules file) was backed up, so the
             # unfinished uninstall is recorded with those backups: retention
@@ -1264,7 +1264,7 @@ def make_project_scope_adapter(
         f"{class_name} — implements :class:`~apothem.harnesses.HarnessAdapter`.\n\n"
         "    Project-scope adapter: opts into the ``requires_project`` contract\n"
         "    declared at :func:`apothem.cli._adapter_requires_project`. The CLI\n"
-        "    threads the operator-supplied ``--project <path>`` value through\n"
+        "    threads the user-supplied ``--project <path>`` value through\n"
         "    ``_invoke_with_project`` for every lifecycle method."
     )
     return _ProjectScopeAdapter

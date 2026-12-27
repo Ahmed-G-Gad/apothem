@@ -2,10 +2,9 @@
 
 Each install, update, verify, doctor and uninstall reads the file it writes
 for Apothem's marker lines, and a file with marker problems also gets a
-message with numbered fixes. On a file of about 1 MB, dense with lists and
-fenced code, one message took 0.5 to 1 s, and the reading for a file with
-one whole block at its end, which every update, verify and uninstall makes,
-took 0.5 to 0.9 s. Each test here times what a command does, file read
+message with numbered fixes. The file here is about 1 MB, dense with lists and
+fenced code. The reading for a file with one whole block at its end is the one
+every update, verify and uninstall makes. Each test here times what a command does, file read
 included, on a text no earlier run read (its first line differs), so a
 reading kept from an earlier run cannot hide the cost.
 """

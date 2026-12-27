@@ -1,10 +1,10 @@
 """The wheel ships the whole hook package, not just its Python modules.
 
 The npm package, the plugin tree and the source checkout all carry
-``hooks/hooks.json`` and the hook READMEs; the wheel and sdist left them out,
-so a Python-channel install had a different hook corpus from every other
-channel. This pins ``[tool.setuptools.package-data]`` to the package's actual
-non-Python files.
+``hooks/hooks.json`` and the hook READMEs. A wheel or sdist without them would
+give a Python-channel install a different hook corpus from every other channel, so
+``[tool.setuptools.package-data]`` has to match the package's actual non-Python
+files.
 """
 
 from __future__ import annotations

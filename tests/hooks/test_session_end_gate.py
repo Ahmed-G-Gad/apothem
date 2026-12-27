@@ -1,17 +1,17 @@
 """Tests for `hooks.session_end_gate`.
 
 Covers the per-session Stop gate: silence below the firing floor, exactly one
-emission at or above it, and — the property whose absence caused the defect —
-permanent silence for the rest of the session afterwards. Also covers the
+emission at or above it, and permanent silence for the rest of the session
+afterwards, which is what keeps the hook from looping. Also covers the
 envelope shape (``hookSpecificOutput`` with ``hookEventName: Stop``, never a
 block/decision), the env-var floor override and kill switch, the rule that an
 unreadable message file must not consume the session's single emission,
 fail-open on missing / garbage session_id and corrupt state, and the dispatch
 routing.
 
-The key test is ``TestTermination::test_many_stops_emit_exactly_once``: it
-replays the shape that produced the original loop (a long run of Stop firings)
-and pins the emission count at one. Before the gate, that count was unbounded.
+The key test is ``TestTermination::test_many_stops_emit_exactly_once``: over a
+long run of Stop firings the emission count is one. Without the gate, every
+firing would emit, and each emission would lead to another firing.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def _isolate_state(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Point the per-user hook state directory at a per-test tmp_path.
 
     Every test's state is isolated, and no write lands in the repository tree
-    or the operator's real state directory.
+    or the user's real state directory.
     """
     monkeypatch.setenv(state_dir.OVERRIDE_ENV, str(tmp_path / "state"))
 
@@ -154,7 +154,7 @@ class TestOptIn:
     """The opt-in switch.
 
     A Stop hook that returns context makes the harness continue the
-    conversation, so the protocol is off unless the operator opts in, and it
+    conversation, so the protocol is off unless the user opts in, and it
     never answers a stop that already follows a hook-driven continuation.
     """
 

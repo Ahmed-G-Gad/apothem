@@ -105,7 +105,7 @@ from events import (
 )
 
 #: Global kill switch. A truthy value silences every dispatcher-routed hook:
-#: no output, exit 0, before any handler runs. It exists so an operator can turn
+#: no output, exit 0, before any handler runs. It exists so a user can turn
 #: every Apothem hook off from the environment without editing installed hook
 #: configuration, which the harness snapshots at session start.
 DISABLE_ENV: Final[str] = "APOTHEM_HOOKS_DISABLE"
@@ -341,7 +341,7 @@ def _run_session_start(quiet: bool) -> None:
     """Invoke the session-start bootstrap.
 
     Fail-disposition: fail-open. Bootstrap is a context-emission helper;
-    a failure here degrades the operator's session-start summary but must
+    a failure here degrades the user's session-start summary but must
     never block the session itself. Errors propagate to ``main`` and are
     converted to a failure envelope on stdout.
     """
@@ -381,7 +381,7 @@ def _run_askuserquestion_guard(quiet: bool) -> None:
     ``hookSpecificOutput.permissionDecision: "deny"`` with the findings as the
     reason (strict opt-in); a clean question gets an empty envelope. Its own
     ``main`` swallows every exception and emits an allow envelope, so a
-    validator bug never blocks the operator's question. ``quiet`` suppresses no
+    validator bug never blocks the user's question. ``quiet`` suppresses no
     output here: a block decision must always reach the harness.
     """
     import askuserquestion_validator as aqv
@@ -399,7 +399,7 @@ def _run_proactive_compaction_tracker(quiet: bool) -> None:
 
     Fail-disposition: fail-open. The tracker maintains per-session activity
     counters and, once a CM-19 threshold is crossed, emits a ``systemMessage``
-    for the operator plus ``hookSpecificOutput.additionalContext`` for the
+    for the user plus ``hookSpecificOutput.additionalContext`` for the
     model; it NEVER blocks (a PostToolUse hook cannot block the tool call that
     already ran). Its own ``main`` swallows every exception and emits an empty
     envelope, so a tracker bug never disrupts the session. ``quiet`` is unused:
@@ -461,7 +461,7 @@ def _run_session_end_gate(context_file: str, quiet: bool) -> None:
     *context_file* and emits it at most once per session; it NEVER blocks
     (session shutdown must not depend on an advisory). Its own ``main`` swallows
     every exception and emits an empty envelope, so a gate bug costs the
-    operator nothing. ``quiet`` is unused: the gate is already silent by default
+    user nothing. ``quiet`` is unused: the gate is already silent by default
     and emits at most one advisory for the whole session.
     """
     if not os.environ.get(_SESSION_END_ENABLED_ENV, "").strip():

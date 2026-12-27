@@ -22,7 +22,7 @@ What it guarantees.
 * **Fast.** A single small-file read + write (a JSON counter object keyed by
   session id). No project scan, no engine import on the hot path.
 * **Fail-open.** Any exception -> emit nothing (an empty envelope), never
-  disrupt the session. A tracker bug must never cost the operator a tool call.
+  disrupt the session. A tracker bug must never cost the user a tool call.
 * **Low-noise / anti-spam.** It emits at most once per threshold window: when a
   threshold crosses, the per-session counters reset (back-off), so the next
   advisory is at least another full window away.
@@ -296,7 +296,7 @@ def _write_state(path: Path, state: SessionState) -> None:
     standalone hook ships without the ``apothem`` package on plugin-alone
     installs). A crash mid-write leaves the prior counter file intact — never a
     truncated JSON blob that ``_read_state`` would silently treat as zeroed and
-    that would reset the window under the operator.
+    that would reset the window under the user.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = (json.dumps(state.to_dict(), separators=(",", ":")) + "\n").encode(
@@ -820,7 +820,7 @@ def _advisory_text(
     else:
         measured = f"Context is about {tokens:,} tokens"
     # The model is told only what it can do itself; compacting the conversation
-    # is the operator's action and lives in the operator note.
+    # is the user's action and lives in the user note.
     urgency = (
         " Do this before the next step: the operator has been told the session is long."
         if level >= 2
@@ -845,7 +845,7 @@ def _advisory_text(
 def _operator_text(
     level: int = 1, tokens: int | None = None, idle: float | None = None
 ) -> str:
-    """Return the operator-facing note: compaction is the operator's action."""
+    """Return the user-facing note: compaction is the user's action."""
     size = f" (about {tokens:,} tokens of context)" if tokens else ""
     if idle is not None:
         return (

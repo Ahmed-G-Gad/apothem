@@ -4,8 +4,8 @@
 outputs from an ``--audit-dir`` into one findings document. This test
 guards that ``_gather`` resolves each scanner's drift JSON from the audit
 directory by filename, so an ``--audit-dir`` whose last path segment is not
-literally ``.audit`` still resolves (the prior ``audit_root.parent /
-rel_path`` join silently read absent files and reported everything missing).
+literally ``.audit`` still resolves. A join of ``audit_root.parent / rel_path``
+would read absent files and report everything missing.
 """
 
 from __future__ import annotations

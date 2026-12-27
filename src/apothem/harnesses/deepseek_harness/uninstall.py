@@ -8,7 +8,7 @@ from apothem.harnesses._shared import install_driver, install_driver_homelink
 from apothem.harnesses._shared.wrapper_factories import make_uninstall
 
 # AGENTS.md is a ``sentinel_merge`` anchor, so the shared driver strips only
-# Apothem's managed block (operator prose survives) and backs the file up under
+# Apothem's managed block (user prose survives) and backs the file up under
 # the Apothem backup root. The support subtree and the shared user-level folders
 # lose only the files the install record shows Apothem wrote.
 _HARNESS_NAME: str = "deepseek_harness"

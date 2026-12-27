@@ -24,7 +24,7 @@ files (returns Match records); `parallel_apply` for arbitrary per-file
 function application (returns the function's per-file results). Both
 honor `max_workers=1` as the sequential fallback signal.
 
-Current production callers. None today. This module is kept available for
+Production callers. None. This module is kept available for
 tools that meet the criteria above and is exercised by
 ``tests/unit/test_parallel_sweep.py``; the conformity-gate orchestrator runs
 its matchers sequentially because their per-matcher work sits below

@@ -2,7 +2,7 @@
 
 Why this renderer exists. The machine-readable inventory drives every
 downstream tool, but humans audit the working tree by reading prose.
-This renderer produces ``inventory.md`` so the operator can answer
+This renderer produces ``inventory.md`` so the user can answer
 questions like "what scaffolding files do we ship?" or "which agents
 exist?" without parsing JSON.
 

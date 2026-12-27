@@ -45,7 +45,7 @@ _FILES = {
     "qwen-code": ".qwen/apothem/rules/00-apothem-profile.md",
 }
 
-#: The operator's text as UTF-16, with a byte order mark and without one. The
+#: The user's text as UTF-16, with a byte order mark and without one. The
 #: second also decodes as UTF-8.
 _UTF16 = {"bom": _MINE.encode("utf-16"), "no-bom": _MINE.encode("utf-16-le")}
 

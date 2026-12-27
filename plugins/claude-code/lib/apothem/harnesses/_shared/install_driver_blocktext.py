@@ -14,7 +14,7 @@ change BEGIN marker lines in place (see :mod:`install_driver_steps`): one
 fix for each case whose block the layout of the file shows then reads whole
 (this pair or block is Apothem's), and one that changes every BEGIN marker
 line, so Apothem finds no block of its own. Old Apothem text below a changed
-line, with its END marker line, is the operator's to delete by hand.
+line, with its END marker line, is the user's to delete by hand.
 Everything here builds text from the file's text and reads nothing.
 """
 
@@ -207,7 +207,7 @@ def _fixes_text(fixes: Sequence[Fix], outcome: str | None) -> str:
 
 
 def _example_reads(pairs: Sequence[UncertainPair]) -> str:
-    """Return where a marker example of the operator's among *pairs* reads.
+    """Return where a marker example of the user's among *pairs* reads.
 
     In code (a fenced code block or indented code), as part of a paragraph
     (a marker line indented four or more columns under a line of text), or
@@ -236,7 +236,7 @@ def _held_until(pairs: Sequence[UncertainPair], held: bool, wrote: bool) -> str:
     as an install or update reads it, or will once the run that gives the
     text is recorded, or that run left the file as it is) every pair does.
     A pair in code may then be Apothem's block, so a marker example of the
-    operator's in code holds the file back too, and nothing else ends that.
+    user's in code holds the file back too, and nothing else ends that.
     A pair that holds exactly the block the merge writes holds the file back
     with or without a record: an install or update that met one left the
     file as it is and passes *held*, but verify and doctor do not check for
@@ -245,7 +245,7 @@ def _held_until(pairs: Sequence[UncertainPair], held: bool, wrote: bool) -> str:
     after the pairs, so the text must not say it leaves the file as it is.
     With *wrote* (the run that gives the text wrote its block, and ends as a
     success), the text says that holds from the next run on. The example
-    sentence says where the operator's pairs read (see :func:`_example_reads`).
+    sentence says where the user's pairs read (see :func:`_example_reads`).
     """
     if not held and not any(pair.split for pair in pairs):
         return ""

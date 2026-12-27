@@ -10,7 +10,7 @@ project file, the ``--contract`` argument), never by the interpreter flags, so:
   with the new ones, and the file holds one set, every entry with the flags;
 * an uninstall removes Apothem's entries in either form, also from a file that
   holds both at once;
-* an operator's own hooks in the same event survive every step, including one
+* a user's own hooks in the same event survive every step, including one
   that runs a ``hooks/dispatch.py`` of their own with ``-E -s``.
 
 Covered: the eight adapters that register hooks, in their three file shapes
@@ -60,7 +60,7 @@ SURFACES = pytest.mark.parametrize(
 
 #: Handler keys whose string value is a command line.
 _COMMAND_KEYS = ("command", "commandWindows", "bash", "powershell")
-#: An operator's own dispatcher, outside every Apothem tree, started the same way.
+#: A user's own dispatcher, outside every Apothem tree, started the same way.
 _LOOKALIKE = 'python3 -E -s "/srv/team-tools/hooks/dispatch.py" SessionStart'
 
 
@@ -163,7 +163,7 @@ def _session_start_list(surface: Surface, doc: dict[str, Any]) -> list[Any]:
 
 
 def _operator_entries(surface: Surface) -> list[dict[str, Any]]:
-    """Return two hooks an operator keeps beside Apothem's session-start entry."""
+    """Return two hooks a user keeps beside Apothem's session-start entry."""
     if surface.shape == "kiro":
         return [
             {
@@ -183,7 +183,7 @@ def _operator_entries(surface: Surface) -> list[dict[str, Any]]:
 def _with_operator_hooks(
     surface: Surface, doc: dict[str, Any]
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Return *doc* with the operator's hooks added, and those hooks' handlers."""
+    """Return *doc* with the user's hooks added, and those hooks' handlers."""
     entries = _operator_entries(surface)
     _session_start_list(surface, doc).extend(entries)
     return doc, [handler for entry in entries for handler in _handlers(entry)]
@@ -224,7 +224,7 @@ def test_entries_take_the_flags_on_update_and_leave_in_either_form(
 ) -> None:
     setup = _setup(surface, tmp_path)
     fresh, ours = _fresh_install(setup)
-    # The previous release's file, with an operator's hooks beside Apothem's.
+    # The previous release's file, with a user's hooks beside Apothem's.
     previous, operator = _with_operator_hooks(surface, _previous_release(fresh))
     assert len(_ours(previous, operator)) == len(ours)
     assert not any(_isolated(handler) for handler in _ours(previous, operator))

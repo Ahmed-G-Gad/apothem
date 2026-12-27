@@ -308,7 +308,7 @@ def _tracks_a_file_in(root: Path, prefix: str) -> bool:
     # ``top`` reads it from the top, where ``icase`` covers every part of it.
     # ``literal`` is a guard only: git compares the path as plain text first,
     # and the trailing "/" keeps a "*" or "[" in a name from matching another
-    # folder, so it changes no result today.
+    # folder, so it changes no result.
     return _lists_a_file(root, f":(top,icase,literal){prefix}")
 
 

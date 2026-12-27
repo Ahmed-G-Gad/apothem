@@ -24,7 +24,7 @@ def _config_without_record(profile: dict[str, Any]) -> str:
     """Render the values to take as Apothem's where no ownership is recorded.
 
     The co-author switches are left out: every install that writes them
-    records it, so without that record they are the operator's own, even when
+    records it, so without that record they are the user's own, even when
     they equal Apothem's. The events earlier releases registered are named with
     no handler, so the removal, which reads only the events named here, takes
     Apothem's handlers out of them too.
@@ -38,11 +38,11 @@ def _config_without_record(profile: dict[str, Any]) -> str:
 # The native ``settings.json`` is rendered by the materializer rather than the
 # manifest, so it is cleaned surgically: only the entries the install ledger
 # records as Apothem's (the co-author switches and MCP servers it wrote) and
-# Apothem's hook handlers are stripped from the parsed operator JSON — operator
-# keys, operator MCP servers and non-Apothem hooks survive — and the file is
-# deleted only when Apothem created it and nothing operator-authored remains.
+# Apothem's hook handlers are stripped from the parsed user JSON — user
+# keys, user MCP servers and non-Apothem hooks survive — and the file is
+# deleted only when Apothem created it and nothing user-authored remains.
 # The pre-mutation file is copied into the Apothem backup root; no whole-file
-# ``.bak`` sibling is left beside the operator's file. The manifest support
+# ``.bak`` sibling is left beside the user's file. The manifest support
 # subtree is then cleaned child-by-child by the shared driver. An install from
 # an earlier release also has its ``context.fileName`` value removed, or the
 # user's own value put back where that release replaced one.

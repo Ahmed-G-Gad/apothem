@@ -2,8 +2,8 @@
 
 Every install, uninstall and rollback already keeps each harness to the newest
 ``BACKUP_KEEP`` backup sets and install records. ``backups prune`` runs that
-same retention on demand, with its own bound and an optional dry run, so an
-operator can reclaim ``~/.apothem/`` without deleting it by hand and without
+same retention on demand, with its own bound and an optional dry run, so a
+user can reclaim ``~/.apothem/`` without deleting it by hand and without
 losing the ability to roll back the latest install.
 """
 

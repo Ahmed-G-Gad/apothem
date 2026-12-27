@@ -4,7 +4,7 @@ Why these tests exist. The conformity-gate orchestrator distinguishes
 between a fresh write (no pre-content) and an Edit (pre-content available).
 For Edits, the gate runs every grep against the pre-edit body AND the
 post-edit body and suppresses any finding present in BOTH passes — only
-findings introduced by the edit surface to the operator. This protects
+findings introduced by the edit surface to the user. This protects
 the cross-cluster Edit cascade from being blocked by pre-existing
 violations the edit does not touch.
 

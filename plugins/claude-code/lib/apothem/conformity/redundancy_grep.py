@@ -17,7 +17,7 @@ using Jaccard similarity. Two paragraphs above ``--threshold`` (default
 0.80) AND carrying at least 40 substantive tokens are reported as a
 duplication finding with the participating file paths and a suggested
 canonical home (the file whose path prefix sorts earliest, as a
-deterministic-but-reviewable hint — the operator picks the real
+deterministic-but-reviewable hint — the user picks the real
 canonical home).
 
 Scope carve-outs. Lines opening with ``(Companion Sub-Rule Anchor)`` are
@@ -32,7 +32,7 @@ Heuristic-status disclaimer. Jaccard on tokenised paragraphs is a
 heuristic. False positives are expected on canonical templates (banner
 lines, gate attestation skeletons, common preambles). The reasons that
 allow a repeat are listed at ``rules/operational-mandates.md`` CM-4. The
-operator triages each finding; the threshold flag exists so a tighter or
+user triages each finding; the threshold flag exists so a tighter or
 looser gate can be tuned per corpus state without code changes.
 
 Exit semantics. Exits 0 when no findings; exits 2 on any finding.
@@ -77,7 +77,7 @@ DEFAULT_THRESHOLD: Final[float] = 0.80
 
 # Minimum substantive token count for a paragraph to enter comparison.
 # Shorter paragraphs (headings, one-liners, brief bullets) carry too
-# little signal for Jaccard to discriminate genuine duplication from
+# little signal for Jaccard to tell duplication from
 # coincidental phrase overlap.
 MIN_SUBSTANTIVE_TOKENS: Final[int] = 40
 
@@ -105,7 +105,7 @@ _HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 # voice / contract / pipeline-position prose appears uniformly across
 # every audit-fortress and plan-pipeline command and across every
 # dependency-guard hook message, per `skills/ecosystem-audit/SKILL.md`
-# Audit-Fortress Phase Skeleton and the operator-ratified canonical
+# Audit-Fortress Phase Skeleton and the user-ratified canonical
 # scaffolding pattern. Generic redundancy-grep flagging would force
 # stripping the uniformity that the canonical scaffolding requires.
 # Match is case-insensitive substring.

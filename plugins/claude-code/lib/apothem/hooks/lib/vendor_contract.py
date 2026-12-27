@@ -405,7 +405,7 @@ def _context_of(captured: str, event: str = "") -> str:
     """Return the model-facing text of the handler's output, or ``""``.
 
     The advice is the envelope's ``hookSpecificOutput.additionalContext``. A
-    ``systemMessage`` is addressed to the operator and is not context, except for
+    ``systemMessage`` is addressed to the user and is not context, except for
     an event whose envelope has no ``hookSpecificOutput`` (the compaction events
     and Notification, the events outside
     :data:`events.HOOK_SPECIFIC_OUTPUT_EVENTS`): there the handler writes its
@@ -625,7 +625,7 @@ def run_contracted(
         return
     if normalised is not None:
         # Names the contract to the handler, so session start can tell whether
-        # the host shows the operator a system message (it relays one if not).
+        # the host shows the user a system message (it relays one if not).
         normalised[CONTRACT_PAYLOAD_KEY] = contract.contract_id
     try:
         text = json.dumps(normalised) if normalised is not None else raw

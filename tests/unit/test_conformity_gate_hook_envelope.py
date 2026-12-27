@@ -1,10 +1,9 @@
 """The conformity gate's ``--hook`` mode answers in the hook envelope.
 
 Claude Code reads a ``PreToolUse`` hook's stdout as a JSON envelope and drops
-the stderr of a hook that exits 0. The gate runs advisory by default, so it
-exits 0: findings it wrote only to stderr never reached the model, and the
-report it printed on stdout was not an envelope. These tests pin the hook
-output:
+the stderr of a hook that exits 0. The gate runs advisory by default, so it exits
+0, and findings written only to stderr would never reach the model. These tests
+pin the hook output:
 
 * an advisory finding is printed as ``hookSpecificOutput.additionalContext``
   (plus a one-line ``systemMessage``), bounded in size, with nothing on stderr;

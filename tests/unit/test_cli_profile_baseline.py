@@ -11,7 +11,7 @@
 
 The grok-build adapter is project-scope, so an install into a temporary project
 tree exercises the install -> drift/fidelity round-trip end-to-end through the
-CLI without touching the operator's real home directory.
+CLI without touching the user's real home directory.
 """
 
 from __future__ import annotations

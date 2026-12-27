@@ -9,7 +9,7 @@ from apothem.harnesses._shared.wrapper_factories import make_uninstall
 from apothem.harnesses.cline.install import harness_root
 
 # apothem-rules.md is a ``sentinel_merge`` anchor, so the shared driver strips
-# only Apothem's managed block (operator prose survives), deletes an
+# only Apothem's managed block (user prose survives), deletes an
 # Apothem-only file, and backs the file up under the Apothem backup root. The
 # user-level folders are removed only when no other install still lists them.
 _HARNESS_NAME: str = "cline"

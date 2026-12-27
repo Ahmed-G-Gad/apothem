@@ -9,9 +9,8 @@ into ``site/public/`` where the manifest serves it.
 
 This test is the anti-divergence guard: it fails the moment the manifest
 references an icon the generator does not produce / ship, or an icon whose
-committed output is missing — the exact regression class that let a now-retired
-second rebuild path silently drop the maskable and ``logo-192`` icons the
-manifest needs.
+committed output is missing. A second way to rebuild the assets could drop the
+maskable and ``logo-192`` icons the manifest needs with no other sign.
 """
 
 from __future__ import annotations

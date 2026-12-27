@@ -7,7 +7,7 @@ array of ``{command, type, timeout, ...}`` entries. The install merges one
 puts the dispatcher in the support tree under
 ``<project>/.apothem/support/grok-build/hooks/``. These tests drive the real manifest
 with the user home isolated per test (``tests/conftest.py``) and assert the exact
-bytes written, that the operator's own entries and keys survive every step, that a
+bytes written, that the user's own entries and keys survive every step, that a
 file Apothem would have to damage is refused, that an uninstall finds Apothem's
 entry by what its command runs, with or without an install record, and that the
 command is silent the second time it runs in one session.
@@ -275,7 +275,7 @@ def test_session_start_speaks_once_per_session(tmp_path: Path) -> None:
 
 
 def test_the_registered_command_stays_silent_and_fails_open(tmp_path: Path) -> None:
-    # A hook that cannot read its input, or that an operator switched off, must
+    # A hook that cannot read its input, or that a user switched off, must
     # still exit 0 and say nothing Grok Build could mistake for a decision.
     project = _project(tmp_path)
     _adapter().install({}, project=project)
@@ -306,7 +306,7 @@ def test_the_registered_command_stays_silent_and_fails_open(tmp_path: Path) -> N
     assert disabled.stdout == ""
 
 
-# The operator's file
+# The user's file
 
 
 def test_operator_entries_and_keys_survive_install_update_and_uninstall(
@@ -321,7 +321,7 @@ def test_operator_entries_and_keys_survive_install_update_and_uninstall(
     assert merged["version"] == 1
     assert merged["hooks"]["beforeShellExecution"] == [_OPERATOR_HOOK]
     assert merged["hooks"]["stop"] == [_OPERATOR_STOP]
-    # The operator's own sessionStart entry stays first; Apothem's follows it.
+    # The user's own sessionStart entry stays first; Apothem's follows it.
     session = merged["hooks"]["sessionStart"]
     assert session[0] == {"command": ".cursor/hooks/session.sh"}
     assert len(session) == 2
@@ -351,7 +351,7 @@ def test_uninstall_without_an_install_record_still_finds_the_hook(
     tmp_path: Path,
 ) -> None:
     # The uninstall renders the template without the install-time interpreter and
-    # call-operator tokens, so ownership has to come from what the command runs:
+    # call-user tokens, so ownership has to come from what the command runs:
     # the dispatcher under the project's support tree.
     project = _project(tmp_path)
     operator = _write_operator_file(project)
@@ -446,7 +446,7 @@ def test_a_file_with_no_hooks_key_keeps_its_keys_and_gains_the_hook(
 def test_a_file_that_cannot_be_merged_into_losslessly_is_refused(
     tmp_path: Path, text: str
 ) -> None:
-    # .cursor/hooks.json is the operator's file: unlike the Apothem-owned
+    # .cursor/hooks.json is the user's file: unlike the Apothem-owned
     # apothem.json files of Kiro and Copilot, it is never replaced.
     project = _project(tmp_path)
     _file(project).parent.mkdir(parents=True)

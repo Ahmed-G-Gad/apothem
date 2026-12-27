@@ -3187,9 +3187,9 @@ def test_an_env_note_names_each_mcp_server_apothem_wrote_a_reference_for(
     assert f"to keep the variable as it is, restate {restate}" in message
 
 
-# A string never closed, full of escaped quotes: each quote used to start
-# another scan to the end, so the time grew with the square of the length
-# (about 20 s for this one, against milliseconds for one scan).
+# A string never closed, full of escaped quotes. If each quote started another
+# scan to the end, the time would grow with the square of the length (about 20 s
+# for this one, against milliseconds for one scan).
 _NEVER_CLOSED = '{"a": "' + (_BACKSLASH + '"') * 20_000
 
 
@@ -3427,11 +3427,11 @@ def test_an_opencode_jsonc_with_part_of_the_written_list_says_what_is_missing(
 @pytest.mark.parametrize(
     "text",
     [
-        # Each "{env:" or "{file:" with no "}" after it used to start another
-        # scan to the end, so the time grew with the square of the length.
+        # If each "{env:" or "{file:" with no "}" after it started another scan
+        # to the end, the time would grow with the square of the length.
         pytest.param('{"a": "' + "{env:" * 40_000, id="env"),
         pytest.param('{"a": "' + "{file:" * 40_000, id="file"),
-        # Each token on one long line used to look back to the line's start.
+        # The same if each token on one long line looked back to its start.
         pytest.param("// " + "{file:x}" * 200_000 + chr(10) + "{x: 1}", id="line"),
     ],
 )

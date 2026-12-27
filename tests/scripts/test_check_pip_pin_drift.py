@@ -476,8 +476,8 @@ def test_rule_d_reports_a_plain_project_install(tmp_path: Path) -> None:
     assert "pip install ." in problems[0]
 
 
-# The six single-tool installs that rule (d) used to allow as exact pins. Each
-# now installs from its own hash-locked file, so the unhashed form must fail.
+# Six single-tool installs as exact pins. Each tool installs from its own
+# hash-locked file, so rule (d) must refuse the unhashed form.
 FORMER_TOOL_PINS = [
     ("ci.yml", 'python -m pip install "bandit[toml]==1.9.4"'),
     ("ci.yml", 'python -m pip install "pip-audit==2.10.1"'),

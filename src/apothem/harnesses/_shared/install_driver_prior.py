@@ -42,7 +42,7 @@ PriorOwnership = tuple[OwnedEntry, ...] | _LegacyOwnership
 
 #: Returns, for the owned entries (none for a target with no install record
 #: at this root yet) and the target's current text (``None`` when it has
-#: none), the entries to strip where the operator moved Apothem's own (for
+#: none), the entries to strip where the user moved Apothem's own (for
 #: example to OpenCode 2's ``mcp.servers``) or where Apothem wrote them under
 #: another spelling of the same folder.
 RelocatedFn = Callable[[tuple[OwnedEntry, ...], str | None], tuple[OwnedEntry, ...]]

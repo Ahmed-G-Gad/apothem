@@ -1,8 +1,6 @@
 """ROADMAP.md is the single roadmap; the site page mirrors it.
 
-Two hand-written roadmaps had drifted: seven items appeared in only one of
-them, and both sent requests to GitHub Discussions, which is not enabled. The
-site page is now a shell whose body ``site/scripts/update-reference-inventory.mjs``
+Two hand-written roadmaps would drift apart. The site page is a shell whose body ``site/scripts/update-reference-inventory.mjs``
 copies from ROADMAP.md between roadmap markers, the same way the changelog
 page mirrors CHANGELOG.md, and requests go to the issue tracker.
 """

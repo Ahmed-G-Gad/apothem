@@ -1,8 +1,8 @@
 """Install logic for the windsurf harness adapter.
 
-Materializes the Apothem Windsurf rules surface into the operator-supplied
-project root. The windsurf harness rebranded to Devin Desktop (OTA
-2026-06-02); its preferred workspace-rules surface is now the project-scope
+Materializes the Apothem Windsurf rules surface into the user-supplied
+project root. The windsurf harness is Devin Desktop since OTA
+2026-06-02, and its preferred workspace-rules surface is the project-scope
 multi-file format at ``<project>/.devin/rules/*.md`` (per
 https://docs.devin.ai/desktop/devin-local/customizations#rule-files and the
 Devin CLI rules page it links), which TAKES
@@ -24,7 +24,7 @@ preceded by the user-level entries that
 install the skills in ``~/.agents/skills/`` and the rules and templates corpus in
 ``~/.config/apothem/``) and applied by the
 shared driver at ``apothem.harnesses._shared.install_driver``. The
-``${PROJECT_ROOT}`` placeholder is substituted with the operator-supplied
+``${PROJECT_ROOT}`` placeholder is substituted with the user-supplied
 ``--project <path>`` value the CLI threads through; absence of
 ``--project`` is rejected upstream at ``apothem.cli._materialize`` via the
 ``requires_project`` opt-in. The ``${USER_HOME}`` placeholder is the user home, and

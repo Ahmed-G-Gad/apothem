@@ -7,14 +7,14 @@ floating tag. A `uses: actions/checkout@v4` reference can silently
 re-point to a malicious release; a `uses: actions/checkout@<40-char-sha>`
 reference cannot. The pre-emission gate's mechanical bar 15 (M15 supply-chain) catches the
 mutable-ref shapes (`@main`, `@master`, `@latest`, `@v1`, `@v1.x.y`,
-`@<branch>`) and surfaces each occurrence so the operator pins to a
+`@<branch>`) and surfaces each occurrence so the user pins to a
 SHA in the same change-set.
 
 Detection strategy. The grep parses every line beginning with
 `uses: <owner>/<action>@<ref>` (whitespace-tolerant) and inspects the
 `<ref>`. A 40-character lowercase-hex SHA is the only conformant form;
 anything else is flagged with the parsed action name and the offending
-ref so the operator can rewrite to the SHA pin.
+ref so the user can rewrite to the SHA pin.
 """
 
 from __future__ import annotations

@@ -230,7 +230,7 @@ def test_migrate_reports_a_legacy_home_it_could_not_remove(
     ``shutil.rmtree`` runs with ``ignore_errors=True`` so a locked or
     permission-denied tree cannot abort a migration whose records are already
     merged and backed up. Windows hits that case routinely. Without a note the
-    operator is told the migration succeeded while the legacy home is still on
+    user is told the migration succeeded while the legacy home is still on
     disk, and the next run rediscovers it.
     """
     home = _legacy_home(tmp_path, "claude_code")
@@ -261,7 +261,7 @@ def test_migrate_refuses_a_custom_working_directory_name(tmp_path: Path) -> None
     tree from the module constant. Accepting a custom name would read the
     legacy homes from `.apothem/` and merge them into the named tree -- the
     wrong source, in code that moves and deletes a user's records. Nothing
-    passes a non-default today; this pins the refusal so wiring the profile's
+    passes a non-default name; this pins the refusal so wiring the profile's
     workspace.directory_name through cannot quietly open that gap.
     """
     _legacy_home(tmp_path, "claude_code")
@@ -281,7 +281,7 @@ def test_blocked_plans_tree_creates_no_backup(tmp_path: Path) -> None:
     shared = resolve_shared_data_home(base=tmp_path).ensure()
     (shared.plans / "existing-suite").mkdir(parents=True)
 
-    # Act: run twice, as an operator re-running the command would.
+    # Act: run twice, as a user re-running the command would.
     first = migrate_workspace(tmp_path)
     second = migrate_workspace(tmp_path)
 

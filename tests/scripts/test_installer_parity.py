@@ -4,19 +4,19 @@
 ``install.ps1`` / ``update.ps1`` siblings (PowerShell) are hand-duplicated:
 each independently reimplements the same trust model — release-tag
 recognition, the verification-bypass opt-out, and the source-precedence
-order. The pairs drifted already: the POSIX ``is_release_tag`` accepted
-pre-release and malformed tags that the anchored PowerShell
-``Test-ReleaseTag`` regex rejected, taking a pinned pre-release down the wrong
-verify branch, and once install.sh was fixed, update.sh kept the loose copy.
-In the other direction, ``Test-ReleaseTag`` applied its regex with ``-match``,
-which ignores case, so ``V1.2.3`` passed it and failed ``is_release_tag``. Its
-``$`` anchor also matched before a final newline, so ``v1.2.3`` with a
-trailing newline passed it and failed ``is_release_tag`` too. With no ref
-pinned, ``Resolve-LatestTag`` also filtered ``git ls-remote`` output with
-``-match``, so it resolved a ``V9.9.9`` tag that ``resolve_latest_tag`` skips.
+order. The two languages make such copies drift in ways that are easy to miss:
 
-Full unification of the scripts is out of scope. These tests are a drift
-guard over the extractable decision-table constants: they read the scripts and
+* a loose POSIX pattern in ``is_release_tag`` accepts pre-release and malformed
+  tags that the anchored regex of ``Test-ReleaseTag`` rejects, which takes a
+  pinned pre-release down the wrong verify branch;
+* PowerShell's ``-match`` ignores case, so with it ``V1.2.3`` would pass
+  ``Test-ReleaseTag`` and fail ``is_release_tag``, and ``Resolve-LatestTag``
+  would resolve a ``V9.9.9`` tag that ``resolve_latest_tag`` skips;
+* a ``$`` anchor in .NET also matches before a final newline, so ``v1.2.3``
+  with a trailing newline would pass ``Test-ReleaseTag`` alone.
+
+These tests are a drift guard over the decision-table constants that can be
+extracted from the scripts, which stay separate: they read the scripts and
 assert that the SemVer recognition shape, the latest-tag filter, the
 verification-bypass environment variable name, and the source-precedence order
 agree, and that the pairs say the same thing where it matters: the tag gate
@@ -210,11 +210,11 @@ def test_ps1_test_release_tag_matches_case_sensitively(ps1_name: str) -> None:
     with ``-cmatch``.
 
     PowerShell's ``-match`` and ``-imatch`` ignore case, so with either one the
-    ``.ps1`` took ``V1.2.3`` for a release tag while the POSIX ``case`` glob in
-    ``is_release_tag`` rejected it. PowerShell reads operator names without
-    case, so ``-CMatch`` passes too. A ``$`` anchor in place of ``\\z`` also
-    matches before a final newline, so the ``.ps1`` took ``v1.2.3`` with a
-    trailing newline for a release tag.
+    ``.ps1`` would take ``V1.2.3`` for a release tag while the POSIX ``case``
+    glob in ``is_release_tag`` rejects it. PowerShell reads operator names
+    without case, so ``-CMatch`` passes too. A ``$`` anchor in place of ``\\z``
+    also matches before a final newline, so the ``.ps1`` would take ``v1.2.3``
+    with a trailing newline for a release tag.
     """
     function = _ps1_function(SCRIPTS[ps1_name], "Test-ReleaseTag")
     pattern = r"(?i:-cmatch)\s+'" + re.escape(PS1_RELEASE_TAG_REGEX) + "'"
@@ -347,9 +347,9 @@ def test_ps1_resolve_latest_tag_filters_case_sensitively(ps1_name: str) -> None:
     """Each ``.ps1`` ``Resolve-LatestTag`` filters ``git ls-remote`` lines with
     ``-cmatch``.
 
-    With ``-match``, which ignores case, it took a ``V9.9.9`` tag above the
-    newest release for the latest release tag, while the ``sed`` filter in the
-    POSIX ``resolve_latest_tag`` respects case and skipped it.
+    With ``-match``, which ignores case, it would take a ``V9.9.9`` tag above
+    the newest release for the latest release tag, while the ``sed`` filter in
+    the POSIX ``resolve_latest_tag`` respects case and skips it.
     """
     function = _ps1_function(SCRIPTS[ps1_name], "Resolve-LatestTag")
     pattern = r"(?i:-cmatch)\s+'" + re.escape(PS1_LS_REMOTE_TAG_REGEX) + "'"
@@ -543,8 +543,8 @@ def test_strict_semver_tags_are_accepted_by_both_shapes(tag: str) -> None:
 def test_non_release_refs_are_rejected_by_both_shapes(tag: str) -> None:
     """Pre-release, malformed, branch, and SHA refs are rejected by both.
 
-    This is the exact class the original POSIX glob mis-accepted; the reject
-    gates now make install.sh agree with install.ps1's anchored regex.
+    A POSIX glob alone accepts some of them; the reject gates make install.sh
+    agree with install.ps1's anchored regex.
     """
     assert not _sh_is_release_tag(tag), f"install.sh shape wrongly accepts {tag}"
     assert not PS1_RELEASE_TAG_MODEL.fullmatch(tag), (
@@ -598,7 +598,7 @@ def test_source_precedence_order_agrees() -> None:
     """Both installers resolve the source in the same three-tier precedence.
 
     Tier 1 APOTHEM_SOURCE (explicit local tree), tier 2 a surrounding local
-    checkout, tier 3 a git clone of APOTHEM_REPO. The order is load-bearing: it
+    checkout, tier 3 a git clone of APOTHEM_REPO. The order matters: it
     decides whether signature verification runs (only tier 3 fetches). Assert
     the ordering by the first-appearance index of each tier's marker token in
     both scripts.
@@ -620,8 +620,7 @@ def test_both_installers_share_the_bypass_and_source_env_surface() -> None:
     """The env-var trust surface is identical across the pair.
 
     Guards against one script gaining or losing a trust-relevant environment
-    override without its sibling. The set is small and load-bearing; a
-    divergence is a parity finding.
+    override without its sibling. A divergence is a parity finding.
     """
     trust_env_vars = (
         "APOTHEM_REF",
@@ -1259,8 +1258,8 @@ OPERATOR_SHIM = "@echo off\nrem apothem launcher\nC:\\tools\\apothem.exe %*\n"
 @pytest.mark.parametrize("newline", ["\r\n", "\n"], ids=["crlf", "lf"])
 def test_the_uninstaller_recognises_the_shims_install_ps1_writes(newline: str) -> None:
     """uninstall.ps1 removes apothem.cmd only when it is Apothem's: its
-    patterns match the shim install.ps1 writes now and the one older releases
-    wrote, and not an operator's own apothem.cmd."""
+    patterns match the shim install.ps1 writes and the one older releases
+    wrote, and not a user's own apothem.cmd."""
     uninstall = (INSTALLER / "uninstall.ps1").read_text(encoding="utf-8")
     block = re.search(
         r"\$ShimIsOurs = (.*?)\r?\n    if \(\$ShimIsOurs\)", uninstall, re.DOTALL
@@ -1352,7 +1351,7 @@ requires_powershell = pytest.mark.skipif(
 )
 
 #: The settings a clone's own git config may hold for an update in place,
-#: in the order every script lists them (the round-2 spec, section 1.1).
+#: in the order every script lists them.
 CLONE_CONFIG_ALLOW: tuple[str, ...] = (
     "core.repositoryformatversion",
     "core.filemode",
@@ -3295,7 +3294,7 @@ def test_a_fresh_clone_writes_its_pack_under_a_long_staging_folder(
     assert "core.longpaths=true" in fetch.group(1).split(), fetch.group(0)
 
 
-# Round 4: a clone's own config, attributes, borrowed objects and untracked
+# A clone's own config, attributes, borrowed objects and untracked
 # source files, checked the same way in both families before any git
 # command reads the clone's objects or runs a filter.
 
@@ -4391,7 +4390,7 @@ def test_a_clone_whose_git_folder_has_a_non_ascii_name_is_checked_in_both(
 ) -> None:
     """git writes paths in UTF-8. Read in the console's code page, the path
     git gives for a git folder named with a non-ASCII letter (a .git file
-    leads to it) is one that does not exist, and the config checks were
+    leads to it) is one that does not exist, and the config checks would be
     skipped. Both families read it as git wrote it and refuse a setting the
     clone's own config may not hold."""
     home_path = tmp_path / "home"
@@ -4422,7 +4421,7 @@ def test_a_changed_gitattributes_in_a_non_ascii_folder_is_refused_in_both(
     """A tracked .gitattributes in a folder named with a non-ASCII letter,
     changed in the work tree to name a filter: read in the console's code
     page, its path is one that does not exist, and the comparison with the
-    committed copy was skipped. Both families read git's listing as UTF-8
+    committed copy would be skipped. Both families read git's listing as UTF-8
     and refuse the changed file."""
     home_path = _work_clone(tmp_path)
     path = "dé/.gitattributes"
@@ -4987,11 +4986,14 @@ def test_a_users_attr_tree_does_not_reach_git_on_a_clone(
 
 
 def _hostile_lazy_fetch_clone(tmp_path: Path, marker: Path) -> Path:
-    """The review's clone: only settings the allow-list used to accept
-    (repository format 1, an extensions.partialclone that git fetch reads
-    as an option, branch.main.remote = .), one blob deleted and its
-    work-tree file touched, so the next git command that reads that file
-    starts a lazy fetch, which runs the planted command."""
+    """Make a clone whose next read of one file runs a planted command.
+
+    Its settings look harmless one by one: repository format 1, an
+    ``extensions.partialclone`` that git fetch reads as an option, and
+    ``branch.main.remote = .``. One blob is deleted and its work-tree file
+    touched, so the next git command that reads that file starts a lazy
+    fetch, which runs the command.
+    """
     upstream = tmp_path / "upstream"
     _git("init", "--quiet", "-b", "main", str(upstream))
     (upstream / "README").write_bytes(b"lazy\n")

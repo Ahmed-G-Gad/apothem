@@ -19,7 +19,7 @@ convention every plan under ``.apothem/plans/`` uses: one dated folder,
 A few small decisions make that up, and the pipeline needs the answer
 without needing the reasoning behind it.
 
-The title precedence is the load-bearing part. A declared frontmatter title
+The order in which titles are tried matters most. A declared frontmatter title
 outranks the rendered H1, because frontmatter is an explicit authoring
 decision while a heading is a rendering detail that may have drifted from
 it. The filename stem is the last resort, because it is the very thing

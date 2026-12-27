@@ -424,7 +424,7 @@ def test_glm_uninstall_keeps_an_earlier_copy_without_an_install_record(
 def test_glm_second_uninstall_keeps_an_earlier_copy_the_operator_placed(
     tmp_path: Path,
 ) -> None:
-    # The first uninstall keeps the operator's file and closes the record, so
+    # The first uninstall keeps the user's file and closes the record, so
     # a second one runs without a record and must keep it too.
     old = _glm_earlier_text()
     project = tmp_path / "project"

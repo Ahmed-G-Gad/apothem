@@ -16,7 +16,7 @@ _HARNESS_NAME: str = "muse_code"
 RELATIVE_TARGET: Path = Path(".agents") / "AGENTS.md"
 
 # The ``.agents/AGENTS.md`` ``sentinel_merge`` anchor is cleaned by the shared
-# driver, which strips only Apothem's managed block (operator prose survives),
+# driver, which strips only Apothem's managed block (user prose survives),
 # deletes an Apothem-only file, and backs the file up under the Apothem backup
 # root. The user-level skills and corpus folders are released through the
 # install ledger: an uninstall removes one only when no other install holds it.

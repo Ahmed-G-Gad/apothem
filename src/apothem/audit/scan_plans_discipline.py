@@ -16,7 +16,7 @@ from ``~``, ``$HOME``, ``${HOME}`` or ``%USERPROFILE%``, or the legacy
 write-intent verbs adjacent to the path (``write to``, ``create at``,
 ``store under``, ``save to``, ``emit at``, ``land at``) as HIGH
 severity; bare references without write intent are flagged at MEDIUM
-because the operator may be using the path as a documentation pointer.
+because the user may be using the path as a documentation pointer.
 
 What this scan excludes. Lines inside fenced code blocks (which
 document, rather than direct, the path). Files explicitly classified

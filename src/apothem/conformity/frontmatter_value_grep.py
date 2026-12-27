@@ -177,8 +177,8 @@ def _extract_frontmatter(content: str) -> str | None:
     blank lines plus one optional HTML-comment banner before the opening
     ``---`` delimiter, then return the text between the opening and the next
     ``---`` line. The governed cohorts place frontmatter first; the optional
-    leading-comment tolerance keeps the extractor robust to the
-    banner-then-frontmatter ordering some surfaces use.
+    leading comment serves the files that put a banner above their
+    frontmatter.
     """
     lines = content.splitlines()
     index = 0

@@ -2,7 +2,7 @@
 
 OpenCode combines every file its ``instructions`` list resolves to into every
 session (https://opencode.ai/docs/instructions/, retrieved 2026-12-22). The list
-therefore names the profile document (the operator's identity and
+therefore names the profile document (the user's identity and
 preferences, and where Apothem's support files are installed) and only the
 rules whose source frontmatter sets ``alwaysApply: true``: the core rules and
 the rule index. OpenCode scopes no rule by path, so every other rule stays
@@ -19,7 +19,7 @@ them (``packages/core/src/config/plugin/instruction.ts:99-112``).
 
 OpenCode 1 and OpenCode 2 read the same folder (see :func:`config_root`). OpenCode
 2 reads the OpenCode 1 shapes this module writes in place, converting them in
-memory; an operator may still convert an MCP server Apothem wrote to OpenCode
+memory; a user may still convert an MCP server Apothem wrote to OpenCode
 2's own shape, which :func:`relocated_entries` accounts for.
 """
 
@@ -72,12 +72,12 @@ def config_root() -> Path:
     :func:`_default_spellings`); otherwise the folder is ``~/.config/opencode``
     as spelled, not resolved, so the write guard sees a link at ``~/.config``
     and the spelling stays the same when the link is replaced by a folder. An
-    ``XDG_CONFIG_HOME`` spelled outside the home is the operator naming the
+    ``XDG_CONFIG_HOME`` spelled outside the home is the user naming the
     folder, and is used resolved even when it is the folder ``~/.config``
     leads to. Any other ``XDG_CONFIG_HOME`` is used resolved, unless it is
     spelled inside the home and resolves outside it: it is then kept as
     spelled, so the install is refused rather than led out of the home
-    through a link the operator did not name.
+    through a link the user did not name.
 
     Status, doctor, list and verify call it, so once the home folder is
     known it does not raise: a link loop (``RuntimeError`` on Python
@@ -320,7 +320,7 @@ def profile_document_instruction(root: Path | None = None) -> str:
 
     The install projects the shared profile into
     ``<harness root>/apothem/rules/00-apothem-profile.md``; OpenCode reads no
-    other file Apothem writes for it, so without this entry the operator's
+    other file Apothem writes for it, so without this entry the user's
     identity, preferences and the support-file locations never reach it.
     *root* defaults to :func:`config_root`.
     """
@@ -388,9 +388,9 @@ def retired_entries(profile: dict[str, Any]) -> tuple[OwnedEntry, ...]:
     later ones listed every ``alwaysApply`` rule by path, among them the
     :data:`RETIRED_ALWAYS_ON_RULES` this release leaves to the rule index. An
     install, update or uninstall over such a config removes those entries; the
-    operator's own ``instructions`` entries are kept. A config whose install
-    record predates ownership recording cannot tell the retired paths from an
-    operator's own, so this list is what removes them. It also holds the
+    user's own ``instructions`` entries are kept. A config whose install
+    record predates ownership recording cannot tell the retired paths from a
+    user's own, so this list is what removes them. It also holds the
     :func:`respelled_entries`, which :func:`relocated_entries` returns for a
     config whose record does track ownership.
 

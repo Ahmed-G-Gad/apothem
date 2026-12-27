@@ -196,7 +196,7 @@ def test_a_record_that_lacks_the_path_removes_nothing(
     tmp_path: Path, skill: Path
 ) -> None:
     # A record from before the folder was managed, or none at all, must never
-    # let an uninstall delete an operator's same-named folder.
+    # let an uninstall delete a user's same-named folder.
     rules_only = _install("grok_build", tmp_path / "a", tmp_path / "a" / ".cursor")
     removed: list[Path] = []
     gate = _gate(tmp_path / "a")

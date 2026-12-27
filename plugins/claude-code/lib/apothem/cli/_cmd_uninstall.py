@@ -115,7 +115,7 @@ def _refuse_or_confirm(
 
     Raises:
         MaterializationError: When a link leads the install root out of the home.
-        click.Abort: When the operator declines the confirmation.
+        click.Abort: When the user declines the confirmation.
     """
     if not is_project_scope(adapter):
         install_driver_homelink.refuse_link_leaving_home(
@@ -148,7 +148,7 @@ def _remove_leftover_copy(
         still uses it.
 
     Raises:
-        click.Abort: When the operator declines the confirmation.
+        click.Abort: When the user declines the confirmation.
     """
     key = package_key_for_public_id(harness_id)
     path = leftover_copy(key)
@@ -303,7 +303,7 @@ def _print_warnings(
     Under ``--quiet`` a warning prints there only when *loud* (an uninstall
     that did not finish, so the paths its advice is about stay in view) or
     when it names an Apothem marker left in a file: a later install keeps
-    such a marker, and verify fails until the operator changes it, so it is
+    such a marker, and verify fails until the user changes it, so it is
     not informational.
     """
     err = get_error_console(no_color=no_color)
@@ -436,7 +436,7 @@ _UNPROVEN_PATHS = (
 #: What to do first with each file whose warning names a BEGIN marker with no
 #: END after it (``marker_left`` without ``kept_reason`` ``another-block``): an
 #: update keeps that marker and the text after it, so it is safe, but only the
-#: operator clears the marker, by the numbered step each warning gives (it
+#: user clears the marker, by the numbered step each warning gives (it
 #: changes that marker line), and verify fails until then.
 _FIX_STRAY = (
     "fix the {count} file(s) whose warnings name a BEGIN marker with no END "
@@ -450,7 +450,7 @@ _FIX_STRAY = (
 #: leaves a file with two whole blocks as it is (Apothem writes one block per
 #: file), and in a file whose second block shows only once Apothem's is out
 #: (a BEGIN marker above Apothem's block and an END marker below it) it
-#: rewrites Apothem's block and keeps those two marker lines. So the operator
+#: rewrites Apothem's block and keeps those two marker lines. So the user
 #: follows one numbered fix of the file's warning, which changes marker
 #: lines in place (those of each block that is not Apothem's, or every one),
 #: before any update.
@@ -463,7 +463,7 @@ _FIX_ANOTHER = (
 
 #: What to do first with each file whose marker pairs Apothem cannot place
 #: (``kept_reason`` ``unclear-block``): an update leaves such a file as it is,
-#: and verify fails until the operator fixes the marker lines its warning
+#: and verify fails until the user fixes the marker lines its warning
 #: names (each pair and where it reads, each BEGIN marker that starts no pair,
 #: and a numbered fix for each case).
 _FIX_UNCLEAR = (
@@ -505,7 +505,7 @@ _ANOTHER_BLOCK_LINE = (
 
 #: The failure line for files whose marker pairs Apothem cannot place
 #: (``kept_reason`` ``unclear-block``): one of those pairs may be Apothem's
-#: block, so the uninstall stays unfinished until the operator fixes them.
+#: block, so the uninstall stays unfinished until the user fixes them.
 _UNCLEAR_BLOCK_LINE = (
     "{count} file(s) hold marker lines Apothem cannot tell from your text, so "
     "Apothem left them as they are; fix the marker lines each warning names, "
@@ -564,7 +564,7 @@ def _kept_lines(
     update; when a warning names a file with an Apothem marker the uninstall
     left, that step says to fix the file first (:func:`_marker_fix`). Then a
     line for the files with two different marked blocks, and one for the
-    files with marker pairs Apothem cannot place: the operator fixes each by
+    files with marker pairs Apothem cannot place: the user fixes each by
     hand, then runs the uninstall again.
     """
     update = inline_command("update", harness=harness_id, project=project)
@@ -738,14 +738,14 @@ def _report_run(
     if detail:
         summary["detail"] = detail
     removed = any(result.outcome == "updated" for result in run.results)
-    # Each of these stays until the operator acts, so a retry that removes
+    # Each of these stays until the user acts, so a retry that removes
     # nothing more is graded as the first run was.
     waiting = _waiting(run, blocked, earlier)
     return [summary, *_step_rows(harness_id, run)], waiting or removed
 
 
 def _waiting(run: MaterializationRun, blocked: Counter[str], earlier: int) -> bool:
-    """Return True when *run* kept paths that stay until the operator acts.
+    """Return True when *run* kept paths that stay until the user acts.
 
     A link that keeps installed paths in place, paths no record shows are
     Apothem's, a file with two different marked blocks, or a file with marker

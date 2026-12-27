@@ -88,7 +88,7 @@ def listed_in(config: Path, key: str) -> list[object] | None:
 
 
 def auto_load_left_to_operator(output_path: Path) -> bool:
-    """Return True when only the operator can add the ``skills.auto_load`` entry.
+    """Return True when only the user can add the ``skills.auto_load`` entry.
 
     That is a ``config.yaml`` with comments, which a rewrite would lose, that
     lists the skills directory but not the disciplines skill. The skills load
@@ -140,7 +140,7 @@ def _render(profile: dict[str, Any], skills: str, auto_load: list[Any] | None) -
     ``skills.create_dir``, then ``external_dirs``). A skill of the same name in
     an earlier location hides the Apothem copy, and Hermes logs it as shadowed;
     the adapter writes into no earlier location.
-    The entry goes after the operator's own ``external_dirs`` entries and is the
+    The entry goes after the user's own ``external_dirs`` entries and is the
     only one an uninstall removes. *auto_load* is rendered as
     ``skills.auto_load`` the same way; ``None`` leaves the key out.
 
@@ -148,7 +148,7 @@ def _render(profile: dict[str, Any], skills: str, auto_load: list[Any] | None) -
     map Hermes reads its MCP servers from. (``auxiliary.mcp`` is a different
     setting: the auxiliary model Hermes uses for MCP tool dispatch.)
     Apothem does NOT author ``skills.config`` — per the convention pin that key
-    stores per-skill settings the operator owns. Apothem's other shared cohorts
+    stores per-skill settings the user owns. Apothem's other shared cohorts
     land under ``.apothem/support/`` in the harness root (support subtree) and the profile
     reaches Hermes through the projected managed-block document. Returns a YAML
     string ready to be written to ``output_path``.

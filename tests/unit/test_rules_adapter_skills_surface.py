@@ -89,7 +89,7 @@ def test_manifest_has_the_four_user_level_entries_before_the_project_anchor(
         ("templates/", "merge_tree_entries", "${USER_HOME}/.config/apothem/templates/"),
     ]
     assert all(e.ownership_class == "apothem-owned" for e in user)
-    # D19: the user-level steps run first, so a failure writing the user home
+    # The user-level steps run first, so a failure writing the user home
     # aborts the install before anything in the project changes.
     assert install[: len(user)] == user
     anchors = [e for e in install[len(user) :] if e.mode not in AGENT_EMITTERS]
@@ -171,7 +171,7 @@ def test_anchor_template_names_the_skills_folder_and_no_longer_says_rules_only(
     assert "`~/.config/apothem/`" in text
     assert "installed beside it" not in text
     assert "are not installed here" not in text
-    # The anchor loads every session, so its operator note is one sentence
+    # The anchor loads every session, so its user note is one sentence
     # naming install and uninstall; the harness page documents verify.
     assert f"apothem uninstall --harness {public_id}" in text
 

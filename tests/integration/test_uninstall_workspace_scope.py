@@ -1,13 +1,13 @@
 """Install then uninstall reverses the data stores where the install wrote them.
 
-The memory, contexts, and learning stores, and the operator ``plans/`` tree,
+The memory, contexts, and learning stores, and the user ``plans/`` tree,
 live under the shared working directory the profile's ``workspace`` block
 resolves to. Install records that resolved home on its ledger record, and
 uninstall and rollback reverse the stores at the recorded home. These tests
 install and uninstall through real adapters with a temporary user home, under a
 user-home scope and under a custom ``directory_name``, and check that the
 stores are backed up and removed while ``plans/`` survives. A default-profile
-case pins the unchanged behavior.
+case pins the default location.
 """
 
 from __future__ import annotations
@@ -125,7 +125,7 @@ def test_uninstall_reverses_stores_where_install_wrote_them(
     home: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Arrange: install through the adapter, then seed operator state in the
+    # Arrange: install through the adapter, then seed user state in the
     # shared home and a plan suite under its plans/ tree.
     install_root = tmp_path / ("project" if scope == "project" else "root")
     install_root.mkdir(parents=True, exist_ok=True)
@@ -153,7 +153,7 @@ def test_uninstall_reverses_stores_where_install_wrote_them(
     adapter.uninstall(**uninstall_kwargs)
 
     # Assert: the stores are removed from the home they were written to, the
-    # operator record is backed up before removal, and plans/ survives intact.
+    # user record is backed up before removal, and plans/ survives intact.
     assert not stores.memory.exists()
     assert not stores.contexts.exists()
     assert not stores.learning.exists()

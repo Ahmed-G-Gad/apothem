@@ -18,11 +18,11 @@
 #                      folded into a sentinel-delimited managed block,
 #                      `native_hooks` for the one hook-registration JSON file
 #                      Apothem owns in a harness's hooks folder (its hooks are
-#                      told apart from the operator's by the dispatcher their
-#                      command runs, and the operator's stay),
+#                      told apart from the user's by the dispatcher their
+#                      command runs, and the user's stay),
 #                      `replace_tree` for an exact Apothem-owned directory,
 #                      `merge_tree_entries` for discovery dirs that may also
-#                      contain operator files, or a harness-specific
+#                      contain user files, or a harness-specific
 #                      conversion mode such as `codex_agents`) and an
 #                      `ownership_class` field that selects the preserve-first
 #                      write strategy independent of `mode`
@@ -48,7 +48,7 @@
 #                      token, since an install-specific rendering has no
 #                      fixed digest. tests/unit/test_template_digests.py
 #                      fails when a released template is not accounted for.
-#                      `${PROJECT_ROOT}` is the operator-supplied project
+#                      `${PROJECT_ROOT}` is the user-supplied project
 #                      root, and `${USER_HOME}` is the user home.
 #                      A `${USER_HOME}` target is a user-level folder, shared
 #                      by every install that names it: it is limited to a
@@ -119,7 +119,7 @@ version: 1
 harnesses:
 
   claude_code:
-    # Claude Code native user-scope surfaces. Directories that operators may
+    # Claude Code native user-scope surfaces. Directories that users may
     # also author in are merged child-by-child; settings.json is JSON-merged.
     install:
       - source: "harnesses/claude_code/templates/settings.json"
@@ -232,7 +232,7 @@ harnesses:
     # (`render.py`, standalone stdlib script) and its statusline config
     # snippet (`conformity.json`, whose command points at the installed
     # renderer via the `${HARNESS_ROOT}` token) propagate alongside the
-    # operator-readable Markdown (`statusline.md`).
+    # user-readable Markdown (`statusline.md`).
     # A command and a skill that share a name would both author
     # skills/<name>/SKILL.md here, because command_skills renders commands/
     # into the same skills/ directory the skills/ tree writes.
@@ -463,7 +463,7 @@ harnesses:
     # pretending to be a Gemini-native rules primitive.
     # The adapter at
     # src/apothem/harnesses/gemini_cli/ opts into the project-scope
-    # contract (requires_project = True) and supplies the operator-
+    # contract (requires_project = True) and supplies the user-
     # supplied --project value via the project-scope CLI plumbing; manifest
     # entries use ${PROJECT_ROOT} rather than ${HARNESS_ROOT}.
     install:
@@ -522,18 +522,18 @@ harnesses:
     # separate from Apothem's single-file project bootstrap.
     # The adapter at src/apothem/harnesses/github_copilot/ opts into the
     # project-scope contract (requires_project = True) and supplies the
-    # operator-supplied --project value via the project-scope CLI plumbing.
+    # user-supplied --project value via the project-scope CLI plumbing.
     # Skills and command skills install at the shared user-level skills folder
     # ~/.agents/skills/ (Copilot reads it; vendor docs at
     # https://docs.github.com/en/copilot/concepts/customizations/agent-skills),
     # and the rules and templates corpus they cite at ~/.config/apothem/. Those
     # user-level entries come first, so a failure writing the user home aborts
     # the install before the project file changes.
-    # profile_position: first puts the operator's shared-profile block ahead
+    # profile_position: first puts the user's shared-profile block ahead
     # of the governance text: GitHub's code-review guidance says shorter
     # instruction files are more likely to be fully processed
     # (docs.github.com/en/copilot/tutorials/customize-code-review, retrieved
-    # 2026-10-03), so the operator-specific part leads.
+    # 2026-10-03), so the user-specific part leads.
     install:
       # User-level entries run first, so a failure writing the user home
       # aborts the install before anything in the project changes.
@@ -565,7 +565,7 @@ harnesses:
       # are folded into the allowlist; Copilot has no deny key), one
       # .agent.md file per agent. The folder is committed with the repository and
       # is read by the cloud agent and by teammates, not only by this machine.
-      # A same-named file the operator wrote is backed up first. Project scope
+      # A same-named file the user wrote is backed up first. Project scope
       # only: ~/.copilot/agents/ is a possible user-level follow-up.
       # TODO(clarify): whether Copilot prefers .github/agents over .claude/agents
       # when both hold an agent of the same name.
@@ -576,8 +576,8 @@ harnesses:
       # Copilot runs hooks from the JSON files in <project>/.github/hooks/ (CLI,
       # cloud agent and VS Code), https://docs.github.com/en/copilot/reference/hooks-reference
       # (retrieved 2026-10-28). native_hooks writes one Apothem-owned file there,
-      # apothem.json, and no other: an operator's own hook files in the folder are
-      # never read or changed, and an entry an operator added to apothem.json is
+      # apothem.json, and no other: a user's own hook files in the folder are
+      # never read or changed, and an entry a user added to apothem.json is
       # kept (the entries Apothem wrote are told apart by the dispatcher path in
       # their command, which holds with or without an install record). The file
       # registers three camelCase events: sessionStart and postToolUse, whose
@@ -622,13 +622,13 @@ harnesses:
     # PREFERRED workspace-rules surface, which TAKES PRECEDENCE over the retained
     # backward-compat fallback at <project>/.windsurf/rules/*.md. Apothem writes
     # the canonical target into .devin/rules/ so the merged rules file is never
-    # silently shadowed by any .devin/rules/ content the operator already keeps.
+    # silently shadowed by any .devin/rules/ content the user already keeps.
     # The legacy single-file .windsurfrules target stays excluded. Windsurf /
-    # Devin workflows (<project>/.windsurf/workflows/) are operator-authored;
+    # Devin workflows (<project>/.windsurf/workflows/) are user-authored;
     # memories (~/.codeium/windsurf/memories/) are machine-local; both are out
     # of Apothem's adapter scope. The harness slug stays "windsurf". The adapter
     # at src/apothem/harnesses/windsurf/ opts into the project-scope contract
-    # (requires_project = True) and supplies the operator-supplied --project
+    # (requires_project = True) and supplies the user-supplied --project
     # value via the project-scope CLI plumbing. Skills and command skills
     # install at the shared user-level skills folder ~/.agents/skills/ (vendor
     # docs at https://docs.devin.ai/desktop/devin-local/customizations#skill-scopes)
@@ -666,7 +666,7 @@ harnesses:
       # held back, because the allowed-tools names for web tools are
       # undocumented; no release shipped a Windsurf agents entry, so there is
       # nothing to retire. Custom subagents are experimental and sit behind the
-      # Subagents (Preview) setting. A same-named file the operator wrote is
+      # Subagents (Preview) setting. A same-named file the user wrote is
       # backed up first. Project scope only; the shared .agents/agents/ folder,
       # which Devin also reads, stays unwritten.
       # TODO(clarify): the allowed-tools names of Devin's web tools, which values
@@ -686,7 +686,7 @@ harnesses:
       # gitignored, never the shared config.json or the .claude/ settings the
       # Claude Code install uses: each command names the install-resolved
       # interpreter and the project path, which are machine-specific. The
-      # template is key-merged by the Claude-shaped hook merge: an operator's own
+      # template is key-merged by the Claude-shaped hook merge: a user's own
       # hooks and keys stay, Apothem's handlers are told apart by the dispatcher
       # path in their command, and an uninstall removes only those. Only the two
       # events whose additionalContext Devin hands to the model are registered,
@@ -743,13 +743,13 @@ harnesses:
     # with alwaysApply: true in full (agents-window/rules,
     # features/project-rules), so no .grok/rules/ copy is written. The adapter at
     # src/apothem/harnesses/grok_build/ opts into the project-scope contract
-    # (requires_project = True) and supplies the operator-supplied --project
+    # (requires_project = True) and supplies the user-supplied --project
     # value via the project-scope CLI plumbing; the manifest entry uses
     # ${PROJECT_ROOT} rather than ${HARNESS_ROOT}. Skills and command skills
     # install at ~/.agents/skills/, the one skills folder both apps read
     # (agents-window/skills), and the rules and templates corpus at
     # ~/.config/apothem/, ahead of the project rule. MCP servers stay the
-    # operator's: .cursor/mcp.json, which both apps read, and the terminal app's
+    # user's: .cursor/mcp.json, which both apps read, and the terminal app's
     # [mcp_servers] table in ~/.grok/config.toml (agents-window/mcp).
     install:
       # User-level entries run first, so a failure writing the user home
@@ -783,7 +783,7 @@ harnesses:
       # app also reads .grok/agents/ while its third-party import switch is on,
       # and keeps the .cursor/ copy on a name clash, so it shows each agent
       # once; a native .cursor/agents/ file also wins over the same name in
-      # .claude/agents/. A same-named file the operator wrote is backed up first.
+      # .claude/agents/. A same-named file the user wrote is backed up first.
       # TODO(clarify): the terminal app's own pages name .grok/agents/ but not
       # the file format or keys it reads; the desktop page gives the format for
       # that folder (a Markdown file with YAML frontmatter).
@@ -801,8 +801,8 @@ harnesses:
       # 2026-12-21), and the terminal app reads that file too, accepting its
       # camelCase event names (https://docs.grok.com/build/features/hooks), so no
       # .grok/hooks/ file is written. It is the one project hook file, so it is
-      # the operator's: native_hooks merges into it without the matcher nesting
-      # of a Claude settings file, keeps the operator's entries and other keys
+      # the user's: native_hooks merges into it without the matcher nesting
+      # of a Claude settings file, keeps the user's entries and other keys
       # ahead of Apothem's, tells Apothem's entries apart by the dispatcher path
       # in their command (which holds with or without an install record), and
       # refuses a file it would have to damage (JSON with comments, or not a hook
@@ -882,7 +882,7 @@ harnesses:
     # commands and subagents are plugin code with no Markdown file surface, so
     # the helper definitions and hook helpers are support material under
     # ${HARNESS_ROOT}/.apothem/support/, named by the AGENTS.md block. The MCP
-    # rows in cordis.patch.yml stay the operator's. The user-level entries come
+    # rows in cordis.patch.yml stay the user's. The user-level entries come
     # first: a failure writing the user home then aborts the install before
     # $DSH_HOME changes.
     install:
@@ -1100,7 +1100,7 @@ harnesses:
     # path in the bootstrap-extra-files hook entry. The workspace rules files
     # (<workspace>/apothem/AGENTS.md) are written by rules_file.py, not here.
     # Commands and skills land under the Apothem support subtree; OpenClaw's
-    # agents.defaults.skills is a name allowlist the operator owns, so no key is
+    # agents.defaults.skills is a name allowlist the user owns, so no key is
     # authored there.
     install:
       - source: "commands/"
@@ -1152,7 +1152,7 @@ harnesses:
     # https://moonshotai.github.io/kimi-code/en/customization/agents,
     # snapshot-date 2026-10-03) and keeps project configuration under
     # <project>/.kimi-code/. Apothem writes its governance surface into
-    # AGENTS.md as a sentinel-delimited managed block (operator prose outside
+    # AGENTS.md as a sentinel-delimited managed block (user prose outside
     # the sentinels is preserved). Skills and command skills install at the
     # native project skills directory <project>/.kimi-code/skills/ (vendor
     # docs at https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html,
@@ -1197,7 +1197,7 @@ harnesses:
       # matches (WebFetch becomes FetchURL, TodoWrite becomes TodoList), one
       # <name>.md per agent; it never writes override, model or subagents.
       # Earlier releases kept the agents in the support tree, which the
-      # stale-sweep below retires. A same-named file the operator wrote is
+      # stale-sweep below retires. A same-named file the user wrote is
       # backed up first.
       # TODO(clarify): the Kimi Code changelog of 2026-10-25 says it launches
       # sub-agents only when delegation is requested, while the agents page says
@@ -1295,7 +1295,7 @@ harnesses:
     # (https://www.codebuddy.ai/docs/cli/memory, section "Modular Rules with
     # .codebuddy/rules/"), and the IDE Rules page
     # (https://www.codebuddy.ai/docs/ide/User-guide/Rules). The adapter writes
-    # a dedicated apothem-rules.md file so operator-authored rules are never
+    # a dedicated apothem-rules.md file so user-authored rules are never
     # clobbered. CodeBuddy's CODEBUDDY.md memory file and the committed
     # .codebuddy/settings.json (permissions/MCP) are operator-owned and out
     # of Apothem's adapter scope; the hooks go in the uncommitted
@@ -1333,7 +1333,7 @@ harnesses:
       # (https://www.codebuddy.ai/docs/cli/sub-agents, retrieved 2026-10-27).
       # codebuddy_agents writes each agent with the keys CodeBuddy documents
       # (name, description, tools, disallowedTools, maxTurns), one file per
-      # agent. A same-named file the operator wrote is backed up first.
+      # agent. A same-named file the user wrote is backed up first.
       - source: "agents/"
         target: "${PROJECT_ROOT}/.codebuddy/agents/"
         mode: codebuddy_agents
@@ -1346,13 +1346,13 @@ harnesses:
       # <project>/.codebuddy/settings.local.json, never the committed
       # settings.json, because each command names the install-resolved
       # interpreter and the project path, which are machine-specific. The
-      # template is key-merged: an operator's own hooks and keys stay, Apothem's
+      # template is key-merged: a user's own hooks and keys stay, Apothem's
       # handlers are told apart by the dispatcher path in their command, and an
       # uninstall removes only those. Only the two events whose output CodeBuddy
       # hands to the model are registered (SessionStart and PostToolUse): the
       # hooks page documents no additionalContext for PreToolUse, so the
       # PreToolUse guards are not registered. CodeBuddy does not hot-load a
-      # settings file edited from outside: the operator restarts it and
+      # settings file edited from outside: the user restarts it and
       # reviews the entries in the /hooks panel (the install prints that note).
       # TODO(clarify): this is the first support tree directly under the
       # project's .apothem/ (Kimi Code and Gemini CLI nest theirs under their own
@@ -1387,7 +1387,7 @@ harnesses:
     # Kiro's canonical steering surface is the project-scope Markdown format
     # at <project>/.kiro/steering/*.md (per https://kiro.dev/docs/steering/).
     # The adapter writes a dedicated apothem-rules.md steering file and never
-    # clobbers Kiro's operator-authored foundation files (product.md, tech.md,
+    # clobbers Kiro's user-authored foundation files (product.md, tech.md,
     # structure.md) or the .kiro/specs/ surface. The adapter at
     # src/apothem/harnesses/kiro/ opts into the project-scope contract
     # (requires_project = True). Skills and command skills install at Kiro's
@@ -1426,9 +1426,9 @@ harnesses:
       # excludedTools, resources, mcpServers, hooks or the CLI 2.x allowedTools.
       # No release shipped a Kiro agents entry (v1.0.1 to v1.4.0), so there is
       # nothing to retire and the stale-sweep list stays empty. A same-named file
-      # the operator wrote is backed up first. Project scope only: the user folder
+      # the user wrote is backed up first. Project scope only: the user folder
       # ~/.kiro/agents/ stays unwritten. A V3 interactive CLI session loads
-      # project agents only after the operator trusts the folder (CLI 2.33).
+      # project agents only after the user trusts the folder (CLI 2.33).
       # The Built-in tools page (https://kiro.dev/docs/tools/, read 2026-10-28)
       # lists grep_search and file_search, the CLI 2.x grep and glob, under the
       # read tag, so Grep and Glob map to it.
@@ -1441,8 +1441,8 @@ harnesses:
       # Kiro runs hooks from the JSON files in <project>/.kiro/hooks/ (version v1,
       # several hooks per file; IDE 1.0 and CLI V3), https://kiro.dev/docs/hooks/
       # (retrieved 2026-10-28). native_hooks writes one Apothem-owned file there,
-      # apothem.json, and no other: an operator's own hook files in the folder are
-      # never read or changed, and a hook an operator added to apothem.json is
+      # apothem.json, and no other: a user's own hook files in the folder are
+      # never read or changed, and a hook a user added to apothem.json is
       # kept (the hooks Apothem wrote are told apart by the dispatcher path in their
       # command, which holds with or without an install record). The file registers
       # SessionStart and PostCompact: Kiro adds a command's stdout to the context
@@ -1608,7 +1608,7 @@ harnesses:
     # base URL (https://api.z.ai/api/anthropic), the OpenAI Chat Completions
     # base URL (https://api.z.ai/api/coding/paas/v4), the OpenAI Responses base
     # URL (https://api.z.ai/api/v1), an auth-token placeholder, and
-    # operator-configurable model-mapping placeholders. No coding-agent cohort
+    # user-configurable model-mapping placeholders. No coding-agent cohort
     # is materialized because a model backend exposes none — and, critically,
     # GLM carries NO projected shared-profile managed block (no rules, no
     # opted-in behaviors): a model backend is not rule-bearing, so there is no

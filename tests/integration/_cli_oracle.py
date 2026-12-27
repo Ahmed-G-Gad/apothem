@@ -1,4 +1,4 @@
-"""Behavior-diff oracle for the cli/__init__.py decomposition (DX-2 support).
+"""Behavior-diff oracle for the cli/__init__.py decomposition.
 
 Deterministic, byte-reproducible capture of the whole CLI surface's observable
 behavior across a fixed invocation matrix, normalized so the corpus is identical
@@ -14,7 +14,7 @@ per-invocation scratch home, ``Path.home`` is patched, and
 ``install_driver.BACKUP_ROOT`` / ``install_ledger.STATE_ROOT`` point into the
 scratch tree, so ``status`` / ``verify`` / ``diff`` / ``doctor`` /
 ``harnesses list`` see an empty, deterministic world independent of the
-operator's real ``~/.claude`` / ``~/.apothem`` / ``$HOME``. The tool-presence
+user's real ``~/.claude`` / ``~/.apothem`` / ``$HOME``. The tool-presence
 probe runs against a fixed environment (an empty ``PATH`` folder and app-data
 folders in the scratch home), so no tool on the machine shows. The Rich render
 width is pinned via ``COLUMNS`` so table columns never truncate a path on the
@@ -213,7 +213,7 @@ def _pinned_rich_rendering(home: Path) -> Iterator[None]:
       tokenizes the output, so the real scratch-home length (the machine's
       temp directory and user name) sets the padding of every row. Each
       ``str`` cell is tokenized as it is added, so Rich measures the text the
-      golden stores and the column geometry no longer depends on the machine.
+      golden stores and the column geometry does not depend on the machine.
 
     The terminal and color decision is pinned separately by ``TTY_COMPATIBLE``
     in :func:`_isolated_home`. Both patches are restored on exit.
@@ -346,14 +346,14 @@ def _isolated_home() -> Iterator[Path]:
         os.environ["COLUMNS"] = "1000"
         os.environ["LINES"] = "50"
         # Rich treats stdout as a terminal, and writes ANSI color codes into
-        # the capture, when the operator's shell exports FORCE_COLOR.
+        # the capture, when the user's shell exports FORCE_COLOR.
         # TTY_COMPATIBLE=0 outranks FORCE_COLOR, so the capture is plain text.
         os.environ["TTY_COMPATIBLE"] = "0"
         # The codex adapter reads its home from CODEX_HOME before Path.home(),
-        # so an operator's own Codex setup would otherwise show in
+        # so a user's own Codex setup would otherwise show in
         # `harnesses list`, `doctor` and `status`.
         os.environ.pop("CODEX_HOME", None)
-        # An operator's OPENCODE_CONFIG_DIR would add an OpenCode install note.
+        # A user's OPENCODE_CONFIG_DIR would add an OpenCode install note.
         os.environ.pop("OPENCODE_CONFIG_DIR", None)
         os.environ.pop("CLAUDE_CONFIG_DIR", None)
         # The default Hermes home differs on Windows, and `harnesses list` shows

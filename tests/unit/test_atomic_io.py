@@ -55,7 +55,7 @@ def test_write_is_atomic_replace_not_truncation(tmp_path: Path) -> None:
     sys.platform == "win32", reason="POSIX permission bits; Windows chmod is limited"
 )
 def test_replace_preserves_existing_target_mode(tmp_path: Path) -> None:
-    # An operator-chosen mode on an existing target survives the rewrite;
+    # A user-chosen mode on an existing target survives the rewrite;
     # mkstemp's private 0o600 must not silently clobber it.
     target = tmp_path / "file.txt"
     target.write_bytes(b"OLD")

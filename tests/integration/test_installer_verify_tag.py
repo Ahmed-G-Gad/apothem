@@ -404,7 +404,7 @@ def _run_installer_ps1(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
 
 
 def _prepare_update(env: dict[str, str]) -> None:
-    """Give an updater what a prior install leaves behind.
+    """Give an updater what an install leaves behind.
 
     The updaters re-check-out an existing clone at APOTHEM_HOME, so this
     clones the fixture there.
@@ -1321,7 +1321,7 @@ def test_an_update_checks_out_the_tag_not_a_branch_of_the_same_name(
 def _wrap_git(env: dict[str, str], after_checkout: str) -> None:
     """Put a git wrapper first on the scripts' PATH that runs the real git
     and, after a checkout succeeds, runs AFTER_CHECKOUT (sh, with $real
-    naming the real git). The clone's own hooks no longer run during an
+    naming the real git). The clone's own hooks do not run during an
     update, so this stands in for a hook that changes the checkout."""
     real = shutil.which("git", path=env["PATH"])
     assert real is not None
@@ -2091,7 +2091,7 @@ def test_a_clone_of_something_else_is_not_updated(tmp_path: Path, script: Path) 
     assert (home / "notes.txt").read_text(encoding="utf-8") == "mine\n"
 
 
-# --- settings the clone's own check used to miss, and the inherited git config
+# Settings a check of the clone alone can miss, and the inherited git config
 
 
 def _program(path: Path, body: str) -> Path:
@@ -2314,9 +2314,9 @@ def test_an_inherited_config_file_variable_is_ignored(
 def test_git_config_in_the_environment_cannot_hide_the_clones_settings(
     tmp_path: Path, script: Path
 ) -> None:
-    """GIT_CONFIG made `git config --local` fail ("only one config file at
-    a time"), which hid the clone's own settings from the check. The check
-    now reads each file with `git config --file`, which GIT_CONFIG does not
+    """GIT_CONFIG makes `git config --local` fail ("only one config file at
+    a time"), which would hide the clone's own settings from the check. The
+    check reads each file with `git config --file`, which GIT_CONFIG does not
     change, so a gpg.program in the clone's config is still refused and
     never runs. That the scripts also clear GIT_CONFIG is guarded by
     test_every_script_clears_the_git_environment_and_checks_the_repo in

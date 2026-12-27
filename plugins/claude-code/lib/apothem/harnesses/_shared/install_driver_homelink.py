@@ -3,7 +3,7 @@
 The write guard (:mod:`.install_driver_pathsafety`) checks each target below
 an install root. This module checks the folders above the root: a link there
 that leads out of the home stops an install, update, uninstall or rollback
-before anything is written, unless the operator named the folder outside the
+before anything is written, unless the user named the folder outside the
 home by its own path. It also builds the refusal texts the CLI shows, and
 refuses an install root as wide as the home itself.
 """
@@ -66,7 +66,7 @@ def _spelled_inside_home(path: Path) -> bool:
 def _link_leaving_home(root: Path) -> Path | None:
     """Return the link that leads *root*, spelled inside the home, out of it.
 
-    ``None`` when *root* is spelled outside the home (the operator named that
+    ``None`` when *root* is spelled outside the home (the user named that
     folder, through ``XDG_CONFIG_HOME`` or ``CODEX_HOME``), when it stays
     inside the home once resolved, or when no link sits between it and the
     home (a bind mount or a macOS firmlink naming the home another way leads

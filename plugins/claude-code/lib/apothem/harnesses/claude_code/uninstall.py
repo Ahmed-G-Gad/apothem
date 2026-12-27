@@ -23,9 +23,9 @@ def uninstall(output_path: Path) -> install_driver.MaterializationRun:
     :func:`apothem.harnesses.claude_code.plugin.uninstall`).
 
     ``settings.json`` is an operator-owned ``write_text`` manifest target, so the
-    shared driver removes only Apothem's keys and hook handlers (operator-added
+    shared driver removes only Apothem's keys and hook handlers (user-added
     permissions, keys, and non-Apothem hooks survive) and deletes the file only
-    when nothing operator-authored remains. The pre-mutation file is copied into
+    when nothing user-authored remains. The pre-mutation file is copied into
     the Apothem backup root — no whole-file ``.bak`` sibling is left beside it.
     The bare skills, agents and output styles earlier releases wrote are
     walked too, through the manifest's ``retired`` entries. Every backup the

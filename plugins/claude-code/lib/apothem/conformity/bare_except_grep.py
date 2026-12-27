@@ -5,7 +5,7 @@ Why this enforcement exists. The code-craft rule M13.3 forbids bare
 Caught exceptions are typed and either handled with rationale or
 re-raised with context. The pre-emission gate's mechanical bar 13 (M13 code craft)
 catches both bare-clause shapes and the broad-Exception form (without
-re-raise) and surfaces each occurrence so the operator either narrows
+re-raise) and surfaces each occurrence so the user either narrows
 the type or adds a `raise` so the failure propagates.
 
 Detection strategy. The grep walks Python source for `except:` (no

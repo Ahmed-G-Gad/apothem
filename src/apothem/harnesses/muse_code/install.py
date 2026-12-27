@@ -135,7 +135,7 @@ def _hidden_block_warning(project: Path) -> MaterializationResult | None:
 
 
 def _hiding_warning(project: Path) -> MaterializationResult | None:
-    """Return the warning for an operator file the new Apothem file hides.
+    """Return the warning for a user file the new Apothem file hides.
 
     Returns ``None`` when no file Muse Code checks after ``.agents/AGENTS.md``
     holds text outside an Apothem block.

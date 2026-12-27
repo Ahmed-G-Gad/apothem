@@ -1,9 +1,9 @@
 """Plain output stays line-intact when piped, and help epilogs keep their lines.
 
-Rich falls back to an 80-column width when stdout is not a terminal, so a long
-path in a success message was split across lines, and a copied path failed.
-Click re-flowed every ``--help`` epilog into one paragraph, so the Examples,
-Related commands and Exit codes lists ran together.
+Rich falls back to an 80-column width when stdout is not a terminal, which would
+split a long path in a success message across lines, so a copied path fails.
+Click re-flows a ``--help`` epilog into one paragraph unless told not to, which
+would run the Examples, Related commands and Exit codes lists together.
 """
 
 from __future__ import annotations

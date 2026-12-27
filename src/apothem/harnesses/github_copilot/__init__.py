@@ -1,6 +1,6 @@
 """Apothem harness adapter for github-copilot — project-scope install.
 
-Materializes the Apothem Copilot instructions surface into the operator-
+Materializes the Apothem Copilot instructions surface into the user-
 supplied project root at ``<project>/.github/copilot-instructions.md``,
 the GA repo-wide instructions surface per
 https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot.

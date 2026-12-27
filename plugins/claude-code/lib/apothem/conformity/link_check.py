@@ -6,7 +6,7 @@ Stale internal links (pointing at moved or removed paths) are findings
 per the visual-leverage rule's section 4 staleness clause and per the
 ten-dimension check's dimension 5 (orphanism / staleness). The pre-
 emission gate's mechanical row catches dead internal-path references
-before they leave the operator's hands.
+before they leave the user's hands.
 
 Detection strategy. The validator parses Markdown link syntax
 ``[text](path)`` and ``[text](path#anchor)`` from the input body and
@@ -74,8 +74,8 @@ from apothem.conformity._corpus import SKIP_LINK, leaves_root, lstat_inside
 #   * bare ``dest`` — runs to the first whitespace or closing ``)``.
 # The optional title may be double-quoted, single-quoted, or parenthesised.
 # Capturing both dest forms into the same ``dest`` group (via two named
-# sub-groups reconciled by ``_dest_of``) closes three silent-skip gaps in
-# the prior bare-only pattern: a ``)`` inside an angle-bracketed dest, a
+# sub-groups reconciled by ``_dest_of``) finds three links that a pattern for
+# bare destinations alone skips without a word: a ``)`` inside an angle-bracketed dest, a
 # space inside one, and a single-quoted or parenthesised title. Reference-
 # style links (``[text][label]``) stay out of scope for the baseline pass.
 LINK_RE: Final[re.Pattern[str]] = re.compile(

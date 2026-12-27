@@ -4,7 +4,7 @@ On a case-insensitive filesystem (the macOS default; Windows), a target that
 differs from the allowed root only in case (``~/.Claude`` vs ``~/.claude``)
 resolves to the *same* location and must be classified as inside the root —
 neither falsely rejected as an escape nor used to widen the boundary on a
-case-sensitive volume, where such a variant is a genuinely different directory.
+case-sensitive volume, where such a variant is a different directory.
 
 These tests probe the actual filesystem case-sensitivity and assert the boundary
 check agrees with it, so they pass on case-insensitive and case-sensitive

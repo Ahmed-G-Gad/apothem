@@ -57,10 +57,10 @@ def test_is_plan_suite_path_rejects_non_plan_and_none() -> None:
     orchestrator = _load_orchestrator()
     code_path = Path("/home/user/.claude/src/apothem/conformity/gate.py")
     rule_path = Path("/home/user/.claude/rules/some-rule.md")
-    # A legacy project-local .plans/ path is no longer a recognized plan-suite
-    # path — the sole canonical tree is .apothem/plans/.
+    # A legacy project-local .plans/ path is not a recognized plan-suite path:
+    # the sole canonical tree is .apothem/plans/.
     legacy_path = Path("/home/user/project/.plans/some-suite/PROGRESS.md")
-    # A non-plans child of .apothem (operator data) is not a plan-suite path.
+    # A non-plans child of .apothem (user data) is not a plan-suite path.
     data_path = Path("/home/user/project/.apothem/memory/records.json")
     assert orchestrator._is_plan_suite_path(code_path) is False
     assert orchestrator._is_plan_suite_path(rule_path) is False

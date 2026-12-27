@@ -49,7 +49,7 @@ def test_extract_phase_pointer_truncates_overlong() -> None:
     assert out.endswith("…")
     # The raw (pre-ASCII) form reserves three characters for the ``…`` marker,
     # which ``_ascii_safe`` expands to ``...`` — so the FINAL rendered width is
-    # exactly the char limit, never over it (the prior +2 overshoot is gone).
+    # exactly the char limit, never over it.
     assert len(render._ascii_safe(out)) == render._PHASE_POINTER_CHARLIMIT
 
 
@@ -64,9 +64,9 @@ def test_extract_phase_pointer_absent_returns_none() -> None:
 def _suite_with_phase(tmp_path: Path, *, phase_dir: str, phase_md_body: str) -> Path:
     """Build a one-phase suite tree and return its root.
 
-    Post-conditions: ``<tmp_path>/phases/<phase_dir>/PHASE.md`` holds
-    ``phase_md_body``; no other suite file is created, so a test that
-    exercises an absent-file path stays isolated.
+    ``<tmp_path>/phases/<phase_dir>/PHASE.md`` holds ``phase_md_body``. No
+    other suite file is created, so a test that exercises an absent-file path
+    stays isolated.
     """
     phases = tmp_path / "phases" / phase_dir
     phases.mkdir(parents=True)
@@ -314,8 +314,8 @@ def test_main_never_raises_on_internal_error(
 ) -> None:
     """An internal error renders as a statusline and still exits zero.
 
-    Post-conditions: the shell prompt never breaks on a gather failure; the
-    exception class name is all that surfaces.
+    The shell prompt never breaks on a gather failure; the exception class name
+    is all that surfaces.
     """
 
     def _boom(plans_dir: Path) -> render.StatuslineParts | None:
@@ -387,7 +387,7 @@ def test_resolve_plans_dir_project_local_canonical_when_absent(
 ) -> None:
     # The resolver always points at the sole canonical ``.apothem/plans`` tree,
     # even when nothing exists on disk yet. A legacy ``.plans`` tree is never
-    # resolved — operators upgrade it via ``apothem migrate-workspace``.
+    # resolved — users upgrade it via ``apothem migrate-workspace``.
     """The resolver points at the canonical plans tree.
 
     It does so even when nothing exists on disk yet, and the legacy tree is

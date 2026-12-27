@@ -5,7 +5,7 @@ Propagates the Apothem convention surface into ``$DSH_HOME`` (default
 ``src/apothem/lib/propagation-manifest.yaml``. DeepSeek Harness reads
 ``$DSH_HOME/AGENTS.md`` as the first file of its user-global instruction
 chain, so that file receives the shared profile as a sentinel-delimited
-Apothem managed block, preserving operator prose outside the sentinels.
+Apothem managed block, preserving user prose outside the sentinels.
 Skills, and command prompts wrapped as skills, go to the shared
 ``~/.agents/skills/`` folder, which DeepSeek Harness reads from its shared
 agents root. Subagents and slash commands are plugin code in DeepSeek

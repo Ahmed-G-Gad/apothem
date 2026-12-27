@@ -250,9 +250,9 @@ def editable(config: Path) -> bool:
 def json5_leftovers(config: Path) -> tuple[MaterializationResult, ...]:
     """Return an error naming Apothem's entries left in a JSON5 ``openclaw.json``.
 
-    Uninstall cannot take them out without losing the operator's comments, so
+    Uninstall cannot take them out without losing the user's comments, so
     the shared strip leaves the file alone. Reporting it as an error keeps the
-    install record and tells the operator what to remove by hand before
+    install record and tells the user what to remove by hand before
     running the uninstall again.
 
     Args:
@@ -714,7 +714,7 @@ def used_chars(config: object, workspace: Path, limits: Limits) -> int:
     The six canonical files (each capped at the per-file limit, ``USER.md`` at
     4,000), the ``[MISSING]`` marker OpenClaw puts in for an absent
     ``AGENTS.md``, ``SOUL.md``, ``IDENTITY.md`` or ``BOOTSTRAP.md``, and the
-    operator's extra files from the same hook entry. OpenClaw trims trailing
+    user's extra files from the same hook entry. OpenClaw trims trailing
     whitespace (``trimEnd``) before it counts a file, so counting it here, as
     this does, errs on the side of refusing.
 
@@ -862,14 +862,14 @@ def _stray_reason(path: Path, text: str) -> str:
     *text* is the file as the install would leave it; each marker is named
     by its line in the file as it is (see
     :func:`~apothem.lib.harness_materializer.stray_begins`), where the
-    operator changes it: an install replaces a whole block in place, so the
+    user changes it: an install replaces a whole block in place, so the
     lines below it can move. The steps are those of the fix every other
     warning gives for the file (see
     :func:`~apothem.harnesses._shared.install_driver_steps.stray_fix`): every
     marker line it changes, a BEGIN marker quoted in code included, and the
     closing line it adds for a code block the file ends in, so no BEGIN
     marker that starts no whole block is left once they are done. The old
-    Apothem text below such a marker is the operator's to delete. For a fix
+    Apothem text below such a marker is the user's to delete. For a fix
     with no steps (see
     :attr:`~apothem.harnesses._shared.install_driver_steps.Fix.opener`), the
     text says why instead.
@@ -1181,7 +1181,7 @@ def _retire_one(
         return [named if strict else replace(named, outcome="warning")]
     if result is not None and result.outcome == "warning":
         # Another marked block that is not Apothem's: the file is left as it is.
-        # An install or update retries it once the operator fixed it; only an
+        # An install or update retries it once the user fixed it; only an
         # uninstall says to run itself again.
         if strict or result.detail.get(KEPT_REASON) != ANOTHER_BLOCK:
             return [result]
@@ -1221,7 +1221,7 @@ def retire_earlier_files(
     """Take the managed block out of rules files this run no longer keeps.
 
     Covers a workspace that moved or went away from the config and a file that
-    no longer fits. Only Apothem's block goes (operator text beside it stays);
+    no longer fits. Only Apothem's block goes (user text beside it stays);
     an emptied file is deleted, and its ``apothem/`` folder too when an install
     created it and it is empty. A file reached through a link is left in place
     with a warning, and one whose block could not be taken out is reported and
@@ -1316,7 +1316,7 @@ def apply(
     results.extend(retired)
     if not dry_run:
         # Taking Apothem's block out can leave a BEGIN marker alone above
-        # where it was (a line of the operator's, or what is left of an older
+        # where it was (a line of the user's, or what is left of an older
         # block): the file is named, as an uninstall names it.
         results.extend(stray_begin_warnings(retired, why=RETIRED_WHY))
     return tuple(results)

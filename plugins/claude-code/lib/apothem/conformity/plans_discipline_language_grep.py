@@ -66,12 +66,12 @@ FIXTURE_PATH: Final[str] = "tests/fixtures/plans-discipline.txt"
 # Canonical token set the paraphrase tolerance scores against. Each entry is a
 # tuple of accepted alternatives; the entry counts toward coverage when ANY of
 # its alternatives appears (case-insensitive substring). The tokens capture the
-# directive's load-bearing semantics: the canonical destination, the negative
+# parts of the directive that must survive a rewording: the canonical destination, the negative
 # claim, the global ban, and the non-negotiability frame.
 #
 # The canonical-destination entry is the sole project-local plans location
 # ``<project-root>/.apothem/plans/``; a legacy ``<project-root>/.plans/`` tree
-# is no longer canonical — operators upgrade it via ``apothem migrate-workspace``.
+# is no longer canonical — users upgrade it via ``apothem migrate-workspace``.
 CANONICAL_TOKENS: Final[tuple[tuple[str, ...], ...]] = (
     ("<project-root>/.apothem/plans/",),
     ("~/.codex/",),

@@ -194,7 +194,7 @@ def test_dead_docs_route_fixture_fails() -> None:
     assert any("does-not-exist" in f.destination for f in result.findings)
 
 
-# C5: LINK_RE hardening (angle-bracket dests, single-quoted/paren titles)
+# LINK_RE: angle-bracket destinations, single-quoted and parenthesised titles
 
 
 def test_angle_bracket_destination_resolves(tmp_path: Path) -> None:

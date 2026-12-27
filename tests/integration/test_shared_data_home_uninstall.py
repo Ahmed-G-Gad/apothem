@@ -79,7 +79,7 @@ def test_retains_shared_home_while_another_harness_installed(tmp_path: Path) -> 
 
 
 def test_removes_shared_stores_on_last_harness(tmp_path: Path) -> None:
-    # Arrange: a single harness installed at the root, with an operator record.
+    # Arrange: a single harness installed at the root, with a user record.
     root = tmp_path / "project"
     root.mkdir()
     _materialize_data_surfaces("zed", root)
@@ -121,7 +121,7 @@ def test_removes_shared_stores_when_others_already_uninstalled(
 
 
 def test_plans_dir_is_never_auto_removed(tmp_path: Path) -> None:
-    # Arrange: a last-harness uninstall with an operator plans/ suite present.
+    # Arrange: a last-harness uninstall with a user plans/ suite present.
     root = tmp_path / "project"
     root.mkdir()
     home = resolve_shared_data_home(base=root).ensure()
@@ -136,7 +136,7 @@ def test_plans_dir_is_never_auto_removed(tmp_path: Path) -> None:
     # Act: uninstall the last harness.
     _remove_data_home("zed", root=root, allowed_root=root)
 
-    # Assert: data stores gone, but plans/ — operator state — survives intact.
+    # Assert: data stores gone, but plans/ — user state — survives intact.
     assert not home.memory.exists()
     assert (plan_suite / "PROGRESS.md").read_text(encoding="utf-8") == (
         "operator planning state\n"

@@ -94,8 +94,7 @@ from _scan_lib import (
 _STAGE_LABEL = re.compile(r"\b(?:Phase|Wave|Sprint)\s+\d+[A-Z]?\b")
 
 # Planning-artifact filenames and intra-suite directory tokens. Listed
-# literally because each is itself a load-bearing string the inventory
-# scan never sees in legitimate shipped content.
+# literally, because none of them has a place in shipped content.
 _PLAN_FILE_TOKENS = re.compile(
     r"\b("
     r"PHASE\.md|MASTER-PLAN(?:\.md)?|PROGRESS\.md|PLAN-NOTES(?:\.md)?"

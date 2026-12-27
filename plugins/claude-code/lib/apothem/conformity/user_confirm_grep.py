@@ -2,11 +2,11 @@
 
 Why this enforcement exists. Required-category inquiries (identity, scope
 direction, security, public-surface naming) emit a `<USER-CONFIRM:id=...>`
-placeholder that the operator must resolve before the artifact ships. An
+placeholder that the user must resolve before the artifact ships. An
 unfilled placeholder reaching emission means a required-data inquiry was
 never closed; the artifact would silently bind to fabricated authority data
 the moment it lands. The pre-emission gate's mechanical bar 5 (M5 authority) catches the
-literal placeholder shape so the operator never has to remember.
+literal placeholder shape so the user never has to remember.
 
 Invocation. Two surfaces: as a callable for the orchestrator (`check(content,
 path)`), or as a CLI tool (`python user-confirm-grep.py <file>` / `--stdin`).

@@ -46,7 +46,7 @@ _base_install = make_native_config_install(
 
 
 def _auto_load_warning(output_path: Path) -> list[MaterializationResult]:
-    """Return the warning for a ``skills.auto_load`` entry the operator must add.
+    """Return the warning for a ``skills.auto_load`` entry the user must add.
 
     It is empty unless the install left that entry out (see
     :func:`~apothem.harnesses.hermes.materializer.auto_load_left_to_operator`).

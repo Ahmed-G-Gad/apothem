@@ -78,7 +78,7 @@ def two_projects(
 ) -> tuple[Path, Path, str]:
     """Grok Build installed into two projects, the second one more recently.
 
-    Project A's latest install backs up an operator-edited rules file; project
+    Project A's latest install backs up a user-edited rules file; project
     B then installs three more times, so project A's latest backup set is
     older than the newest sets and a ``--keep 1`` prune reaches past it.
     Returns both projects and project A's edited rules text, which rollback of

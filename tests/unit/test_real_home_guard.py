@@ -172,7 +172,7 @@ import sys
 sys.path.insert(0, os.environ[{_REPO_VARIABLE!r}])
 """
 
-#: The import that used to skip every isolation fixture.
+#: An import of this conftest's names, which must not skip its fixtures.
 _STAR_IMPORT = (
     _REPO_ON_PATH
     + """

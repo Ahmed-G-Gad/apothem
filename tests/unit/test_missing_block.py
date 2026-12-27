@@ -1,9 +1,9 @@
 """verify fails, and names the file, when Apothem's managed block is gone.
 
-A file an install keeps its managed block in is the operator's too, so it can
+A file an install keeps its managed block in is the user's too, so it can
 be there and hold no block: replaced by other text, or with the block cut out.
 verify fails for it, the note gives the update that writes the block back, and
-that update keeps the operator's text. The manifest lists most of these files;
+that update keeps the user's text. The manifest lists most of these files;
 Claude Code's ``CLAUDE.md`` and the profile document count while an install is
 recorded, and OpenClaw's rules files while its record lists them.
 """

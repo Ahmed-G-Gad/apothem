@@ -245,7 +245,7 @@ def test_an_unratified_hint_resolves_medium_to_the_hint_itself() -> None:
     """A hint with no registry entry still routes, at reduced confidence.
 
     The destination is the hint text rather than a ratified project name,
-    which is precisely what the medium tier is signalling to the operator.
+    which is precisely what the medium tier is signalling to the user.
     """
     verdict = resolve(suite="example-kit-mini-hardening", known=[])
 
@@ -277,7 +277,7 @@ def test_a_url_matching_a_known_project_resolves_high() -> None:
 def test_an_unmatched_url_becomes_the_destination_at_medium() -> None:
     """An unrecognized URL is surfaced verbatim rather than discarded.
 
-    The operator gets something actionable — the URL itself — instead of an
+    The user gets something actionable — the URL itself — instead of an
     unmappable verdict that throws away the one signal the scan did find.
     """
     verdict = resolve(urls=["https://example.invalid/owner/unknown-thing"])

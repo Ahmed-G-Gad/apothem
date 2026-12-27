@@ -5,7 +5,7 @@
 # styles in the Apothem plugin the install registers (plugin.py);
 # auto-memory at ~/.claude/projects/<project>/memory/; system-prompt projects
 # through a sentinel-delimited managed block in ~/.claude/CLAUDE.md (an
-# operator-owned file: the adapter writes only that block and keeps operator
+# operator-owned file: the adapter writes only that block and keeps user
 # prose outside it). Apothem names the native MCP surface but does not author
 # MCP server entries.
 

@@ -4,8 +4,7 @@ The gate's ``--hook`` mode runs matchers only when the write target
 lives under a configured scope (defaults include user-scope hook-capable
 harness roots such as ``~/.claude/`` and ``~/.codex/``; configurable via
 the ``APOTHEM_CONFORMITY_SCOPE`` env var). Out-of-scope writes short-circuit
-to a silent pass-through; in-scope writes invoke the full matcher chain as
-today.
+to a silent pass-through; in-scope writes invoke the full matcher chain.
 """
 
 from __future__ import annotations

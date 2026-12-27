@@ -1,13 +1,13 @@
 """What a managed-block file shows, and the warnings for the markers left in one.
 
-A managed-block file (``sentinel_merge``) holds the operator's text beside
+A managed-block file (``sentinel_merge``) holds the user's text beside
 Apothem's block, which runs from a BEGIN marker to the next END marker. This
 module reads such a file as install evidence (a whole block counts; a BEGIN
 marker without its END counts only while the install may be open) and builds
 the warnings an uninstall gives when it leaves a file because of its markers:
 a block that lost its END marker, another whole block that is not a copy of
 Apothem's own, a marker pair no rule can place, and a BEGIN marker of the
-operator's left alone once Apothem's block is out. Each of those warnings
+user's left alone once Apothem's block is out. Each of those warnings
 carries :data:`MARKER_LEFT`; the second and third leave the uninstall
 unfinished. It also finds the files whose markers verify reports
 (:func:`stray_begin_files`): a BEGIN marker that starts no whole block, which
@@ -71,7 +71,7 @@ from .install_driver_types import (
 #: whole block (:func:`another_block_warning`), or a marker pair no rule can
 #: place (:func:`unclear_block_warning`). An install or update keeps a BEGIN
 #: marker with no END and writes Apothem's block apart from it, and verify
-#: fails until the operator changes that marker line; a file with two whole
+#: fails until the user changes that marker line; a file with two whole
 #: blocks or an unclear pair it leaves as it is. So an uninstall whose next
 #: step is ``apothem update`` says to fix such a file first.
 MARKER_LEFT = "marker_left"
@@ -84,7 +84,7 @@ ANOTHER_BLOCK = "another-block"
 #: :func:`unclear_block_warning`): a recorded one, or one where rule 3 fired.
 #: It leaves the uninstall unfinished, as another block does: one of those
 #: pairs may be Apothem's block, so the install record stays until the
-#: operator fixes the marker lines, and a second uninstall then finishes.
+#: user fixes the marker lines, and a second uninstall then finishes.
 UNCLEAR_BLOCK = "unclear-block"
 
 #: ``detail`` key (``"1"``) of an install or update warning for a file the
@@ -301,7 +301,7 @@ def _install_warning(
         return f"{report}{_UPDATE_AGAIN}", unchanged
     pairs = uncertain_pairs(text)
     # A write that leaves no whole block gets the same text, without the claim
-    # that the file was left as it is: a code block of the operator's left
+    # that the file was left as it is: a code block of the user's left
     # open above the block, which a line in the block closes, or the pair rule
     # 3 fired on (a code block in Apothem's block hides its END marker). A
     # preview reads the file as it was before the write, so there only the
@@ -581,13 +581,13 @@ def another_block_warning(
 ) -> MaterializationResult:
     """Name a file that holds another whole block besides Apothem's own.
 
-    It is not a copy of Apothem's block, so it may be the operator's (a marker
+    It is not a copy of Apothem's block, so it may be the user's (a marker
     pair they quote), an older Apothem block, or one pasted in a second time:
     nothing changes, and the uninstall stays unfinished. The text is the one
     install and update give (see :func:`two_blocks_report`): it names each
     whole block by its lines, and its numbered fixes change BEGIN marker
     lines in place: that of every block but Apothem's (never deleting
-    Apothem's block to keep a pair of the operator's: the strip would then
+    Apothem's block to keep a pair of the user's: the strip would then
     take that pair out), so the strip then takes out the one block left, or
     every one, so no block is left. A second block that shows only once
     Apothem's is out is named by its marker lines (see
@@ -654,7 +654,7 @@ def _revealed_block(text: str, block: tuple[int, int]) -> tuple[int, int] | None
     return found[0] if found else None
 
 
-#: Why the operator changes a BEGIN marker an uninstall leaves alone.
+#: Why the user changes a BEGIN marker an uninstall leaves alone.
 _STILL_READ = "an install keeps it as it is, and the tool still reads the text below it"
 
 #: The same for a rules file an update took Apothem's block out of because

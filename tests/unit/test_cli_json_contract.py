@@ -1,8 +1,7 @@
 """Every ``--json`` document carries a top-level ``schema_version``.
 
 Scripts and agents that parse CLI output need one field that says which
-schema the document follows. The value is ``1`` for every command today; the
-field is additive (no existing key changes). For ``profile show`` the
+schema the document follows. The value is ``1`` for every command. For ``profile show`` the
 document *is* a profile, so its ``schema_version`` is the profile schema
 version, which is also ``1``.
 """

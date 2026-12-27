@@ -20,11 +20,11 @@ _HARNESS_NAME: str = "open_claw"
 # manifest, so it is cleaned surgically: only the entries the install ledger
 # records as Apothem's (the skills directory it added to ``skills.load.extraDirs``
 # and any ``skills`` / ``load`` / ``extraDirs`` container it created) are
-# stripped from the parsed operator JSON — operator-added keys and the
-# operator's own ``extraDirs`` entries survive — and the file is deleted only
-# when Apothem created it and nothing operator-authored remains. The
+# stripped from the parsed user JSON — user-added keys and the
+# user's own ``extraDirs`` entries survive — and the file is deleted only
+# when Apothem created it and nothing user-authored remains. The
 # pre-mutation file is copied into the Apothem backup root; no whole-file
-# ``.bak`` sibling is left beside the operator's file. The manifest support
+# ``.bak`` sibling is left beside the user's file. The manifest support
 # subtree is then cleaned child-by-child by the shared driver. No profile-derived
 # namespace is owned wholesale here, so ``apothem_keys`` stays at the driver
 # default (empty). Before that, every workspace rules file an install still in

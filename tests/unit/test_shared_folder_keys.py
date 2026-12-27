@@ -620,7 +620,7 @@ def test_rolling_back_the_creator_then_the_last_holder_removes_the_folders(
     assert _left(home) == []
 
 
-#: A skill of the operator's, put in the shared skills folder after the installs.
+#: A skill of the user's, put in the shared skills folder after the installs.
 _MINE = Path(".agents", "skills", "zz-mine", "SKILL.md")
 
 
@@ -634,7 +634,7 @@ def test_rolling_back_both_spellings_creator_first_removes_the_folders(
     # first install keeps them for the second. Rolling back the second then
     # removes their files and, once empty, the folders the first made, though
     # Codex's boundary is the home. A folder that holds a file of the
-    # operator's stays, and so does the folder that holds it.
+    # user's stays, and so does the folder that holds it.
     real, linked = homes
     runner = CliRunner()
     for home in (linked, real):
@@ -821,7 +821,7 @@ def test_an_empty_folder_put_back_by_hand_stays_after_an_install_wrote_into_it(
 ) -> None:
     # Codex makes the shared folders, and once both holders are rolled back
     # they are gone. An empty skills folder put back by hand is then the
-    # operator's: Codex installed again writes its skills into it, and its
+    # user's: Codex installed again writes its skills into it, and its
     # rollback or uninstall removes them but keeps the folder, though the
     # first Codex install made a folder there.
     home = user_home()
@@ -1447,8 +1447,6 @@ def _unfinished_with_nothing_left(tmp_path: Path) -> Path:
 
     A check closes such an install.
     """
-    # An install whose uninstall stopped, with none of its files left, so a
-    # check closes it.
     root = tmp_path / "home" / ".codex"
     record = _install_record(root, "created")
     _end(root, "uninstall-incomplete", record.install_id)

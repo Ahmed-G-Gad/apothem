@@ -3,9 +3,8 @@
 Regression focus: the bare word "rather" is a content-free qualifier as an
 intensifier ("rather slow") but carries semantic load in the comparative
 construction "rather than" ("X rather than Y"). The matcher must flag the
-former and pass the latter — earlier it flagged both, producing false
-positives on legitimate comparative prose across the shipped command and
-rule corpus.
+former and pass the latter, because comparative prose is common across the
+shipped command and rule corpus.
 """
 
 from __future__ import annotations

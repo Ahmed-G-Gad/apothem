@@ -6,7 +6,7 @@
 # (then .cursorrules, .windsurfrules, .clinerules, copilot-instructions.md,
 # AGENT.md, AGENTS.md, CLAUDE.md, GEMINI.md) — not a dedicated Apothem file
 # inside a rules directory. A new `.rules` hides the lower-priority files, so
-# the install warns when one of them holds operator text.
+# the install warns when one of them holds user text.
 # The adapter writes that flat `.rules` file, backing up any pre-existing
 # `.rules` before replace, installs skills and command skills at the shared
 # user-level ~/.agents/skills/ and the rules and templates corpus at

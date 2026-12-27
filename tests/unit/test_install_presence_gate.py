@@ -327,7 +327,7 @@ def test_batch_asks_for_project_only_for_a_present_project_scope_harness(
 def test_batch_without_project_needs_project_only_for_present_harnesses(
     presence_gate: PresenceGate, runner: CliRunner, tmp_path: Path
 ) -> None:
-    """A skipped project-scope harness no longer asks for --project."""
+    """A skipped project-scope harness does not ask for --project."""
     presence_gate.add_executable("qwen")
     profile = _write_profile(tmp_path, "exclude_harnesses:\n  - glm\n")
     result = _invoke(

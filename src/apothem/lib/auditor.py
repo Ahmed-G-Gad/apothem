@@ -9,7 +9,7 @@ parsed structure. Every result is a :class:`Finding`.
 The auditor is **advisory by default**: :func:`audit` reports findings without
 blocking, and the standalone CLI exits zero even with findings present unless
 ``--strict`` (or the ``APOTHEM_AUDITOR_STRICT`` environment opt-in) is set. Every
-finding carries a definitive ``next_step`` — the determinant move the operator
+finding carries a definitive ``next_step`` — the determinant move the user
 can take. A malformed config yields a structured finding, never a crash; an
 internal auditor failure is itself reported as a ``category = error`` finding,
 never swallowed.

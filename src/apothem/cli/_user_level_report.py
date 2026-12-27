@@ -5,7 +5,7 @@ The project-scope adapters ``github-copilot``, ``grok-build``, ``muse-code``,
 skills, and the rules and templates they cite, to folders in the user home.
 ``codex`` writes the same folders. Several installs, in several projects, can
 hold one folder, so the install ledger is the reference counter and this module
-reads it to say, in the operator's words:
+reads it to say, in the user's words:
 
 * where an install writes outside ``--project`` (:func:`user_level_write_advisory`,
   :func:`shared_folders`);
@@ -57,7 +57,7 @@ _LEDGER_ERRORS = (install_ledger.LedgerError, OSError, ValueError)
 def _tilde(path: Path) -> str:
     """Return *path* as ``~/...`` when it is under the home, else as written.
 
-    Messages name ``~`` rather than the operator's home so a copied report holds
+    Messages name ``~`` rather than the user's home so a copied report holds
     no username.
     """
     try:

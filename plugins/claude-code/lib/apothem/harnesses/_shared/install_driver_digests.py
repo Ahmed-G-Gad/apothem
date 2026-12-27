@@ -4,7 +4,7 @@ An install record lists every file the pass wrote. Each target that is a file
 or a folder Apothem copies whole (a skill, an agent, a command, a rule) also
 records the SHA-256 of what the pass left on disk: ``digest`` for a file,
 ``files`` for each file in a folder. Uninstall removes a file only while its
-content still matches, so a file the operator wrote or changed is never
+content still matches, so a file the user wrote or changed is never
 removed (see :func:`install_driver_removal.remove_written`).
 """
 

@@ -7,11 +7,11 @@ model an Anthropic-compatible or OpenAI-compatible coding agent points at by
 setting backend environment variables. The adapter therefore writes a provider
 configuration file — ``<project>/.apothem/providers/glm.toml`` — that records
 the Anthropic-compatible and OpenAI-compatible base URLs, an auth-token
-placeholder, and operator-configurable model-mapping placeholders so an
-operator can wire any compatible agent to GLM. The file is materialized via
+placeholder, and user-configurable model-mapping placeholders so a
+user can wire any compatible agent to GLM. The file is materialized via
 ``write_text`` as an operator-owned valid-TOML config: Apothem writes the
 template only when the file is absent and never overwrites it afterwards, so
-the operator's backend secrets and edits survive every ``install`` /
+the user's backend secrets and edits survive every ``install`` /
 ``update``; ``uninstall`` removes it only while it is still an unedited
 template Apothem created (the current one or an earlier release's). It carries **no** projected shared-profile content
 and **no** coding-agent cohort (rules, commands, skills, agents, hooks): a

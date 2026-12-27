@@ -5,7 +5,7 @@ that spans multiple files, each authoritative within its own scope:
 ``AGENTS.md`` for the canonical project voice, ``CLAUDE.md`` for the
 Claude Code mirror, ``.github/copilot-instructions.md`` for GitHub Copilot, optional surfaces
 (``site/content/docs/architecture/agents.mdx``, ``.cursorrules``,
-``.windsurfrules``) per the operator's opt-in. The detailed
+``.windsurfrules``) per the user's opt-in. The detailed
 section-presence map (``ai-surfaces.json``) is produced by a deeper
 follow-up scan; this coarse pre-scan tells the deeper pass which
 surfaces exist before it begins its content walk.
@@ -72,7 +72,7 @@ _MANDATORY_BLOCKS: Final[dict[str, list[str]]] = {
 }
 
 # Optional opt-in AI-conventions surfaces. Each is a path probed for
-# existence; absence is informational, not a finding. The operator
+# existence; absence is informational, not a finding. The user
 # ratifies which subset to materialize.
 _OPTIONAL_SURFACES: Final[list[str]] = [
     "site/content/docs/architecture/agents.mdx",

@@ -152,10 +152,10 @@ def detect_install(
     writes ``~/.claude/settings.json`` for its own plugin registrations), which
     reported ``installed=True`` on a machine Apothem had never touched. Paired
     with a correctly-failing :func:`verify_install`, that rendered as ``drift``
-    — inviting a remediating uninstall against the operator's own settings file.
+    — inviting a remediating uninstall against the user's own settings file.
 
     The walk is existential: ANY unambiguous Apothem artifact under this root
-    means installed. That keeps a genuinely half-removed tree reporting
+    means installed. That keeps a half-removed tree reporting
     ``installed=True`` + ``verified=False`` — real drift — while an untouched
     harness home reports absent. See
     :func:`install_driver_evidence._entry_proves_install` for what counts as

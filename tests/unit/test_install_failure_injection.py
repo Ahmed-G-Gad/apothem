@@ -38,7 +38,7 @@ def _redirect_backup_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def _operator_settings() -> str:
-    """Return operator-authored settings.json content with a custom key."""
+    """Return user-authored settings.json content with a custom key."""
     return json.dumps({"operatorKey": "operator-value"}, indent=2) + "\n"
 
 
@@ -47,10 +47,10 @@ def test_mid_install_write_failure_rolls_back_and_surfaces_error(
 ) -> None:
     """An Nth-call write OSError yields a clean error and restores prior state.
 
-    Contract: the low-level atomic write raises OSError partway through the
+    The low-level atomic write raises OSError partway through the
     multi-entry manifest. `write_bytes_safely` catches it -> `error` result ->
     `run_install` raises `MaterializationError`. `_compensating_rollback`
-    restores the pre-seeded operator settings.json from its backup, and no
+    restores the pre-seeded user settings.json from its backup, and no
     half-installed Apothem tree residue remains.
     """
     harness_root = tmp_path / ".claude"
@@ -81,7 +81,7 @@ def test_mid_install_write_failure_rolls_back_and_surfaces_error(
     assert "install stopped" in str(exc_info.value)
     assert state["calls"] >= 2, "the failure must fire after the first write"
 
-    # The pre-seeded operator file is restored to its original bytes by rollback.
+    # The pre-seeded user file is restored to its original bytes by rollback.
     assert settings.exists(), "rollback should restore the operator settings file"
     restored = json.loads(settings.read_text(encoding="utf-8"))
     assert restored.get("operatorKey") == "operator-value"

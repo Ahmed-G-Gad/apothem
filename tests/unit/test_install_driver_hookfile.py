@@ -6,7 +6,7 @@ matcher, which is the one shape the Claude-shaped merge understands, so the mode
 carries its own ownership test: a hook is Apothem's when its command runs the
 native dispatcher (``.apothem/support/[<harness>/]hooks/dispatch.py``) with a
 ``--contract`` argument, whichever project path it was written under. These tests
-pin that test, the merge that keeps an operator's hooks, and the removal that works
+pin that test, the merge that keeps a user's hooks, and the removal that works
 from the file's text alone.
 """
 
@@ -115,12 +115,12 @@ def test_a_hook_that_runs_the_project_dispatcher_is_apothems(
     [
         '"/usr/bin/python3" "/opt/team/hooks/dispatch.py" SessionStart',
         "npm run lint",
-        # An operator's own script that shares the dispatcher's file name, inside
+        # A user's own script that shares the dispatcher's file name, inside
         # the project, with and without a contract argument of its own.
         '"py" "/work/project/tools/hooks/dispatch.py" start',
         '"py" "/work/project/tools/hooks/dispatch.py" --contract mine start',
         '"py" "/work/project/scripts/conformity/gate.py" --check',
-        # The module spellings an operator runs on purpose (a conformity gate on Stop).
+        # The module spellings a user runs on purpose (a conformity gate on Stop).
         "python -m apothem.conformity.gate --all --strict .",
         "python -m apothem.hooks.dispatch SessionStart",
         # The support-tree path with no contract argument is not a registration

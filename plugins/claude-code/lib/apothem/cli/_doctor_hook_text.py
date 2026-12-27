@@ -272,7 +272,7 @@ FOLDER_ENTRY_FIX: Final = (
     "elsewhere), then run doctor again."
 )
 
-#: The fix for a project hook file in a folder the operator cannot search,
+#: The fix for a project hook file in a folder the user cannot search,
 #: which an update cannot change.
 LOOKUP_FIX: Final = (
     "Give your account permission to open each folder on the path named here, "
@@ -321,7 +321,7 @@ def _open_regular(path: Path, *, follow_link: bool = False) -> BinaryIO:
     wait for a writer. Without *follow_link*, a link is not a regular file:
     the look does not follow it, and on POSIX neither does the open itself.
     With it, a link to a regular file is read, as for a file under the
-    operator's own home, which a dotfile manager may keep as a link. Where the
+    user's own home, which a dotfile manager may keep as a link. Where the
     system has the flag, the open waits on no pipe, and on POSIX the opened
     file must be the one looked at (``st_dev`` and ``st_ino``), so a path
     swapped for a link or a device in between is not read. On Windows only the

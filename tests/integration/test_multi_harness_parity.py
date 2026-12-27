@@ -30,7 +30,7 @@ from apothem.lib.harness_registry import (
 # The adapter roster, the backend-provider set, the project-scope predicate, and
 # the sandbox-install helper are hoisted to ``conftest.py`` so every integration
 # module shares one registry-derived source with no cross-test-module private
-# import. Re-exported here for the historical import surface these tests use.
+# import. Re-exported here because sibling test modules import them from here.
 from .conftest import (  # noqa: F401 — re-exported for sibling test modules
     ALL_ADAPTERS,
     BACKEND_PROVIDER_HARNESSES,
@@ -59,7 +59,7 @@ def test_output_path_is_absolute_path(adapter: HarnessAdapter) -> None:
     if getattr(adapter, "requires_project", False):
         # Project-scope adapters expose a relative display sentinel via
         # output_path; the concrete target is absolute once resolved under
-        # an operator-supplied project root.
+        # a user-supplied project root.
         resolved = adapter.resolve_output_path(Path.cwd())
         assert isinstance(resolved, Path)
         assert resolved.is_absolute()
@@ -96,8 +96,7 @@ def test_all_adapter_names_are_unique() -> None:
 def test_adapter_count() -> None:
     # The roster is registry-derived, so its size is asserted against the
     # registry's own count constant rather than a hand-copied literal: adding an
-    # adapter to the registry lifts both sides together (the whole cohort — 20
-    # adapters today — stays covered without editing this test).
+    # adapter to the registry lifts both sides together.
     assert len(ALL_ADAPTERS) == SUPPORTED_HARNESS_COUNT
     assert SUPPORTED_HARNESS_COUNT == 20
 
@@ -115,9 +114,9 @@ def test_all_output_paths_are_distinct() -> None:
         else a.output_path
         for a in ALL_ADAPTERS
     ]
-    # Since gemini-cli became a project-scope adapter, it no longer shares
-    # antigravity's user-global ~/.gemini/GEMINI.md surface (it now resolves
-    # under the project root). Every adapter's resolved target is distinct.
+    # gemini-cli is a project-scope adapter, so its target is under the project
+    # root and not antigravity's user-global ~/.gemini/GEMINI.md. Every adapter's
+    # resolved target is distinct.
     assert len(resolved_paths) == len(set(resolved_paths)), (
         f"duplicate output paths across adapters: {resolved_paths}"
     )
@@ -205,7 +204,7 @@ def test_verify_returns_false_when_a_manifest_target_is_missing(
     else:
         files[0].unlink()
 
-    # Act / Assert: the shared verifier now reports the half-installed tree.
+    # Act / Assert: the shared verifier reports the half-installed tree.
     assert adapter.verify(**kwargs) is False
 
 
@@ -260,13 +259,13 @@ def test_uninstall_leaves_no_apothem_file_residue(
     populated_profile: dict,
 ) -> None:
     """Uninstall leaves no apothem-owned file under the root, and removes the
-    shared data stores when this is the last harness (RB-4).
+    shared data stores when this is the last harness.
 
     The driver's documented uninstall contract surgically removes the files it
     wrote and — when it is the last harness referencing the shared
     ``<root>/.apothem/`` home — rmtree-removes the data stores (``memory/``,
     ``contexts/``, ``learning/``), but it reverses directory surfaces
-    child-by-child rather than pruning the now-empty operator-shaped container
+    child-by-child rather than pruning the now-empty user-shaped container
     directories (``.cursor/rules/``, ``apothem/hooks/``, the bare ``.apothem``
     parent left after the data stores are removed, etc.). Those empty skeletons
     carry no Apothem content, so the meaningful no-residue invariant is at the
@@ -282,7 +281,7 @@ def test_uninstall_leaves_no_apothem_file_residue(
     # sibling backup root or the per-test ledger state (both rooted elsewhere
     # under tmp_path), which would otherwise read as phantom residue. The ledger
     # state is redirected so the last-harness uninstall guard reads only this
-    # test's records, not the operator's real install ledger.
+    # test's records, not the user's real install ledger.
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", tmp_path / "backups")
     monkeypatch.setattr(install_ledger, "STATE_ROOT", tmp_path / "ledger-state")
 
@@ -426,8 +425,7 @@ def test_capabilities_yml_agrees_with_registry_matrix(
     # ('discovery-pending') does NOT satisfy 'native'. The capabilities dossier
     # distinguishes the two with the explicit ``mcp_servers_authored`` flag, so
     # the cross-check requires an adapter-authored surface before permitting a
-    # 'native' cell — closing the recognized-vs-authored loophole where a
-    # non-empty operator-owned surface list previously looked like authorship.
+    # 'native' cell. A non-empty operator-owned surface list is not authorship.
     mcp_authored = entry.capability_status["mcp_servers"] == "native"
     assert "mcp_servers_authored" in caps, (
         f"{entry.public_id}: capabilities.yml lacks the mcp_servers_authored flag"
@@ -439,7 +437,7 @@ def test_capabilities_yml_agrees_with_registry_matrix(
     )
 
 
-# CT-2: profile-fidelity verify (faithful vs drifted vs missing)
+# Profile-fidelity verify (faithful vs drifted vs missing)
 
 _FIDELITY_PROFILE: dict = {
     "identity": {"name": "Ada Lovelace"},

@@ -1,8 +1,8 @@
-"""A project root the operator named is followed; a link inside it is refused.
+"""A project root the user named is followed; a link inside it is refused.
 
 The CLI resolves ``--project`` before any write, so a project folder that is
 itself a link, even one that leads out of the home (a linked ``~/.config``
-among them), is followed: the operator named that folder. The write guard
+among them), is followed: the user named that folder. The write guard
 gives the Python API the same rule through the project boundary
 (``_ProjectFloor``), which carries the project root as the caller spelled it:
 the link at that spelling is followed, and every link inside the project root
@@ -105,7 +105,7 @@ def test_a_link_inside_the_project_root_leading_back_to_it_is_refused(
     home: Path,
 ) -> None:
     # proj/.cursor resolves to the project root itself; it is still a link
-    # inside the project, not the folder the operator named.
+    # inside the project, not the folder the user named.
     project = home / "proj"
     project.mkdir()
     _link(project / ".cursor", project)
@@ -306,7 +306,7 @@ def test_the_link_lookups_read_the_project_floor_they_are_given(
 ) -> None:
     # The checks that tell a link refusal from another one (uninstall, the
     # stale sweep) pass the boundary object: they follow the folder the
-    # operator named, as the write guard does, and still find a link inside.
+    # user named, as the write guard does, and still find a link inside.
     _link(home / "proj", tmp_path / "outside" / "proj")
     project = home / "proj"
     floor = pathsafety._allowed_write_root(None, project)
@@ -340,7 +340,7 @@ def test_the_sweep_and_uninstall_checks_follow_the_named_project_folder(
     home: Path, tmp_path: Path
 ) -> None:
     # The stale sweep and the removal of written files each ask whether a
-    # link caused a refusal. With the folder the operator named as a link,
+    # link caused a refusal. With the folder the user named as a link,
     # neither of them reports that link.
     _link(home / "proj", tmp_path / "outside" / "proj")
     project = home / "proj"

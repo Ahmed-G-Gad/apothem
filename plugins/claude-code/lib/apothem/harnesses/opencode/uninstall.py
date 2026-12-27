@@ -29,16 +29,16 @@ _SCHEMA: str = "https://opencode.ai/config.json"
 # The native ``opencode.json`` is rendered by the materializer rather than the
 # manifest, so it is cleaned surgically: only the entries the install ledger
 # records as Apothem's (``$schema`` and ``instructions`` when Apothem added
-# them, the MCP servers it wrote) are stripped from the parsed operator JSON —
-# operator keys, operator MCP servers and operator ``instructions`` entries
+# them, the MCP servers it wrote) are stripped from the parsed user JSON —
+# user keys, user MCP servers and user ``instructions`` entries
 # survive — and the file is deleted only when Apothem created it and nothing
-# operator-authored remains. An install recorded before ownership tracking also
+# user-authored remains. An install recorded before ownership tracking also
 # loses the ``instructions`` glob earlier releases wrote, and an MCP server
 # converted to OpenCode 2's ``mcp.servers`` shape goes, as a whole, when its
 # ``mcp.<name>`` is gone and it matches what Apothem wrote
 # (``relocated_entries``). The pre-mutation file
 # is copied into the Apothem backup root; no whole-file ``.bak`` sibling is
-# left beside the operator's file. The manifest support subtree is then cleaned
+# left beside the user's file. The manifest support subtree is then cleaned
 # child-by-child by the shared driver.
 _uninstall = make_native_config_uninstall(
     _HARNESS_NAME,

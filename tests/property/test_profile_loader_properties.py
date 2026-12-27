@@ -1,6 +1,6 @@
 """Property tests for the profile loader, `apothem.lib.profile.load_profile_file`.
 
-The shared profile is operator-controlled text, and every CLI command reads it
+The shared profile is user-controlled text, and every CLI command reads it
 first. The loader's contract is that any file content yields one of two
 outcomes: a normalized ``CanonicalProfile``, or a ``ProfileValidationError``
 carrying a structured ``ProfileDiagnostic`` (code, field, reason, fix) that the

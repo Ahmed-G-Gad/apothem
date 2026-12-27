@@ -5,12 +5,12 @@ prose across multiple surfaces — ``AGENTS.md`` (canonical project voice),
 ``CLAUDE.md`` (Claude Code mirror), ``.github/copilot-instructions.md``
 (GitHub Copilot voice), and optional siblings
 (``site/content/docs/architecture/agents.mdx``, ``.cursorrules``,
-``.windsurfrules``) per the operator's opt-in. Each surface MUST carry
+``.windsurfrules``) per the user's opt-in. Each surface MUST carry
 the same shared discipline claims (Plans Discipline, ambiguity
 resolution, licensing, naming, anti-patterns, modal hierarchy)
 and SHOULD carry the canonical nine-section structure (Project Context,
 Coding Conventions, Licensing, Plans Discipline, structured-inquiry Equivalent Behavior, Forbidden Patterns, Output Format, Review
-Checklist, Pointers). The coarse pre-scan at the prior audit step
+Checklist, Pointers). The coarse scan that runs before this one
 records bare presence; this deeper scan walks every present surface,
 parses level-two headings, tests for the nine canonical sections by a
 heading-and-body heuristic, computes the pairwise shared-section

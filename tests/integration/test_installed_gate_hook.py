@@ -3,9 +3,9 @@
 ``apothem install --harness claude-code`` copies the gate to
 ``~/.claude/.apothem/support/conformity/gate.py`` and registers it as a
 PreToolUse Write/Edit hook. The installed copy has no ``apothem`` package on
-its import path, so the gate used to die with ``ModuleNotFoundError`` on every
-Write and the harness treated the hook error as non-blocking: no conformity
-check ever ran. This test installs claude-code into an isolated ``HOME``, runs
+its import path. A gate that needs one dies with ``ModuleNotFoundError`` on every
+Write, and the harness treats a hook error as non-blocking, so no conformity
+check would run and nothing would say so. This test installs claude-code into an isolated ``HOME``, runs
 the registered command exactly as the harness would (no ``PYTHONPATH``), and
 expects exit 0 with a hook answer, and a --json run of the same command
 reports matchers that loaded without error.

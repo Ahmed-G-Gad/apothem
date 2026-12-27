@@ -78,7 +78,7 @@ def test_thirty_installs_keep_bounded_history_and_still_reverse(
     records = install_ledger.read_records("grok_build")
     assert len(records) <= keep, len(records)
 
-    # The latest install still rolls back to the operator's edited anchor ...
+    # The latest install still rolls back to the user's edited anchor ...
     _cli("rollback", *common, "--last", "--yes")
     assert rules.read_text(encoding="utf-8") == edited
     # ... and uninstall still removes everything the first install created.

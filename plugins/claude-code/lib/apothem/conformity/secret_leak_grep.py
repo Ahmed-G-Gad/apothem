@@ -46,7 +46,7 @@ class SecretPattern:
 
 
 # Curated credential-class patterns. Each label names the issuer or class
-# so the operator can route the rotation. Patterns are anchored on the
+# so the user can route the rotation. Patterns are anchored on the
 # distinctive vendor prefix where one exists; the entropy heuristic catches
 # the rest.
 SECRET_PATTERNS: Final[tuple[SecretPattern, ...]] = (

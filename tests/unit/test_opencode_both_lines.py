@@ -2,8 +2,8 @@
 
 OpenCode 1 (v1.19.5) and OpenCode 2 (v2.2.5) read the same configuration
 folder. These tests pin what the install writes so that both lines load it as
-intended: helper permissions, the configuration folder, MCP servers an
-operator converts to OpenCode 2's shape, and the install-time notes.
+intended: helper permissions, the configuration folder, MCP servers a
+user converts to OpenCode 2's shape, and the install-time notes.
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ def _move_server_to_servers(target: Path, name: str) -> None:
     The fields are the ones OpenCode 2 converts the entry to in memory:
     ``disabled`` for ``enabled``, the other keys kept (v2.2.5
     packages/core/src/v1/config/migrate.ts:81-108). OpenCode 2 never rewrites
-    the file; an operator converts it, by hand or by asking OpenCode to.
+    the file; a user converts it, by hand or by asking OpenCode to.
     """
     config = json.loads(target.read_text(encoding="utf-8"))
     entry = config["mcp"].pop(name)
@@ -90,13 +90,13 @@ def test_helpers_carry_only_deny_rules() -> None:
     # Pinned to OpenCode 1.19.5 and 2.2.5; re-check when either changes its
     # permission defaults. Both allow every tool by default and ask before
     # reading .env and .env.* files, a helper's rules follow the defaults and
-    # the operator's own config, and the last matching rule wins (v1
+    # the user's own config, and the last matching rule wins (v1
     # packages/opencode/src/agent/agent.ts:119-135,293 and
     # packages/opencode/src/permission/index.ts:28-32; v2
     # packages/schema/src/agent.ts:46-51,
     # packages/core/src/config/plugin/agent.ts:121 and
     # packages/core/src/permission.ts:86-90). An allow rule could only switch
-    # the .env question off or override a stricter operator rule.
+    # the .env question off or override a stricter user rule.
     sources = sorted(
         path
         for path in install_driver.resolve_source("agents/").glob("*.md")
@@ -125,7 +125,7 @@ def _read(target: Path) -> dict[str, Any]:
 
 
 def _installed(adapter: OpenCodeAdapter, operator: dict[str, object]) -> Path:
-    """Write the operator's config, install over it, and return its path."""
+    """Write the user's config, install over it, and return its path."""
     target = adapter.output_path
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(operator), encoding="utf-8")
@@ -378,7 +378,7 @@ def test_install_notes_nothing_when_the_earlier_files_are_gone(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # The operator moved the folder away: the record stays, the files do not,
+    # The user moved the folder away: the record stays, the files do not,
     # and an uninstall there would find nothing to remove.
     adapter.install({})
     default = isolated_home / ".config" / "opencode"
@@ -509,7 +509,7 @@ def test_a_pass_through_entry_is_left_out_of_the_one_config_both_lines_read(
         "bare": {"type": "local", "command": ["npx"], "enabled": True},
     }
 
-    # A server an operator converts to OpenCode 2's shape is still Apothem's.
+    # A server a user converts to OpenCode 2's shape is still Apothem's.
     _move_server_to_servers(target, "bare")
     adapter.update(_PASS_THROUGH_PROFILE)
     config = _read(target)
@@ -527,7 +527,7 @@ def test_a_pass_through_entry_is_left_out_of_the_one_config_both_lines_read(
 def test_install_notes_skip_a_pass_through_entry(
     adapter: OpenCodeAdapter, isolated_home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The install no longer writes {env:FOO}, so FOO's value cannot stop
+    # The install writes no {env:FOO}, so FOO's value cannot stop
     # OpenCode 1 reading the file; a renamed reference still draws the note.
     monkeypatch.setenv("FOO", "C:\\Users\\me\\new")
     monkeypatch.setenv("FS_TOKEN", "C:\\keys\\token")
@@ -580,8 +580,8 @@ def test_update_keeps_the_operators_own_pass_through_entry(
     from apothem.lib import profile_projection
 
     # An earlier release wrote and recorded FOO in fs, and bare then had no
-    # env. Before the upgrade the operator changed fs's FOO and added
-    # FOO: {env:FOO} to bare, so both entries are the operator's and stay.
+    # env. Before the upgrade the user changed fs's FOO and added
+    # FOO: {env:FOO} to bare, so both entries are the user's and stay.
     earlier: dict[str, object] = {
         "mcp_servers": {
             "fs": {
@@ -611,7 +611,7 @@ def test_update_keeps_the_operators_own_pass_through_entry(
     assert mcp["fs"]["environment"] == {"FOO": "mine", "TOKEN": "{env:FS_TOKEN}"}
     assert mcp["bare"]["environment"] == {"FOO": "{env:FOO}"}
     adapter.uninstall()
-    # Uninstall keeps each server holding only the operator's entries, with no
+    # Uninstall keeps each server holding only the user's entries, with no
     # `type`, which OpenCode 1's schema rejects. That predates this change and
     # is tracked as a follow-up; the test pins only that the entries survive.
     assert _read(target)["mcp"] == {

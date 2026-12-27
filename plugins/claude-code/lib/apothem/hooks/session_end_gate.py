@@ -1,18 +1,18 @@
 """Stop handler that gates the session-end protocol to one emission per session.
 
-Why this handler exists. The ``Stop`` hook emitted ``messages/stop.md`` verbatim
-on **every** firing. ``Stop`` fires at the end of every assistant turn, not only
-at the end of a session, so the full Phase A/B/C session-end mandate was
-re-asserted on every turn. Because that text reads as a fresh work order rather
-than a status check, each response triggered another firing, and **nothing the
-agent did changed what the hook asserted** — the loop had no fixed point. An
-operator could only escape it by restarting the harness, since hook
-configuration and message bodies are both snapshotted at session start.
+Why this handler exists. ``Stop`` fires at the end of every assistant turn, not
+only at the end of a session. A hook that emitted ``messages/stop.md`` on every
+firing would re-assert the full Phase A/B/C session-end mandate on every turn.
+Because that text reads as a fresh work order rather than a status check, each
+response would trigger another firing, and **nothing the agent did would change
+what the hook asserts**: the loop would have no fixed point. A user could only
+escape it by restarting the harness, since hook configuration and message bodies
+are both snapshotted at session start.
 
-The defect was never the protocol's content; it was its cadence. This module is
-the dispatch-routed ``Stop`` handler that supplies the missing termination
-condition: the protocol is emitted **at most once per session**, and only once
-the session is old enough to have accumulated state worth externalizing.
+This module is the dispatch-routed ``Stop`` handler that supplies the
+termination condition: the protocol is emitted **at most once per session**, and
+only once the session is old enough to have accumulated state worth
+externalizing.
 ``messages/stop.md`` remains the single source of the protocol text — this
 handler decides *when* it is emitted, never *what* it says. That separation
 matters: the message file is a cross-reference target bound by
@@ -24,12 +24,12 @@ What it guarantees.
 * **Advisory-only.** It NEVER blocks. The envelope carries the ``Stop``
   ``hookSpecificOutput`` shape or is empty.
 * **Terminating.** Once the protocol has been emitted for a session, every
-  later ``Stop`` in that session emits nothing. This is the property whose
-  absence caused the loop, so it is asserted directly by the test suite.
+  later ``Stop`` in that session emits nothing. This is the property that rules
+  the loop out, so the test suite asserts it directly.
 * **Fast.** One small-file read plus one write (a JSON object keyed by session
   id). No project scan, no engine import on the hot path.
 * **Fail-open.** Any exception -> emit nothing, never disrupt session shutdown.
-  A gate bug must never cost the operator their session close.
+  A gate bug must never cost the user their session close.
 
 Configuration.
 
@@ -45,7 +45,7 @@ Configuration.
   harness continue the conversation, so an enabled gate forces one extra turn
   per session. Under the agnostic posture (``rules/agnostic-posture.md``: every
   shipped behavior is default-off and opt-in) that forced turn is the
-  operator's choice, never a default.
+  user's choice, never a default.
 * ``stop_hook_active`` in the payload — when the harness reports that the
   current stop already follows a hook-driven continuation, the gate emits
   nothing, so it can never chain continuations.
@@ -80,7 +80,7 @@ MIN_STOPS_ENV: Final[str] = "APOTHEM_SESSION_END_MIN_STOPS"
 ENABLED_ENV: Final[str] = "APOTHEM_SESSION_END_ENABLED"
 
 #: Default floor. Three turn-ends is enough for a session to have produced work
-#: worth externalizing, while still reaching the operator well before a typical
+#: worth externalizing, while still reaching the user well before a typical
 #: session closes. The profile's ``context.session_end_min_stops`` changes it.
 DEFAULT_MIN_STOPS: Final[int] = BLOCK_DEFAULTS["context"]["session_end_min_stops"]
 
@@ -194,7 +194,7 @@ def _write_state(path: Path, state: SessionState) -> None:
     standalone hook ships without the ``apothem`` package on plugin-alone
     installs). A crash mid-write leaves the prior state intact — never a
     truncated blob that :func:`_read_state` would read as "never emitted", which
-    would re-arm the protocol under the operator.
+    would re-arm the protocol under the user.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = (json.dumps(state.to_dict(), separators=(",", ":")) + "\n").encode(

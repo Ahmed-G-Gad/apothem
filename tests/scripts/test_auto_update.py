@@ -2,7 +2,7 @@
 
 ``scripts/dev/auto_update.py`` surfaces (and, with ``--apply``, fast-forwards
 to) the latest signed release tag. It is release-critical and security-
-relevant — it can move the operator's working tree — so the invariants under
+relevant — it can move the user's working tree — so the invariants under
 test are: read-only by default (``_apply`` is reached only on ``behind`` +
 ``--apply``), verify-before-fast-forward (signature checked before the merge,
 fail-closed unless ``APOTHEM_ALLOW_UNVERIFIED=1``), dirty-tree refusal, and the
@@ -257,7 +257,7 @@ class TestVerifyRef:
 class TestApply:
     """Applying the update to the working tree.
 
-    Covers the two refusals that protect the operator — a dirty tree, and an
+    Covers the two refusals that protect the user — a dirty tree, and an
     unverified ref when that is not allowed — the explicit opt-in downgrading
     the refusal to a warning, the verified tag fast-forwarding, and a
     fast-forward failure propagating its return code rather than being

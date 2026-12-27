@@ -53,7 +53,7 @@ if str(_SCRIPTS_DEV) not in sys.path:
 import sync_eval_rule_cases as rule_sync  # noqa: E402
 
 # Commands that stay user-invoked only by maintainer decision: the model
-# must not start them on its own, whatever their frontmatter says today.
+# must not start them on its own, whatever their frontmatter says.
 _USER_INVOKED_BY_DECISION = frozenset(
     {
         "freshify",

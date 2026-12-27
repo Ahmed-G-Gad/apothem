@@ -1,10 +1,9 @@
 """Self-tests for the commented-out-code-grep validator.
 
-Covers the fixture pair plus the C5 precision fix: a prose comment run that
-trips only a single code-shape axis (an incidental English keyword or a
-prose parenthetical) is no longer a false positive, while a multi-line run
-of genuinely commented-out code — where each line clears at least two
-distinct code-shape axes — is still flagged.
+Covers the fixture pair and the line between prose and code. A run of prose
+comments that trips a single code-shape axis (an English word that is also a
+keyword, or a parenthesis) passes. A multi-line run of commented-out code, where
+each line clears at least two code-shape axes, is flagged.
 """
 
 from __future__ import annotations
@@ -50,7 +49,7 @@ def test_fail_fixture_is_flagged() -> None:
     assert result.findings
 
 
-# C5 precision: prose runs (single-axis) are not commented-out code
+# Prose runs (single-axis) are not commented-out code
 
 
 def test_prose_run_with_incidental_keywords_passes() -> None:
@@ -81,7 +80,7 @@ def test_prose_parenthetical_alone_is_not_a_call() -> None:
     assert result.passed
 
 
-# C5 precision: real commented-out code (multi-axis) is still flagged
+# Commented-out code (multi-axis) is flagged
 
 
 def test_real_commented_code_block_is_flagged() -> None:

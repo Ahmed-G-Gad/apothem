@@ -2,7 +2,7 @@
 
 ``APOTHEM_HOOKS_DISABLE`` silences every dispatcher-routed hook; the conformity
 gate hook is registered beside them on the engine install, so the same switch
-must silence it too, or an operator troubleshooting hooks still sees one run.
+must silence it too, or a user troubleshooting hooks still sees one run.
 """
 
 from __future__ import annotations

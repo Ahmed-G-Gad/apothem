@@ -81,7 +81,7 @@ def test_uninstall_keeps_operator_keys_and_strips_apothem(
     adapter: OpenCodeAdapter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Surgical uninstall of the materializer-rendered opencode.json: install,
-    # add an operator key, uninstall, and assert the operator key survives while
+    # add a user key, uninstall, and assert the user key survives while
     # Apothem's keys are stripped — with NO whole-file .bak sibling.
     import json
 
@@ -99,7 +99,7 @@ def test_uninstall_keeps_operator_keys_and_strips_apothem(
 
     adapter.uninstall()
 
-    assert target.is_file()  # operator content remains
+    assert target.is_file()  # user content remains
     remaining = json.loads(target.read_text(encoding="utf-8"))
     assert remaining.get("operatorKey") is True
     assert "$schema" not in remaining
@@ -182,7 +182,7 @@ def test_instructions_load_the_profile_and_at_most_the_always_on_rule_bytes(
     )
     loaded_rules = [path for path in loaded if path != profile_document]
 
-    # The operator profile (identity, preferences, support-file locations)
+    # The user profile (identity, preferences, support-file locations)
     # reaches OpenCode, and the rules it loads are exactly the always-on set.
     assert profile_document in loaded
     assert sum(path.stat().st_size for path in loaded_rules) <= always_on_bytes
@@ -254,7 +254,7 @@ def test_update_drops_an_owned_legacy_glob(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # An install that recorded ownership of the glob (it added it) loses it on
-    # update; the operator's entry added afterwards survives.
+    # update; the user's entry added afterwards survives.
     with monkeypatch.context() as patch:
         patch.setattr(
             opencode_materializer,
@@ -380,7 +380,7 @@ def test_an_owned_record_of_the_earlier_list_is_replaced(
 ) -> None:
     # The earlier release recorded ownership of every entry it listed. The next
     # install strips those and writes the profile plus the core and the index;
-    # the operator's entry and keys survive.
+    # the user's entry and keys survive.
     with monkeypatch.context() as patch:
         patch.setattr(
             opencode_materializer, "instruction_entries", _earlier_instructions
@@ -406,7 +406,7 @@ def test_a_record_that_predates_ownership_loses_the_retired_rules(
     adapter: OpenCodeAdapter, isolated_home: Path, action: str
 ) -> None:
     # Without ownership entries the install cannot tell the earlier release's
-    # explicit paths from an operator's own, so the retired list removes them.
+    # explicit paths from a user's own, so the retired list removes them.
     _write_legacy_install(
         adapter.output_path,
         {

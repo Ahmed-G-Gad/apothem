@@ -227,9 +227,9 @@ def test_slow_uninstall_keeps_its_own_backup_of_the_settings_file(
 ) -> None:
     """An uninstall slower than retention's set count keeps its first backup.
 
-    Uninstall backs up every file it changes. With one timestamp per backup,
-    an uninstall spanning more than ``BACKUP_KEEP`` seconds wrote more sets
-    than retention keeps, and the retention pass at its end deleted the
+    Uninstall backs up every file it changes. With one timestamp per backup, an
+    uninstall spanning more than ``BACKUP_KEEP`` seconds would write more sets
+    than retention keeps, and the retention pass at its end would delete the
     operation's earliest backups, the pre-uninstall settings file among them.
     """
     import json

@@ -2,7 +2,7 @@
 
 Human-only authorship is an Apothem discipline. Where a vendor documents a
 setting that adds its product as a commit co-author or a pull-request
-attribution line, the install turns it off as a default: a value the operator
+attribution line, the install turns it off as a default: a value the user
 set is left as it is by install, and uninstall removes only what Apothem wrote.
 These tests run the adapter's own install and uninstall, the path a real
 install takes.
@@ -69,7 +69,7 @@ def test_qwen_code_uninstall_removes_only_the_defaults_it_added(
 def test_qwen_code_install_and_uninstall_keep_an_operator_value(
     value: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # False equals what Apothem writes, but the operator set it first.
+    # False equals what Apothem writes, but the user set it first.
     adapter, target = _adapter(tmp_path, monkeypatch)
     operator = {"general": {"gitCoAuthor": {"commit": value}, "vimMode": True}}
     target.write_text(json.dumps(operator), encoding="utf-8")
@@ -78,7 +78,7 @@ def test_qwen_code_install_and_uninstall_keep_an_operator_value(
         "gitCoAuthor": {"commit": value, "pr": False},
         "vimMode": True,
     }
-    # A second install (an update) neither flips the operator's value nor
+    # A second install (an update) neither flips the user's value nor
     # drops the default Apothem wrote.
     adapter.install({})
     assert _general(target) == {

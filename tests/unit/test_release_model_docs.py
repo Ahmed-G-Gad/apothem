@@ -2,7 +2,7 @@
 
 Each release adds a commit and a signed tag, and the project keeps every tag,
 GitHub Release and npm version it has published (npm versions cannot be
-replaced). No runbook tells an operator to force-push, reset or replace
+replaced). No runbook tells a user to force-push, reset or replace
 published history, during a release or while recovering from a failed one.
 """
 
