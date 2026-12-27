@@ -188,11 +188,13 @@ selectively.
 | `academic-reviewer/SKILL.md` | The academic-reviewer skill's entry point and procedure. |
 | `academic-reviewer/references/contribution-and-verdicts.md` | Evidence labels, severity boundaries, contribution types and ceiling, novelty, repairability, the verdict matrix, the desk screen, reviewer confidence, and the fourteen administrative checks. |
 | `academic-reviewer/references/section-diagnostics.md` | Field lenses, venue calibration, where the inferential chain breaks, and what to test in each section of a manuscript. |
+| `academic-reviewer/references/report-forms.md` | The values to fix at intake, what each of the eight sections of the full report must hold, and the verdicts on a venue scale. |
 | `academic-reviewer/references/revision-rounds.md` | Judging a revision or a rebuttal, templates for other shapes of review, and a phrasebank. |
 | `deck-architect/SKILL.md` | The deck-architect skill's entry point and procedure. |
 | `deck-architect/references/slide-build.md` | The build loop, the deck repository, the theme and its directives, the layouts, the composition rules and the export commands. |
 | `deck-architect/references/deck-types-and-rigor.md` | The spine of each deck type, the severity scale and audits, sourcing, rights and accessibility, and question preparation. |
 | `manuscript-architect/SKILL.md` | The manuscript-architect skill's entry point and procedure. |
+| `manuscript-architect/references/repository-and-review.md` | The repository tree, the emission order, the methods and statistics standard, the audit chain with its severities, response wording, and partial artifacts. |
 | `metaheuristic-architect/SKILL.md` | The metaheuristic-architect skill's entry point and procedure. |
 | `metaheuristic-architect/references/deconstruction-and-taxonomy.md` | From a metaphor to a formal process: the translation map, notation, the operator triad, canonical families, isomorphism tests, and the closed verdict set. |
 | `metaheuristic-architect/references/diagnostics-and-remediation.md` | The seven probes, the remediation contract, and the three families of repaired variants. |

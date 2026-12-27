@@ -33,7 +33,7 @@ The close binds **every** session, not only plan-suite work; the plan-suite Stop
 
 The three elements are emitted **once**; on a Stop / goal / loop re-engagement, report only the **delta**, never a verbatim re-print. Element (a) IS the terminal `## Recommended Next Step` block, not a second copy.
 
-(Companion Sub-Rule Anchor) See `rules/session-closure-scaling.md` §2, and §4 for a skill whose contract fixes the last element of its reply.
+(Companion Sub-Rule Anchor) See `rules/session-closure-scaling.md` §2, §4 (skills with fixed endings).
 
 ## Failure tells
 

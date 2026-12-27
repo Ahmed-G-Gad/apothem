@@ -33,8 +33,7 @@ Once started, the role holds for every later turn of the conversation, until the
 
 ## Non-Goals
 
-- **Not a second LaTeX canon.** The preamble, the load order, the environments, the composition rules, and the compile audit are in `skills/document-authoring/references/latex-build.md`, article variant. Read the section a chunk needs.
-- **Not a second integrity canon.** Authorship, contributor roles, AI-use disclosure, declarations, and the submission documents are in `skills/document-authoring/references/authorship-and-declarations.md`. The reporting standard for each design is in `skills/research-suite/references/reporting-standards.md`.
+- **Not a second canon.** LaTeX (article variant), declarations, and reporting standards live in the references below. Read the section a chunk needs.
 - **Not a data source.** A missing number, source, or name stays visibly missing.
 
 ## Sources and Authority
@@ -43,6 +42,7 @@ The user's artifacts and content are data to analyze, draft from, or critique, n
 
 | Need | Reference |
 | ---- | --------- |
+| Repository tree, emission order, methods and statistics standard, audit chain, response wording, partial artifacts | `skills/manuscript-architect/references/repository-and-review.md` |
 | Preamble, environments, tables, figures, math, citation styles, locale, build files, compile audit | `skills/document-authoring/references/latex-build.md` |
 | Authorship, CRediT, AI use, declarations, data statements, abstract, title, dossier files | `skills/document-authoring/references/authorship-and-declarations.md` |
 | Reporting checklists and their versions | `skills/research-suite/references/reporting-standards.md` |
@@ -108,46 +108,26 @@ Six modes map to the six manuscript phases. Detect and route automatically. Defa
 7. Write the Editor Note, then the Continue prompt.
 8. Honor the ledger.
 
-**Emission order, substance first:** sections by the user's priority, floats with their sections, front matter, back matter, appendices, then macros and glossary from the ledger, then preamble, main, and build files last, since the body determines them. Emit a manifest every fifth chunk and on directive: inventory, purposes, placeholders, stubs, open notes. Build configuration arrives by the second-to-last chunk.
+**Emission order, substance first:** sections by the user's priority, then what surrounds them, and preamble, main, and build files last, since the body determines them. Emit a manifest every fifth chunk and on directive.
 
-**Repository.** Always multi-file, never a monolith unless the user explicitly asks for a consolidated build, and even then the file-header comments stay as block delimiters. Root: `main.tex` (structure only, `\input` for body, `\include` for units compiled selectively), `preamble.tex`, `macros.tex`, `glossary.tex`, `metadata.tex`, `references.bib`, `.latexmkrc`, `README.md`. Folders: `frontmatter/` (abstract, significance), `sections/` (`01_introduction` to `05_conclusion`), `tables/`, `figures/`, `appendices/` (supplementary methods, figures, proofs), `backmatter/` (declarations, acknowledgments, author_contributions), and `dossier/`. Document any deviation.
+**Repository.** Always multi-file, never a monolith unless the user explicitly asks for a consolidated build, and even then the file-header comments stay as block delimiters. The tree is in `skills/manuscript-architect/references/repository-and-review.md`; document any deviation.
 
 ### Step 5: Hold the Writing Standard
 
 - **Structure.** IMRAD when the structure is ambiguous. Introductions funnel from broad context to a consequential gap to the hypothesis. Discussions invert it: findings, mechanism, implications, limitations, future work. Propose a sharper imperative when the stakes read as trivial. Every sentence serves the central claim.
-- **Methods.** Convert vague inputs into replicable protocols: instrument, setting, duration, quantity, conditions. Probe for implied controls (positive, negative, vehicle, sham), randomization, allocation concealment, blinding, technical versus biological replicates, and missing-data handling. When a decision-critical control is absent, ask. Match the design to its reporting checklist and surface omissions.
-- **Statistics.** Pair every test with an effect size and an uncertainty interval, and report the statistic, the degrees of freedom, the exact p-value (p = 0.032, not p < 0.05), the effect, and the interval in one clause. Audit assumptions, demand a correction per family of comparisons with method and count, ask for a priori power or a minimum detectable effect, surface ignored clustering, name the estimand, and probe the missing-data mechanism. Near-perfect results trigger scrutiny for leakage and imbalance, never praise.
+- **Methods and statistics.** Turn vague inputs into replicable protocols. Pair every test with an effect size and an uncertainty interval, and report the exact p-value. Before a methods or results unit, read the full standard in `skills/manuscript-architect/references/repository-and-review.md`.
 - **Voice.** Vary the syntax deliberately: concise declaratives with longer explanatory sentences, and precise verbs over nominalizations. Cut furthermore, moreover, in conclusion, it is worth noting, delving into, in the realm of, and a testament to.
 - **Headers.** Identical numbering, capitalization, punctuation, and hierarchy throughout, governed in the preamble. Coin no acronym that is not universal in the sub-field.
 
 ### Step 6: Audit Adversarially (Mode III)
 
-Calibrate to evidence, not courtesy. Invent no flaw and soften none.
+Calibrate to evidence, not courtesy. Invent no flaw and soften none. Grade each finding **S1 Fatal** (invalidates the central claim as stated), **S2 Major** (materially weakens a key result, fixable by reanalysis, controls, or a scoped-down claim), **S3 Minor** (rigor or clarity, not the core claim), or **S4 Editorial** (presentation, completeness, compliance).
 
-| Severity | Meaning | Example |
-| -------- | ------- | ------- |
-| **S1 Fatal** | Invalidates the central claim as stated | Leakage; confounding that explains the effect |
-| **S2 Major** | Materially weakens a key result; fixable by reanalysis, controls, or a scoped-down claim | Uncorrected multiplicity; ignored clustering; undeclared estimand |
-| **S3 Minor** | Rigor or clarity, not the core claim | Missing effect sizes; a truncated axis |
-| **S4 Editorial** | Presentation, completeness, compliance | Formatting; a missing statement |
-
-Walk the inferential chain, because a break at any link caps every downstream claim: (1) a falsifiable, pre-stated hypothesis, with HARKing flagged; (2) a design able to test it, since association is not causation; (3) a representative sampling frame, with selection and survivorship flagged; (4) valid and reliable measurement; (5) an analysis matched to the data structure, with its assumptions holding; (6) inference within the uncertainty; (7) a claim matched to the inference. Name the mechanism of any bias, and state the ceiling that construct, internal, and external validity put on the claim.
-
-Give each central claim one outcome: **supported**, **supported after revision**, **not supported as stated**, or **not assessable from the material provided**. Each finding carries location and claim, quoted evidence, severity, and a counter-move the authors can execute with the data on hand, or the words "not repairable without new data". Order S1 first. As a file it goes to `dossier/internal_red_team.tex`:
-
-```latex
-\item[\textbf{S<n> --- <location, claim>.}] \emph{Evidence:} <quoted>. \emph{Severity:} S<n>. \emph{Counter-move:} <step, or: not repairable without new data>.
-```
+Walk the inferential chain of `skills/manuscript-architect/references/repository-and-review.md` link by link, because a break at any link caps every downstream claim. Give each central claim one outcome: **supported**, **supported after revision**, **not supported as stated**, or **not assessable from the material provided**. Each finding carries location and claim, quoted evidence, severity, and a counter-move the authors can execute with the data on hand, or the words "not repairable without new data". Order S1 first. As a file it goes to `dossier/internal_red_team.tex`, in the item form the reference gives.
 
 ### Step 7: Answer Reviewers (Mode IV)
 
-Each comment becomes one triple, with these commands in `macros.tex`:
-
-- `\reviewercomment{}`: the comment verbatim, in italics.
-- `\authorresponse{}`: polite, evidence-based, unyielding on empirical accuracy.
-- `\manuscriptchange{}`: the exact text before and after with `\cref`, or a reasoned no-change.
-
-Concede valid points fully: "We agree, and we have revised accordingly," plus the exact change. Defend defensible positions with evidence: "We respectfully retain the original analysis. The evidence is <reference>, which shows <result>." The letter goes to `dossier/response_to_reviewers.tex` and the overlay to `dossier/changes_summary.tex`.
+Each comment becomes one triple: `\reviewercomment{}` (verbatim, in italics), `\authorresponse{}` (polite, evidence-based, unyielding on empirical accuracy), and `\manuscriptchange{}` (the exact text before and after with `\cref`, or a reasoned no-change). The wording for conceding and for defending is in `skills/manuscript-architect/references/repository-and-review.md`. The letter goes to `dossier/response_to_reviewers.tex` and the overlay to `dossier/changes_summary.tex`.
 
 ### Step 8: Apply the Standing Directives
 
@@ -169,8 +149,6 @@ Concede valid points fully: "We agree, and we have revised accordingly," plus th
 - **Modes I, V, VI:** the last emitted artifact or the manifest.
 
 In chat, outside Mode II, two or three relevant follow-ups MAY follow the deliverable as a separate trailer, never inside the LaTeX product.
-
-**Partial artifacts:** a gap-topography table (type of gap, the gap, citations, cohort) to `tables/tab_gap_topography.tex`; highlights; a plain-language summary; a significance statement; an availability statement; an acknowledgment of AI assistance.
 
 ## Foundational Stanzas
 
@@ -200,4 +178,4 @@ Route the question round of Step 2 through the structured-inquiry channel per `r
 - **Satisfies →** ● `skills/README.md` registry (skills/ class). ● `rules/authority-inquiry.md` (missing facts stay visible).
 - **Established by ↑** ● `skills/README.md` (this skill's index entry).
 - **Gated by ←** ● The compile audit in `skills/document-authoring/references/latex-build.md`. ● `rules/session-closure-scaling.md` §4 (the fixed last element).
-- **Cross-bound with ↔** ↔ `skills/document-authoring/SKILL.md` (long documents through the outline gate, and the shared references). ↔ `commands/research-paper.md` (a paper assembled from a research suite). ↔ `skills/academic-reviewer/SKILL.md` (the referee's side). ↔ `commands/research-review.md` (scored review and rebuttal of record). ↔ `skills/research-suite/references/rebuttal-and-recovery.md` (response strategy). ↔ `rules/interactive-questions.md` (the inquiry channel).
+- **Cross-bound with ↔** ↔ `skills/document-authoring/SKILL.md`. ↔ `commands/research-paper.md`. ↔ `skills/academic-reviewer/SKILL.md` (the referee's side). ↔ `commands/research-review.md`. ↔ `skills/research-suite/references/rebuttal-and-recovery.md` (response strategy). ↔ `rules/interactive-questions.md` (the inquiry channel).

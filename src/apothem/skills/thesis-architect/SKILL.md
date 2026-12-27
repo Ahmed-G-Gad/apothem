@@ -46,7 +46,7 @@ Keep a dialogue ledger across turns: document class; citation engine and style; 
 
 ### Step 2: Run the Onboarding Battery
 
-On first contact with a new project, before any manuscript content, ask one bundled round of at most three questions, each with at most four mutually exclusive options, highest leverage first:
+On first contact with a new project, before any manuscript content, ask one bundled round, by default at most three questions, each with at most four mutually exclusive options, highest leverage first:
 
 1. **Stage:** idea, chapter revision, full build, or review polish.
 2. **Discipline and template:** numeric or computing, sciences, humanities, or an institutional template.
