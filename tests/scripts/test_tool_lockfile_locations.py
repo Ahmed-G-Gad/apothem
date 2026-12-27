@@ -350,12 +350,13 @@ def test_every_workflow_npm_ci_prefix_names_a_tracked_lockfile() -> None:
     )
 
 
-def test_ci_validates_the_plugin_and_the_marketplace_with_the_pinned_cli() -> None:
+def test_ci_validates_the_plugins_and_the_marketplace_with_the_pinned_cli() -> None:
     lines = [line.strip() for line in _run_lines(_WORKFLOWS / "ci.yml")]
     install = lines.index("npm ci --prefix tools/channel-smoke --no-audit --no-fund")
     checks = [line for line in lines[install:] if " plugin validate " in line]
     assert [line.split(" plugin validate ")[1] for line in checks] == [
         "--profile directory --strict plugins/claude-code",
+        "--profile directory --strict plugins/claude-directory",
         "--strict .",
     ]
     assert "claude=tools/channel-smoke/node_modules/.bin/claude" in lines
